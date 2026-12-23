@@ -10,6 +10,10 @@ namespace code {
 
 	bool translate_text ( const char* name, const char* letters, int32_t size, const unit_settings& settings, translation& t, problems& report );
 
+	void translate_name ( translation& t, piece& one, stock::list < int32_t >& plain );
+
+	void translate_language ( translation& t, int32_t token );
+
 	bool translate_run ( translation& t );
 
 	void translate_function ( translation& t, int32_t index );

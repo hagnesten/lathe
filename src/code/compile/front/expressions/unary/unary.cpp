@@ -18,7 +18,9 @@
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/plain_c/compounds/compounds.h"
 #include "code/compile/front/reader/reader.h"
+#include "code/compile/front/statements/computed/computed.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/throws/throws.h"
 #include "code/compile/front/types/types.h"
@@ -334,7 +336,7 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 			return expressions_bad ( );
 
 		if ( known >= 0 )
-			return convert_bool ( known == 0 );
+			return convert_answer ( t, convert_bool ( known == 0 ) );
 
 		operand made;
 
@@ -343,7 +345,7 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 		made.condition = true;
 		made.value = lower_add ( t, ir_op::EQ, ir_type::B, lower_add ( t, ir_op::EXTEND_U, ir_type::I32, condition ), lower_constant ( t, ir_type::I32, 0 ) );
 
-		return made;
+		return convert_answer ( t, made );
 
 	}
 
@@ -448,6 +450,9 @@ code::operand code::expressions_unary ( translation& t ) {
 
 		}
 
+		if ( piece_mark ( one, "&&" ) )
+			return computed_label ( t );
+
 		if ( piece_mark ( one, "-" ) || piece_mark ( one, "+" ) || piece_mark ( one, "!" ) || piece_mark ( one, "~" ) ) {
 
 			uint32_t mark = one.mark;
@@ -465,6 +470,14 @@ code::operand code::expressions_unary ( translation& t ) {
 			t.at++;
 
 			int32_t type = declarations_try_type ( t );
+
+			if ( type != 0 && t.c_year > 0 && read_mark ( t, ")" ) && read_mark ( t, "{", 1 ) ) {
+
+				t.at++;
+
+				return expressions_postfix ( t, c_compound ( t, type, place ) );
+
+			}
 
 			if ( type != 0 && read_mark ( t, ")" ) && !read_mark ( t, "{", 1 ) ) {
 

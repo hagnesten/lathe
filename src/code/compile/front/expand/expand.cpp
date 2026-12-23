@@ -33,7 +33,7 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 
 		stock::writer text;
 
-		predefined_write ( settings.language, settings.system, settings.hosted, text );
+		predefined_write ( settings.language, settings.system, settings.hosted, settings.strict, text );
 		expand_run_text ( into, EXPAND_BUILT_IN, text.get ( ), text.size ( ), false );
 
 	}
@@ -820,6 +820,28 @@ void code::expand_include ( expander& into, const piece& at, stock::list < piece
 
 }
 
+void code::expand_embed_words ( const stock::list < piece >& line, const char* name, stock::writer& out ) {
+
+	int32_t at = 1;
+
+	while ( at + 1 < line.count ( ) && !( piece_is ( line [ at ], name ) && piece_mark ( line [ at + 1 ], "(" ) ) )
+		at++;
+
+	int32_t depth = 1;
+
+	for ( at += 2; at < line.count ( ); at++ ) {
+
+		if ( piece_mark ( line [ at ], "(" ) )
+			depth++;
+		else if ( piece_mark ( line [ at ], ")" ) && --depth == 0 )
+			return;
+
+		out.add ( line [ at ].letters, line [ at ].size ).letter ( ' ' );
+
+	}
+
+}
+
 void code::expand_embed ( expander& into, const piece& at, stock::list < piece >& line ) {
 
 	stock::text path;
@@ -898,6 +920,8 @@ void code::expand_embed ( expander& into, const piece& at, stock::list < piece >
 	stock::writer text;
 	stock::writer name;
 
+	expand_embed_words ( line, bytes.empty ( ) ? "if_empty" : "prefix", text );
+
 	for ( int32_t i = 0; i < bytes.count ( ); i++ ) {
 
 		if ( i > 0 )
@@ -906,6 +930,9 @@ void code::expand_embed ( expander& into, const piece& at, stock::list < piece >
 		text.number ( bytes [ i ] );
 
 	}
+
+	if ( !bytes.empty ( ) )
+		expand_embed_words ( line, "suffix", text );
 
 	text.letter ( '\n' );
 	name.add ( found ).add ( "#embed" ).number ( into.files.count ( ) );
@@ -1112,8 +1139,8 @@ bool code::expand_tests ( expander& into, const stock::list < piece >& line, int
 
 		}
 
-		bool has_include = one.name == KEYWORD_HAS_INCLUDE || one.name == KEYWORD_HAS_INCLUDE_NEXT;
-		bool has_other = one.name == KEYWORD_HAS_ATTRIBUTE || one.name == KEYWORD_HAS_CPP_ATTRIBUTE || one.name == KEYWORD_HAS_BUILTIN || one.name == KEYWORD_HAS_FEATURE;
+		bool has_include = one.name == KEYWORD_HAS_INCLUDE || one.name == KEYWORD_HAS_INCLUDE_NEXT || one.name == KEYWORD_HAS_EMBED;
+		bool has_other = one.name == KEYWORD_HAS_ATTRIBUTE || one.name == KEYWORD_HAS_CPP_ATTRIBUTE || one.name == KEYWORD_HAS_C_ATTRIBUTE || one.name == KEYWORD_HAS_BUILTIN || one.name == KEYWORD_HAS_FEATURE;
 
 		if ( !has_include && !has_other ) {
 
@@ -1170,6 +1197,11 @@ bool code::expand_tests ( expander& into, const stock::list < piece >& line, int
 
 			value = expand_find_include ( into, path, angled, one.name == KEYWORD_HAS_INCLUDE_NEXT, found, found_in ) ? 1 : 0;
 
+			stock::list < uint8_t > first;
+
+			if ( value == 1 && one.name == KEYWORD_HAS_EMBED && expand_read ( found, 1, 1, first ) == os::file_error::NONE && first.empty ( ) )
+				value = 2;
+
 		} else {
 
 			stock::writer asked;
@@ -1180,9 +1212,11 @@ bool code::expand_tests ( expander& into, const stock::list < piece >& line, int
 			if ( one.name == KEYWORD_HAS_BUILTIN )
 				value = names_supplied ( names_find ( *into.names, asked.get ( ), asked.size ( ) ) ) ? 1 : 0;
 			else if ( one.name == KEYWORD_HAS_CPP_ATTRIBUTE )
-				value = expand_known_attribute ( asked.get ( ), asked.size ( ) ) ? 201603 : 0;
+				value = expand_known_attribute ( asked.get ( ), asked.size ( ), false ) ? 201603 : 0;
+			else if ( one.name == KEYWORD_HAS_C_ATTRIBUTE )
+				value = expand_known_attribute ( asked.get ( ), asked.size ( ), true ) ? 202311 : 0;
 			else if ( one.name == KEYWORD_HAS_ATTRIBUTE )
-				value = expand_known_attribute ( asked.get ( ), asked.size ( ) ) ? 1 : 0;
+				value = expand_known_attribute ( asked.get ( ), asked.size ( ), false ) ? 1 : 0;
 
 		}
 
@@ -2245,12 +2279,12 @@ code::constant_state code::expand_zero_value ( void* context, const char* name, 
 
 }
 
-bool code::expand_known_attribute ( const char* letters, int32_t size ) {
+bool code::expand_known_attribute ( const char* letters, int32_t size, bool in_c ) {
 
-	const char* known [ 7 ] = { "nodiscard", "maybe_unused", "noreturn", "likely", "unlikely", "fallthrough", "deprecated" };
+	const char* known [ 7 ] = { "nodiscard", "maybe_unused", "noreturn", "fallthrough", "deprecated", "likely", "unlikely" };
 
-	for ( const char* one : known )
-		if ( stock::length ( one ) == size && stock::bytes_equal ( one, letters, size ) )
+	for ( int32_t i = 0; i < ( in_c ? 5 : 7 ); i++ )
+		if ( stock::length ( known [ i ] ) == size && stock::bytes_equal ( known [ i ], letters, size ) )
 			return true;
 
 	return false;

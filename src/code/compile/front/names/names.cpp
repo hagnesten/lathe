@@ -9,7 +9,7 @@ constinit const char* const code::names_keywords [ KEYWORD_COUNT ] = {
 
 	"alignas", "alignof", "asm", "auto", "bool", "break", "case", "catch", "char", "char8_t", "char16_t", "char32_t", "class", "concept", "const", "consteval", "constexpr", "constinit", "const_cast", "continue", "co_await", "co_return", "co_yield", "decltype", "default", "delete", "do", "double", "dynamic_cast", "else", "enum", "explicit", "export", "extern", "false", "float", "for", "friend", "goto", "if", "inline", "int", "long", "mutable", "namespace", "new", "noexcept", "nullptr", "operator", "private", "protected", "public", "register", "reinterpret_cast", "requires", "return", "short", "signed", "sizeof", "static", "static_assert", "static_cast", "struct", "switch", "template", "this", "thread_local", "throw", "true", "try", "typedef", "typeid", "typename", "union", "unsigned", "using", "virtual", "void", "volatile", "wchar_t", "while",
 	"__declspec", "__attribute__", "__int64", "__int128", "__forceinline", "__cdecl", "__stdcall", "__vectorcall", "__restrict", "__ptr32", "__uptr", "__uuidof", "__if_exists", "__if_not_exists", "__try", "__except", "__finally", "__leave", "__underlying_type", "__make_integer_seq", "__type_pack_element", "__remove_const", "__remove_volatile", "__remove_cv", "__remove_reference_t", "__remove_cvref", "__remove_pointer", "__remove_extent", "__remove_all_extents", "__add_pointer", "__add_lvalue_reference", "__add_rvalue_reference", "__decay", "__typeof__", "__func__", "__FUNCTION__", "__PRETTY_FUNCTION__", "__FUNCSIG__", "final", "override",
-	"defined", "__VA_ARGS__", "__VA_OPT__", "__has_include", "__has_include_next", "__has_attribute", "__has_cpp_attribute", "__has_builtin", "__has_feature", "_Pragma"
+	"defined", "__VA_ARGS__", "__VA_OPT__", "__has_include", "__has_include_next", "__has_attribute", "__has_cpp_attribute", "__has_c_attribute", "__has_embed", "__has_builtin", "__has_feature", "_Pragma"
 
 };
 
@@ -27,9 +27,50 @@ constinit const code::name_spelling code::names_spellings [ NAMES_SPELLINGS ] = 
 	{ "__ptr64", KEYWORD_CDECL }, { "__w64", KEYWORD_CDECL }, { "_restrict", KEYWORD_RESTRICT },
 	{ "__sptr", KEYWORD_CDECL }, { "_ptr32", KEYWORD_SHORT_POINTER }, { "_ptr64", KEYWORD_CDECL }, { "_uptr", KEYWORD_UNSIGNED_POINTER },
 	{ "_uuidof", KEYWORD_UUIDOF }, { "__typeof", KEYWORD_TYPEOF }, { "__wchar_t", KEYWORD_WCHAR_T }, { "__interface", KEYWORD_STRUCT },
-	{ "_try", KEYWORD_GUARDED }, { "_except", KEYWORD_EXCEPT }, { "_finally", KEYWORD_FINALLY }, { "_leave", KEYWORD_LEAVE }
+	{ "_try", KEYWORD_GUARDED }, { "_except", KEYWORD_EXCEPT }, { "_finally", KEYWORD_FINALLY }, { "_leave", KEYWORD_LEAVE },
+	{ "restrict", KEYWORD_RESTRICT, 1999 }, { "typeof", KEYWORD_TYPEOF, 1999 }, { "typeof_unqual", KEYWORD_TYPEOF, 2023 }, { "__auto_type", KEYWORD_AUTO, 1999 }, { "_Noreturn", KEYWORD_CDECL, 1999 }
 
 };
+
+constinit const code::keyword code::names_only_cpp [ NAMES_ONLY_CPP ] = {
+
+	KEYWORD_CATCH, KEYWORD_CHAR8_T, KEYWORD_CHAR16_T, KEYWORD_CHAR32_T, KEYWORD_CLASS, KEYWORD_CONCEPT, KEYWORD_CONSTEVAL, KEYWORD_CONSTINIT, KEYWORD_CONST_CAST, KEYWORD_CO_AWAIT, KEYWORD_CO_RETURN, KEYWORD_CO_YIELD,
+	KEYWORD_DECLTYPE, KEYWORD_DELETE, KEYWORD_DYNAMIC_CAST, KEYWORD_EXPLICIT, KEYWORD_EXPORT, KEYWORD_FRIEND, KEYWORD_MUTABLE, KEYWORD_NAMESPACE, KEYWORD_NEW, KEYWORD_NOEXCEPT, KEYWORD_OPERATOR,
+	KEYWORD_PRIVATE, KEYWORD_PROTECTED, KEYWORD_PUBLIC, KEYWORD_REINTERPRET_CAST, KEYWORD_REQUIRES, KEYWORD_STATIC_CAST, KEYWORD_TEMPLATE, KEYWORD_THIS, KEYWORD_THROW, KEYWORD_TRY, KEYWORD_TYPEID, KEYWORD_TYPENAME,
+	KEYWORD_USING, KEYWORD_VIRTUAL, KEYWORD_WCHAR_T, KEYWORD_UUIDOF, KEYWORD_UNDERLYING_TYPE, KEYWORD_MAKE_SEQUENCE, KEYWORD_PACK_ELEMENT, KEYWORD_ADD_LVALUE_REFERENCE, KEYWORD_ADD_RVALUE_REFERENCE,
+	KEYWORD_REMOVE_REFERENCE, KEYWORD_FINAL, KEYWORD_OVERRIDE
+
+};
+
+constinit const code::keyword code::names_since_c_23 [ NAMES_SINCE_C_23 ] = {
+
+	KEYWORD_ALIGNAS, KEYWORD_ALIGNOF, KEYWORD_BOOL, KEYWORD_CONSTEXPR, KEYWORD_FALSE, KEYWORD_NULLPTR, KEYWORD_STATIC_ASSERT, KEYWORD_THREAD_LOCAL, KEYWORD_TRUE
+
+};
+
+bool code::names_reserved_in_c ( int32_t meaning, int32_t year, os::system_kind system ) {
+
+	for ( keyword one : names_only_cpp )
+		if ( one == meaning )
+			return false;
+
+	for ( keyword one : names_since_c_23 )
+		if ( one == meaning )
+			return year >= 2023 || ( one == KEYWORD_STATIC_ASSERT && system == os::system_kind::WINDOWS );
+
+	return true;
+
+}
+
+int32_t code::names_plain ( name_table& table, int32_t name ) {
+
+	name_entry made = table.entries [ name ];
+
+	table.entries.push ( made );
+
+	return table.entries.count ( ) - 1;
+
+}
 
 void code::names_start_keyword ( name_table& table, const char* letters, int32_t meaning, os::system_kind system ) {
 
@@ -70,11 +111,14 @@ bool code::names_supplied ( int32_t name ) {
 
 }
 
-int32_t code::names_meaning ( int32_t name ) {
+int32_t code::names_meaning ( int32_t name, int32_t c_year ) {
 
 	int32_t first = KEYWORD_COUNT + SUPPLIED_COUNT + TRAITS_COUNT;
 
-	return name >= first && name < first + NAMES_SPELLINGS ? names_spellings [ name - first ].meaning : name;
+	if ( name < first || name >= first + NAMES_SPELLINGS || names_spellings [ name - first ].only_c_since > c_year )
+		return name;
+
+	return names_spellings [ name - first ].meaning;
 
 }
 

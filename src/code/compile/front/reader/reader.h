@@ -60,6 +60,8 @@ namespace code {
 
 	void read_problem ( translation& t, int32_t token, const stock::writer& message );
 
+	void read_warning ( translation& t, int32_t token, const stock::writer& message );
+
 	void read_note ( translation& t, int32_t token, const char* message );
 
 	void read_note ( translation& t, int32_t token, const stock::writer& message );

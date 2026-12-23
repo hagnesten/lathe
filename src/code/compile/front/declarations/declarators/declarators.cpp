@@ -3,6 +3,8 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/plain_c/counted/counted.h"
+#include "code/compile/front/plain_c/rules/rules.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
@@ -552,7 +554,7 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 				length = alone && given.kind == argument_kind::VALUE_PARAM ? TYPES_LENGTH_PARAM - given.value : TYPES_LENGTH_DEPENDENT;
 				t.at = close;
 
-			} else if ( !read_mark ( t, "]" ) ) {
+			} else if ( ( t.c_year == 0 || !counted_reads ( t, length ) ) && !read_mark ( t, "]" ) ) {
 
 				operand value;
 				bool angle = t.in_angle;
@@ -775,7 +777,15 @@ void code::declarations_parameters ( translation& t, declarator& out, stock::lis
 
 	t.at++;
 
-	if ( read_take_mark ( t, ")" ) )
+	if ( read_take_mark ( t, ")" ) ) {
+
+		variadic = t.c_year > 0 && t.c_year < 2023;
+
+		return;
+
+	}
+
+	if ( c_named_parameters ( t, out, types ) )
 		return;
 
 	if ( read_is ( t, KEYWORD_VOID ) && read_mark ( t, ")", 1 ) ) {

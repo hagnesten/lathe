@@ -16,6 +16,7 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/plain_c/counted/counted.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/statics/statics.h"
@@ -385,9 +386,12 @@ bool code::statements_variable ( translation& t, const declarator& named, int32_
 
 	}
 
+	if ( counted_is ( t, type ) )
+		return counted_local ( t, named, type, made );
+
 	if ( shape.kind == type_kind::ARRAY && shape.length < 0 ) {
 
-		int64_t length = initialize_unsized_length ( t );
+		int64_t length = initialize_unsized_length ( t, type );
 
 		if ( length <= 0 ) {
 

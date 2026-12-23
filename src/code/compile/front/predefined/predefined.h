@@ -5,10 +5,20 @@
 #define LANGUAGE_CPP_20 "202002L"
 #define LANGUAGE_CPP_23 "202302L"
 #define LANGUAGE_CPP_26 "202400L"
+#define LANGUAGE_C_99 "199901L"
+#define LANGUAGE_C_11 "201112L"
+#define LANGUAGE_C_17 "201710L"
+#define LANGUAGE_C_23 "202311L"
 
 namespace code {
 
-	void predefined_write ( const char* language, os::system_kind system, bool hosted, stock::writer& out );
+	int32_t predefined_c_year ( const char* language );
+
+	void predefined_write ( const char* language, os::system_kind system, bool hosted, bool strict, stock::writer& out );
+
+	void predefined_write_c ( const char* language, os::system_kind system, bool strict, stock::writer& out );
+
+	void predefined_write_cpp ( const char* language, os::system_kind system, stock::writer& out );
 
 	const char* predefined_by_20 ( );
 

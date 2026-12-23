@@ -7,7 +7,9 @@
 
 #define NAMES_FIRST_SLOTS 1024
 #define NAMES_MOST 16777216
-#define NAMES_SPELLINGS 52
+#define NAMES_SPELLINGS 57
+#define NAMES_ONLY_CPP 47
+#define NAMES_SINCE_C_23 9
 
 namespace code {
 
@@ -141,6 +143,8 @@ namespace code {
 		KEYWORD_HAS_INCLUDE_NEXT,
 		KEYWORD_HAS_ATTRIBUTE,
 		KEYWORD_HAS_CPP_ATTRIBUTE,
+		KEYWORD_HAS_C_ATTRIBUTE,
+		KEYWORD_HAS_EMBED,
 		KEYWORD_HAS_BUILTIN,
 		KEYWORD_HAS_FEATURE,
 		KEYWORD_PRAGMA_OPERATOR,
@@ -168,6 +172,7 @@ namespace code {
 
 		const char* letters = "";
 		keyword meaning = KEYWORD_COUNT;
+		int32_t only_c_since = 0;
 
 	};
 
@@ -175,13 +180,21 @@ namespace code {
 
 	extern const name_spelling names_spellings [ NAMES_SPELLINGS ];
 
+	extern const keyword names_only_cpp [ NAMES_ONLY_CPP ];
+
+	extern const keyword names_since_c_23 [ NAMES_SINCE_C_23 ];
+
 	void names_start ( name_table& table, os::system_kind system );
 
 	void names_start_keyword ( name_table& table, const char* letters, int32_t meaning, os::system_kind system );
 
+	bool names_reserved_in_c ( int32_t meaning, int32_t year, os::system_kind system );
+
+	int32_t names_plain ( name_table& table, int32_t name );
+
 	bool names_supplied ( int32_t name );
 
-	int32_t names_meaning ( int32_t name );
+	int32_t names_meaning ( int32_t name, int32_t c_year );
 
 	uint32_t names_hash ( const char* letters, int32_t size );
 

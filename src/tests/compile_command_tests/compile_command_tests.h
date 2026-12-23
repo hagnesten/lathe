@@ -8,6 +8,8 @@ namespace tests {
 
 	void compile_command_reads_options_from_a_file ( check& report );
 
+	void compile_command_reads_c_by_name_and_by_option ( check& report );
+
 	void compile_command_makes_the_same_program_with_any_number_of_jobs ( check& report );
 
 	void compile_command_tells_errors_in_the_order_of_the_files ( check& report );

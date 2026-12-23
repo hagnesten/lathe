@@ -25,9 +25,11 @@
 #include "code/compile/front/exceptions/tries/tries.h"
 #include "code/compile/front/throws/throws.h"
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/plain_c/counted/counted.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/system_layout/shared/shared.h"
+#include "code/compile/front/statements/computed/computed.h"
 #include "code/compile/front/system_layout/structors/structors.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
@@ -220,6 +222,9 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 	declarations_show_packs ( t, scope, one.packs, pack_start );
 
+	for ( int32_t i = 0; t.c_year > 0 && i < one.parameter_types.count ( ); i++ )
+		counted_settle ( t, one.parameter_types [ i ] );
+
 	if ( closure_self ) {
 
 		operand self = expressions_variable ( t, first_variable, one.place );
@@ -266,6 +271,7 @@ void code::statements_end ( translation& t ) {
 	if ( ir_block_open ( made ) )
 		statements_run_off ( t, made );
 
+	computed_finish ( t );
 	guards_finish ( t );
 	pads_finish ( t );
 	rooms_finish ( t );
@@ -280,6 +286,8 @@ void code::statements_run_off ( translation& t, ir_function& made ) {
 		ir_return ( made, -1 );
 	else if ( mangle_starts_program ( t, here.function ) )
 		ir_return ( made, ir_constant ( made, lower_type ( t, here.result_type ), 0 ) );
+	else if ( t.c_year > 0 )
+		ir_return ( made, made.result == ir_type::NONE ? -1 : types_is_floating ( t.types, here.result_type ) ? lower_real ( t, made.result, 0.0 ) : lower_constant ( t, made.result, 0 ) );
 	else
 		ir_add ( made, ir_op::TRAP, ir_type::NONE );
 

@@ -1,5 +1,6 @@
 #include "code/compile/command/command.h"
 #include "code/compile/units/units.h"
+#include "code/compile/front/predefined/predefined.h"
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/link/linker/linker.h"
 #include "code/compile/link/objects/objects.h"
@@ -18,7 +19,7 @@ const char* code::command_usage ( ) {
 
 	return "usage: lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target " COMMAND_TARGET "|" COMMAND_TARGET_LINUX "]\n"
 		"                [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]\n"
-		"                [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23] [@file]\n"
+		"                [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23|-std=c17] [-x c|c++] [@file]\n"
 		"  .cpp and .c files are compiled; objects and libraries are linked with them.\n"
 		"  Without -c the result is linked into an executable, or a shared library with --dll.\n";
 
@@ -135,7 +136,25 @@ const char* code::command_language ( const stock::text& name ) {
 	if ( year == "++23" || year == "++2b" )
 		return LANGUAGE_CPP_23;
 
-	return year == "++26" || year == "++2c" ? LANGUAGE_CPP_26 : nullptr;
+	if ( year == "++26" || year == "++2c" )
+		return LANGUAGE_CPP_26;
+
+	if ( year == "99" )
+		return LANGUAGE_C_99;
+
+	if ( year == "11" )
+		return LANGUAGE_C_11;
+
+	if ( year == "17" || year == "18" )
+		return LANGUAGE_C_17;
+
+	return year == "23" || year == "2x" ? LANGUAGE_C_23 : nullptr;
+
+}
+
+bool code::command_written_in_c ( const command_options& options, const stock::text& path ) {
+
+	return options.written == source_language::BY_NAME ? link_lower ( stock::path_extension ( path ) ) == "c" : options.written == source_language::C;
 
 }
 
@@ -179,7 +198,7 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 		const stock::text& one = arguments [ i ];
 		bool more = i + 1 < arguments.count ( );
 
-		if ( one == "-o" || one == "-I" || one == "-D" || one == "-L" || one == "-l" || one == "--target" || one == "--entry" || one == "--export" || one == "--stack" || one == "--map" || one == "--jobs" ) {
+		if ( one == "-o" || one == "-I" || one == "-D" || one == "-L" || one == "-l" || one == "-x" || one == "--target" || one == "--entry" || one == "--export" || one == "--stack" || one == "--map" || one == "--jobs" ) {
 
 			if ( !more ) {
 
@@ -201,7 +220,19 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 				out.library_folders.push ( value );
 			else if ( one == "-l" )
 				out.libraries.push ( value );
-			else if ( one == "--target" )
+			else if ( one == "-x" ) {
+
+				if ( value != "c" && value != "c++" ) {
+
+					why.add ( "-x takes c or c++, not " ).add ( value );
+
+					return false;
+
+				}
+
+				out.written = value == "c" ? source_language::C : source_language::CPP;
+
+			} else if ( one == "--target" )
 				target = value;
 			else if ( one == "--map" )
 				out.map = value;
@@ -263,13 +294,16 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 			if ( !version ) {
 
-				why.add ( "-std= takes c++20, c++23 or c++26, not " ).add ( one.part ( 5, one.size ( ) - 5 ) );
+				why.add ( "-std= takes c++20, c++23, c++26, c99, c11, c17 or c23, not " ).add ( one.part ( 5, one.size ( ) - 5 ) );
 
 				return false;
 
 			}
 
-			out.language = version;
+			bool in_c = predefined_c_year ( version ) > 0;
+
+			( in_c ? out.c_language : out.language ) = version;
+			( in_c ? out.c_strict : out.strict ) = !one.starts ( "-std=gnu" );
 
 			continue;
 
@@ -389,10 +423,13 @@ void code::command_compile ( const command_options& options, const stock::text& 
 		system_include_folders ( settings.folders );
 
 	settings.defines = options.defines;
-	settings.language = options.language;
+	bool in_c = command_written_in_c ( options, source );
+
+	settings.language = in_c ? options.c_language : options.language;
+	settings.strict = in_c ? options.c_strict : options.strict;
 	settings.optimize = options.level > 0;
 	settings.debug = options.debug;
-	settings.exceptions = options.exceptions;
+	settings.exceptions = options.exceptions && !in_c;
 	settings.hosted = options.hosted;
 
 	if ( options.debug )

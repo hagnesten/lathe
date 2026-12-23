@@ -283,14 +283,14 @@ int32_t code::ir_outgoing ( ir_function& into, int64_t offset, int64_t size ) {
 
 }
 
-int32_t code::ir_flag ( ir_function& into ) {
+int32_t code::ir_flag ( ir_function& into, ir_type type ) {
 
-	int32_t slot = ir_slot ( into, 1, 1 );
+	int32_t slot = ir_slot ( into, ir_size ( type ), ir_size ( type ) );
 	ir_instruction clear;
 
 	clear.op = ir_op::STORE;
 	clear.a = slot;
-	clear.b = ir_constant ( into, ir_type::I8, 0 );
+	clear.b = ir_constant ( into, type, 0 );
 	clear.block = into.entry;
 	into.values.push ( clear );
 	into.blocks [ into.entry ].code.insert ( 0, into.values.count ( ) - 1 );

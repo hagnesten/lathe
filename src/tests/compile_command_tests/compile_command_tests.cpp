@@ -40,6 +40,34 @@ void tests::compile_command_reads_options_from_a_file ( check& report ) {
 
 }
 
+void tests::compile_command_reads_c_by_name_and_by_option ( check& report ) {
+
+	const char* const words [ 3 ] [ 3 ] = { { "-std=c23", "-std=c++26", "-O2" }, { "-x", "c", "-O2" }, { "-x", "c++", "-std=gnu99" } };
+	const bool in_c [ 3 ] [ 2 ] = { { true, false }, { true, true }, { false, false } };
+	const char* const versions [ 3 ] = { "202311L", "201710L", "199901L" };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		stock::list < stock::text > given;
+		code::command_options options;
+		stock::writer why;
+
+		for ( const char* word : words [ i ] )
+			given.push ( stock::text ( word ) );
+
+		given.push ( stock::text ( "one.c" ) );
+		given.push ( stock::text ( "two.cpp" ) );
+
+		if ( !report.expect ( code::command_parse ( given, 0, options, why ), stock::text ( why.get ( ), why.size ( ) ).get ( ) ) )
+			continue;
+
+		report.expect ( code::command_written_in_c ( options, options.sources [ 0 ] ) == in_c [ i ] [ 0 ] && code::command_written_in_c ( options, options.sources [ 1 ] ) == in_c [ i ] [ 1 ], "the ending of the file says the language unless -x does" );
+		report.same ( options.c_language, versions [ i ], "the version of C" );
+
+	}
+
+}
+
 void tests::compile_command_makes_the_same_program_with_any_number_of_jobs ( check& report ) {
 
 	stock::text folder;
@@ -155,13 +183,14 @@ void tests::compile_command_keeps_objects_apart ( check& report ) {
 
 void tests::compile_command_refuses_wrong_options ( check& report ) {
 
-	const char* cases [ 10 ] [ 3 ] = {
+	const char* cases [ 11 ] [ 3 ] = {
 		{ "--stack", "8k", "--stack needs a number of bytes, not 8k" },
 		{ "--stack", "0", "--stack needs a number of bytes, not 0" },
 		{ "a.cpp", "-o", "-o needs a value after it" },
 		{ "a.cpp", "--fast", "unknown option --fast" },
 		{ "a.cpp", "--target=mips", "the target mips is not one Lathe's compiler writes yet; it writes x86_64-pc-windows-msvc and x86_64-linux-gnu" },
-		{ "a.cpp", "-std=c++17", "-std= takes c++20, c++23 or c++26, not c++17" },
+		{ "a.cpp", "-std=c++17", "-std= takes c++20, c++23, c++26, c99, c11, c17 or c23, not c++17" },
+		{ "-x", "fortran", "-x takes c or c++, not fortran" },
 		{ "a.cpp", "@no such file", "cannot read the options in no such file" },
 		{ "--jobs", "0", "--jobs needs a number from 1 to 64, not 0" },
 		{ "--jobs", "65", "--jobs needs a number from 1 to 64, not 65" },
@@ -185,6 +214,7 @@ void tests::compile_command_refuses_wrong_options ( check& report ) {
 void tests::compile_command_tests ( suite& into ) {
 
 	into.add ( "compile_command_reads_options_from_a_file", compile_command_reads_options_from_a_file );
+	into.add ( "compile_command_reads_c_by_name_and_by_option", compile_command_reads_c_by_name_and_by_option );
 	into.add ( "compile_command_makes_the_same_program_with_any_number_of_jobs", compile_command_makes_the_same_program_with_any_number_of_jobs );
 	into.add ( "compile_command_tells_errors_in_the_order_of_the_files", compile_command_tells_errors_in_the_order_of_the_files );
 	into.add ( "compile_command_keeps_objects_apart", compile_command_keeps_objects_apart );

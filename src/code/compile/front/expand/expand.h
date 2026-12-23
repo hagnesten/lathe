@@ -120,6 +120,7 @@ namespace code {
 		os::system_kind system = os::system_kind::WINDOWS;
 		bool predefined = true;
 		bool hosted = true;
+		bool strict = false;
 		bool digests = false;
 
 	};
@@ -200,6 +201,8 @@ namespace code {
 
 	void expand_include ( expander& into, const piece& at, stock::list < piece >& line, bool next );
 
+	void expand_embed_words ( const stock::list < piece >& line, const char* name, stock::writer& out );
+
 	void expand_embed ( expander& into, const piece& at, stock::list < piece >& line );
 
 	os::file_error expand_read ( const stock::text& path, int64_t limit, int64_t most, stock::list < uint8_t >& out );
@@ -258,7 +261,7 @@ namespace code {
 
 	constant_state expand_zero_value ( void* context, const char* name, int32_t size, int32_t depth, constant& out );
 
-	bool expand_known_attribute ( const char* letters, int32_t size );
+	bool expand_known_attribute ( const char* letters, int32_t size, bool in_c );
 
 	const char* expand_file_path ( const expander& into, int32_t file );
 

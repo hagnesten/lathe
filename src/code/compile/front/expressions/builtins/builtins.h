@@ -7,6 +7,8 @@ namespace code {
 
 	operand expressions_sizeof ( translation& t );
 
+	operand expressions_fast_fail ( translation& t, int32_t place );
+
 	operand expressions_supplied ( translation& t, const supplied_function& called );
 
 	operand expressions_supplied_body ( translation& t, const supplied_function& called, int32_t place );

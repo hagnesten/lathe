@@ -18,6 +18,7 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 	t.report = &report;
 	t.starts_globals = settings.starts_globals;
 	t.exceptions = settings.exceptions;
+	t.unit_c_year = predefined_c_year ( settings.language );
 	t.module.system = settings.system;
 	t.module.debug = settings.debug;
 	t.module.in_memory = settings.debug && !settings.optimize;
@@ -28,6 +29,7 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 	out.language = settings.language;
 	out.system = settings.system;
 	out.hosted = settings.hosted;
+	out.strict = settings.strict;
 	out.predefined = true;
 
 	if ( settings.system == os::system_kind::WINDOWS )
@@ -76,6 +78,29 @@ bool code::translate_text ( const char* name, const char* letters, int32_t size,
 
 }
 
+void code::translate_name ( translation& t, piece& one, stock::list < int32_t >& plain ) {
+
+	int32_t c_year = t.source.files [ one.file ].path == EXPAND_OPENING ? 0 : t.unit_c_year;
+	int32_t written = one.name;
+
+	one.name = names_meaning ( written, c_year );
+
+	if ( c_year == 0 || one.name != written || one.name < 0 || one.name >= KEYWORD_COUNT || names_reserved_in_c ( one.name, c_year, t.module.system ) )
+		return;
+
+	if ( plain [ one.name ] < 0 )
+		plain [ one.name ] = names_plain ( t.names, one.name );
+
+	one.name = plain [ one.name ];
+
+}
+
+void code::translate_language ( translation& t, int32_t token ) {
+
+	t.c_year = token < t.opening_tokens ? 0 : t.unit_c_year;
+
+}
+
 bool code::translate_run ( translation& t ) {
 
 	int32_t before = t.report->errors;
@@ -84,9 +109,16 @@ bool code::translate_run ( translation& t ) {
 	if ( t.source.out.empty ( ) )
 		return false;
 
+	stock::list < int32_t > plain;
+
+	plain.fill ( KEYWORD_COUNT, -1 );
+
 	for ( piece& one : t.source.out )
 		if ( one.kind == token_kind::NAME )
-			one.name = names_meaning ( one.name );
+			translate_name ( t, one, plain );
+
+	while ( t.unit_c_year > 0 && t.opening_tokens < t.source.out.count ( ) && t.source.files [ t.source.out [ t.opening_tokens ].file ].path == EXPAND_OPENING )
+		t.opening_tokens++;
 
 	t.tokens = t.source.out.data ( );
 	t.token_count = t.source.out.count ( );
@@ -108,6 +140,8 @@ bool code::translate_run ( translation& t ) {
 void code::translate_function ( translation& t, int32_t index ) {
 
 	bool linux = t.module.system == os::system_kind::LINUX;
+
+	translate_language ( t, t.functions [ index ].place );
 
 	switch ( t.functions [ index ].made ) {
 

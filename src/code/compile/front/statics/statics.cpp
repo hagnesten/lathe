@@ -2,6 +2,7 @@
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/guides/guides.h"
+#include "code/compile/front/plain_c/counted/counted.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -109,9 +110,17 @@ int32_t code::statics_type ( translation& t, const specifiers& given, const decl
 	else if ( given.is_constexpr )
 		type = declarations_constant_type ( t, type );
 
+	if ( counted_is ( t, type ) ) {
+
+		read_problem ( t, named.place, "an array that outlives its function needs a constant size" );
+
+		return types_array ( t.types, types_at ( t.types, type ).base, 1 );
+
+	}
+
 	if ( types_kind ( t.types, type ) == type_kind::ARRAY && types_at ( t.types, type ).length < 0 ) {
 
-		int64_t length = initialize_unsized_length ( t );
+		int64_t length = initialize_unsized_length ( t, type );
 
 		if ( length > 0 )
 			type = types_array ( t.types, types_at ( t.types, type ).base, length );

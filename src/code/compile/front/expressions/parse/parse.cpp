@@ -288,7 +288,7 @@ code::operand code::expressions_binary ( translation& t, int32_t least ) {
 
 		if ( mark == mark_of ( "&&" ) || mark == mark_of ( "||" ) ) {
 
-			left = expressions_logical ( t, mark == mark_of ( "&&" ), left, level + 1, place );
+			left = convert_answer ( t, expressions_logical ( t, mark == mark_of ( "&&" ), left, level + 1, place ) );
 
 			continue;
 
@@ -343,7 +343,7 @@ code::operand code::expressions_combine ( translation& t, uint32_t mark, const o
 
 	bool compare = mark == mark_of ( "==" ) || mark == mark_of ( "!=" ) || mark == mark_of ( "<" ) || mark == mark_of ( ">" ) || mark == mark_of ( "<=" ) || mark == mark_of ( ">=" );
 
-	return compare ? expressions_compare ( t, mark, left, right, place ) : expressions_arithmetic ( t, mark, left, right, place );
+	return compare ? convert_answer ( t, expressions_compare ( t, mark, left, right, place ) ) : expressions_arithmetic ( t, mark, left, right, place );
 
 }
 

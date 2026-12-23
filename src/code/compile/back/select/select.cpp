@@ -226,7 +226,7 @@ code::machine_operand code::select_memory ( select_state& s, int32_t address, ui
 		return select_incoming ( one.number, size );
 
 	if ( one.op == ir_op::OUTGOING )
-		return machine_memory ( MACHINE_RSP, one.number, size );
+		return machine_memory ( one.extra == 0 && s.into->takes_stack ? MACHINE_RBP : MACHINE_RSP, one.number, size );
 
 	if ( one.op == ir_op::SYMBOL )
 		return machine_symbol_memory ( static_cast < int32_t > ( one.number ), 0, size );
@@ -414,9 +414,16 @@ void code::select_call ( select_state& s, int32_t value ) {
 		select_emit ( s, machine_op::COPY, select_float ( type ) ? 16 : 8, machine_register ( target, select_float ( type ) ? 16 : 8 ), machine_register ( registers [ i ], select_float ( type ) ? 16 : 8 ) );
 		reads |= 1u << target;
 
+		if ( ( one.flags & IR_COUNTED ) && select_float ( type ) && rules.shadow > 0 ) {
+
+			select_emit ( s, machine_op::MOVD, 8, machine_register ( rules.integers [ i ], 8 ), machine_register ( registers [ i ], 8 ) );
+			reads |= 1u << rules.integers [ i ];
+
+		}
+
 	}
 
-	if ( one.flags & IR_COUNTED ) {
+	if ( ( one.flags & IR_COUNTED ) && rules.shadow == 0 ) {
 
 		select_emit ( s, machine_op::MOV, 4, machine_register ( MACHINE_RAX, 4 ), machine_immediate ( used.floats, 4 ) );
 		reads |= 1u << MACHINE_RAX;

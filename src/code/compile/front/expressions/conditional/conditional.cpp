@@ -9,6 +9,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/overloads/overloads.h"
+#include "code/compile/front/plain_c/rules/rules.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/types/types.h"
 
@@ -18,6 +19,9 @@ code::operand code::expressions_conditional ( translation& t ) {
 
 	if ( !read_mark ( t, "?" ) )
 		return condition;
+
+	if ( read_mark ( t, ":", 1 ) && !types_is_record ( t.types, condition.type ) )
+		condition = convert_value ( t, condition );
 
 	int32_t place = t.at;
 	int32_t value = -1;
@@ -29,7 +33,7 @@ code::operand code::expressions_conditional ( translation& t ) {
 		return expressions_bad ( );
 
 	if ( known >= 0 )
-		return expressions_chosen ( t, known == 1, place );
+		return expressions_chosen ( t, condition, known == 1, place );
 
 	int32_t yes_block = lower_block ( t );
 	int32_t no_block = lower_block ( t );
@@ -41,7 +45,7 @@ code::operand code::expressions_conditional ( translation& t ) {
 	expressions_uncertain ( t, 1 );
 	t.in_angle = false;
 
-	operand yes = expressions_parse ( t );
+	operand yes = expressions_middle ( t, condition );
 	int32_t yes_end = lower_here ( t );
 
 	t.in_angle = angle;
@@ -95,7 +99,7 @@ code::operand code::expressions_conditional ( translation& t ) {
 
 }
 
-code::operand code::expressions_chosen ( translation& t, bool first, int32_t place ) {
+code::operand code::expressions_chosen ( translation& t, const operand& condition, bool first, int32_t place ) {
 
 	bool discard = t.discard;
 	bool angle = t.in_angle;
@@ -103,7 +107,7 @@ code::operand code::expressions_chosen ( translation& t, bool first, int32_t pla
 	t.discard = discard || !first;
 	t.in_angle = false;
 
-	operand yes = expressions_parse ( t );
+	operand yes = expressions_middle ( t, condition );
 
 	t.in_angle = angle;
 	read_expect ( t, ":" );
@@ -133,6 +137,12 @@ code::operand code::expressions_chosen ( translation& t, bool first, int32_t pla
 	cleanup_temporary ( t, made.value, made.type );
 
 	return made;
+
+}
+
+code::operand code::expressions_middle ( translation& t, const operand& condition ) {
+
+	return read_mark ( t, ":" ) ? condition : expressions_parse ( t );
 
 }
 
@@ -198,6 +208,12 @@ int32_t code::expressions_shared_scalar ( translation& t, const operand& yes, co
 	bool yes_pointer = types_is_pointer ( t.types, yes.type ) || types_is_member ( t.types, yes.type );
 	bool no_pointer = types_is_pointer ( t.types, no.type ) || types_is_member ( t.types, no.type );
 
+	if ( c_is_null ( t, yes ) && no_pointer )
+		return types_unqualified ( t.types, no.type );
+
+	if ( c_is_null ( t, no ) && yes_pointer )
+		return types_unqualified ( t.types, yes.type );
+
 	if ( types_is_pointer ( t.types, yes.type ) && types_is_pointer ( t.types, no.type ) )
 		return expressions_shared_pointer ( t, yes.type, no.type );
 
@@ -258,6 +274,8 @@ int32_t code::expressions_shared_pointer ( translation& t, int32_t yes, int32_t 
 		shared = yes_to;
 	else if ( types_kind ( t.types, no_to ) == type_kind::VOID || convert_base_offset ( t, yes_to, no_to, false, offset ) )
 		shared = no_to;
+	else if ( t.c_year > 0 && convert_as_c_does ( t, yes_to, no_to ) )
+		shared = yes_to;
 	else
 		return 0;
 
@@ -265,18 +283,18 @@ int32_t code::expressions_shared_pointer ( translation& t, int32_t yes, int32_t 
 
 }
 
-bool code::expressions_has_place ( const operand& value ) {
+bool code::expressions_has_place ( const translation& t, const operand& value ) {
 
-	return value.lvalue && value.bits.count == 0 && ( value.kind == operand_kind::ADDRESS || value.named >= 0 );
+	return t.c_year == 0 && value.lvalue && value.bits.count == 0 && ( value.kind == operand_kind::ADDRESS || value.named >= 0 );
 
 }
 
 bool code::expressions_share_object ( translation& t, const operand& yes, const operand& no, int32_t type ) {
 
 	if ( yes.thrown != no.thrown )
-		return expressions_has_place ( yes.thrown ? no : yes );
+		return expressions_has_place ( t, yes.thrown ? no : yes );
 
-	return expressions_has_place ( yes ) && expressions_has_place ( no ) && convert_same_unqualified ( t, yes.type, type ) && convert_same_unqualified ( t, no.type, type );
+	return expressions_has_place ( t, yes ) && expressions_has_place ( t, no ) && convert_same_unqualified ( t, yes.type, type ) && convert_same_unqualified ( t, no.type, type );
 
 }
 

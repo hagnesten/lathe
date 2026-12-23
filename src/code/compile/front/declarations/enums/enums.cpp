@@ -3,6 +3,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/linkage/linkage.h"
+#include "code/compile/front/plain_c/rules/rules.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -68,10 +69,12 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 	}
 
 	bool defining = read_mark ( t, "{" );
+	int32_t home = c_tag_home ( t );
+	int32_t tag = c_tag ( t, name );
 
 	if ( name >= 0 && known < 0 ) {
 
-		int32_t found = defining || fixed || scoped ? scopes_visible ( t, scopes_head ( t, t.current, name ) ) : scopes_find ( t, t.current, name );
+		int32_t found = defining || fixed || scoped ? scopes_visible ( t, scopes_head ( t, home, tag ) ) : scopes_find ( t, home, tag );
 
 		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::ENUM )
 			known = types_at ( t.types, t.symbols [ found ].type ).entity;
@@ -91,13 +94,22 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 		if ( known >= 0 )
 			return t.enums [ known ].type;
 
-		if ( !fixed && !scoped ) {
+		if ( !fixed && !scoped && t.c_year == 0 ) {
 
 			read_problem ( t, place, "an enum declared without a body needs a base type" );
 
 			return 0;
 
 		}
+
+	}
+
+	int32_t before = -1;
+
+	if ( known >= 0 && t.c_year >= 2023 && t.enums [ known ].complete ) {
+
+		before = known;
+		known = -1;
 
 	}
 
@@ -110,22 +122,22 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 		enumeration& made = t.enums.emplace ( );
 
 		made.name = name;
-		made.scope = t.current;
+		made.scope = home;
 		made.scoped = scoped;
 		made.fixed = fixed;
 		made.underlying = underlying;
 		made.place = place;
 		made.tags = tags;
 		made.type = types_enum ( t.types, index );
-		made.ordinal = linkage_ordinal ( t, t.current, place );
+		made.ordinal = linkage_ordinal ( t, home, place );
 
-		int32_t scope = scopes_add ( t, scope_kind::ENUM, t.current, name, -1 );
+		int32_t scope = scopes_add ( t, scope_kind::ENUM, home, name, -1 );
 
 		t.enums [ index ].members = scope;
 
-		if ( name >= 0 ) {
+		if ( name >= 0 && before < 0 ) {
 
-			int32_t declared = scopes_declare ( t, t.current, name, symbol_kind::TYPE );
+			int32_t declared = scopes_declare ( t, home, tag, symbol_kind::TYPE );
 
 			t.symbols [ declared ].type = t.enums [ index ].type;
 
@@ -148,7 +160,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 		return t.enums [ index ].type;
 
 	int32_t members = t.enums [ index ].members;
-	int32_t around = t.enums [ index ].scope;
+	int32_t around = before < 0 ? t.enums [ index ].scope : members;
 	int32_t current = t.current;
 
 	given.defined_type = true;
@@ -156,7 +168,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 	int64_t next = 0;
 	int64_t lowest = 0;
 	uint64_t highest = 0;
-	bool grows = !fixed && !scoped && t.module.system == os::system_kind::LINUX;
+	bool grows = !fixed && !scoped && ( t.module.system == os::system_kind::LINUX || t.c_year >= 2023 );
 	stock::list < int32_t > listed;
 
 	while ( !read_end ( t ) && !read_mark ( t, "}" ) ) {
@@ -228,14 +240,28 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 	}
 
-	for ( int32_t member : listed )
-		t.symbols [ member ].type = t.enums [ index ].type;
-
 	read_expect ( t, "}" );
 	t.enums [ index ].complete = true;
 
 	if ( grows )
 		declarations_enum_range ( t, index, lowest, highest );
+
+	for ( int32_t member : listed ) {
+
+		bool plain = t.c_year > 0 && !fixed && ( t.c_year < 2023 || t.enums [ index ].promoted == types_builtin ( type_kind::INT ) ) && static_cast < int32_t > ( t.symbols [ member ].value ) == t.symbols [ member ].value;
+
+		t.symbols [ member ].type = plain ? types_builtin ( type_kind::INT ) : t.enums [ index ].type;
+
+	}
+
+	if ( before >= 0 ) {
+
+		if ( !c_enums_agree ( t, before, index ) )
+			read_problem ( t, place, "this enum is defined twice, and not the same way" );
+
+		return t.enums [ before ].type;
+
+	}
 
 	return t.enums [ index ].type;
 
@@ -243,11 +269,14 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 void code::declarations_enum_range ( translation& t, int32_t index, int64_t lowest, uint64_t highest ) {
 
-	type_kind kind = type_kind::ULONG;
+	bool linux = t.module.system == os::system_kind::LINUX;
+	type_kind kind = linux ? type_kind::ULONG : type_kind::ULLONG;
 	bool narrow = static_cast < int32_t > ( lowest ) == lowest && highest <= 0x7FFFFFFF;
 
 	if ( lowest < 0 )
-		kind = narrow ? type_kind::INT : type_kind::LONG;
+		kind = narrow ? type_kind::INT : linux ? type_kind::LONG : type_kind::LLONG;
+	else if ( narrow && !linux )
+		kind = type_kind::INT;
 	else if ( highest <= 0xFFFFFFFF )
 		kind = type_kind::UINT;
 

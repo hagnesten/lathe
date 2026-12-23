@@ -8,6 +8,7 @@
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/narrowing/narrowing.h"
+#include "code/compile/front/plain_c/filling/filling.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/traits/traits.h"
@@ -15,6 +16,9 @@
 #include "code/compile/front/vectors/vectors.h"
 
 bool code::aggregates_braced ( translation& t, const init_place& at, int32_t type, int32_t place ) {
+
+	if ( t.c_year > 0 )
+		return c_fill ( t, at, type, place );
 
 	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
 

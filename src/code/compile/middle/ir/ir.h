@@ -380,7 +380,7 @@ namespace code {
 
 	int32_t ir_outgoing ( ir_function& into, int64_t offset, int64_t size );
 
-	int32_t ir_flag ( ir_function& into );
+	int32_t ir_flag ( ir_function& into, ir_type type );
 
 	bool ir_can_place ( const ir_function& from, int32_t slot, int32_t address, int64_t room );
 

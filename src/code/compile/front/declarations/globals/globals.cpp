@@ -11,6 +11,8 @@
 #include "code/compile/front/lists/lists.h"
 #include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/plain_c/rules/rules.h"
+#include "code/compile/front/plain_c/counted/counted.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/statics/statics.h"
@@ -171,7 +173,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	if ( kind == type_kind::ARRAY && types_at ( t.types, type ).length < 0 ) {
 
-		int64_t length = initialize_unsized_length ( t );
+		int64_t length = initialize_unsized_length ( t, type );
 
 		if ( length > 0 ) {
 
@@ -179,6 +181,14 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 			named.type = type;
 
 		}
+
+	}
+
+	if ( counted_is ( t, type ) ) {
+
+		read_problem ( t, named.place, "an array that outlives its function needs a constant size" );
+
+		return;
 
 	}
 
@@ -216,7 +226,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	bool has_initializer = read_mark ( t, "=" ) || read_mark ( t, "{" ) || read_mark ( t, "(" );
 	bool defining = has_initializer || !given.is_extern;
-	bool internal = ( ( given.is_static || ( types_is_const ( t.types, type ) && !given.is_extern && !given.is_inline ) ) && !given.is_extern_c && named.scope < 0 && !given.is_member ) || ( !given.is_extern_c && ( linkage_internal_scope ( t, scope ) || linkage_internal_type ( t, type ) ) );
+	bool internal = ( ( given.is_static || ( types_is_const ( t.types, type ) && !given.is_extern && !given.is_inline && !given.is_extern_c ) ) && named.scope < 0 && !given.is_member ) || ( !given.is_extern_c && ( linkage_internal_scope ( t, scope ) || linkage_internal_type ( t, type ) ) );
 	int32_t index = existing;
 
 	if ( index < 0 ) {
@@ -231,14 +241,14 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		made.scope = scope;
 		made.place = named.place;
 		made.tags = given.marks.tags;
-		made.extern_c = given.is_extern_c;
+		made.extern_c = given.is_extern_c && !internal;
 		made.imported = ( ( given.marks.flags & READ_IMPORT ) != 0 || ( scopes_record_of ( t, scope ) >= 0 && t.records [ scopes_record_of ( t, scope ) ].imported ) ) && !defining;
 		made.access = given.is_member && scopes_record_of ( t, scope ) >= 0 ? t.records [ scopes_record_of ( t, scope ) ].access : ENTITIES_PUBLIC;
 
 		stock::writer spelled;
 		stock::writer shown;
 
-		if ( given.is_extern_c && named.label.empty ( ) ) {
+		if ( given.is_extern_c && !internal && named.label.empty ( ) ) {
 
 			spelled.add ( names_letters ( t.names, named.name ) );
 			shown.add ( names_letters ( t.names, named.name ) );
@@ -334,6 +344,9 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 	if ( data.defined && named.scope >= 0 )
 		return;
 
+	if ( t.c_year > 0 && !has_initializer && !given.is_thread_local )
+		return c_leave_open ( t, index, given, named );
+
 	int32_t outside = t.current;
 
 	if ( named.scope >= 0 )
@@ -341,7 +354,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	declarations_learn ( t, index, given.is_constexpr );
 
-	bool starts = t.starts_globals && !given.is_constexpr && !given.is_constinit && !given.is_thread_local;
+	bool starts = t.starts_globals && t.c_year == 0 && !given.is_constexpr && !given.is_constinit && !given.is_thread_local;
 
 	if ( scopes_complete ( t, type, named.place ) && ( starts ? statics_global ( t, index, type, has_initializer, named.place ) : initialize_global ( t, symbol, type, named.place ) ) )
 		declarations_mark ( t, symbol, given, named );

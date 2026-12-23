@@ -305,6 +305,8 @@ namespace code {
 		int32_t within = -1;
 		stock::list < label_entry > labels;
 		stock::list < pending_goto > gotos;
+		int32_t chosen_label = -1;
+		int32_t chooser = -1;
 		stock::list < cleanup_entry > cleanups;
 		stock::list < cleanup_entry > temporaries;
 		stock::list < int32_t > break_depths;
@@ -369,6 +371,21 @@ namespace code {
 		bool starts_globals = false;
 		bool exceptions = false;
 		bool hosted = true;
+		bool strict = false;
+
+	};
+
+	struct counted_length {
+
+		int32_t slot = -1;
+		int32_t first = 0;
+
+	};
+
+	struct open_variable {
+
+		int32_t variable = -1;
+		int32_t token = 0;
 
 	};
 
@@ -477,6 +494,11 @@ namespace code {
 		int32_t instantiating_first = 0;
 		int32_t instantiating_count = 0;
 		int32_t extern_c = 0;
+		int32_t c_year = 0;
+		int32_t unit_c_year = 0;
+		int32_t opening_tokens = 0;
+		stock::list < open_variable > open_variables;
+		stock::list < counted_length > counted_lengths;
 		int32_t strings = 0;
 		int32_t lambdas = 0;
 		int32_t std_scope = -1;

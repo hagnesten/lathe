@@ -7,6 +7,7 @@
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/permission/permission.h"
 #include "code/compile/front/possible/possible.h"
+#include "code/compile/front/plain_c/filling/filling.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/statics/statics.h"
@@ -1558,6 +1559,9 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 		int64_t size = scopes_size ( t, type );
 		int64_t given = scopes_size ( t, value.type );
 
+		if ( t.c_year > 0 && given - scopes_size ( t, one.base ) == size )
+			given = size;
+
 		if ( given > size ) {
 
 			read_problem ( t, place, "the string is longer than the array" );
@@ -1789,14 +1793,14 @@ bool code::initialize_global ( translation& t, int32_t symbol, int32_t type, int
 
 }
 
-int64_t code::initialize_unsized_length ( translation& t ) {
+int64_t code::initialize_unsized_length ( translation& t, int32_t type ) {
 
 	int64_t length = -1;
 
 	if ( read_mark ( t, "=" ) && read_mark ( t, "{", 1 ) ) {
 
 		t.at++;
-		length = initialize_count ( t );
+		length = t.c_year > 0 ? c_fill_length ( t, type ) : initialize_count ( t );
 		t.at--;
 
 	} else if ( read_mark ( t, "{" ) ) {

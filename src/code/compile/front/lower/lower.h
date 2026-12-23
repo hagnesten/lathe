@@ -32,7 +32,7 @@ namespace code {
 
 	void lower_align_slot ( translation& t, int32_t slot, int32_t align );
 
-	int32_t lower_flag ( translation& t );
+	int32_t lower_flag ( translation& t, ir_type type = ir_type::I8 );
 
 	bool lower_place_slot ( translation& t, int32_t slot, int32_t address, int64_t room );
 

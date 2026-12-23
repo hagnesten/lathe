@@ -23,6 +23,14 @@ void code::scopes_start ( translation& t ) {
 
 	}
 
+	if ( t.unit_c_year >= 2023 && t.module.system == os::system_kind::WINDOWS ) {
+
+		int32_t made = scopes_declare ( t, ENTITIES_GLOBAL_SCOPE, names_intern ( t.names, "nullptr_t" ), symbol_kind::TYPE );
+
+		t.symbols [ made ].type = types_builtin ( type_kind::NULLPTR );
+
+	}
+
 }
 
 int32_t code::scopes_rest_list ( translation& t ) {
@@ -173,7 +181,7 @@ int32_t code::scopes_find ( const translation& t, int32_t from, int32_t name ) {
 
 	for ( int32_t walk = from; walk >= 0; walk = t.scopes [ walk ].parent ) {
 
-		int32_t found = scopes_find_here ( t, walk, name );
+		int32_t found = t.c_year > 0 && t.scopes [ walk ].kind == scope_kind::RECORD ? -1 : scopes_find_here ( t, walk, name );
 
 		if ( found >= 0 )
 			return found;
@@ -398,7 +406,11 @@ void code::scopes_write_type ( const translation& t, int32_t type, stock::writer
 		case type_kind::ARRAY:
 
 			scopes_write_type ( t, one.base, out );
-			out.letter ( '[' ).number ( one.length ).letter ( ']' );
+
+			if ( one.length <= TYPES_LENGTH_COUNTED )
+				out.add ( "[*]" );
+			else
+				out.letter ( '[' ).number ( one.length ).letter ( ']' );
 
 			break;
 

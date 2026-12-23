@@ -19,7 +19,7 @@ namespace code {
 
 	int32_t fixed_calls_find_bit ( translation& t, ir_op op, int32_t index, int32_t value, ir_type width );
 
-	int32_t fixed_calls_test_bit ( translation& t, int32_t words, int32_t index, ir_type width );
+	int32_t fixed_calls_test_bit ( translation& t, int32_t words, int32_t index, ir_type width, supplied_kind kind, ir_op op );
 
 	int32_t fixed_calls_count_bits ( translation& t, ir_op op, int32_t value, ir_type width );
 

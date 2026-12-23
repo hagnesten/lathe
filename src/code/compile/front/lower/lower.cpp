@@ -228,11 +228,11 @@ int32_t code::lower_slot ( translation& t, int64_t size, int32_t align ) {
 
 }
 
-int32_t code::lower_flag ( translation& t ) {
+int32_t code::lower_flag ( translation& t, ir_type type ) {
 
 	ir_function* into = lower_function ( t );
 
-	return into ? ir_flag ( *into ) : -1;
+	return into ? ir_flag ( *into, type ) : -1;
 
 }
 

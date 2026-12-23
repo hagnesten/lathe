@@ -20,9 +20,12 @@
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/padding/padding.h"
 #include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/plain_c/counted/counted.h"
+#include "code/compile/front/plain_c/rules/rules.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/back/machine/machine.h"
 #include "code/compile/middle/optimize/optimize.h"
 #include "code/compile/front/vectors/vectors.h"
 
@@ -102,10 +105,22 @@ code::operand code::expressions_sizeof ( translation& t ) {
 
 	type = types_referred ( t.types, type );
 
-	if ( !scopes_complete ( t, type, place ) )
+	if ( c_step ( t, type ) != 1 && !scopes_complete ( t, type, place ) )
 		return expressions_bad ( );
 
-	int64_t size = align ? scopes_align ( t, type ) : scopes_size ( t, type );
+	if ( !align && counted_is ( t, type ) ) {
+
+		operand counted;
+
+		counted.kind = operand_kind::VALUE;
+		counted.type = types_size_type ( t.types );
+		counted.value = counted_size ( t, type );
+
+		return counted;
+
+	}
+
+	int64_t size = align ? scopes_align ( t, type ) : c_step ( t, type );
 
 	if ( size < 0 ) {
 
@@ -116,6 +131,41 @@ code::operand code::expressions_sizeof ( translation& t ) {
 	}
 
 	return convert_constant ( types_size_type ( t.types ), size );
+
+}
+
+code::operand code::expressions_fast_fail ( translation& t, int32_t place ) {
+
+	operand given = convert_to ( t, expressions_assignment ( t ), types_builtin ( type_kind::UINT ), place, false );
+	operand made;
+
+	if ( expressions_is_bad ( given ) )
+		return given;
+
+	made.type = types_builtin ( type_kind::VOID );
+
+	if ( !lower_live ( t ) )
+		return made;
+
+	if ( given.kind != operand_kind::CONSTANT ) {
+
+		ir_listing stop;
+		stock::list < int32_t > values;
+
+		stop.bytes.push ( 0xCD );
+		stop.bytes.push ( 0x29 );
+		stop.inputs.push ( MACHINE_RCX );
+		values.push ( convert_materialize ( t, given ) );
+		ir_list ( *lower_function ( t ), stock::move ( stop ), values );
+
+	}
+
+	int32_t trap = lower_add ( t, ir_op::TRAP, ir_type::NONE );
+
+	if ( trap >= 0 && given.kind == operand_kind::CONSTANT )
+		lower_function ( t )->values [ trap ].number = static_cast < int64_t > ( static_cast < uint32_t > ( given.number ) ) + 1;
+
+	return made;
 
 }
 
@@ -292,7 +342,8 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 
 			return made;
 
-		case supplied_kind::FAST_FAIL:
+		case supplied_kind::FAST_FAIL: return expressions_fast_fail ( t, place );
+
 		case supplied_kind::THREAD_BLOCK: {
 
 			operand given;
@@ -300,14 +351,12 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 			if ( !expressions_constant ( t, given ) )
 				return expressions_bad ( );
 
-			bool reading = called.kind == supplied_kind::THREAD_BLOCK;
-
-			made.type = types_builtin ( reading ? supplied_letter ( called.shape [ 0 ] ) : type_kind::VOID );
-			made.kind = reading ? operand_kind::VALUE : operand_kind::NONE;
-			made.value = lower_add ( t, reading ? ir_op::SEGMENT_LOAD : ir_op::TRAP, reading ? lower_type ( t, made.type ) : ir_type::NONE );
+			made.type = types_builtin ( supplied_letter ( called.shape [ 0 ] ) );
+			made.kind = operand_kind::VALUE;
+			made.value = lower_add ( t, ir_op::SEGMENT_LOAD, lower_type ( t, made.type ) );
 
 			if ( made.value >= 0 )
-				lower_function ( t )->values [ made.value ].number = static_cast < int64_t > ( static_cast < uint32_t > ( given.number ) ) + ( reading ? 0 : 1 );
+				lower_function ( t )->values [ made.value ].number = static_cast < uint32_t > ( given.number );
 
 			return made;
 

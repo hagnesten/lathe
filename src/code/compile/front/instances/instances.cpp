@@ -322,7 +322,7 @@ int32_t code::instances_variable ( translation& t, int32_t template_index, const
 
 		if ( types_kind ( t.types, type ) == type_kind::ARRAY && types_at ( t.types, type ).length < 0 ) {
 
-			int64_t length = initialize_unsized_length ( t );
+			int64_t length = initialize_unsized_length ( t, type );
 
 			if ( length > 0 )
 				type = types_array ( t.types, types_at ( t.types, type ).base, length );

@@ -103,7 +103,7 @@ int32_t code::fixed_calls_find ( translation& t, const supplied_function& called
 	int32_t hidden = names_intern ( t.names, called.name );
 
 	for ( int32_t walk = scopes_find_here ( t, ENTITIES_GLOBAL_SCOPE, name ); walk >= 0; walk = t.symbols [ walk ].next )
-		if ( t.symbols [ walk ].kind == symbol_kind::FUNCTION && t.functions [ t.symbols [ walk ].entity ].type == type )
+		if ( t.symbols [ walk ].kind == symbol_kind::FUNCTION && ( t.c_year > 0 || t.functions [ t.symbols [ walk ].entity ].type == type ) )
 			return t.symbols [ walk ].entity;
 
 	int32_t made = scopes_find_here ( t, ENTITIES_GLOBAL_SCOPE, hidden );
@@ -134,13 +134,17 @@ int32_t code::fixed_calls_lower ( translation& t, const supplied_function& calle
 		case supplied_kind::LOCKED_BEFORE: return expressions_atomic_change ( t, called.op, result, values [ 0 ], values [ 1 ] );
 		case supplied_kind::PLAIN_LOAD: return expressions_atomic_load ( t, result, values [ 0 ] );
 		case supplied_kind::FIND_BIT: return fixed_calls_find_bit ( t, called.op, values [ 0 ], values [ 1 ], last );
-		case supplied_kind::TEST_BIT: return fixed_calls_test_bit ( t, values [ 0 ], values [ 1 ], last );
 		case supplied_kind::COUNT_BITS: return fixed_calls_count_bits ( t, called.op, values [ 0 ], last );
 		case supplied_kind::HIGH_HALF: return lower_add ( t, called.op, result, values [ 0 ], values [ 1 ] );
 		case supplied_kind::DIVIDE_PAIR: return fixed_calls_divide_pair ( t, values [ 0 ], values [ 1 ], values [ 2 ], values [ 3 ] );
 		case supplied_kind::SHIFT_PAIR: return fixed_calls_shift_pair ( t, called.op, values [ 0 ], values [ 1 ], values [ 2 ] );
 		case supplied_kind::ROTATE: return fixed_calls_rotate ( t, called.op, values [ 0 ], values [ 1 ], result, last );
 		case supplied_kind::CARRY: return fixed_calls_carry ( t, called.op, values [ 0 ], values [ 1 ], values [ 2 ], values [ 3 ], called.shape [ 2 ] == 'Q' ? ir_type::I64 : ir_type::I32 );
+
+		case supplied_kind::TEST_BIT:
+		case supplied_kind::CHANGE_BIT:
+		case supplied_kind::LOCKED_BIT:
+			return fixed_calls_test_bit ( t, values [ 0 ], values [ 1 ], last, called.kind, called.op );
 
 		case supplied_kind::LOCKED_STEP: {
 
@@ -257,7 +261,7 @@ int32_t code::fixed_calls_find_bit ( translation& t, ir_op op, int32_t index, in
 
 }
 
-int32_t code::fixed_calls_test_bit ( translation& t, int32_t words, int32_t index, ir_type width ) {
+int32_t code::fixed_calls_test_bit ( translation& t, int32_t words, int32_t index, ir_type width, supplied_kind kind, ir_op op ) {
 
 	int32_t bits = ir_size ( width ) * 8;
 	int32_t word = lower_add ( t, ir_op::SHR_S, width, index, lower_constant ( t, width, bits == 64 ? 6 : 5 ) );
@@ -266,8 +270,14 @@ int32_t code::fixed_calls_test_bit ( translation& t, int32_t words, int32_t inde
 		word = lower_add ( t, ir_op::EXTEND_S, ir_type::I64, word );
 
 	int32_t address = lower_add ( t, ir_op::ADD, ir_type::I64, words, lower_add ( t, ir_op::MUL, ir_type::I64, word, lower_constant ( t, ir_type::I64, bits / 8 ) ) );
-	int32_t held = lower_load ( t, width, address );
-	int32_t moved = lower_add ( t, ir_op::SHR_U, width, held, lower_add ( t, ir_op::AND, width, index, lower_constant ( t, width, bits - 1 ) ) );
+	int32_t place = lower_add ( t, ir_op::AND, width, index, lower_constant ( t, width, bits - 1 ) );
+	int32_t chosen = lower_add ( t, ir_op::SHL, width, lower_constant ( t, width, 1 ), place );
+	int32_t mask = op == ir_op::AND ? lower_add ( t, ir_op::NOT, width, chosen ) : chosen;
+	int32_t held = kind == supplied_kind::LOCKED_BIT ? expressions_atomic_change ( t, op, width, address, mask ) : lower_load ( t, width, address );
+	int32_t moved = lower_add ( t, ir_op::SHR_U, width, held, place );
+
+	if ( kind == supplied_kind::CHANGE_BIT )
+		lower_store ( t, address, lower_add ( t, op, width, held, mask ) );
 
 	return fixed_calls_fit ( t, lower_add ( t, ir_op::AND, width, moved, lower_constant ( t, width, 1 ) ), width, ir_type::I8 );
 

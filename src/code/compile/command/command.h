@@ -16,6 +16,14 @@
 
 namespace code {
 
+	enum class source_language : uint8_t {
+
+		BY_NAME,
+		C,
+		CPP
+
+	};
+
 	struct command_options {
 
 		os::system_kind system = os::system_now ( );
@@ -26,6 +34,8 @@ namespace code {
 		stock::list < stock::text > folders;
 		stock::list < stock::text > defines;
 		const char* language = LANGUAGE_CPP_20;
+		const char* c_language = LANGUAGE_C_17;
+		source_language written = source_language::BY_NAME;
 		stock::list < stock::text > exports;
 		stock::text output;
 		stock::text entry;
@@ -40,6 +50,8 @@ namespace code {
 		bool dll = false;
 		bool ir = false;
 		bool windows = false;
+		bool strict = false;
+		bool c_strict = false;
 
 	};
 
@@ -61,6 +73,8 @@ namespace code {
 	bool command_jobs ( const stock::text& value, int32_t& out );
 
 	const char* command_language ( const stock::text& name );
+
+	bool command_written_in_c ( const command_options& options, const stock::text& path );
 
 	bool command_names_apart ( const command_options& options, stock::writer& why );
 

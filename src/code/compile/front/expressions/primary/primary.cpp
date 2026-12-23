@@ -17,11 +17,13 @@
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/permission/permission.h"
+#include "code/compile/front/plain_c/compounds/compounds.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/rtti/rtti.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/signatures/signatures.h"
+#include "code/compile/front/statements/valued/valued.h"
 #include "code/compile/front/statics/statics.h"
 #include "code/compile/front/suffixes/suffixes.h"
 #include "code/compile/front/supplied/supplied.h"
@@ -121,6 +123,9 @@ code::operand code::expressions_primary ( translation& t ) {
 
 	}
 
+	if ( piece_mark ( one, "(" ) && read_mark ( t, "{", 1 ) )
+		return statements_valued ( t );
+
 	if ( piece_mark ( one, "(" ) ) {
 
 		bool angle = t.in_angle;
@@ -194,6 +199,15 @@ code::operand code::expressions_primary ( translation& t ) {
 		}
 
 	}
+
+	if ( t.c_year > 0 && piece_is ( one, "_Generic" ) )
+		return c_generic ( t );
+
+	if ( t.c_year > 0 && piece_is ( one, "__builtin_types_compatible_p" ) )
+		return c_same_types ( t );
+
+	if ( t.c_year > 0 && piece_is ( one, "__builtin_choose_expr" ) )
+		return c_choose ( t );
 
 	if ( one.kind == token_kind::NAME && signatures_named ( one.name ) )
 		return signatures_read ( t );

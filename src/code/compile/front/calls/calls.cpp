@@ -10,6 +10,7 @@
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/passing/passing.h"
+#include "code/compile/front/plain_c/rules/rules.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -165,7 +166,7 @@ code::operand code::calls_braced ( translation& t, const operand& value, int32_t
 
 }
 
-void code::calls_pass_rest ( translation& t, passing_call& call, const operand& given, int32_t place ) {
+void code::calls_pass_rest ( translation& t, passing_call& call, const operand& given, bool open, int32_t place ) {
 
 	if ( given.kind == operand_kind::BRACED || given.kind == operand_kind::OVERLOADS ) {
 
@@ -189,7 +190,7 @@ void code::calls_pass_rest ( translation& t, passing_call& call, const operand& 
 
 	int32_t passed = passing_by_address ( t, value.type ) ? convert_address ( t, value ).value : convert_materialize ( t, value );
 
-	if ( floating && t.module.system == os::system_kind::WINDOWS )
+	if ( floating && !open && t.module.system == os::system_kind::WINDOWS )
 		passing_give ( t, call, passed_shape ( ), lower_add ( t, ir_op::BITS, ir_type::I64, passed ) );
 	else
 		passing_give ( t, call, passing_shape ( t, value.type ), passed );
@@ -387,6 +388,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 
 	bool memory = !unmade && passing_in_memory ( t, result, member );
 	bool linux = t.module.system == os::system_kind::LINUX;
+	bool open = c_open_parameters ( t, function_type );
 	passing_call call;
 
 	calls_check_vector ( t, function_type, member, place );
@@ -424,7 +426,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	}
 
 	for ( int32_t i = type.count; i < arguments.count ( ); i++ )
-		calls_pass_rest ( t, call, arguments [ i ], place );
+		calls_pass_rest ( t, call, arguments [ i ], open, place );
 
 	operand made;
 
@@ -458,7 +460,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 
 	int32_t called = lower_call ( t, passing_result ( t, result, member ), callee_value, callee_value >= 0 ? -1 : symbol, call.values.data ( ), call.values.count ( ) );
 
-	if ( called >= 0 && linux && type.variadic )
+	if ( called >= 0 && ( linux ? type.variadic : open ) )
 		lower_function ( t )->values [ called ].flags |= IR_COUNTED;
 
 	if ( ( type.qualifiers & TYPES_NOEXCEPT ) == 0 )
@@ -902,7 +904,7 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 
 	if ( callee.kind == operand_kind::OVERLOADS ) {
 
-		int32_t chosen = calls_resolve ( t, callee, arguments, place );
+		int32_t chosen = t.c_year > 0 ? c_called ( t, callee, arguments.count ( ), place ) : calls_resolve ( t, callee, arguments, place );
 
 		if ( chosen < 0 )
 			return expressions_bad ( );

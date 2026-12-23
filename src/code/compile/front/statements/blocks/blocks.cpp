@@ -7,6 +7,7 @@
 #include "code/compile/front/declarations/units/units.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/statements/assembly/assembly.h"
+#include "code/compile/front/statements/computed/computed.h"
 #include "code/compile/front/statements/conditions/conditions.h"
 #include "code/compile/front/statements/jumps/jumps.h"
 #include "code/compile/front/statements/locals/locals.h"
@@ -135,9 +136,15 @@ void code::statements_one ( translation& t ) {
 		t.at++;
 
 		int32_t target = t.at;
-		int32_t name = read_name ( t );
+		bool computed = read_mark ( t, "*" );
+		int32_t name = computed ? -1 : read_name ( t );
 
-		if ( name < 0 ) {
+		if ( computed ) {
+
+			computed_goto ( t );
+			read_expect ( t, ";" );
+
+		} else if ( name < 0 ) {
 
 			read_problem ( t, target, "goto needs the name of a label" );
 			read_skip_statement ( t );

@@ -94,7 +94,7 @@ The code lives in `src/code/compile`:
 ```
 lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target x86_64-pc-windows-msvc|x86_64-linux-gnu]
          [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]
-         [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23] [@file]
+         [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23] [-x c|c++] [@file]
 ```
 
 Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is linked: objects from Lathe or from clang and MSVC (COFF for Windows, ELF for Linux), and archives (`.lib`, `.a`). Without `-c` the result is linked into an executable, or into a shared library with `--dll`.
@@ -104,6 +104,8 @@ Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is 
 | `-o file` | The output. Without it an executable or DLL is named after the first input (with no ending for Linux), and `-c` writes `<stem>.obj`, or `<stem>.o` for Linux, in the current folder |
 | `-c` | Compile only; one object per source. `-o` then names the object and needs a single source |
 | `-std=c++20`, `c++23`, `c++26` | The version of the language headers are told (`__cplusplus`), C++20 without it. The compiler takes everything it knows in every version |
+| `-std=c99`, `c11`, `c17`, `c23` | The version of C for the sources that are C, C17 without it; `gnu` in place of `c` keeps the names only GNU C adds, such as `linux`. Both kinds of `-std=` may be given, one for each language |
+| `-x c`, `-x c++` | Read every source as this language. Without it a file ending in `.c` is C and any other is C++ |
 | `-ffreestanding` | The program has no standard library around it: `__STDC_HOSTED__` is 0 instead of 1 |
 | `-O0` to `-O3` | `-O0`, the default, keeps every call and only runs SSA, folding, the identities and dead code. `-O1` to `-O3` are the same today: they also put small functions in place of their calls, keep the fields of small classes in registers and do repeated work once |
 | `-g` | Write debug information, in the objects and in the program: source lines, functions, variables and types. With `-O0` every variable stays in memory for as long as its block runs, so a debugger always finds it; from `-O1` on the code is the same as without `-g`, and a variable kept in a register is shown as optimized out |
@@ -261,7 +263,7 @@ Macro expansion follows the standard's rescanning rules: a macro is turned off w
 
 ### Predefined macros
 
-`__cplusplus` is `202002L` and `__STDCPP_DEFAULT_NEW_ALIGNMENT__` is 16. `__LATHE_CC__`, `_WIN32`, `_WIN64`, `_M_X64`, `_M_AMD64`, `__x86_64__`, `__SSE__` and `__SSE2__` are 1 or the usual values, and the `__INT8_TYPE__` to `__UINTPTR_TYPE__`, `__SIZEOF_*__`, `__*_MAX__` and byte-order macros match Windows on x86-64 (`long` is 4 bytes). For Windows the macros its headers and the C++ library ask for are defined too: `_MSC_VER` is 1944, `_MSC_FULL_VER` 194435207, `_MSC_EXTENSIONS` and `_MT` 1, `_INTEGRAL_MAX_BITS` 64, `_NATIVE_WCHAR_T_DEFINED` and `_WCHAR_T_DEFINED` 1. `__clang__` is not defined. For Linux `__GNUC__` is 4 and `__GNUC_MINOR__` 2, as clang says, and `_GNU_SOURCE` is defined, as libstdc++ needs. The limits, widths and `__FLT_*__`, `__DBL_*__` and `__LDBL_*__` macros are there on both systems (`long double` is a `double`), and the `__cpp_*` macros of the features the compiler has, those of C++23 and C++26 only with that `-std`. Command-line defines are `NAME` (as 1) or `NAME=value`.
+`__cplusplus` is `202002L` (in C there is `__STDC_VERSION__`, `201710L`, in its place) and `__STDCPP_DEFAULT_NEW_ALIGNMENT__` is 16. `__LATHE_CC__`, `_WIN32`, `_WIN64`, `_M_X64`, `_M_AMD64`, `__x86_64__`, `__SSE__` and `__SSE2__` are 1 or the usual values, and the `__INT8_TYPE__` to `__UINTPTR_TYPE__`, `__SIZEOF_*__`, `__*_MAX__` and byte-order macros match Windows on x86-64 (`long` is 4 bytes). For Windows the macros its headers and the C++ library ask for are defined too: `_MSC_VER` is 1944, `_MSC_FULL_VER` 194435207, `_MSC_EXTENSIONS` and `_MT` 1, `_INTEGRAL_MAX_BITS` 64, `_NATIVE_WCHAR_T_DEFINED` and `_WCHAR_T_DEFINED` 1. `__clang__` is not defined. For Linux `__GNUC__` is 4 and `__GNUC_MINOR__` 2, as clang says, and `_GNU_SOURCE` is defined, as libstdc++ needs. The limits, widths and `__FLT_*__`, `__DBL_*__` and `__LDBL_*__` macros are there on both systems (`long double` is a `double`), and the `__cpp_*` macros of the features the compiler has, those of C++23 and C++26 only with that `-std`. Command-line defines are `NAME` (as 1) or `NAME=value`.
 
 ### Limits
 
@@ -346,6 +348,23 @@ Functions, variables, static members and the tables of classes get the names MSV
 ### What is refused, with an error at its place
 
 A class with its own constructor or destructor that overrides a function of a virtual base (it needs a vtordisp), braces with values for a class with bases, exceptions without `-fexceptions`, Intel-style `__asm { }` blocks. An error inside a template is followed by notes that say where the function or class is used, step by step for up to six steps, so the call that caused it is named. Errors stop after 50 per unit, and a unit that needs more than 400 million steps or nests deeper than 400 levels stops with an error.
+
+### C
+
+A C source is read by the same front end with the rules of C where the two languages differ, so C and C++ sources go into one program and call each other through `extern "C"`.
+
+| Part | What C sources get |
+| --- | --- |
+| Words | Only what the chosen version reserves: `class`, `new` or `template` name anything, `bool`, `true`, `nullptr`, `constexpr`, `alignas`, `static_assert`, `thread_local` and `typeof_unqual` are words from C23 on (`static_assert` always for Windows, whose headers use it) |
+| Tags | `struct`, `union` and `enum` names live apart from the others, and a type written inside a struct is known outside it. In C23 a type may be defined twice when both say the same |
+| Functions | `( )` leaves the parameters open before C23 and means none from C23 on, old-style parameter lists, `inline` as C defines it, tentative globals, one function per name |
+| Initializers | Designators in any order, nested (`.a [ 2 ].b = 1`), as a range (`[ 1 ... 4 ] = 9`) or in the old `name:` form, braces left out, lengths counted from the values, flexible array members in globals, compound literals |
+| Counted arrays | Arrays whose length is known only at run time, as locals, parameters, pointers, `typedef`s and in `sizeof`; `= { }` clears one. A loop that makes one again uses the same memory |
+| Conversions | `void*` to and from any pointer, integers to enums. A pointer to another type or one that loses its `const` is a warning; a function pointer of another type is an error |
+| Expressions | `_Generic`, `'a'` and comparisons as `int`, `( { ... } )`, `&&label` with `goto *`, `a ?: b`, `__builtin_choose_expr`, `__builtin_types_compatible_p`, steps over `void*` |
+| C23 | `constexpr` objects, `auto`, `typeof`, enums with a base type or values wider than `int`, `[[...]]`, `#embed` with `limit`, `prefix`, `suffix` and `if_empty`, `__has_embed`, `__has_c_attribute`, `#elifdef`, `__VA_OPT__`, `0b101`, `1'000`, declarations after labels |
+
+Not there yet: `_Atomic`, `_Complex` and `_Imaginary`, `_BitInt`, decimal floating point, structs of size 0 for Linux (they take one byte), `va_start` with one argument for Windows, whose `<stdarg.h>` asks for two, and the C23 headers `<stdbit.h>` and `<stdckdint.h>` where the system has none.
 
 ### Constant evaluation
 

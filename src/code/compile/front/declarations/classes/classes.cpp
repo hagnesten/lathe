@@ -8,6 +8,7 @@
 #include "code/compile/front/declarations/units/units.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/plain_c/rules/rules.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -73,7 +74,8 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 		}
 
 		bool declares = read_mark ( t, ";" ) && !given.is_friend;
-		int32_t found = declares ? scopes_visible ( t, scopes_head ( t, t.current, name ) ) : scopes_find ( t, t.current, name );
+		int32_t tag = c_tag ( t, name );
+		int32_t found = declares ? scopes_visible ( t, scopes_head ( t, c_tag_home ( t ), tag ) ) : scopes_find ( t, t.current, tag );
 
 		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::RECORD ) {
 
@@ -95,17 +97,24 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 	}
 
 	int32_t index = -1;
-	int32_t holder = given.is_friend ? scopes_enclosing_namespace ( t, t.current ) : t.current;
+	int32_t before = -1;
+	int32_t holder = given.is_friend ? scopes_enclosing_namespace ( t, t.current ) : c_tag_home ( t );
+	int32_t tag = c_tag ( t, name );
 
 	if ( name >= 0 ) {
 
-		int32_t found = scopes_visible ( t, scopes_head ( t, holder, name ) );
+		int32_t found = scopes_visible ( t, scopes_head ( t, holder, tag ) );
 
 		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::RECORD ) {
 
 			index = types_at ( t.types, t.symbols [ found ].type ).entity;
 
-			if ( defining && ( t.records [ index ].complete || t.records [ index ].defining ) ) {
+			if ( defining && t.c_year >= 2023 && t.records [ index ].complete ) {
+
+				before = index;
+				index = -1;
+
+			} else if ( defining && ( t.records [ index ].complete || t.records [ index ].defining ) ) {
 
 				read_problem ( t, place, "this class is defined twice" );
 
@@ -136,13 +145,19 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 		t.records [ index ].members = members;
 
-		if ( name >= 0 ) {
+		if ( name >= 0 && before < 0 ) {
 
-			int32_t declared = scopes_declare ( t, holder, name, symbol_kind::TYPE );
-			int32_t injected = scopes_declare ( t, members, name, symbol_kind::TYPE );
+			int32_t declared = scopes_declare ( t, holder, tag, symbol_kind::TYPE );
 
 			t.symbols [ declared ].type = t.records [ index ].type;
-			t.symbols [ injected ].type = t.records [ index ].type;
+
+			if ( t.c_year == 0 ) {
+
+				int32_t injected = scopes_declare ( t, members, name, symbol_kind::TYPE );
+
+				t.symbols [ injected ].type = t.records [ index ].type;
+
+			}
 
 		}
 
@@ -173,7 +188,15 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 	}
 
-	return declarations_record_whole ( t, given, index, marks_first );
+	int32_t made = declarations_record_whole ( t, given, index, marks_first );
+
+	if ( before < 0 || made == 0 )
+		return made;
+
+	if ( !c_records_agree ( t, before, index ) )
+		read_problem ( t, place, "this class is defined twice, and not the same way" );
+
+	return t.records [ before ].type;
 
 }
 

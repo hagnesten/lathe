@@ -9,6 +9,7 @@
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/plain_c/rules/rules.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
@@ -152,7 +153,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.marks.flags & READ_IMPORT )
 		flags |= FUNCTION_IMPORT;
 
-	if ( given.marks.flags & READ_USED )
+	if ( ( given.marks.flags & READ_USED ) || ( t.c_year > 0 && given.is_inline && given.is_extern ) )
 		flags |= FUNCTION_USED;
 
 	if ( given.marks.flags & READ_NAKED )
@@ -244,7 +245,10 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	} else {
 
-		existing = declarations_find_function ( t, scope, named.name, named.type, named.object_flags, named.needs );
+		existing = t.c_year > 0 ? c_find_function ( t, scope, named.name ) : declarations_find_function ( t, scope, named.name, named.type, named.object_flags, named.needs );
+
+		if ( existing >= 0 && t.c_year > 0 && !c_declare_again ( t, existing, given, named ) )
+			return -1;
 
 		if ( existing < 0 && named.scope >= 0 ) {
 
@@ -334,7 +338,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 		function& made = t.functions [ index ];
 
-		made.flags |= flags & ( FUNCTION_EXPORT | FUNCTION_USED | FUNCTION_NAKED | FUNCTION_NO_BUILTIN | FUNCTION_INLINE | FUNCTION_NOEXCEPT );
+		bool outside = t.c_year > 0 && ( made.flags & ( FUNCTION_INLINE | FUNCTION_INTERNAL ) ) == 0;
+
+		made.flags |= flags & ( FUNCTION_EXPORT | FUNCTION_USED | FUNCTION_NAKED | FUNCTION_NO_BUILTIN | FUNCTION_NOEXCEPT | ( outside ? 0u : FUNCTION_INLINE ) );
 		made.flags &= ~FUNCTION_IMPLICIT;
 
 		for ( int32_t walk = instantiating || given.is_friend ? -1 : scopes_head ( t, scope, named.name ); walk >= 0; walk = t.symbols [ walk ].next )

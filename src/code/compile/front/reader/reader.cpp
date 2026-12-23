@@ -139,6 +139,17 @@ void code::read_problem ( translation& t, int32_t token, const stock::writer& me
 
 }
 
+void code::read_warning ( translation& t, int32_t token, const stock::writer& message ) {
+
+	if ( t.quiet > 0 )
+		return;
+
+	const piece& at = t.tokens [ token >= 0 && token < t.token_count ? token : t.token_count - 1 ];
+
+	t.report->add ( problem_level::WARNING, expand_file_path ( t.source, at.file ), at.line, at.column, stock::text ( message.get ( ), message.size ( ) ).get ( ) );
+
+}
+
 void code::read_note ( translation& t, int32_t token, const char* message ) {
 
 	if ( t.quiet > 0 )

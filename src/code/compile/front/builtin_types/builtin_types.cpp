@@ -25,13 +25,14 @@ int32_t code::builtin_types_read ( translation& t ) {
 
 	int32_t place = t.at;
 	bool element = read_is ( t, KEYWORD_PACK_ELEMENT );
+	bool plain = piece_is ( read_peek ( t ), "typeof_unqual" );
 	stock::list < template_argument > given;
 
 	if ( read_take ( t, KEYWORD_UNDERLYING_TYPE ) )
 		return builtin_types_underlying ( t );
 
 	if ( read_take ( t, KEYWORD_TYPEOF ) )
-		return builtin_types_typeof ( t );
+		return plain ? types_unqualified ( t.types, builtin_types_typeof ( t ) ) : builtin_types_typeof ( t );
 
 	if ( builtin_types_changes ( t ) )
 		return builtin_types_changed ( t );

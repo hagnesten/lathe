@@ -17,6 +17,8 @@ namespace code {
 
 	operand convert_bool ( bool value );
 
+	operand convert_answer ( translation& t, const operand& from );
+
 	operand convert_zero ( translation& t, int32_t type );
 
 	operand convert_value ( translation& t, const operand& from );
@@ -39,6 +41,8 @@ namespace code {
 
 	operand convert_to ( translation& t, const operand& from, int32_t to, int32_t place, bool cast );
 
+	bool convert_as_c_does ( translation& t, int32_t from, int32_t to );
+
 	bool convert_only_qualifies ( translation& t, int32_t from, int32_t to );
 
 	int32_t convert_standard_rank ( translation& t, const operand& from, int32_t to );
@@ -48,8 +52,6 @@ namespace code {
 	bool convert_condition ( translation& t, const operand& from, int32_t place, int32_t& value, int32_t& known );
 
 	operand convert_from_condition ( translation& t, int32_t value, int32_t known );
-
-
 
 	operand convert_arithmetic ( translation& t, const operand& from, int32_t to );
 

@@ -40,7 +40,7 @@ namespace code {
 
 	int64_t calls_this_offset ( const translation& t, int32_t function_index );
 
-	void calls_pass_rest ( translation& t, passing_call& call, const operand& given, int32_t place );
+	void calls_pass_rest ( translation& t, passing_call& call, const operand& given, bool open, int32_t place );
 
 	bool calls_bind ( translation& t, int32_t function_index, const operand& given, operand& out, int32_t place );
 

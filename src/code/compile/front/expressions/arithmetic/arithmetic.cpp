@@ -6,6 +6,8 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
+#include "code/compile/front/plain_c/counted/counted.h"
+#include "code/compile/front/plain_c/rules/rules.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
@@ -207,7 +209,10 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 
 		if ( left_pointer && right_pointer ) {
 
-			if ( !minus || !convert_same_unqualified ( t, types_at ( t.types, left.type ).base, types_at ( t.types, right.type ).base ) ) {
+			int32_t one = types_at ( t.types, left.type ).base;
+			int32_t other = types_at ( t.types, right.type ).base;
+
+			if ( !minus || !( convert_same_unqualified ( t, one, other ) || ( t.c_year > 0 && convert_as_c_does ( t, one, other ) ) ) ) {
 
 				read_problem ( t, place, "two pointers can only be subtracted, and only with the same type" );
 
@@ -215,14 +220,15 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 
 			}
 
-			int64_t size = scopes_size ( t, types_at ( t.types, left.type ).base );
+			int32_t pointee = types_at ( t.types, left.type ).base;
+			int64_t size = c_step ( t, pointee );
 			int32_t from = convert_materialize ( t, left );
 			int32_t difference = lower_add ( t, ir_op::SUB, ir_type::I64, from, convert_materialize ( t, right ) );
 			operand made;
 
 			made.kind = operand_kind::VALUE;
 			made.type = types_distance_type ( t.types );
-			made.value = size > 1 ? lower_add ( t, ir_op::DIV_S, ir_type::I64, difference, lower_constant ( t, ir_type::I64, size ) ) : difference;
+			made.value = size > 1 || counted_is ( t, pointee ) ? lower_add ( t, ir_op::DIV_S, ir_type::I64, difference, counted_size ( t, pointee ) ) : difference;
 
 			return made;
 
@@ -248,9 +254,10 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 		}
 
 		int32_t pointee = types_at ( t.types, pointer.type ).base;
-		int64_t size = scopes_size ( t, pointee );
+		bool counted = counted_is ( t, pointee );
+		int64_t size = counted ? 0 : c_step ( t, pointee );
 
-		if ( size <= 0 ) {
+		if ( size <= 0 && !counted ) {
 
 			read_problem ( t, place, "this pointer's type has no size to step by" );
 
@@ -260,7 +267,7 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 
 		operand wide = convert_arithmetic ( t, offset, types_builtin ( type_kind::LLONG ) );
 
-		if ( pointer.kind == operand_kind::CONSTANT && wide.kind == operand_kind::CONSTANT ) {
+		if ( pointer.kind == operand_kind::CONSTANT && wide.kind == operand_kind::CONSTANT && !counted ) {
 
 			operand made = pointer;
 
@@ -271,7 +278,7 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 
 		}
 
-		int32_t step = wide.kind == operand_kind::CONSTANT ? lower_constant ( t, ir_type::I64, wide.number * size ) : size == 1 ? wide.value : lower_add ( t, ir_op::MUL, ir_type::I64, wide.value, lower_constant ( t, ir_type::I64, size ) );
+		int32_t step = counted ? lower_add ( t, ir_op::MUL, ir_type::I64, convert_materialize ( t, wide ), counted_size ( t, pointee ) ) : wide.kind == operand_kind::CONSTANT ? lower_constant ( t, ir_type::I64, wide.number * size ) : size == 1 ? wide.value : lower_add ( t, ir_op::MUL, ir_type::I64, wide.value, lower_constant ( t, ir_type::I64, size ) );
 		operand made;
 
 		made.kind = operand_kind::VALUE;

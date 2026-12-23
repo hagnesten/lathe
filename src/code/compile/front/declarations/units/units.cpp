@@ -11,6 +11,7 @@
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/permission/permission.h"
+#include "code/compile/front/plain_c/rules/rules.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -24,12 +25,16 @@ void code::declarations_unit ( translation& t ) {
 
 		int32_t before = t.at;
 
+		t.c_year = t.at < t.opening_tokens ? 0 : t.unit_c_year;
+		t.extern_c = t.c_year > 0 ? 1 : 0;
 		declarations_one ( t, false );
 
 		if ( t.at == before )
 			t.at++;
 
 	}
+
+	c_close_open ( t );
 
 }
 

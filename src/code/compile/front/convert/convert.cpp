@@ -8,6 +8,7 @@
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/plain_c/rules/rules.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -43,6 +44,12 @@ code::operand code::convert_real ( int32_t type, double real ) {
 code::operand code::convert_bool ( bool value ) {
 
 	return convert_constant ( types_builtin ( type_kind::BOOL ), value ? 1 : 0 );
+
+}
+
+code::operand code::convert_answer ( translation& t, const operand& from ) {
+
+	return t.c_year > 0 && types_kind ( t.types, from.type ) == type_kind::BOOL ? convert_arithmetic ( t, from, types_builtin ( type_kind::INT ) ) : from;
 
 }
 
@@ -667,7 +674,7 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 		bool calls = ( target_entry.kind == type_kind::POINTER || target_entry.kind == type_kind::MEMBER ) && types_kind ( t.types, target_entry.base ) == type_kind::FUNCTION;
 
-		if ( calls ) {
+		if ( calls && t.c_year == 0 ) {
 
 			int32_t wanted = target_entry.base;
 			int32_t chosen = calls_matching ( t, given, wanted );
@@ -742,7 +749,7 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 		bool scoped_from = from_kind == type_kind::ENUM && t.enums [ types_at ( t.types, source ).entity ].scoped;
 
-		if ( !cast && ( to_kind == type_kind::ENUM || ( scoped_from && to_kind != type_kind::BOOL ) ) ) {
+		if ( !cast && ( ( to_kind == type_kind::ENUM && t.c_year == 0 ) || ( scoped_from && to_kind != type_kind::BOOL ) ) ) {
 
 			stock::writer message;
 
@@ -860,7 +867,7 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 			}
 
-			if ( cast || ( ( same || to_void ) && adds_const ) ) {
+			if ( cast || ( ( same || to_void ) && adds_const ) || ( t.c_year > 0 && c_pointers_mix ( t, source, target, place ) ) ) {
 
 				operand made = from;
 
@@ -1045,6 +1052,37 @@ int32_t code::convert_base_address ( translation& t, int32_t address, int32_t fr
 		return lower_offset ( t, address, -offset );
 
 	return address;
+
+}
+
+bool code::convert_as_c_does ( translation& t, int32_t from, int32_t to ) {
+
+	int32_t source = types_unqualified ( t.types, from );
+	int32_t target = types_unqualified ( t.types, to );
+	type_kind from_kind = types_kind ( t.types, source );
+	type_kind to_kind = types_kind ( t.types, target );
+
+	if ( source == target || from_kind == type_kind::VOID || to_kind == type_kind::VOID )
+		return true;
+
+	if ( from_kind == type_kind::POINTER && to_kind == type_kind::POINTER )
+		return convert_as_c_does ( t, types_at ( t.types, source ).base, types_at ( t.types, target ).base );
+
+	if ( from_kind == type_kind::FUNCTION && to_kind == type_kind::FUNCTION )
+		return c_functions_agree ( t, source, target );
+
+	if ( from_kind == type_kind::ARRAY && to_kind == type_kind::ARRAY ) {
+
+		int64_t held = types_at ( t.types, source ).length;
+		int64_t wanted = types_at ( t.types, target ).length;
+
+		return ( held == wanted || held < 0 || wanted < 0 ) && convert_as_c_does ( t, types_at ( t.types, source ).base, types_at ( t.types, target ).base );
+
+	}
+
+	bool numbers = ( types_is_integer ( t.types, source ) || from_kind == type_kind::ENUM ) && ( types_is_integer ( t.types, target ) || to_kind == type_kind::ENUM );
+
+	return numbers && scopes_size ( t, source ) == scopes_size ( t, target );
 
 }
 

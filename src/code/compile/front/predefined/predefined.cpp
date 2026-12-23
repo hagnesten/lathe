@@ -1,12 +1,44 @@
 #include "code/compile/front/predefined/predefined.h"
 #include "stock/strings/text/text.h"
 
-void code::predefined_write ( const char* language, os::system_kind system, bool hosted, stock::writer& out ) {
+int32_t code::predefined_c_year ( const char* language ) {
+
+	stock::text one = language;
+
+	return one == LANGUAGE_C_99 ? 1999 : one == LANGUAGE_C_11 ? 2011 : one == LANGUAGE_C_17 ? 2017 : one == LANGUAGE_C_23 ? 2023 : 0;
+
+}
+
+void code::predefined_write ( const char* language, os::system_kind system, bool hosted, bool strict, stock::writer& out ) {
+
+	out.add ( "#define __STDC_HOSTED__ " ).add ( hosted ? "1\n" : "0\n" );
+	out.add ( predefined_everywhere ( ) ).add ( predefined_on ( system ) );
+
+	if ( predefined_c_year ( language ) > 0 )
+		predefined_write_c ( language, system, strict, out );
+	else
+		predefined_write_cpp ( language, system, out );
+
+}
+
+void code::predefined_write_c ( const char* language, os::system_kind system, bool strict, stock::writer& out ) {
+
+	out.add ( "#define __STDC_VERSION__ " ).add ( language ).add ( "\n#define __STDC_NO_COMPLEX__ 1\n#define __STDC_NO_VLA__ 1\n" );
+
+	if ( system == os::system_kind::LINUX )
+		out.add ( "#define __STDC__ 1\n" ).add ( strict ? "#define __STRICT_ANSI__ 1\n" : "#define linux 1\n#define unix 1\n" );
+	else
+		out.add ( "#define __STDC_NO_THREADS__ 1\n" );
+
+}
+
+void code::predefined_write_cpp ( const char* language, os::system_kind system, stock::writer& out ) {
 
 	bool by_26 = stock::text ( language ) == LANGUAGE_CPP_26;
 
-	out.add ( "#define __cplusplus " ).add ( language ).add ( "\n#define __STDC_HOSTED__ " ).add ( hosted ? "1\n" : "0\n" );
-	out.add ( predefined_everywhere ( ) ).add ( predefined_on ( system ) ).add ( predefined_by_20 ( ) );
+	out.add ( "#define __cplusplus " ).add ( language ).add ( "\n#define __STDCPP_DEFAULT_NEW_ALIGNMENT__ 16ull\n#define __STDCPP_THREADS__ 1\n#define __GXX_RTTI 1\n#define __GXX_WEAK__ 1\n" );
+	out.add ( system == os::system_kind::LINUX ? "#define __STRICT_ANSI__ 1\n#define _GNU_SOURCE 1\n" : "#define _CPPRTTI 1\n#define _NATIVE_WCHAR_T_DEFINED 1\n#define _WCHAR_T_DEFINED 1\n" );
+	out.add ( predefined_by_20 ( ) );
 
 	if ( by_26 || stock::text ( language ) == LANGUAGE_CPP_23 )
 		out.add ( predefined_by_23 ( ) );
@@ -108,7 +140,6 @@ const char* code::predefined_by_26 ( ) {
 const char* code::predefined_everywhere ( ) {
 
 	return
-		"#define __STDCPP_DEFAULT_NEW_ALIGNMENT__ 16ull\n"
 		"#define __USER_LABEL_PREFIX__\n"
 		"#define __extension__\n"
 		"#define __LATHE_CC__ 1\n"
@@ -188,7 +219,6 @@ const char* code::predefined_everywhere ( ) {
 		"#define __SIG_ATOMIC_MAX__ 2147483647\n"
 		"#define __SIZEOF_PTRDIFF_T__ 8\n"
 		"#define __BIGGEST_ALIGNMENT__ 16\n"
-		"#define __STDCPP_THREADS__ 1\n"
 		"#define __STDC_UTF_16__ 1\n"
 		"#define __STDC_UTF_32__ 1\n"
 		"#define __LITTLE_ENDIAN__ 1\n"
@@ -277,8 +307,6 @@ const char* code::predefined_everywhere ( ) {
 		"#define __GCC_ATOMIC_LLONG_LOCK_FREE 2\n"
 		"#define __GCC_ATOMIC_POINTER_LOCK_FREE 2\n"
 		"#define __GCC_ATOMIC_TEST_AND_SET_TRUEVAL 1\n"
-		"#define __GXX_RTTI 1\n"
-		"#define __GXX_WEAK__ 1\n"
 		"#define __asm__ asm\n"
 		"#define __asm asm\n"
 		"#define __volatile__ volatile\n"
@@ -292,8 +320,6 @@ const char* code::predefined_on ( os::system_kind system ) {
 	if ( system == os::system_kind::LINUX )
 		return
 			"#define __linux__ 1\n"
-			"#define __STRICT_ANSI__ 1\n"
-			"#define _GNU_SOURCE 1\n"
 			"#define _REENTRANT 1\n"
 			"#define __linux 1\n"
 			"#define __gnu_linux__ 1\n"
@@ -346,14 +372,11 @@ const char* code::predefined_on ( os::system_kind system ) {
 		"#define _WIN64 1\n"
 		"#define _M_X64 100\n"
 		"#define _M_AMD64 100\n"
-		"#define _CPPRTTI 1\n"
 		"#define _MSC_VER 1944\n"
 		"#define _MSC_FULL_VER 194435207\n"
 		"#define _MSC_BUILD 0\n"
 		"#define _MSC_EXTENSIONS 1\n"
 		"#define _INTEGRAL_MAX_BITS 64\n"
-		"#define _NATIVE_WCHAR_T_DEFINED 1\n"
-		"#define _WCHAR_T_DEFINED 1\n"
 		"#define _MT 1\n"
 		"#define __SIZEOF_LONG__ 4\n"
 		"#define __SIZEOF_WCHAR_T__ 2\n"

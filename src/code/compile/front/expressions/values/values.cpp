@@ -178,6 +178,22 @@ code::type_kind code::expressions_kind_of_width ( int32_t width, bool is_unsigne
 
 }
 
+code::type_kind code::expressions_letter_kind ( const translation& t, literal_encoding encoding ) {
+
+	bool in_c = t.c_year > 0;
+
+	switch ( encoding ) {
+
+		case literal_encoding::WIDE: return !in_c ? type_kind::WCHAR : t.types.wide_size == 4 ? type_kind::INT : type_kind::USHORT;
+		case literal_encoding::UTF16: return in_c ? type_kind::USHORT : type_kind::CHAR16;
+		case literal_encoding::UTF32: return in_c ? type_kind::UINT : type_kind::CHAR32;
+		case literal_encoding::UTF8: return !in_c ? type_kind::CHAR8 : t.c_year >= 2023 ? type_kind::UCHAR : type_kind::CHAR;
+		default: return type_kind::CHAR;
+
+	}
+
+}
+
 code::operand code::expressions_character ( translation& t ) {
 
 	int32_t place = t.at;
@@ -194,16 +210,10 @@ code::operand code::expressions_character ( translation& t ) {
 
 	}
 
-	type_kind kind = type_kind::CHAR;
+	literal_encoding encoding = literals_encoding_of ( one.letters, one.size );
+	type_kind kind = expressions_letter_kind ( t, encoding );
 
-	if ( one.letters [ 0 ] == 'L' )
-		kind = type_kind::WCHAR;
-	else if ( one.letters [ 0 ] == 'U' )
-		kind = type_kind::CHAR32;
-	else if ( one.letters [ 0 ] == 'u' )
-		kind = one.letters [ 1 ] == '8' ? type_kind::CHAR8 : type_kind::CHAR16;
-
-	if ( kind == type_kind::CHAR ) {
+	if ( encoding == literal_encoding::PLAIN ) {
 
 		uint32_t first = 0;
 		int32_t after = 2;
@@ -216,7 +226,9 @@ code::operand code::expressions_character ( translation& t ) {
 
 	}
 
-	return convert_constant ( types_builtin ( kind ), convert_wrap ( t, value, types_builtin ( kind ) ) );
+	int64_t wrapped = convert_wrap ( t, value, types_builtin ( kind ) );
+
+	return convert_constant ( types_builtin ( t.c_year > 0 && encoding == literal_encoding::PLAIN ? type_kind::INT : kind ), wrapped );
 
 }
 
@@ -228,7 +240,7 @@ code::operand code::expressions_text ( translation& t, const char* bytes, int32_
 
 	made.kind = operand_kind::ADDRESS;
 	made.lvalue = true;
-	made.type = types_array ( t.types, types_qualified ( t.types, types_builtin ( kind ), TYPES_CONST ), size / unit );
+	made.type = types_array ( t.types, types_qualified ( t.types, types_builtin ( kind ), t.c_year > 0 ? 0 : TYPES_CONST ), size / unit );
 	made.global = symbol;
 	made.value = lower_symbol ( t, symbol );
 	made.place = place;
@@ -316,7 +328,7 @@ code::operand code::expressions_string ( translation& t ) {
 
 	bytes.push ( 0 );
 
-	return expressions_text ( t, bytes.data ( ), bytes.count ( ), encoding == literal_encoding::UTF8 ? type_kind::CHAR8 : type_kind::CHAR, place );
+	return expressions_text ( t, bytes.data ( ), bytes.count ( ), expressions_letter_kind ( t, encoding ), place );
 
 }
 
@@ -353,7 +365,6 @@ code::operand code::expressions_wide_string ( translation& t, literal_encoding e
 
 	}
 
-	type_kind kind = encoding == literal_encoding::WIDE ? type_kind::WCHAR : encoding == literal_encoding::UTF16 ? type_kind::CHAR16 : type_kind::CHAR32;
-	return expressions_text ( t, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), kind, place );
+	return expressions_text ( t, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), expressions_letter_kind ( t, encoding ), place );
 
 }
