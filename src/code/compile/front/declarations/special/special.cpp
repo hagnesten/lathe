@@ -107,15 +107,12 @@ void code::declarations_skip_initializers ( translation& t ) {
 
 		while ( !read_end ( t ) && !read_mark ( t, "(" ) && !read_mark ( t, "{" ) && !read_mark ( t, ";" ) ) {
 
-			if ( read_mark ( t, "<" ) ) {
-
+			if ( read_mark ( t, "<" ) )
 				t.at = read_angle_close ( t, t.at ) + 1;
-
-				continue;
-
-			}
-
-			t.at++;
+			else if ( read_mark ( t, "[" ) )
+				read_skip_balanced ( t );
+			else
+				t.at++;
 
 		}
 

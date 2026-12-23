@@ -47,4 +47,6 @@ namespace code {
 
 	bool qualify_symbol_value ( translation& t, int32_t symbol, resolved& out );
 
+	bool qualify_indexed ( translation& t, int32_t symbol, resolved& out );
+
 }

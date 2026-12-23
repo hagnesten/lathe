@@ -41,6 +41,8 @@ namespace code {
 
 	bool templates_close ( translation& t );
 
+	bool templates_indexed ( const translation& t, int32_t dots );
+
 	bool templates_expansion ( translation& t, int32_t start, int32_t end, int32_t dots, pack_expansion& out );
 
 	bool templates_expanded_inside ( const translation& t, const stock::list < int32_t >& opens, int32_t at, int32_t end, int32_t dots );

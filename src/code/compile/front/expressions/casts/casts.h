@@ -13,6 +13,8 @@ namespace code {
 
 	operand expressions_named_cast ( translation& t, int32_t how );
 
+	operand expressions_decay_copy ( translation& t, int32_t given, int32_t place );
+
 	operand expressions_functional_cast ( translation& t, int32_t type, int32_t place );
 
 	operand expressions_temporary ( translation& t, int32_t type, int32_t place );

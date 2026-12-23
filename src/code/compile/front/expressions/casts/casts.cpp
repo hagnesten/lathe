@@ -4,6 +4,7 @@
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/closures/closures.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/initialize/initialize.h"
@@ -207,9 +208,41 @@ code::operand code::expressions_temporary ( translation& t, int32_t type, int32_
 
 }
 
+code::operand code::expressions_decay_copy ( translation& t, int32_t given, int32_t place ) {
+
+	bool braced = read_mark ( t, "{" );
+	bool angle = t.in_angle;
+
+	t.at++;
+	t.in_angle = false;
+
+	operand value = expressions_assignment ( t );
+
+	t.in_angle = angle;
+
+	if ( expressions_is_bad ( value ) || !read_expect ( t, braced ? "}" : ")" ) )
+		return expressions_bad ( );
+
+	int32_t type = closures_deduce ( t, given, value );
+
+	if ( type == 0 ) {
+
+		read_problem ( t, place, "auto cannot be worked out from this value" );
+
+		return expressions_bad ( );
+
+	}
+
+	return value.fresh ? value : expressions_cast ( t, type, value, place, EXPRESSIONS_STYLE_C );
+
+}
+
 code::operand code::expressions_functional_cast ( translation& t, int32_t given, int32_t place ) {
 
 	int32_t type = given;
+
+	if ( types_kind ( t.types, given ) == type_kind::AUTO && guides_class ( t, given ) < 0 )
+		return expressions_decay_copy ( t, given, place );
 
 	if ( read_mark ( t, "{" ) ) {
 

@@ -5,6 +5,7 @@
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/declarations/templated/templated.h"
+#include "code/compile/front/declarations/units/units.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/names/names.h"
@@ -369,9 +370,18 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	if ( read_take_mark ( t, "=" ) ) {
 
-		if ( read_take ( t, KEYWORD_DELETE ) )
+		if ( read_take ( t, KEYWORD_DELETE ) ) {
+
 			t.functions [ index ].flags |= FUNCTION_DELETED;
-		else if ( read_take ( t, KEYWORD_DEFAULT ) ) {
+
+			if ( read_take_mark ( t, "(" ) ) {
+
+				t.functions [ index ].reason = declarations_message ( t );
+				read_expect ( t, ")" );
+
+			}
+
+		} else if ( read_take ( t, KEYWORD_DEFAULT ) ) {
 
 			t.functions [ index ].flags |= FUNCTION_DEFAULTED;
 

@@ -98,6 +98,12 @@ bool code::templates_close ( translation& t ) {
 
 }
 
+bool code::templates_indexed ( const translation& t, int32_t dots ) {
+
+	return piece_mark ( t.tokens [ dots ], "..." ) && piece_mark ( t.tokens [ dots + 1 ], "[" );
+
+}
+
 bool code::templates_expansion ( translation& t, int32_t start, int32_t end, int32_t dots, pack_expansion& out ) {
 
 	stock::list < int32_t > opens;
@@ -127,7 +133,7 @@ bool code::templates_expansion ( translation& t, int32_t start, int32_t end, int
 		if ( named.kind == symbol_kind::VALUE && named.first == TEMPLATES_PLACEHOLDER && named.count > 0 )
 			out.placeholder = true;
 
-		if ( ( named.kind != symbol_kind::PACK && named.kind != symbol_kind::PARAMETER_PACK ) || qualify_pack_index ( t, found ) >= 0 || out.symbols.has ( found ) || templates_expanded_inside ( t, opens, i, end, dots ) )
+		if ( ( named.kind != symbol_kind::PACK && named.kind != symbol_kind::PARAMETER_PACK ) || qualify_pack_index ( t, found ) >= 0 || out.symbols.has ( found ) || templates_indexed ( t, i + 1 ) || templates_expanded_inside ( t, opens, i, end, dots ) )
 			continue;
 
 		if ( !out.symbols.empty ( ) && named.count != out.length ) {
@@ -211,7 +217,7 @@ bool code::templates_expanded_inside ( const translation& t, const stock::list <
 
 			}
 
-		} else if ( piece_mark ( one, "..." ) && i != dots && !passed && angles == 0 ) {
+		} else if ( piece_mark ( one, "..." ) && i != dots && !passed && angles == 0 && !templates_indexed ( t, i ) ) {
 
 			return true;
 

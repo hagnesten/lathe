@@ -72,6 +72,12 @@ namespace tests {
 
 	void spellings_of_other_compilers_mean_the_same ( check& report );
 
+	void packs_are_read_by_index ( check& report );
+
+	void auto_copies_a_value ( check& report );
+
+	void deleted_functions_give_their_reason ( check& report );
+
 	void language_tests ( suite& into );
 
 }

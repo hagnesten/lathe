@@ -962,8 +962,54 @@ void tests::spellings_of_other_compilers_mean_the_same ( check& report ) {
 
 }
 
+void tests::packs_are_read_by_index ( check& report ) {
+
+	language_runs ( R"(
+		template < class a, class b > constexpr bool same = false; template < class a > constexpr bool same < a, a > = true;
+		struct near { using inner = short; static constexpr int size = 7; }; struct far { using inner = double; static constexpr int size = 9; };
+		template < class... T > using last = T...[ sizeof... ( T ) - 1 ]; template < int I, class... T > struct at { using type = T...[ I ]; using inside = typename T...[ I ]::inner; static constexpr int size = T...[ I ]::size; };
+		template < int... N > constexpr int second = N...[ 1 ]; template < int I, class... T > constexpr decltype ( auto ) give ( T&&... k ) { return static_cast < T...[ I ]&& > ( k...[ I ] ); }
+		template < class... T > int mixed ( T... k ) { return ( ( k * k...[ 0 ] ) + ... ); }
+		template < class... T > int beside ( T...[ 0 ] a, T... b ) { return static_cast < int > ( a + ( b + ... ) ); }
+		template < class... T > struct from_last : T...[ sizeof... ( T ) - 1 ] { T...[ 0 ] first; from_last ( T...[ 0 ] k ) : T...[ sizeof... ( T ) - 1 ] ( ), first ( k ) { } };
+		int failed ( ) {
+			static_assert ( same < last < char, int*, far >, far > && same < at < 0, near, far >::inside, short > && at < 1, near, far >::size == 9 && second < 4, 5, 6 > == 5 );
+			int x = 3; long y = 4; give < 1 > ( x, y ) = 8; static_assert ( same < decltype ( give < 0 > ( x, 2 ) ), int& > && same < decltype ( give < 1 > ( x, 2 ) ), int&& > );
+			from_last < int, near > made ( 6 ); return y == 8 && mixed ( 2, 3, 4 ) == 18 && beside < int, long > ( 1, 2, 3 ) == 6 && made.first == 6 && made.size == 7 ? 0 : 1; }
+	)", "[expr.prim.pack.index] and [dcl.type.pack.index] one element of a pack is a value or a type", report );
+	conform_refused ( "template < int I, class... T > struct at { using type = T...[ I ]; };\nat < 2, int, char > one;\n", "the pack T has 2 elements, so it has none at 2", 1, 63, report );
+
+}
+
+void tests::auto_copies_a_value ( check& report ) {
+
+	language_runs ( R"(
+		int copies = 0; int gone = 0; struct kept { int n; kept ( int k ) : n ( k ) { } kept ( const kept& k ) : n ( k.n ) { copies++; } ~kept ( ) { gone++; } };
+		template < class a, class b > constexpr bool same = false; template < class a > constexpr bool same < a, a > = true;
+		template < class T > int without ( T& all, const T& value ) { int left = 0; for ( auto& one : all ) left += one != auto ( value ) ? 1 : 0; return left; }
+		int by_move ( kept&& k ) { return k.n; } int row [ 3 ] = { 1, 2, 3 }; int twice ( int k ) { return k * 2; }
+		int failed ( ) {
+			const int fixed = 5; const kept one ( 4 ); static_assert ( same < decltype ( auto ( fixed ) ), int > && same < decltype ( auto { row } ), int* > && same < decltype ( auto ( twice ) ), int ( * ) ( int ) > );
+			int seen = by_move ( auto ( one ) ) + by_move ( auto { one } ); if ( seen != 8 || copies != 2 || gone != 2 ) return 1;
+			int plain = auto ( kept ( 9 ) ).n; return plain == 9 && copies == 2 && gone == 3 && auto ( row ) [ 1 ] == 2 && auto ( twice ) ( 4 ) == 8 ? 0 : 2; }
+	)", "[expr.type.conv]/1 auto ( x ) and auto { x } are a copy of the decayed value", report );
+	conform_refused ( "int f ( ) { return auto ( 1, 2 ); }\n", "expected )", 1, 28, report );
+
+}
+
+void tests::deleted_functions_give_their_reason ( check& report ) {
+
+	conform_refused ( "void f ( char ) = delete ( \"give \" \"an int\" );\nvoid g ( ) { f ( 'a' ); }\n", "this function is deleted: give an int", 2, 16, report );
+	conform_refused ( "template < class T > struct a { a ( const a& ) = delete ( \"share it\" ); a ( ) { } };\nvoid g ( a < int >& k ) { a < int > two ( k ); }\n", "this function is deleted: share it", 2, 37, report );
+	conform_refused ( "void f ( char ) = delete;\nvoid g ( ) { f ( 'a' ); }\n", "this function is deleted", 2, 16, report );
+
+}
+
 void tests::language_tests ( suite& into ) {
 
+	into.add ( "packs_are_read_by_index", packs_are_read_by_index );
+	into.add ( "auto_copies_a_value", auto_copies_a_value );
+	into.add ( "deleted_functions_give_their_reason", deleted_functions_give_their_reason );
 	into.add ( "templates_defined_after_their_declaration", templates_defined_after_their_declaration );
 	into.add ( "atomics_and_built_in_functions_give_known_values", atomics_and_built_in_functions_give_known_values );
 	into.add ( "references_live_in_fields_and_globals", references_live_in_fields_and_globals );

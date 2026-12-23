@@ -411,6 +411,7 @@ namespace code {
 		int32_t this_table = -1;
 		stock::text section;
 		stock::text label;
+		stock::text reason;
 		int32_t asked_by = -1;
 		int32_t asked_at = 0;
 		bool settled = false;

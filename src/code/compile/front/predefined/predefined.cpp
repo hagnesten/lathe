@@ -86,6 +86,7 @@ const char* code::predefined_by_20 ( ) {
 const char* code::predefined_by_23 ( ) {
 
 	return
+		"#define __cpp_auto_cast 202110L\n"
 		"#define __cpp_explicit_this_parameter 202110L\n"
 		"#define __cpp_if_consteval 202106L\n"
 		"#define __cpp_implicit_move 202207L\n"
@@ -98,6 +99,8 @@ const char* code::predefined_by_23 ( ) {
 const char* code::predefined_by_26 ( ) {
 
 	return
+		"#define __cpp_deleted_function 202403L\n"
+		"#define __cpp_pack_indexing 202311L\n"
 		"#define __cpp_placeholder_variables 202306L\n";
 
 }

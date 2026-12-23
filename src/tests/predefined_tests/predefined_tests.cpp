@@ -81,12 +81,15 @@ void tests::predefined_features_are_there ( check& report ) {
 		{ "__cpp_variable_templates", "template < class T > constexpr int size = sizeof ( T ); static_assert ( size < char > == 1 );" },
 		{ "__cpp_variadic_templates", "template < class... T > constexpr int count = sizeof... ( T ); static_assert ( count < int, char > == 2 );" },
 		{ "__cpp_variadic_using", "struct a { void get ( int ); }; struct b { void get ( char* ); }; template < class... T > struct c : T... { using T::get...; }; void one ( c < a, b > k ) { k.get ( 1 ); }" },
+		{ "__cpp_auto_cast", "int one = 1; int&& two = auto ( one );" },
 		{ "__cpp_explicit_this_parameter", "struct a { int x; int get ( this const a& self ) { return self.x; } };" },
 		{ "__cpp_if_consteval", "constexpr int one ( ) { if consteval { return 1; } else { return 2; } } static_assert ( one ( ) == 1 );" },
 		{ "__cpp_implicit_move", "struct a { a ( a&& ); a ( const a& ) = delete; }; a&& one ( a&& k ) { return k; }" },
 		{ "__cpp_multidimensional_subscript", "struct a { int operator[ ] ( int x, int y ) const { return x + y; } }; int one = a ( ) [ 1, 2 ];" },
 		{ "__cpp_size_t_suffix", "static_assert ( sizeof ( 1uz ) == 8 );" },
 		{ "__cpp_static_call_operator", "struct a { static int operator( ) ( int k ) { return k; } }; int one = a ( ) ( 1 );" },
+		{ "__cpp_deleted_function", "void one ( char ) = delete ( \"give an int\" );" },
+		{ "__cpp_pack_indexing", "template < int I, class... T > using at = T...[ I ]; at < 1, char, int* > one = nullptr;" },
 		{ "__cpp_placeholder_variables", "int one ( ) { int _ = 1; int _ = 2; return 3; }" }
 	};
 

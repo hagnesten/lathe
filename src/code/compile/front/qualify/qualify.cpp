@@ -1,6 +1,7 @@
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/builtin_types/builtin_types.h"
+#include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/type_of/type_of.h"
 #include "code/compile/front/permission/permission.h"
 #include "code/compile/front/reader/reader.h"
@@ -68,6 +69,66 @@ bool code::qualify_symbol_value ( translation& t, int32_t index, resolved& out )
 		out.object = argument.kind == argument_kind::OBJECT ? static_cast < int32_t > ( argument.value ) : -1;
 
 	}
+
+	return true;
+
+}
+
+bool code::qualify_indexed ( translation& t, int32_t index, resolved& out ) {
+
+	const symbol one = t.symbols [ index ];
+	int32_t close = read_close_of ( t, t.at + 1 );
+	bool pack = one.kind == symbol_kind::PACK || one.kind == symbol_kind::PARAMETER_PACK;
+
+	if ( t.pattern && ( !pack || templates_dependent ( t, t.at, close ) ) ) {
+
+		out.kind = one.kind == symbol_kind::TYPE ? symbol_kind::TYPE : symbol_kind::VALUE;
+		out.type = types_dependent ( t.types );
+		t.at = close + 1;
+
+		return true;
+
+	}
+
+	if ( !pack ) {
+
+		read_problem ( t, t.at, "only a parameter pack can be indexed with ...[ ]" );
+
+		return false;
+
+	}
+
+	operand value;
+	bool angle = t.in_angle;
+
+	t.at += 2;
+	t.in_angle = false;
+
+	bool fine = expressions_constant ( t, value );
+
+	t.in_angle = angle;
+
+	if ( !fine || !read_expect ( t, "]" ) )
+		return false;
+
+	if ( value.number < 0 || value.number >= one.count ) {
+
+		stock::writer message;
+
+		message.add ( "the pack " ).add ( names_letters ( t.names, one.name ) ).add ( " has " ).number ( one.count ).add ( one.count == 1 ? " element" : " elements" ).add ( ", so it has none at " ).number ( value.number );
+		read_problem ( t, value.place, message );
+
+		return false;
+
+	}
+
+	pack_index chosen;
+
+	chosen.symbol = index;
+	chosen.index = static_cast < int32_t > ( value.number );
+	t.packs.push ( chosen );
+	qualify_symbol_value ( t, index, out );
+	t.packs.pop ( );
 
 	return true;
 
@@ -274,6 +335,14 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 		}
 
 		qualify_symbol_value ( t, found, out );
+
+		if ( read_mark ( t, "..." ) && read_mark ( t, "[", 1 ) && !qualify_indexed ( t, found, out ) ) {
+
+			t.at = start;
+
+			return false;
+
+		}
 
 		int32_t injected = -1;
 

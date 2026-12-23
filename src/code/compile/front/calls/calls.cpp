@@ -680,7 +680,15 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	if ( t.functions [ function_index ].flags & FUNCTION_DELETED ) {
 
-		read_problem ( t, place, "this function is deleted" );
+		const stock::text& reason = t.functions [ function_index ].reason;
+		stock::writer message;
+
+		message.add ( "this function is deleted" );
+
+		if ( !reason.empty ( ) )
+			message.add ( ": " ).add ( reason );
+
+		read_problem ( t, place, message );
 
 		return expressions_bad ( );
 

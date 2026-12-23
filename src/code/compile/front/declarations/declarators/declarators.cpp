@@ -699,7 +699,7 @@ int32_t code::declarations_pack_dots ( const translation& t, int32_t from, int32
 			angles -= piece_mark ( one, ">" ) ? 1 : 2;
 		else if ( piece_mark ( one, "=" ) && depth == 0 )
 			return -1;
-		else if ( piece_mark ( one, "..." ) && angles == 0 && ( depth == 0 || ( piece_mark ( t.tokens [ i - 2 ], "(" ) && ( piece_mark ( t.tokens [ i - 1 ], "&" ) || piece_mark ( t.tokens [ i - 1 ], "&&" ) || piece_mark ( t.tokens [ i - 1 ], "*" ) ) ) ) )
+		else if ( piece_mark ( one, "..." ) && !templates_indexed ( t, i ) && angles == 0 && ( depth == 0 || ( piece_mark ( t.tokens [ i - 2 ], "(" ) && ( piece_mark ( t.tokens [ i - 1 ], "&" ) || piece_mark ( t.tokens [ i - 1 ], "&&" ) || piece_mark ( t.tokens [ i - 1 ], "*" ) ) ) ) )
 			return i;
 
 	}

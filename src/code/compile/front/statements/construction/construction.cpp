@@ -148,7 +148,7 @@ void code::construction_read ( translation& t, int32_t function_index, stock::li
 		int32_t open = t.at;
 
 		while ( open < one.inits_end && !piece_mark ( t.tokens [ open ], "(" ) && !piece_mark ( t.tokens [ open ], "{" ) )
-			open = piece_mark ( t.tokens [ open ], "<" ) ? read_angle_close ( t, open ) + 1 : open + 1;
+			open = ( piece_mark ( t.tokens [ open ], "<" ) ? read_angle_close ( t, open ) : piece_mark ( t.tokens [ open ], "[" ) ? read_close_of ( t, open ) : open ) + 1;
 
 		made.place = t.at;
 		made.start = open;

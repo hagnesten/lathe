@@ -354,6 +354,22 @@ bool code::declarations_if_exists ( translation& t ) {
 
 }
 
+stock::text code::declarations_message ( translation& t ) {
+
+	stock::writer whole;
+	stock::text part;
+
+	for ( ; read_peek ( t ).kind == token_kind::STRING; t.at++ ) {
+
+		string_value ( read_peek ( t ).letters, read_peek ( t ).size, part );
+		whole.add ( part );
+
+	}
+
+	return whole.take ( );
+
+}
+
 void code::declarations_static_assert ( translation& t ) {
 
 	int32_t place = t.at;
@@ -380,20 +396,8 @@ void code::declarations_static_assert ( translation& t ) {
 
 	stock::text said;
 
-	if ( read_take_mark ( t, "," ) ) {
-
-		stock::writer whole;
-
-		for ( ; read_peek ( t ).kind == token_kind::STRING; t.at++ ) {
-
-			string_value ( read_peek ( t ).letters, read_peek ( t ).size, said );
-			whole.add ( said );
-
-		}
-
-		said = stock::text ( whole.get ( ), whole.size ( ) );
-
-	}
+	if ( read_take_mark ( t, "," ) )
+		said = declarations_message ( t );
 
 	read_expect ( t, ")" );
 	read_expect ( t, ";" );

@@ -8,6 +8,8 @@ namespace code {
 
 	void declarations_one ( translation& t, bool member );
 
+	stock::text declarations_message ( translation& t );
+
 	void declarations_static_assert ( translation& t );
 
 	bool declarations_if_exists ( translation& t );
