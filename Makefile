@@ -497,6 +497,7 @@ SOURCES = \
 	src/graphics/pieces/pieces.cpp \
 	src/graphics/post/post.cpp \
 	src/graphics/priming/priming.cpp \
+	src/graphics/probing/probing.cpp \
 	src/graphics/readying/readying.cpp \
 	src/graphics/reflections/reflections.cpp \
 	src/graphics/reliefs/reliefs.cpp \
@@ -2116,6 +2117,7 @@ SOURCES = \
 	src/workshop/wayfinding/wayfinding.cpp \
 	src/workshop/weighing/weighing.cpp \
 	src/workshop/weighting/weighting.cpp \
+	src/workshop/whitening/whitening.cpp \
 	src/workshop/wiring/wiring.cpp \
 	src/workshop/writing/writing.cpp \
 	src/world/ahead/ahead.cpp \
@@ -2634,6 +2636,7 @@ HEADERS = \
 	src/graphics/pieces/pieces.h \
 	src/graphics/post/post.h \
 	src/graphics/priming/priming.h \
+	src/graphics/probing/probing.h \
 	src/graphics/readying/readying.h \
 	src/graphics/reflections/reflections.h \
 	src/graphics/reliefs/reliefs.h \
@@ -4279,6 +4282,7 @@ HEADERS = \
 	src/workshop/wayfinding/wayfinding.h \
 	src/workshop/weighing/weighing.h \
 	src/workshop/weighting/weighting.h \
+	src/workshop/whitening/whitening.h \
 	src/workshop/wiring/wiring.h \
 	src/workshop/writing/writing.h \
 	src/world/ahead/ahead.h \

@@ -108,6 +108,7 @@
 #include "workshop/graphing/graphing.h"
 #include "workshop/filming/filming.h"
 #include "workshop/vaults/vaults.h"
+#include "workshop/whitening/whitening.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -984,6 +985,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	revealing_register ( registry );
 	interfacing_register ( registry );
 	previewing_register ( registry );
+	whitening_register ( registry );
 	display_register ( registry );
 	tiles_register ( registry );
 	sheets_register ( registry );

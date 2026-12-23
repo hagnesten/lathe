@@ -8,6 +8,7 @@
 #include "workshop/overlaying/overlaying.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/playing/playing.h"
+#include "workshop/whitening/whitening.h"
 #include "play/interface/interface.h"
 #include "play/readying/readying.h"
 #include "play/answering/answering.h"
@@ -85,6 +86,9 @@ void workshop::views_game_tile ( shell& made, int32_t player ) {
 	bool hovered = ui.nodes [ at ].hovered;
 
 	gui::grow ( ui, at, 1.0f );
+
+	if ( whitening_point ( made, hovered, started ) )
+		return;
 
 	if ( started && ( hovered || player == made.network.steered ) ) {
 
@@ -244,6 +248,7 @@ void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, 
 	float fit [ 4 ] = { };
 
 	views_game_fit ( made, x, y, width, height, fit );
+	whitening_look ( made, paint );
 	graphics::canvas_clip_push ( paint, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ] );
 
 	if ( views_game_show ( tile, stage, made.screen, paint, fit, fit [ 2 ], fit [ 3 ], true, steered ) && measured )

@@ -530,6 +530,8 @@ Add a `grading_3d` to the camera's entity to shape the colors of its picture. A 
 | `table` | empty | a color table in the game's folder, an Adobe `.cube` file of 2 to 65 colors a side or a curve of up to 65,536 points, as grading programs save them |
 | `table_share` | 1 | how much of the table's look is used |
 
+To pick white from the picture, press the dropper in the header of the Grading 3D and click something in the Game view that should be white or gray. It reads the light there before any grading and sets `temperature` and `tint` so that it shows as gray; Escape stops. `white_pick id=@... red=1.8 green=0.8 blue=0.2` does the same for a light given in numbers.
+
 White balance and the mixer work on the light, before the `tone` curve of `post_3d`; everything else works on the picture as it is shown. The table comes last, after `saturation` and `contrast`, so it sees the colors a grading program would, and only `vignette` follows it. A table that cannot be read changes nothing.
 
 ### Lens

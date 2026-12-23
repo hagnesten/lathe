@@ -491,6 +491,7 @@
     <ClCompile Include="src\graphics\pieces\pieces.cpp" />
     <ClCompile Include="src\graphics\post\post.cpp" />
     <ClCompile Include="src\graphics\priming\priming.cpp" />
+    <ClCompile Include="src\graphics\probing\probing.cpp" />
     <ClCompile Include="src\graphics\readying\readying.cpp" />
     <ClCompile Include="src\graphics\reflections\reflections.cpp" />
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp" />
@@ -2082,6 +2083,7 @@
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp" />
     <ClCompile Include="src\workshop\weighing\weighing.cpp" />
     <ClCompile Include="src\workshop\weighting\weighting.cpp" />
+    <ClCompile Include="src\workshop\whitening\whitening.cpp" />
     <ClCompile Include="src\workshop\wiring\wiring.cpp" />
     <ClCompile Include="src\workshop\writing\writing.cpp" />
     <ClCompile Include="src\world\ahead\ahead.cpp" />
@@ -2600,6 +2602,7 @@
     <ClInclude Include="src\graphics\pieces\pieces.h" />
     <ClInclude Include="src\graphics\post\post.h" />
     <ClInclude Include="src\graphics\priming\priming.h" />
+    <ClInclude Include="src\graphics\probing\probing.h" />
     <ClInclude Include="src\graphics\readying\readying.h" />
     <ClInclude Include="src\graphics\reflections\reflections.h" />
     <ClInclude Include="src\graphics\reliefs\reliefs.h" />
@@ -4230,6 +4233,7 @@
     <ClInclude Include="src\workshop\wayfinding\wayfinding.h" />
     <ClInclude Include="src\workshop\weighing\weighing.h" />
     <ClInclude Include="src\workshop\weighting\weighting.h" />
+    <ClInclude Include="src\workshop\whitening\whitening.h" />
     <ClInclude Include="src\workshop\wiring\wiring.h" />
     <ClInclude Include="src\workshop\writing\writing.h" />
     <ClInclude Include="src\world\ahead\ahead.h" />

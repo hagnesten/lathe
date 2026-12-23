@@ -1594,6 +1594,9 @@
     <Filter Include="src\graphics\priming">
       <UniqueIdentifier>{308D2BD6-59A8-98C5-E5C1-23AF30657850}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\probing">
+      <UniqueIdentifier>{9815C7F5-D1CC-7D4C-C19C-4469ED4E3EC8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\readying">
       <UniqueIdentifier>{3A8C38FB-94E5-7BE2-BA3D-0A4C7DFA3770}</UniqueIdentifier>
     </Filter>
@@ -6820,6 +6823,9 @@
     <Filter Include="src\workshop\weighting">
       <UniqueIdentifier>{752C5DAF-8E6C-28A7-0792-222F613E6444}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\whitening">
+      <UniqueIdentifier>{3D484384-2889-57CA-85EC-BFFA55BA8DF0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\wiring">
       <UniqueIdentifier>{20D95B6A-E2BA-A5B7-7BA2-767E8DBFF1A6}</UniqueIdentifier>
     </Filter>
@@ -8381,6 +8387,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\priming\priming.cpp">
       <Filter>src\graphics\priming</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\probing\probing.cpp">
+      <Filter>src\graphics\probing</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\readying\readying.cpp">
       <Filter>src\graphics\readying</Filter>
@@ -13155,6 +13164,9 @@
     <ClCompile Include="src\workshop\weighting\weighting.cpp">
       <Filter>src\workshop\weighting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\whitening\whitening.cpp">
+      <Filter>src\workshop\whitening</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\wiring\wiring.cpp">
       <Filter>src\workshop\wiring</Filter>
     </ClCompile>
@@ -14704,6 +14716,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\priming\priming.h">
       <Filter>src\graphics\priming</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\probing\probing.h">
+      <Filter>src\graphics\probing</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\readying\readying.h">
       <Filter>src\graphics\readying</Filter>
@@ -19594,6 +19609,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\weighting\weighting.h">
       <Filter>src\workshop\weighting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\whitening\whitening.h">
+      <Filter>src\workshop\whitening</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\wiring\wiring.h">
       <Filter>src\workshop\wiring</Filter>

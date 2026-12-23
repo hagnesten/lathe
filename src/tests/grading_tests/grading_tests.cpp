@@ -145,6 +145,97 @@ void tests::grading_lamplight_turns_gray ( check& report ) {
 
 }
 
+void tests::grading_finds_the_white_of_a_light ( check& report ) {
+
+	const float lights [ 5 ] [ 3 ] = { { 1.84512f, 0.82606f, 0.23325f }, { 0.4f, 0.4f, 0.4f }, { 0.6f, 0.8f, 1.1f }, { 0.02f, 0.016f, 0.009f }, { 0.5f, 0.62f, 0.45f } };
+	float temperature = 0.0f;
+	float tint = 0.0f;
+
+	for ( const float ( &light ) [ 3 ] : lights ) {
+
+		graphics::grading_settings settings;
+		float matrix [ 9 ] = { };
+		float shown [ 3 ] = { };
+		bool found = graphics::grading_white_find ( light, settings.temperature, settings.tint );
+
+		graphics::grading_matrix ( settings, matrix );
+
+		for ( int32_t i = 0; i < 3; i++ )
+			shown [ i ] = matrix [ i * 3 ] * light [ 0 ] + matrix [ i * 3 + 1 ] * light [ 1 ] + matrix [ i * 3 + 2 ] * light [ 2 ];
+
+		float least = stock::min ( shown [ 0 ], stock::min ( shown [ 1 ], shown [ 2 ] ) );
+		float most = stock::max ( shown [ 0 ], stock::max ( shown [ 1 ], shown [ 2 ] ) );
+
+		report.expect ( found && most - least < most * 0.005f, stock::writer ( ).add ( "with the white found for it at " ).fixed ( settings.temperature, 0 ).add ( " K and " ).fixed ( settings.tint, 3 ).add ( " a light is gray within half a percent: " ).fixed ( ( most - least ) / most, 5 ).get ( ) );
+
+	}
+
+	bool lamp = graphics::grading_white_find ( lights [ 0 ], temperature, tint );
+
+	report.expect ( lamp && stock::abs ( temperature - 2856.0f ) < 60.0f && stock::abs ( tint + 0.106f ) < 0.02f, stock::writer ( ).add ( "standard light A is found at its 2856 K, and as much less green than daylight as a glowing body is, 0.0053 in y or a tint of -0.106: " ).fixed ( temperature, 0 ).add ( " K, " ).fixed ( tint, 3 ).get ( ) );
+
+	const float leaf [ 3 ] = { 0.05f, 0.9f, 0.05f };
+
+	report.expect ( !graphics::grading_white_find ( leaf, temperature, tint ) && tint == 1.0f, "a green too strong for the tint is said to be out of reach" );
+
+}
+
+bool tests::grading_probe_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	grading_probe_case& one = *static_cast < grading_probe_case* > ( given );
+	bool fine = true;
+
+	if ( one.frame++ == 0 )
+		graphics::probing_ask ( paint.probe, one.x, GRADING_TEST_SIZE * 0.5f );
+	else if ( one.state != graphics::probe_state::FOUND && one.state != graphics::probe_state::MISSED )
+		one.state = graphics::probing_take ( paint.on, paint.probe, one.light );
+
+	for ( int32_t i = 0; fine && i < 2; i++ ) {
+
+		graphics::scene_view view;
+
+		view.post.exposure = 3.0f;
+		view.clear [ 0 ] = i == 0 ? 0.25f : 2.0f;
+		view.clear [ 1 ] = i == 0 ? 0.5f : 1.0f;
+		view.clear [ 2 ] = i == 0 ? 0.75f : 0.125f;
+		fine = graphics::canvas_scene ( paint, view, static_cast < float > ( i * GRADING_TEST_SIZE ), 0.0f, GRADING_TEST_SIZE, GRADING_TEST_SIZE );
+
+	}
+
+	return fine;
+
+}
+
+void tests::grading_reads_the_light_under_a_point ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	grading_probe_case cases [ 3 ];
+	stock::list < uint8_t > pixels;
+	stock::text why;
+	bool drawn = true;
+
+	for ( int32_t i = 0; drawn && i < 3; i++ ) {
+
+		cases [ i ].x = static_cast < float > ( i * GRADING_TEST_SIZE ) + 1.0f;
+		drawn = graphics::offscreen_draw ( on, GRADING_TEST_ACROSS, GRADING_TEST_SIZE, nullptr, grading_probe_fill, &cases [ i ], pixels, why, 8 );
+
+	}
+
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn, why.empty ( ) ? "the scenes are drawn" : why.get ( ) ) )
+		return;
+
+	report.expect ( cases [ 0 ].state == graphics::probe_state::FOUND && cases [ 0 ].light [ 0 ] == 0.25f && cases [ 0 ].light [ 1 ] == 0.5f && cases [ 0 ].light [ 2 ] == 0.75f, "a point over the left scene reads its light, before exposure and grading" );
+	report.expect ( cases [ 1 ].state == graphics::probe_state::FOUND && cases [ 1 ].light [ 0 ] == 2.0f && cases [ 1 ].light [ 1 ] == 1.0f && cases [ 1 ].light [ 2 ] == 0.125f, "one over the right scene reads that one's, brighter than white" );
+	report.expect ( cases [ 2 ].state == graphics::probe_state::MISSED, "and one beside them finds none" );
+
+}
+
 void tests::grading_tones_dark_and_bright_apart ( check& report ) {
 
 	gpu::device on = reference_device_open ( report );
@@ -348,6 +439,8 @@ void tests::grading_tests ( suite& into ) {
 
 	into.add ( "grading_wheels_and_mixer_do_their_sums", grading_wheels_and_mixer_do_their_sums );
 	into.add ( "grading_lamplight_turns_gray", grading_lamplight_turns_gray );
+	into.add ( "grading_finds_the_white_of_a_light", grading_finds_the_white_of_a_light );
+	into.add ( "grading_reads_the_light_under_a_point", grading_reads_the_light_under_a_point );
 	into.add ( "grading_tones_dark_and_bright_apart", grading_tones_dark_and_bright_apart );
 	into.add ( "grading_tables_change_colors", grading_tables_change_colors );
 	into.add ( "grading_tables_are_read_from_a_pack", grading_tables_are_read_from_a_pack );

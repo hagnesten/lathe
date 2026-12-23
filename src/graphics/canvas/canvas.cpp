@@ -122,6 +122,7 @@ void graphics::canvas_stop ( canvas& paint ) {
 
 	}
 
+	gpu::buffer_destroy ( paint.on, paint.probe.back );
 	sheaves_settle ( paint.sheaves, paint.on, paint.frame, true );
 	pictures_stop ( paint.pictures, paint.on );
 	shapes_end ( paint.shapes );
@@ -951,6 +952,9 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 
 	request.view = view;
 	request.target = target;
+	request.size [ 0 ] = width * scale;
+	request.size [ 1 ] = height * scale;
+	canvas_place ( paint, x, y, request.place [ 0 ], request.place [ 1 ] );
 	canvas_sprite ( paint, size.shown_width > 0 ? paint.targets [ target ].shown : paint.targets [ target ].color, nullptr, x, y, width, height, nullptr );
 
 	return true;
@@ -1000,6 +1004,7 @@ int32_t graphics::canvas_target ( canvas& paint, const scene_size& size, int32_t
 	light.width = size.width;
 	light.height = size.height;
 	light.pixels = gpu::format::RGBA16_FLOAT;
+	light.uses |= GPU_TEXTURE_COPY_SOURCE;
 	light.name = "scene light";
 	depth.width = size.width;
 	depth.height = size.height;
@@ -1072,7 +1077,31 @@ void graphics::canvas_target_drop ( canvas& paint, const scene_target& target ) 
 
 }
 
+int32_t graphics::canvas_scene_probed ( canvas& paint ) {
+
+	light_probe& probe = paint.probe;
+
+	if ( probe.state != probe_state::ASKED )
+		return -1;
+
+	for ( int32_t s = paint.scene_count - 1; s >= 0; s-- ) {
+
+		const scene_request& one = paint.scenes [ s ];
+
+		if ( probe.x >= one.place [ 0 ] && probe.y >= one.place [ 1 ] && probe.x < one.place [ 0 ] + one.size [ 0 ] && probe.y < one.place [ 1 ] + one.size [ 1 ] )
+			return s;
+
+	}
+
+	probe.state = probe_state::MISSED;
+
+	return -1;
+
+}
+
 bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
+
+	int32_t probed = canvas_scene_probed ( paint );
 
 	if ( paint.scene_count == 0 )
 		return true;
@@ -1174,6 +1203,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 			fine = meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, seen, light, false ) && ( !mirrored || mirrors_keep ( paint.behind, list, target.light, target.width, target.height, request.view.view_projection, light.origin, request.view.camera, target.mirror ) );
 
 		fine = fine && canvas_scene_haze ( paint, list, request.view, seen, target );
+
+		if ( fine && s == probed )
+			fine = probing_copy ( paint.on, list, target.light, target.width, target.height, ( paint.probe.x - request.place [ 0 ] ) / request.size [ 0 ], ( paint.probe.y - request.place [ 1 ] ) / request.size [ 1 ], paint.probe );
 
 		if ( fine && steady ) {
 

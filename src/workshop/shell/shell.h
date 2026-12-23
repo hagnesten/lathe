@@ -90,6 +90,7 @@
 #define SHELL_CURSOR_HAND 5
 #define SHELL_CURSOR_SLANT_DOWN 6
 #define SHELL_CURSOR_SLANT_UP 7
+#define SHELL_CURSOR_AIM 8
 #define SHELL_CARRY_START 5.0f
 #define SHELL_CARRY_OFFSET 14.0f
 #define SHELL_CARRY_REACH 10.0
@@ -625,6 +626,18 @@ namespace workshop {
 
 	struct shell;
 
+	struct white_aim {
+
+		uint64_t id = 0;
+		float x = 0.0f;
+		float y = 0.0f;
+		float light [ 3 ] = { };
+		bool pressed = false;
+		bool found = false;
+		bool missed = false;
+
+	};
+
 	struct game_tile {
 
 		shell* made = nullptr;
@@ -665,6 +678,7 @@ namespace workshop {
 		stock::text assistant_typed;
 		int64_t assistant_seen = 0;
 		game_tile tiles [ PROJECT_PLAYERS_MOST ];
+		white_aim whitening;
 		code::live_screen screen;
 		graphics::scene_keep space_kept;
 		rehearsal rehearsals [ REHEARSALS ];

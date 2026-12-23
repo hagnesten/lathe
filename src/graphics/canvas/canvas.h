@@ -13,6 +13,7 @@
 #include "graphics/shaped/shaped.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/post/post.h"
+#include "graphics/probing/probing.h"
 #include "graphics/behind/behind.h"
 #include "graphics/mixing/mixing.h"
 #include "graphics/filters/filters.h"
@@ -127,6 +128,8 @@ namespace graphics {
 
 		scene_view view;
 		int32_t target = -1;
+		float place [ 2 ] = { };
+		float size [ 2 ] = { };
 
 	};
 
@@ -190,6 +193,7 @@ namespace graphics {
 		stock::list < filter_slot > filters;
 		flare_drawer flares;
 		haze_drawer hazes;
+		light_probe probe;
 		gpu::format format = gpu::format::RGBA8_UNORM;
 		beam_drawer beams;
 		sprite_drawer normal_sprites;
@@ -291,6 +295,8 @@ namespace graphics {
 	bool canvas_skins_start ( canvas& paint );
 
 	bool canvas_scenes_start ( canvas& paint, int32_t samples );
+
+	int32_t canvas_scene_probed ( canvas& paint );
 
 	bool canvas_ready ( canvas& paint, const ready_wish& wish );
 

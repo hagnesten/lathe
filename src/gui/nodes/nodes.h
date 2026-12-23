@@ -123,7 +123,8 @@ namespace gui {
 		LINK,
 		AXES,
 		MAGNET,
-		SIDES
+		SIDES,
+		DROPPER
 
 	};
 

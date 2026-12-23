@@ -18,6 +18,7 @@
 #include "workshop/views/curve/curve.h"
 #include "workshop/views/contour/contour.h"
 #include "workshop/views/masks/masks.h"
+#include "workshop/whitening/whitening.h"
 #include "workshop/ramping/ramping.h"
 #include "world/lines/lines.h"
 #include "world/store/store.h"
@@ -296,6 +297,11 @@ bool workshop::views_inspector_section_tools ( shell& made, const world::world& 
 	int32_t first = ui.nodes.count ( );
 
 	if ( !made.play.playing ) {
+
+		bool aimed = made.whitening.id != 0;
+
+		if ( type == in.types.grading_3d && made.chosen.count ( ) <= 1 && shell_icon_tool ( made, "Pick white", "white_pick", gui::glyph::DROPPER, aimed ? gui::tone::ACCENT : gui::tone::NONE ) )
+			whitening_aim ( made, !aimed );
 
 		int32_t remove = ui.nodes.count ( );
 

@@ -15,30 +15,78 @@ stock::vector3 graphics::grading_white ( float temperature, float tint ) {
 	float x = t < 4000.0f ? ( ( -0.2661239f * one - 0.2343589f ) * one + 0.8776956f ) * one + 0.179910f : ( ( -3.0258469f * one + 2.1070379f ) * one + 0.2226347f ) * one + 0.240390f;
 	float y = t < 2222.0f ? ( ( -1.1063814f * x - 1.34811020f ) * x + 2.18555832f ) * x - 0.20219683f : t < 4000.0f ? ( ( -0.9549476f * x - 1.37418593f ) * x + 2.09137015f ) * x - 0.16748867f : ( ( 3.0817580f * x - 5.87338670f ) * x + 3.75112997f ) * x - 0.37001483f;
 
-	y += stock::clamp ( tint, -1.0f, 1.0f ) * 0.05f;
+	y += stock::clamp ( tint, -1.0f, 1.0f ) * GRADING_TINT;
 
 	return { x / y, 1.0f, ( 1.0f - x - y ) / y };
 
 }
 
-void graphics::grading_matrix ( const grading_settings& settings, float* out ) {
+void graphics::grading_seen ( stock::vector3 white, float* cones ) {
 
-	const float cones [ 3 ] [ 3 ] = { { 0.8951f, 0.2664f, -0.1614f }, { -0.7502f, 1.7135f, 0.0367f }, { 0.0389f, -0.0685f, 1.0296f } };
-	const float into [ 3 ] [ 3 ] = { { 0.4227253f, 0.4913453f, 0.0273579f }, { 0.0556998f, 0.9615341f, 0.0231838f }, { 0.0213826f, 0.0876419f, 0.9805081f } };
-	const float back [ 3 ] [ 3 ] = { { 2.5380445f, -1.2932769f, -0.0402368f }, { -0.1460041f, 1.1166483f, -0.0223290f }, { -0.0422984f, -0.0716073f, 1.0227527f } };
-	stock::vector3 from = grading_white ( settings.temperature, settings.tint );
-	stock::vector3 to = grading_white ( GRADING_WHITE, 0.0f );
-	float balanced [ 3 ] [ 3 ] = { };
+	for ( int32_t i = 0; i < 3; i++ )
+		cones [ i ] = grading_cones [ i ] [ 0 ] * white.x + grading_cones [ i ] [ 1 ] * white.y + grading_cones [ i ] [ 2 ] * white.z;
+
+}
+
+bool graphics::grading_white_find ( const float* light, float& temperature, float& tint ) {
+
+	const float back [ 3 ] [ 3 ] = { { 0.9869929f, -0.1470543f, 0.1599627f }, { 0.4323053f, 0.5183603f, 0.0492912f }, { -0.0085287f, 0.0400428f, 0.9684867f } };
+	float to [ 3 ] = { };
+	float white [ 3 ] = { };
+
+	grading_seen ( grading_white ( GRADING_WHITE, 0.0f ), to );
 
 	for ( int32_t k = 0; k < 3; k++ ) {
 
-		float share = ( cones [ k ] [ 0 ] * to.x + cones [ k ] [ 1 ] * to.y + cones [ k ] [ 2 ] * to.z ) / ( cones [ k ] [ 0 ] * from.x + cones [ k ] [ 1 ] * from.y + cones [ k ] [ 2 ] * from.z );
+		const float* row = grading_lit_cones [ k ];
+		float seen = ( row [ 0 ] * light [ 0 ] + row [ 1 ] * light [ 1 ] + row [ 2 ] * light [ 2 ] ) * to [ k ] / ( row [ 0 ] + row [ 1 ] + row [ 2 ] );
 
 		for ( int32_t i = 0; i < 3; i++ )
-			for ( int32_t j = 0; j < 3; j++ )
-				balanced [ i ] [ j ] += back [ i ] [ k ] * share * into [ k ] [ j ];
+			white [ i ] += back [ i ] [ k ] * seen;
 
 	}
+
+	float sum = white [ 0 ] + white [ 1 ] + white [ 2 ];
+	float x = white [ 0 ] / sum;
+	float low = 1700.0f;
+	float high = 25000.0f;
+
+	for ( int32_t i = 0; i < 32; i++ ) {
+
+		float middle = ( low + high ) * 0.5f;
+		stock::vector3 now = grading_white ( middle, 0.0f );
+
+		if ( now.x / ( now.x + now.y + now.z ) > x )
+			low = middle;
+		else
+			high = middle;
+
+	}
+
+	stock::vector3 found = grading_white ( low, 0.0f );
+	float off = ( white [ 1 ] / sum - 1.0f / ( found.x + found.y + found.z ) ) / GRADING_TINT;
+
+	temperature = low;
+	tint = stock::clamp ( off, -1.0f, 1.0f );
+
+	return stock::abs ( off ) <= 1.0f && stock::abs ( found.x / ( found.x + found.y + found.z ) - x ) < 0.001f;
+
+}
+
+void graphics::grading_matrix ( const grading_settings& settings, float* out ) {
+
+	const float back [ 3 ] [ 3 ] = { { 2.5380445f, -1.2932769f, -0.0402368f }, { -0.1460041f, 1.1166483f, -0.0223290f }, { -0.0422984f, -0.0716073f, 1.0227527f } };
+	float from [ 3 ] = { };
+	float to [ 3 ] = { };
+	float balanced [ 3 ] [ 3 ] = { };
+
+	grading_seen ( grading_white ( settings.temperature, settings.tint ), from );
+	grading_seen ( grading_white ( GRADING_WHITE, 0.0f ), to );
+
+	for ( int32_t k = 0; k < 3; k++ )
+		for ( int32_t i = 0; i < 3; i++ )
+			for ( int32_t j = 0; j < 3; j++ )
+				balanced [ i ] [ j ] += back [ i ] [ k ] * to [ k ] / from [ k ] * grading_lit_cones [ k ] [ j ];
 
 	for ( int32_t i = 0; i < 3; i++ )
 		for ( int32_t j = 0; j < 3; j++ )

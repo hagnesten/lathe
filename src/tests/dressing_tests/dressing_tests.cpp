@@ -1,6 +1,7 @@
 #include "tests/dressing_tests/dressing_tests.h"
 #include "gui/audit/audit.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
 void tests::dressing_open ( dressing_bench& bench ) {
@@ -219,6 +220,7 @@ void tests::dressing_press ( dressing_bench& bench, const char* label ) {
 
 	const gui::node& box = bench.made.ui.nodes [ bench.made.ui.nodes [ bench.made.ui.nodes [ row ].first ].next ];
 
+	pointer.inside = true;
 	pointer.x = box.x + box.width * 0.5f;
 	pointer.y = box.y + box.height * 0.5f;
 
@@ -241,7 +243,7 @@ void tests::dressing_layers_have_boxes ( check& report ) {
 
 	dressing_open ( bench );
 	workshop::journal_set ( bench.scene.doc, bench.entity, "lit_3d.layers", "2" );
-	report.expect ( workshop::journal_set ( bench.scene.doc, workshop::journal_create ( bench.scene.doc ), "light_layers.layer_2", "Actors" ), "the second layer gets a name" );
+	report.expect ( workshop::journal_set ( bench.scene.doc, workshop::journal_create ( bench.scene.doc ), "light_layers.layer_2", "\"Actors\"" ), "the second layer gets a name" );
 	dressing_frame ( bench, 1920.0f, 1080.0f );
 
 	int32_t row = dressing_row ( bench, "Layers" );
@@ -274,10 +276,60 @@ void tests::dressing_layers_have_boxes ( check& report ) {
 
 }
 
+void tests::dressing_dropper_picks_white ( check& report ) {
+
+	dressing_bench bench;
+	gui::pointer_state pointer;
+	int32_t tool = NODES_NONE;
+
+	dressing_open ( bench );
+	workshop::journal_set ( bench.scene.doc, bench.entity, "grading_3d.tint", "0.2" );
+	dressing_frame ( bench, 1920.0f, 1080.0f );
+
+	const stock::list < gui::node >& nodes = bench.made.ui.nodes;
+
+	for ( int32_t i = 0; i < nodes.count ( ); i++ )
+		if ( nodes [ i ].shape == gui::glyph::DROPPER )
+			tool = i;
+
+	if ( !report.expect ( tool != NODES_NONE, "a grading's header has a dropper" ) )
+		return;
+
+	const gui::node& head = nodes [ nodes [ tool ].parent ];
+	const gui::node& bin = nodes [ nodes [ tool ].next ];
+
+	report.expect ( stock::abs ( nodes [ tool ].y + nodes [ tool ].height * 0.5f - head.y - head.height * 0.5f ) <= 0.5f && nodes [ tool ].width == bin.width && nodes [ tool ].height == bin.height, "centered in the header, as large as the button beside it" );
+	pointer.inside = true;
+	pointer.x = nodes [ tool ].x + nodes [ tool ].width * 0.5f;
+	pointer.y = nodes [ tool ].y + nodes [ tool ].height * 0.5f;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		pointer.down = i == 1;
+		workshop::shell_frame ( bench.made, 1920.0f, 1080.0f, pointer );
+
+	}
+
+	if ( !report.expect ( bench.made.whitening.id == bench.entity, "a press on it starts picking" ) )
+		return;
+
+	const float lamp [ 3 ] = { 1.84512f, 0.82606f, 0.23325f };
+
+	stock::bytes_copy ( bench.made.whitening.light, lamp, sizeof ( lamp ) );
+	bench.made.whitening.found = true;
+	dressing_frame ( bench, 1920.0f, 1080.0f );
+
+	const lathe::grading_3d* now = reinterpret_cast < const lathe::grading_3d* > ( world::world_read ( bench.scene.game, workshop::journal_entity ( bench.scene.doc, bench.entity ), bench.scene.game.types.grading_3d ) );
+
+	report.expect ( now && stock::abs ( now->temperature - 2856.0f ) < 60.0f && stock::abs ( now->tint + 0.106f ) < 0.02f && bench.made.whitening.id == 0, stock::writer ( ).add ( "lamplight that was picked sets the white to the lamp's: " ).fixed ( now ? now->temperature : 0.0f, 0 ).add ( " K" ).get ( ) );
+
+}
+
 void tests::dressing_tests ( suite& into ) {
 	into.add ( "dressing_lights_show_only_their_fields", dressing_lights_show_only_their_fields );
 	into.add ( "dressing_camera_effects_line_up", dressing_camera_effects_line_up );
 	into.add ( "dressing_numbers_stand_in_columns", dressing_numbers_stand_in_columns );
 	into.add ( "dressing_layers_have_boxes", dressing_layers_have_boxes );
+	into.add ( "dressing_dropper_picks_white", dressing_dropper_picks_white );
 
 }

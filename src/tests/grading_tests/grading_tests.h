@@ -10,6 +10,15 @@
 
 namespace tests {
 
+	struct grading_probe_case {
+
+		float x = 0.0f;
+		float light [ 3 ] = { };
+		graphics::probe_state state = graphics::probe_state::NONE;
+		int32_t frame = 0;
+
+	};
+
 	struct grading_case {
 
 		stock::text root;
@@ -30,6 +39,12 @@ namespace tests {
 	void grading_wheels_and_mixer_do_their_sums ( check& report );
 
 	void grading_lamplight_turns_gray ( check& report );
+
+	void grading_finds_the_white_of_a_light ( check& report );
+
+	bool grading_probe_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void grading_reads_the_light_under_a_point ( check& report );
 
 	void grading_tones_dark_and_bright_apart ( check& report );
 

@@ -39,6 +39,8 @@ namespace tests {
 
 	void dressing_layers_have_boxes ( check& report );
 
+	void dressing_dropper_picks_white ( check& report );
+
 	void dressing_tests ( suite& into );
 
 }
