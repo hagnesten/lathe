@@ -234,13 +234,18 @@ bool code::lex ( lexer& state, token& out ) {
 
 	} else if ( !lex_mark ( state, out ) ) {
 
-		stock::writer message;
-
-		message.add ( "unexpected character 0x" ).hex ( static_cast < uint8_t > ( letter ), 2 );
-		lex_problem ( state, out.line, out.column, stock::text ( message.get ( ), message.size ( ) ).get ( ) );
 		out.kind = token_kind::OTHER;
-		out.flags |= TOKENS_BROKEN;
 		state.at++;
+
+		if ( !state.loose ) {
+
+			stock::writer message;
+
+			message.add ( "unexpected character 0x" ).hex ( static_cast < uint8_t > ( letter ), 2 );
+			lex_problem ( state, out.line, out.column, message.get ( ) );
+			out.flags |= TOKENS_BROKEN;
+
+		}
 
 	}
 
@@ -332,7 +337,7 @@ void code::lex_number ( lexer& state, token& out ) {
 	if ( form.floating )
 		out.flags |= TOKENS_FLOATING;
 
-	if ( !form.valid ) {
+	if ( !form.valid && !state.loose ) {
 
 		stock::writer message;
 

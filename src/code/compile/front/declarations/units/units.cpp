@@ -10,6 +10,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/linkage/linkage.h"
+#include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/declarations/templated/templated.h"
@@ -91,6 +92,23 @@ void code::declarations_one ( translation& t, bool member ) {
 	if ( read_is ( t, KEYWORD_STATIC_ASSERT ) ) {
 
 		declarations_static_assert ( t );
+		read_leave ( t );
+
+		return;
+
+	}
+
+	if ( read_is ( t, KEYWORD_IF_EXISTS ) || read_is ( t, KEYWORD_IF_NOT_EXISTS ) ) {
+
+		if ( declarations_if_exists ( t ) ) {
+
+			while ( !read_end ( t ) && !read_mark ( t, "}" ) )
+				declarations_one ( t, member );
+
+			read_expect ( t, "}" );
+
+		}
+
 		read_leave ( t );
 
 		return;
@@ -283,6 +301,43 @@ void code::declarations_one ( translation& t, bool member ) {
 		return;
 
 	}
+
+}
+
+bool code::declarations_if_exists ( translation& t ) {
+
+	bool wanted = read_is ( t, KEYWORD_IF_EXISTS );
+	resolved named;
+
+	t.at++;
+
+	if ( !read_expect ( t, "(" ) )
+		return false;
+
+	int32_t close = read_close_of ( t, t.at - 1 );
+	bool found = qualify_parse ( t, named, true ) && named.kind != symbol_kind::NONE;
+
+	t.at = close + 1;
+
+	if ( !read_mark ( t, "{" ) ) {
+
+		read_problem ( t, t.at, "expected { after this name" );
+
+		return false;
+
+	}
+
+	if ( found != wanted ) {
+
+		read_skip_balanced ( t );
+
+		return false;
+
+	}
+
+	t.at++;
+
+	return true;
 
 }
 

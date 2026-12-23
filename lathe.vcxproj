@@ -155,6 +155,7 @@
     <ClCompile Include="src\code\compile\front\fixed\values\values.cpp" />
     <ClCompile Include="src\code\compile\front\fixed_calls\fixed_calls.cpp" />
     <ClCompile Include="src\code\compile\front\guides\guides.cpp" />
+    <ClCompile Include="src\code\compile\front\identity\identity.cpp" />
     <ClCompile Include="src\code\compile\front\immediate\immediate.cpp" />
     <ClCompile Include="src\code\compile\front\initialize\initialize.cpp" />
     <ClCompile Include="src\code\compile\front\instances\instances.cpp" />
@@ -1513,6 +1514,7 @@
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
     <ClCompile Include="src\tests\window_scale_tests\window_scale_tests.cpp" />
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
+    <ClCompile Include="src\tests\windows_code_tests\windows_code_tests.cpp" />
     <ClCompile Include="src\tests\windows_note_tests\windows_note_tests.cpp" />
     <ClCompile Include="src\tests\wires_tests\wires_tests.cpp" />
     <ClCompile Include="src\tests\wiring_tests\wiring_tests.cpp" />
@@ -1896,6 +1898,7 @@
     <ClInclude Include="src\code\compile\front\fixed\values\values.h" />
     <ClInclude Include="src\code\compile\front\fixed_calls\fixed_calls.h" />
     <ClInclude Include="src\code\compile\front\guides\guides.h" />
+    <ClInclude Include="src\code\compile\front\identity\identity.h" />
     <ClInclude Include="src\code\compile\front\immediate\immediate.h" />
     <ClInclude Include="src\code\compile\front\initialize\initialize.h" />
     <ClInclude Include="src\code\compile\front\instances\instances.h" />
@@ -3297,6 +3300,7 @@
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />
     <ClInclude Include="src\tests\window_scale_tests\window_scale_tests.h" />
     <ClInclude Include="src\tests\window_tests\window_tests.h" />
+    <ClInclude Include="src\tests\windows_code_tests\windows_code_tests.h" />
     <ClInclude Include="src\tests\windows_note_tests\windows_note_tests.h" />
     <ClInclude Include="src\tests\wires_tests\wires_tests.h" />
     <ClInclude Include="src\tests\wiring_tests\wiring_tests.h" />

@@ -3,7 +3,7 @@
 #include "code/compile/front/types/types.h"
 #include "code/compile/middle/ir/ir.h"
 
-#define SUPPLIED_COUNT 214
+#define SUPPLIED_COUNT 215
 #define SUPPLIED_STRICT_ORDER 5
 
 namespace code {
@@ -38,6 +38,7 @@ namespace code {
 		ALIGNED,
 		SAME_POINTER,
 		ASSUMED,
+		IGNORED,
 		EVALUATING,
 		PADDING,
 		COROUTINE_RESUME,

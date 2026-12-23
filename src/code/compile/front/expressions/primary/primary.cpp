@@ -13,6 +13,7 @@
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/fixed/values/values.h"
+#include "code/compile/front/identity/identity.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/qualify/qualify.h"
@@ -158,6 +159,7 @@ code::operand code::expressions_primary ( translation& t ) {
 
 			case KEYWORD_DYNAMIC_CAST: return rtti_dynamic_cast ( t );
 			case KEYWORD_TYPEID: return rtti_typeid ( t );
+			case KEYWORD_UUIDOF: return identity_expression ( t );
 
 			case KEYWORD_OPERATOR:
 

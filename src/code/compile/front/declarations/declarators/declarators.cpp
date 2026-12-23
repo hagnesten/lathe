@@ -37,9 +37,10 @@ int32_t code::declarations_member_star ( const translation& t, int32_t from ) {
 
 }
 
-uint8_t code::declarations_pointer_qualifiers ( translation& t ) {
+uint8_t code::declarations_pointer_qualifiers ( translation& t, int64_t& shortened ) {
 
 	uint8_t qualifiers = 0;
+	bool extends_sign = true;
 
 	for ( ;; ) {
 
@@ -47,10 +48,19 @@ uint8_t code::declarations_pointer_qualifiers ( translation& t ) {
 			qualifiers |= TYPES_CONST;
 		else if ( read_take ( t, KEYWORD_VOLATILE ) )
 			qualifiers |= TYPES_VOLATILE;
-		else if ( !read_take ( t, KEYWORD_RESTRICT ) )
-			return qualifiers;
+		else if ( read_take ( t, KEYWORD_SHORT_POINTER ) )
+			shortened = TYPES_SHORT_SIGNED;
+		else if ( read_take ( t, KEYWORD_UNSIGNED_POINTER ) )
+			extends_sign = false;
+		else if ( !read_take ( t, KEYWORD_RESTRICT ) && !read_take ( t, KEYWORD_CDECL ) )
+			break;
 
 	}
+
+	if ( shortened != 0 && !extends_sign )
+		shortened = TYPES_SHORT_UNSIGNED;
+
+	return qualifiers;
 
 }
 
@@ -132,9 +142,11 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 
 			declarations_check_compound ( t, type_kind::POINTER, type, t.at - 1 );
 
-			int32_t pointer = types_pointer ( t.types, type );
+			int64_t shortened = 0;
+			uint8_t qualifiers = declarations_pointer_qualifiers ( t, shortened );
+			int32_t pointer = types_pointer ( t.types, type, shortened );
 
-			type = types_qualified ( t.types, pointer, declarations_pointer_qualifiers ( t ) );
+			type = types_qualified ( t.types, pointer, qualifiers );
 
 			continue;
 
@@ -159,8 +171,13 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 			t.at = star + 1;
 
 			int32_t pointer = types_member ( t.types, holder, type );
+			int64_t shortened = 0;
+			uint8_t qualifiers = declarations_pointer_qualifiers ( t, shortened );
 
-			type = types_qualified ( t.types, pointer, declarations_pointer_qualifiers ( t ) );
+			if ( shortened != 0 )
+				read_problem ( t, star + 2, "a pointer to a member cannot be made shorter" );
+
+			type = types_qualified ( t.types, pointer, qualifiers );
 
 			continue;
 
@@ -234,6 +251,11 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 
 	}
 
+	bool closes = !abstract && !wrapped && read_mark ( t, "(" ) && read_is ( t, KEYWORD_OPERATOR, 1 );
+
+	if ( closes )
+		t.at++;
+
 	const piece& here = read_peek ( t );
 	bool has_name = ( here.kind == token_kind::NAME && here.name >= KEYWORD_FINAL ) || read_is ( t, KEYWORD_OPERATOR ) || ( read_mark ( t, "::" ) && !abstract ) || ( read_mark ( t, "~" ) && read_peek ( t, 1 ).kind == token_kind::NAME && !abstract );
 
@@ -283,6 +305,9 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 		return false;
 
 	}
+
+	if ( closes )
+		read_expect ( t, ")" );
 
 	int32_t saved = t.current;
 
@@ -507,10 +532,12 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 				if ( expressions_constant ( t, value ) ) {
 
-					if ( value.number <= 0 || value.number > UNIT_MOST_OBJECT )
+					bool fits = value.number >= ( t.quiet > 0 ? 1 : 0 ) && value.number <= UNIT_MOST_OBJECT;
+
+					if ( !fits )
 						read_problem ( t, place, "an array needs a positive size" );
 
-					length = value.number > 0 && value.number <= UNIT_MOST_OBJECT ? value.number : 1;
+					length = fits ? value.number : 1;
 
 				}
 
@@ -780,6 +807,9 @@ void code::declarations_parameters ( translation& t, declarator& out, stock::lis
 
 		if ( named.pack_parameter )
 			out.deduced_pack = types.count ( );
+
+		if ( types.empty ( ) && named.name < 0 && !out.pack_parameter && named.type == types_builtin ( type_kind::VOID ) && read_take_mark ( t, ")" ) )
+			return;
 
 		int32_t type = declarations_take_parameter ( t, named.type, out );
 

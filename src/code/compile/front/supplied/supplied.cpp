@@ -74,6 +74,7 @@ constinit const code::supplied_function code::supplied_functions [ SUPPLIED_COUN
 	{ "__builtin_launder", supplied_kind::SAME_POINTER },
 	{ "__builtin_assume", supplied_kind::ASSUMED },
 	{ "__assume", supplied_kind::ASSUMED },
+	{ "__noop", supplied_kind::IGNORED },
 	{ "__builtin_is_constant_evaluated", supplied_kind::EVALUATING },
 	{ "__builtin_zero_non_value_bits", supplied_kind::PADDING },
 	{ "__builtin_clear_padding", supplied_kind::PADDING },

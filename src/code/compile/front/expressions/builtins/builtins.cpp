@@ -167,6 +167,7 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 		case supplied_kind::ALIGNED: return expressions_aligned ( t, place );
 		case supplied_kind::SAME_POINTER: return expressions_same_pointer ( t, place );
 		case supplied_kind::ASSUMED: return expressions_assumed ( t );
+		case supplied_kind::IGNORED: return expressions_ignored ( t );
 
 		case supplied_kind::EVALUATING:
 
@@ -536,6 +537,28 @@ code::operand code::expressions_assumed ( translation& t ) {
 	made.type = types_builtin ( type_kind::VOID );
 
 	return made;
+
+}
+
+code::operand code::expressions_ignored ( translation& t ) {
+
+	bool discard = t.discard;
+	bool fine = true;
+
+	t.discard = true;
+
+	while ( fine && !read_mark ( t, ")" ) ) {
+
+		fine = !expressions_is_bad ( expressions_assignment ( t ) );
+
+		if ( !read_take_mark ( t, "," ) )
+			break;
+
+	}
+
+	t.discard = discard;
+
+	return fine ? convert_constant ( types_builtin ( type_kind::INT ), 0 ) : expressions_bad ( );
 
 }
 

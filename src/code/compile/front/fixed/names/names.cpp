@@ -258,6 +258,18 @@ void code::fixed_names_owner ( translation& t, mangle_state& state, int32_t symb
 
 	const variable one = t.variables [ index ];
 
+	if ( one.identity ) {
+
+		out.letter ( '?' );
+		mangle_piece ( state, names_letters ( t.names, one.name ), names_size ( t.names, one.name ), out );
+		out.add ( "@3U" );
+		mangle_piece ( state, "__s_GUID", 8, out );
+		out.add ( "@B" );
+
+		return;
+
+	}
+
 	mangle_variable_in ( t, state, one.name, one.scope, one.type, t.scopes [ one.scope ].kind == scope_kind::RECORD, one.access, out );
 
 }

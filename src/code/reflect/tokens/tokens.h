@@ -63,6 +63,7 @@ namespace code {
 		int32_t splice_count = 0;
 		int32_t splice_next = 0;
 		bool quiet = false;
+		bool loose = false;
 		bool begun = false;
 		uint8_t pending = 0;
 		int32_t reported = 0;

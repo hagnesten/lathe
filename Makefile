@@ -161,6 +161,7 @@ SOURCES = \
 	src/code/compile/front/fixed/values/values.cpp \
 	src/code/compile/front/fixed_calls/fixed_calls.cpp \
 	src/code/compile/front/guides/guides.cpp \
+	src/code/compile/front/identity/identity.cpp \
 	src/code/compile/front/immediate/immediate.cpp \
 	src/code/compile/front/initialize/initialize.cpp \
 	src/code/compile/front/instances/instances.cpp \
@@ -1545,6 +1546,7 @@ SOURCES = \
 	src/tests/window_input_tests/window_input_tests.cpp \
 	src/tests/window_scale_tests/window_scale_tests.cpp \
 	src/tests/window_tests/window_tests.cpp \
+	src/tests/windows_code_tests/windows_code_tests.cpp \
 	src/tests/windows_note_tests/windows_note_tests.cpp \
 	src/tests/wires_tests/wires_tests.cpp \
 	src/tests/wiring_tests/wiring_tests.cpp \
@@ -1928,6 +1930,7 @@ HEADERS = \
 	src/code/compile/front/fixed/values/values.h \
 	src/code/compile/front/fixed_calls/fixed_calls.h \
 	src/code/compile/front/guides/guides.h \
+	src/code/compile/front/identity/identity.h \
 	src/code/compile/front/immediate/immediate.h \
 	src/code/compile/front/initialize/initialize.h \
 	src/code/compile/front/instances/instances.h \
@@ -3342,6 +3345,7 @@ HEADERS = \
 	src/tests/window_input_tests/window_input_tests.h \
 	src/tests/window_scale_tests/window_scale_tests.h \
 	src/tests/window_tests/window_tests.h \
+	src/tests/windows_code_tests/windows_code_tests.h \
 	src/tests/windows_note_tests/windows_note_tests.h \
 	src/tests/wires_tests/wires_tests.h \
 	src/tests/wiring_tests/wiring_tests.h \

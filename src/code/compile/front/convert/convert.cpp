@@ -198,7 +198,7 @@ code::operand code::convert_value ( translation& t, const operand& from ) {
 	}
 
 	if ( from.kind != operand_kind::ADDRESS )
-		return from;
+		return types_is_short_pointer ( t.types, from.type ) ? convert_lengthen ( t, from ) : from;
 
 	const type_entry one = types_at ( t.types, from.type );
 	operand made = from;
@@ -247,6 +247,52 @@ code::operand code::convert_value ( translation& t, const operand& from ) {
 		made.value = bitfields_read ( t, made.value, made.type, from.bits );
 
 	made.bits = { };
+
+	return types_is_short_pointer ( t.types, made.type ) ? convert_lengthen ( t, made ) : made;
+
+}
+
+code::operand code::convert_lengthen ( translation& t, const operand& from ) {
+
+	const type_entry one = types_at ( t.types, from.type );
+	operand made = from;
+
+	made.type = types_pointer ( t.types, one.base );
+
+	if ( made.kind == operand_kind::VALUE )
+		made.value = lower_add ( t, one.length == TYPES_SHORT_SIGNED ? ir_op::EXTEND_S : ir_op::EXTEND_U, ir_type::I64, from.value );
+
+	return made;
+
+}
+
+code::operand code::convert_shorten ( translation& t, const operand& from, int32_t to, int32_t place ) {
+
+	operand made = from;
+
+	made.type = to;
+
+	if ( made.kind == operand_kind::CONSTANT && made.global < 0 ) {
+
+		made.number = types_at ( t.types, to ).length == TYPES_SHORT_SIGNED ? static_cast < int32_t > ( from.number ) : static_cast < uint32_t > ( from.number );
+
+		return made;
+
+	}
+
+	if ( !lower_live ( t ) ) {
+
+		read_problem ( t, place, "an address does not fit in a pointer of 32 bits here" );
+
+		return operand ( );
+
+	}
+
+	int32_t whole = convert_materialize ( t, from );
+
+	made.kind = operand_kind::VALUE;
+	made.global = -1;
+	made.value = lower_add ( t, ir_op::TRUNCATE, ir_type::I32, whole );
 
 	return made;
 
@@ -607,6 +653,14 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 	int32_t target = types_unqualified ( t.types, types_referred ( t.types, to ) );
 	const type_entry target_entry = types_at ( t.types, target );
+
+	if ( types_is_short_pointer ( t.types, target ) ) {
+
+		operand whole = convert_to ( t, given, types_pointer ( t.types, target_entry.base ), place, cast );
+
+		return whole.kind == operand_kind::NONE ? whole : convert_shorten ( t, whole, target, place );
+
+	}
 
 	if ( given.kind == operand_kind::OVERLOADS ) {
 
@@ -1013,6 +1067,9 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 	int32_t target = types_unqualified ( t.types, types_referred ( t.types, to ) );
 	const type_entry target_entry = types_at ( t.types, target );
 
+	if ( types_is_short_pointer ( t.types, target ) )
+		return convert_standard_rank ( t, given, types_pointer ( t.types, target_entry.base ) );
+
 	if ( given.kind == operand_kind::OVERLOADS ) {
 
 		if ( ( target_entry.kind == type_kind::POINTER || target_entry.kind == type_kind::MEMBER ) && types_kind ( t.types, target_entry.base ) == type_kind::FUNCTION ) {
@@ -1034,6 +1091,8 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 		source = types_pointer ( t.types, types_at ( t.types, given.type ).base );
 	else if ( source_entry.kind == type_kind::FUNCTION )
 		source = types_pointer ( t.types, source );
+	else if ( types_is_short_pointer ( t.types, source ) )
+		source = types_pointer ( t.types, source_entry.base );
 
 	if ( source == target )
 		return CONVERT_EXACT;

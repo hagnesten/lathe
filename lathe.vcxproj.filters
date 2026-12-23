@@ -442,6 +442,9 @@
     <Filter Include="src\code\compile\front\guides">
       <UniqueIdentifier>{AD12D2DD-C0B6-CBE5-DB3F-53D01EE4B1D8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\identity">
+      <UniqueIdentifier>{739FB8DE-2B7A-DD96-9AB2-F8C32D4721A0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\immediate">
       <UniqueIdentifier>{3346D9D8-4D9D-0077-885E-20D19EA5F0C0}</UniqueIdentifier>
     </Filter>
@@ -5032,6 +5035,9 @@
     <Filter Include="src\tests\window_tests">
       <UniqueIdentifier>{CE249E85-BEEB-0568-0B83-BFACC9D769F4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\windows_code_tests">
+      <UniqueIdentifier>{ADADB756-C903-56B7-3D6A-262DCB9C9E5D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\windows_note_tests">
       <UniqueIdentifier>{D0342AB3-9146-4A30-A9D7-13EBA9E28D25}</UniqueIdentifier>
     </Filter>
@@ -6248,6 +6254,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\guides\guides.cpp">
       <Filter>src\code\compile\front\guides</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\identity\identity.cpp">
+      <Filter>src\code\compile\front\identity</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\immediate\immediate.cpp">
       <Filter>src\code\compile\front\immediate</Filter>
@@ -10323,6 +10332,9 @@
     <ClCompile Include="src\tests\window_tests\window_tests.cpp">
       <Filter>src\tests\window_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\windows_code_tests\windows_code_tests.cpp">
+      <Filter>src\tests\windows_code_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\windows_note_tests\windows_note_tests.cpp">
       <Filter>src\tests\windows_note_tests</Filter>
     </ClCompile>
@@ -11467,6 +11479,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\guides\guides.h">
       <Filter>src\code\compile\front\guides</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\identity\identity.h">
+      <Filter>src\code\compile\front\identity</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\immediate\immediate.h">
       <Filter>src\code\compile\front\immediate</Filter>
@@ -15670,6 +15685,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\window_tests\window_tests.h">
       <Filter>src\tests\window_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\windows_code_tests\windows_code_tests.h">
+      <Filter>src\tests\windows_code_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\windows_note_tests\windows_note_tests.h">
       <Filter>src\tests\windows_note_tests</Filter>

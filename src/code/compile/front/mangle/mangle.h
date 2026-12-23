@@ -68,7 +68,7 @@ namespace code {
 
 	void mangle_array ( translation& t, mangle_state& state, int32_t type, stock::writer& out );
 
-	void mangle_pointee ( translation& t, mangle_state& state, int32_t type, stock::writer& out );
+	void mangle_pointee ( translation& t, mangle_state& state, int32_t type, stock::writer& out, bool wide = true );
 
 	void mangle_function_type ( translation& t, mangle_state& state, int32_t function_type, const function* written, stock::writer& out );
 

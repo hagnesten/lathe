@@ -403,7 +403,7 @@ void code::mangle_array ( translation& t, mangle_state& state, int32_t type, sto
 
 }
 
-void code::mangle_pointee ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
+void code::mangle_pointee ( translation& t, mangle_state& state, int32_t type, stock::writer& out, bool wide ) {
 
 	const type_entry one = types_at ( t.types, type );
 
@@ -416,7 +416,9 @@ void code::mangle_pointee ( translation& t, mangle_state& state, int32_t type, s
 
 	}
 
-	out.letter ( 'E' );
+	if ( wide )
+		out.letter ( 'E' );
+
 	mangle_qualifiers ( one.qualifiers, out );
 
 	if ( one.kind == type_kind::ARRAY ) {
@@ -464,7 +466,7 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 		case type_kind::POINTER:
 
 			mangle_pointer ( one.qualifiers, out );
-			mangle_pointee ( t, state, one.base, out );
+			mangle_pointee ( t, state, one.base, out, one.length == 0 );
 
 			return;
 
@@ -797,7 +799,10 @@ void code::mangle_variable_type ( translation& t, mangle_state& state, int32_t t
 	if ( one.kind == type_kind::POINTER || one.kind == type_kind::REFERENCE || one.kind == type_kind::RVALUE ) {
 
 		mangle_type ( t, state, type, out );
-		out.letter ( 'E' );
+
+		if ( !types_is_short_pointer ( t.types, type ) )
+			out.letter ( 'E' );
+
 		mangle_qualifiers ( types_at ( t.types, mangle_element ( t, one.base ) ).qualifiers, out );
 
 		return;

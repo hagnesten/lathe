@@ -26,6 +26,8 @@ namespace tests {
 
 	void expand_reports_errors_with_places ( check& report );
 
+	void expand_judges_only_what_is_left ( check& report );
+
 	void expand_includes_files_once ( check& report );
 
 	void expand_refuses_runaway_input ( check& report );

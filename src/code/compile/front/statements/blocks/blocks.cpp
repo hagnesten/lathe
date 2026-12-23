@@ -164,6 +164,19 @@ void code::statements_one ( translation& t ) {
 
 		declarations_static_assert ( t );
 
+	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_IF_EXISTS || one.name == KEYWORD_IF_NOT_EXISTS ) ) {
+
+		declares = true;
+
+		if ( declarations_if_exists ( t ) ) {
+
+			while ( !read_end ( t ) && !read_mark ( t, "}" ) )
+				statements_one ( t );
+
+			read_expect ( t, "}" );
+
+		}
+
 	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_USING ) {
 
 		declarations_using ( t );
@@ -251,28 +264,11 @@ bool code::statements_starts_declaration ( translation& t ) {
 
 	}
 
-	bool declaration = false;
 	const piece& next = read_peek ( t );
+	bool declaration = next.kind == token_kind::NAME || piece_mark ( next, "*" ) || piece_mark ( next, "&" ) || piece_mark ( next, "&&" );
 
-	if ( next.kind == token_kind::NAME && next.name >= KEYWORD_FINAL ) {
-
-		declaration = true;
-
-	} else if ( piece_mark ( next, "*" ) || piece_mark ( next, "&" ) || piece_mark ( next, "&&" ) ) {
-
-		const piece& after = read_peek ( t, 1 );
-
-		declaration = ( after.kind == token_kind::NAME && ( after.name >= KEYWORD_FINAL || after.name == KEYWORD_CONST ) ) || piece_mark ( after, "*" ) || piece_mark ( after, "&" );
-
-	} else if ( piece_mark ( next, "(" ) ) {
-
+	if ( piece_mark ( next, "(" ) )
 		declaration = read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) || read_is ( t, KEYWORD_CDECL, 1 ) || read_is ( t, KEYWORD_VECTORCALL, 1 ) || declarations_member_star ( t, t.at + 1 ) >= 0;
-
-	} else if ( next.kind == token_kind::NAME && next.name == KEYWORD_CONST ) {
-
-		declaration = true;
-
-	}
 
 	t.at = start;
 

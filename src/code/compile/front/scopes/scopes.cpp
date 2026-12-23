@@ -1090,6 +1090,8 @@ void code::scopes_check_override ( translation& t, int32_t function_index, int32
 		fault = " is marked override, but no base has a virtual function with this name and type";
 	else if ( ( one.flags & FUNCTION_FINAL ) && ( one.flags & FUNCTION_VIRTUAL ) == 0 )
 		fault = " is marked final, but it is not virtual";
+	else if ( overridden < 0 && ( one.flags & FUNCTION_PURE ) && ( one.flags & FUNCTION_VIRTUAL ) == 0 )
+		fault = " is marked = 0, but it is not virtual";
 
 	if ( !fault )
 		return;

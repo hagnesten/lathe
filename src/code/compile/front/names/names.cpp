@@ -7,7 +7,7 @@
 constinit const char* const code::names_keywords [ KEYWORD_COUNT ] = {
 
 	"alignas", "alignof", "asm", "auto", "bool", "break", "case", "catch", "char", "char8_t", "char16_t", "char32_t", "class", "concept", "const", "consteval", "constexpr", "constinit", "const_cast", "continue", "co_await", "co_return", "co_yield", "decltype", "default", "delete", "do", "double", "dynamic_cast", "else", "enum", "explicit", "export", "extern", "false", "float", "for", "friend", "goto", "if", "inline", "int", "long", "mutable", "namespace", "new", "noexcept", "nullptr", "operator", "private", "protected", "public", "register", "reinterpret_cast", "requires", "return", "short", "signed", "sizeof", "static", "static_assert", "static_cast", "struct", "switch", "template", "this", "thread_local", "throw", "true", "try", "typedef", "typeid", "typename", "union", "unsigned", "using", "virtual", "void", "volatile", "wchar_t", "while",
-	"__declspec", "__attribute__", "__int64", "__int128", "__forceinline", "__cdecl", "__stdcall", "__vectorcall", "__restrict", "__underlying_type", "__make_integer_seq", "__type_pack_element", "__func__", "__FUNCTION__", "__PRETTY_FUNCTION__", "__FUNCSIG__", "final", "override",
+	"__declspec", "__attribute__", "__int64", "__int128", "__forceinline", "__cdecl", "__stdcall", "__vectorcall", "__restrict", "__ptr32", "__uptr", "__uuidof", "__if_exists", "__if_not_exists", "__underlying_type", "__make_integer_seq", "__type_pack_element", "__func__", "__FUNCTION__", "__PRETTY_FUNCTION__", "__FUNCSIG__", "final", "override",
 	"defined", "__VA_ARGS__", "__VA_OPT__", "__has_include", "__has_include_next", "__has_attribute", "__has_cpp_attribute", "__has_builtin", "__has_feature", "_Pragma"
 
 };
@@ -23,7 +23,9 @@ constinit const code::name_spelling code::names_spellings [ NAMES_SPELLINGS ] = 
 	{ "__decltype", KEYWORD_DECLTYPE }, { "_int64", KEYWORD_INT64 }, { "_inline", KEYWORD_INLINE }, { "_forceinline", KEYWORD_FORCEINLINE },
 	{ "_declspec", KEYWORD_DECLSPEC }, { "_cdecl", KEYWORD_CDECL }, { "_stdcall", KEYWORD_STDCALL }, { "_vectorcall", KEYWORD_VECTORCALL }, { "__fastcall", KEYWORD_CDECL },
 	{ "__thiscall", KEYWORD_CDECL }, { "__clrcall", KEYWORD_CDECL }, { "__unaligned", KEYWORD_CDECL }, { "_unaligned", KEYWORD_CDECL },
-	{ "__ptr64", KEYWORD_CDECL }, { "__w64", KEYWORD_CDECL }, { "__extension__", KEYWORD_CDECL }, { "_restrict", KEYWORD_RESTRICT }
+	{ "__ptr64", KEYWORD_CDECL }, { "__w64", KEYWORD_CDECL }, { "__extension__", KEYWORD_CDECL }, { "_restrict", KEYWORD_RESTRICT },
+	{ "__sptr", KEYWORD_CDECL }, { "_ptr32", KEYWORD_SHORT_POINTER }, { "_ptr64", KEYWORD_CDECL }, { "_uptr", KEYWORD_UNSIGNED_POINTER },
+	{ "_uuidof", KEYWORD_UUIDOF }, { "__wchar_t", KEYWORD_WCHAR_T }, { "__interface", KEYWORD_STRUCT }
 
 };
 

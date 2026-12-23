@@ -21,6 +21,10 @@ namespace code {
 
 	operand convert_value ( translation& t, const operand& from );
 
+	operand convert_lengthen ( translation& t, const operand& from );
+
+	operand convert_shorten ( translation& t, const operand& from, int32_t to, int32_t place );
+
 	int32_t convert_materialize ( translation& t, const operand& from );
 
 	operand convert_address ( translation& t, const operand& from );

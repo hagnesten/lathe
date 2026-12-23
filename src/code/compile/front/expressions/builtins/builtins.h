@@ -23,6 +23,8 @@ namespace code {
 
 	operand expressions_assumed ( translation& t );
 
+	operand expressions_ignored ( translation& t );
+
 	operand expressions_aligned ( translation& t, int32_t place );
 
 }

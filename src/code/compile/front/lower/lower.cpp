@@ -106,13 +106,13 @@ code::ir_type code::lower_type ( const translation& t, int32_t type ) {
 
 		case type_kind::LLONG:
 		case type_kind::ULLONG:
-		case type_kind::POINTER:
 		case type_kind::NULLPTR:
 		case type_kind::REFERENCE:
 		case type_kind::RVALUE:
 
 			return ir_type::I64;
 
+		case type_kind::POINTER:
 		case type_kind::WCHAR:
 		case type_kind::LONG:
 		case type_kind::ULONG: {

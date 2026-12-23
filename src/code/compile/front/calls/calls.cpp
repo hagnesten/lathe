@@ -234,6 +234,9 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 
 	}
 
+	if ( types_is_record ( t.types, type ) && initialize_constructors ( t, wanted ) < 0 )
+		value = initialize_as_class ( t, wanted, value, false, place );
+
 	if ( types_is_record ( t.types, wanted ) && !convert_same_unqualified ( t, value.type, wanted ) && !convert_base_offset ( t, value.type, wanted, false, slice ) && initialize_constructors ( t, wanted ) >= 0 ) {
 
 		operand made = expressions_temporary ( t, types_unqualified ( t.types, wanted ), place );

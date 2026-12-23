@@ -353,13 +353,17 @@ code::attribute_set code::read_attributes ( translation& t ) {
 
 }
 
-void code::read_skip_attributes ( translation& t ) {
+code::attribute_set code::read_skip_attributes ( translation& t ) {
 
 	bool pattern = t.pattern;
 
 	t.pattern = true;
-	read_attributes ( t );
+
+	attribute_set skipped = read_attributes ( t );
+
 	t.pattern = pattern;
+
+	return skipped;
 
 }
 
@@ -394,6 +398,9 @@ void code::read_attribute_list ( translation& t, attribute_set& out ) {
 
 		else if ( given && ( name == "section" || name == "allocate" ) && read_peek ( t, 1 ).kind == token_kind::STRING )
 			string_value ( read_peek ( t, 1 ).letters, read_peek ( t, 1 ).size, out.section );
+
+		else if ( given && name == "uuid" && read_peek ( t, 1 ).kind == token_kind::STRING )
+			out.uuid = t.at + 1;
 
 		if ( read_mark ( t, "(" ) )
 			read_skip_balanced ( t );
@@ -442,6 +449,9 @@ void code::read_join ( attribute_set& into, const attribute_set& from ) {
 
 	if ( from.place >= 0 )
 		into.place = from.place;
+
+	if ( from.uuid >= 0 )
+		into.uuid = from.uuid;
 
 	if ( !from.section.empty ( ) )
 		into.section = from.section;

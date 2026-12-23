@@ -221,12 +221,13 @@ int32_t code::types_store_arguments ( type_table& table, const template_argument
 
 }
 
-int32_t code::types_pointer ( type_table& table, int32_t base ) {
+int32_t code::types_pointer ( type_table& table, int32_t base, int64_t shortened ) {
 
 	type_entry shape;
 
 	shape.kind = type_kind::POINTER;
 	shape.base = base;
+	shape.length = shortened;
 
 	return types_intern ( table, shape, nullptr, nullptr );
 
@@ -325,7 +326,7 @@ int32_t code::types_throwing ( type_table& table, int32_t type ) {
 
 		case type_kind::POINTER:
 
-			return types_qualified ( table, types_pointer ( table, types_throwing ( table, shape.base ) ), shape.qualifiers );
+			return types_qualified ( table, types_pointer ( table, types_throwing ( table, shape.base ), shape.length ), shape.qualifiers );
 
 		case type_kind::MEMBER:
 
@@ -519,6 +520,12 @@ bool code::types_is_pointer ( const type_table& table, int32_t type ) {
 
 }
 
+bool code::types_is_short_pointer ( const type_table& table, int32_t type ) {
+
+	return types_kind ( table, type ) == type_kind::POINTER && types_at ( table, type ).length != 0;
+
+}
+
 bool code::types_is_member ( const type_table& table, int32_t type ) {
 
 	return types_kind ( table, type ) == type_kind::MEMBER;
@@ -585,7 +592,8 @@ int32_t code::types_builtin_size ( const type_table& table, int32_t type ) {
 		case type_kind::INT: case type_kind::UINT: case type_kind::CHAR32: case type_kind::FLOAT: return 4;
 		case type_kind::LONG: case type_kind::ULONG: return table.long_size;
 		case type_kind::WCHAR: return table.wide_size;
-		case type_kind::LLONG: case type_kind::ULLONG: case type_kind::DOUBLE: case type_kind::LDOUBLE: case type_kind::POINTER: case type_kind::NULLPTR: case type_kind::REFERENCE: case type_kind::RVALUE: return 8;
+		case type_kind::LLONG: case type_kind::ULLONG: case type_kind::DOUBLE: case type_kind::LDOUBLE: case type_kind::NULLPTR: case type_kind::REFERENCE: case type_kind::RVALUE: return 8;
+		case type_kind::POINTER: return types_is_short_pointer ( table, type ) ? 4 : 8;
 		case type_kind::INT128: case type_kind::UINT128: return 16;
 		default: return 0;
 

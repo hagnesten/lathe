@@ -208,6 +208,24 @@ void tests::expand_reports_errors_with_places ( check& report ) {
 
 }
 
+void tests::expand_judges_only_what_is_left ( check& report ) {
+
+	code::problems problems;
+	stock::text spelled;
+
+	front_expand ( "#define RANGE( x ) x @ \\ 0..2\n#define STR( x ) #x\n#define CAT( a, b ) a ## b\nSTR ( 1..2 @ ) CAT ( 0x, 1F )", spelled, problems );
+	report.same ( spelled, "\"1..2 @\" 0x1F", "odd characters and numbers may stand in macros and between # and ##" );
+	report.same ( problems.errors, 0, "no errors" );
+
+	code::problems left;
+
+	front_expand ( "#define RANGE( x ) x @ \\ y\nRANGE ( a )", spelled, left );
+	report.same ( left.errors, 2, "one error for each character that is left" );
+	report.expect ( front_has_problem ( left, 2, 1, "unexpected character 0x40" ) && front_has_problem ( left, 2, 1, "unexpected character 0x5c" ), "at the use of the macro" );
+	report.same ( spelled, "a y", "and the rest comes through" );
+
+}
+
 void tests::expand_includes_files_once ( check& report ) {
 
 	stock::text root;
@@ -560,6 +578,7 @@ void tests::compile_front_tests ( suite& into ) {
 	into.add ( "expand_spreads_variadic_arguments", expand_spreads_variadic_arguments );
 	into.add ( "expand_evaluates_conditions", expand_evaluates_conditions );
 	into.add ( "expand_reports_errors_with_places", expand_reports_errors_with_places );
+	into.add ( "expand_judges_only_what_is_left", expand_judges_only_what_is_left );
 	into.add ( "expand_includes_files_once", expand_includes_files_once );
 	into.add ( "expand_refuses_runaway_input", expand_refuses_runaway_input );
 	into.add ( "expand_survives_mutated_source", expand_survives_mutated_source );

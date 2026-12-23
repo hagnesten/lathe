@@ -178,6 +178,15 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.is_virtual && record >= 0 )
 		flags |= FUNCTION_VIRTUAL;
 
+	if ( record >= 0 && t.records [ record ].is_interface ) {
+
+		if ( ( flags & FUNCTION_STATIC ) || named.special != 0 )
+			read_problem ( t, named.place, "an __interface holds no static functions, constructors or destructor" );
+
+		flags |= FUNCTION_VIRTUAL | FUNCTION_PURE;
+
+	}
+
 	if ( given.is_virtual && record < 0 )
 		read_problem ( t, named.place, "only member functions can be virtual" );
 
@@ -368,7 +377,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 			}
 
 		}
-		else if ( read_peek ( t ).kind == token_kind::NUMBER && read_peek ( t ).size == 1 && read_peek ( t ).letters [ 0 ] == '0' && ( t.functions [ index ].flags & FUNCTION_VIRTUAL ) ) {
+		else if ( read_peek ( t ).kind == token_kind::NUMBER && read_peek ( t ).size == 1 && read_peek ( t ).letters [ 0 ] == '0' && ( ( t.functions [ index ].flags & FUNCTION_VIRTUAL ) || ( t.functions [ index ].record >= 0 && !t.records [ t.functions [ index ].record ].bases.empty ( ) ) ) ) {
 
 			t.at++;
 			t.functions [ index ].flags |= FUNCTION_PURE;

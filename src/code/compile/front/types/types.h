@@ -15,6 +15,8 @@
 #define TYPES_LENGTH_DEPENDENT -2
 #define TYPES_LENGTH_PARAM -3
 #define TYPES_AUTO_EXACT -2
+#define TYPES_SHORT_SIGNED 1
+#define TYPES_SHORT_UNSIGNED 2
 
 namespace code {
 
@@ -132,7 +134,7 @@ namespace code {
 
 	int32_t types_store_arguments ( type_table& table, const template_argument* arguments, int32_t count );
 
-	int32_t types_pointer ( type_table& table, int32_t base );
+	int32_t types_pointer ( type_table& table, int32_t base, int64_t shortened = 0 );
 
 	int32_t types_reference ( type_table& table, int32_t base );
 
@@ -178,6 +180,9 @@ namespace code {
 	bool types_is_arithmetic ( const type_table& table, int32_t type );
 
 	bool types_is_pointer ( const type_table& table, int32_t type );
+
+	bool types_is_short_pointer ( const type_table& table, int32_t type );
+
 	bool types_is_member ( const type_table& table, int32_t type );
 
 	bool types_is_reference ( const type_table& table, int32_t type );

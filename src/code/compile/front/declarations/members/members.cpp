@@ -49,11 +49,13 @@ void code::declarations_field ( translation& t, const specifiers& given, declara
 
 	}
 
-	if ( kind == type_kind::ARRAY && types_at ( t.types, named.type ).length < 0 ) {
+	if ( t.records [ record_index ].open_ended && !t.records [ record_index ].is_union )
+		read_problem ( t, named.place, "no field can follow an array without a size" );
 
-		read_problem ( t, named.place, "a field array needs a size" );
+	if ( kind == type_kind::ARRAY && types_at ( t.types, named.type ).length == TYPES_LENGTH_OPEN ) {
 
-		return;
+		named.type = types_array ( t.types, types_at ( t.types, named.type ).base, 0 );
+		t.records [ record_index ].open_ended = true;
 
 	}
 

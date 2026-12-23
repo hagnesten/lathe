@@ -33,9 +33,15 @@ code::operand code::expressions_real ( translation& t, const piece& literal, con
 
 	stock::list < char > digits;
 
-	for ( int32_t i = 0; i < form.suffix_at; i++ )
-		if ( literal.letters [ i ] != '\'' )
-			digits.push ( literal.letters [ i ] );
+	for ( int32_t i = 0; i < form.suffix_at; i++ ) {
+
+		char letter = literal.letters [ i ];
+		char after = i + 1 < form.suffix_at ? literal.letters [ i + 1 ] : 'e';
+
+		if ( letter != '\'' && !( letter == '.' && ( after < '0' || after > '9' ) ) )
+			digits.push ( letter );
+
+	}
 
 	stock::scanned read = single ? stock::scan_real ( digits.data ( ), digits.count ( ), narrow ) : stock::scan_real ( digits.data ( ), digits.count ( ), wide );
 

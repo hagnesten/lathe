@@ -30,6 +30,7 @@ namespace code {
 		uint16_t flags = 0;
 		int32_t align = 0;
 		int32_t place = -1;
+		int32_t uuid = -1;
 		stock::text section;
 
 	};
@@ -82,7 +83,7 @@ namespace code {
 
 	attribute_set read_attributes ( translation& t );
 
-	void read_skip_attributes ( translation& t );
+	attribute_set read_skip_attributes ( translation& t );
 
 	void read_attribute_list ( translation& t, attribute_set& out );
 

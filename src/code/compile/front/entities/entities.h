@@ -163,6 +163,7 @@ namespace code {
 		bool known = false;
 		bool extern_c = false;
 		bool imported = false;
+		bool identity = false;
 		int32_t starter = -1;
 		int32_t scope = ENTITIES_GLOBAL_SCOPE;
 		int32_t instance = 0;
@@ -243,6 +244,7 @@ namespace code {
 		bool is_union = false;
 		bool is_final = false;
 		bool is_class = false;
+		bool is_interface = false;
 		uint8_t access = ENTITIES_PUBLIC;
 		bool complete = false;
 		bool defining = false;
@@ -258,6 +260,7 @@ namespace code {
 		bool internal = false;
 		bool holds_offsets = false;
 		bool imported = false;
+		bool open_ended = false;
 		stock::list < int32_t > fields;
 		stock::list < int32_t > placed;
 		stock::list < int32_t > aliases;
@@ -304,6 +307,7 @@ namespace code {
 		int32_t required = 1;
 		int32_t pack = 0;
 		int32_t marks_first = -1;
+		int32_t uuid = -1;
 		int32_t template_index = -1;
 		int32_t arguments_first = 0;
 		int32_t arguments_count = 0;

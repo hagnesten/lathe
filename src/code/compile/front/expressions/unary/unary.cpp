@@ -436,7 +436,11 @@ code::operand code::expressions_unary ( translation& t ) {
 			if ( member_pointers_name ( t, member ) )
 				return member;
 
-			return expressions_address_of ( t, expressions_unary ( t ), place );
+			operand target = expressions_unary ( t );
+			bool found = false;
+			operand made = expressions_overloaded ( t, mark_of ( "&" ), &target, 1, place, found );
+
+			return found ? made : expressions_address_of ( t, target, place );
 
 		}
 

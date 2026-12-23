@@ -137,7 +137,7 @@ code::operand code::expressions_cast ( translation& t, int32_t type, const opera
 
 	}
 
-	if ( how == EXPRESSIONS_CONST || ( how == EXPRESSIONS_REINTERPRET && target.kind == type_kind::POINTER && types_is_pointer ( t.types, types_unqualified ( t.types, value.type ) ) ) ) {
+	if ( how == EXPRESSIONS_CONST || ( how == EXPRESSIONS_REINTERPRET && target.kind == type_kind::POINTER && !types_is_short_pointer ( t.types, type ) && types_is_pointer ( t.types, types_unqualified ( t.types, value.type ) ) ) ) {
 
 		operand made = convert_value ( t, value );
 

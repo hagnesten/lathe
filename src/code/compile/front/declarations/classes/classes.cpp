@@ -17,14 +17,14 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 	bool is_union = read_is ( t, KEYWORD_UNION );
 	bool is_class = read_is ( t, KEYWORD_CLASS );
+	bool is_interface = piece_is ( read_peek ( t ), "__interface" );
 	int32_t place = t.at;
 
 	t.at++;
 
 	int32_t marks_first = t.at;
 	int32_t name = -1;
-
-	read_skip_attributes ( t );
+	attribute_set marks = read_skip_attributes ( t );
 
 	if ( read_peek ( t ).kind == token_kind::NAME && read_peek ( t ).name >= KEYWORD_FINAL ) {
 
@@ -75,8 +75,14 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 		bool declares = read_mark ( t, ";" ) && !given.is_friend;
 		int32_t found = declares ? scopes_visible ( t, scopes_head ( t, t.current, name ) ) : scopes_find ( t, t.current, name );
 
-		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::RECORD )
+		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::RECORD ) {
+
+			if ( marks.uuid >= 0 )
+				t.records [ types_at ( t.types, t.symbols [ found ].type ).entity ].uuid = marks.uuid;
+
 			return t.symbols [ found ].type;
+
+		}
 
 		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TEMPLATE ) {
 
@@ -121,6 +127,7 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 		made.scope = holder;
 		made.is_union = is_union;
 		made.is_class = is_class;
+		made.is_interface = is_interface;
 		made.place = place;
 		made.ordinal = linkage_ordinal ( t, holder, place );
 		made.type = types_record ( t.types, index );
@@ -142,6 +149,9 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 	}
 
 	t.records [ index ].is_final = is_final || t.records [ index ].is_final;
+
+	if ( marks.uuid >= 0 )
+		t.records [ index ].uuid = marks.uuid;
 
 	return defining ? declarations_record_whole ( t, given, index, marks_first ) : t.records [ index ].type;
 
@@ -198,6 +208,9 @@ void code::declarations_record_body ( translation& t, int32_t record_index ) {
 		marks = read_attributes ( t );
 		t.at = open;
 		t.records [ record_index ].imported = ( marks.flags & READ_IMPORT ) != 0;
+
+		if ( marks.uuid >= 0 )
+			t.records [ record_index ].uuid = marks.uuid;
 
 	}
 

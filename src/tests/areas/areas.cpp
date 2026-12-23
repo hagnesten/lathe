@@ -410,6 +410,7 @@
 #include "tests/window_icon_tests/window_icon_tests.h"
 #include "tests/window_input_tests/window_input_tests.h"
 #include "tests/window_scale_tests/window_scale_tests.h"
+#include "tests/windows_code_tests/windows_code_tests.h"
 #include "tests/windows_note_tests/windows_note_tests.h"
 #include "tests/wires_tests/wires_tests.h"
 #include "tests/wiring_tests/wiring_tests.h"
@@ -833,6 +834,7 @@ void tests::areas_add ( suite& into ) {
 	window_icon_tests ( into );
 	window_input_tests ( into );
 	window_scale_tests ( into );
+	windows_code_tests ( into );
 	windows_note_tests ( into );
 	wires_tests ( into );
 	wiring_tests ( into );

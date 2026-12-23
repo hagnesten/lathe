@@ -88,6 +88,14 @@ const char* code::expand_predefined_on ( os::system_kind system ) {
 		"#define _M_X64 100\n"
 		"#define _M_AMD64 100\n"
 		"#define _CPPRTTI 1\n"
+		"#define _MSC_VER 1944\n"
+		"#define _MSC_FULL_VER 194435207\n"
+		"#define _MSC_BUILD 0\n"
+		"#define _MSC_EXTENSIONS 1\n"
+		"#define _INTEGRAL_MAX_BITS 64\n"
+		"#define _NATIVE_WCHAR_T_DEFINED 1\n"
+		"#define _WCHAR_T_DEFINED 1\n"
+		"#define _MT 1\n"
 		"#define __SIZEOF_LONG__ 4\n"
 		"#define __SIZEOF_WCHAR_T__ 2\n"
 		"#define __INT64_TYPE__ long long\n"
@@ -244,6 +252,7 @@ bool code::expand_push_file ( expander& into, int32_t file, const piece* at ) {
 	level.file = file;
 	level.branches = into.branches.count ( );
 	lex_start ( level.state, one.source.text ( ), one.source.size ( ), one.path.get ( ), into.report );
+	level.state.loose = true;
 	level.state.splices = one.source.splices.data ( );
 	level.state.splice_count = one.source.splices.count ( );
 
@@ -261,7 +270,9 @@ void code::expand_run ( expander& into, bool keep ) {
 		if ( !expand_next ( into, one ) )
 			break;
 
-		if ( keep )
+		if ( keep && one.kind == token_kind::OTHER )
+			expand_problem ( into, one, stock::writer ( ).add ( "unexpected character 0x" ).hex ( static_cast < uint8_t > ( one.letters [ 0 ] ), 2 ) );
+		else if ( keep )
 			into.out.push ( one );
 
 	}
@@ -1492,6 +1503,9 @@ bool code::expand_invoke ( expander& into, int32_t macro, const piece& name ) {
 	expand_macro def = into.macros [ macro ];
 	stock::list < piece > result;
 
+	if ( into.contexts.empty ( ) )
+		into.produced = 0;
+
 	if ( def.function_like ) {
 
 		stock::list < piece > tokens;
@@ -1869,6 +1883,7 @@ void code::expand_split ( expander& into, const stock::text& letters, const piec
 	kept [ letters.size ( ) ] = 0;
 	lex_start ( state, kept, letters.size ( ), "", nullptr );
 	state.quiet = true;
+	state.loose = true;
 
 	while ( lex ( state, one ) ) {
 
@@ -1893,10 +1908,20 @@ void code::expand_pragma ( expander& into, const piece& at, const piece* words, 
 
 	if ( piece_is ( words [ 0 ], "once" ) && !into.levels.empty ( ) )
 		into.files [ into.levels.back ( ).file ].once = true;
-	else if ( piece_is ( words [ 0 ], "pack" ) )
-		expand_pragma_pack ( into, at, words + 1, count - 1 );
-	else if ( piece_is ( words [ 0 ], "comment" ) )
-		expand_pragma_comment ( into, words + 1, count - 1 );
+
+	bool pack = piece_is ( words [ 0 ], "pack" );
+
+	if ( !pack && !piece_is ( words [ 0 ], "comment" ) )
+		return;
+
+	stock::list < piece > said;
+
+	expand_isolated ( into, words + 1, count - 1, said );
+
+	if ( pack )
+		expand_pragma_pack ( into, at, said.data ( ), said.count ( ) );
+	else
+		expand_pragma_comment ( into, said.data ( ), said.count ( ) );
 
 }
 
@@ -1986,15 +2011,26 @@ void code::expand_pragma_pack ( expander& into, const piece& at, const piece* wo
 
 void code::expand_pragma_comment ( expander& into, const piece* words, int32_t count ) {
 
-	stock::text said;
+	stock::writer said;
 
-	if ( count < 5 || words [ 3 ].kind != token_kind::STRING || !string_value ( words [ 3 ].letters, words [ 3 ].size, said ) )
+	for ( int32_t i = 3; i < count - 1; i++ ) {
+
+		stock::text part;
+
+		if ( words [ i ].kind != token_kind::STRING || !string_value ( words [ i ].letters, words [ i ].size, part ) )
+			return;
+
+		said.add ( part );
+
+	}
+
+	if ( said.size ( ) == 0 )
 		return;
 
 	if ( piece_is ( words [ 1 ], "lib" ) )
-		into.directives.add ( " /DEFAULTLIB:\"" ).add ( said ).letter ( '"' );
+		into.directives.add ( " /DEFAULTLIB:\"" ).add ( said.get ( ), said.size ( ) ).letter ( '"' );
 	else if ( piece_is ( words [ 1 ], "linker" ) )
-		into.directives.letter ( ' ' ).add ( said );
+		into.directives.letter ( ' ' ).add ( said.get ( ), said.size ( ) );
 
 }
 
@@ -2015,6 +2051,7 @@ bool code::expand_paste ( expander& into, const piece& left, const piece& right,
 
 	lex_start ( state, kept, size, "", nullptr );
 	state.quiet = true;
+	state.loose = true;
 
 	if ( !lex ( state, one ) || one.at != 0 || one.size != size || ( one.flags & TOKENS_BROKEN ) != 0 )
 		return false;
