@@ -706,6 +706,15 @@
     <Filter Include="src\code\compile\front\vectors">
       <UniqueIdentifier>{E16BED57-AB82-016E-0982-BA115E221587}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\wide">
+      <UniqueIdentifier>{6EF1C5FC-5629-41C8-3BF5-6CC755A83BE4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\wide\wide_calls">
+      <UniqueIdentifier>{4EE29779-0E20-B998-D522-5262ED0C7C73}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\wide\wide_table">
+      <UniqueIdentifier>{D53F8CF0-DFD1-31C1-A8D9-7815E0569AA7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\link">
       <UniqueIdentifier>{B756A8E1-9875-7EE3-7146-B3E3573C7339}</UniqueIdentifier>
     </Filter>
@@ -4696,6 +4705,9 @@
     <Filter Include="src\tests\effects_tests">
       <UniqueIdentifier>{87483493-216A-A265-1514-DACD2634918D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\eight_lanes_tests">
+      <UniqueIdentifier>{C167DC8D-42B6-826D-5B67-A1AB146633F2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\enclosing_tests">
       <UniqueIdentifier>{EEFE5318-D8C8-8D0B-1779-D9E1DF75644F}</UniqueIdentifier>
     </Filter>
@@ -7583,6 +7595,12 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\vectors\vectors.cpp">
       <Filter>src\code\compile\front\vectors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\wide\wide_calls\wide_calls.cpp">
+      <Filter>src\code\compile\front\wide\wide_calls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\wide\wide_table\wide_table.cpp">
+      <Filter>src\code\compile\front\wide\wide_table</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\link\archives\archives.cpp">
       <Filter>src\code\compile\link\archives</Filter>
@@ -11025,6 +11043,9 @@
     <ClCompile Include="src\tests\effects_tests\effects_tests.cpp">
       <Filter>src\tests\effects_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\eight_lanes_tests\eight_lanes_tests.cpp">
+      <Filter>src\tests\eight_lanes_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\enclosing_tests\enclosing_tests.cpp">
       <Filter>src\tests\enclosing_tests</Filter>
     </ClCompile>
@@ -13840,6 +13861,12 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\vectors\vectors.h">
       <Filter>src\code\compile\front\vectors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\wide\wide_calls\wide_calls.h">
+      <Filter>src\code\compile\front\wide\wide_calls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\wide\wide_table\wide_table.h">
+      <Filter>src\code\compile\front\wide\wide_table</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\link\archives\archives.h">
       <Filter>src\code\compile\link\archives</Filter>
@@ -17419,6 +17446,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\effects_tests\effects_tests.h">
       <Filter>src\tests\effects_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\eight_lanes_tests\eight_lanes_tests.h">
+      <Filter>src\tests\eight_lanes_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\enclosing_tests\enclosing_tests.h">
       <Filter>src\tests\enclosing_tests</Filter>

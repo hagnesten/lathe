@@ -2,11 +2,9 @@
 
 #include "code/compile/front/unit/unit.h"
 
-#define LANES_COUNT 319
+#define LANES_COUNT 299
 #define LANES_GIVEN -1
 #define LANES_MOST_SHIFT 255
-#define LANES_FUSED_SINGLE 0x71
-#define LANES_FUSED_DOUBLE 0xF1
 #define LANES_SHIFT( group ) ( IR_LANES_66 | IR_LANES_BOTH | IR_LANES_GROUP | IR_LANES_BYTE | ( group ) << IR_LANES_GROUP_AT )
 #define LANES_MOVE_LOW_FLOAT ( IR_LANES_F3 | IR_LANES_BOTH | 0x10 )
 #define LANES_MOVE_LOW_DOUBLE ( IR_LANES_F2 | IR_LANES_BOTH | 0x10 )
@@ -42,7 +40,6 @@ namespace code {
 		STORED,
 		STORED_LOW,
 		SHIFTED,
-		FUSED,
 		FENCED,
 		SKIPPED
 
@@ -74,7 +71,7 @@ namespace code {
 
 	int32_t lanes_shift ( translation& t, const lanes_function& called, int32_t value, int32_t count, int32_t place );
 
-	int32_t lanes_fuse ( translation& t, const lanes_function& called, const stock::list < int32_t >& given );
+	bool lanes_constant ( translation& t, const char* name, int32_t value, int32_t place, int32_t& out );
 
 	int32_t lanes_value ( translation& t, const lanes_function& called, ir_type result, const stock::list < int32_t >& given, int32_t place );
 

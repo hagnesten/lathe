@@ -213,7 +213,12 @@ code::passed_shape code::passing_shape ( translation& t, int32_t type ) {
 
 bool code::passing_lanes ( const translation& t, int32_t type ) {
 
-	return t.module.system == os::system_kind::WINDOWS && types_is_record ( t.types, type ) && t.records [ types_at ( t.types, type ).entity ].lanes;
+	if ( t.module.system != os::system_kind::WINDOWS || !types_is_record ( t.types, type ) )
+		return false;
+
+	const record& one = t.records [ types_at ( t.types, type ).entity ];
+
+	return one.lanes && one.size == 16;
 
 }
 

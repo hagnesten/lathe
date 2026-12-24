@@ -244,6 +244,8 @@ SOURCES = \
 	src/code/compile/front/translate/translate.cpp \
 	src/code/compile/front/types/types.cpp \
 	src/code/compile/front/vectors/vectors.cpp \
+	src/code/compile/front/wide/wide_calls/wide_calls.cpp \
+	src/code/compile/front/wide/wide_table/wide_table.cpp \
 	src/code/compile/link/archives/archives.cpp \
 	src/code/compile/link/coff/coff.cpp \
 	src/code/compile/link/elf_image/elf_image.cpp \
@@ -1419,6 +1421,7 @@ SOURCES = \
 	src/tests/early_reads_tests/early_reads_tests.cpp \
 	src/tests/editing_tests/editing_tests.cpp \
 	src/tests/effects_tests/effects_tests.cpp \
+	src/tests/eight_lanes_tests/eight_lanes_tests.cpp \
 	src/tests/enclosing_tests/enclosing_tests.cpp \
 	src/tests/encoding_tests/encoding_tests.cpp \
 	src/tests/enrolling_tests/enrolling_tests.cpp \
@@ -2359,6 +2362,8 @@ HEADERS = \
 	src/code/compile/front/types/types.h \
 	src/code/compile/front/unit/unit.h \
 	src/code/compile/front/vectors/vectors.h \
+	src/code/compile/front/wide/wide_calls/wide_calls.h \
+	src/code/compile/front/wide/wide_table/wide_table.h \
 	src/code/compile/link/archives/archives.h \
 	src/code/compile/link/coff/coff.h \
 	src/code/compile/link/elf_image/elf_image.h \
@@ -3567,6 +3572,7 @@ HEADERS = \
 	src/tests/early_reads_tests/early_reads_tests.h \
 	src/tests/editing_tests/editing_tests.h \
 	src/tests/effects_tests/effects_tests.h \
+	src/tests/eight_lanes_tests/eight_lanes_tests.h \
 	src/tests/enclosing_tests/enclosing_tests.h \
 	src/tests/encoding_tests/encoding_tests.h \
 	src/tests/enrolling_tests/enrolling_tests.h \

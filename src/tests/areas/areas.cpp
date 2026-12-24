@@ -95,6 +95,7 @@
 #include "tests/early_reads_tests/early_reads_tests.h"
 #include "tests/editing_tests/editing_tests.h"
 #include "tests/effects_tests/effects_tests.h"
+#include "tests/eight_lanes_tests/eight_lanes_tests.h"
 #include "tests/enclosing_tests/enclosing_tests.h"
 #include "tests/encoding_tests/encoding_tests.h"
 #include "tests/enrolling_tests/enrolling_tests.h"
@@ -613,6 +614,7 @@ void tests::areas_add ( suite& into ) {
 	early_reads_tests ( into );
 	editing_tests ( into );
 	effects_tests ( into );
+	eight_lanes_tests ( into );
 	enclosing_tests ( into );
 	encoding_tests ( into );
 	enrolling_tests ( into );

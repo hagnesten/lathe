@@ -10,6 +10,7 @@
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/lanes/lanes.h"
+#include "code/compile/front/wide/wide_calls/wide_calls.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/passing/passing.h"
@@ -815,6 +816,9 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	if ( const lanes_function* packed = lanes_named ( t, function_index ) )
 		return lanes_call ( t, *packed, type, arguments, place );
+
+	if ( const wide_function* wide = wide_of ( t, function_index ) )
+		return wide_call ( t, *wide, type, arguments, place );
 
 	int32_t symbol = t.discard ? -1 : calls_symbol ( t, called, place );
 

@@ -238,6 +238,8 @@
     <ClCompile Include="src\code\compile\front\translate\translate.cpp" />
     <ClCompile Include="src\code\compile\front\types\types.cpp" />
     <ClCompile Include="src\code\compile\front\vectors\vectors.cpp" />
+    <ClCompile Include="src\code\compile\front\wide\wide_calls\wide_calls.cpp" />
+    <ClCompile Include="src\code\compile\front\wide\wide_table\wide_table.cpp" />
     <ClCompile Include="src\code\compile\link\archives\archives.cpp" />
     <ClCompile Include="src\code\compile\link\coff\coff.cpp" />
     <ClCompile Include="src\code\compile\link\elf_image\elf_image.cpp" />
@@ -1385,6 +1387,7 @@
     <ClCompile Include="src\tests\early_reads_tests\early_reads_tests.cpp" />
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp" />
     <ClCompile Include="src\tests\effects_tests\effects_tests.cpp" />
+    <ClCompile Include="src\tests\eight_lanes_tests\eight_lanes_tests.cpp" />
     <ClCompile Include="src\tests\enclosing_tests\enclosing_tests.cpp" />
     <ClCompile Include="src\tests\encoding_tests\encoding_tests.cpp" />
     <ClCompile Include="src\tests\enrolling_tests\enrolling_tests.cpp" />
@@ -2325,6 +2328,8 @@
     <ClInclude Include="src\code\compile\front\types\types.h" />
     <ClInclude Include="src\code\compile\front\unit\unit.h" />
     <ClInclude Include="src\code\compile\front\vectors\vectors.h" />
+    <ClInclude Include="src\code\compile\front\wide\wide_calls\wide_calls.h" />
+    <ClInclude Include="src\code\compile\front\wide\wide_table\wide_table.h" />
     <ClInclude Include="src\code\compile\link\archives\archives.h" />
     <ClInclude Include="src\code\compile\link\coff\coff.h" />
     <ClInclude Include="src\code\compile\link\elf_image\elf_image.h" />
@@ -3518,6 +3523,7 @@
     <ClInclude Include="src\tests\early_reads_tests\early_reads_tests.h" />
     <ClInclude Include="src\tests\editing_tests\editing_tests.h" />
     <ClInclude Include="src\tests\effects_tests\effects_tests.h" />
+    <ClInclude Include="src\tests\eight_lanes_tests\eight_lanes_tests.h" />
     <ClInclude Include="src\tests\enclosing_tests\enclosing_tests.h" />
     <ClInclude Include="src\tests\encoding_tests\encoding_tests.h" />
     <ClInclude Include="src\tests\enrolling_tests\enrolling_tests.h" />
