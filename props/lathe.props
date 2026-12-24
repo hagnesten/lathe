@@ -97,6 +97,9 @@
         <IntrinsicFunctions>false</IntrinsicFunctions>
       </lathe_test>
       <ClCompile Include="@(lathe_test)" />
+      <ClCompile Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.RelativeDir)', '^src\\(workshop|ship)\\'))">
+        <Optimization>MinSpace</Optimization>
+      </ClCompile>
     </ItemGroup>
   </Target>
 
