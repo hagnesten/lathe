@@ -6,6 +6,7 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
+#include "gui/widgets/fold/fold.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "stock/strings/writer/writer.h"
 
@@ -61,17 +62,30 @@ void workshop::views_presets ( shell& made ) {
 
 		gui::grow ( ui, list, 1.0f );
 
-		for ( const preset_file& file : kept.files ) {
+		for ( int32_t i = 0; i < kept.files.count ( ); i++ ) {
+
+			const preset_file& file = kept.files [ i ];
 
 			if ( file.type.starts ( TUNING_PRESETS ) )
 				continue;
 
-			int32_t head = gui::label ( ui, naming_label ( file.type.get ( ) ).get ( ), gui::tone::TEXT_DIM, file.presets.count ( ) );
+			int32_t count = file.presets.count ( );
+			int32_t folded = kept.folded.find ( file.type );
+			stock::writer total;
 
-			ui.nodes [ head ].cut_end = true;
+			total.number ( count ).add ( count == 1 ? " preset" : " presets" );
 
-			for ( const preset_record& one : file.presets )
-				views_presets_row ( made, file, one, wanted );
+			if ( gui::fold ( ui, "preset type", naming_label ( file.type.get ( ) ).get ( ), "", total.get ( ), folded < 0, i ) ) {
+
+				if ( folded >= 0 )
+					kept.folded.remove ( folded );
+				else
+					kept.folded.push ( file.type );
+
+			}
+
+			for ( int32_t k = 0; folded < 0 && k < count; k++ )
+				views_presets_row ( made, file, file.presets [ k ], wanted );
 
 		}
 

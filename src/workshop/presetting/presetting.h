@@ -33,6 +33,7 @@ namespace workshop {
 		bool stale = true;
 		stock::text typed;
 		stock::text chosen;
+		stock::list < stock::text > folded;
 
 	};
 
