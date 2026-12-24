@@ -12,6 +12,8 @@
     <EmbedManifest>false</EmbedManifest>
     <UseMultiToolTask>true</UseMultiToolTask>
     <EnforceProcessCountAcrossBuilds>true</EnforceProcessCountAcrossBuilds>
+    <lathe_group_size Condition="'$(lathe_group_size)'==''">12</lathe_group_size>
+    <IgnoreWarnCompileDuplicatedFilename Condition="'$(EnableUnitySupport)'=='true'">true</IgnoreWarnCompileDuplicatedFilename>
   </PropertyGroup>
 
   <ItemDefinitionGroup>
@@ -31,8 +33,13 @@
       <DebugInformationFormat>None</DebugInformationFormat>
       <DebugInformationFormat Condition="'$(lathe_symbols)'=='true'">ProgramDatabase</DebugInformationFormat>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <ObjectFileName Condition="'$(EnableUnitySupport)'!='true'">$(IntDir)%(RelativeDir)</ObjectFileName>
+      <ObjectFileName Condition="'$(EnableUnitySupport)'=='true'">$(IntDir)grouped\</ObjectFileName>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <CombineFilesOnlyFromTheSameFolder>false</CombineFilesOnlyFromTheSameFolder>
+      <MinFilesInUnityFile>2</MinFilesInUnityFile>
+      <MaxFilesInUnityFile>$(lathe_group_size)</MaxFilesInUnityFile>
+      <UnityFilesDirectory>$(IntDir)grouped\</UnityFilesDirectory>
       <FloatingPointModel>Precise</FloatingPointModel>
       <Optimization>MaxSpeed</Optimization>
       <IntrinsicFunctions>true</IntrinsicFunctions>

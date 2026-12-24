@@ -197,7 +197,7 @@ bool tests::fbx_winding_agrees ( const models::model& made, int32_t first_index 
 		const float* b = made.vertices [ static_cast < int32_t > ( made.indices [ i + 1 ] ) ].position;
 		const float* c = made.vertices [ static_cast < int32_t > ( made.indices [ i + 2 ] ) ].position;
 		const float* n = made.vertices [ static_cast < int32_t > ( made.indices [ i ] ) ].normal;
-		stock::vector3 facing = stock::cross ( { b [ 0 ] - a [ 0 ], b [ 1 ] - a [ 1 ], b [ 2 ] - a [ 2 ] }, { c [ 0 ] - a [ 0 ], c [ 1 ] - a [ 1 ], c [ 2 ] - a [ 2 ] } );
+		stock::vector3 facing = stock::cross ( stock::vector3 { b [ 0 ] - a [ 0 ], b [ 1 ] - a [ 1 ], b [ 2 ] - a [ 2 ] }, stock::vector3 { c [ 0 ] - a [ 0 ], c [ 1 ] - a [ 1 ], c [ 2 ] - a [ 2 ] } );
 
 		if ( facing.x * n [ 0 ] + facing.y * n [ 1 ] + facing.z * n [ 2 ] <= 0.0f )
 			return false;
