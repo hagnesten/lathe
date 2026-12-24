@@ -17,7 +17,7 @@
 void workshop::views_layers ( shell& made ) {
 
 	gui::context& ui = made.ui;
-	int32_t box = gui::panel ( ui, "layers", gui::tone::PANEL, made.look.space_small, made.look.space_small );
+	int32_t box = gui::panel ( ui, "layers", gui::tone::PANEL, made.look.space_small, made.look.space );
 	const world::world* shown = shell_world ( made );
 	stock::list < int32_t > tags;
 
@@ -53,7 +53,7 @@ void workshop::views_layers ( shell& made ) {
 	if ( tags.empty ( ) ) {
 
 		const gui::node* last = gui::nodes_before ( ui, ui.nodes [ box ].id );
-		float most = last && last->width > 0.0f ? last->width - made.look.space_small * 2.0f : LAYERS_TEXT_MOST;
+		float most = last && last->width > 0.0f ? last->width - made.look.space * 2.0f : LAYERS_TEXT_MOST;
 
 		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "No layers yet. A layer is a tag: one named here, or in the game's code a component with no fields, struct [[lathe::tag]] scenery { };" ), most ).get ( ), gui::tone::TEXT_DIM );
 		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Give it to the selected entities with the mark at the end of its row, then hide, lock or select them here." ), most ).get ( ), gui::tone::TEXT_DIM );

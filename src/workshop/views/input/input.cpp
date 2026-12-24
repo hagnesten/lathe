@@ -9,6 +9,7 @@
 #include "gui/widgets/check/check.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
+#include "gui/widgets/icon/icon.h"
 #include "gui/widgets/keys/keys.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/number/number.h"
@@ -195,14 +196,18 @@ void workshop::views_input_list ( shell& made, float width, stock::text& wanted 
 	if ( gui::selectable ( ui, "Devices", sheet.devices ) )
 		sheet.devices = true;
 
+	gui::with_icon ( ui, devices, gui::glyph::KEYS );
 	gui::size ( ui, devices, 0.0f, made.look.control_height );
 	gui::tip ( ui, devices, "What each keyboard, mouse and pad holds right now, and their latest changes" );
 
 	for ( int32_t c = 0; c < sheet.file.contexts.count ( ); c++ ) {
 
 		const stock::text& name = sheet.file.contexts [ c ];
+		int32_t bar = gui::row ( ui, "context", made.look.space_small, 0.0f, c );
 
-		gui::align ( ui, gui::row ( ui, "context", made.look.space_small, 0.0f, c ), gui::node_align::CENTER );
+		gui::align ( ui, bar, gui::node_align::CENTER );
+		ui.nodes [ bar ].fill = gui::tone::RAISED;
+		ui.nodes [ bar ].radius = made.look.radius;
 
 		int32_t at = ui.nodes.count ( );
 
@@ -222,7 +227,7 @@ void workshop::views_input_list ( shell& made, float width, stock::text& wanted 
 		views_mixer_fill ( ui, at );
 		gui::size ( ui, at, 1.0f, made.look.control_height );
 		ui.nodes [ at ].cut_end = true;
-		ui.nodes [ at ].ink = gui::tone::TEXT_DIM;
+		ui.nodes [ at ].ink = gui::tone::TEXT;
 
 		if ( sheet.file.above [ c ] )
 			gui::label ( ui, "above", gui::tone::TEXT_DIM );
