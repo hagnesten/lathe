@@ -30,6 +30,8 @@ Two built-in components make an entity take part, each editable in the inspector
 | | `surface` | empty | a name for what it is made of, such as `steel`; queries give it as `lathe::event_key ( "steel" )` |
 | | `model` | empty | the file a model, wrap or pieces shape is made from; empty takes the entity's own `model_3d` |
 
+![Three crates let go at the top of three ramps, 82 ticks later: the one on ice has slid farthest, the one on wood a little, and the one on rubber has not moved. The Inspector shows the rubber ramp's Friction of 0.9 and its Surface](../media/friction.png)
+
 Collider sizes are multiplied by the entity's world scale, so a `collider_3d` with the defaults fits a `mesh_3d` of any shape and size. A collider with no rigid body is static: the ground, walls and other scenery need nothing else. A rigid body with no collider falls through everything.
 
 Each tick the engine system `lathe_physics` places every body by its entity's world transform, steps them all, and writes back `position`, `rotation`, `velocity`, `angular_velocity`, `sleep_time` and `asleep` of the bodies that moved. A body under a parent keeps its place in the parent's frame. The components are the whole truth: a body appears, changes or disappears as soon as its components do, and only the bodies whose components changed are read again. Static bodies are never written.
