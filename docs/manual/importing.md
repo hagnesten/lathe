@@ -101,6 +101,8 @@ lathe cache --folder D:\imports --public --room 200 --word harbor
 
 It runs until it is closed (Ctrl+C) and drops the files nobody asked for the longest when they pass `--room` gigabytes (100 without it). Without `--public` only its own PC reaches it. Set the project's **Shared cache** to `lathe://10.0.0.5` or `lathe://build-pc`, the server's address or name, with `:` and the port when `--port` gave it another than 47815. Each PC keeps the word itself: set it once under **Cache word** or with `cache_word word=harbor` (it goes into `.lathe/cache-word`, which stays out of version control), or give it in the `LATHE_CACHE_WORD` variable, as a build machine does. The word itself is never sent; what is shared is not hidden from others on the same network. A server that is away or says no costs one short wait, and is asked again after half a minute. `cache_status` says whether it answers and what it holds. Its folder is laid out like a shared cache folder, so either can take the other's place.
 
+![The project's settings at Shared files, with a cache server's address, the field for its word and the vault's folder](../media/shared-cache.png)
+
 The same file with the same settings always makes the same bytes, and the same files the same pack.
 
 The Output view's **Imports** lists what each file with settings took: made, from the cache or from the shared cache, with the time and the sizes, or that it failed, with the reason. A CAD file (STEP, IGES or IFC) is listed there too when it holds open sheets, faces that could not be built or cuts that could not be made, with how many of each: a sheet has no volume of its own, so a volume worked out from the model can differ from the one in the CAD program. `import_activity` gives the same list.
@@ -116,6 +118,8 @@ Git slows down when it holds every version of every large file. A vault keeps su
 **Keep there** in a file's inspector puts it in the vault. The file's `.asset` file remembers the version by its SHA-256 sum, and a line in `.gitignore` leaves the file itself out. Commit both. A file that Git already holds has to be taken out of it once with `git rm --cached`.
 
 Everyone else gets the `.asset` file with the next pull, and the editor brings the file in the background when the project opens or the `.asset` file changes. A file you changed yourself is never taken away by that: the inspector says **Changed on this PC**, and **Put** keeps the new version. When both of you changed it, it says so, and Get or Put decides. A file of yours that Get replaces stays in `.lathe/replaced`. To take a kept file out of the game, delete its `.asset` file as well; the vault brings it back otherwise.
+
+![A picture picked in the Content view, whose inspector says it is kept in the vault](../media/vault.png)
 
 A vault can also be read from the web: a build server or a guest needs only `https://files.example.com/kite-vault`, any web server that gives out the same folder. Each file is checked against its sum when it arrives. Pictures, models, sounds, fonts and the other files that have an `.asset` file can be kept in a vault.
 

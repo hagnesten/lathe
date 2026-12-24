@@ -313,6 +313,8 @@ Every file goes to the place it had, counted from the game's folder, so names in
 - Code and programs are left out until you click Bring Code, since the editor builds and runs the code of a game. Bring them only from someone you trust. Export takes code only when you pick the code itself.
 - A parcel with a name that leads out of the game's folder, a hidden name or a name Windows reserves is refused whole, and so is a damaged one.
 
+![The Content view asking about a parcel: one file in it, star.png, differs from the game's own, with Keep Mine and Take Theirs](../media/parcel.png)
+
 | Action | Does |
 | --- | --- |
 | `content_export files=paths [to=file]` | Writes the files and folders, split by `\|` and named from the game's folder, with what they need into one `.parcel`. It goes to `build/exports` and takes the first file's name when `to` is left out. The value is the file it wrote. Needs an open project |
