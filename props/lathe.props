@@ -12,7 +12,7 @@
     <EmbedManifest>false</EmbedManifest>
     <UseMultiToolTask>true</UseMultiToolTask>
     <EnforceProcessCountAcrossBuilds>true</EnforceProcessCountAcrossBuilds>
-    <lathe_group_size Condition="'$(lathe_group_size)'==''">12</lathe_group_size>
+    <lathe_group_size Condition="'$(lathe_group_size)'==''">24</lathe_group_size>
     <IgnoreWarnCompileDuplicatedFilename Condition="'$(EnableUnitySupport)'=='true'">true</IgnoreWarnCompileDuplicatedFilename>
   </PropertyGroup>
 
@@ -83,5 +83,17 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
     </Link>
   </ItemDefinitionGroup>
+
+  <Target Name="lathe_light_tests" BeforeTargets="CreateUnityFiles" Condition="'$(lathe_light_tests)'!='false'">
+    <ItemGroup>
+      <lathe_test Include="@(ClCompile)" Condition="$([System.String]::Copy('%(ClCompile.RelativeDir)').StartsWith('src\tests\'))" />
+      <ClCompile Remove="@(lathe_test)" />
+      <lathe_test>
+        <Optimization>Disabled</Optimization>
+        <IntrinsicFunctions>false</IntrinsicFunctions>
+      </lathe_test>
+      <ClCompile Include="@(lathe_test)" />
+    </ItemGroup>
+  </Target>
 
 </Project>
