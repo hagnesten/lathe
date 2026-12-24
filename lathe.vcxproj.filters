@@ -3874,6 +3874,9 @@
     <Filter Include="src\program\relaying">
       <UniqueIdentifier>{DAEC16C8-DD35-7379-1FC1-82BFD81145A1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\reopening">
+      <UniqueIdentifier>{29E21EF3-73F7-6922-342F-641D8E83D93D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\running">
       <UniqueIdentifier>{22934D37-42BE-D2F3-7C6D-FF2C58EF750E}</UniqueIdentifier>
     </Filter>
@@ -5782,6 +5785,9 @@
     <Filter Include="src\tests\remarks_tests">
       <UniqueIdentifier>{B276E0D9-39B1-2561-F05D-0DDC363C96AB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\reopening_tests">
+      <UniqueIdentifier>{1955C8F5-0BF8-06FA-8C0E-A3BD14C647C5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\repeating_tests">
       <UniqueIdentifier>{394FE106-F168-E250-45FB-60D9C79E6BCB}</UniqueIdentifier>
     </Filter>
@@ -6729,6 +6735,9 @@
     </Filter>
     <Filter Include="src\workshop\retaining">
       <UniqueIdentifier>{3548E287-A8D7-38C2-3A24-EA755EC65030}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\retracing">
+      <UniqueIdentifier>{55436D4C-67D5-105A-CE03-31E13F313D79}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\revealing">
       <UniqueIdentifier>{88D40CCE-F091-1423-EA9B-C17FB6E1D9C4}</UniqueIdentifier>
@@ -10719,6 +10728,9 @@
     <ClCompile Include="src\program\relaying\relaying.cpp">
       <Filter>src\program\relaying</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\reopening\reopening.cpp">
+      <Filter>src\program\reopening</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\running\running.cpp">
       <Filter>src\program\running</Filter>
     </ClCompile>
@@ -12465,6 +12477,9 @@
     <ClCompile Include="src\tests\remarks_tests\remarks_tests.cpp">
       <Filter>src\tests\remarks_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\reopening_tests\reopening_tests.cpp">
+      <Filter>src\tests\reopening_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\repeating_tests\repeating_tests.cpp">
       <Filter>src\tests\repeating_tests</Filter>
     </ClCompile>
@@ -13394,6 +13409,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\retaining\retaining.cpp">
       <Filter>src\workshop\retaining</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\retracing\retracing.cpp">
+      <Filter>src\workshop\retracing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\revealing\revealing.cpp">
       <Filter>src\workshop\revealing</Filter>
@@ -17525,6 +17543,9 @@
     <ClInclude Include="src\program\relaying\relaying.h">
       <Filter>src\program\relaying</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\reopening\reopening.h">
+      <Filter>src\program\reopening</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\running\running.h">
       <Filter>src\program\running</Filter>
     </ClInclude>
@@ -19319,6 +19340,9 @@
     <ClInclude Include="src\tests\remarks_tests\remarks_tests.h">
       <Filter>src\tests\remarks_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\reopening_tests\reopening_tests.h">
+      <Filter>src\tests\reopening_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\repeating_tests\repeating_tests.h">
       <Filter>src\tests\repeating_tests</Filter>
     </ClInclude>
@@ -20254,6 +20278,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\retaining\retaining.h">
       <Filter>src\workshop\retaining</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\retracing\retracing.h">
+      <Filter>src\workshop\retracing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\revealing\revealing.h">
       <Filter>src\workshop\revealing</Filter>

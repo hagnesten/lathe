@@ -387,7 +387,7 @@ The views (`src/workshop/docking`) are arranged as a tree: each split holds two 
 | Click the plus after the tabs | Lists every view with its icon, the open ones marked. Picking one shows it, in this group when it was closed. Window > Show view lists them too |
 | Drag the gap between two groups | Sizes them, with the pointer shown as a resize arrow over the gap |
 
-Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the workspaces can be run from the console or an agent. They need the editor's window, and none is an undo step.
+Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the workspaces can be run from the console or an agent. They need the editor's window. Ctrl+Z takes back the last change to the panels, whether one was moved, opened, closed or resized, and Ctrl+Y does it again. Scene edits and panel changes are undone in the order they were made, and dragging a divider is one step.
 
 | Action | Does |
 | --- | --- |
@@ -395,6 +395,7 @@ Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the 
 | `view_close view=inspector` | Closes a view. The last open view stays open |
 | `view_move view=game to=scene side=right` | Docks a view into the group holding another: `side=middle` (the default) as a tab, `left`, `right`, `top` or `bottom` beside it |
 | `workspace_use name=Code` | Arranges the views as a workspace: 2D, Code and Profile (the game and scene over the Profiler, [profiler.md](profiler.md)) are built in, others are saved ones |
+| `layout_reset` | Puts every panel back where it started, at its first size; Window and Reset layout runs it, and undo takes it back |
 | `workspace_save name=Mine` | Saves the arrangement as `Mine.workspace` in the `workspaces` folder of Lathe's settings |
 | `component_show type=arrive_3d` | Opens one component of the selected entity in the inspector and folds its others away |
 
@@ -414,7 +415,7 @@ group 0 inspector
 
 `split across` puts its sides left and right, `stacked` top and bottom; `first` or `second` says which keeps the size that follows. `group` gives the shown tab's place and then the views. A view in two groups, a name that is not a view, a shown tab out of range, a split missing a side, splits nested deeper than 24 and lines after the last group are refused with the reason.
 
-The editor window saves its arrangement to `workspaces/last.workspace` when it closes and starts with it the next time; `--workspace` picks one instead, and shots and tests use only the built-in ones and never read or write the settings folder. The picture above is `lathe --editor --project <samples>/glean/project/glean.lathe --workspace Code --view scene --shot docs/media/docking.png --size 1920x1080 --reference`.
+The editor saves its arrangement to `workspaces/last.workspace` half a second after it changes and starts with it the next time. The window's place, size and whether it was maximized are kept the same way in `window.lines`, and a window from a screen that is no longer connected opens on the nearest one. `--size` opens at that size instead and leaves the saved place alone; `--workspace` picks one instead, and shots and tests use only the built-in ones and never read or write the settings folder. The picture above is `lathe --editor --project <samples>/glean/project/glean.lathe --workspace Code --view scene --shot docs/media/docking.png --size 1920x1080 --reference`.
 
 ## Shortcuts
 

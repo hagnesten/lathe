@@ -1189,6 +1189,7 @@ SOURCES = \
 	src/program/recording/recording.cpp \
 	src/program/reflecting/reflecting.cpp \
 	src/program/relaying/relaying.cpp \
+	src/program/reopening/reopening.cpp \
 	src/program/running/running.cpp \
 	src/program/serving/serving.cpp \
 	src/program/shading/shading.cpp \
@@ -1771,6 +1772,7 @@ SOURCES = \
 	src/tests/relay_tests/relay_tests.cpp \
 	src/tests/remapping_tests/remapping_tests.cpp \
 	src/tests/remarks_tests/remarks_tests.cpp \
+	src/tests/reopening_tests/reopening_tests.cpp \
 	src/tests/repeating_tests/repeating_tests.cpp \
 	src/tests/repeats_tests/repeats_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
@@ -2081,6 +2083,7 @@ SOURCES = \
 	src/workshop/remarks/remarks.cpp \
 	src/workshop/resting/resting.cpp \
 	src/workshop/retaining/retaining.cpp \
+	src/workshop/retracing/retracing.cpp \
 	src/workshop/revealing/revealing.cpp \
 	src/workshop/revising/revising.cpp \
 	src/workshop/rigging/rigging.cpp \
@@ -3473,6 +3476,7 @@ HEADERS = \
 	src/program/recording/recording.h \
 	src/program/reflecting/reflecting.h \
 	src/program/relaying/relaying.h \
+	src/program/reopening/reopening.h \
 	src/program/running/running.h \
 	src/program/serving/serving.h \
 	src/program/shading/shading.h \
@@ -4071,6 +4075,7 @@ HEADERS = \
 	src/tests/relay_tests/relay_tests.h \
 	src/tests/remapping_tests/remapping_tests.h \
 	src/tests/remarks_tests/remarks_tests.h \
+	src/tests/reopening_tests/reopening_tests.h \
 	src/tests/repeating_tests/repeating_tests.h \
 	src/tests/repeats_tests/repeats_tests.h \
 	src/tests/replays_tests/replays_tests.h \
@@ -4383,6 +4388,7 @@ HEADERS = \
 	src/workshop/remarks/remarks.h \
 	src/workshop/resting/resting.h \
 	src/workshop/retaining/retaining.h \
+	src/workshop/retracing/retracing.h \
 	src/workshop/revealing/revealing.h \
 	src/workshop/revising/revising.h \
 	src/workshop/rigging/rigging.h \

@@ -102,7 +102,7 @@ namespace program {
 
 	void editing_profile_frames ( workshop::shell& made, int32_t width, int32_t height, int32_t frames );
 
-	int32_t editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path, int32_t width, int32_t height );
+	int32_t editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path, int32_t width, int32_t height, bool remembered );
 
 	stock::text editing_project_path ( const doing_state& state );
 

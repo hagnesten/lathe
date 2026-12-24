@@ -1156,6 +1156,7 @@
     <ClCompile Include="src\program\recording\recording.cpp" />
     <ClCompile Include="src\program\reflecting\reflecting.cpp" />
     <ClCompile Include="src\program\relaying\relaying.cpp" />
+    <ClCompile Include="src\program\reopening\reopening.cpp" />
     <ClCompile Include="src\program\running\running.cpp" />
     <ClCompile Include="src\program\serving\serving.cpp" />
     <ClCompile Include="src\program\shading\shading.cpp" />
@@ -1738,6 +1739,7 @@
     <ClCompile Include="src\tests\relay_tests\relay_tests.cpp" />
     <ClCompile Include="src\tests\remapping_tests\remapping_tests.cpp" />
     <ClCompile Include="src\tests\remarks_tests\remarks_tests.cpp" />
+    <ClCompile Include="src\tests\reopening_tests\reopening_tests.cpp" />
     <ClCompile Include="src\tests\repeating_tests\repeating_tests.cpp" />
     <ClCompile Include="src\tests\repeats_tests\repeats_tests.cpp" />
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
@@ -2048,6 +2050,7 @@
     <ClCompile Include="src\workshop\remarks\remarks.cpp" />
     <ClCompile Include="src\workshop\resting\resting.cpp" />
     <ClCompile Include="src\workshop\retaining\retaining.cpp" />
+    <ClCompile Include="src\workshop\retracing\retracing.cpp" />
     <ClCompile Include="src\workshop\revealing\revealing.cpp" />
     <ClCompile Include="src\workshop\revising\revising.cpp" />
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
@@ -3426,6 +3429,7 @@
     <ClInclude Include="src\program\recording\recording.h" />
     <ClInclude Include="src\program\reflecting\reflecting.h" />
     <ClInclude Include="src\program\relaying\relaying.h" />
+    <ClInclude Include="src\program\reopening\reopening.h" />
     <ClInclude Include="src\program\running\running.h" />
     <ClInclude Include="src\program\serving\serving.h" />
     <ClInclude Include="src\program\shading\shading.h" />
@@ -4024,6 +4028,7 @@
     <ClInclude Include="src\tests\relay_tests\relay_tests.h" />
     <ClInclude Include="src\tests\remapping_tests\remapping_tests.h" />
     <ClInclude Include="src\tests\remarks_tests\remarks_tests.h" />
+    <ClInclude Include="src\tests\reopening_tests\reopening_tests.h" />
     <ClInclude Include="src\tests\repeating_tests\repeating_tests.h" />
     <ClInclude Include="src\tests\repeats_tests\repeats_tests.h" />
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
@@ -4336,6 +4341,7 @@
     <ClInclude Include="src\workshop\remarks\remarks.h" />
     <ClInclude Include="src\workshop\resting\resting.h" />
     <ClInclude Include="src\workshop\retaining\retaining.h" />
+    <ClInclude Include="src\workshop\retracing\retracing.h" />
     <ClInclude Include="src\workshop\revealing\revealing.h" />
     <ClInclude Include="src\workshop\revising\revising.h" />
     <ClInclude Include="src\workshop\rigging\rigging.h" />

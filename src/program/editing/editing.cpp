@@ -4,6 +4,7 @@
 #include "program/capture/capture.h"
 #include "program/hailing/hailing.h"
 #include "code/build/driver/driver.h"
+#include "program/reopening/reopening.h"
 #include "program/preferring/preferring.h"
 #include "program/recording/recording.h"
 #include "gui/paint/paint.h"
@@ -92,6 +93,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	int32_t height = CAPTURE_HEIGHT;
 	int32_t frames = option_number ( arguments, "--frames", 0 );
 	bool used = !shot && frames <= 0;
+	bool remembered = used && !option_value ( arguments, "--size" );
 	int32_t result = 1;
 
 	state.at.opener = doing_opener;
@@ -146,7 +148,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 			made->hub_search = stock::text ( search );
 
 		editing_arrange ( state, *made, nullptr, used, out );
-		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), 0 ) : editing_window ( state, *made, frames, option_value ( arguments, "--feed" ), width, height );
+		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), 0 ) : editing_window ( state, *made, frames, option_value ( arguments, "--feed" ), width, height, remembered );
 
 	} else if ( doing_project ( state, arguments, scene, "editor", out ) ) {
 
@@ -219,7 +221,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		plan.every = option_number ( arguments, "--record-every", RECORDING_EVERY );
 		plan.tolerance = option_number ( arguments, "--record-tolerance", RECORDING_TOLERANCE );
 		plan.reference = option_given ( arguments, "--reference" );
-		result = record ? recording_run ( *made, plan ) : shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), static_cast < int32_t > ( stock::clamp < int64_t > ( option_number ( arguments, "--profile", 0 ), 0, FRAMES_RING_MOST ) ) ) : editing_window ( state, *made, frames, option_value ( arguments, "--feed" ), width, height );
+		result = record ? recording_run ( *made, plan ) : shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), static_cast < int32_t > ( stock::clamp < int64_t > ( option_number ( arguments, "--profile", 0 ), 0, FRAMES_RING_MOST ) ) ) : editing_window ( state, *made, frames, option_value ( arguments, "--feed" ), width, height, remembered );
 
 	} else {
 
@@ -1652,7 +1654,7 @@ bool program::editing_grab ( workshop::shell& made, gpu::device on, int32_t widt
 
 }
 
-int32_t program::editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path, int32_t width, int32_t height ) {
+int32_t program::editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path, int32_t width, int32_t height, bool remembered ) {
 
 	stock::text why;
 	stock::text kept_path;
@@ -1685,7 +1687,29 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	shape.behind = frames > 0;
 	shape.own_frame = true;
 
+	window_frame placed;
+	reopening_state reopening;
+	stock::text frame_path;
+	stock::list < os::monitor > monitors;
+
+	if ( remembered && reopening_file ( frame_path ) && reopening_read ( frame_path, placed ) ) {
+
+		os::monitors_list ( monitors );
+		placed = reopening_fit ( placed, monitors );
+		shape.x = placed.x;
+		shape.y = placed.y;
+		shape.width = placed.width;
+		shape.height = placed.height;
+
+	}
+
 	os::window* shown = os::window_open ( shape );
+
+	if ( shown && placed.maximized )
+		os::window_maximize ( shown );
+
+	reopening_start ( reopening, placed, made.layout, os::clock_now ( ) );
+
 	os::window_native native = os::window_native_handle ( shown );
 	stock::list < uint32_t > big_icon;
 	stock::list < uint32_t > small_icon;
@@ -2070,6 +2094,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			preferred = chosen;
 
+			if ( frames <= 0 && shown && reopening_settled ( reopening, remembered ? reopening_of ( *shown, reopening.seen ) : reopening.seen, made.layout, pointer.down, os::clock_now ( ) ) && !reopening_save ( reopening, !made.hub || made.doc, why ) )
+				workshop::shell_say ( made, why.get ( ) );
+
 			if ( made.cursor != cursor ) {
 
 				const os::cursor_shape shapes [ 9 ] = { os::cursor_shape::ARROW, os::cursor_shape::RESIZE_HORIZONTAL, os::cursor_shape::RESIZE_VERTICAL, os::cursor_shape::TEXT, os::cursor_shape::RESIZE_ALL, os::cursor_shape::HAND, os::cursor_shape::RESIZE_DIAGONAL_DOWN, os::cursor_shape::RESIZE_DIAGONAL_UP, os::cursor_shape::CROSSHAIR };
@@ -2162,6 +2189,13 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	}
 
 	stock::text last;
+
+	if ( remembered && shown ) {
+
+		reopening.seen = reopening_of ( *shown, reopening.seen );
+		reopening_save ( reopening, false, why );
+
+	}
 
 	if ( frames <= 0 && ( !made.hub || made.doc ) && workshop::arranging_last_file ( last ) && !workshop::arranging_keep ( last, made.layout, why ) ) {
 
