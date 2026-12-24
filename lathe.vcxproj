@@ -214,6 +214,7 @@
     <ClCompile Include="src\code\compile\front\statements\jumps\jumps.cpp" />
     <ClCompile Include="src\code\compile\front\statements\locals\locals.cpp" />
     <ClCompile Include="src\code\compile\front\statements\loops\loops.cpp" />
+    <ClCompile Include="src\code\compile\front\statements\nesting\nesting.cpp" />
     <ClCompile Include="src\code\compile\front\statements\valued\valued.cpp" />
     <ClCompile Include="src\code\compile\front\statics\statics.cpp" />
     <ClCompile Include="src\code\compile\front\suffixes\suffixes.cpp" />
@@ -2303,6 +2304,7 @@
     <ClInclude Include="src\code\compile\front\statements\jumps\jumps.h" />
     <ClInclude Include="src\code\compile\front\statements\locals\locals.h" />
     <ClInclude Include="src\code\compile\front\statements\loops\loops.h" />
+    <ClInclude Include="src\code\compile\front\statements\nesting\nesting.h" />
     <ClInclude Include="src\code\compile\front\statements\valued\valued.h" />
     <ClInclude Include="src\code\compile\front\statics\statics.h" />
     <ClInclude Include="src\code\compile\front\suffixes\suffixes.h" />

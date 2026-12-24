@@ -7,6 +7,7 @@
 #include "code/compile/front/statements/bindings/bindings.h"
 #include "code/compile/front/statements/blocks/blocks.h"
 #include "code/compile/front/statements/locals/locals.h"
+#include "code/compile/front/statements/nesting/nesting.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/lower/lower.h"
@@ -232,6 +233,8 @@ void code::statements_unchosen ( translation& t ) {
 
 void code::statements_if ( translation& t ) {
 
+	int32_t place = t.at;
+
 	t.at++;
 
 	bool constant = read_take ( t, KEYWORD_CONSTEXPR );
@@ -261,6 +264,9 @@ void code::statements_if ( translation& t ) {
 	if ( known >= 0 ) {
 
 		bool discard = t.discard;
+
+		if ( constant && statements_templated ( t ) )
+			nesting_choose ( t, t.emissions [ t.emit ].function, place, known == 1 );
 
 		for ( bool chosen = known == 1; ; chosen = !chosen ) {
 

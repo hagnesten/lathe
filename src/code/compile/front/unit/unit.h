@@ -306,6 +306,7 @@ namespace code {
 		stock::list < int32_t > break_depths;
 		stock::list < int32_t > continue_depths;
 		int32_t statics = 0;
+		int32_t guarded = 0;
 		stock::list < try_entry > tries;
 		stock::list < memory_release > releases;
 		stock::list < pad_step > steps;
@@ -436,6 +437,7 @@ namespace code {
 		stock::list < held_value > held_values;
 		stock::lookup strings_seen;
 		stock::lookup local_types;
+		stock::lookup chosen_branches;
 		int32_t current = 0;
 		ir_module module;
 		stock::list < emission > emissions;

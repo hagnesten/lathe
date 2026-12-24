@@ -58,7 +58,12 @@ namespace tests {
 	void link_survives_damaged_objects ( check& report );
 
 	void link_keeps_lambdas_of_two_files_apart ( check& report );
+
 	void link_keeps_constants_of_two_files_apart ( check& report );
+
+	void link_shares_local_statics_across_compilers ( check& report );
+
+	void link_names_local_statics_as_windows_does ( check& report );
 
 	void link_names_lambdas_after_their_owner ( check& report );
 

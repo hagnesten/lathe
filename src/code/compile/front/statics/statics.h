@@ -5,8 +5,8 @@
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 
 #define STATICS_UNSTARTED 0
-#define STATICS_STARTING 1
-#define STATICS_DONE 2
+#define STATICS_STARTING -1
+#define STATICS_DONE ( -2147483647 - 1 )
 #define STATICS_START_SECTION ".CRT$XCU"
 #define STATICS_GUARD_TAKE "__cxa_guard_acquire"
 #define STATICS_GUARD_DONE "__cxa_guard_release"
@@ -45,7 +45,7 @@ namespace code {
 
 	void statics_guard_name ( const translation& t, int32_t symbol, stock::writer& out );
 
-	int32_t statics_guard ( translation& t, int32_t symbol, int32_t owner );
+	int32_t statics_guard ( translation& t, int32_t variable_index, int32_t symbol, int32_t owner );
 
 	void statics_let_guard ( translation& t, int32_t guard );
 

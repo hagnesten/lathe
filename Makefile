@@ -220,6 +220,7 @@ SOURCES = \
 	src/code/compile/front/statements/jumps/jumps.cpp \
 	src/code/compile/front/statements/locals/locals.cpp \
 	src/code/compile/front/statements/loops/loops.cpp \
+	src/code/compile/front/statements/nesting/nesting.cpp \
 	src/code/compile/front/statements/valued/valued.cpp \
 	src/code/compile/front/statics/statics.cpp \
 	src/code/compile/front/suffixes/suffixes.cpp \
@@ -2337,6 +2338,7 @@ HEADERS = \
 	src/code/compile/front/statements/jumps/jumps.h \
 	src/code/compile/front/statements/locals/locals.h \
 	src/code/compile/front/statements/loops/loops.h \
+	src/code/compile/front/statements/nesting/nesting.h \
 	src/code/compile/front/statements/valued/valued.h \
 	src/code/compile/front/statics/statics.h \
 	src/code/compile/front/suffixes/suffixes.h \

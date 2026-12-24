@@ -369,6 +369,9 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 
 	int32_t place = colon;
 
+	if ( t.emit >= 0 )
+		t.emissions [ t.emit ].guarded++;
+
 	t.at = colon + 1;
 
 	int32_t mark = cleanup_mark ( t );

@@ -46,7 +46,7 @@ namespace code {
 
 	void mangle_unit ( const translation& t, mangle_state& state, stock::writer& out );
 
-	void mangle_scope ( translation& t, mangle_state& state, int32_t scope, stock::writer& out );
+	void mangle_scope ( translation& t, mangle_state& state, int32_t scope, stock::writer& out, int32_t place = -1 );
 
 	void mangle_type_name ( translation& t, mangle_state& state, int32_t name, int32_t scope, int32_t place, int32_t ordinal, bool is_lambda, stock::writer& out );
 
@@ -101,6 +101,10 @@ namespace code {
 	void mangle_variable ( translation& t, int32_t name, int32_t scope, int32_t type, bool member, uint8_t access, stock::writer& out );
 
 	void mangle_variable_in ( translation& t, mangle_state& state, int32_t name, int32_t scope, int32_t type, bool member, uint8_t access, stock::writer& out );
+
+	void mangle_kept ( translation& t, int32_t variable_index, stock::writer& out );
+
+	void mangle_kept_guard ( translation& t, int32_t variable_index, int32_t number, stock::writer& out );
 
 	void mangle_variable_template ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t type, stock::writer& out );
 

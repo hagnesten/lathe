@@ -625,6 +625,9 @@
     <Filter Include="src\code\compile\front\statements\loops">
       <UniqueIdentifier>{D5846404-94E2-2CFD-56A0-5CE1BE76B94F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\statements\nesting">
+      <UniqueIdentifier>{D265B988-3723-9F53-6CF0-4866547251C1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\statements\valued">
       <UniqueIdentifier>{45BBC4F0-FF24-F227-6509-5154D1133CA0}</UniqueIdentifier>
     </Filter>
@@ -7524,6 +7527,9 @@
     <ClCompile Include="src\code\compile\front\statements\loops\loops.cpp">
       <Filter>src\code\compile\front\statements\loops</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\statements\nesting\nesting.cpp">
+      <Filter>src\code\compile\front\statements\nesting</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\valued\valued.cpp">
       <Filter>src\code\compile\front\statements\valued</Filter>
     </ClCompile>
@@ -13786,6 +13792,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\statements\loops\loops.h">
       <Filter>src\code\compile\front\statements\loops</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\statements\nesting\nesting.h">
+      <Filter>src\code\compile\front\statements\nesting</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\statements\valued\valued.h">
       <Filter>src\code\compile\front\statements\valued</Filter>

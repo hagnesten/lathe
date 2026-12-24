@@ -7,6 +7,7 @@
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/statements/nesting/nesting.h"
 #include "stock/codecs/hex/hex.h"
 #include "code/compile/front/suffixes/suffixes.h"
 
@@ -129,7 +130,7 @@ void code::mangle_unit ( const translation& t, mangle_state& state, stock::write
 
 }
 
-void code::mangle_scope ( translation& t, mangle_state& state, int32_t scope, stock::writer& out ) {
+void code::mangle_scope ( translation& t, mangle_state& state, int32_t scope, stock::writer& out, int32_t place ) {
 
 	for ( int32_t walk = scope; walk > ENTITIES_GLOBAL_SCOPE; walk = t.scopes [ walk ].parent ) {
 
@@ -138,6 +139,7 @@ void code::mangle_scope ( translation& t, mangle_state& state, int32_t scope, st
 		if ( one.kind == scope_kind::RECORD && one.entity >= 0 ) {
 
 			mangle_record_name ( t, state, one.entity, out );
+			place = t.records [ one.entity ].place;
 
 		} else if ( one.internal || linkage_undeclared ( t, walk ) ) {
 
@@ -161,7 +163,28 @@ void code::mangle_scope ( translation& t, mangle_state& state, int32_t scope, st
 			if ( t.functions [ function_index ].flags & FUNCTION_INTERNAL )
 				mangle_unit ( t, state, out );
 
-			out.add ( "?1?" ).add ( named.get ( ), named.size ( ) ).letter ( '@' );
+			out.letter ( '?' );
+			mangle_number ( nesting_number ( t, function_index, place ), out );
+			out.letter ( '?' );
+
+			if ( mangle_plain ( t, function_index ) ) {
+
+				out.letter ( '?' ).add ( named.get ( ), named.size ( ) ).add ( "@@9@" );
+
+				return;
+
+			}
+
+			stock::writer alone;
+
+			mangle_function ( t, function_index, alone );
+
+			if ( stock::equal ( alone.get ( ), named.get ( ) ) )
+				mangle_function_in ( t, state, function_index, out );
+			else
+				out.add ( named.get ( ), named.size ( ) );
+
+			out.letter ( '@' );
 
 			return;
 
@@ -184,9 +207,6 @@ void code::mangle_type_name ( translation& t, mangle_state& state, int32_t name,
 		made.add ( is_lambda ? "<lambda_" : "<unnamed-type-" ).number ( place - start );
 	else
 		made.add ( names_letters ( t.names, name ), names_size ( t.names, name ) );
-
-	if ( function_index >= 0 && !is_lambda && name >= 0 )
-		made.letter ( '.' ).number ( place - start );
 
 	if ( ordinal > 0 )
 		made.letter ( '.' ).number ( ordinal );
@@ -594,7 +614,7 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 
 			out.letter ( holder.is_union ? 'T' : holder.is_class || holder.is_lambda ? 'V' : 'U' );
 			mangle_record_name ( t, state, one.entity, out );
-			mangle_scope ( t, state, scope, out );
+			mangle_scope ( t, state, scope, out, t.records [ one.entity ].place );
 
 			return;
 
@@ -607,9 +627,11 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 
 			out.add ( "W4" );
 
-			mangle_type_name ( t, state, holder.name, scope, holder.place, holder.ordinal, false, out );
+			int32_t place = holder.place;
 
-			mangle_scope ( t, state, scope, out );
+			mangle_type_name ( t, state, holder.name, scope, place, holder.ordinal, false, out );
+
+			mangle_scope ( t, state, scope, out, place );
 
 			return;
 
@@ -980,6 +1002,30 @@ void code::mangle_variable_in ( translation& t, mangle_state& state, int32_t nam
 
 }
 
+void code::mangle_kept ( translation& t, int32_t variable_index, stock::writer& out ) {
+
+	const variable one = t.variables [ variable_index ];
+	mangle_state state;
+
+	out.letter ( '?' );
+	mangle_piece ( state, names_letters ( t.names, one.name ), names_size ( t.names, one.name ), out );
+	mangle_scope ( t, state, one.scope, out, one.place );
+	out.letter ( '4' );
+	mangle_variable_type ( t, state, one.type, out );
+
+}
+
+void code::mangle_kept_guard ( translation& t, int32_t variable_index, int32_t number, stock::writer& out ) {
+
+	const variable one = t.variables [ variable_index ];
+	mangle_state state;
+
+	out.add ( "?$TSS" ).number ( number ).letter ( '@' );
+	mangle_scope ( t, state, one.scope, out, one.place );
+	out.add ( "4HA" );
+
+}
+
 void code::mangle_variable_template ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t type, stock::writer& out ) {
 
 	mangle_state state;
@@ -1127,14 +1173,14 @@ void code::mangle_table ( translation& t, int32_t record_index, int64_t location
 	mangle_path_at ( t, record_index, kind == '7', location, path );
 	out.add ( prefix );
 	mangle_record_name ( t, state, record_index, out );
-	mangle_scope ( t, state, t.records [ record_index ].scope, out );
+	mangle_scope ( t, state, t.records [ record_index ].scope, out, t.records [ record_index ].place );
 	out.letter ( kind );
 	out.letter ( 'B' );
 
 	for ( int32_t one : path ) {
 
 		mangle_record_name ( t, state, one, out );
-		mangle_scope ( t, state, t.records [ one ].scope, out );
+		mangle_scope ( t, state, t.records [ one ].scope, out, t.records [ one ].place );
 
 	}
 
@@ -1147,7 +1193,7 @@ void code::mangle_class ( translation& t, int32_t record_index, stock::writer& o
 	mangle_state state;
 
 	mangle_record_name ( t, state, record_index, out );
-	mangle_scope ( t, state, t.records [ record_index ].scope, out );
+	mangle_scope ( t, state, t.records [ record_index ].scope, out, t.records [ record_index ].place );
 
 }
 

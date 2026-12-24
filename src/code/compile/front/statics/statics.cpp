@@ -6,6 +6,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
@@ -149,6 +150,8 @@ int32_t code::statics_declare ( translation& t, const declarator& named, int32_t
 
 	if ( t.module.system == os::system_kind::LINUX && !t.module.symbols [ owner ].local )
 		linked_variable ( t, index, "_Z", spelled );
+	else if ( t.module.system == os::system_kind::WINDOWS && !t.module.symbols [ owner ].local )
+		mangle_kept ( t, index, spelled );
 	else
 		spelled.add ( t.module.symbols [ owner ].name ).add ( "::" ).add ( names_letters ( t.names, named.name ) ).letter ( '#' ).number ( number );
 
@@ -337,13 +340,17 @@ void code::statics_guard_name ( const translation& t, int32_t symbol, stock::wri
 
 }
 
-int32_t code::statics_guard ( translation& t, int32_t symbol, int32_t owner ) {
+int32_t code::statics_guard ( translation& t, int32_t variable_index, int32_t symbol, int32_t owner ) {
 
 	int32_t size = t.module.system == os::system_kind::LINUX ? STATICS_GUARD_SIZE : 4;
 	stock::writer named;
 	stock::writer shown;
 
-	statics_guard_name ( t, symbol, named );
+	if ( t.module.system == os::system_kind::WINDOWS && !t.module.symbols [ symbol ].local )
+		mangle_kept_guard ( t, variable_index, t.emissions [ t.emit ].guarded - 1, named );
+	else
+		statics_guard_name ( t, symbol, named );
+
 	shown.add ( t.module.symbols [ symbol ].shown ).add ( "@guard" );
 
 	int32_t made = statics_data ( t, named, size, size, owner );
@@ -365,7 +372,7 @@ void code::statics_let_guard ( translation& t, int32_t guard ) {
 
 void code::statics_guarded_called ( translation& t, int32_t variable_index, int32_t symbol, int32_t type, bool has_initializer, int32_t place ) {
 
-	int32_t guard = lower_symbol ( t, statics_guard ( t, symbol, t.module.functions [ t.emissions [ t.emit ].ir ].symbol ) );
+	int32_t guard = lower_symbol ( t, statics_guard ( t, variable_index, symbol, t.module.functions [ t.emissions [ t.emit ].ir ].symbol ) );
 	int32_t slow = lower_block ( t );
 	int32_t build = lower_block ( t );
 	int32_t done = lower_block ( t );
@@ -391,6 +398,8 @@ void code::statics_guarded_called ( translation& t, int32_t variable_index, int3
 
 void code::statics_guarded ( translation& t, int32_t variable_index, int32_t symbol, int32_t type, bool has_initializer, int32_t place ) {
 
+	t.emissions [ t.emit ].guarded++;
+
 	if ( !lower_live ( t ) ) {
 
 		statics_skip_initializer ( t );
@@ -402,7 +411,7 @@ void code::statics_guarded ( translation& t, int32_t variable_index, int32_t sym
 	if ( t.module.system == os::system_kind::LINUX )
 		return statics_guarded_called ( t, variable_index, symbol, type, has_initializer, place );
 
-	int32_t guard_symbol = statics_guard ( t, symbol, t.module.functions [ t.emissions [ t.emit ].ir ].symbol );
+	int32_t guard_symbol = statics_guard ( t, variable_index, symbol, t.module.functions [ t.emissions [ t.emit ].ir ].symbol );
 	int32_t guard = lower_symbol ( t, guard_symbol );
 	int32_t slow = lower_block ( t );
 	int32_t head = lower_block ( t );
@@ -411,7 +420,7 @@ void code::statics_guarded ( translation& t, int32_t variable_index, int32_t sym
 	int32_t build = lower_block ( t );
 	int32_t done = lower_block ( t );
 
-	lower_branch ( t, lower_add ( t, ir_op::EQ, ir_type::B, lower_load ( t, ir_type::I32, guard ), lower_constant ( t, ir_type::I32, STATICS_DONE ) ), done, slow );
+	lower_branch ( t, lower_add ( t, ir_op::LT_S, ir_type::B, lower_load ( t, ir_type::I32, guard ), lower_constant ( t, ir_type::I32, STATICS_STARTING ) ), done, slow );
 	lower_enter ( t, slow );
 	lower_jump ( t, head );
 	lower_enter ( t, head );
@@ -420,7 +429,7 @@ void code::statics_guarded ( translation& t, int32_t variable_index, int32_t sym
 
 	lower_branch ( t, lower_add ( t, ir_op::EQ, ir_type::B, old, lower_constant ( t, ir_type::I32, STATICS_UNSTARTED ) ), build, seen );
 	lower_enter ( t, seen );
-	lower_branch ( t, lower_add ( t, ir_op::EQ, ir_type::B, old, lower_constant ( t, ir_type::I32, STATICS_DONE ) ), done, wait );
+	lower_branch ( t, lower_add ( t, ir_op::LT_S, ir_type::B, old, lower_constant ( t, ir_type::I32, STATICS_STARTING ) ), done, wait );
 	lower_enter ( t, wait );
 	lower_add ( t, ir_op::PAUSE, ir_type::NONE );
 	lower_jump ( t, head );
@@ -699,7 +708,7 @@ void code::statics_emit_starter ( translation& t, int32_t function_index ) {
 
 	if ( t.module.system == os::system_kind::LINUX && t.module.symbols [ target.symbol ].shared ) {
 
-		int32_t guard = lower_symbol ( t, statics_guard ( t, target.symbol, target.symbol ) );
+		int32_t guard = lower_symbol ( t, statics_guard ( t, one.target, target.symbol, target.symbol ) );
 		int32_t build = lower_block ( t );
 		int32_t done = lower_block ( t );
 

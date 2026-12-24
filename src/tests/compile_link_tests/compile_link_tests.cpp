@@ -1255,6 +1255,79 @@ void tests::link_keeps_constants_of_two_files_apart ( check& report ) {
 
 }
 
+void tests::link_shares_local_statics_across_compilers ( check& report ) {
+
+	if ( !link_windows ( report ) )
+		return;
+
+	const char* shared =
+		"inline int next ( ) { static int kept = 0; return ++kept; }\n"
+		"inline int step ( int x ) { if ( x > 1 ) { static int big = 10; return big++; } for ( int i = 0; i < 1; i++ ) { static int small = 20; x += small++; } return x; }\n"
+		"struct box { static int count ( ) { { static int held = 3; held++; return held; } } };\n"
+		"extern \"C\" inline int plain ( ) { static int kept = 5; return kept++; }\n"
+		"int other ( );\n";
+	const char* const halves [ 2 ] = {
+		"int other ( ) { next ( ); step ( 2 ); step ( 0 ); box::count ( ); plain ( ); return 0; }\n",
+		"int main ( ) { other ( ); other ( ); return next ( ) + step ( 2 ) + step ( 0 ) + box::count ( ) + plain ( ); }\n"
+	};
+
+	link_across_compilers ( report, shared, halves, 50, "a static of an inline function is one object, whichever compiler made each file" );
+
+}
+
+void tests::link_names_local_statics_as_windows_does ( check& report ) {
+
+	const char* letters = R"(
+		int seed ( int );
+		inline int kept ( int x ) {
+			static int first = seed ( x );
+			int row [ 2 ] = { 1, 2 };
+			for ( int one : row ) { static int ranged = 1; x += ranged++ + one; }
+			do { static int turned = 1; x += turned++; } while ( x < 9 );
+			switch ( x ) { case 1: { static int tenth = 1; x += tenth++; } break; default: { static int other = 1; x += other++; } }
+			{ static int last = seed ( x ); x += last; }
+			struct inside { int m ( ) { static int deep = 1; return deep++; } };
+			return x + first + inside ( ).m ( );
+		}
+		template < class type > int chosen ( type v ) {
+			if constexpr ( sizeof ( type ) == 8 ) { static int wide = 1; v += wide++; } else { static int thin = 1; v += thin++; }
+			{ static int after = 1; v += after++; }
+			return static_cast < int > ( v );
+		}
+		inline int plain_choice ( int v ) { if constexpr ( sizeof ( v ) == 4 ) { static int taken = 1; v += taken++; } else { { } } { static int after = 1; v += after++; } return v; }
+		extern "C" inline int plain ( ) { static int kept = 1; return kept++; }
+		struct held { int n; };
+		inline held& single ( held& ) { static held only; return only; }
+		int main ( ) { held one { 1 }; return kept ( 1 ) + chosen ( 1 ) + chosen ( 1ll ) + plain_choice ( 1 ) + plain ( ) + single ( one ).n; }
+	)";
+	const char* names [ ] = {
+		"?first@?1??kept@@YAHH@Z@4HA", "?$TSS0@?1??kept@@YAHH@Z@4HA", "?ranged@?5??kept@@YAHH@Z@4HA", "?turned@?7??kept@@YAHH@Z@4HA", "?tenth@?L@??kept@@YAHH@Z@4HA", "?other@?M@??kept@@YAHH@Z@4HA",
+		"?last@?N@??kept@@YAHH@Z@4HA", "?$TSS2@?N@??kept@@YAHH@Z@4HA", "?deep@?1??m@inside@?1??kept@@YAHH@Z@QEAAHXZ@4HA", "?thin@?2???$chosen@H@@YAHH@Z@4HA", "?after@?3???$chosen@H@@YAHH@Z@4HA",
+		"?wide@?2???$chosen@_J@@YAH_J@Z@4HA", "?after@?3???$chosen@_J@@YAH_J@Z@4HA", "?taken@?4??plain_choice@@YAHH@Z@4HA", "?after@?8??plain_choice@@YAHH@Z@4HA", "?kept@?1??plain@@9@4HA", "?only@?1??single@@YAAEAUheld@@AEAU2@@Z@4U2@A"
+	};
+	code::unit_settings settings;
+	code::problems problems;
+	code::coff_object made;
+
+	settings.system = os::system_kind::WINDOWS;
+	settings.optimize = false;
+
+	if ( !report.expect ( code::units_compile_text ( "statics.cpp", letters, stock::length ( letters ), settings, made, problems ), link_problems_text ( problems ).get ( ) ) )
+		return;
+
+	for ( const char* wanted : names ) {
+
+		bool found = false;
+
+		for ( const code::coff_symbol& one : made.symbols )
+			found = found || one.name == wanted;
+
+		report.expect ( found, wanted );
+
+	}
+
+}
+
 void tests::link_names_lambdas_after_their_owner ( check& report ) {
 
 	const char* letters = R"(
@@ -1319,6 +1392,8 @@ void tests::compile_link_tests ( suite& into ) {
 	into.add ( "link_survives_damaged_objects", link_survives_damaged_objects );
 	into.add ( "link_keeps_lambdas_of_two_files_apart", link_keeps_lambdas_of_two_files_apart );
 	into.add ( "link_keeps_constants_of_two_files_apart", link_keeps_constants_of_two_files_apart );
+	into.add ( "link_shares_local_statics_across_compilers", link_shares_local_statics_across_compilers );
+	into.add ( "link_names_local_statics_as_windows_does", link_names_local_statics_as_windows_does );
 	into.add ( "link_names_lambdas_after_their_owner", link_names_lambdas_after_their_owner );
 
 }
