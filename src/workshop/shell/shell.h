@@ -62,6 +62,7 @@
 #include "workshop/ramping/ramping.h"
 #include "workshop/bending/bending.h"
 #include "workshop/labeling/labeling.h"
+#include "content/cooking/noting/noting.h"
 #include "content/intake/intake.h"
 #include "content/teaching/teaching.h"
 #include "workshop/rows/rows.h"
@@ -746,6 +747,7 @@ namespace workshop {
 		order_sheet order;
 		stock::list < stock::text > output_imports;
 		stock::list < stock::text > output_files;
+		stock::list < content::noted_file > output_notes;
 		int64_t output_noted = 0;
 		int32_t output_counts [ 4 ] = { };
 		int32_t output_source = 0;

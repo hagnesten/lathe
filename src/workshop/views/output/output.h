@@ -8,6 +8,10 @@
 #define OUTPUT_SOURCE_IMPORTS 2
 #define OUTPUT_SOURCE_CHECKS 3
 #define OUTPUT_CHOICE_WIDTH 120.0f
+#define OUTPUT_WIDE 640.0f
+#define OUTPUT_STATE_WIDTH 144.0f
+#define OUTPUT_TIME_WIDTH 72.0f
+#define OUTPUT_SIZE_WIDTH 160.0f
 
 namespace workshop {
 
@@ -16,6 +20,8 @@ namespace workshop {
 	const stock::list < stock::text >& views_output_lines ( const shell& made );
 
 	void views_output_imports ( shell& made );
+
+	void views_output_import ( shell& made, int32_t index, bool wide );
 
 	stock::text views_output_counts ( const shell& made );
 

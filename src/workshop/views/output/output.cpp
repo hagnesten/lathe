@@ -83,6 +83,8 @@ void workshop::views_output ( shell& made ) {
 	const stock::list < stock::text >& lines = views_output_lines ( made );
 	int32_t list = gui::scroller ( ui, "output lines", 0.0f, made.look.space_small );
 	bool started = ui.pointer.down && !ui.was_down;
+	const gui::node* last = gui::nodes_before ( ui, ui.nodes [ list ].id );
+	bool wide = last && last->width >= OUTPUT_WIDE;
 
 	gui::grow ( ui, list, 1.0f );
 	ui.nodes [ list ].fill = gui::tone::BACKGROUND;
@@ -100,7 +102,21 @@ void workshop::views_output ( shell& made ) {
 
 	for ( int32_t i = 0; i < lines.count ( ); i++ ) {
 
-		int32_t at = gui::label ( ui, lines [ i ].get ( ), gui::tone::TEXT, i );
+		int32_t at = ui.nodes.count ( );
+
+		if ( made.output_source == OUTPUT_SOURCE_IMPORTS && i < made.output_notes.count ( ) ) {
+
+			views_output_import ( made, i, wide );
+
+			if ( started && ui.pointer.twice && ui.nodes [ at ].hovered )
+				shown = made.output_files [ i ];
+
+			continue;
+
+		}
+
+		gui::label ( ui, lines [ i ].get ( ), gui::tone::TEXT, i );
+
 		stock::text file;
 		int32_t number = 0;
 
@@ -108,9 +124,7 @@ void workshop::views_output ( shell& made ) {
 		gui::tip ( ui, at, lines [ i ].get ( ) );
 		ui.nodes [ at ].inset = made.look.space_small;
 
-		if ( started && ui.pointer.twice && ui.nodes [ at ].hovered && made.output_source == OUTPUT_SOURCE_IMPORTS && i < made.output_files.count ( ) )
-			shown = made.output_files [ i ];
-		else if ( started && ui.pointer.twice && ui.nodes [ at ].hovered && made.output_source == OUTPUT_SOURCE_CHECKS && i < made.output_flawed.count ( ) )
+		if ( started && ui.pointer.twice && ui.nodes [ at ].hovered && made.output_source == OUTPUT_SOURCE_CHECKS && i < made.output_flawed.count ( ) )
 			shown = made.output_flawed [ i ];
 		else if ( started && ui.pointer.twice && ui.nodes [ at ].hovered && views_output_place ( lines [ i ], file, number ) )
 			opening = action_line ( "code_edit" ).text ( "file", file ).number ( "line", number ).take ( );
@@ -198,6 +212,7 @@ void workshop::views_output_imports ( shell& made ) {
 
 		made.output_imports.clear ( );
 		made.output_files.clear ( );
+		made.output_notes.clear ( );
 		content::noting_since ( 0, fresh );
 
 		for ( int32_t& one : made.output_counts )
@@ -217,13 +232,69 @@ void workshop::views_output_imports ( shell& made ) {
 
 			made.output_imports.remove ( 0 );
 			made.output_files.remove ( 0 );
+			made.output_notes.remove ( 0 );
 
 		}
 
 		made.output_imports.push ( content::noting_line ( one, shown ) );
 		made.output_files.push ( shown );
+		made.output_notes.push ( one );
 
 	}
+
+}
+
+void workshop::views_output_import ( shell& made, int32_t index, bool wide ) {
+
+	gui::context& ui = made.ui;
+	const content::noted_file& one = made.output_notes [ index ];
+	bool failed = one.how == content::noted_how::FAILED;
+	bool fresh = one.how == content::noted_how::MADE;
+	gui::tone tone = failed ? gui::tone::DANGER : fresh ? gui::tone::ACCENT : gui::tone::TEXT_DIM;
+	gui::glyph shape = failed ? gui::glyph::WARNING : fresh ? gui::glyph::CHECK : one.how == content::noted_how::SHARED ? gui::glyph::LINK : gui::glyph::SAVE;
+	stock::writer took;
+	stock::writer sizes;
+	stock::writer state;
+	int32_t row = gui::row ( ui, "import", made.look.space, made.look.space_small, index );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	ui.nodes [ row ].radius = made.look.radius;
+	ui.nodes [ row ].fill = ui.nodes [ row ].hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
+	ui.nodes [ row ].want_height = made.look.control_height;
+	gui::tip ( ui, row, made.output_imports [ index ].get ( ) );
+	gui::icon ( ui, "kind", views_content_glyph ( listing_kind_of ( made.output_files [ index ], false ) ), ICON_SIZE, gui::tone::TEXT_DIM );
+
+	int32_t called = gui::label ( ui, made.output_files [ index ].get ( ), gui::tone::TEXT );
+
+	gui::grow ( ui, called, 1.0f );
+	ui.nodes [ called ].want_width = 1.0f;
+	ui.nodes [ called ].cut_end = true;
+
+	if ( !one.words.empty ( ) ) {
+
+		int32_t words = gui::label ( ui, one.words.get ( ), failed ? gui::tone::DANGER : gui::tone::TEXT_DIM );
+
+		gui::grow ( ui, words, 1.0f );
+		ui.nodes [ words ].want_width = 1.0f;
+		ui.nodes [ words ].cut_end = true;
+
+	}
+
+	state.add ( content::noting_name ( one.how ) );
+	took.fixed ( static_cast < double > ( one.took ) / 1.0e6, 1 ).add ( " ms" );
+	sizes.bytes ( one.from );
+
+	if ( !failed && one.to > 0 )
+		sizes.add ( " to " ).bytes ( one.to );
+
+	gui::icon ( ui, "state", shape, ICON_SIZE, tone );
+	gui::size ( ui, gui::label ( ui, state.get ( ), tone ), OUTPUT_STATE_WIDTH, 0.0f );
+	gui::size ( ui, gui::label ( ui, took.get ( ), gui::tone::TEXT_DIM ), OUTPUT_TIME_WIDTH, 0.0f );
+
+	if ( wide )
+		gui::size ( ui, gui::label ( ui, sizes.get ( ), gui::tone::TEXT_DIM ), OUTPUT_SIZE_WIDTH, 0.0f );
+
+	gui::end ( ui );
 
 }
 
@@ -246,6 +317,7 @@ void workshop::views_output_clear ( shell& made ) {
 
 		made.output_imports.clear ( );
 		made.output_files.clear ( );
+		made.output_notes.clear ( );
 
 		for ( int32_t& one : made.output_counts )
 			one = 0;

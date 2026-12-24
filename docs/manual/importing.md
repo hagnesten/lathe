@@ -105,6 +105,8 @@ The same file with the same settings always makes the same bytes, and the same f
 
 The Output view's **Imports** lists what each file with settings took: made, from the cache or from the shared cache, with the time and the sizes, or that it failed, with the reason. A CAD file (STEP, IGES or IFC) is listed there too when it holds open sheets, faces that could not be built or cuts that could not be made, with how many of each: a sheet has no volume of its own, so a volume worked out from the model can differ from the one in the CAD program. `import_activity` gives the same list.
 
+![The Output view on Imports: eight pictures, three of them made, four from the cache and one failed because its file ends too early, each with its time and its sizes](../media/imports.png)
+
 The picture above is `lathe --editor --project Meadow.lathe --content art/icons/heart.png --shot docs/media/import-settings.png --size 1920x1080 --reference`.
 
 ## Large files outside version control

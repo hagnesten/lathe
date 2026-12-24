@@ -439,7 +439,7 @@ void tests::cooking_activity_is_told ( check& report ) {
 	workshop::shell_show ( made, workshop::dock_view::OUTPUT );
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "art/hero.png: made in " ) && made.output_counts [ 0 ] >= 1 && made.output_counts [ 1 ] >= 1, "the Output view lists them, with counts" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "art/hero.png" ) && shell_node ( made, gui::node_kind::TEXT, "made" ) && shell_node ( made, gui::node_kind::TEXT, "from the cache" ) && made.output_counts [ 0 ] >= 1 && made.output_counts [ 1 ] >= 1, "the Output view lists them, with counts" );
 
 	int32_t notes = shell_audit_notes ( made, 1920.0f, 1080.0f, said ) + shell_audit_notes ( made, 1100.0f, 700.0f, said );
 
