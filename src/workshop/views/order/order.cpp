@@ -34,6 +34,7 @@ void workshop::views_order ( shell& made ) {
 	stock::writer counted;
 	stock::text typed;
 
+	ui.nodes [ bar ].inset = made.look.space;
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	counted.number ( sheet.known.systems.count ( ) ).add ( " systems, at most " ).number ( widest ).add ( " at the same time" );
 	gui::label ( ui, counted.get ( ), gui::tone::TEXT_DIM );

@@ -63,6 +63,7 @@ void workshop::views_wave_bar ( shell& made, stock::text& wanted ) {
 	cutting_sheet& sheet = made.cutting;
 	int32_t bar = gui::row ( ui, "wave bar", made.look.space );
 
+	ui.nodes [ bar ].inset = made.look.space;
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	gui::size ( ui, bar, 0.0f, made.look.control_height );
 

@@ -159,6 +159,7 @@ void workshop::views_wiring_bar ( shell& made, const animation::wiring* shown, s
 	stock::list < stock::text > kinds;
 	int32_t picked = -1;
 
+	ui.nodes [ bar ].inset = made.look.space;
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	gui::label ( ui, sheet.path.empty ( ) ? "No rig" : sheet.path.get ( ), gui::tone::TEXT_DIM );
 

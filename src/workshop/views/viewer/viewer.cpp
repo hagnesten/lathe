@@ -71,6 +71,7 @@ void workshop::views_viewer_bar ( shell& made ) {
 	looking_sheet& sheet = made.looking;
 	int32_t bar = gui::row ( ui, "viewer bar", made.look.space );
 
+	ui.nodes [ bar ].inset = made.look.space;
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	gui::size ( ui, bar, 0.0f, made.look.control_height );
 

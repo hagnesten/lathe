@@ -344,6 +344,7 @@ void workshop::views_motion_bar ( shell& made, world::entity one, const animatio
 	int32_t chosen = 0;
 	const animation::shelf_machine* kept = animation::shelf_machine_find ( figures_machine ( *made.doc->in, one ) );
 
+	ui.nodes [ bar ].inset = made.look.space;
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	gui::label ( ui, naming_title ( *made.doc->in, one ).get ( ), gui::tone::TEXT_DIM );
 

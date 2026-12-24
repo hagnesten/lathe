@@ -317,6 +317,7 @@ void workshop::views_machine_bar ( shell& made, const animation::machine* shown,
 	machine_sheet& sheet = made.machine;
 	int32_t bar = gui::row ( ui, "machine bar", made.look.space_small );
 
+	ui.nodes [ bar ].inset = made.look.space;
 	gui::align ( ui, bar, gui::node_align::CENTER );
 
 	if ( !shown ) {
@@ -439,10 +440,14 @@ void workshop::views_machine_parameters ( shell& made, const animation::machine&
 
 		change.add ( " name=" ).add ( actions_quoted ( one.name ) ).add ( " value=" );
 
+		int32_t field = ui.nodes.count ( );
+
 		if ( trigger )
 			gui::label ( ui, live && now != 0.0f ? "set" : "trigger", gui::tone::TEXT_DIM, p );
 		else if ( views_machine_typed ( made, "machine parameter value", value.get ( ), !own && !live, p, typed ) )
 			wanted = change.add ( actions_quoted ( typed ) ).take ( );
+
+		gui::grow ( ui, field, 1.0f );
 
 		if ( live && trigger && gui::button ( ui, "Set", p ) )
 			wanted = change.add ( "1" ).take ( );

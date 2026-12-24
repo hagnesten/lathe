@@ -67,6 +67,7 @@ void workshop::views_tone_bar ( shell& made, stock::text& wanted ) {
 	toning_sheet& sheet = made.toning;
 	int32_t bar = gui::row ( ui, "tone bar", made.look.space );
 
+	ui.nodes [ bar ].inset = made.look.space;
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	gui::size ( ui, bar, 0.0f, made.look.control_height );
 

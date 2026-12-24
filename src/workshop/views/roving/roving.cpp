@@ -202,6 +202,8 @@ void workshop::views_roving_bar ( shell& made, const animation::shelf_roving* ke
 	stock::list < stock::text > clips;
 	int32_t picked = -1;
 
+	ui.nodes [ bar ].inset = made.look.space;
+	gui::size ( ui, bar, 0.0f, made.look.control_height );
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	gui::label ( ui, made.roving.path.empty ( ) ? "No rove file" : made.roving.path.get ( ), gui::tone::TEXT_DIM );
 

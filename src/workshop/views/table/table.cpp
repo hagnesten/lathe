@@ -128,6 +128,7 @@ int32_t workshop::views_table_choice ( shell& made, const world::world* in, cons
 
 	int32_t bar = gui::row ( ui, "table bar", made.look.space );
 
+	ui.nodes [ bar ].inset = made.look.space;
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	gui::label ( ui, "Show", gui::tone::TEXT_DIM );
 
