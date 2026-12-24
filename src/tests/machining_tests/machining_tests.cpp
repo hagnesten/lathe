@@ -768,7 +768,7 @@ void tests::inspector_rows_are_one_height_and_brief_in_play ( check& report ) {
 	rows = inspector_rows ( shell, least, most );
 	report.expect ( rows > 20 && least == shell.look.control_height && most == least, stock::writer ( ).add ( "and so are " ).number ( rows ).add ( " in play: " ).real ( least ).add ( " to " ).real ( most ).get ( ) );
 
-	const gui::node* number = shell_field ( shell, "-1.1804185886867344" );
+	const gui::node* number = shell_field ( shell, "-1.180419" );
 
 	report.expect ( number && number->numeric && number->tip == "-1.1804185886867344", "in play a position is still a field to change, with every digit in its tip" );
 	shell.play.watch.on = true;
