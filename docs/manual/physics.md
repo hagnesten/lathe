@@ -87,6 +87,12 @@ Each tick is split into four substeps. Contacts are found by a bounding-volume t
 
 Separate groups of touching bodies are solved on all cores at once, and give the same bits however many there are.
 
+### Worlds many kilometers wide
+
+Nothing has to be set for a large world, and nothing moves to stay near the origin. Positions are kept in 64 bits, and the physics works out each body in 32 bits from the middle of the 128 m block it is in, so nothing is ever worked out more than 64 m from a middle, where a step of the numbers is 0.004 mm. A stack of boxes, a cloth, a rope, a car, a liquid or a character does the same 30 km out as at the origin, and passes from block to block without a jolt.
+
+Points that game code gives and gets as `vector3`, as in rays and collisions, are in 32 bits. They are exact to about 0.06 mm one kilometer out and 2 mm 30 km out.
+
 ## Joints
 
 ![The scene view paused at tick 60: a door has turned on its hinge, a chain of links swings from the world, and the selected arm hangs at the edge of its cone, drawn in blue](../media/joints.png)
