@@ -2,6 +2,7 @@
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
 #include "gpu/formats/formats.h"
+#include "graphics/offscreen/offscreen.h"
 #include "os/files/folders/folders.h"
 #include "play/drawing/drawing.h"
 #include "play/surrounding/surrounding.h"
@@ -241,6 +242,64 @@ void tests::surrounds_look_again_when_lights_change ( check& report ) {
 
 }
 
+bool tests::surrounds_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	surrounds_case& from = *static_cast < surrounds_case* > ( given );
+	int32_t frame = from.one.frame;
+
+	from.drawn [ frame ] = paint.meshes.surrounds.drawn;
+	from.one.light.sees = from.sees [ frame ];
+
+	return materials_fill ( paint, list, &from.one );
+
+}
+
+void tests::surrounds_look_again_for_other_layers ( check& report ) {
+
+	const uint32_t all = LATHE_LAYERS_ALL;
+	const uint32_t sees [ 2 ] [ SURROUNDS_TEST_FRAMES ] = { { all, all, 1, 1, 1, all, all, all }, { all, 1, all, 1, all, 1, all, 1 } };
+	const int64_t wanted [ 2 ] [ SURROUNDS_TEST_FRAMES ] = { { 0, 18, 18, 36, 36, 36, 36, 36 }, { 0, 54, 108, 162, 162, 162, 162, 162 } };
+	const int32_t rooms [ 2 ] = { 1, 3 };
+	const char* words [ 2 ] = { "a camera that leaves out layers looks around once more, and its first look is there when it draws them again:", "two cameras that draw different layers each keep the looks of three rooms, more than there was space for at first:" };
+	gpu::device on = reference_device_open ( report );
+
+	for ( int32_t kind = 0; gpu::device_valid ( on ) && kind < 2; kind++ ) {
+
+		surrounds_case from;
+		stock::list < uint8_t > pixels;
+		stock::text why;
+		stock::writer said;
+
+		if ( !surrounds_begin ( report, from.one ) )
+			break;
+
+		from.one.running = true;
+		from.one.items.push ( materials_pane ( "white.material", 0.6f, -0.3f ) );
+		stock::bytes_copy ( from.sees, sees [ kind ], sizeof ( from.sees ) );
+
+		for ( int32_t i = 0; i < rooms [ kind ]; i++ )
+			from.one.surrounds.push ( surrounds_box ( SURROUNDS_TEST_ROOM * 0.5f + static_cast < float > ( i ) ) ).id = static_cast < uint64_t > ( i + 1 );
+
+		bool right = graphics::offscreen_draw ( on, from.one.size, from.one.size, nullptr, surrounds_fill, &from, pixels, why, SURROUNDS_TEST_FRAMES );
+
+		said.add ( words [ kind ] );
+
+		for ( int32_t f = 0; f < SURROUNDS_TEST_FRAMES; f++ ) {
+
+			right = right && from.drawn [ f ] == wanted [ kind ] [ f ];
+			said.letter ( ' ' ).number ( from.drawn [ f ] );
+
+		}
+
+		report.expect ( right, said.get ( ) );
+		os::folder_remove_tree ( from.one.root );
+
+	}
+
+	gpu::device_close ( on );
+
+}
+
 void tests::surrounds_come_from_the_components ( check& report ) {
 
 	world::world game;
@@ -336,6 +395,7 @@ void tests::surrounds_tests ( suite& into ) {
 	into.add ( "surrounds_light_by_walls", surrounds_light_by_walls );
 	into.add ( "surrounds_end_at_their_box", surrounds_end_at_their_box );
 	into.add ( "surrounds_look_again_when_lights_change", surrounds_look_again_when_lights_change );
+	into.add ( "surrounds_look_again_for_other_layers", surrounds_look_again_for_other_layers );
 	into.add ( "surrounds_come_from_the_components", surrounds_come_from_the_components );
 	into.add ( "surrounds_match_on_the_graphics_card", surrounds_match_on_the_graphics_card );
 

@@ -308,7 +308,26 @@ float graphics::surrounds_away ( const surround_item& one ) {
 
 }
 
-bool graphics::surrounds_choose ( mesh_drawer& drawer, const stock::list < surround_item >& from ) {
+int32_t graphics::surrounds_others ( const surround_shelf& shelf ) {
+
+	int32_t count = 0;
+
+	for ( const surround_slot& slot : shelf.slots ) {
+
+		bool other = slot.used > 0 && shelf.uses - slot.used < SURROUNDS_PATIENCE;
+
+		for ( const surround_room& one : shelf.rooms )
+			other = other && one.of.id != slot.id;
+
+		count += other ? 1 : 0;
+
+	}
+
+	return count;
+
+}
+
+bool graphics::surrounds_choose ( mesh_drawer& drawer, const stock::list < surround_item >& from, uint32_t sees ) {
 
 	surround_shelf& shelf = drawer.surrounds;
 	int32_t room = stock::max ( shelf.room, SURROUNDS_ROOM );
@@ -335,9 +354,14 @@ bool graphics::surrounds_choose ( mesh_drawer& drawer, const stock::list < surro
 
 		shelf.rooms [ at ].of = one;
 
+		if ( sees != BATCH_LAYERS_ALL )
+			shelf.rooms [ at ].of.id = stock::hash_bytes ( &sees, 4, one.id );
+
 	}
 
-	while ( room < shelf.rooms.count ( ) )
+	int32_t wanted = stock::min ( shelf.rooms.count ( ) + surrounds_others ( shelf ), SURROUNDS_SLOTS_MOST );
+
+	while ( room < wanted )
 		room *= 2;
 
 	if ( room != shelf.room && !surrounds_grow ( drawer, room ) )
@@ -532,7 +556,7 @@ bool graphics::surrounds_draw ( mesh_drawer& drawer, gpu::commands list, scene_v
 
 	tools::mark_scope marked ( "surrounds", tools::mark_group::PASS );
 
-	if ( ( !shelf.seen.value && !surrounds_begin ( shelf, drawer.on ) ) || !surrounds_choose ( drawer, view.surrounds ) ) {
+	if ( ( !shelf.seen.value && !surrounds_begin ( shelf, drawer.on ) ) || !surrounds_choose ( drawer, view.surrounds, view.light.sees ) ) {
 
 		drawer.problem = shelf.problem.empty ( ) ? stock::text ( "the pictures of what surrounds a place do not fit on the graphics card" ) : shelf.problem;
 

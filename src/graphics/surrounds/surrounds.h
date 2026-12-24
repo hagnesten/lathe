@@ -117,7 +117,9 @@ namespace graphics {
 
 	float surrounds_away ( const surround_item& one );
 
-	bool surrounds_choose ( mesh_drawer& drawer, const stock::list < surround_item >& from );
+	int32_t surrounds_others ( const surround_shelf& shelf );
+
+	bool surrounds_choose ( mesh_drawer& drawer, const stock::list < surround_item >& from, uint32_t sees );
 
 	uint64_t surrounds_key ( const mesh_drawer& drawer, const scene_view& view, const surround_item& one );
 

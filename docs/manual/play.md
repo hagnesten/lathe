@@ -892,7 +892,7 @@ Without more, the sky lights and is mirrored by everything, indoors too. A `surr
 
 It looks from its own place, so stand it in the open and not inside a table. Its box turns and scales with it. Where boxes overlap, the smaller one goes first, and its soft edge shows the larger one behind it. Light through a window comes in as the window's own bright patch, and with it a red carpet tints the wall above it.
 
-The first look is taken whole before the first frame. After that it looks again when a light, the sky or a mesh that stands still changes, and while the game is stopped also when anything else does: one of six ways each frame, so three rounds, the usual two bounces, take 18 frames. With `live` it never stops, and moving things show in mirrors a few frames late. The sixteen nearest to a camera are used. Flat cameras have none.
+The first look is taken whole before the first frame. After that it looks again when a light, the sky or a mesh that stands still changes, and while the game is stopped also when anything else does: one of six ways each frame, so three rounds, the usual two bounces, take 18 frames. With `live` it never stops, and moving things show in mirrors a few frames late. The sixteen nearest to a camera are used. A camera that leaves out layers has a look of its own, without what it does not draw. Flat cameras have none.
 
 `entity_create_3d kind=surround`, or Surround in the Create menu, makes one ten meters wide; selecting it shows its box in the scene view.
 ### Real light units
