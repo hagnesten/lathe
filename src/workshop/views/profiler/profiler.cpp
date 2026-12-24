@@ -1,6 +1,7 @@
 #include "workshop/views/profiler/profiler.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
+#include "gui/paint/paint.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -1058,6 +1059,9 @@ float workshop::views_profiler_words ( const shell& made, graphics::canvas& pain
 
 	if ( laid.width > room + 0.5f ) {
 
+		stock::text shorter = gui::paint_fit ( made.ui, stock::text ( words ), style.size, room, false, false, made.font );
+
+		fonts::layout_text ( *made.font, shorter.get ( ), shorter.size ( ), style, laid );
 		graphics::canvas_clip_push ( paint, x, y - 2.0f, stock::max ( 0.0f, room ), laid.line_height + 4.0f );
 		graphics::canvas_text ( paint, *made.font, made.ui.face, style.size, laid, x, y, color );
 		graphics::canvas_clip_pop ( paint );
