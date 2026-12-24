@@ -568,7 +568,7 @@ A double click on a `.csv` or `.tsv` file in the Content view, or the name of an
 
 ### Presets
 
-![The Presets view beside the inspector: two Light 3D presets, Warm fire marked Default, and a Mesh 3D preset, each with apply, default and delete buttons](../media/presets.png)
+![The Presets view beside the inspector: two Light 3D presets, Warm fire marked Default, and two Mesh 3D presets, each with apply, default and delete buttons](../media/presets.png)
 
 A preset is a component's values kept under a name, to give other entities the same values or to start new components from (`src/workshop/presetting`). The Presets view (`view_show view=presets`, opened beside the inspector) has a choice of the selected entity's components, a name field and Save preset, then the project's presets under a bar for each component, which folds them away, each with Apply to the selected entities, Default and Delete. Applying sets the component on every selected entity, adding it where it is missing, as one step. With a default, Add component and `component_add` start the component from the preset in the same step; without one it starts from the type's own defaults.
 
