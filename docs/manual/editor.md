@@ -850,6 +850,10 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Project | Vault for large files ([importing.md](importing.md#large-files-outside-version-control)) | `project_set field=vault value=../vault` |
 | Project | Tick rate, catch-up and speed of play ([simulation.md](simulation.md)) | `project_set field=tick_rate value=128` |
 
+The colors of the window stand below the other settings of the Editor page. A click on a swatch opens the color picker, and a color that was changed gets a button that puts Lathe's own back:
+
+![The colors of the editor window in the Settings view](../media/settings-colors.png)
+
 The Code page shows a sample of code in the colors as they are. A click on a swatch opens the [color picker](#picking-colors), a color can also be typed as `#RRGGBB`, and one that was changed has a button that brings the set's own back. Picking a set drops the colors that were changed. The dark and the light theme keep their colors apart.
 
 The Editor and Code pages are kept in `appearance.lines` and `programs.lines` in Lathe's settings folder and applies to every project. The Project page is the open project's `.lathe` file: a change is checked by reading the file back as a project before it is written, so a name that is not a plain file name, an empty scene, a window smaller than 64 pixels or a compiler other than clang or lathe is refused with the reason and the file is left alone. The scene, code folder and controls each have a Browse button for the system's file dialog (for the code folder, pick any file in it); paths are kept from the project's folder. A new scene, code folder or way to pack pictures is used the next time the project opens.
