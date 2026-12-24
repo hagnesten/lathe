@@ -1214,8 +1214,14 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, const wor
 
 	}
 
-	if ( !field.unit.empty ( ) )
-		gui::label ( ui, field.unit.get ( ), gui::tone::TEXT_DIM );
+	if ( !field.unit.empty ( ) ) {
+
+		int32_t unit = gui::label ( ui, field.unit.get ( ), gui::tone::TEXT_DIM );
+
+		if ( field.unit.size ( ) <= INSPECTOR_UNIT_SHORT )
+			ui.nodes [ unit ].want_width = INSPECTOR_UNIT_WIDTH;
+
+	}
 
 }
 

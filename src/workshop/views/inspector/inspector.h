@@ -25,6 +25,8 @@
 #define INSPECTOR_RANGE_STEPS 200.0
 #define INSPECTOR_BRIEF 1000.0
 #define INSPECTOR_LONG 6
+#define INSPECTOR_UNIT_SHORT 3
+#define INSPECTOR_UNIT_WIDTH 24.0f
 
 namespace workshop {
 
