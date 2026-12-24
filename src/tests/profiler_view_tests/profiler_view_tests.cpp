@@ -165,12 +165,12 @@ void tests::profiler_view_records_picks_zooms_and_sorts ( check& report ) {
 
 	workshop::views_profiler_layout ( made, *frame, span.x, span.y, span.width, span.height, box );
 
-	bool lanes [ 5 ] = { };
+	bool lanes [ PROFILER_LANE_SHARED + 1 ] = { };
 
 	for ( const workshop::profiler_lane_box& lane : box.lanes )
 		lanes [ lane.kind ] = true;
 
-	report.expect ( lanes [ PROFILER_LANE_THREAD ] && lanes [ PROFILER_LANE_GPU ] && lanes [ PROFILER_LANE_LOADING ] && lanes [ PROFILER_LANE_MEMORY ] && lanes [ PROFILER_LANE_NETWORK ] && box.lanes [ 0 ].kind == PROFILER_LANE_THREAD && stock::equal ( tools::capture_lane_name ( capture, box.lanes [ 0 ].lane ), "main" ), "the timeline has the main thread first, then the graphics card, loading, memory and network lanes" );
+	report.expect ( lanes [ PROFILER_LANE_THREAD ] && lanes [ PROFILER_LANE_GPU ] && lanes [ PROFILER_LANE_LOADING ] && lanes [ PROFILER_LANE_MEMORY ] && lanes [ PROFILER_LANE_NETWORK ] && lanes [ PROFILER_LANE_SOUND ] && lanes [ PROFILER_LANE_PRESS ] && box.lanes [ 0 ].kind == PROFILER_LANE_THREAD && stock::equal ( tools::capture_lane_name ( capture, box.lanes [ 0 ].lane ), "main" ), "the timeline has the main thread first, then the graphics card, loading, memory, sound, network and press lanes" );
 
 	if ( !report.expect ( busy >= 0, "the picked frame holds the busy marker" ) )
 		return;
@@ -183,7 +183,7 @@ void tests::profiler_view_records_picks_zooms_and_sorts ( check& report ) {
 	shell_frame_point ( made, mark_x, mark_y, true );
 	shell_frame_point ( made, mark_x, mark_y, false );
 	shell_frame_point ( made, mark_x, mark_y, false );
-	report.expect ( made.profiling.picked_mark == busy && shell_node ( made, gui::node_kind::TEXT, "busy work: " ) != nullptr, "clicking a marker picks it and the bar says its times" );
+	report.expect ( made.profiling.picked_mark == busy && shell_node ( made, gui::node_kind::TEXT, "busy work: " ) != nullptr, stock::writer ( ).add ( "clicking a marker picks it and the bar says its times: picked " ).number ( made.profiling.picked_mark ).add ( " of " ).number ( frame->marks.count ( ) ).add ( ", wanted " ).number ( busy ).take ( ).get ( ) );
 
 	shell_pointer ( made, mark_x, mark_y, false, false, 1.0f );
 	report.expect ( made.profiling.view_span > 0.0 && made.profiling.view_span < static_cast < double > ( frame->length ) && made.log.back ( ).starts ( "profiler_view from=" ), "the wheel zooms the timeline through profiler_view" );
@@ -193,7 +193,7 @@ void tests::profiler_view_records_picks_zooms_and_sorts ( check& report ) {
 	shell_frame_point ( made, mark_x, mark_y, true );
 	shell_frame_point ( made, mark_x + 60.0f, mark_y, true );
 	shell_frame_point ( made, mark_x + 60.0f, mark_y, false );
-	report.expect ( made.profiling.view_from < zoomed_from && made.log.back ( ).starts ( "profiler_view from=" ), "dragging pans it back toward the frame's start" );
+	report.expect ( made.profiling.view_from < zoomed_from && made.log.back ( ).starts ( "profiler_view from=" ), stock::writer ( ).add ( "dragging pans it back toward the frame's start: from " ).fixed ( zoomed_from, 0 ).add ( " to " ).fixed ( made.profiling.view_from, 0 ).add ( " after " ).add ( made.log.back ( ) ).take ( ).get ( ) );
 
 	gui::pointer_state twice;
 
