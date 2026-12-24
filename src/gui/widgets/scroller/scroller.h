@@ -17,6 +17,8 @@ namespace gui {
 
 	float scroller_hidden ( const node& one );
 
+	void scroller_heading ( context& ui, int32_t at, int32_t last );
+
 	int32_t scroller_rows_begin ( context& ui, int32_t at, int32_t count, float height, int32_t& last );
 
 	void scroller_rows_end ( context& ui, int32_t count, float height, int32_t last );

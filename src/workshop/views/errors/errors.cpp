@@ -43,7 +43,10 @@ void workshop::views_errors ( shell& made ) {
 	gui::grow ( ui, described, 1.0f );
 	ui.nodes [ described ].cut_end = true;
 	gui::size ( ui, gui::label ( ui, "File", gui::tone::TEXT_DIM ), ERRORS_FILE_WIDTH, 0.0f );
-	gui::size ( ui, gui::label ( ui, "Line", gui::tone::TEXT_DIM ), ERRORS_LINE_WIDTH, 0.0f );
+
+	int32_t numbered = gui::label ( ui, "Line", gui::tone::TEXT_DIM );
+
+	gui::size ( ui, numbered, ERRORS_LINE_WIDTH, 0.0f );
 	gui::end ( ui );
 	ui.nodes [ head ].want_height = made.look.control_height;
 
@@ -52,6 +55,7 @@ void workshop::views_errors ( shell& made ) {
 	int32_t shown = 0;
 
 	gui::grow ( ui, list, 1.0f );
+	gui::scroller_heading ( ui, list, numbered );
 
 	for ( int32_t i = 0; i < made.errors.problems.items.count ( ); i++ ) {
 

@@ -1,5 +1,6 @@
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/widgets/boxes/boxes.h"
+#include "gui/layout/layout.h"
 #include "stock/math/scalar/scalar.h"
 
 int32_t gui::scroller ( context& ui, const char* key, float gap, float padding, int32_t index ) {
@@ -52,6 +53,15 @@ float gui::scroller_hidden ( const node& one ) {
 	float room = one.axis == node_axis::ROW ? one.width - one.inset * 2.0f : one.height;
 
 	return stock::max ( 0.0f, one.content - room + one.padding * 2.0f );
+
+}
+
+void gui::scroller_heading ( context& ui, int32_t at, int32_t last ) {
+
+	const node* before = nodes_before ( ui, ui.nodes [ at ].id );
+
+	if ( before && scroller_hidden ( *before ) > 0.0f )
+		ui.nodes [ last ].want_width += LAYOUT_SCROLL_ROOM;
 
 }
 

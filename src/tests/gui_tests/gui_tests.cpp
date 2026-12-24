@@ -916,6 +916,54 @@ void tests::gui_scrollers_go_sideways ( check& report ) {
 
 }
 
+void tests::gui_headings_line_up_with_scrolled_rows ( check& report ) {
+
+	const int32_t lengths [ ] = { 2, 10 };
+
+	for ( int32_t rows : lengths ) {
+
+		gui::context ui;
+		gui::theme look;
+		gui::pointer_state pointer;
+		int32_t heading = 0;
+		int32_t value = 0;
+
+		for ( int32_t frame = 0; frame < 3; frame++ ) {
+
+			gui::nodes_begin ( ui, look, nullptr, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+			gui::size ( ui, gui::column ( ui, "table" ), 200.0f, 100.0f );
+			gui::row ( ui, "head" );
+			gui::grow ( ui, gui::label ( ui, "Name" ), 1.0f );
+			heading = gui::label ( ui, "Total" );
+			gui::size ( ui, heading, 60.0f, 20.0f );
+			gui::end ( ui );
+
+			int32_t list = gui::scroller ( ui, "rows" );
+
+			gui::scroller_heading ( ui, list, heading );
+
+			for ( int32_t i = 0; i < rows; i++ ) {
+
+				gui::row ( ui, "row", 0.0f, 0.0f, i );
+				gui::grow ( ui, gui::label ( ui, "one" ), 1.0f );
+				value = gui::label ( ui, "1" );
+				gui::size ( ui, value, 60.0f, 20.0f );
+				gui::end ( ui );
+
+			}
+
+			gui::end ( ui );
+			gui::end ( ui );
+			gui::nodes_end ( ui );
+
+		}
+
+		report.close ( ui.nodes [ heading ].x, ui.nodes [ value ].x, 0.01, rows == 2 ? "a heading starts where its values do in a short list" : "and still does once the list needs a scroll bar" );
+
+	}
+
+}
+
 void tests::gui_scrollers_scroll_and_clip ( check& report ) {
 
 	gui::context ui;
@@ -1696,6 +1744,7 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_fields_share_their_selection_and_paste_it_on_a_middle_click", gui_fields_share_their_selection_and_paste_it_on_a_middle_click );
 	into.add ( "gui_fields_show_a_hint_while_empty", gui_fields_show_a_hint_while_empty );
 	into.add ( "gui_sliders_follow_the_pointer", gui_sliders_follow_the_pointer );
+	into.add ( "gui_headings_line_up_with_scrolled_rows", gui_headings_line_up_with_scrolled_rows );
 	into.add ( "gui_scrollers_scroll_and_clip", gui_scrollers_scroll_and_clip );
 	into.add ( "gui_scrollers_go_sideways", gui_scrollers_go_sideways );
 	into.add ( "gui_paragraphs_break_between_words", gui_paragraphs_break_between_words );

@@ -79,6 +79,8 @@ namespace tests {
 
 	void gui_scrollers_go_sideways ( check& report );
 
+	void gui_headings_line_up_with_scrolled_rows ( check& report );
+
 	void gui_scrollers_scroll_and_clip ( check& report );
 
 	struct gui_viewport_seen {
