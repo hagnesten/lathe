@@ -11,6 +11,7 @@
 #include "gui/widgets/tree/tree.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "workshop/naming/naming.h"
+#include "workshop/viewing/viewing.h"
 #include "os/files/files/files.h"
 
 void tests::shell_frame_at ( workshop::shell& made, const gui::node* target, bool down ) {
@@ -881,10 +882,26 @@ void tests::shell_menus_run_actions ( check& report ) {
 
 	int32_t shows = 0;
 
-	for ( const workshop::menu_entry& entry : entries )
-		shows += entry.line.starts ( "view_show view=" ) ? 1 : 0;
+	int32_t resets = -1;
+	int32_t first = -1;
+	int32_t open = 0;
+	int32_t themes = 0;
 
-	report.expect ( shows == DOCK_VIEWS && entries [ 0 ].words == "Show view: Hierarchy" && entries [ 0 ].ready, "an action whose one open argument is a choice is an entry for each choice" );
+	for ( int32_t i = 0; i < entries.count ( ); i++ ) {
+
+		bool view = entries [ i ].line.starts ( "view_show view=" );
+
+		first = view && first < 0 ? i : first;
+		resets = entries [ i ].line == "layout_reset" ? i : resets;
+		shows += view ? 1 : 0;
+		open += view && entries [ i ].keys == "Open" ? 1 : 0;
+		themes += entries [ i ].words.starts ( "Theme: " ) ? 1 : 0;
+
+	}
+
+	report.expect ( themes > 1, "an action whose one open argument is a choice is an entry for each choice" );
+	report.expect ( shows == DOCK_VIEWS && first >= 0 && entries [ first ].words == workshop::viewing_rows [ 0 ].title, "the Window menu lists every view by its name" );
+	report.expect ( resets >= 0 && resets < first && open > 0 && open < DOCK_VIEWS, "below Reset layout, with the open ones marked" );
 
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

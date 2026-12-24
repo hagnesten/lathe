@@ -1334,7 +1334,7 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 
 		int32_t slash = one.menu.find ( "/" );
 
-		if ( slash <= 0 || one.menu.part ( 0, slash ) != top )
+		if ( slash <= 0 || one.menu.part ( 0, slash ) != top || one.name == "view_show" || one.name == "view_close" )
 			continue;
 
 		action_line line ( one.name.get ( ) );
@@ -1405,6 +1405,22 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 		entry.ready = ready;
 		entry.tip = one.description;
 		entry.shape = shell_action_glyph ( one, stock::text ( ) );
+		out.push ( entry );
+
+	}
+
+	for ( int32_t i = 0; i < DOCK_VIEWS && top == "Window"; i++ ) {
+
+		const view_row& row = viewing_rows [ i ];
+		menu_entry entry;
+		int32_t group = DOCK_NONE;
+		int32_t index = 0;
+
+		entry.words = stock::text ( row.title );
+		entry.keys = stock::text ( dock_where ( made.layout, static_cast < int32_t > ( row.view ), group, index ) ? "Open" : "" );
+		entry.line = action_line ( "view_show" ).text ( "view", row.key ).take ( );
+		entry.ready = true;
+		entry.shape = row.shape;
 		out.push ( entry );
 
 	}
