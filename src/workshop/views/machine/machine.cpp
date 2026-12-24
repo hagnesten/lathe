@@ -778,7 +778,7 @@ void workshop::views_machine_draw ( void* given, graphics::canvas& paint, float 
 
 			bool plain = state.points.count ( ) == 1 && state.points [ 0 ].clip == state.name;
 
-			views_scene_words ( made, paint, state.name.get ( ), left + made.look.space, plain ? stock::round ( top + ( MACHINE_BOX_HEIGHT - made.look.text ) * 0.5f ) - 2.0f : line, text );
+			views_scene_words ( made, paint, state.name.get ( ), left + made.look.space, plain ? views_words_top ( made, top, MACHINE_BOX_HEIGHT ) : line, text );
 
 			if ( !plain )
 				views_scene_words ( made, paint, clips.get ( ), left + made.look.space, line + made.look.text, dim );

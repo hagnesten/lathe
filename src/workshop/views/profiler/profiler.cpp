@@ -1,4 +1,5 @@
 #include "workshop/views/profiler/profiler.h"
+#include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -253,6 +254,9 @@ void workshop::views_profiler_table ( shell& made, const tools::profile_frame* f
 	gui::size ( ui, kind, PROFILER_KIND_WIDTH, 0.0f );
 	views_profiler_head ( made, "Calls", SUMMARY_CALLS, PROFILER_CALLS_WIDTH );
 	views_profiler_head ( made, "Self", SUMMARY_SELF, PROFILER_TIME_WIDTH );
+
+	int32_t summed = ui.nodes.count ( );
+
 	views_profiler_head ( made, "Total", SUMMARY_TOTAL, PROFILER_TIME_WIDTH );
 	gui::end ( ui );
 
@@ -260,6 +264,7 @@ void workshop::views_profiler_table ( shell& made, const tools::profile_frame* f
 	bool started = ui.pointer.down && !ui.was_down;
 
 	gui::grow ( ui, list, 1.0f );
+	gui::scroller_heading ( ui, list, summed );
 
 	if ( frame ) {
 
@@ -353,7 +358,7 @@ void workshop::views_profiler_chart_draw ( void* given, graphics::canvas& paint,
 
 	if ( count == 0 || capture.room <= 0 ) {
 
-		views_profiler_words ( made, paint, capture.recording ? "Waiting for the first frame" : "Frame times show here while the profiler records", x + made.look.space, stock::round ( y + ( height - made.look.text ) * 0.5f ) - 2.0f, dim, width );
+		views_profiler_words ( made, paint, capture.recording ? "Waiting for the first frame" : "Frame times show here while the profiler records", x + made.look.space, views_words_top ( made, y, height ), dim, width );
 
 		return;
 
@@ -652,7 +657,7 @@ void workshop::views_profiler_ruler ( const shell& made, const profiler_box& box
 		float wide = views_profiler_measure ( made, label.get ( ) );
 
 		if ( tick + 3.0f + wide <= box.right )
-			views_profiler_words ( made, paint, label.get ( ), tick + 3.0f, box.y + stock::round ( ( PROFILER_RULER - made.look.text ) * 0.5f ) - 2.0f, dim, wide + 1.0f );
+			views_profiler_words ( made, paint, label.get ( ), tick + 3.0f, views_words_top ( made, box.y, PROFILER_RULER ), dim, wide + 1.0f );
 
 	}
 
@@ -706,7 +711,7 @@ void workshop::views_profiler_timeline_draw ( void* given, graphics::canvas& pai
 			named.add ( "last press" );
 
 		graphics::canvas_rectangle ( paint, x, lane.top + lane.height - 1.0f, width, 1.0f, border );
-		views_profiler_words ( made, paint, named.get ( ), x + made.look.space, lane.top + PROFILER_LANE_PAD + stock::round ( ( PROFILER_ROW - made.look.text ) * 0.5f ) - 2.0f, lane.kind == PROFILER_LANE_THREAD ? text : dim, PROFILER_GUTTER - made.look.space * 2.0f );
+		views_profiler_words ( made, paint, named.get ( ), x + made.look.space, views_words_top ( made, lane.top + PROFILER_LANE_PAD, PROFILER_ROW - 1.0f ), lane.kind == PROFILER_LANE_THREAD ? text : dim, PROFILER_GUTTER - made.look.space * 2.0f );
 		graphics::canvas_clip_push ( paint, box.left, lane.top, box.right - box.left, lane.height );
 		views_profiler_lane ( made, *frame, box, lane, paint );
 		graphics::canvas_clip_pop ( paint );
@@ -723,7 +728,7 @@ void workshop::views_profiler_lane ( const shell& made, const tools::profile_fra
 	const profiling_state& state = made.profiling;
 	const tools::profile_capture& capture = state.capture;
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
-	float words_y = lane.top + PROFILER_LANE_PAD + stock::round ( ( PROFILER_ROW - made.look.text ) * 0.5f ) - 2.0f;
+	float words_y = views_words_top ( made, lane.top + PROFILER_LANE_PAD, PROFILER_ROW - 1.0f );
 
 	if ( lane.kind == PROFILER_LANE_THREAD || lane.kind == PROFILER_LANE_LOADING ) {
 
@@ -820,7 +825,7 @@ void workshop::views_profiler_sound ( const shell& made, const tools::profile_fr
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
 	float left = box.left + made.look.space;
 	float room = box.right - left;
-	float text_y = lane.top + PROFILER_LANE_PAD + stock::round ( ( PROFILER_ROW - made.look.text ) * 0.5f ) - 2.0f;
+	float text_y = views_words_top ( made, lane.top + PROFILER_LANE_PAD, PROFILER_ROW - 1.0f );
 	stock::writer said;
 
 	if ( counts.levels.empty ( ) ) {
@@ -871,7 +876,7 @@ void workshop::views_profiler_press ( const shell& made, const tools::profile_fr
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
 	const float shades [ 2 ] [ 4 ] = { { 0.66f, 0.66f, 0.66f, 1.0f }, { 0.54f, 0.54f, 0.54f, 1.0f } };
 	const float ink [ 4 ] = { 0.07f, 0.08f, 0.1f, 1.0f };
-	float words_y = lane.top + PROFILER_LANE_PAD + stock::round ( ( PROFILER_ROW - made.look.text ) * 0.5f ) - 2.0f;
+	float words_y = views_words_top ( made, lane.top + PROFILER_LANE_PAD, PROFILER_ROW - 1.0f );
 	int64_t stages [ DELAYS_STAGES ] = { };
 
 	for ( int32_t i = 0; i < DELAYS_STAGES; i++ )
@@ -966,7 +971,7 @@ void workshop::views_profiler_memory ( const shell& made, const tools::profile_f
 		profiling_bytes ( said, frame.memory [ best ] );
 
 		if ( views_profiler_measure ( made, said.get ( ) ) + 8.0f <= part )
-			views_profiler_words ( made, paint, said.get ( ), stock::round ( left ) + 4.0f, top + stock::round ( ( PROFILER_ROW - made.look.text ) * 0.5f ) - 2.0f, ink, part - 8.0f );
+			views_profiler_words ( made, paint, said.get ( ), stock::round ( left ) + 4.0f, views_words_top ( made, top, PROFILER_ROW - 1.0f ), ink, part - 8.0f );
 
 		left += part;
 
@@ -1008,7 +1013,7 @@ void workshop::views_profiler_bar_shape ( const shell& made, graphics::canvas& p
 
 	float room = wide - 8.0f;
 	float visible_left = stock::max ( x0, box.left );
-	float text_y = top + stock::round ( ( PROFILER_ROW - 1.0f - made.look.text ) * 0.5f ) - 2.0f;
+	float text_y = views_words_top ( made, top, PROFILER_ROW - 1.0f );
 
 	if ( views_profiler_measure ( made, said.get ( ) ) <= room )
 		views_profiler_words ( made, paint, said.get ( ), stock::round ( visible_left + 4.0f ), text_y, ink, room );

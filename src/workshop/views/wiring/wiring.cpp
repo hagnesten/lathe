@@ -443,9 +443,9 @@ void workshop::views_wiring_draw_node ( shell& made, graphics::canvas& paint, co
 	graphics::canvas_rounded ( paint, box [ 0 ], box [ 1 ], box [ 2 ], box [ 3 ], 4.0f, gui::style_color ( made.look, gui::tone::RAISED ) );
 	graphics::canvas_frame ( paint, box [ 0 ], box [ 1 ], box [ 2 ], box [ 3 ], 4.0f, picked ? 2.0f : 1.0f, picked ? accent : border );
 	graphics::canvas_clip_push ( paint, box [ 0 ], box [ 1 ], box [ 2 ] - inset, box [ 3 ] );
-	views_scene_words ( made, paint, node.name.get ( ), box [ 0 ] + inset, stock::round ( box [ 1 ] + ( RIG_BOX_TITLE - made.look.text ) * 0.5f ) - 2.0f, text );
+	views_scene_words ( made, paint, node.name.get ( ), box [ 0 ] + inset, views_words_top ( made, box [ 1 ], RIG_BOX_TITLE ), text );
 
-	float down = box [ 1 ] + RIG_BOX_TITLE + stock::round ( ( RIG_BOX_LINE - made.look.text ) * 0.5f ) - 2.0f;
+	float down = views_words_top ( made, box [ 1 ] + RIG_BOX_TITLE, RIG_BOX_LINE );
 
 	if ( shape.joint ) {
 
@@ -555,7 +555,7 @@ void workshop::views_wiring_draw ( void* given, graphics::canvas& paint, float x
 		graphics::canvas_rounded ( paint, box [ 0 ], box [ 1 ], box [ 2 ], box [ 3 ], 4.0f, gui::style_color ( made.look, gui::tone::RAISED ) );
 		graphics::canvas_frame ( paint, box [ 0 ], box [ 1 ], box [ 2 ], box [ 3 ], 4.0f, picked ? 2.0f : 1.0f, picked ? accent : gui::style_color ( made.look, gui::tone::BORDER ) );
 		graphics::canvas_clip_push ( paint, box [ 0 ], box [ 1 ], box [ 2 ] - made.look.space, box [ 3 ] );
-		views_scene_words ( made, paint, said.get ( ), box [ 0 ] + made.look.space, stock::round ( box [ 1 ] + ( RIG_BOX_TITLE - made.look.text ) * 0.5f ) - 2.0f, text );
+		views_scene_words ( made, paint, said.get ( ), box [ 0 ] + made.look.space, views_words_top ( made, box [ 1 ], RIG_BOX_TITLE ), text );
 		graphics::canvas_clip_pop ( paint );
 		graphics::canvas_rounded ( paint, box [ 0 ] + box [ 2 ] - RIG_PIN, box [ 1 ] + RIG_BOX_TITLE * 0.5f - RIG_PIN, RIG_PIN * 2.0f, RIG_PIN * 2.0f, RIG_PIN, accent );
 

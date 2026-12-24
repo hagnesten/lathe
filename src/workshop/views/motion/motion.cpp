@@ -500,7 +500,7 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 		words.fixed ( static_cast < double > ( i ) * static_cast < double > ( label ), decimals );
 		graphics::canvas_rectangle ( paint, at, y + MOTION_RULER - 8.0f, 1.0f, 7.0f, dim );
 		graphics::canvas_rectangle ( paint, at, box.cues_top, 1.0f, box.rows_bottom - box.cues_top, line );
-		views_scene_words ( made, paint, words.get ( ), views_animation_beside ( at, x + width, words.size ( ) ), y + 3.0f, dim );
+		views_scene_words ( made, paint, words.get ( ), views_animation_beside ( at, x + width, words.size ( ) ), views_words_top ( made, y, MOTION_RULER - 1.0f ), dim );
 
 	}
 

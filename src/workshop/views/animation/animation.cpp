@@ -308,7 +308,7 @@ void workshop::views_animation_ruler ( const shell& made, const animation::clip_
 			stock::writer words;
 
 			words.number ( f );
-			views_scene_words ( made, paint, words.get ( ), views_animation_beside ( x, box.x + box.width, words.size ( ) ), box.y + 3.0f, dim );
+			views_scene_words ( made, paint, words.get ( ), views_animation_beside ( x, box.x + box.width, words.size ( ) ), views_words_top ( made, box.y, ANIMATION_RULER - 1.0f ), dim );
 			graphics::canvas_rectangle ( paint, x, box.rows_top, 1.0f, box.rows_bottom - box.rows_top, line );
 
 		}

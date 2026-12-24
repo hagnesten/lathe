@@ -399,7 +399,6 @@ void workshop::views_spread_grid ( const shell& made, graphics::canvas& paint, c
 
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
 	const float* line = gui::style_color ( made.look, gui::tone::BORDER );
-	float half = made.look.text * 0.5f;
 
 	for ( int32_t axis = 0; axis < 2; axis++ ) {
 
@@ -431,7 +430,7 @@ void workshop::views_spread_grid ( const shell& made, graphics::canvas& paint, c
 			} else {
 
 				graphics::canvas_rectangle ( paint, box.x, y, box.width, 1.0f, line );
-				views_scene_words ( made, paint, words.get ( ), box.x - SPREAD_LEFT + made.look.space, stock::round ( y - half ) - 2.0f, dim );
+				views_scene_words ( made, paint, words.get ( ), box.x - SPREAD_LEFT + made.look.space, views_words_top ( made, y, 1.0f ), dim );
 
 			}
 

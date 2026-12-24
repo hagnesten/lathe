@@ -1,5 +1,6 @@
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/physics/physics.h"
+#include "gui/paint/paint.h"
 #include "play/joint_lines/joint_lines.h"
 #include "play/rope_looks/rope_looks.h"
 #include "play/zone_lines/zone_lines.h"
@@ -1340,6 +1341,21 @@ void workshop::views_scene_tag ( const shell& made, graphics::canvas& paint, con
 
 	graphics::canvas_rounded ( paint, at, top - inset, wide, tall + inset * 2.0f, SCENE_TAG_RADIUS, gui::style_color ( made.look, gui::tone::RAISED ) );
 	graphics::canvas_text ( paint, *made.font, made.ui.face, style.size, laid, at + inset, top, gui::style_color ( made.look, gui::tone::TEXT ) );
+
+}
+
+float workshop::views_words_top ( const shell& made, float top, float height ) {
+
+	if ( !made.font )
+		return top;
+
+	fonts::text_layout laid;
+	fonts::text_style style;
+
+	style.size = made.look.text;
+	fonts::layout_text ( *made.font, "0", 1, style, laid );
+
+	return gui::paint_text_top ( made.ui, style.size, top, height, laid, made.font );
 
 }
 

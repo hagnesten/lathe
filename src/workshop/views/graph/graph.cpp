@@ -706,13 +706,12 @@ void workshop::views_graph_draw_node ( const shell& made, graphics::canvas& pain
 	bool picked = node.id == sheet.picked;
 	bool failed = !sheet.paint.woven_problem.empty ( ) && sheet.paint.woven_at == node.id;
 	bool swatch = node.kind == "color" && value;
-	float lift = stock::floor ( made.look.text * 0.5f ) + 2.0f;
 
 	graphics::canvas_rounded ( paint, at.left, at.top, GRAPH_NODE_WIDTH, at.height, 4.0f, gui::style_color ( made.look, gui::tone::PANEL ) );
 	graphics::canvas_rounded ( paint, at.left, at.top, GRAPH_NODE_WIDTH, GRAPH_HEAD, 4.0f, gui::style_color ( made.look, gui::tone::RAISED ) );
 	graphics::canvas_frame ( paint, at.left, at.top, GRAPH_NODE_WIDTH, at.height, 4.0f, picked || failed ? 2.0f : 1.0f, failed ? wrong : picked ? accent : border );
 	graphics::canvas_clip_push ( paint, at.left, at.top, GRAPH_NODE_WIDTH - made.look.space - ( swatch ? GRAPH_SWATCH + made.look.space_small : 0.0f ), at.height );
-	views_scene_words ( made, paint, views_graph_title ( node ).get ( ), at.left + made.look.space, at.top + stock::round ( GRAPH_HEAD * 0.5f ) - lift, text );
+	views_scene_words ( made, paint, views_graph_title ( node ).get ( ), at.left + made.look.space, views_words_top ( made, at.top, GRAPH_HEAD ), text );
 	graphics::canvas_clip_pop ( paint );
 
 	if ( swatch )
@@ -739,7 +738,7 @@ void workshop::views_graph_draw_node ( const shell& made, graphics::canvas& pain
 
 			views_graph_dot ( at, side == 1, i, dot_x, dot_y );
 			graphics::canvas_circle ( paint, dot_x, dot_y, GRAPH_DOT, linked ? text : border );
-			views_scene_words ( made, paint, words.get ( ), side == 0 ? dot_x + made.look.space : stock::round ( dot_x - made.look.space - views_graph_words_width ( made, words.get ( ) ) ), dot_y - lift, dim );
+			views_scene_words ( made, paint, words.get ( ), side == 0 ? dot_x + made.look.space : stock::round ( dot_x - made.look.space - views_graph_words_width ( made, words.get ( ) ) ), views_words_top ( made, dot_y, 0.0f ), dim );
 
 		}
 

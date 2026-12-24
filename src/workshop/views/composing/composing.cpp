@@ -282,9 +282,9 @@ void workshop::views_composing_draw_node ( shell& made, graphics::canvas& paint,
 	views_composing_box ( made, shown, index, x, y, box );
 	views_composing_frame ( made, paint, box, index == views_composing_picked ( made, shown ) );
 	graphics::canvas_clip_push ( paint, box [ 0 ], box [ 1 ], box [ 2 ] - inset, box [ 3 ] );
-	views_scene_words ( made, paint, node.name.get ( ), box [ 0 ] + inset, stock::round ( box [ 1 ] + ( RIG_BOX_TITLE - made.look.text ) * 0.5f ) - 2.0f, used ? gui::style_color ( made.look, gui::tone::TEXT ) : dim );
+	views_scene_words ( made, paint, node.name.get ( ), box [ 0 ] + inset, views_words_top ( made, box [ 1 ], RIG_BOX_TITLE ), used ? gui::style_color ( made.look, gui::tone::TEXT ) : dim );
 
-	float down = box [ 1 ] + RIG_BOX_TITLE + stock::round ( ( RIG_BOX_LINE - made.look.text ) * 0.5f ) - 2.0f;
+	float down = views_words_top ( made, box [ 1 ] + RIG_BOX_TITLE, RIG_BOX_LINE );
 
 	views_scene_words ( made, paint, views_composing_kind ( shown, node ).get ( ), box [ 0 ] + inset, down, dim );
 	down += RIG_BOX_LINE;
@@ -325,8 +325,8 @@ void workshop::views_composing_draw_character ( shell& made, graphics::canvas& p
 
 	views_composing_box ( made, shown, index, x, y, box );
 	views_composing_frame ( made, paint, box, false );
-	views_scene_words ( made, paint, "Character", box [ 0 ] + inset, stock::round ( box [ 1 ] + ( RIG_BOX_TITLE - made.look.text ) * 0.5f ) - 2.0f, gui::style_color ( made.look, gui::tone::TEXT ) );
-	views_scene_words ( made, paint, "shows", box [ 0 ] + inset, box [ 1 ] + RIG_BOX_TITLE + stock::round ( ( RIG_BOX_LINE - made.look.text ) * 0.5f ) - 2.0f, gui::style_color ( made.look, gui::tone::TEXT_DIM ) );
+	views_scene_words ( made, paint, "Character", box [ 0 ] + inset, views_words_top ( made, box [ 1 ], RIG_BOX_TITLE ), gui::style_color ( made.look, gui::tone::TEXT ) );
+	views_scene_words ( made, paint, "shows", box [ 0 ] + inset, views_words_top ( made, box [ 1 ] + RIG_BOX_TITLE, RIG_BOX_LINE ), gui::style_color ( made.look, gui::tone::TEXT_DIM ) );
 	views_composing_pin ( made, shown, { index, 0, false }, x, y, pin );
 	views_composing_dot ( paint, pin, gui::style_color ( made.look, shown.result >= 0 ? gui::tone::ACCENT : gui::tone::TEXT_DIM ) );
 

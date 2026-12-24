@@ -21,6 +21,8 @@ namespace tests {
 
 	void profiler_actions_are_menus_finder_entries_and_tools ( check& report );
 
+	void profiler_words_sit_in_the_middle_of_rows ( check& report );
+
 	void profiler_recording_stays_within_budget ( check& report );
 
 	void profiler_view_tests ( suite& into );

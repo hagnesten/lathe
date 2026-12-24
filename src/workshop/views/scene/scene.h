@@ -86,6 +86,8 @@ namespace workshop {
 
 	void views_scene_words ( const shell& made, graphics::canvas& paint, const char* words, float x, float y, const float* color );
 
+	float views_words_top ( const shell& made, float top, float height );
+
 	double views_scene_step ( double scale );
 
 	bool views_scene_pictured ( const world::world& in, world::entity one );

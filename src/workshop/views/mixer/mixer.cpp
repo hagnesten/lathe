@@ -2,6 +2,7 @@
 #include "workshop/views/driving/driving.h"
 #include "workshop/views/flow/flow.h"
 #include "workshop/views/profiler/profiler.h"
+#include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
 #include "workshop/naming/naming.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -1043,7 +1044,7 @@ void workshop::views_mixer_draw ( void* given, graphics::canvas& paint, float x,
 
 		stock::text words = stock::writer ( ).number ( mark ).take ( );
 		float line = stock::round ( top + ( 1.0f - views_mixer_place ( static_cast < float > ( mark ) ) ) * travel );
-		float words_y = stock::clamp ( line - stock::round ( made.look.text * 0.5f ) - 2.0f, y - 2.0f, y + height - made.look.text - 4.0f );
+		float words_y = stock::clamp ( views_words_top ( made, line, 1.0f ), y - 2.0f, y + height - made.look.text - 4.0f );
 
 		views_profiler_words ( made, paint, words.get ( ), stock::round ( left + MIXER_MARK_WIDTH - views_profiler_measure ( made, words.get ( ) ) ), words_y, dim, MIXER_MARK_WIDTH );
 

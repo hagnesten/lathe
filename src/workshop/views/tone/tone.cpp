@@ -591,8 +591,8 @@ void workshop::views_tone_draw_box ( shell& made, graphics::canvas& paint, int32
 	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
 	const float* border = gui::style_color ( made.look, gui::tone::BORDER );
 	float height = sound::mending_height ( one.kind );
-	float words = stock::round ( ( MENDING_HEAD - made.look.text ) * 0.5f ) - 2.0f;
-	float inside = stock::round ( ( MENDING_ROW - made.look.text ) * 0.5f ) - 2.0f;
+	float words = views_words_top ( made, 0.0f, MENDING_HEAD );
+	float inside = views_words_top ( made, 0.0f, MENDING_ROW );
 	bool picked = made.toning.node == one.name;
 	bool heard = in.out [ 0 ] == one.name || in.out [ 1 ] == one.name;
 	fonts::text_style style;

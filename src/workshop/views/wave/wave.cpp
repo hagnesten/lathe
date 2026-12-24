@@ -260,7 +260,7 @@ void workshop::views_wave_draw_ruler ( shell& made, graphics::canvas& paint, con
 
 		graphics::canvas_rectangle ( paint, tick, box.y + WAVE_RULER - 6.0f, 1.0f, 5.0f, dim );
 		graphics::canvas_rectangle ( paint, tick, box.top, 1.0f, box.bottom - box.top, border );
-		views_scene_words ( made, paint, stock::writer ( ).fixed ( n * step, stock::max ( decimals, 0 ) ).take ( ).get ( ), tick + 3.0f, box.y + stock::round ( ( WAVE_RULER - made.look.text ) * 0.5f ) - 2.0f, dim );
+		views_scene_words ( made, paint, stock::writer ( ).fixed ( n * step, stock::max ( decimals, 0 ) ).take ( ).get ( ), tick + 3.0f, views_words_top ( made, box.y, WAVE_RULER ), dim );
 
 	}
 
@@ -355,7 +355,7 @@ void workshop::views_wave_draw_marks ( shell& made, graphics::canvas& paint, con
 
 	} else {
 
-		views_scene_words ( made, paint, "Drag here to mark a loop", box.x + made.look.space, box.bottom + stock::round ( ( WAVE_LOOPS - made.look.text ) * 0.5f ) - 2.0f, dim );
+		views_profiler_words ( made, paint, "Drag here to mark a loop", box.x + made.look.space, views_words_top ( made, box.bottom, WAVE_LOOPS ), dim, box.width - made.look.space * 2.0f );
 
 	}
 

@@ -7,6 +7,7 @@
 #include "tools/profiler/summary/summary.h"
 #include "workshop/profiling/profiling.h"
 #include "workshop/views/profiler/profiler.h"
+#include "workshop/views/scene/scene.h"
 #include "program/editing/editing.h"
 #include "graphics/offscreen/offscreen.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -15,6 +16,7 @@
 #include "os/files/folders/folders.h"
 #include "os/process/console/console.h"
 #include "stock/containers/sorting/sorting.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -56,6 +58,34 @@ void tests::profiler_shell_start ( workshop::shell& made, workshop::action_regis
 	workshop::actions_builtin ( registry );
 	fonts::pixel_font_open ( bytes, font );
 	workshop::shell_start ( made, nullptr, registry, at, &font, true );
+
+}
+
+void tests::profiler_words_sit_in_the_middle_of_rows ( check& report ) {
+
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	const float rows [ ] = { 1.0f, 17.0f, 18.0f, 20.0f, 22.0f, 23.0f, 24.0f, 40.0f };
+
+	profiler_shell_start ( made, registry, at, font, bytes );
+
+	if ( font.cap_height <= 0 )
+		font.cap_height = static_cast < decltype ( font.cap_height ) > ( font.ascender );
+
+	float scale = made.look.text / static_cast < float > ( font.units_per_em );
+	float rise = static_cast < float > ( font.ascender ) * scale;
+	float cap = static_cast < float > ( font.cap_height ) * scale;
+
+	for ( float height : rows ) {
+
+		float middle = workshop::views_words_top ( made, 100.0f, height ) + rise - cap * 0.5f;
+
+		report.expect ( stock::abs ( middle - 100.0f - height * 0.5f ) <= 0.51f, stock::writer ( ).add ( "capitals in a row of " ).fixed ( static_cast < double > ( height ), 0 ).add ( " are in its middle, off by " ).fixed ( static_cast < double > ( middle - 100.0f - height * 0.5f ), 2 ).take ( ).get ( ) );
+
+	}
 
 }
 
@@ -405,6 +435,7 @@ void tests::profiler_view_tests ( suite& into ) {
 
 	into.add ( "profiler_view_records_picks_zooms_and_sorts", profiler_view_records_picks_zooms_and_sorts );
 	into.add ( "profiler_actions_are_menus_finder_entries_and_tools", profiler_actions_are_menus_finder_entries_and_tools );
+	into.add ( "profiler_words_sit_in_the_middle_of_rows", profiler_words_sit_in_the_middle_of_rows );
 	into.add ( "profiler_recording_stays_within_budget", profiler_recording_stays_within_budget );
 
 }
