@@ -349,8 +349,7 @@ A name in code counts when it is in quotes, as a path or as the name of a sound 
 
 The menu bar is made from the actions: each action's menu place, such as `Entity/Destroy`, puts it in that menu, in the order File, Edit, Entity, Component, Play, Game, Git, Profile, Window, then any others; File also lists the recent projects. An entry shows the action's title and shortcut and is dim when the action cannot run now, because nothing is selected, the game is not playing, or there is no project. An argument that takes an entity gets the selected one. An action whose one open argument is a choice gets an entry for each choice, such as the themes under Window. Window also lists every view by its name, the open ones marked, and picking one shows it. An action that needs more, such as `view_move` or `play_hold`, ends in three dots: it shows the console with the command written in its command line, to finish and run.
 
-Pressing a title opens its menu and pressing it again closes it; while one is open, moving over another title opens that one. A press anywhere outside the menu, or Escape, closes it. The open menu holds the pointer, so nothing under it is hovered or clicked. The picture above is `lathe --editor --project <samples>/glean/project/glean.lathe --menu Window --shot docs/media/menus.png --size 1920x1080 --reference`.
-
+Pressing a title opens its menu and pressing it again closes it; while one is open, moving over another title opens that one. A press anywhere outside the menu, or Escape, closes it. The open menu holds the pointer, so nothing under it is hovered or clicked.
 ## The finder
 
 ![The finder over the editor, finding actions and coins for "co"](../media/finder.png)
@@ -419,7 +418,7 @@ The editor saves its arrangement to `workspaces/last.workspace` half a second af
 
 ## Shortcuts
 
-![The Shortcuts view beside the scene view: every action with its keys in a field](../media/shortcuts.png)
+![The Shortcuts view: every action under its menu, with what it does and its keys in a field](../media/shortcuts.png)
 
 Each action is registered with its own shortcut, and any can be changed. Window > Shortcuts, or `view_show view=shortcuts`, opens the Shortcuts view (`src/workshop/views/shortcuts`): every action under the menu it is in, with its title, what it does and its keys, or "none". The bar of each menu says how many of its actions have keys, and a click on it folds them away; a search opens every menu that has a match. The Search field keeps the actions whose title, name or keys hold what is typed, whatever its case.
 
@@ -445,8 +444,7 @@ shortcut edit_undo "Ctrl+Shift+U"
 shortcut entity_destroy ""
 ```
 
-A line naming an action that no longer exists, or keys another action has taken, is passed over. Shots, tests and `lathe --mcp` never read or write the file; over MCP a change lasts as long as the server. The picture above is `lathe --editor --project <samples>/glean/project/glean.lathe --view shortcuts --shot docs/media/shortcuts.png --size 1920x1080 --reference`.
-
+A line naming an action that no longer exists, or keys another action has taken, is passed over. Shots, tests and `lathe --mcp` never read or write the file; over MCP a change lasts as long as the server.
 ## The scene view
 
 ![The scene view: three shapes on the grid, the selected circle outlined in the accent tone with its corner and turn handles](../media/scene-view.png)
