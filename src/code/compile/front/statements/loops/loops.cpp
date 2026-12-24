@@ -420,6 +420,7 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 		operand object = convert_address ( t, range );
 
 		object.lvalue = true;
+		object.fresh = false;
 
 		operand first;
 		operand last;
@@ -451,6 +452,8 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 		return;
 
 	}
+
+	cleanup_flush ( t, mark, place );
 
 	int32_t head = lower_block ( t );
 	int32_t body = lower_block ( t );
@@ -491,6 +494,8 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 
 	}
 
+	cleanup_flush ( t, mark, place );
+
 	if ( known >= 0 )
 		lower_jump ( t, known ? body : exit );
 	else
@@ -509,6 +514,7 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 	if ( !expressions_is_bad ( element ) )
 		statements_declare_from ( t, declaration, element );
 
+	cleanup_flush ( t, mark, place );
 	t.at = after;
 	statements_loop_body_at ( t, exit, step, before, before );
 	cleanup_leave_scope ( t, t.current, true, t.at );
@@ -520,6 +526,7 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 	operand moving = expressions_variable ( t, begin_variable, place );
 
 	expressions_increment ( t, moving, true, false, place );
+	cleanup_flush ( t, mark, place );
 	lower_jump ( t, head );
 	lower_enter ( t, exit );
 
