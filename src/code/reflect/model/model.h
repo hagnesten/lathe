@@ -111,6 +111,11 @@ namespace code {
 		uint8_t replicate = 0;
 		stock::text step;
 		stock::text choices;
+		stock::text least;
+		stock::text most;
+		stock::text unit;
+		stock::text tip;
+		bool hidden = false;
 
 	};
 

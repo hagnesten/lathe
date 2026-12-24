@@ -1613,6 +1613,7 @@ SOURCES = \
 	src/tests/keyed_tests/keyed_tests.cpp \
 	src/tests/keying_tests/keying_tests.cpp \
 	src/tests/keysyms_tests/keysyms_tests.cpp \
+	src/tests/labeling_tests/labeling_tests.cpp \
 	src/tests/lamps_tests/lamps_tests.cpp \
 	src/tests/lampshades_tests/lampshades_tests.cpp \
 	src/tests/landing_tests/landing_tests.cpp \
@@ -3918,6 +3919,7 @@ HEADERS = \
 	src/tests/keyed_tests/keyed_tests.h \
 	src/tests/keying_tests/keying_tests.h \
 	src/tests/keysyms_tests/keysyms_tests.h \
+	src/tests/labeling_tests/labeling_tests.h \
 	src/tests/lamps_tests/lamps_tests.h \
 	src/tests/lampshades_tests/lampshades_tests.h \
 	src/tests/landing_tests/landing_tests.h \

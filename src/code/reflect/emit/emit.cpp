@@ -1,5 +1,6 @@
 #include "code/reflect/emit/emit.h"
 #include "stock/codecs/hashing/hashing.h"
+#include "stock/formats/json/json.h"
 
 void code::emit_module ( const model& of, stock::writer& out ) {
 
@@ -217,6 +218,32 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 
 		if ( !field.step.empty ( ) )
 			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].step = static_cast < float > ( " ).add ( field.step ).add ( " );\n" );
+
+		if ( !field.least.empty ( ) ) {
+
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].least = static_cast < double > ( " ).add ( field.least ).add ( " );\n" );
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].most = static_cast < double > ( " ).add ( field.most ).add ( " );\n" );
+
+		}
+
+		if ( !field.unit.empty ( ) ) {
+
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].unit = " );
+			stock::json_escape ( out, field.unit.get ( ), field.unit.size ( ) );
+			out.add ( ";\n" );
+
+		}
+
+		if ( !field.tip.empty ( ) ) {
+
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].tip = " );
+			stock::json_escape ( out, field.tip.get ( ), field.tip.size ( ) );
+			out.add ( ";\n" );
+
+		}
+
+		if ( field.hidden )
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].hidden = true;\n" );
 
 	}
 

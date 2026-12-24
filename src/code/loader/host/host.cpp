@@ -218,6 +218,11 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 		made.item = static_cast < world::field_kind > ( field.item );
 		made.item_record = field.item_record;
 		made.keyed = field.keyed;
+		made.least = field.least;
+		made.most = field.most;
+		made.unit = stock::text ( field.unit ? field.unit : "" );
+		made.tip = stock::text ( field.tip ? field.tip : "" );
+		made.hidden = field.hidden;
 		module_choices ( field.choices, made.names );
 		made.color = made.kind == world::field_kind::RECORD && made.record == host->in->types.vector4 && world::field_names_color ( field.name );
 		made.asset = made.kind == world::field_kind::TEXT || made.kind == world::field_kind::ASSET ? world::field_names_asset ( field.name ) : TYPES_ASSET_NONE;
@@ -250,6 +255,16 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 			kept.was = record.was;
 			kept.version = record.version;
 			kept.upgrade = record.upgrade;
+
+			for ( int32_t i = 0; i < kept.fields.count ( ); i++ ) {
+
+				kept.fields [ i ].least = record.fields [ i ].least;
+				kept.fields [ i ].most = record.fields [ i ].most;
+				kept.fields [ i ].unit = record.fields [ i ].unit;
+				kept.fields [ i ].tip = record.fields [ i ].tip;
+				kept.fields [ i ].hidden = record.fields [ i ].hidden;
+
+			}
 
 			module_told ( host->in->types, *info, known );
 

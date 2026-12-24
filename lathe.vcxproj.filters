@@ -5302,6 +5302,9 @@
     <Filter Include="src\tests\keysyms_tests">
       <UniqueIdentifier>{96980E0E-785E-6391-1003-CA6C7860EE41}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\labeling_tests">
+      <UniqueIdentifier>{EDB41270-7089-B664-6F1F-44DAA6FDD0D4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\lamps_tests">
       <UniqueIdentifier>{5CF85B7E-8C82-2BF1-0C30-D1F2FD0B081A}</UniqueIdentifier>
     </Filter>
@@ -12008,6 +12011,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp">
       <Filter>src\tests\keysyms_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\labeling_tests\labeling_tests.cpp">
+      <Filter>src\tests\labeling_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\lamps_tests\lamps_tests.cpp">
       <Filter>src\tests\lamps_tests</Filter>
@@ -18877,6 +18883,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h">
       <Filter>src\tests\keysyms_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\labeling_tests\labeling_tests.h">
+      <Filter>src\tests\labeling_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\lamps_tests\lamps_tests.h">
       <Filter>src\tests\lamps_tests</Filter>

@@ -195,7 +195,7 @@ void workshop::views_items_head ( shell& made, const world::world& in, world::en
 
 	gui::grow ( ui, title, 1.0f );
 	gui::keep_start ( ui, title );
-	gui::tip ( ui, title, field.tip );
+	gui::tip ( ui, title, field.tip.get ( ) );
 	gui::end ( ui );
 
 	if ( ui.pointer.down && !ui.was_down && ui.nodes [ name ].hovered && count > 0 ) {

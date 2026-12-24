@@ -857,7 +857,7 @@ bool workshop::views_cels_key ( shell& made, const world::world& in, world::enti
 	gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
 	gui::keep_start ( ui, name );
 	ui.nodes [ name ].inset = PAINT_ARROW + made.look.space_small;
-	gui::tip ( ui, name, field.tip );
+	gui::tip ( ui, name, field.tip.get ( ) );
 
 	int32_t place = ui.nodes.count ( );
 

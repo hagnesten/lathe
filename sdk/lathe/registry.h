@@ -28,6 +28,11 @@ namespace lathe {
 		field_kind item = field_kind::BUFFER;
 		int32_t item_record = -1;
 		bool keyed = false;
+		double least = 0.0;
+		double most = 0.0;
+		const char* unit = "";
+		const char* tip = "";
+		bool hidden = false;
 
 	};
 

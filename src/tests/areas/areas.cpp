@@ -217,6 +217,7 @@
 #include "tests/keyed_tests/keyed_tests.h"
 #include "tests/keying_tests/keying_tests.h"
 #include "tests/keysyms_tests/keysyms_tests.h"
+#include "tests/labeling_tests/labeling_tests.h"
 #include "tests/lamps_tests/lamps_tests.h"
 #include "tests/lampshades_tests/lampshades_tests.h"
 #include "tests/landing_tests/landing_tests.h"
@@ -773,6 +774,7 @@ void tests::areas_add ( suite& into ) {
 	keyed_tests ( into );
 	keying_tests ( into );
 	keysyms_tests ( into );
+	labeling_tests ( into );
 	lamps_tests ( into );
 	lampshades_tests ( into );
 	landing_tests ( into );

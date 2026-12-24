@@ -290,6 +290,36 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 				if ( attribute.name == "was" && !attribute.arguments.empty ( ) )
 					field.was = attribute.arguments [ 0 ].name;
 
+				if ( attribute.name == "hidden" )
+					field.hidden = true;
+
+				if ( attribute.name == "unit" || attribute.name == "tip" ) {
+
+					if ( attribute.arguments.count ( ) == 1 && !attribute.arguments [ 0 ].name.empty ( ) && attribute.arguments [ 0 ].values.empty ( ) )
+						( attribute.name == "tip" ? field.tip : field.unit ) = attribute.arguments [ 0 ].name;
+					else
+						fail ( one.file, attribute.line, attribute.column, attribute.name == "tip" ? "lathe::tip takes one text, on " : "lathe::unit takes one text such as \"m\", on ", member.name.get ( ), nullptr );
+
+				}
+
+				if ( attribute.name == "range" ) {
+
+					double least = 0.0;
+					double most = 0.0;
+
+					if ( attribute.arguments.count ( ) == 2 && stock::scan_real ( attribute.arguments [ 0 ].name.get ( ), attribute.arguments [ 0 ].name.size ( ), least ).fine && stock::scan_real ( attribute.arguments [ 1 ].name.get ( ), attribute.arguments [ 1 ].name.size ( ), most ).fine && least < most ) {
+
+						field.least = attribute.arguments [ 0 ].name;
+						field.most = attribute.arguments [ 1 ].name;
+
+					} else {
+
+						fail ( one.file, attribute.line, attribute.column, "lathe::range takes two numbers, the smaller one first, on ", member.name.get ( ), nullptr );
+
+					}
+
+				}
+
 				if ( attribute.name == "replicated" ) {
 
 					field.replicate = 1;

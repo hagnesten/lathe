@@ -463,7 +463,7 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 	gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
 	gui::keep_start ( ui, name );
 	ui.nodes [ name ].inset = PAINT_ARROW + made.look.space_small;
-	gui::tip ( ui, name, field.tip );
+	gui::tip ( ui, name, field.tip.get ( ) );
 
 	inspector_value value;
 	bool live = views_inspector_live ( made, in, type );
@@ -851,6 +851,9 @@ bool workshop::views_field_wanted ( const world::type_record& record, const worl
 
 	uint32_t kind = 0;
 
+	if ( field.hidden )
+		return false;
+
 	if ( field.shown_for == 0 )
 		return true;
 
@@ -1119,6 +1122,7 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, const wor
 	bool listed = field.kind != world::field_kind::RECORD && field.count > 2;
 	const char* names [ 4 ] = { listed ? "1" : "x", listed ? "2" : "y", listed ? "3" : "z", listed ? "4" : "w" };
 	double values [ INSPECTOR_PARTS_MOST ] = { };
+	double step = whole ? 1.0 : field.most > field.least ? stock::min ( ( field.most - field.least ) / INSPECTOR_RANGE_STEPS, 1.0 ) : INSPECTOR_STEP;
 
 	for ( int32_t i = 0; i < parts.count ( ) && i < INSPECTOR_PARTS_MOST; i++ )
 		gui::number_read ( parts [ i ], values [ i ] );
@@ -1150,7 +1154,7 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, const wor
 			gui::label ( ui, names [ i ], gui::tone::TEXT_DIM, i );
 
 		int32_t place = ui.nodes.count ( );
-		int32_t done = gui::number ( ui, part_key.get ( ), mixed && mixed [ i ] ? INSPECTOR_MIXED : parts [ i ].get ( ), values [ i ], whole ? 1.0 : INSPECTOR_STEP, changed, i );
+		int32_t done = gui::number ( ui, part_key.get ( ), mixed && mixed [ i ] ? INSPECTOR_MIXED : parts [ i ].get ( ), values [ i ], step, changed, i );
 
 		gui::grow ( ui, place, 1.0f );
 		gui::end ( ui );
@@ -1209,6 +1213,9 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, const wor
 		views_inspector_apply ( made, line, done == NUMBER_DRAGGING ? PICKER_DRAGGING : PICKER_DONE, pending );
 
 	}
+
+	if ( !field.unit.empty ( ) )
+		gui::label ( ui, field.unit.get ( ), gui::tone::TEXT_DIM );
 
 }
 

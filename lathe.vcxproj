@@ -1580,6 +1580,7 @@
     <ClCompile Include="src\tests\keyed_tests\keyed_tests.cpp" />
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp" />
     <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp" />
+    <ClCompile Include="src\tests\labeling_tests\labeling_tests.cpp" />
     <ClCompile Include="src\tests\lamps_tests\lamps_tests.cpp" />
     <ClCompile Include="src\tests\lampshades_tests\lampshades_tests.cpp" />
     <ClCompile Include="src\tests\landing_tests\landing_tests.cpp" />
@@ -3871,6 +3872,7 @@
     <ClInclude Include="src\tests\keyed_tests\keyed_tests.h" />
     <ClInclude Include="src\tests\keying_tests\keying_tests.h" />
     <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h" />
+    <ClInclude Include="src\tests\labeling_tests\labeling_tests.h" />
     <ClInclude Include="src\tests\lamps_tests\lamps_tests.h" />
     <ClInclude Include="src\tests\lampshades_tests\lampshades_tests.h" />
     <ClInclude Include="src\tests\landing_tests\landing_tests.h" />

@@ -495,7 +495,7 @@ void world::types_add_row ( type_registry& registry, const type_row& row ) {
 		made.step = field.options.step;
 		made.least = field.options.least;
 		made.most = field.options.most;
-		made.tip = field.options.tip;
+		made.tip = stock::text ( field.options.tip );
 		made.shown_for = field.options.shown_for;
 		made.boxes = field.options.boxes;
 

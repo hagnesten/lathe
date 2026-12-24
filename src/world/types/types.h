@@ -190,7 +190,9 @@ namespace world {
 		double least = 0.0;
 		double most = 0.0;
 		stock::text words;
-		const char* tip = "";
+		stock::text unit;
+		stock::text tip;
+		bool hidden = false;
 		uint32_t shown_for = 0;
 		int32_t boxes = 0;
 
