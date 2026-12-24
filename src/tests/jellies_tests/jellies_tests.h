@@ -25,6 +25,8 @@ namespace tests {
 
 	void jellies_go_where_they_are_put_and_pinned ( check& report );
 
+	void jellies_gain_no_energy_from_being_crushed ( check& report );
+
 	void jellies_give_the_same_bits_however_they_run ( check& report );
 
 	void jellies_are_drawn_with_sharp_edges ( check& report );

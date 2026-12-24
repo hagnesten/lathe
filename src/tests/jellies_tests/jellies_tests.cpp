@@ -9,6 +9,7 @@
 #include "play/drape_looks/drape_looks.h"
 #include "workshop/actions/actions.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/cells/cells.h"
 #include "world/snapshots/snapshots.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -239,6 +240,70 @@ void tests::jellies_go_where_they_are_put_and_pinned ( check& report ) {
 
 }
 
+void tests::jellies_gain_no_energy_from_being_crushed ( check& report ) {
+
+	const float weights [ 3 ] = { 10.0f, 64.0f, 1000.0f };
+
+	for ( float rate = 480.0f; rate < 4000.0f; rate *= 4.0f )
+		for ( float weight : weights ) {
+
+			draping_bench bench;
+			world::world& game = bench.bodies.game;
+			lathe::soft_body_3d how;
+			lathe::rigid_body_3d heavy;
+			stock::list < stock::vector3 > before;
+			float start = weight * 9.81f * 3.0f + how.mass * 9.81f * 0.52f;
+			float most = 0.0f;
+
+			how.rate = rate;
+			bodies_bench_start ( bench.bodies );
+			surfaces_slab ( game, 0.0, -0.5, 0.0, 20.0f, 1.0f, 20.0f );
+
+			world::entity ball = jellies_add ( game, { 0.0, 0.52, 0.0 }, how );
+			world::entity box = bodies_solid ( game, 0.1, 3.0, 0.0, TYPES_COLLIDER_BOX, true );
+
+			heavy.mass = weight;
+			bodies_size ( game, box, 0.5f, 0.5f, 0.5f );
+			surfaces_give ( game, box, game.types.rigid_body_3d, &heavy, sizeof ( heavy ) );
+
+			for ( int32_t tick = 0; tick < 90; tick++ ) {
+
+				bodies_run ( bench.bodies, 1 );
+
+				stock::list < stock::vector3 > points = draping_points ( game, ball );
+				lathe::rigid_body_3d now;
+				float sum = 0.0f;
+				float high = 0.0f;
+
+				world::cells_read ( game, box, game.types.rigid_body_3d, now );
+
+				float y = static_cast < float > ( play::drawing_place ( game, box ).position.y );
+
+				for ( int32_t i = 0; i < before.count ( ); i++ ) {
+
+					float one = stock::length ( points [ i ] - before [ i ] ) * 60.0f;
+
+					sum += one * one / static_cast < float > ( before.count ( ) );
+					high += points [ i ].y / static_cast < float > ( before.count ( ) );
+
+				}
+
+				float moving = 0.5f * how.mass * sum;
+				float box_moving = 0.5f * weight * ( now.velocity.x * now.velocity.x + now.velocity.y * now.velocity.y + now.velocity.z * now.velocity.z );
+				float whole = moving + how.mass * 9.81f * high + box_moving + weight * 9.81f * y;
+
+				if ( before.count ( ) )
+					most = stock::max ( most, whole );
+
+				before = points;
+
+			}
+
+			report.expect ( most < start * 1.01f, stock::writer ( ).add ( "rate " ).fixed ( rate, 0 ).add ( " box " ).fixed ( weight, 0 ).add ( " kg: the fall gives " ).fixed ( start, 0 ).add ( " J and at most " ).fixed ( most, 0 ).add ( " J are there" ).get ( ) );
+
+		}
+
+}
 void tests::jellies_give_the_same_bits_however_they_run ( check& report ) {
 
 	draping_bench bench;
@@ -349,6 +414,7 @@ void tests::jellies_tests ( suite& into ) {
 	into.add ( "jellies_float_as_deep_as_they_weigh", jellies_float_as_deep_as_they_weigh );
 	into.add ( "jellies_push_and_carry_bodies", jellies_push_and_carry_bodies );
 	into.add ( "jellies_go_where_they_are_put_and_pinned", jellies_go_where_they_are_put_and_pinned );
+	into.add ( "jellies_gain_no_energy_from_being_crushed", jellies_gain_no_energy_from_being_crushed );
 	into.add ( "jellies_give_the_same_bits_however_they_run", jellies_give_the_same_bits_however_they_run );
 	into.add ( "jellies_are_drawn_with_sharp_edges", jellies_are_drawn_with_sharp_edges );
 	into.add ( "jellies_are_made_by_an_action", jellies_are_made_by_an_action );
