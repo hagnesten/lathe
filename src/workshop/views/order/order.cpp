@@ -3,6 +3,7 @@
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/floating/floating.h"
+#include "gui/widgets/fold/fold.h"
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "os/time/clock/clock.h"
@@ -50,18 +51,11 @@ void workshop::views_order ( shell& made ) {
 	gui::end ( ui );
 
 	stock::text filter = ui.nodes [ search ].focused ? ui.editing : sheet.search;
-	int32_t head = gui::row ( ui, "order head", made.look.space, made.look.space_small );
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
+	bool wide = !before || before->width >= ORDER_TRACK_LEAST;
 	bool started = ui.pointer.down && !ui.was_down;
 
-	gui::size ( ui, gui::label ( ui, "Step", gui::tone::TEXT_DIM ), ORDER_STEP_WIDTH, 0.0f );
-	gui::size ( ui, gui::label ( ui, "System", gui::tone::TEXT_DIM ), ORDER_NAME_WIDTH, 0.0f );
-
-	int32_t waits = gui::label ( ui, "Waits for", gui::tone::TEXT_DIM );
-
-	gui::grow ( ui, waits, 1.0f );
-	ui.nodes [ waits ].cut_end = true;
-	gui::end ( ui );
-	ui.nodes [ head ].want_height = made.look.control_height;
+	views_order_head ( made, wide );
 
 	int32_t list = gui::scroller ( ui, "order rows", 0.0f );
 	int32_t shown = 0;
@@ -70,27 +64,23 @@ void workshop::views_order ( shell& made ) {
 
 	for ( int32_t p = 0; p < SCHEDULE_PHASES; p++ ) {
 
+		int32_t steps = views_order_steps ( sheet.rows [ p ] );
+		bool open = !filter.empty ( ) || ( sheet.folded & 1u << p ) == 0;
 		bool named = false;
 
-		for ( const world::order_row& one : sheet.rows [ p ] ) {
+		for ( int32_t i = 0; i < sheet.rows [ p ].count ( ); i++ ) {
 
-			if ( !filter.empty ( ) && !stock::contains_folded ( sheet.known.systems [ one.system ].name.get ( ), filter.get ( ) ) )
+			if ( !filter.empty ( ) && !stock::contains_folded ( sheet.known.systems [ sheet.rows [ p ] [ i ].system ].name.get ( ), filter.get ( ) ) )
 				continue;
 
-			if ( !named ) {
+			if ( !named )
+				views_order_phase ( made, p, steps, open );
 
-				int32_t title = gui::row ( ui, "order phase", made.look.space, made.look.space_small, p );
-
-				gui::align ( ui, title, gui::node_align::CENTER );
-				ui.nodes [ title ].want_height = made.look.control_height;
-				gui::label ( ui, world::phase_name ( static_cast < world::phase > ( p ) ), gui::tone::TEXT_DIM );
-				gui::end ( ui );
-				named = true;
-
-			}
-
-			views_order_row ( made, one, started );
+			named = true;
 			shown++;
+
+			if ( open )
+				views_order_row ( made, p, i, steps, wide, started );
 
 		}
 
@@ -130,26 +120,141 @@ void workshop::views_order_read ( shell& made, int64_t now ) {
 	for ( const world::type_record& one : in->types.types )
 		sheet.types.push ( one.name );
 
-	for ( int32_t p = 0; p < SCHEDULE_PHASES; p++ )
+	for ( int32_t p = 0; p < SCHEDULE_PHASES; p++ ) {
+
 		world::ordering_read ( sheet.known, *in, static_cast < world::phase > ( p ), sheet.rows [ p ] );
+		views_order_direct ( sheet.known, sheet.rows [ p ], sheet.after [ p ] );
+
+	}
 
 }
 
-void workshop::views_order_row ( shell& made, const world::order_row& one, bool started ) {
+void workshop::views_order_direct ( const world::schedule& known, const stock::list < world::order_row >& rows, stock::list < stock::text >& out ) {
+
+	stock::list < int32_t > places;
+
+	out.clear ( );
+	places.fill ( known.systems.count ( ), -1 );
+
+	for ( int32_t i = 0; i < rows.count ( ); i++ )
+		places [ rows [ i ].system ] = i;
+
+	for ( const world::order_row& one : rows ) {
+
+		stock::list < uint8_t > through;
+		stock::writer words;
+		int32_t last = -1;
+
+		through.fill ( known.systems.count ( ), 0 );
+
+		for ( const world::order_wait& wait : one.waits )
+			if ( places [ wait.on ] >= 0 )
+				for ( const world::order_wait& further : rows [ places [ wait.on ] ].waits )
+					through [ further.on ] = 1;
+
+		for ( const world::order_wait& wait : one.waits ) {
+
+			if ( wait.on == last || through [ wait.on ] )
+				continue;
+
+			words.add ( last >= 0 ? ", " : "" ).add ( known.systems [ wait.on ].name );
+			last = wait.on;
+
+		}
+
+		out.push ( words.take ( ) );
+
+	}
+
+}
+
+void workshop::views_order_head ( shell& made, bool wide ) {
+
+	gui::context& ui = made.ui;
+	int32_t head = gui::row ( ui, "order head", made.look.space, made.look.space_small );
+
+	gui::align ( ui, head, gui::node_align::CENTER );
+	ui.nodes [ head ].want_height = made.look.control_height;
+	gui::size ( ui, gui::label ( ui, "System", gui::tone::TEXT_DIM ), ORDER_ICON + made.look.space + ORDER_NAME_WIDTH, 0.0f );
+
+	if ( wide )
+		gui::size ( ui, gui::label ( ui, "When it runs", gui::tone::TEXT_DIM ), ORDER_TRACK_WIDTH, 0.0f );
+
+	int32_t after = gui::label ( ui, "Starts after", gui::tone::TEXT_DIM );
+
+	gui::grow ( ui, after, 1.0f );
+	ui.nodes [ after ].cut_end = true;
+	gui::end ( ui );
+
+	int32_t rule = gui::row ( ui, "order rule" );
+
+	gui::size ( ui, rule, 0.0f, 1.0f );
+	ui.nodes [ rule ].fill = gui::tone::BORDER;
+	gui::end ( ui );
+
+}
+
+void workshop::views_order_phase ( shell& made, int32_t phase, int32_t steps, bool open ) {
+
+	const char* titles [ SCHEDULE_PHASES ] = { "Input", "Before tick", "Tick", "After tick", "Frame", "Draw", "Before swap", "After swap" };
+	const char* told [ SCHEDULE_PHASES ] = { "Reads what the players press", "Ahead of the rules", "The rules of the game", "Once the rules are done", "Once for every picture", "Puts the picture together", "In the old code, before new code takes over", "In the new code, once it has taken over" };
+	int32_t count = made.order.rows [ phase ].count ( );
+	stock::writer total;
+
+	total.number ( count ).add ( count == 1 ? " system in " : " systems in " ).number ( steps ).add ( steps == 1 ? " step" : " steps" );
+
+	if ( gui::fold ( made.ui, "order phase", titles [ phase ], told [ phase ], total.get ( ), open, phase ) )
+		made.order.folded ^= 1u << phase;
+
+}
+
+void workshop::views_order_track ( shell& made, int32_t step, int32_t steps, gui::tone fill ) {
+
+	gui::context& ui = made.ui;
+	int32_t track = gui::row ( ui, "order track" );
+
+	gui::size ( ui, track, ORDER_TRACK_WIDTH, ORDER_BAR );
+	ui.nodes [ track ].fill = gui::tone::CONTROL;
+	ui.nodes [ track ].radius = ORDER_BAR_RADIUS;
+
+	if ( step > 0 )
+		gui::space ( ui, "earlier", static_cast < float > ( step ) );
+
+	int32_t bar = gui::row ( ui, "order bar" );
+
+	gui::grow ( ui, bar, 1.0f );
+	ui.nodes [ bar ].fill = fill;
+	ui.nodes [ bar ].radius = ORDER_BAR_RADIUS;
+	gui::end ( ui );
+
+	if ( step + 1 < steps )
+		gui::space ( ui, "later", static_cast < float > ( steps - step - 1 ) );
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_order_row ( shell& made, int32_t phase, int32_t at, int32_t steps, bool wide, bool started ) {
 
 	gui::context& ui = made.ui;
 	order_sheet& sheet = made.order;
-	const stock::text& name = sheet.known.systems [ one.system ].name;
+	const world::order_row& one = sheet.rows [ phase ] [ at ];
+	const world::system_record& system = sheet.known.systems [ one.system ];
+	const stock::text& name = system.name;
+	const stock::text& after = sheet.after [ phase ] [ at ];
+	bool own = system.module != 0;
 	bool picked = sheet.picked == name;
 	int32_t row = gui::row ( ui, name.get ( ), made.look.space, made.look.space_small );
 	bool hovered = ui.nodes [ row ].hovered;
-	stock::text after = views_order_after ( sheet, one );
 
 	gui::align ( ui, row, gui::node_align::CENTER );
 	ui.nodes [ row ].radius = made.look.radius;
 	ui.nodes [ row ].fill = picked ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 	ui.nodes [ row ].want_height = made.look.control_height;
-	gui::size ( ui, gui::label ( ui, stock::writer ( ).number ( one.step + 1 ).take ( ).get ( ), gui::tone::TEXT_DIM ), ORDER_STEP_WIDTH, 0.0f );
+
+	int32_t mark = gui::icon ( ui, "owner", own ? gui::glyph::CODE : gui::glyph::SETTINGS, ORDER_ICON, own ? gui::tone::ACCENT : gui::tone::TEXT_DIM );
+
+	gui::tip ( ui, mark, own ? "The game's own" : "Part of Lathe" );
 
 	int32_t called = gui::label ( ui, name.get ( ), gui::tone::TEXT );
 
@@ -157,7 +262,10 @@ void workshop::views_order_row ( shell& made, const world::order_row& one, bool 
 	ui.nodes [ called ].cut_end = true;
 	gui::tip ( ui, called, name.get ( ) );
 
-	int32_t words = gui::label ( ui, after.empty ( ) ? "Nothing" : after.get ( ), after.empty ( ) ? gui::tone::TEXT_DIM : gui::tone::TEXT );
+	if ( wide )
+		views_order_track ( made, one.step, steps, own ? gui::tone::ACCENT : gui::tone::TEXT_DIM );
+
+	int32_t words = gui::label ( ui, after.empty ( ) ? "Runs first" : after.get ( ), gui::tone::TEXT_DIM );
 
 	gui::grow ( ui, words, 1.0f );
 	ui.nodes [ words ].cut_end = true;
@@ -181,7 +289,8 @@ void workshop::views_order_wait ( shell& made, const world::order_wait& one, int
 
 	gui::align ( ui, row, gui::node_align::CENTER );
 	ui.nodes [ row ].want_height = made.look.control_height;
-	gui::size ( ui, gui::label ( ui, "", gui::tone::TEXT_DIM ), ORDER_STEP_WIDTH, 0.0f );
+	ui.nodes [ row ].inset = ORDER_ICON + made.look.space + made.look.space_small;
+	gui::icon ( ui, "waits", gui::glyph::LINK, ORDER_ICON, gui::tone::TEXT_DIM );
 
 	int32_t called = gui::label ( ui, made.order.known.systems [ one.on ].name.get ( ), gui::tone::TEXT_DIM );
 
@@ -197,25 +306,6 @@ void workshop::views_order_wait ( shell& made, const world::order_wait& one, int
 
 }
 
-stock::text workshop::views_order_after ( const order_sheet& sheet, const world::order_row& one ) {
-
-	stock::writer out;
-	int32_t last = -1;
-
-	for ( const world::order_wait& wait : one.waits ) {
-
-		if ( wait.on == last )
-			continue;
-
-		out.add ( last >= 0 ? ", " : "" ).add ( sheet.known.systems [ wait.on ].name );
-		last = wait.on;
-
-	}
-
-	return out.take ( );
-
-}
-
 stock::text workshop::views_order_reason ( const order_sheet& sheet, const world::order_wait& one ) {
 
 	stock::writer out;
@@ -227,6 +317,17 @@ stock::text workshop::views_order_reason ( const order_sheet& sheet, const world
 			out.add ( i == 0 ? ": " : ", " ).add ( sheet.types [ one.types [ i ] ] );
 
 	return out.take ( );
+
+}
+
+int32_t workshop::views_order_steps ( const stock::list < world::order_row >& rows ) {
+
+	int32_t steps = 0;
+
+	for ( const world::order_row& one : rows )
+		steps = stock::max ( steps, one.step + 1 );
+
+	return steps;
 
 }
 

@@ -347,7 +347,7 @@ A name in code counts when it is in quotes, as a path or as the name of a sound 
 
 ![The Window menu open over the scene view, every entry an action](../media/menus.png)
 
-The menu bar is made from the actions: each action's menu place, such as `Entity/Destroy`, puts it in that menu, in the order File, Edit, Entity, Component, Play, Game, Git, Profile, Window, then any others; File also lists the recent projects. An entry shows the action's title and shortcut and is dim when the action cannot run now, because nothing is selected, the game is not playing, or there is no project. An argument that takes an entity gets the selected one. An action whose one open argument is a choice gets an entry for each choice, so Window lists Show view and Close view for every view. An action that needs more, such as `view_move` or `play_hold`, ends in three dots: it shows the console with the command written in its command line, to finish and run.
+The menu bar is made from the actions: each action's menu place, such as `Entity/Destroy`, puts it in that menu, in the order File, Edit, Entity, Component, Play, Game, Git, Profile, Window, then any others; File also lists the recent projects. An entry shows the action's title and shortcut and is dim when the action cannot run now, because nothing is selected, the game is not playing, or there is no project. An argument that takes an entity gets the selected one. An action whose one open argument is a choice gets an entry for each choice, such as the themes under Window. Window also lists every view by its name, the open ones marked, and picking one shows it. An action that needs more, such as `view_move` or `play_hold`, ends in three dots: it shows the console with the command written in its command line, to finish and run.
 
 Pressing a title opens its menu and pressing it again closes it; while one is open, moving over another title opens that one. A press anywhere outside the menu, or Escape, closes it. The open menu holds the pointer, so nothing under it is hovered or clicked. The picture above is `lathe --editor --project <samples>/glean/project/glean.lathe --menu Window --shot docs/media/menus.png --size 1920x1080 --reference`.
 
@@ -384,7 +384,7 @@ The views (`src/workshop/docking`) are arranged as a tree: each split holds two 
 | Drag a tab | Takes its view out of its group; while it is dragged the view's name follows the pointer and the place it would go is marked in a see-through accent. Over another group's tabs or middle it joins them as a tab; near one of its four edges it splits that group, the view taking that side at 320 pixels. A group left empty goes away with its split. Letting go runs `view_move`, so the console shows it |
 | Click the cross on the shown tab, or middle click any tab | Closes its view |
 | Right click a tab | A menu that closes it, closes the group's other tabs, or opens a view beside it |
-| Click the plus after the tabs | Lists every view with its icon, the open ones marked. Picking one shows it, in this group when it was closed. Window > Show view lists them too |
+| Click the plus after the tabs | Lists every view with its icon, the open ones marked. Picking one shows it, in this group when it was closed. The Window menu lists them too |
 | Drag the gap between two groups | Sizes them, with the pointer shown as a resize arrow over the gap |
 
 Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the workspaces can be run from the console or an agent. They need the editor's window. Ctrl+Z takes back the last change to the panels, whether one was moved, opened, closed or resized, and Ctrl+Y does it again. Scene edits and panel changes are undone in the order they were made, and dragging a divider is one step.
@@ -421,7 +421,7 @@ The editor saves its arrangement to `workspaces/last.workspace` half a second af
 
 ![The Shortcuts view beside the scene view: every action with its keys in a field](../media/shortcuts.png)
 
-Each action is registered with its own shortcut, and any can be changed. Window and Show view Shortcuts, or `view_show view=shortcuts`, opens the Shortcuts view (`src/workshop/views/shortcuts`): every action by title, its name and description in a tip, and its keys, or "none". The Search field keeps the actions whose title, name or keys hold what is typed, whatever its case.
+Each action is registered with its own shortcut, and any can be changed. Window > Shortcuts, or `view_show view=shortcuts`, opens the Shortcuts view (`src/workshop/views/shortcuts`): every action under the menu it is in, with its title, what it does and its keys, or "none". The bar of each menu says how many of its actions have keys, and a click on it folds them away; a search opens every menu that has a match. The Search field keeps the actions whose title, name or keys hold what is typed, whatever its case.
 
 | Do | Does |
 | --- | --- |
@@ -570,7 +570,7 @@ A double click on a `.csv` or `.tsv` file in the Content view, or the name of an
 
 ![The Presets view beside the inspector: two Light 3D presets, Warm fire marked Default, and a Mesh 3D preset, each with apply, default and delete buttons](../media/presets.png)
 
-A preset is a component's values kept under a name, to give other entities the same values or to start new components from (`src/workshop/presetting`). The Presets view (`view_show view=presets`, opened beside the inspector) has a choice of the selected entity's components, a name field and Save preset, then the project's presets under their components, each with Apply to the selected entities, Default and Delete. Applying sets the component on every selected entity, adding it where it is missing, as one step. With a default, Add component and `component_add` start the component from the preset in the same step; without one it starts from the type's own defaults.
+A preset is a component's values kept under a name, to give other entities the same values or to start new components from (`src/workshop/presetting`). The Presets view (`view_show view=presets`, opened beside the inspector) has a choice of the selected entity's components, a name field and Save preset, then the project's presets under a bar for each component, which folds them away, each with Apply to the selected entities, Default and Delete. Applying sets the component on every selected entity, adding it where it is missing, as one step. With a default, Add component and `component_add` start the component from the preset in the same step; without one it starts from the type's own defaults.
 
 | Action | Does |
 | --- | --- |
@@ -676,7 +676,7 @@ The 2D and 3D buttons at the top left of the scene view switch it between the fl
 | Click | Selects the nearest solid, camera or light under the pointer, by its box; a click on nothing clears the selection |
 | Drag an entity | Moves it along the ground at its own height, keeping where it was grabbed; one "Move entity" step. Ctrl snaps to half units |
 
-The list beside the tools (`scene_show`, Window > Show in the Scene view) shows one part of how the scene is drawn instead of the lit picture:
+The list beside the tools (`scene_show`) shows one part of how the scene is drawn instead of the lit picture:
 
 | Part | Shows |
 | --- | --- |
@@ -1079,7 +1079,7 @@ A change that cannot be made (an unknown entity, type or field, a value of the w
 
 ### The History view
 
-The History view (`src/workshop/views/history`, Window > Show view: History) lists what has been done to the scene: the scene as it was opened, then every step with its number, title and who did it (an editor user, an MCP client or a command). The current step is marked, steps that were undone are dimmed with a redo mark until something new replaces them, and the step the scene on disk matches carries the save mark. A click on any row undoes or redoes as many steps as it takes to get there, through `edit_history`, so it is one action in the log. It refuses while the game plays.
+The History view (`src/workshop/views/history`, Window > History) lists what has been done to the scene: the scene as it was opened, then every step with its number, title and who did it (an editor user, an MCP client or a command). The current step is marked, steps that were undone are dimmed with a redo mark until something new replaces them, and the step the scene on disk matches carries the save mark. A click on any row undoes or redoes as many steps as it takes to get there, through `edit_history`, so it is one action in the log. It refuses while the game plays.
 
 | Action | Does |
 | --- | --- |
@@ -1090,7 +1090,7 @@ The History view (`src/workshop/views/history`, Window > Show view: History) lis
 
 ![The States view under the scene: two saved states of the campfire, the first being compared, and the flames' rate shown as 90 in the state and 160 now](../media/states.png)
 
-The history ends when the editor closes; a saved state lasts. A state is the open scene kept as it is under a name (`src/workshop/shelving`), to compare with or go back to later. The States view (`view_show view=states`, Window > Show view: States) has a field for a new state's name and Save state, then the scene's states, newest first, each with Compare, Restore and Delete.
+The history ends when the editor closes; a saved state lasts. A state is the open scene kept as it is under a name (`src/workshop/shelving`), to compare with or go back to later. The States view (`view_show view=states`, Window > States) has a field for a new state's name and Save state, then the scene's states, newest first, each with Compare, Restore and Delete.
 
 Compare lists what differs between the state and the scene now (`src/workshop/comparing`): entities added or removed whole, and for each component that changed, added or removed, only the lines that differ, the state's on the left and the scene's on the right, with the full lines in a tip. A top entity moved in the Hierarchy is listed as Place, with what it came after then and now; the ones that only made room are not. The list follows every change, undo and redo until Stop comparing. Restore puts the scene back as the state was in one step that undoes: entities made again with their own ids, changed and destroyed, children before their parents. With `components`, only those components are put back, on the entities in both.
 

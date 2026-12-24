@@ -5,6 +5,7 @@
 #include "gui/widgets/keys/keys.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/widgets/floating/floating.h"
+#include "gui/widgets/fold/fold.h"
 #include "gui/widgets/icon/icon.h"
 #include "stock/strings/writer/writer.h"
 
@@ -47,45 +48,114 @@ void workshop::views_shortcuts ( shell& made ) {
 
 	stock::text filter = ui.nodes [ search ].focused ? ui.editing : made.shortcuts_search;
 
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
+	bool wide = !before || before->width >= SHORTCUTS_WIDE;
+	stock::list < stock::text > menus;
+
+	shell_menu_names ( made, menus );
+	menus.push ( stock::text ( ) );
 	gui::scroller ( ui, "rows", made.look.space_small );
 
-	for ( int32_t i = 0; made.registry && i < made.registry->actions.count ( ); i++ ) {
-
-		const action_definition& one = made.registry->actions [ i ];
-		stock::writer haystack;
-
-		haystack.add ( one.title ).letter ( ' ' ).add ( one.name ).letter ( ' ' ).add ( one.shortcut );
-
-		if ( !stock::contains_folded ( haystack.get ( ), filter.get ( ) ) )
-			continue;
-
-		int32_t row = gui::row ( ui, one.name.get ( ), made.look.space );
-		int32_t title = gui::label ( ui, one.title.get ( ), &one == picked ? gui::tone::ACCENT : gui::tone::TEXT, i );
-		stock::text pressed;
-
-		gui::align ( ui, row, gui::node_align::CENTER );
-		gui::grow ( ui, title, 1.0f );
-		gui::keep_start ( ui, title );
-		gui::tip ( ui, title, stock::writer ( ).add ( one.name ).add ( ": " ).add ( one.description ).take ( ).get ( ) );
-
-		int32_t field = ui.nodes.count ( );
-
-		if ( gui::keys_field ( ui, "keys", one.shortcut.get ( ), pressed, i ) && !( pressed == one.shortcut ) )
-			pending = action_line ( "shortcut_set" ).text ( "action", one.name ).text ( "keys", pressed ).take ( );
-
-		if ( ui.nodes [ field ].focused )
-			made.shortcut_picked = one.name;
-
-		gui::field_hint ( ui, field, "none" );
-		ui.nodes [ field ].want_width = SHORTCUTS_KEYS_WIDTH;
-		gui::end ( ui );
-
-	}
+	for ( int32_t m = 0; m < menus.count ( ); m++ )
+		views_shortcuts_menu ( made, menus [ m ], m, filter, picked, wide, pending );
 
 	gui::end ( ui );
 	gui::end ( ui );
 
 	if ( !pending.empty ( ) )
 		shell_act ( made, pending.get ( ) );
+
+}
+
+void workshop::views_shortcuts_menu ( shell& made, const stock::text& menu, int32_t index, const stock::text& filter, const action_definition* picked, bool wide, stock::text& pending ) {
+
+	stock::list < int32_t > rows;
+	int32_t keyed = 0;
+
+	for ( int32_t i = 0; made.registry && i < made.registry->actions.count ( ); i++ ) {
+
+		const action_definition& one = made.registry->actions [ i ];
+		int32_t slash = one.menu.find ( "/" );
+		stock::text top = slash > 0 ? one.menu.part ( 0, slash ) : stock::text ( );
+		stock::writer haystack;
+
+		haystack.add ( one.title ).letter ( ' ' ).add ( one.name ).letter ( ' ' ).add ( one.shortcut );
+
+		if ( !( top == menu ) || !stock::contains_folded ( haystack.get ( ), filter.get ( ) ) )
+			continue;
+
+		rows.push ( i );
+		keyed += one.shortcut.empty ( ) ? 0 : 1;
+
+	}
+
+	if ( rows.empty ( ) )
+		return;
+
+	stock::writer total;
+	int32_t folded = made.shortcuts_folded.find ( menu );
+	bool open = folded < 0 || !filter.empty ( );
+
+	total.number ( keyed ).add ( " of " ).number ( rows.count ( ) ).add ( " with keys" );
+
+	if ( gui::fold ( made.ui, "shortcuts menu", menu.empty ( ) ? "Not in a menu" : menu.get ( ), "", total.get ( ), open, index ) ) {
+
+		if ( folded >= 0 )
+			made.shortcuts_folded.remove ( folded );
+		else
+			made.shortcuts_folded.push ( menu );
+
+	}
+
+	for ( int32_t i = 0; open && i < rows.count ( ); i++ )
+		views_shortcuts_row ( made, rows [ i ], &made.registry->actions [ rows [ i ] ] == picked, wide, pending );
+
+}
+
+void workshop::views_shortcuts_row ( shell& made, int32_t index, bool picked, bool wide, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+	const action_definition& one = made.registry->actions [ index ];
+	stock::text pressed;
+	int32_t row = gui::row ( ui, one.name.get ( ), made.look.space );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	ui.nodes [ row ].radius = made.look.radius;
+	ui.nodes [ row ].inset = made.look.space_small;
+	ui.nodes [ row ].fill = ui.nodes [ row ].hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
+
+	int32_t title = gui::label ( ui, one.title.get ( ), picked ? gui::tone::ACCENT : gui::tone::TEXT, index );
+
+	gui::keep_start ( ui, title );
+	ui.nodes [ title ].cut_end = true;
+	gui::tip ( ui, title, stock::writer ( ).add ( one.name ).add ( ": " ).add ( one.description ).take ( ).get ( ) );
+
+	if ( wide ) {
+
+		gui::size ( ui, title, SHORTCUTS_TITLE_WIDTH, 0.0f );
+
+		int32_t told = gui::label ( ui, one.description.get ( ), gui::tone::TEXT_DIM, index );
+
+		gui::grow ( ui, told, 1.0f );
+		gui::keep_start ( ui, told );
+		ui.nodes [ told ].cut_end = true;
+
+	} else {
+
+		gui::grow ( ui, title, 1.0f );
+
+	}
+
+	int32_t field = ui.nodes.count ( );
+
+	if ( gui::keys_field ( ui, "keys", one.shortcut.get ( ), pressed, index ) && !( pressed == one.shortcut ) )
+		pending = action_line ( "shortcut_set" ).text ( "action", one.name ).text ( "keys", pressed ).take ( );
+
+	if ( ui.nodes [ field ].focused )
+		made.shortcut_picked = one.name;
+
+	gui::field_hint ( ui, field, "none" );
+	ui.nodes [ field ].want_width = SHORTCUTS_KEYS_WIDTH;
+	gui::end ( ui );
 
 }

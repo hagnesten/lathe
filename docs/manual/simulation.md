@@ -76,7 +76,7 @@ A query still names at least one component or tag, which says what entities it g
 
 ## Seeing the order
 
-View > System Order (`view_show view=order`) lists every system by phase, in the order they run, the engine's own with the game's. Systems on the same step share nothing and can run at the same time on different cores. Beside each stands what it waits for; click it to see why, such as "writes what this uses: position". A system that names no component or resource runs alone, so everything after it waits, and naming what it uses is the way to let others run beside it. A system named in `before` or `after` that shares nothing keeps its place in the order without anyone waiting.
+Window > System Order (`view_show view=order`) lists every system under the phase it runs in, in the order they run. A code mark in the accent color is one of the game's own systems and a gear is one of Lathe's. The bar beside each shows which step of the phase it runs on: systems whose bars line up share nothing and can run at the same time on different cores. "Starts after" names only the systems it waits for directly. Click a system to see everything it waits for and why, such as "writes what this uses: position", and click a phase to fold it. A system that names no component or resource runs alone, so everything after it waits, and naming what it uses is the way to let others run beside it. A system named in `before` or `after` that shares nothing keeps its place in the order without anyone waiting.
 
 ## When a component comes or goes
 

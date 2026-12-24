@@ -729,6 +729,32 @@ void tests::order_view_says_why_systems_wait ( check& report ) {
 	shell_frame_point ( made, x, y, false );
 	report.expect ( made.order.picked == name && shell_node ( made, gui::node_kind::TEXT, why.get ( ) ), why.get ( ) );
 
+	int32_t tick = static_cast < int32_t > ( world::phase::TICK );
+	int32_t last = made.order.rows [ tick ].count ( ) - 1;
+	int32_t commas = 0;
+
+	for ( int32_t i = 0; i < made.order.after [ tick ] [ last ].size ( ); i++ )
+		commas += made.order.after [ tick ] [ last ] [ i ] == ',' ? 1 : 0;
+
+	report.expect ( made.order.after [ tick ].count ( ) == last + 1 && commas + 1 < made.order.rows [ tick ] [ last ].waits.count ( ), "a row names only what it waits for directly" );
+	made.order.search = stock::text ( );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	gui::node header;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "Tick" ), "Tick", header ) )
+		return;
+
+	x = header.x + header.width * 0.5f;
+	y = header.y + header.height * 0.5f;
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, true );
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, false );
+	report.expect ( !shell_node ( made, gui::node_kind::TEXT, name.get ( ) ) && shell_node ( made, gui::node_kind::TEXT, "Tick" ), "a click on a phase folds its systems away" );
+
 }
 
 void tests::panes_tests ( suite& into ) {

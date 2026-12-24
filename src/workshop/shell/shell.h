@@ -530,9 +530,11 @@ namespace workshop {
 
 		world::schedule known;
 		stock::list < world::order_row > rows [ SCHEDULE_PHASES ];
+		stock::list < stock::text > after [ SCHEDULE_PHASES ];
 		stock::list < stock::text > types;
 		stock::text search;
 		stock::text picked;
+		uint32_t folded = 0;
 		int64_t read = 0;
 		bool played = false;
 
@@ -735,6 +737,7 @@ namespace workshop {
 		bool audit = false;
 		stock::list < stock::text > workspace_names;
 		stock::text shortcuts_search;
+		stock::list < stock::text > shortcuts_folded;
 		stock::text shortcut_picked;
 		int32_t workspace_read_at = SHELL_NEVER;
 		stock::list < stock::text > log;

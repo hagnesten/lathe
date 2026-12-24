@@ -79,6 +79,9 @@ void tests::keying_view_edits_shortcuts ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
 	report.expect ( shell_field ( made, "Ctrl+Z" ) && shell_node ( made, gui::node_kind::TEXT, "Undo" ) && shell_hinted ( made, "Search actions" ), "the Shortcuts view lists every action with its keys in a field" );
+	made.shortcuts_folded.push ( stock::text ( "Edit" ) );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( !shell_field ( made, "Ctrl+Z" ) && shell_field ( made, "Ctrl+S" ), "a folded menu hides its own actions and no others" );
 	made.shortcuts_search = stock::text ( "edit_" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 

@@ -1825,6 +1825,9 @@
     <Filter Include="src\gui\widgets\floating">
       <UniqueIdentifier>{48955648-5FBE-71C3-C7FC-B74DE01B6FF6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\widgets\fold">
+      <UniqueIdentifier>{BA30CD5F-9B9E-5F2A-53FC-51E8EFF49A58}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\widgets\grip">
       <UniqueIdentifier>{23A174AB-6320-D85F-0ABA-C04213F81625}</UniqueIdentifier>
     </Filter>
@@ -8961,6 +8964,9 @@
     <ClCompile Include="src\gui\widgets\floating\floating.cpp">
       <Filter>src\gui\widgets\floating</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\widgets\fold\fold.cpp">
+      <Filter>src\gui\widgets\fold</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\widgets\grip\grip.cpp">
       <Filter>src\gui\widgets\grip</Filter>
     </ClCompile>
@@ -15712,6 +15718,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\widgets\floating\floating.h">
       <Filter>src\gui\widgets\floating</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\widgets\fold\fold.h">
+      <Filter>src\gui\widgets\fold</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\widgets\grip\grip.h">
       <Filter>src\gui\widgets\grip</Filter>

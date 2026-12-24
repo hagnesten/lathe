@@ -570,6 +570,7 @@ SOURCES = \
 	src/gui/widgets/check/check.cpp \
 	src/gui/widgets/field/field.cpp \
 	src/gui/widgets/floating/floating.cpp \
+	src/gui/widgets/fold/fold.cpp \
 	src/gui/widgets/grip/grip.cpp \
 	src/gui/widgets/icon/icon.cpp \
 	src/gui/widgets/keys/keys.cpp \
@@ -2850,6 +2851,7 @@ HEADERS = \
 	src/gui/widgets/check/check.h \
 	src/gui/widgets/field/field.h \
 	src/gui/widgets/floating/floating.h \
+	src/gui/widgets/fold/fold.h \
 	src/gui/widgets/grip/grip.h \
 	src/gui/widgets/icon/icon.h \
 	src/gui/widgets/keys/keys.h \
