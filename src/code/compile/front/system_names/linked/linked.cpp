@@ -1,4 +1,5 @@
 #include "code/compile/front/system_names/linked/linked.h"
+#include "code/compile/front/attached/attached.h"
 #include "code/compile/front/system_layout/structors/structors.h"
 #include "code/compile/front/system_names/shapes/shapes.h"
 #include "stock/math/scalar/scalar.h"
@@ -18,7 +19,7 @@ void code::linked_variable ( translation& t, int32_t variable_index, const char*
 	const variable one = t.variables [ variable_index ];
 	name_tree tree;
 
-	if ( one.extern_c || ( one.scope == ENTITIES_GLOBAL_SCOPE && one.instance == 0 && one.tags < 0 && entity_variable_tags ( t, variable_index ).empty ( ) ) ) {
+	if ( one.extern_c || ( one.scope == ENTITIES_GLOBAL_SCOPE && one.instance == 0 && one.tags < 0 && attached_module ( t, one.place ) < 0 && entity_variable_tags ( t, variable_index ).empty ( ) ) ) {
 
 		out.add ( names_letters ( t.names, one.name ) );
 

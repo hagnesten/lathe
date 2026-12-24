@@ -1,6 +1,8 @@
 #include "code/compile/front/system_names/entities/entities.h"
+#include "code/compile/front/attached/attached.h"
 #include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/deduction/deduction.h"
+#include "code/compile/front/imports/imports.h"
 #include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/suffixes/suffixes.h"
@@ -112,6 +114,39 @@ void code::entity_inside ( translation& t, name_tree& tree, int32_t node, int32_
 
 	if ( outer >= 0 )
 		name_prefix ( tree, node, outer );
+
+}
+
+void code::entity_module ( const translation& t, name_tree& tree, int32_t node, int32_t scope, int32_t place ) {
+
+	int32_t home = t.scopes [ scope ].kind == scope_kind::NAMESPACE ? attached_module ( t, place ) : -1;
+
+	if ( home < 0 )
+		return;
+
+	stock::text name = imports_primary ( t.source.modules [ home ].name );
+	int32_t outer = -1;
+
+	for ( int32_t first = 0; first < name.size ( ); ) {
+
+		int32_t end = first;
+
+		while ( end < name.size ( ) && name [ end ] != '.' )
+			end++;
+
+		int32_t part = name_add ( tree, true );
+
+		if ( outer >= 0 )
+			name_child ( tree, part, outer );
+
+		name_letters ( tree, part, "W" );
+		name_source ( tree, part, name.part ( first, end - first ).get ( ) );
+		outer = part;
+		first = end + 1;
+
+	}
+
+	name_child ( tree, node, outer );
 
 }
 
@@ -231,6 +266,7 @@ void code::entity_type ( translation& t, name_tree& tree, int32_t node, int32_t 
 	int32_t rank = one.function >= 0 || one.name < 0 ? rank_type ( t, one ) : 0;
 
 	entity_inside ( t, tree, node, scope );
+	entity_module ( t, tree, node, scope, one.place );
 
 	if ( one.name >= 0 ) {
 
@@ -267,6 +303,7 @@ int32_t code::entity_template ( translation& t, name_tree& tree, int32_t templat
 	int32_t parameter = one.parameter;
 	int32_t name = one.name;
 	int32_t tags = one.tags;
+	int32_t place = one.place;
 	int32_t node = name_add ( tree, true );
 
 	if ( parameter >= 0 ) {
@@ -278,6 +315,7 @@ int32_t code::entity_template ( translation& t, name_tree& tree, int32_t templat
 	}
 
 	entity_inside ( t, tree, node, scopes_template_home ( t, template_index ) );
+	entity_module ( t, tree, node, scopes_template_home ( t, template_index ), place );
 	name_source ( tree, node, names_letters ( t.names, name ) );
 	entity_tags ( t, tree, node, tags, { } );
 
@@ -344,6 +382,9 @@ void code::entity_function_letters ( translation& t, name_tree& tree, int32_t no
 	const char* number = form == structor_form::WHOLE ? "1" : form == structor_form::PART ? "2" : "0";
 
 	entity_inside ( t, tree, node, one.record >= 0 ? t.records [ one.record ].members : one.scope );
+
+	if ( one.record < 0 && attached_function ( t, function_index ) >= 0 )
+		entity_module ( t, tree, node, one.scope, one.template_index >= 0 ? t.templates [ one.template_index ].place : one.place );
 
 	if ( one.flags & ( FUNCTION_CONSTRUCTOR | FUNCTION_DESTRUCTOR ) ) {
 
@@ -532,6 +573,7 @@ int32_t code::entity_variable ( translation& t, name_tree& tree, int32_t variabl
 	}
 
 	entity_inside ( t, tree, node, one.scope );
+	entity_module ( t, tree, node, one.scope, one.place );
 	name_source ( tree, node, names_letters ( t.names, one.name ) );
 	entity_tags ( t, tree, node, one.tags, tree.bare_variable == variable_index ? stock::list < int32_t > ( ) : entity_variable_tags ( t, variable_index ) );
 

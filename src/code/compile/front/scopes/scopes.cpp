@@ -1,5 +1,6 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
+#include "code/compile/front/attached/attached.h"
 #include "code/compile/front/covariant/covariant.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/system_layout/overriding/overriding.h"
@@ -104,6 +105,8 @@ int32_t code::scopes_declare ( translation& t, int32_t scope, int32_t name, symb
 	made.name = name;
 	made.scope = scope;
 	made.next = name >= 0 ? scopes_head ( t, scope, name ) : -1;
+	made.declared = t.scopes.count ( ) > 1 ? t.at : -1;
+	made.exported = t.exporting > 0;
 
 	if ( scope >= 0 && t.scopes [ scope ].kind == scope_kind::RECORD )
 		made.access = t.records [ t.scopes [ scope ].entity ].access;
@@ -132,7 +135,7 @@ int32_t code::scopes_head ( const translation& t, int32_t scope, int32_t name ) 
 
 int32_t code::scopes_visible ( const translation& t, int32_t symbol ) {
 
-	while ( symbol >= 0 && t.symbols [ symbol ].friend_of >= 0 )
+	while ( symbol >= 0 && ( t.symbols [ symbol ].friend_of >= 0 || attached_hidden ( t, symbol ) ) )
 		symbol = t.symbols [ symbol ].next;
 
 	return symbol;
@@ -201,7 +204,7 @@ int32_t code::scopes_find_holder ( const translation& t, int32_t from, int32_t n
 
 	for ( int32_t walk = from; walk >= 0; walk = t.scopes [ walk ].parent ) {
 
-		for ( int32_t found = scopes_find_here ( t, walk, name ); found >= 0; found = t.symbols [ found ].next ) {
+		for ( int32_t found = scopes_find_here ( t, walk, name ); found >= 0; found = attached_next ( t, found ) ) {
 
 			symbol_kind kind = t.symbols [ found ].kind;
 

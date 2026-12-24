@@ -1,4 +1,6 @@
 #include "code/compile/front/declarations/callables/callables.h"
+#include "code/compile/front/attached/attached.h"
+#include "code/compile/front/closures/closures.h"
 #include "code/compile/front/comparisons/comparisons.h"
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
@@ -63,7 +65,7 @@ int32_t code::declarations_find_function ( translation& t, int32_t scope, int32_
 
 		const symbol& one = t.symbols [ walk ];
 
-		if ( one.kind != symbol_kind::FUNCTION || one.scope != scope )
+		if ( one.kind != symbol_kind::FUNCTION || one.scope != scope || !attached_joins ( t, walk ) )
 			continue;
 
 		const function& made = t.functions [ one.entity ];
@@ -344,8 +346,12 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.flags &= ~FUNCTION_IMPLICIT;
 
 		for ( int32_t walk = instantiating || given.is_friend ? -1 : scopes_head ( t, scope, named.name ); walk >= 0; walk = t.symbols [ walk ].next )
-			if ( t.symbols [ walk ].kind == symbol_kind::FUNCTION && t.symbols [ walk ].entity == index )
+			if ( t.symbols [ walk ].kind == symbol_kind::FUNCTION && t.symbols [ walk ].entity == index ) {
+
 				t.symbols [ walk ].friend_of = -1;
+				attached_again ( t, walk );
+
+			}
 
 		if ( ( flags & FUNCTION_EXTERN_C ) && ( made.flags & FUNCTION_EXTERN_C ) == 0 )
 			read_problem ( t, named.place, "this function was declared before without extern \"C\"" );
@@ -416,6 +422,21 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( !read_mark ( t, "{" ) )
 		return index;
 
+	bool inside = record >= 0 && named.scope < 0 && !attached_member ( t, record );
+	bool elsewhere = attached_elsewhere ( t, t.at ) && !t.pattern && !instantiating && !inside && !( record >= 0 && scopes_templated ( t, record ) );
+
+	if ( elsewhere && closures_has_auto ( t, types_at ( t.types, t.functions [ index ].type ).base ) )
+		t.functions [ index ].flags |= FUNCTION_INTERNAL;
+
+	if ( elsewhere && ( t.functions [ index ].flags & ( FUNCTION_INLINE | FUNCTION_INTERNAL ) ) == 0 ) {
+
+		read_skip_body ( t );
+		named.has_body = true;
+
+		return index;
+
+	}
+
 	if ( ( t.functions [ index ].flags & FUNCTION_DEFINED ) && !( t.replaces_member && !t.functions [ index ].emitted ) ) {
 
 		stock::writer message;
@@ -430,7 +451,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	made.body_first = t.at;
 	made.flags = ( made.flags & ~FUNCTION_IMPORT ) | FUNCTION_DEFINED | ( tried ? FUNCTION_TRY : 0u );
 
-	if ( record >= 0 && named.scope < 0 )
+	if ( inside )
 		made.flags |= FUNCTION_INLINE;
 
 	made.parameter_names = named.parameter_names;
@@ -455,7 +476,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	t.functions [ index ].body_end = t.at;
 	named.has_body = true;
 
-	if ( ( ( t.functions [ index ].flags & FUNCTION_INLINE ) == 0 || ( t.functions [ index ].flags & ( FUNCTION_EXPORT | FUNCTION_USED ) ) != 0 ) && !t.pattern )
+	if ( ( ( t.functions [ index ].flags & FUNCTION_INLINE ) == 0 || ( t.functions [ index ].flags & ( FUNCTION_EXPORT | FUNCTION_USED ) ) != 0 ) && !t.pattern && !elsewhere )
 		calls_request ( t, index, t.functions [ index ].place );
 
 	return index;

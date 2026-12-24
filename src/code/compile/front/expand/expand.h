@@ -18,6 +18,7 @@
 #define EXPAND_PAINTED 0x20
 #define EXPAND_PLACEMARKER 0x40
 #define EXPAND_MOST_INCLUDES 200
+#define EXPAND_MOST_MODULES 1024
 #define EXPAND_MOST_CONTEXTS 4096
 #define EXPAND_MOST_PIECES 2097152
 #define EXPAND_MOST_ERRORS 100
@@ -67,6 +68,8 @@ namespace code {
 		int32_t found_in = -1;
 		bool once = false;
 		bool renamed = false;
+		int8_t guard = -1;
+		stock::list < int32_t > seen;
 		uint8_t digest [ SHA256_SIZE ] = { };
 
 	};
@@ -121,9 +124,29 @@ namespace code {
 
 	};
 
+	struct expand_module {
+
+		stock::text name;
+		stock::text wanted;
+		int32_t purview = -1;
+		bool interface = false;
+		bool open = false;
+		stock::list < int32_t > given;
+		stock::list < int32_t > passed;
+
+	};
+
+	struct expand_segment {
+
+		int32_t first = 0;
+		int32_t module = 0;
+
+	};
+
 	struct expand_settings {
 
 		stock::list < stock::text > folders;
+		stock::list < stock::text > modules;
 		stock::list < stock::text > defines;
 		stock::list < stock::text > undefines;
 		stock::list < stock::text > includes;
@@ -141,6 +164,11 @@ namespace code {
 	struct expander {
 
 		name_table* names = nullptr;
+		const expand_settings* settings = nullptr;
+		stock::list < expand_module > modules;
+		stock::list < expand_segment > segments;
+		int32_t reading = 0;
+		int32_t opened = 0;
 		stock::list < expand_file > files;
 		stock::list < expand_macro > macros;
 		stock::list < int32_t > macro_of;
@@ -174,6 +202,10 @@ namespace code {
 	};
 
 	void expand_begin ( const expand_settings& settings, name_table& names, expander& into, problems& report );
+
+	void expand_fresh ( expander& into );
+
+	void expand_given ( expander& into );
 
 	bool expand_path ( const stock::text& path, const expand_settings& settings, name_table& names, expander& into, problems& report );
 

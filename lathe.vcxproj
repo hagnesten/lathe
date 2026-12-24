@@ -106,6 +106,7 @@
     <ClCompile Include="src\code\compile\debug\frames\frames.cpp" />
     <ClCompile Include="src\code\compile\front\abbreviated\abbreviated.cpp" />
     <ClCompile Include="src\code\compile\front\aggregates\aggregates.cpp" />
+    <ClCompile Include="src\code\compile\front\attached\attached.cpp" />
     <ClCompile Include="src\code\compile\front\bases\bases.cpp" />
     <ClCompile Include="src\code\compile\front\bitfields\bitfields.cpp" />
     <ClCompile Include="src\code\compile\front\builtin_types\builtin_types.cpp" />
@@ -171,6 +172,7 @@
     <ClCompile Include="src\code\compile\front\hidden_offsets\hidden_offsets.cpp" />
     <ClCompile Include="src\code\compile\front\identity\identity.cpp" />
     <ClCompile Include="src\code\compile\front\immediate\immediate.cpp" />
+    <ClCompile Include="src\code\compile\front\imports\imports.cpp" />
     <ClCompile Include="src\code\compile\front\initialize\initialize.cpp" />
     <ClCompile Include="src\code\compile\front\instances\instances.cpp" />
     <ClCompile Include="src\code\compile\front\lanes\lanes.cpp" />
@@ -204,6 +206,7 @@
     <ClCompile Include="src\code\compile\front\scopes\scopes.cpp" />
     <ClCompile Include="src\code\compile\front\signatures\signatures.cpp" />
     <ClCompile Include="src\code\compile\front\sized_integers\sized_integers.cpp" />
+    <ClCompile Include="src\code\compile\front\starting\starting.cpp" />
     <ClCompile Include="src\code\compile\front\statements\assembly\assembly.cpp" />
     <ClCompile Include="src\code\compile\front\statements\bindings\bindings.cpp" />
     <ClCompile Include="src\code\compile\front\statements\blocks\blocks.cpp" />
@@ -2267,6 +2270,7 @@
     <ClInclude Include="src\code\compile\debug\frames\frames.h" />
     <ClInclude Include="src\code\compile\front\abbreviated\abbreviated.h" />
     <ClInclude Include="src\code\compile\front\aggregates\aggregates.h" />
+    <ClInclude Include="src\code\compile\front\attached\attached.h" />
     <ClInclude Include="src\code\compile\front\bases\bases.h" />
     <ClInclude Include="src\code\compile\front\bitfields\bitfields.h" />
     <ClInclude Include="src\code\compile\front\builtin_types\builtin_types.h" />
@@ -2333,6 +2337,7 @@
     <ClInclude Include="src\code\compile\front\hidden_offsets\hidden_offsets.h" />
     <ClInclude Include="src\code\compile\front\identity\identity.h" />
     <ClInclude Include="src\code\compile\front\immediate\immediate.h" />
+    <ClInclude Include="src\code\compile\front\imports\imports.h" />
     <ClInclude Include="src\code\compile\front\initialize\initialize.h" />
     <ClInclude Include="src\code\compile\front\instances\instances.h" />
     <ClInclude Include="src\code\compile\front\lanes\lanes.h" />
@@ -2366,6 +2371,7 @@
     <ClInclude Include="src\code\compile\front\scopes\scopes.h" />
     <ClInclude Include="src\code\compile\front\signatures\signatures.h" />
     <ClInclude Include="src\code\compile\front\sized_integers\sized_integers.h" />
+    <ClInclude Include="src\code\compile\front\starting\starting.h" />
     <ClInclude Include="src\code\compile\front\statements\assembly\assembly.h" />
     <ClInclude Include="src\code\compile\front\statements\bindings\bindings.h" />
     <ClInclude Include="src\code\compile\front\statements\blocks\blocks.h" />

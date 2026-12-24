@@ -44,6 +44,7 @@ namespace code {
 		stock::list < stock::text > defines;
 		stock::list < stock::text > undefines;
 		stock::list < stock::text > includes;
+		stock::list < stock::text > modules;
 		const char* language = LANGUAGE_CPP_20;
 		const char* c_language = LANGUAGE_C_17;
 		source_language written = source_language::BY_NAME;

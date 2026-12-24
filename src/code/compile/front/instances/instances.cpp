@@ -1,4 +1,5 @@
 #include "code/compile/front/instances/instances.h"
+#include "code/compile/front/attached/attached.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/members/members.h"
 #include "code/compile/front/expressions/lambdas/lambdas.h"
@@ -369,6 +370,9 @@ int32_t code::instances_variable ( translation& t, int32_t template_index, const
 			linked_variable ( t, index, "_Z", linked );
 		else
 			mangle_variable_template ( t, template_index, arguments, count, type, linked );
+
+		if ( !internal && t.module.system == os::system_kind::WINDOWS )
+			attached_ending ( t, attached_module ( t, t.templates [ template_index ].place ), linked );
 
 		int32_t symbol = ir_symbol_find ( t.module, linked.get ( ), linked.size ( ) );
 

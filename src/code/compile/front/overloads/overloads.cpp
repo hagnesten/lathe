@@ -1,5 +1,6 @@
 #include "code/compile/front/overloads/overloads.h"
 #include "code/compile/front/complex_values/complex_values.h"
+#include "code/compile/front/attached/attached.h"
 #include "code/compile/front/captures/captures.h"
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/constraints/constraints.h"
@@ -528,7 +529,7 @@ void code::overloads_gather ( translation& t, const operand& callee, const opera
 
 	}
 
-	for ( int32_t walk = callee.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
+	for ( int32_t walk = callee.symbol; walk >= 0; walk = attached_next ( t, walk ) ) {
 
 		const symbol one = t.symbols [ walk ];
 		bool in_list = object != nullptr && overloads_object_in_list ( t, one );
@@ -640,6 +641,9 @@ void code::overloads_gather_associated ( translation& t, const operand& callee, 
 		operand found = callee;
 
 		found.symbol = scopes_head ( t, space, callee.name );
+
+		if ( found.symbol >= 0 && attached_hidden ( t, found.symbol ) )
+			found.symbol = attached_next ( t, found.symbol );
 		overloads_gather ( t, found, nullptr, arguments, count, place, classes, into );
 
 	}

@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/globals/globals.h"
+#include "code/compile/front/attached/attached.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/access/access.h"
@@ -236,8 +237,12 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 	int32_t existing = -1;
 
 	for ( int32_t walk = scopes_head ( t, scope, named.name ); walk >= 0; walk = t.symbols [ walk ].next )
-		if ( t.symbols [ walk ].kind == symbol_kind::VARIABLE && t.symbols [ walk ].scope == scope )
+		if ( t.symbols [ walk ].kind == symbol_kind::VARIABLE && t.symbols [ walk ].scope == scope && attached_joins ( t, walk ) ) {
+
 			existing = t.symbols [ walk ].entity;
+			attached_again ( t, walk );
+
+		}
 
 	if ( existing < 0 && named.scope >= 0 ) {
 
@@ -258,6 +263,9 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 	bool defining = has_initializer || !given.is_extern;
 	bool internal = ( ( given.is_static || ( types_is_const ( t.types, type ) && !given.is_extern && !given.is_inline && ( !given.is_extern_c || given.is_constexpr ) ) ) && named.scope < 0 && !given.is_member ) || ( !given.is_extern_c && ( linkage_internal_scope ( t, scope ) || linkage_internal_type ( t, type ) ) );
 	int32_t index = existing;
+
+	if ( t.exporting > 0 && !given.is_static && !attached_elsewhere ( t, named.place ) && attached_module ( t, named.place ) >= 0 )
+		internal = false;
 
 	if ( index < 0 ) {
 
@@ -305,6 +313,9 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 				linked_variable ( t, index, "_Z", spelled );
 			else
 				mangle_variable ( t, named.name, scope, type, given.is_member, t.variables [ index ].access, spelled );
+
+			if ( named.label.empty ( ) && !internal && t.module.system == os::system_kind::WINDOWS )
+				attached_ending ( t, attached_module ( t, given.is_member ? t.records [ scopes_record_of ( t, scope ) ].place : named.place ), spelled );
 
 		}
 
@@ -356,6 +367,9 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	if ( !defining )
 		return;
+
+	if ( attached_elsewhere ( t, named.place ) && !given.is_inline && !given.is_constexpr && !types_is_const ( t.types, type ) && !given.is_member && !( named.scope >= 0 && scopes_templated ( t, scopes_record_of ( t, scope ) ) ) )
+		return attached_skip ( t );
 
 	int32_t symbol = t.variables [ index ].symbol;
 	ir_symbol& data = t.module.symbols [ symbol ];

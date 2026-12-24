@@ -1,4 +1,5 @@
 #include "code/compile/front/expand/expand.h"
+#include "code/compile/front/imports/imports.h"
 #include "code/compile/front/pragmas/pragmas.h"
 #include "code/compile/front/own_headers/own_headers.h"
 #include "code/compile/front/predefined/predefined.h"
@@ -11,6 +12,7 @@
 void code::expand_begin ( const expand_settings& settings, name_table& names, expander& into, problems& report ) {
 
 	into.names = &names;
+	into.settings = &settings;
 	into.report = &report;
 	into.made.tag = stock::memory_tag::CODE;
 	into.digests = settings.digests;
@@ -23,12 +25,32 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 	for ( const stock::text& folder : settings.folders )
 		into.folders.push ( gather_forward_slashes ( stock::path_normalize ( folder ) ) );
 
+	into.modules.emplace ( );
+	imports_enter ( into, 0 );
+	expand_fresh ( into );
+
+	for ( const char* opening : settings.openings ) {
+
+		expand_run_text ( into, EXPAND_OPENING, opening, stock::length ( opening ), true );
+		into.out.pop ( );
+
+	}
+
+	into.opened = into.out.count ( );
+	expand_given ( into );
+
+}
+
+void code::expand_fresh ( expander& into ) {
+
+	const expand_settings& settings = *into.settings;
+
 	const char* builtin_names [ 7 ] = { "__FILE__", "__LINE__", "__COUNTER__", "__DATE__", "__TIME__", "_Pragma", "__pragma" };
 	expand_builtin builtin_kinds [ 7 ] = { expand_builtin::FILE_NAME, expand_builtin::LINE, expand_builtin::COUNTER, expand_builtin::DATE, expand_builtin::TIME, expand_builtin::PRAGMA, expand_builtin::PRAGMA_WORDS };
 
 	for ( int32_t i = 0; i < 7; i++ ) {
 
-		int32_t made = expand_new_macro ( into, names_intern ( names, builtin_names [ i ] ) );
+		int32_t made = expand_new_macro ( into, names_intern ( *into.names, builtin_names [ i ] ) );
 
 		into.macros [ made ].builtin = builtin_kinds [ i ];
 		into.macros [ made ].file = -1;
@@ -44,13 +66,11 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 
 	}
 
-	for ( const char* opening : settings.openings ) {
+}
 
-		expand_run_text ( into, EXPAND_OPENING, opening, stock::length ( opening ), true );
-		into.out.pop ( );
+void code::expand_given ( expander& into ) {
 
-	}
-
+	const expand_settings& settings = *into.settings;
 	stock::writer lines;
 
 	for ( const stock::text& name : settings.undefines )
@@ -164,6 +184,7 @@ bool code::expand_push_file ( expander& into, int32_t file, const piece* at ) {
 	level.state.loose = true;
 	level.state.splices = one.source.splices.data ( );
 	level.state.splice_count = one.source.splices.count ( );
+	imports_seen ( into, file );
 
 	return true;
 
@@ -181,7 +202,7 @@ void code::expand_run ( expander& into, bool keep ) {
 
 		if ( keep && one.kind == token_kind::OTHER )
 			expand_problem ( into, one, stock::writer ( ).add ( "unexpected character 0x" ).hex ( static_cast < uint8_t > ( one.letters [ 0 ] ), 2 ) );
-		else if ( keep )
+		else if ( keep && !imports_drops ( into, one ) )
 			into.out.push ( one );
 
 	}
@@ -303,6 +324,9 @@ bool code::expand_file_token ( expander& into, piece& out ) {
 			continue;
 
 		out = expand_piece ( into, level, one );
+
+		if ( ( one.flags & TOKENS_LINE_START ) && one.kind == token_kind::NAME && into.c_year == 0 && imports_take ( into, out ) )
+			continue;
 
 		return true;
 
@@ -875,7 +899,7 @@ void code::expand_include ( expander& into, const piece& at, stock::list < piece
 		if ( !into.files [ i ].renamed && into.files [ i ].path == found )
 			file = i;
 
-	if ( file >= 0 && into.files [ file ].once )
+	if ( file >= 0 && into.files [ file ].once && into.files [ file ].seen.has ( into.reading ) )
 		return;
 
 	if ( file < 0 ) {

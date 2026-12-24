@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/spaces/spaces.h"
+#include "code/compile/front/attached/attached.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/declarations/callables/callables.h"
 #include "code/compile/front/declarations/classes/classes.h"
@@ -383,7 +384,7 @@ bool code::declarations_using_one ( translation& t, int32_t holder ) {
 
 	}
 
-	for ( int32_t walk = named.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
+	for ( int32_t walk = named.symbol; walk >= 0; walk = attached_next ( t, walk ) ) {
 
 		symbol copied = t.symbols [ walk ];
 
@@ -393,9 +394,13 @@ bool code::declarations_using_one ( translation& t, int32_t holder ) {
 		int32_t made = scopes_declare ( t, t.current, copied.name, copied.kind );
 		int32_t next = t.symbols [ made ].next;
 		uint8_t access = t.symbols [ made ].access;
+		int32_t declared = t.symbols [ made ].declared;
 
 		t.symbols [ made ] = copied;
 		t.symbols [ made ].access = access;
+		t.symbols [ made ].declared = declared;
+		t.symbols [ made ].again = -1;
+		t.symbols [ made ].exported = t.exporting > 0;
 		t.symbols [ made ].scope = t.current;
 		t.symbols [ made ].next = next;
 
@@ -426,6 +431,9 @@ void code::declarations_linkage ( translation& t ) {
 
 	if ( c )
 		t.extern_c++;
+
+	if ( read_mark ( t, "{" ) )
+		attached_loosen ( t, t.at, read_close_of ( t, t.at ) + 1 );
 
 	if ( read_take_mark ( t, "{" ) ) {
 

@@ -1,6 +1,7 @@
 #include "code/compile/front/statics/statics.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/closures/closures.h"
+#include "code/compile/front/starting/starting.h"
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/plain_c/counted/counted.h"
 #include "code/compile/front/reader/reader.h"
@@ -674,6 +675,10 @@ void code::statics_start ( translation& t, int32_t variable_index ) {
 	int32_t symbol = t.variables [ variable_index ].symbol;
 
 	t.variables [ variable_index ].starter = -1;
+
+	if ( !t.module.symbols [ symbol ].shared && starting_takes ( t, starter ) )
+		return;
+
 	aimed.symbol = calls_symbol ( t, starter );
 	calls_request ( t, starter, t.functions [ starter ].place );
 	name.add ( t.module.symbols [ symbol ].name ).add ( "@starter" );

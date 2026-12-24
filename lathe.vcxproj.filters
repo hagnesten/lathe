@@ -277,6 +277,9 @@
     <Filter Include="src\code\compile\front\aggregates">
       <UniqueIdentifier>{FC32AC1A-0411-BC9C-4F7F-01E6B97D15CC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\attached">
+      <UniqueIdentifier>{AABA9ED6-A156-651C-9E14-69CDA47194E0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\bases">
       <UniqueIdentifier>{F2866916-88AD-AC84-7D04-609940A33AC2}</UniqueIdentifier>
     </Filter>
@@ -490,6 +493,9 @@
     <Filter Include="src\code\compile\front\immediate">
       <UniqueIdentifier>{3346D9D8-4D9D-0077-885E-20D19EA5F0C0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\imports">
+      <UniqueIdentifier>{C459A2B9-569E-90C2-233B-5F3CE64ACFD6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\initialize">
       <UniqueIdentifier>{1141EE05-004A-0A75-D16D-84ECB1807FA4}</UniqueIdentifier>
     </Filter>
@@ -591,6 +597,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\sized_integers">
       <UniqueIdentifier>{449C06A9-9241-C2ED-EDBE-16B35D61146A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\starting">
+      <UniqueIdentifier>{4BD78E2B-29B1-F678-1910-255B502BF6F7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\statements">
       <UniqueIdentifier>{3DFBD797-6AA1-0149-1787-90B3DB9CFBD8}</UniqueIdentifier>
@@ -7326,6 +7335,9 @@
     <ClCompile Include="src\code\compile\front\aggregates\aggregates.cpp">
       <Filter>src\code\compile\front\aggregates</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\attached\attached.cpp">
+      <Filter>src\code\compile\front\attached</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\bases\bases.cpp">
       <Filter>src\code\compile\front\bases</Filter>
     </ClCompile>
@@ -7521,6 +7533,9 @@
     <ClCompile Include="src\code\compile\front\immediate\immediate.cpp">
       <Filter>src\code\compile\front\immediate</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\imports\imports.cpp">
+      <Filter>src\code\compile\front\imports</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\initialize\initialize.cpp">
       <Filter>src\code\compile\front\initialize</Filter>
     </ClCompile>
@@ -7619,6 +7634,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\sized_integers\sized_integers.cpp">
       <Filter>src\code\compile\front\sized_integers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\starting\starting.cpp">
+      <Filter>src\code\compile\front\starting</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\assembly\assembly.cpp">
       <Filter>src\code\compile\front\statements\assembly</Filter>
@@ -13805,6 +13823,9 @@
     <ClInclude Include="src\code\compile\front\aggregates\aggregates.h">
       <Filter>src\code\compile\front\aggregates</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\attached\attached.h">
+      <Filter>src\code\compile\front\attached</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\bases\bases.h">
       <Filter>src\code\compile\front\bases</Filter>
     </ClInclude>
@@ -14003,6 +14024,9 @@
     <ClInclude Include="src\code\compile\front\immediate\immediate.h">
       <Filter>src\code\compile\front\immediate</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\imports\imports.h">
+      <Filter>src\code\compile\front\imports</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\initialize\initialize.h">
       <Filter>src\code\compile\front\initialize</Filter>
     </ClInclude>
@@ -14101,6 +14125,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\sized_integers\sized_integers.h">
       <Filter>src\code\compile\front\sized_integers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\starting\starting.h">
+      <Filter>src\code\compile\front\starting</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\statements\assembly\assembly.h">
       <Filter>src\code\compile\front\statements\assembly</Filter>

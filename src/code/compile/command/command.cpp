@@ -43,7 +43,7 @@ bool code::command_is_source ( const stock::text& path ) {
 
 	stock::text extension = link_lower ( stock::path_extension ( path ) );
 
-	return extension == "cpp" || extension == "cc" || extension == "cxx" || extension == "c";
+	return extension == "cpp" || extension == "cc" || extension == "cxx" || extension == "c" || extension == "ixx" || extension == "cppm";
 
 }
 
@@ -356,6 +356,24 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 		}
 
+		if ( one.starts ( "-fmodule-file=" ) ) {
+
+			stock::text value = one.part ( 14, one.size ( ) - 14 );
+
+			if ( value.find ( "=" ) <= 0 ) {
+
+				why.add ( "-fmodule-file= takes a module and the file of its interface, as in -fmodule-file=shapes=source/shapes.ixx" );
+
+				return false;
+
+			}
+
+			out.modules.push ( value );
+
+			continue;
+
+		}
+
 		if ( one.starts ( "-std=" ) ) {
 
 			const char* version = command_language ( one.part ( 5, one.size ( ) - 5 ) );
@@ -591,6 +609,7 @@ void code::command_compile ( const command_options& options, const stock::text& 
 	settings.defines = options.defines;
 	settings.undefines = options.undefines;
 	settings.includes = options.includes;
+	settings.modules = options.modules;
 
 	settings.language = in_c ? options.c_language : options.language;
 	settings.strict = in_c ? options.c_strict : options.strict;

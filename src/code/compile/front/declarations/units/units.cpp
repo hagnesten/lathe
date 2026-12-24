@@ -1,5 +1,6 @@
 #include "code/compile/front/declarations/units/units.h"
 #include "code/compile/front/abbreviated/abbreviated.h"
+#include "code/compile/front/attached/attached.h"
 #include "code/compile/front/declarations/callables/callables.h"
 #include "code/compile/front/declarations/members/members.h"
 #include "code/compile/front/declarations/messages/messages.h"
@@ -61,6 +62,15 @@ void code::declarations_one ( translation& t, bool member ) {
 
 		t.withholds_in = t.current;
 		t.withheld.clear ( );
+
+	}
+
+	if ( !member && read_is ( t, KEYWORD_EXPORT ) ) {
+
+		attached_export ( t );
+		read_leave ( t );
+
+		return;
 
 	}
 

@@ -7,6 +7,7 @@
 #include "code/compile/front/declarations/units/units.h"
 #include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/starting/starting.h"
 #include "code/compile/front/statics/statics.h"
 #include "code/compile/front/system_layout/images/images.h"
 #include "code/compile/front/system_layout/structors/structors.h"
@@ -29,6 +30,7 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 	out.defines = settings.defines;
 	out.undefines = settings.undefines;
 	out.includes = settings.includes;
+	out.modules = settings.modules;
 	out.language = settings.language;
 	out.system = settings.system;
 	out.hosted = settings.hosted;
@@ -145,6 +147,7 @@ bool code::translate_run ( translation& t ) {
 	types_start ( t.types, linux ? 8 : 4, linux ? 4 : 2 );
 	scopes_start ( t );
 	t.current = ENTITIES_GLOBAL_SCOPE;
+	starting_begin ( t );
 	declarations_unit ( t );
 	images_finish ( t );
 	translate_drain ( t );
@@ -171,6 +174,7 @@ void code::translate_function ( translation& t, int32_t index ) {
 		case function_made::THROWN_COPY:
 		case function_made::THROWN_DESTROY: thrown_emit ( t, index ); break;
 		case function_made::GLOBAL_START: statics_emit_starter ( t, index ); break;
+		case function_made::MODULE_START: starting_emit ( t, index ); break;
 		case function_made::CLOSURE_ENTRY: closures_emit_entry ( t, index ); break;
 		case function_made::THUNK: linux ? thunks_emit ( t, index ) : dynamic_forward ( t, index ); break;
 		case function_made::VIRTUAL_ENTRY: member_pointers_emit_entry ( t, index ); break;

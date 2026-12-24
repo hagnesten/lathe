@@ -112,6 +112,7 @@ SOURCES = \
 	src/code/compile/debug/frames/frames.cpp \
 	src/code/compile/front/abbreviated/abbreviated.cpp \
 	src/code/compile/front/aggregates/aggregates.cpp \
+	src/code/compile/front/attached/attached.cpp \
 	src/code/compile/front/bases/bases.cpp \
 	src/code/compile/front/bitfields/bitfields.cpp \
 	src/code/compile/front/builtin_types/builtin_types.cpp \
@@ -177,6 +178,7 @@ SOURCES = \
 	src/code/compile/front/hidden_offsets/hidden_offsets.cpp \
 	src/code/compile/front/identity/identity.cpp \
 	src/code/compile/front/immediate/immediate.cpp \
+	src/code/compile/front/imports/imports.cpp \
 	src/code/compile/front/initialize/initialize.cpp \
 	src/code/compile/front/instances/instances.cpp \
 	src/code/compile/front/lanes/lanes.cpp \
@@ -210,6 +212,7 @@ SOURCES = \
 	src/code/compile/front/scopes/scopes.cpp \
 	src/code/compile/front/signatures/signatures.cpp \
 	src/code/compile/front/sized_integers/sized_integers.cpp \
+	src/code/compile/front/starting/starting.cpp \
 	src/code/compile/front/statements/assembly/assembly.cpp \
 	src/code/compile/front/statements/bindings/bindings.cpp \
 	src/code/compile/front/statements/blocks/blocks.cpp \
@@ -2301,6 +2304,7 @@ HEADERS = \
 	src/code/compile/debug/frames/frames.h \
 	src/code/compile/front/abbreviated/abbreviated.h \
 	src/code/compile/front/aggregates/aggregates.h \
+	src/code/compile/front/attached/attached.h \
 	src/code/compile/front/bases/bases.h \
 	src/code/compile/front/bitfields/bitfields.h \
 	src/code/compile/front/builtin_types/builtin_types.h \
@@ -2367,6 +2371,7 @@ HEADERS = \
 	src/code/compile/front/hidden_offsets/hidden_offsets.h \
 	src/code/compile/front/identity/identity.h \
 	src/code/compile/front/immediate/immediate.h \
+	src/code/compile/front/imports/imports.h \
 	src/code/compile/front/initialize/initialize.h \
 	src/code/compile/front/instances/instances.h \
 	src/code/compile/front/lanes/lanes.h \
@@ -2400,6 +2405,7 @@ HEADERS = \
 	src/code/compile/front/scopes/scopes.h \
 	src/code/compile/front/signatures/signatures.h \
 	src/code/compile/front/sized_integers/sized_integers.h \
+	src/code/compile/front/starting/starting.h \
 	src/code/compile/front/statements/assembly/assembly.h \
 	src/code/compile/front/statements/bindings/bindings.h \
 	src/code/compile/front/statements/blocks/blocks.h \

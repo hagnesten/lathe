@@ -96,6 +96,7 @@ namespace code {
 		THROWN_COPY,
 		THROWN_DESTROY,
 		GLOBAL_START,
+		MODULE_START,
 		THUNK,
 		VIRTUAL_ENTRY,
 		CLOSURE_POINTER,
@@ -129,6 +130,9 @@ namespace code {
 		int32_t count = 0;
 		int32_t friend_of = -1;
 		int32_t align = 0;
+		int32_t declared = -1;
+		int32_t again = -1;
+		bool exported = false;
 		uint8_t access = ENTITIES_PUBLIC;
 
 	};

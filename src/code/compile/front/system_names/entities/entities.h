@@ -37,6 +37,8 @@ namespace code {
 
 	void entity_inside ( translation& t, name_tree& tree, int32_t node, int32_t scope );
 
+	void entity_module ( const translation& t, name_tree& tree, int32_t node, int32_t scope, int32_t place );
+
 	int32_t entity_scope ( translation& t, name_tree& tree, int32_t scope );
 
 	int32_t entity_record ( translation& t, name_tree& tree, int32_t record_index );

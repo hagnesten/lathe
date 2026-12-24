@@ -361,6 +361,7 @@ namespace code {
 		stock::list < stock::text > defines;
 		stock::list < stock::text > undefines;
 		stock::list < stock::text > includes;
+		stock::list < stock::text > modules;
 		stock::text folder;
 		const char* language = LANGUAGE_CPP_20;
 		os::system_kind system = os::system_kind::WINDOWS;
@@ -505,6 +506,10 @@ namespace code {
 		int32_t c_year = 0;
 		int32_t unit_c_year = 0;
 		int32_t opening_tokens = 0;
+		int32_t exporting = 0;
+		int32_t starting = -1;
+		stock::list < int32_t > starters;
+		stock::list < token_span > loose;
 		stock::list < open_variable > open_variables;
 		stock::list < counted_length > counted_lengths;
 		int32_t strings = 0;

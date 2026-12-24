@@ -3,6 +3,7 @@
 #include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/permission/permission.h"
+#include "code/compile/front/attached/attached.h"
 #include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/immediate/immediate.h"
@@ -1125,6 +1126,7 @@ void code::calls_link_name ( translation& t, int32_t function_index, stock::writ
 	}
 
 	mangle_function ( t, function_index, out );
+	attached_ending ( t, attached_function ( t, function_index ), out );
 
 }
 
@@ -1357,7 +1359,7 @@ bool code::calls_fits ( translation& t, int32_t function_index, int32_t function
 
 int32_t code::calls_matching ( translation& t, const operand& overloads, int32_t function_type ) {
 
-	for ( int32_t walk = overloads.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
+	for ( int32_t walk = overloads.symbol; walk >= 0; walk = attached_next ( t, walk ) ) {
 
 		int32_t made = calls_named ( t, overloads, walk, function_type );
 
@@ -1374,7 +1376,7 @@ code::operand code::calls_only ( translation& t, const operand& overloads ) {
 
 	int32_t only = -1;
 
-	for ( int32_t walk = overloads.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
+	for ( int32_t walk = overloads.symbol; walk >= 0; walk = attached_next ( t, walk ) ) {
 
 		bool open = t.symbols [ walk ].kind == symbol_kind::TEMPLATE && overloads.explicit_count < 0;
 		int32_t made = open ? -1 : calls_named ( t, overloads, walk, 0 );
