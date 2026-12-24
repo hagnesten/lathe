@@ -169,6 +169,30 @@ for ( auto [ at, how ] : things )
 
 Rows are walked chunk by chunk; inside a chunk each part is a plain array, so the loop is a loop over arrays and never calls the engine. The header declares `std::tuple_size` and `std::tuple_element` itself for its own row type, which is all structured bindings need.
 
+## Marks on fields
+
+Marks in front of a field tell the editor how to show it:
+
+```cpp
+struct [[lathe::component]] engine {
+
+	[[lathe::range ( 0, 40 ), lathe::unit ( "m/s" ), lathe::tip ( "Top speed on a dry road" )]] float speed = 12.0f;
+	[[lathe::hidden]] int32_t gear = 0;
+
+};
+```
+
+| Mark | What it does |
+| --- | --- |
+| `range ( least, most )` | Typing and dragging in the Inspector stop at both ends, and a drag of 200 pixels crosses the whole range |
+| `unit ( "m/s" )` | Shown after the number |
+| `tip ( "..." )` | Shown when the pointer rests on the field's name |
+| `hidden` | Leaves the field out of the Inspector; it is still saved |
+| `was ( old_name )` | Reads scenes from before the field was renamed; see [Types that change](#types-that-change) |
+| `replicated ( off )`, `replicated ( step ( 0.01 ) )` | Keeps a field at home, or rounds it before it is sent |
+
+A range is for editing only: game code, scene files and actions can still set any value. Marks can change while the game runs, and the Inspector shows the new ones after the next swap.
+
 ## Text and lists
 
 A `lathe::text` or `lathe::buffer < type >` field of a component is kept by the world: it is saved in the scene, copied with its entity, rewound with it and freed with it. A list holds numbers, truths, vectors, entities, files or a struct of those marked `[[lathe::value]]`; a list of text, or of anything that keeps text or lists itself, is refused when the code is built.
