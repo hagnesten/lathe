@@ -77,6 +77,8 @@ void count_foes ( score& board, lathe::tags tags, lathe::commands make ) {
 }
 ```
 
+![The Layers view with two tags, Cargo and Ramp, on three entities each; the ice ramp is selected and has Ramp](../media/tags.png)
+
 | Call | Does |
 | --- | --- |
 | `tags.has ( entity, name )` | Whether the entity has the tag |
