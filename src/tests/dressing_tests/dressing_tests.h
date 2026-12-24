@@ -38,6 +38,10 @@ namespace tests {
 
 	void dressing_press ( dressing_bench& bench, const char* label );
 
+	bool dressing_reads ( const dressing_bench& bench, const char* words );
+
+	void dressing_long_numbers_are_shown_short ( check& report );
+
 	void dressing_layers_have_boxes ( check& report );
 
 	lathe::grading_3d dressing_grading ( const dressing_bench& bench );

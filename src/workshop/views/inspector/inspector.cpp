@@ -1116,7 +1116,20 @@ void workshop::views_inspector_layers ( shell& made, const char* key, const worl
 
 }
 
-void workshop::views_inspector_numbers ( shell& made, const char* key, const world::field_record& field, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending ) {
+stock::text workshop::views_inspector_short ( const stock::text& exact, double value ) {
+
+	double size = stock::abs ( value );
+
+	if ( size < INSPECTOR_SHORT_LEAST || size >= INSPECTOR_SHORT_MOST )
+		return exact;
+
+	stock::text rounded = stock::writer ( ).real ( stock::round ( value * INSPECTOR_SHORT_STEPS ) / INSPECTOR_SHORT_STEPS ).take ( );
+
+	return rounded.size ( ) < exact.size ( ) ? rounded : exact;
+
+}
+
+void workshop::views_inspector_numbers ( shell& made,const char* key, const world::field_record& field, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending ) {
 
 	gui::context& ui = made.ui;
 	bool listed = field.kind != world::field_kind::RECORD && field.count > 2;
@@ -1159,8 +1172,12 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, const wor
 		gui::grow ( ui, place, 1.0f );
 		gui::end ( ui );
 
-		if ( !whole && !ui.nodes [ place ].focused && !( mixed && mixed [ i ] ) && parts [ i ].size ( ) > INSPECTOR_LONG )
+		if ( !whole && !ui.nodes [ place ].focused && !( mixed && mixed [ i ] ) && parts [ i ].size ( ) > INSPECTOR_LONG ) {
+
 			gui::tip ( ui, place, parts [ i ].get ( ) );
+			ui.nodes [ place ].words = views_inspector_short ( parts [ i ], values [ i ] );
+
+		}
 
 		if ( ui.nodes [ place ].hovered && !ui.nodes [ place ].focused )
 			made.cursor = SHELL_CURSOR_ACROSS;

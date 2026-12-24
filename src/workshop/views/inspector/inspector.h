@@ -25,6 +25,9 @@
 #define INSPECTOR_RANGE_STEPS 200.0
 #define INSPECTOR_BRIEF 1000.0
 #define INSPECTOR_LONG 6
+#define INSPECTOR_SHORT_LEAST 0.001
+#define INSPECTOR_SHORT_MOST 1.0e9
+#define INSPECTOR_SHORT_STEPS 1.0e6
 #define INSPECTOR_UNIT_SHORT 3
 #define INSPECTOR_UNIT_WIDTH 24.0f
 
@@ -112,7 +115,9 @@ namespace workshop {
 
 	void views_inspector_layers ( shell& made, const char* key, const world::field_record& field, const stock::text& shown, stock::text& pending );
 
-	void views_inspector_numbers ( shell& made, const char* key, const world::field_record& field, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending );
+	stock::text views_inspector_short ( const stock::text& exact, double value );
+
+	void views_inspector_numbers ( shell& made,const char* key, const world::field_record& field, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending );
 
 	bool views_inspector_shared ( const shell& made, const world::world& in, int32_t type );
 

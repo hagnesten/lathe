@@ -4,6 +4,7 @@
 #include "world/cells/cells.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
+#include "workshop/views/inspector/inspector.h"
 
 void tests::dressing_open ( dressing_bench& bench ) {
 
@@ -234,6 +235,37 @@ void tests::dressing_press ( dressing_bench& bench, const char* label ) {
 	}
 
 	dressing_frame ( bench, 1920.0f, 1080.0f );
+
+}
+
+bool tests::dressing_reads ( const dressing_bench& bench, const char* words ) {
+
+	for ( const gui::node& one : bench.made.ui.nodes )
+		if ( one.kind == gui::node_kind::FIELD && one.words == words )
+			return true;
+
+	return false;
+
+}
+
+void tests::dressing_long_numbers_are_shown_short ( check& report ) {
+
+	dressing_bench bench;
+
+	dressing_open ( bench );
+	workshop::journal_set ( bench.scene.doc, bench.entity, "grading_3d.gain", "0.1234567 0.5 12.375" );
+	dressing_frame ( bench, 1920.0f, 1080.0f );
+	report.expect ( dressing_reads ( bench, "0.123457" ) && !dressing_reads ( bench, "0.1234567" ), "a long number is shown with six decimals" );
+	report.expect ( dressing_reads ( bench, "12.375" ), "a short one as it is" );
+	dressing_press ( bench, "Gain" );
+	report.expect ( bench.made.ui.editing == "0.1234567", bench.made.ui.editing.get ( ) );
+	bench.made.ui.keys.enter = true;
+	dressing_frame ( bench, 1920.0f, 1080.0f );
+	bench.made.ui.keys.enter = false;
+	dressing_frame ( bench, 1920.0f, 1080.0f );
+	report.expect ( dressing_grading ( bench ).gain.x == 0.1234567f, "editing it starts from the whole number and Enter keeps it" );
+	report.expect ( workshop::views_inspector_short ( stock::text ( "1.0000000000000013" ), 1.0000000000000013 ) == "1.0", "the noise at the end of a time is left out" );
+	report.expect ( workshop::views_inspector_short ( stock::text ( "0.00012345" ), 0.00012345 ) == "0.00012345", "a very small number is shown whole" );
 
 }
 
@@ -469,6 +501,7 @@ void tests::dressing_tests ( suite& into ) {
 	into.add ( "dressing_lights_show_only_their_fields", dressing_lights_show_only_their_fields );
 	into.add ( "dressing_camera_effects_line_up", dressing_camera_effects_line_up );
 	into.add ( "dressing_numbers_stand_in_columns", dressing_numbers_stand_in_columns );
+	into.add ( "dressing_long_numbers_are_shown_short", dressing_long_numbers_are_shown_short );
 	into.add ( "dressing_layers_have_boxes", dressing_layers_have_boxes );
 	into.add ( "dressing_dropper_picks_white", dressing_dropper_picks_white );
 	into.add ( "dressing_wheels_color_the_picture", dressing_wheels_color_the_picture );
