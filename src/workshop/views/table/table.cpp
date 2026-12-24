@@ -1,4 +1,5 @@
 #include "workshop/views/table/table.h"
+#include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/rows/rows.h"
 #include "workshop/browsing/browsing.h"
@@ -7,6 +8,7 @@
 #include "workshop/choosing/choosing.h"
 #include "world/lines/lines.h"
 #include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/icon/icon.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/check/check.h"
@@ -212,13 +214,21 @@ void workshop::views_table ( shell& made ) {
 	int32_t header = gui::row ( ui, "table header", made.look.space );
 
 	gui::align ( ui, header, gui::node_align::CENTER );
-	ui.nodes [ gui::label ( ui, "Entity", gui::tone::TEXT_DIM ) ].want_width = TABLE_NAME_WIDTH;
+	ui.nodes [ header ].fill = gui::tone::RAISED;
+	ui.nodes [ header ].radius = made.look.radius;
+	ui.nodes [ header ].want_height = made.look.control_height;
+
+	int32_t title = gui::label ( ui, "Entity", gui::tone::TEXT_DIM );
+
+	ui.nodes [ title ].want_width = TABLE_NAME_WIDTH;
+	ui.nodes [ title ].inset = made.look.space;
 
 	for ( int32_t f = 0; f < record.fields.count ( ); f++ ) {
 
 		int32_t name = gui::label ( ui, naming_label ( record.fields [ f ].name.get ( ) ).get ( ), gui::tone::TEXT_DIM, f );
 
 		ui.nodes [ name ].want_width = cell;
+		ui.nodes [ name ].inset = made.look.space;
 		ui.nodes [ name ].cut_end = true;
 
 	}
@@ -248,6 +258,7 @@ void workshop::views_table ( shell& made ) {
 		if ( gui::selectable ( ui, naming_title ( in, one ).get ( ), choosing_has ( made, rows [ r ] ), r ) && made.chosen.count ( ) <= 1 )
 			choosing_only ( made, rows [ r ] );
 
+		gui::with_icon ( ui, name, views_hierarchy_glyph ( in, one ), gui::tone::TEXT_DIM );
 		ui.nodes [ name ].want_width = TABLE_NAME_WIDTH;
 		ui.nodes [ name ].cut_end = true;
 
