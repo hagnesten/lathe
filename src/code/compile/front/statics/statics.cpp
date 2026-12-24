@@ -12,6 +12,7 @@
 #include "code/compile/front/declarations/globals/globals.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/statements/bodies/bodies.h"
+#include "code/compile/front/statements/locals/locals.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/system_layout/images/images.h"
@@ -155,6 +156,7 @@ int32_t code::statics_declare ( translation& t, const declarator& named, int32_t
 	int32_t symbol = statics_data ( t, spelled, scopes_size ( t, type ), scopes_align ( t, type ), owner );
 	t.module.symbols [ symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
 	t.variables [ index ].symbol = symbol;
+	statements_only_once ( t, named.name, 0, named.place );
 
 	int32_t declared = scopes_declare ( t, t.current, named.name, symbol_kind::VARIABLE );
 	t.symbols [ declared ].entity = index;

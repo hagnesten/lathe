@@ -120,6 +120,8 @@ namespace tests {
 
 	void defaulted_moves_hold_beside_a_destructor ( check& report );
 
+	void names_are_declared_once_in_a_block ( check& report );
+
 	void copies_are_worked_out_once_per_class ( check& report );
 
 	void language_tests ( suite& into );

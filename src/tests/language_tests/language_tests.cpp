@@ -1623,6 +1623,37 @@ void tests::defaulted_moves_hold_beside_a_destructor ( check& report ) {
 
 }
 
+void tests::names_are_declared_once_in_a_block ( check& report ) {
+
+	conform_refused ( "int f ( ) {\n\tint a = 1;\n\tint a = 2;\n\treturn a;\n}\n", "a is declared twice in this block", 3, 6, report );
+	conform_refused ( "int f ( int a ) {\n\tint a = 2;\n\treturn a;\n}\n", "a is declared twice in this block", 2, 6, report );
+	conform_refused ( "int f ( ) {\n\tint a = 1;\n\tstatic int a = 2;\n\treturn a;\n}\n", "a is declared twice in this block", 3, 13, report );
+	conform_refused ( "int f ( ) {\n\tint a = 1;\n\tint& a = a;\n\treturn a;\n}\n", "a is declared twice in this block", 3, 7, report );
+	conform_refused ( "int f ( ) {\n\tint a = 1;\n\ttypedef int a;\n\treturn 0;\n}\n", "a is declared twice in this block", 3, 14, report );
+	conform_refused ( "template < class type > int f ( type n ) {\n\ttype a = n;\n\tint a = 2;\n\treturn a;\n}\nint g ( ) { return f ( 1 ); }\n", "a is declared twice in this block", 3, 6, report );
+
+	language_runs ( R"(
+		struct box { int held; };
+		int around ( int n ) { { int n = 5; if ( n != 5 ) return 1; } return n; }
+		template < class type > int twice ( type n ) { constexpr int size = sizeof ( type ); type row [ size ] = { n }; return row [ 0 ] + size; }
+		int failed ( ) {
+			struct box { int held; int more; };
+			box box { 1, 2 };
+			typedef int whole;
+			typedef int whole;
+			int n = 3;
+			auto shadows = [ n ] ( ) { int n = 4; return n; };
+			auto takes = [ ] ( int m ) { { int m = 6; return m; } };
+			for ( int i = 0; i < 1; i++ ) { int i = 7; n += i; }
+			switch ( n ) { case 10: { int k = 1; n += k; } break; default: { int k = 2; n += k; } }
+			extern int around ( int );
+			whole sum = box.held + box.more + shadows ( ) + takes ( 0 ) + around ( 8 );
+			return sum == 21 && n == 11 && twice ( 2 ) == 6 && twice ( 'a' ) == 'a' + 1 ? 0 : 1;
+		}
+	)", "[basic.scope.block] inner blocks, captures, tags and a repeated typedef may use a name again", report );
+
+}
+
 void tests::copies_are_worked_out_once_per_class ( check& report ) {
 
 	stock::writer letters;
@@ -1696,6 +1727,7 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "noexcept_is_worked_out_once_per_function", noexcept_is_worked_out_once_per_function );
 	into.add ( "ranges_that_are_iterators_end_once", ranges_that_are_iterators_end_once );
 	into.add ( "defaulted_moves_hold_beside_a_destructor", defaulted_moves_hold_beside_a_destructor );
+	into.add ( "names_are_declared_once_in_a_block", names_are_declared_once_in_a_block );
 	into.add ( "copies_are_worked_out_once_per_class", copies_are_worked_out_once_per_class );
 
 }

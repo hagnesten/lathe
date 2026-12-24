@@ -16,6 +16,10 @@ namespace code {
 
 	bool statements_variable ( translation& t, const declarator& named, int32_t& made, bool constant );
 
+	bool statements_taken ( translation& t, int32_t scope, int32_t name, int32_t type, int32_t place, bool parameters );
+
+	void statements_only_once ( translation& t, int32_t name, int32_t type, int32_t place );
+
 	void statements_name ( translation& t, int32_t index );
 
 	int32_t statements_local ( translation& t, int32_t name, int32_t type, int32_t place );

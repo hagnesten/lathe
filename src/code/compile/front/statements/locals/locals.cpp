@@ -23,6 +23,60 @@
 #include "code/compile/front/types/types.h"
 #include "code/compile/front/vectors/vectors.h"
 
+bool code::statements_taken ( translation& t, int32_t scope, int32_t name, int32_t type, int32_t place, bool parameters ) {
+
+	for ( int32_t walk = scopes_head ( t, scope, name ); walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		const symbol& one = t.symbols [ walk ];
+
+		if ( one.kind == symbol_kind::VARIABLE && one.entity >= 0 ) {
+
+			const variable& held = t.variables [ one.entity ];
+
+			if ( held.place != place && ( !parameters || held.storage == storage_kind::PARAMETER ) )
+				return true;
+
+		} else if ( one.kind == symbol_kind::TYPE && !parameters ) {
+
+			const type_entry shape = types_at ( t.types, types_unqualified ( t.types, one.type ) );
+			bool tag = ( shape.kind == type_kind::RECORD && t.records [ shape.entity ].name == name ) || ( shape.kind == type_kind::ENUM && t.enums [ shape.entity ].name == name );
+
+			if ( !tag && one.type != type )
+				return true;
+
+		} else if ( ( one.kind == symbol_kind::FUNCTION || one.kind == symbol_kind::ENUMERATOR ) && !parameters ) {
+
+			return true;
+
+		}
+
+	}
+
+	return false;
+
+}
+
+void code::statements_only_once ( translation& t, int32_t name, int32_t type, int32_t place ) {
+
+	if ( name < 0 || t.current < 0 || t.scopes [ t.current ].kind != scope_kind::BLOCK || names_is ( t.names, name, "_" ) )
+		return;
+
+	int32_t around = t.scopes [ t.current ].parent;
+	bool taken = statements_taken ( t, t.current, name, type, place, false );
+
+	if ( !taken && around >= 0 && t.scopes [ around ].kind == scope_kind::PARAMETERS )
+		taken = statements_taken ( t, around, name, type, place, true );
+
+	if ( !taken )
+		return;
+
+	stock::writer message;
+
+	message.add ( names_letters ( t.names, name ) ).add ( " is declared twice in this block" );
+	read_problem ( t, place, message );
+
+}
+
 void code::statements_name ( translation& t, int32_t index ) {
 
 	const variable made = t.variables [ index ];
@@ -31,6 +85,8 @@ void code::statements_name ( translation& t, int32_t index ) {
 
 	if ( made.name < 0 )
 		return;
+
+	statements_only_once ( t, made.name, 0, made.place );
 
 	int32_t declared = scopes_declare ( t, t.current, made.name, symbol_kind::VARIABLE );
 
@@ -201,6 +257,7 @@ void code::statements_declaration ( translation& t ) {
 
 			t.symbols [ made ].type = vectors_aligned ( t, declarations_full_type ( t, named ), named.marks.align );
 			declarations_alias_align ( t, made, given, named );
+			statements_only_once ( t, named.name, t.symbols [ made ].type, named.place );
 
 		} else if ( types_kind ( t.types, named.type ) == type_kind::FUNCTION ) {
 
