@@ -1,4 +1,5 @@
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/attached/attached.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/closures/closures.h"
@@ -178,6 +179,7 @@ void code::mangle_scope ( translation& t, mangle_state& state, int32_t scope, st
 			stock::writer alone;
 
 			mangle_function ( t, function_index, alone );
+			attached_ending ( t, attached_function ( t, function_index ), alone );
 
 			if ( stock::equal ( alone.get ( ), named.get ( ) ) )
 				mangle_function_in ( t, state, function_index, out );

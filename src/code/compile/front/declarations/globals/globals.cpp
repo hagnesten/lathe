@@ -179,7 +179,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	lambda_owner owner;
 
-	if ( given.is_inline || given.is_member ) {
+	if ( given.is_inline || given.is_member || attached_module ( t, named.place ) >= 0 ) {
 
 		owner.kind = owner_kind::VARIABLE;
 		owner.scope = scope;

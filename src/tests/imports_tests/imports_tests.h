@@ -27,6 +27,8 @@ namespace tests {
 
 	void imports_keep_macros_and_helpers_inside ( check& report );
 
+	void imports_share_lambdas_and_statics ( check& report );
+
 	void imports_refuse_names_that_are_not_exported ( check& report );
 
 	void imports_refuse_imports_that_cannot_be ( check& report );

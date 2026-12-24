@@ -169,6 +169,34 @@ void tests::imports_keep_macros_and_helpers_inside ( check& report ) {
 
 }
 
+void tests::imports_share_lambdas_and_statics ( check& report ) {
+
+	const module_file files [ ] = {
+		{ "keep.ixx", R"(
+			export module keep;
+			int three ( ) { return 3; }
+			export int step ( ) { static int n = three ( ); return n++; }
+			export inline int glide ( ) { static int m = three ( ); return m++; }
+			export template < typename T > T tick ( T a ) { static T held = a; return held += 1; }
+			export auto lam = [ ] ( int a ) { return a + 1; };
+			export inline auto both = [ ] ( int a ) { return a + 2; };
+		)" },
+		{ "other.cpp", "import keep;\nint other ( ) { return glide ( ) + tick ( 10 ) + step ( ); }\n" },
+		{ "main.cpp", R"(
+			auto mine = [ ] ( int a ) { return a * 2; };
+			import keep;
+			int other ( );
+			int main ( ) {
+				if ( other ( ) != 17 || glide ( ) != 4 || tick ( 10 ) != 12 || step ( ) != 4 ) return 1;
+				return lam ( 1 ) + both ( 1 ) + mine ( 1 );
+			}
+		)" }
+	};
+
+	imports_run ( report, files, 3, 7, "a module's lambdas and the statics of its functions are one object in every file" );
+
+}
+
 void tests::imports_refuse_names_that_are_not_exported ( check& report ) {
 
 	const module_file files [ ] = {
@@ -271,6 +299,7 @@ void tests::imports_tests ( suite& into ) {
 	into.add ( "imports_share_names_between_files", imports_share_names_between_files );
 	into.add ( "imports_see_a_header_once", imports_see_a_header_once );
 	into.add ( "imports_keep_macros_and_helpers_inside", imports_keep_macros_and_helpers_inside );
+	into.add ( "imports_share_lambdas_and_statics", imports_share_lambdas_and_statics );
 	into.add ( "imports_refuse_names_that_are_not_exported", imports_refuse_names_that_are_not_exported );
 	into.add ( "imports_refuse_imports_that_cannot_be", imports_refuse_imports_that_cannot_be );
 	into.add ( "imports_start_before_their_importers", imports_start_before_their_importers );
