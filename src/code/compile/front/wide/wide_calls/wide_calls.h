@@ -20,7 +20,7 @@ namespace code {
 
 	};
 
-	struct wide_state {
+	struct wide_call_state {
 
 		ir_listing listing;
 		stock::list < int32_t > values;
@@ -43,17 +43,17 @@ namespace code {
 
 	void wide_memory ( stock::list < uint8_t >& out, const wide_form& form, int32_t reg, int32_t other, int32_t address );
 
-	void wide_give ( wide_state& state, int32_t where, int32_t value );
+	void wide_give ( wide_call_state& state, int32_t where, int32_t value );
 
-	void wide_take ( translation& t, wide_state& state, int32_t where, int32_t value, bool wide );
+	void wide_take ( translation& t, wide_call_state& state, int32_t where, int32_t value, bool wide );
 
-	bool wide_arguments ( translation& t, const wide_function& called, wide_state& state, const type_entry& type, const stock::list < int32_t >& given, int32_t place );
+	bool wide_arguments ( translation& t, const wide_function& called, wide_call_state& state, const type_entry& type, const stock::list < int32_t >& given, int32_t place );
 
-	void wide_gather ( wide_state& state, int32_t scale, bool everything );
+	void wide_gather ( wide_call_state& state, int32_t scale, bool everything );
 
-	void wide_instruction ( const wide_function& called, wide_state& state );
+	void wide_instruction ( const wide_function& called, wide_call_state& state );
 
-	void wide_keep ( wide_state& state, char result, bool wide );
+	void wide_keep ( wide_call_state& state, char result, bool wide );
 
 	void wide_run ( translation& t, const wide_function& called, const type_entry& type, const stock::list < int32_t >& given, int32_t slot, int32_t place );
 

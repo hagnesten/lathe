@@ -71,14 +71,14 @@ void code::wide_memory ( stock::list < uint8_t >& out, const wide_form& form, in
 
 }
 
-void code::wide_give ( wide_state& state, int32_t where, int32_t value ) {
+void code::wide_give ( wide_call_state& state, int32_t where, int32_t value ) {
 
 	state.listing.inputs.push ( where );
 	state.values.push ( value );
 
 }
 
-void code::wide_take ( translation& t, wide_state& state, int32_t where, int32_t value, bool wide ) {
+void code::wide_take ( translation& t, wide_call_state& state, int32_t where, int32_t value, bool wide ) {
 
 	const int32_t rooms [ 3 ] = { MACHINE_R8, MACHINE_R9, MACHINE_R11 };
 	int32_t used = 0;
@@ -94,7 +94,7 @@ void code::wide_take ( translation& t, wide_state& state, int32_t where, int32_t
 
 }
 
-bool code::wide_arguments ( translation& t, const wide_function& called, wide_state& state, const type_entry& type, const stock::list < int32_t >& given, int32_t place ) {
+bool code::wide_arguments ( translation& t, const wide_function& called, wide_call_state& state, const type_entry& type, const stock::list < int32_t >& given, int32_t place ) {
 
 	for ( int32_t i = 0; i < given.count ( ); i++ ) {
 
@@ -135,7 +135,7 @@ bool code::wide_arguments ( translation& t, const wide_function& called, wide_st
 
 }
 
-void code::wide_gather ( wide_state& state, int32_t scale, bool everything ) {
+void code::wide_gather ( wide_call_state& state, int32_t scale, bool everything ) {
 
 	stock::list < uint8_t >& out = state.listing.bytes;
 	int32_t shift = 0;
@@ -157,7 +157,7 @@ void code::wide_gather ( wide_state& state, int32_t scale, bool everything ) {
 
 }
 
-void code::wide_instruction ( const wide_function& called, wide_state& state ) {
+void code::wide_instruction ( const wide_function& called, wide_call_state& state ) {
 
 	stock::list < uint8_t >& out = state.listing.bytes;
 	int32_t other = 0;
@@ -181,7 +181,7 @@ void code::wide_instruction ( const wide_function& called, wide_state& state ) {
 
 }
 
-void code::wide_keep ( wide_state& state, char result, bool wide ) {
+void code::wide_keep ( wide_call_state& state, char result, bool wide ) {
 
 	stock::list < uint8_t >& out = state.listing.bytes;
 	const char* flags = "zcaos";
@@ -225,7 +225,7 @@ void code::wide_keep ( wide_state& state, char result, bool wide ) {
 
 void code::wide_run ( translation& t, const wide_function& called, const type_entry& type, const stock::list < int32_t >& given, int32_t slot, int32_t place ) {
 
-	wide_state state;
+	wide_call_state state;
 	bool wide = scopes_size ( t, type.base ) == WIDE_SIZE;
 
 	state.form.form = called.form;
