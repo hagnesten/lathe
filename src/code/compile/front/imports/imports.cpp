@@ -40,7 +40,7 @@ bool code::imports_take ( expander& into, const piece& word ) {
 
 	bool exports = piece_is ( word, "export" );
 
-	if ( !exports && !piece_is ( word, "module" ) && !piece_is ( word, "import" ) )
+	if ( !into.settings->follows || ( !exports && !piece_is ( word, "module" ) && !piece_is ( word, "import" ) ) )
 		return false;
 
 	stock::list < piece > line;

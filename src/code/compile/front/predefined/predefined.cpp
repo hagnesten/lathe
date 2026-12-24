@@ -80,6 +80,7 @@ const char* code::predefined_by_20 ( ) {
 		"#define __cpp_hex_float 201603L\n"
 		"#define __cpp_if_constexpr 201606L\n"
 		"#define __cpp_impl_coroutine 201902L\n"
+	"#define __cpp_modules 201907L\n"
 		"#define __cpp_impl_destroying_delete 201806L\n"
 		"#define __cpp_impl_three_way_comparison 201907L\n"
 		"#define __cpp_inheriting_constructors 201511L\n"

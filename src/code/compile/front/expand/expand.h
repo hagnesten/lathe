@@ -158,6 +158,7 @@ namespace code {
 		bool hosted = true;
 		bool strict = false;
 		bool digests = false;
+		bool follows = true;
 
 	};
 

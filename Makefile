@@ -1544,6 +1544,7 @@ SOURCES = \
 	src/tests/ifc_tests/ifc_tests.cpp \
 	src/tests/iges_tests/iges_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
+	src/tests/imports_tests/imports_tests.cpp \
 	src/tests/inlining_tests/inlining_tests.cpp \
 	src/tests/instances_tests/instances_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
@@ -3771,6 +3772,7 @@ HEADERS = \
 	src/tests/ifc_tests/ifc_tests.h \
 	src/tests/iges_tests/iges_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
+	src/tests/imports_tests/imports_tests.h \
 	src/tests/inlining_tests/inlining_tests.h \
 	src/tests/instances_tests/instances_tests.h \
 	src/tests/interface_tests/interface_tests.h \

@@ -22,7 +22,8 @@ const char* code::command_usage ( ) {
 
 	return "usage: lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target " COMMAND_TARGET "|" COMMAND_TARGET_LINUX "]\n"
 		"                [-I folder] [-D name[=value]] [-U name] [-E] [-MD] [-w] [--dll] [--export name] [--entry name] [--windows]\n"
-		"                [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23|-std=c17] [-x c|c++] [@file]\n"
+		"                [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23|-std=c17] [-x c|c++]\n"
+		"                [-fmodule-file=name=file] [@file]\n"
 		"  .cpp and .c files are compiled; objects and libraries are linked with them.\n"
 		"  Without -c the result is linked into an executable, or a shared library with --dll.\n";
 
@@ -628,6 +629,7 @@ void code::command_compile ( const command_options& options, const stock::text& 
 		expand_settings expanding;
 
 		translate_settings ( *t, settings, out.report, expanding );
+		expanding.follows = false;
 		out.fine = expand_path ( source, expanding, t->names, t->source, out.report );
 
 	} else {

@@ -186,6 +186,7 @@
 #include "tests/ifc_tests/ifc_tests.h"
 #include "tests/iges_tests/iges_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
+#include "tests/imports_tests/imports_tests.h"
 #include "tests/inlining_tests/inlining_tests.h"
 #include "tests/instances_tests/instances_tests.h"
 #include "tests/interface_tests/interface_tests.h"
@@ -718,6 +719,7 @@ void tests::areas_add ( suite& into ) {
 	ifc_tests ( into );
 	iges_tests ( into );
 	image_files_tests ( into );
+	imports_tests ( into );
 	inlining_tests ( into );
 	instances_tests ( into );
 	interface_tests ( into );
