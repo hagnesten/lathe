@@ -7,8 +7,10 @@
 #include "play/tones/tones.h"
 #include "sound/tones/mending/mending.h"
 #include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/numbers/parsing/parsing.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::toning_register ( action_registry& registry ) {
@@ -243,6 +245,8 @@ bool workshop::toning_make ( action_context& at, const action_values& given, act
 		return false;
 
 	}
+
+	os::folder_create ( stock::path_parent ( full ) );
 
 	if ( !mixing_write ( full, stock::text ( fresh ), out.message ) )
 		return false;

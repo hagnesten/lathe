@@ -128,6 +128,9 @@ void tests::toning_actions_edit_and_undo ( check& report ) {
 
 	}
 
+	workshop::action_result nested = workshop::actions_command ( made.registry, made.at, "tone_make path=sounds/low/beep" );
+
+	report.expect ( nested.fine && nested.value == "sounds/low/beep.tone", stock::writer ( ).add ( "a tone can go in a folder that is not there yet: " ).add ( nested.message ).take ( ).get ( ) );
 	report.expect ( files [ 10 ].find ( "wave pipes 1.0 0.0 0.5\n" ) > 0 && files [ 10 ].find ( "node growl saw pitch 110.0 at 0.0 160.0\nnode lowpass lowpass in growl cut dark times 4000.0 plus 200.0 at 208.0 160.0\n" ) > 0 && files [ 10 ].find ( "node organ wave pipes\n" ) > 0 && files [ 10 ].ends ( "out lowpass organ\n" ), files [ 10 ].get ( ) );
 	report.expect ( files [ 11 ].find ( "in growl cut 10.0 " ) > 0 && files [ 11 ].find ( "knob" ) < 0, "without its knob an input is a number inside its range" );
 	report.expect ( toning_file ( made ).find ( "lowpass" ) < 0 && toning_file ( made ).ends ( "out organ\n" ), "without its left node a tone plays the other on both sides" );
