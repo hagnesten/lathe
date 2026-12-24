@@ -165,6 +165,16 @@ void tests::feeding_holds_keys_and_ticks_with_frames ( check& report ) {
 		program::feeding_push ( opened, step, x, y );
 		window_input_collect ( opened, got );
 		report.expect ( !os::key_down ( opened, os::key::ALT_LEFT ) && got.count ( ) == 1 && got [ 0 ].kind == os::event_kind::KEY_UP, "and let goes of it" );
+
+		line ( "at 4 press 20 30 right" );
+		program::feeding_push ( opened, step, x, y );
+		window_input_collect ( opened, got );
+		report.expect ( os::mouse_down ( opened, os::mouse_button::RIGHT ) && !os::mouse_down ( opened, os::mouse_button::LEFT ), "a pressed mouse button is down too, and only that one" );
+
+		line ( "at 5 release 20 30 right" );
+		program::feeding_push ( opened, step, x, y );
+		window_input_collect ( opened, got );
+		report.expect ( !os::mouse_down ( opened, os::mouse_button::RIGHT ), "until it is released" );
 		os::window_close ( opened );
 
 	}

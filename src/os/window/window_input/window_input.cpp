@@ -45,6 +45,17 @@ bool os::mouse_down ( const window* on, mouse_button which ) {
 
 }
 
+void os::window_hold_button ( window* on, mouse_button which, bool down ) {
+
+	if ( !on || which < mouse_button::LEFT || which >= mouse_button::COUNT )
+		return;
+
+	uint32_t bit = 1u << static_cast < uint32_t > ( which );
+
+	on->input.buttons = down ? on->input.buttons | bit : on->input.buttons & ~bit;
+
+}
+
 void os::window_capture_mouse ( window* on, bool capture ) {
 
 	if ( !on || on->input.capture_wanted == capture )

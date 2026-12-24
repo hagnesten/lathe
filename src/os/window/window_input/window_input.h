@@ -62,6 +62,8 @@ namespace os {
 
 	bool mouse_down ( const window* on, mouse_button which );
 
+	void window_hold_button ( window* on, mouse_button which, bool down );
+
 	void window_capture_mouse ( window* on, bool capture );
 
 	void window_text_input ( window* on, bool enabled );

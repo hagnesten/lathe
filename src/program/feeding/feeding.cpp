@@ -355,6 +355,7 @@ void program::feeding_push ( os::window* shown, const feed_step& step, int32_t& 
 		down.x = at_x;
 		down.y = at_y;
 		down.button = step.button;
+		os::window_hold_button ( shown, step.button, true );
 		feeding_send ( down );
 
 	}
@@ -366,6 +367,7 @@ void program::feeding_push ( os::window* shown, const feed_step& step, int32_t& 
 		up.x = at_x;
 		up.y = at_y;
 		up.button = step.button;
+		os::window_hold_button ( shown, step.button, false );
 		feeding_send ( up );
 
 	}
