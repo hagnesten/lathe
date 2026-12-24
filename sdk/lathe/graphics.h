@@ -360,6 +360,10 @@ namespace lathe {
 		float reach = 20.0f;
 		float thick = 0.3f;
 		float rough = 0.5f;
+		float rays = 1.0f;
+		float rays_reach = 300.0f;
+		float rays_rough = 0.4f;
+		uint32_t spare = 0;
 
 	};
 
@@ -420,7 +424,7 @@ namespace lathe {
 		bool mirrors = true;
 		bool focus = true;
 		bool motion = true;
-		uint32_t spare = 0;
+		float rays = 1.0f;
 
 	};
 

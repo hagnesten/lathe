@@ -510,6 +510,7 @@
 #include "tests/tiling_tests/tiling_tests.h"
 #include "tests/timing_tests/timing_tests.h"
 #include "tests/toning_tests/toning_tests.h"
+#include "tests/traced_tests/traced_tests.h"
 #include "tests/tracing_tests/tracing_tests.h"
 #include "tests/tracked_tests/tracked_tests.h"
 #include "tests/trailing_tests/trailing_tests.h"
@@ -1073,6 +1074,7 @@ void tests::areas_add ( suite& into ) {
 	tiling_tests ( into );
 	timing_tests ( into );
 	toning_tests ( into );
+	traced_tests ( into );
 	tracing_tests ( into );
 	tracked_tests ( into );
 	trailing_tests ( into );

@@ -253,14 +253,10 @@ const stock::text& graphics::paints_named ( const paint_ask& of ) {
 	return of.code.empty ( ) ? of.shading : of.code;
 
 }
-bool graphics::paints_compile ( const stock::text& root, const paint_ask& ask, paint_use as, paint_program& out ) {
+stock::text graphics::paints_source ( const paint_ask& ask, paint_use as, const char* met ) {
 
 	stock::writer source;
-	shade::request asked;
 
-	out = paint_program ( );
-	out.root = root;
-	out.asked = ask;
 	source.add ( "import \"" PAINTS_SURFACE "\";\n" );
 
 	if ( ask.code.empty ( ) )
@@ -277,19 +273,44 @@ bool graphics::paints_compile ( const stock::text& root, const paint_ask& ask, p
 		source.add ( layering_plain_source );
 
 	source.add ( wind_source ).add ( panels_shader_source ).add ( lobes_shared_source );
-
-	source.add ( ask.shading.empty ( ) ? lobes_full_source : lobes_own_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( as == paint_use::LIQUID ? liquids_source : liquids_plain_source );
+	source.add ( ask.shading.empty ( ) ? lobes_full_source : lobes_own_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( met ).add ( as == paint_use::LIQUID ? liquids_source : liquids_plain_source );
 
 	if ( as == paint_use::DECAL )
 		source.add ( decals_source );
 
+	return source.take ( );
+
+}
+
+bool graphics::paints_compile ( const stock::text& root, const paint_ask& ask, paint_use as, paint_program& out ) {
+
+	stock::text source = paints_source ( ask, as, meeting_plain_source );
+	shade::request asked;
+
+	out = paint_program ( );
+	out.root = root;
+	out.asked = ask;
 	asked.file = "built-in.shade";
 	asked.source = source.get ( );
 	asked.entry = as == paint_use::DECAL ? "decal_pixel" : "mesh_pixel";
 	asked.reader = paints_read;
 	asked.reader_context = &out;
 
-	if ( shade::compile ( asked, out.made ) )
+	bool fine = shade::compile ( asked, out.made );
+
+	if ( fine && ask.traced && as == paint_use::MESH ) {
+
+		source = paints_source ( ask, as, meeting_source );
+		asked.source = source.get ( );
+		asked.entry = "met_pixel";
+		fine = shade::compile ( asked, out.met );
+
+		if ( !fine )
+			out.made.errors = out.met.errors;
+
+	}
+
+	if ( fine )
 		return paints_learn ( out );
 
 	paints_say ( out, paints_named ( ask ), asked.file );
@@ -297,7 +318,6 @@ bool graphics::paints_compile ( const stock::text& root, const paint_ask& ask, p
 	return false;
 
 }
-
 void graphics::paints_say ( paint_program& out, const stock::text& named, const stock::text& built_in ) {
 
 	const shade::error& first = out.made.errors [ 0 ];
@@ -375,8 +395,10 @@ int32_t graphics::paints_file ( mesh_drawer& drawer, const models::material& loo
 	}
 
 	paint_program read;
+	paint_ask ask = paints_ask ( look );
 
-	paints_compile ( drawer.content_root, paints_ask ( look ), paint_use::MESH, read );
+	ask.traced = drawer.met != nullptr;
+	paints_compile ( drawer.content_root, ask, paint_use::MESH, read );
 
 	return paints_add ( drawer, read );
 
@@ -420,6 +442,7 @@ void graphics::paints_fill ( mesh_drawer& drawer, paint_slot& made, paint_progra
 	paints_drop ( drawer, made );
 	made.program = stock::move ( read );
 	made.pixel = pixel;
+	made.met = made.program.asked.traced ? shaders_make ( drawer.on, made.program.met ) : gpu::shader ( );
 	made.layout = layouts [ 2 ];
 	made.version = ++drawer.paint_versions;
 
@@ -432,6 +455,7 @@ void graphics::paints_drop ( mesh_drawer& drawer, paint_slot& from ) {
 
 	from.pipelines.clear ( );
 	gpu::shader_destroy ( drawer.on, from.pixel );
+	gpu::shader_destroy ( drawer.on, from.met );
 	gpu::bind_layout_destroy ( drawer.on, from.layout );
 
 }
@@ -442,9 +466,12 @@ int32_t graphics::paints_reload ( mesh_drawer& drawer, const stock::text& path )
 
 	for ( paint_slot& one : drawer.paints ) {
 
+		if ( path.empty ( ) && one.met.value )
+			continue;
+
 		bool waiting = drawer.priming && one.program.files.empty ( );
 
-		if ( !waiting && one.program.files.find ( path ) < 0 )
+		if ( !waiting && !path.empty ( ) && one.program.files.find ( path ) < 0 )
 			continue;
 
 		done++;
@@ -458,8 +485,10 @@ int32_t graphics::paints_reload ( mesh_drawer& drawer, const stock::text& path )
 		}
 
 		paint_program read;
+		paint_ask ask = one.program.asked;
 
-		paints_compile ( drawer.content_root, one.program.asked, paint_use::MESH, read );
+		ask.traced = drawer.met != nullptr;
+		paints_compile ( drawer.content_root, ask, paint_use::MESH, read );
 		paints_fill ( drawer, one, read );
 
 	}
@@ -519,8 +548,9 @@ graphics::sampled_pipeline& graphics::paints_pipeline ( paint_slot& from, const 
 
 	made.plain = &plain;
 	made.own.desc = plain.desc;
-	made.own.desc.pixel = from.pixel;
+	made.own.desc.pixel = plain.traced ? from.met : from.pixel;
 	made.own.desc.layouts [ 2 ] = from.layout;
+
 	return from.pipelines.push ( made ).own;
 
 }

@@ -17,6 +17,9 @@ namespace graphics {
 		float reach = 20.0f;
 		float thick = 0.3f;
 		float rough = 0.5f;
+		float rays = 0.0f;
+		float rays_reach = 300.0f;
+		float rays_rough = 0.4f;
 
 	};
 

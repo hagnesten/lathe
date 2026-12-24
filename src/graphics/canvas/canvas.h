@@ -23,6 +23,9 @@
 #include "graphics/hazes/hazes.h"
 #include "graphics/clouds/clouds.h"
 #include "graphics/creases/creases.h"
+#include "graphics/traced/around/around.h"
+#include "graphics/traced/meeting/meeting.h"
+#include "graphics/traced/settling/settling.h"
 #include "graphics/spreading/spreading.h"
 #include "graphics/marking/marking.h"
 #include "graphics/focusing/focusing.h"
@@ -124,6 +127,8 @@ namespace graphics {
 		behind_picture behind;
 		mixing_picture mixing;
 		crease_picture creases;
+		meeting_picture met;
+		settling_picture settled;
 		spread_picture spread;
 		mark_picture marks;
 		focus_picture focus;
@@ -237,6 +242,9 @@ namespace graphics {
 		behind_drawer behind;
 		mixing_drawer mixing;
 		crease_drawer creases;
+		around_state around;
+		meeting_drawer meeting;
+		settling_drawer settling;
 		streak_drawer streaks;
 		post_drawer post;
 		stock::list < filter_slot > filters;
@@ -316,6 +324,7 @@ namespace graphics {
 	bool canvas_scene_shadows ( canvas& paint, gpu::commands list, scene_view& view, const scene_target& target );
 
 	bool canvas_scene_traced ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, gpu::texture& light );
+
 	bool canvas_scene_soften ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
 
 	bool canvas_clouds_start ( canvas& paint );
@@ -433,6 +442,12 @@ namespace graphics {
 	bool canvas_scene_movers ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
 
 	bool canvas_scene_moved ( canvas& paint, gpu::commands list, const scene_view& view, gpu::texture& light, scene_target& target );
+
+	bool canvas_traced_start ( canvas& paint );
+
+	bool canvas_scene_traces ( const canvas& paint, const scene_view& view );
+
+	bool canvas_scene_traced ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
 
 	bool canvas_scene_creases ( const scene_view& view );
 

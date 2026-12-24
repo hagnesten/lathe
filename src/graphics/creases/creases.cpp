@@ -481,6 +481,33 @@ bool graphics::creases_pass ( gpu::commands list, crease_drawer& drawer, const c
 
 }
 
+void graphics::creases_before ( const mirror_picture& before, const double* origin, const float* eye, const crease_lens& lens, crease_knobs& out ) {
+
+	float back [ 16 ];
+
+	mirrors_back ( before, origin, back );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		int32_t row = i == 2 ? 3 : i;
+
+		for ( int32_t c = 0; c < 3; c++ ) {
+
+			float along = back [ c * 4 + row ];
+
+			out.before [ i ] [ 0 ] += along * lens.right [ c ];
+			out.before [ i ] [ 1 ] += along * lens.up [ c ];
+			out.before [ i ] [ 2 ] -= along * lens.ahead [ c ];
+			out.before [ i ] [ 3 ] += along * eye [ c ];
+
+		}
+
+		out.before [ i ] [ 3 ] += back [ 12 + row ];
+
+	}
+
+}
+
 bool graphics::creases_draw ( gpu::commands list, crease_drawer& drawer, crease_picture& of, const float* view_projection, const float* eye, const crease_settings& settings, const mirror_picture* before, const double* origin ) {
 
 	tools::mark_scope marked ( "creases", tools::mark_group::PASS );
@@ -503,32 +530,8 @@ bool graphics::creases_draw ( gpu::commands list, crease_drawer& drawer, crease_
 	knobs.size [ 2 ] = lens.ahead [ 3 ];
 	knobs.size [ 3 ] = settings.bounce;
 
-	if ( before ) {
-
-		float back [ 16 ];
-
-		mirrors_back ( *before, origin, back );
-
-		for ( int32_t i = 0; i < 3; i++ ) {
-
-			int32_t row = i == 2 ? 3 : i;
-
-			for ( int32_t c = 0; c < 3; c++ ) {
-
-				float along = back [ c * 4 + row ];
-
-				knobs.before [ i ] [ 0 ] += along * lens.right [ c ];
-				knobs.before [ i ] [ 1 ] += along * lens.up [ c ];
-				knobs.before [ i ] [ 2 ] -= along * lens.ahead [ c ];
-				knobs.before [ i ] [ 3 ] += along * eye [ c ];
-
-			}
-
-			knobs.before [ i ] [ 3 ] += back [ 12 + row ];
-
-		}
-
-	}
+	if ( before )
+		creases_before ( *before, origin, eye, lens, knobs );
 
 	of.traced = creases_pass ( list, drawer, of, knobs, of.rough, drawer.trace_pipelines [ of.lit ], of.trace_set, "creases" ) && creases_pass ( list, drawer, of, knobs, of.lit ? of.even : of.open, drawer.smooth_pipelines [ of.lit ], of.smooth_set, "smooth creases" ) && ( !of.lit || creases_pass ( list, drawer, of, knobs, of.open, drawer.spread_pipeline, of.spread_set, "spread light of creases" ) );
 

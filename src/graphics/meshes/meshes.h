@@ -17,6 +17,7 @@
 #include "graphics/clouds/clouds.h"
 #include "graphics/details/details.h"
 #include "graphics/mirrors/mirrors.h"
+#include "graphics/traced/sources/sources.h"
 #include "graphics/mixing/mixing.h"
 #include "graphics/instances/instances.h"
 #include "graphics/lamps/lamps.h"
@@ -73,6 +74,7 @@
 #define MESH_LIGHT_NEARBY 38
 #define MESH_LIGHT_MIRROR 40
 #define MESH_LIGHT_FOG 45
+#define MESH_OUTPUT_GLOSS -3
 #define MESH_OUTPUT_MARKS -2
 #define MESH_OUTPUT_SOFT -1
 #define MESH_OUTPUT_LIT 0
@@ -85,6 +87,7 @@
 #define MESH_SKY_BRIGHTEST 60000.0f
 #define MESH_SH_TERMS 9
 #define MESH_LAMP_SETS_MOST 32
+#define MESH_PASS_ITEMS 19
 #define MESH_RINGS 4
 #define MESH_RING_SIZE 1024
 #define MESH_RING_SIZE_LEAST 256u
@@ -349,6 +352,7 @@ namespace graphics {
 		uint32_t before = 0;
 		uint32_t spread = 0;
 		uint32_t cloud = 0;
+		uint32_t traced = 0;
 		gpu::bind_set set;
 
 	};
@@ -405,6 +409,11 @@ namespace graphics {
 		bool surfacing = false;
 		bool spreading = false;
 		bool marking = false;
+		bool glossing = false;
+		bool meeting = false;
+		sampled_pipeline* met = nullptr;
+		gpu::texture traced;
+		int32_t traced_binding = 0;
 		gpu::texture spread;
 		int32_t spread_binding = 0;
 		int32_t deep_binding = 0;
@@ -546,7 +555,7 @@ namespace graphics {
 
 	};
 
-	void meshes_source ( stock::writer& into );
+	void meshes_source ( stock::writer& into, const char* met = meeting_plain_source );
 
 	bool meshes_program_begin ( mesh_drawer& drawer );
 
@@ -619,6 +628,8 @@ namespace graphics {
 	bool meshes_part_look ( mesh_drawer& drawer, const mesh_model_slot& file, const models::model_part& part, const mesh_item& item, bool casters_only, mesh_part_look& out );
 
 	bool meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only, int32_t blend );
+
+	void meshes_pass_items ( mesh_drawer& drawer, int64_t offset, gpu::texture behind, gpu::bind_item* items );
 
 	gpu::bind_set meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, gpu::texture behind );
 

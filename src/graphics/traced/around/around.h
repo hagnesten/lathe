@@ -1,0 +1,69 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "gpu/drawing/drawing.h"
+#include "gpu/rays/rays.h"
+#include "graphics/instances/instances.h"
+#include "graphics/repeats/repeats.h"
+#include "graphics/traced/pools/pools.h"
+
+#define AROUND_ROW_BYTES 192
+#define AROUND_LOOKS_MOST 254
+#define AROUND_FIRST_ITEMS 256
+
+namespace graphics {
+
+	struct mesh_drawer;
+
+	struct mesh_item;
+
+	struct solid_batch;
+
+	struct around_row {
+
+		mesh_instance made;
+		uint32_t first_point = 0;
+		uint32_t first_index = 0;
+		uint32_t look = 0;
+		uint32_t spare = 0;
+
+	};
+
+	static_assert ( sizeof ( around_row ) == AROUND_ROW_BYTES, "the shaders read twelve float4 of a mirrored item" );
+
+	struct around_look {
+
+		gpu::bind_set set;
+		int32_t paint = -1;
+
+	};
+
+	struct around_state {
+
+		pool_state pool;
+		gpu::ray_scene scene;
+		int32_t room = 0;
+		stock::list < gpu::ray_item > items;
+		stock::list < around_row > rows;
+		stock::list < around_look > looks;
+
+	};
+
+	void around_begin ( around_state& state, gpu::device on );
+
+	void around_end ( around_state& state );
+
+	bool around_gather ( mesh_drawer& drawer, around_state& state, gpu::commands list, const float* eye, const double* origin, float reach, const solid_batch* standing, const mesh_item* items, int32_t count, uint32_t sees );
+
+	bool around_near ( const float* low, const float* high, const float* model, const float* eye, float reach );
+
+	void around_solid ( mesh_drawer& drawer, const mesh_item& item, repeat_draw& out );
+
+	void around_kept ( mesh_drawer& drawer, const float* eye, const double* origin, float reach, const solid_batch& from );
+
+	int32_t around_look_of ( around_state& state, const repeat_draw& of );
+
+	bool around_build ( around_state& state, gpu::commands list );
+
+}

@@ -1,0 +1,493 @@
+#include "graphics/traced/meeting/meeting.h"
+#include "graphics/facings/facings.h"
+#include "graphics/meshes/meshes.h"
+#include "graphics/paints/paints.h"
+#include "graphics/shaders/shaders.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
+#include "tools/profiler/marks/marks.h"
+
+constinit const char* const graphics::meeting_trace_source =
+	"[draw] uniform met_knobs {\n"
+	"\tfloat4 right;\n"
+	"\tfloat4 up;\n"
+	"\tfloat4 deep_by;\n"
+	"\tfloat4 view;\n"
+	"\tfloat4 eye;\n"
+	"\tfloat4 size;\n"
+	"\tfloat4 row;\n"
+	"}\n"
+	"\n"
+	"[pass] ray_scene met_scene;\n"
+	"[pass] texture2d met_deep;\n"
+	"[pass] texture2d met_facing;\n"
+	"[pass] texture2d met_gloss;\n"
+	"[pass] image2d < rgba32ui > met_hits;\n"
+	"[pass] image2d < r32ui > met_ways;\n"
+	"\n"
+	"float met_away ( float depth ) {\n"
+	"\tfloat4 by = met_knobs.deep_by;\n"
+	"\treturn ( by.x * depth + by.y ) / ( by.z * depth + by.w );\n"
+	"}\n"
+	"\n"
+	"float2 met_chance ( uint2 at, uint turn ) {\n"
+	"\tuint seed = ( at.x * 1973u + at.y * 9277u ) * 26699u;\n"
+	"\tseed = ( seed ^ ( seed >> 15u ) ) * 2246822519u;\n"
+	"\tseed = ( seed ^ ( seed >> 13u ) ) * 3266489917u;\n"
+	"\tseed = seed ^ ( seed >> 16u );\n"
+	"\tuint2 step = uint2 ( seed, seed * 48271u ) + uint2 ( 3242174889u, 2447445414u ) * turn;\n"
+	"\treturn ( float2 ( step >> uint2 ( 8u ) ) + 0.5 ) / 16777216.0;\n"
+	"}\n"
+	"\n"
+	"float3 met_leaning ( float3 n, float3 v, float a, float2 chance ) {\n"
+	"\tfloat3 across = facing_across ( n );\n"
+	"\tfloat3 up = cross ( n, across );\n"
+	"\tfloat3 seen = normalize ( float3 ( dot ( v, across ) * a, dot ( v, up ) * a, max ( dot ( v, n ), 0.0001 ) ) );\n"
+	"\tfloat turn = chance.x * 6.2831853;\n"
+	"\tfloat high = ( 1.0 - chance.y ) * ( 1.0 + seen.z ) - seen.z;\n"
+	"\tfloat side = sqrt ( clamp ( 1.0 - high * high, 0.0, 1.0 ) );\n"
+	"\tfloat3 half = float3 ( side * cos ( turn ), side * sin ( turn ), high ) + seen;\n"
+	"\thalf = normalize ( float3 ( half.xy * a, max ( half.z, 0.000001 ) ) );\n"
+	"\treturn across * half.x + up * half.y + n * half.z;\n"
+	"}\n"
+	"\n"
+	"uint met_folded ( float3 way ) {\n"
+	"\tfloat2 fold = way.xy / ( abs ( way.x ) + abs ( way.y ) + abs ( way.z ) );\n"
+	"\tif ( way.z < 0.0 )\n"
+	"\t\tfold = facing_turned ( fold );\n"
+	"\tuint2 steps = uint2 ( round ( ( fold + 1.0 ) * 32767.0 ) );\n"
+	"\treturn steps.x | ( steps.y << 16u );\n"
+	"}\n"
+	"\n"
+	"compute ( 8, 8, 1 ) void met_trace ( uint3 thread : thread_id ) {\n"
+	"\tfloat4 size = met_knobs.size;\n"
+	"\tif ( float ( thread.x ) >= size.x || float ( thread.y ) >= size.y )\n"
+	"\t\treturn;\n"
+	"\tint2 at = int2 ( thread.xy );\n"
+	"\tint2 full = min ( at * int ( met_knobs.row.x ), int2 ( met_knobs.row.yz ) - 1 );\n"
+	"\tfloat depth = load ( met_deep, full, 0 ).r;\n"
+	"\tfloat4 gloss = load ( met_gloss, full, 0 );\n"
+	"\tif ( depth <= 0.0 || gloss.w < 0.5 || gloss.z > size.z ) {\n"
+	"\t\tstore ( met_hits, at, uint4 ( 0u, 4294967294u, 0u, 0u ) );\n"
+	"\t\tstore ( met_ways, at, uint4 ( 0u ) );\n"
+	"\t\treturn;\n"
+	"\t}\n"
+	"\tfloat3 ahead = cross ( met_knobs.up.xyz, met_knobs.right.xyz );\n"
+	"\tfloat away = met_away ( depth );\n"
+	"\tfloat2 on = ( float2 ( full ) + 0.5 ) / met_knobs.row.yz * 2.0 - 1.0;\n"
+	"\tfloat2 across = ( float2 ( on.x, -on.y ) - met_knobs.view.xy ) * float2 ( met_knobs.right.w, met_knobs.up.w );\n"
+	"\tbool flat_lens = met_knobs.view.z > 0.5;\n"
+	"\tif ( !flat_lens )\n"
+	"\t\tacross *= away;\n"
+	"\tfloat3 look = met_knobs.right.xyz * across.x + met_knobs.up.xyz * across.y + ahead * away;\n"
+	"\tfloat3 n = facing_flat ( gloss.xyz );\n"
+	"\tfloat3 flat = facing_flat ( load ( met_facing, full, 0 ).xyz );\n"
+	"\tif ( !flat_lens ) {\n"
+	"\t\tfloat2 slide = ( met_chance ( thread.yx + 977u, uint ( met_knobs.view.w ) ) * 2.0 - 1.0 ) * float2 ( met_knobs.right.w, met_knobs.up.w ) / met_knobs.row.yz * away;\n"
+	"\t\tfloat3 beside = look + met_knobs.right.xyz * slide.x + met_knobs.up.xyz * slide.y;\n"
+	"\t\tlook = beside * clamp ( dot ( look, flat ) / min ( dot ( beside, flat ), -0.000001 ), 0.98, 1.02 );\n"
+	"\t}\n"
+	"\tfloat3 v = flat_lens ? -ahead : -normalize ( look );\n"
+	"\tfloat3 way = reflect ( -v, met_leaning ( n, v, gloss.z * gloss.z, met_chance ( thread.xy, uint ( met_knobs.view.w ) ) ) );\n"
+	"\tfloat under = dot ( way, flat );\n"
+	"\tif ( under < 0.0 )\n"
+	"\t\tway -= flat * ( 2.0 * under );\n"
+	"\tway = normalize ( way );\n"
+	"\tfloat3 start = met_knobs.eye.xyz + look + flat * ( 0.0005 + length ( look ) * size.w );\n"
+	"\tuint4 hit = trace ( met_scene, start, 0.0, way, met_knobs.eye.w );\n"
+	"\tif ( hit.y == 4294967295u )\n"
+	"\t\thit = uint4 ( as_uint ( start.x ), 4294967295u, as_uint ( start.y ), as_uint ( start.z ) );\n"
+	"\tstore ( met_hits, at, hit );\n"
+	"\tstore ( met_ways, at, uint4 ( met_folded ( way ), 0u, 0u, 0u ) );\n"
+	"}\n";
+
+constinit const char* const graphics::meeting_marks_source =
+	"[draw] uniform met_marking {\n"
+	"\tfloat4 row;\n"
+	"}\n"
+	"\n"
+	"[pass] buffer < float4 > met_rows;\n"
+	"[pass] texture2d < uint > met_hits;\n"
+	"\n"
+	"struct met_to_pixel {\n"
+	"\tfloat4 position : position;\n"
+	"}\n"
+	"\n"
+	"struct met_depth {\n"
+	"\tfloat deep : depth;\n"
+	"}\n"
+	"\n"
+	"vertex met_to_pixel met_marks_vertex ( uint corner : vertex_index ) {\n"
+	"\tmet_to_pixel out;\n"
+	"\tout.position = float4 ( float ( ( corner << 1u ) & 2u ) * 2.0 - 1.0, 1.0 - float ( corner & 2u ) * 2.0, 0, 1 );\n"
+	"\treturn out;\n"
+	"}\n"
+	"\n"
+	"pixel met_depth met_marks_pixel ( met_to_pixel from ) {\n"
+	"\tuint item = load ( met_hits, int2 ( from.position.xy ), 0 ).y;\n"
+	"\tuint look = item == 4294967295u ? 1u : 0u;\n"
+	"\tif ( item < 4294967294u )\n"
+	"\t\tlook = as_uint ( met_rows [ uint ( met_marking.row.x ) + item * 12u + 11u ].z ) + 2u;\n"
+	"\tmet_depth out;\n"
+	"\tout.deep = float ( look ) / 65536.0;\n"
+	"\treturn out;\n"
+	"}\n";
+
+bool graphics::meeting_begin ( meeting_drawer& drawer, const mesh_drawer& meshes ) {
+
+	shade::result code [ 6 ];
+	stock::writer whole;
+	stock::text trace = stock::writer ( ).add ( facings_source ).add ( meeting_trace_source ).take ( );
+
+	meshes_source ( whole, meeting_source );
+	drawer.on = meshes.on;
+
+	bool fine = shaders_compile ( trace.get ( ), "met_trace", code [ 0 ], drawer.problem ) && shaders_compile ( meeting_marks_source, "met_marks_vertex", code [ 1 ], drawer.problem ) && shaders_compile ( meeting_marks_source, "met_marks_pixel", code [ 2 ], drawer.problem );
+
+	fine = fine && shaders_compile ( whole.get ( ), "met_vertex", code [ 3 ], drawer.problem ) && shaders_compile ( whole.get ( ), "met_pixel", code [ 4 ], drawer.problem ) && shaders_compile ( whole.get ( ), "met_sky", code [ 5 ], drawer.problem );
+
+	if ( !fine )
+		return false;
+
+	const shade::reflection* tracing [ 1 ] = { &code [ 0 ].reflect };
+	const shade::reflection* marking [ 2 ] = { &code [ 1 ].reflect, &code [ 2 ].reflect };
+	const shade::reflection* shading [ 2 ] = { &code [ 3 ].reflect, &code [ 4 ].reflect };
+	const char* trace_names [ 6 ] = { "met_scene", "met_deep", "met_facing", "met_gloss", "met_hits", "met_ways" };
+	const char* marks_names [ 2 ] = { "met_rows", "met_hits" };
+	const char* own_names [ 5 ] = { "met_scene", "met_points", "met_indices", "met_hits", "met_ways" };
+
+	drawer.trace = shaders_make ( drawer.on, code [ 0 ] );
+	drawer.marks_vertex = shaders_make ( drawer.on, code [ 1 ] );
+	drawer.marks_pixel = shaders_make ( drawer.on, code [ 2 ] );
+	drawer.vertex = shaders_make ( drawer.on, code [ 3 ] );
+	drawer.pixel = shaders_make ( drawer.on, code [ 4 ] );
+	drawer.sky = shaders_make ( drawer.on, code [ 5 ] );
+	fine = shaders_layouts ( drawer.on, tracing, 1, drawer.trace_layouts ) && shaders_layouts ( drawer.on, marking, 2, drawer.marks_layouts ) && shaders_layouts ( drawer.on, shading, 2, drawer.layouts );
+
+	for ( int32_t i = 0; i < 6; i++ )
+		drawer.trace_bindings [ i ] = shaders_binding ( code [ 0 ].reflect, trace_names [ i ] );
+
+	for ( int32_t i = 0; i < 2; i++ )
+		drawer.marks_bindings [ i ] = shaders_binding ( code [ 2 ].reflect, marks_names [ i ] );
+
+	for ( int32_t i = 0; i < 5; i++ )
+		drawer.own_bindings [ i ] = shaders_binding ( code [ 4 ].reflect, own_names [ i ] );
+
+	gpu::pipeline_desc desc;
+
+	desc.compute = drawer.trace;
+	desc.layout_count = 2;
+	desc.layouts [ 0 ] = drawer.trace_layouts [ 0 ];
+	desc.layouts [ 1 ] = drawer.trace_layouts [ 1 ];
+	desc.draw_data_size = sizeof ( meeting_knobs );
+	desc.name = "mirrored rays";
+	drawer.trace_pipeline = gpu::pipeline_make ( drawer.on, desc );
+	desc = gpu::pipeline_desc ( );
+	desc.vertex = drawer.marks_vertex;
+	desc.pixel = drawer.marks_pixel;
+	desc.layout_count = 2;
+	desc.layouts [ 0 ] = drawer.marks_layouts [ 0 ];
+	desc.layouts [ 1 ] = drawer.marks_layouts [ 1 ];
+	desc.draw_data_size = 16;
+	desc.shape = gpu::topology::TRIANGLES;
+	desc.culling = gpu::cull::NONE;
+	desc.depth = gpu::format::D32_FLOAT;
+	desc.depth_test = true;
+	desc.depth_write = true;
+	desc.depth_compare = gpu::compare::ALWAYS;
+	desc.name = "mirrored looks";
+	drawer.marks_pipeline = gpu::pipeline_make ( drawer.on, desc );
+	desc.vertex = drawer.vertex;
+	desc.pixel = drawer.pixel;
+	desc.layout_count = 3;
+
+	desc.layouts [ 0 ] = drawer.layouts [ 0 ];
+	desc.layouts [ 1 ] = drawer.layouts [ 1 ];
+	desc.layouts [ 2 ] = meshes.layouts [ 2 ];
+
+	desc.draw_data_size = MESH_DRAW_DATA;
+	desc.colors [ 0 ] = gpu::format::RGBA16_FLOAT;
+	desc.color_count = 1;
+	desc.depth_write = false;
+	desc.depth_compare = gpu::compare::EQUAL;
+	desc.name = "mirrored surfaces";
+	drawer.plain.desc = desc;
+	drawer.plain.traced = true;
+	desc.pixel = drawer.sky;
+	desc.name = "mirrored sky";
+	drawer.sky_pipeline.desc = desc;
+	fine = fine && drawer.trace_pipeline.value && drawer.marks_pipeline.value && sampling_take ( drawer.on, drawer.plain, 1 ).value && sampling_take ( drawer.on, drawer.sky_pipeline, 1 ).value;
+
+	if ( !fine )
+		drawer.problem = stock::text ( "the pipelines of traced mirrors could not be made" );
+
+	return fine;
+
+}
+
+void graphics::meeting_end ( meeting_drawer& drawer ) {
+
+	const gpu::shader shaders [ 6 ] = { drawer.trace, drawer.marks_vertex, drawer.marks_pixel, drawer.vertex, drawer.pixel, drawer.sky };
+
+	gpu::pipeline_destroy ( drawer.on, drawer.trace_pipeline );
+	gpu::pipeline_destroy ( drawer.on, drawer.marks_pipeline );
+	sampling_drop ( drawer.on, drawer.plain );
+	sampling_drop ( drawer.on, drawer.sky_pipeline );
+
+	for ( gpu::shader one : shaders )
+		gpu::shader_destroy ( drawer.on, one );
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		gpu::bind_layout_destroy ( drawer.on, drawer.trace_layouts [ i ] );
+		gpu::bind_layout_destroy ( drawer.on, drawer.marks_layouts [ i ] );
+		gpu::bind_layout_destroy ( drawer.on, drawer.layouts [ i ] );
+
+	}
+
+	drawer = meeting_drawer ( );
+
+}
+
+bool graphics::meeting_make ( meeting_drawer& drawer, int32_t width, int32_t height, int32_t step, meeting_picture& out ) {
+
+	gpu::texture_desc desc;
+
+	desc.width = width;
+	desc.height = height;
+	desc.pixels = gpu::format::RGBA16_FLOAT;
+	desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
+	desc.name = "surface gloss";
+	out.gloss = gpu::texture_make ( drawer.on, desc );
+	desc.width = ( width + step - 1 ) / step;
+	desc.height = ( height + step - 1 ) / step;
+	desc.name = "mirrored light";
+	out.light = gpu::texture_make ( drawer.on, desc );
+	desc.uses = GPU_TEXTURE_STORAGE | GPU_TEXTURE_SAMPLED;
+	desc.pixels = gpu::format::RGBA32_UINT;
+	desc.name = "mirrored places";
+	out.hits = gpu::texture_make ( drawer.on, desc );
+	desc.pixels = gpu::format::R32_UINT;
+	desc.name = "mirrored ways";
+	out.ways = gpu::texture_make ( drawer.on, desc );
+	desc.uses = GPU_TEXTURE_DEPTH_TARGET;
+	desc.pixels = gpu::format::D32_FLOAT;
+	desc.name = "mirrored looks";
+	out.marks = gpu::texture_make ( drawer.on, desc );
+	out.width = desc.width;
+	out.height = desc.height;
+	out.step = step;
+
+	if ( out.gloss.value && out.light.value && out.hits.value && out.ways.value && out.marks.value )
+		return true;
+
+	meeting_drop ( drawer, out );
+
+	return false;
+
+}
+
+void graphics::meeting_drop ( meeting_drawer& drawer, meeting_picture& which ) {
+
+	const gpu::texture all [ 5 ] = { which.gloss, which.light, which.hits, which.ways, which.marks };
+
+	for ( gpu::texture one : all )
+		gpu::texture_destroy ( drawer.on, one );
+
+	which = meeting_picture ( );
+
+}
+
+bool graphics::meeting_gloss_begin ( gpu::commands list, meeting_drawer& drawer, const crease_picture& surfaces, const meeting_picture& into ) {
+
+	gpu::pass_desc pass;
+
+	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, into.gloss );
+	pass.color_count = 1;
+	pass.depth.target = gpu::texture_view ( drawer.on, surfaces.deep );
+	pass.depth.load = gpu::load_choice::LOAD;
+	pass.width = surfaces.width;
+	pass.height = surfaces.height;
+	pass.name = "gloss";
+
+	if ( !gpu::pass_begin ( list, pass ) )
+		return false;
+
+	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( surfaces.width ), static_cast < float > ( surfaces.height ) );
+	gpu::scissor_set ( list, 0, 0, surfaces.width, surfaces.height );
+
+	return true;
+
+}
+
+bool graphics::meeting_draw ( meeting_drawer& drawer, mesh_drawer& meshes, const around_state& around, gpu::commands list, const meeting_view& view, const meeting_picture& into ) {
+
+	tools::mark_scope marked ( "mirrored rays", tools::mark_group::PASS );
+	float constants [ MESH_DRAW_DATA / 4 ];
+	int64_t offset = 0;
+
+	meshes_constants ( view.view_projection, view.eye, *view.light, constants );
+	meshes.meeting = true;
+	meshes.extra_bytes = static_cast < int64_t > ( around.rows.count ( ) ) * AROUND_ROW_BYTES;
+
+	bool fine = meshes_lamps_write ( meshes, view.view_projection, view.eye, *view.light, offset, constants [ 31 ] );
+
+	if ( fine )
+		stock::bytes_copy ( meshes.extra, around.rows.data ( ), meshes.extra_bytes );
+
+	meshes.extra_bytes = 0;
+	fine = fine && meeting_trace ( drawer, around, list, view, into ) && meeting_marks ( drawer, meshes, list, offset, into ) && meeting_shade ( drawer, meshes, around, list, view, offset, constants, into );
+	meshes.meeting = false;
+
+	return fine;
+
+}
+
+bool graphics::meeting_trace ( meeting_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, const meeting_picture& into ) {
+
+	const gpu::texture pictures [ 5 ] = { view.surfaces->deep, view.surfaces->facing, into.gloss, into.hits, into.ways };
+	gpu::bind_item items [ 6 ];
+	crease_lens lens;
+	meeting_knobs knobs;
+
+	creases_lens ( view.view_projection, view.eye, lens );
+	stock::bytes_copy ( knobs.right, lens.right, 16 );
+	stock::bytes_copy ( knobs.up, lens.up, 16 );
+	stock::bytes_copy ( knobs.deep_by, lens.deep_by, 16 );
+	knobs.view [ 0 ] = lens.middle [ 0 ];
+	knobs.view [ 1 ] = lens.middle [ 1 ];
+	knobs.view [ 2 ] = lens.ahead [ 3 ];
+	knobs.view [ 3 ] = static_cast < float > ( view.turn % 4096 );
+	stock::bytes_copy ( knobs.eye, view.eye, 12 );
+	knobs.eye [ 3 ] = view.reach * 2.0f;
+	knobs.size [ 0 ] = static_cast < float > ( into.width );
+	knobs.size [ 1 ] = static_cast < float > ( into.height );
+	knobs.size [ 2 ] = view.rough;
+	knobs.size [ 3 ] = MEETING_LIFT;
+	knobs.row [ 0 ] = static_cast < float > ( into.step );
+	knobs.row [ 1 ] = static_cast < float > ( view.surfaces->width );
+	knobs.row [ 2 ] = static_cast < float > ( view.surfaces->height );
+	items [ 0 ].slot = drawer.trace_bindings [ 0 ];
+	items [ 0 ].rays = around.scene;
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		items [ i + 1 ].slot = drawer.trace_bindings [ i + 1 ];
+		items [ i + 1 ].picture = gpu::texture_view ( drawer.on, pictures [ i ] );
+
+	}
+
+	gpu::bind_set set = gpu::bind_set_make ( drawer.on, drawer.trace_layouts [ 1 ], items, 6 );
+	bool fine = set.value && gpu::pipeline_set ( list, drawer.trace_pipeline ) && gpu::draw_data ( list, &knobs, sizeof ( knobs ) ) && gpu::bind_set_use ( list, 1, set ) && gpu::dispatch ( list, ( into.width + 7 ) / 8, ( into.height + 7 ) / 8, 1 );
+
+	gpu::bind_set_destroy ( drawer.on, set );
+
+	return fine;
+
+}
+
+bool graphics::meeting_marks ( meeting_drawer& drawer, const mesh_drawer& meshes, gpu::commands list, int64_t offset, const meeting_picture& into ) {
+
+	const float row [ 4 ] = { static_cast < float > ( meshes.extra_at / 16 ) };
+	gpu::bind_item items [ 2 ];
+	gpu::pass_desc pass;
+
+	items [ 0 ].slot = drawer.marks_bindings [ 0 ];
+	items [ 0 ].data = meshes.lamp_memory.buffer;
+	items [ 0 ].offset = offset;
+	items [ 0 ].size = meshes.lamp_size;
+	items [ 1 ].slot = drawer.marks_bindings [ 1 ];
+	items [ 1 ].picture = gpu::texture_view ( drawer.on, into.hits );
+	pass.depth.target = gpu::texture_view ( drawer.on, into.marks );
+	pass.depth.load = gpu::load_choice::DISCARD;
+	pass.width = into.width;
+	pass.height = into.height;
+	pass.name = "mirrored looks";
+
+	gpu::bind_set set = gpu::bind_set_make ( drawer.on, drawer.marks_layouts [ 1 ], items, 2 );
+	bool fine = set.value && gpu::pass_begin ( list, pass );
+
+	if ( fine ) {
+
+		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( into.width ), static_cast < float > ( into.height ) );
+		gpu::scissor_set ( list, 0, 0, into.width, into.height );
+		fine = gpu::pipeline_set ( list, drawer.marks_pipeline ) && gpu::draw_data ( list, row, sizeof ( row ) ) && gpu::bind_set_use ( list, 1, set ) && gpu::draw ( list, 3 );
+		gpu::pass_end ( list );
+
+	}
+
+	gpu::bind_set_destroy ( drawer.on, set );
+
+	return fine;
+
+}
+
+bool graphics::meeting_shade ( meeting_drawer& drawer, mesh_drawer& meshes, const around_state& around, gpu::commands list, const meeting_view& view, int64_t offset, const float* constants, const meeting_picture& into ) {
+
+	gpu::bind_set set = meeting_set ( drawer, meshes, around, offset, into );
+	gpu::bind_set plain = meshes_plain_set ( meshes, false );
+	gpu::pass_desc pass;
+
+	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, into.light );
+	pass.color_count = 1;
+	pass.depth.target = gpu::texture_view ( drawer.on, into.marks );
+	pass.depth.load = gpu::load_choice::LOAD;
+	pass.width = into.width;
+	pass.height = into.height;
+	pass.name = "mirrored light";
+
+	bool fine = set.value && plain.value && gpu::pass_begin ( list, pass );
+
+	if ( fine ) {
+
+		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( into.width ), static_cast < float > ( into.height ) );
+		gpu::scissor_set ( list, 0, 0, into.width, into.height );
+		fine = gpu::pipeline_set ( list, sampling_take ( drawer.on, drawer.sky_pipeline, 1 ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, set ) && gpu::bind_set_use ( list, 2, plain ) && gpu::draw ( list, 3, 1, 0, 1 );
+
+		for ( int32_t i = 0; fine && i < around.looks.count ( ); i++ ) {
+
+			const around_look& look = around.looks [ i ];
+			bool worn = look.paint < 0 || meshes.paints [ look.paint ].met.value;
+
+			fine = gpu::pipeline_set ( list, meeting_take ( drawer, meshes, look.paint ) ) && gpu::bind_set_use ( list, 1, set ) && gpu::bind_set_use ( list, 2, worn ? look.set : plain ) && gpu::draw ( list, 3, 1, 0, i + 2 );
+
+		}
+
+		gpu::pass_end ( list );
+
+	}
+
+	gpu::bind_set_destroy ( drawer.on, set );
+
+	return fine;
+
+}
+
+gpu::pipeline graphics::meeting_take ( meeting_drawer& drawer, mesh_drawer& meshes, int32_t paint ) {
+
+	if ( paint < 0 || !meshes.paints [ paint ].met.value )
+		return sampling_take ( drawer.on, drawer.plain, 1 );
+
+	return sampling_take ( drawer.on, paints_pipeline ( meshes.paints [ paint ], drawer.plain ), 1 );
+
+}
+
+gpu::bind_set graphics::meeting_set ( const meeting_drawer& drawer, mesh_drawer& meshes, const around_state& around, int64_t offset, const meeting_picture& of ) {
+
+	gpu::bind_item items [ MESH_PASS_ITEMS + 5 ];
+	gpu::bind_item* own = items + MESH_PASS_ITEMS;
+
+	meshes_pass_items ( meshes, offset, gpu::texture ( ), items );
+
+	for ( int32_t i = 0; i < 5; i++ )
+		own [ i ].slot = drawer.own_bindings [ i ];
+
+	own [ 0 ].rays = around.scene;
+	own [ 1 ].data = around.pool.points.data;
+	own [ 2 ].data = around.pool.indices.data;
+	own [ 3 ].picture = gpu::texture_view ( drawer.on, of.hits );
+	own [ 4 ].picture = gpu::texture_view ( drawer.on, of.ways );
+
+	return gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, MESH_PASS_ITEMS + 5 );
+
+}

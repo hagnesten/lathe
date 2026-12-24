@@ -555,6 +555,11 @@ SOURCES = \
 	src/graphics/streaks/streaks.cpp \
 	src/graphics/surrounds/surrounds.cpp \
 	src/graphics/texels/texels.cpp \
+	src/graphics/traced/around/around.cpp \
+	src/graphics/traced/meeting/meeting.cpp \
+	src/graphics/traced/pools/pools.cpp \
+	src/graphics/traced/settling/settling.cpp \
+	src/graphics/traced/sources/sources.cpp \
 	src/graphics/turning/turning.cpp \
 	src/graphics/wind/wind.cpp \
 	src/gui/audit/audit.cpp \
@@ -1931,6 +1936,7 @@ SOURCES = \
 	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/timing_tests/timing_tests.cpp \
 	src/tests/toning_tests/toning_tests.cpp \
+	src/tests/traced_tests/traced_tests.cpp \
 	src/tests/tracing_tests/tracing_tests.cpp \
 	src/tests/tracked_tests/tracked_tests.cpp \
 	src/tests/trailing_tests/trailing_tests.cpp \
@@ -2860,6 +2866,11 @@ HEADERS = \
 	src/graphics/streaks/streaks.h \
 	src/graphics/surrounds/surrounds.h \
 	src/graphics/texels/texels.h \
+	src/graphics/traced/around/around.h \
+	src/graphics/traced/meeting/meeting.h \
+	src/graphics/traced/pools/pools.h \
+	src/graphics/traced/settling/settling.h \
+	src/graphics/traced/sources/sources.h \
 	src/graphics/turning/turning.h \
 	src/graphics/wind/wind.h \
 	src/gui/audit/audit.h \
@@ -4261,6 +4272,7 @@ HEADERS = \
 	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/timing_tests/timing_tests.h \
 	src/tests/toning_tests/toning_tests.h \
+	src/tests/traced_tests/traced_tests.h \
 	src/tests/tracing_tests/tracing_tests.h \
 	src/tests/tracked_tests/tracked_tests.h \
 	src/tests/trailing_tests/trailing_tests.h \

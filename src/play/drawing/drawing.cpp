@@ -1184,6 +1184,9 @@ void play::drawing_look_read ( const world::world& in, world::entity one, drawin
 		out.post.mirror.reach = stock::clamp ( mirror.reach, 0.1f, 1000.0f );
 		out.post.mirror.thick = stock::clamp ( mirror.thick, 0.001f, 100.0f );
 		out.post.mirror.rough = stock::clamp ( mirror.rough, 0.05f, 1.0f );
+		out.post.mirror.rays = stock::clamp ( mirror.rays, 0.0f, 1.0f );
+		out.post.mirror.rays_reach = stock::clamp ( mirror.rays_reach, 1.0f, 100000.0f );
+		out.post.mirror.rays_rough = stock::clamp ( mirror.rays_rough, 0.05f, 1.0f );
 
 	}
 

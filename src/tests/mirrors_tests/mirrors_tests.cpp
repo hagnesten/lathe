@@ -163,8 +163,11 @@ void tests::mirrors_come_from_the_component ( check& report ) {
 	mirror.reach = 12.0f;
 	mirror.thick = 0.5f;
 	mirror.rough = 0.25f;
+	mirror.rays = 0.5f;
+	mirror.rays_reach = 80.0f;
+	mirror.rays_rough = 0.3f;
 	stock::bytes_copy ( world::world_add ( game, camera, game.types.mirror_3d ), &mirror, sizeof ( mirror ) );
-	report.expect ( play::drawing_find_eye ( game, eye ) && eye.post.mirror.strength == 1.0f && eye.post.mirror.reach == 12.0f && eye.post.mirror.thick == 0.5f && eye.post.mirror.rough == 0.25f, "one with it takes its numbers, and a strength held to 1" );
+	report.expect ( play::drawing_find_eye ( game, eye ) && eye.post.mirror.strength == 1.0f && eye.post.mirror.reach == 12.0f && eye.post.mirror.thick == 0.5f && eye.post.mirror.rough == 0.25f && eye.post.mirror.rays == 0.5f && eye.post.mirror.rays_reach == 80.0f && eye.post.mirror.rays_rough == 0.3f, "one with it takes its numbers, and a strength held to 1" );
 
 }
 

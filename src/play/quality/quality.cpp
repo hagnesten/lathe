@@ -19,6 +19,7 @@ lathe::quality_3d play::quality_of ( const lathe::quality_3d& from ) {
 			made.materials = lathe::QUALITY_3D_MATERIALS_LOW;
 			made.creases = false;
 			made.mirrors = false;
+			made.rays = 0.0f;
 			made.focus = false;
 			made.motion = false;
 
@@ -31,6 +32,7 @@ lathe::quality_3d play::quality_of ( const lathe::quality_3d& from ) {
 			made.detail = 2.0f;
 			made.materials = lathe::QUALITY_3D_MATERIALS_MEDIUM;
 			made.mirrors = false;
+			made.rays = 0.0f;
 
 			break;
 
@@ -92,6 +94,8 @@ void play::quality_eye ( const lathe::quality_3d& limits, drawing_eye& eye ) {
 
 	if ( !limits.mirrors )
 		eye.post.mirror.strength = 0.0f;
+
+	eye.post.mirror.rays = stock::min ( eye.post.mirror.rays, limits.rays );
 
 	if ( !limits.focus )
 		eye.post.focus.scale = 0.0f;

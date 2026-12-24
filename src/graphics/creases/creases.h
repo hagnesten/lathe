@@ -92,6 +92,8 @@ namespace graphics {
 
 	bool creases_pass ( gpu::commands list, crease_drawer& drawer, const crease_picture& of, const crease_knobs& knobs, gpu::texture into, gpu::pipeline with, gpu::bind_set from, const char* name );
 
+	void creases_before ( const mirror_picture& before, const double* origin, const float* eye, const crease_lens& lens, crease_knobs& out );
+
 	bool creases_draw ( gpu::commands list, crease_drawer& drawer, crease_picture& of, const float* view_projection, const float* eye, const crease_settings& settings, const mirror_picture* before, const double* origin );
 
 }

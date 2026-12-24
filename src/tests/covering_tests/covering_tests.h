@@ -5,7 +5,7 @@
 #include "graphics/readying/readying.h"
 #include "tests/airs_tests/airs_tests.h"
 
-#define COVERING_ROWS 102
+#define COVERING_ROWS 112
 
 namespace tests {
 

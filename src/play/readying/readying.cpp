@@ -132,6 +132,7 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 	}
 
 	out.surfaces = out.surfaces || nearby;
+	out.traced = out.traced || readying_holds ( in, in.types.mirror_3d );
 
 	out.surrounds = out.surrounds || readying_holds ( in, in.types.surround_3d );
 	out.clouds = out.clouds || readying_holds ( in, in.types.cloud_3d );
@@ -200,6 +201,7 @@ void play::readying_scene ( const stock::text& path, graphics::ready_wish& out )
 
 	out.liquids = out.liquids || words.find ( " liquid_3d" ) >= 0;
 	out.surfaces = out.surfaces || words.find ( " crease_3d" ) >= 0 || words.find ( " filter_3d" ) >= 0 || words.find ( " flare_3d" ) >= 0 || words.find ( " beam_3d" ) >= 0 || words.find ( " mist_3d" ) >= 0 || words.find ( " cloud_3d" ) >= 0 || words.find ( " focus_3d" ) >= 0 || words.find ( " motion_3d" ) >= 0 || words.find ( " mirror_3d" ) >= 0 || words.find ( " decal_3d" ) >= 0 || words.find ( " light_3d.contact" ) >= 0;
+	out.traced = out.traced || words.find ( " mirror_3d" ) >= 0;
 	out.surrounds = out.surrounds || words.find ( " surround_3d" ) >= 0;
 	out.clouds = out.clouds || words.find ( " cloud_3d" ) >= 0;
 	out.decals = out.decals || words.find ( " decal_3d" ) >= 0;

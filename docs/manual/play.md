@@ -1143,7 +1143,7 @@ One entity with a `quality_3d` sets how much every camera of the scene spends, s
 | `low` | 0.7 | 2 | half size | 4 times coarser | `low` | creases, mirrors, focus and motion blur |
 | `medium` | 0.85 | 4 | whole | 2 times coarser | `medium` | mirrors |
 | `high` | 1 | as asked | whole | as asked | `high` | nothing |
-| `own` | `scale` | `samples` | `shadows` | `detail` | `materials` | what is off among `creases`, `mirrors`, `focus` and `motion` |
+| `own` | `scale` | `samples` | `shadows` | `detail` | `materials` | what is off among `creases`, `mirrors`, `focus` and `motion`; `rays` is the finest that mirrors send them |
 
 A level only takes away: each camera keeps its own settings, and the size multiplies the `scale` of its [`resolution_3d`](#resolution). `temporal` stays as it is at every level, for it costs a single sample. What every level needs is compiled before the first frame, so changing it in play does not hold the game up beyond making pictures of the new sizes. The Scene view shows everything at any level.
 
@@ -1206,6 +1206,26 @@ Smooth surfaces mirror the sky. Add a `mirror_3d` to the camera's entity and the
 | `rough` | 0.5 | surfaces rougher than this mirror only the sky; they fade over to it from three fifths of it |
 
 A reflection is found in the camera's own picture, so only what the camera sees can be mirrored, by its near side. A surface partly hidden behind something else is taken to go on behind it; what is off the picture gives way to the sky, and reflections fade toward the picture's edges for that reason. Rougher surfaces blur what they mirror, more so the farther away it is. The light comes from the frame before, moved with the camera; a first frame, or the first after a cut to another camera, is drawn twice to have it. A clear coat mirrors only the sky.
+
+#### Traced reflections
+
+![Glass towers and a wet street that mirror the fronts across from them and the cars behind the camera](../media/traced.png)
+
+On a graphics card that traces rays, a `mirror_3d` also shows what the camera does not see: what is behind it, around a corner, or the far side of a thing. Rays are sent from each surface smooth enough, and what they meet is drawn with its own material, lights and shadows. Where a card has no rays, or `rays` is 0, the reflections above are all there is.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `rays` | 1 | how finely rays are sent: 1 from every pixel, 0.5 from every other across and down, a quarter of the work; 0 sends none |
+| `rays_reach` | 300 | things farther from the camera than this are left out, in meters |
+| `rays_rough` | 0.4 | surfaces rougher than this send no rays; they fade over to the rest from three quarters of it |
+
+A rough surface sends its rays a little apart in every frame. They are gathered over up to 32 frames and smoothed over the pixels around, so a reflection on brushed metal settles in the first half second after a cut. Where the reflected thing moves, the older frames are moved toward what the newest rays find, so it leaves no trail. A picture saved by a tool draws 32 frames first and is always settled.
+
+- Bent and see-through things, sheets and liquids are not met by rays. They still show where the camera sees them.
+- A hole cut by a material lets the ray end there: it shows the sky.
+- Wind does not move what is mirrored.
+- A mirror seen in a mirror shows the rooms and the sky, not the scene once more.
+- The mirrored meshes are kept a second time on the card, for up to 240 frames after they were last near.
 
 ### Rooms that light and mirror
 

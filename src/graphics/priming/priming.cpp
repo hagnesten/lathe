@@ -46,6 +46,7 @@ void graphics::priming_ask ( mesh_drawer& drawer, const paint_ask& ask ) {
 
 	made->root = drawer.content_root;
 	made->asked = ask;
+	made->asked.traced = drawer.met != nullptr;
 	made->liquid = drawer.pours;
 	crew.jobs.push ( made );
 	crew.work.wake_all ( );
@@ -74,6 +75,7 @@ void graphics::priming_step ( mesh_drawer& drawer ) {
 			priming_drop ( drawer, job );
 			job.again = false;
 			job.liquid = drawer.pours;
+			job.asked.traced = drawer.met != nullptr;
 			job.step = prime_step::CODE;
 
 		} else if ( job.step == prime_step::READ )

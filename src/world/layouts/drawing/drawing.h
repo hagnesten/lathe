@@ -527,7 +527,7 @@ namespace world {
 		ROWS_FIELD ( lathe::quality_3d, mirrors, .tip = "Own: whether surfaces mirror what the camera sees" ),
 		ROWS_FIELD ( lathe::quality_3d, focus, .tip = "Own: whether what is out of focus blurs" ),
 		ROWS_FIELD ( lathe::quality_3d, motion, .tip = "Own: whether what moves blurs" ),
-		ROWS_FIELD ( lathe::quality_3d, spare, .spare = true )
+		ROWS_FIELD ( lathe::quality_3d, rays, .least = 0.0, .most = 1.0, .tip = "Own: the finest that mirrors send rays; 0 sends none" )
 
 	};
 
@@ -557,7 +557,11 @@ namespace world {
 		ROWS_FIELD ( lathe::mirror_3d, strength, .least = 0.0, .most = 1.0, .tip = "How much of the light of nearby things smooth surfaces mirror in place of the sky; 0 is off" ),
 		ROWS_FIELD ( lathe::mirror_3d, reach, .least = 0.1, .most = 1000.0, .tip = "How far a surface looks for what it mirrors, in meters" ),
 		ROWS_FIELD ( lathe::mirror_3d, thick, .least = 0.001, .most = 100.0, .tip = "How thick things are taken to be, in meters; the camera sees only their front" ),
-		ROWS_FIELD ( lathe::mirror_3d, rough, .least = 0.05, .most = 1.0, .tip = "Surfaces rougher than this mirror only the sky" )
+		ROWS_FIELD ( lathe::mirror_3d, rough, .least = 0.05, .most = 1.0, .tip = "Surfaces rougher than this mirror only the sky" ),
+		ROWS_FIELD ( lathe::mirror_3d, rays, .least = 0.0, .most = 1.0, .tip = "How finely rays look for what is mirrored, also behind the camera and around corners: 1 from every pixel, 0.5 from every other, 0 sends none. Needs a graphics card that traces rays" ),
+		ROWS_FIELD ( lathe::mirror_3d, rays_reach, .least = 1.0, .most = 100000.0, .tip = "Things farther from the camera than this are left out of what rays meet, in meters" ),
+		ROWS_FIELD ( lathe::mirror_3d, rays_rough, .least = 0.05, .most = 1.0, .tip = "Surfaces rougher than this send no rays" ),
+		ROWS_FIELD ( lathe::mirror_3d, spare, .spare = true )
 
 	};
 

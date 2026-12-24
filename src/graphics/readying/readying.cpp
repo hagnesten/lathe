@@ -33,6 +33,7 @@ void graphics::readying_programs ( mesh_drawer& drawer, const stock::list < mode
 		paint_program made;
 
 		made.asked = paints_ask ( look );
+		made.asked.traced = drawer.met != nullptr;
 		programs.push ( stock::move ( made ) );
 
 	}
@@ -67,6 +68,9 @@ void graphics::readying_plains ( mesh_drawer& drawer, const models::material& lo
 		out.push ( { &drawer.skinned.mesh } );
 		out.push ( { &drawer.opaque, true, liquid_faces::ALL } );
 
+		if ( drawer.met )
+			out.push ( { drawer.met } );
+
 		return;
 
 	}
@@ -100,6 +104,9 @@ void graphics::readying_pipelines ( mesh_drawer& drawer, const models::material&
 	readying_plains ( drawer, look, plains );
 
 	for ( const ready_plain& one : plains ) {
+
+		if ( one.plain->traced && drawer.samples != 1 )
+			continue;
 
 		if ( !one.liquid )
 			paints_take ( drawer, paint, *one.plain );

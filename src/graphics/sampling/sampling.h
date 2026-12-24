@@ -11,6 +11,7 @@ namespace graphics {
 	struct sampled_pipeline {
 
 		gpu::pipeline_desc desc;
+		bool traced = false;
 		gpu::pipeline made [ SAMPLING_COUNTS ];
 
 	};

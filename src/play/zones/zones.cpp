@@ -186,6 +186,9 @@ void play::zones_post ( graphics::post_settings& from, const graphics::post_sett
 		from.motion.steps = to.motion.steps;
 		from.mirror.thick = to.mirror.thick;
 		from.mirror.rough = to.mirror.rough;
+		from.mirror.rays = to.mirror.rays;
+		from.mirror.rays_reach = to.mirror.rays_reach;
+		from.mirror.rays_rough = to.mirror.rays_rough;
 
 	}
 

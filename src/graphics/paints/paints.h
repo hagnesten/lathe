@@ -60,6 +60,7 @@ namespace graphics {
 		stock::text code;
 		stock::text shading;
 		bool layered = false;
+		bool traced = false;
 
 	};
 
@@ -77,6 +78,7 @@ namespace graphics {
 		stock::text woven_problem;
 		uint64_t woven_at = 0;
 		shade::result made;
+		shade::result met;
 		stock::text problem;
 
 	};
@@ -92,6 +94,7 @@ namespace graphics {
 
 		paint_program program;
 		gpu::shader pixel;
+		gpu::shader met;
 		gpu::bind_layout layout;
 		stock::list < paint_pipeline > pipelines;
 		uint64_t version = 0;
@@ -120,6 +123,8 @@ namespace graphics {
 	bool paints_same ( const paint_ask& one, const paint_ask& other );
 
 	const stock::text& paints_named ( const paint_ask& of );
+
+	stock::text paints_source ( const paint_ask& ask, paint_use as, const char* met );
 
 	bool paints_compile ( const stock::text& root, const paint_ask& ask, paint_use as, paint_program& out );
 

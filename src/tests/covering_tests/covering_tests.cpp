@@ -64,6 +64,15 @@ constinit const tests::covering_row tests::covering_rows [ COVERING_ROWS ] = {
 	{ "haze_vertex", "hazes_match_on_the_graphics_card" },
 	{ "haze_march", "hazes_match_on_the_graphics_card" },
 	{ "haze_lay", "hazes_match_on_the_graphics_card" },
+	{ "met_trace", "traced_mirrors_match_on_the_graphics_card" },
+	{ "met_marks_vertex", "traced_mirrors_match_on_the_graphics_card" },
+	{ "met_marks_pixel", "traced_mirrors_match_on_the_graphics_card" },
+	{ "met_vertex", "traced_mirrors_match_on_the_graphics_card" },
+	{ "met_pixel", "traced_mirrors_match_on_the_graphics_card" },
+	{ "met_sky", "traced_mirrors_match_on_the_graphics_card" },
+	{ "settle_vertex", "traced_mirrors_match_on_the_graphics_card" },
+	{ "settle_blend", "traced_mirrors_match_on_the_graphics_card" },
+	{ "settle_smooth", "traced_mirrors_match_on_the_graphics_card" },
 	{ "mesh_vertex", "materials_match_on_the_graphics_card" },
 	{ "mesh_pixel", "materials_match_on_the_graphics_card" },
 	{ "sky_vertex", "materials_match_on_the_graphics_card" },
@@ -177,7 +186,7 @@ void tests::covering_every_shader_has_a_card_test ( check& report ) {
 	one.root = files.root;
 	one.wish.samples.push ( 4 );
 	one.wish.filters.push ( stock::text ( "plain.shade" ) );
-	one.wish.liquids = one.wish.decals = one.wish.mixed = one.wish.surfaces = one.wish.surrounds = one.wish.clouds = one.wish.reliefs = one.wish.trails = one.wish.lights = one.wish.skins = true;
+	one.wish.liquids = one.wish.decals = one.wish.mixed = one.wish.surfaces = one.wish.surrounds = one.wish.traced = one.wish.clouds = one.wish.reliefs = one.wish.trails = one.wish.lights = one.wish.skins = true;
 	one.scene = heavens_case ( heavens_date ( 2026, 3, 3, 0.0f, 40.0f ) );
 	one.scene.light.air = airs_day ( 0.6f ).light.air;
 
