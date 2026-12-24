@@ -96,4 +96,28 @@
     </ItemGroup>
   </Target>
 
+  <Target Name="lathe_gather_headers" BeforeTargets="CreateUnityFiles" DependsOnTargets="lathe_light_tests" Condition="'$(EnableUnitySupport)'=='true' and '$(lathe_gathered)'!='false' and '@(SelectedFiles)'==''">
+    <PropertyGroup>
+      <lathe_gathered_header>$(lathe_root)src\program\gathered\gathered.h</lathe_gathered_header>
+      <lathe_gathered_output>$(IntDir)grouped\gathered.pch</lathe_gathered_output>
+    </PropertyGroup>
+    <ItemGroup>
+      <ClCompile Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.RelativeDir)', '^src\\(tests|workshop|play|program|ship|match|net|gui|graphics)\\'))">
+        <AdditionalOptions>/clang:-Xclang /clang:-include-pch /clang:-Xclang "/clang:$(lathe_gathered_output)" /clang:-Xclang /clang:-fno-validate-pch %(ClCompile.AdditionalOptions)</AdditionalOptions>
+        <MultiToolTaskDependency>$(lathe_gathered_header)</MultiToolTaskDependency>
+      </ClCompile>
+      <lathe_ready Include="@(ClCompile)" />
+      <ClCompile Remove="@(ClCompile)" />
+      <ClCompile Include="$(lathe_gathered_header)">
+        <IncludeInUnityFile>false</IncludeInUnityFile>
+        <ObjectFileName>$(lathe_gathered_output)</ObjectFileName>
+        <AssemblerListingLocation />
+        <LinkCompiled>false</LinkCompiled>
+        <AdditionalOptions>/clang:-Xclang /clang:-emit-pch /clang:-fpch-instantiate-templates %(ClCompile.AdditionalOptions)</AdditionalOptions>
+      </ClCompile>
+      <ClCompile Include="@(lathe_ready)" />
+      <lathe_ready Remove="@(lathe_ready)" />
+    </ItemGroup>
+  </Target>
+
 </Project>

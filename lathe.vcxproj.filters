@@ -3844,6 +3844,9 @@
     <Filter Include="src\program\filming">
       <UniqueIdentifier>{192AD81E-E3B7-0E7E-C7EE-5197A2BFB2B7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\gathered">
+      <UniqueIdentifier>{A9E93E8A-3532-2340-375C-85975E38C7BF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\hailing">
       <UniqueIdentifier>{2BEE7349-E159-8CB8-509D-E5EF5DBF01CD}</UniqueIdentifier>
     </Filter>
@@ -17473,6 +17476,9 @@
     </ClInclude>
     <ClInclude Include="src\program\filming\filming.h">
       <Filter>src\program\filming</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\gathered\gathered.h">
+      <Filter>src\program\gathered</Filter>
     </ClInclude>
     <ClInclude Include="src\program\hailing\hailing.h">
       <Filter>src\program\hailing</Filter>

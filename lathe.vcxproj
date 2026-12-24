@@ -3413,6 +3413,7 @@
     <ClInclude Include="src\program\entry\entry.h" />
     <ClInclude Include="src\program\feeding\feeding.h" />
     <ClInclude Include="src\program\filming\filming.h" />
+    <ClInclude Include="src\program\gathered\gathered.h" />
     <ClInclude Include="src\program\hailing\hailing.h" />
     <ClInclude Include="src\program\measure\measure.h" />
     <ClInclude Include="src\program\page\page.h" />

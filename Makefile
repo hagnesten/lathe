@@ -3460,6 +3460,7 @@ HEADERS = \
 	src/program/entry/entry.h \
 	src/program/feeding/feeding.h \
 	src/program/filming/filming.h \
+	src/program/gathered/gathered.h \
 	src/program/hailing/hailing.h \
 	src/program/measure/measure.h \
 	src/program/page/page.h \
