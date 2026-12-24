@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/threading/atomic/atomic.h"
 #include "os/devices/sound_device/sound_device.h"
+#include "os/windows/guid/guid.h"
 
 #if defined ( _WIN32 )
 
@@ -35,15 +36,6 @@
 #define SOUND_HOST_BROKEN 3
 
 namespace os {
-
-	struct win32_guid {
-
-		uint32_t first;
-		uint16_t second;
-		uint16_t third;
-		uint8_t rest [ 8 ];
-
-	};
 
 	struct win32_property_key {
 

@@ -52,7 +52,7 @@ int32_t __stdcall tests::wheel_fake_effect ( os::win32_wheel_device*, const os::
 
 		one.calls = &wheel_effect_calls;
 		one.made = true;
-		one.kind = kind->a;
+		one.kind = kind->first;
 		one.direction = plan->directions [ 0 ];
 		one.lasting = plan->lasting;
 		*out = &one;
@@ -119,8 +119,8 @@ int32_t __stdcall tests::wheel_fake_list ( os::win32_wheel_input* self, uint32_t
 
 		os::win32_wheel_found one = { };
 
-		one.device.a = static_cast < uint32_t > ( ++listed );
-		one.product.a = product;
+		one.device.first = static_cast < uint32_t > ( ++listed );
+		one.product.first = product;
 
 		if ( seen ( &one, given ) == 0 )
 			break;
@@ -136,7 +136,7 @@ int32_t __stdcall tests::wheel_fake_open ( os::win32_wheel_input*, const os::win
 	wheel_faking.calls = &wheel_device_calls;
 	*out = &wheel_faking;
 
-	return which->a == 2 ? 0 : -1;
+	return which->first == 2 ? 0 : -1;
 
 }
 

@@ -66,7 +66,7 @@ int32_t __stdcall os::win32_wheel_match ( const win32_wheel_found* one, void* gi
 
 	win32_wheel_search& search = *static_cast < win32_wheel_search* > ( given );
 
-	if ( one->product.a != search.product )
+	if ( one->product.first != search.product )
 		return 1;
 
 	search.device = one->device;

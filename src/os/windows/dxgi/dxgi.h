@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "os/windows/guid/guid.h"
 #include "os/windows/window/window.h"
 
 #if defined ( _WIN32 )
@@ -25,15 +26,6 @@
 #define WIN32_DXGI_OUTPUTS_MOST 16
 
 namespace os {
-
-	struct win32_guid {
-
-		uint32_t a;
-		uint16_t b;
-		uint16_t c;
-		uint8_t d [ 8 ];
-
-	};
 
 	struct win32_output_desc {
 

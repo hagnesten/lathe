@@ -3097,6 +3097,7 @@
     <ClInclude Include="src\os\windows\dxgi\dxgi.h" />
     <ClInclude Include="src\os\windows\files\files.h" />
     <ClInclude Include="src\os\windows\frame\frame.h" />
+    <ClInclude Include="src\os\windows\guid\guid.h" />
     <ClInclude Include="src\os\windows\ime\ime.h" />
     <ClInclude Include="src\os\windows\kernel\kernel.h" />
     <ClInclude Include="src\os\windows\machine\machine.h" />
