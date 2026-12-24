@@ -8,6 +8,7 @@
 
 #define OFFSCREEN_SETTLED 0
 #define OFFSCREEN_ROUNDS 2
+#define OFFSCREEN_TRACED 32
 
 namespace graphics {
 
