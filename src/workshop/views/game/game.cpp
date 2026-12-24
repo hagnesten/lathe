@@ -56,7 +56,7 @@ void workshop::views_game ( shell& made ) {
 
 			gui::size ( ui, bar, 0.0f, GAME_BAR );
 			gui::align ( ui, bar, gui::node_align::CENTER );
-			ui.nodes [ bar ].inset = made.look.space_small;
+			ui.nodes [ bar ].inset = made.look.space;
 			name.add ( "Player " ).number ( i + 1 );
 			networking_describe ( *network.guests [ i ], numbers );
 			gui::label ( ui, name.get ( ), i == network.steered && made.captured ? gui::tone::ACCENT : gui::tone::TEXT );
@@ -120,7 +120,7 @@ void workshop::views_game_bar ( shell& made ) {
 
 	gui::size ( ui, bar, 0.0f, GAME_BAR );
 	gui::align ( ui, bar, gui::node_align::CENTER );
-	ui.nodes [ bar ].inset = made.look.space_small;
+	ui.nodes [ bar ].inset = made.look.space;
 
 	if ( game && game->width > 0 && game->height > 0 ) {
 
@@ -175,7 +175,7 @@ void workshop::views_game_bar ( shell& made ) {
 
 	gui::size ( ui, below, 0.0f, GAME_BAR );
 	gui::align ( ui, below, gui::node_align::CENTER );
-	ui.nodes [ below ].inset = made.look.space_small;
+	ui.nodes [ below ].inset = made.look.space;
 	views_game_watch ( made );
 	gui::end ( ui );
 

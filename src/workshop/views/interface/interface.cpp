@@ -84,7 +84,7 @@ void workshop::views_interface_bar ( shell& made, bool narrow ) {
 
 	gui::size ( ui, bar, 0.0f, GAME_BAR );
 	gui::align ( ui, bar, gui::node_align::CENTER );
-	ui.nodes [ bar ].inset = made.look.space_small;
+	ui.nodes [ bar ].inset = made.look.space;
 
 	for ( const preview_size& one : previewing_sizes )
 		sizes.push ( stock::text ( one.title ) );
