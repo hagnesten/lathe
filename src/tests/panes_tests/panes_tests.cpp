@@ -426,14 +426,22 @@ void tests::references_action_and_view_find_uses ( check& report ) {
 
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "'speed': 4 references in 2 files" ) && shell_node ( made, gui::node_kind::TEXT, "parts.h" ) && shell_node ( made, gui::node_kind::TEXT, "float speed = 5.0f;" ), "the view groups them by file" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "4 references in 2 files" ) && shell_node ( made, gui::node_kind::TEXT, "parts.h" ) && shell_node ( made, gui::node_kind::TEXT, "module" ) && shell_node ( made, gui::node_kind::TEXT, "     2" ), "the view groups them by file, with the folder and each line's number" );
+
+	int32_t marked = 0;
+
+	for ( const gui::node& one : made.ui.nodes )
+		marked += one.kind == gui::node_kind::TEXT && one.inked && one.words == "speed" && one.fill == gui::tone::ACCENT_SOFT ? 1 : 0;
+
+	report.expect ( marked >= 4, "and the name found is marked in every line" );
 
 	made.code.docs.clear ( );
 
 	gui::node row;
 
-	if ( !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "float speed = 5.0f;" ), "float speed = 5.0f;", row ) )
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "float" ), "the line in parts.h", row ) )
 		return;
+
 	gui::pointer_state pointer;
 
 	shell_frame_at ( made, &row, false );

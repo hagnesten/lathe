@@ -298,7 +298,9 @@ void gui::paint_self ( const context& ui, const node& one, graphics::canvas& pai
 		if ( one.blocks || one.outlined )
 			graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, one.radius, 1.0f, style_color ( look, tone::BORDER ) );
 
-		if ( one.kind == node_kind::TEXT )
+		if ( one.kind == node_kind::TEXT && one.inked )
+			paint_words_in ( ui, one, one.words, one.color, paint, false );
+		else if ( one.kind == node_kind::TEXT )
 			paint_words ( ui, one, one.words, one.ink, paint, false );
 
 	}

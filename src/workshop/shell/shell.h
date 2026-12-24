@@ -496,6 +496,8 @@ namespace workshop {
 
 		stock::text name;
 		stock::list < reference_hit > hits;
+		stock::list < stock::text > colored;
+		stock::list < code_line > colors;
 		int32_t picked = -1;
 
 	};
