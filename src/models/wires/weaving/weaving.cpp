@@ -618,6 +618,8 @@ bool models::weaving_levels ( wire_loom& loom, wire_thread& thread, const wire_n
 	stock::text values [ 3 ];
 	int32_t widths [ 3 ] = { };
 
+	loom.body.clear ( );
+
 	for ( int32_t i = 0; i < 3; i++ ) {
 
 		stock::list < int32_t > known;
@@ -635,6 +637,7 @@ bool models::weaving_levels ( wire_loom& loom, wire_thread& thread, const wire_n
 			loom.threads [ t ]->steps.cut ( t < known.count ( ) ? known [ t ] : 0 );
 
 		bodies [ i ] = loom.body.take ( );
+		loom.body.clear ( );
 		out.width = stock::max ( out.width, widths [ i ] );
 
 	}

@@ -288,15 +288,21 @@ void tests::wires_functions_are_nodes ( check& report ) {
 
 void tests::wires_choose_by_quality ( check& report ) {
 
-	const uint8_t wanted [ 3 ] [ 2 ] [ 3 ] = {
-		{ { 255, 0, 188 }, { 188, 188, 188 } },
-		{ { 0, 255, 188 }, { 188, 188, 188 } },
-		{ { 0, 0, 188 }, { 255, 255, 255 } }
+	const uint8_t wanted [ 3 ] [ 3 ] [ 3 ] = {
+		{ { 255, 0, 188 }, { 188, 188, 188 }, { 188, 255, 0 } },
+		{ { 0, 255, 188 }, { 188, 188, 188 }, { 188, 0, 0 } },
+		{ { 0, 0, 188 }, { 255, 255, 255 }, { 188, 188, 0 } }
 	};
-	const char* graphs [ 2 ] = {
+	const char* names [ 3 ] = { "each level has a color of its own, level ", "low takes medium's when it has none, level ", "with a node before it each level still has its own, level " };
+	const char* graphs [ 3 ] = {
 		"@2 number 0 0\n@2 value 0.5\n@3 join 0 0\n@3 x 1\n@3 z from @2\n@4 join 0 0\n@4 y 1\n@4 z from @2\n@5 join 0 0\n@5 z from @2\n@6 quality 0 0\n@6 low from @3 three\n@6 medium from @4 three\n@6 high from @5 three\n@7 split 0 0\n@7 all from @6\n@8 join 0 0\n@8 x from @7 x\n@8 y from @7 y\n@8 z from @2\n@1 color from @8 three\n",
-		"@2 add 0 0\n@2 a 0.25\n@2 b 0.25\n@3 quality 0 0\n@3 medium from @2\n@3 high 1 1 1\n@4 most 0 0\n@4 a from @3\n@4 b from @2\n@1 color from @4\n"
+		"@2 add 0 0\n@2 a 0.25\n@2 b 0.25\n@3 quality 0 0\n@3 medium from @2\n@3 high 1 1 1\n@4 most 0 0\n@4 a from @3\n@4 b from @2\n@1 color from @4\n",
+		"@2 add 0 0\n@2 a 0.25\n@2 b 0.25\n@3 quality 0 0\n@3 low from @5\n@3 medium 0\n@3 high from @6\n@4 join 0 0\n@4 x from @2\n@4 y from @3\n@5 add 0 0\n@5 a 0.375\n@5 b 0.625\n@6 add 0 0\n@6 a 0.125\n@6 b 0.375\n@1 color from @4 three\n"
 	};
+	const stock::text whole = stock::writer ( ).add ( "lathe wires 1\n@1 surface 600 0\n" ).add ( graphs [ 2 ] ).take ( );
+	models::wire_graph read;
+	models::woven code;
+	stock::text why;
 	materials_case one;
 	stock::list < uint8_t > pixels;
 	gpu::device on = reference_device_open ( report );
@@ -304,7 +310,13 @@ void tests::wires_choose_by_quality ( check& report ) {
 	if ( !gpu::device_valid ( on ) || !wires_begin ( report, one ) )
 		return;
 
-	for ( int32_t g = 0; g < 2; g++ ) {
+	bool written = models::wires_parse ( whole.get ( ), whole.size ( ), read, why ) && models::weaving_run ( read, models::wire_use::MATERIAL, nullptr, nullptr, code );
+	int32_t choice = code.source.find ( "at.quality" );
+	int32_t low = code.source.find ( "0.625" );
+
+	report.expect ( written && choice >= 0 && low > choice && code.source.find ( "0.625", low + 1 ) < 0, "what one level alone needs is written once, where that level is chosen" );
+
+	for ( int32_t g = 0; g < 3; g++ ) {
 
 		for ( int32_t level = 0; level < 3; level++ ) {
 
@@ -316,7 +328,7 @@ void tests::wires_choose_by_quality ( check& report ) {
 			if ( !wires_write ( one, graphs [ g ] ) || !materials_draw ( report, on, one, pixels ) )
 				break;
 
-			said.add ( g == 0 ? "each level has a color of its own, level " : "low takes medium's when it has none, level " ).number ( level ).letter ( ':' );
+			said.add ( names [ g ] ).number ( level ).letter ( ':' );
 			materials_say_a_pixel ( pixels, 32, said );
 			report.expect ( materials_near ( pixels, 32, now [ 0 ], now [ 1 ], now [ 2 ], 1 ), said.get ( ) );
 
