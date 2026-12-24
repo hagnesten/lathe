@@ -1924,7 +1924,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	behind.samples_set = target.drawn_set;
 	behind.light = target.light;
 	behind.samples = target.samples;
-	behind.gain = stock::exp2 ( view.post.exposure );
+	behind.gain = !paint.still && lensing_wanted ( view.post.focus ) ? 0.0f : stock::exp2 ( view.post.exposure );
 	behind.pass = pass;
 	paint.meshes.behind = over ? nullptr : &behind;
 	paint.meshes.mixing.by = mixed ? &paint.mixing : nullptr;
@@ -1971,7 +1971,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	if ( !fine || target.samples == 1 )
 		return fine;
 
-	return resolving_draw ( paint.resolving, list, target.drawn_set, target.light, target.width, target.height, target.samples, over ? 0.0f : stock::exp2 ( view.post.exposure ) );
+	return resolving_draw ( paint.resolving, list, target.drawn_set, target.light, target.width, target.height, target.samples, over || ( !paint.still && lensing_wanted ( view.post.focus ) ) ? 0.0f : stock::exp2 ( view.post.exposure ) );
 
 }
 
