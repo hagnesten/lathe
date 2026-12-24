@@ -100,6 +100,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	game.mixer = asked.mixer.empty ( ) || asked.server ? stock::text ( ) : stock::path_name ( asked.mixer );
 	game.width = asked.width;
 	game.height = asked.height;
+	game.windowed = asked.windowed;
 	game.time = asked.time;
 	game.rules = asked.rules;
 	game.server = asked.server;

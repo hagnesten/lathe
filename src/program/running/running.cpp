@@ -1,5 +1,6 @@
 #include "program/running/running.h"
 #include "ship/controls/controls.h"
+#include "ship/filling/filling.h"
 #include "program/commands/commands.h"
 #include "program/capture/capture.h"
 #include "program/dedicated/dedicated.h"
@@ -104,7 +105,14 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 		tailing_dress ( tail, *state );
 		running_saves ( *state, arguments );
-		result = option_given ( arguments, "--page" ) ? paging_run ( *state, arguments ) : running_window ( *state, option_number ( arguments, "--frames", 0 ), presses ? &script : nullptr, tail );
+
+		stock::text self;
+		stock::text choice;
+
+		if ( option_number ( arguments, "--frames", 0 ) == 0 && os::program_path ( self ) == os::file_error::NONE )
+			ship::filling_path ( stock::text ( stock::path_stem ( self ) ).get ( ), choice );
+
+		result = option_given ( arguments, "--page" ) ? paging_run ( *state, arguments ) : running_window ( *state, option_number ( arguments, "--frames", 0 ), presses ? &script : nullptr, tail, running_fills ( *state, arguments, choice ), choice );
 
 	} else {
 
@@ -260,6 +268,24 @@ bool program::running_looks ( const running_turn& of ) {
 
 }
 
+bool program::running_fills ( const ship::player_state& state, const stock::list < stock::text >& arguments, const stock::text& choice ) {
+
+	if ( option_number ( arguments, "--frames", 0 ) > 0 || option_given ( arguments, "--windowed" ) )
+		return false;
+
+	return option_given ( arguments, "--full-screen" ) || ship::filling_load ( choice, !state.game.windowed );
+
+}
+
+bool program::running_switches ( const os::event& got ) {
+
+	if ( got.kind != os::event_kind::KEY_DOWN || got.repeat )
+		return false;
+
+	return got.pressed == os::key::F11 || ( got.pressed == os::key::ENTER && ( got.modifiers & WINDOW_MODIFIER_ALT ) != 0u );
+
+}
+
 void program::running_event ( running_turn& of, const os::event& got ) {
 
 	if ( got.kind == os::event_kind::FOCUS_GAINED || got.kind == os::event_kind::FOCUS_LOST )
@@ -387,7 +413,7 @@ void program::running_picture ( running_turn& of, graphics::canvas& paint, int32
 
 }
 
-int32_t program::running_window ( ship::player_state& state, int32_t frames, const input::scripted_presses* script, tailing_state& tail ) {
+int32_t program::running_window ( ship::player_state& state, int32_t frames, const input::scripted_presses* script, tailing_state& tail, bool fills, const stock::text& choice ) {
 
 	stock::text why;
 	stock::text program;
@@ -431,6 +457,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 	}
 
 	os::window* shown = os::window_open ( shape );
+	bool fullscreen = fills && os::window_fullscreen ( shown, 0 );
 	os::window_native native = os::window_native_handle ( shown );
 	gpu::surface_desc surface_wanted;
 
@@ -443,7 +470,6 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 	graphics::prime_crew priming;
 	graphics::canvas paint;
 	bool quit = screen.value == 0 || !graphics::canvas_start ( paint, on, gpu::surface_format ( on, screen ) );
-	bool fullscreen = false;
 
 	packs.folder = stock::path_join ( state.folder, PACKS_SHIPPED );
 	packs.care = graphics::pack_care::BEST;
@@ -493,14 +519,15 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 
 				quit = true;
 
-			} else if ( got.kind == os::event_kind::KEY_DOWN && !got.repeat && got.pressed == os::key::F11 ) {
+			} else if ( running_switches ( got ) ) {
 
 				if ( fullscreen )
 					os::window_leave_fullscreen ( shown );
-				else
-					os::window_fullscreen ( shown, os::window_monitor ( shown ).id );
 
-				fullscreen = !fullscreen;
+				fullscreen = !fullscreen && os::window_fullscreen ( shown, 0 );
+
+				if ( !ship::filling_keep ( choice, fullscreen ) )
+					dedicated_fail ( "the window's choice", stock::text ( "cannot be saved" ) );
 
 			}
 

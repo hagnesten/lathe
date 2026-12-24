@@ -99,11 +99,12 @@ Every file it names sits beside it. A name with a folder in it is refused, so a 
 
 ## Running a shipped game
 
-A Lathe program that finds a `.game` file with its own name beside it is that game. `Kite.exe` with no arguments opens a window of the game's size and runs it at the project's tick rate ([simulation.md](simulation.md#tick-rate)). The keyboard and gamepads go through the action file, F11 switches full screen, and closing the window quits.
+A Lathe program that finds a `.game` file with its own name beside it is that game. `Kite.exe` with no arguments fills the screen and runs at the project's tick rate ([simulation.md](simulation.md#tick-rate)). F11 or Alt+Enter switches between full screen and a window of the game's size, and the game starts the way the player left it. A project that should start in a window says so with Starts in on the Project page of the Settings view, or with `window 1280 720 windowed` in its file. The keyboard and gamepads go through the action file, and closing the window quits.
 
 | Command | Does |
 | --- | --- |
-| `Kite.exe` | Plays the game in a window |
+| `Kite.exe` | Plays the game |
+| `Kite.exe --windowed` or `--full-screen` | Starts it in a window or on the full screen this time |
 | `Kite.exe --saves <folder>` | Keeps the player's [saved games](scripting.md#saving-the-game) in that folder instead of the user's own |
 | `Kite.exe --check 60` | Runs 60 ticks without a window and prints the tick and the world hash |
 | `Kite.exe --check 400 --shot kite.png [--reference]` | Runs 400 ticks, then draws one frame at the game's window size into a PNG |

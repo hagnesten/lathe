@@ -829,7 +829,7 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Code | Set of colors: Lathe, Harbor, Ember or Quiet, each for the dark and the light theme | `code_colors_use set=harbor` |
 | Code | Color of each kind of word, for the theme in use | `code_color kind=comment color=#677182 theme=dark` |
 | Code | Back to Lathe's colors and size | `code_colors_reset` |
-| Project | Name, scene, code folder, controls (action file), mixer, shared cache ([importing.md](importing.md#the-cache)), window width and height, players, compiler | `project_set field=width value=1920` |
+| Project | Name, scene, code folder, controls (action file), mixer, shared cache ([importing.md](importing.md#the-cache)), window width and height, full screen or a window to start in, players, compiler | `project_set field=width value=1920`, `project_set field=screen value=window` |
 | Project | Pictures: how carefully they are [packed](materials.md#packed-pictures) | `project_set field=pictures value=best` |
 | Project | File checks ([importing.md](importing.md#checks)) | `project_set field=check_missing value=stop` |
 | Project | Vault for large files ([importing.md](importing.md#large-files-outside-version-control)) | `project_set field=vault value=../vault` |

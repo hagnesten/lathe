@@ -1126,6 +1126,7 @@
     <ClCompile Include="src\ship\bundle\bundle.cpp" />
     <ClCompile Include="src\ship\controls\controls.cpp" />
     <ClCompile Include="src\ship\fetching\fetching.cpp" />
+    <ClCompile Include="src\ship\filling\filling.cpp" />
     <ClCompile Include="src\ship\history\history.cpp" />
     <ClCompile Include="src\ship\manifest\manifest.cpp" />
     <ClCompile Include="src\ship\meter\meter.cpp" />
@@ -3250,6 +3251,7 @@
     <ClInclude Include="src\ship\bundle\bundle.h" />
     <ClInclude Include="src\ship\controls\controls.h" />
     <ClInclude Include="src\ship\fetching\fetching.h" />
+    <ClInclude Include="src\ship\filling\filling.h" />
     <ClInclude Include="src\ship\history\history.h" />
     <ClInclude Include="src\ship\manifest\manifest.h" />
     <ClInclude Include="src\ship\meter\meter.h" />

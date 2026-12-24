@@ -47,6 +47,7 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 		actions = actions ? actions : from_project [ 3 ].empty ( ) ? nullptr : from_project [ 3 ].get ( );
 		asked.width = game.width;
 		asked.height = game.height;
+		asked.windowed = game.windowed;
 		asked.compiler = game.compiler;
 		asked.pictures = game.pictures;
 		asked.time = game.time;

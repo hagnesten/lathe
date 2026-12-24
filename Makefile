@@ -1160,6 +1160,7 @@ SOURCES = \
 	src/ship/bundle/bundle.cpp \
 	src/ship/controls/controls.cpp \
 	src/ship/fetching/fetching.cpp \
+	src/ship/filling/filling.cpp \
 	src/ship/history/history.cpp \
 	src/ship/manifest/manifest.cpp \
 	src/ship/meter/meter.cpp \
@@ -3299,6 +3300,7 @@ HEADERS = \
 	src/ship/bundle/bundle.h \
 	src/ship/controls/controls.h \
 	src/ship/fetching/fetching.h \
+	src/ship/filling/filling.h \
 	src/ship/history/history.h \
 	src/ship/manifest/manifest.h \
 	src/ship/meter/meter.h \

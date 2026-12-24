@@ -32,7 +32,7 @@ void workshop::views_ship ( shell& made ) {
 	gui::scroller ( ui, "lines", made.look.space_small );
 	views_ship_line ( made, "Game", game->name.get ( ), gui::tone::TEXT, false, 0 );
 	views_ship_line ( made, "Target", SHIPPING_TARGET, gui::tone::TEXT, false, 1 );
-	views_ship_line ( made, "Window", stock::text ( stock::writer ( ).number ( game->width ).add ( " x " ).number ( game->height ).get ( ) ).get ( ), gui::tone::TEXT, false, 2 );
+	views_ship_line ( made, "Window", stock::text ( stock::writer ( ).number ( game->width ).add ( " x " ).number ( game->height ).add ( game->windowed ? ", in a window" : ", full screen" ).get ( ) ).get ( ), gui::tone::TEXT, false, 2 );
 	views_ship_line ( made, "Scene", project_path ( *game, game->scene ).get ( ), gui::tone::TEXT, true, 3 );
 	views_ship_line ( made, "Code", project_path ( *game, game->module ).get ( ), gui::tone::TEXT, true, 4 );
 	views_ship_line ( made, "Actions", game->actions.empty ( ) ? "none" : project_path ( *game, game->actions ).get ( ), gui::tone::TEXT, !game->actions.empty ( ), 5 );

@@ -4,6 +4,7 @@
 #include "os/process/subsystem/subsystem.h"
 #include "tests/driver_tests/driver_tests.h"
 #include "ship/bundle/bundle.h"
+#include "ship/filling/filling.h"
 #include "ship/manifest/manifest.h"
 #include "ship/stamping/stamping.h"
 #include "input/scripted/scripted.h"
@@ -69,6 +70,60 @@ void tests::ship_manifests_refuse_mistakes ( check& report ) {
 	report.expect ( !ship::manifest_read ( moduleless, stock::length ( moduleless ), back, why ) && why == "a game names its scene and its module", "a game without its module is refused" );
 	report.expect ( !ship::manifest_read ( tiny, stock::length ( tiny ), back, why ) && why.starts ( "line 4:" ), "a window too small to use is refused" );
 	report.expect ( !ship::manifest_read ( unknown, stock::length ( unknown ), back, why ) && why.starts ( "line 4:" ), "an unknown line is refused" );
+
+}
+
+void tests::ship_games_start_on_the_full_screen ( check& report ) {
+
+	ship::player_state state;
+	ship::game_manifest back;
+	stock::lines_writer full;
+	stock::lines_writer windowed;
+	stock::list < stock::text > none;
+	stock::list < stock::text > asked;
+	stock::text root;
+	stock::text why;
+	const char* wrong = "lathe game 1\nscene \"a.scene\"\nmodule \"game.dll\"\nwindow 800 600 tiny\n";
+
+	state.game.scene = stock::text ( "a.scene" );
+	state.game.module = stock::text ( "game.dll" );
+	ship::manifest_write ( state.game, full );
+	report.expect ( ship::manifest_read ( full.out.get ( ), full.out.size ( ), back, why ) && !back.windowed, "a game fills the screen unless it says otherwise" );
+	state.game.windowed = true;
+	ship::manifest_write ( state.game, windowed );
+	report.expect ( ship::manifest_read ( windowed.out.get ( ), windowed.out.size ( ), back, why ) && back.windowed, "and one that starts in a window reads back" );
+	report.expect ( !ship::manifest_read ( wrong, stock::length ( wrong ), back, why ) && why.starts ( "line 4:" ), "another word after the size is refused" );
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-filling", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::text choice = stock::path_join ( root, FILLING_FILE );
+
+	report.expect ( !program::running_fills ( state, none, choice ), "the project's window is kept to" );
+	state.game.windowed = false;
+	report.expect ( program::running_fills ( state, none, choice ), "and so is its full screen" );
+	report.expect ( ship::filling_keep ( choice, false ) && !program::running_fills ( state, none, choice ), "a player who chose a window gets it the next time" );
+	asked.push ( stock::text ( "Kite.exe" ) );
+	asked.push ( stock::text ( "--full-screen" ) );
+	report.expect ( program::running_fills ( state, asked, choice ), "an option goes before what was kept" );
+	asked [ 1 ] = stock::text ( "--windowed" );
+	report.expect ( ship::filling_keep ( choice, true ) && program::running_fills ( state, none, choice ) && !program::running_fills ( state, asked, choice ), "both ways" );
+	asked [ 1 ] = stock::text ( "--frames" );
+	asked.push ( stock::text ( "3" ) );
+	report.expect ( !program::running_fills ( state, asked, choice ), "a run of a few frames never fills the screen" );
+
+	os::event press = os::event_make ( nullptr, os::event_kind::KEY_DOWN );
+
+	press.pressed = os::key::F11;
+	report.expect ( program::running_switches ( press ), "F11 switches" );
+	press.repeat = true;
+	report.expect ( !program::running_switches ( press ), "once for each press" );
+	press.repeat = false;
+	press.pressed = os::key::ENTER;
+	report.expect ( !program::running_switches ( press ), "Enter alone is the game's" );
+	press.modifiers = WINDOW_MODIFIER_ALT;
+	report.expect ( program::running_switches ( press ), "Alt+Enter switches too" );
+	os::folder_remove_tree ( root );
 
 }
 
@@ -813,6 +868,7 @@ void tests::ship_tests ( suite& into ) {
 	into.add ( "ship_stamps_an_icon_into_a_program", ship_stamps_an_icon_into_a_program );
 	into.add ( "ship_manifests_read_back", ship_manifests_read_back );
 	into.add ( "ship_manifests_refuse_mistakes", ship_manifests_refuse_mistakes );
+	into.add ( "ship_games_start_on_the_full_screen", ship_games_start_on_the_full_screen );
 	into.add ( "ship_bundles_run_on_their_own", ship_bundles_run_on_their_own );
 	into.add ( "ship_makes_a_server_without_pictures_or_sounds", ship_makes_a_server_without_pictures_or_sounds );
 	into.add ( "ship_takes_what_the_game_uses", ship_takes_what_the_game_uses );

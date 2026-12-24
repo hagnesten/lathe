@@ -62,6 +62,10 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 	stock::lines_word ( out, "window" );
 	stock::lines_integer ( out, game.width );
 	stock::lines_integer ( out, game.height );
+
+	if ( game.windowed )
+		stock::lines_word ( out, MANIFEST_WINDOWED );
+
 	stock::lines_end ( out );
 	content::parts_write ( game.parts, out );
 	content::intros_write ( game.intros, out );
@@ -97,6 +101,16 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 		stock::lines_end ( out );
 
 	}
+
+}
+
+bool ship::manifest_windowed ( const stock::lines_document& document, int32_t line, bool& out ) {
+
+	int32_t words = stock::lines_tokens ( document, line );
+
+	out = words == 4 && stock::lines_word_is ( document, line, 3, MANIFEST_WINDOWED );
+
+	return words == 3 || out;
 
 }
 
@@ -179,7 +193,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 			const stock::lines_token* wide = stock::lines_token_at ( document, line, 1 );
 			const stock::lines_token* tall = stock::lines_token_at ( document, line, 2 );
 
-			fine = wide && tall && wide->whole && tall->whole && wide->integer >= MANIFEST_SMALLEST && tall->integer >= MANIFEST_SMALLEST && wide->integer <= MANIFEST_LARGEST && tall->integer <= MANIFEST_LARGEST;
+			fine = wide && tall && wide->whole && tall->whole && wide->integer >= MANIFEST_SMALLEST && tall->integer >= MANIFEST_SMALLEST && wide->integer <= MANIFEST_LARGEST && tall->integer <= MANIFEST_LARGEST && manifest_windowed ( document, line, out.windowed );
 
 			if ( fine ) {
 

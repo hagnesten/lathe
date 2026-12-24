@@ -50,12 +50,16 @@ namespace program {
 
 	bool running_looks ( const running_turn& of );
 
+	bool running_fills ( const ship::player_state& state, const stock::list < stock::text >& arguments, const stock::text& choice );
+
+	bool running_switches ( const os::event& got );
+
 	void running_event ( running_turn& of, const os::event& got );
 
 	bool running_step ( running_turn& of, int64_t now );
 
 	void running_picture ( running_turn& of, graphics::canvas& paint, int32_t width, int32_t height, int64_t now );
 
-	int32_t running_window ( ship::player_state& state, int32_t frames, const input::scripted_presses* script, tailing_state& tail );
+	int32_t running_window ( ship::player_state& state, int32_t frames, const input::scripted_presses* script, tailing_state& tail, bool fills, const stock::text& choice );
 
 }

@@ -63,6 +63,10 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 	stock::lines_word ( out, "window" );
 	stock::lines_integer ( out, made.width );
 	stock::lines_integer ( out, made.height );
+
+	if ( made.windowed )
+		stock::lines_word ( out, MANIFEST_WINDOWED );
+
 	stock::lines_end ( out );
 
 	if ( made.players > 1 ) {
@@ -230,7 +234,7 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 
 	} else if ( stock::lines_word_is ( document, line, 0, "window" ) ) {
 
-		fine = project_read_whole ( document, line, 1, MANIFEST_SMALLEST, MANIFEST_LARGEST, out.width ) && project_read_whole ( document, line, 2, MANIFEST_SMALLEST, MANIFEST_LARGEST, out.height );
+		fine = project_read_whole ( document, line, 1, MANIFEST_SMALLEST, MANIFEST_LARGEST, out.width ) && project_read_whole ( document, line, 2, MANIFEST_SMALLEST, MANIFEST_LARGEST, out.height ) && ship::manifest_windowed ( document, line, out.windowed );
 
 	} else if ( stock::lines_word_is ( document, line, 0, "players" ) ) {
 
@@ -242,7 +246,7 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 		fine = project_check_read ( document, line, out.checks );
 
 	if ( !fine )
-		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer, cache or vault with a path, host with a web address, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, a physics layer, check with missing, unreadable, letters, copies or parts and off, say or stop, part with a name and a folder, intro with a film, tag with a name, or simulation or network settings" ).take ( );
+		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer, cache or vault with a path, host with a web address, language with a code, window with a width and height and windowed for a game that starts in a window, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, a physics layer, check with missing, unreadable, letters, copies or parts and off, say or stop, part with a name and a folder, intro with a film, tag with a name, or simulation or network settings" ).take ( );
 
 	return fine;
 

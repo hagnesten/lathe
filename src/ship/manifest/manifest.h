@@ -13,6 +13,7 @@
 #define MANIFEST_EXTENSION ".game"
 #define MANIFEST_SMALLEST 64
 #define MANIFEST_LARGEST 16384
+#define MANIFEST_WINDOWED "windowed"
 #define MANIFEST_SUM 32
 #define MANIFEST_PACKS_MOST 1000
 
@@ -39,6 +40,7 @@ namespace ship {
 		stock::text mixer;
 		int32_t width = 1280;
 		int32_t height = 720;
+		bool windowed = false;
 		play::timing time;
 		net::session_rules rules;
 		bool server = false;
@@ -58,6 +60,8 @@ namespace ship {
 	bool manifest_pack_read ( const stock::lines_document& document, int32_t line, game_manifest& out );
 
 	bool manifest_text ( const stock::lines_document& document, int32_t line, stock::text& out );
+
+	bool manifest_windowed ( const stock::lines_document& document, int32_t line, bool& out );
 
 	bool manifest_file_name ( const stock::text& name );
 

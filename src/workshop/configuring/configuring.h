@@ -7,6 +7,8 @@
 #define CONFIGURING_ZOOM_LEAST 50
 #define CONFIGURING_ZOOM_MOST 200
 #define CONFIGURING_CHECK "check_"
+#define CONFIGURING_FULL "full"
+#define CONFIGURING_WINDOW "window"
 
 namespace workshop {
 

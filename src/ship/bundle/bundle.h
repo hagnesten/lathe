@@ -47,6 +47,7 @@ namespace ship {
 		stock::text since;
 		int32_t width = 1280;
 		int32_t height = 720;
+		bool windowed = false;
 		play::timing time;
 		net::session_rules rules;
 		content::check_levels checks;

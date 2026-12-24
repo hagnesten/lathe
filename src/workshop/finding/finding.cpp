@@ -269,6 +269,7 @@ void workshop::finding_settings ( const char* query, bool project, stock::list <
 		{ "Controls", "actions input keys bindings" },
 		{ "Mixer", "sound audio buses effects" },
 		{ "Window size", "resolution width height" },
+		{ "Starts in", "full screen fullscreen windowed borderless" },
 		{ "Compiler", "clang lathe cc" },
 		{ "Pictures", "textures packing compression quality" },
 		{ "Tick rate", "ticks per second hz rate fixed step" },

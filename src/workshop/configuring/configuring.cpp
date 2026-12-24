@@ -17,7 +17,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 	for ( const project_text& one : project_texts )
 		fields.add ( one.field ).letter ( ' ' );
 
-	fields.add ( "width height players compiler pictures tick_rate catch_up speed smooth sub_tick by_sound changes seed posed_joints keep feed relay" );
+	fields.add ( "width height screen players compiler pictures tick_rate catch_up speed smooth sub_tick by_sound changes seed posed_joints keep feed relay" );
 
 	for ( const net::rule_setting& one : net::rules_settings )
 		fields.letter ( ' ' ).add ( one.field );
@@ -289,6 +289,22 @@ bool workshop::configuring_change ( project& changed, const stock::text& field, 
 			changed.width = static_cast < int32_t > ( number );
 		else
 			changed.height = static_cast < int32_t > ( number );
+
+		return true;
+
+	}
+
+	if ( field == "screen" ) {
+
+		if ( !( value == CONFIGURING_FULL ) && !( value == CONFIGURING_WINDOW ) ) {
+
+			why = stock::text ( "a shipped game starts on the full screen or in a window" );
+
+			return false;
+
+		}
+
+		changed.windowed = value == CONFIGURING_WINDOW;
 
 		return true;
 

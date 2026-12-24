@@ -3790,6 +3790,9 @@
     <Filter Include="src\ship\fetching">
       <UniqueIdentifier>{BEE56CD4-A649-405E-68BA-37E84CECB11B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ship\filling">
+      <UniqueIdentifier>{42CD1F2F-51BA-A1BD-11C3-E2522C0B38B9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ship\history">
       <UniqueIdentifier>{FF96CEA9-9814-2706-3A8D-2AA07EF5DCF9}</UniqueIdentifier>
     </Filter>
@@ -10263,6 +10266,9 @@
     <ClCompile Include="src\ship\fetching\fetching.cpp">
       <Filter>src\ship\fetching</Filter>
     </ClCompile>
+    <ClCompile Include="src\ship\filling\filling.cpp">
+      <Filter>src\ship\filling</Filter>
+    </ClCompile>
     <ClCompile Include="src\ship\history\history.cpp">
       <Filter>src\ship\history</Filter>
     </ClCompile>
@@ -16630,6 +16636,9 @@
     </ClInclude>
     <ClInclude Include="src\ship\fetching\fetching.h">
       <Filter>src\ship\fetching</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ship\filling\filling.h">
+      <Filter>src\ship\filling</Filter>
     </ClInclude>
     <ClInclude Include="src\ship\history\history.h">
       <Filter>src\ship\history</Filter>

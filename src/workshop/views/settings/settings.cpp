@@ -572,11 +572,23 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	views_settings_text ( made, "mixer row", "Mixer", "The file with its buses, effects and moods", game.mixer, "mixer", true, wanted );
 	views_settings_text ( made, "width row", "Window width", "The shipped game's starting size, in pixels", stock::text ( width.get ( ) ), "width", false, wanted );
 	views_settings_text ( made, "height row", "Window height", "", stock::text ( height.get ( ) ), "height", false, wanted );
-	views_settings_row ( made, "compiler row", "Compiler", "clang, or Lathe's own C++ compiler" );
-	options.push ( stock::text ( "clang" ) );
-	options.push ( stock::text ( "lathe" ) );
+	views_settings_row ( made, "screen row", "Starts in", "Full screen or a window; F11 switches in the game" );
+	options.push ( stock::text ( "Full screen" ) );
+	options.push ( stock::text ( "Window" ) );
 
 	int32_t at = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "screen", options [ game.windowed ? 1 : 0 ].get ( ), options, picked ) && picked >= 0 && picked < 2 )
+		wanted = action_line ( "project_set" ).text ( "field", "screen" ).text ( "value", picked == 1 ? CONFIGURING_WINDOW : CONFIGURING_FULL ).take ( );
+
+	gui::grow ( ui, at, 1.0f );
+	gui::end ( ui );
+	views_settings_row ( made, "compiler row", "Compiler", "clang, or Lathe's own C++ compiler" );
+	options.clear ( );
+	options.push ( stock::text ( "clang" ) );
+	options.push ( stock::text ( "lathe" ) );
+	picked = -1;
+	at = ui.nodes.count ( );
 
 	if ( gui::choice ( ui, "compiler", game.compiler == code::build_compiler::LATHE ? "lathe" : "clang", options, picked ) && picked >= 0 && picked < 2 )
 		wanted = action_line ( "project_set" ).text ( "field", "compiler" ).text ( "value", options [ picked ] ).take ( );

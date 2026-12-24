@@ -62,6 +62,9 @@ void tests::configuring_changes_project_settings ( check& report ) {
 	workshop::project_open ( file, read, why );
 	report.expect ( wide.fine && read.width == 1920 && read.height == 720 && read.name == "Kite", wide.message.get ( ) );
 	report.same ( game.width, 1920, "and the open project has it at once" );
+	report.expect ( !read.windowed && workshop::actions_command ( registry, at, "project_set field=screen value=window" ).fine && workshop::project_open ( file, read, why ) && read.windowed && game.windowed, "a game may start in a window" );
+	report.expect ( workshop::actions_command ( registry, at, "project_set field=screen value=full" ).fine && workshop::project_open ( file, read, why ) && !read.windowed, "or on the full screen" );
+	report.expect ( !workshop::actions_command ( registry, at, "project_set field=screen value=half" ).fine, "and nothing between" );
 	report.expect ( workshop::actions_command ( registry, at, "project_set field=players value=2" ).fine && workshop::project_open ( file, read, why ) && read.players == 2 && game.players == 2, "so has the number of players Play starts" );
 	report.expect ( workshop::actions_command ( registry, at, "project_set field=rewind_most value=200" ).fine && workshop::project_open ( file, read, why ) && read.online.rewind == 200.0 && game.online.rewind == 200.0, "and a network setting" );
 	report.expect ( workshop::actions_command ( registry, at, "project_set field=compiler value=lathe" ).fine && workshop::project_open ( file, read, why ) && read.compiler == code::build_compiler::LATHE, "the compiler is chosen" );

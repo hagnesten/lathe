@@ -36,6 +36,7 @@ namespace workshop {
 		stock::text vault;
 		int32_t width = 1280;
 		int32_t height = 720;
+		bool windowed = false;
 		int32_t players = 1;
 		code::build_compiler compiler = code::build_compiler::CLANG;
 		graphics::pack_care pictures = graphics::pack_care::GOOD;

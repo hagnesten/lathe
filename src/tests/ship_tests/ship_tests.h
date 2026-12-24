@@ -9,6 +9,8 @@ namespace tests {
 
 	void ship_manifests_refuse_mistakes ( check& report );
 
+	void ship_games_start_on_the_full_screen ( check& report );
+
 	double ship_mover_x ( const ship::player_state& state, uint64_t id );
 
 	void ship_bundles_run_on_their_own ( check& report );
