@@ -78,7 +78,9 @@ void workshop::arranging_register ( action_registry& registry ) {
 			.journaled = false,
 			.run = arranging_save,
 			.arguments = { workspace }
-		},
+		}
+	};
+	constexpr action_row fixed_rows [ ] = {
 		{
 			.name = "zoom_in",
 			.title = "Zoom in",
@@ -273,6 +275,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 	};
 
 	actions_rows ( registry, rows );
+	actions_rows ( registry, fixed_rows );
 
 }
 

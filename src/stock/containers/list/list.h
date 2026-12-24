@@ -152,8 +152,12 @@ namespace stock {
 
 		void reserve ( int32_t wanted ) {
 
-			if ( wanted <= room )
-				return;
+			if ( wanted > room )
+				grow ( wanted );
+
+		}
+
+		[[ clang::noinline ]] void grow ( int32_t wanted ) {
 
 			int32_t grown = max ( wanted, max ( room + room / 2, 8 ) );
 
