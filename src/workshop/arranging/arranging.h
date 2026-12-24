@@ -32,6 +32,8 @@ namespace workshop {
 
 	bool arranging_save ( action_context& at, const action_values& given, action_result& out );
 
+	bool arranging_reset ( action_context& at, const action_values& given, action_result& out );
+
 	bool arranging_zoom_in ( action_context& at, const action_values& given, action_result& out );
 
 	bool arranging_zoom_out ( action_context& at, const action_values& given, action_result& out );

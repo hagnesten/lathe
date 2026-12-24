@@ -87,6 +87,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.assistant = &made.assistant;
 	at.modules = &made.modules;
 	at.layout = &made.layout;
+	at.layout_past = &made.layout_past;
 	at.zoom = &made.zoom;
 	at.handles = &made.handles;
 	at.brush = &made.scene.brush;
@@ -373,6 +374,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	if ( made.layout.root != DOCK_NONE )
 		gui::grow ( ui, shell_dock ( made, made.layout.root, 0 ), 1.0f );
 
+	retracing_size_end ( made.layout_past, made.doc, made.layout, ui.frame );
 	gui::end ( ui );
 	shell_status ( made );
 	shell_menu_drop ( made );
@@ -591,6 +593,7 @@ int32_t workshop::shell_dock ( shell& made, int32_t part, int32_t depth ) {
 		float length = here.across ? before->width : before->height;
 		float half = made.look.space_small * 0.5f;
 
+		retracing_size ( made.layout_past, made.layout, ui.frame );
 		dock_resize ( made.layout, part, here.keep_second ? start + length - pointer - half : pointer - start - half );
 
 	}

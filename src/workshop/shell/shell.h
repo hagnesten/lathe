@@ -709,6 +709,7 @@ namespace workshop {
 		handle_choice handles;
 		latch_shelf latches;
 		dock_layout layout;
+		dock_past layout_past;
 		dock_drag dragging;
 		stock::list < dock_place > places;
 		stock::list < dock_place > building;

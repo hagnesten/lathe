@@ -11,6 +11,8 @@ namespace tests {
 
 	void arranging_zooms_the_interface ( check& report );
 
+	void arranging_undoes_and_resets_the_panels ( check& report );
+
 	void arranging_tests ( suite& into );
 
 }

@@ -82,6 +82,17 @@ void workshop::arranging_register ( action_registry& registry ) {
 	};
 	constexpr action_row fixed_rows [ ] = {
 		{
+			.name = "layout_reset",
+			.title = "Reset layout",
+			.shape = gui::glyph::UNDO,
+			.description = "Puts every panel back where it started, at its first size. A built-in workspace goes back to its own arrangement, any other to the first one. Undo brings the old layout back.",
+			.menu = "Window/Reset layout",
+			.keywords = "default restore windows panels views position size workspace",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_reset
+		},
+		{
 			.name = "zoom_in",
 			.title = "Zoom in",
 			.shape = gui::glyph::ZOOM,
@@ -513,8 +524,16 @@ bool workshop::arranging_zoom_step ( action_context& at, int32_t way, action_res
 bool workshop::arranging_show ( action_context& at, const action_values& given, action_result& out ) {
 
 	int32_t view = dock_view_find ( given.get ( "view" ) );
+	int32_t group = DOCK_NONE;
+	int32_t index = 0;
+	bool open = dock_where ( *at.layout, view, group, index );
+	dock_layout before = *at.layout;
 
 	dock_show ( *at.layout, view );
+
+	if ( !open )
+		retracing_note ( at.layout_past, at.doc, before, *at.layout );
+
 	out.message = stock::text ( stock::writer ( ).add ( "showing " ).add ( dock_view_title ( view ) ).get ( ) );
 
 	return true;
@@ -524,10 +543,12 @@ bool workshop::arranging_show ( action_context& at, const action_values& given, 
 bool workshop::arranging_close ( action_context& at, const action_values& given, action_result& out ) {
 
 	int32_t view = dock_view_find ( given.get ( "view" ) );
+	dock_layout before = *at.layout;
 
 	if ( !dock_close ( *at.layout, view, out.message ) )
 		return false;
 
+	retracing_note ( at.layout_past, at.doc, before, *at.layout );
 	out.message = stock::text ( stock::writer ( ).add ( "closed " ).add ( dock_view_title ( view ) ).get ( ) );
 
 	return true;
@@ -552,10 +573,14 @@ bool workshop::arranging_move ( action_context& at, const action_values& given, 
 
 	}
 
+	dock_layout before = *at.layout;
+
 	if ( !dock_move ( *at.layout, view, group, side, out.message ) )
 		return false;
 
 	stock::writer said;
+
+	retracing_note ( at.layout_past, at.doc, before, *at.layout );
 
 	said.add ( "moved " ).add ( dock_view_title ( view ) );
 
@@ -583,8 +608,24 @@ bool workshop::arranging_use ( action_context& at, const action_values& given, a
 
 	}
 
+	retracing_note ( at.layout_past, at.doc, *at.layout, made );
 	*at.layout = made;
 	out.message = stock::text ( stock::writer ( ).add ( "using the " ).add ( made.name ).add ( " workspace" ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::arranging_reset ( action_context& at, const action_values& given, action_result& out ) {
+
+	dock_layout made;
+
+	if ( !dock_workspace_builtin ( at.layout->name.get ( ), made ) )
+		dock_workspace_2d ( made );
+
+	retracing_note ( at.layout_past, at.doc, *at.layout, made );
+	*at.layout = made;
+	out.message = stock::text ( "the panels are back where they started" );
 
 	return true;
 

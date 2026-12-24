@@ -1262,6 +1262,15 @@ bool workshop::actions_field_set ( action_context& at, const action_values& give
 
 bool workshop::actions_edit_undo ( action_context& at, const action_values& given, action_result& out ) {
 
+	if ( at.layout && retracing_undoes ( at.layout_past, at.doc ) ) {
+
+		retracing_undo ( *at.layout_past, *at.layout );
+		out.message = stock::text ( "undone, the panels are back as they were" );
+
+		return true;
+
+	}
+
 	if ( at.playing && at.doc->at > 0 && !mixing_step ( at.doc->steps [ at.doc->at - 1 ] ) ) {
 
 		out.message = stock::text ( "the last step changed the scene, which stays as it is while the game plays" );
@@ -1285,6 +1294,15 @@ bool workshop::actions_edit_undo ( action_context& at, const action_values& give
 }
 
 bool workshop::actions_edit_redo ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( at.layout && retracing_redoes ( at.layout_past, at.doc ) ) {
+
+		retracing_redo ( *at.layout_past, *at.layout );
+		out.message = stock::text ( "redone, the panels are arranged again" );
+
+		return true;
+
+	}
 
 	if ( at.playing && at.doc->at < at.doc->steps.count ( ) && !mixing_step ( at.doc->steps [ at.doc->at ] ) ) {
 

@@ -9,6 +9,7 @@
 #include "workshop/project/project.h"
 #include "play/session/session.h"
 #include "workshop/docking/docking.h"
+#include "workshop/retracing/retracing.h"
 #include "workshop/handling/handling.h"
 #include "workshop/brushes/brushes.h"
 #include "workshop/versioning/versioning.h"
@@ -146,6 +147,7 @@ namespace workshop {
 		play::play_state* play = nullptr;
 		const stock::list < code::module_entry >* modules = nullptr;
 		dock_layout* layout = nullptr;
+		dock_past* layout_past = nullptr;
 		float* zoom = nullptr;
 		handle_choice* handles = nullptr;
 		tile_brush* brush = nullptr;

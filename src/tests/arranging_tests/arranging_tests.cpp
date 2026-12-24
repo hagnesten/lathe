@@ -132,10 +132,53 @@ void tests::arranging_zooms_the_interface ( check& report ) {
 
 }
 
+void tests::arranging_undoes_and_resets_the_panels ( check& report ) {
+
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::dock_layout layout;
+	workshop::dock_layout first;
+	workshop::dock_past past;
+	workshop::document doc;
+
+	workshop::actions_builtin ( registry );
+	workshop::dock_workspace_2d ( layout );
+	workshop::dock_workspace_2d ( first );
+	at.layout = &layout;
+	at.layout_past = &past;
+	at.doc = &doc;
+	workshop::actions_command ( registry, at, "view_move view=console to=hierarchy side=bottom" );
+
+	workshop::dock_layout moved = layout;
+
+	workshop::actions_command ( registry, at, "view_close view=console" );
+
+	workshop::dock_layout closed = layout;
+
+	report.expect ( workshop::actions_command ( registry, at, "edit_undo" ).fine && workshop::dock_same ( layout, moved ), "undo opens a closed panel again where it was" );
+	report.expect ( workshop::actions_command ( registry, at, "edit_undo" ).fine && workshop::dock_same ( layout, first ), "and then puts a moved one back" );
+	report.expect ( !workshop::actions_command ( registry, at, "edit_undo" ).fine, "after which nothing is left to undo" );
+	workshop::actions_command ( registry, at, "edit_redo" );
+	report.expect ( workshop::dock_same ( layout, moved ) && workshop::actions_command ( registry, at, "edit_redo" ).fine && workshop::dock_same ( layout, closed ), "redo does both again in order" );
+
+	doc.at = 1;
+	report.expect ( !workshop::retracing_undoes ( &past, &doc ), "a scene edit made after the panels moved is undone before them" );
+	doc.at = 0;
+	report.expect ( workshop::retracing_undoes ( &past, &doc ), "and the panels come next" );
+
+	workshop::action_result reset = workshop::actions_command ( registry, at, "layout_reset" );
+
+	report.expect ( reset.fine && workshop::dock_same ( layout, first ), "layout_reset puts every panel back where it started" );
+	report.expect ( workshop::actions_command ( registry, at, "edit_undo" ).fine && workshop::dock_same ( layout, closed ), "and undo takes the reset back" );
+	report.expect ( workshop::actions_find ( registry, "layout_reset" )->menu == "Window/Reset layout", "from the Window menu" );
+
+}
+
 void tests::arranging_tests ( suite& into ) {
 
 	into.add ( "arranging_moves_shows_and_closes_views", arranging_moves_shows_and_closes_views );
 	into.add ( "arranging_saves_and_uses_workspaces", arranging_saves_and_uses_workspaces );
 	into.add ( "arranging_zooms_the_interface", arranging_zooms_the_interface );
+	into.add ( "arranging_undoes_and_resets_the_panels", arranging_undoes_and_resets_the_panels );
 
 }

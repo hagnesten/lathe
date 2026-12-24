@@ -820,6 +820,15 @@ void tests::shell_docks_views_by_dragging_tabs ( check& report ) {
 
 	report.expect ( game_place.box.width == DOCK_NEW_SIZE + 100.0f, "and the view takes the new width" );
 
+	workshop::shell_act ( made, "edit_undo" );
+	report.expect ( made.layout.parts [ split ].size == DOCK_NEW_SIZE && docking_group_of ( made.layout, workshop::dock_view::GAME ) != docking_group_of ( made.layout, workshop::dock_view::SCENE ), "undo takes the whole drag back in one step" );
+	workshop::shell_act ( made, "edit_undo" );
+	report.expect ( docking_group_of ( made.layout, workshop::dock_view::GAME ) == docking_group_of ( made.layout, workshop::dock_view::SCENE ), "and then the move, tab and all" );
+	workshop::shell_act ( made, "edit_redo" );
+	workshop::shell_act ( made, "edit_redo" );
+	report.expect ( made.layout.parts [ split ].size == DOCK_NEW_SIZE + 100.0f, "redo brings both back" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
 	shell_click ( made, gui::node_kind::TAB, "Console" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && made.dragging.view == DOCK_NONE && made.layout.parts [ scene_group ].views.count ( ) == 3, "a click on a tab without moving shows it and docks nothing" );
