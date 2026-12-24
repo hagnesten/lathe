@@ -216,12 +216,13 @@ bool workshop::selecting_nudge ( action_context& at, const action_values& given,
 		const double starts [ 3 ] = { local.position.x, local.position.y, local.position.z };
 		const float moves [ 3 ] = { inner.x, inner.y, inner.z };
 		const float sizes [ 3 ] = { parent.scale.x, parent.scale.y, parent.scale.z };
+		bool flat = world::world_has ( in, one, in.types.position_2d );
 		stock::writer line;
 
-		for ( int32_t a = 0; a < 3; a++ )
+		for ( int32_t a = 0; a < ( flat ? 2 : 3 ); a++ )
 			line.add ( a > 0 ? " " : "" ).fixed ( starts [ a ] + static_cast < double > ( sizes [ a ] != 0.0f ? moves [ a ] / sizes [ a ] : moves [ a ] ), 3 );
 
-		if ( !resting_set ( at, id, "position.value", line.get ( ), said ) )
+		if ( !resting_set ( at, id, flat ? "position_2d.value" : "position.value", line.get ( ), said ) )
 			return false;
 
 		moved++;

@@ -39,11 +39,17 @@ void workshop::placing_register ( action_registry& registry ) {
 
 bool workshop::placing_at ( action_context& at, uint64_t id, const char* x, const char* y, const char* z ) {
 
+	const world::world& in = *at.doc->in;
+	world::entity one = world::scenes_find ( in, id );
+	bool flat = one.valid ( ) && world::world_has ( in, one, in.types.position_2d );
 	stock::writer place;
 
-	place.add ( x && x [ 0 ] ? x : "0" ).letter ( ' ' ).add ( y && y [ 0 ] ? y : "0" ).letter ( ' ' ).add ( z && z [ 0 ] ? z : "0" );
+	place.add ( x && x [ 0 ] ? x : "0" ).letter ( ' ' ).add ( y && y [ 0 ] ? y : "0" );
 
-	return journal_set ( *at.doc, id, "position.value", place.get ( ) );
+	if ( !flat )
+		place.letter ( ' ' ).add ( z && z [ 0 ] ? z : "0" );
+
+	return journal_set ( *at.doc, id, flat ? "position_2d.value" : "position.value", place.get ( ) );
 
 }
 

@@ -690,6 +690,25 @@ void tests::space_arrow_keys_nudge ( check& report ) {
 	workshop::shell_act ( made, "selection_nudge y=1" );
 	report.expect ( space_position ( bench.game, crate ).y == 2.0 && space_position ( bench.game, child ).y == 0.0, "a child chosen with its parent is not moved twice" );
 
+	uint64_t flat = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, flat, "position_2d.value", "1 2" );
+	made.selected = flat;
+	made.chosen.clear ( );
+	made.chosen.push ( flat );
+	workshop::shell_act ( made, "selection_nudge x=0.5 y=-1" );
+
+	world::entity moved = world::scenes_find ( bench.game, flat );
+
+	if ( !report.expect ( moved.valid ( ) && world::world_has ( bench.game, moved, bench.game.types.position_2d ), "a 2D entity keeps its 2D position" ) )
+		return;
+
+	const double* value = reinterpret_cast < const double* > ( world::world_read ( bench.game, moved, bench.game.types.position_2d ) );
+
+	report.expect ( value [ 0 ] == 1.5, "it moves across" );
+	report.expect ( value [ 1 ] == 1.0, "and down" );
+	report.expect ( !world::world_has ( bench.game, moved, bench.game.types.position ), "and gains no 3D position" );
+
 }
 
 void tests::space_measures_between_points ( check& report ) {

@@ -170,10 +170,10 @@ void workshop::resting_changed ( const stock::list < part_value >& before, stock
 
 bool workshop::resting_channel ( const world::world& in, world::entity one, uint32_t target, const char* field, animation::clip_data& data, uint32_t& out ) {
 
-	const char* names [ 7 ] = { "position.value.x", "position.value.y", "scale.value.x", "scale.value.y", "rotation_2d.angle", "sprite_2d.color.w", "sprite_2d.frame" };
-	const uint32_t channels [ 7 ] = { CHANNELS_X, CHANNELS_Y, CHANNELS_SCALE_X, CHANNELS_SCALE_Y, CHANNELS_ANGLE, CHANNELS_ALPHA, CHANNELS_FRAME };
+	const char* names [ 9 ] = { "position.value.x", "position.value.y", "position_2d.value.x", "position_2d.value.y", "scale.value.x", "scale.value.y", "rotation_2d.angle", "sprite_2d.color.w", "sprite_2d.frame" };
+	const uint32_t channels [ 9 ] = { CHANNELS_X, CHANNELS_Y, CHANNELS_X, CHANNELS_Y, CHANNELS_SCALE_X, CHANNELS_SCALE_Y, CHANNELS_ANGLE, CHANNELS_ALPHA, CHANNELS_FRAME };
 
-	for ( int32_t i = 0; i < 7; i++ ) {
+	for ( int32_t i = 0; i < 9; i++ ) {
 
 		if ( !stock::equal ( field, names [ i ] ) || ( resting_solid ( in, one ) && animation::clips_track_find ( data, target, channels [ i ] ) < 0 ) )
 			continue;
