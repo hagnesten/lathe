@@ -38,9 +38,19 @@ namespace gui {
 
 	};
 
+	struct theme_paint {
+
+		uint32_t colors [ 2 ] [ STYLE_COLORS ] = { };
+
+		bool operator == ( const theme_paint& other ) const = default;
+
+	};
+
 	theme style_dark ( );
 
 	theme style_light ( );
+
+	theme style_painted ( const theme_paint& paint, bool dark );
 
 	theme style_game ( );
 

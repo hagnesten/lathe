@@ -20,6 +20,8 @@ namespace tests {
 
 	void handling_changes_code_colors ( check& report );
 
+	void handling_changes_editor_colors ( check& report );
+
 	void handling_press ( workshop::shell& made, float x, float y, bool right, bool middle );
 
 	void handling_tests ( suite& into );

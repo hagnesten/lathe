@@ -18,6 +18,7 @@ namespace program {
 		int32_t hdr = 0;
 		int32_t code_editor = 0;
 		workshop::code_look code_paint;
+		gui::theme_paint editor_paint;
 
 		bool operator== ( const preference_values& other ) const;
 

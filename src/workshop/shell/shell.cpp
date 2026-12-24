@@ -145,6 +145,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.check_off = &made.check_off;
 	at.code_editor = &made.code_editor;
 	at.code_paint = &made.code_paint;
+	at.editor_paint = &made.editor_paint;
 	at.settings_page = &made.settings_page;
 	at.hiding = &made.hiding;
 	at.measure = &made.scene.measure;
@@ -895,11 +896,12 @@ void workshop::shell_theme_apply ( shell& made ) {
 
 	bool dark = made.theme_mode == ARRANGING_THEME_DARK || ( made.theme_mode == ARRANGING_THEME_SYSTEM && !made.system_light );
 
-	if ( dark == made.dark )
+	if ( dark == made.dark && made.editor_paint == made.editor_painted )
 		return;
 
 	made.dark = dark;
-	made.look = dark ? gui::style_dark ( ) : gui::style_light ( );
+	made.editor_painted = made.editor_paint;
+	made.look = gui::style_painted ( made.editor_paint, dark );
 
 }
 

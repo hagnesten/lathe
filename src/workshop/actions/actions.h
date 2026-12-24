@@ -22,6 +22,7 @@
 #include "content/intake/intake.h"
 #include "content/vaulting/vaulting.h"
 #include "gui/nodes/nodes.h"
+#include "gui/style/style.h"
 #include "films/making/making.h"
 
 #define ACTION_NEEDS_DOCUMENT 0x01u
@@ -213,6 +214,7 @@ namespace workshop {
 		bool* check_off = nullptr;
 		int32_t* code_editor = nullptr;
 		code_look* code_paint = nullptr;
+		gui::theme_paint* editor_paint = nullptr;
 		int32_t* settings_page = nullptr;
 		scene_opener opener = nullptr;
 		void* opener_given = nullptr;

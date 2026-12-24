@@ -838,6 +838,8 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Editor | Check code while typing ([above](#the-error-list-and-output)) | `code_checking checking=off` |
 | Editor | Code editor: automatic, Visual Studio or VS Code ([above](#code-in-visual-studio)) | `code_editor_use editor=vscode` |
 | Editor | Programs that models, pictures and sounds are edited in ([importing.md](importing.md#editing-a-file-in-another-program)) | `program_set kind=models path=C:/tools/Kiln.exe` |
+| Editor | Color of each part of the window, for the theme in use; what is selected takes a softer shade of the accent | `editor_color part=accent color=#3B80F4 theme=dark` |
+| Editor | Back to Lathe's colors in both themes | `editor_colors_reset` |
 | Code | Size of the code's text, 8 to 32 pixels | `code_text_size size=15` |
 | Code | Set of colors: Lathe, Harbor, Ember or Quiet, each for the dark and the light theme | `code_colors_use set=harbor` |
 | Code | Color of each kind of word, for the theme in use | `code_color kind=comment color=#677182 theme=dark` |

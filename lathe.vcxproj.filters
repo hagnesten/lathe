@@ -6619,6 +6619,9 @@
     <Filter Include="src\workshop\listing">
       <UniqueIdentifier>{19CC15F5-FFB3-9862-12FA-550EAFA2B87C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\livery">
+      <UniqueIdentifier>{DE250B03-260B-D5B2-9690-4446AA09041C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\logbook">
       <UniqueIdentifier>{5A5AC71E-A20F-F404-D053-43A171568EE2}</UniqueIdentifier>
     </Filter>
@@ -7014,6 +7017,9 @@
     </Filter>
     <Filter Include="src\workshop\views\leftovers">
       <UniqueIdentifier>{8DCFBAEE-3CE0-60BF-5FE5-AC7158D41D0B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\livery">
+      <UniqueIdentifier>{E8A92D58-8E96-50B5-2954-DB62CEB0AE0E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\log">
       <UniqueIdentifier>{629846FD-C4AF-9797-267C-755512E0332F}</UniqueIdentifier>
@@ -13296,6 +13302,9 @@
     <ClCompile Include="src\workshop\listing\listing.cpp">
       <Filter>src\workshop\listing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\livery\livery.cpp">
+      <Filter>src\workshop\livery</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\logbook\logbook.cpp">
       <Filter>src\workshop\logbook</Filter>
     </ClCompile>
@@ -13682,6 +13691,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\leftovers\leftovers.cpp">
       <Filter>src\workshop\views\leftovers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\livery\livery.cpp">
+      <Filter>src\workshop\views\livery</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\log\log.cpp">
       <Filter>src\workshop\views\log</Filter>
@@ -20162,6 +20174,9 @@
     <ClInclude Include="src\workshop\listing\listing.h">
       <Filter>src\workshop\listing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\livery\livery.h">
+      <Filter>src\workshop\livery</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\logbook\logbook.h">
       <Filter>src\workshop\logbook</Filter>
     </ClInclude>
@@ -20551,6 +20566,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\leftovers\leftovers.h">
       <Filter>src\workshop\views\leftovers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\livery\livery.h">
+      <Filter>src\workshop\views\livery</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\log\log.h">
       <Filter>src\workshop\views\log</Filter>

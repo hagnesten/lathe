@@ -2012,6 +2012,7 @@
     <ClCompile Include="src\workshop\levels\levels.cpp" />
     <ClCompile Include="src\workshop\linking\linking.cpp" />
     <ClCompile Include="src\workshop\listing\listing.cpp" />
+    <ClCompile Include="src\workshop\livery\livery.cpp" />
     <ClCompile Include="src\workshop\logbook\logbook.cpp" />
     <ClCompile Include="src\workshop\looking\looking.cpp" />
     <ClCompile Include="src\workshop\machining\machining.cpp" />
@@ -2141,6 +2142,7 @@
     <ClCompile Include="src\workshop\views\layers\layers.cpp" />
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp" />
     <ClCompile Include="src\workshop\views\leftovers\leftovers.cpp" />
+    <ClCompile Include="src\workshop\views\livery\livery.cpp" />
     <ClCompile Include="src\workshop\views\log\log.cpp" />
     <ClCompile Include="src\workshop\views\machine\machine.cpp" />
     <ClCompile Include="src\workshop\views\masks\masks.cpp" />
@@ -4302,6 +4304,7 @@
     <ClInclude Include="src\workshop\levels\levels.h" />
     <ClInclude Include="src\workshop\linking\linking.h" />
     <ClInclude Include="src\workshop\listing\listing.h" />
+    <ClInclude Include="src\workshop\livery\livery.h" />
     <ClInclude Include="src\workshop\logbook\logbook.h" />
     <ClInclude Include="src\workshop\looking\looking.h" />
     <ClInclude Include="src\workshop\machining\machining.h" />
@@ -4432,6 +4435,7 @@
     <ClInclude Include="src\workshop\views\layers\layers.h" />
     <ClInclude Include="src\workshop\views\leaving\leaving.h" />
     <ClInclude Include="src\workshop\views\leftovers\leftovers.h" />
+    <ClInclude Include="src\workshop\views\livery\livery.h" />
     <ClInclude Include="src\workshop\views\log\log.h" />
     <ClInclude Include="src\workshop\views\machine\machine.h" />
     <ClInclude Include="src\workshop\views\masks\masks.h" />

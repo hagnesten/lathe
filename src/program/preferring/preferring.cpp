@@ -7,11 +7,12 @@
 #include "workshop/display/display.h"
 #include "workshop/editors/editors.h"
 #include "workshop/inking/inking.h"
+#include "workshop/livery/livery.h"
 #include "workshop/pacing/pacing.h"
 
 bool program::preference_values::operator== ( const preference_values& other ) const {
 
-	return theme == other.theme && stats == other.stats && frame_cap == other.frame_cap && check_off == other.check_off && hdr == other.hdr && code_editor == other.code_editor && code_paint == other.code_paint;
+	return theme == other.theme && stats == other.stats && frame_cap == other.frame_cap && check_off == other.check_off && hdr == other.hdr && code_editor == other.code_editor && code_paint == other.code_paint && editor_paint == other.editor_paint;
 
 }
 
@@ -63,6 +64,17 @@ void program::preferring_read ( const stock::text& path, preference_values& out 
 
 			if ( tone >= 0 )
 				out.code_paint.colors [ dark ? 0 : 1 ] [ tone ] = 0xFF000000u | ( static_cast < uint32_t > ( value->integer ) & 0xFFFFFFu );
+
+		}
+
+		bool night = stock::lines_word_is ( read, line, 0, "editor_dark" );
+
+		if ( ( night || stock::lines_word_is ( read, line, 0, "editor_light" ) ) && value->kind == stock::lines_kind::NUMBER && value->whole && named ) {
+
+			int32_t part = workshop::livery_find ( stock::text ( stock::lines_letters ( read, named ) ).get ( ) );
+
+			if ( part >= 0 )
+				out.editor_paint.colors [ night ? 0 : 1 ] [ static_cast < int32_t > ( workshop::livery_tone ( part ) ) ] = 0xFF000000u | ( static_cast < uint32_t > ( value->integer ) & 0xFFFFFFu );
 
 		}
 
@@ -135,6 +147,20 @@ bool program::preferring_keep ( const stock::text& path, const preference_values
 
 	}
 
+	for ( int32_t at = 0; at < LIVERY_TONES * 2; at++ ) {
+
+		uint32_t color = values.editor_paint.colors [ at / LIVERY_TONES ] [ static_cast < int32_t > ( workshop::livery_tone ( at % LIVERY_TONES ) ) ];
+
+		if ( !color )
+			continue;
+
+		stock::lines_word ( lines, at < LIVERY_TONES ? "editor_dark" : "editor_light" );
+		stock::lines_integer ( lines, color & 0xFFFFFFu );
+		stock::lines_text ( lines, workshop::livery_name ( at % LIVERY_TONES ) );
+		stock::lines_end ( lines );
+
+	}
+
 	if ( !os::file_is_folder ( folder ) && os::folder_create ( folder ) != os::file_error::NONE )
 		return false;
 
@@ -153,6 +179,7 @@ program::preference_values program::preferring_of ( const workshop::shell& made 
 	values.hdr = made.hdr_range;
 	values.code_editor = made.code_editor;
 	values.code_paint = made.code_paint;
+	values.editor_paint = made.editor_paint;
 
 	return values;
 

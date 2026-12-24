@@ -1,4 +1,5 @@
 #include "workshop/views/inking/inking.h"
+#include "workshop/views/livery/livery.h"
 #include "workshop/views/settings/settings.h"
 #include "content/depot/courier/courier.h"
 #include "workshop/arranging/arranging.h"
@@ -213,6 +214,8 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 
 	for ( int32_t i = 0; i < MAKERS_KINDS; i++ )
 		views_settings_maker ( made, i, wanted );
+
+	views_livery ( made, wanted );
 
 	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;
 

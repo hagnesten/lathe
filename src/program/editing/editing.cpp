@@ -521,6 +521,7 @@ void program::editing_theme ( workshop::shell& made, const stock::list < stock::
 	made.check_off = kept.check_off;
 	made.code_editor = kept.code_editor;
 	made.code_paint = kept.code_paint;
+	made.editor_paint = kept.editor_paint;
 	made.hdr_range = kept.hdr;
 	made.system_light = !shot && os::appearance_light ( );
 	workshop::shell_theme_apply ( made );

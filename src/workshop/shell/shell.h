@@ -613,6 +613,8 @@ namespace workshop {
 		file_carry carrying;
 		finder_view finder;
 		code_look code_paint;
+		gui::theme_paint editor_paint;
+		gui::theme_paint editor_painted;
 		adding_view adding;
 		tabbing_view tabbing;
 		new_scene_view new_scene;

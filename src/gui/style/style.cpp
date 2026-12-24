@@ -58,6 +58,31 @@ gui::theme gui::style_game ( ) {
 
 }
 
+gui::theme gui::style_painted ( const theme_paint& paint, bool dark ) {
+
+	theme made = dark ? style_dark ( ) : style_light ( );
+	const int32_t accent = static_cast < int32_t > ( tone::ACCENT );
+	const int32_t soft = static_cast < int32_t > ( tone::ACCENT_SOFT );
+
+	for ( int32_t at = 0; at < STYLE_COLORS; at++ ) {
+
+		uint32_t color = paint.colors [ dark ? 0 : 1 ] [ at ];
+
+		if ( !color || at == soft )
+			continue;
+
+		for ( int32_t a = 0; a < 3; a++ )
+			made.colors [ at ] [ a ] = static_cast < float > ( ( color >> ( 16 - a * 8 ) ) & 0xFFu ) / 255.0f;
+
+	}
+
+	for ( int32_t a = 0; a < 3; a++ )
+		made.colors [ soft ] [ a ] = made.colors [ accent ] [ a ];
+
+	return made;
+
+}
+
 const float* gui::style_color ( const theme& look, tone which ) {
 
 	int32_t at = static_cast < int32_t > ( which );

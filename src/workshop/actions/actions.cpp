@@ -48,6 +48,7 @@
 #include "workshop/flattening/flattening.h"
 #include "workshop/editors/editors.h"
 #include "workshop/inking/inking.h"
+#include "workshop/livery/livery.h"
 #include "workshop/building/building.h"
 #include "workshop/hiding/hiding.h"
 #include "workshop/switching/switching.h"
@@ -980,6 +981,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	flattening_register ( registry );
 	editors_register ( registry );
 	inking_register ( registry );
+	livery_register ( registry );
 	building_register ( registry );
 	hiding_register ( registry );
 	switching_register ( registry );

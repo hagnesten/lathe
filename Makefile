@@ -2045,6 +2045,7 @@ SOURCES = \
 	src/workshop/levels/levels.cpp \
 	src/workshop/linking/linking.cpp \
 	src/workshop/listing/listing.cpp \
+	src/workshop/livery/livery.cpp \
 	src/workshop/logbook/logbook.cpp \
 	src/workshop/looking/looking.cpp \
 	src/workshop/machining/machining.cpp \
@@ -2174,6 +2175,7 @@ SOURCES = \
 	src/workshop/views/layers/layers.cpp \
 	src/workshop/views/leaving/leaving.cpp \
 	src/workshop/views/leftovers/leftovers.cpp \
+	src/workshop/views/livery/livery.cpp \
 	src/workshop/views/log/log.cpp \
 	src/workshop/views/machine/machine.cpp \
 	src/workshop/views/masks/masks.cpp \
@@ -4349,6 +4351,7 @@ HEADERS = \
 	src/workshop/levels/levels.h \
 	src/workshop/linking/linking.h \
 	src/workshop/listing/listing.h \
+	src/workshop/livery/livery.h \
 	src/workshop/logbook/logbook.h \
 	src/workshop/looking/looking.h \
 	src/workshop/machining/machining.h \
@@ -4479,6 +4482,7 @@ HEADERS = \
 	src/workshop/views/layers/layers.h \
 	src/workshop/views/leaving/leaving.h \
 	src/workshop/views/leftovers/leftovers.h \
+	src/workshop/views/livery/livery.h \
 	src/workshop/views/log/log.h \
 	src/workshop/views/machine/machine.h \
 	src/workshop/views/masks/masks.h \

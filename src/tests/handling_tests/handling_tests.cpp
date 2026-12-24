@@ -426,6 +426,49 @@ void tests::handling_changes_code_colors ( check& report ) {
 
 }
 
+void tests::handling_changes_editor_colors ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	stock::text root;
+
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
+	made.theme_mode = ARRANGING_THEME_DARK;
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( workshop::actions_command ( bench.registry, bench.at, "editor_color part=accent color=#FF8000 theme=dark" ).fine, "a part of the window can be given a color" );
+	shell_frame_at ( made, nullptr, false );
+
+	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* soft = gui::style_color ( made.look, gui::tone::ACCENT_SOFT );
+	const gui::theme own = gui::style_dark ( );
+
+	report.expect ( accent [ 0 ] == 1.0f && accent [ 2 ] == 0.0f, "the next frame is drawn with it" );
+	report.expect ( soft [ 0 ] == accent [ 0 ] && soft [ 2 ] == accent [ 2 ] && soft [ 3 ] == gui::style_color ( own, gui::tone::ACCENT_SOFT ) [ 3 ], "and what is selected takes a softer shade of it" );
+	made.theme_mode = ARRANGING_THEME_LIGHT;
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( gui::style_color ( made.look, gui::tone::ACCENT ) [ 0 ] == gui::style_color ( gui::style_light ( ), gui::tone::ACCENT ) [ 0 ], "the light theme keeps its own" );
+	report.expect ( !workshop::actions_command ( bench.registry, bench.at, "editor_color part=accent color=orange" ).fine, "words that are no color are refused" );
+
+	if ( report.expect ( os::folder_temp_make ( "lathe-livery", root ) == os::file_error::NONE, "a temporary folder is made" ) ) {
+
+		stock::text file = stock::path_join ( root, PREFERRING_FILE );
+		program::preference_values read;
+
+		program::preferring_keep ( file, program::preferring_of ( made ) );
+		program::preferring_read ( file, read );
+		report.expect ( read.editor_paint == made.editor_paint, "the colors are kept with the other settings" );
+		os::folder_remove_tree ( root );
+
+	}
+
+	workshop::actions_command ( bench.registry, bench.at, "editor_colors_reset" );
+	made.theme_mode = ARRANGING_THEME_DARK;
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( gui::style_color ( made.look, gui::tone::ACCENT ) [ 0 ] == gui::style_color ( own, gui::tone::ACCENT ) [ 0 ], "and one action brings Lathe's own back" );
+
+}
+
 void tests::handling_tests ( suite& into ) {
 
 	into.add ( "handling_makes_and_moves_files", handling_makes_and_moves_files );
@@ -436,5 +479,6 @@ void tests::handling_tests ( suite& into ) {
 	into.add ( "handling_goes_to_code", handling_goes_to_code );
 	into.add ( "handling_opens_the_code_menu", handling_opens_the_code_menu );
 	into.add ( "handling_changes_code_colors", handling_changes_code_colors );
+	into.add ( "handling_changes_editor_colors", handling_changes_editor_colors );
 
 }
