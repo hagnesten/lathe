@@ -253,6 +253,8 @@ Saving the file changes the scene a moment later: the code is read and compiled 
 
 ## Its own answer to light
 
+![A toy harbor in flat tones: every house, boat and rock has a lit side, a middle tone and a blue shadow with hard edges](../media/drawn.png)
+
 `shading "shaders/drawn.shade"` replaces how a surface gives light back, for a look drawn in two tones, velvet, or anything the fields above cannot give. The file has one function, which runs for the sun and for every lamp that reaches the pixel, and what it returns is added up:
 
 ```
@@ -376,6 +378,8 @@ For more than one line, point a `function` node at a `.shade` file and name the 
 @5 amount 0.4
 ```
 
+![A graph for weathered copper: noise goes through a quality node into a function from a file, and a formula mixes two colors by what it returns](../media/graph-nodes.png)
+
 ### The Material Graph view
 
 Window > Material Graph shows a graph beside a list of every node. Click a name in the list to add it. Drag from the dot of an output to an input to connect them; drag a wire off its input to move it, or let it go over nothing to take it out. Drag a node by its head, drag the ground to move the view and turn the wheel to zoom. The picked node's values are at the top of the list. A red border marks the node a mistake is in. The number of steps at the top is how many instructions the whole surface takes, light and shadows included, with loops counted once.
@@ -465,6 +469,8 @@ Double click a `.material` file in the Content view, or pick **New material** in
 **Use on selected** puts the material on the selected entity, and **New from this** makes a material that starts from the open one.
 
 **Starter**, at the end of the rows, makes a new material with a finished look to change: car paint, brushed metal, cloth, skin, glass, water, a screen, mossy stone, bricks, marble, lava, or a look drawn in two tones. Those that need a graph or code of their own get it beside them under the same name, and their colors and numbers are in the material's rows. A screen shows the material's `picture`. The patterns of water, stone, marble and lava stay where they are in the scene, so they are for things that stand still.
+
+![Twelve balls on two shelves, one for each starter: paint, metal, cloth, skin, glass and water above, a screen, stone, bricks, marble, lava and the drawn look below](../media/starters.png)
 
 | Action | What it does |
 | --- | --- |

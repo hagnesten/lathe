@@ -411,6 +411,8 @@ The hour follows the play clock, so it stops with it, and the same tick always h
 
 ### Clouds
 
+![Broken clouds with gray undersides over green islands, some in the sun and some in the clouds' shadow, with the clouds' fields in the Inspector](../media/clouds.png)
+
 Add a `cloud_3d` to any entity, or choose Entity, 3D object, clouds, and clouds with depth fill a layer of the sky. The sun lights them through one another and the sky lights them from around, so they have bright edges toward the sun, gray bottoms and red undersides at dusk. They need no picture. With several, the one with the smallest stable id is used.
 
 | Field | Default | Meaning |
@@ -451,9 +453,13 @@ Add a `fog_3d` to an entity, or choose Entity, 3D object, fog, and far things fa
 
 The thickness is added up along the whole way from the camera to each point, so a valley fills while the hills above stay clear. The sky and the background are covered the same way: fully at the horizon, and less the higher you look when `halves` is above 0. See-through materials, sprites in the scene and particles are covered at their own distance, and light that is added is only dimmed. Lights show in the fog with a `beam_3d`.
 
+![A street at night in thick fog with haze: the nearest lamps and windows are sharp, the ones farther down the street glow and lose their edges](../media/soft-fog.png)
+
 With `haze` above 0 the fog scatters what is seen through it: a street lamp far down the road gets a wide glow and a far roof loses its edge, by as much as the fog hides it, while things in front of the fog stay sharp and give none of their light away. How deep a pixel is comes from the solid things in it, so a particle or a pane in front of far fog softens with what is behind it. Flat cameras fade without softening.
 
 ### Light in fog
+
+![A workshop with sun falling through its windows in shafts, a cone of light under a hanging lamp and mist over a grate](../media/light-in-fog.png)
 
 Add a `beam_3d` to any entity, usually the fog's, and the sun and the lamps light the fog they shine through: shafts under a roof, a cone under a street lamp, a glow around a lantern. What casts a shadow cuts it out of the light. With several, the one with the smallest stable id is used.
 
@@ -591,6 +597,8 @@ Add a `lens_3d` to the camera's entity to give its picture the faults and the re
 The view always stays filled: corners stay corners with `wide`, and `bend` brings the middle nearer instead of leaving a dark edge. The lens works on the finished 3D picture, so the interface, 2D drawing and the editor's handles are not bent, and a ray sent through a pixel follows the straight view. An orthographic view has no `wide`.
 
 ### Lens flares
+
+![A pier at sunset: the sun and a lantern each throw a glow, a ring and a streak, with discs in a row across the picture](../media/flares.png)
 
 A `flare_3d` beside a `light_3d` draws what that light does inside a lens: a glow, a streak, a ring and a row of discs through the middle of the picture. Solid things in front of the light hide it bit by bit as they cross it. On a camera's entity it makes discs and a ring of everything bright in the picture instead, a window or a glowing sign as well as a lamp. The two may be used together.
 
@@ -774,6 +782,8 @@ float3 filter ( float3 color, filter_place at ) {
 }
 ```
 
+![A storeroom through that filter: the two guards behind crates show through them in red, the one in the open does not, and a line runs around a gold ring](../media/marked.png)
+
 Marked things are drawn once more when a filter reads marks, and not otherwise. See-through ones and particles are not found, and a mark belongs to its entity alone, not to its children.
 
 A saved file is used at once, and a mistake is named in the Console while the last working code goes on. A filter reads no other pictures and has no other values. Using `distance_at` draws the solid things of the view once more. The Scene view shows no filters.
@@ -781,6 +791,8 @@ A saved file is used at once, and a mistake is named in the Console while the la
 A filter can also be drawn as a [graph](materials.md#material-graphs) instead of written: `graph_new path=graphs/dusk.wires for=filter` makes one with a `filter` node, which says what the picture becomes, and shows it in the Material Graph view. Every node for numbers, shapes, vectors and patterns works in it, and the Filter group has the picture so far, the place on the screen, the distance ahead, marks and the component's picture. Name the `.wires` file in `file` like any other filter.
 
 ### A camera in a picture
+
+![A guard's desk with three screens, each showing what a camera elsewhere sees: a dock, a gate, and a store in green through a filter drawn as a graph](../media/monitors.png)
 
 A `camera_picture` beside a `camera_3d` draws what that camera sees into a picture instead of on the screen: a monitor, a scope, a rear mirror, a portrait of the player in a menu. Any picture field of a material shows it as `live:` and its name; `glow_picture "live:yard"` with a black `color` gives a lit screen.
 
@@ -857,6 +869,8 @@ Sky light comes from all around, so it hardly reaches into a corner, under a led
 Only the light of the sky darkens, never that of a lamp or the sun, which have shadows of their own.
 
 `bounce` puts light back where a crease loses the sky's: a sunlit red wall tints the floor beside it, and a glowing sign lights the wall it hangs on. Give it a `reach` of 2 to 4 meters. It takes the light from the camera's last picture, so it follows a change over a few frames, and each thing passes on what it got. A side that the camera does not see throws nothing. `strength 0` keeps the bounced light without the darkening.
+
+![A white wall and floor with a red screen, a green cabinet and a blue sign: the wall beside the screen turns pink, and the sign lights the shadow under it](../media/thrown-light.png)
 
 Shadow pictures miss what is smaller than their texels, so a pebble or a foot can seem to float. `contact` of a `light_3d` closes that gap: from each point the light would reach, it looks toward the light for that many meters, 0 to 10, and shades the point if something stands in the way. 0, the default, is off; 0.1 to 0.3 suits things seen up close. A thing is taken to be half of `contact` thick.
 
