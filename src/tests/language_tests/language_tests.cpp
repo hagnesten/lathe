@@ -2,6 +2,33 @@
 #include "tests/compile_link_tests/compile_link_tests.h"
 #include "tests/conformance_tests/conformance_tests.h"
 
+#define LANGUAGE_WALK R"(
+	int lives = 0, copies = 0, moves = 0;
+	struct part {
+		int id;
+		explicit part ( int n ) : id ( n ) { lives++; }
+		part ( const part& one ) : id ( one.id ) { lives++; copies++; }
+		part ( part&& one ) : id ( one.id ) { lives++; moves++; one.id = 0; }
+		part& operator= ( const part& one ) { id = one.id; copies++; return *this; }
+		part& operator= ( part&& one ) { id = one.id; moves++; one.id = 0; return *this; }
+		~part ( ) { lives--; }
+	};
+	struct walk {
+		part at;
+		explicit walk ( const int& n ) : at ( n ) { }
+		walk ( const walk& ) = default;
+		walk ( walk&& ) = default;
+		walk& operator= ( const walk& ) = default;
+		walk& operator= ( walk&& ) = default;
+		~walk ( ) = default;
+		int& operator* ( ) { return at.id; }
+		walk& operator++ ( ) { at.id--; return *this; }
+		bool operator!= ( const walk& other ) const { return at.id != other.at.id; }
+	};
+	walk begin ( walk from ) { return from; }
+	walk end ( walk ) { return walk ( 0 ); }
+)"
+
 void tests::language_runs ( const char* letters, const char* what, check& report ) {
 
 	back_program program;
@@ -1552,6 +1579,50 @@ void tests::noexcept_is_worked_out_once_per_function ( check& report ) {
 
 }
 
+void tests::ranges_that_are_iterators_end_once ( check& report ) {
+
+	language_runs ( LANGUAGE_WALK R"(
+		int failed ( ) {
+			int sum = 0;
+			for ( int one : walk ( 3 ) ) sum = sum * 10 + one;
+			if ( sum != 321 ) return 1;
+			return lives == 0 ? 0 : 2;
+		}
+	)", "[stmt.ranged] begin and end get copies of the range, which is destroyed once behind the loop", report );
+
+	language_runs ( LANGUAGE_WALK R"(
+		struct shown { part held; operator int ( ) const { return held.id; } };
+		struct turn { int at; shown operator* ( ) const { return shown { part ( at ) }; } turn& operator++ ( ) { at++; return *this; } };
+		shown operator!= ( turn one, part other ) { return shown { part ( one.at != other.id ) }; }
+		struct row { turn begin ( ) const { return turn { 1 }; } part end ( ) const { return part ( 4 ); } };
+		int failed ( ) {
+			int sum = 0;
+			for ( int one : row { } ) { sum = sum * 10 + one; if ( lives != 1 ) return 1; }
+			if ( sum != 123 || lives != 0 ) return 2;
+			for ( const shown& one : row { } ) { sum += one.held.id; if ( lives != 2 ) return 3; }
+			return sum == 129 && lives == 0 ? 0 : 4;
+		}
+	)", "[class.temporary] what a comparison and an element leave behind ends in the same turn of the loop", report );
+
+}
+
+void tests::defaulted_moves_hold_beside_a_destructor ( check& report ) {
+
+	language_runs ( LANGUAGE_WALK R"(
+		int failed ( ) {
+			walk first = begin ( walk ( 3 ) );
+			if ( copies != 0 || moves != 1 || first.at.id != 3 ) return 1;
+			walk second = static_cast < walk&& > ( first );
+			if ( copies != 0 || moves != 2 || first.at.id != 0 ) return 2;
+			first = static_cast < walk&& > ( second );
+			if ( copies != 0 || moves != 3 || first.at.id != 3 || second.at.id != 0 ) return 3;
+			second = first;
+			return copies == 1 && moves == 3 && first.at.id == 3 && second.at.id == 3 ? 0 : 4;
+		}
+	)", "[class.copy.ctor] a move written = default moves the members though the class declares its destructor, and a returned parameter is moved", report );
+
+}
+
 void tests::copies_are_worked_out_once_per_class ( check& report ) {
 
 	stock::writer letters;
@@ -1623,6 +1694,8 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "lambdas_outside_functions_are_one_each", lambdas_outside_functions_are_one_each );
 	into.add ( "concepts_are_worked_out_once_per_type", concepts_are_worked_out_once_per_type );
 	into.add ( "noexcept_is_worked_out_once_per_function", noexcept_is_worked_out_once_per_function );
+	into.add ( "ranges_that_are_iterators_end_once", ranges_that_are_iterators_end_once );
+	into.add ( "defaulted_moves_hold_beside_a_destructor", defaulted_moves_hold_beside_a_destructor );
 	into.add ( "copies_are_worked_out_once_per_class", copies_are_worked_out_once_per_class );
 
 }

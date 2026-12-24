@@ -286,9 +286,10 @@ code::operand code::possible_source ( translation& t, int32_t record_index, int3
 
 	} else {
 
-		int32_t other = assigning ? initialize_constructors ( t, t.records [ record_index ].type ) : scopes_head ( t, t.records [ record_index ].members, names_intern ( t.names, "operator=" ) );
+		own_kinds constructed = possible_declared ( t, record_index, initialize_constructors ( t, t.records [ record_index ].type ) );
+		own_kinds assigned = possible_declared ( t, record_index, scopes_head ( t, t.records [ record_index ].members, names_intern ( t.names, "operator=" ) ) );
 
-		copies = possible_declared ( t, record_index, other ).copies || cleanup_destructor ( t, record_index ) >= 0 || !possible_members ( t, record_index, given, assigning, place ).holds;
+		copies = !( assigning ? assigned : constructed ).moves && ( constructed.copies || assigned.copies || cleanup_destructor ( t, record_index ) >= 0 || !possible_members ( t, record_index, given, assigning, place ).holds );
 
 	}
 

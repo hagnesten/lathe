@@ -116,6 +116,10 @@ namespace tests {
 
 	void noexcept_is_worked_out_once_per_function ( check& report );
 
+	void ranges_that_are_iterators_end_once ( check& report );
+
+	void defaulted_moves_hold_beside_a_destructor ( check& report );
+
 	void copies_are_worked_out_once_per_class ( check& report );
 
 	void language_tests ( suite& into );
