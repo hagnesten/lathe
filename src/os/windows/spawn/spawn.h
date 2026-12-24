@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "os/windows/kernel/kernel.h"
+#include "os/windows/files/files.h"
 
 #if defined ( _WIN32 )
 
@@ -84,25 +85,6 @@ namespace os {
 
 	};
 
-	struct win32_spawn_overlapped {
-
-		uintptr_t internal;
-		uintptr_t internal_high;
-		uint32_t offset;
-		uint32_t offset_high;
-		void* event;
-
-	};
-
-	struct win32_spawn_completion {
-
-		uintptr_t key;
-		win32_spawn_overlapped* overlapped;
-		uintptr_t internal;
-		uint32_t bytes;
-
-	};
-
 	struct win32_spawn_basic_limits {
 
 		int64_t process_time;
@@ -148,7 +130,7 @@ namespace os {
 
 	struct spawn_pipe {
 
-		win32_spawn_overlapped overlapped = { };
+		win32_overlapped overlapped = { };
 		spawn_run* owner = nullptr;
 		void* handle = nullptr;
 		bool pending = false;
@@ -186,12 +168,6 @@ extern "C" {
 	__declspec ( dllimport ) int32_t __stdcall UpdateProcThreadAttribute ( void* list, uint32_t flags, uintptr_t attribute, void* value, size_t size, void* previous, size_t* returned );
 
 	__declspec ( dllimport ) void __stdcall DeleteProcThreadAttributeList ( void* list );
-
-	__declspec ( dllimport ) void* __stdcall CreateIoCompletionPort ( void* file, void* port, uintptr_t key, uint32_t threads );
-
-	__declspec ( dllimport ) int32_t __stdcall GetQueuedCompletionStatusEx ( void* port, os::win32_spawn_completion* entries, uint32_t count, uint32_t* removed, uint32_t milliseconds, int32_t alertable );
-
-	__declspec ( dllimport ) int32_t __stdcall CancelIoEx ( void* file, void* overlapped );
 
 	__declspec ( dllimport ) void* __stdcall CreateJobObjectW ( void* security, const wchar_t* name );
 

@@ -388,7 +388,7 @@ bool os::spawn_hub::pump ( int64_t nanoseconds ) {
 	if ( exit_due && ( span < 0 || span > 10000000 ) )
 		span = 10000000;
 
-	win32_spawn_completion entries [ SPAWN_BATCH ];
+	win32_overlapped_entry entries [ SPAWN_BATCH ];
 	uint32_t got = 0;
 
 	if ( !GetQueuedCompletionStatusEx ( port, entries, SPAWN_BATCH, &got, thread_wait_span ( span ), 0 ) )
@@ -404,11 +404,11 @@ bool os::spawn_hub::pump ( int64_t nanoseconds ) {
 
 		pipe.pending = false;
 
-		if ( pipe.which == 1 && entries [ i ].bytes > 0 )
-			run->output.add ( pipe.buffer, static_cast < int32_t > ( entries [ i ].bytes ) );
+		if ( pipe.which == 1 && entries [ i ].transferred > 0 )
+			run->output.add ( pipe.buffer, static_cast < int32_t > ( entries [ i ].transferred ) );
 
-		if ( pipe.which == 2 && entries [ i ].bytes > 0 )
-			run->error.add ( pipe.buffer, static_cast < int32_t > ( entries [ i ].bytes ) );
+		if ( pipe.which == 2 && entries [ i ].transferred > 0 )
+			run->error.add ( pipe.buffer, static_cast < int32_t > ( entries [ i ].transferred ) );
 
 		if ( pipe.which == 0 || entries [ i ].internal != 0 || !spawn_read ( pipe ) )
 			spawn_pipe_close ( pipe );
