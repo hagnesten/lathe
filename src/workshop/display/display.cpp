@@ -11,7 +11,6 @@ void workshop::display_register ( action_registry& registry ) {
 		.name = "display_hdr",
 		.title = "HDR",
 		.description = "Draws the editor's window in HDR on a display that has HDR turned on in Windows: hdr10 as 10-bit PQ in BT.2020, scrgb as 16-bit floating point linear light. The interface keeps the brightness Windows gives SDR content, and a display without HDR keeps plain 8-bit sRGB.",
-		.menu = "Window/HDR",
 		.keywords = "hdr high dynamic range hdr10 pq scrgb display monitor nits brightness",
 		.needs = ACTION_NEEDS_WINDOW,
 		.journaled = false,

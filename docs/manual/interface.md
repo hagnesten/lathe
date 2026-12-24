@@ -267,7 +267,7 @@ A key the current language lacks falls back to the project's language, and one n
 
 ![The Interface view: a game's options menu laid out for its 1280 by 720 window, its Resume button picked, with the list of widgets and the button's box, class, colors and state beside it](../media/interface-view.png)
 
-The Interface view (Window > Show view: Interface) lays the game's interface out for a screen size and scales the picture to fit the view. It draws the running game while one plays, and otherwise the open scene.
+The Interface view (Window > Interface) lays the game's interface out for a screen size and scales the picture to fit the view. It draws the running game while one plays, and otherwise the open scene.
 
 | Control | Does |
 | --- | --- |

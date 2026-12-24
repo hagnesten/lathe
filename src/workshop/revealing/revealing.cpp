@@ -36,7 +36,6 @@ void workshop::revealing_register ( action_registry& registry ) {
 			.title = "Show in the Scene view",
 			.shape = gui::glyph::EYE,
 			.description = "Draws the 3D Scene view as it is lit, or one part of how it is drawn: the light alone, a value of the materials, the facets of the meshes, which shadow ring or how many lamps reach each pixel, or the detail level of each model.",
-			.menu = "Window/Show in the Scene view",
 			.keywords = "debug draw mode view normals roughness albedo light complexity cascades lod",
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,

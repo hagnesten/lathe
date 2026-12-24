@@ -212,7 +212,7 @@ An event key in a clip sends an `animation_event_2d` when the animator's time pa
 
 ![The Animation view under the scene: a knight rigged from a Photoshop file, its Wave clip's keys per bone in the dopesheet and the forearm's angle in the curve view](../media/animation.png)
 
-Window and Show view Animation, or `view_show view=animation`, shows the Animation view (`src/workshop/views/animation`), a tab beside the Content view and the Console in the 2D workspace. It edits one clip at a time: the one `animation_edit` picked, under the entity whose `animator_2d` plays it.
+Window > Animation, or `view_show view=animation`, shows the Animation view (`src/workshop/views/animation`), a tab beside the Content view and the Console in the 2D workspace. It edits one clip at a time: the one `animation_edit` picked, under the entity whose `animator_2d` plays it.
 
 The bar holds, from the left: a list of the clips under the animated entity (or under the selected entity's), which runs `animation_edit`; New clip (a page), which runs `animation_clip_create` for the animated entity or the selected one; Play, Record and Key (a plus), which run `animation_play`, `animation_record` and `animation_key` on the selected entity; and the playhead's time with its frame and the clip's frames. While keys are picked it also offers Linear, Step and Bezier, which set their curves, and Delete keys; each is one step for every picked key. Curves (an S, at the right) shows the curve view through `animation_curves`. The rows scroll with the wheel when they do not fit.
 

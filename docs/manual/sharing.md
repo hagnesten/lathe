@@ -6,7 +6,7 @@ Several editors can work on one scene at the same time. One of them, the host, s
 
 ## Sharing and joining
 
-1. The host opens the Sharing view (Window > Show view: Sharing) and picks who can reach it: editors on this computer, anyone who can reach its address, or anyone through the project's [relay](networking.md#sharing-a-game-by-a-code). The view shows an invitation such as `KWPT-93XH/4TQ7-M2WD-R8NC` with a Copy button.
+1. The host opens the Sharing view (Window > Sharing) and picks who can reach it: editors on this computer, anyone who can reach its address, or anyone through the project's [relay](networking.md#sharing-a-game-by-a-code). The view shows an invitation such as `KWPT-93XH/4TQ7-M2WD-R8NC` with a Copy button.
 2. Everyone else opens the same project, puts the invitation in their Sharing view and picks Join.
 3. The host sees who asks and picks Let Edit, Let Watch or Refuse. Until then the guest gets nothing but the answer.
 
