@@ -268,6 +268,10 @@ void sell ( lathe::query < stall& > stalls, lathe::events < purchase > bought, l
 | `remove ( map, key )`, `clear ( map )` | Takes one entry out, or all of them |
 | `items ( map )`, `count ( map )` | The entries in order, each with a `key` and a `value` |
 
+![A stall's Prices in the Inspector: four entries, each with its item in a dropdown, its price in a field and a button that removes it](../media/map-field.png)
+
+The Inspector shows a map as one row per entry, with the key on the left and the value on the right.
+
 A key is a whole number, an enum, an entity or a file. A value is anything a list can hold. Text cannot be a key; use an enum, or the number of a row in a [data table](#data-tables). What `find` returned is good until the map changes. An entry whose entity is gone can no longer be found, and is not saved.
 
 A scene writes each entry as its own line, key first, `@4 game::stall.prices 1 12`. Two people who add different entries can merge their scenes; when both added the same key, the scene names the line instead of picking one.
