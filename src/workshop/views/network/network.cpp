@@ -9,6 +9,7 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/check/check.h"
 #include "gui/widgets/floating/floating.h"
+#include "gui/widgets/icon/icon.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/widgets/tab/tab.h"
 #include "gui/widgets/viewport/viewport.h"
@@ -157,7 +158,7 @@ void workshop::views_network_shots ( shell& made, bool narrow ) {
 		views_network_cell ( made, cells [ 2 ].get ( ), NETWORK_HIT_WIDTH, 1.0f, gui::tone::TEXT );
 		views_network_cell ( made, cells [ 3 ].get ( ), NETWORK_HIT_WIDTH, 1.0f, gui::tone::TEXT );
 		views_network_cell ( made, cells [ 4 ].get ( ), NETWORK_REWOUND_WIDTH, 0.0f, gui::tone::TEXT_DIM );
-		views_network_cell ( made, cells [ 5 ].get ( ), NETWORK_RESULT_WIDTH, 2.0f, rows [ i ].verdict.ruling == net::shot_ruling::AGREED || rows [ i ].verdict.ruling == net::shot_ruling::WAITING ? gui::tone::TEXT_DIM : gui::tone::WARNING );
+		views_network_result ( made, cells [ 5 ].get ( ), NETWORK_RESULT_WIDTH, 2.0f, rows [ i ].verdict.ruling == net::shot_ruling::WAITING, rows [ i ].verdict.ruling == net::shot_ruling::AGREED );
 		gui::end ( ui );
 
 		if ( started && hovered && !gui::nodes_over_block ( ui ) )
@@ -200,6 +201,8 @@ void workshop::views_network_head ( shell& made, const char* key, const char* ro
 	int32_t head = gui::row ( ui, key, made.look.space, made.look.space_small );
 
 	gui::align ( ui, head, gui::node_align::CENTER );
+	ui.nodes [ head ].fill = gui::tone::RAISED;
+	ui.nodes [ head ].radius = made.look.radius;
 	ui.nodes [ head ].want_height = made.look.control_height;
 
 	if ( before && gui::scroller_hidden ( *before ) > 0.0f ) {
@@ -211,7 +214,7 @@ void workshop::views_network_head ( shell& made, const char* key, const char* ro
 
 }
 
-void workshop::views_network_cell ( shell& made, const char* words, float width, float share, gui::tone ink ) {
+int32_t workshop::views_network_cell ( shell& made, const char* words, float width, float share, gui::tone ink ) {
 
 	gui::context& ui = made.ui;
 	int32_t at = gui::label ( ui, words, ink );
@@ -220,6 +223,17 @@ void workshop::views_network_cell ( shell& made, const char* words, float width,
 	gui::grow ( ui, at, share );
 	gui::keep_start ( ui, at );
 	gui::tip ( ui, at, words );
+
+	return at;
+
+}
+
+void workshop::views_network_result ( shell& made, const char* words, float width, float share, bool waiting, bool good ) {
+
+	gui::tone ink = waiting || good ? gui::tone::TEXT_DIM : gui::tone::WARNING;
+	int32_t at = views_network_cell ( made, words, width, share, ink );
+
+	gui::with_icon ( made.ui, at, waiting ? gui::glyph::BLANK : good ? gui::glyph::CHECK : gui::glyph::WARNING, ink );
 
 }
 

@@ -35,7 +35,7 @@ void workshop::views_events ( shell& made ) {
 		views_network_cell ( made, cells [ 0 ].get ( ), NETWORK_TICK_WIDTH, 0.0f, gui::tone::TEXT );
 		views_network_cell ( made, cells [ 1 ].get ( ), NETWORK_PLAYER_WIDTH, 0.0f, gui::tone::TEXT );
 		views_network_cell ( made, early_event ( made.network, rows [ i ] ).get ( ), EVENTS_NAME_WIDTH, 1.0f, gui::tone::TEXT );
-		views_network_cell ( made, cells [ 2 ].get ( ), EVENTS_NAME_WIDTH, 1.0f, ruling == net::guess_ruling::CONFIRMED || ruling == net::guess_ruling::WAITING ? gui::tone::TEXT_DIM : gui::tone::WARNING );
+		views_network_result ( made, cells [ 2 ].get ( ), EVENTS_NAME_WIDTH, 1.0f, ruling == net::guess_ruling::WAITING, ruling == net::guess_ruling::CONFIRMED );
 		views_network_cell ( made, cells [ 3 ].get ( ), NETWORK_REWOUND_WIDTH, 0.0f, gui::tone::TEXT_DIM );
 		gui::end ( ui );
 

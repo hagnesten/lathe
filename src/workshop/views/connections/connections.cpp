@@ -103,6 +103,8 @@ void workshop::views_connections_row ( shell& made, const char* key, const stock
 	int32_t row = gui::row ( ui, key, made.look.space, made.look.space_small );
 
 	gui::align ( ui, row, gui::node_align::CENTER );
+	ui.nodes [ row ].fill = ink == gui::tone::TEXT_DIM ? gui::tone::RAISED : gui::tone::NONE;
+	ui.nodes [ row ].radius = made.look.radius;
 	ui.nodes [ row ].want_height = made.look.control_height;
 
 	for ( int32_t i = 0; i < CONNECTIONS_CELLS; i++ )

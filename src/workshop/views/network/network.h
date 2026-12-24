@@ -24,7 +24,9 @@ namespace workshop {
 
 	void views_network_head ( shell& made, const char* key, const char* rows );
 
-	void views_network_cell ( shell& made, const char* words, float width, float share, gui::tone ink );
+	int32_t views_network_cell ( shell& made, const char* words, float width, float share, gui::tone ink );
+
+	void views_network_result ( shell& made, const char* words, float width, float share, bool waiting, bool good );
 
 	void views_network_picture ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 

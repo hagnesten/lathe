@@ -297,7 +297,7 @@ The client emits it while it predicts the shot, and its own systems hear it that
 - An event the server emits that the client did not guess arrives as usual, with `guess` 0.
 - A guess is right when every whole number, true or false, and entity in it matches. Numbers with a fraction may differ. When they do not match, the guess is wrong and the server's event arrives as its own.
 - An event another player would get is not guessed.
-- The Network view's Events page lists the newest 256 of each player with the server's answer and how long it took: confirmed, withdrawn, or sent by the server without having been guessed. `network_events count=20` lists them too.
+- The Network view's Events page lists the newest 256 of each player with the server's answer and how long it took: confirmed, withdrawn, or sent by the server without having been guessed. A check marks what was guessed right and a warning what was not, as on the Shots and Guesses pages. `network_events count=20` lists them too.
 - `cast_3d_seen_by` and `cast_parts_seen_by` on the client cast against the others where the player sees them, as the server will.
 - The `network` resource counts `guesses` and `wrong_guesses`.
 

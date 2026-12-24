@@ -58,7 +58,7 @@ void workshop::views_guesses ( shell& made, bool narrow ) {
 		views_network_cell ( made, cells [ 0 ].get ( ), NETWORK_TICK_WIDTH, 0.0f, gui::tone::TEXT );
 		views_network_cell ( made, cells [ 1 ].get ( ), NETWORK_PLAYER_WIDTH, 0.0f, gui::tone::TEXT );
 		views_network_cell ( made, cells [ 2 ].get ( ), GUESSES_FIELD_WIDTH, 1.0f, gui::tone::TEXT );
-		views_network_cell ( made, cells [ 3 ].get ( ), GUESSES_FIELD_WIDTH, 2.0f, one.ruling == net::trace_ruling::RIGHT ? gui::tone::TEXT_DIM : gui::tone::WARNING );
+		views_network_result ( made, cells [ 3 ].get ( ), GUESSES_FIELD_WIDTH, 2.0f, false, one.ruling == net::trace_ruling::RIGHT );
 		gui::end ( ui );
 
 		if ( started && hovered && !gui::nodes_over_block ( ui ) )
