@@ -108,6 +108,20 @@ int32_t workshop::views_settings_row ( shell& made, const char* key, const char*
 
 }
 
+void workshop::views_settings_head ( shell& made, const char* name ) {
+
+	gui::context& ui = made.ui;
+	int32_t row = gui::row ( ui, name, made.look.space, made.look.space_small );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	ui.nodes [ row ].fill = gui::tone::RAISED;
+	ui.nodes [ row ].radius = made.look.radius;
+	ui.nodes [ row ].want_height = made.look.control_height;
+	gui::label ( ui, name, gui::tone::TEXT );
+	gui::end ( ui );
+
+}
+
 void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
@@ -264,7 +278,7 @@ void workshop::views_settings_systems ( shell& made, const project& game, stock:
 	if ( known.systems.empty ( ) )
 		return;
 
-	gui::label ( ui, "Systems", gui::tone::TEXT );
+	views_settings_head ( made, "Systems" );
 	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;
 
 	gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Run a system once every few ticks, or turn it off. Kept in the project; used at once while playing." ), most ).get ( ), gui::tone::TEXT_DIM );
@@ -326,7 +340,7 @@ void workshop::views_settings_physics ( shell& made, stock::text& wanted ) {
 
 	}
 
-	gui::label ( ui, "Layers", gui::tone::TEXT );
+	views_settings_head ( made, "Layers" );
 
 	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;
 
@@ -436,7 +450,7 @@ void workshop::views_settings_checks ( shell& made, const project& game, stock::
 	for ( const char* one : shown )
 		levels.push ( stock::text ( one ) );
 
-	gui::label ( ui, "File checks", gui::tone::TEXT );
+	views_settings_head ( made, "File checks" );
 
 	for ( int32_t i = 0; i < CHECKING_RULES; i++ ) {
 
@@ -450,7 +464,7 @@ void workshop::views_settings_checks ( shell& made, const project& game, stock::
 		if ( gui::choice ( ui, one.title, shown [ static_cast < int32_t > ( game.checks.of [ i ] ) ], levels, picked ) && picked >= 0 && picked < CHECKING_LEVELS )
 			wanted = stock::writer ( ).add ( "project_set field=" CONFIGURING_CHECK ).add ( one.name ).add ( " value=" ).add ( content::checking_levels [ picked ] ).take ( );
 
-		ui.nodes [ at ].want_width = views_settings_control_width ( made );
+		gui::grow ( ui, at, 1.0f );
 		gui::end ( ui );
 
 	}
@@ -479,7 +493,7 @@ void workshop::views_settings_intros ( shell& made, const project& game, stock::
 
 	gui::context& ui = made.ui;
 
-	gui::label ( ui, "Intro films", gui::tone::TEXT );
+	views_settings_head ( made, "Intro films" );
 
 	for ( int32_t i = 0; i < game.intros.count ( ); i++ )
 		views_settings_intro ( made, game.intros [ i ], i, wanted );
@@ -612,7 +626,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	if ( gui::choice ( ui, "pictures", graphics::pack_care_names [ static_cast < int32_t > ( game.pictures ) ], options, care ) && care >= 0 && care < options.count ( ) )
 		wanted = stock::text ( stock::writer ( ).add ( "project_set field=pictures value=" ).add ( options [ care ] ).get ( ) );
 
-	ui.nodes [ at ].want_width = views_settings_control_width ( made );
+	gui::grow ( ui, at, 1.0f );
 	gui::end ( ui );
 
 	stock::writer rate;
@@ -675,7 +689,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	gui::end ( ui );
 	views_settings_text ( made, "keep row", "Keep assets", "Seconds a dropped asset stays loaded", stock::text ( keep.get ( ) ), "keep", false, wanted );
 	views_settings_intros ( made, game, wanted );
-	gui::label ( ui, "Shared files", gui::tone::TEXT );
+	views_settings_head ( made, "Shared files" );
 
 	stock::text answers = content::speaking_is ( game.cache ) ? content::courier_words ( game.cache ) : stock::text ( );
 
@@ -685,7 +699,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 		views_settings_word ( made, wanted );
 
 	views_settings_text ( made, "vault row", "Vault", "A folder that large files are kept in, outside version control", game.vault, "vault", true, wanted );
-	gui::label ( ui, "Network", gui::tone::TEXT );
+	views_settings_head ( made, "Network" );
 
 	for ( const net::rule_setting& one : net::rules_settings ) {
 

@@ -28,6 +28,8 @@ namespace workshop {
 
 	int32_t views_settings_row ( shell& made, const char* key, const char* name, const char* note );
 
+	void views_settings_head ( shell& made, const char* name );
+
 	void views_settings_editor ( shell& made, stock::text& wanted );
 
 	void views_settings_intros ( shell& made, const project& game, stock::text& wanted );
