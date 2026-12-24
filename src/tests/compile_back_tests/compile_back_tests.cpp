@@ -249,7 +249,7 @@ bool tests::back_build ( const char* letters, back_program& out, check& report, 
 
 void tests::back_release ( back_program& program ) {
 
-	code::memory_release ( program.image );
+	code::memory_unload ( program.image );
 	stock::destroy ( program.unit );
 	program.unit = nullptr;
 

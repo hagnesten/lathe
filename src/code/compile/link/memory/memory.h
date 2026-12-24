@@ -27,7 +27,7 @@ namespace code {
 
 	bool memory_load ( const ir_module& module, const generated_unit& code, const memory_external* externals, int32_t external_count, memory_image& out, stock::writer& why );
 
-	void memory_release ( memory_image& image );
+	void memory_unload ( memory_image& image );
 
 	void* memory_address ( const memory_image& image, const ir_module& module, const char* name );
 

@@ -177,7 +177,7 @@ bool code::memory_load ( const ir_module& module, const generated_unit& code, co
 			if ( out.addresses [ moved.symbol ] == 0 ) {
 
 				why.add ( "nothing provides " ).add ( module.symbols [ moved.symbol ].name );
-				memory_release ( out );
+				memory_unload ( out );
 
 				return false;
 
@@ -191,7 +191,7 @@ bool code::memory_load ( const ir_module& module, const generated_unit& code, co
 				if ( relative < 0 || relative > 2147483647ll ) {
 
 					why.add ( "a reference to " ).add ( module.symbols [ moved.symbol ].name ).add ( " is outside the image" );
-					memory_release ( out );
+					memory_unload ( out );
 
 					return false;
 
@@ -220,7 +220,7 @@ bool code::memory_load ( const ir_module& module, const generated_unit& code, co
 			if ( target == 0 ) {
 
 				why.add ( "nothing provides " ).add ( module.symbols [ moved.symbol ].name );
-				memory_release ( out );
+				memory_unload ( out );
 
 				return false;
 
@@ -233,7 +233,7 @@ bool code::memory_load ( const ir_module& module, const generated_unit& code, co
 			if ( distance < -2147483648ll || distance > 2147483647ll ) {
 
 				why.add ( "a reference to " ).add ( module.symbols [ moved.symbol ].name ).add ( " is too far for 32 bits" );
-				memory_release ( out );
+				memory_unload ( out );
 
 				return false;
 
@@ -250,7 +250,7 @@ bool code::memory_load ( const ir_module& module, const generated_unit& code, co
 	if ( !os::runnable_seal ( base, code_size ) ) {
 
 		why.add ( "cannot make the code runnable" );
-		memory_release ( out );
+		memory_unload ( out );
 
 		return false;
 
@@ -260,7 +260,7 @@ bool code::memory_load ( const ir_module& module, const generated_unit& code, co
 
 }
 
-void code::memory_release ( memory_image& image ) {
+void code::memory_unload ( memory_image& image ) {
 
 	if ( image.base )
 		os::runnable_give ( image.base, image.size );
