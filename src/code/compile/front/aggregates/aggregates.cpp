@@ -380,6 +380,32 @@ void code::aggregates_rest ( translation& t, const init_place& at, int32_t recor
 
 }
 
+bool code::aggregates_copy ( translation& t, const init_place& at, int32_t type, aggregate_source& from, int32_t place ) {
+
+	int32_t start = t.at;
+
+	if ( !read_mark ( t, "." ) && !aggregates_read ( t, from ) )
+		return false;
+
+	if ( from.next < from.values.count ( ) && aggregates_takes ( t, type, from.values [ from.next ] ) ) {
+
+		initialize_from ( t, at, type, from.values [ from.next ], place );
+		from.next++;
+
+		return true;
+
+	}
+
+	stock::writer message;
+
+	scopes_write_type ( t, type, message );
+	message.add ( " has no constructor for these values, and its fields cannot be set in braces: it has virtual functions, or bases or fields that are not public" );
+	read_problem ( t, start, message );
+
+	return false;
+
+}
+
 bool code::aggregates_record ( translation& t, const init_place& at, int32_t record_index, aggregate_source& from, bool braced, int32_t place ) {
 
 	const record made = t.records [ record_index ];
@@ -389,6 +415,9 @@ bool code::aggregates_record ( translation& t, const init_place& at, int32_t rec
 	int32_t count = 0;
 	int32_t depth = cleanup_depth ( t );
 	bool more = !( braced && read_mark ( t, "}" ) );
+
+	if ( more && !traits_aggregate ( t, record_index ) )
+		return aggregates_copy ( t, at, made.type, from, place );
 
 	if ( !plain ) {
 

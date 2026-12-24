@@ -34,6 +34,8 @@ namespace code {
 
 	void aggregates_rest ( translation& t, const init_place& at, int32_t record_index, int32_t bases, int32_t first, int32_t end, int32_t place );
 
+	bool aggregates_copy ( translation& t, const init_place& at, int32_t type, aggregate_source& from, int32_t place );
+
 	bool aggregates_record ( translation& t, const init_place& at, int32_t record_index, aggregate_source& from, bool braced, int32_t place );
 
 }

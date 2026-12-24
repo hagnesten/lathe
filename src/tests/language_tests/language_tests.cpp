@@ -1623,6 +1623,35 @@ void tests::defaulted_moves_hold_beside_a_destructor ( check& report ) {
 
 }
 
+void tests::braces_fill_only_open_classes ( check& report ) {
+
+	const char* why = " has no constructor for these values, and its fields cannot be set in braces: it has virtual functions, or bases or fields that are not public";
+
+	conform_refused ( "struct a { int n; virtual int f ( ) { return n; } };\nint g ( ) {\n\ta one { 8 };\n\treturn one.n;\n}\n", stock::writer ( ).add ( "a" ).add ( why ).get ( ), 3, 10, report );
+	conform_refused ( "class a { int n; };\nint g ( ) {\n\ta one { 8 };\n\treturn 0;\n}\n", stock::writer ( ).add ( "a" ).add ( why ).get ( ), 3, 10, report );
+	conform_refused ( "struct b { int n; };\nstruct a : private b { int m; };\nint g ( ) {\n\ta one = { 8, 9 };\n\treturn one.m;\n}\n", stock::writer ( ).add ( "a" ).add ( why ).get ( ), 4, 12, report );
+
+	language_runs ( R"(
+		struct seen { int n = 4; virtual int f ( ) { return n; } };
+		class shut { int n = 5; public: int f ( ) const { return n; } };
+		struct more : seen { };
+		struct holds { shut one; seen two; int after; };
+		struct gives { operator shut ( ) const { return shut ( ); } };
+		int failed ( ) {
+			seen a { };
+			seen b { a };
+			more c { };
+			seen d { c };
+			shut e { shut { } };
+			gives from;
+			holds all { e, b, 7 };
+			shut g { from };
+			return a.f ( ) + b.f ( ) + d.f ( ) + e.f ( ) + all.one.f ( ) + all.two.f ( ) + all.after + g.f ( ) == 38 ? 0 : 1;
+		}
+	)", "[dcl.init.aggr] a class that is no aggregate can still be cleared and copied in braces", report );
+
+}
+
 void tests::names_are_declared_once_in_a_block ( check& report ) {
 
 	conform_refused ( "int f ( ) {\n\tint a = 1;\n\tint a = 2;\n\treturn a;\n}\n", "a is declared twice in this block", 3, 6, report );
@@ -1727,6 +1756,7 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "noexcept_is_worked_out_once_per_function", noexcept_is_worked_out_once_per_function );
 	into.add ( "ranges_that_are_iterators_end_once", ranges_that_are_iterators_end_once );
 	into.add ( "defaulted_moves_hold_beside_a_destructor", defaulted_moves_hold_beside_a_destructor );
+	into.add ( "braces_fill_only_open_classes", braces_fill_only_open_classes );
 	into.add ( "names_are_declared_once_in_a_block", names_are_declared_once_in_a_block );
 	into.add ( "copies_are_worked_out_once_per_class", copies_are_worked_out_once_per_class );
 
