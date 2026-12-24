@@ -1,0 +1,140 @@
+#pragma once
+
+#include "basics.h"
+
+namespace lathe {
+
+	enum class ui_kind : int32_t {
+
+		END,
+		PANEL,
+		ROW,
+		COLUMN,
+		GRID,
+		SCROLLER,
+		SPACE,
+		LABEL,
+		BUTTON,
+		CHECK,
+		SLIDER,
+		FIELD,
+		PICTURE,
+		PROGRESS,
+		SCREEN,
+		CONTROL,
+		CONTROLS,
+		THUMB_STICK,
+		THUMB_BUTTON
+
+	};
+
+	enum class ui_verb : int32_t {
+
+		PUSH,
+		POP,
+		TOP,
+		BACK,
+		DEPTH,
+		RESET
+
+	};
+
+	enum class ui_property : int32_t {
+
+		SIZE,
+		GROW,
+		ALIGN,
+		GAP,
+		PADDING,
+		ANCHOR,
+		STRETCH,
+		BLEED,
+		ENABLED
+
+	};
+
+	enum class ui_anchor : int32_t {
+
+		TOP_LEFT,
+		TOP,
+		TOP_RIGHT,
+		LEFT,
+		CENTER,
+		RIGHT,
+		BOTTOM_LEFT,
+		BOTTOM,
+		BOTTOM_RIGHT
+
+	};
+
+	enum class ui_align : int32_t {
+
+		START,
+		CENTER,
+		END,
+		STRETCH
+
+	};
+
+	struct ui_item {
+
+		ui_kind kind = ui_kind::LABEL;
+		int32_t index = 0;
+		const char* key = nullptr;
+		const char* words = nullptr;
+		float value = 0.0f;
+		float least = 0.0f;
+		float most = 1.0f;
+		float width = 0.0f;
+		float height = 0.0f;
+		char* edit = nullptr;
+		int32_t edit_size = 0;
+
+	};
+
+	struct ui_argument {
+
+		double number = 0.0;
+		const char* words = nullptr;
+		bool whole = false;
+
+		ui_argument ( ) = default;
+
+		ui_argument ( int32_t value ) : number ( static_cast < double > ( value ) ), whole ( true ) {
+
+		}
+
+		ui_argument ( uint32_t value ) : number ( static_cast < double > ( value ) ), whole ( true ) {
+
+		}
+
+		ui_argument ( int64_t value ) : number ( static_cast < double > ( value ) ), whole ( true ) {
+
+		}
+
+		ui_argument ( float value ) : number ( static_cast < double > ( value ) ) {
+
+		}
+
+		ui_argument ( double value ) : number ( value ) {
+
+		}
+
+		ui_argument ( const char* value ) : words ( value ) {
+
+		}
+
+	};
+
+	struct ui_result {
+
+		bool clicked = false;
+		bool changed = false;
+		bool hovered = false;
+		bool pressed = false;
+		bool focused = false;
+		float value = 0.0f;
+
+	};
+
+}

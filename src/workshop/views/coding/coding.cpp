@@ -221,8 +221,16 @@ void workshop::views_coding_go ( shell& made, declared_kind wanted ) {
 	if ( made.at && made.at->game )
 		referencing_files ( stock::path_normalize ( project_path ( *made.at->game, made.at->game->module ) ), files );
 
-	if ( !made.code.index.header.empty ( ) )
-		files.push ( stock::path_normalize ( made.code.index.header ) );
+	if ( !made.code.index.header.empty ( ) ) {
+
+		stock::list < stock::text > headers;
+
+		referencing_files ( stock::path_normalize ( stock::path_parent ( made.code.index.header ) ), headers );
+
+		for ( const stock::text& one : headers )
+			files.push ( one );
+
+	}
 
 	declaring_find ( files, &made.code.docs, name, places );
 

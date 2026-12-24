@@ -2,6 +2,18 @@
 
 Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standard headers, so a module builds fast and keeps the same-bits promise.
 
+`lathe.h` only includes the files beside it, one for each topic. Each of them also works on its own.
+
+| Files | Hold |
+| --- | --- |
+| `basics.h`, `vectors.h`, `rotations.h`, `math.h` | Number types, limits, `entity`, vectors, quaternions and math functions |
+| `placement.h`, `graphics.h`, `sound.h`, `physics.h`, `animation.h`, `navigation.h`, `assets.h` | The components a scene is made of |
+| `input.h`, `network.h`, `saves.h`, `devices.h`, `ui.h`, `report.h` | The plain data that passes between a game and the engine |
+| `world.h` | Queries, commands and events |
+| `drawing.h`, `controls.h`, `sounds.h`, `rays.h`, `chance.h`, `interface.h` | What systems ask for to draw, read input, play sounds, cast rays, roll numbers and lay out screens |
+| `keeping.h`, `loading.h`, `storage.h`, `online.h`, `links.h`, `logging.h` | Tags and kept values, assets, saved games, matches, web requests and the console |
+| `registry.h`, `importing.h`, `engine.h` | How a module and the engine find each other |
+
 ## What it holds
 
 | Part | Is |
@@ -544,7 +556,7 @@ A module exports one function, `int32_t lathe_module ( lathe::registry* into )`.
 
 A component the engine provides is declared once:
 
-1. The struct, with its defaults, in `sdk/lathe/lathe.h` (or `src/world/layouts/own/own.h` when games do not see it). Where the compiler would leave a gap, name it with a `spare` member that starts at zero, so no byte holds what happened to be on the stack.
+1. The struct, with its defaults, in the file of its topic under `sdk/lathe` (or `src/world/layouts/own/own.h` when games do not see it). Where the compiler would leave a gap, name it with a `spare` member that starts at zero, so no byte holds what happened to be on the stack.
 2. One row for each member in its family's header under `src/world/layouts`, in the members' order: `ROWS_FIELD ( lathe::sound_3d, pitch, .least = 0.05, .most = 8.0, .tip = "Playback speed; 2 is an octave up" )`. After the member come only the marks it needs: `.names` for the choices of an enum, `.color`, `.asset`, `.replicate`, `.step` for the precision it is sent with, `.least` and `.most` for limits the engine keeps, `.tip` for the inspector, `.shown_for` for a field that matters only for some values of the first one (one bit a value), and `.spare` for a member that only fills space.
 3. An id in `type_registry` (`src/world/types/types.h`) and a line in `src/world/layouts/listing/listing.cpp`, at the end, since the order gives the types their ids.
 

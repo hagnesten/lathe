@@ -1,0 +1,456 @@
+#pragma once
+
+#include "basics.h"
+#include "input.h"
+#include "graphics.h"
+#include "ui.h"
+#include "registry.h"
+#include "engine.h"
+#include "math.h"
+#include "world.h"
+#include "controls.h"
+
+namespace lathe {
+
+	struct ui {
+
+		context* at = nullptr;
+
+		bool add ( const ui_item& item, ui_result* out = nullptr ) const {
+
+			ui_result ignored;
+
+			return at->calls->ui_add && at->calls->ui_add ( at, &item, out ? out : &ignored );
+
+		}
+
+		void open ( ui_kind kind, const char* key, int32_t index = 0, float width = 0.0f, float height = 0.0f ) const {
+
+			ui_item made;
+
+			made.kind = kind;
+			made.key = key;
+			made.index = index;
+			made.width = width;
+			made.height = height;
+			add ( made );
+
+		}
+
+		void panel ( const char* key, int32_t index = 0 ) const {
+
+			open ( ui_kind::PANEL, key, index );
+
+		}
+
+		void row ( const char* key, int32_t index = 0 ) const {
+
+			open ( ui_kind::ROW, key, index );
+
+		}
+
+		void column ( const char* key, int32_t index = 0 ) const {
+
+			open ( ui_kind::COLUMN, key, index );
+
+		}
+
+		void grid ( const char* key, float cell_width, float cell_height, int32_t index = 0 ) const {
+
+			open ( ui_kind::GRID, key, index, cell_width, cell_height );
+
+		}
+
+		void scroller ( const char* key, int32_t index = 0 ) const {
+
+			open ( ui_kind::SCROLLER, key, index );
+
+		}
+
+		void end ( ) const {
+
+			open ( ui_kind::END, nullptr );
+
+		}
+
+		void space ( float weight = 1.0f, int32_t index = 0 ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::SPACE;
+			made.key = "space";
+			made.index = index;
+			made.value = weight;
+			add ( made );
+
+		}
+
+		void label ( const char* words, int32_t index = 0, const char* key = nullptr ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::LABEL;
+			made.key = key;
+			made.words = words;
+			made.index = index;
+			add ( made );
+
+		}
+
+		bool button ( const char* words, int32_t index = 0, const char* key = nullptr ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::BUTTON;
+			made.key = key;
+			made.words = words;
+			made.index = index;
+
+			return add ( made, &got ) && got.clicked;
+
+		}
+
+		bool check ( const char* words, bool& value, int32_t index = 0, const char* key = nullptr ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::CHECK;
+			made.key = key;
+			made.words = words;
+			made.index = index;
+			made.value = value ? 1.0f : 0.0f;
+
+			if ( !add ( made, &got ) || !got.changed )
+				return false;
+
+			value = got.value != 0.0f;
+
+			return true;
+
+		}
+
+		bool slider ( const char* key, float& value, float least, float most, int32_t index = 0 ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::SLIDER;
+			made.key = key;
+			made.index = index;
+			made.value = value;
+			made.least = least;
+			made.most = most;
+
+			if ( !add ( made, &got ) || !got.changed )
+				return false;
+
+			value = got.value;
+
+			return true;
+
+		}
+
+		bool field ( const char* key, char* text, int32_t size, int32_t index = 0 ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::FIELD;
+			made.key = key;
+			made.index = index;
+			made.edit = text;
+			made.edit_size = size;
+
+			return add ( made, &got ) && got.changed;
+
+		}
+
+		void picture ( const char* path, float width, float height, int32_t index = 0 ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::PICTURE;
+			made.key = path;
+			made.words = path;
+			made.index = index;
+			made.width = width;
+			made.height = height;
+			add ( made );
+
+		}
+
+		void progress ( const char* key, float amount, int32_t index = 0 ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::PROGRESS;
+			made.key = key;
+			made.index = index;
+			made.value = amount;
+			add ( made );
+
+		}
+
+		bool control ( const char* action, bool pad = false, int32_t index = 0 ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::CONTROL;
+			made.key = action;
+			made.index = index;
+			made.value = pad ? 1.0f : 0.0f;
+
+			return add ( made, &got ) && got.value != 0.0f;
+
+		}
+
+		void controls ( const char* key = "controls" ) const {
+
+			open ( ui_kind::CONTROLS, key );
+
+		}
+
+		bool thumb_stick ( const char* action, float size = 0.0f, int32_t index = 0 ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::THUMB_STICK;
+			made.key = action;
+			made.index = index;
+			made.width = size;
+
+			return add ( made, &got ) && got.value != 0.0f;
+
+		}
+
+		bool thumb_button ( const char* action, const char* words, float size = 0.0f, int32_t index = 0 ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::THUMB_BUTTON;
+			made.key = action;
+			made.words = words;
+			made.index = index;
+			made.width = size;
+
+			return add ( made, &got ) && got.value != 0.0f;
+
+		}
+
+		void controls_reset ( const char* action = nullptr ) const {
+
+			stack ( ui_verb::RESET, action );
+
+		}
+
+		void set ( ui_property what, float a, float b = 0.0f, float c = 0.0f, float d = 0.0f ) const {
+
+			const float values [ 4 ] = { a, b, c, d };
+
+			if ( at->calls->ui_set )
+				at->calls->ui_set ( at, what, values, 4 );
+
+		}
+
+		void anchor ( ui_anchor where, float dx = 0.0f, float dy = 0.0f ) const {
+
+			int32_t place = static_cast < int32_t > ( where );
+
+			if ( place >= 0 && place < 9 )
+				set ( ui_property::ANCHOR, static_cast < float > ( place % 3 ) * 0.5f, static_cast < float > ( place / 3 ) * 0.5f, dx, dy );
+
+		}
+
+		void anchor_at ( float x, float y, float dx = 0.0f, float dy = 0.0f ) const {
+
+			set ( ui_property::ANCHOR, x, y, dx, dy );
+
+		}
+
+		void stretch ( bool across = true, bool down = false ) const {
+
+			set ( ui_property::STRETCH, across ? 1.0f : 0.0f, down ? 1.0f : 0.0f );
+
+		}
+
+		void bleed ( ) const {
+
+			set ( ui_property::BLEED, 1.0f );
+
+		}
+
+		void enabled ( bool on ) const {
+
+			set ( ui_property::ENABLED, on ? 1.0f : 0.0f );
+
+		}
+
+		bool style ( const char* name ) const {
+
+			return at->calls->ui_style && at->calls->ui_style ( at, name );
+
+		}
+
+		bool screen ( const char* name, int32_t index = 0 ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::SCREEN;
+			made.key = name;
+			made.index = index;
+
+			return add ( made );
+
+		}
+
+		int32_t stack ( ui_verb verb, const char* name = nullptr ) const {
+
+			return at->calls->ui_stack ? at->calls->ui_stack ( at, verb, name ) : 0;
+
+		}
+
+		void push ( const char* name ) const {
+
+			stack ( ui_verb::PUSH, name );
+
+		}
+
+		void pop ( ) const {
+
+			stack ( ui_verb::POP );
+
+		}
+
+		bool top ( const char* name ) const {
+
+			return stack ( ui_verb::TOP, name ) != 0;
+
+		}
+
+		bool back ( ) const {
+
+			return stack ( ui_verb::BACK ) != 0;
+
+		}
+
+		int32_t depth ( ) const {
+
+			return stack ( ui_verb::DEPTH );
+
+		}
+
+		const char* say_with ( const char* key, const ui_argument* given, int32_t given_count, bool counted, int64_t amount ) const {
+
+			return at->calls->ui_say ? at->calls->ui_say ( at, key, given, given_count, counted, amount ) : key;
+
+		}
+
+		const char* say ( const char* key ) const {
+
+			return say_with ( key, nullptr, 0, false, 0 );
+
+		}
+
+		const char* say ( const char* key, ui_argument a ) const {
+
+			const ui_argument given [ 1 ] = { a };
+
+			return say_with ( key, given, 1, false, 0 );
+
+		}
+
+		const char* say ( const char* key, ui_argument a, ui_argument b ) const {
+
+			const ui_argument given [ 2 ] = { a, b };
+
+			return say_with ( key, given, 2, false, 0 );
+
+		}
+
+		const char* say ( const char* key, ui_argument a, ui_argument b, ui_argument c ) const {
+
+			const ui_argument given [ 3 ] = { a, b, c };
+
+			return say_with ( key, given, 3, false, 0 );
+
+		}
+
+		const char* plural ( const char* key, int64_t amount ) const {
+
+			const ui_argument given [ 1 ] = { ui_argument ( amount ) };
+
+			return say_with ( key, given, 1, true, amount );
+
+		}
+
+		const char* plural ( const char* key, int64_t amount, ui_argument b ) const {
+
+			const ui_argument given [ 2 ] = { ui_argument ( amount ), b };
+
+			return say_with ( key, given, 2, true, amount );
+
+		}
+
+		const char* language ( const char* code = nullptr ) const {
+
+			return at->calls->ui_language ? at->calls->ui_language ( at, code ) : "";
+
+		}
+
+		void columns ( const char* key, int32_t count, float cell_height = 0.0f, int32_t index = 0 ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::GRID;
+			made.key = key;
+			made.index = index;
+			made.value = static_cast < float > ( count );
+			made.height = cell_height;
+			add ( made );
+
+		}
+
+		void size ( float width, float height ) const {
+
+			set ( ui_property::SIZE, width, height );
+
+		}
+
+		void grow ( float weight = 1.0f ) const {
+
+			set ( ui_property::GROW, weight );
+
+		}
+
+		void align ( ui_align how ) const {
+
+			set ( ui_property::ALIGN, static_cast < float > ( static_cast < int32_t > ( how ) ) );
+
+		}
+
+		void gap ( float amount ) const {
+
+			set ( ui_property::GAP, amount );
+
+		}
+
+		void padding ( float amount ) const {
+
+			set ( ui_property::PADDING, amount );
+
+		}
+
+		bool press ( const char* action ) const {
+
+			return at->calls->ui_press && at->calls->ui_press ( at, action );
+
+		}
+
+	};
+
+}

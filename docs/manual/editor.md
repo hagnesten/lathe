@@ -962,7 +962,7 @@ A right click in the text opens a menu with these, each beside its keys (`src/wo
 
 Caliper is the code editor's completion. Typing a name, a `.` or `->` after a variable, or `::` after a namespace or type opens it under the caret with the names that fit, best first: names that start with what was typed, then names that start with it in another case, then names whose letters come in order (`pj` finds `player_jump`). Each shows its kind and, for a function, its parameters. Up and Down pick, Tab or Enter put the name in, Esc closes it, and a click takes one. It shows eight at a time and scrolls with the pick.
 
-It knows the C++ keywords, everything `lathe/lathe.h` declares, and the structs, fields, enums, values and functions in the module's `.h` and `.cpp` files, read with the same reader reflection uses; after `.` it finds the variable's type a few hundred lines back and offers that type's fields. A name it does not know after `owner::` is offered from the file's own uses after the same `owner::`, and words already in the file are offered too. The names are read again after every save and every build.
+It knows the C++ keywords, everything the SDK declares, and the structs, fields, enums, values and functions in the module's `.h` and `.cpp` files, read with the same reader reflection uses; after `.` it finds the variable's type a few hundred lines back and offers that type's fields. A name it does not know after `owner::` is offered from the file's own uses after the same `owner::`, and words already in the file are offered too. The names are read again after every save and every build.
 
 ### The Error List and Output
 

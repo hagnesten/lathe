@@ -1,0 +1,31 @@
+#pragma once
+
+#include "basics.h"
+#include "input.h"
+
+namespace lathe {
+
+	enum class save_act : int32_t {
+
+		KEEP,
+		OPEN,
+		DROP,
+		RESTORE,
+		COUNT,
+		FIND,
+		LOOK
+
+	};
+
+	struct save_facts {
+
+		const char* slot = "";
+		const char* title = "";
+		const char* problem = "";
+		int64_t tick = 0;
+		int64_t written = 0;
+		int64_t size = 0;
+
+	};
+
+}

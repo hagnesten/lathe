@@ -2188,9 +2188,40 @@ SOURCES = \
 	src/world/world/world.cpp
 
 HEADERS = \
+	sdk/lathe/animation.h \
+	sdk/lathe/assets.h \
+	sdk/lathe/basics.h \
+	sdk/lathe/chance.h \
+	sdk/lathe/controls.h \
+	sdk/lathe/devices.h \
+	sdk/lathe/drawing.h \
+	sdk/lathe/engine.h \
+	sdk/lathe/graphics.h \
+	sdk/lathe/importing.h \
+	sdk/lathe/input.h \
+	sdk/lathe/interface.h \
+	sdk/lathe/keeping.h \
 	sdk/lathe/lathe.h \
+	sdk/lathe/links.h \
+	sdk/lathe/loading.h \
+	sdk/lathe/logging.h \
+	sdk/lathe/math.h \
+	sdk/lathe/navigation.h \
+	sdk/lathe/network.h \
+	sdk/lathe/online.h \
+	sdk/lathe/physics.h \
+	sdk/lathe/placement.h \
+	sdk/lathe/rays.h \
+	sdk/lathe/registry.h \
+	sdk/lathe/report.h \
 	sdk/lathe/rotations.h \
+	sdk/lathe/saves.h \
+	sdk/lathe/sound.h \
+	sdk/lathe/sounds.h \
+	sdk/lathe/storage.h \
+	sdk/lathe/ui.h \
 	sdk/lathe/vectors.h \
+	sdk/lathe/world.h \
 	src/animation/affine/affine.h \
 	src/animation/bones/bones.h \
 	src/animation/channels/channels.h \

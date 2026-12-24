@@ -20,7 +20,7 @@ void workshop::suggesting_build ( suggestion_index& into, const stock::text& hea
 	suggesting_keywords ( into );
 
 	if ( !header.empty ( ) )
-		suggesting_file ( into, header );
+		folders.push ( stock::path_parent ( header ) );
 
 	if ( !module.empty ( ) )
 		folders.push ( module );
