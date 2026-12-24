@@ -147,7 +147,7 @@ A file in a form of the game's own is brought in by a function in the game's cod
 
 ## Checks
 
-Pick **Checks** in the Output view and press the check mark beside it to look through every file of the game. It runs beside your work and lists what is wrong; a double click shows the file in the Content view. A second look opens only what changed.
+Pick **Checks** in the Output view and press the check mark beside it to look through every file of the game. It runs beside your work and lists each file with what is wrong and the check that found it; a double click shows the file in the Content view. A second look opens only what changed.
 
 | Check | Finds | At first |
 | --- | --- | --- |

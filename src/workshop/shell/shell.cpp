@@ -2360,6 +2360,7 @@ void workshop::shell_checked ( shell& made ) {
 
 	made.output_checks.clear ( );
 	made.output_flawed.clear ( );
+	made.output_found.clear ( );
 
 	for ( const content::check_finding& one : made.checks.found ) {
 
@@ -2367,6 +2368,7 @@ void workshop::shell_checked ( shell& made ) {
 
 		made.output_checks.push ( content::checking_line ( one, shown ) );
 		made.output_flawed.push ( shown );
+		made.output_found.push ( one );
 
 	}
 

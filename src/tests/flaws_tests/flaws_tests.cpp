@@ -155,10 +155,13 @@ void tests::flaws_show_in_the_output_and_settings ( check& report ) {
 	workshop::shell_show ( made, workshop::dock_view::OUTPUT );
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.output_checks.count ( ) > 0 && shell_node ( made, gui::node_kind::TEXT, "project/bench.scene names art/lost.png, which is not there" ), "the Output view lists what was found" );
+	report.expect ( made.output_checks.count ( ) > 0 && shell_node ( made, gui::node_kind::TEXT, "names art/lost.png, which is not there" ), "the Output view says what is wrong" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "project/bench.scene" ), "the Output view names the file" );
 
-	int32_t uneven = shell_audit_notes ( made, 1920.0f, 1080.0f, said ) + shell_audit_notes ( made, 1100.0f, 700.0f, said );
+	int32_t uneven = shell_audit_notes ( made, 1920.0f, 1080.0f, said );
 
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Missing files" ), "a wide Output view names the check" );
+	uneven += shell_audit_notes ( made, 1100.0f, 700.0f, said );
 	report.same ( uneven, 0, said.get ( ) );
 
 }

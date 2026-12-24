@@ -443,31 +443,35 @@ stock::text content::checking_said ( int32_t count ) {
 
 }
 
-stock::text content::checking_line ( const check_finding& one, const stock::text& shown ) {
+stock::text content::checking_words ( const check_finding& one ) {
 
 	stock::writer out;
-
-	out.add ( shown );
 
 	switch ( one.rule ) {
 
 		case check_rule::MISSING:
-			return out.add ( " names " ).add ( one.words ).add ( ", which is not there" ).take ( );
+			return out.add ( "names " ).add ( one.words ).add ( ", which is not there" ).take ( );
 
 		case check_rule::UNREADABLE:
-			return out.add ( " does not open: " ).add ( one.words ).take ( );
+			return out.add ( "does not open: " ).add ( one.words ).take ( );
 
 		case check_rule::LETTERS:
-			return out.add ( " names " ).add ( stock::path_name ( one.words ) ).add ( " with other capital letters than the file has" ).take ( );
+			return out.add ( "names " ).add ( stock::path_name ( one.words ) ).add ( " with other capital letters than the file has" ).take ( );
 
 		case check_rule::COPIES:
-			return out.add ( " holds the same as " ).add ( stock::path_name ( one.words ) ).take ( );
+			return out.add ( "holds the same as " ).add ( stock::path_name ( one.words ) ).take ( );
 
 		case check_rule::APART:
-			return out.add ( " uses " ).add ( one.words ).add ( ", which may not be there" ).take ( );
+			return out.add ( "uses " ).add ( one.words ).add ( ", which may not be there" ).take ( );
 
 	}
 
 	return out.take ( );
+
+}
+
+stock::text content::checking_line ( const check_finding& one, const stock::text& shown ) {
+
+	return stock::writer ( ).add ( shown ).letter ( ' ' ).add ( checking_words ( one ) ).take ( );
 
 }

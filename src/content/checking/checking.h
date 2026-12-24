@@ -138,6 +138,8 @@ namespace content {
 
 	stock::text checking_said ( int32_t count );
 
+	stock::text checking_words ( const check_finding& one );
+
 	stock::text checking_line ( const check_finding& one, const stock::text& shown );
 
 }

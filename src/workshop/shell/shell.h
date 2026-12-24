@@ -628,6 +628,7 @@ namespace workshop {
 		stock::list < stock::text > output_build;
 		stock::list < stock::text > output_checks;
 		stock::list < stock::text > output_flawed;
+		stock::list < content::check_finding > output_found;
 		references_view references;
 		code_view code;
 		leaving_view leaving;
