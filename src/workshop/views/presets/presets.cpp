@@ -1,8 +1,10 @@
 #include "workshop/views/presets/presets.h"
+#include "workshop/views/adding/adding.h"
 #include "workshop/naming/naming.h"
 #include "world/lines/lines.h"
 #include "world/scenes/scenes.h"
 #include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/icon/icon.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
@@ -182,6 +184,8 @@ void workshop::views_presets_row ( shell& made, const preset_file& file, const p
 	gui::align ( ui, row, gui::node_align::CENTER );
 	ui.nodes [ row ].radius = made.look.radius;
 	ui.nodes [ row ].fill = ui.nodes [ row ].hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
+	ui.nodes [ row ].want_height = made.look.control_height;
+	gui::icon ( ui, "kind", views_adding_glyph ( file.type ), ICON_SIZE, gui::tone::TEXT_DIM );
 
 	int32_t named = gui::label ( ui, one.name.get ( ), gui::tone::TEXT );
 
