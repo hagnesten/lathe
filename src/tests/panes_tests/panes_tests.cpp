@@ -737,6 +737,18 @@ void tests::order_view_says_why_systems_wait ( check& report ) {
 		commas += made.order.after [ tick ] [ last ] [ i ] == ',' ? 1 : 0;
 
 	report.expect ( made.order.after [ tick ].count ( ) == last + 1 && commas + 1 < made.order.rows [ tick ] [ last ].waits.count ( ), "a row names only what it waits for directly" );
+
+	int32_t engine = 0;
+	int32_t game = 0;
+
+	for ( const gui::node& one : made.ui.nodes ) {
+
+		engine += one.shape == gui::glyph::SETTINGS && one.ink == gui::tone::TEXT_DIM ? 1 : 0;
+		game += one.shape == gui::glyph::CODE && one.ink == gui::tone::ACCENT ? 1 : 0;
+
+	}
+
+	report.expect ( made.order.known.systems [ waits->system ].module < 0 && engine > 0 && !game, "a system of the engine is not marked as the game's" );
 	made.order.search = stock::text ( );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

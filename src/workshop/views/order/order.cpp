@@ -45,7 +45,7 @@ void workshop::views_order ( shell& made ) {
 	if ( gui::field_kept ( gui::text_field ( ui, "order search", sheet.search.get ( ), typed ) ) )
 		sheet.search = typed;
 
-	gui::field_hint ( ui, search, "Search systems" );
+	gui::field_hint ( ui, search, "Search" );
 	gui::with_icon ( ui, search, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
 	gui::grow ( ui, search, 1.0f );
 	gui::end ( ui );
@@ -242,7 +242,7 @@ void workshop::views_order_row ( shell& made, int32_t phase, int32_t at, int32_t
 	const world::system_record& system = sheet.known.systems [ one.system ];
 	const stock::text& name = system.name;
 	const stock::text& after = sheet.after [ phase ] [ at ];
-	bool own = system.module != 0;
+	bool own = system.module >= 0;
 	bool picked = sheet.picked == name;
 	int32_t row = gui::row ( ui, name.get ( ), made.look.space, made.look.space_small );
 	bool hovered = ui.nodes [ row ].hovered;
