@@ -13,11 +13,13 @@
     <UseMultiToolTask>true</UseMultiToolTask>
     <EnforceProcessCountAcrossBuilds>true</EnforceProcessCountAcrossBuilds>
     <lathe_group_size Condition="'$(lathe_group_size)'==''">24</lathe_group_size>
+    <BeforeFixupCLCompileOptions Condition="'$(EnableUnitySupport)'=='true' and '$(DesignTimeBuild)'!='true'">$(BeforeFixupCLCompileOptions);CreateUnityFiles</BeforeFixupCLCompileOptions>
     <IgnoreWarnCompileDuplicatedFilename Condition="'$(EnableUnitySupport)'=='true'">true</IgnoreWarnCompileDuplicatedFilename>
   </PropertyGroup>
 
   <ItemDefinitionGroup>
     <ClCompile>
+      <CompileAs>CompileAsCpp</CompileAs>
       <WarningLevel>Level3</WarningLevel>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
@@ -33,6 +35,8 @@
       <DebugInformationFormat>None</DebugInformationFormat>
       <DebugInformationFormat Condition="'$(lathe_symbols)'=='true'">ProgramDatabase</DebugInformationFormat>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile />
+      <PrecompiledHeaderOutputFile />
       <ObjectFileName Condition="'$(EnableUnitySupport)'!='true'">$(IntDir)%(RelativeDir)</ObjectFileName>
       <ObjectFileName Condition="'$(EnableUnitySupport)'=='true'">$(IntDir)grouped\</ObjectFileName>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
