@@ -2,6 +2,8 @@
 
 A film is a file of moving pictures, with sound or without. A `film` component plays one, and anything that shows a picture shows it: a sprite, an upright card, an interface picture.
 
+![A cinema scene in the Game view: a lighthouse film on the screen, with the Screen entity's film in the inspector](../media/film.png)
+
 ## Playing one
 
 Drop a film from the Content view on the scene. A double click only shows it in the File Viewer. `entity_create_film path=art/intro.film [space=2d|3d] [x= y= z=] [parent=@...]` does the same. The entity gets a `film` that plays the file and a sprite, or a card in 3D, whose picture is the same file.
@@ -50,6 +52,8 @@ An MP4 file should have its table of contents at the start, and a WebM file its 
 
 A shipped game can show films before it starts: a maker's name, a logo, a warning. Add them under **Intro films** in Settings > Project, with Browse or by typing the path. They play one after another in the middle of a black window, with their sound, and the game's first tick waits for the last one. Any key, button or click goes on to the next; untick the box beside a film to have it play to its end. **Play** under the list plays the scene with them, as `play_start intro=true` does.
 
+![The Project page of the settings at Intro films, with one film, Browse buttons and Play](../media/film-intro.png)
+
 | Command | Does |
 | --- | --- |
 | `intro_list` | Lists them in order |
@@ -61,6 +65,10 @@ The project file and the shipped `.game` file keep each as a line, `intro "art/l
 ## Making one
 
 `.film` is Lathe's own format. Each frame is packed by itself, so going to any place takes one frame's work, and it keeps what is clear in the picture. **Game > Convert to a film** or `film_convert path=shots/wave_0001.png` makes one in the background; the status bar says how far it is, and `film_stop` stops it. What stood under the name before stays until the new one is whole.
+
+![Three birds from one film with a clear background over a meadow, and the numbered pictures it was made from](../media/film-clear.png)
+
+The bird is 24 numbered PNG files made into one film, clear around the bird; each of the three sprites plays it from another time.
 
 | Argument | What it does |
 | --- | --- |
@@ -81,6 +89,8 @@ The project file and the shipped `.game` file keep each as a line, `intro "art/l
 ## Very large films
 
 A film made with `tiled=true` keeps, beside its full size, one of half that, a quarter and so on down to 256 pixels. While it plays, Lathe looks at how large the film is on the screen and which part of it is inside the view, and reads and unpacks only the tiles of that part, at the size that is needed. A film of 7680 by 4320 pixels on a wall that is 800 pixels wide on the screen costs what one of 960 by 540 does, and standing right in front of it costs the tiles in front of you. It takes about a third more room on the disk.
+
+![The File Viewer on a tiled film of 7680 by 4320 pixels](../media/film-tiled.png)
 
 Sprites and upright cards are looked at exactly; on other shapes the whole film is read, at the size of the view. Tiles just outside the view are read too, so slow moves stay sharp. After a fast one the new part is soft for a few frames until its tiles are there. At most 8192 pixels of a side are shown at once; larger films, up to 16384 a side, show their next smaller size from near by.
 

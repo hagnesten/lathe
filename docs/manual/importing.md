@@ -145,6 +145,10 @@ With [Kiln](https://github.com/hagnesten/kiln) picked for models, Edit opens the
 
 A file in a form of the game's own is brought in by a function in the game's code, and is then a picture, model, sound or data file like the ones below ([scripting.md](scripting.md#importers)).
 
+![Two houses in the Game view from .hut files, a kind the game's own code reads, one with its import settings in the inspector](../media/own-kind.png)
+
+The houses are text files of a few lines, `.hut`, that a function in the game's module turns into models.
+
 ## Checks
 
 Pick **Checks** in the Output view and press the check mark beside it to look through every file of the game. It runs beside your work and lists each file with what is wrong and the check that found it; a double click shows the file in the Content view. A second look opens only what changed.
@@ -158,6 +162,8 @@ Pick **Checks** in the Output view and press the check mark beside it to look th
 | Use of parts (`parts`) | A file outside a [part of the game](ship.md#parts) that uses one inside it, which a player may not have | Say so |
 
 Under File checks in the project's settings each is off, says so, or stops a ship. Shipping then looks at the files the game leads to first, and refuses with the list when one is wrong. The project file keeps what you changed as `check missing stop`. `content_check` gives the same list to scripts.
+
+![The Output view on Checks: a missing picture, a name with other capital letters and a picture that ends too early](../media/file-checks.png)
 
 ## JPEG
 
@@ -407,6 +413,8 @@ Importing a map file on its own brings the files it names with it when they lie 
 A MaterialX document, `.mtlx`, becomes materials: drop it on the editor or import it as any other file. A folder with the document's name gets a `.material` for each material in it, a [graph](materials.md#material-graphs) beside those that need one, and the pictures they use in `pictures`. The document itself stays where it was. When a whole folder is imported, the materials use the pictures that came with it.
 
 Surfaces of these kinds are read: `standard_surface`, `open_pbr_surface`, `gltf_pbr`, `UsdPreviewSurface` and `surface_unlit`. Numbers and colors, and pictures used just as they are, become the material's own fields. Everything else becomes nodes: tiled, turned and shifted pictures, math, blending, hue and saturation, ramps, checks, choices, and nodes the document or the files it includes make out of others. What can be worked out ahead is, so a chain of constants leaves no nodes behind.
+
+![A brick wall from a MaterialX document in the Material view, on a ball](../media/materialx.png)
 
 | In MaterialX | In Lathe |
 | --- | --- |

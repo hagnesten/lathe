@@ -23,6 +23,8 @@ After a ship it reports how long it took, the world hash after the 60 checking t
 
 Every ship made for a project leaves a record of its sizes in the game's folder, in `.lathe/ships`, which stays out of version control; the newest 64 are kept. The table under the report shows how long each step took and what every file takes, largest first: the files of the folder, and the files in the packs as they are packed, blocks they share with others counted for each. Pick another ship to compare with, and it shows only what changed, largest change first; the one before of the same kind, game or server, is picked at first. Search narrows it, and a double click on a packed file shows it in the Content view.
 
+![The Ship view comparing two ships: how long each step took and the files that changed](../media/ship-changes.png)
+
 | Command | Does |
 | --- | --- |
 | `ship_history` | Lists the ships, newest first, with their dates, times and sizes |
@@ -66,6 +68,8 @@ A game can ship in pieces: the levels of a second chapter, a language's voices, 
 - A server's folder has no parts. What it needs from them is in its own pack.
 
 A game can also get its parts from the web by itself. Put the files of the parts folder on any web server, take the folder out of what players download, and set **Parts from** in the Ship view to the address of the folder they are in (host "http://files.example.com/kite" in the project file). The shipped game then knows each pack's size and SHA-256 sum, and its code asks for a part when it is time ([scripting.md](scripting.md)). The pack comes in the background to the parts folder beside the game, or to the game's folder in the player's own settings when that one cannot be written to. A download that breaks off goes on from where it was, also after the game was closed; one that does not match its sum is thrown away. Over `https` nobody on the way can read a pack; over plain `http` they can, but a changed one is never used either way. Redirects are followed, never from `https` to `http`.
+
+![The Ship view with one part and the web folder players get it from](../media/parts-web.png)
 
 The Checks list warns when a file outside a part uses one inside it ([importing.md](importing.md#checks)).
 

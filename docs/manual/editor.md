@@ -160,6 +160,8 @@ A folder is named from the game's folder (`folder=module/rules`) or in full. Eit
 
 The File Viewer (`src/workshop/views/viewer`) shows one picture, film or font. A picture lies on a checkerboard where it is clear. The wheel zooms about the pointer and dragging moves the picture; **Fit** shows all of it and **1:1** puts one of its pixels on one of the screen. **R**, **G** and **B** show one channel alone. A film shows its first picture until **Play** is pressed, and has a bar of time to drag, **Loop** and its sound; it pauses while another view is in front of it or the game plays. A font is shown as a line of text in eight sizes from 12 to 112 pixels, with a field for other words. The line at the top has the size in pixels, a film's length, or the font's name and glyphs, then the size of the file and its place. A file that changes is read again by itself.
 
+![A film in the File Viewer, with its bar of time and Play](../media/file-viewer-film.png)
+
 To compare two, open one, pick the other in the Content view and press the button with the layers, or drag it onto the first. **Beside** shows them next to each other, **Slider** in one place with a line between them to drag. Both move and zoom together, at the same width whatever their sizes, so a small version of a picture can be held against the large one, or a screenshot against the drawing it was made from. Two films run at the same time, with the sound of the first. The second stays while you open other files in place of the first. Drawings and photos to work from can live in the game's folder: a picture nothing uses is not shipped.
 
 ![Two pictures side by side in the File Viewer, a tree and a bush, with their sizes and names below](../media/file-viewer-compare.png)
@@ -331,6 +333,8 @@ Searching for `is:unused` lists the pictures, models, sounds, fonts, maps, state
 ![The Content view searching for is:unused: a key, a star, a bush, a sign and a sound that nothing leads to](../media/unused-files.png)
 
 Under **Used by**, type part of a file's name and click it to use that file instead, in every scene, map, model, material and piece of code that names this one. A click on a missing name does the same for a file that was lost. It is one step to undo. Names inside binary files (`.glb`, `.fbx`) cannot be changed and are counted in the message; a model or material can only name files in its own folder or below.
+
+![The inspector of a picture used by a scene, with another file typed in to take its place](../media/replace-file.png)
 
 A name in code counts when it is in quotes, as a path or as the name of a sound in the `sounds` folder. A name the game puts together while it runs cannot be seen, so look before deleting an unused file.
 

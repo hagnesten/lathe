@@ -465,6 +465,8 @@ When the value changes, in the editor or from a script, every material that name
 
 Scanned and painted surfaces come as several pictures with one name: `wall_color.png`, `wall_normal.png`, `wall_rough.png`. Pick any of them in the Content view and press the material mark in the strip below, or run `material_gather path=art/wall_color.png`, and Lathe makes `wall.material` beside them. Given a folder it makes one for each surface in it. A material that is there already stays as it is.
 
+![A stone material made from three pictures that share a name, open in the Material view](../media/material-gather.png)
+
 | The name ends in | Used as |
 | --- | --- |
 | `color`, `basecolor`, `albedo`, `diffuse`, `diff`, `col` | The color |
