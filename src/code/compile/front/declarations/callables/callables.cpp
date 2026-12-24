@@ -203,7 +203,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		flags |= FUNCTION_INLINE;
 
 	if ( specializing && !instantiating )
-		flags = ( flags & ~FUNCTION_INLINE ) | FUNCTION_SPECIALIZED | ( given.is_inline ? FUNCTION_INLINE : 0u );
+		flags = ( flags & ~FUNCTION_INLINE ) | FUNCTION_SPECIALIZED | ( given.is_inline || given.is_constexpr ? FUNCTION_INLINE : 0u );
 
 	int32_t existing = -1;
 	stock::list < template_argument > arguments;

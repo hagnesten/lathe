@@ -256,7 +256,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	bool has_initializer = read_mark ( t, "=" ) || read_mark ( t, "{" ) || read_mark ( t, "(" );
 	bool defining = has_initializer || !given.is_extern;
-	bool internal = ( ( given.is_static || ( types_is_const ( t.types, type ) && !given.is_extern && !given.is_inline && !given.is_extern_c ) ) && named.scope < 0 && !given.is_member ) || ( !given.is_extern_c && ( linkage_internal_scope ( t, scope ) || linkage_internal_type ( t, type ) ) );
+	bool internal = ( ( given.is_static || ( types_is_const ( t.types, type ) && !given.is_extern && !given.is_inline && ( !given.is_extern_c || given.is_constexpr ) ) ) && named.scope < 0 && !given.is_member ) || ( !given.is_extern_c && ( linkage_internal_scope ( t, scope ) || linkage_internal_type ( t, type ) ) );
 	int32_t index = existing;
 
 	if ( index < 0 ) {

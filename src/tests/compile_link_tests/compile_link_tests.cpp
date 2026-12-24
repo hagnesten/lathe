@@ -1240,6 +1240,21 @@ void tests::link_keeps_lambdas_of_two_files_apart ( check& report ) {
 
 }
 
+void tests::link_keeps_constants_of_two_files_apart ( check& report ) {
+
+	const char* shared = "namespace kit {\n\textern const unsigned char table [ 3 ];\n\textern const int size;\n}\n";
+	stock::list < code::coff_object > objects;
+	stock::writer first;
+	stock::writer second;
+
+	first.add ( shared ).add ( "constexpr int limit = 5;\nint second ( );\nint main ( ) {\n\tconst int* volatile own = &limit;\n\treturn *own + second ( ) * 10 + kit::table [ 2 ] + kit::size;\n}\n" );
+	second.add ( shared ).add ( "constexpr unsigned char kit::table [ 3 ] = { 1, 2, 4 };\nconstexpr int kit::size = 3;\nconstexpr int limit = 9;\nint second ( ) {\n\tconst int* volatile own = &limit;\n\treturn *own;\n}\n" );
+
+	if ( link_compile ( first.get ( ), "first.cpp", objects.emplace ( ), report, os::system_now ( ) ) && link_compile ( second.get ( ), "second.cpp", objects.emplace ( ), report, os::system_now ( ) ) )
+		link_runs ( report, objects, "constants.exe", 102, "a constexpr variable belongs to its file, and to the program when it was declared extern" );
+
+}
+
 void tests::link_names_lambdas_after_their_owner ( check& report ) {
 
 	const char* letters = R"(
@@ -1303,6 +1318,7 @@ void tests::compile_link_tests ( suite& into ) {
 	into.add ( "link_reports_missing_and_doubled_symbols", link_reports_missing_and_doubled_symbols );
 	into.add ( "link_survives_damaged_objects", link_survives_damaged_objects );
 	into.add ( "link_keeps_lambdas_of_two_files_apart", link_keeps_lambdas_of_two_files_apart );
+	into.add ( "link_keeps_constants_of_two_files_apart", link_keeps_constants_of_two_files_apart );
 	into.add ( "link_names_lambdas_after_their_owner", link_names_lambdas_after_their_owner );
 
 }
