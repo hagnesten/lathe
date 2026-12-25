@@ -3,6 +3,7 @@
 #include "workshop/journal/journal.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/listing/listing.h"
+#include "workshop/sheets/sheets.h"
 #include "models/fixtures/fixtures.h"
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
@@ -230,7 +231,7 @@ bool workshop::making_sprite ( action_context& at, const action_values& given, a
 	stock::text root = browsing_root ( *at.game );
 	stock::text relative;
 	stock::list < uint8_t > bytes;
-	stock::list < uint8_t > beside;
+	stock::list < image::decoding_file > beside;
 	image::picture read;
 
 	if ( !path || !making_relative ( root, stock::text ( path ), relative ) ) {
@@ -247,12 +248,7 @@ bool workshop::making_sprite ( action_context& at, const action_values& given, a
 
 	image::decoding_split ( relative, file, part );
 
-	stock::text side = image::decoding_side ( file, part );
-
-	if ( !side.empty ( ) )
-		os::file_load ( stock::path_join ( root, side ), beside );
-
-	bool readable = os::file_load ( stock::path_join ( root, file ), bytes ) == os::file_error::NONE && image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why, &beside );
+	bool readable = sheets_beside ( stock::path_join ( root, file ), part, beside, why ) && os::file_load ( stock::path_join ( root, file ), bytes ) == os::file_error::NONE && image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why, &beside );
 
 	if ( !readable || read.height <= 0 ) {
 

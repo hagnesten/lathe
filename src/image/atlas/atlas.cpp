@@ -1,5 +1,6 @@
 #include "image/atlas/atlas.h"
 #include "stock/containers/sorting/sorting.h"
+#include "stock/containers/table/table.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -28,39 +29,25 @@ bool image::atlas_read ( const char* letters, int64_t size, atlas& out, stock::t
 
 	}
 
-	int32_t frames = stock::json_member ( json, 0, "frames" );
 	int32_t meta = stock::json_member ( json, 0, "meta" );
-	const char* named = stock::json_text_of ( json, stock::json_member ( json, meta, "image" ) );
-	stock::json_kind kind = stock::json_kind_of ( json, frames );
+	int32_t textures = stock::json_member ( json, 0, "textures" );
 
-	if ( kind != stock::json_kind::OBJECT && kind != stock::json_kind::LIST ) {
+	if ( stock::json_kind_of ( json, textures ) == stock::json_kind::LIST ) {
 
-		why = stock::text ( "this JSON file is not a sprite sheet: it has no frames" );
+		for ( int32_t node = json.nodes [ textures ].first; node != JSON_NO_NODE; node = json.nodes [ node ].next )
+			if ( !atlas_page_read ( json, stock::json_member ( json, node, "frames" ), stock::json_text_of ( json, stock::json_member ( json, node, "image" ) ), out, why ) )
+				return false;
+
+	} else if ( !atlas_page_read ( json, stock::json_member ( json, 0, "frames" ), stock::json_text_of ( json, stock::json_member ( json, meta, "image" ) ), out, why ) ) {
 
 		return false;
 
 	}
 
-	out.image = stock::text ( named ? named : "" );
+	atlas_more_read ( json, meta, out );
 
-	for ( int32_t node = json.nodes [ frames ].first; node != JSON_NO_NODE; node = json.nodes [ node ].next ) {
-
-		const char* name = kind == stock::json_kind::OBJECT ? stock::json_key_of ( json, node ) : stock::json_text_of ( json, stock::json_member ( json, node, "filename" ) );
-		atlas_frame frame;
-
-		frame.name = stock::text ( name ? name : "" );
-
-		if ( out.frames.count ( ) >= ASEPRITE_FRAMES_MOST )
-			return atlas_fail ( frame.name, "is one more than Lathe reads", why );
-
-		if ( !atlas_frame_read ( json, node, frame, why ) )
-			return false;
-
-		out.width = stock::max ( out.width, frame.width );
-		out.height = stock::max ( out.height, frame.height );
-		out.frames.push ( stock::move ( frame ) );
-
-	}
+	if ( !out.pages.empty ( ) )
+		out.image = out.pages [ 0 ];
 
 	if ( out.frames.empty ( ) ) {
 
@@ -75,9 +62,131 @@ bool image::atlas_read ( const char* letters, int64_t size, atlas& out, stock::t
 	if ( stock::json_kind_of ( json, tags ) == stock::json_kind::LIST && json.nodes [ tags ].count > 0 )
 		return atlas_tags_read ( json, tags, out, why );
 
+	if ( out.pages.count ( ) > 1 )
+		atlas_gather ( out );
+
 	atlas_tags_named ( out );
 
 	return true;
+
+}
+
+bool image::atlas_page_read ( const stock::json_document& json, int32_t frames, const char* picture, atlas& out, stock::text& why ) {
+
+	stock::json_kind kind = stock::json_kind_of ( json, frames );
+
+	if ( kind != stock::json_kind::OBJECT && kind != stock::json_kind::LIST ) {
+
+		why = stock::text ( "this JSON file is not a sprite sheet: it has no frames" );
+
+		return false;
+
+	}
+
+	for ( int32_t node = json.nodes [ frames ].first; node != JSON_NO_NODE; node = json.nodes [ node ].next ) {
+
+		const char* name = kind == stock::json_kind::OBJECT ? stock::json_key_of ( json, node ) : stock::json_text_of ( json, stock::json_member ( json, node, "filename" ) );
+		atlas_frame frame;
+
+		frame.name = stock::text ( name ? name : "" );
+		frame.page = out.pages.count ( );
+
+		if ( out.frames.count ( ) >= ASEPRITE_FRAMES_MOST )
+			return atlas_fail ( frame.name, "is one more than Lathe reads", why );
+
+		if ( !atlas_frame_read ( json, node, frame, why ) )
+			return false;
+
+		out.width = stock::max ( out.width, frame.width );
+		out.height = stock::max ( out.height, frame.height );
+		out.frames.push ( stock::move ( frame ) );
+
+	}
+
+	out.pages.push ( stock::text ( picture ? picture : "" ) );
+
+	return true;
+
+}
+
+void image::atlas_more_read ( const stock::json_document& json, int32_t meta, atlas& out ) {
+
+	int32_t related = stock::json_member ( json, meta, "related_multi_packs" );
+
+	if ( stock::json_kind_of ( json, related ) != stock::json_kind::LIST )
+		return;
+
+	for ( int32_t node = json.nodes [ related ].first; node != JSON_NO_NODE; node = json.nodes [ node ].next ) {
+
+		stock::text name ( stock::json_text_of ( json, node ) );
+
+		if ( !name.empty ( ) && out.more.find ( name ) < 0 )
+			out.more.push ( stock::move ( name ) );
+
+	}
+
+}
+
+bool image::atlas_join ( atlas& into, const atlas& from, stock::text& why ) {
+
+	int32_t pages = into.pages.count ( );
+
+	if ( into.frames.count ( ) + from.frames.count ( ) > ASEPRITE_FRAMES_MOST ) {
+
+		why = stock::text ( "the sprite sheet's files have more frames than Lathe reads" );
+
+		return false;
+
+	}
+
+	for ( const stock::text& one : from.pages )
+		into.pages.push ( one );
+
+	for ( const atlas_frame& one : from.frames ) {
+
+		atlas_frame frame = one;
+
+		frame.page += pages;
+		into.frames.push ( stock::move ( frame ) );
+
+	}
+
+	into.width = stock::max ( into.width, from.width );
+	into.height = stock::max ( into.height, from.height );
+	into.tags.clear ( );
+	atlas_gather ( into );
+	atlas_tags_named ( into );
+
+	return true;
+
+}
+
+void image::atlas_gather ( atlas& out ) {
+
+	stock::table < stock::text, int32_t > stems;
+	stock::list < atlas_number > places;
+	stock::list < atlas_frame > ordered;
+
+	for ( int32_t i = 0; i < out.frames.count ( ); i++ ) {
+
+		int32_t number = 0;
+		int32_t size = atlas_stem ( out.frames [ i ].name, number );
+		stock::text stem = out.frames [ i ].name.part ( 0, size );
+		const int32_t* before = size > 0 ? stems.find ( stem ) : nullptr;
+
+		places.push ( atlas_number { i, before ? *before : i } );
+
+		if ( size > 0 && !before )
+			stems.set ( stem, i );
+
+	}
+
+	stock::sort_stable ( places, [ ] ( const atlas_number& a, const atlas_number& b ) { return a.number < b.number; } );
+
+	for ( const atlas_number& one : places )
+		ordered.push ( stock::move ( out.frames [ one.frame ] ) );
+
+	out.frames = stock::move ( ordered );
 
 }
 
@@ -256,8 +365,12 @@ int32_t image::atlas_frame_named ( const atlas& from, const char* name ) {
 
 }
 
-bool image::atlas_cut ( const atlas_frame& frame, const picture& sheet, uint8_t* out ) {
+bool image::atlas_cut ( const atlas_frame& frame, const picture* sheets, int32_t count, uint8_t* out ) {
 
+	if ( frame.page >= count )
+		return false;
+
+	const picture& sheet = sheets [ frame.page ];
 	int32_t wide = frame.turned ? frame.from.height : frame.from.width;
 	int32_t high = frame.turned ? frame.from.width : frame.from.height;
 
@@ -278,7 +391,7 @@ bool image::atlas_cut ( const atlas_frame& frame, const picture& sheet, uint8_t*
 
 }
 
-bool image::atlas_frames ( const atlas& from, const picture& sheet, aseprite_file& out, stock::text& why ) {
+bool image::atlas_frames ( const atlas& from, const picture* sheets, int32_t count, aseprite_file& out, stock::text& why ) {
 
 	aseprite_layer layer;
 	int64_t held = 0;
@@ -320,7 +433,7 @@ bool image::atlas_frames ( const atlas& from, const picture& sheet, aseprite_fil
 		cel.height = one.from.height;
 		cel.data.resize ( static_cast < int32_t > ( bytes ) );
 
-		if ( !atlas_cut ( one, sheet, cel.data.data ( ) ) )
+		if ( !atlas_cut ( one, sheets, count, cel.data.data ( ) ) )
 			return atlas_fail ( one.name, "lies outside the picture", why );
 
 		if ( bytes > 0 )
@@ -334,7 +447,7 @@ bool image::atlas_frames ( const atlas& from, const picture& sheet, aseprite_fil
 
 }
 
-bool image::atlas_picture ( const atlas& from, const picture& sheet, const char* name, picture& out, stock::text& why ) {
+bool image::atlas_picture ( const atlas& from, const picture* sheets, int32_t count, const char* name, picture& out, stock::text& why ) {
 
 	int32_t at = atlas_frame_named ( from, name );
 
@@ -354,7 +467,7 @@ bool image::atlas_picture ( const atlas& from, const picture& sheet, const char*
 
 	pixels.resize ( one.from.width * one.from.height * 4 );
 
-	if ( !atlas_cut ( one, sheet, pixels.data ( ) ) )
+	if ( !atlas_cut ( one, sheets, count, pixels.data ( ) ) )
 		return atlas_fail ( one.name, "lies outside the picture", why );
 
 	if ( !out.create ( one.width, one.height, layout::RGBA8 ) )

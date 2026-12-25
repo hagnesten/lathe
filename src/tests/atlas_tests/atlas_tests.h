@@ -23,6 +23,10 @@ namespace tests {
 
 	void atlas_makes_sprites_and_ships_with_its_picture ( check& report );
 
+	stock::text atlas_split ( int32_t page );
+
+	void atlas_reads_sheets_of_several_pictures ( check& report );
+
 	void atlas_tests ( suite& into );
 
 }

@@ -5,8 +5,10 @@
 #include "stock/strings/text/text.h"
 #include "image/picture/picture.h"
 #include "image/aseprite/reading/reading.h"
+#include "image/atlas/atlas.h"
 
 #define DECODING_MARK '#'
+#define DECODING_PAGES_MOST 256
 #define DECODING_GRID_MOST 4096
 #define DECODING_FILE_MOST 1073741824ll
 
@@ -39,6 +41,13 @@ namespace image {
 
 	};
 
+	struct decoding_file {
+
+		stock::text path;
+		stock::list < uint8_t > bytes;
+
+	};
+
 	decoding_kind decoding_sniff ( const uint8_t* bytes, int64_t size );
 
 	bool decoding_split ( const stock::text& path, stock::text& file, stock::text& part );
@@ -47,9 +56,19 @@ namespace image {
 
 	stock::text decoding_side ( const stock::text& file, const stock::text& part );
 
-	bool decoding_read ( const uint8_t* bytes, int64_t size, const char* part, picture& out, stock::text& why, const stock::list < uint8_t >* side = nullptr );
+	void decoding_wanted ( const stock::text& file, const stock::text& part, const stock::list < decoding_file >& held, stock::list < stock::text >& out );
 
-	bool decoding_atlas ( const picture& from, const char* value, const stock::list < uint8_t >* side, picture& out, stock::text& why );
+	void decoding_want ( const stock::text& file, const stock::list < decoding_file >& held, const stock::text& path, stock::list < stock::text >& out );
+
+	const decoding_file* decoding_held ( const stock::list < decoding_file >& held, const stock::text& path );
+
+	bool decoding_read ( const uint8_t* bytes, int64_t size, const char* part, picture& out, stock::text& why, const stock::list < decoding_file >* held = nullptr );
+
+	bool decoding_page ( const decoding_file& file, stock::list < picture >& sheets, stock::text& why );
+
+	bool decoding_pages ( const picture& from, const stock::list < decoding_file >& held, atlas& cuts, stock::list < picture >& sheets, stock::text& why );
+
+	bool decoding_atlas ( const picture& from, const char* value, const stock::list < decoding_file >* held, picture& out, stock::text& why );
 
 	bool decoding_frames ( const uint8_t* bytes, int64_t size, aseprite_file& out, stock::text& why );
 

@@ -98,7 +98,7 @@ void tests::atlas_turns_and_places_what_was_packed ( check& report ) {
 
 	atlas_sheet ( sheet );
 
-	if ( !report.expect ( image::atlas_read ( letters.get ( ), letters.size ( ), read, why ) && image::atlas_picture ( read, sheet, "walk_2", one, why ) && one.width == 4 && one.height == 4, why.empty ( ) ? "a frame is cut out by its name, its trimmed edges put back" : why.get ( ) ) )
+	if ( !report.expect ( image::atlas_read ( letters.get ( ), letters.size ( ), read, why ) && image::atlas_picture ( read, &sheet, 1, "walk_2", one, why ) && one.width == 4 && one.height == 4, why.empty ( ) ? "a frame is cut out by its name, its trimmed edges put back" : why.get ( ) ) )
 		return;
 
 	for ( int32_t y = 0; y < 4; y++ )
@@ -113,12 +113,12 @@ void tests::atlas_turns_and_places_what_was_packed ( check& report ) {
 
 	report.expect ( right, "one packed on its side stands up again" );
 
-	if ( !report.expect ( image::atlas_frames ( read, sheet, file, why ) && image::aseprite_sheet_make ( file, -1, laid, why ), why.empty ( ) ? "its frames are laid out as a sheet" : why.get ( ) ) )
+	if ( !report.expect ( image::atlas_frames ( read, &sheet, 1, file, why ) && image::aseprite_sheet_make ( file, -1, laid, why ), why.empty ( ) ? "its frames are laid out as a sheet" : why.get ( ) ) )
 		return;
 
 	report.expect ( laid.clips.count ( ) == 2 && laid.clips [ 1 ].name == "walk" && laid.clips [ 1 ].count == 2 && laid.clips [ 1 ].rate == 20.0f, "a clip at the speed its frames' times give" );
 	report.expect ( laid.pixels.row ( 1 ) [ 4 ] == 0 && laid.pixels.row ( 1 ) [ 7 ] == 255 && laid.pixels.row ( 0 ) [ 7 ] == 0 && laid.pixels.row ( 2 ) [ 4 ] == 1, "each frame where it was before it was trimmed" );
-	report.expect ( !image::atlas_picture ( read, sheet, "run", one, why ) && why == "the sprite sheet has no frame named run", "a name that is not there is said" );
+	report.expect ( !image::atlas_picture ( read, &sheet, 1, "run", one, why ) && why == "the sprite sheet has no frame named run", "a name that is not there is said" );
 
 }
 
@@ -179,7 +179,7 @@ void tests::atlas_refuses_damaged_files ( check& report ) {
 
 		}
 
-		if ( image::atlas_read ( hurt.data ( ), hurt.count ( ), read, why ) && image::atlas_frames ( read, sheet, file, why ) && image::aseprite_sheet_make ( file, -1, laid, why ) )
+		if ( image::atlas_read ( hurt.data ( ), hurt.count ( ), read, why ) && image::atlas_frames ( read, &sheet, 1, file, why ) && image::aseprite_sheet_make ( file, -1, laid, why ) )
 			taken++;
 
 	}
@@ -252,6 +252,100 @@ void tests::atlas_makes_sprites_and_ships_with_its_picture ( check& report ) {
 
 }
 
+stock::text tests::atlas_split ( int32_t page ) {
+
+	const char* frames [ 2 ] = {
+		"{ \"filename\": \"walk_1.png\", \"frame\": { \"x\": 0, \"y\": 0, \"w\": 2, \"h\": 2 } }, { \"filename\": \"stand.png\", \"frame\": { \"x\": 2, \"y\": 0, \"w\": 2, \"h\": 2 } }",
+		"{ \"filename\": \"walk_2.png\", \"frame\": { \"x\": 1, \"y\": 1, \"w\": 2, \"h\": 2 } }"
+	};
+	stock::writer out;
+
+	if ( page < 0 )
+		return out.add ( "{ \"textures\": [ { \"image\": \"hero-0.png\", \"frames\": [ " ).add ( frames [ 0 ] ).add ( " ] }, { \"image\": \"hero-1.png\", \"frames\": [ " ).add ( frames [ 1 ] ).add ( " ] } ] }" ).take ( );
+
+	out.add ( "{ \"frames\": [ " ).add ( frames [ page ] ).add ( " ], \"meta\": { \"image\": \"hero-" ).number ( page );
+
+	return out.add ( ".png\", \"related_multi_packs\": [ \"hero-" ).number ( 1 - page ).add ( ".json\" ] } }" ).take ( );
+
+}
+
+void tests::atlas_reads_sheets_of_several_pictures ( check& report ) {
+
+	const char* files [ 2 ] = { "hero-0.json", "both.json" };
+	stock::text root;
+	stock::text why;
+	image::picture sheet;
+	stock::list < uint8_t > png;
+	stock::list < uint8_t > rgba;
+	stock::list < stock::text > named;
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::project game;
+	int32_t width = 0;
+	int32_t height = 0;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-pages", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	root = stock::path_normalize ( root );
+	os::folder_create ( stock::path_join ( root, "art" ) );
+	os::folder_create ( stock::path_join ( root, "project" ) );
+	atlas_sheet ( sheet );
+	image::png_write ( sheet, png );
+	os::file_replace ( stock::path_join ( root, "art/hero-0.png" ), png );
+
+	for ( int32_t y = 0; y < 4; y++ )
+		for ( int32_t x = 0; x < 5; x++ )
+			sheet.row ( y ) [ x * 4 + 2 ] = 200;
+
+	png.clear ( );
+	image::png_write ( sheet, png );
+	os::file_replace ( stock::path_join ( root, "art/hero-1.png" ), png );
+	build_write ( root, "art/hero-0.json", atlas_split ( 0 ).get ( ) );
+	build_write ( root, "art/hero-1.json", atlas_split ( 1 ).get ( ) );
+	build_write ( root, "art/both.json", atlas_split ( -1 ).get ( ) );
+	build_write ( root, "art/lone.json", "{ \"frames\": { \"a\": { \"frame\": { \"x\": 0, \"y\": 0, \"w\": 1, \"h\": 1 } } }, \"meta\": { \"image\": \"hero-0.png\", \"related_multi_packs\": [ \"gone.json\" ] } }" );
+	game.file = stock::path_join ( root, "project/test.lathe" );
+	game.folder = stock::path_parent ( game.file );
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.game = &game;
+
+	for ( const char* file : files ) {
+
+		stock::text shown = stock::writer ( ).add ( root ).add ( "/art/hero-0.png#frames=" ).add ( file ).take ( );
+		bool first = graphics::pictures_load ( stock::writer ( ).add ( shown ).add ( ",walk_1" ).take ( ), PICTURES_FULL_SIDE, width, height, rgba, &why ) && width == 2 && rgba [ 0 ] == 0 && rgba [ 2 ] == 0;
+
+		report.expect ( first, why.empty ( ) ? "a frame of the first picture is cut from it" : why.get ( ) );
+
+		bool second = graphics::pictures_load ( stock::writer ( ).add ( shown ).add ( ",walk_2" ).take ( ), PICTURES_FULL_SIDE, width, height, rgba, &why ) && width == 2 && rgba [ 0 ] == 11 && rgba [ 2 ] == 200;
+
+		report.expect ( second, why.empty ( ) ? "and one of the second from the second" : why.get ( ) );
+		report.expect ( graphics::pictures_load ( shown, PICTURES_FULL_SIDE, width, height, rgba, &why ), why.empty ( ) ? "the game loads both as one sheet" : why.get ( ) );
+
+		workshop::action_result listed = workshop::actions_command ( registry, at, stock::writer ( ).add ( "sheet_clips path=\"art/" ).add ( file ).letter ( '"' ).get ( ) );
+
+		report.expect ( listed.fine && listed.value.find ( "clip\twalk\t0\t2\t" ) >= 0, listed.fine ? "a clip whose frames lie on two pictures stays one clip" : listed.message.get ( ) );
+		report.expect ( workshop::actions_command ( registry, at, stock::writer ( ).add ( "entity_create_sheet clip=walk path=\"art/" ).add ( file ).letter ( '"' ).get ( ) ).fine, "and a sprite plays it" );
+		report.expect ( graphics::pictures_uses ( stock::path_join ( root, "art/hero-0.png" ), stock::writer ( ).add ( "frames=" ).add ( file ).take ( ), stock::path_join ( root, "art/hero-1.png" ) ), "a change to the second picture is seen" );
+		report.expect ( !graphics::pictures_uses ( stock::path_join ( root, "art/hero-0.png" ), stock::writer ( ).add ( "frames=" ).add ( file ).take ( ), stock::path_join ( root, "art/lone.json" ) ), "and one to a file it does not use is not" );
+		named.clear ( );
+		named.push ( stock::writer ( ).add ( "art/" ).add ( file ).take ( ) );
+
+		for ( int32_t i = 0; i < named.count ( ); i++ )
+			ship::ship_sheet_files ( root, stock::text ( named [ i ] ), named );
+
+		report.expect ( named.find ( stock::text ( "art/hero-0.png" ) ) >= 0 && named.find ( stock::text ( "art/hero-1.png" ) ) >= 0, "every picture ships" );
+
+	}
+
+	report.expect ( !graphics::pictures_load ( stock::path_join ( root, "art/hero-0.png#frames=lone.json" ), PICTURES_FULL_SIDE, width, height, rgba, &why ) && why.find ( "gone.json" ) >= 0, "a linked file that is not there is named" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::atlas_tests ( suite& into ) {
 
 	into.add ( "atlas_reads_both_kinds_of_file", atlas_reads_both_kinds_of_file );
@@ -259,5 +353,6 @@ void tests::atlas_tests ( suite& into ) {
 	into.add ( "atlas_makes_clips_from_numbered_names", atlas_makes_clips_from_numbered_names );
 	into.add ( "atlas_refuses_damaged_files", atlas_refuses_damaged_files );
 	into.add ( "atlas_makes_sprites_and_ships_with_its_picture", atlas_makes_sprites_and_ships_with_its_picture );
+	into.add ( "atlas_reads_sheets_of_several_pictures", atlas_reads_sheets_of_several_pictures );
 
 }

@@ -151,7 +151,68 @@ stock::text image::decoding_side ( const stock::text& file, const stock::text& p
 
 }
 
-bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part, picture& out, stock::text& why, const stock::list < uint8_t >* side ) {
+void image::decoding_wanted ( const stock::text& file, const stock::text& part, const stock::list < decoding_file >& held, stock::list < stock::text >& out ) {
+
+	stock::text side = decoding_side ( file, part );
+	const decoding_file* first = decoding_held ( held, side );
+	atlas cuts;
+	stock::text why;
+
+	out.clear ( );
+
+	if ( side.empty ( ) )
+		return;
+
+	if ( !first ) {
+
+		out.push ( side );
+
+		return;
+
+	}
+
+	if ( !atlas_read ( reinterpret_cast < const char* > ( first->bytes.data ( ) ), first->bytes.count ( ), cuts, why ) )
+		return;
+
+	for ( int32_t i = 0; cuts.pages.count ( ) > 1 && i < cuts.pages.count ( ); i++ )
+		decoding_want ( file, held, stock::path_join ( stock::path_parent ( side ), cuts.pages [ i ] ), out );
+
+	for ( const stock::text& one : cuts.more ) {
+
+		stock::text path = stock::path_normalize ( stock::path_join ( stock::path_parent ( side ), one ) );
+		const decoding_file* next = decoding_held ( held, path );
+		atlas more;
+
+		if ( !next )
+			decoding_want ( file, held, path, out );
+		else if ( !( path == side ) && atlas_read ( reinterpret_cast < const char* > ( next->bytes.data ( ) ), next->bytes.count ( ), more, why ) )
+			for ( const stock::text& picture : more.pages )
+				decoding_want ( file, held, stock::path_join ( stock::path_parent ( path ), picture ), out );
+
+	}
+
+}
+
+void image::decoding_want ( const stock::text& file, const stock::list < decoding_file >& held, const stock::text& path, stock::list < stock::text >& out ) {
+
+	stock::text wanted = stock::path_normalize ( path );
+
+	if ( held.count ( ) + out.count ( ) < DECODING_PAGES_MOST && !( wanted == stock::path_normalize ( file ) ) && !decoding_held ( held, wanted ) && out.find ( wanted ) < 0 )
+		out.push ( wanted );
+
+}
+
+const image::decoding_file* image::decoding_held ( const stock::list < decoding_file >& held, const stock::text& path ) {
+
+	for ( const decoding_file& one : held )
+		if ( one.path == path )
+			return &one;
+
+	return nullptr;
+
+}
+
+bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part, picture& out, stock::text& why, const stock::list < decoding_file >* held ) {
 
 	decoding_part asked;
 
@@ -206,19 +267,98 @@ bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part
 
 	}
 
-	return asked.key == "grid" ? decoding_grid ( loose, asked.value.get ( ), out, why ) : decoding_atlas ( loose, asked.value.get ( ), side, out, why );
+	return asked.key == "grid" ? decoding_grid ( loose, asked.value.get ( ), out, why ) : decoding_atlas ( loose, asked.value.get ( ), held, out, why );
 
 }
 
-bool image::decoding_atlas ( const picture& from, const char* value, const stock::list < uint8_t >* side, picture& out, stock::text& why ) {
+bool image::decoding_page ( const decoding_file& file, stock::list < picture >& sheets, stock::text& why ) {
+
+	picture read;
+	picture plain;
+
+	if ( !decoding_plain ( file.bytes.data ( ), file.bytes.count ( ), read, why ) )
+		return false;
+
+	if ( !convert ( read, layout::RGBA8, plain ) ) {
+
+		why = stock::writer ( ).add ( "the sprite sheet's picture " ).add ( stock::path_name ( file.path ) ).add ( " cannot be turned into RGBA" ).take ( );
+
+		return false;
+
+	}
+
+	sheets.push ( stock::move ( plain ) );
+
+	return true;
+
+}
+
+bool image::decoding_pages ( const picture& from, const stock::list < decoding_file >& held, atlas& cuts, stock::list < picture >& sheets, stock::text& why ) {
+
+	stock::list < stock::text > files;
+	const decoding_file& side = held [ 0 ];
+	stock::text folder = stock::path_parent ( side.path );
+
+	if ( !atlas_read ( reinterpret_cast < const char* > ( side.bytes.data ( ) ), side.bytes.count ( ), cuts, why ) )
+		return false;
+
+	files.push ( side.path );
+
+	for ( const stock::text& one : cuts.more ) {
+
+		stock::text path = stock::path_normalize ( stock::path_join ( folder, one ) );
+
+		if ( files.find ( path ) < 0 )
+			files.push ( path );
+
+	}
+
+	for ( int32_t i = 0; i < files.count ( ); i++ ) {
+
+		const decoding_file* file = decoding_held ( held, files [ i ] );
+		atlas more;
+
+		if ( !file ) {
+
+			why = stock::writer ( ).add ( "the sprite sheet's file " ).add ( stock::path_name ( files [ i ] ) ).add ( " is not there" ).take ( );
+
+			return false;
+
+		}
+
+		if ( i > 0 && !atlas_read ( reinterpret_cast < const char* > ( file->bytes.data ( ) ), file->bytes.count ( ), more, why ) )
+			return false;
+
+		for ( const stock::text& name : i > 0 ? more.pages : cuts.pages ) {
+
+			const decoding_file* page = decoding_held ( held, stock::path_normalize ( stock::path_join ( stock::path_parent ( files [ i ] ), name ) ) );
+
+			if ( !page )
+				sheets.push ( from );
+			else if ( !decoding_page ( *page, sheets, why ) )
+				return false;
+
+		}
+
+		if ( i > 0 && !atlas_join ( cuts, more, why ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+bool image::decoding_atlas ( const picture& from, const char* value, const stock::list < decoding_file >* held, picture& out, stock::text& why ) {
 
 	stock::text named ( value );
 	int32_t comma = named.find ( "," );
 	atlas cuts;
+	stock::list < picture > sheets;
 	aseprite_file file;
 	aseprite_sheet sheet;
 
-	if ( !side || side->empty ( ) ) {
+	if ( !held || held->empty ( ) || held->data ( ) [ 0 ].bytes.empty ( ) ) {
 
 		why = stock::writer ( ).add ( "there is no sprite sheet file " ).add ( named.part ( 0, comma < 0 ? named.size ( ) : comma ) ).add ( " beside the picture" ).take ( );
 
@@ -226,13 +366,13 @@ bool image::decoding_atlas ( const picture& from, const char* value, const stock
 
 	}
 
-	if ( !atlas_read ( reinterpret_cast < const char* > ( side->data ( ) ), side->count ( ), cuts, why ) )
+	if ( !decoding_pages ( from, *held, cuts, sheets, why ) )
 		return false;
 
 	if ( comma >= 0 )
-		return atlas_picture ( cuts, from, named.part ( comma + 1, named.size ( ) - comma - 1 ).get ( ), out, why );
+		return atlas_picture ( cuts, sheets.data ( ), sheets.count ( ), named.part ( comma + 1, named.size ( ) - comma - 1 ).get ( ), out, why );
 
-	if ( !atlas_frames ( cuts, from, file, why ) || !aseprite_sheet_make ( file, -1, sheet, why ) )
+	if ( !atlas_frames ( cuts, sheets.data ( ), sheets.count ( ), file, why ) || !aseprite_sheet_make ( file, -1, sheet, why ) )
 		return false;
 
 	out = stock::move ( sheet.pixels );

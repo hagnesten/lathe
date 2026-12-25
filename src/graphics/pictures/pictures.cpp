@@ -219,7 +219,7 @@ int32_t graphics::pictures_reload ( picture_cache& cache, gpu::device on, const 
 
 		image::decoding_split ( key, file, part );
 
-		if ( !( stock::path_normalize ( key ) == wanted ) && !( stock::path_normalize ( file ) == wanted ) && !( image::decoding_side ( file, part ) == wanted ) )
+		if ( !( stock::path_normalize ( key ) == wanted ) && !( stock::path_normalize ( file ) == wanted ) && !pictures_uses ( file, part, wanted ) )
 			continue;
 
 		if ( cache.background && !full ) {
@@ -783,7 +783,7 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 
 	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
 	stock::list < uint8_t > bytes;
-	stock::list < uint8_t > beside;
+	stock::list < image::decoding_file > beside;
 	image::picture read;
 	image::picture plain;
 	stock::text file;
@@ -814,13 +814,12 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 
 	}
 
-	stock::text cuts = image::decoding_side ( file, part );
 	bool drawing = part.empty ( ) && side < PICTURES_FULL_SIDE && inking_fits ( file );
 
-	if ( !content::mounting_fits ( file, DECODING_FILE_MOST, "a picture", why ) || ( !cuts.empty ( ) && !content::mounting_fits ( cuts, DECODING_FILE_MOST, "a picture's sheet", why ) ) )
+	if ( !content::mounting_fits ( file, DECODING_FILE_MOST, "a picture", why ) )
 		return false;
 
-	if ( content::mounting_load ( file, bytes, &why ) != os::file_error::NONE || ( !cuts.empty ( ) && content::mounting_load ( cuts, beside, &why ) != os::file_error::NONE ) ) {
+	if ( content::mounting_load ( file, bytes, &why ) != os::file_error::NONE || !pictures_beside ( file, part, beside, why ) ) {
 
 		if ( why.empty ( ) )
 			why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
@@ -839,6 +838,53 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 	}
 
 	return pictures_fit ( plain, side, width, height, rgba );
+
+}
+
+bool graphics::pictures_beside ( const stock::text& file, const stock::text& part, stock::list < image::decoding_file >& out, stock::text& why ) {
+
+	stock::list < stock::text > wanted;
+
+	out.clear ( );
+
+	for ( image::decoding_wanted ( file, part, out, wanted ); !wanted.empty ( ); image::decoding_wanted ( file, part, out, wanted ) ) {
+
+		for ( const stock::text& one : wanted ) {
+
+			image::decoding_file made;
+
+			made.path = one;
+
+			bool fine = content::mounting_fits ( one, DECODING_FILE_MOST, "a picture's sheet", why ) && content::mounting_load ( one, made.bytes, &why ) == os::file_error::NONE;
+
+			out.push ( stock::move ( made ) );
+
+			if ( !fine && why.empty ( ) )
+				why = stock::writer ( ).add ( "cannot read " ).add ( one ).take ( );
+
+			if ( !fine )
+				return false;
+
+		}
+
+	}
+
+	return true;
+
+}
+
+bool graphics::pictures_uses ( const stock::text& file, const stock::text& part, const stock::text& wanted ) {
+
+	stock::list < image::decoding_file > held;
+	stock::text side = image::decoding_side ( file, part );
+	stock::text why;
+
+	if ( side.empty ( ) || side == wanted )
+		return !side.empty ( );
+
+	pictures_beside ( file, part, held, why );
+
+	return image::decoding_held ( held, wanted ) != nullptr;
 
 }
 

@@ -127,25 +127,53 @@ bool workshop::sheets_load ( const stock::text& root, stock::text& relative, ima
 
 	stock::text side = image::decoding_side ( named, part );
 	stock::text path = stock::path_join ( root, named );
-	bool fine = side.empty ( ) ? sheets_bytes ( path, bytes, why ) && image::decoding_frames ( bytes.data ( ), bytes.count ( ), file, why ) : sheets_load_atlas ( path, stock::path_join ( root, side ), file, why );
+	bool fine = side.empty ( ) ? sheets_bytes ( path, bytes, why ) && image::decoding_frames ( bytes.data ( ), bytes.count ( ), file, why ) : sheets_load_atlas ( path, part, file, why );
 
 	return fine && image::aseprite_sheet_make ( file, -1, sheet, why );
 
 }
 
-bool workshop::sheets_load_atlas ( const stock::text& picture, const stock::text& side, image::aseprite_file& out, stock::text& why ) {
+bool workshop::sheets_beside ( const stock::text& picture, const stock::text& part, stock::list < image::decoding_file >& out, stock::text& why ) {
+
+	stock::list < stock::text > wanted;
+
+	out.clear ( );
+
+	for ( image::decoding_wanted ( picture, part, out, wanted ); !wanted.empty ( ); image::decoding_wanted ( picture, part, out, wanted ) ) {
+
+		for ( const stock::text& one : wanted ) {
+
+			image::decoding_file made;
+
+			made.path = one;
+
+			if ( !sheets_bytes ( one, made.bytes, why ) )
+				return false;
+
+			out.push ( stock::move ( made ) );
+
+		}
+
+	}
+
+	return true;
+
+}
+
+bool workshop::sheets_load_atlas ( const stock::text& picture, const stock::text& part, image::aseprite_file& out, stock::text& why ) {
 
 	stock::list < uint8_t > bytes;
-	stock::list < uint8_t > letters;
+	stock::list < image::decoding_file > held;
+	stock::list < image::picture > sheets;
 	image::atlas cuts;
 	image::picture read;
 	image::picture plain;
 
-	if ( !sheets_bytes ( picture, bytes, why ) || !sheets_bytes ( side, letters, why ) || !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, read, why ) || !image::atlas_read ( reinterpret_cast < const char* > ( letters.data ( ) ), letters.count ( ), cuts, why ) )
+	if ( !sheets_bytes ( picture, bytes, why ) || !sheets_beside ( picture, part, held, why ) || !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, read, why ) )
 		return false;
 
 	if ( image::convert ( read, image::layout::RGBA8, plain ) )
-		return image::atlas_frames ( cuts, plain, out, why );
+		return image::decoding_pages ( plain, held, cuts, sheets, why ) && image::atlas_frames ( cuts, sheets.data ( ), sheets.count ( ), out, why );
 
 	why = stock::text ( "its picture cannot be turned into RGBA" );
 

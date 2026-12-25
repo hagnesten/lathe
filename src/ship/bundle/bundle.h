@@ -106,6 +106,8 @@ namespace ship {
 
 	bool ship_levels ( const ship_request& asked, ship_result& result );
 
+	void ship_sheet_files ( const stock::text& content, const stock::text& relative, stock::list < stock::text >& out );
+
 	bool ship_inside ( const stock::text& relative );
 
 	bool ship_used ( const content::link_file& one );

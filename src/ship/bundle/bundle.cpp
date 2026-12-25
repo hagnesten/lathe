@@ -15,6 +15,7 @@
 #include "content/sidecars/sidecars.h"
 #include "gui/game/sheet/sheet.h"
 #include "gui/languages/strings/strings.h"
+#include "image/atlas/atlas.h"
 #include "image/decoding/decoding.h"
 #include "sound/songs/bank/bank.h"
 #include "sound/sources/score/score.h"
@@ -693,6 +694,7 @@ bool ship::ship_scene_assets ( const ship_request& asked, const stock::text& sce
 			return false;
 
 		animation::carrying_files ( asked.content, relative, named );
+		ship_sheet_files ( asked.content, relative, named );
 
 		if ( !asked.server && sound::sets_known ( relative ) && os::file_exists ( from ) && !ship_set_files ( from, named, result ) )
 			return false;
@@ -700,6 +702,32 @@ bool ship::ship_scene_assets ( const ship_request& asked, const stock::text& sce
 	}
 
 	return true;
+
+}
+
+void ship::ship_sheet_files ( const stock::text& content, const stock::text& relative, stock::list < stock::text >& out ) {
+
+	stock::list < uint8_t > bytes;
+	image::atlas cuts;
+	stock::text why;
+
+	if ( !stock::equal_folded ( stock::path_extension ( relative ).get ( ), "json" ) || os::file_load ( stock::path_join ( content, relative ), bytes ) != os::file_error::NONE )
+		return;
+
+	if ( !image::atlas_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), cuts, why ) )
+		return;
+
+	for ( const stock::text& one : cuts.more )
+		cuts.pages.push ( one );
+
+	for ( const stock::text& one : cuts.pages ) {
+
+		stock::text path = stock::path_normalize ( stock::path_join ( stock::path_parent ( relative ), one ) );
+
+		if ( !one.empty ( ) && ship_inside ( path ) && out.find ( path ) < 0 && os::file_exists ( stock::path_join ( content, path ) ) )
+			out.push ( path );
+
+	}
 
 }
 

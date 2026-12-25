@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "image/aseprite/reading/reading.h"
 #include "image/aseprite/sheet/sheet.h"
+#include "image/decoding/decoding.h"
 #include "workshop/actions/actions.h"
 
 #define SHEETS_PIXELS 16
@@ -21,7 +22,9 @@ namespace workshop {
 
 	bool sheets_load ( const stock::text& root, stock::text& relative, image::aseprite_file& file, image::aseprite_sheet& sheet, stock::text& why );
 
-	bool sheets_load_atlas ( const stock::text& picture, const stock::text& side, image::aseprite_file& out, stock::text& why );
+	bool sheets_beside ( const stock::text& picture, const stock::text& part, stock::list < image::decoding_file >& out, stock::text& why );
+
+	bool sheets_load_atlas ( const stock::text& picture, const stock::text& part,image::aseprite_file& out, stock::text& why );
 
 	bool sheets_pixels ( const action_values& given, double fallback, double& out, stock::text& why );
 

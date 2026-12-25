@@ -9,6 +9,7 @@
 #include "graphics/pages/pages.h"
 #include "graphics/pieces/pieces.h"
 #include "graphics/sights/sights.h"
+#include "image/decoding/decoding.h"
 #include "image/picture/picture.h"
 #include "gpu/resources/resources.h"
 #include "gpu/device/device.h"
@@ -190,6 +191,10 @@ namespace graphics {
 	int32_t pictures_reload ( picture_cache& cache, gpu::device on, const stock::text& path );
 
 	bool pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba, stock::text* problem = nullptr );
+
+	bool pictures_beside ( const stock::text& file, const stock::text& part, stock::list < image::decoding_file >& out, stock::text& why );
+
+	bool pictures_uses ( const stock::text& file, const stock::text& part, const stock::text& wanted );
 
 	bool pictures_fit ( image::picture& plain, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba );
 

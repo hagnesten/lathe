@@ -30,6 +30,7 @@ namespace image {
 		int32_t width = 0;
 		int32_t height = 0;
 		int32_t duration = ATLAS_DURATION;
+		int32_t page = 0;
 		bool turned = false;
 
 	};
@@ -37,6 +38,8 @@ namespace image {
 	struct atlas {
 
 		stock::text image;
+		stock::list < stock::text > pages;
+		stock::list < stock::text > more;
 		int32_t width = 0;
 		int32_t height = 0;
 		stock::list < atlas_frame > frames;
@@ -52,6 +55,14 @@ namespace image {
 	};
 
 	bool atlas_read ( const char* letters, int64_t size, atlas& out, stock::text& why );
+
+	bool atlas_page_read ( const stock::json_document& json, int32_t frames, const char* picture, atlas& out, stock::text& why );
+
+	void atlas_more_read ( const stock::json_document& json, int32_t meta, atlas& out );
+
+	bool atlas_join ( atlas& into, const atlas& from, stock::text& why );
+
+	void atlas_gather ( atlas& out );
 
 	bool atlas_fail ( const stock::text& name, const char* what, stock::text& why );
 
@@ -69,10 +80,10 @@ namespace image {
 
 	int32_t atlas_frame_named ( const atlas& from, const char* name );
 
-	bool atlas_cut ( const atlas_frame& frame, const picture& sheet, uint8_t* out );
+	bool atlas_cut ( const atlas_frame& frame, const picture* sheets, int32_t count, uint8_t* out );
 
-	bool atlas_frames ( const atlas& from, const picture& sheet, aseprite_file& out, stock::text& why );
+	bool atlas_frames ( const atlas& from, const picture* sheets, int32_t count, aseprite_file& out, stock::text& why );
 
-	bool atlas_picture ( const atlas& from, const picture& sheet, const char* name, picture& out, stock::text& why );
+	bool atlas_picture ( const atlas& from, const picture* sheets, int32_t count, const char* name, picture& out, stock::text& why );
 
 }
