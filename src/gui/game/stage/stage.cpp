@@ -559,6 +559,15 @@ void gui::stage_set ( stage& on, lathe::ui_property what, const float* values, i
 
 	}
 
+	if ( what == lathe::ui_property::CAPTIONS ) {
+
+		if ( values && count > 0 && values [ 0 ] >= 0.0f && values [ 0 ] <= static_cast < float > ( lathe::ui_captions::ALL ) )
+			on.captions = static_cast < lathe::ui_captions > ( static_cast < int32_t > ( values [ 0 ] ) );
+
+		return;
+
+	}
+
 	if ( what == lathe::ui_property::ENABLED && values && count > 0 ) {
 
 		on.disabled = values [ 0 ] == 0.0f;

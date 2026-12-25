@@ -295,6 +295,8 @@ namespace play {
 
 	void hearing_caption ( hearing_state& state, const stock::text& path, float speed );
 
+	bool hearing_caption_ask ( hearing_state& state, const lathe::sound_request& one );
+
 	bool hearing_play_at ( hearing_state& state, const lathe::sound_request& one );
 
 	stock::text hearing_named ( const char* name );

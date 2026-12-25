@@ -24,6 +24,7 @@
 #include "image/atlas/atlas.h"
 #include "image/decoding/decoding.h"
 #include "sound/songs/bank/bank.h"
+#include "sound/sources/captions/captions.h"
 #include "sound/sources/score/score.h"
 #include "sound/sources/sets/sets.h"
 #include "os/files/files/files.h"
@@ -1244,7 +1245,7 @@ void ship::ship_sound_files ( const ship_request& asked, stock::list < stock::te
 
 	for ( const os::folder_entry& one : found ) {
 
-		bool sound = content::kinds_of ( one.name ) == content::asset_kind::SOUND || one.name.ends ( SCORE_EXTENSION ) || one.name.ends ( BANK_EXTENSION );
+		bool sound = content::kinds_of ( one.name ) == content::asset_kind::SOUND || one.name.ends ( SCORE_EXTENSION ) || one.name.ends ( BANK_EXTENSION ) || sound::captions_known ( one.name );
 
 		if ( one.folder || !sound || one.name.starts ( "." ) || one.name.find ( "/." ) >= 0 )
 			continue;

@@ -81,6 +81,19 @@ namespace lathe {
 
 		}
 
+		void caption ( const char* key, const char* speaker = nullptr, float seconds = 0.0f, bool spoken = true ) const {
+
+			sound_request made;
+
+			made.act = sound_act::CAPTION;
+			made.name = key;
+			made.setting = speaker;
+			made.seconds = seconds;
+			made.value = spoken ? 1.0f : 0.0f;
+			ask ( made );
+
+		}
+
 		sound_facts look ( ) const {
 
 			sound_facts facts;

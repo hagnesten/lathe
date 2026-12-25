@@ -172,7 +172,8 @@ namespace lathe {
 		LATENCY_TEST,
 		LATENCY_TAP,
 		LATENCY_END,
-		LATENCY_SET
+		LATENCY_SET,
+		CAPTION
 
 	};
 

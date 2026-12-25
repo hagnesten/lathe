@@ -897,10 +897,34 @@ bool play::hearing_once ( hearing_state& state, const stock::text& path, const s
 
 void play::hearing_caption ( hearing_state& state, const stock::text& path, float speed ) {
 
-	if ( captioning_start ( state.captions, hearing_path ( state, path ), speed ) || !state.spoken )
+	if ( !captioning_start ( state.captions, hearing_path ( state, path ), speed ) && state.spoken )
+		captioning_start ( state.captions, stock::path_join ( state.root, path ), speed );
+
+	if ( state.captions.problem.empty ( ) )
 		return;
 
-	captioning_start ( state.captions, stock::path_join ( state.root, path ), speed );
+	state.problem = stock::move ( state.captions.problem );
+	state.captions.problem = stock::text ( );
+
+}
+
+bool play::hearing_caption_ask ( hearing_state& state, const lathe::sound_request& one ) {
+
+	sound::caption_line line;
+
+	if ( !one.name || !one.name [ 0 ] || state.hushed || !stock::is_finite ( one.seconds ) )
+		return false;
+
+	if ( hearing_heard ( state, stock::hash_bytes ( one.name, stock::length ( one.name ) ) ) )
+		return true;
+
+	line.key = stock::text ( one.name );
+	line.speaker = stock::text ( one.setting ? one.setting : "" );
+	line.seconds = stock::clamp ( one.seconds, 0.0f, CAPTIONS_SECONDS_MOST );
+	line.spoken = one.value != 0.0f;
+	captioning_say ( state.captions, line );
+
+	return true;
 
 }
 
@@ -1282,6 +1306,10 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 		case lathe::sound_act::LATENCY_SET:
 
 			return latency_set ( state.late, one.value, one.seconds );
+
+		case lathe::sound_act::CAPTION:
+
+			return hearing_caption_ask ( state, one );
 
 		case lathe::sound_act::VALUE:
 

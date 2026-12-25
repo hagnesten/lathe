@@ -8,6 +8,7 @@
 #include "play/captioning/captioning.h"
 #include "play/interface/interface.h"
 #include "play/session/session.h"
+#include "ship/bundle/bundle.h"
 #include "sound/sources/captions/captions.h"
 #include "stock/strings/paths/paths.h"
 
@@ -95,7 +96,38 @@ void tests::captions_follow_their_sound_and_language ( check& report ) {
 	play::hearing_play ( play.hearing, "halt", nullptr, 1.0f, 1.0f );
 	play::captioning_show ( captions, on );
 	report.expect ( captions.due.count ( ) == 1 && on.captioned.count ( ) == 1 && captions.due [ 0 ].line.seconds == gui::subtitles_seconds ( on.captioned [ 0 ] ), "one with its own uses those, and stays as long as it takes to read" );
+	play::captioning_pass ( captions, 10.0 );
+
+	lathe::sound_request ask;
+
+	ask.act = lathe::sound_act::CAPTION;
+	ask.name = "creak";
+	ask.seconds = 3.0f;
+	ask.value = 0.0f;
+	report.expect ( play::hearing_ask ( play.hearing, ask ), "a game shows a caption without a file" );
+	play::captioning_show ( captions, on );
+	report.expect ( on.captioned.empty ( ), "which follows the player's choice as well" );
+
+	const float all = static_cast < float > ( lathe::ui_captions::ALL );
+	const float wrong = 7.0f;
+
+	gui::stage_set ( on, lathe::ui_property::CAPTIONS, &all, 1 );
+	gui::stage_set ( on, lathe::ui_property::CAPTIONS, &wrong, 1 );
+	play::captioning_show ( captions, on );
+	report.expect ( on.captions == lathe::ui_captions::ALL && on.captioned.count ( ) == 1 && on.captioned [ 0 ] == "[la porte grince]", "the game sets that choice, and one that does not exist changes nothing" );
+
+	build_write ( root, "sounds/bell.captions", "lathe captions 1\nspeech\n" );
+	speaking_tone ( stock::path_join ( root, "sounds/bell.wav" ), 4800 );
+	play::hearing_play ( play.hearing, "bell", nullptr, 1.0f, 1.0f );
+	report.expect ( play.hearing.problem.starts ( "the captions bell.captions: line 2" ), play.hearing.problem.get ( ) );
 	play::hearing_stop ( play.hearing );
+
+	ship::ship_request asked;
+	stock::list < stock::text > shipped;
+
+	asked.content = root;
+	ship::ship_sound_files ( asked, shipped );
+	report.expect ( shipped.find ( stock::text ( "sounds/halt.captions" ) ) >= 0 && shipped.find ( stock::text ( "strings/fr/sounds/halt.captions" ) ) >= 0, "a shipped game takes its captions along" );
 	os::folder_remove_tree ( root );
 
 }

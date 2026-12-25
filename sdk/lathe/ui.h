@@ -51,7 +51,8 @@ namespace lathe {
 		BLEED,
 		ENABLED,
 		TEXT_SIZE,
-		COLOR_VISION
+		COLOR_VISION,
+		CAPTIONS
 
 	};
 

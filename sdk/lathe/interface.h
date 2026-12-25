@@ -302,6 +302,12 @@ namespace lathe {
 
 		}
 
+		void captions ( ui_captions shown ) const {
+
+			set ( ui_property::CAPTIONS, static_cast < float > ( shown ) );
+
+		}
+
 		bool style ( const char* name ) const {
 
 			return at->calls->ui_style && at->calls->ui_style ( at, name );
