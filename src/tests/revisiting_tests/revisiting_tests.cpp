@@ -131,6 +131,13 @@ void tests::revisiting_compares_a_pattern_on_disk ( check& report ) {
 	if ( report.same ( bench.made.shelving.differences.count ( ), 1, "only the changed component is listed" ) )
 		report.expect ( bench.made.shelving.differences [ 0 ].before.find ( "amount 2" ) >= 0 && bench.made.shelving.differences [ 0 ].after.find ( "amount 7" ) >= 0, "with its line then and now" );
 
+	build_write ( root, "patterns/door.pattern", "lathe scene 1\n@3 entity\n@3 name.value \"Door\"\n@3 health.amount 2.0\n@3 position_2d.value 1.0 0.0\n" );
+	revisiting_keep ( report, git, "door by hand" );
+	build_write ( root, "patterns/door.pattern", "lathe scene 1\n@3 entity\n@3 health.amount 2\n@3 position_2d.value 1 0\n@3 name.value \"Door\"\n" );
+	compared = workshop::actions_command ( bench.registry, bench.at, "scene_compare file=patterns/door.pattern" );
+	report.expect ( compared.fine && compared.value.empty ( ), compared.fine ? compared.value.get ( ) : compared.message.get ( ) );
+	report.expect ( bench.made.shelving.differences.empty ( ), "the same values written another way are not a difference" );
+
 	workshop::action_result outside = workshop::actions_command ( bench.registry, bench.at, "scene_compare file=../elsewhere.pattern" );
 
 	report.expect ( !outside.fine && outside.message.ends ( "is outside the Git repository" ), outside.message.get ( ) );

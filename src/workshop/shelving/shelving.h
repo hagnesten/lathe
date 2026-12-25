@@ -60,6 +60,8 @@ namespace workshop {
 
 	bool shelving_now ( const action_context& at, stock::list < compared_entity >& out, stock::text& why );
 
+	bool shelving_split ( const action_context& at, const stock::text& file, const stock::text& letters, stock::list < compared_entity >& out, stock::text& why );
+
 	bool shelving_refresh ( action_context& at, stock::text& why );
 
 	int32_t shelving_depth ( const world::world& in, world::entity one );

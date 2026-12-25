@@ -1,4 +1,5 @@
 #include "workshop/shelving/shelving.h"
+#include "workshop/adopting/adopting.h"
 #include "workshop/contrasting/contrasting.h"
 #include "workshop/journal/journal.h"
 #include "world/scenes/scenes.h"
@@ -134,7 +135,23 @@ bool workshop::shelving_now ( const action_context& at, stock::list < compared_e
 
 	}
 
-	return contrasting_read ( file, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out, why );
+	return shelving_split ( at, file, stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ), out, why );
+
+}
+
+bool workshop::shelving_split ( const action_context& at, const stock::text& file, const stock::text& letters, stock::list < compared_entity >& out, stock::text& why ) {
+
+	if ( contrasting_entities ( file ) && at.doc && at.doc->in ) {
+
+		world::world scratch;
+		stock::text unread;
+
+		if ( adopting_read ( *at.doc->in, file.get ( ), letters, scratch, out, unread ) )
+			return true;
+
+	}
+
+	return contrasting_read ( file, letters.get ( ), letters.size ( ), out, why );
 
 }
 

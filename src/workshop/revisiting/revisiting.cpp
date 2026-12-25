@@ -214,7 +214,7 @@ bool workshop::revisiting_compare ( action_context& at, const action_values& giv
 
 	}
 
-	if ( !revisiting_read ( at, file, version, letters, out ) || !contrasting_read ( file, letters.get ( ), letters.size ( ), base, out.message ) )
+	if ( !revisiting_read ( at, file, version, letters, out ) || !shelving_split ( at, file, letters, base, out.message ) )
 		return false;
 
 	shelving_state& kept = *at.shelving;
