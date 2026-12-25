@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "stock/strings/names/names.h"
 #include "gpu/drawing/drawing.h"
 #include "gpu/rays/rays.h"
 #include "graphics/instances/instances.h"
@@ -9,9 +10,10 @@
 #include "graphics/traced/bending/bending.h"
 #include "graphics/traced/pools/pools.h"
 
-#define AROUND_ROW_BYTES 192
+#define AROUND_ROW_BYTES 224
 #define AROUND_LOOKS_MOST 254
 #define AROUND_FIRST_ITEMS 256
+#define AROUND_PAINTED 0.5f
 
 namespace graphics {
 
@@ -28,10 +30,12 @@ namespace graphics {
 		uint32_t first_index = 0;
 		uint32_t look = 0;
 		uint32_t moved = 0;
+		float matte [ 4 ] = { };
+		float shone [ 4 ] = { };
 
 	};
 
-	static_assert ( sizeof ( around_row ) == AROUND_ROW_BYTES, "the shaders read twelve float4 of a mirrored item" );
+	static_assert ( sizeof ( around_row ) == AROUND_ROW_BYTES, "the shaders read fourteen float4 of a mirrored item" );
 
 	struct around_look {
 
@@ -73,7 +77,9 @@ namespace graphics {
 
 	bool around_shaped ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, const repeat_draw& of, pool_find& out );
 
-	void around_put ( around_state& state, const repeat_draw& of, const pool_find& shape );
+	void around_put ( mesh_drawer& drawer, around_state& state, stock::name material, const repeat_draw& of, const pool_find& shape );
+
+	void around_throws ( const mesh_drawer& drawer, stock::name material, around_row& row );
 
 	int32_t around_look_of ( around_state& state, const repeat_draw& of );
 

@@ -25,6 +25,7 @@
 #include "graphics/creases/creases.h"
 #include "graphics/traced/around/around.h"
 #include "graphics/traced/meeting/meeting.h"
+#include "graphics/traced/relighting/relighting.h"
 #include "graphics/traced/settling/settling.h"
 #include "graphics/spreading/spreading.h"
 #include "graphics/marking/marking.h"
@@ -131,6 +132,7 @@ namespace graphics {
 		gpu::texture gloss;
 		meeting_picture met;
 		settling_picture settled;
+		relighting_picture relit;
 		meeting_picture spilling;
 		settling_picture spilled;
 		meeting_picture sunning;
@@ -253,6 +255,7 @@ namespace graphics {
 		around_state shading;
 		meeting_drawer meeting;
 		settling_drawer settling;
+		relighting_drawer relighting;
 		streak_drawer streaks;
 		post_drawer post;
 		stock::list < filter_slot > filters;
@@ -460,6 +463,8 @@ namespace graphics {
 	bool canvas_traced_start ( canvas& paint );
 
 	bool canvas_rays_fit ( canvas& paint, const scene_target& target, float rays, meeting_picture& met, settling_picture& settled );
+
+	bool canvas_relit_fit ( canvas& paint, bool wanted, const meeting_picture& met, relighting_picture& relit );
 
 	bool canvas_scene_rays ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
 

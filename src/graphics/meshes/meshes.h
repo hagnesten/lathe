@@ -388,6 +388,8 @@ namespace graphics {
 
 		gpu::bind_set set;
 		int32_t thin = -1;
+		bool painted = false;
+		bool lamps = false;
 		float color [ 4 ] = { };
 		float surface [ 4 ] = { };
 		float glow [ 4 ] = { };
@@ -422,6 +424,8 @@ namespace graphics {
 		bool marking = false;
 		bool glossing = false;
 		meeting_kind meeting = meeting_kind::NONE;
+		int32_t met_turn = 0;
+		float met_spill = 0.0f;
 		float spill = 0.0f;
 		sampled_pipeline* met = nullptr;
 		gpu::texture traced;

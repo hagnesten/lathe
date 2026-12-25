@@ -704,8 +704,10 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tshiny = float3 ( 0.0 );\n"
 	"\t}\n"
 	"\tfloat4 around = nearby.w > 0.5 ? mesh_opened ( from.position ) : float4 ( 1.0, 0.0, 0.0, 0.0 );\n"
-	"\tfloat open = around.r * met_open ( from, smooth );\n"
-	"\tfloat3 thrown = nearby.w > 1.5 ? around.gba * made.shade : float3 ( 0.0 );\n"
+	"\tfloat3 lent;\n"
+	"\tfloat open = around.r * met_open ( from, smooth, lent );\n"
+	"\tfloat3 thrown = ( nearby.w > 1.5 ? around.gba : lent ) * made.shade;\n"
+	"\tlent *= made.shade;\n"
 	"\tmade.shade *= open;\n"
 	"\tfloat3 bounce = lobes_bounce ( made, n, t, seen, rough );\n"
 	"\tfloat4 traced = mesh_mirrored ( from.position, rough );\n"
@@ -723,7 +725,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat3 sky = sky_lit * base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) + shiny * lerp ( lerp ( sky_seen, met.rgb / max ( open, 0.05 ), met.a ), traced.rgb / max ( open, 0.05 ), traced.a );\n"
 	"\tif ( passes > 0.0 )\n"
 	"\t\tsky += lobes_behind ( made, from.world, n, seen, clamp ( made.rough, 0.04, 1.0 ) ) * tint * ( float3 ( 1.0 ) - sheen ) * passes;\n"
-	"\tfloat3 color = lobes_sky ( made, from.world, sky, n, smooth, seen, base.rgb ) * made.shade + base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) * thrown;\n"
+	"\tfloat3 color = lobes_sky ( made, from.world, sky, n, smooth, seen, base.rgb ) * made.shade + base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) * thrown + shiny * lent;\n"
 	"\tfloat3 sun = ( lit & uint ( mesh_lamps [ 29u ].w ) ) == 0u ? float3 ( 0.0 ) : mesh_camera.sun_color.rgb * mesh_cloud_open ( from.world );\n"
 	"\tif ( mesh_camera.eye.w > 0.5 )\n"
 	"\t\tsun *= mesh_lampshade_sun ( from.world, -toward, pixel_wide );\n"
@@ -1724,6 +1726,9 @@ bool graphics::meshes_part_look ( mesh_drawer& drawer, const mesh_model_slot& fi
 
 	const float surface [ 4 ] = { part.metal, part.rough, part.bumps >= 0 ? part.bump_scale : 1.0f, meshes_cut ( item, part.cutout ) };
 	const float glow [ 4 ] = { part.glow [ 0 ], part.glow [ 1 ], part.glow [ 2 ], part.shade_image >= 0 ? part.shade_strength : 0.0f };
+
+	out.painted = part.image >= 0;
+	out.lamps = part.glow_image >= 0;
 
 	for ( int32_t c = 0; c < 4; c++ )
 		out.color [ c ] = item.color [ c ] * part.color [ c ];
@@ -3050,7 +3055,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	const cloud_shadow& cloud = drawer.shading;
 	const float clouds [ 8 ] = { cloud.low, cloud.thick, 1.0f / cloud.wide, cloud.strength, cloud.middle [ 0 ], cloud.middle [ 1 ], cloud.lean [ 0 ], cloud.lean [ 1 ] };
 	const float quality [ 4 ] = { light.quality, drawer.traced.value ? drawer.mirror.settings.rays_rough : 0.0f, drawer.meeting == meeting_kind::NONE ? drawer.mirror.settings.strength : static_cast < float > ( static_cast < int32_t > ( drawer.meeting ) - static_cast < int32_t > ( meeting_kind::MIRROR ) ), static_cast < float > ( drawer.extra_at / 16 ) };
-	const float spill [ 4 ] = { drawer.spilled.value ? drawer.spill : 0.0f, drawer.sunned.value ? ( drawer.sun_lacking ? 2.0f : 1.0f ) : 0.0f };
+	const float spill [ 4 ] = { drawer.spilled.value ? drawer.spill : 0.0f, drawer.sunned.value ? ( drawer.sun_lacking ? 2.0f : 1.0f ) : 0.0f, static_cast < float > ( drawer.met_turn ), drawer.meeting == meeting_kind::NONE ? 0.0f : drawer.met_spill };
 
 	stock::bytes_copy ( into + MESH_LIGHT_MORE * 16, more, sizeof ( more ) );
 	stock::bytes_copy ( into + MESH_LIGHT_CLOUDS * 16, clouds, sizeof ( clouds ) );

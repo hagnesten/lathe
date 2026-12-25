@@ -3,6 +3,7 @@
 #include "graphics/meshes/meshes.h"
 #include "graphics/paints/paints.h"
 #include "graphics/shaders/shaders.h"
+#include "graphics/traced/relighting/relighting.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 #include "tools/profiler/marks/marks.h"
@@ -150,7 +151,7 @@ constinit const char* const graphics::meeting_marks_source =
 	"\tuint item = load ( met_hits, int2 ( from.position.xy ), 0 ).y;\n"
 	"\tuint look = item == 4294967295u ? 1u : 0u;\n"
 	"\tif ( item < 4294967294u )\n"
-	"\t\tlook = as_uint ( met_rows [ uint ( met_marking.row.x ) + item * 12u + 11u ].z ) + 2u;\n"
+	"\t\tlook = as_uint ( met_rows [ uint ( met_marking.row.x ) + item * 14u + 11u ].z ) + 2u;\n"
 	"\tmet_depth out;\n"
 	"\tout.deep = float ( look ) / 65536.0;\n"
 	"\treturn out;\n"
@@ -158,7 +159,7 @@ constinit const char* const graphics::meeting_marks_source =
 
 bool graphics::meeting_begin ( meeting_drawer& drawer, const mesh_drawer& meshes ) {
 
-	shade::result code [ 6 ];
+	shade::result code [ 7 ];
 	stock::writer whole;
 	stock::text trace = stock::writer ( ).add ( facings_source ).add ( meeting_trace_source ).take ( );
 
@@ -167,7 +168,7 @@ bool graphics::meeting_begin ( meeting_drawer& drawer, const mesh_drawer& meshes
 
 	bool fine = shaders_compile ( trace.get ( ), "met_trace", code [ 0 ], drawer.problem ) && shaders_compile ( meeting_marks_source, "met_marks_vertex", code [ 1 ], drawer.problem ) && shaders_compile ( meeting_marks_source, "met_marks_pixel", code [ 2 ], drawer.problem );
 
-	fine = fine && shaders_compile ( whole.get ( ), "met_vertex", code [ 3 ], drawer.problem ) && shaders_compile ( whole.get ( ), "met_pixel", code [ 4 ], drawer.problem ) && shaders_compile ( whole.get ( ), "met_sky", code [ 5 ], drawer.problem );
+	fine = fine && shaders_compile ( whole.get ( ), "met_vertex", code [ 3 ], drawer.problem ) && shaders_compile ( whole.get ( ), "met_pixel", code [ 4 ], drawer.problem ) && shaders_compile ( whole.get ( ), "met_sky", code [ 5 ], drawer.problem ) && shaders_compile ( whole.get ( ), "met_lend", code [ 6 ], drawer.problem );
 
 	if ( !fine )
 		return false;
@@ -177,7 +178,7 @@ bool graphics::meeting_begin ( meeting_drawer& drawer, const mesh_drawer& meshes
 	const shade::reflection* shading [ 2 ] = { &code [ 3 ].reflect, &code [ 4 ].reflect };
 	const char* trace_names [ 6 ] = { "met_scene", "met_deep", "met_facing", "met_gloss", "met_hits", "met_ways" };
 	const char* marks_names [ 2 ] = { "met_rows", "met_hits" };
-	const char* own_names [ 5 ] = { "met_scene", "met_points", "met_indices", "met_hits", "met_ways" };
+	const char* own_names [ MEETING_OWN ] = { "met_scene", "met_points", "met_indices", "met_hits", "met_ways", "met_lent", "met_lent_by" };
 
 	drawer.trace = shaders_make ( drawer.on, code [ 0 ] );
 	drawer.marks_vertex = shaders_make ( drawer.on, code [ 1 ] );
@@ -185,6 +186,7 @@ bool graphics::meeting_begin ( meeting_drawer& drawer, const mesh_drawer& meshes
 	drawer.vertex = shaders_make ( drawer.on, code [ 3 ] );
 	drawer.pixel = shaders_make ( drawer.on, code [ 4 ] );
 	drawer.sky = shaders_make ( drawer.on, code [ 5 ] );
+	drawer.lend = shaders_make ( drawer.on, code [ 6 ] );
 	fine = shaders_layouts ( drawer.on, tracing, 1, drawer.trace_layouts ) && shaders_layouts ( drawer.on, marking, 2, drawer.marks_layouts ) && shaders_layouts ( drawer.on, shading, 2, drawer.layouts );
 
 	for ( int32_t i = 0; i < 6; i++ )
@@ -193,7 +195,7 @@ bool graphics::meeting_begin ( meeting_drawer& drawer, const mesh_drawer& meshes
 	for ( int32_t i = 0; i < 2; i++ )
 		drawer.marks_bindings [ i ] = shaders_binding ( code [ 2 ].reflect, marks_names [ i ] );
 
-	for ( int32_t i = 0; i < 5; i++ )
+	for ( int32_t i = 0; i < MEETING_OWN; i++ )
 		drawer.own_bindings [ i ] = shaders_binding ( code [ 4 ].reflect, own_names [ i ] );
 
 	gpu::pipeline_desc desc;
@@ -239,7 +241,14 @@ bool graphics::meeting_begin ( meeting_drawer& drawer, const mesh_drawer& meshes
 	desc.pixel = drawer.sky;
 	desc.name = "mirrored sky";
 	drawer.sky_pipeline.desc = desc;
-	fine = fine && drawer.trace_pipeline.value && drawer.marks_pipeline.value && sampling_take ( drawer.on, drawer.plain, 1 ).value && sampling_take ( drawer.on, drawer.sky_pipeline, 1 ).value;
+	desc.pixel = drawer.lend;
+	desc.colors [ 1 ] = gpu::format::RGBA16_FLOAT;
+	desc.color_count = 2;
+	desc.depth = gpu::pipeline_desc ( ).depth;
+	desc.depth_test = false;
+	desc.name = "light at mirrored places";
+	drawer.lend_pipeline = gpu::pipeline_make ( drawer.on, desc );
+	fine = fine && drawer.lend_pipeline.value && drawer.trace_pipeline.value && drawer.marks_pipeline.value && sampling_take ( drawer.on, drawer.plain, 1 ).value && sampling_take ( drawer.on, drawer.sky_pipeline, 1 ).value;
 
 	if ( !fine )
 		drawer.problem = stock::text ( "the pipelines of traced mirrors could not be made" );
@@ -250,10 +259,11 @@ bool graphics::meeting_begin ( meeting_drawer& drawer, const mesh_drawer& meshes
 
 void graphics::meeting_end ( meeting_drawer& drawer ) {
 
-	const gpu::shader shaders [ 6 ] = { drawer.trace, drawer.marks_vertex, drawer.marks_pixel, drawer.vertex, drawer.pixel, drawer.sky };
+	const gpu::shader shaders [ 7 ] = { drawer.trace, drawer.marks_vertex, drawer.marks_pixel, drawer.vertex, drawer.pixel, drawer.sky, drawer.lend };
 
 	gpu::pipeline_destroy ( drawer.on, drawer.trace_pipeline );
 	gpu::pipeline_destroy ( drawer.on, drawer.marks_pipeline );
+	gpu::pipeline_destroy ( drawer.on, drawer.lend_pipeline );
 	sampling_drop ( drawer.on, drawer.plain );
 	sampling_drop ( drawer.on, drawer.sky_pipeline );
 
@@ -370,6 +380,8 @@ bool graphics::meeting_draw ( meeting_drawer& drawer, mesh_drawer& meshes, const
 	meshes.mirror.before = view.before;
 	meshes.nearby = view.surfaces;
 	meshes.meeting = view.matte ? ( view.before ? meeting_kind::MATTE_AGAIN : meeting_kind::MATTE ) : meeting_kind::MIRROR;
+	meshes.met_turn = static_cast < int32_t > ( view.turn % 4096 );
+	meshes.met_spill = view.matte || view.shade ? 0.0f : view.before ? view.spill : -view.spill;
 	meshes.extra_bytes = static_cast < int64_t > ( around.rows.count ( ) ) * AROUND_ROW_BYTES;
 
 	bool fine = meshes_lamps_write ( meshes, view.view_projection, view.eye, *view.light, offset, constants [ 31 ] );
@@ -378,7 +390,12 @@ bool graphics::meeting_draw ( meeting_drawer& drawer, mesh_drawer& meshes, const
 		stock::bytes_copy ( meshes.extra, around.rows.data ( ), meshes.extra_bytes );
 
 	meshes.extra_bytes = 0;
-	fine = fine && meeting_trace ( drawer, around, list, view, into ) && meeting_marks ( drawer, meshes, list, offset, into ) && meeting_shade ( drawer, meshes, around, list, view, offset, constants, into );
+	fine = fine && meeting_trace ( drawer, around, list, view, into ) && meeting_marks ( drawer, meshes, list, offset, into );
+
+	if ( fine && view.relit )
+		fine = meeting_lend ( drawer, meshes, around, list, offset, constants, into, *view.relit ) && relighting_draw ( *view.relighting, list, view, into, *view.relit );
+
+	fine = fine && meeting_shade ( drawer, meshes, around, list, view, offset, constants, into );
 	meshes.mirror = mirror;
 	meshes.nearby = nearby;
 	meshes.meeting = meeting_kind::NONE;
@@ -472,9 +489,41 @@ bool graphics::meeting_marks ( meeting_drawer& drawer, const mesh_drawer& meshes
 
 }
 
+bool graphics::meeting_lend ( meeting_drawer& drawer, mesh_drawer& meshes, const around_state& around, gpu::commands list, int64_t offset, const float* constants, const meeting_picture& from, const relighting_picture& into ) {
+
+	gpu::bind_set set = meeting_set ( drawer, meshes, around, offset, from, nullptr );
+	gpu::bind_set plain = meshes_plain_set ( meshes, false );
+	gpu::pass_desc pass;
+
+	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, into.fresh );
+	pass.colors [ 0 ].load = gpu::load_choice::DISCARD;
+	pass.colors [ 1 ].target = gpu::texture_view ( drawer.on, into.fresh_by );
+	pass.colors [ 1 ].load = gpu::load_choice::DISCARD;
+	pass.color_count = 2;
+	pass.width = into.width;
+	pass.height = into.height;
+	pass.name = "light at mirrored places";
+
+	bool fine = set.value && plain.value && gpu::pass_begin ( list, pass );
+
+	if ( fine ) {
+
+		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( into.width ), static_cast < float > ( into.height ) );
+		gpu::scissor_set ( list, 0, 0, into.width, into.height );
+		fine = gpu::pipeline_set ( list, drawer.lend_pipeline ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, set ) && gpu::bind_set_use ( list, 2, plain ) && gpu::draw ( list, 3 );
+		gpu::pass_end ( list );
+
+	}
+
+	gpu::bind_set_destroy ( drawer.on, set );
+
+	return fine;
+
+}
+
 bool graphics::meeting_shade ( meeting_drawer& drawer, mesh_drawer& meshes, const around_state& around, gpu::commands list, const meeting_view& view, int64_t offset, const float* constants, const meeting_picture& into ) {
 
-	gpu::bind_set set = meeting_set ( drawer, meshes, around, offset, into );
+	gpu::bind_set set = meeting_set ( drawer, meshes, around, offset, into, view.relit );
 	gpu::bind_set plain = meshes_plain_set ( meshes, false );
 	gpu::pass_desc pass;
 
@@ -522,14 +571,14 @@ gpu::pipeline graphics::meeting_take ( meeting_drawer& drawer, mesh_drawer& mesh
 
 }
 
-gpu::bind_set graphics::meeting_set ( const meeting_drawer& drawer, mesh_drawer& meshes, const around_state& around, int64_t offset, const meeting_picture& of ) {
+gpu::bind_set graphics::meeting_set ( const meeting_drawer& drawer, mesh_drawer& meshes, const around_state& around, int64_t offset, const meeting_picture& of, const relighting_picture* relit ) {
 
-	gpu::bind_item items [ MESH_PASS_ITEMS + 5 ];
+	gpu::bind_item items [ MESH_PASS_ITEMS + MEETING_OWN ];
 	gpu::bind_item* own = items + MESH_PASS_ITEMS;
 
 	meshes_pass_items ( meshes, offset, gpu::texture ( ), items );
 
-	for ( int32_t i = 0; i < 5; i++ )
+	for ( int32_t i = 0; i < MEETING_OWN; i++ )
 		own [ i ].slot = drawer.own_bindings [ i ];
 
 	own [ 0 ].rays = around.scene;
@@ -537,7 +586,9 @@ gpu::bind_set graphics::meeting_set ( const meeting_drawer& drawer, mesh_drawer&
 	own [ 2 ].data = around.pool.indices.data;
 	own [ 3 ].picture = gpu::texture_view ( drawer.on, of.hits );
 	own [ 4 ].picture = gpu::texture_view ( drawer.on, of.ways );
+	own [ 5 ].picture = gpu::texture_view ( drawer.on, relit ? relit->smooth : meshes.white );
+	own [ 6 ].picture = gpu::texture_view ( drawer.on, relit ? relit->by [ relit->now ] : meshes.white );
 
-	return gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, MESH_PASS_ITEMS + 5 );
+	return gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, MESH_PASS_ITEMS + MEETING_OWN );
 
 }

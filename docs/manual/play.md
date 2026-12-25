@@ -1318,6 +1318,7 @@ A rough surface sends its rays a little apart in every frame. They are gathered 
 - See-through things, sheets, soft bodies and liquids are not met by rays. They still show where the camera sees them.
 - A hole cut by a material lets the ray end there: it shows the sky.
 - Wind does not move what is mirrored.
+- With a [`spill_3d`](#bounced-light) on the camera, what is mirrored gets only the part of the sky's light that reaches it, and the light that the surfaces around it throw at it: a closed room is as dark in a mirror as around it. Surfaces the camera does not see throw light by the color and glow of their material alone: the light of the sun, of the sky and of one bounce more, but not of lamps.
 - A mirror seen in a mirror shows the rooms and the sky, not the scene once more.
 - The mirrored meshes are kept a second time on the card, for up to 240 frames after they were last near.
 

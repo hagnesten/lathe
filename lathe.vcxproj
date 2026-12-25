@@ -1706,6 +1706,9 @@
     <ClCompile Include="src\graphics\traced\pools\pools.cpp">
       <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\traced\relighting\relighting.cpp">
+      <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\traced\settling\settling.cpp">
       <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
     </ClCompile>
@@ -8057,6 +8060,7 @@
     <ClInclude Include="src\graphics\traced\bending\bending.h" />
     <ClInclude Include="src\graphics\traced\meeting\meeting.h" />
     <ClInclude Include="src\graphics\traced\pools\pools.h" />
+    <ClInclude Include="src\graphics\traced\relighting\relighting.h" />
     <ClInclude Include="src\graphics\traced\settling\settling.h" />
     <ClInclude Include="src\graphics\traced\sources\sources.h" />
     <ClInclude Include="src\graphics\turning\turning.h" />

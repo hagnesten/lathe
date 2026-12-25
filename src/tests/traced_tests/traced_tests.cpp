@@ -209,6 +209,141 @@ void tests::traced_mirrors_spread_on_rough_floors ( check& report ) {
 
 }
 
+void tests::traced_mirrors_show_closed_rooms_dark ( check& report ) {
+
+	const float wide [ 3 ] = { 0.6f, 8.0f, 24.0f };
+	const double open [ 3 ] = { 0.993, 0.446, 0.083 };
+	const int32_t across = MATERIALS_TEST_SIZE / 2;
+	materials_case one;
+	gpu::device on = reference_device_open ( report );
+	bool fine = gpu::device_valid ( on ) && traced_begin ( report, one ) && report.expect ( materials_write ( one, "sign.material", "lathe material 1\ncolor 0.5 0.5 0.5 1.0\nrough 1.0\n" ), "a gray sign is written" );
+	double whole = 0.0;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		one.light.ambient [ c ] = 0.8f;
+
+	one.size = across;
+	one.spill.strength = 0.001f;
+	one.spill.rays = 1.0f;
+
+	if ( fine )
+		one.items [ 1 ] = materials_pane ( "sign.material", 2.4f, 4.0f );
+
+	for ( int32_t k = 0; fine && k < 3; k++ ) {
+
+		double apart = 0.0;
+		double sum = 0.0;
+
+		one.items [ 0 ].model [ 0 ] = wide [ k ];
+		one.items [ 0 ].model [ 5 ] = wide [ k ];
+		fine = traced_middle ( report, on, one, 20, sum, apart );
+		whole = k == 0 ? sum / open [ 0 ] : whole;
+
+		if ( fine )
+			report.expect ( whole > 0.05 && stock::abs ( sum / whole - open [ k ] ) < 0.03 && apart / whole < 0.12, stock::writer ( ).add ( "a sign over a mirror " ).fixed ( wide [ k ], 1 ).add ( " m wide shows in it with " ).fixed ( sum / whole, 3 ).add ( " of the sky's light, where " ).fixed ( open [ k ], 3 ).add ( " reaches it, and its pixels differ by " ).fixed ( apart / whole, 3 ).get ( ) );
+
+	}
+
+	double usual = 0.0;
+	double apart = 0.0;
+
+	one.spill.strength = 0.0f;
+	fine = fine && traced_middle ( report, on, one, 2, usual, apart );
+	report.expect ( fine && stock::abs ( usual / whole - 1.0 ) < 0.03, stock::writer ( ).add ( "without a spill_3d the sky lights it as it does everything else, with " ).fixed ( usual / stock::max ( whole, 0.0001 ), 3 ).get ( ) );
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+bool tests::traced_middle ( check& report, gpu::device on, materials_case& one, int32_t frames, double& sum, double& apart ) {
+
+	stock::list < uint8_t > pixels;
+	double least = 1000.0;
+	double most = 0.0;
+
+	sum = 0.0;
+
+	if ( !materials_draw ( report, on, one, pixels, frames ) )
+		return false;
+
+	for ( int32_t i = 0; i < 36; i++ ) {
+
+		double seen = image::srgb_to_linear ( pixels [ ( ( one.size / 2 - 3 + i / 6 ) * one.size + one.size / 2 - 3 + i % 6 ) * 4 ] / 255.0 );
+
+		sum += seen / 36.0;
+		least = stock::min ( least, seen );
+		most = stock::max ( most, seen );
+
+	}
+
+	apart = most - least;
+
+	return true;
+
+}
+
+bool tests::traced_thrown_scene ( check& report, materials_case& one ) {
+
+	if ( !traced_begin ( report, one ) || !report.expect ( materials_write ( one, "sign.material", "lathe material 1\nrough 1.0\n" ), "a sign is written" ) )
+		return false;
+
+	one.size = MATERIALS_TEST_SIZE / 2;
+	one.spill.strength = 1.0f;
+	one.spill.rays = 1.0f;
+	one.items [ 0 ].model [ 0 ] = 0.6f;
+	one.items [ 0 ].model [ 5 ] = 0.6f;
+	one.items [ 1 ] = materials_pane ( "sign.material", 2.4f, 4.0f );
+	one.items.push ( materials_pane ( "", 8.0f, -0.02f ) );
+	one.items [ 2 ].rough = 1.0f;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		one.items [ 1 ].color [ c ] = 0.5f;
+
+	return true;
+
+}
+
+void tests::traced_thrown_by ( materials_case& one, bool sunlit ) {
+
+	const float sun [ 3 ] = { -0.83205f, 0.0f, -0.5547f };
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+
+		one.items [ 2 ].color [ c ] = sunlit ? 0.5f : 0.0f;
+		one.items [ 2 ].glow [ c ] = sunlit ? 0.0f : 0.5f;
+		one.light.sun [ c ] = sun [ c ];
+		one.light.sun_color [ c ] = sunlit ? 1.8028f : 0.0f;
+
+	}
+
+}
+
+void tests::traced_mirrors_show_thrown_light ( check& report ) {
+
+	const char* from [ 2 ] = { "glows", "lies in the sun" };
+	const double expected = ( 0.5 * 0.96 + 0.04 ) * 0.5 * 0.547;
+	materials_case one;
+	gpu::device on = reference_device_open ( report );
+	bool fine = gpu::device_valid ( on ) && traced_thrown_scene ( report, one );
+
+	for ( int32_t k = 0; fine && k < 2; k++ ) {
+
+		double apart = 0.0;
+		double sum = 0.0;
+
+		traced_thrown_by ( one, k == 1 );
+		fine = traced_middle ( report, on, one, 20, sum, apart );
+
+		if ( fine )
+			report.expect ( stock::abs ( sum / expected - 1.0 ) < 0.1 && apart / expected < 0.2, stock::writer ( ).add ( "a sign over ground that " ).add ( from [ k ] ).add ( " shows in a mirror with " ).fixed ( sum, 3 ).add ( ", where " ).fixed ( expected, 3 ).add ( " is thrown at it, and its pixels differ by " ).fixed ( apart / expected, 3 ).add ( " of that" ).get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::traced_mirrors_leave_no_trail ( check& report ) {
 
 	const char* roughs [ 3 ] = { "0.0", "0.05", "0.3" };
@@ -290,6 +425,39 @@ void tests::traced_mirrors_match_on_the_graphics_card ( check& report ) {
 
 }
 
+void tests::traced_mirrors_light_matches_on_the_graphics_card ( check& report ) {
+
+	gpu_session session;
+	materials_case one;
+	stock::list < uint8_t > pixels [ 2 ];
+	gpu::device on = reference_device_open ( report );
+	bool drawn = gpu::device_valid ( on ) && traced_thrown_scene ( report, one );
+
+	if ( drawn )
+		traced_thrown_by ( one, true );
+
+	drawn = drawn && materials_draw ( report, on, one, pixels [ 0 ], 4 );
+	gpu::device_close ( on );
+
+	if ( drawn && gpu_begin ( "traced_mirrors_light_matches_on_the_graphics_card", report, session ) ) {
+
+		int32_t off = 0;
+		bool traces = gpu::device_features ( session.device ).ray_tracing;
+
+		drawn = !traces || materials_draw ( report, session.device, one, pixels [ 1 ], 4 );
+		gpu_end ( session );
+
+		for ( int32_t i = 0; traces && drawn && i < pixels [ 0 ].count ( ); i += 4 )
+			off += stock::abs ( pixels [ 0 ] [ i ] - pixels [ 1 ] [ i ] ) > 4 ? 1 : 0;
+
+		report.expect ( drawn && off <= one.size * one.size / 50, stock::writer ( ).add ( "light thrown at what a mirror shows is within 4 of 255 of the processor's in all but " ).number ( off ).add ( " of " ).number ( one.size * one.size ).add ( " pixels" ).get ( ) );
+
+	}
+
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::traced_tests ( suite& into ) {
 
 	into.add ( "traced_mirrors_show_what_is_behind_the_camera", traced_mirrors_show_what_is_behind_the_camera );
@@ -297,7 +465,10 @@ void tests::traced_tests ( suite& into ) {
 	into.add ( "traced_mirrors_follow_layers", traced_mirrors_follow_layers );
 	into.add ( "traced_mirrors_shade_what_they_show", traced_mirrors_shade_what_they_show );
 	into.add ( "traced_mirrors_spread_on_rough_floors", traced_mirrors_spread_on_rough_floors );
+	into.add ( "traced_mirrors_show_closed_rooms_dark", traced_mirrors_show_closed_rooms_dark );
+	into.add ( "traced_mirrors_show_thrown_light", traced_mirrors_show_thrown_light );
 	into.add ( "traced_mirrors_leave_no_trail", traced_mirrors_leave_no_trail );
 	into.add ( "traced_mirrors_match_on_the_graphics_card", traced_mirrors_match_on_the_graphics_card );
+	into.add ( "traced_mirrors_light_matches_on_the_graphics_card", traced_mirrors_light_matches_on_the_graphics_card );
 
 }

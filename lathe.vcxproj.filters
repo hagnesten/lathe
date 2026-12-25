@@ -1891,6 +1891,9 @@
     <Filter Include="src\graphics\traced\pools">
       <UniqueIdentifier>{5EB37ED4-D900-4C45-D28F-743E16944CA6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\traced\relighting">
+      <UniqueIdentifier>{A26B9065-4E83-4622-5F96-DE00DF6653F6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\traced\settling">
       <UniqueIdentifier>{8139C196-B2FE-22EA-0217-66FCD7C29257}</UniqueIdentifier>
     </Filter>
@@ -9864,6 +9867,9 @@
     <ClCompile Include="src\graphics\traced\pools\pools.cpp">
       <Filter>src\graphics\traced\pools</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\traced\relighting\relighting.cpp">
+      <Filter>src\graphics\traced\relighting</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\traced\settling\settling.cpp">
       <Filter>src\graphics\traced\settling</Filter>
     </ClCompile>
@@ -17428,6 +17434,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\traced\pools\pools.h">
       <Filter>src\graphics\traced\pools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\traced\relighting\relighting.h">
+      <Filter>src\graphics\traced\relighting</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\traced\settling\settling.h">
       <Filter>src\graphics\traced\settling</Filter>

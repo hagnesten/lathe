@@ -65,6 +65,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 			continue;
 
 		around_solid ( drawer, one, made );
+		made.item = i;
 
 		if ( made.look.value )
 			found.draws.push ( made );
@@ -88,8 +89,15 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 		pool_find shape;
 		bool here = one.points.value != points.value ? around_shaped ( drawer, state, list, items [ one.item ], one, shape ) : pools_take ( state.pool, list, points, indices, one.first_index, one.index_count, shape );
 
+		stock::name material;
+
+		if ( one.item < -1 )
+			material = standing->materials [ -1 - one.item ];
+		else if ( one.item >= 0 )
+			material = items [ one.item ].material;
+
 		if ( here )
-			around_put ( state, one, shape );
+			around_put ( drawer, state, material, one, shape );
 
 	}
 
@@ -154,7 +162,7 @@ bool graphics::around_bent ( mesh_drawer& drawer, around_state& state, gpu::comm
 		stock::bytes_copy ( made.made.glow, look.glow, 16 );
 
 		if ( bending_shape ( state.bending, state.pool, list, body, file.indices, made.first_index, made.index_count, shape ) )
-			around_put ( state, made, shape );
+			around_put ( drawer, state, item.material, made, shape );
 		else
 			state.lacking = state.lacking || state.casting;
 
@@ -186,7 +194,27 @@ bool graphics::around_shaped ( mesh_drawer& drawer, around_state& state, gpu::co
 
 }
 
-void graphics::around_put ( around_state& state, const repeat_draw& of, const pool_find& shape ) {
+void graphics::around_throws ( const mesh_drawer& drawer, stock::name material, around_row& row ) {
+
+	const material_slot* slot = materials_find ( drawer, material );
+	material_values worn;
+
+	if ( slot )
+		materials_values ( slot->look, worn );
+
+	bool painted = slot && ( !slot->look.pictures [ 0 ].empty ( ) || !slot->look.code.empty ( ) );
+	bool lamps = slot && !slot->look.pictures [ 3 ].empty ( );
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+
+		row.matte [ c ] = row.made.color [ c ] * worn.color [ c ] * ( painted ? AROUND_PAINTED : 1.0f );
+		row.shone [ c ] = ( row.made.glow [ c ] + worn.glow [ c ] ) * ( lamps ? AROUND_PAINTED : 1.0f );
+
+	}
+
+}
+
+void graphics::around_put ( mesh_drawer& drawer, around_state& state, stock::name material, const repeat_draw& of, const pool_find& shape ) {
 
 	gpu::ray_item item;
 	around_row row;
@@ -206,6 +234,7 @@ void graphics::around_put ( around_state& state, const repeat_draw& of, const po
 	row.first_index = shape.first_index;
 	row.look = static_cast < uint32_t > ( look );
 	row.moved = shape.moved ? 1u : 0u;
+	around_throws ( drawer, material, row );
 	state.items.push ( item );
 	state.rows.push ( row );
 
@@ -306,6 +335,7 @@ void graphics::around_kept ( mesh_drawer& drawer, const float* eye, const double
 
 			around_solid ( drawer, item, made );
 			made.look = set;
+			made.item = -1 - spot.material;
 			made.paint = spot.material > 0 ? materials_paint ( drawer, from.materials [ spot.material ] ) : -1;
 
 		}

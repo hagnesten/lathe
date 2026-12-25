@@ -109,6 +109,7 @@ void graphics::canvas_stop ( canvas& paint ) {
 		around_end ( paint.shading );
 		meeting_end ( paint.meeting );
 		settling_end ( paint.settling );
+	relighting_end ( paint.relighting );
 
 	}
 
@@ -1811,9 +1812,9 @@ bool graphics::canvas_traced_start ( canvas& paint ) {
 	if ( gpu::device_valid ( paint.meeting.on ) )
 		return paint.meshes.met != nullptr;
 
-	if ( !meeting_begin ( paint.meeting, paint.meshes ) || !settling_begin ( paint.settling, paint.on ) ) {
+	if ( !meeting_begin ( paint.meeting, paint.meshes ) || !settling_begin ( paint.settling, paint.on ) || !relighting_begin ( paint.relighting, paint.on ) ) {
 
-		paint.problem = paint.meeting.problem.empty ( ) ? paint.settling.problem : paint.meeting.problem;
+		paint.problem = !paint.meeting.problem.empty ( ) ? paint.meeting.problem : !paint.settling.problem.empty ( ) ? paint.settling.problem : paint.relighting.problem;
 
 		return false;
 
@@ -1849,6 +1850,15 @@ bool graphics::canvas_rays_fit ( canvas& paint, const scene_target& target, floa
 
 }
 
+bool graphics::canvas_relit_fit ( canvas& paint, bool wanted, const meeting_picture& met, relighting_picture& relit ) {
+
+	if ( relit.width > 0 && ( !wanted || relit.width != relighting_size ( met.width ) || relit.height != relighting_size ( met.height ) ) )
+		relighting_drop ( paint.relighting, relit );
+
+	return !wanted || relit.width > 0 || relighting_make ( paint.relighting, met.width, met.height, relit );
+
+}
+
 bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection ) {
 
 	const mirror_settings& mirror = view.post.mirror;
@@ -1862,7 +1872,7 @@ bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scen
 	if ( !canvas_rays_fit ( paint, target, sunned && canvas_traced_start ( paint ) ? 1.0f : 0.0f, target.sunning, target.sunned ) )
 		return false;
 
-	if ( ( wanted && !canvas_traced_start ( paint ) ) || !canvas_rays_fit ( paint, target, mirrored, target.met, target.settled ) || !canvas_rays_fit ( paint, target, spilled, target.spilling, target.spilled ) )
+	if ( ( wanted && !canvas_traced_start ( paint ) ) || !canvas_rays_fit ( paint, target, mirrored, target.met, target.settled ) || !canvas_rays_fit ( paint, target, spilled, target.spilling, target.spilled ) || !canvas_relit_fit ( paint, mirrored > 0.0f && spilled > 0.0f, target.met, target.relit ) )
 		return false;
 
 	if ( !wanted ) {
@@ -1895,11 +1905,18 @@ bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scen
 	from.gloss = target.gloss;
 	from.reach = reach;
 	from.rough = mirror.rays_rough;
+	from.spill = spilled > 0.0f ? spill.strength : 0.0f;
 	from.turn = target.settled.known && target.settled.camera == view.camera ? target.settled.turn : 0;
+	from.before = spilled > 0.0f && target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;
+
+	from.camera = view.camera;
+	from.relighting = &paint.relighting;
+	from.relit = target.relit.width > 0 ? &target.relit : nullptr;
 
 	if ( fine && mirrored > 0.0f )
 		fine = meeting_draw ( paint.meeting, paint.meshes, paint.around, list, from, target.met ) && settling_draw ( paint.settling, list, from, target.met, view.camera, target.settled );
 
+	from.relit = nullptr;
 	from.matte = true;
 	from.turn = target.spilled.known && target.spilled.camera == view.camera ? target.spilled.turn : 0;
 	from.before = target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;
@@ -2742,6 +2759,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	creases_drop ( paint.creases, target.creases );
 	meeting_drop ( paint.meeting, target.met );
 	settling_drop ( paint.settling, target.settled );
+	relighting_drop ( paint.relighting, target.relit );
 	meeting_drop ( paint.meeting, target.spilling );
 	settling_drop ( paint.settling, target.spilled );
 	meeting_drop ( paint.meeting, target.sunning );

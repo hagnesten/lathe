@@ -26,6 +26,8 @@ namespace graphics {
 		int32_t first_index = 0;
 		int32_t index_count = 0;
 		int32_t group = 0;
+		bool painted = false;
+		bool lamps = false;
 		mesh_instance made;
 
 	};

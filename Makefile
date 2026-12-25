@@ -591,6 +591,7 @@ SOURCES = \
 	src/graphics/traced/bending/bending.cpp \
 	src/graphics/traced/meeting/meeting.cpp \
 	src/graphics/traced/pools/pools.cpp \
+	src/graphics/traced/relighting/relighting.cpp \
 	src/graphics/traced/settling/settling.cpp \
 	src/graphics/traced/sources/sources.cpp \
 	src/graphics/turning/turning.cpp \
@@ -3141,6 +3142,7 @@ HEADERS = \
 	src/graphics/traced/bending/bending.h \
 	src/graphics/traced/meeting/meeting.h \
 	src/graphics/traced/pools/pools.h \
+	src/graphics/traced/relighting/relighting.h \
 	src/graphics/traced/settling/settling.h \
 	src/graphics/traced/sources/sources.h \
 	src/graphics/turning/turning.h \

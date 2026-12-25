@@ -36,6 +36,8 @@ namespace tests {
 
 	void tinting_shows_in_traced_mirrors ( check& report );
 
+	void tinting_colors_light_thrown_in_mirrors ( check& report );
+
 	void tinting_reaches_the_code_of_a_material ( check& report );
 
 	void tinting_shows_in_stills ( check& report );

@@ -146,6 +146,8 @@ bool graphics::repeats_gather ( mesh_drawer& drawer, const mesh_item* items, int
 
 		made.look = look.set;
 		made.thin = look.thin;
+		made.painted = look.painted;
+		made.lamps = look.lamps;
 		stock::bytes_copy ( made.made.color, look.color, 16 );
 		stock::bytes_copy ( made.made.surface, look.surface, 16 );
 		stock::bytes_copy ( made.made.glow, look.glow, 16 );

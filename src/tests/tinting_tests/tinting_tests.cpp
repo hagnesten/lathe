@@ -329,6 +329,29 @@ void tests::tinting_shows_in_traced_mirrors ( check& report ) {
 
 }
 
+void tests::tinting_colors_light_thrown_in_mirrors ( check& report ) {
+
+	materials_case one;
+	models::model ground;
+	stock::list < uint8_t > pixels [ TINTING_COUNT ];
+	gpu::device on = reference_device_open ( report );
+
+	tinting_square ( -0.5f, 0.5f, ground );
+
+	if ( gpu::device_valid ( on ) && traced_thrown_scene ( report, one ) && report.expect ( tinting_files ( one, ground ), "three grounds are written" ) ) {
+
+		traced_thrown_by ( one, true );
+
+		if ( tinting_draw ( report, on, one, 2, pixels, TINTING_FRAMES ) )
+			tinting_same ( report, "a sign in a mirror, lit by ground outside the picture", pixels );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::tinting_reaches_the_code_of_a_material ( check& report ) {
 
 	materials_case one;
@@ -494,6 +517,7 @@ void tests::tinting_tests ( suite& into ) {
 	into.add ( "tinting_cuts_holes_and_their_shadows", tinting_cuts_holes_and_their_shadows );
 	into.add ( "tinting_stays_on_a_model_bent_by_bones", tinting_stays_on_a_model_bent_by_bones );
 	into.add ( "tinting_shows_in_traced_mirrors", tinting_shows_in_traced_mirrors );
+	into.add ( "tinting_colors_light_thrown_in_mirrors", tinting_colors_light_thrown_in_mirrors );
 	into.add ( "tinting_reaches_the_code_of_a_material", tinting_reaches_the_code_of_a_material );
 	into.add ( "tinting_shows_in_stills", tinting_shows_in_stills );
 	into.add ( "tinting_shows_in_tiles", tinting_shows_in_tiles );
