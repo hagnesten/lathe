@@ -86,6 +86,14 @@ namespace tests {
 
 	void camerawork_action_puts_a_camera_on_part_of_the_screen ( check& report );
 
+	void camerawork_action_splits_the_screen_when_players_part ( check& report );
+
+	lathe::vector4 camerawork_view ( const camerawork_bench& bench, world::entity one );
+
+	void camerawork_line_parts_two_players ( check& report );
+
+	void camerawork_line_eases_without_a_jump ( check& report );
+
 	void camerawork_types_match_the_sdk ( check& report );
 
 	void camerawork_tests ( suite& into );

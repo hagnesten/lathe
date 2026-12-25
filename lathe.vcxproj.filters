@@ -3454,6 +3454,9 @@
     <Filter Include="src\play\camerawork\kicking">
       <UniqueIdentifier>{1BFF190A-AE52-0A5A-D34F-075FC21E1B31}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\camerawork\parting">
+      <UniqueIdentifier>{E95CBAE6-6954-0B45-002C-BA8826C5A7BC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\camerawork\pursuing">
       <UniqueIdentifier>{444AB36A-E982-123B-CB04-FDC164691D37}</UniqueIdentifier>
     </Filter>
@@ -10521,6 +10524,9 @@
     <ClCompile Include="src\play\camerawork\kicking\kicking.cpp">
       <Filter>src\play\camerawork\kicking</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\camerawork\parting\parting.cpp">
+      <Filter>src\play\camerawork\parting</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\camerawork\pursuing\pursuing.cpp">
       <Filter>src\play\camerawork\pursuing</Filter>
     </ClCompile>
@@ -17533,6 +17539,9 @@
     </ClInclude>
     <ClInclude Include="src\play\camerawork\kicking\kicking.h">
       <Filter>src\play\camerawork\kicking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\camerawork\parting\parting.h">
+      <Filter>src\play\camerawork\parting</Filter>
     </ClInclude>
     <ClInclude Include="src\play\camerawork\pursuing\pursuing.h">
       <Filter>src\play\camerawork\pursuing</Filter>

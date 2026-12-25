@@ -246,6 +246,23 @@ void bomb_lands ( lathe::query < const bomb, const lathe::position > bombs, lath
 
 The camera for the whole window is drawn first and the parts over it, by stable id, up to 15 of them. A `shot` picks and blends among the whole cameras only. Each part of a 2D scene has its own `height`, `background`, `pixels`, lights and flood light, and a `follow_2d` keeps its room to the part's own shape. With only parts and no whole camera, the rest of the window stays empty. `draw` systems run once and draw over all of it.
 
+#### A line that comes and goes
+
+Two players near each other can share one screen and have half each when they part. Give the first player's camera a `parting`: it measures from `first` to `second` and sets the `view` of its own camera and of the camera in `other`, in 2D and in 3D.
+
+| Field | Meaning |
+| --- | --- |
+| `other` | The second player's camera |
+| `first`, `second` | The two entities whose distance counts |
+| `near` | Up to this many meters apart the first camera has the whole screen |
+| `far` | From this many meters on each camera has half. Between the two the line moves in from the right edge |
+| `settle` | Seconds until a twentieth of the way is left, at any tick rate; 0 moves the line at once |
+| `stacked` | The first camera above the other instead of beside it, with the line coming up from the bottom |
+
+While the screen is whole, only the first camera is seen, so let it keep both players in view, with a [group](#groups) in 2D for example. When one of the two entities is gone, the first camera gets the whole screen back. The line moves with the ticks, so it is the same in a replay and for every player of a networked game.
+
+"Split screen when players part" (`camera_parting id=@... other=@... first=@... second=@...`) adds one.
+
 ### Tile maps
 
 ![Ledge's level: a solid ground map and a background map painted from one tile sheet, the ground's collision boxes outlined in green, the palette in the corner](../media/tiles.png)

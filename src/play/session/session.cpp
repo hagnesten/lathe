@@ -11,6 +11,7 @@
 #include "play/flattening/handover/handover.h"
 #include "play/camerawork/pursuing/pursuing.h"
 #include "play/camerawork/kicking/kicking.h"
+#include "play/camerawork/parting/parting.h"
 #include "play/camerawork/shaking/shaking.h"
 #include "play/camerawork/shots/shots.h"
 #include "play/graining/graining.h"
@@ -58,6 +59,7 @@ void play::play_systems ( world::schedule& plan, code::module_output& output, co
 	graining_add ( plan, &types );
 	laying_add ( plan, &types );
 	pursuing_add ( plan, &types );
+	parting_add ( plan, &types );
 	shots_add ( plan, &types );
 	shaking_add ( plan, &types );
 	kicking_add ( plan, &types );

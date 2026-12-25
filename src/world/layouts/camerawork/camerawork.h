@@ -66,6 +66,22 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::parting > [ ] = {
+
+		ROWS_FIELD ( lathe::parting, other, .tip = "The camera that gets the other part of the window" ),
+		ROWS_FIELD ( lathe::parting, first, .tip = "The entity this camera is for" ),
+		ROWS_FIELD ( lathe::parting, second, .tip = "The entity the other camera is for" ),
+		ROWS_FIELD ( lathe::parting, near, .least = 0.0, .tip = "Up to this distance between the two, this camera fills the whole window, in units" ),
+		ROWS_FIELD ( lathe::parting, far, .least = 0.0, .tip = "From this distance on, each camera has half of the window, in units" ),
+		ROWS_FIELD ( lathe::parting, settle, .least = 0.0, .tip = "Seconds until the line has nearly caught up; 0 keeps up exactly" ),
+		ROWS_FIELD ( lathe::parting, stacked, .tip = "Puts the other camera below instead of to the right" ),
+		ROWS_FIELD ( lathe::parting, spare, .spare = true ),
+		ROWS_FIELD ( lathe::parting, line, .tip = "Kept by the engine: the other camera's share of the window, from 0 for one picture to 0.5 for halves" ),
+		ROWS_FIELD ( lathe::parting, held, .tip = "Kept by the engine: whether the line has been placed" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::shake > [ ] = {
 
 		ROWS_FIELD ( lathe::shake, reach, .tip = "The farthest it moves the camera along its own axes, in units" ),

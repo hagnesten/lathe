@@ -1536,6 +1536,7 @@ room_2d "A part of the level that holds the view while the camera's target is in
 gather_2d "Makes a 2D camera keep a whole group in view"
 gathered_2d "Puts an entity into the group of a `gather_2d`"
 shot "Which of several cameras shows, and how it takes over"
+parting "Lets two cameras share the screen while two players are near and splits it when they part"
 shake "Lets a camera be shaken"
 jolt "Send this event to shake the cameras near a place"
 jolt.at "Where it happens"

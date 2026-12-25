@@ -80,6 +80,21 @@ namespace lathe {
 
 	};
 
+	struct parting {
+
+		entity other;
+		entity first;
+		entity second;
+		float near = 8.0f;
+		float far = 12.0f;
+		float settle = 0.3f;
+		bool stacked = false;
+		bool spare [ 3 ] = { };
+		float line = 0.0f;
+		uint32_t held = 0;
+
+	};
+
 	struct shake {
 
 		vector3 reach = { 0.5f, 0.5f, 0.0f };

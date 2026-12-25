@@ -20,4 +20,8 @@ namespace workshop {
 
 	bool splitting_run ( action_context& at, const action_values& given, action_result& out );
 
+	bool splitting_part ( action_context& at, const action_values& given, action_result& out );
+
+	bool splitting_camera ( const action_context& at, uint64_t id );
+
 }

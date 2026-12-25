@@ -5,6 +5,7 @@
 #include "code/reflect/model/model.h"
 #include "graphics/offscreen/offscreen.h"
 #include "play/camerawork/kicking/kicking.h"
+#include "play/camerawork/parting/parting.h"
 #include "play/camerawork/pursuing/pursuing.h"
 #include "play/camerawork/shaking/shaking.h"
 #include "play/camerawork/shots/shots.h"
@@ -28,6 +29,7 @@ void tests::camerawork_start ( camerawork_bench& bench, int32_t rate ) {
 	play::shots_add ( bench.plan, &bench.game.types );
 	play::shaking_add ( bench.plan, &bench.game.types );
 	play::kicking_add ( bench.plan, &bench.game.types );
+	play::parting_add ( bench.plan, &bench.game.types );
 	world::schedule_build ( bench.plan );
 	bench.step.step = 1.0 / rate;
 	bench.step.rate = rate;
@@ -732,6 +734,131 @@ void tests::camerawork_action_puts_a_camera_on_part_of_the_screen ( check& repor
 
 }
 
+void tests::camerawork_action_splits_the_screen_when_players_part ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+
+	workshop::action_result eye = workshop::actions_command ( registry, at, "entity_create_2d kind=camera" );
+	workshop::action_result other = workshop::actions_command ( registry, at, "entity_create_2d kind=camera" );
+	workshop::action_result first = workshop::actions_command ( registry, at, "entity_create_2d kind=box" );
+	workshop::action_result second = workshop::actions_command ( registry, at, "entity_create_2d kind=box" );
+	int32_t steps = bench.doc.at;
+	stock::text players = stock::writer ( ).add ( " first=" ).add ( first.value ).add ( " second=" ).add ( second.value ).take ( );
+	workshop::action_result wrong = workshop::actions_command ( registry, at, stock::writer ( ).add ( "camera_parting id=" ).add ( eye.value ).add ( " other=" ).add ( first.value ).add ( players ).get ( ) );
+	workshop::action_result alone = workshop::actions_command ( registry, at, stock::writer ( ).add ( "camera_parting id=" ).add ( eye.value ).add ( " other=" ).add ( other.value ).add ( " first=" ).add ( first.value ).add ( " second=" ).add ( first.value ).get ( ) );
+
+	report.expect ( !wrong.fine && !alone.fine && bench.doc.at == steps, "a player for a camera, or one player twice, is refused" );
+
+	workshop::action_result made = workshop::actions_command ( registry, at, stock::writer ( ).add ( "camera_parting stacked=true id=" ).add ( eye.value ).add ( " other=" ).add ( other.value ).add ( players ).get ( ) );
+	world::entity one = workshop::journal_entity ( bench.doc, workshop::actions_id ( eye.value.get ( ) ) );
+	world::entity mate = workshop::journal_entity ( bench.doc, workshop::actions_id ( second.value.get ( ) ) );
+	lathe::parting part;
+
+	report.expect ( made.fine && bench.doc.at == steps + 1, made.message.get ( ) );
+	report.expect ( world::cells_read ( bench.game, one, bench.game.types.parting, part ) && part.stacked && stock::bytes_equal ( &part.second, &mate, 8 ), "one step names both players and the other camera" );
+	workshop::journal_undo ( bench.doc );
+	report.expect ( !world::world_has ( bench.game, one, bench.game.types.parting ), "and undo takes it away" );
+
+}
+
+lathe::vector4 tests::camerawork_view ( const camerawork_bench& bench, world::entity one ) {
+
+	lathe::camera_2d lens;
+
+	world::cells_read ( bench.game, one, bench.game.types.camera_2d, lens );
+
+	return lens.view;
+
+}
+
+void tests::camerawork_line_parts_two_players ( check& report ) {
+
+	camerawork_bench bench;
+	lathe::parting part;
+
+	camerawork_start ( bench, 60 );
+
+	world::entity mate = drawing_entity ( bench.game, 4.0, 0.0, 0.0 );
+	world::entity other = drawing_entity ( bench.game, 0.0, 0.0, 0.0 );
+
+	camerawork_put ( bench.game, other, bench.game.types.camera_2d, &bench.lens, sizeof ( bench.lens ) );
+	stock::bytes_copy ( &part.first, &bench.target, 8 );
+	stock::bytes_copy ( &part.second, &mate, 8 );
+	stock::bytes_copy ( &part.other, &other, 8 );
+	part.settle = 0.0f;
+	camerawork_put ( bench.game, bench.eye, bench.game.types.parting, &part, sizeof ( part ) );
+	camerawork_run ( bench, 1 );
+	report.expect ( play::drawing_whole ( camerawork_view ( bench, bench.eye ) ) && camerawork_view ( bench, other ).z == 0.0f, "two players near each other share one whole screen" );
+
+	camerawork_move ( bench.game, mate, 10.0, 0.0 );
+	camerawork_run ( bench, 1 );
+	report.close ( camerawork_view ( bench, bench.eye ).z, 0.75f, 0.0001f, "halfway between near and far the line has come halfway to the middle" );
+	report.close ( camerawork_view ( bench, other ).x, 0.75f, 0.0001f, "and the other camera begins where the first one ends" );
+
+	camerawork_move ( bench.game, mate, 40.0, 0.0 );
+	camerawork_run ( bench, 1 );
+	report.expect ( camerawork_view ( bench, bench.eye ).z == 0.5f && camerawork_view ( bench, other ).z == 0.5f && camerawork_view ( bench, other ).w == 1.0f, "past far each has half" );
+
+	part.stacked = true;
+	camerawork_put ( bench.game, bench.eye, bench.game.types.parting, &part, sizeof ( part ) );
+	camerawork_run ( bench, 1 );
+	report.expect ( camerawork_view ( bench, bench.eye ).w == 0.5f && camerawork_view ( bench, other ).y == 0.5f && camerawork_view ( bench, other ).z == 1.0f, "stacked, the first is above the other" );
+
+	world::world_destroy ( bench.game, mate );
+	camerawork_run ( bench, 1 );
+	report.expect ( play::drawing_whole ( camerawork_view ( bench, bench.eye ) ), "with one player gone the first has the whole screen" );
+
+}
+
+void tests::camerawork_line_eases_without_a_jump ( check& report ) {
+
+	const int32_t rates [ 3 ] = { 30, 60, 128 };
+
+	for ( int32_t rate : rates ) {
+
+		camerawork_bench bench;
+		lathe::parting part;
+
+		camerawork_start ( bench, rate );
+
+		world::entity mate = drawing_entity ( bench.game, 1.0, 0.0, 0.0 );
+
+		stock::bytes_copy ( &part.first, &bench.target, 8 );
+		stock::bytes_copy ( &part.second, &mate, 8 );
+		part.settle = 0.5f;
+		camerawork_put ( bench.game, bench.eye, bench.game.types.parting, &part, sizeof ( part ) );
+		camerawork_run ( bench, 1 );
+		camerawork_move ( bench.game, mate, 40.0, 0.0 );
+
+		float before = camerawork_view ( bench, bench.eye ).z;
+		float most = 0.0f;
+
+		for ( int32_t i = 0; i < rate / 2; i++ ) {
+
+			camerawork_run ( bench, 1 );
+
+			float now = camerawork_view ( bench, bench.eye ).z;
+
+			most = stock::max ( most, before - now );
+			before = now;
+
+		}
+
+		report.close ( before, 0.5249f, 0.0005f, stock::writer ( ).add ( "after settle seconds a twentieth of the way is left at " ).number ( rate ).add ( " ticks a second" ).get ( ) );
+		report.expect ( most <= 0.5f * PARTING_CATCH / ( 0.5f * rate ), "and no tick moves the line farther than its speed at the start" );
+		camerawork_run ( bench, rate * 2 );
+		report.expect ( camerawork_view ( bench, bench.eye ).z == 0.5f, "and it comes to rest exactly in the middle" );
+
+	}
+
+}
+
 void tests::camerawork_types_match_the_sdk ( check& report ) {
 
 	world::world game;
@@ -743,16 +870,17 @@ void tests::camerawork_types_match_the_sdk ( check& report ) {
 	lathe::shot shot;
 	lathe::shake shake;
 	lathe::kick kick;
+	lathe::parting part;
 
 	world::world_start ( game );
 	code::model_builtins ( mirror );
 
-	const char* names [ 8 ] = { "lathe::follow_2d", "lathe::room_2d", "lathe::gather_2d", "lathe::gathered_2d", "lathe::shot", "lathe::shake", "lathe::jolt", "lathe::kick" };
-	const int32_t kinds [ 8 ] = { game.types.follow_2d, game.types.room_2d, game.types.gather_2d, game.types.gathered_2d, game.types.shot, game.types.shake, game.types.jolt, game.types.kick };
-	const void* defaults [ 8 ] = { &follow, &room, &gather, &member, &shot, &shake, nullptr, &kick };
-	const int32_t sizes [ 8 ] = { static_cast < int32_t > ( sizeof ( follow ) ), static_cast < int32_t > ( sizeof ( room ) ), static_cast < int32_t > ( sizeof ( gather ) ), static_cast < int32_t > ( sizeof ( member ) ), static_cast < int32_t > ( sizeof ( shot ) ), static_cast < int32_t > ( sizeof ( shake ) ), static_cast < int32_t > ( sizeof ( lathe::jolt ) ), static_cast < int32_t > ( sizeof ( kick ) ) };
+	const char* names [ 9 ] = { "lathe::follow_2d", "lathe::room_2d", "lathe::gather_2d", "lathe::gathered_2d", "lathe::shot", "lathe::shake", "lathe::jolt", "lathe::kick", "lathe::parting" };
+	const int32_t kinds [ 9 ] = { game.types.follow_2d, game.types.room_2d, game.types.gather_2d, game.types.gathered_2d, game.types.shot, game.types.shake, game.types.jolt, game.types.kick, game.types.parting };
+	const void* defaults [ 9 ] = { &follow, &room, &gather, &member, &shot, &shake, nullptr, &kick, &part };
+	const int32_t sizes [ 9 ] = { static_cast < int32_t > ( sizeof ( follow ) ), static_cast < int32_t > ( sizeof ( room ) ), static_cast < int32_t > ( sizeof ( gather ) ), static_cast < int32_t > ( sizeof ( member ) ), static_cast < int32_t > ( sizeof ( shot ) ), static_cast < int32_t > ( sizeof ( shake ) ), static_cast < int32_t > ( sizeof ( lathe::jolt ) ), static_cast < int32_t > ( sizeof ( kick ) ), static_cast < int32_t > ( sizeof ( part ) ) };
 
-	for ( int32_t t = 0; t < 8; t++ ) {
+	for ( int32_t t = 0; t < 9; t++ ) {
 
 		const world::type_record* record = world::types_at ( game.types, kinds [ t ] );
 		int32_t found = code::model_find_type ( mirror, stock::text ( names [ t ] ), stock::text ( ) );
@@ -785,6 +913,9 @@ void tests::camerawork_tests ( suite& into ) {
 	into.add ( "camerawork_shots_leave_corner_views_alone", camerawork_shots_leave_corner_views_alone );
 	into.add ( "camerawork_parts_split_the_screen_between_2d_cameras", camerawork_parts_split_the_screen_between_2d_cameras );
 	into.add ( "camerawork_action_puts_a_camera_on_part_of_the_screen", camerawork_action_puts_a_camera_on_part_of_the_screen );
+	into.add ( "camerawork_action_splits_the_screen_when_players_part", camerawork_action_splits_the_screen_when_players_part );
+	into.add ( "camerawork_line_parts_two_players", camerawork_line_parts_two_players );
+	into.add ( "camerawork_line_eases_without_a_jump", camerawork_line_eases_without_a_jump );
 	into.add ( "camerawork_types_match_the_sdk", camerawork_types_match_the_sdk );
 
 }
