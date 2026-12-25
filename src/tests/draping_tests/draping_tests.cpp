@@ -574,7 +574,7 @@ void tests::draping_shows_both_sides ( check& report ) {
 	report.same ( made.corners.count ( ), 72, "its 12 triangles are drawn from both sides" );
 	report.close ( items [ 0 ].model [ 12 ], 1.0, 0.0001, "a meter to the right of the eye" );
 	report.close ( made.points [ 5 ], 1.0, 0.0001, "one side faces +z" );
-	report.close ( made.points [ 12 * 12 + 5 ], -1.0, 0.0001, "and one -z" );
+	report.close ( made.points [ 12 * SHEET_POINT_FLOATS + 5 ], -1.0, 0.0001, "and one -z" );
 	report.expect ( play::drape_looks_lines ( game, sheet, lines ), "a chosen cloth is outlined" );
 	report.same ( lines.count ( ), 10 * 2 + 3 * 2 * BODIES_RING_STEPS, "along its ten edges, with a ring at each of the three points it hangs from" );
 

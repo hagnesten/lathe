@@ -29,6 +29,10 @@ constinit const char* const graphics::shadows_source =
 	"\tfloat4 lit;\n"
 	"}\n"
 	"\n"
+	"struct shadow_tint {\n"
+	"\tfloat4 share;\n"
+	"}\n"
+	"\n"
 	"[draw] uniform shadow_camera {\n"
 	"\tfloat4x4 view_projection;\n"
 	"\tfloat4 eye;\n"
@@ -48,7 +52,7 @@ constinit const char* const graphics::shadows_source =
 	"\tfloat over;\n"
 	"}\n"
 	"\n"
-	"vertex shadow_to_pixel shadow_vertex ( shadow_point point, shadow_instance from ) {\n"
+	"vertex shadow_to_pixel shadow_vertex ( shadow_point point, shadow_instance from, shadow_tint tint ) {\n"
 	"\tshadow_to_pixel out;\n"
 	"\tfloat3 still = from.across.xyz * point.position.x + from.up.xyz * point.position.y + from.forward.xyz * point.position.z + from.place.xyz;\n"
 	"\tfloat3 facing = from.across.xyz * point.normal.x + from.up.xyz * point.normal.y + from.forward.xyz * point.normal.z;\n"
@@ -58,7 +62,7 @@ constinit const char* const graphics::shadows_source =
 	"\tout.world = world;\n"
 	"\tout.uv = point.uv;\n"
 	"\tout.cut = from.surface.w;\n"
-	"\tout.alpha = from.color.a;\n"
+	"\tout.alpha = from.color.a * tint.share.a;\n"
 	"\tout.over = dot ( from.fill.xyz, world ) - from.fill.w;\n"
 	"\tif ( ( uint ( from.lit.x + 0.5 ) & uint ( shadow_camera.origin.w ) ) == 0u )\n"
 	"\t\tout.position = float4 ( 0, 0, -1, 1 );\n"
@@ -128,7 +132,8 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 
 	desc.attributes [ 10 ] = gpu::vertex_attribute { 10, 1, gpu::vertex_format::FLOAT4, 128 };
 	desc.attributes [ 11 ] = gpu::vertex_attribute { 11, 1, gpu::vertex_format::FLOAT4, 160 };
-	desc.attribute_count = 12;
+	desc.attributes [ 12 ] = gpu::vertex_attribute { 12, 0, gpu::vertex_format::HALF4, SOLIDS_POINT_TINT };
+	desc.attribute_count = 13;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = gpu::format::R32_FLOAT;

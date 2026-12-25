@@ -6,7 +6,9 @@
 #define SOLIDS_COUNT 8
 #define SOLIDS_SEGMENTS 32
 #define SOLIDS_LEVELS 3
-#define SOLIDS_POINT_BYTES 48
+#define SOLIDS_POINT_BYTES 56
+#define SOLIDS_POINT_TINT 48
+#define SOLIDS_TINT_WHOLE 0x3C00
 #define SOLIDS_CAPSULE_RADIUS 0.25f
 #define SOLIDS_TORUS_RADIUS 0.375f
 #define SOLIDS_TORUS_TUBE 0.125f
@@ -32,8 +34,11 @@ namespace graphics {
 		float normal [ 3 ] = { 0.0f, 1.0f, 0.0f };
 		float uv [ 2 ] = { 0.0f, 0.0f };
 		float tangent [ 4 ] = { 1.0f, 0.0f, 0.0f, 1.0f };
+		uint16_t tint [ 4 ] = { SOLIDS_TINT_WHOLE, SOLIDS_TINT_WHOLE, SOLIDS_TINT_WHOLE, SOLIDS_TINT_WHOLE };
 
 	};
+
+	static_assert ( sizeof ( solid_point ) == SOLIDS_POINT_BYTES && __builtin_offsetof ( solid_point, tint ) == SOLIDS_POINT_TINT, "every mesh pipeline reads points of this shape" );
 
 	struct solid_range {
 

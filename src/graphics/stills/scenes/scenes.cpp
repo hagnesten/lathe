@@ -10,6 +10,7 @@ void graphics::scenes_begin ( still_scene& scene, const mesh_light& light, const
 	scene.normals.clear ( );
 	scene.uvs.clear ( );
 	scene.tangents.clear ( );
+	scene.tints.clear ( );
 	scene.triangles.clear ( );
 	scene.surfaces.clear ( );
 	scene.problems.clear ( );
@@ -29,6 +30,7 @@ void graphics::scenes_vertex ( still_scene& scene, const stock::matrix4& place, 
 	scene.normals.push ( stock::normalize ( facing * from.normal ) );
 	scene.uvs.push ( from.uv );
 	scene.tangents.push ( stock::widen ( along, from.tangent.w ) );
+	scene.tints.push ( from.tint );
 
 }
 
@@ -197,6 +199,7 @@ void graphics::scenes_file ( still_scene& scene, const mesh_item& item, const st
 			stock::bytes_copy ( &vertex.normal, from.normal, 12 );
 			stock::bytes_copy ( &vertex.uv, from.uv, 8 );
 			stock::bytes_copy ( &vertex.tangent, from.tangent, 16 );
+			vertex.tint = models::model_tint_color ( from );
 			scenes_vertex ( scene, whole, facing, vertex );
 
 			if ( i % 3 == 2 )

@@ -442,6 +442,7 @@ bool graphics::glimpses_points ( const models::model& of, int32_t side, const vi
 		one.normal = { vertex.normal [ 0 ], vertex.normal [ 1 ], vertex.normal [ 2 ] };
 		one.uv [ 0 ] = vertex.uv [ 0 ];
 		one.uv [ 1 ] = vertex.uv [ 1 ];
+		one.tint = models::model_tint_color ( vertex );
 		out.push ( one );
 
 	}
@@ -485,6 +486,7 @@ bool graphics::glimpses_fit ( const models::model& of, int32_t side, const vista
 		one.normal = { vertex.normal [ 0 ], vertex.normal [ 1 ], vertex.normal [ 2 ] };
 		one.uv [ 0 ] = vertex.uv [ 0 ];
 		one.uv [ 1 ] = vertex.uv [ 1 ];
+		one.tint = models::model_tint_color ( vertex );
 		out.push ( one );
 
 	}
@@ -568,12 +570,13 @@ void graphics::glimpses_triangle ( const vista_corner* const ( &corners ) [ 3 ],
 			here.normal = corners [ 0 ]->normal * u + corners [ 1 ]->normal * v + corners [ 2 ]->normal * w;
 			here.uv [ 0 ] = corners [ 0 ]->uv [ 0 ] * u + corners [ 1 ]->uv [ 0 ] * v + corners [ 2 ]->uv [ 0 ] * w;
 			here.uv [ 1 ] = corners [ 0 ]->uv [ 1 ] * u + corners [ 1 ]->uv [ 1 ] * v + corners [ 2 ]->uv [ 1 ] * w;
+			here.tint = corners [ 0 ]->tint * u + corners [ 1 ]->tint * v + corners [ 2 ]->tint * w;
 
 			if ( into.flat ) {
 
 				float color [ 4 ];
 
-				glimpses_sample ( look.shown, here.uv, color );
+				glimpses_shown ( here, look, color );
 
 				for ( int32_t k = 0; k < 4; k++ )
 					color [ k ] *= look.part->color [ k ];
@@ -597,7 +600,7 @@ void graphics::glimpses_pixel ( const vista_corner& at, const glimpse_look& look
 	float glow [ 4 ];
 	float lit [ 3 ];
 
-	glimpses_sample ( look.shown, at.uv, color );
+	glimpses_shown ( at, look, color );
 	glimpses_sample ( look.glowing, at.uv, glow );
 
 	if ( look.part->cutout > 0.0f && color [ 3 ] * look.part->color [ 3 ] < look.part->cutout )
@@ -625,6 +628,17 @@ void graphics::glimpses_pixel ( const vista_corner& at, const glimpse_look& look
 
 	if ( cover == 1.0f )
 		depth = at.at.z;
+
+}
+
+void graphics::glimpses_shown ( const vista_corner& at, const glimpse_look& look, float* out ) {
+
+	const float tint [ 4 ] = { at.tint.x, at.tint.y, at.tint.z, at.tint.w };
+
+	glimpses_sample ( look.shown, at.uv, out );
+
+	for ( int32_t k = 0; k < 4; k++ )
+		out [ k ] *= tint [ k ];
 
 }
 

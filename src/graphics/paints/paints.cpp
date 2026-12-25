@@ -48,6 +48,7 @@ constinit const char* const graphics::paints_surface_source =
 	"\tfloat2 uv;\n"
 	"\tfloat time;\n"
 	"\tfloat4 own;\n"
+	"\tfloat4 tint;\n"
 	"\tfloat below;\n"
 	"\tfloat quality;\n"
 	"}\n"

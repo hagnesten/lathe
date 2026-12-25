@@ -160,6 +160,7 @@ graphics::vista_corner graphics::vistas_between ( const vista_corner& a, const v
 	made.normal = a.normal + ( b.normal - a.normal ) * share;
 	made.uv [ 0 ] = a.uv [ 0 ] + ( b.uv [ 0 ] - a.uv [ 0 ] ) * share;
 	made.uv [ 1 ] = a.uv [ 1 ] + ( b.uv [ 1 ] - a.uv [ 1 ] ) * share;
+	made.tint = a.tint + ( b.tint - a.tint ) * share;
 
 	return made;
 
@@ -181,6 +182,7 @@ void graphics::vistas_project ( const vista& view, int32_t side, vista_corner& o
 	one.normal = one.normal * close;
 	one.uv [ 0 ] *= close;
 	one.uv [ 1 ] *= close;
+	one.tint = one.tint * close;
 
 }
 

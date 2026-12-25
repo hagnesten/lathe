@@ -38,6 +38,12 @@ float models::model_tint_share ( uint16_t tint ) {
 
 }
 
+stock::vector4 models::model_tint_color ( const model_vertex& of ) {
+
+	return { model_tint_share ( of.tint [ 0 ] ), model_tint_share ( of.tint [ 1 ] ), model_tint_share ( of.tint [ 2 ] ), model_tint_share ( of.tint [ 3 ] ) };
+
+}
+
 bool models::model_tinted ( const model& made, int32_t first_vertex, int32_t count ) {
 
 	for ( int32_t v = first_vertex; v < first_vertex + count; v++ )

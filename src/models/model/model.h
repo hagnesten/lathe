@@ -212,6 +212,8 @@ namespace models {
 
 	float model_tint_share ( uint16_t tint );
 
+	stock::vector4 model_tint_color ( const model_vertex& of );
+
 	bool model_tinted ( const model& made, int32_t first_vertex, int32_t count );
 
 	void model_normals ( model& made, int32_t first_vertex, int32_t first_index );

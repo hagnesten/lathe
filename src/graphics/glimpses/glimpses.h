@@ -80,6 +80,8 @@ namespace graphics {
 
 	void glimpses_triangle ( const vista_corner* const ( &corners ) [ 3 ], const glimpse_look& look, glimpse_sheet& into );
 
+	void glimpses_shown ( const vista_corner& at, const glimpse_look& look, float* out );
+
 	void glimpses_pixel ( const vista_corner& at, const glimpse_look& look, const glimpse_sheet& on, float* under, float& depth );
 
 	void glimpses_flat ( const float* color, float cover, float* under );

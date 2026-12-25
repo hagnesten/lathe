@@ -66,6 +66,7 @@ namespace graphics {
 		stock::vector3 at;
 		stock::vector3 normal;
 		float uv [ 2 ] = { 0.0f, 0.0f };
+		stock::vector4 tint = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 	};
 

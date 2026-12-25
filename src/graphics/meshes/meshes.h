@@ -138,7 +138,7 @@
 #define MESH_SHADOW_SETS_MOST 128
 #define MESH_FILES_MOST 256
 #define MESH_CARD_WHOLE 0.3f
-#define MESH_POINT_FLOATS 12
+#define MESH_POINT_FLOATS 14
 
 namespace graphics {
 

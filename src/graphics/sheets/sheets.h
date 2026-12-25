@@ -6,8 +6,9 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
 #include "graphics/instances/instances.h"
+#include "graphics/solids/solids.h"
 
-#define SHEET_POINT_FLOATS 12
+#define SHEET_POINT_FLOATS 14
 
 namespace graphics {
 

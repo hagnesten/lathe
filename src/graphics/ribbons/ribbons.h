@@ -2,6 +2,7 @@
 
 #include "graphics/instances/instances.h"
 #include "graphics/sampling/sampling.h"
+#include "graphics/solids/solids.h"
 #include "gpu/frames/frames.h"
 #include "gpu/pipelines/pipelines.h"
 #include "stock/containers/list/list.h"
@@ -20,8 +21,11 @@ namespace graphics {
 		float normal [ 3 ] = { 0.0f, 1.0f, 0.0f };
 		float uv [ 2 ] = { };
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		uint16_t tint [ 4 ] = { SOLIDS_TINT_WHOLE, SOLIDS_TINT_WHOLE, SOLIDS_TINT_WHOLE, SOLIDS_TINT_WHOLE };
 
 	};
+
+	static_assert ( sizeof ( ribbon_point ) == SOLIDS_POINT_BYTES, "trails are drawn by copies of the mesh pipelines" );
 
 	struct ribbon_drawer {
 

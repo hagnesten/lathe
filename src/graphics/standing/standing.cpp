@@ -22,6 +22,10 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tuint row;\n"
 	"}\n"
 	"\n"
+	"struct standing_tint {\n"
+	"\tfloat4 share;\n"
+	"}\n"
+	"\n"
 	"[draw] uniform mesh_camera {\n"
 	"\tfloat4x4 view_projection;\n"
 	"\tfloat4 sun;\n"
@@ -45,9 +49,10 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tfloat4 fill;\n"
 	"\tfloat4 top;\n"
 	"\tfloat2 lit;\n"
+	"\tfloat4 tint;\n"
 	"}\n"
 	"\n"
-	"vertex mesh_to_pixel standing_vertex ( standing_point point, standing_pick pick ) {\n"
+	"vertex mesh_to_pixel standing_vertex ( standing_point point, standing_pick pick, standing_tint tint ) {\n"
 	"\tmesh_to_pixel out;\n"
 	"\tuint at = pick.row * 7u;\n"
 	"\tfloat4 across = standing_rows [ at ];\n"
@@ -71,6 +76,7 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tout.fill = float4 ( 0, 0, 0, 0 );\n"
 	"\tout.top = float4 ( 0, 0, 0, 0 );\n"
 	"\tout.lit = float2 ( standing_rows [ at + 3u ].w, 0.0 );\n"
+	"\tout.tint = tint.share;\n"
 	"\treturn out;\n"
 	"}";
 
@@ -225,7 +231,8 @@ void graphics::standing_streams ( gpu::pipeline_desc& desc ) {
 	desc.attributes [ 2 ] = gpu::vertex_attribute { 2, 0, gpu::vertex_format::FLOAT2, 24 };
 	desc.attributes [ 3 ] = gpu::vertex_attribute { 3, 0, gpu::vertex_format::FLOAT4, 32 };
 	desc.attributes [ 4 ] = gpu::vertex_attribute { 4, 1, gpu::vertex_format::UINT1, 0 };
-	desc.attribute_count = 5;
+	desc.attributes [ 5 ] = gpu::vertex_attribute { 5, 0, gpu::vertex_format::HALF4, SOLIDS_POINT_TINT };
+	desc.attribute_count = 6;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.color_count = 1;

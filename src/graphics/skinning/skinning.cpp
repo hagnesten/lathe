@@ -55,9 +55,14 @@ constinit const char* const graphics::skinning_mesh_source =
 	"\tfloat4 fill;\n"
 	"\tfloat4 top;\n"
 	"\tfloat2 lit;\n"
+	"\tfloat4 tint;\n"
 	"}\n"
 	"\n"
-	"vertex mesh_to_pixel skinned_vertex ( skinned_point point, skinned_bones bones, skinned_instance from ) {\n"
+	"struct skinned_tint {\n"
+	"\tfloat4 share;\n"
+	"}\n"
+	"\n"
+	"vertex mesh_to_pixel skinned_vertex ( skinned_point point, skinned_bones bones, skinned_instance from, skinned_tint tint ) {\n"
 	"\tmesh_to_pixel out;\n"
 	"\tuint first = uint ( from.skin.x );\n"
 	"\tuint a = ( first + bones.joints.x ) * 3u;\n"
@@ -91,6 +96,7 @@ constinit const char* const graphics::skinning_mesh_source =
 	"\tout.fill = float4 ( 0, 0, 0, 0 );\n"
 	"\tout.top = float4 ( 0, 0, 0, 0 );\n"
 	"\tout.lit = from.skin.yz;\n"
+	"\tout.tint = tint.share;\n"
 	"\treturn out;\n"
 	"}";
 
@@ -137,7 +143,11 @@ constinit const char* const graphics::skinning_shadow_source =
 	"\tfloat over;\n"
 	"}\n"
 	"\n"
-	"vertex shadow_to_pixel skinned_shadow_vertex ( skinned_point point, skinned_bones bones, skinned_instance from ) {\n"
+	"struct skinned_tint {\n"
+	"\tfloat4 share;\n"
+	"}\n"
+	"\n"
+	"vertex shadow_to_pixel skinned_shadow_vertex ( skinned_point point, skinned_bones bones, skinned_instance from, skinned_tint tint ) {\n"
 	"\tshadow_to_pixel out;\n"
 	"\tuint first = uint ( from.skin.x );\n"
 	"\tuint a = ( first + bones.joints.x ) * 3u;\n"
@@ -163,7 +173,7 @@ constinit const char* const graphics::skinning_shadow_source =
 	"\tout.world = world;\n"
 	"\tout.uv = point.uv;\n"
 	"\tout.cut = from.surface.w;\n"
-	"\tout.alpha = from.color.a;\n"
+	"\tout.alpha = from.color.a * tint.share.a;\n"
 	"\tout.over = 0;\n"
 	"\tif ( ( uint ( from.skin.y + 0.5 ) & uint ( shadow_camera.origin.w ) ) == 0u )\n"
 	"\t\tout.position = float4 ( 0, 0, -1, 1 );\n"
@@ -353,7 +363,8 @@ void graphics::skinning_streams ( gpu::pipeline_desc& desc ) {
 	for ( int32_t i = 0; i < 9; i++ )
 		desc.attributes [ 6 + i ] = gpu::vertex_attribute { 6 + i, 2, gpu::vertex_format::FLOAT4, i * 16 };
 
-	desc.attribute_count = 15;
+	desc.attributes [ 15 ] = gpu::vertex_attribute { 15, 0, gpu::vertex_format::HALF4, SOLIDS_POINT_TINT };
+	desc.attribute_count = 16;
 
 }
 

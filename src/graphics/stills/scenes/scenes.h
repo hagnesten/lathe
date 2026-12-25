@@ -10,6 +10,7 @@ namespace graphics {
 		stock::vector3 normal;
 		stock::vector2 uv;
 		stock::vector4 tangent;
+		stock::vector4 tint = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 	};
 

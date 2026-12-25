@@ -72,6 +72,7 @@ namespace graphics {
 		stock::list < stock::vector3 > normals;
 		stock::list < stock::vector2 > uvs;
 		stock::list < stock::vector4 > tangents;
+		stock::list < stock::vector4 > tints;
 		stock::list < stock::ray_triangle > triangles;
 		stock::list < still_surface > surfaces;
 		stock::list < still_picture > pictures;
@@ -106,6 +107,8 @@ namespace graphics {
 
 	float looks_open ( const still_scene& scene, const stock::ray_triangle& one, const stock::ray_hit& hit );
 
-	void looks_read ( const still_scene& scene, stock::vector2 uv, still_surface& surface );
+	stock::vector4 looks_tint ( const still_scene& scene, const stock::ray_triangle& one, const stock::ray_hit& hit );
+
+	void looks_read ( const still_scene& scene, stock::vector2 uv, stock::vector4 tint, still_surface& surface );
 
 }

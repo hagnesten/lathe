@@ -68,6 +68,7 @@ constinit const char* const graphics::relief_card_source =
 	"\tseen.fill = float4 ( 0, 0, 0, 0 );\n"
 	"\tseen.top = float4 ( 0, 0, 0, 0 );\n"
 	"\tseen.lit = from.lit;\n"
+	"\tseen.tint = float4 ( 1, 1, 1, 1 );\n"
 	"\treturn mesh_surface ( seen );\n"
 	"}\n"
 	"\n"

@@ -18,6 +18,7 @@
 #include "stock/memory/allocator/allocator.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/math/half/half.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/vectors/vectors.h"
@@ -43,6 +44,10 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat3 normal;\n"
 	"\tfloat2 uv;\n"
 	"\tfloat4 tangent;\n"
+	"}\n"
+	"\n"
+	"struct mesh_tint {\n"
+	"\tfloat4 share;\n"
 	"}\n"
 	"\n"
 	"struct mesh_instance {\n"
@@ -105,6 +110,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 fill;\n"
 	"\tfloat4 top;\n"
 	"\tfloat2 lit;\n"
+	"\tfloat4 tint;\n"
 	"}\n"
 	"\n"
 	"float3 mesh_ray ( float3 world, out float reach ) {\n"
@@ -280,11 +286,14 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tout.fill = from.fill;\n"
 	"\tout.top = from.top;\n"
 	"\tout.lit = from.lit.xy;\n"
+	"\tout.tint = float4 ( 1, 1, 1, 1 );\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
-	"vertex mesh_to_pixel mesh_vertex ( mesh_point point, mesh_instance from ) {\n"
-	"\treturn mesh_placed ( point, from );\n"
+	"vertex mesh_to_pixel mesh_vertex ( mesh_point point, mesh_instance from, mesh_tint tint ) {\n"
+	"\tmesh_to_pixel out = mesh_placed ( point, from );\n"
+	"\tout.tint = tint.share;\n"
+	"\treturn out;\n"
 	"}\n"
 	"\n"
 	"float mesh_filter_share ( int step, float part ) {\n"
@@ -531,7 +540,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tat.own = from.own;\n"
 	"\tat.below = liquid_below ( from );\n"
 	"\tat.quality = mesh_lamps [ 51u ].x;\n"
-	"\tmade.color = from.color * mesh_material.color * look_color ( uv, mesh_finer ( ) );\n"
+	"\tat.tint = from.tint;\n"
+	"\tmade.color = from.color * from.tint * mesh_material.color * look_color ( uv, mesh_finer ( ) );\n"
 	"\tfloat3 bump = look_bumps ( uv, mesh_finer ( ) ).xyz * 2.0 - 1.0;\n"
 	"\tmade.bump = bump * float3 ( bump_scale, bump_scale, 1.0 );\n"
 	"\tmade.metal = from.finish.x * mesh_material.surface.x * worn.b;\n"
@@ -551,7 +561,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tmade.glass = mesh_material.glass.x;\n"
 	"\tmade.bend = mesh_material.glass.y;\n"
 	"\tmade.thick = mesh_material.glass.z;\n"
-	"\tmade = layers_add ( made, from.uv, from.color );\n"
+	"\tmade = layers_add ( made, from.uv, from.color * from.tint );\n"
 	"\tmade = liquid_top ( made, from );\n"
 	"\tmade = paint ( made, at );\n"
 	"\tfloat4 base = made.color;\n"
@@ -566,7 +576,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tif ( cut > 0 && mesh_material.through.w < 0 && mesh_card_gone ( from, at.toward_eye ) )\n"
 	"\t\tdiscard;\n"
 	"\tif ( ( cut > 0 || min ( from.finish.w, mesh_material.surface.w ) < 0 ) && mesh_material.glass.w == 0 )\n"
-	"\t\tbase.a = from.color.a * mesh_material.color.a;\n"
+	"\t\tbase.a = from.color.a * from.tint.a * mesh_material.color.a;\n"
 	"\tif ( mesh_lamps [ 34u ].x < -1.5 && mesh_lamps [ 34u ].x > -2.5 )\n"
 	"\t\treturn float4 ( floor ( from.lit.x / 262144.0 ), 0.0, 0.0, 1.0 );\n"
 	"\tfloat3 turned_across = ddx ( n );\n"
@@ -1881,8 +1891,16 @@ void graphics::meshes_point_write ( const models::model_vertex& vertex, float* o
 	out [ 6 ] = vertex.uv [ 0 ];
 	out [ 7 ] = vertex.uv [ 1 ];
 
-	for ( int32_t a = 0; a < 4; a++ )
+	uint16_t tint [ 4 ];
+
+	for ( int32_t a = 0; a < 4; a++ ) {
+
 		out [ 8 + a ] = vertex.tangent [ a ];
+		tint [ a ] = stock::half_from_float ( models::model_tint_share ( vertex.tint [ a ] ) );
+
+	}
+
+	stock::bytes_copy ( out + 12, tint, sizeof ( tint ) );
 
 }
 
@@ -2565,7 +2583,8 @@ void graphics::meshes_looks_begin ( mesh_drawer& drawer, gpu::format color, gpu:
 	for ( int32_t i = 0; i < 11; i++ )
 		desc.attributes [ 4 + i ] = gpu::vertex_attribute { 4 + i, 1, gpu::vertex_format::FLOAT4, i * 16 };
 
-	desc.attribute_count = 15;
+	desc.attributes [ 15 ] = gpu::vertex_attribute { 15, 0, gpu::vertex_format::HALF4, SOLIDS_POINT_TINT };
+	desc.attribute_count = 16;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = color;

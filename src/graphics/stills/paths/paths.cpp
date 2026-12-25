@@ -400,7 +400,7 @@ bool graphics::paths_meet ( const still_scene& scene, const stock::vector2* stre
 	stock::vector2 uv = looks_uv ( scene, one, hit );
 
 	out.surface = scene.surfaces [ one.surface ];
-	looks_read ( scene, uv, out.surface );
+	looks_read ( scene, uv, looks_tint ( scene, one, hit ), out.surface );
 	out.surface.metal = stock::clamp ( out.surface.metal, 0.0f, 1.0f );
 	out.surface.rough = stock::clamp ( out.surface.rough, PATHS_LEAST_ROUGH, 1.0f );
 	out.seen = -way;

@@ -584,6 +584,7 @@ void graphics::dioramas_model ( diorama_work& work, const diorama_piece& piece, 
 			const models::model_vertex& vertex = file.made.vertices [ static_cast < int32_t > ( file.made.indices [ i ] ) ];
 
 			dioramas_corner ( place, vertex.position, vertex.normal, vertex.uv, out );
+			stock::bytes_copy ( out.vertices [ out.vertices.count ( ) - 1 ].tint, vertex.tint, sizeof ( vertex.tint ) );
 
 		}
 

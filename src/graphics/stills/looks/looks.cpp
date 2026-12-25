@@ -178,7 +178,7 @@ float graphics::looks_open ( const still_scene& scene, const stock::ray_triangle
 	if ( surface.cutout <= 0.0f && !surface.blends )
 		return 1.0f;
 
-	float open = surface.open * looks_sample ( scene, surface, STILL_PICTURE_COLOR, looks_uv ( scene, one, hit ) ).w;
+	float open = surface.open * looks_sample ( scene, surface, STILL_PICTURE_COLOR, looks_uv ( scene, one, hit ) ).w * looks_tint ( scene, one, hit ).w;
 
 	if ( surface.cutout > 0.0f && open < surface.cutout )
 		return 0.0f;
@@ -187,9 +187,15 @@ float graphics::looks_open ( const still_scene& scene, const stock::ray_triangle
 
 }
 
-void graphics::looks_read ( const still_scene& scene, stock::vector2 uv, still_surface& surface ) {
+stock::vector4 graphics::looks_tint ( const still_scene& scene, const stock::ray_triangle& one, const stock::ray_hit& hit ) {
 
-	stock::vector4 color = looks_sample ( scene, surface, STILL_PICTURE_COLOR, uv );
+	return scene.tints [ one.corners [ 0 ] ] * ( 1.0f - hit.u - hit.v ) + scene.tints [ one.corners [ 1 ] ] * hit.u + scene.tints [ one.corners [ 2 ] ] * hit.v;
+
+}
+
+void graphics::looks_read ( const still_scene& scene, stock::vector2 uv, stock::vector4 tint, still_surface& surface ) {
+
+	stock::vector4 color = looks_sample ( scene, surface, STILL_PICTURE_COLOR, uv ) * tint;
 	stock::vector4 finish = looks_sample ( scene, surface, STILL_PICTURE_FINISH, uv );
 	stock::vector4 glow = looks_sample ( scene, surface, STILL_PICTURE_GLOW, uv );
 

@@ -21,6 +21,7 @@ constinit const char* const graphics::ribbons_source =
 	"\tout.fill = from.fill;\n"
 	"\tout.top = from.top;\n"
 	"\tout.lit = from.lit.xy;\n"
+	"\tout.tint = float4 ( 1, 1, 1, 1 );\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"

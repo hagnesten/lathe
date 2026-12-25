@@ -10,11 +10,16 @@
 void graphics::sheets_point ( mesh_sheet& into, const float* position, const float* normal, const float* uv ) {
 
 	const float tangent [ 4 ] = { 1.0f, 0.0f, 0.0f, 1.0f };
+	const uint16_t whole [ 4 ] = { SOLIDS_TINT_WHOLE, SOLIDS_TINT_WHOLE, SOLIDS_TINT_WHOLE, SOLIDS_TINT_WHOLE };
+	float white [ 2 ];
+
+	stock::bytes_copy ( white, whole, sizeof ( whole ) );
 
 	into.points.add ( position, 3 );
 	into.points.add ( normal, 3 );
 	into.points.add ( uv, 2 );
 	into.points.add ( tangent, 4 );
+	into.points.add ( white, 2 );
 
 }
 
