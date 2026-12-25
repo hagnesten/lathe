@@ -62,6 +62,7 @@ namespace world {
 		bool replicated = false;
 		bool inner = false;
 		bool waits = false;
+		uint8_t flow = TYPES_FLOW_NONE;
 
 	};
 

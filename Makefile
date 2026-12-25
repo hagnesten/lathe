@@ -848,6 +848,7 @@ SOURCES = \
 	src/net/replication/sight/sight.cpp \
 	src/net/replication/spawns/spawns.cpp \
 	src/net/replication/states/states.cpp \
+	src/net/replication/volumes/volumes.cpp \
 	src/net/sessions/causes/causes.cpp \
 	src/net/sessions/client_side/client_side.cpp \
 	src/net/sessions/delaying/delaying.cpp \
@@ -1515,6 +1516,7 @@ SOURCES = \
 	src/tests/cooking_tests/cooking_tests.cpp \
 	src/tests/coroutine_tests/coroutine_tests.cpp \
 	src/tests/covering_tests/covering_tests.cpp \
+	src/tests/cratering_tests/cratering_tests.cpp \
 	src/tests/creases_tests/creases_tests.cpp \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/cursor_tests/cursor_tests.cpp \
@@ -3218,6 +3220,7 @@ HEADERS = \
 	src/net/replication/sight/sight.h \
 	src/net/replication/spawns/spawns.h \
 	src/net/replication/states/states.h \
+	src/net/replication/volumes/volumes.h \
 	src/net/sessions/causes/causes.h \
 	src/net/sessions/client_side/client_side.h \
 	src/net/sessions/delaying/delaying.h \
@@ -3906,6 +3909,7 @@ HEADERS = \
 	src/tests/cooking_tests/cooking_tests.h \
 	src/tests/coroutine_tests/coroutine_tests.h \
 	src/tests/covering_tests/covering_tests.h \
+	src/tests/cratering_tests/cratering_tests.h \
 	src/tests/creases_tests/creases_tests.h \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/cursor_tests/cursor_tests.h \

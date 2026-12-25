@@ -28,6 +28,8 @@ namespace tests {
 		uint64_t seed = 0;
 		int32_t rate = PREDICTION_RATE;
 		int32_t each = 1;
+		int32_t watchers = 0;
+		double watch_delay = 0.0;
 		stock::list < stock::list < double > > positions;
 
 	};

@@ -843,6 +843,7 @@
     <ClCompile Include="src\net\replication\sight\sight.cpp" />
     <ClCompile Include="src\net\replication\spawns\spawns.cpp" />
     <ClCompile Include="src\net\replication\states\states.cpp" />
+    <ClCompile Include="src\net\replication\volumes\volumes.cpp" />
     <ClCompile Include="src\net\sessions\causes\causes.cpp" />
     <ClCompile Include="src\net\sessions\client_side\client_side.cpp" />
     <ClCompile Include="src\net\sessions\delaying\delaying.cpp" />
@@ -1482,6 +1483,7 @@
     <ClCompile Include="src\tests\cooking_tests\cooking_tests.cpp" />
     <ClCompile Include="src\tests\coroutine_tests\coroutine_tests.cpp" />
     <ClCompile Include="src\tests\covering_tests\covering_tests.cpp" />
+    <ClCompile Include="src\tests\cratering_tests\cratering_tests.cpp" />
     <ClCompile Include="src\tests\creases_tests\creases_tests.cpp" />
     <ClCompile Include="src\tests\crowd_tests\crowd_tests.cpp" />
     <ClCompile Include="src\tests\cursor_tests\cursor_tests.cpp" />
@@ -3185,6 +3187,7 @@
     <ClInclude Include="src\net\replication\sight\sight.h" />
     <ClInclude Include="src\net\replication\spawns\spawns.h" />
     <ClInclude Include="src\net\replication\states\states.h" />
+    <ClInclude Include="src\net\replication\volumes\volumes.h" />
     <ClInclude Include="src\net\sessions\causes\causes.h" />
     <ClInclude Include="src\net\sessions\client_side\client_side.h" />
     <ClInclude Include="src\net\sessions\delaying\delaying.h" />
@@ -3859,6 +3862,7 @@
     <ClInclude Include="src\tests\cooking_tests\cooking_tests.h" />
     <ClInclude Include="src\tests\coroutine_tests\coroutine_tests.h" />
     <ClInclude Include="src\tests\covering_tests\covering_tests.h" />
+    <ClInclude Include="src\tests\cratering_tests\cratering_tests.h" />
     <ClInclude Include="src\tests\creases_tests\creases_tests.h" />
     <ClInclude Include="src\tests\crowd_tests\crowd_tests.h" />
     <ClInclude Include="src\tests\cursor_tests\cursor_tests.h" />

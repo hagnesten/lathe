@@ -101,7 +101,11 @@ namespace play {
 
 	bool carving_look_up ( const world::world& in, world::entity one, carving_volume& out );
 
-	bool carving_open ( const world::world& in, world::entity one, carving_volume& out );
+	bool carving_open ( const world::world& in, world::entity one, carving_volume& out, bool first = false );
+
+	bool carving_shared ( const world::world& in, world::entity one );
+
+	bool carving_follows ( const world::world& in );
 
 	uint64_t carving_mark ( const world::world& in, const carving_volume& of );
 

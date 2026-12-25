@@ -6,6 +6,7 @@
 #include "world/reels/reels.h"
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/remote/remote.h"
+#include "net/replication/volumes/volumes.h"
 
 #define DELAYING_REEL "delayed"
 
@@ -19,6 +20,7 @@ namespace net {
 		world::reel tape;
 		world::reel_view view;
 		publisher replicas;
+		volume_book volumes;
 		stock::list < uint8_t > events;
 		bool broken = false;
 

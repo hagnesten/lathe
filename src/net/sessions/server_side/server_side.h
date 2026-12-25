@@ -18,6 +18,7 @@
 #include "net/replication/lending/lending.h"
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/remote/remote.h"
+#include "net/replication/volumes/volumes.h"
 #include "net/prediction/carrying/carrying.h"
 #include "net/prediction/inputs/inputs.h"
 #include "net/prediction/rewinding/rewinding.h"
@@ -102,6 +103,7 @@ namespace net {
 		jobs::pool* jobs = nullptr;
 		endpoint link;
 		publisher replicas;
+		volume_book volumes;
 		delayed_game delayed;
 		remote_box events;
 		rewind_history history;
@@ -207,6 +209,8 @@ namespace net {
 	void server_side_replicate ( server_side& of, int64_t now );
 
 	void server_side_snapshot ( server_side& of, int32_t slot );
+
+	void server_side_volumes ( server_side& of, bool late );
 
 	void server_side_delayed ( server_side& of );
 

@@ -261,6 +261,18 @@ Within reach the body is [predicted](#prediction) with the player's own entity: 
 
 In the scene view a selected body shows its `reach` as circles around it. The Connections page of the Network view counts the bodies each player has ahead. The tests `ahead_a_pushed_crate_moves_with_its_player`, `ahead_a_pushed_cushion_moves_with_its_player`, `ahead_a_crate_left_behind_goes_back_to_the_server`, `ahead_a_pushed_stack_falls_alike_for_all`, `ahead_shots_meet_it_where_the_player_saw_it`, `ahead_a_driven_car_answers_at_once` and `ahead_a_struck_car_is_put_right_with_its_wheels` cover it at 100 ms each way with 2% loss.
 
+### Volumes that are cut
+
+A [voxel volume](physics.md#voxel-volumes) with `net_entity` belongs to the server. Only the server's `carve_3d`, `fill_3d` and `hit_3d` change it; the same events on a player's own computer leave it as it is, so a grenade system can run on both sides. Players then get the result:
+
+- After a snapshot in which cells changed, each player who has the volume is sent the chunks of 16 x 16 x 16 cells that differ from what they had, packed, over the reliable channel. A chunk that changed several times in between is sent once, as it is now.
+- Each player gets at most about 8 KB of cells with a snapshot, and none while an earlier message is still waiting to go out. A large blast therefore fills in over a few snapshots instead of holding up the rest.
+- A player who joins late, or comes near a volume for the first time, gets every chunk that differs from how the volume starts.
+- Loose pieces get a `net_entity` of their own, with the `priority` and `distance` of the volume, and move as the server says.
+- `carved_3d` arrives on every player's computer once for each cut, so dust and sound go in one system for the server's game and the players'.
+
+A shot therefore shows its hole after a round trip to the server. Volumes without `net_entity` are cut on each computer by itself.
+
 ### Marking moments in a recording
 
 A system on the tick can mark what just happened, so a recording can be watched for its kills or its won rounds alone:

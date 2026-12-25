@@ -337,6 +337,83 @@ void sim::chunks_run ( uint32_t kind, uint32_t count, stock::list < uint8_t >& o
 
 }
 
+bool sim::chunks_replace ( chunk_grid& of, int32_t slot, const uint8_t* kinds ) {
+
+	chunk* held = slot >= 0 && slot < chunks_count ( of ) ? chunks_unpack ( of, slot ) : nullptr;
+
+	if ( !held )
+		return false;
+
+	for ( int32_t cell = 0; cell < CHUNKS_CELLS; cell++ )
+		chunks_put ( of, *held, cell, kinds [ cell ] );
+
+	chunks_settle ( of, slot );
+
+	return true;
+
+}
+
+void sim::chunks_pack ( const chunk_grid& of, int32_t slot, stock::list < uint8_t >& out ) {
+
+	const chunk* held = chunks_stored ( of, slot );
+	uint32_t count = 0;
+
+	out.clear ( );
+
+	if ( !held ) {
+
+		chunks_run ( of.table [ slot ], CHUNKS_CELLS, out );
+
+		return;
+
+	}
+
+	for ( int32_t cell = 0; cell < CHUNKS_CELLS; cell++ ) {
+
+		count++;
+
+		if ( cell + 1 < CHUNKS_CELLS && held->kinds [ cell + 1 ] == held->kinds [ cell ] )
+			continue;
+
+		chunks_run ( held->kinds [ cell ], count, out );
+		count = 0;
+
+	}
+
+}
+
+bool sim::chunks_unwrap ( const uint8_t* from, int32_t size, uint8_t* kinds ) {
+
+	int32_t cell = 0;
+
+	for ( int32_t at = 0; at < size; ) {
+
+		uint8_t kind = from [ at++ ];
+		uint32_t count = 0;
+		uint8_t part = 0x80u;
+
+		for ( uint32_t shift = 0; part & 0x80u; shift += 7 ) {
+
+			if ( at >= size || shift > 14 )
+				return false;
+
+			part = from [ at++ ];
+			count |= static_cast < uint32_t > ( part & 0x7Fu ) << shift;
+
+		}
+
+		if ( count == 0 || count > static_cast < uint32_t > ( CHUNKS_CELLS - cell ) )
+			return false;
+
+		for ( uint32_t i = 0; i < count; i++ )
+			kinds [ cell++ ] = kind;
+
+	}
+
+	return cell == CHUNKS_CELLS;
+
+}
+
 void sim::chunks_write ( const chunk_grid& of, stock::list < uint8_t >& out ) {
 
 	uint32_t kind = 0;

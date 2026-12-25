@@ -97,6 +97,12 @@ namespace sim {
 
 	void chunks_run ( uint32_t kind, uint32_t count, stock::list < uint8_t >& out );
 
+	bool chunks_replace ( chunk_grid& of, int32_t slot, const uint8_t* kinds );
+
+	void chunks_pack ( const chunk_grid& of, int32_t slot, stock::list < uint8_t >& out );
+
+	bool chunks_unwrap ( const uint8_t* from, int32_t size, uint8_t* kinds );
+
 	void chunks_write ( const chunk_grid& of, stock::list < uint8_t >& out );
 
 	bool chunks_read ( const uint8_t* from, int32_t size, stock::list < uint8_t >& bytes );

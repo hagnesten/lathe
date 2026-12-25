@@ -62,6 +62,7 @@ bool net::server_side_open ( server_side& of, world::world& in, world::schedule&
 
 	endpoint_serve ( of.link );
 	publisher_start ( of.replicas, in, places );
+	of.volumes = volume_book ( );
 	of.replicas.relevance = settings.relevance;
 
 	int32_t every = stock::max ( settings.snapshot_every, 1 );
@@ -1027,6 +1028,9 @@ void net::server_side_replicate ( server_side& of, int64_t now ) {
 
 	of.replicas.reliable.clear ( );
 
+	if ( sending )
+		server_side_volumes ( of, false );
+
 	for ( const remote_out& one : of.events.out ) {
 
 		delaying_event ( of.delayed, one );
@@ -1061,6 +1065,33 @@ void net::server_side_snapshot ( server_side& of, int32_t slot ) {
 	of.snapshots++;
 	of.snapshot_bytes += of.scratch.bytes.count ( );
 	of.last_snapshot = of.scratch.bytes.count ( );
+
+}
+
+void net::server_side_volumes ( server_side& of, bool late ) {
+
+	publisher& from = late ? of.delayed.replicas : of.replicas;
+	const world::world& in = late ? of.delayed.in : *of.in;
+	volume_book& book = late ? of.delayed.volumes : of.volumes;
+	stock::list < stock::pack_writer > messages;
+
+	volumes_look ( book, from, in );
+
+	for ( int32_t slot = 0; slot < of.seats.count ( ) && !book.rows.empty ( ); slot++ ) {
+
+		const link* over = endpoint_link ( of.link, of.seats [ slot ].link );
+
+		if ( server_side_late ( of, slot ) != late || !endpoint_connected ( of.link, of.seats [ slot ].link ) || !over )
+			continue;
+
+		bool behind = over->reliable_out.backlog.count ( ) - over->reliable_out.backlog_read > 0;
+
+		volumes_tell ( book, from, in, slot, behind ? 0 : VOLUMES_BYTES, messages );
+
+		for ( const stock::pack_writer& one : messages )
+			endpoint_send ( of.link, of.seats [ slot ].link, channel::RELIABLE, one.bytes.data ( ), one.bytes.count ( ) );
+
+	}
 
 }
 
@@ -1104,6 +1135,7 @@ void net::server_side_delayed ( server_side& of ) {
 		endpoint_send ( of.link, of.seats [ one.slot ].link, channel::RELIABLE, one.bytes.data ( ), one.bytes.count ( ) );
 
 	from.reliable.clear ( );
+	server_side_volumes ( of, true );
 
 	for ( stock::pack_reader reader ( events.data ( ), events.count ( ) ); delaying_told ( reader, unreliable, message ); )
 		for ( int32_t slot : to )

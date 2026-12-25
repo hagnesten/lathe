@@ -176,12 +176,7 @@ bool sim::filling_build ( const fill_model& of, chunk_place cells, stock::list <
 		if ( chunks_left ( grid ) == 0 && ( !chunks_grow ( bytes, grid.head->used + CHUNKS_SIDE ) || !chunks_open ( bytes.data ( ), bytes.count ( ), grid ) ) )
 			return false;
 
-		chunk* held = chunks_unpack ( grid, slot );
-
-		for ( int32_t cell = 0; cell < CHUNKS_CELLS; cell++ )
-			chunks_put ( grid, *held, cell, kinds [ cell ] );
-
-		chunks_settle ( grid, slot );
+		chunks_replace ( grid, slot, kinds );
 		slots.push ( slot );
 
 	}

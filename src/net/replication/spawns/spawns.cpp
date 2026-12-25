@@ -124,6 +124,9 @@ void net::spawn_scrub ( const world::world& in, const world::type_record& record
 			stock::bytes_copy ( &handle, cell + offset, 8 );
 			stock::bytes_zero ( cell + offset, 8 );
 
+			if ( field.kind == world::field_kind::BUFFER && field.replicate == TYPES_REPLICATE_OFF )
+				continue;
+
 			const uint8_t* bytes = world::store_bytes ( in.data, handle );
 			int32_t size = world::store_size ( in.data, handle );
 

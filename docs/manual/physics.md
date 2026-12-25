@@ -560,7 +560,7 @@ Cells hold each other by their faces. After a cut, what no longer reaches the si
 
 Each volume that lost cells sends a `carved_3d` event with how many cells went, their middle and weight, and how many pieces came loose, for dust and sound.
 
-A cut is worked out in whole numbers, so the same cuts in the same order leave the same cells on every system and in every build, and snapshots, saves, rewinds and replays hold the cells. A networked game does not send cuts to its players by itself yet: send them as events of your own to every machine.
+A cut is worked out in whole numbers, so the same cuts in the same order leave the same cells on every system and in every build, and snapshots, saves, rewinds and replays hold the cells. In a networked game the server cuts, and players get the result: see [volumes that are cut](networking.md#volumes-that-are-cut).
 
 ### In the editor
 

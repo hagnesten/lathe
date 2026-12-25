@@ -135,7 +135,21 @@ bool play::carving_look_up ( const world::world& in, world::entity one, carving_
 
 }
 
-bool play::carving_open ( const world::world& in, world::entity one, carving_volume& out ) {
+bool play::carving_shared ( const world::world& in, world::entity one ) {
+
+	return ( in.types.net_entity >= 0 && world::world_has ( in, one, in.types.net_entity ) ) || ( in.types.net_part >= 0 && world::world_has ( in, one, in.types.net_part ) );
+
+}
+
+bool play::carving_follows ( const world::world& in ) {
+
+	lathe::network told;
+
+	return in.types.network >= 0 && world::cells_resource ( in, in.types.network, told ) && told.role == lathe::NETWORK_CLIENT;
+
+}
+
+bool play::carving_open ( const world::world& in, world::entity one, carving_volume& out, bool first ) {
 
 	if ( !carving_look_up ( in, one, out ) )
 		return false;
@@ -145,7 +159,7 @@ bool play::carving_open ( const world::world& in, world::entity one, carving_vol
 	int32_t size = world::store_size ( in.data, now );
 
 	out.bytes.clear ( );
-	out.kept = size > 0;
+	out.kept = size > 0 && !first;
 
 	if ( out.kept )
 		out.bytes.add ( world::store_bytes ( in.data, now ), size );
@@ -502,6 +516,11 @@ void play::carving_tick ( world::system_context& context ) {
 
 	moving_gather ( in, in.types.voxels_3d, all );
 
+	if ( carving_follows ( in ) )
+		for ( int32_t i = all.count ( ) - 1; i >= 0; i-- )
+			if ( carving_shared ( in, all [ i ] ) )
+				all.remove ( i );
+
 	if ( all.empty ( ) )
 		return;
 
@@ -771,6 +790,16 @@ world::entity play::carving_spawn ( world::world& in, world::entity from, const 
 	world::cells_put ( in, made, in.types.rigid_body_3d, rigid );
 	world::cells_put ( in, made, in.types.collider_3d, collider );
 	world::cells_put ( in, made, in.types.voxels_3d, part.rule );
+
+	if ( carving_shared ( in, from ) ) {
+
+		lathe::net_entity tag;
+
+		world::cells_read ( in, from, in.types.net_entity, tag );
+		tag.owner = -1;
+		world::cells_put ( in, made, in.types.net_entity, tag );
+
+	}
 
 	return made;
 

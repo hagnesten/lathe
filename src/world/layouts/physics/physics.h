@@ -364,7 +364,7 @@ namespace world {
 
 		ROWS_FIELD ( lathe::voxels_3d, kinds, .asset = TYPES_ASSET_CELLS, .tip = "A .cells file that says what the cells can be made of; empty uses the engine's own kinds" ),
 		ROWS_FIELD ( lathe::voxels_3d, start, .tip = "Kept by the editor: the cells it starts with; none fills it with one kind" ),
-		ROWS_FIELD ( lathe::voxels_3d, cells, .tip = "Kept by the engine: the cells as they are now" ),
+		ROWS_FIELD ( lathe::voxels_3d, cells, .replicate = TYPES_REPLICATE_OFF, .tip = "Kept by the engine: the cells as they are now" ),
 		ROWS_FIELD ( lathe::voxels_3d, size, .least = 0.001, .tip = "How large it is, in meters, around its middle" ),
 		ROWS_FIELD ( lathe::voxels_3d, cell, .least = 0.001, .tip = "How wide a cell is, in meters; at most 1024 fit along a side" ),
 		ROWS_FIELD ( lathe::voxels_3d, kind, .least = 0.0, .most = 255.0, .tip = "The kind it is filled with, counted from 1 in the order of the kinds; 0 leaves it empty" ),

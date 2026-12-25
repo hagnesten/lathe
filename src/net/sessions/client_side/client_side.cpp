@@ -3,6 +3,7 @@
 #include "net/replication/lending/lending.h"
 #include "net/replication/messages/messages.h"
 #include "net/replication/parentage/parentage.h"
+#include "net/replication/volumes/volumes.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/links/transforms/transforms.h"
 #include "play/animating/animating.h"
@@ -419,6 +420,14 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 			interpolator_forget ( of.poses, static_cast < uint32_t > ( net ) );
 
 		mirror_take ( of.replicas, *of.in, bytes.data ( ), bytes.count ( ) );
+
+		return;
+
+	}
+
+	if ( bytes [ 0 ] == MESSAGES_CELLS ) {
+
+		volumes_take ( of.replicas, *of.in, bytes.data ( ), bytes.count ( ) );
 
 		return;
 

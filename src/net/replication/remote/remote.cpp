@@ -1,5 +1,6 @@
 #include "net/replication/remote/remote.h"
 #include "net/replication/messages/messages.h"
+#include "world/cells/cells.h"
 #include "world/events/events.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -59,6 +60,9 @@ void net::remote_capture ( world::system_context& context ) {
 		for ( int32_t i = 0; i < count && record && box->out.count ( ) < REMOTE_EVENTS_MOST; i++ ) {
 
 			remote_out made;
+
+			if ( kind.type == in.types.carved_3d && box->ids && ids_net ( *box->ids, world::cells_link ( in, reinterpret_cast < const lathe::carved_3d* > ( events ) [ i ].from ) ) == 0 )
+				continue;
 
 			made.event = e;
 			made.unreliable = kind.unreliable;

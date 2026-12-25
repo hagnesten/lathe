@@ -2779,6 +2779,9 @@
     <Filter Include="src\net\replication\states">
       <UniqueIdentifier>{C3150640-5A5A-C198-720A-830C714A2DFF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\replication\volumes">
+      <UniqueIdentifier>{A4FA792F-12C0-29E5-5288-27B1FE9AFE74}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\sessions">
       <UniqueIdentifier>{34622532-3BCB-9F28-9803-F9C823071E23}</UniqueIdentifier>
     </Filter>
@@ -5016,6 +5019,9 @@
     </Filter>
     <Filter Include="src\tests\covering_tests">
       <UniqueIdentifier>{C550C347-EBB4-3889-ED1F-01EFF4AD74CF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\cratering_tests">
+      <UniqueIdentifier>{73795E03-0F33-C239-28F1-96093486D4F6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\creases_tests">
       <UniqueIdentifier>{73CF21D2-DEE3-3E0D-FB38-3FEF2FAD9E07}</UniqueIdentifier>
@@ -10062,6 +10068,9 @@
     <ClCompile Include="src\net\replication\states\states.cpp">
       <Filter>src\net\replication\states</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\replication\volumes\volumes.cpp">
+      <Filter>src\net\replication\volumes</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\sessions\causes\causes.cpp">
       <Filter>src\net\sessions\causes</Filter>
     </ClCompile>
@@ -11978,6 +11987,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\covering_tests\covering_tests.cpp">
       <Filter>src\tests\covering_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\cratering_tests\cratering_tests.cpp">
+      <Filter>src\tests\cratering_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\creases_tests\creases_tests.cpp">
       <Filter>src\tests\creases_tests</Filter>
@@ -17084,6 +17096,9 @@
     <ClInclude Include="src\net\replication\states\states.h">
       <Filter>src\net\replication\states</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\replication\volumes\volumes.h">
+      <Filter>src\net\replication\volumes</Filter>
+    </ClInclude>
     <ClInclude Include="src\net\sessions\causes\causes.h">
       <Filter>src\net\sessions\causes</Filter>
     </ClInclude>
@@ -19105,6 +19120,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\covering_tests\covering_tests.h">
       <Filter>src\tests\covering_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\cratering_tests\cratering_tests.h">
+      <Filter>src\tests\cratering_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\creases_tests\creases_tests.h">
       <Filter>src\tests\creases_tests</Filter>

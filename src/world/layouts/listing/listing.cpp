@@ -84,7 +84,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::voxels_3d, voxels_3d, .clock = type_clock::TICK ),
 	ROWS_TYPE ( lathe::carve_3d, carve_3d, .role = type_role::EVENT, .waits = true ),
 	ROWS_TYPE ( lathe::fill_3d, fill_3d, .role = type_role::EVENT, .waits = true ),
-	ROWS_TYPE ( lathe::carved_3d, carved_3d, .role = type_role::EVENT ),
+	ROWS_TYPE ( lathe::carved_3d, carved_3d, .role = type_role::EVENT, .flow = TYPES_FLOW_TO_CLIENTS ),
 	ROWS_TYPE ( lathe::take_3d, take_3d ),
 	ROWS_TYPE ( lathe::taken_3d, taken_3d ),
 	ROWS_TYPE ( lathe::take_event, take_event, .role = type_role::EVENT ),

@@ -246,6 +246,8 @@ bool tests::prediction_open ( prediction_bench& bench, const net::sim_settings* 
 	stock::text why;
 
 	serving.link.seed = 501;
+	serving.watchers = bench.watchers;
+	serving.watch_delay = bench.watch_delay;
 	joining.link.seed = 502;
 	joining.delay = delay;
 

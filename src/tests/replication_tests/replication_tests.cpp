@@ -755,7 +755,8 @@ void tests::remote_events_cross_both_ways ( check& report ) {
 	net::publisher_start ( bench.publisher, bench.server, 4 );
 	net::publisher_join ( bench.publisher, 0 );
 	net::mirror_start ( bench.mirror, bench.client );
-	report.expect ( bench.publisher.catalog.events.count ( ) == 2 && bench.publisher.catalog.hash == bench.mirror.catalog.hash, "both ends list the two network events" );
+	report.expect ( net::catalog_event_of ( bench.publisher.catalog, bench.server.types.carved_3d ) >= 0, "the engine tells players of cut volumes" );
+	report.expect ( bench.publisher.catalog.events.count ( ) == 3 && bench.publisher.catalog.hash == bench.mirror.catalog.hash, "both ends list that and the two network events of the game" );
 
 	world::entity hero = replication_make ( bench.server, 1.0, 2.0, 3.0, 0 );
 
