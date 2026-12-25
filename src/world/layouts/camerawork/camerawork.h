@@ -77,6 +77,25 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::kick > [ ] = {
+
+		ROWS_FIELD ( lathe::kick, across, .tip = "How far it moves to the right over its length" ),
+		ROWS_FIELD ( lathe::kick, up, .tip = "How far it moves up over its length" ),
+		ROWS_FIELD ( lathe::kick, forward, .tip = "How far it moves forward over its length" ),
+		ROWS_FIELD ( lathe::kick, tilt, .tip = "How far it looks up over its length; 2D cameras do not turn" ),
+		ROWS_FIELD ( lathe::kick, swing, .tip = "How far it looks to the left over its length; 2D cameras do not turn" ),
+		ROWS_FIELD ( lathe::kick, roll, .tip = "How far it leans to the left over its length; 2D cameras do not turn" ),
+		ROWS_FIELD ( lathe::kick, reach, .tip = "What a level of 1 moves the camera, in units" ),
+		ROWS_FIELD ( lathe::kick, turn, .tip = "What a level of 1 turns the camera, in radians" ),
+		ROWS_FIELD ( lathe::kick, lasts, .tip = "The length of the curves, in seconds" ),
+		ROWS_FIELD ( lathe::kick, strength, .least = 0.0, .most = 1.0, .tip = "How hard it plays now; a jolt sets it and starts the curves" ),
+		ROWS_FIELD ( lathe::kick, age, .tip = "Kept by the engine: seconds since it started" ),
+		ROWS_FIELD ( lathe::kick, moved, .tip = "Kept by the engine: what was left of the kick before it, fading" ),
+		ROWS_FIELD ( lathe::kick, turned, .tip = "Kept by the engine: the turn that was left of the kick before it" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::jolt > [ ] = {
 
 		ROWS_FIELD ( lathe::jolt, at ),

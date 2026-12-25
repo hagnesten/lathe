@@ -442,6 +442,7 @@ namespace world {
 		int32_t gathered_2d = TYPES_NONE;
 		int32_t shot = TYPES_NONE;
 		int32_t shake = TYPES_NONE;
+		int32_t kick = TYPES_NONE;
 		int32_t jolt = TYPES_NONE;
 		int32_t glow_2d = TYPES_NONE;
 		int32_t flood_2d = TYPES_NONE;

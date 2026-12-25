@@ -4,6 +4,7 @@
 #include "tests/journal_tests/journal_tests.h"
 #include "code/reflect/model/model.h"
 #include "graphics/offscreen/offscreen.h"
+#include "play/camerawork/kicking/kicking.h"
 #include "play/camerawork/pursuing/pursuing.h"
 #include "play/camerawork/shaking/shaking.h"
 #include "play/camerawork/shots/shots.h"
@@ -26,6 +27,7 @@ void tests::camerawork_start ( camerawork_bench& bench, int32_t rate ) {
 	play::pursuing_add ( bench.plan, &bench.game.types );
 	play::shots_add ( bench.plan, &bench.game.types );
 	play::shaking_add ( bench.plan, &bench.game.types );
+	play::kicking_add ( bench.plan, &bench.game.types );
 	world::schedule_build ( bench.plan );
 	bench.step.step = 1.0 / rate;
 	bench.step.rate = rate;
@@ -427,6 +429,126 @@ void tests::camerawork_jolts_shake_the_view_and_fade ( check& report ) {
 
 }
 
+void tests::camerawork_blend ( camerawork_bench& bench, float blend ) {
+
+	lathe::view facts;
+
+	facts.blend = blend;
+	stock::bytes_copy ( world::resource_write ( bench.game, bench.game.types.view ), &facts, sizeof ( facts ) );
+
+}
+
+void tests::camerawork_kicks_follow_their_curves ( check& report ) {
+
+	const int32_t rates [ 3 ] = { 20, 60, 120 };
+
+	for ( int32_t rate : rates ) {
+
+		camerawork_bench bench;
+		lathe::kick kick;
+		lathe::jolt jolt;
+
+		camerawork_start ( bench, rate );
+		kick.up = { 3, { 0.0f, 0.5f, 1.0f }, { 0.0f, 1.0f, 0.0f } };
+		kick.across = { 2, { 0.0f, 1.0f }, { -1.0f, -1.0f } };
+		kick.reach = 2.0f;
+		kick.lasts = 1.0f;
+		jolt.strength = 0.5f;
+		camerawork_put ( bench.game, bench.eye, bench.game.types.kick, &kick, sizeof ( kick ) );
+		camerawork_blend ( bench, 1.0f );
+		camerawork_run ( bench, 3 );
+		report.expect ( camerawork_look ( bench ).x == 0.0 && camerawork_look ( bench ).y == 0.0, "nothing moves until something jolts" );
+		world::events_post ( bench.game, bench.game.types.jolt, &jolt, sizeof ( jolt ) );
+		world::schedule_run_phase ( bench.plan, bench.game, world::phase::AFTER_TICK, nullptr );
+		camerawork_run ( bench, rate / 4 );
+
+		play::drawing_camera quarter = camerawork_look ( bench );
+		float level = lathe::curve_level ( kick.up, 0.25f );
+
+		report.expect ( drawing_near ( static_cast < float > ( quarter.y ), level ) && drawing_near ( static_cast < float > ( quarter.x ), -1.0f ), stock::writer ( ).add ( "after a quarter of its length it is where the curves say at " ).number ( rate ).add ( " ticks a second" ).get ( ) );
+		camerawork_run ( bench, rate / 4 );
+		report.expect ( drawing_near ( static_cast < float > ( camerawork_look ( bench ).y ), 1.0f ), "the top is reach times strength, 1 unit, halfway" );
+		camerawork_run ( bench, rate / 2 + 1 );
+		report.expect ( camerawork_look ( bench ).x == 0.0 && camerawork_look ( bench ).y == 0.0, "and the view is back where it was at the end" );
+
+	}
+
+}
+
+void tests::camerawork_kicks_start_again_without_a_jump ( check& report ) {
+
+	camerawork_bench bench;
+	lathe::kick kick;
+	lathe::jolt jolt;
+	double before = 0.0;
+	double farthest = 0.0;
+
+	camerawork_start ( bench, 60 );
+	kick.up = { 3, { 0.0f, 0.5f, 1.0f }, { 0.0f, 1.0f, 0.0f } };
+	kick.reach = 1.0f;
+	kick.lasts = 1.0f;
+	jolt.strength = 1.0f;
+	camerawork_put ( bench.game, bench.eye, bench.game.types.kick, &kick, sizeof ( kick ) );
+
+	for ( int32_t i = 0; i < 100; i++ ) {
+
+		if ( i == 0 || i == 30 )
+			world::events_post ( bench.game, bench.game.types.jolt, &jolt, sizeof ( jolt ) );
+
+		world::schedule_run_phase ( bench.plan, bench.game, world::phase::AFTER_TICK, nullptr );
+
+		for ( int32_t part = 0; part < 4; part++ ) {
+
+			camerawork_blend ( bench, part * 0.25f );
+
+			double now = camerawork_look ( bench ).y;
+
+			farthest = stock::max ( farthest, stock::abs ( now - before ) );
+			before = now;
+
+		}
+
+	}
+
+	report.expect ( farthest > 0.0 && farthest < 0.03, stock::writer ( ).add ( "a kick in the middle of another goes on from what is shown, at most " ).real ( farthest ).add ( " units a frame" ).get ( ) );
+	report.expect ( before == 0.0, "and both are over at the end" );
+
+}
+
+void tests::camerawork_kicks_turn_3d_cameras ( check& report ) {
+
+	camerawork_bench bench;
+	lathe::camera_3d lens;
+	lathe::kick kick;
+	lathe::jolt jolt;
+	play::drawing_eye eye;
+
+	camerawork_start ( bench, 60 );
+
+	world::entity one = drawing_entity ( bench.game, 0.0, 0.0, 0.0 );
+
+	kick.up = { 1 };
+	kick.forward = { 2, { 0.0f, 1.0f }, { -1.0f, -1.0f } };
+	kick.tilt = { 2, { 0.0f, 1.0f }, { 1.0f, 1.0f } };
+	kick.reach = 0.5f;
+	kick.turn = 0.2f;
+	kick.lasts = 1.0f;
+	jolt.strength = 1.0f;
+	camerawork_put ( bench.game, one, bench.game.types.camera_3d, &lens, sizeof ( lens ) );
+	camerawork_put ( bench.game, one, bench.game.types.kick, &kick, sizeof ( kick ) );
+	world::events_post ( bench.game, bench.game.types.jolt, &jolt, sizeof ( jolt ) );
+	world::schedule_run_phase ( bench.plan, bench.game, world::phase::AFTER_TICK, nullptr );
+	camerawork_blend ( bench, 1.0f );
+	camerawork_run ( bench, 10 );
+
+	if ( !report.expect ( play::drawing_find_eye ( bench.game, eye ), "there is a camera" ) )
+		return;
+
+	report.expect ( drawing_near ( static_cast < float > ( eye.place.z ), 0.5f ) && eye.place.y == 0.0, "a level of -1 forward pushes it back by its reach" );
+	report.expect ( stock::near ( eye.turn, stock::axis_angle ( { 1.0f, 0.0f, 0.0f }, 0.2f ), 0.001f ), "and a tilt of 1 looks up by its turn" );
+
+}
+
 void tests::camerawork_scene_view_shows_what_a_camera_sees ( check& report ) {
 
 	camerawork_bench bench;
@@ -620,16 +742,17 @@ void tests::camerawork_types_match_the_sdk ( check& report ) {
 	lathe::gathered_2d member;
 	lathe::shot shot;
 	lathe::shake shake;
+	lathe::kick kick;
 
 	world::world_start ( game );
 	code::model_builtins ( mirror );
 
-	const char* names [ 7 ] = { "lathe::follow_2d", "lathe::room_2d", "lathe::gather_2d", "lathe::gathered_2d", "lathe::shot", "lathe::shake", "lathe::jolt" };
-	const int32_t kinds [ 7 ] = { game.types.follow_2d, game.types.room_2d, game.types.gather_2d, game.types.gathered_2d, game.types.shot, game.types.shake, game.types.jolt };
-	const void* defaults [ 7 ] = { &follow, &room, &gather, &member, &shot, &shake, nullptr };
-	const int32_t sizes [ 7 ] = { static_cast < int32_t > ( sizeof ( follow ) ), static_cast < int32_t > ( sizeof ( room ) ), static_cast < int32_t > ( sizeof ( gather ) ), static_cast < int32_t > ( sizeof ( member ) ), static_cast < int32_t > ( sizeof ( shot ) ), static_cast < int32_t > ( sizeof ( shake ) ), static_cast < int32_t > ( sizeof ( lathe::jolt ) ) };
+	const char* names [ 8 ] = { "lathe::follow_2d", "lathe::room_2d", "lathe::gather_2d", "lathe::gathered_2d", "lathe::shot", "lathe::shake", "lathe::jolt", "lathe::kick" };
+	const int32_t kinds [ 8 ] = { game.types.follow_2d, game.types.room_2d, game.types.gather_2d, game.types.gathered_2d, game.types.shot, game.types.shake, game.types.jolt, game.types.kick };
+	const void* defaults [ 8 ] = { &follow, &room, &gather, &member, &shot, &shake, nullptr, &kick };
+	const int32_t sizes [ 8 ] = { static_cast < int32_t > ( sizeof ( follow ) ), static_cast < int32_t > ( sizeof ( room ) ), static_cast < int32_t > ( sizeof ( gather ) ), static_cast < int32_t > ( sizeof ( member ) ), static_cast < int32_t > ( sizeof ( shot ) ), static_cast < int32_t > ( sizeof ( shake ) ), static_cast < int32_t > ( sizeof ( lathe::jolt ) ), static_cast < int32_t > ( sizeof ( kick ) ) };
 
-	for ( int32_t t = 0; t < 7; t++ ) {
+	for ( int32_t t = 0; t < 8; t++ ) {
 
 		const world::type_record* record = world::types_at ( game.types, kinds [ t ] );
 		int32_t found = code::model_find_type ( mirror, stock::text ( names [ t ] ), stock::text ( ) );
@@ -655,6 +778,9 @@ void tests::camerawork_tests ( suite& into ) {
 	into.add ( "camerawork_shots_blend_and_turn_back_without_a_jump", camerawork_shots_blend_and_turn_back_without_a_jump );
 	into.add ( "camerawork_shots_blend_3d_cameras", camerawork_shots_blend_3d_cameras );
 	into.add ( "camerawork_jolts_shake_the_view_and_fade", camerawork_jolts_shake_the_view_and_fade );
+	into.add ( "camerawork_kicks_follow_their_curves", camerawork_kicks_follow_their_curves );
+	into.add ( "camerawork_kicks_start_again_without_a_jump", camerawork_kicks_start_again_without_a_jump );
+	into.add ( "camerawork_kicks_turn_3d_cameras", camerawork_kicks_turn_3d_cameras );
 	into.add ( "camerawork_scene_view_shows_what_a_camera_sees", camerawork_scene_view_shows_what_a_camera_sees );
 	into.add ( "camerawork_shots_leave_corner_views_alone", camerawork_shots_leave_corner_views_alone );
 	into.add ( "camerawork_parts_split_the_screen_between_2d_cameras", camerawork_parts_split_the_screen_between_2d_cameras );

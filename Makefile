@@ -1048,6 +1048,7 @@ SOURCES = \
 	src/play/break_looks/break_looks.cpp \
 	src/play/breaking/breaking.cpp \
 	src/play/camerawork/gathering/gathering.cpp \
+	src/play/camerawork/kicking/kicking.cpp \
 	src/play/camerawork/pursuing/pursuing.cpp \
 	src/play/camerawork/shaking/shaking.cpp \
 	src/play/camerawork/shots/shots.cpp \
@@ -3375,6 +3376,7 @@ HEADERS = \
 	src/play/break_looks/break_looks.h \
 	src/play/breaking/breaking.h \
 	src/play/camerawork/gathering/gathering.h \
+	src/play/camerawork/kicking/kicking.h \
 	src/play/camerawork/pursuing/pursuing.h \
 	src/play/camerawork/shaking/shaking.h \
 	src/play/camerawork/shots/shots.h \

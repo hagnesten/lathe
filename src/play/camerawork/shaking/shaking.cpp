@@ -34,8 +34,6 @@ void play::shaking_tick ( world::system_context& context ) {
 
 	world::world& in = *context.in;
 	float step = shots_step_of ( in );
-	int32_t count = 0;
-	const uint8_t* events = world::events_read ( in, in.types.jolt, count );
 	world::query_walk walk;
 	world::query_chunk chunk;
 
@@ -44,26 +42,11 @@ void play::shaking_tick ( world::system_context& context ) {
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
 			world::entity one = chunk.ids [ r ];
-			stock::vector3d place = world::transforms_world ( in, one ).position;
 			lathe::shake shake;
 
 			stock::bytes_copy ( &shake, world::world_read ( in, one, in.types.shake ), sizeof ( shake ) );
 
-			float left = stock::max ( shake.amount - shake.fade * step, 0.0f );
-
-			for ( int32_t e = 0; e < count; e++ ) {
-
-				lathe::jolt jolt;
-
-				stock::bytes_copy ( &jolt, events + e * sizeof ( jolt ), sizeof ( jolt ) );
-
-				float away = stock::length ( stock::relative ( place, stock::precise ( stock::vector3 { jolt.at.x, jolt.at.y, jolt.at.z } ) ) );
-
-				left += jolt.strength * ( jolt.radius > 0.0f ? stock::max ( 1.0f - away / jolt.radius, 0.0f ) : 1.0f );
-
-			}
-
-			left = stock::clamp ( left, 0.0f, 1.0f );
+			float left = stock::clamp ( stock::max ( shake.amount - shake.fade * step, 0.0f ) + shaking_jolted ( in, one ), 0.0f, 1.0f );
 
 			if ( left == shake.amount )
 				continue;
@@ -74,6 +57,33 @@ void play::shaking_tick ( world::system_context& context ) {
 		}
 
 	}
+
+}
+
+float play::shaking_jolted ( const world::world& in, world::entity one ) {
+
+	int32_t count = 0;
+	const uint8_t* events = world::events_read ( in, in.types.jolt, count );
+	float sum = 0.0f;
+
+	if ( count == 0 )
+		return 0.0f;
+
+	stock::vector3d place = world::transforms_world ( in, one ).position;
+
+	for ( int32_t e = 0; e < count; e++ ) {
+
+		lathe::jolt jolt;
+
+		stock::bytes_copy ( &jolt, events + e * sizeof ( jolt ), sizeof ( jolt ) );
+
+		float away = stock::length ( stock::relative ( place, stock::precise ( stock::vector3 { jolt.at.x, jolt.at.y, jolt.at.z } ) ) );
+
+		sum += jolt.strength * ( jolt.radius > 0.0f ? stock::max ( 1.0f - away / jolt.radius, 0.0f ) : 1.0f );
+
+	}
+
+	return sum;
 
 }
 

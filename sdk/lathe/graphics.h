@@ -825,6 +825,24 @@ namespace lathe {
 
 	};
 
+	struct kick {
+
+		curve across = { 1 };
+		curve up = { 4, { 0.0f, 0.15f, 0.5f, 1.0f }, { 0.0f, 1.0f, -0.25f, 0.0f } };
+		curve forward = { 1 };
+		curve tilt = { 1 };
+		curve swing = { 1 };
+		curve roll = { 1 };
+		float reach = 0.3f;
+		float turn = 0.05f;
+		float lasts = 0.4f;
+		float strength = 0.0f;
+		float age = 0.0f;
+		vector3 moved;
+		vector3 turned;
+
+	};
+
 	struct particles_3d {
 
 		text picture;

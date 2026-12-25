@@ -14,6 +14,8 @@ namespace play {
 
 	void shaking_tick ( world::system_context& context );
 
+	float shaking_jolted ( const world::world& in, world::entity one );
+
 	float shaking_noise ( double at, uint32_t line );
 
 	void shaking_frame ( const world::world& in, world::entity one, stock::vector3d& place, stock::quaternion& turn );

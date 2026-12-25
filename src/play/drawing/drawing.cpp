@@ -43,6 +43,7 @@
 #include "play/shadowing/shadowing.h"
 #include "play/camerawork/gathering/gathering.h"
 #include "play/camerawork/pursuing/pursuing.h"
+#include "play/camerawork/kicking/kicking.h"
 #include "play/camerawork/shaking/shaking.h"
 #include "play/camerawork/shots/shots.h"
 #include "play/flattening/flatten/flatten.h"
@@ -843,6 +844,7 @@ play::drawing_camera play::drawing_camera_read ( const world::world& in, world::
 
 	pursuing_frame ( in, one, width * 0.5 / scale, height * 0.5 / scale, placed.position.x, placed.position.y );
 	shaking_frame ( in, one, placed.position, placed.rotation );
+	kicking_frame ( in, one, placed.position, placed.rotation );
 	made.x = placed.position.x;
 	made.y = placed.position.y;
 
@@ -1202,6 +1204,7 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 
 	world::cells_read ( in, from.one, in.types.camera_3d, lens );
 	shaking_frame ( in, from.one, placed.position, placed.rotation );
+	kicking_frame ( in, from.one, placed.position, placed.rotation );
 	out.place = placed.position;
 	out.turn = placed.rotation;
 	out.field_y = lens.field_y > 1.0f && lens.field_y < 179.0f ? lens.field_y : 60.0f;

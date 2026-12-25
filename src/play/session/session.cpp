@@ -10,6 +10,7 @@
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
 #include "play/camerawork/pursuing/pursuing.h"
+#include "play/camerawork/kicking/kicking.h"
 #include "play/camerawork/shaking/shaking.h"
 #include "play/camerawork/shots/shots.h"
 #include "play/graining/graining.h"
@@ -57,6 +58,7 @@ void play::play_systems ( world::schedule& plan, code::module_output& output, co
 	pursuing_add ( plan, &types );
 	shots_add ( plan, &types );
 	shaking_add ( plan, &types );
+	kicking_add ( plan, &types );
 	navigating_add ( plan, &types );
 	output.parts = hitting_parts;
 	output.probe = probing_run;

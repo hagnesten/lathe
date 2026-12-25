@@ -66,6 +66,14 @@ namespace tests {
 
 	void camerawork_jolts_shake_the_view_and_fade ( check& report );
 
+	void camerawork_blend ( camerawork_bench& bench, float blend );
+
+	void camerawork_kicks_follow_their_curves ( check& report );
+
+	void camerawork_kicks_start_again_without_a_jump ( check& report );
+
+	void camerawork_kicks_turn_3d_cameras ( check& report );
+
 	void camerawork_scene_view_shows_what_a_camera_sees ( check& report );
 
 	void camerawork_shots_leave_corner_views_alone ( check& report );
