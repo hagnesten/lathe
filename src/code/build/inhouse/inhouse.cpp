@@ -1,4 +1,5 @@
 #include "code/build/inhouse/inhouse.h"
+#include "code/build/outside/outside.h"
 #include "code/compile/units/units.h"
 #include "code/compile/link/linker/linker.h"
 #include "code/compile/link/objects/objects.h"
@@ -16,12 +17,16 @@ void code::inhouse_settings ( const build_request& asked, unit_settings& out ) {
 	for ( const stock::text& folder : asked.includes )
 		out.folders.push ( folder );
 
-	if ( !asked.outside.empty ( ) && os::system_now ( ) == os::system_kind::WINDOWS )
+	if ( asked.libraries && os::system_now ( ) == os::system_kind::WINDOWS )
 		system_include_folders ( out.folders );
-	else if ( !asked.outside.empty ( ) )
+	else if ( asked.libraries )
 		system_linux_include_folders ( false, out.folders );
 
 	out.defines.push ( stock::text ( "LATHE_MODULE=1" ) );
+
+	for ( const source_define& one : asked.defines )
+		out.defines.push ( outside_define_words ( one ) );
+
 	out.system = os::system_now ( );
 	out.optimize = asked.optimize;
 	out.debug = asked.debug_info;

@@ -29,6 +29,8 @@ namespace tests {
 
 	void outside_libraries_ship_with_the_game ( check& report );
 
+	void outside_switches_reach_every_build ( check& report );
+
 	void outside_mistakes_name_their_line ( check& report );
 
 	void outside_tests ( suite& into );

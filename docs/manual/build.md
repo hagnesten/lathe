@@ -87,9 +87,43 @@ ship linux "../outside/speech/libspeech.so"
 
 Paths start at the module's folder. Lines for the other system are skipped, so one file serves both. A mistake or a missing file stops the build with a message that names the line. Both compilers read the file, and a changed library links the module again.
 
-Include the library's header in a `.cpp` file of its own that does not include `lathe.h`, and give the rest of the game a few plain functions to call. Many libraries use the system's own headers, whose names can clash with Lathe's. A module with this file can include those headers; a module without it cannot.
+Include the library's header in a `.cpp` file of its own that does not include `lathe.h`, and give the rest of the game a few plain functions to call. Many libraries use the system's own headers, whose names can clash with Lathe's. A module whose file has `include` or `link` lines can include those headers; any other module cannot.
 
 The module is still linked without a C runtime. A shared library brings its own, so prefer one when there is a choice. A static library that needs a runtime also needs that runtime's files named in `link` lines. On Linux a shared library is looked for beside the module first, then among the libraries the program has already loaded.
+
+### Switches
+
+`outside.lines` can also define names for the preprocessor, so one source holds a demo and the full game, or a cheat menu that never ships:
+
+```
+lathe libraries 1
+define "MAX_PLAYERS=8"
+define play "CHEATS"
+define ship "STORE_BUILD"
+define linux "SMALL_TEXTURES"
+```
+
+| Line | Where the name is defined |
+| --- | --- |
+| `define "NAME"` | Every build |
+| `define play "NAME"` | While you play and in development builds |
+| `define ship "NAME"` | In release builds and shipped games |
+| `define windows "NAME"`, `define linux "NAME"` | Builds for that system |
+
+A name is worth 1 unless a whole number follows it, as in `MAX_PLAYERS=8`. When a name is given twice, the last line that applies counts, so a general value can come first and an exception after it. Names that start with `LATHE` belong to the engine.
+
+Use them in code as usual:
+
+```cpp
+#if defined ( CHEATS )
+
+LATHE_SYSTEM ( )
+void cheat_keys ( const lathe::input& input );
+
+#endif
+```
+
+A component or system inside a branch that is not taken is left out of the module altogether. The code editor grays such branches out. Changing a switch builds the module again, also while the game is playing.
 
 ### Only what changed
 

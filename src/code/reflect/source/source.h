@@ -20,6 +20,13 @@ namespace code {
 
 	extern const known_macro source_known_macros [ SOURCE_KNOWN_MACRO_COUNT ];
 
+	struct source_define {
+
+		stock::text name;
+		int64_t value = 1;
+
+	};
+
 	struct source_options {
 
 		const known_macro* known = source_known_macros;
@@ -90,7 +97,9 @@ namespace code {
 
 	bool source_read ( const char* name, const char* letters, int32_t size, source_file& into, problems& report, const source_options* options = nullptr );
 
-	void source_splice ( const char* letters, int32_t size, source_file& into );
+	void source_known ( const stock::list < source_define >* defines, stock::list < known_macro >& known, source_options& out );
+
+	void source_splice (const char* letters, int32_t size, source_file& into );
 
 	bool source_skipping ( const source_reader& reader );
 

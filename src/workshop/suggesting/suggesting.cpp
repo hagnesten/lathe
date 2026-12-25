@@ -1,6 +1,7 @@
 #include "workshop/suggesting/suggesting.h"
 #include "workshop/coloring/coloring.h"
 #include "workshop/listing/listing.h"
+#include "code/build/outside/outside.h"
 #include "code/reflect/source/source.h"
 #include "code/reflect/declarations/declarations.h"
 #include "os/files/files/files.h"
@@ -17,6 +18,7 @@ void workshop::suggesting_build ( suggestion_index& into, const stock::text& hea
 	into.header = header;
 	into.module = module;
 	coloring_names_platform ( into.names );
+	suggesting_switches ( into );
 	suggesting_keywords ( into );
 
 	if ( !header.empty ( ) )
@@ -56,6 +58,24 @@ void workshop::suggesting_build ( suggestion_index& into, const stock::text& hea
 
 }
 
+void workshop::suggesting_switches ( suggestion_index& into ) {
+
+	code::build_request asked;
+	code::problems said;
+
+	asked.outside = stock::path_join ( into.module, stock::text ( OUTSIDE_FILE ) );
+
+	if ( into.module.empty ( ) || !os::file_exists ( asked.outside ) )
+		return;
+
+	code::outside_apply ( asked, said );
+	into.switches = stock::move ( asked.defines );
+
+	for ( const code::source_define& one : into.switches )
+		coloring_name ( into.names, one.name, COLORING_NAME_MACRO );
+
+}
+
 void workshop::suggesting_keywords ( suggestion_index& into ) {
 
 	const char* keywords [ ] = { "auto", "bool", "break", "case", "char", "class", "const", "constexpr", "continue", "default", "delete", "do", "double", "else", "enum", "false", "float", "for", "if", "inline", "int", "int8_t", "int16_t", "int32_t", "int64_t", "namespace", "new", "nullptr", "operator", "private", "public", "return", "sizeof", "static_cast", "struct", "switch", "template", "this", "true", "typename", "uint8_t", "uint16_t", "uint32_t", "uint64_t", "union", "unsigned", "using", "void", "while" };
@@ -80,7 +100,12 @@ void workshop::suggesting_file ( suggestion_index& into, const stock::text& path
 	coloring_split ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), lines );
 	coloring_scan ( lines, into.names );
 
-	if ( !code::source_read ( path.get ( ), reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), file, report ) )
+	stock::list < code::known_macro > known;
+	code::source_options options;
+
+	code::source_known ( &into.switches, known, options );
+
+	if ( !code::source_read ( path.get ( ), reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), file, report, &options ) )
 		return;
 
 	unit.every_function = true;

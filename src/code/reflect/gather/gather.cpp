@@ -5,12 +5,16 @@
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/writer/writer.h"
 
-bool code::gather_module ( const char* module_name, const stock::list < stock::text >& paths, model& out, problems& report ) {
+bool code::gather_module ( const char* module_name, const stock::list < stock::text >& paths, model& out, problems& report, const stock::list < source_define >* defines ) {
 
 	stock::list < declared_unit* > units;
 	stock::list < model_source > sources;
+	stock::list < known_macro > known;
+	source_options options;
 	uint64_t stamp = 0;
 	bool fine = true;
+
+	source_known ( defines, known, options );
 
 	for ( const stock::text& path : paths ) {
 
@@ -32,7 +36,7 @@ bool code::gather_module ( const char* module_name, const stock::list < stock::t
 		declared_unit* unit = stock::create < declared_unit > ( );
 
 		units.push ( unit );
-		source_read ( name.get ( ), reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), file, report );
+		source_read ( name.get ( ), reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), file, report, &options );
 		fine = declare_read ( file, *unit, report ) && fine;
 		sources.push ( model_source { name, unit, gather_is_header ( name ) } );
 

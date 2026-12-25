@@ -268,6 +268,81 @@ void tests::outside_libraries_ship_with_the_game ( check& report ) {
 
 }
 
+void tests::outside_switches_reach_every_build ( check& report ) {
+
+	code::toolset tools;
+	stock::text sdk;
+	stock::text root;
+
+	if ( !driver_prepare ( "outside_switches_reach_every_build", tools, sdk, root ) )
+		return;
+
+	build_write ( root, "game/game.h",
+		"#pragma once\n"
+		"#include \"lathe.h\"\n"
+		"namespace game {\n"
+		"struct [[lathe::resource]] total { int32_t sum = 0; };\n"
+		"#if defined ( CHEATS )\n"
+		"struct [[lathe::component]] cheat { int32_t power = 3; };\n"
+		"#endif\n"
+		"}\n" );
+	build_write ( root, "game/game.cpp",
+		"#include \"game.h\"\n"
+		"namespace game {\n"
+		"[[lathe::system ( tick )]]\n"
+		"void add ( total& made ) {\n"
+		"\tmade.sum = SYSTEM * 100 + LEVELS;\n"
+		"#ifdef CHEATS\n"
+		"\tmade.sum += 10 * CHEATS;\n"
+		"#endif\n"
+		"}\n"
+		"}\n" );
+	build_write ( root, "game/" OUTSIDE_FILE,
+		"lathe libraries 1\n"
+		"define \"LEVELS=2\"\n"
+		"define ship \"LEVELS=5\"\n"
+		"define play \"CHEATS\"\n"
+		"define windows \"SYSTEM=1\"\n"
+		"define linux \"SYSTEM=2\"\n" );
+
+	const code::build_compiler compilers [ 2 ] = { code::build_compiler::CLANG, code::build_compiler::LATHE };
+	int32_t system = os::system_now ( ) == os::system_kind::WINDOWS ? 100 : 200;
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		bool ship = i % 2 == 1;
+		const char* name = compilers [ i / 2 ] == code::build_compiler::LATHE ? "Lathe's compiler" : "clang";
+		code::build_request asked;
+		code::build_request read;
+		code::build_result made;
+		code::problems none;
+		stock::writer said;
+		bool cheat = false;
+
+		outside_ask ( root, sdk, compilers [ i / 2 ], asked );
+		asked.optimize = ship;
+		read = asked;
+		report.expect ( code::outside_apply ( read, none ) && !read.libraries && read.defines.count ( ) == ( ship ? 2 : 3 ), "switches alone do not open the system's headers to the module" );
+
+		bool built = code::build_module ( tools, asked, made );
+
+		code::problems_write ( made.report, said );
+
+		if ( !report.expect ( built, stock::writer ( ).add ( name ).add ( " builds a module with switches: " ).add ( said.get ( ), said.size ( ) ).get ( ) ) )
+			continue;
+
+		for ( const auto& one : made.reflected.types )
+			cheat = cheat || one.register_name.ends ( "cheat" );
+
+		report.expect ( cheat != ship, "a component behind a switch is there only while playing" );
+		report.same ( outside_plays ( report, made.library ), system + ( ship ? 5 : 12 ), stock::writer ( ).add ( name ).add ( ship ? " gives a shipped game its own values" : " gives a game being played its own values" ).get ( ) );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::outside_mistakes_name_their_line ( check& report ) {
 
 	stock::text root;
@@ -275,10 +350,15 @@ void tests::outside_mistakes_name_their_line ( check& report ) {
 	if ( !report.expect ( os::folder_temp_make ( "lathe-outside", root ) == os::file_error::NONE, "a temporary folder is made" ) )
 		return;
 
-	const outside_mistake wrong [ 7 ] = {
+	const outside_mistake wrong [ 12 ] = {
+		{ "lathe libraries 1\ndefine CHEATS\n", 2, "the line ends with one name in quotes" },
+		{ "lathe libraries 1\ndefine\n", 2, "the line ends with one name in quotes" },
+		{ "lathe libraries 1\n\ndefine always \"CHEATS\"\n", 3, "between define and the name comes play, ship, windows or linux" },
+		{ "lathe libraries 1\ndefine \"LEVEL=high\"\n", 2, "LEVEL=high is not a name" },
+		{ "lathe libraries 1\ndefine \"LATHE_MODULE=0\"\n", 2, "LATHE_MODULE=0 is not a name" },
 		{ "include \"tone\"\n", 1, "the first line is lathe libraries 1" },
 		{ "lathe libraries 9\n", 1, "the first line is lathe libraries 1" },
-		{ "lathe libraries 1\nuse \"tone\"\n", 2, "a line starts with include, link or ship" },
+		{ "lathe libraries 1\nuse \"tone\"\n", 2, "a line starts with include, link, ship or define" },
 		{ "lathe libraries 1\n\nlink \"tone.lib\"\n", 3, "after link or ship comes windows or linux" },
 		{ "lathe libraries 1\nlink windows\nlink linux\n", 2, "the line ends with one path in quotes" },
 		{ "lathe libraries 1\ninclude \"missing\"\n", 2, "there is no folder " },
@@ -318,6 +398,7 @@ void tests::outside_tests ( suite& into ) {
 
 	into.add ( "outside_libraries_link_load_and_run", outside_libraries_link_load_and_run );
 	into.add ( "outside_libraries_ship_with_the_game", outside_libraries_ship_with_the_game );
+	into.add ( "outside_switches_reach_every_build", outside_switches_reach_every_build );
 	into.add ( "outside_mistakes_name_their_line", outside_mistakes_name_their_line );
 
 }

@@ -330,7 +330,7 @@ bool code::build_module_inhouse ( const build_request& asked, const stock::list 
 
 bool code::build_generate ( const build_request& asked, build_result& out, stock::text& generated ) {
 
-	if ( !gather_module ( asked.name.get ( ), asked.sources, out.reflected, out.report ) )
+	if ( !gather_module ( asked.name.get ( ), asked.sources, out.reflected, out.report, &asked.defines ) )
 		return false;
 
 	stock::writer text;
@@ -362,10 +362,13 @@ void code::build_compile_arguments ( const build_request& asked, const build_uni
 
 		stock::text one ( windows ? fixed [ i ] : elf [ i ] );
 
-		if ( asked.outside.empty ( ) || one != "-nostdinc" )
+		if ( !asked.libraries || one != "-nostdinc" )
 			out.push ( stock::move ( one ) );
 
 	}
+
+	for ( const source_define& one : asked.defines )
+		out.push ( stock::writer ( ).add ( "-D" ).add ( outside_define_words ( one ) ).take ( ) );
 
 	out.push ( stock::text ( "-I" ) );
 	out.push ( gather_forward_slashes ( asked.sdk ) );

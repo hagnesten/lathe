@@ -30,6 +30,21 @@ int32_t code::source_file::size ( ) const {
 
 }
 
+void code::source_known ( const stock::list < source_define >* defines, stock::list < known_macro >& known, source_options& out ) {
+
+	known.clear ( );
+
+	for ( const known_macro& one : source_known_macros )
+		known.push ( one );
+
+	for ( int32_t i = 0; defines && i < defines->count ( ); i++ )
+		known.push ( known_macro { ( *defines ) [ i ].name.get ( ), ( *defines ) [ i ].value } );
+
+	out.known = known.data ( );
+	out.known_count = known.count ( );
+
+}
+
 void code::source_splice ( const char* letters, int32_t size, source_file& into ) {
 
 	into.letters.clear ( );

@@ -6,6 +6,7 @@
 #include "code/build/tools/tools.h"
 #include "code/reflect/problems/problems.h"
 #include "code/reflect/model/model.h"
+#include "code/reflect/source/source.h"
 
 #define BUILD_WAIT 300000000000ll
 #define BUILD_AT_ONCE 8
@@ -22,6 +23,7 @@ namespace code {
 		stock::list < stock::text > includes;
 		stock::list < stock::text > links;
 		stock::list < stock::text > ships;
+		stock::list < source_define > defines;
 		stock::text outside;
 		stock::text folder;
 		stock::text sdk;
@@ -30,6 +32,7 @@ namespace code {
 		bool debug_info = true;
 		bool fresh = false;
 		bool guarded = false;
+		bool libraries = false;
 		build_compiler compiler = build_compiler::CLANG;
 
 	};

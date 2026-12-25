@@ -4,6 +4,7 @@
 #include "workshop/suggesting/suggesting.h"
 #include "workshop/referencing/referencing.h"
 #include "code/build/driver/driver.h"
+#include "code/build/outside/outside.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -339,7 +340,8 @@ void tests::suggesting_completes_names ( check& report ) {
 		return;
 
 	stock::text header = stock::path_join ( root, "game.h" );
-	const char* written = "#pragma once\n\nnamespace game {\n\n\tstruct player {\n\n\t\tfloat speed = 0.0f;\n\t\tint32_t lives = 3;\n\n\t};\n\n\tenum class mood { CALM, ANGRY };\n\n\tvoid player_jump ( player& one, float height );\n\n}";
+	const char* written = "#pragma once\n\nnamespace game {\n\n\tstruct player {\n\n\t\tfloat speed = 0.0f;\n\t\tint32_t lives = 3;\n\n\t};\n\n\tenum class mood { CALM, ANGRY };\n\n\tvoid player_jump ( player& one, float height );\n\n#if defined ( CHEATS )\n\n\tvoid cheat_on ( );\n\n#endif\n\n}";
+	const char* switches = "lathe libraries 1\ndefine \"CHEATS\"\n";
 	workshop::suggestion_index index;
 	workshop::text_document doc;
 	workshop::suggestion_ask ask;
@@ -348,6 +350,13 @@ void tests::suggesting_completes_names ( check& report ) {
 
 	os::file_replace ( header, written, stock::length ( written ) );
 	workshop::suggesting_build ( index, stock::text ( ), root );
+	report.expect ( !workshop::suggesting_has ( index.items, stock::text ( "cheat_on" ) ), "a function behind a switch that is off is not offered" );
+	os::file_replace ( stock::path_join ( root, stock::text ( OUTSIDE_FILE ) ), switches, stock::length ( switches ) );
+	workshop::suggesting_build ( index, stock::text ( ), root );
+
+	const uint32_t* known = index.names.kinds.find ( stock::text ( "CHEATS" ) );
+
+	report.expect ( workshop::suggesting_has ( index.items, stock::text ( "cheat_on" ) ) && known && ( *known & COLORING_NAME_MACRO ) != 0, "the module's own switches are known to the editor" );
 	workshop::writing_set ( doc, typed, stock::length ( typed ) );
 
 	doc.caret = workshop::text_spot { 2, 8 };

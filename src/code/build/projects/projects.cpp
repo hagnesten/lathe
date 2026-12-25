@@ -1,5 +1,6 @@
 #include "code/build/projects/projects.h"
 #include "code/build/workspaces/workspaces.h"
+#include "code/build/outside/outside.h"
 #include "code/reflect/gather/gather.h"
 #include "os/files/folders/folders.h"
 #include "os/files/files/files.h"
@@ -51,6 +52,7 @@ void code::projects_studio ( const build_request& asked, const build_result& mad
 	stock::xml_writer to;
 	stock::writer command;
 	stock::writer includes;
+	stock::writer defines;
 
 	auto element = [ & ] ( const char* name, const char* value ) {
 
@@ -70,6 +72,11 @@ void code::projects_studio ( const build_request& asked, const build_result& mad
 
 	for ( const stock::text& folder : asked.includes )
 		includes.letter ( ';' ).add ( projects_backslashes ( folder ) );
+
+	defines.add ( "LATHE_MODULE=1" );
+
+	for ( const source_define& one : asked.defines )
+		defines.letter ( ';' ).add ( outside_define_words ( one ) );
 
 	to.pretty = true;
 	stock::xml_declaration ( to );
@@ -106,7 +113,7 @@ void code::projects_studio ( const build_request& asked, const build_result& mad
 	element ( "NMakeReBuildCommandLine", command.get ( ) );
 	element ( "NMakeOutput", projects_backslashes ( made.library ).get ( ) );
 	element ( "NMakeIncludeSearchPath", includes.get ( ) );
-	element ( "NMakePreprocessorDefinitions", "LATHE_MODULE=1" );
+	element ( "NMakePreprocessorDefinitions", defines.get ( ) );
 	element ( "AdditionalOptions", "/std:c++20" );
 	element ( "LocalDebuggerCommand", projects_backslashes ( projects_windowed ( lathe ) ).get ( ) );
 	element ( "LocalDebuggerCommandArguments", asked.launch.empty ( ) ? "--editor" : asked.launch.get ( ) );

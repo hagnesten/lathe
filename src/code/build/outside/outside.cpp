@@ -2,6 +2,7 @@
 #include "os/files/files/files.h"
 #include "os/process/machine/machine.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -25,7 +26,103 @@ bool code::outside_fail ( const build_request& asked, int32_t line, const stock:
 
 }
 
+bool code::outside_define_read ( const stock::text& words, source_define& out ) {
+
+	int32_t at = 0;
+
+	while ( at < words.size ( ) && ( stock::lines_word_letter ( words [ at ], true ) || ( at > 0 && stock::scan_digit ( words [ at ] ) ) ) )
+		at++;
+
+	out.name = words.part ( 0, at );
+	out.value = 1;
+
+	if ( at == 0 || out.name.starts ( "LATHE" ) )
+		return false;
+
+	if ( at == words.size ( ) )
+		return true;
+
+	if ( words [ at ] != '=' )
+		return false;
+
+	at++;
+
+	bool negative = at < words.size ( ) && words [ at ] == '-';
+	int32_t first = negative ? at + 1 : at;
+
+	if ( first == words.size ( ) || words.size ( ) - first > OUTSIDE_DIGITS_MOST )
+		return false;
+
+	out.value = 0;
+
+	for ( int32_t i = first; i < words.size ( ); i++ ) {
+
+		if ( !stock::scan_digit ( words [ i ] ) )
+			return false;
+
+		out.value = out.value * 10 + ( words [ i ] - '0' );
+
+	}
+
+	if ( negative )
+		out.value = -out.value;
+
+	return true;
+
+}
+
+stock::text code::outside_define_words ( const source_define& one ) {
+
+	return stock::writer ( ).add ( one.name ).letter ( '=' ).number ( one.value ).take ( );
+
+}
+
+bool code::outside_define ( build_request& asked, const stock::lines_document& document, int32_t line, problems& report ) {
+
+	int32_t number = document.lines [ line ].number;
+	int32_t tokens = stock::lines_tokens ( document, line );
+	bool play = stock::lines_word_is ( document, line, 1, "play" );
+	bool ship = stock::lines_word_is ( document, line, 1, "ship" );
+	stock::text words;
+	source_define made;
+
+	if ( tokens == 3 && !play && !ship && !outside_system_known ( document, line ) )
+		return outside_fail ( asked, number, stock::writer ( ).add ( "between define and the name comes play, ship, windows or linux" ), report );
+
+	if ( tokens < 2 || tokens > 3 || !stock::lines_words ( document, line, tokens - 1, words ) )
+		return outside_fail ( asked, number, stock::writer ( ).add ( "the line ends with one name in quotes, such as \"LANTERNS\" or \"LANTERNS=3\"" ), report );
+
+	if ( !outside_define_read ( words, made ) )
+		return outside_fail ( asked, number, stock::writer ( ).add ( words ).add ( " is not a name of letters, digits and _, with = and a whole number if it needs one; names that start with LATHE are the engine's" ), report );
+
+	if ( tokens == 3 && ( play || ship ) && ship != asked.optimize )
+		return true;
+
+	if ( tokens == 3 && !play && !ship && !stock::lines_word_is ( document, line, 1, outside_system ( ) ) )
+		return true;
+
+	for ( source_define& one : asked.defines ) {
+
+		if ( one.name == made.name ) {
+
+			one.value = made.value;
+
+			return true;
+
+		}
+
+	}
+
+	asked.defines.push ( stock::move ( made ) );
+
+	return true;
+
+}
+
 bool code::outside_line ( build_request& asked, const stock::lines_document& document, int32_t line, problems& report ) {
+
+	if ( stock::lines_word_is ( document, line, 0, "define" ) )
+		return outside_define ( asked, document, line, report );
 
 	int32_t number = document.lines [ line ].number;
 	bool include = stock::lines_word_is ( document, line, 0, "include" );
@@ -35,7 +132,9 @@ bool code::outside_line ( build_request& asked, const stock::lines_document& doc
 	stock::text path;
 
 	if ( !include && !link && !ship )
-		return outside_fail ( asked, number, stock::writer ( ).add ( "a line starts with include, link or ship" ), report );
+		return outside_fail ( asked, number, stock::writer ( ).add ( "a line starts with include, link, ship or define" ), report );
+
+	asked.libraries = true;
 
 	if ( !include && !outside_system_known ( document, line ) )
 		return outside_fail ( asked, number, stock::writer ( ).add ( "after link or ship comes windows or linux" ), report );

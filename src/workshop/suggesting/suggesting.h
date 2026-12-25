@@ -6,6 +6,7 @@
 #include "workshop/writing/writing.h"
 #include "workshop/coloring/coloring.h"
 #include "code/reflect/declarations/declarations.h"
+#include "code/reflect/source/source.h"
 
 #define SUGGESTING_SHOWN 12
 #define SUGGESTING_WORD_LEAST 3
@@ -41,6 +42,7 @@ namespace workshop {
 		stock::list < suggestion > items;
 		stock::list < stock::text > types;
 		code_names names;
+		stock::list < code::source_define > switches;
 		stock::text module;
 		stock::text header;
 
@@ -56,6 +58,8 @@ namespace workshop {
 	};
 
 	void suggesting_build ( suggestion_index& into, const stock::text& header, const stock::text& module );
+
+	void suggesting_switches ( suggestion_index& into );
 
 	void suggesting_keywords ( suggestion_index& into );
 
