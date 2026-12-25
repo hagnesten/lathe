@@ -56,7 +56,7 @@ Lathe is still in development. It is usable today on both systems, but features 
 - Several scenes open side by side, with undo for every change
 - Rewinding while the game plays
 - Import from Photoshop, Aseprite, Tiled, LDtk, glTF, FBX, USD, Alembic and Unity projects
-- Every command is available from the command line and to AI tools through MCP
+- Every command is available from the command line and to other programs over MCP
 
 <p>
 <img src="docs/media/scene-stall.png" width="49%" alt="Editing a tea stall lit by candles">
