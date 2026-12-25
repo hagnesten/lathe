@@ -95,6 +95,8 @@ namespace films {
 
 	void coded_plane ( const raw_picture& from, int32_t plane, frame_plane& to );
 
+	void coded_smooth ( const raw_picture& from, int32_t plane, frame_plane& to );
+
 	void coded_colors ( coded_reader& of, const raw_picture& from );
 
 }

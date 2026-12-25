@@ -407,6 +407,12 @@ SOURCES = \
 	src/films/files/reel/reel.cpp \
 	src/films/files/voicing/voicing.cpp \
 	src/films/frame/frame.cpp \
+	src/films/listing/following/following.cpp \
+	src/films/listing/m3u8/m3u8.cpp \
+	src/films/listing/marks/marks.cpp \
+	src/films/listing/mpd/mpd.cpp \
+	src/films/listing/showing/showing.cpp \
+	src/films/listing/sides/sides.cpp \
 	src/films/making/making.cpp \
 	src/films/rolling/rolling.cpp \
 	src/films/vp8/decoding/decoding.cpp \
@@ -1800,6 +1806,7 @@ SOURCES = \
 	src/tests/linux_program_tests/linux_program_tests.cpp \
 	src/tests/liquids_tests/liquids_tests.cpp \
 	src/tests/list_tests/list_tests.cpp \
+	src/tests/listing_tests/listing_tests.cpp \
 	src/tests/live_tests/live_tests.cpp \
 	src/tests/living_tests/living_tests.cpp \
 	src/tests/lobes_tests/lobes_tests.cpp \
@@ -2918,6 +2925,12 @@ HEADERS = \
 	src/films/files/reel/reel.h \
 	src/films/files/voicing/voicing.h \
 	src/films/frame/frame.h \
+	src/films/listing/following/following.h \
+	src/films/listing/m3u8/m3u8.h \
+	src/films/listing/marks/marks.h \
+	src/films/listing/mpd/mpd.h \
+	src/films/listing/showing/showing.h \
+	src/films/listing/sides/sides.h \
 	src/films/making/making.h \
 	src/films/picture/picture.h \
 	src/films/rolling/rolling.h \
@@ -4343,6 +4356,7 @@ HEADERS = \
 	src/tests/linux_program_tests/linux_program_tests.h \
 	src/tests/liquids_tests/liquids_tests.h \
 	src/tests/list_tests/list_tests.h \
+	src/tests/listing_tests/listing_tests.h \
 	src/tests/live_tests/live_tests.h \
 	src/tests/living_tests/living_tests.h \
 	src/tests/lobes_tests/lobes_tests.h \

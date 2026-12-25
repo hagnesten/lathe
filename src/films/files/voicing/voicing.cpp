@@ -113,7 +113,10 @@ void films::voicing_seek ( voicing& of, int64_t frame ) {
 	const stock::list < track_packet >& packets = of.of->packets;
 	double time = static_cast < double > ( frame ) / of.rate + static_cast < double > ( of.of->delay ) * 1.0e-9;
 
-	while ( packets.back ( ).time <= time )
+	if ( of.jump )
+		of.jump ( of.given, time );
+
+	while ( !packets.empty ( ) && packets.back ( ).time <= time )
 		if ( !voicing_more ( of ) )
 			break;
 

@@ -1154,6 +1154,24 @@
     <ClCompile Include="src\films\frame\frame.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\films\listing\following\following.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\films\listing\m3u8\m3u8.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\films\listing\marks\marks.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\films\listing\mpd\mpd.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\films\listing\showing\showing.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\films\listing\sides\sides.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\films\making\making.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
     </ClCompile>
@@ -5252,6 +5270,9 @@
     <ClCompile Include="src\tests\list_tests\list_tests.cpp">
       <lathe_part>src/tests/ldtk_tests/ldtk_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\listing_tests\listing_tests.cpp">
+      <lathe_part>src/tests/ldtk_tests/ldtk_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\live_tests\live_tests.cpp">
       <lathe_part>src/tests/ldtk_tests/ldtk_tests.cpp</lathe_part>
     </ClCompile>
@@ -7772,6 +7793,12 @@
     <ClInclude Include="src\films\files\reel\reel.h" />
     <ClInclude Include="src\films\files\voicing\voicing.h" />
     <ClInclude Include="src\films\frame\frame.h" />
+    <ClInclude Include="src\films\listing\following\following.h" />
+    <ClInclude Include="src\films\listing\m3u8\m3u8.h" />
+    <ClInclude Include="src\films\listing\marks\marks.h" />
+    <ClInclude Include="src\films\listing\mpd\mpd.h" />
+    <ClInclude Include="src\films\listing\showing\showing.h" />
+    <ClInclude Include="src\films\listing\sides\sides.h" />
     <ClInclude Include="src\films\making\making.h" />
     <ClInclude Include="src\films\picture\picture.h" />
     <ClInclude Include="src\films\rolling\rolling.h" />
@@ -9184,6 +9211,7 @@
     <ClInclude Include="src\tests\linux_program_tests\linux_program_tests.h" />
     <ClInclude Include="src\tests\liquids_tests\liquids_tests.h" />
     <ClInclude Include="src\tests\list_tests\list_tests.h" />
+    <ClInclude Include="src\tests\listing_tests\listing_tests.h" />
     <ClInclude Include="src\tests\live_tests\live_tests.h" />
     <ClInclude Include="src\tests\living_tests\living_tests.h" />
     <ClInclude Include="src\tests\lobes_tests\lobes_tests.h" />

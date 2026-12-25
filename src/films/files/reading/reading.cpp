@@ -33,12 +33,20 @@ bool films::reader_open ( reader& to, const stock::text& path, double rate, stoc
 
 }
 
+films::reader::~reader ( ) {
+
+	reader_close ( *this );
+
+}
+
 void films::reader_close ( reader& of ) {
 
 	of.kind = reader_kind::NONE;
 	of.file.close ( );
 	of.away = nullptr;
 	of.heard.close ( );
+	showing_close ( of.listed );
+	of.listed = nullptr;
 	of.moving = image::aseprite_file ( );
 	coded_close ( of.coded );
 	of.voice = voicing ( );
@@ -56,6 +64,16 @@ void films::reader_leave ( reader& of ) {
 
 	if ( of.away )
 		content::distant_leave ( *of.away );
+
+	if ( of.listed )
+		showing_leave ( *of.listed );
+
+}
+
+void films::reader_finest ( reader& of ) {
+
+	if ( of.listed )
+		showing_finest ( *of.listed );
 
 }
 
@@ -141,6 +159,9 @@ bool films::reader_open_file ( reader& to, bool early, const stock::atomic < int
 	if ( coded_is ( mark, got ) )
 		return reader_open_coded ( to, early, why );
 
+	if ( away && got > 0 && ( mark [ 0 ] == '#' || mark [ 0 ] == '<' || mark [ 0 ] == 0xEF ) )
+		return reader_open_listed ( to, stop, why );
+
 	why = stock::text ( "it is no film Lathe reads" );
 
 	return false;
@@ -182,6 +203,54 @@ bool films::reader_open_coded ( reader& to, bool early, stock::text& why ) {
 	}
 
 	to.unheard = stock::writer ( ).add ( "its sound (" ).add ( packets_known ( heard->name.get ( ) ) ).add ( ") is left out: " ).add ( quiet ).take ( );
+
+	return true;
+
+}
+
+bool films::reader_open_listed ( reader& to, const stock::atomic < int32_t >* stop, stock::text& why ) {
+
+	stock::list < uint8_t > letters;
+	stock::text quiet;
+	jobs::pool on;
+
+	if ( to.file.length > LISTING_TEXT_MOST || !packets_load ( to.file, 0, to.file.length, letters ) || !showing_is ( reinterpret_cast < const char* > ( letters.data ( ) ), letters.count ( ) ) ) {
+
+		why = stock::text ( "it is no film Lathe reads" );
+		return false;
+
+	}
+
+	if ( !on.start ( 1 ) )
+		return false;
+
+	to.listed = showing_open ( to.path, letters, stop, on, to.shape, why );
+	on.stop ( );
+
+	if ( !to.listed )
+		return false;
+
+	to.kind = reader_kind::LISTED;
+	to.frames = to.listed->frames;
+	to.rate = to.listed->rate;
+	to.length = to.listed->list.length;
+	to.voice.more = showing_more;
+	to.voice.jump = showing_jump;
+	to.voice.given = to.listed;
+
+	if ( showing_hear ( *to.listed, stop, quiet ) && voicing_open ( to.voice, to.listed->sounds.bytes, to.listed->heard, to.length, quiet ) ) {
+
+		to.heard.owner = &to.voice;
+		to.heard.reads = voicing_read;
+		to.heard.length = VOICING_HEAD + to.voice.frames * to.voice.channels * 4;
+
+		if ( reader_open_wave ( to, quiet ) )
+			return true;
+
+	}
+
+	if ( !quiet.empty ( ) )
+		to.unheard = stock::writer ( ).add ( "its sound (" ).add ( packets_known ( to.listed->heard.name.get ( ) ) ).add ( ") is left out: " ).add ( quiet ).take ( );
 
 	return true;
 
@@ -358,6 +427,9 @@ bool films::reader_read ( reader& of, int32_t which, jobs::pool& on, frame& out,
 	if ( of.kind == reader_kind::CODED )
 		return coded_read ( of.coded, of.file, which, on, out, why );
 
+	if ( of.kind == reader_kind::LISTED )
+		return showing_read ( *of.listed, which, on, out, why );
+
 	if ( of.kind == reader_kind::PLAIN )
 		return plain_read ( of.plain, of.file, which, out, why );
 
@@ -429,7 +501,7 @@ int32_t films::reader_at ( const reader& of, double time ) {
 
 		int32_t half = low + ( high - low ) / 2;
 
-		if ( of.starts [ half ] <= time + 0.000001 )
+		if ( of.starts [ half ] <= time + READING_ROUNDED )
 			low = half;
 		else
 			high = half;

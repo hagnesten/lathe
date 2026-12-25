@@ -21,6 +21,7 @@ namespace films {
 		const sound::supply* from = nullptr;
 		const track* of = nullptr;
 		bool ( *more ) ( void* given ) = nullptr;
+		void ( *jump ) ( void* given, double time ) = nullptr;
 		void* given = nullptr;
 		sound::vorbis_decoder decoder;
 		int32_t channels = 0;

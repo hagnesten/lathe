@@ -1264,6 +1264,27 @@
     <Filter Include="src\films\frame">
       <UniqueIdentifier>{56416967-16B4-B5BA-D9A0-4661DF62CEA9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\films\listing">
+      <UniqueIdentifier>{E7750520-A483-83B6-7542-D37CE2D6B93B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\listing\following">
+      <UniqueIdentifier>{30D71FBC-EA09-6235-38EF-019C27F11358}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\listing\m3u8">
+      <UniqueIdentifier>{409AB5E8-AEB4-810F-17E2-198E9F1329CB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\listing\marks">
+      <UniqueIdentifier>{9D671FDA-63F8-500B-0C7B-24956E6A2B21}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\listing\mpd">
+      <UniqueIdentifier>{A95E5130-A3FD-0533-03F3-3654F436DA2D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\listing\showing">
+      <UniqueIdentifier>{A12E8077-4F3C-4038-ED8C-8998A20DE798}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\listing\sides">
+      <UniqueIdentifier>{52ED0072-26C9-7C78-D10E-4C327FAB181C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\films\making">
       <UniqueIdentifier>{BFE7FF29-3F75-F79A-5A06-78C99D63C6DC}</UniqueIdentifier>
     </Filter>
@@ -5899,6 +5920,9 @@
     <Filter Include="src\tests\list_tests">
       <UniqueIdentifier>{1404A580-36E1-AE63-9B89-A8175DC7640D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\listing_tests">
+      <UniqueIdentifier>{1684FD8E-3E0F-461E-C129-8B7E3A93F132}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\live_tests">
       <UniqueIdentifier>{5061EC58-FD60-6077-80FF-DC22ECF21152}</UniqueIdentifier>
     </Filter>
@@ -9215,6 +9239,24 @@
     </ClCompile>
     <ClCompile Include="src\films\frame\frame.cpp">
       <Filter>src\films\frame</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\listing\following\following.cpp">
+      <Filter>src\films\listing\following</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\listing\m3u8\m3u8.cpp">
+      <Filter>src\films\listing\m3u8</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\listing\marks\marks.cpp">
+      <Filter>src\films\listing\marks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\listing\mpd\mpd.cpp">
+      <Filter>src\films\listing\mpd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\listing\showing\showing.cpp">
+      <Filter>src\films\listing\showing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\listing\sides\sides.cpp">
+      <Filter>src\films\listing\sides</Filter>
     </ClCompile>
     <ClCompile Include="src\films\making\making.cpp">
       <Filter>src\films\making</Filter>
@@ -13314,6 +13356,9 @@
     <ClCompile Include="src\tests\list_tests\list_tests.cpp">
       <Filter>src\tests\list_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\listing_tests\listing_tests.cpp">
+      <Filter>src\tests\listing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\live_tests\live_tests.cpp">
       <Filter>src\tests\live_tests</Filter>
     </ClCompile>
@@ -16663,6 +16708,24 @@
     </ClInclude>
     <ClInclude Include="src\films\frame\frame.h">
       <Filter>src\films\frame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\listing\following\following.h">
+      <Filter>src\films\listing\following</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\listing\m3u8\m3u8.h">
+      <Filter>src\films\listing\m3u8</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\listing\marks\marks.h">
+      <Filter>src\films\listing\marks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\listing\mpd\mpd.h">
+      <Filter>src\films\listing\mpd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\listing\showing\showing.h">
+      <Filter>src\films\listing\showing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\listing\sides\sides.h">
+      <Filter>src\films\listing\sides</Filter>
     </ClInclude>
     <ClInclude Include="src\films\making\making.h">
       <Filter>src\films\making</Filter>
@@ -20899,6 +20962,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\list_tests\list_tests.h">
       <Filter>src\tests\list_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\listing_tests\listing_tests.h">
+      <Filter>src\tests\listing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\live_tests\live_tests.h">
       <Filter>src\tests\live_tests</Filter>

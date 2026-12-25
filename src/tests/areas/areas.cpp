@@ -275,6 +275,7 @@
 #include "tests/linux_program_tests/linux_program_tests.h"
 #include "tests/liquids_tests/liquids_tests.h"
 #include "tests/list_tests/list_tests.h"
+#include "tests/listing_tests/listing_tests.h"
 #include "tests/live_tests/live_tests.h"
 #include "tests/living_tests/living_tests.h"
 #include "tests/lobes_tests/lobes_tests.h"
@@ -901,6 +902,7 @@ void tests::areas_add ( suite& into ) {
 	linux_program_tests ( into );
 	liquids_tests ( into );
 	list_tests ( into );
+	listing_tests ( into );
 	live_tests ( into );
 	living_tests ( into );
 	lobes_tests ( into );

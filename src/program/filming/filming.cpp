@@ -1,5 +1,6 @@
 #include "program/filming/filming.h"
 #include "code/build/driver/driver.h"
+#include "content/fetching/web/web.h"
 #include "films/making/making.h"
 #include "os/process/console/console.h"
 #include "os/process/stopping/stopping.h"
@@ -23,7 +24,12 @@ int32_t program::filming_run ( const stock::list < stock::text >& arguments ) {
 	if ( arguments.count ( ) < 3 || arguments [ 2 ].starts ( "--" ) )
 		return filming_fail ( stock::text ( "name the file to make a film from: " FILMING_USAGE ) );
 
-	order.from = code::build_absolute ( arguments [ 2 ] );
+	bool away = content::web_is ( arguments [ 2 ] );
+
+	if ( away && ( arguments.count ( ) < 4 || arguments [ 3 ].starts ( "--" ) ) )
+		return filming_fail ( stock::text ( "name the .film file to write after the web address" ) );
+
+	order.from = away ? arguments [ 2 ] : code::build_absolute ( arguments [ 2 ] );
 	order.to = arguments.count ( ) > 3 && !arguments [ 3 ].starts ( "--" ) ? code::build_absolute ( arguments [ 3 ] ) : stock::path_join ( stock::path_parent ( order.from ), stock::writer ( ).add ( stock::path_stem ( order.from ) ).add ( "." REEL_ENDING ).take ( ) );
 	order.sound = sound ? code::build_absolute ( stock::text ( sound ) ) : stock::text ( );
 	order.quality = option_number ( arguments, "--quality", option_value ( arguments, "--quality" ) ? 0 : MAKING_QUALITY );

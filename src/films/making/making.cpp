@@ -82,6 +82,8 @@ bool films::making_run ( const making_order& order, making_state& state, making_
 	if ( !reader_open ( from, order.from, order.rate, why ) || !making_shape ( order, from.shape, shape, why ) )
 		return false;
 
+	reader_finest ( from );
+
 	double rate = order.rate > 0.0 ? order.rate : from.rate;
 	int32_t frames = stock::max ( stock::to_int32 ( stock::floor ( from.length * rate + 0.5 ) ), 1 );
 	bool same = frame_shape_same ( shape, from.shape );

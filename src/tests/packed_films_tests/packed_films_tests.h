@@ -146,6 +146,8 @@ namespace tests {
 
 	void coded_films_start_their_sound_on_time ( check& report );
 
+	void coded_films_show_every_frame_of_rounded_times ( check& report );
+
 	void coded_films_name_what_they_cannot_read ( check& report );
 
 	void coded_rename ( stock::list < uint8_t >& bytes, const char* from, const char* to );

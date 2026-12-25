@@ -8,6 +8,7 @@
 #include "films/files/reel/reel.h"
 #include "films/files/voicing/voicing.h"
 #include "films/frame/frame.h"
+#include "films/listing/showing/showing.h"
 #include "image/aseprite/reading/reading.h"
 #include "jobs/pool/pool.h"
 #include "sound/sources/supply/supply.h"
@@ -16,6 +17,7 @@
 #define READING_PICTURE_RATE 24.0
 #define READING_PICTURE_MOST 268435456ll
 #define READING_DIGITS_MOST 9
+#define READING_ROUNDED 0.00051
 
 namespace films {
 
@@ -26,7 +28,8 @@ namespace films {
 		PLAIN,
 		PICTURES,
 		MOVING,
-		CODED
+		CODED,
+		LISTED
 
 	};
 
@@ -53,6 +56,7 @@ namespace films {
 		plain_reader plain;
 		image::aseprite_file moving;
 		coded_reader coded;
+		showing* listed = nullptr;
 		voicing voice;
 		stock::text unheard;
 		stock::text before;
@@ -66,6 +70,14 @@ namespace films {
 		int32_t sample_rate = 0;
 		int64_t samples = 0;
 
+		reader ( ) = default;
+
+		reader ( const reader& ) = delete;
+
+		reader& operator = ( const reader& ) = delete;
+
+		~reader ( );
+
 	};
 
 	bool reader_open ( reader& to, const stock::text& path, double rate, stock::text& why, bool early = false, const stock::atomic < int32_t >* stop = nullptr );
@@ -75,6 +87,8 @@ namespace films {
 	bool reader_open_away ( reader& to, const stock::atomic < int32_t >* stop, stock::text& why );
 
 	bool reader_open_coded ( reader& to, bool early, stock::text& why );
+
+	bool reader_open_listed ( reader& to, const stock::atomic < int32_t >* stop, stock::text& why );
 
 	bool reader_open_moving ( reader& to, stock::text& why );
 
@@ -87,6 +101,8 @@ namespace films {
 	void reader_close ( reader& of );
 
 	void reader_leave ( reader& of );
+
+	void reader_finest ( reader& of );
 
 	bool reader_grows ( const reader& of );
 

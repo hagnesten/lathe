@@ -324,6 +324,14 @@ void films::coded_plane ( const raw_picture& from, int32_t plane, frame_plane& t
 	int32_t half = shift > 0 ? 1 << ( shift - 1 ) : 0;
 	bool same = wide == to.width;
 
+	if ( ( !same || high != to.height ) && to.width >= wide && to.height >= high && wide > 0 && high > 0 ) {
+
+		coded_smooth ( from, plane, to );
+
+		return;
+
+	}
+
 	for ( int32_t y = 0; y < to.height; y++ ) {
 
 		const uint16_t* row = from.planes [ plane ].data ( ) + static_cast < int64_t > ( static_cast < int64_t > ( y ) * high / to.height ) * from.strides [ plane ];
@@ -340,6 +348,43 @@ void films::coded_plane ( const raw_picture& from, int32_t plane, frame_plane& t
 
 		for ( int32_t x = 0; x < to.width; x++ )
 			out [ x ] = static_cast < uint8_t > ( stock::min ( ( row [ same ? x : static_cast < int64_t > ( x ) * wide / to.width ] + half ) >> shift, 255 ) );
+
+	}
+
+}
+
+void films::coded_smooth ( const raw_picture& from, int32_t plane, frame_plane& to ) {
+
+	int32_t wide = plane == 0 ? from.width : ( from.width + from.across ) >> from.across;
+	int32_t high = plane == 0 ? from.height : ( from.height + from.down ) >> from.down;
+	int32_t shift = from.depth - 8 + 16;
+	int64_t half = 1ll << ( shift - 1 );
+	stock::list < int32_t > places;
+
+	places.resize ( to.width );
+
+	for ( int32_t x = 0; x < to.width; x++ )
+		places [ x ] = static_cast < int32_t > ( stock::clamp < int64_t > ( ( 2ll * x + 1 ) * wide * 128 / to.width - 128, 0, ( wide - 1ll ) * 256 ) );
+
+	for ( int32_t y = 0; y < to.height; y++ ) {
+
+		int32_t at = static_cast < int32_t > ( stock::clamp < int64_t > ( ( 2ll * y + 1 ) * high * 128 / to.height - 128, 0, ( high - 1ll ) * 256 ) );
+		const uint16_t* above = from.planes [ plane ].data ( ) + static_cast < int64_t > ( at >> 8 ) * from.strides [ plane ];
+		const uint16_t* below = from.planes [ plane ].data ( ) + static_cast < int64_t > ( stock::min ( ( at >> 8 ) + 1, high - 1 ) ) * from.strides [ plane ];
+		uint8_t* out = to.bytes.data ( ) + static_cast < int64_t > ( y ) * to.width;
+		int32_t down = at & 255;
+
+		for ( int32_t x = 0; x < to.width; x++ ) {
+
+			int32_t left = places [ x ] >> 8;
+			int32_t right = stock::min ( left + 1, wide - 1 );
+			int32_t share = places [ x ] & 255;
+			int64_t top = above [ left ] * ( 256 - share ) + above [ right ] * share;
+			int64_t low = below [ left ] * ( 256 - share ) + below [ right ] * share;
+
+			out [ x ] = static_cast < uint8_t > ( stock::min < int64_t > ( ( top * ( 256 - down ) + low * down + half ) >> shift, 255 ) );
+
+		}
 
 	}
 

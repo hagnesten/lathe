@@ -86,6 +86,14 @@ bool workshop::filming_file ( const action_context& at, const char* given, stock
 
 	stock::text named ( given );
 
+	if ( content::web_is ( named ) ) {
+
+		out = named;
+
+		return true;
+
+	}
+
 	out = stock::path_normalize ( stock::path_is_absolute ( named ) ? named : stock::path_join ( browsing_root ( *at.game ), named ) );
 
 	if ( os::file_exists ( out ) )
@@ -186,6 +194,14 @@ bool workshop::filming_convert ( action_context& at, const action_values& given,
 		return false;
 
 	stock::text to ( given.get ( "to" ) );
+
+	if ( to.empty ( ) && content::web_is ( order.from ) ) {
+
+		out.message = stock::text ( "name the .film file to write with to when the film comes from the web" );
+
+		return false;
+
+	}
 
 	order.to = to.empty ( ) ? stock::path_join ( stock::path_parent ( order.from ), stock::writer ( ).add ( stock::path_stem ( order.from ) ).add ( "." REEL_ENDING ).take ( ) ) : stock::path_is_absolute ( to ) ? to : stock::path_join ( root, to );
 	order.to = stock::path_normalize ( order.to );

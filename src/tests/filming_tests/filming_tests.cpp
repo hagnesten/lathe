@@ -652,6 +652,10 @@ void tests::filming_actions_make_and_place ( check& report ) {
 
 	report.expect ( !none.fine && none.message.find ( "name the first of a numbered row" ) > 0, none.message.get ( ) );
 
+	workshop::action_result away = workshop::actions_command ( registry, at, "film_convert path=http://127.0.0.1:1/main.m3u8" );
+
+	report.expect ( !away.fine && away.message.starts ( "name the .film file to write" ), away.message.get ( ) );
+
 }
 
 void tests::filming_tests ( suite& into ) {

@@ -1447,6 +1447,30 @@ void tests::coded_films_start_their_sound_on_time ( check& report ) {
 
 }
 
+void tests::coded_films_show_every_frame_of_rounded_times ( check& report ) {
+
+	const double rates [ 4 ] = { 24.0, 30.0, 60.0, 144.0 };
+
+	for ( double rate : rates ) {
+
+		films::reader from;
+		int32_t right = 0;
+
+		from.frames = 1000;
+		from.rate = rate;
+
+		for ( int32_t i = 0; i < from.frames; i++ )
+			from.starts.push ( stock::floor ( i * 1000.0 / rate + 0.5 ) / 1000.0 );
+
+		for ( int32_t i = 0; i < from.frames; i++ )
+			right += films::reader_at ( from, i / rate ) == i ? 1 : 0;
+
+		report.same ( right, from.frames, "a film whose times are kept in whole milliseconds shows each frame once" );
+
+	}
+
+}
+
 void tests::coded_films_name_what_they_cannot_read ( check& report ) {
 
 	const char* const names [ 4 ] = { "aac.webm", "opus.webm", "aac.mp4", "h264.mp4" };
@@ -1608,6 +1632,7 @@ void tests::packed_films_tests ( suite& into ) {
 	into.add ( "coded_films_keep_what_is_clear", coded_films_keep_what_is_clear );
 	into.add ( "coded_films_are_heard", coded_films_are_heard );
 	into.add ( "coded_films_start_their_sound_on_time", coded_films_start_their_sound_on_time );
+	into.add ( "coded_films_show_every_frame_of_rounded_times", coded_films_show_every_frame_of_rounded_times );
 	into.add ( "coded_films_name_what_they_cannot_read", coded_films_name_what_they_cannot_read );
 	into.add ( "coded_films_survive_damage", coded_films_survive_damage );
 
