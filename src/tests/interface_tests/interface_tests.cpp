@@ -156,6 +156,18 @@ bool tests::interface_bench_style ( lathe::context* at, const char* name ) {
 
 }
 
+const char* tests::interface_bench_case ( lathe::context* at, const char* words, bool capitals ) {
+
+	return gui::stage_case ( *static_cast < gui::stage* > ( at->self ), words, capitals );
+
+}
+
+int32_t tests::interface_bench_order ( lathe::context* at, const char* a, const char* b ) {
+
+	return gui::stage_order ( *static_cast < gui::stage* > ( at->self ), a, b );
+
+}
+
 bool tests::interface_bench_start ( interface_bench& bench ) {
 
 	bench.calls.ui_add = interface_bench_add;
@@ -165,6 +177,8 @@ bool tests::interface_bench_start ( interface_bench& bench ) {
 	bench.calls.ui_stack = interface_bench_stack;
 	bench.calls.ui_say = interface_bench_say;
 	bench.calls.ui_language = interface_bench_language;
+	bench.calls.ui_case = interface_bench_case;
+	bench.calls.ui_order = interface_bench_order;
 	bench.at.calls = &bench.calls;
 	bench.at.self = &bench.on;
 	bench.screen.at = &bench.at;
@@ -1513,6 +1527,9 @@ void tests::interface_strings_load_from_the_game_and_switch ( check& report ) {
 	}
 
 	report.expect ( ids [ 0 ] != 0 && french && ids [ 1 ] == ids [ 0 ], "game code switches the language and the label follows, keeping its id by its key" );
+	report.same ( stock::text ( screen.capitals ( "\xC3\xA9t\xC3\xA9" ) ), "\xC3\x89T\xC3\x89", "game code writes a text in capitals" );
+	report.same ( stock::text ( screen.small_letters ( "\xC3\x89T\xC3\x89" ) ), "\xC3\xA9t\xC3\xA9", "and in small letters" );
+	report.expect ( screen.order ( "\xC3\xA9t\xC3\xA9", "zone" ) < 0 && screen.order ( "zone", "\xC3\xA9t\xC3\xA9" ) > 0 && screen.order ( "zone", "zone" ) == 0, "and sorts words as the language does" );
 
 	workshop::action_registry registry;
 	workshop::action_context at;

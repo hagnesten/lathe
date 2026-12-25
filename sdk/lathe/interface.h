@@ -402,6 +402,24 @@ namespace lathe {
 
 		}
 
+		const char* capitals ( const char* words ) const {
+
+			return at->calls->ui_case ? at->calls->ui_case ( at, words, true ) : words;
+
+		}
+
+		const char* small_letters ( const char* words ) const {
+
+			return at->calls->ui_case ? at->calls->ui_case ( at, words, false ) : words;
+
+		}
+
+		int32_t order ( const char* a, const char* b ) const {
+
+			return at->calls->ui_order ? at->calls->ui_order ( at, a, b ) : 0;
+
+		}
+
 		void columns ( const char* key, int32_t count, float cell_height = 0.0f, int32_t index = 0 ) const {
 
 			ui_item made;

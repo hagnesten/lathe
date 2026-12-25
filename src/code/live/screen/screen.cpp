@@ -31,6 +31,8 @@ void code::screen_output ( live_screen& screen, module_output& out ) {
 	out.ui_stack = screen.stage ? gui::stage_output_stack : nullptr;
 	out.ui_say = screen.stage ? gui::stage_output_say : nullptr;
 	out.ui_language = screen.stage ? gui::stage_output_language : nullptr;
+	out.ui_case = screen.stage ? gui::stage_output_case : nullptr;
+	out.ui_order = screen.stage ? gui::stage_output_order : nullptr;
 
 }
 

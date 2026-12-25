@@ -210,4 +210,12 @@ namespace gui {
 
 	const char* stage_output_language ( void* given, const char* wanted );
 
+	const char* stage_case ( stage& on, const char* words, bool capitals );
+
+	int32_t stage_order ( stage& on, const char* a, const char* b );
+
+	const char* stage_output_case ( void* given, const char* words, bool capitals );
+
+	int32_t stage_output_order ( void* given, const char* a, const char* b );
+
 }

@@ -12,6 +12,8 @@
 #include "gui/paint/paint.h"
 #include "gui/layout/layout.h"
 #include "gui/game/focus/focus.h"
+#include "stock/characters/collating/ordering/ordering.h"
+#include "stock/characters/lettering/lettering.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/exponential/exponential.h"
 
@@ -904,5 +906,33 @@ const char* gui::stage_output_say ( void* given, const char* key, const lathe::u
 const char* gui::stage_output_language ( void* given, const char* wanted ) {
 
 	return given ? stage_language ( *static_cast < stage* > ( given ), wanted ) : "";
+
+}
+
+const char* gui::stage_case ( stage& on, const char* words, bool capitals ) {
+
+	const char* language = stage_language ( on, nullptr );
+
+	on.said.push ( capitals ? stock::text_upper_in ( words, language ) : stock::text_lower_in ( words, language ) );
+
+	return on.said.back ( ).get ( );
+
+}
+
+int32_t gui::stage_order ( stage& on, const char* a, const char* b ) {
+
+	return stock::text_order ( a, b, stage_language ( on, nullptr ) );
+
+}
+
+const char* gui::stage_output_case ( void* given, const char* words, bool capitals ) {
+
+	return given ? stage_case ( *static_cast < stage* > ( given ), words, capitals ) : words;
+
+}
+
+int32_t gui::stage_output_order ( void* given, const char* a, const char* b ) {
+
+	return given ? stage_order ( *static_cast < stage* > ( given ), a, b ) : stock::text_order ( a, b, "" );
 
 }

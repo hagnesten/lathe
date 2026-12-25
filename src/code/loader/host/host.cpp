@@ -19,6 +19,7 @@
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/characters/collating/ordering/ordering.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/numbers/random/random.h"
 #include "stock/math/trigonometry/trigonometry.h"
@@ -81,6 +82,8 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.ui_stack = module_ui_stack;
 	host.calls.ui_say = module_ui_say;
 	host.calls.ui_language = module_ui_language;
+	host.calls.ui_case = module_ui_case;
+	host.calls.ui_order = module_ui_order;
 	host.calls.sound_ask = module_sound_ask;
 	host.calls.random_start = module_random_start;
 	host.calls.online_ask = module_online_ask;
@@ -1581,6 +1584,31 @@ const char* code::module_ui_language ( lathe::context* at, const char* wanted ) 
 	module_output* output = module_output_of ( at );
 
 	return output && output->ui_language ? output->ui_language ( output->stage, wanted ) : "";
+
+}
+
+const char* code::module_ui_case ( lathe::context* at, const char* words, bool capitals ) {
+
+	module_output* output = module_output_of ( at );
+
+	if ( !words )
+		return "";
+
+	return output && output->ui_case ? output->ui_case ( output->stage, words, capitals ) : words;
+
+}
+
+int32_t code::module_ui_order ( lathe::context* at, const char* a, const char* b ) {
+
+	module_output* output = module_output_of ( at );
+
+	if ( !a || !b )
+		return ( a ? 1 : 0 ) - ( b ? 1 : 0 );
+
+	if ( output && output->ui_order )
+		return output->ui_order ( output->stage, a, b );
+
+	return stock::text_order ( a, b, "" );
 
 }
 

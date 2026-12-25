@@ -282,6 +282,27 @@ The [Languages view](editor.md#languages) edits every table side by side, and tr
 
 The formats of 64 languages come from the Unicode Common Locale Data Repository, version 46. A language that is not among them uses the English ones. Bengali, Marathi, Persian and Burmese numbers use their own digits.
 
+### Sorting and capitals
+
+Languages sort the same letters differently: Ä comes near A in German and after Z in Swedish. These calls follow the player's current language:
+
+```cpp
+if ( screen.order ( first.name, second.name ) > 0 )
+	swap ( first, second );
+
+screen.label ( screen.capitals ( screen.say ( "menu.play" ) ), 0, "play" );
+```
+
+| Call | Result |
+| --- | --- |
+| `order ( a, b )` | Below 0 when `a` comes first, above 0 when `b` does, 0 when they are the same text |
+| `capitals ( words )` | The text in capitals |
+| `small_letters ( words )` | The text in small letters |
+
+Capitals can be longer than the text they came from: German `straße` becomes `STRASSE`. Turkish and Azerbaijani keep i and ı apart, Greek drops its accents in capitals and writes ς at the end of a word, and Lithuanian keeps the dot under an accent. The text returned stays good until the frame ends.
+
+The order is the one of the Unicode Collation Algorithm, version 16, with the rules of 45 languages from the Unicode Common Locale Data Repository, version 46 (`src/stock/characters/collating`). A language without rules of its own uses the common order. Chinese characters, and those used in Japanese and Korean, sort by their number in Unicode, not by sound or strokes. Danish sorts small letters before capitals, and Thai counts spaces and punctuation, where the repository has it the other way.
+
 ### Files for one language
 
 A picture with words in it or a spoken line can have its own file in each language. Put it in a folder named after the language, next to the string tables, under the same path it has in the game's folder:

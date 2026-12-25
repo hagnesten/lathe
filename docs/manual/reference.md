@@ -2676,6 +2676,9 @@ A parameter of a system that draws: menus and other interface. Call it each fram
 | `const char* say ( const char* key )`<br>`const char* say ( const char* key, ui_argument a )`<br>`const char* say ( const char* key, ui_argument a, ui_argument b )`<br>`const char* say ( const char* key, ui_argument a, ui_argument b, ui_argument c )` | A text in the player's language, with up to three numbers or words filled in |
 | `const char* plural ( const char* key, int64_t amount )`<br>`const char* plural ( const char* key, int64_t amount, ui_argument b )` | A text that changes with a count, by the rules of the player's language |
 | `const char* language ( const char* code )` | The player's language, or picks another by its code |
+| `const char* capitals ( const char* words )` | A text in capitals, by the rules of the player's language |
+| `const char* small_letters ( const char* words )` | A text in small letters, by the rules of the player's language |
+| `int32_t order ( const char* a, const char* b )` | Below 0 when the first text sorts before the second in the player's language, above 0 when after |
 | `void columns ( const char* key, int32_t count, float cell_height, int32_t index )` | Opens a grid with this many columns. Cells are square when `cell_height` is 0 |
 | `void size ( float width, float height )` | Gives the next item a fixed size; 0 fits that side to its content |
 | `void grow ( float weight )` | Lets the next item take a share of the room left |

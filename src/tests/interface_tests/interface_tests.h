@@ -137,6 +137,10 @@ namespace tests {
 
 	const char* interface_bench_language ( lathe::context* at, const char* wanted );
 
+	const char* interface_bench_case ( lathe::context* at, const char* words, bool capitals );
+
+	int32_t interface_bench_order ( lathe::context* at, const char* a, const char* b );
+
 	const char* interface_english ( );
 
 	const char* interface_french ( );

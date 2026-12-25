@@ -52,6 +52,8 @@ namespace lathe {
 		int32_t ( *ui_stack ) ( context* at, ui_verb verb, const char* name ) = nullptr;
 		const char* ( *ui_say ) ( context* at, const char* key, const ui_argument* given, int32_t given_count, bool counted, int64_t amount ) = nullptr;
 		const char* ( *ui_language ) ( context* at, const char* code ) = nullptr;
+		const char* ( *ui_case ) ( context* at, const char* words, bool capitals ) = nullptr;
+		int32_t ( *ui_order ) ( context* at, const char* a, const char* b ) = nullptr;
 		void ( *sound_ask ) ( context* at, const sound_request* request ) = nullptr;
 		void ( *random_start ) ( context* at, const entity* one, random_stream* out ) = nullptr;
 		void ( *online_ask ) ( context* at, const online_request* request ) = nullptr;

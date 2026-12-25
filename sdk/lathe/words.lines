@@ -657,6 +657,9 @@ ui.say "A text in the player's language, with up to three numbers or words fille
 ui.say_with inner
 ui.plural "A text that changes with a count, by the rules of the player's language"
 ui.language "The player's language, or picks another by its code"
+ui.capitals "A text in capitals, by the rules of the player's language"
+ui.small_letters "A text in small letters, by the rules of the player's language"
+ui.order "Below 0 when the first text sorts before the second in the player's language, above 0 when after"
 ui.press "Whether an action was pressed this frame, for menus"
 report_level "How serious a line of the log is"
 report_level.DETAIL "Only of use while looking for something"
