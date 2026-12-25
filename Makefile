@@ -2084,6 +2084,7 @@ SOURCES = \
 	src/workshop/keeping/keeping.cpp \
 	src/workshop/keyframes/keyframes.cpp \
 	src/workshop/keying/keying.cpp \
+	src/workshop/kits/kits.cpp \
 	src/workshop/labeling/labeling.cpp \
 	src/workshop/lampwork/lampwork.cpp \
 	src/workshop/latching/latching.cpp \
@@ -2169,6 +2170,7 @@ SOURCES = \
 	src/workshop/templating/templating.cpp \
 	src/workshop/tiles/tiles.cpp \
 	src/workshop/toning/toning.cpp \
+	src/workshop/trailing/trailing.cpp \
 	src/workshop/trying/trying.cpp \
 	src/workshop/tuning/tuning.cpp \
 	src/workshop/turning/turning.cpp \
@@ -4442,6 +4444,7 @@ HEADERS = \
 	src/workshop/keeping/keeping.h \
 	src/workshop/keyframes/keyframes.h \
 	src/workshop/keying/keying.h \
+	src/workshop/kits/kits.h \
 	src/workshop/labeling/labeling.h \
 	src/workshop/lampwork/lampwork.h \
 	src/workshop/latching/latching.h \
@@ -4528,6 +4531,7 @@ HEADERS = \
 	src/workshop/templating/templating.h \
 	src/workshop/tiles/tiles.h \
 	src/workshop/toning/toning.h \
+	src/workshop/trailing/trailing.h \
 	src/workshop/trying/trying.h \
 	src/workshop/tuning/tuning.h \
 	src/workshop/turning/turning.h \

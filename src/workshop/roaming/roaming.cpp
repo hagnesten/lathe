@@ -4,6 +4,7 @@ constinit const workshop::starter_kit workshop::roaming_kit = {
 	.key = "top_down",
 	.title = "2D top-down",
 	.about = "A player that moves in every direction, seen from above",
+	.mark = gui::glyph::MOVE,
 	.scene =
 		"lathe scene 1\n"
 		"@1 entity\n"

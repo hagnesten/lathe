@@ -8,8 +8,12 @@
 #include "ship/player/player.h"
 #include "ship/bundle/bundle.h"
 #include "workshop/starter/starter.h"
+#include "workshop/kits/kits.h"
 #include "workshop/strolling/strolling.h"
+#include "workshop/trailing/trailing.h"
+#include "world/cells/cells.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/quaternions/quaternions.h"
 #include "workshop/hub/hub.h"
 #include "os/time/clock/clock.h"
 #include "stock/calendar/dates/dates.h"
@@ -443,6 +447,66 @@ void tests::project_first_person_starter_walks_and_crouches ( check& report ) {
 
 }
 
+void tests::project_third_person_starter_keeps_its_camera_clear ( check& report ) {
+
+	stock::text root;
+	stock::text why;
+
+	{
+
+		ship::player_state played;
+
+		if ( !project_starter_open ( report, workshop::trailing_kit, "project_third_person_starter_keeps_its_camera_clear", root, played ) )
+			return;
+
+		ship::player_ticks ( played, 30, nullptr );
+		report.close ( project_starter_place ( played, 8, 2 ), 4.5, 0.01, "with nothing behind the player the camera stays at its full distance" );
+		play::play_hold_action ( played.play, "move", 90, 1.0f, 0.0f, why );
+		ship::player_ticks ( played, 90, nullptr );
+
+		double across = project_starter_place ( played, 3, 0 );
+		world::entity body = world::scenes_find ( *played.play.in, 4 );
+		lathe::rotation turn;
+
+		world::cells_read ( *played.play.in, body, played.play.in->types.rotation, turn );
+
+		stock::vector3 facing = stock::rotate ( stock::quaternion { turn.value.x, turn.value.y, turn.value.z, turn.value.w }, stock::vector3 { 0.0f, 0.0f, -1.0f } );
+
+		report.expect ( across > 3.5 && across < 4.6, "the player walks right until the wall stops it" );
+		report.expect ( facing.x > 0.98f, "and its body faces the way it walks" );
+		play::play_hold_action ( played.play, "look", 94, -1.0f, 0.0f, why );
+		ship::player_ticks ( played, 94, nullptr );
+		ship::player_ticks ( played, 30, nullptr );
+
+		double pulled = project_starter_place ( played, 8, 2 );
+
+		report.expect ( pulled > 0.05 && pulled < 1.5, stock::writer ( ).add ( "looking away from the wall brings the camera in front of it; it is " ).real ( pulled ).add ( " m away, turned by " ).real ( played.play.player.aim.x ).get ( ) );
+		play::play_hold_action ( played.play, "look", 94, 1.0f, 0.0f, why );
+		ship::player_ticks ( played, 94, nullptr );
+		ship::player_ticks ( played, 120, nullptr );
+		report.close ( project_starter_place ( played, 8, 2 ), 4.5, 0.05, "and it moves back out once there is room" );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::project_kits_are_found_by_name ( check& report ) {
+
+	for ( int32_t i = 0; i < KITS_COUNT; i++ ) {
+
+		const workshop::starter_kit& kit = workshop::kits_at ( i );
+
+		report.expect ( workshop::kits_find ( stock::text ( kit.key ) ) == &kit, stock::writer ( ).add ( kit.key ).add ( " is found by its name" ).get ( ) );
+
+	}
+
+	report.expect ( !workshop::kits_find ( stock::text ( "racing" ) ), "a starter nobody made is not found" );
+	report.expect ( workshop::kits_keys ( ) == "first_person, third_person, top_down", "and the names are listed in order" );
+
+}
+
 void tests::project_hub_finds_and_remembers ( check& report ) {
 
 	stock::text root;
@@ -616,6 +680,8 @@ void tests::project_tests ( suite& into ) {
 	into.add ( "project_ships_from_the_editor", project_ships_from_the_editor );
 	into.add ( "project_starter_ships_and_plays", project_starter_ships_and_plays );
 	into.add ( "project_first_person_starter_walks_and_crouches", project_first_person_starter_walks_and_crouches );
+	into.add ( "project_third_person_starter_keeps_its_camera_clear", project_third_person_starter_keeps_its_camera_clear );
+	into.add ( "project_kits_are_found_by_name", project_kits_are_found_by_name );
 	into.add ( "project_hub_finds_and_remembers", project_hub_finds_and_remembers );
 	into.add ( "project_reads_time_zones", project_reads_time_zones );
 

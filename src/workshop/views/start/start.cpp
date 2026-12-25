@@ -1,5 +1,5 @@
 #include "workshop/views/start/start.h"
-#include "workshop/starter/starter.h"
+#include "workshop/kits/kits.h"
 #include "workshop/project/project.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -231,6 +231,32 @@ bool workshop::views_start_action ( shell& made, const char* key, gui::glyph sha
 
 }
 
+bool workshop::views_start_kit ( shell& made, const starter_kit& kit, bool picked ) {
+
+	gui::context& ui = made.ui;
+	int32_t row = gui::row ( ui, stock::writer ( ).add ( "kit " ).add ( kit.key ).take ( ).get ( ), made.look.space, made.look.space_small );
+	bool clicked = gui::nodes_press ( ui, row );
+	bool hovered = ui.nodes [ row ].hovered;
+	bool pressed = ui.nodes [ row ].pressed;
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	ui.nodes [ row ].radius = made.look.radius;
+	ui.nodes [ row ].fill = pressed ? gui::tone::CONTROL_PRESS : hovered ? gui::tone::CONTROL_HOVER : picked ? gui::tone::CONTROL : gui::tone::NONE;
+	gui::icon ( ui, "mark", kit.mark, START_ICON, picked ? gui::tone::ACCENT : gui::tone::TEXT_DIM );
+
+	int32_t words = gui::column ( ui, "words", START_LINE_GAP );
+
+	gui::grow ( ui, words, 1.0f );
+	gui::label ( ui, kit.title, gui::tone::TEXT );
+	gui::label ( ui, kit.about, gui::tone::TEXT_DIM );
+	gui::end ( ui );
+	gui::icon ( ui, "picked", picked ? gui::glyph::CHECK : gui::glyph::BLANK, START_CHECK, gui::tone::ACCENT );
+	gui::end ( ui );
+
+	return clicked;
+
+}
+
 void workshop::views_start_enter ( shell& made ) {
 
 	stock::text file;
@@ -304,7 +330,12 @@ void workshop::views_start_new ( shell& made ) {
 	int32_t field = 0;
 
 	gui::label ( ui, "New project", gui::tone::TEXT );
-	gui::label ( ui, "A 2D starter with a player that moves", gui::tone::TEXT_DIM );
+	gui::label ( ui, "Pick what to start from; its code is yours to change", gui::tone::TEXT_DIM );
+
+	for ( int32_t i = 0; i < KITS_COUNT; i++ )
+		if ( views_start_kit ( made, kits_at ( i ), i == made.hub_kit ) )
+			made.hub_kit = i;
+
 	field = ui.nodes.count ( );
 
 	gui::field_end named = gui::text_field ( ui, "project name", made.hub_name.get ( ), typed );
@@ -324,7 +355,7 @@ void workshop::views_start_new ( shell& made ) {
 
 		if ( made.hub_name.empty ( ) )
 			shell_say ( made, "give the new project a name first" );
-		else if ( starter_make ( made.hub_folder, made.hub_name, made_path, why ) )
+		else if ( starter_make ( made.hub_folder, made.hub_name, made_path, why, &kits_at ( made.hub_kit ) ) )
 			made.hub_choice = made_path;
 		else
 			shell_say ( made, why.get ( ) );

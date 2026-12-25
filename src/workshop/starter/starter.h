@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
+#include "gui/nodes/nodes.h"
 
 namespace workshop {
 
@@ -10,6 +11,7 @@ namespace workshop {
 		const char* key = nullptr;
 		const char* title = nullptr;
 		const char* about = nullptr;
+		gui::glyph mark = gui::glyph::GAME;
 		const char* scene = nullptr;
 		const char* actions = nullptr;
 		const char* parts = nullptr;

@@ -6742,6 +6742,9 @@
     <Filter Include="src\workshop\keying">
       <UniqueIdentifier>{20E0655F-28B8-6B6D-F9AD-EE9240F84583}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\kits">
+      <UniqueIdentifier>{3DF6A341-2EC2-B5DF-64E2-DEE1E029A2C4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\labeling">
       <UniqueIdentifier>{F8D78A2E-85E7-A0E4-D49C-65FB76C770E6}</UniqueIdentifier>
     </Filter>
@@ -7002,6 +7005,9 @@
     </Filter>
     <Filter Include="src\workshop\toning">
       <UniqueIdentifier>{3449892C-AFF4-4A23-4D4D-22D1360DA1CE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\trailing">
+      <UniqueIdentifier>{331D5D10-4529-B057-7FD6-92C84D721227}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\trying">
       <UniqueIdentifier>{25CA7BF3-2376-153D-71EF-E81B8C5AF38E}</UniqueIdentifier>
@@ -13578,6 +13584,9 @@
     <ClCompile Include="src\workshop\keying\keying.cpp">
       <Filter>src\workshop\keying</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\kits\kits.cpp">
+      <Filter>src\workshop\kits</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\labeling\labeling.cpp">
       <Filter>src\workshop\labeling</Filter>
     </ClCompile>
@@ -13832,6 +13841,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\toning\toning.cpp">
       <Filter>src\workshop\toning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\trailing\trailing.cpp">
+      <Filter>src\workshop\trailing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\trying\trying.cpp">
       <Filter>src\workshop\trying</Filter>
@@ -20606,6 +20618,9 @@
     <ClInclude Include="src\workshop\keying\keying.h">
       <Filter>src\workshop\keying</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\kits\kits.h">
+      <Filter>src\workshop\kits</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\labeling\labeling.h">
       <Filter>src\workshop\labeling</Filter>
     </ClInclude>
@@ -20863,6 +20878,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\toning\toning.h">
       <Filter>src\workshop\toning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\trailing\trailing.h">
+      <Filter>src\workshop\trailing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\trying\trying.h">
       <Filter>src\workshop\trying</Filter>

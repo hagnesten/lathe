@@ -768,6 +768,7 @@ namespace workshop {
 		stock::text hub_search;
 		stock::text hub_recent;
 		int64_t hub_offset = 0;
+		int32_t hub_kit = 0;
 		bool project_asked = false;
 		bool start_wanted = false;
 		const fonts::face* code_font = nullptr;

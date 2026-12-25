@@ -2051,6 +2051,7 @@
     <ClCompile Include="src\workshop\keeping\keeping.cpp" />
     <ClCompile Include="src\workshop\keyframes\keyframes.cpp" />
     <ClCompile Include="src\workshop\keying\keying.cpp" />
+    <ClCompile Include="src\workshop\kits\kits.cpp" />
     <ClCompile Include="src\workshop\labeling\labeling.cpp" />
     <ClCompile Include="src\workshop\lampwork\lampwork.cpp" />
     <ClCompile Include="src\workshop\latching\latching.cpp" />
@@ -2136,6 +2137,7 @@
     <ClCompile Include="src\workshop\templating\templating.cpp" />
     <ClCompile Include="src\workshop\tiles\tiles.cpp" />
     <ClCompile Include="src\workshop\toning\toning.cpp" />
+    <ClCompile Include="src\workshop\trailing\trailing.cpp" />
     <ClCompile Include="src\workshop\trying\trying.cpp" />
     <ClCompile Include="src\workshop\tuning\tuning.cpp" />
     <ClCompile Include="src\workshop\turning\turning.cpp" />
@@ -4395,6 +4397,7 @@
     <ClInclude Include="src\workshop\keeping\keeping.h" />
     <ClInclude Include="src\workshop\keyframes\keyframes.h" />
     <ClInclude Include="src\workshop\keying\keying.h" />
+    <ClInclude Include="src\workshop\kits\kits.h" />
     <ClInclude Include="src\workshop\labeling\labeling.h" />
     <ClInclude Include="src\workshop\lampwork\lampwork.h" />
     <ClInclude Include="src\workshop\latching\latching.h" />
@@ -4481,6 +4484,7 @@
     <ClInclude Include="src\workshop\templating\templating.h" />
     <ClInclude Include="src\workshop\tiles\tiles.h" />
     <ClInclude Include="src\workshop\toning\toning.h" />
+    <ClInclude Include="src\workshop\trailing\trailing.h" />
     <ClInclude Include="src\workshop\trying\trying.h" />
     <ClInclude Include="src\workshop\tuning\tuning.h" />
     <ClInclude Include="src\workshop\turning\turning.h" />

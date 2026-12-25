@@ -4,6 +4,7 @@ constinit const workshop::starter_kit workshop::strolling_kit = {
 	.key = "first_person",
 	.title = "First person",
 	.about = "Look around, walk, sprint, jump and crouch",
+	.mark = gui::glyph::EYE,
 	.scene =
 		"lathe scene 1\n"
 		"@1 entity\n"

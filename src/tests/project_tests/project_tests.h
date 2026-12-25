@@ -23,6 +23,10 @@ namespace tests {
 
 	void project_first_person_starter_walks_and_crouches ( check& report );
 
+	void project_third_person_starter_keeps_its_camera_clear ( check& report );
+
+	void project_kits_are_found_by_name ( check& report );
+
 	void project_hub_finds_and_remembers ( check& report );
 
 	void project_zone_write ( stock::list < uint8_t >& out, char version, int32_t wide );
