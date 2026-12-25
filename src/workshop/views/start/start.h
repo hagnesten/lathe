@@ -10,8 +10,10 @@
 #define START_DATE_WIDTH 96.0f
 #define START_LINE_GAP 2.0f
 #define START_CHECK 14.0f
-#define START_OWN_SHOWN 3
-#define START_OWN_HEIGHT 168.0f
+#define START_KIT_HEIGHT 54.0f
+#define START_KITS_LEAST 108.0f
+#define START_ABOVE_KITS 240.0f
+#define START_BELOW_KITS 160.0f
 
 namespace workshop {
 
@@ -29,7 +31,7 @@ namespace workshop {
 
 	void views_start_side ( shell& made );
 
-	void views_start_own ( shell& made );
+	void views_start_kits ( shell& made );
 
 	void views_start_new ( shell& made );
 

@@ -11,6 +11,7 @@
 #include "gui/widgets/scroller/scroller.h"
 #include "os/time/clock/clock.h"
 #include "stock/calendar/dates/dates.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::views_start ( shell& made ) {
@@ -323,21 +324,30 @@ void workshop::views_start_side ( shell& made ) {
 
 }
 
-void workshop::views_start_own ( shell& made ) {
+void workshop::views_start_kits ( shell& made ) {
 
 	gui::context& ui = made.ui;
-	bool many = made.hub_starters.count ( ) > START_OWN_SHOWN;
+	int32_t own = made.hub_starters.count ( );
+	float wanted = static_cast < float > ( KITS_COUNT + own ) * START_KIT_HEIGHT + ( own > 0 ? made.look.control_height : 0.0f );
+	float room = ui.height - START_ABOVE_KITS - START_BELOW_KITS;
 
-	if ( made.hub_starters.empty ( ) )
-		return;
+	if ( made.doc && made.at && made.at->game )
+		room -= START_KIT_HEIGHT + made.look.space;
 
-	gui::label ( ui, "Your starters", gui::tone::TEXT_DIM );
+	int32_t list = gui::scroller ( ui, "starters" );
 
-	if ( many ) {
+	gui::size ( ui, list, 0.0f, stock::min ( wanted, stock::max ( room, START_KITS_LEAST ) ) );
 
-		int32_t list = gui::scroller ( ui, "own starters" );
+	for ( int32_t i = 0; i < KITS_COUNT; i++ )
+		if ( views_start_kit ( made, kits_at ( i ), i == made.hub_kit ) )
+			made.hub_kit = i;
 
-		gui::size ( ui, list, 0.0f, START_OWN_HEIGHT );
+	if ( own > 0 ) {
+
+		int32_t named = gui::label ( ui, "Your starters", gui::tone::TEXT_DIM );
+
+		ui.nodes [ named ].inset = made.look.space;
+		ui.nodes [ named ].want_height = made.look.control_height;
 
 	}
 
@@ -356,8 +366,7 @@ void workshop::views_start_own ( shell& made ) {
 
 	}
 
-	if ( many )
-		gui::end ( ui );
+	gui::end ( ui );
 
 }
 
@@ -371,11 +380,7 @@ void workshop::views_start_new ( shell& made ) {
 	gui::label ( ui, "New project", gui::tone::TEXT );
 	gui::label ( ui, "Pick what to start from; its code is yours to change", gui::tone::TEXT_DIM );
 
-	for ( int32_t i = 0; i < KITS_COUNT; i++ )
-		if ( views_start_kit ( made, kits_at ( i ), i == made.hub_kit ) )
-			made.hub_kit = i;
-
-	views_start_own ( made );
+	views_start_kits ( made );
 	field = ui.nodes.count ( );
 
 	gui::field_end named = gui::text_field ( ui, "project name", made.hub_name.get ( ), typed );

@@ -113,7 +113,21 @@ void tests::stowing_shows_on_the_start_page ( check& report ) {
 	made.hub_name = stock::text ( "Wren" );
 	workshop::stowing_list ( starters, made.hub_starters );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Your starters" ) && shell_node ( made, gui::node_kind::BUTTON, "Create" ), "they are listed under a heading, with Create still in view" );
+
+	const gui::node* create = shell_node ( made, gui::node_kind::BUTTON, "Create" );
+	const gui::node* first = shell_node ( made, gui::node_kind::TEXT, "First person" );
+
+	if ( !report.expect ( shell_node ( made, gui::node_kind::TEXT, "Your starters" ) && first && create && create->y + create->height < made.ui.height, "they are listed under a heading, with Create still in view" ) )
+		return;
+
+	gui::pointer_state pointer;
+
+	pointer.x = first->x + 4.0f;
+	pointer.y = first->y + 4.0f;
+	pointer.inside = true;
+	pointer.wheel = -20.0f;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
+	shell_frame_at ( made, nullptr, false );
 	shell_click ( made, gui::node_kind::TEXT, "Base 1" );
 	report.same ( made.hub_kit, KITS_COUNT + 1, "a click picks one" );
 	shell_click ( made, gui::node_kind::BUTTON, "Create" );
