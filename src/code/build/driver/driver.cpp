@@ -379,6 +379,9 @@ void code::build_compile_arguments ( const build_request& asked, const build_uni
 
 	out.push ( stock::text ( asked.optimize ? "-O2" : "-O0" ) );
 
+	if ( asked.optimize )
+		out.push ( stock::text ( BUILD_ACROSS_FILES ) );
+
 	if ( asked.guarded )
 		out.push ( stock::text ( BUILD_GUARDS ) );
 

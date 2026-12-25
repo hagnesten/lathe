@@ -672,6 +672,66 @@ void tests::driver_builds_only_what_changed ( check& report ) {
 
 }
 
+bool tests::driver_holds_number ( const stock::text& path, int32_t number ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( os::file_load ( path, bytes ) != os::file_error::NONE )
+		return false;
+
+	for ( int32_t i = 0; i + 4 <= bytes.count ( ); i++ )
+		if ( stock::bytes_equal ( bytes.data ( ) + i, &number, 4 ) )
+			return true;
+
+	return false;
+
+}
+
+void tests::driver_optimizes_across_files ( check& report ) {
+
+	code::toolset tools;
+	code::build_request asked;
+	code::build_result made;
+	stock::text root;
+	stock::text why;
+
+	if ( !driver_prepare ( "driver_optimizes_across_files", tools, asked.sdk, root ) )
+		return;
+
+	build_write ( root, "game.h", "#pragma once\n#include \"lathe.h\"\nnamespace game {\nstruct [[lathe::resource]] score { int64_t points = 0; };\nint32_t blend ( int32_t value );\n}\n" );
+	build_write ( root, "blend.cpp", "#include \"game.h\"\nint32_t game::blend ( int32_t value ) { return value * 7919 + 104729; }\n" );
+	build_write ( root, "game.cpp", "#include \"game.h\"\nnamespace game {\n[[lathe::system ( tick )]]\nvoid count ( score& total ) { total.points = blend ( 3 ); }\n}\n" );
+	asked.name = stock::text ( "game" );
+	asked.sources.push ( stock::path_join ( root, "game.h" ) );
+	asked.sources.push ( stock::path_join ( root, "blend.cpp" ) );
+	asked.sources.push ( stock::path_join ( root, "game.cpp" ) );
+	asked.folder = stock::path_join ( root, "plain" );
+
+	bool plain = code::build_module ( tools, asked, made );
+
+	report.expect ( plain && !driver_holds_number ( made.library, 128486 ), "a build for development calls from one file into another" );
+	asked.folder = stock::path_join ( root, "whole" );
+	asked.optimize = true;
+
+	bool whole = code::build_module ( tools, asked, made );
+	stock::writer said;
+
+	code::problems_write ( made.report, said );
+	report.expect ( whole && driver_holds_number ( made.library, 128486 ), whole ? "a build for shipping works the call out, though it is in another file" : said.get ( ) );
+
+	{
+
+		code::loaded_module held;
+		bool loaded = whole && code::load_in_place ( made.library, held, why );
+
+		report.expect ( loaded && held.entry, loaded ? "and the module loads" : why.get ( ) );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::driver_reports_errors_with_places ( check& report ) {
 
 	code::toolset tools;
@@ -1257,6 +1317,7 @@ void tests::driver_tests ( suite& into ) {
 	into.add ( "driver_tells_what_components_came_and_went", driver_tells_what_components_came_and_went );
 	into.add ( "driver_sends_events_after_a_time", driver_sends_events_after_a_time );
 	into.add ( "driver_builds_only_what_changed", driver_builds_only_what_changed );
+	into.add ( "driver_optimizes_across_files", driver_optimizes_across_files );
 	into.add ( "driver_reports_errors_with_places", driver_reports_errors_with_places );
 	into.add ( "driver_checks_code_not_saved", driver_checks_code_not_saved );
 	into.add ( "driver_analyzes_a_module", driver_analyzes_a_module );

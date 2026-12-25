@@ -178,7 +178,7 @@ void code::emit_guard ( stock::writer& out ) {
 
 void code::emit_runtime ( stock::writer& out ) {
 
-	out.add ( "\nextern \"C\" {\n\n\tint _fltused = 0;\n\n" );
+	out.add ( "\nextern \"C\" {\n\n\t__attribute__ ( ( used ) ) int _fltused = 0;\n\n" );
 	out.add ( "\t__attribute__ ( ( no_builtin ) ) void* memset ( void* to, int value, size_t size ) {\n\n\t\tunsigned char* out = static_cast < unsigned char* > ( to );\n\n\t\twhile ( size-- > 0 )\n\t\t\t*out++ = static_cast < unsigned char > ( value );\n\n\t\treturn to;\n\n\t}\n\n" );
 	out.add ( "\t__attribute__ ( ( no_builtin ) ) void* memcpy ( void* to, const void* from, size_t size ) {\n\n\t\tunsigned char* out = static_cast < unsigned char* > ( to );\n\t\tconst unsigned char* in = static_cast < const unsigned char* > ( from );\n\n\t\twhile ( size-- > 0 )\n\t\t\t*out++ = *in++;\n\n\t\treturn to;\n\n\t}\n\n" );
 	out.add ( "\t__attribute__ ( ( no_builtin ) ) void* memmove ( void* to, const void* from, size_t size ) {\n\n\t\tunsigned char* out = static_cast < unsigned char* > ( to );\n\t\tconst unsigned char* in = static_cast < const unsigned char* > ( from );\n\n\t\tif ( out <= in || out >= in + size ) {\n\n\t\t\twhile ( size-- > 0 )\n\t\t\t\t*out++ = *in++;\n\n\t\t\treturn to;\n\n\t\t}\n\n\t\tout += size;\n\t\tin += size;\n\n\t\twhile ( size-- > 0 )\n\t\t\t*--out = *--in;\n\n\t\treturn to;\n\n\t}\n\n" );

@@ -10,6 +10,7 @@
 #define BUILD_WAIT 300000000000ll
 #define BUILD_AT_ONCE 8
 #define BUILD_GENERATED ".generated.cpp"
+#define BUILD_ACROSS_FILES "-flto"
 #define BUILD_GUARDS "-fsanitize=array-bounds,integer-divide-by-zero,null,shift,signed-integer-overflow"
 
 namespace code {
