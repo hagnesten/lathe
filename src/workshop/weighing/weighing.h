@@ -32,6 +32,7 @@ namespace workshop {
 		stock::text find;
 		stock::text sought;
 		stock::text problem;
+		uint32_t folded = 0;
 
 	};
 

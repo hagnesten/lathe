@@ -2,8 +2,12 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/querying/querying.h"
 #include "workshop/shipping/shipping.h"
+#include "workshop/listing/listing.h"
+#include "workshop/views/content/content.h"
 #include "workshop/views/weighing/weighing.h"
 #include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/fold/fold.h"
+#include "gui/widgets/icon/icon.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/field/field.h"
@@ -29,24 +33,34 @@ void workshop::views_ship ( shell& made ) {
 
 	}
 
+	bool ship = false;
+	bool server = false;
+
 	gui::scroller ( ui, "lines", made.look.space_small );
-	views_ship_line ( made, "Game", game->name.get ( ), gui::tone::TEXT, false, 0 );
-	views_ship_line ( made, "Target", SHIPPING_TARGET, gui::tone::TEXT, false, 1 );
-	views_ship_line ( made, "Window", stock::text ( stock::writer ( ).number ( game->width ).add ( " x " ).number ( game->height ).add ( game->windowed ? ", in a window" : ", full screen" ).get ( ) ).get ( ), gui::tone::TEXT, false, 2 );
-	views_ship_line ( made, "Scene", project_path ( *game, game->scene ).get ( ), gui::tone::TEXT, true, 3 );
-	views_ship_line ( made, "Code", project_path ( *game, game->module ).get ( ), gui::tone::TEXT, true, 4 );
-	views_ship_line ( made, "Actions", game->actions.empty ( ) ? "none" : project_path ( *game, game->actions ).get ( ), gui::tone::TEXT, !game->actions.empty ( ), 5 );
 
-	views_ship_field ( made, "Folder", made.ship_folder, stock::writer ( ).add ( "build/ship/" ).add ( game->name ).take ( ).get ( ), "Where the game goes", ship_browse::FOLDER );
-	views_ship_field ( made, "Patch for", made.ship_since, "nothing, a whole new ship", "The folder of an earlier ship: the new one gets its packs and a patch with what changed", ship_browse::SINCE );
-	views_ship_parts ( made );
-	gui::row ( ui, "ship it", made.look.space );
-	gui::size ( ui, gui::label ( ui, "", gui::tone::TEXT_DIM ), SHIP_NAME_WIDTH, 0.0f );
+	if ( views_ship_fold ( made, ship_group::GAME, "Game", "What the project starts with", game->name ) ) {
 
-	bool ship = gui::button ( ui, "Ship" );
-	bool server = gui::button ( ui, "Ship Server" );
+		views_ship_line ( made, "Target", SHIPPING_TARGET, gui::tone::TEXT, false, 1 );
+		views_ship_line ( made, "Window", stock::text ( stock::writer ( ).number ( game->width ).add ( " x " ).number ( game->height ).add ( game->windowed ? ", in a window" : ", full screen" ).get ( ) ).get ( ), gui::tone::TEXT, false, 2 );
+		views_ship_line ( made, "Scene", project_path ( *game, game->scene ).get ( ), gui::tone::TEXT, true, 3 );
+		views_ship_line ( made, "Code", project_path ( *game, game->module ).get ( ), gui::tone::TEXT, true, 4 );
+		views_ship_line ( made, "Actions", game->actions.empty ( ) ? "none" : project_path ( *game, game->actions ).get ( ), gui::tone::TEXT, !game->actions.empty ( ), 5 );
 
-	gui::end ( ui );
+	}
+
+	if ( views_ship_fold ( made, ship_group::SHIP, "Ship", "Where it goes and what ships apart", stock::text ( ) ) ) {
+
+		views_ship_field ( made, "Folder", made.ship_folder, stock::writer ( ).add ( "build/ship/" ).add ( game->name ).take ( ).get ( ), "Where the game goes", ship_browse::FOLDER );
+		views_ship_field ( made, "Patch for", made.ship_since, "nothing, a whole new ship", "The folder of an earlier ship: the new one gets its packs and a patch with what changed", ship_browse::SINCE );
+		views_ship_parts ( made );
+		views_ship_row ( made, "ship it", 0 );
+		gui::size ( ui, gui::label ( ui, "", gui::tone::TEXT_DIM ), SHIP_NAME_WIDTH, 0.0f );
+		ship = gui::button ( ui, "Ship" );
+		server = gui::button ( ui, "Ship Server" );
+		gui::end ( ui );
+
+	}
+
 	views_ship_report ( made );
 	views_weighing ( made );
 	gui::end ( ui );
@@ -70,13 +84,34 @@ void workshop::views_ship ( shell& made ) {
 
 }
 
+bool workshop::views_ship_fold ( shell& made, ship_group which, const char* title, const char* told, const stock::text& total ) {
+
+	uint32_t bit = 1u << static_cast < int32_t > ( which );
+
+	if ( gui::fold ( made.ui, "ship group", title, told, total.get ( ), ( made.weighed.folded & bit ) == 0, static_cast < int32_t > ( which ) ) )
+		made.weighed.folded ^= bit;
+
+	return ( made.weighed.folded & bit ) == 0;
+
+}
+
+int32_t workshop::views_ship_row ( shell& made, const char* key, int32_t index ) {
+
+	int32_t row = gui::row ( made.ui, key, made.look.space, 0.0f, index );
+
+	gui::align ( made.ui, row, gui::node_align::CENTER );
+	made.ui.nodes [ row ].inset = made.look.space;
+
+	return row;
+
+}
+
 void workshop::views_ship_field ( shell& made, const char* name, stock::text& value, const char* hint, const char* note, ship_browse browse ) {
 
 	gui::context& ui = made.ui;
 	stock::text typed;
-	int32_t row = gui::row ( ui, name, made.look.space );
 
-	gui::align ( ui, row, gui::node_align::CENTER );
+	views_ship_row ( made, name, 0 );
 	gui::size ( ui, gui::label ( ui, name, gui::tone::TEXT_DIM ), SHIP_NAME_WIDTH, 0.0f );
 
 	int32_t field = ui.nodes.count ( );
@@ -121,9 +156,8 @@ void workshop::views_ship_host ( shell& made, stock::text& wanted ) {
 	gui::context& ui = made.ui;
 	stock::text typed;
 	const stock::text& host = made.at->game->host;
-	int32_t row = gui::row ( ui, "parts host", made.look.space );
 
-	gui::align ( ui, row, gui::node_align::CENTER );
+	views_ship_row ( made, "parts host", 0 );
 	gui::size ( ui, gui::label ( ui, "Parts from", gui::tone::TEXT_DIM ), SHIP_NAME_WIDTH, 0.0f );
 
 	int32_t field = ui.nodes.count ( );
@@ -143,9 +177,8 @@ void workshop::views_ship_part ( shell& made, const content::game_part& part, in
 	gui::context& ui = made.ui;
 	stock::text typed;
 	bool fresh = part.name.empty ( );
-	int32_t row = gui::row ( ui, "part", made.look.space, 0.0f, index );
 
-	gui::align ( ui, row, gui::node_align::CENTER );
+	views_ship_row ( made, "part", index );
 	gui::size ( ui, gui::label ( ui, index == 0 ? "Parts" : "", gui::tone::TEXT_DIM ), SHIP_NAME_WIDTH, 0.0f );
 
 	int32_t folder = ui.nodes.count ( );
@@ -184,7 +217,7 @@ void workshop::views_ship_line ( shell& made, const char* name, const char* valu
 
 	gui::context& ui = made.ui;
 
-	gui::row ( ui, name, made.look.space );
+	views_ship_row ( made, name, index );
 	gui::size ( ui, gui::label ( ui, name, gui::tone::TEXT_DIM, index ), SHIP_NAME_WIDTH, 0.0f );
 
 	stock::text whole = path ? stock::path_normalize ( stock::text ( value ) ) : stock::text ( value );
@@ -211,7 +244,10 @@ void workshop::views_ship_report ( shell& made ) {
 
 	if ( !last.made ) {
 
-		gui::label ( ui, "Not shipped yet in this session", gui::tone::TEXT_DIM );
+		views_ship_row ( made, "not shipped", 0 );
+		gui::icon ( ui, "none", gui::glyph::INFO, SHIP_ICON, gui::tone::TEXT_DIM );
+		gui::grow ( ui, gui::label ( ui, "Not shipped yet in this session", gui::tone::TEXT_DIM ), 1.0f );
+		gui::end ( ui );
 
 		return;
 
@@ -219,12 +255,16 @@ void workshop::views_ship_report ( shell& made ) {
 
 	stock::writer said;
 
+	said.add ( "in " ).duration ( last.seconds );
+
+	if ( !views_ship_fold ( made, ship_group::LAST, "Last ship", last.fine ? "It ran and gave the same world" : "It did not work", last.fine ? stock::writer ( ).bytes ( last.total ).take ( ) : stock::text ( ) ) )
+		return;
+
 	if ( last.fine ) {
 
 		stock::writer check;
 		stock::writer hash;
 
-		said.add ( "in " ).duration ( last.seconds );
 		check.number ( BUNDLE_CHECK_TICKS ).add ( " ticks played" );
 		hash.hex ( last.hash, 16 );
 		views_ship_line ( made, "Shipped", said.get ( ), gui::tone::TEXT, false, 10 );
@@ -242,7 +282,10 @@ void workshop::views_ship_report ( shell& made ) {
 			const code::problem& one = last.problems.items [ i ];
 
 			problem.add ( stock::path_name ( one.file ) ).letter ( ':' ).number ( one.line ).letter ( ':' ).number ( one.column ).add ( "  " ).add ( one.message );
-			gui::label ( ui, problem.get ( ), gui::tone::TEXT_DIM, 100 + i );
+			views_ship_row ( made, "ship problem", i );
+			gui::icon ( ui, "wrong", gui::glyph::ERROR, SHIP_ICON, gui::tone::DANGER );
+			gui::grow ( ui, gui::label ( ui, problem.get ( ), gui::tone::TEXT_DIM ), 1.0f );
+			gui::end ( ui );
 
 		}
 
@@ -250,9 +293,12 @@ void workshop::views_ship_report ( shell& made ) {
 
 	for ( int32_t i = 0; i < last.files.count ( ); i++ ) {
 
-		gui::row ( ui, stock::text ( stock::writer ( ).add ( "file " ).number ( i ).get ( ) ).get ( ), made.look.space, 0.0f );
-		gui::grow ( ui, gui::label ( ui, stock::path_name ( last.files [ i ] ).get ( ), gui::tone::TEXT, 200 + i ), 1.0f );
-		gui::size ( ui, gui::label ( ui, stock::text ( stock::writer ( ).bytes ( last.sizes [ i ] ).get ( ) ).get ( ), gui::tone::TEXT_DIM, 300 + i ), SHIP_SIZE_WIDTH, 0.0f );
+		stock::text name = stock::path_name ( last.files [ i ] );
+
+		views_ship_row ( made, "ship file", i );
+		gui::icon ( ui, "kind", views_content_glyph ( listing_kind_of ( name, false ) ), SHIP_ICON, gui::tone::TEXT_DIM );
+		gui::grow ( ui, gui::label ( ui, name.get ( ) ), 1.0f );
+		gui::size ( ui, gui::label ( ui, stock::writer ( ).bytes ( last.sizes [ i ] ).take ( ).get ( ), gui::tone::TEXT_DIM ), SHIP_SIZE_WIDTH, 0.0f );
 		gui::end ( ui );
 
 	}
@@ -260,9 +306,10 @@ void workshop::views_ship_report ( shell& made ) {
 	if ( last.files.empty ( ) )
 		return;
 
-	gui::row ( ui, "total", made.look.space, 0.0f );
-	gui::grow ( ui, gui::label ( ui, "Total", gui::tone::TEXT_DIM, 400 ), 1.0f );
-	gui::size ( ui, gui::label ( ui, stock::text ( stock::writer ( ).bytes ( last.total ).get ( ) ).get ( ), gui::tone::TEXT, 401 ), SHIP_SIZE_WIDTH, 0.0f );
+	views_ship_row ( made, "ship total", 0 );
+	gui::icon ( ui, "all", gui::glyph::FOLDER, SHIP_ICON, gui::tone::TEXT_DIM );
+	gui::grow ( ui, gui::label ( ui, "Total" ), 1.0f );
+	gui::size ( ui, gui::label ( ui, stock::writer ( ).bytes ( last.total ).take ( ).get ( ) ), SHIP_SIZE_WIDTH, 0.0f );
 	gui::end ( ui );
 
 }
