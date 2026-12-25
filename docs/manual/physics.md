@@ -564,7 +564,17 @@ A cut is worked out in whole numbers, so the same cuts in the same order leave t
 
 ### In the editor
 
-`voxels_carve` and `voxels_fill` also work while the game is stopped. The volume then begins the game that way, and each is one step to undo:
+Select a volume in the 3D scene view and a second row of tools appears: **Fill cells**, **Cut cells** and **Paint cells**. Drag over the volume to use the brush. Its outline shows what it reaches, and beside the buttons you set its kind, its shape (a ball, or a box in line with the cells) and how far it reaches.
+
+- Fill adds cells where the pointer meets the volume, over what was there, and never beyond the volume's `size`. In an empty volume it begins at the far side.
+- Cut takes cells out as deep as the brush reaches. Holding it still does not dig on: let go and drag again to go deeper.
+- Paint turns the cells that are there into another kind and leaves the empty ones empty.
+
+A drag is one step to undo. Esc, another tool or a second click on the button puts the brush down.
+
+![The 3D scene view: the cell brush cuts a groove into a brick wall that has a painted band of wood and a steel block](../media/voxels-brush.png)
+
+The actions work by numbers. `voxels_carve` and `voxels_fill` also work while the game is stopped. The volume then begins the game that way, and each is one step to undo:
 
 ```
 voxels_carve id=@10 shape=box at="1.5 2.2 0" size="1.2 1.4 1"
@@ -584,6 +594,8 @@ voxels_model path=art/robot.glb cell=0.04 kinds=art/robot.cells moving=true
 | `voxels_model path= cell= scale= kind= kinds= moving= id=` | Makes a volume in the shape of a model, or with `id` makes that volume again where it stands |
 | `voxels_carve id= at= shape= to= radius= size= power=` | Cuts it: at once while stopped, on the next tick while playing |
 | `voxels_fill id= at= shape= to= radius= size= kind=` | Fills it with a kind, by name or number |
+| `voxels_paint id= at= shape= to= radius= size= kind=` | Turns the cells that are there into another kind, while stopped |
+| `voxels_brush mode=fill shape= radius= kind=` | Takes up the brush for the selected volume, or puts it down |
 | `voxels_kinds id= path=walls.cells` | Writes the engine's kinds to a new file and has the volume use it |
 | `voxels_read id=` | Gives its size in cells, and the cells and weight of each kind, as JSON |
 

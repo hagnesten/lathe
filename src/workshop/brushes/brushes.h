@@ -2,8 +2,11 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
+#include "stock/math/positions/positions.h"
 #include "animation/molds/molds.h"
+#include "play/carving/carving.h"
 #include "play/tilework/tilework.h"
+#include "sdk/lathe/lathe.h"
 
 #define BRUSHES_NONE 0
 #define BRUSHES_PAINT 1
@@ -21,6 +24,10 @@
 #define BRUSHES_MOLD_RESET 2
 #define BRUSHES_MOLD_RADIUS 0.5f
 #define BRUSHES_MOLD_STRENGTH 0.1f
+#define BRUSHES_CELLS_FILL 0
+#define BRUSHES_CELLS_CUT 1
+#define BRUSHES_CELLS_PAINT 2
+#define BRUSHES_CELLS_RADIUS 0.5f
 
 namespace workshop {
 
@@ -83,6 +90,28 @@ namespace workshop {
 		stock::text before;
 		double last_x = 0.0;
 		double last_y = 0.0;
+
+	};
+
+	struct cell_brush {
+
+		bool held = false;
+		int32_t mode = BRUSHES_CELLS_CUT;
+		uint32_t shape = lathe::CARVE_BALL;
+		uint32_t kind = 1;
+		float radius = BRUSHES_CELLS_RADIUS;
+		bool stroking = false;
+		uint64_t id = 0;
+		stock::text before;
+		int32_t changed = 0;
+		float last_x = 0.0f;
+		float last_y = 0.0f;
+		bool aimed = false;
+		stock::vector3d at;
+		uint64_t seen_id = 0;
+		uint64_t seen_mark = 0;
+		play::carving_volume seen;
+		play::carving_volume made;
 
 	};
 

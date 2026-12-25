@@ -66,6 +66,8 @@ namespace sim {
 
 	bool carving_fill ( chunk_grid& of, const carve_shape& with, uint32_t kind, chunk_place cells, carve_tally& out );
 
+	bool carving_paint ( chunk_grid& of, const carve_shape& with, uint32_t kind, carve_tally& out );
+
 	template < typename changes > bool carving_each ( chunk_grid& of, const carve_shape& with, changes&& change, carve_tally& out ) {
 
 		chunk_place low;

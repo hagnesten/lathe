@@ -1647,6 +1647,7 @@ SOURCES = \
 	src/tests/hiding_tests/hiding_tests.cpp \
 	src/tests/history_tests/history_tests.cpp \
 	src/tests/holding_tests/holding_tests.cpp \
+	src/tests/hollowing_tests/hollowing_tests.cpp \
 	src/tests/hulls_tests/hulls_tests.cpp \
 	src/tests/ifc_tests/ifc_tests.cpp \
 	src/tests/iges_tests/iges_tests.cpp \
@@ -2261,6 +2262,7 @@ SOURCES = \
 	src/workshop/views/hidden/hidden.cpp \
 	src/workshop/views/hierarchy/hierarchy.cpp \
 	src/workshop/views/history/history.cpp \
+	src/workshop/views/hollowing/hollowing.cpp \
 	src/workshop/views/importing/importing.cpp \
 	src/workshop/views/inking/inking.cpp \
 	src/workshop/views/input/input.cpp \
@@ -4051,6 +4053,7 @@ HEADERS = \
 	src/tests/hiding_tests/hiding_tests.h \
 	src/tests/history_tests/history_tests.h \
 	src/tests/holding_tests/holding_tests.h \
+	src/tests/hollowing_tests/hollowing_tests.h \
 	src/tests/hulls_tests/hulls_tests.h \
 	src/tests/ifc_tests/ifc_tests.h \
 	src/tests/iges_tests/iges_tests.h \
@@ -4668,6 +4671,7 @@ HEADERS = \
 	src/workshop/views/hidden/hidden.h \
 	src/workshop/views/hierarchy/hierarchy.h \
 	src/workshop/views/history/history.h \
+	src/workshop/views/hollowing/hollowing.h \
 	src/workshop/views/importing/importing.h \
 	src/workshop/views/inking/inking.h \
 	src/workshop/views/input/input.h \

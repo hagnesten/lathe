@@ -322,6 +322,7 @@ namespace workshop {
 		weight_brush weights;
 		mold_brush molds;
 		grain_brush grains;
+		cell_brush cells;
 
 	};
 

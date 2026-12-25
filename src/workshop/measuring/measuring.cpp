@@ -143,6 +143,10 @@ bool workshop::measuring_tool ( action_context& at, const action_values& given, 
 
 	*at.measure = measure_state ( );
 	at.measure->held = held;
+
+	if ( held && at.cells )
+		at.cells->held = false;
+
 	out.message = stock::text ( held ? "click where to measure from" : "put the measure tool down" );
 
 	return true;

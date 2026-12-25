@@ -5413,6 +5413,9 @@
     <Filter Include="src\tests\holding_tests">
       <UniqueIdentifier>{881D7E2D-2C0D-AC4D-E36B-0781F77FE180}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\hollowing_tests">
+      <UniqueIdentifier>{1703CE0D-F256-2215-7696-B6BAC11068DA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\hulls_tests">
       <UniqueIdentifier>{62226A04-ECCA-08BC-003B-8847BAA165DB}</UniqueIdentifier>
     </Filter>
@@ -7284,6 +7287,9 @@
     </Filter>
     <Filter Include="src\workshop\views\history">
       <UniqueIdentifier>{7EB070A8-4314-EC97-4834-59B20F9ADC51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\hollowing">
+      <UniqueIdentifier>{FD2103CD-C49F-C755-D016-3FA952749967}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\importing">
       <UniqueIdentifier>{50EB008F-2BB2-E62B-F693-4709050D4724}</UniqueIdentifier>
@@ -12414,6 +12420,9 @@
     <ClCompile Include="src\tests\holding_tests\holding_tests.cpp">
       <Filter>src\tests\holding_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\hollowing_tests\hollowing_tests.cpp">
+      <Filter>src\tests\hollowing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\hulls_tests\hulls_tests.cpp">
       <Filter>src\tests\hulls_tests</Filter>
     </ClCompile>
@@ -14255,6 +14264,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\history\history.cpp">
       <Filter>src\workshop\views\history</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\hollowing\hollowing.cpp">
+      <Filter>src\workshop\views\hollowing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\importing\importing.cpp">
       <Filter>src\workshop\views\importing</Filter>
@@ -19580,6 +19592,9 @@
     <ClInclude Include="src\tests\holding_tests\holding_tests.h">
       <Filter>src\tests\holding_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\hollowing_tests\hollowing_tests.h">
+      <Filter>src\tests\hollowing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\hulls_tests\hulls_tests.h">
       <Filter>src\tests\hulls_tests</Filter>
     </ClInclude>
@@ -21430,6 +21445,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\history\history.h">
       <Filter>src\workshop\views\history</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\hollowing\hollowing.h">
+      <Filter>src\workshop\views\hollowing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\importing\importing.h">
       <Filter>src\workshop\views\importing</Filter>

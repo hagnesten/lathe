@@ -24,6 +24,7 @@
 #include "workshop/views/grips/grips.h"
 #include "workshop/views/doll/doll.h"
 #include "workshop/views/chopping/chopping.h"
+#include "workshop/views/hollowing/hollowing.h"
 #include "workshop/views/stepping/stepping.h"
 #include "workshop/views/physics/physics.h"
 #include "workshop/views/measure/measure.h"
@@ -82,7 +83,7 @@ bool workshop::views_space_wanted ( const world::world& in, uint32_t scene ) {
 
 bool workshop::views_space_counts ( const world::world& in, world::entity one, bool& solid ) {
 
-	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
+	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) ) || ( in.types.voxels_3d >= 0 && world::world_has ( in, one, in.types.voxels_3d ) );
 
 	const int32_t kinds [ 18 ] = { in.types.camera_3d, in.types.light_3d, in.types.wind_3d, in.types.fog_3d, in.types.mist_3d, in.types.surround_3d, in.types.cloud_3d, in.types.decal_3d, in.types.zone_3d, in.types.collider_3d, in.types.joint_3d, in.types.rope_3d, in.types.soft_pin_3d, in.types.drops_3d, in.types.liquid_spout_3d, in.types.liquid_meter_3d, in.types.vehicle_wheel, in.types.force_zone_3d };
 
@@ -100,7 +101,8 @@ world::placed_transform workshop::views_space_body ( const world::world& in, wor
 
 	world::placed_transform made = play::drawing_place ( in, one );
 
-	figures_box ( in, one, made );
+	if ( !views_hollowing_box ( in, one, made ) )
+		figures_box ( in, one, made );
 
 	return made;
 
@@ -266,7 +268,7 @@ uint64_t workshop::views_space_pick ( const shell& made, const world::world& in,
 		if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene || !views_space_counts ( in, one, solid ) || !hiding_pickable ( made.hiding, in, one ) )
 			continue;
 
-		if ( views_space_hit_box ( views_space_body ( in, one ), solid ? 0.0f : SPACE_GIZMO * 2.0f, from, toward, hit ) && hit < distance ) {
+		if ( views_space_hit_box ( views_space_body ( in, one ), solid ? 0.0f : SPACE_GIZMO * 2.0f, from, toward, hit ) && views_hollowing_met ( in, one, from, toward, hit ) && hit < distance ) {
 
 			distance = hit;
 			best = world::scene_key ( in, one );
@@ -811,7 +813,8 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 			stepping_edit stepped;
 
-			views_space_collider ( *in, chosen, eye, view.over_lines );
+			if ( !views_hollowing_scene ( made, *in ) )
+				views_space_collider ( *in, chosen, eye, view.over_lines );
 
 			if ( views_stepping_scene ( made, *in, stepped ) )
 				views_stepping_draw ( made, *in, stepped, eye, view.over_lines );
@@ -834,7 +837,9 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 			views_space_box ( views_space_body ( *in, chosen ), solid ? 0.0f : SPACE_GIZMO * 2.0f, eye, accent, view.lines );
 
-			if ( !made.play.playing && !fitting ) {
+			views_hollowing_draw ( made, *in, eye, accent, view.over_lines );
+
+			if ( !made.play.playing && !fitting && !views_hollowing_scene ( made, *in ) ) {
 
 				const float sun [ 3 ] = { -0.3f, -1.0f, -0.45f };
 
@@ -989,6 +994,18 @@ void workshop::views_space ( shell& made, float x, float y, float width, float h
 		return;
 
 	}
+
+	bool brushing = views_hollowing_input ( made, views_space_view ( made.scene.orbit, x, y, width, height ), over );
+
+	if ( brushing || views_hollowing_scene ( made, *in ) ) {
+
+		made.scene.hot = handle_part::NONE;
+		made.scene.cornering = false;
+
+	}
+
+	if ( brushing )
+		return;
 
 	if ( !views_grips_move ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), over ) )
 		views_space_move ( made, *in, x, y, width, height );
@@ -1292,6 +1309,14 @@ bool workshop::views_space_nudge ( shell& made, const char* chord ) {
 	if ( stock::equal ( chord, "Escape" ) && made.scene.measure.held ) {
 
 		shell_act ( made, "tool_measure" );
+
+		return true;
+
+	}
+
+	if ( stock::equal ( chord, "Escape" ) && made.doc && made.doc->in && !made.scene.cells.stroking && views_hollowing_scene ( made, *made.doc->in ) ) {
+
+		shell_act ( made, "voxels_brush" );
 
 		return true;
 
@@ -1749,6 +1774,8 @@ void workshop::views_space_move ( shell& made, const world::world& in, float x, 
 void workshop::views_space_modes ( shell& made, float x, float y ) {
 
 	gui::context& ui = made.ui;
+	const world::world* in = shell_world ( made );
+	bool brushing = in && views_hollowing_scene ( made, *in );
 	int32_t bar = gui::overlay ( ui, "modes", x + made.look.space, y + made.look.space, 0.0f, 0.0f, gui::tone::RAISED );
 
 	ui.nodes [ bar ].axis = gui::node_axis::ROW;
@@ -1783,7 +1810,7 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 		gui::end ( ui );
 
 		for ( int32_t i = 0; i < 4; i++ )
-			if ( views_space_tool_button ( made, titles [ i ], actions [ i ], shapes [ i ], !made.scene.measure.held && made.handles.tool == static_cast < handle_tool > ( i ) ) )
+			if ( views_space_tool_button ( made, titles [ i ], actions [ i ], shapes [ i ], !made.scene.measure.held && !brushing && made.handles.tool == static_cast < handle_tool > ( i ) ) )
 				shell_act ( made, actions [ i ] );
 
 		if ( views_space_tool_button ( made, "Own axes", "tool_axes", gui::glyph::AXES, made.handles.own ) )
@@ -1811,8 +1838,14 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 
 	gui::end ( ui );
 
+	float below = made.look.space + made.look.control_height + 2.0f;
+	float row = y + made.look.space + below;
+
+	if ( views_hollowing_tools ( made, x + made.look.space, row ) )
+		row += below;
+
 	if ( made.scene.space )
-		revealing_key ( made, x + made.look.space, y + made.look.space * 2.0f + made.look.control_height + 2.0f );
+		revealing_key ( made, x + made.look.space, row );
 
 }
 

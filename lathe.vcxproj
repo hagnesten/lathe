@@ -4790,6 +4790,9 @@
     <ClCompile Include="src\tests\holding_tests\holding_tests.cpp">
       <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\hollowing_tests\hollowing_tests.cpp">
+      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\hulls_tests\hulls_tests.cpp">
       <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
     </ClCompile>
@@ -6630,6 +6633,9 @@
       <lathe_part>src/workshop/views/flow/flow.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\history\history.cpp">
+      <lathe_part>src/workshop/views/flow/flow.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\hollowing\hollowing.cpp">
       <lathe_part>src/workshop/views/flow/flow.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\importing\importing.cpp">
@@ -8614,6 +8620,7 @@
     <ClInclude Include="src\tests\hiding_tests\hiding_tests.h" />
     <ClInclude Include="src\tests\history_tests\history_tests.h" />
     <ClInclude Include="src\tests\holding_tests\holding_tests.h" />
+    <ClInclude Include="src\tests\hollowing_tests\hollowing_tests.h" />
     <ClInclude Include="src\tests\hulls_tests\hulls_tests.h" />
     <ClInclude Include="src\tests\ifc_tests\ifc_tests.h" />
     <ClInclude Include="src\tests\iges_tests\iges_tests.h" />
@@ -9231,6 +9238,7 @@
     <ClInclude Include="src\workshop\views\hidden\hidden.h" />
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
     <ClInclude Include="src\workshop\views\history\history.h" />
+    <ClInclude Include="src\workshop\views\hollowing\hollowing.h" />
     <ClInclude Include="src\workshop\views\importing\importing.h" />
     <ClInclude Include="src\workshop\views\inking\inking.h" />
     <ClInclude Include="src\workshop\views\input\input.h" />

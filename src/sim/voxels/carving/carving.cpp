@@ -327,3 +327,21 @@ bool sim::carving_fill ( chunk_grid& of, const carve_shape& with, uint32_t kind,
 	return fits;
 
 }
+
+bool sim::carving_paint ( chunk_grid& of, const carve_shape& with, uint32_t kind, carve_tally& out ) {
+
+	if ( kind == 0 || kind >= CHUNKS_STORED )
+		return false;
+
+	int32_t first = out.slots.count ( );
+	bool fits = carving_each ( of, with, [ & ] ( uint32_t was, int32_t x, int32_t y, int32_t z ) {
+
+		return was && was != kind && carving_share ( with, x, y, z ) ? kind : was;
+
+	}, out );
+
+	chunks_mark ( of, out.slots.data ( ) + first, out.slots.count ( ) - first );
+
+	return fits;
+
+}

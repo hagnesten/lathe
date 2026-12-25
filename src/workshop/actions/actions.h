@@ -160,6 +160,7 @@ namespace workshop {
 		weight_brush* weights = nullptr;
 		mold_brush* molds = nullptr;
 		grain_brush* grains = nullptr;
+		cell_brush* cells = nullptr;
 		animation_state* animation = nullptr;
 		profiling_state* profiling = nullptr;
 		machine_sheet* machine = nullptr;

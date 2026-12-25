@@ -423,6 +423,9 @@ bool workshop::arranging_tool ( action_context& at, handle_tool tool, action_res
 	if ( at.measure )
 		at.measure->held = false;
 
+	if ( at.cells )
+		at.cells->held = false;
+
 	out.message = stock::text ( names [ static_cast < int32_t > ( tool ) ] );
 
 	return true;

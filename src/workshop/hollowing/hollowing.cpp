@@ -79,6 +79,31 @@ void workshop::hollowing_register ( action_registry& registry ) {
 			.arguments = { id, place, shape, to, radius, size, { .name = "kind", .tip = "The name or number of the kind", .fallback = "1" } }
 		},
 		{
+			.name = "voxels_paint",
+			.title = "Paint a voxel volume",
+			.description = "Turns the cells that are there into another kind and leaves the empty ones empty. It is one step.",
+			.keywords = "voxel paint kind color material change",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = hollowing_paint,
+			.arguments = { id, place, shape, to, radius, size, { .name = "kind", .tip = "The name or number of the kind", .fallback = "1" } }
+		},
+		{
+			.name = "voxels_brush",
+			.title = "Cell brush",
+			.description = "Takes up the brush that fills, cuts or paints the cells of the selected volume in the 3D scene view, or puts it down when it is held and nothing changes. A drag is one step.",
+			.menu = "Edit/Cell brush",
+			.keywords = "voxel brush sculpt dig build paint fill cut cells",
+			.needs = ACTION_NEEDS_WINDOW | ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.journaled = false,
+			.run = hollowing_brush,
+			.arguments = {
+				{ .name = "mode", .kind = argument_kind::CHOICE, .tip = "fill adds cells where the pointer meets the volume, cut takes them out, paint turns them into another kind; the last one when left out", .choices = "fill cut paint" },
+				{ .name = "shape", .kind = argument_kind::CHOICE, .tip = "The brush's shape: a ball, or a box in line with the cells", .choices = "ball box" },
+				{ .name = "radius", .kind = argument_kind::NUMBER, .tip = "How far the brush reaches from its middle, in meters", .least = 0.001, .most = 1000.0 },
+				{ .name = "kind", .tip = "The name or number of the kind it fills and paints with" }
+			}
+		},
+		{
 			.name = "voxels_kinds",
 			.title = "Make cells file",
 			.description = "Writes the kinds the engine starts with to a new .cells file for editing, and has a volume use it. The file gives each kind its color, weight and strength.",
@@ -202,14 +227,55 @@ bool workshop::hollowing_tell ( action_context& at, const play::carving_edit& ed
 
 }
 
-bool workshop::hollowing_store ( action_context& at, uint64_t id, const play::carving_edit& edit, action_result& out ) {
+const char* workshop::hollowing_mode_name ( int32_t mode ) {
+
+	const char* names [ HOLLOWING_MODES ] = { "fill", "cut", "paint" };
+
+	return mode >= 0 && mode < HOLLOWING_MODES ? names [ mode ] : "";
+
+}
+
+const char* workshop::hollowing_done ( int32_t mode ) {
+
+	const char* words [ HOLLOWING_MODES ] = { " cells filled", " cells taken out", " cells painted" };
+
+	return mode >= 0 && mode < HOLLOWING_MODES ? words [ mode ] : "";
+
+}
+
+bool workshop::hollowing_dab ( play::carving_volume& what, const play::carving_edit& edit, int32_t mode, const uint32_t* strengths, sim::carve_tally& tally ) {
+
+	sim::carve_shape shape;
+
+	if ( !play::carving_shape_of ( what, edit, strengths, shape ) || !sim::carving_grow ( what.bytes, shape ) || !sim::chunks_open ( what.bytes.data ( ), what.bytes.count ( ), what.grid ) )
+		return false;
+
+	if ( mode == BRUSHES_CELLS_FILL )
+		return sim::carving_fill ( what.grid, shape, edit.kind, what.cells, tally );
+
+	if ( mode == BRUSHES_CELLS_PAINT )
+		return sim::carving_paint ( what.grid, shape, edit.kind, tally );
+
+	return sim::carving_cut ( what.grid, shape, strengths, tally );
+
+}
+
+stock::text workshop::hollowing_runs ( const sim::chunk_grid& of ) {
+
+	stock::list < uint8_t > runs;
+
+	sim::chunks_write ( of, runs );
+
+	return stock::writer ( ).letter ( '"' ).add ( stock::hex_write ( runs.data ( ), runs.count ( ) ) ).letter ( '"' ).take ( );
+
+}
+
+bool workshop::hollowing_store ( action_context& at, uint64_t id, const play::carving_edit& edit, int32_t mode, action_result& out ) {
 
 	const world::world& in = *at.doc->in;
 	play::carving_volume what;
-	sim::carve_shape shape;
 	sim::carve_tally tally;
 	uint32_t strengths [ CHUNKS_STORED ] = { };
-	stock::list < uint8_t > runs;
 
 	if ( !play::carving_open ( in, edit.into, what ) ) {
 
@@ -221,39 +287,98 @@ bool workshop::hollowing_store ( action_context& at, uint64_t id, const play::ca
 
 	sim::matter_strengths ( play::carving_kit_find ( world::cells_text ( in, what.rule.kinds ) )->kit, strengths );
 
-	if ( !play::carving_shape_of ( what, edit, strengths, shape ) )
-		return false;
+	if ( !hollowing_dab ( what, edit, mode, strengths, tally ) ) {
 
-	sim::carving_grow ( what.bytes, shape );
-	sim::chunks_open ( what.bytes.data ( ), what.bytes.count ( ), what.grid );
-
-	if ( edit.fills )
-		sim::carving_fill ( what.grid, shape, edit.kind, what.cells, tally );
-	else
-		sim::carving_cut ( what.grid, shape, strengths, tally );
-
-	if ( tally.count == 0 ) {
-
-		out.message = stock::text ( "nothing changed: no cell is there" );
+		out.message = stock::text ( mode == BRUSHES_CELLS_PAINT && edit.kind == 0 ? "cells are painted with a kind, not with none; cut them instead" : "the volume could not be changed" );
 
 		return false;
 
 	}
 
-	sim::chunks_write ( what.grid, runs );
+	if ( tally.count == 0 ) {
 
-	stock::text hex = stock::hex_write ( runs.data ( ), runs.count ( ) );
+		out.message = stock::text ( mode == BRUSHES_CELLS_CUT ? "nothing changed: no cell is there" : "nothing changed: no cell there would become another kind" );
 
-	if ( !journal_set ( *at.doc, id, "voxels_3d.start", stock::writer ( ).letter ( '"' ).add ( hex.get ( ) ).letter ( '"' ).get ( ) ) )
 		return false;
 
-	out.message = stock::writer ( ).number ( tally.count ).add ( edit.fills ? " cells filled" : " cells taken out" ).take ( );
+	}
+
+	if ( !journal_set ( *at.doc, id, "voxels_3d.start", hollowing_runs ( what.grid ).get ( ) ) )
+		return false;
+
+	out.message = stock::writer ( ).number ( tally.count ).add ( hollowing_done ( mode ) ).take ( );
 
 	return true;
 
 }
 
-bool workshop::hollowing_change ( action_context& at, const action_values& given, bool fills, action_result& out ) {
+bool workshop::hollowing_brush ( action_context& at, const action_values& given, action_result& out ) {
+
+	cell_brush& brush = *at.cells;
+	world::entity one = at.selection.empty ( ) ? world::entity ( ) : journal_entity ( *at.doc, at.selection [ 0 ] );
+	const char* mode = given.get ( "mode" );
+	const char* shape = given.get ( "shape" );
+	const char* radius = given.get ( "radius" );
+	const char* kind = given.get ( "kind" );
+	int32_t wanted = brush.mode;
+	lathe::voxels_3d rule;
+
+	for ( int32_t i = 0; i < HOLLOWING_MODES; i++ )
+		if ( mode && stock::equal ( mode, hollowing_mode_name ( i ) ) )
+			wanted = i;
+
+	if ( brush.held && wanted == brush.mode && !( shape && shape [ 0 ] ) && !( radius && radius [ 0 ] ) && !( kind && kind [ 0 ] ) ) {
+
+		brush.held = false;
+		out.message = stock::text ( "back to selecting and moving" );
+
+		return true;
+
+	}
+
+	if ( !one.valid ( ) || !world::cells_read ( *at.doc->in, one, at.doc->in->types.voxels_3d, rule ) ) {
+
+		out.message = stock::text ( "select a voxel volume first; voxels_add makes one" );
+
+		return false;
+
+	}
+
+	const play::carving_kit& kit = *play::carving_kit_find ( world::cells_text ( *at.doc->in, rule.kinds ) );
+	uint32_t chosen = brush.kind < static_cast < uint32_t > ( kit.kit.kinds.count ( ) ) ? brush.kind : 1u;
+
+	if ( kind && kind [ 0 ] && !hollowing_kind ( kit, kind, chosen, out ) )
+		return false;
+
+	if ( chosen == 0 ) {
+
+		out.message = stock::text ( "the brush fills and paints with a kind, not with none; use mode=cut" );
+
+		return false;
+
+	}
+
+	for ( uint32_t i = 0; i < HOLLOWING_BRUSHES; i++ )
+		if ( shape && stock::equal ( shape, hollowing_forms [ i ] ) )
+			brush.shape = i;
+
+	if ( radius && radius [ 0 ] )
+		brush.radius = static_cast < float > ( rigging_number ( given, "radius", brush.radius ) );
+
+	brush.held = true;
+	brush.mode = wanted;
+	brush.kind = chosen;
+
+	if ( at.measure )
+		at.measure->held = false;
+
+	out.message = stock::writer ( ).add ( "holding the brush to " ).add ( hollowing_mode_name ( wanted ) ).add ( " cells; drag over the volume in the 3D scene view" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::hollowing_change ( action_context& at, const action_values& given, int32_t mode, action_result& out ) {
 
 	uint64_t id = actions_id ( given.get ( "id" ) );
 	bool playing = at.play && at.play->playing;
@@ -262,7 +387,7 @@ bool workshop::hollowing_change ( action_context& at, const action_values& given
 	lathe::voxels_3d rule;
 
 	edit.into = playing ? world::scenes_find ( in, id ) : journal_entity ( *at.doc, id );
-	edit.fills = fills;
+	edit.fills = mode != BRUSHES_CELLS_CUT;
 
 	if ( !edit.into.valid ( ) || !world::cells_read ( in, edit.into, in.types.voxels_3d, rule ) ) {
 
@@ -275,13 +400,13 @@ bool workshop::hollowing_change ( action_context& at, const action_values& given
 	if ( !hollowing_edit ( given, edit, out ) )
 		return false;
 
-	if ( fills && !hollowing_kind ( *play::carving_kit_find ( world::cells_text ( in, rule.kinds ) ), given.get ( "kind" ), edit.kind, out ) )
+	if ( edit.fills && !hollowing_kind ( *play::carving_kit_find ( world::cells_text ( in, rule.kinds ) ), given.get ( "kind" ), edit.kind, out ) )
 		return false;
 
-	if ( !fills )
+	if ( !edit.fills )
 		edit.power = static_cast < float > ( rigging_number ( given, "power", 0.0 ) );
 
-	return playing ? hollowing_tell ( at, edit, out ) : hollowing_store ( at, id, edit, out );
+	return playing ? hollowing_tell ( at, edit, out ) : hollowing_store ( at, id, edit, mode, out );
 
 }
 
@@ -699,13 +824,19 @@ bool workshop::hollowing_model ( action_context& at, const action_values& given,
 
 bool workshop::hollowing_carve ( action_context& at, const action_values& given, action_result& out ) {
 
-	return hollowing_change ( at, given, false, out );
+	return hollowing_change ( at, given, BRUSHES_CELLS_CUT, out );
 
 }
 
 bool workshop::hollowing_fill ( action_context& at, const action_values& given, action_result& out ) {
 
-	return hollowing_change ( at, given, true, out );
+	return hollowing_change ( at, given, BRUSHES_CELLS_FILL, out );
+
+}
+
+bool workshop::hollowing_paint ( action_context& at, const action_values& given, action_result& out ) {
+
+	return hollowing_change ( at, given, BRUSHES_CELLS_PAINT, out );
 
 }
 

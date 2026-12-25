@@ -8,6 +8,10 @@
 #include "workshop/actions/actions.h"
 
 #define HOLLOWING_FORMS 3
+#define HOLLOWING_MODES 3
+#define HOLLOWING_BRUSHES 2
+#define HOLLOWING_REACH_LEAST 0.001f
+#define HOLLOWING_REACH_MOST 1000.0f
 
 namespace workshop {
 
@@ -30,9 +34,19 @@ namespace workshop {
 
 	bool hollowing_tell ( action_context& at, const play::carving_edit& edit, action_result& out );
 
-	bool hollowing_store ( action_context& at, uint64_t id, const play::carving_edit& edit, action_result& out );
+	const char* hollowing_mode_name ( int32_t mode );
 
-	bool hollowing_change ( action_context& at, const action_values& given, bool fills, action_result& out );
+	const char* hollowing_done ( int32_t mode );
+
+	bool hollowing_dab ( play::carving_volume& what, const play::carving_edit& edit, int32_t mode, const uint32_t* strengths, sim::carve_tally& tally );
+
+	stock::text hollowing_runs ( const sim::chunk_grid& of );
+
+	bool hollowing_store ( action_context& at, uint64_t id, const play::carving_edit& edit, int32_t mode, action_result& out );
+
+	bool hollowing_change ( action_context& at, const action_values& given, int32_t mode, action_result& out );
+
+	bool hollowing_brush ( action_context& at, const action_values& given, action_result& out );
 
 	bool hollowing_add ( action_context& at, const action_values& given, action_result& out );
 
@@ -51,6 +65,8 @@ namespace workshop {
 	bool hollowing_carve ( action_context& at, const action_values& given, action_result& out );
 
 	bool hollowing_fill ( action_context& at, const action_values& given, action_result& out );
+
+	bool hollowing_paint ( action_context& at, const action_values& given, action_result& out );
 
 	bool hollowing_kinds ( action_context& at, const action_values& given, action_result& out );
 
