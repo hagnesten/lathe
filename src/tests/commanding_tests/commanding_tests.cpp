@@ -1,0 +1,247 @@
+#include "tests/commanding_tests/commanding_tests.h"
+#include "code/build/driver/driver.h"
+#include "os/files/folders/folders.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+#include "tests/build_tests/build_tests.h"
+#include "tests/driver_tests/driver_tests.h"
+#include "tests/generator_tests/generator_tests.h"
+#include "world/resources/resources.h"
+#include "world/snapshots/snapshots.h"
+
+const char* tests::commanding_header ( ) {
+
+	return
+		"#pragma once\n"
+		"#include \"lathe.h\"\n"
+		"namespace game {\n"
+		"enum class sky : int32_t { CLEAR, RAIN };\n"
+		"struct [[lathe::resource]] weather {\n"
+		"\t[[lathe::typed, lathe::range ( 0, 20 ), lathe::tip ( \"How hard it blows\" )]] float wind = 2.5f;\n"
+		"\t[[lathe::typed]] sky above = sky::CLEAR;\n"
+		"\t[[lathe::typed]] lathe::vector3 drift;\n"
+		"\tint32_t secret = 7;\n"
+		"};\n"
+		"struct [[lathe::resource]] yard { int32_t crates = 0; };\n"
+		"struct [[lathe::event, lathe::typed ( \"Drops crates into the yard\" )]] drop_crates { int32_t count = 1; float height = 3.0f; };\n"
+		"struct [[lathe::event]] quiet { int32_t count = 0; };\n"
+		"}\n";
+
+}
+
+const char* tests::commanding_code ( ) {
+
+	return
+		"#include \"game.h\"\n"
+		"namespace game {\n"
+		"[[lathe::system ( tick )]]\n"
+		"void drop ( lathe::events < drop_crates > heard, yard& kept, const weather& now ) {\n"
+		"\tfor ( const drop_crates& one : heard )\n"
+		"\t\tkept.crates += now.above == sky::RAIN ? one.count * 2 : one.count;\n"
+		"}\n"
+		"}\n";
+
+}
+
+bool tests::commanding_start ( check& report, const char* name, commanding_bench& out ) {
+
+	code::toolset tools;
+	code::build_request asked;
+	code::build_result made;
+	world::world authored;
+	stock::list < code::module_entry > modules;
+	stock::text why;
+	stock::writer said;
+
+	if ( !driver_prepare ( name, tools, asked.sdk, out.root ) )
+		return false;
+
+	stock::text module = stock::path_join ( out.root, "module" );
+
+	os::folder_create ( module );
+	build_write ( module, "game.h", commanding_header ( ) );
+	build_write ( module, "game.cpp", commanding_code ( ) );
+	asked.name = stock::text ( "game" );
+	asked.folder = stock::path_join ( out.root, "objects" );
+
+	bool built = code::build_gather_folder ( module, asked ) && code::build_module ( tools, asked, made );
+
+	code::problems_write ( made.report, said );
+
+	bool loaded = built && code::load_in_place ( made.library, out.held, why );
+
+	world::world_start ( authored );
+
+	if ( loaded )
+		modules.push ( out.held.entry );
+
+	bool fine = loaded && play::play_start ( out.game, authored, modules );
+
+	return report.expect ( fine, !built ? said.get ( ) : !loaded ? why.get ( ) : fine ? "the game starts" : out.game.problem.get ( ) );
+
+}
+
+void tests::commanding_stop ( commanding_bench& of ) {
+
+	play::play_stop ( of.game );
+	os::folder_remove_tree ( of.root );
+
+}
+
+bool tests::commanding_says ( check& report, commanding_bench& of, const char* line, bool fine, const char* words ) {
+
+	play::typing_answer answer;
+
+	play::typing_run ( of.game, stock::text ( line ), answer );
+
+	return report.expect ( answer.fine == fine && answer.words == words, stock::writer ( ).add ( line ).add ( " -> " ).add ( answer.words ).take ( ).get ( ) );
+
+}
+
+int32_t tests::commanding_crates ( const commanding_bench& of ) {
+
+	const uint8_t* bytes = world::resource_read ( *of.game.in, world::types_find ( of.game.in->types, "game::yard" ) );
+	int32_t held = -1;
+
+	if ( bytes )
+		stock::bytes_copy ( &held, bytes, 4 );
+
+	return held;
+
+}
+
+void tests::typed_lines_split_into_words ( check& report ) {
+
+	stock::list < play::typing_word > words;
+	stock::text why;
+
+	report.expect ( play::typing_split ( stock::text ( "  drop  count=3 place=\"1 2 3\" \"two words\" = 4 " ), words, why ) && words.count ( ) == 5, "a line splits at its spaces" );
+
+	if ( words.count ( ) == 5 ) {
+
+		report.expect ( words [ 0 ].name.empty ( ) && words [ 0 ].value == "drop", "the first word" );
+		report.expect ( words [ 1 ].name == "count" && words [ 1 ].value == "3", "a value with its name" );
+		report.expect ( words [ 2 ].name == "place" && words [ 2 ].value == "1 2 3", "quotes keep spaces" );
+		report.expect ( words [ 3 ].value == "two words" && words [ 4 ].value == "4", "a lone = is left out" );
+
+	}
+
+	report.expect ( !play::typing_split ( stock::text ( "say \"open" ), words, why ) && !why.empty ( ), "an open quote is refused" );
+	report.expect ( !play::typing_split ( stock::writer ( ).repeat ( 'a', TYPING_LINE_MOST + 1 ).take ( ), words, why ), "so is a line that is too long" );
+
+}
+
+void tests::typed_settings_are_read_and_set ( check& report ) {
+
+	commanding_bench of;
+
+	if ( !commanding_start ( report, "typed_settings_are_read_and_set", of ) )
+		return;
+
+	commanding_says ( report, of, "weather.wind", true, "weather.wind is 2.5" );
+	commanding_says ( report, of, "weather.wind 4", true, "weather.wind is 4.0" );
+	commanding_says ( report, of, "game::weather.wind = 6.5", true, "weather.wind is 6.5" );
+	commanding_says ( report, of, "weather.wind=7", true, "weather.wind is 7.0" );
+	commanding_says ( report, of, "weather.wind 44", false, "wind goes from 0.0 to 20.0" );
+	commanding_says ( report, of, "weather.wind hard", false, "wind takes a number, not hard" );
+	commanding_says ( report, of, "weather.wind", true, "weather.wind is 7.0" );
+	commanding_says ( report, of, "weather.above rain", true, "weather.above is RAIN" );
+	commanding_says ( report, of, "weather.drift 1,2,3", true, "weather.drift is 1.0 2.0 3.0" );
+	commanding_says ( report, of, "weather.drift 1 2", false, "drift takes 3 values with spaces between them, not 2" );
+	commanding_says ( report, of, "weather.secret", false, "weather has no setting called secret" );
+	commanding_says ( report, of, "yard.crates 5", false, "nothing here is called yard.crates" );
+	commanding_says ( report, of, "", false, "type a command or a setting" );
+
+	stock::list < play::typing_entry > found;
+
+	play::typing_entries ( *of.game.in, found );
+	report.expect ( found.count ( ) == 4 && found [ 0 ].name == "drop_crates" && found [ 0 ].command && found [ 0 ].tip == "Drops crates into the yard", "every command and setting is listed, by name" );
+	play::typing_offers ( *of.game.in, stock::text ( "wi" ), found );
+	report.expect ( found.count ( ) == 1 && found [ 0 ].name == "weather.wind" && found [ 0 ].value == "7.0" && found [ 0 ].tip == "How hard it blows", "part of a name finds it, with its value and tip" );
+	commanding_stop ( of );
+
+}
+
+void tests::typed_commands_reach_the_next_tick ( check& report ) {
+
+	commanding_bench of;
+
+	if ( !commanding_start ( report, "typed_commands_reach_the_next_tick", of ) )
+		return;
+
+	commanding_says ( report, of, "drop_crates count=3", true, "drop_crates sent" );
+	commanding_says ( report, of, "drop_crates 2 9.5", true, "drop_crates sent" );
+	commanding_says ( report, of, "drop_crates", true, "drop_crates sent" );
+	commanding_says ( report, of, "drop_crates 1 2 3", false, "drop_crates takes count, height" );
+	commanding_says ( report, of, "drop_crates weight=3", false, "drop_crates has no weight" );
+	commanding_says ( report, of, "quiet 3", false, "nothing here is called quiet" );
+	play::play_tick ( of.game, nullptr );
+	report.same ( commanding_crates ( of ), 6, "the very next tick hears every command" );
+	play::play_tick ( of.game, nullptr );
+	report.same ( commanding_crates ( of ), 6, "and only once" );
+	commanding_stop ( of );
+
+}
+
+void tests::typed_lines_happen_again_after_going_back ( check& report ) {
+
+	commanding_bench of;
+	stock::text why;
+
+	if ( !commanding_start ( report, "typed_lines_happen_again_after_going_back", of ) )
+		return;
+
+	for ( int32_t i = 0; i < 10; i++ )
+		play::play_tick ( of.game, nullptr );
+
+	commanding_says ( report, of, "weather.above RAIN", true, "weather.above is RAIN" );
+	commanding_says ( report, of, "drop_crates 2", true, "drop_crates sent" );
+	commanding_says ( report, of, "drop_crates 2", true, "drop_crates sent" );
+	commanding_says ( report, of, "weather.wind", true, "weather.wind is 2.5" );
+	report.expect ( of.game.past.changes.count ( ) == 3, "reading a setting changes nothing" );
+
+	for ( int32_t i = 0; i < 10; i++ )
+		play::play_tick ( of.game, nullptr );
+
+	uint64_t after = world::snapshot_hash ( *of.game.in );
+
+	report.same ( commanding_crates ( of ), 8, "two crates twice, doubled by the rain" );
+
+	bool back = play::play_rewind ( of.game, 5, why );
+
+	report.expect ( back, why.get ( ) );
+	report.same ( commanding_crates ( of ), 0, "none have fallen yet at tick 5" );
+	commanding_says ( report, of, "weather.above", true, "weather.above is CLEAR" );
+
+	bool forward = play::play_rewind ( of.game, 20, why );
+
+	report.expect ( forward, why.get ( ) );
+	report.same ( commanding_crates ( of ), 8, "and the same number falls again" );
+	report.expect ( world::snapshot_hash ( *of.game.in ) == after, "going forward again types the same lines at the same ticks" );
+	commanding_stop ( of );
+
+}
+
+void tests::typed_stands_only_where_it_can ( check& report ) {
+
+	const char* wrong [ 3 ] = {
+		"struct [[lathe::component, lathe::typed]] mover { float speed = 1; };",
+		"struct [[lathe::component]] mover { [[lathe::typed]] float speed = 1; };",
+		"struct [[lathe::event, lathe::typed ( \"one\", \"two\" )]] mover { float speed = 1; };"
+	};
+
+	for ( const char* one : wrong )
+		report.expect ( generator_refuses ( stock::writer ( ).add ( "#pragma once\n#include \"lathe.h\"\nnamespace game {\n" ).add ( one ).add ( "\n}\n" ).take ( ).get ( ), "#include \"game.h\"\n", "lathe::typed" ), one );
+
+}
+
+void tests::commanding_tests ( suite& into ) {
+
+	into.add ( "typed_lines_split_into_words", typed_lines_split_into_words );
+	into.add ( "typed_settings_are_read_and_set", typed_settings_are_read_and_set );
+	into.add ( "typed_commands_reach_the_next_tick", typed_commands_reach_the_next_tick );
+	into.add ( "typed_lines_happen_again_after_going_back", typed_lines_happen_again_after_going_back );
+	into.add ( "typed_stands_only_where_it_can", typed_stands_only_where_it_can );
+
+}

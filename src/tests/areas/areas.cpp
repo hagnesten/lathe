@@ -64,6 +64,7 @@
 #include "tests/coded_tests/coded_tests.h"
 #include "tests/collada_tests/collada_tests.h"
 #include "tests/collating_tests/collating_tests.h"
+#include "tests/commanding_tests/commanding_tests.h"
 #include "tests/compile_back_tests/compile_back_tests.h"
 #include "tests/compile_command_tests/compile_command_tests.h"
 #include "tests/compile_front_tests/compile_front_tests.h"
@@ -700,6 +701,7 @@ void tests::areas_add ( suite& into ) {
 	coded_tests ( into );
 	collada_tests ( into );
 	collating_tests ( into );
+	commanding_tests ( into );
 	compile_back_tests ( into );
 	compile_command_tests ( into );
 	compile_front_tests ( into );

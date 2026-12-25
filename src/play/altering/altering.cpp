@@ -1,5 +1,6 @@
 #include "play/altering/altering.h"
 #include "play/recording/recording.h"
+#include "play/typing/typing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
 #include "world/lines/lines.h"
@@ -103,11 +104,19 @@ bool play::altering_set ( play_state& state, uint64_t id, const char* path, cons
 	if ( !altering_open ( state, why ) || !altering_write ( *state.in, id, path, values, why ) )
 		return false;
 
+	altering_note ( state, id, stock::text ( path ), stock::text ( values ) );
+
+	return true;
+
+}
+
+void play::altering_note ( play_state& state, uint64_t id, const stock::text& path, const stock::text& values ) {
+
 	if ( state.recording )
 		recording_end ( state );
 
 	if ( !state.remembering )
-		return true;
+		return;
 
 	play_past& past = state.past;
 
@@ -118,23 +127,40 @@ bool play::altering_set ( play_state& state, uint64_t id, const char* path, cons
 
 	made.tick = state.ticks;
 	made.id = id;
-	made.path = stock::text ( path );
-	made.values = stock::text ( values );
+	made.path = path;
+	made.values = values;
 
-	if ( !past.changes.empty ( ) && past.changes.back ( ).tick == made.tick && past.changes.back ( ).id == id && past.changes.back ( ).path == made.path )
+	if ( id != 0 && !past.changes.empty ( ) && past.changes.back ( ).tick == made.tick && past.changes.back ( ).id == id && past.changes.back ( ).path == made.path )
 		past.changes.pop ( );
 
 	past.changes.push ( stock::move ( made ) );
-
-	return true;
 
 }
 
 bool play::altering_again ( play_state& state, stock::text& why ) {
 
-	for ( const play_change& one : state.past.changes )
-		if ( one.tick == state.ticks && !altering_write ( *state.in, one.id, one.path.get ( ), one.values.get ( ), why ) )
+	for ( const play_change& one : state.past.changes ) {
+
+		if ( one.tick != state.ticks )
+			continue;
+
+		if ( one.id == 0 ) {
+
+			typing_answer answer;
+
+			typing_apply ( *state.in, one.path, answer );
+			why = answer.words;
+
+			if ( !answer.fine )
+				return false;
+
+		} else if ( !altering_write ( *state.in, one.id, one.path.get ( ), one.values.get ( ), why ) ) {
+
 			return false;
+
+		}
+
+	}
 
 	return true;
 

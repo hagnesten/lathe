@@ -197,6 +197,7 @@ namespace world {
 		bool hidden = false;
 		bool unsaved = false;
 		bool translated = false;
+		bool typed = false;
 		uint32_t shown_for = 0;
 		int32_t boxes = 0;
 
@@ -233,6 +234,8 @@ namespace world {
 		void ( *upgrade ) ( const lathe::older& from, void* now ) = nullptr;
 		bool told = false;
 		bool waits = false;
+		bool typed = false;
+		stock::text typed_tip;
 		stock::list < int32_t > gained;
 		stock::list < int32_t > lost;
 

@@ -307,6 +307,9 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 		if ( field.translated )
 			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].translated = true;\n" );
 
+		if ( field.typed )
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].typed = true;\n" );
+
 	}
 
 	out.add ( "\t\tinfo.name = \"" ).add ( one.register_name ).add ( "\";\n" );
@@ -330,6 +333,14 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 
 	if ( !one.needs.empty ( ) )
 		out.add ( "\t\tinfo.needs = \"" ).add ( one.needs ).add ( "\";\n" );
+
+	if ( one.typed ) {
+
+		out.add ( "\t\tinfo.typed = " );
+		stock::json_escape ( out, one.typed_tip.get ( ), one.typed_tip.size ( ) );
+		out.add ( ";\n" );
+
+	}
 
 	if ( !one.rows.empty ( ) )
 		out.add ( "\t\tinfo.rows = \"" ).add ( one.rows ).add ( "\";\n" );

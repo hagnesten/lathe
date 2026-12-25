@@ -37,8 +37,8 @@ void code::model_warn_unsaved ( const stock::text& file, const declared_member& 
 bool code::model_build ( const char* module_name, const stock::list < model_source >& sources, model& out, problems& report ) {
 
 	int32_t errors = report.errors;
-	const char* struct_words [ 9 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row", "was", "version" };
-	const char* field_words [ 9 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was", "object", "translated" };
+	const char* struct_words [ 10 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row", "was", "version", "typed" };
+	const char* field_words [ 10 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was", "object", "translated", "typed" };
 	const char* function_words [ 5 ] = { "system", "importer", "check", "upgrade", "action" };
 	const char* system_words [ 13 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap", "before", "after", "parallel", "ahead", "always" };
 	stock::list < stock::text > enums;
@@ -155,6 +155,20 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 				}
 
+				if ( attribute.name == "typed" ) {
+
+					bool plain = attribute.arguments.empty ( ) || ( attribute.arguments.count ( ) == 1 && attribute.arguments [ 0 ].values.empty ( ) );
+
+					made.typed = true;
+					made.typed_tip = !attribute.arguments.empty ( ) ? attribute.arguments [ 0 ].name : stock::text ( );
+
+					if ( !plain || !declare_has_attribute ( one.attributes, "event" ) )
+						fail ( one.file, attribute.line, attribute.column, "lathe::typed stands on an event, with one text that says what typing it does, or on a field of a resource; not on ", made.name.get ( ), nullptr );
+
+					continue;
+
+				}
+
 				bool known_role = true;
 
 				if ( attribute.name == "component" )
@@ -174,7 +188,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 				if ( !known_role ) {
 
-					unknown ( one, attribute, struct_words, 9 );
+					unknown ( one, attribute, struct_words, 10 );
 
 					continue;
 
@@ -307,13 +321,22 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					known = known || attribute.name == word;
 
 				if ( !known )
-					unknown ( one, attribute, field_words, 9 );
+					unknown ( one, attribute, field_words, 10 );
 
 				if ( attribute.name == "was" && !attribute.arguments.empty ( ) )
 					field.was = attribute.arguments [ 0 ].name;
 
 				if ( attribute.name == "hidden" )
 					field.hidden = true;
+
+				if ( attribute.name == "typed" ) {
+
+					field.typed = attribute.arguments.empty ( ) && out.types [ index ].role == model_role::RESOURCE;
+
+					if ( !field.typed )
+						fail ( one.file, attribute.line, attribute.column, "lathe::typed stands alone on a field of a resource, not on ", member.name.get ( ), nullptr );
+
+				}
 
 				if ( attribute.name == "translated" ) {
 

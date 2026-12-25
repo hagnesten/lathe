@@ -216,6 +216,9 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 	record.was = stock::text ( info->was ? info->was : "" );
 	record.version = info->version;
 	record.upgrade = info->upgrade;
+	record.typed = info->typed != nullptr;
+	record.waits = record.typed;
+	record.typed_tip = stock::text ( info->typed ? info->typed : "" );
 
 	if ( record.role == world::type_role::TAG )
 		record.size = 0;
@@ -239,6 +242,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 		made.hidden = field.hidden;
 		made.unsaved = field.unsaved;
 		made.translated = field.translated;
+		made.typed = field.typed;
 		module_choices ( field.choices, made.names );
 		made.color = made.kind == world::field_kind::RECORD && made.record == host->in->types.vector4 && world::field_names_color ( field.name );
 		made.asset = made.kind == world::field_kind::TEXT || made.kind == world::field_kind::ASSET ? world::field_names_asset ( field.name ) : TYPES_ASSET_NONE;
@@ -271,6 +275,9 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 			kept.was = record.was;
 			kept.version = record.version;
 			kept.upgrade = record.upgrade;
+			kept.typed = record.typed;
+			kept.waits = record.waits;
+			kept.typed_tip = record.typed_tip;
 
 			for ( int32_t i = 0; i < kept.fields.count ( ); i++ ) {
 
@@ -282,6 +289,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 				kept.fields [ i ].hidden = record.fields [ i ].hidden;
 				kept.fields [ i ].unsaved = record.fields [ i ].unsaved;
 				kept.fields [ i ].translated = record.fields [ i ].translated;
+				kept.fields [ i ].typed = record.fields [ i ].typed;
 
 			}
 

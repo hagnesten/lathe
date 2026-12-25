@@ -36,6 +36,7 @@ namespace lathe {
 		bool hidden = false;
 		bool unsaved = false;
 		bool translated = false;
+		bool typed = false;
 
 	};
 
@@ -94,6 +95,7 @@ namespace lathe {
 		void ( *upgrade ) ( const older& from, void* now ) = nullptr;
 		type_told told = type_told::NOTHING;
 		int32_t of = -1;
+		const char* typed = nullptr;
 
 	};
 

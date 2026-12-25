@@ -1266,6 +1266,7 @@ SOURCES = \
 	src/play/trailing/trailing.cpp \
 	src/play/trimming/trimming.cpp \
 	src/play/tying/tying.cpp \
+	src/play/typing/typing.cpp \
 	src/play/valuing/valuing.cpp \
 	src/play/vehicle_lines/vehicle_lines.cpp \
 	src/play/vehicles/vehicles.cpp \
@@ -1605,6 +1606,7 @@ SOURCES = \
 	src/tests/coded_tests/coded_tests.cpp \
 	src/tests/collada_tests/collada_tests.cpp \
 	src/tests/collating_tests/collating_tests.cpp \
+	src/tests/commanding_tests/commanding_tests.cpp \
 	src/tests/compile_back_tests/compile_back_tests.cpp \
 	src/tests/compile_command_tests/compile_command_tests.cpp \
 	src/tests/compile_front_tests/compile_front_tests.cpp \
@@ -2222,6 +2224,7 @@ SOURCES = \
 	src/workshop/chopping/chopping.cpp \
 	src/workshop/coloring/coloring.cpp \
 	src/workshop/columning/columning.cpp \
+	src/workshop/commanding/commanding.cpp \
 	src/workshop/committing/committing.cpp \
 	src/workshop/comparing/comparing.cpp \
 	src/workshop/composing/composing.cpp \
@@ -3827,6 +3830,7 @@ HEADERS = \
 	src/play/trailing/trailing.h \
 	src/play/trimming/trimming.h \
 	src/play/tying/tying.h \
+	src/play/typing/typing.h \
 	src/play/valuing/valuing.h \
 	src/play/vehicle_lines/vehicle_lines.h \
 	src/play/vehicles/vehicles.h \
@@ -4182,6 +4186,7 @@ HEADERS = \
 	src/tests/coded_tests/coded_tests.h \
 	src/tests/collada_tests/collada_tests.h \
 	src/tests/collating_tests/collating_tests.h \
+	src/tests/commanding_tests/commanding_tests.h \
 	src/tests/compile_back_tests/compile_back_tests.h \
 	src/tests/compile_command_tests/compile_command_tests.h \
 	src/tests/compile_front_tests/compile_front_tests.h \
@@ -4801,6 +4806,7 @@ HEADERS = \
 	src/workshop/chopping/chopping.h \
 	src/workshop/coloring/coloring.h \
 	src/workshop/columning/columning.h \
+	src/workshop/commanding/commanding.h \
 	src/workshop/committing/committing.h \
 	src/workshop/comparing/comparing.h \
 	src/workshop/composing/composing.h \

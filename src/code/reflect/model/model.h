@@ -120,6 +120,7 @@ namespace code {
 		bool hidden = false;
 		bool unsaved = false;
 		bool translated = false;
+		bool typed = false;
 
 	};
 
@@ -144,6 +145,8 @@ namespace code {
 		stock::text upgrade_space;
 		model_told told = model_told::NOTHING;
 		int32_t of = MODEL_NONE;
+		bool typed = false;
+		stock::text typed_tip;
 		stock::list < model_field > fields;
 
 	};

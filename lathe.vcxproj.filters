@@ -4126,6 +4126,9 @@
     <Filter Include="src\play\tying">
       <UniqueIdentifier>{A8A306D1-3A98-5BD4-235B-D31CB08CD669}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\typing">
+      <UniqueIdentifier>{A02520BD-C13B-8B24-B471-494681A8DC8E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\valuing">
       <UniqueIdentifier>{68B1EF51-4C0A-89DF-2983-29BF23A08809}</UniqueIdentifier>
     </Filter>
@@ -5316,6 +5319,9 @@
     </Filter>
     <Filter Include="src\tests\collating_tests">
       <UniqueIdentifier>{1E0F5CDA-55AC-11F2-651E-4B905DF1237B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\commanding_tests">
+      <UniqueIdentifier>{9347C7CD-FC2D-FDF5-2339-DAFBDC753EE6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\compile_back_tests">
       <UniqueIdentifier>{4F57F1B9-809F-3F8C-13AE-351553F8323F}</UniqueIdentifier>
@@ -7188,6 +7194,9 @@
     </Filter>
     <Filter Include="src\workshop\columning">
       <UniqueIdentifier>{309AE076-BDA8-7B41-C53B-74A1D3EBCE35}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\commanding">
+      <UniqueIdentifier>{41D78A1A-D068-8DF8-E76E-40026F23D305}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\committing">
       <UniqueIdentifier>{43F63CEE-0B88-0D1D-C28C-BA118095E250}</UniqueIdentifier>
@@ -11817,6 +11826,9 @@
     <ClCompile Include="src\play\tying\tying.cpp">
       <Filter>src\play\tying</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\typing\typing.cpp">
+      <Filter>src\play\typing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\valuing\valuing.cpp">
       <Filter>src\play\valuing</Filter>
     </ClCompile>
@@ -12833,6 +12845,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\collating_tests\collating_tests.cpp">
       <Filter>src\tests\collating_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\commanding_tests\commanding_tests.cpp">
+      <Filter>src\tests\commanding_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\compile_back_tests\compile_back_tests.cpp">
       <Filter>src\tests\compile_back_tests</Filter>
@@ -14684,6 +14699,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\columning\columning.cpp">
       <Filter>src\workshop\columning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\commanding\commanding.cpp">
+      <Filter>src\workshop\commanding</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\committing\committing.cpp">
       <Filter>src\workshop\committing</Filter>
@@ -19457,6 +19475,9 @@
     <ClInclude Include="src\play\tying\tying.h">
       <Filter>src\play\tying</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\typing\typing.h">
+      <Filter>src\play\typing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\valuing\valuing.h">
       <Filter>src\play\valuing</Filter>
     </ClInclude>
@@ -20521,6 +20542,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\collating_tests\collating_tests.h">
       <Filter>src\tests\collating_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\commanding_tests\commanding_tests.h">
+      <Filter>src\tests\commanding_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\compile_back_tests\compile_back_tests.h">
       <Filter>src\tests\compile_back_tests</Filter>
@@ -22378,6 +22402,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\columning\columning.h">
       <Filter>src\workshop\columning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\commanding\commanding.h">
+      <Filter>src\workshop\commanding</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\committing\committing.h">
       <Filter>src\workshop\committing</Filter>

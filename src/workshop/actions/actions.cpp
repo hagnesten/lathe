@@ -1,6 +1,7 @@
 #include "workshop/actions/actions.h"
 #include "workshop/shipping/shipping.h"
 #include "workshop/logbook/logbook.h"
+#include "workshop/commanding/commanding.h"
 #include "workshop/playing/playing.h"
 #include "workshop/networking/networking.h"
 #include "workshop/gauging/gauging.h"
@@ -954,6 +955,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	actions_rows ( registry, rows );
 	playing_register ( registry );
 	logbook_register ( registry );
+	commanding_register ( registry );
 	networking_register ( registry );
 	reels_register ( registry );
 	hairs_register ( registry );
