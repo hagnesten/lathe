@@ -142,7 +142,7 @@ The view reads its folder and the tree again every 60 frames, so files made outs
 | `content_list [folder=path]` | Lists a folder inside the game's folder, the game's folder when left out: one line for each entry with its kind, its size in bytes and its name, separated by tabs. Needs an open project |
 | `content_show folder=path` | Shows a folder inside the game's folder in the Content view. Needs the editor's window |
 | `content_new path=module/rules/rules.h` | Makes a new file and the folders it needs. A scene and a header start with what they need, any other file starts empty |
-| `code_new kind=behavior name=guard [folder=foes]` | Makes a component, behavior, system, resource, event or module that builds as it is, in a folder of its own ([kinds](scripting.md#new-code)) |
+| `code_new kind=behavior name=guard [folder=foes]` | Makes a component, behavior, system, resource, event, module or the rules of a match that build as they are, in a folder of its own ([kinds](scripting.md#new-code)) |
 | `content_folder path=sounds` | Makes a new folder |
 | `content_rename path=art/hero.png name=knight.png` | Renames a file or folder. Files that name it, the open scene included, use the new name |
 | `content_duplicate path=art/hero.png` | Copies a file beside itself under a free name |

@@ -30,8 +30,38 @@ Right-click a folder in the Content view and pick **New code**, choose a kind an
 | `resource` | Values the whole game has once, such as a score |
 | `event` | Something that happened, sent by one system and read by others in the next phase that runs |
 | `module` | A folder with a namespace of its own: components in `parts/parts.h`, systems in `rules/rules.h` and `rules/rules.cpp` |
+| `match` | The rules of a match with rounds, sides, scores and coming back; see [below](#the-rules-of-a-match) |
 
 Each goes in a folder of its own name in the game's code folder, or in the folder that was clicked. Names have small letters, digits and `_`. Nothing is written over, and words that mean something in C++ are refused.
+
+## The rules of a match
+
+`lathe new match duel`, or **Match** in the New code bar, makes a module that keeps a match between any number of sides. It is ordinary game code: change it, or take out what the game does not need. In the scene it wants:
+
+| Component | On | Holds |
+| --- | --- | --- |
+| `duel::board` | One entity | `round_time`, `between_time`, `back_time` and `rounds_to_win`, and as it goes the `phase`, `round`, `time_left` and `winner` |
+| `duel::side` | An entity for each side | Its `number`, and its `points` in this round and `wins` in the match |
+| `duel::contender` | Every player | The `side` they play for, `knockouts`, `losses` and whether they are `alive` |
+| `duel::start_place` | An entity with a position for each place | The `side` that starts there |
+
+A match goes from `WARMUP` to `PLAYING` and `BETWEEN_ROUNDS`, and to `FINISHED` once a side has won `rounds_to_win` rounds. When a round begins everyone is alive and moved to a start place of their side.
+
+The game says who went down, from a system on the tick:
+
+```cpp
+void game::arrows_hit ( lathe::query < const arrow& > arrows, lathe::emit < duel::knocked_out > tell ) {
+
+	for ( auto [ arrow ] : arrows )
+		if ( arrow.struck.valid ( ) )
+			tell ( { arrow.struck, arrow.owner } );
+
+}
+```
+
+With `back_time` at 0 the fallen wait for the next round, and the last side standing wins. With a time in seconds they come back after it, and the side with the most points when the round's time is up wins. Equal points win nobody the round.
+
+Movement and weapons ask `contender.alive` before they act. Online, the rules run on the server, and `board`, `side` and `contender` are sent to every player when their entities have a [`net_entity`](networking.md). Start places are read from `position`, so a 2D game changes `duel_place` to `position_2d`.
 
 ## What it holds
 

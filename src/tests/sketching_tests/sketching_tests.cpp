@@ -16,29 +16,11 @@
 #include "workshop/starter/starter.h"
 #include "workshop/views/filing/filing.h"
 
-void tests::sketching_code_builds_and_runs ( check& report ) {
+bool tests::sketching_play ( check& report, const workshop::project& game, const stock::text& root, ship::ship_request& asked, const code::toolset& tools, const char* extra, ship::player_state& played ) {
 
-	const char* names [ SKETCHING_COUNT ] = { "health", "lift", "drift", "score", "landed", "squad" };
-	const char* extra = "@50 entity\n@50 position.value 0.0 0.0 0.0\n@50 game::lift.speed 2.0\n@50 game::health.amount 3.0\n@51 entity\n@51 position.value 0.0 0.0 0.0\n@51 squad::member.speed 3.0\n";
-	code::toolset tools;
-	ship::ship_request asked;
 	ship::ship_result made;
-	workshop::project game;
-	stock::list < stock::text > files;
 	stock::list < uint8_t > scene;
-	stock::text root;
-	stock::text path;
 	stock::text why;
-
-	if ( !driver_prepare ( "sketching_code_builds_and_runs", tools, asked.sdk, root ) )
-		return;
-
-	report.expect ( workshop::starter_make ( root, stock::text ( "Sketched" ), path, why ) && workshop::project_open ( path, game, why ), why.get ( ) );
-
-	for ( int32_t i = 0; i < SKETCHING_COUNT; i++ )
-		report.expect ( workshop::sketching_make ( game, workshop::sketching_rows [ i ], stock::text ( names [ i ] ), stock::text ( ), files, why ), why.get ( ) );
-
-	report.same ( files.count ( ), 10, "a behavior and a system are two files, a module three and the rest one" );
 
 	os::program_path ( asked.program );
 	asked.name = game.name;
@@ -59,24 +41,159 @@ void tests::sketching_code_builds_and_runs ( check& report ) {
 	said.add ( made.problem ).letter ( '\n' );
 	code::problems_write ( made.report, said );
 
-	if ( report.expect ( shipped, said.get ( ) ) ) {
+	if ( !report.expect ( shipped, said.get ( ) ) )
+		return false;
 
-		ship::player_state played;
+	report.same ( made.report.items.count ( ), 0, "all of it builds without a warning" );
 
-		report.same ( made.report.items.count ( ), 0, "all of it builds without a warning" );
+	return report.expect ( ship::player_open ( played, made.game, why ), why.get ( ) );
 
-		if ( report.expect ( ship::player_open ( played, made.game, why ), why.get ( ) ) ) {
+}
 
-			ship::player_ticks ( played, 60, nullptr );
-			report.close ( project_starter_place ( played, 50, 1 ), 2.0, 0.05, "the behavior runs the entity that has it" );
-			report.close ( project_starter_place ( played, 51, 1 ), 3.0, 0.05, "and so does the module" );
-			report.close ( project_starter_place ( played, 50, 0 ), 0.0, 0.001, "a new system changes nothing until it is given a speed" );
+void tests::sketching_code_builds_and_runs ( check& report ) {
 
-		}
+	const char* names [ SKETCHING_COUNT ] = { "health", "lift", "drift", "score", "landed", "squad", "duel" };
+	const char* extra = "@50 entity\n@50 position.value 0.0 0.0 0.0\n@50 game::lift.speed 2.0\n@50 game::health.amount 3.0\n@51 entity\n@51 position.value 0.0 0.0 0.0\n@51 squad::member.speed 3.0\n";
+	code::toolset tools;
+	ship::ship_request asked;
+	ship::player_state played;
+	workshop::project game;
+	stock::list < stock::text > files;
+	stock::text root;
+	stock::text path;
+	stock::text why;
+
+	if ( !driver_prepare ( "sketching_code_builds_and_runs", tools, asked.sdk, root ) )
+		return;
+
+	report.expect ( workshop::starter_make ( root, stock::text ( "Sketched" ), path, why ) && workshop::project_open ( path, game, why ), why.get ( ) );
+
+	for ( int32_t i = 0; i < SKETCHING_COUNT; i++ )
+		report.expect ( workshop::sketching_make ( game, workshop::sketching_rows [ i ], stock::text ( names [ i ] ), stock::text ( ), files, why ), why.get ( ) );
+
+	report.same ( files.count ( ), 13, "a behavior and a system are two files, a module and a match three and the rest one" );
+
+	if ( sketching_play ( report, game, root, asked, tools, extra, played ) ) {
+
+		ship::player_ticks ( played, 60, nullptr );
+		report.close ( project_starter_place ( played, 50, 1 ), 2.0, 0.05, "the behavior runs the entity that has it" );
+		report.close ( project_starter_place ( played, 51, 1 ), 3.0, 0.05, "and so does the module" );
+		report.close ( project_starter_place ( played, 50, 0 ), 0.0, 0.001, "a new system changes nothing until it is given a speed" );
 
 	}
 
 	os::folder_remove_tree ( root );
+
+}
+
+bool tests::sketching_match_open ( check& report, const char* test, const char* board, stock::text& root, ship::player_state& played ) {
+
+	const char* entities =
+		"@61 entity\n@61 duel::side.number 0\n"
+		"@62 entity\n@62 duel::side.number 1\n"
+		"@63 entity\n@63 position.value 0.0 0.0 0.0\n@63 duel::contender.side 0\n"
+		"@64 entity\n@64 position.value 0.0 0.0 0.0\n@64 duel::contender.side 1\n"
+		"@65 entity\n@65 position.value 10.0 0.0 0.0\n@65 duel::start_place.side 0\n"
+		"@66 entity\n@66 position.value -10.0 0.0 0.0\n@66 duel::start_place.side 1\n"
+		"@67 entity\n@67 position.value 0.0 0.0 0.0\n@67 game::probe.side 0\n";
+	const char* header =
+		"#pragma once\n"
+		"#include \"duel/parts/parts.h\"\n"
+		"namespace game {\n"
+		"struct [[lathe::component]] probe { int32_t side = 0; };\n"
+		"[[lathe::system ( tick )]] void probe_hit ( lathe::query < lathe::entity, const duel::contender&, lathe::position& > players, lathe::emit < duel::knocked_out > tell, const lathe::tick& now );\n"
+		"[[lathe::system ( tick, after ( probe_hit ) )]] void probe_read ( lathe::query < lathe::position&, const probe& > probes, lathe::query < const duel::board& > boards, lathe::query < const duel::side& > sides );\n"
+		"}\n";
+	const char* rules =
+		"#include \"probe/probe.h\"\n"
+		"void game::probe_hit ( lathe::query < lathe::entity, const duel::contender&, lathe::position& > players, lathe::emit < duel::knocked_out > tell, const lathe::tick& now ) {\n"
+		"duel::knocked_out told;\n"
+		"if ( now.number != 30 && now.number != 100 ) return;\n"
+		"for ( auto [ who, player, position ] : players ) { if ( player.side == 0 ) told.by = who; else { told.who = who; position.value.y = 5.0; } }\n"
+		"tell ( told );\n"
+		"}\n"
+		"void game::probe_read ( lathe::query < lathe::position&, const probe& > probes, lathe::query < const duel::board& > boards, lathe::query < const duel::side& > sides ) {\n"
+		"for ( auto [ position, own ] : probes ) {\n"
+		"for ( auto [ match ] : boards ) { position.value.x = match.round; position.value.z = match.phase; }\n"
+		"for ( auto [ team ] : sides ) if ( team.number == own.side ) position.value.y = team.wins;\n"
+		"}\n"
+		"}\n";
+	code::toolset tools;
+	ship::ship_request asked;
+	workshop::project game;
+	stock::list < stock::text > files;
+	stock::text path;
+	stock::text why;
+
+	if ( !driver_prepare ( test, tools, asked.sdk, root ) )
+		return false;
+
+	report.expect ( workshop::starter_make ( root, stock::text ( "Duel" ), path, why ) && workshop::project_open ( path, game, why ), why.get ( ) );
+	report.expect ( workshop::sketching_make ( game, *workshop::sketching_find ( stock::text ( "match" ) ), stock::text ( "duel" ), stock::text ( ), files, why ), why.get ( ) );
+
+	stock::text probe = stock::path_join ( workshop::project_path ( game, game.module ), "probe" );
+
+	os::folder_create ( probe );
+	build_write ( probe, "probe.h", header );
+	build_write ( probe, "probe.cpp", rules );
+
+	stock::text extra = stock::writer ( ).add ( board ).add ( entities ).take ( );
+
+	if ( sketching_play ( report, game, root, asked, tools, extra.get ( ), played ) )
+		return true;
+
+	os::folder_remove_tree ( root );
+
+	return false;
+
+}
+
+void tests::sketching_match_brings_players_back ( check& report ) {
+
+	const char* board = "@60 entity\n@60 duel::board.round_time 1.0\n@60 duel::board.between_time 0.5\n@60 duel::board.back_time 0.25\n@60 duel::board.time_left 0.25\n";
+	ship::player_state played;
+	stock::text root;
+
+	if ( !sketching_match_open ( report, "sketching_match_brings_players_back", board, root, played ) )
+		return;
+
+	ship::player_ticks ( played, 40, nullptr );
+	report.close ( project_starter_place ( played, 64, 1 ), 5.0, 0.001, "a fallen player waits" );
+	report.close ( project_starter_place ( played, 67, 2 ), 1.0, 0.001, "and the round goes on" );
+	ship::player_ticks ( played, 15, nullptr );
+	report.close ( project_starter_place ( played, 64, 1 ), 0.0, 0.001, "then is back at a start place" );
+	ship::player_ticks ( played, 30, nullptr );
+	report.close ( project_starter_place ( played, 67, 2 ), 2.0, 0.001, "the round ends when its time is up" );
+	report.close ( project_starter_place ( played, 67, 1 ), 1.0, 0.001, "and the side with the most points wins it" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::sketching_match_plays_its_rounds ( check& report ) {
+
+	const char* board = "@60 entity\n@60 duel::board.round_time 5.0\n@60 duel::board.between_time 0.5\n@60 duel::board.rounds_to_win 2\n@60 duel::board.time_left 0.25\n";
+	ship::player_state played;
+	stock::text root;
+
+	if ( sketching_match_open ( report, "sketching_match_plays_its_rounds", board, root, played ) ) {
+
+		ship::player_ticks ( played, 25, nullptr );
+		report.close ( project_starter_place ( played, 67, 0 ), 1.0, 0.001, "the first round begins after the warmup" );
+		report.close ( project_starter_place ( played, 63, 0 ), 10.0, 0.001, "the first side starts at its place" );
+		report.close ( project_starter_place ( played, 64, 0 ), -10.0, 0.001, "and the second at its own" );
+		ship::player_ticks ( played, 15, nullptr );
+		report.close ( project_starter_place ( played, 67, 1 ), 1.0, 0.001, "the side left standing wins the round" );
+		report.close ( project_starter_place ( played, 67, 2 ), 2.0, 0.001, "and there is a wait before the next" );
+		report.close ( project_starter_place ( played, 64, 1 ), 5.0, 0.001, "the fallen stay where they fell" );
+		ship::player_ticks ( played, 40, nullptr );
+		report.close ( project_starter_place ( played, 67, 0 ), 2.0, 0.001, "the second round begins" );
+		report.close ( project_starter_place ( played, 64, 1 ), 0.0, 0.001, "with everyone back at a start place" );
+		ship::player_ticks ( played, 40, nullptr );
+		report.close ( project_starter_place ( played, 67, 1 ), 2.0, 0.001, "a second win" );
+		report.close ( project_starter_place ( played, 67, 2 ), 3.0, 0.001, "ends the match" );
+		os::folder_remove_tree ( root );
+
+	}
 
 }
 
@@ -162,6 +279,8 @@ void tests::sketching_content_view_makes_code ( check& report ) {
 void tests::sketching_tests ( suite& into ) {
 
 	into.add ( "sketching_code_builds_and_runs", sketching_code_builds_and_runs );
+	into.add ( "sketching_match_plays_its_rounds", sketching_match_plays_its_rounds );
+	into.add ( "sketching_match_brings_players_back", sketching_match_brings_players_back );
 	into.add ( "sketching_refuses_bad_names_and_places", sketching_refuses_bad_names_and_places );
 	into.add ( "sketching_content_view_makes_code", sketching_content_view_makes_code );
 

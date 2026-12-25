@@ -6,10 +6,10 @@
 #include "workshop/actions/actions.h"
 #include "workshop/project/project.h"
 
-#define SKETCHING_KINDS "component behavior system resource event module"
+#define SKETCHING_KINDS "component behavior system resource event module match"
 #define SKETCHING_NAME_MOST 48
 #define SKETCHING_FILES 3
-#define SKETCHING_COUNT 6
+#define SKETCHING_COUNT 7
 #define SKETCHING_TAKEN " alignas alignof and asm auto bitand bitor bool break case catch char class compl concept const constexpr continue default delete do double else enum explicit export extern false final float for friend game goto if import inline int lathe long module mutable namespace new noexcept not nullptr operator or override private protected public register requires return short signed sizeof static struct switch template this throw true try typedef typeid typename union unsigned using virtual void volatile while xor "
 
 namespace workshop {
