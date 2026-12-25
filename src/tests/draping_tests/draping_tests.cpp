@@ -157,6 +157,34 @@ void tests::draping_hangs_from_what_holds_it ( check& report ) {
 
 }
 
+void tests::draping_hangs_level_when_solved_often ( check& report ) {
+
+	draping_bench bench;
+	world::world& game = bench.bodies.game;
+	lathe::cloth_3d how;
+	float least = 100.0f;
+	float most = -100.0f;
+
+	bodies_bench_start ( bench.bodies );
+	how.rate = 1920.0f;
+
+	world::entity sheet = draping_add ( game, { 0.0, 4.0, 0.0 }, how );
+
+	bodies_run ( bench.bodies, 1200 );
+
+	stock::list < stock::vector3 > points = draping_points ( game, sheet );
+
+	for ( int32_t i = 600; i < 625; i++ ) {
+
+		least = stock::min ( least, points [ i ].y );
+		most = stock::max ( most, points [ i ].y );
+
+	}
+
+	report.expect ( most - least < 0.0015f, stock::writer ( ).add ( "solved often, the lower edge hangs level to " ).fixed ( static_cast < double > ( most - least ) * 1000.0, 2 ).add ( " mm" ).get ( ) );
+
+}
+
 void tests::draping_follows_its_pins ( check& report ) {
 
 	draping_bench bench;
@@ -589,6 +617,7 @@ void tests::draping_is_made_by_an_action ( check& report ) {
 void tests::draping_tests ( suite& into ) {
 
 	into.add ( "draping_hangs_from_what_holds_it", draping_hangs_from_what_holds_it );
+	into.add ( "draping_hangs_level_when_solved_often", draping_hangs_level_when_solved_often );
 	into.add ( "draping_follows_its_pins", draping_follows_its_pins );
 	into.add ( "draping_flies_in_the_wind", draping_flies_in_the_wind );
 	into.add ( "draping_sinks_slowly_and_is_lifted", draping_sinks_slowly_and_is_lifted );

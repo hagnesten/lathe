@@ -259,7 +259,7 @@ A `cloth_3d` turns its entity into cloth: a flat sheet, or a model cut from the 
 | `damping` | 0.2 | the share of its speed it loses each second besides the air |
 | `air` | 1.2 | the density of the air around it; 0 for none, and then no wind |
 | `thickness`, `friction` | 0.01, 0.4 | how far it stays from what it touches, and how it rubs on it |
-| `rate` | 480 | how many times a second it is solved |
+| `rate` | 480 | how many times a second it is solved. A large sheet that hangs still can have a lower corner 1 to 2 cm too high at 480; at 1920 its edge is level to a millimeter |
 | `layer`, `collide` | 0, on | what it touches |
 | `folds` | off | keeps its own layers apart, for cloth that falls on itself |
 | `steps` | none | what is done to [its parts](#parts-of-cloth-and-soft-bodies) |

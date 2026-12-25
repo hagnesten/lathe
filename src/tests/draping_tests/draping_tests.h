@@ -40,6 +40,8 @@ namespace tests {
 
 	void draping_hangs_from_what_holds_it ( check& report );
 
+	void draping_hangs_level_when_solved_often ( check& report );
+
 	void draping_follows_its_pins ( check& report );
 
 	void draping_flies_in_the_wind ( check& report );
