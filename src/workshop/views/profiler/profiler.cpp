@@ -722,6 +722,17 @@ void workshop::views_profiler_timeline_draw ( void* given, graphics::canvas& pai
 	graphics::canvas_clip_pop ( paint );
 	graphics::canvas_rectangle ( paint, x + PROFILER_GUTTER - 1.0f, box.lanes_top, 1.0f, y + height - box.lanes_top, border );
 
+	float seen = y + height - box.lanes_top;
+	float hidden = box.content - seen;
+
+	if ( hidden <= 0.5f || seen <= 0.0f )
+		return;
+
+	float length = 0.0f;
+	float start = gui::paint_bar_place ( seen, box.content, hidden, state.lanes_scroll, length );
+
+	graphics::canvas_rounded ( paint, x + width - SCROLLER_BAR - 1.0f, box.lanes_top + start, SCROLLER_BAR, length, SCROLLER_BAR * 0.5f, border );
+
 }
 
 void workshop::views_profiler_lane ( const shell& made, const tools::profile_frame& frame, const profiler_box& box, const profiler_lane_box& lane, graphics::canvas& paint ) {

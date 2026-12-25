@@ -50,13 +50,21 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	bool sideways = one.axis == node_axis::ROW;
 	float whole = sideways ? one.width : one.height;
-	float length = stock::max ( SCROLLER_BAR * 6.0f, stock::round ( whole * ( one.content - hidden ) / one.content ) );
-	float start = stock::round ( ( whole - length ) * ( one.scroll / hidden ) );
+	float length = 0.0f;
+	float start = paint_bar_place ( whole, one.content, hidden, one.scroll, length );
 
 	if ( sideways )
 		graphics::canvas_rounded ( paint, one.x + start, one.y + one.height - SCROLLER_BAR - 1.0f, length, SCROLLER_BAR, SCROLLER_BAR * 0.5f, style_color ( look, tone::BORDER ) );
 	else
 		graphics::canvas_rounded ( paint, one.x + one.width - SCROLLER_BAR - 1.0f, one.y + start, SCROLLER_BAR, length, SCROLLER_BAR * 0.5f, style_color ( look, tone::BORDER ) );
+
+}
+
+float gui::paint_bar_place ( float whole, float content, float hidden, float scroll, float& length ) {
+
+	length = stock::max ( SCROLLER_BAR * 6.0f, stock::round ( whole * ( content - hidden ) / content ) );
+
+	return stock::round ( ( whole - length ) * ( scroll / hidden ) );
 
 }
 

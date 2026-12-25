@@ -4,7 +4,7 @@ Where each frame's time and memory go: every thread's markers, the graphics card
 
 ## The Profiler view
 
-![The Profile workspace: the game playing above, the Profiler below with its frame chart, the picked frame's timeline of the main thread, graphics card, loading, memory and network lanes, and the marker table](../media/profiler.png)
+![The Profile workspace: the game playing above, the Profiler below with its frame chart, the picked frame's timeline with a lane for each thread, and the marker table](../media/profiler.png)
 
 The Profiler is a tab view like the others. `workspace_use name=Profile` arranges the game and scene views over the Profiler and the Console, with the hierarchy and inspector at the sides; `view_show view=profiler` opens it beside the Console in any workspace.
 
@@ -15,7 +15,9 @@ The Profiler is a tab view like the others. `workspace_use name=Profile` arrange
 | Timeline | The picked frame. A ruler in milliseconds or microseconds over a lane for each thread that marked anything, the main thread first, its markers nested in rows; then the graphics card's passes on its own clock, the files loaded by any thread, the memory of each tag as a strip sized by bytes, the sound, with the voices heard and silent and a level bar for each bus of the mixer, and the network. The wheel zooms around the pointer and a drag pans, both through `profiler_view`; a double click fits the whole frame; Shift and the wheel, or the wheel over the lane names, scrolls the lanes. A click on a marker or pass picks it: its name, length, self time, start and thread show in the bar, and every marker of the same name is outlined |
 | Marker table | Each marker name in the picked frame with its kind, calls, self time and total time, the kind's color beside it. A click on Marker, Calls, Self or Total sorts by it with `profiler_sort`, and a second click turns the order around; a click on a row outlines that marker in the timeline |
 
-The picture above is `lathe new games Sandbox`, then `lathe --editor --project games/Sandbox/project/Sandbox.lathe --play-ticks 60 --workspace Profile --profile 120 --shot docs/media/profiler.png --size 1920x1080 --reference`. `--profile N` plays the game for N frames before the shot with the profiler keeping all of them, each frame built, painted and drawn as in the editor's window on the graphics card, or on the reference renderer when there is no Vulkan device, and then picks a recent frame; the shot itself is drawn by the reference renderer.
+When lanes are out of sight, a thin bar at the right edge of the timeline shows how far it is scrolled.
+
+For a shot of the editor, `--profile N` plays the game for N frames before the shot with the profiler keeping all of them, each frame built, painted and drawn as in the editor's window on the graphics card, or on the reference renderer when there is no Vulkan device, and then picks a recent frame; the shot itself is drawn by the reference renderer.
 
 ## Recording
 
