@@ -108,7 +108,19 @@ bool models::usd_write ( const model& from, usd_file kind, const stock::text& fo
 	usd_write_groups ( to );
 
 	for ( usd_rig& rig : to.rigs )
-		usd_write_motion ( to, rig );
+		usd_write_motion ( to, rig, false );
+
+	for ( int32_t i = 0; motion.empty ( ) && i < from.clips.count ( ); i++ ) {
+
+		if ( i == clip )
+			continue;
+
+		to.clip = &from.clips [ i ];
+
+		for ( usd_rig& rig : to.rigs )
+			usd_write_motion ( to, rig, true );
+
+	}
 
 	if ( kind == usd_file::LETTERS ) {
 
@@ -1041,7 +1053,7 @@ void models::usd_joint_at ( const usd_writing& to, const usd_rig& rig, int32_t s
 
 }
 
-void models::usd_write_motion ( usd_writing& to, usd_rig& rig ) {
+void models::usd_write_motion ( usd_writing& to, usd_rig& rig, bool spare ) {
 
 	const char* const binding [ 1 ] = { "SkelBindingAPI" };
 	const model& from = *to.plan.from;
@@ -1069,12 +1081,23 @@ void models::usd_write_motion ( usd_writing& to, usd_rig& rig ) {
 
 	}
 
-	if ( moved.empty ( ) && rig.shape_names.empty ( ) )
+	bool shaped = false;
+
+	for ( int32_t i = 0; to.clip && i < to.clip->channels.count ( ); i++ )
+		shaped = shaped || ( to.clip->channels [ i ].path == MODEL_WEIGHTS && rig.shape_nodes.find ( to.clip->channels [ i ].node ) >= 0 );
+
+	if ( moved.empty ( ) && ( spare ? !shaped : rig.shape_names.empty ( ) ) )
 		return;
 
 	place = usd_prim ( to, to.root, to.clip && !to.clip->name.empty ( ) ? to.clip->name : stock::text ( "Motion" ), "Motion", "SkelAnimation" );
-	usd_put_items ( to, rig.place, "apiSchemas", binding, 1 );
-	usd_link_one ( to, rig.place, "rel", "skel:animationSource", place );
+
+	if ( !spare ) {
+
+		usd_put_items ( to, rig.place, "apiSchemas", binding, 1 );
+		usd_link_one ( to, rig.place, "rel", "skel:animationSource", place );
+
+	}
+
 	usd_times_settle ( times );
 
 	for ( float time : times )
@@ -1101,7 +1124,7 @@ void models::usd_write_motion ( usd_writing& to, usd_rig& rig ) {
 
 	}
 
-	if ( rig.shape_names.empty ( ) )
+	if ( rig.shape_names.empty ( ) || ( spare && !shaped ) )
 		return;
 
 	shapes.words = rig.shape_names;

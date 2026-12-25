@@ -5,6 +5,7 @@
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
 
 void models::motion_stretch ( motion_span& span, const stock::list < double >& times ) {
 
@@ -182,9 +183,7 @@ void models::motion_joint_times ( const usd_scene& in, int32_t source, stock::li
 
 }
 
-bool models::motion_joints ( usd_scene& in, const scene_placed& placed, const motion_span& span, const model& made, model_clip& clip, stock::text& why ) {
-
-	int32_t source = placed.first_joint >= 0 ? motion_source ( in, placed.prim ) : -1;
+bool models::motion_joints ( usd_scene& in, const scene_placed& placed, int32_t source, const motion_span& span, const model& made, model_clip& clip, stock::text& why ) {
 	stock::list < double > times;
 	stock::list < stock::list < model_channel > > channels;
 	stock::list < int32_t > node_of;
@@ -269,10 +268,7 @@ bool models::motion_joints ( usd_scene& in, const scene_placed& placed, const mo
 
 }
 
-bool models::motion_shapes ( usd_scene& in, const scene_placed& placed, const motion_span& span, model& made, model_clip& clip, stock::text& why ) {
-
-	const scene_placed* skeleton = placed.shapes > 0 ? shapes_skeleton ( in, placed.prim ) : nullptr;
-	int32_t source = skeleton ? motion_source ( in, skeleton->prim ) : -1;
+bool models::motion_shapes ( usd_scene& in, const scene_placed& placed, int32_t source, bool rests, const motion_span& span, model& made, model_clip& clip, stock::text& why ) {
 	stock::list < double > times;
 	stock::list < int32_t > place_of;
 	usd_value names;
@@ -291,7 +287,7 @@ bool models::motion_shapes ( usd_scene& in, const scene_placed& placed, const mo
 	for ( const stock::text& name : names.words )
 		place_of.push ( moved.words.find ( name ) );
 
-	for ( int32_t i = 0; i < placed.shapes; i++ )
+	for ( int32_t i = 0; rests && i < placed.shapes; i++ )
 		if ( place_of [ i ] >= 0 && place_of [ i ] < rest.numbers.count ( ) )
 			made.nodes [ placed.node ].weights [ i ] = stock::clamp ( fixture_real ( rest.numbers [ place_of [ i ] ], 0.0f ), -10.0f, 10.0f );
 
@@ -327,10 +323,155 @@ bool models::motion_shapes ( usd_scene& in, const scene_placed& placed, const mo
 
 }
 
+int32_t models::motion_nearness ( const stock::text& a, const stock::text& b ) {
+
+	int32_t shared = 0;
+
+	for ( int32_t i = 0; i < a.size ( ) && i < b.size ( ) && a [ i ] == b [ i ]; i++ )
+		shared += a [ i ] == '/' ? 1 : 0;
+
+	return shared;
+
+}
+
+void models::motion_wearers ( const usd_scene& in, int32_t source, stock::list < int32_t >& out ) {
+
+	const stage_prim& from = in.from.prims [ source ];
+	usd_value moved;
+	usd_value shapes;
+	int32_t nearest = -1;
+
+	out.clear ( );
+	stage_rest ( in.from, from, stock::text ( "joints" ), moved );
+	stage_rest ( in.from, from, stock::text ( "blendShapes" ), shapes );
+
+	if ( moved.words.empty ( ) && shapes.words.empty ( ) )
+		return;
+
+	for ( int32_t i = 0; i < in.placed.count ( ); i++ ) {
+
+		const scene_placed& one = in.placed [ i ];
+		usd_value listed;
+		bool fits = one.first_joint >= 0 && stage_rest ( in.from, in.from.prims [ one.prim ], stock::text ( "joints" ), listed );
+
+		for ( int32_t k = 0; fits && k < moved.words.count ( ); k++ )
+			fits = listed.words.find ( moved.words [ k ] ) >= 0;
+
+		if ( !fits )
+			continue;
+
+		int32_t near = motion_nearness ( from.path, in.from.prims [ one.prim ].path );
+
+		if ( near > nearest ) {
+
+			nearest = near;
+			out.clear ( );
+
+		}
+
+		if ( near == nearest )
+			out.push ( i );
+
+	}
+
+}
+
+bool models::motion_spares ( usd_scene& in, const stock::list < int32_t >& bound, model& out, stock::text& why ) {
+
+	stock::list < stock::text > names;
+	stock::list < stock::list < int32_t > > sources;
+
+	for ( int32_t i = 0; i < in.from.prims.count ( ); i++ ) {
+
+		const stage_prim& prim = in.from.prims [ i ];
+
+		if ( !( prim.type == "SkelAnimation" ) || prim.pattern || !prim.defined || bound.find ( i ) >= 0 )
+			continue;
+
+		stock::text name = scene_name ( in, prim );
+		int32_t at = names.find ( name );
+
+		if ( at < 0 ) {
+
+			at = names.count ( );
+			names.push ( name );
+			sources.push ( stock::list < int32_t > ( ) );
+
+		}
+
+		sources [ at ].push ( i );
+
+	}
+
+	for ( int32_t i = 0; i < names.count ( ); i++ ) {
+
+		motion_span span;
+		model_clip clip;
+
+		for ( int32_t source : sources [ i ] ) {
+
+			stock::list < double > times;
+
+			motion_joint_times ( in, source, times );
+			stage_times ( in.from, in.from.prims [ source ], stock::text ( "blendShapeWeights" ), times );
+			motion_stretch ( span, times );
+
+		}
+
+		if ( !( span.end > span.start ) )
+			continue;
+
+		for ( int32_t source : sources [ i ] ) {
+
+			stock::list < int32_t > wearers;
+
+			if ( !stage_work ( in.from, in.placed.count ( ) * 64ll, why ) )
+				return false;
+
+			motion_wearers ( in, source, wearers );
+
+			for ( int32_t one : wearers )
+				if ( !motion_joints ( in, in.placed [ one ], source, span, out, clip, why ) )
+					return false;
+
+			for ( const scene_placed& one : in.placed ) {
+
+				const scene_placed* skeleton = one.shapes > 0 ? shapes_skeleton ( in, one.prim ) : nullptr;
+				bool worn = false;
+
+				for ( int32_t k = 0; skeleton && k < wearers.count ( ); k++ )
+					worn = worn || skeleton->prim == in.placed [ wearers [ k ] ].prim;
+
+				if ( worn && !motion_shapes ( in, one, source, false, span, out, clip, why ) )
+					return false;
+
+			}
+
+		}
+
+		clip.name = names [ i ];
+		clip.length = fixture_real ( ( span.end - span.start ) / in.rate, 0.0f );
+
+		for ( const model_clip& other : out.clips )
+			if ( other.name == names [ i ] )
+				clip.name = stock::writer ( ).add ( names [ i ] ).add ( " 2" ).take ( );
+
+		if ( clip.length > 0.0f && !clip.channels.empty ( ) )
+			out.clips.push ( stock::move ( clip ) );
+
+	}
+
+	return true;
+
+}
+
 bool models::motion_clips ( usd_scene& in, model& out, stock::text& why ) {
 
 	motion_span span;
 	model_clip clip;
+	stock::list < int32_t > bound;
+	stock::text named;
+	bool several = false;
 
 	for ( const scene_placed& one : in.placed ) {
 
@@ -339,9 +480,16 @@ bool models::motion_clips ( usd_scene& in, model& out, stock::text& why ) {
 
 		motion_node_times ( in, in.from.prims [ one.prim ], times );
 		motion_stretch ( span, times );
+		several = several || !times.empty ( );
 
 		if ( source < 0 )
 			continue;
+
+		stock::text name = scene_name ( in, in.from.prims [ source ] );
+
+		several = several || ( !named.empty ( ) && !( named == name ) );
+		named = name;
+		bound.push ( source );
 
 		motion_joint_times ( in, source, times );
 		stage_times ( in.from, in.from.prims [ source ], stock::text ( "blendShapeWeights" ), times );
@@ -353,20 +501,22 @@ bool models::motion_clips ( usd_scene& in, model& out, stock::text& why ) {
 
 	for ( const scene_placed& one : in.placed ) {
 
-		if ( moves && ( !motion_node ( in, one, span, out, clip, why ) || !motion_joints ( in, one, span, out, clip, why ) ) )
+		const scene_placed* skeleton = one.shapes > 0 ? shapes_skeleton ( in, one.prim ) : nullptr;
+
+		if ( moves && ( !motion_node ( in, one, span, out, clip, why ) || !motion_joints ( in, one, one.first_joint >= 0 ? motion_source ( in, one.prim ) : -1, span, out, clip, why ) ) )
 			return false;
 
-		if ( !motion_shapes ( in, one, span, out, clip, why ) )
+		if ( !motion_shapes ( in, one, skeleton ? motion_source ( in, skeleton->prim ) : -1, true, span, out, clip, why ) )
 			return false;
 
 	}
 
-	clip.name = stock::text ( "Motion" );
+	clip.name = several || named.empty ( ) ? stock::text ( "Motion" ) : named;
 	clip.length = fixture_real ( ( span.end - span.start ) / in.rate, 0.0f );
 
 	if ( moves && clip.length > 0.0f && !clip.channels.empty ( ) )
 		out.clips.push ( stock::move ( clip ) );
 
-	return true;
+	return motion_spares ( in, bound, out, why );
 
 }

@@ -25,7 +25,7 @@ void workshop::exporting_register ( action_registry& registry ) {
 				{ .name = "path", .tip = "A model in the game's folder, relative to it", .required = true },
 				{ .name = "to", .tip = "The .glb, .gltf, .fbx, .usda, .usdc or .usdz file to write, relative to the game's folder; none for a new file beside the model", .fallback = "" },
 				{ .name = "as", .tip = "The kind of new file to write beside the model: glb, gltf, fbx, usda, usdc or usdz", .fallback = "glb" },
-				{ .name = "motion", .tip = "The motion a USD file carries, since it holds one; none for the first", .fallback = "" },
+				{ .name = "motion", .tip = "The only motion a USD file is to carry; none for all of them, the first as its timeline", .fallback = "" },
 				{ .name = "replace", .kind = argument_kind::TRUTH, .tip = "Whether to write over a file that is there", .fallback = "false" }
 			}
 		}
@@ -123,8 +123,10 @@ bool workshop::exporting_model ( action_context& at, const action_values& given,
 	out.value = to;
 	said.add ( "wrote " ).add ( to ).add ( ", " ).number ( shape.vertices.count ( ) ).add ( " points in " ).number ( shape.parts.count ( ) ).add ( shape.parts.count ( ) == 1 ? " part" : " parts" );
 
-	if ( usd && shape.clips.count ( ) > 1 )
-		said.add ( "; a USD file holds one motion, so " ).number ( shape.clips.count ( ) - 1 ).add ( " of " ).number ( shape.clips.count ( ) ).add ( " are left out, and motion= picks which one goes in" );
+	if ( usd && shape.clips.count ( ) > 1 && *given.get ( "motion" ) )
+		said.add ( "; it holds the motion you named, and " ).number ( shape.clips.count ( ) - 1 ).add ( " of " ).number ( shape.clips.count ( ) ).add ( " are left out" );
+	else if ( usd && shape.clips.count ( ) > 1 )
+		said.add ( "; it holds all " ).number ( shape.clips.count ( ) ).add ( " motions for bones and shapes, but other nodes move only in the first" );
 
 	out.message = said.take ( );
 

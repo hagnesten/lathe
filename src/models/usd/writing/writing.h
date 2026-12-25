@@ -126,7 +126,7 @@ namespace models {
 
 	void usd_joint_at ( const usd_writing& to, const usd_rig& rig, int32_t slot, const float* time, stock::transform& out );
 
-	void usd_write_motion ( usd_writing& to, usd_rig& rig );
+	void usd_write_motion ( usd_writing& to, usd_rig& rig, bool spare );
 
 	void usd_joint_times ( const usd_writing& to, int32_t node, stock::list < float >& out );
 

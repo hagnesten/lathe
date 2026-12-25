@@ -34,9 +34,15 @@ namespace models {
 
 	void motion_joint_times ( const usd_scene& in, int32_t source, stock::list < double >& out );
 
-	bool motion_joints ( usd_scene& in, const scene_placed& placed, const motion_span& span, const model& made, model_clip& clip, stock::text& why );
+	bool motion_joints ( usd_scene& in, const scene_placed& placed, int32_t source, const motion_span& span, const model& made, model_clip& clip, stock::text& why );
 
-	bool motion_shapes ( usd_scene& in, const scene_placed& placed, const motion_span& span, model& made, model_clip& clip, stock::text& why );
+	bool motion_shapes ( usd_scene& in, const scene_placed& placed, int32_t source, bool rests, const motion_span& span, model& made, model_clip& clip, stock::text& why );
+
+	int32_t motion_nearness ( const stock::text& a, const stock::text& b );
+
+	void motion_wearers ( const usd_scene& in, int32_t source, stock::list < int32_t >& out );
+
+	bool motion_spares ( usd_scene& in, const stock::list < int32_t >& bound, model& out, stock::text& why );
 
 	bool motion_clips ( usd_scene& in, model& out, stock::text& why );
 
