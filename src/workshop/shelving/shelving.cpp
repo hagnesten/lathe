@@ -458,6 +458,7 @@ bool workshop::shelving_restore_scene ( document& doc, const stock::list < compa
 		journal_op op;
 
 		op.id = kept.id;
+		op.scene = doc.scene;
 		op.after = stock::writer ( ).letter ( '@' ).natural ( kept.id ).add ( " entity\n" ).take ( );
 
 		if ( !shelving_push ( doc, op ) )
@@ -499,6 +500,7 @@ bool workshop::shelving_restore_scene ( document& doc, const stock::list < compa
 		journal_op op;
 
 		op.id = id;
+		op.scene = doc.scene;
 		op.before = journal_capture ( in, journal_entity ( doc, id ), TYPES_NONE );
 
 		if ( !shelving_push ( doc, op ) )

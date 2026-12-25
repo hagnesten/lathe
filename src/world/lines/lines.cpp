@@ -46,6 +46,27 @@ uint32_t world::scene_of ( const world& in, entity one ) {
 
 }
 
+bool world::scene_within ( const world& in, entity one, uint32_t scene ) {
+
+	uint32_t home = scene_of ( in, one );
+
+	return scene == SCENE_EVERY ? home != SCENE_NONE : home == scene;
+
+}
+
+bool world::scene_rehome ( world& in, entity one, uint32_t scene ) {
+
+	own_scene_entry entry;
+
+	if ( !cells_read ( in, one, in.types.scene_entry, entry ) )
+		return false;
+
+	entry.scene = scene;
+
+	return cells_put ( in, one, in.types.scene_entry, entry );
+
+}
+
 int32_t world::scene_order ( const world& in, entity one ) {
 
 	own_scene_entry entry;

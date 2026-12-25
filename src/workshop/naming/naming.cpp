@@ -10,7 +10,7 @@ uint64_t workshop::naming_find ( const world::world& in, uint32_t scene, const c
 
 		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-		if ( one.valid ( ) && world::scene_of ( in, one ) == scene && naming_title ( in, one ) == name )
+		if ( one.valid ( ) && world::scene_within ( in, one, scene ) && naming_title ( in, one ) == name )
 			return world::scene_key ( in, one );
 
 	}

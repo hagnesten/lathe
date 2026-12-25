@@ -1984,6 +1984,7 @@ SOURCES = \
 	src/tests/scaling_tests/scaling_tests.cpp \
 	src/tests/scene_tests/scene_tests.cpp \
 	src/tests/scenes_tests/scenes_tests.cpp \
+	src/tests/scening_tests/scening_tests.cpp \
 	src/tests/schedule_tests/schedule_tests.cpp \
 	src/tests/score_tests/score_tests.cpp \
 	src/tests/screen_reader_tests/screen_reader_tests.cpp \
@@ -2331,6 +2332,7 @@ SOURCES = \
 	src/workshop/roving/roving.cpp \
 	src/workshop/rows/rows.cpp \
 	src/workshop/ruling/ruling.cpp \
+	src/workshop/scening/scening.cpp \
 	src/workshop/scripting/scripting.cpp \
 	src/workshop/selecting/selecting.cpp \
 	src/workshop/sensing/sensing.cpp \
@@ -2457,6 +2459,7 @@ SOURCES = \
 	src/workshop/views/roving/roving.cpp \
 	src/workshop/views/rows/rows.cpp \
 	src/workshop/views/scene/scene.cpp \
+	src/workshop/views/scening/scening.cpp \
 	src/workshop/views/settings/settings.cpp \
 	src/workshop/views/sharing/sharing.cpp \
 	src/workshop/views/ship/ship.cpp \
@@ -4548,6 +4551,7 @@ HEADERS = \
 	src/tests/scaling_tests/scaling_tests.h \
 	src/tests/scene_tests/scene_tests.h \
 	src/tests/scenes_tests/scenes_tests.h \
+	src/tests/scening_tests/scening_tests.h \
 	src/tests/schedule_tests/schedule_tests.h \
 	src/tests/score_tests/score_tests.h \
 	src/tests/screen_reader_tests/screen_reader_tests.h \
@@ -4897,6 +4901,7 @@ HEADERS = \
 	src/workshop/roving/roving.h \
 	src/workshop/rows/rows.h \
 	src/workshop/ruling/ruling.h \
+	src/workshop/scening/scening.h \
 	src/workshop/scripting/scripting.h \
 	src/workshop/selecting/selecting.h \
 	src/workshop/sensing/sensing.h \
@@ -5023,6 +5028,7 @@ HEADERS = \
 	src/workshop/views/roving/roving.h \
 	src/workshop/views/rows/rows.h \
 	src/workshop/views/scene/scene.h \
+	src/workshop/views/scening/scening.h \
 	src/workshop/views/settings/settings.h \
 	src/workshop/views/sharing/sharing.h \
 	src/workshop/views/ship/ship.h \

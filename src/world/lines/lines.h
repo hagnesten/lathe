@@ -12,6 +12,7 @@
 #define SCENE_VERSION 1
 #define SCENE_ORDER_MOST 1000000000
 #define SCENE_NONE 0u
+#define SCENE_EVERY 0xffffffffu
 #define SCENE_TOKENS_MOST 0x7fffffff
 #define SCENE_UNLISTED -1
 #define SCENE_MARK_HELD 1
@@ -84,6 +85,10 @@ namespace world {
 	uint64_t scene_key ( const world& in, entity one );
 
 	uint32_t scene_of ( const world& in, entity one );
+
+	bool scene_within ( const world& in, entity one, uint32_t scene );
+
+	bool scene_rehome ( world& in, entity one, uint32_t scene );
 
 	int32_t scene_order ( const world& in, entity one );
 

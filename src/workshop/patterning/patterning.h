@@ -26,6 +26,7 @@ namespace workshop {
 	struct pattern_snapshot {
 
 		stock::list < uint64_t > ids;
+		stock::list < uint32_t > scenes;
 		stock::list < stock::text > texts;
 
 	};

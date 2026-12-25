@@ -430,10 +430,22 @@ namespace workshop {
 
 	};
 
+	struct scene_menu {
+
+		bool open = false;
+		bool shown = false;
+		float x = 0.0f;
+		float y = 0.0f;
+		uint32_t scene = 0;
+
+	};
+
 	struct hierarchy_view {
 
 		stock::text search;
 		stock::list < uint64_t > folded;
+		stock::list < uint32_t > scenes_folded;
+		scene_menu scenes;
 		stock::list < stock::text > columns;
 		uint64_t renaming = 0;
 		bool rename_focus = false;

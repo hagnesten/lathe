@@ -944,6 +944,25 @@ File > New scene, or Ctrl+N, shows the New scene panel over the editor (`src/wor
 | `scene_templates` | Lists the templates, one a line as name, a tab and what it holds; it runs with nothing open, listing only the built-in ones |
 | `scene_new_pick` | Shows the panel, as File > New scene |
 
+### Several scenes at once
+
+![Two scenes open together: the Hierarchy shows a header for plaza.scene and one for evening-lights.scene, which is active, and a lantern of the second is selected in the scene view](../media/several-scenes.png)
+
+A level can be split into several scenes, such as one for the town and one for its lights, and edited as a whole. Right-click a `.scene` file in the Content view and pick "Open beside this scene". The Hierarchy then shows a header for each open scene with its entities under it (`src/workshop/views/scening`). Click a header to fold it.
+
+One scene is active, and new entities and placed patterns go into it; an entity made under a parent goes into the parent's scene. Right-click a header to make its scene active or to close it. Undo and redo run through all open scenes in the order the steps were made.
+
+Each scene saves to its own file, and only when something in it changed. A scene that was changed outside while it was open beside another is never written over: saving stops and says so. Closing a scene saves it and takes its steps out of the undo history.
+
+Scenes have to open on their own, so an entity cannot be moved under a parent in another scene, and a field cannot be set to an entity of another scene. Playing runs every open scene together. Shipping, templates, saved versions and shared editing use the main scene, the one that was opened first. Opening another scene in its place closes the ones beside it.
+
+| Action | Does |
+| --- | --- |
+| `scene_beside_open path=...` | Opens a scene beside the open one |
+| `scene_beside_close path=...` | Saves a scene that is open beside the main one and closes it |
+| `scene_active path=...` | Makes an open scene the one new entities go into |
+| `scene_beside_list` | Lists the open scenes, the main one first, one a line as path, `main` or `beside`, `active` and `changed` |
+
 These need the editor's window; the recent ones also need its recent file. The editor window remembers each project it opens in `recent.lines` in Lathe's settings folder: the newest 30 and every pinned one, with when each was opened:
 
 ```

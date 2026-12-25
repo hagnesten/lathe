@@ -71,7 +71,7 @@ bool workshop::tagging_drop ( action_context& at, const action_values& given, ac
 	project changed;
 	stock::text name ( given.get ( "name" ) );
 	int32_t type = world::tags_find ( at.doc->in->types, name );
-	int32_t used = type == TYPES_NONE ? 0 : layering_count ( *at.doc->in, at.doc->scene, type );
+	int32_t used = type == TYPES_NONE ? 0 : layering_count ( *at.doc->in, journal_span ( *at.doc ), type );
 
 	if ( used > 0 ) {
 

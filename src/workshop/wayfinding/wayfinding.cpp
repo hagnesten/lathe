@@ -89,7 +89,7 @@ bool workshop::wayfinding_bake ( action_context& at, const action_values& given,
 
 	} else {
 
-		wayfinding_meshes ( in, at.doc->scene, meshes );
+		wayfinding_meshes ( in, journal_span ( *at.doc ), meshes );
 
 	}
 
@@ -159,7 +159,7 @@ void workshop::wayfinding_meshes ( const world::world& in, uint32_t scene, stock
 
 		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-		if ( one.valid ( ) && world::world_has ( in, one, in.types.nav_mesh_3d ) && world::scene_of ( in, one ) == scene )
+		if ( one.valid ( ) && world::world_has ( in, one, in.types.nav_mesh_3d ) && world::scene_within ( in, one, scene ) )
 			out.push ( one );
 
 	}

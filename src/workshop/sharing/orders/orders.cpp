@@ -50,6 +50,14 @@ bool workshop::orders_ready ( action_context& at, share_opening& how, action_res
 
 	}
 
+	if ( !at.doc->beside.empty ( ) ) {
+
+		out.message = stock::text ( "close the scenes open beside this one first; a scene is shared on its own" );
+
+		return false;
+
+	}
+
 	stock::text root = browsing_root ( *at.game );
 
 	how.relay = at.game->online.relay;

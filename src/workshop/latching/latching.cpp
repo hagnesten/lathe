@@ -128,7 +128,7 @@ void workshop::latching_place ( const world::placed_transform& placed, stock::ve
 
 bool workshop::latching_counts ( const world::world& in, uint32_t scene, world::entity without, world::entity one ) {
 
-	return one.valid ( ) && world::scene_of ( in, one ) == scene && world::world_shown ( in, one ) && one != without && !world::hierarchy_descends ( in, one, without );
+	return one.valid ( ) && world::scene_within ( in, one, scene ) && world::world_shown ( in, one ) && one != without && !world::hierarchy_descends ( in, one, without );
 
 }
 

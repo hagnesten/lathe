@@ -6460,6 +6460,9 @@
     <Filter Include="src\tests\scenes_tests">
       <UniqueIdentifier>{8428BA04-F258-6CD8-3FCC-E04CD18424BE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\scening_tests">
+      <UniqueIdentifier>{1382AB8A-5423-73F4-6AF8-AEA7D4EA3021}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\schedule_tests">
       <UniqueIdentifier>{2E97B2F8-66C6-6FA8-120C-3A96A1169363}</UniqueIdentifier>
     </Filter>
@@ -7519,6 +7522,9 @@
     <Filter Include="src\workshop\ruling">
       <UniqueIdentifier>{15A1B49C-B4E8-C2A7-788D-1FE967B97411}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\scening">
+      <UniqueIdentifier>{E6FE335A-25FE-30D9-0B66-18AF55839A8F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\scripting">
       <UniqueIdentifier>{379A4889-428C-42C9-6A94-64724D524548}</UniqueIdentifier>
     </Filter>
@@ -7902,6 +7908,9 @@
     </Filter>
     <Filter Include="src\workshop\views\scene">
       <UniqueIdentifier>{0900CF3A-338D-C3B7-D96F-79F93B0D3948}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\scening">
+      <UniqueIdentifier>{4C9D0D11-A964-FF2B-6CFC-960CCC49A7B0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\settings">
       <UniqueIdentifier>{119FEEB8-1A6E-D314-34EE-311117B3EB40}</UniqueIdentifier>
@@ -13929,6 +13938,9 @@
     <ClCompile Include="src\tests\scenes_tests\scenes_tests.cpp">
       <Filter>src\tests\scenes_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\scening_tests\scening_tests.cpp">
+      <Filter>src\tests\scening_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp">
       <Filter>src\tests\schedule_tests</Filter>
     </ClCompile>
@@ -14970,6 +14982,9 @@
     <ClCompile Include="src\workshop\ruling\ruling.cpp">
       <Filter>src\workshop\ruling</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\scening\scening.cpp">
+      <Filter>src\workshop\scening</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\scripting\scripting.cpp">
       <Filter>src\workshop\scripting</Filter>
     </ClCompile>
@@ -15347,6 +15362,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\scene\scene.cpp">
       <Filter>src\workshop\views\scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\scening\scening.cpp">
+      <Filter>src\workshop\views\scening</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\settings\settings.cpp">
       <Filter>src\workshop\views\settings</Filter>
@@ -21578,6 +21596,9 @@
     <ClInclude Include="src\tests\scenes_tests\scenes_tests.h">
       <Filter>src\tests\scenes_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\scening_tests\scening_tests.h">
+      <Filter>src\tests\scening_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h">
       <Filter>src\tests\schedule_tests</Filter>
     </ClInclude>
@@ -22625,6 +22646,9 @@
     <ClInclude Include="src\workshop\ruling\ruling.h">
       <Filter>src\workshop\ruling</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\scening\scening.h">
+      <Filter>src\workshop\scening</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\scripting\scripting.h">
       <Filter>src\workshop\scripting</Filter>
     </ClInclude>
@@ -23002,6 +23026,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\scene\scene.h">
       <Filter>src\workshop\views\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\scening\scening.h">
+      <Filter>src\workshop\views\scening</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\settings\settings.h">
       <Filter>src\workshop\views\settings</Filter>

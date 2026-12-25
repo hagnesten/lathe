@@ -38,7 +38,7 @@ bool workshop::echoing_create ( action_context& at, const action_values& given, 
 	uint64_t parent = actions_id ( given.get ( "parent" ) );
 	stock::list < world::entity > known;
 
-	echoing_points ( *at.doc->in, at.doc->scene, at.doc->in->types.echoes_3d, known );
+	echoing_points ( *at.doc->in, journal_span ( *at.doc ), at.doc->in->types.echoes_3d, known );
 
 	uint64_t id = journal_create ( *at.doc );
 
@@ -64,7 +64,7 @@ bool workshop::echoing_bake ( action_context& at, const action_values&, action_r
 	stock::list < world::entity > points;
 	play::walls between;
 
-	echoing_points ( in, at.doc->scene, in.types.echo_point_3d, points );
+	echoing_points ( in, journal_span ( *at.doc ), in.types.echo_point_3d, points );
 
 	if ( points.empty ( ) ) {
 
@@ -95,7 +95,7 @@ void workshop::echoing_points ( const world::world& in, uint32_t scene, int32_t 
 
 		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-		if ( one.valid ( ) && world::world_has ( in, one, type ) && world::scene_of ( in, one ) == scene )
+		if ( one.valid ( ) && world::world_has ( in, one, type ) && world::scene_within ( in, one, scene ) )
 			out.push ( one );
 
 	}

@@ -72,7 +72,7 @@ bool workshop::views_space_wanted ( const world::world& in, uint32_t scene ) {
 		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 		bool solid = false;
 
-		if ( one.valid ( ) && world::scene_of ( in, one ) == scene && views_space_counts ( in, one, solid ) )
+		if ( one.valid ( ) && world::scene_within ( in, one, scene ) && views_space_counts ( in, one, solid ) )
 			return true;
 
 	}
@@ -297,7 +297,7 @@ uint64_t workshop::views_space_pick ( shell& made, const world::world& in, const
 		bool solid = false;
 		float hit = 0.0f;
 
-		if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene || !views_space_counts ( in, one, solid ) || !hiding_pickable ( made.hiding, in, one ) )
+		if ( !one.valid ( ) || !journal_holds ( *made.doc, world::scene_of ( in, one ) ) || !views_space_counts ( in, one, solid ) || !hiding_pickable ( made.hiding, in, one ) )
 			continue;
 
 		if ( !views_space_hit_box ( views_space_body ( made, in, one ), solid ? 0.0f : SPACE_GIZMO * 2.0f, from, toward, hit ) || !views_hollowing_met ( in, one, from, toward, hit ) )
@@ -563,7 +563,7 @@ void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, worl
 
 		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-		if ( !one.valid ( ) || world::scene_of ( in, one ) != scene )
+		if ( !one.valid ( ) || !world::scene_within ( in, one, scene ) )
 			continue;
 
 		world::placed_transform placed = play::drawing_place ( in, one );
@@ -726,7 +726,7 @@ void workshop::views_space_frame ( shell& made ) {
 		world::entity one = world::entities_at ( in->entities, static_cast < uint32_t > ( index ) );
 		bool solid = false;
 
-		if ( !one.valid ( ) || world::scene_of ( *in, one ) != made.doc->scene || !views_space_counts ( *in, one, solid ) || !solid )
+		if ( !one.valid ( ) || !journal_holds ( *made.doc, world::scene_of ( *in, one ) ) || !views_space_counts ( *in, one, solid ) || !solid )
 			continue;
 
 		uint32_t shape = 0;
@@ -846,7 +846,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::pixeling_gather ( open, origin, LATHE_LAYERS_ALL, view );
 		open.shown = nullptr;
 		open.shown_given = nullptr;
-		views_space_gizmos ( *in, made.doc->scene, chosen, eye, gizmo, view.lines );
+		views_space_gizmos ( *in, journal_span ( *made.doc ), chosen, eye, gizmo, view.lines );
 		views_space_apart ( made.network, *in, eye, view.over_lines );
 
 		if ( chopping ) {
@@ -1358,7 +1358,7 @@ bool workshop::views_space_latch ( shell& made, const world::world& in, const ha
 
 		}
 
-		if ( !latching_corner_near ( made.latches, in, made.doc->scene, one, view, px, py, spot ) )
+		if ( !latching_corner_near ( made.latches, in, journal_span ( *made.doc ), one, view, px, py, spot ) )
 			return false;
 
 		shift = stock::vector3 { static_cast < float > ( spot.at [ 0 ] - drag.center [ 0 ] ), static_cast < float > ( spot.at [ 1 ] - drag.center [ 1 ] ), static_cast < float > ( spot.at [ 2 ] - drag.center [ 2 ] ) } - drag.corner;
@@ -1371,7 +1371,7 @@ bool workshop::views_space_latch ( shell& made, const world::world& in, const ha
 
 		handling_ray ( view, px, py, from, toward );
 
-		if ( !pointer.control || !pointer.shift || drag.part != handle_part::ALL || !latching_surface ( made.latches, in, made.doc->scene, one, from, toward, spot ) )
+		if ( !pointer.control || !pointer.shift || drag.part != handle_part::ALL || !latching_surface ( made.latches, in, journal_span ( *made.doc ), one, from, toward, spot ) )
 			return false;
 
 		handling_offset ( spot.at, spot.normal, latching_foot ( made.latches, in, one, spot.normal ), from );

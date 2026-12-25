@@ -5,6 +5,7 @@
 #include "workshop/views/adding/adding.h"
 #include "workshop/views/coding/coding.h"
 #include "workshop/views/filing/filing.h"
+#include "workshop/views/scening/scening.h"
 #include "workshop/views/tabbing/tabbing.h"
 #include "workshop/views/items/items.h"
 #include "workshop/views/hierarchy/hierarchy.h"
@@ -406,6 +407,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	views_tabbing ( made );
 	views_coding_menu ( made );
 	views_filing_menu ( made );
+	views_scening_menu ( made );
 	views_new_scene ( made );
 	views_leaving ( made );
 	shell_drop_marks ( made );
@@ -1917,9 +1919,9 @@ void workshop::shell_finder ( shell& made ) {
 		here.selection.push ( made.selected );
 
 	if ( picking )
-		finding_search_for ( in, made.doc ? made.doc->scene : 0, made.finder.files, made.finder.target, query.get ( ), hits );
+		finding_search_for ( in, made.doc ? journal_span ( *made.doc ) : 0, made.finder.files, made.finder.target, query.get ( ), hits );
 	else
-		finding_search ( *made.registry, here, in, made.doc ? made.doc->scene : 0, made.finder.root, made.finder.files, query.get ( ), hits );
+		finding_search ( *made.registry, here, in, made.doc ? journal_span ( *made.doc ) : 0, made.finder.root, made.finder.files, query.get ( ), hits );
 
 	int32_t picked = how == gui::field_end::ENTERED && !hits.empty ( ) && hits [ 0 ].ready ? 0 : -1;
 	float top = ui.nodes [ box ].place_y + made.look.space * 2.0f + made.look.control_height + made.look.space_small + ( picking ? made.look.control_height + made.look.space_small : 0.0f );
@@ -2054,7 +2056,7 @@ bool workshop::shell_carry_drop ( shell& made, float px, float py ) {
 			latch_spot spot;
 			stock::vector3 facing = { 0.0f, ground ? 1.0f : 0.0f, 0.0f };
 
-			if ( latching_surface ( made.latches, *made.doc->in, made.doc->scene, world::entity ( ), from, { toward [ 0 ], toward [ 1 ], toward [ 2 ] }, spot ) ) {
+			if ( latching_surface ( made.latches, *made.doc->in, journal_span ( *made.doc ), world::entity ( ), from, { toward [ 0 ], toward [ 1 ], toward [ 2 ] }, spot ) ) {
 
 				facing = spot.normal;
 

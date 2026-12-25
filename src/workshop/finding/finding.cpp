@@ -152,7 +152,7 @@ void workshop::finding_search_for ( const world::world* in, uint32_t scene, cons
 
 			world::entity one = world::entities_at ( in->entities, static_cast < uint32_t > ( index ) );
 
-			if ( !one.valid ( ) || world::scene_of ( *in, one ) != scene || world::scene_key ( *in, one ) == target.entity )
+			if ( !one.valid ( ) || !world::scene_within ( *in, one, scene ) || world::scene_key ( *in, one ) == target.entity )
 				continue;
 
 			stock::text title = naming_title ( *in, one );
@@ -410,7 +410,7 @@ void workshop::finding_search ( const action_registry& registry, const action_co
 
 			world::entity one = world::entities_at ( in->entities, static_cast < uint32_t > ( index ) );
 
-			if ( !one.valid ( ) || world::scene_of ( *in, one ) != scene )
+			if ( !one.valid ( ) || !world::scene_within ( *in, one, scene ) )
 				continue;
 
 			stock::text title = naming_title ( *in, one );

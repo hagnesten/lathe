@@ -7,6 +7,7 @@
 #include "world/scenes/scenes.h"
 
 #define JOURNAL_LOST -1
+#define JOURNAL_CROSSES "the two are in different scenes; a scene has to open on its own, so it cannot point into another"
 
 namespace workshop {
 
@@ -20,6 +21,7 @@ namespace workshop {
 		stock::text after;
 		stock::text file;
 		journal_writer write = nullptr;
+		uint32_t scene = 0;
 
 	};
 
@@ -42,12 +44,22 @@ namespace workshop {
 
 	};
 
+	struct scene_beside {
+
+		uint32_t scene = 0;
+		stock::text path;
+		stock::text text;
+
+	};
+
 	struct document {
 
 		stock::text name;
 		world::world* in = nullptr;
 		world::scene_set* set = nullptr;
 		uint32_t scene = 0;
+		uint32_t active = 0;
+		stock::list < scene_beside > beside;
 		stock::list < journal_step > steps;
 		int32_t at = 0;
 		int32_t saved = 0;
@@ -108,6 +120,28 @@ namespace workshop {
 	stock::text journal_words ( const document& doc, uint64_t id, const stock::text& type_name );
 
 	stock::text journal_now ( const document& doc, const journal_op& op );
+
+	bool journal_holds ( const document& doc, uint32_t scene );
+
+	bool journal_shows ( const document& doc, world::entity one );
+
+	uint32_t journal_into ( const document& doc );
+
+	uint32_t journal_span ( const document& doc );
+
+	uint32_t journal_home ( const document& doc, uint64_t id );
+
+	bool journal_fresh ( const document& doc, world::entity one, stock::list < uint64_t >& family );
+
+	bool journal_follow ( document& doc, world::entity one, uint32_t scene );
+
+	uint32_t journal_reaches ( const document& doc, uint64_t id, const stock::text& lines );
+
+	bool journal_crosses ( const document& doc, uint64_t id, const stock::text& lines );
+
+	bool journal_stays ( document& doc, uint64_t id, int32_t type, const stock::text& before );
+
+	bool journal_touched ( const document& doc, uint32_t scene );
 
 	bool journal_dirty ( const document& doc );
 

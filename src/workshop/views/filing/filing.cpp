@@ -1,6 +1,7 @@
 #include "workshop/views/filing/filing.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/querying/querying.h"
+#include "workshop/scening/scening.h"
 #include "workshop/singles/singles.h"
 #include "workshop/sketching/sketching.h"
 #include "workshop/views/content/content.h"
@@ -12,6 +13,7 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/menu/menu.h"
 #include "gui/layout/layout.h"
+#include "world/lines/lines.h"
 #include "os/files/files/files.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
@@ -42,6 +44,7 @@ void workshop::views_filing_menu ( shell& made ) {
 
 	const filing_row rows [ FILING_ROWS ] = {
 		{ filing_act::OPEN, "Open", "", gui::glyph::BLANK },
+		{ filing_act::BESIDE, "Open beside this scene", "", gui::glyph::SCENE },
 		{ filing_act::NEW_CODE, "New code", "", gui::glyph::CODE, true },
 		{ filing_act::NEW_OBJECT, "New data object", "", gui::glyph::INSPECTOR },
 		{ filing_act::NEW_FILE, "New file", "", gui::glyph::FILE },
@@ -121,6 +124,9 @@ bool workshop::views_filing_ready ( const shell& made, filing_act act ) {
 	if ( act == filing_act::NEW_FILE || act == filing_act::NEW_FOLDER || act == filing_act::SHOW )
 		return true;
 
+	if ( act == filing_act::BESIDE )
+		return !menu.folder && menu.path.ends ( ".scene" ) && made.doc && !made.play.playing && scening_find ( *made.doc, stock::path_normalize ( menu.path ) ) == SCENE_NONE;
+
 	if ( act == filing_act::NEW_CODE )
 		return !made.at->game->module.empty ( );
 
@@ -170,6 +176,8 @@ void workshop::views_filing_run ( shell& made, filing_act act ) {
 
 	if ( act == filing_act::OPEN && !menu.folder )
 		shell_act ( made, views_content_opener ( made, path ).get ( ) );
+	else if ( act == filing_act::BESIDE )
+		shell_act ( made, action_line ( "scene_beside_open" ).text ( "path", path ) );
 	else if ( act == filing_act::OPEN || act == filing_act::SHOW )
 		shell_act ( made, action_line ( "content_show" ).text ( "folder", act == filing_act::OPEN ? path : into ) );
 	else if ( act == filing_act::DUPLICATE )

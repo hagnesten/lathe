@@ -7,6 +7,7 @@
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/keyed/keyed.h"
+#include "stock/formats/lines/lines.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -43,6 +44,10 @@ bool workshop::journal_end ( document& doc ) {
 
 	if ( doc.pending.ops.empty ( ) )
 		return false;
+
+	for ( journal_op& op : doc.pending.ops )
+		if ( !op.write && op.scene == SCENE_NONE )
+			op.scene = journal_home ( doc, op.id );
 
 	while ( doc.steps.count ( ) > doc.at )
 		doc.steps.pop ( );
@@ -106,6 +111,7 @@ bool workshop::journal_record ( document& doc, uint64_t id, int32_t type, const 
 		journal_place_last ( doc, id );
 
 	op.id = id;
+	op.scene = journal_home ( doc, id );
 	op.type = type == TYPES_NONE ? stock::text ( ) : doc.in->types.types [ type ].name;
 	op.before = before;
 	op.after = journal_capture ( *doc.in, journal_entity ( doc, id ), type );
@@ -131,11 +137,13 @@ void workshop::journal_place_last ( document& doc, uint64_t id ) {
 	if ( !made.valid ( ) || world::scene_order ( in, made ) > 0 )
 		return;
 
+	uint32_t home = journal_home ( doc, id );
+
 	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
 
 		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-		if ( one.valid ( ) && world::scene_of ( in, one ) == doc.scene )
+		if ( one.valid ( ) && world::scene_of ( in, one ) == home )
 			last = stock::max ( last, world::scene_order ( in, one ) );
 
 	}
@@ -164,7 +172,7 @@ bool workshop::journal_order ( document& doc, uint64_t id, int32_t order ) {
 
 uint64_t workshop::journal_create ( document& doc ) {
 
-	world::entity made = world::scenes_create ( *doc.in, *doc.set, doc.scene );
+	world::entity made = world::scenes_create ( *doc.in, *doc.set, journal_into ( doc ) );
 	uint64_t id = world::scene_key ( *doc.in, made );
 
 	journal_record ( doc, id, TYPES_NONE, stock::text ( ), "Create entity" );
@@ -189,6 +197,7 @@ bool workshop::journal_destroy ( document& doc, uint64_t id ) {
 	bool own = !doc.open;
 
 	op.id = id;
+	op.scene = journal_home ( doc, id );
 	op.before = journal_capture ( *doc.in, one, TYPES_NONE );
 
 	if ( own )
@@ -230,12 +239,14 @@ bool workshop::journal_set ( document& doc, uint64_t id, const char* path, const
 
 	line.letter ( '@' ).natural ( id ).letter ( ' ' ).add ( whole ).letter ( ' ' ).add ( values ? values : "" ).letter ( '\n' );
 
-	if ( !world::scene_set_line ( *doc.in, doc.scene, line.get ( ), line.size ( ), why ) ) {
+	uint32_t home = journal_home ( doc, id );
+
+	if ( !world::scene_set_line ( *doc.in, home, line.get ( ), line.size ( ), why ) ) {
 
 		stock::text ignored;
 
 		if ( !before.empty ( ) )
-			world::scene_apply ( *doc.in, doc.scene, before.get ( ), before.size ( ), ignored );
+			world::scene_apply ( *doc.in, home, before.get ( ), before.size ( ), ignored );
 		else if ( world::world_has ( *doc.in, one, type ) )
 			world::world_remove ( *doc.in, one, type );
 
@@ -247,6 +258,9 @@ bool workshop::journal_set ( document& doc, uint64_t id, const char* path, const
 		return journal_fail ( doc, why.get ( ) );
 
 	}
+
+	if ( !journal_stays ( doc, id, type, before ) )
+		return false;
 
 	stock::writer title;
 
@@ -285,6 +299,9 @@ bool workshop::journal_fill ( document& doc, uint64_t id, const char* type_name,
 		return journal_fail ( doc, why.get ( ) );
 
 	}
+
+	if ( !journal_stays ( doc, id, type, before ) )
+		return false;
 
 	stock::writer title;
 
@@ -361,6 +378,9 @@ bool workshop::journal_move ( document& doc, uint64_t id, uint64_t parent, int32
 
 	if ( holder.valid ( ) && ( holder == one || world::hierarchy_descends ( *doc.in, holder, one ) ) )
 		return journal_fail ( doc, "an entity cannot move under itself" );
+
+	if ( holder.valid ( ) && world::scene_of ( *doc.in, holder ) != world::scene_of ( *doc.in, one ) && !journal_follow ( doc, one, world::scene_of ( *doc.in, holder ) ) )
+		return journal_fail ( doc, JOURNAL_CROSSES );
 
 	stock::text before = journal_capture ( *doc.in, one, type );
 	world::entity old = world::hierarchy_parent ( *doc.in, one );
@@ -518,7 +538,9 @@ bool workshop::journal_apply ( document& doc, const journal_op& op, bool forward
 
 	}
 
-	return world::scene_apply ( in, doc.scene, text.get ( ), text.size ( ), why ) ? true : journal_fail ( doc, why.get ( ) );
+	uint32_t home = op.scene != SCENE_NONE && journal_holds ( doc, op.scene ) ? op.scene : journal_home ( doc, op.id );
+
+	return world::scene_apply ( in, home, text.get ( ), text.size ( ), why ) ? true : journal_fail ( doc, why.get ( ) );
 
 }
 
@@ -695,6 +717,161 @@ stock::text workshop::journal_now ( const document& doc, const journal_op& op ) 
 
 }
 
+bool workshop::journal_holds ( const document& doc, uint32_t scene ) {
+
+	if ( scene == doc.scene )
+		return true;
+
+	for ( const scene_beside& one : doc.beside )
+		if ( one.scene == scene )
+			return true;
+
+	return false;
+
+}
+
+bool workshop::journal_shows ( const document& doc, world::entity one ) {
+
+	return one.valid ( ) && journal_holds ( doc, world::scene_of ( *doc.in, one ) );
+
+}
+
+uint32_t workshop::journal_into ( const document& doc ) {
+
+	return doc.active != SCENE_NONE && journal_holds ( doc, doc.active ) ? doc.active : doc.scene;
+
+}
+
+uint32_t workshop::journal_span ( const document& doc ) {
+
+	return doc.beside.empty ( ) ? doc.scene : SCENE_EVERY;
+
+}
+
+uint32_t workshop::journal_home ( const document& doc, uint64_t id ) {
+
+	world::entity one = journal_entity ( doc, id );
+	uint32_t scene = one.valid ( ) ? world::scene_of ( *doc.in, one ) : SCENE_NONE;
+
+	return scene != SCENE_NONE ? scene : journal_into ( doc );
+
+}
+
+bool workshop::journal_fresh ( const document& doc, world::entity one, stock::list < uint64_t >& family ) {
+
+	uint64_t id = world::scene_key ( *doc.in, one );
+	const world::entity* children = nullptr;
+	int32_t count = world::hierarchy_children ( *doc.in, one, children );
+	bool made = false;
+
+	for ( const journal_op& op : doc.pending.ops )
+		if ( !op.write && op.id == id && op.type.empty ( ) && op.before.empty ( ) )
+			made = true;
+
+	if ( !doc.open || !made )
+		return false;
+
+	family.push ( id );
+
+	for ( int32_t i = 0; i < count; i++ )
+		if ( !journal_fresh ( doc, children [ i ], family ) )
+			return false;
+
+	return true;
+
+}
+
+bool workshop::journal_follow ( document& doc, world::entity one, uint32_t scene ) {
+
+	stock::list < uint64_t > family;
+
+	if ( !journal_fresh ( doc, one, family ) )
+		return false;
+
+	for ( uint64_t id : family )
+		world::scene_rehome ( *doc.in, journal_entity ( doc, id ), scene );
+
+	for ( journal_op& op : doc.pending.ops )
+		if ( !op.write && family.find ( op.id ) >= 0 )
+			op.scene = scene;
+
+	return true;
+
+}
+
+uint32_t workshop::journal_reaches ( const document& doc, uint64_t id, const stock::text& lines ) {
+
+	stock::lines_document read;
+	uint32_t home = journal_home ( doc, id );
+
+	if ( !stock::lines_read ( lines.get ( ), lines.size ( ), read ) )
+		return home;
+
+	for ( const stock::lines_token& token : read.tokens ) {
+
+		world::entity other = token.kind == stock::lines_kind::REFERENCE ? journal_entity ( doc, token.reference ) : world::entity ( );
+
+		if ( other.valid ( ) && world::scene_of ( *doc.in, other ) != home )
+			return world::scene_of ( *doc.in, other );
+
+	}
+
+	return home;
+
+}
+
+bool workshop::journal_crosses ( const document& doc, uint64_t id, const stock::text& lines ) {
+
+	return !doc.beside.empty ( ) && journal_reaches ( doc, id, lines ) != journal_home ( doc, id );
+
+}
+
+bool workshop::journal_stays ( document& doc, uint64_t id, int32_t type, const stock::text& before ) {
+
+	world::entity one = journal_entity ( doc, id );
+	stock::text now = doc.beside.empty ( ) ? stock::text ( ) : journal_capture ( *doc.in, one, type );
+	uint32_t home = journal_home ( doc, id );
+
+	if ( !journal_crosses ( doc, id, now ) )
+		return true;
+
+	if ( journal_follow ( doc, one, journal_reaches ( doc, id, now ) ) ) {
+
+		if ( !journal_crosses ( doc, id, journal_capture ( *doc.in, one, TYPES_NONE ) ) )
+			return true;
+
+		journal_follow ( doc, one, home );
+
+	}
+
+	journal_op back;
+
+	back.id = id;
+	back.type = doc.in->types.types [ type ].name;
+	back.before = before;
+	journal_apply ( doc, back, false );
+
+	return journal_fail ( doc, JOURNAL_CROSSES );
+
+}
+
+bool workshop::journal_touched ( const document& doc, uint32_t scene ) {
+
+	if ( doc.saved == JOURNAL_LOST )
+		return true;
+
+	int32_t first = stock::min ( doc.at, doc.saved );
+	int32_t last = stock::min ( stock::max ( doc.at, doc.saved ), doc.steps.count ( ) );
+
+	for ( int32_t i = first; i < last; i++ )
+		for ( const journal_op& op : doc.steps [ i ].ops )
+			if ( !op.write && ( op.scene == scene || op.scene == SCENE_NONE ) )
+				return true;
+
+	return false;
+
+}
+
 bool workshop::journal_dirty ( const document& doc ) {
 
 	return doc.at != doc.saved;
@@ -771,6 +948,7 @@ void workshop::journal_mark_changes ( document& doc ) {
 		journal_op marked;
 
 		marked.id = op.id;
+		marked.scene = op.scene;
 		marked.type = in.types.types [ in.types.pattern_member ].name;
 		marked.before = journal_capture ( in, one, in.types.pattern_member );
 		world::patterns_tag_set ( in, one, tag );
@@ -795,7 +973,7 @@ void workshop::journal_unlink ( document& doc, world::entity target, stock::list
 		for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
 
 			world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
-			const uint8_t* cell = one.valid ( ) && one != target && world::scene_of ( in, one ) == doc.scene ? world::world_read ( in, one, type ) : nullptr;
+			const uint8_t* cell = one != target && journal_shows ( doc, one ) ? world::world_read ( in, one, type ) : nullptr;
 
 			if ( !cell || !journal_links ( in, record, cell, target, nullptr ) )
 				continue;
@@ -803,6 +981,7 @@ void workshop::journal_unlink ( document& doc, world::entity target, stock::list
 			journal_op op;
 
 			op.id = world::scene_key ( in, one );
+			op.scene = world::scene_of ( in, one );
 			op.type = record.name;
 			op.before = journal_capture ( in, one, type );
 

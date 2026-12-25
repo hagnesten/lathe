@@ -438,6 +438,7 @@
 #include "tests/scaling_tests/scaling_tests.h"
 #include "tests/scene_tests/scene_tests.h"
 #include "tests/scenes_tests/scenes_tests.h"
+#include "tests/scening_tests/scening_tests.h"
 #include "tests/schedule_tests/schedule_tests.h"
 #include "tests/score_tests/score_tests.h"
 #include "tests/screen_reader_tests/screen_reader_tests.h"
@@ -1069,6 +1070,7 @@ void tests::areas_add ( suite& into ) {
 	scaling_tests ( into );
 	scene_tests ( into );
 	scenes_tests ( into );
+	scening_tests ( into );
 	schedule_tests ( into );
 	score_tests ( into );
 	screen_reader_tests ( into );

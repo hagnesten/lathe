@@ -8,6 +8,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
 #include "workshop/retaining/retaining.h"
+#include "workshop/scening/scening.h"
 #include "world/lines/lines.h"
 #include "play/session/session.h"
 #include "code/build/projects/projects.h"
@@ -244,6 +245,9 @@ bool program::doing_switch ( doing_state& state, const char* file, stock::text& 
 	if ( scene == SCENE_NONE )
 		return false;
 
+	for ( const workshop::scene_beside& one : state.doc.beside )
+		world::scenes_unload ( *state.game, state.set, one.scene );
+
 	world::scenes_unload ( *state.game, state.set, state.scene );
 	state.scene = scene;
 	state.file = path;
@@ -284,6 +288,10 @@ bool program::doing_save ( doing_state& state, stock::text& why ) {
 		return true;
 
 	doing_follow ( state );
+
+	if ( !workshop::scening_save ( state.doc, why ) )
+		return false;
+
 	world::scenes_save ( *state.game, state.scene, saved );
 
 	if ( os::file_replace ( state.file, saved.out.get ( ), saved.out.size ( ) ) != os::file_error::NONE ) {

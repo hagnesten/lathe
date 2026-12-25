@@ -5804,6 +5804,9 @@
     <ClCompile Include="src\tests\scenes_tests\scenes_tests.cpp">
       <lathe_part>src/tests/reveals_tests/reveals_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\scening_tests\scening_tests.cpp">
+      <lathe_part>src/tests/reveals_tests/reveals_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp">
       <lathe_part>src/tests/reveals_tests/reveals_tests.cpp</lathe_part>
     </ClCompile>
@@ -6845,6 +6848,9 @@
     <ClCompile Include="src\workshop\ruling\ruling.cpp">
       <lathe_part>src/workshop/rehearsing/rehearsing.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\scening\scening.cpp">
+      <lathe_part>src/workshop/rehearsing/rehearsing.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\scripting\scripting.cpp">
       <lathe_part>src/workshop/rehearsing/rehearsing.cpp</lathe_part>
     </ClCompile>
@@ -7221,6 +7227,9 @@
       <lathe_part>src/workshop/views/molding/molding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\scene\scene.cpp">
+      <lathe_part>src/workshop/views/molding/molding.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\scening\scening.cpp">
       <lathe_part>src/workshop/views/molding/molding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\settings\settings.cpp">
@@ -9429,6 +9438,7 @@
     <ClInclude Include="src\tests\scaling_tests\scaling_tests.h" />
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />
     <ClInclude Include="src\tests\scenes_tests\scenes_tests.h" />
+    <ClInclude Include="src\tests\scening_tests\scening_tests.h" />
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h" />
     <ClInclude Include="src\tests\score_tests\score_tests.h" />
     <ClInclude Include="src\tests\screen_reader_tests\screen_reader_tests.h" />
@@ -9778,6 +9788,7 @@
     <ClInclude Include="src\workshop\roving\roving.h" />
     <ClInclude Include="src\workshop\rows\rows.h" />
     <ClInclude Include="src\workshop\ruling\ruling.h" />
+    <ClInclude Include="src\workshop\scening\scening.h" />
     <ClInclude Include="src\workshop\scripting\scripting.h" />
     <ClInclude Include="src\workshop\selecting\selecting.h" />
     <ClInclude Include="src\workshop\sensing\sensing.h" />
@@ -9904,6 +9915,7 @@
     <ClInclude Include="src\workshop\views\roving\roving.h" />
     <ClInclude Include="src\workshop\views\rows\rows.h" />
     <ClInclude Include="src\workshop\views\scene\scene.h" />
+    <ClInclude Include="src\workshop\views\scening\scening.h" />
     <ClInclude Include="src\workshop\views\settings\settings.h" />
     <ClInclude Include="src\workshop\views\sharing\sharing.h" />
     <ClInclude Include="src\workshop\views\ship\ship.h" />

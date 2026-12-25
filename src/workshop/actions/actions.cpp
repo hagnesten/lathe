@@ -45,6 +45,7 @@
 #include "workshop/configuring/configuring.h"
 #include "workshop/finding/finding.h"
 #include "workshop/opening/opening.h"
+#include "workshop/scening/scening.h"
 #include "workshop/keying/keying.h"
 #include "workshop/enlisting/enlisting.h"
 #include "workshop/equipping/equipping.h"
@@ -997,6 +998,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	configuring_register ( registry );
 	finding_register ( registry );
 	opening_register ( registry );
+	scening_register ( registry );
 	keying_register ( registry );
 	makers_register ( registry );
 	vaults_register ( registry );

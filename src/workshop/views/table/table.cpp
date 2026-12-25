@@ -34,7 +34,7 @@ void workshop::views_table_types ( const shell& made, const world::world& in, st
 
 			world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-			fits = one.valid ( ) && world::scene_of ( in, one ) == made.doc->scene && world::world_has ( in, one, type );
+			fits = one.valid ( ) && journal_holds ( *made.doc, world::scene_of ( in, one ) ) && world::world_has ( in, one, type );
 
 		}
 
@@ -61,7 +61,7 @@ void workshop::views_table_rows ( const shell& made, const world::world& in, int
 
 		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-		if ( one.valid ( ) && world::scene_of ( in, one ) == made.doc->scene && world::world_has ( in, one, type ) )
+		if ( one.valid ( ) && journal_holds ( *made.doc, world::scene_of ( in, one ) ) && world::world_has ( in, one, type ) )
 			out.push ( world::scene_key ( in, one ) );
 
 	}

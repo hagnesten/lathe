@@ -292,7 +292,7 @@ bool workshop::resting_set ( action_context& at, uint64_t id, const char* field,
 
 	resting_parts ( *at.doc->in, one, field, after );
 	resting_changed ( before, after );
-	world::scene_apply ( *at.doc->in, at.doc->scene, was.get ( ), was.size ( ), why );
+	world::scene_apply ( *at.doc->in, journal_home ( *at.doc, id ), was.get ( ), was.size ( ), why );
 
 	stock::text unkeyed;
 	bool keyed = resting_key ( at, id, after, unkeyed );

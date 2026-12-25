@@ -283,7 +283,7 @@ bool workshop::rigging_skin_bind ( action_context& at, const action_values& give
 		if ( before.empty ( ) )
 			world::world_remove ( in, one, in.types.skin_2d );
 		else
-			world::scene_apply ( in, at.doc->scene, before.get ( ), before.size ( ), ignored );
+			world::scene_apply ( in, journal_home ( *at.doc, id ), before.get ( ), before.size ( ), ignored );
 
 		out.message = why;
 
@@ -339,7 +339,7 @@ bool workshop::rigging_weights_auto ( action_context& at, const action_values& g
 
 		stock::text ignored;
 
-		world::scene_apply ( in, at.doc->scene, before.get ( ), before.size ( ), ignored );
+		world::scene_apply ( in, journal_home ( *at.doc, id ), before.get ( ), before.size ( ), ignored );
 		out.message = count == 0 ? stock::text ( "the skin follows no bones; bind it to some first" ) : why;
 
 		return false;

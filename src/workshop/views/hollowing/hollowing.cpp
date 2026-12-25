@@ -218,7 +218,7 @@ void workshop::views_hollowing_stroke ( shell& made, world::world& in, world::en
 
 	brush.changed += tally.count;
 	line.letter ( '@' ).natural ( brush.id ).add ( " voxels_3d.start " ).add ( hollowing_runs ( brush.made.grid ) ).letter ( '\n' );
-	world::scene_set_line ( in, made.doc->scene, line.get ( ), line.size ( ), why );
+	world::scene_set_line ( in, journal_home ( *made.doc, brush.id ), line.get ( ), line.size ( ), why );
 
 }
 

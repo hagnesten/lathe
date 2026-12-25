@@ -958,7 +958,7 @@ void workshop::views_animation_input ( shell& made, float x, float y, float widt
 			stock::text ignored;
 			sheet_row row;
 
-			world::scene_apply ( in, made.doc->scene, state.drag_before.get ( ), state.drag_before.size ( ), ignored );
+			world::scene_apply ( in, world::scene_of ( in, clip ), state.drag_before.get ( ), state.drag_before.size ( ), ignored );
 			animation::clips_read ( in, clip, data, ignored );
 			row.kind = ANIMATION_ROW_TRACK;
 			row.target = edited.tracks [ state.curve_track ].target;
@@ -1015,7 +1015,7 @@ void workshop::views_animation_input ( shell& made, float x, float y, float widt
 		float high = 1.0f;
 		stock::text ignored;
 
-		world::scene_apply ( in, made.doc->scene, state.drag_before.get ( ), state.drag_before.size ( ), ignored );
+		world::scene_apply ( in, world::scene_of ( in, clip ), state.drag_before.get ( ), state.drag_before.size ( ), ignored );
 
 		if ( !animation::clips_read ( in, clip, data, ignored ) || state.curve_track >= data.tracks.count ( ) || state.drag_key >= data.tracks [ state.curve_track ].keys.count ( ) )
 			return;

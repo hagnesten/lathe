@@ -27,9 +27,9 @@ bool workshop::views_measure_space ( shell& made, const world::world& in, const 
 	float cy = 0.0f;
 
 	handling_ray ( view, pointer.x, pointer.y, from, toward );
-	state.over = latching_surface ( made.latches, in, made.doc->scene, world::entity ( ), from, toward, spot );
+	state.over = latching_surface ( made.latches, in, journal_span ( *made.doc ), world::entity ( ), from, toward, spot );
 
-	if ( latching_corner_near ( made.latches, in, made.doc->scene, world::entity ( ), view, pointer.x, pointer.y, corner ) && handling_screen ( view, corner.at, cx, cy ) && stock::abs ( cx - pointer.x ) <= MEASURE_SNAP && stock::abs ( cy - pointer.y ) <= MEASURE_SNAP && ( !state.over || corner.distance <= spot.distance * 1.02f ) ) {
+	if ( latching_corner_near ( made.latches, in, journal_span ( *made.doc ), world::entity ( ), view, pointer.x, pointer.y, corner ) && handling_screen ( view, corner.at, cx, cy ) && stock::abs ( cx - pointer.x ) <= MEASURE_SNAP && stock::abs ( cy - pointer.y ) <= MEASURE_SNAP && ( !state.over || corner.distance <= spot.distance * 1.02f ) ) {
 
 		state.over = true;
 		state.cornered = true;

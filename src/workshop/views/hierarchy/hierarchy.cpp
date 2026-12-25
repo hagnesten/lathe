@@ -1,5 +1,6 @@
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/sharing/sharing.h"
+#include "workshop/views/scening/scening.h"
 #include "gui/widgets/floating/floating.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/columning/columning.h"
@@ -73,7 +74,7 @@ void workshop::views_hierarchy ( shell& made ) {
 
 			world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-			if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene )
+			if ( !one.valid ( ) || !journal_holds ( *made.doc, world::scene_of ( in, one ) ) )
 				continue;
 
 			if ( filter.empty ( ) ? !world::hierarchy_parent ( in, one ).valid ( ) : stock::contains_folded ( naming_title ( in, one ).get ( ), filter.get ( ) ) )
@@ -83,10 +84,13 @@ void workshop::views_hierarchy ( shell& made ) {
 
 		views_hierarchy_sort ( *made.doc, in, shown );
 
-		for ( world::entity one : shown )
-			views_hierarchy_row ( made, one, 0, filter.empty ( ) );
+		if ( !made.doc->beside.empty ( ) )
+			views_scening_groups ( made, in, shown, filter.empty ( ) );
+		else
+			for ( world::entity one : shown )
+				views_hierarchy_row ( made, one, 0, filter.empty ( ) );
 
-		if ( shown.empty ( ) )
+		if ( shown.empty ( ) && made.doc->beside.empty ( ) )
 			gui::label ( ui, filter.empty ( ) ? "Empty scene" : "Nothing matches", gui::tone::TEXT_DIM );
 
 	}

@@ -61,7 +61,7 @@ void workshop::layering_members ( const world::world& in, uint32_t scene, int32_
 
 		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-		if ( one.valid ( ) && world::scene_of ( in, one ) == scene && world::world_has ( in, one, type ) )
+		if ( one.valid ( ) && world::scene_within ( in, one, scene ) && world::world_has ( in, one, type ) )
 			out.push ( world::scene_key ( in, one ) );
 
 	}
@@ -205,7 +205,7 @@ bool workshop::layering_select ( action_context& at, const action_values& given,
 	if ( !layering_find ( at, given, name, type, out ) )
 		return false;
 
-	layering_members ( *at.doc->in, at.doc->scene, type, members );
+	layering_members ( *at.doc->in, journal_span ( *at.doc ), type, members );
 	at.selection = members;
 
 	for ( int32_t i = 0; i < members.count ( ); i++ )

@@ -56,7 +56,7 @@ void workshop::views_scene ( shell& made ) {
 
 	if ( !made.scene.chosen && shown && made.doc ) {
 
-		made.scene.space = views_space_wanted ( *shown, made.doc->scene );
+		made.scene.space = views_space_wanted ( *shown, journal_span ( *made.doc ) );
 		made.scene.chosen = true;
 
 	}
@@ -130,7 +130,7 @@ void workshop::views_scene_frame ( shell& made, float width, float height ) {
 
 		world::entity one = world::entities_at ( in->entities, static_cast < uint32_t > ( index ) );
 
-		if ( !one.valid ( ) || world::scene_of ( *in, one ) != made.doc->scene )
+		if ( !one.valid ( ) || !journal_holds ( *made.doc, world::scene_of ( *in, one ) ) )
 			continue;
 
 		world::placed_transform placed = play::drawing_place ( *in, one );
@@ -438,7 +438,7 @@ void workshop::views_scene_band ( shell& made, const world::world& in, float x, 
 		float sx = 0.0f;
 		float sy = 0.0f;
 
-		if ( !one.valid ( ) || !made.doc || world::scene_of ( in, one ) != made.doc->scene || !hiding_pickable ( made.hiding, in, one ) )
+		if ( !one.valid ( ) || !made.doc || !journal_holds ( *made.doc, world::scene_of ( in, one ) ) || !hiding_pickable ( made.hiding, in, one ) )
 			continue;
 
 		world::placed_transform placed = play::drawing_place ( in, one );
@@ -785,7 +785,7 @@ void workshop::views_scene_order ( const shell& made, const world::world& in, st
 
 		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-		if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene || hiding_hidden ( made.hiding, in, one ) )
+		if ( !one.valid ( ) || !journal_holds ( *made.doc, world::scene_of ( in, one ) ) || hiding_hidden ( made.hiding, in, one ) )
 			continue;
 
 		out.push ( play::drawing_item_of ( in, one ) );

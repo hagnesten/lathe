@@ -304,16 +304,18 @@ void workshop::patterning_look ( const document& doc, pattern_snapshot& out ) {
 	const world::world& in = *doc.in;
 
 	out.ids.clear ( );
+	out.scenes.clear ( );
 	out.texts.clear ( );
 
 	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
 
 		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-		if ( !one.valid ( ) || world::scene_of ( in, one ) != doc.scene )
+		if ( !journal_shows ( doc, one ) )
 			continue;
 
 		out.ids.push ( world::scene_key ( in, one ) );
+		out.scenes.push ( world::scene_of ( in, one ) );
 		out.texts.push ( journal_capture ( in, one, TYPES_NONE ) );
 
 	}
@@ -350,6 +352,7 @@ void workshop::patterning_record ( document& doc, const pattern_snapshot& before
 			continue;
 
 		op.id = now.ids [ i ];
+		op.scene = now.scenes [ i ];
 		op.before = was ? before.texts [ *was ] : patterning_bare ( op.id );
 		op.after = now.texts [ i ];
 
@@ -358,6 +361,7 @@ void workshop::patterning_record ( document& doc, const pattern_snapshot& before
 			journal_op made;
 
 			made.id = op.id;
+			made.scene = op.scene;
 			made.after = op.before;
 			doc.pending.ops.push ( stock::move ( made ) );
 
@@ -376,9 +380,11 @@ void workshop::patterning_record ( document& doc, const pattern_snapshot& before
 		journal_op removed;
 
 		emptied.id = before.ids [ i ];
+		emptied.scene = before.scenes [ i ];
 		emptied.before = before.texts [ i ];
 		emptied.after = patterning_bare ( emptied.id );
 		removed.id = emptied.id;
+		removed.scene = emptied.scene;
 		removed.before = emptied.after;
 		filled.push ( stock::move ( emptied ) );
 		gone.push ( stock::move ( removed ) );
@@ -630,15 +636,16 @@ bool workshop::patterning_place ( action_context& at, const action_values& given
 	if ( !patterning_named ( at, given.get ( "path" ), path, out.message ) || !patterning_open ( at, shelf, out.message ) )
 		return false;
 
+	uint64_t under = actions_id ( given.get ( "parent" ) );
+
 	patterning_look ( doc, before );
 
-	world::entity root = world::patterns_place ( *doc.in, *doc.set, doc.scene, shelf.library, path.get ( ), out.message );
+	world::entity root = world::patterns_place ( *doc.in, *doc.set, under ? journal_home ( doc, under ) : journal_into ( doc ), shelf.library, path.get ( ), out.message );
 
 	if ( !root.valid ( ) )
 		return false;
 
 	uint64_t id = world::scene_key ( *doc.in, root );
-	uint64_t under = actions_id ( given.get ( "parent" ) );
 
 	patterning_hold ( *doc.in, root );
 	journal_place_last ( doc, id );
@@ -841,7 +848,7 @@ bool workshop::patterning_used ( const document& doc ) {
 
 		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-		if ( one.valid ( ) && world::scene_of ( in, one ) == doc.scene && world::patterns_tag ( in, one, tag ) )
+		if ( one.valid ( ) && journal_holds ( doc, world::scene_of ( in, one ) ) && world::patterns_tag ( in, one, tag ) )
 			return true;
 
 	}

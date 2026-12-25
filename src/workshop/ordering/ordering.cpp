@@ -50,6 +50,14 @@ bool workshop::ordering_reorder ( action_context& at, const action_values& given
 
 	}
 
+	if ( world::scene_of ( in, one ) != world::scene_of ( in, next ) ) {
+
+		out.message = stock::text ( JOURNAL_CROSSES );
+
+		return false;
+
+	}
+
 	stock::list < uint64_t > order;
 	stock::list < world::entity > tops;
 	const world::entity* children = nullptr;
@@ -61,7 +69,7 @@ bool workshop::ordering_reorder ( action_context& at, const action_values& given
 
 	} else {
 
-		world::scene_tops ( in, doc.scene, tops );
+		world::scene_tops ( in, world::scene_of ( in, next ), tops );
 		children = tops.data ( );
 		count = tops.count ( );
 
