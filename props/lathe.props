@@ -14,7 +14,7 @@
     <UseMultiToolTask>true</UseMultiToolTask>
     <EnforceProcessCountAcrossBuilds>true</EnforceProcessCountAcrossBuilds>
     <lathe_group_size Condition="'$(lathe_group_size)'==''">24</lathe_group_size>
-    <lathe_quick_folders Condition="'$(lathe_quick_folders)'==''">(physics|stock|world|jobs|sim|sound\\(?!formats)|shade\\processor|animation\\(flesh|posing|clips|skins|skeletal)|gpu\\reference|net\\(replication|sessions|prediction|transport))</lathe_quick_folders>
+    <lathe_quick_folders Condition="'$(lathe_quick_folders)'==''">(physics|stock|world|jobs|sim|navigation|sound\\(?!formats)|shade\\processor|animation\\(flesh|posing|clips|skins|skeletal)|gpu\\reference|net\\(replication|sessions|prediction|transport))</lathe_quick_folders>
     <BeforeFixupCLCompileOptions Condition="'$(EnableUnitySupport)'=='true' and '$(DesignTimeBuild)'!='true'">$(BeforeFixupCLCompileOptions);CreateUnityFiles</BeforeFixupCLCompileOptions>
     <IgnoreWarnCompileDuplicatedFilename Condition="'$(EnableUnitySupport)'=='true'">true</IgnoreWarnCompileDuplicatedFilename>
   </PropertyGroup>
