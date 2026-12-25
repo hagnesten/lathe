@@ -1976,8 +1976,8 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.ribbons.points = over ? nullptr : &view.ribbons;
 	paint.meshes.mirror.settings = view.post.mirror;
 	paint.meshes.traced = over || target.met.width == 0 ? gpu::texture ( ) : target.settled.smooth [ ( SETTLING_SMOOTHS - 1 ) % 2 ];
-	paint.meshes.spilled = over || target.spilling.width == 0 ? gpu::texture ( ) : target.spilled.smooth [ ( SETTLING_MATTE_SMOOTHS - 1 ) % 2 ];
-	paint.meshes.sunned = over || target.sunning.width == 0 ? gpu::texture ( ) : target.sunned.smooth [ ( SETTLING_SMOOTHS - 1 ) % 2 ];
+	paint.meshes.spilled = over || target.spilling.width == 0 ? gpu::texture ( ) : target.spilled.smooth [ ( SETTLING_SMOOTHS - 1 ) % 2 ];
+	paint.meshes.sunned = over || target.sunning.width == 0 ? gpu::texture ( ) : target.sunned.smooth [ ( SETTLING_SHADE_SMOOTHS - 1 ) % 2 ];
 	paint.meshes.sun_lacking = paint.shading.lacking;
 	paint.meshes.spill = view.post.spill.strength;
 	paint.meshes.mirror.before = paint.meshes.nearby && target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;

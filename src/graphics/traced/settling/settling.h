@@ -9,8 +9,8 @@
 #include "graphics/traced/meeting/meeting.h"
 
 #define SETTLING_PICTURES 7
-#define SETTLING_SMOOTHS 3
-#define SETTLING_MATTE_SMOOTHS 5
+#define SETTLING_SMOOTHS 5
+#define SETTLING_SHADE_SMOOTHS 3
 
 namespace graphics {
 

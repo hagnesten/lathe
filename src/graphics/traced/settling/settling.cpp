@@ -166,8 +166,8 @@ constinit const char* const graphics::settling_source =
 	"\t\tturns = lerp ( turns, min ( turns, 4.0 ), changed );\n"
 	"\t\tmiddle = lerp ( past / held, middle, share );\n"
 	"\t\tsquare = lerp ( past_square / held, square, share );\n"
-	"\t\tfloat3 lag = middle - long_past / held;\n"
-	"\t\tfloat strays = share * share / count + ( 1.0 - share ) * ( 1.0 - share ) * share / ( ( 2.0 - share ) * held );\n"
+	"\t\tfloat3 lag = ( past - long_past ) / held;\n"
+	"\t\tfloat strays = share / ( ( 2.0 - share ) * held );\n"
 	"\t\tfloat sure = abs ( settle_bright ( lag ) ) / ( sqrt ( vary * strays ) + 0.0005 );\n"
 	"\t\tif ( settle_knobs.size.z > 1.5 )\n"
 	"\t\t\tturns = lerp ( turns, min ( turns, 6.0 ), smoothstep ( 1.5, 3.0, sure ) );\n"
@@ -196,8 +196,9 @@ constinit const char* const graphics::settling_source =
 	"\tint2 last = int2 ( settle_knobs.size.xy ) - 1;\n"
 	"\tfloat4 now = load ( settle_light, at, 0 );\n"
 	"\tbool thrown = settle_knobs.size.z > 1.5 && settle_knobs.size.z < 3.5;\n"
-	"\tfloat step = thrown ? settle_knobs.view.w : floor ( settle_knobs.view.w );\n"
-	"\tbool ends = step < ( thrown ? 0.4 : 1.5 );\n"
+	"\tbool shade = settle_knobs.size.z > 3.5;\n"
+	"\tfloat step = shade ? floor ( settle_knobs.view.w ) : settle_knobs.view.w;\n"
+	"\tbool ends = step < ( shade ? 1.5 : 0.4 );\n"
 	"\tif ( now.a <= 0.0 )\n"
 	"\t\treturn float4 ( 0.0 );\n"
 	"\tfloat4 gloss = settle_worn ( at );\n"
@@ -214,7 +215,7 @@ constinit const char* const graphics::settling_source =
 	"\tmet = 9.0 / met - 1.0;\n"
 	"\tfloat seen = settle_knobs.view.z > 0.5 ? 1.0 : away + met;\n"
 	"\tfloat wide = gloss.z * gloss.z * met / max ( seen, 0.01 ) * settle_knobs.size.y * 0.5 / settle_knobs.up.w;\n"
-	"\tif ( settle_knobs.size.z > 3.5 )\n"
+	"\tif ( shade )\n"
 	"\t\twide = fract ( settle_knobs.view.w ) * 2.0 * cast.x / max ( cast.y, 1.0 ) / ( settle_knobs.view.z > 0.5 ? 1.0 : away ) * settle_knobs.size.y * 0.5 / settle_knobs.up.w;\n"
 	"\telse if ( thrown )\n"
 	"\t\twide = min ( wide, 9.0 / near / ( settle_knobs.view.z > 0.5 ? 1.0 : away ) * settle_knobs.size.y * 0.5 / settle_knobs.up.w * 0.5 );\n"
@@ -407,7 +408,7 @@ bool graphics::settling_draw ( settling_drawer& drawer, gpu::commands list, cons
 
 	pictures [ 0 ] = into.light [ next ];
 
-	for ( int32_t i = 0; fine && i < ( view.matte ? SETTLING_MATTE_SMOOTHS : SETTLING_SMOOTHS ); i++ ) {
+	for ( int32_t i = 0; fine && i < ( view.shade ? SETTLING_SHADE_SMOOTHS : SETTLING_SMOOTHS ); i++ ) {
 
 		knobs.view [ 3 ] = 4.0f / static_cast < float > ( 1 << i ) + ( view.shade ? stock::min ( view.light->sun_wide * 0.5f, 0.49f ) : 0.0f );
 		fine = settling_pass ( drawer, list, drawer.smooth_pipeline, knobs, pictures, &into.smooth [ i % 2 ], 1, "smooth mirrors" );
