@@ -81,14 +81,15 @@ The editor is built to `build\release\windows\lathe.exe`.
 
 Objects are kept in `build\reuse` and used again when nothing they were made from has changed, also after a Rebuild or a pull. Add `/p:lathe_reuse=false` to compile everything.
 
-| Configuration | Engine | Self-tests | Use it for |
-| --- | --- | --- | --- |
-| Release | the code whose speed is felt most is optimized, such as physics, sound and software drawing | no | everyday work, the fastest to build |
-| Quick | as Release | yes | running the tests on that engine |
-| Full | fully optimized | yes, speed tests too | shipping games, programs you give out, measuring speed |
-| Debug | fully optimized, with checks on indexes and assumptions | yes | finding mistakes |
+| Configuration | Engine | Use it for |
+| --- | --- | --- |
+| Release | the code whose speed is felt most is optimized, such as physics, sound and software drawing | everyday work, the fastest to build |
+| Full | fully optimized | shipping games, programs you give out, measuring speed |
+| Debug | fully optimized, with checks on indexes and assumptions | finding mistakes |
 
-Each is built to a folder of its own under `build`. When you ship a game from Release or Quick, it gets the engine of the Full build if that is there and up to date.
+Each is built to a folder of its own under `build`. When you ship a game from Release, it gets the engine of the Full build if that is there and up to date.
+
+`lathe.exe` is a single file. Copy it to any Windows PC and it runs, with nothing to install beside it.
 
 ### Build on Linux
 
@@ -98,7 +99,7 @@ You need clang, lld and make on a 64-bit x86 system.
 make CONFIG=release -j16
 ```
 
-The editor is built to `build/release/linux/lathe`. `CONFIG` is `release`, `quick`, `full` or `debug`, the same four as on Windows.
+The editor is built to `build/release/linux/lathe`. `CONFIG` is `release`, `full` or `debug`, the same three as on Windows.
 
 ### Make a game
 
