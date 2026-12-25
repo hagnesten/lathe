@@ -1852,6 +1852,7 @@ bool graphics::canvas_traced_start ( canvas& paint ) {
 	paint.clear.clear = true;
 
 	paint.meshes.met = &paint.meeting.plain;
+	paint.meshes.met_over = &paint.meeting.over;
 	paints_reload ( paint.meshes, stock::text ( ) );
 
 	return true;

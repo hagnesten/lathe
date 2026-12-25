@@ -1,4 +1,5 @@
 #include "graphics/traced/around/around.h"
+#include "graphics/liquids/liquids.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
 #include "models/materials/materials.h"
@@ -57,7 +58,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 		if ( state.casting && !around_casts ( drawer, state, one ) )
 			continue;
 
-		if ( one.round || one.liquid || !around_takes ( drawer, state, one ) )
+		if ( one.round || !around_takes ( drawer, state, one ) )
 			continue;
 
 		if ( one.sheet.get ( ) ) {
@@ -84,6 +85,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 			continue;
 
 		around_solid ( drawer, one, made );
+		liquids_fill ( one, low, high, made.made );
 		made.item = i;
 
 		if ( made.look.value )
@@ -115,8 +117,12 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 		else if ( one.item >= 0 )
 			material = items [ one.item ].material;
 
-		if ( state.clear && one.item >= 0 )
-			one.fronts = materials_sides ( drawer, items [ one.item ] ) == static_cast < int32_t > ( models::material_sides::FRONT );
+		if ( state.clear && one.item >= 0 ) {
+
+			one.pours = items [ one.item ].liquid;
+			one.fronts = !one.pours && materials_sides ( drawer, items [ one.item ] ) == static_cast < int32_t > ( models::material_sides::FRONT );
+
+		}
 
 		if ( here )
 			around_put ( drawer, state, material, one, shape );
@@ -287,7 +293,7 @@ void graphics::around_put ( mesh_drawer& drawer, around_state& state, stock::nam
 	row.first_point = shape.first_point;
 	row.first_index = shape.first_index;
 	row.look = static_cast < uint32_t > ( look );
-	row.moved = ( state.clear ? of.fronts : shape.moved ) ? 1u : 0u;
+	row.moved = state.clear ? ( of.pours ? AROUND_POURS : of.fronts ? AROUND_FRONTS : 0u ) : shape.moved ? 1u : 0u;
 	state.glassy = state.glassy || ( state.clear && materials_glass ( drawer, material ) );
 	around_throws ( drawer, material, of, row );
 	state.items.push ( item );
@@ -322,7 +328,7 @@ bool graphics::around_casts ( mesh_drawer& drawer, around_state& state, const me
 
 bool graphics::around_takes ( const mesh_drawer& drawer, const around_state& state, const mesh_item& item ) {
 
-	return ( materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE ) == state.clear;
+	return ( item.liquid || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE ) == state.clear;
 
 }
 
@@ -446,13 +452,13 @@ void graphics::around_kept ( mesh_drawer& drawer, const float* eye, const double
 int32_t graphics::around_look_of ( around_state& state, const repeat_draw& of ) {
 
 	for ( int32_t i = state.looks.count ( ) - 1; i >= 0; i-- )
-		if ( state.looks [ i ].set.value == of.look.value && state.looks [ i ].paint == of.paint )
+		if ( state.looks [ i ].set.value == of.look.value && state.looks [ i ].paint == of.paint && state.looks [ i ].pours == of.pours )
 			return i;
 
 	if ( state.looks.count ( ) == AROUND_LOOKS_MOST )
 		return -1;
 
-	state.looks.push ( { of.look, of.paint } );
+	state.looks.push ( { of.look, of.paint, of.pours } );
 
 	return state.looks.count ( ) - 1;
 

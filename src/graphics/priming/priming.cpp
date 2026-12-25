@@ -158,7 +158,7 @@ void graphics::priming_make ( mesh_drawer& drawer, prime_job& job ) {
 		return;
 
 	if ( job.liquid && job.liquid_program.problem.empty ( ) )
-		job.made_liquid.pixel = shaders_make ( drawer.on, job.liquid_program.made );
+		liquids_shaders ( drawer, job.liquid_program, job.made_liquid );
 
 	stock::list < ready_plain > plains;
 
@@ -170,7 +170,7 @@ void graphics::priming_make ( mesh_drawer& drawer, prime_job& job ) {
 
 		if ( !one.liquid )
 			paints_pipeline ( job.made, *one.plain );
-		else if ( job.made_liquid.pixel.value )
+		else if ( one.plain->traced ? job.made_liquid.met.value : job.made_liquid.pixel.value )
 			liquids_pipeline ( job.made_liquid, job.made.layout, *one.plain, one.faces );
 
 	}

@@ -27,13 +27,13 @@ constinit const char* const graphics::liquids_source =
 	"\tmesh_to_pixel made = given;\n"
 	"\tfloat over = dot ( given.fill.xyz, given.world ) - given.fill.w;\n"
 	"\tfloat reach;\n"
-	"\tfloat3 ray = mesh_ray ( given.world, reach );\n"
-	"\tfloat3 side = cross ( ddx ( given.world ), ddy ( given.world ) );\n"
+	"\tfloat3 ray = met_ray ( given, reach );\n"
+	"\tbool leaves = met_leaves ( given, ray );\n"
 	"\tfloat falling = dot ( given.fill.xyz, ray );\n"
 	"\tmade.top.a = 0;\n"
 	"\tif ( over > 0 )\n"
 	"\t\tdiscard;\n"
-	"\tif ( falling < 0 && dot ( side, given.normal ) * dot ( side, ray ) > 0 ) {\n"
+	"\tif ( falling < 0 && leaves ) {\n"
 	"\t\tmade.world = given.world - ray * ( over / falling );\n"
 	"\t\tmade.normal = given.fill.xyz;\n"
 	"\t\tmade.tangent = float4 ( 0, 0, 0, 0 );\n"
@@ -123,20 +123,32 @@ graphics::liquid_look& graphics::liquids_look ( mesh_drawer& drawer, int32_t pai
 
 	if ( at == drawer.liquids.count ( ) )
 		drawer.liquids.push ( liquid_look ( ) );
-	else if ( drawer.liquids [ at ].version == version )
+	else if ( drawer.liquids [ at ].version == version && ( drawer.liquids [ at ].traced || !drawer.met ) )
 		return drawer.liquids [ at ];
 
 	liquid_look& made = drawer.liquids [ at ];
+	paint_ask ask = paint < 0 ? paint_ask ( ) : drawer.paints [ paint ].program.asked;
 	paint_program program;
 
+	ask.traced = drawer.met != nullptr;
 	liquids_drop ( drawer, made );
 	made.paint = paint;
 	made.version = version;
 
-	if ( paints_compile ( drawer.content_root, paint < 0 ? paint_ask ( ) : drawer.paints [ paint ].program.asked, paint_use::LIQUID, program ) )
-		made.pixel = shaders_make ( drawer.on, program.made );
+	if ( paints_compile ( drawer.content_root, ask, paint_use::LIQUID, program ) )
+		liquids_shaders ( drawer, program, made );
+
+	made.traced = ask.traced;
 
 	return made;
+
+}
+
+void graphics::liquids_shaders ( mesh_drawer& drawer, const paint_program& from, liquid_look& into ) {
+
+	into.traced = from.asked.traced;
+	into.pixel = shaders_make ( drawer.on, from.made );
+	into.met = into.traced ? shaders_make ( drawer.on, from.met ) : gpu::shader ( );
 
 }
 
@@ -178,9 +190,9 @@ graphics::sampled_pipeline& graphics::liquids_pipeline ( liquid_look& from, gpu:
 	made.plain = &plain;
 	made.faces = faces;
 	made.own.desc = plain.desc;
-	made.own.desc.pixel = from.pixel;
+	made.own.desc.pixel = plain.traced ? from.met : from.pixel;
 	made.own.desc.layouts [ 2 ] = layout;
-	made.own.desc.depth_write = true;
+	made.own.desc.depth_write = !plain.traced;
 	made.own.desc.culling = faces == liquid_faces::ALL ? gpu::cull::NONE : ( faces == liquid_faces::FRONTS ? gpu::cull::BACK : gpu::cull::FRONT );
 	made.own.desc.name = "liquid";
 	return from.pipelines.push ( made ).own;
@@ -205,7 +217,9 @@ void graphics::liquids_drop ( mesh_drawer& drawer, liquid_look& from ) {
 
 	from.pipelines.clear ( );
 	gpu::shader_destroy ( drawer.on, from.pixel );
+	gpu::shader_destroy ( drawer.on, from.met );
 	from.pixel = gpu::shader ( );
+	from.met = gpu::shader ( );
 
 }
 

@@ -306,7 +306,7 @@ bool graphics::paints_compile ( const stock::text& root, const paint_ask& ask, p
 
 	bool fine = shade::compile ( asked, out.made );
 
-	if ( fine && ask.traced && as == paint_use::MESH ) {
+	if ( fine && ask.traced && as != paint_use::DECAL ) {
 
 		source = paints_source ( ask, as, meeting_source );
 		asked.source = source.get ( );

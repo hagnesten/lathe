@@ -444,6 +444,7 @@ namespace graphics {
 		float met_spill = 0.0f;
 		float spill = 0.0f;
 		sampled_pipeline* met = nullptr;
+		sampled_pipeline* met_over = nullptr;
 		gpu::texture traced;
 		int32_t traced_binding = 0;
 		gpu::texture spilled;

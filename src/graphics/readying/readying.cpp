@@ -62,6 +62,12 @@ void graphics::readying_programs ( mesh_drawer& drawer, const stock::list < mode
 
 void graphics::readying_plains ( mesh_drawer& drawer, const models::material& look, stock::list < ready_plain >& out ) {
 
+	if ( drawer.met_over )
+		out.push ( { drawer.met_over, true, liquid_faces::ALL } );
+
+	if ( drawer.met_over && !models::material_solid ( look ) )
+		out.push ( { drawer.met_over } );
+
 	if ( models::material_solid ( look ) ) {
 
 		out.push ( { &drawer.opaque } );

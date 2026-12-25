@@ -15,6 +15,8 @@
 #define AROUND_LOOKS_MOST 254
 #define AROUND_FIRST_ITEMS 256
 #define AROUND_PAINTED 0.5f
+#define AROUND_FRONTS 1u
+#define AROUND_POURS 2u
 
 namespace graphics {
 
@@ -42,6 +44,7 @@ namespace graphics {
 
 		gpu::bind_set set;
 		int32_t paint = -1;
+		bool pours = false;
 
 	};
 

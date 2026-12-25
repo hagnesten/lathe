@@ -1,5 +1,6 @@
 #include "graphics/traced/meeting/meeting.h"
 #include "graphics/facings/facings.h"
+#include "graphics/liquids/liquids.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/paints/paints.h"
 #include "graphics/shaders/shaders.h"
@@ -153,9 +154,11 @@ constinit const char* const graphics::meeting_clear_source =
 	"\treturn met_rows [ k ].xyz * point.x + met_rows [ k + 1u ].xyz * point.y + met_rows [ k + 2u ].xyz * point.z;\n"
 	"}\n"
 	"\n"
-	"bool met_unseen ( uint4 hit, float3 way ) {\n"
+	"bool met_unseen ( uint4 hit, float3 way, float3 place ) {\n"
 	"\tuint k = uint ( met_knobs.sun.y ) + hit.y * 14u;\n"
 	"\tuint4 kept = as_uint ( met_rows [ k + 11u ] );\n"
+	"\tif ( kept.w == 2u )\n"
+	"\t\treturn dot ( met_rows [ k + 8u ].xyz, place ) > met_rows [ k + 8u ].w;\n"
 	"\tif ( kept.w == 0u )\n"
 	"\t\treturn false;\n"
 	"\tuint corner = kept.y + hit.z * 3u;\n"
@@ -189,7 +192,7 @@ constinit const char* const graphics::meeting_clear_source =
 	"\t\tif ( next.y == 4294967295u )\n"
 	"\t\t\tbreak;\n"
 	"\t\tnear = as_float ( next.x ) * 1.00001 + 0.00005;\n"
-	"\t\tif ( met_unseen ( next, way ) )\n"
+	"\t\tif ( met_unseen ( next, way, start + way * as_float ( next.x ) ) )\n"
 	"\t\t\tcontinue;\n"
 	"\t\tleft--;\n"
 	"\t\tif ( left == 0u )\n"
@@ -599,9 +602,11 @@ bool graphics::meeting_looks ( meeting_drawer& drawer, mesh_drawer& meshes, cons
 	for ( int32_t i = 0; fine && i < around.looks.count ( ); i++ ) {
 
 		const around_look& look = around.looks [ i ];
-		bool worn = look.paint < 0 || meshes.paints [ look.paint ].met.value;
+		bool pours = look.pours && liquids_look ( meshes, look.paint ).met.value;
+		bool worn = pours || look.paint < 0 || meshes.paints [ look.paint ].met.value;
+		gpu::bind_layout layout = look.paint < 0 ? meshes.layouts [ 2 ] : meshes.paints [ look.paint ].layout;
 
-		fine = gpu::pipeline_set ( list, meeting_take ( drawer, meshes, look.paint, plain ) ) && gpu::bind_set_use ( list, 1, set ) && gpu::bind_set_use ( list, 2, worn ? look.set : usual ) && gpu::draw ( list, 3, 1, 0, i + 2 );
+		fine = gpu::pipeline_set ( list, pours ? sampling_take ( drawer.on, liquids_pipeline ( liquids_look ( meshes, look.paint ), layout, plain, liquid_faces::ALL ), 1 ) : meeting_take ( drawer, meshes, look.paint, plain ) ) && gpu::bind_set_use ( list, 1, set ) && gpu::bind_set_use ( list, 2, worn ? look.set : usual ) && gpu::draw ( list, 3, 1, 0, i + 2 );
 
 	}
 

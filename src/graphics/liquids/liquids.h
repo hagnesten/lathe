@@ -16,6 +16,8 @@ namespace graphics {
 
 	struct mesh_instance;
 
+	struct paint_program;
+
 	extern const char* const liquids_plain_source;
 
 	extern const char* const liquids_source;
@@ -41,6 +43,8 @@ namespace graphics {
 		int32_t paint = -1;
 		uint64_t version = 0;
 		gpu::shader pixel;
+		gpu::shader met;
+		bool traced = false;
 		stock::list < liquid_pipeline > pipelines;
 
 	};
@@ -52,6 +56,8 @@ namespace graphics {
 	int32_t liquids_key ( int32_t paint );
 
 	liquid_look& liquids_look ( mesh_drawer& drawer, int32_t paint );
+
+	void liquids_shaders ( mesh_drawer& drawer, const paint_program& from, liquid_look& into );
 
 	void liquids_put ( mesh_drawer& drawer, liquid_look& made );
 
