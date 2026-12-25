@@ -6,6 +6,7 @@
 
 #define KEYING_FILE "shortcuts.lines"
 #define KEYING_ALIASES 4
+#define KEYING_BROWSE "keys_"
 
 namespace workshop {
 
@@ -15,7 +16,13 @@ namespace workshop {
 
 	bool keying_reset_run ( action_context& at, const action_values& given, action_result& out );
 
+	bool keying_export ( action_context& at, const action_values& given, action_result& out );
+
+	bool keying_import ( action_context& at, const action_values& given, action_result& out );
+
 	bool keying_reset ( action_registry& registry, const char* action, stock::text& why );
+
+	const action_definition* keying_holder ( const action_registry& registry, const stock::text& keys );
 
 	bool keying_chord_fine ( const char* keys );
 

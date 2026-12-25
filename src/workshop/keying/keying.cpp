@@ -32,10 +32,109 @@ void workshop::keying_register ( action_registry& registry ) {
 			.journaled = false,
 			.run = keying_reset_run,
 			.arguments = { { .name = "action", .tip = "The action's name; every action when left out" } }
+		},
+		{
+			.name = "shortcut_export",
+			.title = "Export shortcuts",
+			.shape = gui::glyph::KEYS,
+			.description = "Writes the shortcuts that differ from their actions' own to a file, for another computer or person to import.",
+			.menu = "Edit/Export shortcuts to file",
+			.keywords = "keys keyboard share save write",
+			.journaled = false,
+			.run = keying_export,
+			.arguments = { { .name = "path", .tip = "The file in full, or a folder to write " KEYING_FILE " into", .required = true } }
+		},
+		{
+			.name = "shortcut_import",
+			.title = "Import shortcuts",
+			.shape = gui::glyph::KEYS,
+			.description = "Takes every shortcut from an exported file; actions the file does not name get their own back. The editor keeps them for next time.",
+			.menu = "Edit/Import shortcuts from file",
+			.keywords = "keys keyboard share load read",
+			.journaled = false,
+			.run = keying_import,
+			.arguments = { { .name = "path", .tip = "The exported file in full", .required = true } }
 		}
 	};
 
 	actions_rows ( registry, rows );
+
+}
+
+bool workshop::keying_export ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !at.registry ) {
+
+		out.message = stock::text ( "there are no shortcuts to export here" );
+
+		return false;
+
+	}
+
+	stock::text path = stock::path_normalize ( stock::text ( given.get ( "path" ) ) );
+
+	if ( os::file_is_folder ( path ) )
+		path = stock::path_join ( path, KEYING_FILE );
+
+	if ( !keying_save ( *at.registry, path, out.message ) )
+		return false;
+
+	out.message = stock::writer ( ).add ( "shortcuts written to " ).add ( path ).take ( );
+
+	return true;
+
+}
+
+bool workshop::keying_import ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !at.registry ) {
+
+		out.message = stock::text ( "there are no shortcuts to change here" );
+
+		return false;
+
+	}
+
+	stock::text path = stock::path_normalize ( stock::text ( given.get ( "path" ) ) );
+	stock::list < uint8_t > bytes;
+	stock::lines_document document;
+
+	if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
+
+		out.message = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
+
+		return false;
+
+	}
+
+	if ( !stock::lines_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), document ) || !stock::lines_heads ( document, "shortcuts" ) ) {
+
+		out.message = stock::writer ( ).add ( path ).add ( " does not hold shortcuts" ).take ( );
+
+		return false;
+
+	}
+
+	keying_reset ( *at.registry, nullptr, out.message );
+
+	int32_t applied = keying_load ( *at.registry, path );
+
+	if ( !at.shortcuts.empty ( ) && !keying_save ( *at.registry, at.shortcuts, out.message ) )
+		return false;
+
+	out.message = stock::writer ( ).number ( applied ).add ( applied == 1 ? " shortcut taken from " : " shortcuts taken from " ).add ( path ).take ( );
+
+	return true;
+
+}
+
+const workshop::action_definition* workshop::keying_holder ( const action_registry& registry, const stock::text& keys ) {
+
+	for ( const action_definition& one : registry.actions )
+		if ( !keys.empty ( ) && one.shortcut == keys )
+			return &one;
+
+	return nullptr;
 
 }
 
@@ -268,6 +367,9 @@ int32_t workshop::keying_load ( action_registry& registry, const stock::text& pa
 
 	stock::list < uint8_t > bytes;
 	stock::lines_document document;
+	stock::list < stock::text > actions;
+	stock::list < stock::text > chords;
+	stock::text why;
 	int32_t applied = 0;
 
 	if ( os::file_load ( path, bytes ) != os::file_error::NONE || !stock::lines_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), document ) )
@@ -286,10 +388,22 @@ int32_t workshop::keying_load ( action_registry& registry, const stock::text& pa
 
 		stock::text action ( stock::lines_letters ( document, name ), name->text_size );
 		stock::text chord ( stock::lines_letters ( document, keys ), keys->text_size );
-		stock::text why;
 
-		if ( keying_set ( registry, action.get ( ), chord.get ( ), why ) )
+		if ( !actions_find ( registry, action.get ( ) ) || ( !chord.empty ( ) && !keying_chord_fine ( chord.get ( ) ) ) )
+			continue;
+
+		keying_set ( registry, action.get ( ), nullptr, why );
+		actions.push ( action );
+		chords.push ( chord );
+
+	}
+
+	for ( int32_t i = 0; i < actions.count ( ); i++ ) {
+
+		if ( keying_set ( registry, actions [ i ].get ( ), chords [ i ].get ( ), why ) )
 			applied++;
+		else
+			keying_reset ( registry, actions [ i ].get ( ), why );
 
 	}
 

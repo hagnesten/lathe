@@ -38,8 +38,9 @@ void workshop::views_ahead ( shell& made ) {
 	bool started = ui.pointer.down && !ui.was_down;
 	stock::text root = made.at && made.at->game ? browsing_root ( *made.at->game ) : stock::text ( );
 	stock::text filter = sheet.search;
+	float name = wide ? AHEAD_NAME_WIDTH : stock::max ( before->width - AHEAD_STATE_WIDTH - AHEAD_NARROW_REST, AHEAD_NAME_LEAST );
 
-	views_ahead_head ( made, wide );
+	views_ahead_head ( made, wide, name );
 
 	int32_t list = gui::scroller ( ui, "ahead rows", 0.0f );
 	int32_t shown = 0;
@@ -63,7 +64,7 @@ void workshop::views_ahead ( shell& made ) {
 			shown++;
 
 			if ( open )
-				views_ahead_row ( made, one, root, wide, started );
+				views_ahead_row ( made, one, root, wide, name, started );
 
 		}
 
@@ -89,7 +90,7 @@ void workshop::views_ahead_bar ( shell& made ) {
 	for ( const content::held_line& one : sheet.lines )
 		loading += one.state == content::held_state::WAITING ? 1 : 0;
 
-	ui.nodes [ bar ].inset = made.look.space;
+	ui.nodes [ bar ].inset = made.look.space_small;
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	counted.number ( sheet.lines.count ( ) ).add ( sheet.lines.count ( ) == 1 ? " file, " : " files, " );
 	profiling_bytes ( counted, sheet.bytes );
@@ -114,25 +115,33 @@ void workshop::views_ahead_bar ( shell& made ) {
 
 }
 
-void workshop::views_ahead_head ( shell& made, bool wide ) {
+void workshop::views_ahead_head ( shell& made, bool wide, float name ) {
 
 	gui::context& ui = made.ui;
 	int32_t head = gui::row ( ui, "ahead head", made.look.space, made.look.space_small );
 
 	gui::align ( ui, head, gui::node_align::CENTER );
 	ui.nodes [ head ].want_height = made.look.control_height;
-	gui::size ( ui, gui::label ( ui, "File", gui::tone::TEXT_DIM ), AHEAD_ICON + made.look.space + AHEAD_NAME_WIDTH, 0.0f );
-	gui::size ( ui, gui::label ( ui, "Size", gui::tone::TEXT_DIM ), AHEAD_SIZE_WIDTH, 0.0f );
+	gui::size ( ui, gui::label ( ui, "File", gui::tone::TEXT_DIM ), AHEAD_ICON + made.look.space + name, 0.0f );
 
-	if ( wide )
+	if ( wide ) {
+
+		gui::size ( ui, gui::label ( ui, "Size", gui::tone::TEXT_DIM ), AHEAD_SIZE_WIDTH, 0.0f );
 		gui::size ( ui, gui::label ( ui, "When it loaded", gui::tone::TEXT_DIM ), AHEAD_TRACK_WIDTH, 0.0f );
+
+	}
 
 	gui::size ( ui, gui::label ( ui, "State", gui::tone::TEXT_DIM ), AHEAD_STATE_WIDTH, 0.0f );
 
-	int32_t wanted = gui::label ( ui, "Wanted by", gui::tone::TEXT_DIM );
+	if ( wide ) {
 
-	gui::grow ( ui, wanted, 1.0f );
-	ui.nodes [ wanted ].cut_end = true;
+		int32_t wanted = gui::label ( ui, "Wanted by", gui::tone::TEXT_DIM );
+
+		gui::grow ( ui, wanted, 1.0f );
+		ui.nodes [ wanted ].cut_end = true;
+
+	}
+
 	gui::end ( ui );
 
 	int32_t rule = gui::row ( ui, "ahead rule" );
@@ -215,7 +224,7 @@ void workshop::views_ahead_track ( shell& made, const content::held_line& one ) 
 
 }
 
-void workshop::views_ahead_row ( shell& made, const content::held_line& one, const stock::text& root, bool wide, bool started ) {
+void workshop::views_ahead_row ( shell& made, const content::held_line& one, const stock::text& root, bool wide, float across, bool started ) {
 
 	gui::context& ui = made.ui;
 	ahead_sheet& sheet = made.ahead;
@@ -228,7 +237,9 @@ void workshop::views_ahead_row ( shell& made, const content::held_line& one, con
 	int32_t row = gui::row ( ui, one.path.get ( ), made.look.space, made.look.space_small );
 	bool hovered = ui.nodes [ row ].hovered;
 
-	profiling_bytes ( size, one.bytes );
+	if ( one.bytes > 0 )
+		profiling_bytes ( size, one.bytes );
+
 	gui::align ( ui, row, gui::node_align::CENTER );
 	ui.nodes [ row ].radius = made.look.radius;
 	ui.nodes [ row ].fill = picked ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
@@ -237,25 +248,33 @@ void workshop::views_ahead_row ( shell& made, const content::held_line& one, con
 
 	int32_t called = gui::label ( ui, name.get ( ), one.let_go > 0 ? gui::tone::TEXT_DIM : gui::tone::TEXT );
 
-	gui::size ( ui, called, AHEAD_NAME_WIDTH, 0.0f );
+	gui::size ( ui, called, across, 0.0f );
 	ui.nodes [ called ].cut_end = true;
 	gui::tip ( ui, called, name.get ( ) );
-	gui::size ( ui, gui::label ( ui, size.get ( ), gui::tone::TEXT_DIM ), AHEAD_SIZE_WIDTH, 0.0f );
 
-	if ( wide )
+	if ( wide ) {
+
+		gui::size ( ui, gui::label ( ui, size.get ( ), gui::tone::TEXT_DIM ), AHEAD_SIZE_WIDTH, 0.0f );
 		views_ahead_track ( made, one );
 
-	int32_t said = gui::label ( ui, state.get ( ), failed ? gui::tone::DANGER : gui::tone::TEXT_DIM );
+	}
+
+	int32_t said = gui::label ( ui, failed ? "Cannot be read" : state.get ( ), failed ? gui::tone::DANGER : gui::tone::TEXT_DIM );
 
 	gui::size ( ui, said, AHEAD_STATE_WIDTH, 0.0f );
 	ui.nodes [ said ].cut_end = true;
 	gui::tip ( ui, said, state.get ( ) );
 
-	int32_t words = gui::label ( ui, wanted.get ( ), gui::tone::TEXT_DIM );
+	if ( wide ) {
 
-	gui::grow ( ui, words, 1.0f );
-	ui.nodes [ words ].cut_end = true;
-	gui::tip ( ui, words, wanted.get ( ) );
+		int32_t words = gui::label ( ui, wanted.get ( ), gui::tone::TEXT_DIM );
+
+		gui::grow ( ui, words, 1.0f );
+		ui.nodes [ words ].cut_end = true;
+		gui::tip ( ui, words, wanted.get ( ) );
+
+	}
+
 	gui::end ( ui );
 
 	if ( started && hovered )

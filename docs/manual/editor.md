@@ -433,6 +433,9 @@ Each action is registered with its own shortcut, and any can be changed. Window 
 | Click an action's keys | Picks the action, its title in the accent, and waits, showing "Press keys"; while it waits no shortcut runs |
 | Press keys | With Ctrl, Shift and Alt held as wanted, runs `shortcut_set` with them; keys another action has are refused, the reason in the status bar |
 | Escape, or a click elsewhere | Stops waiting and leaves the keys as they were |
+| Click Find by keys, then press keys | Leaves only the action those keys run, or says that no action runs on them; Show all brings the others back |
+| Import... | Picks an exported file and takes every shortcut from it |
+| Export... | Picks a folder and writes the changed shortcuts there as `shortcuts.lines` |
 | Clear | Shown while the picked action has keys: takes them away |
 | Reset | Shown while the picked action's keys are not its own: gives them back through `shortcut_reset` |
 | Reset all | Shown while any action's keys are not its own: gives every action its own back |
@@ -441,6 +444,8 @@ Each action is registered with its own shortcut, and any can be changed. Window 
 | --- | --- |
 | `shortcut_set action=edit_undo keys=Ctrl+Shift+U` | Gives an action the keys that run it, written as `Ctrl+`, `Shift+` and `Alt+` in that order and then one key; leaving `keys` out takes the shortcut away. Keys another action has, an action that does not exist and keys written another way are refused with the reason. It is not an undo step |
 | `shortcut_reset [action=edit_undo]` | Gives an action its own shortcut back, or every action when none is named; Edit and Reset shortcuts runs it for all. One action's own keys are refused while another action has them. It is not an undo step |
+| `shortcut_export path=C:/shared` | Writes the shortcuts that differ from their actions' own to a file, or into a folder as `shortcuts.lines` |
+| `shortcut_import path=C:/shared/shortcuts.lines` | Takes every shortcut from an exported file; actions it does not name get their own back. A file of another kind is refused and changes nothing. It is not an undo step |
 
 The editor window keeps the shortcuts that differ from each action's own in `shortcuts.lines` in Lathe's settings folder, written after each change and read when it starts, so a shortcut set back to its own is dropped from the file:
 

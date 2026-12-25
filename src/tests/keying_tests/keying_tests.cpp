@@ -220,7 +220,107 @@ void tests::keying_resets_shortcuts ( check& report ) {
 
 }
 
+void tests::keying_exports_and_imports ( check& report ) {
+
+	workshop::action_registry first;
+	workshop::action_registry second;
+	workshop::action_context from;
+	workshop::action_context to;
+	stock::text root;
+
+	if ( os::folder_temp_make ( "lathe-shared-keys", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	stock::text file = stock::path_join ( root, KEYING_FILE );
+	stock::text line = stock::writer ( ).add ( "shortcut_import path=" ).add ( workshop::actions_quoted ( file ) ).take ( );
+
+	workshop::actions_builtin ( first );
+	workshop::actions_builtin ( second );
+	from.registry = &first;
+	to.registry = &second;
+	to.shortcuts = stock::path_join ( root, "kept/" KEYING_FILE );
+
+	workshop::actions_command ( first, from, "shortcut_set action=edit_undo" );
+	workshop::actions_command ( first, from, "shortcut_set action=edit_redo keys=Ctrl+Z" );
+	workshop::actions_command ( first, from, "shortcut_set action=edit_undo keys=Ctrl+Y" );
+	workshop::actions_command ( second, to, "shortcut_set action=entity_destroy" );
+
+	workshop::action_result out = workshop::actions_command ( first, from, stock::writer ( ).add ( "shortcut_export path=" ).add ( workshop::actions_quoted ( root ) ).get ( ) );
+
+	report.expect ( out.fine && os::file_exists ( file ), out.message.get ( ) );
+
+	workshop::action_result in = workshop::actions_command ( second, to, line.get ( ) );
+
+	report.expect ( in.fine && in.message.starts ( "2 shortcuts taken from " ), in.message.get ( ) );
+	report.expect ( workshop::actions_find ( second, "edit_undo" )->shortcut == "Ctrl+Y" && workshop::actions_find ( second, "edit_redo" )->shortcut == "Ctrl+Z", "two actions that traded keys arrive traded" );
+	report.expect ( workshop::actions_find ( second, "entity_destroy" )->shortcut == "Delete", "an action the file does not name gets its own keys back" );
+
+	workshop::action_registry later;
+
+	workshop::actions_builtin ( later );
+	report.expect ( workshop::keying_load ( later, to.shortcuts ) == 2 && workshop::actions_find ( later, "edit_undo" )->shortcut == "Ctrl+Y", "and the next start has them too" );
+
+	build_write ( root, KEYING_FILE, "lathe scene 1\n" );
+	in = workshop::actions_command ( second, to, line.get ( ) );
+	report.expect ( !in.fine && in.message.find ( "does not hold shortcuts" ) >= 0 && workshop::actions_find ( second, "edit_undo" )->shortcut == "Ctrl+Y", "a file of another kind is refused and changes nothing" );
+	report.expect ( !workshop::actions_command ( second, to, "shortcut_import path=nowhere/none.lines" ).fine, "and so is a file that is not there" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::keying_view_finds_by_keys ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+	bench.at.registry = &bench.registry;
+	shell_bench_open ( bench );
+	workshop::shell_act ( made, "view_show view=shortcuts" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const gui::node* finder = shell_hinted ( made, "Find by keys" );
+
+	if ( !report.expect ( finder != nullptr, "the view has a field to find an action by its keys" ) )
+		return;
+
+	gui::node target = *finder;
+
+	shell_frame_at ( made, &target, false );
+	shell_frame_at ( made, &target, true );
+	shell_frame_at ( made, &target, false );
+	made.ui.keys.chord = stock::text ( "Ctrl+Y" );
+	shell_frame_at ( made, &target, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( made.shortcuts_keys == "Ctrl+Y" && shell_node ( made, gui::node_kind::TEXT, "Redo" ) && !shell_field ( made, "Ctrl+Z" ), "pressing keys leaves only the action they run" );
+	report.expect ( workshop::actions_find ( bench.registry, "edit_redo" )->shortcut == "Ctrl+Y", "and changes no shortcut" );
+
+	made.shortcuts_keys = stock::text ( "Ctrl+Shift+Alt+F9" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "No action runs on Ctrl+Shift+Alt+F9" ) != nullptr, "keys nothing runs on are said to be free" );
+
+	shell_click ( made, gui::node_kind::BUTTON, "Show all" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( made.shortcuts_keys.empty ( ) && shell_field ( made, "Ctrl+Z" ), "Show all brings the rest back" );
+
+	shell_click ( made, gui::node_kind::BUTTON, "Import..." );
+	report.expect ( made.settings_browse == KEYING_BROWSE "import", "Import asks for a file with the dialog" );
+	shell_click ( made, gui::node_kind::BUTTON, "Export..." );
+	report.expect ( made.settings_browse == KEYING_BROWSE "export", "and Export for a folder" );
+
+}
+
 void tests::keying_tests ( suite& into ) {
+
+	into.add ( "keying_exports_and_imports", keying_exports_and_imports );
+	into.add ( "keying_view_finds_by_keys", keying_view_finds_by_keys );
 
 	into.add ( "keying_sets_saves_and_loads_shortcuts", keying_sets_saves_and_loads_shortcuts );
 	into.add ( "keying_view_edits_shortcuts", keying_view_edits_shortcuts );

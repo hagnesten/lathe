@@ -753,6 +753,7 @@ namespace workshop {
 		bool audit = false;
 		stock::list < stock::text > workspace_names;
 		stock::text shortcuts_search;
+		stock::text shortcuts_keys;
 		stock::list < stock::text > shortcuts_folded;
 		stock::text shortcut_picked;
 		int32_t workspace_read_at = SHELL_NEVER;

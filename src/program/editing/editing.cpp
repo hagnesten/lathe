@@ -819,6 +819,34 @@ void program::editing_maker_browse ( workshop::shell& made, os::window* shown, c
 
 }
 
+void program::editing_keys_browse ( workshop::shell& made, os::window* shown, bool import ) {
+
+	stock::list < stock::text > picked;
+	stock::text folder;
+
+	if ( !shown || !os::dialog_supported ( ) ) {
+
+		made.console_wants = stock::text ( import ? "shortcut_import path=" : "shortcut_export path=" );
+		workshop::shell_show ( made, workshop::dock_view::CONSOLE );
+
+		return;
+
+	}
+
+	if ( import ) {
+
+		if ( os::dialog_pick ( shown, "Import shortcuts", folder, "Shortcuts", "*.lines", false, picked ) && !picked.empty ( ) )
+			workshop::shell_act ( made, workshop::action_line ( "shortcut_import" ).text ( "path", picked [ 0 ] ) );
+
+		return;
+
+	}
+
+	if ( os::dialog_pick_folder ( shown, "Pick the folder to export the shortcuts to", folder, folder ) )
+		workshop::shell_act ( made, workshop::action_line ( "shortcut_export" ).text ( "path", folder ) );
+
+}
+
 void program::editing_settings_browse ( doing_state& state, workshop::shell& made, os::window* shown ) {
 
 	stock::text field = made.settings_browse;
@@ -831,6 +859,14 @@ void program::editing_settings_browse ( doing_state& state, workshop::shell& mad
 	if ( field.starts ( MAKERS_BROWSE ) ) {
 
 		editing_maker_browse ( made, shown, field.part ( stock::length ( MAKERS_BROWSE ), field.size ( ) - stock::length ( MAKERS_BROWSE ) ) );
+
+		return;
+
+	}
+
+	if ( field.starts ( KEYING_BROWSE ) ) {
+
+		editing_keys_browse ( made, shown, field == KEYING_BROWSE "import" );
 
 		return;
 

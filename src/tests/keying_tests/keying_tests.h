@@ -12,6 +12,10 @@ namespace tests {
 
 	void keying_resets_shortcuts ( check& report );
 
+	void keying_exports_and_imports ( check& report );
+
+	void keying_view_finds_by_keys ( check& report );
+
 	const gui::node* keying_button ( const workshop::shell& made, const char* words );
 
 	void keying_tests ( suite& into );

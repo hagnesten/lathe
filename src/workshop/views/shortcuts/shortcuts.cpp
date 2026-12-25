@@ -7,7 +7,9 @@
 #include "gui/widgets/floating/floating.h"
 #include "gui/widgets/fold/fold.h"
 #include "gui/widgets/icon/icon.h"
+#include "gui/widgets/button/button.h"
 #include "stock/strings/writer/writer.h"
+#include "workshop/keying/keying.h"
 
 void workshop::views_shortcuts ( shell& made ) {
 
@@ -35,6 +37,34 @@ void workshop::views_shortcuts ( shell& made ) {
 	gui::with_icon ( ui, search, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
 	gui::grow ( ui, search, 1.0f );
 
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
+	bool wide = !before || before->width >= SHORTCUTS_WIDE;
+	stock::text pressed;
+	int32_t finder = ui.nodes.count ( );
+
+	if ( gui::keys_field ( ui, "shortcuts keys", made.shortcuts_keys.get ( ), pressed ) )
+		made.shortcuts_keys = keying_alias ( pressed.get ( ) );
+
+	gui::field_hint ( ui, finder, "Find by keys" );
+	gui::tip ( ui, finder, "Click, then press keys to see the action they run" );
+	ui.nodes [ finder ].want_width = SHORTCUTS_KEYS_WIDTH;
+
+	if ( !made.shortcuts_keys.empty ( ) && gui::button ( ui, "Show all" ) )
+		made.shortcuts_keys = stock::text ( );
+
+	if ( !wide ) {
+
+		gui::end ( ui );
+		gui::align ( ui, gui::row ( ui, "tools", made.look.space_small ), gui::node_align::CENTER );
+
+	}
+
+	if ( shell_button ( made, "Import...", "shortcut_import" ) )
+		made.settings_browse = stock::text ( KEYING_BROWSE "import" );
+
+	if ( shell_button ( made, "Export...", "shortcut_export" ) )
+		made.settings_browse = stock::text ( KEYING_BROWSE "export" );
+
 	if ( picked && !picked->shortcut.empty ( ) && shell_button ( made, "Clear", "shortcut_set" ) )
 		pending = action_line ( "shortcut_set" ).text ( "action", picked->name ).take ( );
 
@@ -47,14 +77,14 @@ void workshop::views_shortcuts ( shell& made ) {
 	gui::end ( ui );
 
 	stock::text filter = ui.nodes [ search ].focused ? ui.editing : made.shortcuts_search;
-
-	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
-	bool wide = !before || before->width >= SHORTCUTS_WIDE;
 	stock::list < stock::text > menus;
 
 	shell_menu_names ( made, menus );
 	menus.push ( stock::text ( ) );
 	gui::scroller ( ui, "rows", made.look.space_small );
+
+	if ( made.registry && !made.shortcuts_keys.empty ( ) && !keying_holder ( *made.registry, made.shortcuts_keys ) )
+		gui::label ( ui, stock::writer ( ).add ( "No action runs on " ).add ( made.shortcuts_keys ).take ( ).get ( ), gui::tone::TEXT_DIM );
 
 	for ( int32_t m = 0; m < menus.count ( ); m++ )
 		views_shortcuts_menu ( made, menus [ m ], m, filter, picked, wide, pending );
@@ -84,6 +114,9 @@ void workshop::views_shortcuts_menu ( shell& made, const stock::text& menu, int3
 		if ( !( top == menu ) || !stock::contains_folded ( haystack.get ( ), filter.get ( ) ) )
 			continue;
 
+		if ( !made.shortcuts_keys.empty ( ) && !( one.shortcut == made.shortcuts_keys ) )
+			continue;
+
 		rows.push ( i );
 		keyed += one.shortcut.empty ( ) ? 0 : 1;
 
@@ -94,7 +127,7 @@ void workshop::views_shortcuts_menu ( shell& made, const stock::text& menu, int3
 
 	stock::writer total;
 	int32_t folded = made.shortcuts_folded.find ( menu );
-	bool open = folded < 0 || !filter.empty ( );
+	bool open = folded < 0 || !filter.empty ( ) || !made.shortcuts_keys.empty ( );
 
 	total.number ( keyed ).add ( " of " ).number ( rows.count ( ) ).add ( " with keys" );
 

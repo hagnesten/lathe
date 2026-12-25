@@ -123,6 +123,7 @@ void workshop::ahead_register ( action_registry& registry ) {
 			.shape = gui::glyph::CONTENT,
 			.description = "Lists the files the running game loaded ahead, one per line, with their state, size, the time they took and what wants them.",
 			.keywords = "files ahead loaded loading memory assets",
+			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = ahead_files
 		}
