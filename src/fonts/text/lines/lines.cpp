@@ -119,7 +119,7 @@ void fonts::lines_shape ( text_lines& of, int32_t from, int32_t to, uint32_t scr
 
 		const shaped_glyph& one = shaped.glyphs [ i ];
 		const glyph_place& place = placed.places [ i ];
-		stock::character_kind kind = stock::character_kind_of ( codes [ one.source ] );
+		stock::character_kind kind = stock::character_kind_of ( one.code );
 		bool hidden = kind == stock::character_kind::FORMAT || kind == stock::character_kind::CONTROL;
 		bool mark = shaping_glyph_class ( font, one.glyph ) == glyph_class::MARK || kind == stock::character_kind::MARK || kind == stock::character_kind::ENCLOSING_MARK;
 
@@ -131,12 +131,16 @@ void fonts::lines_shape ( text_lines& of, int32_t from, int32_t to, uint32_t scr
 		line_piece made;
 
 		made.glyph = one.glyph;
-		made.code = from + one.source;
+		made.code = from + one.start;
 		made.held_by = place.held_by >= 0 ? made_at [ place.held_by ] : -1;
 		made.spare = of.spares [ from ];
 		made.x = static_cast < float > ( place.x ) * scale;
 		made.y = static_cast < float > ( place.y ) * scale;
-		made.advance = mark ? 0.0f : static_cast < float > ( face_glyph_metrics ( font, one.glyph ).advance + place.advance ) * scale;
+
+		if ( !mark || shaped.keeps_widths )
+			made.advance = static_cast < float > ( face_glyph_metrics ( font, one.glyph ).advance + place.advance ) * scale;
+		else if ( shaped.widens_marks )
+			made.advance = static_cast < float > ( place.advance ) * scale;
 
 		if ( made.held_by < first )
 			made.held_by = -1;

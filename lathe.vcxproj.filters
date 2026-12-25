@@ -1387,8 +1387,14 @@
     <Filter Include="src\fonts\text\lines">
       <UniqueIdentifier>{6CDDE322-4892-B52C-F909-4E549B68038C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fonts\text\ordering">
+      <UniqueIdentifier>{664C3416-8CFB-6F4D-FE70-AE905DB8706C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fonts\text\placing">
       <UniqueIdentifier>{FAFE3A28-7FD6-F769-B75F-ADDDA6053701}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\text\reordering">
+      <UniqueIdentifier>{889AE28D-00D0-408B-0AD7-BC8E77A30A5F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fonts\text\shaping">
       <UniqueIdentifier>{547C495A-B94B-5338-5B31-CE4D7E991A7A}</UniqueIdentifier>
@@ -4624,11 +4630,17 @@
     <Filter Include="src\stock\characters\pairs">
       <UniqueIdentifier>{D5BD7818-679B-D106-BB48-72A37B29D893}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\characters\parting">
+      <UniqueIdentifier>{5BA44AE6-A81C-22F8-C1A0-29FD5489728D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\characters\scripts">
       <UniqueIdentifier>{61CE864D-3E2E-2B7A-A9ED-06F3FBD6962E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\characters\siding">
       <UniqueIdentifier>{FE334E6F-68C7-D60A-48FC-C5BB34C1EF8B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\characters\syllables">
+      <UniqueIdentifier>{18BE4610-82BD-E9E8-8537-4D9D2236C79B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\characters\tables">
       <UniqueIdentifier>{766ECC06-6F58-285D-7D6F-149546716815}</UniqueIdentifier>
@@ -6183,6 +6195,9 @@
     </Filter>
     <Filter Include="src\tests\reopening_tests">
       <UniqueIdentifier>{1955C8F5-0BF8-06FA-8C0E-A3BD14C647C5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\reordering_tests">
+      <UniqueIdentifier>{8F293BAB-D730-36AB-6DAF-9F36DC4BEF31}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\repeating_tests">
       <UniqueIdentifier>{394FE106-F168-E250-45FB-60D9C79E6BCB}</UniqueIdentifier>
@@ -9108,8 +9123,14 @@
     <ClCompile Include="src\fonts\text\lines\lines.cpp">
       <Filter>src\fonts\text\lines</Filter>
     </ClCompile>
+    <ClCompile Include="src\fonts\text\ordering\ordering.cpp">
+      <Filter>src\fonts\text\ordering</Filter>
+    </ClCompile>
     <ClCompile Include="src\fonts\text\placing\placing.cpp">
       <Filter>src\fonts\text\placing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\text\reordering\reordering.cpp">
+      <Filter>src\fonts\text\reordering</Filter>
     </ClCompile>
     <ClCompile Include="src\fonts\text\shaping\shaping.cpp">
       <Filter>src\fonts\text\shaping</Filter>
@@ -11931,11 +11952,17 @@
     <ClCompile Include="src\stock\characters\pairs\pairs.cpp">
       <Filter>src\stock\characters\pairs</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\parting\parting.cpp">
+      <Filter>src\stock\characters\parting</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\characters\scripts\scripts.cpp">
       <Filter>src\stock\characters\scripts</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\characters\siding\siding.cpp">
       <Filter>src\stock\characters\siding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\syllables\syllables.cpp">
+      <Filter>src\stock\characters\syllables</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\characters\tables\tables.cpp">
       <Filter>src\stock\characters\tables</Filter>
@@ -13409,6 +13436,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\reopening_tests\reopening_tests.cpp">
       <Filter>src\tests\reopening_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\reordering_tests\reordering_tests.cpp">
+      <Filter>src\tests\reordering_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\repeating_tests\repeating_tests.cpp">
       <Filter>src\tests\repeating_tests</Filter>
@@ -16385,8 +16415,14 @@
     <ClInclude Include="src\fonts\text\lines\lines.h">
       <Filter>src\fonts\text\lines</Filter>
     </ClInclude>
+    <ClInclude Include="src\fonts\text\ordering\ordering.h">
+      <Filter>src\fonts\text\ordering</Filter>
+    </ClInclude>
     <ClInclude Include="src\fonts\text\placing\placing.h">
       <Filter>src\fonts\text\placing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\text\reordering\reordering.h">
+      <Filter>src\fonts\text\reordering</Filter>
     </ClInclude>
     <ClInclude Include="src\fonts\text\shaping\shaping.h">
       <Filter>src\fonts\text\shaping</Filter>
@@ -19295,11 +19331,17 @@
     <ClInclude Include="src\stock\characters\pairs\pairs.h">
       <Filter>src\stock\characters\pairs</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\characters\parting\parting.h">
+      <Filter>src\stock\characters\parting</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\characters\scripts\scripts.h">
       <Filter>src\stock\characters\scripts</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\characters\siding\siding.h">
       <Filter>src\stock\characters\siding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\syllables\syllables.h">
+      <Filter>src\stock\characters\syllables</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\characters\tables\tables.h">
       <Filter>src\stock\characters\tables</Filter>
@@ -20815,6 +20857,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\reopening_tests\reopening_tests.h">
       <Filter>src\tests\reopening_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\reordering_tests\reordering_tests.h">
+      <Filter>src\tests\reordering_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\repeating_tests\repeating_tests.h">
       <Filter>src\tests\repeating_tests</Filter>

@@ -404,6 +404,7 @@
 #include "tests/remapping_tests/remapping_tests.h"
 #include "tests/remarks_tests/remarks_tests.h"
 #include "tests/reopening_tests/reopening_tests.h"
+#include "tests/reordering_tests/reordering_tests.h"
 #include "tests/repeating_tests/repeating_tests.h"
 #include "tests/repeats_tests/repeats_tests.h"
 #include "tests/replays_tests/replays_tests.h"
@@ -1012,6 +1013,7 @@ void tests::areas_add ( suite& into ) {
 	remapping_tests ( into );
 	remarks_tests ( into );
 	reopening_tests ( into );
+	reordering_tests ( into );
 	repeating_tests ( into );
 	repeats_tests ( into );
 	replays_tests ( into );

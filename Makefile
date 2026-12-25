@@ -436,7 +436,9 @@ SOURCES = \
 	src/fonts/system/system.cpp \
 	src/fonts/text/layout/layout.cpp \
 	src/fonts/text/lines/lines.cpp \
+	src/fonts/text/ordering/ordering.cpp \
 	src/fonts/text/placing/placing.cpp \
+	src/fonts/text/reordering/reordering.cpp \
 	src/fonts/text/shaping/shaping.cpp \
 	src/fonts/text/spares/spares.cpp \
 	src/fonts/writing/builder/builder.cpp \
@@ -1405,8 +1407,10 @@ SOURCES = \
 	src/stock/characters/links/links.cpp \
 	src/stock/characters/mirrors/mirrors.cpp \
 	src/stock/characters/pairs/pairs.cpp \
+	src/stock/characters/parting/parting.cpp \
 	src/stock/characters/scripts/scripts.cpp \
 	src/stock/characters/siding/siding.cpp \
+	src/stock/characters/syllables/syllables.cpp \
 	src/stock/characters/tables/tables.cpp \
 	src/stock/characters/wrapping/wrapping.cpp \
 	src/stock/ciphers/aes/aes.cpp \
@@ -1898,6 +1902,7 @@ SOURCES = \
 	src/tests/remapping_tests/remapping_tests.cpp \
 	src/tests/remarks_tests/remarks_tests.cpp \
 	src/tests/reopening_tests/reopening_tests.cpp \
+	src/tests/reordering_tests/reordering_tests.cpp \
 	src/tests/repeating_tests/repeating_tests.cpp \
 	src/tests/repeats_tests/repeats_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
@@ -2891,7 +2896,9 @@ HEADERS = \
 	src/fonts/system/system.h \
 	src/fonts/text/layout/layout.h \
 	src/fonts/text/lines/lines.h \
+	src/fonts/text/ordering/ordering.h \
 	src/fonts/text/placing/placing.h \
+	src/fonts/text/reordering/reordering.h \
 	src/fonts/text/shaping/shaping.h \
 	src/fonts/text/spares/spares.h \
 	src/fonts/writing/builder/builder.h \
@@ -3875,8 +3882,10 @@ HEADERS = \
 	src/stock/characters/links/links.h \
 	src/stock/characters/mirrors/mirrors.h \
 	src/stock/characters/pairs/pairs.h \
+	src/stock/characters/parting/parting.h \
 	src/stock/characters/scripts/scripts.h \
 	src/stock/characters/siding/siding.h \
+	src/stock/characters/syllables/syllables.h \
 	src/stock/characters/tables/tables.h \
 	src/stock/characters/wrapping/wrapping.h \
 	src/stock/ciphers/aes/aes.h \
@@ -4382,6 +4391,7 @@ HEADERS = \
 	src/tests/remapping_tests/remapping_tests.h \
 	src/tests/remarks_tests/remarks_tests.h \
 	src/tests/reopening_tests/reopening_tests.h \
+	src/tests/reordering_tests/reordering_tests.h \
 	src/tests/repeating_tests/repeating_tests.h \
 	src/tests/repeats_tests/repeats_tests.h \
 	src/tests/replays_tests/replays_tests.h \

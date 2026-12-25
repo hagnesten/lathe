@@ -4,6 +4,7 @@
 #include "stock/characters/linking/linking.h"
 #include "stock/containers/list/list.h"
 #include "fonts/file/face/face.h"
+#include "fonts/text/ordering/ordering.h"
 
 #define SHAPING_DEPTH_MOST 8
 #define SHAPING_CONTEXT_MOST 64
@@ -37,6 +38,11 @@ namespace fonts {
 		int32_t source = 0;
 		int32_t parts = 1;
 		int32_t part = 0;
+		int32_t start = 0;
+		int32_t syllable = 0;
+		uint32_t wants = 0;
+		uint32_t code = 0;
+		letter_place place = letter_place::BASE;
 		stock::letter_form form = stock::letter_form::NONE;
 
 	};
@@ -44,6 +50,7 @@ namespace fonts {
 	struct shaping_rule {
 
 		int32_t lookup = 0;
+		uint32_t wants = 0;
 		stock::letter_form form = stock::letter_form::NONE;
 
 	};
@@ -54,6 +61,9 @@ namespace fonts {
 		stock::list < shaped_glyph > glyphs;
 		int32_t work = 0;
 		int32_t most = 0;
+		bool bounded = false;
+		bool keeps_widths = false;
+		bool widens_marks = false;
 
 	};
 
@@ -108,7 +118,9 @@ namespace fonts {
 
 	void shaping_act ( shaping_run& run, const view& part, shaping_fit& fit, int32_t depth, int32_t& next );
 
-	bool shaping_allows ( const stock::list < shaping_rule >& rules, int32_t from, int32_t to, stock::letter_form form );
+	bool shaping_allows ( const stock::list < shaping_rule >& rules, int32_t from, int32_t to, const shaped_glyph& one );
+
+	void shaping_feature ( shaping_run& run, uint32_t script, uint32_t feature, uint32_t wants );
 
 	void shaping_stage ( shaping_run& run, stock::list < shaping_rule >& rules );
 

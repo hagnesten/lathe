@@ -359,6 +359,9 @@ void fonts::placing_glyphs ( shaping_run& shaped, uint32_t script, bool turned, 
 		placing_feature ( out, script, SHAPING_REQUIRED );
 		placing_feature ( out, script, tag ( "curs" ) );
 		kerned = placing_feature ( out, script, tag ( "kern" ) );
+		placing_feature ( out, script, tag ( "dist" ) );
+		placing_feature ( out, script, tag ( "abvm" ) );
+		placing_feature ( out, script, tag ( "blwm" ) );
 		placing_feature ( out, script, tag ( "mark" ) );
 		placing_feature ( out, script, tag ( "mkmk" ) );
 

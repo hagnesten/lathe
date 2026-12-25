@@ -1241,7 +1241,13 @@
     <ClCompile Include="src\fonts\text\lines\lines.cpp">
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\fonts\text\ordering\ordering.cpp">
+      <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\fonts\text\placing\placing.cpp">
+      <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\fonts\text\reordering\reordering.cpp">
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\fonts\text\shaping\shaping.cpp">
@@ -4064,10 +4070,16 @@
     <ClCompile Include="src\stock\characters\pairs\pairs.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\parting\parting.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\stock\characters\scripts\scripts.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\characters\siding\siding.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\syllables\syllables.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\characters\tables\tables.cpp">
@@ -5541,6 +5553,9 @@
       <lathe_part>src/tests/psd_tests/psd_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\reopening_tests\reopening_tests.cpp">
+      <lathe_part>src/tests/psd_tests/psd_tests.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\tests\reordering_tests\reordering_tests.cpp">
       <lathe_part>src/tests/psd_tests/psd_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\repeating_tests\repeating_tests.cpp">
@@ -7622,7 +7637,9 @@
     <ClInclude Include="src\fonts\system\system.h" />
     <ClInclude Include="src\fonts\text\layout\layout.h" />
     <ClInclude Include="src\fonts\text\lines\lines.h" />
+    <ClInclude Include="src\fonts\text\ordering\ordering.h" />
     <ClInclude Include="src\fonts\text\placing\placing.h" />
+    <ClInclude Include="src\fonts\text\reordering\reordering.h" />
     <ClInclude Include="src\fonts\text\shaping\shaping.h" />
     <ClInclude Include="src\fonts\text\spares\spares.h" />
     <ClInclude Include="src\fonts\writing\builder\builder.h" />
@@ -8592,8 +8609,10 @@
     <ClInclude Include="src\stock\characters\links\links.h" />
     <ClInclude Include="src\stock\characters\mirrors\mirrors.h" />
     <ClInclude Include="src\stock\characters\pairs\pairs.h" />
+    <ClInclude Include="src\stock\characters\parting\parting.h" />
     <ClInclude Include="src\stock\characters\scripts\scripts.h" />
     <ClInclude Include="src\stock\characters\siding\siding.h" />
+    <ClInclude Include="src\stock\characters\syllables\syllables.h" />
     <ClInclude Include="src\stock\characters\tables\tables.h" />
     <ClInclude Include="src\stock\characters\wrapping\wrapping.h" />
     <ClInclude Include="src\stock\ciphers\aes\aes.h" />
@@ -9099,6 +9118,7 @@
     <ClInclude Include="src\tests\remapping_tests\remapping_tests.h" />
     <ClInclude Include="src\tests\remarks_tests\remarks_tests.h" />
     <ClInclude Include="src\tests\reopening_tests\reopening_tests.h" />
+    <ClInclude Include="src\tests\reordering_tests\reordering_tests.h" />
     <ClInclude Include="src\tests\repeating_tests\repeating_tests.h" />
     <ClInclude Include="src\tests\repeats_tests\repeats_tests.h" />
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />

@@ -1,4 +1,5 @@
 #include "fonts/text/shaping/shaping.h"
+#include "fonts/text/reordering/reordering.h"
 #include "stock/characters/kinds/kinds.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -108,9 +109,15 @@ bool fonts::shaping_skips ( const face& font, const view& lookup, uint32_t glyph
 
 int32_t fonts::shaping_on ( const shaping_run& run, const view& lookup, int32_t at ) {
 
-	for ( int32_t i = at + 1; i < run.glyphs.count ( ); i++ )
+	for ( int32_t i = at + 1; i < run.glyphs.count ( ); i++ ) {
+
+		if ( run.bounded && run.glyphs [ i ].syllable != run.glyphs [ at ].syllable )
+			return -1;
+
 		if ( !shaping_skips ( *run.font, lookup, run.glyphs [ i ].glyph ) )
 			return i;
+
+	}
 
 	return -1;
 
@@ -118,9 +125,15 @@ int32_t fonts::shaping_on ( const shaping_run& run, const view& lookup, int32_t 
 
 int32_t fonts::shaping_back ( const shaping_run& run, const view& lookup, int32_t at ) {
 
-	for ( int32_t i = at - 1; i >= 0; i-- )
+	for ( int32_t i = at - 1; i >= 0; i-- ) {
+
+		if ( run.bounded && run.glyphs [ i ].syllable != run.glyphs [ at ].syllable )
+			return -1;
+
 		if ( !shaping_skips ( *run.font, lookup, run.glyphs [ i ].glyph ) )
 			return i;
+
+	}
 
 	return -1;
 
@@ -130,6 +143,8 @@ int64_t fonts::shaping_language ( const view& table, uint32_t script ) {
 
 	int64_t scripts = table.u16 ( 4 );
 	int64_t spare = 0;
+	int64_t older = 0;
+	uint32_t newer = ordering_newer ( script );
 
 	if ( scripts == 0 )
 		return 0;
@@ -141,15 +156,18 @@ int64_t fonts::shaping_language ( const view& table, uint32_t script ) {
 		int64_t at = scripts + table.u16 ( record + 4 );
 		int64_t language = table.u16 ( at ) ? at + table.u16 ( at ) : 0;
 
-		if ( name == script )
+		if ( name == newer )
 			return language;
+
+		if ( name == script )
+			older = language;
 
 		if ( name == tag ( "DFLT" ) )
 			spare = language;
 
 	}
 
-	return spare;
+	return older ? older : spare;
 
 }
 
@@ -635,13 +653,32 @@ void fonts::shaping_act ( shaping_run& run, const view& part, shaping_fit& fit, 
 
 }
 
-bool fonts::shaping_allows ( const stock::list < shaping_rule >& rules, int32_t from, int32_t to, stock::letter_form form ) {
+bool fonts::shaping_allows ( const stock::list < shaping_rule >& rules, int32_t from, int32_t to, const shaped_glyph& one ) {
 
-	for ( int32_t i = from; i < to; i++ )
-		if ( rules [ i ].form == stock::letter_form::NONE || rules [ i ].form == form )
+	for ( int32_t i = from; i < to; i++ ) {
+
+		bool formed = rules [ i ].form == stock::letter_form::NONE || rules [ i ].form == one.form;
+		bool wanted = rules [ i ].wants == 0 || ( rules [ i ].wants & one.wants ) != 0;
+
+		if ( formed && wanted )
 			return true;
 
+	}
+
 	return false;
+
+}
+
+void fonts::shaping_feature ( shaping_run& run, uint32_t script, uint32_t feature, uint32_t wants ) {
+
+	stock::list < shaping_rule > rules;
+
+	shaping_rules ( run.font->gsub, script, feature, stock::letter_form::NONE, rules );
+
+	for ( shaping_rule& one : rules )
+		one.wants = wants;
+
+	shaping_stage ( run, rules );
 
 }
 
@@ -666,7 +703,7 @@ void fonts::shaping_stage ( shaping_run& run, stock::list < shaping_rule >& rule
 		if ( kind == SHAPING_REVERSED ) {
 
 			for ( int32_t at = run.glyphs.count ( ) - 1; at >= 0; at-- )
-				if ( shaping_allows ( rules, from, to, run.glyphs [ at ].form ) )
+				if ( shaping_allows ( rules, from, to, run.glyphs [ at ] ) )
 					shaping_substitute ( run, index, at, 0, next );
 
 		} else {
@@ -675,7 +712,7 @@ void fonts::shaping_stage ( shaping_run& run, stock::list < shaping_rule >& rule
 
 				next = at + 1;
 
-				if ( shaping_allows ( rules, from, to, run.glyphs [ at ].form ) )
+				if ( shaping_allows ( rules, from, to, run.glyphs [ at ] ) )
 					shaping_substitute ( run, index, at, 0, next );
 
 			}
@@ -703,7 +740,7 @@ bool fonts::shaping_script_needs ( uint32_t script ) {
 		if ( one == script )
 			return true;
 
-	return false;
+	return ordering_way ( script ) != order_way::NONE;
 
 }
 
@@ -725,6 +762,10 @@ void fonts::shaping_glyphs ( const face& font, const uint32_t* codes, int32_t co
 	out = shaping_run ( );
 	out.font = &font;
 	out.most = count * SHAPING_GROWTH_MOST + SHAPING_ROOM;
+
+	if ( ordering_way ( script ) != order_way::NONE )
+		return reordering_shape ( out, codes, count, script );
+
 	stock::linking_forms ( codes, count, forms );
 
 	for ( int32_t i = 0; i < count; i++ ) {
@@ -732,7 +773,9 @@ void fonts::shaping_glyphs ( const face& font, const uint32_t* codes, int32_t co
 		shaped_glyph made;
 
 		made.glyph = face_glyph ( font, codes [ i ] );
+		made.code = codes [ i ];
 		made.source = i;
+		made.start = i;
 		made.form = forms [ i ];
 		out.glyphs.push ( made );
 
