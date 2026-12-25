@@ -18,6 +18,14 @@ void play::telling_hear ( void* given, const code::module_report& one ) {
 	if ( state.quiet || ( ticks && made.tick <= state.told ) )
 		return;
 
+	if ( one.line > 0 ) {
+
+		made.file = stock::text ( one.file );
+		made.place = one.line;
+		words.add ( one.file ).letter ( '(' ).number ( one.line ).add ( "): " );
+
+	}
+
 	telling_write ( *one.from->in, one.words, one.given, one.count, words );
 	made.level = one.level;
 	made.phase = static_cast < int32_t > ( when );
@@ -88,6 +96,7 @@ void play::telling_settle ( telling_state& state ) {
 		return;
 
 	stock::sort_stable ( state.waiting, telling_before );
+	telling_gather ( state.waiting );
 
 	int32_t over = state.lines.count ( ) + state.waiting.count ( ) - TELLING_LINES_MOST;
 
@@ -107,12 +116,65 @@ void play::telling_settle ( telling_state& state ) {
 	for ( telling_line& one : state.waiting ) {
 
 		one.serial = ++state.serial;
+
+		if ( one.level == lathe::report_level::FAULT )
+			state.wrong = one.serial;
+
 		state.lines.push ( stock::move ( one ) );
 
 	}
 
 	state.waiting.clear ( );
 	state.edition++;
+
+}
+
+void play::telling_gather ( stock::list < telling_line >& waiting ) {
+
+	stock::list < int32_t > places;
+	int32_t kept = 0;
+
+	for ( int32_t i = 0; i < waiting.count ( ); i++ ) {
+
+		telling_line& one = waiting [ i ];
+		int32_t same = -1;
+
+		for ( int32_t j = places.count ( ) - 1; j >= 0 && one.place > 0 && same < 0; j-- ) {
+
+			const telling_line& before = waiting [ places [ j ] ];
+
+			if ( before.tick != one.tick )
+				break;
+
+			if ( before.place == one.place && before.file == one.file )
+				same = places [ j ];
+
+		}
+
+		if ( same >= 0 ) {
+
+			waiting [ same ].times++;
+
+			continue;
+
+		}
+
+		if ( one.place > 0 )
+			places.push ( kept );
+
+		if ( kept != i )
+			waiting [ kept ] = stock::move ( one );
+
+		kept++;
+
+	}
+
+	while ( waiting.count ( ) > kept )
+		waiting.pop ( );
+
+	for ( int32_t at : places )
+		if ( waiting [ at ].times > 1 )
+			waiting [ at ].words = stock::writer ( ).add ( waiting [ at ].words ).add ( " (" ).number ( waiting [ at ].times ).add ( " times in this tick)" ).take ( );
 
 }
 

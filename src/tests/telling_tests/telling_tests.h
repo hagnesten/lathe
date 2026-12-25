@@ -22,6 +22,12 @@ namespace tests {
 
 	void telling_writes_lines_and_records ( check& report );
 
+	void telling_gathers_checks_of_a_tick ( check& report );
+
+	bool telling_file_holds ( const stock::text& path, const stock::text& words );
+
+	void checks_in_game_code_name_their_place ( check& report );
+
 	void telling_tests ( suite& into );
 
 }

@@ -18,6 +18,8 @@ namespace workshop {
 
 	bool logbook_clear ( action_context& at, const action_values& given, action_result& out );
 
+	bool logbook_pause ( action_context& at, const action_values& given, action_result& out );
+
 	void logbook_sides ( const network_play* network, stock::list < stock::text >& out );
 
 	const stock::list < play::telling_line >& logbook_lines ( play::play_state& play, network_play* network, int32_t side );

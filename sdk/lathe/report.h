@@ -29,6 +29,20 @@ namespace lathe {
 
 	};
 
+	struct report_spot {
+
+		const char* words = "";
+		const char* file = "";
+		int32_t line = 0;
+
+		report_spot ( ) = default;
+
+		report_spot ( const char* said, const char* from = __builtin_FILE ( ), int32_t at = __builtin_LINE ( ) ) : words ( said ), file ( from ), line ( at ) {
+
+		}
+
+	};
+
 	struct report_value {
 
 		report_kind kind = report_kind::NOTHING;

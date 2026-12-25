@@ -6,6 +6,7 @@
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/scroller/scroller.h"
+#include "gui/widgets/selectable/selectable.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "workshop/logbook/logbook.h"
@@ -115,6 +116,17 @@ void workshop::views_log_bar ( shell& made, const stock::list < play::telling_li
 		gui::tip ( ui, chooser, "Whose log to show" );
 
 	}
+
+	int32_t pausing = ui.nodes.count ( );
+
+	if ( gui::selectable ( ui, "Pause on errors", view.pausing ) )
+		shell_act ( made, view.pausing ? "play_log_pause on=off" : "play_log_pause on=on" );
+
+	gui::with_icon ( ui, pausing, gui::glyph::PAUSE, view.pausing ? gui::tone::ACCENT : gui::tone::TEXT_DIM );
+	gui::tip ( ui, pausing, shell_tip ( made, "play_log_pause" ).get ( ) );
+
+	if ( narrow )
+		gui::icon_only ( ui, pausing );
 
 	int32_t clear = ui.nodes.count ( );
 

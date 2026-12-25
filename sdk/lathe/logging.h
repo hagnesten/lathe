@@ -50,6 +50,21 @@ namespace lathe {
 
 		}
 
+		template < typename... kinds >
+		bool check ( bool held, const report_spot& words, const kinds&... given ) const {
+
+			if ( held )
+				return true;
+
+			const report_value values [ sizeof... ( kinds ) + 1 ] = { report_value ( given )..., report_value ( ) };
+
+			if ( at->calls->report_check )
+				at->calls->report_check ( at, &words, values, static_cast < int32_t > ( sizeof... ( kinds ) ) );
+
+			return false;
+
+		}
+
 	};
 
 }

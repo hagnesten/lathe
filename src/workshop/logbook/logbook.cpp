@@ -33,6 +33,18 @@ void workshop::logbook_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_PLAY_WORLD,
 			.journaled = false,
 			.run = logbook_clear
+		},
+		{
+			.name = "play_log_pause",
+			.title = "Pause on errors",
+			.shape = gui::glyph::PAUSE,
+			.description = "Pauses the game after a tick that wrote an error to the log or failed a check, with the world as that tick left it.",
+			.menu = "Play/Pause on errors",
+			.keywords = "log error check assert break stop pause",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = logbook_pause,
+			.arguments = { { .name = "on", .kind = argument_kind::CHOICE, .tip = "on or off; switches it over when left out", .choices = "on off" } }
 		}
 	};
 
@@ -102,6 +114,17 @@ bool workshop::logbook_clear ( action_context& at, const action_values& given, a
 	}
 
 	out.message = stock::text ( "the log is empty" );
+
+	return true;
+
+}
+
+bool workshop::logbook_pause ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text wanted ( given.get ( "on" ) );
+
+	*at.log_pausing = wanted.empty ( ) ? !*at.log_pausing : wanted == "on";
+	out.message = stock::text ( *at.log_pausing ? "the game pauses after a tick with an error" : "the game goes on after errors" );
 
 	return true;
 

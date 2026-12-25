@@ -2838,6 +2838,7 @@ A parameter of any system: writes to the log. `{}` in the words is filled with t
 | `void note ( const char* words, const kinds&  )` | Writes a note |
 | `void warning ( const char* words, const kinds&  )` | Writes a warning |
 | `void fault ( const char* words, const kinds&  )` | Writes a fault |
+| `bool check ( bool held, const report_spot& words, const kinds&  )` | Says whether something holds, and writes a fault with its file and line when it does not |
 
 ## math.h
 

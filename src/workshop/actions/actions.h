@@ -198,6 +198,7 @@ namespace workshop {
 		stock::list < int32_t >* code_line = nullptr;
 		bool* code_save = nullptr;
 		bool* stats_shown = nullptr;
+		bool* log_pausing = nullptr;
 		int32_t* frame_cap = nullptr;
 		int32_t* game_shape = nullptr;
 		handset_state* handset = nullptr;

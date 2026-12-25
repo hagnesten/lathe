@@ -25,6 +25,9 @@ namespace play {
 		int32_t block = 0;
 		stock::text system;
 		stock::text words;
+		stock::text file;
+		int32_t place = 0;
+		int32_t times = 1;
 
 	};
 
@@ -35,6 +38,7 @@ namespace play {
 		stock::spin guard;
 		int64_t told = 0;
 		int64_t serial = 0;
+		int64_t wrong = 0;
 		int64_t dropped = 0;
 		int64_t edition = 0;
 		bool quiet = false;
@@ -48,6 +52,8 @@ namespace play {
 	void telling_warn ( telling_state& state, const world::world& in, const stock::text& words );
 
 	void telling_settle ( telling_state& state );
+
+	void telling_gather ( stock::list < telling_line >& waiting );
 
 	void telling_ran ( telling_state& state, const world::world& in );
 

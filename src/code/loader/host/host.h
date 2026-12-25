@@ -83,6 +83,8 @@ namespace code {
 		const char* system = nullptr;
 		const world::system_context* from = nullptr;
 		int32_t block = 0;
+		const char* file = "";
+		int32_t line = 0;
 
 	};
 
@@ -387,6 +389,10 @@ namespace code {
 	void module_replay_mark ( lathe::context* at, const char* name, float before, float after );
 
 	void module_report_say ( lathe::context* at, lathe::report_level level, const char* words, const lathe::report_value* given, int32_t count );
+
+	void module_report_check ( lathe::context* at, const lathe::report_spot* where, const lathe::report_value* given, int32_t count );
+
+	void module_report_give ( lathe::context* at, module_report& one );
 
 	int32_t module_microphone_ask ( lathe::context* at, const lathe::microphone_request* request, lathe::microphone_facts* facts );
 

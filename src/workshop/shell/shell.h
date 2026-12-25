@@ -536,6 +536,7 @@ namespace workshop {
 		bool hidden [ TELLING_LEVELS ] = { false, false, false, false };
 		int32_t side = 0;
 		int64_t picked = 0;
+		bool pausing = false;
 
 	};
 
@@ -1019,6 +1020,8 @@ namespace workshop {
 	bool shell_looks ( shell& made );
 
 	void shell_play_ticks ( shell& made, int32_t ticks );
+
+	bool shell_pauses ( shell& made, int64_t wrong );
 
 	void shell_budgets ( shell& made );
 

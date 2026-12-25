@@ -72,6 +72,7 @@ namespace lathe {
 		int32_t ( *block_add ) ( registry* into, const block_info* info ) = nullptr;
 		int32_t ( *osc_ask ) ( context* at, const osc_request* request ) = nullptr;
 		void ( *report_say ) ( context* at, report_level level, const char* words, const report_value* given, int32_t count ) = nullptr;
+		void ( *report_check ) ( context* at, const report_spot* where, const report_value* given, int32_t count ) = nullptr;
 		int32_t ( *probe_find ) ( context* at, const probe* what, hit* hits, passage* passages, int32_t most ) = nullptr;
 		void ( *probe_many ) ( context* at, const probe* list, int32_t count, hit* hits ) = nullptr;
 		uint32_t ( *asset_ask ) ( context* at, uint64_t key, asset_verb verb ) = nullptr;

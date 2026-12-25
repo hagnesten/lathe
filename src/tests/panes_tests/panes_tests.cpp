@@ -357,6 +357,35 @@ void tests::log_view_filters_and_reads ( check& report ) {
 
 }
 
+void tests::log_view_pauses_on_errors ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	play::telling_line one;
+
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
+	workshop::shell_show ( made, workshop::dock_view::LOG );
+	shell_frame_at ( made, nullptr, false );
+
+	int64_t before = made.play.telling.wrong;
+
+	one.tick = 12;
+	one.level = lathe::report_level::FAULT;
+	one.words = stock::text ( "C:/game/module/rules.cpp(8): 3 is too many" );
+	made.play.telling.waiting.push ( one );
+	play::telling_settle ( made.play.telling );
+	report.expect ( made.play.telling.wrong > before && !workshop::shell_pauses ( made, before ) && !made.play.paused, "a game goes on after an error at first" );
+	shell_click ( made, gui::node_kind::SELECTABLE, "Pause on errors" );
+	report.expect ( made.logbook.pausing && made.log.back ( ).starts ( "play_log_pause on=on" ), "the bar's button switches it over" );
+	report.expect ( !workshop::shell_pauses ( made, made.play.telling.wrong ), "an error from before does not pause it" );
+	report.expect ( workshop::shell_pauses ( made, before ) && made.play.paused && made.logbook.picked == made.play.telling.wrong, "a new one does, and its line is picked" );
+	report.expect ( made.status == "paused at tick 12: C:/game/module/rules.cpp(8): 3 is too many", made.status.get ( ) );
+	shell_click ( made, gui::node_kind::SELECTABLE, "Pause on errors" );
+	report.expect ( !made.logbook.pausing, "and a second click switches it back" );
+
+}
+
 void tests::output_view_writes_builds_and_opens_lines ( check& report ) {
 
 	shell_bench bench;
@@ -800,6 +829,7 @@ void tests::panes_tests ( suite& into ) {
 	into.add ( "versioning_runs_git_in_a_repository", versioning_runs_git_in_a_repository );
 	into.add ( "errors_view_filters_and_opens", errors_view_filters_and_opens );
 	into.add ( "log_view_filters_and_reads", log_view_filters_and_reads );
+	into.add ( "log_view_pauses_on_errors", log_view_pauses_on_errors );
 	into.add ( "output_view_writes_builds_and_opens_lines", output_view_writes_builds_and_opens_lines );
 	into.add ( "references_action_and_view_find_uses", references_action_and_view_find_uses );
 	into.add ( "code_view_draws_suggestions_and_hints", code_view_draws_suggestions_and_hints );

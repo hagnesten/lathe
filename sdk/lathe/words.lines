@@ -689,6 +689,8 @@ report.detail "Writes a detail"
 report.note "Writes a note"
 report.warning "Writes a warning"
 report.fault "Writes a fault"
+report.check "Says whether something holds, and writes a fault with its file and line when it does not"
+report_spot inner
 save_act inner
 save_facts "One saved game, from `saves.look`"
 save_facts.slot "The name it was saved under"

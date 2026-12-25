@@ -380,7 +380,7 @@ void code::build_compile_arguments ( const build_request& asked, const build_uni
 	out.push ( stock::text ( asked.optimize ? "-O2" : "-O0" ) );
 
 	if ( asked.optimize )
-		out.push ( stock::text ( BUILD_ACROSS_FILES ) );
+		build_places_hidden ( asked, unit, out );
 
 	if ( asked.guarded )
 		out.push ( stock::text ( BUILD_GUARDS ) );
@@ -401,6 +401,22 @@ void code::build_compile_arguments ( const build_request& asked, const build_uni
 	out.push ( unit.source );
 	out.push ( stock::text ( "-o" ) );
 	out.push ( unit.object );
+
+}
+
+void code::build_places_hidden ( const build_request& asked, const build_unit& unit, stock::list < stock::text >& out ) {
+
+	stock::list < stock::text > folders;
+
+	out.push ( stock::text ( BUILD_ACROSS_FILES ) );
+	folders.push ( stock::path_parent ( unit.source ) );
+
+	for ( const stock::text& folder : asked.includes )
+		folders.push ( folder );
+
+	for ( const stock::text& folder : folders )
+		if ( !folder.empty ( ) )
+			out.push ( stock::writer ( ).add ( "-fmacro-prefix-map=" ).add ( gather_forward_slashes ( folder ) ).add ( "/=" ).take ( ) );
 
 }
 

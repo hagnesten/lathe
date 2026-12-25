@@ -206,6 +206,19 @@ void game::collect ( lathe::query < const lathe::position&, const coin& > coins,
 
 There are four levels: `detail`, `note`, `warning` and `fault`. Each `{}` takes the next value: a number, a truth value, words, a text field, a vector or an entity, which is written by its name when it has one. A value with no `{}` follows the words, and `{{` and `}}` write a brace.
 
+### Checks
+
+`check` says whether something that must be true is, and writes an error when it is not. It returns the answer, so the system can carry on safely:
+
+```cpp
+if ( !log.check ( held.count <= held.all, "{} coins, but the level has {}", held.count, held.all ) )
+	held.count = held.all;
+```
+
+The line names the file and the line of the check, and a double click on it in the Log opens the code there. The game goes on. A check that fails many times in a tick, for one entity after another, is one line with the values of the first and how often it failed. With Pause on errors on the Log's bar, or `play_log_pause on=on`, the game pauses after a tick with an error, with the world as that tick left it.
+
+Checks work the same in a shipped game, where the line names the file without the folders of the computer it was built on. The words and values are only put together when a check fails.
+
 Every line keeps its tick and the system that wrote it. Lines of one tick stand in the order of the systems, so the log reads the same on one core as on sixteen. A tick is told the first time it runs: going back and forward again, a prediction the server corrects and a press answered before its tick do not repeat its lines. Playing on from an earlier tick lets go of the lines after it. The log holds the newest 20,000 lines.
 
 The [Log view](editor.md#the-log) shows them. `lathe serve` prints notes, warnings and errors as they come, and with `--log file` a server and a shipped game write every line to a file, as one JSON record a line when the name ends in `.jsonl`:

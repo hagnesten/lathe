@@ -123,6 +123,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.code_line = &made.code.wanted_line;
 	at.code_save = &made.code.save_wanted;
 	at.stats_shown = &made.stats_shown;
+	at.log_pausing = &made.logbook.pausing;
 	at.frame_cap = &made.frame_cap;
 	at.game_shape = &made.game_shape;
 	at.handset = &made.handset;
@@ -2938,6 +2939,7 @@ void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 	for ( int32_t i = 0; i < ticks && made.play.playing; i++ ) {
 
 		const input::device_frame* held = shell_hears ( made ) ? &made.held : nullptr;
+		int64_t wrong = shell_steered ( made ).telling.wrong;
 
 		if ( !( made.network.running ? networking_tick ( made.network, held ) : play::play_tick ( made.play, held ) ) ) {
 
@@ -2951,10 +2953,35 @@ void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 		if ( !made.takes.empty ( ) && made.play.in )
 			takes_tick ( made.takes, *made.play.in, made.play.ticks );
 
+		if ( shell_pauses ( made, wrong ) )
+			break;
+
 	}
 
 	if ( ticks > 0 )
 		shell_budgets ( made );
+
+}
+
+bool workshop::shell_pauses ( shell& made, int64_t wrong ) {
+
+	const play::telling_state& told = shell_steered ( made ).telling;
+
+	if ( !made.logbook.pausing || told.wrong <= wrong )
+		return false;
+
+	for ( const play::telling_line& one : told.lines )
+		if ( one.serial > wrong && one.level == lathe::report_level::FAULT ) {
+
+			made.play.paused = true;
+			made.logbook.picked = one.serial;
+			made.status = stock::writer ( ).add ( "paused at tick " ).number ( one.tick ).add ( ": " ).add ( one.words ).take ( );
+
+			return true;
+
+		}
+
+	return false;
 
 }
 

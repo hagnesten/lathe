@@ -1,7 +1,14 @@
 #include "tests/telling_tests/telling_tests.h"
+#include "code/build/driver/driver.h"
+#include "code/loader/load/load.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
 #include "play/logging/logging.h"
 #include "play/session/session.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
+#include "tests/build_tests/build_tests.h"
+#include "tests/driver_tests/driver_tests.h"
 #include "world/cells/cells.h"
 
 void tests::telling_say ( play::telling_state& into, const world::system_context& from, const char* system, int32_t block, const char* words, const lathe::report_value* given, int32_t count ) {
@@ -212,6 +219,128 @@ void tests::telling_writes_lines_and_records ( check& report ) {
 
 }
 
+void tests::telling_gathers_checks_of_a_tick ( check& report ) {
+
+	stock::list < play::telling_line > waiting;
+	play::telling_line one;
+
+	for ( int32_t i = 0; i < 9; i++ ) {
+
+		one.tick = i < 7 ? 4 : 5;
+		one.file = stock::text ( i % 3 == 2 ? "doors.cpp" : "coins.cpp" );
+		one.place = i % 3 == 0 ? 0 : 12;
+		one.words = stock::writer ( ).add ( "line " ).number ( i ).take ( );
+		waiting.push ( one );
+
+	}
+
+	play::telling_gather ( waiting );
+
+	stock::writer said;
+
+	for ( const play::telling_line& left : waiting )
+		said.add ( left.words ).letter ( ';' );
+
+	report.expect ( stock::text ( said.get ( ) ) == "line 0;line 1 (2 times in this tick);line 2 (2 times in this tick);line 3;line 6;line 7;line 8;", said.get ( ) );
+
+}
+
+bool tests::telling_file_holds ( const stock::text& path, const stock::text& words ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( os::file_load ( path, bytes ) != os::file_error::NONE )
+		return true;
+
+	for ( int32_t i = 0; i + words.size ( ) <= bytes.count ( ); i++ )
+		if ( stock::bytes_equal ( bytes.data ( ) + i, words.get ( ), words.size ( ) ) )
+			return true;
+
+	return false;
+
+}
+
+void tests::checks_in_game_code_name_their_place ( check& report ) {
+
+	code::toolset tools;
+	code::build_request asked;
+	code::build_result made;
+	stock::text root;
+	stock::text why;
+
+	if ( !driver_prepare ( "checks_in_game_code_name_their_place", tools, asked.sdk, root ) )
+		return;
+
+	stock::text module = stock::path_join ( root, "module" );
+
+	os::folder_create ( module );
+	build_write ( module, "game.h", "#pragma once\n#include \"lathe.h\"\nnamespace game {\nstruct [[lathe::resource]] purse { int32_t held = 0; int32_t passed = 0; };\n}\n" );
+	build_write ( module, "game.cpp", "#include \"game.h\"\nnamespace game {\n[[lathe::system ( tick )]]\nvoid count ( purse& kept, lathe::report log ) {\n\tkept.held++;\n\tfor ( int32_t i = 0; i < 3; i++ )\n\t\tif ( log.check ( kept.held < 3, \"{} is too many\", kept.held ) )\n\t\t\tkept.passed++;\n}\n}\n" );
+	asked.name = stock::text ( "game" );
+	asked.folder = stock::path_join ( root, "plain" );
+
+	bool built = code::build_gather_folder ( module, asked ) && code::build_module ( tools, asked, made );
+	stock::writer said;
+
+	code::problems_write ( made.report, said );
+
+	if ( !report.expect ( built, built ? "a module with a check builds" : said.get ( ) ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	{
+
+		code::loaded_module held;
+		world::world authored;
+		play::play_state game;
+		stock::list < code::module_entry > modules;
+		bool loaded = code::load_in_place ( made.library, held, why );
+
+		world::world_start ( authored );
+
+		if ( loaded )
+			modules.push ( held.entry );
+
+		if ( report.expect ( loaded && play::play_start ( game, authored, modules ), loaded ? game.problem.get ( ) : why.get ( ) ) ) {
+
+			for ( int32_t i = 0; i < 2; i++ )
+				play::play_tick ( game, nullptr );
+
+			report.expect ( game.telling.lines.empty ( ) && game.telling.wrong == 0, "a check that holds says nothing" );
+			play::play_tick ( game, nullptr );
+
+			bool told = game.telling.lines.count ( ) == 1;
+
+			report.expect ( told, "one that fails three times in a tick is one line" );
+
+			if ( told ) {
+
+				const play::telling_line& one = game.telling.lines [ 0 ];
+
+				report.expect ( one.level == lathe::report_level::FAULT && one.place == 7 && one.words.ends ( "game.cpp(7): 3 is too many (3 times in this tick)" ), one.words.get ( ) );
+				report.expect ( game.telling.wrong == one.serial, "and the log knows of the error" );
+
+			}
+
+		}
+
+		play::play_stop ( game );
+
+	}
+
+	asked.folder = stock::path_join ( root, "shipped" );
+	asked.optimize = true;
+	asked.debug_info = false;
+	report.expect ( code::build_module ( tools, asked, made ), "it builds for shipping" );
+	report.expect ( telling_file_holds ( made.library, "game.cpp" ) && !telling_file_holds ( made.library, stock::path_name ( root ) ), "with the file's name and without the folders of this computer" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::telling_tests ( suite& into ) {
 
 	into.add ( "telling_fills_in_its_values", telling_fills_in_its_values );
@@ -220,5 +349,7 @@ void tests::telling_tests ( suite& into ) {
 	into.add ( "telling_leaves_out_what_runs_ahead", telling_leaves_out_what_runs_ahead );
 	into.add ( "telling_lets_go_of_the_oldest_lines", telling_lets_go_of_the_oldest_lines );
 	into.add ( "telling_writes_lines_and_records", telling_writes_lines_and_records );
+	into.add ( "telling_gathers_checks_of_a_tick", telling_gathers_checks_of_a_tick );
+	into.add ( "checks_in_game_code_name_their_place", checks_in_game_code_name_their_place );
 
 }

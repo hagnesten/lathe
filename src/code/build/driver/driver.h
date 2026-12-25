@@ -71,6 +71,8 @@ namespace code {
 
 	void build_compile_arguments ( const build_request& asked, const build_unit& unit, stock::list < stock::text >& out );
 
+	void build_places_hidden ( const build_request& asked, const build_unit& unit, stock::list < stock::text >& out );
+
 	void build_link_arguments ( const build_request& asked, const build_result& made, stock::list < stock::text >& out );
 
 	uint64_t build_arguments_hash ( const stock::text& program, const stock::list < stock::text >& arguments );
