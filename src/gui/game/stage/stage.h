@@ -19,6 +19,8 @@
 #define STAGE_OPEN_LEAST 2
 #define STAGE_FACE_FIRST 16u
 #define STAGE_SCREENS_MOST 16
+#define STAGE_WORDS_LEAST 0.5f
+#define STAGE_WORDS_MOST 3.0f
 
 namespace gui {
 
@@ -90,6 +92,8 @@ namespace gui {
 		int64_t sheet_checked = 0;
 		int32_t sheet_loads = 0;
 		float scale = 1.0f;
+		float words = 1.0f;
+		float words_next = 1.0f;
 		float safe_box [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		int32_t safe_at = NODES_NONE;
 		pointer_state pointer;
@@ -132,7 +136,7 @@ namespace gui {
 
 	float stage_scale ( const stage_fit& fit, float width, float height );
 
-	theme stage_scaled ( const theme& look, float scale );
+	theme stage_scaled ( const theme& look, float scale, float words = 1.0f );
 
 	void stage_safe ( const stage_fit& fit, float width, float height, float* out );
 

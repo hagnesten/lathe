@@ -290,6 +290,12 @@ namespace lathe {
 
 		}
 
+		void text_size ( float times ) const {
+
+			set ( ui_property::TEXT_SIZE, times );
+
+		}
+
 		bool style ( const char* name ) const {
 
 			return at->calls->ui_style && at->calls->ui_style ( at, name );

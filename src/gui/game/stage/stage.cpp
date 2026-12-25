@@ -38,7 +38,7 @@ float gui::stage_scale ( const stage_fit& fit, float width, float height ) {
 
 }
 
-gui::theme gui::stage_scaled ( const theme& look, float scale ) {
+gui::theme gui::stage_scaled ( const theme& look, float scale, float words ) {
 
 	theme made = look;
 
@@ -46,8 +46,8 @@ gui::theme gui::stage_scaled ( const theme& look, float scale ) {
 	made.space_small = layout_snap ( look.space_small * scale );
 	made.space = layout_snap ( look.space * scale );
 	made.space_large = layout_snap ( look.space_large * scale );
-	made.text = stock::max ( 1.0f, layout_snap ( look.text * scale ) );
-	made.control_height = stock::max ( 1.0f, layout_snap ( look.control_height * scale ) );
+	made.text = stock::max ( 1.0f, layout_snap ( look.text * scale * words ) );
+	made.control_height = stock::max ( 1.0f, layout_snap ( look.control_height * scale * stock::max ( words, 1.0f ) ) );
 
 	return made;
 
@@ -125,7 +125,8 @@ void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float
 	on.trace_open.clear ( );
 	on.touchables.clear ( );
 	on.scale = stage_scale ( on.fit, width, height );
-	on.scaled = stage_scaled ( on.look, on.scale );
+	on.words = on.words_next;
+	on.scaled = stage_scaled ( on.look, on.scale, on.words );
 	stage_safe ( fit, width, height, on.safe_box );
 	on.ui.keys = on.keys;
 	on.keys = keyboard_state ( );
@@ -451,13 +452,13 @@ void gui::stage_dress ( stage& on, int32_t at, int32_t which ) {
 		one.padding = stage_length ( on, from.padding );
 
 	if ( from.text > 0.0f )
-		one.text_size = stock::max ( 1.0f, stage_length ( on, from.text ) );
+		one.text_size = stock::max ( 1.0f, stage_length ( on, from.text * on.words ) );
 
 	if ( from.width >= 0.0f )
 		one.want_width = stage_length ( on, from.width );
 
 	if ( from.height >= 0.0f )
-		one.want_height = stage_length ( on, from.height );
+		one.want_height = stage_length ( on, from.height * ( one.kind == node_kind::BUTTON || one.kind == node_kind::FIELD || one.kind == node_kind::TEXT ? stock::max ( on.words, 1.0f ) : 1.0f ) );
 
 	if ( from.gap >= 0.0f )
 		one.gap = stage_length ( on, from.gap );
@@ -533,6 +534,15 @@ int32_t gui::stage_field ( stage& on, const char* key, char* edit, int32_t edit_
 }
 
 void gui::stage_set ( stage& on, lathe::ui_property what, const float* values, int32_t count ) {
+
+	if ( what == lathe::ui_property::TEXT_SIZE ) {
+
+		if ( values && count > 0 && stock::is_finite ( values [ 0 ] ) )
+			on.words_next = stock::clamp ( values [ 0 ], STAGE_WORDS_LEAST, STAGE_WORDS_MOST );
+
+		return;
+
+	}
 
 	if ( what == lathe::ui_property::ENABLED && values && count > 0 ) {
 

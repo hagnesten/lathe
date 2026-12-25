@@ -782,6 +782,72 @@ void tests::interface_layout_scales_from_a_reference_size ( check& report ) {
 
 }
 
+void tests::interface_words_frame ( interface_bench& bench ) {
+
+	gui::stage_begin ( bench.on, &bench.font, 1u, 1280.0f, 720.0f );
+	bench.screen.column ( "menu" );
+	bench.screen.gap ( 12.0f );
+	bench.screen.anchor ( lathe::ui_anchor::TOP_LEFT, 40.0f, 30.0f );
+	bench.screen.label ( "Harbor" );
+	bench.screen.label ( "Title" );
+	bench.screen.style ( "title" );
+	bench.screen.button ( "Sail" );
+	bench.screen.style ( "wide" );
+	bench.screen.end ( );
+	gui::stage_end ( bench.on );
+
+}
+
+void tests::interface_text_grows_for_the_player ( check& report ) {
+
+	const char* text = "lathe style 1\nsize text 20\nsize control 32\nclass title\n\ttext 30\nclass wide\n\theight 40\n";
+	interface_bench bench;
+	gui::sheet made;
+	stock::text why;
+	bool fine = interface_bench_start ( bench ) && gui::sheet_read ( text, stock::length ( text ), made, why );
+
+	if ( !report.expect ( fine, why.get ( ) ) )
+		return;
+
+	gui::stage_use_sheet ( bench.on, made );
+	interface_words_frame ( bench );
+
+	const gui::node* plain = interface_find ( bench.on, gui::node_kind::TEXT, "Harbor" );
+	const gui::node* title = interface_find ( bench.on, gui::node_kind::TEXT, "Title" );
+	const gui::node* sail = interface_find ( bench.on, gui::node_kind::BUTTON, "Sail" );
+
+	if ( !report.expect ( plain && title && sail, "the menu has its texts and its button" ) )
+		return;
+
+	float gap = sail->y - title->y - title->height;
+	float left = plain->x;
+	float top = plain->y;
+
+	report.expect ( plain->text_size == 20.0f && title->text_size == 30.0f && sail->height == 40.0f, "at first everything has the size of the style sheet" );
+
+	bench.screen.text_size ( 1.5f );
+	interface_words_frame ( bench );
+	plain = interface_find ( bench.on, gui::node_kind::TEXT, "Harbor" );
+	title = interface_find ( bench.on, gui::node_kind::TEXT, "Title" );
+	sail = interface_find ( bench.on, gui::node_kind::BUTTON, "Sail" );
+	report.expect ( plain->text_size == 30.0f && title->text_size == 45.0f, "half as large again, every text grows, one with a size of its own too" );
+	report.expect ( sail->height == 60.0f && bench.on.scaled.control_height == 48.0f, "and buttons and fields grow with their words" );
+	report.expect ( sail->y - title->y - title->height == gap && plain->x == left && plain->y == top, "while gaps and pinned places stay" );
+
+	bench.screen.text_size ( 0.75f );
+	interface_words_frame ( bench );
+	sail = interface_find ( bench.on, gui::node_kind::BUTTON, "Sail" );
+	report.expect ( sail->text_size == 15.0f && sail->height == 40.0f, "smaller words leave the buttons as large as they were" );
+
+	bench.screen.text_size ( 90.0f );
+	interface_words_frame ( bench );
+	report.expect ( bench.on.words == STAGE_WORDS_MOST, "three times is the most" );
+	bench.screen.text_size ( __builtin_nanf ( "" ) );
+	interface_words_frame ( bench );
+	report.expect ( bench.on.words == STAGE_WORDS_MOST, "and what is no number changes nothing" );
+
+}
+
 void tests::interface_layout_grids_split_the_width ( check& report ) {
 
 	interface_bench bench;
@@ -1567,6 +1633,7 @@ void tests::interface_tests ( suite& into ) {
 	into.add ( "interface_generator_keeps_it_to_frames", interface_generator_keeps_it_to_frames );
 	into.add ( "interface_layout_anchors_at_every_size", interface_layout_anchors_at_every_size );
 	into.add ( "interface_layout_scales_from_a_reference_size", interface_layout_scales_from_a_reference_size );
+	into.add ( "interface_text_grows_for_the_player", interface_text_grows_for_the_player );
 	into.add ( "interface_layout_grids_split_the_width", interface_layout_grids_split_the_width );
 	into.add ( "interface_styles_read_and_refuse_with_lines", interface_styles_read_and_refuse_with_lines );
 	into.add ( "interface_styles_dress_widgets_and_states", interface_styles_dress_widgets_and_states );

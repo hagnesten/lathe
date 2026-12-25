@@ -645,6 +645,7 @@ ui.anchor_at "Pins the next item to a place in its parent, from 0, 0 at the top 
 ui.stretch "Stretches a pinned item across its parent"
 ui.bleed "Pins to the whole screen, past the safe area, for backgrounds"
 ui.enabled "Whether the next item can be used, or is shown dimmed"
+ui.text_size "How many times as large the player wants every text, from 0.5 to 3. It counts from the next frame until it is set again"
 ui.style "Gives the next item a class of the style file"
 ui.screen "Yes while this screen is open; then add what is on it and call `end`"
 ui.stack inner

@@ -49,7 +49,8 @@ namespace lathe {
 		ANCHOR,
 		STRETCH,
 		BLEED,
-		ENABLED
+		ENABLED,
+		TEXT_SIZE
 
 	};
 

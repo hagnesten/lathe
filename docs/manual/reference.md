@@ -2666,6 +2666,7 @@ A parameter of a system that draws: menus and other interface. Call it each fram
 | `void stretch ( bool across, bool down )` | Stretches a pinned item across its parent |
 | `void bleed ( )` | Pins to the whole screen, past the safe area, for backgrounds |
 | `void enabled ( bool on )` | Whether the next item can be used, or is shown dimmed |
+| `void text_size ( float times )` | How many times as large the player wants every text, from 0.5 to 3. It counts from the next frame until it is set again |
 | `bool style ( const char* name )` | Gives the next item a class of the style file |
 | `bool screen ( const char* name, int32_t index )` | Yes while this screen is open; then add what is on it and call `end` |
 | `void push ( const char* name )` | Opens a screen on top of the others, from the next frame |

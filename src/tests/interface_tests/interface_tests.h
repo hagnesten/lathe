@@ -99,6 +99,10 @@ namespace tests {
 
 	void interface_layout_scales_from_a_reference_size ( check& report );
 
+	void interface_words_frame ( interface_bench& bench );
+
+	void interface_text_grows_for_the_player ( check& report );
+
 	void interface_layout_grids_split_the_width ( check& report );
 
 	const char* interface_sheet_text ( );
