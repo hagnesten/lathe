@@ -1293,6 +1293,8 @@ Light goes on bouncing: what a ray meets shows the light it had in the frame bef
 
 Light that is thrown from thing to thing can also be worked out once, in the editor, and kept in a file. It then costs next to nothing in the game and works on every graphics card, those without rays too. Use it for buildings, streets and furniture that never move.
 
+![A room with baked light: the sun on the floor lights the ceiling, the far wall and the stands, and the ball throws bright shapes above it](../media/baked-light.png)
+
 1. Entity > Light > Baked light (`light_bake_create`) makes an entity with a `bake_3d`. A scene needs one.
 2. Select the meshes and models that never move and use Entity > Light > Hold baked light (`light_bake_mark`), which gives each a `baked_3d`.
 3. Entity > Light > Bake light (`light_bake`) works the light out in the background; the status bar says how far it is. Stop baking light (`light_bake_stop`) ends it and leaves everything as it was. When it is done the scene shows it, as one step that Undo takes back.
