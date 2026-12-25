@@ -1,6 +1,7 @@
 #include "stock/strings/text/text.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/characters/casing/casing.h"
+#include "stock/characters/composing/composing.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/check/check.h"
 #include "stock/memory/allocator/allocator.h"
@@ -58,6 +59,18 @@ bool stock::contains_folded ( const char* letters, const char* part ) {
 
 	if ( !letters )
 		return false;
+
+	text whole;
+	text sought;
+
+	if ( !text_is_plain ( part ) ) {
+
+		whole = text_composed ( letters );
+		sought = text_composed ( part );
+		letters = whole.get ( );
+		part = sought.get ( );
+
+	}
 
 	for ( int32_t from = 0; letters [ from ]; from++ ) {
 

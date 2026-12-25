@@ -1394,8 +1394,10 @@ SOURCES = \
 	src/stock/calendar/dates/dates.cpp \
 	src/stock/characters/cases/cases.cpp \
 	src/stock/characters/casing/casing.cpp \
+	src/stock/characters/composing/composing.cpp \
 	src/stock/characters/joining/joining.cpp \
 	src/stock/characters/kinds/kinds.cpp \
+	src/stock/characters/pairs/pairs.cpp \
 	src/stock/characters/tables/tables.cpp \
 	src/stock/characters/wrapping/wrapping.cpp \
 	src/stock/ciphers/aes/aes.cpp \
@@ -3849,8 +3851,10 @@ HEADERS = \
 	src/stock/calendar/dates/dates.h \
 	src/stock/characters/cases/cases.h \
 	src/stock/characters/casing/casing.h \
+	src/stock/characters/composing/composing.h \
 	src/stock/characters/joining/joining.h \
 	src/stock/characters/kinds/kinds.h \
+	src/stock/characters/pairs/pairs.h \
 	src/stock/characters/tables/tables.h \
 	src/stock/characters/wrapping/wrapping.h \
 	src/stock/ciphers/aes/aes.h \

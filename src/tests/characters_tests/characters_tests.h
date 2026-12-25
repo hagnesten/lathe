@@ -5,6 +5,7 @@
 
 #define CHARACTERS_TEST_FOLDER "LATHE_CHARACTERS"
 #define CHARACTERS_TEST_POINTS 256
+#define CHARACTERS_TEST_FIELDS 8
 
 namespace tests {
 
@@ -12,7 +13,9 @@ namespace tests {
 
 		uint32_t codes [ CHARACTERS_TEST_POINTS ] = { };
 		bool split [ CHARACTERS_TEST_POINTS + 1 ] = { };
+		int32_t ends [ CHARACTERS_TEST_FIELDS ] = { };
 		int32_t count = 0;
+		int32_t fields = 0;
 
 	};
 
@@ -35,6 +38,12 @@ namespace tests {
 	void characters_wrap_as_the_standard_says ( check& report );
 
 	void characters_change_case ( check& report );
+
+	void characters_come_apart_and_together ( check& report );
+
+	bool characters_same ( const stock::list < uint32_t >& made, const characters_case& one, int32_t field );
+
+	void characters_compose_as_the_standard_says ( check& report );
 
 	void characters_tests ( suite& into );
 

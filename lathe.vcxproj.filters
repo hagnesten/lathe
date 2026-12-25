@@ -4591,11 +4591,17 @@
     <Filter Include="src\stock\characters\casing">
       <UniqueIdentifier>{B488BA29-1D4F-90C5-DC42-2D46B8212130}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\characters\composing">
+      <UniqueIdentifier>{CCEC9F05-7035-027F-AA50-DE79DA0AD906}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\characters\joining">
       <UniqueIdentifier>{0C6EDCD8-BEC8-93E3-1DC1-9FEB8C8450D1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\characters\kinds">
       <UniqueIdentifier>{0586D7F3-C5A6-7125-57B7-4ADE02C40B09}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\characters\pairs">
+      <UniqueIdentifier>{D5BD7818-679B-D106-BB48-72A37B29D893}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\characters\tables">
       <UniqueIdentifier>{766ECC06-6F58-285D-7D6F-149546716815}</UniqueIdentifier>
@@ -11853,11 +11859,17 @@
     <ClCompile Include="src\stock\characters\casing\casing.cpp">
       <Filter>src\stock\characters\casing</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\composing\composing.cpp">
+      <Filter>src\stock\characters\composing</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\characters\joining\joining.cpp">
       <Filter>src\stock\characters\joining</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\characters\kinds\kinds.cpp">
       <Filter>src\stock\characters\kinds</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\pairs\pairs.cpp">
+      <Filter>src\stock\characters\pairs</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\characters\tables\tables.cpp">
       <Filter>src\stock\characters\tables</Filter>
@@ -19172,11 +19184,17 @@
     <ClInclude Include="src\stock\characters\casing\casing.h">
       <Filter>src\stock\characters\casing</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\characters\composing\composing.h">
+      <Filter>src\stock\characters\composing</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\characters\joining\joining.h">
       <Filter>src\stock\characters\joining</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\characters\kinds\kinds.h">
       <Filter>src\stock\characters\kinds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\pairs\pairs.h">
+      <Filter>src\stock\characters\pairs</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\characters\tables\tables.h">
       <Filter>src\stock\characters\tables</Filter>

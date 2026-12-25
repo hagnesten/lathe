@@ -2,6 +2,7 @@
 #include "os/files/files/files.h"
 #include "os/process/environment/environment.h"
 #include "stock/characters/casing/casing.h"
+#include "stock/characters/composing/composing.h"
 #include "stock/characters/joining/joining.h"
 #include "stock/characters/kinds/kinds.h"
 #include "stock/characters/wrapping/wrapping.h"
@@ -60,6 +61,9 @@ bool tests::characters_line ( const stock::list < uint8_t >& from, int32_t& at, 
 
 			digits = false;
 			number = 0;
+
+			if ( letter == ';' && out.fields < CHARACTERS_TEST_FIELDS )
+				out.ends [ out.fields++ ] = out.count;
 
 			if ( letter == 0xB7 && at > 0 && from [ at - 1 ] == 0xC3 )
 				out.split [ out.count ] = true;
@@ -260,6 +264,73 @@ void tests::characters_change_case ( check& report ) {
 
 }
 
+void tests::characters_come_apart_and_together ( check& report ) {
+
+	report.same ( stock::text_composed ( "e\xCC\x81" ), "\xC3\xA9", "a letter and an accent become one letter" );
+	report.same ( stock::text_composed ( "\xE1\x84\x92\xE1\x85\xA1\xE1\x86\xAB" ), "\xED\x95\x9C", "Korean parts become a syllable" );
+	report.same ( stock::text_composed ( "plain" ), "plain", "plain words stay" );
+	report.expect ( stock::contains_folded ( "Caf\xC3\xA9", "FE\xCC\x81" ) && stock::contains_folded ( "Cafe\xCC\x81", "f\xC3\x89" ), "a search finds an accent typed either way" );
+
+}
+
+bool tests::characters_same ( const stock::list < uint32_t >& made, const characters_case& one, int32_t field ) {
+
+	int32_t from = field > 0 ? one.ends [ field - 1 ] : 0;
+
+	if ( made.count ( ) != one.ends [ field ] - from )
+		return false;
+
+	for ( int32_t i = 0; i < made.count ( ); i++ )
+		if ( made [ i ] != one.codes [ from + i ] )
+			return false;
+
+	return true;
+
+}
+
+void tests::characters_compose_as_the_standard_says ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	stock::list < uint32_t > made;
+	characters_case one;
+	int32_t at = 0;
+	int32_t cases = 0;
+	int32_t wrong = 0;
+
+	if ( !characters_open ( report, "NormalizationTest.txt", bytes ) )
+		return;
+
+	while ( characters_line ( bytes, at, one ) ) {
+
+		bool fine = true;
+
+		if ( one.fields < 5 )
+			continue;
+
+		for ( int32_t field = 0; field < 5; field++ ) {
+
+			int32_t from = field > 0 ? one.ends [ field - 1 ] : 0;
+			int32_t amount = one.ends [ field ] - from;
+
+			stock::composing_together ( one.codes + from, amount, made );
+			fine = fine && characters_same ( made, one, field < 3 ? 1 : 3 );
+			stock::composing_apart ( one.codes + from, amount, made );
+			fine = fine && characters_same ( made, one, field < 3 ? 2 : 4 );
+
+		}
+
+		cases++;
+
+		if ( !fine && wrong++ < 5 )
+			report.expect ( false, stock::writer ( ).add ( "case " ).number ( cases ).add ( " starts with " ).number ( static_cast < int64_t > ( one.codes [ 0 ] ) ).get ( ) );
+
+	}
+
+	report.expect ( cases > 19000, "the file holds its cases" );
+	report.same ( wrong, 0, "every case comes apart and together as the standard says" );
+
+}
+
 void tests::characters_tests ( suite& into ) {
 
 	into.add ( "characters_know_their_kind", characters_know_their_kind );
@@ -269,5 +340,7 @@ void tests::characters_tests ( suite& into ) {
 	into.add ( "characters_wrap_where_a_line_may_end", characters_wrap_where_a_line_may_end );
 	into.add ( "characters_wrap_as_the_standard_says", characters_wrap_as_the_standard_says );
 	into.add ( "characters_change_case", characters_change_case );
+	into.add ( "characters_come_apart_and_together", characters_come_apart_and_together );
+	into.add ( "characters_compose_as_the_standard_says", characters_compose_as_the_standard_says );
 
 }
