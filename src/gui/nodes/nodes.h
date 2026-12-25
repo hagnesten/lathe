@@ -247,6 +247,7 @@ namespace gui {
 		bool steerable = false;
 		bool navigated = false;
 		bool leads = false;
+		float slide = 0.0f;
 
 	};
 
@@ -281,6 +282,10 @@ namespace gui {
 		stock::text editing;
 		int32_t caret = 0;
 		int32_t anchor = -1;
+		bool field_held = false;
+		int32_t field_from = 0;
+		float field_from_x = 0.0f;
+		float field_slide = 0.0f;
 		clipboard_hook clipboard;
 		bool was_down = false;
 		bool was_right = false;

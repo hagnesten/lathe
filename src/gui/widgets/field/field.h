@@ -3,6 +3,9 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "gui/nodes/nodes.h"
+#include "fonts/text/layout/layout.h"
+
+#define FIELD_DRAG 3.0f
 
 namespace gui {
 
@@ -24,6 +27,16 @@ namespace gui {
 	void field_edit ( context& ui );
 
 	void field_fresh ( context& ui, uint64_t id );
+
+	void field_point ( context& ui, const node& before );
+
+	void field_follow ( context& ui, const node& before );
+
+	float field_lead ( const node& one );
+
+	void field_layout ( const context& ui, const node& one, const stock::text& words, fonts::text_layout& out );
+
+	int32_t field_place ( const context& ui, const node& one, const stock::text& words, float x );
 
 	void field_middle ( context& ui );
 

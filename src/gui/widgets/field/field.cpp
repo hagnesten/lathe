@@ -1,4 +1,5 @@
 #include "gui/widgets/field/field.h"
+#include "gui/widgets/icon/icon.h"
 #include "stock/characters/joining/joining.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
@@ -10,6 +11,7 @@ gui::field_end gui::text_field ( context& ui, const char* key, const char* shown
 	node& one = ui.nodes [ at ];
 	bool started = ui.pointer.down && !ui.was_down;
 	bool middle = ui.pointer.middle && one.hovered;
+	const node* before = nodes_before ( ui, one.id );
 	field_end how = field_end::NONE;
 
 	one.padding = ui.look ? ui.look->space : 8.0f;
@@ -28,6 +30,9 @@ gui::field_end gui::text_field ( context& ui, const char* key, const char* shown
 			how = field_end::CANCELED;
 
 		} else {
+
+			if ( before )
+				field_point ( ui, *before );
 
 			field_edit ( ui );
 
@@ -53,6 +58,12 @@ gui::field_end gui::text_field ( context& ui, const char* key, const char* shown
 		ui.editing = stock::text ( shown ? shown : "" );
 		ui.caret = ui.editing.size ( );
 		ui.anchor = -1;
+		ui.field_slide = 0.0f;
+		ui.field_held = started && before;
+		ui.field_from_x = ui.pointer.x;
+
+		if ( before )
+			ui.field_from = field_place ( ui, *before, ui.editing, ui.pointer.x );
 
 		if ( middle )
 			field_middle ( ui );
@@ -60,6 +71,11 @@ gui::field_end gui::text_field ( context& ui, const char* key, const char* shown
 	}
 
 	one.focused = ui.focus == one.id;
+
+	if ( one.focused && before )
+		field_follow ( ui, *before );
+
+	one.slide = one.focused && before ? ui.field_slide : 0.0f;
 	one.words = one.focused ? ui.editing : stock::text ( shown ? shown : "" );
 	one.caret = ui.caret;
 	one.anchor = one.focused ? ui.anchor : -1;
@@ -78,8 +94,136 @@ void gui::field_fresh ( context& ui, uint64_t id ) {
 
 	const node* before = nodes_before ( ui, id );
 
-	if ( !before || !before->focused )
-		ui.anchor = -1;
+	if ( before && before->focused )
+		return;
+
+	ui.anchor = -1;
+	ui.field_held = false;
+	ui.field_slide = 0.0f;
+
+}
+
+void gui::field_point ( context& ui, const node& before ) {
+
+	bool started = ui.pointer.down && !ui.was_down;
+
+	if ( !ui.pointer.down ) {
+
+		ui.field_held = false;
+
+		return;
+
+	}
+
+	if ( started && ui.pointer.twice ) {
+
+		int32_t at = field_place ( ui, before, ui.editing, ui.pointer.x );
+		int32_t end = at;
+
+		while ( end < ui.editing.size ( ) && ui.editing [ end ] != ' ' )
+			end++;
+
+		ui.anchor = field_word_back ( ui.editing, end );
+		ui.caret = end;
+		ui.field_held = false;
+
+		return;
+
+	}
+
+	if ( started ) {
+
+		int32_t at = field_place ( ui, before, ui.editing, ui.pointer.x );
+		int32_t kept = ui.anchor >= 0 ? ui.anchor : ui.caret;
+
+		ui.field_held = true;
+		ui.field_from = ui.pointer.shift ? kept : at;
+		ui.field_from_x = ui.pointer.x;
+		ui.caret = at;
+		ui.anchor = ui.field_from;
+
+		return;
+
+	}
+
+	if ( !ui.field_held || stock::abs ( ui.pointer.x - ui.field_from_x ) < FIELD_DRAG )
+		return;
+
+	ui.caret = field_place ( ui, before, ui.editing, ui.pointer.x );
+	ui.anchor = ui.field_from;
+
+}
+
+void gui::field_follow ( context& ui, const node& before ) {
+
+	fonts::text_layout made;
+	float room = before.width - field_lead ( before ) - before.padding - before.inset - 1.0f;
+
+	field_layout ( ui, before, ui.editing, made );
+
+	float at = fonts::layout_caret ( made, ui.caret );
+	float most = stock::max ( 0.0f, stock::ceil ( made.width ) - room );
+
+	if ( room <= 0.0f )
+		return;
+
+	if ( at - ui.field_slide > room )
+		ui.field_slide = stock::ceil ( at - room );
+
+	if ( at < ui.field_slide )
+		ui.field_slide = stock::floor ( at );
+
+	ui.field_slide = stock::clamp ( ui.field_slide, 0.0f, most );
+
+}
+
+float gui::field_lead ( const node& one ) {
+
+	float icon = one.icon_size > 0.0f ? one.icon_size : ICON_SIZE;
+
+	return one.padding + one.inset + ( one.iconic ? icon + ICON_GAP : 0.0f );
+
+}
+
+void gui::field_layout ( const context& ui, const node& one, const stock::text& words, fonts::text_layout& out ) {
+
+	const fonts::face* font = one.font ? one.font : ui.font;
+	fonts::text_style style;
+
+	out = fonts::text_layout ( );
+	style.size = one.text_size;
+
+	if ( font && !words.empty ( ) )
+		fonts::layout_text ( *font, words.get ( ), words.size ( ), style, out );
+
+}
+
+int32_t gui::field_place ( const context& ui, const node& one, const stock::text& words, float x ) {
+
+	fonts::text_layout made;
+	float wanted = x - one.x - field_lead ( one ) + one.slide;
+	int32_t best = 0;
+	float nearest = 0.0f;
+
+	field_layout ( ui, one, words, made );
+
+	for ( int32_t at = 0; ; at = field_step_on ( words, at ) ) {
+
+		float away = stock::abs ( fonts::layout_caret ( made, at ) - wanted );
+
+		if ( at == 0 || away < nearest ) {
+
+			best = at;
+			nearest = away;
+
+		}
+
+		if ( at >= words.size ( ) )
+			break;
+
+	}
+
+	return best;
 
 }
 

@@ -23,6 +23,10 @@ namespace gui {
 
 	void paint_self ( const context& ui, const node& one, graphics::canvas& paint );
 
+	void paint_selection ( const context& ui, const node& one, float edge, const float* color, graphics::canvas& paint );
+
+	void paint_caret ( const context& ui, const node& one, float edge, float thick, const float* color, graphics::canvas& paint );
+
 	void paint_words ( const context& ui, const node& one, const stock::text& words, tone ink, graphics::canvas& paint, bool centered );
 
 	void paint_words_in ( const context& ui, const node& one, const stock::text& words, const float* ink, graphics::canvas& paint, bool centered );

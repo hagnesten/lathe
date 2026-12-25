@@ -274,7 +274,7 @@ Lathe knows every character of Unicode 16 (`src/stock/characters`), and its text
 | Direction | Hebrew and Arabic run right to left, with the numbers and Latin words inside them running left to right. A line that starts in one of them begins at the right edge, and brackets turn round |
 | Accents and case | The editor's searches find a letter in any case, and an accent whether it was typed as one character or two |
 
-Arabic letters do not take their joined shapes yet, and the caret and selection of a field are placed as if its text ran left to right.
+In a field a click places the caret, dragging selects and a double click selects a word, in either direction. A value longer than its field slides to keep the caret in sight. Arabic letters do not take their joined shapes yet.
 
 The rules are tested against the standard's own cases, which are not in the repository. Set `LATHE_CHARACTERS` to a folder with `GraphemeBreakTest.txt`, `LineBreakTest.txt`, `NormalizationTest.txt` and `BidiCharacterTest.txt` from unicode.org to run them with `--only characters_`; without it those tests are skipped.
 

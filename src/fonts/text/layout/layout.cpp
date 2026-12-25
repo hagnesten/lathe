@@ -2,6 +2,7 @@
 #include "stock/characters/siding/siding.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/math/scalar/scalar.h"
 
 void fonts::layout_codes ( const char* letters, int32_t amount, stock::list < uint32_t >& out ) {
 
@@ -89,8 +90,12 @@ void fonts::layout_turn_line ( const face& font, text_sides& sides, int32_t line
 	while ( shown > from && sides.codes [ sides.sources [ shown - 1 ] ] == ' ' )
 		shown--;
 
-	for ( int32_t i = from; i < shown; i++ )
+	for ( int32_t i = from; i < shown; i++ ) {
+
 		levels.push ( sides.levels [ sides.sources [ i ] ] );
+		out.glyphs [ i ].turned = levels.back ( ) % 2 == 1;
+
+	}
 
 	stock::siding_order ( levels, 0, levels.count ( ), order );
 
@@ -100,7 +105,7 @@ void fonts::layout_turn_line ( const face& font, text_sides& sides, int32_t line
 
 		pen += previous ? static_cast < float > ( face_kerning ( font, previous, made.glyph ) ) * scale : 0.0f;
 		made.x = pen;
-		pen += static_cast < float > ( face_glyph_metrics ( font, made.glyph ).advance ) * scale;
+		pen += made.advance;
 		previous = made.glyph;
 		placed.push ( made );
 
@@ -115,8 +120,66 @@ void fonts::layout_turn_line ( const face& font, text_sides& sides, int32_t line
 
 	}
 
-	for ( int32_t i = shown; i < to; i++ )
-		out.glyphs [ i ].x = base == 1 ? shift : pen;
+	for ( int32_t i = shown; i < to; i++ ) {
+
+		placed_glyph& one = out.glyphs [ i ];
+
+		one.turned = base == 1;
+		shift -= one.advance;
+		one.x = one.turned ? shift : pen;
+		pen += one.advance;
+
+	}
+
+}
+
+float fonts::layout_caret ( const text_layout& of, int32_t at ) {
+
+	const placed_glyph* last = nullptr;
+
+	for ( const placed_glyph& one : of.glyphs ) {
+
+		if ( one.cluster == at )
+			return one.turned ? one.x + one.advance : one.x;
+
+		if ( one.cluster < at && ( !last || one.cluster > last->cluster ) )
+			last = &one;
+
+	}
+
+	if ( !last )
+		return 0.0f;
+
+	return last->turned ? last->x : last->x + last->advance;
+
+}
+
+void fonts::layout_strips ( const text_layout& of, int32_t from, int32_t to, stock::list < text_strip >& out ) {
+
+	out.clear ( );
+
+	for ( const placed_glyph& one : of.glyphs ) {
+
+		if ( one.cluster < from || one.cluster >= to || one.advance <= 0.0f )
+			continue;
+
+		bool goes_on = !out.empty ( ) && stock::abs ( out.back ( ).to - one.x ) < LAYOUT_STRIP_GAP * one.advance;
+
+		if ( goes_on ) {
+
+			out.back ( ).to = one.x + one.advance;
+
+			continue;
+
+		}
+
+		text_strip made;
+
+		made.from = one.x;
+		made.to = one.x + one.advance;
+		out.push ( made );
+
+	}
 
 }
 
@@ -220,6 +283,7 @@ void fonts::layout_text ( const face& font, const char* letters, int32_t amount,
 		made.glyph = glyph;
 		made.x = pen + kern;
 		made.y = baseline;
+		made.advance = advance;
 		made.cluster = cluster;
 		out.glyphs.push ( made );
 		pen += kern + advance;

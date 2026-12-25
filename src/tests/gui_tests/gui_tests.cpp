@@ -580,6 +580,87 @@ bool tests::gui_field_keys ( gui::context& ui, const gui::theme& look, const fon
 
 }
 
+const gui::node* tests::gui_field_point ( gui::context& ui, const gui::theme& look, const fonts::face* font, float x, bool down, bool twice, const char* shown ) {
+
+	gui::pointer_state pointer;
+	stock::text out;
+
+	pointer.x = x;
+	pointer.y = 14.0f;
+	pointer.inside = true;
+	pointer.down = down;
+	pointer.twice = twice;
+	ui.keys = gui::keyboard_state ( );
+	gui::nodes_begin ( ui, look, font, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+
+	int32_t holder = gui::row ( ui, "holder" );
+
+	gui::size ( ui, holder, 200.0f, 0.0f );
+	gui::text_field ( ui, "name", shown, out );
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+	return gui::nodes_find ( ui, ui.focus );
+
+}
+
+void tests::gui_fields_place_the_caret_by_pointer ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	fonts::text_layout made;
+	const char* words = "hello world";
+
+	fonts::pixel_font_open ( bytes, font );
+	gui_field_point ( ui, look, &font, 40.0f, false, false, words );
+	gui_field_point ( ui, look, &font, 40.0f, true, false, words );
+
+	const gui::node* field = gui_field_point ( ui, look, &font, 40.0f, false, false, words );
+
+	if ( !report.expect ( field && ui.caret == 11 && ui.anchor < 0, "the first click focuses the field with the caret at its end" ) )
+		return;
+
+	gui::field_layout ( ui, *field, field->words, made );
+
+	float left = field->x + gui::field_lead ( *field );
+	float second = left + fonts::layout_caret ( made, 2 ) + 1.0f;
+	float eighth = left + fonts::layout_caret ( made, 8 ) + 1.0f;
+
+	gui_field_point ( ui, look, &font, second, true, false, words );
+	gui_field_point ( ui, look, &font, second, false, false, words );
+	report.expect ( ui.caret == 2 && ui.anchor < 0, "the next click puts the caret between the letters under the pointer" );
+	gui_field_point ( ui, look, &font, second, true, false, words );
+	gui_field_point ( ui, look, &font, eighth, true, false, words );
+	report.expect ( ui.anchor == 2 && ui.caret == 8 && gui::field_selected ( ui ) == "llo wo", "dragging selects from where the press began" );
+	gui_field_point ( ui, look, &font, eighth, false, false, words );
+	report.expect ( ui.anchor == 2 && ui.caret == 8, "and the selection stays when the button is let go" );
+	gui_field_point ( ui, look, &font, eighth, true, true, words );
+	gui_field_point ( ui, look, &font, eighth, false, false, words );
+	report.same ( gui::field_selected ( ui ), "world", "a double click selects the word" );
+
+	gui::context wide;
+	const char* longest = "a value that is far longer than the field it is shown and edited in";
+
+	gui_field_point ( wide, look, &font, 40.0f, false, false, longest );
+	gui_field_point ( wide, look, &font, 40.0f, true, false, longest );
+	field = gui_field_point ( wide, look, &font, 40.0f, false, false, longest );
+
+	if ( !report.expect ( field && field->slide > 0.0f, "a value longer than its field slides to show the caret at its end" ) )
+		return;
+
+	gui::field_layout ( wide, *field, field->words, made );
+
+	float shown = gui::field_lead ( *field ) - field->slide + fonts::layout_caret ( made, wide.caret );
+
+	report.expect ( shown > 0.0f && shown < field->width, "with the caret inside it" );
+	wide.caret = 0;
+	field = gui_field_point ( wide, look, &font, 40.0f, false, false, longest );
+	report.expect ( field && field->slide == 0.0f, "and slides back with the caret" );
+
+}
+
 void tests::gui_fields_select_copy_cut_and_paste ( check& report ) {
 
 	stock::list < uint8_t > bytes;
@@ -1740,6 +1821,7 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_drawn_icons_sit_in_the_middle", gui_drawn_icons_sit_in_the_middle );
 	into.add ( "gui_every_icon_has_a_picture_of_its_own", gui_every_icon_has_a_picture_of_its_own );
 	into.add ( "gui_fields_edit_and_commit", gui_fields_edit_and_commit );
+	into.add ( "gui_fields_place_the_caret_by_pointer", gui_fields_place_the_caret_by_pointer );
 	into.add ( "gui_fields_select_copy_cut_and_paste", gui_fields_select_copy_cut_and_paste );
 	into.add ( "gui_fields_share_their_selection_and_paste_it_on_a_middle_click", gui_fields_share_their_selection_and_paste_it_on_a_middle_click );
 	into.add ( "gui_fields_show_a_hint_while_empty", gui_fields_show_a_hint_while_empty );

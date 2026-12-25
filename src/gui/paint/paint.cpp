@@ -7,6 +7,7 @@
 #include "gui/widgets/tab/tab.h"
 #include "gui/widgets/grip/grip.h"
 #include "gui/widgets/icon/icon.h"
+#include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
 #include "gui/logos/logos.h"
 #include "gui/strokes/strokes.h"
@@ -127,41 +128,14 @@ void gui::paint_self ( const context& ui, const node& one, graphics::canvas& pai
 		if ( one.focused )
 			graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, look.radius, 1.0f, style_color ( look, tone::ACCENT ) );
 
-		if ( one.focused && ui.font && one.anchor >= 0 && one.anchor != one.caret ) {
-
-			int32_t from = stock::clamp ( stock::min ( one.anchor, one.caret ), 0, one.words.size ( ) );
-			int32_t to = stock::clamp ( stock::max ( one.anchor, one.caret ), 0, one.words.size ( ) );
-			float start = 0.0f;
-			float end = 0.0f;
-			float tall = 0.0f;
-			float lead = one.x + one.padding + one.inset + ( one.iconic ? ICON_SIZE + ICON_GAP : 0.0f );
-
-			layout_text ( ui, one.words.part ( 0, from ).get ( ), one.text_size, start, tall );
-			layout_text ( ui, one.words.part ( 0, to ).get ( ), one.text_size, end, tall );
-			graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
-			graphics::canvas_rectangle ( paint, lead + start, one.y + look.space_small, end - start, one.height - look.space_small * 2.0f, style_color ( look, tone::ACCENT_SOFT ) );
-			graphics::canvas_clip_pop ( paint );
-
-		}
+		paint_selection ( ui, one, look.space_small, style_color ( look, tone::ACCENT_SOFT ), paint );
 
 		if ( !one.focused && one.words.empty ( ) )
 			paint_words ( ui, one, one.hint, tone::TEXT_DIM, paint, false );
 		else
 			paint_words ( ui, one, one.words, one.ink, paint, false );
 
-		if ( one.focused && ui.font && one.caret >= 0 ) {
-
-			float before = 0.0f;
-			float tall = 0.0f;
-			stock::text head = one.words.part ( 0, stock::min ( one.caret, one.words.size ( ) ) );
-
-			layout_text ( ui, head.get ( ), one.text_size, before, tall );
-
-			float x = one.x + one.padding + one.inset + before + ( one.iconic ? ICON_SIZE + ICON_GAP : 0.0f );
-
-			graphics::canvas_rectangle ( paint, x, one.y + look.space_small, 1.0f, one.height - look.space_small * 2.0f, style_color ( look, tone::TEXT ) );
-
-		}
+		paint_caret ( ui, one, look.space_small, 1.0f, style_color ( look, tone::TEXT ), paint );
 
 	} else if ( one.kind == node_kind::SLIDER ) {
 
@@ -351,6 +325,41 @@ void gui::paint_self ( const context& ui, const node& one, graphics::canvas& pai
 
 }
 
+void gui::paint_selection ( const context& ui, const node& one, float edge, const float* color, graphics::canvas& paint ) {
+
+	if ( !one.focused || one.anchor < 0 || one.anchor == one.caret )
+		return;
+
+	fonts::text_layout made;
+	stock::list < fonts::text_strip > strips;
+	float x = one.x + field_lead ( one ) - one.slide;
+
+	field_layout ( ui, one, one.words, made );
+	fonts::layout_strips ( made, stock::min ( one.anchor, one.caret ), stock::max ( one.anchor, one.caret ), strips );
+	graphics::canvas_clip_push ( paint, one.x + field_lead ( one ), one.y, one.width - field_lead ( one ) - one.padding, one.height );
+
+	for ( const fonts::text_strip& strip : strips )
+		graphics::canvas_rectangle ( paint, x + strip.from, one.y + edge, strip.to - strip.from, one.height - edge * 2.0f, color );
+
+	graphics::canvas_clip_pop ( paint );
+
+}
+
+void gui::paint_caret ( const context& ui, const node& one, float edge, float thick, const float* color, graphics::canvas& paint ) {
+
+	if ( !one.focused || one.caret < 0 || ( !ui.font && !one.font ) )
+		return;
+
+	fonts::text_layout made;
+
+	field_layout ( ui, one, one.words, made );
+
+	float x = one.x + field_lead ( one ) - one.slide + stock::ceil ( fonts::layout_caret ( made, stock::min ( one.caret, one.words.size ( ) ) ) );
+
+	graphics::canvas_rectangle ( paint, x, one.y + edge, thick, one.height - edge * 2.0f, color );
+
+}
+
 void gui::paint_words ( const context& ui, const node& one, const stock::text& words, tone ink, graphics::canvas& paint, bool centered ) {
 
 	paint_words_in ( ui, one, words, style_color ( *ui.look, ink ), paint, centered );
@@ -391,8 +400,10 @@ void gui::paint_words_in ( const context& ui, const node& one, const stock::text
 	if ( shown.empty ( ) )
 		return;
 
-	graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
-	graphics::canvas_text ( paint, *font, face, one.text_size, made, x + lead, y, ink );
+	float cut = one.slide > 0.0f ? field_lead ( one ) : 0.0f;
+
+	graphics::canvas_clip_push ( paint, one.x + cut, one.y, one.width - cut, one.height );
+	graphics::canvas_text ( paint, *font, face, one.text_size, made, x + lead - one.slide, y, ink );
 	graphics::canvas_clip_pop ( paint );
 
 }
@@ -479,7 +490,10 @@ bool gui::paint_skinned ( const context& ui, const node& one, graphics::canvas& 
 
 	if ( one.kind == node_kind::FIELD ) {
 
+		float picked [ 4 ] = { accent [ 0 ], accent [ 1 ], accent [ 2 ], accent [ 3 ] * 0.4f };
+
 		paint_box ( one, one.radius, mixed, paint );
+		paint_selection ( ui, one, stock::round ( one.height * 0.2f ), picked, paint );
 
 		if ( !one.focused && one.words.empty ( ) ) {
 
@@ -493,16 +507,7 @@ bool gui::paint_skinned ( const context& ui, const node& one, graphics::canvas& 
 
 		}
 
-		if ( one.focused && one.caret >= 0 ) {
-
-			float before = 0.0f;
-			float tall = 0.0f;
-			float edge = stock::round ( one.height * 0.2f );
-
-			layout_text ( ui, one.words.part ( 0, stock::min ( one.caret, one.words.size ( ) ) ).get ( ), one.text_size, before, tall, one.font );
-			graphics::canvas_rectangle ( paint, one.x + one.padding + one.inset + before, one.y + edge, stock::max ( 1.0f, ui.skin_scale ), one.height - edge * 2.0f, ink );
-
-		}
+		paint_caret ( ui, one, stock::round ( one.height * 0.2f ), stock::max ( 1.0f, ui.skin_scale ), ink, paint );
 
 		return true;
 

@@ -61,6 +61,10 @@ namespace tests {
 
 	bool gui_field_keys ( gui::context& ui, const gui::theme& look, const fonts::face* font, const gui::keyboard_state& keys, bool shift, bool control, stock::text& out );
 
+	const gui::node* gui_field_point ( gui::context& ui, const gui::theme& look, const fonts::face* font, float x, bool down, bool twice, const char* shown );
+
+	void gui_fields_place_the_caret_by_pointer ( check& report );
+
 	void gui_fields_select_copy_cut_and_paste ( check& report );
 
 	bool gui_pixel_near ( const uint8_t* at, const float* want );

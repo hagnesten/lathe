@@ -105,6 +105,16 @@ void tests::layout_runs_right_to_left ( check& report ) {
 
 	report.expect ( made.glyphs [ 0 ].cluster == 0 && made.glyphs [ 2 ].cluster == 4 && made.glyphs [ 3 ].cluster == 2, "Hebrew after a Latin letter shows its last letter first" );
 	report.expect ( stock::abs ( made.glyphs [ 2 ].x - 9.5f ) < 1e-4f && stock::abs ( made.glyphs [ 3 ].x - 16.5f ) < 1e-4f && stock::abs ( made.width - 22.5f ) < 1e-4f, "and takes the same room" );
+	report.expect ( fonts::layout_caret ( made, 0 ) == 0.0f && stock::abs ( fonts::layout_caret ( made, 1 ) - 7.0f ) < 1e-4f, "the caret goes right through the Latin letters" );
+	report.expect ( stock::abs ( fonts::layout_caret ( made, 2 ) - 22.5f ) < 1e-4f && stock::abs ( fonts::layout_caret ( made, 4 ) - 16.5f ) < 1e-4f && stock::abs ( fonts::layout_caret ( made, 6 ) - 9.5f ) < 1e-4f, "and left through the Hebrew ones" );
+
+	stock::list < fonts::text_strip > strips;
+
+	fonts::layout_strips ( made, 0, 4, strips );
+
+	if ( report.same ( strips.count ( ), 2, "a selection across both directions is drawn in two strips" ) )
+		report.expect ( strips [ 0 ].from == 0.0f && stock::abs ( strips [ 0 ].to - 9.5f ) < 1e-4f && stock::abs ( strips [ 1 ].from - 16.5f ) < 1e-4f && stock::abs ( strips [ 1 ].to - 22.5f ) < 1e-4f, "one over the Latin letters, one over the first Hebrew letter" );
+
 	style.wrap = 15.0f;
 	fonts::layout_text ( font, "\xD7\x90\xD7\x91 I", 6, style, made );
 

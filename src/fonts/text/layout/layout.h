@@ -5,6 +5,8 @@
 #include "stock/containers/list/list.h"
 #include "fonts/file/face/face.h"
 
+#define LAYOUT_STRIP_GAP 0.5f
+
 namespace fonts {
 
 	struct placed_glyph {
@@ -12,7 +14,16 @@ namespace fonts {
 		uint32_t glyph = 0;
 		float x = 0.0f;
 		float y = 0.0f;
+		float advance = 0.0f;
 		int32_t cluster = 0;
+		bool turned = false;
+
+	};
+
+	struct text_strip {
+
+		float from = 0.0f;
+		float to = 0.0f;
 
 	};
 
@@ -51,6 +62,10 @@ namespace fonts {
 	void layout_sides ( const char* letters, int32_t amount, text_sides& out );
 
 	void layout_turn_line ( const face& font, text_sides& sides, int32_t line, float scale, text_layout& out );
+
+	float layout_caret ( const text_layout& of, int32_t at );
+
+	void layout_strips ( const text_layout& of, int32_t from, int32_t to, stock::list < text_strip >& out );
 
 	void layout_text ( const face& font, const char* letters, int32_t amount, const text_style& style, text_layout& out );
 
