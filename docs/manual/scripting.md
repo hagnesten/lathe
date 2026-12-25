@@ -606,6 +606,58 @@ void costs ( const lathe::import_source& from, lathe::check_notes& notes ) {
 
 What they say stands with the rest in the Output view under Checks and in `content_check`. Game's checks in the project's settings turns them off or lets them stop a ship. A file is looked at again when it changes or when the module's code does; with a version, `check ( "csv", version ( 2 ) )`, only when that number changes. Checks run on several threads at once, so a check works from its file alone.
 
+## Actions of your own
+
+Work that is done over and over in the editor can become an action of the game. A function with the `action` attribute is added to the editor's menus, the finder, the shortcuts, `lathe do` and the MCP tools as soon as the code is built:
+
+```cpp
+[[lathe::action ( "Ring of posts", tip ( "Puts posts in a ring under each selected entity" ), menu ( "Level" ), keys ( "Ctrl+Alt+R" ) )]]
+void ring_of_posts ( lathe::desk& at, int32_t count = 8, float radius = 3.0f, const char* name = "Post" ) {
+
+	if ( at.selected_count ( ) == 0 )
+		return at.refuse ( "select what the posts go around" );
+
+	for ( int32_t i = 0; i < at.selected_count ( ); i++ ) {
+
+		for ( int32_t post = 0; post < count; post++ ) {
+
+			float turn = 6.2831853f * post / count;
+			lathe::vector3 place = { radius * lathe::cos ( turn ), 0.0f, radius * lathe::sin ( turn ) };
+
+			if ( !at.run ( "entity_create_3d kind=cylinder parent=@{}", at.selected ( i ) ) )
+				return at.refuse ( "{}", at.answer ( ) );
+
+			const char* made = at.answer ( );
+
+			at.run ( "field_set id={} field=position.value values={}", made, place );
+			at.run ( "entity_rename id={} name={}", made, name );
+
+		}
+
+	}
+
+	at.say ( "{} posts placed", count * at.selected_count ( ) );
+
+}
+```
+
+`run` takes any [action of the editor](editor.md#actions), written as in the Console, with a value for each `{}`. Text is quoted for you and a vector is written as its numbers. It is false when the command was refused. `answer ( )` is what the command gave back, such as the id of the new entity, or the reason it was refused; it can be kept until the action is done. `selected` goes through what was selected when the action began, even when a command selects something else.
+
+Everything the action changes in the scene is one undo step under its title. `refuse` stops it with a reason and takes all of it back. `say` is what people read when it is done.
+
+The parameters after the desk are the action's arguments: `float`, `double`, `int32_t`, `bool` or `const char*`. One with a default can be left out, so an action that has a default for each runs straight from its menu. One without is asked for in the finder.
+
+| Part | Gives |
+| --- | --- |
+| `"Ring of posts"` | The title in the menu, the finder and the undo list |
+| `tip ( "..." )` | The sentence shown with it, also to an MCP client |
+| `menu ( "Level" )` | Its menu, or a group in one as in `menu ( "Entity/Level" )`. Without it, the Game menu |
+| `keys ( "Ctrl+Alt+R" )` | Its shortcut, which each person can change like any other |
+
+Its name is the function's with its namespace in front, in lowercase: `level::ringOfPosts` is `level_ring_of_posts` in the Console and `lathe_level_ring_of_posts` over MCP. A name the editor already has is left out, and the editor says so.
+
+An action works on the open scene and has no world of its own to query. While it runs it cannot open another scene or build the game's code. Actions are part of the editor only; a shipped game never runs them.
+
 ## Placing patterns while the game runs
 
 `commands::place` puts a copy of a [pattern](editor.md#patterns) into the running world, with everything under it, and gives back its top entity:

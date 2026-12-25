@@ -8,6 +8,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [chance.h](#chanceh)
 - [checking.h](#checkingh)
 - [controls.h](#controlsh)
+- [desk.h](#deskh)
 - [devices.h](#devicesh)
 - [drawing.h](#drawingh)
 - [graphics.h](#graphicsh)
@@ -703,6 +704,21 @@ A parameter of any system: marks moments worth watching again
 | Method | What it does |
 | --- | --- |
 | `void mark ( const char* name, float before, float after )` | Marks this moment by name, with how many seconds to keep before and after it |
+
+## desk.h
+
+### desk
+
+The first parameter of an action of your own: runs the editor's commands and answers whoever asked
+
+| Method | What it does |
+| --- | --- |
+| `bool run ( const char* command, const kinds&  )` | Runs a command of the editor, with a value for each `{}`; no when it was refused |
+| `const char* answer ( )` | What the last command gave back, such as the id of a new entity, or why it was refused |
+| `int32_t selected_count ( )` | How many entities were selected when the action began |
+| `uint64_t selected ( int32_t index )` | The id of a selected entity, by its place in the selection; 0 when there is none |
+| `void say ( const char* words, const kinds&  )` | Adds to the answer people see when the action is done, with a value for each `{}` |
+| `void refuse ( const char* words, const kinds&  )` | Stops the action with a reason; everything it changed is taken back |
 
 ## devices.h
 
