@@ -259,6 +259,17 @@ void world::binary_write_state ( const world& from, stock::list < uint8_t >& out
 		binary_put_u32 ( out, static_cast < uint32_t > ( queue.next.count ( ) ) );
 		binary_put ( out, queue.now.data ( ), queue.now.count ( ) );
 		binary_put ( out, queue.next.data ( ), queue.next.count ( ) );
+		binary_put_u32 ( out, static_cast < uint32_t > ( queue.due.count ( ) ) );
+
+		for ( const event_wait& one : queue.due ) {
+
+			binary_put_u64 ( out, static_cast < uint64_t > ( one.due ) );
+			binary_put_u32 ( out, one.who.index );
+			binary_put_u32 ( out, one.who.generation );
+
+		}
+
+		binary_put ( out, queue.later.data ( ), queue.later.count ( ) );
 
 	}
 
@@ -641,7 +652,7 @@ bool world::binary_read ( world& into, const uint8_t* bytes, int64_t size, stock
 
 	}
 
-	if ( version > 1 && reader.fine && !binary_read_events ( reader, into, types, lists ) )
+	if ( version > 1 && reader.fine && !binary_read_events ( reader, version, into, types, lists ) )
 		return fail ( "the events are damaged" );
 
 	if ( !reader.fine )
@@ -658,14 +669,14 @@ bool world::binary_read ( world& into, const uint8_t* bytes, int64_t size, stock
 
 }
 
-bool world::binary_read_events ( binary_reader& reader, world& into, const stock::list < binary_type >& types, stock::list < binary_list >& lists ) {
+bool world::binary_read_events ( binary_reader& reader, uint32_t version, world& into, const stock::list < binary_type >& types, stock::list < binary_list >& lists ) {
 
 	uint32_t queues = binary_take_u32 ( reader );
 
 	for ( uint32_t q = 0; q < queues && reader.fine; q++ ) {
 
 		uint32_t type = binary_take_u32 ( reader );
-		uint32_t sizes [ 2 ] = { binary_take_u32 ( reader ), binary_take_u32 ( reader ) };
+		uint32_t sizes [ 3 ] = { binary_take_u32 ( reader ), binary_take_u32 ( reader ), 0 };
 
 		if ( type >= static_cast < uint32_t > ( types.count ( ) ) || sizes [ 0 ] > BINARY_EVENTS_MOST || sizes [ 1 ] > BINARY_EVENTS_MOST )
 			return false;
@@ -674,7 +685,10 @@ bool world::binary_read_events ( binary_reader& reader, world& into, const stock
 		uint32_t each = static_cast < uint32_t > ( from.size );
 		event_queue* queue = from.current != TYPES_NONE ? events_queue ( into, from.current ) : nullptr;
 
-		for ( int32_t part = 0; part < 2; part++ ) {
+		for ( int32_t part = 0; part < ( version > 4 ? 3 : 2 ); part++ ) {
+
+			if ( part == 2 && !binary_read_waits ( reader, each, queue, sizes [ part ] ) )
+				return false;
 
 			if ( each == 0 || sizes [ part ] % each != 0 || reader.at + sizes [ part ] > reader.size )
 				return false;
@@ -687,7 +701,7 @@ bool world::binary_read_events ( binary_reader& reader, world& into, const stock
 				continue;
 
 			const type_record& record = into.types.types [ from.current ];
-			stock::list < uint8_t >& events = part == 0 ? queue->now : queue->next;
+			stock::list < uint8_t >& events = part == 0 ? queue->now : part == 1 ? queue->next : queue->later;
 			int32_t count = static_cast < int32_t > ( sizes [ part ] / each );
 
 			events.resize ( count * record.size );
@@ -696,6 +710,32 @@ bool world::binary_read_events ( binary_reader& reader, world& into, const stock
 				binary_carry ( into, types, static_cast < int32_t > ( type ), old + static_cast < int64_t > ( i ) * from.size, events.data ( ) + static_cast < int64_t > ( i ) * record.size, lists );
 
 		}
+
+	}
+
+	return reader.fine;
+
+}
+
+bool world::binary_read_waits ( binary_reader& reader, uint32_t each, event_queue* queue, uint32_t& size ) {
+
+	uint32_t count = binary_take_u32 ( reader );
+
+	if ( !reader.fine || each == 0 || count > BINARY_EVENTS_MOST / each || reader.at + static_cast < int64_t > ( count ) * 16 > reader.size )
+		return false;
+
+	size = count * each;
+
+	for ( uint32_t i = 0; i < count; i++ ) {
+
+		event_wait one;
+
+		one.due = static_cast < int64_t > ( binary_take_u64 ( reader ) );
+		one.who.index = binary_take_u32 ( reader );
+		one.who.generation = binary_take_u32 ( reader );
+
+		if ( queue )
+			queue->due.push ( one );
 
 	}
 

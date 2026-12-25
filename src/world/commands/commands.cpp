@@ -122,11 +122,18 @@ void world::commands_fill ( command_list& into, entity which, int32_t type, int3
 
 }
 
-void world::commands_emit ( command_list& into, int32_t type, const void* bytes, int32_t size ) {
+void world::commands_emit ( command_list& into, int32_t type, const void* bytes, int32_t size, int64_t ticks, entity who ) {
 
-	command& made = commands_push ( into, command_kind::EMIT, entity ( ), type );
+	command& made = commands_push ( into, command_kind::EMIT, who, type );
 
+	made.ticks = ticks;
 	commands_bytes ( into, made, bytes, size );
+
+}
+
+void world::commands_forget ( command_list& into, int32_t type, entity who ) {
+
+	commands_push ( into, command_kind::FORGET, who, type );
 
 }
 
@@ -310,7 +317,15 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 
 			case command_kind::EMIT:
 
-				events_post ( in, one.type, bytes, one.data_size );
+				if ( target.valid ( ) || !one.target.valid ( ) )
+					events_post_later ( in, one.type, bytes, one.data_size, one.ticks, target );
+
+				break;
+
+			case command_kind::FORGET:
+
+				if ( target.valid ( ) || !one.target.valid ( ) )
+					events_forget ( in, one.type, target );
 
 				break;
 

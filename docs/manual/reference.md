@@ -5225,6 +5225,11 @@ A parameter of any system: the rows of a data table, read from a file of the gam
 
 A parameter of any system: sends an event, `tell ( { ... } )`, which other systems read in the next phase
 
+| Method | What it does |
+| --- | --- |
+| `void after ( double seconds, const type& value, entity who )` | Sends an event once so many seconds of game time have passed; given an entity, only if that entity is still there |
+| `void forget ( entity who )` | Drops the events of this type that are still waiting: those of one entity, or all of them |
+
 ### resource
 
 ```cpp

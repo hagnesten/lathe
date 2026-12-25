@@ -1,4 +1,7 @@
 #include "tests/world_tests/world_tests.h"
+#include "sdk/lathe/lathe.h"
+#include "world/schedule/schedule.h"
+#include "world/snapshots/snapshots.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/random/random.h"
 
@@ -619,6 +622,126 @@ void tests::world_resources_and_events ( check& report ) {
 
 }
 
+int32_t tests::world_test_turn ( world::world& in, int32_t type, int64_t tick ) {
+
+	lathe::tick now;
+	int32_t count = 0;
+
+	now.step = 1.0 / 50.0;
+	now.rate = 50;
+	now.number = tick;
+	stock::bytes_copy ( world::resource_add ( in, in.types.tick ), &now, sizeof ( now ) );
+	world::events_advance ( in );
+	world::events_read ( in, type, count );
+
+	return count;
+
+}
+
+void tests::events_wait_for_their_tick ( check& report ) {
+
+	world::world game;
+
+	world::world_start ( game );
+
+	world_test_types types = world_test_register ( game );
+	const int32_t early [ 2 ] = { 10, 1 };
+	const int32_t late [ 2 ] = { 20, 2 };
+	int32_t count = 0;
+
+	world_test_turn ( game, types.bump, 100 );
+	report.same ( world::schedule_ticks_in ( game, 0.1 ), 5, "a tenth of a second is five ticks at fifty a second" );
+	report.same ( world::schedule_ticks_in ( game, 0.101 ), 6, "a part of a tick counts as a whole one" );
+	report.same ( world::schedule_ticks_in ( game, 0.001 ), 1, "any wait at all is at least one tick" );
+	report.same ( world::schedule_ticks_in ( game, 0.0 ), 0, "no wait is no ticks" );
+	report.same ( world::schedule_ticks_in ( game, -3.0 ), 0, "and neither is a wait below zero" );
+	report.expect ( world::events_post_later ( game, types.bump, late, 8, 3, world::entity ( ) ) && world::events_post_later ( game, types.bump, early, 8, 2, world::entity ( ) ), "two events are left to wait" );
+	report.expect ( !world::events_post_later ( game, types.bump, late, 4, 3, world::entity ( ) ), "an event of the wrong size is refused" );
+	report.same ( world_test_turn ( game, types.bump, 101 ), 0, "nothing arrives a tick early" );
+	world::events_advance ( game, false );
+	world::events_read ( game, types.bump, count );
+	report.same ( count, 0, "nor in a phase between two ticks" );
+	report.same ( world_test_turn ( game, types.bump, 102 ), 1, "the shorter wait is over first" );
+	report.same ( reinterpret_cast < const int32_t* > ( world::events_read ( game, types.bump, count ) ) [ 0 ], 10, "with what it was sent with" );
+	report.same ( world_test_turn ( game, types.bump, 103 ), 1, "the longer one follows on its own tick" );
+	report.same ( reinterpret_cast < const int32_t* > ( world::events_read ( game, types.bump, count ) ) [ 0 ], 20, "with its own" );
+	report.same ( world_test_turn ( game, types.bump, 104 ), 0, "and each arrives once" );
+
+	lathe::flow flow;
+
+	world::events_post_later ( game, types.bump, late, 8, 2, world::entity ( ) );
+	flow.paused = 1;
+	stock::bytes_copy ( world::resource_add ( game, game.types.flow ), &flow, sizeof ( flow ) );
+	report.expect ( world_test_turn ( game, types.bump, 105 ) == 0 && world_test_turn ( game, types.bump, 106 ) == 0 && world_test_turn ( game, types.bump, 107 ) == 0, "a paused game does not use up the wait" );
+	flow.paused = 0;
+	stock::bytes_copy ( world::resource_add ( game, game.types.flow ), &flow, sizeof ( flow ) );
+	report.same ( world_test_turn ( game, types.bump, 108 ), 0, "it goes on where it stood" );
+	report.same ( world_test_turn ( game, types.bump, 109 ), 1, "and ends two running ticks after it began" );
+
+}
+
+void tests::events_that_wait_can_be_dropped ( check& report ) {
+
+	world::world game;
+
+	world::world_start ( game );
+
+	world_test_types types = world_test_register ( game );
+	world::entity first = world::world_create ( game );
+	world::entity second = world::world_create ( game );
+	const int32_t one [ 2 ] = { 1, 0 };
+	const int32_t two [ 2 ] = { 2, 0 };
+	const int32_t free [ 2 ] = { 3, 0 };
+	int32_t count = 0;
+
+	world_test_turn ( game, types.bump, 1 );
+	world::events_post_later ( game, types.bump, one, 8, 2, first );
+	world::events_post_later ( game, types.bump, two, 8, 2, second );
+	world::events_post_later ( game, types.bump, free, 8, 2, world::entity ( ) );
+	world::events_forget ( game, types.bump, first );
+	report.same ( world_test_turn ( game, types.bump, 3 ), 2, "forgetting one entity leaves the others waiting" );
+
+	const int32_t* seen = reinterpret_cast < const int32_t* > ( world::events_read ( game, types.bump, count ) );
+
+	report.expect ( count == 2 && seen [ 0 ] == 2 && seen [ 2 ] == 3, "in the order they were sent" );
+	world::events_post_later ( game, types.bump, two, 8, 2, second );
+	world::events_post_later ( game, types.bump, free, 8, 2, world::entity ( ) );
+	world::world_destroy ( game, second );
+	report.same ( world_test_turn ( game, types.bump, 5 ), 1, "an event tied to an entity goes with it" );
+	world::events_post_later ( game, types.bump, one, 8, 2, first );
+	world::events_post_later ( game, types.bump, free, 8, 2, world::entity ( ) );
+	world::events_forget ( game, types.bump, world::entity ( ) );
+	report.same ( world_test_turn ( game, types.bump, 7 ), 0, "forgetting without an entity drops them all" );
+
+}
+
+void tests::events_that_wait_rewind_with_the_world ( check& report ) {
+
+	world::world game;
+	world::snapshot kept;
+
+	world::world_start ( game );
+
+	world_test_types types = world_test_register ( game );
+	const int32_t sent [ 2 ] = { 5, 6 };
+
+	world_test_turn ( game, types.bump, 10 );
+
+	uint64_t before = world::snapshot_hash ( game );
+
+	world::events_post_later ( game, types.bump, sent, 8, 3, world::entity ( ) );
+
+	uint64_t waiting = world::snapshot_hash ( game );
+
+	report.expect ( before != waiting, "an event that waits is part of the world's hash" );
+	world::snapshot_take ( game, kept );
+	report.same ( world_test_turn ( game, types.bump, 13 ), 1, "it arrives" );
+	report.expect ( world::snapshot_restore ( game, kept ) && world::snapshot_hash ( game ) == waiting, "going back brings it back" );
+	report.same ( world_test_turn ( game, types.bump, 12 ), 0, "it waits again" );
+	report.same ( world_test_turn ( game, types.bump, 13 ), 1, "and arrives on the same tick as before" );
+
+}
+
 void tests::world_tests ( suite& into ) {
 
 	into.add ( "world_types_describe_their_layout", world_types_describe_their_layout );
@@ -632,5 +755,8 @@ void tests::world_tests ( suite& into ) {
 	into.add ( "world_queries_skip_unchanged_chunks", world_queries_skip_unchanged_chunks );
 	into.add ( "world_commands_apply_in_a_fixed_order", world_commands_apply_in_a_fixed_order );
 	into.add ( "world_resources_and_events", world_resources_and_events );
+	into.add ( "events_wait_for_their_tick", events_wait_for_their_tick );
+	into.add ( "events_that_wait_can_be_dropped", events_that_wait_can_be_dropped );
+	into.add ( "events_that_wait_rewind_with_the_world", events_that_wait_rewind_with_the_world );
 
 }

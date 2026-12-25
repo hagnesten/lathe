@@ -501,6 +501,117 @@ void tests::driver_tells_what_components_came_and_went ( check& report ) {
 
 }
 
+void tests::driver_sends_events_after_a_time ( check& report ) {
+
+	code::toolset tools;
+	stock::text sdk;
+	stock::text root;
+
+	if ( !driver_prepare ( "driver_sends_events_after_a_time", tools, sdk, root ) )
+		return;
+
+	const char* header =
+		"#pragma once\n"
+		"#include \"lathe.h\"\n"
+		"namespace game {\n"
+		"struct [[lathe::component]] fuse { int32_t kind = 0; };\n"
+		"struct [[lathe::event]] burnt { lathe::entity who; int32_t kind = 0; };\n"
+		"struct [[lathe::resource]] tally { int32_t burnt = 0; int32_t kinds = 0; int64_t last = 0; };\n"
+		"}\n";
+	const char* code =
+		"#include \"game.h\"\n"
+		"namespace game {\n"
+		"[[lathe::system ( tick )]]\n"
+		"void light ( lathe::query < lathe::entity, const fuse& > all, const lathe::tick& now, lathe::emit < burnt > tell, lathe::commands make ) {\n"
+		"\tfor ( auto [ who, one ] : all ) {\n"
+		"\t\tif ( now.number == 1 )\n"
+		"\t\t\ttell.after ( 2.0, { who, one.kind }, who );\n"
+		"\t\tif ( now.number == 2 && one.kind == 1 )\n"
+		"\t\t\ttell.forget ( who );\n"
+		"\t\tif ( now.number == 3 && one.kind == 2 )\n"
+		"\t\t\tmake.destroy ( who );\n"
+		"\t}\n"
+		"}\n"
+		"[[lathe::system ( tick )]]\n"
+		"void count ( lathe::events < burnt > heard, const lathe::tick& now, tally& total ) {\n"
+		"\tfor ( const burnt& one : heard ) {\n"
+		"\t\ttotal.burnt++;\n"
+		"\t\ttotal.kinds += one.kind;\n"
+		"\t\ttotal.last = now.number;\n"
+		"\t}\n"
+		"}\n"
+		"}\n";
+	code::loaded_module loaded;
+	code::build_request asked;
+	code::build_result made;
+	stock::text why;
+
+	build_write ( root, "game/game.h", header );
+	build_write ( root, "game/game.cpp", code );
+	asked.name = stock::text ( "game" );
+	asked.sources.push ( stock::path_join ( root, "game/game.h" ) );
+	asked.sources.push ( stock::path_join ( root, "game/game.cpp" ) );
+	asked.folder = stock::path_join ( root, "out" );
+	asked.sdk = sdk;
+
+	bool built = code::build_module ( tools, asked, made );
+	stock::writer said;
+
+	code::problems_write ( made.report, said );
+
+	if ( report.expect ( built && code::load_module ( made.library, 1, loaded, why ), built ? why.get ( ) : said.get ( ) ) ) {
+
+		world::world game;
+		world::schedule plan;
+		code::module_host host;
+
+		world::world_start ( game );
+		code::module_host_start ( host, game, plan );
+
+		if ( report.expect ( code::module_register ( host, loaded.entry, why ) && world::schedule_build ( plan ), why.get ( ) ) ) {
+
+			int32_t fuse = world::types_find ( game.types, "game::fuse" );
+			int32_t tally = world::types_find ( game.types, "game::tally" );
+			world::snapshot kept;
+			driver_fuses seen;
+
+			for ( int32_t kind = 1; kind <= 3; kind++ )
+				stock::bytes_copy ( world::world_write ( game, world::world_create_with ( game, &fuse, 1 ), fuse ), &kind, 4 );
+
+			for ( int64_t t = 1; t <= 4; t++ )
+				driver_step ( game, plan, t );
+
+			world::cells_resource ( game, tally, seen );
+			report.same ( seen.burnt, 0, "two seconds are four ticks, and nothing comes before they are over" );
+			world::snapshot_take ( game, kept );
+
+			for ( int64_t t = 5; t <= 8; t++ )
+				driver_step ( game, plan, t );
+
+			world::cells_resource ( game, tally, seen );
+			report.expect ( seen.burnt == 1 && seen.kinds == 3, "only the fuse that was neither put out nor destroyed burns down" );
+			report.same ( seen.last, 5, "on the tick four after it was lit" );
+
+			uint64_t hash = world::snapshot_hash ( game );
+
+			world::snapshot_restore ( game, kept );
+
+			for ( int64_t t = 5; t <= 8; t++ )
+				driver_step ( game, plan, t );
+
+			report.expect ( world::snapshot_hash ( game ) == hash, "going back and running the same ticks gives the same world" );
+
+		}
+
+		code::module_host_stop ( host );
+
+	}
+
+	code::load_release ( loaded );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::driver_step ( world::world& game, world::schedule& plan, int64_t number ) {
 
 	lathe::tick step;
@@ -1144,6 +1255,7 @@ void tests::driver_tests ( suite& into ) {
 	into.add ( "driver_reads_clang_and_lld_diagnostics", driver_reads_clang_and_lld_diagnostics );
 	into.add ( "driver_builds_loads_and_runs_a_module", driver_builds_loads_and_runs_a_module );
 	into.add ( "driver_tells_what_components_came_and_went", driver_tells_what_components_came_and_went );
+	into.add ( "driver_sends_events_after_a_time", driver_sends_events_after_a_time );
 	into.add ( "driver_builds_only_what_changed", driver_builds_only_what_changed );
 	into.add ( "driver_reports_errors_with_places", driver_reports_errors_with_places );
 	into.add ( "driver_checks_code_not_saved", driver_checks_code_not_saved );

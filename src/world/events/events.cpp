@@ -1,5 +1,7 @@
 #include "world/events/events.h"
 #include "stock/memory/bytes/bytes.h"
+#include "world/entities/entities.h"
+#include "world/schedule/schedule.h"
 
 world::event_queue* world::events_queue ( world& in, int32_t type ) {
 
@@ -36,6 +38,90 @@ bool world::events_post ( world& in, int32_t type, const void* bytes, int32_t si
 	queue->next.add ( static_cast < const uint8_t* > ( bytes ), size );
 
 	return true;
+
+}
+
+bool world::events_post_later ( world& in, int32_t type, const void* bytes, int32_t size, int64_t ticks, entity who ) {
+
+	if ( ticks <= 0 )
+		return events_post ( in, type, bytes, size );
+
+	event_queue* queue = events_queue ( in, type );
+
+	if ( !queue || queue->told || size != queue->size )
+		return false;
+
+	queue->due.push ( event_wait { schedule_tick_number ( in ) + ticks, who } );
+	queue->later.add ( static_cast < const uint8_t* > ( bytes ), size );
+
+	return true;
+
+}
+
+void world::events_forget ( world& in, int32_t type, entity who ) {
+
+	int32_t* at = in.event_index.find ( type );
+
+	if ( !at )
+		return;
+
+	event_queue& queue = in.events [ *at ];
+	int32_t kept = 0;
+
+	for ( int32_t i = 0; i < queue.due.count ( ); i++ ) {
+
+		if ( !who.valid ( ) || queue.due [ i ].who == who )
+			continue;
+
+		if ( kept != i ) {
+
+			queue.due [ kept ] = queue.due [ i ];
+			stock::bytes_copy ( queue.later.data ( ) + kept * queue.size, queue.later.data ( ) + i * queue.size, queue.size );
+
+		}
+
+		kept++;
+
+	}
+
+	queue.due.resize ( kept );
+	queue.later.resize ( kept * queue.size );
+
+}
+
+void world::events_release ( world& in, event_queue& queue, int64_t tick ) {
+
+	int32_t kept = 0;
+
+	for ( int32_t i = 0; i < queue.due.count ( ); i++ ) {
+
+		event_wait one = queue.due [ i ];
+		const uint8_t* bytes = queue.later.data ( ) + i * queue.size;
+
+		if ( one.who.valid ( ) && !entities_alive ( in.entities, one.who ) )
+			continue;
+
+		if ( one.due <= tick ) {
+
+			queue.next.add ( bytes, queue.size );
+
+			continue;
+
+		}
+
+		if ( kept != i ) {
+
+			queue.due [ kept ] = one;
+			stock::bytes_copy ( queue.later.data ( ) + kept * queue.size, bytes, queue.size );
+
+		}
+
+		kept++;
+
+	}
+
+	queue.due.resize ( kept );
+	queue.later.resize ( kept * queue.size );
 
 }
 
@@ -116,6 +202,9 @@ const uint8_t* world::events_read ( const world& in, int32_t type, int32_t& coun
 
 void world::events_advance ( world& in, bool ticks ) {
 
+	int64_t tick = schedule_tick_number ( in );
+	bool held = schedule_paused ( in );
+
 	for ( event_queue& queue : in.events ) {
 
 		if ( queue.told )
@@ -128,6 +217,13 @@ void world::events_advance ( world& in, bool ticks ) {
 			continue;
 
 		}
+
+		if ( ticks && held )
+			for ( event_wait& one : queue.due )
+				one.due++;
+
+		if ( ticks && !held && !queue.due.empty ( ) )
+			events_release ( in, queue, tick );
 
 		stock::swap ( queue.now, queue.next );
 		queue.next.clear ( );

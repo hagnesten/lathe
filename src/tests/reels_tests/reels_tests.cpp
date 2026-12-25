@@ -223,6 +223,20 @@ void tests::events_on_their_way_are_part_of_a_saved_world ( check& report ) {
 	read = world::events_read ( fresh, types.bump, count );
 	report.expect ( count == 2 && read [ 0 ] == 9, "and the two for the next tick arrive on it" );
 
+	world::world later;
+	world::entity who = world::world_create ( game );
+
+	world::world_start ( later );
+	world_test_register ( later );
+	world::events_advance ( game );
+	bump.fill ( size, 4 );
+	world::events_post_later ( game, types.bump, bump.data ( ), size, 6, who );
+	bytes.clear ( );
+	world::binary_write ( game, bytes );
+	report.expect ( world::binary_read ( later, bytes.data ( ), bytes.count ( ), why ) && world::snapshot_hash ( later ) == world::snapshot_hash ( game ), "an event that waits is saved with the entity it is tied to" );
+	report.same ( world_test_turn ( later, types.bump, 5 ), 0, "it goes on waiting in the world read back" );
+	report.same ( world_test_turn ( later, types.bump, 6 ), 1, "and arrives there on its tick" );
+
 }
 
 void tests::reels_tests ( suite& into ) {

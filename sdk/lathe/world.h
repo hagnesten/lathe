@@ -568,6 +568,18 @@ namespace lathe {
 
 		}
 
+		void after ( double seconds, const type& value, entity who = entity ( ) ) const {
+
+			at->calls->emit_after ( at, id_of < type > ( ), &value, static_cast < int32_t > ( sizeof ( type ) ), seconds, who );
+
+		}
+
+		void forget ( entity who = entity ( ) ) const {
+
+			at->calls->emit_forget ( at, id_of < type > ( ), who );
+
+		}
+
 	};
 
 	template < typename type >

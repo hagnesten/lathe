@@ -209,7 +209,7 @@ Movement and weapons ask `contender.alive` before they act. Online, the rules ru
 | `follow` | Keeps an entity beside, turned like or facing up to four others; see [world.md](world.md#following-other-entities) |
 | `view_layer`, `camera_layers` | The layer an entity is drawn on (`layer`), and the layers a camera draws (`draws`, one bit each, `LATHE_LAYERS_ALL` for all of them); see [play.md](play.md#what-each-camera-draws) |
 | `switched_off`, `resting` | The tags of an entity that is off, and of everything off with it; see [world.md](world.md#turning-entities-off) |
-| `events < type >`, `emit < type >` | Reading last phase's events, and sending one. A [`hit_3d`](physics.md#shots-and-blows) alone waits for the next `tick` phase, whichever phase sends it |
+| `events < type >`, `emit < type >` | Reading last phase's events, and sending one, now or [after a time](simulation.md#doing-something-later). A [`hit_3d`](physics.md#shots-and-blows) alone waits for the next `tick` phase, whichever phase sends it |
 | `gained < component >`, `lost < component >` | The entities that gained or lost a component or tag since the system last ran; see [simulation.md](simulation.md#when-a-component-comes-or-goes) |
 | `resource < type > ( context, write )` | A world resource |
 | `type_info`, `field_info`, `system_info`, `query_info`, `registry`, `engine` | Registration, and the table of engine calls |

@@ -287,6 +287,10 @@ namespace code {
 
 	void module_emit ( lathe::context* at, int32_t type, const void* bytes, int32_t size );
 
+	void module_emit_after ( lathe::context* at, int32_t type, const void* bytes, int32_t size, double seconds, lathe::entity who );
+
+	void module_emit_forget ( lathe::context* at, int32_t type, lathe::entity who );
+
 	const void* module_events ( lathe::context* at, int32_t type, int32_t* count );
 
 	module_output* module_output_of ( lathe::context* at );

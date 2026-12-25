@@ -12,6 +12,8 @@
 #define SCHEDULE_ALL 0x40000000u
 #define SCHEDULE_BUFFERS 0x40000001u
 #define SCHEDULE_OUTSIDE 0x40000002u
+#define SCHEDULE_WAIT_MOST 1.0e15
+#define SCHEDULE_WAIT_SLACK 1.0e-6
 
 namespace world {
 
@@ -107,6 +109,8 @@ namespace world {
 	void schedule_touches ( const world& in, const system_record& one, stock::list < uint32_t >& reads, stock::list < uint32_t >& writes );
 
 	int64_t schedule_tick_number ( const world& in );
+
+	int64_t schedule_ticks_in ( const world& in, double seconds );
 
 	bool schedule_paused ( const world& in );
 

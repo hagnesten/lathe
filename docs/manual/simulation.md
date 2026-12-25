@@ -106,6 +106,34 @@ void mourn ( lathe::lost < health > gone, lathe::sounds out, score& total ) {
 - What the scene holds when the game starts is not told, only what comes later. A `start` flag in a resource, or a tag you add once an entity is set up, covers both.
 - The lists are part of the world, so rewinding, replays and saved games tell the same again. Only systems of the tick phases can ask, since a frame has no fixed place among the ticks. While a system is turned off its list stays empty.
 
+## Doing something later
+
+An event can be sent now and arrive after a time. A grenade that goes off three seconds after it was thrown needs no counter of its own:
+
+```cpp
+[[lathe::system ( tick )]]
+void throw_grenades ( lathe::events < thrown > throws, lathe::emit < explosion > explode ) {
+
+	for ( const thrown& one : throws )
+		explode.after ( 3.0, { one.grenade }, one.grenade );
+
+}
+
+[[lathe::system ( tick )]]
+void pick_up_grenades ( lathe::events < picked_up > picks, lathe::emit < explosion > explode ) {
+
+	for ( const picked_up& one : picks )
+		explode.forget ( one.grenade );
+
+}
+```
+
+The last value of `after` is the entity the event is about. If that entity is gone when the time comes, the event is not sent. Leave it out for an event that is about nothing in particular. `forget` drops the waiting events of its type for one entity, or all of them when no entity is given.
+
+- The time is game time: it stands still while the game is paused and runs slower in slow motion.
+- The event arrives in a `tick` phase, on the first tick at or after the time asked for. Any time above 0 waits at least one tick, and 0 or less sends the event like a plain call.
+- Waiting events are part of the world, so saved games, rewinding and replays keep them.
+
 ## Pausing and slowing the game
 
 A game changes its own speed through the `flow` resource. `speed` multiplies the project's: 0.25 is slow motion, 2 is twice as fast. A tick keeps its length, there are only fewer or more of them a second, so slow motion plays the same game and a replay of it gives the same world.

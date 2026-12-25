@@ -184,6 +184,19 @@ uint64_t world::snapshot_hash ( const world& of ) {
 		hash = snapshot_hash_cells ( *record, queue.now.data ( ), queue.now.count ( ) / queue.size, hash );
 		hash = snapshot_hash_cells ( *record, queue.next.data ( ), queue.next.count ( ) / queue.size, hash );
 
+		if ( queue.due.empty ( ) )
+			continue;
+
+		hash = snapshot_hash_cells ( *record, queue.later.data ( ), queue.due.count ( ), hash );
+
+		for ( const event_wait& one : queue.due ) {
+
+			const uint64_t facts [ 2 ] = { static_cast < uint64_t > ( one.due ), entity_bits ( one.who ) };
+
+			hash = stock::hash_bytes ( facts, sizeof ( facts ), hash );
+
+		}
+
 	}
 
 	for ( const store_slot& slot : of.data.slots ) {

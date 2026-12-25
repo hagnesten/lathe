@@ -2,6 +2,7 @@
 #include "world/cells/cells.h"
 #include "world/events/events.h"
 #include "world/resources/resources.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/strings/writer/writer.h"
@@ -366,6 +367,24 @@ int64_t world::schedule_tick_number ( const world& in ) {
 	cells_resource ( in, in.types.tick, told );
 
 	return told.number;
+
+}
+
+int64_t world::schedule_ticks_in ( const world& in, double seconds ) {
+
+	lathe::tick told;
+
+	cells_resource ( in, in.types.tick, told );
+
+	if ( !( seconds > 0.0 ) || !( told.step > 0.0 ) )
+		return 0;
+
+	double ticks = seconds / told.step;
+
+	if ( ticks > SCHEDULE_WAIT_MOST )
+		return static_cast < int64_t > ( SCHEDULE_WAIT_MOST );
+
+	return stock::max ( stock::ceil_to_int64 ( ticks - SCHEDULE_WAIT_SLACK ), 1ll );
 
 }
 

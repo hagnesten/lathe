@@ -33,6 +33,8 @@ namespace lathe {
 		void ( *remove ) ( context* at, entity which, int32_t type ) = nullptr;
 		void ( *set ) ( context* at, entity which, int32_t type, const void* bytes, int32_t size ) = nullptr;
 		void ( *emit ) ( context* at, int32_t type, const void* bytes, int32_t size ) = nullptr;
+		void ( *emit_after ) ( context* at, int32_t type, const void* bytes, int32_t size, double seconds, entity who ) = nullptr;
+		void ( *emit_forget ) ( context* at, int32_t type, entity who ) = nullptr;
 		const void* ( *events ) ( context* at, int32_t type, int32_t* count ) = nullptr;
 		void ( *draw_shape ) ( context* at, const shape* one ) = nullptr;
 		void ( *draw_line ) ( context* at, float x0, float y0, float x1, float y1, float width, const float* color ) = nullptr;

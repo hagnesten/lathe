@@ -248,7 +248,9 @@ rows.end inner
 rows.find "The row with this key, or the object in this file; none when it is not there"
 rows.key "The key of a row"
 emit "A parameter of any system: sends an event, `tell ( { ... } )`, which other systems read in the next phase"
+emit.after "Sends an event once so many seconds of game time have passed; given an entity, only if that entity is still there"
 emit.at inner
+emit.forget "Drops the events of this type that are still waiting: those of one entity, or all of them"
 resource "A resource of the world, for code that has the context and no parameter of its own"
 tick "The time of the tick that runs now"
 tick.step "How long a tick lasts, in seconds. Multiply speeds by it"

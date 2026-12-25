@@ -44,6 +44,14 @@ namespace tests {
 
 	void world_resources_and_events ( check& report );
 
+	int32_t world_test_turn ( world::world& in, int32_t type, int64_t tick );
+
+	void events_wait_for_their_tick ( check& report );
+
+	void events_that_wait_can_be_dropped ( check& report );
+
+	void events_that_wait_rewind_with_the_world ( check& report );
+
 	void world_tests ( suite& into );
 
 }

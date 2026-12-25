@@ -195,6 +195,8 @@ bool net::following_run ( client_side& of ) {
 
 			queue.now = known ? from.kept.events [ i ].now : stock::list < uint8_t > ( );
 			queue.next = known ? from.kept.events [ i ].next : stock::list < uint8_t > ( );
+			queue.due = known ? from.kept.events [ i ].due : stock::list < world::event_wait > ( );
+			queue.later = known ? from.kept.events [ i ].later : stock::list < uint8_t > ( );
 
 		}
 

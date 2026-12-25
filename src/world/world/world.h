@@ -34,6 +34,13 @@ namespace world {
 
 	};
 
+	struct event_wait {
+
+		int64_t due = 0;
+		entity who;
+
+	};
+
 	struct event_queue {
 
 		int32_t type = TYPES_NONE;
@@ -42,6 +49,8 @@ namespace world {
 		bool waits = false;
 		stock::list < uint8_t > next;
 		stock::list < uint8_t > now;
+		stock::list < event_wait > due;
+		stock::list < uint8_t > later;
 
 	};
 

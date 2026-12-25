@@ -6,7 +6,7 @@
 #include "world/world/world.h"
 
 #define BINARY_MAGIC 0x444C574Cu
-#define BINARY_VERSION 4u
+#define BINARY_VERSION 5u
 #define BINARY_NAME_MOST 1024
 #define BINARY_VALUES_MOST 268435456
 #define BINARY_EVENTS_MOST 268435456
@@ -104,7 +104,9 @@ namespace world {
 
 	void binary_part_end ( const stock::list < uint8_t >& out, stock::list < binary_part >* parts, uint64_t key );
 
-	bool binary_read_events ( binary_reader& reader, world& into, const stock::list < binary_type >& types, stock::list < binary_list >& lists );
+	bool binary_read_events ( binary_reader& reader, uint32_t version, world& into, const stock::list < binary_type >& types, stock::list < binary_list >& lists );
+
+	bool binary_read_waits ( binary_reader& reader, uint32_t each, event_queue* queue, uint32_t& size );
 
 	bool binary_read ( world& into, const uint8_t* bytes, int64_t size, stock::text& why );
 

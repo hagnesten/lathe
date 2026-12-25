@@ -43,6 +43,14 @@ namespace tests {
 
 	};
 
+	struct driver_fuses {
+
+		int32_t burnt = 0;
+		int32_t kinds = 0;
+		int64_t last = 0;
+
+	};
+
 	void driver_record_shape ( void* given, const lathe::shape& one );
 
 	void driver_record_line ( void* given, float x0, float y0, float x1, float y1, float width, const float* color );
@@ -106,6 +114,8 @@ namespace tests {
 	void driver_builds_loads_and_runs_a_module ( check& report );
 
 	void driver_tells_what_components_came_and_went ( check& report );
+
+	void driver_sends_events_after_a_time ( check& report );
 
 	void driver_step ( world::world& game, world::schedule& plan, int64_t number );
 

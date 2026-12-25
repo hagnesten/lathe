@@ -59,6 +59,8 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.remove = module_remove;
 	host.calls.set = module_set;
 	host.calls.emit = module_emit;
+	host.calls.emit_after = module_emit_after;
+	host.calls.emit_forget = module_emit_forget;
 	host.calls.events = module_events;
 	host.calls.draw_shape = module_draw_shape;
 	host.calls.draw_line = module_draw_line;
@@ -975,6 +977,24 @@ void code::module_emit ( lathe::context* at, int32_t type, const void* bytes, in
 
 	if ( bridge )
 		world::commands_emit ( *bridge->system->commands, type, bytes, size );
+
+}
+
+void code::module_emit_after ( lathe::context* at, int32_t type, const void* bytes, int32_t size, double seconds, lathe::entity who ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( bridge )
+		world::commands_emit ( *bridge->system->commands, type, bytes, size, world::schedule_ticks_in ( *bridge->system->in, seconds ), module_entity ( who ) );
+
+}
+
+void code::module_emit_forget ( lathe::context* at, int32_t type, lathe::entity who ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( bridge )
+		world::commands_forget ( *bridge->system->commands, type, module_entity ( who ) );
 
 }
 

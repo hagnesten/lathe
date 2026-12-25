@@ -19,7 +19,8 @@ namespace world {
 		REMOVE,
 		SET,
 		FILL,
-		EMIT
+		EMIT,
+		FORGET
 
 	};
 
@@ -35,6 +36,7 @@ namespace world {
 		int32_t types_from = 0;
 		int32_t types_count = 0;
 		int32_t field_offset = 0;
+		int64_t ticks = 0;
 		uint32_t system = 0;
 		uint32_t chunk = 0;
 		uint32_t row = 0;
@@ -85,7 +87,9 @@ namespace world {
 
 	void commands_fill ( command_list& into, entity which, int32_t type, int32_t field_offset, const void* bytes, int32_t size );
 
-	void commands_emit ( command_list& into, int32_t type, const void* bytes, int32_t size );
+	void commands_emit ( command_list& into, int32_t type, const void* bytes, int32_t size, int64_t ticks = 0, entity who = entity ( ) );
+
+	void commands_forget ( command_list& into, int32_t type, entity who );
 
 	bool commands_fresh ( entity which );
 
