@@ -1,5 +1,6 @@
 #pragma once
 
+#include "graphics/baked/shapes/shapes.h"
 #include "graphics/stills/paths/paths.h"
 #include "graphics/stills/scenes/scenes.h"
 #include "jobs/pool/pool.h"
@@ -22,25 +23,6 @@
 #define BAKING_WHOLE 65535.0f
 
 namespace graphics {
-
-	struct baked_shape {
-
-		stock::name file;
-		solid shape = solid::CUBE;
-		int32_t base = 0;
-		int32_t vertices = 0;
-		stock::list < int32_t > added;
-		stock::list < uint32_t > indices;
-
-	};
-
-	struct baked_item {
-
-		uint64_t key = 0;
-		int32_t shape = 0;
-		int32_t first = 0;
-
-	};
 
 	struct baked_light {
 

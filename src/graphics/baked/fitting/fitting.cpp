@@ -1,4 +1,5 @@
 #include "graphics/baked/fitting/fitting.h"
+#include "stock/math/half/half.h"
 #include "stock/memory/bytes/bytes.h"
 
 bool graphics::fitting_file ( const baked_shape& from, models::model& made ) {
@@ -66,8 +67,16 @@ bool graphics::fitting_solid ( const baked_shape& from, const solid_set& solids,
 
 		models::model_vertex point;
 
-		static_assert ( sizeof ( models::model_vertex ) == sizeof ( solid_point ), "a point of a built-in shape is a point of a model" );
-		stock::bytes_copy ( &point, &solids.points [ from.base + i ], sizeof ( point ) );
+		const solid_point& own = solids.points [ from.base + i ];
+
+		stock::bytes_copy ( point.position, own.position, sizeof ( point.position ) );
+		stock::bytes_copy ( point.normal, own.normal, sizeof ( point.normal ) );
+		stock::bytes_copy ( point.uv, own.uv, sizeof ( point.uv ) );
+		stock::bytes_copy ( point.tangent, own.tangent, sizeof ( point.tangent ) );
+
+		for ( int32_t c = 0; c < 4; c++ )
+			point.tint [ c ] = models::model_tint ( stock::half_to_float ( own.tint [ c ] ) );
+
 		made.vertices.push ( point );
 
 	}

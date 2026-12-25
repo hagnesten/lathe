@@ -8,6 +8,7 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
 #include "graphics/air/painting/painting.h"
+#include "graphics/baked/showing/showing.h"
 #include "graphics/nights/nights.h"
 #include "graphics/ribbons/ribbons.h"
 #include "graphics/notes/notes.h"
@@ -89,7 +90,7 @@
 #define MESH_SKY_BRIGHTEST 60000.0f
 #define MESH_SH_TERMS 9
 #define MESH_LAMP_SETS_MOST 32
-#define MESH_PASS_ITEMS 22
+#define MESH_PASS_ITEMS 24
 #define MESH_RINGS 4
 #define MESH_RING_SIZE 1024
 #define MESH_RING_SIZE_LEAST 256u
@@ -203,6 +204,10 @@ namespace graphics {
 		int32_t ribbon_first = 0;
 		int32_t ribbon_count = 0;
 		int32_t look = -1;
+		int32_t baked = -1;
+		uint64_t baked_key = 0;
+		float baked_strength = 0.0f;
+		bool own_finish = false;
 
 	};
 
@@ -366,6 +371,7 @@ namespace graphics {
 		uint32_t spilled = 0;
 		uint32_t sunned = 0;
 		uint32_t lamped = 0;
+		uint32_t baked = 0;
 		gpu::bind_set set;
 
 	};
@@ -438,6 +444,7 @@ namespace graphics {
 		int32_t spilled_binding = 0;
 		gpu::texture sunned;
 		int32_t sunned_binding = 0;
+		showing_state baked;
 		bool sun_lacking = false;
 		gpu::texture lamped;
 		int32_t lamped_binding = 0;

@@ -95,6 +95,8 @@ namespace graphics {
 		double time = 0.0;
 		stock::list < models::material_shared > shared;
 		wind_state wind;
+		stock::name baked;
+		float baked_strength = 1.0f;
 
 	};
 

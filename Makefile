@@ -544,6 +544,7 @@ SOURCES = \
 	src/graphics/baked/baking/baking.cpp \
 	src/graphics/baked/fitting/fitting.cpp \
 	src/graphics/baked/keeping/keeping.cpp \
+	src/graphics/baked/showing/showing.cpp \
 	src/graphics/batches/batches.cpp \
 	src/graphics/beams/beams.cpp \
 	src/graphics/behind/behind.cpp \
@@ -2478,6 +2479,8 @@ HEADERS = \
 	src/graphics/baked/baking/baking.h \
 	src/graphics/baked/fitting/fitting.h \
 	src/graphics/baked/keeping/keeping.h \
+	src/graphics/baked/shapes/shapes.h \
+	src/graphics/baked/showing/showing.h \
 	src/graphics/batches/batches.h \
 	src/graphics/beams/beams.h \
 	src/graphics/behind/behind.h \

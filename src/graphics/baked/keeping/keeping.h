@@ -14,18 +14,6 @@
 
 namespace graphics {
 
-	struct kept_light {
-
-		int32_t width = 0;
-		int32_t height = 0;
-		float fine = 0.0f;
-		stock::list < baked_shape > shapes;
-		stock::list < baked_item > items;
-		stock::list < uint32_t > corners;
-		stock::list < uint8_t > texels;
-
-	};
-
 	bool keeping_write ( const baked_light& from, stock::list < uint8_t >& out );
 
 	bool keeping_read ( const uint8_t* bytes, int64_t size, kept_light& out, stock::text& why );

@@ -40,6 +40,8 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.over_lines.clear ( );
 	view.shared.clear ( );
 	view.wind = wind_state ( );
+	view.baked = stock::name ( );
+	view.baked_strength = 1.0f;
 
 }
 
@@ -1600,6 +1602,8 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		for ( mesh_item& item : paint.scenes [ s ].view.items ) {
 
+			showing_take ( paint.meshes, paint.scenes [ s ].view.baked, item );
+
 			if ( !item.file.empty ( ) )
 				meshes_file ( paint.meshes, item.file, item.passing );
 
@@ -1634,6 +1638,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	}
 
 	shaped_let_go ( paint.meshes );
+	showing_let_go ( paint.meshes );
 	priming_step ( paint.meshes );
 	materials_gather ( paint.meshes );
 	materials_watch ( paint.meshes, paint.width, paint.height );
@@ -1643,7 +1648,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 			if ( !skies_load ( paint.meshes, list, paint.scenes [ s ].view.light.sky_picture ) )
 				notes_say ( paint.meshes.said, paint.meshes.sky_problem );
 
-	fine = fine && lampshades_load ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
+	fine = fine && lampshades_load ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && showing_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
 
 	still_order* still = paint.still;
 
@@ -1657,6 +1662,11 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		stock::bytes_copy ( paint.meshes.origin, light.origin, sizeof ( light.origin ) );
 		paint.meshes.shared = request.view.shared;
 		paint.meshes.wind = request.view.wind;
+		showing_pick ( paint.meshes, request.view.baked, request.view.baked_strength );
+
+		for ( mesh_item& item : request.view.items )
+			item.baked_strength = item.baked >= 0 ? paint.meshes.baked.strength : 0.0f;
+
 		paint.meshes.shading = cloud_shadow ( );
 		paint.meshes.cloud_shade = gpu::texture ( );
 		paint.meshes.detail = request.view.detail;

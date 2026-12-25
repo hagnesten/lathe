@@ -1932,6 +1932,10 @@
       <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\baked\showing\showing.cpp">
+      <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\batches\batches.cpp">
       <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
@@ -7982,6 +7986,8 @@
     <ClInclude Include="src\graphics\baked\baking\baking.h" />
     <ClInclude Include="src\graphics\baked\fitting\fitting.h" />
     <ClInclude Include="src\graphics\baked\keeping\keeping.h" />
+    <ClInclude Include="src\graphics\baked\shapes\shapes.h" />
+    <ClInclude Include="src\graphics\baked\showing\showing.h" />
     <ClInclude Include="src\graphics\batches\batches.h" />
     <ClInclude Include="src\graphics\beams\beams.h" />
     <ClInclude Include="src\graphics\behind\behind.h" />

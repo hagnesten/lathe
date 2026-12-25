@@ -299,6 +299,7 @@ constinit const char* const graphics::meeting_source =
 	"\tmesh_to_pixel c = mesh_placed ( met_point ( at.z ), from );\n"
 	"\tfloat left = 1.0 - share.x - share.y;\n"
 	"\tout.tint = met_tinted ( at, hit.w );\n"
+	"\tout.baked = mesh_baked_at ( from.lit, met_indices [ corner ] ) * left + mesh_baked_at ( from.lit, met_indices [ corner + 1u ] ) * share.x + mesh_baked_at ( from.lit, met_indices [ corner + 2u ] ) * share.y;\n"
 	"\tout.normal = out.normal * left + b.normal * share.x + c.normal * share.y;\n"
 	"\tout.world = out.world * left + b.world * share.x + c.world * share.y;\n"
 	"\tout.uv = out.uv * left + b.uv * share.x + c.uv * share.y;\n"

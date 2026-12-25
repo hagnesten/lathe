@@ -57,6 +57,7 @@ constinit const char* const graphics::skinning_mesh_source =
 	"\tfloat4 top;\n"
 	"\tfloat2 lit;\n"
 	"\tfloat4 tint;\n"
+	"\tfloat3 baked;\n"
 	"}\n"
 	"\n"
 	"struct skinned_tint {\n"
@@ -98,6 +99,7 @@ constinit const char* const graphics::skinning_mesh_source =
 	"\tout.top = float4 ( 0, 0, 0, 0 );\n"
 	"\tout.lit = from.skin.yz;\n"
 	"\tout.tint = tint.share;\n"
+	"\tout.baked = float3 ( 0.0 );\n"
 	"\treturn out;\n"
 	"}";
 

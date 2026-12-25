@@ -98,6 +98,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] texture2d mesh_spilled;\n"
 	"[pass] texture2d mesh_sunned;\n"
 	"[pass] texture2d mesh_lamped;\n"
+	"[pass] buffer < uint > mesh_baked_corners;\n"
+	"[pass] texture2d mesh_baked;\n"
 	"\n"
 	"struct mesh_to_pixel {\n"
 	"\tfloat4 position : position;\n"
@@ -113,6 +115,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 top;\n"
 	"\tfloat2 lit;\n"
 	"\tfloat4 tint;\n"
+	"\tfloat3 baked;\n"
 	"}\n"
 	"\n"
 	"float3 mesh_ray ( float3 world, out float reach ) {\n"
@@ -290,12 +293,21 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tout.top = from.top;\n"
 	"\tout.lit = from.lit.xy;\n"
 	"\tout.tint = float4 ( 1, 1, 1, 1 );\n"
+	"\tout.baked = float3 ( 0.0 );\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
-	"vertex mesh_to_pixel mesh_vertex ( mesh_point point, mesh_instance from, mesh_tint tint ) {\n"
+	"float3 mesh_baked_at ( float4 lit, uint point ) {\n"
+	"\tif ( lit.z < 0.5 || lit.w <= 0.0 )\n"
+	"\t\treturn float3 ( 0.0 );\n"
+	"\tuint corner = mesh_baked_corners [ uint ( lit.z - 0.5 ) + point ];\n"
+	"\treturn float3 ( float ( corner & 65535u ) / 65535.0, float ( corner >> 16u ) / 65535.0, lit.w );\n"
+	"}\n"
+	"\n"
+	"vertex mesh_to_pixel mesh_vertex ( mesh_point point, mesh_instance from, mesh_tint tint, uint at : vertex_index ) {\n"
 	"\tmesh_to_pixel out = mesh_placed ( point, from );\n"
 	"\tout.tint = tint.share;\n"
+	"\tout.baked = mesh_baked_at ( from.lit, at );\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
@@ -722,7 +734,15 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat3 sky_lit = mesh_around_lit ( from.world, n );\n"
 	"\tfloat3 sky_seen = mesh_around_seen ( from.world, smooth, bounce, rough );\n"
 	"\tfloat4 spilled = mesh_lamps [ 52u ].x <= 0.0 ? float4 ( 0.0 ) : mesh_gathered ( true, from.position );\n"
-	"\tif ( spilled.a > 0.0 ) {\n"
+	"\tif ( from.baked.z > 0.0 ) {\n"
+	"\t\tfloat3 kept = sample_level ( mesh_baked, mesh_sky_filter, from.baked.xy, 0 ).rgb * from.baked.z;\n"
+	"\t\tfloat3 even = mesh_around_lit ( from.world, smooth );\n"
+	"\t\tfloat leaning = dot ( even, float3 ( 1.0 ) ) > 0.0001 ? clamp ( dot ( sky_lit, float3 ( 1.0 ) ) / dot ( even, float3 ( 1.0 ) ), 0.5, 2.0 ) : 1.0;\n"
+	"\t\tfloat share = dot ( kept, float3 ( 1.0 ) ) / max ( dot ( even, float3 ( 1.0 ) ), 0.0001 );\n"
+	"\t\tsky_lit = kept * leaning / max ( open, 0.05 );\n"
+	"\t\tsky_seen *= lerp ( 1.0, min ( share, 1.0 ), smoothstep ( 0.2, 0.6, rough ) );\n"
+	"\t\tthrown = float3 ( 0.0 );\n"
+	"\t} else if ( spilled.a > 0.0 ) {\n"
 	"\t\tfloat3 given = spilled.rgb * mesh_lamps [ 52u ].x / max ( open, 0.05 );\n"
 	"\t\tfloat share = dot ( given, float3 ( 1.0 ) ) * open / max ( dot ( sky_lit, float3 ( 1.0 ) ), 0.0001 );\n"
 	"\t\tsky_lit = given;\n"
@@ -1306,6 +1326,8 @@ graphics::mesh_instance graphics::meshes_instance ( const mesh_item& from ) {
 	made.surface [ 2 ] = 1.0f;
 	made.surface [ 3 ] = meshes_cut ( from, from.cutout );
 	made.lit [ 0 ] = meshes_lit ( from );
+	made.lit [ 2 ] = static_cast < float > ( from.baked + 1 );
+	made.lit [ 3 ] = from.baked_strength;
 	liquids_fill ( from, low, high, made );
 
 	return made;
@@ -1746,7 +1768,7 @@ bool graphics::meshes_part_look ( mesh_drawer& drawer, const mesh_model_slot& fi
 
 	}
 
-	const float surface [ 4 ] = { part.metal, part.rough, part.bumps >= 0 ? part.bump_scale : 1.0f, meshes_cut ( item, part.cutout ) };
+	const float surface [ 4 ] = { item.own_finish ? item.metal : part.metal, item.own_finish ? item.rough : part.rough, item.own_finish ? 0.0f : part.bumps >= 0 ? part.bump_scale : 1.0f, meshes_cut ( item, part.cutout ) };
 	const float glow [ 4 ] = { part.glow [ 0 ], part.glow [ 1 ], part.glow [ 2 ], part.shade_image >= 0 ? part.shade_strength : 0.0f };
 
 	out.painted = part.image >= 0;
@@ -2436,6 +2458,10 @@ void graphics::meshes_pass_items ( mesh_drawer& drawer, int64_t offset, gpu::tex
 	items [ 20 ].picture = gpu::texture_view ( drawer.on, drawer.sunned.value ? drawer.sunned : drawer.white );
 	items [ 21 ].slot = drawer.lamped_binding;
 	items [ 21 ].picture = gpu::texture_view ( drawer.on, drawer.lamped.value ? drawer.lamped : drawer.white );
+	items [ 22 ].slot = drawer.baked.points_binding;
+	items [ 22 ].data = drawer.baked.points;
+	items [ 23 ].slot = drawer.baked.picture_binding;
+	items [ 23 ].picture = gpu::texture_view ( drawer.on, drawer.baked.picture.value ? drawer.baked.picture : drawer.white );
 
 }
 
@@ -2447,7 +2473,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	gpu::texture before = drawer.mirror.before ? drawer.mirror.before->light.picture : drawer.white;
 
 	for ( const mesh_lamp_set& one : drawer.lamp_sets )
-		if ( one.buffer == buffer && one.offset == offset && one.size == drawer.lamp_size && one.sky == sky.value && one.behind == behind.value && one.deep == deep.value && one.before == before.value && one.spread == drawer.spread.value && one.cloud == drawer.cloud_shade.value && one.traced == drawer.traced.value && one.spilled == drawer.spilled.value && one.sunned == drawer.sunned.value && one.lamped == drawer.lamped.value )
+		if ( one.buffer == buffer && one.offset == offset && one.size == drawer.lamp_size && one.sky == sky.value && one.behind == behind.value && one.deep == deep.value && one.before == before.value && one.spread == drawer.spread.value && one.cloud == drawer.cloud_shade.value && one.traced == drawer.traced.value && one.spilled == drawer.spilled.value && one.sunned == drawer.sunned.value && one.lamped == drawer.lamped.value && one.baked == drawer.baked.points.value )
 			return one.set;
 
 	bool stale = false;
@@ -2475,6 +2501,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	made.spilled = drawer.spilled.value;
 	made.sunned = drawer.sunned.value;
 	made.lamped = drawer.lamped.value;
+	made.baked = drawer.baked.points.value;
 	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, MESH_PASS_ITEMS );
 
 	if ( made.set.value )
@@ -2585,6 +2612,8 @@ bool graphics::meshes_program_begin ( mesh_drawer& drawer ) {
 	drawer.spilled_binding = shaders_binding ( pixel_code.reflect, "mesh_spilled" );
 	drawer.sunned_binding = shaders_binding ( pixel_code.reflect, "mesh_sunned" );
 	drawer.lamped_binding = shaders_binding ( pixel_code.reflect, "mesh_lamped" );
+	drawer.baked.points_binding = shaders_binding ( vertex_code.reflect, "mesh_baked_corners" );
+	drawer.baked.picture_binding = shaders_binding ( pixel_code.reflect, "mesh_baked" );
 	drawer.material_bindings [ 0 ] = shaders_binding ( pixel_code.reflect, "mesh_picture" );
 	drawer.material_bindings [ 1 ] = shaders_binding ( pixel_code.reflect, "mesh_bumps" );
 	drawer.material_bindings [ 2 ] = shaders_binding ( pixel_code.reflect, "mesh_finish" );
@@ -2765,7 +2794,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 	}
 
-	return palettes_begin ( drawer, color, depth ) && meshes_pictures_begin ( drawer ) && meshes_solids_begin ( drawer ) && finishes_begin ( drawer, gpu::format::RGBA8_SRGB ) && shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth ) && skies_begin ( drawer, on, color, depth ) && fogs_begin ( drawer, on, color, depth ) && meshes_samples ( drawer, samples );
+	return showing_begin ( drawer ) && palettes_begin ( drawer, color, depth ) && meshes_pictures_begin ( drawer ) && meshes_solids_begin ( drawer ) && finishes_begin ( drawer, gpu::format::RGBA8_SRGB ) && shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth ) && skies_begin ( drawer, on, color, depth ) && fogs_begin ( drawer, on, color, depth ) && meshes_samples ( drawer, samples );
 
 }
 
@@ -2795,6 +2824,7 @@ bool graphics::meshes_samples ( mesh_drawer& drawer, int32_t samples ) {
 
 void graphics::meshes_end ( mesh_drawer& drawer ) {
 
+	showing_end ( drawer );
 	palettes_end ( drawer );
 	standing_end ( drawer.standing );
 	priming_end ( drawer );
