@@ -813,7 +813,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tmirrored = lerp ( mirrored, silver.rgb / max ( open, 0.05 ), silver.a );\n"
 	"\tfloat3 sky = sky_lit * base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) + shiny * mirrored;\n"
 	"\tif ( passes > 0.0 )\n"
-	"\t\tsky += lobes_behind ( made, from.world, n, seen, clamp ( made.rough, 0.04, 1.0 ) ) * tint * ( float3 ( 1.0 ) - sheen ) * passes;\n"
+	"\t\tsky += met_behind ( from, made, n, seen, clamp ( made.rough, 0.04, 1.0 ) ) * tint * ( float3 ( 1.0 ) - sheen ) * passes;\n"
 	"\tfloat3 color = lobes_sky ( made, from.world, sky, n, smooth, seen, base.rgb ) * made.shade + base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) * thrown + shiny * lent;\n"
 	"\tfloat3 sun = ( lit & uint ( mesh_lamps [ 29u ].w ) ) == 0u ? float3 ( 0.0 ) : mesh_camera.sun_color.rgb * mesh_cloud_open ( from.world );\n"
 	"\tif ( mesh_camera.eye.w > 0.5 )\n"

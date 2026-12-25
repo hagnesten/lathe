@@ -55,6 +55,8 @@ namespace graphics {
 		bool casting = false;
 		uint32_t casters = 0;
 		bool lacking = false;
+		bool clear = false;
+		bool glassy = false;
 		stock::list < gpu::ray_item > items;
 		stock::list < around_row > rows;
 		stock::list < around_look > looks;
@@ -69,11 +71,15 @@ namespace graphics {
 
 	bool around_casts ( mesh_drawer& drawer, around_state& state, const mesh_item& item );
 
+	bool around_takes ( const mesh_drawer& drawer, const around_state& state, const mesh_item& item );
+
 	bool around_near ( const float* low, const float* high, const float* model, const float* eye, float reach );
 
 	void around_solid ( mesh_drawer& drawer, const mesh_item& item, repeat_draw& out );
 
-	void around_kept ( mesh_drawer& drawer, const float* eye, const double* origin, float reach, const solid_batch& from, uint32_t layers );
+	void around_kept ( mesh_drawer& drawer, const float* eye, const double* origin, float reach, const solid_batch& from, uint32_t layers, bool clear );
+
+	bool around_clear_looks ( mesh_drawer& drawer, const solid_batch& from );
 
 	bool around_bent ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, int32_t slot );
 

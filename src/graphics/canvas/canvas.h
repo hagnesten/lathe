@@ -265,6 +265,7 @@ namespace graphics {
 		crease_drawer creases;
 		around_state around;
 		around_state shading;
+		around_state clear;
 		meeting_drawer meeting;
 		settling_drawer settling;
 		relighting_drawer relighting;

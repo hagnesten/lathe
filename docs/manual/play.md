@@ -1381,7 +1381,7 @@ A rough surface sends its rays a little apart in every frame. They are gathered 
 
 - People and other models bent by bones or shaped by morph targets are mirrored in the pose of the frame. In a frame that poses more than two million triangles for rays, the rest are left out.
 - Cloth, soft bodies, voxel volumes, broken pieces and poured liquid are mirrored in the shape of the frame, as long as no light passes through them. In a frame that shapes more than two million triangles of them for rays, the rest are left out.
-- See-through things and the liquid in a glass are not met by rays. They still show where the camera sees them.
+- See-through things, things that add light and glass are laid over what is behind them, the four nearest at each place. Glass in a mirror tints and blurs what is behind it but does not bend it. Particles, trails and the liquid in a glass are not met by rays. They still show where the camera sees them.
 - A hole cut by a material lets the ray end there: it shows the sky.
 - Wind does not move what is mirrored.
 - With a [`spill_3d`](#bounced-light) on the camera, what is mirrored gets only the part of the sky's light that reaches it, and the light that the surfaces around it throw at it: a closed room is as dark in a mirror as around it. Surfaces the camera does not see throw light by the color and glow of their material alone: the light of the sun, of the sky and of one bounce more, but not of lamps.

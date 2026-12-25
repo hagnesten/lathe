@@ -28,6 +28,7 @@ namespace graphics {
 		int32_t group = 0;
 		bool painted = false;
 		bool lamps = false;
+		bool fronts = false;
 		mesh_instance made;
 
 	};

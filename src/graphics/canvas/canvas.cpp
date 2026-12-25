@@ -112,6 +112,7 @@ void graphics::canvas_stop ( canvas& paint ) {
 
 		around_end ( paint.around );
 		around_end ( paint.shading );
+		around_end ( paint.clear );
 		meeting_end ( paint.meeting );
 		settling_end ( paint.settling );
 		relighting_end ( paint.relighting );
@@ -1840,13 +1841,15 @@ bool graphics::canvas_traced_start ( canvas& paint ) {
 
 	}
 
-	if ( !around_begin ( paint.around, paint.on ) || !around_begin ( paint.shading, paint.on ) ) {
+	if ( !around_begin ( paint.around, paint.on ) || !around_begin ( paint.shading, paint.on ) || !around_begin ( paint.clear, paint.on ) ) {
 
-		paint.problem = paint.around.bending.problem.empty ( ) ? paint.shading.bending.problem : paint.around.bending.problem;
+		paint.problem = !paint.around.bending.problem.empty ( ) ? paint.around.bending.problem : !paint.shading.bending.problem.empty ( ) ? paint.shading.bending.problem : paint.clear.bending.problem;
 
 		return false;
 
 	}
+
+	paint.clear.clear = true;
 
 	paint.meshes.met = &paint.meeting.plain;
 	paints_reload ( paint.meshes, stock::text ( ) );
@@ -1953,7 +1956,7 @@ bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scen
 	from.relit = target.relit.width > 0 ? &target.relit : nullptr;
 
 	if ( fine && mirrored > 0.0f )
-		fine = meeting_draw ( paint.meeting, paint.meshes, paint.around, list, from, target.met ) && settling_draw ( paint.settling, list, from, target.met, view.camera, target.settled );
+		fine = around_gather ( paint.meshes, paint.clear, list, view.eye, view.light.origin, mirror.rays_reach, view.standing, view.items.data ( ), view.items.count ( ), view.light.sees ) && meeting_draw ( paint.meeting, paint.meshes, paint.around, list, from, target.met ) && meeting_clear ( paint.meeting, paint.meshes, paint.around, paint.clear, paint.behind, list, from, target.met ) && settling_draw ( paint.settling, list, from, target.met, view.camera, target.settled );
 
 	from.relit = nullptr;
 	from.matte = true;

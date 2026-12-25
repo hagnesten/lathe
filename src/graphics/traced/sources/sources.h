@@ -6,10 +6,11 @@ namespace graphics {
 
 	enum class meeting_kind : int32_t {
 
-		NONE,
+		CLEAR,
 		MIRROR,
 		MATTE,
-		MATTE_AGAIN
+		MATTE_AGAIN,
+		NONE
 
 	};
 

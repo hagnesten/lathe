@@ -1,6 +1,8 @@
 #include "graphics/traced/around/around.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
+#include "models/materials/materials.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "tools/profiler/marks/marks.h"
 
@@ -41,6 +43,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 	state.rows.clear ( );
 	state.looks.clear ( );
 	state.lacking = false;
+	state.glassy = false;
 
 	for ( int32_t i = 0; i < count; i++ )
 		if ( items [ i ].sheet.get ( ) )
@@ -54,7 +57,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 		if ( state.casting && !around_casts ( drawer, state, one ) )
 			continue;
 
-		if ( one.round || one.liquid )
+		if ( one.round || one.liquid || !around_takes ( drawer, state, one ) )
 			continue;
 
 		if ( one.sheet.get ( ) ) {
@@ -68,7 +71,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 
 		if ( !one.file.empty ( ) ) {
 
-			if ( meshes_file_here ( drawer, one, false, MESH_BLEND_OPAQUE, slot ) && around_near ( drawer.files [ slot ].low, drawer.files [ slot ].high, one.model, eye, reach ) && ( !repeats_gather ( drawer, items, i, slot, false ) || !around_bent ( drawer, state, list, one, slot ) ) )
+			if ( meshes_file_here ( drawer, one, false, materials_blend ( drawer, one ), slot ) && around_near ( drawer.files [ slot ].low, drawer.files [ slot ].high, one.model, eye, reach ) && ( !repeats_gather ( drawer, items, i, slot, false ) || !around_bent ( drawer, state, list, one, slot ) ) )
 				return false;
 
 			continue;
@@ -77,7 +80,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 
 		repeat_draw made;
 
-		if ( materials_blend ( drawer, one ) != MESH_BLEND_OPAQUE || !around_near ( low, high, one.model, eye, reach ) )
+		if ( !around_near ( low, high, one.model, eye, reach ) )
 			continue;
 
 		around_solid ( drawer, one, made );
@@ -90,14 +93,14 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 
 	if ( standing ) {
 
-		if ( !materials_sets ( drawer, *standing, false ) )
+		if ( !( state.clear ? around_clear_looks ( drawer, *standing ) : materials_sets ( drawer, *standing, false ) ) )
 			return false;
 
-		around_kept ( drawer, eye, origin, reach, *standing, state.casting ? state.casters : MESH_LAYERS_ALL );
+		around_kept ( drawer, eye, origin, reach, *standing, state.casting ? state.casters : MESH_LAYERS_ALL, state.clear );
 
 	}
 
-	for ( const repeat_draw& one : found.draws ) {
+	for ( repeat_draw& one : found.draws ) {
 
 		bool solid = one.slot < 0;
 		gpu::buffer points = solid ? drawer.points : drawer.files [ one.slot ].points;
@@ -112,6 +115,9 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 		else if ( one.item >= 0 )
 			material = items [ one.item ].material;
 
+		if ( state.clear && one.item >= 0 )
+			one.fronts = materials_sides ( drawer, items [ one.item ] ) == static_cast < int32_t > ( models::material_sides::FRONT );
+
 		if ( here )
 			around_put ( drawer, state, material, one, shape );
 
@@ -119,7 +125,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 
 	found.draws.clear ( );
 
-	return around_build ( state, list );
+	return ( state.clear && state.items.empty ( ) ) || around_build ( state, list );
 
 }
 
@@ -172,6 +178,7 @@ bool graphics::around_bent ( mesh_drawer& drawer, around_state& state, gpu::comm
 		made.look = look.set;
 		made.painted = look.painted;
 		made.lamps = look.lamps;
+		made.fronts = state.clear && materials_sides ( drawer, item ) == static_cast < int32_t > ( models::material_sides::FRONT );
 		made.first_index = picks [ 0 ].first_index;
 		made.index_count = picks [ 0 ].index_count;
 		made.made = meshes_instance ( item );
@@ -219,7 +226,7 @@ bool graphics::around_sheet ( mesh_drawer& drawer, around_state& state, gpu::com
 	mesh_part_look look;
 	pool_find shape;
 
-	if ( sheet.corners.empty ( ) || meshes_carded ( drawer, item, false ) || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE || !around_near ( sheet.low, sheet.high, item.model, eye, reach ) || !sheets_look ( drawer, item, false, made.made, look ) )
+	if ( sheet.corners.empty ( ) || meshes_carded ( drawer, item, false ) || !around_near ( sheet.low, sheet.high, item.model, eye, reach ) || !sheets_look ( drawer, item, false, made.made, look ) )
 		return true;
 
 	const sheet_place* place = sheets_put ( drawer, sheet );
@@ -280,7 +287,8 @@ void graphics::around_put ( mesh_drawer& drawer, around_state& state, stock::nam
 	row.first_point = shape.first_point;
 	row.first_index = shape.first_index;
 	row.look = static_cast < uint32_t > ( look );
-	row.moved = shape.moved ? 1u : 0u;
+	row.moved = ( state.clear ? of.fronts : shape.moved ) ? 1u : 0u;
+	state.glassy = state.glassy || ( state.clear && materials_glass ( drawer, material ) );
 	around_throws ( drawer, material, of, row );
 	state.items.push ( item );
 	state.rows.push ( row );
@@ -312,6 +320,12 @@ bool graphics::around_casts ( mesh_drawer& drawer, around_state& state, const me
 
 }
 
+bool graphics::around_takes ( const mesh_drawer& drawer, const around_state& state, const mesh_item& item ) {
+
+	return ( materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE ) == state.clear;
+
+}
+
 bool graphics::around_near ( const float* low, const float* high, const float* model, const float* eye, float reach ) {
 
 	float middle [ 3 ];
@@ -340,7 +354,34 @@ void graphics::around_solid ( mesh_drawer& drawer, const mesh_item& item, repeat
 
 }
 
-void graphics::around_kept ( mesh_drawer& drawer, const float* eye, const double* origin, float reach, const solid_batch& from, uint32_t layers ) {
+bool graphics::around_clear_looks ( mesh_drawer& drawer, const solid_batch& from ) {
+
+	drawer.kept_looks.clear ( );
+
+	for ( int32_t m = 0; m < stock::max ( from.materials.count ( ), 1 ); m++ ) {
+
+		const material_slot* look = m > 0 ? materials_find ( drawer, from.materials [ m ] ) : nullptr;
+
+		if ( !look || models::material_solid ( look->look ) ) {
+
+			drawer.kept_looks.push ( gpu::bind_set ( ) );
+
+			continue;
+
+		}
+
+		drawer.kept_looks.push ( materials_set ( drawer, look->path, false ) );
+
+		if ( !drawer.kept_looks.back ( ).value )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+void graphics::around_kept ( mesh_drawer& drawer, const float* eye, const double* origin, float reach, const solid_batch& from, uint32_t layers, bool clear ) {
 
 	for ( int32_t b = 0; b < from.used; b++ ) {
 
@@ -388,6 +429,13 @@ void graphics::around_kept ( mesh_drawer& drawer, const float* eye, const double
 			made.look = set;
 			made.item = -1 - spot.material;
 			made.paint = spot.material > 0 ? materials_paint ( drawer, from.materials [ spot.material ] ) : -1;
+
+			if ( clear ) {
+
+				item.material = from.materials [ spot.material ];
+				made.fronts = materials_sides ( drawer, item ) == static_cast < int32_t > ( models::material_sides::FRONT );
+
+			}
 
 		}
 
