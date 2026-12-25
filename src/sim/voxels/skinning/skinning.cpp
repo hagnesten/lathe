@@ -260,6 +260,16 @@ void sim::skinning_marks ( const chunk_grid& of, stock::list < uint64_t >& out )
 
 }
 
+void sim::skinning_changed ( const stock::list < uint64_t >& was, const stock::list < uint64_t >& now, stock::list < int32_t >& out ) {
+
+	out.clear ( );
+
+	for ( int32_t slot = 0; slot < now.count ( ); slot++ )
+		if ( was.count ( ) != now.count ( ) || was [ slot ] != now [ slot ] )
+			out.push ( slot );
+
+}
+
 uint64_t sim::skinning_layer ( const chunk_grid& of, int32_t slot, int32_t axis, int32_t at ) {
 
 	uint16_t solid [ CHUNKS_SIDE ] = { };

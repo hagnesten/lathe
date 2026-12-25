@@ -124,7 +124,6 @@ namespace sim {
 						continue;
 
 					chunks_settle ( of, slot );
-					of.head->changes++;
 					out.slots.push ( slot );
 
 				}

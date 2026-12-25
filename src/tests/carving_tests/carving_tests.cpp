@@ -13,6 +13,7 @@
 #include "world/snapshots/snapshots.h"
 #include "workshop/actions/actions.h"
 #include "stock/codecs/hashing/hashing.h"
+#include "stock/math/half/half.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
@@ -510,6 +511,122 @@ void tests::carving_draws_every_kind ( check& report ) {
 
 }
 
+void tests::carving_lists_an_emptied_chunk ( check& report ) {
+
+	carving_bench bench;
+	world::world& game = bench.bodies.game;
+	world::entity road = carving_block ( game, { 9.6, 0.8, 0.0 }, { 19.2f, 1.6f, 1.6f }, 0.1f, false );
+	play::carving_volume what;
+	play::carve_look look;
+	stock::list < uint64_t > was;
+	stock::list < uint64_t > now;
+	stock::list < int32_t > slots;
+	lathe::fill_3d told;
+
+	auto changed = [ & ] ( ) {
+
+		bodies_run ( bench.bodies, 2 );
+		play::carving_open ( game, road, what );
+		was = stock::move ( now );
+		sim::skinning_marks ( what.grid, now );
+		sim::skinning_changed ( was, now, slots );
+
+	};
+
+	changed ( );
+	report.same ( slots.count ( ), 12, "a volume seen for the first time has all its 12 chunks new" );
+	carving_ball ( game, road, { 8.8f, 0.8f, 0.0f }, 0.4f, 0.0f );
+	changed ( );
+	report.expect ( slots.count ( ) == 1 && slots [ 0 ] == 5 && sim::chunks_stored ( what.grid, 5 ), "a cut lists the chunk it is in, which is now a stored one" );
+	carving_box ( game, road, { 8.8f, 0.8f, 0.0f }, { 0.8f, 1.0f, 1.0f } );
+	changed ( );
+	report.expect ( slots.count ( ) == 1 && slots [ 0 ] == 5 && what.grid.table [ 5 ] == 0, "emptied, it is listed at its place with nothing in it, though no chunk is stored any more" );
+	told.into = world::cells_entity ( road );
+	told.at = { 8.8f, 0.8f, 0.0f };
+	told.half = { 0.8f, 1.0f, 1.0f };
+	told.shape = lathe::CARVE_BOX;
+	told.kind = 3;
+	world::events_post ( game, game.types.fill_3d, &told, sizeof ( told ) );
+	changed ( );
+	report.expect ( slots.count ( ) == 1 && slots [ 0 ] == 5 && what.grid.table [ 5 ] == 3, "filled with one kind it is listed with that kind" );
+	changed ( );
+	report.same ( slots.count ( ), 0, "and nothing is listed when nothing changed" );
+	report.expect ( play::carve_looks_find ( game, road, what, look ) && look.parts.count ( ) == 3, "it is drawn in three groups" );
+	carving_box ( game, road, { 9.6f, 0.8f, 0.0f }, { 3.2f, 1.0f, 1.0f } );
+	changed ( );
+	report.same ( slots.count ( ), 4, "a cut through a whole group lists its four chunks" );
+	report.expect ( play::carve_looks_find ( game, road, what, look ) && look.parts.count ( ) == 2 && look.parts [ 0 ].group.x == 0 && look.parts [ 1 ].group.x == 2, "and the emptied group is no longer drawn" );
+	play::carve_looks_close ( );
+
+}
+
+void tests::carving_never_gives_a_stamp_twice ( check& report ) {
+
+	carving_bench bench;
+	world::world& game = bench.bodies.game;
+	world::entity wall = carving_block ( game, { 0.0, 1.5, 0.0 }, { 4.0f, 3.0f, 0.5f }, 0.1f, false );
+	const float places [ 4 ] = { -1.0f, 1.0f, -1.0f, 0.2f };
+	uint64_t stamps [ 4 ] = { };
+	uint64_t keys [ 4 ] = { };
+	uint64_t cells [ 4 ] = { };
+	world::snapshot before;
+
+	carving_ball ( game, wall, { 0.0f, 2.5f, 0.0f }, 0.3f, 0.0f );
+	bodies_run ( bench.bodies, 2 );
+	world::snapshot_take ( game, before );
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		play::carving_volume what;
+		play::carve_look look;
+
+		world::snapshot_restore ( game, before );
+		carving_ball ( game, wall, { places [ i ], 1.5f, 0.0f }, 0.3f, 0.0f );
+		bodies_run ( bench.bodies, 2 );
+
+		if ( !report.expect ( play::carving_open ( game, wall, what ) && play::carve_looks_find ( game, wall, what, look ) && look.parts.count ( ) == 1, "the wall is one group" ) )
+			return;
+
+		stamps [ i ] = what.grid.head->mark;
+		cells [ i ] = sim::chunks_hash ( what.grid );
+		keys [ i ] = look.parts [ 0 ].key;
+
+	}
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		for ( int32_t k = 0; k < i; k++ ) {
+
+			bool same = cells [ i ] == cells [ k ];
+
+			report.expect ( same == ( i == 2 && k == 0 ), "only the same cut leaves the same cells" );
+			report.expect ( ( stamps [ i ] == stamps [ k ] ) == same && ( keys [ i ] == keys [ k ] ) == same, "after a rewind another cut gets another stamp and another key, and the same cut the same ones" );
+
+		}
+
+	}
+
+	play::carve_looks_close ( );
+
+}
+
+void tests::carving_packs_its_kinds_for_the_card ( check& report ) {
+
+	const char* file = "lathe cells 1\nkind \"brick\"\ncolor \"#ff0000\"\nrough 0.5\nkind \"ember\"\ncolor \"#000000\"\nglow \"#00ff00\"\nbright 4\nmetal 1\n";
+	sim::matter_kit kit;
+	stock::list < play::carve_shade > shades;
+	stock::text why;
+
+	if ( !report.expect ( sim::matter_parse ( file, stock::length ( file ), kit, why ), why.get ( ) ) )
+		return;
+
+	play::carve_looks_shades ( kit, shades );
+	report.same ( shades.count ( ), 256, "every kind has its place" );
+	report.expect ( shades [ 1 ].color [ 0 ] == 1.0f && shades [ 1 ].color [ 1 ] == 0.0f && stock::half_to_float ( shades [ 1 ].rough ) == 0.5f && shades [ 1 ].glow [ 1 ] == 0, "a color and a roughness" );
+	report.expect ( stock::half_to_float ( shades [ 2 ].glow [ 1 ] ) == 4.0f && shades [ 2 ].glow [ 0 ] == 0 && stock::half_to_float ( shades [ 2 ].metal ) == 1.0f, "a glow as strong as the file says" );
+
+}
+
 void tests::carving_tests ( suite& into ) {
 
 	into.add ( "carving_holds_what_lies_on_it", carving_holds_what_lies_on_it );
@@ -524,5 +641,8 @@ void tests::carving_tests ( suite& into ) {
 	into.add ( "carving_gives_the_same_bits_however_it_runs", carving_gives_the_same_bits_however_it_runs );
 	into.add ( "carving_is_made_by_actions", carving_is_made_by_actions );
 	into.add ( "carving_draws_every_kind", carving_draws_every_kind );
+	into.add ( "carving_lists_an_emptied_chunk", carving_lists_an_emptied_chunk );
+	into.add ( "carving_never_gives_a_stamp_twice", carving_never_gives_a_stamp_twice );
+	into.add ( "carving_packs_its_kinds_for_the_card", carving_packs_its_kinds_for_the_card );
 
 }

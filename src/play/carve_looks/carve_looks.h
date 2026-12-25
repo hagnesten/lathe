@@ -33,6 +33,16 @@ namespace play {
 
 	};
 
+	struct carve_shade {
+
+		float color [ 4 ] = { };
+		uint16_t glow [ 3 ] = { };
+		uint16_t rough = 0;
+		uint16_t metal = 0;
+		uint16_t spare [ 3 ] = { };
+
+	};
+
 	struct carve_look {
 
 		uint64_t key = 0;
@@ -66,6 +76,8 @@ namespace play {
 	void carve_looks_make ( const carving_volume& of, carve_part& into );
 
 	void carve_looks_kind ( const sim::matter_kit& kit, uint32_t kind, graphics::mesh_item& out );
+
+	void carve_looks_shades ( const sim::matter_kit& kit, stock::list < carve_shade >& out );
 
 	bool carve_looks_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
 

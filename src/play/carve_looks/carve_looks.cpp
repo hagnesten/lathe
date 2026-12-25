@@ -6,6 +6,7 @@
 #include "gpu/formats/formats.h"
 #include "world/cells/cells.h"
 #include "stock/codecs/hashing/hashing.h"
+#include "stock/math/half/half.h"
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/transforms/transforms.h"
@@ -241,6 +242,30 @@ void play::carve_looks_kind ( const sim::matter_kit& kit, uint32_t kind, graphic
 
 	for ( int32_t i = 0; i < 3; i++ )
 		out.glow [ i ] = light [ i ] * what.bright;
+
+}
+
+void play::carve_looks_shades ( const sim::matter_kit& kit, stock::list < carve_shade >& out ) {
+
+	static_assert ( sizeof ( carve_shade ) == 32, "a kind takes 32 bytes on the card" );
+
+	out.clear ( );
+	out.resize ( static_cast < int32_t > ( CHUNKS_STORED ) );
+
+	for ( int32_t kind = 1; kind < out.count ( ); kind++ ) {
+
+		graphics::mesh_item item;
+		carve_shade& made = out [ kind ];
+
+		carve_looks_kind ( kit, static_cast < uint32_t > ( kind ), item );
+		stock::bytes_copy ( made.color, item.color, sizeof ( made.color ) );
+		made.rough = stock::half_from_float ( item.rough );
+		made.metal = stock::half_from_float ( item.metal );
+
+		for ( int32_t i = 0; i < 3; i++ )
+			made.glow [ i ] = stock::half_from_float ( item.glow [ i ] );
+
+	}
 
 }
 

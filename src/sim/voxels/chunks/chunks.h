@@ -31,7 +31,7 @@ namespace sim {
 		int32_t used = 0;
 		int32_t free = CHUNKS_NONE;
 		int32_t solid = 0;
-		uint32_t changes = 0;
+		uint32_t spare = 0;
 		uint64_t mark = 0;
 
 	};

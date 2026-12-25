@@ -254,7 +254,10 @@ bool sim::chunks_set ( chunk_grid& of, int32_t x, int32_t y, int32_t z, uint32_t
 		return false;
 
 	chunks_put ( of, *held, ( ( y % CHUNKS_SIDE ) * CHUNKS_SIDE + z % CHUNKS_SIDE ) * CHUNKS_SIDE + x % CHUNKS_SIDE, kind );
-	of.head->changes++;
+
+	const int32_t said [ 4 ] = { x, y, z, static_cast < int32_t > ( kind ) };
+
+	of.head->mark = stock::hash_bytes ( said, sizeof ( said ), of.head->mark );
 
 	if ( !whole )
 		chunks_settle ( of, slot );

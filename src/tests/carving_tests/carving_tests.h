@@ -62,6 +62,12 @@ namespace tests {
 
 	void carving_draws_every_kind ( check& report );
 
+	void carving_lists_an_emptied_chunk ( check& report );
+
+	void carving_never_gives_a_stamp_twice ( check& report );
+
+	void carving_packs_its_kinds_for_the_card ( check& report );
+
 	void carving_tests ( suite& into );
 
 }

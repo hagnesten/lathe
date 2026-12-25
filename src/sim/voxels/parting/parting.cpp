@@ -284,6 +284,5 @@ void sim::parting_drop ( chunk_grid& of, part_work& work, const part_piece& piec
 		chunks_settle ( of, slot );
 
 	chunks_mark ( of, slots.data ( ), slots.count ( ) );
-	of.head->changes++;
 
 }

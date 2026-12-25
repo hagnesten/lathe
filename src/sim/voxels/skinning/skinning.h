@@ -47,6 +47,8 @@ namespace sim {
 
 	void skinning_marks ( const chunk_grid& of, stock::list < uint64_t >& out );
 
+	void skinning_changed ( const stock::list < uint64_t >& was, const stock::list < uint64_t >& now, stock::list < int32_t >& out );
+
 	uint64_t skinning_layer ( const chunk_grid& of, int32_t slot, int32_t axis, int32_t at );
 
 	uint64_t skinning_group_key ( const chunk_grid& of, const stock::list < uint64_t >& marks, chunk_place group );
