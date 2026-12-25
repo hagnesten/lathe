@@ -180,6 +180,41 @@ void tests::focusing_softens_what_is_near_over_what_is_sharp ( check& report ) {
 
 }
 
+void tests::focusing_softens_what_is_near_over_what_is_less_near ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+	const int32_t middle = MATERIALS_TEST_SIZE / 2;
+
+	if ( gpu::device_valid ( on ) && focusing_begin ( report, one ) ) {
+
+		focusing_place ( one.items [ 0 ], 0.0f, 0.0f, 4.0f, 4.0f );
+		one.items.push ( materials_pane ( "red.material", 1.0f, 0.0f ) );
+		focusing_place ( one.items [ 1 ], -1.0f, 1.5f, 2.0f, 4.0f );
+		one.focus.distance = 3.545f;
+		one.focus.scale = 0.2436f;
+
+		if ( materials_draw ( report, on, one, pixels ) ) {
+
+			double wall = focusing_light ( pixels, middle + 12, middle );
+			double inside = focusing_light ( pixels, middle - 12, middle );
+			double within = focusing_light ( pixels, middle - 3, middle );
+			double past = focusing_light ( pixels, middle + 2, middle );
+
+			report.expect ( stock::abs ( wall - 0.214 ) < 0.01 && stock::abs ( inside - 1.0 ) < 0.02, stock::writer ( ).add ( "12 pixels from the edge of a near pane a wall that is itself too near and the pane are whole: " ).fixed ( wall, 3 ).add ( " and " ).fixed ( inside, 3 ).get ( ) );
+			report.expect ( stock::abs ( within - 0.846 ) < 0.08, stock::writer ( ).add ( "3 pixels inside its edge a fifth of the wall shows through a disc 6 pixels to each side, 0.846: " ).fixed ( within, 3 ).get ( ) );
+			report.expect ( past > 0.26 && past < 0.6, stock::writer ( ).add ( "and just outside the pane reaches over the wall: " ).fixed ( past, 3 ).get ( ) );
+
+		}
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::focusing_comes_from_the_component ( check& report ) {
 
 	world::world game;
@@ -259,6 +294,7 @@ void tests::focusing_tests ( suite& into ) {
 	into.add ( "focusing_leaves_what_is_in_focus", focusing_leaves_what_is_in_focus );
 	into.add ( "focusing_spreads_far_lights_into_discs", focusing_spreads_far_lights_into_discs );
 	into.add ( "focusing_softens_what_is_near_over_what_is_sharp", focusing_softens_what_is_near_over_what_is_sharp );
+	into.add ( "focusing_softens_what_is_near_over_what_is_less_near", focusing_softens_what_is_near_over_what_is_less_near );
 	into.add ( "focusing_comes_from_the_component", focusing_comes_from_the_component );
 	into.add ( "focusing_matches_on_the_graphics_card", focusing_matches_on_the_graphics_card );
 

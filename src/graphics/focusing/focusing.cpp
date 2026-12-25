@@ -97,7 +97,7 @@ constinit const char* const graphics::focusing_shader_source =
 	"\t\t\tint2 there = focusing_place ( at, radius, ring, spoke, away );\n"
 	"\t\t\tfloat4 one = load ( post_source, there, 0 );\n"
 	"\t\t\tfloat wide = min ( one.a, own.a );\n"
-	"\t\t\tfloat share = hidden && one.a > own.a + 1.0 && one.a > -0.25 ? 1.0 : 0.0;\n"
+	"\t\t\tfloat share = hidden && one.a > own.a + 1.0 ? 1.0 : 0.0;\n"
 	"\t\t\tif ( !hidden && wide > 0.0 )\n"
 	"\t\t\t\tshare = clamp ( wide - away + 1.0, 0.0, 1.0 ) / ( ( wide + 0.5 ) * ( wide + 0.5 ) );\n"
 	"\t\t\tsum += float4 ( one.rgb, 1.0 ) * share;\n"

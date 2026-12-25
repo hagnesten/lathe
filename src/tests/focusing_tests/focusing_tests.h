@@ -22,6 +22,8 @@ namespace tests {
 
 	void focusing_softens_what_is_near_over_what_is_sharp ( check& report );
 
+	void focusing_softens_what_is_near_over_what_is_less_near ( check& report );
+
 	void focusing_comes_from_the_component ( check& report );
 
 	void focusing_matches_on_the_graphics_card ( check& report );
