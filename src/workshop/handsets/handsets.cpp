@@ -121,7 +121,9 @@ void workshop::handsets_fit ( const handset& one, float x, float y, float width,
 	float across = static_cast < float > ( one.width );
 	float down = static_cast < float > ( one.height );
 	float body = stock::min ( across, down ) * HANDSETS_BODY;
-	float scale = stock::min ( width / ( across + body * 2.0f ), height / ( down + body * 2.0f ) );
+	float room_across = stock::max ( 1.0f, width - HANDSETS_MARGIN * 2.0f );
+	float room_down = stock::max ( 1.0f, height - HANDSETS_MARGIN * 2.0f );
+	float scale = stock::min ( room_across / ( across + body * 2.0f ), room_down / ( down + body * 2.0f ) );
 
 	out [ 2 ] = stock::max ( 1.0f, stock::round ( across * scale ) );
 	out [ 3 ] = stock::max ( 1.0f, stock::round ( down * scale ) );

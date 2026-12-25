@@ -19,6 +19,10 @@ namespace workshop {
 
 	void views_game_device ( shell& made );
 
+	void views_game_size ( shell& made, int32_t width, int32_t height );
+
+	void views_game_handling ( shell& made );
+
 	void views_game_watch ( shell& made );
 
 	void views_game_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );

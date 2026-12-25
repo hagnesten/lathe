@@ -125,14 +125,10 @@ void workshop::views_game_bar ( shell& made ) {
 	const handset& device = handsets_of ( made.handset );
 	bool framed = device.width > 0;
 
-	if ( framed || ( game && game->width > 0 && game->height > 0 ) ) {
-
-		stock::writer size;
-
-		size.number ( framed ? device.width : game->width ).add ( " \xC3\x97 " ).number ( framed ? device.height : game->height );
-		gui::label ( ui, size.get ( ), gui::tone::TEXT_DIM );
-
-	}
+	if ( framed && !narrow )
+		views_game_size ( made, device.width, device.height );
+	else if ( !framed && game && game->width > 0 && game->height > 0 )
+		views_game_size ( made, game->width, game->height );
 
 	stock::list < stock::text > shapes;
 	int32_t shaped = -1;
@@ -141,6 +137,9 @@ void workshop::views_game_bar ( shell& made ) {
 		shapes.push ( stock::text ( pacing_shape_title ( i ) ) );
 
 	views_game_device ( made );
+
+	if ( framed && !narrow )
+		views_game_handling ( made );
 
 	int32_t shape = ui.nodes.count ( );
 
@@ -174,6 +173,19 @@ void workshop::views_game_bar ( shell& made ) {
 	gui::tip ( ui, chosen, shell_tip ( made, "game_frame_rate" ).get ( ) );
 	gui::end ( ui );
 
+	if ( framed && narrow ) {
+
+		int32_t held = gui::row ( ui, "device bar", made.look.space_small );
+
+		gui::size ( ui, held, 0.0f, GAME_BAR );
+		gui::align ( ui, held, gui::node_align::CENTER );
+		ui.nodes [ held ].inset = made.look.space;
+		views_game_size ( made, device.width, device.height );
+		views_game_handling ( made );
+		gui::end ( ui );
+
+	}
+
 	if ( !watched || !narrow )
 		return;
 
@@ -191,11 +203,8 @@ void workshop::views_game_device ( shell& made ) {
 
 	gui::context& ui = made.ui;
 	const handset& device = handsets_of ( made.handset );
-	const stock::text tip = shell_tip ( made, "game_device" );
 	stock::list < stock::text > devices;
-	stock::list < stock::text > tiers;
 	int32_t device_picked = -1;
-	int32_t tier_picked = -1;
 
 	for ( const handset& one : handsets_known )
 		devices.push ( stock::text ( one.title ) );
@@ -205,10 +214,22 @@ void workshop::views_game_device ( shell& made ) {
 	if ( gui::choice ( ui, "device", device.title, devices, device_picked ) && device_picked >= 0 && device_picked < HANDSETS )
 		shell_act ( made, action_line ( "game_device" ).text ( "device", handsets_name ( device_picked ) ) );
 
-	gui::tip ( ui, chosen, tip.get ( ) );
+	gui::tip ( ui, chosen, shell_tip ( made, "game_device" ).get ( ) );
 
-	if ( device.width <= 0 )
-		return;
+}
+
+void workshop::views_game_size ( shell& made, int32_t width, int32_t height ) {
+
+	gui::label ( made.ui, stock::writer ( ).number ( width ).add ( " \xC3\x97 " ).number ( height ).get ( ), gui::tone::TEXT_DIM );
+
+}
+
+void workshop::views_game_handling ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	const stock::text tip = shell_tip ( made, "game_device" );
+	stock::list < stock::text > tiers;
+	int32_t tier_picked = -1;
 
 	for ( int32_t i = 0; i < HANDSETS_TIERS; i++ )
 		tiers.push ( stock::text ( handsets_tier_title ( i ) ) );
