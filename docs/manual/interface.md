@@ -282,6 +282,20 @@ The [Languages view](editor.md#languages) edits every table side by side, and tr
 
 The formats of 64 languages come from the Unicode Common Locale Data Repository, version 46. A language that is not among them uses the English ones. Bengali, Marathi, Persian and Burmese numbers use their own digits.
 
+### Files for one language
+
+A picture with words in it or a spoken line can have its own file in each language. Put it in a folder named after the language, next to the string tables, under the same path it has in the game's folder:
+
+| File | Used |
+| --- | --- |
+| `sounds/hello.wav` | In every language without a file of its own |
+| `strings/fr/sounds/hello.wav` | In French |
+| `strings/pt/art/sign.png` | In Portuguese, and in Brazilian Portuguese when `strings/pt-BR` has no `art/sign.png` |
+
+Scenes and game code keep naming `sounds/hello.wav` and `art/sign.png`; the current language decides which file is read. When the language changes, pictures change with the next frame, and a sound that has another file starts again in the new language. Files that are the same in both languages are not read again. A new file in a language's folder is found the next time the language changes or the game starts.
+
+Pictures drawn on sprites, the interface and flat lights, and sounds played as clips follow the language. Models and their materials, music and films do not. Shipping copies the folder of every language that has a string table.
+
 ### Test languages
 
 Two languages are always there to try an interface with before anything is translated. They are made from the project's own language when they are picked, in the Interface view's language list, with `game_language` or with `language ( )` in game code, and are never written to a file.
