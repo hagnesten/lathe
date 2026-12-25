@@ -1639,6 +1639,9 @@
     <Filter Include="src\graphics\baked\baking">
       <UniqueIdentifier>{8AF1DA4C-CA9B-B24E-4436-079E119D9014}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\baked\keeping">
+      <UniqueIdentifier>{37606AB1-9626-9366-6F40-93B2FD6304D3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\batches">
       <UniqueIdentifier>{A813B45A-E37B-7449-3171-42363109B84B}</UniqueIdentifier>
     </Filter>
@@ -7752,6 +7755,9 @@
     <ClCompile Include="src\graphics\baked\baking\baking.cpp">
       <Filter>src\graphics\baked\baking</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\baked\keeping\keeping.cpp">
+      <Filter>src\graphics\baked\keeping</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\batches\batches.cpp">
       <Filter>src\graphics\batches</Filter>
     </ClCompile>
@@ -13462,6 +13468,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\baked\baking\baking.h">
       <Filter>src\graphics\baked\baking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\baked\keeping\keeping.h">
+      <Filter>src\graphics\baked\keeping</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\batches\batches.h">
       <Filter>src\graphics\batches</Filter>

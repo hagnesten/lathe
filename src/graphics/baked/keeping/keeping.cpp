@@ -1,0 +1,256 @@
+#include "graphics/baked/keeping/keeping.h"
+#include "gpu/formats/formats.h"
+#include "stock/codecs/deflate/deflate.h"
+#include "stock/codecs/inflate/inflate.h"
+#include "stock/memory/bytes/bytes.h"
+
+bool graphics::keeping_write ( const baked_light& from, stock::list < uint8_t >& out ) {
+
+	stock::pack_writer parts;
+	stock::list < uint8_t > body;
+	const uint64_t mark = KEEPING_MARK;
+
+	keeping_body ( from, parts );
+
+	const uint32_t size = static_cast < uint32_t > ( parts.bytes.count ( ) );
+
+	if ( parts.bytes.count ( ) > KEEPING_PARTS_MOST )
+		return false;
+
+	body.add ( reinterpret_cast < const uint8_t* > ( &size ), 4 );
+	body.add ( parts.bytes.data ( ), parts.bytes.count ( ) );
+	keeping_texels ( from, body );
+	out.clear ( );
+	out.add ( reinterpret_cast < const uint8_t* > ( &mark ), 8 );
+
+	return stock::deflate_append ( body.data ( ), body.count ( ), out, stock::deflate_level::FAST );
+
+}
+
+void graphics::keeping_texels ( const baked_light& from, stock::list < uint8_t >& out ) {
+
+	int32_t at = out.count ( );
+
+	out.resize ( at + from.texels.count ( ) * 4 );
+
+	for ( const stock::vector3& one : from.texels ) {
+
+		gpu::clear_value color;
+
+		color.real [ 0 ] = one.x;
+		color.real [ 1 ] = one.y;
+		color.real [ 2 ] = one.z;
+		gpu::format_encode ( gpu::format::RGB9E5_FLOAT, color, out.data ( ) + at );
+		at += 4;
+
+	}
+
+}
+
+void graphics::keeping_body ( const baked_light& from, stock::pack_writer& out ) {
+
+	out.u32 ( static_cast < uint32_t > ( from.width ) );
+	out.u32 ( static_cast < uint32_t > ( from.height ) );
+	out.f32 ( from.fine );
+	out.u32 ( static_cast < uint32_t > ( from.shapes.count ( ) ) );
+	out.u32 ( static_cast < uint32_t > ( from.items.count ( ) ) );
+	out.u32 ( static_cast < uint32_t > ( from.corners.count ( ) ) );
+
+	for ( const baked_shape& one : from.shapes ) {
+
+		stock::text file ( one.file.get ( ) );
+
+		out.u32 ( static_cast < uint32_t > ( file.size ( ) ) );
+		out.raw ( file.get ( ), file.size ( ) );
+		out.u32 ( static_cast < uint32_t > ( one.shape ) );
+		out.u32 ( static_cast < uint32_t > ( one.base ) );
+		out.u32 ( static_cast < uint32_t > ( one.vertices ) );
+		out.u32 ( static_cast < uint32_t > ( one.added.count ( ) ) );
+		out.u32 ( static_cast < uint32_t > ( one.indices.count ( ) ) );
+
+		for ( int32_t added : one.added )
+			out.u32 ( static_cast < uint32_t > ( added ) );
+
+		for ( uint32_t index : one.indices )
+			out.u32 ( index );
+
+	}
+
+	for ( const baked_item& one : from.items ) {
+
+		out.u64 ( one.key );
+		out.u32 ( static_cast < uint32_t > ( one.shape ) );
+		out.u32 ( static_cast < uint32_t > ( one.first ) );
+
+	}
+
+	for ( uint32_t one : from.corners )
+		out.u32 ( one );
+
+	out.finish ( );
+
+}
+
+bool graphics::keeping_read ( const uint8_t* bytes, int64_t size, kept_light& out, stock::text& why ) {
+
+	stock::list < uint8_t > body;
+	uint64_t mark = 0;
+
+	out = { };
+
+	if ( size > 8 )
+		stock::bytes_copy ( &mark, bytes, 8 );
+
+	if ( mark == KEEPING_MARK && stock::inflate ( bytes + 8, size - 8, body ) == stock::inflate_error::NONE ) {
+
+		uint32_t parts = 0;
+
+		if ( body.count ( ) > 4 )
+			stock::bytes_copy ( &parts, body.data ( ), 4 );
+
+		if ( parts > 0 && parts <= KEEPING_PARTS_MOST && static_cast < int64_t > ( parts ) + 4 <= body.count ( ) ) {
+
+			stock::pack_reader from ( body.data ( ) + 4, static_cast < int32_t > ( parts ) );
+			int32_t texels = body.count ( ) - 4 - static_cast < int32_t > ( parts );
+
+			if ( keeping_parts ( from, out ) && from.left_bytes ( ) == 0 && static_cast < int64_t > ( out.width ) * out.height * 4 == texels && keeping_sound ( out ) ) {
+
+				out.texels.add ( body.data ( ) + 4 + parts, texels );
+
+				return true;
+
+			}
+
+		}
+
+	}
+
+	out = { };
+	why = "the baked light is damaged";
+
+	return false;
+
+}
+
+bool graphics::keeping_parts ( stock::pack_reader& from, kept_light& out ) {
+
+	out.width = static_cast < int32_t > ( from.u32 ( ) );
+	out.height = static_cast < int32_t > ( from.u32 ( ) );
+	out.fine = from.f32 ( );
+
+	uint32_t shapes = from.u32 ( );
+	uint32_t items = from.u32 ( );
+	uint32_t corners = from.u32 ( );
+
+	if ( from.failed || out.width < 1 || out.height < 1 || out.width > KEEPING_WIDEST || out.height > KEEPING_WIDEST || shapes > KEEPING_COUNT_MOST || items > KEEPING_COUNT_MOST )
+		return false;
+
+	for ( uint32_t i = 0; i < shapes; i++ ) {
+
+		baked_shape one;
+
+		if ( !keeping_shape ( from, one ) )
+			return false;
+
+		out.shapes.push ( stock::move ( one ) );
+
+	}
+
+	if ( static_cast < int64_t > ( items ) * 16 > from.left_bytes ( ) )
+		return false;
+
+	for ( uint32_t i = 0; i < items; i++ ) {
+
+		baked_item one;
+
+		one.key = from.u64 ( );
+		one.shape = static_cast < int32_t > ( from.u32 ( ) );
+		one.first = static_cast < int32_t > ( from.u32 ( ) );
+		out.items.push ( one );
+
+	}
+
+	return keeping_numbers ( from, corners, out.corners );
+
+}
+
+bool graphics::keeping_shape ( stock::pack_reader& from, baked_shape& out ) {
+
+	uint32_t length = from.u32 ( );
+	stock::list < char > name;
+	stock::list < uint32_t > added;
+
+	if ( from.failed || length > KEEPING_NAME_MOST || static_cast < int64_t > ( length ) > from.left_bytes ( ) )
+		return false;
+
+	name.resize ( static_cast < int32_t > ( length ) + 1 );
+	from.raw ( name.data ( ), static_cast < int32_t > ( length ) );
+	name [ static_cast < int32_t > ( length ) ] = 0;
+	out.file = stock::name ( name.data ( ) );
+
+	uint32_t shape = from.u32 ( );
+
+	out.base = static_cast < int32_t > ( from.u32 ( ) );
+	out.vertices = static_cast < int32_t > ( from.u32 ( ) );
+
+	uint32_t more = from.u32 ( );
+	uint32_t indices = from.u32 ( );
+
+	if ( from.failed || shape >= SOLIDS_COUNT || !keeping_numbers ( from, more, added ) || !keeping_numbers ( from, indices, out.indices ) )
+		return false;
+
+	out.shape = static_cast < solid > ( shape );
+
+	for ( uint32_t one : added )
+		out.added.push ( static_cast < int32_t > ( one ) );
+
+	return true;
+
+}
+
+bool graphics::keeping_numbers ( stock::pack_reader& from, int64_t count, stock::list < uint32_t >& out ) {
+
+	if ( from.failed || count * 4 > from.left_bytes ( ) )
+		return false;
+
+	out.resize ( static_cast < int32_t > ( count ) );
+
+	for ( uint32_t& one : out )
+		one = from.u32 ( );
+
+	return !from.failed;
+
+}
+
+bool graphics::keeping_sound ( const kept_light& made ) {
+
+	for ( const baked_shape& one : made.shapes ) {
+
+		if ( one.vertices < 0 || one.vertices > KEEPING_COUNT_MOST || one.base < 0 || one.indices.count ( ) % 3 != 0 )
+			return false;
+
+		for ( int32_t added : one.added )
+			if ( added < 0 || added >= one.vertices )
+				return false;
+
+		for ( uint32_t index : one.indices )
+			if ( index >= static_cast < uint32_t > ( one.vertices + one.added.count ( ) ) )
+				return false;
+
+	}
+
+	for ( const baked_item& one : made.items ) {
+
+		if ( one.shape < 0 || one.shape >= made.shapes.count ( ) || one.first < 0 )
+			return false;
+
+		const baked_shape& shape = made.shapes [ one.shape ];
+
+		if ( static_cast < int64_t > ( one.first ) + shape.vertices + shape.added.count ( ) > made.corners.count ( ) )
+			return false;
+
+	}
+
+	return true;
+
+}
