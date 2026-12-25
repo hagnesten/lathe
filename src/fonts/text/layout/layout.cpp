@@ -2,6 +2,25 @@
 #include "stock/strings/utf/utf.h"
 #include "stock/essentials/basics/basics.h"
 
+void fonts::layout_places ( const char* letters, int32_t amount, stock::list < stock::wrap_place >& out ) {
+
+	stock::list < uint32_t > codes;
+	int32_t at = 0;
+
+	while ( at < amount ) {
+
+		uint32_t code = 0;
+		int32_t used = stock::utf8_read ( letters + at, amount - at, code );
+
+		at += used > 0 ? used : 1;
+		codes.push ( code );
+
+	}
+
+	stock::wrapping_find ( codes.data ( ), codes.count ( ), out );
+
+}
+
 void fonts::layout_text ( const face& font, const char* letters, int32_t amount, const text_style& style, text_layout& out ) {
 
 	out = text_layout ( );
@@ -20,6 +39,11 @@ void fonts::layout_text ( const face& font, const char* letters, int32_t amount,
 	uint32_t previous = 0;
 	int32_t word = -1;
 	int32_t at = 0;
+	int32_t index = -1;
+	stock::list < stock::wrap_place > places;
+
+	if ( style.wrap > 0.0f )
+		layout_places ( letters, amount, places );
 
 	while ( at < amount ) {
 
@@ -28,6 +52,10 @@ void fonts::layout_text ( const face& font, const char* letters, int32_t amount,
 		int32_t cluster = at;
 
 		at += used > 0 ? used : 1;
+		index++;
+
+		if ( index < places.count ( ) && places [ index ] == stock::wrap_place::MAY )
+			word = out.glyphs.count ( );
 
 		if ( code == '\r' )
 			continue;
@@ -80,9 +108,7 @@ void fonts::layout_text ( const face& font, const char* letters, int32_t amount,
 		pen += kern + advance;
 		previous = glyph;
 
-		if ( code == ' ' )
-			word = out.glyphs.count ( );
-		else
+		if ( code != ' ' )
 			out.width = stock::max ( out.width, pen );
 
 	}

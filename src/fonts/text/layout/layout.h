@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/characters/wrapping/wrapping.h"
 #include "stock/containers/list/list.h"
 #include "fonts/file/face/face.h"
 
@@ -33,6 +34,8 @@ namespace fonts {
 		int32_t lines = 0;
 
 	};
+
+	void layout_places ( const char* letters, int32_t amount, stock::list < stock::wrap_place >& out );
 
 	void layout_text ( const face& font, const char* letters, int32_t amount, const text_style& style, text_layout& out );
 

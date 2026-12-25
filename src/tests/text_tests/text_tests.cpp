@@ -77,6 +77,10 @@ void tests::layout_places_glyphs_with_kerning_and_lines ( check& report ) {
 	style.wrap = 15.0f;
 	fonts::layout_text ( font, "II II", 5, style, made );
 	report.expect ( made.lines == 2 && made.glyphs [ 3 ].x == 0.0f && made.glyphs [ 4 ].x == 6.0f && stock::abs ( made.glyphs [ 3 ].y - 18.9f ) < 1e-4f, "a word that runs past the wrap width moves to the next line whole" );
+	fonts::layout_text ( font, "\xE4\xB8\xAD\xE6\x96\x87\xE5\xAD\x97\xE4\xB8\xAD\xE6\x96\x87\xE5\xAD\x97", 18, style, made );
+	report.expect ( made.glyphs.count ( ) == 6 && made.lines > 1 && made.glyphs [ 5 ].y > made.glyphs [ 0 ].y && made.width <= style.wrap, "Chinese wraps between its characters, without spaces" );
+	fonts::layout_text ( font, "II\xC2\xA0II", 6, style, made );
+	report.same ( made.lines, 1, "a space that holds words together does not wrap" );
 
 }
 
