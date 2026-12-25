@@ -1344,6 +1344,7 @@ SOURCES = \
 	src/shade/processor/module/module.cpp \
 	src/shade/processor/numbers/numbers.cpp \
 	src/shade/processor/pictures/pictures.cpp \
+	src/shade/processor/quick/quick.cpp \
 	src/shade/processor/rays/rays.cpp \
 	src/shade/processor/run/run.cpp \
 	src/shade/processor/step/step.cpp \
@@ -3914,6 +3915,7 @@ HEADERS = \
 	src/shade/processor/module/module.h \
 	src/shade/processor/numbers/numbers.h \
 	src/shade/processor/pictures/pictures.h \
+	src/shade/processor/quick/quick.h \
 	src/shade/processor/rays/rays.h \
 	src/shade/processor/run/run.h \
 	src/shade/processor/state/state.h \

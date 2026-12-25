@@ -4306,6 +4306,9 @@
     <Filter Include="src\shade\processor\pictures">
       <UniqueIdentifier>{E8D9B5E6-C546-4545-6532-0B010C0739EF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\shade\processor\quick">
+      <UniqueIdentifier>{04007560-EDC4-9446-27CA-C430949EF251}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\shade\processor\rays">
       <UniqueIdentifier>{293B73EE-0A90-CFD3-2EFD-653E0A74877E}</UniqueIdentifier>
     </Filter>
@@ -12003,6 +12006,9 @@
     <ClCompile Include="src\shade\processor\pictures\pictures.cpp">
       <Filter>src\shade\processor\pictures</Filter>
     </ClCompile>
+    <ClCompile Include="src\shade\processor\quick\quick.cpp">
+      <Filter>src\shade\processor\quick</Filter>
+    </ClCompile>
     <ClCompile Include="src\shade\processor\rays\rays.cpp">
       <Filter>src\shade\processor\rays</Filter>
     </ClCompile>
@@ -19669,6 +19675,9 @@
     </ClInclude>
     <ClInclude Include="src\shade\processor\pictures\pictures.h">
       <Filter>src\shade\processor\pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\processor\quick\quick.h">
+      <Filter>src\shade\processor\quick</Filter>
     </ClInclude>
     <ClInclude Include="src\shade\processor\rays\rays.h">
       <Filter>src\shade\processor\rays</Filter>

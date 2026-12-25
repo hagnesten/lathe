@@ -1,7 +1,9 @@
 #include "shade/processor/run/run.h"
 #include "shade/processor/step/step.h"
 #include "shade/processor/memory/memory.h"
+#include "shade/processor/quick/quick.h"
 #include "shade/spirv/words/words.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
 bool shade::processor_prepare ( processor_run& run, const processor_module& module, processor_bindings& bound ) {
@@ -12,6 +14,9 @@ bool shade::processor_prepare ( processor_run& run, const processor_module& modu
 	run.why = stock::text ( "" );
 	run.steps = 0;
 	run.resource_of.fill ( module.variables.count ( ), -1 );
+
+	for ( processor_lane& lane : run.lanes )
+		lane.ready = false;
 
 	for ( int32_t i = 0; i < module.variables.count ( ); i++ ) {
 
@@ -255,19 +260,28 @@ void shade::processor_outputs ( processor_run& run, processor_lane& lane ) {
 bool shade::processor_invoke ( processor_run& run, processor_stage_values* lanes, int32_t count ) {
 
 	const processor_module& module = *run.module;
-	const processor_function& entry = module.functions [ module.function_at [ static_cast < int32_t > ( module.entry ) ] ];
+	int32_t started = module.function_at [ static_cast < int32_t > ( module.entry ) ];
+	const processor_function& entry = module.functions [ started ];
 
 	run.lane_count = count < PROCESSOR_LANES ? count : PROCESSOR_LANES;
 	run.failed = false;
 	run.steps = 0;
+	run.entered.fill ( module.functions.count ( ), 0 );
 
 	for ( int32_t i = 0; i < run.lane_count; i++ ) {
 
 		processor_lane& lane = run.lanes [ i ];
 
-		lane.values.clear ( );
-		lane.values.add ( module.defaults.data ( ), module.defaults.count ( ) );
-		lane.memory.fill ( module.memory_words, 0u );
+		if ( !lane.ready ) {
+
+			lane.values = module.defaults;
+			lane.memory.fill ( module.memory_words, 0u );
+			lane.ready = true;
+
+		}
+
+		stock::bytes_zero ( lane.values.data ( ) + module.value_words, PROCESSOR_SCRATCH_WORDS * 4 );
+		stock::bytes_zero ( lane.memory.data ( ), static_cast < int64_t > ( module.shared_memory ) * 4 );
 		lane.frames.clear ( );
 		lane.pc = entry.first;
 		lane.block = 0;
@@ -294,6 +308,8 @@ bool shade::processor_invoke ( processor_run& run, processor_stage_values* lanes
 
 	}
 
+	processor_enter ( run, started );
+
 	int32_t group [ PROCESSOR_LANES ] = { };
 
 	while ( !run.failed ) {
@@ -313,10 +329,19 @@ bool shade::processor_invoke ( processor_run& run, processor_stage_values* lanes
 			if ( !run.lanes [ i ].done && processor_position_same ( run.lanes [ i ], run.lanes [ first ] ) )
 				group [ members++ ] = i;
 
-		for ( int32_t m = 0; m < members; m++ )
-			processor_step ( run, group [ m ] );
+		bool straight = true;
 
-		if ( ++run.steps > run.steps_most )
+		while ( straight && !run.failed ) {
+
+			straight = processor_run_quick ( run, group, members );
+			run.steps++;
+
+			for ( int32_t m = 0; m < members; m++ )
+				processor_step ( run, group [ m ] );
+
+		}
+
+		if ( run.steps > run.steps_most )
 			processor_fail ( run, "the shader ran for too long; it may loop forever", 0 );
 
 	}

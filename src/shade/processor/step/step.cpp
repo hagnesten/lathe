@@ -1,5 +1,6 @@
 #include "shade/processor/step/step.h"
 #include "shade/processor/memory/memory.h"
+#include "shade/processor/quick/quick.h"
 #include "shade/processor/rays/rays.h"
 #include "shade/processor/numbers/numbers.h"
 #include "shade/spirv/words/words.h"
@@ -846,6 +847,8 @@ void shade::processor_step ( processor_run& run, int32_t lane_index ) {
 				return;
 
 			}
+
+			processor_enter ( run, index );
 
 			const processor_function& function = module.functions [ index ];
 

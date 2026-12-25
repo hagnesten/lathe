@@ -3819,6 +3819,9 @@
     <ClCompile Include="src\shade\processor\pictures\pictures.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\shade\processor\quick\quick.cpp">
+      <lathe_part>src/shade/calls/calls.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\shade\processor\rays\rays.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
     </ClCompile>
@@ -8818,6 +8821,7 @@
     <ClInclude Include="src\shade\processor\module\module.h" />
     <ClInclude Include="src\shade\processor\numbers\numbers.h" />
     <ClInclude Include="src\shade\processor\pictures\pictures.h" />
+    <ClInclude Include="src\shade\processor\quick\quick.h" />
     <ClInclude Include="src\shade\processor\rays\rays.h" />
     <ClInclude Include="src\shade\processor\run\run.h" />
     <ClInclude Include="src\shade\processor\state\state.h" />

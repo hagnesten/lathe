@@ -93,6 +93,10 @@ namespace shade {
 		int32_t first = 0;
 		int32_t parameter_count = 0;
 		uint32_t parameters [ PROCESSOR_PARAMETERS_MOST ] = { };
+		int32_t value_first = 0;
+		int32_t value_words = 0;
+		int32_t memory_first = 0;
+		int32_t memory_words = 0;
 
 	};
 
@@ -101,6 +105,45 @@ namespace shade {
 		uint32_t code = 0;
 		int32_t at = 0;
 		int32_t count = 0;
+
+	};
+
+	enum class processor_quick : int32_t {
+
+		TURN,
+		STEP,
+		NOTHING,
+		BLOCK,
+		COPY,
+		GATHER,
+		PICK,
+		CHOOSE,
+		ADD,
+		SUBTRACT,
+		MULTIPLY,
+		DIVIDE,
+		BINARY,
+		UNARY,
+		DOT,
+		TRANSFORM,
+		EACH,
+		WHOLE,
+		CHAIN,
+		RECALL,
+		KEEP,
+		FETCH,
+		PLACE
+
+	};
+
+	struct processor_decoded {
+
+		processor_quick kind = processor_quick::TURN;
+		int32_t words = 0;
+		int32_t out = 0;
+		int32_t in [ 3 ] = { };
+		int32_t step [ 3 ] = { };
+		uint32_t extra = 0;
 
 	};
 
@@ -119,8 +162,11 @@ namespace shade {
 		stock::list < uint32_t > defaults;
 		stock::list < processor_variable > variables;
 		stock::list < processor_function > functions;
+		stock::list < processor_decoded > decoded;
+		stock::list < int32_t > gathered;
 		int32_t value_words = 0;
 		int32_t memory_words = 0;
+		int32_t shared_memory = 0;
 		uint32_t bound = 0;
 		uint32_t glsl = 0;
 		uint32_t entry = 0;
@@ -142,6 +188,8 @@ namespace shade {
 	bool processor_result_first ( uint32_t code );
 
 	bool processor_type_code ( uint32_t code );
+
+	void processor_lay_values ( processor_module& into, const stock::list < int32_t >& owner, const stock::list < uint8_t >& fixed );
 
 	bool processor_constant_fill ( processor_module& into, const processor_instruction& at, stock::text& why );
 

@@ -1,4 +1,5 @@
 #include "shade/processor/module/module.h"
+#include "shade/processor/quick/quick.h"
 #include "shade/spirv/words/words.h"
 #include "stock/strings/writer/writer.h"
 
@@ -358,6 +359,52 @@ bool shade::processor_constant_fill ( processor_module& into, const processor_in
 
 }
 
+void shade::processor_lay_values ( processor_module& into, const stock::list < int32_t >& owner, const stock::list < uint8_t >& fixed ) {
+
+	int32_t ids = static_cast < int32_t > ( into.bound );
+
+	for ( int32_t i = 0; i < ids; i++ ) {
+
+		int32_t size = processor_type_at ( into, into.type_of [ i ] ).words;
+
+		if ( into.type_of [ i ] == 0 )
+			continue;
+
+		if ( owner [ i ] >= 0 && !fixed [ i ] ) {
+
+			into.functions [ owner [ i ] ].value_words += size;
+
+			continue;
+
+		}
+
+		into.value_at [ i ] = into.value_words;
+		into.value_words += size;
+
+	}
+
+	stock::list < int32_t > next;
+
+	for ( processor_function& function : into.functions ) {
+
+		function.value_first = into.value_words;
+		into.value_words += function.value_words;
+		next.push ( function.value_first );
+
+	}
+
+	for ( int32_t i = 0; i < ids; i++ ) {
+
+		if ( into.type_of [ i ] == 0 || owner [ i ] < 0 || fixed [ i ] )
+			continue;
+
+		into.value_at [ i ] = next [ owner [ i ] ];
+		next [ owner [ i ] ] += processor_type_at ( into, into.type_of [ i ] ).words;
+
+	}
+
+}
+
 bool shade::processor_load ( const uint32_t* words, int32_t count, processor_module& into, stock::text& why ) {
 
 	into = processor_module ( );
@@ -417,6 +464,9 @@ bool shade::processor_load ( const uint32_t* words, int32_t count, processor_mod
 	processor_function* current = nullptr;
 	stock::list < int32_t > constants;
 	stock::list < int32_t > decorations;
+	stock::list < int32_t > owner;
+
+	owner.fill ( ids, -1 );
 
 	for ( int32_t i = 0; i < into.code.count ( ); i++ ) {
 
@@ -446,6 +496,9 @@ bool shade::processor_load ( const uint32_t* words, int32_t count, processor_mod
 
 		if ( result && !first )
 			into.type_of [ static_cast < int32_t > ( id ) ] = operand [ 0 ];
+
+		if ( result && current )
+			owner [ static_cast < int32_t > ( id ) ] = into.functions.count ( ) - 1;
 
 		if ( processor_type_code ( each.code ) ) {
 
@@ -590,18 +643,10 @@ bool shade::processor_load ( const uint32_t* words, int32_t count, processor_mod
 	for ( int32_t i : decorations )
 		processor_decorate ( into, into.code [ i ] );
 
-	for ( int32_t i = 0; i < ids; i++ ) {
+	stock::list < uint8_t > fixed;
 
-		uint32_t type = into.type_of [ i ];
-
-		if ( type == 0 )
-			continue;
-
-		into.value_at [ i ] = into.value_words;
-		into.value_words += processor_type_at ( into, type ).words;
-
-	}
-
+	processor_find_fixed ( into, constants, fixed );
+	processor_lay_values ( into, owner, fixed );
 	into.defaults.fill ( into.value_words + PROCESSOR_SCRATCH_WORDS, 0 );
 
 	for ( int32_t i : constants )
@@ -616,8 +661,24 @@ bool shade::processor_load ( const uint32_t* words, int32_t count, processor_mod
 
 		if ( lane ) {
 
+			int32_t size = processor_type_at ( into, each.type ).words;
+			int32_t holder = owner [ static_cast < int32_t > ( each.id ) ];
+
 			each.memory = into.memory_words;
-			into.memory_words += processor_type_at ( into, each.type ).words;
+			into.memory_words += size;
+
+			if ( holder < 0 ) {
+
+				into.shared_memory = into.memory_words;
+
+			} else {
+
+				processor_function& function = into.functions [ holder ];
+
+				function.memory_first = function.memory_words > 0 ? function.memory_first : each.memory;
+				function.memory_words += size;
+
+			}
 
 		}
 
@@ -636,6 +697,8 @@ bool shade::processor_load ( const uint32_t* words, int32_t count, processor_mod
 		return false;
 
 	}
+
+	processor_decode ( into, fixed );
 
 	return true;
 

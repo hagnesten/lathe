@@ -128,6 +128,7 @@ namespace shade {
 		uint32_t block = 0;
 		uint32_t previous = 0;
 		bool done = false;
+		bool ready = false;
 		processor_stage_values* io = nullptr;
 
 	};
@@ -139,6 +140,7 @@ namespace shade {
 		processor_lane lanes [ PROCESSOR_LANES ];
 		int32_t lane_count = 0;
 		stock::list < int32_t > resource_of;
+		stock::list < uint8_t > entered;
 		int64_t steps = 0;
 		int64_t steps_most = PROCESSOR_STEPS_MOST;
 		bool failed = false;
