@@ -98,6 +98,27 @@ When a `nav_mesh_3d` is selected, the 3D scene view tints its polygons blue, out
 
 `<samples>/room/walkers.scene` holds walls, a block, a platform with a ramp up to it and four walkers sent across the scene. The picture above is `lathe --editor --scene <samples>/room/walkers.scene --play-ticks 120 --select "Navigation mesh" --view scene --shot docs/media/navigation.png --size 1920x1080 --reference`.
 
+## Tile maps
+
+An entity with a `nav_agent_2d` walks a `tile_map_2d`, with no mesh to bake. On a map with `solid` on, the open cells are the ground, along with tiles the map's rules mark as open. On any other map the cells that hold a tile are the ground.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `target` | 0 0 | where to go, in world space |
+| `going` | off | on walks to the target; off stops where it is |
+| `face` | off | turns the entity so its right side points the way it walks |
+| `diagonal` | on | also steps from corner to corner on square and diamond maps |
+| `speed` | 4 | units a second at most |
+| `acceleration` | 0 | units a second per second; 0 walks at full speed at once |
+| `stopping` | 0.05 | how far short of the target it stops |
+| `state` | idle | idle, moving, arrived or blocked |
+| `map` | none | the `tile_map_2d` entity to walk; none walks the first solid one, by scene id. A map that is not solid has to be named |
+| `corner`, `velocity`, `planned`, `seen`, `path` | | written by the engine: the point it walks to next, how it moved on the last tick, the target its path was planned for, a hash of the map it was planned on, and the path's points |
+
+The path is the shortest one from cell to cell on square, diamond and both hexagonal grids. A diagonal step is taken only when both cells beside it are open, so an agent never cuts a wall's corner. The path is planned again when the target or the map changes, so a door that opens or a wall that is built is followed on the next tick. An agent whose target cannot be reached walks to the open cell nearest to it and is `blocked` there. A target off the map blocks it at once.
+
+Agents walk through the middles of cells and do not push each other apart. Select one in the 2D scene view to see the rest of its path in yellow.
+
 ## Grids
 
 `src/navigation/finding` also holds paths for tile games, used from engine code: `grids` finds 8-way paths on a grid of cell costs without cutting corners past blocked cells, and `flows` fills a flow field toward a goal so any number of units can each read their next step.
