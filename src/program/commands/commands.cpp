@@ -104,6 +104,9 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	if ( option_value ( arguments, "--console-copy" ) )
 		return console_copy ( stock::text ( option_value ( arguments, "--console-copy" ) ) );
 
+	if ( option_value ( arguments, "--window-copy" ) )
+		return window_copy ( stock::text ( option_value ( arguments, "--window-copy" ) ) );
+
 	if ( option_value ( arguments, "--stamp-icon" ) )
 		return stamp_run ( stock::text ( option_value ( arguments, "--stamp-icon" ) ) );
 
@@ -228,6 +231,23 @@ int32_t program::console_copy ( const stock::text& to ) {
 	}
 
 	return 0;
+
+}
+
+int32_t program::window_copy ( const stock::text& to ) {
+
+	stock::text self;
+	stock::text why ( "cannot copy the program" );
+
+	if ( os::program_path ( self ) == os::file_error::NONE && os::file_copy ( self, to, true ) == os::file_error::NONE && os::subsystem_set ( to, true, why ) )
+		return 0;
+
+	stock::writer said;
+
+	said.add ( why ).letter ( '\n' );
+	os::console_error ( said.get ( ), said.size ( ) );
+
+	return 1;
 
 }
 

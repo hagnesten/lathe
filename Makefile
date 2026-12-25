@@ -21,10 +21,11 @@ QUICK_FOLDERS = physics stock world jobs sim navigation sound shade/processor \
 	animation/flesh animation/posing animation/clips animation/skins animation/skeletal \
 	gpu/reference net/replication \
 	gui/nodes gui/layout gui/paint gui/widgets gui/style fonts/file fonts/text \
-	graphics/canvas graphics/sprites graphics/lamps program/reusing program/shadowing
+	graphics/canvas graphics/sprites graphics/lamps program/reusing program/shadowing \
+	image/png workshop/emblem ship/stamping code/build/bringing
 SLOW_FOLDERS = physics/breaking physics/takes stock/formats stock/ciphers stock/calendar \
-	stock/codecs/base64 stock/codecs/deflate stock/codecs/hex stock/codecs/hmac stock/codecs/lz4 \
-	stock/codecs/match stock/codecs/odds stock/codecs/pressing stock/codecs/rans stock/codecs/varint \
+	stock/codecs/base64 stock/codecs/hex stock/codecs/hmac stock/codecs/lz4 \
+	stock/codecs/odds stock/codecs/pressing stock/codecs/rans stock/codecs/varint \
 	stock/codecs/xxhash stock/codecs/zstd sound/analysis sound/control sound/formats sound/outputs \
 	sound/saying sound/songs sound/spectrum sound/speech sound/tracked \
 	$(addprefix animation/skeletal/,anatomy faces machines retargeting sending fits marks mirroring \

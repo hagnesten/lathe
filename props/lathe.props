@@ -16,7 +16,7 @@
     <lathe_group_size Condition="'$(lathe_group_size)'==''">24</lathe_group_size>
     <lathe_quick Condition="'$(lathe_quick)'=='' and ('$(Configuration)'=='Release' or '$(Configuration)'=='Quick')">true</lathe_quick>
     <lathe_tests Condition="'$(lathe_tests)'=='' and ('$(Configuration)'=='Release' or !Exists('$(lathe_root)src\tests\listing\listing.props'))">false</lathe_tests>
-    <lathe_quick_folders Condition="'$(lathe_quick_folders)'==''">(physics\\(?!breaking|takes)|stock\\(?!codecs|formats|ciphers|calendar)|stock\\codecs\\(sha|hashing|crc|adler|inflate|huffman|packing)|jobs|sim|navigation|sound\\(mixing|sources|effects|tones|blocks)|shade\\processor|gpu\\reference|net\\replication|animation\\(flesh|posing|clips|skins)|animation\\skeletal\\(?!anatomy|faces|machines|retargeting|sending|fits|marks|mirroring|muscles|variants|touching|grips|carrying)|world\\(?!ahead|assets|binary|commands|curves|lines|leftovers|older|patterns|scenes|reels|passage|keyed|tags)|gui\\(nodes|layout|paint|widgets|style)|fonts\\(file|text)|graphics\\(canvas|sprites|lamps)\\|program\\(reusing|shadowing))</lathe_quick_folders>
+    <lathe_quick_folders Condition="'$(lathe_quick_folders)'==''">(physics\\(?!breaking|takes)|stock\\(?!codecs|formats|ciphers|calendar)|stock\\codecs\\(sha|hashing|crc|adler|inflate|huffman|packing|deflate|match)|image\\png|workshop\\emblem|ship\\stamping|code\\build\\bringing|jobs|sim|navigation|sound\\(mixing|sources|effects|tones|blocks)|shade\\processor|gpu\\reference|net\\replication|animation\\(flesh|posing|clips|skins)|animation\\skeletal\\(?!anatomy|faces|machines|retargeting|sending|fits|marks|mirroring|muscles|variants|touching|grips|carrying)|world\\(?!ahead|assets|binary|commands|curves|lines|leftovers|older|patterns|scenes|reels|passage|keyed|tags)|gui\\(nodes|layout|paint|widgets|style)|fonts\\(file|text)|graphics\\(canvas|sprites|lamps)\\|program\\(reusing|shadowing))</lathe_quick_folders>
     <BeforeFixupCLCompileOptions Condition="'$(EnableUnitySupport)'=='true' and '$(DesignTimeBuild)'!='true'">$(BeforeFixupCLCompileOptions);CreateUnityFiles</BeforeFixupCLCompileOptions>
     <IgnoreWarnCompileDuplicatedFilename Condition="'$(EnableUnitySupport)'=='true'">true</IgnoreWarnCompileDuplicatedFilename>
   </PropertyGroup>
@@ -73,7 +73,7 @@
       <StackCommitSize>65536</StackCommitSize>
     </Link>
     <PostBuildEvent>
-      <Command>"$(TargetPath)" --console-copy "$(OutDir)lathe.com" &amp;&amp; "$(OutDir)lathe.com" --stamp-icon "$(TargetPath)"</Command>
+      <Command>"$(TargetPath)" --console-copy "$(OutDir)lathe.com" &amp;&amp; "$(OutDir)lathe.com" --window-copy "$(TargetPath)"</Command>
       <Message>Making lathe.com, the console copy of lathe.exe, and giving both Lathe's icon</Message>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -118,17 +118,17 @@
 
   <Target Name="lathe_light_tests" BeforeTargets="CreateUnityFiles" Condition="'$(lathe_light_tests)'!='false'">
     <ItemGroup>
-      <lathe_test Include="@(ClCompile)" Condition="$([System.String]::Copy('%(ClCompile.RelativeDir)').StartsWith('src\tests\'))" />
+      <lathe_test Include="@(ClCompile)" Condition="'$(lathe_tests)'!='false' and $([System.String]::Copy('%(ClCompile.lathe_part)').StartsWith('src/tests/'))" />
       <ClCompile Remove="@(lathe_test)" />
       <lathe_test>
         <Optimization>Disabled</Optimization>
         <IntrinsicFunctions>false</IntrinsicFunctions>
       </lathe_test>
       <ClCompile Include="@(lathe_test)" />
-      <ClCompile Condition="'$(lathe_quick)'!='true' and $([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.RelativeDir)', '^src\\(workshop|ship)\\'))">
+      <ClCompile Condition="'$(lathe_quick)'!='true' and $([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.lathe_part)', '^src/(workshop|ship)/'))">
         <Optimization>MinSpace</Optimization>
       </ClCompile>
-      <ClCompile Condition="'$(lathe_quick)'=='true' and $([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.RelativeDir)', '^src\\($(lathe_quick_folders))'))">
+      <ClCompile Condition="'$(lathe_quick)'=='true' and $([System.Text.RegularExpressions.Regex]::IsMatch($([System.String]::Copy('%(ClCompile.lathe_quick_part)').Replace('/', '\')), '^src\\($(lathe_quick_folders))'))">
         <Optimization>MaxSpeed</Optimization>
         <IntrinsicFunctions>true</IntrinsicFunctions>
       </ClCompile>
@@ -157,7 +157,7 @@
       <lathe_gathered_output>$(IntDir)grouped\gathered.pch</lathe_gathered_output>
     </PropertyGroup>
     <ItemGroup>
-      <ClCompile Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.RelativeDir)', '^src\\(tests|workshop|play|program|ship|match|net|gui|graphics)\\')) or ('$(lathe_quick)'=='true' and '%(ClCompile.Optimization)'!='MaxSpeed')">
+      <ClCompile Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.lathe_part)', '^src/(tests|workshop|play|program|ship|match|net|gui|graphics)/')) or ('$(lathe_quick)'=='true' and '%(ClCompile.Optimization)'!='MaxSpeed')">
         <AdditionalOptions>/clang:-Xclang /clang:-include-pch /clang:-Xclang "/clang:$(lathe_gathered_output)" /clang:-Xclang /clang:-fno-validate-pch %(ClCompile.AdditionalOptions)</AdditionalOptions>
         <MultiToolTaskDependency>$(lathe_gathered_header)</MultiToolTaskDependency>
       </ClCompile>

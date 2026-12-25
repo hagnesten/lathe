@@ -234,7 +234,7 @@
     </ClCompile>
     <ClCompile Include="src\code\build\bringing\bringing.cpp">
       <lathe_part>src/code/build/analyzing/analyzing.cpp</lathe_part>
-      <lathe_quick_part>src/code/build/analyzing/analyzing.cpp</lathe_quick_part>
+      <lathe_quick_part>src/animation/clips/clips.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\build\checking\checking.cpp">
       <lathe_part>src/code/build/analyzing/analyzing.cpp</lathe_part>
@@ -2694,7 +2694,7 @@
     </ClCompile>
     <ClCompile Include="src\image\png\png.cpp">
       <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\pressed\pressed.cpp">
       <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
@@ -2834,27 +2834,27 @@
     </ClCompile>
     <ClCompile Include="src\jobs\crew\crew.cpp">
       <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\jobs\gang\gang.cpp">
       <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\jobs\graph\graph.cpp">
       <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\jobs\loops\loops.cpp">
       <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\jobs\pool\pool.cpp">
       <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\jobs\queue\queue.cpp">
       <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\maps\ldtk\ldtk.cpp">
       <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
@@ -3390,51 +3390,51 @@
     </ClCompile>
     <ClCompile Include="src\navigation\building\heights\heights.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\navigation\building\openings\openings.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\navigation\building\outlines\outlines.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\navigation\building\polygons\polygons.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\navigation\building\regions\regions.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\navigation\building\sources\sources.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\navigation\building\tiles\tiles.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\navigation\finding\flows\flows.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\navigation\finding\grids\grids.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\navigation\finding\paths\paths.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\navigation\meshes\mesh\mesh.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\navigation\meshes\queries\queries.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
-      <lathe_quick_part>src/jobs/crew/crew.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\net\peers\following\following.cpp">
       <lathe_part>src/net/peers/following/following.cpp</lathe_part>
@@ -5174,7 +5174,7 @@
     </ClCompile>
     <ClCompile Include="src\ship\stamping\stamping.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/stamping/stamping.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sim\grains\falling\falling.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
@@ -5730,7 +5730,7 @@
     </ClCompile>
     <ClCompile Include="src\stock\codecs\deflate\deflate.cpp">
       <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
-      <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
+      <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\hashing\hashing.cpp">
       <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
@@ -5758,7 +5758,7 @@
     </ClCompile>
     <ClCompile Include="src\stock\codecs\match\match.cpp">
       <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
-      <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
+      <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\odds\odds.cpp">
       <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
@@ -6158,7 +6158,7 @@
     </ClCompile>
     <ClCompile Include="src\workshop\emblem\emblem.cpp">
       <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/stamping/stamping.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\enlisting\enlisting.cpp">
       <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>

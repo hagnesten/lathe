@@ -18,6 +18,8 @@ namespace program {
 
 	int32_t console_copy ( const stock::text& to );
 
+	int32_t window_copy ( const stock::text& to );
+
 	bool stamp_icon ( const stock::text& path, stock::text& why );
 
 	bool carry_sdk ( const stock::text& path, stock::text& why );
