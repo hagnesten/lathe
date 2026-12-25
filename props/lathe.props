@@ -14,6 +14,7 @@
     <UseMultiToolTask>true</UseMultiToolTask>
     <EnforceProcessCountAcrossBuilds>true</EnforceProcessCountAcrossBuilds>
     <lathe_group_size Condition="'$(lathe_group_size)'==''">24</lathe_group_size>
+    <lathe_quick_folders Condition="'$(lathe_quick_folders)'==''">(physics|stock|world|jobs|sim|sound\\(?!formats)|shade\\processor|animation\\(flesh|posing|clips|skins|skeletal)|gpu\\reference|net\\(replication|sessions|prediction|transport))</lathe_quick_folders>
     <BeforeFixupCLCompileOptions Condition="'$(EnableUnitySupport)'=='true' and '$(DesignTimeBuild)'!='true'">$(BeforeFixupCLCompileOptions);CreateUnityFiles</BeforeFixupCLCompileOptions>
     <IgnoreWarnCompileDuplicatedFilename Condition="'$(EnableUnitySupport)'=='true'">true</IgnoreWarnCompileDuplicatedFilename>
   </PropertyGroup>
@@ -78,7 +79,14 @@
     </ClCompile>
   </ItemDefinitionGroup>
 
-  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Quick'">
+    <ClCompile>
+      <IntrinsicFunctions>false</IntrinsicFunctions>
+      <Optimization>Disabled</Optimization>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release' or '$(Configuration)'=='Quick'">
     <ClCompile>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <StringPooling>true</StringPooling>
@@ -99,8 +107,12 @@
         <IntrinsicFunctions>false</IntrinsicFunctions>
       </lathe_test>
       <ClCompile Include="@(lathe_test)" />
-      <ClCompile Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.RelativeDir)', '^src\\(workshop|ship)\\'))">
+      <ClCompile Condition="'$(Configuration)'!='Quick' and $([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.RelativeDir)', '^src\\(workshop|ship)\\'))">
         <Optimization>MinSpace</Optimization>
+      </ClCompile>
+      <ClCompile Condition="'$(Configuration)'=='Quick' and $([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.RelativeDir)', '^src\\($(lathe_quick_folders))'))">
+        <Optimization>MaxSpeed</Optimization>
+        <IntrinsicFunctions>true</IntrinsicFunctions>
       </ClCompile>
     </ItemGroup>
   </Target>

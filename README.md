@@ -74,6 +74,8 @@ The editor is built to `build\release\windows\lathe.exe`.
 
 Objects are kept in `build\reuse` and used again when nothing they were made from has changed, also after a Rebuild or a pull. Add `/p:lathe_reuse=false` to compile everything.
 
+The Quick configuration is for everyday work on the editor. It builds in about half the time of Release, to `build\quick\windows`, and optimizes only the code whose speed is felt most, such as physics, sound and software drawing. Ship games and measure speed with Release.
+
 ### Build on Linux
 
 You need clang, lld and make on a 64-bit x86 system.
