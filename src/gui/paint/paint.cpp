@@ -16,8 +16,33 @@
 
 void gui::paint_all ( const context& ui, graphics::canvas& paint ) {
 
-	if ( !ui.nodes.empty ( ) )
+	if ( ui.nodes.empty ( ) )
+		return;
+
+	if ( ui.areas.empty ( ) ) {
+
 		paint_node ( ui, 0, paint );
+
+		return;
+
+	}
+
+	paint_self ( ui, ui.nodes [ 0 ], paint );
+
+	for ( int32_t child = ui.nodes [ 0 ].first; child != NODES_NONE; child = ui.nodes [ child ].next )
+		if ( !ui.nodes [ child ].placed || ui.nodes [ child ].x < ui.width )
+			paint_node ( ui, child, paint );
+
+}
+
+void gui::paint_area ( const context& ui, const block& area, graphics::canvas& paint ) {
+
+	if ( ui.nodes.empty ( ) )
+		return;
+
+	for ( int32_t child = ui.nodes [ 0 ].first; child != NODES_NONE; child = ui.nodes [ child ].next )
+		if ( ui.nodes [ child ].placed && ui.nodes [ child ].x >= area.x && ui.nodes [ child ].x < area.x + area.width )
+			paint_node ( ui, child, paint );
 
 }
 

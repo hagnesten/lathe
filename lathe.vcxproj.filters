@@ -3994,6 +3994,9 @@
     <Filter Include="src\program\measure">
       <UniqueIdentifier>{D49AE8E1-31EC-3725-A03F-FE2D03B5836F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\outposts">
+      <UniqueIdentifier>{9861204A-5CDB-2AFA-6620-8DD35CD657A7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\page">
       <UniqueIdentifier>{7318B134-F6B3-1E67-395B-1538D2F35E8C}</UniqueIdentifier>
     </Filter>
@@ -5787,6 +5790,9 @@
     </Filter>
     <Filter Include="src\tests\outlining_tests">
       <UniqueIdentifier>{0C99A795-929B-B941-C09D-19973292ACC4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\outposts_tests">
+      <UniqueIdentifier>{774BCBD1-CA46-0627-ACEF-54D61554ED32}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\outputs_tests">
       <UniqueIdentifier>{58B5F740-78E5-8200-8C1A-6A3524070686}</UniqueIdentifier>
@@ -11214,6 +11220,9 @@
     <ClCompile Include="src\program\measure\measure.cpp">
       <Filter>src\program\measure</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\outposts\outposts.cpp">
+      <Filter>src\program\outposts</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\page\page.cpp">
       <Filter>src\program\page</Filter>
     </ClCompile>
@@ -12842,6 +12851,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\outlining_tests\outlining_tests.cpp">
       <Filter>src\tests\outlining_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\outposts_tests\outposts_tests.cpp">
+      <Filter>src\tests\outposts_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\outputs_tests\outputs_tests.cpp">
       <Filter>src\tests\outputs_tests</Filter>
@@ -18398,6 +18410,9 @@
     <ClInclude Include="src\program\measure\measure.h">
       <Filter>src\program\measure</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\outposts\outposts.h">
+      <Filter>src\program\outposts</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\page\page.h">
       <Filter>src\program\page</Filter>
     </ClInclude>
@@ -20074,6 +20089,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\outlining_tests\outlining_tests.h">
       <Filter>src\tests\outlining_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\outposts_tests\outposts_tests.h">
+      <Filter>src\tests\outposts_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\outputs_tests\outputs_tests.h">
       <Filter>src\tests\outputs_tests</Filter>

@@ -1208,7 +1208,7 @@ bool program::editing_build ( void* given, bool fresh, stock::text& why ) {
 
 }
 
-void program::editing_assets ( doing_state& state, workshop::shell& made, graphics::canvas& paint, os::folder_watch& watch, stock::text& root ) {
+void program::editing_assets ( doing_state& state, workshop::shell& made, graphics::canvas& paint, outposts& posts, os::folder_watch& watch, stock::text& root ) {
 
 	stock::text wanted = made.at && made.at->game ? workshop::browsing_root ( *made.at->game ) : stock::text ( );
 
@@ -1262,7 +1262,10 @@ void program::editing_assets ( doing_state& state, workshop::shell& made, graphi
 		bool shown = play::screening_reload ( made.play.films, one );
 		bool rows = editing_tables ( state, made, workshop::querying_relative ( root, one ) );
 
-		if ( graphics::canvas_reload ( paint, one ) <= 0 && !heard && !shown && !rows )
+		bool pictured = graphics::canvas_reload ( paint, one ) > 0;
+		bool apart = outposts_reload ( posts, one ) > 0;
+
+		if ( !pictured && !apart && !heard && !shown && !rows )
 			continue;
 
 		if ( done == 0 )
@@ -1943,6 +1946,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 	made.dpi = shown ? shown->scale : 1.0f;
 
+	outposts posts;
+
 	if ( feed_path && !feeding_read ( stock::text ( feed_path ), feed, why ) ) {
 
 		stock::writer said;
@@ -1980,7 +1985,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			if ( !feed.empty ( ) && !got.fed && feeding_input ( got ) )
 				continue;
 
-			quit = editing_event ( made, shown, got, hands, hdr ) || quit;
+			if ( outposts_event ( posts, made, shown, pointer.down || pointer.panning, got ) )
+				continue;
+
+			quit = editing_event ( made, outposts_focused ( posts, shown ), got, hands, hdr ) || quit;
 
 		}
 
@@ -2111,11 +2119,14 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		}
 
 		int64_t now = os::clock_now ( );
+		os::window* near = outposts_focused ( posts, shown );
+		os::window* playing = outposts_showing ( posts, made, static_cast < int32_t > ( workshop::dock_view::GAME ), shown );
+		bool looks = frames <= 0 && feed.empty ( ) && workshop::shell_looks ( made );
 
 		os::pads_reading_take ( pads, read );
 
 		if ( made.captured )
-			input::devices_sample ( shown, read, now, made.held );
+			input::devices_sample ( near, read, now, made.held );
 
 		if ( made.handset.touch )
 			made.held.mouse [ static_cast < int32_t > ( os::mouse_button::LEFT ) ] = false;
@@ -2126,7 +2137,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( made.sensing.on ) {
 
 			os::pads_reading_start ( pads );
-			input::devices_sample ( shown, read, now, made.sensing.seen );
+			input::devices_sample ( near, read, now, made.sensing.seen );
 			workshop::sensing_take ( made.sensing, now );
 			made.sensing.on = false;
 
@@ -2135,7 +2146,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		play::play_state& steered = workshop::shell_steered ( made );
 
 		play::gripping_send ( steered.gripping, pads, made.held, !made.captured || !steered.playing || steered.paused, now );
-		os::window_capture_mouse ( shown, frames <= 0 && feed.empty ( ) && workshop::shell_looks ( made ) );
+		os::window_capture_mouse ( shown, looks && playing == shown );
+
+		for ( outpost* one : posts.open )
+			os::window_capture_mouse ( one->shown, looks && playing == one->shown );
 
 		play::delays_read ( made.presses, made.held.changes, now );
 
@@ -2145,7 +2159,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		made.code.building = watching && code::watch_building ( watch );
 
 		if ( frames <= 0 )
-			editing_assets ( state, made, paint, assets_watch, assets_root );
+			editing_assets ( state, made, paint, posts, assets_watch, assets_root );
 
 		stock::text outside;
 
@@ -2170,6 +2184,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( hdr.range != made.hdr_range && !editing_hdr_surface ( on, screen, surface_wanted, made, shown, hdr, paint ) )
 			break;
 
+		outposts_follow ( posts, made, on, frames > 0 );
+		made.desktop_x = shown ? shown->x : 0;
+		made.desktop_y = shown ? shown->y : 0;
+
 		int64_t drawing_from = os::clock_now ( );
 
 		gpu::frame_begin ( on );
@@ -2177,22 +2195,22 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		gpu::texture image = gpu::surface_acquire ( on, screen );
 
-		if ( image.value != 0 ) {
+		if ( image.value != 0 || ( !posts.open.empty ( ) && last_width > 0 ) ) {
 
-			int32_t width = gpu::surface_width ( on, screen );
-			int32_t height = gpu::surface_height ( on, screen );
+			int32_t width = image.value != 0 ? gpu::surface_width ( on, screen ) : last_width;
+			int32_t height = image.value != 0 ? gpu::surface_height ( on, screen ) : last_height;
 			gpu::commands list = gpu::commands_begin ( on );
 
 			last_width = width;
 			last_height = height;
-			pointer.control = editing_held ( shown, os::key::CONTROL_LEFT, os::key::CONTROL_RIGHT );
-			pointer.alt = editing_held ( shown, os::key::ALT_LEFT, os::key::ALT_RIGHT );
-			pointer.shift = editing_held ( shown, os::key::SHIFT_LEFT, os::key::SHIFT_RIGHT );
+			pointer.control = editing_held ( near, os::key::CONTROL_LEFT, os::key::CONTROL_RIGHT );
+			pointer.alt = editing_held ( near, os::key::ALT_LEFT, os::key::ALT_RIGHT );
+			pointer.shift = editing_held ( near, os::key::SHIFT_LEFT, os::key::SHIFT_RIGHT );
 			pointer.letters = 0;
 			pointer.time = feed.empty ( ) ? static_cast < double > ( now ) / 1.0e9 : 1.0 + static_cast < double > ( drawn ) / 60.0;
 
 			for ( int32_t letter = 0; letter < 26 && made.ui.focus == 0 && !made.captured; letter++ )
-				if ( os::key_down ( shown, static_cast < os::key > ( static_cast < int32_t > ( os::key::A ) + letter ) ) )
+				if ( os::key_down ( near, static_cast < os::key > ( static_cast < int32_t > ( os::key::A ) + letter ) ) )
 					pointer.letters |= 1u << letter;
 
 			gui::pointer_state seen = pointer;
@@ -2235,23 +2253,30 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			if ( made.cursor != cursor ) {
 
-				const os::cursor_shape shapes [ 9 ] = { os::cursor_shape::ARROW, os::cursor_shape::RESIZE_HORIZONTAL, os::cursor_shape::RESIZE_VERTICAL, os::cursor_shape::TEXT, os::cursor_shape::RESIZE_ALL, os::cursor_shape::HAND, os::cursor_shape::RESIZE_DIAGONAL_DOWN, os::cursor_shape::RESIZE_DIAGONAL_UP, os::cursor_shape::CROSSHAIR };
-
 				cursor = made.cursor;
-				os::window_set_cursor ( shown, shapes [ cursor ] );
+				os::window_set_cursor ( shown, outposts_cursor ( cursor ) );
 
 			}
 
-			gpu::color_range range = gpu::surface_range ( on, screen );
-			bool encoded = range != gpu::color_range::STANDARD && editing_hdr_frame ( on, hdr, gpu::surface_format ( on, screen ), width, height );
+			if ( image.value != 0 ) {
 
-			paint.packs = &packs;
-			paint.priming = primes ? &priming : nullptr;
-			editing_draw ( made, paint, on, list, encoded ? hdr.picture : image, width, height );
-			editing_tell ( made, paint );
+				gpu::color_range range = gpu::surface_range ( on, screen );
+				bool encoded = range != gpu::color_range::STANDARD && editing_hdr_frame ( on, hdr, gpu::surface_format ( on, screen ), width, height );
 
-			if ( encoded )
-				graphics::encoding_draw ( hdr.encoder, list, hdr.picture, image, width, height, range, made.hdr_facts.white );
+				paint.packs = &packs;
+				paint.priming = primes ? &priming : nullptr;
+				editing_draw ( made, paint, on, list, encoded ? hdr.picture : image, width, height );
+				editing_tell ( made, paint );
+
+				if ( encoded )
+					graphics::encoding_draw ( hdr.encoder, list, hdr.picture, image, width, height, range, made.hdr_facts.white );
+
+			}
+
+			outposts_draw ( posts, made, on, list );
+
+			for ( outpost* one : posts.open )
+				editing_tell ( made, one->paint );
 
 			gpu::commands_submit ( on, list );
 
@@ -2351,6 +2376,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	gpu::wait_idle ( on );
 	graphics::packs_stop ( packs );
 	graphics::priming_stop ( priming );
+	outposts_stop ( posts, on );
 	graphics::canvas_stop ( paint );
 	editing_hdr_stop ( on, hdr );
 

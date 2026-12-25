@@ -1227,6 +1227,7 @@ SOURCES = \
 	src/program/filming/filming.cpp \
 	src/program/hailing/hailing.cpp \
 	src/program/measure/measure.cpp \
+	src/program/outposts/outposts.cpp \
 	src/program/page/page.cpp \
 	src/program/paging/paging.cpp \
 	src/program/preferring/preferring.cpp \
@@ -1770,6 +1771,7 @@ SOURCES = \
 	src/tests/osc_tests/osc_tests.cpp \
 	src/tests/outfits_tests/outfits_tests.cpp \
 	src/tests/outlining_tests/outlining_tests.cpp \
+	src/tests/outposts_tests/outposts_tests.cpp \
 	src/tests/outputs_tests/outputs_tests.cpp \
 	src/tests/outside_tests/outside_tests.cpp \
 	src/tests/paces_tests/paces_tests.cpp \
@@ -3637,6 +3639,7 @@ HEADERS = \
 	src/program/gathered/gathered.h \
 	src/program/hailing/hailing.h \
 	src/program/measure/measure.h \
+	src/program/outposts/outposts.h \
 	src/program/page/page.h \
 	src/program/paging/paging.h \
 	src/program/preferring/preferring.h \
@@ -4196,6 +4199,7 @@ HEADERS = \
 	src/tests/osc_tests/osc_tests.h \
 	src/tests/outfits_tests/outfits_tests.h \
 	src/tests/outlining_tests/outlining_tests.h \
+	src/tests/outposts_tests/outposts_tests.h \
 	src/tests/outputs_tests/outputs_tests.h \
 	src/tests/outside_tests/outside_tests.h \
 	src/tests/paces_tests/paces_tests.h \

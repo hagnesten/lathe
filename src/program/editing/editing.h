@@ -13,6 +13,7 @@
 #include "code/live/watch/watch.h"
 #include "os/window/window/window.h"
 #include "program/feeding/feeding.h"
+#include "program/outposts/outposts.h"
 
 #define EDITING_WIDTH 1600
 #define EDITING_HEIGHT 900
@@ -205,7 +206,7 @@ namespace program {
 
 	void editing_swap ( doing_state& state, workshop::shell& made, code::live_watch& watch );
 
-	void editing_assets ( doing_state& state, workshop::shell& made, graphics::canvas& paint, os::folder_watch& watch, stock::text& root );
+	void editing_assets ( doing_state& state, workshop::shell& made, graphics::canvas& paint, outposts& posts, os::folder_watch& watch, stock::text& root );
 
 	bool editing_clipboard_read ( void* given, stock::text& out );
 

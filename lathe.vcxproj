@@ -3530,6 +3530,9 @@
     <ClCompile Include="src\program\measure\measure.cpp">
       <lathe_part>src/program/building/building.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\program\outposts\outposts.cpp">
+      <lathe_part>src/program/building/building.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\program\page\page.cpp">
       <lathe_part>src/program/building/building.cpp</lathe_part>
     </ClCompile>
@@ -5157,6 +5160,9 @@
       <lathe_part>src/tests/mp3_tools/mp3_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\outlining_tests\outlining_tests.cpp">
+      <lathe_part>src/tests/mp3_tools/mp3_tools.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\tests\outposts_tests\outposts_tests.cpp">
       <lathe_part>src/tests/mp3_tools/mp3_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\outputs_tests\outputs_tests.cpp">
@@ -8240,6 +8246,7 @@
     <ClInclude Include="src\program\gathered\gathered.h" />
     <ClInclude Include="src\program\hailing\hailing.h" />
     <ClInclude Include="src\program\measure\measure.h" />
+    <ClInclude Include="src\program\outposts\outposts.h" />
     <ClInclude Include="src\program\page\page.h" />
     <ClInclude Include="src\program\paging\paging.h" />
     <ClInclude Include="src\program\preferring\preferring.h" />
@@ -8799,6 +8806,7 @@
     <ClInclude Include="src\tests\osc_tests\osc_tests.h" />
     <ClInclude Include="src\tests\outfits_tests\outfits_tests.h" />
     <ClInclude Include="src\tests\outlining_tests\outlining_tests.h" />
+    <ClInclude Include="src\tests\outposts_tests\outposts_tests.h" />
     <ClInclude Include="src\tests\outputs_tests\outputs_tests.h" />
     <ClInclude Include="src\tests\outside_tests\outside_tests.h" />
     <ClInclude Include="src\tests\paces_tests\paces_tests.h" />
