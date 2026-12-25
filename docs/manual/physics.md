@@ -258,6 +258,7 @@ A `cloth_3d` turns its entity into cloth: a flat sheet, or a model cut from the 
 | `rate` | 480 | how many times a second it is solved |
 | `layer`, `collide` | 0, on | what it touches |
 | `folds` | off | keeps its own layers apart, for cloth that falls on itself |
+| `steps` | none | what is done to [its parts](#parts-of-cloth-and-soft-bodies) |
 
 A `soft_pin_3d` holds cloth with an entity of its own: a hook, a hand, or the bone of a character for a cape. It takes every point within its `radius` when it appears, and always the nearest one, and carries them along from then on. It holds what `held` names, or the nearest cloth above it in the hierarchy. Destroying the pin lets go.
 
@@ -294,10 +295,45 @@ A `soft_body_3d` turns its entity into something that gives way: jelly, foam, ru
 | `friction` | 0.6 | how it rubs on other bodies |
 | `rate` | 480 | how many times a second it is solved; very stiff bodies need more |
 | `layer`, `collide` | 0, on | what it touches |
+| `steps` | none | what is done to [its parts](#parts-of-cloth-and-soft-bodies) |
 
 [Pins](#cloth) hold a soft body as they hold cloth, [force zones](#force-zones) pull it, and in water it floats as deep as it weighs. Moving its entity, from a script or the editor, moves it whole and keeps its shape and speed. It sleeps when it rests.
 
 Soft bodies meet each other and [cloth](#cloth). Rays and sweeps do not meet them. Each meets rigid bodies at the points of its surface.
+
+## Parts of cloth and soft bodies
+
+![The Soft Steps view under the scene: a banner with four steps, the part of the picked one framed in the scene, and the map of its points](../media/soft-steps.png)
+
+A cape is held at the shoulders, a banner has a heavy hem and a seam that tears, a cushion is firmer at its base. **Window > Soft Steps** (`soft_steps_show`) opens a view with a list of steps for the selected cloth or soft body. Each does one thing to one part of it, one after another.
+
+| Step | Cloth | Soft body | What it does |
+| --- | --- | --- | --- |
+| `hold` | yes | yes | keeps the part at its entity |
+| `free` | yes | yes | lets go of what `hold` or an earlier step holds |
+| `firm` | yes | yes | makes it `amount` times as hard to stretch or squeeze |
+| `bend` | yes | | makes it `amount` times as hard to fold |
+| `weigh` | yes | yes | makes it `amount` times as heavy |
+| `strong` | yes | | makes it `amount` times as hard to tear; below 1 for a seam that parts first. A thread is as strong as its weaker end |
+| `cut` | yes | | takes the part out, leaving a hole |
+| `finer` | from a model | | divides every triangle of the model into four, `amount` times over |
+
+The part is a box in shares of the whole: `from` 0 0.9 0 `to` 1 1 1 is the upper tenth, whatever the size. `facing` takes only what faces a way within 45 degrees, `rim` only the open edges of a cloth, the ones around a hole too. `fade` lets the effect run out over a share of the box beyond the part. `hold`, `free` and `cut` take what is reached at least by half.
+
+Because a part is a share of the box and not a list of points, the steps run again by themselves when the model file changes, when another model is chosen, or when a sheet gets more columns and rows.
+
+The scene view frames the part of the picked step and marks the points it reaches, and the map beside the numbers shows the same from the flattest side, with rings around what is held. When the view is narrow, the list, the numbers and the map are three pages of it, and picking a step opens its numbers. A soft body with a held part stays with its entity instead of moving it: move the entity and the held part goes with it.
+
+| Action | Does |
+| --- | --- |
+| `soft_step_add id= way= from= to= facing= amount= fade= rim=` | Adds a step at the end |
+| `soft_step_change id= index= ...` | Changes one |
+| `soft_step_move id= index= place=` | Puts it before or after others |
+| `soft_step_remove id= index=`, `soft_steps_clear id=` | Takes one away, or all |
+| `soft_steps_read id=` | Gives the steps, how many points each reaches, and the points, held points, faces and kilograms they leave, as JSON |
+| `soft_steps_show index=` | Opens the view |
+
+They are kept as text in the `steps` field of `cloth_3d` and `soft_body_3d`, so a script can set them too: `hold from=0,1,0; weigh amount=3 to=1,0.1,1`. A cloth or soft body whose steps change starts anew where its entity is.
 
 ## Hair
 
