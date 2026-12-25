@@ -42,6 +42,8 @@ namespace tests {
 
 	void cels_show_cells_looks_and_pivots ( check& report );
 
+	void cels_clips_fade_into_each_other ( check& report );
+
 	void cels_carry_what_is_pegged ( check& report );
 
 	void cels_actions_edit_the_file ( check& report );

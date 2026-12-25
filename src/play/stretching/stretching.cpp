@@ -1,4 +1,5 @@
 #include "play/stretching/stretching.h"
+#include "play/cels/playing/playing.h"
 #include "world/cells/cells.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
@@ -12,6 +13,20 @@ void play::stretching_pictures ( const world::world& in, const drawing_item& ite
 		return;
 
 	if ( !world::cells_read ( in, item.one, in.types.stretch_2d, stretch ) ) {
+
+		code::module_picture old = whole;
+		lathe::sprite_2d shown;
+		float under = 0.0f;
+		float over = 1.0f;
+
+		if ( cel_leaving ( in, item.one, shown, old.window, under, over ) ) {
+
+			drawing_lay ( item, view, &shown.size.x, &shown.pivot.x, old );
+			old.color [ 3 ] *= under;
+			whole.color [ 3 ] *= over;
+			out.push ( old );
+
+		}
 
 		out.push ( whole );
 

@@ -28,20 +28,30 @@ void play::cel_tick ( world::world& in, float step ) {
 			const cel_file* file = cel_find ( world::cells_text ( in, held.sheet ) );
 			const cel_clip* clip = file ? cel_clip_of ( file->made, held.clip, world::cells_text ( in, held.first ) ) : nullptr;
 
+			bool fades = held.blend > 0.0f;
+			bool plays = clip && held.playing && held.speed > 0.0f && step > 0.0f;
+
 			passed.clear ( );
 
-			if ( clip && held.playing && held.speed > 0.0f && step > 0.0f ) {
+			if ( fades )
+				cel_fade ( file ? cel_clip_of ( file->made, held.leaving, world::cells_text ( in, held.first ) ) : nullptr, held, step );
+
+			if ( plays ) {
 
 				held.time = cel_advance ( *clip, held.time, step * held.speed, passed );
 
 				if ( !passed.empty ( ) && passed.back ( ).ended )
 					held.playing = false;
 
-				world::cells_write ( in, one, in.types.cels_2d, held );
-
 			}
 
+			if ( plays || fades )
+				world::cells_write ( in, one, in.types.cels_2d, held );
+
 			cel_show ( in, one );
+
+			if ( fades && world::world_has ( in, one, in.types.sprite_2d ) )
+				world::world_write ( in, one, in.types.sprite_2d );
 
 			for ( const cel_moment& moment : passed ) {
 
@@ -172,19 +182,24 @@ bool play::cel_show ( world::world& in, world::entity one ) {
 
 void play::cel_dress ( world::world& in, const cel_sheet& from, const cel_clip* clip, const cel_look* look, float time, lathe::sprite_2d& shown ) {
 
-	int32_t frame = clip ? clip->steps [ clip->path [ cel_place ( *clip, time ) ] ].frame : stock::min ( static_cast < int32_t > ( shown.frame ), cel_frame_count ( from ) - 1 );
-	bool cut = !from.cells.empty ( );
-
-	shown.frame = static_cast < uint32_t > ( stock::max ( frame, 0 ) );
-	shown.columns = static_cast < uint32_t > ( from.columns );
-	shown.rows = static_cast < uint32_t > ( from.rows );
-
 	if ( look ) {
 
 		cel_text_set ( in, shown.picture, look->picture );
 		cel_text_set ( in, shown.normals, look->normals );
 
 	}
+
+	cel_fit ( from, clip ? clip->steps [ clip->path [ cel_place ( *clip, time ) ] ].frame : stock::min ( static_cast < int32_t > ( shown.frame ), cel_frame_count ( from ) - 1 ), shown );
+
+}
+
+void play::cel_fit ( const cel_sheet& from, int32_t frame, lathe::sprite_2d& shown ) {
+
+	bool cut = !from.cells.empty ( );
+
+	shown.frame = static_cast < uint32_t > ( stock::max ( frame, 0 ) );
+	shown.columns = static_cast < uint32_t > ( from.columns );
+	shown.rows = static_cast < uint32_t > ( from.rows );
 
 	if ( from.pixels > 0.0f && from.width > 0 )
 		shown.size = { static_cast < float > ( cut ? from.cells [ static_cast < int32_t > ( shown.frame ) ].width : from.width / from.columns ) / from.pixels, static_cast < float > ( cut ? from.cells [ static_cast < int32_t > ( shown.frame ) ].height : from.height / from.rows ) / from.pixels };
@@ -250,15 +265,79 @@ bool play::cel_window ( const world::world& in, world::entity one, float* window
 
 	const cel_file* file = cel_find ( world::cells_text ( in, held.sheet ) );
 
-	if ( !file || shown.frame >= static_cast < uint32_t > ( file->made.cells.count ( ) ) )
+	return file && cel_cut ( file->made, shown.frame, window );
+
+}
+
+bool play::cel_cut ( const cel_sheet& from, uint32_t frame, float* window ) {
+
+	if ( frame >= static_cast < uint32_t > ( from.cells.count ( ) ) )
 		return false;
 
-	const cel_cell& cell = file->made.cells [ static_cast < int32_t > ( shown.frame ) ];
+	const cel_cell& cell = from.cells [ static_cast < int32_t > ( frame ) ];
 
-	window [ 0 ] = static_cast < float > ( cell.x ) / static_cast < float > ( file->made.width );
-	window [ 1 ] = static_cast < float > ( cell.y ) / static_cast < float > ( file->made.height );
-	window [ 2 ] = static_cast < float > ( cell.width ) / static_cast < float > ( file->made.width );
-	window [ 3 ] = static_cast < float > ( cell.height ) / static_cast < float > ( file->made.height );
+	window [ 0 ] = static_cast < float > ( cell.x ) / static_cast < float > ( from.width );
+	window [ 1 ] = static_cast < float > ( cell.y ) / static_cast < float > ( from.height );
+	window [ 2 ] = static_cast < float > ( cell.width ) / static_cast < float > ( from.width );
+	window [ 3 ] = static_cast < float > ( cell.height ) / static_cast < float > ( from.height );
+
+	return true;
+
+}
+
+bool play::cel_blending ( const world::world& in, world::entity one ) {
+
+	lathe::cels_2d held;
+
+	return in.types.cels_2d >= 0 && world::cells_read ( in, one, in.types.cels_2d, held ) && held.blend > held.passed;
+
+}
+
+void play::cel_fade ( const cel_clip* old, lathe::cels_2d& held, float step ) {
+
+	stock::list < cel_moment > unsaid;
+
+	held.passed += step;
+
+	if ( !old || !( held.passed < held.blend ) ) {
+
+		held.leaving = 0;
+		held.left = 0.0f;
+		held.blend = 0.0f;
+		held.passed = 0.0f;
+
+		return;
+
+	}
+
+	if ( held.speed > 0.0f && step > 0.0f )
+		held.left = cel_advance ( *old, held.left, step * held.speed, unsaid );
+
+}
+
+bool play::cel_leaving ( const world::world& in, world::entity one, lathe::sprite_2d& shown, float* window, float& under, float& over ) {
+
+	lathe::cels_2d held;
+
+	if ( !cel_blending ( in, one ) || !world::cells_read ( in, one, in.types.cels_2d, held ) || !world::cells_read ( in, one, in.types.sprite_2d, shown ) )
+		return false;
+
+	const cel_file* file = cel_find ( world::cells_text ( in, held.sheet ) );
+	const cel_clip* old = file && file->problem.empty ( ) ? cel_clip_of ( file->made, held.leaving, world::cells_text ( in, held.first ) ) : nullptr;
+
+	if ( !old )
+		return false;
+
+	float part = held.passed / held.blend;
+
+	cel_fit ( file->made, old->steps [ old->path [ cel_place ( *old, held.left ) ] ].frame, shown );
+	window [ 0 ] = static_cast < float > ( shown.frame % shown.columns ) / static_cast < float > ( shown.columns );
+	window [ 1 ] = static_cast < float > ( shown.frame / shown.columns ) / static_cast < float > ( shown.rows );
+	window [ 2 ] = 1.0f / static_cast < float > ( shown.columns );
+	window [ 3 ] = 1.0f / static_cast < float > ( shown.rows );
+	cel_cut ( file->made, shown.frame, window );
+	under = stock::min ( 2.0f - part * 2.0f, 1.0f );
+	over = stock::min ( part * 2.0f, 1.0f );
 
 	return true;
 

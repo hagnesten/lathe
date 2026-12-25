@@ -657,7 +657,6 @@ void play::drawing_snap ( const drawing_frame& view, float* center, const float*
 bool play::drawing_picture ( const world::world& in, const drawing_item& item, const drawing_frame& view, code::module_picture& out ) {
 
 	const uint8_t* cell = world::world_read ( in, item.one, in.types.sprite_2d );
-	float scale = view.scale;
 	world::store_handle handle;
 	float size [ 2 ] = { 1.0f, 1.0f };
 	float pivot [ 2 ] = { 0.5f, 0.5f };
@@ -697,6 +696,16 @@ bool play::drawing_picture ( const world::world& in, const drawing_item& item, c
 	out.window [ 2 ] = 1.0f / static_cast < float > ( columns );
 	out.window [ 3 ] = 1.0f / static_cast < float > ( rows );
 	cel_window ( in, item.one, out.window );
+	drawing_lay ( item, view, size, pivot, out );
+
+	return true;
+
+}
+
+void play::drawing_lay ( const drawing_item& item, const drawing_frame& view, const float* size, const float* pivot, code::module_picture& out ) {
+
+	float scale = view.scale;
+
 	out.size [ 0 ] = stock::abs ( item.placed.scale.x * size [ 0 ] ) * scale;
 	out.size [ 1 ] = stock::abs ( item.placed.scale.y * size [ 1 ] ) * scale;
 	out.angle = -drawing_turn ( item.placed.rotation );
@@ -711,8 +720,6 @@ bool play::drawing_picture ( const world::world& in, const drawing_item& item, c
 
 	if ( out.angle == 0.0f )
 		drawing_snap ( view, out.center, out.size );
-
-	return true;
 
 }
 

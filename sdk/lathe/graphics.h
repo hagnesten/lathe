@@ -752,19 +752,27 @@ namespace lathe {
 		float speed = 1.0f;
 		bool playing = true;
 		bool spare [ 7 ] = { };
+		uint32_t leaving = 0;
+		float left = 0.0f;
+		float blend = 0.0f;
+		float passed = 0.0f;
 
-		void play ( const char* name ) {
+		void play ( const char* name, float over = 0.0f ) {
 
+			leaving = clip;
+			left = time;
+			blend = over;
+			passed = 0.0f;
 			clip = event_key ( name );
 			time = 0.0f;
 			playing = true;
 
 		}
 
-		void keep ( const char* name ) {
+		void keep ( const char* name, float over = 0.0f ) {
 
 			if ( clip != event_key ( name ) )
-				play ( name );
+				play ( name, over );
 
 		}
 

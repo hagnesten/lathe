@@ -138,7 +138,11 @@ namespace world {
 		ROWS_FIELD ( lathe::cels_2d, time, .tip = "Seconds into the clip" ),
 		ROWS_FIELD ( lathe::cels_2d, speed, .tip = "How fast it plays; 2 is twice as fast, 0 stands still" ),
 		ROWS_FIELD ( lathe::cels_2d, playing ),
-		ROWS_FIELD ( lathe::cels_2d, spare, .spare = true )
+		ROWS_FIELD ( lathe::cels_2d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::cels_2d, leaving, .tip = "Kept by the engine: the clip that fades out" ),
+		ROWS_FIELD ( lathe::cels_2d, left, .tip = "Kept by the engine: seconds into the clip that fades out" ),
+		ROWS_FIELD ( lathe::cels_2d, blend, .tip = "Kept by the engine: seconds the fade from one clip to the next takes" ),
+		ROWS_FIELD ( lathe::cels_2d, passed, .tip = "Kept by the engine: seconds of the fade that are over" )
 
 	};
 

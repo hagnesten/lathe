@@ -209,6 +209,8 @@ namespace play {
 
 	bool drawing_picture ( const world::world& in, const drawing_item& item, const drawing_frame& view, code::module_picture& out );
 
+	void drawing_lay ( const drawing_item& item, const drawing_frame& view, const float* size, const float* pivot, code::module_picture& out );
+
 	bool drawing_skin ( const world::world& in, world::entity one, const drawing_frame& view, stock::list < float >& points, stock::list < float >& corners, code::module_mesh& out );
 
 	int32_t drawing_rank ( const drawing_item& item );

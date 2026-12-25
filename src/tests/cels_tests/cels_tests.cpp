@@ -1,4 +1,6 @@
 #include "tests/cels_tests/cels_tests.h"
+#include "play/lineup/lineup.h"
+#include "play/stretching/stretching.h"
 #include "tests/drawing_tests/drawing_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/silhouette_tests/silhouette_tests.h"
@@ -271,6 +273,69 @@ void tests::cels_show_cells_looks_and_pivots ( check& report ) {
 
 }
 
+void tests::cels_clips_fade_into_each_other ( check& report ) {
+
+	cels_bench bench;
+	play::drawing_frame view;
+	play::lineup_state kept;
+	stock::list < code::module_picture > pieces;
+
+	if ( !cels_bench_start ( report, bench, "lathe cels 1\nsheet 4 2\nclip \"walk\" rate 10 loop\nstep 0\nstep 1 event \"foot\"\nstep 2\nclip \"hit\" rate 1 loop\nsteps 4 5\n" ) )
+		return;
+
+	view.scale = 10.0f;
+	view.width = 100.0f;
+	view.height = 100.0f;
+	cels_run ( bench, 0.05f, nullptr );
+	play::lineup_update ( kept, bench.game, view );
+	report.expect ( kept.spans.count ( ) == 1 && kept.spans [ 0 ].way == play::lineup_way::SPRITES, "one clip is a plain sprite" );
+
+	lathe::cels_2d held = cels_now ( bench );
+
+	held.play ( "hit", 0.4f );
+	world::cells_write ( bench.game, bench.one, bench.game.types.cels_2d, held );
+	bench.game.tick++;
+	cels_run ( bench, 0.1f, nullptr );
+
+	int32_t told = 0;
+
+	world::events_read ( bench.game, bench.game.types.cels_event_2d, told );
+	play::stretching_pictures ( bench.game, play::drawing_item_of ( bench.game, bench.one ), view, pieces );
+	play::lineup_update ( kept, bench.game, view );
+
+	if ( !report.expect ( pieces.count ( ) == 2, "a fade draws both clips" ) )
+		return;
+
+	report.expect ( drawing_near ( pieces [ 0 ].window [ 0 ], 0.25f ) && pieces [ 0 ].window [ 1 ] == 0.0f && pieces [ 1 ].window [ 0 ] == 0.0f && drawing_near ( pieces [ 1 ].window [ 1 ], 0.5f ), "the old one below goes on playing, the new one is over it" );
+	report.expect ( drawing_near ( pieces [ 0 ].color [ 3 ], 1.0f ) && drawing_near ( pieces [ 1 ].color [ 3 ], 0.5f ), "a quarter through, the old one is whole and the new one half there" );
+	report.expect ( told == 0, "the clip that leaves sends no events" );
+	report.expect ( kept.spans.count ( ) == 1 && kept.spans [ 0 ].way == play::lineup_way::STRETCHED, "and the two are drawn apart from plain sprites" );
+
+	bench.game.tick++;
+	cels_run ( bench, 0.2f, nullptr );
+	pieces.clear ( );
+	play::stretching_pictures ( bench.game, play::drawing_item_of ( bench.game, bench.one ), view, pieces );
+	report.expect ( pieces.count ( ) == 2 && drawing_near ( pieces [ 0 ].color [ 3 ], 0.5f ) && drawing_near ( pieces [ 1 ].color [ 3 ], 1.0f ), "three quarters through it is the other way around, so what both cover is never seen through" );
+
+	bench.game.tick++;
+	cels_run ( bench, 0.2f, nullptr );
+	pieces.clear ( );
+	play::stretching_pictures ( bench.game, play::drawing_item_of ( bench.game, bench.one ), view, pieces );
+	play::lineup_update ( kept, bench.game, view );
+	held = cels_now ( bench );
+	report.expect ( pieces.count ( ) == 1 && held.blend == 0.0f && held.is ( "hit" ) && drawing_near ( held.time, 0.5f ), "then only the new clip is left, as far along as if nothing had faded" );
+	report.expect ( kept.spans.count ( ) == 1 && kept.spans [ 0 ].way == play::lineup_way::SPRITES, "and it is a plain sprite again" );
+
+	held.keep ( "hit", 0.4f );
+	report.expect ( held.blend == 0.0f, "keeping the clip that plays starts no fade" );
+	held.play ( "walk" );
+	world::cells_write ( bench.game, bench.one, bench.game.types.cels_2d, held );
+	pieces.clear ( );
+	play::stretching_pictures ( bench.game, play::drawing_item_of ( bench.game, bench.one ), view, pieces );
+	report.same ( pieces.count ( ), 1, "and without a time a clip still starts at once" );
+
+}
+
 void tests::cels_carry_what_is_pegged ( check& report ) {
 
 	cels_bench bench;
@@ -509,6 +574,7 @@ void tests::cels_tests ( suite& into ) {
 	into.add ( "cels_say_what_is_wrong", cels_say_what_is_wrong );
 	into.add ( "cels_play_holds_ways_and_events", cels_play_holds_ways_and_events );
 	into.add ( "cels_show_cells_looks_and_pivots", cels_show_cells_looks_and_pivots );
+	into.add ( "cels_clips_fade_into_each_other", cels_clips_fade_into_each_other );
 	into.add ( "cels_carry_what_is_pegged", cels_carry_what_is_pegged );
 	into.add ( "cels_actions_edit_the_file", cels_actions_edit_the_file );
 	into.add ( "cels_view_picks_points_by_name", cels_view_picks_points_by_name );

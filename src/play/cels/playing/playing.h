@@ -35,7 +35,17 @@ namespace play {
 
 	void cel_text_set ( world::world& in, lathe::text& into, const stock::text& letters );
 
+	void cel_fit ( const cel_sheet& from, int32_t frame, lathe::sprite_2d& shown );
+
 	bool cel_window ( const world::world& in, world::entity one, float* window );
+
+	bool cel_cut ( const cel_sheet& from, uint32_t frame, float* window );
+
+	bool cel_blending ( const world::world& in, world::entity one );
+
+	void cel_fade ( const cel_clip* old, lathe::cels_2d& held, float step );
+
+	bool cel_leaving ( const world::world& in, world::entity one, lathe::sprite_2d& shown, float* window, float& under, float& over );
 
 	void cel_pegs ( world::world& in );
 

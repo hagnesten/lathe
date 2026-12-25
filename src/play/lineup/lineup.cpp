@@ -1,4 +1,5 @@
 #include "play/lineup/lineup.h"
+#include "play/cels/playing/playing.h"
 #include "play/framing/framing.h"
 #include "world/cells/cells.h"
 #include "animation/skins/skins.h"
@@ -275,7 +276,7 @@ bool play::lineup_picture ( lineup_state& state, const world::world& in, lineup_
 	item.name = lineup_name ( state, picture.path, item.name );
 	item.crisp = picture.crisp;
 	item.bent = animation::skins_is ( in, item.drawn.one );
-	item.stretched = !item.bent && world::world_has ( in, item.drawn.one, in.types.stretch_2d );
+	item.stretched = !item.bent && ( world::world_has ( in, item.drawn.one, in.types.stretch_2d ) || cel_blending ( in, item.drawn.one ) );
 	item.normals = picture.normals != nullptr;
 
 	for ( int32_t i = 0; i < 2; i++ ) {
