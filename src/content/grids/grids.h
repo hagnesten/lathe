@@ -13,6 +13,7 @@
 #define GRIDS_CELLS_MOST 16000000
 #define GRIDS_DEPTH_MOST 16
 #define GRIDS_KEY "key"
+#define GRIDS_FILE "."
 
 namespace content {
 
@@ -80,6 +81,8 @@ namespace content {
 	bool grids_read_lines ( const char* letters, int32_t size, char separator, grid_filler& filler );
 
 	bool grids_read_json ( const char* letters, int32_t size, grid_filler& filler );
+
+	bool grids_read_object ( const stock::text& key, const uint8_t* bytes, int32_t size, grid_filler& filler );
 
 	bool grids_read_member ( const stock::json_document& document, int32_t node, const stock::text& name, int32_t depth, grid_row& row, grid_filler& filler );
 

@@ -172,8 +172,10 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					stock::text path = attribute.arguments.count ( ) == 1 ? attribute.arguments [ 0 ].name : stock::text ( );
 
-					if ( content::grids_format ( path ) == content::grid_format::NONE || path.find ( "\"" ) >= 0 || path.find ( "\\" ) >= 0 || path.find ( ".." ) >= 0 || path.find ( ":" ) >= 0 || path.starts ( "/" ) )
-						fail ( one.file, attribute.line, attribute.column, "lathe::row takes the table's path from the game's folder, a .csv, .tsv, .json or .xml file, as in lathe::row ( \"data/weapons.csv\" )", nullptr, nullptr );
+					bool known = path.ends ( "/" ) || content::grids_format ( path ) != content::grid_format::NONE;
+
+					if ( !known || path.find ( "\"" ) >= 0 || path.find ( "\\" ) >= 0 || path.find ( ".." ) >= 0 || path.find ( ":" ) >= 0 || path.starts ( "/" ) )
+						fail ( one.file, attribute.line, attribute.column, "lathe::row takes the table's path from the game's folder, a .csv, .tsv, .json or .xml file, as in lathe::row ( \"data/weapons.csv\" ), or a folder with a file for each object, as in lathe::row ( \"data/weapons/\" )", nullptr, nullptr );
 
 					made.rows = path;
 

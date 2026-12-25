@@ -228,6 +228,43 @@ bool content::grids_read_json ( const char* letters, int32_t size, grid_filler& 
 
 }
 
+bool content::grids_read_object ( const stock::text& key, const uint8_t* bytes, int32_t size, grid_filler& filler ) {
+
+	stock::json_document read;
+	stock::json_options options;
+	grid_row row;
+
+	options.comments = true;
+	options.trailing_commas = true;
+	row.line = 1;
+
+	if ( !stock::json_read ( reinterpret_cast < const char* > ( bytes ), size, read, options ) ) {
+
+		filler.problem = stock::writer ( ).add ( "line " ).number ( read.line ).add ( ": " ).add ( read.problem ).take ( );
+
+		return false;
+
+	}
+
+	if ( stock::json_kind_of ( read, 0 ) != stock::json_kind::OBJECT ) {
+
+		filler.problem = stock::text ( "a file in a folder of objects holds one object, with its values between { and }" );
+
+		return false;
+
+	}
+
+	if ( !grids_put ( filler, row, stock::text ( GRIDS_FILE ), key, grid_kind::TEXT ) )
+		return false;
+
+	for ( int32_t member = stock::json_at ( read, 0 )->first; member != JSON_NO_NODE; member = stock::json_at ( read, member )->next )
+		if ( !grids_read_member ( read, member, stock::text ( stock::json_key_of ( read, member ) ), 1, row, filler ) )
+			return false;
+
+	return grids_push ( filler, row );
+
+}
+
 bool content::grids_read_member ( const stock::json_document& document, int32_t node, const stock::text& name, int32_t depth, grid_row& row, grid_filler& filler ) {
 
 	const stock::json_node& one = *stock::json_at ( document, node );

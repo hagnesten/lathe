@@ -251,6 +251,103 @@ void tests::enrolling_shares_rows_between_worlds ( check& report ) {
 
 }
 
+stock::text tests::enrolling_said ( const stock::list < play::enroll_note >& notes ) {
+
+	stock::writer out;
+
+	for ( const play::enroll_note& one : notes )
+		out.add ( one.failed ? "failed " : "note " ).add ( one.path ).add ( ": " ).add ( one.words ).letter ( '\n' );
+
+	return out.take ( );
+
+}
+
+void tests::objects_are_read_from_a_folder ( check& report ) {
+
+	world::world in;
+	stock::list < play::enroll_note > notes;
+	stock::text root;
+	stock::text why;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-objects", root ) == os::file_error::NONE && enrolling_type ( in, why ), why.get ( ) ) )
+		return;
+
+	int32_t type = world::types_find ( in.types, "test::weapon" );
+
+	in.types.types [ type ].roster = stock::text ( "data/weapons/" );
+	report.expect ( play::enrolling_load ( in, root, stock::text ( ), notes ) && notes.empty ( ) && world::rosters_at ( in, type )->count == 0, "a folder that is not there holds no objects" );
+	os::folder_ready ( stock::path_join ( root, "data/weapons/bows" ) );
+	build_write ( root, "data/weapons/sword.json", "{\n\t// heavy\n\t\"title\": \"The blade\",\n\t\"hurt\": 12.5,\n\t\"shots\": [ 1, 2, 3 ],\n\t\"offset\": { \"y\": 2 },\n\t\"element\": \"ice\",\n}\n" );
+	build_write ( root, "data/weapons/bows/long.json", "{ \"rare\": true }" );
+	build_write ( root, "data/weapons/axe.json", "{ }" );
+	build_write ( root, "data/weapons/notes.txt", "not an object" );
+	build_write ( root, "data/weapons.json", "[ ]" );
+
+	bool fine = play::enrolling_load ( in, root, stock::text ( ), notes );
+	const world::roster* rows = world::rosters_at ( in, type );
+
+	if ( report.expect ( fine && notes.empty ( ) && rows && rows->count == 3, enrolling_said ( notes ).get ( ) ) ) {
+
+		const enrolled_weapon* all = reinterpret_cast < const enrolled_weapon* > ( rows->first );
+
+		report.expect ( rows->keys [ 0 ] == "axe" && rows->keys [ 1 ] == "bows/long" && rows->keys [ 2 ] == "sword", "each file is an object named by its path, in order of name" );
+		report.expect ( all [ 2 ].damage == 12.5f && all [ 2 ].shots [ 2 ] == 3 && all [ 2 ].offset [ 1 ] == 2.0f && all [ 2 ].element == 1 && stock::equal ( all [ 2 ].title, "The blade" ), "a file gives its values, one of them under a field's earlier name" );
+		report.expect ( all [ 1 ].rare && all [ 1 ].damage == 5.0f && all [ 0 ].damage == 5.0f && stock::equal ( all [ 0 ].title, "no title" ), "and what it leaves out is what the code gives" );
+
+	}
+
+	const world::type_record& record = in.types.types [ type ];
+
+	report.expect ( play::enrolling_reads ( in, stock::text ( "data/weapons/bows/long.json" ) ) && play::enrolling_key ( record, stock::text ( "data/weapons/bows/long.json" ) ) == "bows/long", "a changed file is known as one of the folder's" );
+	report.expect ( !play::enrolling_reads ( in, stock::text ( "data/weapons/notes.txt" ) ) && !play::enrolling_reads ( in, stock::text ( "data/weapons.json" ) ) && !play::enrolling_reads ( in, stock::text ( "data/weapons/.json" ) ), "and others are not" );
+	os::file_remove ( stock::path_join ( root, "data/weapons/sword.json" ) );
+	report.expect ( play::enrolling_load ( in, root, stock::text ( "data/weapons/sword.json" ), notes ) && world::rosters_at ( in, type )->count == 2, "a removed file takes its object along" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::objects_say_what_is_wrong ( check& report ) {
+
+	world::world in;
+	stock::list < play::enroll_note > notes;
+	stock::text root;
+	stock::text why;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-objects", root ) == os::file_error::NONE && enrolling_type ( in, why ), why.get ( ) ) )
+		return;
+
+	int32_t type = world::types_find ( in.types, "test::weapon" );
+
+	in.types.types [ type ].roster = stock::text ( "data/weapons/" );
+	os::folder_ready ( stock::path_join ( root, "data/weapons" ) );
+	build_write ( root, "data/weapons/axe.json", "{ \"damage\": 1 }" );
+	play::enrolling_load ( in, root, stock::text ( ), notes );
+
+	const world::roster* before = world::rosters_at ( in, type );
+
+	const char* wrong [ ] [ 2 ] = {
+		{ "{ \"damage\": \"much\" }", "damage: takes a number, not much" },
+		{ "{ \"level\": 128 }", "level: takes a whole number from -128 to 127, not 128" },
+		{ "{ \"element\": \"earth\" }", "element: takes one of FIRE, ICE, not earth" },
+		{ "[ 1 ]", "a file in a folder of objects holds one object, with its values between { and }" }
+	};
+
+	for ( const auto& one : wrong ) {
+
+		notes.clear ( );
+		build_write ( root, "data/weapons/sword.json", one [ 0 ] );
+
+		bool fine = play::enrolling_load ( in, root, stock::text ( ), notes );
+		stock::text said = enrolling_said ( notes );
+
+		report.expect ( !fine && world::rosters_at ( in, type ) == before && said == stock::writer ( ).add ( "failed data/weapons/sword.json: " ).add ( one [ 1 ] ).letter ( '\n' ).take ( ), said.get ( ) );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::enrolling_reaches_a_shipped_game ( check& report ) {
 
 	code::toolset tools;
@@ -272,7 +369,7 @@ void tests::enrolling_reaches_a_shipped_game ( check& report ) {
 		"namespace game {\n"
 		"enum class element : uint8_t { NONE, FIRE, ICE };\n"
 		"struct [[lathe::row ( \"data/weapons.csv\" )]] weapon { const char* title = \"plain\"; float damage = 3.0f; lathe::vector3 offset; lathe::asset icon; element kind = element::NONE; };\n"
-		"struct [[lathe::row ( \"data/waves.json\" )]] wave { int32_t count = 1; };\n"
+		"struct [[lathe::row ( \"data/waves/\" )]] wave { int32_t count = 1; lathe::asset banner; };\n"
 		"struct [[lathe::component]] arena { float damage = 0.0f; float sum = 0.0f; int32_t rows = 0; int32_t letters = 0; int32_t waves = 0; int32_t missing = 0; lathe::asset icon; };\n"
 		"}\n" );
 	build_write ( module, "game.cpp",
@@ -299,8 +396,10 @@ void tests::enrolling_reaches_a_shipped_game ( check& report ) {
 		"}\n" );
 	build_write ( root, "level.scene", "lathe scene 1\n@7 entity\n@7 game::arena.rows 0\n" );
 	build_write ( root, "data/weapons.csv", "name,title,damage,offset.y,icon,kind\nsword,Blade,10,,,\nlong bow,,4,0.5,bow.png,ice\n" );
-	build_write ( root, "data/waves.json", "{ \"first\": { \"count\": 6 } }" );
+	os::folder_create ( stock::path_join ( root, "data/waves" ) );
+	build_write ( root, "data/waves/first.json", "{ \"count\": 6, \"banner\": \"banner.png\" }" );
 	assets_png ( stock::path_join ( root, "bow.png" ), 4, 4, 90 );
+	assets_png ( stock::path_join ( root, "banner.png" ), 4, 4, 90 );
 	assets_png ( stock::path_join ( root, "spare.png" ), 4, 4, 90 );
 	os::program_path ( asked.program );
 	asked.name = stock::text ( "Arena" );
@@ -337,7 +436,8 @@ void tests::enrolling_reaches_a_shipped_game ( check& report ) {
 			stock::bytes_copy ( counts, cell + 8, 16 );
 			stock::bytes_copy ( &icon, cell + 24, 8 );
 			report.expect ( counts [ 0 ] == 2 && counts [ 3 ] == 1 && reals [ 0 ] == 4.5f && reals [ 1 ] == 14.0f, "game code reads every row and finds one by its key" );
-			report.expect ( counts [ 1 ] == 10 && counts [ 2 ] == 6, "with its words, and rows out of a second table" );
+			report.expect ( counts [ 1 ] == 10 && counts [ 2 ] == 6, "with its words, and an object out of a folder" );
+			report.expect ( content::mounting_exists ( stock::path_join ( beside, "banner.png" ) ), "a file only an object names ships too" );
 			report.expect ( icon != 0 && stock::text ( world::assets_path ( *played.play.in, icon ) ) == "bow.png", "and a file a row names" );
 			report.expect ( content::mounting_exists ( stock::path_join ( beside, "bow.png" ) ) && !content::mounting_exists ( stock::path_join ( beside, "spare.png" ) ), "which ships because the table names it" );
 
@@ -355,6 +455,8 @@ void tests::enrolling_tests ( suite& into ) {
 	into.add ( "enrolling_fills_curves", enrolling_fills_curves );
 	into.add ( "enrolling_says_what_is_wrong_and_keeps_the_rows", enrolling_says_what_is_wrong_and_keeps_the_rows );
 	into.add ( "enrolling_shares_rows_between_worlds", enrolling_shares_rows_between_worlds );
+	into.add ( "objects_are_read_from_a_folder", objects_are_read_from_a_folder );
+	into.add ( "objects_say_what_is_wrong", objects_say_what_is_wrong );
 	into.add ( "enrolling_reaches_a_shipped_game", enrolling_reaches_a_shipped_game );
 
 }

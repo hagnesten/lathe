@@ -436,6 +436,24 @@ void content::links_use ( asset_links& links, int32_t user, int32_t used ) {
 
 }
 
+void content::links_use_folder ( asset_links& links, int32_t user, const stock::text& words ) {
+
+	if ( words.size ( ) < 2 || !words.ends ( "/" ) || words.starts ( "/" ) || words.find ( ".." ) >= 0 || words.find ( ":" ) >= 0 )
+		return;
+
+	stock::text folder = links_key ( stock::writer ( ).add ( links.root ).letter ( '/' ).add ( words ).take ( ) );
+
+	for ( int32_t i = 0; i < links.files.count ( ); i++ ) {
+
+		stock::text path = links_key ( links.files [ i ].path );
+
+		if ( path.starts ( folder.get ( ) ) && path.ends ( ".json" ) )
+			links_use ( links, user, i );
+
+	}
+
+}
+
 bool content::links_rooted ( const link_file& one ) {
 
 	stock::text ending = stock::path_extension ( one.path );
@@ -487,6 +505,9 @@ void content::links_join ( asset_links& links ) {
 		for ( const link_mention& mention : one.mentions ) {
 
 			int32_t used = links_resolve ( links, one, mention );
+
+			if ( mention.cue )
+				links_use_folder ( links, i, mention.words );
 
 			if ( used >= 0 ) {
 

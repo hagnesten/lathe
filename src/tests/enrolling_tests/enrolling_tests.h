@@ -39,6 +39,12 @@ namespace tests {
 
 	void enrolling_shares_rows_between_worlds ( check& report );
 
+	stock::text enrolling_said ( const stock::list < play::enroll_note >& notes );
+
+	void objects_are_read_from_a_folder ( check& report );
+
+	void objects_say_what_is_wrong ( check& report );
+
 	void enrolling_reaches_a_shipped_game ( check& report );
 
 	void enrolling_tests ( suite& into );

@@ -45,6 +45,22 @@ namespace play {
 
 	bool enrolling_reads ( const world::world& in, const stock::text& path );
 
+	bool enrolling_holds ( const world::type_record& record, const stock::text& path );
+
+	bool enrolling_apart ( const world::type_record& record );
+
+	stock::text enrolling_key ( const world::type_record& record, const stock::text& path );
+
+	stock::text enrolling_file ( const world::type_record& record, const stock::text& key );
+
+	void enrolling_files ( const world::type_record& record, const stock::text& root, stock::list < stock::text >& keys );
+
+	bool enrolling_before ( const stock::text& a, const stock::text& b );
+
+	bool enrolling_table ( const world::type_record& record, const stock::text& root, content::grid& out, stock::list < enroll_note >& notes );
+
+	bool enrolling_folder ( const world::type_record& record, const stock::text& root, content::grid& out, stock::list < enroll_note >& notes );
+
 	world::roster* enrolling_make ( world::world& into, int32_t type, const content::grid& given, stock::list < enroll_note >& notes );
 
 	bool enrolling_column ( const world::type_registry& types, const world::type_record& record, const stock::text& column, int32_t depth, int32_t base, enroll_column& out );

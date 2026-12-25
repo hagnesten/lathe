@@ -1,5 +1,8 @@
 #include "play/enrolling/enrolling.h"
 #include "content/packs/mounting/mounting.h"
+#include "os/files/folders/folders.h"
+#include "stock/containers/sorting/sorting.h"
+#include "stock/containers/table/table.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -15,22 +18,15 @@ bool play::enrolling_load ( world::world& into, const stock::text& root, const s
 	for ( int32_t type = 0; type < into.types.types.count ( ); type++ ) {
 
 		const world::type_record& record = into.types.types [ type ];
-		stock::list < uint8_t > bytes;
+		world::roster* made = nullptr;
 		content::grid read;
-		stock::text why;
-		int64_t size = 0;
 
-		if ( record.role != world::type_role::ROW || ( !only.empty ( ) && !( record.roster == only ) ) )
+		if ( record.role != world::type_role::ROW || ( !only.empty ( ) && !enrolling_holds ( record, only ) ) )
 			continue;
 
-		stock::text path = stock::path_join ( root, record.roster );
-		world::roster* made = nullptr;
+		bool found = enrolling_apart ( record ) ? enrolling_folder ( record, root, read, notes ) : enrolling_table ( record, root, read, notes );
 
-		if ( content::mounting_size ( path, size ) != os::file_error::NONE || size > ENROLLING_FILE_MOST || content::mounting_load ( path, bytes ) != os::file_error::NONE )
-			enrolling_note ( notes, record.roster, stock::writer ( ).add ( "cannot be read; " ).add ( record.name ).add ( " takes its rows from it" ).take ( ), true );
-		else if ( !content::grids_read ( record.roster, bytes.data ( ), bytes.count ( ), read, why ) )
-			enrolling_note ( notes, record.roster, why, true );
-		else
+		if ( found )
 			made = enrolling_make ( into, type, read, notes );
 
 		if ( made )
@@ -47,10 +43,133 @@ bool play::enrolling_load ( world::world& into, const stock::text& root, const s
 bool play::enrolling_reads ( const world::world& in, const stock::text& path ) {
 
 	for ( const world::type_record& record : in.types.types )
-		if ( record.role == world::type_role::ROW && record.roster == path )
+		if ( record.role == world::type_role::ROW && enrolling_holds ( record, path ) )
 			return true;
 
 	return false;
+
+}
+
+bool play::enrolling_holds ( const world::type_record& record, const stock::text& path ) {
+
+	if ( !enrolling_apart ( record ) )
+		return record.roster == path;
+
+	return path.starts ( record.roster.get ( ) ) && path.size ( ) > record.roster.size ( ) + 5 && path.ends ( ".json" );
+
+}
+
+bool play::enrolling_apart ( const world::type_record& record ) {
+
+	return record.roster.ends ( "/" );
+
+}
+
+stock::text play::enrolling_key ( const world::type_record& record, const stock::text& path ) {
+
+	int32_t from = record.roster.size ( );
+
+	return path.part ( from, path.size ( ) - from - 5 );
+
+}
+
+stock::text play::enrolling_file ( const world::type_record& record, const stock::text& key ) {
+
+	return stock::writer ( ).add ( record.roster ).add ( key ).add ( ".json" ).take ( );
+
+}
+
+void play::enrolling_files ( const world::type_record& record, const stock::text& root, stock::list < stock::text >& keys ) {
+
+	stock::list < content::billet_entry > packed;
+	stock::list < os::folder_entry > loose;
+	stock::group < stock::text > known;
+
+	keys.clear ( );
+	content::mounting_entries ( root, packed );
+
+	for ( const content::billet_entry& one : packed )
+		if ( !one.gone && enrolling_holds ( record, one.path ) && known.add ( one.path ) )
+			keys.push ( enrolling_key ( record, one.path ) );
+
+	os::folder_walk ( stock::path_join ( root, record.roster ), loose );
+
+	for ( const os::folder_entry& one : loose ) {
+
+		stock::text path = stock::writer ( ).add ( record.roster ).add ( one.name ).take ( );
+
+		if ( !one.folder && enrolling_holds ( record, path ) && known.add ( path ) )
+			keys.push ( enrolling_key ( record, path ) );
+
+	}
+
+	stock::sort_in_place ( keys, enrolling_before );
+
+}
+
+bool play::enrolling_before ( const stock::text& a, const stock::text& b ) {
+
+	return a < b;
+
+}
+
+bool play::enrolling_table ( const world::type_record& record, const stock::text& root, content::grid& out, stock::list < enroll_note >& notes ) {
+
+	stock::text path = stock::path_join ( root, record.roster );
+	stock::list < uint8_t > bytes;
+	stock::text why;
+	int64_t size = 0;
+
+	if ( content::mounting_size ( path, size ) != os::file_error::NONE || size > ENROLLING_FILE_MOST || content::mounting_load ( path, bytes ) != os::file_error::NONE ) {
+
+		enrolling_note ( notes, record.roster, stock::writer ( ).add ( "cannot be read; " ).add ( record.name ).add ( " takes its rows from it" ).take ( ), true );
+
+		return false;
+
+	}
+
+	if ( content::grids_read ( record.roster, bytes.data ( ), bytes.count ( ), out, why ) )
+		return true;
+
+	enrolling_note ( notes, record.roster, why, true );
+
+	return false;
+
+}
+
+bool play::enrolling_folder ( const world::type_record& record, const stock::text& root, content::grid& out, stock::list < enroll_note >& notes ) {
+
+	stock::list < stock::text > keys;
+	stock::list < uint8_t > bytes;
+	content::grid_filler filler;
+	bool fine = true;
+
+	out = content::grid ( );
+	out.format = content::grid_format::JSON;
+	filler.into = &out;
+	enrolling_files ( record, root, keys );
+
+	for ( const stock::text& key : keys ) {
+
+		stock::text file = enrolling_file ( record, key );
+		stock::text path = stock::path_join ( root, file );
+		int64_t size = 0;
+
+		if ( content::mounting_size ( path, size ) != os::file_error::NONE || size > ENROLLING_FILE_MOST || content::mounting_load ( path, bytes ) != os::file_error::NONE )
+			filler.problem = stock::text ( "cannot be read" );
+		else if ( content::grids_read_object ( key, bytes.data ( ), bytes.count ( ), filler ) )
+			continue;
+
+		enrolling_note ( notes, file, filler.problem, true );
+		fine = false;
+
+	}
+
+	for ( content::grid_row& row : out.rows )
+		while ( row.cells.count ( ) < out.columns.count ( ) )
+			row.cells.emplace ( );
+
+	return fine;
 
 }
 
@@ -130,8 +249,17 @@ world::roster* play::enrolling_make ( world::world& into, int32_t type, const co
 			if ( enrolling_cell ( into, column, one, cell, why ) )
 				continue;
 
-			enrolling_note ( notes, record.roster, stock::writer ( ).add ( place ).number ( row.line ).add ( ", " ).add ( given.columns [ c ] ).add ( " of " ).add ( row.cells [ 0 ].words ).add ( ": " ).add ( why ).take ( ), true );
 			fine = false;
+
+			if ( enrolling_apart ( record ) ) {
+
+				enrolling_note ( notes, enrolling_file ( record, row.cells [ 0 ].words ), stock::writer ( ).add ( given.columns [ c ] ).add ( ": " ).add ( why ).take ( ), true );
+
+				continue;
+
+			}
+
+			enrolling_note ( notes, record.roster, stock::writer ( ).add ( place ).number ( row.line ).add ( ", " ).add ( given.columns [ c ] ).add ( " of " ).add ( row.cells [ 0 ].words ).add ( ": " ).add ( why ).take ( ), true );
 
 		}
 
