@@ -298,7 +298,7 @@ void workshop::views_ship_report ( shell& made ) {
 		views_ship_row ( made, "ship file", i );
 		gui::icon ( ui, "kind", views_content_glyph ( listing_kind_of ( name, false ) ), SHIP_ICON, gui::tone::TEXT_DIM );
 		gui::grow ( ui, gui::label_name ( ui, name.get ( ) ), 1.0f );
-		gui::size ( ui, gui::label ( ui, stock::writer ( ).bytes ( last.sizes [ i ] ).take ( ).get ( ), gui::tone::TEXT_DIM ), SHIP_SIZE_WIDTH, 0.0f );
+		gui::label ( ui, stock::writer ( ).bytes ( last.sizes [ i ] ).take ( ).get ( ), gui::tone::TEXT_DIM );
 		gui::end ( ui );
 
 	}
@@ -309,7 +309,7 @@ void workshop::views_ship_report ( shell& made ) {
 	views_ship_row ( made, "ship total", 0 );
 	gui::icon ( ui, "all", gui::glyph::FOLDER, SHIP_ICON, gui::tone::TEXT_DIM );
 	gui::grow ( ui, gui::label ( ui, "Total" ), 1.0f );
-	gui::size ( ui, gui::label ( ui, stock::writer ( ).bytes ( last.total ).take ( ).get ( ) ), SHIP_SIZE_WIDTH, 0.0f );
+	gui::label ( ui, stock::writer ( ).bytes ( last.total ).take ( ).get ( ) );
 	gui::end ( ui );
 
 }

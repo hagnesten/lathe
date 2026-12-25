@@ -4,7 +4,6 @@
 #include "workshop/shell/shell.h"
 
 #define SHIP_NAME_WIDTH 104.0f
-#define SHIP_SIZE_WIDTH 100.0f
 #define SHIP_PROBLEMS_SHOWN 8
 #define SHIP_ICON 16.0f
 
