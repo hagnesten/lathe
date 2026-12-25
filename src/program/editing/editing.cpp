@@ -47,6 +47,8 @@
 #include "workshop/inking/inking.h"
 #include "workshop/hub/hub.h"
 #include "workshop/starter/starter.h"
+#include "workshop/enlisting/enlisting.h"
+#include "workshop/kits/kits.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/calling/calling.h"
 #include "workshop/browsing/browsing.h"
@@ -1332,6 +1334,17 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 
 	workshop::shell_say ( made, stock::text ( said.get ( ), said.size ( ) ).get ( ) );
 	code::watch_done ( watch );
+
+	const workshop::starter_kit* player = made.player_wanted.empty ( ) ? nullptr : workshop::kits_find ( made.player_wanted );
+
+	if ( player && made.doc && !made.play.playing && workshop::enlisting_known ( *made.doc, *player ) ) {
+
+		stock::text kind = stock::move ( made.player_wanted );
+
+		made.player_wanted = stock::text ( );
+		workshop::shell_act ( made, workshop::action_line ( "player_place" ).text ( "kind", kind ) );
+
+	}
 
 }
 

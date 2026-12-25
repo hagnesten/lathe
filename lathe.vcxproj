@@ -1502,6 +1502,7 @@
     <ClCompile Include="src\tests\eight_lanes_tests\eight_lanes_tests.cpp" />
     <ClCompile Include="src\tests\enclosing_tests\enclosing_tests.cpp" />
     <ClCompile Include="src\tests\encoding_tests\encoding_tests.cpp" />
+    <ClCompile Include="src\tests\enlisting_tests\enlisting_tests.cpp" />
     <ClCompile Include="src\tests\enrolling_tests\enrolling_tests.cpp" />
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp" />
     <ClCompile Include="src\tests\evenness_tests\evenness_tests.cpp" />
@@ -2023,6 +2024,7 @@
     <ClCompile Include="src\workshop\echoing\echoing.cpp" />
     <ClCompile Include="src\workshop\editors\editors.cpp" />
     <ClCompile Include="src\workshop\emblem\emblem.cpp" />
+    <ClCompile Include="src\workshop\enlisting\enlisting.cpp" />
     <ClCompile Include="src\workshop\equipping\equipping.cpp" />
     <ClCompile Include="src\workshop\exporting\exporting.cpp" />
     <ClCompile Include="src\workshop\faces\faces.cpp" />
@@ -3855,6 +3857,7 @@
     <ClInclude Include="src\tests\eight_lanes_tests\eight_lanes_tests.h" />
     <ClInclude Include="src\tests\enclosing_tests\enclosing_tests.h" />
     <ClInclude Include="src\tests\encoding_tests\encoding_tests.h" />
+    <ClInclude Include="src\tests\enlisting_tests\enlisting_tests.h" />
     <ClInclude Include="src\tests\enrolling_tests\enrolling_tests.h" />
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h" />
     <ClInclude Include="src\tests\evenness_tests\evenness_tests.h" />
@@ -4378,6 +4381,7 @@
     <ClInclude Include="src\workshop\echoing\echoing.h" />
     <ClInclude Include="src\workshop\editors\editors.h" />
     <ClInclude Include="src\workshop\emblem\emblem.h" />
+    <ClInclude Include="src\workshop\enlisting\enlisting.h" />
     <ClInclude Include="src\workshop\equipping\equipping.h" />
     <ClInclude Include="src\workshop\exporting\exporting.h" />
     <ClInclude Include="src\workshop\faces\faces.h" />

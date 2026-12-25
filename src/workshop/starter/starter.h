@@ -12,6 +12,8 @@ namespace workshop {
 		const char* title = nullptr;
 		const char* about = nullptr;
 		gui::glyph mark = gui::glyph::GAME;
+		uint64_t members = 0;
+		uint64_t player = 0;
 		const char* scene = nullptr;
 		const char* actions = nullptr;
 		const char* parts = nullptr;

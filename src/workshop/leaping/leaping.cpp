@@ -5,6 +5,8 @@ constinit const workshop::starter_kit workshop::leaping_kit = {
 	.title = "2D platformer",
 	.about = "Run, crouch and jump, higher the longer you hold",
 	.mark = gui::glyph::LAYERS,
+	.members = 1ull << 1 | 1ull << 2 | 1ull << 3,
+	.player = 2,
 	.scene =
 		"lathe scene 1\n"
 		"@1 entity\n"

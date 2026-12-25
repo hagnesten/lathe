@@ -226,6 +226,7 @@ namespace workshop {
 		void* opener_given = nullptr;
 		code_builder build = nullptr;
 		void* build_given = nullptr;
+		stock::text* player_wanted = nullptr;
 		hiding_state* hiding = nullptr;
 		measure_state* measure = nullptr;
 		shelving_state* shelving = nullptr;

@@ -773,6 +773,7 @@ namespace workshop {
 		int32_t hub_kit = 0;
 		bool project_asked = false;
 		bool start_wanted = false;
+		stock::text player_wanted;
 		const fonts::face* code_font = nullptr;
 		stock::text code_clip;
 		bool window_closing = false;

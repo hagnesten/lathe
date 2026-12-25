@@ -5,6 +5,8 @@ constinit const workshop::starter_kit workshop::trailing_kit = {
 	.title = "Third person",
 	.about = "A character with a camera that avoids walls",
 	.mark = gui::glyph::CAMERA,
+	.members = 1ull << 3 | 1ull << 4 | 1ull << 5 | 1ull << 6 | 1ull << 7 | 1ull << 8,
+	.player = 3,
 	.scene =
 		"lathe scene 1\n"
 		"@1 entity\n"

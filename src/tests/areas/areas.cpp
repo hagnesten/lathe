@@ -111,6 +111,7 @@
 #include "tests/eight_lanes_tests/eight_lanes_tests.h"
 #include "tests/enclosing_tests/enclosing_tests.h"
 #include "tests/encoding_tests/encoding_tests.h"
+#include "tests/enlisting_tests/enlisting_tests.h"
 #include "tests/enrolling_tests/enrolling_tests.h"
 #include "tests/evdev_tests/evdev_tests.h"
 #include "tests/evenness_tests/evenness_tests.h"
@@ -685,6 +686,7 @@ void tests::areas_add ( suite& into ) {
 	eight_lanes_tests ( into );
 	enclosing_tests ( into );
 	encoding_tests ( into );
+	enlisting_tests ( into );
 	enrolling_tests ( into );
 	evdev_tests ( into );
 	evenness_tests ( into );

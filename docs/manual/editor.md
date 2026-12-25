@@ -803,6 +803,16 @@ WASD, the arrow keys and the left stick move. Space or the pad's south button ju
 
 `lathe new games Kite first_person` makes one without the editor. With no starter named it makes the top-down one.
 
+#### A player for a project you already have
+
+**Entity > Player** (`player_add kind=first_person`) adds the player of a starter to the open scene: `first_person`, `third_person`, `platformer` or `top_down`. It brings
+
+- its code, in a folder and namespace of its own in the game's module, such as `module/first_person`, with systems named after it, such as `first_person_walk`,
+- the actions the project does not have yet, on free button numbers. An action with the same name is used as it is, and one that means something else is named and nothing is changed,
+- the player and its camera, selected, once the code is built. The camera has `shot.rank` 1, so it is shown before a camera without a rank.
+
+The code is the project's to change, and adding the same player again uses it as it stands. The player is one undo step, and its code and controls are the steps before it.
+
 ### The File menu
 
 | Entry | Does |

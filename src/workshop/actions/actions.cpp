@@ -40,6 +40,7 @@
 #include "workshop/finding/finding.h"
 #include "workshop/opening/opening.h"
 #include "workshop/keying/keying.h"
+#include "workshop/enlisting/enlisting.h"
 #include "workshop/equipping/equipping.h"
 #include "workshop/makers/makers.h"
 #include "workshop/making/making.h"
@@ -977,6 +978,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	filming_register ( registry );
 	making_register ( registry );
 	placeholding_register ( registry );
+	enlisting_register ( registry );
 	equipping_register ( registry );
 	splitting_register ( registry );
 	fronting_register ( registry );

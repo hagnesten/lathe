@@ -5074,6 +5074,9 @@
     <Filter Include="src\tests\encoding_tests">
       <UniqueIdentifier>{979812E3-D306-ACF7-0B7F-BA79F47CCA5C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\enlisting_tests">
+      <UniqueIdentifier>{AB72EDF5-EC3F-D460-4B97-2ECC098ADAD2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\enrolling_tests">
       <UniqueIdentifier>{F18D444E-F50F-0E5A-F471-D34CB35F0FAF}</UniqueIdentifier>
     </Filter>
@@ -6657,6 +6660,9 @@
     </Filter>
     <Filter Include="src\workshop\emblem">
       <UniqueIdentifier>{546F8905-1FAA-E622-3ED0-A749A582D033}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\enlisting">
+      <UniqueIdentifier>{9B8BA9D1-CA74-24CE-8527-1BF9F5158D2E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\equipping">
       <UniqueIdentifier>{ACB73E2A-79F5-640D-0965-3FB50DC385B5}</UniqueIdentifier>
@@ -11964,6 +11970,9 @@
     <ClCompile Include="src\tests\encoding_tests\encoding_tests.cpp">
       <Filter>src\tests\encoding_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\enlisting_tests\enlisting_tests.cpp">
+      <Filter>src\tests\enlisting_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\enrolling_tests\enrolling_tests.cpp">
       <Filter>src\tests\enrolling_tests</Filter>
     </ClCompile>
@@ -13526,6 +13535,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\emblem\emblem.cpp">
       <Filter>src\workshop\emblem</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\enlisting\enlisting.cpp">
+      <Filter>src\workshop\enlisting</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\equipping\equipping.cpp">
       <Filter>src\workshop\equipping</Filter>
@@ -19019,6 +19031,9 @@
     <ClInclude Include="src\tests\encoding_tests\encoding_tests.h">
       <Filter>src\tests\encoding_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\enlisting_tests\enlisting_tests.h">
+      <Filter>src\tests\enlisting_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\enrolling_tests\enrolling_tests.h">
       <Filter>src\tests\enrolling_tests</Filter>
     </ClInclude>
@@ -20587,6 +20602,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\emblem\emblem.h">
       <Filter>src\workshop\emblem</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\enlisting\enlisting.h">
+      <Filter>src\workshop\enlisting</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\equipping\equipping.h">
       <Filter>src\workshop\equipping</Filter>

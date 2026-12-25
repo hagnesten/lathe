@@ -145,6 +145,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.references = &made.references.hits;
 	at.references_name = &made.references.name;
 	at.check_off = &made.check_off;
+	at.player_wanted = &made.player_wanted;
 	at.code_editor = &made.code_editor;
 	at.code_paint = &made.code_paint;
 	at.editor_paint = &made.editor_paint;

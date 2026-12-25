@@ -1535,6 +1535,7 @@ SOURCES = \
 	src/tests/eight_lanes_tests/eight_lanes_tests.cpp \
 	src/tests/enclosing_tests/enclosing_tests.cpp \
 	src/tests/encoding_tests/encoding_tests.cpp \
+	src/tests/enlisting_tests/enlisting_tests.cpp \
 	src/tests/enrolling_tests/enrolling_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
 	src/tests/evenness_tests/evenness_tests.cpp \
@@ -2056,6 +2057,7 @@ SOURCES = \
 	src/workshop/echoing/echoing.cpp \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
+	src/workshop/enlisting/enlisting.cpp \
 	src/workshop/equipping/equipping.cpp \
 	src/workshop/exporting/exporting.cpp \
 	src/workshop/faces/faces.cpp \
@@ -3902,6 +3904,7 @@ HEADERS = \
 	src/tests/eight_lanes_tests/eight_lanes_tests.h \
 	src/tests/enclosing_tests/enclosing_tests.h \
 	src/tests/encoding_tests/encoding_tests.h \
+	src/tests/enlisting_tests/enlisting_tests.h \
 	src/tests/enrolling_tests/enrolling_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
 	src/tests/evenness_tests/evenness_tests.h \
@@ -4425,6 +4428,7 @@ HEADERS = \
 	src/workshop/echoing/echoing.h \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
+	src/workshop/enlisting/enlisting.h \
 	src/workshop/equipping/equipping.h \
 	src/workshop/exporting/exporting.h \
 	src/workshop/faces/faces.h \
