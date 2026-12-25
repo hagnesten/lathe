@@ -1231,6 +1231,7 @@ SOURCES = \
 	src/program/running/running.cpp \
 	src/program/serving/serving.cpp \
 	src/program/shading/shading.cpp \
+	src/program/shadowing/shadowing.cpp \
 	src/program/shipping/shipping.cpp \
 	src/program/tailing/tailing.cpp \
 	src/program/triangle/triangle.cpp \
@@ -1872,6 +1873,7 @@ SOURCES = \
 	src/tests/shade_spirv_tests/shade_spirv_tests.cpp \
 	src/tests/shading_tests/shading_tests.cpp \
 	src/tests/shadow_edges_tests/shadow_edges_tests.cpp \
+	src/tests/shadowing_tests/shadowing_tests.cpp \
 	src/tests/shapes_tests/shapes_tests.cpp \
 	src/tests/shards_tests/shards_tests.cpp \
 	src/tests/shared_pose_tests/shared_pose_tests.cpp \
@@ -3613,6 +3615,7 @@ HEADERS = \
 	src/program/running/running.h \
 	src/program/serving/serving.h \
 	src/program/shading/shading.h \
+	src/program/shadowing/shadowing.h \
 	src/program/shipping/shipping.h \
 	src/program/tailing/tailing.h \
 	src/program/triangle/triangle.h \
@@ -4270,6 +4273,7 @@ HEADERS = \
 	src/tests/shade_spirv_tests/shade_spirv_tests.h \
 	src/tests/shading_tests/shading_tests.h \
 	src/tests/shadow_edges_tests/shadow_edges_tests.h \
+	src/tests/shadowing_tests/shadowing_tests.h \
 	src/tests/shapes_tests/shapes_tests.h \
 	src/tests/shards_tests/shards_tests.h \
 	src/tests/shared_pose_tests/shared_pose_tests.h \

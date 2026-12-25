@@ -4006,6 +4006,9 @@
     <Filter Include="src\program\shading">
       <UniqueIdentifier>{09B90F2A-8B90-639D-2F19-C9FE4F7BDD6D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\shadowing">
+      <UniqueIdentifier>{7120D61E-3BC3-F964-9D62-3191E86A1025}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\shipping">
       <UniqueIdentifier>{00226614-C0C2-F790-E53D-3609B530EA6C}</UniqueIdentifier>
     </Filter>
@@ -6093,6 +6096,9 @@
     </Filter>
     <Filter Include="src\tests\shadow_edges_tests">
       <UniqueIdentifier>{F3ED1B59-BE95-BE5A-9220-1E4D8C7D4AF0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\shadowing_tests">
+      <UniqueIdentifier>{BA268177-722C-FAF7-69BE-055C58A9EB2A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\shapes_tests">
       <UniqueIdentifier>{8F66695A-824D-91D8-FE27-38829E26D12C}</UniqueIdentifier>
@@ -11145,6 +11151,9 @@
     <ClCompile Include="src\program\shading\shading.cpp">
       <Filter>src\program\shading</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\shadowing\shadowing.cpp">
+      <Filter>src\program\shadowing</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\shipping\shipping.cpp">
       <Filter>src\program\shipping</Filter>
     </ClCompile>
@@ -13067,6 +13076,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\shadow_edges_tests\shadow_edges_tests.cpp">
       <Filter>src\tests\shadow_edges_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shadowing_tests\shadowing_tests.cpp">
+      <Filter>src\tests\shadowing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp">
       <Filter>src\tests\shapes_tests</Filter>
@@ -18245,6 +18257,9 @@
     <ClInclude Include="src\program\shading\shading.h">
       <Filter>src\program\shading</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\shadowing\shadowing.h">
+      <Filter>src\program\shadowing</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\shipping\shipping.h">
       <Filter>src\program\shipping</Filter>
     </ClInclude>
@@ -20215,6 +20230,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\shadow_edges_tests\shadow_edges_tests.h">
       <Filter>src\tests\shadow_edges_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shadowing_tests\shadowing_tests.h">
+      <Filter>src\tests\shadowing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h">
       <Filter>src\tests\shapes_tests</Filter>

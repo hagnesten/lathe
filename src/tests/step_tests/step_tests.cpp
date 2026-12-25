@@ -981,7 +981,7 @@ void tests::step_reads_tessellated_shapes ( check& report ) {
 
 void tests::step_reads_records ( check& report ) {
 
-	stock::text words = "ISO-10303-21; HEADER; ENDSEC; DATA; /* a note; #9 */ #10 = THING ( 'it''s \\X2\\00E9D83DDE00\\X0\\ \\X\\B0 \\S\\D', $, *, .YES., -1.5E+2, (1,(2,3)), MEASURE(4.25), #11 ); #11=(ONE()TWO(7)); ENDSEC; END-ISO-10303-21;";
+	stock::text words = "ISO-10303-21; HEADER; ENDSEC; DATA; /* a note; #9 */ " "#10 = THING ( 'it''s \\X2\\00E9D83DDE00\\X0\\ \\X\\B0 \\S\\D', $, *, .YES., -1.5E+2, (1,(2,3)), MEASURE(4.25), #11 ); #11=(ONE()TWO(7)); ENDSEC; END-ISO-10303-21;";
 	models::record_file file;
 	stock::text why;
 

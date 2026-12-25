@@ -72,7 +72,7 @@ msbuild lathe.vcxproj /p:Configuration=Release /p:Platform=x64
 
 The editor is built to `build\release\windows\lathe.exe`.
 
-Objects are kept in `build\reuse` and used again when nothing they were made from has changed, also after a Rebuild. Add `/p:lathe_reuse=false` to compile everything.
+Objects are kept in `build\reuse` and used again when nothing they were made from has changed, also after a Rebuild or a pull. Add `/p:lathe_reuse=false` to compile everything.
 
 ### Build on Linux
 

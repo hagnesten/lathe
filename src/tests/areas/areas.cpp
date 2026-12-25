@@ -421,6 +421,7 @@
 #include "tests/shade_spirv_tests/shade_spirv_tests.h"
 #include "tests/shading_tests/shading_tests.h"
 #include "tests/shadow_edges_tests/shadow_edges_tests.h"
+#include "tests/shadowing_tests/shadowing_tests.h"
 #include "tests/shapes_tests/shapes_tests.h"
 #include "tests/shards_tests/shards_tests.h"
 #include "tests/shared_pose_tests/shared_pose_tests.h"
@@ -1004,6 +1005,7 @@ void tests::areas_add ( suite& into ) {
 	shade_spirv_tests ( into );
 	shading_tests ( into );
 	shadow_edges_tests ( into );
+	shadowing_tests ( into );
 	shapes_tests ( into );
 	shards_tests ( into );
 	shared_pose_tests ( into );

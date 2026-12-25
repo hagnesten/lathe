@@ -1198,6 +1198,7 @@
     <ClCompile Include="src\program\running\running.cpp" />
     <ClCompile Include="src\program\serving\serving.cpp" />
     <ClCompile Include="src\program\shading\shading.cpp" />
+    <ClCompile Include="src\program\shadowing\shadowing.cpp" />
     <ClCompile Include="src\program\shipping\shipping.cpp" />
     <ClCompile Include="src\program\tailing\tailing.cpp" />
     <ClCompile Include="src\program\triangle\triangle.cpp" />
@@ -1839,6 +1840,7 @@
     <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp" />
     <ClCompile Include="src\tests\shading_tests\shading_tests.cpp" />
     <ClCompile Include="src\tests\shadow_edges_tests\shadow_edges_tests.cpp" />
+    <ClCompile Include="src\tests\shadowing_tests\shadowing_tests.cpp" />
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp" />
     <ClCompile Include="src\tests\shards_tests\shards_tests.cpp" />
     <ClCompile Include="src\tests\shared_pose_tests\shared_pose_tests.cpp" />
@@ -3566,6 +3568,7 @@
     <ClInclude Include="src\program\running\running.h" />
     <ClInclude Include="src\program\serving\serving.h" />
     <ClInclude Include="src\program\shading\shading.h" />
+    <ClInclude Include="src\program\shadowing\shadowing.h" />
     <ClInclude Include="src\program\shipping\shipping.h" />
     <ClInclude Include="src\program\tailing\tailing.h" />
     <ClInclude Include="src\program\triangle\triangle.h" />
@@ -4223,6 +4226,7 @@
     <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h" />
     <ClInclude Include="src\tests\shading_tests\shading_tests.h" />
     <ClInclude Include="src\tests\shadow_edges_tests\shadow_edges_tests.h" />
+    <ClInclude Include="src\tests\shadowing_tests\shadowing_tests.h" />
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h" />
     <ClInclude Include="src\tests\shards_tests\shards_tests.h" />
     <ClInclude Include="src\tests\shared_pose_tests\shared_pose_tests.h" />

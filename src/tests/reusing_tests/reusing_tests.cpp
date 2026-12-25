@@ -54,9 +54,23 @@ void tests::reusing_reads_the_names_a_compiler_lists ( check& report ) {
 	program::reusing_job back;
 
 	job.names = names;
-	program::reusing_names_save ( files_in ( folder, "names" ), job );
-	report.expect ( program::reusing_names_load ( files_in ( folder, "names" ), back ), "saved names load" );
+	job.shadows.asks.push ( stock::text ( "src/a b.h" ) );
+	program::reusing_names_add ( files_in ( folder, "names" ), job );
+	report.expect ( program::reusing_names_load ( files_in ( folder, "names-0" ), back ), "saved names load" );
 	report.same ( back.names.count ( ), 3, "every saved name comes back" );
+	report.expect ( back.shadows.asks.count ( ) == 1 && back.shadows.asks [ 0 ] == "src/a b.h", "what the files ask for comes back" );
+	program::reusing_names_add ( files_in ( folder, "names" ), job );
+	report.expect ( !os::file_exists ( files_in ( folder, "names-1" ) ), "the same list is not kept twice" );
+
+	for ( int32_t i = 0; i < REUSING_LISTS + 1; i++ ) {
+
+		job.names.push ( stock::text ( "C:/lathe/more.h" ) );
+		program::reusing_names_add ( files_in ( folder, "names" ), job );
+
+	}
+
+	report.expect ( program::reusing_names_load ( files_in ( folder, "names-0" ), back ) && back.names.count ( ) == REUSING_LISTS + 4, "the newest list comes first" );
+	report.expect ( os::file_exists ( files_in ( folder, "names-3" ) ) && !os::file_exists ( files_in ( folder, "names-4" ) ), "only a few lists are kept" );
 
 	for ( int32_t i = 0; i < back.names.count ( ) && i < 3; i++ )
 		report.expect ( back.names [ i ] == names [ i ], "a saved name comes back the same" );
@@ -109,9 +123,7 @@ void tests::reusing_keys_follow_every_file_and_option ( check& report ) {
 	report.expect ( plain == reusing_begun_with ( report, folder, job, "/O2" ), "the same compile begins the same" );
 	report.expect ( plain != reusing_begun_with ( report, folder, job, "/O1" ), "another option begins another way" );
 	os::file_save ( files_in ( folder, REUSING_LISTING ), "longer listing", 14 );
-	report.expect ( plain != reusing_begun_with ( report, folder, job, "/O2" ), "a new file among the sources begins another way" );
-	os::file_save ( files_in ( folder, REUSING_LISTING ), "listing", 7 );
-	report.expect ( plain == reusing_begun_with ( report, folder, job, "/O2" ), "the old sources begin the old way" );
+	report.expect ( plain == reusing_begun_with ( report, folder, job, "/O2" ), "a new file among the sources changes no beginning" );
 	os::file_save ( job.compiler, "compiler two", 12 );
 	report.expect ( plain != reusing_begun_with ( report, folder, job, "/O2" ), "another compiler begins another way" );
 

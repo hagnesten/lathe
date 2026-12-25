@@ -4,8 +4,12 @@
 #include "stock/codecs/sha/sha.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "stock/strings/writer/writer.h"
+#include "program/shadowing/shadowing.h"
 
-#define REUSING_FORMAT "lathe reuse 1"
+#define REUSING_FORMAT "lathe reuse 2"
+#define REUSING_LISTS 4
+#define REUSING_ASK '?'
 #define REUSING_PROGRAM "clang-cl.exe"
 #define REUSING_READY "--ready"
 #define REUSING_COMPILER "compiler.txt"
@@ -31,6 +35,8 @@ namespace program {
 		stock::text begun;
 		stock::list < stock::text > names;
 		stock::list < uint8_t > lines;
+		stock::text source;
+		shadowing shadows;
 		bool silent = false;
 
 	};
@@ -81,7 +87,17 @@ namespace program {
 
 	bool reusing_names_load ( const stock::text& path, reusing_job& job );
 
-	void reusing_names_save ( const stock::text& path, const reusing_job& job );
+	void reusing_name_write ( stock::writer& out, const stock::text& name );
+
+	stock::text reusing_names_write ( const reusing_job& job );
+
+	stock::text reusing_place ( const stock::text& listed, int32_t which );
+
+	void reusing_names_add ( const stock::text& listed, const reusing_job& job );
+
+	bool reusing_scan ( reusing_job& job );
+
+	bool reusing_find ( const stock::text& listed, const stock::text& objects, reusing_job& job );
 
 	bool reusing_settled ( const reusing_job& job, const stock::text& root, int64_t since );
 
