@@ -1,6 +1,7 @@
 #include "graphics/skinning/skinning.h"
 #include "graphics/mixing/mixing.h"
 #include "graphics/shaders/shaders.h"
+#include "graphics/solids/solids.h"
 #include "graphics/wind/wind.h"
 #include "stock/strings/writer/writer.h"
 #include "gpu/frames/frames.h"
