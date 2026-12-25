@@ -16,6 +16,7 @@ void workshop::views_errors ( shell& made ) {
 	int32_t bar = gui::row ( ui, "errors bar", made.look.space_small );
 	stock::text typed;
 	stock::text opening;
+	const gui::node* last = gui::nodes_before ( ui, ui.nodes [ box ].id );
 
 	gui::grow ( ui, box, 1.0f );
 	gui::align ( ui, bar, gui::node_align::CENTER );
@@ -31,6 +32,10 @@ void workshop::views_errors ( shell& made ) {
 	gui::field_hint ( ui, search, "Search Error List" );
 	gui::with_icon ( ui, search, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
 	gui::grow ( ui, search, 1.0f );
+
+	if ( views_errors_analyze ( made, last && last->width < ERRORS_NARROW ) )
+		opening = stock::text ( "code_analyze" );
+
 	gui::end ( ui );
 
 	stock::text filter = ui.nodes [ search ].focused ? ui.editing : made.errors.search;
@@ -117,6 +122,25 @@ void workshop::views_errors ( shell& made ) {
 
 	if ( !opening.empty ( ) )
 		shell_act ( made, opening.get ( ) );
+
+}
+
+bool workshop::views_errors_analyze ( shell& made, bool narrow ) {
+
+	gui::context& ui = made.ui;
+	bool ready = made.at && made.at->game && !made.at->game->module.empty ( ) && !made.analysis.busy;
+	const char* words = made.analysis.busy ? "Analyzing" : "Analyze code";
+
+	if ( narrow )
+		return shell_icon_tool ( made, words, "code_analyze", gui::glyph::CHECK, gui::tone::NONE, ready );
+
+	int32_t at = ui.nodes.count ( );
+	bool clicked = gui::button ( ui, words );
+
+	gui::tip ( ui, at, "Follow the paths through the game's code and list what can go wrong" );
+	ui.nodes [ at ].ink = ready ? gui::tone::TEXT : gui::tone::TEXT_DIM;
+
+	return clicked && ready;
 
 }
 

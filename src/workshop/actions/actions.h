@@ -18,6 +18,7 @@
 #include "workshop/keeping/keeping.h"
 #include "workshop/takes/takes.h"
 #include "world/links/transforms/transforms.h"
+#include "code/build/analyzing/analyzing.h"
 #include "content/checking/checking.h"
 #include "content/intake/intake.h"
 #include "content/vaulting/vaulting.h"
@@ -209,6 +210,7 @@ namespace workshop {
 		int32_t scripts = 0;
 		content::intake* intake = nullptr;
 		content::check_run* checks = nullptr;
+		code::analysis_run* analysis = nullptr;
 		content::vault_run* vault = nullptr;
 		films::making_job* films = nullptr;
 		bool* scene_asked = nullptr;

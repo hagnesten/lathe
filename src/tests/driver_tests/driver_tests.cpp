@@ -1,6 +1,7 @@
 #include "tests/driver_tests/driver_tests.h"
 #include "play/telling/telling.h"
 #include "tests/build_tests/build_tests.h"
+#include "code/build/analyzing/analyzing.h"
 #include "code/build/depends/depends.h"
 #include "code/build/diagnostics/diagnostics.h"
 #include "code/build/projects/projects.h"
@@ -640,6 +641,41 @@ void tests::driver_checks_code_not_saved ( check& report ) {
 
 }
 
+void tests::driver_analyzes_a_module ( check& report ) {
+
+	code::toolset tools;
+	stock::text sdk;
+	stock::text root;
+	stock::text why;
+
+	if ( !driver_prepare ( "driver_analyzes_a_module", tools, sdk, root ) )
+		return;
+
+	code::analysis_run run;
+
+	build_write ( root, "game.h", "#pragma once\n#include \"lathe.h\"\nnamespace game {\nint read ( int* from, int count );\nint share ( int total, int count );\n}\n" );
+	build_write ( root, "read.cpp", "#include \"game.h\"\nint game::read ( int* from, int count ) {\n\tint* none = nullptr;\n\tif ( count == 7 )\n\t\treturn *none;\n\treturn from [ 0 ];\n}\n" );
+	build_write ( root, "share.cpp", "#include \"game.h\"\nint game::share ( int total, int count ) {\n\tif ( count == 0 )\n\t\treturn total / count;\n\treturn total;\n}\n" );
+
+	report.expect ( code::analyzing_prepare ( run, root, why ), "a folder of code is ready to be analyzed" );
+	report.expect ( code::analyzing_start ( run ) && !code::analyzing_start ( run ), "one analysis runs at a time" );
+	run.worker.join ( );
+	report.expect ( code::analyzing_take ( run ) && !run.busy && run.files == 2 && run.missed == 0, "every source file is read" );
+	report.expect ( run.found.warnings == 2 && run.found.errors == 0, "both mistakes are found" );
+	report.expect ( run.found.has ( "null pointer" ) && run.found.has ( "Division by zero" ), "an empty pointer and a division by zero" );
+	report.expect ( !run.found.has ( "[core." ), "without the name of the rule" );
+	report.expect ( run.found.has ( "Assuming 'count' is equal to 7" ) && !run.found.has ( "Taking true branch" ), "with what leads there, said once" );
+
+	int32_t before = run.found.items.count ( );
+	code::problems again = run.found;
+
+	code::analyzing_join ( run.found, again );
+	report.expect ( again.items.count ( ) == before, "what is known already is not listed twice" );
+	report.expect ( code::analyzing_said ( run ) == "Analyzed 2 files: 2 problems", "and the count is said" );
+	report.expect ( os::folder_remove_tree ( root ) == os::file_error::NONE, "the test folder is removed" );
+
+}
+
 void tests::driver_record_shape ( void* given, const lathe::shape& one ) {
 
 	driver_record& into = *static_cast < driver_record* > ( given );
@@ -1038,6 +1074,7 @@ void tests::driver_tests ( suite& into ) {
 	into.add ( "driver_builds_only_what_changed", driver_builds_only_what_changed );
 	into.add ( "driver_reports_errors_with_places", driver_reports_errors_with_places );
 	into.add ( "driver_checks_code_not_saved", driver_checks_code_not_saved );
+	into.add ( "driver_analyzes_a_module", driver_analyzes_a_module );
 	into.add ( "driver_draws_and_plays_through_the_sdk", driver_draws_and_plays_through_the_sdk );
 	into.add ( "driver_writes_compile_commands_and_a_project", driver_writes_compile_commands_and_a_project );
 	into.add ( "driver_describes_a_code_workspace", driver_describes_a_code_workspace );

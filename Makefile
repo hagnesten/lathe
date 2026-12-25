@@ -81,6 +81,7 @@ SOURCES = \
 	src/animation/skeletal/wiring/wiring.cpp \
 	src/animation/skins/skins.cpp \
 	src/animation/weights/weights.cpp \
+	src/code/build/analyzing/analyzing.cpp \
 	src/code/build/checking/checking.cpp \
 	src/code/build/depends/depends.cpp \
 	src/code/build/diagnostics/diagnostics.cpp \
@@ -2451,6 +2452,7 @@ HEADERS = \
 	src/animation/skeletal/wiring/wiring.h \
 	src/animation/skins/skins.h \
 	src/animation/weights/weights.h \
+	src/code/build/analyzing/analyzing.h \
 	src/code/build/checking/checking.h \
 	src/code/build/depends/depends.h \
 	src/code/build/diagnostics/diagnostics.h \

@@ -176,29 +176,32 @@
     <ClCompile Include="src\animation\weights\weights.cpp">
       <lathe_part>src/animation/weights/weights.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\code\build\analyzing\analyzing.cpp">
+      <lathe_part>src/code/build/analyzing/analyzing.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\code\build\checking\checking.cpp">
-      <lathe_part>src/code/build/checking/checking.cpp</lathe_part>
+      <lathe_part>src/code/build/analyzing/analyzing.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\code\build\depends\depends.cpp">
-      <lathe_part>src/code/build/checking/checking.cpp</lathe_part>
+      <lathe_part>src/code/build/analyzing/analyzing.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\code\build\diagnostics\diagnostics.cpp">
-      <lathe_part>src/code/build/checking/checking.cpp</lathe_part>
+      <lathe_part>src/code/build/analyzing/analyzing.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\code\build\driver\driver.cpp">
-      <lathe_part>src/code/build/checking/checking.cpp</lathe_part>
+      <lathe_part>src/code/build/analyzing/analyzing.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\code\build\inhouse\inhouse.cpp">
-      <lathe_part>src/code/build/checking/checking.cpp</lathe_part>
+      <lathe_part>src/code/build/analyzing/analyzing.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\code\build\projects\projects.cpp">
-      <lathe_part>src/code/build/checking/checking.cpp</lathe_part>
+      <lathe_part>src/code/build/analyzing/analyzing.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\code\build\tools\tools.cpp">
-      <lathe_part>src/code/build/checking/checking.cpp</lathe_part>
+      <lathe_part>src/code/build/analyzing/analyzing.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\code\build\workspaces\workspaces.cpp">
-      <lathe_part>src/code/build/checking/checking.cpp</lathe_part>
+      <lathe_part>src/code/build/analyzing/analyzing.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\back\arranging\arranging.cpp">
       <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
@@ -7032,6 +7035,7 @@
     <ClInclude Include="src\animation\skeletal\wiring\wiring.h" />
     <ClInclude Include="src\animation\skins\skins.h" />
     <ClInclude Include="src\animation\weights\weights.h" />
+    <ClInclude Include="src\code\build\analyzing\analyzing.h" />
     <ClInclude Include="src\code\build\checking\checking.h" />
     <ClInclude Include="src\code\build\depends\depends.h" />
     <ClInclude Include="src\code\build\diagnostics\diagnostics.h" />

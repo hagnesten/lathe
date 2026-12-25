@@ -58,6 +58,16 @@ void workshop::editors_register ( action_registry& registry ) {
 			.arguments = { { .name = "name", .tip = "The name to find, as the code writes it", .required = true } }
 		},
 		{
+			.name = "code_analyze",
+			.title = "Analyze code",
+			.description = "Follows every path through the game's code without running it and lists what can go wrong in the Error List: empty pointers that are read, division by zero, values used before they are set.",
+			.menu = "Game/Analyze code",
+			.keywords = "analyze static analysis lint bugs null pointer check code quality",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = editors_analyze
+		},
+		{
 			.name = "code_save",
 			.title = "Save code",
 			.shape = gui::glyph::SAVE,
@@ -95,6 +105,44 @@ bool workshop::editors_edit ( action_context& at, const action_values& given, ac
 	at.code_file->push ( stock::path_normalize ( stock::text ( file ) ) );
 	at.code_line->push ( static_cast < int32_t > ( line ) );
 	out.message = stock::writer ( ).add ( "editing " ).add ( stock::path_name ( stock::text ( file ) ) ).take ( );
+
+	return true;
+
+}
+
+bool workshop::editors_analyze ( action_context& at, const action_values& given, action_result& out ) {
+
+	code::analysis_run own;
+	code::analysis_run& run = at.analysis ? *at.analysis : own;
+
+	if ( at.game->module.empty ( ) ) {
+
+		out.message = stock::text ( "this project has no code to analyze" );
+
+		return false;
+
+	}
+
+	if ( !code::analyzing_prepare ( run, stock::path_normalize ( project_path ( *at.game, at.game->module ) ), out.message ) )
+		return false;
+
+	code::analyzing_start ( run );
+
+	if ( at.analysis ) {
+
+		out.message = stock::text ( "analyzing the game's code; the Error List shows what is found" );
+
+		return true;
+
+	}
+
+	stock::writer lines;
+
+	run.worker.join ( );
+	code::analyzing_take ( run );
+	code::problems_write ( run.found, lines );
+	out.value = lines.take ( );
+	out.message = code::analyzing_said ( run );
 
 	return true;
 

@@ -807,6 +807,7 @@ namespace workshop {
 		trying_state trying;
 		content::intake intake;
 		content::check_run checks;
+		code::analysis_run analysis;
 		content::vault_run vault;
 
 	};
@@ -940,6 +941,8 @@ namespace workshop {
 	void shell_intake ( shell& made );
 
 	void shell_checked ( shell& made );
+
+	void shell_analyzed ( shell& made );
 
 	void shell_vault_start ( shell& made );
 

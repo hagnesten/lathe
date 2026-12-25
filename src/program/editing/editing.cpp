@@ -1654,6 +1654,13 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 
 	}
 
+	while ( made.analysis.busy && os::clock_now ( ) < until ) {
+
+		workshop::shell_analyzed ( made );
+		os::clock_rest ( EDITING_SHOT_REST );
+
+	}
+
 	made.tuning.read_for = stock::text ( );
 	editing_settle_frames ( made, width, height );
 

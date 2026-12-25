@@ -115,6 +115,8 @@ namespace tests {
 
 	void driver_checks_code_not_saved ( check& report );
 
+	void driver_analyzes_a_module ( check& report );
+
 	void driver_tests ( suite& into );
 
 }

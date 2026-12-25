@@ -1069,6 +1069,8 @@ The code is also checked as it is typed, so mistakes show before a build (`src/c
 
 The Error List has a row for each problem: its mark, the message, the file and the line. The Errors, Warnings and Messages buttons show their counts and hide or show their rows, and the search field keeps the rows whose message or file holds the words. A click picks a row and a double click opens its file at its line.
 
+Analyze code, beside the search field and in the Game menu, looks for mistakes that a build does not see (`src/code/build/analyzing`). It follows the paths through each of the game's source files without running them and finds empty pointers that are read, divisions by zero, values used before they are set and memory used after it was freed. It works in the background, four files at a time, on the files as they were last saved. Each problem is a warning in the Error List, and the messages under it say which path leads there. The list goes back to the build's own problems at the next build. The action is `code_analyze`; without a window it waits and returns the problems as text. It needs clang, also when the game is built with Lathe's own compiler.
+
 The Output view shows the output from Build, from Lathe, from Imports ([importing.md](importing.md#the-cache)) or from Checks ([importing.md](importing.md#checks)), picked above it. Build has one block per build: when it started, each problem as `file(line,column): level: message`, and how it ended, with the time and the counts. A double click on a problem's line opens it. Lathe is everything the editor said, as in the Console. Clear all empties the one shown; Build keeps its newest 4000 lines.
 
 ### The Log

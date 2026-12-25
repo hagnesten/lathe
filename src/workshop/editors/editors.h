@@ -23,6 +23,8 @@ namespace workshop {
 
 	bool editors_references ( action_context& at, const action_values& given, action_result& out );
 
+	bool editors_analyze ( action_context& at, const action_values& given, action_result& out );
+
 	bool editors_use ( action_context& at, const action_values& given, action_result& out );
 
 	const char* editors_name ( int32_t editor );

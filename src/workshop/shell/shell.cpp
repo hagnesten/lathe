@@ -137,6 +137,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.script_asked = &made.script_asked;
 	at.intake = &made.intake;
 	at.checks = &made.checks;
+	at.analysis = &made.analysis;
 	at.vault = &made.vault;
 	at.films = &made.films;
 	at.project_asked = &made.project_asked;
@@ -278,6 +279,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	shell_intake ( made );
 	shell_checked ( made );
+	shell_analyzed ( made );
 	shell_vault ( made );
 	shell_films ( made );
 
@@ -2530,6 +2532,17 @@ void workshop::shell_checked ( shell& made ) {
 	made.output_source = OUTPUT_SOURCE_CHECKS;
 	made.output_seen = -1;
 	shell_say ( made, stock::writer ( ).add ( "Checked the project: " ).add ( content::checking_said ( made.checks.found.count ( ) ) ).get ( ) );
+
+}
+
+void workshop::shell_analyzed ( shell& made ) {
+
+	if ( !code::analyzing_take ( made.analysis ) || !made.at || !made.at->game )
+		return;
+
+	code::analyzing_join ( made.analysis.found, made.errors.built );
+	code::analyzing_join ( made.analysis.found, made.errors.problems );
+	shell_say ( made, code::analyzing_said ( made.analysis ).get ( ) );
 
 }
 

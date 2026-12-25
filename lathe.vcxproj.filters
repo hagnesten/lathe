@@ -169,6 +169,9 @@
     <Filter Include="src\code\build">
       <UniqueIdentifier>{A6E08B46-369D-5FA5-3322-04EF1E301304}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\build\analyzing">
+      <UniqueIdentifier>{227CD76E-0DFD-7031-E3D0-8C3CB8E18250}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\build\checking">
       <UniqueIdentifier>{D5C2B31D-3B90-639B-49E1-EE11A055EFF6}</UniqueIdentifier>
     </Filter>
@@ -7806,6 +7809,9 @@
     <ClCompile Include="src\animation\weights\weights.cpp">
       <Filter>src\animation\weights</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\build\analyzing\analyzing.cpp">
+      <Filter>src\code\build\analyzing</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\build\checking\checking.cpp">
       <Filter>src\code\build\checking</Filter>
     </ClCompile>
@@ -14827,6 +14833,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\weights\weights.h">
       <Filter>src\animation\weights</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\build\analyzing\analyzing.h">
+      <Filter>src\code\build\analyzing</Filter>
     </ClInclude>
     <ClInclude Include="src\code\build\checking\checking.h">
       <Filter>src\code\build\checking</Filter>
