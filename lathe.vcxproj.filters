@@ -2431,6 +2431,9 @@
     <Filter Include="src\models\alembic\archive">
       <UniqueIdentifier>{7B09B330-7D6F-B641-B95C-775334922F66}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\alembic\patches">
+      <UniqueIdentifier>{8A2F9BE7-6107-E974-E861-D5BCF0E5AFA5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\alembic\reading">
       <UniqueIdentifier>{6000ABF0-CC47-1623-DDA5-6D1D0911D0FC}</UniqueIdentifier>
     </Filter>
@@ -2587,6 +2590,9 @@
     <Filter Include="src\models\forms\surfaces">
       <UniqueIdentifier>{591E2D89-D99E-74AF-138F-A932B32AF83F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\forms\trimming">
+      <UniqueIdentifier>{9E3FF3DA-E2BD-5257-0F6F-4C900C799AE8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\forms\weaving">
       <UniqueIdentifier>{98B55C29-C35A-B223-6AEC-3B4D6D3A1A6F}</UniqueIdentifier>
     </Filter>
@@ -2667,6 +2673,9 @@
     </Filter>
     <Filter Include="src\models\painting">
       <UniqueIdentifier>{7A6CC3B6-C78A-336B-9953-E4BB20E6996D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\patchwork">
+      <UniqueIdentifier>{ED3550B3-0D31-309B-0AB4-6A83B9EFBC2C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\ply">
       <UniqueIdentifier>{028801A7-12C5-49EA-8898-3EEF7D01D1F7}</UniqueIdentifier>
@@ -2757,6 +2766,9 @@
     </Filter>
     <Filter Include="src\models\usd\package">
       <UniqueIdentifier>{21F83B9D-8830-E387-2C1A-1000745126D0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\patches">
+      <UniqueIdentifier>{830C3BE1-6464-0CBB-ED76-E9D659AB6A98}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\usd\reading">
       <UniqueIdentifier>{136C17EF-A05D-77AF-2DA4-2F7695D8EF2F}</UniqueIdentifier>
@@ -6162,6 +6174,9 @@
     </Filter>
     <Filter Include="src\tests\passage_tests">
       <UniqueIdentifier>{22DC8A08-DB69-D5EA-CDF0-EA5B85162CF8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\patchwork_tests">
+      <UniqueIdentifier>{8B091574-ACB0-1EF2-5729-A8E45E9370B6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\patterning_tests">
       <UniqueIdentifier>{4CD58CB4-950D-ED31-6C5A-0817480567F1}</UniqueIdentifier>
@@ -10272,6 +10287,9 @@
     <ClCompile Include="src\models\alembic\archive\archive.cpp">
       <Filter>src\models\alembic\archive</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\alembic\patches\patches.cpp">
+      <Filter>src\models\alembic\patches</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\alembic\reading\reading.cpp">
       <Filter>src\models\alembic\reading</Filter>
     </ClCompile>
@@ -10413,6 +10431,9 @@
     <ClCompile Include="src\models\forms\surfaces\surfaces.cpp">
       <Filter>src\models\forms\surfaces</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\forms\trimming\trimming.cpp">
+      <Filter>src\models\forms\trimming</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\forms\weaving\weaving.cpp">
       <Filter>src\models\forms\weaving</Filter>
     </ClCompile>
@@ -10487,6 +10508,9 @@
     </ClCompile>
     <ClCompile Include="src\models\painting\painting.cpp">
       <Filter>src\models\painting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\patchwork\patchwork.cpp">
+      <Filter>src\models\patchwork</Filter>
     </ClCompile>
     <ClCompile Include="src\models\ply\layout\layout.cpp">
       <Filter>src\models\ply\layout</Filter>
@@ -10568,6 +10592,9 @@
     </ClCompile>
     <ClCompile Include="src\models\usd\package\package.cpp">
       <Filter>src\models\usd\package</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\patches\patches.cpp">
+      <Filter>src\models\usd\patches</Filter>
     </ClCompile>
     <ClCompile Include="src\models\usd\reading\reading.cpp">
       <Filter>src\models\usd\reading</Filter>
@@ -13601,6 +13628,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\passage_tests\passage_tests.cpp">
       <Filter>src\tests\passage_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\patchwork_tests\patchwork_tests.cpp">
+      <Filter>src\tests\patchwork_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\patterning_tests\patterning_tests.cpp">
       <Filter>src\tests\patterning_tests</Filter>
@@ -17780,6 +17810,9 @@
     <ClInclude Include="src\models\alembic\archive\archive.h">
       <Filter>src\models\alembic\archive</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\alembic\patches\patches.h">
+      <Filter>src\models\alembic\patches</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\alembic\reading\reading.h">
       <Filter>src\models\alembic\reading</Filter>
     </ClInclude>
@@ -17921,6 +17954,9 @@
     <ClInclude Include="src\models\forms\surfaces\surfaces.h">
       <Filter>src\models\forms\surfaces</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\forms\trimming\trimming.h">
+      <Filter>src\models\forms\trimming</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\forms\weaving\weaving.h">
       <Filter>src\models\forms\weaving</Filter>
     </ClInclude>
@@ -17995,6 +18031,9 @@
     </ClInclude>
     <ClInclude Include="src\models\painting\painting.h">
       <Filter>src\models\painting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\patchwork\patchwork.h">
+      <Filter>src\models\patchwork</Filter>
     </ClInclude>
     <ClInclude Include="src\models\ply\layout\layout.h">
       <Filter>src\models\ply\layout</Filter>
@@ -18076,6 +18115,9 @@
     </ClInclude>
     <ClInclude Include="src\models\usd\package\package.h">
       <Filter>src\models\usd\package</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\patches\patches.h">
+      <Filter>src\models\usd\patches</Filter>
     </ClInclude>
     <ClInclude Include="src\models\usd\reading\reading.h">
       <Filter>src\models\usd\reading</Filter>
@@ -21220,6 +21262,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\passage_tests\passage_tests.h">
       <Filter>src\tests\passage_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\patchwork_tests\patchwork_tests.h">
+      <Filter>src\tests\patchwork_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\patterning_tests\patterning_tests.h">
       <Filter>src\tests\patterning_tests</Filter>

@@ -261,6 +261,28 @@ void models::form_surface_at ( const form_surface& one, const form_spot& at, for
 
 void models::form_surface_spline_at ( const form_surface& one, const form_spot& at, form_touch& out ) {
 
+	const double shares [ FORM_NUDGES ] = { 0.001, 0.01, 0.1, 0.5 };
+
+	if ( form_surface_spline_faces ( one, at, out ) )
+		return;
+
+	for ( double share : shares ) {
+
+		form_touch beside;
+
+		if ( !form_surface_spline_faces ( one, { at.u + ( ( one.lows [ 0 ] + one.highs [ 0 ] ) * 0.5 - at.u ) * share, at.v + ( ( one.lows [ 1 ] + one.highs [ 1 ] ) * 0.5 - at.v ) * share }, beside ) )
+			continue;
+
+		out.normal = beside.normal;
+
+		return;
+
+	}
+
+}
+
+bool models::form_surface_spline_faces ( const form_surface& one, const form_spot& at, form_touch& out ) {
+
 	form_basis across;
 	form_basis along;
 	form_point sums [ 3 ];
@@ -302,27 +324,11 @@ void models::form_surface_spline_at ( const form_surface& one, const form_spot& 
 	form_point facing = form_cross ( out.along, out.across );
 	double strength = form_length ( facing );
 
-	if ( strength > 1.0e-9 * form_length ( out.along ) * form_length ( out.across ) && strength > 0.0 ) {
+	bool faces = strength > 1.0e-9 * form_length ( out.along ) * form_length ( out.across ) && strength > 0.0;
 
-		out.normal = form_scaled ( facing, 1.0 / strength );
+	out.normal = faces ? form_scaled ( facing, 1.0 / strength ) : form_point ( );
 
-		return;
-
-	}
-
-	form_spot inner = { u + ( ( one.lows [ 0 ] + one.highs [ 0 ] ) * 0.5 - u ) * 0.001, v + ( ( one.lows [ 1 ] + one.highs [ 1 ] ) * 0.5 - v ) * 0.001 };
-	form_touch beside;
-
-	if ( stock::abs ( inner.u - u ) + stock::abs ( inner.v - v ) < ( one.highs [ 0 ] - one.lows [ 0 ] + one.highs [ 1 ] - one.lows [ 1 ] ) * 1.0e-6 ) {
-
-		out.normal = form_point ( );
-
-		return;
-
-	}
-
-	form_surface_spline_at ( one, inner, beside );
-	out.normal = beside.normal;
+	return faces;
 
 }
 

@@ -347,6 +347,7 @@
 #include "tests/parentage_tests/parentage_tests.h"
 #include "tests/parts_tests/parts_tests.h"
 #include "tests/passage_tests/passage_tests.h"
+#include "tests/patchwork_tests/patchwork_tests.h"
 #include "tests/patterning_tests/patterning_tests.h"
 #include "tests/patterns_tests/patterns_tests.h"
 #include "tests/peers_tests/peers_tests.h"
@@ -975,6 +976,7 @@ void tests::areas_add ( suite& into ) {
 	parentage_tests ( into );
 	parts_tests ( into );
 	passage_tests ( into );
+	patchwork_tests ( into );
 	patterning_tests ( into );
 	patterns_tests ( into );
 	peers_tests ( into );

@@ -1232,6 +1232,36 @@ void models::form_flips ( form_facing& state, int32_t passes ) {
 
 }
 
+int32_t models::form_cuts_between ( const stock::list < double >& cuts, double a, double b ) {
+
+	double low = stock::min ( a, b );
+	double high = stock::max ( a, b );
+	int32_t ends [ 2 ] = { 0, 0 };
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+
+		int32_t from = 0;
+		int32_t to = cuts.count ( );
+
+		while ( from < to ) {
+
+			int32_t half = from + ( to - from ) / 2;
+
+			if ( side == 0 ? cuts [ half ] <= low : cuts [ half ] < high )
+				from = half + 1;
+			else
+				to = half;
+
+		}
+
+		ends [ side ] = from;
+
+	}
+
+	return stock::max ( ends [ 1 ] - ends [ 0 ], 0 );
+
+}
+
 bool models::form_refine ( form_facing& state ) {
 
 	const form_surface& surface = *state.surface;
@@ -1264,10 +1294,12 @@ bool models::form_refine ( form_facing& state ) {
 					form_spot half = { ( state.made.corners [ a ].at.u + state.made.corners [ b ].at.u ) * 0.5, ( state.made.corners [ a ].at.v + state.made.corners [ b ].at.v ) * 0.5 };
 					form_touch touch;
 
+					bool far = form_cuts_between ( state.cuts [ 0 ], state.made.corners [ a ].at.u, state.made.corners [ b ].at.u ) > 1 || form_cuts_between ( state.cuts [ 1 ], state.made.corners [ a ].at.v, state.made.corners [ b ].at.v ) > 1;
+
 					form_surface_at ( surface, half, touch );
 					side->middle = -2;
 
-					if ( form_strayed ( touch, form_scaled ( form_add ( state.made.corners [ a ].point, state.made.corners [ b ].point ), 0.5 ) ) > state.reach ) {
+					if ( far || form_strayed ( touch, form_scaled ( form_add ( state.made.corners [ a ].point, state.made.corners [ b ].point ), 0.5 ) ) > state.reach ) {
 
 						side->middle = form_corner_add ( state, half, nullptr );
 						split++;

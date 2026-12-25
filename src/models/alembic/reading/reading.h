@@ -4,6 +4,8 @@
 #include "stock/math/matrices/matrices.h"
 #include "stock/strings/text/text.h"
 #include "models/alembic/archive/archive.h"
+#include "models/forms/surfaces/surfaces.h"
+#include "models/forms/trimming/trimming.h"
 #include "models/gathering/gathering.h"
 #include "models/model/model.h"
 #include "models/strands/strands.h"
@@ -35,7 +37,10 @@ namespace models {
 		stock::list < float > times;
 		stock::list < float > widths;
 		strand_plan plan;
+		form_quilt patch;
+		stock::list < form_spot > spots;
 		bool strands = false;
+		bool patched = false;
 
 	};
 
@@ -48,7 +53,6 @@ namespace models {
 		stock::list < alembic_mesh > meshes;
 		double start = 0.0;
 		double end = 0.0;
-		int32_t skipped = 0;
 		bool moves = false;
 
 	};

@@ -1,4 +1,5 @@
 #include "models/alembic/reading/reading.h"
+#include "models/alembic/patches/patches.h"
 #include "models/usd/motion/motion.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -47,13 +48,10 @@ bool models::alembic_read ( const uint8_t* bytes, int64_t size, model& out, stoc
 			fine = alembic_build ( in, i, out );
 		else if ( alembic_strand ( schema ) )
 			fine = alembic_strands ( in, i, out );
-		else if ( schema.starts ( "AbcGeom_NuPatch" ) )
-			in.skipped++;
+		else if ( alembic_patch ( schema ) )
+			fine = alembic_patches ( in, i, out );
 
 	}
-
-	if ( fine && in.meshes.empty ( ) && in.skipped > 0 )
-		fine = archive_fail ( in.from, "it holds only smooth patches, and Lathe reads its meshes, curves and points" );
 
 	if ( fine && alembic_clip ( in, out ) )
 		return gather_finish ( out, why );
@@ -75,7 +73,7 @@ bool models::alembic_nodes ( alembic_scene& in, model& out ) {
 		stock::list < archive_property > values;
 		model_node made;
 		stock::text schema = object.schema;
-		bool mesh = schema.starts ( "AbcGeom_PolyMesh" ) || schema.starts ( "AbcGeom_SubD" ) || alembic_strand ( schema );
+		bool mesh = schema.starts ( "AbcGeom_PolyMesh" ) || schema.starts ( "AbcGeom_SubD" ) || alembic_strand ( schema ) || alembic_patch ( schema );
 		bool placed = schema.starts ( "AbcGeom_Xform" );
 
 		made.parent = object.parent >= 0 ? in.node_of [ object.parent ] : -1;
@@ -675,7 +673,10 @@ bool models::alembic_frames ( alembic_scene& in, alembic_mesh& mesh, int32_t bas
 		alembic_values normals;
 		model_morph made;
 
-		if ( !archive_reals ( in.from, mesh.points, frame, places ) || ( !mesh.strands && !alembic_values_read ( in.from, geometry, "N", 3, frame, normals ) ) )
+		if ( !archive_reals ( in.from, mesh.points, frame, places ) || ( !mesh.strands && !mesh.patched && !alembic_values_read ( in.from, geometry, "N", 3, frame, normals ) ) )
+			return false;
+
+		if ( mesh.patched && !alembic_patch_place ( in.from, mesh, places ) )
 			return false;
 
 		if ( mesh.strands ) {

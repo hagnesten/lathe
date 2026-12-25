@@ -61,6 +61,7 @@ namespace models {
 		stock::list < form_ring > rings;
 		form_mesh made;
 		stock::list < int32_t > ring;
+		stock::list < double > cuts [ 2 ];
 
 	};
 
@@ -121,6 +122,8 @@ namespace models {
 	bool form_round_holds ( const form_facing& state, int32_t a, int32_t b, int32_t c, int32_t d );
 
 	double form_strayed ( const form_touch& touch, const form_point& flat );
+
+	int32_t form_cuts_between ( const stock::list < double >& cuts, double a, double b );
 
 	bool form_refine ( form_facing& state );
 

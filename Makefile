@@ -748,6 +748,7 @@ SOURCES = \
 	src/match/repeating/repeating.cpp \
 	src/match/voices/voices.cpp \
 	src/models/alembic/archive/archive.cpp \
+	src/models/alembic/patches/patches.cpp \
 	src/models/alembic/reading/reading.cpp \
 	src/models/binding/binding.cpp \
 	src/models/boxes/boxes.cpp \
@@ -795,6 +796,7 @@ SOURCES = \
 	src/models/forms/sewing/sewing.cpp \
 	src/models/forms/space/space.cpp \
 	src/models/forms/surfaces/surfaces.cpp \
+	src/models/forms/trimming/trimming.cpp \
 	src/models/forms/weaving/weaving.cpp \
 	src/models/gathering/gathering.cpp \
 	src/models/glb/glb.cpp \
@@ -820,6 +822,7 @@ SOURCES = \
 	src/models/outfits/paging/paging.cpp \
 	src/models/outfits/wearing/wearing.cpp \
 	src/models/painting/painting.cpp \
+	src/models/patchwork/patchwork.cpp \
 	src/models/ply/layout/layout.cpp \
 	src/models/ply/reading/reading.cpp \
 	src/models/polygons/polygons.cpp \
@@ -847,6 +850,7 @@ SOURCES = \
 	src/models/usd/looks/looks.cpp \
 	src/models/usd/motion/motion.cpp \
 	src/models/usd/package/package.cpp \
+	src/models/usd/patches/patches.cpp \
 	src/models/usd/reading/reading.cpp \
 	src/models/usd/scene/scene.cpp \
 	src/models/usd/shapes/shapes.cpp \
@@ -1885,6 +1889,7 @@ SOURCES = \
 	src/tests/parentage_tests/parentage_tests.cpp \
 	src/tests/parts_tests/parts_tests.cpp \
 	src/tests/passage_tests/passage_tests.cpp \
+	src/tests/patchwork_tests/patchwork_tests.cpp \
 	src/tests/patterning_tests/patterning_tests.cpp \
 	src/tests/patterns_tests/patterns_tests.cpp \
 	src/tests/peers_tests/peers_tests.cpp \
@@ -3279,6 +3284,7 @@ HEADERS = \
 	src/match/repeating/repeating.h \
 	src/match/voices/voices.h \
 	src/models/alembic/archive/archive.h \
+	src/models/alembic/patches/patches.h \
 	src/models/alembic/reading/reading.h \
 	src/models/binding/binding.h \
 	src/models/boxes/boxes.h \
@@ -3326,6 +3332,7 @@ HEADERS = \
 	src/models/forms/sewing/sewing.h \
 	src/models/forms/space/space.h \
 	src/models/forms/surfaces/surfaces.h \
+	src/models/forms/trimming/trimming.h \
 	src/models/forms/weaving/weaving.h \
 	src/models/gathering/gathering.h \
 	src/models/glb/glb.h \
@@ -3351,6 +3358,7 @@ HEADERS = \
 	src/models/outfits/paging/paging.h \
 	src/models/outfits/wearing/wearing.h \
 	src/models/painting/painting.h \
+	src/models/patchwork/patchwork.h \
 	src/models/ply/layout/layout.h \
 	src/models/ply/reading/reading.h \
 	src/models/polygons/polygons.h \
@@ -3378,6 +3386,7 @@ HEADERS = \
 	src/models/usd/looks/looks.h \
 	src/models/usd/motion/motion.h \
 	src/models/usd/package/package.h \
+	src/models/usd/patches/patches.h \
 	src/models/usd/reading/reading.h \
 	src/models/usd/scene/scene.h \
 	src/models/usd/shapes/shapes.h \
@@ -4439,6 +4448,7 @@ HEADERS = \
 	src/tests/parentage_tests/parentage_tests.h \
 	src/tests/parts_tests/parts_tests.h \
 	src/tests/passage_tests/passage_tests.h \
+	src/tests/patchwork_tests/patchwork_tests.h \
 	src/tests/patterning_tests/patterning_tests.h \
 	src/tests/patterns_tests/patterns_tests.h \
 	src/tests/peers_tests/peers_tests.h \

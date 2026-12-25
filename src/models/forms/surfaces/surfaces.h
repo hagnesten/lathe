@@ -8,6 +8,7 @@
 #define FORM_LOOKS_SIDE 48
 #define FORM_QUARTER_TURN 1.5707963267948966
 #define FORM_AXIS_NEAR 1.0e-7
+#define FORM_NUDGES 4
 
 namespace models {
 
@@ -70,6 +71,8 @@ namespace models {
 	void form_surface_at ( const form_surface& one, const form_spot& at, form_touch& out );
 
 	void form_surface_spline_at ( const form_surface& one, const form_spot& at, form_touch& out );
+
+	bool form_surface_spline_faces ( const form_surface& one, const form_spot& at, form_touch& out );
 
 	form_spot form_surface_find ( const form_surface& one, const form_point& point, const form_spot* near );
 

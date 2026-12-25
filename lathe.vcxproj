@@ -2177,6 +2177,9 @@
     <ClCompile Include="src\models\alembic\archive\archive.cpp">
       <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\models\alembic\patches\patches.cpp">
+      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\models\alembic\reading\reading.cpp">
       <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
     </ClCompile>
@@ -2318,6 +2321,9 @@
     <ClCompile Include="src\models\forms\surfaces\surfaces.cpp">
       <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\models\forms\trimming\trimming.cpp">
+      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\models\forms\weaving\weaving.cpp">
       <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
     </ClCompile>
@@ -2391,6 +2397,9 @@
       <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\painting\painting.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\models\patchwork\patchwork.cpp">
       <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\ply\layout\layout.cpp">
@@ -2472,6 +2481,9 @@
       <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\package\package.cpp">
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\patches\patches.cpp">
       <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\reading\reading.cpp">
@@ -5507,6 +5519,9 @@
     <ClCompile Include="src\tests\passage_tests\passage_tests.cpp">
       <lathe_part>src/tests/osc_tests/osc_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\patchwork_tests\patchwork_tests.cpp">
+      <lathe_part>src/tests/osc_tests/osc_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\patterning_tests\patterning_tests.cpp">
       <lathe_part>src/tests/osc_tests/osc_tests.cpp</lathe_part>
     </ClCompile>
@@ -8153,6 +8168,7 @@
     <ClInclude Include="src\match\repeating\repeating.h" />
     <ClInclude Include="src\match\voices\voices.h" />
     <ClInclude Include="src\models\alembic\archive\archive.h" />
+    <ClInclude Include="src\models\alembic\patches\patches.h" />
     <ClInclude Include="src\models\alembic\reading\reading.h" />
     <ClInclude Include="src\models\binding\binding.h" />
     <ClInclude Include="src\models\boxes\boxes.h" />
@@ -8200,6 +8216,7 @@
     <ClInclude Include="src\models\forms\sewing\sewing.h" />
     <ClInclude Include="src\models\forms\space\space.h" />
     <ClInclude Include="src\models\forms\surfaces\surfaces.h" />
+    <ClInclude Include="src\models\forms\trimming\trimming.h" />
     <ClInclude Include="src\models\forms\weaving\weaving.h" />
     <ClInclude Include="src\models\gathering\gathering.h" />
     <ClInclude Include="src\models\glb\glb.h" />
@@ -8225,6 +8242,7 @@
     <ClInclude Include="src\models\outfits\paging\paging.h" />
     <ClInclude Include="src\models\outfits\wearing\wearing.h" />
     <ClInclude Include="src\models\painting\painting.h" />
+    <ClInclude Include="src\models\patchwork\patchwork.h" />
     <ClInclude Include="src\models\ply\layout\layout.h" />
     <ClInclude Include="src\models\ply\reading\reading.h" />
     <ClInclude Include="src\models\polygons\polygons.h" />
@@ -8252,6 +8270,7 @@
     <ClInclude Include="src\models\usd\looks\looks.h" />
     <ClInclude Include="src\models\usd\motion\motion.h" />
     <ClInclude Include="src\models\usd\package\package.h" />
+    <ClInclude Include="src\models\usd\patches\patches.h" />
     <ClInclude Include="src\models\usd\reading\reading.h" />
     <ClInclude Include="src\models\usd\scene\scene.h" />
     <ClInclude Include="src\models\usd\shapes\shapes.h" />
@@ -9300,6 +9319,7 @@
     <ClInclude Include="src\tests\parentage_tests\parentage_tests.h" />
     <ClInclude Include="src\tests\parts_tests\parts_tests.h" />
     <ClInclude Include="src\tests\passage_tests\passage_tests.h" />
+    <ClInclude Include="src\tests\patchwork_tests\patchwork_tests.h" />
     <ClInclude Include="src\tests\patterning_tests\patterning_tests.h" />
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h" />
     <ClInclude Include="src\tests\peers_tests\peers_tests.h" />
