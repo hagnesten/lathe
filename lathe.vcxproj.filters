@@ -4552,6 +4552,24 @@
     <Filter Include="src\sound\outputs\speakers">
       <UniqueIdentifier>{047C41F7-871C-3D6E-B9B0-6FE864CDAC53}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\saying">
+      <UniqueIdentifier>{2C439697-FCF8-F037-C230-0A6CC0209DD4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\saying\mouth">
+      <UniqueIdentifier>{C09AD825-2DB3-022E-0763-B2609CD071C1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\saying\phones">
+      <UniqueIdentifier>{E994B37E-9539-1E48-0768-DF5C302DF628}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\saying\pronouncing">
+      <UniqueIdentifier>{41AA9A78-C335-1E1C-2A22-15AAC6E6F871}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\saying\sentence">
+      <UniqueIdentifier>{809018A9-9B05-4C0F-1330-6301BC47D7FC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\saying\spellings">
+      <UniqueIdentifier>{12E2A400-D3F6-A9D7-CAF8-E887FCD49AE1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\songs">
       <UniqueIdentifier>{6332E723-78D5-1155-4471-0E012AD9A03F}</UniqueIdentifier>
     </Filter>
@@ -6369,6 +6387,9 @@
     </Filter>
     <Filter Include="src\tests\saving_tests">
       <UniqueIdentifier>{4FA70F01-1D91-0D4F-EEE6-52DA0526604F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\saying_tests">
+      <UniqueIdentifier>{998E1C86-41C9-A7D3-74E5-CAE79F3668E2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\scaling_tests">
       <UniqueIdentifier>{BD63DA78-5D1B-404A-25AF-E120ACE5501B}</UniqueIdentifier>
@@ -12054,6 +12075,21 @@
     <ClCompile Include="src\sound\outputs\speakers\speakers.cpp">
       <Filter>src\sound\outputs\speakers</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\saying\mouth\mouth.cpp">
+      <Filter>src\sound\saying\mouth</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\saying\phones\phones.cpp">
+      <Filter>src\sound\saying\phones</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\saying\pronouncing\pronouncing.cpp">
+      <Filter>src\sound\saying\pronouncing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\saying\sentence\sentence.cpp">
+      <Filter>src\sound\saying\sentence</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\saying\spellings\spellings.cpp">
+      <Filter>src\sound\saying\spellings</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\songs\bank\bank.cpp">
       <Filter>src\sound\songs\bank</Filter>
     </ClCompile>
@@ -13760,6 +13796,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\saving_tests\saving_tests.cpp">
       <Filter>src\tests\saving_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\saying_tests\saying_tests.cpp">
+      <Filter>src\tests\saying_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\scaling_tests\scaling_tests.cpp">
       <Filter>src\tests\scaling_tests</Filter>
@@ -19583,6 +19622,21 @@
     <ClInclude Include="src\sound\outputs\speakers\speakers.h">
       <Filter>src\sound\outputs\speakers</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\saying\mouth\mouth.h">
+      <Filter>src\sound\saying\mouth</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\saying\phones\phones.h">
+      <Filter>src\sound\saying\phones</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\saying\pronouncing\pronouncing.h">
+      <Filter>src\sound\saying\pronouncing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\saying\sentence\sentence.h">
+      <Filter>src\sound\saying\sentence</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\saying\spellings\spellings.h">
+      <Filter>src\sound\saying\spellings</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\songs\bank\bank.h">
       <Filter>src\sound\songs\bank</Filter>
     </ClInclude>
@@ -21331,6 +21385,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\saving_tests\saving_tests.h">
       <Filter>src\tests\saving_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\saying_tests\saying_tests.h">
+      <Filter>src\tests\saying_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\scaling_tests\scaling_tests.h">
       <Filter>src\tests\scaling_tests</Filter>

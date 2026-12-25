@@ -1387,6 +1387,11 @@ SOURCES = \
 	src/sound/mixing/voice/voice.cpp \
 	src/sound/outputs/outlet/outlet.cpp \
 	src/sound/outputs/speakers/speakers.cpp \
+	src/sound/saying/mouth/mouth.cpp \
+	src/sound/saying/phones/phones.cpp \
+	src/sound/saying/pronouncing/pronouncing.cpp \
+	src/sound/saying/sentence/sentence.cpp \
+	src/sound/saying/spellings/spellings.cpp \
 	src/sound/songs/bank/bank.cpp \
 	src/sound/songs/notes/notes.cpp \
 	src/sound/songs/synth/synth.cpp \
@@ -1956,6 +1961,7 @@ SOURCES = \
 	src/tests/ruling_tests/ruling_tests.cpp \
 	src/tests/runner/runner.cpp \
 	src/tests/saving_tests/saving_tests.cpp \
+	src/tests/saying_tests/saying_tests.cpp \
 	src/tests/scaling_tests/scaling_tests.cpp \
 	src/tests/scene_tests/scene_tests.cpp \
 	src/tests/scenes_tests/scenes_tests.cpp \
@@ -3911,6 +3917,11 @@ HEADERS = \
 	src/sound/mixing/voice/voice.h \
 	src/sound/outputs/outlet/outlet.h \
 	src/sound/outputs/speakers/speakers.h \
+	src/sound/saying/mouth/mouth.h \
+	src/sound/saying/phones/phones.h \
+	src/sound/saying/pronouncing/pronouncing.h \
+	src/sound/saying/sentence/sentence.h \
+	src/sound/saying/spellings/spellings.h \
 	src/sound/songs/bank/bank.h \
 	src/sound/songs/notes/notes.h \
 	src/sound/songs/synth/synth.h \
@@ -4494,6 +4505,7 @@ HEADERS = \
 	src/tests/ruling_tests/ruling_tests.h \
 	src/tests/runner/runner.h \
 	src/tests/saving_tests/saving_tests.h \
+	src/tests/saying_tests/saying_tests.h \
 	src/tests/scaling_tests/scaling_tests.h \
 	src/tests/scene_tests/scene_tests.h \
 	src/tests/scenes_tests/scenes_tests.h \

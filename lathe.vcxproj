@@ -4013,6 +4013,21 @@
     <ClCompile Include="src\sound\outputs\speakers\speakers.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\sound\saying\mouth\mouth.cpp">
+      <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\saying\phones\phones.cpp">
+      <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\saying\pronouncing\pronouncing.cpp">
+      <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\saying\sentence\sentence.cpp">
+      <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\saying\spellings\spellings.cpp">
+      <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\sound\songs\bank\bank.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
     </ClCompile>
@@ -4077,37 +4092,37 @@
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\sound\tones\mending\mending.cpp">
-      <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
+      <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\sound\tones\tone\tone.cpp">
-      <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
+      <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\sound\tones\weave\weave.cpp">
-      <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
+      <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\it_file\it_file.cpp">
-      <lathe_part>src/sound/tracked/it_file/it_file.cpp</lathe_part>
+      <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\letters\letters.cpp">
-      <lathe_part>src/sound/tracked/it_file/it_file.cpp</lathe_part>
+      <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\mod_file\mod_file.cpp">
-      <lathe_part>src/sound/tracked/it_file/it_file.cpp</lathe_part>
+      <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\module\module.cpp">
-      <lathe_part>src/sound/tracked/it_file/it_file.cpp</lathe_part>
+      <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\player\player.cpp">
-      <lathe_part>src/sound/tracked/it_file/it_file.cpp</lathe_part>
+      <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\s3m_file\s3m_file.cpp">
-      <lathe_part>src/sound/tracked/it_file/it_file.cpp</lathe_part>
+      <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\voices\voices.cpp">
-      <lathe_part>src/sound/tracked/it_file/it_file.cpp</lathe_part>
+      <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\xm_file\xm_file.cpp">
-      <lathe_part>src/sound/tracked/it_file/it_file.cpp</lathe_part>
+      <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
@@ -5718,6 +5733,9 @@
       <lathe_part>src/tests/rows_tests/rows_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\saving_tests\saving_tests.cpp">
+      <lathe_part>src/tests/rows_tests/rows_tests.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\tests\saying_tests\saying_tests.cpp">
       <lathe_part>src/tests/rows_tests/rows_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\scaling_tests\scaling_tests.cpp">
@@ -8740,6 +8758,11 @@
     <ClInclude Include="src\sound\mixing\voice\voice.h" />
     <ClInclude Include="src\sound\outputs\outlet\outlet.h" />
     <ClInclude Include="src\sound\outputs\speakers\speakers.h" />
+    <ClInclude Include="src\sound\saying\mouth\mouth.h" />
+    <ClInclude Include="src\sound\saying\phones\phones.h" />
+    <ClInclude Include="src\sound\saying\pronouncing\pronouncing.h" />
+    <ClInclude Include="src\sound\saying\sentence\sentence.h" />
+    <ClInclude Include="src\sound\saying\spellings\spellings.h" />
     <ClInclude Include="src\sound\songs\bank\bank.h" />
     <ClInclude Include="src\sound\songs\notes\notes.h" />
     <ClInclude Include="src\sound\songs\synth\synth.h" />
@@ -9323,6 +9346,7 @@
     <ClInclude Include="src\tests\ruling_tests\ruling_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\saving_tests\saving_tests.h" />
+    <ClInclude Include="src\tests\saying_tests\saying_tests.h" />
     <ClInclude Include="src\tests\scaling_tests\scaling_tests.h" />
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />
     <ClInclude Include="src\tests\scenes_tests\scenes_tests.h" />
