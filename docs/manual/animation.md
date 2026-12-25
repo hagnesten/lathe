@@ -210,7 +210,7 @@ An event key in a clip sends an `animation_event_2d` when the animator's time pa
 
 ## The Animation view
 
-![The Animation view under the scene: a knight rigged from a Photoshop file, its Wave clip's keys per bone in the dopesheet and the forearm's angle in the curve view](../media/animation.png)
+![The Animation view under the scene: a beekeeper rigged from a Photoshop file, its Wave clip's keys per bone in the dopesheet and the forearm's angle in the curve view](../media/animation.png)
 
 Window > Animation, or `view_show view=animation`, shows the Animation view (`src/workshop/views/animation`), a tab beside the Content view and the Console in the 2D workspace. It edits one clip at a time: the one `animation_edit` picked, under the entity whose `animator_2d` plays it.
 
@@ -261,7 +261,7 @@ What a clip does to these numbers is only shown, never kept: before every action
 | `animation_curve id=@clip times="..." curve= [target=@entity] [channel] [handles="0.333 0 0.667 1"]` | Sets the keys' curves and bezier handles. One step |
 | `animation_event id=@clip time= name=` | Puts an event on a frame. One step |
 
-The knight in the picture above is a Photoshop file of ten layers, brought in with `entity_create_layers` and given bones with `rig_create`. Its Wave clip has five keys on each of five bones, bezier curves on the arm and forearm and a `wave` event. The forearm's sprite is selected, so the scene view's bar shows the weight brush's tools and the inspector its `skin_2d`.
+The beekeeper in the picture above is a Photoshop file of ten layers, brought in with `entity_create_layers` and given bones with `rig_create`. Its Wave clip has five keys on each of five bones, all with bezier curves, and a `wave` event. The forearm's sprite is selected, so the scene view's bar shows the weight brush's tools and the inspector its `skin_2d`.
 
 ## Characters from layered art
 
