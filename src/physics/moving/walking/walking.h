@@ -190,6 +190,8 @@ namespace physics {
 
 	void walking_swim_end ( walk_run& run );
 
+	shape walking_grasp ( const walk_run& run, double lifted );
+
 	bool walking_touches ( const walk_run& run, const walk_ladder& one, const shape& form, stock::vector3d place );
 
 	bool walking_takes ( const walk_run& run, const walk_ladder& one, stock::vector3d place, stock::vector3d velocity );

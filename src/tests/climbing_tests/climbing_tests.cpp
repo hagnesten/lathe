@@ -196,7 +196,7 @@ void tests::climbing_works_from_zones_in_3d_and_2d ( check& report ) {
 	moving_start ( bench, 1.0 / 60.0 );
 	rungs.kind = lathe::ZONE_CLIMB;
 	rungs.push = { 0.0f, 0.0f, 1.0f };
-	bodies_size ( bench.game, bodies_solid ( bench.game, 0.0, 1.5, -2.0, TYPES_COLLIDER_BOX, false ), 4.0f, 3.0f, 4.0f );
+	bodies_size ( bench.game, bodies_solid ( bench.game, 0.0, 1.5, -6.0, TYPES_COLLIDER_BOX, false ), 4.0f, 3.0f, 12.0f );
 	zones_make ( bench.game, rungs, 0.0, 1.5, 0.1, 0.8f, 3.0f, 0.2f );
 
 	world::entity crate = bodies_solid ( bench.game, 0.6, 2.0, 0.6, TYPES_COLLIDER_BOX, true );

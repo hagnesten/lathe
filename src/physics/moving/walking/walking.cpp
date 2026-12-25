@@ -614,7 +614,9 @@ bool physics::walking_takes ( const walk_run& run, const walk_ladder& one, stock
 	if ( !meant && ( !faces || state.swimming ) )
 		return false;
 
-	return walking_touches ( run, one, walking_shape ( run.how, state.crouched, 0.0 ), place );
+	double under = into < -WALKING_MEANT && velocity.y <= 0.0 ? run.how.radius : 0.0;
+
+	return walking_touches ( run, one, walking_shape ( run.how, state.crouched, -under ), place );
 
 }
 
@@ -628,9 +630,19 @@ const physics::walk_ladder* physics::walking_ladder ( const walk_run& run, stock
 
 }
 
+physics::shape physics::walking_grasp ( const walk_run& run, double lifted ) {
+
+	shape made = walking_shape ( run.how, run.state.crouched, lifted );
+
+	made.radius += static_cast < float > ( WALKING_NARROW );
+
+	return made;
+
+}
+
 const physics::walk_ladder* physics::walking_held ( const walk_run& run ) {
 
-	shape form = walking_shape ( run.how, run.state.crouched, 0.0 );
+	shape form = walking_grasp ( run, -run.how.radius );
 
 	for ( int32_t i = 0; i < run.how.ladder_count; i++ )
 		if ( walking_touches ( run, run.how.ladders [ i ], form, run.state.place ) )
@@ -670,6 +682,7 @@ void physics::walking_climb ( walk_run& run, double left ) {
 	walk_state& state = run.state;
 	const walk_settings& how = run.how;
 	shape form = walking_shape ( how, state.crouched, 0.0 );
+	shape hold = walking_grasp ( run, -how.radius );
 	const walk_ladder* held = walking_held ( run );
 
 	if ( !held || run.order.drop ) {
@@ -683,6 +696,7 @@ void physics::walking_climb ( walk_run& run, double left ) {
 
 	const walk_ladder& one = *held;
 	bool faces = stock::dot ( one.out, one.out ) > 0.0;
+	double lift = stock::min ( how.step, how.radius );
 	double into = -stock::dot ( run.order.wish, one.out );
 	double rise = stock::clamp ( run.order.wish.y + into, -1.0, 1.0 );
 	stock::vector3d level = { run.order.wish.x, 0.0, run.order.wish.z };
@@ -692,7 +706,9 @@ void physics::walking_climb ( walk_run& run, double left ) {
 	arc path;
 	arc_hit met;
 
-	if ( into <= WALKING_MEANT && !walking_touches ( run, one, form, state.place + one.up * WALKING_TOP ) )
+	bool over = into > WALKING_MEANT && walking_fits ( run.in, how, state.crouched, state.place + one.up * ( how.radius - lift ) - one.out * how.radius );
+
+	if ( !over && !walking_touches ( run, one, walking_grasp ( run, 0.0 ), state.place + one.up * WALKING_TOP ) )
 		run.planes [ run.plane_count++ ] = one.up * -1.0;
 
 	stock::vector3d speed = walking_along ( run, state.velocity - one.flow );
@@ -723,7 +739,7 @@ void physics::walking_climb ( walk_run& run, double left ) {
 	if ( arcs_cast ( run.in, path, form, nullptr, { }, filter, met ) )
 		time = met.time;
 
-	bool leaves = !walking_touches ( run, one, form, arcs_place ( path, time ) );
+	bool leaves = !walking_touches ( run, one, hold, arcs_place ( path, time ) );
 
 	if ( leaves ) {
 
@@ -734,20 +750,22 @@ void physics::walking_climb ( walk_run& run, double left ) {
 
 			double middle = ( low + high ) * 0.5;
 
-			( walking_touches ( run, one, form, arcs_place ( path, middle ) ) ? low : high ) = middle;
+			( walking_touches ( run, one, hold, arcs_place ( path, middle ) ) ? low : high ) = middle;
 
 		}
 
 		stock::vector3d beyond = arcs_place ( path, high );
 		double risen = stock::dot ( beyond - path.from, one.up );
 
-		leaves = into > WALKING_MEANT || risen <= 0.0 || !walking_touches ( run, one, form, beyond - one.up * risen );
+		leaves = into > WALKING_MEANT || risen <= 0.0 || !walking_touches ( run, one, hold, beyond - one.up * risen );
 		time = leaves ? high : low;
 		met.hit = false;
 
 	}
 
-	if ( met.hit && met.normal.y > WALKING_UPWARD ) {
+	bool ledge = faces && walking_fits ( run.in, how, state.crouched, arcs_place ( path, time ) + one.out * how.radius - one.up * ( how.radius + lift ) );
+
+	if ( met.hit && met.normal.y > WALKING_UPWARD && !ledge ) {
 
 		state.climbing = false;
 

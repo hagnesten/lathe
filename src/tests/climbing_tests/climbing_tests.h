@@ -4,7 +4,7 @@
 #include "tests/walking_tests/walking_tests.h"
 #include "tests/moving_tests/moving_tests.h"
 
-#define CLIMBING_SCENE_HASH 0x0ull
+#define CLIMBING_SCENE_HASH 0x13AAED0682CF93A8ull
 
 namespace tests {
 
