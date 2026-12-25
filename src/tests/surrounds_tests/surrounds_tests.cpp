@@ -192,14 +192,54 @@ void tests::surrounds_end_at_their_box ( check& report ) {
 			report.expect ( surrounds_at ( pixels, 44, 32, 1 ) > 250 && surrounds_at ( pixels, 47, 32, 1 ) == 0 && surrounds_at ( pixels, 16, 32, 1 ) == 0, "a box half a meter wide ends 13.3 columns from the middle of a pane 1.8 m away" );
 
 		one.surrounds [ 0 ].soft = 0.25f;
-		one.surrounds [ 0 ].half [ 0 ] = 0.5f;
-		one.surrounds [ 0 ].inward [ 0 ] = 2.0f;
 
 		for ( int32_t i = 1; i < 7; i++ )
 			one.items [ i ].material = stock::name ( "gray.material" );
 
 		if ( materials_draw ( report, on, one, pixels ) )
 			report.expect ( surrounds_at ( pixels, 47, 32, 1 ) > surrounds_at ( pixels, 52, 32, 1 ) && surrounds_at ( pixels, 52, 32, 1 ) > surrounds_at ( pixels, 57, 32, 1 ), "and a soft edge fades" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::surrounds_reach_the_walls_they_fit ( check& report ) {
+
+	const float half [ 3 ] = { 0.3f, 0.2f, 0.3f };
+	const float middle [ 3 ] = { 0.0f, 0.0f, -0.6f };
+	const char* said [ 3 ] = { "a wall right where the box ends is lit by the room, out to its corners", "so is one a little outside that faces in", "the far side of a wall, which faces away, is left to the sky" };
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) && surrounds_begin ( report, one ) ) {
+
+		one.items.push ( materials_pane ( "white.material", 1.2f, -0.3f ) );
+
+		for ( int32_t i = 0; i < 6; i++ )
+			one.items.push ( surrounds_wall ( "bright.material", i / 2, i % 2 == 0 ? 1.0f : -1.0f ) );
+
+		one.surrounds.push ( surrounds_box ( 0.6f ) );
+		one.surrounds [ 0 ].soft = 0.2f;
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			one.surrounds [ 0 ].half [ 2 ] = half [ i ];
+			one.surrounds [ 0 ].inward [ 10 ] = 1.0f / half [ i ];
+			one.surrounds [ 0 ].inward [ 11 ] = -middle [ i ] / half [ i ];
+
+			if ( !materials_draw ( report, on, one, pixels ) )
+				break;
+
+			int32_t center = surrounds_at ( pixels, 32, 32, 1 );
+			int32_t corner = surrounds_at ( pixels, 5, 5, 1 );
+
+			report.expect ( i < 2 ? center > 250 && corner > 250 : center == 0 && corner == 0, stock::writer ( ).add ( said [ i ] ).add ( ": " ).number ( center ).add ( " and " ).number ( corner ).get ( ) );
+
+		}
 
 	}
 
@@ -394,6 +434,7 @@ void tests::surrounds_tests ( suite& into ) {
 	into.add ( "surrounds_show_walls_in_mirrors", surrounds_show_walls_in_mirrors );
 	into.add ( "surrounds_light_by_walls", surrounds_light_by_walls );
 	into.add ( "surrounds_end_at_their_box", surrounds_end_at_their_box );
+	into.add ( "surrounds_reach_the_walls_they_fit", surrounds_reach_the_walls_they_fit );
 	into.add ( "surrounds_look_again_when_lights_change", surrounds_look_again_when_lights_change );
 	into.add ( "surrounds_look_again_for_other_layers", surrounds_look_again_for_other_layers );
 	into.add ( "surrounds_come_from_the_components", surrounds_come_from_the_components );

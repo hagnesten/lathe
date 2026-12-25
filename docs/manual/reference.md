@@ -2214,7 +2214,7 @@ A room that is lit by, and mirrors, what is inside it
 | Field | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `size` | `vector3` | `{ 10.0f , 4.0f , 10.0f }` | Width, height and depth in meters of the room it mirrors and lights; make it fit the walls |
-| `soft` | `float` | `0.5f` | Meters inside its edge over which it takes over from what is outside |
+| `soft` | `float` | `0.2f` | Meters past its edge over which it gives way to what is outside; keep it thinner than the walls |
 | `strength` | `float` | `1.0f` | How far mirrors inside show the room in place of the sky (0.0 to 1.0) |
 | `light` | `float` | `1.0f` | How far the room lights what is inside in place of the sky (0.0 to 1.0) |
 | `bounces` | `uint32_t` | `2` | How often light goes on from wall to wall (0.0 to 8.0) |

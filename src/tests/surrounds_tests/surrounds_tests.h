@@ -32,6 +32,8 @@ namespace tests {
 
 	void surrounds_end_at_their_box ( check& report );
 
+	void surrounds_reach_the_walls_they_fit ( check& report );
+
 	void surrounds_look_again_when_lights_change ( check& report );
 
 	void surrounds_look_again_for_other_layers ( check& report );

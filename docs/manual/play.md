@@ -1334,7 +1334,7 @@ Without more, the sky lights and is mirrored by everything, indoors too. A `surr
 | Field | What it does |
 | --- | --- |
 | `size` | Width, height and depth of the room in meters. Mirrored walls sit where the box ends, so make it fit them |
-| `soft` | Meters inside the edge over which it takes over from what is outside |
+| `soft` | Meters past the edge over which it gives way to what is outside. The walls the box fits, and the floor and ceiling, belong to the room; their far sides do not. Keep it thinner than the walls |
 | `strength` | How far mirrors show the room, from 0 to 1 |
 | `light` | How far the room lights what is inside, from 0 to 1 |
 | `bounces` | How often light goes on from wall to wall, up to 8 |
