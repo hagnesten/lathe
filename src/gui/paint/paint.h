@@ -5,6 +5,8 @@
 #include "gui/nodes/nodes.h"
 #include "fonts/text/layout/layout.h"
 
+#define PAINT_LOGO_UNITS 117.0f
+#define PAINT_LOGO_TEETH 12
 #define PAINT_DOTS "..."
 #define PAINT_DECIMALS_MOST 6
 #define PAINT_MARK 2.0f

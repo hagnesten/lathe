@@ -12,6 +12,7 @@
 #include "gui/logos/logos.h"
 #include "gui/strokes/strokes.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/trigonometry/trigonometry.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/utf/utf.h"
 
@@ -665,13 +666,26 @@ void gui::paint_back ( const theme& look, const node& one, tone rest, graphics::
 
 void gui::paint_logo ( const theme& look, float x, float y, float size, graphics::canvas& paint ) {
 
-	const float* mark = style_color ( look, tone::ACCENT_TEXT );
-	float u = size / 20.0f;
+	const float* mark = style_color ( look, tone::TEXT );
+	float u = size / PAINT_LOGO_UNITS;
+	float cx = x + size * 0.5f;
+	float cy = y + size * 0.5f;
 
-	graphics::canvas_rounded ( paint, x, y, size, size, 5.0f * u, style_color ( look, tone::ACCENT ) );
-	graphics::canvas_rounded ( paint, x + 5.5f * u, y + 4.5f * u, 3.0f * u, 11.0f * u, 1.5f * u, mark );
-	graphics::canvas_rounded ( paint, x + 5.5f * u, y + 12.5f * u, 9.5f * u, 3.0f * u, 1.5f * u, mark );
-	graphics::canvas_circle ( paint, x + 13.0f * u, y + 6.5f * u, 2.0f * u, mark );
+	graphics::canvas_frame ( paint, cx - 48.5f * u, cy - 48.5f * u, 97.0f * u, 97.0f * u, 48.5f * u, 11.5f * u, mark );
+	graphics::canvas_rounded ( paint, cx - 16.5f * u, cy - 22.5f * u, 15.0f * u, 45.0f * u, 1.5f * u, mark );
+	graphics::canvas_rounded ( paint, cx - 16.5f * u, cy + 7.5f * u, 33.0f * u, 15.0f * u, 1.5f * u, mark );
+
+	for ( int32_t i = 0; i < PAINT_LOGO_TEETH; i++ ) {
+
+		float angle = static_cast < float > ( i ) * 6.2831853f / PAINT_LOGO_TEETH;
+		float tooth_x = cx + stock::cos ( angle ) * 52.5f * u;
+		float tooth_y = cy + stock::sin ( angle ) * 52.5f * u;
+		graphics::shape made = graphics::shape_rectangle ( tooth_x - 6.0f * u, tooth_y - 8.2f * u, 12.0f * u, 16.4f * u, mark );
+
+		made.angle = angle;
+		graphics::canvas_shape ( paint, made );
+
+	}
 
 }
 
