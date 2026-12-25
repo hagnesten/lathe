@@ -59,6 +59,6 @@ namespace image {
 
 	bool luminaire_picture ( const luminaire& from, int32_t side, picture& out );
 
-	float luminaire_mean ( const picture& from );
+	float luminaire_mean ( const picture& from, bool ahead = false );
 
 }

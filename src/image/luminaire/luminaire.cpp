@@ -265,7 +265,7 @@ bool image::luminaire_picture ( const luminaire& from, int32_t side, picture& ou
 
 }
 
-float image::luminaire_mean ( const picture& from ) {
+float image::luminaire_mean ( const picture& from, bool ahead ) {
 
 	double sum = 0.0;
 	double whole = 0.0;
@@ -278,9 +278,13 @@ float image::luminaire_mean ( const picture& from ) {
 
 			float color [ 4 ];
 
+			whole += wide;
+
+			if ( ahead && ( x < from.width / 4 || x >= from.width - from.width / 4 ) )
+				continue;
+
 			from.read ( x, y, color );
 			sum += wide * static_cast < double > ( color [ 0 ] );
-			whole += wide;
 
 		}
 

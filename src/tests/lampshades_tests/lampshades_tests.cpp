@@ -382,6 +382,64 @@ void tests::lampshades_profiles_keep_their_lumens ( check& report ) {
 
 }
 
+bool tests::lampshades_beam_profile ( const materials_case& one, const char* name ) {
+
+	return materials_write ( one, name, "IESNA:LM-63-2002\n[TEST] a narrow beam\nTILT=NONE\n1 1000 1 5 1 1 2 0 0 0\n1 1 10\n0 10 15 20 90\n0\n500 500 0 0 0\n" );
+
+}
+
+void tests::lampshades_panels_take_profiles ( check& report ) {
+
+	materials_case one;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !lampshades_begin ( report, one ) )
+		return;
+
+	const int32_t middle = ( MATERIALS_TEST_SIZE / 2 * MATERIALS_TEST_SIZE + MATERIALS_TEST_SIZE / 2 ) * 4;
+	const int32_t aside = ( MATERIALS_TEST_SIZE / 2 * MATERIALS_TEST_SIZE + 2 ) * 4;
+	graphics::mesh_lamp& lamp = lampshades_lamp ( one, MESH_LAMP_PANEL, "", 1.0f );
+	stock::list < uint8_t > plain;
+
+	report.expect ( lampshades_even_profile ( one, "even.ies" ) && lampshades_beam_profile ( one, "beam.ies" ), "an even profile and a narrow one are written" );
+	lamp.half_wide = 0.1f;
+	lamp.half_high = 0.1f;
+	lamp.real = true;
+
+	for ( float& part : lamp.color )
+		part = 20.0f;
+
+	bool drawn = materials_draw ( report, on, one, plain );
+
+	for ( int32_t i = 0; drawn && i < 2; i++ ) {
+
+		stock::list < uint8_t > even;
+		stock::list < uint8_t > beam;
+		stock::writer said;
+		int32_t most = 0;
+
+		lamp.spread = i == 0 ? 0.0f : 1.0f;
+		lamp.shade = stock::name ( "even.ies" );
+		drawn = materials_draw ( report, on, one, even );
+		lamp.shade = stock::name ( "beam.ies" );
+		drawn = drawn && materials_draw ( report, on, one, beam );
+
+		if ( !drawn )
+			break;
+
+		for ( int32_t k = 0; k < plain.count ( ); k++ )
+			most = stock::max ( most, stock::abs ( plain [ k ] - even [ k ] ) );
+
+		said.add ( i == 0 ? "in candelas" : "in lumens" ).add ( ", an even profile leaves a panel as it is, off by at most " ).number ( most ).add ( ", and a beam gives " ).number ( beam [ middle ] ).add ( " ahead and " ).number ( beam [ aside ] ).add ( " aside for " ).number ( plain [ middle ] ).add ( " and " ).number ( plain [ aside ] );
+		report.expect ( plain [ middle ] > 40 && plain [ aside ] > 10 && most <= 2 && beam [ aside ] <= 1 && ( i == 0 ? stock::abs ( beam [ middle ] - plain [ middle ] ) <= 2 : beam [ middle ] > plain [ middle ] + 20 ), said.get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::lampshades_are_read_from_a_pack_and_again ( check& report ) {
 
 	materials_case one;
@@ -514,6 +572,16 @@ bool tests::lampshades_draw_each ( check& report, gpu::device on, materials_case
 
 	lampshades_lamp ( one, MESH_LAMP_POINT, "even.ies", 0.7f );
 	fine = fine && materials_draw ( report, on, one, pixels [ 1 ] );
+
+	graphics::mesh_lamp& panel = lampshades_lamp ( one, MESH_LAMP_PANEL, "beam.ies", 1.0f );
+
+	panel.half_wide = 0.3f;
+	panel.half_high = 0.2f;
+
+	for ( float& part : panel.color )
+		part = 3.0f;
+
+	fine = fine && materials_draw ( report, on, one, pixels [ 3 ] );
 	one.light.lamps.clear ( );
 	one.light.sun_shade = stock::name ( "quarters.tga" );
 	one.light.sun_tile [ 0 ] = 0.1f;
@@ -528,10 +596,10 @@ void tests::lampshades_match_on_the_graphics_card ( check& report ) {
 
 	gpu_session session;
 	materials_case one;
-	stock::list < uint8_t > plain [ 3 ];
-	stock::list < uint8_t > pixels [ 3 ];
+	stock::list < uint8_t > plain [ 4 ];
+	stock::list < uint8_t > pixels [ 4 ];
 
-	bool written = lampshades_begin ( report, one ) && lampshades_quarters ( one, "quarters.tga" ) && lampshades_even_profile ( one, "even.ies" );
+	bool written = lampshades_begin ( report, one ) && lampshades_quarters ( one, "quarters.tga" ) && lampshades_even_profile ( one, "even.ies" ) && lampshades_beam_profile ( one, "beam.ies" );
 	gpu::device on = reference_device_open ( report );
 	bool drawn = written && gpu::device_valid ( on ) && lampshades_draw_each ( report, on, one, plain );
 
@@ -546,7 +614,10 @@ void tests::lampshades_match_on_the_graphics_card ( check& report ) {
 
 			int32_t spot = materials_apart ( plain [ 0 ], pixels [ 0 ] );
 			int32_t profile = materials_apart ( plain [ 1 ], pixels [ 1 ] );
+			int32_t panel = materials_apart ( plain [ 3 ], pixels [ 3 ] );
 			float sun = lampshades_light_apart ( plain [ 2 ], pixels [ 2 ] ) * 256.0f;
+
+			report.expect ( panel <= 3, stock::writer ( ).add ( "a panel shining by a profile is within " ).number ( panel ).add ( " of 255 of the processor's" ).get ( ) );
 
 			report.expect ( spot <= 3 && profile <= 3, stock::writer ( ).add ( "a spot's picture is within " ).number ( spot ).add ( " of 255 of the processor's and a profile within " ).number ( profile ).get ( ) );
 			report.expect ( sun <= 3.0f, stock::writer ( ).add ( "a sun's picture repeated every 3 pixels is, past the rounding of what is stored, within " ).fixed ( sun, 2 ).add ( " of the 256 steps a card blends in, where across, down and between sizes may each be one off" ).get ( ) );
@@ -696,6 +767,7 @@ void tests::lampshades_tests ( suite& into ) {
 	into.add ( "lampshades_points_throw_pictures_all_around", lampshades_points_throw_pictures_all_around );
 	into.add ( "lampshades_suns_repeat_pictures", lampshades_suns_repeat_pictures );
 	into.add ( "lampshades_profiles_keep_their_lumens", lampshades_profiles_keep_their_lumens );
+	into.add ( "lampshades_panels_take_profiles", lampshades_panels_take_profiles );
 	into.add ( "lampshades_are_read_from_a_pack_and_again", lampshades_are_read_from_a_pack_and_again );
 	into.add ( "lampshades_come_from_the_component", lampshades_come_from_the_component );
 	into.add ( "lampshades_match_on_the_graphics_card", lampshades_match_on_the_graphics_card );

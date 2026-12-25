@@ -35,6 +35,10 @@ namespace tests {
 
 	void lampshades_profiles_keep_their_lumens ( check& report );
 
+	bool lampshades_beam_profile ( const materials_case& one, const char* name );
+
+	void lampshades_panels_take_profiles ( check& report );
+
 	void lampshades_are_read_from_a_pack_and_again ( check& report );
 
 	void lampshades_come_from_the_component ( check& report );

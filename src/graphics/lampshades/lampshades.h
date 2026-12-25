@@ -24,6 +24,7 @@ namespace graphics {
 		bool loaded = false;
 		bool live = false;
 		float mean = 0.0f;
+		float ahead = 0.0f;
 		stock::list < float > tilts;
 		stock::list < float > shares;
 		stock::text problem;

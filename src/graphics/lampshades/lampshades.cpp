@@ -90,6 +90,7 @@ bool graphics::lampshades_read ( const stock::text& path, lampshade& into, image
 		}
 
 		into.mean = image::luminaire_mean ( out );
+		into.ahead = image::luminaire_mean ( out, true );
 		into.tilts = profile.tilts;
 		into.shares = profile.shares;
 
@@ -227,22 +228,32 @@ void graphics::lampshades_lamp ( const mesh_drawer& drawer, const mesh_lamp& lam
 
 	const lampshade& one = drawer.lampshades [ at ];
 	float slot = static_cast < float > ( at + 1 );
+	bool panel = lamp.kind == MESH_LAMP_PANEL;
 
-	if ( lamp.kind == MESH_LAMP_PANEL ) {
-
-		row [ 21 ] = one.profile || lamp.form > MESH_LAMP_DISC ? 0.0f : slot;
-
+	if ( panel && lamp.form > MESH_LAMP_DISC )
 		return;
 
-	}
-
-	row [ 19 ] = one.profile || lamp.kind == MESH_LAMP_POINT ? -slot : slot;
+	if ( panel )
+		row [ 21 ] = one.profile ? -slot : slot;
+	else
+		row [ 19 ] = one.profile || lamp.kind == MESH_LAMP_POINT ? -slot : slot;
 
 	if ( !one.profile )
 		return;
 
 	float leaning = stock::acos ( stock::clamp ( -lamp.toward [ 1 ], -1.0f, 1.0f ) ) * 180.0f / stock::pi_float;
-	float strength = image::luminaire_tilted ( one.tilts, one.shares, leaning ) * ( lamp.spread > 0.0f ? lamp.spread / one.mean : 1.0f );
+	float strength = image::luminaire_tilted ( one.tilts, one.shares, leaning );
+
+	if ( panel ) {
+
+		row [ 11 ] = lamp.spread > 0.0f ? strength * 0.25f / stock::max ( one.ahead, 0.0001f ) : strength;
+
+		return;
+
+	}
+
+	if ( lamp.spread > 0.0f )
+		strength *= lamp.spread / one.mean;
 
 	for ( int32_t c = 0; c < 3; c++ )
 		row [ 4 + c ] *= strength;

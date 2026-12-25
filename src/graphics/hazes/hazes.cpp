@@ -161,6 +161,8 @@ constinit const char* const graphics::hazes_source =
 	"\t\tfloat3 shining = tint.rgb * ( fade * haze_lamp_open ( -to_lamp, place.xyz, edge, place.w, nudge ) * haze_leaning ( dot ( l, ray ) ) );\n"
 	"\t\tif ( tint.w < 1.5 && side.w != 0.0 )\n"
 	"\t\t\tshining *= mesh_lampshade_lit ( side.w, -to_lamp, aim, side.xyz, wide );\n"
+	"\t\tif ( tint.w > 1.5 && mesh_lamps [ k + 5u ].y < 0.0 )\n"
+	"\t\t\tshining *= mesh_lampshade_measured ( mesh_lamps [ k + 5u ].y, -to_lamp, aim, side.xyz, wide );\n"
 	"\t\tsum += shining;\n"
 	"\t}\n"
 	"\treturn sum;\n"
