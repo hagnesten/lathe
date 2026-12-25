@@ -78,7 +78,7 @@ workshop::making_starter workshop::making_flat_starter ( const char* kind ) {
 		{ "box", "\"Box\"", { { "shape_2d.kind", "0" }, { "shape_2d.color", "0.82 0.82 0.84 1" } } },
 		{ "circle", "\"Circle\"", { { "shape_2d.kind", "1" }, { "shape_2d.color", "0.82 0.82 0.84 1" } } },
 		{ "sprite", "\"Sprite\"", { { "sprite_2d.color", "1 1 1 1" } }, "sprite_2d.picture" },
-		{ "tile_map", "\"Tile map\"", { { "tile_map_2d.width", "16" } }, "tile_map_2d.picture" },
+		{ "tile_map", "\"Tile map\"", { { "tile_map_2d.joined", "true" } }, "tile_map_2d.picture" },
 		{ "light", "\"Light\"", { { "light_2d.kind", "0" } } },
 		{ "spot_light", "\"Spot light\"", { { "rotation.value", "0 0 -0.7071068 0.7071068" }, { "light_2d.kind", "2" }, { "light_2d.radius", "6" }, { "light_2d.shadows", "true" } } },
 		{ "area_light", "\"Area light\"", { { "light_2d.kind", "3" }, { "light_2d.radius", "3" } } },

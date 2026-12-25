@@ -57,6 +57,26 @@ namespace lathe {
 
 	};
 
+	struct nav_agent_2d {
+
+		vector2 target;
+		bool going = false;
+		bool face = false;
+		bool diagonal = true;
+		bool spare [ 1 ] = { };
+		float speed = 4.0f;
+		float acceleration = 0.0f;
+		float stopping = 0.05f;
+		uint32_t state = NAV_AGENT_IDLE;
+		int32_t corner = 0;
+		vector2 velocity;
+		vector2 planned;
+		entity map;
+		uint64_t seen = 0;
+		buffer < vector2 > path;
+
+	};
+
 	struct nav_area_3d {
 
 		vector3 size = { 1.0f, 1.0f, 1.0f };

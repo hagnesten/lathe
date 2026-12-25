@@ -1177,6 +1177,8 @@ SOURCES = \
 	src/play/taking/taking.cpp \
 	src/play/taping/taping.cpp \
 	src/play/telling/telling.cpp \
+	src/play/tilerims/tilerims.cpp \
+	src/play/tilewalking/tilewalking.cpp \
 	src/play/tilework/tilework.cpp \
 	src/play/tiling/tiling.cpp \
 	src/play/timing/timing.cpp \
@@ -1940,6 +1942,8 @@ SOURCES = \
 	src/tests/tiff_tests/tiff_tests.cpp \
 	src/tests/tiled_films_tests/tiled_films_tests.cpp \
 	src/tests/tiled_tests/tiled_tests.cpp \
+	src/tests/tilerims_tests/tilerims_tests.cpp \
+	src/tests/tilewalking_tests/tilewalking_tests.cpp \
 	src/tests/tilework_tests/tilework_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/timing_tests/timing_tests.cpp \
@@ -3505,6 +3509,8 @@ HEADERS = \
 	src/play/taking/taking.h \
 	src/play/taping/taping.h \
 	src/play/telling/telling.h \
+	src/play/tilerims/tilerims.h \
+	src/play/tilewalking/tilewalking.h \
 	src/play/tilework/tilework.h \
 	src/play/tiling/tiling.h \
 	src/play/timing/timing.h \
@@ -4285,6 +4291,8 @@ HEADERS = \
 	src/tests/tiff_tests/tiff_tests.h \
 	src/tests/tiled_films_tests/tiled_films_tests.h \
 	src/tests/tiled_tests/tiled_tests.h \
+	src/tests/tilerims_tests/tilerims_tests.h \
+	src/tests/tilewalking_tests/tilewalking_tests.h \
 	src/tests/tilework_tests/tilework_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/timing_tests/timing_tests.h \

@@ -1144,6 +1144,8 @@
     <ClCompile Include="src\play\taking\taking.cpp" />
     <ClCompile Include="src\play\taping\taping.cpp" />
     <ClCompile Include="src\play\telling\telling.cpp" />
+    <ClCompile Include="src\play\tilerims\tilerims.cpp" />
+    <ClCompile Include="src\play\tilewalking\tilewalking.cpp" />
     <ClCompile Include="src\play\tilework\tilework.cpp" />
     <ClCompile Include="src\play\tiling\tiling.cpp" />
     <ClCompile Include="src\play\timing\timing.cpp" />
@@ -1907,6 +1909,8 @@
     <ClCompile Include="src\tests\tiff_tests\tiff_tests.cpp" />
     <ClCompile Include="src\tests\tiled_films_tests\tiled_films_tests.cpp" />
     <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp" />
+    <ClCompile Include="src\tests\tilerims_tests\tilerims_tests.cpp" />
+    <ClCompile Include="src\tests\tilewalking_tests\tilewalking_tests.cpp" />
     <ClCompile Include="src\tests\tilework_tests\tilework_tests.cpp" />
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp" />
     <ClCompile Include="src\tests\timing_tests\timing_tests.cpp" />
@@ -3458,6 +3462,8 @@
     <ClInclude Include="src\play\taking\taking.h" />
     <ClInclude Include="src\play\taping\taping.h" />
     <ClInclude Include="src\play\telling\telling.h" />
+    <ClInclude Include="src\play\tilerims\tilerims.h" />
+    <ClInclude Include="src\play\tilewalking\tilewalking.h" />
     <ClInclude Include="src\play\tilework\tilework.h" />
     <ClInclude Include="src\play\tiling\tiling.h" />
     <ClInclude Include="src\play\timing\timing.h" />
@@ -4238,6 +4244,8 @@
     <ClInclude Include="src\tests\tiff_tests\tiff_tests.h" />
     <ClInclude Include="src\tests\tiled_films_tests\tiled_films_tests.h" />
     <ClInclude Include="src\tests\tiled_tests\tiled_tests.h" />
+    <ClInclude Include="src\tests\tilerims_tests\tilerims_tests.h" />
+    <ClInclude Include="src\tests\tilewalking_tests\tilewalking_tests.h" />
     <ClInclude Include="src\tests\tilework_tests\tilework_tests.h" />
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h" />
     <ClInclude Include="src\tests\timing_tests\timing_tests.h" />

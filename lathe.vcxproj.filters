@@ -3838,6 +3838,12 @@
     <Filter Include="src\play\telling">
       <UniqueIdentifier>{9FFACAA4-21D7-24A0-7A89-BEFF905764C3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\tilerims">
+      <UniqueIdentifier>{E18AB42D-5910-712F-435F-A7081A7788DD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\tilewalking">
+      <UniqueIdentifier>{B3119E37-A7AF-EA43-6FDF-B0E6E3F17EAB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\tilework">
       <UniqueIdentifier>{598F0290-B278-CCE3-D927-F4A0CE0CB874}</UniqueIdentifier>
     </Filter>
@@ -6294,6 +6300,12 @@
     </Filter>
     <Filter Include="src\tests\tiled_tests">
       <UniqueIdentifier>{B22B4751-E805-1A30-93A6-AB4C4C280DDC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\tilerims_tests">
+      <UniqueIdentifier>{38CAAFC2-D369-C5AC-523B-0466BE29CA99}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\tilewalking_tests">
+      <UniqueIdentifier>{A984C0CF-7A88-ACCC-3BB1-9E4FB6FDA61E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\tilework_tests">
       <UniqueIdentifier>{B69656F4-9630-0032-601B-0C532EE18834}</UniqueIdentifier>
@@ -10821,6 +10833,12 @@
     <ClCompile Include="src\play\telling\telling.cpp">
       <Filter>src\play\telling</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\tilerims\tilerims.cpp">
+      <Filter>src\play\tilerims</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\tilewalking\tilewalking.cpp">
+      <Filter>src\play\tilewalking</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\tilework\tilework.cpp">
       <Filter>src\play\tilework</Filter>
     </ClCompile>
@@ -13109,6 +13127,12 @@
     </ClCompile>
     <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp">
       <Filter>src\tests\tiled_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\tilerims_tests\tilerims_tests.cpp">
+      <Filter>src\tests\tilerims_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\tilewalking_tests\tilewalking_tests.cpp">
+      <Filter>src\tests\tilewalking_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\tilework_tests\tilework_tests.cpp">
       <Filter>src\tests\tilework_tests</Filter>
@@ -17759,6 +17783,12 @@
     <ClInclude Include="src\play\telling\telling.h">
       <Filter>src\play\telling</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\tilerims\tilerims.h">
+      <Filter>src\play\tilerims</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\tilewalking\tilewalking.h">
+      <Filter>src\play\tilewalking</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\tilework\tilework.h">
       <Filter>src\play\tilework</Filter>
     </ClInclude>
@@ -20098,6 +20128,12 @@
     </ClInclude>
     <ClInclude Include="src\tests\tiled_tests\tiled_tests.h">
       <Filter>src\tests\tiled_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tilerims_tests\tilerims_tests.h">
+      <Filter>src\tests\tilerims_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tilewalking_tests\tilewalking_tests.h">
+      <Filter>src\tests\tilewalking_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\tilework_tests\tilework_tests.h">
       <Filter>src\tests\tilework_tests</Filter>

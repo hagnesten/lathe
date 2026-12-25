@@ -30,6 +30,7 @@ bool play::tiling_read ( const world::world& in, world::entity one, tiling_map& 
 	stock::bytes_copy ( &out.height, cell + 52, 4 );
 	out.smooth = cell [ 56 ] != 0;
 	out.solid = cell [ 57 ] != 0;
+	out.joined = cell [ 58 ] != 0;
 	stock::bytes_copy ( &out.layer, cell + 60, 4 );
 	stock::bytes_copy ( &rules, cell + 64, 8 );
 	stock::bytes_copy ( out.art, cell + 72, 8 );

@@ -15,6 +15,7 @@
 #include "play/bodies/bodies.h"
 #include "play/ribbons/ribbons.h"
 #include "play/stretching/stretching.h"
+#include "play/tilewalking/tilewalking.h"
 #include "play/tiling/tiling.h"
 #include "play/stenciling/stenciling.h"
 #include "play/trimming/trimming.h"
@@ -558,12 +559,12 @@ void workshop::views_scene_ropes ( const shell& made, const world::world& in, gr
 
 void workshop::views_scene_collider ( const shell& made, world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
 
-	const float colors [ 8 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f } };
+	const float colors [ 9 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.98f, 0.82f, 0.3f, 0.95f } };
 	stock::list < stock::vector3d > outline;
 
-	for ( int32_t pass = 0; pass < 8; pass++ ) {
+	for ( int32_t pass = 0; pass < 9; pass++ ) {
 
-		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::joint_lines ( in, one, true, outline ) : pass == 2 ? play::zone_lines ( in, one, true, outline ) : pass == 3 ? play::surface_lines ( in, one, true, outline ) : pass == 4 ? play::rope_looks_lines ( in, one, true, outline ) : pass == 5 ? play::moving_lines ( in, one, outline ) : pass == 6 ? play::enclosure_lines ( in, one, true, outline ) : play::reach_lines ( in, one, true, outline ) ) )
+		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::joint_lines ( in, one, true, outline ) : pass == 2 ? play::zone_lines ( in, one, true, outline ) : pass == 3 ? play::surface_lines ( in, one, true, outline ) : pass == 4 ? play::rope_looks_lines ( in, one, true, outline ) : pass == 5 ? play::moving_lines ( in, one, outline ) : pass == 6 ? play::enclosure_lines ( in, one, true, outline ) : pass == 7 ? play::reach_lines ( in, one, true, outline ) : play::tilewalking_lines ( in, one, outline ) ) )
 			continue;
 
 		for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {

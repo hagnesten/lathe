@@ -82,6 +82,8 @@ namespace play {
 
 	bool bodies_tile_shape ( const tiling_solid& solid, stock::vector3 scale, physics::space& into, stock::list < bodies_tile_hull >& hulls, physics::shape& out );
 
+	bool bodies_tile_ground ( const tiling_map& map, stock::vector3 scale, physics::space& into, physics::shape& out );
+
 	bool bodies_tile_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
 
 	const uint8_t* bodies_saved ( const world::world& in, int32_t slot, int32_t& size );

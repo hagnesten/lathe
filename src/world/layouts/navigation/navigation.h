@@ -49,6 +49,27 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::nav_agent_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::nav_agent_2d, target, .tip = "Where to go, in world space" ),
+		ROWS_FIELD ( lathe::nav_agent_2d, going, .tip = "On walks to the target, off slows to a stop" ),
+		ROWS_FIELD ( lathe::nav_agent_2d, face, .tip = "Turns the entity so its right side points the way it walks" ),
+		ROWS_FIELD ( lathe::nav_agent_2d, diagonal, .tip = "Also steps from corner to corner on square and diamond maps, never past a wall's corner" ),
+		ROWS_FIELD ( lathe::nav_agent_2d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::nav_agent_2d, speed, .least = 0.0, .most = 100000.0, .tip = "Units a second at most" ),
+		ROWS_FIELD ( lathe::nav_agent_2d, acceleration, .least = 0.0, .most = 100000.0, .tip = "Units a second per second; 0 walks at full speed at once" ),
+		ROWS_FIELD ( lathe::nav_agent_2d, stopping, .least = 0.0, .most = 100000.0, .tip = "How far short of the target it stops, in units" ),
+		ROWS_FIELD ( lathe::nav_agent_2d, state, .names = rows_names < lathe::nav_agent_3d_state > ( ) ),
+		ROWS_FIELD ( lathe::nav_agent_2d, corner ),
+		ROWS_FIELD ( lathe::nav_agent_2d, velocity ),
+		ROWS_FIELD ( lathe::nav_agent_2d, planned ),
+		ROWS_FIELD ( lathe::nav_agent_2d, map, .tip = "The tile map to walk; none walks the first solid one. On a solid map the open cells are the ground, on another the cells with a tile" ),
+		ROWS_FIELD ( lathe::nav_agent_2d, seen ),
+		ROWS_FIELD ( lathe::nav_agent_2d, path )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::nav_area_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::nav_area_3d, size ),

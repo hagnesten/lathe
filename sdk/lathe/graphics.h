@@ -932,7 +932,8 @@ namespace lathe {
 		uint32_t height = 16;
 		bool smooth = false;
 		bool solid = false;
-		bool spare [ 2 ] = { };
+		bool joined = false;
+		bool spare [ 1 ] = { };
 		uint32_t layer = 0;
 		text rules;
 		vector2 art;

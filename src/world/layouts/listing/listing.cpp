@@ -116,6 +116,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::object_2d, object_2d ),
 	ROWS_TYPE ( lathe::nav_mesh_3d, nav_mesh_3d ),
 	ROWS_TYPE ( lathe::nav_agent_3d, nav_agent_3d ),
+	ROWS_TYPE ( lathe::nav_agent_2d, nav_agent_2d ),
 	ROWS_TYPE ( lathe::nav_area_3d, nav_area_3d ),
 	ROWS_TYPE ( lathe::nav_link_3d, nav_link_3d ),
 	ROWS_TYPE ( lathe::bone_2d, bone_2d ),

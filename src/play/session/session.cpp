@@ -19,6 +19,7 @@
 #include "play/recording/recording.h"
 #include "play/saving/saving.h"
 #include "play/cels/shelf/shelf.h"
+#include "play/tilewalking/tilewalking.h"
 #include "play/tilework/tilework.h"
 #include "play/watching/watching.h"
 #include "play/interface/interface.h"
@@ -60,6 +61,7 @@ void play::play_systems ( world::schedule& plan, code::module_output& output, co
 	shaking_add ( plan, &types );
 	kicking_add ( plan, &types );
 	navigating_add ( plan, &types );
+	tilewalking_add ( plan, &types );
 	output.parts = hitting_parts;
 	output.probe = probing_run;
 	output.probe_many = probing_many;
@@ -945,6 +947,7 @@ void play::play_systems_known ( const world::world& in, const world::schedule* a
 	moving_add ( out, &in.types );
 	following_add ( out );
 	navigating_add ( out, &in.types );
+	tilewalking_add ( out, &in.types );
 
 	for ( int32_t i = out.systems.count ( ) - 1; i > 0; i-- ) {
 

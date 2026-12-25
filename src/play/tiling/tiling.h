@@ -37,6 +37,7 @@ namespace play {
 		uint32_t stored_height = 0;
 		bool smooth = false;
 		bool solid = false;
+		bool joined = false;
 		uint32_t layer = 0;
 
 	};

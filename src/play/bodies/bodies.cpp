@@ -18,6 +18,7 @@
 #include "play/mixing/mixing.h"
 #include "play/vehicles/vehicles.h"
 #include "play/surfacing/surfacing.h"
+#include "play/tilerims/tilerims.h"
 #include "play/tiling/tiling.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
@@ -638,10 +639,33 @@ void play::bodies_tiles ( world::world& in, shared_space& of ) {
 		if ( !tiling_read ( in, one, map ) || !map.solid )
 			continue;
 
-		tiling_solids ( map, solids );
-
 		int32_t frame = enclosing_index ( in, of, enclosing_of ( in, one ) );
 		world::placed_transform placed = enclosing_place ( in, one );
+
+		if ( map.joined ) {
+
+			physics::body_definition ground;
+
+			if ( !bodies_tile_ground ( map, placed.scale, of.space, ground.collider ) )
+				continue;
+
+			ground.key = BODIES_TILE_KEY | ( static_cast < uint64_t > ( one.index & 0x7FFFFFFFu ) << 32 );
+			ground.kind = physics::body_kind::STATIC;
+			ground.position = stock::rough ( stock::vector3d { placed.position.x, placed.position.y, 0.0 } );
+			ground.rotation = stock::normalize ( placed.rotation );
+			ground.locks = BODIES_PLANE;
+			ground.frame = frame;
+			ground.has_shape = true;
+			ground.collider.layer = map.layer;
+			surfacing_skin ( in, one, true, ground.collider.skin );
+			physics::space_add_body ( of.space, ground );
+			of.owners.push ( one );
+
+			continue;
+
+		}
+
+		tiling_solids ( map, solids );
 
 		for ( int32_t i = 0; i < solids.count ( ); i++ ) {
 
@@ -717,6 +741,43 @@ bool play::bodies_tile_shape ( const tiling_solid& solid, stock::vector3 scale, 
 
 }
 
+bool play::bodies_tile_ground ( const tiling_map& map, stock::vector3 scale, physics::space& into, physics::shape& out ) {
+
+	tilerims_rims rims;
+	stock::list < stock::vector3 > corners;
+	stock::list < int32_t > faces;
+	stock::text why;
+	bool mirrored = scale.x * scale.y * map.cell [ 0 ] * map.cell [ 1 ] < 0.0f;
+
+	tilerims_trace ( map, rims );
+
+	for ( int32_t r = 0; r < rims.ends.count ( ); r++ ) {
+
+		stock::list < stock::vector2 > points;
+		stock::list < stock::vector3 > loop_corners;
+		stock::list < int32_t > loop_faces;
+		int32_t before = corners.count ( );
+
+		for ( int32_t i = r > 0 ? rims.ends [ r - 1 ] : 0; i < rims.ends [ r ]; i++ )
+			points.push ( { rims.points [ i ].x * scale.x, rims.points [ i ].y * scale.y } );
+
+		if ( !mirrored )
+			physics::outlines_reverse ( points );
+
+		physics::outlines_ground ( points, true, BODIES_FLAT_DEPTH, loop_corners, loop_faces );
+
+		for ( stock::vector3 corner : loop_corners )
+			corners.push ( corner );
+
+		for ( int32_t face : loop_faces )
+			faces.push ( before + face );
+
+	}
+
+	return !faces.empty ( ) && physics::space_shape_mesh ( into, corners.data ( ), corners.count ( ), faces.data ( ), faces.count ( ) / 3, out, why );
+
+}
+
 bool play::bodies_tile_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out ) {
 
 	tiling_map map;
@@ -725,9 +786,39 @@ bool play::bodies_tile_lines ( const world::world& in, world::entity one, stock:
 	if ( !tiling_read ( in, one, map ) || !map.solid )
 		return false;
 
-	tiling_solids ( map, solids );
-
 	world::placed_transform placed = drawing_place ( in, one );
+
+	if ( map.joined ) {
+
+		tilerims_rims rims;
+
+		tilerims_trace ( map, rims );
+
+		for ( int32_t r = 0; r < rims.ends.count ( ); r++ ) {
+
+			int32_t first = r > 0 ? rims.ends [ r - 1 ] : 0;
+
+			for ( int32_t i = first; i < rims.ends [ r ]; i++ ) {
+
+				stock::vector2 from = rims.points [ i ];
+				stock::vector2 to = rims.points [ i + 1 < rims.ends [ r ] ? i + 1 : first ];
+				stock::vector3d a;
+				stock::vector3d b;
+
+				tiling_place ( placed, from.x, from.y, a.x, a.y );
+				tiling_place ( placed, to.x, to.y, b.x, b.y );
+				out.push ( a );
+				out.push ( b );
+
+			}
+
+		}
+
+		return !rims.ends.empty ( );
+
+	}
+
+	tiling_solids ( map, solids );
 
 	for ( const tiling_solid& solid : solids ) {
 

@@ -380,6 +380,7 @@ namespace world {
 		int32_t object_2d = TYPES_NONE;
 		int32_t nav_mesh_3d = TYPES_NONE;
 		int32_t nav_agent_3d = TYPES_NONE;
+		int32_t nav_agent_2d = TYPES_NONE;
 		int32_t nav_area_3d = TYPES_NONE;
 		int32_t nav_link_3d = TYPES_NONE;
 		int32_t bone_2d = TYPES_NONE;
