@@ -6,6 +6,7 @@
 #include "stock/strings/text/text.h"
 #include "os/files/files/files.h"
 #include "os/threading/locks/locks.h"
+#include "content/borrowing/borrowing.h"
 #include "content/cooking/cache/cache.h"
 #include "content/cooking/noting/noting.h"
 #include "content/cooking/spelling/spelling.h"
@@ -83,6 +84,8 @@ namespace content {
 	bool serving_kept ( const served_root& found, const cache_key& key, stock::list < uint8_t >& made, noted_file& note );
 
 	void serving_keep ( const served_root& found, const cache_key& key, const stock::list < uint8_t >& made, const noted_file& note );
+
+	void serving_borrow ( const borrowed_program& by, const stock::text& path, const served_root& found, const cache_key& key, stock::list < uint8_t >& made, noted_file& note, stock::text& why );
 
 	bool serving_turn ( const stock::text& path, stock::list < uint8_t >& bytes, stock::text& why );
 

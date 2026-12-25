@@ -261,6 +261,9 @@ bool content::serving_changes ( const stock::text& path ) {
 
 	stock::list < settled_setting > settled;
 
+	if ( borrowing_of ( path ) )
+		return true;
+
 	return kinds_built ( stock::path_extension ( path ) ) == asset_kind::NONE ? teaching_kind ( stock::path_extension ( path ) ) != asset_kind::NONE : serving_cooks ( kinds_of ( path ) ) && serving_settled ( path, settled );
 
 }
@@ -318,27 +321,54 @@ void content::serving_keep ( const served_root& found, const cache_key& key, con
 
 }
 
+void content::serving_borrow ( const borrowed_program& by, const stock::text& path, const served_root& found, const cache_key& key, stock::list < uint8_t >& made, noted_file& note, stock::text& why ) {
+
+	os::lock_hold hold ( borrowing_now.turn );
+
+	if ( !found.root.empty ( ) && cache_load ( stock::path_join ( found.root, CACHE_FOLDER ), key, made ) ) {
+
+		note.how = noted_how::KEPT;
+
+		return;
+
+	}
+
+	note.how = borrowing_turn ( by, path, made, why ) ? noted_how::MADE : noted_how::FAILED;
+
+	if ( note.how == noted_how::MADE && !found.root.empty ( ) )
+		cache_save ( stock::path_join ( found.root, CACHE_FOLDER ), key, made );
+
+}
+
 bool content::serving_turn ( const stock::text& path, stock::list < uint8_t >& bytes, stock::text& why ) {
 
+	const borrowed_program* by = borrowing_of ( path );
 	taught_reader reader;
 
-	if ( !teaching_find ( path, reader ) )
+	if ( !by && !teaching_find ( path, reader ) )
 		return true;
 
 	served_root found;
 	stock::list < uint8_t > made;
 	noted_file note;
 	int64_t started = os::clock_now ( );
-	cache_key key = cache_key_of ( bytes.data ( ), bytes.count ( ), reader.kind, teaching_words ( reader, path ) );
+
+	note.path = path;
+	note.kind = by ? asset_kind::MODEL : reader.kind;
+	note.from = bytes.count ( );
+
+	cache_key key = cache_key_of ( bytes.data ( ), bytes.count ( ), note.kind, by ? stock::text ( by->words ) : teaching_words ( reader, path ) );
 
 	serving_found ( stock::path_normalize ( path ), found );
 
-	note.path = path;
-	note.kind = reader.kind;
-	note.from = bytes.count ( );
+	if ( !serving_kept ( found, key, made, note ) ) {
 
-	if ( !serving_kept ( found, key, made, note ) )
-		note.how = teaching_run ( path, bytes, made, why ) ? noted_how::MADE : noted_how::FAILED;
+		if ( by )
+			serving_borrow ( *by, path, found, key, made, note, why );
+		else
+			note.how = teaching_run ( path, bytes, made, why ) ? noted_how::MADE : noted_how::FAILED;
+
+	}
 
 	note.to = made.count ( );
 	note.took = os::clock_now ( ) - started;

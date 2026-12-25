@@ -946,6 +946,9 @@
     <Filter Include="src\content\asking">
       <UniqueIdentifier>{27771506-965A-1C2C-4366-2003ED34BB7B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\borrowing">
+      <UniqueIdentifier>{A387ED1F-0DA3-4279-6AD9-C87E905527B7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\checking">
       <UniqueIdentifier>{C00729D5-8EDE-A85A-9206-70921DE0AEEF}</UniqueIdentifier>
     </Filter>
@@ -7281,6 +7284,9 @@
     <ClCompile Include="src\content\asking\asking.cpp">
       <Filter>src\content\asking</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\borrowing\borrowing.cpp">
+      <Filter>src\content\borrowing</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\checking\checking.cpp">
       <Filter>src\content\checking</Filter>
     </ClCompile>
@@ -13042,6 +13048,9 @@
     </ClInclude>
     <ClInclude Include="src\content\asking\asking.h">
       <Filter>src\content\asking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\borrowing\borrowing.h">
+      <Filter>src\content\borrowing</Filter>
     </ClInclude>
     <ClInclude Include="src\content\checking\checking.h">
       <Filter>src\content\checking</Filter>

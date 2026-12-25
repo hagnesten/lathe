@@ -16,9 +16,12 @@ bool models::gltf_load ( const stock::text& path, model& out, stock::text& why )
 	stock::list < uint8_t > bytes;
 	int64_t size = 0;
 
-	if ( content::mounting_size ( path, size ) != os::file_error::NONE || size <= 0 || size > GLTF_FILE_MOST || content::mounting_load ( path, bytes ) != os::file_error::NONE ) {
+	why = stock::text ( );
 
-		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
+	if ( content::mounting_size ( path, size ) != os::file_error::NONE || size <= 0 || size > GLTF_FILE_MOST || content::mounting_load ( path, bytes, &why ) != os::file_error::NONE ) {
+
+		if ( why.empty ( ) )
+			why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 		return false;
 

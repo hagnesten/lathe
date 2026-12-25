@@ -352,6 +352,7 @@ SOURCES = \
 	src/code/reflect/source/source.cpp \
 	src/code/reflect/tokens/tokens.cpp \
 	src/content/asking/asking.cpp \
+	src/content/borrowing/borrowing.cpp \
 	src/content/checking/checking.cpp \
 	src/content/cooking/cache/cache.cpp \
 	src/content/cooking/letters/letters.cpp \
@@ -2301,6 +2302,7 @@ HEADERS = \
 	src/code/reflect/source/source.h \
 	src/code/reflect/tokens/tokens.h \
 	src/content/asking/asking.h \
+	src/content/borrowing/borrowing.h \
 	src/content/checking/checking.h \
 	src/content/cooking/cache/cache.h \
 	src/content/cooking/letters/letters.h \

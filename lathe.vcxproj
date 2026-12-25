@@ -1164,6 +1164,10 @@
       <lathe_part>src/content/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\content\borrowing\borrowing.cpp">
+      <lathe_part>src/content/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\content\checking\checking.cpp">
       <lathe_part>src/content/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
@@ -7886,6 +7890,7 @@
     <ClInclude Include="src\code\reflect\source\source.h" />
     <ClInclude Include="src\code\reflect\tokens\tokens.h" />
     <ClInclude Include="src\content\asking\asking.h" />
+    <ClInclude Include="src\content\borrowing\borrowing.h" />
     <ClInclude Include="src\content\checking\checking.h" />
     <ClInclude Include="src\content\cooking\cache\cache.h" />
     <ClInclude Include="src\content\cooking\letters\letters.h" />

@@ -144,12 +144,28 @@ A vault can also be read from the web: a build server or a guest needs only `htt
 
 **Edit** in the inspector of a model, picture or sound opens it in the program picked for its kind on the Editor page of the settings, or in the one the system uses for it. What is saved there comes back into the scene by itself, also while the game plays.
 
-With [Kiln](https://github.com/hagnesten/kiln) picked for models, Edit opens the model there. Export it over the file it came from and every scene that has it changes at once. A shipped game started with `--follow` takes the same file in ([ship.md](ship.md#changing-files-while-a-shipped-game-runs)). Blender, 3ds Max and Maya work the same way through glTF, FBX or USD: Lathe does not read `.blend`, `.max` or `.ma` files.
+With [Kiln](https://github.com/hagnesten/kiln) or Blender picked for models, Edit opens the model there. Save a `.kiln` or `.blend` file that lies in the game's folder, or export over the file a model came from, and every scene that has it changes. A shipped game started with `--follow` takes the same file in ([ship.md](ship.md#changing-files-while-a-shipped-game-runs)). 3ds Max and Maya work the same way through glTF, FBX or USD: Lathe does not read `.max` or `.ma` files.
 
 | Command | What it does |
 | --- | --- |
 | `program_set kind=models path=C:/tools/Kiln.exe` | Picks the program for models, pictures or sounds; without a path, the system's own |
 | `content_edit file=art/lamp.glb` | Opens the file in it |
+
+## Blender and Kiln files
+
+A `.blend` or `.kiln` file in the game's folder is a model like any other, with the same import settings. Lathe has Blender or Kiln turn it into glTF in the background, without a window, and keeps the result in the project's cache.
+
+![A kettle and three jars from a .blend file and a ring from a .kiln file in the Game view, with the .blend file's import settings in the inspector](../media/blend-model.png)
+
+- **Which program:** the one picked as Edit models in on the Editor page if it is the right one, else one on the system's `PATH`. On Windows, Blender is also found in its usual folder.
+- **How often:** once for each version of a file. The program runs again only when the file changes, so textures and linked files outside a `.blend` are taken in again when the `.blend` itself is saved.
+- **Who needs it:** only a computer that meets a new version of the file. With a [shared cache](#the-cache) one computer does it for the whole team, and shipped games hold the finished model.
+
+From Blender come the meshes of the open scene with their modifiers applied, materials, armatures, shape keys, animations, lights and cameras. Curves come as meshes. Other modifiers are left off a mesh that has shape keys, and objects hidden from renders stay out. Scripts inside the file are not run.
+
+Kiln writes a model in the units its project uses. If those are not meters, set the scale in the import settings.
+
+If the program is missing or refuses the file, the model shows why. It has ten minutes for one file.
 
 ## Kinds of files of your own
 

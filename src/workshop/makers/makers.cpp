@@ -1,4 +1,5 @@
 #include "workshop/makers/makers.h"
+#include "content/borrowing/borrowing.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/formats/lines/lines.h"
@@ -147,6 +148,9 @@ bool workshop::makers_set ( action_context& at, const action_values& given, acti
 
 	at.makers [ which ] = path;
 
+	if ( makers_facts [ which ].kind == content::asset_kind::MODEL )
+		content::borrowing_pick ( path );
+
 	if ( !at.makers_kept.empty ( ) && !makers_save ( at, out.message ) )
 		return false;
 
@@ -211,6 +215,9 @@ int32_t workshop::makers_load ( action_context& at ) {
 
 			at.makers [ i ] = stock::text ( stock::lines_letters ( document, path ), path->text_size );
 			applied++;
+
+			if ( makers_facts [ i ].kind == content::asset_kind::MODEL )
+				content::borrowing_pick ( at.makers [ i ] );
 
 		}
 
