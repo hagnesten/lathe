@@ -169,7 +169,7 @@ To compare two, open one, pick the other in the Content view and press the butto
 
 ### Searching, labels and saved searches
 
-![The Content view searching for label:fruit: a saved search above the folders, the labeled picture found in art, and its labels below the tiles](../media/searching.png)
+![The Content view searching for label:metal: a saved search named Metal above the folders, and the two materials with that label](../media/searching.png)
 
 What is typed in Search looks through every folder of the game, not only the one shown (`src/workshop/querying`), and each tile found carries its place in the game's folder as its tip. Each word typed must be in a file's place, in any case; these narrow it further:
 
