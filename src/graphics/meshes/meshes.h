@@ -30,6 +30,7 @@
 #include "graphics/sampling/sampling.h"
 #include "graphics/solids/solids.h"
 #include "graphics/surrounds/surrounds.h"
+#include "graphics/silvers/silvers.h"
 #include "graphics/batches/batches.h"
 #include "graphics/standing/standing.h"
 #include "graphics/skinning/skinning.h"
@@ -90,7 +91,7 @@
 #define MESH_SKY_BRIGHTEST 60000.0f
 #define MESH_SH_TERMS 9
 #define MESH_LAMP_SETS_MOST 32
-#define MESH_PASS_ITEMS 24
+#define MESH_PASS_ITEMS 25
 #define MESH_RINGS 4
 #define MESH_RING_SIZE 1024
 #define MESH_RING_SIZE_LEAST 256u
@@ -375,6 +376,7 @@ namespace graphics {
 		uint32_t sunned = 0;
 		uint32_t lamped = 0;
 		uint32_t baked = 0;
+		uint32_t silvers = 0;
 		gpu::bind_set set;
 
 	};
@@ -515,6 +517,8 @@ namespace graphics {
 		surround_shelf surrounds;
 		gpu::texture no_surrounds;
 		int32_t surrounds_binding = 0;
+		const silver_picture* silvers = nullptr;
+		int32_t silvers_binding = 0;
 		ribbon_drawer ribbons;
 		bool airy = false;
 		bool carding = false;

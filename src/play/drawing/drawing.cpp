@@ -15,6 +15,7 @@
 #include "play/hazing/hazing.h"
 #include "play/clouding/clouding.h"
 #include "play/surrounding/surrounding.h"
+#include "play/silvering/silvering.h"
 #include "graphics/focusing/focusing.h"
 #include "graphics/lensing/lensing.h"
 #include "play/cels/playing/playing.h"
@@ -1427,6 +1428,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	hazing_gather ( in, eye, static_cast < double > ( out.light.time ), out.haze );
 	clouding_gather ( in, eye, static_cast < double > ( out.light.time ), out.clouds );
 	surrounding_gather ( in, eye, out.surrounds );
+	silvering_gather ( in, eye, out.silvers );
 	charting_view ( in, out );
 	drawing_apart ( game, out );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), eye.sees, out.items );

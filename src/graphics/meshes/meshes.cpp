@@ -101,6 +101,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] texture2d mesh_lamped;\n"
 	"[pass] buffer < uint > mesh_baked_corners;\n"
 	"[pass] texture2d mesh_baked;\n"
+	"[pass] texture2d_array mesh_silvers;\n"
 	"\n"
 	"struct mesh_to_pixel {\n"
 	"\tfloat4 position : position;\n"
@@ -490,6 +491,33 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn float4 ( light.rgb, light.a * mesh_lamps [ 51u ].z * ( 1.0 - smoothstep ( most * 0.75, most, rough ) ) );\n"
 	"}\n"
 	"\n"
+	"float4 mesh_silver_seen ( float3 world, float3 facing, float3 toward, float rough ) {\n"
+	"\tfloat4 setup = mesh_lamps [ 53u ];\n"
+	"\tfloat fade = 1.0 - smoothstep ( 0.45, 0.6, rough );\n"
+	"\tif ( setup.y < 0.5 || fade <= 0.0 )\n"
+	"\t\treturn float4 ( 0.0 );\n"
+	"\tfor ( uint i = 0u; i < uint ( setup.y ); i++ ) {\n"
+	"\t\tuint k = uint ( setup.z ) + i * 5u;\n"
+	"\t\tfloat3 at = float3 ( dot ( mesh_lamps [ k ], float4 ( world, 1 ) ), dot ( mesh_lamps [ k + 1u ], float4 ( world, 1 ) ), dot ( mesh_lamps [ k + 2u ], float4 ( world, 1 ) ) );\n"
+	"\t\tfloat3 normal = mesh_lamps [ k + 2u ].xyz;\n"
+	"\t\tfloat4 size = mesh_lamps [ k + 3u ];\n"
+	"\t\tfloat4 knobs = mesh_lamps [ k + 4u ];\n"
+	"\t\tif ( abs ( at.z ) > knobs.y || max ( abs ( at.x ), abs ( at.y ) ) > 1.0 || dot ( normal, facing ) < 0.5 )\n"
+	"\t\t\tcontinue;\n"
+	"\t\tfloat3 onward = toward - normal * ( 2.0 * dot ( normal, toward ) );\n"
+	"\t\tfloat4 spot = mesh_camera.view_projection * float4 ( world + onward * knobs.x, 1 );\n"
+	"\t\tif ( spot.w <= 0.0 )\n"
+	"\t\t\tcontinue;\n"
+	"\t\tfloat lens = length ( float3 ( mesh_camera.view_projection [ 0 ].y, mesh_camera.view_projection [ 1 ].y, mesh_camera.view_projection [ 2 ].y ) );\n"
+	"\t\tfloat wide = rough * rough * knobs.w * lens * knobs.x / ( knobs.x + length ( world - mesh_camera.eye.xyz ) );\n"
+	"\t\tfloat level = min ( log2 ( max ( wide * 0.5, 1.0 ) ), knobs.z );\n"
+	"\t\tfloat edge = min ( exp2 ( level ) * 0.5 / knobs.w, 0.5 );\n"
+	"\t\tfloat2 place = clamp ( float2 ( 0.5 ) - spot.xy / spot.w * 0.5, float2 ( edge ), float2 ( 1.0 - edge ) );\n"
+	"\t\treturn float4 ( sample_level ( mesh_silvers, mesh_sky_filter, float3 ( place, size.z ), level ).rgb, size.w * fade );\n"
+	"\t}\n"
+	"\treturn float4 ( 0.0 );\n"
+	"}\n"
+	"\n"
 	"float3 mesh_around_far ( float3 world, float3 toward ) {\n"
 	"\tfloat strength = mesh_lamps [ 33u ].w > 0 || mesh_lamps [ 22u ].w > 0.5 ? mesh_lamps [ 21u ].w : 1.0;\n"
 	"\treturn mesh_around_seen ( world, float3 ( 0.0 ), toward, 0.25 ) * strength;\n"
@@ -778,7 +806,11 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tthrown = float3 ( 0.0 );\n"
 	"\t}\n"
 	"\tfloat4 met = traced.a < 1.0 ? mirrors_seen ( lifted, bounce, rough, pixel_deep ) : float4 ( 0.0 );\n"
-	"\tfloat3 sky = sky_lit * base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) + shiny * lerp ( lerp ( sky_seen, met.rgb / max ( open, 0.05 ), met.a ), traced.rgb / max ( open, 0.05 ), traced.a );\n"
+	"\tfloat4 silver = mesh_silver_seen ( from.world, smooth, bounce, rough );\n"
+	"\tfloat3 mirrored = lerp ( lerp ( sky_seen, met.rgb / max ( open, 0.05 ), met.a ), traced.rgb / max ( open, 0.05 ), traced.a );\n"
+	"\tif ( silver.a > 0.0 )\n"
+	"\t\tmirrored = lerp ( mirrored, silver.rgb / max ( open, 0.05 ), silver.a );\n"
+	"\tfloat3 sky = sky_lit * base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) + shiny * mirrored;\n"
 	"\tif ( passes > 0.0 )\n"
 	"\t\tsky += lobes_behind ( made, from.world, n, seen, clamp ( made.rough, 0.04, 1.0 ) ) * tint * ( float3 ( 1.0 ) - sheen ) * passes;\n"
 	"\tfloat3 color = lobes_sky ( made, from.world, sky, n, smooth, seen, base.rgb ) * made.shade + base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) * thrown + shiny * lent;\n"
@@ -2499,6 +2531,8 @@ void graphics::meshes_pass_items ( mesh_drawer& drawer, int64_t offset, gpu::tex
 	items [ 22 ].data = drawer.baked.points;
 	items [ 23 ].slot = drawer.baked.picture_binding;
 	items [ 23 ].picture = gpu::texture_view ( drawer.on, drawer.baked.picture.value ? drawer.baked.picture : drawer.white );
+	items [ 24 ].slot = drawer.silvers_binding;
+	items [ 24 ].picture = gpu::texture_view ( drawer.on, drawer.silvers && !drawer.silvers->looks.empty ( ) ? drawer.silvers->picture : drawer.no_surrounds );
 
 }
 
@@ -2508,9 +2542,10 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	gpu::texture sky = skies_texture ( drawer );
 	gpu::texture deep = drawer.nearby ? drawer.nearby->deep : drawer.white;
 	gpu::texture before = drawer.mirror.before ? drawer.mirror.before->light.picture : drawer.white;
+	uint32_t silvers = drawer.silvers && !drawer.silvers->looks.empty ( ) ? drawer.silvers->picture.value : 0;
 
 	for ( const mesh_lamp_set& one : drawer.lamp_sets )
-		if ( one.buffer == buffer && one.offset == offset && one.size == drawer.lamp_size && one.sky == sky.value && one.behind == behind.value && one.deep == deep.value && one.before == before.value && one.spread == drawer.spread.value && one.cloud == drawer.cloud_shade.value && one.traced == drawer.traced.value && one.spilled == drawer.spilled.value && one.sunned == drawer.sunned.value && one.lamped == drawer.lamped.value && one.baked == drawer.baked.points.value )
+		if ( one.buffer == buffer && one.offset == offset && one.size == drawer.lamp_size && one.sky == sky.value && one.behind == behind.value && one.deep == deep.value && one.before == before.value && one.spread == drawer.spread.value && one.cloud == drawer.cloud_shade.value && one.traced == drawer.traced.value && one.spilled == drawer.spilled.value && one.sunned == drawer.sunned.value && one.lamped == drawer.lamped.value && one.baked == drawer.baked.points.value && one.silvers == silvers )
 			return one.set;
 
 	bool stale = false;
@@ -2539,6 +2574,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	made.sunned = drawer.sunned.value;
 	made.lamped = drawer.lamped.value;
 	made.baked = drawer.baked.points.value;
+	made.silvers = silvers;
 	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, MESH_PASS_ITEMS );
 
 	if ( made.set.value )
@@ -2651,6 +2687,7 @@ bool graphics::meshes_program_begin ( mesh_drawer& drawer ) {
 	drawer.lamped_binding = shaders_binding ( pixel_code.reflect, "mesh_lamped" );
 	drawer.baked.points_binding = shaders_binding ( vertex_code.reflect, "mesh_baked_corners" );
 	drawer.baked.picture_binding = shaders_binding ( pixel_code.reflect, "mesh_baked" );
+	drawer.silvers_binding = shaders_binding ( pixel_code.reflect, "mesh_silvers" );
 	drawer.material_bindings [ 0 ] = shaders_binding ( pixel_code.reflect, "mesh_picture" );
 	drawer.material_bindings [ 1 ] = shaders_binding ( pixel_code.reflect, "mesh_bumps" );
 	drawer.material_bindings [ 2 ] = shaders_binding ( pixel_code.reflect, "mesh_finish" );
@@ -3082,7 +3119,8 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	int64_t tiles_at = cells_at + lamps_bytes ( drawer.grid );
 	int64_t tile_bytes = static_cast < int64_t > ( light.lamp_tiles.count ( ) ) * static_cast < int64_t > ( sizeof ( lamp_tile ) );
 	int64_t rooms_at = tiles_at + tile_bytes;
-	int64_t bytes = rooms_at + surrounds_bytes ( light );
+	int64_t silvers_at = rooms_at + surrounds_bytes ( light );
+	int64_t bytes = silvers_at + silvers_bytes ( drawer.silvers );
 
 	drawer.lamp_size = MESH_LIGHT_BYTES_LEAST;
 
@@ -3156,7 +3194,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	const float quality [ 4 ] = { light.quality, drawer.traced.value ? drawer.mirror.settings.rays_rough : 0.0f, drawer.meeting == meeting_kind::NONE ? drawer.mirror.settings.strength : static_cast < float > ( static_cast < int32_t > ( drawer.meeting ) - static_cast < int32_t > ( meeting_kind::MIRROR ) ), static_cast < float > ( drawer.extra_at / 16 ) };
 	const float spill [ 4 ] = { drawer.spilled.value ? drawer.spill : 0.0f, drawer.sunned.value ? ( drawer.sun_lacking ? 2.0f : 1.0f ) : 0.0f, static_cast < float > ( drawer.met_turn ), drawer.meeting == meeting_kind::NONE ? 0.0f : drawer.met_spill };
 
-	const float sampled [ 4 ] = { static_cast < float > ( drawer.samples ) };
+	const float sampled [ 4 ] = { static_cast < float > ( drawer.samples ), drawer.silvers ? static_cast < float > ( drawer.silvers->looks.count ( ) ) : 0.0f, static_cast < float > ( silvers_at / 16 ) };
 
 	stock::bytes_copy ( into + MESH_LIGHT_MORE * 16, more, sizeof ( more ) );
 	stock::bytes_copy ( into + MESH_LIGHT_CLOUDS * 16, clouds, sizeof ( clouds ) );
@@ -3191,6 +3229,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	lamps_write ( drawer.grid, reinterpret_cast < float* > ( into + cells_at ) );
 	stock::bytes_copy ( into + tiles_at, light.lamp_tiles.data ( ), tile_bytes );
 	surrounds_write ( drawer, light, reinterpret_cast < float* > ( into + rooms_at ) );
+	silvers_write ( drawer.silvers, reinterpret_cast < float* > ( into + silvers_at ) );
 
 	drawer.extra = reinterpret_cast < float* > ( into + drawer.extra_at );
 

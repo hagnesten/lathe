@@ -1247,6 +1247,16 @@ namespace lathe {
 
 	};
 
+	struct flat_mirror_3d {
+
+		vector2 size = { 1.0f, 1.0f };
+		float strength = 1.0f;
+		float away = 3.0f;
+		float thick = 0.01f;
+		uint32_t spare = 0;
+
+	};
+
 	struct bake_3d {
 
 		text file;

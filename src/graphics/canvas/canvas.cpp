@@ -34,6 +34,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.moved_over = 0.0;
 	view.running = false;
 	view.surrounds.clear ( );
+	view.silvers.clear ( );
 	view.looks.clear ( );
 	view.lines.clear ( );
 	view.over_items.clear ( );
@@ -1521,10 +1522,10 @@ int32_t graphics::canvas_scene_probed ( canvas& paint ) {
 
 bool graphics::canvas_scene_light ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* seen ) {
 
-	bool fine = true;
+	bool fine = silvers_draw ( paint, list, view, seen, target );
 
 	if ( canvas_scene_nearby ( view ) )
-		fine = canvas_scene_surfaces ( paint, list, view, target, seen );
+		fine = fine && canvas_scene_surfaces ( paint, list, view, target, seen );
 	else if ( target.creases.width > 0 )
 		creases_drop ( paint.creases, target.creases );
 
@@ -2147,6 +2148,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.clouded = over || target.clouded.width == 0 ? nullptr : &target.clouded;
 	paint.meshes.ribbons.points = over ? nullptr : &view.ribbons;
 	paint.meshes.mirror.settings = view.post.mirror;
+	paint.meshes.silvers = over ? nullptr : &target.silvers;
 	paint.meshes.traced = over || target.met.width == 0 ? gpu::texture ( ) : target.settled.smooth [ ( SETTLING_SMOOTHS - 1 ) % 2 ];
 	paint.meshes.spilled = over || target.spilling.width == 0 ? gpu::texture ( ) : target.spilled.smooth [ ( SETTLING_SMOOTHS - 1 ) % 2 ];
 	paint.meshes.sunned = over || target.sunning.width == 0 ? gpu::texture ( ) : target.sunned.smooth [ ( SETTLING_SHADE_SMOOTHS - 1 ) % 2 ];
@@ -2182,6 +2184,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.clouded = nullptr;
 	paint.meshes.ribbons.points = nullptr;
 	paint.meshes.mirror.before = nullptr;
+	paint.meshes.silvers = nullptr;
 	paint.meshes.traced = gpu::texture ( );
 	paint.meshes.spilled = gpu::texture ( );
 	paint.meshes.sunned = gpu::texture ( );
@@ -2846,6 +2849,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	filters_drop ( paint.on, target.filtered.shown );
 	streaks_drop ( paint.on, target.motion );
 	mirrors_drop ( paint.behind, target.mirror );
+	silvers_drop ( paint.on, target.silvers );
 	exposure_around_drop ( paint.post, target.around );
 	grading_rows_drop ( paint.post, target.grading );
 

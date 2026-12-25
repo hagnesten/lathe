@@ -22,13 +22,13 @@ void workshop::making_register ( action_registry& registry ) {
 		{
 			.name = "entity_create_3d",
 			.title = "Create 3D object",
-			.description = "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a sun that follows a date and an hour with the moon and stars after it, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, a sky of real air that follows the sun, an upright sprite card, a light wind for materials that sway, fog, mist in one place, clouds in the sky, a room that is mirrored in and lights what is inside it, a decal lying on the ground, or a zone that changes how cameras inside it look. It is selected and is one step.",
+			.description = "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a sun that follows a date and an hour with the moon and stars after it, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, a sky of real air that follows the sun, an upright sprite card, a light wind for materials that sway, fog, mist in one place, clouds in the sky, a room that is mirrored in and lights what is inside it, an upright mirror, a decal lying on the ground, or a zone that changes how cameras inside it look. It is selected and is one step.",
 			.menu = "Entity/3D object",
 			.keywords = "cube sphere plane cylinder cone capsule pill torus ring donut card leaf grass camera light sun point spot area lamp bulb torch panel softbox window sky skybox air atmosphere sunset dusk day night moon stars time hour date sprite card billboard wind breeze fog mist cloud clouds overcast weather surround mirror reflection probe room bounce interior decal mark stain poster zone volume post look mesh solid primitive add new",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = making_object,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a solid, a 3D camera, a sun (light), a sun with a date and an hour (day), a point light, a spot light, an area light, a sky, a sky of real air (open_air), a sprite card, the wind, fog, mist in one place, clouds, a room that lights and mirrors (surround), a decal or a zone of its own look", .required = true, .choices = "cube sphere plane cylinder cone capsule torus card camera light day point_light spot_light area_light sky open_air sprite wind fog mist clouds surround decal zone" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a solid, a 3D camera, a sun (light), a sun with a date and an hour (day), a point light, a spot light, an area light, a sky, a sky of real air (open_air), a sprite card, the wind, fog, mist in one place, clouds, a room that lights and mirrors (surround), a flat mirror, a decal or a zone of its own look", .required = true, .choices = "cube sphere plane cylinder cone capsule torus card camera light day point_light spot_light area_light sky open_air sprite wind fog mist clouds surround mirror decal zone" },
 				parent
 			}
 		},
@@ -146,6 +146,20 @@ workshop::making_starter workshop::making_solid_starter ( const char* kind ) {
 		{ "mist", "\"Mist\"", { { "position.value", "0 1 0" }, { "mist_3d.density", "0.3" } } },
 		{ "clouds", "\"Clouds\"", { { "position.value", "0 0 0" }, { "cloud_3d.cover", "0.5" } } },
 		{ "surround", "\"Surround\"", { { "position.value", "0 2 0" }, { "surround_3d.size", "10 4 10" } } },
+		{
+			"mirror",
+			"\"Mirror\"",
+			{
+				{ "position.value", "0 1 0" },
+				{ "rotation.value", "0 1 0 0" },
+				{ "scale.value", "1 2 1" },
+				{ "mesh_3d.shape", "7" },
+				{ "mesh_3d.color", "0.95 0.95 0.95 1" },
+				{ "mesh_3d.metal", "1" },
+				{ "mesh_3d.rough", "0" },
+				{ "flat_mirror_3d.strength", "1" }
+			}
+		},
 		{ "decal", "\"Decal\"", { { "position.value", "0 0 0" }, { "rotation.value", "-0.7071068 0 0 0.7071068" }, { "decal_3d.color", "0.25 0.26 0.28 1" } } },
 		{ "day", "\"Day and night\"", { { "position.value", "0 6 0" }, { "light_3d.kind", "sun" }, { "day_3d.hour", "9" } } },
 		{ "open_air", "\"Open air\"", { { "sky_3d.light", "1" }, { "sky_3d.sun_size", "0.53" }, { "atmosphere_3d.haze", "1" } } },

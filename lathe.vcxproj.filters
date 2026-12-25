@@ -1987,6 +1987,9 @@
     <Filter Include="src\graphics\sights">
       <UniqueIdentifier>{C80996DF-457B-63EE-B3C4-0B2C97B01804}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\silvers">
+      <UniqueIdentifier>{628B9693-4C74-9C09-7563-E7209F880B82}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\skies">
       <UniqueIdentifier>{57A27DD5-AF1A-2062-27E0-A0BB5591BCFB}</UniqueIdentifier>
     </Filter>
@@ -4188,6 +4191,9 @@
     </Filter>
     <Filter Include="src\play\shelf">
       <UniqueIdentifier>{B0963FC3-3236-FDA0-AE71-922B32A4D8C2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\silvering">
+      <UniqueIdentifier>{B561356C-9FEF-1D34-9523-94DEBC1B8852}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\singling">
       <UniqueIdentifier>{3DDE8F65-19EB-D704-F5E9-10288F166256}</UniqueIdentifier>
@@ -8190,6 +8196,9 @@
     <ClCompile Include="src\graphics\sights\sights.cpp">
       <Filter>src\graphics\sights</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\silvers\silvers.cpp">
+      <Filter>src\graphics\silvers</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\skies\skies.cpp">
       <Filter>src\graphics\skies</Filter>
     </ClCompile>
@@ -10097,6 +10106,9 @@
     </ClCompile>
     <ClCompile Include="src\play\shelf\shelf.cpp">
       <Filter>src\play\shelf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\silvering\silvering.cpp">
+      <Filter>src\play\silvering</Filter>
     </ClCompile>
     <ClCompile Include="src\play\singling\singling.cpp">
       <Filter>src\play\singling</Filter>
@@ -13997,6 +14009,9 @@
     <ClInclude Include="src\graphics\sights\sights.h">
       <Filter>src\graphics\sights</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\silvers\silvers.h">
+      <Filter>src\graphics\silvers</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\skies\skies.h">
       <Filter>src\graphics\skies</Filter>
     </ClInclude>
@@ -15970,6 +15985,9 @@
     </ClInclude>
     <ClInclude Include="src\play\shelf\shelf.h">
       <Filter>src\play\shelf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\silvering\silvering.h">
+      <Filter>src\play\silvering</Filter>
     </ClInclude>
     <ClInclude Include="src\play\singling\singling.h">
       <Filter>src\play\singling</Filter>

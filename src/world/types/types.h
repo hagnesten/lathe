@@ -305,6 +305,7 @@ namespace world {
 		int32_t beam_3d = TYPES_NONE;
 		int32_t mist_3d = TYPES_NONE;
 		int32_t surround_3d = TYPES_NONE;
+		int32_t flat_mirror_3d = TYPES_NONE;
 		int32_t decal_3d = TYPES_NONE;
 		int32_t lit_3d = TYPES_NONE;
 		int32_t order_3d = TYPES_NONE;

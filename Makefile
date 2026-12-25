@@ -654,6 +654,7 @@ SOURCES = \
 	src/graphics/shines/shines.cpp \
 	src/graphics/showing/showing.cpp \
 	src/graphics/sights/sights.cpp \
+	src/graphics/silvers/silvers.cpp \
 	src/graphics/skies/skies.cpp \
 	src/graphics/skinning/skinning.cpp \
 	src/graphics/slices/slices.cpp \
@@ -1317,6 +1318,7 @@ SOURCES = \
 	src/play/shaping/shaping.cpp \
 	src/play/sharing/sharing.cpp \
 	src/play/shelf/shelf.cpp \
+	src/play/silvering/silvering.cpp \
 	src/play/singling/singling.cpp \
 	src/play/sloshing/sloshing.cpp \
 	src/play/slots/slots.cpp \
@@ -2618,6 +2620,7 @@ HEADERS = \
 	src/graphics/shines/shines.h \
 	src/graphics/showing/showing.h \
 	src/graphics/sights/sights.h \
+	src/graphics/silvers/silvers.h \
 	src/graphics/skies/skies.h \
 	src/graphics/skinning/skinning.h \
 	src/graphics/slices/slices.h \
@@ -3289,6 +3292,7 @@ HEADERS = \
 	src/play/shaping/shaping.h \
 	src/play/sharing/sharing.h \
 	src/play/shelf/shelf.h \
+	src/play/silvering/silvering.h \
 	src/play/singling/singling.h \
 	src/play/sloshing/sloshing.h \
 	src/play/slots/slots.h \

@@ -2372,6 +2372,10 @@
       <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/materials/materials.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\silvers\silvers.cpp">
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/materials/materials.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\skies\skies.cpp">
       <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/materials/materials.cpp</lathe_quick_part>
@@ -4913,6 +4917,10 @@
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\shelf\shelf.cpp">
+      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\play\silvering\silvering.cpp">
       <lathe_part>src/play/roping/roping.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
@@ -8206,6 +8214,7 @@
     <ClInclude Include="src\graphics\shines\shines.h" />
     <ClInclude Include="src\graphics\showing\showing.h" />
     <ClInclude Include="src\graphics\sights\sights.h" />
+    <ClInclude Include="src\graphics\silvers\silvers.h" />
     <ClInclude Include="src\graphics\skies\skies.h" />
     <ClInclude Include="src\graphics\skinning\skinning.h" />
     <ClInclude Include="src\graphics\slices\slices.h" />
@@ -8864,6 +8873,7 @@
     <ClInclude Include="src\play\shaping\shaping.h" />
     <ClInclude Include="src\play\sharing\sharing.h" />
     <ClInclude Include="src\play\shelf\shelf.h" />
+    <ClInclude Include="src\play\silvering\silvering.h" />
     <ClInclude Include="src\play\singling\singling.h" />
     <ClInclude Include="src\play\sloshing\sloshing.h" />
     <ClInclude Include="src\play\slots\slots.h" />

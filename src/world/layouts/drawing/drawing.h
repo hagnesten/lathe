@@ -417,6 +417,17 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::flat_mirror_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::flat_mirror_3d, size, .least = 0.0, .tip = "Width and height in meters, times the entity's scale; it faces along its arrow" ),
+		ROWS_FIELD ( lathe::flat_mirror_3d, strength, .least = 0.0, .most = 1.0, .tip = "How far smooth surfaces on it show its picture in place of the sky and other reflections" ),
+		ROWS_FIELD ( lathe::flat_mirror_3d, away, .least = 0.01, .tip = "Meters to what it mostly mirrors; ripples and bumps bend the picture as for things this far" ),
+		ROWS_FIELD ( lathe::flat_mirror_3d, thick, .least = 0.0001, .tip = "Surfaces this many meters before or behind it still take its picture, and the picture leaves out what is this near; make it as high as waves" ),
+		ROWS_FIELD ( lathe::flat_mirror_3d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::mist_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::mist_3d, shape, .names = rows_names < lathe::mist_3d_shape > ( ), .tip = "What the mist fills" ),

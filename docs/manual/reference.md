@@ -2220,6 +2220,17 @@ A room that is lit by, and mirrors, what is inside it
 | `bounces` | `uint32_t` | `2` | How often light goes on from wall to wall (0.0 to 8.0) |
 | `live` | `bool` | `false` | Looks around again all the time, a sixth each frame, so moving things show; otherwise only when lights change |
 
+### flat_mirror_3d
+
+A flat surface that mirrors the scene before it
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `size` | `vector2` | `{ 1.0f , 1.0f }` | Width and height in meters, times the entity's scale; it faces along its arrow |
+| `strength` | `float` | `1.0f` | How far smooth surfaces on it show its picture in place of the sky and other reflections (0.0 to 1.0) |
+| `away` | `float` | `3.0f` | Meters to what it mostly mirrors; ripples and bumps bend the picture as for things this far |
+| `thick` | `float` | `0.01f` | Surfaces this many meters before or behind it still take its picture, and the picture leaves out what is this near; make it as high as waves |
+
 ### bake_3d
 
 Light of a scene worked out ahead and kept in a file

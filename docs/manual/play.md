@@ -1387,6 +1387,25 @@ The first look is taken whole before the first frame. After that it looks again 
 
 `entity_create_3d kind=surround`, or Surround in the Create menu, makes one ten meters wide; selecting it shows its box in the scene view.
 
+### Flat mirrors
+
+A `flat_mirror_3d` gives a mirror on a wall, a polished floor or still water a sharp picture of the scene, with everything in it that the camera itself does not see. It works on every graphics card. The scene is drawn once more from behind the mirror, and smooth surfaces that lie on it show that picture in place of the sky, the room and the reflections above.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `size` | 1 1 | width and height in meters, times the entity's scale. The mirror faces along its entity's arrow |
+| `strength` | 1 | how far the picture replaces the other reflections, 0 to 1 |
+| `away` | 3 | meters to what it mostly mirrors. Ripples and bumps in the surface bend the picture as for things this far away |
+| `thick` | 0.01 | surfaces up to this many meters before or behind it take the picture, and the picture leaves out what is this near. Make it as high as the waves on water |
+
+It draws nothing by itself: put it on a mesh whose material is smooth, a metal for a mirror and a dark or varnished one for a floor. A surface blurs the picture as it gets rougher, and past a `rough` of 0.45 fades over to the other reflections until 0.6.
+
+Each mirror in view costs about as much as drawing the scene again, only over the part of the picture it covers. The four that cover the most are drawn; the rest, and a mirror seen in a mirror, show the rooms and the sky. A flat camera has none. Trails and lines are not mirrored.
+
+`entity_create_3d kind=mirror`, or Mirror in the Create menu, makes a polished card one meter by two; selecting it shows its outline and the way it faces in the scene view.
+
+![A practice room with a Flat Mirror 3D on the wall and another on the floor: the wall shows the door, the bags and the bench behind the camera, and the polished floor the balls and blocks that stand on it](../media/flat-mirrors.png)
+
 ### Real light units
 
 A light's `intensity` is a share of full white unless its `unit` says otherwise. With a real unit it is measured the way lamps are sold and light meters read, it fades with the square of the distance, and the camera decides how bright that looks.

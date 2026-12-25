@@ -81,6 +81,7 @@ namespace graphics {
 		double moved_over = 0.0;
 		bool running = false;
 		stock::list < surround_item > surrounds;
+		stock::list < silver_item > silvers;
 		stock::list < texel_look > looks;
 		stock::list < mesh_line > lines;
 		mesh_light over_light;
@@ -152,6 +153,7 @@ namespace graphics {
 		cloud_picture clouded;
 		streak_picture motion;
 		mirror_picture mirror;
+		silver_picture silvers;
 		held_marks held;
 		gpu::bind_set drawn_set;
 		int32_t samples = 1;
