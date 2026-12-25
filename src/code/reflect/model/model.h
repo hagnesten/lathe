@@ -205,12 +205,23 @@ namespace code {
 
 	};
 
+	struct model_check {
+
+		stock::text name;
+		stock::text space;
+		stock::text function;
+		stock::text version;
+		stock::list < stock::text > endings;
+
+	};
+
 	struct model {
 
 		stock::text module;
 		uint64_t stamp = 0;
 		stock::list < model_block > blocks;
 		stock::list < model_importer > importers;
+		stock::list < model_check > checks;
 		stock::list < model_type > types;
 		stock::list < model_system > systems;
 		stock::list < stock::text > headers;
@@ -234,6 +245,8 @@ namespace code {
 	void model_read_block ( const declaration& one, const declared_unit& unit, bool header, model& out, problems& report );
 
 	void model_read_importer ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
+
+	void model_read_check ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
 
 	void model_read_upgrade ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
 

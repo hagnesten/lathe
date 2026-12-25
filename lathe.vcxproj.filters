@@ -925,6 +925,9 @@
     <Filter Include="src\content">
       <UniqueIdentifier>{229FA851-2E56-3D26-76FE-59FB1420D18C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\asking">
+      <UniqueIdentifier>{27771506-965A-1C2C-4366-2003ED34BB7B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\checking">
       <UniqueIdentifier>{C00729D5-8EDE-A85A-9206-70921DE0AEEF}</UniqueIdentifier>
     </Filter>
@@ -4744,6 +4747,9 @@
     <Filter Include="src\tests\aseprite_tests">
       <UniqueIdentifier>{44F42915-5008-5EE6-56EB-53404E3EAA00}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\asking_tests">
+      <UniqueIdentifier>{11BFC02C-F671-063C-AC10-303D6353F34B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\assembly_tests">
       <UniqueIdentifier>{30658147-2E2A-909F-375B-FF8BFA9F01DE}</UniqueIdentifier>
     </Filter>
@@ -8289,6 +8295,9 @@
     <ClCompile Include="src\code\reflect\tokens\tokens.cpp">
       <Filter>src\code\reflect\tokens</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\asking\asking.cpp">
+      <Filter>src\content\asking</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\checking\checking.cpp">
       <Filter>src\content\checking</Filter>
     </ClCompile>
@@ -11556,6 +11565,9 @@
     <ClCompile Include="src\tests\aseprite_tests\aseprite_tests.cpp">
       <Filter>src\tests\aseprite_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\asking_tests\asking_tests.cpp">
+      <Filter>src\tests\asking_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\assembly_tests\assembly_tests.cpp">
       <Filter>src\tests\assembly_tests</Filter>
     </ClCompile>
@@ -14198,6 +14210,9 @@
     <ClInclude Include="sdk\lathe\chance.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
+    <ClInclude Include="sdk\lathe\checking.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
     <ClInclude Include="sdk\lathe\controls.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
@@ -15118,6 +15133,9 @@
     </ClInclude>
     <ClInclude Include="src\code\reflect\tokens\tokens.h">
       <Filter>src\code\reflect\tokens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\asking\asking.h">
+      <Filter>src\content\asking</Filter>
     </ClInclude>
     <ClInclude Include="src\content\checking\checking.h">
       <Filter>src\content\checking</Filter>
@@ -18529,6 +18547,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\aseprite_tests\aseprite_tests.h">
       <Filter>src\tests\aseprite_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\asking_tests\asking_tests.h">
+      <Filter>src\tests\asking_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\assembly_tests\assembly_tests.h">
       <Filter>src\tests\assembly_tests</Filter>

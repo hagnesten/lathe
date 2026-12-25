@@ -3,9 +3,11 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "content/asking/asking.h"
 #include "models/model/model.h"
 #include "sdk/lathe/lathe.h"
 
+#define MAKING_NOTES_MOST 100
 #define MAKING_WORDS_MOST 1024
 #define MAKING_DATA_MOST 0x40000000
 #define MAKING_SAMPLES_MOST 268435456ll
@@ -55,5 +57,9 @@ namespace code {
 	void making_fail ( void* self, const char* words, int32_t line );
 
 	int32_t making_number ( const char* letters, int32_t size, double* out );
+
+	void making_check ( void* run, const stock::text& name, const stock::list < uint8_t >& bytes, stock::list < content::asked_note >& out );
+
+	void making_say ( void* self, const char* words, int32_t line );
 
 }

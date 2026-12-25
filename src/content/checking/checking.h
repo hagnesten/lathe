@@ -6,10 +6,11 @@
 #include "stock/strings/text/text.h"
 #include "stock/threading/atomic/atomic.h"
 #include "os/threading/threads/threads.h"
+#include "content/asking/asking.h"
 #include "content/links/links.h"
 #include "content/parts/parts.h"
 
-#define CHECKING_RULES 5
+#define CHECKING_RULES 6
 #define CHECKING_LEVELS 3
 #define CHECKING_GRAIN 1
 #define CHECKING_FILM_FRAMES 4
@@ -22,7 +23,8 @@ namespace content {
 		UNREADABLE,
 		LETTERS,
 		COPIES,
-		APART
+		APART,
+		OWN
 
 	};
 
@@ -44,7 +46,7 @@ namespace content {
 
 	struct check_levels {
 
-		check_level of [ CHECKING_RULES ] = { check_level::SAY, check_level::SAY, check_level::SAY, check_level::OFF, check_level::SAY };
+		check_level of [ CHECKING_RULES ] = { check_level::SAY, check_level::SAY, check_level::SAY, check_level::OFF, check_level::SAY, check_level::SAY };
 
 		bool on ( check_rule rule ) const {
 
@@ -73,10 +75,22 @@ namespace content {
 
 	};
 
+	struct check_answer {
+
+		int64_t size = -1;
+		int64_t modified = 0;
+		uint64_t stamp = 0;
+		bool read = false;
+		stock::list < asked_note > notes;
+
+	};
+
 	struct check_memory {
 
 		stock::table < stock::text, check_file > files;
+		stock::table < stock::text, check_answer > answers;
 		int32_t read = 0;
+		int32_t asked = 0;
 
 	};
 
@@ -117,6 +131,8 @@ namespace content {
 	void checking_names ( const asset_links& links, const check_levels& levels, stock::list < check_finding >& out );
 
 	void checking_files ( const asset_links& links, const check_levels& levels, check_memory& memory, stock::list < check_finding >& out );
+
+	void checking_own ( const asset_links& links, check_memory& memory, stock::list < check_finding >& out );
 
 	void checking_apart ( const asset_links& links, const stock::list < game_part >& parts, stock::list < check_finding >& out );
 

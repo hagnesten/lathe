@@ -12,6 +12,7 @@
 #include "tests/arranging_tests/arranging_tests.h"
 #include "tests/arriving_tests/arriving_tests.h"
 #include "tests/aseprite_tests/aseprite_tests.h"
+#include "tests/asking_tests/asking_tests.h"
 #include "tests/assembly_tests/assembly_tests.h"
 #include "tests/assets_tests/assets_tests.h"
 #include "tests/assisting_tests/assisting_tests.h"
@@ -577,6 +578,7 @@ void tests::areas_add ( suite& into ) {
 	arranging_tests ( into );
 	arriving_tests ( into );
 	aseprite_tests ( into );
+	asking_tests ( into );
 	assembly_tests ( into );
 	assets_tests ( into );
 	assisting_tests ( into );

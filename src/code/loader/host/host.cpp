@@ -102,6 +102,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.rows_find = module_rows_find;
 	host.calls.rows_key = module_rows_key;
 	host.calls.importer_add = module_importer_add;
+	host.calls.check_add = module_check_add;
 	host.calls.control_context = module_control_context;
 	host.calls.control_read = module_control_read;
 	host.calls.control_shake = module_control_shake;
@@ -129,6 +130,7 @@ void code::module_host_stop ( module_host& host ) {
 	host.systems.clear ( );
 	host.blocks.clear ( );
 	host.importers.clear ( );
+	host.checks = 0;
 	host.in = nullptr;
 	host.plan = nullptr;
 
@@ -496,6 +498,26 @@ int32_t code::module_importer_add ( lathe::registry* into, const lathe::importer
 	content::teaching_add ( made );
 
 	return host->importers.count ( ) - 1;
+
+}
+
+int32_t code::module_check_add ( lathe::registry* into, const lathe::check_info* info ) {
+
+	module_host* host = module_host_of ( into );
+
+	if ( !host || !info || !info->ending || !info->run )
+		return -1;
+
+	content::asked_check made;
+
+	made.ending = stock::text ( info->ending );
+	made.stamp = info->stamp;
+	made.make = making_check;
+	made.run = reinterpret_cast < void* > ( info->run );
+	made.owner = host->owner;
+	content::asking_add ( made );
+
+	return host->checks++;
 
 }
 

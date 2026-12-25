@@ -27,7 +27,8 @@ const content::check_facts content::checking_facts [ CHECKING_RULES ] = {
 	{ "unreadable", "Damaged files", "Files of the game that do not open" },
 	{ "letters", "Capital letters", "Names that Windows finds and Linux does not" },
 	{ "copies", "Copies", "Files that hold the same bytes as another" },
-	{ "parts", "Use of parts", "Files that need a part of the game which may not be there" }
+	{ "parts", "Use of parts", "Files that need a part of the game which may not be there" },
+	{ "own", "Game's checks", "What the checks in the game's own code say" }
 
 };
 
@@ -135,6 +136,76 @@ void content::checking_run ( const asset_links& links, const check_levels& level
 	out.clear ( );
 	checking_names ( links, levels, out );
 	checking_files ( links, levels, memory, out );
+
+	if ( levels.on ( check_rule::OWN ) )
+		checking_own ( links, memory, out );
+
+}
+
+void content::checking_own ( const asset_links& links, check_memory& memory, stock::list < check_finding >& out ) {
+
+	stock::list < int32_t > asked;
+	stock::list < check_answer > fresh;
+	jobs::pool on;
+
+	for ( int32_t i = 0; i < links.files.count ( ); i++ ) {
+
+		const link_file& one = links.files [ i ];
+		uint64_t stamp = asking_stamp ( one.path );
+		const check_answer* known = stamp != 0 ? memory.answers.find ( one.path ) : nullptr;
+
+		if ( stamp != 0 && ( !known || !known->read || known->size != one.size || known->modified != one.modified || known->stamp != stamp ) )
+			asked.push ( i );
+
+	}
+
+	fresh.resize ( asked.count ( ) );
+	on.start ( asked.count ( ) > CHECKING_GRAIN ? 0 : 1 );
+	jobs::parallel_for ( on, asked.count ( ), CHECKING_GRAIN, [ & ] ( const jobs::piece& part ) {
+
+		for ( int64_t i = part.begin; i < part.end; i++ ) {
+
+			const link_file& one = links.files [ asked [ static_cast < int32_t > ( i ) ] ];
+			check_answer& made = fresh [ static_cast < int32_t > ( i ) ];
+			stock::list < uint8_t > bytes;
+			stock::text shown;
+
+			made.size = one.size;
+			made.modified = one.modified;
+			made.stamp = asking_stamp ( one.path );
+			made.read = os::file_load ( one.path, bytes ) == os::file_error::NONE;
+
+			if ( made.read )
+				asking_run ( one.path, stock::path_relative_to ( one.path, links.root, shown ) ? shown : one.path, bytes, made.notes );
+			else
+				made.notes.push ( asked_note { stock::text ( "it cannot be read" ), 0 } );
+
+		}
+
+	} );
+	on.stop ( );
+	memory.asked = asked.count ( );
+
+	for ( int32_t i = 0; i < asked.count ( ); i++ )
+		memory.answers.set ( links.files [ asked [ i ] ].path, stock::move ( fresh [ i ] ) );
+
+	for ( const link_file& one : links.files ) {
+
+		const check_answer* known = asking_stamp ( one.path ) != 0 ? memory.answers.find ( one.path ) : nullptr;
+
+		for ( int32_t i = 0; known && i < known->notes.count ( ); i++ ) {
+
+			const asked_note& note = known->notes [ i ];
+			stock::writer said;
+
+			if ( note.line > 0 )
+				said.add ( "line " ).number ( note.line ).add ( ": " );
+
+			out.push ( check_finding { check_rule::OWN, one.path, said.add ( note.words ).take ( ) } );
+
+		}
+
+	}
 
 }
 
@@ -464,6 +535,9 @@ stock::text content::checking_words ( const check_finding& one ) {
 		case check_rule::APART:
 			return out.add ( "uses " ).add ( one.words ).add ( ", which may not be there" ).take ( );
 
+		case check_rule::OWN:
+			return one.words;
+
 	}
 
 	return out.take ( );
@@ -472,6 +546,6 @@ stock::text content::checking_words ( const check_finding& one ) {
 
 stock::text content::checking_line ( const check_finding& one, const stock::text& shown ) {
 
-	return stock::writer ( ).add ( shown ).letter ( ' ' ).add ( checking_words ( one ) ).take ( );
+	return stock::writer ( ).add ( shown ).add ( one.rule == check_rule::OWN ? ": " : " " ).add ( checking_words ( one ) ).take ( );
 
 }

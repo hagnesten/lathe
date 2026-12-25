@@ -229,7 +229,7 @@ bool ship::ship_importers ( const code::build_result& made, code::loaded_module&
 	code::module_host host;
 	stock::text why;
 
-	if ( made.reflected.importers.empty ( ) )
+	if ( made.reflected.importers.empty ( ) && made.reflected.checks.empty ( ) )
 		return true;
 
 	world::world_start ( in );
@@ -239,7 +239,7 @@ bool ship::ship_importers ( const code::build_result& made, code::loaded_module&
 
 	code::module_host_stop ( host );
 
-	return fine || ship_fail ( result, "the game's importers cannot be used: ", why );
+	return fine || ship_fail ( result, "the game's importers and checks cannot be used: ", why );
 
 }
 

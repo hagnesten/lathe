@@ -69,7 +69,7 @@ void workshop::linking_register ( action_registry& registry ) {
 		{
 			.name = "content_check",
 			.title = "Check the files",
-			.description = "Looks through every file of the game with the project's checks and lists what is wrong, one per line: the check (missing, unreadable, letters, copies or parts), the file, then what is wrong with it. A second run opens only what changed.",
+			.description = "Looks through every file of the game with the project's checks and lists what is wrong, one per line: the check (missing, unreadable, letters, copies, parts, or own for a check in the game's code), the file, then what is wrong with it. A second run opens only what changed.",
 			.keywords = "validate verify broken damaged missing duplicate asset",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,

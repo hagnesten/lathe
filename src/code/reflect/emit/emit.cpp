@@ -65,6 +65,18 @@ void code::emit_module ( const model& of, stock::writer& out ) {
 
 	}
 
+	for ( const model_check& one : of.checks ) {
+
+		if ( !one.space.empty ( ) )
+			out.add ( "namespace " ).add ( one.space ).add ( " {\n\n" );
+
+		out.add ( "void " ).add ( one.name ).add ( " ( const lathe::import_source& from, lathe::check_notes& notes );\n\n" );
+
+		if ( !one.space.empty ( ) )
+			out.add ( "}\n\n" );
+
+	}
+
 	for ( int32_t i = 0; i < of.types.count ( ); i++ ) {
 
 		const model_type& one = of.types [ i ];
@@ -118,6 +130,9 @@ void code::emit_module ( const model& of, stock::writer& out ) {
 
 	for ( int32_t i = 0; i < of.importers.count ( ); i++ )
 		emit_importer ( of, i, out );
+
+	for ( int32_t i = 0; i < of.checks.count ( ); i++ )
+		emit_check ( of, i, out );
 
 	out.add ( "\treturn fine ? 0 : 1;\n\n}\n" );
 	emit_runtime ( out );
@@ -471,6 +486,26 @@ void code::emit_block ( const model& of, int32_t index, stock::writer& out ) {
 		out.add ( "\t\tinfo.settings = settings;\n\t\tinfo.setting_count = " ).number ( knobs ).add ( ";\n" );
 
 	out.add ( "\t\tfine = fine && calls->block_add ( into, &info ) >= 0;\n\n\t}\n\n" );
+
+}
+
+void code::emit_check ( const model& of, int32_t index, stock::writer& out ) {
+
+	const model_check& one = of.checks [ index ];
+	uint64_t stamp = of.stamp;
+
+	if ( !one.version.empty ( ) )
+		stamp = stock::hash_bytes ( one.version.get ( ), one.version.size ( ) );
+
+	for ( const stock::text& ending : one.endings ) {
+
+		out.add ( "\t{\n\n\t\tlathe::check_info info;\n\n" );
+		out.add ( "\t\tinfo.ending = \"" ).add ( ending ).add ( "\";\n" );
+		out.add ( "\t\tinfo.stamp = 0x" ).hex ( stamp, 16 ).add ( "ull;\n" );
+		out.add ( "\t\tinfo.run = " ).add ( one.function ).add ( ";\n" );
+		out.add ( "\t\tfine = fine && calls->check_add ( into, &info ) >= 0;\n\n\t}\n\n" );
+
+	}
 
 }
 

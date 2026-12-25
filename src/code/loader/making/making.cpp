@@ -307,6 +307,40 @@ void code::making_fail ( void* self, const char* words, int32_t line ) {
 
 }
 
+void code::making_check ( void* run, const stock::text& name, const stock::list < uint8_t >& bytes, stock::list < content::asked_note >& out ) {
+
+	const lathe::check_calls calls = { making_say };
+	stock::list < uint8_t > held;
+	lathe::import_source from;
+	lathe::check_notes notes;
+
+	held.reserve ( bytes.count ( ) + 1 );
+	held.add ( bytes.data ( ), bytes.count ( ) );
+	held.push ( 0 );
+	from.calls = &making_calls;
+	from.name = name.get ( );
+	from.bytes = held.data ( );
+	from.size = bytes.count ( );
+	notes.calls = &calls;
+	notes.self = &out;
+
+	reinterpret_cast < void ( * ) ( const lathe::import_source&, lathe::check_notes& ) > ( run ) ( from, notes );
+
+}
+
+void code::making_say ( void* self, const char* words, int32_t line ) {
+
+	stock::list < content::asked_note >& out = *static_cast < stock::list < content::asked_note >* > ( self );
+
+	if ( out.count ( ) >= MAKING_NOTES_MOST )
+		return;
+
+	stock::text given ( words && *words ? words : "something is wrong with it" );
+
+	out.push ( content::asked_note { given.part ( 0, MAKING_WORDS_MOST ), stock::max ( line, 0 ) } );
+
+}
+
 int32_t code::making_number ( const char* letters, int32_t size, double* out ) {
 
 	double read = 0.0;

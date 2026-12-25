@@ -16,6 +16,7 @@
 #include "report.h"
 #include "registry.h"
 #include "importing.h"
+#include "checking.h"
 #include "engine.h"
 #include "math.h"
 #include "world.h"

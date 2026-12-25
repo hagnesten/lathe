@@ -308,6 +308,7 @@ SOURCES = \
 	src/code/reflect/problems/problems.cpp \
 	src/code/reflect/source/source.cpp \
 	src/code/reflect/tokens/tokens.cpp \
+	src/content/asking/asking.cpp \
 	src/content/checking/checking.cpp \
 	src/content/cooking/cache/cache.cpp \
 	src/content/cooking/letters/letters.cpp \
@@ -1425,6 +1426,7 @@ SOURCES = \
 	src/tests/arranging_tests/arranging_tests.cpp \
 	src/tests/arriving_tests/arriving_tests.cpp \
 	src/tests/aseprite_tests/aseprite_tests.cpp \
+	src/tests/asking_tests/asking_tests.cpp \
 	src/tests/assembly_tests/assembly_tests.cpp \
 	src/tests/assets_tests/assets_tests.cpp \
 	src/tests/assisting_tests/assisting_tests.cpp \
@@ -2307,6 +2309,7 @@ HEADERS = \
 	sdk/lathe/assets.h \
 	sdk/lathe/basics.h \
 	sdk/lathe/chance.h \
+	sdk/lathe/checking.h \
 	sdk/lathe/controls.h \
 	sdk/lathe/devices.h \
 	sdk/lathe/drawing.h \
@@ -2614,6 +2617,7 @@ HEADERS = \
 	src/code/reflect/problems/problems.h \
 	src/code/reflect/source/source.h \
 	src/code/reflect/tokens/tokens.h \
+	src/content/asking/asking.h \
 	src/content/checking/checking.h \
 	src/content/cooking/cache/cache.h \
 	src/content/cooking/letters/letters.h \
@@ -3765,6 +3769,7 @@ HEADERS = \
 	src/tests/arranging_tests/arranging_tests.h \
 	src/tests/arriving_tests/arriving_tests.h \
 	src/tests/aseprite_tests/aseprite_tests.h \
+	src/tests/asking_tests/asking_tests.h \
 	src/tests/assembly_tests/assembly_tests.h \
 	src/tests/assets_tests/assets_tests.h \
 	src/tests/assisting_tests/assisting_tests.h \

@@ -23,6 +23,8 @@ namespace code {
 
 	void emit_importer ( const model& of, int32_t index, stock::writer& out );
 
+	void emit_check ( const model& of, int32_t index, stock::writer& out );
+
 	void emit_glue ( const model& of, int32_t index, stock::writer& out );
 
 	stock::text emit_bare ( const stock::text& type_text );

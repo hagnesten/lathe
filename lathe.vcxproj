@@ -303,6 +303,7 @@
     <ClCompile Include="src\code\reflect\problems\problems.cpp" />
     <ClCompile Include="src\code\reflect\source\source.cpp" />
     <ClCompile Include="src\code\reflect\tokens\tokens.cpp" />
+    <ClCompile Include="src\content\asking\asking.cpp" />
     <ClCompile Include="src\content\checking\checking.cpp" />
     <ClCompile Include="src\content\cooking\cache\cache.cpp" />
     <ClCompile Include="src\content\cooking\letters\letters.cpp" />
@@ -1392,6 +1393,7 @@
     <ClCompile Include="src\tests\arranging_tests\arranging_tests.cpp" />
     <ClCompile Include="src\tests\arriving_tests\arriving_tests.cpp" />
     <ClCompile Include="src\tests\aseprite_tests\aseprite_tests.cpp" />
+    <ClCompile Include="src\tests\asking_tests\asking_tests.cpp" />
     <ClCompile Include="src\tests\assembly_tests\assembly_tests.cpp" />
     <ClCompile Include="src\tests\assets_tests\assets_tests.cpp" />
     <ClCompile Include="src\tests\assisting_tests\assisting_tests.cpp" />
@@ -2274,6 +2276,7 @@
     <ClInclude Include="sdk\lathe\assets.h" />
     <ClInclude Include="sdk\lathe\basics.h" />
     <ClInclude Include="sdk\lathe\chance.h" />
+    <ClInclude Include="sdk\lathe\checking.h" />
     <ClInclude Include="sdk\lathe\controls.h" />
     <ClInclude Include="sdk\lathe\devices.h" />
     <ClInclude Include="sdk\lathe\drawing.h" />
@@ -2581,6 +2584,7 @@
     <ClInclude Include="src\code\reflect\problems\problems.h" />
     <ClInclude Include="src\code\reflect\source\source.h" />
     <ClInclude Include="src\code\reflect\tokens\tokens.h" />
+    <ClInclude Include="src\content\asking\asking.h" />
     <ClInclude Include="src\content\checking\checking.h" />
     <ClInclude Include="src\content\cooking\cache\cache.h" />
     <ClInclude Include="src\content\cooking\letters\letters.h" />
@@ -3718,6 +3722,7 @@
     <ClInclude Include="src\tests\arranging_tests\arranging_tests.h" />
     <ClInclude Include="src\tests\arriving_tests\arriving_tests.h" />
     <ClInclude Include="src\tests\aseprite_tests\aseprite_tests.h" />
+    <ClInclude Include="src\tests\asking_tests\asking_tests.h" />
     <ClInclude Include="src\tests\assembly_tests\assembly_tests.h" />
     <ClInclude Include="src\tests\assets_tests\assets_tests.h" />
     <ClInclude Include="src\tests\assisting_tests\assisting_tests.h" />
