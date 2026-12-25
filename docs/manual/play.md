@@ -221,6 +221,10 @@ void vault_opens ( lathe::query < const vault&, lathe::shot > cameras ) {
 
 A `shake` beside a camera lets it be shaken: `amount`, from 0 to 1, falls by `fade` a second (1.5), and the view moves up to `reach` units (0.5, 0.5, 0) each way and turns up to `turn` radians (0, 3D cameras only) times the square of it, `speed` times a second (12). The camera's `position` does not change. Game code sets `amount`, or sends a `jolt` from a tick system: it adds `strength` to every `shake` within `radius` units of `at`, less the farther away, and to all of them at a `radius` of 0.
 
+A `kick` beside a camera moves it the way you draw it: the recoil of a shot, a landing, a step. It has a [curve](editor.md#editing-curves) for each direction, `across`, `up` and `forward`, and for each turn, `tilt`, `swing` and `roll` (3D cameras only), over `lasts` seconds (0.4). A level of 1 is `reach` units (0.3) or `turn` radians (0.05), a level below 0 goes the other way, and a curve that stays at 0 does nothing. The same `jolt` starts it, as strong as it arrives, or game code sets `strength`, from 0 to 1. A kick that comes during another goes on from where the view is. A camera can have both a `shake` and a `kick`.
+
+![A camera's kick in the inspector, its way up drawn as a curve that snaps up and settles](../media/kick.png)
+
 ```
 [[lathe::system ( tick )]]
 void bomb_lands ( lathe::query < const bomb, const lathe::position > bombs, lathe::emit < lathe::jolt > jolts ) {
