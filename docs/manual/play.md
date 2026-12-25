@@ -1442,6 +1442,8 @@ The FBX file is binary version 7.4, in meters with Y up. FBX turns nodes by thre
 
 The curves of a USD or Alembic file, such as hair, grass, cables and ropes, are read by `src/models/strands` and become closed tubes as wide as the file says at each point. Loose points become balls of 20 triangles. Both are ordinary parts of the model from then on, with shadows, materials and import settings.
 
+![A meadow in the Game view while the game plays: grass, stems and flower heads are the curves and loose points of one USD file in their own colors, and the reeds are curves that sway from an Alembic file](../media/curves.png)
+
 | | |
 | --- | --- |
 | Kinds | straight, Bezier, B-spline, Catmull-Rom and NURBS with knots and weights; open, pinned to their ends or closed |
