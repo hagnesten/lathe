@@ -12,6 +12,7 @@
 #define TELLING_LINES_MOST 20000
 #define TELLING_WORDS_MOST 2000
 #define TELLING_LEVELS 4
+#define TELLING_SHORT_BELOW 100000.0
 
 namespace play {
 

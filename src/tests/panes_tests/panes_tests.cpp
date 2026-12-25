@@ -381,6 +381,16 @@ void tests::log_view_pauses_on_errors ( check& report ) {
 	report.expect ( !workshop::shell_pauses ( made, made.play.telling.wrong ), "an error from before does not pause it" );
 	report.expect ( workshop::shell_pauses ( made, before ) && made.play.paused && made.logbook.picked == made.play.telling.wrong, "a new one does, and its line is picked" );
 	report.expect ( made.status == "paused at tick 12: C:/game/module/rules.cpp(8): 3 is too many", made.status.get ( ) );
+
+	workshop::action_result begun = workshop::actions_command ( *made.registry, *made.at, "play_start paused=true" );
+
+	one.tick = made.play.ticks + 1;
+	made.play.telling.waiting.push ( one );
+
+	workshop::action_result stepped = workshop::actions_command ( *made.registry, *made.at, "play_step ticks=20" );
+
+	report.expect ( begun.fine && stepped.fine && stepped.message.starts ( "paused at tick " ) && made.play.ticks == one.tick, stepped.message.get ( ) );
+	workshop::actions_command ( *made.registry, *made.at, "play_stop" );
 	shell_click ( made, gui::node_kind::SELECTABLE, "Pause on errors" );
 	report.expect ( !made.logbook.pausing, "and a second click switches it back" );
 

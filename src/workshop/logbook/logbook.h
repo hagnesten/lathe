@@ -24,6 +24,8 @@ namespace workshop {
 
 	const stock::list < play::telling_line >& logbook_lines ( play::play_state& play, network_play* network, int32_t side );
 
+	const play::telling_line* logbook_wrong_since ( const play::telling_state& told, int64_t serial );
+
 	bool logbook_holds ( const play::telling_line& one, const stock::text& words );
 
 }

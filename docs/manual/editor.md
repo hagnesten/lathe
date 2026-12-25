@@ -1155,7 +1155,7 @@ The Output view shows the output from Build, from Lathe, from Imports ([importin
 
 ### The Log
 
-![The Log tab under a game stopped at tick 240: details, a note and the error where the kite's line broke](../media/log.png)
+![The Log tab under a pier at sunset: notes about the rising water, and the failed check that paused the game at tick 169](../media/log.png)
 
 The Log view (`src/workshop/views/log`) lists what the game's code [wrote to its log](simulation.md#writing-to-the-log): the level, the tick, the system and the message. The buttons above it count the errors, warnings, notes and details and hide or show them, and the search field keeps the lines whose message or system holds the words. The list follows the newest line until it is scrolled up. A message that starts with a place, as `file(line,column): message`, shows the file without its folder, and a double click opens the code there. In a narrow view the buttons show only their counts, and the pointer over a message tells its system. In a networked game the server and every player have a log each, picked on the right. The log stays when the game stops, until it is played again.
 

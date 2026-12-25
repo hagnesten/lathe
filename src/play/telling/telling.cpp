@@ -1,6 +1,7 @@
 #include "play/telling/telling.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "world/cells/cells.h"
 #include "world/schedule/schedule.h"
@@ -287,7 +288,12 @@ void play::telling_write_value ( const world::world& in, const lathe::report_val
 			break;
 
 		case lathe::report_kind::NUMBER:
-			out.real ( one.number );
+
+			if ( stock::abs ( one.number ) < TELLING_SHORT_BELOW )
+				out.real ( static_cast < float > ( one.number ) );
+			else
+				out.real ( one.number );
+
 			break;
 
 		case lathe::report_kind::WORDS:

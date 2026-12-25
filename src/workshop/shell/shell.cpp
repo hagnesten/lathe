@@ -1,5 +1,6 @@
 #include "workshop/shell/shell.h"
 #include "workshop/viewing/viewing.h"
+#include "workshop/logbook/logbook.h"
 #include "play/looking/looking.h"
 #include "animation/reaching/reaching.h"
 #include "workshop/views/adding/adding.h"
@@ -2965,23 +2966,16 @@ void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 
 bool workshop::shell_pauses ( shell& made, int64_t wrong ) {
 
-	const play::telling_state& told = shell_steered ( made ).telling;
+	const play::telling_line* one = made.logbook.pausing ? logbook_wrong_since ( shell_steered ( made ).telling, wrong ) : nullptr;
 
-	if ( !made.logbook.pausing || told.wrong <= wrong )
+	if ( !one )
 		return false;
 
-	for ( const play::telling_line& one : told.lines )
-		if ( one.serial > wrong && one.level == lathe::report_level::FAULT ) {
+	made.play.paused = true;
+	made.logbook.picked = one->serial;
+	made.status = stock::writer ( ).add ( "paused at tick " ).number ( one->tick ).add ( ": " ).add ( one->words ).take ( );
 
-			made.play.paused = true;
-			made.logbook.picked = one.serial;
-			made.status = stock::writer ( ).add ( "paused at tick " ).number ( one.tick ).add ( ": " ).add ( one.words ).take ( );
-
-			return true;
-
-		}
-
-	return false;
+	return true;
 
 }
 

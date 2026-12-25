@@ -5,6 +5,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/calling/calling.h"
 #include "workshop/keyframes/keyframes.h"
+#include "workshop/logbook/logbook.h"
 #include "workshop/making/making.h"
 #include "workshop/networking/networking.h"
 #include "workshop/project/project.h"
@@ -661,8 +662,11 @@ bool workshop::playing_step ( action_context& at, const action_values& given, ac
 
 	int64_t ticks = playing_whole ( given.get ( "ticks" ) );
 	bool online = at.network && at.network->running;
+	const play::telling_state& told = online ? at.network->guests [ at.network->steered ]->play->telling : at.play->telling;
 
 	for ( int64_t i = 0; i < ticks; i++ ) {
+
+		int64_t wrong = told.wrong;
 
 		if ( !( online ? networking_tick ( *at.network, nullptr ) : play::play_tick ( *at.play, nullptr ) ) ) {
 
@@ -675,6 +679,18 @@ bool workshop::playing_step ( action_context& at, const action_values& given, ac
 
 		if ( at.takes && !at.takes->empty ( ) )
 			takes_tick ( *at.takes, *at.play->in, at.play->ticks );
+
+		const play::telling_line* one = at.log_pausing && *at.log_pausing ? logbook_wrong_since ( told, wrong ) : nullptr;
+
+		if ( one ) {
+
+			at.play->paused = true;
+			out.message = stock::writer ( ).add ( "paused at tick " ).number ( one->tick ).add ( ": " ).add ( one->words ).take ( );
+			out.value = playing_hash ( *at.play->in );
+
+			return true;
+
+		}
 
 	}
 

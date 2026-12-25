@@ -215,7 +215,9 @@ if ( !log.check ( held.count <= held.all, "{} coins, but the level has {}", held
 	held.count = held.all;
 ```
 
-The line names the file and the line of the check, and a double click on it in the Log opens the code there. The game goes on. A check that fails many times in a tick, for one entity after another, is one line with the values of the first and how often it failed. With Pause on errors on the Log's bar, or `play_log_pause on=on`, the game pauses after a tick with an error, with the world as that tick left it.
+The line names the file and the line of the check, and a double click on it in the Log opens the code there. The game goes on. A check that fails many times in a tick, for one entity after another, is one line with the values of the first and how often it failed. With Pause on errors on the Log's bar, or `play_log_pause on=on`, the game pauses after a tick with an error, with the world as that tick left it, and `play_step` stops there too.
+
+![The water of a pier has reached its planks: the check failed 26 times in tick 169 and paused the game](../media/log.png)
 
 Checks work the same in a shipped game, where the line names the file without the folders of the computer it was built on. The words and values are only put together when a check fails.
 

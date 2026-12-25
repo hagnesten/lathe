@@ -130,6 +130,19 @@ bool workshop::logbook_pause ( action_context& at, const action_values& given, a
 
 }
 
+const play::telling_line* workshop::logbook_wrong_since ( const play::telling_state& told, int64_t serial ) {
+
+	if ( told.wrong <= serial )
+		return nullptr;
+
+	for ( const play::telling_line& one : told.lines )
+		if ( one.serial > serial && one.level == lathe::report_level::FAULT )
+			return &one;
+
+	return nullptr;
+
+}
+
 void workshop::logbook_sides ( const network_play* network, stock::list < stock::text >& out ) {
 
 	if ( network && network->running ) {
