@@ -18,6 +18,7 @@ namespace tests {
 		bool sun = false;
 		bool stands = false;
 		bool shadows = true;
+		bool traced = false;
 		graphics::solid_batch kept;
 
 	};
@@ -37,6 +38,12 @@ namespace tests {
 	void softness_leaves_open_ground_lit ( check& report );
 
 	void softness_matches_on_the_graphics_card ( check& report );
+
+	void softness_of_rays_follows_the_sun ( check& report );
+
+	void softness_of_rays_ends_without_a_width ( check& report );
+
+	void softness_of_rays_matches_on_the_graphics_card ( check& report );
 
 	void softness_tests ( suite& into );
 

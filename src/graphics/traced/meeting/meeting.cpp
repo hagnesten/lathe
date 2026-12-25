@@ -16,6 +16,7 @@ constinit const char* const graphics::meeting_trace_source =
 	"\tfloat4 eye;\n"
 	"\tfloat4 size;\n"
 	"\tfloat4 row;\n"
+	"\tfloat4 sun;\n"
 	"}\n"
 	"\n"
 	"[pass] ray_scene met_scene;\n"
@@ -57,6 +58,14 @@ constinit const char* const graphics::meeting_trace_source =
 	"\treturn normalize ( n * 1.0001 + float3 ( side * cos ( chance.x * 6.2831853 ), side * sin ( chance.x * 6.2831853 ), high ) );\n"
 	"}\n"
 	"\n"
+	"float3 met_sunward ( float2 chance ) {\n"
+	"\tfloat3 sun = met_knobs.sun.xyz;\n"
+	"\tfloat3 across = facing_across ( sun );\n"
+	"\tfloat turn = chance.x * 6.2831853;\n"
+	"\tfloat out = sqrt ( chance.y ) * met_knobs.sun.w;\n"
+	"\treturn normalize ( sun + across * ( cos ( turn ) * out ) + cross ( sun, across ) * ( sin ( turn ) * out ) );\n"
+	"}\n"
+	"\n"
 	"uint met_folded ( float3 way ) {\n"
 	"\tfloat2 fold = way.xy / ( abs ( way.x ) + abs ( way.y ) + abs ( way.z ) );\n"
 	"\tif ( way.z < 0.0 )\n"
@@ -96,8 +105,14 @@ constinit const char* const graphics::meeting_trace_source =
 	"\t}\n"
 	"\tfloat3 v = flat_lens ? -ahead : -normalize ( look );\n"
 	"\tfloat2 chance = met_chance ( thread.xy, uint ( met_knobs.view.w ) );\n"
-	"\tfloat3 way = matte ? met_spread ( n, chance ) : reflect ( -v, met_leaning ( n, v, gloss.z * gloss.z, chance ) );\n"
+	"\tbool shade = met_knobs.row.w > 1.5;\n"
+	"\tfloat3 way = shade ? met_sunward ( chance ) : matte ? met_spread ( n, chance ) : reflect ( -v, met_leaning ( n, v, gloss.z * gloss.z, chance ) );\n"
 	"\tfloat under = dot ( way, flat );\n"
+	"\tif ( shade && under <= 0.0 ) {\n"
+	"\t\tstore ( met_hits, at, uint4 ( 0u, 4294967294u, 0u, 0u ) );\n"
+	"\t\tstore ( met_ways, at, uint4 ( 0u ) );\n"
+	"\t\treturn;\n"
+	"\t}\n"
 	"\tif ( under < 0.0 )\n"
 	"\t\tway -= flat * ( 2.0 * under );\n"
 	"\tway = normalize ( way );\n"
@@ -396,7 +411,12 @@ bool graphics::meeting_trace ( meeting_drawer& drawer, const around_state& aroun
 	knobs.row [ 0 ] = static_cast < float > ( into.step );
 	knobs.row [ 1 ] = static_cast < float > ( view.surfaces->width );
 	knobs.row [ 2 ] = static_cast < float > ( view.surfaces->height );
-	knobs.row [ 3 ] = view.matte ? 1.0f : 0.0f;
+	knobs.row [ 3 ] = view.shade ? 2.0f : view.matte ? 1.0f : 0.0f;
+
+	stock::vector3 sun = stock::normalize ( stock::vector3 { -view.light->sun [ 0 ], -view.light->sun [ 1 ], -view.light->sun [ 2 ] } );
+
+	stock::bytes_copy ( knobs.sun, &sun, 12 );
+	knobs.sun [ 3 ] = view.light->sun_wide;
 	items [ 0 ].slot = drawer.trace_bindings [ 0 ];
 	items [ 0 ].rays = around.scene;
 

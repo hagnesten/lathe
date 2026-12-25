@@ -1927,6 +1927,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 			out.sun_place [ 1 ] = placed.position.y;
 			out.sun_place [ 2 ] = placed.position.z;
 			out.sun_shadows = light.shadows && light.intensity > 0.0f;
+			out.sun_traced = light.traced;
 			out.shadow_reach = stock::clamp ( light.shadow_reach, 1.0f, 10000.0f );
 			out.rings = static_cast < int32_t > ( stock::clamp ( light.rings, 1u, static_cast < uint32_t > ( MESH_RINGS ) ) );
 			out.ring_step = stock::clamp ( light.ring_step, 1.1f, 16.0f );

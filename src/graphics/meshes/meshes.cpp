@@ -87,6 +87,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] texture2d mesh_cloud_shade;\n"
 	"[pass] texture2d mesh_traced;\n"
 	"[pass] texture2d mesh_spilled;\n"
+	"[pass] texture2d mesh_sunned;\n"
 	"[material] texture2d mesh_picture;\n"
 	"[material] texture2d mesh_bumps;\n"
 	"[material] texture2d mesh_finish;\n"
@@ -447,6 +448,13 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn total > 0.0 ? float4 ( light / total, 1.0 ) : float4 ( 0.0 );\n"
 	"}\n"
 	"\n"
+	"float2 mesh_sun_open ( float4 position ) {\n"
+	"\tif ( mesh_lamps [ 52u ].y < 0.5 )\n"
+	"\t\treturn float2 ( 0.0 );\n"
+	"\tint2 at = mesh_nearest ( position );\n"
+	"\treturn at.x < 0 ? float2 ( 0.0 ) : load ( mesh_sunned, at, 0 ).ra;\n"
+	"}\n"
+	"\n"
 	"float4 mesh_mirrored ( float4 position, float rough ) {\n"
 	"\tfloat most = mesh_lamps [ 51u ].y;\n"
 	"\tif ( rough >= most )\n"
@@ -619,7 +627,10 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat unshaded = 1.0;\n"
 	"\tfloat4 setup = mesh_lamps [ 16u ];\n"
 	"\tfloat wide_sun = mesh_lamps [ 48u ].x;\n"
-	"\tif ( setup.y > 0.5 && lobes_lit ( made, facing ) > 0 ) {\n"
+	"\tfloat2 traced_sun = mesh_sun_open ( from.position );\n"
+	"\tif ( traced_sun.y > 0.0 && mesh_lamps [ 52u ].y < 1.5 )\n"
+	"\t\tunshaded = traced_sun.x;\n"
+	"\telse if ( setup.y > 0.5 && lobes_lit ( made, facing ) > 0 ) {\n"
 	"\t\tuint rings = uint ( setup.y );\n"
 	"\t\tfloat left = 1.0;\n"
 	"\t\tunshaded = 0.0;\n"
@@ -652,10 +663,12 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t}\n"
 	"\t\tunshaded += left;\n"
 	"\t}\n"
+	"\tif ( traced_sun.y > 0.0 )\n"
+	"\t\tunshaded = min ( unshaded, traced_sun.x );\n"
 	"\tuint lit = uint ( from.lit.x + 0.5 );\n"
 	"\tfloat4 nearby = mesh_lamps [ 39u ];\n"
 	"\tfloat3 lifted = from.world + smooth * ( pixel_wide * 0.5 );\n"
-	"\tif ( facing > 0.0 && unshaded > 0.0 )\n"
+	"\tif ( traced_sun.y <= 0.0 && facing > 0.0 && unshaded > 0.0 )\n"
 	"\t\tunshaded *= mesh_contact ( lifted, toward, nearby.z, pixel_deep ) * met_sun ( from.world, smooth, toward );\n"
 	"\tfloat metal = clamp ( made.metal, 0.0, 1.0 );\n"
 	"\tfloat rough = clamp ( made.rough, 0.04, 1.0 );\n"
@@ -2307,6 +2320,8 @@ void graphics::meshes_pass_items ( mesh_drawer& drawer, int64_t offset, gpu::tex
 	items [ 18 ].picture = gpu::texture_view ( drawer.on, drawer.traced.value ? drawer.traced : drawer.white );
 	items [ 19 ].slot = drawer.spilled_binding;
 	items [ 19 ].picture = gpu::texture_view ( drawer.on, drawer.spilled.value ? drawer.spilled : drawer.white );
+	items [ 20 ].slot = drawer.sunned_binding;
+	items [ 20 ].picture = gpu::texture_view ( drawer.on, drawer.sunned.value ? drawer.sunned : drawer.white );
 
 }
 
@@ -2318,7 +2333,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	gpu::texture before = drawer.mirror.before ? drawer.mirror.before->light.picture : drawer.white;
 
 	for ( const mesh_lamp_set& one : drawer.lamp_sets )
-		if ( one.buffer == buffer && one.offset == offset && one.size == drawer.lamp_size && one.sky == sky.value && one.behind == behind.value && one.deep == deep.value && one.before == before.value && one.spread == drawer.spread.value && one.cloud == drawer.cloud_shade.value && one.traced == drawer.traced.value && one.spilled == drawer.spilled.value )
+		if ( one.buffer == buffer && one.offset == offset && one.size == drawer.lamp_size && one.sky == sky.value && one.behind == behind.value && one.deep == deep.value && one.before == before.value && one.spread == drawer.spread.value && one.cloud == drawer.cloud_shade.value && one.traced == drawer.traced.value && one.spilled == drawer.spilled.value && one.sunned == drawer.sunned.value )
 			return one.set;
 
 	bool stale = false;
@@ -2344,6 +2359,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	made.cloud = drawer.cloud_shade.value;
 	made.traced = drawer.traced.value;
 	made.spilled = drawer.spilled.value;
+	made.sunned = drawer.sunned.value;
 	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, MESH_PASS_ITEMS );
 
 	if ( made.set.value )
@@ -2439,6 +2455,7 @@ bool graphics::meshes_program_begin ( mesh_drawer& drawer ) {
 	drawer.cloud_binding = shaders_binding ( pixel_code.reflect, "mesh_cloud_shade" );
 	drawer.traced_binding = shaders_binding ( pixel_code.reflect, "mesh_traced" );
 	drawer.spilled_binding = shaders_binding ( pixel_code.reflect, "mesh_spilled" );
+	drawer.sunned_binding = shaders_binding ( pixel_code.reflect, "mesh_sunned" );
 	drawer.material_bindings [ 0 ] = shaders_binding ( pixel_code.reflect, "mesh_picture" );
 	drawer.material_bindings [ 1 ] = shaders_binding ( pixel_code.reflect, "mesh_bumps" );
 	drawer.material_bindings [ 2 ] = shaders_binding ( pixel_code.reflect, "mesh_finish" );
@@ -2930,7 +2947,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	const cloud_shadow& cloud = drawer.shading;
 	const float clouds [ 8 ] = { cloud.low, cloud.thick, 1.0f / cloud.wide, cloud.strength, cloud.middle [ 0 ], cloud.middle [ 1 ], cloud.lean [ 0 ], cloud.lean [ 1 ] };
 	const float quality [ 4 ] = { light.quality, drawer.traced.value ? drawer.mirror.settings.rays_rough : 0.0f, drawer.meeting == meeting_kind::NONE ? drawer.mirror.settings.strength : static_cast < float > ( static_cast < int32_t > ( drawer.meeting ) - static_cast < int32_t > ( meeting_kind::MIRROR ) ), static_cast < float > ( drawer.extra_at / 16 ) };
-	const float spill [ 4 ] = { drawer.spilled.value ? drawer.spill : 0.0f };
+	const float spill [ 4 ] = { drawer.spilled.value ? drawer.spill : 0.0f, drawer.sunned.value ? ( drawer.sun_lacking ? 2.0f : 1.0f ) : 0.0f };
 
 	stock::bytes_copy ( into + MESH_LIGHT_MORE * 16, more, sizeof ( more ) );
 	stock::bytes_copy ( into + MESH_LIGHT_CLOUDS * 16, clouds, sizeof ( clouds ) );

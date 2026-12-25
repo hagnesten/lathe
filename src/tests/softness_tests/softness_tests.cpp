@@ -37,6 +37,7 @@ bool tests::softness_fill ( graphics::canvas& paint, gpu::commands list, void* g
 
 	view.light.sun_shadows = one.sun && one.shadows;
 	view.light.sun_wide = one.wide * 0.5f;
+	view.light.sun_traced = one.traced;
 	view.light.shadow_reach = 4.0f;
 	view.light.rings = 1;
 
@@ -102,7 +103,7 @@ bool tests::softness_draw ( check& report, gpu::device on, const softness_case& 
 
 	softness_case given = one;
 	stock::text why;
-	bool drawn = graphics::offscreen_draw ( on, SOFTNESS_TEST_SIZE, SOFTNESS_TEST_SIZE, nullptr, softness_fill, &given, pixels, why );
+	bool drawn = graphics::offscreen_draw ( on, SOFTNESS_TEST_SIZE, SOFTNESS_TEST_SIZE, nullptr, softness_fill, &given, pixels, why, one.traced ? OFFSCREEN_TRACED : 1 );
 
 	return report.expect ( drawn && pixels.count ( ) == SOFTNESS_TEST_SIZE * SOFTNESS_TEST_SIZE * 4, why.empty ( ) ? "a floor under the edge of a slab is drawn" : why.get ( ) );
 
@@ -265,8 +266,110 @@ void tests::softness_matches_on_the_graphics_card ( check& report ) {
 
 }
 
+void tests::softness_of_rays_follows_the_sun ( check& report ) {
+
+	const softness_case cases [ 3 ] = { { .wide = 0.2f, .edge = 0.8f, .sun = true, .traced = true }, { .wide = 0.6f, .edge = 0.3f, .sun = true, .traced = true }, { .wide = 0.2f, .edge = 0.8f, .sun = true, .stands = true, .traced = true } };
+	gpu::device on = reference_device_open ( report );
+
+	for ( int32_t i = 0; gpu::device_valid ( on ) && i < 3; i++ ) {
+
+		softness_case bare = cases [ i ];
+		stock::list < uint8_t > shaded;
+		stock::list < uint8_t > open;
+		float worst = 0.0f;
+		float total = 0.0f;
+
+		bare.shadows = false;
+
+		if ( !softness_draw ( report, on, cases [ i ], shaded ) || !softness_draw ( report, on, bare, open ) )
+			break;
+
+		for ( int32_t x = 0; x < SOFTNESS_TEST_SIZE; x++ ) {
+
+			int32_t at = ( SOFTNESS_TEST_SIZE / 2 * SOFTNESS_TEST_SIZE + x ) * 4;
+			float share = gpu::format_srgb_decode ( static_cast < float > ( shaded [ at ] ) / 255.0f ) / stock::max ( gpu::format_srgb_decode ( static_cast < float > ( open [ at ] ) / 255.0f ), 0.001f );
+			float off = stock::abs ( share - softness_shown ( cases [ i ], ( ( static_cast < float > ( x ) + 0.5f ) / ( SOFTNESS_TEST_SIZE / 2 ) - 1.0f ) * 0.15f ) );
+
+			worst = stock::max ( worst, off );
+			total += off;
+
+		}
+
+		report.expect ( total / SOFTNESS_TEST_SIZE < 0.04f && worst < 0.1f, stock::writer ( ).add ( "rays shade a sun " ).fixed ( cases [ i ].wide, 1 ).add ( " wide past an edge " ).fixed ( cases [ i ].edge, 1 ).add ( " m up, off by " ).fixed ( total / SOFTNESS_TEST_SIZE, 3 ).add ( " and at worst " ).fixed ( worst, 3 ).add ( " of its light" ).get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+
+}
+
+void tests::softness_of_rays_ends_without_a_width ( check& report ) {
+
+	const softness_case cases [ 2 ] = { { .wide = 0.0f, .edge = 0.3f, .sun = true, .traced = true }, { .wide = 0.1f, .edge = -3.0f, .sun = true, .traced = true } };
+	gpu::device on = reference_device_open ( report );
+	stock::list < uint8_t > sharp;
+	stock::list < uint8_t > bright;
+	stock::list < uint8_t > open;
+	softness_case bare = cases [ 1 ];
+	int32_t partly = 0;
+	int32_t worst = 0;
+
+	bare.shadows = false;
+
+	if ( gpu::device_valid ( on ) && softness_draw ( report, on, cases [ 0 ], sharp ) && softness_draw ( report, on, cases [ 1 ], bright ) && softness_draw ( report, on, bare, open ) ) {
+
+		int32_t row = SOFTNESS_TEST_SIZE / 2 * SOFTNESS_TEST_SIZE * 4;
+		int32_t most = sharp [ row + ( SOFTNESS_TEST_SIZE - 1 ) * 4 ];
+
+		for ( int32_t x = 0; x < SOFTNESS_TEST_SIZE; x++ )
+			partly += sharp [ row + x * 4 ] > 12 && sharp [ row + x * 4 ] < most - 12 ? 1 : 0;
+
+		for ( int32_t at = 0; at < open.count ( ); at++ )
+			worst = stock::max ( worst, stock::abs ( static_cast < int32_t > ( open [ at ] ) - static_cast < int32_t > ( bright [ at ] ) ) );
+
+		report.expect ( most > 100 && sharp [ row ] < 12 && partly < 3, stock::writer ( ).add ( "rays keep the edge of a sun of no width within " ).number ( partly ).add ( " pixels" ).get ( ) );
+		report.expect ( open [ 0 ] > 60 && worst <= 1, stock::writer ( ).add ( "ground with nothing over it does not shade itself, at worst by " ).number ( worst ).add ( " of 255" ).get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+
+}
+
+void tests::softness_of_rays_matches_on_the_graphics_card ( check& report ) {
+
+	const softness_case one = { .wide = 0.2f, .edge = 0.8f, .sun = true, .traced = true };
+	stock::list < uint8_t > plain;
+	stock::list < uint8_t > pixels;
+	gpu_session session;
+	gpu::device on = reference_device_open ( report );
+	bool drawn = gpu::device_valid ( on ) && softness_draw ( report, on, one, plain );
+
+	gpu::device_close ( on );
+
+	if ( !drawn || !gpu_begin ( "softness_of_rays_matches_on_the_graphics_card", report, session ) )
+		return;
+
+	if ( softness_draw ( report, session.device, one, pixels ) ) {
+
+		int32_t near = 0;
+
+		for ( int32_t at = 0; at < pixels.count ( ); at++ )
+			near += stock::abs ( static_cast < int32_t > ( pixels [ at ] ) - static_cast < int32_t > ( plain [ at ] ) ) <= 6 ? 1 : 0;
+
+		report.expect ( near > pixels.count ( ) * 99 / 100, stock::writer ( ).add ( "the graphics card settles on the same shadow in " ).number ( near ).add ( " of " ).number ( pixels.count ( ) ).add ( " numbers" ).get ( ) );
+
+	}
+
+	gpu_end ( session );
+
+}
+
 void tests::softness_tests ( suite& into ) {
 
+	into.add ( "softness_of_rays_follows_the_sun", softness_of_rays_follows_the_sun );
+	into.add ( "softness_of_rays_ends_without_a_width", softness_of_rays_ends_without_a_width );
+	into.add ( "softness_of_rays_matches_on_the_graphics_card", softness_of_rays_matches_on_the_graphics_card );
 	into.add ( "softness_edges_fade_as_the_light_is_covered", softness_edges_fade_as_the_light_is_covered );
 	into.add ( "softness_stays_sharp_without_a_width", softness_stays_sharp_without_a_width );
 	into.add ( "softness_leaves_open_ground_lit", softness_leaves_open_ground_lit );

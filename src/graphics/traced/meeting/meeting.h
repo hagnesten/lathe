@@ -31,6 +31,7 @@ namespace graphics {
 		float eye [ 4 ] = { };
 		float size [ 4 ] = { };
 		float row [ 4 ] = { };
+		float sun [ 4 ] = { };
 
 	};
 
@@ -43,6 +44,7 @@ namespace graphics {
 		const mirror_picture* before = nullptr;
 		gpu::texture gloss;
 		bool matte = false;
+		bool shade = false;
 		float reach = 0.0f;
 		float rough = 0.0f;
 		uint64_t turn = 0;

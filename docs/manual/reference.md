@@ -1433,6 +1433,7 @@ A light in 3D
 | `cone` | `float` | `45.0f` | A spot light's full angle, in degrees (1.0 to 179.0) |
 | `inner` | `float` | `30.0f` | The angle inside the cone at full strength, in degrees (0.0 to 179.0) |
 | `shadows` | `bool` | `true` | Whether the light casts shadows |
+| `traced` | `bool` | `false` | Whether rays find what stands between a surface and the sun, for shadows sharp where they start and soft far away. Needs a graphics card that traces rays; others draw shadow pictures |
 | `shadow_reach` | `float` | `270.0f` | How far from the camera the sun casts shadows, in meters (1.0 to 10000.0) |
 | `rings` | `uint32_t` | `4` | How many shadow pictures lie around the camera, each reaching farther (1.0 to 4.0) |
 | `ring_step` | `float` | `3.0f` | How many times farther each ring reaches than the one inside it (1.1 to 16.0) |

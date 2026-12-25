@@ -33,11 +33,15 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 	state.items.clear ( );
 	state.rows.clear ( );
 	state.looks.clear ( );
+	state.lacking = false;
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
 		const mesh_item& one = items [ i ];
 		int32_t slot = -1;
+
+		if ( state.casting && !around_casts ( drawer, state, one ) )
+			continue;
 
 		if ( one.sheet.get ( ) || one.round || one.liquid )
 			continue;
@@ -68,7 +72,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 		if ( !materials_sets ( drawer, *standing, false ) )
 			return false;
 
-		around_kept ( drawer, eye, origin, reach, *standing );
+		around_kept ( drawer, eye, origin, reach, *standing, state.casting ? state.casters : MESH_LAYERS_ALL );
 
 	}
 
@@ -113,6 +117,30 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 
 }
 
+bool graphics::around_casts ( mesh_drawer& drawer, around_state& state, const mesh_item& item ) {
+
+	if ( !item.casts || ( item.layers & state.casters ) == 0 || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE )
+		return false;
+
+	const material_slot* look = materials_find ( drawer, item.material );
+	bool lacks = item.sheet.get ( ) || item.round || item.liquid || ( look && ( look->look.cutout > 0.0f || look->sway > 0.0f || look->flutter > 0.0f ) );
+	int32_t slot = -1;
+
+	if ( !lacks && meshes_file_here ( drawer, item, true, MESH_BLEND_OPAQUE, slot ) ) {
+
+		lacks = drawer.files [ slot ].skinning.skinned;
+
+		for ( const models::model_part& part : drawer.files [ slot ].parts )
+			lacks = lacks || ( !look && part.cutout > 0.0f );
+
+	}
+
+	state.lacking = state.lacking || lacks;
+
+	return !lacks;
+
+}
+
 bool graphics::around_near ( const float* low, const float* high, const float* model, const float* eye, float reach ) {
 
 	float middle [ 3 ];
@@ -140,7 +168,7 @@ void graphics::around_solid ( mesh_drawer& drawer, const mesh_item& item, repeat
 
 }
 
-void graphics::around_kept ( mesh_drawer& drawer, const float* eye, const double* origin, float reach, const solid_batch& from ) {
+void graphics::around_kept ( mesh_drawer& drawer, const float* eye, const double* origin, float reach, const solid_batch& from, uint32_t layers ) {
 
 	for ( int32_t b = 0; b < from.used; b++ ) {
 
@@ -151,7 +179,7 @@ void graphics::around_kept ( mesh_drawer& drawer, const float* eye, const double
 			const solid_spot& spot = block.spots [ i ];
 			const solid_look& look = block.looks [ i ];
 
-			if ( ( ( drawer.repeats.cut.sees >> spot.layer ) & 1u ) == 0 )
+			if ( ( ( drawer.repeats.cut.sees >> spot.layer ) & 1u ) == 0 || ( look.layers & layers ) == 0 )
 				continue;
 
 			gpu::bind_set set = drawer.kept_looks [ spot.material ];

@@ -105,6 +105,7 @@ void graphics::canvas_stop ( canvas& paint ) {
 	if ( gpu::device_valid ( paint.meeting.on ) ) {
 
 		around_end ( paint.around );
+		around_end ( paint.shading );
 		meeting_end ( paint.meeting );
 		settling_end ( paint.settling );
 
@@ -1732,6 +1733,7 @@ bool graphics::canvas_traced_start ( canvas& paint ) {
 	}
 
 	around_begin ( paint.around, paint.on );
+	around_begin ( paint.shading, paint.on );
 	paint.meshes.met = &paint.meeting.plain;
 	paints_reload ( paint.meshes, stock::text ( ) );
 
@@ -1761,7 +1763,11 @@ bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scen
 	bool able = view.light.output == MESH_OUTPUT_LIT && gpu::device_features ( paint.on ).ray_tracing;
 	float mirrored = able && mirror.strength > 0.0f ? mirror.rays : 0.0f;
 	float spilled = able && spill.strength > 0.0f ? spill.rays : 0.0f;
-	bool wanted = mirrored > 0.0f || spilled > 0.0f;
+	bool sunned = able && view.light.sun_traced && view.light.sun_shadows;
+	bool wanted = mirrored > 0.0f || spilled > 0.0f || sunned;
+
+	if ( !canvas_rays_fit ( paint, target, sunned && canvas_traced_start ( paint ) ? 1.0f : 0.0f, target.sunning, target.sunned ) )
+		return false;
 
 	if ( ( wanted && !canvas_traced_start ( paint ) ) || !canvas_rays_fit ( paint, target, mirrored, target.met, target.settled ) || !canvas_rays_fit ( paint, target, spilled, target.spilling, target.spilled ) )
 		return false;
@@ -1785,7 +1791,7 @@ bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scen
 
 	paint.meshes.glossing = false;
 	gpu::pass_end ( list );
-	fine = fine && around_gather ( paint.meshes, paint.around, list, view.eye, view.light.origin, reach, view.standing, view.items.data ( ), view.items.count ( ), view.light.sees );
+	fine = fine && ( reach <= 0.0f || around_gather ( paint.meshes, paint.around, list, view.eye, view.light.origin, reach, view.standing, view.items.data ( ), view.items.count ( ), view.light.sees ) );
 
 	meeting_view from;
 
@@ -1808,6 +1814,18 @@ bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scen
 	if ( fine && spilled > 0.0f )
 		fine = meeting_draw ( paint.meeting, paint.meshes, paint.around, list, from, target.spilling ) && settling_draw ( paint.settling, list, from, target.spilling, view.camera, target.spilled );
 
+	if ( fine && sunned ) {
+
+		from.shade = true;
+		from.matte = false;
+		from.turn = target.sunned.known && target.sunned.camera == view.camera ? target.sunned.turn : 0;
+		from.reach = view.light.shadow_reach;
+		paint.shading.casting = true;
+		paint.shading.casters = view.light.sun_casters;
+		fine = around_gather ( paint.meshes, paint.shading, list, view.eye, view.light.origin, from.reach, view.standing, view.items.data ( ), view.items.count ( ), view.light.sees ) && meeting_trace ( paint.meeting, paint.shading, list, from, target.sunning ) && settling_draw ( paint.settling, list, from, target.sunning, view.camera, target.sunned );
+
+	}
+
 	return fine;
 
 }
@@ -1820,7 +1838,7 @@ bool graphics::canvas_scene_creases ( const scene_view& view ) {
 
 bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 
-	bool wanted = canvas_scene_creases ( view ) || view.post.focus.scale > 0.0f || view.post.motion.shutter > 0.0f || ( view.post.anti_aliasing == POST_TEMPORAL && view.moved_over > 0.0 ) || view.post.mirror.strength > 0.0f || view.post.spill.strength * view.post.spill.rays > 0.0f || view.light.sun_contact > 0.0f;
+	bool wanted = canvas_scene_creases ( view ) || view.post.focus.scale > 0.0f || view.post.motion.shutter > 0.0f || ( view.post.anti_aliasing == POST_TEMPORAL && view.moved_over > 0.0 ) || view.post.mirror.strength > 0.0f || view.post.spill.strength * view.post.spill.rays > 0.0f || view.light.sun_contact > 0.0f || view.light.sun_traced;
 
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f;
@@ -1959,6 +1977,8 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.mirror.settings = view.post.mirror;
 	paint.meshes.traced = over || target.met.width == 0 ? gpu::texture ( ) : target.settled.smooth [ ( SETTLING_SMOOTHS - 1 ) % 2 ];
 	paint.meshes.spilled = over || target.spilling.width == 0 ? gpu::texture ( ) : target.spilled.smooth [ ( SETTLING_MATTE_SMOOTHS - 1 ) % 2 ];
+	paint.meshes.sunned = over || target.sunning.width == 0 ? gpu::texture ( ) : target.sunned.smooth [ ( SETTLING_SMOOTHS - 1 ) % 2 ];
+	paint.meshes.sun_lacking = paint.shading.lacking;
 	paint.meshes.spill = view.post.spill.strength;
 	paint.meshes.mirror.before = paint.meshes.nearby && target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;
 
@@ -1990,6 +2010,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.mirror.before = nullptr;
 	paint.meshes.traced = gpu::texture ( );
 	paint.meshes.spilled = gpu::texture ( );
+	paint.meshes.sunned = gpu::texture ( );
 	gpu::pass_end ( list );
 
 	if ( !fine || target.samples == 1 )
@@ -2630,6 +2651,8 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	settling_drop ( paint.settling, target.settled );
 	meeting_drop ( paint.meeting, target.spilling );
 	settling_drop ( paint.settling, target.spilled );
+	meeting_drop ( paint.meeting, target.sunning );
+	settling_drop ( paint.settling, target.sunned );
 	gpu::texture_destroy ( paint.on, target.gloss );
 	spreading_drop ( paint.on, target.spread );
 	marking_drop ( paint.on, target.marks );

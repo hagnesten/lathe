@@ -132,6 +132,8 @@ namespace graphics {
 		settling_picture settled;
 		meeting_picture spilling;
 		settling_picture spilled;
+		meeting_picture sunning;
+		settling_picture sunned;
 		spread_picture spread;
 		mark_picture marks;
 		focus_picture focus;
@@ -246,6 +248,7 @@ namespace graphics {
 		mixing_drawer mixing;
 		crease_drawer creases;
 		around_state around;
+		around_state shading;
 		meeting_drawer meeting;
 		settling_drawer settling;
 		streak_drawer streaks;

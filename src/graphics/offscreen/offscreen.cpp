@@ -108,7 +108,7 @@ int32_t graphics::offscreen_frames ( const canvas& paint ) {
 		most = stock::max ( most, eye.places * OFFSCREEN_ROUNDS );
 
 	for ( const scene_target& one : paint.targets )
-		most = stock::max ( most, one.met.width > 0 || one.spilling.width > 0 ? OFFSCREEN_TRACED : 1 );
+		most = stock::max ( most, one.met.width > 0 || one.spilling.width > 0 || one.sunning.width > 0 ? OFFSCREEN_TRACED : 1 );
 
 	return most;
 

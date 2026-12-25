@@ -499,6 +499,10 @@ Point, spot and area lights cast shadows too while their `shadows` is on. They s
 
 Real shadows are sharp where a thing meets the ground and soften away from it, because the light is not a point. An area light's shadows do so by its `size`; give the others a `wide`, in meters for a point or spot light and in degrees for the sun, whose real width is 0.53. A soft shadow looks up sixteen places for what stands in the way and how far off it is, then reads 32 places spread as wide as the shadow is soft there, so it costs more than a sharp one; 0, the default, keeps them sharp. In very wide shadows the 32 steps can show, and behind two things at different heights the softness is that of their average.
 
+![Sunlight through two windows: the patches on the floor and the edge across the stand are straight, and no light leaks in along the ceiling](../media/sunlit.png)
+
+Turn on `traced` on the sun and rays find what stands between each pixel and the sun instead. Shadows then stay sharp right where a thing meets the ground, small things keep theirs, and with a `wide` they soften as the real sun's do, however wide it is. Each pixel sends one ray a frame, toward another point of the sun each time, and the frames settle into a smooth edge. Things farther than `shadow_reach` from the camera cast none. This needs a graphics card that traces rays and a quality level whose `rays` is over 0; otherwise the sun draws its shadow pictures as before. Things that bend or move by the wind, cloth, liquids and materials with holes cast through the shadow pictures too, and fog and see-through things always use them.
+
 ### Sprites in 3D
 
 A `sprite_3d` puts a picture in the 3D scene as a card, lit by the same sun, lamps and sky as everything else, hidden by what stands in front of it and casting shadows in its own shape.

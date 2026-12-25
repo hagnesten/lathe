@@ -200,8 +200,8 @@ void play::readying_scene ( const stock::text& path, graphics::ready_wish& out )
 	stock::text words ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
 	out.liquids = out.liquids || words.find ( " liquid_3d" ) >= 0;
-	out.surfaces = out.surfaces || words.find ( " crease_3d" ) >= 0 || words.find ( " filter_3d" ) >= 0 || words.find ( " flare_3d" ) >= 0 || words.find ( " beam_3d" ) >= 0 || words.find ( " mist_3d" ) >= 0 || words.find ( " cloud_3d" ) >= 0 || words.find ( " focus_3d" ) >= 0 || words.find ( " motion_3d" ) >= 0 || words.find ( " mirror_3d" ) >= 0 || words.find ( " spill_3d" ) >= 0 || words.find ( " decal_3d" ) >= 0 || words.find ( " light_3d.contact" ) >= 0;
-	out.traced = out.traced || words.find ( " mirror_3d" ) >= 0 || words.find ( " spill_3d" ) >= 0;
+	out.surfaces = out.surfaces || words.find ( " crease_3d" ) >= 0 || words.find ( " filter_3d" ) >= 0 || words.find ( " flare_3d" ) >= 0 || words.find ( " beam_3d" ) >= 0 || words.find ( " mist_3d" ) >= 0 || words.find ( " cloud_3d" ) >= 0 || words.find ( " focus_3d" ) >= 0 || words.find ( " motion_3d" ) >= 0 || words.find ( " mirror_3d" ) >= 0 || words.find ( " spill_3d" ) >= 0 || words.find ( " decal_3d" ) >= 0 || words.find ( " light_3d.contact" ) >= 0 || words.find ( " light_3d.traced" ) >= 0;
+	out.traced = out.traced || words.find ( " mirror_3d" ) >= 0 || words.find ( " spill_3d" ) >= 0 || words.find ( " light_3d.traced" ) >= 0;
 	out.surrounds = out.surrounds || words.find ( " surround_3d" ) >= 0;
 	out.clouds = out.clouds || words.find ( " cloud_3d" ) >= 0;
 	out.decals = out.decals || words.find ( " decal_3d" ) >= 0;

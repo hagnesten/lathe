@@ -112,6 +112,7 @@ void play::quality_light ( const lathe::quality_3d& limits, graphics::mesh_light
 
 	light.quality = static_cast < float > ( stock::min < uint32_t > ( limits.materials, lathe::QUALITY_3D_MATERIALS_HIGH ) );
 	light.sun_shadows = light.sun_shadows && size > 0;
+	light.sun_traced = light.sun_traced && limits.rays > 0.0f;
 	light.ring_size = stock::min ( stock::max ( size, QUALITY_RING_LEAST ), light.ring_size );
 
 }

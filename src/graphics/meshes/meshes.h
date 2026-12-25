@@ -88,7 +88,7 @@
 #define MESH_SKY_BRIGHTEST 60000.0f
 #define MESH_SH_TERMS 9
 #define MESH_LAMP_SETS_MOST 32
-#define MESH_PASS_ITEMS 20
+#define MESH_PASS_ITEMS 21
 #define MESH_RINGS 4
 #define MESH_RING_SIZE 1024
 #define MESH_RING_SIZE_LEAST 256u
@@ -302,6 +302,7 @@ namespace graphics {
 		float sun_color [ 3 ] = { 1.0f, 0.97f, 0.92f };
 		float ambient [ 3 ] = { 0.22f, 0.24f, 0.28f };
 		bool sun_shadows = false;
+		bool sun_traced = false;
 		uint32_t sun_layers = MESH_LAYERS_ALL;
 		uint32_t sun_casters = MESH_LAYERS_ALL;
 		uint32_t sees = BATCH_LAYERS_ALL;
@@ -356,6 +357,7 @@ namespace graphics {
 		uint32_t cloud = 0;
 		uint32_t traced = 0;
 		uint32_t spilled = 0;
+		uint32_t sunned = 0;
 		gpu::bind_set set;
 
 	};
@@ -421,6 +423,9 @@ namespace graphics {
 		int32_t traced_binding = 0;
 		gpu::texture spilled;
 		int32_t spilled_binding = 0;
+		gpu::texture sunned;
+		int32_t sunned_binding = 0;
+		bool sun_lacking = false;
 		gpu::texture spread;
 		int32_t spread_binding = 0;
 		int32_t deep_binding = 0;

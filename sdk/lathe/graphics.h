@@ -518,7 +518,8 @@ namespace lathe {
 		float cone = 45.0f;
 		float inner = 30.0f;
 		bool shadows = true;
-		bool spare [ 3 ] = { };
+		bool traced = false;
+		bool spare [ 2 ] = { };
 		float shadow_reach = 270.0f;
 		uint32_t rings = 4;
 		float ring_step = 3.0f;
