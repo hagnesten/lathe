@@ -9,6 +9,7 @@
 #include "program/recording/recording.h"
 #include "gui/paint/paint.h"
 #include "graphics/offscreen/offscreen.h"
+#include "graphics/showing/showing.h"
 #include "os/process/control/control.h"
 #include "os/process/machine/machine.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -1543,27 +1544,10 @@ void program::editing_tell ( workshop::shell& made, graphics::canvas& paint ) {
 
 void program::editing_draw ( workshop::shell& made, graphics::canvas& paint, gpu::device on, gpu::commands list, gpu::texture into, int32_t width, int32_t height ) {
 
-	const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
-	gpu::pass_desc pass;
-
 	graphics::canvas_begin ( paint, width, height );
 	editing_paint ( made, paint );
 	graphics::canvas_upload ( paint, list );
-	pass.colors [ 0 ].target = gpu::texture_view ( on, into );
-
-	for ( int32_t c = 0; c < 4; c++ )
-		pass.colors [ 0 ].clear.real [ c ] = clear [ c ];
-
-	pass.color_count = 1;
-	pass.width = width;
-	pass.height = height;
-	pass.name = "editor";
-
-	if ( !gpu::pass_begin ( list, pass ) )
-		return;
-
-	graphics::canvas_draw ( paint, list );
-	gpu::pass_end ( list );
+	graphics::showing_draw ( paint, list, into, gui::style_color ( made.look, gui::tone::BACKGROUND ), "editor" );
 
 }
 

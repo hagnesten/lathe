@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "graphics/canvas/canvas.h"
+#include "graphics/vision/vision.h"
 #include "fonts/file/face/face.h"
 #include "fonts/text/spares/spares.h"
 #include "gui/nodes/nodes.h"
@@ -131,6 +132,7 @@ namespace gui {
 		bool catching = false;
 		stock::list < stage_touchable > touchables;
 		stock::list < stage_grip > grips;
+		graphics::vision_filter vision;
 
 	};
 

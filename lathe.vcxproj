@@ -1607,6 +1607,9 @@
     <ClCompile Include="src\graphics\shines\shines.cpp">
       <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\showing\showing.cpp">
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\sights\sights.cpp">
       <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
     </ClCompile>
@@ -1689,6 +1692,9 @@
       <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\graphics\turning\turning.cpp">
+      <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\graphics\vision\vision.cpp">
       <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\graphics\vistas\vistas.cpp">
@@ -6155,6 +6161,9 @@
     <ClCompile Include="src\tests\virtual_base_tests\virtual_base_tests.cpp">
       <lathe_part>src/tests/transport_tests/transport_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\vision_tests\vision_tests.cpp">
+      <lathe_part>src/tests/transport_tests/transport_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\volumes_tests\volumes_tests.cpp">
       <lathe_part>src/tests/transport_tests/transport_tests.cpp</lathe_part>
     </ClCompile>
@@ -7847,6 +7856,7 @@
     <ClInclude Include="src\graphics\sheets\sheets.h" />
     <ClInclude Include="src\graphics\shelves\shelves.h" />
     <ClInclude Include="src\graphics\shines\shines.h" />
+    <ClInclude Include="src\graphics\showing\showing.h" />
     <ClInclude Include="src\graphics\sights\sights.h" />
     <ClInclude Include="src\graphics\skies\skies.h" />
     <ClInclude Include="src\graphics\skinning\skinning.h" />
@@ -7875,6 +7885,7 @@
     <ClInclude Include="src\graphics\traced\settling\settling.h" />
     <ClInclude Include="src\graphics\traced\sources\sources.h" />
     <ClInclude Include="src\graphics\turning\turning.h" />
+    <ClInclude Include="src\graphics\vision\vision.h" />
     <ClInclude Include="src\graphics\vistas\vistas.h" />
     <ClInclude Include="src\graphics\wind\wind.h" />
     <ClInclude Include="src\gui\audit\audit.h" />
@@ -9402,6 +9413,7 @@
     <ClInclude Include="src\tests\vector_tests\vector_tests.h" />
     <ClInclude Include="src\tests\vehicles_tests\vehicles_tests.h" />
     <ClInclude Include="src\tests\virtual_base_tests\virtual_base_tests.h" />
+    <ClInclude Include="src\tests\vision_tests\vision_tests.h" />
     <ClInclude Include="src\tests\volumes_tests\volumes_tests.h" />
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h" />
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />

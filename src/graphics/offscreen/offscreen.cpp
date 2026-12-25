@@ -1,4 +1,5 @@
 #include "graphics/offscreen/offscreen.h"
+#include "graphics/showing/showing.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
 #include "stock/math/scalar/scalar.h"
@@ -48,21 +49,9 @@ bool graphics::offscreen_draw ( gpu::device on, int32_t width, int32_t height, c
 		gpu::frame_begin ( on );
 
 		gpu::commands list = gpu::commands_begin ( on );
-		gpu::pass_desc pass;
 		gpu::texture_copy region;
 
-		fine = fill ( paint, list, given ) && canvas_upload ( paint, list );
-		pass.colors [ 0 ].target = gpu::texture_view ( on, target );
-
-		for ( int32_t c = 0; c < 4; c++ )
-			pass.colors [ 0 ].clear.real [ c ] = clear ? clear [ c ] : c == 3 ? 1.0f : 0.0f;
-
-		pass.color_count = 1;
-		pass.width = width;
-		pass.height = height;
-		pass.name = "offscreen";
-		fine = fine && gpu::pass_begin ( list, pass ) && canvas_draw ( paint, list );
-		gpu::pass_end ( list );
+		fine = fill ( paint, list, given ) && canvas_upload ( paint, list ) && showing_draw ( paint, list, target, clear, "offscreen" );
 		region.width = width;
 		region.height = height;
 		fine = fine && gpu::copy_to_buffer ( list, target, back, region );

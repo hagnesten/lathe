@@ -1,4 +1,5 @@
 #include "program/outposts/outposts.h"
+#include "graphics/showing/showing.h"
 #include "gui/paint/paint.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -363,28 +364,13 @@ void program::outposts_draw ( outposts& kept, workshop::shell& made, gpu::device
 		if ( image.value == 0 )
 			continue;
 
-		gpu::pass_desc pass;
 		int32_t width = gpu::surface_width ( on, one->screen );
 		int32_t height = gpu::surface_height ( on, one->screen );
 
 		graphics::canvas_begin ( one->paint, width, height );
 		outposts_paint ( made, *area, one->paint );
 		graphics::canvas_upload ( one->paint, list );
-		pass.colors [ 0 ].target = gpu::texture_view ( on, image );
-
-		for ( int32_t c = 0; c < 4; c++ )
-			pass.colors [ 0 ].clear.real [ c ] = clear [ c ];
-
-		pass.color_count = 1;
-		pass.width = width;
-		pass.height = height;
-		pass.name = "editor window";
-
-		if ( !gpu::pass_begin ( list, pass ) )
-			continue;
-
-		graphics::canvas_draw ( one->paint, list );
-		gpu::pass_end ( list );
+		graphics::showing_draw ( one->paint, list, image, clear, "editor window" );
 
 	}
 

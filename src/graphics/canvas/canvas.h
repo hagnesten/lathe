@@ -46,6 +46,7 @@
 #include "graphics/stencils/stencils.h"
 #include "graphics/coarse/coarse.h"
 #include "graphics/coats/coats.h"
+#include "graphics/vision/vision.h"
 
 #define CANVAS_DEPTH 32
 #define CANVAS_SAME_SCALE 0.001f
@@ -321,6 +322,8 @@ namespace graphics {
 		pack_crew* packs = nullptr;
 		prime_crew* priming = nullptr;
 		still_order* still = nullptr;
+		vision_drawer vision;
+		stock::list < vision_box > visions;
 
 	};
 

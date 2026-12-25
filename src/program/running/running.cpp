@@ -6,6 +6,7 @@
 #include "program/dedicated/dedicated.h"
 #include "program/paging/paging.h"
 #include "graphics/offscreen/offscreen.h"
+#include "graphics/showing/showing.h"
 #include "os/window/window/window.h"
 #include "os/window/window_events/window_events.h"
 #include "os/window/window_input/window_input.h"
@@ -595,7 +596,6 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 			int32_t width = gpu::surface_width ( on, screen );
 			int32_t height = gpu::surface_height ( on, screen );
 			gpu::commands list = gpu::commands_begin ( on );
-			gpu::pass_desc pass;
 
 			graphics::canvas_begin ( paint, width, height );
 			running_picture ( turn, paint, width, height, now );
@@ -604,19 +604,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 				dedicated_fail ( "the controls", stock::text ( "cannot be saved" ) );
 
 			graphics::canvas_upload ( paint, list );
-			pass.colors [ 0 ].target = gpu::texture_view ( on, image );
-			pass.colors [ 0 ].clear.real [ 3 ] = 1.0f;
-			pass.color_count = 1;
-			pass.width = width;
-			pass.height = height;
-
-			if ( gpu::pass_begin ( list, pass ) ) {
-
-				graphics::canvas_draw ( paint, list );
-				gpu::pass_end ( list );
-
-			}
-
+			graphics::showing_draw ( paint, list, image, nullptr, "game" );
 			gpu::commands_submit ( on, list );
 
 		}

@@ -558,6 +558,7 @@ SOURCES = \
 	src/graphics/sheets/sheets.cpp \
 	src/graphics/shelves/shelves.cpp \
 	src/graphics/shines/shines.cpp \
+	src/graphics/showing/showing.cpp \
 	src/graphics/sights/sights.cpp \
 	src/graphics/skies/skies.cpp \
 	src/graphics/skinning/skinning.cpp \
@@ -586,6 +587,7 @@ SOURCES = \
 	src/graphics/traced/settling/settling.cpp \
 	src/graphics/traced/sources/sources.cpp \
 	src/graphics/turning/turning.cpp \
+	src/graphics/vision/vision.cpp \
 	src/graphics/vistas/vistas.cpp \
 	src/graphics/wind/wind.cpp \
 	src/gui/audit/audit.cpp \
@@ -2102,6 +2104,7 @@ SOURCES = \
 	src/tests/vector_tests/vector_tests.cpp \
 	src/tests/vehicles_tests/vehicles_tests.cpp \
 	src/tests/virtual_base_tests/virtual_base_tests.cpp \
+	src/tests/vision_tests/vision_tests.cpp \
 	src/tests/volumes_tests/volumes_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
@@ -3050,6 +3053,7 @@ HEADERS = \
 	src/graphics/sheets/sheets.h \
 	src/graphics/shelves/shelves.h \
 	src/graphics/shines/shines.h \
+	src/graphics/showing/showing.h \
 	src/graphics/sights/sights.h \
 	src/graphics/skies/skies.h \
 	src/graphics/skinning/skinning.h \
@@ -3078,6 +3082,7 @@ HEADERS = \
 	src/graphics/traced/settling/settling.h \
 	src/graphics/traced/sources/sources.h \
 	src/graphics/turning/turning.h \
+	src/graphics/vision/vision.h \
 	src/graphics/vistas/vistas.h \
 	src/graphics/wind/wind.h \
 	src/gui/audit/audit.h \
@@ -4619,6 +4624,7 @@ HEADERS = \
 	src/tests/vector_tests/vector_tests.h \
 	src/tests/vehicles_tests/vehicles_tests.h \
 	src/tests/virtual_base_tests/virtual_base_tests.h \
+	src/tests/vision_tests/vision_tests.h \
 	src/tests/volumes_tests/volumes_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \

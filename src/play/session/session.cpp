@@ -27,6 +27,7 @@
 #include "play/tilework/tilework.h"
 #include "play/watching/watching.h"
 #include "play/interface/interface.h"
+#include "graphics/showing/showing.h"
 #include "os/time/clock/clock.h"
 #include "code/live/session/session.h"
 #include "world/assets/assets.h"
@@ -906,6 +907,7 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 		gui::stage_end ( *screen.stage );
 		gui::stage_paint ( *screen.stage, paint );
+		graphics::showing_filter ( paint, screen.stage->vision, 0.0f, 0.0f, width, height );
 
 	}
 

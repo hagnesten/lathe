@@ -80,6 +80,7 @@ bool graphics::canvas_start ( canvas& paint, gpu::device on, gpu::format target 
 void graphics::canvas_stop ( canvas& paint ) {
 
 	canvas_targets_settle ( paint, true );
+	vision_stop ( paint.vision );
 
 	for ( const grading_table& one : paint.tables )
 		gpu::texture_destroy ( paint.on, one.strip );
@@ -202,6 +203,7 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	paint.scene_count = 0;
 	paint.smallest = 1.0f;
 	paint.layers.clear ( );
+	paint.visions.clear ( );
 	paint.frame++;
 	canvas_targets_settle ( paint, false );
 	flooding_settle ( paint.flood, paint.frame );

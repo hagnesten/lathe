@@ -1783,6 +1783,9 @@
     <Filter Include="src\graphics\shines">
       <UniqueIdentifier>{26D4D44A-5FEA-3F83-781D-1100FCD1A229}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\showing">
+      <UniqueIdentifier>{D837B726-8C67-3B7D-BE90-D129B55E66A7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\sights">
       <UniqueIdentifier>{C80996DF-457B-63EE-B3C4-0B2C97B01804}</UniqueIdentifier>
     </Filter>
@@ -1872,6 +1875,9 @@
     </Filter>
     <Filter Include="src\graphics\turning">
       <UniqueIdentifier>{F551E51C-12A3-9DDA-B915-E6D18DB34C92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\vision">
+      <UniqueIdentifier>{93C6A60A-1469-58DC-01DA-AA364F91119B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\vistas">
       <UniqueIdentifier>{77D43FD1-A0A8-FBFC-BAFA-37354079EC58}</UniqueIdentifier>
@@ -6805,6 +6811,9 @@
     <Filter Include="src\tests\virtual_base_tests">
       <UniqueIdentifier>{AD4B345C-894C-E633-6B32-D6063D35E1B3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\vision_tests">
+      <UniqueIdentifier>{2CDAD5A9-16DC-92FE-49FD-FDBB630B4B60}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\volumes_tests">
       <UniqueIdentifier>{347D1A9F-776B-E969-4005-D9C6D98BEE90}</UniqueIdentifier>
     </Filter>
@@ -9582,6 +9591,9 @@
     <ClCompile Include="src\graphics\shines\shines.cpp">
       <Filter>src\graphics\shines</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\showing\showing.cpp">
+      <Filter>src\graphics\showing</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\sights\sights.cpp">
       <Filter>src\graphics\sights</Filter>
     </ClCompile>
@@ -9665,6 +9677,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\turning\turning.cpp">
       <Filter>src\graphics\turning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\vision\vision.cpp">
+      <Filter>src\graphics\vision</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\vistas\vistas.cpp">
       <Filter>src\graphics\vistas</Filter>
@@ -14130,6 +14145,9 @@
     <ClCompile Include="src\tests\virtual_base_tests\virtual_base_tests.cpp">
       <Filter>src\tests\virtual_base_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\vision_tests\vision_tests.cpp">
+      <Filter>src\tests\vision_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\volumes_tests\volumes_tests.cpp">
       <Filter>src\tests\volumes_tests</Filter>
     </ClCompile>
@@ -16970,6 +16988,9 @@
     <ClInclude Include="src\graphics\shines\shines.h">
       <Filter>src\graphics\shines</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\showing\showing.h">
+      <Filter>src\graphics\showing</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\sights\sights.h">
       <Filter>src\graphics\sights</Filter>
     </ClInclude>
@@ -17053,6 +17074,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\turning\turning.h">
       <Filter>src\graphics\turning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\vision\vision.h">
+      <Filter>src\graphics\vision</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\vistas\vistas.h">
       <Filter>src\graphics\vistas</Filter>
@@ -21634,6 +21658,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\virtual_base_tests\virtual_base_tests.h">
       <Filter>src\tests\virtual_base_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\vision_tests\vision_tests.h">
+      <Filter>src\tests\vision_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\volumes_tests\volumes_tests.h">
       <Filter>src\tests\volumes_tests</Filter>
