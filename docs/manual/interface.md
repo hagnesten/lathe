@@ -272,9 +272,10 @@ Lathe knows every character of Unicode 16 (`src/stock/characters`), and its text
 | Whole characters | The caret in a field steps over a letter with its accents, a flag or a joined emoji at once |
 | Line breaks | Wrapped text breaks where its script allows it: between Chinese characters, after a hyphen, never before closing punctuation or at a no-break space |
 | Direction | Hebrew and Arabic run right to left, with the numbers and Latin words inside them running left to right. A line that starts in one of them begins at the right edge, and brackets turn round |
+| Joined letters | Arabic letters take the shape their neighbors ask for, pairs such as lam and alef become the one shape the font has for them, and vowel marks sit where the font puts them |
 | Accents and case | The editor's searches find a letter in any case, and an accent whether it was typed as one character or two |
 
-In a field a click places the caret, dragging selects and a double click selects a word, in either direction. A value longer than its field slides to keep the caret in sight. Arabic letters do not take their joined shapes yet.
+In a field a click places the caret, dragging selects and a double click selects a word, in either direction. A value longer than its field slides to keep the caret in sight. The scripts of India and Southeast Asia do not reorder their letters yet.
 
 The rules are tested against the standard's own cases, which are not in the repository. Set `LATHE_CHARACTERS` to a folder with `GraphemeBreakTest.txt`, `LineBreakTest.txt`, `NormalizationTest.txt` and `BidiCharacterTest.txt` from unicode.org to run them with `--only characters_`; without it those tests are skipped.
 
