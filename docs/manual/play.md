@@ -1033,7 +1033,7 @@ Add a `detail_3d` to a camera to change how it chooses:
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `error` | 1 | pixels a surface may be off before a finer level is drawn. 2 to 4 saves more in a crowded scene; 0 always draws every triangle |
-| `fade` | 0.25 | how long one level fades into the next, as a share of the distance where they change; meanwhile each is drawn in some of the pixels. 0 switches at once |
+| `fade` | 0.25 | how long one level fades into the next, as a share of the distance where they change; meanwhile each is drawn in some of the pixels. The levels of shadows fade the same way. 0 switches at once |
 
 Parts of 32 triangles or fewer have no levels, nor do parts whose triangles all have hard edges, and a model that sways in the wind is always drawn whole.
 

@@ -542,13 +542,6 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn 1.0;\n"
 	"}\n"
 	"\n"
-	"bool mesh_faded ( uint2 at, float share ) {\n"
-	"\tuint2 half = at >> 1u;\n"
-	"\tuint step = ( ( ( at.x ^ at.y ) & 1u ) << 3u ) | ( ( at.y & 1u ) << 2u ) | ( ( ( half.x ^ half.y ) & 1u ) << 1u ) | ( half.y & 1u );\n"
-	"\tfloat own = ( float ( step ) + 0.5 ) * 0.0625;\n"
-	"\treturn share > 0.0 ? own >= share : own < -share;\n"
-	"}\n"
-	"\n"
 	"float mesh_rough_far ( float rough, float3 bump, float scale, float2 uv ) {\n"
 	"\tfloat2 texels = look_bumps_size ( );\n"
 	"\tfloat2 across = ddx ( uv ) * texels;\n"
@@ -644,7 +637,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tcovered = mesh_covered ( base.a, cut, samples );\n"
 	"\tfloat level = floor ( from.lit.y * 0.25 + 0.5 );\n"
 	"\tfloat share = from.lit.y - level * 4.0;\n"
-	"\tif ( abs ( share ) > 0.0005 && mesh_faded ( uint2 ( from.position.xy ), share ) )\n"
+	"\tif ( abs ( share ) > 0.0005 && detail_faded ( uint2 ( from.position.xy ), share ) )\n"
 	"\t\tdiscard;\n"
 	"\tif ( covered == 0u )\n"
 	"\t\tdiscard;\n"
@@ -2637,7 +2630,7 @@ void graphics::meshes_source ( stock::writer& into, const char* met ) {
 
 void graphics::meshes_source_shared ( stock::writer& into, const char* met ) {
 
-	into.add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( met ).add ( liquids_plain_source );
+	into.add ( wind_source ).add ( details_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( met ).add ( liquids_plain_source );
 
 }
 

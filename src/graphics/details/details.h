@@ -7,6 +7,8 @@
 
 namespace graphics {
 
+	extern const char* const details_source;
+
 	struct detail_settings {
 
 		float error = 1.0f;

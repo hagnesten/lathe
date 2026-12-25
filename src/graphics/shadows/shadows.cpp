@@ -50,6 +50,7 @@ constinit const char* const graphics::shadows_source =
 	"\tfloat cut;\n"
 	"\tfloat alpha;\n"
 	"\tfloat over;\n"
+	"\tfloat level;\n"
 	"}\n"
 	"\n"
 	"vertex shadow_to_pixel shadow_vertex ( shadow_point point, shadow_instance from, shadow_tint tint ) {\n"
@@ -64,13 +65,15 @@ constinit const char* const graphics::shadows_source =
 	"\tout.cut = from.surface.w;\n"
 	"\tout.alpha = from.color.a * tint.share.a;\n"
 	"\tout.over = dot ( from.fill.xyz, world ) - from.fill.w;\n"
+	"\tout.level = from.lit.y;\n"
 	"\tif ( ( uint ( from.lit.x + 0.5 ) & uint ( shadow_camera.origin.w ) ) == 0u )\n"
 	"\t\tout.position = float4 ( 0, 0, -1, 1 );\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
 	"pixel float4 shadow_pixel ( shadow_to_pixel from ) {\n"
-	"\tif ( from.over > 0 )\n"
+	"\tfloat share = from.level - floor ( from.level * 0.25 + 0.5 ) * 4.0;\n"
+	"\tif ( from.over > 0 || ( abs ( share ) > 0.0005 && detail_faded ( uint2 ( from.position.xy ), share ) ) )\n"
 	"\t\tdiscard;\n"
 	"\tfloat cut = max ( from.cut, mesh_material.surface.w );\n"
 	"\tif ( cut > 0 ) {\n"
@@ -87,7 +90,7 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 
 	shade::result vertex_code;
 	shade::result pixel_code;
-	stock::text source = stock::writer ( ).add ( wind_values_source ).add ( wind_source ).add ( shadows_source ).take ( );
+	stock::text source = stock::writer ( ).add ( wind_values_source ).add ( wind_source ).add ( details_source ).add ( shadows_source ).take ( );
 
 	if ( !shaders_compile ( source.get ( ), "shadow_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "shadow_pixel", pixel_code, drawer.problem ) )
 		return false;
@@ -382,7 +385,7 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 
 	stock::bytes_copy ( data, matrix, 64 );
 	data [ 23 ] = meshes_layers ( casters );
-	details_view ( matrix, pixels_high, drawer.detail.error > 0.0f ? DETAILS_SHADOW_TEXELS : 0.0f, 0.0f, drawer.details );
+	details_view ( matrix, pixels_high, drawer.detail.error > 0.0f ? DETAILS_SHADOW_TEXELS : 0.0f, drawer.detail.fade, drawer.details );
 
 	if ( eye )
 		stock::bytes_copy ( data + 16, eye, 16 );

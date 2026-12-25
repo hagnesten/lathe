@@ -2,6 +2,15 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 
+constinit const char* const graphics::details_source =
+	"bool detail_faded ( uint2 at, float share ) {\n"
+	"\tuint2 half = at >> 1u;\n"
+	"\tuint step = ( ( ( at.x ^ at.y ) & 1u ) << 3u ) | ( ( at.y & 1u ) << 2u ) | ( ( ( half.x ^ half.y ) & 1u ) << 1u ) | ( half.y & 1u );\n"
+	"\tfloat own = ( float ( step ) + 0.5 ) * 0.0625;\n"
+	"\treturn share > 0.0 ? own >= share : own < -share;\n"
+	"}\n"
+	"\n";
+
 void graphics::details_view ( const float* view_projection, float pixels_high, float error, float fade, detail_view& out ) {
 
 	float up = 0.0f;
