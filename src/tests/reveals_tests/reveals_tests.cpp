@@ -295,6 +295,12 @@ void tests::reveals_are_picked_in_the_scene_view ( check& report ) {
 	report.expect ( view.light.output == graphics::REVEAL_GRAY && view.light.sky, "the light alone keeps the sky's light" );
 	workshop::revealing_view ( made.scene_part, view );
 	report.expect ( view.light.output == graphics::REVEAL_LAMPS && !view.light.sky, "the other parts leave the sky out" );
+	view.clear [ 0 ] = 0.5f;
+	workshop::revealing_view ( made.scene_part, view );
+	report.expect ( view.clear [ 0 ] == 0.5f, "and keep the background" );
+	report.expect ( workshop::actions_command ( bench.registry, bench.at, "scene_show part=layers" ).fine, "overdraw is picked by its name" );
+	workshop::revealing_view ( made.scene_part, view );
+	report.expect ( view.clear [ 0 ] == 0.0f && view.clear [ 1 ] == 0.0f && view.clear [ 2 ] == 0.0f, "overdraw counts up from black" );
 
 }
 

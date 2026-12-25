@@ -701,6 +701,10 @@ A key under the tools names the colors of the shadow rings, the lamps, the detai
 
 ![The Scene view showing the detail levels of a valley of boulders](../media/scene-levels.png)
 
+![The Scene view showing the triangle edges of a market stall and the houses behind it](../media/scene-edges.png)
+
+![The Scene view showing the overdraw of the same stall: the houses are brighter where the street lies behind them](../media/scene-overdraw.png)
+
 ![The move handles on the room sample's crate: red, green and blue arrows, the plane squares between them and the middle box](../media/handles.png)
 
 The selected entity carries handles, drawn over everything at the same size on screen whatever its distance, the part under the pointer in yellow. The buttons beside 2D and 3D, W, E and R, or Edit and Move tool, Turn tool and Size tool (`tool_move`, `tool_turn`, `tool_size`) pick them, and T, the Sides button or Edit and Sides tool (`tool_sides`) the last. The move and turn handles line up with the world, or with the grid once it has been turned; X, the Own axes button or Edit and Own axes (`tool_axes axes=own`) lines them up with the entity's own turn instead, and again goes back:

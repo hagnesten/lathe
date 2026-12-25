@@ -69,6 +69,9 @@ void workshop::revealing_view ( int32_t picked, graphics::scene_view& view ) {
 	if ( view.light.output > graphics::REVEAL_GRAY )
 		view.light.sky = false;
 
+	for ( int32_t i = 0; view.light.output == graphics::REVEAL_LAYERS && i < 3; i++ )
+		view.clear [ i ] = 0.0f;
+
 }
 
 void workshop::revealing_choice ( shell& made ) {
