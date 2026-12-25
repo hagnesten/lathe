@@ -12,10 +12,12 @@
 
 bool tests::dioramas_draw ( const stock::text& root, const char* name, const char* lines, image::picture& out, stock::text& why ) {
 
+	stock::list < stock::text > uses;
+
 	why = stock::text ( );
 	build_write ( root, name, lines );
 
-	return graphics::glimpses_make ( stock::path_join ( root, name ), 64, out, why );
+	return graphics::glimpses_make ( stock::path_join ( root, name ), 64, out, why, uses );
 
 }
 

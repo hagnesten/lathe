@@ -52,13 +52,13 @@ namespace graphics {
 
 	bool glimpses_takes ( const stock::text& path );
 
-	bool glimpses_make ( const stock::text& path, int32_t side, image::picture& out, stock::text& why );
+	bool glimpses_make ( const stock::text& path, int32_t side, image::picture& out, stock::text& why, stock::list < stock::text >& uses );
 
 	bool glimpses_model ( const models::model& of, int32_t side, image::picture& out, const vista& view = vista ( ) );
 
-	bool glimpses_material ( const stock::text& path, models::model& out, stock::text& why );
+	bool glimpses_material ( const stock::text& path, models::model& out, stock::text& why, stock::list < stock::text >& uses );
 
-	bool glimpses_dress ( const stock::text& root, const stock::text& relative, models::model& out, models::model_part& part, float* placing, stock::text& why );
+	bool glimpses_dress ( const stock::text& root, const stock::text& relative, models::model& out, models::model_part& part, float* placing, stock::text& why, stock::list < stock::text >& uses );
 
 	float glimpses_light ( float shown );
 

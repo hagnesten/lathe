@@ -31,7 +31,7 @@ bool graphics::glimpses_takes ( const stock::text& path ) {
 
 }
 
-bool graphics::glimpses_make ( const stock::text& path, int32_t side, image::picture& out, stock::text& why ) {
+bool graphics::glimpses_make ( const stock::text& path, int32_t side, image::picture& out, stock::text& why, stock::list < stock::text >& uses ) {
 
 	models::model made;
 	sound::clip heard;
@@ -58,7 +58,7 @@ bool graphics::glimpses_make ( const stock::text& path, int32_t side, image::pic
 		if ( dioramas_read ( path, made, view, why ) && glimpses_model ( made, side, out, view ) )
 			return true;
 
-	} else if ( models::material_is ( path ) ? glimpses_material ( path, made, why ) : models::model_load ( path, made, why ) ) {
+	} else if ( models::material_is ( path ) ? glimpses_material ( path, made, why, uses ) : models::model_load ( path, made, why ) ) {
 
 		if ( glimpses_model ( made, side, out ) )
 			return true;
@@ -145,7 +145,7 @@ bool graphics::glimpses_model ( const models::model& of, int32_t side, image::pi
 
 }
 
-bool graphics::glimpses_material ( const stock::text& path, models::model& out, stock::text& why ) {
+bool graphics::glimpses_material ( const stock::text& path, models::model& out, stock::text& why, stock::list < stock::text >& uses ) {
 
 	stock::text root;
 	stock::text relative;
@@ -160,7 +160,7 @@ bool graphics::glimpses_material ( const stock::text& path, models::model& out, 
 
 	glimpses_ball ( out );
 
-	if ( !glimpses_dress ( root, relative, out, out.parts [ 0 ], placing, why ) )
+	if ( !glimpses_dress ( root, relative, out, out.parts [ 0 ], placing, why, uses ) )
 		return false;
 
 	for ( models::model_vertex& one : out.vertices )
@@ -171,13 +171,17 @@ bool graphics::glimpses_material ( const stock::text& path, models::model& out, 
 
 }
 
-bool graphics::glimpses_dress ( const stock::text& root, const stock::text& relative, models::model& out, models::model_part& part, float* placing, stock::text& why ) {
+bool graphics::glimpses_dress ( const stock::text& root, const stock::text& relative, models::model& out, models::model_part& part, float* placing, stock::text& why, stock::list < stock::text >& uses ) {
 
 	const int32_t taken [ 2 ] = { 0, 3 };
 	models::material look;
 	stock::list < stock::text > files;
+	bool read = models::material_load ( root, relative, look, files, why );
 
-	if ( !models::material_load ( root, relative, look, files, why ) )
+	for ( const stock::text& file : files )
+		uses.push ( stock::path_normalize ( file ) );
+
+	if ( !read )
 		return false;
 
 	part.color [ 3 ] = look.blend == models::material_blend::SOLID ? 1.0f : look.color [ 3 ];
@@ -200,7 +204,14 @@ bool graphics::glimpses_dress ( const stock::text& root, const stock::text& rela
 		placing [ k ] = look.tiling [ k ];
 		placing [ k + 2 ] = look.offset [ k ];
 
-		if ( look.pictures [ taken [ k ] ].empty ( ) || content::mounting_load ( stock::path_join ( root, look.pictures [ taken [ k ] ] ), one.bytes, &problem ) != os::file_error::NONE )
+		if ( look.pictures [ taken [ k ] ].empty ( ) )
+			continue;
+
+		stock::text file = stock::path_normalize ( stock::path_join ( root, look.pictures [ taken [ k ] ] ) );
+
+		uses.push ( file );
+
+		if ( content::mounting_load ( file, one.bytes, &problem ) != os::file_error::NONE )
 			continue;
 
 		( k == 0 ? part.image : part.glow_image ) = out.images.count ( );

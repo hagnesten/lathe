@@ -500,6 +500,7 @@ const graphics::diorama_dress* graphics::dioramas_dress ( diorama_work& work, co
 
 	stock::text path;
 	stock::text why;
+	stock::list < stock::text > uses;
 
 	for ( const diorama_dress& one : work.dresses )
 		if ( one.path == relative )
@@ -512,7 +513,7 @@ const graphics::diorama_dress* graphics::dioramas_dress ( diorama_work& work, co
 	int32_t first = out.images.count ( );
 
 	made.path = relative;
-	made.read = dioramas_within ( work.root, relative, path ) && glimpses_dress ( work.root, relative, out, made.look, made.placing, why );
+	made.read = dioramas_within ( work.root, relative, path ) && glimpses_dress ( work.root, relative, out, made.look, made.placing, why, uses );
 
 	for ( int32_t i = first; i < out.images.count ( ); i++ )
 		work.bytes += out.images [ i ].bytes.count ( );

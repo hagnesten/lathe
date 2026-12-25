@@ -11,6 +11,12 @@ namespace tests {
 
 	void glimpses_draw_a_model ( check& report );
 
+	void glimpses_keep_the_shape_of_a_white_box ( check& report );
+
+	void glimpses_follow_what_a_material_names ( check& report );
+
+	void glimpses_wait_for_no_slow_file ( check& report );
+
 	void glimpses_draw_colors_and_pictures ( check& report );
 
 	void glimpses_draw_a_material ( check& report );

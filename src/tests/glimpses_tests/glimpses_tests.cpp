@@ -2,6 +2,8 @@
 #include "tests/assets_tests/assets_tests.h"
 #include "tests/build_tests/build_tests.h"
 #include "tests/fitting_tests/fitting_tests.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "content/cooking/serving/serving.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "graphics/pictures/pictures.h"
 #include "graphics/glimpses/glimpses.h"
@@ -14,6 +16,7 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/random/random.h"
 #include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
 
 const uint8_t* tests::glimpses_at ( const image::picture& of, int32_t x, int32_t y ) {
 
@@ -62,6 +65,119 @@ void tests::glimpses_draw_a_model ( check& report ) {
 
 }
 
+void tests::glimpses_keep_the_shape_of_a_white_box ( check& report ) {
+
+	models::model cube;
+	models::model box;
+	image::picture drawn;
+
+	fitting_cube ( cube );
+
+	for ( int32_t i = 0; i + 2 < cube.indices.count ( ); i += 3 ) {
+
+		stock::vector3 at [ 3 ];
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			const float* from = cube.vertices [ static_cast < int32_t > ( cube.indices [ i + k ] ) ].position;
+
+			at [ k ] = { from [ 0 ], from [ 1 ], from [ 2 ] };
+
+		}
+
+		stock::vector3 out = stock::normalize ( stock::cross ( at [ 1 ] - at [ 0 ], at [ 2 ] - at [ 0 ] ) );
+
+		for ( const stock::vector3& corner : at ) {
+
+			models::model_vertex one;
+			const float place [ 3 ] = { corner.x, corner.y, corner.z };
+			const float away [ 3 ] = { out.x, out.y, out.z };
+
+			stock::bytes_copy ( one.position, place, sizeof ( place ) );
+			stock::bytes_copy ( one.normal, away, sizeof ( away ) );
+			box.indices.push ( static_cast < uint32_t > ( box.vertices.count ( ) ) );
+			box.vertices.push ( one );
+
+		}
+
+	}
+
+	box.parts = cube.parts;
+
+	if ( !report.expect ( graphics::glimpses_model ( box, 64, drawn ), "a white box is drawn" ) )
+		return;
+
+	int32_t top = glimpses_at ( drawn, 32, 14 ) [ 0 ];
+	int32_t front = glimpses_at ( drawn, 18, 42 ) [ 0 ];
+	int32_t side = glimpses_at ( drawn, 48, 42 ) [ 0 ];
+
+	report.expect ( top <= 232 && top - front >= 24 && front - side >= 24 && side >= 90, stock::writer ( ).add ( "its top, front and side are told apart: " ).number ( top ).add ( " " ).number ( front ).add ( " " ).number ( side ).get ( ) );
+
+}
+
+void tests::glimpses_follow_what_a_material_names ( check& report ) {
+
+	stock::text root;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !report.expect ( os::folder_temp_make ( "lathe-glimpses", root ) == os::file_error::NONE, "a folder is made for the files" ) )
+		return;
+
+	graphics::picture_cache cache;
+	content::serving_hold served;
+	int32_t middle = ( PICTURES_SIDE / 2 * PICTURES_SIDE + PICTURES_SIDE / 2 ) * 4;
+	int32_t width = 0;
+	int32_t height = 0;
+	stock::list < uint8_t > before;
+	stock::list < uint8_t > after;
+
+	root = stock::path_normalize ( root );
+	served.open ( root );
+
+	stock::text leaf = stock::path_join ( root, "looks/leaf.material" );
+	stock::text parent = stock::path_join ( root, "base/plain.material" );
+	stock::text picture = stock::path_join ( root, "art/leaf.png" );
+
+	build_write ( root, "looks/leaf.material", "lathe material 1\nfrom \"base/plain.material\"\npicture \"art/leaf.png\"\n" );
+	build_write ( root, "base/plain.material", "lathe material 1\ncolor 1 0 0 1\n" );
+	os::folder_create ( stock::path_join ( root, "art" ) );
+	assets_png ( picture, 16, 16, 255 );
+	report.expect ( graphics::pictures_load ( leaf, PICTURES_SIDE, width, height, before ) && before [ middle ] > before [ middle + 1 ] * 2, "a material finds its parent and its picture from the project's folder" );
+	cache.background = true;
+	report.expect ( assets_thumbnail_wait ( cache, on, leaf ) == 0, "its tile is drawn" );
+	report.same ( graphics::pictures_reload ( cache, on, parent ), 1, "it is drawn again when its parent changes" );
+	report.same ( graphics::pictures_reload ( cache, on, picture ), 1, "and when its picture does" );
+	report.same ( graphics::pictures_reload ( cache, on, stock::path_join ( root, "art/other.png" ) ), 0, "but not for a file it does not name" );
+	report.expect ( assets_thumbnail_wait ( cache, on, leaf ) == 0, "and is there again" );
+	assets_png ( picture, 16, 16, 90 );
+	report.expect ( graphics::pictures_load ( leaf, PICTURES_SIDE, width, height, after ) && after [ middle ] + 40 < before [ middle ], "darker with a darker picture" );
+	graphics::pictures_stop ( cache, on );
+	served.close ( );
+	os::folder_remove_tree ( root );
+	gpu::device_close ( on );
+
+}
+
+void tests::glimpses_wait_for_no_slow_file ( check& report ) {
+
+	stock::list < stock::text > wanted;
+	stock::list < stock::text > now;
+
+	for ( int32_t i = 0; i < 20; i++ ) {
+
+		wanted.push ( stock::writer ( ).add ( "model" ).number ( i ).add ( ".glb" ).take ( ) );
+		wanted.push ( stock::writer ( ).add ( "picture" ).number ( i ).add ( ".png" ).take ( ) );
+
+	}
+
+	graphics::pictures_batch_pick ( wanted, now );
+	report.expect ( now.count ( ) == 20 && now [ 0 ] == "picture19.png" && now [ 19 ] == "picture0.png" && wanted.count ( ) == 20, "pictures go before the files that have to be drawn" );
+	now.clear ( );
+	graphics::pictures_batch_pick ( wanted, now );
+	report.expect ( now.count ( ) == PICTURES_DRAWN_BATCH && now [ 0 ] == "model19.glb" && wanted.count ( ) == 20 - PICTURES_DRAWN_BATCH && wanted.back ( ) == "model11.glb", "which come a few at a time, the last asked for first" );
+
+}
+
 void tests::glimpses_draw_colors_and_pictures ( check& report ) {
 
 	models::model cube;
@@ -69,7 +185,7 @@ void tests::glimpses_draw_colors_and_pictures ( check& report ) {
 	image::picture drawn;
 	stock::text root;
 
-	if ( !report.expect ( os::folder_temp_make ( "lathe-stills", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+	if ( !report.expect ( os::folder_temp_make ( "lathe-glimpses", root ) == os::file_error::NONE, "a temporary folder is made" ) )
 		return;
 
 	stock::text picture = stock::path_join ( root, "gray.png" );
@@ -107,7 +223,7 @@ void tests::glimpses_draw_a_material ( check& report ) {
 	int32_t width = 0;
 	int32_t height = 0;
 
-	if ( !report.expect ( os::folder_temp_make ( "lathe-stills", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+	if ( !report.expect ( os::folder_temp_make ( "lathe-glimpses", root ) == os::file_error::NONE, "a temporary folder is made" ) )
 		return;
 
 	stock::text path = stock::path_join ( root, "leaf.material" );
@@ -184,10 +300,11 @@ void tests::glimpses_draw_a_sound ( check& report ) {
 	stock::text root;
 	stock::text why;
 	stock::list < uint8_t > bytes;
+	stock::list < stock::text > uses;
 	sound::clip heard;
 	image::picture drawn;
 
-	if ( !report.expect ( os::folder_temp_make ( "lathe-stills", root ) == os::file_error::NONE && heard.make ( 1, 48000, 4800 ), "a folder and a sound are made" ) )
+	if ( !report.expect ( os::folder_temp_make ( "lathe-glimpses", root ) == os::file_error::NONE && heard.make ( 1, 48000, 4800 ), "a folder and a sound are made" ) )
 		return;
 
 	for ( int32_t i = 0; i < 4800; i++ )
@@ -197,7 +314,7 @@ void tests::glimpses_draw_a_sound ( check& report ) {
 
 	sound::packing_wav ( heard, bytes );
 	os::file_replace ( path, bytes.data ( ), bytes.count ( ) );
-	report.expect ( graphics::glimpses_takes ( path ) && graphics::glimpses_make ( path, 64, drawn, why ) && drawn.width == 64, why.get ( ) );
+	report.expect ( graphics::glimpses_takes ( path ) && graphics::glimpses_make ( path, 64, drawn, why, uses ) && drawn.width == 64, why.get ( ) );
 
 	int32_t quiet = 0;
 	int32_t loud = 0;
@@ -215,7 +332,7 @@ void tests::glimpses_draw_a_sound ( check& report ) {
 	bytes.resize ( 30 );
 	os::file_replace ( path, bytes.data ( ), bytes.count ( ) );
 	why = stock::text ( );
-	report.expect ( !graphics::glimpses_make ( path, 64, drawn, why ) && !why.empty ( ), "a sound cut short is refused with its reason" );
+	report.expect ( !graphics::glimpses_make ( path, 64, drawn, why, uses ) && !why.empty ( ), "a sound cut short is refused with its reason" );
 	os::folder_remove_tree ( root );
 
 }
@@ -261,6 +378,9 @@ void tests::glimpses_survive_damage ( check& report ) {
 void tests::glimpses_tests ( suite& into ) {
 
 	into.add ( "glimpses_draw_a_model", glimpses_draw_a_model );
+	into.add ( "glimpses_keep_the_shape_of_a_white_box", glimpses_keep_the_shape_of_a_white_box );
+	into.add ( "glimpses_follow_what_a_material_names", glimpses_follow_what_a_material_names );
+	into.add ( "glimpses_wait_for_no_slow_file", glimpses_wait_for_no_slow_file );
 	into.add ( "glimpses_draw_colors_and_pictures", glimpses_draw_colors_and_pictures );
 	into.add ( "glimpses_draw_a_material", glimpses_draw_a_material );
 	into.add ( "glimpses_draw_a_font", glimpses_draw_a_font );

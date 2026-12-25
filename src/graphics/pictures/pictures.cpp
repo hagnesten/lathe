@@ -109,7 +109,7 @@ int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const st
 		if ( cache.background )
 			pictures_want ( cache, made );
 		else
-			made.failed = !pictures_load ( path, PICTURES_SIDE, made.width, made.height, made.pixels, &made.problem ) || !pictures_share ( cache, on, made, made.width, made.height, stock::move ( made.pixels ) );
+			made.failed = !pictures_load ( path, PICTURES_SIDE, made.width, made.height, made.pixels, &made.problem, &made.uses ) || !pictures_share ( cache, on, made, made.width, made.height, stock::move ( made.pixels ) );
 
 	}
 
@@ -297,7 +297,7 @@ int32_t graphics::pictures_reload ( picture_cache& cache, gpu::device on, const 
 
 		image::decoding_split ( key, file, part );
 
-		if ( !( stock::path_normalize ( key ) == wanted ) && !( stock::path_normalize ( file ) == wanted ) && !pictures_uses ( file, part, wanted ) )
+		if ( !( stock::path_normalize ( key ) == wanted ) && !( stock::path_normalize ( file ) == wanted ) && !slot.uses.has ( wanted ) && !pictures_uses ( file, part, wanted ) )
 			continue;
 
 		if ( cache.background && !full ) {
@@ -313,7 +313,7 @@ int32_t graphics::pictures_reload ( picture_cache& cache, gpu::device on, const 
 		int32_t height = 0;
 		stock::list < uint8_t > pixels;
 
-		if ( !pictures_load ( key, full ? PICTURES_FULL_SIDE : PICTURES_SIDE, width, height, pixels ) )
+		if ( !pictures_load ( key, full ? PICTURES_FULL_SIDE : PICTURES_SIDE, width, height, pixels, nullptr, &slot.uses ) )
 			continue;
 
 		if ( full ) {
@@ -715,14 +715,17 @@ void graphics::pictures_batch ( picture_cache& cache, gpu::device on ) {
 void graphics::pictures_batch_start ( picture_cache& cache ) {
 
 	picture_loader& loader = *cache.loader;
+	stock::list < stock::text > now;
 
-	loader.batch.resize ( stock::min ( cache.wanted.count ( ), PICTURES_BATCH ) );
+	pictures_batch_pick ( cache.wanted, now );
+	loader.batch.resize ( now.count ( ) );
 	loader.spares = stock::move ( cache.spares );
 
-	for ( picture_load& load : loader.batch ) {
+	for ( int32_t i = 0; i < now.count ( ); i++ ) {
 
-		load.path = cache.wanted.back ( );
-		cache.wanted.pop ( );
+		picture_load& load = loader.batch [ i ];
+
+		load.path = now [ i ];
 
 		if ( const int32_t* at = cache.places.find ( load.path ) )
 			cache.slots [ *at ].again = false;
@@ -752,6 +755,29 @@ void graphics::pictures_batch_start ( picture_cache& cache ) {
 
 	loader.turn.add ( 1 );
 	os::address_wake_one ( loader.turn );
+
+}
+
+void graphics::pictures_batch_pick ( stock::list < stock::text >& wanted, stock::list < stock::text >& now ) {
+
+	stock::list < stock::text > left;
+	bool drawn = true;
+
+	for ( const stock::text& one : wanted )
+		drawn = drawn && glimpses_takes ( one );
+
+	for ( int32_t i = wanted.count ( ) - 1; i >= 0; i-- ) {
+
+		bool fits = drawn ? now.count ( ) < PICTURES_DRAWN_BATCH : now.count ( ) < PICTURES_BATCH && !glimpses_takes ( wanted [ i ] );
+
+		( fits ? now : left ).push ( wanted [ i ] );
+
+	}
+
+	wanted.clear ( );
+
+	for ( int32_t i = left.count ( ) - 1; i >= 0; i-- )
+		wanted.push ( left [ i ] );
 
 }
 
@@ -790,7 +816,7 @@ void graphics::pictures_batch_load ( picture_loader& loader, jobs::pool& on ) {
 
 		picture_load& load = loader.batch [ static_cast < int32_t > ( part.index ) ];
 
-		load.fine = pictures_load ( load.path, PICTURES_SIDE, load.width, load.height, load.pixels, &load.why );
+		load.fine = pictures_load ( load.path, PICTURES_SIDE, load.width, load.height, load.pixels, &load.why, &load.uses );
 
 	} );
 
@@ -845,6 +871,7 @@ void graphics::pictures_batch_take ( picture_cache& cache, gpu::device on ) {
 		slot.loading = slot.again;
 		slot.failed = !slot.texture.value;
 		slot.problem = stock::move ( load.why );
+		slot.uses = stock::move ( load.uses );
 
 		if ( load.fine )
 			pictures_share ( cache, on, slot, load.width, load.height, stock::move ( load.pixels ) );
@@ -857,7 +884,7 @@ void graphics::pictures_batch_take ( picture_cache& cache, gpu::device on ) {
 
 }
 
-bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba, stock::text* problem ) {
+bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba, stock::text* problem, stock::list < stock::text >* uses ) {
 
 	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
 	stock::list < uint8_t > bytes;
@@ -868,6 +895,10 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 	stock::text part;
 	stock::text kept;
 	stock::text& why = problem ? *problem : kept;
+	stock::list < stock::text > named;
+
+	if ( uses )
+		uses->clear ( );
 
 	if ( !content::mounting_exists ( path ) )
 		image::decoding_split ( path, file, part );
@@ -896,7 +927,7 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 		return true;
 
 	if ( side <= PICTURES_SIDE && part.empty ( ) && glimpses_takes ( file ) )
-		return glimpses_make ( file, side, plain, why ) && pictures_fit ( plain, side, width, height, rgba );
+		return glimpses_make ( file, side, plain, why, uses ? *uses : named ) && pictures_fit ( plain, side, width, height, rgba );
 
 	bool drawing = part.empty ( ) && side < PICTURES_FULL_SIDE && inking_fits ( file );
 

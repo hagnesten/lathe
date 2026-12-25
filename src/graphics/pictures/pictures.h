@@ -23,6 +23,7 @@
 #define PICTURES_PAGE_CELLS 8
 #define PICTURES_MOST 1024
 #define PICTURES_BATCH 64
+#define PICTURES_DRAWN_BATCH 8
 #define PICTURES_TAKEN_A_FRAME 16
 #define PICTURES_BYTES_A_FRAME 540800
 #define PICTURES_CORES_LEFT 2
@@ -40,6 +41,7 @@ namespace graphics {
 		stock::list < uint8_t > pixels;
 		bool fine = false;
 		stock::text why;
+		stock::list < stock::text > uses;
 
 	};
 
@@ -83,6 +85,7 @@ namespace graphics {
 		int32_t plain_height = 0;
 		float asked = 0.0f;
 		stock::text problem;
+		stock::list < stock::text > uses;
 
 	};
 
@@ -164,6 +167,8 @@ namespace graphics {
 
 	void pictures_batch_start ( picture_cache& cache );
 
+	void pictures_batch_pick ( stock::list < stock::text >& wanted, stock::list < stock::text >& now );
+
 	int32_t pictures_workers ( int32_t cores );
 
 	void pictures_want ( picture_cache& cache, picture_slot& slot );
@@ -214,7 +219,7 @@ namespace graphics {
 
 	int32_t pictures_reload ( picture_cache& cache, gpu::device on, const stock::text& path );
 
-	bool pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba, stock::text* problem = nullptr );
+	bool pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba, stock::text* problem = nullptr, stock::list < stock::text >* uses = nullptr );
 
 	bool pictures_beside ( const stock::text& file, const stock::text& part, stock::list < image::decoding_file >& out, stock::text& why );
 
