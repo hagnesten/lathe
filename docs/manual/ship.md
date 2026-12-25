@@ -21,7 +21,7 @@ After a ship it reports how long it took, the world hash after the 60 checking t
 
 ### What a ship holds, and what changed
 
-Every ship made for a project leaves a record of its sizes in the game's folder, in `.lathe/ships`, which stays out of version control; the newest 64 are kept. The table under the report shows how long each step took and what every file takes, largest first: the files of the folder, and the files in the packs as they are packed, blocks they share with others counted for each. Pick another ship to compare with, and it shows only what changed, largest change first; the one before of the same kind, game or server, is picked at first. Search narrows it, and a double click on a packed file shows it in the Content view.
+Every ship made for a project leaves a record of its sizes in the game's folder, in `.lathe/ships`, which stays out of version control; the newest 64 are kept. The groups under the report, which a click on their bars folds away, show how long each step took and what every file takes, largest first, with a bar for each to compare them by: the files of the folder, and the files in the packs as they are packed, blocks they share with others counted for each. Pick another ship to compare with, and it shows only what changed, largest change first; the one before of the same kind, game or server, is picked at first. Search narrows it, and a double click on a packed file shows it in the Content view.
 
 ![The Ship view comparing two ships: how long each step took and the files that changed](../media/ship-changes.png)
 
