@@ -58,6 +58,8 @@ namespace tests {
 
 	void craters_are_sent_a_little_at_a_time ( check& report );
 
+	void craters_come_along_to_the_next_scene ( check& report );
+
 	void craters_refuse_broken_messages ( check& report );
 
 	void cratering_tests ( suite& into );

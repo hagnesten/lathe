@@ -1,5 +1,6 @@
 #include "tests/cratering_tests/cratering_tests.h"
 #include "tests/carving_tests/carving_tests.h"
+#include "tests/passage_tests/passage_tests.h"
 #include "tests/surfaces_tests/surfaces_tests.h"
 #include "net/replication/messages/messages.h"
 #include "play/bodies/bodies.h"
@@ -260,6 +261,47 @@ void tests::craters_are_watched_as_late_as_the_rest ( check& report ) {
 
 }
 
+void tests::craters_come_along_to_the_next_scene ( check& report ) {
+
+	craters_bench bench;
+	int32_t volumes = 0;
+
+	if ( !bench.open ( report ) )
+		return;
+
+	world::world& game = bench.match.server;
+	const net::publisher& from = bench.match.authority.replicas;
+	const net::mirror& to = bench.match.player.replicas;
+	world::entity kept = bench.wall ( { 0.0, 1.5, 0.0 }, { 4.0f, 3.0f, 0.5f }, 0.1f );
+	world::entity left = bench.wall ( { 0.0, 1.5, 6.0 }, { 4.0f, 3.0f, 0.5f }, 0.1f );
+
+	passage_offer_both ( game );
+	passage_offer_both ( bench.match.client );
+	world::world_add ( game, bench.match.avatar, game.types.stays );
+	world::world_add ( game, kept, game.types.stays );
+	carving_ball ( game, kept, { -1.0f, 1.5f, 0.0f }, 0.5f, 0.0f );
+	carving_ball ( game, left, { 1.0f, 1.5f, 6.0f }, 0.5f, 0.0f );
+	bench.step ( 64 );
+
+	world::entity seen = net::ids_local ( to.ids, net::ids_net ( from.ids, kept ) );
+
+	if ( !report.expect ( craters_agree ( from, game, to, bench.match.client, volumes ) && volumes == 2, "a player sees two walls with a hole in each" ) )
+		return;
+
+	passage_go ( game, "yard.scene" );
+
+	world::entity built = bench.wall ( { 0.0, 1.5, -6.0 }, { 4.0f, 3.0f, 0.5f }, 0.1f );
+
+	carving_ball ( game, built, { 0.0f, 1.5f, -6.0f }, 0.4f, 0.0f );
+	bench.step ( 128 );
+	report.expect ( !world::entities_alive ( game.entities, left ) && craters_agree ( from, game, to, bench.match.client, volumes ) && volumes == 2, "in the next scene the one that stays has its hole, one built there has its own and the third is gone" );
+	report.expect ( net::ids_local ( to.ids, net::ids_net ( from.ids, kept ) ) == seen, "and the one that stays is the same entity for the player" );
+	carving_ball ( game, kept, { 1.0f, 1.5f, 0.0f }, 0.5f, 0.0f );
+	bench.step ( 64 );
+	report.expect ( craters_agree ( from, game, to, bench.match.client, volumes ) && volumes == 2, "the next cut in it arrives as before" );
+
+}
+
 void tests::craters_are_sent_a_little_at_a_time ( check& report ) {
 
 	craters_bench bench;
@@ -349,6 +391,7 @@ void tests::cratering_tests ( suite& into ) {
 	into.add ( "craters_reach_a_player_who_joins_late", craters_reach_a_player_who_joins_late );
 	into.add ( "craters_are_watched_as_late_as_the_rest", craters_are_watched_as_late_as_the_rest );
 	into.add ( "craters_are_sent_a_little_at_a_time", craters_are_sent_a_little_at_a_time );
+	into.add ( "craters_come_along_to_the_next_scene", craters_come_along_to_the_next_scene );
 	into.add ( "craters_refuse_broken_messages", craters_refuse_broken_messages );
 
 }
