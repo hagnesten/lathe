@@ -43,6 +43,8 @@ namespace tests {
 
 	void previewing_facts_share_columns ( check& report );
 
+	void previewing_keeps_the_games_language ( check& report );
+
 	void previewing_tests ( suite& into );
 
 }

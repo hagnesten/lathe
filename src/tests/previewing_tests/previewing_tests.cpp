@@ -1,6 +1,9 @@
 #include "tests/previewing_tests/previewing_tests.h"
 #include "tests/interface_tests/interface_tests.h"
 #include "tests/shell_tests/shell_tests.h"
+#include "tests/build_tests/build_tests.h"
+#include "os/files/folders/folders.h"
+#include "workshop/playing/playing.h"
 #include "workshop/previewing/previewing.h"
 #include "workshop/views/interface/interface.h"
 #include "gui/widgets/tree/tree.h"
@@ -240,6 +243,31 @@ void tests::previewing_facts_share_columns ( check& report ) {
 
 }
 
+void tests::previewing_keeps_the_games_language ( check& report ) {
+
+	previewing_bench bench;
+	stock::text root;
+
+	if ( !previewing_start ( bench, report ) || !report.expect ( os::folder_temp_make ( "lathe-previewing", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	gui::stage& game = bench.made.play.stage;
+	gui::stage& shown = bench.made.previewing.stage;
+
+	build_write ( root, "strings/en.strings", "lathe strings 1\nlanguage en \"English\"\nstring go \"Go\"\n" );
+	build_write ( root, "strings/fr.strings", "lathe strings 1\nlanguage fr \"French\"\nstring go \"Allez\"\n" );
+	bench.game.folder = root;
+	bench.game.strings = stock::text ( "strings" );
+	bench.game.language = stock::text ( "en" );
+	workshop::playing_dress ( game, &bench.game );
+	report.expect ( stock::equal ( gui::stage_language ( game, "fr" ), "fr" ), "the game speaks French before the view has read a text" );
+	previewing_frame ( bench, 2.0f, 2.0f, false );
+	report.expect ( stock::equal ( gui::stage_language ( shown, nullptr ), "fr" ), "the view speaks French from its first frame" );
+	report.expect ( stock::equal ( gui::stage_language ( game, nullptr ), "fr" ), "and leaves the game's language alone" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::previewing_tests ( suite& into ) {
 
 	into.add ( "previewing_fits_every_screen_size", previewing_fits_every_screen_size );
@@ -248,5 +276,6 @@ void tests::previewing_tests ( suite& into ) {
 	into.add ( "previewing_folds_the_list", previewing_folds_the_list );
 	into.add ( "previewing_actions_list_pick_and_check", previewing_actions_list_pick_and_check );
 	into.add ( "previewing_facts_share_columns", previewing_facts_share_columns );
+	into.add ( "previewing_keeps_the_games_language", previewing_keeps_the_games_language );
 
 }

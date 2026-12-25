@@ -3,6 +3,7 @@
 #include "workshop/calling/calling.h"
 #include "workshop/naming/naming.h"
 #include "workshop/picking/picking.h"
+#include "workshop/playing/playing.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -344,8 +345,11 @@ void workshop::views_interface_draw ( void* given, graphics::canvas& paint, floa
 	shell& made = *static_cast < shell* > ( given );
 	previewing_state& kept = made.previewing;
 	stock::list < stock::text > pressed;
+	const project* game = made.at ? made.at->game : nullptr;
 
-	previewing_place ( kept, made.at ? made.at->game : nullptr, x, y, width, height );
+	previewing_place ( kept, game, x, y, width, height );
+	playing_dress ( made.play.stage, game );
+	playing_dress ( kept.stage, game );
 	previewing_match ( kept.stage, made.play.stage );
 	kept.stage.face_first = PREVIEWING_FACES;
 	graphics::canvas_clip_push ( paint, kept.fit [ 0 ], kept.fit [ 1 ], kept.fit [ 2 ], kept.fit [ 3 ] );
