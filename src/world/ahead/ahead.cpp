@@ -16,6 +16,7 @@ void world::ahead_save ( ahead_state& of, const schedule& plan, const world& in 
 
 	of.kept = 0;
 	of.moved.clear ( );
+	of.turned.clear ( );
 	of.resources.clear ( );
 	ahead_keep ( of, in, in.types.tick );
 	ahead_keep ( of, in, in.types.input );
@@ -123,7 +124,7 @@ void world::ahead_note_moved ( ahead_state& of, const world& in ) {
 
 		for ( int32_t r = 0; r < rows.chunks [ kept.chunk ].rows; r++ )
 			if ( !stock::bytes_equal ( table_cell ( rows, kept.chunk, r, kept.column ), kept.bytes.data ( ) + r * size, size ) )
-				of.moved.push ( table_entities ( rows, kept.chunk ) [ r ] );
+				( type == in.types.position ? of.moved : of.turned ).push ( table_entities ( rows, kept.chunk ) [ r ] );
 
 	}
 

@@ -54,33 +54,55 @@ void world::smoothing_capture ( smoothing& into, world& in ) {
 
 }
 
-void world::smoothing_exact ( smoothing& into, const stock::list < entity >& moved ) {
+void world::smoothing_exact ( smoothing& into, const stock::list < entity >& moved, const stock::list < entity >& turned ) {
 
-	for ( entity one : moved ) {
+	smoothing_mark ( into.exact, moved );
+	smoothing_mark ( into.turned, turned );
+
+}
+
+void world::smoothing_mark ( stock::list < uint32_t >& marks, const stock::list < entity >& which ) {
+
+	for ( entity one : which ) {
 
 		int32_t at = static_cast < int32_t > ( one.index );
 
-		if ( at >= into.exact.count ( ) )
-			into.exact.resize ( at + 1 );
+		if ( at >= marks.count ( ) )
+			marks.resize ( at + 1 );
 
-		into.exact [ at ] = one.generation;
+		marks [ at ] = one.generation;
 
 	}
 
 }
 
+bool world::smoothing_marked ( const stock::list < uint32_t >& marks, entity one ) {
+
+	int32_t at = static_cast < int32_t > ( one.index );
+
+	return at < marks.count ( ) && marks [ at ] == one.generation;
+
+}
+
 bool world::smoothing_is_exact ( const world& in, const smoothing& of, entity one ) {
 
-	for ( ; one.valid ( ); one = hierarchy_parent ( in, one ) ) {
-
-		int32_t at = static_cast < int32_t > ( one.index );
-
-		if ( at < of.exact.count ( ) && of.exact [ at ] == one.generation )
+	for ( ; one.valid ( ); one = hierarchy_parent ( in, one ) )
+		if ( smoothing_marked ( of.exact, one ) )
 			return true;
 
-	}
-
 	return false;
+
+}
+
+world::entity world::smoothing_turner ( const world& in, const smoothing& of, entity one ) {
+
+	entity found;
+
+	for ( ; one.valid ( ) && !of.turned.empty ( ); one = hierarchy_parent ( in, one ) )
+		if ( smoothing_marked ( of.turned, one ) )
+			found = one;
+
+	return found;
 
 }
 
@@ -115,6 +137,21 @@ world::placed_transform world::smoothing_from ( const world& in, entity one, con
 	if ( kept.generation != one.generation || smoothing_is_exact ( in, *smooth, one ) )
 		return now;
 
-	return smoothing_mix ( kept.placed, now, smooth->blend );
+	entity turner = smoothing_turner ( in, *smooth, one );
+
+	if ( !turner.valid ( ) )
+		return smoothing_mix ( kept.placed, now, smooth->blend );
+
+	int32_t at = static_cast < int32_t > ( turner.index );
+	placed_transform made = now;
+
+	if ( at >= smooth->before.count ( ) || smooth->before [ at ].generation != turner.generation )
+		return now;
+
+	stock::vector3d reached = transforms_world ( in, turner ).position;
+
+	made.position = now.position + ( stock::lerp ( smooth->before [ at ].placed.position, reached, static_cast < double > ( smooth->blend ) ) - reached );
+
+	return made;
 
 }

@@ -1,7 +1,10 @@
 #include "tests/smoothing_tests/smoothing_tests.h"
 #include "play/session/session.h"
 #include "play/drawing/drawing.h"
+#include "world/cells/cells.h"
+#include "world/links/hierarchy/hierarchy.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/quaternions/quaternions.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -118,10 +121,64 @@ void tests::smoothing_play_keeps_the_tick_before ( check& report ) {
 
 }
 
+void tests::smoothing_a_turned_view_keeps_gliding ( check& report ) {
+
+	world::world game;
+	world::smoothing smooth;
+	stock::list < world::entity > none;
+	stock::list < world::entity > turned;
+	lathe::rotation left;
+
+	world::world_start ( game );
+
+	world::entity walker = world::world_create ( game );
+	world::entity view = world::world_create ( game );
+	world::entity held = world::world_create ( game );
+
+	smoothing_put ( game, walker, 0.0, 0.0 );
+	smoothing_put ( game, view, 0.0, 1.6 );
+	smoothing_put ( game, held, 1.0, 0.0 );
+
+	if ( !world::world_has ( game, view, game.types.rotation ) )
+		world::world_add ( game, view, game.types.rotation );
+
+	bool ready = world::cells_write ( game, view, game.types.rotation, left ) && world::hierarchy_set_parent ( game, view, walker, 0 ) && world::hierarchy_set_parent ( game, held, view, 0 );
+
+	if ( !report.expect ( ready, "a walker carries a view, and the view holds something" ) )
+		return;
+
+	world::smoothing_capture ( smooth, game );
+	smoothing_put ( game, walker, 4.0, 0.0 );
+
+	stock::quaternion quarter = stock::axis_angle ( stock::vector3 { 0.0f, 1.0f, 0.0f }, stock::pi_float * 0.5f );
+
+	left.value = { quarter.x, quarter.y, quarter.z, quarter.w };
+	world::cells_write ( game, view, game.types.rotation, left );
+	turned.push ( view );
+	world::smoothing_exact ( smooth, none, turned );
+	game.smooth = &smooth;
+	smooth.blend = 0.25f;
+
+	world::placed_transform eye = world::smoothing_place ( game, view );
+	world::placed_transform hand = world::smoothing_place ( game, held );
+
+	report.close ( eye.position.x, 1.0, 1.0e-6, "a view that turned ahead of the tick still glides with the walker that carries it" );
+	report.close ( eye.position.y, 1.6, 1.0e-6, "at its own height" );
+	report.close ( 2.0f * stock::atan2 ( eye.rotation.y, eye.rotation.w ), LATHE_PI * 0.5, 1.0e-4, "and shows its whole turn at once" );
+	report.close ( hand.position.x, 1.0, 1.0e-5, "what the view holds turns around it" );
+	report.close ( hand.position.z, -1.0, 1.0e-5, "and stays an arm's length away" );
+	report.close ( world::smoothing_place ( game, walker ).position.x, 1.0, 1.0e-9, "while the walker is drawn between its ticks as before" );
+	world::smoothing_exact ( smooth, turned, none );
+	report.close ( world::smoothing_place ( game, view ).position.x, 4.0, 1.0e-9, "a view that also moved is drawn where it is" );
+	game.smooth = nullptr;
+
+}
+
 void tests::smoothing_tests ( suite& into ) {
 
 	into.add ( "smoothing_mixes_place_turn_and_size", smoothing_mixes_place_turn_and_size );
 	into.add ( "smoothing_draws_between_the_last_two_ticks", smoothing_draws_between_the_last_two_ticks );
 	into.add ( "smoothing_play_keeps_the_tick_before", smoothing_play_keeps_the_tick_before );
+	into.add ( "smoothing_a_turned_view_keeps_gliding", smoothing_a_turned_view_keeps_gliding );
 
 }

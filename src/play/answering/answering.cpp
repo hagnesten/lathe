@@ -47,7 +47,7 @@ void play::answering_run ( play_state& state ) {
 	world::ahead_run ( state.ahead, state.plan, *state.in );
 	state.telling.quiet = false;
 	state.hearing.moment = hearing_moment::FRAME;
-	world::smoothing_exact ( state.smooth, state.ahead.moved );
+	world::smoothing_exact ( state.smooth, state.ahead.moved, state.ahead.turned );
 	lineup_anew ( state.lineup );
 
 }

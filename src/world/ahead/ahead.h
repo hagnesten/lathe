@@ -22,6 +22,7 @@ namespace world {
 		stock::list < ahead_column > columns;
 		stock::list < world_resource > resources;
 		stock::list < entity > moved;
+		stock::list < entity > turned;
 		int32_t kept = 0;
 
 	};

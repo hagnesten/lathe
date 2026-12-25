@@ -13,6 +13,8 @@ namespace tests {
 
 	void smoothing_play_keeps_the_tick_before ( check& report );
 
+	void smoothing_a_turned_view_keeps_gliding ( check& report );
+
 	void smoothing_tests ( suite& into );
 
 }

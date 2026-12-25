@@ -254,6 +254,7 @@ void run_players ( lathe::query < lathe::position&, const runner& > all, const l
 Before each picture the marked systems run once more, on the input since the last tick and with `now.step` cut to that much time. The picture is drawn from the result, then everything they wrote is put back, so the tick runs as if nothing had happened. A system that walks `lathe::stretches` needs no other change.
 
 - What a marked system moves is drawn where it is at that moment, not blended between ticks, so mark every system that moves the player, and only those that answer input.
+- What it only turns shows the new turn at once and still glides between ticks, with everything attached to it. A camera on a [`walker`](physics.md#walkers) can follow the mouse on every picture while the walk stays with the tick.
 - A sound it plays is heard at once. The tick that asks for the same cue does not play it again.
 - Events it sends and entities it makes or removes wait for the tick.
 - It cannot write a component that holds a buffer; the game code build says which one.
@@ -262,7 +263,7 @@ Before each picture the marked systems run once more, on the input since the las
 
 ![The Systems list of a project, where duel_walk and duel_look run in the tick phase and before each picture](../media/settings-systems.png)
 
-The tests `a_press_shows_on_the_next_picture`, `running_ahead_leaves_the_game_as_it_was` and `a_sound_played_ahead_plays_once` cover it.
+The tests `a_press_shows_on_the_next_picture`, `running_ahead_leaves_the_game_as_it_was`, `a_sound_played_ahead_plays_once` and `smoothing_a_turned_view_keeps_gliding` cover it.
 
 ### What a higher tick rate still improves
 
