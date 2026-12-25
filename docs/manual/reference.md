@@ -3473,6 +3473,9 @@ What a `joint_2d` leaves free
 | `JOINT_2D_SPRING` | Everything, drawn toward its length |
 | `JOINT_2D_GEAR` | Turns one joint with another by their teeth |
 | `JOINT_2D_WHEEL` | Spinning, on a spring |
+| `JOINT_2D_PULL` | Everything, drawn toward a place, for dragging things |
+| `JOINT_2D_RUB` | Everything, slowed as if it rubbed on the other body or the world |
+| `JOINT_2D_FOLLOW` | Everything, drawn to a place and turned to an angle |
 
 ### axis_hold
 
@@ -3736,6 +3739,7 @@ Cloth: a sheet such as a flag, or a model such as a coat
 | `layer` | `uint32_t` | `0` | The physics layer, 0 to 31 (0.0 to 31.0) |
 | `collide` | `bool` | `true` | Rests on and pushes other bodies |
 | `folds` | `bool` | `false` | Keeps its own layers apart where it folds; costs about as much again |
+| `steps` | `text` |  | What is done to its parts, one step after another, as the Soft Steps view writes them; they run again when the model changes |
 
 ### soft_shape
 
@@ -3770,6 +3774,7 @@ A soft body, such as jelly or a tire
 | `rate` | `float` | `480.0f` | How many times a second it is solved; more is stiffer and costs more (30.0 to 3840.0) |
 | `layer` | `uint32_t` | `0` | The physics layer, 0 to 31 (0.0 to 31.0) |
 | `collide` | `bool` | `true` | Rests on and pushes other bodies |
+| `steps` | `text` |  | What is done to its parts, one step after another, as the Soft Steps view writes them; they run again when the model changes |
 
 ### hair_3d
 
@@ -3960,7 +3965,7 @@ Joins two bodies in 2D
 | `kind` | `uint32_t` | `JOINT_2D_PIN` | What it leaves free |
 | `anchor` | `vector2` |  | Where the two meet, in the frame of the entity the joint is on |
 | `axis` | `vector2` | `{ 0.0f , 1.0f }` | The direction a slider moves or a wheel's spring works |
-| `far_end` | `vector2` |  | The other end of a distance or spring, in the frame of the other body or in the world |
+| `far_end` | `vector2` |  | The other end of a distance, spring, pull or follow, in the frame of the other body or in the world |
 | `collide` | `bool` | `false` | The two bodies still collide with each other |
 | `limited` | `bool` | `false` | Keeps the free motion between lower and upper |
 | `motor` | `bool` | `false` | Drives the free motion |
@@ -3969,13 +3974,15 @@ Joins two bodies in 2D
 | `lower` | `float` | `0.0f` | The least it may go: degrees for turning, units for moving |
 | `upper` | `float` | `0.0f` | The most it may go: degrees for turning, units for moving |
 | `motor_speed` | `float` | `0.0f` | Degrees or units a second |
-| `motor_strength` | `float` | `100.0f` | The most the motor pushes, in newton meters or newtons |
+| `motor_strength` | `float` | `100.0f` | The most the motor pushes, in newton meters or newtons; for pull, rub and follow, the most they pull with in newtons |
 | `length` | `float` | `- 1.0f` | The length a distance or spring holds; -1 for the length it is made with |
-| `hertz` | `float` | `2.0f` | How stiff a spring, pull or wheel is |
+| `hertz` | `float` | `2.0f` | How stiff a spring, pull, follow or wheel is |
 | `damping` | `float` | `0.5f` | How fast a spring settles; 1 without swinging past |
 | `teeth` | `vector2` | `{ 1.0f , 1.0f }` | The teeth of a gear's two wheels |
 | `strength` | `float` | `0.0f` | The force that breaks it, in newtons; 0 never breaks |
 | `turn_strength` | `float` | `0.0f` | The torque that breaks it, in newton meters; 0 never breaks |
+| `angle` | `float` | `0.0f` | For follow, the angle it is turned to, in degrees from the other body or the world |
+| `turn_most` | `float` | `10.0f` | The most a rub or follow turns with, in newton meters; 0 leaves turning free |
 | `force` | `float` | `0.0f` | The force it carries, in newtons |
 | `torque` | `float` | `0.0f` | The torque it carries, in newton meters |
 | `moved` | `float` | `0.0f` | How far it has turned in degrees, or slid or stretched |
