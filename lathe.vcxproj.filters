@@ -4126,6 +4126,27 @@
     <Filter Include="src\sim\grains\kinds">
       <UniqueIdentifier>{D0A6CA4D-FE07-3C11-CF54-7C6A707E36E9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sim\voxels">
+      <UniqueIdentifier>{5F452EA0-F9F6-BE35-C87F-804CDC62314C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sim\voxels\carving">
+      <UniqueIdentifier>{36471C52-E39B-EF50-22DA-DBF75DD48CC5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sim\voxels\chunks">
+      <UniqueIdentifier>{4B46DB72-AE1D-4295-6E81-5C108FB7E377}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sim\voxels\covering">
+      <UniqueIdentifier>{63698172-CB40-68FA-ACB9-C02DDC6CEF78}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sim\voxels\parting">
+      <UniqueIdentifier>{CE670D9C-2DFB-50C0-CE4F-C4DD9FC048CE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sim\voxels\seeking">
+      <UniqueIdentifier>{F1DED0AC-5C82-56CE-2D45-B442FE814377}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sim\voxels\skinning">
+      <UniqueIdentifier>{A489AD2C-6506-93A9-45E5-0BB4D5DD9749}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound">
       <UniqueIdentifier>{B52E55D9-4E66-7D1C-B5F1-C5E2C2AB4CAC}</UniqueIdentifier>
     </Filter>
@@ -6441,6 +6462,9 @@
     </Filter>
     <Filter Include="src\tests\vorbis_tests">
       <UniqueIdentifier>{4EF319CB-813A-7815-A0B0-A144789146D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\voxels_tests">
+      <UniqueIdentifier>{77206D2F-82A3-1BA7-50B0-CCEB7DE18708}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\vp8_tests">
       <UniqueIdentifier>{6AE02217-3425-1CD4-3E02-FB3BDDDC3988}</UniqueIdentifier>
@@ -11172,6 +11196,24 @@
     <ClCompile Include="src\sim\grains\kinds\kinds.cpp">
       <Filter>src\sim\grains\kinds</Filter>
     </ClCompile>
+    <ClCompile Include="src\sim\voxels\carving\carving.cpp">
+      <Filter>src\sim\voxels\carving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sim\voxels\chunks\chunks.cpp">
+      <Filter>src\sim\voxels\chunks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sim\voxels\covering\covering.cpp">
+      <Filter>src\sim\voxels\covering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sim\voxels\parting\parting.cpp">
+      <Filter>src\sim\voxels\parting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sim\voxels\seeking\seeking.cpp">
+      <Filter>src\sim\voxels\seeking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sim\voxels\skinning\skinning.cpp">
+      <Filter>src\sim\voxels\skinning</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\analysis\loudness\loudness.cpp">
       <Filter>src\sound\analysis\loudness</Filter>
     </ClCompile>
@@ -13349,6 +13391,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp">
       <Filter>src\tests\vorbis_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\voxels_tests\voxels_tests.cpp">
+      <Filter>src\tests\voxels_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\vp8_tests\vp8_tests.cpp">
       <Filter>src\tests\vp8_tests</Filter>
@@ -18212,6 +18257,24 @@
     <ClInclude Include="src\sim\grains\kinds\kinds.h">
       <Filter>src\sim\grains\kinds</Filter>
     </ClInclude>
+    <ClInclude Include="src\sim\voxels\carving\carving.h">
+      <Filter>src\sim\voxels\carving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\voxels\chunks\chunks.h">
+      <Filter>src\sim\voxels\chunks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\voxels\covering\covering.h">
+      <Filter>src\sim\voxels\covering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\voxels\parting\parting.h">
+      <Filter>src\sim\voxels\parting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\voxels\seeking\seeking.h">
+      <Filter>src\sim\voxels\seeking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\voxels\skinning\skinning.h">
+      <Filter>src\sim\voxels\skinning</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\analysis\loudness\loudness.h">
       <Filter>src\sound\analysis\loudness</Filter>
     </ClInclude>
@@ -20431,6 +20494,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h">
       <Filter>src\tests\vorbis_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\voxels_tests\voxels_tests.h">
+      <Filter>src\tests\voxels_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\vp8_tests\vp8_tests.h">
       <Filter>src\tests\vp8_tests</Filter>

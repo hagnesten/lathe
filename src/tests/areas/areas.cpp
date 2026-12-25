@@ -546,6 +546,7 @@
 #include "tests/virtual_base_tests/virtual_base_tests.h"
 #include "tests/volumes_tests/volumes_tests.h"
 #include "tests/vorbis_tests/vorbis_tests.h"
+#include "tests/voxels_tests/voxels_tests.h"
 #include "tests/vp8_tests/vp8_tests.h"
 #include "tests/waking_tests/waking_tests.h"
 #include "tests/walking_tests/walking_tests.h"
@@ -1123,6 +1124,7 @@ void tests::areas_add ( suite& into ) {
 	virtual_base_tests ( into );
 	volumes_tests ( into );
 	vorbis_tests ( into );
+	voxels_tests ( into );
 	vp8_tests ( into );
 	waking_tests ( into );
 	walking_tests ( into );

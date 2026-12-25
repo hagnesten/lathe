@@ -1263,6 +1263,12 @@ SOURCES = \
 	src/ship/stamping/stamping.cpp \
 	src/sim/grains/falling/falling.cpp \
 	src/sim/grains/kinds/kinds.cpp \
+	src/sim/voxels/carving/carving.cpp \
+	src/sim/voxels/chunks/chunks.cpp \
+	src/sim/voxels/covering/covering.cpp \
+	src/sim/voxels/parting/parting.cpp \
+	src/sim/voxels/seeking/seeking.cpp \
+	src/sim/voxels/skinning/skinning.cpp \
 	src/sound/analysis/loudness/loudness.cpp \
 	src/sound/analysis/onsets/onsets.cpp \
 	src/sound/analysis/tap/tap.cpp \
@@ -1989,6 +1995,7 @@ SOURCES = \
 	src/tests/volumes_tests/volumes_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
+	src/tests/voxels_tests/voxels_tests.cpp \
 	src/tests/vp8_tests/vp8_tests.cpp \
 	src/tests/vp8_tools/vp8_tools.cpp \
 	src/tests/waking_tests/waking_tests.cpp \
@@ -3625,6 +3632,12 @@ HEADERS = \
 	src/ship/stamping/stamping.h \
 	src/sim/grains/falling/falling.h \
 	src/sim/grains/kinds/kinds.h \
+	src/sim/voxels/carving/carving.h \
+	src/sim/voxels/chunks/chunks.h \
+	src/sim/voxels/covering/covering.h \
+	src/sim/voxels/parting/parting.h \
+	src/sim/voxels/seeking/seeking.h \
+	src/sim/voxels/skinning/skinning.h \
 	src/sound/analysis/loudness/loudness.h \
 	src/sound/analysis/onsets/onsets.h \
 	src/sound/analysis/tap/tap.h \
@@ -4365,6 +4378,7 @@ HEADERS = \
 	src/tests/volumes_tests/volumes_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \
+	src/tests/voxels_tests/voxels_tests.h \
 	src/tests/vp8_tests/vp8_tests.h \
 	src/tests/vp8_tools/vp8_tools.h \
 	src/tests/waking_tests/waking_tests.h \

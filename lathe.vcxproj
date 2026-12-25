@@ -1230,6 +1230,12 @@
     <ClCompile Include="src\ship\stamping\stamping.cpp" />
     <ClCompile Include="src\sim\grains\falling\falling.cpp" />
     <ClCompile Include="src\sim\grains\kinds\kinds.cpp" />
+    <ClCompile Include="src\sim\voxels\carving\carving.cpp" />
+    <ClCompile Include="src\sim\voxels\chunks\chunks.cpp" />
+    <ClCompile Include="src\sim\voxels\covering\covering.cpp" />
+    <ClCompile Include="src\sim\voxels\parting\parting.cpp" />
+    <ClCompile Include="src\sim\voxels\seeking\seeking.cpp" />
+    <ClCompile Include="src\sim\voxels\skinning\skinning.cpp" />
     <ClCompile Include="src\sound\analysis\loudness\loudness.cpp" />
     <ClCompile Include="src\sound\analysis\onsets\onsets.cpp" />
     <ClCompile Include="src\sound\analysis\tap\tap.cpp" />
@@ -1956,6 +1962,7 @@
     <ClCompile Include="src\tests\volumes_tests\volumes_tests.cpp" />
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp" />
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
+    <ClCompile Include="src\tests\voxels_tests\voxels_tests.cpp" />
     <ClCompile Include="src\tests\vp8_tests\vp8_tests.cpp" />
     <ClCompile Include="src\tests\vp8_tools\vp8_tools.cpp" />
     <ClCompile Include="src\tests\waking_tests\waking_tests.cpp" />
@@ -3578,6 +3585,12 @@
     <ClInclude Include="src\ship\stamping\stamping.h" />
     <ClInclude Include="src\sim\grains\falling\falling.h" />
     <ClInclude Include="src\sim\grains\kinds\kinds.h" />
+    <ClInclude Include="src\sim\voxels\carving\carving.h" />
+    <ClInclude Include="src\sim\voxels\chunks\chunks.h" />
+    <ClInclude Include="src\sim\voxels\covering\covering.h" />
+    <ClInclude Include="src\sim\voxels\parting\parting.h" />
+    <ClInclude Include="src\sim\voxels\seeking\seeking.h" />
+    <ClInclude Include="src\sim\voxels\skinning\skinning.h" />
     <ClInclude Include="src\sound\analysis\loudness\loudness.h" />
     <ClInclude Include="src\sound\analysis\onsets\onsets.h" />
     <ClInclude Include="src\sound\analysis\tap\tap.h" />
@@ -4318,6 +4331,7 @@
     <ClInclude Include="src\tests\volumes_tests\volumes_tests.h" />
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h" />
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />
+    <ClInclude Include="src\tests\voxels_tests\voxels_tests.h" />
     <ClInclude Include="src\tests\vp8_tests\vp8_tests.h" />
     <ClInclude Include="src\tests\vp8_tools\vp8_tools.h" />
     <ClInclude Include="src\tests\waking_tests\waking_tests.h" />
