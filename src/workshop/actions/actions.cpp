@@ -36,6 +36,7 @@
 #include "workshop/tuning/tuning.h"
 #include "workshop/weighing/weighing.h"
 #include "workshop/exporting/exporting.h"
+#include "workshop/fusing/fusing.h"
 #include "workshop/linking/linking.h"
 #include "workshop/parcels/parcels.h"
 #include "workshop/committing/committing.h"
@@ -977,6 +978,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	linking_register ( registry );
 	parcels_register ( registry );
 	exporting_register ( registry );
+	fusing_register ( registry );
 	committing_register ( registry );
 	history_register ( registry );
 	configuring_register ( registry );

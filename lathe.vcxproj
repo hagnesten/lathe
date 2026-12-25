@@ -4655,6 +4655,9 @@
     <ClCompile Include="src\tests\function_name_tests\function_name_tests.cpp">
       <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\fusing_tests\fusing_tests.cpp">
+      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\fuzzing_tests\fuzzing_tests.cpp">
       <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
     </ClCompile>
@@ -4719,85 +4722,85 @@
       <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gridding_tests\gridding_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\grids_tests\grids_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gripping_tests\gripping_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\grips_tests\grips_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\guards_tests\guards_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\guests_tests\guests_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\guide_tests\guide_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hailing_tests\hailing_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hairs_tests\hairs_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\halting_tests\halting_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\handles_tests\handles_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\handling_tests\handling_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hazes_tests\hazes_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\header_form_tests\header_form_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\heads_tests\heads_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\heavens_tests\heavens_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\heights_tests\heights_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hid_pad_tests\hid_pad_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hiding_tests\hiding_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\history_tests\history_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\holding_tests\holding_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hollowing_tests\hollowing_tests.cpp">
       <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hulls_tests\hulls_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\ifc_tests\ifc_tests.cpp">
       <lathe_part>src/tests/ifc_tests/ifc_tests.cpp</lathe_part>
@@ -6150,6 +6153,9 @@
       <lathe_part>src/workshop/declaring/declaring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\fronting\fronting.cpp">
+      <lathe_part>src/workshop/declaring/declaring.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\workshop\fusing\fusing.cpp">
       <lathe_part>src/workshop/declaring/declaring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\gathering\gathering.cpp">
@@ -8581,6 +8587,7 @@
     <ClInclude Include="src\tests\forming_tests\forming_tests.h" />
     <ClInclude Include="src\tests\framing_tests\framing_tests.h" />
     <ClInclude Include="src\tests\function_name_tests\function_name_tests.h" />
+    <ClInclude Include="src\tests\fusing_tests\fusing_tests.h" />
     <ClInclude Include="src\tests\fuzzing_tests\fuzzing_tests.h" />
     <ClInclude Include="src\tests\gathering_tests\gathering_tests.h" />
     <ClInclude Include="src\tests\generator_tests\generator_tests.h" />
@@ -9082,6 +9089,7 @@
     <ClInclude Include="src\workshop\flattening\flattening.h" />
     <ClInclude Include="src\workshop\fleshing\fleshing.h" />
     <ClInclude Include="src\workshop\fronting\fronting.h" />
+    <ClInclude Include="src\workshop\fusing\fusing.h" />
     <ClInclude Include="src\workshop\gathering\gathering.h" />
     <ClInclude Include="src\workshop\gauging\gauging.h" />
     <ClInclude Include="src\workshop\gestures\gestures.h" />

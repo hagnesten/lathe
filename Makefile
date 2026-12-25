@@ -1602,6 +1602,7 @@ SOURCES = \
 	src/tests/forming_tests/forming_tests.cpp \
 	src/tests/framing_tests/framing_tests.cpp \
 	src/tests/function_name_tests/function_name_tests.cpp \
+	src/tests/fusing_tests/fusing_tests.cpp \
 	src/tests/fuzzing_tests/fuzzing_tests.cpp \
 	src/tests/gathering_tests/gathering_tests.cpp \
 	src/tests/generator_tests/generator_tests.cpp \
@@ -2101,6 +2102,7 @@ SOURCES = \
 	src/workshop/flattening/flattening.cpp \
 	src/workshop/fleshing/fleshing.cpp \
 	src/workshop/fronting/fronting.cpp \
+	src/workshop/fusing/fusing.cpp \
 	src/workshop/gathering/gathering.cpp \
 	src/workshop/gauging/gauging.cpp \
 	src/workshop/gestures/gestures.cpp \
@@ -4010,6 +4012,7 @@ HEADERS = \
 	src/tests/forming_tests/forming_tests.h \
 	src/tests/framing_tests/framing_tests.h \
 	src/tests/function_name_tests/function_name_tests.h \
+	src/tests/fusing_tests/fusing_tests.h \
 	src/tests/fuzzing_tests/fuzzing_tests.h \
 	src/tests/gathering_tests/gathering_tests.h \
 	src/tests/generator_tests/generator_tests.h \
@@ -4511,6 +4514,7 @@ HEADERS = \
 	src/workshop/flattening/flattening.h \
 	src/workshop/fleshing/fleshing.h \
 	src/workshop/fronting/fronting.h \
+	src/workshop/fusing/fusing.h \
 	src/workshop/gathering/gathering.h \
 	src/workshop/gauging/gauging.h \
 	src/workshop/gestures/gestures.h \

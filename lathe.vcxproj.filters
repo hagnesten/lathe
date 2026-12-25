@@ -5278,6 +5278,9 @@
     <Filter Include="src\tests\function_name_tests">
       <UniqueIdentifier>{39341AF6-C359-0E31-F907-20CA97E52B9E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\fusing_tests">
+      <UniqueIdentifier>{3EC654D8-7281-0F95-7875-21A55C3C1D41}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\fuzzing_tests">
       <UniqueIdentifier>{5400E8F2-C596-0585-0835-491A794A8C5D}</UniqueIdentifier>
     </Filter>
@@ -6795,6 +6798,9 @@
     </Filter>
     <Filter Include="src\workshop\fronting">
       <UniqueIdentifier>{360577C7-4316-B4A1-E300-BC03AE2015B1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\fusing">
+      <UniqueIdentifier>{32429CDF-1242-4FC1-1533-41B687E1F8EB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\gathering">
       <UniqueIdentifier>{BB2CF858-FC52-5A53-B255-49B33E25BDBC}</UniqueIdentifier>
@@ -12291,6 +12297,9 @@
     <ClCompile Include="src\tests\function_name_tests\function_name_tests.cpp">
       <Filter>src\tests\function_name_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\fusing_tests\fusing_tests.cpp">
+      <Filter>src\tests\fusing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\fuzzing_tests\fuzzing_tests.cpp">
       <Filter>src\tests\fuzzing_tests</Filter>
     </ClCompile>
@@ -13787,6 +13796,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\fronting\fronting.cpp">
       <Filter>src\workshop\fronting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\fusing\fusing.cpp">
+      <Filter>src\workshop\fusing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\gathering\gathering.cpp">
       <Filter>src\workshop\gathering</Filter>
@@ -19469,6 +19481,9 @@
     <ClInclude Include="src\tests\function_name_tests\function_name_tests.h">
       <Filter>src\tests\function_name_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\fusing_tests\fusing_tests.h">
+      <Filter>src\tests\fusing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\fuzzing_tests\fuzzing_tests.h">
       <Filter>src\tests\fuzzing_tests</Filter>
     </ClInclude>
@@ -20971,6 +20986,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\fronting\fronting.h">
       <Filter>src\workshop\fronting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\fusing\fusing.h">
+      <Filter>src\workshop\fusing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\gathering\gathering.h">
       <Filter>src\workshop\gathering</Filter>

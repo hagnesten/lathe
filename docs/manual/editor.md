@@ -501,6 +501,7 @@ Several entities can be selected at once (`src/workshop/choosing`). The last one
 | `selection_set ids="@1 @2"` | Selects those entities, split by spaces or commas, the last the one shown; none clears the selection. An id not in the document is refused |
 | `selection_destroy` | Destroys every selected entity, children before their parents, as one step. A selected entity with a child that is not selected is refused before anything is destroyed. Entity > Destroy selected |
 | `selection_group [name=Group]` | Makes an entity in the middle of the selected ones and moves them under it, each staying where it stood, as one step; the group goes under their parent when they share one and is selected. Entity > Group, Ctrl+G |
+| `selection_merge [name=Merged] [keep=true]` | Writes the selected meshes and models as one `.glb` in the game's `models` folder and puts it in their middle, as one step. Pieces with different material files become one model each. An entity that only draws is taken away; one that does more, such as holding a collider, a script's component or children, stays and stops drawing. With `keep` they all stay as they are. Pieces with an `animation_3d`, `values_3d` or `finish_3d` are refused. Undo brings the pieces back and leaves the file. Entity > Merge into one model |
 
 An action given an entity's `id` from a shortcut gets the one shown.
 
