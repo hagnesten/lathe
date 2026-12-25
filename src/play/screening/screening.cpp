@@ -358,7 +358,7 @@ void play::screening_show_one ( screening_state& state, const stock::text& path,
 		return screening_show_part ( state, *screen, *frame, paint, key );
 
 	if ( frame->which != screen->shown )
-		screen->version = ++paint.pictures.live_version;
+		screen->version = screening_version ( *screen, paint );
 
 	bool solid = paint.meshes_tried && graphics::meshes_live_wanted ( paint.meshes, stock::name ( screen->own.get ( ) ), screen->version );
 
@@ -398,6 +398,14 @@ void play::screening_look_at ( screening_screen& screen, graphics::canvas& paint
 
 }
 
+uint64_t play::screening_version ( const screening_screen& screen, graphics::canvas& paint ) {
+
+	paint.pictures.live_version = stock::max ( paint.pictures.live_version, screen.version ) + 1;
+
+	return paint.pictures.live_version;
+
+}
+
 void play::screening_show_part ( screening_state& state, screening_screen& screen, const films::roll_frame& frame, graphics::canvas& paint, const stock::text& key ) {
 
 	films::frame_shape whole = films::frame_level ( screen.roll->from.shape, frame.part.level );
@@ -429,7 +437,7 @@ void play::screening_show_part ( screening_state& state, screening_screen& scree
 
 	}
 
-	screen.version = ++paint.pictures.live_version;
+	screen.version = screening_version ( screen, paint );
 	screen.shown = frame.which;
 	screen.made = sharp ? frame.made : -1;
 	screen.sent = graphics::canvas_live_pieces ( paint, key, screen.own, whole.width, whole.height, levels, stock::move ( pieces ), screen.version );

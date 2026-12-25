@@ -300,18 +300,59 @@ bool tests::filming_wall_fill ( graphics::canvas& paint, gpu::commands, void* gi
 
 }
 
+bool tests::filming_wall_reds ( filming_bench& bench, gpu::device on, int32_t* reds, check& report ) {
+
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+	stock::text why;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		filming_wall wall;
+		stock::list < uint8_t > pixels;
+
+		wall.game = &bench.play;
+		wall.root = bench.folder.root;
+
+		bool drawn = graphics::offscreen_draw ( on, FILMING_TESTS_WIDTH, FILMING_TESTS_HEIGHT, clear, filming_wall_fill, &wall, pixels, why, FILMING_TESTS_TURNS - 1 + i );
+
+		if ( !report.expect ( drawn, drawn ? "it is drawn" : why.get ( ) ) )
+			return false;
+
+		reds [ i ] = pixels [ ( FILMING_TESTS_HEIGHT / 2 * FILMING_TESTS_WIDTH + FILMING_TESTS_WIDTH / 2 ) * 4 ];
+
+	}
+
+	return true;
+
+}
+
+void tests::filming_moves_on_in_a_second_canvas ( check& report ) {
+
+	filming_bench bench;
+	int32_t reds [ 2 ] = { };
+	const char* scene = "lathe scene 1\n@1 entity\n@1 name.value \"screen\"\n@1 position.value 0 -2 0\n@1 sprite_3d.picture \"shot.film\"\n@1 sprite_3d.size 6 4\n@1 film.file \"shot.film\"\n@1 film.playing false\n@2 entity\n@2 name.value \"eye\"\n@2 position.value 0 0 3\n@2 camera_3d.field_y 50\n@3 entity\n@3 name.value \"sun\"\n@3 position.value 0 2 3\n@3 light_3d.kind 0\n";
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	if ( films_bench_start ( bench.folder, report ) && filming_film ( bench.folder.root, "shot.film", 10, 10.0, false, report ) && filming_start ( bench, scene, report ) && filming_wall_reds ( bench, on, reds, report ) )
+		report.expect ( reds [ 1 ] > reds [ 0 ] + 20, stock::writer ( ).add ( "a game drawn a second time elsewhere still moves its film on, from " ).number ( reds [ 0 ] ).add ( " red to " ).number ( reds [ 1 ] ).take ( ).get ( ) );
+
+	gpu::device_close ( on );
+
+}
+
 void tests::filming_shows_on_materials ( check& report ) {
 
 	const char* materials [ 2 ] = { "lathe material 1\npicture \"shot.film\"\nrough 1\n", "lathe material 1\ncolor 0 0 0 1\nglow 1 1 1 1\nglow_picture \"wall\"\nrough 1\n" };
 	const char* screens [ 2 ] = { "", "@1 film.screen \"wall\"\n" };
 	const char* kinds [ 2 ] = { "picture", "glow, by the name of its screen," };
-	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 	gpu::device on = reference_device_open ( report );
 
 	for ( int32_t k = 0; k < 2 && gpu::device_valid ( on ); k++ ) {
 
 		filming_bench bench;
-		stock::text why;
 		int32_t reds [ 2 ] = { };
 		stock::text scene = stock::writer ( ).add ( "lathe scene 1\n@1 entity\n@1 name.value \"screen\"\n@1 position.value 0 0 0\n@1 scale.value 6 6 0.1\n@1 mesh_3d.shape 0\n@1 mesh_3d.color 1 1 1 1\n@1 material_3d.file \"wall.material\"\n@1 film.file \"shot.film\"\n@1 film.playing false\n" ).add ( screens [ k ] ).add ( "@2 entity\n@2 name.value \"eye\"\n@2 position.value 0 0 3\n@2 camera_3d.field_y 50\n@3 entity\n@3 name.value \"sun\"\n@3 position.value 0 2 3\n@3 light_3d.kind 0\n" ).take ( );
 
@@ -323,22 +364,8 @@ void tests::filming_shows_on_materials ( check& report ) {
 		if ( !filming_start ( bench, scene.get ( ), report ) )
 			break;
 
-		for ( int32_t i = 0; i < 2; i++ ) {
-
-			filming_wall wall;
-			stock::list < uint8_t > pixels;
-
-			wall.game = &bench.play;
-			wall.root = bench.folder.root;
-
-			bool drawn = graphics::offscreen_draw ( on, FILMING_TESTS_WIDTH, FILMING_TESTS_HEIGHT, clear, filming_wall_fill, &wall, pixels, why, FILMING_TESTS_TURNS - 1 + i );
-
-			if ( !report.expect ( drawn, drawn ? "it is drawn" : why.get ( ) ) )
-				return gpu::device_close ( on );
-
-			reds [ i ] = pixels [ ( FILMING_TESTS_HEIGHT / 2 * FILMING_TESTS_WIDTH + FILMING_TESTS_WIDTH / 2 ) * 4 ];
-
-		}
+		if ( !filming_wall_reds ( bench, on, reds, report ) )
+			break;
 
 		report.expect ( reds [ 1 ] > reds [ 0 ] + 20, stock::writer ( ).add ( "a material with the film as its " ).add ( kinds [ k ] ).add ( " still shows the frame of the moment after " ).number ( FILMING_TESTS_TURNS ).add ( " pictures, from " ).number ( reds [ 0 ] ).add ( " red to " ).number ( reds [ 1 ] ).take ( ).get ( ) );
 
@@ -568,6 +595,7 @@ void tests::filming_tests ( suite& into ) {
 	into.add ( "filming_time_is_kept", filming_time_is_kept );
 	into.add ( "filming_shows_the_frame_of_the_moment", filming_shows_the_frame_of_the_moment );
 	into.add ( "filming_shows_on_solid_things", filming_shows_on_solid_things );
+	into.add ( "filming_moves_on_in_a_second_canvas", filming_moves_on_in_a_second_canvas );
 	into.add ( "filming_shows_on_materials", filming_shows_on_materials );
 	into.add ( "filming_shows_in_the_interface", filming_shows_in_the_interface );
 	into.add ( "filming_two_games_show_their_own_frames", filming_two_games_show_their_own_frames );

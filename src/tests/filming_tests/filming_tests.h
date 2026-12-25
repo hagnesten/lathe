@@ -55,6 +55,10 @@ namespace tests {
 
 	bool filming_wall_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
+	bool filming_wall_reds ( filming_bench& bench, gpu::device on, int32_t* reds, check& report );
+
+	void filming_moves_on_in_a_second_canvas ( check& report );
+
 	void filming_shows_on_materials ( check& report );
 
 	void filming_menu_glue ( lathe::context& at );
