@@ -435,6 +435,9 @@ SOURCES = \
 	src/fonts/raster/coverage/coverage.cpp \
 	src/fonts/system/system.cpp \
 	src/fonts/text/layout/layout.cpp \
+	src/fonts/text/lines/lines.cpp \
+	src/fonts/text/placing/placing.cpp \
+	src/fonts/text/shaping/shaping.cpp \
 	src/fonts/writing/builder/builder.cpp \
 	src/fonts/writing/trimming/trimming.cpp \
 	src/gpu/blocks/blocks.cpp \
@@ -1397,8 +1400,11 @@ SOURCES = \
 	src/stock/characters/composing/composing.cpp \
 	src/stock/characters/joining/joining.cpp \
 	src/stock/characters/kinds/kinds.cpp \
+	src/stock/characters/linking/linking.cpp \
+	src/stock/characters/links/links.cpp \
 	src/stock/characters/mirrors/mirrors.cpp \
 	src/stock/characters/pairs/pairs.cpp \
+	src/stock/characters/scripts/scripts.cpp \
 	src/stock/characters/siding/siding.cpp \
 	src/stock/characters/tables/tables.cpp \
 	src/stock/characters/wrapping/wrapping.cpp \
@@ -1931,6 +1937,7 @@ SOURCES = \
 	src/tests/shadow_edges_tests/shadow_edges_tests.cpp \
 	src/tests/shadowing_tests/shadowing_tests.cpp \
 	src/tests/shapes_tests/shapes_tests.cpp \
+	src/tests/shaping_tests/shaping_tests.cpp \
 	src/tests/shards_tests/shards_tests.cpp \
 	src/tests/shared_pose_tests/shared_pose_tests.cpp \
 	src/tests/shared_space_tests/shared_space_tests.cpp \
@@ -2879,6 +2886,9 @@ HEADERS = \
 	src/fonts/raster/coverage/coverage.h \
 	src/fonts/system/system.h \
 	src/fonts/text/layout/layout.h \
+	src/fonts/text/lines/lines.h \
+	src/fonts/text/placing/placing.h \
+	src/fonts/text/shaping/shaping.h \
 	src/fonts/writing/builder/builder.h \
 	src/fonts/writing/trimming/trimming.h \
 	src/gpu/backend/backend.h \
@@ -3856,8 +3866,11 @@ HEADERS = \
 	src/stock/characters/composing/composing.h \
 	src/stock/characters/joining/joining.h \
 	src/stock/characters/kinds/kinds.h \
+	src/stock/characters/linking/linking.h \
+	src/stock/characters/links/links.h \
 	src/stock/characters/mirrors/mirrors.h \
 	src/stock/characters/pairs/pairs.h \
+	src/stock/characters/scripts/scripts.h \
 	src/stock/characters/siding/siding.h \
 	src/stock/characters/tables/tables.h \
 	src/stock/characters/wrapping/wrapping.h \
@@ -4404,6 +4417,7 @@ HEADERS = \
 	src/tests/shadow_edges_tests/shadow_edges_tests.h \
 	src/tests/shadowing_tests/shadowing_tests.h \
 	src/tests/shapes_tests/shapes_tests.h \
+	src/tests/shaping_tests/shaping_tests.h \
 	src/tests/shards_tests/shards_tests.h \
 	src/tests/shared_pose_tests/shared_pose_tests.h \
 	src/tests/shared_space_tests/shared_space_tests.h \

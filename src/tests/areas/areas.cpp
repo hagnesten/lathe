@@ -442,6 +442,7 @@
 #include "tests/shadow_edges_tests/shadow_edges_tests.h"
 #include "tests/shadowing_tests/shadowing_tests.h"
 #include "tests/shapes_tests/shapes_tests.h"
+#include "tests/shaping_tests/shaping_tests.h"
 #include "tests/shards_tests/shards_tests.h"
 #include "tests/shared_pose_tests/shared_pose_tests.h"
 #include "tests/shared_space_tests/shared_space_tests.h"
@@ -1047,6 +1048,7 @@ void tests::areas_add ( suite& into ) {
 	shadow_edges_tests ( into );
 	shadowing_tests ( into );
 	shapes_tests ( into );
+	shaping_tests ( into );
 	shards_tests ( into );
 	shared_pose_tests ( into );
 	shared_space_tests ( into );

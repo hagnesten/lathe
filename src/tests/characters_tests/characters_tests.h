@@ -40,6 +40,8 @@ namespace tests {
 
 	void characters_change_case ( check& report );
 
+	void characters_take_the_form_their_neighbors_ask ( check& report );
+
 	void characters_come_apart_and_together ( check& report );
 
 	bool characters_same ( const stock::list < uint32_t >& made, const characters_case& one, int32_t field );

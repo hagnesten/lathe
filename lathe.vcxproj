@@ -1238,6 +1238,15 @@
     <ClCompile Include="src\fonts\text\layout\layout.cpp">
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\fonts\text\lines\lines.cpp">
+      <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\fonts\text\placing\placing.cpp">
+      <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\fonts\text\shaping\shaping.cpp">
+      <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\fonts\writing\builder\builder.cpp">
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
     </ClCompile>
@@ -4040,10 +4049,19 @@
     <ClCompile Include="src\stock\characters\kinds\kinds.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\linking\linking.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\links\links.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\stock\characters\mirrors\mirrors.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\characters\pairs\pairs.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\scripts\scripts.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\characters\siding\siding.cpp">
@@ -4083,190 +4101,190 @@
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\adler\adler.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\base64\base64.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\crc\crc.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\deflate\deflate.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\hashing\hashing.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\hex\hex.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\hmac\hmac.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\huffman\huffman.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\inflate\inflate.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\lz4\lz4.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\match\match.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\odds\odds.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\packing\packing.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\pressing\pressing.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\rans\rans.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\sha\sha.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\xxhash\xxhash.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\zstd\entropy\entropy.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\zstd\unpacking\unpacking.cpp">
-      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\containers\lookup\lookup.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\containers\sorting\sorting.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\essentials\check\check.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\csv\csv.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\der\der.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\ini\ini.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\json\json.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\lines\lines.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\scanning\scanning.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\xml\xml.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\exponential\exponential.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\fixed\fixed.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\half\half.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\hyperbolic\hyperbolic.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\inverse_trigonometry\inverse_trigonometry.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\matrices\matrices.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\polygons\polygons.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\positions\positions.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\quaternions\quaternions.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\rays\rays.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\roots\roots.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\scalar\scalar.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\tables\tables.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\transforms\transforms.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\trigonometry\trigonometry.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\vectors\vectors.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\memory\allocator\allocator.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\memory\arena\arena.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\memory\bytes\bytes.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\memory\remains\remains.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\big\big.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\modular\modular.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\parsing\parsing.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\printing\printing.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\random\random.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\reckoning\reckoning.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\tens\tens.cpp">
-      <lathe_part>src/stock/containers/lookup/lookup.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\strings\names\names.cpp">
-      <lathe_part>src/stock/strings/names/names.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\strings\paths\paths.cpp">
-      <lathe_part>src/stock/strings/names/names.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\strings\text\text.cpp">
-      <lathe_part>src/stock/strings/names/names.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\strings\utf\utf.cpp">
-      <lathe_part>src/stock/strings/names/names.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\strings\writer\writer.cpp">
-      <lathe_part>src/stock/strings/names/names.cpp</lathe_part>
+      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\threading\atomic\atomic.cpp">
-      <lathe_part>src/stock/strings/names/names.cpp</lathe_part>
+      <lathe_part>src/stock/threading/atomic/atomic.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\acting_tests\acting_tests.cpp">
       <lathe_part>src/tests/acting_tests/acting_tests.cpp</lathe_part>
@@ -5640,6 +5658,9 @@
       <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp">
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\tests\shaping_tests\shaping_tests.cpp">
       <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shards_tests\shards_tests.cpp">
@@ -7588,6 +7609,9 @@
     <ClInclude Include="src\fonts\raster\coverage\coverage.h" />
     <ClInclude Include="src\fonts\system\system.h" />
     <ClInclude Include="src\fonts\text\layout\layout.h" />
+    <ClInclude Include="src\fonts\text\lines\lines.h" />
+    <ClInclude Include="src\fonts\text\placing\placing.h" />
+    <ClInclude Include="src\fonts\text\shaping\shaping.h" />
     <ClInclude Include="src\fonts\writing\builder\builder.h" />
     <ClInclude Include="src\fonts\writing\trimming\trimming.h" />
     <ClInclude Include="src\gpu\backend\backend.h" />
@@ -8551,8 +8575,11 @@
     <ClInclude Include="src\stock\characters\composing\composing.h" />
     <ClInclude Include="src\stock\characters\joining\joining.h" />
     <ClInclude Include="src\stock\characters\kinds\kinds.h" />
+    <ClInclude Include="src\stock\characters\linking\linking.h" />
+    <ClInclude Include="src\stock\characters\links\links.h" />
     <ClInclude Include="src\stock\characters\mirrors\mirrors.h" />
     <ClInclude Include="src\stock\characters\pairs\pairs.h" />
+    <ClInclude Include="src\stock\characters\scripts\scripts.h" />
     <ClInclude Include="src\stock\characters\siding\siding.h" />
     <ClInclude Include="src\stock\characters\tables\tables.h" />
     <ClInclude Include="src\stock\characters\wrapping\wrapping.h" />
@@ -9099,6 +9126,7 @@
     <ClInclude Include="src\tests\shadow_edges_tests\shadow_edges_tests.h" />
     <ClInclude Include="src\tests\shadowing_tests\shadowing_tests.h" />
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h" />
+    <ClInclude Include="src\tests\shaping_tests\shaping_tests.h" />
     <ClInclude Include="src\tests\shards_tests\shards_tests.h" />
     <ClInclude Include="src\tests\shared_pose_tests\shared_pose_tests.h" />
     <ClInclude Include="src\tests\shared_space_tests\shared_space_tests.h" />

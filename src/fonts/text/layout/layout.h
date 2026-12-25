@@ -46,22 +46,7 @@ namespace fonts {
 
 	};
 
-	struct text_sides {
-
-		stock::list < uint32_t > codes;
-		stock::list < uint8_t > levels;
-		stock::list < uint8_t > bases;
-		stock::list < int32_t > sources;
-		stock::list < int32_t > starts;
-		bool needed = false;
-
-	};
-
 	void layout_codes ( const char* letters, int32_t amount, stock::list < uint32_t >& out );
-
-	void layout_sides ( const char* letters, int32_t amount, text_sides& out );
-
-	void layout_turn_line ( const face& font, text_sides& sides, int32_t line, float scale, text_layout& out );
 
 	float layout_caret ( const text_layout& of, int32_t at );
 

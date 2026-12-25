@@ -5,6 +5,7 @@
 #include "stock/characters/composing/composing.h"
 #include "stock/characters/joining/joining.h"
 #include "stock/characters/kinds/kinds.h"
+#include "stock/characters/linking/linking.h"
 #include "stock/characters/siding/siding.h"
 #include "stock/characters/wrapping/wrapping.h"
 #include "stock/strings/paths/paths.h"
@@ -271,6 +272,23 @@ void tests::characters_change_case ( check& report ) {
 
 }
 
+void tests::characters_take_the_form_their_neighbors_ask ( check& report ) {
+
+	const uint32_t word [ ] = { 0x0643, 0x062A, 0x0627, 0x0628 };
+	const uint32_t marked [ ] = { 0x0628, 0x064E, 0x0628 };
+	const uint32_t held [ ] = { 0x0628, 0x200D, ' ', 0x0628, 0x200C, 0x0628 };
+	stock::list < stock::letter_form > forms;
+
+	stock::linking_forms ( word, 4, forms );
+	report.expect ( forms [ 0 ] == stock::letter_form::FIRST && forms [ 1 ] == stock::letter_form::MIDDLE && forms [ 2 ] == stock::letter_form::LAST && forms [ 3 ] == stock::letter_form::ALONE, "a letter that joins only backward ends the joined part of a word" );
+	stock::linking_forms ( marked, 3, forms );
+	report.expect ( forms [ 0 ] == stock::letter_form::FIRST && forms [ 1 ] == stock::letter_form::NONE && forms [ 2 ] == stock::letter_form::LAST, "letters join through the marks between them" );
+	stock::linking_forms ( held, 6, forms );
+	report.expect ( forms [ 0 ] == stock::letter_form::FIRST && forms [ 3 ] == stock::letter_form::ALONE && forms [ 5 ] == stock::letter_form::ALONE, "a joiner asks for the joined form and a non-joiner keeps letters apart" );
+	report.expect ( stock::character_script_of ( 0x0628 ) == 0x61726162u && stock::character_script_of ( 'a' ) == 0x6C61746Eu && stock::character_script_of ( ' ' ) == 0u, "a letter knows its script, and a space has none" );
+
+}
+
 void tests::characters_come_apart_and_together ( check& report ) {
 
 	report.same ( stock::text_composed ( "e\xCC\x81" ), "\xC3\xA9", "a letter and an accent become one letter" );
@@ -456,6 +474,7 @@ void tests::characters_tests ( suite& into ) {
 	into.add ( "characters_wrap_where_a_line_may_end", characters_wrap_where_a_line_may_end );
 	into.add ( "characters_wrap_as_the_standard_says", characters_wrap_as_the_standard_says );
 	into.add ( "characters_change_case", characters_change_case );
+	into.add ( "characters_take_the_form_their_neighbors_ask", characters_take_the_form_their_neighbors_ask );
 	into.add ( "characters_come_apart_and_together", characters_come_apart_and_together );
 	into.add ( "characters_compose_as_the_standard_says", characters_compose_as_the_standard_says );
 	into.add ( "characters_run_both_ways", characters_run_both_ways );

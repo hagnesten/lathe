@@ -1384,6 +1384,15 @@
     <Filter Include="src\fonts\text\layout">
       <UniqueIdentifier>{3F7613F6-A5F8-9D11-FEA0-F2E4E5DFEE58}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fonts\text\lines">
+      <UniqueIdentifier>{6CDDE322-4892-B52C-F909-4E549B68038C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\text\placing">
+      <UniqueIdentifier>{FAFE3A28-7FD6-F769-B75F-ADDDA6053701}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\text\shaping">
+      <UniqueIdentifier>{547C495A-B94B-5338-5B31-CE4D7E991A7A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fonts\writing">
       <UniqueIdentifier>{6B7915C7-A262-44D2-49D3-68BD3C89ADA1}</UniqueIdentifier>
     </Filter>
@@ -4600,11 +4609,20 @@
     <Filter Include="src\stock\characters\kinds">
       <UniqueIdentifier>{0586D7F3-C5A6-7125-57B7-4ADE02C40B09}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\characters\linking">
+      <UniqueIdentifier>{B812C684-54E1-1A2E-B763-F9D62F3D2441}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\characters\links">
+      <UniqueIdentifier>{10AE5464-EA21-01EF-7D04-CAF008AAB7D0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\characters\mirrors">
       <UniqueIdentifier>{7B1AAA29-BF57-9E9D-B552-E8479D2436B8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\characters\pairs">
       <UniqueIdentifier>{D5BD7818-679B-D106-BB48-72A37B29D893}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\characters\scripts">
+      <UniqueIdentifier>{61CE864D-3E2E-2B7A-A9ED-06F3FBD6962E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\characters\siding">
       <UniqueIdentifier>{FE334E6F-68C7-D60A-48FC-C5BB34C1EF8B}</UniqueIdentifier>
@@ -6282,6 +6300,9 @@
     </Filter>
     <Filter Include="src\tests\shapes_tests">
       <UniqueIdentifier>{8F66695A-824D-91D8-FE27-38829E26D12C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\shaping_tests">
+      <UniqueIdentifier>{736A8BFA-7514-5EDD-972D-D3B9DCE45ACD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\shards_tests">
       <UniqueIdentifier>{978DF3E9-5CDF-67ED-494D-ADA1E8849BAB}</UniqueIdentifier>
@@ -9071,6 +9092,15 @@
     </ClCompile>
     <ClCompile Include="src\fonts\text\layout\layout.cpp">
       <Filter>src\fonts\text\layout</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\text\lines\lines.cpp">
+      <Filter>src\fonts\text\lines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\text\placing\placing.cpp">
+      <Filter>src\fonts\text\placing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\text\shaping\shaping.cpp">
+      <Filter>src\fonts\text\shaping</Filter>
     </ClCompile>
     <ClCompile Include="src\fonts\writing\builder\builder.cpp">
       <Filter>src\fonts\writing\builder</Filter>
@@ -11874,11 +11904,20 @@
     <ClCompile Include="src\stock\characters\kinds\kinds.cpp">
       <Filter>src\stock\characters\kinds</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\linking\linking.cpp">
+      <Filter>src\stock\characters\linking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\links\links.cpp">
+      <Filter>src\stock\characters\links</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\characters\mirrors\mirrors.cpp">
       <Filter>src\stock\characters\mirrors</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\characters\pairs\pairs.cpp">
       <Filter>src\stock\characters\pairs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\scripts\scripts.cpp">
+      <Filter>src\stock\characters\scripts</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\characters\siding\siding.cpp">
       <Filter>src\stock\characters\siding</Filter>
@@ -13475,6 +13514,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp">
       <Filter>src\tests\shapes_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shaping_tests\shaping_tests.cpp">
+      <Filter>src\tests\shaping_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\shards_tests\shards_tests.cpp">
       <Filter>src\tests\shards_tests</Filter>
@@ -16315,6 +16357,15 @@
     </ClInclude>
     <ClInclude Include="src\fonts\text\layout\layout.h">
       <Filter>src\fonts\text\layout</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\text\lines\lines.h">
+      <Filter>src\fonts\text\lines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\text\placing\placing.h">
+      <Filter>src\fonts\text\placing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\text\shaping\shaping.h">
+      <Filter>src\fonts\text\shaping</Filter>
     </ClInclude>
     <ClInclude Include="src\fonts\writing\builder\builder.h">
       <Filter>src\fonts\writing\builder</Filter>
@@ -19205,11 +19256,20 @@
     <ClInclude Include="src\stock\characters\kinds\kinds.h">
       <Filter>src\stock\characters\kinds</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\characters\linking\linking.h">
+      <Filter>src\stock\characters\linking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\links\links.h">
+      <Filter>src\stock\characters\links</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\characters\mirrors\mirrors.h">
       <Filter>src\stock\characters\mirrors</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\characters\pairs\pairs.h">
       <Filter>src\stock\characters\pairs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\scripts\scripts.h">
+      <Filter>src\stock\characters\scripts</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\characters\siding\siding.h">
       <Filter>src\stock\characters\siding</Filter>
@@ -20848,6 +20908,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h">
       <Filter>src\tests\shapes_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shaping_tests\shaping_tests.h">
+      <Filter>src\tests\shaping_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\shards_tests\shards_tests.h">
       <Filter>src\tests\shards_tests</Filter>
