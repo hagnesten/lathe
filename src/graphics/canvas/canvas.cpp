@@ -1785,7 +1785,7 @@ bool graphics::canvas_scene_traced ( canvas& paint, gpu::commands list, const sc
 	from.surfaces = &target.creases;
 	from.reach = mirror.rays_reach;
 	from.rough = mirror.rays_rough;
-	from.turn = gpu::frame_number ( paint.on );
+	from.turn = target.settled.known && target.settled.camera == view.camera ? target.settled.turn : 0;
 
 	return fine && meeting_draw ( paint.meeting, paint.meshes, paint.around, list, from, target.met ) && settling_draw ( paint.settling, list, from, target.met, view.camera, target.settled );
 

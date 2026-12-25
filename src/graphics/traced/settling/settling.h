@@ -39,6 +39,7 @@ namespace graphics {
 		int32_t now = 0;
 		bool known = false;
 		uint64_t camera = 0;
+		uint64_t turn = 0;
 		mirror_picture before;
 
 	};

@@ -376,6 +376,7 @@ bool graphics::settling_draw ( settling_drawer& drawer, gpu::commands list, cons
 
 	}
 
+	into.turn = view.turn + 1;
 	into.now = next;
 	into.known = fine;
 	into.camera = camera;
