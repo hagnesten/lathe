@@ -1518,6 +1518,7 @@ SOURCES = \
 	src/tests/containers_tests/containers_tests.cpp \
 	src/tests/content_tests/content_tests.cpp \
 	src/tests/contouring_tests/contouring_tests.cpp \
+	src/tests/contrasting_tests/contrasting_tests.cpp \
 	src/tests/conversion_tests/conversion_tests.cpp \
 	src/tests/convolver_tests/convolver_tests.cpp \
 	src/tests/cooking_tests/cooking_tests.cpp \
@@ -2084,6 +2085,7 @@ SOURCES = \
 	src/workshop/composing/composing.cpp \
 	src/workshop/configuring/configuring.cpp \
 	src/workshop/contouring/contouring.cpp \
+	src/workshop/contrasting/contrasting.cpp \
 	src/workshop/cutting/cutting.cpp \
 	src/workshop/declaring/declaring.cpp \
 	src/workshop/display/display.cpp \
@@ -3937,6 +3939,7 @@ HEADERS = \
 	src/tests/containers_tests/containers_tests.h \
 	src/tests/content_tests/content_tests.h \
 	src/tests/contouring_tests/contouring_tests.h \
+	src/tests/contrasting_tests/contrasting_tests.h \
 	src/tests/conversion_tests/conversion_tests.h \
 	src/tests/convolver_tests/convolver_tests.h \
 	src/tests/cooking_tests/cooking_tests.h \
@@ -4505,6 +4508,7 @@ HEADERS = \
 	src/workshop/composing/composing.h \
 	src/workshop/configuring/configuring.h \
 	src/workshop/contouring/contouring.h \
+	src/workshop/contrasting/contrasting.h \
 	src/workshop/cutting/cutting.h \
 	src/workshop/declaring/declaring.h \
 	src/workshop/display/display.h \

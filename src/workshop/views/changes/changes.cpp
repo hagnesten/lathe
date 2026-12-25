@@ -1,5 +1,6 @@
 #include "workshop/views/changes/changes.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/contrasting/contrasting.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
@@ -72,12 +73,17 @@ void workshop::views_changes ( shell& made ) {
 	gui::end ( ui );
 
 	if ( !state.picked.empty ( ) )
-		views_changes_diff ( made );
+		views_changes_diff ( made, wanted );
 
 	gui::end ( ui );
 
-	if ( !wanted.empty ( ) )
-		shell_act ( made, wanted.get ( ) );
+	if ( wanted.empty ( ) )
+		return;
+
+	shell_act ( made, wanted.get ( ) );
+
+	if ( wanted.starts ( "scene_compare" ) && made.shelving.version )
+		shell_act ( made, "view_show view=states" );
 
 }
 
@@ -320,7 +326,7 @@ void workshop::views_changes_list ( shell& made, bool staged, stock::text& wante
 
 }
 
-void workshop::views_changes_diff ( shell& made ) {
+void workshop::views_changes_diff ( shell& made, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	changes_state& state = made.changes;
@@ -328,7 +334,20 @@ void workshop::views_changes_diff ( shell& made ) {
 	int32_t list = 0;
 
 	heading.add ( state.picked ).add ( state.picked_staged ? "  (staged)" : "" );
-	gui::keep_start ( ui, gui::label ( ui, heading.get ( ), gui::tone::TEXT_DIM ) );
+
+	int32_t head = gui::row ( ui, "diff head", made.look.space );
+
+	gui::align ( ui, head, gui::node_align::CENTER );
+
+	int32_t name = gui::label ( ui, heading.get ( ), gui::tone::TEXT_DIM );
+
+	gui::keep_start ( ui, name );
+	gui::grow ( ui, name, 1.0f );
+
+	if ( contrasting_can ( state.picked ) && shell_button ( made, "Compare parts", "scene_compare" ) )
+		wanted = action_line ( "scene_compare" ).text ( "file", stock::path_join ( state.top, state.picked ) ).take ( );
+
+	gui::end ( ui );
 	list = gui::scroller ( ui, "diff lines", 0.0f, made.look.space_small );
 	gui::grow ( ui, list, 1.0f );
 	ui.nodes [ list ].fill = gui::tone::BACKGROUND;

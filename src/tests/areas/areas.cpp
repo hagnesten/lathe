@@ -73,6 +73,7 @@
 #include "tests/containers_tests/containers_tests.h"
 #include "tests/content_tests/content_tests.h"
 #include "tests/contouring_tests/contouring_tests.h"
+#include "tests/contrasting_tests/contrasting_tests.h"
 #include "tests/conversion_tests/conversion_tests.h"
 #include "tests/convolver_tests/convolver_tests.h"
 #include "tests/cooking_tests/cooking_tests.h"
@@ -663,6 +664,7 @@ void tests::areas_add ( suite& into ) {
 	containers_tests ( into );
 	content_tests ( into );
 	contouring_tests ( into );
+	contrasting_tests ( into );
 	conversion_tests ( into );
 	convolver_tests ( into );
 	cooking_tests ( into );

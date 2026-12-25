@@ -1,6 +1,7 @@
 #include "workshop/revisiting/revisiting.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/committing/committing.h"
+#include "workshop/contrasting/contrasting.h"
 #include "workshop/journal/journal.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -8,13 +9,13 @@
 void workshop::revisiting_register ( action_registry& registry ) {
 
 	const argument_row version = { .name = "version", .tip = "A commit, branch or tag; HEAD is the last commit", .fallback = REVISITING_NEWEST };
-	const argument_row file = { .name = "file", .tip = "A scene or pattern in the game's folder; empty is the open scene" };
+	const argument_row file = { .name = "file", .tip = "A scene, pattern, material graph or state machine in the game's folder; empty is the open scene" };
 	const action_row rows [ ] = {
 		{
 			.name = "scene_compare",
 			.title = "Compare with last commit",
 			.shape = gui::glyph::BRANCH,
-			.description = "Lists what differs between a scene or pattern in a Git commit and the same file now: entities added and removed, and each component changed with its lines then and now. For the open scene the list follows every change until stopped with state_compare.",
+			.description = "Lists what differs between a scene, pattern, material graph or state machine in a Git commit and the same file now: entities, nodes or states added and removed, and each part changed with its lines then and now. For the open scene the list follows every change until stopped with state_compare.",
 			.menu = "Git/Compare scene with last commit",
 			.keywords = "git scene pattern compare diff difference changes version commit",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
@@ -200,13 +201,26 @@ bool workshop::revisiting_compare ( action_context& at, const action_values& giv
 	stock::text file = revisiting_file ( at, given.get ( "file" ) );
 	stock::text letters;
 
-	if ( !shelving_ready ( at, out ) || !revisiting_read ( at, file, version, letters, out ) )
+	stock::list < compared_entity > base;
+
+	if ( !shelving_ready ( at, out ) )
+		return false;
+
+	if ( !contrasting_can ( file ) ) {
+
+		out.message = stock::text ( "only scenes, patterns, material graphs and state machines can be compared" );
+
+		return false;
+
+	}
+
+	if ( !revisiting_read ( at, file, version, letters, out ) || !contrasting_read ( file, letters.get ( ), letters.size ( ), base, out.message ) )
 		return false;
 
 	shelving_state& kept = *at.shelving;
 	bool open = file == stock::path_normalize ( at.doc->name );
 
-	comparing_split ( letters.get ( ), letters.size ( ), kept.version_base );
+	kept.version_base = stock::move ( base );
 	kept.compared = version;
 	kept.version = true;
 	kept.version_file = open ? stock::text ( ) : file;
@@ -217,8 +231,16 @@ bool workshop::revisiting_compare ( action_context& at, const action_values& giv
 	stock::writer lines;
 	int32_t count = kept.differences.count ( );
 
-	for ( const compared_difference& one : kept.differences )
-		lines.add ( comparing_change_name ( one.change ) ).add ( " @" ).natural ( one.id ).letter ( ' ' ).add ( one.type.empty ( ) ? "entity" : one.type.get ( ) ).add ( one.name.empty ( ) ? "" : " " ).add ( one.name ).letter ( '\n' );
+	for ( const compared_difference& one : kept.differences ) {
+
+		lines.add ( comparing_change_name ( one.change ) ).letter ( ' ' );
+
+		if ( contrasting_numbered ( file ) )
+			lines.letter ( '@' ).natural ( one.id ).letter ( ' ' );
+
+		lines.add ( one.type.empty ( ) ? contrasting_entities ( file ) ? "entity" : "all" : one.type.get ( ) ).add ( one.name.empty ( ) ? "" : " " ).add ( one.name ).letter ( '\n' );
+
+	}
 
 	out.value = stock::text ( lines.get ( ), lines.size ( ) );
 	out.message = stock::writer ( ).number ( count ).add ( count == 1 ? " difference between " : " differences between " ).add ( stock::path_name ( file ) ).add ( " in " ).add ( version ).add ( " and now" ).take ( );

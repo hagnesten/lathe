@@ -1,4 +1,5 @@
 #include "workshop/shelving/shelving.h"
+#include "workshop/contrasting/contrasting.h"
 #include "workshop/journal/journal.h"
 #include "world/scenes/scenes.h"
 #include "world/lines/lines.h"
@@ -133,9 +134,7 @@ bool workshop::shelving_now ( const action_context& at, stock::list < compared_e
 
 	}
 
-	comparing_split ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out );
-
-	return true;
+	return contrasting_read ( file, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out, why );
 
 }
 

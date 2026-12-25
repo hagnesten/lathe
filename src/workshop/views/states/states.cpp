@@ -1,4 +1,5 @@
 #include "workshop/views/states/states.h"
+#include "workshop/contrasting/contrasting.h"
 #include "workshop/naming/naming.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -279,7 +280,10 @@ void workshop::views_states_difference ( shell& made, const compared_difference&
 	stock::writer who;
 
 	key.add ( "difference " ).number ( index );
-	who.add ( one.name.empty ( ) ? "Entity" : one.name.get ( ) ).add ( " @" ).natural ( one.id );
+	who.add ( one.name.empty ( ) ? "Entity" : one.name.get ( ) );
+
+	if ( contrasting_entities ( made.shelving.version_file ) )
+		who.add ( " @" ).natural ( one.id );
 
 	gui::column ( ui, key.get ( ), made.look.space_small, made.look.space_small );
 
@@ -289,7 +293,7 @@ void workshop::views_states_difference ( shell& made, const compared_difference&
 
 	int32_t change = gui::label ( ui, comparing_change_name ( one.change ), one.change == compared_change::CHANGED ? gui::tone::TEXT_DIM : gui::tone::ACCENT );
 	int32_t name = gui::label ( ui, who.get ( ), gui::tone::TEXT );
-	int32_t type = gui::label ( ui, one.type.empty ( ) ? "Whole entity" : naming_label ( one.type.get ( ) ).get ( ), gui::tone::TEXT_DIM );
+	int32_t type = gui::label ( ui, one.type.empty ( ) ? contrasting_entities ( made.shelving.version_file ) ? "Whole entity" : "All of it" : naming_label ( one.type.get ( ) ).get ( ), gui::tone::TEXT_DIM );
 
 	ui.nodes [ change ].want_width = STATES_CHANGE_WIDTH;
 	ui.nodes [ name ].want_width = 1.0f;
