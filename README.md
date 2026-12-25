@@ -60,10 +60,10 @@ Lathe is still in development. It is usable today on both systems, but features 
 
 <p>
 <img src="docs/media/scene-stall.png" width="49%" alt="Editing a tea stall lit by candles">
-<img src="docs/media/errors.png" width="49%" alt="Writing game code">
+<img src="docs/media/show-code.png" width="49%" alt="Writing game code">
 </p>
 <p>
-<img src="docs/media/physics-view.png" width="49%" alt="Inspecting physics while the game runs">
+<img src="docs/media/show-physics.png" width="49%" alt="Inspecting a wall as a ball breaks through it">
 <img src="docs/media/profiler.png" width="49%" alt="Profiling a frame">
 </p>
 
