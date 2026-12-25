@@ -4,6 +4,8 @@
 #include "workshop/making/making.h"
 #include "workshop/measuring/measuring.h"
 #include "workshop/rigging/rigging.h"
+#include "image/transfer/transfer.h"
+#include "models/loading/loading.h"
 #include "os/files/files/files.h"
 #include "world/cells/cells.h"
 #include "world/events/events.h"
@@ -38,6 +40,22 @@ void workshop::hollowing_register ( action_registry& registry ) {
 				{ .name = "size", .tip = "Its width, height and depth, as \"x y z\" in meters", .fallback = "4 3 0.5" },
 				{ .name = "cell", .kind = argument_kind::NUMBER, .tip = "The width of a cell, in meters", .fallback = "0.1", .least = 0.005, .most = 100.0 },
 				{ .name = "kind", .tip = "What it is made of: concrete, brick, wood, earth, steel, or none to begin empty", .fallback = "concrete" },
+				{ .name = "moving", .kind = argument_kind::TRUTH, .tip = "Make it a body that falls and can be pushed", .fallback = "false" }
+			}
+		},
+		{
+			.name = "voxels_model",
+			.title = "Make voxel volume from model",
+			.description = "Makes a volume in the shape of a closed model, where the model would stand at the middle of the world. It is one step.",
+			.keywords = "voxel volume model mesh fill convert voxelize destruction",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+			.run = hollowing_model,
+			.arguments = {
+				{ .name = "path", .tip = "The model file, relative to the game's folder", .required = true },
+				{ .name = "cell", .kind = argument_kind::NUMBER, .tip = "The width of a cell, in meters", .fallback = "0.1", .least = 0.005, .most = 100.0 },
+				{ .name = "scale", .kind = argument_kind::NUMBER, .tip = "How many times larger than the file it is made", .fallback = "1", .least = 0.001, .most = 1000.0 },
+				{ .name = "kind", .tip = "The name or number of the kind it is made of; nearest gives each part the kind its material is named after, or else the one closest to its color", .fallback = "nearest" },
+				{ .name = "kinds", .tip = "The .cells file with the kinds, relative to the game's folder; empty uses the engine's", .fallback = "" },
 				{ .name = "moving", .kind = argument_kind::TRUTH, .tip = "Make it a body that falls and can be pushed", .fallback = "false" }
 			}
 		},
@@ -327,6 +345,227 @@ bool workshop::hollowing_add ( action_context& at, const action_values& given, a
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 	out.message = stock::text ( "cut it with voxels_carve, or shoot at it while the game plays" );
+
+	return true;
+
+}
+
+int32_t workshop::hollowing_nearest ( const sim::matter_kit& kit, const models::model_part& part ) {
+
+	int32_t found = sim::matter_find ( kit, part.material.get ( ) );
+	double least = 0.0;
+
+	if ( found > 0 )
+		return found;
+
+	for ( int32_t kind = 1; kind < kit.kinds.count ( ); kind++ ) {
+
+		double apart = 0.0;
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			double has = ( kit.kinds [ kind ].color >> ( 16 - i * 8 ) & 255u ) / 255.0;
+			double wants = image::linear_to_srgb ( stock::clamp ( static_cast < double > ( part.color [ i ] ), 0.0, 1.0 ) );
+
+			apart += ( has - wants ) * ( has - wants );
+
+		}
+
+		if ( found > 0 && apart >= least )
+			continue;
+
+		found = kind;
+		least = apart;
+
+	}
+
+	return stock::max ( found, 1 );
+
+}
+
+bool workshop::hollowing_shape ( const models::model& shape, const sim::matter_kit& kit, int32_t kind, float cell, float scale, hollow_shape& out, action_result& told ) {
+
+	stock::list < stock::vector3 > points;
+	stock::list < int32_t > corners;
+	stock::list < uint8_t > kinds;
+	stock::vector3 low;
+	stock::vector3 high;
+
+	for ( const models::model_vertex& one : shape.vertices )
+		points.push ( stock::vector3 { one.position [ 0 ], one.position [ 1 ], one.position [ 2 ] } * scale );
+
+	for ( const models::model_part& part : shape.parts ) {
+
+		uint8_t made = static_cast < uint8_t > ( kind > 0 ? kind : hollowing_nearest ( kit, part ) );
+
+		for ( int32_t i = 0; i + 2 < part.index_count; i += 3 ) {
+
+			for ( int32_t c = 0; c < 3; c++ )
+				corners.push ( static_cast < int32_t > ( shape.indices [ part.first_index + i + c ] ) );
+
+			kinds.push ( made );
+
+		}
+
+	}
+
+	if ( kinds.empty ( ) ) {
+
+		told.message = stock::text ( "the model has no triangles" );
+
+		return false;
+
+	}
+
+	low = points [ corners [ 0 ] ];
+	high = low;
+
+	for ( int32_t corner : corners ) {
+
+		low = stock::min ( low, points [ corner ] );
+		high = stock::max ( high, points [ corner ] );
+
+	}
+
+	const float sides [ 3 ] = { ( high.x - low.x ) / cell, ( high.y - low.y ) / cell, ( high.z - low.z ) / cell };
+	int32_t counts [ 3 ] = { };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		if ( !( sides [ i ] <= static_cast < float > ( CARVING_CELLS_MOST ) ) ) {
+
+			told.message = stock::writer ( ).add ( "a volume has at most " ).number ( CARVING_CELLS_MOST ).add ( " cells along a side; make the cells larger or the model smaller" ).take ( );
+
+			return false;
+
+		}
+
+		counts [ i ] = stock::clamp ( static_cast < int32_t > ( stock::ceil ( sides [ i ] - 0.001f ) ), 1, CARVING_CELLS_MOST );
+
+	}
+
+	sim::fill_model from;
+
+	out.cells = { counts [ 0 ], counts [ 1 ], counts [ 2 ] };
+	out.middle = ( low + high ) * 0.5f;
+	from.points = points.data ( );
+	from.corners = corners.data ( );
+	from.kinds = kinds.data ( );
+	from.faces = kinds.count ( );
+	from.low = out.middle - stock::vector3 { static_cast < float > ( counts [ 0 ] ), static_cast < float > ( counts [ 1 ] ), static_cast < float > ( counts [ 2 ] ) } * ( cell * 0.5f );
+	from.cell = cell;
+
+	if ( !sim::filling_build ( from, out.cells, out.bytes, out.open ) ) {
+
+		told.message = stock::text ( "the volume does not fit in memory; make the cells larger" );
+
+		return false;
+
+	}
+
+	if ( reinterpret_cast < const sim::chunk_head* > ( out.bytes.data ( ) )->solid > 0 )
+		return true;
+
+	told.message = stock::text ( out.open > 0 ? "the model is not closed, so it has no inside to fill" : "no cell has its middle inside the model; make the cells smaller" );
+
+	return false;
+
+}
+
+bool workshop::hollowing_model ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text root = browsing_root ( *at.game );
+	stock::text relative;
+	models::model shape;
+	stock::text why;
+	hollow_shape made;
+	sim::chunk_grid grid;
+	stock::list < uint8_t > runs;
+	uint32_t kind = 0;
+	double cell = rigging_number ( given, "cell", 0.1 );
+	const char* kinds = given.get ( "kinds" );
+	const play::carving_kit& kit = *play::carving_kit_find ( kinds );
+	bool fine = true;
+
+	if ( !making_relative ( root, stock::text ( given.get ( "path" ) ), relative ) ) {
+
+		out.message = stock::writer ( ).add ( "the model must be a file inside the game's folder, " ).add ( root ).take ( );
+
+		return false;
+
+	}
+
+	if ( !models::model_load ( stock::path_join ( root, relative ), shape, why ) ) {
+
+		out.message = stock::writer ( ).add ( "the model cannot be read: " ).add ( why ).take ( );
+
+		return false;
+
+	}
+
+	if ( !kit.problem.empty ( ) ) {
+
+		out.message = kit.problem;
+
+		return false;
+
+	}
+
+	if ( !stock::equal ( given.get ( "kind" ), "nearest" ) && !hollowing_kind ( kit, given.get ( "kind" ), kind, out ) )
+		return false;
+
+	if ( !hollowing_shape ( shape, kit.kit, static_cast < int32_t > ( kind ), static_cast < float > ( cell ), static_cast < float > ( rigging_number ( given, "scale", 1.0 ) ), made, out ) )
+		return false;
+
+	if ( !sim::chunks_open ( made.bytes.data ( ), made.bytes.count ( ), grid ) )
+		return false;
+
+	sim::chunks_write ( grid, runs );
+
+	stock::text hex = stock::hex_write ( runs.data ( ), runs.count ( ) );
+	uint64_t id = journal_create ( *at.doc );
+
+	auto set = [ & ] ( const char* field, const stock::writer& value ) {
+
+		fine = fine && journal_set ( *at.doc, id, field, value.get ( ) );
+
+	};
+
+	set ( "name.value", stock::writer ( ).add ( "\"Volume\"" ) );
+	set ( "position.value", stock::writer ( ).real ( made.middle.x ).letter ( ' ' ).real ( made.middle.y ).letter ( ' ' ).real ( made.middle.z ) );
+	set ( "collider_3d.shape", stock::writer ( ).add ( "0" ) );
+	set ( "voxels_3d.size", stock::writer ( ).real ( made.cells.x * cell ).letter ( ' ' ).real ( made.cells.y * cell ).letter ( ' ' ).real ( made.cells.z * cell ) );
+	set ( "voxels_3d.cell", stock::writer ( ).add ( given.get ( "cell" ) ) );
+	set ( "voxels_3d.kind", stock::writer ( ).add ( "0" ) );
+	set ( "voxels_3d.start", stock::writer ( ).letter ( '"' ).add ( hex.get ( ) ).letter ( '"' ) );
+
+	if ( kinds [ 0 ] )
+		set ( "voxels_3d.kinds", stock::writer ( ).add ( actions_quoted ( stock::text ( kinds ) ) ) );
+
+	if ( stock::equal ( given.get ( "moving" ), "true" ) ) {
+
+		play::carving_volume what;
+		int32_t counts [ CHUNKS_STORED ] = { };
+
+		if ( fine && play::carving_open ( *at.doc->in, journal_entity ( *at.doc, id ), what ) )
+			sim::chunks_tally ( what.grid, counts );
+
+		set ( "rigid_body_3d.mass", stock::writer ( ).real ( static_cast < double > ( stock::max ( play::carving_weight ( what, kit.kit, counts ), CARVING_LIGHTEST ) ) ) );
+
+	}
+
+	if ( !fine )
+		return false;
+
+	stock::writer said;
+
+	said.number ( grid.head->solid ).add ( " cells" );
+
+	if ( made.open > 0 )
+		said.add ( "; the model is not closed, so " ).number ( made.open ).add ( " rows through it stayed empty" );
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = said.take ( );
 
 	return true;
 

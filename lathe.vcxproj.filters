@@ -4144,6 +4144,9 @@
     <Filter Include="src\sim\voxels\covering">
       <UniqueIdentifier>{63698172-CB40-68FA-ACB9-C02DDC6CEF78}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sim\voxels\filling">
+      <UniqueIdentifier>{FC68ACC3-0FC3-D2C9-CAFF-38199CA538DE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sim\voxels\matter">
       <UniqueIdentifier>{46F3D206-8E3E-7261-7BF7-B063FFD8890C}</UniqueIdentifier>
     </Filter>
@@ -11232,6 +11235,9 @@
     <ClCompile Include="src\sim\voxels\covering\covering.cpp">
       <Filter>src\sim\voxels\covering</Filter>
     </ClCompile>
+    <ClCompile Include="src\sim\voxels\filling\filling.cpp">
+      <Filter>src\sim\voxels\filling</Filter>
+    </ClCompile>
     <ClCompile Include="src\sim\voxels\matter\matter.cpp">
       <Filter>src\sim\voxels\matter</Filter>
     </ClCompile>
@@ -18313,6 +18319,9 @@
     </ClInclude>
     <ClInclude Include="src\sim\voxels\covering\covering.h">
       <Filter>src\sim\voxels\covering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\voxels\filling\filling.h">
+      <Filter>src\sim\voxels\filling</Filter>
     </ClInclude>
     <ClInclude Include="src\sim\voxels\matter\matter.h">
       <Filter>src\sim\voxels\matter</Filter>

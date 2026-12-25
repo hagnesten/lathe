@@ -1,5 +1,7 @@
 #include "tests/voxels_tests/voxels_tests.h"
+#include "sim/voxels/filling/filling.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -95,6 +97,137 @@ void tests::voxels_keep_what_is_set ( check& report ) {
 	report.expect ( voxels_box ( bench, { 0, 0, 0 }, { 47, 31, 31 }, 0 ), "all is taken out" );
 	report.same ( bench.grid.head->solid, 0, "nothing is left" );
 	report.same ( sim::chunks_left ( bench.grid ), bench.grid.head->room, "and every chunk is free again" );
+
+}
+
+void tests::voxels_ball ( stock::vector3 middle, float radius, stock::list < stock::vector3 >& points, stock::list < int32_t >& corners ) {
+
+	const int32_t round = 24;
+	const int32_t rings = 12;
+
+	for ( int32_t ring = 0; ring <= rings; ring++ ) {
+
+		for ( int32_t i = 0; i < round; i++ ) {
+
+			float down = stock::pi_float * static_cast < float > ( ring ) / rings;
+			float turn = 2.0f * stock::pi_float * static_cast < float > ( i ) / round;
+			float wide = ring == 0 || ring == rings ? 0.0f : stock::sin ( down );
+
+			points.push ( middle + stock::vector3 { wide * stock::cos ( turn ), stock::cos ( down ), wide * stock::sin ( turn ) } * radius );
+
+		}
+
+	}
+
+	for ( int32_t ring = 0; ring < rings; ring++ ) {
+
+		for ( int32_t i = 0; i < round; i++ ) {
+
+			int32_t a = ring * round + i;
+			int32_t b = ring * round + ( i + 1 ) % round;
+			const int32_t made [ 6 ] = { a, b, a + round, b, b + round, a + round };
+
+			for ( int32_t corner : made )
+				corners.push ( corner );
+
+		}
+
+	}
+
+}
+
+void tests::voxels_take_the_shape_of_a_model ( check& report ) {
+
+	stock::list < stock::vector3 > points;
+	stock::list < int32_t > corners;
+	stock::list < uint8_t > kinds;
+	stock::list < uint8_t > whole;
+	sim::fill_model from;
+	sim::chunk_grid ball;
+	const sim::chunk_place cells = { 40, 37, 34 };
+	const stock::vector3 middle = { 19.7f, 18.2f, 17.1f };
+	int32_t open = -1;
+	int32_t wrong = 0;
+	int32_t inside = 0;
+
+	voxels_ball ( middle, 16.3f, points, corners );
+
+	for ( int32_t i = 0; i < corners.count ( ); i += 3 )
+		kinds.push ( points [ corners [ i ] ].x < middle.x ? 2 : 3 );
+
+	from.points = points.data ( );
+	from.corners = corners.data ( );
+	from.kinds = kinds.data ( );
+	from.faces = kinds.count ( );
+	from.cell = 1.0f;
+
+	if ( !report.expect ( sim::filling_build ( from, cells, whole, open ) && sim::chunks_open ( whole.data ( ), whole.count ( ), ball ), "a ball of triangles is filled" ) )
+		return;
+
+	for ( int32_t y = 0; y < cells.y; y++ ) {
+
+		for ( int32_t z = 0; z < cells.z; z++ ) {
+
+			for ( int32_t x = 0; x < cells.x; x++ ) {
+
+				stock::vector3 at = stock::vector3 { x + 0.5f, y + 0.5f, z + 0.5f };
+				float out = -1000.0f;
+
+				for ( int32_t i = 0; i < corners.count ( ); i += 3 ) {
+
+					stock::vector3 a = points [ corners [ i ] ];
+					stock::vector3 normal = stock::cross ( points [ corners [ i + 1 ] ] - a, points [ corners [ i + 2 ] ] - a );
+					float size = stock::length ( normal );
+
+					if ( size > 0.001f )
+						out = stock::max ( out, stock::abs ( stock::dot ( a - middle, normal ) ) == 0.0f ? out : stock::dot ( at - a, normal ) / size * ( stock::dot ( a - middle, normal ) > 0.0f ? 1.0f : -1.0f ) );
+
+				}
+
+				uint32_t kind = sim::chunks_kind ( ball, x, y, z );
+
+				if ( stock::abs ( out ) > 0.001f && ( out < 0.0f ) != ( kind != 0 ) )
+					wrong++;
+
+				if ( kind != 0 )
+					inside++;
+
+			}
+
+		}
+
+	}
+
+	report.same ( open, 0, "every row through it is closed" );
+	report.same ( wrong, 0, "and exactly the cells with their middle inside are filled" );
+	report.same ( ball.head->solid, inside, "as the head counts them" );
+	report.expect ( sim::chunks_kind ( ball, 6, 18, 17 ) == 2 && sim::chunks_kind ( ball, 33, 18, 17 ) == 3, "each cell takes the kind of the nearest side" );
+
+	stock::list < uint8_t > torn;
+	sim::chunk_grid hole;
+	int32_t leaks = 0;
+
+	from.faces -= 100;
+	report.expect ( sim::filling_build ( from, cells, torn, open ) && sim::chunks_open ( torn.data ( ), torn.count ( ), hole ) && open > 0, "a ball with a hole has open rows" );
+
+	for ( int32_t y = 0; y < cells.y; y++ )
+		for ( int32_t z = 0; z < cells.z; z++ )
+			for ( int32_t x = 0; x < cells.x; x++ )
+				if ( sim::chunks_kind ( hole, x, y, z ) != 0 && sim::chunks_kind ( ball, x, y, z ) == 0 )
+					leaks++;
+
+	report.expect ( leaks == 0 && hole.head->solid > 0 && hole.head->solid < ball.head->solid, "which stay empty instead of running out of it" );
+
+	const stock::vector3 box [ 8 ] = { { 0.0f, 0.0f, 0.0f }, { 20.0f, 0.0f, 0.0f }, { 20.0f, 20.0f, 0.0f }, { 0.0f, 20.0f, 0.0f }, { 0.0f, 0.0f, 20.0f }, { 20.0f, 0.0f, 20.0f }, { 20.0f, 20.0f, 20.0f }, { 0.0f, 20.0f, 20.0f } };
+	const int32_t sides [ 36 ] = { 0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 3, 6, 2, 3, 7, 6, 0, 4, 7, 0, 7, 3, 1, 2, 6, 1, 6, 5 };
+	const uint8_t one [ 12 ] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+
+	from.points = box;
+	from.corners = sides;
+	from.kinds = one;
+	from.faces = 12;
+	report.expect ( sim::filling_build ( from, { 20, 20, 20 }, torn, open ) && sim::chunks_open ( torn.data ( ), torn.count ( ), hole ), "a box is filled" );
+	report.expect ( open == 0 && hole.head->solid == 8000, "with every cell, also those behind the line where two triangles of a side meet" );
 
 }
 
@@ -712,6 +845,7 @@ void tests::voxels_tests ( suite& into ) {
 	into.add ( "voxels_are_skinned_without_gaps", voxels_are_skinned_without_gaps );
 	into.add ( "voxels_let_a_ball_roll_smoothly", voxels_let_a_ball_roll_smoothly );
 	into.add ( "voxels_read_their_kinds", voxels_read_their_kinds );
+	into.add ( "voxels_take_the_shape_of_a_model", voxels_take_the_shape_of_a_model );
 	into.add ( "voxels_end_in_fixed_bits", voxels_end_in_fixed_bits );
 
 }

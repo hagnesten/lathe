@@ -1,5 +1,10 @@
 #include "tests/carving_tests/carving_tests.h"
 #include "tests/breaking_tests/breaking_tests.h"
+#include "tests/build_tests/build_tests.h"
+#include "tests/content_tests/content_tests.h"
+#include "os/files/folders/folders.h"
+#include "workshop/project/project.h"
+#include "stock/strings/paths/paths.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/surfaces_tests/surfaces_tests.h"
 #include "jobs/pool/pool.h"
@@ -511,6 +516,59 @@ void tests::carving_draws_every_kind ( check& report ) {
 
 }
 
+void tests::carving_is_made_from_a_model ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::project opened;
+	stock::text root;
+	stock::text file;
+	stock::text why;
+
+	if ( !report.expect ( content_bench ( root, file ) && workshop::project_open ( file, opened, why ), why.get ( ) ) )
+		return;
+
+	stock::text art = stock::path_join ( root, "Bench/art" );
+	const char* points = "v 0 0 0\nv 2 0 0\nv 2 1 0\nv 0 1 0\nv 0 0 1\nv 2 0 1\nv 2 1 1\nv 0 1 1\n";
+	const char* sides = "f 1 4 3 2\nf 5 6 7 8\nf 1 2 6 5\nf 4 8 7 3\nf 1 5 8 4\nf 2 3 7 6\n";
+
+	build_write ( art, "crate.obj", stock::writer ( ).add ( "mtllib crate.mtl\n" ).add ( points ).add ( "usemtl plank\n" ).add ( sides ).get ( ) );
+	build_write ( art, "crate.mtl", "newmtl plank\nKd 0.35 0.2 0.08\n" );
+	build_write ( art, "open.obj", stock::writer ( ).add ( points ).add ( "f 5 6 7 8\n" ).get ( ) );
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.game = &opened;
+
+	int32_t steps = bench.doc.at;
+	workshop::action_result made = workshop::actions_command ( registry, at, "voxels_model path=\"art/crate.obj\" cell=0.1 moving=true" );
+
+	if ( report.expect ( made.fine, made.message.get ( ) ) ) {
+
+		world::entity one = world::scenes_find ( bench.game, workshop::actions_id ( made.value.get ( ) ) );
+		play::carving_volume what;
+
+		report.same ( bench.doc.at, steps + 1, "a volume is made from a model in one step" );
+		report.expect ( play::carving_open ( bench.game, one, what ) && what.cells.x == 20 && what.cells.y == 10 && what.cells.z == 10, "as many cells as it is large" );
+		report.expect ( what.grid.head->solid == 2000 && sim::chunks_kind ( what.grid, 5, 5, 5 ) == 3, "full of wood, the kind nearest to its color" );
+		report.close ( what.placed.position.x, 1.0, 0.0001, "and it stands where the model would" );
+
+	}
+
+	made = workshop::actions_command ( registry, at, "voxels_model path=\"art/crate.obj\" cell=0.1 scale=2 kind=steel" );
+	report.expect ( made.fine && carving_cells ( bench.game, world::scenes_find ( bench.game, workshop::actions_id ( made.value.get ( ) ) ) ) == 16000, "twice as large it has eight times the cells" );
+
+	const char* wrong [ 5 ] = { "path=\"art/open.obj\"", "path=\"art/none.obj\"", "path=\"art/hero.png\"", "path=\"art/crate.obj\" kind=cheese", "path=\"art/crate.obj\" cell=0.005 scale=100" };
+
+	for ( const char* one : wrong )
+		report.expect ( !workshop::actions_command ( registry, at, stock::writer ( ).add ( "voxels_model " ).add ( one ).get ( ) ).fine, one );
+
+	os::folder_remove_tree ( root );
+	play::carving_close ( );
+
+}
+
 void tests::carving_lists_an_emptied_chunk ( check& report ) {
 
 	carving_bench bench;
@@ -641,6 +699,7 @@ void tests::carving_tests ( suite& into ) {
 	into.add ( "carving_gives_the_same_bits_however_it_runs", carving_gives_the_same_bits_however_it_runs );
 	into.add ( "carving_is_made_by_actions", carving_is_made_by_actions );
 	into.add ( "carving_draws_every_kind", carving_draws_every_kind );
+	into.add ( "carving_is_made_from_a_model", carving_is_made_from_a_model );
 	into.add ( "carving_lists_an_emptied_chunk", carving_lists_an_emptied_chunk );
 	into.add ( "carving_never_gives_a_stamp_twice", carving_never_gives_a_stamp_twice );
 	into.add ( "carving_packs_its_kinds_for_the_card", carving_packs_its_kinds_for_the_card );

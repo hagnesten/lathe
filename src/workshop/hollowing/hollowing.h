@@ -2,12 +2,23 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "models/model/model.h"
+#include "sim/voxels/filling/filling.h"
 #include "play/carving/carving.h"
 #include "workshop/actions/actions.h"
 
 #define HOLLOWING_FORMS 3
 
 namespace workshop {
+
+	struct hollow_shape {
+
+		stock::list < uint8_t > bytes;
+		sim::chunk_place cells;
+		stock::vector3 middle;
+		int32_t open = 0;
+
+	};
 
 	extern const char* const hollowing_forms [ HOLLOWING_FORMS ];
 
@@ -24,6 +35,12 @@ namespace workshop {
 	bool hollowing_change ( action_context& at, const action_values& given, bool fills, action_result& out );
 
 	bool hollowing_add ( action_context& at, const action_values& given, action_result& out );
+
+	int32_t hollowing_nearest ( const sim::matter_kit& kit, const models::model_part& part );
+
+	bool hollowing_shape ( const models::model& shape, const sim::matter_kit& kit, int32_t kind, float cell, float scale, hollow_shape& out, action_result& told );
+
+	bool hollowing_model ( action_context& at, const action_values& given, action_result& out );
 
 	bool hollowing_carve ( action_context& at, const action_values& given, action_result& out );
 

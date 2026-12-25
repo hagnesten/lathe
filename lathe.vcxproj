@@ -1235,6 +1235,7 @@
     <ClCompile Include="src\sim\voxels\carving\carving.cpp" />
     <ClCompile Include="src\sim\voxels\chunks\chunks.cpp" />
     <ClCompile Include="src\sim\voxels\covering\covering.cpp" />
+    <ClCompile Include="src\sim\voxels\filling\filling.cpp" />
     <ClCompile Include="src\sim\voxels\matter\matter.cpp" />
     <ClCompile Include="src\sim\voxels\parting\parting.cpp" />
     <ClCompile Include="src\sim\voxels\seeking\seeking.cpp" />
@@ -3597,6 +3598,7 @@
     <ClInclude Include="src\sim\voxels\carving\carving.h" />
     <ClInclude Include="src\sim\voxels\chunks\chunks.h" />
     <ClInclude Include="src\sim\voxels\covering\covering.h" />
+    <ClInclude Include="src\sim\voxels\filling\filling.h" />
     <ClInclude Include="src\sim\voxels\matter\matter.h" />
     <ClInclude Include="src\sim\voxels\parting\parting.h" />
     <ClInclude Include="src\sim\voxels\seeking\seeking.h" />

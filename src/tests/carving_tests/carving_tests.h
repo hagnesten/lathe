@@ -62,6 +62,8 @@ namespace tests {
 
 	void carving_draws_every_kind ( check& report );
 
+	void carving_is_made_from_a_model ( check& report );
+
 	void carving_lists_an_emptied_chunk ( check& report );
 
 	void carving_never_gives_a_stamp_twice ( check& report );

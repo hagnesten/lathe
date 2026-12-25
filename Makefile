@@ -1268,6 +1268,7 @@ SOURCES = \
 	src/sim/voxels/carving/carving.cpp \
 	src/sim/voxels/chunks/chunks.cpp \
 	src/sim/voxels/covering/covering.cpp \
+	src/sim/voxels/filling/filling.cpp \
 	src/sim/voxels/matter/matter.cpp \
 	src/sim/voxels/parting/parting.cpp \
 	src/sim/voxels/seeking/seeking.cpp \
@@ -3644,6 +3645,7 @@ HEADERS = \
 	src/sim/voxels/carving/carving.h \
 	src/sim/voxels/chunks/chunks.h \
 	src/sim/voxels/covering/covering.h \
+	src/sim/voxels/filling/filling.h \
 	src/sim/voxels/matter/matter.h \
 	src/sim/voxels/parting/parting.h \
 	src/sim/voxels/seeking/seeking.h \

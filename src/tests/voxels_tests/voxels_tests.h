@@ -52,6 +52,10 @@ namespace tests {
 
 	void voxels_read_their_kinds ( check& report );
 
+	void voxels_ball ( stock::vector3 middle, float radius, stock::list < stock::vector3 >& points, stock::list < int32_t >& corners );
+
+	void voxels_take_the_shape_of_a_model ( check& report );
+
 	void voxels_end_in_fixed_bits ( check& report );
 
 	void voxels_tests ( suite& into );
