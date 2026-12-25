@@ -54,7 +54,7 @@ const char* workshop::livery_name ( int32_t at ) {
 
 const char* workshop::livery_title ( int32_t at ) {
 
-	const char* titles [ LIVERY_TONES ] = { "Accent", "Text on accent", "Background", "Panels", "Raised parts", "Borders", "Text", "Dim text", "Controls", "Controls under the pointer", "Pressed controls", "Warnings", "Errors" };
+	const char* titles [ LIVERY_TONES ] = { "Accent", "Text on accent", "Background", "Panels", "Raised parts", "Borders", "Text", "Dim text", "Controls", "Hovered controls", "Pressed controls", "Warnings", "Errors" };
 
 	return titles [ stock::clamp ( at, 0, LIVERY_TONES - 1 ) ];
 
