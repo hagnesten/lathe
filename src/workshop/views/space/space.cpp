@@ -758,6 +758,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		world::entity chosen = made.selected ? world::scenes_find ( *in, made.selected ) : world::entity ( );
 		bool solid = false;
 		bool fitting = false;
+	bool outlined = false;
 		chopping_edit parts;
 		bool chopping = views_chopping_scene ( made, *in, parts );
 		hiding_state hiding = made.hiding;
@@ -812,9 +813,12 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		} else if ( chosen.valid ( ) ) {
 
 			stepping_edit stepped;
+			int32_t before = view.over_lines.count ( );
 
 			if ( !views_hollowing_scene ( made, *in ) )
 				views_space_collider ( *in, chosen, eye, view.over_lines );
+
+			outlined = view.over_lines.count ( ) > before;
 
 			if ( views_stepping_scene ( made, *in, stepped ) )
 				views_stepping_draw ( made, *in, stepped, eye, view.over_lines );
@@ -835,7 +839,8 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 			world::placed_transform placed = play::drawing_place ( *in, chosen );
 
-			views_space_box ( views_space_body ( *in, chosen ), solid ? 0.0f : SPACE_GIZMO * 2.0f, eye, accent, view.lines );
+			if ( solid || !outlined )
+				views_space_box ( views_space_body ( *in, chosen ), solid ? 0.0f : SPACE_GIZMO * 2.0f, eye, accent, view.lines );
 
 			views_hollowing_draw ( made, *in, eye, accent, view.over_lines );
 
@@ -1145,6 +1150,36 @@ void workshop::views_space_focus ( shell& made, const world::world& in ) {
 
 		reach = stock::length ( stock::vector3 { around.size.x, around.size.y, around.size.z } * held.scale );
 		placed.position = stock::offset ( held.position, stock::rotate ( held.rotation, stock::vector3 { around.center.x, around.center.y, around.center.z } * held.scale ) );
+
+	}
+
+	lathe::walker who;
+
+	if ( world::cells_read ( in, chosen, in.types.walker, who ) ) {
+
+		float tall = who.crouched ? who.crouch_height : who.height;
+
+		reach = stock::max ( tall, who.radius * 2.0f );
+		placed.position = stock::offset ( placed.position, stock::rotate ( placed.rotation, stock::vector3 { 0.0f, tall * 0.5f, 0.0f } ) );
+
+	}
+
+	stock::list < stock::vector3d > rope;
+
+	if ( play::rope_looks_lines ( in, chosen, false, rope ) && !rope.empty ( ) ) {
+
+		stock::vector3d least = rope [ 0 ];
+		stock::vector3d most = rope [ 0 ];
+
+		for ( const stock::vector3d& spot : rope ) {
+
+			least = { stock::min ( least.x, spot.x ), stock::min ( least.y, spot.y ), stock::min ( least.z, spot.z ) };
+			most = { stock::max ( most.x, spot.x ), stock::max ( most.y, spot.y ), stock::max ( most.z, spot.z ) };
+
+		}
+
+		reach = static_cast < float > ( stock::max ( stock::max ( most.x - least.x, most.y - least.y ), stock::max ( most.z - least.z, 0.1 ) ) );
+		placed.position = { ( least.x + most.x ) * 0.5, ( least.y + most.y ) * 0.5, ( least.z + most.z ) * 0.5 };
 
 	}
 

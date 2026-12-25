@@ -998,6 +998,40 @@ void tests::space_view_flies_and_frames ( check& report ) {
 
 }
 
+void tests::space_frames_walkers_and_ropes_whole ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+
+	const char* lines [ 2 ] = { "walker_add", "rope_add" };
+	const char* told [ 2 ] = { "the view turns about a walker's middle, not its feet", "and about the middle of a rope, not its upper end" };
+	const double middles [ 2 ] = { 0.9, -1.0 };
+	uint64_t ids [ 2 ] = { };
+
+	for ( int32_t i = 0; i < 2; i++ )
+		ids [ i ] = workshop::actions_id ( workshop::actions_command ( bench.registry, bench.at, lines [ i ] ).value.get ( ) );
+
+	shell_bench_open ( bench );
+	made.scene.space = true;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		made.selected = ids [ i ];
+		made.chosen.clear ( );
+		made.chosen.push ( ids [ i ] );
+
+		double base = ids [ i ] ? play::drawing_place ( bench.game, world::scenes_find ( bench.game, ids [ i ] ) ).position.y : 0.0;
+
+		workshop::views_space_focus ( made, bench.game );
+		report.close ( made.scene.orbit.pivot [ 1 ], base + middles [ i ], 0.05, told [ i ] );
+
+	}
+
+}
+
 void tests::space_inspector_names_light_kinds ( check& report ) {
 
 	shell_bench bench;
@@ -1056,6 +1090,7 @@ void tests::space_tests ( suite& into ) {
 	into.add ( "space_makes_3d_objects", space_makes_3d_objects );
 	into.add ( "space_opens_code_in_visual_studio", space_opens_code_in_visual_studio );
 	into.add ( "space_view_flies_and_frames", space_view_flies_and_frames );
+	into.add ( "space_frames_walkers_and_ropes_whole", space_frames_walkers_and_ropes_whole );
 	into.add ( "space_view_orbits_picks_and_moves", space_view_orbits_picks_and_moves );
 
 }
