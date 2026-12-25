@@ -1,6 +1,7 @@
 #include "fonts/text/lines/lines.h"
 #include "fonts/text/placing/placing.h"
 #include "fonts/text/shaping/shaping.h"
+#include "fonts/text/spares/spares.h"
 #include "stock/characters/kinds/kinds.h"
 #include "stock/characters/linking/linking.h"
 #include "stock/characters/siding/siding.h"
@@ -44,6 +45,25 @@ void fonts::lines_read ( const char* letters, int32_t amount, text_lines& out ) 
 
 }
 
+void fonts::lines_pick_fonts ( text_lines& of ) {
+
+	for ( int32_t i = 0; i < of.codes.count ( ); i++ ) {
+
+		uint32_t code = of.codes [ i ];
+		stock::character_kind kind = stock::character_kind_of ( code );
+		bool mark = kind == stock::character_kind::MARK || kind == stock::character_kind::ENCLOSING_MARK;
+		int32_t before = i > 0 ? of.spares [ i - 1 ] : 0;
+		bool follows = i > 0 && ( kind == stock::character_kind::FORMAT || ( mark && face_glyph ( spares_face ( *of.font, before ), code ) != 0 ) );
+
+		if ( follows )
+			of.spares.push ( before );
+		else
+			of.spares.push ( face_glyph ( *of.font, code ) == 0 ? spares_find ( *of.font, code ) : 0 );
+
+	}
+
+}
+
 uint32_t fonts::lines_script ( const text_lines& of, int32_t from, int32_t to ) {
 
 	for ( int32_t i = from; i < to; i++ ) {
@@ -67,7 +87,7 @@ int32_t fonts::lines_run_end ( const text_lines& of, int32_t from, int32_t to, u
 
 		uint32_t here = stock::character_script_of ( of.codes [ end ] );
 
-		if ( of.levels [ end ] != of.levels [ from ] || ( here && here != script ) )
+		if ( of.levels [ end ] != of.levels [ from ] || of.spares [ end ] != of.spares [ from ] || ( here && here != script ) )
 			break;
 
 		end++;
@@ -80,6 +100,8 @@ int32_t fonts::lines_run_end ( const text_lines& of, int32_t from, int32_t to, u
 
 void fonts::lines_shape ( text_lines& of, int32_t from, int32_t to, uint32_t script ) {
 
+	const face& font = spares_face ( *of.font, of.spares [ from ] );
+	float scale = of.size / static_cast < float > ( font.units_per_em );
 	bool turned = of.levels [ from ] % 2 == 1;
 	int32_t first = of.pieces.count ( );
 	stock::list < uint32_t > codes;
@@ -90,7 +112,7 @@ void fonts::lines_shape ( text_lines& of, int32_t from, int32_t to, uint32_t scr
 	for ( int32_t i = from; i < to; i++ )
 		codes.push ( turned ? stock::siding_mirrored ( of.codes [ i ] ) : of.codes [ i ] );
 
-	shaping_glyphs ( *of.font, codes.data ( ), codes.count ( ), script, shaped );
+	shaping_glyphs ( font, codes.data ( ), codes.count ( ), script, shaped );
 	placing_glyphs ( shaped, script, turned, placed );
 
 	for ( int32_t i = 0; i < shaped.glyphs.count ( ); i++ ) {
@@ -99,7 +121,7 @@ void fonts::lines_shape ( text_lines& of, int32_t from, int32_t to, uint32_t scr
 		const glyph_place& place = placed.places [ i ];
 		stock::character_kind kind = stock::character_kind_of ( codes [ one.source ] );
 		bool hidden = kind == stock::character_kind::FORMAT || kind == stock::character_kind::CONTROL;
-		bool mark = shaping_glyph_class ( *of.font, one.glyph ) == glyph_class::MARK || kind == stock::character_kind::MARK || kind == stock::character_kind::ENCLOSING_MARK;
+		bool mark = shaping_glyph_class ( font, one.glyph ) == glyph_class::MARK || kind == stock::character_kind::MARK || kind == stock::character_kind::ENCLOSING_MARK;
 
 		made_at.push ( hidden ? -1 : of.pieces.count ( ) );
 
@@ -111,9 +133,10 @@ void fonts::lines_shape ( text_lines& of, int32_t from, int32_t to, uint32_t scr
 		made.glyph = one.glyph;
 		made.code = from + one.source;
 		made.held_by = place.held_by >= 0 ? made_at [ place.held_by ] : -1;
-		made.x = static_cast < float > ( place.x ) * of.scale;
-		made.y = static_cast < float > ( place.y ) * of.scale;
-		made.advance = mark ? 0.0f : static_cast < float > ( face_glyph_metrics ( *of.font, one.glyph ).advance + place.advance ) * of.scale;
+		made.spare = of.spares [ from ];
+		made.x = static_cast < float > ( place.x ) * scale;
+		made.y = static_cast < float > ( place.y ) * scale;
+		made.advance = mark ? 0.0f : static_cast < float > ( face_glyph_metrics ( font, one.glyph ).advance + place.advance ) * scale;
 
 		if ( made.held_by < first )
 			made.held_by = -1;
@@ -226,6 +249,7 @@ void fonts::lines_place ( text_lines& of, const text_line& line, float baseline,
 		made.y = baseline - one.y;
 		made.advance = one.advance;
 		made.cluster = of.offsets [ one.code ];
+		made.spare = one.spare;
 		made.turned = trailing ? line.base == 1 : of.levels [ one.code ] % 2 == 1;
 
 		if ( trailing ) {
@@ -248,8 +272,9 @@ void fonts::lines_layout ( const face& font, const char* letters, int32_t amount
 	int32_t from = 0;
 
 	of.font = &font;
-	of.scale = style.size / static_cast < float > ( font.units_per_em );
+	of.size = style.size;
 	lines_read ( letters, amount, of );
+	lines_pick_fonts ( of );
 
 	while ( from <= of.codes.count ( ) ) {
 

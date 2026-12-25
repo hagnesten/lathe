@@ -65,6 +65,7 @@
 #include "workshop/views/content/content.h"
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/motion/motion.h"
+#include "fonts/text/spares/spares.h"
 #include "os/window/appearance/appearance.h"
 #include "gui/audit/audit.h"
 #include "os/window/cursors/cursors.h"
@@ -91,7 +92,8 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	fonts::face pixel;
 	fonts::face icons;
 	fonts::face code_face;
-	workshop::shell* made = stock::create < workshop::shell > ( stock::memory_tag::EDITOR );
+	fonts::spare_fonts spares;
+	workshop::shell* made =stock::create < workshop::shell > ( stock::memory_tag::EDITOR );
 	const char* scene = option_value ( arguments, "--scene" );
 	const char* record = option_value ( arguments, "--record" );
 	const char* shot = record ? record : option_value ( arguments, "--shot" );
@@ -135,6 +137,8 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	made->icons = fonts::system_icons ( icon_bytes, icons ) ? &icons : nullptr;
 	made->code_font = fonts::system_code ( code_bytes, code_face ) ? &code_face : nullptr;
 	made->game_font = &pixel;
+	font.spares = &spares;
+	code_face.spares = &spares;
 
 	bool start = option_given ( arguments, "--start" ) || ( !shot && !scene && !option_value ( arguments, "--project" ) && !option_value ( arguments, "--module" ) );
 

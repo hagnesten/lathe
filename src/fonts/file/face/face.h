@@ -21,6 +21,8 @@
 
 namespace fonts {
 
+	struct spare_fonts;
+
 	struct glyph_metrics {
 
 		int32_t advance = 0;
@@ -53,6 +55,7 @@ namespace fonts {
 		cmap_table map;
 		cff_font charstrings;
 		glyf_source glyphs;
+		spare_fonts* spares = nullptr;
 		int32_t units_per_em = 0;
 		int32_t glyph_count = 0;
 		int32_t horizontal_count = 0;

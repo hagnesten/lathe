@@ -438,6 +438,7 @@ SOURCES = \
 	src/fonts/text/lines/lines.cpp \
 	src/fonts/text/placing/placing.cpp \
 	src/fonts/text/shaping/shaping.cpp \
+	src/fonts/text/spares/spares.cpp \
 	src/fonts/writing/builder/builder.cpp \
 	src/fonts/writing/trimming/trimming.cpp \
 	src/gpu/blocks/blocks.cpp \
@@ -1974,6 +1975,7 @@ SOURCES = \
 	src/tests/sound_tests/sound_tests.cpp \
 	src/tests/sound_tools/sound_tools.cpp \
 	src/tests/space_tests/space_tests.cpp \
+	src/tests/spares_tests/spares_tests.cpp \
 	src/tests/spatial_tests/spatial_tests.cpp \
 	src/tests/spawn_tests/spawn_tests.cpp \
 	src/tests/specializing_tests/specializing_tests.cpp \
@@ -2889,6 +2891,7 @@ HEADERS = \
 	src/fonts/text/lines/lines.h \
 	src/fonts/text/placing/placing.h \
 	src/fonts/text/shaping/shaping.h \
+	src/fonts/text/spares/spares.h \
 	src/fonts/writing/builder/builder.h \
 	src/fonts/writing/trimming/trimming.h \
 	src/gpu/backend/backend.h \
@@ -4454,6 +4457,7 @@ HEADERS = \
 	src/tests/sound_tests/sound_tests.h \
 	src/tests/sound_tools/sound_tools.h \
 	src/tests/space_tests/space_tests.h \
+	src/tests/spares_tests/spares_tests.h \
 	src/tests/spatial_tests/spatial_tests.h \
 	src/tests/spawn_tests/spawn_tests.h \
 	src/tests/specializing_tests/specializing_tests.h \

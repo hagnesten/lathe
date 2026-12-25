@@ -16,6 +16,7 @@ namespace fonts {
 		float y = 0.0f;
 		float advance = 0.0f;
 		int32_t cluster = 0;
+		int32_t spare = 0;
 		bool turned = false;
 
 	};

@@ -1393,6 +1393,9 @@
     <Filter Include="src\fonts\text\shaping">
       <UniqueIdentifier>{547C495A-B94B-5338-5B31-CE4D7E991A7A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fonts\text\spares">
+      <UniqueIdentifier>{5ED5A936-31CF-2804-8FC7-ACB41CADA08E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fonts\writing">
       <UniqueIdentifier>{6B7915C7-A262-44D2-49D3-68BD3C89ADA1}</UniqueIdentifier>
     </Filter>
@@ -6412,6 +6415,9 @@
     <Filter Include="src\tests\space_tests">
       <UniqueIdentifier>{3E871D71-DD25-F9A1-528C-96E8CA687880}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\spares_tests">
+      <UniqueIdentifier>{6940228B-5990-8D2B-8783-A27A107D0116}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\spatial_tests">
       <UniqueIdentifier>{7D4E9A07-DCB2-6130-2BE6-D971760F1F5F}</UniqueIdentifier>
     </Filter>
@@ -9101,6 +9107,9 @@
     </ClCompile>
     <ClCompile Include="src\fonts\text\shaping\shaping.cpp">
       <Filter>src\fonts\text\shaping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\text\spares\spares.cpp">
+      <Filter>src\fonts\text\spares</Filter>
     </ClCompile>
     <ClCompile Include="src\fonts\writing\builder\builder.cpp">
       <Filter>src\fonts\writing\builder</Filter>
@@ -13626,6 +13635,9 @@
     <ClCompile Include="src\tests\space_tests\space_tests.cpp">
       <Filter>src\tests\space_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\spares_tests\spares_tests.cpp">
+      <Filter>src\tests\spares_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\spatial_tests\spatial_tests.cpp">
       <Filter>src\tests\spatial_tests</Filter>
     </ClCompile>
@@ -16366,6 +16378,9 @@
     </ClInclude>
     <ClInclude Include="src\fonts\text\shaping\shaping.h">
       <Filter>src\fonts\text\shaping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\text\spares\spares.h">
+      <Filter>src\fonts\text\spares</Filter>
     </ClInclude>
     <ClInclude Include="src\fonts\writing\builder\builder.h">
       <Filter>src\fonts\writing\builder</Filter>
@@ -21019,6 +21034,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\space_tests\space_tests.h">
       <Filter>src\tests\space_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\spares_tests\spares_tests.h">
+      <Filter>src\tests\spares_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\spatial_tests\spatial_tests.h">
       <Filter>src\tests\spatial_tests</Filter>

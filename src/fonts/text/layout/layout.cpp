@@ -1,5 +1,6 @@
 #include "fonts/text/layout/layout.h"
 #include "fonts/text/lines/lines.h"
+#include "fonts/text/spares/spares.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -95,7 +96,9 @@ void fonts::layout_text ( const face& font, const char* letters, int32_t amount,
 
 	float pen = 0.0f;
 	float baseline = out.ascent;
+	float own_scale = scale;
 	uint32_t previous = 0;
+	int32_t previous_spare = 0;
 	int32_t word = -1;
 	int32_t at = 0;
 	int32_t index = -1;
@@ -137,8 +140,23 @@ void fonts::layout_text ( const face& font, const char* letters, int32_t amount,
 		}
 
 		uint32_t glyph = face_glyph ( font, code );
-		float advance = static_cast < float > ( face_glyph_metrics ( font, glyph ).advance ) * scale;
-		float kern = previous ? static_cast < float > ( face_kerning ( font, previous, glyph ) ) * scale : 0.0f;
+		int32_t spare = glyph == 0 ? spares_find ( font, code ) : 0;
+		const face& used_font = spares_face ( font, spare );
+
+		if ( spare != 0 ) {
+
+			glyph = face_glyph ( used_font, code );
+			scale = style.size / static_cast < float > ( used_font.units_per_em );
+
+		}
+
+		if ( spare != previous_spare )
+			previous = 0;
+
+		float advance = static_cast < float > ( face_glyph_metrics ( used_font, glyph ).advance ) * scale;
+		float kern = previous ? static_cast < float > ( face_kerning ( used_font, previous, glyph ) ) * scale : 0.0f;
+
+		scale = own_scale;
 
 		if ( style.wrap > 0.0f && code != ' ' && word > 0 && pen + kern + advance > style.wrap ) {
 
@@ -169,9 +187,11 @@ void fonts::layout_text ( const face& font, const char* letters, int32_t amount,
 		made.y = baseline;
 		made.advance = advance;
 		made.cluster = cluster;
+		made.spare = spare;
 		out.glyphs.push ( made );
 		pen += kern + advance;
 		previous = glyph;
+		previous_spare = spare;
 
 		if ( code != ' ' )
 			out.width = stock::max ( out.width, pen );

@@ -1247,6 +1247,9 @@
     <ClCompile Include="src\fonts\text\shaping\shaping.cpp">
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\fonts\text\spares\spares.cpp">
+      <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\fonts\writing\builder\builder.cpp">
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
     </ClCompile>
@@ -5771,6 +5774,9 @@
     <ClCompile Include="src\tests\space_tests\space_tests.cpp">
       <lathe_part>src/tests/sketching_tests/sketching_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\spares_tests\spares_tests.cpp">
+      <lathe_part>src/tests/sketching_tests/sketching_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\spatial_tests\spatial_tests.cpp">
       <lathe_part>src/tests/sketching_tests/sketching_tests.cpp</lathe_part>
     </ClCompile>
@@ -5793,85 +5799,85 @@
       <lathe_part>src/tests/sketching_tests/sketching_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\splits_tests\splits_tests.cpp">
-      <lathe_part>src/tests/sketching_tests/sketching_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\splitting_tests\splitting_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\spreading_tests\spreading_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\squeezing_tests\squeezing_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stamps_tests\stamps_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stances_tests\stances_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\steadying_tests\steadying_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stencil_tests\stencil_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\step_tests\step_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stilling_tests\stilling_tests.cpp">
       <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stills_tests\stills_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stl_tests\stl_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stopping_tests\stopping_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\store_tests\store_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stored_tests\stored_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\storing_tests\storing_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stowing_tests\stowing_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\streaks_tests\streaks_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stream_tests\stream_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\streams_tests\streams_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stretching_tests\stretching_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\strides_tests\strides_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\suite\suite.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/splits_tests/splits_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\supplied_tests\supplied_tests.cpp">
       <lathe_part>src/tests/supplied_tests/supplied_tests.cpp</lathe_part>
@@ -7612,6 +7618,7 @@
     <ClInclude Include="src\fonts\text\lines\lines.h" />
     <ClInclude Include="src\fonts\text\placing\placing.h" />
     <ClInclude Include="src\fonts\text\shaping\shaping.h" />
+    <ClInclude Include="src\fonts\text\spares\spares.h" />
     <ClInclude Include="src\fonts\writing\builder\builder.h" />
     <ClInclude Include="src\fonts\writing\trimming\trimming.h" />
     <ClInclude Include="src\gpu\backend\backend.h" />
@@ -9163,6 +9170,7 @@
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
     <ClInclude Include="src\tests\sound_tools\sound_tools.h" />
     <ClInclude Include="src\tests\space_tests\space_tests.h" />
+    <ClInclude Include="src\tests\spares_tests\spares_tests.h" />
     <ClInclude Include="src\tests\spatial_tests\spatial_tests.h" />
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h" />
     <ClInclude Include="src\tests\specializing_tests\specializing_tests.h" />

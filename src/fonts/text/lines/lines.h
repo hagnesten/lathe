@@ -13,6 +13,7 @@ namespace fonts {
 		uint32_t glyph = 0;
 		int32_t code = 0;
 		int32_t held_by = -1;
+		int32_t spare = 0;
 		float x = 0.0f;
 		float y = 0.0f;
 		float advance = 0.0f;
@@ -32,9 +33,10 @@ namespace fonts {
 	struct text_lines {
 
 		const face* font = nullptr;
-		float scale = 0.0f;
+		float size = 0.0f;
 		stock::list < uint32_t > codes;
 		stock::list < int32_t > offsets;
+		stock::list < int32_t > spares;
 		stock::list < uint8_t > levels;
 		stock::list < stock::wrap_place > places;
 		stock::list < line_piece > pieces;
@@ -45,6 +47,8 @@ namespace fonts {
 	bool lines_needed ( const char* letters, int32_t amount );
 
 	void lines_read ( const char* letters, int32_t amount, text_lines& out );
+
+	void lines_pick_fonts ( text_lines& of );
 
 	uint32_t lines_script ( const text_lines& of, int32_t from, int32_t to );
 
