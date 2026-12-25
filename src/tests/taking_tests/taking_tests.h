@@ -67,7 +67,7 @@ namespace tests {
 
 	void taking_plays_what_was_recorded ( check& report );
 
-	void taking_runs_backwards_to_the_whole_wall ( check& report );
+	void taking_runs_backward_to_the_whole_wall ( check& report );
 
 	void taking_plays_a_part_at_its_speed ( check& report );
 

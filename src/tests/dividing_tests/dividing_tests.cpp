@@ -66,7 +66,7 @@ void tests::divisions_by_constants_do_not_divide ( check& report ) {
 		int64_t ( *apart ) ( const char*, const char* ) = reinterpret_cast < int64_t ( * ) ( const char*, const char* ) > ( back_function ( program, "apart" ) );
 		const char room [ 265 ] = { };
 
-		report.same ( half ( -7 ) * 10 + half ( 7 ), -27, "-3 and 3: a quotient is cut towards 0" );
+		report.same ( half ( -7 ) * 10 + half ( 7 ), -27, "-3 and 3: a quotient is cut toward 0" );
 		report.same ( apart ( room + 264, room ) * 10 + apart ( room, room + 88 ), 29, "3 items on, 1 back" );
 
 		const char* names [ ] = { "half", "left", "tenth", "apart" };

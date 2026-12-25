@@ -273,7 +273,7 @@ void tests::udp_carries_the_largest_datagram ( check& report ) {
 		read = os::udp_receive ( pair.two, room, 100, got, from );
 
 	report.expect ( read == os::socket_error::TOO_BIG && got == 0, "and the small reader is told it did not fit" );
-	report.expect ( os::udp_send ( pair.one, pair.two_at, "after", 5 ) == os::socket_error::NONE && sockets_receive_within ( pair.two, room, got, from, 2000000000ll ) && got == 5, "the socket still works afterwards" );
+	report.expect ( os::udp_send ( pair.one, pair.two_at, "after", 5 ) == os::socket_error::NONE && sockets_receive_within ( pair.two, room, got, from, 2000000000ll ) && got == 5, "the socket still works afterward" );
 	stock::release ( big );
 	stock::release ( room );
 

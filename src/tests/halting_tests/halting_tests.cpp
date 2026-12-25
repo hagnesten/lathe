@@ -324,7 +324,7 @@ void tests::a_pause_online_holds_every_player ( check& report ) {
 
 	prediction_place ( in, duel.avatar, stands );
 	prediction_place ( duel.client, net::client_side_owned ( duel.player ), seen );
-	report.expect ( stands [ 2 ] > stood [ 2 ] + 5.0 && stock::abs ( stands [ 2 ] - seen [ 2 ] ) < 0.005 && stock::abs ( stands [ 0 ] - seen [ 0 ] ) < 0.005, stock::writer ( ).add ( "afterwards the player walks on, to the same place on both: " ).fixed ( stands [ 2 ], 3 ).add ( " and " ).fixed ( seen [ 2 ], 3 ).get ( ) );
+	report.expect ( stands [ 2 ] > stood [ 2 ] + 5.0 && stock::abs ( stands [ 2 ] - seen [ 2 ] ) < 0.005 && stock::abs ( stands [ 0 ] - seen [ 0 ] ) < 0.005, stock::writer ( ).add ( "afterward the player walks on, to the same place on both: " ).fixed ( stands [ 2 ], 3 ).add ( " and " ).fixed ( seen [ 2 ], 3 ).get ( ) );
 	report.same ( duel.player.snaps + duel.player.resyncs, jumps, "without a jump" );
 	acting_close ( bench );
 

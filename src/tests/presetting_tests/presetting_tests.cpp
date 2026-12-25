@@ -67,7 +67,7 @@ void tests::presetting_saves_applies_and_starts_new_components ( check& report )
 
 	workshop::action_result added = workshop::actions_command ( registry, at, add.get ( ) );
 
-	report.expect ( added.fine && journal_text ( bench ).find ( started.get ( ) ) >= 0 && added.message == "added from the default preset", "a component added afterwards starts from the default preset" );
+	report.expect ( added.fine && journal_text ( bench ).find ( started.get ( ) ) >= 0 && added.message == "added from the default preset", "a component added afterward starts from the default preset" );
 
 	workshop::action_result listed = workshop::actions_command ( registry, at, "preset_list" );
 

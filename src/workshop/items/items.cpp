@@ -58,7 +58,7 @@ void workshop::items_register ( action_registry& registry ) {
 			.arguments = {
 				field,
 				{ .name = "from", .kind = argument_kind::WHOLE, .tip = "The item's number, counted from 0", .required = true, .least = 0.0 },
-				{ .name = "place", .kind = argument_kind::WHOLE, .tip = "The number it has afterwards", .required = true, .least = 0.0 },
+				{ .name = "place", .kind = argument_kind::WHOLE, .tip = "The number it has afterward", .required = true, .least = 0.0 },
 				id
 			}
 		}

@@ -221,7 +221,7 @@ void tests::graph_picks_load_and_store_choices ( check& report ) {
 
 	report.expect ( accesses [ 0 ] [ 0 ].load == gpu::load_choice::DISCARD, "a first write that asks to load a new texture loads nothing" );
 	report.expect ( accesses [ 0 ] [ 0 ].store == gpu::store_choice::STORE && accesses [ 0 ] [ 1 ].store == gpu::store_choice::STORE, "targets a later pass uses are stored" );
-	report.expect ( accesses [ 1 ] [ 1 ].store == gpu::store_choice::DISCARD, "depth nothing reads afterwards is discarded" );
+	report.expect ( accesses [ 1 ] [ 1 ].store == gpu::store_choice::DISCARD, "depth nothing reads afterward is discarded" );
 	report.expect ( accesses [ 2 ] [ 1 ].store == gpu::store_choice::STORE, "the imported screen is always stored" );
 
 	stock::writer text;

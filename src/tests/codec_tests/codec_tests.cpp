@@ -40,7 +40,7 @@ void tests::crc32_matches_the_published_check_values ( check& report ) {
 	const char* fox = "The quick brown fox jumps over the lazy dog";
 
 	report.same ( stock::crc32 ( "", 0 ), 0, "nothing sums to zero" );
-	report.same ( stock::crc32 ( "123456789", 9 ), 0xCBF43926u, "the check value of the catalogue" );
+	report.same ( stock::crc32 ( "123456789", 9 ), 0xCBF43926u, "the check value of the catalog" );
 	report.same ( stock::crc32 ( "a", 1 ), 0xE8B7BE43u, "one letter" );
 	report.same ( stock::crc32 ( "abc", 3 ), 0x352441C2u, "three letters" );
 	report.same ( stock::crc32 ( fox, stock::length ( fox ) ), 0x414FA339u, "a sentence" );
@@ -53,7 +53,7 @@ void tests::crc32c_matches_the_rfc_3720_vectors ( check& report ) {
 	uint8_t bytes [ 32 ];
 
 	report.same ( stock::crc32c ( "", 0 ), 0, "nothing sums to zero" );
-	report.same ( stock::crc32c ( "123456789", 9 ), 0xE3069283u, "the check value of the catalogue" );
+	report.same ( stock::crc32c ( "123456789", 9 ), 0xE3069283u, "the check value of the catalog" );
 	stock::bytes_zero ( bytes, 32 );
 	report.same ( stock::crc32c ( bytes, 32 ), 0x8A9136AAu, "32 bytes of zeros" );
 	stock::bytes_fill ( bytes, 0xFF, 32 );

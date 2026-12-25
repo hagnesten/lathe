@@ -116,7 +116,7 @@ void tests::wayland_files_dropped_from_another_program ( check& report ) {
 		os::window_null_drag ( opened, 10, 10, uris, WINDOW_NULL_URIS, WINDOW_NULL_COPY );
 		os::window_null_drag_step ( opened, WINDOW_NULL_DROP, 0, 0 );
 		seen = drop_events ( opened, true );
-		report.expect ( seen.drops == 0 && os::window_null_drag_state ( state ) && state.receives == 0 && state.gone, "files let go before the window has answered are a cancelled drag, which drops nothing" );
+		report.expect ( seen.drops == 0 && os::window_null_drag_state ( state ) && state.receives == 0 && state.gone, "files let go before the window has answered are a canceled drag, which drops nothing" );
 		os::window_null_scale ( 180, 2 );
 		drop_events ( opened, true );
 		os::window_null_drag ( opened, 20, 10, "file:///tmp/scaled", WINDOW_NULL_URIS, WINDOW_NULL_COPY );

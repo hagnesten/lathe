@@ -182,7 +182,7 @@ void tests::flesh_settles_to_its_length_and_volume ( check& report ) {
 	for ( int32_t i = 0; i < region.rest.count ( ); i++ )
 		moved = stock::max ( moved, stock::length ( settled [ i ] - region.rest [ i ] ) );
 
-	report.expect ( moved < 0.0001f, "a limb at rest stays as it was modelled" );
+	report.expect ( moved < 0.0001f, "a limb at rest stays as it was modeled" );
 
 	stock::matrix3 bends [ 2 ] = { animation::settling_turn ( region, stock::axis_angle ( { 1.0f, 0.0f, 0.0f }, 1.6f ) ), animation::settling_turn ( region, stock::axis_angle ( { 0.0f, 1.0f, 0.0f }, 2.2f ) ) };
 

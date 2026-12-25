@@ -4258,7 +4258,7 @@ Plays recorded physics
 | `take` | `text` |  | A recording of this entity and what is below it |
 | `start` | `float` | `0.0f` | Where in the take it begins, in seconds |
 | `end` | `float` | `0.0f` | Where it ends, in seconds; 0 plays to the end of the take |
-| `speed` | `float` | `1.0f` | 1 is as it was recorded, 0.5 half as fast, -1 backwards |
+| `speed` | `float` | `1.0f` | 1 is as it was recorded, 0.5 half as fast, -1 backward |
 | `after` | `uint32_t` | `TAKE_STAY` | At its end: stays as it is, plays again, returns the way it came, or is let go to the physics |
 | `at` | `float` | `0.0f` | Where in the take it is, in seconds |
 | `playing` | `bool` | `true` | Whether it plays; off holds it still |

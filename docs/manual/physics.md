@@ -632,7 +632,7 @@ A saved file changes the volumes on the screen at once. New kinds go at the end,
 
 ## Takes
 
-![The game view paused with a take run backwards: a wall, a pane and a tower on the way back into one piece, the ball flying out of the hole](../media/physics-takes.png)
+![The game view paused with a take run backward: a wall, a pane and a tower on the way back into one piece, the ball flying out of the hole](../media/physics-takes.png)
 
 A take is a recording of physics that a game plays back: a building that falls the same way every time, a wave of cloth, a wall that puts itself together again. It holds the moving bodies, the broken pieces, the cloth, the soft bodies and the liquids of an entity and all below it.
 
@@ -642,7 +642,7 @@ Put what belongs together under one entity, choose that and use **Entity > Anima
 | --- | --- | --- |
 | `take` | | the file |
 | `start`, `end` | 0, 0 | the seconds of the recording to play; an `end` of 0 is its last |
-| `speed` | 1 | how fast it plays; below 0 it runs backwards |
+| `speed` | 1 | how fast it plays; below 0 it runs backward |
 | `after` | stay | at the end: stay as it lies, play again, return the way it came, or let go |
 | `at` | 0 | the second it is at |
 | `playing` | on | off holds it still |

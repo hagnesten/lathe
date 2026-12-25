@@ -194,7 +194,7 @@ void tests::coded_blocks_are_read_from_code ( check& report ) {
 	stock::text text ( out.get ( ), out.size ( ) );
 
 	report.expect ( text.find ( "static_cast < ::game::siren* > ( self )->run ( span );" ) > 0 && text.find ( "calls->block_add ( into, &info )" ) > 0, "the generated code registers it" );
-	report.expect ( generator_refuses ( "struct [[lathe::sound_block]] a { [[lathe::setting ( 1, 0 )]] float b = 0; void run ( lathe::sound_span& span ); };", "", "needs its least and most" ), "a range that runs backwards is refused" );
+	report.expect ( generator_refuses ( "struct [[lathe::sound_block]] a { [[lathe::setting ( 1, 0 )]] float b = 0; void run ( lathe::sound_span& span ); };", "", "needs its least and most" ), "a range that runs backward is refused" );
 	report.expect ( generator_refuses ( "struct [[lathe::sound_block]] a { [[lathe::setting ( 0, 1 )]] int32_t b = 0; void run ( lathe::sound_span& span ); };", "", "which is one float" ), "so is a setting that is no float" );
 	report.expect ( generator_refuses ( "struct [[lathe::sound_block]] a { float b = 0; };", "", "needs void run" ), "and a block that does nothing" );
 	report.expect ( generator_refuses ( "", "struct [[lathe::sound_block]] a { void run ( lathe::sound_span& span ); };", "belongs in a header" ), "and one outside a header" );

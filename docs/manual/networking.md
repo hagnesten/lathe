@@ -820,7 +820,7 @@ The Network view (`view_show view=network`, or `network_page page=hidden` for on
 | Column | Meaning |
 | --- | --- |
 | Tick | when it was fired, to a hundredth of a tick |
-| Saw | what it hit in the player's own game, with the others where the player saw them. `(not predicted)` means that the game casts this ray only on the server, so the player's game was asked afterwards, from the eye the server used |
+| Saw | what it hit in the player's own game, with the others where the player saw them. `(not predicted)` means that the game casts this ray only on the server, so the player's game was asked afterward, from the eye the server used |
 | Server hit | what it hit on the server, with the others put back |
 | Rewound | how far back the server put them |
 | Result | `Agreed`, or why the two differ: the shooter or the target stood somewhere else on the server and by how much, the player saw further back than the server keeps, or the server fired no such shot |

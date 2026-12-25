@@ -573,7 +573,7 @@ void tests::joint_exact_arms_do_not_sag ( check& report ) {
 
 	stock::writer line;
 
-	line.add ( "an arm of twelve light parts solved one joint at a time sags under two tonnes, got " ).real ( low [ 0 ] );
+	line.add ( "an arm of twelve light parts solved one joint at a time sags under two metric tons, got " ).real ( low [ 0 ] );
 	report.expect ( low [ 0 ] < -0.5f, line.get ( ) );
 	report.close ( static_cast < double > ( low [ 1 ] ), 0.0, 0.002, "solved together it holds them level" );
 

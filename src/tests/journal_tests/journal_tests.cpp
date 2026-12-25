@@ -136,10 +136,10 @@ void tests::journal_groups_a_drag_into_one_step ( check& report ) {
 	report.expect ( bench.doc.steps.back ( ).title == "Drag health" && bench.doc.steps.back ( ).actor == "tester", "the step keeps its title and who made it" );
 	report.expect ( workshop::journal_undo ( bench.doc ) && journal_text ( bench ) == before.get ( ), "one undo takes the whole drag back" );
 
-	workshop::journal_begin ( bench.doc, "Cancelled", "" );
+	workshop::journal_begin ( bench.doc, "Canceled", "" );
 	workshop::journal_set ( bench.doc, one, "health.amount", "99" );
 	workshop::journal_cancel ( bench.doc );
-	report.expect ( journal_text ( bench ) == before.get ( ) && bench.doc.steps.count ( ) == steps + 1, "a cancelled transaction leaves nothing behind" );
+	report.expect ( journal_text ( bench ) == before.get ( ) && bench.doc.steps.count ( ) == steps + 1, "a canceled transaction leaves nothing behind" );
 
 }
 

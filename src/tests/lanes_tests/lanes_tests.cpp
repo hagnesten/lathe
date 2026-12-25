@@ -113,7 +113,7 @@ void tests::lanes_move_and_spread ( check& report ) {
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "bytes(int)" ) ) ( 0x1C8 ), 3200, "a byte fills all sixteen" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "whole(int)" ) ) ( -77 ), -77, "a number fills four lanes, or one and zeros above" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "halves(int)" ) ) ( -1 ), 65535, "extract widens with zeros" );
-		report.expect ( cut ( 0 ) == 1 && cut ( 1 ) == -1 && cut ( 2 ) == -2147483647 - 1 && cut ( 3 ) == 7, "cvttps rounds towards zero, and a number too large gives the lowest" );
+		report.expect ( cut ( 0 ) == 1 && cut ( 1 ) == -1 && cut ( 2 ) == -2147483647 - 1 && cut ( 3 ) == 7, "cvttps rounds toward zero, and a number too large gives the lowest" );
 		report.expect ( bits ( 0 ) == 0x3F800000 && bits ( 1 ) == static_cast < int32_t > ( 0xC0000000u ), "a cast keeps the bits" );
 
 	}

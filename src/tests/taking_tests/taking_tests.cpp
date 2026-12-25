@@ -312,7 +312,7 @@ void tests::taking_plays_what_was_recorded ( check& report ) {
 
 }
 
-void tests::taking_runs_backwards_to_the_whole_wall ( check& report ) {
+void tests::taking_runs_backward_to_the_whole_wall ( check& report ) {
 
 	taking_stage first;
 	taking_stage second;
@@ -541,7 +541,7 @@ void tests::taking_tests ( suite& into ) {
 	into.add ( "taking_reads_back_what_was_written", taking_reads_back_what_was_written );
 	into.add ( "taking_keeps_only_the_keys_it_needs", taking_keeps_only_the_keys_it_needs );
 	into.add ( "taking_plays_what_was_recorded", taking_plays_what_was_recorded );
-	into.add ( "taking_runs_backwards_to_the_whole_wall", taking_runs_backwards_to_the_whole_wall );
+	into.add ( "taking_runs_backward_to_the_whole_wall", taking_runs_backward_to_the_whole_wall );
 	into.add ( "taking_plays_a_part_at_its_speed", taking_plays_a_part_at_its_speed );
 	into.add ( "taking_goes_again_and_returns", taking_goes_again_and_returns );
 	into.add ( "taking_lets_go_into_the_physics", taking_lets_go_into_the_physics );

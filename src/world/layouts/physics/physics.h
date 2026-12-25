@@ -421,7 +421,7 @@ namespace world {
 		ROWS_FIELD ( lathe::take_3d, take, .asset = TYPES_ASSET_TAKE, .tip = "A recording of this entity and what is below it" ),
 		ROWS_FIELD ( lathe::take_3d, start, .least = 0.0, .tip = "Where in the take it begins, in seconds" ),
 		ROWS_FIELD ( lathe::take_3d, end, .least = 0.0, .tip = "Where it ends, in seconds; 0 plays to the end of the take" ),
-		ROWS_FIELD ( lathe::take_3d, speed, .tip = "1 is as it was recorded, 0.5 half as fast, -1 backwards" ),
+		ROWS_FIELD ( lathe::take_3d, speed, .tip = "1 is as it was recorded, 0.5 half as fast, -1 backward" ),
 		ROWS_FIELD ( lathe::take_3d, after, .names = rows_names < lathe::take_after > ( ), .tip = "At its end: stays as it is, plays again, returns the way it came, or is let go to the physics" ),
 		ROWS_FIELD ( lathe::take_3d, at, .tip = "Where in the take it is, in seconds" ),
 		ROWS_FIELD ( lathe::take_3d, playing ),

@@ -840,7 +840,7 @@ void tests::garbage_and_forgeries_open_nothing ( check& report ) {
 
 	}
 
-	report.expect ( heard && net::endpoint_connected ( pair.client, 0 ), "and the honest client is still heard afterwards" );
+	report.expect ( heard && net::endpoint_connected ( pair.client, 0 ), "and the honest client is still heard afterward" );
 	net::wire_close ( hostile );
 
 }

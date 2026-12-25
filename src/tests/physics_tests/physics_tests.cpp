@@ -333,7 +333,7 @@ void tests::physics_masses_follow_the_shapes ( check& report ) {
 
 	physics::mass_facts hulled = physics::shapes_mass ( solid, &cube );
 
-	report.close ( hulled.mass, 1000.0, 1.0e-2, "a cube hull of water weighs a tonne" );
+	report.close ( hulled.mass, 1000.0, 1.0e-2, "a cube hull of water weighs a metric ton" );
 	report.close ( hulled.inertia.columns [ 2 ].z, 1000.0 / 6.0, 1.0e-2, "and turns like a box of the same size" );
 	report.expect ( physics_near ( hulled.center, { 1.0f, 0.0f, 0.0f }, 1.0e-5f ), "a moved shape moves the center of mass with it" );
 
