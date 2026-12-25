@@ -263,6 +263,21 @@ if ( screen.button ( screen.say ( "menu.resume" ), 0, "resume" ) )
 
 A key the current language lacks falls back to the project's language, and one no table has says itself; both are listed once each in the stage's `languages.missing`. `language ( "fr" )` switches the language from game code and returns the one in use (`language ( )` only returns it), and the `game_language language=fr` action switches it from the editor, the console or MCP. Tables are read when the game starts; a table that does not read is left out and its problem, with its line, is kept in the stage's `strings_problem`. Shipping copies the tables to `strings` beside the game.
 
+### Text of every script
+
+Lathe knows every character of Unicode 16 (`src/stock/characters`), and its text follows the standard's rules:
+
+| Rule | What it does |
+| --- | --- |
+| Whole characters | The caret in a field steps over a letter with its accents, a flag or a joined emoji at once |
+| Line breaks | Wrapped text breaks where its script allows it: between Chinese characters, after a hyphen, never before closing punctuation or at a no-break space |
+| Direction | Hebrew and Arabic run right to left, with the numbers and Latin words inside them running left to right. A line that starts in one of them begins at the right edge, and brackets turn round |
+| Accents and case | The editor's searches find a letter in any case, and an accent whether it was typed as one character or two |
+
+Arabic letters do not take their joined shapes yet, and the caret and selection of a field are placed as if its text ran left to right.
+
+The rules are tested against the standard's own cases, which are not in the repository. Set `LATHE_CHARACTERS` to a folder with `GraphemeBreakTest.txt`, `LineBreakTest.txt`, `NormalizationTest.txt` and `BidiCharacterTest.txt` from unicode.org to run them with `--only characters_`; without it those tests are skipped.
+
 ## The Interface view
 
 ![The Interface view: a game's options menu laid out for its 1280 by 720 window, its Resume button picked, with the list of widgets and the button's box, class, colors and state beside it](../media/interface-view.png)
