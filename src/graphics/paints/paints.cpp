@@ -1,6 +1,7 @@
 #include "graphics/paints/paints.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/palettes/palettes.h"
 #include "graphics/panels/panels.h"
 #include "graphics/softness/softness.h"
 #include "graphics/layering/layering.h"
@@ -273,7 +274,7 @@ stock::text graphics::paints_source ( const paint_ask& ask, paint_use as, const 
 		source.add ( layering_plain_source );
 
 	source.add ( wind_source ).add ( panels_shader_source ).add ( lobes_shared_source );
-	source.add ( ask.shading.empty ( ) ? lobes_full_source : lobes_own_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( met ).add ( as == paint_use::LIQUID ? liquids_source : liquids_plain_source );
+	source.add ( ask.shading.empty ( ) ? lobes_full_source : lobes_own_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( palettes_single_source ).add ( mesh_shader_source ).add ( met ).add ( as == paint_use::LIQUID ? liquids_source : liquids_plain_source );
 
 	if ( as == paint_use::DECAL )
 		source.add ( decals_source );

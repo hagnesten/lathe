@@ -1684,6 +1684,9 @@
     <Filter Include="src\graphics\paints">
       <UniqueIdentifier>{92F264C9-AF47-EE85-8AC3-8A89EC6D35AF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\palettes">
+      <UniqueIdentifier>{07B55832-9825-F58B-2716-EF508250C9B5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\panels">
       <UniqueIdentifier>{FF5DE7E0-BBDF-A064-58AC-24F78C600346}</UniqueIdentifier>
     </Filter>
@@ -9285,6 +9288,9 @@
     <ClCompile Include="src\graphics\paints\paints.cpp">
       <Filter>src\graphics\paints</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\palettes\palettes.cpp">
+      <Filter>src\graphics\palettes</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\panels\panels.cpp">
       <Filter>src\graphics\panels</Filter>
     </ClCompile>
@@ -16486,6 +16492,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\paints\paints.h">
       <Filter>src\graphics\paints</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\palettes\palettes.h">
+      <Filter>src\graphics\palettes</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\panels\panels.h">
       <Filter>src\graphics\panels</Filter>

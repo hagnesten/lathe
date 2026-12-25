@@ -1508,6 +1508,9 @@
     <ClCompile Include="src\graphics\paints\paints.cpp">
       <lathe_part>src/graphics/offscreen/offscreen.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\palettes\palettes.cpp">
+      <lathe_part>src/graphics/offscreen/offscreen.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\panels\panels.cpp">
       <lathe_part>src/graphics/offscreen/offscreen.cpp</lathe_part>
     </ClCompile>
@@ -7628,6 +7631,7 @@
     <ClInclude Include="src\graphics\packs\packs.h" />
     <ClInclude Include="src\graphics\pages\pages.h" />
     <ClInclude Include="src\graphics\paints\paints.h" />
+    <ClInclude Include="src\graphics\palettes\palettes.h" />
     <ClInclude Include="src\graphics\panels\panels.h" />
     <ClInclude Include="src\graphics\pictures\pictures.h" />
     <ClInclude Include="src\graphics\pieces\pieces.h" />

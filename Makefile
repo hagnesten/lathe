@@ -525,6 +525,7 @@ SOURCES = \
 	src/graphics/packs/packs.cpp \
 	src/graphics/pages/pages.cpp \
 	src/graphics/paints/paints.cpp \
+	src/graphics/palettes/palettes.cpp \
 	src/graphics/panels/panels.cpp \
 	src/graphics/pictures/pictures.cpp \
 	src/graphics/pieces/pieces.cpp \
@@ -2955,6 +2956,7 @@ HEADERS = \
 	src/graphics/packs/packs.h \
 	src/graphics/pages/pages.h \
 	src/graphics/paints/paints.h \
+	src/graphics/palettes/palettes.h \
 	src/graphics/panels/panels.h \
 	src/graphics/pictures/pictures.h \
 	src/graphics/pieces/pieces.h \

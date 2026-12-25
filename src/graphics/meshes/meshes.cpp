@@ -33,6 +33,7 @@
 #include "content/packs/mounting/mounting.h"
 #include "image/decoding/decoding.h"
 #include "graphics/pictures/pictures.h"
+#include "graphics/palettes/palettes.h"
 #include "stock/strings/writer/writer.h"
 #include "gpu/device/device.h"
 
@@ -90,12 +91,6 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] texture2d mesh_traced;\n"
 	"[pass] texture2d mesh_spilled;\n"
 	"[pass] texture2d mesh_sunned;\n"
-	"[material] texture2d mesh_picture;\n"
-	"[material] texture2d mesh_bumps;\n"
-	"[material] texture2d mesh_finish;\n"
-	"[material] texture2d mesh_glow;\n"
-	"[material] texture2d mesh_shade;\n"
-	"[material] sampler mesh_picture_filter;\n"
 	"\n"
 	"struct mesh_to_pixel {\n"
 	"\tfloat4 position : position;\n"
@@ -496,7 +491,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"}\n"
 	"\n"
 	"float mesh_rough_far ( float rough, float3 bump, float scale, float2 uv ) {\n"
-	"\tfloat2 texels = float2 ( size ( mesh_bumps ) );\n"
+	"\tfloat2 texels = look_bumps_size ( );\n"
 	"\tfloat2 across = ddx ( uv ) * texels;\n"
 	"\tfloat2 down = ddy ( uv ) * texels;\n"
 	"\tfloat level = 0.5 * log2 ( max ( max ( dot ( across, across ), dot ( down, down ) ), 1.0 ) );\n"
@@ -508,7 +503,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"}\n"
 	"\n"
 	"float4 surface_picture ( float2 uv ) {\n"
-	"\treturn sample ( mesh_picture, mesh_picture_filter, uv );\n"
+	"\treturn look_plain ( uv );\n"
 	"}\n"
 	"\n"
 	"bool mesh_card_gone ( mesh_to_pixel from, float3 toward_eye ) {\n"
@@ -524,7 +519,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tsurface_place at;\n"
 	"\tsurface made;\n"
 	"\tfloat2 uv = from.uv * mesh_material.tiling.xy + mesh_material.tiling.zw;\n"
-	"\tfloat4 worn = sample_bias ( mesh_finish, mesh_picture_filter, uv, mesh_finer ( ) );\n"
+	"\tfloat4 worn = look_finish ( uv, mesh_finer ( ) );\n"
 	"\tfloat bump_scale = from.finish.z * mesh_material.surface.z;\n"
 	"\tfloat3 n = normalize ( from.normal );\n"
 	"\tat.world = from.world + float3 ( mesh_lamps [ 24u ].w, mesh_lamps [ 25u ].w, mesh_lamps [ 26u ].w );\n"
@@ -536,13 +531,13 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tat.own = from.own;\n"
 	"\tat.below = liquid_below ( from );\n"
 	"\tat.quality = mesh_lamps [ 51u ].x;\n"
-	"\tmade.color = from.color * mesh_material.color * sample_bias ( mesh_picture, mesh_picture_filter, uv, mesh_finer ( ) );\n"
-	"\tfloat3 bump = sample_bias ( mesh_bumps, mesh_picture_filter, uv, mesh_finer ( ) ).xyz * 2.0 - 1.0;\n"
+	"\tmade.color = from.color * mesh_material.color * look_color ( uv, mesh_finer ( ) );\n"
+	"\tfloat3 bump = look_bumps ( uv, mesh_finer ( ) ).xyz * 2.0 - 1.0;\n"
 	"\tmade.bump = bump * float3 ( bump_scale, bump_scale, 1.0 );\n"
 	"\tmade.metal = from.finish.x * mesh_material.surface.x * worn.b;\n"
 	"\tmade.rough = mesh_rough_far ( from.finish.y * mesh_material.surface.y * worn.g, bump, bump_scale, uv );\n"
-	"\tmade.glow = ( from.glow.rgb + mesh_material.glow.rgb ) * sample_bias ( mesh_glow, mesh_picture_filter, uv, mesh_finer ( ) ).rgb;\n"
-	"\tmade.shade = lerp ( 1.0, sample_bias ( mesh_shade, mesh_picture_filter, uv, mesh_finer ( ) ).r, from.glow.w + mesh_material.glow.w );\n"
+	"\tmade.glow = ( from.glow.rgb + mesh_material.glow.rgb ) * look_glow ( uv, mesh_finer ( ) ).rgb;\n"
+	"\tmade.shade = lerp ( 1.0, look_shade ( uv, mesh_finer ( ) ).r, from.glow.w + mesh_material.glow.w );\n"
 	"\tmade.coat = mesh_material.coat.x;\n"
 	"\tmade.coat_rough = mesh_material.coat.y;\n"
 	"\tmade.stretch = mesh_material.coat.z;\n"
@@ -2479,7 +2474,7 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 
 void graphics::meshes_source ( stock::writer& into, const char* met ) {
 
-	into.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( met ).add ( liquids_plain_source );
+	into.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( palettes_single_source ).add ( mesh_shader_source ).add ( met ).add ( liquids_plain_source );
 
 }
 
