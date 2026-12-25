@@ -40,6 +40,8 @@ A picture, sound, model or font picked in the Content view shows its import sett
 
 Aseprite, GIF, Photoshop, and moving WebP and KTX2 files are used as they are.
 
+![One coarse mug as its file has it, then with Round the shape at 1, 2 and 3](../media/rounded-mugs.png)
+
 A font cut down to its characters keeps their shapes, widths and kerning, the space, the box for a character it lacks, and every ligature and other form its layout tables can make of them. Hinting and signatures, which Lathe does not use, are left out. A font for thousands of Chinese or Japanese characters that a title uses ten of becomes a few kilobytes. A letter that is not kept shows as the box.
 
 ### Fonts for the game's languages
