@@ -292,7 +292,7 @@ A `lathe::map` field looks the same, with each entry's key in place of the numbe
 In a scene file a list is one line with the values of its items in a row, `@4 game::route.steps 3 -1 70000`. Deleting an entity empties the items that named it, and a placed pattern's items name the entities of its own copy.
 ### Values without code
 
-![The Inspector on a tree whose Harvest component is no longer in the code: its amount, ripeness and season stand under Values without code](../media/values-without-code.png)
+![The Inspector on a cart whose Delivery component is no longer in the code, with its address and parcels under Values without code](../media/values-without-code.png)
 
 A scene can hold values that the game's code has no place for: a component was removed or renamed, a field is gone, or the code has not been built yet. The scene opens all the same. Those values are kept, saved with the scene as they were, and go back in place as soon as the code has their component and field again. The console says how many there are when a scene opens and after a build.
 
