@@ -111,6 +111,7 @@ bool play::storing_run ( play_state& state, const storing_ask& one, stock::text&
 
 	head.game = of.game;
 	head.title = one.title;
+	head.tick = static_cast < uint64_t > ( state.ticks );
 	head.written = static_cast < uint64_t > ( os::calendar_now ( ) );
 
 	if ( saving_pack ( head, *state.in, bytes ) )

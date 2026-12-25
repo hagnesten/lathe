@@ -75,12 +75,19 @@ void tests::games_see_their_saves_newest_first ( check& report ) {
 	storing_asks ( game, lathe::save_act::KEEP, "one", "First" );
 	play::storing_settle ( game );
 	os::clock_rest ( 20000000 );
+
+	for ( int32_t i = 0; i < 20; i++ )
+		play::play_tick ( game, nullptr );
+
 	storing_asks ( game, lathe::save_act::KEEP, "two", "Second" );
 	play::storing_settle ( game );
 	report.expect ( play::storing_hear ( &game, lathe::save_act::COUNT, "", "", number, nullptr ) && number == 2, "both are counted" );
 	number = 0;
 	report.expect ( play::storing_hear ( &game, lathe::save_act::LOOK, "", "", number, &facts ) && stock::equal ( facts.slot, "two" ) && stock::equal ( facts.title, "Second" ), "the newest comes first" );
 	report.expect ( facts.written > 1700000000 && facts.written < 10000000000 && facts.size > 0 && !facts.problem [ 0 ], "with the time in seconds and its size" );
+	report.same ( facts.tick, 20, "and the tick the game was in" );
+	number = 1;
+	report.expect ( play::storing_hear ( &game, lathe::save_act::LOOK, "", "", number, &facts ) && facts.tick == 0, "the older one was made before the first tick" );
 	number = 2;
 	report.expect ( !play::storing_hear ( &game, lathe::save_act::LOOK, "", "", number, &facts ), "there is no third" );
 	storing_asks ( game, lathe::save_act::DROP, "two", "" );

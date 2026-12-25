@@ -75,7 +75,8 @@ void tests::saves_are_described_without_reading_the_world ( check& report ) {
 	head.scene = "house.scene";
 	head.written = 1766500000;
 	head.picture.fill ( 300, 7 );
-	game.tick = 4000;
+	head.tick = 4000;
+	game.tick = 9000;
 	report.expect ( play::saving_pack ( head, game, bytes ), "a game with a picture is saved" );
 	bytes.cut ( bytes.count ( ) - 1 );
 	report.expect ( play::saving_look ( bytes, read, body, seal, why ), "its description reads even when the end of the file is gone" );

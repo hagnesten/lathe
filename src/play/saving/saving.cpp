@@ -45,7 +45,7 @@ bool play::saving_pack ( const save_head& head, const world::world& from, stock:
 	world::binary_put_text ( top, head.game );
 	world::binary_put_text ( top, head.title );
 	world::binary_put_text ( top, head.scene );
-	world::binary_put_u64 ( top, from.tick );
+	world::binary_put_u64 ( top, head.tick );
 	world::binary_put_u64 ( top, head.written );
 	world::binary_put_u32 ( top, static_cast < uint32_t > ( head.picture.count ( ) ) );
 	world::binary_put ( top, head.picture.data ( ), head.picture.count ( ) );
