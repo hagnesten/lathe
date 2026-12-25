@@ -16,6 +16,7 @@ namespace tests {
 		world::entity seen;
 		stock::list < double > places;
 		bool flat = false;
+		bool soft = false;
 
 		bool open ( check& report, bool flat, float reach );
 
@@ -59,7 +60,11 @@ namespace tests {
 
 	world::entity ahead_thing ( world::world& in, bool flat, bool still, double x, double y, float wide, float high );
 
-	ahead_walk ahead_push ( check& report, bool flat, float reach );
+	world::entity ahead_cushion ( world::world& in, double x, double y );
+
+	ahead_walk ahead_push ( check& report, bool flat, float reach, bool soft = false );
+
+	void ahead_a_pushed_cushion_moves_with_its_player ( check& report );
 
 	void ahead_a_pushed_crate_moves_with_its_player ( check& report );
 

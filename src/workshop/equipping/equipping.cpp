@@ -824,9 +824,9 @@ bool workshop::equipping_ahead ( action_context& at, const action_values& given,
 
 	}
 
-	if ( !world::world_has ( in, one, in.types.rigid_body_3d ) && !world::world_has ( in, one, in.types.rigid_body_2d ) && !world::world_has ( in, one, in.types.walker ) ) {
+	if ( !world::world_has ( in, one, in.types.rigid_body_3d ) && !world::world_has ( in, one, in.types.rigid_body_2d ) && !world::world_has ( in, one, in.types.soft_body_3d ) && !world::world_has ( in, one, in.types.walker ) ) {
 
-		out.message = stock::text ( "the entity has no physics body and is no walker, so nobody can push it" );
+		out.message = stock::text ( "the entity has no physics body, is not soft and is no walker, so nobody can push it" );
 
 		return false;
 

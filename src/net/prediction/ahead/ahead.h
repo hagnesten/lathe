@@ -39,6 +39,7 @@ namespace net {
 		int64_t tick = -1;
 		entity_state state;
 		ahead_drive drive;
+		stock::list < uint8_t > shape;
 
 	};
 
@@ -105,6 +106,10 @@ namespace net {
 	void ahead_drive_read ( const world::world& in, world::entity one, ahead_drive& out );
 
 	void ahead_drive_write ( world::world& in, world::entity one, const ahead_drive& from );
+
+	void ahead_shape_read ( const world::world& in, world::entity one, stock::list < uint8_t >& out );
+
+	void ahead_shape_write ( world::world& in, world::entity one, const stock::list < uint8_t >& from );
 
 	void ahead_motion_read ( const world::world& in, world::entity one, ahead_motion& out );
 

@@ -705,6 +705,129 @@ void play::draping_save ( world::world& in, const stock::list < drape >& from ) 
 
 }
 
+int32_t play::draping_bytes ( const drape_head& head ) {
+
+	return DRAPING_HEAD_BYTES + head.holds * DRAPING_HOLD_BYTES + head.splits * static_cast < int32_t > ( sizeof ( int32_t ) ) + head.tears * static_cast < int32_t > ( sizeof ( physics::soft_tear ) ) + head.count * 3 * static_cast < int32_t > ( sizeof ( stock::vector3 ) );
+
+}
+
+bool play::draping_find ( const world::world& in, uint64_t key, int32_t& at, drape_head& head ) {
+
+	int32_t size = 0;
+	const uint8_t* bytes = bodies_saved ( in, BODIES_CLOTHS, size );
+
+	at = 0;
+
+	while ( at + DRAPING_HEAD_BYTES <= size ) {
+
+		stock::bytes_copy ( &head, bytes + at, DRAPING_HEAD_BYTES );
+
+		int32_t wide = draping_bytes ( head );
+
+		if ( head.key >= key || wide < DRAPING_HEAD_BYTES || wide > size - at )
+			return head.key == key && wide >= DRAPING_HEAD_BYTES && wide <= size - at;
+
+		at += wide;
+
+	}
+
+	return false;
+
+}
+
+bool play::draping_lift ( const world::world& in, world::entity one, stock::list < uint8_t >& out ) {
+
+	drape_head head;
+	int32_t size = 0;
+	int32_t at = 0;
+
+	out.clear ( );
+
+	if ( !draping_find ( in, bodies_key ( one ), at, head ) )
+		return false;
+
+	out.add ( bodies_saved ( in, BODIES_CLOTHS, size ) + at, draping_bytes ( head ) );
+
+	return true;
+
+}
+
+void play::draping_lay ( world::world& in, const stock::list < uint8_t >& from ) {
+
+	stock::list < uint8_t > made;
+	drape_head laid;
+	drape_head head;
+	int32_t size = 0;
+	int32_t at = 0;
+
+	if ( from.count ( ) < DRAPING_HEAD_BYTES )
+		return;
+
+	stock::bytes_copy ( &laid, from.data ( ), DRAPING_HEAD_BYTES );
+
+	bool found = draping_find ( in, laid.key, at, head );
+	const uint8_t* bytes = bodies_saved ( in, BODIES_CLOTHS, size );
+	int32_t after = found ? at + draping_bytes ( head ) : at;
+
+	made.add ( bytes, at );
+	made.add ( from.data ( ), from.count ( ) );
+	made.add ( bytes + after, size - after );
+	bodies_save ( in, BODIES_CLOTHS, made );
+
+}
+
+stock::vector3 play::draping_speed ( const stock::list < uint8_t >& of ) {
+
+	stock::vector3 sum;
+	drape_head head;
+
+	if ( of.count ( ) < DRAPING_HEAD_BYTES )
+		return sum;
+
+	stock::bytes_copy ( &head, of.data ( ), DRAPING_HEAD_BYTES );
+
+	const uint8_t* from = of.data ( ) + of.count ( ) - head.count * static_cast < int32_t > ( sizeof ( stock::vector3 ) );
+
+	for ( int32_t i = 0; i < head.count; i++ ) {
+
+		stock::vector3 one;
+
+		stock::bytes_copy ( &one, from + i * static_cast < int32_t > ( sizeof ( one ) ), sizeof ( one ) );
+		sum = sum + one;
+
+	}
+
+	return head.count > 0 ? sum * ( 1.0f / static_cast < float > ( head.count ) ) : sum;
+
+}
+
+void play::draping_hasten ( stock::list < uint8_t >& of, stock::vector3 to ) {
+
+	stock::vector3 more = to - draping_speed ( of );
+	drape_head head;
+
+	if ( of.count ( ) < DRAPING_HEAD_BYTES || stock::length_squared ( more ) == 0.0f )
+		return;
+
+	stock::bytes_copy ( &head, of.data ( ), DRAPING_HEAD_BYTES );
+	head.quiet = 0.0f;
+	stock::bytes_copy ( of.data ( ), &head, DRAPING_HEAD_BYTES );
+
+	uint8_t* into = of.data ( ) + of.count ( ) - head.count * static_cast < int32_t > ( sizeof ( stock::vector3 ) );
+
+	for ( int32_t i = 0; i < head.count; i++ ) {
+
+		stock::vector3 one;
+		uint8_t* cell = into + i * static_cast < int32_t > ( sizeof ( one ) );
+
+		stock::bytes_copy ( &one, cell, sizeof ( one ) );
+		one = one + more;
+		stock::bytes_copy ( cell, &one, sizeof ( one ) );
+
+	}
+
+}
+
 bool play::draping_shown ( const world::world& in, world::entity one, const stock::list < drape >& all, forming_cloth& cloth, stock::list < stock::vector3 >& points, stock::vector3& block ) {
 
 	drape_soft what;

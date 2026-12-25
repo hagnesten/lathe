@@ -4,6 +4,7 @@
 #include "tests/vehicles_tests/vehicles_tests.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/forming/forming.h"
 #include "play/reach_lines/reach_lines.h"
 #include "play/vehicles/vehicles.h"
 #include "workshop/actions/actions.h"
@@ -73,6 +74,23 @@ world::entity tests::ahead_thing ( world::world& in, bool flat, bool still, doub
 
 }
 
+world::entity tests::ahead_cushion ( world::world& in, double x, double y ) {
+
+	world::entity made = world::world_create ( in );
+	lathe::soft_body_3d how;
+
+	how.shape = lathe::SOFT_BOX;
+	how.cells = 3;
+	how.mass = 4.0f;
+	how.friction = 0.3f;
+	world::cells_put ( in, made, in.types.position, stock::vector3d { x, y, 0.0 } );
+	world::cells_put ( in, made, in.types.rotation, stock::quaternion ( ) );
+	world::cells_put ( in, made, in.types.soft_body_3d, how );
+
+	return made;
+
+}
+
 bool tests::ahead_bench::open ( check& report, bool plane, float reach ) {
 
 	net::sim_settings rough;
@@ -102,7 +120,7 @@ bool tests::ahead_bench::open ( check& report, bool plane, float reach ) {
 	match.avatar = world::entity ( );
 	ahead_thing ( in, flat, true, 0.0, -0.5, 80.0f, 1.0f );
 	ahead_thing ( match.client, flat, true, 0.0, -0.5, 80.0f, 1.0f );
-	crate = ahead_thing ( in, flat, false, 2.0, 0.5, 1.0f, 1.0f );
+	crate = soft ? ahead_cushion ( in, 2.0, 0.5 ) : ahead_thing ( in, flat, false, 2.0, 0.5, 1.0f, 1.0f );
 	player = ahead_thing ( in, flat, false, 0.0, 0.5, 0.8f, 1.0f );
 	world::cells_put ( in, crate, in.types.net_entity, tag );
 	tag.owner = match.player.slot;
@@ -138,13 +156,15 @@ void tests::ahead_bench::step ( float move ) {
 
 }
 
-tests::ahead_walk tests::ahead_push ( check& report, bool flat, float reach ) {
+tests::ahead_walk tests::ahead_push ( check& report, bool flat, float reach, bool soft ) {
 
 	ahead_bench bench;
 	ahead_walk walk;
 	stock::list < double > guessed;
 	stock::list < int64_t > ticks;
 	double before = 2.0;
+
+	bench.soft = soft;
 
 	if ( !bench.open ( report, flat, reach ) )
 		return walk;
@@ -201,6 +221,21 @@ void tests::ahead_a_pushed_crate_moves_with_its_player ( check& report ) {
 		report.expect ( now.last < 0.003, "and at rest both have it in the same place" );
 
 	}
+
+}
+
+void tests::ahead_a_pushed_cushion_moves_with_its_player ( check& report ) {
+
+	ahead_walk late = ahead_push ( report, false, 0.0f, true );
+	ahead_walk now = ahead_push ( report, false, 8.0f, true );
+	stock::writer said;
+
+	play::forming_close ( );
+	said.add ( "a soft box pushed " ).fixed ( now.moved, 2 ).add ( " m, at worst " ).fixed ( now.apart, 4 ).add ( " m from where the server has it on the same tick, " ).fixed ( late.apart, 4 ).add ( " m without; longest step " ).fixed ( now.jump, 4 ).add ( " m, " ).fixed ( late.jump, 4 ).add ( " m without; at rest " ).fixed ( now.last, 4 ).add ( " m apart; corrected " ).number ( now.corrections ).add ( " times" );
+	report.expect ( now.moved > 5.0 && late.moved > 5.0, said.get ( ) );
+	report.expect ( now.apart < 0.05 && late.apart > 0.3, said.get ( ) );
+	report.expect ( now.jump < 0.08, said.get ( ) );
+	report.expect ( now.last < 0.003, said.get ( ) );
 
 }
 
@@ -595,11 +630,16 @@ void tests::ahead_is_added_and_outlined ( check& report ) {
 
 	report.expect ( wrong < 1.0e-4, "every point of them as far away as the reach" );
 
+	stock::text cushion = workshop::actions_command ( registry, at, "soft_add shape=ball" ).value;
+
+	report.expect ( workshop::actions_command ( registry, at, stock::writer ( ).add ( "ahead_add id=" ).add ( cushion ).get ( ) ).fine, "a soft body can be pushed as well" );
+
 }
 
 void tests::ahead_tests ( suite& into ) {
 
 	into.add ( "ahead_a_pushed_crate_moves_with_its_player", ahead_a_pushed_crate_moves_with_its_player );
+	into.add ( "ahead_a_pushed_cushion_moves_with_its_player", ahead_a_pushed_cushion_moves_with_its_player );
 	into.add ( "ahead_a_crate_left_behind_goes_back_to_the_server", ahead_a_crate_left_behind_goes_back_to_the_server );
 	into.add ( "ahead_shots_meet_it_where_the_player_saw_it", ahead_shots_meet_it_where_the_player_saw_it );
 	into.add ( "ahead_a_pushed_stack_falls_alike_for_all", ahead_a_pushed_stack_falls_alike_for_all );

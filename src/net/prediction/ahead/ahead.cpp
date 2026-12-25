@@ -2,6 +2,7 @@
 #include "net/replication/lending/lending.h"
 #include "net/replication/parentage/parentage.h"
 #include "net/sessions/client_side/client_side.h"
+#include "play/draping/draping.h"
 #include "play/moving/moving.h"
 #include "play/vehicles/vehicles.h"
 #include "world/cells/cells.h"
@@ -105,6 +106,16 @@ void net::ahead_tell_one ( world::world& in, world::entity one ) {
 		told.angular_velocity = { 0.0f, 0.0f, flat.angular_velocity };
 		told.asleep = flat.asleep;
 
+	} else if ( world::world_has ( in, one, in.types.soft_body_3d ) ) {
+
+		stock::list < uint8_t > shape;
+
+		play::draping_lift ( in, one, shape );
+
+		stock::vector3 speed = play::draping_speed ( shape );
+
+		told.velocity = { speed.x, speed.y, speed.z };
+
 	}
 
 	if ( !stock::bytes_equal ( &told, &before, sizeof ( told ) ) )
@@ -186,6 +197,29 @@ void net::ahead_drive_write ( world::world& in, world::entity one, const ahead_d
 		world::cells_write ( in, kept.one, in.types.rotation, kept.turn );
 
 	}
+
+}
+
+void net::ahead_shape_read ( const world::world& in, world::entity one, stock::list < uint8_t >& out ) {
+
+	out.clear ( );
+
+	if ( world::world_has ( in, one, in.types.soft_body_3d ) )
+		play::draping_lift ( in, one, out );
+
+}
+
+void net::ahead_shape_write ( world::world& in, world::entity one, const stock::list < uint8_t >& from ) {
+
+	lathe::net_ahead told;
+
+	if ( from.empty ( ) || !world::cells_read ( in, one, in.types.net_ahead, told ) )
+		return;
+
+	stock::list < uint8_t > made = from;
+
+	play::draping_hasten ( made, { told.velocity.x, told.velocity.y, told.velocity.z } );
+	play::draping_lay ( in, made );
 
 }
 
@@ -363,8 +397,12 @@ void net::ahead_put ( client_side& of, int64_t tick ) {
 		ahead_state& kept = one.history [ static_cast < int32_t > ( tick % one.history.count ( ) ) ];
 		const entity_state* truth = ahead_truth ( of, one.net );
 
-		if ( kept.tick != tick )
+		if ( kept.tick != tick ) {
+
 			ahead_drive_read ( *of.in, one.local, kept.drive );
+			ahead_shape_read ( *of.in, one.local, kept.shape );
+
+		}
 
 		if ( truth )
 			kept.state = *truth;
@@ -397,6 +435,7 @@ void net::ahead_write ( client_side& of, int64_t tick ) {
 		ahead_drive_write ( *of.in, one->local, kept.drive );
 		state_write ( *of.in, of.replicas.catalog, one->local, kept.state, of.replicas.ids );
 		ahead_hear ( *of.in, one->local );
+		ahead_shape_write ( *of.in, one->local, kept.shape );
 
 	}
 
@@ -415,6 +454,7 @@ void net::ahead_keep ( client_side& of, int64_t tick ) {
 		ahead_tell_one ( *of.in, one.local );
 		state_read ( *of.in, of.replicas.catalog, one.local, of.replicas.ids, kept.state );
 		ahead_drive_read ( *of.in, one.local, kept.drive );
+		ahead_shape_read ( *of.in, one.local, kept.shape );
 
 	}
 

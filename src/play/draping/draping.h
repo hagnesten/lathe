@@ -166,6 +166,18 @@ namespace play {
 
 	void draping_save ( world::world& in, const stock::list < drape >& from );
 
+	int32_t draping_bytes ( const drape_head& head );
+
+	bool draping_find ( const world::world& in, uint64_t key, int32_t& at, drape_head& head );
+
+	bool draping_lift ( const world::world& in, world::entity one, stock::list < uint8_t >& out );
+
+	void draping_lay ( world::world& in, const stock::list < uint8_t >& from );
+
+	stock::vector3 draping_speed ( const stock::list < uint8_t >& of );
+
+	void draping_hasten ( stock::list < uint8_t >& of, stock::vector3 to );
+
 	bool draping_shown ( const world::world& in, world::entity one, const stock::list < drape >& all, forming_cloth& cloth, stock::list < stock::vector3 >& points, stock::vector3& block );
 
 }

@@ -249,6 +249,7 @@ Crates, balls and doors that anyone may push or shoot at belong to nobody, so th
 Within reach the body is [predicted](#prediction) with the player's own entity: it moves in the same tick as the push, on the tick the player is on, and touches the player and the other bodies near it as it will on the server. The server still decides. When a snapshot shows that one of them was elsewhere, all of them and the player go back to that tick together and the ticks since then are run again; the picture closes the gap as it does for the player's own entity, in place and in rotation. Out of reach a body is drawn between snapshots like everything else. It goes over from one to the other without a jump, closing half the gap every 250 ms, and only leaves at a quarter more than `reach`, so that one at the edge does not change back and forth.
 
 - It works for 2D and 3D bodies.
+- It works for a [soft body](physics.md#soft-bodies) too. The server puts its place, turn and speed right; how it is squeezed is worked out by each computer and kept for the ticks that may have to run again. [Cloth](physics.md#cloth) and [liquid](physics.md#liquids) are never sent: every computer works out its own, so folds and drops differ between players. Let nothing that decides the game hang on them.
 - Give it to the player's own entity too, with a `walker`, a body or a `vehicle`, so that its speed is put right with its place.
 - A [vehicle](physics.md#vehicles) goes back with its engine, gear, steering and wheels, so a car its player drives answers at once. Set its pedals from `net_input` in a system that runs on both sides. Every player is sent its pedals, gear, engine speed and steering, enough for its sound and the turn of its wheels.
 - Every body a crate leans on should have it too. One without it stands where the server had it a moment ago.
@@ -258,7 +259,7 @@ Within reach the body is [predicted](#prediction) with the player's own entity: 
 
 ![Player 1 walks through a stack of crates at 100 ms each way: both players see it fall at once, and each has 7 bodies ahead](../media/network-ahead.png)
 
-In the scene view a selected body shows its `reach` as circles around it. The Connections page of the Network view counts the bodies each player has ahead. The tests `ahead_a_pushed_crate_moves_with_its_player`, `ahead_a_crate_left_behind_goes_back_to_the_server`, `ahead_a_pushed_stack_falls_alike_for_all`, `ahead_shots_meet_it_where_the_player_saw_it`, `ahead_a_driven_car_answers_at_once` and `ahead_a_struck_car_is_put_right_with_its_wheels` cover it at 100 ms each way with 2% loss.
+In the scene view a selected body shows its `reach` as circles around it. The Connections page of the Network view counts the bodies each player has ahead. The tests `ahead_a_pushed_crate_moves_with_its_player`, `ahead_a_pushed_cushion_moves_with_its_player`, `ahead_a_crate_left_behind_goes_back_to_the_server`, `ahead_a_pushed_stack_falls_alike_for_all`, `ahead_shots_meet_it_where_the_player_saw_it`, `ahead_a_driven_car_answers_at_once` and `ahead_a_struck_car_is_put_right_with_its_wheels` cover it at 100 ms each way with 2% loss.
 
 ### Marking moments in a recording
 
