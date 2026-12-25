@@ -5,7 +5,7 @@
 #include "tests/draping_tests/draping_tests.h"
 #include "sdk/lathe/lathe.h"
 
-#define MINGLING_SCENE_HASH 0x75AD90C4B7A2C976ull
+#define MINGLING_SCENE_HASH 0x8776971A118E87D4ull
 
 namespace tests {
 
@@ -22,6 +22,8 @@ namespace tests {
 	void mingling_a_sheet_lies_over_a_soft_body ( check& report );
 
 	void mingling_two_sheets_lie_on_each_other ( check& report );
+
+	void mingling_two_sheets_lie_over_a_soft_body ( check& report );
 
 	void mingling_soft_bodies_stack ( check& report );
 

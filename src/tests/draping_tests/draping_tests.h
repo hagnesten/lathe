@@ -6,7 +6,7 @@
 #include "tests/bodies_tests/bodies_tests.h"
 #include "sdk/lathe/lathe.h"
 
-#define DRAPING_SCENE_HASH 0x126C36D277C4A0D5ull
+#define DRAPING_SCENE_HASH 0xFFD9FC22DCECBF4Eull
 
 namespace tests {
 

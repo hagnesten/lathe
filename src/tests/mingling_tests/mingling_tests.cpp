@@ -159,6 +159,68 @@ void tests::mingling_two_sheets_lie_on_each_other ( check& report ) {
 
 }
 
+void tests::mingling_two_sheets_lie_over_a_soft_body ( check& report ) {
+
+	draping_bench bench;
+	world::world& game = bench.bodies.game;
+	lathe::soft_body_3d how;
+	lathe::cloth_3d wide;
+	stock::quaternion flat = stock::axis_angle ( { 1.0f, 0.0f, 0.0f }, -stock::pi_float * 0.5f );
+	stock::quaternion turned = stock::axis_angle ( { 0.0f, 1.0f, 0.0f }, stock::pi_float * 0.25f ) * flat;
+	float fastest = 0.0f;
+	int32_t at_tick = 0;
+
+	bodies_bench_start ( bench.bodies );
+	surfaces_slab ( game, 0.0, -0.5, 0.0, 20.0f, 1.0f, 20.0f );
+	how.size = { 0.9f, 0.6f, 0.9f };
+	how.mass = 8.0f;
+	how.stiffness = 40.0f;
+	how.cells = 8;
+	wide.size = { 1.5f, 1.5f };
+	wide.columns = 30;
+	wide.rows = 30;
+	wide.hold = lathe::CLOTH_LOOSE;
+	wide.thickness = 0.02f;
+
+	world::entity cushion = jellies_add ( game, { 0.0, 0.32, 0.0 }, how );
+	world::entity lower = draping_add ( game, { 0.0, 0.95, 0.0 }, wide );
+
+	wide.size = { 1.0f, 1.0f };
+	wide.columns = 22;
+	wide.rows = 22;
+
+	world::entity upper = draping_add ( game, { 0.0, 1.3, 0.0 }, wide );
+	world::entity all [ 3 ] = { cushion, lower, upper };
+	stock::list < stock::vector3 > before [ 3 ];
+
+	surfaces_give ( game, lower, game.types.rotation, &flat, sizeof ( flat ) );
+	surfaces_give ( game, upper, game.types.rotation, &turned, sizeof ( turned ) );
+
+	for ( int32_t tick = 0; tick < 300 && fastest < 15.0f; tick++ ) {
+
+		bodies_run ( bench.bodies, 1 );
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			stock::list < stock::vector3 > now = draping_points ( game, all [ i ] );
+			float most = 0.0f;
+
+			for ( int32_t k = 0; k < now.count ( ) && now.count ( ) == before [ i ].count ( ); k++ )
+				most = stock::max ( most, stock::length ( now [ k ] - before [ i ] [ k ] ) * 60.0f );
+
+			at_tick = most > fastest ? tick : at_tick;
+			fastest = stock::max ( fastest, most );
+			before [ i ] = now;
+
+		}
+
+	}
+
+	report.expect ( fastest < 8.0f, stock::writer ( ).add ( "two sheets fall on a soft ball, and nothing ever moves faster than " ).fixed ( fastest, 1 ).add ( " m/s, in tick " ).number ( at_tick ).get ( ) );
+	report.same ( mingling_inside ( game, cushion, draping_points ( game, upper ) ), 0, "none of the upper one's points is inside the ball" );
+
+}
+
 void tests::mingling_soft_bodies_stack ( check& report ) {
 
 	draping_bench bench;
@@ -553,6 +615,7 @@ void tests::mingling_tests ( suite& into ) {
 
 	into.add ( "mingling_a_sheet_lies_over_a_soft_body", mingling_a_sheet_lies_over_a_soft_body );
 	into.add ( "mingling_two_sheets_lie_on_each_other", mingling_two_sheets_lie_on_each_other );
+	into.add ( "mingling_two_sheets_lie_over_a_soft_body", mingling_two_sheets_lie_over_a_soft_body );
 	into.add ( "mingling_soft_bodies_stack", mingling_soft_bodies_stack );
 	into.add ( "mingling_soft_bodies_bounce_apart", mingling_soft_bodies_bounce_apart );
 	into.add ( "mingling_a_sheet_falls_when_what_held_it_goes", mingling_a_sheet_falls_when_what_held_it_goes );

@@ -258,6 +258,8 @@ A resting cloth sleeps until its pins, its settings or something it touches move
 
 Cloths and [soft bodies](#soft-bodies) that `collide` lie on each other, slide and push, where their layers touch. They stay half of both thicknesses apart and rub with the geometric mean of both frictions. Those that are near each other are solved together, as often as the one with the highest `rate`. A cloth that something holds never counts as more than four times lighter than what lies on it, so a thin sheet with its edge held carries water and heavy soft bodies.
 
+![The game view paused at tick 300: a tap has filled a sheet held at its corners until the water runs over its rim, a white sheet lies on a blue one over a cushion, and three soft boxes stand on each other](../media/soft-contact.png)
+
 A cloth meets other bodies at its points, so thin things and sharp edges can show through between them; more cells or a greater `thickness` hide them.
 
 ## Soft bodies
@@ -758,6 +760,8 @@ void game::jump ( lathe::query < const lathe::position_2d&, lathe::rigid_body_2d
 The `shape` is a collider like the component: its `shape`, `size`, `radius`, `height` and `center` count, not scaled by any entity.
 
 ## Lines through walls
+
+![A shot from the left through a plaster wall, a wooden block and a steel plate into a steel block: green where it enters, blue where it leaves, red inside, and the yellow path gets thinner as the shot loses force until it stops in the last block](../media/passages.png)
 
 `through_3d ( from, direction, distance, passages, most, layers, ignore, seer, moment )` and `through_2d` follow a line through everything on it instead of stopping at the first surface. They return how many colliders it crosses and write the nearest `most` as `lathe::passage`, in the order the line enters them:
 

@@ -14,7 +14,6 @@
 #define MINGLING_LIGHTEST FRAMES_HUGE
 #define MINGLING_LIGHTEST_HELD 4.0f
 #define MINGLING_HOLDS 12
-#define MINGLING_BACK 0.1f
 
 namespace physics {
 
@@ -77,7 +76,6 @@ namespace physics {
 		stock::vector3 shift;
 		float thickness = 0.0f;
 		float friction = 0.0f;
-		float reach = 0.0f;
 		float push_most = 0.0f;
 		stock::list < fold_spot > spots;
 
@@ -131,8 +129,6 @@ namespace physics {
 	void mingling_part ( const stock::list < soft_mate >& mates, const stock::list < mingle_skin >& skins, const mingle_meeting& meeting );
 
 	stock::vector3 mingling_at ( const soft_spot& of, const stock::list < soft_point >& points );
-
-	void mingling_return ( const stock::list < soft_mate >& mates, const stock::list < mingle_skin >& skins, const mingle_meeting& meeting );
 
 	void mingling_grip ( const soft_spot& of, float share, mingle_grip& out );
 

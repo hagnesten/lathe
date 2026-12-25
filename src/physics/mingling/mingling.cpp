@@ -93,9 +93,6 @@ void physics::mingling_solve ( const space& in, const stock::list < zone >& zone
 		for ( const mingle_meeting& meeting : meetings )
 			mingling_part ( mates, skins, meeting );
 
-		for ( int32_t i = 0; i < meetings.count ( ) && slice == mates [ 0 ].run->slices; i++ )
-			mingling_return ( mates, skins, meetings [ i ] );
-
 		for ( const soft_mate& mate : mates ) {
 
 			if ( mate.flow )
@@ -266,8 +263,6 @@ void physics::mingling_gather ( const soft_mate& one, const mingle_skin& points,
 			stock::vector3 way = solid ? stock::vector3 ( ) : mingling_way ( faces, f, near, [ & ] ( int32_t corner ) { return other.state->points [ corner ]; } );
 			bool behind = stock::length ( way ) > 0.0f ? stock::dot ( way, at - near.point ) < 0.0f : stock::dot ( normal, at - a ) < 0.0f;
 
-			out.reach = stock::max ( out.reach, reach );
-
 			if ( far < nearest [ point ].far || ( far == nearest [ point ].far && !behind ) )
 				nearest [ point ] = { far, f, behind };
 
@@ -299,6 +294,7 @@ void physics::mingling_part ( const stock::list < soft_mate >& mates, const stoc
 
 	float lightest = mingling_lightest ( mates [ meeting.one ] );
 	float lightest_below = mingling_lightest ( mates [ meeting.other ] );
+	bool solid = !mates [ meeting.other ].form->cells.empty ( );
 
 	for ( const fold_spot& spot : meeting.spots ) {
 
@@ -342,6 +338,9 @@ void physics::mingling_part ( const stock::list < soft_mate >& mates, const stoc
 		for ( int32_t c = 0; c < 3; c++ )
 			slid = slid - ( held [ c ] - mingling_at ( faces.spots [ corners [ c ] ], other.start ) ) * near.shares [ c ];
 
+		if ( !above && !solid && far > meeting.thickness + stock::length ( slid ) )
+			continue;
+
 		float closing = -stock::dot ( slid, way );
 		float deep = stock::min ( above ? meeting.thickness - far : meeting.thickness, closing + meeting.push_most * one.slice );
 
@@ -354,58 +353,6 @@ void physics::mingling_part ( const stock::list < soft_mate >& mates, const stoc
 
 		mingling_push ( grip, change * part, one.points );
 		mingling_push ( under, change * -part_below, other.points );
-
-	}
-
-}
-
-void physics::mingling_return ( const stock::list < soft_mate >& mates, const stock::list < mingle_skin >& skins, const mingle_meeting& meeting ) {
-
-	soft_run& one = *mates [ meeting.one ].run;
-	const soft_run& other = *mates [ meeting.other ].run;
-	const mingle_skin& faces = skins [ meeting.other ];
-	stock::list < mingle_near > nearest;
-
-	if ( !mates [ meeting.one ].form->cells.empty ( ) || !mates [ meeting.other ].form->cells.empty ( ) )
-		return;
-
-	auto closest = [ & ] ( const fold_spot& spot ) {
-
-		const int32_t* corners = faces.faces [ spot.face ].points;
-
-		return folding_closest ( other.points [ corners [ 0 ] ].at, other.points [ corners [ 1 ] ].at, other.points [ corners [ 2 ] ].at, one.points [ spot.point ].at + meeting.shift );
-
-	};
-
-	nearest.resize ( one.points.count ( ) );
-
-	for ( int32_t i = 0; i < meeting.spots.count ( ); i++ ) {
-
-		const fold_spot& spot = meeting.spots [ i ];
-		float far = stock::length ( one.points [ spot.point ].at + meeting.shift - closest ( spot ).point );
-
-		if ( far < nearest [ spot.point ].far )
-			nearest [ spot.point ] = { far, i, false };
-
-	}
-
-	for ( const mingle_near& found : nearest ) {
-
-		if ( found.which < 0 || found.far > meeting.reach )
-			continue;
-
-		const fold_spot& spot = meeting.spots [ found.which ];
-		soft_point& point = one.points [ spot.point ];
-		fold_near near = closest ( spot );
-		stock::vector3 across = mingling_way ( faces, spot.face, near, [ & ] ( int32_t corner ) { return other.points [ corner ].at; } ) * spot.side;
-
-		if ( !( point.light > 0.0f ) || !( stock::length ( across ) > 0.0f ) || stock::dot ( point.at + meeting.shift - near.point, across ) >= 0.0f )
-			continue;
-
-		stock::vector3 back = stock::normalize ( across ) * ( found.far + meeting.thickness * MINGLING_BACK );
-
-		point.at = point.at + back;
-		one.start [ spot.point ].at = one.start [ spot.point ].at + back;
 
 	}
 
