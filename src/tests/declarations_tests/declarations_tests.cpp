@@ -138,6 +138,45 @@ void tests::declarations_read_enums_nesting_and_templates ( check& report ) {
 
 }
 
+void tests::declarations_keep_methods_and_templates_when_asked ( check& report ) {
+
+	const char* source =
+		"namespace game {\n"
+		"struct bag {\n"
+		"\tint32_t count = 0;\n"
+		"\tbool has ( int32_t what, float least = 0.5f ) const { return count > what; }\n"
+		"};\n"
+		"template < typename kind > struct shelf {\n"
+		"\tkind* first = nullptr;\n"
+		"\tint32_t size ( ) const { return 0; }\n"
+		"};\n"
+		"}\n";
+	code::source_file file;
+	code::declared_unit plain;
+	code::declared_unit whole;
+	code::problems problems;
+
+	whole.every_function = true;
+	whole.every_template = true;
+	report.expect ( declarations_read ( source, plain, problems ) && plain.methods.empty ( ) && !code::declare_find ( plain, "shelf" ), "methods and templates are left out as usual" );
+	report.expect ( code::source_read ( "game.cpp", source, stock::length ( source ), file, problems ) && code::declare_read ( file, whole, problems ), "the same code reads with everything asked for" );
+	report.same ( whole.methods.count ( ), 2, "both methods are kept" );
+
+	if ( whole.methods.count ( ) == 2 ) {
+
+		const code::declaration& has = whole.methods [ 0 ];
+
+		report.expect ( has.name == "has" && has.space == "bag" && has.parameters.count ( ) == 2 && has.parameters [ 1 ].name == "least", "with the struct they belong to and their parameters" );
+		report.expect ( whole.methods [ 1 ].name == "size" && whole.methods [ 1 ].space == "shelf", "those of a template too" );
+
+	}
+
+	const code::declaration* shelf = code::declare_find ( whole, "shelf" );
+
+	report.expect ( shelf && declarations_member ( *shelf, "first" ), "and a template keeps its members" );
+
+}
+
 void tests::declarations_report_what_they_cannot_read ( check& report ) {
 
 	code::declared_unit unit;
@@ -190,6 +229,7 @@ void tests::declarations_tests ( suite& into ) {
 
 	into.add ( "declarations_read_components_and_systems", declarations_read_components_and_systems );
 	into.add ( "declarations_read_enums_nesting_and_templates", declarations_read_enums_nesting_and_templates );
+	into.add ( "declarations_keep_methods_and_templates_when_asked", declarations_keep_methods_and_templates_when_asked );
 	into.add ( "declarations_report_what_they_cannot_read", declarations_report_what_they_cannot_read );
 	into.add ( "declarations_survive_any_tokens", declarations_survive_any_tokens );
 

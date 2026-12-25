@@ -97,8 +97,10 @@ namespace code {
 	struct declared_unit {
 
 		stock::list < declaration > declarations;
+		stock::list < declaration > methods;
 		stock::list < type_ref > types;
 		bool every_function = false;
+		bool every_template = false;
 
 	};
 

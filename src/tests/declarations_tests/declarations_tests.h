@@ -13,6 +13,8 @@ namespace tests {
 
 	void declarations_read_enums_nesting_and_templates ( check& report );
 
+	void declarations_keep_methods_and_templates_when_asked ( check& report );
+
 	void declarations_report_what_they_cannot_read ( check& report );
 
 	void declarations_survive_any_tokens ( check& report );

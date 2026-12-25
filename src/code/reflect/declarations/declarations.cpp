@@ -306,7 +306,9 @@ void code::declare_scope ( declare_reader& reader, declaration* holder, const st
 			if ( declare_at_mark ( reader, "<" ) )
 				declare_skip_angles ( reader );
 
-			declare_skip_declaration ( reader );
+			if ( !reader.into->every_template )
+				declare_skip_declaration ( reader );
+
 			pending.clear ( );
 
 			continue;
@@ -1102,9 +1104,11 @@ void code::declare_member_or_function ( declare_reader& reader, stock::list < de
 
 	if ( declare_at_mark ( reader, "(" ) ) {
 
-		if ( holder ) {
-
+		if ( holder )
 			holder->has_functions = true;
+
+		if ( holder && !reader.into->every_function ) {
+
 			declare_skip_declaration ( reader );
 
 			return;
@@ -1115,7 +1119,12 @@ void code::declare_member_or_function ( declare_reader& reader, stock::list < de
 
 		made.kind = declared_kind::FUNCTION;
 		made.name = name;
-		made.space = reader.spaces.empty ( ) ? stock::text ( ) : reader.spaces.back ( );
+
+		if ( holder )
+			made.space = holder->name;
+		else if ( !reader.spaces.empty ( ) )
+			made.space = reader.spaces.back ( );
+
 		made.returns = type;
 		made.file = reader.file->name;
 		made.line = start.line;
@@ -1124,7 +1133,9 @@ void code::declare_member_or_function ( declare_reader& reader, stock::list < de
 		declare_parameters ( reader, made );
 		declare_skip_declaration ( reader );
 
-		if ( !made.attributes.empty ( ) || reader.into->every_function )
+		if ( holder )
+			reader.into->methods.push ( stock::move ( made ) );
+		else if ( !made.attributes.empty ( ) || reader.into->every_function )
 			reader.into->declarations.push ( stock::move ( made ) );
 
 		return;
