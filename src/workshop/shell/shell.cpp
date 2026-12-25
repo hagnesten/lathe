@@ -123,6 +123,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.stats_shown = &made.stats_shown;
 	at.frame_cap = &made.frame_cap;
 	at.game_shape = &made.game_shape;
+	at.handset = &made.handset;
 	at.scene_part = &made.scene_part;
 	at.hdr_range = &made.hdr_range;
 	at.shipped = &made.shipped;
@@ -2805,7 +2806,7 @@ bool workshop::shell_hears ( shell& made ) {
 
 bool workshop::shell_looks ( shell& made ) {
 
-	return made.captured && !made.previewing.active && play::looking_held ( shell_steered ( made ) );
+	return made.captured && !made.previewing.active && !made.handset.touch && play::looking_held ( shell_steered ( made ) );
 
 }
 

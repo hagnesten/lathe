@@ -100,6 +100,7 @@ namespace world {
 		const smoothing* last = nullptr;
 		entity_shown shown = nullptr;
 		const void* shown_given = nullptr;
+		int32_t quality_shown = -1;
 		stock::table < stock::text, stock::text > asset_ids;
 		stock::table < uint64_t, stock::text > asset_paths;
 		stock::list < roster* > rosters;

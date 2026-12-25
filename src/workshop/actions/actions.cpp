@@ -76,6 +76,7 @@
 #include "workshop/turning/turning.h"
 #include "workshop/previewing/previewing.h"
 #include "workshop/pacing/pacing.h"
+#include "workshop/handsets/handsets.h"
 #include "workshop/revealing/revealing.h"
 #include "workshop/interfacing/interfacing.h"
 #include "workshop/display/display.h"
@@ -1019,6 +1020,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	ordering_register ( registry );
 	turning_register ( registry );
 	pacing_register ( registry );
+	handsets_register ( registry );
 	revealing_register ( registry );
 	interfacing_register ( registry );
 	previewing_register ( registry );

@@ -122,11 +122,14 @@ void workshop::views_game_bar ( shell& made ) {
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	ui.nodes [ bar ].inset = made.look.space;
 
-	if ( game && game->width > 0 && game->height > 0 ) {
+	const handset& device = handsets_of ( made.handset );
+	bool framed = device.width > 0;
+
+	if ( framed || ( game && game->width > 0 && game->height > 0 ) ) {
 
 		stock::writer size;
 
-		size.number ( game->width ).add ( " \xC3\x97 " ).number ( game->height );
+		size.number ( framed ? device.width : game->width ).add ( " \xC3\x97 " ).number ( framed ? device.height : game->height );
 		gui::label ( ui, size.get ( ), gui::tone::TEXT_DIM );
 
 	}
@@ -137,12 +140,15 @@ void workshop::views_game_bar ( shell& made ) {
 	for ( int32_t i = 0; i < PACING_SHAPES; i++ )
 		shapes.push ( stock::text ( pacing_shape_title ( i ) ) );
 
+	views_game_device ( made );
+
 	int32_t shape = ui.nodes.count ( );
 
-	if ( gui::choice ( ui, "aspect", pacing_shape_title ( made.game_shape ), shapes, shaped ) && shaped >= 0 && shaped < PACING_SHAPES )
+	if ( !framed && gui::choice ( ui, "aspect", pacing_shape_title ( made.game_shape ), shapes, shaped ) && shaped >= 0 && shaped < PACING_SHAPES )
 		shell_act ( made, action_line ( "game_aspect" ).text ( "aspect", pacing_shape_name ( shaped ) ) );
 
-	gui::tip ( ui, shape, shell_tip ( made, "game_aspect" ).get ( ) );
+	if ( !framed )
+		gui::tip ( ui, shape, shell_tip ( made, "game_aspect" ).get ( ) );
 
 	if ( watched && !narrow )
 		views_game_watch ( made );
@@ -178,6 +184,48 @@ void workshop::views_game_bar ( shell& made ) {
 	ui.nodes [ below ].inset = made.look.space;
 	views_game_watch ( made );
 	gui::end ( ui );
+
+}
+
+void workshop::views_game_device ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	const handset& device = handsets_of ( made.handset );
+	const stock::text tip = shell_tip ( made, "game_device" );
+	stock::list < stock::text > devices;
+	stock::list < stock::text > tiers;
+	int32_t device_picked = -1;
+	int32_t tier_picked = -1;
+
+	for ( const handset& one : handsets_known )
+		devices.push ( stock::text ( one.title ) );
+
+	int32_t chosen = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "device", device.title, devices, device_picked ) && device_picked >= 0 && device_picked < HANDSETS )
+		shell_act ( made, action_line ( "game_device" ).text ( "device", handsets_name ( device_picked ) ) );
+
+	gui::tip ( ui, chosen, tip.get ( ) );
+
+	if ( device.width <= 0 )
+		return;
+
+	for ( int32_t i = 0; i < HANDSETS_TIERS; i++ )
+		tiers.push ( stock::text ( handsets_tier_title ( i ) ) );
+
+	int32_t leveled = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "tier", handsets_tier_title ( made.handset.tier ), tiers, tier_picked ) && tier_picked >= 0 && tier_picked < HANDSETS_TIERS )
+		shell_act ( made, action_line ( "game_device" ).text ( "quality", handsets_tier_name ( tier_picked ) ) );
+
+	gui::tip ( ui, leveled, tip.get ( ) );
+
+	int32_t touched = ui.nodes.count ( );
+
+	if ( gui::selectable ( ui, "Touch", made.handset.touch ) )
+		shell_act ( made, made.handset.touch ? "game_device touch=off" : "game_device touch=on" );
+
+	gui::tip ( ui, touched, tip.get ( ) );
 
 }
 
@@ -217,6 +265,16 @@ void workshop::views_game_watch ( shell& made ) {
 
 void workshop::views_game_fit ( const shell& made, float x, float y, float width, float height, float* out ) {
 
+	const handset& device = handsets_of ( made.handset );
+
+	if ( device.width > 0 ) {
+
+		handsets_fit ( device, x, y, width, height, out );
+
+		return;
+
+	}
+
 	const workshop::project* game = made.at ? made.at->game : nullptr;
 	float aspect = pacing_shape_aspect ( made.game_shape, game, width, height );
 	float fit_width = width;
@@ -245,13 +303,29 @@ void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, 
 	gui::stage& stage = tile.guest ? tile.guest->play->stage : made.play.stage;
 	bool steered = !made.previewing.active && ( !tile.guest || tile.guest == made.network.guests [ made.network.steered ] );
 	bool measured = made.stats_shown && ( !tile.guest || tile.guest == made.network.guests [ 0 ] );
+	const handset& device = handsets_of ( made.handset );
+	bool framed = device.width > 0;
 	float fit [ 4 ] = { };
 
 	views_game_fit ( made, x, y, width, height, fit );
 	whitening_look ( made, paint );
+
+	if ( framed )
+		handsets_body ( device, paint, fit );
+
+	float across = framed ? static_cast < float > ( device.width ) : fit [ 2 ];
+	float down = framed ? static_cast < float > ( device.height ) : fit [ 3 ];
+
+	for ( int32_t i = 0; i < 4; i++ )
+		stage.device_insets [ i ] = device.insets [ i ];
+
 	graphics::canvas_clip_push ( paint, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ] );
 
-	if ( views_game_show ( tile, stage, made.screen, paint, fit, fit [ 2 ], fit [ 3 ], true, steered ) && measured )
+	bool shown = views_game_show ( tile, stage, made.screen, paint, fit, across, down, true, steered );
+
+	handsets_hole ( device, paint, fit );
+
+	if ( shown && measured )
 		overlaying_draw ( made, paint, fit [ 0 ] + fit [ 2 ] - OVERLAYING_MARGIN, fit [ 1 ] + OVERLAYING_MARGIN );
 
 	graphics::canvas_clip_pop ( paint );
@@ -321,6 +395,8 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 
 	}
 
+	in->quality_shown = handsets_quality ( made.handset );
+
 	if ( playing )
 		play::readying_draw ( play, paint );
 
@@ -331,6 +407,8 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 		play::prelude_draw ( play.prelude, paint, 0.0f, 0.0f, width, height );
 	else
 		play::play_draw ( *in, *plan, *host, screen, paint, 0.0f, 0.0f, width, height, time, playing && ( !tile.guest || tile.guest->session.peers.on ) ? &play.smooth : nullptr );
+
+	in->quality_shown = -1;
 	graphics::canvas_transform_pop ( paint );
 
 	if ( tile.guest )

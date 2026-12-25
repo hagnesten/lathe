@@ -17,6 +17,8 @@ namespace workshop {
 
 	void views_game_bar ( shell& made );
 
+	void views_game_device ( shell& made );
+
 	void views_game_watch ( shell& made );
 
 	void views_game_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );

@@ -41,6 +41,7 @@
 #include "workshop/coloring/coloring.h"
 #include "workshop/suggesting/suggesting.h"
 #include "workshop/pacing/pacing.h"
+#include "workshop/handsets/handsets.h"
 #include "workshop/parcels/parcels.h"
 #include "workshop/profiling/profiling.h"
 #include "play/delays/delays.h"
@@ -795,6 +796,7 @@ namespace workshop {
 		bool stats_shown = false;
 		int32_t frame_cap = 0;
 		int32_t game_shape = 0;
+		handset_state handset;
 		int32_t scene_part = 0;
 		int32_t hdr_range = 0;
 		int32_t hdr_shown = 0;

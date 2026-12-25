@@ -1127,11 +1127,30 @@ The bar over the Game view shows the game's size, and its settings for while it 
 
 Stats and the frame rate are kept with the theme in `%APPDATA%\Lathe\appearance.lines` and come back the next time.
 
+### Previewing a device
+
+The device list in the bar shows the game as a phone, a tablet, a handheld, a laptop or a television would. The game is drawn at the device's own resolution and scaled to fit the view, inside a frame, with the camera cut-out where the device has one.
+
+| Device | Screen | Edges kept free | Touch | Quality |
+| --- | --- | --- | --- | --- |
+| Phone, upright | 1080 × 2340 | 110 above, 70 below | yes | Medium |
+| Phone, sideways | 2340 × 1080 | 110 left and right, 60 below | yes | Medium |
+| Small phone | 720 × 1280 | 48 above | yes | Low |
+| Tablet | 2048 × 1536 | 40 above and below | yes | Medium |
+| Handheld | 1280 × 800 | none | yes | Medium |
+| Laptop | 1920 × 1200 | none | no | Medium |
+| Television | 3840 × 2160 | 192 left and right, 108 above and below | no | High |
+
+These are typical devices, not particular models. The free edges go into the safe area, so an interface anchored to it moves clear of the camera and the corners. Insets that the game's own style asks for still count when they are larger.
+
+With Touch on, the left mouse button is a finger on the screen: it presses on-screen controls, drags and swipes, and `held.screen ( )` reports it. The mouse does not turn the camera while it is a finger. The quality list draws the game at the Low, Medium or High tier of `quality_3d` without changing the scene; Scene quality uses what the scene asks for. The preview does not slow the computer down to a device's speed, so frame times still have to be measured on the device.
+
 | Action | Does |
 | --- | --- |
 | `game_stats [shown=on\|off]` | Shows or hides the stats; switches them over without `shown` |
 | `game_frame_rate fps=unlimited\|30\|60\|120\|144\|240` | Caps the frames a second |
 | `game_aspect aspect=project\|free\|16:9\|16:10\|4:3\|21:9\|9:16\|1:1` | Shapes the Game view. Play > Aspect |
+| `game_device [device=none\|phone\|phone_wide\|small_phone\|tablet\|handheld\|laptop\|television] [touch=on\|off] [quality=low\|medium\|high\|scene]` | Previews a device; choosing one sets touch and quality to what it has. Play > Preview device |
 
 A change is saved to the scene file after each frame that made one. With no scene the editor starts an untitled scene in memory; `--shot` fills it with a few entities and draws one frame without a window, for pictures and the spacing audit.
 

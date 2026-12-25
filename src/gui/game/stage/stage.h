@@ -72,6 +72,7 @@ namespace gui {
 		theme look = style_game ( );
 		theme scaled = style_game ( );
 		stage_fit fit;
+		float device_insets [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		sheet styled;
 		stage_font fonts [ SHEET_FONTS_MOST ];
 		uint32_t fonts_made = 0;

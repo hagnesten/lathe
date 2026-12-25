@@ -2117,6 +2117,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( made.captured )
 			input::devices_sample ( shown, read, now, made.held );
 
+		if ( made.handset.touch )
+			made.held.mouse [ static_cast < int32_t > ( os::mouse_button::LEFT ) ] = false;
+
 		if ( made.play.playing )
 			play::handling_settle ( workshop::shell_steered ( made ), now, made.held );
 
@@ -2405,7 +2408,8 @@ bool program::editing_handled ( workshop::shell& made, const os::event& got ) {
 	seen.touch.y = ( y - fit [ 1 ] ) / made.game_scale;
 	seen.x = static_cast < int32_t > ( seen.touch.x );
 	seen.y = static_cast < int32_t > ( seen.touch.y );
-	steered.handling.fingers.unit = made.dpi / made.game_scale;
+	steered.handling.fingers.unit = made.handset.device == HANDSETS_NONE ? made.dpi / made.game_scale : workshop::handsets_of ( made.handset ).density;
+	workshop::handsets_finger ( made.handset, seen );
 
 	return play::handling_event ( steered, seen, false, made.held );
 

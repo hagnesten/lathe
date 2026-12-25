@@ -71,6 +71,9 @@ lathe::quality_3d play::quality_find ( world::world& in ) {
 
 	}
 
+	if ( in.quality_shown >= 0 )
+		found.level = static_cast < uint32_t > ( in.quality_shown );
+
 	return quality_of ( found );
 
 }

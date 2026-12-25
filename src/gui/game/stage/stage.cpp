@@ -83,6 +83,11 @@ void gui::stage_use_sheet ( stage& on, sheet& from ) {
 
 void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float width, float height ) {
 
+	stage_fit fit = on.fit;
+
+	for ( int32_t i = 0; i < 4; i++ )
+		fit.insets [ i ] = stock::max ( fit.insets [ i ], on.device_insets [ i ] );
+
 	controls_begin ( on );
 	stage_navigate ( on );
 	on.top_at = NODES_NONE;
@@ -92,7 +97,7 @@ void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float
 	on.touchables.clear ( );
 	on.scale = stage_scale ( on.fit, width, height );
 	on.scaled = stage_scaled ( on.look, on.scale );
-	stage_safe ( on.fit, width, height, on.safe_box );
+	stage_safe ( fit, width, height, on.safe_box );
 	on.ui.keys = on.keys;
 	on.keys = keyboard_state ( );
 	nodes_begin ( on.ui, on.scaled, font, width, height, on.pointer );

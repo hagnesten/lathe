@@ -109,6 +109,8 @@ namespace workshop {
 
 	struct previewing_state;
 
+	struct handset_state;
+
 	enum class argument_kind : uint8_t {
 
 		TEXT,
@@ -193,6 +195,7 @@ namespace workshop {
 		bool* stats_shown = nullptr;
 		int32_t* frame_cap = nullptr;
 		int32_t* game_shape = nullptr;
+		handset_state* handset = nullptr;
 		int32_t* scene_part = nullptr;
 		int32_t* hdr_range = nullptr;
 		stock::text studio;
