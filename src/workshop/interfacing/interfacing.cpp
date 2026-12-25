@@ -1,7 +1,9 @@
 #include "workshop/interfacing/interfacing.h"
 #include "workshop/playing/playing.h"
 #include "play/session/session.h"
+#include "gui/game/stage/stage.h"
 #include "gui/languages/strings/strings.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::interfacing_register ( action_registry& registry ) {
@@ -17,6 +19,43 @@ void workshop::interfacing_register ( action_registry& registry ) {
 		.run = interfacing_language,
 		.arguments = { { .name = "language", .tip = "A language the game has a string table for, by its code, such as fr or pt-BR; en-XA shows every text longer and accented, ar-XB right to left", .required = true } }
 	} );
+
+	actions_row ( registry, {
+		.name = "game_text_size",
+		.title = "Game text size",
+		.description = "Shows the game's interface with larger or smaller words, as a player who sets the text size gets it, while it plays or not. Nothing is saved with the project.",
+		.menu = "Play/Text size",
+		.keywords = "text size scale font large accessibility interface",
+		.needs = ACTION_NEEDS_PROJECT,
+		.journaled = false,
+		.run = interfacing_text_size,
+		.arguments = { { .name = "times", .kind = argument_kind::NUMBER, .tip = "How many times as large as the style sheet has it", .fallback = "1", .least = STAGE_WORDS_LEAST, .most = STAGE_WORDS_MOST } }
+	} );
+
+}
+
+bool workshop::interfacing_text_size ( action_context& at, const action_values& given, action_result& out ) {
+
+	double times = 1.0;
+	const char* wanted = given.get ( "times" );
+
+	if ( !at.play ) {
+
+		out.message = stock::text ( "there is no game here" );
+
+		return false;
+
+	}
+
+	if ( wanted )
+		stock::scan_real ( wanted, stock::length ( wanted ), times );
+
+	float size = static_cast < float > ( times );
+
+	gui::stage_set ( at.play->stage, lathe::ui_property::TEXT_SIZE, &size, 1 );
+	out.message = stock::writer ( ).add ( "the game's text is " ).fixed ( times * 100.0, 0 ).add ( " percent of its size" ).take ( );
+
+	return true;
 
 }
 

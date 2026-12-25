@@ -97,6 +97,17 @@ The style sheet's `screen`, `match`, `safe` and `insets` lines ([Styles](#styles
 
 Every size, offset, gap and padding a game passes is in reference units and multiplied by the scale; the style's text size, control height, spacing and radius are scaled too. Each is rounded to whole pixels after scaling, so text is drawn at its true size and edges stay sharp instead of a finished picture being stretched.
 
+### The player's text size
+
+`screen.text_size ( 1.5 )` draws every text half as large again, for players who find it too small. It takes 0.5 to 3, counts from the next frame and stays until it is set again, so a game calls it once after reading its settings and again when the player moves the slider:
+
+```cpp
+if ( screen.slider ( "Text size", kept.text_size, 1.0f, 2.0f ) )
+	screen.text_size ( kept.text_size );
+```
+
+Text sizes from style classes grow as well, and so do buttons and fields, also those whose class sets a height. Below 1 only the words get smaller. Gaps, padding, pinned places and sizes set with `size` stay, so leave room for longer lines: the Interface view shows any screen with larger text, and its check lists what no longer fits.
+
 ## Styles
 
 A style sheet is a text file in the game's folder, named by the project's `style` line. It sets the screen fit, the tones and sizes every widget uses, fonts, and classes that dress widgets, with a look for each state:
@@ -358,18 +369,20 @@ The Interface view (Window > Interface) lays the game's interface out for a scre
 | --- | --- |
 | Screen size | The size the interface is laid out for: the project's window, or one of eight sizes from 1280 x 720 to 3840 x 2160, wide, tablet and phone screens among them |
 | Language | The language the game speaks, when it has string tables |
+| Text | The text size a player might set, from 75 to 200 percent |
 | Pick | On, a click outlines a widget and shows its facts. Off, the mouse, and after a click the keyboard, use the game's widgets as in the Game view |
 | Boxes | Outlines every widget |
 | Safe area | Shades what lies outside the safe area |
 
 The list beside the picture holds the widgets of the last frame, each inside its container. Pointing at a row tints the widget, a click picks it, and the arrow folds a container. Below are the picked widget's path, class, place and size in screen pixels, padding and gap, fill, text size and color, and state. A path is the keys from the outermost container in, `options/Resume`, with `#2` after a key that was given index 2. A sheet or string table that does not read shows its problem in the bar.
 
-Open screens and the language are shared with the Game view, so a menu opened in one is open in the other.
+Open screens, the language and the text size are shared with the Game view, so a menu opened in one is open in the other.
 
 | Action | Does |
 | --- | --- |
 | `interface_screen size=project\|1280x720\|1920x1080\|...` | Sets the screen size |
 | `interface_show what=safe\|boxes\|pick [shown=on\|off]` | Sets one of the three switches; switches it over without `shown` |
+| `game_text_size times=1.5` | Sets the text size, from 0.5 to 3; nothing is saved |
 | `interface_pick path=options/Resume` | Picks a widget and returns its box, spacing, text size and state; an empty path picks nothing |
 | `interface_tree` | Lists every widget with its path, place, size and state |
 | `interface_audit` | Lists text that is cut short, widgets that overlap or spill out of their container, and parts off the screen |

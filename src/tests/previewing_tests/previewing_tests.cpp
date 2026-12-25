@@ -197,6 +197,15 @@ void tests::previewing_actions_list_pick_and_check ( check& report ) {
 	report.expect ( listed.message.starts ( "4 widgets on a screen of 1080 by 2340" ), listed.message.get ( ) );
 	report.expect ( !workshop::actions_command ( bench.registry, bench.at, "interface_screen size=5x5" ).fine, "a size not offered is refused" );
 
+	float before = bench.made.previewing.stage.scaled.text;
+	workshop::action_result larger = workshop::actions_command ( bench.registry, bench.at, "game_text_size times=1.5" );
+
+	previewing_frame ( bench, 2.0f, 2.0f, false );
+	previewing_frame ( bench, 2.0f, 2.0f, false );
+	report.expect ( larger.fine && larger.message == "the game's text is 150 percent of its size", larger.message.get ( ) );
+	report.expect ( before > 0.0f && stock::abs ( bench.made.previewing.stage.scaled.text - before * 1.5f ) <= 1.0f, "the preview shows the words half as large again" );
+	report.expect ( shell_node ( bench.made, gui::node_kind::CHOICE, "150%" ) != nullptr, "and the narrow bar says so in short" );
+
 }
 
 void tests::previewing_facts_share_columns ( check& report ) {

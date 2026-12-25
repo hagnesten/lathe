@@ -98,6 +98,12 @@ void workshop::views_interface_bar ( shell& made, bool narrow ) {
 
 	gui::tip ( ui, size, shell_tip ( made, "interface_screen" ).get ( ) );
 
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ bar ].id );
+	bool tight = before && before->width < INTERFACE_VIEW_TIGHT;
+
+	if ( tight )
+		gui::grow ( ui, size, 1.0f );
+
 	if ( languages.current >= 0 ) {
 
 		stock::list < stock::text > names;
@@ -122,7 +128,21 @@ void workshop::views_interface_bar ( shell& made, bool narrow ) {
 
 	}
 
-	gui::space ( ui, "middle", 1.0f );
+	const double times [ INTERFACE_VIEW_WORDS ] = { 0.75, 1.0, 1.25, 1.5, 2.0 };
+	stock::list < stock::text > words;
+	int32_t worded = -1;
+	int32_t text = ui.nodes.count ( );
+
+	for ( double one : times )
+		words.push ( stock::writer ( ).add ( "Text " ).fixed ( one * 100.0, 0 ).letter ( '%' ).take ( ) );
+
+	if ( gui::choice ( ui, "text size", stock::writer ( ).add ( narrow ? "" : "Text " ).fixed ( static_cast < double > ( kept.stage.words_next ) * 100.0, 0 ).letter ( '%' ).get ( ), words, worded ) )
+		shell_act ( made, action_line ( "game_text_size" ).real ( "times", times [ worded ] ) );
+
+	gui::tip ( ui, text, shell_tip ( made, "game_text_size" ).get ( ) );
+
+	if ( !tight )
+		gui::space ( ui, "middle", 1.0f );
 
 	if ( !problem.empty ( ) ) {
 
