@@ -8,13 +8,16 @@
 #define COARSENING_NONE -1
 #define COARSENING_SHARED -2
 #define COARSENING_QUADRIC 10
-#define COARSENING_KEY 12
+#define COARSENING_KEY 14
+#define COARSENING_KEY_REALS 12
 #define COARSENING_AROUND_MOST 48
 #define COARSENING_EDGE_WEIGHT 10.0
 #define COARSENING_TURN_LEAST 0.25f
 #define COARSENING_TRIANGLES_LEAST 32
 #define COARSENING_WORTH 0.8f
 #define COARSENING_ERROR_MOST 0.05f
+#define COARSENING_TINT 0.25f
+#define COARSENING_TINT_LEAST 0.0001f
 
 namespace models {
 
@@ -53,7 +56,7 @@ namespace models {
 
 	};
 
-	static_assert ( sizeof ( model_vertex ) == COARSENING_KEY * 4, "a point is compared as twelve floats" );
+	static_assert ( sizeof ( model_vertex ) == COARSENING_KEY * 4, "a point is compared as twelve floats and its tint" );
 
 	void coarsening_levels ( model& made );
 

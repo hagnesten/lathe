@@ -194,6 +194,9 @@ void models::thinning_begin ( thinning& state, const model& from ) {
 		for ( int32_t i = 0; i < 2; i++ )
 			state.traits [ v * THINNING_TRAITS + 3 + i ] = from.vertices [ v ].uv [ i ] * THINNING_UV;
 
+		for ( int32_t i = 0; i < 4; i++ )
+			state.traits [ v * THINNING_TRAITS + THINNING_TRAIT_TINT + i ] = ( static_cast < double > ( model_tint_share ( from.vertices [ v ].tint [ i ] ) ) - 1.0 ) * THINNING_TINT;
+
 		for ( int32_t i = THINNING_TRAIT_JOINTS; i < THINNING_TRAITS; i++ )
 			state.traits [ v * THINNING_TRAITS + i ] = 0.0;
 
@@ -916,6 +919,9 @@ void models::thinning_shift ( thinning& state, int32_t vertex, const double* mov
 	for ( int32_t i = 0; i < 2; i++ )
 		out.uv [ i ] += static_cast < float > ( changes [ 3 + i ] / THINNING_UV );
 
+	for ( int32_t i = 0; i < 4; i++ )
+		out.tint [ i ] = model_tint ( model_tint_share ( out.tint [ i ] ) + static_cast < float > ( changes [ THINNING_TRAIT_TINT + i ] / THINNING_TINT ) );
+
 	double* traits = state.traits.data ( ) + static_cast < int64_t > ( vertex ) * THINNING_TRAITS;
 
 	for ( int32_t i = 0; i < 3; i++ )
@@ -923,5 +929,8 @@ void models::thinning_shift ( thinning& state, int32_t vertex, const double* mov
 
 	for ( int32_t i = 0; i < 2; i++ )
 		traits [ 3 + i ] = out.uv [ i ] * THINNING_UV;
+
+	for ( int32_t i = 0; i < 4; i++ )
+		traits [ THINNING_TRAIT_TINT + i ] = ( static_cast < double > ( model_tint_share ( out.tint [ i ] ) ) - 1.0 ) * THINNING_TINT;
 
 }

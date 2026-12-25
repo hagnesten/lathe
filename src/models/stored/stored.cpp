@@ -9,7 +9,7 @@ bool models::stored_is ( const uint8_t* bytes, int64_t size ) {
 
 	stock::bytes_copy ( &mark, bytes, 8 );
 
-	return mark == STORED_MARK || mark == STORED_MARK_BEFORE_FACES || mark == STORED_MARK_BEFORE_THIN;
+	return mark == STORED_MARK || mark == STORED_MARK_BEFORE_TINTS || mark == STORED_MARK_BEFORE_FACES || mark == STORED_MARK_BEFORE_THIN;
 
 }
 
@@ -40,7 +40,8 @@ bool models::stored_read ( const uint8_t* bytes, int64_t size, model& out, stock
 		tape.size = size;
 		tape.at = 8;
 		tape.thin = bytes [ 7 ] != static_cast < uint8_t > ( STORED_MARK_BEFORE_THIN >> 56 );
-		tape.faces = bytes [ 7 ] == static_cast < uint8_t > ( STORED_MARK >> 56 );
+		tape.faces = tape.thin && bytes [ 7 ] != static_cast < uint8_t > ( STORED_MARK_BEFORE_FACES >> 56 );
+		tape.tints = bytes [ 7 ] == static_cast < uint8_t > ( STORED_MARK >> 56 );
 		stored_model ( tape, out );
 
 		if ( !tape.bad && tape.at == size && model_valid ( out, why ) && stored_sound ( out ) ) {
@@ -178,7 +179,11 @@ void models::stored_flag ( stored_tape& tape, bool& value ) {
 
 void models::stored_model ( stored_tape& tape, model& one ) {
 
-	stored_plain ( tape, one.vertices );
+	if ( tape.tints )
+		stored_plain ( tape, one.vertices );
+	else
+		stored_bare_vertices ( tape, one.vertices );
+
 	stored_plain ( tape, one.indices );
 	stored_plain ( tape, one.binds );
 	one.parts.resize ( stored_count ( tape, one.parts.count ( ), 88 ) );
@@ -229,6 +234,17 @@ void models::stored_model ( stored_tape& tape, model& one ) {
 		stored_plain ( tape, morph.normals );
 
 	}
+
+}
+
+void models::stored_bare_vertices ( stored_tape& tape, stock::list < model_vertex >& values ) {
+
+	static_assert ( sizeof ( model_vertex ) == STORED_BARE_VERTEX + sizeof ( model_vertex::tint ), "older files keep a point without its tint" );
+
+	values.resize ( stored_count ( tape, values.count ( ), STORED_BARE_VERTEX ) );
+
+	for ( model_vertex& one : values )
+		stored_bytes ( tape, &one, STORED_BARE_VERTEX );
 
 }
 

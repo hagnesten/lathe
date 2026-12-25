@@ -120,6 +120,8 @@ namespace models {
 
 	bool gltf_animations ( const gltf_file& file, model& out, stock::text& why );
 
+	bool gltf_tints ( const gltf_file& file, int32_t accessor, int32_t count, gltf_view& out, stock::text& why );
+
 	bool gltf_primitive ( const gltf_file& file, int32_t primitive, const stock::matrix4& world, int32_t skin, model& out, stock::text& why );
 
 	bool gltf_targets ( const gltf_file& file, int32_t primitive, int32_t base, int32_t count, const stock::matrix4* world, model& out, stock::text& why );

@@ -2076,6 +2076,7 @@ SOURCES = \
 	src/tests/tilework_tests/tilework_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/timing_tests/timing_tests.cpp \
+	src/tests/tints_tests/tints_tests.cpp \
 	src/tests/toning_tests/toning_tests.cpp \
 	src/tests/traced_tests/traced_tests.cpp \
 	src/tests/tracing_tests/tracing_tests.cpp \
@@ -4591,6 +4592,7 @@ HEADERS = \
 	src/tests/tilework_tests/tilework_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/timing_tests/timing_tests.h \
+	src/tests/tints_tests/tints_tests.h \
 	src/tests/toning_tests/toning_tests.h \
 	src/tests/traced_tests/traced_tests.h \
 	src/tests/tracing_tests/tracing_tests.h \

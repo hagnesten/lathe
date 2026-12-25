@@ -6,9 +6,11 @@
 #include "stock/strings/text/text.h"
 #include "models/model/model.h"
 
-#define STORED_MARK 0x334C444D4854414Cull
+#define STORED_MARK 0x344C444D4854414Cull
+#define STORED_MARK_BEFORE_TINTS 0x334C444D4854414Cull
 #define STORED_MARK_BEFORE_FACES 0x324C444D4854414Cull
 #define STORED_MARK_BEFORE_THIN 0x314C444D4854414Cull
+#define STORED_BARE_VERTEX 48
 #define STORED_NAME_MOST 65536
 #define STORED_BYTES_MOST 0x70000000
 
@@ -23,6 +25,7 @@ namespace models {
 		bool bad = false;
 		bool thin = true;
 		bool faces = true;
+		bool tints = true;
 
 	};
 
@@ -43,6 +46,8 @@ namespace models {
 	void stored_flag ( stored_tape& tape, bool& value );
 
 	void stored_model ( stored_tape& tape, model& one );
+
+	void stored_bare_vertices ( stored_tape& tape, stock::list < model_vertex >& values );
 
 	void stored_part ( stored_tape& tape, model_part& one );
 

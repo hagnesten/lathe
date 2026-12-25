@@ -5,6 +5,7 @@
 #include "stock/containers/lookup/lookup.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
 
 void models::round_steps::begin ( int32_t target ) {
 
@@ -151,8 +152,13 @@ void models::rounding_face ( const model& from, int32_t part, const stock::list 
 		if ( points [ i ] == points [ ( i + 1 ) % count ] )
 			continue;
 
+		const model_vertex& one = from.vertices [ static_cast < int32_t > ( ring [ i ] ) ];
+
 		out.corners.push ( points [ i ] );
-		out.uvs.add ( from.vertices [ static_cast < int32_t > ( ring [ i ] ) ].uv, 2 );
+		out.looks.add ( one.uv, 2 );
+
+		for ( uint16_t tint : one.tint )
+			out.looks.push ( model_tint_share ( tint ) );
 
 	}
 
@@ -166,7 +172,7 @@ void models::rounding_face ( const model& from, int32_t part, const stock::list 
 	}
 
 	out.corners.resize ( first );
-	out.uvs.resize ( first * 2 );
+	out.looks.resize ( first * ROUNDING_LOOKS );
 
 }
 
@@ -223,15 +229,16 @@ void models::rounding_split ( const round_mesh& from, round_mesh& out, round_ste
 		int32_t first = from.starts [ f ];
 		int32_t count = from.starts [ f + 1 ] - first;
 		float share = 1.0f / static_cast < float > ( count );
-		float middle [ 2 ] = { 0.0f, 0.0f };
+		float middle [ ROUNDING_LOOKS ] = { };
 
 		how.begin ( from.points + edges.count ( ) + f );
 
 		for ( int32_t c = first; c < first + count; c++ ) {
 
 			how.take ( from.corners [ c ], share );
-			middle [ 0 ] += from.uvs [ c * 2 ] * share;
-			middle [ 1 ] += from.uvs [ c * 2 + 1 ] * share;
+
+			for ( int32_t k = 0; k < ROUNDING_LOOKS; k++ )
+				middle [ k ] += from.looks [ c * ROUNDING_LOOKS + k ] * share;
 
 		}
 
@@ -240,16 +247,25 @@ void models::rounding_split ( const round_mesh& from, round_mesh& out, round_ste
 			int32_t c = first + i;
 			int32_t after = first + ( i + 1 ) % count;
 			int32_t before = first + ( i + count - 1 ) % count;
-			const float* own = from.uvs.data ( ) + c * 2;
-			const float* next = from.uvs.data ( ) + after * 2;
-			const float* last = from.uvs.data ( ) + before * 2;
+			const float* own = from.looks.data ( ) + c * ROUNDING_LOOKS;
+			const float* next = from.looks.data ( ) + after * ROUNDING_LOOKS;
+			const float* last = from.looks.data ( ) + before * ROUNDING_LOOKS;
+			float looks [ 4 * ROUNDING_LOOKS ];
 			const int32_t corners [ 4 ] = { from.corners [ c ], from.points + edge_of [ c ], from.points + edges.count ( ) + f, from.points + edge_of [ before ] };
-			const float uvs [ 8 ] = { own [ 0 ], own [ 1 ], ( own [ 0 ] + next [ 0 ] ) * 0.5f, ( own [ 1 ] + next [ 1 ] ) * 0.5f, middle [ 0 ], middle [ 1 ], ( own [ 0 ] + last [ 0 ] ) * 0.5f, ( own [ 1 ] + last [ 1 ] ) * 0.5f };
+
+			for ( int32_t k = 0; k < ROUNDING_LOOKS; k++ ) {
+
+				looks [ k ] = own [ k ];
+				looks [ ROUNDING_LOOKS + k ] = ( own [ k ] + next [ k ] ) * 0.5f;
+				looks [ 2 * ROUNDING_LOOKS + k ] = middle [ k ];
+				looks [ 3 * ROUNDING_LOOKS + k ] = ( own [ k ] + last [ k ] ) * 0.5f;
+
+			}
 
 			out.starts.push ( out.corners.count ( ) );
 			out.parts.push ( from.parts [ f ] );
 			out.corners.add ( corners, 4 );
-			out.uvs.add ( uvs, 8 );
+			out.looks.add ( looks, 4 * ROUNDING_LOOKS );
 
 		}
 
@@ -503,10 +519,14 @@ void models::rounding_build ( const rounding& of, model& made ) {
 
 			int32_t corner = of.mesh.starts [ f ] + k;
 			int32_t point = of.mesh.corners [ corner ];
-			const float* uv = of.mesh.uvs.data ( ) + corner * 2;
+			const float* uv = of.mesh.looks.data ( ) + corner * ROUNDING_LOOKS;
 			int32_t found = heads [ point ];
+			uint16_t tint [ 4 ];
 
-			while ( found >= 0 && !( vertices [ found ].uv [ 0 ] == uv [ 0 ] && vertices [ found ].uv [ 1 ] == uv [ 1 ] ) )
+			for ( int32_t c = 0; c < 4; c++ )
+				tint [ c ] = model_tint ( uv [ 2 + c ] );
+
+			while ( found >= 0 && !( vertices [ found ].uv [ 0 ] == uv [ 0 ] && vertices [ found ].uv [ 1 ] == uv [ 1 ] && stock::bytes_equal ( vertices [ found ].tint, tint, sizeof ( tint ) ) ) )
 				found = chain [ found ];
 
 			if ( found < 0 ) {
@@ -517,6 +537,7 @@ void models::rounding_build ( const rounding& of, model& made ) {
 				fitting_write ( one.normal, normals [ point ] );
 				one.uv [ 0 ] = uv [ 0 ];
 				one.uv [ 1 ] = uv [ 1 ];
+				stock::bytes_copy ( one.tint, tint, sizeof ( tint ) );
 
 				if ( !made.binds.empty ( ) ) {
 

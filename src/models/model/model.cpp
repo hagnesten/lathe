@@ -26,6 +26,29 @@ void models::model_bounds ( model& made ) {
 
 }
 
+uint16_t models::model_tint ( float share ) {
+
+	return share > 0.0f ? static_cast < uint16_t > ( stock::min ( share, 1.0f ) * static_cast < float > ( MODEL_TINT_WHOLE ) + 0.5f ) : static_cast < uint16_t > ( 0 );
+
+}
+
+float models::model_tint_share ( uint16_t tint ) {
+
+	return static_cast < float > ( tint ) / static_cast < float > ( MODEL_TINT_WHOLE );
+
+}
+
+bool models::model_tinted ( const model& made, int32_t first_vertex, int32_t count ) {
+
+	for ( int32_t v = first_vertex; v < first_vertex + count; v++ )
+		for ( uint16_t one : made.vertices [ v ].tint )
+			if ( one != MODEL_TINT_WHOLE )
+				return true;
+
+	return false;
+
+}
+
 void models::model_normals ( model& made, int32_t first_vertex, int32_t first_index ) {
 
 	for ( int32_t v = first_vertex; v < made.vertices.count ( ); v++ )

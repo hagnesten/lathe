@@ -118,7 +118,7 @@ int32_t models::coarsening_key ( const model_vertex& from, bool whole, float* ou
 
 	stock::bytes_copy ( out, &from, static_cast < int64_t > ( size ) * 4 );
 
-	for ( int32_t i = 0; i < size; i++ )
+	for ( int32_t i = 0; i < stock::min ( size, COARSENING_KEY_REALS ); i++ )
 		out [ i ] += 0.0f;
 
 	return size;
@@ -549,6 +549,7 @@ float models::coarsening_apart ( const coarse_mesh& made, int32_t from, int32_t 
 			float drawn = 0.0f;
 			float moved = 0.0f;
 			float turned = 0.0f;
+			float stained = 0.0f;
 
 			for ( int32_t a = 0; a < 2; a++ ) {
 
@@ -567,8 +568,17 @@ float models::coarsening_apart ( const coarse_mesh& made, int32_t from, int32_t 
 
 			}
 
+			for ( int32_t a = 0; a < 4; a++ ) {
+
+				float met = model_tint_share ( points [ 0 ]->tint [ a ] ) * shares.x + model_tint_share ( points [ 1 ]->tint [ a ] ) * shares.y + model_tint_share ( points [ 2 ]->tint [ a ] ) * shares.z - model_tint_share ( was.tint [ a ] );
+
+				stained += met * met;
+
+			}
+
 			nearest = away;
 			slid = stock::max ( drawn > 0.0f ? stock::sqrt ( moved ) * wide / drawn : 0.0f, stock::sqrt ( turned ) * wide * 0.125f );
+			slid = stock::max ( slid, stock::max ( stock::sqrt ( stained ) - COARSENING_TINT_LEAST, 0.0f ) * wide * COARSENING_TINT );
 			slid = stock::max ( slid, coarsening_posed ( made, made.vertices [ corner ], corners, &shares.x, wide ) );
 
 		}

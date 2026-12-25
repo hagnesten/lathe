@@ -22,6 +22,7 @@
 #define MODEL_THIN_THROUGH 0.6f
 #define MODEL_FIXTURES_MOST 4096
 #define MODEL_LEVELS_MOST 6
+#define MODEL_TINT_WHOLE 65535
 
 namespace models {
 
@@ -77,6 +78,7 @@ namespace models {
 		float normal [ 3 ] = { 0.0f, 1.0f, 0.0f };
 		float uv [ 2 ] = { 0.0f, 0.0f };
 		float tangent [ 4 ] = { 1.0f, 0.0f, 0.0f, 1.0f };
+		uint16_t tint [ 4 ] = { MODEL_TINT_WHOLE, MODEL_TINT_WHOLE, MODEL_TINT_WHOLE, MODEL_TINT_WHOLE };
 
 	};
 
@@ -205,6 +207,12 @@ namespace models {
 	};
 
 	void model_bounds ( model& made );
+
+	uint16_t model_tint ( float share );
+
+	float model_tint_share ( uint16_t tint );
+
+	bool model_tinted ( const model& made, int32_t first_vertex, int32_t count );
 
 	void model_normals ( model& made, int32_t first_vertex, int32_t first_index );
 

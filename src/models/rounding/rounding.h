@@ -6,6 +6,7 @@
 
 #define ROUNDING_TIMES_MOST 3
 #define ROUNDING_CORNERS_MOST 8388608
+#define ROUNDING_LOOKS 6
 
 namespace models {
 
@@ -13,7 +14,7 @@ namespace models {
 
 		stock::list < int32_t > starts;
 		stock::list < int32_t > corners;
-		stock::list < float > uvs;
+		stock::list < float > looks;
 		stock::list < int32_t > parts;
 		int32_t points = 0;
 

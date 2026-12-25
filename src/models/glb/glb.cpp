@@ -317,6 +317,8 @@ void models::glb_vertices ( glb_file& file, const model_part& part, const stock:
 	stock::list < float > uvs;
 	stock::list < float > weights;
 	stock::list < uint16_t > joints;
+	stock::list < uint16_t > tints;
+	bool tinted = false;
 
 	for ( int32_t v : used ) {
 
@@ -341,6 +343,8 @@ void models::glb_vertices ( glb_file& file, const model_part& part, const stock:
 		normals.add ( row + 3, 3 );
 		tangents.add ( row + 6, 4 );
 		uvs.add ( row + 10, 2 );
+		tints.add ( one.tint, 4 );
+		tinted = tinted || model_tinted ( from, v, 1 );
 
 		for ( int32_t k = 0; bent && k < MODEL_INFLUENCES; k++ ) {
 
@@ -356,18 +360,33 @@ void models::glb_vertices ( glb_file& file, const model_part& part, const stock:
 	made.tangents = glb_floats ( file, tangents, 4, GLB_VERTICES, false );
 	made.uvs = glb_floats ( file, uvs, 2, GLB_VERTICES, false );
 
+	if ( tinted )
+		made.tints = glb_shorts ( file, tints, 4, true );
+
 	if ( !bent || joints.empty ( ) )
 		return;
 
-	glb_list listed;
-
-	listed.component = GLTF_UNSIGNED_SHORT;
-	listed.parts = MODEL_INFLUENCES;
-	listed.count = used.count ( );
-	listed.span = glb_span_add ( file, joints.data ( ), static_cast < int64_t > ( joints.count ( ) ) * 2, GLB_VERTICES );
-	file.lists.push ( listed );
-	made.joints = file.lists.count ( ) - 1;
+	made.joints = glb_shorts ( file, joints, MODEL_INFLUENCES, false );
 	made.weights = glb_floats ( file, weights, MODEL_INFLUENCES, GLB_VERTICES, false );
+
+}
+
+int32_t models::glb_shorts ( glb_file& file, const stock::list < uint16_t >& values, int32_t parts, bool normalized ) {
+
+	glb_list made;
+
+	made.component = GLTF_UNSIGNED_SHORT;
+	made.parts = parts;
+	made.count = values.count ( ) / parts;
+	made.normalized = normalized;
+	made.span = glb_span_add ( file, values.data ( ), static_cast < int64_t > ( values.count ( ) ) * 2, GLB_VERTICES );
+
+	if ( made.span < 0 )
+		return -1;
+
+	file.lists.push ( stock::move ( made ) );
+
+	return file.lists.count ( ) - 1;
 
 }
 
@@ -824,14 +843,14 @@ void models::glb_print_meshes ( glb_file& file ) {
 void models::glb_print_part ( glb_file& file, const glb_part& one ) {
 
 	stock::json_writer& json = file.json;
-	const char* names [ 6 ] = { "POSITION", "NORMAL", "TANGENT", "TEXCOORD_0", "JOINTS_0", "WEIGHTS_0" };
-	const int32_t lists [ 6 ] = { one.positions, one.normals, one.tangents, one.uvs, one.joints, one.weights };
+	const char* names [ 7 ] = { "POSITION", "NORMAL", "TANGENT", "TEXCOORD_0", "COLOR_0", "JOINTS_0", "WEIGHTS_0" };
+	const int32_t lists [ 7 ] = { one.positions, one.normals, one.tangents, one.uvs, one.tints, one.joints, one.weights };
 
 	stock::json_begin_object ( json );
 	stock::json_key ( json, "attributes" );
 	stock::json_begin_object ( json );
 
-	for ( int32_t i = 0; i < 6; i++ )
+	for ( int32_t i = 0; i < 7; i++ )
 		if ( lists [ i ] >= 0 ) {
 
 			stock::json_key ( json, names [ i ] );
@@ -1302,6 +1321,13 @@ void models::glb_print_lists ( glb_file& file ) {
 		stock::json_write_integer ( json, one.count );
 		stock::json_key ( json, "type" );
 		stock::json_write_text ( json, glb_shape ( one.parts ) );
+
+		if ( one.normalized ) {
+
+			stock::json_key ( json, "normalized" );
+			stock::json_write_truth ( json, true );
+
+		}
 
 		if ( one.bounded ) {
 

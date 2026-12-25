@@ -1113,6 +1113,25 @@ bool models::gltf_mesh ( const gltf_file& file, int32_t mesh, int32_t node, int3
 
 }
 
+bool models::gltf_tints ( const gltf_file& file, int32_t accessor, int32_t count, gltf_view& out, stock::text& why ) {
+
+	if ( !gltf_accessor ( file, accessor, out, why ) )
+		return false;
+
+	if ( ( out.components != 3 && out.components != 4 ) || out.count != count || ( out.component != GLTF_FLOAT && out.component != GLTF_UNSIGNED_BYTE && out.component != GLTF_UNSIGNED_SHORT ) ) {
+
+		why = stock::text ( "the vertex colors must be three or four floats, bytes or shorts for each position" );
+
+		return false;
+
+	}
+
+	out.normalized = true;
+
+	return true;
+
+}
+
 bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const stock::matrix4& world, int32_t skin, model& out, stock::text& why ) {
 
 	const stock::json_document& json = file.json;
@@ -1123,9 +1142,11 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 	gltf_view uvs;
 	gltf_view indices;
 	gltf_view tangents;
+	gltf_view tints;
 	gltf_view joints [ 2 ];
 	gltf_view weights [ 2 ];
 	bool has_tangents = gltf_child ( json, attributes, "TANGENT", -1 ) >= 0;
+	bool has_tints = gltf_child ( json, attributes, "COLOR_0", -1 ) >= 0;
 	bool has_normals = gltf_child ( json, attributes, "NORMAL", -1 ) >= 0;
 	int32_t material = gltf_child ( json, primitive, "material", -1 );
 	gltf_unwrap unwrap;
@@ -1198,6 +1219,9 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 
 	}
 
+	if ( has_tints && !gltf_tints ( file, gltf_child ( json, attributes, "COLOR_0", -1 ), positions.count, tints, why ) )
+		return false;
+
 	for ( int32_t s = 0; s < sets; s++ ) {
 
 		if ( joints [ s ].count != positions.count || weights [ s ].count != positions.count ) {
@@ -1245,6 +1269,9 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 
 		for ( int32_t a = 0; has_tangents && a < 4; a++ )
 			one.tangent [ a ] = gltf_value ( tangents, v, a );
+
+		for ( int32_t a = 0; has_tints && a < tints.components; a++ )
+			one.tint [ a ] = model_tint ( gltf_value ( tints, v, a ) );
 
 		out.vertices.push ( one );
 

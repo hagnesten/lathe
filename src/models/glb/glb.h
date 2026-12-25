@@ -28,6 +28,7 @@ namespace models {
 		int32_t count = 0;
 		int32_t parts = 1;
 		bool bounded = false;
+		bool normalized = false;
 		stock::list < float > low;
 		stock::list < float > high;
 
@@ -49,6 +50,7 @@ namespace models {
 		int32_t normals = -1;
 		int32_t tangents = -1;
 		int32_t uvs = -1;
+		int32_t tints = -1;
 		int32_t joints = -1;
 		int32_t weights = -1;
 		stock::list < glb_target > targets;
@@ -105,6 +107,8 @@ namespace models {
 	bool glb_part_add ( glb_file& file, int32_t part, stock::list < int32_t >& places );
 
 	void glb_corners ( glb_file& file, const model_part& part, bool mirrored, stock::list < int32_t >& places, stock::list < int32_t >& used, glb_part& made );
+
+	int32_t glb_shorts ( glb_file& file, const stock::list < uint16_t >& values, int32_t parts, bool normalized );
 
 	void glb_vertices ( glb_file& file, const model_part& part, const stock::list < int32_t >& used, glb_part& made );
 

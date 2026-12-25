@@ -5,12 +5,14 @@
 #include "stock/math/vectors/vectors.h"
 #include "models/model/model.h"
 
-#define THINNING_TRAITS 8
-#define THINNING_TRAIT_JOINTS 5
+#define THINNING_TRAITS 12
+#define THINNING_TRAIT_TINT 5
+#define THINNING_TRAIT_JOINTS 9
 #define THINNING_CLOSE 1.5
 #define THINNING_LEAST 0.000000000001
 #define THINNING_NORMAL 0.02
 #define THINNING_UV 0.1
+#define THINNING_TINT 0.03
 #define THINNING_JOINTS 0.05
 #define THINNING_BORDER 10.0
 #define THINNING_BEND 0.2
