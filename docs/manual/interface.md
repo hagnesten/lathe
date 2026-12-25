@@ -307,6 +307,8 @@ Two languages are always there to try an interface with before anything is trans
 
 The arguments `{0}` to `{9}` keep working in both.
 
+![The same menu six times: in English, German, Japanese and Arabic, then in the accented and the right to left test language. German writes the amount and the date its own way, and the lines Japanese and Arabic do not have yet stay in English](../media/interface-languages.png)
+
 ### Text of every script
 
 Lathe knows every character of Unicode 16 (`src/stock/characters`), and its text follows the standard's rules:

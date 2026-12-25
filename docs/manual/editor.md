@@ -619,6 +619,8 @@ A component's field marked `lathe::object` takes one of these files. Its search 
 
 The Languages view (`src/workshop/views/languages`, `view_show view=languages`) shows the game's [string tables](interface.md#languages) side by side: a row for each text, under a bar for the part of its key before the first dot, and a column for each language with how many of the texts it has. The project's own language comes first. Each cell is typed over and set with Enter, and an empty one shows the words it is to translate. Orange marks a text that is missing, or that uses other `{0}` places than the project's language. The warning button keeps only the rows with something to fix, and Search looks through the keys and the words.
 
+![The Languages view with a harbor game's texts in English, Arabic, Japanese and Polish: groups of rows, a bar with the share that is done over each language, and orange marks on the texts that are missing](../media/languages.png)
+
 A click on a key opens the text beside the table, with every form a language needs for one that changes with a count. "Add a text by key" adds one to the project's language, and "Add language" starts a new table. Only the line of the text that changed is rewritten in its file, so comments and the order of the lines stay. Every change can be undone, and a running game shows it at once.
 
 **Export** writes the texts for a translator, and **Import** takes them back:
