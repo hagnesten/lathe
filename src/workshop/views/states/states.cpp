@@ -200,7 +200,7 @@ void workshop::views_states_compared ( shell& made, stock::text& wanted ) {
 	int32_t count = kept.differences.count ( );
 	stock::writer said;
 
-	said.add ( kept.version_file.empty ( ) ? "Compared" : stock::path_name ( kept.version_file ).get ( ) ).add ( kept.version_file.empty ( ) ? " with " : " compared with " ).add ( kept.version ? "commit " : "" ).add ( kept.compared ).add ( ": " ).number ( count ).add ( count == 1 ? " difference" : " differences" ).add ( count > 0 ? ", then on the left and now on the right" : "" );
+	said.add ( kept.version_file.empty ( ) ? "Compared" : stock::path_name ( kept.version_file ).get ( ) ).add ( kept.version_file.empty ( ) ? " with " : " compared with " ).add ( kept.version ? "commit " : "" ).add ( kept.compared ).add ( ": " ).number ( count ).add ( count == 1 ? " difference" : " differences" );
 	gui::align ( ui, head, gui::node_align::CENTER );
 
 	int32_t words = gui::label ( ui, said.get ( ), gui::tone::TEXT_DIM );
@@ -217,9 +217,45 @@ void workshop::views_states_compared ( shell& made, stock::text& wanted ) {
 
 	gui::grow ( ui, rows, 1.0f );
 
-	for ( int32_t i = 0; i < kept.differences.count ( ); i++ )
-		views_states_difference ( made, kept.differences [ i ], i );
+	for ( int32_t i = 0; i < kept.differences.count ( ); i++ ) {
 
+		const compared_difference& one = kept.differences [ i ];
+
+		if ( i == 0 || kept.differences [ i - 1 ].id != one.id || !( kept.differences [ i - 1 ].name == one.name ) )
+			views_states_changed ( made, one, i );
+
+		if ( !one.type.empty ( ) )
+			views_states_difference ( made, one, i );
+
+	}
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_states_changed ( shell& made, const compared_difference& one, int32_t index ) {
+
+	gui::context& ui = made.ui;
+	bool entities = contrasting_entities ( made.shelving.version_file );
+	bool whole = one.type.empty ( );
+	compared_change change = whole ? one.change : compared_change::CHANGED;
+	int32_t bar = gui::row ( ui, stock::writer ( ).add ( "changed " ).number ( index ).take ( ).get ( ), made.look.space, made.look.space_small );
+
+	gui::align ( ui, bar, gui::node_align::CENTER );
+	ui.nodes [ bar ].fill = gui::tone::RAISED;
+	ui.nodes [ bar ].radius = made.look.radius;
+	ui.nodes [ bar ].want_height = made.look.control_height;
+	gui::icon ( ui, "mark", entities ? gui::glyph::ENTITY : gui::glyph::NETWORK, ICON_SIZE, gui::tone::TEXT_DIM );
+
+	int32_t name = gui::label ( ui, one.name.empty ( ) ? "Entity" : one.name.get ( ), gui::tone::TEXT );
+
+	ui.nodes [ name ].cut_end = true;
+
+	int32_t number = gui::label ( ui, entities ? stock::writer ( ).letter ( '@' ).natural ( one.id ).take ( ).get ( ) : "", gui::tone::TEXT_DIM );
+
+	gui::grow ( ui, number, 1.0f );
+	ui.nodes [ number ].cut_end = true;
+	gui::label ( ui, comparing_change_name ( change ), change == compared_change::CHANGED ? gui::tone::TEXT_DIM : gui::tone::ACCENT );
 	gui::end ( ui );
 
 }
@@ -276,53 +312,116 @@ void workshop::views_states_row ( shell& made, const shelved_state& one, stock::
 void workshop::views_states_difference ( shell& made, const compared_difference& one, int32_t index ) {
 
 	gui::context& ui = made.ui;
-	stock::writer key;
-	stock::writer who;
+	stock::text title = naming_label ( one.type.get ( ) );
+	stock::list < states_value > values;
 
-	key.add ( "difference " ).number ( index );
-	who.add ( one.name.empty ( ) ? "Entity" : one.name.get ( ) );
+	views_states_values ( one.type, one.before, false, values );
+	views_states_values ( one.type, one.after, true, values );
 
-	if ( contrasting_entities ( made.shelving.version_file ) )
-		who.add ( " @" ).natural ( one.id );
+	for ( int32_t i = 0; i < values.count ( ); i++ ) {
 
-	gui::column ( ui, key.get ( ), made.look.space_small, made.look.space_small );
+		const states_value& value = values [ i ];
+		stock::writer named;
 
-	int32_t head = gui::row ( ui, "head", made.look.space );
+		named.add ( title );
 
-	gui::align ( ui, head, gui::node_align::CENTER );
+		if ( !value.field.empty ( ) )
+			named.add ( "  " ).add ( naming_label ( value.field.get ( ) ) );
 
-	int32_t change = gui::label ( ui, comparing_change_name ( one.change ), one.change == compared_change::CHANGED ? gui::tone::TEXT_DIM : gui::tone::ACCENT );
-	int32_t name = gui::label ( ui, who.get ( ), gui::tone::TEXT );
-	int32_t type = gui::label ( ui, one.type.empty ( ) ? contrasting_entities ( made.shelving.version_file ) ? "Whole entity" : "All of it" : naming_label ( one.type.get ( ) ).get ( ), gui::tone::TEXT_DIM );
+		int32_t row = gui::row ( ui, stock::writer ( ).add ( "difference " ).number ( index ).letter ( ' ' ).number ( i ).take ( ).get ( ), made.look.space, made.look.space_small );
 
-	ui.nodes [ change ].want_width = STATES_CHANGE_WIDTH;
-	ui.nodes [ name ].want_width = 1.0f;
-	ui.nodes [ name ].cut_end = true;
-	gui::grow ( ui, name, 1.0f );
-	ui.nodes [ type ].want_width = STATES_TYPE_WIDTH;
-	ui.nodes [ type ].cut_end = true;
+		gui::align ( ui, row, gui::node_align::CENTER );
+		ui.nodes [ row ].radius = made.look.radius;
+		ui.nodes [ row ].fill = ui.nodes [ row ].hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
+		ui.nodes [ row ].want_height = made.look.control_height;
+		gui::size ( ui, gui::row ( ui, "gap" ), ICON_SIZE, 0.0f );
+		gui::end ( ui );
+
+		int32_t field = gui::label ( ui, named.get ( ), gui::tone::TEXT_DIM );
+
+		ui.nodes [ field ].want_width = STATES_FIELD_WIDTH;
+		ui.nodes [ field ].cut_end = true;
+		gui::tip ( ui, field, named.get ( ) );
+		views_states_value ( made, "then", value.before, "Not there then", gui::tone::TEXT_DIM );
+		gui::icon ( ui, "to", gui::glyph::RIGHT, ICON_SIZE, gui::tone::TEXT_DIM );
+		views_states_value ( made, "now", value.after, "Not there now", gui::tone::TEXT );
+		gui::end ( ui );
+
+	}
+
+}
+
+void workshop::views_states_value ( shell& made, const char* key, const stock::text& words, const char* missing, gui::tone tone ) {
+
+	gui::context& ui = made.ui;
+	int32_t box = gui::row ( ui, key );
+
+	gui::align ( ui, box, gui::node_align::CENTER );
+	ui.nodes [ box ].want_width = 1.0f;
+	gui::grow ( ui, box, 1.0f );
+
+	int32_t said = gui::label ( ui, words.empty ( ) ? "-" : words.get ( ), words.empty ( ) ? gui::tone::TEXT_DIM : tone );
+
+	ui.nodes [ said ].want_width = 1.0f;
+	ui.nodes [ said ].cut_end = true;
+	gui::grow ( ui, said, 1.0f );
+	gui::tip ( ui, said, words.empty ( ) ? missing : words.get ( ) );
 	gui::end ( ui );
 
-	gui::row ( ui, "lines", made.look.space );
+}
 
-	int32_t gap = gui::column ( ui, "gap" );
+void workshop::views_states_values ( const stock::text& type, const stock::text& lines, bool now, stock::list < states_value >& out ) {
 
-	gui::size ( ui, gap, STATES_CHANGE_WIDTH, 0.0f );
-	gui::end ( ui );
+	stock::text head = stock::writer ( ).add ( type ).letter ( '.' ).take ( );
+	int32_t start = 0;
 
-	int32_t before = gui::label ( ui, one.before.empty ( ) ? "-" : views_states_compact ( one.before ).get ( ), gui::tone::TEXT_DIM );
-	int32_t after = gui::label ( ui, one.after.empty ( ) ? "-" : views_states_compact ( one.after ).get ( ), gui::tone::TEXT );
+	while ( start < lines.size ( ) ) {
 
-	ui.nodes [ before ].want_width = 1.0f;
-	ui.nodes [ after ].want_width = 1.0f;
-	gui::grow ( ui, before, 1.0f );
-	gui::grow ( ui, after, 1.0f );
-	ui.nodes [ before ].cut_end = true;
-	ui.nodes [ after ].cut_end = true;
-	gui::tip ( ui, before, one.before.empty ( ) ? "Not there then" : one.before.get ( ) );
-	gui::tip ( ui, after, one.after.empty ( ) ? "Not there now" : one.after.get ( ) );
-	gui::end ( ui );
-	gui::end ( ui );
+		int32_t end = lines.find ( "\n", start );
+
+		if ( end < 0 )
+			end = lines.size ( );
+
+		stock::text value = views_states_compact ( lines.part ( start, end - start ) );
+		stock::text field;
+
+		start = end + 1;
+
+		if ( value.empty ( ) )
+			continue;
+
+		int32_t space = value.find ( " " );
+
+		if ( value.starts ( head.get ( ) ) && space > head.size ( ) ) {
+
+			field = value.part ( head.size ( ), space - head.size ( ) );
+			value = value.part ( space + 1, value.size ( ) - space - 1 );
+
+		} else if ( space == type.size ( ) && value.starts ( type.get ( ) ) ) {
+
+			value = value.part ( space + 1, value.size ( ) - space - 1 );
+
+		}
+
+		int32_t at = 0;
+
+		while ( at < out.count ( ) && !( out [ at ].field == field ) )
+			at++;
+
+		if ( at == out.count ( ) ) {
+
+			states_value fresh;
+
+			fresh.field = field;
+			out.push ( stock::move ( fresh ) );
+
+		}
+
+		stock::text& side = now ? out [ at ].after : out [ at ].before;
+
+		side = side.empty ( ) ? value : stock::writer ( ).add ( side ).add ( ", " ).add ( value ).take ( );
+
+	}
 
 }
 

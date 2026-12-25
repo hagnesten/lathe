@@ -177,6 +177,7 @@ void tests::revisiting_shows_commits_in_the_states_view ( check& report ) {
 	shell_click ( made, gui::node_kind::BUTTON, "Compare this commit with the scene now" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( made.shelving.version && made.shelving.differences.count ( ) == 1 && shell_node ( made, gui::node_kind::TEXT, "Changed" ), "a click compares one with the scene" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Health  Amount" ) && shell_node ( made, gui::node_kind::TEXT, "4" ) && shell_node ( made, gui::node_kind::TEXT, "9" ), "with the field's name, its value then and its value now" );
 	workshop::journal_set ( bench.doc, one, "health.amount", "4" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( made.shelving.version && made.shelving.differences.empty ( ), "the list follows the scene" );
