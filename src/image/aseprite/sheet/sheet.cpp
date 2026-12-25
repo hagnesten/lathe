@@ -336,6 +336,31 @@ void image::aseprite_steps ( const aseprite_file& file, int32_t from, int32_t to
 
 }
 
+bool image::aseprite_steady ( const stock::list < aseprite_step >& steps, int64_t& total ) {
+
+	int64_t start = 0;
+	int64_t count = steps.count ( );
+
+	total = 0;
+
+	for ( const aseprite_step& one : steps )
+		total += one.duration;
+
+	for ( int32_t i = 0; i < steps.count ( ); i++ ) {
+
+		int64_t off = start * count - total * i;
+
+		if ( off > count || off < -count )
+			return false;
+
+		start += steps [ i ].duration;
+
+	}
+
+	return true;
+
+}
+
 bool image::aseprite_clip_plan ( const aseprite_file& file, aseprite_clip& clip, stock::list < aseprite_cell >& cells ) {
 
 	stock::list < aseprite_step > steps;
@@ -355,11 +380,14 @@ bool image::aseprite_clip_plan ( const aseprite_file& file, aseprite_clip& clip,
 
 	}
 
-	if ( clip.direction == ASEPRITE_FORWARD && clip.repeat <= 1 && even ) {
+	int64_t total = 0;
+	bool steady = !even && aseprite_steady ( steps, total );
+
+	if ( clip.direction == ASEPRITE_FORWARD && clip.repeat <= 1 && ( even || steady ) ) {
 
 		clip.first = clip.from;
 		clip.count = clip.to - clip.from + 1;
-		clip.rate = 1000.0f / static_cast < float > ( steps [ 0 ].duration );
+		clip.rate = steady ? static_cast < float > ( clip.count ) * 1000.0f / static_cast < float > ( total ) : 1000.0f / static_cast < float > ( steps [ 0 ].duration );
 		clip.exact = true;
 
 		return true;
@@ -372,7 +400,7 @@ bool image::aseprite_clip_plan ( const aseprite_file& file, aseprite_clip& clip,
 		expanded += one.duration / shared;
 
 	clip.first = cells.count ( );
-	clip.exact = expanded <= SHEET_CLIP_CELLS_MOST;
+	clip.exact = !steady && expanded <= SHEET_CLIP_CELLS_MOST;
 
 	if ( clip.exact ) {
 
@@ -412,6 +440,7 @@ bool image::aseprite_clip_plan ( const aseprite_file& file, aseprite_clip& clip,
 	}
 
 	clip.count = kept;
+	clip.exact = steady && kept == steps.count ( );
 	clip.rate = static_cast < float > ( kept ) * 1000.0f / static_cast < float > ( stock::max ( 1, kept_time ) );
 
 	return true;

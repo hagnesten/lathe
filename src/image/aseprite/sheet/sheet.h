@@ -86,6 +86,8 @@ namespace image {
 
 	void aseprite_steps ( const aseprite_file& file, int32_t from, int32_t to, uint8_t direction, int32_t repeat, stock::list < aseprite_step >& out );
 
+	bool aseprite_steady ( const stock::list < aseprite_step >& steps, int64_t& total );
+
 	bool aseprite_clip_plan ( const aseprite_file& file, aseprite_clip& clip, stock::list < aseprite_cell >& cells );
 
 	bool aseprite_sheet_make ( const aseprite_file& file, int32_t only, aseprite_sheet& out, stock::text& why );
