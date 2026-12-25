@@ -58,11 +58,39 @@ void workshop::views_states ( shell& made ) {
 
 	}
 
-	views_states_bar ( made, wanted );
-	views_states_list ( made, wanted );
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
+	bool wide = !before || before->width >= STATES_BESIDE;
 
-	if ( !kept.compared.empty ( ) )
-		views_states_compared ( made, wanted );
+	views_states_bar ( made, wanted );
+
+	if ( kept.compared.empty ( ) ) {
+
+		views_states_list ( made, wanted );
+
+	} else if ( !wide ) {
+
+		views_states_compared ( made, true, wanted );
+
+	} else {
+
+		gui::grow ( ui, gui::row ( ui, "states body", made.look.space_large ), 1.0f );
+
+		int32_t left = gui::column ( ui, "states kept", made.look.space_small );
+
+		ui.nodes [ left ].want_width = 1.0f;
+		gui::grow ( ui, left, STATES_LIST_SHARE );
+		views_states_list ( made, wanted );
+		gui::end ( ui );
+
+		int32_t right = gui::column ( ui, "states compared", made.look.space_small );
+
+		ui.nodes [ right ].want_width = 1.0f;
+		gui::grow ( ui, right, 1.0f - STATES_LIST_SHARE );
+		views_states_compared ( made, false, wanted );
+		gui::end ( ui );
+		gui::end ( ui );
+
+	}
 
 	gui::end ( ui );
 
@@ -156,9 +184,8 @@ void workshop::views_states_list ( shell& made, stock::text& wanted ) {
 	gui::context& ui = made.ui;
 	const shelving_state& kept = made.shelving;
 	bool versions = !kept.versions.empty ( ) && kept.versions_for == made.doc->name;
-	int32_t rows = kept.listed.count ( ) + ( versions ? kept.versions.count ( ) + ( kept.listed.empty ( ) ? 1 : 2 ) : 0 );
 
-	if ( rows == 0 ) {
+	if ( kept.listed.empty ( ) && !versions ) {
 
 		gui::label ( ui, "No states of this scene yet. A state keeps the scene as it is now, to compare with or go back to.", gui::tone::TEXT_DIM );
 
@@ -166,12 +193,7 @@ void workshop::views_states_list ( shell& made, stock::text& wanted ) {
 
 	}
 
-	int32_t list = gui::scroller ( ui, "state rows", 0.0f );
-
-	if ( kept.compared.empty ( ) )
-		gui::grow ( ui, list, 1.0f );
-	else
-		ui.nodes [ list ].want_height = stock::min ( STATES_LIST_MOST, static_cast < float > ( rows ) * ( SHELL_TOOL_SIDE + made.look.space_small * 2.0f ) );
+	gui::grow ( ui, gui::scroller ( ui, "state rows", 0.0f ), 1.0f );
 
 	if ( versions && !kept.listed.empty ( ) )
 		views_states_heading ( made, "Saved states", kept.listed.count ( ) );
@@ -192,7 +214,7 @@ void workshop::views_states_list ( shell& made, stock::text& wanted ) {
 
 }
 
-void workshop::views_states_compared ( shell& made, stock::text& wanted ) {
+void workshop::views_states_compared ( shell& made, bool alone, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	const shelving_state& kept = made.shelving;
@@ -207,6 +229,10 @@ void workshop::views_states_compared ( shell& made, stock::text& wanted ) {
 
 	gui::grow ( ui, words, 1.0f );
 	ui.nodes [ words ].cut_end = true;
+	gui::tip ( ui, words, said.get ( ) );
+
+	if ( alone && kept.version_file.empty ( ) && shell_icon_tool ( made, kept.version ? "Restore the scene to this commit" : "Restore the scene to this state", kept.version ? "scene_restore" : "state_restore", gui::glyph::UNDO, gui::tone::TEXT_DIM ) )
+		wanted = kept.version ? action_line ( "scene_restore" ).text ( "version", kept.compared ).take ( ) : action_line ( "state_restore" ).text ( "name", kept.compared ).take ( );
 
 	if ( shell_button ( made, "Stop comparing", "state_compare" ) )
 		wanted = action_line ( "state_compare" ).text ( "name", "" ).take ( );

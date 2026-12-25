@@ -4,8 +4,9 @@
 #include "workshop/shell/shell.h"
 
 #define STATES_WHEN_WIDTH 132.0f
-#define STATES_FIELD_WIDTH 200.0f
-#define STATES_LIST_MOST 160.0f
+#define STATES_FIELD_WIDTH 144.0f
+#define STATES_BESIDE 640.0f
+#define STATES_LIST_SHARE 0.42f
 #define STATES_VERSION_WIDTH 168.0f
 
 namespace workshop {
@@ -24,7 +25,7 @@ namespace workshop {
 
 	void views_states_list ( shell& made, stock::text& wanted );
 
-	void views_states_compared ( shell& made, stock::text& wanted );
+	void views_states_compared ( shell& made, bool alone, stock::text& wanted );
 
 	void views_states_row ( shell& made, const shelved_state& one, stock::text& wanted );
 

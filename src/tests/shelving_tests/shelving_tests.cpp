@@ -195,17 +195,20 @@ void tests::shelving_view_lists_compares_and_restores ( check& report ) {
 	workshop::shell_act ( made, "view_show view=states" );
 	workshop::shell_act ( made, "state_save name=before" );
 	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "field_set id=@" ).natural ( one ).add ( " field=health.amount values=9" ).get ( ) ).get ( ) );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "before" ), "the States view lists the state" );
 	workshop::shell_act ( made, "state_compare name=before" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
-	bool row = false;
+	bool named = false;
 	bool changed = false;
 	const gui::node* restore = nullptr;
 
 	for ( const gui::node& node : made.ui.nodes ) {
 
-		row = row || node.words == "before";
+		named = named || node.words == "Compared with before: 1 difference";
 		changed = changed || node.words == "Changed";
 
 		if ( node.tip == "Restore the scene to this state" || node.words == "Restore the scene to this state" )
@@ -213,7 +216,7 @@ void tests::shelving_view_lists_compares_and_restores ( check& report ) {
 
 	}
 
-	report.expect ( row && changed, "the States view lists the state and the change since" );
+	report.expect ( named && changed, "and the change since, under the state it is compared with" );
 
 	if ( !report.expect ( restore != nullptr, "each state has a restore button" ) ) {
 
