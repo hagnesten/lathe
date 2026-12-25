@@ -4651,6 +4651,9 @@
     <Filter Include="src\stock\characters\collating\ordering">
       <UniqueIdentifier>{36052E0E-C5FF-D458-D81F-CF6F0ACDD907}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\characters\collating\tailors">
+      <UniqueIdentifier>{9D8132EF-4FD8-3B50-AD14-1A5D9BA95F0E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\characters\collating\weights">
       <UniqueIdentifier>{90AD11EA-B43F-3974-FA21-BB5EB5CBD54B}</UniqueIdentifier>
     </Filter>
@@ -12032,6 +12035,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\characters\collating\ordering\ordering.cpp">
       <Filter>src\stock\characters\collating\ordering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\collating\tailors\tailors.cpp">
+      <Filter>src\stock\characters\collating\tailors</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\characters\collating\weights\weights.cpp">
       <Filter>src\stock\characters\collating\weights</Filter>
@@ -19471,6 +19477,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\characters\collating\ordering\ordering.h">
       <Filter>src\stock\characters\collating\ordering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\collating\tailors\tailors.h">
+      <Filter>src\stock\characters\collating\tailors</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\characters\collating\weights\weights.h">
       <Filter>src\stock\characters\collating\weights</Filter>

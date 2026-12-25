@@ -4082,6 +4082,9 @@
     <ClCompile Include="src\stock\characters\collating\ordering\ordering.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\collating\tailors\tailors.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\stock\characters\collating\weights\weights.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
@@ -8673,6 +8676,7 @@
     <ClInclude Include="src\stock\characters\casing\casing.h" />
     <ClInclude Include="src\stock\characters\collating\groups\groups.h" />
     <ClInclude Include="src\stock\characters\collating\ordering\ordering.h" />
+    <ClInclude Include="src\stock\characters\collating\tailors\tailors.h" />
     <ClInclude Include="src\stock\characters\collating\weights\weights.h" />
     <ClInclude Include="src\stock\characters\composing\composing.h" />
     <ClInclude Include="src\stock\characters\joining\joining.h" />

@@ -1411,6 +1411,7 @@ SOURCES = \
 	src/stock/characters/casing/casing.cpp \
 	src/stock/characters/collating/groups/groups.cpp \
 	src/stock/characters/collating/ordering/ordering.cpp \
+	src/stock/characters/collating/tailors/tailors.cpp \
 	src/stock/characters/collating/weights/weights.cpp \
 	src/stock/characters/composing/composing.cpp \
 	src/stock/characters/joining/joining.cpp \
@@ -3906,6 +3907,7 @@ HEADERS = \
 	src/stock/characters/casing/casing.h \
 	src/stock/characters/collating/groups/groups.h \
 	src/stock/characters/collating/ordering/ordering.h \
+	src/stock/characters/collating/tailors/tailors.h \
 	src/stock/characters/collating/weights/weights.h \
 	src/stock/characters/composing/composing.h \
 	src/stock/characters/joining/joining.h \

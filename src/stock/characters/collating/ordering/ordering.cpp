@@ -194,7 +194,105 @@ bool stock::collating_together ( const uint32_t* codes, int32_t count, collating
 
 }
 
-void stock::collating_weights ( const uint32_t* codes, int32_t count, list < uint32_t >& out ) {
+const stock::collating_tailor* stock::collating_language ( const char* code ) {
+
+	text wanted ( code );
+	int32_t dash = wanted.find ( "-" );
+
+	if ( dash >= 0 )
+		wanted = wanted.part ( 0, dash );
+
+	if ( wanted == "nb" || wanted == "nn" )
+		wanted = text ( "no" );
+
+	for ( int32_t i = 0; i < COLLATING_TAILORS; i++ )
+		if ( wanted == collating_tailors [ i ].code )
+			return &collating_tailors [ i ];
+
+	return nullptr;
+
+}
+
+bool stock::collating_own ( const collating_tailor* tailor, const uint32_t* codes, int32_t count, collating_found& out ) {
+
+	if ( !tailor || count > COLLATING_LETTER_CODES )
+		return false;
+
+	uint32_t wanted [ COLLATING_LETTER_CODES ] = { };
+	int32_t low = tailor->first;
+	int32_t high = tailor->first + tailor->letters - 1;
+
+	for ( int32_t i = 0; i < count; i++ )
+		wanted [ i ] = codes [ i ];
+
+	while ( low <= high ) {
+
+		int32_t middle = ( low + high ) / 2;
+		const uint32_t* one = collating_letters + middle * COLLATING_LETTER_FIELDS;
+		int32_t differs = 0;
+
+		while ( differs < COLLATING_LETTER_CODES && one [ differs ] == wanted [ differs ] )
+			differs++;
+
+		if ( differs == COLLATING_LETTER_CODES ) {
+
+			out.weights = collating_moved + ( one [ COLLATING_LETTER_CODES ] >> 5 );
+			out.count = static_cast < int32_t > ( one [ COLLATING_LETTER_CODES ] & 31u );
+
+			return true;
+
+		}
+
+		if ( one [ differs ] < wanted [ differs ] )
+			low = middle + 1;
+		else
+			high = middle - 1;
+
+	}
+
+	return false;
+
+}
+
+bool stock::collating_any ( const collating_tailor* tailor, const uint32_t* codes, int32_t count, collating_found& out ) {
+
+	if ( collating_own ( tailor, codes, count, out ) )
+		return true;
+
+	return count <= COLLATING_CODES_MOST && collating_together ( codes, count, out );
+
+}
+
+uint32_t stock::collating_reordered ( const collating_tailor* tailor, uint32_t weight ) {
+
+	uint32_t first = collating_first ( weight );
+
+	if ( !tailor || first < COLLATING_LETTERS_FROM )
+		return weight;
+
+	uint32_t before = 0;
+	uint32_t above = 0;
+
+	for ( int32_t i = 0; i < tailor->scripts; i++ ) {
+
+		const uint32_t* span = collating_orders + ( tailor->order + i ) * 2;
+		uint32_t size = span [ 1 ] - span [ 0 ] + 1;
+
+		if ( first >= span [ 0 ] && first <= span [ 1 ] )
+			return ( ( COLLATING_LETTERS_FROM + before + first - span [ 0 ] ) << 15 ) | ( weight & 0x7FFFu );
+
+		before += size;
+
+		if ( span [ 0 ] > first )
+			above += size;
+
+	}
+
+	return ( ( first + above ) << 15 ) | ( weight & 0x7FFFu );
+
+}
+
+void stock::collating_weights ( const collating_tailor* tailor, const uint32_t* codes, int32_t count, list < uint32_t >& out ) {
 
 	list < uint32_t > apart;
 
@@ -203,15 +301,15 @@ void stock::collating_weights ( const uint32_t* codes, int32_t count, list < uin
 
 	for ( int32_t at = 0; at < apart.count ( ); ) {
 
-		uint32_t taken [ COLLATING_CODES_MOST ] = { apart [ at ] };
+		uint32_t taken [ COLLATING_LETTER_CODES ] = { apart [ at ] };
 		collating_found found;
 		int32_t size = 1;
 
-		for ( int32_t longer = COLLATING_CODES_MOST; longer > 1 && size == 1; longer-- )
-			if ( at + longer <= apart.count ( ) && collating_together ( apart.data ( ) + at, longer, found ) )
+		for ( int32_t longer = COLLATING_LETTER_CODES; longer > 1 && size == 1; longer-- )
+			if ( at + longer <= apart.count ( ) && collating_any ( tailor, apart.data ( ) + at, longer, found ) )
 				size = longer;
 
-		if ( size == 1 )
+		if ( size == 1 && !collating_own ( tailor, apart.data ( ) + at, 1, found ) )
 			collating_single ( apart [ at ], found );
 
 		for ( int32_t i = 0; i < size; i++ )
@@ -221,7 +319,7 @@ void stock::collating_weights ( const uint32_t* codes, int32_t count, list < uin
 
 		uint8_t before = 0;
 
-		for ( int32_t i = at; i < apart.count ( ) && size < COLLATING_CODES_MOST; i++ ) {
+		for ( int32_t i = at; i < apart.count ( ) && size < COLLATING_LETTER_CODES; i++ ) {
 
 			uint8_t stacking = character_of ( apart [ i ] ).stacking;
 
@@ -230,7 +328,7 @@ void stock::collating_weights ( const uint32_t* codes, int32_t count, list < uin
 
 			taken [ size ] = apart [ i ];
 
-			if ( stacking != before && collating_together ( taken, size + 1, found ) ) {
+			if ( stacking != before && collating_any ( tailor, taken, size + 1, found ) ) {
 
 				apart.remove ( i-- );
 				size++;
@@ -244,7 +342,7 @@ void stock::collating_weights ( const uint32_t* codes, int32_t count, list < uin
 		}
 
 		for ( int32_t i = 0; i < found.count; i++ )
-			out.push ( found.weights [ i ] );
+			out.push ( collating_reordered ( tailor, found.weights [ i ] ) );
 
 	}
 
@@ -276,13 +374,13 @@ int32_t stock::collating_level ( const list < uint32_t >& a, const list < uint32
 
 }
 
-int32_t stock::collating_compare ( const uint32_t* a, int32_t a_count, const uint32_t* b, int32_t b_count ) {
+int32_t stock::collating_compare ( const collating_tailor* tailor, const uint32_t* a, int32_t a_count, const uint32_t* b, int32_t b_count ) {
 
 	list < uint32_t > first;
 	list < uint32_t > second;
 
-	collating_weights ( a, a_count, first );
-	collating_weights ( b, b_count, second );
+	collating_weights ( tailor, a, a_count, first );
+	collating_weights ( tailor, b, b_count, second );
 
 	int32_t order = collating_level ( first, second, collating_first );
 
@@ -296,7 +394,7 @@ int32_t stock::collating_compare ( const uint32_t* a, int32_t a_count, const uin
 
 }
 
-int32_t stock::text_order ( const text& a, const text& b ) {
+int32_t stock::text_order ( const text& a, const text& b, const char* language ) {
 
 	list < uint32_t > codes [ 2 ];
 	const text* words [ 2 ] = { &a, &b };
@@ -315,7 +413,7 @@ int32_t stock::text_order ( const text& a, const text& b ) {
 
 	}
 
-	int32_t order = collating_compare ( codes [ 0 ].data ( ), codes [ 0 ].count ( ), codes [ 1 ].data ( ), codes [ 1 ].count ( ) );
+	int32_t order = collating_compare ( collating_language ( language ), codes [ 0 ].data ( ), codes [ 0 ].count ( ), codes [ 1 ].data ( ), codes [ 1 ].count ( ) );
 
 	if ( order != 0 || a == b )
 		return order;
