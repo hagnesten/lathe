@@ -156,6 +156,8 @@ void graphics::showing_take ( mesh_drawer& drawer, stock::name file, mesh_item& 
 	if ( !( shape.file == item.file ) || ( item.file.empty ( ) && shape.shape != item.shape ) || !showing_model ( drawer, one, kept.shape ) )
 		return;
 
+	item.laid = true;
+	item.laid_from = item.file;
 	item.own_finish = item.file.empty ( );
 	item.file = one.shapes [ kept.shape ];
 	item.baked = kept.first;

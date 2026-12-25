@@ -16,8 +16,22 @@ void graphics::developing_scene ( const still_order& order, const scene_view& vi
 	scenes_begin ( scene, view.light, view.view_projection );
 	scene.clear = { view.clear [ 0 ], view.clear [ 1 ], view.clear [ 2 ] };
 
-	for ( const mesh_item& item : view.items )
-		scenes_item ( scene, item );
+	for ( const mesh_item& item : view.items ) {
+
+		if ( !item.laid ) {
+
+			scenes_item ( scene, item );
+
+			continue;
+
+		}
+
+		mesh_item plain = item;
+
+		plain.file = item.laid_from;
+		scenes_item ( scene, plain );
+
+	}
 
 	if ( view.standing )
 		scenes_batch ( scene, *view.standing );

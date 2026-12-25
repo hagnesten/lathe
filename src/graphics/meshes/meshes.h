@@ -207,6 +207,8 @@ namespace graphics {
 		int32_t baked = -1;
 		uint64_t baked_key = 0;
 		float baked_strength = 0.0f;
+		stock::name laid_from;
+		bool laid = false;
 		bool own_finish = false;
 
 	};
