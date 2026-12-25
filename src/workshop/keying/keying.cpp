@@ -11,7 +11,7 @@ void workshop::keying_register ( action_registry& registry ) {
 		{
 			.name = "shortcut_set",
 			.title = "Set shortcut",
-			.shape = gui::glyph::KEYS,
+			.shape = gui::glyph::RENAME,
 			.description = "Gives an action the keys that run it, or takes them away; keys another action has are refused. The editor keeps them for next time.",
 			.menu = "Edit/Shortcuts/Set shortcut",
 			.keywords = "keys keyboard bind chord hotkey",
@@ -25,7 +25,7 @@ void workshop::keying_register ( action_registry& registry ) {
 		{
 			.name = "shortcut_reset",
 			.title = "Reset shortcuts",
-			.shape = gui::glyph::KEYS,
+			.shape = gui::glyph::UNDO,
 			.description = "Gives an action its own shortcut back, or every action when none is named. The editor keeps them for next time.",
 			.menu = "Edit/Shortcuts/Reset shortcuts",
 			.keywords = "keys keyboard default restore",
@@ -36,7 +36,7 @@ void workshop::keying_register ( action_registry& registry ) {
 		{
 			.name = "shortcut_export",
 			.title = "Export shortcuts",
-			.shape = gui::glyph::KEYS,
+			.shape = gui::glyph::SEND,
 			.description = "Writes the shortcuts that differ from their actions' own to a file, for another computer or person to import.",
 			.menu = "Edit/Shortcuts/Export shortcuts to file",
 			.keywords = "keys keyboard share save write",
@@ -47,7 +47,7 @@ void workshop::keying_register ( action_registry& registry ) {
 		{
 			.name = "shortcut_import",
 			.title = "Import shortcuts",
-			.shape = gui::glyph::KEYS,
+			.shape = gui::glyph::BRING,
 			.description = "Takes every shortcut from an exported file; actions the file does not name get their own back. The editor keeps them for next time.",
 			.menu = "Edit/Shortcuts/Import shortcuts from file",
 			.keywords = "keys keyboard share load read",

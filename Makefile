@@ -2341,6 +2341,7 @@ SOURCES = \
 	src/workshop/making/making.cpp \
 	src/workshop/mcp/mcp.cpp \
 	src/workshop/measuring/measuring.cpp \
+	src/workshop/menu_marks/menu_marks.cpp \
 	src/workshop/merging/merging.cpp \
 	src/workshop/mixing/mixing.cpp \
 	src/workshop/molding/molding.cpp \
@@ -4930,6 +4931,7 @@ HEADERS = \
 	src/workshop/making/making.h \
 	src/workshop/mcp/mcp.h \
 	src/workshop/measuring/measuring.h \
+	src/workshop/menu_marks/menu_marks.h \
 	src/workshop/merging/merging.h \
 	src/workshop/mixing/mixing.h \
 	src/workshop/molding/molding.h \

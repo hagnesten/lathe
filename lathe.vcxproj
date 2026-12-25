@@ -9032,6 +9032,10 @@
       <lathe_part>src/workshop/items/items.cpp</lathe_part>
       <lathe_quick_part>src/workshop/flashing/flashing.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\menu_marks\menu_marks.cpp">
+      <lathe_part>src/workshop/items/items.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/flashing/flashing.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\merging\merging.cpp">
       <lathe_part>src/workshop/items/items.cpp</lathe_part>
       <lathe_quick_part>src/workshop/flashing/flashing.cpp</lathe_quick_part>
@@ -12316,6 +12320,7 @@
     <ClInclude Include="src\workshop\making\making.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
     <ClInclude Include="src\workshop\measuring\measuring.h" />
+    <ClInclude Include="src\workshop\menu_marks\menu_marks.h" />
     <ClInclude Include="src\workshop\merging\merging.h" />
     <ClInclude Include="src\workshop\mixing\mixing.h" />
     <ClInclude Include="src\workshop\molding\molding.h" />

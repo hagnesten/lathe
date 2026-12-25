@@ -7450,6 +7450,9 @@
     <Filter Include="src\workshop\measuring">
       <UniqueIdentifier>{207FFB3B-707A-948C-31AF-D1947D062AEA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\menu_marks">
+      <UniqueIdentifier>{BCE3E852-8287-4009-9666-2AF047197C4B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\merging">
       <UniqueIdentifier>{ECCC01F0-AA05-7954-323C-01D06669B9B8}</UniqueIdentifier>
     </Filter>
@@ -14975,6 +14978,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\measuring\measuring.cpp">
       <Filter>src\workshop\measuring</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\menu_marks\menu_marks.cpp">
+      <Filter>src\workshop\menu_marks</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\merging\merging.cpp">
       <Filter>src\workshop\merging</Filter>
@@ -22699,6 +22705,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\measuring\measuring.h">
       <Filter>src\workshop\measuring</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\menu_marks\menu_marks.h">
+      <Filter>src\workshop\menu_marks</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\merging\merging.h">
       <Filter>src\workshop\merging</Filter>

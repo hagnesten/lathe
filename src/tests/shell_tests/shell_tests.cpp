@@ -12,6 +12,7 @@
 #include "gui/widgets/scroller/scroller.h"
 #include "workshop/naming/naming.h"
 #include "workshop/viewing/viewing.h"
+#include "workshop/menu_marks/menu_marks.h"
 #include "os/files/files/files.h"
 
 void tests::shell_frame_at ( workshop::shell& made, const gui::node* target, bool down ) {
@@ -975,6 +976,10 @@ void tests::shell_menus_run_actions ( check& report ) {
 
 		for ( const stock::text& level : levels ) {
 
+			stock::list < gui::glyph > shapes;
+			stock::writer bare;
+			int32_t blanks = 0;
+			int32_t repeats = 0;
 			int32_t count = 0;
 
 			rows.clear ( );
@@ -987,9 +992,19 @@ void tests::shell_menus_run_actions ( check& report ) {
 				if ( !child.empty ( ) )
 					rows.push ( child );
 
+				gui::glyph shape = child.empty ( ) ? one.shape : workshop::menu_marks_find ( child.get ( ) );
+				const stock::text& words = child.empty ( ) ? one.words : child;
+
+				bare.add ( shape == gui::glyph::BLANK ? words.get ( ) : "" ).add ( shape == gui::glyph::BLANK ? ", " : "" );
+				blanks += shape == gui::glyph::BLANK ? 1 : 0;
+				repeats += shape != gui::glyph::BLANK && shapes.find ( shape ) >= 0 ? 1 : 0;
+				shapes.push ( shape );
 				count++;
 
 			}
+
+			report.expect ( blanks == 0 || blanks == count, stock::writer ( ).add ( name ).letter ( '/' ).add ( level ).add ( " has icons, but none beside " ).add ( bare.get ( ) ).take ( ).get ( ) );
+			report.expect ( repeats * 3 <= count, stock::writer ( ).add ( name ).letter ( '/' ).add ( level ).add ( " repeats " ).number ( repeats ).add ( " icons in " ).number ( count ).add ( " rows" ).take ( ).get ( ) );
 
 			report.expect ( count <= SHELL_MENU_MOST, stock::writer ( ).add ( name ).letter ( '/' ).add ( level ).add ( " has " ).number ( count ).add ( " rows, more than a menu should" ).take ( ).get ( ) );
 

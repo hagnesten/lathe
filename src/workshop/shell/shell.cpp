@@ -1,5 +1,6 @@
 #include "workshop/shell/shell.h"
 #include "workshop/viewing/viewing.h"
+#include "workshop/menu_marks/menu_marks.h"
 #include "workshop/logbook/logbook.h"
 #include "play/looking/looking.h"
 #include "animation/reaching/reaching.h"
@@ -1422,7 +1423,7 @@ gui::glyph workshop::shell_action_glyph ( const action_definition& one, const st
 		{ "camera", gui::glyph::CAMERA }, { "light", gui::glyph::LIGHT }, { "point_light", gui::glyph::LIGHT }, { "spot_light", gui::glyph::LIGHT }, { "area_light", gui::glyph::LIGHT }, { "system", gui::glyph::SETTINGS }, { "dark", gui::glyph::MOON }, { "light", gui::glyph::LIGHT }
 	};
 
-	if ( one.name == "view_show" || one.name == "view_close" || one.name == "view_move" ) {
+	if ( one.name == "view_show" || one.name == "view_close" || one.name == "view_move" || ( !choice.empty ( ) && ( one.name == "view_detach" || one.name == "view_attach" ) ) ) {
 
 		int32_t view = dock_view_find ( choice.get ( ) );
 
@@ -1510,6 +1511,9 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 
 		if ( choice && open < 2 ) {
 
+			int32_t from = out.count ( );
+			bool bare = false;
+
 			for ( const stock::text& value : choice->choices ) {
 
 				menu_entry entry;
@@ -1534,9 +1538,17 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 				entry.tip = one.description;
 				entry.ready = ready;
 				entry.shape = shell_action_glyph ( one, value );
+
+				if ( entry.shape == gui::glyph::BLANK || entry.shape == one.shape )
+					entry.shape = menu_marks_find ( entry.words.get ( ) );
+
+				bare = bare || entry.shape == gui::glyph::BLANK;
 				out.push ( entry );
 
 			}
+
+			for ( int32_t i = from; i < out.count ( ) && bare; i++ )
+				out [ i ].shape = gui::glyph::BLANK;
 
 			continue;
 
@@ -1552,6 +1564,10 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 		entry.ready = ready;
 		entry.tip = one.description;
 		entry.shape = shell_action_glyph ( one, stock::text ( ) );
+
+		if ( entry.shape == gui::glyph::BLANK )
+			entry.shape = menu_marks_find ( one.menu.part ( last + 1, one.menu.size ( ) - last - 1 ).get ( ) );
+
 		out.push ( entry );
 
 	}
@@ -1682,6 +1698,7 @@ int32_t workshop::shell_menu_level ( shell& made, const stock::list < menu_entry
 	gui::context& ui = made.ui;
 	stock::list < stock::text > groups;
 	stock::text child;
+	bool marked = false;
 	int32_t rows = 0;
 	int32_t picked = -1;
 
@@ -1689,6 +1706,8 @@ int32_t workshop::shell_menu_level ( shell& made, const stock::list < menu_entry
 
 		if ( !shell_menu_below ( one, path, child ) || ( !child.empty ( ) && groups.find ( child ) >= 0 ) )
 			continue;
+
+		marked = marked || !child.empty ( ) || one.shape != gui::glyph::BLANK;
 
 		if ( !child.empty ( ) )
 			groups.push ( child );
@@ -1744,7 +1763,9 @@ int32_t workshop::shell_menu_level ( shell& made, const stock::list < menu_entry
 			if ( gui::menu_item ( ui, one.words.get ( ), one.words.get ( ), one.keys.get ( ), one.ready, i ) )
 				picked = i;
 
-			gui::with_icon ( ui, at, one.shape );
+			if ( marked )
+				gui::with_icon ( ui, at, one.shape );
+
 			gui::tip ( ui, at, one.tip.get ( ) );
 
 			continue;
@@ -1757,7 +1778,7 @@ int32_t workshop::shell_menu_level ( shell& made, const stock::list < menu_entry
 		const gui::node* row = gui::nodes_before ( ui, ui.nodes [ at ].id );
 
 		groups.push ( child );
-		gui::with_icon ( ui, at, gui::glyph::BLANK );
+		gui::with_icon ( ui, at, menu_marks_find ( child.get ( ) ) );
 		ui.nodes [ at ].leads = true;
 
 		if ( ui.nodes [ at ].hovered && ( pressed || !open ) && ( pressed || !deeper || !made.menu_toward ) ) {
