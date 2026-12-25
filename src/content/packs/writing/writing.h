@@ -17,6 +17,7 @@ namespace content {
 		stock::text file;
 		asset_id id;
 		int64_t size = 0;
+		bool lent = false;
 
 	};
 

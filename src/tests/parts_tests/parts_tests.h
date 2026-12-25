@@ -14,6 +14,8 @@ namespace tests {
 
 	void parts_patch_on_their_own ( check& report );
 
+	void parts_store_a_shared_file_once ( check& report );
+
 	void parts_arrive_while_a_game_runs ( check& report );
 
 	void parts_that_may_be_missing_are_told ( check& report );

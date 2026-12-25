@@ -80,6 +80,15 @@ namespace ship {
 
 	};
 
+	struct ship_twin {
+
+		int64_t size = 0;
+		uint64_t hash = 0;
+		int32_t part = 0;
+		int32_t at = 0;
+
+	};
+
 	bool ship_make ( const ship_request& asked, const code::toolset& tools, ship_result& result );
 
 	bool ship_fail ( ship_result& result, const char* what, const stock::text& detail );
@@ -127,6 +136,10 @@ namespace ship {
 	void ship_pack_file ( const ship_request& asked, const stock::text& relative, ship_result& result, const stock::text& made = stock::text ( ) );
 
 	bool ship_pack ( const ship_request& asked, ship_result& result );
+
+	int32_t ship_twins_end ( const stock::list < ship_twin >& all, int32_t first, bool hashed, bool& apart );
+
+	void ship_pack_lend ( stock::list < stock::list < content::billet_source > >& split );
 
 	bool ship_pack_sums ( const ship_request& asked, game_manifest& game, ship_result& result );
 

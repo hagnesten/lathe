@@ -26,6 +26,8 @@
 #include "os/process/subsystem/subsystem.h"
 #include "os/process/machine/machine.h"
 #include "os/time/clock/clock.h"
+#include "stock/codecs/hashing/hashing.h"
+#include "stock/containers/sorting/sorting.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/formats/json/json.h"
@@ -502,6 +504,8 @@ bool ship::ship_pack ( const ship_request& asked, ship_result& result ) {
 	for ( const content::billet_source& one : result.packed )
 		split [ content::parts_of ( parts, one.path ) + 1 ].push ( one );
 
+	ship_pack_lend ( split );
+
 	bool fine = ship_pack_part ( asked, stock::text ( ), split [ 0 ], whole, opened, result );
 
 	for ( int32_t i = 0; fine && i < parts.count ( ); i++ ) {
@@ -516,6 +520,85 @@ bool ship::ship_pack ( const ship_request& asked, ship_result& result ) {
 		stock::destroy ( one );
 
 	return fine;
+
+}
+
+int32_t ship::ship_twins_end ( const stock::list < ship_twin >& all, int32_t first, bool hashed, bool& apart ) {
+
+	int32_t end = first;
+
+	apart = false;
+
+	while ( end < all.count ( ) && all [ end ].size == all [ first ].size && ( !hashed || all [ end ].hash == all [ first ].hash ) )
+		apart = all [ end++ ].part != all [ first ].part || apart;
+
+	return end;
+
+}
+
+void ship::ship_pack_lend ( stock::list < stock::list < content::billet_source > >& split ) {
+
+	stock::list < ship_twin > sized;
+	stock::list < ship_twin > hashed;
+	bool apart = false;
+
+	for ( int32_t part = 1; part < split.count ( ); part++ ) {
+
+		for ( int32_t i = 0; i < split [ part ].count ( ); i++ ) {
+
+			ship_twin one;
+
+			one.part = part;
+			one.at = i;
+
+			if ( os::file_size ( split [ part ] [ i ].file, one.size ) == os::file_error::NONE && one.size > 0 )
+				sized.push ( one );
+
+		}
+
+	}
+
+	stock::sort_stable ( sized, [ ] ( const ship_twin& a, const ship_twin& b ) { return a.size < b.size; } );
+
+	for ( int32_t first = 0; first < sized.count ( ); ) {
+
+		int32_t end = ship_twins_end ( sized, first, false, apart );
+
+		for ( int32_t i = first; apart && i < end; i++ ) {
+
+			ship_twin one = sized [ i ];
+			stock::list < uint8_t > bytes;
+
+			if ( content::serving_load ( split [ one.part ] [ one.at ].file, bytes ) != os::file_error::NONE )
+				continue;
+
+			one.hash = stock::hash_bytes ( bytes.data ( ), bytes.count ( ) );
+			hashed.push ( one );
+
+		}
+
+		first = end;
+
+	}
+
+	stock::sort_stable ( hashed, [ ] ( const ship_twin& a, const ship_twin& b ) { return a.size != b.size ? a.size < b.size : a.hash < b.hash; } );
+
+	for ( int32_t first = 0; first < hashed.count ( ); ) {
+
+		int32_t end = ship_twins_end ( hashed, first, true, apart );
+
+		if ( apart ) {
+
+			content::billet_source lent = split [ hashed [ first ].part ] [ hashed [ first ].at ];
+
+			lent.lent = true;
+			split [ 0 ].push ( stock::move ( lent ) );
+
+		}
+
+		first = end;
+
+	}
 
 }
 

@@ -12,6 +12,7 @@
 #include "os/files/folders/folders.h"
 #include "ship/manifest/manifest.h"
 #include "ship/player/player.h"
+#include "stock/numbers/random/random.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "workshop/actions/actions.h"
@@ -183,6 +184,86 @@ void tests::parts_patch_on_their_own ( check& report ) {
 
 }
 
+void tests::parts_store_a_shared_file_once ( check& report ) {
+
+	stock::text root;
+	stock::text why;
+	ship::ship_request asked;
+	ship::ship_result made;
+	stock::list < uint8_t > read;
+	stock::writer noise;
+	stock::writer other;
+	stock::random_state dice = stock::random_seeded ( 286 );
+	const char* scene = "lathe scene 1\n@1 entity\n@1 sprite_2d.picture \"hero.png\"\n";
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-parts", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	for ( int32_t i = 0; i < 40000; i++ ) {
+
+		noise.letter ( static_cast < char > ( 33 + stock::random_unit ( dice ) * 90.0f ) );
+		other.letter ( static_cast < char > ( 33 + stock::random_unit ( dice ) * 90.0f ) );
+
+	}
+
+	stock::text rock = noise.take ( );
+	stock::text moss = other.take ( );
+	stock::text game = stock::path_join ( root, "game" );
+	stock::text forest ( "forest" );
+	stock::text sea ( "sea" );
+
+	os::folder_ready ( stock::path_join ( game, "forest" ) );
+	os::folder_ready ( stock::path_join ( game, "sea" ) );
+	build_write ( game, "hero.png", "a hero" );
+	build_write ( game, "forest/rock.png", rock.get ( ) );
+	build_write ( game, "forest/moss.png", moss.get ( ) );
+	build_write ( game, "sea/reef.png", rock.get ( ) );
+	asked.name = stock::text ( "Walk" );
+	asked.content = game;
+	asked.out = stock::path_join ( root, "1.0" );
+	content::parts_add ( asked.parts, forest, forest, why );
+	content::parts_add ( asked.parts, sea, sea, why );
+
+	if ( !report.expect ( parts_ship ( asked, scene, made ) && made.files.count ( ) == 3 && made.pack.files == 4, made.problem.empty ( ) ? "four files ship in three packs" : made.problem.get ( ) ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	stock::text parts = stock::path_join ( asked.out, PARTS_FOLDER );
+	int64_t whole_size = 0;
+	int64_t forest_size = 0;
+	int64_t sea_size = 0;
+
+	os::file_size ( ship::player_pack ( asked.out, asked.name, 0 ), whole_size );
+	os::file_size ( ship::player_pack ( parts, forest, 0 ), forest_size );
+	os::file_size ( ship::player_pack ( parts, sea, 0 ), sea_size );
+	report.expect ( whole_size > 30000 && whole_size < 45000 && sea_size < 1000 && forest_size > 30000 && forest_size < 45000, stock::writer ( ).add ( "a file in both parts is stored once, in the game's own pack: " ).number ( whole_size ).add ( ", " ).number ( forest_size ).add ( " and " ).number ( sea_size ).add ( " bytes" ).get ( ) );
+
+	stock::text reef = stock::path_join ( asked.out, "sea/reef.png" );
+	stock::text stone = stock::path_join ( asked.out, "forest/rock.png" );
+
+	report.expect ( ship::player_mount ( asked.out, asked.name, why ) && !content::mounting_exists ( reef ) && !content::mounting_exists ( stone ), why.empty ( ) ? "without the parts the game does not have the file" : why.get ( ) );
+	report.expect ( ship::player_mount ( asked.out, sea, why, sea ) && content::mounting_load ( reef, read ) == os::file_error::NONE && read.count ( ) == rock.size ( ) && stock::bytes_equal ( read.data ( ), rock.get ( ), rock.size ( ) ) && !content::mounting_exists ( stone ), why.empty ( ) ? "one part brings it whole without the other" : why.get ( ) );
+	report.expect ( ship::player_mount ( asked.out, forest, why, forest ) && content::mounting_load ( stone, read ) == os::file_error::NONE && read.count ( ) == rock.size ( ) && stock::bytes_equal ( read.data ( ), rock.get ( ), rock.size ( ) ), why.empty ( ) ? "and so does the other" : why.get ( ) );
+	content::mounting_drop ( asked.out );
+
+	build_write ( game, "sea/weed.png", moss.get ( ) );
+	asked.since = asked.out;
+	asked.out = stock::path_join ( root, "1.1" );
+	report.expect ( parts_ship ( asked, scene, made ) && made.pack.changed == 1, made.problem.empty ( ) ? "a patch that puts a file of one part into the other changes one file" : made.problem.get ( ) );
+	parts = stock::path_join ( asked.out, PARTS_FOLDER );
+
+	stock::text weed = stock::path_join ( asked.out, "sea/weed.png" );
+
+	report.expect ( !os::file_exists ( ship::player_pack ( parts, forest, 1 ) ) && ship::player_mount ( asked.out, asked.name, why ) && ship::player_mount ( asked.out, sea, why, sea ) && content::mounting_load ( weed, read ) == os::file_error::NONE && read.count ( ) == moss.size ( ) && stock::bytes_equal ( read.data ( ), moss.get ( ), moss.size ( ) ), why.empty ( ) ? "and it is there without the part it came from" : why.get ( ) );
+	content::mounting_drop ( asked.out );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::parts_arrive_while_a_game_runs ( check& report ) {
 
 	stock::text root;
@@ -316,6 +397,7 @@ void tests::parts_tests ( suite& into ) {
 	into.add ( "parts_are_read_and_checked", parts_are_read_and_checked );
 	into.add ( "parts_ship_in_packs_of_their_own", parts_ship_in_packs_of_their_own );
 	into.add ( "parts_patch_on_their_own", parts_patch_on_their_own );
+	into.add ( "parts_store_a_shared_file_once", parts_store_a_shared_file_once );
 	into.add ( "parts_arrive_while_a_game_runs", parts_arrive_while_a_game_runs );
 	into.add ( "parts_that_may_be_missing_are_told", parts_that_may_be_missing_are_told );
 	into.add ( "parts_are_set_in_the_ship_view", parts_are_set_in_the_ship_view );

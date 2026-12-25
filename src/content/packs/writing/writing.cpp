@@ -58,7 +58,7 @@ bool content::billet_write_open ( os::file& out, jobs::pool& on, const stock::te
 		if ( looked != os::file_error::NONE )
 			return billet_say ( why, "cannot read ", one.file, looked );
 
-		if ( !billet_path_fits ( one.path ) || !there.add ( billet_key ( one.path ) ) )
+		if ( !one.lent && ( !billet_path_fits ( one.path ) || !there.add ( billet_key ( one.path ) ) ) )
 			return billet_say ( why, "a file needs a place of its own inside the game: ", one.path, os::file_error::NONE );
 
 	}
@@ -98,6 +98,26 @@ bool content::billet_write_open ( os::file& out, jobs::pool& on, const stock::te
 
 			if ( work.error != os::file_error::NONE )
 				return billet_say ( why, "cannot read ", source.file, work.error );
+
+			if ( source.lent ) {
+
+				for ( billet_piece& piece : work.pieces ) {
+
+					if ( piece.block.packed == 0 || known.find ( piece.block.first ) || put != os::file_error::NONE )
+						continue;
+
+					piece.block.from = at;
+					at += piece.block.packed;
+					put = out.write ( piece.packed.data ( ), piece.packed.count ( ) );
+					known.set ( piece.block.first, list.blocks.count ( ) );
+					list.blocks.push ( piece.block );
+					report.blocks++;
+
+				}
+
+				continue;
+
+			}
 
 			report.files++;
 			report.raw += work.size;
