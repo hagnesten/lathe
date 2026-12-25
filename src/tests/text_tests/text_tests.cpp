@@ -27,6 +27,8 @@ bool tests::text_bar_font ( stock::list < uint8_t >& bytes, fonts::face& font ) 
 	fonts::builder_map ( sample, 'I', static_cast < uint32_t > ( bar ) );
 	fonts::builder_map ( sample, ' ', static_cast < uint32_t > ( space ) );
 	fonts::builder_map ( sample, 'o', static_cast < uint32_t > ( box ) );
+	fonts::builder_map ( sample, 0x05D0, static_cast < uint32_t > ( box ) );
+	fonts::builder_map ( sample, 0x05D1, static_cast < uint32_t > ( bar ) );
 	fonts::builder_kern ( sample, static_cast < uint32_t > ( bar ), static_cast < uint32_t > ( bar ), -100 );
 
 	return fonts::builder_write ( sample, bytes ) && fonts::face_open ( fonts::view { bytes.data ( ), bytes.count ( ) }, 0, font );
@@ -81,6 +83,36 @@ void tests::layout_places_glyphs_with_kerning_and_lines ( check& report ) {
 	report.expect ( made.glyphs.count ( ) == 6 && made.lines > 1 && made.glyphs [ 5 ].y > made.glyphs [ 0 ].y && made.width <= style.wrap, "Chinese wraps between its characters, without spaces" );
 	fonts::layout_text ( font, "II\xC2\xA0II", 6, style, made );
 	report.same ( made.lines, 1, "a space that holds words together does not wrap" );
+
+}
+
+void tests::layout_runs_right_to_left ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	if ( !report.expect ( text_bar_font ( bytes, font ), "the test font is built" ) )
+		return;
+
+	fonts::text_layout made;
+	fonts::text_style style;
+
+	style.size = 10.0f;
+	fonts::layout_text ( font, "I \xD7\x90\xD7\x91", 6, style, made );
+
+	if ( !report.same ( made.glyphs.count ( ), 4, "every letter is placed" ) )
+		return;
+
+	report.expect ( made.glyphs [ 0 ].cluster == 0 && made.glyphs [ 2 ].cluster == 4 && made.glyphs [ 3 ].cluster == 2, "Hebrew after a Latin letter shows its last letter first" );
+	report.expect ( stock::abs ( made.glyphs [ 2 ].x - 9.5f ) < 1e-4f && stock::abs ( made.glyphs [ 3 ].x - 16.5f ) < 1e-4f && stock::abs ( made.width - 22.5f ) < 1e-4f, "and takes the same room" );
+	style.wrap = 15.0f;
+	fonts::layout_text ( font, "\xD7\x90\xD7\x91 I", 6, style, made );
+
+	if ( !report.same ( made.glyphs.count ( ), 4, "the wrapped letters are placed" ) )
+		return;
+
+	report.expect ( made.lines == 2 && made.glyphs [ 0 ].cluster == 2 && stock::abs ( made.glyphs [ 1 ].x - 7.0f ) < 1e-4f, "a line that starts in Hebrew begins at its right edge" );
+	report.expect ( stock::abs ( made.glyphs [ 3 ].x - 6.0f ) < 1e-4f && made.glyphs [ 3 ].y > made.glyphs [ 0 ].y, "and so does the line after it" );
 
 }
 
@@ -379,6 +411,7 @@ void tests::text_tests ( suite& into ) {
 
 	into.add ( "lookup_finds_what_it_keeps", lookup_finds_what_it_keeps );
 	into.add ( "layout_places_glyphs_with_kerning_and_lines", layout_places_glyphs_with_kerning_and_lines );
+	into.add ( "layout_runs_right_to_left", layout_runs_right_to_left );
 	into.add ( "atlas_packs_each_glyph_once", atlas_packs_each_glyph_once );
 	into.add ( "glyphs_draw_text_on_the_reference", glyphs_draw_text_on_the_reference );
 	into.add ( "glyphs_match_vulkan", glyphs_match_vulkan );

@@ -35,7 +35,22 @@ namespace fonts {
 
 	};
 
-	void layout_places ( const char* letters, int32_t amount, stock::list < stock::wrap_place >& out );
+	struct text_sides {
+
+		stock::list < uint32_t > codes;
+		stock::list < uint8_t > levels;
+		stock::list < uint8_t > bases;
+		stock::list < int32_t > sources;
+		stock::list < int32_t > starts;
+		bool needed = false;
+
+	};
+
+	void layout_codes ( const char* letters, int32_t amount, stock::list < uint32_t >& out );
+
+	void layout_sides ( const char* letters, int32_t amount, text_sides& out );
+
+	void layout_turn_line ( const face& font, text_sides& sides, int32_t line, float scale, text_layout& out );
 
 	void layout_text ( const face& font, const char* letters, int32_t amount, const text_style& style, text_layout& out );
 

@@ -16,6 +16,8 @@ namespace tests {
 
 	void layout_places_glyphs_with_kerning_and_lines ( check& report );
 
+	void layout_runs_right_to_left ( check& report );
+
 	void atlas_packs_each_glyph_once ( check& report );
 
 	void glyphs_draw_text_on_the_reference ( check& report );
