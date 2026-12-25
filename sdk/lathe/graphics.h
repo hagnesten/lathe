@@ -943,6 +943,23 @@ namespace lathe {
 
 	};
 
+	struct line_3d {
+
+		vector4 color = { 0.8f, 0.8f, 0.8f, 1.0f };
+		float radius = 0.02f;
+		float sag = 0.0f;
+		float repeat = 0.0f;
+		float metal = 0.0f;
+		float rough = 0.5f;
+		uint32_t sides = 12;
+		bool closed = false;
+		bool smooth = false;
+		bool shadows = true;
+		bool spare [ 5 ] = { };
+		buffer < vector3 > points;
+
+	};
+
 	struct trail_3d {
 
 		vector4 color = { 1.0f, 1.0f, 1.0f, 0.8f };

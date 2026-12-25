@@ -11,6 +11,7 @@
 #include "graphics/glyphs/glyphs.h"
 #include "graphics/pictures/pictures.h"
 #include "graphics/shaped/shaped.h"
+#include "graphics/cords/cords.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/texels/texels.h"
 #include "graphics/holding/holding.h"
@@ -68,6 +69,7 @@ namespace graphics {
 		stock::list < decal_item > decals;
 		stock::list < ribbon_point > ribbons;
 		stock::list < shaped_mesh > shaped;
+		stock::list < cord_mesh > cords;
 		stock::list < streak_mover > movers;
 		stock::list < filter_item > filters;
 		stock::list < living_item > living;

@@ -1774,6 +1774,9 @@
     <Filter Include="src\graphics\coats">
       <UniqueIdentifier>{774840FA-DA33-565B-6DE5-8D386C387AB4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\cords">
+      <UniqueIdentifier>{9FA5B11A-AEDA-DA00-06FE-35BE0EB585D3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\creases">
       <UniqueIdentifier>{0043ADAE-6332-BAEB-E710-CA6E5B7C8FDD}</UniqueIdentifier>
     </Filter>
@@ -3939,6 +3942,9 @@
     </Filter>
     <Filter Include="src\play\control">
       <UniqueIdentifier>{021A022B-889D-1317-E49D-27A45CDBBFDA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\cording">
+      <UniqueIdentifier>{43B5C930-02BE-6A7D-BEE0-2A6758239E7B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\crossing">
       <UniqueIdentifier>{5EDF134F-2772-CC4F-E368-051963A8765E}</UniqueIdentifier>
@@ -8001,6 +8007,9 @@
     <ClCompile Include="src\graphics\coats\coats.cpp">
       <Filter>src\graphics\coats</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\cords\cords.cpp">
+      <Filter>src\graphics\cords</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\creases\creases.cpp">
       <Filter>src\graphics\creases</Filter>
     </ClCompile>
@@ -9875,6 +9884,9 @@
     </ClCompile>
     <ClCompile Include="src\play\control\control.cpp">
       <Filter>src\play\control</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\cording\cording.cpp">
+      <Filter>src\play\cording</Filter>
     </ClCompile>
     <ClCompile Include="src\play\crossing\crossing.cpp">
       <Filter>src\play\crossing</Filter>
@@ -13832,6 +13844,9 @@
     <ClInclude Include="src\graphics\coats\coats.h">
       <Filter>src\graphics\coats</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\cords\cords.h">
+      <Filter>src\graphics\cords</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\creases\creases.h">
       <Filter>src\graphics\creases</Filter>
     </ClInclude>
@@ -15772,6 +15787,9 @@
     </ClInclude>
     <ClInclude Include="src\play\control\control.h">
       <Filter>src\play\control</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\cording\cording.h">
+      <Filter>src\play\cording</Filter>
     </ClInclude>
     <ClInclude Include="src\play\crossing\crossing.h">
       <Filter>src\play\crossing</Filter>

@@ -1894,6 +1894,24 @@ Triangles that a system makes
 | `across` | `buffer < vector2 >` |  | The place in the picture for each point |
 | `corners` | `buffer < uint32_t >` |  | The points of each triangle, three at a time |
 
+### line_3d
+
+A round line or cable through points
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `color` | `vector4` | `{ 0.8f , 0.8f , 0.8f , 1.0f }` | The color of its surface, unless it has a material |
+| `radius` | `float` | `0.02f` | Meters from its middle to its surface |
+| `sag` | `float` | `0.0f` | Meters the middle of each stretch hangs below a straight line, as a cable does |
+| `repeat` | `float` | `0.0f` | Meters along it before a material's picture starts over; 0 keeps the picture square |
+| `metal` | `float` | `0.0f` | How metallic it is (0.0 to 1.0) |
+| `rough` | `float` | `0.5f` | How rough it is (0.0 to 1.0) |
+| `sides` | `uint32_t` | `12` | Flat sides around it; more look rounder up close (3.0 to 64.0) |
+| `closed` | `bool` | `false` | Whether it runs from its last point back to its first |
+| `smooth` | `bool` | `false` | Whether it bends in a curve through its points instead of turning at each |
+| `shadows` | `bool` | `true` | Whether it casts shadows |
+| `points` | `buffer < vector3 >` |  | The points, from the entity; without any, it runs through the entity's children |
+
 ### trail_3d
 
 A ribbon behind a thing that moves

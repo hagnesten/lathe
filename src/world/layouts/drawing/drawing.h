@@ -665,6 +665,24 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::line_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::line_3d, color, .color = true, .tip = "The color of its surface, unless it has a material" ),
+		ROWS_FIELD ( lathe::line_3d, radius, .least = 0.0, .tip = "Meters from its middle to its surface" ),
+		ROWS_FIELD ( lathe::line_3d, sag, .tip = "Meters the middle of each stretch hangs below a straight line, as a cable does" ),
+		ROWS_FIELD ( lathe::line_3d, repeat, .least = 0.0, .tip = "Meters along it before a material's picture starts over; 0 keeps the picture square" ),
+		ROWS_FIELD ( lathe::line_3d, metal, .least = 0.0, .most = 1.0, .tip = "How metallic it is" ),
+		ROWS_FIELD ( lathe::line_3d, rough, .least = 0.0, .most = 1.0, .tip = "How rough it is" ),
+		ROWS_FIELD ( lathe::line_3d, sides, .least = 3.0, .most = 64.0, .tip = "Flat sides around it; more look rounder up close" ),
+		ROWS_FIELD ( lathe::line_3d, closed, .tip = "Whether it runs from its last point back to its first" ),
+		ROWS_FIELD ( lathe::line_3d, smooth, .tip = "Whether it bends in a curve through its points instead of turning at each" ),
+		ROWS_FIELD ( lathe::line_3d, shadows, .tip = "Whether it casts shadows" ),
+		ROWS_FIELD ( lathe::line_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::line_3d, points )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::trail_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::trail_3d, color, .color = true, .tip = "The color where it is laid" ),

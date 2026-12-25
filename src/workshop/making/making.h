@@ -34,6 +34,8 @@ namespace workshop {
 
 	bool making_airy ( const char* kind );
 
+	bool making_cable ( action_context& at, uint64_t id );
+
 	making_starter making_solid_starter ( const char* kind );
 
 	making_starter making_flat_starter ( const char* kind );

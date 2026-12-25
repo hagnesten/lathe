@@ -41,6 +41,7 @@
 #include "workshop/revealing/revealing.h"
 #include "play/trailing/trailing.h"
 #include "play/plotting/plotting.h"
+#include "play/cording/cording.h"
 #include "play/livening/livening.h"
 #include "play/heavens/heavens.h"
 #include "play/decals/decals.h"
@@ -86,7 +87,7 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) ) || ( in.types.voxels_3d >= 0 && world::world_has ( in, one, in.types.voxels_3d ) );
 
-	const int32_t kinds [ 19 ] = { in.types.flat_mirror_3d, in.types.camera_3d, in.types.light_3d, in.types.wind_3d, in.types.fog_3d, in.types.mist_3d, in.types.surround_3d, in.types.cloud_3d, in.types.decal_3d, in.types.zone_3d, in.types.collider_3d, in.types.joint_3d, in.types.rope_3d, in.types.soft_pin_3d, in.types.drops_3d, in.types.liquid_spout_3d, in.types.liquid_meter_3d, in.types.vehicle_wheel, in.types.force_zone_3d };
+	const int32_t kinds [ 20 ] = { in.types.line_3d, in.types.flat_mirror_3d, in.types.camera_3d, in.types.light_3d, in.types.wind_3d, in.types.fog_3d, in.types.mist_3d, in.types.surround_3d, in.types.cloud_3d, in.types.decal_3d, in.types.zone_3d, in.types.collider_3d, in.types.joint_3d, in.types.rope_3d, in.types.soft_pin_3d, in.types.drops_3d, in.types.liquid_spout_3d, in.types.liquid_meter_3d, in.types.vehicle_wheel, in.types.force_zone_3d };
 
 	for ( int32_t kind : kinds )
 		if ( world::world_has ( in, one, kind ) )
@@ -176,6 +177,7 @@ void workshop::views_space_collider ( world::world& in, world::entity one, const
 	draw ( play::enclosure_lines ( in, one, false, outline ), acting );
 	draw ( play::surface_lines ( in, one, false, outline ), acting );
 	draw ( play::rope_looks_lines ( in, one, false, outline ), solid );
+	draw ( play::cording_lines ( in, one, outline ), acting );
 	draw ( play::drape_looks_lines ( in, one, outline ), solid );
 	draw ( play::pour_looks_lines ( in, one, outline ), acting );
 	draw ( play::break_looks_lines ( in, one, outline ), acting );
@@ -843,6 +845,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::sloshing_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::trailing_gather ( open, origin, LATHE_LAYERS_ALL, view.ribbons, view.items );
 		play::plotting_gather ( open, origin, LATHE_LAYERS_ALL, play::drawing_game ( made.space_kept ), view.shaped, view.items );
+		play::cording_gather ( open, origin, LATHE_LAYERS_ALL, play::drawing_game ( made.space_kept ), view.cords, view.items );
 		play::drawing_apart ( play::drawing_game ( made.space_kept ), view );
 		play::singling_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::rope_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
@@ -1223,7 +1226,7 @@ void workshop::views_space_focus ( shell& made, const world::world& in ) {
 
 	stock::list < stock::vector3d > rope;
 
-	if ( play::rope_looks_lines ( in, chosen, false, rope ) && !rope.empty ( ) ) {
+	if ( ( play::rope_looks_lines ( in, chosen, false, rope ) || play::cording_lines ( in, chosen, rope ) ) && !rope.empty ( ) ) {
 
 		stock::vector3d least = rope [ 0 ];
 		stock::vector3d most = rope [ 0 ];

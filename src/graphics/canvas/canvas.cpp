@@ -25,6 +25,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.decals.clear ( );
 	view.ribbons.clear ( );
 	view.shaped.clear ( );
+	view.cords.clear ( );
 	view.movers.clear ( );
 	view.filters.clear ( );
 	view.flares.clear ( );
@@ -1600,6 +1601,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		for ( const shaped_mesh& one : paint.scenes [ s ].view.shaped )
 			shaped_take ( paint.meshes, one );
+
+		for ( const cord_mesh& one : paint.scenes [ s ].view.cords )
+			cords_take ( paint.meshes, one );
 
 		for ( mesh_item& item : paint.scenes [ s ].view.items ) {
 

@@ -1821,6 +1821,8 @@ shaped_3d.points "The points"
 shaped_3d.normals "The way the surface faces at each point"
 shaped_3d.across "The place in the picture for each point"
 shaped_3d.corners "The points of each triangle, three at a time"
+line_3d "A round line or cable through points"
+line_3d.points "The points, from the entity; without any, it runs through the entity's children"
 trail_3d "A ribbon behind a thing that moves"
 trail_3d.state inner
 tile_map_2d "A level made of tiles"

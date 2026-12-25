@@ -5,6 +5,7 @@
 #include "play/heavens/heavens.h"
 #include "play/trailing/trailing.h"
 #include "play/plotting/plotting.h"
+#include "play/cording/cording.h"
 #include "play/valuing/valuing.h"
 #include "play/quality/quality.h"
 #include "play/zones/zones.h"
@@ -1415,6 +1416,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	sloshing_gather ( in, eye.place, eye.sees, out.items );
 	trailing_gather ( in, eye.place, eye.sees, out.ribbons, out.items );
 	plotting_gather ( in, eye.place, eye.sees, game, out.shaped, out.items );
+	cording_gather ( in, eye.place, eye.sees, game, out.cords, out.items );
 	rope_looks_gather ( in, eye.place, eye.sees, out.items );
 	drape_looks_gather ( in, eye.place, eye.sees, out.items );
 	pour_looks_gather ( in, eye.place, eye.sees, out.items );

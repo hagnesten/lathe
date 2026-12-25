@@ -583,6 +583,7 @@ SOURCES = \
 	src/graphics/clouds/clouds.cpp \
 	src/graphics/coarse/coarse.cpp \
 	src/graphics/coats/coats.cpp \
+	src/graphics/cords/cords.cpp \
 	src/graphics/creases/creases.cpp \
 	src/graphics/decals/decals.cpp \
 	src/graphics/details/details.cpp \
@@ -1235,6 +1236,7 @@ SOURCES = \
 	src/play/clouding/clouding.cpp \
 	src/play/conductor/conductor.cpp \
 	src/play/control/control.cpp \
+	src/play/cording/cording.cpp \
 	src/play/crossing/crossing.cpp \
 	src/play/decals/decals.cpp \
 	src/play/delays/delays.cpp \
@@ -2555,6 +2557,7 @@ HEADERS = \
 	src/graphics/clouds/clouds.h \
 	src/graphics/coarse/coarse.h \
 	src/graphics/coats/coats.h \
+	src/graphics/cords/cords.h \
 	src/graphics/creases/creases.h \
 	src/graphics/decals/decals.h \
 	src/graphics/details/details.h \
@@ -3215,6 +3218,7 @@ HEADERS = \
 	src/play/clouding/clouding.h \
 	src/play/conductor/conductor.h \
 	src/play/control/control.h \
+	src/play/cording/cording.h \
 	src/play/crossing/crossing.h \
 	src/play/decals/decals.h \
 	src/play/delays/delays.h \

@@ -1073,6 +1073,28 @@ Add a `trail_3d` to anything that moves and it leaves a ribbon along its way tha
 
 A trail is laid in play, each tick, so it does not depend on the frame rate, and its head follows the entity smoothly between ticks. It takes no light and casts no shadow, fog covers it, and it is sorted with other see-through things by its middle. A trail holds 512 corners and drops its oldest beyond that. Moving more than four meters in one tick counts as a jump and starts it anew.
 
+### Lines and cables
+
+![A terrace with strings of lights between posts, pipes along the wall, a coiled hose and a table on bent legs, all of them lines](../media/lines.png)
+
+A `line_3d` draws a round, solid line through points: power lines, pipes, hoses, railings, a string of lights, the path of a drone. Light and shadow fall on it as on any other thing, and it takes a `material_3d`.
+
+Create, 3D object, Cable (`entity_create_3d kind=cable`) makes one with two points. The points are the entities under it, in their order in the Hierarchy: move one to bend the line, duplicate one to make it longer, or put a lamp or a model on one to hang it there. A line follows its points as they move, so a cable can run from a wall to something that swings.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `color`, `metal`, `rough` | light gray, 0, 0.5 | its surface, unless it has a material |
+| `radius` | 0.02 | meters from its middle to its surface; the entity's scale does not change it |
+| `sag` | 0 | meters the middle of each stretch hangs below a straight line, always toward the ground |
+| `smooth` | false | whether it bends in a curve through its points instead of turning at each |
+| `closed` | false | whether it runs from its last point back to its first |
+| `sides` | 12 | flat sides around it, 3 to 64 |
+| `repeat` | 0 | meters along it before a material's picture starts over; 0 keeps the picture square |
+| `shadows` | true | whether it casts shadows |
+| `points` | empty | points filled by a system, in meters from the entity; with any, the entities under it are left out |
+
+The line is worked out again only when a point or a field changes. `sag` is a shape and not physics: nothing pulls on it and nothing hits it. For a rope that swings, knocks into things and can be cut, use a `rope_3d` ([physics.md](physics.md#ropes)).
+
 ### Meshes from code
 
 ![A ribbed sea shell on rippled sand, both worked out by a system and drawn from its lists](../media/shaped.png)
