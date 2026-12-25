@@ -1,6 +1,7 @@
 #include "play/drawing/drawing.h"
 #include "play/framing/framing.h"
 #include "play/airing/airing.h"
+#include "play/charting/charting.h"
 #include "play/heavens/heavens.h"
 #include "play/trailing/trailing.h"
 #include "play/plotting/plotting.h"
@@ -1426,6 +1427,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	hazing_gather ( in, eye, static_cast < double > ( out.light.time ), out.haze );
 	clouding_gather ( in, eye, static_cast < double > ( out.light.time ), out.clouds );
 	surrounding_gather ( in, eye, out.surrounds );
+	charting_view ( in, out );
 	drawing_apart ( game, out );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), eye.sees, out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, eye.sees, out.items, drawing_smear_of ( eye ) );
@@ -1448,6 +1450,7 @@ void play::drawing_item_place ( world::world& in, world::entity one, const stock
 	item.layers = drawing_layers ( in, one );
 	item.mark = marking_number ( in, one );
 	item.order = drawing_order ( in, one );
+	charting_drawn ( in, one, item );
 
 }
 

@@ -1247,6 +1247,25 @@ namespace lathe {
 
 	};
 
+	struct bake_3d {
+
+		text file;
+		float texels = 8.0f;
+		uint32_t samples = 256;
+		uint32_t bounces = 6;
+		uint32_t widest = 4096;
+		float strength = 1.0f;
+		uint32_t spare = 0;
+
+	};
+
+	struct baked_3d {
+
+		float finer = 1.0f;
+		int32_t slot = -1;
+
+	};
+
 	struct finish_3d {
 
 		text paint;

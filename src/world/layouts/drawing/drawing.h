@@ -432,6 +432,27 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::bake_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::bake_3d, file, .tip = "Where the light is kept, in the game's folder; Bake light names it" ),
+		ROWS_FIELD ( lathe::bake_3d, texels, .least = 0.25, .most = 128.0, .tip = "Texels a meter of wall gets; twice as many take four times the memory and the time" ),
+		ROWS_FIELD ( lathe::bake_3d, samples, .least = 1.0, .most = 16384.0, .tip = "Rays each texel looks along; more leave less grain" ),
+		ROWS_FIELD ( lathe::bake_3d, bounces, .least = 1.0, .most = 32.0, .tip = "How often light goes on from thing to thing" ),
+		ROWS_FIELD ( lathe::bake_3d, widest, .least = 64.0, .most = 8192.0, .tip = "The most texels the light may be across; a larger scene gets fewer a meter" ),
+		ROWS_FIELD ( lathe::bake_3d, strength, .least = 0.0, .most = 8.0, .tip = "How bright the baked light is shown, 1 as it was worked out" ),
+		ROWS_FIELD ( lathe::bake_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::baked_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::baked_3d, finer, .least = 0.0625, .most = 16.0, .tip = "Texels it gets beside the rest, 2 for twice as many a meter" ),
+		ROWS_FIELD ( lathe::baked_3d, slot, .least = -1.0, .tip = "Its place in the baked file, set by Bake light; -1 before" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::finish_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::finish_3d, paint, .asset = TYPES_ASSET_MATERIAL, .tip = "The material painted over the one the mesh or model has" ),

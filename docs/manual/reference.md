@@ -2220,6 +2220,28 @@ A room that is lit by, and mirrors, what is inside it
 | `bounces` | `uint32_t` | `2` | How often light goes on from wall to wall (0.0 to 8.0) |
 | `live` | `bool` | `false` | Looks around again all the time, a sixth each frame, so moving things show; otherwise only when lights change |
 
+### bake_3d
+
+Light of a scene worked out ahead and kept in a file
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `file` | `text` |  | Where the light is kept, in the game's folder; Bake light names it |
+| `texels` | `float` | `8.0f` | Texels a meter of wall gets; twice as many take four times the memory and the time (0.25 to 128.0) |
+| `samples` | `uint32_t` | `256` | Rays each texel looks along; more leave less grain (1.0 to 16384.0) |
+| `bounces` | `uint32_t` | `6` | How often light goes on from thing to thing (1.0 to 32.0) |
+| `widest` | `uint32_t` | `4096` | The most texels the light may be across; a larger scene gets fewer a meter (64.0 to 8192.0) |
+| `strength` | `float` | `1.0f` | How bright the baked light is shown, 1 as it was worked out (0.0 to 8.0) |
+
+### baked_3d
+
+Something that never moves and holds baked light
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `finer` | `float` | `1.0f` | Texels it gets beside the rest, 2 for twice as many a meter (0.0625 to 16.0) |
+| `slot` | `int32_t` | `- 1` | Its place in the baked file, set by Bake light; -1 before (-1.0 to 0.0) |
+
 ### finish_3d
 
 The paint, wear and stickers of one item

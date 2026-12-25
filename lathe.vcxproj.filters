@@ -3823,6 +3823,9 @@
     <Filter Include="src\play\characters">
       <UniqueIdentifier>{A44A5C61-BC78-D60C-2B81-A6501BA229C3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\charting">
+      <UniqueIdentifier>{989CFD4F-E910-97F9-8062-7840FE7D0D87}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\clouding">
       <UniqueIdentifier>{56A1B262-A2E1-D34B-31B8-ED629E79895B}</UniqueIdentifier>
     </Filter>
@@ -9654,6 +9657,9 @@
     <ClCompile Include="src\play\characters\characters.cpp">
       <Filter>src\play\characters</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\charting\charting.cpp">
+      <Filter>src\play\charting</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\clouding\clouding.cpp">
       <Filter>src\play\clouding</Filter>
     </ClCompile>
@@ -15442,6 +15448,9 @@
     </ClInclude>
     <ClInclude Include="src\play\characters\characters.h">
       <Filter>src\play\characters</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\charting\charting.h">
+      <Filter>src\play\charting</Filter>
     </ClInclude>
     <ClInclude Include="src\play\clouding\clouding.h">
       <Filter>src\play\clouding</Filter>

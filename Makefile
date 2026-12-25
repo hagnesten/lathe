@@ -1199,6 +1199,7 @@ SOURCES = \
 	src/play/cels/reading/reading.cpp \
 	src/play/cels/shelf/shelf.cpp \
 	src/play/characters/characters.cpp \
+	src/play/charting/charting.cpp \
 	src/play/clouding/clouding.cpp \
 	src/play/conductor/conductor.cpp \
 	src/play/control/control.cpp \
@@ -3143,6 +3144,7 @@ HEADERS = \
 	src/play/cels/reading/reading.h \
 	src/play/cels/shelf/shelf.h \
 	src/play/characters/characters.h \
+	src/play/charting/charting.h \
 	src/play/clouding/clouding.h \
 	src/play/conductor/conductor.h \
 	src/play/control/control.h \

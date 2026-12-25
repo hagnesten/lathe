@@ -6,7 +6,7 @@
 #include "world/tables/tables.h"
 #include "world/world/world.h"
 
-#define SINGLING_KINDS 5
+#define SINGLING_KINDS 6
 #define SINGLING_OWN 2
 
 namespace play {
