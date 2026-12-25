@@ -52,7 +52,7 @@ Lathe is still in development. It is usable today on both systems, but features 
 - Every command is available from the command line and to AI tools through MCP
 
 <p>
-<img src="docs/media/scene-campfire.png" width="49%" alt="Editing a scene">
+<img src="docs/media/scene-stall.png" width="49%" alt="Editing a tea stall lit by candles">
 <img src="docs/media/errors.png" width="49%" alt="Writing game code">
 </p>
 <p>

@@ -14,7 +14,7 @@ lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--zoo
 
 `lathe --editor` with no project, scene or module opens on the start page ([below](#the-start-page)); File > Open project and the recent projects switch projects later in the same window.
 
-`--play-ticks N` plays the scene for N ticks before the shot and pauses (a camera with `temporal` smoothing is drawn until its picture has settled), and `--profile N` records N frames in the Profiler before it ([profiler.md](profiler.md)), so the picture above is `lathe new games Sandbox` then `lathe --editor --project games/Sandbox/project/Sandbox.lathe --play-ticks 120 --shot docs/media/editor.png --size 1920x1080 --reference`. Commands in these pages that start `<samples>/` take one of Lathe's sample games, which are kept outside this repository. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<project name>` with a project, or `build/modules/<folder name>` without one.
+`--play-ticks N` plays the scene for N ticks before the shot and pauses (a camera with `temporal` smoothing is drawn until its picture has settled), and `--profile N` records N frames in the Profiler before it ([profiler.md](profiler.md)). Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<project name>` with a project, or `build/modules/<folder name>` without one.
 
 The window is drawn by Lathe's own interface system, in the dark or light theme (`src/workshop/shell`, `src/workshop/views`). By default the theme follows Windows' setting for apps, read when the editor starts and again whenever Windows changes it; Window and Theme, or `theme_use theme=system|dark|light`, picks one, kept in `appearance.lines` in Lathe's settings folder for the next start (only by the editor's window, never by shots or tests). `--light` and `--dark` choose for one run, and shots are dark unless `--light` is given.
 
@@ -71,7 +71,7 @@ A click on a color's swatch in the inspector opens a picker under the field (`sr
 | Hex | The color as `#rrggbbaa`; typing `#RRGGBB` or `#RRGGBBAA`, in either case and with or without the `#`, sets it when Enter is pressed or the field is left. Anything else is refused and the status bar says how a color is written |
 | Intensity | How many stops, from 0 to 10, the color is brighter than white, for lights and glowing colors: red, green and blue are the color above times two to that power, so one stop doubles them. It is a number field, typed or dragged like the inspector's. A color whose brightest part is above one opens with that part's stops, and the square, strips and hex show the color under it |
 
-A drag in the square or either strip changes the color as the pointer moves, showing it in the scene, and the whole drag is one "Set field" step that undo takes back, as with a dragged number. The hue is kept while the color is gray or black, so dragging back out of the gray does not jump to red. The picture is `lathe --editor --picker shape_2d.color --shot docs/media/picker.png --size 1920x1080 --reference`; `--picker` opens the picker under that field of the selected entity, for shots.
+A drag in the square or either strip changes the color as the pointer moves, showing it in the scene, and the whole drag is one "Set field" step that undo takes back, as with a dragged number. The hue is kept while the color is gray or black, so dragging back out of the gray does not jump to red. For shots, `--picker shape_2d.color` opens the picker under that field of the selected entity.
 
 A swatch whose color is partly see-through shows the color whole, with a bar along its bottom, white for how much shows and black for how much is clear.
 
@@ -88,7 +88,7 @@ A gradient field (`src/workshop/views/gradient`), such as a particle's `color_ov
 | Click a key's pin | Picks it |
 | Drag a key's pin | Moves it along the bar |
 
-Under the bar, the picked key's row shows which key it is, its swatch, which opens the [color picker](#picking-colors) for that key, its location as a percent of the way along, typed or dragged like any number, and Remove key. Each change is one undoable "Set field" step that sets the whole gradient with `field_set`, and a drag is one step however long. The picture is `lathe --editor --act "entity_create" --act "component_add id=@... type=particles_3d" --act "field_set id=@... field=particles_3d.color_over_life values=\"...\"" --gradient particles_3d.color_over_life:2 --picker "particles_3d.color_over_life#1" --shot docs/media/gradient.png --size 1920x1080 --reference`: `--gradient field:key` picks a key, counted from one, and `--picker field#key` opens the picker for a key, counted from nought, for shots.
+Under the bar, the picked key's row shows which key it is, its swatch, which opens the [color picker](#picking-colors) for that key, its location as a percent of the way along, typed or dragged like any number, and Remove key. Each change is one undoable "Set field" step that sets the whole gradient with `field_set`, and a drag is one step however long. For shots, `--gradient field:key` picks a key, counted from one, and `--picker field#key` opens the picker for a key, counted from zero.
 
 ### Editing curves
 
@@ -201,8 +201,6 @@ A picture, model, sound, font or map also keeps notes: a name, such as author, s
 | `content_note files="a.png\|b.wav" name=author [value="Kim Lee"]` | Keeps a note with every file named; an empty value takes it away |
 | `content_notes files="a.png\|b.wav"` | Lists the files' notes: file, name and value split by tabs |
 
-The picture is `lathe --editor --project <Orchard>/project/Orchard.lathe --act "content_label path=art/apple.png labels=\"fruit red\"" --act "content_search_save name=Fruit query=label:fruit replace=true" --act "content_search name=Fruit" --shot docs/media/searching.png --size 1920x1080 --reference`.
-
 ### Placing files in the scene
 
 ![Dragging a picture from the Content view onto the scene view, the carried file's name and where it will land beside the pointer](../media/placing.png)
@@ -217,9 +215,8 @@ A picture, model, sound, film or [pattern](#patterns) can be dragged from the Co
 | A sound | A `sound_3d` playing it from that place |
 | A pattern | A copy of it, with everything under it |
 | A film | A `film` playing it, with a `sprite_2d` in 2D or a `sprite_3d` card in 3D that shows it |
-| A film | A `film` playing it, with a `sprite_2d` in 2D or a `sprite_3d` card in 3D that shows it |
 
-Each is named after the file, and a pattern's copy after the pattern's entity. `entity_place path=... [x= y= z=] [space=2d|3d] [parent=@...] [rest="0 1 0"]` does the same from the console or an MCP client, `rest` being the way the surface at that place faces; the path is the file's place in the game's folder, or its whole path inside it. Anything else, or a file outside the game's folder, is refused. The picture is `lathe --editor --project <Orchard>/project/Orchard.lathe --content art --carry art/apple.png --shot docs/media/placing.png --size 1920x1080 --reference`, where `--carry` shows a file carried over the middle of the scene view, for shots.
+Each is named after the file, and a pattern's copy after the pattern's entity. `entity_place path=... [x= y= z=] [space=2d|3d] [parent=@...] [rest="0 1 0"]` does the same from the console or an MCP client, `rest` being the way the surface at that place faces; the path is the file's place in the game's folder, or its whole path inside it. Anything else, or a file outside the game's folder, is refused. For shots, `--carry art/apple.png` shows a file carried over the middle of the scene view.
 
 ### Importing files
 
@@ -291,6 +288,7 @@ A `lathe::map` field looks the same, with each entry's key in place of the numbe
 | `field_set id=@id field=type.field.n values=...` | Sets one item, counted from 0 |
 
 In a scene file a list is one line with the values of its items in a row, `@4 game::route.steps 3 -1 70000`. Deleting an entity empties the items that named it, and a placed pattern's items name the entities of its own copy.
+
 ### Values without code
 
 ![The Inspector on a cart whose Delivery component is no longer in the code, with its address and parcels under Values without code](../media/values-without-code.png)
@@ -377,7 +375,7 @@ A field that points at an entity, and a text field that names a file of a known 
 | A model (`model_3d.path`) | None, then the game's glTF, FBX, OBJ, DAE, 3DS, DXF, STEP, IFC, IGES, STL and PLY models |
 | A sound (`sound_3d.clip`) | None, then the game's WAV, AIFF, FLAC, MP3 and Ogg Vorbis sounds, tracker songs and its [sound sets](sound.md#sound-sets) |
 
-Typing narrows the list, Enter picks the first and a click picks any; the pick is one undoable `field_set` step. None clears a link, or empties a file. Escape or a click outside closes the finder without picking, and Ctrl+K opens the plain finder again. A game's own text field gets the same button when it is named `picture`, `model`, `sound`, `font` or `map`, or ends in one after an underscore, such as `hit_sound`. `field_pick` refuses a field that holds neither a link nor a file, and is not an undo step. The picture is `lathe --editor --act "field_pick id=@... field=parent.entity" --shot docs/media/reference.png --size 1920x1080 --reference`.
+Typing narrows the list, Enter picks the first and a click picks any; the pick is one undoable `field_set` step. None clears a link, or empties a file. Escape or a click outside closes the finder without picking, and Ctrl+K opens the plain finder again. A game's own text field gets the same button when it is named `picture`, `model`, `sound`, `font` or `map`, or ends in one after an underscore, such as `hit_sound`. `field_pick` refuses a field that holds neither a link nor a file, and is not an undo step.
 
 ## Views and workspaces
 
@@ -475,7 +473,7 @@ The scene view (`src/workshop/views/scene`) draws the scene in game units, x to 
 
 What the pointer would grab is outlined, and the cursor shows what a drag would do: move, size along a corner, or turn.
 
-While the game plays, the view shows the play world and nothing can be moved. The picture above is `lathe --editor --shot docs/media/scene-view.png --size 1920x1080 --reference`. Sprites and tile maps are drawn with their pictures, and a click anywhere on a map's tiles picks it. Bones are drawn as kites from joint to tip and skinned sprites as their bent meshes; dragging a bone's body turns it ([animation.md](animation.md#in-the-editor)).
+While the game plays, the view shows the play world and nothing can be moved. Sprites and tile maps are drawn with their pictures, and a click anywhere on a map's tiles picks it. Bones are drawn as kites from joint to tip and skinned sprites as their bent meshes; dragging a bone's body turns it ([animation.md](animation.md#in-the-editor)).
 
 ### Selecting many
 
@@ -499,7 +497,7 @@ Several entities can be selected at once (`src/workshop/choosing`). The last one
 | `selection_destroy` | Destroys every selected entity, children before their parents, as one step. A selected entity with a child that is not selected is refused before anything is destroyed. Entity > Destroy selected |
 | `selection_group [name=Group]` | Makes an entity in the middle of the selected ones and moves them under it, each staying where it stood, as one step; the group goes under their parent when they share one and is selected. Entity > Group, Ctrl+G |
 
-An action given an entity's `id` from a shortcut gets the one shown. The picture is `lathe --editor --act "selection_set ids=\"@4462975888563757426 @6267000023555066739\"" --shot docs/media/selecting.png --size 1920x1080 --reference`.
+An action given an entity's `id` from a shortcut gets the one shown.
 
 With several selected, the inspector edits them all. Its title says how many; it shows only the components every one of them has, with the values of the one shown and a dash (—) where theirs differ. Changing a field sets it on every one as one step through `selection_field_set`. Typing or dragging one part of a vector or color changes only that part, each entity keeping its other parts. A component's remove button and Add component work on every one (`selection_component_remove`, `selection_component_add`), and the destroy button destroys them all. The list button beside it shows them in the Table view.
 
@@ -511,7 +509,7 @@ With several selected, the inspector edits them all. Its title says how many; it
 
 ### Hiding and locking
 
-![The campfire scene with the tent hidden and the crate locked: a closed eye on the Tent row, a lock on the Crate row, and no tent in the 3D scene view](../media/hiding.png)
+![A tea stall with its brass pot hidden and one cup locked: closed eyes on the three Pot rows, a lock on the Cup row, and no pot in the 3D scene view](../media/hiding.png)
 
 An entity can be hidden from the scene views or locked against picking (`src/workshop/hiding`). To take one out of the game as well, [turn it off](world.md#turning-entities-off). Neither changes the scene or the game: a hidden entity still plays, and nothing about either is a step to undo. Hiding a parent hides its children, and locking a parent locks them. A hidden entity is neither drawn nor picked in the 2D and 3D scene views; a locked one is drawn but clicks and drawn boxes pass through it, so what stands behind it can be picked. Both stay selectable from the hierarchy.
 
@@ -524,7 +522,7 @@ Each hierarchy row has an eye and a lock at its right end, shown while the point
 | `view_show_all` | Shows every hidden entity and [layer](#layers) again; locks stay. Edit > Show all, Shift+H |
 | `pick_filter components="mesh_3d shape_2d"` | Lets only entities with one of those components be picked in the scene views; none lets everything be picked again. A name that is not a component is refused |
 
-What is hidden, locked and filtered is kept per project in `view.lines` in the project's folder, beside the project file, so it is the same when the project opens again and is never part of a scene. The file holds a `lathe view 1` line, then a `hidden` line and a `locked` line of entity ids and a `pick` line of component names in quotes. The ids the editor makes are random 64-bit numbers, so one file serves every scene of the project. The picture is `lathe --editor --project <demo>/project/Kite.lathe --scene <demo>/project/campfire.scene --view scene --act "entity_hide ids=@1019 hidden=true" --act "entity_lock ids=@1020 locked=true" --act "selection_set ids=@1016" --shot docs/media/hiding.png --size 1920x1080`.
+What is hidden, locked and filtered is kept per project in `view.lines` in the project's folder, beside the project file, so it is the same when the project opens again and is never part of a scene. The file holds a `lathe view 1` line, then a `hidden` line and a `locked` line of entity ids and a `pick` line of component names in quotes. The ids the editor makes are random 64-bit numbers, so one file serves every scene of the project.
 
 ### Layers
 
@@ -549,13 +547,13 @@ The view lists the tags of the project and of the game's code, a tag from code b
 | `layer_lock layer=scenery [locked=true\|false]` | Locks or unlocks a layer the same way |
 | `layer_select layer=scenery` | Selects every entity of the open scene in the layer |
 
-`layer` takes the tag's name with or without its namespace (`scenery` or `game::scenery`); a name that is not a tag, or a component with fields, is refused. The list of tags belongs to the project, so adding or deleting one is no undo step, as with its other settings; a deleted tag comes back by typing its name again. Hidden and locked layers are kept in `view.lines` with the rest, as `hidden_layers` and `locked_layers` lines of tag names. The picture opens a project that lists the tags `scenery`, `props` and `lighting`, and tags a yard's ground and lamp posts `scenery`, its bench `props` and its lamps `lighting`, with `entity_tag name=scenery ids="@... @..."` and so on, then runs `layer_hide layer=props hidden=true`, `layer_lock layer=scenery locked=true` and `view_show view=layers` before `--shot docs/media/layers.png --size 1920x1080`.
+`layer` takes the tag's name with or without its namespace (`scenery` or `game::scenery`); a name that is not a tag, or a component with fields, is refused. The list of tags belongs to the project, so adding or deleting one is no undo step, as with its other settings; a deleted tag comes back by typing its name again. Hidden and locked layers are kept in `view.lines` with the rest, as `hidden_layers` and `locked_layers` lines of tag names. In the picture a yard's ground and lamp posts are tagged `scenery`, its bench `props` and its lamps `lighting`.
 
 ### The Table view
 
 ![The Table view below the scene: the selected entities a row each, their positions in columns ready to edit](../media/table.png)
 
-The Table view (`src/workshop/views/table`, `view_show view=table`) lays a component out as a table: a row for each entity and a column for each field. With several entities selected the rows are those; with one or none, every entity in the scene that has the component. Show picks which, from those the rows share, or a data table ([below](#data-tables)). Each cell is the field as written in scene files, typed over and set with Enter as one `field_set` step for that entity alone, or a box to check for true and false. A click on a row's name selects that entity when several are not selected already. Columns share the view's width, between 96 and 220 pixels each. The picture is `lathe --editor --act "selection_set ids=\"@4462975888563757426 @14924114975931816810 @6267000023555066739\"" --act "view_show view=table" --shot docs/media/table.png --size 1920x1080 --reference`.
+The Table view (`src/workshop/views/table`, `view_show view=table`) lays a component out as a table: a row for each entity and a column for each field. With several entities selected the rows are those; with one or none, every entity in the scene that has the component. Show picks which, from those the rows share, or a data table ([below](#data-tables)). Each cell is the field as written in scene files, typed over and set with Enter as one `field_set` step for that entity alone, or a box to check for true and false. A click on a row's name selects that entity when several are not selected already. Columns share the view's width, between 96 and 220 pixels each.
 
 ### Data tables
 
@@ -589,7 +587,7 @@ A preset is a component's values kept under a name, to give other entities the s
 | `preset_delete type=... name=...` | Deletes a preset |
 | `preset_list [type=...]` | Lists presets as component and name, one per line, the default marked `*` |
 
-Presets live in the project's `presets` folder, one `.presets` text file a component (`::` in a component's name becomes `..` in the file's), holding each preset's field lines as scene files write them, so they read well in version control. Names follow the rules of state names. The picture keeps the campfire's Glow and Moon lights as "Warm fire" and "Moonlight", makes "Warm fire" the default and keeps the tent's mesh as "Green canvas", then runs `view_show view=presets` with Glow selected.
+Presets live in the project's `presets` folder, one `.presets` text file a component (`::` in a component's name becomes `..` in the file's), holding each preset's field lines as scene files write them, so they read well in version control. Names follow the rules of state names.
 
 ### Patterns
 
@@ -742,7 +740,7 @@ Each drag is one undoable step, "Move entity", "Turn entity" or "Size entity", s
 
 Entity and 3D object, or `entity_create_3d kind=cube`, makes a named object as one step, under `parent` when given: `cube`, `sphere`, `cylinder`, `cone`, `capsule`, `torus` and `card` a light gray `mesh_3d` of that shape standing on the ground at the origin, `plane` a darker ground ten units across, `camera` a `camera_3d` three units up and eight back looking slightly down with a 60 degree field, `light` a sun (`light_3d`) turned down from above, `point_light`, `spot_light` and `area_light` a lamp over the middle, `sky` a `sky_3d` with its default colors, `day` a sun that follows a date and an hour, `open_air` a `sky_3d` and `atmosphere_3d` that follow the sun, `wind` a `wind_3d` blowing away from the camera, `fog` a `fog_3d` thickest at the ground, `mist` a `mist_3d` four meters wide, `clouds` a `cloud_3d` that fills half the sky, `surround` a `surround_3d` ten meters wide, `decal` a gray `decal_3d` lying on the ground, `zone` a `zone_3d` four meters wide with a warm `grading_3d`, and `sprite` a plain upright `sprite_3d` card ([play.md](play.md#sprites-in-3d)). `entity_create_sprite path="art/tree.png"` makes an upright card showing a picture from the game's folder, as wide for its one meter of height as the picture is, named after the file. An unknown kind is refused. The 3D view draws at twice its size each way and filters it down, so edges are smooth.
 
-The first picture above is `lathe --editor --scene <samples>/room/room.scene --shot docs/media/scene-3d.png --size 1920x1080 --reference`; the handles, side knobs and ruler are grabbed from the running editor on the same scene, clicked through with `--feed`. For shots, `--select` picks an entity by name and `--tool` a handle tool.
+For shots, `--select` picks an entity by name and `--tool` a handle tool.
 
 ### View bookmarks
 
@@ -867,8 +865,6 @@ File > New scene, or Ctrl+N, shows the New scene panel over the editor (`src/wor
 | `scene_templates` | Lists the templates, one a line as name, a tab and what it holds; it runs with nothing open, listing only the built-in ones |
 | `scene_new_pick` | Shows the panel, as File > New scene |
 
-The picture is `lathe --editor --project <Orchard>/project/Orchard.lathe --act scene_new_pick --shot docs/media/new-scene.png --size 1920x1080 --reference`.
-
 These need the editor's window; the recent ones also need its recent file. The editor window remembers each project it opens in `recent.lines` in Lathe's settings folder: the newest 30 and every pinned one, with when each was opened:
 
 ```
@@ -877,7 +873,7 @@ project "C:/Users/me/Documents/Lathe/Spark/project/Spark.lathe" 1797614460000000
 project "C:/Users/me/Documents/Lathe/Kite/project/Kite.lathe" 1797528060000000000
 ```
 
-Tests and shots never write it; `--recent file` points the editor at another one, which shots read and tests write. Local time comes from `GetTimeZoneInformation` on Windows and from `/etc/localtime`, read as a TZif file, on Linux (`src/os/time/clock`). The picture above is `lathe --editor --start --recent <file> --shot docs/media/start.png --size 1920x1080 --reference`.
+Tests and shots never write it; `--recent file` points the editor at another one, which shots read and tests write. Local time comes from `GetTimeZoneInformation` on Windows and from `/etc/localtime`, read as a TZif file, on Linux (`src/os/time/clock`).
 
 ### Settings
 
@@ -948,7 +944,7 @@ An entity's parent and its components stay as the game has them, and a file's fi
 
 ![Playing, with a keep pin on each component's header in the inspector and Position's pinned in the accent tone](../media/keep.png)
 
-While the game plays, each component's header in the inspector has a pin in place of its remove button. Clicking it runs `play_keep id=@... type=...`, which marks that component to keep; the pin turns the accent color, and a second click, or `keep=false`, stops keeping it. When play stops, every kept component is copied from the play world into the scene as it is at that moment, all of them as one "Keep play changes" step that undo takes back, and the status bar says how many were kept. A component whose entity is gone from the play world, or that did not change, is left as it was. Playing again starts with nothing kept. The round button beside the pin records the component into a clip instead; see [animation.md](animation.md#recording-play-into-a-clip). The picture is `lathe --editor --act "play_start" --act "play_keep id=@... type=position" --shot docs/media/keep.png --size 1920x1080 --reference`.
+While the game plays, each component's header in the inspector has a pin in place of its remove button. Clicking it runs `play_keep id=@... type=...`, which marks that component to keep; the pin turns the accent color, and a second click, or `keep=false`, stops keeping it. When play stops, every kept component is copied from the play world into the scene as it is at that moment, all of them as one "Keep play changes" step that undo takes back, and the status bar says how many were kept. A component whose entity is gone from the play world, or that did not change, is left as it was. Playing again starts with nothing kept. The round button beside the pin records the component into a clip instead; see [animation.md](animation.md#recording-play-into-a-clip).
 
 ### Rewind
 
@@ -1091,7 +1087,7 @@ Each button runs an action, so the same works over MCP; there each action runs G
 
 ## The Game view
 
-![The Game view shaped as a phone held upright, the campfire scene between dark bars, with Aspect set to 9:16 phone in its bar](../media/game-aspect.png)
+![The Game view shaped as a phone held upright, a pier at sunset between dark bars, with Aspect set to 9:16 phone in its bar](../media/game-aspect.png)
 
 The bar over the Game view shows the game's size, and its settings for while it runs:
 
@@ -1108,8 +1104,6 @@ Stats and the frame rate are kept with the theme in `%APPDATA%\Lathe\appearance.
 | `game_stats [shown=on\|off]` | Shows or hides the stats; switches them over without `shown` |
 | `game_frame_rate fps=unlimited\|30\|60\|120\|144\|240` | Caps the frames a second |
 | `game_aspect aspect=project\|free\|16:9\|16:10\|4:3\|21:9\|9:16\|1:1` | Shapes the Game view. Play > Aspect |
-
-The picture is `lathe --editor --project <demo>/project/Kite.lathe --scene <demo>/project/campfire.scene --view game --act "game_aspect aspect=9:16" --play-ticks 90 --shot docs/media/game-aspect.png --size 1920x1080`.
 
 A change is saved to the scene file after each frame that made one. With no scene the editor starts an untitled scene in memory; `--shot` fills it with a few entities and draws one frame without a window, for pictures and the spacing audit.
 
@@ -1145,7 +1139,7 @@ The History view (`src/workshop/views/history`, Window > History) lists what has
 
 ### Saved states
 
-![The States view under the scene: two saved states of the campfire, the first being compared, and the flames' rate shown as 90 in the state and 160 now](../media/states.png)
+![The States view under the scene: two saved states of a tea stall, the first being compared, and the key light's intensity shown as 34 in the state and 60 now](../media/states.png)
 
 The history ends when the editor closes; a saved state lasts. A state is the open scene kept as it is under a name (`src/workshop/shelving`), to compare with or go back to later. The States view (`view_show view=states`, Window > States) has a field for a new state's name and Save state, then the scene's states, newest first, each with Compare, Restore and Delete.
 
@@ -1159,7 +1153,7 @@ Compare lists what differs between the state and the scene now (`src/workshop/co
 | `state_restore name=... [components="position rotation"]` | Puts the scene back as the state was, or only the named components, as one step |
 | `state_delete name=...` | Deletes a state |
 
-A name is 1 to 64 letters, digits, spaces, dashes and underscores (presets use the same rule). States are scene files kept in the project's `.lathe/states/<scene>` folder, so each scene has its own and any can be opened as a scene. They need a project; without one the actions say so. The picture saves "First camp" in the campfire scene, moves the tent, destroys the lantern, saves "Tent moved", sets the flames' rate to 160 and runs `state_compare name="First camp"` and `view_show view=states` before `--shot docs/media/states.png --size 1920x1080`.
+A name is 1 to 64 letters, digits, spaces, dashes and underscores (presets use the same rule). States are scene files kept in the project's `.lathe/states/<scene>` folder, so each scene has its own and any can be opened as a scene. They need a project; without one the actions say so.
 
 ## Tutorials
 
@@ -1186,8 +1180,6 @@ Press Play to see it lit.
 | `tutorial_skip` | Goes on to the next step without waiting |
 | `tutorial_stop` | Ends the tutorial |
 | `tutorial_list` | Lists the tutorials, one per line as name and title |
-
-The picture runs `view_show view=tutorial`, `tutorial_start` and `entity_create` in the campfire scene before `--shot docs/media/tutorial.png --size 1920x1080`.
 
 ## Actions
 
@@ -1302,7 +1294,7 @@ A replay holds the world of every tick with a description of its types, and for 
 
 ![A match watched as player 1 had it: the side is picked in the Game view's bar, and the recording is in the Content view](../media/recording-view.png)
 
-An agent builds a level with the editing actions, then plays it and looks. This is a game with walls and coins, through `lathe --mcp --project <samples>/glean/project/glean.lathe`:
+An agent builds a level with the editing actions, then plays it and looks. This is a game with walls and coins, through `lathe --mcp --project games/Glean/project/Glean.lathe`:
 
 ```
 lathe: Claude Code ran lathe_play_start paused=true: playing a copy of the scene, paused at tick 0
