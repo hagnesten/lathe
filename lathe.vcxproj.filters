@@ -1732,6 +1732,9 @@
     <Filter Include="src\graphics\slices">
       <UniqueIdentifier>{F8FE4DFD-C4F2-39A7-3B1A-0598DDE2E954}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\slides">
+      <UniqueIdentifier>{B1CF90B2-493E-3A2E-C596-0E2EF439A216}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\softening">
       <UniqueIdentifier>{0EF2D7AC-4366-9586-A9BA-826E893BFD07}</UniqueIdentifier>
     </Filter>
@@ -9144,6 +9147,9 @@
     <ClCompile Include="src\graphics\slices\slices.cpp">
       <Filter>src\graphics\slices</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\slides\slides.cpp">
+      <Filter>src\graphics\slides</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\softening\softening.cpp">
       <Filter>src\graphics\softening</Filter>
     </ClCompile>
@@ -16153,6 +16159,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\slices\slices.h">
       <Filter>src\graphics\slices</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\slides\slides.h">
+      <Filter>src\graphics\slides</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\softening\softening.h">
       <Filter>src\graphics\softening</Filter>

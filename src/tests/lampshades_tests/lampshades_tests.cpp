@@ -1,6 +1,7 @@
 #include "tests/lampshades_tests/lampshades_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
+#include "tests/living_tests/living_tests.h"
 #include "content/packs/mounting/mounting.h"
 #include "content/packs/writing/writing.h"
 #include "image/tga/tga.h"
@@ -558,6 +559,133 @@ void tests::lampshades_match_on_the_graphics_card ( check& report ) {
 
 }
 
+bool tests::lampshades_live ( check& report, materials_case& one ) {
+
+	const char* paint =
+		"float4 live ( float4 before, live_place at ) {\n"
+		"\tfloat3 made = float3 ( 1, 0, 0 );\n"
+		"\tif ( at.uv.x > 0.5 )\n"
+		"\t\tmade = float3 ( 0, 1, 0 );\n"
+		"\tif ( at.uv.y > 0.5 )\n"
+		"\t\tmade = float3 ( 0, 0, 1 );\n"
+		"\tif ( at.uv.x > 0.5 && at.uv.y > 0.5 )\n"
+		"\t\tmade = float3 ( 1, 1, 1 );\n"
+		"\treturn float4 ( made, at.count == 0u ? 1.0 : 0.0 );\n"
+		"}\n";
+
+	if ( !lampshades_begin ( report, one ) || !report.expect ( materials_write ( one, "quarters.shade", paint ), "a live picture of four colors is written" ) )
+		return false;
+
+	living_add ( one, "quarters.shade", 0.0f, 64, 1.0f );
+	lampshades_lamp ( one, MESH_LAMP_SPOT, "live:pond", 1.0f );
+
+	return true;
+
+}
+
+void tests::lampshades_shine_through_live_pictures ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) && lampshades_live ( report, one ) ) {
+
+		if ( materials_draw ( report, on, one, pixels ) )
+			lampshades_quartered ( report, pixels, "a picture painted by code lands upright on the wall" );
+
+		one.light.time = 1.0f;
+
+		if ( materials_draw ( report, on, one, pixels ) )
+			report.expect ( lampshades_near ( pixels, 29, 29, 0, 0, 0 ) && lampshades_near ( pixels, 34, 34, 0, 0, 0 ), "a second later the code has made it clear, and no light comes through" );
+
+		one.living.clear ( );
+		lampshades_lamp ( one, MESH_LAMP_SPOT, "live:nothing", 1.0f );
+
+		if ( materials_draw ( report, on, one, pixels ) )
+			report.expect ( lampshades_near ( pixels, 29, 29, 1, 1, 1 ) && lampshades_near ( pixels, 34, 34, 1, 1, 1 ), "a lamp whose live picture nothing makes shines without it" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::lampshades_shine_through_graphs ( check& report ) {
+
+	const char* graph =
+		"lathe wires 1\n"
+		"@1 live 600 0\n"
+		"@1 color from @2\n"
+		"@2 add 400 0\n"
+		"@2 a from @3 three\n"
+		"@2 b from @6\n"
+		"@3 join 200 0\n"
+		"@3 x from @4\n"
+		"@4 above 0 0\n"
+		"@4 a from @5 x\n"
+		"@5 split -200 0\n"
+		"@5 all from @7\n"
+		"@6 times 200 200\n"
+		"@6 a from @8 red\n"
+		"@6 b 0 0 1\n"
+		"@7 spot -400 0\n"
+		"@8 before 0 200\n";
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) && lampshades_begin ( report, one ) && report.expect ( materials_write ( one, "half.wires", graph ), "a graph that paints light is written" ) ) {
+
+		living_add ( one, "half.wires", 0.0f, 64, 1.0f );
+		lampshades_lamp ( one, MESH_LAMP_SPOT, "live:pond", 1.0f );
+
+		if ( materials_draw ( report, on, one, pixels ) )
+			report.expect ( lampshades_near ( pixels, 26, 32, 0, 0, 0 ) && lampshades_near ( pixels, 37, 32, 1, 0, 0 ), "its right half shines red and its left half not" );
+
+		one.light.time = 1.0f;
+
+		if ( materials_draw ( report, on, one, pixels ) )
+			report.expect ( lampshades_near ( pixels, 26, 32, 0, 0, 0 ) && lampshades_near ( pixels, 37, 32, 1, 0, 1 ), "a step later the red it held has added blue" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::lampshades_live_ones_match_on_the_graphics_card ( check& report ) {
+
+	gpu_session session;
+	materials_case one;
+	stock::list < uint8_t > plain;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+	bool drawn = gpu::device_valid ( on ) && lampshades_live ( report, one ) && materials_draw ( report, on, one, plain );
+
+	gpu::device_close ( on );
+
+	if ( drawn && gpu_begin ( "lampshades_live_ones_match_on_the_graphics_card", report, session ) ) {
+
+		drawn = materials_draw ( report, session.device, one, pixels );
+		gpu_end ( session );
+
+		if ( drawn ) {
+
+			int32_t apart = materials_apart ( plain, pixels );
+
+			report.expect ( apart <= 3, stock::writer ( ).add ( "light through a live picture is within " ).number ( apart ).add ( " of 255 of the processor's" ).get ( ) );
+
+		}
+
+	}
+
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::lampshades_tests ( suite& into ) {
 
 	into.add ( "lampshades_profiles_read", lampshades_profiles_read );
@@ -571,5 +699,8 @@ void tests::lampshades_tests ( suite& into ) {
 	into.add ( "lampshades_are_read_from_a_pack_and_again", lampshades_are_read_from_a_pack_and_again );
 	into.add ( "lampshades_come_from_the_component", lampshades_come_from_the_component );
 	into.add ( "lampshades_match_on_the_graphics_card", lampshades_match_on_the_graphics_card );
+	into.add ( "lampshades_shine_through_live_pictures", lampshades_shine_through_live_pictures );
+	into.add ( "lampshades_shine_through_graphs", lampshades_shine_through_graphs );
+	into.add ( "lampshades_live_ones_match_on_the_graphics_card", lampshades_live_ones_match_on_the_graphics_card );
 
 }

@@ -1343,6 +1343,18 @@ A light with a picture in `shade` shines through it: window bars, leaves, staine
 
 `shade` also takes an `.ies` file, the light profile makers measure for the lamps they sell (IESNA LM-63). A point or spot light then shines as strongly in each direction as the real lamp does. In a file of type C, which most are, its -Z is straight down and the file's horizontal 0 is the entity's +X. In one of type A or B, for headlamps and floodlights, -Z is the middle of the beam, +X is right and +Y is up, and angles that start at 0 are mirrored. A file with a table of tilts dims the lamp as it leans away from straight down. The profile gives the shape only. `intensity` still sets how strong the light is: candelas are those of the brightest direction, and lumens are shared out over the whole profile. A sun and an area light do not take a profile.
 
+A light can also shine through a picture that is made while the game runs. Give `shade` the name of a [live picture](materials.md#live-pictures), such as `live:ripples`, and a few lines of shader code or a graph paint the light: water moving on a ceiling, a flickering fire, a searchlight's sweep. The name of a [`camera_picture`](#a-camera-in-a-picture) works too, so a projector can throw what another camera sees. Colors above 1 make the light stronger there. This paints slow ripples:
+
+```
+float4 live ( float4 before, live_place at ) {
+	float2 spot = at.uv * 6.28318;
+	float a = sin ( spot.x * 3.0 + at.time ) + sin ( spot.y * 4.0 - at.time * 0.7 );
+	float b = sin ( ( spot.x + spot.y ) * 2.0 + at.time * 1.3 + a );
+	float bright = pow ( 1.0 - abs ( b ), 4.0 );
+	return float4 ( float3 ( 0.25, 0.4, 0.5 ) + bright * float3 ( 1.2, 1.5, 1.4 ), 1.0 );
+}
+```
+
 Up to 64 different shades can be in use at once, each kept 512 by 512. A shade does not change shadows, and a file that cannot be read leaves the light as it is without one.
 
 ### Models from files

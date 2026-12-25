@@ -1,7 +1,7 @@
 #include "models/wires/kinds/kinds.h"
 #include "stock/strings/text/text.h"
 
-constinit const char* const models::wire_group_names [ static_cast < int32_t > ( wire_group::COUNT ) ] = { "Surface", "Values", "Pictures", "Places", "Math", "Shaping", "Vectors", "Patterns", "Parts", "Filter" };
+constinit const char* const models::wire_group_names [ static_cast < int32_t > ( wire_group::COUNT ) ] = { "Surface", "Values", "Pictures", "Places", "Math", "Shaping", "Vectors", "Patterns", "Parts", "Filter", "Live picture" };
 
 constinit const models::wire_kind models::wire_kinds [ WIRE_KINDS ] = {
 	{ "surface", "Surface", wire_group::SURFACE, "What the material is in the end; anything left alone keeps the material's own value", wire_setting::NONE, { { "color", 3 }, { "opacity", 1 }, { "metal", 1 }, { "rough", 1 }, { "bump", 3 }, { "glow", 3 }, { "shade", 1 }, { "coat", 1 }, { "coat_rough", 1 }, { "cloth", 3 }, { "cloth_rough", 1 }, { "through", 3 }, { "soft", 3 }, { "soft_depth", 1 }, { "soft_spread", 1 }, { "stretch", 1 }, { "stretch_turn", 1 } }, { }, nullptr, nullptr, wire_use::MATERIAL },
@@ -63,7 +63,10 @@ constinit const models::wire_kind models::wire_kinds [ WIRE_KINDS ] = {
 	{ "screen", "Screen", wire_group::FILTER, "Where the pixel is, from 0 at the top left to 1, and how many pixels the picture has", wire_setting::NONE, { }, { { "uv", 2, "at.uv" }, { "size", 2, "at.size" } }, nullptr, nullptr, wire_use::FILTER },
 	{ "ahead", "Distance ahead", wire_group::FILTER, "How many meters in front of the camera the solid surface is", wire_setting::NONE, { { "uv", 2, 0.0f, "at.uv" } }, { { "meters", 1, "distance_at ( {uv} )" } }, nullptr, nullptr, wire_use::FILTER },
 	{ "marked", "Marked", wire_group::FILTER, "The number of the nearest thing with a mark_3d, hidden or not, and how far it is", wire_setting::NONE, { { "uv", 2, 0.0f, "at.uv" } }, { { "number", 1, "float ( mark_at ( {uv} ) )" }, { "meters", 1, "mark_distance_at ( {uv} )" } }, nullptr, nullptr, wire_use::FILTER },
-	{ "carried", "Filter's picture", wire_group::FILTER, "The picture the filter_3d names", wire_setting::NONE, { { "uv", 2, 0.0f, "at.uv" } }, { { "color", 4, "{r}" }, { "red", 1, "{r}.r" }, { "green", 1, "{r}.g" }, { "blue", 1, "{r}.b" }, { "alpha", 1, "{r}.a" } }, "float4 {r} = picture_at ( {uv} );", nullptr, wire_use::FILTER }
+	{ "carried", "Filter's picture", wire_group::FILTER, "The picture the filter_3d names", wire_setting::NONE, { { "uv", 2, 0.0f, "at.uv" } }, { { "color", 4, "{r}" }, { "red", 1, "{r}.r" }, { "green", 1, "{r}.g" }, { "blue", 1, "{r}.b" }, { "alpha", 1, "{r}.a" } }, "float4 {r} = picture_at ( {uv} );", nullptr, wire_use::FILTER },
+	{ "live", "Live picture", wire_group::LIVE, "What the picture holds next; a graph with this node is the file of a live_picture", wire_setting::NONE, { { "color", 3 }, { "alpha", 1 } }, { }, nullptr, nullptr, wire_use::LIVE },
+	{ "before", "What it held", wire_group::LIVE, "What the picture held a step ago, here or this many pixels to the right and down; nothing at the first step", wire_setting::NONE, { { "away", 2 } }, { { "color", 4, "{r}" }, { "red", 1, "{r}.r" }, { "green", 1, "{r}.g" }, { "blue", 1, "{r}.b" }, { "alpha", 1, "{r}.a" } }, "float4 {r} = before_at ( at.cell + int2 ( floor ( {away} + float2 ( 0.5 ) ) ) );", nullptr, wire_use::LIVE },
+	{ "spot", "Spot", wire_group::LIVE, "Where in the picture the pixel is, from 0 at the top left to 1, how many pixels it has, and 1 at the first step only", wire_setting::NONE, { }, { { "uv", 2, "at.uv" }, { "size", 2, "float2 ( at.size )" }, { "first", 1, "( at.count == 0u ? 1.0 : 0.0 )" } }, nullptr, nullptr, wire_use::LIVE }
 };
 
 constinit const char* const models::wire_noise_source =
@@ -143,9 +146,29 @@ const models::wire_kind* models::kinds_find ( const char* name ) {
 
 bool models::kinds_ends ( const char* name ) {
 
-	stock::text ends ( name );
+	return kinds_use ( name ) != wire_use::ANY;
 
-	return ends == "surface" || ends == "filter";
+}
+
+const char* models::kinds_end ( wire_use use ) {
+
+	if ( use == wire_use::FILTER )
+		return "filter";
+
+	return use == wire_use::LIVE ? "live" : "surface";
+
+}
+
+models::wire_use models::kinds_use ( const char* end ) {
+
+	const wire_use uses [ ] = { wire_use::MATERIAL, wire_use::FILTER, wire_use::LIVE };
+	stock::text name ( end );
+
+	for ( wire_use one : uses )
+		if ( name == kinds_end ( one ) )
+			return one;
+
+	return wire_use::ANY;
 
 }
 

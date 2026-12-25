@@ -22,6 +22,7 @@ namespace graphics {
 		bool profile = false;
 		bool wanted = false;
 		bool loaded = false;
+		bool live = false;
 		float mean = 0.0f;
 		stock::list < float > tilts;
 		stock::list < float > shares;

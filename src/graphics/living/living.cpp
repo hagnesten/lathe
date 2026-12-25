@@ -72,10 +72,12 @@ bool graphics::living_live ( stock::name path ) {
 
 bool graphics::living_read ( void* context, const char* name, const char* from, stock::text& path, stock::text& source ) {
 
+	paint_program& into = *static_cast < paint_program* > ( context );
+
 	path = stock::text ( name );
 
 	if ( !( path == LIVING_BUILT_IN ) )
-		return paints_file_read ( *static_cast < paint_program* > ( context ), path, source );
+		return paints_file_read ( into, path, source ) && ( !models::wires_is ( path ) || paints_weave ( into, models::wire_use::LIVE, source ) );
 
 	source = stock::text ( living_shader_head );
 

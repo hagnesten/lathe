@@ -23,6 +23,7 @@
 #include "graphics/lamps/lamps.h"
 #include "graphics/lampshades/lampshades.h"
 #include "graphics/living/living.h"
+#include "graphics/slides/slides.h"
 #include "graphics/pieces/pieces.h"
 #include "graphics/sights/sights.h"
 #include "graphics/sampling/sampling.h"
@@ -507,6 +508,7 @@ namespace graphics {
 		int32_t lampshade_room = 0;
 		int32_t lampshade_binding = 0;
 		int32_t lampshade_filter_binding = 0;
+		slide_drawer slides;
 		stock::list < mesh_lamp_set > lamp_sets;
 		stock::list < mesh_model_slot > files;
 		int64_t held_seen = 0;

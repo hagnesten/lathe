@@ -3,6 +3,7 @@
 #include "tests/gpu_tests/gpu_tests.h"
 #include "gpu/formats/formats.h"
 #include "graphics/filters/filters.h"
+#include "graphics/living/living.h"
 #include "graphics/paints/paints.h"
 #include "os/files/folders/folders.h"
 #include "stock/math/scalar/scalar.h"
@@ -72,12 +73,14 @@ void tests::wires_every_node_compiles ( check& report ) {
 	if ( !wires_begin ( report, one ) )
 		return;
 
-	for ( int32_t k = 0; k < WIRE_KINDS * 2; k++ ) {
+	const models::wire_use uses [ 3 ] = { models::wire_use::MATERIAL, models::wire_use::FILTER, models::wire_use::LIVE };
 
-		const models::wire_kind& kind = models::wire_kinds [ k / 2 ];
-		bool filter = k % 2 == 1;
+	for ( int32_t k = 0; k < WIRE_KINDS * 3; k++ ) {
 
-		if ( kind.group == models::wire_group::PARTS || kind.use == ( filter ? models::wire_use::MATERIAL : models::wire_use::FILTER ) )
+		const models::wire_kind& kind = models::wire_kinds [ k / 3 ];
+		models::wire_use use = uses [ k % 3 ];
+
+		if ( kind.group == models::wire_group::PARTS || ( kind.use != models::wire_use::ANY && kind.use != use ) )
 			continue;
 
 		for ( int32_t o = 0; o < models::kinds_outputs ( kind ); o++ ) {
@@ -87,7 +90,7 @@ void tests::wires_every_node_compiles ( check& report ) {
 				stock::writer lines;
 				const char* values = &"1 1 1 1" [ ( 4 - wide ) * 2 ];
 
-				lines.add ( "lathe wires 1\n@1 " ).add ( filter ? "filter" : "surface" ).add ( " 600 0\n@1 color from @2 " ).add ( kind.outputs [ o ].name ).add ( "\n@2 " ).add ( kind.name ).add ( " 0 0\n" );
+				lines.add ( "lathe wires 1\n@1 " ).add ( models::kinds_end ( use ) ).add ( " 600 0\n@1 color from @2 " ).add ( kind.outputs [ o ].name ).add ( "\n@2 " ).add ( kind.name ).add ( " 0 0\n" );
 
 				for ( int32_t i = 0; i < models::kinds_inputs ( kind ); i++ )
 					lines.add ( "@2 " ).add ( kind.inputs [ i ].name ).letter ( ' ' ).add ( values ).letter ( '\n' );
@@ -97,7 +100,13 @@ void tests::wires_every_node_compiles ( check& report ) {
 
 				bool fine = materials_write ( one, "one.wires", lines.get ( ) );
 
-				fine = fine && ( filter ? graphics::filters_compile ( one.root, stock::text ( "one.wires" ), made ) : graphics::paints_compile ( one.root, graphics::paint_ask { stock::text ( "one.wires" ) }, graphics::paint_use::MESH, made ) );
+				if ( use == models::wire_use::FILTER )
+					fine = fine && graphics::filters_compile ( one.root, stock::text ( "one.wires" ), made );
+				else if ( use == models::wire_use::LIVE )
+					fine = fine && graphics::living_compile ( one.root, stock::text ( "one.wires" ), made );
+				else
+					fine = fine && graphics::paints_compile ( one.root, graphics::paint_ask { stock::text ( "one.wires" ) }, graphics::paint_use::MESH, made );
+
 				tried++;
 
 				if ( !fine )

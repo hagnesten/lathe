@@ -45,6 +45,14 @@ namespace tests {
 
 	void lampshades_match_on_the_graphics_card ( check& report );
 
+	bool lampshades_live ( check& report, materials_case& one );
+
+	void lampshades_shine_through_live_pictures ( check& report );
+
+	void lampshades_shine_through_graphs ( check& report );
+
+	void lampshades_live_ones_match_on_the_graphics_card ( check& report );
+
 	void lampshades_tests ( suite& into );
 
 }

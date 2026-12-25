@@ -2663,6 +2663,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 	skinning_end ( drawer.skinned );
 	reliefs_end ( drawer );
+	slides_end ( drawer );
 	lampshades_end ( drawer );
 	materials_end ( drawer );
 

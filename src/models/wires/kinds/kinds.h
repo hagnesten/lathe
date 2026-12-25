@@ -6,7 +6,7 @@
 #define WIRE_OUTPUTS 8
 #define WIRE_ANY 0
 #define WIRE_OWN -1
-#define WIRE_KINDS 60
+#define WIRE_KINDS 63
 
 namespace models {
 
@@ -22,6 +22,7 @@ namespace models {
 		PATTERNS,
 		PARTS,
 		FILTER,
+		LIVE,
 		COUNT
 
 	};
@@ -30,7 +31,8 @@ namespace models {
 
 		ANY,
 		MATERIAL,
-		FILTER
+		FILTER,
+		LIVE
 
 	};
 
@@ -93,6 +95,10 @@ namespace models {
 	const wire_kind* kinds_find ( const char* name );
 
 	bool kinds_ends ( const char* name );
+
+	const char* kinds_end ( wire_use use );
+
+	wire_use kinds_use ( const char* end );
 
 	const wire_input* kinds_input ( const wire_kind& of, const char* name );
 

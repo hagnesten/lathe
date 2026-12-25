@@ -281,12 +281,12 @@ float3 respond ( surface made, surface_place at, light_ray ray ) {
 
 ## Live pictures
 
-A `live_picture` on any entity keeps a picture that a compute shader of the game makes anew from what it was a step before: ripples on a pond, spreading fire, snow filling with tracks, a pattern that grows. Any picture field or code picture of a material shows it as `live:` and its name, such as `picture "live:pond"`.
+A `live_picture` on any entity keeps a picture that a compute shader of the game makes anew from what it was a step before: ripples on a pond, spreading fire, snow filling with tracks, a pattern that grows. Any picture field or code picture of a material shows it as `live:` and its name, such as `picture "live:pond"`. A light [shines through it](play.md#light-through-pictures-and-profiles) the same way.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `name` | empty | what materials call it |
-| `file` | empty | the `.shade` file with its `live` function |
+| `name` | empty | what materials and lights call it |
+| `file` | empty | the `.shade` file with its `live` function, or a `.wires` graph |
 | `own` | 0 0 0 0 | four numbers the code reads |
 | `width`, `height` | 256 | its size in pixels, 8 to 4096; a new size starts it over |
 | `rate` | 60 | steps a second; 0 makes it once and keeps it |
@@ -311,6 +311,8 @@ float4 live ( float4 before, live_place at ) {
 | `own` | the component's four numbers |
 
 `before_at ( cell )` reads what any pixel was, and goes on at the other side past an edge. The four channels hold numbers of any size and sign, and those shown as a color are light, so 0.25 is a quarter of white. The steps follow the game's clock: a slow frame makes up to 8 of them, and what is further behind is skipped. Up to 16 live pictures work at once, each only while a view shows its scene. They live on the graphics card alone, so the game's own code cannot read them and a saved game does not hold them. A mistake in the code is told in the Console, and the last code that worked goes on.
+
+A live picture can also be drawn as a [graph](#material-graphs) instead of written. `graph_new path=graphs/mist.wires for=live` makes one with a `live` node, which says what the picture holds next, and shows it in the Material Graph view. The nodes for numbers, shapes, vectors and patterns all work in it, `own` gives the component's four numbers, and the Live picture group has what the picture held a step ago and where the pixel is. Values are fixed in the graph: a name does not make them settable, and the nodes that read picture files work in materials only.
 
 ## Material graphs
 
@@ -351,6 +353,7 @@ Numbers fit themselves to where they go. One number fills every part of a color 
 | Patterns | `noise`: soft random patches in space, from 0 to 1, about this many meters across<br>`cells`: cells like stones or scales: how far it is to the nearest middle, how far to the edge, and a random number for each<br>`checks`: squares of 0 and 1<br>`bricks`: 1 on a brick and 0 in the gap, with a random number for each brick<br>`band`: soft stripes from 0 to 1 along a number |
 | Parts | `part`: another graph used as one node, with its own inputs and outputs<br>`input`: what this graph is given when another uses it<br>`output`: what this graph gives back when another uses it<br>`formula`: a sum you type, such as `a * sin ( b )`; each name in it is an input<br>`function`: a function in a `.shade` file, with what it takes as inputs |
 | Filter | `filter`: what the picture becomes; a graph with this node is a [filter](play.md#your-own-filters) and not a material<br>`seen`: the color of what the camera shows, here or at another place<br>`screen`: where the pixel is, and how many pixels the picture has<br>`ahead`: how many meters in front of the camera the solid surface is<br>`marked`: the number of the nearest thing with a `mark_3d`, and how far it is<br>`carried`: the picture the `filter_3d` names |
+| Live picture | `live`: what the picture holds next; a graph with this node is a [live picture](#live-pictures) and not a material<br>`before`: what the picture held a step ago, here or some pixels away<br>`spot`: where in the picture the pixel is, how many pixels it has, and 1 at the first step only |
 
 `number`, `numbers`, `color`, `picture`, `data`, `bumps` and `deepen` may have a `name` of lowercase letters, digits and underscores. Each material that uses the graph can then set its own: a color named `moss` is set with `set moss_color 0.1 0.3 0.1 1`, and a data picture named `wear` with `set wear_data "pictures/wear.png"`. A material that sets nothing gets what the graph holds.
 
@@ -358,7 +361,7 @@ Numbers fit themselves to where they go. One number fills every part of a color 
 
 ![A cobbled road in two halves of one material: on the left the stones look painted on, on the right deepen carves them in, so they rise and hide what lies behind them](../media/carved.png)
 
-`quality` follows the scene's [quality level](play.md#quality-levels). Join a rich pattern to `high` and a plain color to `low`: what only the other levels need is skipped at every pixel, and the change comes at once when the level does.
+`quality` follows the scene's [quality level](play.md#quality-levels). Join a rich pattern to `high` and a plain color to `low`: what only the other levels need is skipped at every pixel, and the change comes at once when the level does. In a live picture it always takes `high`.
 
 Materials of other programs come in as graphs too, from [MaterialX documents](importing.md#materialx).
 
@@ -387,7 +390,7 @@ Window > Material Graph shows a graph beside a list of every node. Click a name 
 
 | Action | Does |
 | --- | --- |
-| `graph_new path=graphs/moss.wires` | Makes a graph and shows it; with `for=filter`, one that filters the whole picture |
+| `graph_new path=graphs/moss.wires` | Makes a graph and shows it; with `for=filter`, one that filters the whole picture, and with `for=live`, one that makes a live picture |
 | `graph_open path=graphs/moss.wires` | Shows one |
 | `graph_add path=graphs/moss.wires kind=noise x=0 y=200` | Adds a node; the result is its number |
 | `graph_link path=graphs/moss.wires from=4 output=noise to=2 input=share` | Connects two nodes |

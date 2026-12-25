@@ -142,8 +142,15 @@ void workshop::views_graph_bar ( shell& made, stock::text& wanted ) {
 	if ( views_material_tool ( made, "Show every node", "", gui::glyph::ZOOM_OUT ) )
 		sheet.steered = stock::text ( );
 
+	const char* cost = "How many instructions the whole surface takes at each pixel, light and shadows included";
+
+	if ( sheet.use == models::wire_use::FILTER )
+		cost = "How many instructions the filter takes at each pixel";
+	else if ( sheet.use == models::wire_use::LIVE )
+		cost = "How many instructions the live picture takes at each of its pixels";
+
 	if ( sheet.cost > 0 )
-		gui::tip ( ui, gui::label ( ui, stock::writer ( ).number ( sheet.cost ).add ( " steps" ).take ( ).get ( ), gui::tone::TEXT_DIM ), sheet.filter ? "How many instructions the filter takes at each pixel" : "How many instructions the whole surface takes at each pixel, light and shadows included" );
+		gui::tip ( ui, gui::label ( ui, stock::writer ( ).number ( sheet.cost ).add ( " steps" ).take ( ).get ( ), gui::tone::TEXT_DIM ), cost );
 
 	gui::end ( ui );
 
@@ -495,7 +502,7 @@ void workshop::views_graph_list ( shell& made, stock::text& wanted ) {
 
 			bool fits = sought.empty ( ) || stock::contains_folded ( kind.title, sought.get ( ) ) || stock::contains_folded ( kind.tip, sought.get ( ) );
 
-			if ( static_cast < int32_t > ( kind.group ) != g || !fits || ( sheet.whole && ( models::kinds_ends ( kind.name ) || kind.use == ( sheet.filter ? models::wire_use::MATERIAL : models::wire_use::FILTER ) ) ) )
+			if ( static_cast < int32_t > ( kind.group ) != g || !fits || ( sheet.whole && ( models::kinds_ends ( kind.name ) || ( kind.use != models::wire_use::ANY && kind.use != sheet.use ) ) ) )
 				continue;
 
 			if ( !titled )

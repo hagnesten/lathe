@@ -543,6 +543,7 @@ SOURCES = \
 	src/graphics/skies/skies.cpp \
 	src/graphics/skinning/skinning.cpp \
 	src/graphics/slices/slices.cpp \
+	src/graphics/slides/slides.cpp \
 	src/graphics/softening/softening.cpp \
 	src/graphics/softness/softness.cpp \
 	src/graphics/solids/solids.cpp \
@@ -2909,6 +2910,7 @@ HEADERS = \
 	src/graphics/skies/skies.h \
 	src/graphics/skinning/skinning.h \
 	src/graphics/slices/slices.h \
+	src/graphics/slides/slides.h \
 	src/graphics/softening/softening.h \
 	src/graphics/softness/softness.h \
 	src/graphics/solids/solids.h \

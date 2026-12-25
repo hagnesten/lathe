@@ -149,6 +149,8 @@ namespace models {
 
 	void weaving_fill ( const char* form, const stock::text& type, const stock::text& result, const stock::list < stock::text >& names, const stock::list < stock::text >& values, stock::writer& out );
 
+	stock::text weaving_into ( wire_use use, const stock::text& input );
+
 	bool weaving_end ( wire_loom& loom, wire_thread& thread, const wire_node& of );
 
 }

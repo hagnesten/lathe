@@ -1195,8 +1195,8 @@ A picture that a compute shader of the game keeps making over, for materials
 
 | Field | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `name` | `text` |  | What materials call it: a picture field holding live:NAME shows it |
-| `file` | `text` |  | The .shade file whose live function makes the next picture out of the last |
+| `name` | `text` |  | What materials and lights call it: a picture field holding live:NAME shows it |
+| `file` | `text` |  | The .shade file or .wires graph that makes the next picture out of the last |
 | `own` | `vector4` |  | Four numbers the code reads as at.own |
 | `width` | `int32_t` | `256` | How many pixels it is wide; a new size starts it over (8.0 to 4096.0) |
 | `height` | `int32_t` | `256` | How many pixels it is high (8.0 to 4096.0) |
@@ -1434,7 +1434,7 @@ A light in 3D
 | `shape` | `uint32_t` | `LIGHT_3D_RECTANGLE` | What glows: a flat rectangle or disc lights what it faces, a tube along X and a ball light all around |
 | `wide` | `float` | `0.0f` | How wide the light is, so its shadows soften away from what casts them: meters across a lamp, degrees across the sun, which is really 0.53 wide; 0 keeps them sharp (0.0 to 90.0) |
 | `casters` | `uint32_t` | `65535` | The light layers whose things cast shadows in this light; in a file a mask, 1, 2, 4 and so on, added up (0.0 to 65535.0) |
-| `shade` | `text` |  | A picture the light shines through or an area light shows, or the .ies light profile of a real lamp |
+| `shade` | `text` |  | A picture the light shines through or an area light shows, live:NAME for one a live_picture or camera_picture makes, or the .ies light profile of a real lamp |
 
 ### grading_3d
 

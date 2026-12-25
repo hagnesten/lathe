@@ -119,7 +119,10 @@ void tests::graphing_actions_edit_the_file_and_undo ( check& report ) {
 	report.expect ( made.made.graphing.path == "art/bark.wires" && surfacing_file ( made, "art/bark.wires" ).starts ( "lathe wires 1\n@1 surface" ), "a new graph is made in a new folder, and shown" );
 	workshop::shell_act ( made.made, "graph_new path=art/dusk.wires for=filter" );
 	workshop::graphing_look ( made.made.graphing, made.made.at->game );
-	report.expect ( surfacing_file ( made, "art/dusk.wires" ).starts ( "lathe wires 1\n@1 filter" ) && made.made.graphing.filter && made.made.graphing.paint.problem.empty ( ) && made.made.graphing.cost > 0, "and one for a filter works as it is" );
+	report.expect ( surfacing_file ( made, "art/dusk.wires" ).starts ( "lathe wires 1\n@1 filter" ) && made.made.graphing.use == models::wire_use::FILTER && made.made.graphing.paint.problem.empty ( ) && made.made.graphing.cost > 0, "and one for a filter works as it is" );
+	workshop::shell_act ( made.made, "graph_new path=art/mist.wires for=live" );
+	workshop::graphing_look ( made.made.graphing, made.made.at->game );
+	report.expect ( surfacing_file ( made, "art/mist.wires" ).starts ( "lathe wires 1\n@1 live" ) && made.made.graphing.use == models::wire_use::LIVE && made.made.graphing.cost > 0, made.made.graphing.paint.problem.empty ( ) ? "and one for a live picture" : made.made.graphing.paint.problem.get ( ) );
 	mixing_bench_close ( made );
 
 }

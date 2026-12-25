@@ -93,7 +93,7 @@ namespace world {
 		ROWS_FIELD ( lathe::light_3d, shape, .names = rows_names < lathe::light_3d_shape > ( ), .tip = "What glows: a flat rectangle or disc lights what it faces, a tube along X and a ball light all around", .shown_for = 1u << lathe::LIGHT_3D_AREA ),
 		ROWS_FIELD ( lathe::light_3d, wide, .least = 0.0, .most = 90.0, .tip = "How wide the light is, so its shadows soften away from what casts them: meters across a lamp, degrees across the sun, which is really 0.53 wide; 0 keeps them sharp", .shown_for = 1u << lathe::LIGHT_3D_SUN | 1u << lathe::LIGHT_3D_POINT | 1u << lathe::LIGHT_3D_SPOT ),
 		ROWS_FIELD ( lathe::light_3d, casters, .least = 0.0, .most = 65535.0, .tip = "The light layers whose things cast shadows in this light; in a file a mask, 1, 2, 4 and so on, added up", .boxes = 16 ),
-		ROWS_FIELD ( lathe::light_3d, shade, .asset = TYPES_ASSET_SHADE, .tip = "A picture the light shines through or an area light shows, or the .ies light profile of a real lamp" )
+		ROWS_FIELD ( lathe::light_3d, shade, .asset = TYPES_ASSET_SHADE, .tip = "A picture the light shines through or an area light shows, live:NAME for one a live_picture or camera_picture makes, or the .ies light profile of a real lamp" )
 
 	};
 
@@ -360,8 +360,8 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::live_picture > [ ] = {
 
-		ROWS_FIELD ( lathe::live_picture, name, .tip = "What materials call it: a picture field holding live:NAME shows it" ),
-		ROWS_FIELD ( lathe::live_picture, file, .asset = TYPES_ASSET_CODE, .tip = "The .shade file whose live function makes the next picture out of the last" ),
+		ROWS_FIELD ( lathe::live_picture, name, .tip = "What materials and lights call it: a picture field holding live:NAME shows it" ),
+		ROWS_FIELD ( lathe::live_picture, file, .asset = TYPES_ASSET_CODE, .tip = "The .shade file or .wires graph that makes the next picture out of the last" ),
 		ROWS_FIELD ( lathe::live_picture, own, .tip = "Four numbers the code reads as at.own" ),
 		ROWS_FIELD ( lathe::live_picture, width, .least = 8.0, .most = 4096.0, .tip = "How many pixels it is wide; a new size starts it over" ),
 		ROWS_FIELD ( lathe::live_picture, height, .least = 8.0, .most = 4096.0, .tip = "How many pixels it is high" ),

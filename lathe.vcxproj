@@ -538,6 +538,7 @@
     <ClCompile Include="src\graphics\skies\skies.cpp" />
     <ClCompile Include="src\graphics\skinning\skinning.cpp" />
     <ClCompile Include="src\graphics\slices\slices.cpp" />
+    <ClCompile Include="src\graphics\slides\slides.cpp" />
     <ClCompile Include="src\graphics\softening\softening.cpp" />
     <ClCompile Include="src\graphics\softness\softness.cpp" />
     <ClCompile Include="src\graphics\solids\solids.cpp" />
@@ -2876,6 +2877,7 @@
     <ClInclude Include="src\graphics\skies\skies.h" />
     <ClInclude Include="src\graphics\skinning\skinning.h" />
     <ClInclude Include="src\graphics\slices\slices.h" />
+    <ClInclude Include="src\graphics\slides\slides.h" />
     <ClInclude Include="src\graphics\softening\softening.h" />
     <ClInclude Include="src\graphics\softness\softness.h" />
     <ClInclude Include="src\graphics\solids\solids.h" />

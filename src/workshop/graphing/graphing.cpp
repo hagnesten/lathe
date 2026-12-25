@@ -6,6 +6,7 @@
 #include "workshop/rigging/rigging.h"
 #include "content/packs/mounting/mounting.h"
 #include "graphics/filters/filters.h"
+#include "graphics/living/living.h"
 #include "models/wires/formulas/formulas.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -27,13 +28,13 @@ void workshop::graphing_register ( action_registry& registry ) {
 		{
 			.name = "graph_new",
 			.title = "New material graph",
-			.description = "Writes a new .wires file, a graph of nodes that paints a material or filters the whole picture, and shows it in the Material Graph view.",
+			.description = "Writes a new .wires file, a graph of nodes that paints a material, filters the whole picture or makes a live picture, and shows it in the Material Graph view.",
 			.menu = "Game/New material graph",
 			.keywords = "material shader graph nodes visual wires",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = graphing_new,
-			.arguments = { { .name = "path", .tip = "Where it goes in the game's folder, ending .wires", .required = true }, { .name = "for", .kind = argument_kind::CHOICE, .tip = "What it paints; a material when left out", .choices = "material filter" } }
+			.arguments = { { .name = "path", .tip = "Where it goes in the game's folder, ending .wires", .required = true }, { .name = "for", .kind = argument_kind::CHOICE, .tip = "What it paints; a material when left out", .choices = "material filter live" } }
 		},
 		{
 			.name = "graph_open",
@@ -220,8 +221,13 @@ bool workshop::graphing_new ( action_context& at, const action_values& given, ac
 
 	}
 
-	bool filter = stock::text ( given.get ( "for" ) ) == "filter";
-	const char* made = filter ? "lathe wires 1\n@1 filter 400.0 0.0\n@1 color from @2\n@2 seen 0.0 0.0\n" : "lathe wires 1\n@1 surface 400.0 0.0\n@1 color from @2\n@2 color 0.0 0.0\n@2 name \"main\"\n@2 value 0.8 0.8 0.8 1.0\n";
+	stock::text use ( given.get ( "for" ) );
+	const char* made = "lathe wires 1\n@1 surface 400.0 0.0\n@1 color from @2\n@2 color 0.0 0.0\n@2 name \"main\"\n@2 value 0.8 0.8 0.8 1.0\n";
+
+	if ( use == "filter" )
+		made = "lathe wires 1\n@1 filter 400.0 0.0\n@1 color from @2\n@2 seen 0.0 0.0\n";
+	else if ( use == "live" )
+		made = "lathe wires 1\n@1 live 600.0 0.0\n@1 color from @2\n@2 noise 300.0 0.0\n@2 place from @3 three\n@2 size 0.2\n@3 join 0.0 0.0\n@3 x from @4 x\n@3 y from @4 y\n@3 z from @6\n@4 split -260.0 0.0\n@4 all from @5\n@5 spot -520.0 0.0\n@6 times -260.0 240.0\n@6 a from @7\n@6 b 0.2\n@7 time -520.0 240.0\n";
 
 	os::folder_create ( stock::path_parent ( file ) );
 
@@ -556,7 +562,7 @@ void workshop::graphing_look ( graphing_sheet& sheet, const project* game ) {
 	sheet.graph = models::wire_graph ( );
 	sheet.paint = graphics::paint_program ( );
 	sheet.whole = false;
-	sheet.filter = false;
+	sheet.use = models::wire_use::MATERIAL;
 	sheet.cost = 0;
 
 	if ( content::mounting_fetch ( file, "a graph", WIRES_BYTES_MOST, bytes, sheet.problem, sheet.path.get ( ) ) && !models::wires_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), sheet.graph, sheet.problem ) )
@@ -569,15 +575,25 @@ void workshop::graphing_look ( graphing_sheet& sheet, const project* game ) {
 		read.root = browsing_root ( *game );
 		sheet.ports.emplace ( ).id = one.id;
 		models::weaving_sockets ( one, graphics::paints_part, &read, sheet.ports.back ( ).inputs, sheet.ports.back ( ).outputs );
-		sheet.whole = sheet.whole || models::kinds_ends ( one.kind.get ( ) );
-		sheet.filter = sheet.filter || one.kind == "filter";
+
+		if ( !models::kinds_ends ( one.kind.get ( ) ) )
+			continue;
+
+		sheet.whole = true;
+		sheet.use = models::kinds_use ( one.kind.get ( ) );
 
 	}
 
-	if ( sheet.problem.empty ( ) && sheet.filter )
-		graphics::filters_compile ( browsing_root ( *game ), sheet.path, sheet.paint );
-	else if ( sheet.problem.empty ( ) && sheet.whole )
-		graphics::paints_compile ( browsing_root ( *game ), graphics::paint_ask { sheet.path }, graphics::paint_use::MESH, sheet.paint );
+	if ( sheet.problem.empty ( ) && sheet.whole ) {
+
+		if ( sheet.use == models::wire_use::FILTER )
+			graphics::filters_compile ( browsing_root ( *game ), sheet.path, sheet.paint );
+		else if ( sheet.use == models::wire_use::LIVE )
+			graphics::living_compile ( browsing_root ( *game ), sheet.path, sheet.paint );
+		else
+			graphics::paints_compile ( browsing_root ( *game ), graphics::paint_ask { sheet.path }, graphics::paint_use::MESH, sheet.paint );
+
+	}
 
 	sheet.cost = graphing_cost ( sheet.paint.made.words );
 

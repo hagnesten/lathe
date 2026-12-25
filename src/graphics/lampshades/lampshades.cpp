@@ -124,6 +124,7 @@ bool graphics::lampshades_room ( mesh_drawer& drawer ) {
 	desc.mips = LAMPSHADES_LEVELS;
 	desc.layers = room;
 	desc.pixels = gpu::format::RGBA16_FLOAT;
+	desc.uses |= GPU_TEXTURE_COLOR_TARGET;
 	desc.name = "lampshades";
 
 	gpu::texture made = gpu::texture_make ( drawer.on, desc );
@@ -157,9 +158,10 @@ bool graphics::lampshades_load ( mesh_drawer& drawer, gpu::commands list ) {
 
 		lampshade& one = drawer.lampshades [ i ];
 
+		one.live = one.wanted && living_live ( one.path );
 		one.wanted = false;
 
-		if ( one.loaded || !one.problem.empty ( ) )
+		if ( living_live ( one.path ) || one.loaded || !one.problem.empty ( ) )
 			continue;
 
 		tools::mark_scope loading ( one.path.get ( ), tools::mark_group::LOAD );

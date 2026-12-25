@@ -52,7 +52,7 @@ namespace workshop {
 		stock::list < graphing_ports > ports;
 		graphics::paint_program paint;
 		bool whole = false;
-		bool filter = false;
+		models::wire_use use = models::wire_use::MATERIAL;
 		int32_t cost = 0;
 		uint64_t picked = 0;
 		stock::text sought;
