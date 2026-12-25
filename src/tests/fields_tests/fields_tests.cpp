@@ -72,7 +72,9 @@ bool tests::fields_type ( fields_bench& bench, const char* hint, const char* wor
 	shell_frame_point ( bench.made, 640.0f, 716.0f, false );
 	shell_frame_point ( bench.made, 640.0f, 716.0f, false );
 
-	return bench.made.ui.focus == 0;
+	bool waits = how == gui::field_end::ENTERED && bench.made.ui.focus == field.id && bench.made.ui.editing.empty ( );
+
+	return bench.made.ui.focus == 0 || waits;
 
 }
 

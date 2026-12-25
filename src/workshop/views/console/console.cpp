@@ -65,6 +65,12 @@ void workshop::views_console ( shell& made ) {
 		if ( end > 0 )
 			pending = typed.part ( 0, end );
 
+		ui.focus = ui.nodes [ field ].id;
+		ui.nodes [ field ].focused = true;
+		ui.nodes [ field ].words = stock::text ( );
+		ui.nodes [ field ].caret = 0;
+		views_console_write ( made, stock::text ( ) );
+
 	}
 
 	gui::field_hint ( ui, field, "Run an action; Tab completes" );
