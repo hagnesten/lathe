@@ -5,6 +5,8 @@
 #include "tests/interface_tests/interface_tests.h"
 #include "tests/suite/suite.h"
 
+#define SCREEN_READER_PATIENCE 3000000000ll
+
 namespace tests {
 
 	void screen_reader_sample ( stock::list < os::told >& out );
@@ -16,6 +18,10 @@ namespace tests {
 	void screen_reader_requests_reach_the_game ( check& report );
 
 	void screen_reader_gets_its_answers ( check& report );
+
+	int32_t second_reader ( const stock::list < stock::text >& arguments );
+
+	void screen_reader_asks_a_window ( check& report );
 
 	void screen_reader_tests ( suite& into );
 

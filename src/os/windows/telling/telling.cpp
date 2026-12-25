@@ -50,6 +50,7 @@ bool os::telling_system_open ( ) {
 
 	system.answer = reinterpret_cast < decltype ( system.answer ) > ( library_find ( core, "UiaReturnRawElementProvider" ) );
 	system.host = reinterpret_cast < decltype ( system.host ) > ( library_find ( core, "UiaHostProviderFromHwnd" ) );
+	system.part = reinterpret_cast < decltype ( system.part ) > ( library_find ( core, "UiaDisconnectProvider" ) );
 	system.raise = reinterpret_cast < decltype ( system.raise ) > ( library_find ( core, "UiaRaiseAutomationEvent" ) );
 	system.reshape = reinterpret_cast < decltype ( system.reshape ) > ( library_find ( core, "UiaRaiseStructureChangedEvent" ) );
 	system.words = reinterpret_cast < decltype ( system.words ) > ( library_find ( values, "SysAllocStringLen" ) );
@@ -66,23 +67,30 @@ bool os::telling_message ( telling_desk* desk, uint32_t message, uintptr_t wide,
 	if ( message != WIN32_WM_GETOBJECT || static_cast < int32_t > ( narrow ) != WIN32_TELLING_ROOT || !desk || !telling_system_open ( ) )
 		return false;
 
-	void* element = nullptr;
-
-	if ( telling_give ( desk, 0, telling_part::SIMPLE, &element ) != 0 || !element )
+	if ( !desk->root && telling_give ( desk, 0, telling_part::SIMPLE, &desk->root ) != 0 )
 		return false;
 
 	desk->asked.store ( 1 );
-	out = telling_system.answer ( telling_window ( desk ), wide, narrow, element );
-	telling_let ( static_cast < telling_face* > ( element ) );
+	out = telling_system.answer ( telling_window ( desk ), wide, narrow, desk->root );
 
 	return true;
 
 }
 
-void os::telling_leave ( void* window ) {
+void os::telling_leave ( telling_desk* desk ) {
 
-	if ( window && telling_system.ready )
-		telling_system.answer ( window, 0, 0, nullptr );
+	if ( !desk || !desk->root )
+		return;
+
+	telling_face* root = static_cast < telling_face* > ( desk->root );
+
+	desk->root = nullptr;
+	telling_system.answer ( telling_window ( desk ), 0, 0, nullptr );
+
+	if ( telling_system.part )
+		telling_system.part ( root );
+
+	telling_let ( root );
 
 }
 
@@ -655,7 +663,7 @@ void os::telling_shape_changed ( telling_desk* desk ) {
 
 }
 
-void os::telling_leave ( void* window ) {
+void os::telling_leave ( telling_desk* desk ) {
 
 }
 

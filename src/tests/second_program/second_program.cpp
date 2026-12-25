@@ -1,5 +1,6 @@
 #include "tests/second_program/second_program.h"
 #include "tests/clipboard_tests/clipboard_tests.h"
+#include "tests/screen_reader_tests/screen_reader_tests.h"
 #include "tests/suite/suite.h"
 #include "os/window/private_desk/private_desk.h"
 #include "os/window/window/window.h"
@@ -27,6 +28,9 @@ int32_t tests::second_program ( const stock::list < stock::text >& arguments ) {
 
 	if ( mode == "drop" )
 		return second_drop ( arguments );
+
+	if ( mode == "reader" )
+		return second_reader ( arguments );
 
 	return 2;
 

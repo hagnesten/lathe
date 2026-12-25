@@ -11,7 +11,7 @@ namespace os {
 
 	void telling_shape_changed ( telling_desk* desk );
 
-	void telling_leave ( void* window );
+	void telling_leave ( telling_desk* desk );
 
 }
 
@@ -170,6 +170,7 @@ namespace os {
 
 		intptr_t ( __stdcall* answer ) ( void* window, uintptr_t wide, intptr_t narrow, void* element ) = nullptr;
 		int32_t ( __stdcall* host ) ( void* window, void** out ) = nullptr;
+		int32_t ( __stdcall* part ) ( void* element ) = nullptr;
 		int32_t ( __stdcall* raise ) ( void* element, int32_t event ) = nullptr;
 		int32_t ( __stdcall* reshape ) ( void* element, int32_t kind, int32_t* name, int32_t count ) = nullptr;
 		wchar_t* ( __stdcall* words ) ( const wchar_t* letters, uint32_t count ) = nullptr;

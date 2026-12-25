@@ -406,9 +406,7 @@ void os::window_close ( window* closing ) {
 
 	clipboard_closing ( closing );
 
-	if ( closing->telling )
-		telling_leave ( closing->handle );
-
+	telling_leave ( closing->telling );
 	telling_close ( closing->telling );
 
 	if ( closing->handle ) {

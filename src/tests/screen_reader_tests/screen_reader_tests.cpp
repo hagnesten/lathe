@@ -2,6 +2,13 @@
 #include "tests/narrating_tests/narrating_tests.h"
 #include "os/windows/telling/telling.h"
 #include "program/recounting/recounting.h"
+#include "tests/window_tests/window_tests.h"
+#include "tests/second_program/second_program.h"
+#include "stock/strings/writer/writer.h"
+#include "os/windows/window/window.h"
+#include "os/process/library/library.h"
+#include "os/threading/threads/threads.h"
+#include "os/time/clock/clock.h"
 
 void tests::screen_reader_sample ( stock::list < os::told >& out ) {
 
@@ -195,9 +202,86 @@ void tests::screen_reader_gets_its_answers ( check& report ) {
 
 }
 
+int32_t tests::second_reader ( const stock::list < stock::text >& arguments ) {
+
+	void* core = os::library_open ( "uiautomationcore.dll" );
+	int32_t ( __stdcall* look ) ( void* window, void** out ) = reinterpret_cast < int32_t ( __stdcall* ) ( void*, void** ) > ( os::library_find ( core, "UiaNodeFromHandle" ) );
+	int32_t ( __stdcall* let ) ( void* node ) = reinterpret_cast < int32_t ( __stdcall* ) ( void* ) > ( os::library_find ( core, "UiaNodeRelease" ) );
+	void* window = arguments.count ( ) > 3 ? reinterpret_cast < void* > ( static_cast < uintptr_t > ( second_number ( arguments [ 3 ] ) ) ) : nullptr;
+	void* seen = nullptr;
+
+	if ( !window || !look || !let || look ( window, &seen ) != 0 || !seen )
+		return 1;
+
+	let ( seen );
+
+	return 0;
+
+}
+
+void tests::screen_reader_asks_a_window ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 100 ) );
+
+	if ( !report.expect ( opened, "a hidden window opens" ) )
+		return;
+
+	report.expect ( !opened->telling, "a window nobody asks about keeps no desk" );
+	SendMessageW ( opened->handle, WIN32_WM_GETOBJECT, 0, -4 );
+	report.expect ( !opened->telling, "the older kind of question is left to the system" );
+
+	os::spawn_settings settings = second_settings ( "reader", stock::text ( ) );
+	stock::text output;
+	uint32_t id = 0;
+
+	settings.arguments.push ( stock::writer ( ).number ( static_cast < int64_t > ( reinterpret_cast < uintptr_t > ( opened->handle ) ) ).take ( ) );
+
+	bool asked = second_run ( settings, output, id );
+
+	report.expect ( asked, "another program asks the window and is answered" );
+
+	if ( report.expect ( opened->telling && os::telling_wanted ( opened->telling ), "and from then on the window tells what it shows" ) ) {
+
+		os::telling_desk* kept = opened->telling;
+
+		os::telling_hold ( kept );
+		os::window_close ( opened );
+		report.expect ( !os::telling_window ( kept ), "a closed window is never asked for its place" );
+
+		int64_t from = os::clock_now ( );
+
+		while ( kept->holds.load ( ) > 1 && os::clock_now ( ) - from < SCREEN_READER_PATIENCE )
+			os::thread_yield ( );
+
+		report.same ( kept->holds.load ( ), 1, "the system lets go of a closed window" );
+		os::telling_drop ( kept );
+
+		return;
+
+	}
+
+	os::window_close ( opened );
+
+}
+
 #else
 
+int32_t tests::second_reader ( const stock::list < stock::text >& arguments ) {
+
+	return 2;
+
+}
+
 void tests::screen_reader_gets_its_answers ( check& report ) {
+
+	report.skip ( "only Windows has this kind of screen reader" );
+
+}
+
+void tests::screen_reader_asks_a_window ( check& report ) {
 
 	report.skip ( "only Windows has this kind of screen reader" );
 
@@ -211,5 +295,6 @@ void tests::screen_reader_tests ( suite& into ) {
 	into.add ( "screen_reader_outlives_its_window", screen_reader_outlives_its_window );
 	into.add ( "screen_reader_requests_reach_the_game", screen_reader_requests_reach_the_game );
 	into.add ( "screen_reader_gets_its_answers", screen_reader_gets_its_answers );
+	into.add ( "screen_reader_asks_a_window", screen_reader_asks_a_window );
 
 }

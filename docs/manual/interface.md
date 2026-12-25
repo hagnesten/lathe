@@ -132,6 +132,24 @@ Play > Check for flashes plays the game on for ten seconds and looks at every fr
 
 Flashes count when they cover a quarter of any part of the screen a third as wide and a third as high, so a blinking lamp passes and an explosion that fills the view does not. Play the loudest moments of the game before you check: only what is on the screen is looked at. The check finds the usual causes and does not replace a certified test.
 
+### Screen readers
+
+On Windows a shipped game tells screen readers such as Narrator and NVDA what its interface shows, without any work in the game. Each widget is told with its words, its kind, its value and its place on the screen:
+
+| Widget | Told as | The reader can |
+| --- | --- | --- |
+| `label` | Text | Read it |
+| `button`, controls | Button | Press it and move the focus to it |
+| `check` | Check box, on or off | Switch it |
+| `slider` | Slider, 0 to 100 percent | Set it |
+| `field` | Text field with what is typed | Write in it |
+| `progress` | Progress bar in percent | Read it |
+| `picture` | Picture with its key as the name | Read it |
+
+When the focus moves with the keyboard or a gamepad, the reader follows and says the new widget. A widget switched off with `enabled` is told as not available. Rows, columns and grids that only arrange things are left out, panels and screens stay as groups. Give pictures and buttons that show only an icon a key that makes sense when read aloud.
+
+The game writes this down only once a reader asks, so it costs nothing for everyone else. Text drawn with the canvas, and things in the world, are not told. On Linux screen readers are not reached yet.
+
 ## Styles
 
 A style sheet is a text file in the game's folder, named by the project's `style` line. It sets the screen fit, the tones and sizes every widget uses, fonts, and classes that dress widgets, with a look for each state:

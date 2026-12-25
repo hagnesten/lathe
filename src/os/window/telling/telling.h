@@ -71,6 +71,7 @@ namespace os {
 		stock::atomic < int32_t > holds;
 		stock::atomic < int32_t > asked;
 		void* window = nullptr;
+		void* root = nullptr;
 		stock::list < told > tree;
 		stock::list < told_act > acts;
 		uint64_t focus = 0;
