@@ -32,6 +32,8 @@ namespace workshop {
 
 	void views_settings_head ( shell& made, const char* name );
 
+	void views_settings_language ( shell& made, stock::text& wanted );
+
 	void views_settings_editor ( shell& made, stock::text& wanted );
 
 	void views_settings_intros ( shell& made, const project& game, stock::text& wanted );

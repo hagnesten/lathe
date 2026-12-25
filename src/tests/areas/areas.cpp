@@ -353,6 +353,7 @@
 #include "tests/permission_tests/permission_tests.h"
 #include "tests/perusing_tests/perusing_tests.h"
 #include "tests/photometry_tests/photometry_tests.h"
+#include "tests/phrases_tests/phrases_tests.h"
 #include "tests/physics_tests/physics_tests.h"
 #include "tests/picking_tests/picking_tests.h"
 #include "tests/picture_tests/picture_tests.h"
@@ -980,6 +981,7 @@ void tests::areas_add ( suite& into ) {
 	permission_tests ( into );
 	perusing_tests ( into );
 	photometry_tests ( into );
+	phrases_tests ( into );
 	physics_tests ( into );
 	picking_tests ( into );
 	picture_tests ( into );

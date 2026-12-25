@@ -1757,6 +1757,9 @@
     <ClCompile Include="src\gui\languages\disguising\disguising.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\gui\languages\phrases\phrases.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\gui\languages\plurals\plurals.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
@@ -5522,6 +5525,9 @@
     <ClCompile Include="src\tests\photometry_tests\photometry_tests.cpp">
       <lathe_part>src/tests/perusing_tests/perusing_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\phrases_tests\phrases_tests.cpp">
+      <lathe_part>src/tests/perusing_tests/perusing_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\physics_tests\physics_tests.cpp">
       <lathe_part>src/tests/perusing_tests/perusing_tests.cpp</lathe_part>
     </ClCompile>
@@ -6723,6 +6729,9 @@
       <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\patterning\patterning.cpp">
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\workshop\phrasing\phrasing.cpp">
       <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\picking\picking.cpp">
@@ -8002,6 +8011,7 @@
     <ClInclude Include="src\gui\languages\customs\table\table.h" />
     <ClInclude Include="src\gui\languages\customs\writing\writing.h" />
     <ClInclude Include="src\gui\languages\disguising\disguising.h" />
+    <ClInclude Include="src\gui\languages\phrases\phrases.h" />
     <ClInclude Include="src\gui\languages\plurals\plurals.h" />
     <ClInclude Include="src\gui\languages\strings\strings.h" />
     <ClInclude Include="src\gui\languages\tongues\tongues.h" />
@@ -9296,6 +9306,7 @@
     <ClInclude Include="src\tests\permission_tests\permission_tests.h" />
     <ClInclude Include="src\tests\perusing_tests\perusing_tests.h" />
     <ClInclude Include="src\tests\photometry_tests\photometry_tests.h" />
+    <ClInclude Include="src\tests\phrases_tests\phrases_tests.h" />
     <ClInclude Include="src\tests\physics_tests\physics_tests.h" />
     <ClInclude Include="src\tests\picking_tests\picking_tests.h" />
     <ClInclude Include="src\tests\picture_kinds_tests\picture_kinds_tests.h" />
@@ -9699,6 +9710,7 @@
     <ClInclude Include="src\workshop\parcels\parcels.h" />
     <ClInclude Include="src\workshop\parting\parting.h" />
     <ClInclude Include="src\workshop\patterning\patterning.h" />
+    <ClInclude Include="src\workshop\phrasing\phrasing.h" />
     <ClInclude Include="src\workshop\picking\picking.h" />
     <ClInclude Include="src\workshop\placeholding\placeholding.h" />
     <ClInclude Include="src\workshop\placing\placing.h" />

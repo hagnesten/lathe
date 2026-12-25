@@ -608,6 +608,7 @@ SOURCES = \
 	src/gui/languages/customs/table/table.cpp \
 	src/gui/languages/customs/writing/writing.cpp \
 	src/gui/languages/disguising/disguising.cpp \
+	src/gui/languages/phrases/phrases.cpp \
 	src/gui/languages/plurals/plurals.cpp \
 	src/gui/languages/strings/strings.cpp \
 	src/gui/languages/tongues/tongues.cpp \
@@ -1890,6 +1891,7 @@ SOURCES = \
 	src/tests/permission_tests/permission_tests.cpp \
 	src/tests/perusing_tests/perusing_tests.cpp \
 	src/tests/photometry_tests/photometry_tests.cpp \
+	src/tests/phrases_tests/phrases_tests.cpp \
 	src/tests/physics_tests/physics_tests.cpp \
 	src/tests/picking_tests/picking_tests.cpp \
 	src/tests/picture_kinds_tests/picture_kinds_tests.cpp \
@@ -2291,6 +2293,7 @@ SOURCES = \
 	src/workshop/parcels/parcels.cpp \
 	src/workshop/parting/parting.cpp \
 	src/workshop/patterning/patterning.cpp \
+	src/workshop/phrasing/phrasing.cpp \
 	src/workshop/picking/picking.cpp \
 	src/workshop/placeholding/placeholding.cpp \
 	src/workshop/placing/placing.cpp \
@@ -3134,6 +3137,7 @@ HEADERS = \
 	src/gui/languages/customs/table/table.h \
 	src/gui/languages/customs/writing/writing.h \
 	src/gui/languages/disguising/disguising.h \
+	src/gui/languages/phrases/phrases.h \
 	src/gui/languages/plurals/plurals.h \
 	src/gui/languages/strings/strings.h \
 	src/gui/languages/tongues/tongues.h \
@@ -4441,6 +4445,7 @@ HEADERS = \
 	src/tests/permission_tests/permission_tests.h \
 	src/tests/perusing_tests/perusing_tests.h \
 	src/tests/photometry_tests/photometry_tests.h \
+	src/tests/phrases_tests/phrases_tests.h \
 	src/tests/physics_tests/physics_tests.h \
 	src/tests/picking_tests/picking_tests.h \
 	src/tests/picture_kinds_tests/picture_kinds_tests.h \
@@ -4844,6 +4849,7 @@ HEADERS = \
 	src/workshop/parcels/parcels.h \
 	src/workshop/parting/parting.h \
 	src/workshop/patterning/patterning.h \
+	src/workshop/phrasing/phrasing.h \
 	src/workshop/picking/picking.h \
 	src/workshop/placeholding/placeholding.h \
 	src/workshop/placing/placing.h \

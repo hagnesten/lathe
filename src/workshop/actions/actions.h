@@ -239,6 +239,7 @@ namespace workshop {
 		int32_t* tile_size = nullptr;
 		code_look* code_paint = nullptr;
 		gui::theme_paint* editor_paint = nullptr;
+		gui::phrase_book* phrases = nullptr;
 		int32_t* settings_page = nullptr;
 		stock::text* settings_row = nullptr;
 		int32_t* output_source = nullptr;

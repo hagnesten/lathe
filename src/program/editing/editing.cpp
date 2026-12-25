@@ -6,6 +6,7 @@
 #include "code/build/driver/driver.h"
 #include "program/reopening/reopening.h"
 #include "program/preferring/preferring.h"
+#include "workshop/phrasing/phrasing.h"
 #include "program/recording/recording.h"
 #include "gui/paint/paint.h"
 #include "graphics/offscreen/offscreen.h"
@@ -546,6 +547,12 @@ void program::editing_theme ( workshop::shell& made, const stock::list < stock::
 	made.content.tile_size = kept.tile_size;
 	made.code_paint = kept.code_paint;
 	made.editor_paint = kept.editor_paint;
+
+	stock::text why;
+
+	if ( !workshop::phrasing_pick ( kept.language.get ( ), made.phrases, why ) )
+		made.status = why;
+
 	made.hdr_range = kept.hdr;
 	workshop::columning_split ( kept.columns, made.hierarchy.columns );
 	made.system_light = !shot && os::appearance_light ( );

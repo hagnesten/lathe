@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "gui/nodes/nodes.h"
+#include "gui/languages/phrases/phrases.h"
 #include "workshop/actions/actions.h"
 #include "workshop/ahead/ahead.h"
 #include "workshop/latching/latching.h"
@@ -649,6 +650,9 @@ namespace workshop {
 		code_look code_paint;
 		gui::theme_paint editor_paint;
 		gui::theme_paint editor_painted;
+		gui::phrase_book phrases;
+		stock::list < gui::language_table > editor_languages;
+		bool editor_languages_seen = false;
 		adding_view adding;
 		tabbing_view tabbing;
 		new_scene_view new_scene;

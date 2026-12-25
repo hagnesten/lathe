@@ -1,6 +1,7 @@
 #include "workshop/views/inking/inking.h"
 #include "workshop/views/livery/livery.h"
 #include "workshop/views/settings/settings.h"
+#include "workshop/phrasing/phrasing.h"
 #include "content/depot/courier/courier.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/configuring/configuring.h"
@@ -151,6 +152,41 @@ void workshop::views_settings_head ( shell& made, const char* name ) {
 
 }
 
+void workshop::views_settings_language ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	stock::list < stock::text > options;
+	const stock::text& name = made.phrases.table.name;
+	int32_t picked = -1;
+
+	if ( !made.editor_languages_seen ) {
+
+		stock::list < stock::text > folders;
+
+		made.editor_languages.clear ( );
+		phrasing_folders ( folders );
+		phrasing_languages ( folders, made.editor_languages );
+		made.editor_languages_seen = true;
+
+	}
+
+	options.push ( stock::text ( "English" ) );
+
+	for ( const gui::language_table& one : made.editor_languages )
+		options.push ( one.name );
+
+	views_settings_row ( made, "language row", "Language", "From phrase files in the languages folder" );
+
+	int32_t at = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "language", name.empty ( ) ? "English" : name.get ( ), options, picked ) && picked >= 0 && picked < options.count ( ) )
+		wanted = action_line ( "editor_language" ).text ( "language", picked == 0 ? PHRASING_ENGLISH : made.editor_languages [ picked - 1 ].code.get ( ) ).take ( );
+
+	ui.nodes [ at ].want_width = views_settings_control_width ( made );
+	gui::end ( ui );
+
+}
+
 void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
@@ -174,6 +210,7 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
 
+	views_settings_language ( made, wanted );
 	views_settings_row ( made, "size row", "Interface size", "Ctrl and the wheel change it too" );
 	options.clear ( );
 

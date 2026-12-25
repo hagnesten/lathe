@@ -1,4 +1,5 @@
 #include "gui/widgets/label/label.h"
+#include "gui/languages/phrases/phrases.h"
 #include "gui/layout/layout.h"
 #include "fonts/text/layout/layout.h"
 #include "stock/strings/utf/utf.h"
@@ -8,7 +9,7 @@ int32_t gui::label ( context& ui, const char* words, tone ink, int32_t index ) {
 
 	int32_t at = nodes_add ( ui, node_kind::TEXT, words, index );
 
-	ui.nodes [ at ].words = stock::text ( words ? words : "" );
+	ui.nodes [ at ].words = stock::text ( words ? phrases_say ( ui.phrases, words ) : "" );
 	ui.nodes [ at ].ink = ink;
 
 	return at;

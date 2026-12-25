@@ -963,6 +963,7 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Page | Setting | Action |
 | --- | --- | --- |
 | Editor | Theme: follow Windows, dark or light | `theme_use theme=dark` |
+| Editor | [Language](#the-editors-language) of the menus, buttons and labels | `editor_language language=de` |
 | Editor | Interface size, 50 to 200 percent | `zoom_set percent=125` |
 | Editor | Tile size: how large pictures are in the Content view | `content_tiles size=large` |
 | Editor | Frame rate the editor draws at | `game_frame_rate fps=120` |
@@ -1444,6 +1445,23 @@ set
 ## MCP
 
 `lathe --mcp` serves every action as an MCP tool to AI assistants; see [mcp.md](mcp.md).
+
+## The editor's language
+
+Settings > Editor > Language shows the editor's menus, buttons, labels and hints in another language. The choice is kept for the next start. Names of actions, their arguments, project files and your own names stay as they are, so scripts and agents work the same in every language.
+
+A language is a phrase file, named after its code. Lathe looks in the `languages` folder of its settings first, then in `sdk/languages`, so your own file goes before the one Lathe brings:
+
+```
+lathe phrases 1
+language de "Deutsch"
+phrase "Save" "Speichern"
+phrase "New scene" "Neue Szene"
+```
+
+Each phrase is the English words exactly as the editor shows them, then the translated ones. Words without a phrase stay English. A phrase that is also the name of something you made is translated where that name is shown as a label, but never in the hierarchy or in a field.
+
+German comes with Lathe and covers the menus and common words so far. To translate more, choose the language, run `editor_phrases` and open the views you want; `editor_phrases out=de.phrases` then writes the file with every word that was drawn without a translation at its end, ready to fill in.
 
 ## Testing the window
 

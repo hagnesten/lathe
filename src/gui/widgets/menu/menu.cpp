@@ -1,4 +1,5 @@
 #include "gui/widgets/menu/menu.h"
+#include "gui/languages/phrases/phrases.h"
 
 bool gui::menu_title ( context& ui, const char* key, const char* words, bool open ) {
 
@@ -6,7 +7,7 @@ bool gui::menu_title ( context& ui, const char* key, const char* words, bool ope
 	node& one = ui.nodes [ at ];
 	bool started = ui.pointer.down && !ui.was_down;
 
-	one.words = stock::text ( words ? words : "" );
+	one.words = stock::text ( words ? phrases_say ( ui.phrases, words ) : "" );
 	one.selected = open;
 	one.ink = tone::TEXT;
 	one.flat = true;
@@ -23,7 +24,7 @@ bool gui::menu_item ( context& ui, const char* key, const char* words, const cha
 	int32_t at = nodes_add ( ui, node_kind::MENU_ITEM, key, index );
 	node& one = ui.nodes [ at ];
 
-	one.words = stock::text ( words ? words : "" );
+	one.words = stock::text ( words ? phrases_say ( ui.phrases, words ) : "" );
 	one.hint = stock::text ( keys ? keys : "" );
 	one.selected = enabled;
 	one.ink = enabled ? tone::TEXT : tone::TEXT_DIM;

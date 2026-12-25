@@ -1,4 +1,5 @@
 #include "gui/widgets/floating/floating.h"
+#include "gui/languages/phrases/phrases.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/menu/menu.h"
@@ -8,7 +9,7 @@
 void gui::tip ( context& ui, int32_t at, const char* words ) {
 
 	if ( at >= 0 && at < ui.nodes.count ( ) )
-		ui.nodes [ at ].tip = stock::text ( words ? words : "" );
+		ui.nodes [ at ].tip = stock::text ( words ? phrases_say ( ui.phrases, words ) : "" );
 
 }
 
@@ -33,7 +34,7 @@ bool gui::choice ( context& ui, const char* key, const char* shown, const stock:
 	uint64_t id = ui.nodes [ at ].id;
 	bool result = false;
 
-	ui.nodes [ at ].words = stock::text ( shown ? shown : "" );
+	ui.nodes [ at ].words = stock::text ( shown ? phrases_say ( ui.phrases, shown ) : "" );
 	ui.nodes [ at ].padding = ui.look ? ui.look->space : 8.0f;
 	ui.nodes [ at ].want_height = ui.look ? ui.look->control_height : 28.0f;
 	ui.nodes [ at ].selected = ui.popup_id == id;

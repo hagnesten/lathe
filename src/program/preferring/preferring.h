@@ -20,6 +20,7 @@ namespace program {
 		int32_t code_editor = 0;
 		int32_t tile_size = BROWSING_TILES_USUAL;
 		stock::text columns;
+		stock::text language;
 		workshop::code_look code_paint;
 		gui::theme_paint editor_paint;
 

@@ -13,7 +13,7 @@
 
 bool program::preference_values::operator== ( const preference_values& other ) const {
 
-	return theme == other.theme && stats == other.stats && frame_cap == other.frame_cap && check_off == other.check_off && hdr == other.hdr && code_editor == other.code_editor && tile_size == other.tile_size && columns == other.columns && code_paint == other.code_paint && editor_paint == other.editor_paint;
+	return theme == other.theme && stats == other.stats && frame_cap == other.frame_cap && check_off == other.check_off && hdr == other.hdr && code_editor == other.code_editor && tile_size == other.tile_size && columns == other.columns && language == other.language && code_paint == other.code_paint && editor_paint == other.editor_paint;
 
 }
 
@@ -99,6 +99,8 @@ void program::preferring_read ( const stock::text& path, preference_values& out 
 			out.tile_size = workshop::browsing_tile_find ( said.get ( ) );
 		else if ( stock::lines_word_is ( read, line, 0, "columns" ) )
 			out.columns = said;
+		else if ( stock::lines_word_is ( read, line, 0, "language" ) )
+			out.language = said;
 
 	}
 
@@ -139,6 +141,14 @@ bool program::preferring_keep ( const stock::text& path, const preference_values
 
 		stock::lines_word ( lines, "columns" );
 		stock::lines_text ( lines, values.columns.get ( ) );
+		stock::lines_end ( lines );
+
+	}
+
+	if ( !values.language.empty ( ) ) {
+
+		stock::lines_word ( lines, "language" );
+		stock::lines_text ( lines, values.language.get ( ) );
 		stock::lines_end ( lines );
 
 	}
@@ -197,6 +207,7 @@ program::preference_values program::preferring_of ( const workshop::shell& made 
 	values.code_editor = made.code_editor;
 	values.tile_size = made.content.tile_size;
 	values.columns = workshop::columning_join ( made.hierarchy.columns );
+	values.language = made.phrases.table.code;
 	values.code_paint = made.code_paint;
 	values.editor_paint = made.editor_paint;
 

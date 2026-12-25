@@ -270,9 +270,12 @@ namespace gui {
 
 	};
 
+	struct phrase_book;
+
 	struct context {
 
 		const theme* look = nullptr;
+		phrase_book* phrases = nullptr;
 		const fonts::face* font = nullptr;
 		uint32_t face = NODES_FACE;
 		const fonts::face* icons = nullptr;

@@ -1954,6 +1954,9 @@
     <Filter Include="src\gui\languages\disguising">
       <UniqueIdentifier>{5A1A2DFF-7D7B-D5BA-FE1D-E5A3F453993C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\languages\phrases">
+      <UniqueIdentifier>{726660C7-B329-BAE8-5DC9-8136246D03D7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\languages\plurals">
       <UniqueIdentifier>{0338F763-E581-728B-8294-BE7BC4EC83B7}</UniqueIdentifier>
     </Filter>
@@ -6178,6 +6181,9 @@
     <Filter Include="src\tests\photometry_tests">
       <UniqueIdentifier>{623B6DE7-8876-0612-F2D2-C24C00688238}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\phrases_tests">
+      <UniqueIdentifier>{304099C1-2126-F658-05C0-FDFA1211D718}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\physics_tests">
       <UniqueIdentifier>{E205C218-A283-8A2F-AEDE-DD52171AB1E5}</UniqueIdentifier>
     </Filter>
@@ -7398,6 +7404,9 @@
     </Filter>
     <Filter Include="src\workshop\patterning">
       <UniqueIdentifier>{A3253823-1BD7-D06A-67F8-944C1C083A25}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\phrasing">
+      <UniqueIdentifier>{1308F7CB-3048-4D81-C738-E2812C957B1E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\picking">
       <UniqueIdentifier>{03ED7414-4FB0-8230-FF5C-DC916EC5A435}</UniqueIdentifier>
@@ -9842,6 +9851,9 @@
     </ClCompile>
     <ClCompile Include="src\gui\languages\disguising\disguising.cpp">
       <Filter>src\gui\languages\disguising</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\phrases\phrases.cpp">
+      <Filter>src\gui\languages\phrases</Filter>
     </ClCompile>
     <ClCompile Include="src\gui\languages\plurals\plurals.cpp">
       <Filter>src\gui\languages\plurals</Filter>
@@ -13608,6 +13620,9 @@
     <ClCompile Include="src\tests\photometry_tests\photometry_tests.cpp">
       <Filter>src\tests\photometry_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\phrases_tests\phrases_tests.cpp">
+      <Filter>src\tests\phrases_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\physics_tests\physics_tests.cpp">
       <Filter>src\tests\physics_tests</Filter>
     </ClCompile>
@@ -14810,6 +14825,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\patterning\patterning.cpp">
       <Filter>src\workshop\patterning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\phrasing\phrasing.cpp">
+      <Filter>src\workshop\phrasing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\picking\picking.cpp">
       <Filter>src\workshop\picking</Filter>
@@ -17335,6 +17353,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\languages\disguising\disguising.h">
       <Filter>src\gui\languages\disguising</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\languages\phrases\phrases.h">
+      <Filter>src\gui\languages\phrases</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\languages\plurals\plurals.h">
       <Filter>src\gui\languages\plurals</Filter>
@@ -21218,6 +21239,9 @@
     <ClInclude Include="src\tests\photometry_tests\photometry_tests.h">
       <Filter>src\tests\photometry_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\phrases_tests\phrases_tests.h">
+      <Filter>src\tests\phrases_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\physics_tests\physics_tests.h">
       <Filter>src\tests\physics_tests</Filter>
     </ClInclude>
@@ -22426,6 +22450,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\patterning\patterning.h">
       <Filter>src\workshop\patterning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\phrasing\phrasing.h">
+      <Filter>src\workshop\phrasing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\picking\picking.h">
       <Filter>src\workshop\picking</Filter>
