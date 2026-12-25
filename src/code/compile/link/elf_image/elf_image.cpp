@@ -61,6 +61,15 @@ int64_t code::elf_image_symbols ( link_state& s, stock::list < uint8_t >& names 
 
 	}
 
+	for ( const link_import& one : s.imports ) {
+
+		coff_push32 ( out, static_cast < uint32_t > ( names.count ( ) ) );
+		coff_push32 ( out, ELF_IMAGE_IMPORTED );
+		coff_push_zeros ( out, 16 );
+		names.add ( reinterpret_cast < const uint8_t* > ( one.name.get ( ) ), one.name.size ( ) + 1 );
+
+	}
+
 	return start;
 
 }
@@ -84,6 +93,9 @@ int64_t code::elf_image_hashes ( link_state& s ) {
 		first = static_cast < uint32_t > ( i + 1 );
 
 	}
+
+	for ( int32_t i = 0; i < s.imports.count ( ); i++ )
+		following.push ( 0 );
 
 	coff_push32 ( out, buckets );
 	coff_push32 ( out, static_cast < uint32_t > ( following.count ( ) ) );
@@ -121,6 +133,14 @@ code::elf_dynamic code::elf_image_dynamic ( link_state& s ) {
 	int64_t symbols = elf_image_symbols ( s, names );
 	int64_t hashes = elf_image_hashes ( s );
 	int64_t names_at = out.rva + out.bytes.count ( );
+	stock::list < int64_t > needed;
+
+	for ( const link_library& one : s.libraries ) {
+
+		needed.push ( names.count ( ) );
+		names.add ( reinterpret_cast < const uint8_t* > ( one.name.get ( ) ), one.name.size ( ) + 1 );
+
+	}
 
 	out.bytes.add ( names.data ( ), names.count ( ) );
 	coff_push_zeros ( out.bytes, layout_align ( out.bytes.count ( ), 8 ) - out.bytes.count ( ) );
@@ -135,7 +155,20 @@ code::elf_dynamic code::elf_image_dynamic ( link_state& s ) {
 
 	}
 
+	for ( int32_t i = 0; i < s.imports.count ( ); i++ ) {
+
+		uint64_t symbol = static_cast < uint64_t > ( 1 + s.exports.count ( ) + i );
+
+		coff_push64 ( out.bytes, static_cast < uint64_t > ( s.pieces [ s.made [ LINK_MADE_ADDRESSES ] ].rva + s.imports [ i ].slot ) );
+		coff_push64 ( out.bytes, symbol << 32 | ELF_IMAGE_FILLED_SLOT );
+		coff_push64 ( out.bytes, 0 );
+
+	}
+
 	int64_t start = out.bytes.count ( );
+
+	for ( int64_t one : needed )
+		elf_image_tag ( out.bytes, ELF_IMAGE_TAG_NEEDED, one );
 
 	elf_image_tag ( out.bytes, ELF_IMAGE_TAG_HASHES, hashes );
 	elf_image_tag ( out.bytes, ELF_IMAGE_TAG_NAMES, names_at );

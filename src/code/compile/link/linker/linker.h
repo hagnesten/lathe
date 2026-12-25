@@ -182,6 +182,13 @@ namespace code {
 
 	};
 
+	struct link_shared {
+
+		stock::text name;
+		stock::table < stock::text, bool > names;
+
+	};
+
 	struct link_export {
 
 		stock::text name;
@@ -224,6 +231,7 @@ namespace code {
 		int32_t errors = 0;
 		stock::list < link_input* > inputs;
 		stock::list < archive_file* > archives;
+		stock::list < link_shared* > shared;
 		stock::list < link_global > globals;
 		stock::table < stock::text, int32_t > named;
 		stock::list < link_import > imports;
@@ -263,6 +271,10 @@ namespace code {
 	bool link_add_file ( link_state& s, const stock::text& path );
 
 	bool link_add_archive ( link_state& s, stock::list < uint8_t >& bytes, const stock::text& path );
+
+	bool link_add_shared ( link_state& s, const stock::list < uint8_t >& bytes, const stock::text& path );
+
+	void link_take_shared ( link_state& s, int32_t global );
 
 	bool link_find_library ( link_state& s, const stock::text& name, stock::text& found );
 

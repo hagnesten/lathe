@@ -754,6 +754,9 @@
     <Filter Include="src\code\compile\link\elf_sections">
       <UniqueIdentifier>{362A193B-C3F7-2766-2029-5955D35F6648}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\link\elf_shared">
+      <UniqueIdentifier>{615C81E6-8B0D-6F78-DA4F-66FC868AD93A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\link\image">
       <UniqueIdentifier>{703DB207-33D4-9943-71C3-66BE01AD9247}</UniqueIdentifier>
     </Filter>
@@ -8364,6 +8367,9 @@
     <ClCompile Include="src\code\compile\link\elf_sections\elf_sections.cpp">
       <Filter>src\code\compile\link\elf_sections</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\link\elf_shared\elf_shared.cpp">
+      <Filter>src\code\compile\link\elf_shared</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\link\image\image.cpp">
       <Filter>src\code\compile\link\image</Filter>
     </ClCompile>
@@ -15421,6 +15427,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\link\elf_sections\elf_sections.h">
       <Filter>src\code\compile\link\elf_sections</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\link\elf_shared\elf_shared.h">
+      <Filter>src\code\compile\link\elf_shared</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\link\image\image.h">
       <Filter>src\code\compile\link\image</Filter>

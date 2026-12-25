@@ -258,6 +258,7 @@ SOURCES = \
 	src/code/compile/link/elf_image/elf_image.cpp \
 	src/code/compile/link/elf_object/elf_object.cpp \
 	src/code/compile/link/elf_sections/elf_sections.cpp \
+	src/code/compile/link/elf_shared/elf_shared.cpp \
 	src/code/compile/link/image/image.cpp \
 	src/code/compile/link/inspect/inspect.cpp \
 	src/code/compile/link/layout/layout.cpp \
@@ -2640,6 +2641,7 @@ HEADERS = \
 	src/code/compile/link/elf_image/elf_image.h \
 	src/code/compile/link/elf_object/elf_object.h \
 	src/code/compile/link/elf_sections/elf_sections.h \
+	src/code/compile/link/elf_shared/elf_shared.h \
 	src/code/compile/link/image/image.h \
 	src/code/compile/link/inspect/inspect.h \
 	src/code/compile/link/layout/layout.h \

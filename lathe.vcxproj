@@ -707,6 +707,9 @@
     <ClCompile Include="src\code\compile\link\elf_sections\elf_sections.cpp">
       <lathe_part>src/code/compile/link/archives/archives.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\code\compile\link\elf_shared\elf_shared.cpp">
+      <lathe_part>src/code/compile/link/archives/archives.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\code\compile\link\image\image.cpp">
       <lathe_part>src/code/compile/link/archives/archives.cpp</lathe_part>
     </ClCompile>
@@ -7239,6 +7242,7 @@
     <ClInclude Include="src\code\compile\link\elf_image\elf_image.h" />
     <ClInclude Include="src\code\compile\link\elf_object\elf_object.h" />
     <ClInclude Include="src\code\compile\link\elf_sections\elf_sections.h" />
+    <ClInclude Include="src\code\compile\link\elf_shared\elf_shared.h" />
     <ClInclude Include="src\code\compile\link\image\image.h" />
     <ClInclude Include="src\code\compile\link\inspect\inspect.h" />
     <ClInclude Include="src\code\compile\link\layout\layout.h" />

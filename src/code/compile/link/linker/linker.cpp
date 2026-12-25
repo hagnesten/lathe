@@ -1,6 +1,7 @@
 #include "code/compile/link/linker/linker.h"
 #include "code/compile/link/layout/layout.h"
 #include "code/compile/link/elf_image/elf_image.h"
+#include "code/compile/link/elf_shared/elf_shared.h"
 #include "code/compile/link/image/image.h"
 #include "code/compile/link/map/map.h"
 #include "code/compile/link/objects/objects.h"
@@ -93,8 +94,12 @@ void code::link_release ( link_state& s ) {
 	for ( archive_file* one : s.archives )
 		stock::destroy ( one );
 
+	for ( link_shared* one : s.shared )
+		stock::destroy ( one );
+
 	s.inputs.clear ( );
 	s.archives.clear ( );
+	s.shared.clear ( );
 
 }
 
@@ -132,6 +137,9 @@ bool code::link_add_file ( link_state& s, const stock::text& path ) {
 
 	if ( archive_is ( bytes.data ( ), bytes.count ( ) ) )
 		return link_add_archive ( s, bytes, path );
+
+	if ( s.options.system == os::system_kind::LINUX && elf_shared_is ( bytes.data ( ), bytes.count ( ) ) )
+		return link_add_shared ( s, bytes, path );
 
 	coff_object object;
 	stock::writer why;
@@ -171,6 +179,58 @@ bool code::link_add_archive ( link_state& s, stock::list < uint8_t >& bytes, con
 	s.archives.push ( made );
 
 	return true;
+
+}
+
+bool code::link_add_shared ( link_state& s, const stock::list < uint8_t >& bytes, const stock::text& path ) {
+
+	link_shared* made = stock::create < link_shared > ( stock::memory_tag::CODE );
+	stock::writer why;
+
+	if ( !elf_shared_read ( bytes.data ( ), bytes.count ( ), path, *made, why ) ) {
+
+		link_problem ( s, stock::writer ( ).add ( path ).add ( ": " ).add ( why.get ( ), why.size ( ) ) );
+		stock::destroy ( made );
+
+		return false;
+
+	}
+
+	s.shared.push ( made );
+
+	return true;
+
+}
+
+void code::link_take_shared ( link_state& s, int32_t global ) {
+
+	stock::text name = s.globals [ global ].name;
+
+	for ( const link_shared* one : s.shared ) {
+
+		const bool* function = one->names.find ( name );
+
+		if ( !function )
+			continue;
+
+		if ( !*function ) {
+
+			link_problem ( s, stock::writer ( ).add ( name ).add ( " is data in " ).add ( one->name ).add ( "; only functions can be used from a shared library" ) );
+
+			return;
+
+		}
+
+		import_entry entry;
+
+		entry.symbol = name;
+		entry.name = name;
+		entry.dll = one->name;
+		link_add_import ( s, entry );
+
+		return;
+
+	}
 
 }
 
@@ -940,6 +1000,10 @@ void code::link_finish_symbols ( link_state& s ) {
 		alias.value = target.value;
 
 	}
+
+	for ( int32_t g = 0; g < s.globals.count ( ) && !s.shared.empty ( ); g++ )
+		if ( link_missing ( s, s.globals [ g ] ) || ( s.globals [ g ].weak_input >= 0 && !link_defined ( s.globals [ g ] ) ) )
+			link_take_shared ( s, g );
 
 	for ( int32_t g = 0; g < s.globals.count ( ); g++ ) {
 
