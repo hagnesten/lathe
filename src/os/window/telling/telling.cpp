@@ -2,6 +2,22 @@
 #include "os/windows/telling/telling.h"
 #include "stock/memory/allocator/allocator.h"
 
+#if !defined ( _WIN32 )
+
+void os::telling_focus_moved ( telling_desk* desk, uint64_t id ) {
+
+}
+
+void os::telling_shape_changed ( telling_desk* desk ) {
+
+}
+
+void os::telling_leave ( telling_desk* desk ) {
+
+}
+
+#endif
+
 os::telling_desk* os::telling_open ( void* window ) {
 
 	telling_desk* made = stock::create < telling_desk > ( );

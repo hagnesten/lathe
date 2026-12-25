@@ -653,18 +653,4 @@ int32_t __stdcall os::telling_value_fixed ( telling_face* self, int32_t* out ) {
 
 }
 
-#else
-
-void os::telling_focus_moved ( telling_desk* desk, uint64_t id ) {
-
-}
-
-void os::telling_shape_changed ( telling_desk* desk ) {
-
-}
-
-void os::telling_leave ( telling_desk* desk ) {
-
-}
-
 #endif
