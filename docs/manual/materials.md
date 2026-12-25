@@ -431,6 +431,8 @@ surface paint ( surface made, surface_place at ) {
 }
 ```
 
+![Three rocks in the Game view: one painted in its points, one whose points hold how far moss has grown, and the same rock with a material whose code turns those amounts into stone and moss](../media/point-colors.png)
+
 ## Values of one entity
 
 A `values_3d` beside the `material_3d` of a mesh or model changes up to four numbers or colors of the material for that entity alone, by name: a field such as `rough`, `color` or `glow_strength`, or a value its code or graph names. A script can open one door's lock light and leave the others red:
