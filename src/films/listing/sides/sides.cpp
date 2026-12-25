@@ -73,13 +73,13 @@ bool films::listing_range ( const stock::text& from, int64_t& at, int64_t& size 
 
 bool films::listing_known ( const stock::text& codecs, bool picture ) {
 
-	const char* const seen [ 6 ] = { "vp08", "vp8", "vp09", "vp9", "av01", "av1" };
+	const char* const seen [ 8 ] = { "vp08", "vp8", "vp09", "vp9", "av01", "av1", "avc1", "avc3" };
 	const char* const heard [ 1 ] = { "vorbis" };
 
 	if ( codecs.empty ( ) )
 		return true;
 
-	for ( int32_t i = 0; i < ( picture ? 6 : 1 ); i++ )
+	for ( int32_t i = 0; i < ( picture ? 8 : 1 ); i++ )
 		if ( stock::contains_folded ( codecs.get ( ), picture ? seen [ i ] : heard [ i ] ) )
 			return true;
 
@@ -106,7 +106,7 @@ stock::text films::listing_unread ( const listing& of ) {
 			name = each.codecs.find ( one ) >= 0 ? one : name;
 
 		if ( each.picture )
-			return stock::writer ( ).add ( "its pictures are kept as " ).add ( packets_known ( name ) ).add ( "; Lathe reads VP8, VP9 and AV1" ).take ( );
+			return stock::writer ( ).add ( "its pictures are kept as " ).add ( packets_known ( name ) ).add ( "; " FILM_PACKETS_READ ).take ( );
 
 	}
 

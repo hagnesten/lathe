@@ -23,6 +23,8 @@ void films::coded_close ( coded_reader& of ) {
 	of.indexed = 0;
 	of.done = false;
 	of.shown.clear ( );
+	of.waiting.clear ( );
+	of.kept.clear ( );
 	of.next = 0;
 	of.last = -1;
 	of.damaged = 0;
@@ -64,9 +66,9 @@ bool films::coded_open ( coded_reader& to, const sound::supply& from, jobs::pool
 
 	}
 
-	if ( ( to.picture->codec != track_codec::VP8 && to.picture->codec != track_codec::VP9 && to.picture->codec != track_codec::AV1 ) || to.picture->sealed ) {
+	if ( !to.picture->read ( ) || to.picture->sealed ) {
 
-		why = to.picture->sealed ? stock::text ( "its pictures are locked or packed, which Lathe does not open" ) : stock::writer ( ).add ( "its pictures are kept as " ).add ( packets_known ( to.picture->name.get ( ) ) ).add ( "; Lathe reads VP8, VP9 and AV1" ).take ( );
+		why = to.picture->sealed ? stock::text ( "its pictures are locked or packed, which Lathe does not open" ) : stock::writer ( ).add ( "its pictures are kept as " ).add ( packets_known ( to.picture->name.get ( ) ) ).add ( "; " FILM_PACKETS_READ ).take ( );
 		return false;
 
 	}
@@ -120,24 +122,53 @@ void films::coded_reach ( coded_reader& of ) {
 
 void films::coded_index ( coded_reader& of, stock::list < double >& starts ) {
 
-	for ( ; of.indexed < of.picture->packets.count ( ); of.indexed++ ) {
+	const stock::list < track_packet >& packets = of.picture->packets;
+	int32_t window = of.picture->mixed ( ) ? CODED_MIXED_MOST : 0;
+	int32_t most = of.done ? 0 : window;
+	int32_t given = 0;
 
-		const track_packet& one = of.picture->packets [ of.indexed ];
+	for ( ; ; ) {
 
-		if ( one.hidden || ( !starts.empty ( ) && one.time <= starts.back ( ) ) )
-			continue;
+		while ( of.waiting.count ( ) - given <= window && of.indexed < packets.count ( ) ) {
 
-		starts.push ( starts.empty ( ) ? 0.0 : one.time );
-		of.shown.push ( of.indexed );
+			int32_t place = of.waiting.count ( );
+
+			of.waiting.push ( of.indexed );
+
+			for ( ; place > given && packets [ of.waiting [ place - 1 ] ].time > packets [ of.indexed ].time; place-- )
+				of.waiting [ place ] = of.waiting [ place - 1 ];
+
+			of.waiting [ place ] = of.indexed++;
+
+		}
+
+		if ( of.waiting.count ( ) - given <= most )
+			break;
+
+		const track_packet& one = packets [ of.waiting [ given ] ];
+
+		if ( !one.hidden && ( starts.empty ( ) || one.time > starts.back ( ) ) ) {
+
+			starts.push ( starts.empty ( ) ? 0.0 : one.time );
+			of.shown.push ( of.waiting [ given ] );
+
+		}
+
+		given++;
 
 	}
+
+	for ( int32_t i = given; i < of.waiting.count ( ); i++ )
+		of.waiting [ i - given ] = of.waiting [ i ];
+
+	of.waiting.resize ( of.waiting.count ( ) - given );
 
 }
 
 bool films::coded_enough ( const coded_reader& of ) {
 
 	const track* picture = packets_picture ( of.set );
-	bool enough = picture && picture->packets.count ( ) > 1 && of.set.length > 0.0;
+	bool enough = picture && picture->packets.count ( ) > ( picture->mixed ( ) ? CODED_MIXED_MOST + 2 : 1 ) && of.set.length > 0.0;
 
 	for ( const track& each : of.set.tracks )
 		enough = enough && ( !each.heard || each.codec == track_codec::OTHER || !each.packets.empty ( ) || of.reached >= CODED_EARLY_MOST );
@@ -159,29 +190,110 @@ bool films::coded_more ( void* given ) {
 
 }
 
-void films::coded_restart ( coded_reader& of, int32_t packet ) {
+int32_t films::coded_begin ( const stock::list < track_packet >& packets, int32_t wanted, int32_t next, int32_t last ) {
 
-	while ( packet > 0 && !of.picture->packets [ packet ].key )
-		packet--;
+	int32_t least = next > wanted ? 0 : next;
+	int32_t key = wanted;
 
-	of.next = packet;
+	if ( last == wanted )
+		return next;
+
+	while ( key > least && !( packets [ key ].key && packets [ key ].time <= packets [ wanted ].time ) )
+		key--;
+
+	return key;
+
+}
+
+bool films::coded_have ( coded_reader& of, int32_t packet ) {
+
+	for ( coded_kept& each : of.kept ) {
+
+		if ( each.packet != packet )
+			continue;
+
+		stock::swap ( each.picture, of.held );
+		each.packet = -1;
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+void films::coded_drop ( coded_reader& of, int32_t packet, double time ) {
+
+	for ( coded_kept& each : of.kept )
+		if ( each.packet >= packet || each.time <= time )
+			each.packet = -1;
+
+}
+
+void films::coded_put ( coded_reader& of, const raw_picture& from, const raw_picture* clear, int32_t packet, double time, double wanted ) {
+
+	if ( !of.picture->mixed ( ) || time == wanted || of.held.shape.width == 0 ) {
+
+		coded_take ( of, from, clear );
+		return;
+
+	}
+
+	if ( time < wanted )
+		return;
+
+	coded_kept* to = nullptr;
+
+	for ( coded_kept& each : of.kept )
+		if ( !to || each.packet < 0 || ( to->packet >= 0 && each.time > to->time ) )
+			to = &each;
+
+	if ( ( !to || to->packet >= 0 ) && of.kept.count ( ) <= CODED_MIXED_MOST ) {
+
+		of.kept.push ( coded_kept ( ) );
+		to = &of.kept.back ( );
+
+		if ( !frame_make ( to->picture, of.held.shape ) ) {
+
+			of.kept.pop ( );
+			return;
+
+		}
+
+	}
+
+	if ( to->packet >= 0 && to->time <= time )
+		return;
+
+	to->packet = packet;
+	to->time = time;
+	stock::swap ( to->picture, of.held );
+	coded_take ( of, from, clear );
+	stock::swap ( to->picture, of.held );
 
 }
 
 bool films::coded_read ( coded_reader& of, const sound::supply& from, int32_t which, jobs::pool& on, frame& out, stock::text& why ) {
 
 	int32_t wanted = of.shown [ stock::clamp ( which, 0, of.shown.count ( ) - 1 ) ];
-	int32_t key = wanted;
+	const stock::list < track_packet >& packets = of.picture->packets;
+	double time = packets [ wanted ].time;
 
-	while ( key > of.next && !of.picture->packets [ key ].key )
-		key--;
+	if ( coded_have ( of, wanted ) )
+		of.last = wanted;
 
-	if ( of.last != wanted && ( of.next > wanted || key > of.next ) )
-		coded_restart ( of, wanted );
+	int32_t begin = coded_begin ( packets, wanted, of.next, of.last );
+
+	if ( begin != of.next )
+		coded_drop ( of, begin, -1.0 );
+
+	of.next = begin;
 
 	while ( of.last != wanted && of.next <= wanted ) {
 
-		const track_packet& one = of.picture->packets [ of.next++ ];
+		int32_t packet = of.next++;
+		const track_packet& one = packets [ packet ];
 		const raw_picture* made = coded_step ( of, from, one, on, why );
 
 		if ( made ) {
@@ -192,7 +304,7 @@ bool films::coded_read ( coded_reader& of, const sound::supply& from, int32_t wh
 			if ( of.picture->clear && one.clear_size > 0 && packets_load ( from, one.clear_at, one.clear_size, of.bytes ) )
 				see = coded_decode ( of.clear, *of.picture, true, of.bytes, on, ignored );
 
-			coded_take ( of, *made, see );
+			coded_put ( of, *made, see, packet, one.time, time );
 
 		} else if ( !why.empty ( ) )
 			of.damaged++;
@@ -200,6 +312,7 @@ bool films::coded_read ( coded_reader& of, const sound::supply& from, int32_t wh
 	}
 
 	of.last = wanted;
+	coded_drop ( of, packets.count ( ), time );
 
 	if ( of.held.shape.width == 0 )
 		return false;
@@ -233,6 +346,7 @@ void films::coded_leave ( coded_decoder& of ) {
 	vp8_close ( of.vp8 );
 	vp9_close ( of.vp9 );
 	av1_close ( of.av1 );
+	avc_close ( of.avc );
 	of = coded_decoder { };
 
 }
@@ -252,6 +366,27 @@ const films::raw_picture* films::coded_decode ( coded_decoder& of, const track& 
 		of.vp9 = of.vp9 ? of.vp9 : vp9_open ( );
 
 		return vp9_decode ( *of.vp9, bytes.data ( ), bytes.count ( ), on, why );
+
+	}
+
+	if ( from.codec == track_codec::AVC ) {
+
+		if ( !of.avc ) {
+
+			of.avc = avc_open ( );
+
+			if ( !from.setup.empty ( ) && !avc_setup ( *of.avc, from.setup.data ( ), from.setup.count ( ), why ) ) {
+
+				avc_close ( of.avc );
+				of.avc = nullptr;
+
+				return nullptr;
+
+			}
+
+		}
+
+		return avc_decode ( *of.avc, bytes.data ( ), bytes.count ( ), on, why );
 
 	}
 

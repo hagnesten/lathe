@@ -229,6 +229,8 @@ void films::matroska_codec ( track& to ) {
 		to.codec = track_codec::VP9;
 	else if ( to.name == "V_AV1" )
 		to.codec = track_codec::AV1;
+	else if ( to.name == "V_MPEG4/ISO/AVC" )
+		to.codec = track_codec::AVC;
 	else if ( to.name == "A_OPUS" )
 		to.codec = track_codec::OPUS;
 	else if ( to.name == "A_VORBIS" )

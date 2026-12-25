@@ -2,6 +2,18 @@
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 
+bool films::track::read ( ) const {
+
+	return codec == track_codec::VP8 || codec == track_codec::VP9 || codec == track_codec::AV1 || codec == track_codec::AVC;
+
+}
+
+bool films::track::mixed ( ) const {
+
+	return codec == track_codec::AVC;
+
+}
+
 bool films::packets_window ( track_window& to, const sound::supply& from ) {
 
 	to.from = &from;
@@ -102,8 +114,8 @@ void films::packets_settle ( track_set& of ) {
 
 			track_packet& one = each.packets [ each.settled ];
 
-			one.time = stock::max ( one.time - of.first, each.before );
-			each.before = one.time;
+			one.time = stock::max ( one.time - of.first, each.mixed ( ) ? 0.0 : each.before );
+			each.before = stock::max ( each.before, one.time );
 
 		}
 

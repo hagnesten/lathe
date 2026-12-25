@@ -8,6 +8,7 @@
 #include "films/files/packets/packets.h"
 #include "films/frame/frame.h"
 #include "films/av1/decoding/decoding.h"
+#include "films/avc/decoding/decoding.h"
 #include "films/vp8/decoding/decoding.h"
 #include "films/vp9/decoding/decoding.h"
 #include "jobs/pool/pool.h"
@@ -17,6 +18,7 @@
 #define CODED_LINES_SHARP 720
 #define CODED_STEP 262144
 #define CODED_EARLY_MOST 16777216
+#define CODED_MIXED_MOST 16
 
 namespace films {
 
@@ -33,6 +35,15 @@ namespace films {
 		vp8_decoder* vp8 = nullptr;
 		vp9_decoder* vp9 = nullptr;
 		av1_decoder* av1 = nullptr;
+		avc_decoder* avc = nullptr;
+
+	};
+
+	struct coded_kept {
+
+		int32_t packet = -1;
+		double time = 0.0;
+		frame picture;
 
 	};
 
@@ -51,6 +62,8 @@ namespace films {
 		coded_decoder decoder;
 		coded_decoder clear;
 		stock::list < int32_t > shown;
+		stock::list < int32_t > waiting;
+		stock::list < coded_kept > kept;
 		int32_t next = 0;
 		int32_t last = -1;
 		int32_t damaged = 0;
@@ -85,7 +98,13 @@ namespace films {
 
 	const raw_picture* coded_decode ( coded_decoder& of, const track& from, bool clear, const stock::list < uint8_t >& bytes, jobs::pool& on, stock::text& why );
 
-	void coded_restart ( coded_reader& of, int32_t packet );
+	int32_t coded_begin ( const stock::list < track_packet >& packets, int32_t wanted, int32_t next, int32_t last );
+
+	bool coded_have ( coded_reader& of, int32_t packet );
+
+	void coded_drop ( coded_reader& of, int32_t packet, double time );
+
+	void coded_put ( coded_reader& of, const raw_picture& from, const raw_picture* clear, int32_t packet, double time, double wanted );
 
 	const raw_picture* coded_step ( coded_reader& of, const sound::supply& from, const track_packet& one, jobs::pool& on, stock::text& why );
 

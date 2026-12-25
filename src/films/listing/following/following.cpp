@@ -391,11 +391,13 @@ bool films::following_times ( following& of, int32_t which, stock::list < track_
 
 	double base = piece.based ? piece.base : of.bases [ group ].at;
 	double before = -FILM_PACKETS_TIME_MOST;
+	const track* found = following_track ( of );
+	bool mixed = found && found->mixed ( );
 
 	for ( track_packet& one : out ) {
 
 		one.time = stock::max ( one.time - base, before );
-		before = one.time;
+		before = mixed ? before : one.time;
 
 	}
 

@@ -105,9 +105,9 @@ bool films::showing_start ( showing& of, const stock::atomic < int32_t >* stop, 
 
 	const track& found = *following_track ( of.pictures );
 
-	if ( ( found.codec != track_codec::VP8 && found.codec != track_codec::VP9 && found.codec != track_codec::AV1 ) || found.sealed ) {
+	if ( !found.read ( ) || found.sealed ) {
 
-		why = found.sealed ? stock::text ( "its pictures are locked or packed, which Lathe does not open" ) : stock::writer ( ).add ( "its pictures are kept as " ).add ( packets_known ( found.name.get ( ) ) ).add ( "; Lathe reads VP8, VP9 and AV1" ).take ( );
+		why = found.sealed ? stock::text ( "its pictures are locked or packed, which Lathe does not open" ) : stock::writer ( ).add ( "its pictures are kept as " ).add ( packets_known ( found.name.get ( ) ) ).add ( "; " FILM_PACKETS_READ ).take ( );
 		return false;
 
 	}
@@ -121,7 +121,7 @@ bool films::showing_start ( showing& of, const stock::atomic < int32_t >* stop, 
 	of.frames = stock::clamp ( stock::to_int32 ( of.list.length * of.rate + 0.5 ), 1, SHOWING_FRAMES_MOST );
 
 	while ( of.show.held.shape.width == 0 && of.next < of.packets.count ( ) )
-		showing_step ( of, on, why );
+		showing_step ( of, 0.0, on, why );
 
 	if ( of.show.held.shape.width == 0 )
 		return false;
@@ -140,17 +140,17 @@ double films::showing_rate ( const showing& of ) {
 
 	for ( const track_packet& one : of.packets ) {
 
-		if ( one.hidden || ( count > 0 && one.time <= last ) )
+		if ( one.hidden || ( count > 0 && one.time <= last && !of.picture.mixed ( ) ) )
 			continue;
 
-		first = count == 0 ? one.time : first;
-		last = one.time;
+		first = count == 0 ? one.time : stock::min ( first, one.time );
+		last = count == 0 ? one.time : stock::max ( last, one.time );
 		count++;
 
 	}
 
 	double length = of.list.sides [ of.side ].pieces [ of.piece ].length;
-	double made = count > 1 ? ( count - 1 ) / ( last - first ) : length > 0.0 ? 1.0 / length : SHOWING_RATE_LEAST;
+	double made = count > 1 && last > first ? ( count - 1 ) / ( last - first ) : length > 0.0 ? 1.0 / length : SHOWING_RATE_LEAST;
 	double whole = stock::round ( made );
 	double slow = whole * 1000.0 / 1001.0;
 
@@ -218,7 +218,7 @@ bool films::showing_turn ( showing& of, double time, jobs::pool& on, stock::text
 
 	if ( !coming [ 0 ].key && follows )
 		while ( of.next < of.packets.count ( ) )
-			showing_step ( of, on, ignored );
+			showing_step ( of, FILM_PACKETS_TIME_MOST, on, ignored );
 
 	int32_t from = which;
 
@@ -244,6 +244,7 @@ bool films::showing_turn ( showing& of, double time, jobs::pool& on, stock::text
 		of.picture.clear = false;
 		of.show.picture = &of.picture;
 		stock::swap ( of.packets, coming );
+		coded_drop ( of.show, 0, 0.0 );
 		of.piece = from;
 		of.next = 0;
 		of.last = -1;
@@ -252,7 +253,7 @@ bool films::showing_turn ( showing& of, double time, jobs::pool& on, stock::text
 			return true;
 
 		while ( of.next < of.packets.count ( ) )
-			showing_step ( of, on, ignored );
+			showing_step ( of, FILM_PACKETS_TIME_MOST, on, ignored );
 
 		if ( !showing_load ( of, ++from, coming, why ) )
 			return false;
@@ -277,18 +278,21 @@ bool films::showing_make ( showing& of, const raw_picture& from ) {
 
 }
 
-bool films::showing_step ( showing& of, jobs::pool& on, stock::text& why ) {
+bool films::showing_step ( showing& of, double wanted, jobs::pool& on, stock::text& why ) {
 
-	const track_packet& one = of.packets [ of.next++ ];
+	int32_t packet = of.next++;
+	const track_packet& one = of.packets [ packet ];
 	const raw_picture* made = coded_step ( of.show, of.pictures.bytes, one, on, why );
 
 	if ( !made )
 		return false;
 
-	if ( of.show.held.shape.width == 0 && !showing_make ( of, *made ) )
+	bool first = of.show.held.shape.width == 0;
+
+	if ( first && !showing_make ( of, *made ) )
 		return false;
 
-	coded_take ( of.show, *made, nullptr );
+	coded_put ( of.show, *made, nullptr, packet, one.time, first ? one.time : wanted );
 
 	return true;
 
@@ -298,9 +302,15 @@ int32_t films::showing_at ( const showing& of, double time ) {
 
 	int32_t found = -1;
 
-	for ( int32_t i = 0; i < of.packets.count ( ); i++ )
-		if ( !of.packets [ i ].hidden && ( found < 0 || of.packets [ i ].time <= time ) )
+	for ( int32_t i = 0; i < of.packets.count ( ); i++ ) {
+
+		double one = of.packets [ i ].time;
+		double best = found < 0 ? 0.0 : of.packets [ found ].time;
+
+		if ( !of.packets [ i ].hidden && ( found < 0 || ( best > time ? one < best : one <= time && one >= best ) ) )
 			found = i;
+
+	}
 
 	return stock::max ( found, 0 );
 
@@ -316,24 +326,22 @@ bool films::showing_read ( showing& of, int32_t which, jobs::pool& on, frame& ou
 	if ( there || showing_turn ( of, time, on, why ) ) {
 
 		int32_t wanted = showing_at ( of, time );
-		int32_t key = wanted;
 
-		while ( key > of.next && !of.packets [ key ].key )
-			key--;
+		if ( coded_have ( of.show, wanted ) )
+			of.last = wanted;
 
-		if ( of.last != wanted && ( of.next > wanted || key > of.next ) ) {
+		int32_t begin = coded_begin ( of.packets, wanted, of.next, of.last );
 
-			of.next = wanted;
+		if ( begin != of.next )
+			coded_drop ( of.show, begin, -1.0 );
 
-			while ( of.next > 0 && !of.packets [ of.next ].key )
-				of.next--;
-
-		}
+		of.next = begin;
 
 		while ( of.last != wanted && of.next <= wanted )
-			showing_step ( of, on, why );
+			showing_step ( of, of.packets [ wanted ].time, on, why );
 
 		of.last = wanted;
+		coded_drop ( of.show, of.packets.count ( ), of.packets [ wanted ].time );
 
 	} else if ( of.finest ) {
 

@@ -75,7 +75,7 @@ namespace films {
 
 	bool showing_turn ( showing& of, double time, jobs::pool& on, stock::text& why );
 
-	bool showing_step ( showing& of, jobs::pool& on, stock::text& why );
+	bool showing_step ( showing& of, double wanted, jobs::pool& on, stock::text& why );
 
 	bool showing_make ( showing& of, const raw_picture& from );
 

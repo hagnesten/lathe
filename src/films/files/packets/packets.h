@@ -10,6 +10,7 @@
 #define FILM_PACKETS_SIZE_MOST 268435456
 #define FILM_PACKETS_SETUP_MOST 16777216
 #define FILM_PACKETS_TIME_MOST 1.0e7
+#define FILM_PACKETS_READ "Lathe reads H.264, VP8, VP9 and AV1"
 
 namespace films {
 
@@ -19,6 +20,7 @@ namespace films {
 		VP8,
 		VP9,
 		AV1,
+		AVC,
 		OPUS,
 		VORBIS,
 		WHOLE,
@@ -63,6 +65,10 @@ namespace films {
 		stock::list < track_packet > packets;
 		int32_t settled = 0;
 		double before = 0.0;
+
+		bool read ( ) const;
+
+		bool mixed ( ) const;
 
 	};
 
