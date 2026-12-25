@@ -794,7 +794,7 @@ A starter (`src/workshop/starter`, `src/workshop/kits`) is a small game that pla
 | Third person | `third_person` | The same keys with the character in view. The body turns to where it walks, and the camera comes closer where a wall is behind it and moves back out when there is room |
 | Driving | `driving` | A car with springs, tires and gears on a yard with a ramp and crates. Forward and back drive and reverse, Space or the pad's south button is the hand brake, and R or north sets the car back on its wheels. The camera swings in behind it |
 | 2D platformer | `platformer` | Run, sprint, crouch and jump. A jump rises higher the longer the key is held, and the camera follows |
-| 2D top-down | `top_down` | A player that moves in every direction |
+| 2D top-down | `top_down` | A player that moves in every direction in a walled room with pillars, and crates to push. The camera follows |
 
 WASD, the arrow keys and the left stick move. On foot, Space or the pad's south button jumps, Left Control or east crouches, and Left Shift sprints. Speeds, crouch height, camera distance and tilt are fields of the scene's components, with their units, in the Inspector.
 

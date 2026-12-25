@@ -11,6 +11,7 @@
 #include "workshop/kits/kits.h"
 #include "workshop/leaping/leaping.h"
 #include "workshop/motoring/motoring.h"
+#include "workshop/roaming/roaming.h"
 #include "workshop/strolling/strolling.h"
 #include "workshop/trailing/trailing.h"
 #include "world/cells/cells.h"
@@ -316,13 +317,7 @@ void tests::project_starter_ships_and_plays ( check& report ) {
 			play::play_hold_action ( played.play, "move", 60, 1.0f, 0.0f, why );
 			ship::player_ticks ( played, 61, nullptr );
 
-			world::entity hero = world::scenes_find ( *played.play.in, 3 );
-			double x = -1.0;
-
-			if ( hero.valid ( ) )
-				stock::bytes_copy ( &x, world::world_read ( *played.play.in, hero, played.play.in->types.position ), 8 );
-
-			report.expect ( x > 4.999 && x < 5.001, "the starter builds, ships, and its player moves five units a second" );
+			report.close ( project_starter_place ( played, 3, 0 ), 5.0, 0.1, "the starter builds, ships, and its player moves five units a second" );
 
 		}
 
@@ -541,6 +536,62 @@ void tests::project_platformer_starter_jumps_higher_when_held ( check& report ) 
 		report.expect ( across > 5.4 && across < 6.2, "a second to the right at 6 m/s goes about six meters" );
 		ship::player_ticks ( played, 120, nullptr );
 		report.close ( project_starter_place ( played, 1, 0 ), across, 1.0, "and the camera follows" );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::project_top_down_starter_stays_in_its_room ( check& report ) {
+
+	stock::text root;
+	stock::text why;
+
+	{
+
+		ship::player_state played;
+
+		if ( !project_starter_open ( report, workshop::roaming_kit, "project_top_down_starter_stays_in_its_room", root, played ) )
+			return;
+
+		play::play_hold_action ( played.play, "move", 60, 0.0f, 1.0f, why );
+		ship::player_ticks ( played, 120, nullptr );
+		report.close ( project_starter_place ( played, 3, 1 ), -5.0, 0.1, "a second down goes five meters, and it stops when the key is let go" );
+		play::play_hold_action ( played.play, "move", 120, 0.0f, 1.0f, why );
+		ship::player_ticks ( played, 120, nullptr );
+		report.close ( project_starter_place ( played, 3, 1 ), -6.5, 0.05, "the wall holds it" );
+		play::play_hold_action ( played.play, "move", 240, 1.0f, 0.0f, why );
+		ship::player_ticks ( played, 240, nullptr );
+		report.close ( project_starter_place ( played, 3, 0 ), 11.5, 0.05, "it slides along one wall to the next" );
+		ship::player_ticks ( played, 120, nullptr );
+		report.close ( project_starter_place ( played, 1, 0 ), 11.0, 1.0, "and the camera follows" );
+
+	}
+
+	{
+
+		ship::player_state played;
+
+		os::folder_remove_tree ( root );
+
+		if ( !project_starter_open ( report, workshop::roaming_kit, "project_top_down_starter_stays_in_its_room", root, played ) )
+			return;
+
+		play::play_hold_action ( played.play, "move", 30, 0.0f, -1.0f, why );
+		ship::player_ticks ( played, 30, nullptr );
+		play::play_hold_action ( played.play, "move", 60, 1.0f, 0.0f, why );
+		ship::player_ticks ( played, 60, nullptr );
+		report.expect ( project_starter_place ( played, 10, 0 ) > 4.5, "a crate in the way is pushed along" );
+
+		double left = project_starter_place ( played, 10, 0 );
+
+		ship::player_ticks ( played, 120, nullptr );
+
+		double rested = project_starter_place ( played, 10, 0 );
+
+		ship::player_ticks ( played, 60, nullptr );
+		report.close ( project_starter_place ( played, 10, 0 ), rested, 0.01, stock::writer ( ).add ( "and comes to rest; it was let go at " ).real ( left ).get ( ) );
 
 	}
 
@@ -797,6 +848,7 @@ void tests::project_tests ( suite& into ) {
 	into.add ( "project_first_person_starter_walks_and_crouches", project_first_person_starter_walks_and_crouches );
 	into.add ( "project_third_person_starter_keeps_its_camera_clear", project_third_person_starter_keeps_its_camera_clear );
 	into.add ( "project_platformer_starter_jumps_higher_when_held", project_platformer_starter_jumps_higher_when_held );
+	into.add ( "project_top_down_starter_stays_in_its_room", project_top_down_starter_stays_in_its_room );
 	into.add ( "project_driving_starter_drives_and_steers", project_driving_starter_drives_and_steers );
 	into.add ( "project_kits_are_found_by_name", project_kits_are_found_by_name );
 	into.add ( "project_hub_finds_and_remembers", project_hub_finds_and_remembers );
