@@ -774,8 +774,10 @@ The list beside the tools (`scene_show`) shows one part of how the scene is draw
 | Detail levels | how coarse each model is drawn; see [play.md](play.md#detail-of-far-models) |
 | Triangle edges | the edges of every triangle that is drawn, the ones behind others too |
 | Overdraw | how many times each pixel is drawn, brighter for every surface that lies over it, hidden ones and the backs of solids too. Bright patches are slow to draw: thin out glass, smoke and leaves there |
+| Baked light | the [baked light](play.md#baked-light) by itself; purple is what has none |
+| Baked texels | the points of the baked light as squares, colored by how many a meter has; gray is what has none |
 
-A key under the tools names the colors of the shadow rings, the lamps, the detail levels and the overdraw.
+A key under the tools names the colors of the shadow rings, the lamps, the detail levels, the overdraw and the baked texels.
 
 ![The Scene view showing the detail levels of a valley of boulders](../media/scene-levels.png)
 

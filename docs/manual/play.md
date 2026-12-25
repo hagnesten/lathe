@@ -1289,6 +1289,39 @@ Light goes on bouncing: what a ray meets shows the light it had in the frame bef
 - Rays meet cloth, soft bodies, voxel volumes, broken pieces and poured liquid that lets no light through. They do not meet see-through things and the liquid in a glass: those take the light but throw none.
 - Very small, very bright glowing things light their surroundings unevenly. Put a light beside them instead.
 
+### Baked light
+
+Light that is thrown from thing to thing can also be worked out once, in the editor, and kept in a file. It then costs next to nothing in the game and works on every graphics card, those without rays too. Use it for buildings, streets and furniture that never move.
+
+1. Entity > Light > Baked light (`light_bake_create`) makes an entity with a `bake_3d`. A scene needs one.
+2. Select the meshes and models that never move and use Entity > Light > Hold baked light (`light_bake_mark`), which gives each a `baked_3d`.
+3. Entity > Light > Bake light (`light_bake`) works the light out in the background; the status bar says how far it is. Stop baking light (`light_bake_stop`) ends it and leaves everything as it was. When it is done the scene shows it, as one step that Undo takes back.
+
+| Field of `bake_3d` | Default | What it is |
+| --- | --- | --- |
+| `file` | | where the light is kept, inside the game's folder. Empty, the first bake names it `light/`, the scene's name and `.baked` |
+| `texels` | 8 | points a meter of surface gets. Twice as many show finer shadows and take four times the time and memory |
+| `samples` | 256 | rays each point looks along; more leave less grain |
+| `bounces` | 6 | how often light goes on from thing to thing |
+| `widest` | 4096 | the most points the picture may be across. A scene that does not fit gets fewer a meter, and the message after the bake says how many |
+| `strength` | 1 | how bright it is shown |
+
+| Field of `baked_3d` | Default | What it is |
+| --- | --- | --- |
+| `finer` | 1 | points beside the rest: 2 for a carved wall one stands close to, 0.25 for a far hill |
+| `slot` | -1 | its place in the file, set by the bake |
+
+What is kept is the light that comes from the open sky, from glowing things, and from surfaces that the sun and the lamps light. The light of the sun and of each lamp itself stays live, with its shadows, so a lamp can still flicker and people still cast shadows; what it throws on from the walls stays as it was baked. Where a thing has baked light, `spill_3d`, creases and rooms add none of their own to it. Things without it, such as people, are lit by those as before.
+
+- Only things with a `baked_3d` throw light in the bake. Give it to everything still that is large or bright.
+- See-through things, animated models and cloth hold none.
+- A thing that is moved, turned, scaled or given another shape after the bake is drawn without baked light until the next one. Another color keeps it.
+- Models need no second set of picture coordinates: the bake lays every mesh and model out flat itself.
+- The file is written into the shipped game with the scene. While a game runs from its folder, a new bake is read as soon as it is written.
+- `lathe do level.scene light_bake --project game.lathe` bakes without a window, for a build machine.
+
+The Scene view shows the baked light by itself, and how fine it is as squares of one point each ([editor.md](editor.md#in-3d)).
+
 ### Reflections of the scene
 
 ![A wet street at night whose road mirrors the lamps, windows and signs beside it](../media/mirrors.png)
