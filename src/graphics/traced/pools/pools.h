@@ -64,6 +64,7 @@ namespace graphics {
 		gpu::ray_mesh mesh;
 		uint32_t first_point = 0;
 		uint32_t first_index = 0;
+		bool moved = false;
 
 	};
 
@@ -76,6 +77,8 @@ namespace graphics {
 	bool pools_take ( pool_state& state, gpu::commands list, gpu::buffer points, gpu::buffer indices, int32_t first_index, int32_t index_count, pool_find& out );
 
 	bool pools_carve ( pool_state& state, gpu::commands list, pool_side& side, gpu::buffer from, pool_hole& out );
+
+	bool pools_room ( pool_state& state, gpu::commands list, pool_side& side, int64_t count, pool_hole& out );
 
 	bool pools_grow ( pool_state& state, gpu::commands list, pool_side& side, int64_t least );
 

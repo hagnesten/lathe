@@ -58,6 +58,7 @@ namespace tests {
 		int32_t size = MATERIALS_TEST_SIZE;
 		float grain = 0.0f;
 		float grain_size = 1.0f;
+		float playing = 0.0f;
 
 	};
 

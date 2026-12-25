@@ -110,6 +110,9 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	if ( one.slide != 0.0f && one.frame > 1 )
 		one.items [ 0 ].model [ 12 ] += one.slide;
 
+	if ( one.playing != 0.0f && one.frame > 1 )
+		one.items [ one.items.count ( ) - 1 ].clip_time += one.playing;
+
 	view.light.origin [ 0 ] += one.frame * one.origin_step;
 	view.items = one.items;
 	view.movers = one.movers;

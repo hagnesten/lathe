@@ -501,7 +501,7 @@ Real shadows are sharp where a thing meets the ground and soften away from it, b
 
 ![Sunlight through two windows: the patches on the floor and the edge across the stand are straight, and no light leaks in along the ceiling](../media/sunlit.png)
 
-Turn on `traced` on the sun and rays find what stands between each pixel and the sun instead. Shadows then stay sharp right where a thing meets the ground, small things keep theirs, and with a `wide` they soften as the real sun's do, however wide it is. Each pixel sends one ray a frame, toward another point of the sun each time, and the frames settle into a smooth edge. Things farther than `shadow_reach` from the camera cast none. This needs a graphics card that traces rays and a quality level whose `rays` is over 0; otherwise the sun draws its shadow pictures as before. Things that bend or move by the wind, cloth, liquids and materials with holes cast through the shadow pictures too, and fog and see-through things always use them.
+Turn on `traced` on the sun and rays find what stands between each pixel and the sun instead. Shadows then stay sharp right where a thing meets the ground, small things keep theirs, and with a `wide` they soften as the real sun's do, however wide it is. Each pixel sends one ray a frame, toward another point of the sun each time, and the frames settle into a smooth edge. Things farther than `shadow_reach` from the camera cast none. This needs a graphics card that traces rays and a quality level whose `rays` is over 0; otherwise the sun draws its shadow pictures as before. People and other models bent by bones cast them in the pose of the frame. Things that the wind moves, cloth, liquids and materials with holes cast through the shadow pictures too, and fog and see-through things always use them.
 
 ### Sprites in 3D
 
@@ -1268,7 +1268,7 @@ It needs a graphics card that traces rays. On others, and with `rays` at 0, [roo
 
 Light goes on bouncing: what a ray meets shows the light it had in the frame before when the camera saw it there. What the camera did not see gives back one bounce and its share of the sky. The light is gathered over up to 32 frames while nothing changes, and over fewer where it does, so a lamp that is switched on brightens the corners around it over the next frames and not at once.
 
-- Only solid meshes and models that do not bend are met by rays; people and see-through things take the light but throw none.
+- See-through things, sheets, soft bodies and liquids are not met by rays: they take the light but throw none.
 - Very small, very bright glowing things light their surroundings unevenly. Put a light beside them instead.
 
 ### Reflections of the scene
@@ -1300,11 +1300,14 @@ On a graphics card that traces rays, a `mirror_3d` also shows what the camera do
 
 A rough surface sends its rays a little apart in every frame. They are gathered over up to 32 frames and smoothed over the pixels around, so a reflection on brushed metal settles in the first half second after a cut. Where the reflected thing moves, the older frames are moved toward what the newest rays find, so it leaves no trail. A picture saved by a tool draws 32 frames first and is always settled.
 
-- Bent and see-through things, sheets and liquids are not met by rays. They still show where the camera sees them.
+- People and other models bent by bones or shaped by morph targets are mirrored in the pose of the frame. In a frame that poses more than two million triangles for rays, the rest are left out.
+- See-through things, sheets, soft bodies and liquids are not met by rays. They still show where the camera sees them.
 - A hole cut by a material lets the ray end there: it shows the sky.
 - Wind does not move what is mirrored.
 - A mirror seen in a mirror shows the rooms and the sky, not the scene once more.
 - The mirrored meshes are kept a second time on the card, for up to 240 frames after they were last near.
+
+![A snake that sways out of a pot: the mirror behind it shows its banded back in the same pose, and its shadow bends along the sunlit floor](../media/bent.png)
 
 ### Rooms that light and mirror
 

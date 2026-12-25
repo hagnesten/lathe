@@ -4,15 +4,18 @@
 #include "stock/memory/bytes/bytes.h"
 #include "tools/profiler/marks/marks.h"
 
-void graphics::around_begin ( around_state& state, gpu::device on ) {
+bool graphics::around_begin ( around_state& state, gpu::device on ) {
 
 	pools_begin ( state.pool, on );
+
+	return bending_begin ( state.bending, on );
 
 }
 
 void graphics::around_end ( around_state& state ) {
 
 	gpu::ray_scene_destroy ( state.pool.on, state.scene );
+	bending_end ( state.bending, state.pool );
 	pools_end ( state.pool );
 	state = around_state ( );
 
@@ -26,6 +29,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 	const float high [ 3 ] = { 0.5f, 0.5f, 0.5f };
 
 	pools_turn ( state.pool );
+	bending_turn ( state.bending, state.pool );
 	found.draws.clear ( );
 	found.cut = solid_cut ( );
 	found.cut.sees = sees;
@@ -48,7 +52,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 
 		if ( !one.file.empty ( ) ) {
 
-			if ( meshes_file_here ( drawer, one, false, MESH_BLEND_OPAQUE, slot ) && around_near ( drawer.files [ slot ].low, drawer.files [ slot ].high, one.model, eye, reach ) && !repeats_gather ( drawer, items, i, slot, false ) )
+			if ( meshes_file_here ( drawer, one, false, MESH_BLEND_OPAQUE, slot ) && around_near ( drawer.files [ slot ].low, drawer.files [ slot ].high, one.model, eye, reach ) && ( !repeats_gather ( drawer, items, i, slot, false ) || !around_bent ( drawer, state, list, one, slot ) ) )
 				return false;
 
 			continue;
@@ -82,38 +86,128 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 		gpu::buffer points = solid ? drawer.points : drawer.files [ one.slot ].points;
 		gpu::buffer indices = solid ? drawer.indices : drawer.files [ one.slot ].indices;
 		pool_find shape;
-		gpu::ray_item item;
-		around_row row;
+		bool here = one.points.value != points.value ? around_shaped ( drawer, state, list, items [ one.item ], one, shape ) : pools_take ( state.pool, list, points, indices, one.first_index, one.index_count, shape );
 
-		if ( state.items.count ( ) == GPU_RAY_ITEMS_MOST )
-			break;
-
-		if ( one.points.value != points.value || !pools_take ( state.pool, list, points, indices, one.first_index, one.index_count, shape ) )
-			continue;
-
-		int32_t look = around_look_of ( state, one );
-
-		if ( look < 0 )
-			continue;
-
-		for ( int32_t r = 0; r < 3; r++ )
-			for ( int32_t c = 0; c < 4; c++ )
-				item.place [ r * 4 + c ] = one.made.model [ c * 4 + r ];
-
-		item.mesh = shape.mesh;
-		row.made = one.made;
-		row.made.lit [ 1 ] = 0.0f;
-		row.first_point = shape.first_point;
-		row.first_index = shape.first_index;
-		row.look = static_cast < uint32_t > ( look );
-		state.items.push ( item );
-		state.rows.push ( row );
+		if ( here )
+			around_put ( state, one, shape );
 
 	}
 
 	found.draws.clear ( );
 
 	return around_build ( state, list );
+
+}
+
+bool graphics::around_bent ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, int32_t slot ) {
+
+	const mesh_model_slot& file = drawer.files [ slot ];
+	stock::list < stock::matrix4 > deltas;
+	stock::list < float > weights;
+	bend_from from;
+	int32_t body = -1;
+
+	if ( !file.skinning.skinned )
+		return true;
+
+	meshes_file_pose ( file, item, deltas );
+	meshes_file_weights ( file, item, weights );
+	from.slot = slot;
+	from.key = skinning_hash ( skinning_hash ( 14695981039346656037ull, deltas.data ( ), static_cast < int64_t > ( deltas.count ( ) ) * 64 ), weights.data ( ), static_cast < int64_t > ( weights.count ( ) ) * 4 );
+	from.count = gpu::buffer_about ( drawer.on, file.skinning.bound )->size / POOLS_POINT_BYTES;
+	from.bones = file.skinning.bones;
+	from.first_joint = skinning_rows ( drawer.skinned, slot, meshes_pose_key ( item ), file.skinning, file.skins, file.nodes, deltas );
+	from.joints = drawer.skinned.rows.buffer;
+
+	if ( from.first_joint >= 0 && meshes_item_points ( drawer, slot, item, true, from.points, from.points_at ) )
+		body = bending_body ( state.bending, state.pool, list, from );
+
+	if ( body < 0 ) {
+
+		state.lacking = state.lacking || state.casting;
+
+		return true;
+
+	}
+
+	for ( const models::model_part& part : file.parts ) {
+
+		repeat_draw made;
+		mesh_part_look look;
+		pool_find shape;
+		detail_pick picks [ 2 ];
+
+		if ( part.skin < 0 || !meshes_part_drawn ( item, part ) || details_pick ( part, 0.0f, drawer.details.fade, picks ) < 1 )
+			continue;
+
+		if ( !meshes_part_look ( drawer, file, part, item, false, look ) )
+			return false;
+
+		made.slot = slot;
+		made.paint = materials_paint ( drawer, item.material );
+		made.look = look.set;
+		made.first_index = picks [ 0 ].first_index;
+		made.index_count = picks [ 0 ].index_count;
+		made.made = meshes_instance ( item );
+		stock::bytes_copy ( made.made.color, look.color, 16 );
+		stock::bytes_copy ( made.made.surface, look.surface, 16 );
+		stock::bytes_copy ( made.made.glow, look.glow, 16 );
+
+		if ( bending_shape ( state.bending, state.pool, list, body, file.indices, made.first_index, made.index_count, shape ) )
+			around_put ( state, made, shape );
+		else
+			state.lacking = state.lacking || state.casting;
+
+	}
+
+	return true;
+
+}
+
+bool graphics::around_shaped ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, const repeat_draw& of, pool_find& out ) {
+
+	const mesh_model_slot& file = drawer.files [ of.slot ];
+	stock::list < float > weights;
+	bend_from from;
+
+	meshes_file_weights ( file, item, weights );
+	from.slot = of.slot;
+	from.key = skinning_hash ( 14695981039346656037ull, weights.data ( ), static_cast < int64_t > ( weights.count ( ) ) * 4 );
+	from.points = of.points;
+	from.points_at = of.points_at;
+	from.count = gpu::buffer_about ( drawer.on, file.points )->size / POOLS_POINT_BYTES;
+
+	int32_t body = bending_body ( state.bending, state.pool, list, from );
+	bool here = body >= 0 && bending_shape ( state.bending, state.pool, list, body, file.indices, of.first_index, of.index_count, out );
+
+	state.lacking = state.lacking || ( state.casting && !here );
+
+	return here;
+
+}
+
+void graphics::around_put ( around_state& state, const repeat_draw& of, const pool_find& shape ) {
+
+	gpu::ray_item item;
+	around_row row;
+	int32_t look = state.items.count ( ) < GPU_RAY_ITEMS_MOST ? around_look_of ( state, of ) : -1;
+
+	if ( look < 0 )
+		return;
+
+	for ( int32_t r = 0; r < 3; r++ )
+		for ( int32_t c = 0; c < 4; c++ )
+			item.place [ r * 4 + c ] = of.made.model [ c * 4 + r ];
+
+	item.mesh = shape.mesh;
+	row.made = of.made;
+	row.made.lit [ 1 ] = 0.0f;
+	row.first_point = shape.first_point;
+	row.first_index = shape.first_index;
+	row.look = static_cast < uint32_t > ( look );
+	row.moved = shape.moved ? 1u : 0u;
+	state.items.push ( item );
+	state.rows.push ( row );
 
 }
 
@@ -127,8 +221,6 @@ bool graphics::around_casts ( mesh_drawer& drawer, around_state& state, const me
 	int32_t slot = -1;
 
 	if ( !lacks && meshes_file_here ( drawer, item, true, MESH_BLEND_OPAQUE, slot ) ) {
-
-		lacks = drawer.files [ slot ].skinning.skinned;
 
 		for ( const models::model_part& part : drawer.files [ slot ].parts )
 			lacks = lacks || ( !look && part.cutout > 0.0f );

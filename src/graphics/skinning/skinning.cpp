@@ -178,6 +178,7 @@ bool graphics::skinning_begin ( skin_state& state, gpu::device on, gpu::shader p
 	state.rows.uses = GPU_BUFFER_STORAGE;
 	state.rows.alignment = SKINNING_ROW_FLOATS * 4;
 	state.shapes.name = "morphed points";
+	state.shapes.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_STORAGE | GPU_BUFFER_COPY_SOURCE;
 	state.shapes.alignment = SKINNING_POINT_BYTES;
 
 	shade::result code;
@@ -417,10 +418,10 @@ void graphics::skinning_file_fill ( skin_state& state, skin_file& made, const mo
 	gpu::buffer_desc bones;
 
 	bound.size = static_cast < int64_t > ( data.vertices.count ( ) ) * SKINNING_POINT_BYTES;
-	bound.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_COPY_TARGET;
+	bound.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_STORAGE | GPU_BUFFER_COPY_TARGET;
 	bound.name = "bound points";
 	bones.size = static_cast < int64_t > ( data.vertices.count ( ) ) * SKINNING_BONES_BYTES;
-	bones.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_COPY_TARGET;
+	bones.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_STORAGE | GPU_BUFFER_COPY_TARGET;
 	bones.name = "point bones";
 	made.bound = gpu::buffer_make ( state.on, bound );
 	made.bones = gpu::buffer_make ( state.on, bones );

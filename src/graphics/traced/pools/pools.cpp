@@ -132,7 +132,21 @@ bool graphics::pools_carve ( pool_state& state, gpu::commands list, pool_side& s
 
 	int64_t bytes = about->size;
 
-	out.count = bytes / side.unit;
+	if ( !pools_room ( state, list, side, bytes / side.unit, out ) )
+		return false;
+
+	if ( gpu::copy_buffer ( list, from, 0, side.data, out.first * side.unit, out.count * side.unit ) )
+		return true;
+
+	pools_give ( side, out );
+
+	return false;
+
+}
+
+bool graphics::pools_room ( pool_state& state, gpu::commands list, pool_side& side, int64_t count, pool_hole& out ) {
+
+	out.count = count;
 
 	for ( int32_t turn = 0; turn < 2; turn++ ) {
 
@@ -150,12 +164,7 @@ bool graphics::pools_carve ( pool_state& state, gpu::commands list, pool_side& s
 			if ( hole.count == 0 )
 				side.holes.remove ( i );
 
-			if ( gpu::copy_buffer ( list, from, 0, side.data, out.first * side.unit, out.count * side.unit ) )
-				return true;
-
-			pools_give ( side, out );
-
-			return false;
+			return true;
 
 		}
 

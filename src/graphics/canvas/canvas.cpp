@@ -1732,8 +1732,14 @@ bool graphics::canvas_traced_start ( canvas& paint ) {
 
 	}
 
-	around_begin ( paint.around, paint.on );
-	around_begin ( paint.shading, paint.on );
+	if ( !around_begin ( paint.around, paint.on ) || !around_begin ( paint.shading, paint.on ) ) {
+
+		paint.problem = paint.around.bending.problem.empty ( ) ? paint.shading.bending.problem : paint.around.bending.problem;
+
+		return false;
+
+	}
+
 	paint.meshes.met = &paint.meeting.plain;
 	paints_reload ( paint.meshes, stock::text ( ) );
 

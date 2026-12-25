@@ -6,6 +6,7 @@
 #include "gpu/rays/rays.h"
 #include "graphics/instances/instances.h"
 #include "graphics/repeats/repeats.h"
+#include "graphics/traced/bending/bending.h"
 #include "graphics/traced/pools/pools.h"
 
 #define AROUND_ROW_BYTES 192
@@ -26,7 +27,7 @@ namespace graphics {
 		uint32_t first_point = 0;
 		uint32_t first_index = 0;
 		uint32_t look = 0;
-		uint32_t spare = 0;
+		uint32_t moved = 0;
 
 	};
 
@@ -42,6 +43,7 @@ namespace graphics {
 	struct around_state {
 
 		pool_state pool;
+		bending_state bending;
 		gpu::ray_scene scene;
 		int32_t room = 0;
 		bool casting = false;
@@ -53,7 +55,7 @@ namespace graphics {
 
 	};
 
-	void around_begin ( around_state& state, gpu::device on );
+	bool around_begin ( around_state& state, gpu::device on );
 
 	void around_end ( around_state& state );
 
@@ -66,6 +68,12 @@ namespace graphics {
 	void around_solid ( mesh_drawer& drawer, const mesh_item& item, repeat_draw& out );
 
 	void around_kept ( mesh_drawer& drawer, const float* eye, const double* origin, float reach, const solid_batch& from, uint32_t layers );
+
+	bool around_bent ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, int32_t slot );
+
+	bool around_shaped ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, const repeat_draw& of, pool_find& out );
+
+	void around_put ( around_state& state, const repeat_draw& of, const pool_find& shape );
 
 	int32_t around_look_of ( around_state& state, const repeat_draw& of );
 

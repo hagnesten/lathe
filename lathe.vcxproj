@@ -1625,6 +1625,9 @@
     <ClCompile Include="src\graphics\traced\around\around.cpp">
       <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\traced\bending\bending.cpp">
+      <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\traced\meeting\meeting.cpp">
       <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
     </ClCompile>
@@ -4233,6 +4236,9 @@
       <lathe_part>src/tests/acting_tests/acting_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\basis_tests\basis_tests.cpp">
+      <lathe_part>src/tests/acting_tests/acting_tests.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\tests\bending_tests\bending_tests.cpp">
       <lathe_part>src/tests/acting_tests/acting_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\billets_tests\billets_tests.cpp">
@@ -7576,6 +7582,7 @@
     <ClInclude Include="src\graphics\surrounds\surrounds.h" />
     <ClInclude Include="src\graphics\texels\texels.h" />
     <ClInclude Include="src\graphics\traced\around\around.h" />
+    <ClInclude Include="src\graphics\traced\bending\bending.h" />
     <ClInclude Include="src\graphics\traced\meeting\meeting.h" />
     <ClInclude Include="src\graphics\traced\pools\pools.h" />
     <ClInclude Include="src\graphics\traced\settling\settling.h" />
@@ -8484,6 +8491,7 @@
     <ClInclude Include="src\tests\assisting_tests\assisting_tests.h" />
     <ClInclude Include="src\tests\atlas_tests\atlas_tests.h" />
     <ClInclude Include="src\tests\basis_tests\basis_tests.h" />
+    <ClInclude Include="src\tests\bending_tests\bending_tests.h" />
     <ClInclude Include="src\tests\billets_tests\billets_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
     <ClInclude Include="src\tests\bindings_tests\bindings_tests.h" />

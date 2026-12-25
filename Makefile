@@ -564,6 +564,7 @@ SOURCES = \
 	src/graphics/surrounds/surrounds.cpp \
 	src/graphics/texels/texels.cpp \
 	src/graphics/traced/around/around.cpp \
+	src/graphics/traced/bending/bending.cpp \
 	src/graphics/traced/meeting/meeting.cpp \
 	src/graphics/traced/pools/pools.cpp \
 	src/graphics/traced/settling/settling.cpp \
@@ -1462,6 +1463,7 @@ SOURCES = \
 	src/tests/assisting_tests/assisting_tests.cpp \
 	src/tests/atlas_tests/atlas_tests.cpp \
 	src/tests/basis_tests/basis_tests.cpp \
+	src/tests/bending_tests/bending_tests.cpp \
 	src/tests/billets_tests/billets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
 	src/tests/bindings_tests/bindings_tests.cpp \
@@ -2963,6 +2965,7 @@ HEADERS = \
 	src/graphics/surrounds/surrounds.h \
 	src/graphics/texels/texels.h \
 	src/graphics/traced/around/around.h \
+	src/graphics/traced/bending/bending.h \
 	src/graphics/traced/meeting/meeting.h \
 	src/graphics/traced/pools/pools.h \
 	src/graphics/traced/settling/settling.h \
@@ -3885,6 +3888,7 @@ HEADERS = \
 	src/tests/assisting_tests/assisting_tests.h \
 	src/tests/atlas_tests/atlas_tests.h \
 	src/tests/basis_tests/basis_tests.h \
+	src/tests/bending_tests/bending_tests.h \
 	src/tests/billets_tests/billets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
 	src/tests/bindings_tests/bindings_tests.h \

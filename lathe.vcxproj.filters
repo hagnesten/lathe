@@ -1801,6 +1801,9 @@
     <Filter Include="src\graphics\traced\around">
       <UniqueIdentifier>{F0DD191D-851F-47F6-F5B1-E6ADDBDBA206}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\traced\bending">
+      <UniqueIdentifier>{87D3CCEA-DBA4-23E2-C4F2-A17D24F1BEC9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\traced\meeting">
       <UniqueIdentifier>{1C38AD45-D12D-2CAC-B4F4-2E2F3C6728B4}</UniqueIdentifier>
     </Filter>
@@ -4857,6 +4860,9 @@
     </Filter>
     <Filter Include="src\tests\basis_tests">
       <UniqueIdentifier>{E75982CC-5B9F-184A-7128-FFA75BE78E37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\bending_tests">
+      <UniqueIdentifier>{B779A64D-4332-AEF8-8AD9-A05F3649948A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\billets_tests">
       <UniqueIdentifier>{9CC1B4BB-C8E8-8B45-560E-AD445A71B597}</UniqueIdentifier>
@@ -9303,6 +9309,9 @@
     <ClCompile Include="src\graphics\traced\around\around.cpp">
       <Filter>src\graphics\traced\around</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\traced\bending\bending.cpp">
+      <Filter>src\graphics\traced\bending</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\traced\meeting\meeting.cpp">
       <Filter>src\graphics\traced\meeting</Filter>
     </ClCompile>
@@ -11912,6 +11921,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\basis_tests\basis_tests.cpp">
       <Filter>src\tests\basis_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\bending_tests\bending_tests.cpp">
+      <Filter>src\tests\bending_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\billets_tests\billets_tests.cpp">
       <Filter>src\tests\billets_tests</Filter>
@@ -16412,6 +16424,9 @@
     <ClInclude Include="src\graphics\traced\around\around.h">
       <Filter>src\graphics\traced\around</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\traced\bending\bending.h">
+      <Filter>src\graphics\traced\bending</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\traced\meeting\meeting.h">
       <Filter>src\graphics\traced\meeting</Filter>
     </ClInclude>
@@ -19135,6 +19150,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\basis_tests\basis_tests.h">
       <Filter>src\tests\basis_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\bending_tests\bending_tests.h">
+      <Filter>src\tests\bending_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\billets_tests\billets_tests.h">
       <Filter>src\tests\billets_tests</Filter>
