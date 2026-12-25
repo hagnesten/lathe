@@ -352,7 +352,7 @@ A name in code counts when it is in quotes, as a path or as the name of a sound 
 
 ## Menus
 
-![The Window menu open over the scene view, every entry an action](../media/menus.png)
+![The Entity menu open over the scene view, with its Physics group and the joints inside it, every entry an action](../media/menus.png)
 
 The menu bar is made from the actions: each action's menu place, such as `Entity/Destroy`, puts it in that menu, in the order File, Edit, Entity, Component, Play, Game, Git, Profile, Window, then any others; File also lists the recent projects. An entry shows the action's title and shortcut and is dim when the action cannot run now, because nothing is selected, the game is not playing, or there is no project. An argument that takes an entity gets the selected one. A menu place with more parts, such as `Entity/Physics/Rope`, puts the action in a group: one row with an arrow, which opens beside the menu when the mouse points at it. An action whose one open argument is a choice is a group with an entry for each choice, such as Theme under Window; so is one whose argument is `listed`, such as the kinds of joint under Physics, though it runs with its default when called without it. Window also lists every view by its name, the open ones marked, and picking one shows it. An action that needs more, such as `view_move` or `play_hold`, ends in three dots: it shows the console with the command written in its command line, to finish and run.
 
