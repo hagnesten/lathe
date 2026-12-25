@@ -207,7 +207,9 @@ void content::links_read ( link_file& one ) {
 	for ( int32_t i = 0; i < bytes.count ( ) && i < 4096 && !one.binary; i++ )
 		one.binary = bytes [ i ] == 0;
 
-	links_mentions ( bytes.data ( ), bytes.count ( ), one.role == link_role::CODE, one.mentions );
+	bool quotes = one.role == link_role::CODE || one.path.ends ( ".scene" ) || one.path.ends ( ".pattern" );
+
+	links_mentions ( bytes.data ( ), bytes.count ( ), quotes, one.mentions );
 
 	if ( one.role == link_role::CODE )
 		links_cues ( bytes.data ( ), bytes.count ( ), one.mentions );
