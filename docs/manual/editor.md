@@ -780,7 +780,28 @@ window 1280 720
 
 Opened with nothing to edit, the editor shows the start page (`src/workshop/hub`, `src/workshop/views/start`) instead of the scene. On the left is Open recent: the projects opened before, each by its name, the folder that holds its game and when it was last opened, grouped as Pinned, Today, Yesterday, This week, This month and Older, in local time. A click opens it as `--project` would, builds its module, and the editor is ready to play. The pointer over a project shows a pin, which keeps it at the top under Pinned, and a remove button, which takes it off the list and leaves its files alone. The search field above the list keeps the projects whose name or path holds the words; Enter opens the first match, or, when the words are a `.lathe` file or a folder holding one, that project. A project that cannot be read leaves the page up and says why in the status bar.
 
-On the right, Get started has Open a project, which opens the system's file dialog for a `.lathe` file, and, while a project is still open behind the page, Back to it. Below it, a name and Create make a new project from the 2D starter (`src/workshop/starter`) in the folder shown, `Documents/Lathe` in the user's home, and open it. The starter is a game folder with a project, a scene of a camera, a floor and a player, an action file with a `move` stick on WASD, the arrow keys, a pad's left stick and its d-pad, and a module whose one rule moves the player by `move` at its `game::player` speed. It plays and ships as it is. A name already taken, or one that is not a plain file name, is refused.
+On the right, Get started has Open a project, which opens the system's file dialog for a `.lathe` file, and, while a project is still open behind the page, Back to it. Below it, New project lists the [starters](#starters). Pick one, type a name and press Create or Enter: the project is made in the folder shown, `Documents/Lathe` in the user's home, and opens. A name already taken, or one that is not a plain file name, is refused.
+
+### Starters
+
+![The first person starter in play: steps up to a platform, a ramp, a low beam and a crate, seen from the player's eyes](../media/starter-first-person.png)
+
+A starter (`src/workshop/starter`, `src/workshop/kits`) is a small game that plays and ships as it is. Each is a game folder with a project, a scene, an action file for keyboard, mouse and pad, and a module of two files, `parts/parts.h` with the components and `rules/rules.cpp` with the systems. All of it belongs to the project, to change or delete.
+
+| Starter | `lathe new` name | Plays |
+| --- | --- | --- |
+| First person | `first_person` | Look with the mouse or right stick, walk, sprint, jump and crouch. The view turns before every drawn picture, not once a tick, and the eyes sink and rise with a crouch |
+| Third person | `third_person` | The same keys with the character in view. The body turns to where it walks, and the camera comes closer where a wall is behind it and moves back out when there is room |
+| 2D platformer | `platformer` | Run, sprint, crouch and jump. A jump rises higher the longer the key is held, and the camera follows |
+| 2D top-down | `top_down` | A player that moves in every direction |
+
+WASD, the arrow keys and the left stick move. Space or the pad's south button jumps, Left Control or east crouches, and Left Shift sprints. Speeds, crouch height, camera distance and tilt are fields of the scene's components, with their units, in the Inspector.
+
+![The third person starter in play, with the camera behind the character](../media/starter-third-person.png)
+
+![The 2D platformer starter in play](../media/starter-platformer.png)
+
+`lathe new games Kite first_person` makes one without the editor. With no starter named it makes the top-down one.
 
 ### The File menu
 
