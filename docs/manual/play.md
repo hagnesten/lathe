@@ -993,6 +993,12 @@ Near things soften over what is sharp behind them, and what is sharp never bleed
 
 That blur is worked out from one sharp picture, so what a near thing hides has to be guessed. With `lens_samples` it is not: each point of the lens sees round the near thing, and glass, mirrors, sprites and particles blur by their own distance. It takes as many times longer as there are samples, so it is for recording a film or a still, not for playing. Use 32 for a slight blur and 128 for a wide one, where fewer show as separate copies. `most` does not hold it back, and temporal smoothing gives way to four samples a pixel.
 
+The same view with the ordinary blur, then with `lens_samples` at 128:
+
+![Reeds close to the camera, blurred from one sharp picture](../media/reeds.png)
+
+![The same reeds averaged from 128 points of the lens, with what is behind them seen round their edges](../media/reeds-lens.png)
+
 ### Motion blur
 
 ![A red train passing a station platform: its windows are smeared along the way it goes while the bench and the column in front stay sharp](../media/motion-blur.png)
