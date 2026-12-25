@@ -209,6 +209,7 @@
 #include "tests/handsets_tests/handsets_tests.h"
 #include "tests/harvesting_tests/harvesting_tests.h"
 #include "tests/hazes_tests/hazes_tests.h"
+#include "tests/hdf_tests/hdf_tests.h"
 #include "tests/hdr_tests/hdr_tests.h"
 #include "tests/header_form_tests/header_form_tests.h"
 #include "tests/heads_tests/heads_tests.h"
@@ -842,6 +843,7 @@ void tests::areas_add ( suite& into ) {
 	handsets_tests ( into );
 	harvesting_tests ( into );
 	hazes_tests ( into );
+	hdf_tests ( into );
 	hdr_tests ( into );
 	header_form_tests ( into );
 	heads_tests ( into );

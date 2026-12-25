@@ -2440,6 +2440,9 @@
     <Filter Include="src\models\alembic\archive">
       <UniqueIdentifier>{7B09B330-7D6F-B641-B95C-775334922F66}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\alembic\older">
+      <UniqueIdentifier>{71F9A533-9B61-631B-DE43-635501CEF7A6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\alembic\patches">
       <UniqueIdentifier>{8A2F9BE7-6107-E974-E861-D5BCF0E5AFA5}</UniqueIdentifier>
     </Filter>
@@ -4963,6 +4966,9 @@
     <Filter Include="src\stock\formats\der">
       <UniqueIdentifier>{E6A90DFF-5502-9A8F-16C3-9D6FD91A47D2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\formats\hdf">
+      <UniqueIdentifier>{1A0494CD-3180-F108-4158-2FF99DA18D72}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\formats\ini">
       <UniqueIdentifier>{5CE6A209-7B9A-456D-4CAB-EFE514292258}</UniqueIdentifier>
     </Filter>
@@ -5748,6 +5754,9 @@
     </Filter>
     <Filter Include="src\tests\hazes_tests">
       <UniqueIdentifier>{C64609BD-D52C-56B4-1ADA-F692B73C2C1B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\hdf_tests">
+      <UniqueIdentifier>{04E2FEEC-92F4-C6FF-52AC-C366CB35E438}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\hdr_tests">
       <UniqueIdentifier>{1383B436-DE78-DB29-78E1-7FB89ABF70B6}</UniqueIdentifier>
@@ -10329,6 +10338,9 @@
     <ClCompile Include="src\models\alembic\archive\archive.cpp">
       <Filter>src\models\alembic\archive</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\alembic\older\older.cpp">
+      <Filter>src\models\alembic\older</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\alembic\patches\patches.cpp">
       <Filter>src\models\alembic\patches</Filter>
     </ClCompile>
@@ -12480,6 +12492,9 @@
     <ClCompile Include="src\stock\formats\der\der.cpp">
       <Filter>src\stock\formats\der</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\formats\hdf\hdf.cpp">
+      <Filter>src\stock\formats\hdf</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\formats\ini\ini.cpp">
       <Filter>src\stock\formats\ini</Filter>
     </ClCompile>
@@ -13241,6 +13256,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\hazes_tests\hazes_tests.cpp">
       <Filter>src\tests\hazes_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\hdf_tests\hdf_tests.cpp">
+      <Filter>src\tests\hdf_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp">
       <Filter>src\tests\hdr_tests</Filter>
@@ -17885,6 +17903,9 @@
     <ClInclude Include="src\models\alembic\archive\archive.h">
       <Filter>src\models\alembic\archive</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\alembic\older\older.h">
+      <Filter>src\models\alembic\older</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\alembic\patches\patches.h">
       <Filter>src\models\alembic\patches</Filter>
     </ClInclude>
@@ -20138,6 +20159,9 @@
     <ClInclude Include="src\stock\formats\der\der.h">
       <Filter>src\stock\formats\der</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\formats\hdf\hdf.h">
+      <Filter>src\stock\formats\hdf</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\formats\ini\ini.h">
       <Filter>src\stock\formats\ini</Filter>
     </ClInclude>
@@ -20905,6 +20929,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\hazes_tests\hazes_tests.h">
       <Filter>src\tests\hazes_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\hdf_tests\hdf_tests.h">
+      <Filter>src\tests\hdf_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\hdr_tests\hdr_tests.h">
       <Filter>src\tests\hdr_tests</Filter>

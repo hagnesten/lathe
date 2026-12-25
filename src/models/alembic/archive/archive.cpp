@@ -1,6 +1,8 @@
 #include "models/alembic/archive/archive.h"
+#include "models/alembic/older/older.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
+#include "stock/formats/hdf/hdf.h"
 #include "stock/math/half/half.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -16,8 +18,19 @@ bool models::archive_open ( const uint8_t* bytes, int64_t size, archive& out ) {
 	out.bytes = bytes;
 	out.size = size;
 
-	if ( size >= 4 && stock::bytes_equal ( bytes, "\x89HDF", 4 ) )
-		return archive_fail ( out, "it is an older Alembic file, kept as HDF5; write it again as Ogawa, which every program has done by itself since 2014" );
+	if ( stock::hdf_is ( bytes, size ) ) {
+
+		stock::list < uint8_t > laid;
+
+		if ( !older_read ( bytes, size, laid, out.why ) || !archive_open ( laid.data ( ), laid.count ( ), out ) )
+			return false;
+
+		out.kept = stock::move ( laid );
+		out.bytes = out.kept.data ( );
+
+		return true;
+
+	}
 
 	if ( size < ARCHIVE_HEAD || !stock::bytes_equal ( bytes, "Ogawa", 5 ) )
 		return archive_fail ( out, "it is no Alembic file" );

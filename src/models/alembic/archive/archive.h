@@ -86,6 +86,7 @@ namespace models {
 		const uint8_t* bytes = nullptr;
 		int64_t size = 0;
 		int64_t work = 0;
+		stock::list < uint8_t > kept;
 		stock::list < stock::text > notes;
 		stock::list < archive_timing > timings;
 		stock::list < archive_object > objects;

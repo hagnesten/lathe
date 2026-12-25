@@ -751,6 +751,7 @@ SOURCES = \
 	src/match/repeating/repeating.cpp \
 	src/match/voices/voices.cpp \
 	src/models/alembic/archive/archive.cpp \
+	src/models/alembic/older/older.cpp \
 	src/models/alembic/patches/patches.cpp \
 	src/models/alembic/reading/reading.cpp \
 	src/models/binding/binding.cpp \
@@ -1495,6 +1496,7 @@ SOURCES = \
 	src/stock/essentials/check/check.cpp \
 	src/stock/formats/csv/csv.cpp \
 	src/stock/formats/der/der.cpp \
+	src/stock/formats/hdf/hdf.cpp \
 	src/stock/formats/ini/ini.cpp \
 	src/stock/formats/json/json.cpp \
 	src/stock/formats/lines/lines.cpp \
@@ -1749,6 +1751,7 @@ SOURCES = \
 	src/tests/handsets_tests/handsets_tests.cpp \
 	src/tests/harvesting_tests/harvesting_tests.cpp \
 	src/tests/hazes_tests/hazes_tests.cpp \
+	src/tests/hdf_tests/hdf_tests.cpp \
 	src/tests/hdr_tests/hdr_tests.cpp \
 	src/tests/header_form_tests/header_form_tests.cpp \
 	src/tests/heads_tests/heads_tests.cpp \
@@ -3298,6 +3301,7 @@ HEADERS = \
 	src/match/repeating/repeating.h \
 	src/match/voices/voices.h \
 	src/models/alembic/archive/archive.h \
+	src/models/alembic/older/older.h \
 	src/models/alembic/patches/patches.h \
 	src/models/alembic/reading/reading.h \
 	src/models/binding/binding.h \
@@ -4062,6 +4066,7 @@ HEADERS = \
 	src/stock/essentials/integers/integers.h \
 	src/stock/formats/csv/csv.h \
 	src/stock/formats/der/der.h \
+	src/stock/formats/hdf/hdf.h \
 	src/stock/formats/ini/ini.h \
 	src/stock/formats/json/json.h \
 	src/stock/formats/lines/lines.h \
@@ -4318,6 +4323,7 @@ HEADERS = \
 	src/tests/handsets_tests/handsets_tests.h \
 	src/tests/harvesting_tests/harvesting_tests.h \
 	src/tests/hazes_tests/hazes_tests.h \
+	src/tests/hdf_tests/hdf_tests.h \
 	src/tests/hdr_tests/hdr_tests.h \
 	src/tests/header_form_tests/header_form_tests.h \
 	src/tests/heads_tests/heads_tests.h \

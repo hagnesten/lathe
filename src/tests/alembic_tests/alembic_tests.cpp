@@ -344,11 +344,15 @@ void tests::alembic_says_why_not ( check& report ) {
 	stock::text why;
 	const char* older = "\x89HDF\r\n\x1A\n        ";
 
-	report.expect ( !models::alembic_read ( reinterpret_cast < const uint8_t* > ( older ), 16, shape, why ) && why.find ( "HDF5" ) > 0, why.get ( ) );
-	report.expect ( !models::alembic_read ( reinterpret_cast < const uint8_t* > ( older ), 0, shape, why ) && why == "it is no Alembic file", why.get ( ) );
+	bool read = models::alembic_read ( reinterpret_cast < const uint8_t* > ( older ), 16, shape, why );
+
+	report.expect ( !read && why == "it is of a newer HDF5 version than Lathe reads", why.get ( ) );
+	read = models::alembic_read ( reinterpret_cast < const uint8_t* > ( older ), 0, shape, why );
+	report.expect ( !read && why == "it is no Alembic file", why.get ( ) );
 	abc_flag ( file, 2, false );
 	file.bytes [ 5 ] = 0;
-	report.expect ( !models::alembic_read ( file.bytes.data ( ), file.bytes.count ( ), shape, why ) && why.find ( "never finished" ) > 0, why.get ( ) );
+	read = models::alembic_read ( file.bytes.data ( ), file.bytes.count ( ), shape, why );
+	report.expect ( !read && why.find ( "never finished" ) > 0, why.get ( ) );
 
 }
 

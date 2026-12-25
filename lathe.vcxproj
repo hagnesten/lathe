@@ -2186,6 +2186,9 @@
     <ClCompile Include="src\models\alembic\archive\archive.cpp">
       <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\models\alembic\older\older.cpp">
+      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\models\alembic\patches\patches.cpp">
       <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
     </ClCompile>
@@ -4337,6 +4340,9 @@
     <ClCompile Include="src\stock\formats\der\der.cpp">
       <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\stock\formats\hdf\hdf.cpp">
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\stock\formats\ini\ini.cpp">
       <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
     </ClCompile>
@@ -5097,6 +5103,9 @@
       <lathe_part>src/tests/hailing_tests/hailing_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hazes_tests\hazes_tests.cpp">
+      <lathe_part>src/tests/hailing_tests/hailing_tests.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\tests\hdf_tests\hdf_tests.cpp">
       <lathe_part>src/tests/hailing_tests/hailing_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp">
@@ -8204,6 +8213,7 @@
     <ClInclude Include="src\match\repeating\repeating.h" />
     <ClInclude Include="src\match\voices\voices.h" />
     <ClInclude Include="src\models\alembic\archive\archive.h" />
+    <ClInclude Include="src\models\alembic\older\older.h" />
     <ClInclude Include="src\models\alembic\patches\patches.h" />
     <ClInclude Include="src\models\alembic\reading\reading.h" />
     <ClInclude Include="src\models\binding\binding.h" />
@@ -8955,6 +8965,7 @@
     <ClInclude Include="src\stock\essentials\integers\integers.h" />
     <ClInclude Include="src\stock\formats\csv\csv.h" />
     <ClInclude Include="src\stock\formats\der\der.h" />
+    <ClInclude Include="src\stock\formats\hdf\hdf.h" />
     <ClInclude Include="src\stock\formats\ini\ini.h" />
     <ClInclude Include="src\stock\formats\json\json.h" />
     <ClInclude Include="src\stock\formats\lines\lines.h" />
@@ -9211,6 +9222,7 @@
     <ClInclude Include="src\tests\handsets_tests\handsets_tests.h" />
     <ClInclude Include="src\tests\harvesting_tests\harvesting_tests.h" />
     <ClInclude Include="src\tests\hazes_tests\hazes_tests.h" />
+    <ClInclude Include="src\tests\hdf_tests\hdf_tests.h" />
     <ClInclude Include="src\tests\hdr_tests\hdr_tests.h" />
     <ClInclude Include="src\tests\header_form_tests\header_form_tests.h" />
     <ClInclude Include="src\tests\heads_tests\heads_tests.h" />
