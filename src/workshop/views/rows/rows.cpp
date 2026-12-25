@@ -76,13 +76,20 @@ void workshop::views_rows_bar ( shell& made, int32_t bar, const world::type_reco
 		sheet.sought = ui.nodes [ find ].focused ? ui.editing : sheet.find;
 		gui::field_hint ( ui, find, "Search" );
 		gui::with_icon ( ui, find, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
-		gui::size ( ui, find, narrow ? ROWS_FIND_NARROW : ROWS_FIND_WIDTH, made.look.control_height );
-		ui.nodes [ find ].grow = 0.0f;
+		gui::size ( ui, find, narrow ? 0.0f : ROWS_FIND_WIDTH, made.look.control_height );
+		ui.nodes [ find ].grow = narrow ? 1.0f : 0.0f;
 
-		if ( !narrow )
-			said.number ( sheet.file.rows.count ( ) ).add ( sheet.file.rows.count ( ) == 1 ? " row" : " rows" );
+		if ( narrow ) {
 
-		if ( type && !narrow )
+			gui::end ( ui );
+
+			return;
+
+		}
+
+		said.number ( sheet.file.rows.count ( ) ).add ( sheet.file.rows.count ( ) == 1 ? " row" : " rows" );
+
+		if ( type )
 			said.add ( " of " ).add ( type->name );
 
 	}

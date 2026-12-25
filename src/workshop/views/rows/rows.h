@@ -10,7 +10,6 @@
 #define ROWS_CELL_MOST 260.0f
 #define ROWS_KEY_WIDTH 168.0f
 #define ROWS_FIND_WIDTH 200.0f
-#define ROWS_FIND_NARROW 104.0f
 #define ROWS_BAR_WIDE 560.0f
 #define ROWS_AHEAD 4
 #define ROWS_NEW "new"
