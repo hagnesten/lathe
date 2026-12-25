@@ -3,6 +3,7 @@
 #include "code/build/driver/driver.h"
 #include "gui/languages/phrases/phrases.h"
 #include "gui/widgets/button/button.h"
+#include "gui/widgets/floating/floating.h"
 #include "gui/widgets/label/label.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -81,6 +82,8 @@ void tests::phrases_change_words_and_not_ids ( check& report ) {
 		report.expect ( ui.nodes.back ( ).words == "42 %", "numbers stay" );
 		gui::label_name ( ui, "Save" );
 		report.expect ( ui.nodes.back ( ).words == "Save", "a name someone gave stays as it is" );
+		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Save" ), 300.0f ).get ( ) );
+		report.expect ( ui.nodes.back ( ).words == ( i == 1 ? "Speichern" : "Save" ), "a note that wraps is translated before it is cut into lines" );
 		gui::nodes_end ( ui );
 
 	}

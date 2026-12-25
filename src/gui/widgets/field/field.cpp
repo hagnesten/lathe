@@ -1,4 +1,5 @@
 #include "gui/widgets/field/field.h"
+#include "gui/languages/phrases/phrases.h"
 #include "gui/widgets/icon/icon.h"
 #include "stock/characters/joining/joining.h"
 #include "stock/strings/writer/writer.h"
@@ -230,7 +231,7 @@ int32_t gui::field_place ( const context& ui, const node& one, const stock::text
 void gui::field_hint ( context& ui, int32_t at, const char* words ) {
 
 	if ( at >= 0 && at < ui.nodes.count ( ) && ui.nodes [ at ].kind == node_kind::FIELD )
-		ui.nodes [ at ].hint = stock::text ( words ? words : "" );
+		ui.nodes [ at ].hint = stock::text ( words ? phrases_say ( ui.phrases, words ) : "" );
 
 }
 

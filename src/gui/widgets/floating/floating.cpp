@@ -134,7 +134,7 @@ void gui::floating_tip ( context& ui ) {
 
 	float pad = ui.look ? ui.look->space_small : 4.0f;
 	float size = ui.look ? ui.look->text : 16.0f;
-	stock::text lines = floating_wrap ( ui, ui.tip_words, FLOATING_TIP_WIDTH );
+	stock::text lines = label_lines ( ui, ui.tip_words, FLOATING_TIP_WIDTH - 0.5f );
 	float width = 0.0f;
 	float tall = 0.0f;
 
@@ -159,6 +159,6 @@ void gui::floating_tip ( context& ui ) {
 
 stock::text gui::floating_wrap ( const context& ui, const stock::text& words, float most ) {
 
-	return label_lines ( ui, words, most - 0.5f );
+	return label_lines ( ui, stock::text ( phrases_say ( ui.phrases, words.get ( ) ) ), most - 0.5f );
 
 }

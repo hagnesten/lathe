@@ -130,8 +130,10 @@ const char* gui::phrases_say ( phrase_book* book, const char* words ) {
 	if ( found != STRINGS_NONE && !book->table.strings [ found ].forms [ 0 ].empty ( ) )
 		return book->table.strings [ found ].forms [ 0 ].get ( );
 
-	if ( book->gathering && book->lacking.count ( ) < PHRASES_LACKING_MOST && book->lacking.find ( stock::text ( words ) ) < 0 )
-		book->lacking.push ( stock::text ( words ) );
+	stock::text whole ( words );
+
+	if ( book->gathering && whole.find ( "\n" ) < 0 && book->lacking.count ( ) < PHRASES_LACKING_MOST && book->lacking.find ( whole ) < 0 )
+		book->lacking.push ( whole );
 
 	return words;
 

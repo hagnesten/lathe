@@ -82,7 +82,7 @@ void workshop::views_assistant_lines ( shell& made ) {
 
 		gui::row ( ui, stock::writer ( ).add ( "assistant line " ).number ( of.added - of.lines.count ( ) + i ).take ( ).get ( ), made.look.space );
 		gui::size ( ui, gui::label ( ui, names [ voice ], gui::tone::TEXT_DIM ), ASSISTANT_LABEL_WIDTH, 0.0f );
-		gui::label ( ui, gui::floating_wrap ( ui, one.words, most ).get ( ), tones [ voice ] );
+		gui::label_name ( ui, gui::label_lines ( ui, one.words, most - 0.5f ).get ( ), tones [ voice ] );
 		gui::end ( ui );
 
 	}
