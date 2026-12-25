@@ -5850,7 +5850,7 @@
       <lathe_part>src/tests/split_class_tests/split_class_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stilling_tests\stilling_tests.cpp">
-      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+      <lathe_part>src/tests/split_class_tests/split_class_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stills_tests\stills_tests.cpp">
       <lathe_part>src/tests/split_class_tests/split_class_tests.cpp</lathe_part>
@@ -6669,7 +6669,7 @@
       <lathe_part>src/workshop/shooting/shooting.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\spanning\spanning.cpp">
-      <lathe_part>src/workshop/sketching/sketching.cpp</lathe_part>
+      <lathe_part>src/workshop/shooting/shooting.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\splitting\splitting.cpp">
       <lathe_part>src/workshop/shooting/shooting.cpp</lathe_part>
