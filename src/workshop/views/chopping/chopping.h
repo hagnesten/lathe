@@ -13,6 +13,7 @@
 #define CHOPPING_CUTS 260.0f
 #define CHOPPING_FIELDS 340.0f
 #define CHOPPING_NARROW 900.0f
+#define CHOPPING_TIGHT 760.0f
 #define CHOPPING_CUTS_NARROW 170.0f
 #define CHOPPING_FIELDS_NARROW 230.0f
 #define CHOPPING_APART_NARROW 80.0f
@@ -28,11 +29,13 @@ namespace workshop {
 
 	void views_chopping ( shell& made );
 
-	void views_chopping_bar ( shell& made, const chopping_edit& edit, bool narrow, stock::text& wanted );
+	void views_chopping_bar ( shell& made, const chopping_edit& edit, bool narrow, bool tight, stock::text& wanted );
+
+	void views_chopping_sides ( shell& made, const stock::text& count );
 
 	void views_chopping_cuts ( shell& made, const chopping_edit& edit, bool narrow, stock::text& wanted );
 
-	void views_chopping_fields ( shell& made, const chopping_edit& edit, bool narrow, stock::text& wanted );
+	void views_chopping_fields ( shell& made, const chopping_edit& edit, bool narrow, bool tight, stock::text& wanted );
 
 	bool views_chopping_numbers ( shell& made, physics::cut_step& step, bool narrow, bool& trying );
 

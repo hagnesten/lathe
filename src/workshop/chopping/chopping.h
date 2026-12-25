@@ -25,6 +25,7 @@ namespace workshop {
 		float apart = 0.0f;
 		bool revealing = false;
 		bool barred = false;
+		bool listing = false;
 		bool knife = false;
 		bool slicing = false;
 		float from_x = 0.0f;

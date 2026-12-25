@@ -391,7 +391,7 @@ void game::shatter ( lathe::events < lathe::break_3d > breaks, lathe::sounds out
 
 ![The Cuts view: a wall cut into bricks, drawn apart, with one brick picked and cut into shards](../media/cuts.png)
 
-A brick wall breaks into bricks, a plank into splinters. Window, Cuts (`cuts_show`) opens a view where the selected breakable thing is cut into the pieces it will break into. While the view is open the scene view shows the pieces, and Apart draws them away from each other.
+A brick wall breaks into bricks, a plank into splinters. Window, Cuts (`cuts_show`) opens a view where the selected breakable thing is cut into the pieces it will break into. While the view is open the scene view shows the pieces, and Apart draws them away from each other. In a narrow view the cuts and the list of pieces take turns; the two buttons at the left of the bar switch between them.
 
 Choose how to cut, set the numbers and press Cut. It cuts the picked piece, or every piece when none is picked. Click a piece in the scene or in the list to pick it, and again to let it go.
 

@@ -37,6 +37,7 @@ void workshop::views_chopping ( shell& made ) {
 	const world::world* in = shell_world ( made );
 	const gui::node* last = gui::nodes_before ( ui, ui.nodes [ ui.open.back ( ) ].id );
 	bool narrow = last && last->width < CHOPPING_NARROW;
+	bool tight = last && last->width < CHOPPING_TIGHT;
 	int32_t box = gui::panel ( ui, "cuts", gui::tone::PANEL, made.look.space_small, made.look.space );
 	chopping_edit edit;
 	stock::text wanted;
@@ -84,14 +85,22 @@ void workshop::views_chopping ( shell& made ) {
 	if ( sheet.step >= edit.steps.count ( ) )
 		sheet.step = -1;
 
-	views_chopping_bar ( made, edit, narrow, wanted );
+	views_chopping_bar ( made, edit, narrow, tight, wanted );
 
 	int32_t columns = gui::row ( ui, "cuts columns", made.look.space );
 
 	gui::grow ( ui, columns, 1.0f );
-	views_chopping_cuts ( made, edit, narrow, wanted );
-	views_chopping_fields ( made, edit, narrow, wanted );
-	views_chopping_pieces ( made, edit );
+
+	if ( !tight || !sheet.listing ) {
+
+		views_chopping_cuts ( made, edit, narrow, wanted );
+		views_chopping_fields ( made, edit, narrow, tight, wanted );
+
+	}
+
+	if ( !tight || sheet.listing )
+		views_chopping_pieces ( made, edit );
+
 	gui::end ( ui );
 	gui::end ( ui );
 
@@ -100,7 +109,26 @@ void workshop::views_chopping ( shell& made ) {
 
 }
 
-void workshop::views_chopping_bar ( shell& made, const chopping_edit& edit, bool narrow, stock::text& wanted ) {
+void workshop::views_chopping_sides ( shell& made, const stock::text& count ) {
+
+	gui::context& ui = made.ui;
+	chopping_sheet& sheet = made.chopping;
+	int32_t cuts = ui.nodes.count ( );
+
+	if ( gui::selectable ( ui, "Cuts", !sheet.listing ) )
+		sheet.listing = false;
+
+	int32_t pieces = ui.nodes.count ( );
+
+	if ( gui::selectable ( ui, count.get ( ), sheet.listing ) )
+		sheet.listing = true;
+
+	gui::tip ( ui, cuts, "Show the cuts and their numbers" );
+	gui::tip ( ui, pieces, "Show the list of pieces" );
+
+}
+
+void workshop::views_chopping_bar ( shell& made, const chopping_edit& edit, bool narrow, bool tight, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	chopping_sheet& sheet = made.chopping;
@@ -110,11 +138,17 @@ void workshop::views_chopping_bar ( shell& made, const chopping_edit& edit, bool
 
 	gui::align ( ui, bar, gui::node_align::CENTER );
 
-	int32_t told = gui::label ( ui, stock::writer ( ).number ( pieces ).add ( pieces == 1 ? " piece" : " pieces" ).add ( edit.steps.empty ( ) ? " by seed" : "" ).get ( ), gui::tone::TEXT_DIM );
+	stock::text count = stock::writer ( ).number ( pieces ).add ( pieces == 1 ? " piece" : " pieces" ).add ( edit.steps.empty ( ) && !tight ? " by seed" : "" ).take ( );
 
-	gui::keep_start ( ui, told );
+	if ( tight )
+		views_chopping_sides ( made, count );
+	else
+		gui::keep_start ( ui, gui::label ( ui, count.get ( ), gui::tone::TEXT_DIM ) );
+
 	gui::space ( ui, "cuts space", 1.0f );
-	gui::label ( ui, "Apart", gui::tone::TEXT_DIM );
+
+	if ( !tight )
+		gui::label ( ui, "Apart", gui::tone::TEXT_DIM );
 
 	int32_t slider = ui.nodes.count ( );
 
@@ -123,6 +157,8 @@ void workshop::views_chopping_bar ( shell& made, const chopping_edit& edit, bool
 
 	if ( narrow )
 		gui::size ( ui, slider, CHOPPING_APART_NARROW, 0.0f );
+
+	gui::tip ( ui, slider, "Draw the pieces apart in the scene" );
 
 	int32_t knife = ui.nodes.count ( );
 
@@ -133,8 +169,29 @@ void workshop::views_chopping_bar ( shell& made, const chopping_edit& edit, bool
 	ui.nodes [ knife ].want_height = made.look.control_height;
 	gui::tip ( ui, knife, "Drag a line over the thing in the scene to cut through it, or through the picked piece" );
 
-	if ( !edit.steps.empty ( ) && gui::button ( ui, "Remove all" ) )
-		wanted = stock::writer ( ).add ( "cuts_clear id=@" ).natural ( edit.id ).take ( );
+	if ( tight ) {
+
+		gui::with_icon ( ui, knife, gui::glyph::CURVE );
+		gui::icon_only ( ui, knife );
+
+	}
+
+	if ( !edit.steps.empty ( ) ) {
+
+		int32_t away = ui.nodes.count ( );
+
+		if ( gui::button ( ui, "Remove all" ) )
+			wanted = stock::writer ( ).add ( "cuts_clear id=@" ).natural ( edit.id ).take ( );
+
+		if ( tight ) {
+
+			gui::with_icon ( ui, away, gui::glyph::REMOVE );
+			gui::icon_only ( ui, away );
+			gui::tip ( ui, away, "Remove all cuts" );
+
+		}
+
+	}
 
 	gui::end ( ui );
 
@@ -179,7 +236,7 @@ void workshop::views_chopping_cuts ( shell& made, const chopping_edit& edit, boo
 
 	for ( int32_t s = -1; s < edit.steps.count ( ); s++ ) {
 
-		int32_t row = gui::row ( ui, "cuts row", made.look.space_small, made.look.space_small, s + 1 );
+		int32_t row = gui::row ( ui, "cuts row", made.look.space_small, 0.0f, s + 1 );
 		bool over = ui.nodes [ row ].hovered;
 
 		if ( gui::nodes_press ( ui, row ) ) {
@@ -190,6 +247,7 @@ void workshop::views_chopping_cuts ( shell& made, const chopping_edit& edit, boo
 		}
 
 		gui::align ( ui, row, gui::node_align::CENTER );
+		ui.nodes [ row ].inset = made.look.space_small;
 		ui.nodes [ row ].radius = made.look.radius;
 		ui.nodes [ row ].fill = sheet.step == s ? gui::tone::ACCENT_SOFT : over ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 		ui.nodes [ row ].want_height = made.look.control_height;
@@ -211,6 +269,8 @@ void workshop::views_chopping_cuts ( shell& made, const chopping_edit& edit, boo
 			gui::with_icon ( ui, away, gui::glyph::CLOSE );
 			gui::icon_only ( ui, away );
 			ui.nodes [ away ].flat = true;
+			ui.nodes [ away ].want_width = made.look.control_height;
+			ui.nodes [ away ].want_height = made.look.control_height;
 
 		}
 
@@ -298,7 +358,7 @@ bool workshop::views_chopping_numbers ( shell& made, physics::cut_step& step, bo
 
 }
 
-void workshop::views_chopping_fields ( shell& made, const chopping_edit& edit, bool narrow, stock::text& wanted ) {
+void workshop::views_chopping_fields ( shell& made, const chopping_edit& edit, bool narrow, bool tight, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	chopping_sheet& sheet = made.chopping;
@@ -307,8 +367,8 @@ void workshop::views_chopping_fields ( shell& made, const chopping_edit& edit, b
 	physics::cut_step step = fresh ? sheet.draft : sheet.trying ? sheet.tried : edit.steps [ sheet.step ];
 	int32_t side = gui::scroller ( ui, "cuts fields", made.look.space_small, made.look.space_small );
 
-	gui::grow ( ui, side, 0.0f );
-	gui::size ( ui, side, narrow ? CHOPPING_FIELDS_NARROW : CHOPPING_FIELDS, 0.0f );
+	gui::grow ( ui, side, tight ? 1.0f : 0.0f );
+	gui::size ( ui, side, tight ? 0.0f : narrow ? CHOPPING_FIELDS_NARROW : CHOPPING_FIELDS, 0.0f );
 
 	if ( fresh ) {
 
@@ -323,8 +383,17 @@ void workshop::views_chopping_fields ( shell& made, const chopping_edit& edit, b
 		gui::align ( ui, row, gui::node_align::CENTER );
 		gui::size ( ui, gui::label ( ui, "Cut into", gui::tone::TEXT_DIM ), DOLL_LABEL, 0.0f );
 
+		int32_t way = ui.nodes.count ( );
+
 		if ( gui::choice ( ui, "cut way", ways [ picked ].get ( ), ways, picked ) )
 			step.way = static_cast < physics::cut_way > ( picked );
+
+		if ( tight ) {
+
+			gui::size ( ui, way, 0.0f, 0.0f );
+			gui::grow ( ui, way, 1.0f );
+
+		}
 
 		gui::end ( ui );
 

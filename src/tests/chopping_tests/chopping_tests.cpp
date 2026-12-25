@@ -1,5 +1,7 @@
 #include "tests/chopping_tests/chopping_tests.h"
 #include "tests/breaking_tests/breaking_tests.h"
+#include "tests/shell_tests/shell_tests.h"
+#include "tests/shell_tools/shell_tools.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "play/breaking/breaking.h"
 #include "play/forming/forming.h"
@@ -206,11 +208,40 @@ void tests::chopping_is_picked_and_sliced_in_the_scene ( check& report ) {
 
 }
 
+void tests::chopping_lists_pieces_in_a_narrow_window ( check& report ) {
+
+	chopping_bench made;
+	workshop::shell shell;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	stock::writer said;
+
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( shell, &made.bench.doc, made.registry, made.at, &font, true );
+	shell.selected = made.wall;
+	made.act ( "cut_add", "way=slabs count=2 along=\"1 0 0\"" );
+	report.expect ( workshop::actions_command ( made.registry, made.at, "cuts_show" ).fine, "the Cuts view opens" );
+
+	int32_t notes = shell_audit_notes ( shell, 1100.0f, 720.0f, said );
+
+	report.same ( notes, 0, said.get ( ) );
+	report.expect ( shell_node ( shell, gui::node_kind::TEXT, "New cut" ) && !shell_node ( shell, gui::node_kind::TEXT, "Touches" ), "a narrow view begins with the cuts" );
+	shell_click ( shell, gui::node_kind::SELECTABLE, "2 pieces" );
+	said = stock::writer ( );
+	notes = shell_audit_notes ( shell, 1100.0f, 720.0f, said );
+	report.same ( notes, 0, said.get ( ) );
+	report.expect ( shell_node ( shell, gui::node_kind::TEXT, "Touches" ) && !shell_node ( shell, gui::node_kind::TEXT, "New cut" ), "the count of pieces opens their list instead" );
+	shell_audit_notes ( shell, 1920.0f, 1080.0f, said );
+	report.expect ( shell_node ( shell, gui::node_kind::TEXT, "Touches" ) && shell_node ( shell, gui::node_kind::TEXT, "New cut" ), "a wide one shows both" );
+
+}
+
 void tests::chopping_tests ( suite& into ) {
 
 	into.add ( "chopping_is_done_by_actions", chopping_is_done_by_actions );
 	into.add ( "chopping_refuses_what_cuts_nothing", chopping_refuses_what_cuts_nothing );
 	into.add ( "chopping_things_break_as_they_were_cut", chopping_things_break_as_they_were_cut );
 	into.add ( "chopping_is_picked_and_sliced_in_the_scene", chopping_is_picked_and_sliced_in_the_scene );
+	into.add ( "chopping_lists_pieces_in_a_narrow_window", chopping_lists_pieces_in_a_narrow_window );
 
 }

@@ -37,6 +37,8 @@ namespace tests {
 
 	void chopping_is_picked_and_sliced_in_the_scene ( check& report );
 
+	void chopping_lists_pieces_in_a_narrow_window ( check& report );
+
 	void chopping_tests ( suite& into );
 
 }
