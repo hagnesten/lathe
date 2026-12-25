@@ -1431,7 +1431,10 @@ bool program::editing_fill ( graphics::canvas& paint, gpu::commands list, void* 
 
 	editing_picture& picture = *static_cast < editing_picture* > ( given );
 
-	editing_paint ( *picture.made, paint );
+	if ( picture.area )
+		outposts_paint ( *picture.made, *picture.area, paint );
+	else
+		editing_paint ( *picture.made, paint );
 
 	return true;
 
@@ -1786,6 +1789,19 @@ bool program::editing_grab ( workshop::shell& made, gpu::device on, int32_t widt
 
 	os::console_write ( said.get ( ), said.size ( ) );
 
+	for ( int32_t i = 0; i < made.windows.count ( ) && fine; i++ ) {
+
+		const workshop::shell_window& one = made.windows [ i ];
+		float scale = workshop::shell_scale ( made );
+		int32_t across = static_cast < int32_t > ( stock::round ( one.width * scale ) );
+		int32_t down = static_cast < int32_t > ( stock::round ( one.height * scale ) );
+		stock::text beside = stock::path_join ( stock::path_parent ( path ), stock::writer ( ).add ( stock::path_stem ( path ) ).add ( "-window-" ).natural ( one.key ).letter ( '.' ).add ( stock::path_extension ( path ) ).take ( ) );
+
+		picture.area = &one;
+		fine = graphics::offscreen_draw ( on, across, down, clear, editing_fill, &picture, pixels, why ) && capture_save ( beside.get ( ), across, down, pixels );
+
+	}
+
 	return fine;
 
 }
@@ -1947,6 +1963,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	made.dpi = shown ? shown->scale : 1.0f;
 
 	outposts posts;
+	uint32_t feed_key = 0;
 
 	if ( feed_path && !feeding_read ( stock::text ( feed_path ), feed, why ) ) {
 
@@ -1968,8 +1985,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		workshop::shell_profile_frame ( made, counted_draws, counted_triangles, counted_frame );
 
 		for ( const feed_step& step : feed )
-			if ( step.frame == drawn && step.kind != FEEDING_GRAB )
-				feeding_push ( shown, step, feed_x, feed_y );
+			if ( step.frame == drawn && step.kind == FEEDING_WINDOW )
+				feed_key = static_cast < uint32_t > ( step.x );
+			else if ( step.frame == drawn && step.kind != FEEDING_GRAB )
+				feeding_push ( outposts_keyed ( posts, feed_key, shown ), step, feed_x, feed_y );
 
 		bool pumping = tools::marks_on ( );
 

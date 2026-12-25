@@ -25,7 +25,7 @@ void tests::feeding_reads_steps_and_refuses_mistakes ( check& report ) {
 
 	stock::text good = stock::path_join ( root, "good.lines" );
 	stock::text bad = stock::path_join ( root, "bad.lines" );
-	const char* written = "lathe feed 1\nat 3 click 120 40\nat 5 type \"Spark run\"\nat 6 key Ctrl+S\nat 7 wheel 10 20 -2\nat 8 press 5 6 right\nat 9 grab \"out.png\"\nat 9 probe\nat 10 turn -30 4\n";
+	const char* written = "lathe feed 1\nat 3 click 120 40\nat 5 type \"Spark run\"\nat 6 key Ctrl+S\nat 7 wheel 10 20 -2\nat 8 press 5 6 right\nat 9 grab \"out.png\"\nat 9 probe\nat 10 turn -30 4\nat 11 window 2\n";
 	const char* broken = "lathe feed 1\nat 3 jump 1 2\n";
 
 	os::file_replace ( good, written, stock::length ( written ) );
@@ -33,9 +33,9 @@ void tests::feeding_reads_steps_and_refuses_mistakes ( check& report ) {
 
 	bool read = program::feeding_read ( good, steps, why );
 
-	report.expect ( read && steps.count ( ) == 8, why.empty ( ) ? "a feed is read one step a line" : why.get ( ) );
+	report.expect ( read && steps.count ( ) == 9, why.empty ( ) ? "a feed is read one step a line" : why.get ( ) );
 
-	if ( read && steps.count ( ) == 8 ) {
+	if ( read && steps.count ( ) == 9 ) {
 
 		report.expect ( steps [ 0 ].frame == 3 && steps [ 0 ].kind == FEEDING_CLICK && steps [ 0 ].x == 120 && steps [ 0 ].y == 40, "with its frame, what it does and where" );
 		report.expect ( steps [ 1 ].kind == FEEDING_TYPE && steps [ 1 ].words == "Spark run", "quoted words keep their spaces" );
@@ -43,6 +43,7 @@ void tests::feeding_reads_steps_and_refuses_mistakes ( check& report ) {
 		report.expect ( steps [ 3 ].kind == FEEDING_WHEEL && steps [ 3 ].amount == -2.0f && steps [ 4 ].button == os::mouse_button::RIGHT, "wheels turn and buttons can be the right one" );
 		report.expect ( steps [ 5 ].kind == FEEDING_GRAB && steps [ 6 ].kind == FEEDING_PROBE, "grabs and probes look at the window" );
 		report.expect ( steps [ 7 ].kind == FEEDING_TURN && steps [ 7 ].x == -30 && steps [ 7 ].y == 4, "and turns move the mouse by so much" );
+		report.expect ( steps [ 8 ].kind == FEEDING_WINDOW && steps [ 8 ].x == 2, "a window step names the window that takes the ones after it" );
 
 	}
 

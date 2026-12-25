@@ -117,7 +117,7 @@ void program::feeding_split ( const char* letters, int32_t size, stock::list < s
 bool program::feeding_line ( const stock::list < stock::text >& words, feed_step& out, stock::text& why ) {
 
 	int64_t number = 0;
-	const char* kinds [ FEEDING_KINDS ] = { "move", "press", "release", "click", "type", "key", "wheel", "grab", "probe", "hold", "let", "turn" };
+	const char* kinds [ FEEDING_KINDS ] = { "move", "press", "release", "click", "type", "key", "wheel", "grab", "probe", "hold", "let", "turn", "window" };
 
 	if ( words.count ( ) < 3 || !( words [ 0 ] == "at" ) || !feeding_number ( words [ 1 ], number ) || number < 0 ) {
 
@@ -136,7 +136,7 @@ bool program::feeding_line ( const stock::list < stock::text >& words, feed_step
 
 	if ( out.kind < 0 ) {
 
-		why = stock::text ( "the step is move, press, release, click, type, key, hold, let, wheel, turn, grab or probe" );
+		why = stock::text ( "the step is move, press, release, click, type, key, hold, let, wheel, turn, window, grab or probe" );
 
 		return false;
 
@@ -144,6 +144,22 @@ bool program::feeding_line ( const stock::list < stock::text >& words, feed_step
 
 	if ( out.kind == FEEDING_PROBE )
 		return true;
+
+	if ( out.kind == FEEDING_WINDOW ) {
+
+		if ( words.count ( ) != 4 || !feeding_number ( words [ 3 ], number ) || number < 0 || number > FEEDING_WINDOWS_MOST ) {
+
+			why = stock::text ( "window takes the number of a view's own window, or 0 for the main one" );
+
+			return false;
+
+		}
+
+		out.x = static_cast < int32_t > ( number );
+
+		return true;
+
+	}
 
 	if ( out.kind == FEEDING_TYPE || out.kind == FEEDING_GRAB ) {
 

@@ -46,6 +46,8 @@ namespace program {
 
 	outpost* outposts_of ( const outposts& kept, const os::window* shown );
 
+	os::window* outposts_keyed ( const outposts& kept, uint32_t key, os::window* main );
+
 	os::window* outposts_focused ( const outposts& kept, os::window* main );
 
 	os::window* outposts_showing ( const outposts& kept, const workshop::shell& made, int32_t view, os::window* main );

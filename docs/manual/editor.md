@@ -386,9 +386,9 @@ The views (`src/workshop/docking`) are arranged as a tree: each split holds two 
 | Do | Does |
 | --- | --- |
 | Click a tab | Shows its view. The shown tab of the group last clicked carries the accent along its top |
-| Drag a tab | Takes its view out of its group; while it is dragged the view's name follows the pointer and the place it would go is marked in a see-through accent. Over another group's tabs or middle it joins them as a tab; near one of its four edges it splits that group, the view taking that side at 320 pixels. A group left empty goes away with its split. Letting go runs `view_move`, so the console shows it |
+| Drag a tab | Takes its view out of its group; while it is dragged the view's name follows the pointer and the place it would go is marked in a see-through accent. Over another group's tabs or middle it joins them as a tab; near one of its four edges it splits that group, the view taking that side at 320 pixels. A group left empty goes away with its split. Letting go runs `view_move`, so the console shows it. Let go outside every Lathe window, it opens in [a window of its own](#windows-of-their-own) there |
 | Click the cross on the shown tab, or middle click any tab | Closes its view |
-| Right click a tab | A menu that closes it, closes the group's other tabs, or opens a view beside it |
+| Right click a tab | A menu that closes it, closes the group's other tabs, opens it in a window of its own or docks that window again, or opens a view beside it |
 | Click the plus after the tabs | Lists every view with its icon, the open ones marked. Picking one shows it, in this group when it was closed. The Window menu lists them too |
 | Drag the gap between two groups | Sizes them, with the pointer shown as a resize arrow over the gap |
 
@@ -399,6 +399,8 @@ Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the 
 | `view_show view=console` | Picks a view's tab, or opens a closed view as a tab beside the scene view; the Error List, Output, References, History, Animation, Table, Profiler, Network, Physics and Soft Steps open beside the Console instead. The views are `hierarchy`, `scene`, `game`, `code`, `console`, `inspector`, `ship`, `content`, `shortcuts`, `errors`, `output`, `references`, `changes`, `history`, `settings`, `animation` ([animation.md](animation.md#the-animation-view)), `table` ([below](#the-table-view)), `profiler` ([profiler.md](profiler.md)), `layers`, `states`, `interface`, the game's interface at any screen size ([interface.md](interface.md#the-interface-view)), `mixer` ([sound.md](sound.md#the-mixer-view)), `network` ([networking.md](networking.md#reading-a-shot)), `tone` ([sound.md](sound.md#the-tone-view)), `wave` ([sound.md](sound.md#the-wave-view)), `physics` ([physics.md](physics.md#the-physics-view)), `steps`, the Soft Steps view ([physics.md](physics.md#parts-of-cloth-and-soft-bodies)), `machine`, the State Machine view ([animation.md](animation.md#the-state-machine-view)), `rig`, the Rig view ([animation.md](animation.md#the-rig-view)), `rove`, the Rove view ([animation.md](animation.md#the-rove-view)), and `material` ([materials.md](materials.md#the-material-view)) |
 | `view_close view=inspector` | Closes a view. The last open view stays open |
 | `view_move view=game to=scene side=right` | Docks a view into the group holding another: `side=middle` (the default) as a tab, `left`, `right`, `top` or `bottom` beside it |
+| `view_detach view=game x=1920 y=0 width=1280 height=720` | Opens a view in a window of its own, at a place on the desktop in pixels |
+| `view_attach view=game` | Puts every view of the window holding this one back into the main window |
 | `workspace_use name=Code` | Arranges the views as a workspace. Built in are 2D, 3D (a large scene with the Material view beside it), Animate (the scene over a tall Animation view, with State Machine), Interface (the Interface view in the middle), Code, and Profile (the game and scene over the Profiler, [profiler.md](profiler.md)); others are saved ones |
 | `layout_reset` | Puts every panel back where it started, at its first size; Window and Reset layout runs it, and undo takes it back |
 | `workspace_save name=Mine` | Saves the arrangement as `Mine.workspace` in the `workspaces` folder of Lathe's settings |
@@ -421,6 +423,19 @@ group 0 inspector
 `split across` puts its sides left and right, `stacked` top and bottom; `first` or `second` says which keeps the size that follows. `group` gives the shown tab's place and then the views. A view in two groups, a name that is not a view, a shown tab out of range, a split missing a side, splits nested deeper than 24 and lines after the last group are refused with the reason.
 
 The editor saves its arrangement to `workspaces/last.workspace` half a second after it changes and starts with it the next time. The window's place, size and whether it was maximized are kept the same way in `window.lines`, and a window from a screen that is no longer connected opens on the nearest one. `--size` opens at that size instead and leaves the saved place alone; `--workspace` picks one instead, and shots and tests use only the built-in ones and never read or write the settings folder.
+
+### Windows of their own
+
+A view can stand in its own window (`src/program/outposts`), on another screen for instance: drag its tab out of the editor, or right click the tab and pick Open in own window. The window takes the name of the view it shows. It can hold several views, docked and split as in the main window, and tabs are dragged between windows either way. Up to eight can be open.
+
+Every window shows the same scene, selection and history, and shortcuts work in whichever is in front. A game played in a Game view of its own window takes the mouse and keys there. Closing a window docks its views again, and Ctrl+Z undoes opening and docking one like any other change to the panels.
+
+Workspaces keep their windows, and the editor opens them again where they were, moved onto the nearest screen when theirs is gone. In a workspace file each window is a line with its place and size, followed by its own tree:
+
+```
+window 1920 0 1280 720
+group 0 game
+```
 
 ## Shortcuts
 

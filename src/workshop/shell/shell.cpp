@@ -891,6 +891,7 @@ void workshop::shell_windows ( shell& made ) {
 		one.node = box;
 		kept.back ( ).node = box;
 		ui.nodes [ box ].radius = 0.0f;
+		ui.nodes [ box ].padding = made.look.space_small;
 		gui::grow ( ui, shell_dock ( made, from.root, 0 ), 1.0f );
 		gui::end ( ui );
 

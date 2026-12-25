@@ -84,11 +84,14 @@ os::window* program::outposts_showing ( const outposts& kept, const workshop::sh
 
 	int32_t window = workshop::dock_window_of ( made.layout, group );
 
-	if ( window == DOCK_NONE )
-		return main;
+	return window == DOCK_NONE ? main : outposts_keyed ( kept, made.layout.windows [ window ].key, main );
+
+}
+
+os::window* program::outposts_keyed ( const outposts& kept, uint32_t key, os::window* main ) {
 
 	for ( outpost* one : kept.open )
-		if ( one->key == made.layout.windows [ window ].key )
+		if ( one->key == key )
 			return one->shown;
 
 	return main;

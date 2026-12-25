@@ -17,8 +17,10 @@
 #define FEEDING_HOLD 9
 #define FEEDING_LET 10
 #define FEEDING_TURN 11
-#define FEEDING_KINDS 12
+#define FEEDING_WINDOW 12
+#define FEEDING_KINDS 13
 #define FEEDING_STEPS_MOST 100000
+#define FEEDING_WINDOWS_MOST 1000000
 
 namespace program {
 

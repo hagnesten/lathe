@@ -45,6 +45,7 @@ namespace program {
 	struct editing_picture {
 
 		workshop::shell* made = nullptr;
+		const workshop::shell_window* area = nullptr;
 
 	};
 
