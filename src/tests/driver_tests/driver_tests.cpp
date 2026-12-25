@@ -979,7 +979,7 @@ void tests::driver_guards_code_that_plays ( check& report ) {
 	stock::text why;
 
 	build_write ( root, "game.h", "#pragma once\n#include \"lathe.h\"\nnamespace game {\nstruct [[lathe::resource]] tally { int32_t at = 5; int32_t large = 2147483647; int32_t kept = 0; };\n}\n" );
-	build_write ( root, "game.cpp", "#include \"game.h\"\nnamespace game {\n[[lathe::system ( tick )]]\nvoid count ( tally& now ) {\n\tint32_t few [ 8 ] = { 1, 2, 3, 4, 5, 6, 7, 8 };\n\tint32_t ( &four ) [ 4 ] = reinterpret_cast < int32_t ( & ) [ 4 ] > ( few );\n\tnow.kept = four [ now.at ];\n\tnow.kept += now.large + 1 < 0 ? 1 : 0;\n}\n}\n" );
+	build_write ( root, "game.cpp", "#include \"game.h\"\nnamespace game {\n[[lathe::system ( tick )]]\nvoid count ( tally& now ) {\n\tconst int32_t few [ 4 ] = { 1, 2, 3, 4 };\n\tint32_t at = now.at;\n\tnow.kept = few [ at ];\n\tnow.kept += now.large + 1 < 0 ? 1 : 0;\n}\n}\n" );
 	asked.name = stock::text ( "game" );
 	asked.sources.push ( stock::path_join ( root, "game.h" ) );
 	asked.sources.push ( stock::path_join ( root, "game.cpp" ) );
