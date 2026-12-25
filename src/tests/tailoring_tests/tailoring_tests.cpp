@@ -204,8 +204,11 @@ void tests::tailoring_holds_and_tears_where_the_steps_say ( check& report ) {
 
 	how.strength = 2000.0f;
 	how.stretch = 0.02f;
-	how.steps = tailoring_text ( game, "strong amount=0.05 from=0,0.45,0 to=1,0.55,1; weigh amount=400 to=1,0.1,1" );
-	draping_add ( game, { 5.0, 4.0, 0.0 }, how );
+	how.hold = lathe::CLOTH_LOOSE;
+	how.steps = tailoring_text ( game, "hold from=0,1,0; strong amount=0.05 from=0,0.45,0 to=1,0.55,1; weigh amount=400 to=1,0.1,1" );
+
+	world::entity torn = draping_add ( game, { 5.0, 4.0, 0.0 }, how );
+
 	bodies_run ( bench.bodies, 60 );
 
 	stock::list < stock::vector3 > points = draping_points ( game, sheet );
@@ -219,6 +222,11 @@ void tests::tailoring_holds_and_tears_where_the_steps_say ( check& report ) {
 
 	if ( !report.expect ( all.count ( ) == 2 && all [ 0 ].rips.splits.empty ( ) && all [ 1 ].rips.splits.count ( ) > 0, stock::writer ( ).add ( "it stays whole, and the weight at the foot of another tears that one: " ).number ( all.count ( ) ? all [ 0 ].rips.splits.count ( ) : -1 ).add ( " and " ).number ( all.count ( ) > 1 ? all [ 1 ].rips.splits.count ( ) : -1 ).add ( " tears" ).get ( ) ) )
 		return;
+
+	points = draping_points ( game, torn );
+
+	for ( int32_t i = 0; i < 9; i++ )
+		report.close ( points [ i ].y, 5.0, 0.0001, "what a step holds stays held once the cloth is torn" );
 
 	for ( int32_t from : all [ 1 ].rips.splits ) {
 

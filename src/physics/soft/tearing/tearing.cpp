@@ -12,7 +12,7 @@ bool physics::tearing_run ( const soft_form& form, float strength, soft_state& o
 
 		const soft_link& link = form.links [ i ];
 		float length = stock::length ( of.points [ link.points [ 1 ] ] - of.points [ link.points [ 0 ] ] );
-		float over = ( length - link.rest ) / link.rest * link.firm - strength;
+		float over = ( length - link.rest ) / link.rest * link.firm - strength * link.strong;
 
 		if ( over > 0.0f )
 			places.push ( { i, over } );
@@ -113,9 +113,22 @@ void physics::tearing_apply ( const soft_form& whole, const soft_rips& rips, sof
 	out.rest = whole.rest;
 	out.faces = whole.faces;
 	out.look = whole.look;
+	out.treats = whole.treats;
+	out.anchored = whole.anchored;
 
-	for ( int32_t from : rips.splits )
+	for ( int32_t from : rips.splits ) {
+
 		out.rest.push ( stock::vector3 ( whole.rest [ from ] ) );
+
+		if ( whole.treats.empty ( ) )
+			continue;
+
+		soft_treat treat = whole.treats [ from ];
+
+		treat.held = soft_held::AS_SET;
+		out.treats.push ( treat );
+
+	}
 
 	for ( const soft_tear& tear : rips.tears ) {
 
