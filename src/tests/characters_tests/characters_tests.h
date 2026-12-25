@@ -34,6 +34,8 @@ namespace tests {
 
 	void characters_wrap_as_the_standard_says ( check& report );
 
+	void characters_change_case ( check& report );
+
 	void characters_tests ( suite& into );
 
 }

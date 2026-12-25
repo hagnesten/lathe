@@ -1392,6 +1392,8 @@ SOURCES = \
 	src/sound/tracked/voices/voices.cpp \
 	src/sound/tracked/xm_file/xm_file.cpp \
 	src/stock/calendar/dates/dates.cpp \
+	src/stock/characters/cases/cases.cpp \
+	src/stock/characters/casing/casing.cpp \
 	src/stock/characters/joining/joining.cpp \
 	src/stock/characters/kinds/kinds.cpp \
 	src/stock/characters/tables/tables.cpp \
@@ -3845,6 +3847,8 @@ HEADERS = \
 	src/sound/tracked/voices/voices.h \
 	src/sound/tracked/xm_file/xm_file.h \
 	src/stock/calendar/dates/dates.h \
+	src/stock/characters/cases/cases.h \
+	src/stock/characters/casing/casing.h \
 	src/stock/characters/joining/joining.h \
 	src/stock/characters/kinds/kinds.h \
 	src/stock/characters/tables/tables.h \

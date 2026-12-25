@@ -1,4 +1,6 @@
 #include "stock/strings/text/text.h"
+#include "stock/strings/utf/utf.h"
+#include "stock/characters/casing/casing.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/check/check.h"
 #include "stock/memory/allocator/allocator.h"
@@ -59,12 +61,25 @@ bool stock::contains_folded ( const char* letters, const char* part ) {
 
 	for ( int32_t from = 0; letters [ from ]; from++ ) {
 
-		int32_t at = 0;
+		int32_t at = from;
+		int32_t to = 0;
 
-		while ( part [ at ] && letters [ from + at ] && lower ( letters [ from + at ] ) == lower ( part [ at ] ) )
-			at++;
+		while ( part [ to ] && letters [ at ] ) {
 
-		if ( !part [ at ] )
+			uint32_t left = 0;
+			uint32_t right = 0;
+			int32_t used = utf8_read ( letters + at, UTF_LONGEST, left );
+			int32_t taken = utf8_read ( part + to, UTF_LONGEST, right );
+
+			if ( character_fold ( left ) != character_fold ( right ) )
+				break;
+
+			at += used;
+			to += taken;
+
+		}
+
+		if ( !part [ to ] )
 			return true;
 
 	}

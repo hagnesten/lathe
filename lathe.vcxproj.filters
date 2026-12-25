@@ -4585,6 +4585,12 @@
     <Filter Include="src\stock\characters">
       <UniqueIdentifier>{789429AE-B5E3-1955-EB49-9DD04DE61BB8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\characters\cases">
+      <UniqueIdentifier>{E56AEA31-A0B8-3BA6-33DA-C2EC274EA5F8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\characters\casing">
+      <UniqueIdentifier>{B488BA29-1D4F-90C5-DC42-2D46B8212130}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\characters\joining">
       <UniqueIdentifier>{0C6EDCD8-BEC8-93E3-1DC1-9FEB8C8450D1}</UniqueIdentifier>
     </Filter>
@@ -11840,6 +11846,12 @@
     </ClCompile>
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <Filter>src\stock\calendar\dates</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\cases\cases.cpp">
+      <Filter>src\stock\characters\cases</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\casing\casing.cpp">
+      <Filter>src\stock\characters\casing</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\characters\joining\joining.cpp">
       <Filter>src\stock\characters\joining</Filter>
@@ -19153,6 +19165,12 @@
     </ClInclude>
     <ClInclude Include="src\stock\calendar\dates\dates.h">
       <Filter>src\stock\calendar\dates</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\cases\cases.h">
+      <Filter>src\stock\characters\cases</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\casing\casing.h">
+      <Filter>src\stock\characters\casing</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\characters\joining\joining.h">
       <Filter>src\stock\characters\joining</Filter>

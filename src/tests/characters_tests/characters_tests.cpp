@@ -1,6 +1,7 @@
 #include "tests/characters_tests/characters_tests.h"
 #include "os/files/files/files.h"
 #include "os/process/environment/environment.h"
+#include "stock/characters/casing/casing.h"
 #include "stock/characters/joining/joining.h"
 #include "stock/characters/kinds/kinds.h"
 #include "stock/characters/wrapping/wrapping.h"
@@ -248,6 +249,17 @@ void tests::characters_wrap_as_the_standard_says ( check& report ) {
 
 }
 
+void tests::characters_change_case ( check& report ) {
+
+	report.same ( stock::text_upper ( "stra\xC3\x9F" "e \xC3\xA9 \xD0\xB6 \xCF\x89 7" ), "STRA\xC3\x9F" "E \xC3\x89 \xD0\x96 \xCE\xA9 7", "small letters of every script become capitals" );
+	report.same ( stock::text_lower ( "\xC3\x89T\xC3\x89 \xD0\x96 \xCE\xA9" ), "\xC3\xA9t\xC3\xA9 \xD0\xB6 \xCF\x89", "and capitals small letters" );
+	report.expect ( stock::character_fold ( 0x03C2 ) == stock::character_fold ( 0x03A3 ), "both small sigmas fold to one" );
+	report.expect ( stock::character_upper ( 0x4E00 ) == 0x4E00 && stock::character_lower ( 0x05D0 ) == 0x05D0, "scripts without case stay as they are" );
+	report.expect ( stock::contains_folded ( "Caf\xC3\xA9 \xD0\x9C\xD0\x98\xD0\xA0", "F\xC3\x89 \xD0\xBC\xD0\xB8" ) && !stock::contains_folded ( "caf\xC3\xA9", "caf\xC3\xA8" ), "a search ignores case in every script" );
+	report.expect ( !stock::equal_folded ( "\xE2\x84\xAA", "k" ), "a host name never matches a look-alike letter" );
+
+}
+
 void tests::characters_tests ( suite& into ) {
 
 	into.add ( "characters_know_their_kind", characters_know_their_kind );
@@ -256,5 +268,6 @@ void tests::characters_tests ( suite& into ) {
 	into.add ( "characters_join_as_the_standard_says", characters_join_as_the_standard_says );
 	into.add ( "characters_wrap_where_a_line_may_end", characters_wrap_where_a_line_may_end );
 	into.add ( "characters_wrap_as_the_standard_says", characters_wrap_as_the_standard_says );
+	into.add ( "characters_change_case", characters_change_case );
 
 }

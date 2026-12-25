@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 
 #define UTF_REPLACEMENT 0xFFFDu
+#define UTF_LONGEST 4
 
 namespace stock {
 
