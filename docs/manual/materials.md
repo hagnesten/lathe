@@ -314,6 +314,8 @@ float4 live ( float4 before, live_place at ) {
 
 A live picture can also be drawn as a [graph](#material-graphs) instead of written. `graph_new path=graphs/mist.wires for=live` makes one with a `live` node, which says what the picture holds next, and shows it in the Material Graph view. The nodes for numbers, shapes, vectors and patterns all work in it, `own` gives the component's four numbers, and the Live picture group has what the picture held a step ago and where the pixel is. Values are fixed in the graph: a name does not make them settable, and the nodes that read picture files work in materials only.
 
+![A live picture as a graph: the place of a pixel and the time go into noise, and the noise is the picture's color](../media/live-graph.png)
+
 ## Material graphs
 
 ![The Material Graph view with a mossy stone: noise and cells mixed into its color, roughness and bumps](../media/material-graph.png)

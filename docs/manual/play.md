@@ -1355,6 +1355,8 @@ float4 live ( float4 before, live_place at ) {
 }
 ```
 
+![An indoor pool at night: two lamps under the water shine through a live picture of ripples, which move over the tiled walls and the ceiling](../media/live-light.png)
+
 Up to 64 different shades can be in use at once, each kept 512 by 512. A shade does not change shadows, and a file that cannot be read leaves the light as it is without one.
 
 ### Models from files
