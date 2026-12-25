@@ -786,6 +786,8 @@ namespace workshop {
 		bool menu_toward = false;
 		stock::text console_wants;
 		stock::text console_typed;
+		stock::list < stock::text > console_past;
+		int32_t console_back = 0;
 		stock::list < row_place > rows;
 		stock::list < row_place > rows_building;
 		int32_t rows_panel = -1;

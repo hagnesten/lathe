@@ -6,7 +6,9 @@
 #include "stock/strings/writer/writer.h"
 #include "tests/build_tests/build_tests.h"
 #include "tests/driver_tests/driver_tests.h"
+#include "tests/fields_tests/fields_tests.h"
 #include "tests/generator_tests/generator_tests.h"
+#include "tests/shell_tests/shell_tests.h"
 #include "world/resources/resources.h"
 #include "world/snapshots/snapshots.h"
 
@@ -46,11 +48,26 @@ const char* tests::commanding_code ( ) {
 
 bool tests::commanding_start ( check& report, const char* name, commanding_bench& out ) {
 
+	world::world authored;
+	stock::list < code::module_entry > modules;
+
+	if ( !commanding_module ( report, name, out ) )
+		return false;
+
+	world::world_start ( authored );
+	modules.push ( out.held.entry );
+
+	bool fine = play::play_start ( out.game, authored, modules );
+
+	return report.expect ( fine, fine ? "the game starts" : out.game.problem.get ( ) );
+
+}
+
+bool tests::commanding_module ( check& report, const char* name, commanding_bench& out ) {
+
 	code::toolset tools;
 	code::build_request asked;
 	code::build_result made;
-	world::world authored;
-	stock::list < code::module_entry > modules;
 	stock::text why;
 	stock::writer said;
 
@@ -71,14 +88,7 @@ bool tests::commanding_start ( check& report, const char* name, commanding_bench
 
 	bool loaded = built && code::load_in_place ( made.library, out.held, why );
 
-	world::world_start ( authored );
-
-	if ( loaded )
-		modules.push ( out.held.entry );
-
-	bool fine = loaded && play::play_start ( out.game, authored, modules );
-
-	return report.expect ( fine, !built ? said.get ( ) : !loaded ? why.get ( ) : fine ? "the game starts" : out.game.problem.get ( ) );
+	return report.expect ( loaded, !built ? said.get ( ) : why.get ( ) );
 
 }
 
@@ -236,6 +246,68 @@ void tests::typed_stands_only_where_it_can ( check& report ) {
 
 }
 
+void tests::console_types_into_the_game ( check& report ) {
+
+	const char* hint = "Run an action; Tab completes";
+	commanding_bench of;
+	fields_bench bench;
+	stock::list < code::module_entry > modules;
+
+	if ( !commanding_module ( report, "console_types_into_the_game", of ) || !fields_start ( bench, report ) )
+		return;
+
+	workshop::shell& made = bench.made;
+
+	modules.push ( of.held.entry );
+	made.at->modules = &modules;
+	fields_show ( bench, "view_show view=console" );
+	fields_type ( bench, hint, "weather.wind 9", gui::field_end::ENTERED );
+	report.expect ( made.log.back ( ).find ( "play_type" ) < 0, "with no game playing the line is the editor's own" );
+	report.expect ( play::play_start ( made.play, bench.scene.game, modules ), made.play.problem.get ( ) );
+	fields_type ( bench, hint, "weather.wind 9", gui::field_end::ENTERED );
+	report.expect ( made.log.back ( ).starts ( "play_type" ) && made.log.back ( ).find ( "weather.wind is 9.0" ) > 0, made.log.back ( ).get ( ) );
+	fields_type ( bench, hint, "drop_crates 2", gui::field_end::ENTERED );
+	report.expect ( made.log.back ( ).find ( "drop_crates sent" ) > 0, made.log.back ( ).get ( ) );
+
+	int32_t steps = bench.scene.doc.steps.count ( );
+
+	fields_type ( bench, hint, "entity_create", gui::field_end::ENTERED );
+	report.expect ( made.log.back ( ).starts ( "entity_create" ) && bench.scene.doc.steps.count ( ) >= steps, "the editor's own actions still run" );
+
+	const gui::node* found = shell_hinted ( made, hint );
+
+	if ( !report.expect ( found, "the line is there" ) )
+		return;
+
+	gui::node field = *found;
+
+	shell_frame_at ( made, &field, false );
+	shell_frame_at ( made, &field, true );
+	shell_frame_at ( made, &field, false );
+	made.ui.keys.up = true;
+	shell_frame_at ( made, &field, false );
+	report.expect ( made.ui.editing == "entity_create", made.ui.editing.get ( ) );
+	made.ui.keys.up = true;
+	shell_frame_at ( made, &field, false );
+	report.expect ( made.ui.editing == "drop_crates 2", made.ui.editing.get ( ) );
+	made.ui.keys.down = true;
+	shell_frame_at ( made, &field, false );
+	made.ui.keys.down = true;
+	shell_frame_at ( made, &field, false );
+	report.expect ( made.ui.editing.empty ( ), "Down goes back to an empty line" );
+	made.ui.keys.typed = stock::text ( "wea" );
+	shell_frame_at ( made, &field, false );
+	shell_frame_at ( made, &field, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "weather.wind 9.0   How hard it blows" ), "what can be typed is offered with its value and tip" );
+	made.ui.keys.tab = true;
+	shell_frame_at ( made, &field, false );
+	report.expect ( made.ui.editing == "weather.above ", made.ui.editing.get ( ) );
+	play::play_stop ( made.play );
+	made.at->modules = nullptr;
+	os::folder_remove_tree ( of.root );
+
+}
+
 void tests::commanding_tests ( suite& into ) {
 
 	into.add ( "typed_lines_split_into_words", typed_lines_split_into_words );
@@ -243,5 +315,6 @@ void tests::commanding_tests ( suite& into ) {
 	into.add ( "typed_commands_reach_the_next_tick", typed_commands_reach_the_next_tick );
 	into.add ( "typed_lines_happen_again_after_going_back", typed_lines_happen_again_after_going_back );
 	into.add ( "typed_stands_only_where_it_can", typed_stands_only_where_it_can );
+	into.add ( "console_types_into_the_game", console_types_into_the_game );
 
 }

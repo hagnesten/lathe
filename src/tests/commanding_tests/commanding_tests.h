@@ -20,6 +20,8 @@ namespace tests {
 
 	bool commanding_start ( check& report, const char* name, commanding_bench& out );
 
+	bool commanding_module ( check& report, const char* name, commanding_bench& out );
+
 	void commanding_stop ( commanding_bench& of );
 
 	bool commanding_says ( check& report, commanding_bench& of, const char* line, bool fine, const char* words );
@@ -35,6 +37,8 @@ namespace tests {
 	void typed_lines_happen_again_after_going_back ( check& report );
 
 	void typed_stands_only_where_it_can ( check& report );
+
+	void console_types_into_the_game ( check& report );
 
 	void commanding_tests ( suite& into );
 
