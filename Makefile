@@ -321,6 +321,7 @@ SOURCES = \
 	src/content/cooking/pictures/pictures.cpp \
 	src/content/cooking/serving/serving.cpp \
 	src/content/cooking/sounds/sounds.cpp \
+	src/content/cooking/spelling/spelling.cpp \
 	src/content/database/database.cpp \
 	src/content/depot/courier/courier.cpp \
 	src/content/depot/keeper/keeper.cpp \
@@ -2799,6 +2800,7 @@ HEADERS = \
 	src/content/cooking/pictures/pictures.h \
 	src/content/cooking/serving/serving.h \
 	src/content/cooking/sounds/sounds.h \
+	src/content/cooking/spelling/spelling.h \
 	src/content/database/database.h \
 	src/content/depot/courier/courier.h \
 	src/content/depot/keeper/keeper.h \

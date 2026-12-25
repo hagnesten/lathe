@@ -896,6 +896,9 @@
     <ClCompile Include="src\content\cooking\sounds\sounds.cpp">
       <lathe_part>src/content/asking/asking.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\content\cooking\spelling\spelling.cpp">
+      <lathe_part>src/content/asking/asking.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\content\database\database.cpp">
       <lathe_part>src/content/asking/asking.cpp</lathe_part>
     </ClCompile>
@@ -942,82 +945,82 @@
       <lathe_part>src/content/asking/asking.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\holding\holding.cpp">
-      <lathe_part>src/content/asking/asking.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\ids\ids.cpp">
-      <lathe_part>src/content/asking/asking.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\importing\importing.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\intake\intake.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\intros\intros.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\kinds\kinds.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\links\links.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\naming\naming.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\packs\listing\listing.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\packs\mounting\mounting.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\packs\ranging\ranging.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\packs\reading\reading.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\packs\writing\writing.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\parcels\parcels.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\parts\parts.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\replacing\replacing.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\settings\cuts\cuts.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\settings\defaults\defaults.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\settings\known\known.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\settings\ruling\ruling.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\sheens\sheens.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\sidecars\sidecars.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\speaking\speaking.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\teaching\teaching.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\turned\turned.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\content\vaulting\vaulting.cpp">
-      <lathe_part>src/content/importing/importing.cpp</lathe_part>
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\films\av1\bits\bits.cpp">
       <lathe_part>src/films/av1/bits/bits.cpp</lathe_part>
@@ -7590,6 +7593,7 @@
     <ClInclude Include="src\content\cooking\pictures\pictures.h" />
     <ClInclude Include="src\content\cooking\serving\serving.h" />
     <ClInclude Include="src\content\cooking\sounds\sounds.h" />
+    <ClInclude Include="src\content\cooking\spelling\spelling.h" />
     <ClInclude Include="src\content\database\database.h" />
     <ClInclude Include="src\content\depot\courier\courier.h" />
     <ClInclude Include="src\content\depot\keeper\keeper.h" />

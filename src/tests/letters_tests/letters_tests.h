@@ -29,6 +29,8 @@ namespace tests {
 
 	void letters_follow_a_font_in_the_game ( check& report );
 
+	void letters_follow_the_languages ( check& report );
+
 	void letters_survive_damage ( check& report );
 
 	void letters_tests ( suite& into );

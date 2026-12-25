@@ -33,7 +33,7 @@ A picture, sound, model or font picked in the Content view shows its import sett
 | Model | `round` | `no`, `1`, `2`, `3` | Splits every face of the file in four and eases its corners, one to three times, for a coarse shape made to be smoothed. It works on the four-sided and larger faces the file has, and takes joints, blend shapes and picture coordinates along. An open edge stays an edge, the corners of a flat sheet stay in place, and points at the same place count as one |
 | Model | `triangles` | `all`, `75` to `2` | Keeps this percentage of the triangles. Those whose loss shows least go first, judged by shape, normals, picture coordinates and joints. Open edges, the lines between meshes and what a blend shape moves are held, so a model made mostly of those keeps more |
 | Model | `keep_faces` | `no`, `yes` | Keeps which triangles make up each face of the file, so an FBX or USD file written from the model has its four-sided and larger faces again |
-| Font | `letters` | `all`, `english`, `western`, `latin`, `european`, `typed` | Which characters the game loads. `english` is the letters, digits and signs of English with its dashes and quotes; `western` adds the accents, signs and currencies of western Europe, `latin` every other Latin letter, Vietnamese included, and `european` Greek and Cyrillic; `typed` is only the ones below |
+| Font | `letters` | `all`, `game`, `english`, `western`, `latin`, `european`, `typed` | Which characters the game loads. `game` is English and [what the game's languages use](#fonts-for-the-games-languages); `english` is the letters, digits and signs of English with its dashes and quotes; `western` adds the accents, signs and currencies of western Europe, `latin` every other Latin letter, Vietnamese included, and `european` Greek and Cyrillic; `typed` is only the ones below |
 | Font | `also` | Any text | Characters to keep besides those, typed one after another |
 
 `exact` suits short sounds. `packed` takes a quarter of the space and very little work to play, with a faint hiss that follows loud sounds. `vorbis` is the smallest and suits music and speech. Music streams from the file in all three, and a loop stays on its exact samples. A file with no setting is used as it is, so an Ogg Vorbis, MP3 or FLAC file needs none of this; packing an Ogg Vorbis or MP3 file again loses a little more.
@@ -41,6 +41,14 @@ A picture, sound, model or font picked in the Content view shows its import sett
 Aseprite, GIF, Photoshop and moving WebP files are used as they are.
 
 A font cut down to its characters keeps their shapes, widths and kerning, the space, the box for a character it lacks, and every ligature and other form its layout tables can make of them. Hinting and signatures, which Lathe does not use, are left out. A font for thousands of Chinese or Japanese characters that a title uses ten of becomes a few kilobytes. A letter that is not kept shows as the box.
+
+### Fonts for the game's languages
+
+With `letters` on `game`, a font holds English, every character of the game's [string tables](interface.md#languages) with its capital and small form, and the digits, month names and signs each language writes numbers and dates with (`src/content/cooking/spelling`). A new language or a changed text brings its letters in by itself, in the running game too, and a shipped game holds only these. Two fonts of 14.8 MB for a game in English, Arabic, German, Japanese and Polish come to 1.4 MB.
+
+Text from elsewhere is not in the tables: names that players type, or words the code writes itself in another alphabet. Add those characters with `also`, or pick a larger set. A game without string tables keeps the whole font.
+
+![The Output view on Checks: the Japanese texts of a harbor game use 44 characters that no font of its style sheet has](../media/font-characters.png)
 
 A model's settings reach everything in it: its skeleton, skins, animations and morph targets move with its points, and its joints keep a scale of 1. A body file or ragdoll file made before a change to the scale, the up axis or the origin has to be made again.
 
@@ -161,6 +169,7 @@ Pick **Checks** in the Output view and press the check mark beside it to look th
 | Copies (`copies`) | Two files of one kind that hold the same bytes | Off |
 | Use of parts (`parts`) | A file outside a [part of the game](ship.md#parts) that uses one inside it, which a player may not have | Say so |
 | Game's checks (`own`) | Whatever the [checks in the game's code](scripting.md#checks-of-your-own) say is wrong | Say so |
+| Characters (`characters`) | A language whose texts use characters that no font of the style sheet has, and which ones | Say so |
 
 Under File checks in the project's settings each is off, says so, or stops a ship. Shipping then looks at the files the game leads to first, and refuses with the list when one is wrong. The project file keeps what you changed as `check missing stop`. `content_check` gives the same list to scripts.
 

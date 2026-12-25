@@ -7,6 +7,7 @@
 #include "fonts/writing/trimming/trimming.h"
 
 #define LETTERS_SETS 15
+#define LETTERS_GAME "game"
 
 namespace content {
 

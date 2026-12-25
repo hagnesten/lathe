@@ -67,6 +67,11 @@ void content::serving_hold::close ( ) {
 
 	stock::destroy ( serving_now.list );
 	serving_now.list = nullptr;
+
+	if ( serving_now.spelled )
+		stock::destroy ( serving_now.spelled );
+
+	serving_now.spelled = nullptr;
 	noting_clear ( );
 	courier_close ( );
 
@@ -83,6 +88,64 @@ void content::serving_share ( const stock::text& root, const stock::text& shared
 	for ( int32_t i = 0; serving_now.list && i < serving_now.list->count ( ); i++ )
 		if ( ( *serving_now.list ) [ i ].root == whole )
 			( *serving_now.list ) [ i ].shared = shared;
+
+}
+
+void content::serving_speak ( const stock::text& root, const stock::text& strings ) {
+
+	stock::text whole = stock::path_normalize ( root );
+
+	os::write_hold hold ( serving_now.lock );
+
+	for ( int32_t i = 0; serving_now.list && i < serving_now.list->count ( ); i++ )
+		if ( ( *serving_now.list ) [ i ].root == whole )
+			( *serving_now.list ) [ i ].strings = strings;
+
+}
+
+void content::serving_spell ( const stock::text& root, stock::list < settled_setting >& settled ) {
+
+	int32_t letters = -1;
+	int32_t also = -1;
+	stock::text folder;
+
+	for ( int32_t i = 0; i < settled.count ( ); i++ ) {
+
+		stock::text name ( settled [ i ].rule->name );
+
+		if ( name == "letters" && settled [ i ].value == LETTERS_GAME )
+			letters = i;
+		else if ( name == "also" )
+			also = i;
+
+	}
+
+	if ( letters < 0 )
+		return;
+
+	os::write_hold hold ( serving_now.lock );
+
+	for ( int32_t i = 0; serving_now.list && i < serving_now.list->count ( ); i++ )
+		if ( ( *serving_now.list ) [ i ].root == root )
+			folder = ( *serving_now.list ) [ i ].strings;
+
+	if ( folder.empty ( ) ) {
+
+		settled.clear ( );
+
+		return;
+
+	}
+
+	if ( !serving_now.spelled )
+		serving_now.spelled = stock::create < spelled_letters > ( stock::memory_tag::ASSETS );
+
+	spelling_look ( folder, *serving_now.spelled );
+
+	if ( also >= 0 )
+		settled [ also ].value = stock::writer ( ).add ( settled [ also ].value ).add ( serving_now.spelled->letters ).take ( );
+	else
+		settled.push ( settled_setting { known_find ( asset_kind::FONT, "also" ), serving_now.spelled->letters, settled [ letters ].from } );
 
 }
 
@@ -163,6 +226,9 @@ bool content::serving_words ( const stock::text& root, const stock::text& whole,
 
 	if ( kind == asset_kind::SOUND )
 		cuts_load ( whole, cut );
+
+	if ( kind == asset_kind::FONT )
+		serving_spell ( root, settled );
 
 	words = stock::writer ( ).add ( defaults_words ( settled ) ).add ( cuts_words ( cut ) ).take ( );
 

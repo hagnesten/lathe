@@ -8,6 +8,7 @@
 #include "os/threading/locks/locks.h"
 #include "content/cooking/cache/cache.h"
 #include "content/cooking/noting/noting.h"
+#include "content/cooking/spelling/spelling.h"
 #include "content/depot/courier/courier.h"
 #include "content/settings/cuts/cuts.h"
 #include "content/settings/defaults/defaults.h"
@@ -21,6 +22,7 @@ namespace content {
 		stock::text root;
 		stock::text shared;
 		int32_t users = 0;
+		stock::text strings;
 
 	};
 
@@ -28,6 +30,7 @@ namespace content {
 
 		os::shared_lock lock;
 		stock::list < served_root >* list = nullptr;
+		spelled_letters* spelled = nullptr;
 		stock::atomic < int32_t > cooked;
 		stock::atomic < int32_t > reused;
 		stock::atomic < int32_t > fetched;
@@ -54,6 +57,10 @@ namespace content {
 	extern served_roots serving_now;
 
 	void serving_share ( const stock::text& root, const stock::text& shared );
+
+	void serving_speak ( const stock::text& root, const stock::text& strings );
+
+	void serving_spell ( const stock::text& root, stock::list < settled_setting >& settled );
 
 	bool serving_found ( const stock::text& path, served_root& out );
 

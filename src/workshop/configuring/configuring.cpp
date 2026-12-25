@@ -470,6 +470,9 @@ bool workshop::configuring_project ( action_context& at, const action_values& gi
 	if ( field == "cache" )
 		content::serving_share ( browsing_root ( *at.game ), project_cache ( *at.game ) );
 
+	if ( field == "strings" )
+		content::serving_speak ( browsing_root ( *at.game ), project_path ( *at.game, at.game->strings ) );
+
 	out.message = stock::writer ( ).add ( "the project's " ).add ( field ).add ( " is " ).add ( value ).take ( );
 
 	return true;

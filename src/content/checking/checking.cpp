@@ -1,10 +1,12 @@
 #include "content/checking/checking.h"
 #include "content/cooking/serving/serving.h"
+#include "content/cooking/spelling/spelling.h"
 #include "content/grids/grids.h"
 #include "content/packs/mounting/mounting.h"
 #include "content/teaching/teaching.h"
 #include "films/files/reading/reading.h"
 #include "fonts/file/face/face.h"
+#include "gui/game/sheet/sheet.h"
 #include "image/decoding/decoding.h"
 #include "jobs/loops/loops.h"
 #include "jobs/pool/pool.h"
@@ -28,7 +30,8 @@ const content::check_facts content::checking_facts [ CHECKING_RULES ] = {
 	{ "letters", "Capital letters", "Names that Windows finds and Linux does not" },
 	{ "copies", "Copies", "Files that hold the same bytes as another" },
 	{ "parts", "Use of parts", "Files that need a part of the game which may not be there" },
-	{ "own", "Game's checks", "What the checks in the game's own code say" }
+	{ "own", "Game's checks", "What the checks in the game's own code say" },
+	{ "characters", "Characters", "Texts of a language that no font of the style sheet can show" }
 
 };
 
@@ -139,6 +142,85 @@ void content::checking_run ( const asset_links& links, const check_levels& level
 
 	if ( levels.on ( check_rule::OWN ) )
 		checking_own ( links, memory, out );
+
+	for ( int32_t i = 0; levels.on ( check_rule::LACKING ) && i < links.files.count ( ); i++ )
+		if ( links.files [ i ].path.ends ( ".style" ) )
+			checking_style ( links, links.files [ i ].path, out );
+
+}
+
+void content::checking_style ( const asset_links& links, const stock::text& path, stock::list < check_finding >& out ) {
+
+	stock::list < uint8_t > bytes;
+	stock::list < stock::list < uint8_t > > held;
+	stock::list < fonts::face > faces;
+	gui::sheet sheet;
+	stock::text why;
+
+	if ( os::file_load ( path, bytes ) != os::file_error::NONE || !gui::sheet_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), sheet, why ) )
+		return;
+
+	for ( const gui::sheet_font& font : sheet.fonts ) {
+
+		stock::list < uint8_t > given;
+		fonts::face face;
+
+		if ( serving_load ( stock::path_join ( links.root, font.path ), given ) != os::file_error::NONE || !fonts::face_open ( fonts::view { given.data ( ), given.count ( ) }, 0, face ) )
+			return;
+
+		held.push ( stock::move ( given ) );
+		faces.push ( face );
+
+	}
+
+	for ( int32_t i = 0; !faces.empty ( ) && i < links.files.count ( ); i++ )
+		if ( links.files [ i ].path.ends ( SPELLING_ENDING ) )
+			checking_lacking ( links.files [ i ].path, path, faces, out );
+
+}
+
+void content::checking_lacking ( const stock::text& path, const stock::text& style, const stock::list < fonts::face >& faces, stock::list < check_finding >& out ) {
+
+	stock::list < uint8_t > bytes;
+	stock::list < uint32_t > codes;
+	stock::list < uint32_t > lacking;
+	gui::language_table table;
+	stock::writer said;
+	stock::text why;
+
+	if ( os::file_load ( path, bytes ) != os::file_error::NONE || !gui::strings_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), table, why ) )
+		return;
+
+	for ( const gui::language_string& one : table.strings )
+		for ( const stock::text& form : one.forms )
+			spelling_add ( form, codes );
+
+	spelling_settle ( codes );
+
+	for ( uint32_t code : codes ) {
+
+		bool shown = !spelling_shown ( code );
+
+		for ( int32_t i = 0; i < faces.count ( ) && !shown; i++ )
+			shown = fonts::face_glyph ( faces [ i ], code ) != 0;
+
+		if ( !shown )
+			lacking.push ( code );
+
+	}
+
+	if ( lacking.empty ( ) )
+		return;
+
+	said.number ( lacking.count ( ) ).add ( lacking.count ( ) == 1 ? " character" : " characters" ).add ( " that no font of " ).add ( stock::path_name ( style ) ).add ( " has:" );
+
+	for ( int32_t i = 0; i < lacking.count ( ) && i < CHECKING_LACKING_MOST; i++ )
+		said.letter ( ' ' ).code ( lacking [ i ] );
+
+	if ( lacking.count ( ) > CHECKING_LACKING_MOST )
+		said.add ( " and " ).number ( lacking.count ( ) - CHECKING_LACKING_MOST ).add ( " more" );
+
+	out.push ( check_finding { check_rule::LACKING, path, said.take ( ) } );
 
 }
 
@@ -537,6 +619,9 @@ stock::text content::checking_words ( const check_finding& one ) {
 
 		case check_rule::OWN:
 			return one.words;
+
+		case check_rule::LACKING:
+			return out.add ( "uses " ).add ( one.words ).take ( );
 
 	}
 

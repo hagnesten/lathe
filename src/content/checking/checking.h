@@ -9,11 +9,13 @@
 #include "content/asking/asking.h"
 #include "content/links/links.h"
 #include "content/parts/parts.h"
+#include "fonts/file/face/face.h"
 
-#define CHECKING_RULES 6
+#define CHECKING_RULES 7
 #define CHECKING_LEVELS 3
 #define CHECKING_GRAIN 1
 #define CHECKING_FILM_FRAMES 4
+#define CHECKING_LACKING_MOST 12
 
 namespace content {
 
@@ -24,7 +26,8 @@ namespace content {
 		LETTERS,
 		COPIES,
 		APART,
-		OWN
+		OWN,
+		LACKING
 
 	};
 
@@ -46,7 +49,7 @@ namespace content {
 
 	struct check_levels {
 
-		check_level of [ CHECKING_RULES ] = { check_level::SAY, check_level::SAY, check_level::SAY, check_level::OFF, check_level::SAY, check_level::SAY };
+		check_level of [ CHECKING_RULES ] = { check_level::SAY, check_level::SAY, check_level::SAY, check_level::OFF, check_level::SAY, check_level::SAY, check_level::SAY };
 
 		bool on ( check_rule rule ) const {
 
@@ -133,6 +136,10 @@ namespace content {
 	void checking_files ( const asset_links& links, const check_levels& levels, check_memory& memory, stock::list < check_finding >& out );
 
 	void checking_own ( const asset_links& links, check_memory& memory, stock::list < check_finding >& out );
+
+	void checking_style ( const asset_links& links, const stock::text& path, stock::list < check_finding >& out );
+
+	void checking_lacking ( const stock::text& path, const stock::text& style, const stock::list < fonts::face >& faces, stock::list < check_finding >& out );
 
 	void checking_apart ( const asset_links& links, const stock::list < game_part >& parts, stock::list < check_finding >& out );
 

@@ -18,6 +18,8 @@ namespace tests {
 
 	void flaws_stop_a_ship_when_asked ( check& report );
 
+	void flaws_name_letters_no_font_has ( check& report );
+
 	void flaws_show_in_the_output_and_settings ( check& report );
 
 	void flaws_name_the_size_of_large_files ( check& report );

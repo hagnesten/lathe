@@ -341,7 +341,7 @@ Lathe knows every character of Unicode 16 (`src/stock/characters`), and its text
 | Direction | Hebrew and Arabic run right to left, with the numbers and Latin words inside them running left to right. A line that starts in one of them begins at the right edge, and brackets turn round |
 | Joined letters | Arabic letters take the shape their neighbors ask for, pairs such as lam and alef become the one shape the font has for them, and vowel marks sit where the font puts them |
 | Reordered letters | In the scripts of India and Southeast Asia, from Devanagari and Tamil to Thai, Khmer and Burmese, consonants join into one shape and vowel signs move to the side they are drawn on. The caret treats such a syllable as one |
-| Missing characters | A character the font lacks is drawn from another that has it. In a game that is the first such font of its [style sheet](#styles), so it looks the same on every machine; in the editor it is a font installed on yours |
+| Missing characters | A character the font lacks is drawn from another that has it. In a game that is the first such font of its [style sheet](#styles), so it looks the same on every machine; in the editor it is a font installed on yours. The project's [checks](importing.md#checks) list the characters none of them has |
 | Accents and case | The editor's searches find a letter in any case, and an accent whether it was typed as one character or two |
 
 In a field a click places the caret, dragging selects and a double click selects a word, in either direction. A value longer than its field slides to keep the caret in sight. The code editor follows the same rules in lines with such text, and keeps plain lines on its grid.

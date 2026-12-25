@@ -1,4 +1,5 @@
 #include "tests/letters_tests/letters_tests.h"
+#include "tests/build_tests/build_tests.h"
 #include "tests/cooking_tests/cooking_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
 #include "content/cooking/letters/letters.h"
@@ -207,7 +208,50 @@ void tests::letters_follow_a_font_in_the_game ( check& report ) {
 	done = workshop::actions_command ( registry, at, "import_settings files=. kind=font" );
 	report.expect ( done.value == "letters\ttyped\t.\nalso\tC \"\t.\n", done.value.get ( ) );
 	done = workshop::actions_command ( registry, at, "import_set files=. kind=font name=letters value=some" );
-	report.expect ( !done.fine && done.message == "letters is one of: all english western latin european typed", done.message.get ( ) );
+	report.expect ( !done.fine && done.message == "letters is one of: all game english western latin european typed", done.message.get ( ) );
+
+}
+
+void tests::letters_follow_the_languages ( check& report ) {
+
+	cooking_bench bench;
+	fonts::font_builder sample;
+	stock::list < content::folder_default > chosen;
+	stock::list < uint8_t > whole;
+	stock::list < uint8_t > served;
+	fonts::face font;
+	stock::text why;
+	const uint32_t more [ ] = { 0x104, 0x105, 0x3042, 0x44F, 0x660 };
+
+	if ( !cooking_make ( bench, report ) )
+		return;
+
+	stock::text path = stock::path_join ( bench.game, "art/title.ttf" );
+	stock::text strings = stock::path_join ( bench.game, "strings" );
+
+	font_sample ( sample, false );
+
+	for ( uint32_t code : more )
+		fonts::builder_map ( sample, code, 1 );
+
+	fonts::builder_write ( sample, whole );
+	os::file_save ( path, whole );
+	build_write ( bench.game, "strings/en.strings", "lathe strings 1\nlanguage en \"English\"\nstring title \"A\"\n" );
+	build_write ( bench.game, "strings/pl.strings", "lathe strings 1\nlanguage pl \"Polski\"\nstring title \"\xC4\x85\"\n" );
+	content::defaults_set ( chosen, content::asset_kind::FONT, "letters", "game" );
+	report.expect ( content::defaults_save ( stock::path_join ( bench.game, "art" ), chosen, why ), why.get ( ) );
+	content::mounting_load ( path, served );
+	report.same ( served.count ( ), whole.count ( ), "a game with no string tables keeps the whole font" );
+	content::serving_speak ( bench.game, strings );
+	content::mounting_load ( path, served );
+	report.expect ( fonts::face_open ( font_view ( served ), 0, font ) && fonts::face_glyph ( font, 'B' ) != 0 && fonts::face_glyph ( font, 0x105 ) != 0 && fonts::face_glyph ( font, 0x104 ) != 0, "English and the texts' letters are kept, as capitals too" );
+	report.expect ( fonts::face_glyph ( font, 0x3042 ) == 0 && fonts::face_glyph ( font, 0x44F ) == 0 && fonts::face_glyph ( font, 0x660 ) == 0, "and letters no language uses are not" );
+	build_write ( bench.game, "strings/ja.strings", "lathe strings 1\nlanguage ja \"JA\"\nstring title \"\xE3\x81\x82\"\n" );
+	content::mounting_load ( path, served );
+	report.expect ( fonts::face_open ( font_view ( served ), 0, font ) && fonts::face_glyph ( font, 0x3042 ) != 0 && fonts::face_glyph ( font, 0x105 ) != 0, "a new language brings its letters with it" );
+	build_write ( bench.game, "strings/ru.strings", "lathe strings 1\nlanguage ru \"RU\"\nstring title \"A\"\n" );
+	content::mounting_load ( path, served );
+	report.expect ( fonts::face_open ( font_view ( served ), 0, font ) && fonts::face_glyph ( font, 0x44F ) != 0, "and the letters its dates are written with" );
 
 }
 
@@ -251,6 +295,7 @@ void tests::letters_tests ( suite& into ) {
 	into.add ( "letters_keep_what_they_turn_into", letters_keep_what_they_turn_into );
 	into.add ( "letters_come_in_sets", letters_come_in_sets );
 	into.add ( "letters_follow_a_font_in_the_game", letters_follow_a_font_in_the_game );
+	into.add ( "letters_follow_the_languages", letters_follow_the_languages );
 	into.add ( "letters_survive_damage", letters_survive_damage );
 
 }

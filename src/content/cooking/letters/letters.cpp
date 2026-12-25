@@ -25,8 +25,10 @@ void content::letters_named ( const stock::text& name, stock::list < fonts::trim
 
 	int32_t last = -1;
 
+	stock::text wanted = name == LETTERS_GAME ? stock::text ( "english" ) : name;
+
 	for ( int32_t i = 0; i < LETTERS_SETS; i++ )
-		last = name == letter_sets [ i ].name ? i : last;
+		last = wanted == letter_sets [ i ].name ? i : last;
 
 	for ( int32_t i = 0; i <= last; i++ )
 		out.push ( fonts::trimming_span { letter_sets [ i ].first, letter_sets [ i ].last } );

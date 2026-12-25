@@ -1,6 +1,7 @@
 #include "tests/flaws_tests/flaws_tests.h"
 #include "tests/build_tests/build_tests.h"
 #include "tests/cooking_tests/cooking_tests.h"
+#include "tests/font_file_tests/font_file_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -50,10 +51,12 @@ void tests::flaws_are_found_by_every_rule ( check& report ) {
 
 	cooking_stripes ( stock::path_join ( bench.game, "art/hero.png" ) );
 	cooking_stripes ( stock::path_join ( bench.game, "art/twin.png" ) );
+	build_write ( bench.game, "project/lit.scene", "lathe scene 1\n@1 entity\n@1 light_3d.shade \"\"\n" );
 	levels.of [ static_cast < int32_t > ( content::check_rule::COPIES ) ] = content::check_level::SAY;
 	report.expect ( content::links_scan ( links, bench.game ), "the game's folder is read" );
 	content::checking_run ( links, levels, memory, found );
 	report.expect ( flaws_has ( found, content::check_rule::MISSING, "project/bench.scene", "art/lost.png" ) && flaws_has ( found, content::check_rule::MISSING, "module/rules.cpp", "art/gone.png" ), "a name that leads nowhere is found in a scene and in code" );
+	report.expect ( !flaws_has ( found, content::check_rule::MISSING, "project/lit.scene", "" ), "the field of a light is not taken for a file" );
 	report.expect ( flaws_has ( found, content::check_rule::LETTERS, "project/bench.scene", "art/hero.png" ) && flaws_count ( found, content::check_rule::LETTERS ) == 1, "Hero.png is not hero.png on every system, and nothing else is misspelled" );
 	report.expect ( flaws_has ( found, content::check_rule::UNREADABLE, "art/tiles.png", "" ) && flaws_has ( found, content::check_rule::UNREADABLE, "sounds/coin.wav", "" ) && !flaws_has ( found, content::check_rule::UNREADABLE, "art/hero.png", "" ), "a picture and a sound that do not open are found, and one that opens is not" );
 	report.expect ( flaws_has ( found, content::check_rule::COPIES, "art/twin.png", "art/hero.png" ) && !flaws_has ( found, content::check_rule::COPIES, "sounds/coin.wav", "" ), "copies of one kind are found once" );
@@ -116,6 +119,38 @@ void tests::flaws_stop_a_ship_when_asked ( check& report ) {
 	bool refused = !ship::ship_check ( asked, made );
 
 	report.expect ( refused && made.problem.find ( "project/bench.scene names art/lost.png, which is not there" ) > 0 && made.problem.find ( "bumps.png" ) < 0, made.problem.get ( ) );
+
+}
+
+void tests::flaws_name_letters_no_font_has ( check& report ) {
+
+	needs_bench bench;
+	content::asset_links links;
+	content::check_levels levels;
+	content::check_memory memory;
+	stock::list < content::check_finding > found;
+	stock::list < uint8_t > font;
+	ship::ship_request asked;
+	ship::ship_result made;
+
+	if ( !needs_make ( bench, report ) || !report.expect ( font_sample_bytes ( font, false ), "a font is made" ) )
+		return;
+
+	os::file_save ( stock::path_join ( bench.game, "art/title.ttf" ), font );
+	build_write ( bench.game, "project/bench.lathe", "lathe project 1\nname \"Bench\"\nscene \"bench.scene\"\nmodule \"../module\"\nstyle \"../look.style\"\nstrings \"../strings\"\n" );
+	build_write ( bench.game, "look.style", "lathe style 1\nfont title \"art/title.ttf\"\n" );
+	build_write ( bench.game, "strings/en.strings", "lathe strings 1\nlanguage en \"English\"\nstring title \"ABC DE\"\n" );
+	build_write ( bench.game, "strings/pl.strings", "lathe strings 1\nlanguage pl \"Polski\"\nstring title \"A\xC4\x85 \xC5\x82\"\n" );
+	report.expect ( content::links_scan ( links, bench.game ), "the game's folder is read" );
+	content::checking_run ( links, levels, memory, found );
+	report.expect ( flaws_has ( found, content::check_rule::LACKING, "strings/pl.strings", "2 characters that no font of look.style has: \xC4\x85 \xC5\x82" ), found.empty ( ) ? "nothing was found" : found.back ( ).words.get ( ) );
+	report.same ( flaws_count ( found, content::check_rule::LACKING ), 1, "a language the font can show is fine" );
+	asked.content = bench.game;
+	asked.checks.of [ static_cast < int32_t > ( content::check_rule::LACKING ) ] = content::check_level::STOP;
+
+	bool refused = !ship::ship_check ( asked, made );
+
+	report.expect ( refused && made.problem.find ( "strings/pl.strings uses 2 characters that no font of look.style has" ) > 0, made.problem.get ( ) );
 
 }
 
@@ -210,6 +245,7 @@ void tests::flaws_tests ( suite& into ) {
 	into.add ( "flaws_are_found_by_every_rule", flaws_are_found_by_every_rule );
 	into.add ( "flaws_open_only_what_changed", flaws_open_only_what_changed );
 	into.add ( "flaws_stop_a_ship_when_asked", flaws_stop_a_ship_when_asked );
+	into.add ( "flaws_name_letters_no_font_has", flaws_name_letters_no_font_has );
 	into.add ( "flaws_show_in_the_output_and_settings", flaws_show_in_the_output_and_settings );
 	into.add ( "flaws_name_the_size_of_large_files", flaws_name_the_size_of_large_files );
 

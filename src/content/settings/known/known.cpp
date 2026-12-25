@@ -22,7 +22,7 @@ const content::known_setting content::known_settings [ KNOWN_SETTINGS ] = {
 	{ asset_kind::MODEL, "round", "Round the shape", "Splits every face of the file in four and eases its corners, one to three times: for a coarse shape made to be smoothed", { "no", "1", "2", "3" } },
 	{ asset_kind::MODEL, "triangles", "Triangles to keep, %", "Fewer draw faster, and those that show least go first", { "all", "75", "50", "25", "10", "5", "2" } },
 	{ asset_kind::MODEL, "keep_faces", "Keep whole faces", "Keeps the four-sided and larger faces of the file, so exports and editing get the original shape and not its triangles", { "no", "yes" } },
-	{ asset_kind::FONT, "letters", "Characters", "Which characters of the font the game loads: each choice from English on holds the ones before it, and Typed only the ones below", { "all", "english", "western", "latin", "european", "typed" } },
+	{ asset_kind::FONT, "letters", "Characters", "Which characters of the font the game loads: Game is English and what the game's languages use, each choice from English on holds the ones before it, and Typed only the ones below", { "all", "game", "english", "western", "latin", "european", "typed" } },
 	{ asset_kind::FONT, "also", "And these", "More characters to keep, typed one after another", { "" } }
 
 };

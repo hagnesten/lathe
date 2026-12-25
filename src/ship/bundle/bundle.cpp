@@ -48,6 +48,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	content::serving_hold served;
 
 	served.open ( asked.content, asked.cache );
+	content::serving_speak ( asked.content, asked.strings );
 
 	if ( !manifest_file_name ( asked.name ) )
 		return ship_fail ( result, "a game's name must be a plain file name: ", asked.name );

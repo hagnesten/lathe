@@ -967,6 +967,9 @@
     <Filter Include="src\content\cooking\sounds">
       <UniqueIdentifier>{CFBDE36A-3F62-7BB3-CF1F-BC61A7A3F4A0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\cooking\spelling">
+      <UniqueIdentifier>{FD05E0C5-7C35-2228-7FA3-C90AE9B0B186}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\database">
       <UniqueIdentifier>{7D5153AF-193A-48BE-7898-6BB6C3B82049}</UniqueIdentifier>
     </Filter>
@@ -8862,6 +8865,9 @@
     <ClCompile Include="src\content\cooking\sounds\sounds.cpp">
       <Filter>src\content\cooking\sounds</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\cooking\spelling\spelling.cpp">
+      <Filter>src\content\cooking\spelling</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\database\database.cpp">
       <Filter>src\content\database</Filter>
     </ClCompile>
@@ -16207,6 +16213,9 @@
     </ClInclude>
     <ClInclude Include="src\content\cooking\sounds\sounds.h">
       <Filter>src\content\cooking\sounds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\cooking\spelling\spelling.h">
+      <Filter>src\content\cooking\spelling</Filter>
     </ClInclude>
     <ClInclude Include="src\content\database\database.h">
       <Filter>src\content\database</Filter>
