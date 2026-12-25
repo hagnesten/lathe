@@ -244,7 +244,11 @@ Dropped and picked files are copied on all cores while the editor stays usable, 
 
 The editor scans the game's folder (`content_scan`) when a project opens, after every import and when files come, go or are renamed, also in the background. An asset file is opened again only when its size or date changed. Hidden folders and the `build` folder are left out.
 
-While the editor runs, it watches the game's folder. A picture, model or sound changed by another program, saved again from a paint program or exported again from a modeler, is read again in place. The scene view, the Game view, the Content view's tiles and a game playing in the editor show the new one on the next frame, and the status bar names what was reloaded. A change to a file a model reads beside it, such as an `.mtl`, a `.bin` or a picture, reads the model again too. A file caught half written keeps the picture it had until it is whole. New, moved and removed files start a scan.
+### Files changed outside the editor
+
+![Five pots in the Game view while the game plays, all just turned teal by a new color saved in the material file they share, and the status bar saying that 3 files were reloaded](../media/files-reloaded.png)
+
+While the editor runs, it watches the game's folder. A picture, model or sound changed by another program, saved again from a paint program or exported again from a modeler, is read again in place. The scene view, the Game view, the Content view's tiles and a game playing in the editor show the new one on the next frame, and the status bar names what was reloaded. A change to a file a model reads beside it, such as an `.mtl`, a `.bin` or a picture, reads the model again too. A file caught half written keeps the picture it had until it is whole. New, moved and removed files start a scan. A shipped game can [follow its project](ship.md#changing-files-while-a-shipped-game-runs) the same way.
 
 A scene changed by another program, by `git pull` or by a second copy of the editor is taken in while it is open, within a quarter of a second. Only what changed is taken in, value by value, so an edit you made to another value of the same entity stays. It is one step in the history: undo puts the scene back as it was. An entity that was removed outside stays if you had put something under it, one you destroyed does not come back, and the status bar says how many changes came in and how many of yours were kept. Saving looks at the file first, so the editor never writes over a change it has not taken in. A file that does not read, such as one with merge marks in it, is named in the status bar with its line, and nothing is saved over it until it reads again or is deleted. A scene that is playing goes on as it was started.
 
@@ -257,6 +261,8 @@ A scene changed by another program, by `git pull` or by a second copy of the edi
 | An asset file whose file is gone | Removes it |
 
 A scene file starts with a line for each file it uses, holding the id beside the path: `asset "art/hero.png" "da338c6702f824be7394661de440497e"`. When a picture, model or sound has moved with its asset file, or was given the one it left behind, the scene's fields change to its new path as soon as the scan ends, and the console says how many. Without that line, or in a scene written by hand, the path alone is used. Fields of type `lathe::asset` ([scripting.md](scripting.md)) hold the id itself and are written as the path.
+
+Importing and scanning have these actions:
 
 | Action | Does |
 | --- | --- |
