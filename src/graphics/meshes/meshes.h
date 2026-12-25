@@ -37,6 +37,7 @@
 #include "graphics/shelves/shelves.h"
 #include "graphics/reveals/reveals.h"
 #include "graphics/materials/materials.h"
+#include "graphics/palettes/palettes.h"
 #include "graphics/givens/givens.h"
 #include "graphics/fogs/fogs.h"
 #include "graphics/liquids/liquids.h"
@@ -514,6 +515,7 @@ namespace graphics {
 		solid_set solids;
 		instance_memory instances;
 		standing_state standing;
+		palette_state palettes;
 		instance_memory lamp_memory;
 		int64_t lamp_size = 0;
 		lamp_grid grid;
@@ -576,6 +578,8 @@ namespace graphics {
 	};
 
 	void meshes_source ( stock::writer& into, const char* met = meeting_plain_source );
+
+	void meshes_source_shared ( stock::writer& into, const char* met );
 
 	bool meshes_program_begin ( mesh_drawer& drawer );
 

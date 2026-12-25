@@ -35,6 +35,8 @@ namespace tests {
 		int32_t drawn_wide = 0;
 		int32_t triangles = 0;
 		int32_t draws = 0;
+		int32_t kept_draws = 0;
+		bool apart = false;
 		int32_t levels = 0;
 		stock::list < graphics::streak_mover > movers;
 		stock::list < graphics::decal_item > decals;

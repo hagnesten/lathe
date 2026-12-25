@@ -8,10 +8,12 @@
 #include "gpu/device/device.h"
 #include "graphics/batches/batches.h"
 #include "graphics/materials/materials.h"
+#include "graphics/sampling/sampling.h"
 
 #define PALETTES_LOOKS_MOST BATCH_MATERIALS_MOST
 #define PALETTES_PICTURES_MOST ( PALETTES_LOOKS_MOST * MESH_MATERIAL_PICTURES )
-#define PALETTES_FLOATS 12
+#define PALETTES_ROOM_LEAST 64
+#define PALETTES_STORES_MOST 4
 
 namespace graphics {
 
@@ -19,42 +21,59 @@ namespace graphics {
 
 	extern const char* const palettes_single_source;
 
+	extern const char* const palettes_chosen_source;
+
 	extern const char* const palettes_table_source;
 
-	struct palette_look {
+	extern const char* const palettes_pixel_source;
 
-		material_buffer values;
-		float clamped = 0.0f;
-		float spare [ 3 ] = { };
+	static_assert ( PALETTES_PICTURES_MOST == 5120, "the shaders declare this many pictures" );
 
-	};
-
-	static_assert ( sizeof ( palette_look ) == PALETTES_FLOATS * 16, "a look is read as twelve float4 by the shaders" );
+	static_assert ( MATERIALS_BUFFER_BYTES == 176, "a look is read as eleven float4 by the shaders" );
 
 	struct palette_store {
 
 		uint64_t batch = 0;
 		uint64_t frame = 0;
+		uint64_t sent = 0;
 		gpu::buffer values;
 		gpu::bind_set set;
-		stock::list < uint64_t > sent;
+		int32_t room = 0;
+		int32_t count = 0;
 		stock::list < uint32_t > pictures;
 
 	};
 
 	struct palette_state {
 
-		gpu::device on;
+		gpu::shader vertex;
+		gpu::shader pixel;
 		gpu::bind_layout layout;
-		int32_t values_slot = -1;
+		sampled_pipeline mesh;
+		int32_t looks_slot = -1;
 		int32_t pictures_slot = -1;
-		int32_t repeat_slot = -1;
-		int32_t clamp_slot = -1;
+		int32_t filter_slot = -1;
 		bool ready = false;
-		stock::list < palette_look > sending;
+		bool apart = false;
+		palette_store stores [ PALETTES_STORES_MOST ];
+		stock::list < material_buffer > sending;
+		stock::list < gpu::view > views;
+		stock::list < bool > merged;
 		int32_t looks_sent = 0;
-		int32_t pictures_put = 0;
+		int32_t sets_made = 0;
 
 	};
+
+	bool palettes_begin ( mesh_drawer& drawer, gpu::format color, gpu::format depth );
+
+	void palettes_end ( mesh_drawer& drawer );
+
+	palette_store* palettes_find ( palette_state& state, const solid_batch& of );
+
+	bool palettes_send ( mesh_drawer& drawer, gpu::commands list, const solid_batch& of );
+
+	int32_t palettes_merge ( mesh_drawer& drawer, const solid_batch& of );
+
+	gpu::bind_set palettes_set ( mesh_drawer& drawer, const solid_batch& of );
 
 }

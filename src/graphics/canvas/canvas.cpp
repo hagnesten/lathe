@@ -1603,7 +1603,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		paint.meshes.finer = stock::log2 ( static_cast < float > ( target.width ) / static_cast < float > ( target.lit_width ) );
 		texels_snap ( request.view.view_projection, light.origin, request.view.items, request.view.looks );
 
-		fine = materials_upload ( paint.meshes, list ) && skies_air ( paint.meshes, list, light ) && ( !request.view.standing || standing_send ( paint.meshes.standing, list, *request.view.standing ) ) && ( paint.still || canvas_scene_shadows ( paint, list, request.view, target ) );
+		fine = materials_upload ( paint.meshes, list ) && skies_air ( paint.meshes, list, light ) && ( !request.view.standing || ( standing_send ( paint.meshes.standing, list, *request.view.standing ) && palettes_send ( paint.meshes, list, *request.view.standing ) ) ) && ( paint.still || canvas_scene_shadows ( paint, list, request.view, target ) );
 
 		if ( fine && !request.view.looks.empty ( ) && ( !meshes_samples ( paint.meshes, 1 ) || !texels_pass ( paint.texels, paint.meshes, list, request.view.view_projection, request.view.eye, light, request.view.items, request.view.looks ) ) ) {
 

@@ -76,6 +76,7 @@ constinit const tests::covering_row tests::covering_rows [ COVERING_ROWS ] = {
 	{ "settle_smooth", "traced_mirrors_match_on_the_graphics_card" },
 	{ "mesh_vertex", "materials_match_on_the_graphics_card" },
 	{ "mesh_pixel", "materials_match_on_the_graphics_card" },
+	{ "palette_pixel", "palettes_match_on_the_graphics_card" },
 	{ "sky_vertex", "materials_match_on_the_graphics_card" },
 	{ "line_vertex", "covering_slices_match_on_the_graphics_card" },
 	{ "line_pixel", "covering_slices_match_on_the_graphics_card" },

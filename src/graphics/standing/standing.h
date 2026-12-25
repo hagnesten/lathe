@@ -82,6 +82,9 @@ namespace graphics {
 		gpu::bind_set lamps;
 		const stock::list < gpu::bind_set >* materials = nullptr;
 		const stock::list < gpu::pipeline >* pipelines = nullptr;
+		const stock::list < bool >* merged = nullptr;
+		gpu::bind_set shared;
+		gpu::pipeline shared_pipeline;
 		const double* origin = nullptr;
 		const float* eye = nullptr;
 		float pixels_high = 0.0f;
@@ -108,6 +111,8 @@ namespace graphics {
 	bool standing_send ( standing_state& state, gpu::commands list, const solid_batch& of );
 
 	const solid_picks& standing_pick ( standing_state& state, standing_store& store, const standing_view& view, const float* matrix );
+
+	bool standing_draw_shared ( standing_state& state, gpu::commands list, const standing_view& view, const solid_picks& picks, gpu::bind_set rows, uint8_t* into, int32_t& first );
 
 	bool standing_draw ( standing_state& state, gpu::commands list, const standing_view& view, const float* constants );
 

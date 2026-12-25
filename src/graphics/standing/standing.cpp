@@ -1,5 +1,6 @@
 #include "graphics/standing/standing.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/palettes/palettes.h"
 #include "graphics/shaders/shaders.h"
 #include "graphics/wind/wind.h"
 #include "stock/strings/writer/writer.h"
@@ -52,6 +53,7 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tfloat4 across = standing_rows [ at ];\n"
 	"\tfloat4 up = standing_rows [ at + 1u ];\n"
 	"\tfloat4 forward = standing_rows [ at + 2u ];\n"
+	"\tfloat bumps = look_chosen ( forward.w );\n"
 	"\tfloat3 origin = float3 ( mesh_camera.sun.w, mesh_camera.sun_color.w, mesh_camera.ambient.w );\n"
 	"\tfloat3 place = ( standing_rows [ at + 3u ].xyz - origin ) + standing_rows [ at + 4u ].xyz;\n"
 	"\tfloat3 world = across.xyz * point.position.x + up.xyz * point.position.y + forward.xyz * point.position.z + place;\n"
@@ -62,7 +64,7 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tout.position = mesh_camera.view_projection * float4 ( out.world, 1 );\n"
 	"\tout.color = standing_rows [ at + 5u ];\n"
 	"\tout.uv = point.uv;\n"
-	"\tout.finish = float4 ( across.w, up.w, forward.w, 0 );\n"
+	"\tout.finish = float4 ( across.w, up.w, bumps, 0 );\n"
 	"\tout.tangent = float4 ( across.xyz * point.tangent.x + up.xyz * point.tangent.y + forward.xyz * point.tangent.z, dot ( side, across.xyz ) < 0 ? -point.tangent.w : point.tangent.w );\n"
 	"\tout.glow = float4 ( 0, 0, 0, 0 );\n"
 	"\tout.own = standing_rows [ at + 6u ];\n"
@@ -132,7 +134,7 @@ bool graphics::standing_begin ( standing_state& state, gpu::device on, gpu::shad
 
 	shade::result code;
 
-	stock::text source = stock::writer ( ).add ( wind_values_source ).add ( wind_source ).add ( standing_mesh_source ).take ( );
+	stock::text source = stock::writer ( ).add ( wind_values_source ).add ( wind_source ).add ( palettes_chosen_source ).add ( standing_mesh_source ).take ( );
 
 	if ( !shaders_compile ( source.get ( ), "standing_vertex", code, state.problem ) )
 		return false;
@@ -301,7 +303,7 @@ void graphics::standing_row_write ( const solid_spot& spot, const solid_look& lo
 	stock::bytes_copy ( out.own, look.own, 16 );
 	out.metal = look.metal;
 	out.rough = look.rough;
-	out.bumps = spot.material > 0 ? 1.0f : 0.0f;
+	out.bumps = static_cast < float > ( spot.material );
 	out.place [ 3 ] = meshes_layers ( look.layers );
 	out.rest [ 3 ] = spot.shape == solid::PLANE ? 0.0f : 1.0f;
 
@@ -407,6 +409,43 @@ const graphics::solid_picks& graphics::standing_pick ( standing_state& state, st
 
 }
 
+bool graphics::standing_draw_shared ( standing_state& state, gpu::commands list, const standing_view& view, const solid_picks& picks, gpu::bind_set rows, uint8_t* into, int32_t& first ) {
+
+	bool fine = gpu::bind_set_use ( list, 2, view.shared ) && gpu::bind_set_use ( list, 3, rows );
+
+	for ( int32_t level = 0; fine && level < SOLIDS_LEVELS; level++ ) {
+
+		for ( int32_t shape = 0; fine && shape < SOLIDS_COUNT; shape++ ) {
+
+			const solid_range& range = view.solids->ranges [ level ] [ shape ];
+			int32_t start = first;
+
+			for ( int32_t m = 0; m < picks.groups.count ( ); m++ ) {
+
+				const stock::list < uint32_t >& found = picks.groups [ m ].found [ level ] [ shape ];
+
+				if ( found.empty ( ) || !( *view.merged ) [ m ] )
+					continue;
+
+				stock::bytes_copy ( into + static_cast < int64_t > ( first ) * 4, found.data ( ), static_cast < int64_t > ( found.count ( ) ) * 4 );
+				first += found.count ( );
+
+			}
+
+			if ( first == start )
+				continue;
+
+			fine = gpu::draw_indexed ( list, range.index_count, first - start, range.first_index, 0, start );
+			state.draws++;
+
+		}
+
+	}
+
+	return fine;
+
+}
+
 bool graphics::standing_draw ( standing_state& state, gpu::commands list, const standing_view& view, const float* constants ) {
 
 	standing_store* store = standing_store_find ( state, *view.batch );
@@ -442,17 +481,20 @@ bool graphics::standing_draw ( standing_state& state, gpu::commands list, const 
 
 	}
 
-	gpu::pipeline using_now = ( *view.pipelines ) [ 0 ];
+	gpu::pipeline using_now = view.shared.value ? view.shared_pipeline : ( *view.pipelines ) [ 0 ];
 	bool fine = gpu::pipeline_set ( list, using_now ) && gpu::draw_data ( list, data, size ) && ( view.shadow || gpu::bind_set_use ( list, 1, view.lamps ) ) && gpu::bind_set_use ( list, 3, store->set );
 	int32_t first = 0;
 
 	fine = fine && gpu::vertices_set ( list, 0, view.points, 0 ) && gpu::vertices_set ( list, 1, state.indices.buffer, offset ) && gpu::indices_set ( list, view.indices, 0, true );
 
+	if ( view.shared.value )
+		fine = fine && standing_draw_shared ( state, list, view, picks, store->set, into, first );
+
 	for ( int32_t m = 0; fine && m < picks.groups.count ( ); m++ ) {
 
 		const solid_group& group = picks.groups [ m ];
 
-		if ( group.total == 0 || !( *view.materials ) [ m ].value )
+		if ( group.total == 0 || !( *view.materials ) [ m ].value || ( view.shared.value && ( *view.merged ) [ m ] ) )
 			continue;
 
 		if ( ( *view.pipelines ) [ m ].value != using_now.value ) {

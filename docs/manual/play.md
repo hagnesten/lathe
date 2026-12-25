@@ -1025,6 +1025,8 @@ Parts of 32 triangles or fewer have no levels, nor do parts whose triangles all 
 
 Copies of one model that have the same material and level go to the graphics card in one draw, each with its own place, color and numbers, and a still model outside the picture is left out. A model that plays a clip, or is bent by bones, morphs or the wind, is never left out, since it may reach into the picture from outside its box.
 
+Built-in shapes that stand still share draws even when their materials differ: all cubes of one level in the picture are one draw, whatever they wear. A material keeps a draw of its own when it is see-through, is painted by code or a graph, has layers, sets `coat`, `cloth`, `through`, `soft`, `stretch` or `glass`, or uses `edges clamp`. A graphics card without tables of pictures draws each material on its own, and the picture is the same.
+
 ![A valley of 420 boulders of 32,000 triangles each, drawn whole up close and coarser with distance](../media/detail.png)
 
 ### Resolution

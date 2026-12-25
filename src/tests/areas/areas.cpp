@@ -329,6 +329,7 @@
 #include "tests/pages_tests/pages_tests.h"
 #include "tests/paging_tests/paging_tests.h"
 #include "tests/pairing_tests/pairing_tests.h"
+#include "tests/palettes_tests/palettes_tests.h"
 #include "tests/panels_tests/panels_tests.h"
 #include "tests/panes_tests/panes_tests.h"
 #include "tests/parcels_tests/parcels_tests.h"
@@ -930,6 +931,7 @@ void tests::areas_add ( suite& into ) {
 	pages_tests ( into );
 	paging_tests ( into );
 	pairing_tests ( into );
+	palettes_tests ( into );
 	panels_tests ( into );
 	panes_tests ( into );
 	parcels_tests ( into );

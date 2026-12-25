@@ -353,7 +353,8 @@ bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		if ( same ) {
 
 			wind_values_of ( drawer.wind, one.sway, one.flutter, values.wind );
-			fine = gpu::upload_to_buffer ( list, one.values, MATERIALS_VALUE_BYTES, &values.wind, WIND_VALUE_BYTES ) && fine;
+			one.told.wind = values.wind;
+			fine =gpu::upload_to_buffer ( list, one.values, MATERIALS_VALUE_BYTES, &values.wind, WIND_VALUE_BYTES ) && fine;
 
 			continue;
 
@@ -368,6 +369,7 @@ bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		one.flutter = look.flutter;
 		materials_values ( look, values.look );
 		wind_values_of ( drawer.wind, one.sway, one.flutter, values.wind );
+		one.told = values;
 		one.sent = materials_send ( drawer, list, &values, MATERIALS_BUFFER_BYTES, one.values );
 
 		if ( one.paint >= 0 && drawer.paints [ one.paint ].program.value_bytes > 0 ) {
@@ -498,28 +500,34 @@ int32_t graphics::materials_sides ( const mesh_drawer& drawer, const mesh_item& 
 
 }
 
-gpu::bind_set graphics::materials_set ( mesh_drawer& drawer, stock::name path, bool casters_only ) {
-
-	material_slot& from = drawer.looks [ materials_at ( drawer, path ) ];
+void graphics::materials_pictures ( const mesh_drawer& drawer, const material_slot* from, gpu::texture* out ) {
 
 	const gpu::texture plain [ MESH_MATERIAL_PICTURES ] = { drawer.white, drawer.flat, drawer.white, drawer.white, drawer.white };
-	gpu::texture pictures [ MESH_MATERIAL_PICTURES ];
 
 	for ( int32_t p = 0; p < MESH_MATERIAL_PICTURES; p++ ) {
 
-		pictures [ p ] = meshes_picture_found ( drawer, from.pictures [ p ], materials_shows ( p ) );
+		out [ p ] = from ? meshes_picture_found ( drawer, from->pictures [ p ], materials_shows ( p ) ) : gpu::texture ( );
 
-		if ( !pictures [ p ].value )
-			pictures [ p ] = plain [ p ];
+		if ( !out [ p ].value )
+			out [ p ] = plain [ p ];
+
+	}
+
+	if ( from && from->finish.color.value && !from->finish.wanted ) {
+
+		out [ 0 ] = from->finish.color;
+		out [ 2 ] = from->finish.surface;
 
 	}
 
-	if ( from.finish.color.value && !from.finish.wanted ) {
+}
 
-		pictures [ 0 ] = from.finish.color;
-		pictures [ 2 ] = from.finish.surface;
+gpu::bind_set graphics::materials_set ( mesh_drawer& drawer, stock::name path, bool casters_only ) {
 
-	}
+	material_slot& from = drawer.looks [ materials_at ( drawer, path ) ];
+	gpu::texture pictures [ MESH_MATERIAL_PICTURES ];
+
+	materials_pictures ( drawer, &from, pictures );
 
 	gpu::sampler filter = from.look.edges == models::material_edges::CLAMP ? drawer.picture_clamp : drawer.picture_filter;
 

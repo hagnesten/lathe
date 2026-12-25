@@ -5902,6 +5902,9 @@
     <Filter Include="src\tests\pairing_tests">
       <UniqueIdentifier>{4E4A7279-5685-EDDB-78E1-1448A9E77CCC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\palettes_tests">
+      <UniqueIdentifier>{D5489B9A-82B7-2193-0D9B-700E90380122}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\panels_tests">
       <UniqueIdentifier>{D9489526-5639-0810-6F6F-E74C1CBDB8D5}</UniqueIdentifier>
     </Filter>
@@ -13043,6 +13046,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\pairing_tests\pairing_tests.cpp">
       <Filter>src\tests\pairing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\palettes_tests\palettes_tests.cpp">
+      <Filter>src\tests\palettes_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\panels_tests\panels_tests.cpp">
       <Filter>src\tests\panels_tests</Filter>
@@ -20365,6 +20371,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\pairing_tests\pairing_tests.h">
       <Filter>src\tests\pairing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\palettes_tests\palettes_tests.h">
+      <Filter>src\tests\palettes_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\panels_tests\panels_tests.h">
       <Filter>src\tests\panels_tests</Filter>

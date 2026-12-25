@@ -5264,6 +5264,9 @@
     <ClCompile Include="src\tests\pairing_tests\pairing_tests.cpp">
       <lathe_part>src/tests/pad_hub_tests/pad_hub_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\palettes_tests\palettes_tests.cpp">
+      <lathe_part>src/tests/osc_tests/osc_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\panels_tests\panels_tests.cpp">
       <lathe_part>src/tests/pad_hub_tests/pad_hub_tests.cpp</lathe_part>
     </ClCompile>
@@ -8922,6 +8925,7 @@
     <ClInclude Include="src\tests\pages_tests\pages_tests.h" />
     <ClInclude Include="src\tests\paging_tests\paging_tests.h" />
     <ClInclude Include="src\tests\pairing_tests\pairing_tests.h" />
+    <ClInclude Include="src\tests\palettes_tests\palettes_tests.h" />
     <ClInclude Include="src\tests\panels_tests\panels_tests.h" />
     <ClInclude Include="src\tests\panes_tests\panes_tests.h" />
     <ClInclude Include="src\tests\parcels_tests\parcels_tests.h" />

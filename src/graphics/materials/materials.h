@@ -57,6 +57,7 @@ namespace graphics {
 		stock::name pictures [ MATERIAL_PICTURES ];
 		stock::list < stock::text > files;
 		gpu::buffer values;
+		material_buffer told;
 		int32_t paint = -1;
 		gpu::buffer paint_values;
 		int32_t paint_room = 0;
@@ -136,6 +137,8 @@ namespace graphics {
 	bool materials_mirrored ( const mesh_item& item );
 
 	int32_t materials_sides ( const mesh_drawer& drawer, const mesh_item& item );
+
+	void materials_pictures ( const mesh_drawer& drawer, const material_slot* from, gpu::texture* out );
 
 	gpu::bind_set materials_set ( mesh_drawer& drawer, stock::name path, bool casters_only );
 

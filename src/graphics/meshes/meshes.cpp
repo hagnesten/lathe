@@ -2474,7 +2474,14 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 
 void graphics::meshes_source ( stock::writer& into, const char* met ) {
 
-	into.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( palettes_single_source ).add ( mesh_shader_source ).add ( met ).add ( liquids_plain_source );
+	into.add ( wind_values_source ).add ( palettes_single_source );
+	meshes_source_shared ( into, met );
+
+}
+
+void graphics::meshes_source_shared ( stock::writer& into, const char* met ) {
+
+	into.add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( softness_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( reveals_source ).add ( facings_source ).add ( mixing_source ).add ( mesh_shader_source ).add ( met ).add ( liquids_plain_source );
 
 }
 
@@ -2702,20 +2709,20 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 	}
 
-	return meshes_pictures_begin ( drawer ) && meshes_solids_begin ( drawer ) && finishes_begin ( drawer, gpu::format::RGBA8_SRGB ) && shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth ) && skies_begin ( drawer, on, color, depth ) && fogs_begin ( drawer, on, color, depth ) && meshes_samples ( drawer, samples );
+	return palettes_begin ( drawer, color, depth ) && meshes_pictures_begin ( drawer ) && meshes_solids_begin ( drawer ) && finishes_begin ( drawer, gpu::format::RGBA8_SRGB ) && shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth ) && skies_begin ( drawer, on, color, depth ) && fogs_begin ( drawer, on, color, depth ) && meshes_samples ( drawer, samples );
 
 }
 
 bool graphics::meshes_samples ( mesh_drawer& drawer, int32_t samples ) {
 
-	sampled_pipeline* all [ 14 ] = { &drawer.opaque, &drawer.glass [ 0 ], &drawer.glass [ 1 ], &drawer.shine [ 0 ], &drawer.shine [ 1 ], &drawer.lines, &drawer.sky_pipeline, &drawer.fog_pipeline, &drawer.skinned.mesh, &drawer.skinned.glass [ 0 ], &drawer.skinned.glass [ 1 ], &drawer.skinned.shine [ 0 ], &drawer.skinned.shine [ 1 ], &drawer.standing.mesh };
+	sampled_pipeline* all [ 15 ] = { &drawer.opaque, &drawer.glass [ 0 ], &drawer.glass [ 1 ], &drawer.shine [ 0 ], &drawer.shine [ 1 ], &drawer.lines, &drawer.sky_pipeline, &drawer.fog_pipeline, &drawer.skinned.mesh, &drawer.skinned.glass [ 0 ], &drawer.skinned.glass [ 1 ], &drawer.skinned.shine [ 0 ], &drawer.skinned.shine [ 1 ], &drawer.standing.mesh, drawer.palettes.ready ? &drawer.palettes.mesh : nullptr };
 
 	if ( drawer.samples == samples )
 		return true;
 
 	for ( sampled_pipeline* one : all ) {
 
-		if ( sampling_take ( drawer.on, *one, samples ).value )
+		if ( !one || sampling_take ( drawer.on, *one, samples ).value )
 			continue;
 
 		drawer.problem = stock::writer ( ).add ( "the pipeline for " ).add ( one->desc.name ).add ( " could not be made with " ).number ( samples ).add ( " samples" ).take ( );
@@ -2732,6 +2739,7 @@ bool graphics::meshes_samples ( mesh_drawer& drawer, int32_t samples ) {
 
 void graphics::meshes_end ( mesh_drawer& drawer ) {
 
+	palettes_end ( drawer );
 	standing_end ( drawer.standing );
 	priming_end ( drawer );
 	liquids_end ( drawer );
@@ -3064,6 +3072,12 @@ bool graphics::meshes_standing_draw ( mesh_drawer& drawer, gpu::commands list, c
 	kept.lamps = lamps;
 	kept.materials = &drawer.kept_looks;
 	kept.pipelines = &drawer.kept_pipelines;
+	kept.merged = &drawer.palettes.merged;
+	kept.shared = palettes_set ( drawer, standing );
+
+	if ( kept.shared.value )
+		kept.shared_pipeline = sampling_take ( drawer.on, drawer.palettes.mesh, drawer.samples, drawer.way );
+
 	kept.origin = light.origin;
 	kept.eye = eye;
 	kept.sees = light.sees;

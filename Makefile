@@ -1805,6 +1805,7 @@ SOURCES = \
 	src/tests/pages_tests/pages_tests.cpp \
 	src/tests/paging_tests/paging_tests.cpp \
 	src/tests/pairing_tests/pairing_tests.cpp \
+	src/tests/palettes_tests/palettes_tests.cpp \
 	src/tests/panels_tests/panels_tests.cpp \
 	src/tests/panes_tests/panes_tests.cpp \
 	src/tests/parcels_tests/parcels_tests.cpp \
@@ -4261,6 +4262,7 @@ HEADERS = \
 	src/tests/pages_tests/pages_tests.h \
 	src/tests/paging_tests/paging_tests.h \
 	src/tests/pairing_tests/pairing_tests.h \
+	src/tests/palettes_tests/palettes_tests.h \
 	src/tests/panels_tests/panels_tests.h \
 	src/tests/panes_tests/panes_tests.h \
 	src/tests/parcels_tests/parcels_tests.h \
