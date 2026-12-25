@@ -44,6 +44,8 @@ WebM, MKV, MP4, M4V, MOV and IVF files play when their pictures are H.264, VP8, 
 
 In these files most frames are kept as what changed since the one before, so going to another place takes the work of every frame since the last whole one. Convert to a `.film` for scenes that jump around, start at once or run backward, and keep the smaller file for ones that play from their start.
 
+![An H.264 film of a windmill from an MP4 file in the Game view, on the wall, on a cube and in a menu, with the file in the Content view below](../media/film-mp4.png)
+
 ## From the web
 
 `file` can be an `http://` or `https://` address of a WebM, MKV, MP4, MOV, IVF or `.film` file, or of a [playlist](#playlists). The film is found on a thread of its own: until it is, `length` is 0 and the film's time waits, while the game goes on. Then it plays as it arrives. What is ahead is fetched up to 8 MB before it is needed, going to another place asks the server for that part, and two screens with the same address share what has come. When the network is late the last picture stays and the sound falls silent, but the time goes on. A film that is not there is told under Imports in the Output view, like any film that cannot be read.
