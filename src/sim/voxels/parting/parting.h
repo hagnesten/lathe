@@ -62,9 +62,9 @@ namespace sim {
 
 	void parting_beside ( part_work& of, int32_t slot, int32_t row, int32_t other );
 
-	uint32_t parting_hold ( const chunk_grid& of, int32_t slot, int32_t row, uint32_t mask );
+	uint32_t parting_sides ( const part_piece& of, chunk_place cells );
 
-	void parting_find ( const chunk_grid& of, uint32_t hold, part_work& out );
+	void parting_find ( const chunk_grid& of, uint32_t hold, chunk_place cells, part_work& out );
 
 	bool parting_take ( chunk_grid& of, part_work& work, const part_piece& piece, stock::list < uint8_t >& made, chunk_place& corner );
 

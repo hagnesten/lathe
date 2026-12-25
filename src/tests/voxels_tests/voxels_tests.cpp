@@ -24,6 +24,12 @@ bool tests::voxels_box ( voxels_bench& bench, sim::chunk_place low, sim::chunk_p
 
 }
 
+sim::chunk_place tests::voxels_cells ( const voxels_bench& bench ) {
+
+	return { bench.grid.head->across * CHUNKS_SIDE, bench.grid.head->up * CHUNKS_SIDE, bench.grid.head->deep * CHUNKS_SIDE };
+
+}
+
 int32_t tests::voxels_count ( const voxels_bench& bench ) {
 
 	const sim::chunk_head& head = *bench.grid.head;
@@ -89,6 +95,57 @@ void tests::voxels_keep_what_is_set ( check& report ) {
 	report.expect ( voxels_box ( bench, { 0, 0, 0 }, { 47, 31, 31 }, 0 ), "all is taken out" );
 	report.same ( bench.grid.head->solid, 0, "nothing is left" );
 	report.same ( sim::chunks_left ( bench.grid ), bench.grid.head->room, "and every chunk is free again" );
+
+}
+
+void tests::voxels_start_as_a_block ( check& report ) {
+
+	voxels_bench bench;
+	voxels_bench slow;
+	sim::part_work work;
+	int32_t counts [ CHUNKS_STORED ] = { };
+	const sim::chunk_place cells = { 40, 33, 16 };
+
+	if ( !report.expect ( sim::carving_block ( bench.bytes, cells, 3 ) && sim::chunks_open ( bench.bytes.data ( ), bench.bytes.count ( ), bench.grid ), "a block of 40 by 33 by 16 cells" ) )
+		return;
+
+	voxels_start ( slow, 3, 3, 1 );
+	voxels_box ( slow, { 0, 0, 0 }, { 39, 32, 15 }, 3 );
+	sim::chunks_tally ( bench.grid, counts );
+	report.expect ( sim::chunks_hash ( bench.grid ) == sim::chunks_hash ( slow.grid ), "is what filling it cell by cell gives" );
+	report.same ( counts [ 3 ], 40 * 33 * 16, "with every cell counted by its kind" );
+	report.expect ( voxels_sound ( bench ), "and is sound" );
+	report.same ( sim::chunks_left ( bench.grid ), 0, "in no more room than it needs" );
+	sim::parting_find ( bench.grid, PARTING_TOP, cells, work );
+	report.expect ( work.pieces.count ( ) == 1 && work.pieces [ 0 ].held, "it can be held at a top that is not the end of a chunk" );
+	voxels_box ( bench, { 0, 32, 0 }, { 39, 32, 15 }, 0 );
+	sim::parting_find ( bench.grid, PARTING_TOP, cells, work );
+	report.expect ( work.pieces.count ( ) == 1 && !work.pieces [ 0 ].held, "and comes loose without its top layer" );
+
+	sim::carve_tally filled;
+
+	sim::carving_block ( bench.bytes, cells, 0 );
+	sim::carving_grow ( bench.bytes, sim::carving_ball ( { 38.0f, 30.0f, 8.0f }, 12.0f ) );
+	sim::chunks_open ( bench.bytes.data ( ), bench.bytes.count ( ), bench.grid );
+	sim::carving_fill ( bench.grid, sim::carving_ball ( { 38.0f, 30.0f, 8.0f }, 12.0f ), 2, cells, filled );
+	report.expect ( filled.count > 1000 && sim::carving_within ( bench.grid, cells ), "a filling stays inside the volume" );
+
+	const sim::chunk_place sizes [ 2 ] = { { 35, 60, 9 }, { 40, 33, 16 } };
+
+	for ( sim::chunk_place size : sizes ) {
+
+		int32_t expected = 0;
+
+		for ( int32_t i = 0; i < size.x * size.y * size.z; i++ )
+			expected += sim::chunks_kind ( bench.grid, i % size.x, i / size.x / size.z, i / size.x % size.z ) ? 1 : 0;
+
+		report.expect ( sim::carving_fit ( bench.bytes, size ) && sim::chunks_open ( bench.bytes.data ( ), bench.bytes.count ( ), bench.grid ), "a volume can be made another size" );
+		report.same ( voxels_count ( bench ), expected, "it keeps the cells that still fit" );
+		report.expect ( voxels_sound ( bench ) && sim::carving_within ( bench.grid, size ), "and is sound" );
+
+	}
+
+	report.expect ( !sim::carving_block ( bench.bytes, { 1025, 1, 1 }, 1 ), "more than 1024 cells along a side are refused" );
 
 }
 
@@ -236,15 +293,15 @@ void tests::voxels_come_loose_when_cut_off ( check& report ) {
 	voxels_box ( bench, { 4, 0, 4 }, { 7, 30, 7 }, 1 );
 	voxels_box ( bench, { 36, 0, 4 }, { 39, 30, 7 }, 1 );
 	voxels_box ( bench, { 0, 31, 0 }, { 47, 34, 15 }, 2 );
-	sim::parting_find ( bench.grid, PARTING_BOTTOM, work );
+	sim::parting_find ( bench.grid, PARTING_BOTTOM, voxels_cells ( bench ), work );
 	report.expect ( work.pieces.count ( ) == 1 && work.pieces [ 0 ].held && work.pieces [ 0 ].count == bench.grid.head->solid, "a table on two legs is one piece and held" );
 
 	voxels_box ( bench, { 4, 20, 4 }, { 7, 20, 7 }, 0 );
-	sim::parting_find ( bench.grid, PARTING_BOTTOM, work );
+	sim::parting_find ( bench.grid, PARTING_BOTTOM, voxels_cells ( bench ), work );
 	report.expect ( work.pieces.count ( ) == 2 && work.pieces [ 0 ].held && work.pieces [ 1 ].held, "with one leg cut the stump and the rest are both held" );
 
 	voxels_box ( bench, { 36, 10, 4 }, { 39, 10, 7 }, 0 );
-	sim::parting_find ( bench.grid, PARTING_BOTTOM, work );
+	sim::parting_find ( bench.grid, PARTING_BOTTOM, voxels_cells ( bench ), work );
 
 	int32_t free = -1;
 
@@ -272,7 +329,7 @@ void tests::voxels_come_loose_when_cut_off ( check& report ) {
 
 	voxels_box ( bench, { 20, 40, 5 }, { 20, 40, 5 }, 3 );
 	voxels_box ( bench, { 21, 41, 5 }, { 21, 41, 5 }, 3 );
-	sim::parting_find ( bench.grid, PARTING_BOTTOM, work );
+	sim::parting_find ( bench.grid, PARTING_BOTTOM, voxels_cells ( bench ), work );
 	report.same ( work.pieces.count ( ), 4, "cells that meet only at an edge do not hold each other" );
 
 }
@@ -539,6 +596,49 @@ void tests::voxels_let_a_ball_roll_smoothly ( check& report ) {
 
 }
 
+void tests::voxels_read_their_kinds ( check& report ) {
+
+	const char* wrong [ 7 ] = {
+
+		"",
+		"lathe grains 1\nkind \"a\"\n",
+		"lathe cells 1\n",
+		"lathe cells 1\nrough 0.5\n",
+		"lathe cells 1\nkind \"a\"\nkind \"a\"\n",
+		"lathe cells 1\nkind \"a\"\nweight 0\n",
+		"lathe cells 1\nkind \"a\"\ncolor \"#ffffff #000000\"\n"
+
+	};
+
+	sim::matter_kit kit;
+	stock::text why;
+	uint32_t strengths [ CHUNKS_STORED ] = { };
+
+	if ( !report.expect ( sim::matter_parse ( sim::matter_starter, stock::length ( sim::matter_starter ), kit, why ), why.get ( ) ) )
+		return;
+
+	int32_t steel = sim::matter_find ( kit, "steel" );
+	int32_t earth = sim::matter_find ( kit, "earth" );
+
+	report.same ( kit.kinds.count ( ), 6, "the engine's own five kinds, after empty" );
+	report.expect ( sim::matter_find ( kit, "concrete" ) == 1 && sim::matter_find ( kit, "glue" ) == MATTER_NONE, "found by name" );
+
+	if ( !report.expect ( steel > 0 && earth > 0, "steel and earth are among them" ) )
+		return;
+
+	sim::matter_strengths ( kit, strengths );
+	report.expect ( kit.kinds [ steel ].metal == 1.0f && kit.kinds [ steel ].weight == 7850.0f, "with the numbers of the file" );
+	report.expect ( strengths [ steel ] == 60000 && strengths [ earth ] == 400 && strengths [ 0 ] == 0, "and strengths in thousandths of a newton second" );
+
+	for ( const char* one : wrong ) {
+
+		why = stock::text ( );
+		report.expect ( !sim::matter_parse ( one, stock::length ( one ), kit, why ) && !why.empty ( ), stock::writer ( ).add ( "refused: " ).add ( why ).get ( ) );
+
+	}
+
+}
+
 void tests::voxels_end_in_fixed_bits ( check& report ) {
 
 	voxels_bench bench;
@@ -577,7 +677,7 @@ void tests::voxels_end_in_fixed_bits ( check& report ) {
 		sim::carving_grow ( bench.bytes, with );
 		sim::chunks_open ( bench.bytes.data ( ), bench.bytes.count ( ), bench.grid );
 		sim::carving_cut ( bench.grid, with, strengths, gone );
-		sim::parting_find ( bench.grid, PARTING_BOTTOM, work );
+		sim::parting_find ( bench.grid, PARTING_BOTTOM, voxels_cells ( bench ), work );
 
 		for ( const sim::part_piece& piece : work.pieces ) {
 
@@ -601,6 +701,7 @@ void tests::voxels_end_in_fixed_bits ( check& report ) {
 void tests::voxels_tests ( suite& into ) {
 
 	into.add ( "voxels_keep_what_is_set", voxels_keep_what_is_set );
+	into.add ( "voxels_start_as_a_block", voxels_start_as_a_block );
 	into.add ( "voxels_pack_and_unpack", voxels_pack_and_unpack );
 	into.add ( "voxels_refuse_broken_files", voxels_refuse_broken_files );
 	into.add ( "voxels_are_cut_exactly", voxels_are_cut_exactly );
@@ -610,6 +711,7 @@ void tests::voxels_tests ( suite& into ) {
 	into.add ( "voxels_answer_rays", voxels_answer_rays );
 	into.add ( "voxels_are_skinned_without_gaps", voxels_are_skinned_without_gaps );
 	into.add ( "voxels_let_a_ball_roll_smoothly", voxels_let_a_ball_roll_smoothly );
+	into.add ( "voxels_read_their_kinds", voxels_read_their_kinds );
 	into.add ( "voxels_end_in_fixed_bits", voxels_end_in_fixed_bits );
 
 }

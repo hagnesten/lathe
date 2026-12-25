@@ -27,6 +27,7 @@
 #define TYPES_ASSET_GRAINS 18
 #define TYPES_ASSET_CELS 19
 #define TYPES_ASSET_FILM 20
+#define TYPES_ASSET_CELLS 21
 #define TYPES_ASSET_CODE 22
 #define TYPES_ASSET_KINDS 23
 #define TYPES_ASSET_SHADE 23
@@ -340,6 +341,10 @@ namespace world {
 		int32_t breakable_3d = TYPES_NONE;
 		int32_t broken_3d = TYPES_NONE;
 		int32_t break_3d = TYPES_NONE;
+		int32_t voxels_3d = TYPES_NONE;
+		int32_t carve_3d = TYPES_NONE;
+		int32_t fill_3d = TYPES_NONE;
+		int32_t carved_3d = TYPES_NONE;
 		int32_t take_3d = TYPES_NONE;
 		int32_t taken_3d = TYPES_NONE;
 		int32_t take_event = TYPES_NONE;

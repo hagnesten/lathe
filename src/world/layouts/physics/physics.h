@@ -39,6 +39,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::break_hold > [ ] = { "loose", "bottom", "top", "sides", "round" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::carve_form > [ ] = { "ball", "box", "capsule" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::broken_shape > [ ] = { "cube", "sphere", "cylinder", "cone", "model" };
 
 	template < >
@@ -353,6 +356,62 @@ namespace world {
 		ROWS_FIELD ( lathe::break_3d, impulse ),
 		ROWS_FIELD ( lathe::break_3d, loose ),
 		ROWS_FIELD ( lathe::break_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::voxels_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::voxels_3d, kinds, .asset = TYPES_ASSET_CELLS, .tip = "A .cells file that says what the cells can be made of; empty uses the engine's own kinds" ),
+		ROWS_FIELD ( lathe::voxels_3d, start, .tip = "Kept by the editor: the cells it starts with; none fills it with one kind" ),
+		ROWS_FIELD ( lathe::voxels_3d, cells, .tip = "Kept by the engine: the cells as they are now" ),
+		ROWS_FIELD ( lathe::voxels_3d, size, .least = 0.001, .tip = "How large it is, in meters, around its middle" ),
+		ROWS_FIELD ( lathe::voxels_3d, cell, .least = 0.001, .tip = "How wide a cell is, in meters; at most 1024 fit along a side" ),
+		ROWS_FIELD ( lathe::voxels_3d, kind, .least = 0.0, .most = 255.0, .tip = "The kind it is filled with, counted from 1 in the order of the kinds; 0 leaves it empty" ),
+		ROWS_FIELD ( lathe::voxels_3d, hold, .names = rows_names < lathe::break_hold > ( ), .tip = "Where a still one is fixed; cells no longer joined to it there fall" ),
+		ROWS_FIELD ( lathe::voxels_3d, keep, .least = 1.0, .tip = "The fewest cells a loose piece needs to fall as a body; smaller ones are gone at once" ),
+		ROWS_FIELD ( lathe::voxels_3d, most, .least = 0.0, .tip = "The most loose pieces of it at a time; the ones that have been loose longest go first" ),
+		ROWS_FIELD ( lathe::voxels_3d, since, .tip = "Kept by the engine: the tick it came loose at; 0 for a whole one" ),
+		ROWS_FIELD ( lathe::voxels_3d, from, .tip = "Kept by the engine: the volume it came off" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::carve_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::carve_3d, into, .tip = "The volume to cut; none cuts every one it reaches" ),
+		ROWS_FIELD ( lathe::carve_3d, at, .tip = "The middle of the cut in the world, or one end of a capsule" ),
+		ROWS_FIELD ( lathe::carve_3d, to, .tip = "The other end of a capsule" ),
+		ROWS_FIELD ( lathe::carve_3d, turn, .tip = "How a box is turned" ),
+		ROWS_FIELD ( lathe::carve_3d, half, .tip = "Half the size of a box, in meters" ),
+		ROWS_FIELD ( lathe::carve_3d, radius, .tip = "The radius of a ball or capsule, in meters" ),
+		ROWS_FIELD ( lathe::carve_3d, shape, .names = rows_names < lathe::carve_form > ( ), .tip = "What is cut out" ),
+		ROWS_FIELD ( lathe::carve_3d, power, .tip = "How hard it cuts, in newton seconds, falling to nothing at the rim of a ball or capsule; cells stronger than that stay. 0 cuts them all" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::fill_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::fill_3d, into, .tip = "The volume to fill; none fills every one it reaches" ),
+		ROWS_FIELD ( lathe::fill_3d, at, .tip = "The middle of the filling in the world, or one end of a capsule" ),
+		ROWS_FIELD ( lathe::fill_3d, to, .tip = "The other end of a capsule" ),
+		ROWS_FIELD ( lathe::fill_3d, turn, .tip = "How a box is turned" ),
+		ROWS_FIELD ( lathe::fill_3d, half, .tip = "Half the size of a box, in meters" ),
+		ROWS_FIELD ( lathe::fill_3d, radius, .tip = "The radius of a ball or capsule, in meters" ),
+		ROWS_FIELD ( lathe::fill_3d, shape, .names = rows_names < lathe::carve_form > ( ), .tip = "What is filled" ),
+		ROWS_FIELD ( lathe::fill_3d, kind, .tip = "The kind its cells become, counted from 1" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::carved_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::carved_3d, from, .tip = "The volume that lost cells" ),
+		ROWS_FIELD ( lathe::carved_3d, middle, .tip = "The middle of the cells that are gone, in the world" ),
+		ROWS_FIELD ( lathe::carved_3d, cells, .tip = "How many cells are gone, without those of loose pieces" ),
+		ROWS_FIELD ( lathe::carved_3d, loose, .tip = "How many pieces came loose as bodies" ),
+		ROWS_FIELD ( lathe::carved_3d, weight, .tip = "What the cells that are gone weighed, in kilograms" )
 
 	};
 

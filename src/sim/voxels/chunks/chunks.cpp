@@ -28,6 +28,7 @@ bool sim::chunks_clear ( stock::list < uint8_t >& bytes, int32_t across, int32_t
 	head.up = up;
 	head.deep = deep;
 	head.room = room;
+	head.mark = stock::hash_bytes ( &head, 3 * sizeof ( int32_t ) );
 	bytes.resize ( static_cast < int32_t > ( chunks_bytes ( across, up, deep, room ) ) );
 	stock::bytes_zero ( bytes.data ( ), bytes.count ( ) );
 	stock::bytes_copy ( bytes.data ( ), &head, sizeof ( head ) );
@@ -38,7 +39,7 @@ bool sim::chunks_clear ( stock::list < uint8_t >& bytes, int32_t across, int32_t
 
 bool sim::chunks_open ( uint8_t* bytes, int64_t size, chunk_grid& out ) {
 
-	static_assert ( sizeof ( chunk_head ) == 32 && sizeof ( chunk ) == 4616, "a saved volume has no padding" );
+	static_assert ( sizeof ( chunk_head ) == 40 && sizeof ( chunk ) == 4616, "a saved volume has no padding" );
 
 	out = chunk_grid ( );
 
@@ -262,6 +263,47 @@ bool sim::chunks_set ( chunk_grid& of, int32_t x, int32_t y, int32_t z, uint32_t
 
 }
 
+void sim::chunks_mark ( chunk_grid& of, const int32_t* slots, int32_t count ) {
+
+	uint64_t made = of.head->mark;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const chunk* held = chunks_stored ( of, slots [ i ] );
+
+		made = stock::hash_bytes ( slots + i, sizeof ( int32_t ), made );
+		made = held ? stock::hash_bytes ( held->kinds, CHUNKS_CELLS, made ) : stock::hash_bytes ( of.table + slots [ i ], sizeof ( uint32_t ), made );
+
+	}
+
+	of.head->mark = made;
+
+}
+
+void sim::chunks_tally ( const chunk_grid& of, int32_t* out ) {
+
+	for ( int32_t i = 0; i < static_cast < int32_t > ( CHUNKS_STORED ); i++ )
+		out [ i ] = 0;
+
+	for ( int32_t slot = 0; slot < chunks_count ( of ); slot++ ) {
+
+		const chunk* held = chunks_stored ( of, slot );
+
+		if ( !held ) {
+
+			out [ of.table [ slot ] ] += CHUNKS_CELLS;
+
+			continue;
+
+		}
+
+		for ( uint8_t cell : held->kinds )
+			out [ cell ]++;
+
+	}
+
+}
+
 uint64_t sim::chunks_hash ( const chunk_grid& of ) {
 
 	uint64_t made = stock::hash_bytes ( of.head, 3 * sizeof ( int32_t ) );
@@ -447,6 +489,8 @@ bool sim::chunks_read ( const uint8_t* from, int32_t size, stock::list < uint8_t
 		chunks_settle ( grid, slot );
 
 	}
+
+	grid.head->mark = stock::hash_bytes ( from, size );
 
 	return true;
 

@@ -10,7 +10,7 @@
 #include "physics/dynamics/zones/zones.h"
 #include "play/strands/strands.h"
 
-#define SHARING_TYPES 18
+#define SHARING_TYPES 19
 
 namespace play {
 

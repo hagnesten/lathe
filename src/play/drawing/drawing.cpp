@@ -34,6 +34,7 @@
 #include "play/lineup/lineup.h"
 #include "play/pixeling/pixeling.h"
 #include "play/break_looks/break_looks.h"
+#include "play/carve_looks/carve_looks.h"
 #include "play/drape_looks/drape_looks.h"
 #include "play/pour_looks/pour_looks.h"
 #include "play/rope_looks/rope_looks.h"
@@ -1407,6 +1408,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	drape_looks_gather ( in, eye.place, eye.sees, out.items );
 	pour_looks_gather ( in, eye.place, eye.sees, out.items );
 	break_looks_gather ( in, eye.place, eye.sees, out.items );
+	carve_looks_gather ( in, eye.place, eye.sees, out.items );
 	singling_gather ( in, eye.place, eye.sees, out.items );
 	decals_gather ( in, eye.place, eye.sees, out.decals );
 	filtering_gather ( in, eye, out.filters );

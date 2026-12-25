@@ -32,6 +32,7 @@ namespace sim {
 		int32_t free = CHUNKS_NONE;
 		int32_t solid = 0;
 		uint32_t changes = 0;
+		uint64_t mark = 0;
 
 	};
 
@@ -88,7 +89,11 @@ namespace sim {
 
 	bool chunks_set ( chunk_grid& of, int32_t x, int32_t y, int32_t z, uint32_t kind );
 
+	void chunks_mark ( chunk_grid& of, const int32_t* slots, int32_t count );
+
 	uint64_t chunks_hash ( const chunk_grid& of );
+
+	void chunks_tally ( const chunk_grid& of, int32_t* out );
 
 	void chunks_run ( uint32_t kind, uint32_t count, stock::list < uint8_t >& out );
 

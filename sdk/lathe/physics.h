@@ -821,6 +821,66 @@ namespace lathe {
 
 	};
 
+	struct voxels_3d {
+
+		text kinds;
+		buffer < uint8_t > start;
+		buffer < uint8_t > cells;
+		vector3 size = { 4.0f, 3.0f, 0.5f };
+		float cell = 0.1f;
+		uint32_t kind = 1;
+		uint32_t hold = BREAK_BOTTOM;
+		int32_t keep = 8;
+		int32_t most = 64;
+		int64_t since = 0;
+		entity from;
+
+	};
+
+	enum carve_form : uint32_t {
+
+		CARVE_BALL = 0,
+		CARVE_BOX = 1,
+		CARVE_CAPSULE = 2
+
+	};
+
+	struct carve_3d {
+
+		entity into;
+		vector3 at;
+		vector3 to;
+		vector4 turn = { 0.0f, 0.0f, 0.0f, 1.0f };
+		vector3 half = { 0.5f, 0.5f, 0.5f };
+		float radius = 0.5f;
+		uint32_t shape = CARVE_BALL;
+		float power = 0.0f;
+
+	};
+
+	struct fill_3d {
+
+		entity into;
+		vector3 at;
+		vector3 to;
+		vector4 turn = { 0.0f, 0.0f, 0.0f, 1.0f };
+		vector3 half = { 0.5f, 0.5f, 0.5f };
+		float radius = 0.5f;
+		uint32_t shape = CARVE_BALL;
+		uint32_t kind = 1;
+
+	};
+
+	struct carved_3d {
+
+		entity from;
+		vector3 middle;
+		int32_t cells = 0;
+		int32_t loose = 0;
+		float weight = 0.0f;
+
+	};
+
 	enum take_after : uint32_t {
 
 		TAKE_STAY = 0,

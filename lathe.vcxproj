@@ -1023,6 +1023,8 @@
     <ClCompile Include="src\play\camerawork\pursuing\pursuing.cpp" />
     <ClCompile Include="src\play\camerawork\shaking\shaking.cpp" />
     <ClCompile Include="src\play\camerawork\shots\shots.cpp" />
+    <ClCompile Include="src\play\carve_looks\carve_looks.cpp" />
+    <ClCompile Include="src\play\carving\carving.cpp" />
     <ClCompile Include="src\play\casting\casting.cpp" />
     <ClCompile Include="src\play\cels\playing\playing.cpp" />
     <ClCompile Include="src\play\cels\reading\reading.cpp" />
@@ -1233,6 +1235,7 @@
     <ClCompile Include="src\sim\voxels\carving\carving.cpp" />
     <ClCompile Include="src\sim\voxels\chunks\chunks.cpp" />
     <ClCompile Include="src\sim\voxels\covering\covering.cpp" />
+    <ClCompile Include="src\sim\voxels\matter\matter.cpp" />
     <ClCompile Include="src\sim\voxels\parting\parting.cpp" />
     <ClCompile Include="src\sim\voxels\seeking\seeking.cpp" />
     <ClCompile Include="src\sim\voxels\skinning\skinning.cpp" />
@@ -1439,6 +1442,7 @@
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
     <ClCompile Include="src\tests\carrying_tests\carrying_tests.cpp" />
+    <ClCompile Include="src\tests\carving_tests\carving_tests.cpp" />
     <ClCompile Include="src\tests\casting_tests\casting_tests.cpp" />
     <ClCompile Include="src\tests\cels_tests\cels_tests.cpp" />
     <ClCompile Include="src\tests\choices_tests\choices_tests.cpp" />
@@ -2060,6 +2064,7 @@
     <ClCompile Include="src\workshop\handling\handling.cpp" />
     <ClCompile Include="src\workshop\hiding\hiding.cpp" />
     <ClCompile Include="src\workshop\history\history.cpp" />
+    <ClCompile Include="src\workshop\hollowing\hollowing.cpp" />
     <ClCompile Include="src\workshop\hub\hub.cpp" />
     <ClCompile Include="src\workshop\imports\imports.cpp" />
     <ClCompile Include="src\workshop\inking\inking.cpp" />
@@ -3375,6 +3380,8 @@
     <ClInclude Include="src\play\camerawork\pursuing\pursuing.h" />
     <ClInclude Include="src\play\camerawork\shaking\shaking.h" />
     <ClInclude Include="src\play\camerawork\shots\shots.h" />
+    <ClInclude Include="src\play\carve_looks\carve_looks.h" />
+    <ClInclude Include="src\play\carving\carving.h" />
     <ClInclude Include="src\play\casting\casting.h" />
     <ClInclude Include="src\play\cels\playing\playing.h" />
     <ClInclude Include="src\play\cels\reading\reading.h" />
@@ -3588,6 +3595,7 @@
     <ClInclude Include="src\sim\voxels\carving\carving.h" />
     <ClInclude Include="src\sim\voxels\chunks\chunks.h" />
     <ClInclude Include="src\sim\voxels\covering\covering.h" />
+    <ClInclude Include="src\sim\voxels\matter\matter.h" />
     <ClInclude Include="src\sim\voxels\parting\parting.h" />
     <ClInclude Include="src\sim\voxels\seeking\seeking.h" />
     <ClInclude Include="src\sim\voxels\skinning\skinning.h" />
@@ -3807,6 +3815,7 @@
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
     <ClInclude Include="src\tests\carrying_tests\carrying_tests.h" />
+    <ClInclude Include="src\tests\carving_tests\carving_tests.h" />
     <ClInclude Include="src\tests\casting_tests\casting_tests.h" />
     <ClInclude Include="src\tests\cels_tests\cels_tests.h" />
     <ClInclude Include="src\tests\choices_tests\choices_tests.h" />
@@ -4430,6 +4439,7 @@
     <ClInclude Include="src\workshop\handling\handling.h" />
     <ClInclude Include="src\workshop\hiding\hiding.h" />
     <ClInclude Include="src\workshop\history\history.h" />
+    <ClInclude Include="src\workshop\hollowing\hollowing.h" />
     <ClInclude Include="src\workshop\hub\hub.h" />
     <ClInclude Include="src\workshop\imports\imports.h" />
     <ClInclude Include="src\workshop\inking\inking.h" />

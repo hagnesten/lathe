@@ -54,11 +54,17 @@ namespace sim {
 
 	uint32_t carving_share ( const carve_shape& of, int32_t x, int32_t y, int32_t z );
 
+	bool carving_block ( stock::list < uint8_t >& bytes, chunk_place cells, uint32_t kind );
+
+	bool carving_within ( const chunk_grid& of, chunk_place cells );
+
+	bool carving_fit ( stock::list < uint8_t >& bytes, chunk_place cells );
+
 	bool carving_grow ( stock::list < uint8_t >& bytes, const carve_shape& with );
 
 	bool carving_cut ( chunk_grid& of, const carve_shape& with, const uint32_t* strengths, carve_tally& out );
 
-	bool carving_fill ( chunk_grid& of, const carve_shape& with, uint32_t kind, carve_tally& out );
+	bool carving_fill ( chunk_grid& of, const carve_shape& with, uint32_t kind, chunk_place cells, carve_tally& out );
 
 	template < typename changes > bool carving_each ( chunk_grid& of, const carve_shape& with, changes&& change, carve_tally& out ) {
 

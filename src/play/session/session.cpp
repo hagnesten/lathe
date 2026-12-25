@@ -15,6 +15,8 @@
 #include "play/camerawork/shaking/shaking.h"
 #include "play/camerawork/shots/shots.h"
 #include "play/graining/graining.h"
+#include "play/carving/carving.h"
+#include "play/carve_looks/carve_looks.h"
 #include "play/laying/laying.h"
 #include "play/navigating/navigating.h"
 #include "play/recording/recording.h"
@@ -989,6 +991,8 @@ void play::play_stop ( play_state& state ) {
 	gripping_start ( state.gripping );
 	state.handling = handling_state ( );
 	graining_close ( );
+	carving_close ( );
+	carve_looks_close ( );
 	tilework_close ( );
 	casting_close ( );
 	cel_close ( );

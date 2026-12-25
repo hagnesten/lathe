@@ -87,6 +87,7 @@ void play::sharing_types ( const world::type_registry& types, bool flat, int32_t
 		flat ? types.one_way_2d : types.one_way_3d,
 		flat ? types.outline_2d : types.heights_3d,
 		flat ? TYPES_NONE : types.broken_3d,
+		flat ? TYPES_NONE : types.voxels_3d,
 		types.enclosure
 
 	};
@@ -324,7 +325,7 @@ bool play::sharing_same_tables ( const world::world& in, const shared_space& of 
 
 void play::sharing_scan_models ( const world::world& in, shared_space& of ) {
 
-	if ( of.shaped == forming_version ( ) && !world::stamps_open ( in.stamps, in.types.collider_3d, of.seen ) && !world::stamps_open ( in.stamps, in.types.model_3d, of.seen ) && !world::stamps_open ( in.stamps, in.types.heights_3d, of.seen ) )
+	if ( of.shaped == forming_version ( ) && !world::stamps_open ( in.stamps, in.types.collider_3d, of.seen ) && !world::stamps_open ( in.stamps, in.types.model_3d, of.seen ) && !world::stamps_open ( in.stamps, in.types.heights_3d, of.seen ) && !world::stamps_open ( in.stamps, in.types.voxels_3d, of.seen ) )
 		return;
 
 	stock::list < attached_part > parts;

@@ -95,29 +95,22 @@ void sim::parting_beside ( part_work& of, int32_t slot, int32_t row, int32_t oth
 
 }
 
-uint32_t sim::parting_hold ( const chunk_grid& of, int32_t slot, int32_t row, uint32_t mask ) {
+uint32_t sim::parting_sides ( const part_piece& of, chunk_place cells ) {
 
-	const int32_t last = CHUNKS_SIDE - 1;
-	int32_t x = slot % of.head->across;
-	int32_t z = slot / of.head->across % of.head->deep;
-	int32_t y = slot / of.head->across / of.head->deep;
-	int32_t up = row / CHUNKS_SIDE;
-	int32_t deep = row % CHUNKS_SIDE;
-	bool every = row == PARTING_EVERY;
 	uint32_t made = 0;
 
-	made |= x == 0 && mask & 1u ? PARTING_LEFT : 0;
-	made |= x == of.head->across - 1 && mask & 1u << last ? PARTING_RIGHT : 0;
-	made |= y == 0 && ( every || up == 0 ) ? PARTING_BOTTOM : 0;
-	made |= y == of.head->up - 1 && ( every || up == last ) ? PARTING_TOP : 0;
-	made |= z == 0 && ( every || deep == 0 ) ? PARTING_BACK : 0;
-	made |= z == of.head->deep - 1 && ( every || deep == last ) ? PARTING_FRONT : 0;
+	made |= of.low.x <= 0 ? PARTING_LEFT : 0;
+	made |= of.high.x >= cells.x - 1 ? PARTING_RIGHT : 0;
+	made |= of.low.y <= 0 ? PARTING_BOTTOM : 0;
+	made |= of.high.y >= cells.y - 1 ? PARTING_TOP : 0;
+	made |= of.low.z <= 0 ? PARTING_BACK : 0;
+	made |= of.high.z >= cells.z - 1 ? PARTING_FRONT : 0;
 
 	return made;
 
 }
 
-void sim::parting_find ( const chunk_grid& of, uint32_t hold, part_work& out ) {
+void sim::parting_find ( const chunk_grid& of, uint32_t hold, chunk_place cells, part_work& out ) {
 
 	const int32_t last = CHUNKS_SIDE - 1;
 	stock::list < int32_t > places;
@@ -196,11 +189,13 @@ void sim::parting_find ( const chunk_grid& of, uint32_t hold, part_work& out ) {
 		int32_t more = every ? last : 0;
 
 		piece.count += every ? CHUNKS_CELLS : wide;
-		piece.held = piece.held || ( parting_hold ( of, run.slot, run.row, run.mask ) & hold );
 		piece.low = { stock::min ( piece.low.x, from ), stock::min ( piece.low.y, y ), stock::min ( piece.low.z, z ) };
 		piece.high = { stock::max ( piece.high.x, from + wide - 1 ), stock::max ( piece.high.y, y + more ), stock::max ( piece.high.z, z + more ) };
 
 	}
+
+	for ( part_piece& piece : out.pieces )
+		piece.held = ( parting_sides ( piece, cells ) & hold ) != 0;
 
 }
 
@@ -279,9 +274,16 @@ void sim::parting_drop ( chunk_grid& of, part_work& work, const part_piece& piec
 
 	}
 
-	for ( int32_t slot = 0; slot < chunks_count ( of ); slot++ )
+	stock::list < int32_t > slots;
+
+	for ( const part_run& run : work.runs )
+		if ( run.root == piece.root && ( slots.empty ( ) || slots.back ( ) != run.slot ) )
+			slots.push ( run.slot );
+
+	for ( int32_t slot : slots )
 		chunks_settle ( of, slot );
 
+	chunks_mark ( of, slots.data ( ), slots.count ( ) );
 	of.head->changes++;
 
 }

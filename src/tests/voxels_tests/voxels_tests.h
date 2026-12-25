@@ -6,6 +6,7 @@
 #include "sim/voxels/covering/covering.h"
 #include "sim/voxels/seeking/seeking.h"
 #include "sim/voxels/skinning/skinning.h"
+#include "sim/voxels/matter/matter.h"
 #include "physics/dynamics/space/space.h"
 
 namespace tests {
@@ -21,7 +22,11 @@ namespace tests {
 
 	bool voxels_box ( voxels_bench& bench, sim::chunk_place low, sim::chunk_place high, uint32_t kind );
 
+	sim::chunk_place voxels_cells ( const voxels_bench& bench );
+
 	int32_t voxels_count ( const voxels_bench& bench );
+
+	void voxels_start_as_a_block ( check& report );
 
 	bool voxels_sound ( const voxels_bench& bench );
 
@@ -44,6 +49,8 @@ namespace tests {
 	void voxels_are_skinned_without_gaps ( check& report );
 
 	void voxels_let_a_ball_roll_smoothly ( check& report );
+
+	void voxels_read_their_kinds ( check& report );
 
 	void voxels_end_in_fixed_bits ( check& report );
 

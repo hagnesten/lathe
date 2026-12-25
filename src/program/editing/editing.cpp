@@ -40,6 +40,7 @@
 #include "play/forming/forming.h"
 #include "play/taking/taking.h"
 #include "play/graining/graining.h"
+#include "play/carving/carving.h"
 #include "play/casting/casting.h"
 #include "play/cels/shelf/shelf.h"
 #include "play/tilework/tilework.h"
@@ -1212,6 +1213,7 @@ void program::editing_assets ( doing_state& state, workshop::shell& made, graphi
 		content::holding_again ( one );
 		play::perusing_forget ( made.play.keeping.files, one );
 		play::graining_forget ( one );
+		play::carving_forget ( one );
 		play::tilework_forget ( one );
 		play::casting_forget ( one );
 		play::cel_forget ( one );

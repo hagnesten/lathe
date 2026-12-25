@@ -147,6 +147,131 @@ uint32_t sim::carving_share ( const carve_shape& of, int32_t x, int32_t y, int32
 
 }
 
+bool sim::carving_block ( stock::list < uint8_t >& bytes, chunk_place cells, uint32_t kind ) {
+
+	const int32_t across = ( cells.x + CHUNKS_SIDE - 1 ) / CHUNKS_SIDE;
+	const int32_t up = ( cells.y + CHUNKS_SIDE - 1 ) / CHUNKS_SIDE;
+	const int32_t deep = ( cells.z + CHUNKS_SIDE - 1 ) / CHUNKS_SIDE;
+	const int32_t whole = ( cells.x / CHUNKS_SIDE ) * ( cells.y / CHUNKS_SIDE ) * ( cells.z / CHUNKS_SIDE );
+	chunk_grid grid;
+	stock::list < int32_t > slots;
+
+	if ( cells.x < 1 || cells.y < 1 || cells.z < 1 || kind >= CHUNKS_STORED || !chunks_clear ( bytes, across, up, deep, 0 ) )
+		return false;
+
+	if ( !chunks_grow ( bytes, kind ? across * up * deep - whole : 0 ) || !chunks_open ( bytes.data ( ), bytes.count ( ), grid ) )
+		return false;
+
+	for ( int32_t slot = 0; kind && slot < chunks_count ( grid ); slot++ ) {
+
+		int32_t x = stock::min ( cells.x - slot % across * CHUNKS_SIDE, CHUNKS_SIDE );
+		int32_t z = stock::min ( cells.z - slot / across % deep * CHUNKS_SIDE, CHUNKS_SIDE );
+		int32_t y = stock::min ( cells.y - slot / across / deep * CHUNKS_SIDE, CHUNKS_SIDE );
+
+		slots.push ( slot );
+
+		if ( x == CHUNKS_SIDE && y == CHUNKS_SIDE && z == CHUNKS_SIDE ) {
+
+			grid.table [ slot ] = kind;
+			grid.head->solid += CHUNKS_CELLS;
+
+			continue;
+
+		}
+
+		chunk* held = chunks_unpack ( grid, slot );
+
+		for ( int32_t cell = 0; cell < CHUNKS_CELLS; cell++ )
+			if ( cell % CHUNKS_SIDE < x && cell / CHUNKS_SIDE % CHUNKS_SIDE < z && cell / CHUNKS_ROWS < y )
+				chunks_put ( grid, *held, cell, kind );
+
+	}
+
+	chunks_mark ( grid, slots.data ( ), slots.count ( ) );
+
+	return true;
+
+}
+
+bool sim::carving_within ( const chunk_grid& of, chunk_place cells ) {
+
+	const chunk_head& head = *of.head;
+
+	if ( head.across != ( cells.x + CHUNKS_SIDE - 1 ) / CHUNKS_SIDE || head.up != ( cells.y + CHUNKS_SIDE - 1 ) / CHUNKS_SIDE || head.deep != ( cells.z + CHUNKS_SIDE - 1 ) / CHUNKS_SIDE )
+		return false;
+
+	for ( int32_t slot = 0; slot < chunks_count ( of ); slot++ ) {
+
+		int32_t x = cells.x - slot % head.across * CHUNKS_SIDE;
+		int32_t z = cells.z - slot / head.across % head.deep * CHUNKS_SIDE;
+		int32_t y = cells.y - slot / head.across / head.deep * CHUNKS_SIDE;
+
+		if ( ( x >= CHUNKS_SIDE && y >= CHUNKS_SIDE && z >= CHUNKS_SIDE ) || !chunks_solid ( of, slot ) )
+			continue;
+
+		uint32_t inside = x >= CHUNKS_SIDE ? 0xFFFFu : ( 1u << x ) - 1u;
+
+		for ( int32_t row = 0; row < CHUNKS_ROWS; row++ )
+			if ( chunks_row ( of, slot, row ) & ( row / CHUNKS_SIDE < y && row % CHUNKS_SIDE < z ? ~inside : ~0u ) )
+				return false;
+
+	}
+
+	return true;
+
+}
+
+bool sim::carving_fit ( stock::list < uint8_t >& bytes, chunk_place cells ) {
+
+	stock::list < uint8_t > made;
+	stock::list < int32_t > slots;
+	chunk_grid from;
+	chunk_grid to;
+
+	if ( !chunks_open ( bytes.data ( ), bytes.count ( ), from ) )
+		return false;
+
+	if ( carving_within ( from, cells ) )
+		return true;
+
+	if ( !carving_block ( made, cells, 0 ) || !chunks_open ( made.data ( ), made.count ( ), to ) )
+		return false;
+
+	for ( int32_t slot = 0; slot < chunks_count ( to ); slot++ ) {
+
+		int32_t x = slot % to.head->across;
+		int32_t z = slot / to.head->across % to.head->deep;
+		int32_t y = slot / to.head->across / to.head->deep;
+
+		if ( x >= from.head->across || y >= from.head->up || z >= from.head->deep || !chunks_solid ( from, chunks_slot ( from, x, y, z ) ) )
+			continue;
+
+		if ( chunks_left ( to ) == 0 && ( !chunks_grow ( made, to.head->used + CHUNKS_SIDE ) || !chunks_open ( made.data ( ), made.count ( ), to ) ) )
+			return false;
+
+		chunk* held = chunks_unpack ( to, slot );
+
+		for ( int32_t cell = 0; cell < CHUNKS_CELLS; cell++ ) {
+
+			chunk_place at = { x * CHUNKS_SIDE + cell % CHUNKS_SIDE, y * CHUNKS_SIDE + cell / CHUNKS_ROWS, z * CHUNKS_SIDE + cell / CHUNKS_SIDE % CHUNKS_SIDE };
+
+			if ( at.x < cells.x && at.y < cells.y && at.z < cells.z )
+				chunks_put ( to, *held, cell, chunks_kind ( from, at.x, at.y, at.z ) );
+
+		}
+
+		chunks_settle ( to, slot );
+		slots.push ( slot );
+
+	}
+
+	chunks_mark ( to, slots.data ( ), slots.count ( ) );
+	bytes = stock::move ( made );
+
+	return true;
+
+}
+
 bool sim::carving_grow ( stock::list < uint8_t >& bytes, const carve_shape& with ) {
 
 	chunk_grid grid;
@@ -164,7 +289,8 @@ bool sim::carving_grow ( stock::list < uint8_t >& bytes, const carve_shape& with
 
 bool sim::carving_cut ( chunk_grid& of, const carve_shape& with, const uint32_t* strengths, carve_tally& out ) {
 
-	return carving_each ( of, with, [ & ] ( uint32_t was, int32_t x, int32_t y, int32_t z ) {
+	int32_t first = out.slots.count ( );
+	bool fits = carving_each ( of, with, [ & ] ( uint32_t was, int32_t x, int32_t y, int32_t z ) {
 
 		if ( !was )
 			return was;
@@ -178,17 +304,26 @@ bool sim::carving_cut ( chunk_grid& of, const carve_shape& with, const uint32_t*
 
 	}, out );
 
+	chunks_mark ( of, out.slots.data ( ) + first, out.slots.count ( ) - first );
+
+	return fits;
+
 }
 
-bool sim::carving_fill ( chunk_grid& of, const carve_shape& with, uint32_t kind, carve_tally& out ) {
+bool sim::carving_fill ( chunk_grid& of, const carve_shape& with, uint32_t kind, chunk_place cells, carve_tally& out ) {
 
 	if ( kind >= CHUNKS_STORED )
 		return false;
 
-	return carving_each ( of, with, [ & ] ( uint32_t was, int32_t x, int32_t y, int32_t z ) {
+	int32_t first = out.slots.count ( );
+	bool fits = carving_each ( of, with, [ & ] ( uint32_t was, int32_t x, int32_t y, int32_t z ) {
 
-		return carving_share ( with, x, y, z ) ? kind : was;
+		return x < cells.x && y < cells.y && z < cells.z && carving_share ( with, x, y, z ) ? kind : was;
 
 	}, out );
+
+	chunks_mark ( of, out.slots.data ( ) + first, out.slots.count ( ) - first );
+
+	return fits;
 
 }

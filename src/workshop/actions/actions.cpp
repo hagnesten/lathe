@@ -5,6 +5,7 @@
 #include "workshop/networking/networking.h"
 #include "workshop/gauging/gauging.h"
 #include "workshop/chopping/chopping.h"
+#include "workshop/hollowing/hollowing.h"
 #include "workshop/stepping/stepping.h"
 #include "workshop/hairs/hairs.h"
 #include "workshop/reels/reels.h"
@@ -1028,6 +1029,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	profiling_register ( registry );
 	gauging_register ( registry );
 	chopping_register ( registry );
+	hollowing_register ( registry );
 	stepping_register ( registry );
 	figures_register ( registry );
 	bodies_register ( registry );

@@ -1,4 +1,5 @@
 #include "sim/voxels/skinning/skinning.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
 
 uint32_t sim::skinning_shown ( const chunk_grid& of, const int32_t* cell, int32_t axis, int32_t side ) {
@@ -235,6 +236,108 @@ void sim::skinning_join ( const stock::list < skin_quad >& of, float cell, skin_
 		}
 
 	}
+
+}
+
+sim::chunk_place sim::skinning_groups ( const chunk_grid& of ) {
+
+	return { ( of.head->across + SKINNING_GROUP - 1 ) / SKINNING_GROUP, ( of.head->up + SKINNING_GROUP - 1 ) / SKINNING_GROUP, ( of.head->deep + SKINNING_GROUP - 1 ) / SKINNING_GROUP };
+
+}
+
+void sim::skinning_marks ( const chunk_grid& of, stock::list < uint64_t >& out ) {
+
+	out.clear ( );
+	out.reserve ( chunks_count ( of ) );
+
+	for ( int32_t slot = 0; slot < chunks_count ( of ); slot++ ) {
+
+		const chunk* held = chunks_stored ( of, slot );
+
+		out.push ( held ? stock::hash_bytes ( held->kinds, CHUNKS_CELLS ) : static_cast < uint64_t > ( of.table [ slot ] ) );
+
+	}
+
+}
+
+uint64_t sim::skinning_layer ( const chunk_grid& of, int32_t slot, int32_t axis, int32_t at ) {
+
+	uint16_t solid [ CHUNKS_SIDE ] = { };
+
+	for ( int32_t i = 0; i < CHUNKS_SIDE; i++ ) {
+
+		if ( axis == 1 )
+			solid [ i ] = static_cast < uint16_t > ( chunks_row ( of, slot, at * CHUNKS_SIDE + i ) );
+		else if ( axis == 2 )
+			solid [ i ] = static_cast < uint16_t > ( chunks_row ( of, slot, i * CHUNKS_SIDE + at ) );
+
+		for ( int32_t k = 0; k < CHUNKS_SIDE && axis == 0; k++ )
+			solid [ i ] = static_cast < uint16_t > ( solid [ i ] | ( chunks_row ( of, slot, i * CHUNKS_SIDE + k ) >> at & 1u ) << k );
+
+	}
+
+	return stock::hash_bytes ( solid, sizeof ( solid ) );
+
+}
+
+uint64_t sim::skinning_group_key ( const chunk_grid& of, const stock::list < uint64_t >& marks, chunk_place group ) {
+
+	const int32_t low [ 3 ] = { group.x * SKINNING_GROUP, group.y * SKINNING_GROUP, group.z * SKINNING_GROUP };
+	uint64_t key = 0;
+	bool any = false;
+
+	for ( int32_t y = -1; y <= SKINNING_GROUP; y++ ) {
+
+		for ( int32_t z = -1; z <= SKINNING_GROUP; z++ ) {
+
+			for ( int32_t x = -1; x <= SKINNING_GROUP; x++ ) {
+
+				const int32_t at [ 3 ] = { low [ 0 ] + x, low [ 1 ] + y, low [ 2 ] + z };
+				int32_t beside = ( x < 0 || x == SKINNING_GROUP ) + ( y < 0 || y == SKINNING_GROUP ) + ( z < 0 || z == SKINNING_GROUP );
+				bool inside = at [ 0 ] >= 0 && at [ 1 ] >= 0 && at [ 2 ] >= 0 && at [ 0 ] < of.head->across && at [ 1 ] < of.head->up && at [ 2 ] < of.head->deep;
+				int32_t slot = ( at [ 1 ] * of.head->deep + at [ 2 ] ) * of.head->across + at [ 0 ];
+				int32_t axis = x < 0 || x == SKINNING_GROUP ? 0 : y < 0 || y == SKINNING_GROUP ? 1 : 2;
+				bool before = x < 0 || y < 0 || z < 0;
+
+				if ( beside > 1 )
+					continue;
+
+				uint64_t mark = !inside ? 0 : beside ? skinning_layer ( of, slot, axis, before ? CHUNKS_SIDE - 1 : 0 ) : marks [ slot ];
+
+				any = any || ( beside == 0 && mark != 0 );
+				key = stock::hash_bytes ( &mark, sizeof ( mark ), key );
+
+			}
+
+		}
+
+	}
+
+	return any ? key : 0;
+
+}
+
+void sim::skinning_group ( const chunk_grid& of, chunk_place group, float cell, skin_mesh& out ) {
+
+	const int32_t base [ 3 ] = { group.x * SKINNING_GROUP * CHUNKS_SIDE, group.y * SKINNING_GROUP * CHUNKS_SIDE, group.z * SKINNING_GROUP * CHUNKS_SIDE };
+	stock::list < skin_quad > quads;
+
+	for ( int32_t i = 0; i < SKINNING_GROUP * SKINNING_GROUP * SKINNING_GROUP; i++ ) {
+
+		int32_t x = group.x * SKINNING_GROUP + i % SKINNING_GROUP;
+		int32_t z = group.z * SKINNING_GROUP + i / SKINNING_GROUP % SKINNING_GROUP;
+		int32_t y = group.y * SKINNING_GROUP + i / SKINNING_GROUP / SKINNING_GROUP;
+
+		if ( x < of.head->across && y < of.head->up && z < of.head->deep )
+			skinning_chunk ( of, ( y * of.head->deep + z ) * of.head->across + x, quads );
+
+	}
+
+	for ( skin_quad& quad : quads )
+		for ( int32_t axis = 0; axis < 3; axis++ )
+			quad.low [ axis ] -= base [ axis ];
+
+	skinning_join ( quads, cell, out );
 
 }
 

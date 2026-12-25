@@ -4,6 +4,7 @@
 #include "play/doll_lines/doll_lines.h"
 #include "play/joint_lines/joint_lines.h"
 #include "play/break_looks/break_looks.h"
+#include "play/carve_looks/carve_looks.h"
 #include "play/drape_looks/drape_looks.h"
 #include "play/draping/draping.h"
 #include "play/pour_looks/pour_looks.h"
@@ -141,6 +142,7 @@ void workshop::views_space_collider ( world::world& in, world::entity one, const
 	draw ( play::drape_looks_lines ( in, one, outline ), solid );
 	draw ( play::pour_looks_lines ( in, one, outline ), acting );
 	draw ( play::break_looks_lines ( in, one, outline ), acting );
+	draw ( play::carve_looks_lines ( in, one, outline ), acting );
 	draw ( play::vehicle_lines ( in, one, outline ), acting );
 	draw ( play::moving_lines ( in, one, outline ), solid );
 	draw ( play::take_lines ( in, one, outline ), acting );
@@ -776,6 +778,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::drape_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::pour_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::break_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
+		play::carve_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::decals_gather ( open, origin, LATHE_LAYERS_ALL, view.decals );
 		play::livening_gather ( open, view.living );
 		play::drawing_sprites_gather ( open, origin, ahead, LATHE_LAYERS_ALL, view.items );

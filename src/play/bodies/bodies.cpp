@@ -1,6 +1,7 @@
 #include "play/outlining/outlining.h"
 #include "play/bodies/bodies.h"
 #include "play/breaking/breaking.h"
+#include "play/carving/carving.h"
 #include "play/attaching/attaching.h"
 #include "play/drawing/drawing.h"
 #include "play/enclosing/enclosing.h"
@@ -52,7 +53,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 15 ] = { types->hair_3d, types->skeleton_3d, types->model_3d, types->take_3d, types->taken_3d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->cloth_3d, types->soft_body_3d, types->soft_pin_3d, types->drops_3d, types->liquid_spout_3d, types->breakable_3d };
+		const int32_t reads [ 16 ] = { types->hair_3d, types->skeleton_3d, types->model_3d, types->take_3d, types->taken_3d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->cloth_3d, types->soft_body_3d, types->soft_pin_3d, types->drops_3d, types->liquid_spout_3d, types->breakable_3d, types->voxels_3d };
 		const int32_t writes [ 19 ] = { types->servo, types->servo_reach, types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d, types->joint_3d, types->joint_2d, types->joint_break, types->vehicle, types->vehicle_wheel, types->rope_3d, types->rope_2d, types->liquid_meter_3d };
 
 		sharing_reads ( *types, made.reads );
@@ -70,6 +71,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 	world::schedule_add ( plan, made );
 	crossing_add ( plan, types );
 	breaking_add ( plan, types );
+	carving_add ( plan, types );
 	taking_add ( plan, types );
 	plan.built = false;
 
@@ -162,6 +164,9 @@ bool play::bodies_solids ( const world::world& in, world::entity one, stock::vec
 
 	if ( world::world_has ( in, one, in.types.broken_3d ) )
 		return breaking_shapes ( in, one, scale, into, out );
+
+	if ( world::world_has ( in, one, in.types.voxels_3d ) )
+		return carving_shapes ( in, one, into, out );
 
 	const uint8_t* cell = world::world_read ( in, one, in.types.collider_3d );
 	lathe::collider_3d collider;
@@ -319,6 +324,9 @@ uint64_t play::bodies_model_hash ( const world::world& in, world::entity one ) {
 
 	if ( world::world_has ( in, one, in.types.broken_3d ) )
 		return breaking_hash ( in, one );
+
+	if ( world::world_has ( in, one, in.types.voxels_3d ) )
+		return carving_hash ( in, one );
 
 	const uint8_t* cell = in.types.collider_3d >= 0 ? world::world_read ( in, one, in.types.collider_3d ) : nullptr;
 	lathe::collider_3d collider;

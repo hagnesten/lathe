@@ -1056,6 +1056,8 @@ SOURCES = \
 	src/play/camerawork/pursuing/pursuing.cpp \
 	src/play/camerawork/shaking/shaking.cpp \
 	src/play/camerawork/shots/shots.cpp \
+	src/play/carve_looks/carve_looks.cpp \
+	src/play/carving/carving.cpp \
 	src/play/casting/casting.cpp \
 	src/play/cels/playing/playing.cpp \
 	src/play/cels/reading/reading.cpp \
@@ -1266,6 +1268,7 @@ SOURCES = \
 	src/sim/voxels/carving/carving.cpp \
 	src/sim/voxels/chunks/chunks.cpp \
 	src/sim/voxels/covering/covering.cpp \
+	src/sim/voxels/matter/matter.cpp \
 	src/sim/voxels/parting/parting.cpp \
 	src/sim/voxels/seeking/seeking.cpp \
 	src/sim/voxels/skinning/skinning.cpp \
@@ -1472,6 +1475,7 @@ SOURCES = \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
 	src/tests/carrying_tests/carrying_tests.cpp \
+	src/tests/carving_tests/carving_tests.cpp \
 	src/tests/casting_tests/casting_tests.cpp \
 	src/tests/cels_tests/cels_tests.cpp \
 	src/tests/choices_tests/choices_tests.cpp \
@@ -2093,6 +2097,7 @@ SOURCES = \
 	src/workshop/handling/handling.cpp \
 	src/workshop/hiding/hiding.cpp \
 	src/workshop/history/history.cpp \
+	src/workshop/hollowing/hollowing.cpp \
 	src/workshop/hub/hub.cpp \
 	src/workshop/imports/imports.cpp \
 	src/workshop/inking/inking.cpp \
@@ -3422,6 +3427,8 @@ HEADERS = \
 	src/play/camerawork/pursuing/pursuing.h \
 	src/play/camerawork/shaking/shaking.h \
 	src/play/camerawork/shots/shots.h \
+	src/play/carve_looks/carve_looks.h \
+	src/play/carving/carving.h \
 	src/play/casting/casting.h \
 	src/play/cels/playing/playing.h \
 	src/play/cels/reading/reading.h \
@@ -3635,6 +3642,7 @@ HEADERS = \
 	src/sim/voxels/carving/carving.h \
 	src/sim/voxels/chunks/chunks.h \
 	src/sim/voxels/covering/covering.h \
+	src/sim/voxels/matter/matter.h \
 	src/sim/voxels/parting/parting.h \
 	src/sim/voxels/seeking/seeking.h \
 	src/sim/voxels/skinning/skinning.h \
@@ -3854,6 +3862,7 @@ HEADERS = \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
 	src/tests/carrying_tests/carrying_tests.h \
+	src/tests/carving_tests/carving_tests.h \
 	src/tests/casting_tests/casting_tests.h \
 	src/tests/cels_tests/cels_tests.h \
 	src/tests/choices_tests/choices_tests.h \
@@ -4477,6 +4486,7 @@ HEADERS = \
 	src/workshop/handling/handling.h \
 	src/workshop/hiding/hiding.h \
 	src/workshop/history/history.h \
+	src/workshop/hollowing/hollowing.h \
 	src/workshop/hub/hub.h \
 	src/workshop/imports/imports.h \
 	src/workshop/inking/inking.h \

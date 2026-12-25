@@ -6,6 +6,7 @@
 #include "sim/voxels/chunks/chunks.h"
 
 #define SKINNING_SHIFT 11
+#define SKINNING_GROUP 4
 
 namespace sim {
 
@@ -41,6 +42,16 @@ namespace sim {
 	bool skinning_has ( const stock::list < uint64_t >& keys, uint64_t key );
 
 	void skinning_join ( const stock::list < skin_quad >& of, float cell, skin_mesh& out );
+
+	chunk_place skinning_groups ( const chunk_grid& of );
+
+	void skinning_marks ( const chunk_grid& of, stock::list < uint64_t >& out );
+
+	uint64_t skinning_layer ( const chunk_grid& of, int32_t slot, int32_t axis, int32_t at );
+
+	uint64_t skinning_group_key ( const chunk_grid& of, const stock::list < uint64_t >& marks, chunk_place group );
+
+	void skinning_group ( const chunk_grid& of, chunk_place group, float cell, skin_mesh& out );
 
 	void skinning_build ( const chunk_grid& of, float cell, skin_mesh& out );
 

@@ -512,6 +512,104 @@ A part that hangs together only through what was cut away becomes a piece of its
 | `cuts_read id=` | Gives the cuts, and each piece with its volume, middle, size and the pieces it touches, as JSON |
 | `cuts_show piece= apart=` | Opens the view |
 
+## Voxel volumes
+
+![The game view paused: a brick wall with two windows and a ragged hole, the top of a concrete pillar toppling off its stump, and a wooden beam cut in two](../media/voxels.png)
+
+A `voxels_3d` is a block of small cubes, the cells. A breakable thing breaks along cuts made beforehand; a volume can be cut anywhere, again and again, and filled again, while the game runs. Use it for walls that bullets eat into, tunnels a player digs and ground that craters. **Entity > Voxel volume** (`voxels_add size="4 3 0.5" cell=0.1 kind=brick`) makes one with a collider; `moving=true` gives it a body.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `kinds` | empty | the `.cells` file that says what cells can be made of; empty uses concrete, brick, wood, earth and steel |
+| `size` | 4 3 0.5 | how large it is, in meters, around its middle; at most 1024 cells along a side |
+| `cell` | 0.1 | the width of a cell, in meters |
+| `kind` | 1 | the kind it is filled with, counted from 1; 0 leaves it empty |
+| `hold` | bottom | where a volume without a moving body is fixed: loose, bottom, top, sides or round |
+| `keep` | 8 | the fewest cells a loose piece needs to become a body; smaller ones are gone at once |
+| `most` | 64 | the most loose pieces of it there are at once; the ones that have been loose longest go first |
+
+The entity needs a `collider_3d` for bodies to touch the volume; its `friction`, `bounce`, `layer` and `sensor` count, and its shape does not. A volume scales by the x of its entity's scale, so its cells stay cubes. A standing volume collides exactly as its cells lie. A moving one collides as at most 64 boxes, so a very ragged piece is a little thicker than it looks.
+
+### Cutting and filling
+
+The game sends a `carve_3d` event with a `shape`: a ball, a box or a capsule, which is the way a ball takes from `at` to `to`. `into` names one volume; without it every volume the shape reaches is cut. With `power` at 0 every cell inside goes. Otherwise each kind of cell holds out against its `strength` in newton seconds, and the power of a ball or capsule falls to nothing at its rim, so the same blast digs deep into earth and hardly marks steel. A `fill_3d` puts cells of one `kind` in the same shapes, over what was there.
+
+```
+[[lathe::system ( tick )]]
+void blast ( lathe::events < grenade > grenades, lathe::emit < lathe::carve_3d > cuts );
+
+void game::blast ( lathe::events < grenade > grenades, lathe::emit < lathe::carve_3d > cuts ) {
+
+	for ( const grenade& one : grenades ) {
+
+		lathe::carve_3d cut;
+
+		cut.at = one.place;
+		cut.radius = 1.2f;
+		cut.power = 20.0f;
+		cuts ( cut );
+
+	}
+
+}
+```
+
+A [shot](#shots-and-blows) works on volumes too: a `hit_3d` that names one takes a cell out when it is harder than the cell's strength, and a larger crater the harder it is.
+
+Cells hold each other by their faces. After a cut, what no longer reaches the side where `hold` fixes the volume comes loose and becomes an entity of its own with a `voxels_3d`, a `collider_3d` and a `rigid_body_3d` that weighs what its cells weigh. It falls, can be pushed and can be cut again. A volume with a moving body keeps its largest part and lets the others go with the speed they had.
+
+Each volume that lost cells sends a `carved_3d` event with how many cells went, their middle and weight, and how many pieces came loose, for dust and sound.
+
+A cut is worked out in whole numbers, so the same cuts in the same order leave the same cells on every system and in every build, and snapshots, saves, rewinds and replays hold the cells. A networked game does not send cuts to its players by itself yet: send them as events of your own to every machine.
+
+### In the editor
+
+`voxels_carve` and `voxels_fill` also work while the game is stopped. The volume then begins the game that way, and each is one step to undo:
+
+```
+voxels_carve id=@10 shape=box at="1.5 2.2 0" size="1.2 1.4 1"
+voxels_fill id=@10 shape=box at="0 0.3 0" size="8 0.6 1" kind=concrete
+```
+
+| Action | What it does |
+| --- | --- |
+| `voxels_add size= cell= kind= moving=` | Makes a volume |
+| `voxels_carve id= at= shape= to= radius= size= power=` | Cuts it: at once while stopped, on the next tick while playing |
+| `voxels_fill id= at= shape= to= radius= size= kind=` | Fills it with a kind, by name or number |
+| `voxels_kinds id= path=walls.cells` | Writes the engine's kinds to a new file and has the volume use it |
+| `voxels_read id=` | Gives its size in cells, and the cells and weight of each kind, as JSON |
+
+### Kinds of cells
+
+A `.cells` file is text. It starts with `lathe cells 1`, and each kind is a name and its settings, up to 255:
+
+```
+lathe cells 1
+
+kind "brick"
+color "#94523c"
+rough 0.9
+weight 1900
+strength 2
+
+kind "ember"
+color "#401008"
+glow "#ff5a1e"
+bright 4
+weight 900
+strength 0.5
+```
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `color` | white | its color |
+| `rough`, `metal` | 0.8, 0 | how rough and how metallic it looks, from 0 to 1 |
+| `glow`, `bright` | black, 1 | the color it shines in, and how strongly |
+| `weight` | 2000 | kilograms a cubic meter |
+| `strength` | 1 | the push a cell withstands, in newton seconds |
+
+A saved file changes the volumes on the screen at once. New kinds go at the end, since cells are kept by number.
+
 ## Takes
 
 ![The game view paused with a take run backwards: a wall, a pane and a tower on the way back into one piece, the ball flying out of the hole](../media/physics-takes.png)

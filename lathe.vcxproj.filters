@@ -3466,6 +3466,12 @@
     <Filter Include="src\play\camerawork\shots">
       <UniqueIdentifier>{5A52C501-4BCB-5324-39E6-C153FABADD5B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\carve_looks">
+      <UniqueIdentifier>{B2286389-D34B-71C3-2B5D-A2056D2E5875}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\carving">
+      <UniqueIdentifier>{AD8490C7-B9BE-5CAC-AD7F-590B9DAB32A0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\casting">
       <UniqueIdentifier>{9BE845F1-B9C8-DD3F-1FF4-6962A529F133}</UniqueIdentifier>
     </Filter>
@@ -4137,6 +4143,9 @@
     </Filter>
     <Filter Include="src\sim\voxels\covering">
       <UniqueIdentifier>{63698172-CB40-68FA-ACB9-C02DDC6CEF78}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sim\voxels\matter">
+      <UniqueIdentifier>{46F3D206-8E3E-7261-7BF7-B063FFD8890C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sim\voxels\parting">
       <UniqueIdentifier>{CE670D9C-2DFB-50C0-CE4F-C4DD9FC048CE}</UniqueIdentifier>
@@ -4887,6 +4896,9 @@
     </Filter>
     <Filter Include="src\tests\carrying_tests">
       <UniqueIdentifier>{ED369C2A-EF08-4665-BC9E-BB4C2B9E1558}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\carving_tests">
+      <UniqueIdentifier>{52E6AECD-4C5E-C7D9-326C-FD70F1930ED7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\casting_tests">
       <UniqueIdentifier>{57E1FE4A-CBDD-81E5-4F80-9A32DFDE64D3}</UniqueIdentifier>
@@ -6771,6 +6783,9 @@
     </Filter>
     <Filter Include="src\workshop\history">
       <UniqueIdentifier>{68098B25-55C4-E9B9-056D-92196C7DA00C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\hollowing">
+      <UniqueIdentifier>{1C4A0A52-834E-B154-99DB-81D8C4F606B2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\hub">
       <UniqueIdentifier>{7AB6DE79-71E9-1BF7-AF4D-2424C473B8CF}</UniqueIdentifier>
@@ -10575,6 +10590,12 @@
     <ClCompile Include="src\play\camerawork\shots\shots.cpp">
       <Filter>src\play\camerawork\shots</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\carve_looks\carve_looks.cpp">
+      <Filter>src\play\carve_looks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\carving\carving.cpp">
+      <Filter>src\play\carving</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\casting\casting.cpp">
       <Filter>src\play\casting</Filter>
     </ClCompile>
@@ -11205,6 +11226,9 @@
     <ClCompile Include="src\sim\voxels\covering\covering.cpp">
       <Filter>src\sim\voxels\covering</Filter>
     </ClCompile>
+    <ClCompile Include="src\sim\voxels\matter\matter.cpp">
+      <Filter>src\sim\voxels\matter</Filter>
+    </ClCompile>
     <ClCompile Include="src\sim\voxels\parting\parting.cpp">
       <Filter>src\sim\voxels\parting</Filter>
     </ClCompile>
@@ -11822,6 +11846,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\carrying_tests\carrying_tests.cpp">
       <Filter>src\tests\carrying_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\carving_tests\carving_tests.cpp">
+      <Filter>src\tests\carving_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\casting_tests\casting_tests.cpp">
       <Filter>src\tests\casting_tests</Filter>
@@ -13685,6 +13712,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\history\history.cpp">
       <Filter>src\workshop\history</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\hollowing\hollowing.cpp">
+      <Filter>src\workshop\hollowing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\hub\hub.cpp">
       <Filter>src\workshop\hub</Filter>
@@ -17627,6 +17657,12 @@
     <ClInclude Include="src\play\camerawork\shots\shots.h">
       <Filter>src\play\camerawork\shots</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\carve_looks\carve_looks.h">
+      <Filter>src\play\carve_looks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\carving\carving.h">
+      <Filter>src\play\carving</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\casting\casting.h">
       <Filter>src\play\casting</Filter>
     </ClInclude>
@@ -18265,6 +18301,9 @@
     </ClInclude>
     <ClInclude Include="src\sim\voxels\covering\covering.h">
       <Filter>src\sim\voxels\covering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sim\voxels\matter\matter.h">
+      <Filter>src\sim\voxels\matter</Filter>
     </ClInclude>
     <ClInclude Include="src\sim\voxels\parting\parting.h">
       <Filter>src\sim\voxels\parting</Filter>
@@ -18922,6 +18961,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\carrying_tests\carrying_tests.h">
       <Filter>src\tests\carrying_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\carving_tests\carving_tests.h">
+      <Filter>src\tests\carving_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\casting_tests\casting_tests.h">
       <Filter>src\tests\casting_tests</Filter>
@@ -20791,6 +20833,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\history\history.h">
       <Filter>src\workshop\history</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\hollowing\hollowing.h">
+      <Filter>src\workshop\hollowing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\hub\hub.h">
       <Filter>src\workshop\hub</Filter>

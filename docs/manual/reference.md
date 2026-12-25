@@ -4114,6 +4114,76 @@ The event of a thing that breaks
 | `impulse` | `float` | `0.0f` | How hard, in newton seconds |
 | `loose` | `int32_t` | `0` | How many pieces came loose |
 
+### voxels_3d
+
+A volume of small cells that can be cut, filled and shot to pieces
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `kinds` | `text` |  | A .cells file that says what the cells can be made of; empty uses the engine's own kinds |
+| `start` | `buffer < uint8_t >` |  | Kept by the editor: the cells it starts with; none fills it with one kind |
+| `cells` | `buffer < uint8_t >` |  | Kept by the engine: the cells as they are now |
+| `size` | `vector3` | `{ 4.0f , 3.0f , 0.5f }` | How large it is, in meters, around its middle |
+| `cell` | `float` | `0.1f` | How wide a cell is, in meters; at most 1024 fit along a side |
+| `kind` | `uint32_t` | `1` | The kind it is filled with, counted from 1 in the order of the kinds; 0 leaves it empty (0.0 to 255.0) |
+| `hold` | `uint32_t` | `BREAK_BOTTOM` | Where a still one is fixed; cells no longer joined to it there fall |
+| `keep` | `int32_t` | `8` | The fewest cells a loose piece needs to fall as a body; smaller ones are gone at once |
+| `most` | `int32_t` | `64` | The most loose pieces of it at a time; the ones that have been loose longest go first |
+| `since` | `int64_t` | `0` | Kept by the engine: the tick it came loose at; 0 for a whole one |
+| `from` | `entity` |  | Kept by the engine: the volume it came off |
+
+### carve_form
+
+What a cut takes, or what is filled
+
+| Value | What it does |
+| --- | --- |
+| `CARVE_BALL` | A ball of `radius` around `at` |
+| `CARVE_BOX` | A box around `at`, `half` its size to each side |
+| `CARVE_CAPSULE` | The way a ball of `radius` takes from `at` to `to` |
+
+### carve_3d
+
+Send this event to cut a voxel volume
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `into` | `entity` |  | The volume to cut; none cuts every one it reaches |
+| `at` | `vector3` |  | The middle of the cut in the world, or one end of a capsule |
+| `to` | `vector3` |  | The other end of a capsule |
+| `turn` | `vector4` | `{ 0.0f , 0.0f , 0.0f , 1.0f }` | How a box is turned |
+| `half` | `vector3` | `{ 0.5f , 0.5f , 0.5f }` | Half the size of a box, in meters |
+| `radius` | `float` | `0.5f` | The radius of a ball or capsule, in meters |
+| `shape` | `uint32_t` | `CARVE_BALL` | What is cut out |
+| `power` | `float` | `0.0f` | How hard it cuts, in newton seconds, falling to nothing at the rim of a ball or capsule; cells stronger than that stay. 0 cuts them all |
+
+### fill_3d
+
+Send this event to fill a voxel volume
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `into` | `entity` |  | The volume to fill; none fills every one it reaches |
+| `at` | `vector3` |  | The middle of the filling in the world, or one end of a capsule |
+| `to` | `vector3` |  | The other end of a capsule |
+| `turn` | `vector4` | `{ 0.0f , 0.0f , 0.0f , 1.0f }` | How a box is turned |
+| `half` | `vector3` | `{ 0.5f , 0.5f , 0.5f }` | Half the size of a box, in meters |
+| `radius` | `float` | `0.5f` | The radius of a ball or capsule, in meters |
+| `shape` | `uint32_t` | `CARVE_BALL` | What is filled |
+| `kind` | `uint32_t` | `1` | The kind its cells become, counted from 1 |
+
+### carved_3d
+
+The event of a voxel volume that was cut
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `from` | `entity` |  | The volume that lost cells |
+| `middle` | `vector3` |  | The middle of the cells that are gone, in the world |
+| `cells` | `int32_t` | `0` | How many cells are gone, without those of loose pieces |
+| `loose` | `int32_t` | `0` | How many pieces came loose as bodies |
+| `weight` | `float` | `0.0f` | What the cells that are gone weighed, in kilograms |
+
 ### take_after
 
 What a `take_3d` does at its end
