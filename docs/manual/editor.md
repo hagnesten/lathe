@@ -615,6 +615,31 @@ A component's field marked `lathe::object` takes one of these files. Its search 
 | `object_reset path=data/weapons/sword.json field=damage` | Gives a field back to the code |
 | `object_pick path=data/weapons/sword.json field=picture` | Opens the finder to pick the field's file |
 
+### Languages
+
+The Languages view (`src/workshop/views/languages`, `view_show view=languages`) shows the game's [string tables](interface.md#languages) side by side: a row for each text, under a bar for the part of its key before the first dot, and a column for each language with how many of the texts it has. The project's own language comes first. Each cell is typed over and set with Enter, and an empty one shows the words it is to translate. Orange marks a text that is missing, or that uses other `{0}` places than the project's language. The warning button keeps only the rows with something to fix, and Search looks through the keys and the words.
+
+A click on a key opens the text beside the table, with every form a language needs for one that changes with a count. "Add a text by key" adds one to the project's language, and "Add language" starts a new table. Only the line of the text that changed is rewritten in its file, so comments and the order of the lines stay. Every change can be undone, and a running game shows it at once.
+
+**Export** writes the texts for a translator, and **Import** takes them back:
+
+| File | Holds |
+| --- | --- |
+| `.po` | One language beside the project's own, for Poedit, Weblate and other gettext programs, with the language's plural rule in its header |
+| `.xliff`, `.xlf` | The same as XLIFF 1.2; files of version 2 are read too |
+| `.csv` | Every language in one sheet, with the columns `key`, `form` and a language each; commas and semicolons are both read |
+
+An import changes only the texts that differ, as one step to undo. It leaves out translations a PO file marks as fuzzy, and texts the game does not have, which it counts. An empty text in a file leaves the game's own as it is.
+
+| Action | Does |
+| --- | --- |
+| `strings_list` | Each language with how many texts it has, lacks, and how many use other arguments |
+| `strings_set language=fr key=menu.quit text="Quitter" [form=one]` | Changes a text in one language, or adds it; an empty text takes it out of that language |
+| `strings_remove key=menu.quit` | Takes a text out of every language |
+| `strings_language_add language=de name=Deutsch` | Makes the table of a new language |
+| `strings_export path=out/fr.po [language=fr]` | Writes the texts to a file; a `.csv` holds every language |
+| `strings_import path=out/fr.po [language=fr]` | Takes the texts of a file; `language` is for one that does not say its own |
+
 ### Presets
 
 ![The Presets view beside the inspector: two Light 3D presets, Warm fire marked Default, and two Mesh 3D presets, each with apply, default and delete buttons](../media/presets.png)
