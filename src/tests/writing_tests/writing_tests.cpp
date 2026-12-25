@@ -43,6 +43,12 @@ void tests::writing_edits_and_undoes ( check& report ) {
 	doc.caret = workshop::text_spot { 0, 0 };
 	doc.anchor = doc.caret;
 	report.expect ( workshop::writing_step ( doc, doc.caret, 1, true ).column == 4 && workshop::writing_step ( doc, workshop::text_spot { 0, 8 }, -1, true ).column == 4, "a word step lands on the start of the next or last word" );
+
+	workshop::text_document accents;
+
+	accents.lines.clear ( );
+	accents.lines.push ( stock::text ( "e\xCC\x81x" ) );
+	report.expect ( workshop::writing_step ( accents, workshop::text_spot { 0, 0 }, 1, false ).column == 3 && workshop::writing_step ( accents, workshop::text_spot { 0, 3 }, -1, false ).column == 0, "a letter and its accent are one step" );
 	report.expect ( workshop::writing_visual ( stock::text ( "\tab" ), 2 ) == WRITING_TAB_WIDTH + 1 && workshop::writing_column_at ( stock::text ( "\tab" ), WRITING_TAB_WIDTH + 1 ) == 2, "tabs take a whole tab stop on screen" );
 
 	workshop::text_spot from;

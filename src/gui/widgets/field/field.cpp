@@ -1,4 +1,5 @@
 #include "gui/widgets/field/field.h"
+#include "stock/characters/joining/joining.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/essentials/basics/basics.h"
@@ -323,28 +324,12 @@ int32_t gui::field_word_on ( const stock::text& words, int32_t at ) {
 
 int32_t gui::field_step_back ( const stock::text& words, int32_t at ) {
 
-	if ( at <= 0 )
-		return 0;
-
-	at--;
-
-	while ( at > 0 && ( static_cast < uint8_t > ( words [ at ] ) & 0xC0u ) == 0x80u )
-		at--;
-
-	return at;
+	return at <= 0 ? 0 : stock::joining_before ( words.get ( ), words.size ( ), at );
 
 }
 
 int32_t gui::field_step_on ( const stock::text& words, int32_t at ) {
 
-	if ( at >= words.size ( ) )
-		return words.size ( );
-
-	at++;
-
-	while ( at < words.size ( ) && ( static_cast < uint8_t > ( words [ at ] ) & 0xC0u ) == 0x80u )
-		at++;
-
-	return at;
+	return stock::joining_next ( words.get ( ), words.size ( ), at );
 
 }

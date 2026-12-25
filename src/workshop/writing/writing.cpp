@@ -1,6 +1,7 @@
 #include "workshop/writing/writing.h"
 #include "workshop/coloring/coloring.h"
 #include "os/files/files/files.h"
+#include "stock/characters/joining/joining.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/math/scalar/scalar.h"
@@ -854,10 +855,7 @@ workshop::text_spot workshop::writing_step ( const text_document& doc, text_spot
 
 		if ( !word ) {
 
-			at.column++;
-
-			while ( at.column < line.size ( ) && ( static_cast < uint8_t > ( line [ at.column ] ) & 0xC0u ) == 0x80u )
-				at.column++;
+			at.column = stock::joining_next ( line.get ( ), line.size ( ), at.column );
 
 			return at;
 
@@ -880,10 +878,7 @@ workshop::text_spot workshop::writing_step ( const text_document& doc, text_spot
 
 	if ( !word ) {
 
-		at.column--;
-
-		while ( at.column > 0 && ( static_cast < uint8_t > ( line [ at.column ] ) & 0xC0u ) == 0x80u )
-			at.column--;
+		at.column = stock::joining_before ( line.get ( ), line.size ( ), at.column );
 
 		return at;
 
