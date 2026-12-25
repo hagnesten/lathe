@@ -1,5 +1,6 @@
 #include "workshop/flashing/flashing.h"
 #include "workshop/playing/playing.h"
+#include "workshop/networking/networking.h"
 #include "gpu/device/device.h"
 #include "play/picture/picture.h"
 #include "play/session/session.h"

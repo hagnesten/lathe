@@ -6012,7 +6012,7 @@
       <lathe_part>src/tests/stream_tests/stream_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\stripes_tests\stripes_tests.cpp">
-      <lathe_part>src/tests/streams_tests/streams_tests.cpp</lathe_part>
+      <lathe_part>src/tests/stream_tests/stream_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp">
       <lathe_part>src/tests/stream_tests/stream_tests.cpp</lathe_part>

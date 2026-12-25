@@ -1211,6 +1211,7 @@ With Touch on, the left mouse button is a finger on the screen: it presses on-sc
 | `game_frame_rate fps=unlimited\|30\|60\|120\|144\|240` | Caps the frames a second |
 | `game_color_vision kind=full\|red\|green\|blue [show=filter\|seen] [strength=1]` | Shows the game with a color vision filter, or as seen without one |
 | `game_captions shown=off\|speech\|all [text=guard.halt] [speaker=names.guard]` | Picks which [captions](sound.md#captions) the game shows, and shows one text now |
+| `play_flashes [ticks=600] [every=1] [draw=card\|processor]` | Plays the game on and lists [flashes and stripes](interface.md#flashes-and-stripes) that can harm players. Play > Check for flashes |
 | `game_aspect aspect=project\|free\|16:9\|16:10\|4:3\|21:9\|9:16\|1:1` | Shapes the Game view. Play > Aspect |
 | `game_device [device=none\|phone\|phone_wide\|small_phone\|tablet\|handheld\|laptop\|television] [touch=on\|off] [quality=low\|medium\|high\|scene]` | Previews a device; choosing one sets touch and quality to what it has. Play > Preview device |
 
