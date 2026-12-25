@@ -44,11 +44,18 @@ Lathe is still in development. It is usable today on both systems, but features 
 - Input timed within the tick, so shots land where the player aimed
 - Tick rates from 1 to 1000
 
+### Languages and accessibility
+
+- Menus and text in many languages, with Arabic, Hebrew and Indian scripts shaped correctly
+- Subtitles and captions, larger text and color vision filters
+- Screen reader support on Windows, and a built-in voice that reads text aloud
+
 ### Editor
 
 - Scene, game, code, animation, material and profiler views in one window
-- Undo for every change, and rewinding while the game plays
-- Import from Photoshop, Aseprite, Tiled, LDtk, glTF, FBX and Unity projects
+- Several scenes open side by side, with undo for every change
+- Rewinding while the game plays
+- Import from Photoshop, Aseprite, Tiled, LDtk, glTF, FBX, USD, Alembic and Unity projects
 - Every command is available from the command line and to AI tools through MCP
 
 <p>
