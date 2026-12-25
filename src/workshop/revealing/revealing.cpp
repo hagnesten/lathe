@@ -20,7 +20,9 @@ constinit const workshop::revealing_row workshop::revealing_rows [ REVEALING_ROW
 	{ "facets", "Facets", graphics::REVEAL_FACETS },
 	{ "rings", "Shadow rings", graphics::REVEAL_RINGS },
 	{ "lamps", "Lamps", graphics::REVEAL_LAMPS },
-	{ "levels", "Detail levels", graphics::REVEAL_LEVELS }
+	{ "levels", "Detail levels", graphics::REVEAL_LEVELS },
+	{ "edges", "Triangle edges", graphics::REVEAL_EDGES },
+	{ "layers", "Overdraw", graphics::REVEAL_LAYERS }
 };
 
 void workshop::revealing_register ( action_registry& registry ) {
@@ -35,8 +37,8 @@ void workshop::revealing_register ( action_registry& registry ) {
 			.name = "scene_show",
 			.title = "Show in the Scene view",
 			.shape = gui::glyph::EYE,
-			.description = "Draws the 3D Scene view as it is lit, or one part of how it is drawn: the light alone, a value of the materials, the facets of the meshes, which shadow ring or how many lamps reach each pixel, or the detail level of each model.",
-			.keywords = "debug draw mode view normals roughness albedo light complexity cascades lod",
+			.description = "Draws the 3D Scene view as it is lit, or one part of how it is drawn: the light alone, a value of the materials, the facets of the meshes, which shadow ring or how many lamps reach each pixel, the detail level of each model, the edges of the triangles, or how many times each pixel is drawn.",
+			.keywords = "debug draw mode view normals roughness albedo light complexity cascades lod wireframe overdraw",
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,
 			.run = revealing_pick,
@@ -101,6 +103,9 @@ stock::text workshop::revealing_step_words ( int32_t output, int32_t step ) {
 	if ( step == 0 )
 		return words.take ( );
 
+	if ( output == graphics::REVEAL_LAYERS )
+		return words.number ( 1 << ( step - 1 ) ).add ( step == REVEAL_STEPS - 1 ? "+" : "" ).take ( );
+
 	if ( output != graphics::REVEAL_LAMPS )
 		return words.number ( step ).take ( );
 
@@ -120,7 +125,7 @@ void workshop::revealing_key ( shell& made, float x, float y ) {
 	gui::context& ui = made.ui;
 	int32_t output = revealing_rows [ made.scene_part ].output;
 
-	if ( output < graphics::REVEAL_RINGS )
+	if ( output < graphics::REVEAL_RINGS || output == graphics::REVEAL_EDGES )
 		return;
 
 	int32_t bar = gui::overlay ( ui, "part key", x, y, 0.0f, 0.0f, gui::tone::RAISED );
@@ -133,8 +138,11 @@ void workshop::revealing_key ( shell& made, float x, float y ) {
 
 	for ( int32_t i = 0; i < ( output == graphics::REVEAL_RINGS ? MESH_RINGS + 1 : REVEAL_STEPS ); i++ ) {
 
+		float color [ 4 ];
+
+		graphics::reveals_step_color ( output, i, color );
 		gui::align ( ui, gui::row ( ui, "step", made.look.space, 0.0f, i ), gui::node_align::CENTER );
-		gui::swatch ( ui, "color", graphics::reveals_colors [ i ], REVEALING_SWATCH );
+		gui::swatch ( ui, "color", color, REVEALING_SWATCH );
 		gui::label ( ui, revealing_step_words ( output, i ).get ( ), gui::tone::TEXT );
 		gui::end ( ui );
 

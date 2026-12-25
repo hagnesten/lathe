@@ -1,4 +1,6 @@
 #include "graphics/reveals/reveals.h"
+#include "gpu/formats/formats.h"
+#include "stock/math/scalar/scalar.h"
 
 constinit const char* const graphics::reveals_source =
 	"float3 reveal_step ( uint step ) {\n"
@@ -43,6 +45,10 @@ constinit const char* const graphics::reveals_source =
 	"}\n"
 	"\n"
 	"float3 reveal ( float kind, surface made, float3 n, float3 seen, float3 world, float level ) {\n"
+	"\tif ( kind > 16.5 )\n"
+	"\t\treturn float3 ( 0.125, 0.05, 0.02 );\n"
+	"\tif ( kind > 15.5 )\n"
+	"\t\treturn reveal_light ( float3 ( 0.75, 0.8, 0.85 ) );\n"
 	"\tif ( kind < 6.5 )\n"
 	"\t\treturn made.color.rgb;\n"
 	"\tif ( kind < 7.5 )\n"
@@ -63,6 +69,26 @@ constinit const char* const graphics::reveals_source =
 	"\treturn reveal_light ( reveal_step ( step ) * ( 0.4 + 0.6 * abs ( dot ( flat, seen ) ) ) );\n"
 	"}\n"
 	"\n";
+
+graphics::sampling_way graphics::reveals_way ( int32_t output ) {
+
+	if ( output == REVEAL_EDGES )
+		return sampling_way::EDGES;
+
+	return output == REVEAL_LAYERS ? sampling_way::LAYERS : sampling_way::PLAIN;
+
+}
+
+void graphics::reveals_step_color ( int32_t output, int32_t step, float* out ) {
+
+	const float layer [ 3 ] = { 0.125f, 0.05f, 0.02f };
+
+	stock::bytes_copy ( out, reveals_colors [ step ], sizeof ( reveals_colors [ step ] ) );
+
+	for ( int32_t i = 0; output == REVEAL_LAYERS && i < 3; i++ )
+		out [ i ] = step == 0 ? 0.0f : gpu::format_srgb_encode ( stock::min ( layer [ i ] * static_cast < float > ( 1 << ( step - 1 ) ), 1.0f ) );
+
+}
 
 constinit const float graphics::reveals_colors [ REVEAL_STEPS ] [ 4 ] = {
 	{ 0.6f, 0.6f, 0.6f, 1.0f },

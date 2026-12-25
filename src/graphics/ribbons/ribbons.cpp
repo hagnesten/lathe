@@ -127,6 +127,6 @@ bool graphics::ribbons_draw ( mesh_drawer& drawer, gpu::commands list, const flo
 	stock::bytes_copy ( into + bytes, &made, MESH_INSTANCE_BYTES );
 	drawer.draws++;
 
-	return gpu::pipeline_set ( list, sampling_take ( drawer.on, pipeline, drawer.samples ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::bind_set_use ( list, 2, look ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, offset ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset + bytes ) && gpu::draw ( list, item.ribbon_count );
+	return gpu::pipeline_set ( list, sampling_take ( drawer.on, pipeline, drawer.samples, drawer.way ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::bind_set_use ( list, 2, look ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, offset ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset + bytes ) && gpu::draw ( list, item.ribbon_count );
 
 }

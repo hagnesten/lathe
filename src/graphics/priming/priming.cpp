@@ -190,7 +190,7 @@ void graphics::priming_plan ( mesh_drawer& drawer, prime_job& job, const sampled
 
 	for ( int32_t s = 0; s < SAMPLING_COUNTS; s++ ) {
 
-		if ( !plain.made [ s ].value )
+		if ( !plain.made [ 0 ] [ s ].value )
 			continue;
 
 		prime_pipeline one;
@@ -214,7 +214,7 @@ void graphics::priming_show ( mesh_drawer& drawer, prime_job& job ) {
 
 		sampled_pipeline& into = one.liquid ? job.made_liquid.pipelines [ one.at ].own : job.made.pipelines [ one.at ].own;
 
-		into.made [ one.samples ] = gpu::pipeline_finish ( drawer.on, one.work );
+		into.made [ 0 ] [ one.samples ] = gpu::pipeline_finish ( drawer.on, one.work );
 
 	}
 

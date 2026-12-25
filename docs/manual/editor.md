@@ -694,8 +694,10 @@ The list beside the tools (`scene_show`) shows one part of how the scene is draw
 | Shadow rings | which ring of the sun's shadows a pixel takes its shadow from |
 | Lamps | how many lamps a pixel works through, whether they are bright there or not. A picture that is orange or red is slow to draw: shorten the `range` of its lamps |
 | Detail levels | how coarse each model is drawn; see [play.md](play.md#detail-of-far-models) |
+| Triangle edges | the edges of every triangle that is drawn, the ones behind others too |
+| Overdraw | how many times each pixel is drawn, brighter for every surface that lies over it, hidden ones and the backs of solids too. Bright patches are slow to draw: thin out glass, smoke and leaves there |
 
-A key under the tools names the colors of the last three.
+A key under the tools names the colors of the shadow rings, the lamps, the detail levels and the overdraw.
 
 ![The Scene view showing the detail levels of a valley of boulders](../media/scene-levels.png)
 

@@ -532,9 +532,9 @@ void graphics::paints_values ( const paint_program& of, const models::material& 
 gpu::pipeline graphics::paints_take ( mesh_drawer& drawer, int32_t paint, sampled_pipeline& plain ) {
 
 	if ( paint < 0 )
-		return sampling_take ( drawer.on, plain, drawer.samples );
+		return sampling_take ( drawer.on, plain, drawer.samples, drawer.way );
 
-	return sampling_take ( drawer.on, paints_pipeline ( drawer.paints [ paint ], plain ), drawer.samples );
+	return sampling_take ( drawer.on, paints_pipeline ( drawer.paints [ paint ], plain ), drawer.samples, drawer.way );
 
 }
 

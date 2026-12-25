@@ -173,7 +173,7 @@ bool graphics::decals_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 		if ( !look.pixel.value || !pictures.value )
 			continue;
 
-		fine = gpu::pipeline_set ( list, sampling_take ( drawer.on, look.own, drawer.samples ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::bind_set_use ( list, 2, pictures ) && gpu::draw_indexed ( list, range.index_count, until - from, range.first_index, 0, from );
+		fine = gpu::pipeline_set ( list, sampling_take ( drawer.on, look.own, drawer.samples, drawer.way ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::bind_set_use ( list, 2, pictures ) && gpu::draw_indexed ( list, range.index_count, until - from, range.first_index, 0, from );
 		drawer.draws++;
 
 	}

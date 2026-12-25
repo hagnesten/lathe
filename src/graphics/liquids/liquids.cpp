@@ -147,7 +147,7 @@ gpu::pipeline graphics::liquids_take ( mesh_drawer& drawer, int32_t paint, sampl
 	if ( !from.pixel.value )
 		return paints_take ( drawer, paint, plain );
 
-	return sampling_take ( drawer.on, liquids_pipeline ( from, paint < 0 ? drawer.layouts [ 2 ] : drawer.paints [ paint ].layout, plain, faces ), drawer.samples );
+	return sampling_take ( drawer.on, liquids_pipeline ( from, paint < 0 ? drawer.layouts [ 2 ] : drawer.paints [ paint ].layout, plain, faces ), drawer.samples, drawer.way );
 
 }
 

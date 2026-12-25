@@ -1908,7 +1908,7 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 
 	int32_t sides = blend != MESH_BLEND_OPAQUE && count > 0 ? materials_sides ( drawer, items [ 0 ] ) : 0;
 	sampled_pipeline& shown = blend == MESH_BLEND_ALPHA ? ( drawer.mixing_open ? drawer.skinned.mixed [ sides ] : drawer.skinned.glass [ sides ] ) : ( blend == MESH_BLEND_ADD ? drawer.skinned.shine [ sides ] : drawer.skinned.mesh );
-	gpu::pipeline pipeline = casters_only ? drawer.skinned.shadow : sampling_take ( drawer.on, shown, drawer.samples );
+	gpu::pipeline pipeline = casters_only ? drawer.skinned.shadow : sampling_take ( drawer.on, shown, drawer.samples, drawer.way );
 
 	if ( wanted == 0 || !pipeline.value )
 		return true;
@@ -2944,6 +2944,7 @@ bool graphics::meshes_bodies_draw ( mesh_drawer& drawer, gpu::commands list, con
 
 	bool solids = drawer.surfacing || drawer.spreading || drawer.marking;
 
+	drawer.way = solids || drawer.glossing ? sampling_way::PLAIN : reveals_way ( light.output );
 	drawer.airy = light.air.on;
 
 	if ( count <= 0 && !standing )
@@ -2964,7 +2965,7 @@ bool graphics::meshes_bodies_draw ( mesh_drawer& drawer, gpu::commands list, con
 	gpu::bind_set plain = meshes_plain_set ( drawer, false );
 	bool fine = lamp_set.value && plain.value && ( !standing || ( materials_sets ( drawer, *standing, false ) && meshes_standing_draw ( drawer, list, eye, pixels_high, light, *standing, lamp_set, constants ) ) );
 
-	fine = fine && gpu::pipeline_set ( list, sampling_take ( drawer.on, drawer.opaque, drawer.samples ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamp_set ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::indices_set ( list, drawer.indices, 0, true );
+	fine = fine && gpu::pipeline_set ( list, sampling_take ( drawer.on, drawer.opaque, drawer.samples, drawer.way ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamp_set ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
 	drawer.painting = -1;
 	fine = fine && meshes_draw_solids ( drawer, list, items, count, false );

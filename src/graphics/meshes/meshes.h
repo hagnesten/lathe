@@ -391,6 +391,7 @@ namespace graphics {
 		gpu::shader pixel;
 		gpu::bind_layout layouts [ 4 ];
 		int32_t samples = 0;
+		sampling_way way = sampling_way::PLAIN;
 		sampled_pipeline opaque;
 		sampled_pipeline glass [ 2 ];
 		sampled_pipeline shine [ 2 ];

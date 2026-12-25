@@ -169,6 +169,78 @@ void tests::reveals_count_rings_lamps_and_levels ( check& report ) {
 
 }
 
+void tests::reveals_draw_the_edges_of_triangles ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels [ 2 ];
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) && reveals_begin ( report, one ) ) {
+
+		one.items.push ( materials_pane ( "one.material", 1.0f, 0.0f ) );
+		one.light.output = graphics::REVEAL_COLOR;
+
+		bool drawn = materials_draw ( report, on, one, pixels [ 0 ] );
+
+		one.light.output = graphics::REVEAL_EDGES;
+		drawn = drawn && materials_draw ( report, on, one, pixels [ 1 ] );
+
+		int32_t filled = 0;
+		int32_t lines = 0;
+
+		for ( int32_t p = 0; drawn && p < pixels [ 0 ].count ( ); p += 4 ) {
+
+			filled += pixels [ 0 ] [ p + 2 ] > 150 ? 1 : 0;
+			lines += pixels [ 1 ] [ p + 2 ] > 150 ? 1 : 0;
+
+		}
+
+		report.expect ( drawn && lines > 0 && lines * 4 < filled, stock::writer ( ).add ( "the edges of a pane light " ).number ( lines ).add ( " pixels where the whole pane lights " ).number ( filled ).get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::reveals_count_what_is_drawn_over ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) && reveals_begin ( report, one ) ) {
+
+		one.light.output = graphics::REVEAL_LAYERS;
+
+		for ( int32_t step = 1; step <= 3; step++ ) {
+
+			float color [ 4 ];
+
+			while ( one.items.count ( ) < 1 << ( step - 1 ) )
+				one.items.push ( materials_pane ( "one.material", 1.0f, static_cast < float > ( one.items.count ( ) ) * 0.1f ) );
+
+			graphics::reveals_step_color ( graphics::REVEAL_LAYERS, step + 1, color );
+
+			if ( !materials_draw ( report, on, one, pixels ) )
+				break;
+
+			stock::writer said;
+
+			said.number ( one.items.count ( ) ).add ( " thin boxes behind each other show the color the key gives their fronts and backs: " );
+			materials_say_a_pixel ( pixels, MATERIALS_TEST_SIZE / 2, said );
+			report.expect ( materials_near ( pixels, MATERIALS_TEST_SIZE / 2, static_cast < int32_t > ( color [ 0 ] * 255.0f + 0.5f ), static_cast < int32_t > ( color [ 1 ] * 255.0f + 0.5f ), static_cast < int32_t > ( color [ 2 ] * 255.0f + 0.5f ), 3 ), said.get ( ) );
+
+		}
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::reveals_are_picked_in_the_scene_view ( check& report ) {
 
 	shell_bench bench;
@@ -276,6 +348,8 @@ void tests::reveals_tests ( suite& into ) {
 	into.add ( "reveals_show_what_a_material_says", reveals_show_what_a_material_says );
 	into.add ( "reveals_show_light_alone", reveals_show_light_alone );
 	into.add ( "reveals_count_rings_lamps_and_levels", reveals_count_rings_lamps_and_levels );
+	into.add ( "reveals_draw_the_edges_of_triangles", reveals_draw_the_edges_of_triangles );
+	into.add ( "reveals_count_what_is_drawn_over", reveals_count_what_is_drawn_over );
 	into.add ( "reveals_are_picked_in_the_scene_view", reveals_are_picked_in_the_scene_view );
 	into.add ( "reveals_match_on_the_graphics_card", reveals_match_on_the_graphics_card );
 

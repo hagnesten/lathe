@@ -517,7 +517,7 @@ bool graphics::reliefs_draw ( mesh_drawer& drawer, gpu::commands list, const flo
 		gpu::bind_set look = reliefs_set ( drawer, drawer.layouts [ 2 ], drawer.material_bindings, pictures, RELIEFS_PICTURES, drawer.picture_filter_binding, one.crisp ? kept.crisp : kept.smooth, drawer.plain_values );
 
 		if ( k == 0 || deep != was_deep )
-			fine = gpu::pipeline_set ( list, sampling_take ( drawer.on, deep ? kept.deep : kept.card, drawer.samples ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
+			fine = gpu::pipeline_set ( list, sampling_take ( drawer.on, deep ? kept.deep : kept.card, drawer.samples, drawer.way ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
 		was_deep = deep;
 

@@ -15,6 +15,10 @@ namespace tests {
 
 	void reveals_count_rings_lamps_and_levels ( check& report );
 
+	void reveals_draw_the_edges_of_triangles ( check& report );
+
+	void reveals_count_what_is_drawn_over ( check& report );
+
 	void reveals_are_picked_in_the_scene_view ( check& report );
 
 	void reveals_match_on_the_graphics_card ( check& report );
