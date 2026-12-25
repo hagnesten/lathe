@@ -9,6 +9,7 @@
 #include "ship/bundle/bundle.h"
 #include "workshop/starter/starter.h"
 #include "workshop/kits/kits.h"
+#include "workshop/leaping/leaping.h"
 #include "workshop/strolling/strolling.h"
 #include "workshop/trailing/trailing.h"
 #include "world/cells/cells.h"
@@ -379,7 +380,7 @@ double tests::project_starter_place ( const ship::player_state& played, uint64_t
 
 	const world::world& in = *played.play.in;
 	world::entity one = world::scenes_find ( in, key );
-	const uint8_t* cell = one.valid ( ) ? world::world_read ( in, one, in.types.position ) : nullptr;
+	const uint8_t* cell = one.valid ( ) ? world::world_read ( in, one, world::world_has ( in, one, in.types.position_2d ) ? in.types.position_2d : in.types.position ) : nullptr;
 	double found = -1000.0;
 
 	if ( cell )
@@ -492,6 +493,60 @@ void tests::project_third_person_starter_keeps_its_camera_clear ( check& report 
 
 }
 
+void tests::project_platformer_starter_jumps_higher_when_held ( check& report ) {
+
+	stock::text root;
+	stock::text why;
+
+	{
+
+		ship::player_state played;
+
+		if ( !project_starter_open ( report, workshop::leaping_kit, "project_platformer_starter_jumps_higher_when_held", root, played ) )
+			return;
+
+		ship::player_ticks ( played, 10, nullptr );
+		report.close ( project_starter_place ( played, 2, 1 ), 0.0, 0.01, "the player stands on the ground" );
+
+		double highest [ 2 ] = { 0.0, 0.0 };
+
+		for ( int32_t tried = 0; tried < 2; tried++ ) {
+
+			play::play_hold_action ( played.play, "jump", tried == 0 ? 4 : 60, 1.0f, 0.0f, why );
+
+			for ( int32_t i = 0; i < 120; i++ ) {
+
+				ship::player_ticks ( played, 1, nullptr );
+				highest [ tried ] = stock::max ( highest [ tried ], project_starter_place ( played, 2, 1 ) );
+
+			}
+
+			report.close ( project_starter_place ( played, 2, 1 ), 0.0, 0.01, "it lands again" );
+
+		}
+
+		report.close ( highest [ 1 ], 2.8, 0.1, "a held jump rises to its full height" );
+		report.expect ( highest [ 0 ] > 0.3 && highest [ 0 ] < highest [ 1 ] * 0.7, stock::writer ( ).add ( "a tap makes a short hop; it rises " ).real ( highest [ 0 ] ).add ( " m" ).get ( ) );
+		play::play_hold_action ( played.play, "crouch", 30, 1.0f, 0.0f, why );
+		ship::player_ticks ( played, 30, nullptr );
+		report.close ( project_starter_place ( played, 3, 1 ), 0.6, 0.01, "crouching makes the body lower" );
+		ship::player_ticks ( played, 30, nullptr );
+		report.close ( project_starter_place ( played, 3, 1 ), 0.9, 0.01, "and standing up brings it back" );
+		play::play_hold_action ( played.play, "move", 60, 1.0f, 0.0f, why );
+		ship::player_ticks ( played, 60, nullptr );
+
+		double across = project_starter_place ( played, 2, 0 );
+
+		report.expect ( across > 5.4 && across < 6.2, "a second to the right at 6 m/s goes about six meters" );
+		ship::player_ticks ( played, 120, nullptr );
+		report.close ( project_starter_place ( played, 1, 0 ), across, 1.0, "and the camera follows" );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::project_kits_are_found_by_name ( check& report ) {
 
 	for ( int32_t i = 0; i < KITS_COUNT; i++ ) {
@@ -503,7 +558,7 @@ void tests::project_kits_are_found_by_name ( check& report ) {
 	}
 
 	report.expect ( !workshop::kits_find ( stock::text ( "racing" ) ), "a starter nobody made is not found" );
-	report.expect ( workshop::kits_keys ( ) == "first_person, third_person, top_down", "and the names are listed in order" );
+	report.expect ( workshop::kits_keys ( ) == "first_person, third_person, platformer, top_down", "and the names are listed in order" );
 
 }
 
@@ -681,6 +736,7 @@ void tests::project_tests ( suite& into ) {
 	into.add ( "project_starter_ships_and_plays", project_starter_ships_and_plays );
 	into.add ( "project_first_person_starter_walks_and_crouches", project_first_person_starter_walks_and_crouches );
 	into.add ( "project_third_person_starter_keeps_its_camera_clear", project_third_person_starter_keeps_its_camera_clear );
+	into.add ( "project_platformer_starter_jumps_higher_when_held", project_platformer_starter_jumps_higher_when_held );
 	into.add ( "project_kits_are_found_by_name", project_kits_are_found_by_name );
 	into.add ( "project_hub_finds_and_remembers", project_hub_finds_and_remembers );
 	into.add ( "project_reads_time_zones", project_reads_time_zones );

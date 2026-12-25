@@ -2091,6 +2091,7 @@ SOURCES = \
 	src/workshop/layering/layering.cpp \
 	src/workshop/layers/layers.cpp \
 	src/workshop/leading/leading.cpp \
+	src/workshop/leaping/leaping.cpp \
 	src/workshop/levels/levels.cpp \
 	src/workshop/linking/linking.cpp \
 	src/workshop/listing/listing.cpp \
@@ -4451,6 +4452,7 @@ HEADERS = \
 	src/workshop/layering/layering.h \
 	src/workshop/layers/layers.h \
 	src/workshop/leading/leading.h \
+	src/workshop/leaping/leaping.h \
 	src/workshop/levels/levels.h \
 	src/workshop/linking/linking.h \
 	src/workshop/listing/listing.h \

@@ -234,7 +234,7 @@ bool workshop::views_start_action ( shell& made, const char* key, gui::glyph sha
 bool workshop::views_start_kit ( shell& made, const starter_kit& kit, bool picked ) {
 
 	gui::context& ui = made.ui;
-	int32_t row = gui::row ( ui, stock::writer ( ).add ( "kit " ).add ( kit.key ).take ( ).get ( ), made.look.space, made.look.space_small );
+	int32_t row = gui::row ( ui, stock::writer ( ).add ( "kit " ).add ( kit.key ).take ( ).get ( ), made.look.space, made.look.space );
 	bool clicked = gui::nodes_press ( ui, row );
 	bool hovered = ui.nodes [ row ].hovered;
 	bool pressed = ui.nodes [ row ].pressed;

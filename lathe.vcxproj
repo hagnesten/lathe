@@ -2058,6 +2058,7 @@
     <ClCompile Include="src\workshop\layering\layering.cpp" />
     <ClCompile Include="src\workshop\layers\layers.cpp" />
     <ClCompile Include="src\workshop\leading\leading.cpp" />
+    <ClCompile Include="src\workshop\leaping\leaping.cpp" />
     <ClCompile Include="src\workshop\levels\levels.cpp" />
     <ClCompile Include="src\workshop\linking\linking.cpp" />
     <ClCompile Include="src\workshop\listing\listing.cpp" />
@@ -4404,6 +4405,7 @@
     <ClInclude Include="src\workshop\layering\layering.h" />
     <ClInclude Include="src\workshop\layers\layers.h" />
     <ClInclude Include="src\workshop\leading\leading.h" />
+    <ClInclude Include="src\workshop\leaping\leaping.h" />
     <ClInclude Include="src\workshop\levels\levels.h" />
     <ClInclude Include="src\workshop\linking\linking.h" />
     <ClInclude Include="src\workshop\listing\listing.h" />

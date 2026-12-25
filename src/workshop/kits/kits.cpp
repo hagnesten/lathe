@@ -1,4 +1,5 @@
 #include "workshop/kits/kits.h"
+#include "workshop/leaping/leaping.h"
 #include "workshop/roaming/roaming.h"
 #include "workshop/strolling/strolling.h"
 #include "workshop/trailing/trailing.h"
@@ -6,7 +7,7 @@
 
 const workshop::starter_kit& workshop::kits_at ( int32_t which ) {
 
-	const starter_kit* kits [ KITS_COUNT ] = { &strolling_kit, &trailing_kit, &roaming_kit };
+	const starter_kit* kits [ KITS_COUNT ] = { &strolling_kit, &trailing_kit, &leaping_kit, &roaming_kit };
 
 	return *kits [ which >= 0 && which < KITS_COUNT ? which : 0 ];
 

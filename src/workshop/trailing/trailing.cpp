@@ -3,7 +3,7 @@
 constinit const workshop::starter_kit workshop::trailing_kit = {
 	.key = "third_person",
 	.title = "Third person",
-	.about = "A character seen from behind, with a camera that stays clear of walls",
+	.about = "A character with a camera that avoids walls",
 	.mark = gui::glyph::CAMERA,
 	.scene =
 		"lathe scene 1\n"

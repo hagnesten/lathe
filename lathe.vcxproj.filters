@@ -6763,6 +6763,9 @@
     <Filter Include="src\workshop\leading">
       <UniqueIdentifier>{096D66AC-4746-DDC0-0DE5-33E4C6C2C814}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\leaping">
+      <UniqueIdentifier>{3DF765BD-0440-596E-9B35-98EF9129F5E9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\levels">
       <UniqueIdentifier>{9C5C59AE-D91A-A272-A1BE-77A14C2ABEC0}</UniqueIdentifier>
     </Filter>
@@ -13604,6 +13607,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\leading\leading.cpp">
       <Filter>src\workshop\leading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\leaping\leaping.cpp">
+      <Filter>src\workshop\leaping</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\levels\levels.cpp">
       <Filter>src\workshop\levels</Filter>
@@ -20638,6 +20644,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\leading\leading.h">
       <Filter>src\workshop\leading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\leaping\leaping.h">
+      <Filter>src\workshop\leaping</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\levels\levels.h">
       <Filter>src\workshop\levels</Filter>
