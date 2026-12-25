@@ -6,7 +6,7 @@
 #define WIRE_OUTPUTS 8
 #define WIRE_ANY 0
 #define WIRE_OWN -1
-#define WIRE_KINDS 63
+#define WIRE_KINDS 64
 
 namespace models {
 
