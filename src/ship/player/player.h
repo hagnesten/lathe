@@ -18,6 +18,7 @@
 #include "content/fetching/downloads/downloads.h"
 #include "content/packs/listing/listing.h"
 #include "ship/manifest/manifest.h"
+#include "ship/prompting/prompting.h"
 
 #define PLAYER_EXTRA "extra"
 #define PLAYER_PARTS_EVERY 1000000000ll
@@ -57,6 +58,7 @@ namespace ship {
 		play::delay_watch presses;
 		match::match_feed feed;
 		play::log_file log;
+		prompting_state prompt;
 
 		player_state ( ) = default;
 

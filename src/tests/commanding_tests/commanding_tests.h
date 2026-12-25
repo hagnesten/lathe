@@ -2,6 +2,7 @@
 
 #include "code/loader/load/load.h"
 #include "play/typing/typing.h"
+#include "ship/prompting/prompting.h"
 #include "tests/suite/suite.h"
 
 namespace tests {
@@ -39,6 +40,12 @@ namespace tests {
 	void typed_stands_only_where_it_can ( check& report );
 
 	void console_types_into_the_game ( check& report );
+
+	bool commanding_press ( commanding_bench& of, ship::prompting_state& prompt, os::key pressed );
+
+	void console_opens_over_a_shipped_game ( check& report );
+
+	void console_lines_start_a_game ( check& report );
 
 	void commanding_tests ( suite& into );
 

@@ -1,4 +1,5 @@
 #include "ship/manifest/manifest.h"
+#include "ship/prompting/prompting.h"
 #include "world/tags/tags.h"
 #include "content/fetching/downloads/downloads.h"
 #include "stock/strings/writer/writer.h"
@@ -67,6 +68,15 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 		stock::lines_word ( out, MANIFEST_WINDOWED );
 
 	stock::lines_end ( out );
+
+	if ( !game.console.empty ( ) ) {
+
+		stock::lines_word ( out, "console" );
+		stock::lines_text ( out, game.console.get ( ), game.console.size ( ) );
+		stock::lines_end ( out );
+
+	}
+
 	content::parts_write ( game.parts, out );
 	content::intros_write ( game.intros, out );
 	world::tags_write ( game.tags, out );
@@ -176,6 +186,11 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 		} else if ( stock::lines_word_is ( document, line, 0, "language" ) ) {
 
 			fine = manifest_text ( document, line, out.language ) && !out.language.empty ( );
+
+		} else if ( stock::lines_word_is ( document, line, 0, "console" ) ) {
+
+			fine = manifest_text ( document, line, out.console ) && prompting_key ( out.console );
+
 		} else if ( stock::lines_word_is ( document, line, 0, "mixer" ) ) {
 
 			fine = manifest_text ( document, line, out.mixer ) && manifest_file_name ( out.mixer );

@@ -74,13 +74,14 @@ void tests::project_texts_are_written_and_read_back ( check& report ) {
 	for ( const workshop::project_text& one : workshop::project_texts )
 		made.*one.value = stock::text ( one.field );
 
+	made.console = stock::text ( "F1" );
 	workshop::project_write ( made, out );
 
 	if ( !report.expect ( workshop::project_read ( out.out.get ( ), out.out.size ( ), back, why ), why.get ( ) ) )
 		return;
 
 	for ( const workshop::project_text& one : workshop::project_texts )
-		report.expect ( back.*one.value == one.field && workshop::project_text_of ( stock::text ( one.field ) ) == &one, one.field );
+		report.expect ( back.*one.value == made.*one.value && workshop::project_text_of ( stock::text ( one.field ) ) == &one, one.field );
 
 	report.expect ( !workshop::project_text_of ( stock::text ( "width" ) ), "a number is not one of the texts" );
 
@@ -99,7 +100,7 @@ void tests::project_refuses_mistakes ( check& report ) {
 	report.expect ( !workshop::project_read ( nameless, stock::length ( nameless ), back, why ) && why == "a project names its game, its scene and its module", "a project without a name is refused" );
 	report.expect ( !workshop::project_read ( foldered, stock::length ( foldered ), back, why ) && why.starts ( "line 2:" ), "a name that would make a folder is refused" );
 	report.expect ( !workshop::project_read ( wide, stock::length ( wide ), back, why ) && why.starts ( "line 5:" ), "a window out of range is refused" );
-	const char* wrong [ ] = { "language \"\"", "players 0", "players 5", "players many", "compiler gcc", "compiler lathe clang", "window 640", "colour \"red\"" };
+	const char* wrong [ ] = { "language \"\"", "players 0", "players 5", "players many", "compiler gcc", "compiler lathe clang", "window 640", "colour \"red\"", "console \"Banana\"" };
 
 	for ( const char* line : wrong ) {
 

@@ -4372,6 +4372,9 @@
     <Filter Include="src\ship\player">
       <UniqueIdentifier>{BBF2B2CF-B221-F446-5E49-10FF8A106D03}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ship\prompting">
+      <UniqueIdentifier>{03CA9523-C217-AAE3-07DE-1DD29A50B155}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ship\stamping">
       <UniqueIdentifier>{28163DA7-BE51-6CB1-A619-4D5B849E5162}</UniqueIdentifier>
     </Filter>
@@ -12048,6 +12051,9 @@
     <ClCompile Include="src\ship\player\player.cpp">
       <Filter>src\ship\player</Filter>
     </ClCompile>
+    <ClCompile Include="src\ship\prompting\prompting.cpp">
+      <Filter>src\ship\prompting</Filter>
+    </ClCompile>
     <ClCompile Include="src\ship\stamping\stamping.cpp">
       <Filter>src\ship\stamping</Filter>
     </ClCompile>
@@ -19705,6 +19711,9 @@
     </ClInclude>
     <ClInclude Include="src\ship\player\player.h">
       <Filter>src\ship\player</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ship\prompting\prompting.h">
+      <Filter>src\ship\prompting</Filter>
     </ClInclude>
     <ClInclude Include="src\ship\stamping\stamping.h">
       <Filter>src\ship\stamping</Filter>

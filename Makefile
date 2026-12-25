@@ -1340,6 +1340,7 @@ SOURCES = \
 	src/ship/manifest/manifest.cpp \
 	src/ship/meter/meter.cpp \
 	src/ship/player/player.cpp \
+	src/ship/prompting/prompting.cpp \
 	src/ship/stamping/stamping.cpp \
 	src/sim/grains/falling/falling.cpp \
 	src/sim/grains/kinds/kinds.cpp \
@@ -3907,6 +3908,7 @@ HEADERS = \
 	src/ship/manifest/manifest.h \
 	src/ship/meter/meter.h \
 	src/ship/player/player.h \
+	src/ship/prompting/prompting.h \
 	src/ship/stamping/stamping.h \
 	src/sim/grains/falling/falling.h \
 	src/sim/grains/kinds/kinds.h \

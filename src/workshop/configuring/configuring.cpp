@@ -2,6 +2,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/project/project.h"
 #include "workshop/views/settings/settings.h"
+#include "ship/prompting/prompting.h"
 #include "content/cooking/serving/serving.h"
 #include "content/depot/speaking/speaking.h"
 #include "content/fetching/web/web.h"
@@ -405,6 +406,14 @@ bool workshop::configuring_change ( project& changed, const stock::text& field, 
 	}
 
 	const project_text* words = project_text_of ( field );
+
+	if ( field == "console" && !value.empty ( ) && !ship::prompting_key ( value ) ) {
+
+		why = stock::writer ( ).add ( "there is no key called " ).add ( value ).add ( "; a key is written as F1, ` or Home" ).take ( );
+
+		return false;
+
+	}
 
 	if ( words )
 		changed.*words->value = value;

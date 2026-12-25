@@ -3,6 +3,7 @@
 #include "content/depot/speaking/speaking.h"
 #include "content/fetching/web/web.h"
 #include "ship/manifest/manifest.h"
+#include "ship/prompting/prompting.h"
 #include "code/build/driver/driver.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -20,7 +21,8 @@ const workshop::project_text workshop::project_texts [ PROJECT_TEXTS ] = {
 	{ "mixer", &project::mixer },
 	{ "cache", &project::cache },
 	{ "vault", &project::vault },
-	{ "host", &project::host }
+	{ "host", &project::host },
+	{ "console", &project::console, false, ship::prompting_key }
 };
 
 bool workshop::project_filled ( const stock::text& value ) {
@@ -263,7 +265,7 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 		fine = project_check_read ( document, line, out.checks );
 
 	if ( !fine )
-		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer, cache or vault with a path, host with a web address, language with a code, window with a width and height and windowed for a game that starts in a window, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, guard on or off, pictures plain, quick, good or best, a physics layer, check with missing, unreadable, letters, copies or parts and off, say or stop, part with a name and a folder, intro with a film, tag with a name, memory with a kind and megabytes, or simulation or network settings" ).take ( );
+		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer, cache or vault with a path, host with a web address, language with a code, console with a key such as F1, window with a width and height and windowed for a game that starts in a window, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, guard on or off, pictures plain, quick, good or best, a physics layer, check with missing, unreadable, letters, copies or parts and off, say or stop, part with a name and a folder, intro with a film, tag with a name, memory with a kind and megabytes, or simulation or network settings" ).take ( );
 
 	return fine;
 

@@ -709,6 +709,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 
 	gui::grow ( ui, at, 1.0f );
 	gui::end ( ui );
+	views_settings_text ( made, "console row", "Console key", "Opens the shipped game's console, as F1; empty for none", game.console, "console", false, wanted );
 	views_settings_row ( made, "compiler row", "Compiler", "clang, or Lathe's own C++ compiler" );
 	options.clear ( );
 	options.push ( stock::text ( "clang" ) );

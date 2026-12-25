@@ -112,6 +112,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	game.width = asked.width;
 	game.height = asked.height;
 	game.windowed = asked.windowed;
+	game.console = asked.console;
 	game.time = asked.time;
 	game.rules = asked.rules;
 	game.server = asked.server;

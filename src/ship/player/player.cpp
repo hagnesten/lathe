@@ -138,6 +138,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 	}
 
+	prompting_start ( state.prompt, state.game.console );
 	state.screen.font = &state.font;
 	state.play.remembering = false;
 	state.online.given = &state;
@@ -444,6 +445,8 @@ void ship::player_draw ( player_state& state, graphics::canvas& paint, float wid
 
 	if ( state.online.metered )
 		meter_draw ( state.online.playing && state.online.measured.known ? &state.online.measured.facts : nullptr, state.online.seeking, state.trouble, state.presses, state.font, paint, width, height );
+
+	prompting_draw ( state.prompt, shown, state.font, paint, width, height );
 
 }
 

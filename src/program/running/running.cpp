@@ -75,6 +75,10 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 		out.add ( presses ).add ( ": " ).add ( why ).letter ( '\n' );
 
+	} else if ( !state->game.server && !option_given ( arguments, "--serve" ) && !running_say ( state->play, arguments, out ) ) {
+
+		result = 1;
+
 	} else if ( check > 0 || shot ) {
 
 		tailing_dress ( tail, *state );
@@ -82,6 +86,8 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 		bool fine = running_check ( *state, check, script );
 
 		play::logging_put ( state->log, state->play.telling );
+		ship::prompting_hear ( state->prompt, state->play.telling );
+		running_prompt ( *state, arguments );
 
 		if ( fine )
 			out.add ( state->game.name ).add ( ": tick " ).number ( state->play.ticks ).add ( ", world hash " ).hex ( ship::player_hash ( *state ), 16 ).letter ( '\n' );
@@ -107,6 +113,7 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 		tailing_dress ( tail, *state );
 		running_saves ( *state, arguments );
+		running_prompt ( *state, arguments );
 
 		stock::text self;
 		stock::text choice;
@@ -148,6 +155,40 @@ void program::running_saves ( ship::player_state& state, const stock::list < sto
 		state.play.minding.path = stock::path_join ( settings, MINDING_FILE );
 
 	}
+
+}
+
+bool program::running_say ( play::play_state& game, const stock::list < stock::text >& arguments, stock::writer& out ) {
+
+	for ( int32_t i = 1; i < arguments.count ( ); i++ ) {
+
+		if ( !( arguments [ i ] == "--say" ) )
+			continue;
+
+		play::typing_answer answer;
+
+		i++;
+		play::typing_run ( game, i < arguments.count ( ) ? arguments [ i ] : stock::text ( ), answer );
+		out.add ( answer.words ).letter ( '\n' );
+
+		if ( !answer.fine )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+void program::running_prompt ( ship::player_state& state, const stock::list < stock::text >& arguments ) {
+
+	const char* line = option_value ( arguments, "--console" );
+
+	if ( !line || state.prompt.opener == os::key::NONE )
+		return;
+
+	state.prompt.open = true;
+	ship::prompting_write ( state.prompt, stock::text ( line ) );
 
 }
 
@@ -304,6 +345,9 @@ void program::running_event ( running_turn& of, const os::event& got ) {
 
 	shown.handling.fingers.unit = got.from ? got.from->scale : of.unit;
 
+	if ( !of.scripted && ship::prompting_event ( of.state.prompt, shown, of.state.online.playing, got ) )
+		return;
+
 	bool turning = got.kind == os::event_kind::MOUSE_DOWN && running_looks ( of );
 
 	if ( !of.scripted && !turning && play::handling_event ( shown, got, true, of.held ) )
@@ -324,6 +368,8 @@ bool program::running_step ( running_turn& of, int64_t now ) {
 	int64_t interval = play::timing_interval_now ( state.play.time, state.play.in );
 	int32_t steps = 0;
 
+	ship::prompting_hear ( state.prompt, steered.telling );
+	ship::prompting_hold ( state.prompt, of.held );
 	play::delays_read ( presses, of.held.changes, now );
 
 	if ( steered.controlled )

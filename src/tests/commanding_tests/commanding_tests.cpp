@@ -1,6 +1,10 @@
 #include "tests/commanding_tests/commanding_tests.h"
 #include "code/build/driver/driver.h"
 #include "os/files/folders/folders.h"
+#include "os/window/window_events/window_events.h"
+#include "program/editing/editing.h"
+#include "program/running/running.h"
+#include "ship/manifest/manifest.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -266,8 +270,12 @@ void tests::console_types_into_the_game ( check& report ) {
 	report.expect ( play::play_start ( made.play, bench.scene.game, modules ), made.play.problem.get ( ) );
 	fields_type ( bench, hint, "weather.wind 9", gui::field_end::ENTERED );
 	report.expect ( made.log.back ( ).starts ( "play_type" ) && made.log.back ( ).find ( "weather.wind is 9.0" ) > 0, made.log.back ( ).get ( ) );
-	fields_type ( bench, hint, "drop_crates 2", gui::field_end::ENTERED );
-	report.expect ( made.log.back ( ).find ( "drop_crates sent" ) > 0, made.log.back ( ).get ( ) );
+	made.ui.keys.typed = stock::text ( "drop_crates 2" );
+	shell_frame_point ( made, 640.0f, 716.0f, false );
+	made.ui.keys.enter = true;
+	shell_frame_point ( made, 640.0f, 716.0f, false );
+	shell_frame_point ( made, 640.0f, 716.0f, false );
+	report.expect ( made.log.back ( ).find ( "drop_crates sent" ) > 0, "the next line can be typed right after Enter, without a click" );
 
 	int32_t steps = bench.scene.doc.steps.count ( );
 
@@ -284,27 +292,135 @@ void tests::console_types_into_the_game ( check& report ) {
 	shell_frame_at ( made, &field, false );
 	shell_frame_at ( made, &field, true );
 	shell_frame_at ( made, &field, false );
-	made.ui.keys.up = true;
+
+	os::event press = os::event_make ( nullptr, os::event_kind::KEY_DOWN );
+
+	press.pressed = os::key::UP;
+	program::editing_key ( made, nullptr, press );
 	shell_frame_at ( made, &field, false );
 	report.expect ( made.ui.editing == "entity_create", made.ui.editing.get ( ) );
-	made.ui.keys.up = true;
+	program::editing_key ( made, nullptr, press );
 	shell_frame_at ( made, &field, false );
 	report.expect ( made.ui.editing == "drop_crates 2", made.ui.editing.get ( ) );
-	made.ui.keys.down = true;
+	press.pressed = os::key::DOWN;
+	program::editing_key ( made, nullptr, press );
 	shell_frame_at ( made, &field, false );
-	made.ui.keys.down = true;
+	program::editing_key ( made, nullptr, press );
 	shell_frame_at ( made, &field, false );
 	report.expect ( made.ui.editing.empty ( ), "Down goes back to an empty line" );
 	made.ui.keys.typed = stock::text ( "wea" );
 	shell_frame_at ( made, &field, false );
 	shell_frame_at ( made, &field, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "weather.wind 9.0   How hard it blows" ), "what can be typed is offered with its value and tip" );
-	made.ui.keys.tab = true;
+	press.pressed = os::key::TAB;
+	program::editing_key ( made, nullptr, press );
 	shell_frame_at ( made, &field, false );
 	report.expect ( made.ui.editing == "weather.above ", made.ui.editing.get ( ) );
 	play::play_stop ( made.play );
 	made.at->modules = nullptr;
 	os::folder_remove_tree ( of.root );
+
+}
+
+bool tests::commanding_press ( commanding_bench& of, ship::prompting_state& prompt, os::key pressed ) {
+
+	os::event made = os::event_make ( nullptr, os::event_kind::KEY_DOWN );
+
+	made.pressed = pressed;
+
+	return ship::prompting_event ( prompt, of.game, false, made );
+
+}
+
+void tests::console_opens_over_a_shipped_game ( check& report ) {
+
+	commanding_bench of;
+	ship::prompting_state prompt;
+	ship::game_manifest game;
+	ship::game_manifest back;
+	stock::lines_writer written;
+	stock::text why;
+	const char* wrong = "lathe game 1\nscene \"a.scene\"\nmodule \"game.dll\"\nconsole \"Banana\"\n";
+
+	game.scene = stock::text ( "a.scene" );
+	game.module = stock::text ( "game.dll" );
+	game.console = stock::text ( "`" );
+	ship::manifest_write ( game, written );
+	report.expect ( ship::manifest_read ( written.out.get ( ), written.out.size ( ), back, why ) && back.console == "`", "the key reads back from the game's file" );
+	report.expect ( !ship::manifest_read ( wrong, stock::length ( wrong ), back, why ) && why.starts ( "line 4:" ), "a key that does not exist is refused" );
+
+	if ( !commanding_start ( report, "console_opens_over_a_shipped_game", of ) )
+		return;
+
+	ship::prompting_start ( prompt, stock::text ( ) );
+	report.expect ( !commanding_press ( of, prompt, os::key::F1 ) && !prompt.open, "a game without a console key has no console" );
+	ship::prompting_start ( prompt, stock::text ( "F1" ) );
+	report.expect ( !commanding_press ( of, prompt, os::key::W ), "while it is closed the game gets its keys" );
+	report.expect ( commanding_press ( of, prompt, os::key::F1 ) && prompt.open, "its key opens it" );
+	report.expect ( commanding_press ( of, prompt, os::key::W ), "and then the keys are its own" );
+
+	input::device_frame held;
+
+	held.keys [ static_cast < int32_t > ( os::key::W ) ] = true;
+	ship::prompting_hold ( prompt, held );
+	report.expect ( !held.keys [ static_cast < int32_t > ( os::key::W ) ], "a held key lets go in the game" );
+	ship::prompting_insert ( prompt, "weather.wind 95" );
+	commanding_press ( of, prompt, os::key::LEFT );
+	commanding_press ( of, prompt, os::key::BACKSPACE );
+	report.expect ( prompt.line == "weather.wind 5", prompt.line.get ( ) );
+	commanding_press ( of, prompt, os::key::ENTER );
+	report.expect ( prompt.line.empty ( ) && prompt.lines.count ( ) == 2 && prompt.lines [ 0 ].typed && prompt.lines [ 1 ].words == "weather.wind is 5.0", prompt.lines.empty ( ) ? "nothing was said" : prompt.lines.back ( ).words.get ( ) );
+	ship::prompting_insert ( prompt, "weather.wind 95" );
+	commanding_press ( of, prompt, os::key::ENTER );
+	report.expect ( prompt.lines.back ( ).wrong, "a refused line is marked" );
+	commanding_press ( of, prompt, os::key::UP );
+	commanding_press ( of, prompt, os::key::UP );
+	report.expect ( prompt.line == "weather.wind 5", prompt.line.get ( ) );
+	commanding_press ( of, prompt, os::key::DOWN );
+	commanding_press ( of, prompt, os::key::DOWN );
+	report.expect ( prompt.line.empty ( ), "Down ends at an empty line" );
+	ship::prompting_insert ( prompt, "dro" );
+	commanding_press ( of, prompt, os::key::TAB );
+	report.expect ( prompt.line == "drop_crates ", prompt.line.get ( ) );
+	ship::prompting_insert ( prompt, "3" );
+	commanding_press ( of, prompt, os::key::ENTER );
+	play::play_tick ( of.game, nullptr );
+	report.same ( commanding_crates ( of ), 3, "the next tick hears the command" );
+	ship::prompting_insert ( prompt, "\xC3\xA9x" );
+	commanding_press ( of, prompt, os::key::LEFT );
+	commanding_press ( of, prompt, os::key::BACKSPACE );
+	report.expect ( prompt.line == "x" && prompt.caret == 0, "a letter of two bytes goes whole" );
+	ship::prompting_write ( prompt, stock::text ( "weather.wind 1" ) );
+	ship::prompting_press ( prompt, of.game, true, os::key::ENTER );
+	report.expect ( prompt.lines.back ( ).wrong, "with several players a line is refused" );
+	commanding_says ( report, of, "weather.wind", true, "weather.wind is 5.0" );
+	commanding_press ( of, prompt, os::key::ESCAPE );
+	report.expect ( !prompt.open && !commanding_press ( of, prompt, os::key::W ), "Escape gives the keys back" );
+	commanding_stop ( of );
+
+}
+
+void tests::console_lines_start_a_game ( check& report ) {
+
+	commanding_bench of;
+	const char* given [ 5 ] = { "Kite.exe", "--say", "weather.wind 9", "--say", "drop_crates 4" };
+	stock::list < stock::text > arguments;
+	stock::writer out;
+
+	if ( !commanding_start ( report, "console_lines_start_a_game", of ) )
+		return;
+
+	for ( const char* one : given )
+		arguments.push ( stock::text ( one ) );
+
+	bool fine = program::running_say ( of.game, arguments, out );
+
+	report.expect ( fine && stock::text ( out.get ( ), out.size ( ) ) == "weather.wind is 9.0\ndrop_crates sent\n", out.get ( ) );
+	play::play_tick ( of.game, nullptr );
+	report.same ( commanding_crates ( of ), 4, "the first tick hears what was said" );
+	arguments.push ( stock::text ( "--say" ) );
+	report.expect ( !program::running_say ( of.game, arguments, out ), "a missing line is refused" );
+	commanding_stop ( of );
 
 }
 
@@ -316,5 +432,7 @@ void tests::commanding_tests ( suite& into ) {
 	into.add ( "typed_lines_happen_again_after_going_back", typed_lines_happen_again_after_going_back );
 	into.add ( "typed_stands_only_where_it_can", typed_stands_only_where_it_can );
 	into.add ( "console_types_into_the_game", console_types_into_the_game );
+	into.add ( "console_opens_over_a_shipped_game", console_opens_over_a_shipped_game );
+	into.add ( "console_lines_start_a_game", console_lines_start_a_game );
 
 }

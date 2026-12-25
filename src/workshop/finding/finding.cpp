@@ -303,6 +303,7 @@ void workshop::finding_settings ( const char* query, bool project, stock::list <
 		{ "Mixer", "sound audio buses effects" },
 		{ "Window size", "resolution width height" },
 		{ "Starts in", "full screen fullscreen windowed borderless" },
+		{ "Console key", "commands cheats type shipped game" },
 		{ "Compiler", "clang lathe cc" },
 		{ "Pictures", "textures packing compression quality" },
 		{ "Tick rate", "ticks per second hz rate fixed step" },

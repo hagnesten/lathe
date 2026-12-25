@@ -2,6 +2,7 @@
 #include "play/stocking/stocking.h"
 #include "program/commands/commands.h"
 #include "program/doing/doing.h"
+#include "program/running/running.h"
 #include "play/recording/recording.h"
 #include "net/transport/handshake/handshake.h"
 #include "os/files/files/files.h"
@@ -126,6 +127,14 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 	if ( const char* recorded = option_value ( arguments, "--repeat" ) )
 		return dedicated_repeat ( game, stock::text ( recorded ) );
 
+	if ( option_given ( arguments, "--say" ) && option_given ( arguments, "--record" ) ) {
+
+		dedicated_fail ( "the server did not start", stock::text ( "a recording starts from the scene, so --say cannot go with --record" ) );
+
+		return 1;
+
+	}
+
 	dedicated_relay ( arguments, game.rules );
 
 	if ( !dedicated_address ( arguments, at, why ) ) {
@@ -181,7 +190,12 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 		if ( !kept )
 			dedicated_fail ( "the server did not start", why );
 
-		if ( shared && kept && dedicated_tape ( tape, *made, game, option_value ( arguments, "--record" ) ) ) {
+		stock::writer answered;
+		bool heard = running_say ( made->play, arguments, answered );
+
+		os::console_write ( answered.get ( ), answered.size ( ) );
+
+		if ( shared && kept && heard && dedicated_tape ( tape, *made, game, option_value ( arguments, "--record" ) ) ) {
 
 			stock::writer said;
 

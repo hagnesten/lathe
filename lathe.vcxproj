@@ -3872,6 +3872,9 @@
     <ClCompile Include="src\ship\player\player.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\ship\prompting\prompting.cpp">
+      <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\ship\stamping\stamping.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
     </ClCompile>
@@ -8822,6 +8825,7 @@
     <ClInclude Include="src\ship\manifest\manifest.h" />
     <ClInclude Include="src\ship\meter\meter.h" />
     <ClInclude Include="src\ship\player\player.h" />
+    <ClInclude Include="src\ship\prompting\prompting.h" />
     <ClInclude Include="src\ship\stamping\stamping.h" />
     <ClInclude Include="src\sim\grains\falling\falling.h" />
     <ClInclude Include="src\sim\grains\kinds\kinds.h" />

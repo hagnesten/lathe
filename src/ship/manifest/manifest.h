@@ -41,6 +41,7 @@ namespace ship {
 		int32_t width = 1280;
 		int32_t height = 720;
 		bool windowed = false;
+		stock::text console;
 		play::timing time;
 		net::session_rules rules;
 		bool server = false;

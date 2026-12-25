@@ -16,7 +16,7 @@
 #define PROJECT_VERSION 1
 #define PROJECT_EXTENSION ".lathe"
 #define PROJECT_PLAYERS_MOST 4
-#define PROJECT_TEXTS 11
+#define PROJECT_TEXTS 12
 
 namespace workshop {
 
@@ -35,6 +35,7 @@ namespace workshop {
 		stock::text cache;
 		stock::text host;
 		stock::text vault;
+		stock::text console;
 		int32_t width = 1280;
 		int32_t height = 720;
 		bool windowed = false;
