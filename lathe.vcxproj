@@ -4025,6 +4025,15 @@
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\joining\joining.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\kinds\kinds.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\tables\tables.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\stock\ciphers\aes\aes.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
@@ -4380,6 +4389,9 @@
       <lathe_part>src/tests/block_order_tests/block_order_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\cels_tests\cels_tests.cpp">
+      <lathe_part>src/tests/block_order_tests/block_order_tests.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\tests\characters_tests\characters_tests.cpp">
       <lathe_part>src/tests/block_order_tests/block_order_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\choices_tests\choices_tests.cpp">
@@ -8513,6 +8525,9 @@
     <ClInclude Include="src\sound\tracked\voices\voices.h" />
     <ClInclude Include="src\sound\tracked\xm_file\xm_file.h" />
     <ClInclude Include="src\stock\calendar\dates\dates.h" />
+    <ClInclude Include="src\stock\characters\joining\joining.h" />
+    <ClInclude Include="src\stock\characters\kinds\kinds.h" />
+    <ClInclude Include="src\stock\characters\tables\tables.h" />
     <ClInclude Include="src\stock\ciphers\aes\aes.h" />
     <ClInclude Include="src\stock\ciphers\chacha\chacha.h" />
     <ClInclude Include="src\stock\ciphers\counting\counting.h" />
@@ -8645,6 +8660,7 @@
     <ClInclude Include="src\tests\carving_tests\carving_tests.h" />
     <ClInclude Include="src\tests\casting_tests\casting_tests.h" />
     <ClInclude Include="src\tests\cels_tests\cels_tests.h" />
+    <ClInclude Include="src\tests\characters_tests\characters_tests.h" />
     <ClInclude Include="src\tests\choices_tests\choices_tests.h" />
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h" />
     <ClInclude Include="src\tests\chopping_tests\chopping_tests.h" />

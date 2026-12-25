@@ -1392,6 +1392,9 @@ SOURCES = \
 	src/sound/tracked/voices/voices.cpp \
 	src/sound/tracked/xm_file/xm_file.cpp \
 	src/stock/calendar/dates/dates.cpp \
+	src/stock/characters/joining/joining.cpp \
+	src/stock/characters/kinds/kinds.cpp \
+	src/stock/characters/tables/tables.cpp \
 	src/stock/ciphers/aes/aes.cpp \
 	src/stock/ciphers/chacha/chacha.cpp \
 	src/stock/ciphers/counting/counting.cpp \
@@ -1511,6 +1514,7 @@ SOURCES = \
 	src/tests/carving_tests/carving_tests.cpp \
 	src/tests/casting_tests/casting_tests.cpp \
 	src/tests/cels_tests/cels_tests.cpp \
+	src/tests/characters_tests/characters_tests.cpp \
 	src/tests/choices_tests/choices_tests.cpp \
 	src/tests/choosing_tests/choosing_tests.cpp \
 	src/tests/chopping_tests/chopping_tests.cpp \
@@ -3840,6 +3844,9 @@ HEADERS = \
 	src/sound/tracked/voices/voices.h \
 	src/sound/tracked/xm_file/xm_file.h \
 	src/stock/calendar/dates/dates.h \
+	src/stock/characters/joining/joining.h \
+	src/stock/characters/kinds/kinds.h \
+	src/stock/characters/tables/tables.h \
 	src/stock/ciphers/aes/aes.h \
 	src/stock/ciphers/chacha/chacha.h \
 	src/stock/ciphers/counting/counting.h \
@@ -3972,6 +3979,7 @@ HEADERS = \
 	src/tests/carving_tests/carving_tests.h \
 	src/tests/casting_tests/casting_tests.h \
 	src/tests/cels_tests/cels_tests.h \
+	src/tests/characters_tests/characters_tests.h \
 	src/tests/choices_tests/choices_tests.h \
 	src/tests/choosing_tests/choosing_tests.h \
 	src/tests/chopping_tests/chopping_tests.h \

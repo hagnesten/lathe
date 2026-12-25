@@ -4582,6 +4582,18 @@
     <Filter Include="src\stock\calendar\dates">
       <UniqueIdentifier>{808314D4-F9B3-4672-43AA-E8817DEDEB95}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\characters">
+      <UniqueIdentifier>{789429AE-B5E3-1955-EB49-9DD04DE61BB8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\characters\joining">
+      <UniqueIdentifier>{0C6EDCD8-BEC8-93E3-1DC1-9FEB8C8450D1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\characters\kinds">
+      <UniqueIdentifier>{0586D7F3-C5A6-7125-57B7-4ADE02C40B09}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\characters\tables">
+      <UniqueIdentifier>{766ECC06-6F58-285D-7D6F-149546716815}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\ciphers">
       <UniqueIdentifier>{8937A145-A3D8-4A27-643A-F4070412D448}</UniqueIdentifier>
     </Filter>
@@ -5013,6 +5025,9 @@
     </Filter>
     <Filter Include="src\tests\cels_tests">
       <UniqueIdentifier>{AB8E8D7C-3B29-8406-A69B-1B1FC2085879}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\characters_tests">
+      <UniqueIdentifier>{911D9E2B-EA18-3F8D-B347-C469BAB12DD2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\choices_tests">
       <UniqueIdentifier>{0245CF92-9956-99BA-A235-009C654AEA44}</UniqueIdentifier>
@@ -11823,6 +11838,15 @@
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <Filter>src\stock\calendar\dates</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\joining\joining.cpp">
+      <Filter>src\stock\characters\joining</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\kinds\kinds.cpp">
+      <Filter>src\stock\characters\kinds</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\tables\tables.cpp">
+      <Filter>src\stock\characters\tables</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\ciphers\aes\aes.cpp">
       <Filter>src\stock\ciphers\aes</Filter>
     </ClCompile>
@@ -12179,6 +12203,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\cels_tests\cels_tests.cpp">
       <Filter>src\tests\cels_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\characters_tests\characters_tests.cpp">
+      <Filter>src\tests\characters_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\choices_tests\choices_tests.cpp">
       <Filter>src\tests\choices_tests</Filter>
@@ -19121,6 +19148,15 @@
     <ClInclude Include="src\stock\calendar\dates\dates.h">
       <Filter>src\stock\calendar\dates</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\characters\joining\joining.h">
+      <Filter>src\stock\characters\joining</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\kinds\kinds.h">
+      <Filter>src\stock\characters\kinds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\tables\tables.h">
+      <Filter>src\stock\characters\tables</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\ciphers\aes\aes.h">
       <Filter>src\stock\ciphers\aes</Filter>
     </ClInclude>
@@ -19516,6 +19552,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\cels_tests\cels_tests.h">
       <Filter>src\tests\cels_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\characters_tests\characters_tests.h">
+      <Filter>src\tests\characters_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\choices_tests\choices_tests.h">
       <Filter>src\tests\choices_tests</Filter>

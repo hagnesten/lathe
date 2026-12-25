@@ -45,6 +45,7 @@
 #include "tests/carving_tests/carving_tests.h"
 #include "tests/casting_tests/casting_tests.h"
 #include "tests/cels_tests/cels_tests.h"
+#include "tests/characters_tests/characters_tests.h"
 #include "tests/choices_tests/choices_tests.h"
 #include "tests/choosing_tests/choosing_tests.h"
 #include "tests/chopping_tests/chopping_tests.h"
@@ -649,6 +650,7 @@ void tests::areas_add ( suite& into ) {
 	carving_tests ( into );
 	casting_tests ( into );
 	cels_tests ( into );
+	characters_tests ( into );
 	choices_tests ( into );
 	choosing_tests ( into );
 	chopping_tests ( into );
