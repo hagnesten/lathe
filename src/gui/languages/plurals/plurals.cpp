@@ -1,34 +1,57 @@
 #include "gui/languages/plurals/plurals.h"
 #include "stock/strings/text/text.h"
 
+constinit const gui::plural_language gui::plurals_languages [ PLURALS_LANGUAGES ] = {
+	{ "pt-PT", PLURALS_SPANISH },
+	{ "es", PLURALS_SPANISH },
+	{ "it", PLURALS_SPANISH },
+	{ "ca", PLURALS_SPANISH },
+	{ "pt", PLURALS_FRENCH },
+	{ "fr", PLURALS_FRENCH },
+	{ "is", PLURALS_ICELANDIC },
+	{ "mk", PLURALS_ICELANDIC },
+	{ "hy", PLURALS_ZERO_ONE },
+	{ "am", PLURALS_ZERO_ONE },
+	{ "bn", PLURALS_ZERO_ONE },
+	{ "fa", PLURALS_ZERO_ONE },
+	{ "gu", PLURALS_ZERO_ONE },
+	{ "hi", PLURALS_ZERO_ONE },
+	{ "kn", PLURALS_ZERO_ONE },
+	{ "pa", PLURALS_ZERO_ONE },
+	{ "zu", PLURALS_ZERO_ONE },
+	{ "ja", PLURALS_NONE },
+	{ "zh", PLURALS_NONE },
+	{ "ko", PLURALS_NONE },
+	{ "th", PLURALS_NONE },
+	{ "vi", PLURALS_NONE },
+	{ "id", PLURALS_NONE },
+	{ "ms", PLURALS_NONE },
+	{ "lo", PLURALS_NONE },
+	{ "my", PLURALS_NONE },
+	{ "km", PLURALS_NONE },
+	{ "yue", PLURALS_NONE },
+	{ "ru", PLURALS_EAST_SLAVIC },
+	{ "uk", PLURALS_EAST_SLAVIC },
+	{ "be", PLURALS_EAST_SLAVIC },
+	{ "pl", PLURALS_POLISH },
+	{ "cs", PLURALS_CZECH },
+	{ "sk", PLURALS_CZECH },
+	{ "ar", PLURALS_ARABIC },
+	{ "hr", PLURALS_SOUTH_SLAVIC },
+	{ "sr", PLURALS_SOUTH_SLAVIC },
+	{ "bs", PLURALS_SOUTH_SLAVIC },
+	{ "sl", PLURALS_SLOVENIAN },
+	{ "lt", PLURALS_LITHUANIAN },
+	{ "lv", PLURALS_LATVIAN },
+	{ "ro", PLURALS_ROMANIAN },
+	{ "he", PLURALS_HEBREW }
+};
+
 int32_t gui::plurals_rule ( const char* code ) {
 
-	const char* zero_one [ 3 ] = { "fr", "pt-BR", "hy" };
-	const char* none [ 8 ] = { "ja", "zh", "ko", "th", "vi", "id", "ms", "lo" };
-	const char* east [ 3 ] = { "ru", "uk", "be" };
-	const char* czech [ 2 ] = { "cs", "sk" };
-
-	for ( const char* one : zero_one )
-		if ( plurals_matches ( code, one ) )
-			return PLURALS_ZERO_ONE;
-
-	for ( const char* one : none )
-		if ( plurals_matches ( code, one ) )
-			return PLURALS_NONE;
-
-	for ( const char* one : east )
-		if ( plurals_matches ( code, one ) )
-			return PLURALS_EAST_SLAVIC;
-
-	for ( const char* one : czech )
-		if ( plurals_matches ( code, one ) )
-			return PLURALS_CZECH;
-
-	if ( plurals_matches ( code, "pl" ) )
-		return PLURALS_POLISH;
-
-	if ( plurals_matches ( code, "ar" ) )
-		return PLURALS_ARABIC;
+	for ( const plural_language& one : plurals_languages )
+		if ( plurals_matches ( code, one.code ) )
+			return one.rule;
 
 	return PLURALS_ONE_OTHER;
 
@@ -60,6 +83,18 @@ int32_t gui::plurals_form ( int32_t rule, int64_t count ) {
 
 	if ( rule == PLURALS_ZERO_ONE )
 		return n <= 1 ? PLURALS_ONE : PLURALS_OTHER;
+
+	if ( rule == PLURALS_FRENCH || rule == PLURALS_SPANISH ) {
+
+		if ( n == 1 || ( n == 0 && rule == PLURALS_FRENCH ) )
+			return PLURALS_ONE;
+
+		return n > 0 && n % PLURALS_MILLION == 0 ? PLURALS_MANY : PLURALS_OTHER;
+
+	}
+
+	if ( rule == PLURALS_ICELANDIC )
+		return ten == 1 && hundred != 11 ? PLURALS_ONE : PLURALS_OTHER;
 
 	if ( rule == PLURALS_EAST_SLAVIC ) {
 
@@ -111,6 +146,57 @@ int32_t gui::plurals_form ( int32_t rule, int64_t count ) {
 		return hundred >= 11 ? PLURALS_MANY : PLURALS_OTHER;
 
 	}
+
+	if ( rule == PLURALS_SOUTH_SLAVIC ) {
+
+		if ( ten == 1 && hundred != 11 )
+			return PLURALS_ONE;
+
+		return ten >= 2 && ten <= 4 && ( hundred < 12 || hundred > 14 ) ? PLURALS_FEW : PLURALS_OTHER;
+
+	}
+
+	if ( rule == PLURALS_SLOVENIAN ) {
+
+		if ( hundred == 1 )
+			return PLURALS_ONE;
+
+		if ( hundred == 2 )
+			return PLURALS_TWO;
+
+		return hundred == 3 || hundred == 4 ? PLURALS_FEW : PLURALS_OTHER;
+
+	}
+
+	if ( rule == PLURALS_LITHUANIAN ) {
+
+		if ( ten == 0 || ( hundred >= 11 && hundred <= 19 ) )
+			return PLURALS_OTHER;
+
+		return ten == 1 ? PLURALS_ONE : PLURALS_FEW;
+
+	}
+
+	if ( rule == PLURALS_LATVIAN ) {
+
+		if ( ten == 0 || ( hundred >= 11 && hundred <= 19 ) )
+			return PLURALS_ZERO;
+
+		return ten == 1 ? PLURALS_ONE : PLURALS_OTHER;
+
+	}
+
+	if ( rule == PLURALS_ROMANIAN ) {
+
+		if ( n == 1 )
+			return PLURALS_ONE;
+
+		return n == 0 || ( hundred >= 1 && hundred <= 19 ) ? PLURALS_FEW : PLURALS_OTHER;
+
+	}
+
+	if ( rule == PLURALS_HEBREW && n == 2 )
+		return PLURALS_TWO;
 
 	return n == 1 ? PLURALS_ONE : PLURALS_OTHER;
 

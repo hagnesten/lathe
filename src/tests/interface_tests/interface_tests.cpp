@@ -1406,7 +1406,7 @@ void tests::interface_strings_read_refuse_and_count ( check& report ) {
 
 	int32_t lives = gui::strings_find ( english, "lives" );
 
-	report.expect ( english.code == "en" && english.name == "English" && english.strings.count ( ) == 6 && french.name == "Fran\xC3\xA7" "ais" && french.rule == PLURALS_ZERO_ONE, "each names its language, and French counts 0 as one" );
+	report.expect ( english.code == "en" && english.name == "English" && english.strings.count ( ) == 6 && french.name == "Fran\xC3\xA7" "ais" && gui::plurals_form ( french.rule, 0 ) == PLURALS_ONE, "each names its language, and French counts 0 as one" );
 	report.expect ( lives >= 0 && english.strings [ lives ].counted && english.strings [ lives ].forms [ PLURALS_ONE ] == "{0} life" && gui::strings_find ( english, "nowhere" ) == STRINGS_NONE, "a plural keeps its forms and keys are found by search" );
 
 	report.expect ( interface_strings_refuse ( "lathe strings 2\n", "line 1: a string table starts with lathe strings 1" ), "another version is refused" );
@@ -1432,7 +1432,7 @@ void tests::interface_strings_read_refuse_and_count ( check& report ) {
 	}
 
 	report.expect ( ruled, "Russian, Polish and Arabic pick one, few, many and their other forms by the CLDR rules" );
-	report.expect ( gui::plurals_form ( gui::plurals_rule ( "en-US" ), 1 ) == PLURALS_ONE && gui::plurals_form ( gui::plurals_rule ( "en" ), 0 ) == PLURALS_OTHER && gui::plurals_form ( gui::plurals_rule ( "ja" ), 1 ) == PLURALS_OTHER && gui::plurals_form ( gui::plurals_rule ( "cs" ), 3 ) == PLURALS_FEW && gui::plurals_form ( gui::plurals_rule ( "pt" ), 0 ) == PLURALS_OTHER && gui::plurals_form ( gui::plurals_rule ( "pt-BR" ), 0 ) == PLURALS_ONE, "English, Japanese, Czech and both Portugueses too" );
+	report.expect ( gui::plurals_form ( gui::plurals_rule ( "en-US" ), 1 ) == PLURALS_ONE && gui::plurals_form ( gui::plurals_rule ( "en" ), 0 ) == PLURALS_OTHER && gui::plurals_form ( gui::plurals_rule ( "ja" ), 1 ) == PLURALS_OTHER && gui::plurals_form ( gui::plurals_rule ( "cs" ), 3 ) == PLURALS_FEW && gui::plurals_form ( gui::plurals_rule ( "pt-PT" ), 0 ) == PLURALS_OTHER && gui::plurals_form ( gui::plurals_rule ( "pt" ), 0 ) == PLURALS_ONE && gui::plurals_form ( gui::plurals_rule ( "pt-BR" ), 0 ) == PLURALS_ONE, "English, Japanese, Czech and both Portugueses too" );
 	report.expect ( gui::plurals_form ( gui::plurals_rule ( "arabic" ), 0 ) == PLURALS_OTHER, "a code is matched whole, not as the start of a longer word" );
 
 }
