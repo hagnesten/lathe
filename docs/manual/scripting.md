@@ -2,7 +2,9 @@
 
 Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standard headers, so a module builds fast and keeps the same-bits promise.
 
-`lathe.h` only includes the files beside it, one for each topic. Each of them also works on its own.
+`lathe.h` only includes the files beside it, one for each topic. Each of them also works on its own. The [reference](reference.md) lists every type, field and call in them with what it does.
+
+`lathe reference --out docs/manual/reference.md` writes that page from the headers and from `sdk/lathe/words.lines`, which holds the descriptions, and names whatever has none.
 
 | Files | Hold |
 | --- | --- |

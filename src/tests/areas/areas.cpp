@@ -373,6 +373,7 @@
 #include "tests/records_tests/records_tests.h"
 #include "tests/recovering_tests/recovering_tests.h"
 #include "tests/reels_tests/reels_tests.h"
+#include "tests/reference_tests/reference_tests.h"
 #include "tests/reflect_tokens_tests/reflect_tokens_tests.h"
 #include "tests/reflections_tests/reflections_tests.h"
 #include "tests/regions_tests/regions_tests.h"
@@ -944,6 +945,7 @@ void tests::areas_add ( suite& into ) {
 	records_tests ( into );
 	recovering_tests ( into );
 	reels_tests ( into );
+	reference_tests ( into );
 	reflect_tokens_tests ( into );
 	reflections_tests ( into );
 	regions_tests ( into );

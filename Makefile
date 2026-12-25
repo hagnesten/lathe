@@ -1807,6 +1807,7 @@ SOURCES = \
 	src/tests/records_tests/records_tests.cpp \
 	src/tests/recovering_tests/recovering_tests.cpp \
 	src/tests/reels_tests/reels_tests.cpp \
+	src/tests/reference_tests/reference_tests.cpp \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
 	src/tests/reflections_tests/reflections_tests.cpp \
 	src/tests/regions_tests/regions_tests.cpp \
@@ -4169,6 +4170,7 @@ HEADERS = \
 	src/tests/records_tests/records_tests.h \
 	src/tests/recovering_tests/recovering_tests.h \
 	src/tests/reels_tests/reels_tests.h \
+	src/tests/reference_tests/reference_tests.h \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.h \
 	src/tests/reflections_tests/reflections_tests.h \
 	src/tests/regions_tests/regions_tests.h \

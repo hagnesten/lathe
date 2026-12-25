@@ -5896,6 +5896,9 @@
     <Filter Include="src\tests\reels_tests">
       <UniqueIdentifier>{7F6F6658-14EF-2012-FCBC-293CAED14665}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\reference_tests">
+      <UniqueIdentifier>{E10B557A-A032-57FC-3738-645319D6786A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\reflect_tokens_tests">
       <UniqueIdentifier>{3ABDED82-980F-11D0-EAC1-AD2367D351ED}</UniqueIdentifier>
     </Filter>
@@ -12761,6 +12764,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\reels_tests\reels_tests.cpp">
       <Filter>src\tests\reels_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\reference_tests\reference_tests.cpp">
+      <Filter>src\tests\reference_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp">
       <Filter>src\tests\reflect_tokens_tests</Filter>
@@ -19801,6 +19807,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\reels_tests\reels_tests.h">
       <Filter>src\tests\reels_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\reference_tests\reference_tests.h">
+      <Filter>src\tests\reference_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h">
       <Filter>src\tests\reflect_tokens_tests</Filter>

@@ -106,7 +106,7 @@ lathe ship --project games/Kite/project/Kite.lathe
 | Topic | Pages |
 | --- | --- |
 | Basics | [Editor](docs/manual/editor.md), [Scenes and entities](docs/manual/world.md), [Playing](docs/manual/play.md), [Exporting](docs/manual/ship.md) |
-| Code | [Scripting](docs/manual/scripting.md), [Live reload](docs/manual/live.md), [Building](docs/manual/build.md), [Input](docs/manual/input.md), [Interface](docs/manual/interface.md) |
+| Code | [Scripting](docs/manual/scripting.md), [Reference](docs/manual/reference.md), [Live reload](docs/manual/live.md), [Building](docs/manual/build.md), [Input](docs/manual/input.md), [Interface](docs/manual/interface.md) |
 | Graphics | [Materials](docs/manual/materials.md), [2D and 3D together](docs/manual/mixing.md), [Films](docs/manual/film.md), [Frame graph](docs/manual/frame-graph.md) |
 | Simulation | [Tick rate](docs/manual/simulation.md), [Physics](docs/manual/physics.md), [Grains](docs/manual/grains.md), [Animation](docs/manual/animation.md), [Navigation](docs/manual/navigation.md) |
 | Sound and online | [Sound](docs/manual/sound.md), [Networking](docs/manual/networking.md), [Sharing a scene](docs/manual/sharing.md) |
