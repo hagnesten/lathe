@@ -264,7 +264,7 @@ A scene file starts with a line for each file it uses, holding the id beside the
 | `content_scan` | Scans the game's folder as above. The message counts the assets and what it changed; the value has a line for each asset with its id, kind and path from the game's folder. Needs an open project |
 | `content_import_pick` | Opens the system's file dialog to pick files to import. Needs the editor's window |
 
-The picture above is `lathe --editor --project <samples>/glean/project/glean.lathe --content project --shot docs/media/content.png --size 1920x1080 --reference`; `--content` opens a folder of the game in the view, or picks a file.
+When the editor is started with `--content`, the view opens at that folder of the game, or picks that file.
 
 ### Lists
 
@@ -359,9 +359,9 @@ Pressing a title opens its menu and pressing it again closes it; while one is op
 
 ## The finder
 
-![The finder over the editor, finding actions and coins for "co"](../media/finder.png)
+![The finder over the editor, finding actions and settings for "co"](../media/finder.png)
 
-Ctrl+K, or Edit and Find, runs `finder_open` and shows the finder over the editor (`src/workshop/finding`), its field ready to type in. As it is typed it lists, up to 12, the actions whose name, title or keywords hold the words, with their shortcuts and dim when they cannot run here; the settings whose names or keywords hold them, such as Tick rate or Theme, which open the Settings view at their page; the scene's entities whose names hold them; and the files of the game's folder whose paths hold them, all without regard to case. A name that is exactly the words comes first, then names that start with them, names that hold them, and those found by a keyword or a folder. Enter picks the first and a click picks any: an action runs, on the selected entity when it takes one, or is written into the console's command line when it needs more; an entity is selected; a scene is opened with `scene_open`; any other file is shown and picked in the Content view. Escape, or a press outside it, closes the finder. It reads the game's files when it opens, up to 4,096, leaving out names that start with a dot. The picture above is `lathe --editor --project <samples>/glean/project/glean.lathe --find co --shot docs/media/finder.png --size 1920x1080 --reference`; `--find` opens it with words typed.
+Ctrl+K, or Edit and Find, runs `finder_open` and shows the finder over the editor (`src/workshop/finding`), its field ready to type in. As it is typed it lists, up to 12, the actions whose name, title or keywords hold the words, with their shortcuts and dim when they cannot run here; the settings whose names or keywords hold them, such as Tick rate or Theme, which open the Settings view at their page; the scene's entities whose names hold them; and the files of the game's folder whose paths hold them, all without regard to case. A name that is exactly the words comes first, then names that start with them, names that hold them, and those found by a keyword or a folder. Enter picks the first and a click picks any: an action runs, on the selected entity when it takes one, or is written into the console's command line when it needs more; an entity is selected; a scene is opened with `scene_open`; any other file is shown and picked in the Content view. Escape, or a press outside it, closes the finder. It reads the game's files when it opens, up to 4,096, leaving out names that start with a dot. Starting the editor with `--find` opens it with words typed.
 
 ### Picking what a field points at
 
@@ -380,7 +380,7 @@ Typing narrows the list, Enter picks the first and a click picks any; the pick i
 
 ## Views and workspaces
 
-![The Code workspace: the scene with the Code and Game tabs above the console, the hierarchy and inspector at the sides](../media/docking.png)
+![The Code workspace: the scene with the Code and Game tabs above the Error List, the hierarchy and inspector at the sides](../media/docking.png)
 
 The views (`src/workshop/docking`) are arranged as a tree: each split holds two parts side by side or stacked, and each leaf is a group of tabs showing one view at a time. One side of a split keeps its size in pixels and the other takes the rest; neither is made smaller than 120 pixels. When a group's tabs do not fit across it with their names, the tabs not shown shrink to their icons, each name kept as the icon's tip, and the shown tab keeps its name; given room again, the names come back. A name is never cut short.
 
@@ -421,7 +421,7 @@ group 0 inspector
 
 `split across` puts its sides left and right, `stacked` top and bottom; `first` or `second` says which keeps the size that follows. `group` gives the shown tab's place and then the views. A view in two groups, a name that is not a view, a shown tab out of range, a split missing a side, splits nested deeper than 24 and lines after the last group are refused with the reason.
 
-The editor saves its arrangement to `workspaces/last.workspace` half a second after it changes and starts with it the next time. The window's place, size and whether it was maximized are kept the same way in `window.lines`, and a window from a screen that is no longer connected opens on the nearest one. `--size` opens at that size instead and leaves the saved place alone; `--workspace` picks one instead, and shots and tests use only the built-in ones and never read or write the settings folder. The picture above is `lathe --editor --project <samples>/glean/project/glean.lathe --workspace Code --view scene --shot docs/media/docking.png --size 1920x1080 --reference`.
+The editor saves its arrangement to `workspaces/last.workspace` half a second after it changes and starts with it the next time. The window's place, size and whether it was maximized are kept the same way in `window.lines`, and a window from a screen that is no longer connected opens on the nearest one. `--size` opens at that size instead and leaves the saved place alone; `--workspace` picks one instead, and shots and tests use only the built-in ones and never read or write the settings folder.
 
 ## Shortcuts
 
@@ -999,7 +999,7 @@ It knows the C++ keywords, everything the SDK declares, and the structs, fields,
 
 ### The Error List and Output
 
-![The Error List under the code editor with a warning underlined in yellow, and Git Changes on the right](../media/errors.png)
+![The Error List under the code editor, with the same warning underlined in the code](../media/errors.png)
 
 Every build of the game's code, when the project opens and after every save, fills the Error List (`src/workshop/views/errors`) and writes to the Output view (`src/workshop/views/output`). In the editor, errors are underlined in red, warnings in yellow and notes in gray, with the message under the pointer. A file that did not change keeps its warnings: the build keeps what the compiler said beside each object (`.said`) and reads it back when the object is reused, so a warning does not vanish just because its file was not compiled again.
 
