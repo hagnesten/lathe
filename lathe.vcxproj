@@ -4979,6 +4979,9 @@
     <ClCompile Include="src\tests\handsets_tests\handsets_tests.cpp">
       <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\harvesting_tests\harvesting_tests.cpp">
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\hazes_tests\hazes_tests.cpp">
       <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
@@ -6464,6 +6467,9 @@
     <ClCompile Include="src\workshop\handsets\handsets.cpp">
       <lathe_part>src/workshop/fusing/fusing.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\harvesting\harvesting.cpp">
+      <lathe_part>src/workshop/fusing/fusing.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\hiding\hiding.cpp">
       <lathe_part>src/workshop/fusing/fusing.cpp</lathe_part>
     </ClCompile>
@@ -6498,154 +6504,154 @@
       <lathe_part>src/workshop/fusing/fusing.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\keyframes\keyframes.cpp">
-      <lathe_part>src/workshop/fusing/fusing.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\keying\keying.cpp">
-      <lathe_part>src/workshop/fusing/fusing.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\kits\kits.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\labeling\labeling.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\lampwork\lampwork.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\latching\latching.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\layering\layering.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\layers\layers.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\leading\leading.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\leaping\leaping.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\levels\levels.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\linking\linking.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\listing\listing.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\livery\livery.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\logbook\logbook.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\looking\looking.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\machining\machining.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\makers\makers.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\making\making.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\mcp\mcp.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\measuring\measuring.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\merging\merging.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\mixing\mixing.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\molding\molding.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\motioning\motioning.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/keyframes/keyframes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\motoring\motoring.cpp">
-      <lathe_part>src/workshop/kits/kits.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\naming\naming.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\networking\networking.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\opening\opening.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\ordering\ordering.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\outfitting\outfitting.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\overlaying\overlaying.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\pacing\pacing.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\parcels\parcels.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\parting\parting.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\patterning\patterning.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\picking\picking.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\placeholding\placeholding.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\placing\placing.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\planting\planting.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\playing\playing.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\presetting\presetting.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\previewing\previewing.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\profiling\profiling.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\project\project.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\querying\querying.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\ramping\ramping.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\recovering\recovering.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\reels\reels.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\referencing\referencing.cpp">
-      <lathe_part>src/workshop/naming/naming.cpp</lathe_part>
+      <lathe_part>src/workshop/motoring/motoring.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\rehearsing\rehearsing.cpp">
       <lathe_part>src/workshop/rehearsing/rehearsing.cpp</lathe_part>
@@ -8994,6 +9000,7 @@
     <ClInclude Include="src\tests\handles_tests\handles_tests.h" />
     <ClInclude Include="src\tests\handling_tests\handling_tests.h" />
     <ClInclude Include="src\tests\handsets_tests\handsets_tests.h" />
+    <ClInclude Include="src\tests\harvesting_tests\harvesting_tests.h" />
     <ClInclude Include="src\tests\hazes_tests\hazes_tests.h" />
     <ClInclude Include="src\tests\hdr_tests\hdr_tests.h" />
     <ClInclude Include="src\tests\header_form_tests\header_form_tests.h" />
@@ -9491,6 +9498,7 @@
     <ClInclude Include="src\workshop\hairs\hairs.h" />
     <ClInclude Include="src\workshop\handling\handling.h" />
     <ClInclude Include="src\workshop\handsets\handsets.h" />
+    <ClInclude Include="src\workshop\harvesting\harvesting.h" />
     <ClInclude Include="src\workshop\hiding\hiding.h" />
     <ClInclude Include="src\workshop\history\history.h" />
     <ClInclude Include="src\workshop\hollowing\hollowing.h" />

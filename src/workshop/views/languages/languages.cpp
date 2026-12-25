@@ -227,6 +227,9 @@ void workshop::views_languages_carry ( shell& made ) {
 	stock::list < stock::text > files;
 	int32_t picked = -1;
 
+	if ( shell_button ( made, "Gather", "strings_gather" ) )
+		shell_act ( made, "strings_gather" );
+
 	if ( shell_button ( made, "Import...", "strings_import" ) )
 		made.settings_browse = stock::text ( EXCHANGING_BROWSE "import" );
 

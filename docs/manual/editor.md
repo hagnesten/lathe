@@ -619,9 +619,11 @@ A component's field marked `lathe::object` takes one of these files. Its search 
 
 The Languages view (`src/workshop/views/languages`, `view_show view=languages`) shows the game's [string tables](interface.md#languages) side by side: a row for each text, under a bar for the part of its key before the first dot, and a column for each language with how many of the texts it has. The project's own language comes first. Each cell is typed over and set with Enter, and an empty one shows the words it is to translate. Orange marks a text that is missing, or that uses other `{0}` places than the project's language. The warning button keeps only the rows with something to fix, and Search looks through the keys and the words.
 
-![The Languages view with a harbor game's texts in English, Arabic, Japanese and Polish: groups of rows, a bar with the share that is done over each language, and orange marks on the texts that are missing](../media/languages.png)
+![The Languages view with a harbor game's texts in English, Arabic, German, Japanese and Polish: groups of rows, a bar with the share that is done over each language, and orange marks on the texts that are missing](../media/languages.png)
 
 A click on a key opens the text beside the table, with every form a language needs for one that changes with a count. "Add a text by key" adds one to the project's language, and "Add language" starts a new table. Only the line of the text that changed is rewritten in its file, so comments and the order of the lines stay. Every change can be undone, and a running game shows it at once.
+
+**Gather** finds the texts the game names and the tables lack (`src/workshop/harvesting`). It reads the `say` and `plural` calls in the game's code, and the fields marked [`lathe::translated`](scripting.md#marks-on-fields) in saved scenes, patterns and data. Each missing key is added to the project's language with words made from its last part, so `menu.new_game` starts as "New game". All of them are one step to undo. A key the code puts together while it runs cannot be found this way.
 
 **Export** writes the texts for a translator, and **Import** takes them back:
 
@@ -639,6 +641,8 @@ An import changes only the texts that differ, as one step to undo. It leaves out
 | `strings_set language=fr key=menu.quit text="Quitter" [form=one]` | Changes a text in one language, or adds it; an empty text takes it out of that language |
 | `strings_remove key=menu.quit` | Takes a text out of every language |
 | `strings_language_add language=de name=Deutsch` | Makes the table of a new language |
+| `strings_gather` | Adds the texts the game names and no table has, and lists each with the file and line that names it |
+| `strings_unused` | Lists the texts no code, scene or data names |
 | `strings_export path=out/fr.po [language=fr]` | Writes the texts to a file; a `.csv` holds every language |
 | `strings_import path=out/fr.po [language=fr]` | Takes the texts of a file; `language` is for one that does not say its own |
 

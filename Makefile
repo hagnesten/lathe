@@ -1710,6 +1710,7 @@ SOURCES = \
 	src/tests/handles_tests/handles_tests.cpp \
 	src/tests/handling_tests/handling_tests.cpp \
 	src/tests/handsets_tests/handsets_tests.cpp \
+	src/tests/harvesting_tests/harvesting_tests.cpp \
 	src/tests/hazes_tests/hazes_tests.cpp \
 	src/tests/hdr_tests/hdr_tests.cpp \
 	src/tests/header_form_tests/header_form_tests.cpp \
@@ -2205,6 +2206,7 @@ SOURCES = \
 	src/workshop/hairs/hairs.cpp \
 	src/workshop/handling/handling.cpp \
 	src/workshop/handsets/handsets.cpp \
+	src/workshop/harvesting/harvesting.cpp \
 	src/workshop/hiding/hiding.cpp \
 	src/workshop/history/history.cpp \
 	src/workshop/hollowing/hollowing.cpp \
@@ -4221,6 +4223,7 @@ HEADERS = \
 	src/tests/handles_tests/handles_tests.h \
 	src/tests/handling_tests/handling_tests.h \
 	src/tests/handsets_tests/handsets_tests.h \
+	src/tests/harvesting_tests/harvesting_tests.h \
 	src/tests/hazes_tests/hazes_tests.h \
 	src/tests/hdr_tests/hdr_tests.h \
 	src/tests/header_form_tests/header_form_tests.h \
@@ -4718,6 +4721,7 @@ HEADERS = \
 	src/workshop/hairs/hairs.h \
 	src/workshop/handling/handling.h \
 	src/workshop/handsets/handsets.h \
+	src/workshop/harvesting/harvesting.h \
 	src/workshop/hiding/hiding.h \
 	src/workshop/history/history.h \
 	src/workshop/hollowing/hollowing.h \

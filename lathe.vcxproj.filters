@@ -5623,6 +5623,9 @@
     <Filter Include="src\tests\handsets_tests">
       <UniqueIdentifier>{C7919C86-98E0-9EE1-6397-9C95B7AD0EAF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\harvesting_tests">
+      <UniqueIdentifier>{F9885DC7-975C-49B2-C9F6-CC98145CD324}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\hazes_tests">
       <UniqueIdentifier>{C64609BD-D52C-56B4-1ADA-F692B73C2C1B}</UniqueIdentifier>
     </Filter>
@@ -7128,6 +7131,9 @@
     </Filter>
     <Filter Include="src\workshop\handsets">
       <UniqueIdentifier>{FE74358F-E81D-3E27-2A52-4D6B65CC4FBB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\harvesting">
+      <UniqueIdentifier>{F2EF7798-EA02-677A-F072-8D83157FC23C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\hiding">
       <UniqueIdentifier>{E002658D-7B02-66A2-0649-E34A14FC8C28}</UniqueIdentifier>
@@ -12939,6 +12945,9 @@
     <ClCompile Include="src\tests\handsets_tests\handsets_tests.cpp">
       <Filter>src\tests\handsets_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\harvesting_tests\harvesting_tests.cpp">
+      <Filter>src\tests\harvesting_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\hazes_tests\hazes_tests.cpp">
       <Filter>src\tests\hazes_tests</Filter>
     </ClCompile>
@@ -14423,6 +14432,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\handsets\handsets.cpp">
       <Filter>src\workshop\handsets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\harvesting\harvesting.cpp">
+      <Filter>src\workshop\harvesting</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\hiding\hiding.cpp">
       <Filter>src\workshop\hiding</Filter>
@@ -20426,6 +20438,9 @@
     <ClInclude Include="src\tests\handsets_tests\handsets_tests.h">
       <Filter>src\tests\handsets_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\harvesting_tests\harvesting_tests.h">
+      <Filter>src\tests\harvesting_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\hazes_tests\hazes_tests.h">
       <Filter>src\tests\hazes_tests</Filter>
     </ClInclude>
@@ -21916,6 +21931,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\handsets\handsets.h">
       <Filter>src\workshop\handsets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\harvesting\harvesting.h">
+      <Filter>src\workshop\harvesting</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\hiding\hiding.h">
       <Filter>src\workshop\hiding</Filter>

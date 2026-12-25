@@ -123,6 +123,7 @@
 #include "workshop/bindings/bindings.h"
 #include "workshop/toning/toning.h"
 #include "workshop/translating/translating.h"
+#include "workshop/harvesting/harvesting.h"
 #include "workshop/exchanging/exchanging.h"
 #include "workshop/cutting/cutting.h"
 #include "workshop/trying/trying.h"
@@ -969,6 +970,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	remarks_register ( registry );
 	rows_register ( registry );
 	translating_register ( registry );
+	harvesting_register ( registry );
 	exchanging_register ( registry );
 	singles_register ( registry );
 	selecting_register ( registry );
