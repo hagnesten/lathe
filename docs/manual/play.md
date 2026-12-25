@@ -1344,6 +1344,8 @@ It looks from its own place, so stand it in the open and not inside a table. Its
 
 The first look is taken whole before the first frame. After that it looks again when a light, the sky or a mesh that stands still changes, and while the game is stopped also when anything else does: one of six ways each frame, so three rounds, the usual two bounces, take 18 frames. With `live` it never stops, and moving things show in mirrors a few frames late. The sixteen nearest to a camera are used. A camera that leaves out layers has a look of its own, without what it does not draw. Flat cameras have none.
 
+![A room with a red and a blue wall lit by the sun through its windows, with the Surround 3D that fits it selected: its walls and ceiling take on the color of the floor, and a polished ball shows the windows behind the camera](../media/room-light.png)
+
 `entity_create_3d kind=surround`, or Surround in the Create menu, makes one ten meters wide; selecting it shows its box in the scene view.
 
 ### Real light units
