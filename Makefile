@@ -1395,6 +1395,7 @@ SOURCES = \
 	src/stock/characters/joining/joining.cpp \
 	src/stock/characters/kinds/kinds.cpp \
 	src/stock/characters/tables/tables.cpp \
+	src/stock/characters/wrapping/wrapping.cpp \
 	src/stock/ciphers/aes/aes.cpp \
 	src/stock/ciphers/chacha/chacha.cpp \
 	src/stock/ciphers/counting/counting.cpp \
@@ -3847,6 +3848,7 @@ HEADERS = \
 	src/stock/characters/joining/joining.h \
 	src/stock/characters/kinds/kinds.h \
 	src/stock/characters/tables/tables.h \
+	src/stock/characters/wrapping/wrapping.h \
 	src/stock/ciphers/aes/aes.h \
 	src/stock/ciphers/chacha/chacha.h \
 	src/stock/ciphers/counting/counting.h \

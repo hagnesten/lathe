@@ -4034,6 +4034,9 @@
     <ClCompile Include="src\stock\characters\tables\tables.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\wrapping\wrapping.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\stock\ciphers\aes\aes.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
@@ -8528,6 +8531,7 @@
     <ClInclude Include="src\stock\characters\joining\joining.h" />
     <ClInclude Include="src\stock\characters\kinds\kinds.h" />
     <ClInclude Include="src\stock\characters\tables\tables.h" />
+    <ClInclude Include="src\stock\characters\wrapping\wrapping.h" />
     <ClInclude Include="src\stock\ciphers\aes\aes.h" />
     <ClInclude Include="src\stock\ciphers\chacha\chacha.h" />
     <ClInclude Include="src\stock\ciphers\counting\counting.h" />

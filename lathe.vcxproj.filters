@@ -4594,6 +4594,9 @@
     <Filter Include="src\stock\characters\tables">
       <UniqueIdentifier>{766ECC06-6F58-285D-7D6F-149546716815}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\characters\wrapping">
+      <UniqueIdentifier>{EDC5C859-F50A-A034-2BEF-B0F33BE3FBA5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\ciphers">
       <UniqueIdentifier>{8937A145-A3D8-4A27-643A-F4070412D448}</UniqueIdentifier>
     </Filter>
@@ -11846,6 +11849,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\characters\tables\tables.cpp">
       <Filter>src\stock\characters\tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\wrapping\wrapping.cpp">
+      <Filter>src\stock\characters\wrapping</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\ciphers\aes\aes.cpp">
       <Filter>src\stock\ciphers\aes</Filter>
@@ -19156,6 +19162,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\characters\tables\tables.h">
       <Filter>src\stock\characters\tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\wrapping\wrapping.h">
+      <Filter>src\stock\characters\wrapping</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\ciphers\aes\aes.h">
       <Filter>src\stock\ciphers\aes</Filter>

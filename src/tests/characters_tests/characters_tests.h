@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "stock/strings/writer/writer.h"
 
 #define CHARACTERS_TEST_FOLDER "LATHE_CHARACTERS"
 #define CHARACTERS_TEST_POINTS 256
@@ -26,6 +27,12 @@ namespace tests {
 	void characters_step_both_ways ( check& report );
 
 	void characters_join_as_the_standard_says ( check& report );
+
+	void characters_marks ( const char* letters, stock::writer& out );
+
+	void characters_wrap_where_a_line_may_end ( check& report );
+
+	void characters_wrap_as_the_standard_says ( check& report );
 
 	void characters_tests ( suite& into );
 

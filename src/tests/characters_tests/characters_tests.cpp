@@ -3,6 +3,7 @@
 #include "os/process/environment/environment.h"
 #include "stock/characters/joining/joining.h"
 #include "stock/characters/kinds/kinds.h"
+#include "stock/characters/wrapping/wrapping.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/strings/writer/writer.h"
@@ -156,11 +157,104 @@ void tests::characters_join_as_the_standard_says ( check& report ) {
 
 }
 
+void tests::characters_marks ( const char* letters, stock::writer& out ) {
+
+	stock::list < uint32_t > codes;
+	stock::list < stock::wrap_place > places;
+	int32_t amount = stock::length ( letters );
+	int32_t at = 0;
+
+	while ( at < amount ) {
+
+		uint32_t code = 0;
+		int32_t used = stock::utf8_read ( letters + at, amount - at, code );
+
+		at += used > 0 ? used : 1;
+		codes.push ( code );
+
+	}
+
+	stock::wrapping_find ( codes.data ( ), codes.count ( ), places );
+
+	for ( stock::wrap_place one : places )
+		out.letter ( one == stock::wrap_place::MUST ? '!' : one == stock::wrap_place::MAY ? '|' : '.' );
+
+}
+
+void tests::characters_wrap_where_a_line_may_end ( check& report ) {
+
+	const char* cases [ ] [ 2 ] = {
+		{ "one two", "....|.." },
+		{ "a\nb", "..!" },
+		{ "well-made", ".....|..." },
+		{ "$3.50 (or so)", "......|...|.." },
+		{ "\xE4\xB8\xAD\xE6\x96\x87\xE3\x80\x82\xE5\xAD\x97", ".|.|" },
+		{ "a\xC2\xA0z", "..." },
+		{ "a\xE2\x80\x8Bz", "..|" }
+	};
+
+	for ( const auto& one : cases ) {
+
+		stock::writer made;
+
+		characters_marks ( one [ 0 ], made );
+		report.same ( stock::text ( made.get ( ), made.size ( ) ), one [ 1 ], one [ 0 ] );
+
+	}
+
+}
+
+void tests::characters_wrap_as_the_standard_says ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	stock::list < stock::wrap_place > places;
+	characters_case one;
+	int32_t at = 0;
+	int32_t cases = 0;
+	int32_t wrong = 0;
+
+	if ( !characters_open ( report, "LineBreakTest.txt", bytes ) )
+		return;
+
+	while ( characters_line ( bytes, at, one ) ) {
+
+		int32_t off = -1;
+
+		stock::wrapping_find ( one.codes, one.count, places );
+
+		for ( int32_t i = 1; i < one.count && off < 0; i++ )
+			if ( ( places [ i ] != stock::wrap_place::NEVER ) != one.split [ i ] )
+				off = i;
+
+		cases++;
+
+		if ( off > 0 && wrong++ < 12 ) {
+
+			stock::writer said;
+
+			said.add ( "case " ).number ( cases ).add ( " at " ).number ( off ).add ( one.split [ off ] ? " wants a break, kinds" : " wants none, kinds" );
+
+			for ( int32_t i = 0; i < one.count; i++ )
+				said.letter ( ' ' ).number ( static_cast < int64_t > ( stock::wrapping_kind ( one.codes [ i ] ) ) );
+
+			report.expect ( false, said.get ( ) );
+
+		}
+
+	}
+
+	report.expect ( cases > 16000, "the file holds its cases" );
+	report.same ( wrong, 0, "every line breaks where the standard says" );
+
+}
+
 void tests::characters_tests ( suite& into ) {
 
 	into.add ( "characters_know_their_kind", characters_know_their_kind );
 	into.add ( "characters_join_into_what_is_seen", characters_join_into_what_is_seen );
 	into.add ( "characters_step_both_ways", characters_step_both_ways );
 	into.add ( "characters_join_as_the_standard_says", characters_join_as_the_standard_says );
+	into.add ( "characters_wrap_where_a_line_may_end", characters_wrap_where_a_line_may_end );
+	into.add ( "characters_wrap_as_the_standard_says", characters_wrap_as_the_standard_says );
 
 }
