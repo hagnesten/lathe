@@ -125,6 +125,8 @@ void cheat_keys ( const lathe::input& input );
 
 A component or system inside a branch that is not taken is left out of the module altogether. The code editor grays such branches out. Changing a switch builds the module again, also while the game is playing.
 
+![The code editor with a system for testing in color and one for shipped games grayed out](../media/switches.png)
+
 ### Only what changed
 
 Each object has two files beside it: clang's dependency list (`.o.d`) and a stamp holding a hash of the exact command (`.o.stamp`). An object is up to date when it exists, its stamp matches the command it would be built with now, and nothing it depends on, its source and every header it included, is newer. The library is linked again only when an object changed, it is missing, or its link command changed. Changing an option such as `--release` builds everything again. `--verbose` prints every command run.
