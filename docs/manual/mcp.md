@@ -1,6 +1,6 @@
 # MCP
 
-Every editor action is also a Model Context Protocol tool, so an AI assistant can build and test a game the same way a person does in the editor: create entities, set fields, add components, play, hold inputs, take pictures, record and check replays, and ship.
+Lathe can be controlled by other programs over the Model Context Protocol (MCP). Every editor action is a tool: a client can create entities, set fields, add components, play the game, hold inputs, take pictures, record and check replays, and ship.
 
 ## Starting the server
 
@@ -9,25 +9,30 @@ lathe --mcp --project games/Kite/project/Kite.lathe
 lathe --mcp --scene level.scene [--module games/Kite/module]
 ```
 
-The server speaks MCP on standard input and output, one JSON-RPC message per line, with no window. To use it from Claude Code:
+The server speaks MCP on standard input and output, one JSON-RPC message per line, with no window. Any client that starts a program and talks to it that way can use it. Most clients are set up with a file like this one:
 
 ```
-claude mcp add lathe -- C:/path/to/lathe/build/release/windows/lathe.com --mcp --project C:/path/to/game/project/game.lathe
+{
+	"mcpServers": {
+		"lathe": {
+			"command": "C:/path/to/lathe/build/release/windows/lathe.com",
+			"args": [ "--mcp", "--project", "C:/path/to/game/project/game.lathe" ]
+		}
+	}
+}
 ```
 
-Any MCP client that starts a program and talks over standard input and output works the same way.
-
-With `--join here` it works in the scene that an open editor shares on this computer, and with `--join <invitation>` in one shared from elsewhere. Its changes show there as they are made; see [sharing.md](sharing.md#ai-tools-in-a-shared-scene).
+With `--join here` the server works in the scene that an open editor shares on this computer, and with `--join <invitation>` in one shared from elsewhere. Its changes show there as they are made; see [sharing.md](sharing.md#tools-in-a-shared-scene).
 
 ## The Assistant view
 
-The Assistant view (Window > Help > Assistant) asks an assistant from inside the editor. Name its program once, with its arguments: the program reads a request from standard input, answers on standard output, and `{tools}` in an argument becomes the path of a JSON file that names Lathe as an MCP server, in the `mcpServers` form most clients read. For Claude Code:
+The Assistant view (Window > Help > Assistant) sends a request to a program of your choice and lets it work in the open scene. Lathe comes with no such program. Enter the command that starts yours, with its arguments. It reads the request from standard input and answers on standard output. `{tools}` in an argument becomes the path of a JSON file in the form shown above, which tells the program how to reach Lathe:
 
 ```
-claude -p --mcp-config {tools} --allowedTools mcp__lathe
+helper -tools {tools}
 ```
 
-Lathe sends nothing anywhere itself; what the program sends, and to whom, is between you and it.
+Lathe itself sends nothing over the internet. What the program sends, and where, is up to that program.
 
 Type a request and press Enter. The open scene and the selected entities are named at its end, so "make this twice as tall" works. The program joins the open scene through [sharing](sharing.md) with an invitation of its own that works once, so it may edit without being let in, and only while it works on the request. If the scene was not shared, only this computer can reach it, and sharing stops when the answer is done. The view shows what the tools did beside what the program said. Its changes are undo steps of your editor, as if you had made them: Ctrl+Z takes them back one at a time.
 
@@ -48,12 +53,12 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Who did what
 
-The client's name comes from its `initialize` message and is shown as the product's name: Claude Code, Claude, ChatGPT, Codex, Cursor, Visual Studio Code, or the name it gave. Its changes are undo steps made in that name.
+A client gives its name in the `initialize` message. Its changes are undo steps made in that name.
 
 Every call goes into the activity feed: its number, who called, the tool, a summary of the arguments, whether it worked and what it said. In the summary, arguments whose names suggest secrets (`password`, `token`, `secret`, `key`, `credential`) read `<hidden>`, absolute paths read `<path>`, and long values are cut. The server writes each line to standard error as it happens:
 
 ```
-lathe: Claude Code ran lathe_field_set id=@5170723961224133466 field=health.amount values=4.5: set
+lathe: Level Tools ran lathe_field_set id=@5170723961224133466 field=health.amount values=4.5: set
 ```
 
 ## The tools

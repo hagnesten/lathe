@@ -1443,19 +1443,19 @@ A replay holds the world of every tick with a description of its types, and for 
 
 ![A match watched as player 1 had it: the side is picked in the Game view's bar, and the recording is in the Content view](../media/recording-view.png)
 
-An agent builds a level with the editing actions, then plays it and looks. This is a game with walls and coins, through `lathe --mcp --project games/Glean/project/Glean.lathe`:
+A program can build a level with the editing actions, play it and take a picture. Here a client named Level Tools plays a game with walls and coins through `lathe --mcp --project games/Glean/project/Glean.lathe`:
 
 ```
-lathe: Claude Code ran lathe_play_start paused=true: playing a copy of the scene, paused at tick 0
-lathe: Claude Code ran lathe_play_hold action=move ticks=120 x=0 y=1: holding move for 120 ticks
-lathe: Claude Code ran lathe_play_step ticks=120: tick 120
-lathe: Claude Code ran lathe_play_hold action=move ticks=75 x=1 y=0: holding move for 75 ticks
-lathe: Claude Code ran lathe_play_step ticks=75: tick 195
-lathe: Claude Code ran lathe_play_picture out=<path>: drew tick 195, 1280x720
-lathe: Claude Code ran lathe_play_stop: stopped; the scene is as it was
+lathe: Level Tools ran lathe_play_start paused=true: playing a copy of the scene, paused at tick 0
+lathe: Level Tools ran lathe_play_hold action=move ticks=120 x=0 y=1: holding move for 120 ticks
+lathe: Level Tools ran lathe_play_step ticks=120: tick 120
+lathe: Level Tools ran lathe_play_hold action=move ticks=75 x=1 y=0: holding move for 75 ticks
+lathe: Level Tools ran lathe_play_step ticks=75: tick 195
+lathe: Level Tools ran lathe_play_picture out=<path>: drew tick 195, 1280x720
+lathe: Level Tools ran lathe_play_stop: stopped; the scene is as it was
 ```
 
-![The picture the agent took: two coins gathered on the way up, the player against the top wall](../media/glean-agent.png)
+![The picture it took: two coins gathered on the way up, the player against the top wall](../media/glean-agent.png)
 
 ```
 lathe do level.scene entity_create
@@ -1466,7 +1466,7 @@ set
 
 ## MCP
 
-`lathe --mcp` serves every action as an MCP tool to AI assistants; see [mcp.md](mcp.md).
+`lathe --mcp` offers every action to other programs over MCP; see [mcp.md](mcp.md).
 
 ## The editor's language
 

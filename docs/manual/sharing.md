@@ -28,7 +28,7 @@ The host's scene opens in the guest's project under the same file name, and both
 
 A shared scene takes at most 16 guests and 64 MB of scene text.
 
-## AI tools in a shared scene
+## Tools in a shared scene
 
 `lathe --mcp --project <file> --join <invitation>` joins a shared scene instead of saving to a file of its own. Its changes appear in every open editor as they are made, under the name of the program that made them, and the host can take away its right to edit like anyone else's. Share with This Computer to work beside a tool on your own.
 
