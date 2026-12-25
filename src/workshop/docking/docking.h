@@ -168,6 +168,8 @@ namespace workshop {
 
 	bool dock_where ( const dock_layout& layout, int32_t view, int32_t& group, int32_t& index );
 
+	bool dock_where_main ( const dock_layout& layout, dock_view view, int32_t& group );
+
 	bool dock_is_shown ( const dock_layout& layout, int32_t view );
 
 	int32_t dock_shown ( const dock_layout& layout, int32_t group );

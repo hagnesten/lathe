@@ -292,6 +292,7 @@ namespace gui {
 		int32_t frame = 0;
 		bool wheel_used = false;
 		stock::list < block > blocks;
+		stock::list < block > areas;
 		float drag_from_x = 0.0f;
 		double drag_value = 0.0;
 		bool dragging = false;
@@ -341,5 +342,7 @@ namespace gui {
 	bool nodes_blocked ( const context& ui, int32_t parent );
 
 	bool nodes_over_block ( const context& ui );
+
+	block nodes_area ( const context& ui, float x, float y );
 
 }

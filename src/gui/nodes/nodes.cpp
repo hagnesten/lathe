@@ -285,6 +285,21 @@ bool gui::nodes_over_block ( const context& ui ) {
 
 }
 
+gui::block gui::nodes_area ( const context& ui, float x, float y ) {
+
+	block whole;
+
+	for ( const block& one : ui.areas )
+		if ( x >= one.x && y >= one.y && x < one.x + one.width && y < one.y + one.height )
+			return one;
+
+	whole.width = ui.width;
+	whole.height = ui.height;
+
+	return whole;
+
+}
+
 bool gui::nodes_hit ( const pointer_state& pointer, const node& one ) {
 
 	return input_hits ( pointer, one.x, one.y, one.width, one.height ) && pointer.x >= one.clip_x && pointer.y >= one.clip_y && pointer.x < one.clip_right && pointer.y < one.clip_bottom;

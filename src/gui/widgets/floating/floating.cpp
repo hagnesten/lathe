@@ -100,9 +100,10 @@ void gui::floating_popup ( context& ui ) {
 	float gap = ui.look ? ui.look->space_small : 4.0f;
 	float tall = static_cast < float > ( ui.popup_options.count ( ) ) * ( ui.look ? ui.look->control_height : 28.0f ) + gap * 2.0f;
 	float below = ui.popup_box [ 1 ] + ui.popup_box [ 3 ] + gap;
-	float y = below + tall > ui.height ? stock::max ( 0.0f, ui.popup_box [ 1 ] - gap - tall ) : below;
+	block room = nodes_area ( ui, ui.popup_box [ 0 ], ui.popup_box [ 1 ] );
+	float y = below + tall > room.y + room.height ? stock::max ( room.y, ui.popup_box [ 1 ] - gap - tall ) : below;
 	float width = stock::max ( FLOATING_LEAST_WIDTH, ui.popup_box [ 2 ] );
-	float x = stock::max ( 0.0f, stock::min ( ui.popup_box [ 0 ], ui.width - width ) );
+	float x = stock::max ( room.x, stock::min ( ui.popup_box [ 0 ], room.x + room.width - width ) );
 	int32_t drop = overlay ( ui, "popup", x, y, 0.0f, 0.0f, tone::RAISED );
 	uint64_t owner = ui.popup_id;
 
@@ -139,11 +140,12 @@ void gui::floating_tip ( context& ui ) {
 
 	layout_text ( ui, lines.get ( ), size, width, tall );
 
-	float x = stock::max ( pad, stock::min ( ui.tip_x, ui.width - width - pad * 4.0f ) );
+	block room = nodes_area ( ui, ui.pointer.x, ui.pointer.y );
+	float x = stock::max ( room.x + pad, stock::min ( ui.tip_x, room.x + room.width - width - pad * 4.0f ) );
 	float y = ui.tip_y + FLOATING_TIP_GAP;
 
-	if ( y + tall + pad * 2.0f > ui.height )
-		y = stock::max ( 0.0f, ui.height - tall - pad * 3.0f );
+	if ( y + tall + pad * 2.0f > room.y + room.height )
+		y = stock::max ( room.y, room.y + room.height - tall - pad * 3.0f );
 
 	int32_t box = overlay ( ui, "tip", stock::round ( x ), stock::round ( y ), 0.0f, 0.0f, tone::RAISED );
 

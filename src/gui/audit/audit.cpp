@@ -34,7 +34,9 @@ void gui::audit_run ( const context& ui, stock::list < audit_note >& out ) {
 
 		}
 
-		if ( one.width > 0.0f && one.height > 0.0f && ( one.x < -AUDIT_SLACK || one.y < -AUDIT_SLACK || one.x + one.width > ui.width + AUDIT_SLACK || one.y + one.height > ui.height + AUDIT_SLACK ) && one.clip_x <= -NODES_FAR + 1.0f ) {
+		block room = nodes_area ( ui, one.x + one.width * 0.5f, one.y + one.height * 0.5f );
+
+		if ( one.width > 0.0f && one.height > 0.0f && ( one.x < room.x - AUDIT_SLACK || one.y < room.y - AUDIT_SLACK || one.x + one.width > room.x + room.width + AUDIT_SLACK || one.y + one.height > room.y + room.height + AUDIT_SLACK ) && one.clip_x <= -NODES_FAR + 1.0f ) {
 
 			note.kind = AUDIT_OUTSIDE;
 			out.push ( note );

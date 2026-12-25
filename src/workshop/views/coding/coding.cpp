@@ -84,8 +84,9 @@ void workshop::views_coding_menu ( shell& made ) {
 
 	const text_document& doc = made.code.docs [ made.code.active ];
 	float height = static_cast < float > ( CODING_ROWS ) * made.look.control_height + made.look.space_small * 8.0f + 3.0f;
-	float x = stock::max ( made.look.space_small, stock::min ( menu.x, ui.width - CODING_WIDTH - made.look.space ) );
-	float y = stock::max ( made.look.space_small, stock::min ( menu.y, ui.height - height - made.look.space_small ) );
+	gui::block room = gui::nodes_area ( ui, menu.x, menu.y );
+	float x = stock::max ( room.x + made.look.space_small, stock::min ( menu.x, room.x + room.width - CODING_WIDTH - made.look.space ) );
+	float y = stock::max ( room.y + made.look.space_small, stock::min ( menu.y, room.y + room.height - height - made.look.space_small ) );
 	int32_t picked = -1;
 	int32_t box = gui::overlay ( ui, "code menu", x, y, 0.0f, 0.0f, gui::tone::RAISED );
 

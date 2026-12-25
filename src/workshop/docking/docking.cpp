@@ -336,6 +336,14 @@ int32_t workshop::dock_open_count ( const dock_layout& layout ) {
 
 }
 
+bool workshop::dock_where_main ( const dock_layout& layout, dock_view view, int32_t& group ) {
+
+	int32_t index = 0;
+
+	return dock_where ( layout, static_cast < int32_t > ( view ), group, index ) && dock_window_of ( layout, group ) == DOCK_NONE;
+
+}
+
 void workshop::dock_show ( dock_layout& layout, int32_t view ) {
 
 	int32_t group = DOCK_NONE;
@@ -356,17 +364,18 @@ void workshop::dock_show ( dock_layout& layout, int32_t view ) {
 	bool beside = false;
 
 	if ( home == view_home::BELOW )
-		beside = dock_where ( layout, static_cast < int32_t > ( dock_view::ERRORS ), group, index ) || dock_where ( layout, static_cast < int32_t > ( dock_view::CONSOLE ), group, index ) || dock_where ( layout, static_cast < int32_t > ( dock_view::CONTENT ), group, index );
+		beside = dock_where_main ( layout, dock_view::ERRORS, group ) || dock_where_main ( layout, dock_view::CONSOLE, group ) || dock_where_main ( layout, dock_view::CONTENT, group );
 	else if ( home == view_home::LEFT )
-		beside = dock_where ( layout, static_cast < int32_t > ( dock_view::HIERARCHY ), group, index );
+		beside = dock_where_main ( layout, dock_view::HIERARCHY, group );
 	else if ( home == view_home::RIGHT )
-		beside = dock_where ( layout, static_cast < int32_t > ( dock_view::INSPECTOR ), group, index );
-	if ( !beside && !dock_where ( layout, static_cast < int32_t > ( dock_view::SCENE ), group, index ) ) {
+		beside = dock_where_main ( layout, dock_view::INSPECTOR, group );
+
+	if ( !beside && !dock_where_main ( layout, dock_view::SCENE, group ) ) {
 
 		group = DOCK_NONE;
 
 		for ( int32_t at = 0; at < layout.parts.count ( ) && group == DOCK_NONE; at++ )
-			if ( layout.parts [ at ].used && !layout.parts [ at ].split )
+			if ( layout.parts [ at ].used && !layout.parts [ at ].split && dock_window_of ( layout, at ) == DOCK_NONE )
 				group = at;
 
 	}

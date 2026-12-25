@@ -50,16 +50,17 @@ void workshop::views_adding ( shell& made ) {
 	float height = static_cast < float > ( rows ) * row + edge * 2.0f;
 	float width = stock::max ( adding.width, ADDING_LEAST_WIDTH );
 	float below = adding.y + adding.height + edge;
+	gui::block room = gui::nodes_area ( ui, adding.x, adding.y );
 
 	if ( !adding.placed ) {
 
 		adding.placed = true;
-		adding.above = below + height > ui.height - edge;
+		adding.above = below + height > room.y + room.height - edge;
 
 	}
 
-	float x = stock::max ( edge, stock::min ( adding.x, ui.width - width - edge ) );
-	float y = adding.above ? stock::max ( edge, adding.y - edge - height ) : below;
+	float x = stock::max ( room.x + edge, stock::min ( adding.x, room.x + room.width - width - edge ) );
+	float y = adding.above ? stock::max ( room.y + edge, adding.y - edge - height ) : below;
 	bool started = ui.pointer.down && !ui.was_down;
 	bool inside = gui::input_hits ( ui.pointer, x, y, width, height ) || gui::input_hits ( ui.pointer, adding.x, adding.y, adding.width, adding.height );
 

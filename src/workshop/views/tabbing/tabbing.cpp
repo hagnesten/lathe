@@ -127,10 +127,12 @@ bool workshop::views_tabbing_menu ( shell& made ) {
 	if ( !dock_where ( made.layout, view, group, index ) )
 		return true;
 
-	const char* words [ 3 ] = { "Close", "Close other tabs", "Open a view" };
-	const char* keys [ 3 ] = { "Middle click", "", "" };
-	const gui::glyph shapes [ 3 ] = { gui::glyph::CLOSE, gui::glyph::BLANK, gui::glyph::ADD };
-	bool ready [ 3 ] = { dock_open_count ( made.layout ) > 1, made.layout.parts [ group ].views.count ( ) > 1, true };
+	bool apart = dock_window_of ( made.layout, group ) != DOCK_NONE;
+	bool alone = made.layout.parts [ group ].parent == DOCK_NONE && made.layout.parts [ group ].views.count ( ) == 1;
+	const char* words [ 4 ] = { "Close", "Close other tabs", "Open a view", apart ? "Dock window" : "Open in own window" };
+	const char* keys [ 4 ] = { "Middle click", "", "", "" };
+	const gui::glyph shapes [ 4 ] = { gui::glyph::CLOSE, gui::glyph::BLANK, gui::glyph::ADD, gui::glyph::BLANK };
+	bool ready [ 4 ] = { dock_open_count ( made.layout ) > 1, made.layout.parts [ group ].views.count ( ) > 1, true, apart || !alone };
 	int32_t picked = -1;
 	int32_t drop = gui::overlay ( ui, "tab menu", made.tabbing.x, made.tabbing.y, 0.0f, 0.0f, gui::tone::RAISED );
 
@@ -139,7 +141,7 @@ bool workshop::views_tabbing_menu ( shell& made ) {
 	gui::size ( ui, gui::column ( ui, "least" ), TABBING_WIDTH, 0.0f );
 	gui::end ( ui );
 
-	for ( int32_t i = 0; i < 3; i++ ) {
+	for ( int32_t i = 0; i < 4; i++ ) {
 
 		int32_t at = ui.nodes.count ( );
 
@@ -156,6 +158,10 @@ bool workshop::views_tabbing_menu ( shell& made ) {
 		shell_act ( made, action_line ( "view_close" ).text ( "view", dock_view_key ( view ) ) );
 	else if ( picked == 1 )
 		views_tabbing_others ( made, view );
+	else if ( picked == 3 && apart )
+		shell_act ( made, action_line ( "view_attach" ).text ( "view", dock_view_key ( view ) ) );
+	else if ( picked == 3 )
+		shell_detach ( made, view, made.tabbing.x, made.tabbing.y );
 
 	if ( picked != 2 )
 		return picked >= 0;
@@ -171,10 +177,11 @@ bool workshop::views_tabbing_list ( shell& made ) {
 	gui::context& ui = made.ui;
 	float edge = made.look.space_small;
 	float wanted = static_cast < float > ( DOCK_VIEWS ) * made.look.control_height + edge * 2.0f;
-	float below = ui.height - made.tabbing.y - edge;
-	float height = stock::min ( wanted, stock::max ( below, ui.height * 0.5f ) );
-	float x = stock::max ( edge, stock::min ( made.tabbing.x, ui.width - TABBING_WIDTH - edge ) );
-	float y = stock::max ( edge, stock::min ( made.tabbing.y, ui.height - height - edge ) );
+	gui::block room = gui::nodes_area ( ui, made.tabbing.x, made.tabbing.y );
+	float below = room.y + room.height - made.tabbing.y - edge;
+	float height = stock::min ( wanted, stock::max ( below, room.height * 0.5f ) );
+	float x = stock::max ( room.x + edge, stock::min ( made.tabbing.x, room.x + room.width - TABBING_WIDTH - edge ) );
+	float y = stock::max ( room.y + edge, stock::min ( made.tabbing.y, room.y + room.height - height - edge ) );
 	int32_t picked = -1;
 	int32_t box = gui::overlay ( ui, "view list", x, y, TABBING_WIDTH, height, gui::tone::RAISED );
 

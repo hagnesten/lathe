@@ -90,6 +90,9 @@
 #define SHELL_MARK_LEAST 2.0f
 #define SHELL_LOG_MOST 500
 #define SHELL_DRAG_START 6.0f
+#define SHELL_WINDOW_APART 65536.0f
+#define SHELL_WINDOW_WIDTH 720.0f
+#define SHELL_WINDOW_HEIGHT 560.0f
 #define SHELL_GHOST_OFFSET 14.0f
 #define SHELL_CURSOR_ARROW 0
 #define SHELL_CURSOR_ACROSS 1
@@ -135,6 +138,18 @@ namespace workshop {
 		int32_t group = DOCK_NONE;
 		int32_t node = 0;
 		dock_box box;
+
+	};
+
+	struct shell_window {
+
+		uint32_t key = 0;
+		int32_t node = 0;
+		int32_t desktop_x = 0;
+		int32_t desktop_y = 0;
+		float x = 0.0f;
+		float width = 0.0f;
+		float height = 0.0f;
 
 	};
 
@@ -730,6 +745,10 @@ namespace workshop {
 		dock_layout layout;
 		dock_past layout_past;
 		dock_drag dragging;
+		stock::list < shell_window > windows;
+		bool windows_apart = true;
+		int32_t desktop_x = 0;
+		int32_t desktop_y = 0;
 		stock::list < dock_place > places;
 		stock::list < dock_place > building;
 		int32_t marked = DOCK_NONE;
@@ -836,6 +855,10 @@ namespace workshop {
 	void shell_view ( shell& made, int32_t view );
 
 	void shell_drag ( shell& made );
+
+	void shell_detach ( shell& made, int32_t view, float x, float y );
+
+	void shell_windows ( shell& made );
 
 	void shell_drop_marks ( shell& made );
 

@@ -389,6 +389,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	retracing_size_end ( made.layout_past, made.doc, made.layout, ui.frame );
 	gui::end ( ui );
 	shell_status ( made );
+	shell_windows ( made );
 	shell_menu_drop ( made );
 	shell_context_menu ( made );
 	shell_finder ( made );
@@ -797,8 +798,14 @@ void workshop::shell_drag ( shell& made ) {
 	}
 
 	dock_place place;
+	gui::block room = gui::nodes_area ( ui, ui.pointer.x, ui.pointer.y );
+	bool outside = !gui::input_hits ( ui.pointer, room.x, room.y, room.width, room.height );
 
-	if ( drag.moving && shell_place_at ( made, ui.pointer.x, ui.pointer.y, place ) ) {
+	if ( drag.moving && outside && made.windows_apart ) {
+
+		shell_detach ( made, drag.view, ui.pointer.x, ui.pointer.y );
+
+	} else if ( drag.moving && shell_place_at ( made, ui.pointer.x, ui.pointer.y, place ) ) {
 
 		dock_side side = dock_side_at ( place.box, made.look.control_height, ui.pointer.x, ui.pointer.y );
 
@@ -808,6 +815,88 @@ void workshop::shell_drag ( shell& made ) {
 	}
 
 	made.dragging = dock_drag ( );
+
+}
+
+void workshop::shell_detach ( shell& made, int32_t view, float x, float y ) {
+
+	float scale = shell_scale ( made );
+	gui::block room = gui::nodes_area ( made.ui, x, y );
+	int32_t from [ 2 ] = { made.desktop_x, made.desktop_y };
+	int32_t group = DOCK_NONE;
+	int32_t index = 0;
+	dock_box size { 0.0f, 0.0f, SHELL_WINDOW_WIDTH, SHELL_WINDOW_HEIGHT };
+
+	for ( const shell_window& one : made.windows ) {
+
+		if ( one.x != room.x )
+			continue;
+
+		from [ 0 ] = one.desktop_x;
+		from [ 1 ] = one.desktop_y;
+
+	}
+
+	if ( dock_where ( made.layout, view, group, index ) )
+		for ( const dock_place& one : made.places )
+			if ( one.group == group && one.box.width > 0.0f )
+				size = one.box;
+
+	action_line line ( "view_detach" );
+
+	line.text ( "view", dock_view_key ( view ) );
+	line.number ( "x", from [ 0 ] + static_cast < int64_t > ( stock::round ( ( x - room.x ) * scale ) ) );
+	line.number ( "y", from [ 1 ] + static_cast < int64_t > ( stock::round ( ( y - room.y ) * scale ) ) );
+	line.number ( "width", static_cast < int64_t > ( stock::round ( size.width * scale ) ) );
+	line.number ( "height", static_cast < int64_t > ( stock::round ( size.height * scale ) ) );
+	shell_act ( made, line );
+
+}
+
+void workshop::shell_windows ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	stock::list < shell_window > kept;
+	float scale = shell_scale ( made );
+
+	stock::text why;
+
+	ui.areas.clear ( );
+
+	while ( !made.windows_apart && !made.layout.windows.empty ( ) && dock_attach ( made.layout, 0, why ) )
+		;
+
+	for ( int32_t i = 0; i < made.layout.windows.count ( ); i++ ) {
+
+		const dock_window& from = made.layout.windows [ i ];
+		shell_window one;
+
+		one.key = from.key;
+		one.width = stock::floor ( from.place.width / scale );
+		one.height = stock::floor ( from.place.height / scale );
+		one.desktop_x = static_cast < int32_t > ( from.place.x );
+		one.desktop_y = static_cast < int32_t > ( from.place.y );
+		one.x = SHELL_WINDOW_APART * static_cast < float > ( from.key );
+		kept.push ( one );
+
+		gui::block area;
+
+		area.x = one.x;
+		area.width = one.width;
+		area.height = one.height;
+		ui.areas.push ( area );
+
+		int32_t box = gui::overlay ( ui, stock::writer ( ).add ( "window " ).natural ( from.key ).get ( ), one.x, 0.0f, one.width, one.height, gui::tone::BACKGROUND );
+
+		one.node = box;
+		kept.back ( ).node = box;
+		ui.nodes [ box ].radius = 0.0f;
+		gui::grow ( ui, shell_dock ( made, from.root, 0 ), 1.0f );
+		gui::end ( ui );
+
+	}
+
+	made.windows = stock::move ( kept );
 
 }
 
