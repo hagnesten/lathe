@@ -281,12 +281,7 @@ void tests::grains_two_million_within_budget ( check& report ) {
 
 	} );
 
-#if defined ( LATHE_CHECKS )
-	double budget = 160.0;
-#else
 	double budget = 16.0;
-#endif
-
 	double median = static_cast < double > ( times [ times.count ( ) / 2 ] ) / 1.0e6;
 	stock::writer note;
 
@@ -304,6 +299,6 @@ void tests::grains_tests ( suite& into ) {
 	into.add ( "grains_sort_by_weight", grains_sort_by_weight );
 	into.add ( "grains_meet_as_the_kit_says", grains_meet_as_the_kit_says );
 	into.add ( "grains_same_for_any_worker_count", grains_same_for_any_worker_count );
-	into.add ( "grains_two_million_within_budget", grains_two_million_within_budget );
+	into.add_timed ( "grains_two_million_within_budget", grains_two_million_within_budget );
 
 }

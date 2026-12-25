@@ -522,10 +522,6 @@ void tests::lineup_budget ( check& report, int32_t count, double still, double m
 			stock::list < int64_t > times;
 			double budget = moves == 0 ? still : moving;
 
-#if defined ( LATHE_CHECKS )
-			budget *= 8.0;
-#endif
-
 			for ( int32_t frame = 0; frame < 100; frame++ ) {
 
 				for ( int32_t i = 0; moves > 0 && i < count; i++ ) {
@@ -592,7 +588,7 @@ void tests::lineup_tests ( suite& into ) {
 	into.add ( "lineup_moves_without_looking_again", lineup_moves_without_looking_again );
 	into.add ( "lineup_sheaf_draws_the_same_picture", lineup_sheaf_draws_the_same_picture );
 	into.add ( "lineup_blends_what_moved", lineup_blends_what_moved );
-	into.add ( "lineup_10000_sprites_within_budget", lineup_10000_sprites_within_budget );
-	into.add ( "lineup_100000_sprites_within_budget", lineup_100000_sprites_within_budget );
+	into.add_timed ( "lineup_10000_sprites_within_budget", lineup_10000_sprites_within_budget );
+	into.add_timed ( "lineup_100000_sprites_within_budget", lineup_100000_sprites_within_budget );
 
 }

@@ -50,7 +50,7 @@ A marker lasts until the end of its block. Its name must outlive the frame: a st
 
 ### What recording costs
 
-While nothing records, a marker reads one flag and does nothing else. While recording, it reads the clock twice and writes two events into its thread's lane. The budget test holds recording to under 5% of a tick of 100 systems that each run for 10 microseconds and under 0.5 ms of an editor frame (15% and 2 ms in debug builds); on the reference machine the tick took 1.002 ms without recording and 1.007 ms with it, and the editor frame 0.094 ms both ways.
+While nothing records, a marker reads one flag and does nothing else. While recording, it reads the clock twice and writes two events into its thread's lane. The budget test holds recording to under 5% of a tick of 100 systems that each run for 10 microseconds and under 0.5 ms of an editor frame; on the reference machine the tick took 1.002 ms without recording and 1.007 ms with it, and the editor frame 0.094 ms both ways.
 
 ## The graphics card lane
 

@@ -788,12 +788,7 @@ void tests::flatten_large_level_steps_within_budget ( check& report ) {
 
 	} );
 
-#if defined ( LATHE_CHECKS )
-	double budget = 40.0;
-#else
 	double budget = 8.0;
-#endif
-
 	double middle = static_cast < double > ( times [ times.count ( ) / 2 ] ) / 1.0e6;
 	stock::writer line;
 	stock::writer note;
@@ -820,6 +815,6 @@ void tests::flatten_tests ( suite& into ) {
 	into.add ( "flatten_outlines_show_in_the_scene_view", flatten_outlines_show_in_the_scene_view );
 	into.add ( "flatten_action_turns_the_view_in_the_editor_and_in_play", flatten_action_turns_the_view_in_the_editor_and_in_play );
 	into.add ( "flatten_ends_in_fixed_bits_after_turns", flatten_ends_in_fixed_bits_after_turns );
-	into.add ( "flatten_large_level_steps_within_budget", flatten_large_level_steps_within_budget );
+	into.add_timed ( "flatten_large_level_steps_within_budget", flatten_large_level_steps_within_budget );
 
 }

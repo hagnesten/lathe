@@ -71,7 +71,12 @@ int32_t tests::run_all ( const char* only ) {
 				blocks = stock::memory_blocks ( );
 				check_now = &report;
 				report.asked = runner_names ( stock::text ( only ), stock::text ( each.name ) );
-				each.run ( report );
+
+				if ( each.timed && !SUITE_TIMES )
+					report.skip ( "speed is tested in the Full build only" );
+				else
+					each.run ( report );
+
 				check_now = nullptr;
 				left = stock::memory_blocks ( ) - report.failures.count ( ) - ( report.failures.data ( ) ? 1 : 0 ) - ( report.skipped.empty ( ) ? 0 : 1 );
 

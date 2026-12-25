@@ -820,12 +820,7 @@ void tests::bodies_thousand_entities_step_within_budget ( check& report ) {
 
 	} );
 
-#if defined ( LATHE_CHECKS )
-	double budget = 60.0;
-#else
 	double budget = 15.0;
-#endif
-
 	double middle = static_cast < double > ( times [ times.count ( ) / 2 ] ) / 1.0e6;
 	stock::writer line;
 	stock::writer note;
@@ -856,6 +851,6 @@ void tests::bodies_tests ( suite& into ) {
 	into.add ( "bodies_inspector_names_kinds_and_shapes", bodies_inspector_names_kinds_and_shapes );
 	into.add ( "bodies_any_number_of_workers_gives_the_same_bits", bodies_any_number_of_workers_gives_the_same_bits );
 	into.add ( "bodies_steady_ticks_take_no_memory", bodies_steady_ticks_take_no_memory );
-	into.add ( "bodies_thousand_entities_step_within_budget", bodies_thousand_entities_step_within_budget );
+	into.add_timed ( "bodies_thousand_entities_step_within_budget", bodies_thousand_entities_step_within_budget );
 
 }

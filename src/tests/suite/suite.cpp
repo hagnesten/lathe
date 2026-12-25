@@ -78,3 +78,10 @@ void tests::suite::add ( const char* name, test run ) {
 	entries.push ( made );
 
 }
+
+void tests::suite::add_timed ( const char* name, test run ) {
+
+	add ( name, run );
+	entries.back ( ).timed = true;
+
+}

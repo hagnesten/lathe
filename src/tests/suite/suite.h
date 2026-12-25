@@ -6,6 +6,12 @@
 
 #define SUITE_PATIENCE 120000000000ll
 
+#ifdef LATHE_FULL
+#define SUITE_TIMES true
+#else
+#define SUITE_TIMES false
+#endif
+
 namespace tests {
 
 	struct check {
@@ -32,6 +38,7 @@ namespace tests {
 
 		const char* name = "";
 		test run = nullptr;
+		bool timed = false;
 
 	};
 
@@ -40,6 +47,8 @@ namespace tests {
 		stock::list < entry > entries;
 
 		void add ( const char* name, test run );
+
+		void add_timed ( const char* name, test run );
 
 	};
 

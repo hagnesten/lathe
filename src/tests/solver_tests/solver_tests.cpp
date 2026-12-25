@@ -1446,12 +1446,7 @@ void tests::solver_thousand_boxes_fall_within_budget ( check& report ) {
 		if ( one.alive && one.kind == physics::body_kind::DYNAMIC && one.place.position.y > 0.3f )
 			standing++;
 
-#if defined ( LATHE_CHECKS )
-	double budget = 40.0;
-#else
 	double budget = 8.0;
-#endif
-
 	stock::writer line;
 
 	line.add ( "1000 boxes falling onto a plane and piling up step in under " ).fixed ( budget, 0 ).add ( " ms a tick, the median tick took " ).fixed ( middle, 2 ).add ( " ms, " ).fixed ( average, 2 ).add ( " ms on average and " ).fixed ( worst, 2 ).add ( " ms at worst; pairs " ).fixed ( static_cast < double > ( phases [ 0 ] ) / ticks / 1.0e6, 2 ).add ( " ms, contacts " ).fixed ( static_cast < double > ( phases [ 1 ] ) / ticks / 1.0e6, 2 ).add ( " ms, solver " ).fixed ( static_cast < double > ( phases [ 2 ] ) / ticks / 1.0e6, 2 ).add ( " ms, " ).number ( world.contacts.count ( ) ).add ( " contacts, " ).number ( phases [ 3 ] / ticks ).add ( " pairs a tick" );
@@ -1507,6 +1502,6 @@ void tests::solver_tests ( suite& into ) {
 	into.add ( "solver_any_number_of_workers_gives_the_same_bits", solver_any_number_of_workers_gives_the_same_bits );
 	into.add ( "solver_groups_never_share_a_moving_body", solver_groups_never_share_a_moving_body );
 	into.add ( "solver_steady_ticks_take_no_memory", solver_steady_ticks_take_no_memory );
-	into.add ( "solver_thousand_boxes_fall_within_budget", solver_thousand_boxes_fall_within_budget );
+	into.add_timed ( "solver_thousand_boxes_fall_within_budget", solver_thousand_boxes_fall_within_budget );
 
 }

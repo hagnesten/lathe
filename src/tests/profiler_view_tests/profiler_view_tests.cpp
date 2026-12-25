@@ -410,15 +410,8 @@ void tests::profiler_recording_stays_within_budget ( check& report ) {
 	double frame_off = static_cast < double > ( off [ off.count ( ) / 2 ] ) / 1.0e6;
 	double frame_on = static_cast < double > ( on [ on.count ( ) / 2 ] ) / 1.0e6;
 	double frame_cost = frame_on - frame_off;
-
-#if defined ( LATHE_CHECKS )
-	double tick_budget = 0.15;
-	double frame_budget = 2.0;
-#else
 	double tick_budget = 0.05;
 	double frame_budget = 0.5;
-#endif
-
 	stock::writer line;
 	stock::writer note;
 
@@ -436,6 +429,6 @@ void tests::profiler_view_tests ( suite& into ) {
 	into.add ( "profiler_view_records_picks_zooms_and_sorts", profiler_view_records_picks_zooms_and_sorts );
 	into.add ( "profiler_actions_are_menus_finder_entries_and_tools", profiler_actions_are_menus_finder_entries_and_tools );
 	into.add ( "profiler_words_sit_in_the_middle_of_rows", profiler_words_sit_in_the_middle_of_rows );
-	into.add ( "profiler_recording_stays_within_budget", profiler_recording_stays_within_budget );
+	into.add_timed ( "profiler_recording_stays_within_budget", profiler_recording_stays_within_budget );
 
 }

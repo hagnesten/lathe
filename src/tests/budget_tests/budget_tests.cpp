@@ -353,12 +353,7 @@ void tests::budget_match ( check& report, int32_t rate, double byte_budget ) {
 	for ( net::client_side* one : clients )
 		seeing += one->replicas.spawns > 50 ? 1 : 0;
 
-#if defined ( LATHE_CHECKS )
-	double tick_budget = 10.0;
-#else
 	double tick_budget = 4.0;
-#endif
-
 	stock::writer line;
 	stock::writer note;
 
@@ -398,9 +393,9 @@ void tests::server_keeps_its_budget_at_128_ticks_a_second ( check& report ) {
 
 void tests::budget_tests ( suite& into ) {
 
-	into.add ( "import_keeps_its_budget_with_1000_pictures_and_100_models", import_keeps_its_budget_with_1000_pictures_and_100_models );
-	into.add ( "thumbnails_keep_their_budget_with_1000_pictures", thumbnails_keep_their_budget_with_1000_pictures );
-	into.add ( "server_keeps_its_budget_with_64_clients_and_1000_entities", server_keeps_its_budget_with_64_clients_and_1000_entities );
-	into.add ( "server_keeps_its_budget_at_128_ticks_a_second", server_keeps_its_budget_at_128_ticks_a_second );
+	into.add_timed ( "import_keeps_its_budget_with_1000_pictures_and_100_models", import_keeps_its_budget_with_1000_pictures_and_100_models );
+	into.add_timed ( "thumbnails_keep_their_budget_with_1000_pictures", thumbnails_keep_their_budget_with_1000_pictures );
+	into.add_timed ( "server_keeps_its_budget_with_64_clients_and_1000_entities", server_keeps_its_budget_with_64_clients_and_1000_entities );
+	into.add_timed ( "server_keeps_its_budget_at_128_ticks_a_second", server_keeps_its_budget_at_128_ticks_a_second );
 
 }

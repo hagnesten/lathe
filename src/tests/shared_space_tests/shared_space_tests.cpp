@@ -856,12 +856,7 @@ void tests::sharing_casts_ten_thousand_rays_within_budget ( check& report ) {
 
 	} );
 
-#if defined ( LATHE_CHECKS )
-	double budget = 60.0;
-#else
 	double budget = 10.0;
-#endif
-
 	double middle = static_cast < double > ( times [ times.count ( ) / 2 ] ) / 1.0e6;
 	double slowest = static_cast < double > ( times.back ( ) ) / 1.0e6;
 	stock::writer line;
@@ -887,6 +882,6 @@ void tests::shared_space_tests ( suite& into ) {
 	into.add ( "sharing_follows_a_world_put_back", sharing_follows_a_world_put_back );
 	into.add ( "sharing_follows_parents_and_tiles", sharing_follows_parents_and_tiles );
 	into.add ( "sharing_sees_each_write_of_one_system", sharing_sees_each_write_of_one_system );
-	into.add ( "sharing_casts_ten_thousand_rays_within_budget", sharing_casts_ten_thousand_rays_within_budget );
+	into.add_timed ( "sharing_casts_ten_thousand_rays_within_budget", sharing_casts_ten_thousand_rays_within_budget );
 
 }

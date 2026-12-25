@@ -82,12 +82,7 @@ bool tests::crowd_run ( check& report, int32_t characters, int32_t workers, crow
 	stock::list < stock::list < stock::matrix4 > > joints;
 	stock::list < int64_t > times;
 	stock::list < int64_t > joint_times;
-
-#if defined ( LATHE_CHECKS )
-	int32_t ticks = CROWD_CHECKED_TICKS;
-#else
 	int32_t ticks = CROWD_TICKS;
-#endif
 
 	figure_humanoid ( file, true );
 	os::file_replace ( stock::path_join ( stage.root, "hero.glb" ), file.data ( ), file.count ( ) );
@@ -161,11 +156,7 @@ bool tests::crowd_run ( check& report, int32_t characters, int32_t workers, crow
 
 void tests::crowd_poses_characters_within_budget ( check& report ) {
 
-#if defined ( LATHE_CHECKS )
-	const double budgets [ 2 ] = { CROWD_CHECKED_BUDGET, CROWD_LARGE_CHECKED_BUDGET };
-#else
 	const double budgets [ 2 ] = { CROWD_BUDGET, CROWD_LARGE_BUDGET };
-#endif
 	const int32_t sizes [ 2 ] = { CROWD_CHARACTERS, CROWD_LARGE };
 
 	for ( int32_t s = 0; s < 2; s++ ) {
@@ -191,6 +182,6 @@ void tests::crowd_poses_characters_within_budget ( check& report ) {
 
 void tests::crowd_tests ( suite& into ) {
 
-	into.add ( "crowd_poses_characters_within_budget", crowd_poses_characters_within_budget );
+	into.add_timed ( "crowd_poses_characters_within_budget", crowd_poses_characters_within_budget );
 
 }

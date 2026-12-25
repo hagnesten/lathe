@@ -784,14 +784,8 @@ void tests::navigating_builds_and_steps_within_budget ( check& report ) {
 
 	}
 
-#if defined ( LATHE_CHECKS )
-	double build_budget = 4000.0;
-	double step_budget = 60.0;
-#else
 	double build_budget = 300.0;
 	double step_budget = 4.0;
-#endif
-
 	stock::writer line;
 	stock::writer note;
 
@@ -906,7 +900,7 @@ void tests::navigating_tests ( suite& into ) {
 	into.add ( "navigating_agents_under_a_parent_and_lifted", navigating_agents_under_a_parent_and_lifted );
 	into.add ( "navigating_rewind_replays_the_same_bits", navigating_rewind_replays_the_same_bits );
 	into.add ( "navigating_scene_ends_in_fixed_bits", navigating_scene_ends_in_fixed_bits );
-	into.add ( "navigating_builds_and_steps_within_budget", navigating_builds_and_steps_within_budget );
+	into.add_timed ( "navigating_builds_and_steps_within_budget", navigating_builds_and_steps_within_budget );
 	into.add ( "navigating_editor_bakes_and_draws_the_mesh", navigating_editor_bakes_and_draws_the_mesh );
 	into.add ( "navigating_baked_mesh_survives_a_scene_round_trip", navigating_baked_mesh_survives_a_scene_round_trip );
 
