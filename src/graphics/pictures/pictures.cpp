@@ -151,6 +151,14 @@ int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const st
 
 int32_t graphics::pictures_find_shown ( picture_cache& cache, gpu::device on, const stock::text& path, int32_t side ) {
 
+	if ( path.starts ( PICTURES_FULL_KEY ) ) {
+
+		int32_t whole = pictures_known ( cache, path );
+
+		return whole < 0 || cache.slots [ whole ].loading || cache.slots [ whole ].failed ? -1 : whole;
+
+	}
+
 	int32_t at = pictures_find ( cache, on, path, side );
 
 	if ( at >= 0 && !cache.sides.has ( side ) ) {
