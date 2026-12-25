@@ -645,7 +645,7 @@ Entity, 2D tools, Placeholder sprite (`entity_create_placeholder kind=... [x= y=
 
 ### Painting tiles
 
-![Painting Ledge's ground: the brush held in the bar, the brick tile picked in the palette, the map's collision boxes in green](../media/tiles.png)
+![Painting the walls of a maze: the brush held in the bar, the brick tile picked in the palette, the map's collision boxes in green](../media/tiles.png)
 
 When the selected entity has a `tile_map_2d` ([play.md](play.md#tile-maps)), the bar at the view's top left gains four tools, and a palette of the map's sheet, up to eight tiles across, sits in the bottom left corner. A click on a tile in the palette picks it and takes up the brush; a drag over several takes that part of the sheet as a stamp. Each tool is an action, so its key, the finder and MCP clients reach it the same way:
 
