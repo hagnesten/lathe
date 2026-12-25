@@ -575,6 +575,8 @@ A double click on a `.csv` or `.tsv` file in the Content view, or the name of an
 
 ### Data objects
 
+![A tea of the stall's menu open in the inspector: its title, price, heat, color and warmth over time, each with an arrow that gives it back to the code](../media/data-object.png)
+
 A struct of the game's code can keep each of its objects in a file of its own ([scripting.md](scripting.md#one-file-for-each-object)). A click on such a file in the Content view shows its fields in the inspector (`src/workshop/views/singles`), with the same sliders, colors, choices and file pickers a component has. A field the file changes has an arrow that gives it back to the code. Every change is written to the file at once and can be undone, and a running game takes it on the next frame. A file with comments in it is only shown, since writing it would lose them.
 
 **New data object** in the menu of a right click in the Content view makes one in that folder. In a folder no struct names, it makes one of the game's only such struct, and is gray when there are several.
