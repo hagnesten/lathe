@@ -9,6 +9,8 @@
 #define HIERARCHY_MARK_SIDE 20.0f
 #define HIERARCHY_EDGE 0.25f
 #define HIERARCHY_LINE 2.0f
+#define HIERARCHY_COLUMN 84.0f
+#define HIERARCHY_NAME_LEAST 150.0f
 
 namespace workshop {
 
@@ -21,6 +23,14 @@ namespace workshop {
 	};
 
 	void views_hierarchy ( shell& made );
+
+	void views_hierarchy_columns ( shell& made );
+
+	int32_t views_hierarchy_room ( const shell& made, float width );
+
+	int32_t views_hierarchy_heading ( shell& made, int32_t shows );
+
+	void views_hierarchy_cells ( shell& made, world::entity one );
 
 	void views_hierarchy_sort ( const document& doc, const world::world& in, stock::list < world::entity >& shown );
 

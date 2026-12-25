@@ -2071,6 +2071,7 @@ SOURCES = \
 	src/workshop/choosing/choosing.cpp \
 	src/workshop/chopping/chopping.cpp \
 	src/workshop/coloring/coloring.cpp \
+	src/workshop/columning/columning.cpp \
 	src/workshop/committing/committing.cpp \
 	src/workshop/comparing/comparing.cpp \
 	src/workshop/composing/composing.cpp \
@@ -4480,6 +4481,7 @@ HEADERS = \
 	src/workshop/choosing/choosing.h \
 	src/workshop/chopping/chopping.h \
 	src/workshop/coloring/coloring.h \
+	src/workshop/columning/columning.h \
 	src/workshop/committing/committing.h \
 	src/workshop/comparing/comparing.h \
 	src/workshop/composing/composing.h \

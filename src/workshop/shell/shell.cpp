@@ -116,6 +116,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.window_wanted = &made.window_wanted;
 	at.theme = &made.theme_mode;
 	at.folded = &made.folded_sections;
+	at.columns = &made.hierarchy.columns;
 	at.code_file = &made.code.wanted;
 	at.code_line = &made.code.wanted_line;
 	at.code_save = &made.code.save_wanted;

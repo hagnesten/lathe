@@ -17,6 +17,7 @@ namespace program {
 		bool check_off = false;
 		int32_t hdr = 0;
 		int32_t code_editor = 0;
+		stock::text columns;
 		workshop::code_look code_paint;
 		gui::theme_paint editor_paint;
 

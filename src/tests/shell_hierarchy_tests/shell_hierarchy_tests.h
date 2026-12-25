@@ -12,6 +12,8 @@ namespace tests {
 
 	void shell_hierarchy_searches_renames_and_drags ( check& report );
 
+	void shell_hierarchy_shows_picked_columns ( check& report );
+
 	void shell_hierarchy_tests ( suite& into );
 
 }

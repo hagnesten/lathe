@@ -413,6 +413,7 @@ namespace workshop {
 
 		stock::text search;
 		stock::list < uint64_t > folded;
+		stock::list < stock::text > columns;
 		uint64_t renaming = 0;
 		bool rename_focus = false;
 		row_drag dragging;

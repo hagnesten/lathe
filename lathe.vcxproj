@@ -6062,6 +6062,9 @@
     <ClCompile Include="src\workshop\coloring\coloring.cpp">
       <lathe_part>src/workshop/actions/actions.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\columning\columning.cpp">
+      <lathe_part>src/workshop/actions/actions.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\committing\committing.cpp">
       <lathe_part>src/workshop/actions/actions.cpp</lathe_part>
     </ClCompile>
@@ -9049,6 +9052,7 @@
     <ClInclude Include="src\workshop\choosing\choosing.h" />
     <ClInclude Include="src\workshop\chopping\chopping.h" />
     <ClInclude Include="src\workshop\coloring\coloring.h" />
+    <ClInclude Include="src\workshop\columning\columning.h" />
     <ClInclude Include="src\workshop\committing\committing.h" />
     <ClInclude Include="src\workshop\comparing\comparing.h" />
     <ClInclude Include="src\workshop\composing\composing.h" />

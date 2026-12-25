@@ -69,6 +69,7 @@
 #include "os/window/cursors/cursors.h"
 #include "os/window/clipboard/clipboard.h"
 #include "os/window/monitor_hdr/monitor_hdr.h"
+#include "workshop/columning/columning.h"
 #include "workshop/display/display.h"
 #include "workshop/introducing/introducing.h"
 #include "workshop/makers/makers.h"
@@ -536,6 +537,7 @@ void program::editing_theme ( workshop::shell& made, const stock::list < stock::
 	made.code_paint = kept.code_paint;
 	made.editor_paint = kept.editor_paint;
 	made.hdr_range = kept.hdr;
+	workshop::columning_split ( kept.columns, made.hierarchy.columns );
 	made.system_light = !shot && os::appearance_light ( );
 	workshop::shell_theme_apply ( made );
 

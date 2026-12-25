@@ -127,7 +127,8 @@ namespace gui {
 		DROPPER,
 		WHEELS,
 		TAKE,
-		SCATTER
+		SCATTER,
+		COLUMNS
 
 	};
 

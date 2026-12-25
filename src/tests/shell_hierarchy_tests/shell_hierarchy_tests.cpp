@@ -2,6 +2,10 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "gui/paint/paint.h"
 #include "workshop/views/hierarchy/hierarchy.h"
+#include "workshop/columning/columning.h"
+#include "program/preferring/preferring.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
 #include "play/drawing/drawing.h"
@@ -374,11 +378,76 @@ void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 
 }
 
+void tests::shell_hierarchy_shows_picked_columns ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+
+	uint64_t holder = workshop::journal_create ( bench.doc );
+	uint64_t child = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, holder, "name.value", "Tower" );
+	workshop::journal_set ( bench.doc, holder, "position.value", "7 0 0" );
+	workshop::journal_set ( bench.doc, holder, "scale.value", "2 2 2" );
+	workshop::journal_set ( bench.doc, child, "name.value", "Bell" );
+	workshop::actions_command ( bench.registry, bench.at, stock::text ( stock::writer ( ).add ( "entity_move id=@" ).natural ( child ).add ( " parent=@" ).natural ( holder ).get ( ) ).get ( ) );
+	shell_bench_open ( bench );
+	made.selected = holder;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( !shell_node ( made, gui::node_kind::TEXT, "Children" ), "the hierarchy starts with names alone" );
+
+	report.expect ( workshop::actions_command ( bench.registry, bench.at, "hierarchy_columns columns=\"children\"" ).fine && made.hierarchy.columns.count ( ) == 1, "a column can be picked" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	gui::node head;
+	gui::node cell;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "Children" ), "the heading", head ) || !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "1" ), "the count", cell ) )
+		return;
+
+	report.expect ( stock::abs ( head.x - cell.x ) < 1.0f && cell.y > head.y, "its values stand right under its heading" );
+
+	const world::world& in = *bench.doc.in;
+	world::entity tower = world::scenes_find ( in, holder );
+	stock::list < stock::text > offered;
+
+	workshop::columning_offer ( in, tower, made.hierarchy.columns, offered );
+	report.expect ( offered [ 0 ] == "children" && offered.find ( stock::text ( "position.value" ) ) > 0 && offered.find ( stock::text ( "scale.value" ) ) > 0, "the list offers what is shown first, then the fields of the selected entity" );
+	report.expect ( workshop::columning_cell ( in, tower, stock::text ( "position.value" ) ).starts ( "7" ), "a field shows its value" );
+	report.expect ( workshop::columning_cell ( in, tower, stock::text ( "camera.near" ) ).empty ( ), "and nothing for an entity without it" );
+	report.expect ( workshop::columning_toggled ( made.hierarchy.columns, stock::text ( "components" ) ) == "children components" && workshop::columning_toggled ( made.hierarchy.columns, stock::text ( "children" ) ).empty ( ), "picking a column again takes it away" );
+
+	report.expect ( !workshop::actions_command ( bench.registry, bench.at, "hierarchy_columns columns=\"position.nothing\"" ).fine, "a field that does not exist is refused" );
+	report.expect ( !workshop::actions_command ( bench.registry, bench.at, "hierarchy_columns columns=\"children components position.value name.value scale.value\"" ).fine && made.hierarchy.columns.count ( ) == 1, "and so are more than four" );
+
+	stock::text root;
+
+	if ( report.expect ( os::folder_temp_make ( "lathe-columns", root ) == os::file_error::NONE, "a temporary folder is made" ) ) {
+
+		stock::text file = stock::path_join ( root, PREFERRING_FILE );
+		program::preference_values read;
+
+		program::preferring_keep ( file, program::preferring_of ( made ) );
+		program::preferring_read ( file, read );
+		report.expect ( read.columns == "children", "the columns are kept with the other settings" );
+		os::folder_remove_tree ( root );
+
+	}
+
+	report.expect ( workshop::actions_command ( bench.registry, bench.at, "hierarchy_columns" ).fine && made.hierarchy.columns.empty ( ), "and none given shows names alone again" );
+
+}
+
 void tests::shell_hierarchy_tests ( suite& into ) {
 
 	into.add ( "shell_moving_under_a_parent_keeps_the_place", shell_moving_under_a_parent_keeps_the_place );
 	into.add ( "shell_hierarchy_keeps_top_entities_in_order", shell_hierarchy_keeps_top_entities_in_order );
 	into.add ( "shell_hierarchy_searches_renames_and_drags", shell_hierarchy_searches_renames_and_drags );
 	into.add ( "shell_hierarchy_reorders_children_at_row_edges", shell_hierarchy_reorders_children_at_row_edges );
+	into.add ( "shell_hierarchy_shows_picked_columns", shell_hierarchy_shows_picked_columns );
 
 }

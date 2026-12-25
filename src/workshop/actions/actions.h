@@ -186,6 +186,7 @@ namespace workshop {
 		int32_t* window_wanted = nullptr;
 		int32_t* theme = nullptr;
 		stock::list < stock::text >* folded = nullptr;
+		stock::list < stock::text >* columns = nullptr;
 		stock::list < stock::text >* code_file = nullptr;
 		stock::list < int32_t >* code_line = nullptr;
 		bool* code_save = nullptr;

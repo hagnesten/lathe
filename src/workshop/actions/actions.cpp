@@ -68,6 +68,7 @@
 #include "workshop/bookmarking/bookmarking.h"
 #include "workshop/presetting/presetting.h"
 #include "workshop/ahead/ahead.h"
+#include "workshop/columning/columning.h"
 #include "workshop/tutoring/tutoring.h"
 #include "workshop/ordering/ordering.h"
 #include "workshop/turning/turning.h"
@@ -1008,6 +1009,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	bookmarking_register ( registry );
 	presetting_register ( registry );
 	ahead_register ( registry );
+	columning_register ( registry );
 	tutoring_register ( registry );
 	ordering_register ( registry );
 	turning_register ( registry );

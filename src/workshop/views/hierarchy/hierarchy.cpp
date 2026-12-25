@@ -2,6 +2,7 @@
 #include "workshop/views/sharing/sharing.h"
 #include "gui/widgets/floating/floating.h"
 #include "workshop/choosing/choosing.h"
+#include "workshop/columning/columning.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -38,18 +39,30 @@ void workshop::views_hierarchy ( shell& made ) {
 
 	}
 
+	int32_t bar = gui::row ( ui, "hierarchy bar", made.look.space_small );
 	int32_t field = ui.nodes.count ( );
 	stock::text typed;
+
+	gui::align ( ui, bar, gui::node_align::CENTER );
 
 	if ( gui::field_kept ( gui::text_field ( ui, "hierarchy search", made.hierarchy.search.get ( ), typed ) ) )
 		made.hierarchy.search = typed;
 
 	gui::field_hint ( ui, field, "Search" );
 	gui::with_icon ( ui, field, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
+	gui::grow ( ui, field, 1.0f );
 
 	stock::text filter = ui.nodes [ field ].focused ? ui.editing : made.hierarchy.search;
 
-	gui::scroller ( ui, "rows" );
+	views_hierarchy_columns ( made );
+	gui::end ( ui );
+
+	int32_t shows = views_hierarchy_room ( made, spot ? spot->width : 0.0f );
+	int32_t last = shows > 0 ? views_hierarchy_heading ( made, shows ) : -1;
+	int32_t list = gui::scroller ( ui, "rows" );
+
+	if ( last >= 0 )
+		gui::scroller_heading ( ui, list, last );
 
 	if ( made.doc ) {
 
@@ -80,6 +93,95 @@ void workshop::views_hierarchy ( shell& made ) {
 
 	gui::end ( ui );
 	gui::end ( ui );
+
+}
+
+void workshop::views_hierarchy_columns ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	stock::list < stock::text > offered;
+	stock::list < stock::text > options;
+	int32_t at = ui.nodes.count ( );
+	int32_t picked = -1;
+
+	if ( !made.doc )
+		return;
+
+	const world::world& in = *shell_world ( made );
+
+	columning_offer ( in, world::scenes_find ( in, made.selected ), made.hierarchy.columns, offered );
+
+	for ( int32_t i = 0; i < offered.count ( ); i++ )
+		options.push ( stock::writer ( ).add ( i < made.hierarchy.columns.count ( ) ? "Hide " : "Show " ).add ( offered [ i ] ).take ( ) );
+
+	if ( gui::choice ( ui, "hierarchy columns", "", options, picked ) && picked >= 0 && picked < offered.count ( ) )
+		shell_act ( made, action_line ( "hierarchy_columns" ).text ( "columns", columning_toggled ( made.hierarchy.columns, offered [ picked ] ) ) );
+
+	gui::with_icon ( ui, at, gui::glyph::COLUMNS, gui::tone::TEXT_DIM );
+
+	int32_t hidden = made.hierarchy.columns.count ( ) - views_hierarchy_room ( made, made.tree_drop.seen ? made.tree_drop.width : 0.0f );
+
+	gui::tip ( ui, at, hidden > 0 ? "Columns: widen the panel to see them all" : "Columns: pick what to show beside the names" );
+
+}
+
+int32_t workshop::views_hierarchy_room ( const shell& made, float width ) {
+
+	int32_t most = static_cast < int32_t > ( ( width - HIERARCHY_NAME_LEAST ) / HIERARCHY_COLUMN );
+
+	return stock::clamp ( most, 0, made.hierarchy.columns.count ( ) );
+
+}
+
+int32_t workshop::views_hierarchy_heading ( shell& made, int32_t shows ) {
+
+	gui::context& ui = made.ui;
+	int32_t head = gui::row ( ui, "hierarchy head" );
+
+	gui::align ( ui, head, gui::node_align::CENTER );
+	ui.nodes [ head ].want_height = TREE_ROW;
+
+	int32_t name = gui::label ( ui, "Name", gui::tone::TEXT_DIM );
+
+	gui::grow ( ui, name, 1.0f );
+	ui.nodes [ name ].inset = made.look.space_small;
+
+	for ( int32_t i = 0; i < shows; i++ ) {
+
+		stock::text title = made.doc ? columning_title ( *shell_world ( made ), made.hierarchy.columns [ i ] ) : made.hierarchy.columns [ i ];
+		int32_t at = gui::label ( ui, title.get ( ), gui::tone::TEXT_DIM, i );
+
+		gui::size ( ui, at, HIERARCHY_COLUMN, 0.0f );
+		ui.nodes [ at ].cut_end = true;
+		ui.nodes [ at ].tip = made.hierarchy.columns [ i ];
+
+	}
+
+	int32_t gap = gui::column ( ui, "marks room" );
+
+	gui::size ( ui, gap, HIERARCHY_MARK_SIDE * 2.0f, 0.0f );
+	gui::end ( ui );
+	gui::end ( ui );
+
+	return gap;
+
+}
+
+void workshop::views_hierarchy_cells ( shell& made, world::entity one ) {
+
+	gui::context& ui = made.ui;
+	int32_t shows = views_hierarchy_room ( made, made.tree_drop.seen ? made.tree_drop.width : 0.0f );
+
+	for ( int32_t i = 0; i < shows; i++ ) {
+
+		stock::text words = columning_cell ( *shell_world ( made ), one, made.hierarchy.columns [ i ] );
+		int32_t at = gui::label ( ui, words.get ( ), gui::tone::TEXT_DIM, i );
+
+		gui::size ( ui, at, HIERARCHY_COLUMN, 0.0f );
+		ui.nodes [ at ].cut_end = true;
+		ui.nodes [ at ].tip = words;
+
+	}
 
 }
 
@@ -355,6 +457,7 @@ void workshop::views_hierarchy_pick ( shell& made, world::entity one, const stoc
 
 	}
 
+	views_hierarchy_cells ( made, one );
 	views_hierarchy_marks ( made, row, id );
 	gui::end ( ui );
 
