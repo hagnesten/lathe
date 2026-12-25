@@ -274,7 +274,9 @@ In the editor, `play_hold` holds an action by its name ([editor.md](editor.md)).
 
 ## The Input view
 
-The Input view changes the open project's action file; `Create action file` makes one for a project without. The list on the left shows each context with its actions and what is bound to them, and the right side the picked one. A key field waits for a key when it is clicked and takes the next one, Escape included; a click somewhere else keeps the key it had. While the game plays, the list shows which buttons are held and where each axis and stick stands, for the player being steered.
+The Input view changes the open project's action file; `Create action file` makes one for a project without. The list on the left shows each context with its actions and what is bound to them, and the right side the picked one. A key field waits for a key when it is clicked and takes the next one, Escape included; a click somewhere else keeps the key it had. `Works by` offers players the choice between holding and pressing. While the game plays, the list shows which buttons are held and where each axis and stick stands, for the player being steered.
+
+![The Input view of a first person game: its actions with their keys and pad buttons, and crouch picked, which players may hold or press](../media/input-view.png)
 
 `Devices` at the top of the list shows what reaches the engine, in the editor and while the game plays: the keys and mouse buttons held, and for each connected pad its kind, battery, buttons, sticks and triggers, how it turns and where fingers rest on its touchpad, with the player it belongs to when several share the computer. Below are the latest changes with how long ago each came, a stick on its way as one.
 
