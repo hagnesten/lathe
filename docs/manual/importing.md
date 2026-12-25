@@ -221,6 +221,8 @@ Deep parts, DWA and HTJ2K packing, B44 channels marked logarithmic and color sto
 
 ## TIFF, IFF, PCX and PICT
 
+![One picture of five pots from four files in the Game view, a TIFF, an IFF, a PCX and a PICT, each with a glaze of its own, and the PICT file's settings in the Inspector](../media/older-pictures.png)
+
 These are read anywhere a picture is.
 
 | | Read |
