@@ -1397,7 +1397,9 @@ SOURCES = \
 	src/stock/characters/composing/composing.cpp \
 	src/stock/characters/joining/joining.cpp \
 	src/stock/characters/kinds/kinds.cpp \
+	src/stock/characters/mirrors/mirrors.cpp \
 	src/stock/characters/pairs/pairs.cpp \
+	src/stock/characters/siding/siding.cpp \
 	src/stock/characters/tables/tables.cpp \
 	src/stock/characters/wrapping/wrapping.cpp \
 	src/stock/ciphers/aes/aes.cpp \
@@ -3854,7 +3856,9 @@ HEADERS = \
 	src/stock/characters/composing/composing.h \
 	src/stock/characters/joining/joining.h \
 	src/stock/characters/kinds/kinds.h \
+	src/stock/characters/mirrors/mirrors.h \
 	src/stock/characters/pairs/pairs.h \
+	src/stock/characters/siding/siding.h \
 	src/stock/characters/tables/tables.h \
 	src/stock/characters/wrapping/wrapping.h \
 	src/stock/ciphers/aes/aes.h \

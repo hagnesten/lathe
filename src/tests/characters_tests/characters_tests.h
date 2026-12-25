@@ -4,8 +4,9 @@
 #include "stock/strings/writer/writer.h"
 
 #define CHARACTERS_TEST_FOLDER "LATHE_CHARACTERS"
-#define CHARACTERS_TEST_POINTS 256
+#define CHARACTERS_TEST_POINTS 512
 #define CHARACTERS_TEST_FIELDS 8
+#define CHARACTERS_TEST_DROPPED 0xFFFFFFFFu
 
 namespace tests {
 
@@ -44,6 +45,14 @@ namespace tests {
 	bool characters_same ( const stock::list < uint32_t >& made, const characters_case& one, int32_t field );
 
 	void characters_compose_as_the_standard_says ( check& report );
+
+	void characters_run_both_ways ( check& report );
+
+	uint32_t characters_decimal ( uint32_t read );
+
+	bool characters_sided ( const characters_case& one );
+
+	void characters_run_as_the_standard_says ( check& report );
 
 	void characters_tests ( suite& into );
 

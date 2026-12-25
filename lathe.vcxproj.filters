@@ -4600,8 +4600,14 @@
     <Filter Include="src\stock\characters\kinds">
       <UniqueIdentifier>{0586D7F3-C5A6-7125-57B7-4ADE02C40B09}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\characters\mirrors">
+      <UniqueIdentifier>{7B1AAA29-BF57-9E9D-B552-E8479D2436B8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\characters\pairs">
       <UniqueIdentifier>{D5BD7818-679B-D106-BB48-72A37B29D893}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\characters\siding">
+      <UniqueIdentifier>{FE334E6F-68C7-D60A-48FC-C5BB34C1EF8B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\characters\tables">
       <UniqueIdentifier>{766ECC06-6F58-285D-7D6F-149546716815}</UniqueIdentifier>
@@ -11868,8 +11874,14 @@
     <ClCompile Include="src\stock\characters\kinds\kinds.cpp">
       <Filter>src\stock\characters\kinds</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\mirrors\mirrors.cpp">
+      <Filter>src\stock\characters\mirrors</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\characters\pairs\pairs.cpp">
       <Filter>src\stock\characters\pairs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\siding\siding.cpp">
+      <Filter>src\stock\characters\siding</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\characters\tables\tables.cpp">
       <Filter>src\stock\characters\tables</Filter>
@@ -19193,8 +19205,14 @@
     <ClInclude Include="src\stock\characters\kinds\kinds.h">
       <Filter>src\stock\characters\kinds</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\characters\mirrors\mirrors.h">
+      <Filter>src\stock\characters\mirrors</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\characters\pairs\pairs.h">
       <Filter>src\stock\characters\pairs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\siding\siding.h">
+      <Filter>src\stock\characters\siding</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\characters\tables\tables.h">
       <Filter>src\stock\characters\tables</Filter>

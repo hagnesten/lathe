@@ -5,6 +5,7 @@
 #include "stock/characters/composing/composing.h"
 #include "stock/characters/joining/joining.h"
 #include "stock/characters/kinds/kinds.h"
+#include "stock/characters/siding/siding.h"
 #include "stock/characters/wrapping/wrapping.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/utf/utf.h"
@@ -62,6 +63,9 @@ bool tests::characters_line ( const stock::list < uint8_t >& from, int32_t& at, 
 			digits = false;
 			number = 0;
 
+			if ( letter == 'x' && out.count < CHARACTERS_TEST_POINTS )
+				out.codes [ out.count++ ] = CHARACTERS_TEST_DROPPED;
+
 			if ( letter == ';' && out.fields < CHARACTERS_TEST_FIELDS )
 				out.ends [ out.fields++ ] = out.count;
 
@@ -71,6 +75,9 @@ bool tests::characters_line ( const stock::list < uint8_t >& from, int32_t& at, 
 		}
 
 		at++;
+
+		if ( digits && out.count < CHARACTERS_TEST_POINTS )
+			out.codes [ out.count++ ] = number;
 
 		if ( out.count > 0 )
 			return true;
@@ -331,6 +338,115 @@ void tests::characters_compose_as_the_standard_says ( check& report ) {
 
 }
 
+void tests::characters_run_both_ways ( check& report ) {
+
+	const uint32_t mixed [ 6 ] = { 'a', ' ', 0x05D0, 0x05D1, ' ', '1' };
+	const uint32_t plain [ 3 ] = { 'a', 0x00E9, 0x4E00 };
+	const int32_t seen [ 6 ] = { 0, 1, 5, 4, 3, 2 };
+	stock::list < uint8_t > levels;
+	stock::list < int32_t > order;
+
+	report.expect ( stock::siding_needed ( mixed, 6 ) && !stock::siding_needed ( plain, 3 ), "only text with letters that run left needs ordering" );
+	report.same ( stock::siding_levels ( mixed, 6, SIDING_AUTO, levels ), 0, "a line that starts with a Latin letter runs right" );
+	stock::siding_order ( levels, 0, 6, order );
+
+	bool fine = order.count ( ) == 6;
+
+	for ( int32_t i = 0; fine && i < 6; i++ )
+		fine = order [ i ] == seen [ i ];
+
+	report.expect ( fine, "Hebrew inside it is shown from its right end, with the number after it on the left" );
+	report.same ( stock::siding_levels ( mixed + 2, 4, SIDING_AUTO, levels ), 1, "a line that starts with a Hebrew letter runs left" );
+	report.expect ( stock::siding_mirrored ( '(' ) == ')' && stock::siding_mirrored ( 'a' ) == 'a', "brackets turn round in text that runs left" );
+
+}
+
+uint32_t tests::characters_decimal ( uint32_t read ) {
+
+	uint32_t made = 0;
+
+	for ( int32_t shift = 28; shift >= 0; shift -= 4 )
+		made = made * 10 + ( ( read >> shift ) & 15u );
+
+	return made;
+
+}
+
+bool tests::characters_sided ( const characters_case& one ) {
+
+	stock::list < uint8_t > levels;
+	stock::list < int32_t > order;
+	int32_t amount = one.ends [ 0 ];
+	int32_t wanted = one.codes [ amount ] == 2 ? SIDING_AUTO : static_cast < int32_t > ( one.codes [ amount ] );
+	int32_t base = stock::siding_levels ( one.codes, amount, wanted, levels );
+	int32_t place = one.ends [ 3 ];
+
+	stock::siding_end_line ( one.codes, 0, amount, base, levels );
+	stock::siding_order ( levels, 0, amount, order );
+
+	if ( base != static_cast < int32_t > ( one.codes [ one.ends [ 1 ] ] ) || one.ends [ 3 ] - one.ends [ 2 ] != amount )
+		return false;
+
+	for ( int32_t i = 0; i < amount; i++ ) {
+
+		uint32_t level = one.codes [ one.ends [ 2 ] + i ];
+
+		if ( level != CHARACTERS_TEST_DROPPED && characters_decimal ( level ) != levels [ i ] )
+			return false;
+
+	}
+
+	for ( int32_t i = 0; i < amount; i++ ) {
+
+		if ( one.codes [ one.ends [ 2 ] + order [ i ] ] == CHARACTERS_TEST_DROPPED )
+			continue;
+
+		if ( place >= one.count || static_cast < int32_t > ( characters_decimal ( one.codes [ place++ ] ) ) != order [ i ] )
+			return false;
+
+	}
+
+	return place == one.count;
+
+}
+
+void tests::characters_run_as_the_standard_says ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	characters_case one;
+	int32_t at = 0;
+	int32_t cases = 0;
+	int32_t wrong = 0;
+
+	if ( !characters_open ( report, "BidiCharacterTest.txt", bytes ) )
+		return;
+
+	while ( characters_line ( bytes, at, one ) ) {
+
+		if ( one.fields < 4 )
+			continue;
+
+		cases++;
+
+		if ( characters_sided ( one ) || wrong++ >= 6 )
+			continue;
+
+		stock::writer said;
+
+		said.add ( "case " ).number ( cases ).add ( " kinds" );
+
+		for ( int32_t i = 0; i < one.ends [ 0 ]; i++ )
+			said.letter ( ' ' ).number ( static_cast < int64_t > ( stock::siding_kind ( one.codes [ i ] ) ) );
+
+		report.expect ( false, said.get ( ) );
+
+	}
+
+	report.expect ( cases > 91000, "the file holds its cases" );
+	report.same ( wrong, 0, "every line runs as the standard says" );
+
+}
+
 void tests::characters_tests ( suite& into ) {
 
 	into.add ( "characters_know_their_kind", characters_know_their_kind );
@@ -342,5 +458,7 @@ void tests::characters_tests ( suite& into ) {
 	into.add ( "characters_change_case", characters_change_case );
 	into.add ( "characters_come_apart_and_together", characters_come_apart_and_together );
 	into.add ( "characters_compose_as_the_standard_says", characters_compose_as_the_standard_says );
+	into.add ( "characters_run_both_ways", characters_run_both_ways );
+	into.add ( "characters_run_as_the_standard_says", characters_run_as_the_standard_says );
 
 }
