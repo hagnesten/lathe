@@ -369,6 +369,30 @@ long bow,,7,fire,0.5,art/bow.png
 
 A column fills the field with its name, or the one that had that name before (`lathe::was`). `offset.y` reaches a value inside another, `shots.0` a place in an array, and one column can fill all of them with spaces between the values. A color can be `#ff8000` or `#ff8000c0`, a choice goes by its name in the enum, and a file by its path from the game's folder. An empty value leaves what the code gives the field, and a column no field has is left out with a note. A value that does not fit, a key that is there twice or a file that is missing is an error that names the line, the column and the row.
 
+A `lathe::curve` field takes a curve of up to eight keys in one value, each a place from 0 to 1 and a level with a colon between them. A table whose rows are curves keeps what changes over a distance, a time or a level of the game in one file:
+
+```cpp
+struct [[lathe::row ( "data/recoil.csv" )]] recoil {
+
+	lathe::curve climb;
+	lathe::curve damage;
+	float reach = 50.0f;
+
+};
+
+float damage_at ( const recoil& of, float distance ) {
+
+	return lathe::curve_level ( of.damage, distance / of.reach );
+
+}
+```
+
+```
+name,climb,damage,reach
+rifle,0:0 0.3:0.8 1:1,0:36 0.5:30 1:12,60
+pistol,0:0.4 1:0.4,0:24 1:8,25
+```
+
 Rows are read when the project opens and cannot be changed by the game. Saving the file while the game runs gives it the new rows on the next frame; when the file has a mistake, the rows from before stay. The rows are not part of the world, so a recording or a networked game has to run with the same files. Shipping packs the table and every file it names.
 
 The Table view shows and changes a table ([editor.md](editor.md#data-tables)).
