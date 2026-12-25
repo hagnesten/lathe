@@ -125,8 +125,22 @@ void tests::choices_read_past_damaged_lines ( check& report ) {
 	stock::list < play::minded > kept;
 
 	play::minding_read ( torn, stock::text ( torn ).size ( ), kept );
-	report.expect ( kept.count ( ) == 3, "the three whole lines are read" );
-	report.expect ( kept.count ( ) == 3 && kept [ 0 ].number == 0.5 && kept [ 1 ].number == 1.0 && kept [ 2 ].words == "Ada", "with their values" );
+
+	if ( !report.expect ( kept.count ( ) == 3, "the three whole lines are read" ) )
+		return;
+
+	report.expect ( kept [ 0 ].number == 0.5 && kept [ 1 ].number == 1.0 && kept [ 2 ].words == "Ada", "with their values" );
+
+	stock::list < uint8_t > bytes;
+
+	kept [ 0 ].number = static_cast < double > ( 0.7f );
+	kept [ 1 ].kind = play::minded_kind::NUMBER;
+	kept [ 1 ].number = 12.0;
+	play::minding_write ( kept, bytes );
+
+	stock::text written ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+	report.expect ( written == "lathe choices 1\nnumber \"volume\" 0.7\nnumber \"look\" 12\nwords \"name\" \"Ada\"\n", written.get ( ) );
 	kept.clear ( );
 	play::minding_read ( newer, stock::text ( newer ).size ( ), kept );
 	report.expect ( kept.empty ( ), "a file of a newer kind is not guessed at" );

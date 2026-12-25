@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "stock/formats/lines/lines.h"
 #include "os/threading/locks/locks.h"
 #include "sdk/lathe/lathe.h"
 
@@ -13,6 +14,7 @@
 #define MINDING_NAME_MOST 64
 #define MINDING_WORDS_MOST 4096
 #define MINDING_WAIT 1000000000ll
+#define MINDING_WHOLE_MOST 9007199254740992.0
 
 namespace play {
 
@@ -63,6 +65,8 @@ namespace play {
 	void minding_load ( minding_state& of );
 
 	void minding_read ( const char* letters, int32_t size, stock::list < minded >& out );
+
+	void minding_number ( stock::lines_writer& lines, double number );
 
 	void minding_write ( const stock::list < minded >& kept, stock::list < uint8_t >& out );
 

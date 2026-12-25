@@ -808,6 +808,8 @@ void options ( lathe::choices kept, options_page& page ) {
 }
 ```
 
+![An options page in its third session: the volume, the unticked box and the day are as the player left them](../media/player-choices.png)
+
 | Call | What it does |
 | --- | --- |
 | `number ( name, fallback )`, `whole ( name, fallback )` | The number kept under a name |

@@ -223,6 +223,19 @@ void play::minding_read ( const char* letters, int32_t size, stock::list < minde
 
 }
 
+void play::minding_number ( stock::lines_writer& lines, double number ) {
+
+	bool whole = number >= -MINDING_WHOLE_MOST && number <= MINDING_WHOLE_MOST && static_cast < double > ( static_cast < int64_t > ( number ) ) == number;
+
+	if ( whole )
+		stock::lines_integer ( lines, static_cast < int64_t > ( number ) );
+	else if ( static_cast < double > ( static_cast < float > ( number ) ) == number )
+		stock::lines_number ( lines, static_cast < float > ( number ) );
+	else
+		stock::lines_number ( lines, number );
+
+}
+
 void play::minding_write ( const stock::list < minded >& kept, stock::list < uint8_t >& out ) {
 
 	stock::lines_writer lines;
@@ -240,7 +253,7 @@ void play::minding_write ( const stock::list < minded >& kept, stock::list < uin
 		stock::lines_text ( lines, one.name.get ( ) );
 
 		if ( one.kind == minded_kind::NUMBER )
-			stock::lines_number ( lines, one.number );
+			minding_number ( lines, one.number );
 		else if ( one.kind == minded_kind::SWITCH )
 			stock::lines_word ( lines, one.number != 0.0 ? "on" : "off" );
 		else
