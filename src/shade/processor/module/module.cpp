@@ -427,7 +427,10 @@ bool shade::processor_load ( const uint32_t* words, int32_t count, processor_mod
 
 	}
 
+	const uint32_t beyond [ PROCESSOR_WORDS_BEYOND ] = { };
+
 	into.words.add ( words, count );
+	into.words.add ( beyond, PROCESSOR_WORDS_BEYOND );
 
 	int32_t ids = static_cast < int32_t > ( into.bound );
 	int32_t at = SPIRV_HEADER_WORDS;

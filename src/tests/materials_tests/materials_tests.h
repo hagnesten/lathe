@@ -80,7 +80,7 @@ namespace tests {
 
 	bool materials_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
-	bool materials_draw ( check& report, gpu::device on, materials_case& one, stock::list < uint8_t >& pixels, int32_t frames = 1 );
+	bool materials_draw ( check& report, gpu::device on, materials_case& one, stock::list < uint8_t >& pixels, int32_t frames = 1, int32_t last = 1 );
 
 	bool materials_near ( const stock::list < uint8_t >& pixels, int32_t x, int32_t red, int32_t green, int32_t blue, int32_t off );
 

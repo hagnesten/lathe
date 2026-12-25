@@ -44,6 +44,8 @@ namespace tests {
 
 	void processor_refuses_bad_modules_and_endless_loops ( check& report );
 
+	void processor_draws_the_same_fast_and_step_by_step ( check& report );
+
 	void shade_processor_tests ( suite& into );
 
 }

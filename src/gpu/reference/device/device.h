@@ -5,6 +5,8 @@
 #include "stock/strings/text/text.h"
 #include "gpu/reference/objects/objects.h"
 
+#define REFERENCE_ROWS_AT_ONCE 4
+
 namespace gpu {
 
 	void reference_adapter_fill ( adapter& into );
@@ -14,6 +16,8 @@ namespace gpu {
 	void* reference_open ( const device_options& options, adapter& chosen, limits& limit, features& feature, stock::text& reason );
 
 	void reference_close ( void* native );
+
+	jobs::pool* reference_rows ( reference_device& device );
 
 	void reference_wait_idle ( void* native );
 

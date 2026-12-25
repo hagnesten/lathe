@@ -8,6 +8,7 @@
 #define REFERENCE_SUBPIXEL 256
 #define REFERENCE_CLIPPED_MOST 9
 #define REFERENCE_SAMPLES_MOST 8
+#define REFERENCE_SPLIT_LEAST 64
 
 namespace gpu {
 
@@ -43,6 +44,7 @@ namespace gpu {
 		stock::list < reference_picture_access > access;
 		shade::processor_run vertex_run;
 		shade::processor_run pixel_run;
+		stock::list < shade::processor_run > beside;
 		bool has_pixel = false;
 		int32_t inputs [ PROCESSOR_LOCATIONS ] = { };
 		int32_t input_count = 0;
@@ -52,7 +54,20 @@ namespace gpu {
 
 	};
 
-	void reference_pass_start ( reference_drawing& state );
+	struct reference_spread {
+
+		reference_corner corners [ 3 ];
+		const reference_vertex* provoking = nullptr;
+		int64_t area = 0;
+		int32_t limits [ 4 ] = { };
+		bool top_left [ 3 ] = { };
+		bool front = false;
+		double depth_across = 0.0;
+		double depth_down = 0.0;
+
+	};
+
+	void reference_pass_start (reference_drawing& state );
 
 	void reference_pass_resolve ( const pass_native& pass );
 
@@ -84,7 +99,13 @@ namespace gpu {
 
 	void reference_pixel_store ( reference_raster& raster, int32_t x, int32_t y, int32_t sample, const shade::processor_stage_values& lane, double depth );
 
-	void reference_triangle ( reference_raster& raster, const reference_vertex& a, const reference_vertex& b, const reference_vertex& c, const reference_vertex& provoking, bool front );
+	int64_t reference_edge ( const reference_spread& spread, int32_t e, int64_t px, int64_t py );
+
+	bool reference_quads ( reference_raster& raster, const reference_spread& spread, shade::processor_run& run, int32_t qy );
+
+	bool reference_split ( reference_raster& raster, const reference_spread& spread );
+
+	void reference_triangle (reference_raster& raster, const reference_vertex& a, const reference_vertex& b, const reference_vertex& c, const reference_vertex& provoking, bool front );
 
 	void reference_band ( reference_raster& raster, const reference_vertex& from, const reference_vertex& to, double across_x, double across_y );
 

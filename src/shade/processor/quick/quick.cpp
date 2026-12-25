@@ -322,6 +322,20 @@ void shade::processor_decode_one ( processor_module& into, const processor_instr
 
 }
 
+bool shade::processor_writes_out ( const processor_module& module, const processor_instruction& at ) {
+
+	if ( at.code == 99u || ( at.code >= 227u && at.code <= 242u ) )
+		return true;
+
+	if ( ( at.code != SPIRV_OP_STORE && at.code != 63u ) || at.count < 1 )
+		return false;
+
+	uint32_t storage = processor_value_type ( module, module.words [ at.at ] ).storage;
+
+	return storage == SPIRV_STORAGE_STORAGE_BUFFER || storage == SPIRV_STORAGE_UNIFORM;
+
+}
+
 void shade::processor_decode ( processor_module& into, const stock::list < uint8_t >& fixed ) {
 
 	processor_run folding;
@@ -349,6 +363,7 @@ void shade::processor_decode ( processor_module& into, const stock::list < uint8
 
 		uint32_t code = into.code [ i ].code;
 
+		into.writes = into.writes || processor_writes_out ( into, into.code [ i ] );
 		inside = ( inside || code == SPIRV_OP_LABEL ) && code != SPIRV_OP_FUNCTION_END;
 
 		if ( inside )

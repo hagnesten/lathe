@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "gpu/backend/backend.h"
 #include "gpu/device/device.h"
+#include "jobs/pool/pool.h"
 #include "shade/processor/module/module.h"
 
 #define REFERENCE_MIPS_MOST 16
@@ -17,6 +18,8 @@ namespace gpu {
 		stock::list < void* > spare;
 		stock::list < uint64_t > stamps [ GPU_FRAMES_IN_FLIGHT ];
 		memory_totals used;
+		jobs::pool rows;
+		bool plain = false;
 
 	};
 

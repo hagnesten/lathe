@@ -89,6 +89,7 @@ namespace shade {
 		stock::list < processor_scene > scenes;
 		const uint8_t* draw_data = nullptr;
 		int32_t draw_data_size = 0;
+		bool plain = false;
 
 	};
 

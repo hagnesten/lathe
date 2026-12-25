@@ -248,10 +248,21 @@ void shade::processor_fetch ( processor_run& run, processor_lane& lane, const ui
 	int64_t size = 0;
 	bool writable = false;
 
+	bool found = processor_space_bytes ( run, pointer [ 0 ], bytes, size, writable );
+	int64_t from = static_cast < int32_t > ( pointer [ 1 ] );
+
+	if ( found && pointer [ 4 ] == 0 && ( words == 1 || shape.kind == processor_kind::VECTOR ) && from >= 0 && from + words * 4 <= size ) {
+
+		stock::bytes_copy ( out, bytes + from, words * 4 );
+
+		return;
+
+	}
+
 	for ( int32_t i = 0; i < words; i++ )
 		out [ i ] = 0;
 
-	if ( processor_space_bytes ( run, pointer [ 0 ], bytes, size, writable ) )
+	if ( found )
 		processor_read_laid ( module, pointer [ 2 ], bytes, size, static_cast < int32_t > ( pointer [ 1 ] ), static_cast < int32_t > ( pointer [ 3 ] ), pointer [ 4 ], out );
 
 }

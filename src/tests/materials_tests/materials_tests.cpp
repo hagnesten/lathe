@@ -201,15 +201,15 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 
 }
 
-bool tests::materials_draw ( check& report, gpu::device on, materials_case& one, stock::list < uint8_t >& pixels, int32_t frames ) {
+bool tests::materials_draw ( check& report, gpu::device on, materials_case& one, stock::list < uint8_t >& pixels, int32_t frames, int32_t last ) {
 
 	stock::text why;
 
 	one.frame = 0;
 
-	bool drawn = graphics::offscreen_draw ( on, one.size, one.size, nullptr, materials_fill, &one, pixels, why, frames );
+	bool drawn = graphics::offscreen_draw ( on, one.size, one.size, nullptr, materials_fill, &one, pixels, why, frames, last );
 
-	return report.expect ( drawn && pixels.count ( ) == one.size * one.size * 4, why.empty ( ) ? "the materials are drawn" : why.get ( ) );
+	return report.expect ( drawn && pixels.count ( ) == one.size * one.size * 4 * last, why.empty ( ) ? "the materials are drawn" : why.get ( ) );
 
 }
 

@@ -1,6 +1,11 @@
 #include "tests/shade_processor_tests/shade_processor_tests.h"
 #include "tests/shade_gpu_tests/shade_gpu_tests.h"
 #include "tests/shade_parser_tests/shade_parser_tests.h"
+#include "tests/bending_tests/bending_tests.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "tests/traced_tests/traced_tests.h"
+#include "gpu/reference/objects/objects.h"
+#include "os/files/folders/folders.h"
 #include "shade/processor/module/module.h"
 #include "shade/processor/run/run.h"
 #include "stock/essentials/basics/basics.h"
@@ -674,6 +679,44 @@ void tests::processor_refuses_bad_modules_and_endless_loops ( check& report ) {
 
 }
 
+void tests::processor_draws_the_same_fast_and_step_by_step ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > pixels [ 2 ];
+	bool drawn = traced_begin ( report, one ) && report.expect ( bending_files ( one ) && traced_floor ( one, "0.2" ), "the arms and a rough mirror are written" );
+
+	if ( drawn ) {
+
+		bending_thing ( one, "arm.glb", "Bend", 1.0f );
+		one.spill.strength = 1.0f;
+		one.spill.rays = 1.0f;
+		one.light.sun_shadows = true;
+
+		for ( int32_t c = 0; c < 3; c++ )
+			one.light.ambient [ c ] = 0.3f;
+
+	}
+
+	for ( int32_t i = 0; drawn && i < 2; i++ ) {
+
+		gpu::device on = reference_device_open ( report );
+
+		if ( !gpu::device_valid ( on ) )
+			break;
+
+		static_cast < gpu::reference_device* > ( gpu::device_find ( on )->native )->plain = i == 1;
+		drawn = materials_draw ( report, on, one, pixels [ i ], 3 );
+		gpu::device_close ( on );
+
+	}
+
+	if ( drawn )
+		report.expect ( materials_apart ( pixels [ 0 ], pixels [ 1 ] ) == 0, "a bent arm in a rough mirror, with shadows and thrown light, is the same to the last bit when shaders run fast on four threads and when they run an instruction at a time" );
+
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::shade_processor_tests ( suite& into ) {
 
 	into.add ( "processor_runs_the_compute_test_like_the_cpu", processor_runs_the_compute_test_like_the_cpu );
@@ -681,5 +724,6 @@ void tests::shade_processor_tests ( suite& into ) {
 	into.add ( "processor_samples_like_vulkan", processor_samples_like_vulkan );
 	into.add ( "processor_discarded_pixels_still_help_their_neighbors", processor_discarded_pixels_still_help_their_neighbors );
 	into.add ( "processor_refuses_bad_modules_and_endless_loops", processor_refuses_bad_modules_and_endless_loops );
+	into.add ( "processor_draws_the_same_fast_and_step_by_step", processor_draws_the_same_fast_and_step_by_step );
 
 }

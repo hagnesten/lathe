@@ -21,7 +21,9 @@ namespace shade {
 
 	void processor_decode_one ( processor_module& into, const processor_instruction& at, const stock::list < uint8_t >& fixed, processor_decoded& made );
 
-	void processor_decode ( processor_module& into, const stock::list < uint8_t >& fixed );
+	bool processor_writes_out ( const processor_module& module, const processor_instruction& at );
+
+	void processor_decode (processor_module& into, const stock::list < uint8_t >& fixed );
 
 	void processor_enter ( processor_run& run, int32_t function );
 

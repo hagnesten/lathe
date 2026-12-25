@@ -12,6 +12,7 @@
 #define PROCESSOR_SPACE_LANE 0u
 #define PROCESSOR_SCRATCH_WORDS 64
 #define PROCESSOR_QUERY_WORDS 16
+#define PROCESSOR_WORDS_BEYOND 8
 
 namespace shade {
 
@@ -174,6 +175,7 @@ namespace shade {
 		int32_t group [ 3 ] = { 1, 1, 1 };
 		bool upper_left = false;
 		bool depth_replacing = false;
+		bool writes = false;
 
 	};
 

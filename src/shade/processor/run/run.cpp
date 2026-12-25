@@ -333,7 +333,7 @@ bool shade::processor_invoke ( processor_run& run, processor_stage_values* lanes
 
 		while ( straight && !run.failed ) {
 
-			straight = processor_run_quick ( run, group, members );
+			straight = !run.bound->plain && processor_run_quick ( run, group, members );
 			run.steps++;
 
 			for ( int32_t m = 0; m < members; m++ )

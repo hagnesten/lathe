@@ -2,6 +2,7 @@
 #include "gpu/reference/commands/commands.h"
 #include "gpu/blocks/blocks.h"
 #include "gpu/formats/formats.h"
+#include "os/threading/thread_storage/thread_storage.h"
 #include "stock/memory/allocator/allocator.h"
 
 void gpu::reference_adapter_fill ( adapter& into ) {
@@ -101,8 +102,23 @@ void gpu::reference_close ( void* native ) {
 
 	}
 
+	device->rows.stop ( );
 	stock::destruct ( device );
 	stock::release ( device );
+
+}
+
+jobs::pool* gpu::reference_rows ( reference_device& device ) {
+
+	if ( device.rows.running ( ) )
+		return &device.rows;
+
+	if ( device.plain || !device.rows.start ( REFERENCE_ROWS_AT_ONCE ) )
+		return nullptr;
+
+	os::thread_block_now ( ).worker = device.rows.workers [ 0 ].before;
+
+	return &device.rows;
 
 }
 

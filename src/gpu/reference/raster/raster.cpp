@@ -1,7 +1,9 @@
 #include "gpu/reference/raster/raster.h"
 #include "gpu/reference/rays/rays.h"
+#include "gpu/reference/device/device.h"
 #include "gpu/blocks/blocks.h"
 #include "gpu/formats/formats.h"
+#include "jobs/loops/loops.h"
 #include "shade/processor/run/run.h"
 #include "shade/spirv/words/words.h"
 #include "stock/math/scalar/scalar.h"
@@ -292,6 +294,7 @@ void gpu::reference_bindings_fill ( reference_drawing& state, shade::processor_b
 
 	into.draw_data = state.draw_data_size > 0 ? state.draw_data : nullptr;
 	into.draw_data_size = state.draw_data_size;
+	into.plain = state.list->device->plain;
 
 }
 
@@ -630,12 +633,171 @@ void gpu::reference_pixel_store ( reference_raster& raster, int32_t x, int32_t y
 
 }
 
+int64_t gpu::reference_edge ( const reference_spread& spread, int32_t e, int64_t px, int64_t py ) {
+
+	const reference_corner& from = spread.corners [ ( e + 1 ) % 3 ];
+	const reference_corner& to = spread.corners [ ( e + 2 ) % 3 ];
+
+	return ( to.x - from.x ) * ( py - from.y ) - ( to.y - from.y ) * ( px - from.x );
+
+}
+
+bool gpu::reference_quads ( reference_raster& raster, const reference_spread& spread, shade::processor_run& run, int32_t qy ) {
+
+	const reference_corner* corners = spread.corners;
+	int32_t samples = raster.state->pipeline->desc.samples;
+	const uint8_t ( &places ) [ REFERENCE_SAMPLES_MOST ] [ 2 ] = reference_sample_places [ samples == 1 ? 0 : samples == 2 ? 1 : samples == 4 ? 2 : 3 ];
+
+	for ( int32_t qx = spread.limits [ 0 ] & ~1; qx < spread.limits [ 2 ]; qx += 2 ) {
+
+		uint32_t covered [ 4 ] = { };
+		double weights [ 4 ] [ 3 ] = { };
+		bool any = false;
+
+		for ( int32_t l = 0; l < 4; l++ ) {
+
+			int32_t px = qx + ( l & 1 );
+			int32_t py = qy + ( l >> 1 );
+			int64_t sx = static_cast < int64_t > ( px ) * REFERENCE_SUBPIXEL + REFERENCE_SUBPIXEL / 2;
+			int64_t sy = static_cast < int64_t > ( py ) * REFERENCE_SUBPIXEL + REFERENCE_SUBPIXEL / 2;
+
+			for ( int32_t e = 0; e < 3; e++ )
+				weights [ l ] [ e ] = static_cast < double > ( reference_edge ( spread, e, sx, sy ) ) / static_cast < double > ( spread.area );
+
+			if ( px < spread.limits [ 0 ] || px >= spread.limits [ 2 ] || py < spread.limits [ 1 ] || py >= spread.limits [ 3 ] )
+				continue;
+
+			for ( int32_t s = 0; s < samples; s++ ) {
+
+				bool inside = true;
+
+				for ( int32_t e = 0; e < 3; e++ ) {
+
+					int64_t value = reference_edge ( spread, e, sx + ( places [ s ] [ 0 ] - 8 ) * REFERENCE_SUBPIXEL / 16, sy + ( places [ s ] [ 1 ] - 8 ) * REFERENCE_SUBPIXEL / 16 );
+
+					inside = inside && ( value > 0 || ( value == 0 && spread.top_left [ e ] ) );
+
+				}
+
+				covered [ l ] |= inside ? 1u << s : 0u;
+
+			}
+
+			any = any || covered [ l ] != 0;
+
+		}
+
+		if ( !any )
+			continue;
+
+		shade::processor_stage_values lanes [ 4 ];
+		double depths [ 4 ] = { };
+
+		for ( int32_t l = 0; l < 4; l++ ) {
+
+			double denominator = 0.0;
+
+			for ( int32_t e = 0; e < 3; e++ ) {
+
+				denominator += weights [ l ] [ e ] * corners [ e ].inverse_w;
+				depths [ l ] += weights [ l ] [ e ] * corners [ e ].depth;
+
+			}
+
+			lanes [ l ].position [ 0 ] = static_cast < float > ( qx + ( l & 1 ) ) + 0.5f;
+			lanes [ l ].position [ 1 ] = static_cast < float > ( qy + ( l >> 1 ) ) + 0.5f;
+			lanes [ l ].position [ 2 ] = static_cast < float > ( depths [ l ] );
+			lanes [ l ].position [ 3 ] = static_cast < float > ( denominator );
+			lanes [ l ].front_facing = spread.front;
+			lanes [ l ].helper = covered [ l ] == 0;
+
+			for ( int32_t k = 0; k < raster.input_count; k++ ) {
+
+				int32_t location = raster.inputs [ k ];
+
+				for ( int32_t ch = 0; ch < 4; ch++ ) {
+
+					if ( raster.flat [ location ] ) {
+
+						lanes [ l ].locations [ location ] [ ch ] = spread.provoking->words [ location ] [ ch ];
+
+						continue;
+
+					}
+
+					double sum = 0.0;
+
+					for ( int32_t e = 0; e < 3; e++ )
+						sum += weights [ l ] [ e ] * corners [ e ].inverse_w * stock::float_from_bits ( corners [ e ].source->words [ location ] [ ch ] );
+
+					lanes [ l ].locations [ location ] [ ch ] = stock::float_bits ( static_cast < float > ( denominator != 0.0 ? sum / denominator : 0.0 ) );
+
+				}
+
+			}
+
+		}
+
+		if ( raster.has_pixel && !shade::processor_invoke ( run, lanes, 4 ) )
+			return false;
+
+		for ( int32_t l = 0; l < 4; l++ )
+			for ( int32_t s = 0; s < samples; s++ )
+				if ( ( covered [ l ] & 1u << s ) != 0 && !lanes [ l ].killed )
+					reference_pixel_store ( raster, qx + ( l & 1 ), qy + ( l >> 1 ), s, lanes [ l ], depths [ l ] + ( ( places [ s ] [ 0 ] - 8 ) * spread.depth_across + ( places [ s ] [ 1 ] - 8 ) * spread.depth_down ) * REFERENCE_SUBPIXEL / 16 );
+
+	}
+
+	return true;
+
+}
+
+bool gpu::reference_split ( reference_raster& raster, const reference_spread& spread ) {
+
+	int32_t top = spread.limits [ 1 ] & ~1;
+	int32_t rows = ( spread.limits [ 3 ] - top + 1 ) / 2;
+	int32_t quads = ( spread.limits [ 2 ] - spread.limits [ 0 ] ) / 2 * rows;
+
+	if ( !raster.has_pixel || rows < REFERENCE_ROWS_AT_ONCE || quads < REFERENCE_SPLIT_LEAST || raster.pixel_run.module->writes )
+		return false;
+
+	jobs::pool* pool = reference_rows ( *raster.state->list->device );
+
+	if ( !pool )
+		return false;
+
+	if ( raster.beside.empty ( ) ) {
+
+		raster.beside.resize ( REFERENCE_ROWS_AT_ONCE );
+
+		for ( shade::processor_run& run : raster.beside )
+			if ( !shade::processor_prepare ( run, *raster.pixel_run.module, raster.bound ) )
+				raster.failed = true;
+
+	}
+
+	jobs::parallel_for ( *pool, REFERENCE_ROWS_AT_ONCE, 1, [ & ] ( const jobs::piece& part ) {
+
+		shade::processor_run& run = raster.beside [ static_cast < int32_t > ( part.index ) ];
+
+		for ( int32_t row = static_cast < int32_t > ( part.index ); row < rows && !run.failed; row += REFERENCE_ROWS_AT_ONCE )
+			reference_quads ( raster, spread, run, top + row * 2 );
+
+	} );
+
+	for ( const shade::processor_run& run : raster.beside )
+		raster.failed = raster.failed || run.failed;
+
+	return true;
+
+}
+
 void gpu::reference_triangle ( reference_raster& raster, const reference_vertex& a, const reference_vertex& b, const reference_vertex& c, const reference_vertex& provoking, bool front ) {
 
-	reference_drawing& state = *raster.state;
-	const float* view = state.viewport;
+	const float* view = raster.state->viewport;
 	const reference_vertex* sources [ 3 ] = { &a, &b, &c };
-	reference_corner corners [ 3 ];
+	reference_spread spread;
+	reference_corner* corners = spread.corners;
 
 	for ( int32_t i = 0; i < 3; i++ ) {
 
@@ -675,11 +837,14 @@ void gpu::reference_triangle ( reference_raster& raster, const reference_vertex&
 	int64_t most_x = stock::max ( corners [ 0 ].x, stock::max ( corners [ 1 ].x, corners [ 2 ].x ) );
 	int64_t least_y = stock::min ( corners [ 0 ].y, stock::min ( corners [ 1 ].y, corners [ 2 ].y ) );
 	int64_t most_y = stock::max ( corners [ 0 ].y, stock::max ( corners [ 1 ].y, corners [ 2 ].y ) );
-	int32_t x0 = static_cast < int32_t > ( stock::max < int64_t > ( raster.limits [ 0 ], least_x / REFERENCE_SUBPIXEL - 1 ) );
-	int32_t x1 = static_cast < int32_t > ( stock::min < int64_t > ( raster.limits [ 2 ], most_x / REFERENCE_SUBPIXEL + 2 ) );
-	int32_t y0 = static_cast < int32_t > ( stock::max < int64_t > ( raster.limits [ 1 ], least_y / REFERENCE_SUBPIXEL - 1 ) );
-	int32_t y1 = static_cast < int32_t > ( stock::min < int64_t > ( raster.limits [ 3 ], most_y / REFERENCE_SUBPIXEL + 2 ) );
-	bool top_left [ 3 ] = { };
+
+	spread.provoking = &provoking;
+	spread.front = front;
+	spread.area = area;
+	spread.limits [ 0 ] = static_cast < int32_t > ( stock::max < int64_t > ( raster.limits [ 0 ], least_x / REFERENCE_SUBPIXEL - 1 ) );
+	spread.limits [ 1 ] = static_cast < int32_t > ( stock::max < int64_t > ( raster.limits [ 1 ], least_y / REFERENCE_SUBPIXEL - 1 ) );
+	spread.limits [ 2 ] = static_cast < int32_t > ( stock::min < int64_t > ( raster.limits [ 2 ], most_x / REFERENCE_SUBPIXEL + 2 ) );
+	spread.limits [ 3 ] = static_cast < int32_t > ( stock::min < int64_t > ( raster.limits [ 3 ], most_y / REFERENCE_SUBPIXEL + 2 ) );
 
 	for ( int32_t e = 0; e < 3; e++ ) {
 
@@ -688,142 +853,17 @@ void gpu::reference_triangle ( reference_raster& raster, const reference_vertex&
 		int64_t dx = to.x - from.x;
 		int64_t dy = to.y - from.y;
 
-		top_left [ e ] = ( dy == 0 && dx > 0 ) || dy < 0;
+		spread.top_left [ e ] = ( dy == 0 && dx > 0 ) || dy < 0;
+		spread.depth_across -= static_cast < double > ( dy ) / static_cast < double > ( area ) * corners [ e ].depth;
+		spread.depth_down += static_cast < double > ( dx ) / static_cast < double > ( area ) * corners [ e ].depth;
 
 	}
 
-	int32_t samples = state.pipeline->desc.samples;
-	const uint8_t ( &places ) [ REFERENCE_SAMPLES_MOST ] [ 2 ] = reference_sample_places [ samples == 1 ? 0 : samples == 2 ? 1 : samples == 4 ? 2 : 3 ];
-	double depth_across = 0.0;
-	double depth_down = 0.0;
+	if ( reference_split ( raster, spread ) )
+		return;
 
-	for ( int32_t e = 0; e < 3; e++ ) {
-
-		const reference_corner& from = corners [ ( e + 1 ) % 3 ];
-		const reference_corner& to = corners [ ( e + 2 ) % 3 ];
-
-		depth_across -= static_cast < double > ( to.y - from.y ) / static_cast < double > ( area ) * corners [ e ].depth;
-		depth_down += static_cast < double > ( to.x - from.x ) / static_cast < double > ( area ) * corners [ e ].depth;
-
-	}
-
-	auto edge = [ & ] ( int32_t e, int64_t px, int64_t py ) {
-
-		const reference_corner& from = corners [ ( e + 1 ) % 3 ];
-		const reference_corner& to = corners [ ( e + 2 ) % 3 ];
-
-		return ( to.x - from.x ) * ( py - from.y ) - ( to.y - from.y ) * ( px - from.x );
-
-	};
-
-	for ( int32_t qy = y0 & ~1; qy < y1; qy += 2 ) {
-
-		for ( int32_t qx = x0 & ~1; qx < x1; qx += 2 ) {
-
-			uint32_t covered [ 4 ] = { };
-			double weights [ 4 ] [ 3 ] = { };
-			bool any = false;
-
-			for ( int32_t l = 0; l < 4; l++ ) {
-
-				int32_t px = qx + ( l & 1 );
-				int32_t py = qy + ( l >> 1 );
-				int64_t sx = static_cast < int64_t > ( px ) * REFERENCE_SUBPIXEL + REFERENCE_SUBPIXEL / 2;
-				int64_t sy = static_cast < int64_t > ( py ) * REFERENCE_SUBPIXEL + REFERENCE_SUBPIXEL / 2;
-
-				for ( int32_t e = 0; e < 3; e++ )
-					weights [ l ] [ e ] = static_cast < double > ( edge ( e, sx, sy ) ) / static_cast < double > ( area );
-
-				if ( px < x0 || px >= x1 || py < y0 || py >= y1 )
-					continue;
-
-				for ( int32_t s = 0; s < samples; s++ ) {
-
-					bool inside = true;
-
-					for ( int32_t e = 0; e < 3; e++ ) {
-
-						int64_t value = edge ( e, sx + ( places [ s ] [ 0 ] - 8 ) * REFERENCE_SUBPIXEL / 16, sy + ( places [ s ] [ 1 ] - 8 ) * REFERENCE_SUBPIXEL / 16 );
-
-						inside = inside && ( value > 0 || ( value == 0 && top_left [ e ] ) );
-
-					}
-
-					covered [ l ] |= inside ? 1u << s : 0u;
-
-				}
-
-				any = any || covered [ l ] != 0;
-
-			}
-
-			if ( !any )
-				continue;
-
-			shade::processor_stage_values lanes [ 4 ];
-			double depths [ 4 ] = { };
-
-			for ( int32_t l = 0; l < 4; l++ ) {
-
-				double denominator = 0.0;
-
-				for ( int32_t e = 0; e < 3; e++ ) {
-
-					denominator += weights [ l ] [ e ] * corners [ e ].inverse_w;
-					depths [ l ] += weights [ l ] [ e ] * corners [ e ].depth;
-
-				}
-
-				lanes [ l ].position [ 0 ] = static_cast < float > ( qx + ( l & 1 ) ) + 0.5f;
-				lanes [ l ].position [ 1 ] = static_cast < float > ( qy + ( l >> 1 ) ) + 0.5f;
-				lanes [ l ].position [ 2 ] = static_cast < float > ( depths [ l ] );
-				lanes [ l ].position [ 3 ] = static_cast < float > ( denominator );
-				lanes [ l ].front_facing = front;
-				lanes [ l ].helper = covered [ l ] == 0;
-
-				for ( int32_t k = 0; k < raster.input_count; k++ ) {
-
-					int32_t location = raster.inputs [ k ];
-
-					for ( int32_t ch = 0; ch < 4; ch++ ) {
-
-						if ( raster.flat [ location ] ) {
-
-							lanes [ l ].locations [ location ] [ ch ] = provoking.words [ location ] [ ch ];
-
-							continue;
-
-						}
-
-						double sum = 0.0;
-
-						for ( int32_t e = 0; e < 3; e++ )
-							sum += weights [ l ] [ e ] * corners [ e ].inverse_w * stock::float_from_bits ( corners [ e ].source->words [ location ] [ ch ] );
-
-						lanes [ l ].locations [ location ] [ ch ] = stock::float_bits ( static_cast < float > ( denominator != 0.0 ? sum / denominator : 0.0 ) );
-
-					}
-
-				}
-
-			}
-
-			if ( raster.has_pixel && !shade::processor_invoke ( raster.pixel_run, lanes, 4 ) ) {
-
-				raster.failed = true;
-
-				return;
-
-			}
-
-			for ( int32_t l = 0; l < 4; l++ )
-				for ( int32_t s = 0; s < samples; s++ )
-					if ( ( covered [ l ] & 1u << s ) != 0 && !lanes [ l ].killed )
-						reference_pixel_store ( raster, qx + ( l & 1 ), qy + ( l >> 1 ), s, lanes [ l ], depths [ l ] + ( ( places [ s ] [ 0 ] - 8 ) * depth_across + ( places [ s ] [ 1 ] - 8 ) * depth_down ) * REFERENCE_SUBPIXEL / 16 );
-
-		}
-
-	}
+	for ( int32_t qy = spread.limits [ 1 ] & ~1; qy < spread.limits [ 3 ] && !raster.failed; qy += 2 )
+		raster.failed = !reference_quads ( raster, spread, raster.pixel_run, qy );
 
 }
 

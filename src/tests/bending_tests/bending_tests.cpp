@@ -242,17 +242,19 @@ void tests::bending_stays_steady_in_mirrors ( check& report ) {
 
 	materials_case one;
 	stock::list < uint8_t > pixels [ 4 ];
+	stock::list < uint8_t > all;
 	gpu::device on = reference_device_open ( report );
 
 	if ( gpu::device_valid ( on ) && traced_begin ( report, one ) && report.expect ( bending_files ( one ), "the arms are written" ) ) {
 
-		bool drawn = true;
 		double worst = 0.0;
 
 		bending_thing ( one, "arm.glb", "Bend", 1.0f );
 
-		for ( int32_t i = 0; i < 4; i++ )
-			drawn = drawn && materials_draw ( report, on, one, pixels [ i ], BENDING_TEST_STEADY + i );
+		bool drawn = materials_draw ( report, on, one, all, BENDING_TEST_STEADY + 3, 4 );
+
+		for ( int32_t i = 0; drawn && i < 4; i++ )
+			pixels [ i ].add ( all.data ( ) + all.count ( ) / 4 * i, all.count ( ) / 4 );
 
 		for ( int32_t i = 1; drawn && i < 4; i++ )
 			worst = stock::max ( worst, bending_worst ( pixels [ i ], pixels [ i - 1 ] ) );
