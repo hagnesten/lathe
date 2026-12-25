@@ -4076,6 +4076,15 @@
     <ClCompile Include="src\stock\characters\casing\casing.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\collating\groups\groups.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\collating\ordering\ordering.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\collating\weights\weights.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\stock\characters\composing\composing.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
@@ -4521,6 +4530,9 @@
       <lathe_part>src/tests/coarse_tests/coarse_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\collada_tests\collada_tests.cpp">
+      <lathe_part>src/tests/coarse_tests/coarse_tests.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\tests\collating_tests\collating_tests.cpp">
       <lathe_part>src/tests/coarse_tests/coarse_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\compile_back_tests\compile_back_tests.cpp">
@@ -8659,6 +8671,9 @@
     <ClInclude Include="src\stock\calendar\dates\dates.h" />
     <ClInclude Include="src\stock\characters\cases\cases.h" />
     <ClInclude Include="src\stock\characters\casing\casing.h" />
+    <ClInclude Include="src\stock\characters\collating\groups\groups.h" />
+    <ClInclude Include="src\stock\characters\collating\ordering\ordering.h" />
+    <ClInclude Include="src\stock\characters\collating\weights\weights.h" />
     <ClInclude Include="src\stock\characters\composing\composing.h" />
     <ClInclude Include="src\stock\characters\joining\joining.h" />
     <ClInclude Include="src\stock\characters\kinds\kinds.h" />
@@ -8821,6 +8836,7 @@
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\coded_tests\coded_tests.h" />
     <ClInclude Include="src\tests\collada_tests\collada_tests.h" />
+    <ClInclude Include="src\tests\collating_tests\collating_tests.h" />
     <ClInclude Include="src\tests\compile_back_tests\compile_back_tests.h" />
     <ClInclude Include="src\tests\compile_command_tests\compile_command_tests.h" />
     <ClInclude Include="src\tests\compile_front_tests\compile_front_tests.h" />

@@ -1409,6 +1409,9 @@ SOURCES = \
 	src/stock/calendar/dates/dates.cpp \
 	src/stock/characters/cases/cases.cpp \
 	src/stock/characters/casing/casing.cpp \
+	src/stock/characters/collating/groups/groups.cpp \
+	src/stock/characters/collating/ordering/ordering.cpp \
+	src/stock/characters/collating/weights/weights.cpp \
 	src/stock/characters/composing/composing.cpp \
 	src/stock/characters/joining/joining.cpp \
 	src/stock/characters/kinds/kinds.cpp \
@@ -1558,6 +1561,7 @@ SOURCES = \
 	src/tests/codec_tests/codec_tests.cpp \
 	src/tests/coded_tests/coded_tests.cpp \
 	src/tests/collada_tests/collada_tests.cpp \
+	src/tests/collating_tests/collating_tests.cpp \
 	src/tests/compile_back_tests/compile_back_tests.cpp \
 	src/tests/compile_command_tests/compile_command_tests.cpp \
 	src/tests/compile_front_tests/compile_front_tests.cpp \
@@ -3900,6 +3904,9 @@ HEADERS = \
 	src/stock/calendar/dates/dates.h \
 	src/stock/characters/cases/cases.h \
 	src/stock/characters/casing/casing.h \
+	src/stock/characters/collating/groups/groups.h \
+	src/stock/characters/collating/ordering/ordering.h \
+	src/stock/characters/collating/weights/weights.h \
 	src/stock/characters/composing/composing.h \
 	src/stock/characters/joining/joining.h \
 	src/stock/characters/kinds/kinds.h \
@@ -4062,6 +4069,7 @@ HEADERS = \
 	src/tests/codec_tests/codec_tests.h \
 	src/tests/coded_tests/coded_tests.h \
 	src/tests/collada_tests/collada_tests.h \
+	src/tests/collating_tests/collating_tests.h \
 	src/tests/compile_back_tests/compile_back_tests.h \
 	src/tests/compile_command_tests/compile_command_tests.h \
 	src/tests/compile_front_tests/compile_front_tests.h \

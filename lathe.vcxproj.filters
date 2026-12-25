@@ -4642,6 +4642,18 @@
     <Filter Include="src\stock\characters\casing">
       <UniqueIdentifier>{B488BA29-1D4F-90C5-DC42-2D46B8212130}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\characters\collating">
+      <UniqueIdentifier>{192FC82B-9E2E-DE68-2CEF-A9EB27904731}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\characters\collating\groups">
+      <UniqueIdentifier>{BBCC0C76-8C91-7E80-01ED-7D8A04CA1329}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\characters\collating\ordering">
+      <UniqueIdentifier>{36052E0E-C5FF-D458-D81F-CF6F0ACDD907}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\characters\collating\weights">
+      <UniqueIdentifier>{90AD11EA-B43F-3974-FA21-BB5EB5CBD54B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\characters\composing">
       <UniqueIdentifier>{CCEC9F05-7035-027F-AA50-DE79DA0AD906}</UniqueIdentifier>
     </Filter>
@@ -5163,6 +5175,9 @@
     </Filter>
     <Filter Include="src\tests\collada_tests">
       <UniqueIdentifier>{B0375D01-2498-4B5D-1916-A962EE085BE0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\collating_tests">
+      <UniqueIdentifier>{1E0F5CDA-55AC-11F2-651E-4B905DF1237B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\compile_back_tests">
       <UniqueIdentifier>{4F57F1B9-809F-3F8C-13AE-351553F8323F}</UniqueIdentifier>
@@ -12012,6 +12027,15 @@
     <ClCompile Include="src\stock\characters\casing\casing.cpp">
       <Filter>src\stock\characters\casing</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\collating\groups\groups.cpp">
+      <Filter>src\stock\characters\collating\groups</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\collating\ordering\ordering.cpp">
+      <Filter>src\stock\characters\collating\ordering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\collating\weights\weights.cpp">
+      <Filter>src\stock\characters\collating\weights</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\characters\composing\composing.cpp">
       <Filter>src\stock\characters\composing</Filter>
     </ClCompile>
@@ -12458,6 +12482,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\collada_tests\collada_tests.cpp">
       <Filter>src\tests\collada_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\collating_tests\collating_tests.cpp">
+      <Filter>src\tests\collating_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\compile_back_tests\compile_back_tests.cpp">
       <Filter>src\tests\compile_back_tests</Filter>
@@ -19439,6 +19466,15 @@
     <ClInclude Include="src\stock\characters\casing\casing.h">
       <Filter>src\stock\characters\casing</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\characters\collating\groups\groups.h">
+      <Filter>src\stock\characters\collating\groups</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\collating\ordering\ordering.h">
+      <Filter>src\stock\characters\collating\ordering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\collating\weights\weights.h">
+      <Filter>src\stock\characters\collating\weights</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\characters\composing\composing.h">
       <Filter>src\stock\characters\composing</Filter>
     </ClInclude>
@@ -19924,6 +19960,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\collada_tests\collada_tests.h">
       <Filter>src\tests\collada_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\collating_tests\collating_tests.h">
+      <Filter>src\tests\collating_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\compile_back_tests\compile_back_tests.h">
       <Filter>src\tests\compile_back_tests</Filter>
