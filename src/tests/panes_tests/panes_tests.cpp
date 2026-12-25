@@ -332,6 +332,29 @@ void tests::log_view_filters_and_reads ( check& report ) {
 	workshop::shell_act ( made, "play_log_clear" );
 	report.expect ( made.play.telling.lines.empty ( ), "clearing empties it" );
 
+	one.serial = ++made.play.telling.serial;
+	one.words = stock::text ( "C:/game/module/rules.cpp(8,17): an index outside its array" );
+	made.play.telling.lines.push ( one );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+
+	gui::node row;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "rules.cpp(8,17): an index outside its array" ), "a place without its folder", row ) )
+		return;
+
+	gui::pointer_state pointer;
+
+	report.expect ( row.tip == one.words, "the tip keeps the whole path" );
+	pointer.x = row.x + 20.0f;
+	pointer.y = row.y + row.height * 0.5f;
+	pointer.inside = true;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
+	pointer.down = true;
+	pointer.twice = true;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
+	report.expect ( made.log.back ( ).starts ( "code_edit" ) && made.log.back ( ).find ( "rules.cpp" ) > 0 && made.log.back ( ).find ( "line=8" ) > 0, made.log.back ( ).get ( ) );
+
 }
 
 void tests::output_view_writes_builds_and_opens_lines ( check& report ) {

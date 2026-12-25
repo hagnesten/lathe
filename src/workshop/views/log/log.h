@@ -21,7 +21,7 @@ namespace workshop {
 
 	void views_log_toggle ( shell& made, int32_t level, int32_t count, bool narrow );
 
-	void views_log_row ( shell& made, const play::telling_line& one, bool narrow );
+	void views_log_row ( shell& made, const play::telling_line& one, bool narrow, stock::text& opening );
 
 	gui::glyph views_log_glyph ( lathe::report_level level );
 

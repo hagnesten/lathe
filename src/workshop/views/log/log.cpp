@@ -6,8 +6,10 @@
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/scroller/scroller.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "workshop/logbook/logbook.h"
+#include "workshop/views/output/output.h"
 
 void workshop::views_log ( shell& made ) {
 
@@ -19,6 +21,7 @@ void workshop::views_log ( shell& made ) {
 	stock::list < stock::text > sides;
 	stock::list < int32_t > shown;
 	stock::text filter;
+	stock::text opening;
 
 	gui::grow ( ui, box, 1.0f );
 	logbook_sides ( &made.network, sides );
@@ -57,7 +60,7 @@ void workshop::views_log ( shell& made ) {
 	int32_t first = gui::scroller_rows_begin ( ui, list, shown.count ( ), height, last );
 
 	for ( int32_t i = first; i < last; i++ )
-		views_log_row ( made, lines [ shown [ i ] ], narrow );
+		views_log_row ( made, lines [ shown [ i ] ], narrow, opening );
 
 	gui::scroller_rows_end ( ui, shown.count ( ), height, last );
 
@@ -68,6 +71,9 @@ void workshop::views_log ( shell& made ) {
 
 	gui::end ( ui );
 	gui::end ( ui );
+
+	if ( !opening.empty ( ) )
+		shell_act ( made, opening.get ( ) );
 
 }
 
@@ -150,7 +156,7 @@ void workshop::views_log_toggle ( shell& made, int32_t level, int32_t count, boo
 
 }
 
-void workshop::views_log_row ( shell& made, const play::telling_line& one, bool narrow ) {
+void workshop::views_log_row ( shell& made, const play::telling_line& one, bool narrow, stock::text& opening ) {
 
 	gui::context& ui = made.ui;
 	stock::writer key;
@@ -181,15 +187,24 @@ void workshop::views_log_row ( shell& made, const play::telling_line& one, bool 
 
 	}
 
-	int32_t said = gui::label ( ui, one.words.get ( ), gui::tone::TEXT );
+	stock::text file;
+	int32_t number = 0;
+	bool placed = views_output_place ( one.words, file, number );
+	int32_t folder = placed ? file.size ( ) - stock::path_name ( file ).size ( ) : 0;
+	int32_t said = gui::label ( ui, one.words.part ( folder, one.words.size ( ) - folder ).get ( ), gui::tone::TEXT );
 
 	gui::grow ( ui, said, 1.0f );
 	ui.nodes [ said ].cut_end = true;
 	ui.nodes [ said ].tip = narrow ? whole.take ( ) : one.words;
 	gui::end ( ui );
 
-	if ( hovered && ui.pointer.down && !ui.was_down )
-		made.logbook.picked = one.serial;
+	if ( !hovered || !ui.pointer.down || ui.was_down )
+		return;
+
+	made.logbook.picked = one.serial;
+
+	if ( placed && ui.pointer.twice )
+		opening = action_line ( "code_edit" ).text ( "file", file ).number ( "line", number ).take ( );
 
 }
 
