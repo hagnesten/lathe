@@ -78,7 +78,7 @@ steps 8 12
 | `clip`, `look` | 0 | what a script chose, over those two |
 | `time`, `speed`, `playing` | 0, 1, on | seconds into the clip, how fast they pass, and whether they do |
 
-A script calls `play ( "hit" )` to start a clip over, `keep ( "walk" )` to start it only if another is playing, `wear ( "armor" )` to change the look, and `is ( "hit" )` to ask. Each step's event arrives as a `cels_event_2d` with `who`, the `clip` and `key` (compare with `event_key ( "foot" )`) and the `time` in the clip; when a `once` clip is over one comes with `ended` on. A long tick sends every event it passed, up to 64.
+A script calls `play ( "hit" )` to start a clip over, `keep ( "walk" )` to start it only if another is playing, `wear ( "armor" )` to change the look, and `is ( "hit" )` to ask. With seconds behind the name, `play ( "hit", 0.15f )` or `keep ( "walk", 0.2f )`, one clip fades into the other: the old one plays on below while the new one appears over it, then goes, and what both cover never turns see-through. The clip that leaves sends no events, and a clip started during a fade fades from the newer of the two. Skinned and stretched sprites change at once. Each step's event arrives as a `cels_event_2d` with `who`, the `clip` and `key` (compare with `event_key ( "foot" )`) and the `time` in the clip; when a `once` clip is over one comes with `ended` on. A long tick sends every event it passed, up to 64.
 
 `lathe_animate` moves the clip on with the tick and sets the sprite's `frame`, `columns`, `rows`, and its `picture`, `normals`, `size` and `pivot` where the file says them. A `flat_3d` shows only sheets split evenly.
 
