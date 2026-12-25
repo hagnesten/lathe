@@ -943,6 +943,7 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Project | Name, scene, code folder, controls (action file), mixer, shared cache ([importing.md](importing.md#the-cache)), window width and height, full screen or a window to start in, players, compiler | `project_set field=width value=1920`, `project_set field=screen value=window` |
 | Project | Pictures: how carefully they are [packed](materials.md#packed-pictures) | `project_set field=pictures value=best` |
 | Project | File checks ([importing.md](importing.md#checks)) | `project_set field=check_missing value=stop` |
+| Project | Memory budgets for each kind of memory ([profiler.md](profiler.md#memory-budgets)) | `project_set field=memory.sound value=64` |
 | Project | Vault for large files ([importing.md](importing.md#large-files-outside-version-control)) | `project_set field=vault value=../vault` |
 | Project | Tick rate, catch-up and speed of play ([simulation.md](simulation.md)) | `project_set field=tick_rate value=128` |
 

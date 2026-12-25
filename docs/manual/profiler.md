@@ -60,6 +60,16 @@ Every pass is timed on the graphics card under its name: each `pass_begin` to `p
 
 Every memory tag is read at the end of each frame, its bytes and its blocks, the profiler's own lanes under `profiler`. The timeline shows the picked frame's tags as a strip, the largest first, and the frame chart draws the total of each frame as a line. The loading lane shows the `load` markers of every thread. The network lane shows the traffic of a server or client that is running, and says so when there is none. The last press lane shows where the time of the newest key or mouse button press in the game went, until the picture that shows it and until the server's answer ([where a press goes](networking.md#where-a-press-goes)).
 
+### Memory budgets
+
+Each memory tag can have a budget in megabytes, set under Memory budgets in the project's settings, where every row also says how much the tag holds now, or with an action:
+
+```
+project_set field=memory.sound value=64
+```
+
+The project file keeps it as `memory sound 64`, and 0 takes the budget away. While the game plays in the editor, a tag that goes over its budget is reported once in the Log as a warning, with what it holds and what it may hold. It is reported again only after it has fallen below 95% of the budget and gone over once more. The timeline's memory strip shows a tag that is over its budget in red. The tags count the whole program, so what the editor itself holds under a tag is part of the number.
+
 ### Memory left behind
 
 `--leaks` after any command, or after a shipped game's program, reports the memory still held when it ends, by tag, on the error stream:

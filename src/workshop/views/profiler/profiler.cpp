@@ -953,6 +953,7 @@ void workshop::views_profiler_memory ( const shell& made, const tools::profile_f
 	bool taken [ FRAMES_TAGS ] = { };
 	const float ink [ 4 ] = { 0.07f, 0.08f, 0.1f, 1.0f };
 	const float shades [ 4 ] [ 4 ] = { { 0.95f, 0.78f, 0.36f, 1.0f }, { 0.86f, 0.70f, 0.32f, 1.0f }, { 0.78f, 0.64f, 0.30f, 1.0f }, { 0.70f, 0.58f, 0.28f, 1.0f } };
+	const float full [ 4 ] = { 0.94f, 0.45f, 0.42f, 1.0f };
 
 	if ( total <= 0 )
 		return;
@@ -975,7 +976,11 @@ void workshop::views_profiler_memory ( const shell& made, const tools::profile_f
 		if ( part < 1.0f )
 			continue;
 
-		graphics::canvas_rectangle ( paint, stock::round ( left ), top, stock::max ( 1.0f, stock::round ( part ) - 1.0f ), PROFILER_ROW - 1.0f, shades [ round % 4 ] );
+		const project* game = made.at ? made.at->game : nullptr;
+		int32_t kind = game && best < capture.tag_names.count ( ) ? tools::budgets_tag ( capture.tag_names [ best ] ) : -1;
+		bool over = kind >= 0 && tools::budgets_over ( game->budgets, kind, frame.memory [ best ] );
+
+		graphics::canvas_rectangle ( paint, stock::round ( left ), top, stock::max ( 1.0f, stock::round ( part ) - 1.0f ), PROFILER_ROW - 1.0f, over ? full : shades [ round % 4 ] );
 
 		stock::writer said;
 

@@ -4340,6 +4340,9 @@
     <ClCompile Include="src\tests\budget_tests\budget_tests.cpp">
       <lathe_part>src/tests/block_order_tests/block_order_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\budgets_tests\budgets_tests.cpp">
+      <lathe_part>src/tests/block_order_tests/block_order_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\build_tests\build_tests.cpp">
       <lathe_part>src/tests/block_order_tests/block_order_tests.cpp</lathe_part>
     </ClCompile>
@@ -6101,35 +6104,38 @@
     <ClCompile Include="src\tests\zstd_tests\zstd_tests.cpp">
       <lathe_part>src/tests/webp_tools/webp_tools.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tools\profiler\budgets\budgets.cpp">
+      <lathe_part>src/tools/profiler/budgets/budgets.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tools\profiler\frames\frames.cpp">
-      <lathe_part>src/tools/profiler/frames/frames.cpp</lathe_part>
+      <lathe_part>src/tools/profiler/budgets/budgets.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tools\profiler\marks\marks.cpp">
-      <lathe_part>src/tools/profiler/frames/frames.cpp</lathe_part>
+      <lathe_part>src/tools/profiler/budgets/budgets.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tools\profiler\saving\saving.cpp">
-      <lathe_part>src/tools/profiler/frames/frames.cpp</lathe_part>
+      <lathe_part>src/tools/profiler/budgets/budgets.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tools\profiler\summary\summary.cpp">
-      <lathe_part>src/tools/profiler/frames/frames.cpp</lathe_part>
+      <lathe_part>src/tools/profiler/budgets/budgets.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\video\coins\coins.cpp">
-      <lathe_part>src/tools/profiler/frames/frames.cpp</lathe_part>
+      <lathe_part>src/tools/profiler/budgets/budgets.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\video\motion\motion.cpp">
-      <lathe_part>src/tools/profiler/frames/frames.cpp</lathe_part>
+      <lathe_part>src/tools/profiler/budgets/budgets.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\video\planes\planes.cpp">
-      <lathe_part>src/tools/profiler/frames/frames.cpp</lathe_part>
+      <lathe_part>src/tools/profiler/budgets/budgets.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\video\tokens\tokens.cpp">
-      <lathe_part>src/tools/profiler/frames/frames.cpp</lathe_part>
+      <lathe_part>src/tools/profiler/budgets/budgets.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\video\vp8_writing\vp8_writing.cpp">
-      <lathe_part>src/tools/profiler/frames/frames.cpp</lathe_part>
+      <lathe_part>src/tools/profiler/budgets/budgets.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\video\waves\waves.cpp">
-      <lathe_part>src/tools/profiler/frames/frames.cpp</lathe_part>
+      <lathe_part>src/tools/profiler/budgets/budgets.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\actions\actions.cpp">
       <lathe_part>src/workshop/actions/actions.cpp</lathe_part>
@@ -8625,6 +8631,7 @@
     <ClInclude Include="src\tests\breach_tests\breach_tests.h" />
     <ClInclude Include="src\tests\breaking_tests\breaking_tests.h" />
     <ClInclude Include="src\tests\budget_tests\budget_tests.h" />
+    <ClInclude Include="src\tests\budgets_tests\budgets_tests.h" />
     <ClInclude Include="src\tests\build_tests\build_tests.h" />
     <ClInclude Include="src\tests\building_tests\building_tests.h" />
     <ClInclude Include="src\tests\bumps_tests\bumps_tests.h" />
@@ -9213,6 +9220,7 @@
     <ClInclude Include="src\tests\xml_tests\xml_tests.h" />
     <ClInclude Include="src\tests\zones_tests\zones_tests.h" />
     <ClInclude Include="src\tests\zstd_tests\zstd_tests.h" />
+    <ClInclude Include="src\tools\profiler\budgets\budgets.h" />
     <ClInclude Include="src\tools\profiler\frames\frames.h" />
     <ClInclude Include="src\tools\profiler\marks\marks.h" />
     <ClInclude Include="src\tools\profiler\saving\saving.h" />

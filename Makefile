@@ -1497,6 +1497,7 @@ SOURCES = \
 	src/tests/breach_tests/breach_tests.cpp \
 	src/tests/breaking_tests/breaking_tests.cpp \
 	src/tests/budget_tests/budget_tests.cpp \
+	src/tests/budgets_tests/budgets_tests.cpp \
 	src/tests/build_tests/build_tests.cpp \
 	src/tests/building_tests/building_tests.cpp \
 	src/tests/bumps_tests/bumps_tests.cpp \
@@ -2084,6 +2085,7 @@ SOURCES = \
 	src/tests/xml_tests/xml_tests.cpp \
 	src/tests/zones_tests/zones_tests.cpp \
 	src/tests/zstd_tests/zstd_tests.cpp \
+	src/tools/profiler/budgets/budgets.cpp \
 	src/tools/profiler/frames/frames.cpp \
 	src/tools/profiler/marks/marks.cpp \
 	src/tools/profiler/saving/saving.cpp \
@@ -3956,6 +3958,7 @@ HEADERS = \
 	src/tests/breach_tests/breach_tests.h \
 	src/tests/breaking_tests/breaking_tests.h \
 	src/tests/budget_tests/budget_tests.h \
+	src/tests/budgets_tests/budgets_tests.h \
 	src/tests/build_tests/build_tests.h \
 	src/tests/building_tests/building_tests.h \
 	src/tests/bumps_tests/bumps_tests.h \
@@ -4544,6 +4547,7 @@ HEADERS = \
 	src/tests/xml_tests/xml_tests.h \
 	src/tests/zones_tests/zones_tests.h \
 	src/tests/zstd_tests/zstd_tests.h \
+	src/tools/profiler/budgets/budgets.h \
 	src/tools/profiler/frames/frames.h \
 	src/tools/profiler/marks/marks.h \
 	src/tools/profiler/saving/saving.h \

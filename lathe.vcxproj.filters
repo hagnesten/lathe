@@ -4972,6 +4972,9 @@
     <Filter Include="src\tests\budget_tests">
       <UniqueIdentifier>{98BE7122-36B8-3B45-67B9-BBA73C967CCB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\budgets_tests">
+      <UniqueIdentifier>{9A6451C2-367B-B1C3-3F5F-642498B2BD73}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\build_tests">
       <UniqueIdentifier>{7439CE1D-47C4-8F34-1A9B-C9013E498335}</UniqueIdentifier>
     </Filter>
@@ -6744,6 +6747,9 @@
     </Filter>
     <Filter Include="src\tools\profiler">
       <UniqueIdentifier>{9928DEFD-08B1-6BE7-6D0D-9DE0DE87A13B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tools\profiler\budgets">
+      <UniqueIdentifier>{79769F4B-5922-DC6B-15B3-916EAA12151A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tools\profiler\frames">
       <UniqueIdentifier>{2787FE06-024D-7D75-B50D-D968A96AADB5}</UniqueIdentifier>
@@ -12132,6 +12138,9 @@
     <ClCompile Include="src\tests\budget_tests\budget_tests.cpp">
       <Filter>src\tests\budget_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\budgets_tests\budgets_tests.cpp">
+      <Filter>src\tests\budgets_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\build_tests\build_tests.cpp">
       <Filter>src\tests\build_tests</Filter>
     </ClCompile>
@@ -13892,6 +13901,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\zstd_tests\zstd_tests.cpp">
       <Filter>src\tests\zstd_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tools\profiler\budgets\budgets.cpp">
+      <Filter>src\tools\profiler\budgets</Filter>
     </ClCompile>
     <ClCompile Include="src\tools\profiler\frames\frames.cpp">
       <Filter>src\tools\profiler\frames</Filter>
@@ -19463,6 +19475,9 @@
     <ClInclude Include="src\tests\budget_tests\budget_tests.h">
       <Filter>src\tests\budget_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\budgets_tests\budgets_tests.h">
+      <Filter>src\tests\budgets_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\build_tests\build_tests.h">
       <Filter>src\tests\build_tests</Filter>
     </ClInclude>
@@ -21226,6 +21241,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\zstd_tests\zstd_tests.h">
       <Filter>src\tests\zstd_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tools\profiler\budgets\budgets.h">
+      <Filter>src\tools\profiler\budgets</Filter>
     </ClInclude>
     <ClInclude Include="src\tools\profiler\frames\frames.h">
       <Filter>src\tools\profiler\frames</Filter>

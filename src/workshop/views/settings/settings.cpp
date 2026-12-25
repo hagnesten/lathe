@@ -6,6 +6,7 @@
 #include "workshop/configuring/configuring.h"
 #include "workshop/editors/editors.h"
 #include "workshop/pacing/pacing.h"
+#include "workshop/profiling/profiling.h"
 #include "workshop/display/display.h"
 #include "workshop/introducing/introducing.h"
 #include "workshop/makers/makers.h"
@@ -514,6 +515,34 @@ void workshop::views_settings_checks ( shell& made, const project& game, stock::
 
 }
 
+void workshop::views_settings_budgets ( shell& made, const project& game, stock::text& wanted ) {
+
+	views_settings_head ( made, "Memory budgets" );
+
+	for ( int32_t t = 0; t < BUDGETS_TAGS; t++ ) {
+
+		stock::memory_tag tag = static_cast < stock::memory_tag > ( t );
+		const char* name = stock::memory_tag_name ( tag );
+		stock::writer key;
+		stock::writer note;
+		stock::writer field;
+		stock::writer most;
+
+		if ( tag == stock::memory_tag::TESTS )
+			continue;
+
+		key.add ( "budget " ).add ( name );
+		field.add ( BUDGETS_FIELD ).add ( name );
+		most.number ( game.budgets.megabytes [ t ] );
+		note.add ( "Megabytes, 0 for no limit; " );
+		profiling_bytes ( note, stock::memory_used ( tag ).bytes );
+		note.add ( " now" );
+		views_settings_text ( made, key.get ( ), name, note.get ( ), stock::text ( most.get ( ) ), field.get ( ), false, wanted );
+
+	}
+
+}
+
 void workshop::views_settings_word ( shell& made, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
@@ -786,6 +815,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 		views_settings_text ( made, one.title, one.title, one.note, game.online.*one.value, one.field, false, wanted );
 
 	views_settings_checks ( made, game, wanted );
+	views_settings_budgets ( made, game, wanted );
 	views_settings_systems ( made, game, wanted );
 
 	stock::text kept ( stock::writer ( ).add ( "Kept in " ).add ( game.file ).add ( ", with paths from its folder. A new scene, code folder or way to pack pictures is used when the project opens again, simulation and network settings from the next Play." ).get ( ) );

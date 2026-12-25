@@ -11,6 +11,7 @@
 #include "play/timing/timing.h"
 #include "play/meeting/meeting.h"
 #include "net/sessions/rules/rules.h"
+#include "tools/profiler/budgets/budgets.h"
 
 #define PROJECT_VERSION 1
 #define PROJECT_EXTENSION ".lathe"
@@ -48,6 +49,7 @@ namespace workshop {
 		stock::list < content::game_part > parts;
 		stock::list < content::intro_film > intros;
 		stock::list < stock::text > tags;
+		tools::memory_budgets budgets;
 
 	};
 

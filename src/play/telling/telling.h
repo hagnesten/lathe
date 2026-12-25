@@ -45,6 +45,8 @@ namespace play {
 
 	void telling_wrong ( telling_state& state, const world::world& in, const stock::text& words );
 
+	void telling_warn ( telling_state& state, const world::world& in, const stock::text& words );
+
 	void telling_settle ( telling_state& state );
 
 	void telling_ran ( telling_state& state, const world::world& in );

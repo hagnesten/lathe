@@ -2949,6 +2949,29 @@ void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 
 	}
 
+	if ( ticks > 0 )
+		shell_budgets ( made );
+
+}
+
+void workshop::shell_budgets ( shell& made ) {
+
+	play::play_state& shown = shell_steered ( made );
+
+	if ( !made.at || !made.at->game || !made.play.playing || !shown.in )
+		return;
+
+	int64_t bytes [ BUDGETS_TAGS ];
+	stock::list < stock::text > said;
+
+	for ( int32_t t = 0; t < BUDGETS_TAGS; t++ )
+		bytes [ t ] = stock::memory_used ( static_cast < stock::memory_tag > ( t ) ).bytes;
+
+	tools::budgets_look ( made.at->game->budgets, made.budgeting, bytes, said );
+
+	for ( const stock::text& one : said )
+		play::telling_warn ( shown.telling, *shown.in, one );
+
 }
 
 void workshop::shell_marks_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {

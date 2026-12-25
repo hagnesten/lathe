@@ -726,6 +726,7 @@ namespace workshop {
 		float zoom = 1.0f;
 		float dpi = 1.0f;
 		play::play_state play;
+		tools::budget_watch budgeting;
 		bool was_playing = false;
 		network_play network;
 		gauging_state gauging;
@@ -1000,6 +1001,8 @@ namespace workshop {
 	bool shell_looks ( shell& made );
 
 	void shell_play_ticks ( shell& made, int32_t ticks );
+
+	void shell_budgets ( shell& made );
 
 	void shell_marks_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 
