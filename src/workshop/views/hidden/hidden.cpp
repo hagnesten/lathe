@@ -33,9 +33,10 @@ void workshop::views_hidden ( shell& made, bool narrow ) {
 
 	for ( int32_t i = 0; i < rows.count ( ); i++ ) {
 
-		int32_t row = gui::row ( ui, stock::writer ( ).add ( "hidden " ).number ( i ).get ( ), made.look.space, made.look.space_small );
+		int32_t row = gui::row ( ui, stock::writer ( ).add ( "hidden " ).number ( i ).get ( ), made.look.space_large, made.look.space_small );
 
 		gui::align ( ui, row, gui::node_align::CENTER );
+		ui.nodes [ row ].ruled = true;
 		ui.nodes [ row ].want_height = made.look.control_height;
 		views_network_cell ( made, stock::writer ( ).number ( rows [ i ].player + 1 ).get ( ), NETWORK_PLAYER_WIDTH, 0.0f, gui::tone::TEXT );
 		views_network_cell ( made, unseen_name ( made.network, rows [ i ].entity ).get ( ), HIDDEN_NAME_WIDTH, 1.0f, gui::tone::TEXT );

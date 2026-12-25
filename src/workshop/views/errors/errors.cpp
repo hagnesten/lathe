@@ -53,7 +53,10 @@ void workshop::views_errors ( shell& made ) {
 
 	gui::size ( ui, numbered, ERRORS_LINE_WIDTH, 0.0f );
 	gui::end ( ui );
+	gui::align ( ui, head, gui::node_align::CENTER );
 	ui.nodes [ head ].want_height = made.look.control_height;
+	ui.nodes [ head ].fill = gui::tone::RAISED;
+	ui.nodes [ head ].ruled = true;
 
 	int32_t list = gui::scroller ( ui, "error rows", 0.0f );
 	bool started = ui.pointer.down && !ui.was_down;
@@ -79,7 +82,7 @@ void workshop::views_errors ( shell& made ) {
 		bool picked = made.errors.picked == i;
 
 		gui::align ( ui, row, gui::node_align::CENTER );
-		ui.nodes [ row ].radius = made.look.radius;
+		ui.nodes [ row ].ruled = true;
 		ui.nodes [ row ].fill = picked ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 		ui.nodes [ row ].want_height = made.look.control_height;
 		gui::icon ( ui, "level", views_errors_glyph ( one.level ), ERRORS_ICON, views_errors_tone ( one.level ) );
@@ -182,7 +185,7 @@ gui::glyph workshop::views_errors_glyph ( code::problem_level level ) {
 
 gui::tone workshop::views_errors_tone ( code::problem_level level ) {
 
-	return level == code::problem_level::ERROR ? gui::tone::DANGER : level == code::problem_level::WARNING ? gui::tone::WARNING : gui::tone::ACCENT;
+	return level == code::problem_level::ERROR ? gui::tone::DANGER : level == code::problem_level::WARNING ? gui::tone::WARNING : gui::tone::MARK;
 
 }
 

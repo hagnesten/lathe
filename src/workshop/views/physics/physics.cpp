@@ -1,6 +1,7 @@
 #include "workshop/views/physics/physics.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/naming/naming.h"
+#include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/network/network.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
@@ -8,7 +9,10 @@
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/check/check.h"
 #include "gui/widgets/floating/floating.h"
+#include "gui/widgets/fold/fold.h"
+#include "gui/widgets/icon/icon.h"
 #include "gui/widgets/label/label.h"
+#include "gui/widgets/progress/progress.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/tab/tab.h"
@@ -84,11 +88,13 @@ void workshop::views_physics_bar ( shell& made, const play::readout& found, bool
 	if ( !narrow )
 		views_physics_layers ( made, 0, GAUGING_LAYERS );
 
+	gui::align ( ui, gui::row ( ui, "physics only", made.look.space, made.look.space_small ), gui::node_align::CENTER );
 	gui::label ( ui, "Selected only", gui::tone::TEXT_DIM );
 
 	if ( gui::check ( ui, "physics only", state.only ) )
 		state.only = !state.only;
 
+	gui::end ( ui );
 	gui::end ( ui );
 
 	if ( !narrow )
@@ -149,25 +155,82 @@ void workshop::views_physics_head ( shell& made, const char* words, gauging_orde
 	ui.nodes [ at ].ink = sorted ? gui::tone::TEXT : gui::tone::TEXT_DIM;
 	ui.nodes [ at ].cut_end = true;
 	gui::tip ( ui, at, "Sorts by this column; click again to turn the order around" );
-	gui::size ( ui, at, width, made.look.control_height );
+	gui::size ( ui, at, width > 0.0f ? width : 1.0f, made.look.control_height );
 	gui::grow ( ui, at, width > 0.0f ? 0.0f : 1.0f );
 
 }
 
 void workshop::views_physics_cell ( shell& made, const char* words, float width, gui::tone ink ) {
 
-	views_network_cell ( made, words, width, width > 0.0f ? 0.0f : 1.0f, ink );
+	views_network_cell ( made, words, width > 0.0f ? width : 1.0f, width > 0.0f ? 0.0f : 1.0f, ink );
+
+}
+
+void workshop::views_physics_name ( shell& made, const world::world& in, world::entity one, const char* words, const float* color ) {
+
+	gui::context& ui = made.ui;
+	int32_t at = gui::label_name ( ui, words, gui::tone::TEXT );
+
+	gui::with_icon ( ui, at, one.valid ( ) ? views_hierarchy_glyph ( in, one ) : gui::glyph::GLOBE, gui::tone::TEXT_DIM );
+	gui::size ( ui, at, 1.0f, 0.0f );
+	gui::grow ( ui, at, 1.0f );
+	gui::keep_start ( ui, at );
+	gui::tip ( ui, at, words );
+	ui.nodes [ at ].tinted = color != nullptr;
+
+	for ( int32_t c = 0; color && c < 4; c++ )
+		ui.nodes [ at ].color [ c ] = color [ c ];
+
+}
+
+void workshop::views_physics_force ( shell& made, float force, float most, const char* unit, bool narrow ) {
+
+	gui::context& ui = made.ui;
+	stock::text words = views_physics_newtons ( force, unit );
+
+	if ( narrow ) {
+
+		views_physics_cell ( made, words.get ( ), PHYSICS_WIDE, gui::tone::TEXT );
+
+		return;
+
+	}
+
+	int32_t cell = gui::row ( ui, "force", made.look.space );
+
+	gui::size ( ui, cell, PHYSICS_FORCE, 0.0f );
+	gui::align ( ui, cell, gui::node_align::CENTER );
+	gui::size ( ui, gui::progress ( ui, "share", most > 0.0f ? force / most : 0.0f ), PHYSICS_TRACK, PHYSICS_BAR );
+	views_physics_cell ( made, words.get ( ), PHYSICS_FORCE - PHYSICS_TRACK - made.look.space, gui::tone::TEXT );
+	gui::end ( ui );
+
+}
+
+int32_t workshop::views_physics_state ( const play::readout_body& one ) {
+
+	if ( one.kind == physics::body_kind::DYNAMIC )
+		return one.asleep ? 1 : 0;
+
+	return one.kind == physics::body_kind::KINEMATIC ? 2 : 3;
+
+}
+
+const float* workshop::views_physics_state_color ( int32_t state ) {
+
+	const float* colors [ PHYSICS_STATES ] = { play::readout_awake, play::readout_asleep, play::readout_carried, play::readout_still };
+
+	return colors [ stock::clamp ( state, 0, PHYSICS_STATES - 1 ) ];
 
 }
 
 bool workshop::views_physics_row ( shell& made, const char* key, int32_t index, bool picked ) {
 
 	gui::context& ui = made.ui;
-	int32_t row = gui::row ( ui, key, made.look.space, made.look.space_small, index );
+	int32_t row = gui::row ( ui, key, made.look.space_large, made.look.space_small, index );
 	bool hovered = ui.nodes [ row ].hovered;
 
 	gui::align ( ui, row, gui::node_align::CENTER );
-	ui.nodes [ row ].radius = made.look.radius;
+	ui.nodes [ row ].ruled = true;
 	ui.nodes [ row ].fill = picked ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 	ui.nodes [ row ].want_height = made.look.control_height;
 
@@ -215,18 +278,29 @@ void workshop::views_physics_pick ( shell& made, const world::world& in, world::
 
 void workshop::views_physics_bodies ( shell& made, const world::world& in, const play::readout& found, bool narrow ) {
 
+	const char* titles [ PHYSICS_STATES ] = { "Awake", "Asleep", "Moved", "Still" };
+	const char* told [ PHYSICS_STATES ] = { "Moves under the forces on it", "At rest until something touches it", "Moved by code or by an animation", "Never moves" };
 	gui::context& ui = made.ui;
 	world::entity pick;
+	int32_t counts [ PHYSICS_STATES ] = { };
+	int32_t shown = 0;
+	float most = 0.0f;
+
+	for ( const play::readout_body& one : found.bodies ) {
+
+		counts [ views_physics_state ( one ) ]++;
+		most = stock::max ( most, one.force );
+
+	}
 
 	views_network_head ( made, "physics head", "physics rows" );
 	views_physics_head ( made, "Body", gauging_order::NAME, 0.0f );
-	views_physics_cell ( made, "State", PHYSICS_SHORT, gui::tone::TEXT_DIM );
 
 	if ( !narrow )
 		views_physics_head ( made, "Mass", gauging_order::MASS, PHYSICS_WIDE );
 
 	views_physics_head ( made, "Speed", gauging_order::SPEED, PHYSICS_WIDE );
-	views_physics_head ( made, "Force", gauging_order::FORCE, PHYSICS_WIDE );
+	views_physics_head ( made, "Force", gauging_order::FORCE, narrow ? PHYSICS_WIDE : PHYSICS_FORCE );
 
 	if ( !narrow ) {
 
@@ -238,31 +312,47 @@ void workshop::views_physics_bodies ( shell& made, const world::world& in, const
 	gui::end ( ui );
 	gui::grow ( ui, gui::scroller ( ui, "physics rows" ), 1.0f );
 
-	for ( int32_t i = 0; i < found.bodies.count ( ) && i < GAUGING_ROWS; i++ ) {
+	for ( int32_t state = 0; state < PHYSICS_STATES; state++ ) {
 
-		const play::readout_body& one = found.bodies [ i ];
-		bool moves = one.kind == physics::body_kind::DYNAMIC;
+		bool open = ( made.gauging.folded & 1u << state ) == 0;
 
-		if ( views_physics_row ( made, "physics body", i, made.selected && world::scene_key ( in, one.one ) == made.selected ) )
-			pick = one.one;
+		if ( counts [ state ] == 0 )
+			continue;
 
-		views_physics_cell ( made, naming_title ( in, one.one ).get ( ), 0.0f, gui::tone::TEXT );
-		views_physics_cell ( made, gauging_kind ( one ), PHYSICS_SHORT, gui::tone::TEXT_DIM );
+		if ( gui::fold ( ui, "physics state", titles [ state ], told [ state ], stock::writer ( ).number ( counts [ state ] ).get ( ), open, state ) )
+			made.gauging.folded ^= 1u << state;
 
-		if ( !narrow )
-			views_physics_cell ( made, moves ? stock::writer ( ).fixed ( static_cast < double > ( one.mass ), 2 ).add ( " kg" ).get ( ) : "", PHYSICS_WIDE, gui::tone::TEXT );
+		for ( int32_t i = 0; open && i < found.bodies.count ( ) && shown < GAUGING_ROWS; i++ ) {
 
-		views_physics_cell ( made, stock::writer ( ).fixed ( static_cast < double > ( one.speed ), 2 ).add ( " m/s" ).get ( ), PHYSICS_WIDE, gui::tone::TEXT );
-		views_physics_cell ( made, views_physics_newtons ( one.force, "N" ).get ( ), PHYSICS_WIDE, gui::tone::TEXT );
+			const play::readout_body& one = found.bodies [ i ];
+			bool moves = one.kind == physics::body_kind::DYNAMIC;
 
-		if ( !narrow ) {
+			if ( views_physics_state ( one ) != state )
+				continue;
 
-			views_physics_cell ( made, stock::writer ( ).number ( one.touching ).get ( ), PHYSICS_WIDE, gui::tone::TEXT );
-			views_physics_cell ( made, moves ? stock::writer ( ).number ( one.island + 1 ).get ( ) : "", PHYSICS_WIDE, gui::tone::TEXT );
+			shown++;
+
+			if ( views_physics_row ( made, "physics body", i, made.selected && world::scene_key ( in, one.one ) == made.selected ) )
+				pick = one.one;
+
+			views_physics_name ( made, in, one.one, naming_title ( in, one.one ).get ( ), views_physics_state_color ( state ) );
+
+			if ( !narrow )
+				views_physics_cell ( made, moves ? stock::writer ( ).fixed ( static_cast < double > ( one.mass ), 2 ).add ( " kg" ).get ( ) : "", PHYSICS_WIDE, gui::tone::TEXT );
+
+			views_physics_cell ( made, stock::writer ( ).fixed ( static_cast < double > ( one.speed ), 2 ).add ( " m/s" ).get ( ), PHYSICS_WIDE, one.speed > 0.0f ? gui::tone::TEXT : gui::tone::TEXT_DIM );
+			views_physics_force ( made, one.force, most, "N", narrow );
+
+			if ( !narrow ) {
+
+				views_physics_cell ( made, stock::writer ( ).number ( one.touching ).get ( ), PHYSICS_WIDE, one.touching > 0 ? gui::tone::TEXT : gui::tone::TEXT_DIM );
+				views_physics_cell ( made, moves ? stock::writer ( ).number ( one.island + 1 ).get ( ) : "", PHYSICS_WIDE, gui::tone::TEXT );
+
+			}
+
+			gui::end ( ui );
 
 		}
-
-		gui::end ( ui );
 
 	}
 
@@ -275,10 +365,18 @@ void workshop::views_physics_contacts ( shell& made, const world::world& in, con
 
 	gui::context& ui = made.ui;
 	world::entity pick;
+	float most = 0.0f;
+
+	for ( const play::readout_contact& one : found.contacts )
+		most = stock::max ( most, one.force );
 
 	views_network_head ( made, "physics head", "physics rows" );
 	views_physics_head ( made, "Between", gauging_order::NAME, 0.0f );
-	views_physics_head ( made, "Force", gauging_order::FORCE, PHYSICS_WIDE );
+
+	if ( !narrow )
+		views_physics_cell ( made, "And", 0.0f, gui::tone::TEXT_DIM );
+
+	views_physics_head ( made, "Force", gauging_order::FORCE, narrow ? PHYSICS_WIDE : PHYSICS_FORCE );
 
 	if ( !narrow ) {
 
@@ -299,8 +397,21 @@ void workshop::views_physics_contacts ( shell& made, const world::world& in, con
 		if ( views_physics_row ( made, "physics contact", i, made.selected && ( first == made.selected || world::scene_key ( in, one.b ) == made.selected ) ) )
 			pick = first == made.selected ? one.b : one.a;
 
-		views_physics_cell ( made, views_physics_between ( in, one.a, one.b ).get ( ), 0.0f, gui::tone::TEXT );
-		views_physics_cell ( made, one.sensor ? "Sensor" : views_physics_newtons ( one.force, "N" ).get ( ), PHYSICS_WIDE, one.sensor ? gui::tone::TEXT_DIM : gui::tone::TEXT );
+		if ( narrow ) {
+
+			views_physics_name ( made, in, one.a, views_physics_between ( in, one.a, one.b ).get ( ), nullptr );
+
+		} else {
+
+			views_physics_name ( made, in, one.a, one.a.valid ( ) ? naming_title ( in, one.a ).get ( ) : "The world", nullptr );
+			views_physics_name ( made, in, one.b, one.b.valid ( ) ? naming_title ( in, one.b ).get ( ) : "The world", nullptr );
+
+		}
+
+		if ( one.sensor )
+			views_physics_cell ( made, "Sensor", narrow ? PHYSICS_WIDE : PHYSICS_FORCE, gui::tone::TEXT_DIM );
+		else
+			views_physics_force ( made, one.force, most, "N", narrow );
 
 		if ( !narrow ) {
 
@@ -323,6 +434,10 @@ void workshop::views_physics_joints ( shell& made, const world::world& in, const
 
 	gui::context& ui = made.ui;
 	world::entity pick;
+	float most = 0.0f;
+
+	for ( const play::readout_joint& one : found.joints )
+		most = stock::max ( most, one.force );
 
 	views_network_head ( made, "physics head", "physics rows" );
 	views_physics_head ( made, "Joint", gauging_order::NAME, 0.0f );
@@ -330,7 +445,7 @@ void workshop::views_physics_joints ( shell& made, const world::world& in, const
 	if ( !narrow )
 		views_physics_cell ( made, "Between", 0.0f, gui::tone::TEXT_DIM );
 
-	views_physics_head ( made, "Force", gauging_order::FORCE, PHYSICS_WIDE );
+	views_physics_head ( made, "Force", gauging_order::FORCE, narrow ? PHYSICS_WIDE : PHYSICS_FORCE );
 	views_physics_head ( made, "Torque", gauging_order::TORQUE, PHYSICS_WIDE );
 
 	if ( !narrow )
@@ -346,12 +461,12 @@ void workshop::views_physics_joints ( shell& made, const world::world& in, const
 		if ( views_physics_row ( made, "physics joint", i, made.selected && world::scene_key ( in, one.one ) == made.selected ) )
 			pick = one.one;
 
-		views_physics_cell ( made, naming_title ( in, one.one ).get ( ), 0.0f, gui::tone::TEXT );
+		views_physics_name ( made, in, one.one, naming_title ( in, one.one ).get ( ), nullptr );
 
 		if ( !narrow )
 			views_physics_cell ( made, views_physics_between ( in, one.a, one.b ).get ( ), 0.0f, gui::tone::TEXT );
 
-		views_physics_cell ( made, views_physics_newtons ( one.force, "N" ).get ( ), PHYSICS_WIDE, gui::tone::TEXT );
+		views_physics_force ( made, one.force, most, "N", narrow );
 		views_physics_cell ( made, views_physics_newtons ( one.torque, "Nm" ).get ( ), PHYSICS_WIDE, gui::tone::TEXT );
 
 		if ( !narrow )

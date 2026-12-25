@@ -24,9 +24,10 @@ void workshop::views_events ( shell& made ) {
 
 		net::guess_ruling ruling = rows [ i ].note->ruling;
 		stock::writer cells [ 4 ];
-		int32_t row = gui::row ( ui, stock::writer ( ).add ( "event " ).number ( i ).get ( ), made.look.space, made.look.space_small );
+		int32_t row = gui::row ( ui, stock::writer ( ).add ( "event " ).number ( i ).get ( ), made.look.space_large, made.look.space_small );
 
 		gui::align ( ui, row, gui::node_align::CENTER );
+		ui.nodes [ row ].ruled = true;
 		ui.nodes [ row ].want_height = made.look.control_height;
 		cells [ 0 ].number ( rows [ i ].note->tick );
 		cells [ 1 ].number ( rows [ i ].player + 1 );

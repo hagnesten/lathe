@@ -246,6 +246,8 @@ void workshop::views_profiler_table ( shell& made, const tools::profile_frame* f
 	int32_t head = gui::row ( ui, "profiler head", made.look.space, made.look.space_small );
 
 	gui::align ( ui, head, gui::node_align::CENTER );
+	ui.nodes [ head ].fill = gui::tone::RAISED;
+	ui.nodes [ head ].ruled = true;
 	gui::size ( ui, gui::row ( ui, "swatch room" ), PROFILER_SWATCH, 0.0f );
 	gui::end ( ui );
 	views_profiler_head ( made, "Marker", SUMMARY_NAME, 0.0f );
@@ -289,7 +291,7 @@ void workshop::views_profiler_table ( shell& made, const tools::profile_frame* f
 		bool lit = state.picked_name == one.name;
 
 		gui::align ( ui, row, gui::node_align::CENTER );
-		ui.nodes [ row ].radius = made.look.radius;
+		ui.nodes [ row ].ruled = true;
 		ui.nodes [ row ].fill = lit ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 		ui.nodes [ row ].want_height = made.look.control_height;
 		gui::swatch ( ui, "group", views_profiler_color ( one.group ), PROFILER_SWATCH );

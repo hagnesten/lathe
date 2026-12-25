@@ -14,7 +14,7 @@ void workshop::views_connections ( shell& made ) {
 	gui::context& ui = made.ui;
 	const network_play& network = made.network;
 	const stock::text heads [ CONNECTIONS_CELLS ] = { stock::text ( "Player" ), stock::text ( "Round trip" ), stock::text ( "Loss" ), stock::text ( "Up" ), stock::text ( "Down" ), stock::text ( "Drawn behind" ), stock::text ( "Corrections" ), stock::text ( "Lent" ), stock::text ( "Ahead" ), stock::text ( "Soft shapes" ), stock::text ( "Left out" ), stock::text ( "Odd timing" ), stock::text ( "Rights" ), stock::text ( "Encryption" ) };
-	float whole = made.look.space * CONNECTIONS_CELLS;
+	float whole = made.look.space_large * CONNECTIONS_CELLS;
 
 	for ( float width : connections_widths )
 		whole += width;
@@ -118,11 +118,11 @@ stock::text workshop::views_connections_rights ( const net::rights_held& of ) {
 void workshop::views_connections_row ( shell& made, const char* key, const stock::text* cells, gui::tone ink ) {
 
 	gui::context& ui = made.ui;
-	int32_t row = gui::row ( ui, key, made.look.space, made.look.space_small );
+	int32_t row = gui::row ( ui, key, made.look.space_large, made.look.space_small );
 
 	gui::align ( ui, row, gui::node_align::CENTER );
 	ui.nodes [ row ].fill = ink == gui::tone::TEXT_DIM ? gui::tone::RAISED : gui::tone::NONE;
-	ui.nodes [ row ].radius = made.look.radius;
+	ui.nodes [ row ].ruled = true;
 	ui.nodes [ row ].want_height = made.look.control_height;
 
 	for ( int32_t i = 0; i < CONNECTIONS_CELLS; i++ )

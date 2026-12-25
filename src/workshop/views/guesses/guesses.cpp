@@ -39,11 +39,11 @@ void workshop::views_guesses ( shell& made, bool narrow ) {
 		const net::traced_tick& one = *rows [ i ].told;
 		const net::traced_field* worst = net::tracing_worst ( network.guests [ rows [ i ].player ]->session.replicas.catalog, one );
 		stock::writer cells [ 4 ];
-		int32_t row = gui::row ( ui, stock::writer ( ).add ( "guess " ).number ( one.tick ).letter ( ' ' ).number ( rows [ i ].player ).get ( ), made.look.space, made.look.space_small );
+		int32_t row = gui::row ( ui, stock::writer ( ).add ( "guess " ).number ( one.tick ).letter ( ' ' ).number ( rows [ i ].player ).get ( ), made.look.space_large, made.look.space_small );
 		bool hovered = ui.nodes [ row ].hovered;
 
 		gui::align ( ui, row, gui::node_align::CENTER );
-		ui.nodes [ row ].radius = made.look.radius;
+		ui.nodes [ row ].ruled = true;
 		ui.nodes [ row ].fill = picked == i ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 		ui.nodes [ row ].want_height = made.look.control_height;
 		cells [ 0 ].number ( one.tick );
@@ -102,9 +102,10 @@ void workshop::views_guesses_fields ( shell& made, const stock::list < guess_row
 		const net::traced_field& one = rows [ picked ].told->fields [ i ];
 		const gui::tone ink = one.close ? gui::tone::TEXT_DIM : gui::tone::TEXT;
 		stock::writer cells [ 4 ];
-		int32_t row = gui::row ( ui, "guess field", made.look.space, made.look.space_small, i );
+		int32_t row = gui::row ( ui, "guess field", made.look.space_large, made.look.space_small, i );
 
 		gui::align ( ui, row, gui::node_align::CENTER );
+		ui.nodes [ row ].ruled = true;
 		ui.nodes [ row ].want_height = made.look.control_height;
 		guessing_field ( made.network, rows [ picked ], one, cells [ 0 ] );
 		guessing_values ( made.network, rows [ picked ], one, cells [ 1 ], cells [ 2 ], cells [ 3 ] );

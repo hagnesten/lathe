@@ -46,6 +46,7 @@ namespace workshop {
 		gauging_order order = gauging_order::FORCE;
 		bool down = true;
 		bool only = false;
+		uint32_t folded = 0;
 
 	};
 

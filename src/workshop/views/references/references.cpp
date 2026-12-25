@@ -44,7 +44,7 @@ void workshop::views_references ( shell& made ) {
 		bool hovered = ui.nodes [ row ].hovered;
 
 		gui::align ( ui, row, gui::node_align::CENTER );
-		ui.nodes [ row ].radius = made.look.radius;
+		ui.nodes [ row ].ruled = true;
 		ui.nodes [ row ].fill = made.references.picked == i ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 		ui.nodes [ row ].want_height = made.look.control_height;
 		views_references_code ( made, i );

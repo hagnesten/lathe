@@ -140,11 +140,11 @@ void workshop::views_network_shots ( shell& made, bool narrow ) {
 
 		key.add ( "shot " ).number ( one.tick ).letter ( ' ' ).number ( one.slot ).letter ( ' ' ).number ( one.order );
 
-		int32_t row = gui::row ( ui, key.get ( ), made.look.space, made.look.space_small );
+		int32_t row = gui::row ( ui, key.get ( ), made.look.space_large, made.look.space_small );
 		bool hovered = ui.nodes [ row ].hovered;
 
 		gui::align ( ui, row, gui::node_align::CENTER );
-		ui.nodes [ row ].radius = made.look.radius;
+		ui.nodes [ row ].ruled = true;
 		ui.nodes [ row ].fill = picked == i ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 		ui.nodes [ row ].want_height = made.look.control_height;
 		shooting_when ( rows [ i ], cells [ 0 ] );
@@ -198,11 +198,11 @@ void workshop::views_network_head ( shell& made, const char* key, const char* ro
 
 	gui::context& ui = made.ui;
 	const gui::node* before = gui::nodes_before ( ui, gui::nodes_id ( ui, rows, 0 ) );
-	int32_t head = gui::row ( ui, key, made.look.space, made.look.space_small );
+	int32_t head = gui::row ( ui, key, made.look.space_large, made.look.space_small );
 
 	gui::align ( ui, head, gui::node_align::CENTER );
 	ui.nodes [ head ].fill = gui::tone::RAISED;
-	ui.nodes [ head ].radius = made.look.radius;
+	ui.nodes [ head ].ruled = true;
 	ui.nodes [ head ].want_height = made.look.control_height;
 
 	if ( before && gui::scroller_hidden ( *before ) > 0.0f ) {

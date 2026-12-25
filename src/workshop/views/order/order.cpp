@@ -175,6 +175,8 @@ void workshop::views_order_head ( shell& made, bool wide ) {
 
 	gui::align ( ui, head, gui::node_align::CENTER );
 	ui.nodes [ head ].want_height = made.look.control_height;
+	ui.nodes [ head ].fill = gui::tone::RAISED;
+	ui.nodes [ head ].ruled = true;
 	gui::size ( ui, gui::label ( ui, "System", gui::tone::TEXT_DIM ), ORDER_ICON + made.look.space + ORDER_NAME_WIDTH, 0.0f );
 
 	if ( wide )
@@ -184,12 +186,6 @@ void workshop::views_order_head ( shell& made, bool wide ) {
 
 	gui::grow ( ui, after, 1.0f );
 	ui.nodes [ after ].cut_end = true;
-	gui::end ( ui );
-
-	int32_t rule = gui::row ( ui, "order rule" );
-
-	gui::size ( ui, rule, 0.0f, 1.0f );
-	ui.nodes [ rule ].fill = gui::tone::BORDER;
 	gui::end ( ui );
 
 }
@@ -248,7 +244,7 @@ void workshop::views_order_row ( shell& made, int32_t phase, int32_t at, int32_t
 	bool hovered = ui.nodes [ row ].hovered;
 
 	gui::align ( ui, row, gui::node_align::CENTER );
-	ui.nodes [ row ].radius = made.look.radius;
+	ui.nodes [ row ].ruled = true;
 	ui.nodes [ row ].fill = picked ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 	ui.nodes [ row ].want_height = made.look.control_height;
 

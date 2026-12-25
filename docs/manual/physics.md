@@ -1089,11 +1089,11 @@ Entity, Physics, Walker (`walker_add id=@...`) makes the selected entity a walke
 
 ### The Physics view
 
-![An iron ball in the hole it broke in a wall, the outline of every piece and the force at every contact drawn over them, and the Physics view below listing the bodies by the force on them](../media/physics-view.png)
+![An iron ball breaking through a wall, the outline of every piece drawn over it, and the Physics view below listing the awake bodies by the force on them](../media/show-physics.png)
 
 Profile, Physics (`physics_show`) opens a view that lists what the physics holds: at the tick the game is on while it plays, also after the timeline was moved back, and as the scene stands while it does not. Nothing it reads or draws changes the game.
 
-- **Bodies** gives each body's state, mass and speed, the sum of the forces that press on it, how many others it touches, and its group: the bodies that touch or are joined to each other, which are solved together and fall asleep together.
+- **Bodies** lists the bodies under the state they are in: awake, asleep, moved by something else, or still. A click on a state folds it. Each row gives the mass and speed, the sum of the forces that press on the body, how many others it touches, and its group: the bodies that touch or are joined to each other, which are solved together and fall asleep together. The icon has the color Shapes draws that state in, and the bar compares the force with the largest one in the list.
 - **Contacts** gives every pair that touches: the force between them, the friction, the number of points and how deep they overlap. A sensor has no force.
 - **Joints** gives the force and the torque each joint held in the last tick and, for one with a strength, how much of it that was. The number turns to the warning color over 80 %.
 
