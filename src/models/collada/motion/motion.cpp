@@ -210,6 +210,21 @@ void models::collada_channels ( const collada_scene& in, stock::list < collada_c
 
 }
 
+stock::text models::collada_motion_name ( const collada_file& file, int32_t animation ) {
+
+	int32_t above = file.document.nodes [ animation ].parent;
+
+	while ( above >= 0 && collada_is ( file, above, "animation" ) ) {
+
+		animation = above;
+		above = file.document.nodes [ animation ].parent;
+
+	}
+
+	return collada_word ( file, animation, "name" );
+
+}
+
 void models::collada_spans ( const collada_file& file, const stock::list < collada_channel >& channels, stock::list < collada_span >& out ) {
 
 	for ( int32_t held = collada_library ( file, "library_animation_clips" ); held >= 0; held = collada_next ( file, held ) ) {
@@ -242,11 +257,14 @@ void models::collada_spans ( const collada_file& file, const stock::list < colla
 
 	collada_span whole;
 
-	whole.name = stock::text ( "Motion" );
+	whole.name = collada_motion_name ( file, channels [ 0 ].owner );
 	whole.start = channels [ 0 ].curve.times [ 0 ];
 	whole.end = channels [ 0 ].curve.times.back ( );
 
 	for ( const collada_channel& one : channels ) {
+
+		if ( whole.name.empty ( ) || collada_motion_name ( file, one.owner ) != whole.name )
+			whole.name = stock::text ( "Motion" );
 
 		whole.start = stock::min ( whole.start, one.curve.times [ 0 ] );
 		whole.end = stock::max ( whole.end, one.curve.times.back ( ) );

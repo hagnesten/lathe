@@ -60,6 +60,8 @@ namespace models {
 
 	void collada_channels ( const collada_scene& in, stock::list < collada_channel >& out );
 
+	stock::text collada_motion_name ( const collada_file& file, int32_t animation );
+
 	void collada_spans ( const collada_file& file, const stock::list < collada_channel >& channels, stock::list < collada_span >& out );
 
 	float collada_curve_value ( const collada_curve& curve, float time, int32_t part );

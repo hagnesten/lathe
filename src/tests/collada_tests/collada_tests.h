@@ -28,6 +28,8 @@ namespace tests {
 
 	void collada_bends_a_skin_with_its_motion ( check& report );
 
+	void collada_names_a_lone_motion ( check& report );
+
 	void collada_moves_blend_shapes ( check& report );
 
 	void collada_brings_cameras_and_lights ( check& report );

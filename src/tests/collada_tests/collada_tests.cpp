@@ -217,6 +217,29 @@ void tests::collada_bends_a_skin_with_its_motion ( check& report ) {
 
 }
 
+void tests::collada_names_a_lone_motion ( check& report ) {
+
+	stock::text file = collada_arm ( "LINEAR" );
+	int32_t clips = file.find ( "<library_animation_clips>" );
+	int32_t scenes = file.find ( "<library_visual_scenes>" );
+	int32_t start = file.find ( "<library_animations>" ) + stock::length ( "<library_animations>" );
+	int32_t end = file.find ( "</library_animations>" );
+
+	for ( int32_t named = 0; named < 2; named++ ) {
+
+		models::model shape;
+		stock::writer out;
+
+		out.add ( file.part ( 0, start ) ).add ( named == 1 ? "<animation name=\"Wave\">" : "" ).add ( file.part ( start, end - start ) ).add ( named == 1 ? "</animation>" : "" );
+		out.add ( file.part ( end, clips - end ) ).add ( file.part ( scenes, file.size ( ) - scenes ) );
+
+		if ( collada_opens ( report, out.take ( ), shape ) )
+			report.expect ( shape.clips.count ( ) == 1 && shape.clips [ 0 ].name == ( named == 1 ? "Wave" : "Motion" ), named == 1 ? "all under one named animation is a clip of its name" : "animations of several kinds are one clip named Motion" );
+
+	}
+
+}
+
 void tests::collada_moves_blend_shapes ( check& report ) {
 
 	models::model shape;
@@ -346,6 +369,7 @@ void tests::collada_tests ( suite& into ) {
 	into.add ( "collada_turns_axes_and_units", collada_turns_axes_and_units );
 	into.add ( "collada_reads_every_kind_of_faces", collada_reads_every_kind_of_faces );
 	into.add ( "collada_bends_a_skin_with_its_motion", collada_bends_a_skin_with_its_motion );
+	into.add ( "collada_names_a_lone_motion", collada_names_a_lone_motion );
 	into.add ( "collada_moves_blend_shapes", collada_moves_blend_shapes );
 	into.add ( "collada_brings_cameras_and_lights", collada_brings_cameras_and_lights );
 	into.add ( "collada_refuses_broken_files", collada_refuses_broken_files );
