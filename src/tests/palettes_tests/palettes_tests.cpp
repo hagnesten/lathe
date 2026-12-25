@@ -112,6 +112,36 @@ void tests::palettes_follow_a_changed_material ( check& report ) {
 
 }
 
+void tests::palettes_keep_the_colors_of_points ( check& report ) {
+
+	materials_case one;
+	world::world game;
+	stock::list < uint8_t > white;
+	stock::list < uint8_t > together;
+	stock::list < uint8_t > separate;
+	gpu::device on = reference_device_open ( report );
+
+	if ( gpu::device_valid ( on ) && palettes_lay ( report, one, game ) && materials_draw ( report, on, one, white, 2 ) ) {
+
+		one.hued = true;
+
+		bool drawn = materials_draw ( report, on, one, together, 3 );
+		int32_t few = one.kept_draws;
+		stock::writer said;
+
+		one.apart = true;
+		drawn = drawn && materials_draw ( report, on, one, separate, 3 );
+		said.add ( "cubes whose points have colors show them when they are drawn together, " ).number ( materials_apart ( white, together ) ).add ( " from white, in " ).number ( few ).add ( " draws instead of " ).number ( one.kept_draws );
+		report.expect ( drawn && few < one.kept_draws && materials_apart ( white, together ) > 40, said.get ( ) );
+		report.expect ( drawn && materials_apart ( together, separate ) == 0, "and look as they do drawn one by one" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::palettes_match_on_the_graphics_card ( check& report ) {
 
 	materials_case one;
@@ -121,6 +151,9 @@ void tests::palettes_match_on_the_graphics_card ( check& report ) {
 	stock::list < uint8_t > together;
 	stock::list < uint8_t > separate;
 	gpu::device on = reference_device_open ( report );
+
+	one.hued = true;
+
 	bool drawn = gpu::device_valid ( on ) && palettes_lay ( report, one, game ) && materials_draw ( report, on, one, plain, 2 );
 
 	gpu::device_close ( on );
@@ -154,6 +187,7 @@ void tests::palettes_tests ( suite& into ) {
 
 	into.add ( "palettes_draw_many_materials_at_once", palettes_draw_many_materials_at_once );
 	into.add ( "palettes_follow_a_changed_material", palettes_follow_a_changed_material );
+	into.add ( "palettes_keep_the_colors_of_points", palettes_keep_the_colors_of_points );
 	into.add ( "palettes_match_on_the_graphics_card", palettes_match_on_the_graphics_card );
 
 }

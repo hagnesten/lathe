@@ -15,6 +15,8 @@ namespace tests {
 
 	void palettes_follow_a_changed_material ( check& report );
 
+	void palettes_keep_the_colors_of_points ( check& report );
+
 	void palettes_match_on_the_graphics_card ( check& report );
 
 	void palettes_tests ( suite& into );

@@ -16,6 +16,7 @@
 #include "play/drawing/drawing.h"
 #include "play/solids/solids.h"
 #include "world/cells/cells.h"
+#include "stock/math/half/half.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/scalar/scalar.h"
@@ -157,6 +158,16 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	one.kept_draws = paint.meshes.standing.draws;
 	paint.meshes.standing.draws = 0;
 	paint.meshes.palettes.apart = one.apart;
+
+	if ( one.hued && one.frame == 2 ) {
+
+		for ( graphics::solid_point& point : paint.meshes.solids.points )
+			for ( int32_t k = 0; k < 3; k++ )
+				point.tint [ k ] = stock::half_from_float ( stock::saturate ( point.position [ k ] + 0.5f ) );
+
+		paint.meshes.filled = false;
+
+	}
 
 	for ( const graphics::mesh_model_slot& file : paint.meshes.files )
 		for ( const models::model_part& part : file.parts )
