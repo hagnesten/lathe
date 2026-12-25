@@ -351,6 +351,7 @@ The Inspector shows a map as one row per entry, with the key on the left and the
 A key is a whole number, an enum, an entity or a file. A value is anything a list can hold. Text cannot be a key; use an enum, or the number of a row in a [data table](#data-tables). What `find` returned is good until the map changes. An entry whose entity is gone can no longer be found, and is not saved.
 
 A scene writes each entry as its own line, key first, `@4 game::stall.prices 1 12`. Two people who add different entries can merge their scenes; when both added the same key, the scene names the line instead of picking one.
+
 ## Loading files ahead
 
 A picture, model or sound is read from disk the first time something shows or plays it. To have it there beforehand, load it by its handle:
@@ -624,6 +625,7 @@ turn.value = turn.value.toward ( lathe::quaternion_facing ( way ), 3.0f * step )
 | `single ( )` | A double vector as floats |
 
 A quaternion turns a vector with `turn * vector` and combines with `second * first`. It also has `normalized`, `conjugate`, `inverse`, `dot`, `length`, `angle`, `slerp`, `toward`, and `right`, `up` and `forward`, which is -z. `quaternion_around ( axis, turn )`, `quaternion_between ( from, to )` and `quaternion_facing ( forward, up )` make one.
+
 ## Saving the game
 
 A frame system can take a `lathe::saves` parameter to save the whole game and to go back to it, for a menu, a checkpoint or a quick save:

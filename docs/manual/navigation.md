@@ -96,7 +96,7 @@ Entity and Navigation mesh (`navigation_create`) makes an entity named Navigatio
 
 When a `nav_mesh_3d` is selected, the 3D scene view tints its polygons blue, outlines its edges (brighter where the mesh ends), draws its links as orange arcs, and draws in yellow the path of every agent that walks it. When an agent is selected its path is drawn on its own. Before Play, an agent with `going` on shows the path it would take.
 
-`<samples>/room/walkers.scene` holds walls, a block, a platform with a ramp up to it and four walkers sent across the scene. The picture above is `lathe --editor --scene <samples>/room/walkers.scene --play-ticks 120 --select "Navigation mesh" --view scene --shot docs/media/navigation.png --size 1920x1080 --reference`.
+The scene in the picture above holds walls, a block, a platform with a ramp up to it and four walkers sent across it.
 
 ## Tile maps
 

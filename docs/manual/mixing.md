@@ -54,7 +54,7 @@ Only the depth moves, straight along the new view, so no body moves on the scree
 
 ### Turning
 
-Add to `request` from game code, or use `flatten_turn`. On the next tick with no swing under way, `turn` moves by `step` times the request and the request is cleared; quarter turns use exact axes, so blocks on a grid stay exactly on it. On that tick the collision is made from the new view, the kept contacts are forgotten and the depths are set as above. The camera then swings to the new angle over `ease` seconds along a smooth curve while the bodies in the view hold still, keeping their velocities, and play goes on when it lands. A request made during a swing waits for it to end. `turning` set in a scene file holds the first request back that many seconds, as `<samples>/room/flatten.scene` does.
+Add to `request` from game code, or use `flatten_turn`. On the next tick with no swing under way, `turn` moves by `step` times the request and the request is cleared; quarter turns use exact axes, so blocks on a grid stay exactly on it. On that tick the collision is made from the new view, the kept contacts are forgotten and the depths are set as above. The camera then swings to the new angle over `ease` seconds along a smooth curve while the bodies in the view hold still, keeping their velocities, and play goes on when it lands. A request made during a swing waits for it to end. `turning` set in a scene file holds the first request back that many seconds.
 
 ### The camera
 
@@ -103,8 +103,6 @@ void game::steer ( lathe::query < lathe::rigid_body_2d&, const hero& > heroes, l
 
 Select the entity with the `flatten_3d` and the scene view draws the flattened collision in amber, in the plane through the entity it follows (or 50 meters in front of a camera that follows nothing), next to the green outlines of colliders. Entity, 2D tools, Turn flattened view (`flatten_turn by=1 id=@...`) turns the view by one step, or by `by` steps, -1 for the other way: in the editor it changes `turn` and the camera's rotation and place as one step that undo takes back; while playing it adds to `request`, so the game turns on its next tick. `id` may be left out to use the selected entity, or the scene's first `flatten_3d`. The inspector shows the step, the layers mask and the other fields like any component's.
 
-`<samples>/room/flatten.scene` is the scene in the pictures. The picture above is `lathe --editor --scene <samples>/room/flatten.scene --select Camera --view scene --shot docs/media/flatten.png --size 1920x1080 --reference`, and the clip is `lathe --editor --scene <samples>/room/flatten.scene --view game --record docs/media/clip-flatten.png --record-ticks 150 --record-every 3 --size 1600x900`.
-
 ### Cost
 
 The shapes are made again on every tick from the components, like all physics, so a solid added, moved or removed by game code counts on the next tick. A level of 500 blocks at scattered depths with 10 bodies in the view takes about 1.2 ms a tick on one core of a Ryzen 7 5800X in a release build, turns included (`flatten_large_level_steps_within_budget` holds the median tick under 8 ms).
@@ -131,8 +129,6 @@ Entity, 2D tools, Make a flat (`flat_make id=@... thickness=0.02`) gives a sprit
 
 The tests `flats_draw_in_depth_order_lit_and_shadowed` and `flats_thickness_shows_edge_on` draw flats on the reference renderer and check its pixels: a cube in front hides a flat, a flat hides a cube behind it, a flat casts its shadow on the ground and takes a cube's shadow, and a thick flat seen edge on shows its edge where a thin one is a line.
 
-The picture above is `<samples>/paper/project/flats.scene`, whose art is drawn by a script; it is `lathe --editor --scene project/flats.scene --view game --shot docs/media/flats.png --size 1920x1080`, run in `<samples>/paper` so the scene finds its `art` folder.
-
 The art's `smooth` is kept: off, its pixels stay hard squares however close the camera comes. A `sprite_2d`'s `normals` light the flat too, from the front and from behind, flipped with the art.
 
 ## Depth sprites
@@ -155,7 +151,7 @@ Entity, 2D tools, Give art depth (`depth_make id=@... path=art/hero_depth.png ne
 
 The test `depth_sorts_each_pixel_of_a_card` stands cubes among the near and far halves of one card, in perspective and straight on, and `depth_casts_the_shadow_of_its_shape` compares the shadows of a thin and a thick shape under an overhead sun.
 
-The robots are one model, `<samples>/turned/art/robot.glb`, turned into a sheet from three angles and shown by three `flat_3d` entities; the picture is `lathe --editor --project project/turned.lathe --view game --play-ticks 25 --shot docs/media/depth-sprites.png --size 1920x1080`, run in `<samples>/turned`.
+The robots in the picture are one model turned into a sheet from three angles and shown by three `flat_3d` entities.
 
 ## Pixel meshes
 
@@ -174,8 +170,6 @@ For clips that move in steps as hand-drawn pixel art does, put a [`stepped_3d`](
 A palette is applied last, after exposure, tone and grading, so the colors on screen are exactly those of the picture whatever the camera does. Glow, vignette and local exposure change within a pixel of art, so a mesh with a palette takes none of them. Glass or a glowing particle in front of the mesh still changes what is seen, but only to other colors of the same palette. The camera's smoothing, temporal anti-aliasing and sharpening ([play.md](play.md#post-effects)) leave pixel meshes alone, so their pixels keep hard edges. The pixels lie on a grid fixed in the world and turned with the view, so a mesh that moves across the view goes over by whole pixels and its shading does not crawl while it does. Pixels that are the same size in meters keep the same size on screen in a flattened or straight-on view; in perspective, near ones are larger. For pixel art that lands on whole screen pixels, give the view a height at which a pixel of art is a whole number of screen pixels.
 
 Each view keeps up to 64 palettes and one sheet of 2048 by 2048 pixels for all the pixel meshes in sight. A mesh that would be larger than the sheet, or finds it full, is drawn plain, so keep `pixels` to what the art needs: a 2 m figure at 16 pixels a meter takes about 32 by 36.
-
-The picture is `lathe --editor --project project/turned.project --scene project/pixels.scene --view game --play-ticks 25 --shot docs/media/pixel-meshes.png --size 1920x1080 --reference`, run in `<samples>/turned`.
 
 The test `pixeling_draws_whole_palette_pixels` finds a lit ball drawn in whole blocks of its palette's colors and no others, `pixeling_moves_by_whole_pixels` moves a cone by less than half a pixel and by one, and `pixeling_sorts_each_pixel_among_meshes` pushes cubes through a ball's front and side, in perspective and straight on. `pixeling_palettes_hold_behind_glass_and_glow` puts glass, a glow and a plain ball in front of two balls with palettes of their own, and `pixeling_lamp_at_the_edge_lights_as_on_a_mesh` compares a ball lit from past the view's edge with the same ball drawn plain.
 
@@ -230,7 +224,7 @@ void game::knock ( lathe::query < lathe::handover_2d&, const crate& > crates, co
 }
 ```
 
-`<samples>/room/plane.scene` is the scene in the clip, recorded with `lathe --editor --scene <samples>/room/plane.scene --view scene --record docs/media/clip-handover.png --record-ticks 210 --record-every 3 --size 1600x900`. The crate comes back at the ground's depth, not the depth it left at: once it is back in the flattened view it stands on the ground, and the [depth rule](#depth) puts it there.
+In the clip the crate comes back at the ground's depth, not the depth it left at: once it is back in the flattened view it stands on the ground, and the [depth rule](#depth) puts it there.
 
 ## Turned sprites
 
@@ -272,7 +266,7 @@ The `.turned` file keeps a hash of the model file and the files it reads beside 
 
 ### The Turned Sprites view
 
-Window, Turned Sprites (`view_show view=turned`) opens a tab with a field for each setting, Browse buttons for the sheet, the model and the palette picture, and Turn, Turn again and Use on selected. Name a new sheet's file to start one, or an existing one to load its settings. Below, the view says whether the sheet is up to date, lists its rows, and shows its color, normals or depth at a whole-number zoom with the chosen row marked; Use on selected plays that row. With On the processor checked, turns are drawn on the processor's reference renderer, which gives the same bits on every machine; otherwise on the graphics card. The picture above is `lathe --editor --project project/turned.lathe --act "turned_open path=art/robot.turned" --shot docs/media/turned-sprites.png --size 1920x1080 --reference`, run in `<samples>/turned`.
+Window, Turned Sprites (`view_show view=turned`) opens a tab with a field for each setting, Browse buttons for the sheet, the model and the palette picture, and Turn, Turn again and Use on selected. Name a new sheet's file to start one, or an existing one to load its settings. Below, the view says whether the sheet is up to date, lists its rows, and shows its color, normals or depth at a whole-number zoom with the chosen row marked; Use on selected plays that row. With On the processor checked, turns are drawn on the processor's reference renderer, which gives the same bits on every machine; otherwise on the graphics card.
 
 | Action | Does |
 | --- | --- |

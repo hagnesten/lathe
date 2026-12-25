@@ -654,6 +654,7 @@ void game::fallen ( lathe::events < lathe::take_event > ends, lathe::sounds out 
 | --- | --- |
 | `sim_take id= seconds= file= every=` | Records an entity and all below it; without `file` as `takes/` and its name. `every` keeps the shape of soft things every so many ticks, 2 when left out |
 | `sim_take_read id=` | Gives the length of its take, the bodies with when each appears and goes, and the soft things, as JSON |
+
 ## Force zones
 
 ![The scene view paused at tick 240: a raft carrying a crate, a ball and a barrel float in a block of water and drift with its flow, and a stone lies on the bottom](../media/force-zones.png)

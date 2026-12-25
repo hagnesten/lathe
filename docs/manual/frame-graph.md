@@ -85,6 +85,7 @@ The processor writes the next frame while the graphics card may still draw the o
 Before 1.0 both frames wrote the same buffer. A frame the card had not finished could then take places, colors or lights from the next one: a thing flickered or stood wrong for a frame, or an automatic exposure started from the wrong brightness and took a second to settle.
 
 `gpu::buffer_in_flight` tells whether the frame before may still read a buffer. A Debug build stops at `buffer_mapped` with that condition when code asks to write such memory.
+
 ## When a graph is wrong
 
 `graph_compile` and `graph_record` return false, and `problem` says why with the pass and the texture, for the first mistake only:

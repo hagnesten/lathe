@@ -170,7 +170,7 @@ When a scene has 2D lights and any sprite in it has `normals`, every sprite is s
 
 The view is centered on the `camera_2d` entity with the smallest stable id, or the one its [`shot`](#several-cameras) puts first, and fits its `height` to the view's height; with no camera, the origin is the middle and ten units fill the height. Game code sees both as `lathe::shape_2d` and `lathe::camera_2d` ([sdk.md](scripting.md)).
 
-The editor's scene view fills each shape in its color and draws each sprite and tile map under the entity's outline, with a thin line around a map's edge ([workshop.md](editor.md#the-scene-view)). The picture above is `lathe --editor --shot docs/media/shapes.png --size 1920x1080 --reference --view game`.
+The editor's scene view fills each shape in its color and draws each sprite and tile map under the entity's outline, with a thin line around a map's edge ([workshop.md](editor.md#the-scene-view)).
 
 ### Following and rooms
 
@@ -191,7 +191,7 @@ A `follow_2d` beside a `camera_2d` moves the camera after another entity on ever
 
 A `room_2d` is a box around its entity, `size` times the entity's scale, that holds the view: while the followed target is inside it, the view shows nothing outside it. Where a room is smaller than the view the view is centered on it. When the target enters another room the view moves over in `ease` seconds (0.5) of the new room, slowly at both ends; where rooms overlap the smallest counts, and outside every room the view is free. A target that turns back halfway turns the view back from where it is. Only the picture is held in: the camera's own `position` keeps following, so the same scene fits a wide and a narrow window. The rest of a `follow_2d`'s fields, `passed` to `held`, are the engine's, kept in the world so rewinding and replays show the same view.
 
-The clip is `<samples>/mill`: `lathe --editor --project project/mill.project --view game --record docs/media/rooms.png --record-ticks 480 --record-every 4 --size 1600x900 --reference`, run in that folder. It has no game code.
+The mill in the clip has no game code.
 
 #### Groups
 
@@ -406,8 +406,6 @@ When any sprite drawn under a light layer has normals, the layer first draws the
 
 A low `height` lights mostly the faces turned toward the light across the screen, for hard rim light; a high one lights faces turned out of the screen too, for softer, rounder light.
 
-`<samples>/ledge/project/night.scene` is Ledge at night with a dim blue global light and four lamps that cast shadows. The picture above is `lathe --editor --project <samples>/ledge/project/ledge.lathe --scene <samples>/ledge/project/night.scene --view game --play-ticks 30 --shot docs/media/lights-2d.png --size 1920x1080 --reference`. The room is `<samples>/lamps/project/lamps.scene`, taken the same way after two ticks into `lights-2d-kinds.png`.
-
 #### Flood light
 
 ![A room lit only by what glows in it: a round lamp, a cyan and a pink tube and a pool of lava, with soft shadows behind a post, a ledge and a ball, and red and green light coming back from the side walls](../media/flood-light.png)
@@ -431,9 +429,7 @@ A `glow_2d` beside a `shape_2d`, `sprite_2d`, `tile_map_2d` or `grains_2d` makes
 
 A glowing thing is also lit by its own `color` times `intensity`, so it shows its full colors in the dark, and that works wherever a view is lit, with a `flood_2d` or not. Glows cover each other in drawing order; something that does not glow but stands in front of a glow needs a `glow_2d` with an `intensity` of 0 to hide it. The parts of a picture less than half opaque let light through. A sprite bent by a `skin_2d` glows as its unbent picture. Solid tile maps and 2D colliders with no `glow_2d` stop light too and return half of it, uncolored; anything else lets it pass.
 
-The light is worked out from what is in view, so a glow just outside it lights nothing; draw the sources a little inside the view or give `sky` some light. Each pixel gathers light with rays in all directions, few and close together for near things and many and far apart for distant ones, so the cost is set by the size of the view, not by how many things glow. Right beside a glow the light comes out up to an eighth brighter than exact. The picture is `<samples>/lamps/project/flood.scene`: `lathe --editor --project project/lamps.project --scene project/flood.scene --view game --play-ticks 2 --shot docs/media/flood-light.png --size 1920x1080 --reference`, run in `<samples>/lamps`.
-
-`<samples>/ledge/project/night.scene` is Ledge at night with a dim blue global light and four lamps that cast shadows. The picture above is `lathe --editor --project <samples>/ledge/project/ledge.project --scene <samples>/ledge/project/night.scene --view game --play-ticks 30 --shot docs/media/lights-2d.png --size 1920x1080 --reference`. The room is `<samples>/lamps/project/lamps.scene`, taken the same way after two ticks into `lights-2d-kinds.png`.
+The light is worked out from what is in view, so a glow just outside it lights nothing; draw the sources a little inside the view or give `sky` some light. Each pixel gathers light with rays in all directions, few and close together for near things and many and far apart for distant ones, so the cost is set by the size of the view, not by how many things glow. Right beside a glow the light comes out up to an eighth brighter than exact.
 
 ## Solids and 3D cameras
 
@@ -1305,6 +1301,7 @@ It looks from its own place, so stand it in the open and not inside a table. Its
 The first look is taken whole before the first frame. After that it looks again when a light, the sky or a mesh that stands still changes, and while the game is stopped also when anything else does: one of six ways each frame, so three rounds, the usual two bounces, take 18 frames. With `live` it never stops, and moving things show in mirrors a few frames late. The sixteen nearest to a camera are used. A camera that leaves out layers has a look of its own, without what it does not draw. Flat cameras have none.
 
 `entity_create_3d kind=surround`, or Surround in the Create menu, makes one ten meters wide; selecting it shows its box in the scene view.
+
 ### Real light units
 
 A light's `intensity` is a share of full white unless its `unit` says otherwise. With a real unit it is measured the way lamps are sold and light meters read, it fades with the square of the distance, and the camera decides how bright that looks.
@@ -1426,4 +1423,4 @@ A glTF mesh on a node with a `skin` bends with that skin's joints. Each vertex n
 
 Skinned meshes are bent on the graphics card. Each joint's matrix is its posed place times its inverse bind matrix; a frame writes the matrices of each model and pose once into a buffer, and the vertex shader blends each vertex's joints by their weights, normals and tangents with it, in the main pass and in the sun and lamp shadow passes alike. Entities showing the same model in the same pose share one set of matrices each frame. A vertex naming a joint its skin does not have, or a skin naming a node that does not exist, is refused when the file is read. Morph targets and the details of skinning are in [animation.md](animation.md#3d-animation).
 
-The solids are built in `src/graphics/solids` and drawn by `src/graphics/meshes` into a color and depth target the canvas keeps for the view, on Vulkan and on the processor reference alike. The picture above is `lathe --editor --scene <samples>/room/room.scene --view game --shot docs/media/room.png --size 1920x1080 --reference`.
+The solids are built in `src/graphics/solids` and drawn by `src/graphics/meshes` into a color and depth target the canvas keeps for the view, on Vulkan and on the processor reference alike.

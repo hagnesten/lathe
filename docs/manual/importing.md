@@ -4,7 +4,7 @@
 
 Lathe reads the files of the common 2D tools itself, with its own readers: Aseprite sprites, Photoshop documents, Tiled maps and LDtk projects. They come into a game like any other file ([editor.md](editor.md#importing-files)): dragged onto the editor, picked with Import, or named to `content_import`, and each gets an asset file with a permanent id.
 
-The picture above is a new project with four files made for this page in its `art` folder, shown in the Content view, after `entity_create_map path=art/level.tmx pixels=20`, `entity_create_layers path=art/knight.psd pixels=40` and `entity_create_sheet path=art/hero.aseprite clip=walk pixels=20`, taken with `lathe --editor --project Meadow.lathe --act "..." --content art --shot importing.png --size 1920x1080 --reference`.
+The scene in the picture above was laid out with three actions: `entity_create_map path=art/level.tmx pixels=20`, `entity_create_layers path=art/knight.psd pixels=40` and `entity_create_sheet path=art/hero.aseprite clip=walk pixels=20`.
 
 ## Import settings
 
@@ -108,8 +108,6 @@ The same file with the same settings always makes the same bytes, and the same f
 The Output view's **Imports** lists what each file with settings took: made, from the cache or from the shared cache, with the time and the sizes, or that it failed, with the reason. A CAD file (STEP, IGES or IFC) is listed there too when it holds open sheets, faces that could not be built or cuts that could not be made, with how many of each: a sheet has no volume of its own, so a volume worked out from the model can differ from the one in the CAD program. `import_activity` gives the same list.
 
 ![The Output view on Imports: eight pictures, three of them made, four from the cache and one failed because its file ends too early, each with its time and its sizes](../media/imports.png)
-
-The picture above is `lathe --editor --project Meadow.lathe --content art/icons/heart.png --shot docs/media/import-settings.png --size 1920x1080 --reference`.
 
 ## Large files outside version control
 
