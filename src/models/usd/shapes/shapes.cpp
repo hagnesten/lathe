@@ -1,5 +1,6 @@
 #include "models/usd/shapes/shapes.h"
 #include "models/fixtures/fixtures.h"
+#include "models/usd/curves/curves.h"
 #include "models/usd/looks/looks.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -644,15 +645,21 @@ bool models::shapes_build ( usd_scene& in, const scene_placed& placed, model& ou
 	bool mesh = type == "Mesh";
 	binding held;
 
-	if ( !mesh && type != "Cube" && type != "Sphere" && type != "Cylinder" && type != "Cone" && type != "Capsule" && type != "Plane" )
+	bool strands = curves_are ( type );
+
+	if ( !mesh && !strands && type != "Cube" && type != "Sphere" && type != "Cylinder" && type != "Cone" && type != "Capsule" && type != "Plane" )
 		return true;
 
 	shapes_clear ( in );
 
-	if ( !mesh )
-		shapes_solid ( in, placed.prim, out );
-	else if ( !shapes_faces ( in, placed.prim, out, why ) || !shapes_skin ( in, placed, in.shape.positions.count ( ) / 3, out, held, why ) )
+	if ( strands && !curves_build ( in, placed.prim, out, why ) )
 		return false;
+
+	if ( mesh && ( !shapes_faces ( in, placed.prim, out, why ) || !shapes_skin ( in, placed, in.shape.positions.count ( ) / 3, out, held, why ) ) )
+		return false;
+
+	if ( !mesh && !strands )
+		shapes_solid ( in, placed.prim, out );
 
 	int32_t base = out.vertices.count ( );
 	int32_t first_index = out.indices.count ( );

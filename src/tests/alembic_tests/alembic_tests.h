@@ -50,6 +50,8 @@ namespace tests {
 
 	void abc_flag ( abc_out& to, int32_t frames, bool changing );
 
+	void abc_finish ( abc_out& to, uint64_t top, int32_t frames );
+
 	void alembic_moves_as_it_was_baked ( check& report );
 
 	void alembic_keeps_faces_places_and_looks ( check& report );

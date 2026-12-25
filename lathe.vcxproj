@@ -2390,6 +2390,9 @@
     <ClCompile Include="src\models\stored\stored.cpp">
       <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\models\strands\strands.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\models\swatches\swatches.cpp">
       <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
     </ClCompile>
@@ -2418,64 +2421,67 @@
       <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\crate\crate.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\crating\crating.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\curves\curves.cpp">
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\layer\layer.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\lettering\lettering.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\looks\looks.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\motion\motion.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\package\package.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\reading\reading.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\scene\scene.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\shapes\shapes.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\stage\stage.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\writing\writing.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\written\written.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\volumes\chunks\chunks.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\volumes\grids\grids.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\volumes\surfacing\surfacing.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\wires\files\files.cpp">
-      <lathe_part>src/models/wires/files/files.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\wires\formulas\formulas.cpp">
-      <lathe_part>src/models/wires/files/files.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\wires\kinds\kinds.cpp">
-      <lathe_part>src/models/wires/files/files.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\models\wires\weaving\weaving.cpp">
-      <lathe_part>src/models/wires/files/files.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\navigation\building\heights\heights.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
@@ -5957,6 +5963,9 @@
     <ClCompile Include="src\tests\stowing_tests\stowing_tests.cpp">
       <lathe_part>src/tests/spilling_tests/spilling_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\strands_tests\strands_tests.cpp">
+      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\streaks_tests\streaks_tests.cpp">
       <lathe_part>src/tests/spilling_tests/spilling_tests.cpp</lathe_part>
     </ClCompile>
@@ -8131,6 +8140,7 @@
     <ClInclude Include="src\models\step\step.h" />
     <ClInclude Include="src\models\stl\stl.h" />
     <ClInclude Include="src\models\stored\stored.h" />
+    <ClInclude Include="src\models\strands\strands.h" />
     <ClInclude Include="src\models\swatches\swatches.h" />
     <ClInclude Include="src\models\tangents\tangents.h" />
     <ClInclude Include="src\models\tds\tds.h" />
@@ -8142,6 +8152,7 @@
     <ClInclude Include="src\models\unpacking\unpacking.h" />
     <ClInclude Include="src\models\usd\crate\crate.h" />
     <ClInclude Include="src\models\usd\crating\crating.h" />
+    <ClInclude Include="src\models\usd\curves\curves.h" />
     <ClInclude Include="src\models\usd\layer\layer.h" />
     <ClInclude Include="src\models\usd\lettering\lettering.h" />
     <ClInclude Include="src\models\usd\looks\looks.h" />
@@ -9357,6 +9368,7 @@
     <ClInclude Include="src\tests\stored_tests\stored_tests.h" />
     <ClInclude Include="src\tests\storing_tests\storing_tests.h" />
     <ClInclude Include="src\tests\stowing_tests\stowing_tests.h" />
+    <ClInclude Include="src\tests\strands_tests\strands_tests.h" />
     <ClInclude Include="src\tests\streaks_tests\streaks_tests.h" />
     <ClInclude Include="src\tests\stream_tests\stream_tests.h" />
     <ClInclude Include="src\tests\streams_tests\streams_tests.h" />

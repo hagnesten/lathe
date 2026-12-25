@@ -2665,6 +2665,9 @@
     <Filter Include="src\models\stored">
       <UniqueIdentifier>{22E2631D-1DD2-6676-32DE-BB54E2545C01}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\strands">
+      <UniqueIdentifier>{45C05659-7AD8-E077-3C14-5958A961287A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\swatches">
       <UniqueIdentifier>{0A4B2D39-AF49-495E-296C-DAEF1A873C66}</UniqueIdentifier>
     </Filter>
@@ -2703,6 +2706,9 @@
     </Filter>
     <Filter Include="src\models\usd\crating">
       <UniqueIdentifier>{5CF5482F-0F13-15F6-5AAB-C934CCA5CE15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\curves">
+      <UniqueIdentifier>{7D56246B-E24D-964E-3EAB-640039AB6E0A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\usd\layer">
       <UniqueIdentifier>{106A52A3-B990-3289-CCE2-25F21DDA7B14}</UniqueIdentifier>
@@ -6607,6 +6613,9 @@
     <Filter Include="src\tests\stowing_tests">
       <UniqueIdentifier>{C2F9E629-FF9E-8E1B-7A23-6DCCFE91B5A5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\strands_tests">
+      <UniqueIdentifier>{EEB01051-5787-6746-F6EC-F5752AFFF2A6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\streaks_tests">
       <UniqueIdentifier>{D34224DA-38C9-FC06-8C87-FA2144A6027A}</UniqueIdentifier>
     </Filter>
@@ -10386,6 +10395,9 @@
     <ClCompile Include="src\models\stored\stored.cpp">
       <Filter>src\models\stored</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\strands\strands.cpp">
+      <Filter>src\models\strands</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\swatches\swatches.cpp">
       <Filter>src\models\swatches</Filter>
     </ClCompile>
@@ -10418,6 +10430,9 @@
     </ClCompile>
     <ClCompile Include="src\models\usd\crating\crating.cpp">
       <Filter>src\models\usd\crating</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\curves\curves.cpp">
+      <Filter>src\models\usd\curves</Filter>
     </ClCompile>
     <ClCompile Include="src\models\usd\layer\layer.cpp">
       <Filter>src\models\usd\layer</Filter>
@@ -13952,6 +13967,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\stowing_tests\stowing_tests.cpp">
       <Filter>src\tests\stowing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\strands_tests\strands_tests.cpp">
+      <Filter>src\tests\strands_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\streaks_tests\streaks_tests.cpp">
       <Filter>src\tests\streaks_tests</Filter>
@@ -17801,6 +17819,9 @@
     <ClInclude Include="src\models\stored\stored.h">
       <Filter>src\models\stored</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\strands\strands.h">
+      <Filter>src\models\strands</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\swatches\swatches.h">
       <Filter>src\models\swatches</Filter>
     </ClInclude>
@@ -17833,6 +17854,9 @@
     </ClInclude>
     <ClInclude Include="src\models\usd\crating\crating.h">
       <Filter>src\models\usd\crating</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\curves\curves.h">
+      <Filter>src\models\usd\curves</Filter>
     </ClInclude>
     <ClInclude Include="src\models\usd\layer\layer.h">
       <Filter>src\models\usd\layer</Filter>
@@ -21478,6 +21502,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\stowing_tests\stowing_tests.h">
       <Filter>src\tests\stowing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\strands_tests\strands_tests.h">
+      <Filter>src\tests\strands_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\streaks_tests\streaks_tests.h">
       <Filter>src\tests\streaks_tests</Filter>

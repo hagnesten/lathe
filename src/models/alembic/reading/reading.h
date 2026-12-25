@@ -6,6 +6,7 @@
 #include "models/alembic/archive/archive.h"
 #include "models/gathering/gathering.h"
 #include "models/model/model.h"
+#include "models/strands/strands.h"
 
 #define ALEMBIC_FRAMES_MOST 256
 #define ALEMBIC_MOVED_MOST 268435456ll
@@ -32,6 +33,9 @@ namespace models {
 		archive_property normals;
 		stock::list < int32_t > frames;
 		stock::list < float > times;
+		stock::list < float > widths;
+		strand_plan plan;
+		bool strands = false;
 
 	};
 
@@ -68,6 +72,16 @@ namespace models {
 	bool alembic_values_read ( archive& from, const stock::list < archive_property >& geometry, const char* name, int32_t width, int32_t sample, alembic_values& out );
 
 	bool alembic_build ( alembic_scene& in, int32_t object, model& out );
+
+	bool alembic_strand ( const stock::text& schema );
+
+	bool alembic_strands ( alembic_scene& in, int32_t object, model& out );
+
+	bool alembic_strands_kind ( archive& from, const stock::list < archive_property >& geometry, strand_set& out );
+
+	bool alembic_strands_even ( archive& from, strand_set& out );
+
+	bool alembic_strands_still ( archive& from, const archive_property& points );
 
 	bool alembic_looks ( alembic_scene& in, int32_t object, int32_t count, stock::list < int32_t >& looks );
 

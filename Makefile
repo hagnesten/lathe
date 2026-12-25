@@ -819,6 +819,7 @@ SOURCES = \
 	src/models/step/step.cpp \
 	src/models/stl/stl.cpp \
 	src/models/stored/stored.cpp \
+	src/models/strands/strands.cpp \
 	src/models/swatches/swatches.cpp \
 	src/models/tangents/tangents.cpp \
 	src/models/tds/tds.cpp \
@@ -830,6 +831,7 @@ SOURCES = \
 	src/models/unpacking/unpacking.cpp \
 	src/models/usd/crate/crate.cpp \
 	src/models/usd/crating/crating.cpp \
+	src/models/usd/curves/curves.cpp \
 	src/models/usd/layer/layer.cpp \
 	src/models/usd/lettering/lettering.cpp \
 	src/models/usd/looks/looks.cpp \
@@ -2036,6 +2038,7 @@ SOURCES = \
 	src/tests/stored_tests/stored_tests.cpp \
 	src/tests/storing_tests/storing_tests.cpp \
 	src/tests/stowing_tests/stowing_tests.cpp \
+	src/tests/strands_tests/strands_tests.cpp \
 	src/tests/streaks_tests/streaks_tests.cpp \
 	src/tests/stream_tests/stream_tests.cpp \
 	src/tests/streams_tests/streams_tests.cpp \
@@ -3320,6 +3323,7 @@ HEADERS = \
 	src/models/step/step.h \
 	src/models/stl/stl.h \
 	src/models/stored/stored.h \
+	src/models/strands/strands.h \
 	src/models/swatches/swatches.h \
 	src/models/tangents/tangents.h \
 	src/models/tds/tds.h \
@@ -3331,6 +3335,7 @@ HEADERS = \
 	src/models/unpacking/unpacking.h \
 	src/models/usd/crate/crate.h \
 	src/models/usd/crating/crating.h \
+	src/models/usd/curves/curves.h \
 	src/models/usd/layer/layer.h \
 	src/models/usd/lettering/lettering.h \
 	src/models/usd/looks/looks.h \
@@ -4560,6 +4565,7 @@ HEADERS = \
 	src/tests/stored_tests/stored_tests.h \
 	src/tests/storing_tests/storing_tests.h \
 	src/tests/stowing_tests/stowing_tests.h \
+	src/tests/strands_tests/strands_tests.h \
 	src/tests/streaks_tests/streaks_tests.h \
 	src/tests/stream_tests/stream_tests.h \
 	src/tests/streams_tests/streams_tests.h \

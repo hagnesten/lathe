@@ -139,7 +139,6 @@ void tests::abc_flag ( abc_out& to, int32_t frames, bool changing ) {
 	const int32_t red [ 1 ] = { 1 };
 	stock::list < float > places;
 	stock::list < double > moves;
-	stock::list < uint8_t > times;
 	stock::list < uint64_t > samples;
 
 	to.bytes.resize ( ARCHIVE_HEAD );
@@ -190,8 +189,15 @@ void tests::abc_flag ( abc_out& to, int32_t frames, bool changing ) {
 	abc_child look = { "Red", "AbcGeom_FaceSet_v1", abc_object ( to, abc_values ( to, &group, 1 ), nullptr, 0 ) };
 	abc_child flag = { "Cloth", "AbcGeom_PolyMesh_v1", abc_object ( to, abc_values ( to, &geometry, 1 ), &look, 1 ) };
 	abc_child pole = { "Pole", "AbcGeom_Xform_v3", abc_object ( to, abc_values ( to, &placed, 1 ), &flag, 1 ) };
-	uint64_t top = abc_object ( to, abc_values ( to, nullptr, 0 ), &pole, 1 );
+
+	abc_finish ( to, abc_object ( to, abc_values ( to, nullptr, 0 ), &pole, 1 ), frames );
+
+}
+
+void tests::abc_finish ( abc_out& to, uint64_t top, int32_t frames ) {
+
 	const uint8_t version [ 4 ] = { };
+	stock::list < uint8_t > times;
 
 	abc_natural ( times, 1, 4 );
 	abc_natural ( times, stock::double_bits ( 1.0 ), 8 );

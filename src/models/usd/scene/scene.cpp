@@ -35,7 +35,7 @@ stock::text models::scene_name ( const usd_scene& in, const stage_prim& prim ) {
 
 bool models::scene_built ( const stock::text& type ) {
 
-	const char* const kinds [ ] = { "Xform", "Mesh", "Cube", "Sphere", "Cylinder", "Cone", "Capsule", "Plane", "SkelRoot", "Skeleton", "Camera", "SphereLight", "DistantLight", "RectLight", "DiskLight", "CylinderLight", "PointInstancer" };
+	const char* const kinds [ ] = { "Xform", "Mesh", "Cube", "Sphere", "Cylinder", "Cone", "Capsule", "Plane", "BasisCurves", "NurbsCurves", "Points", "SkelRoot", "Skeleton", "Camera", "SphereLight", "DistantLight", "RectLight", "DiskLight", "CylinderLight", "PointInstancer" };
 
 	for ( const char* one : kinds )
 		if ( type == one )

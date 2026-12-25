@@ -45,13 +45,15 @@ bool models::alembic_read ( const uint8_t* bytes, int64_t size, model& out, stoc
 
 		if ( schema.starts ( "AbcGeom_PolyMesh" ) || schema.starts ( "AbcGeom_SubD" ) )
 			fine = alembic_build ( in, i, out );
-		else if ( schema.starts ( "AbcGeom_Curve" ) || schema.starts ( "AbcGeom_Points" ) || schema.starts ( "AbcGeom_NuPatch" ) )
+		else if ( alembic_strand ( schema ) )
+			fine = alembic_strands ( in, i, out );
+		else if ( schema.starts ( "AbcGeom_NuPatch" ) )
 			in.skipped++;
 
 	}
 
 	if ( fine && in.meshes.empty ( ) && in.skipped > 0 )
-		fine = archive_fail ( in.from, "it holds only curves, loose points or smooth patches, and Lathe reads its meshes" );
+		fine = archive_fail ( in.from, "it holds only smooth patches, and Lathe reads its meshes, curves and points" );
 
 	if ( fine && alembic_clip ( in, out ) )
 		return gather_finish ( out, why );
@@ -73,7 +75,7 @@ bool models::alembic_nodes ( alembic_scene& in, model& out ) {
 		stock::list < archive_property > values;
 		model_node made;
 		stock::text schema = object.schema;
-		bool mesh = schema.starts ( "AbcGeom_PolyMesh" ) || schema.starts ( "AbcGeom_SubD" );
+		bool mesh = schema.starts ( "AbcGeom_PolyMesh" ) || schema.starts ( "AbcGeom_SubD" ) || alembic_strand ( schema );
 		bool placed = schema.starts ( "AbcGeom_Xform" );
 
 		made.parent = object.parent >= 0 ? in.node_of [ object.parent ] : -1;
@@ -406,6 +408,197 @@ bool models::alembic_build ( alembic_scene& in, int32_t object, model& out ) {
 
 }
 
+bool models::alembic_strand ( const stock::text& schema ) {
+
+	return schema.starts ( "AbcGeom_Curve" ) || schema.starts ( "AbcGeom_Points" );
+
+}
+
+bool models::alembic_strands_kind ( archive& from, const stock::list < archive_property >& geometry, strand_set& out ) {
+
+	const archive_property* counts = archive_find ( geometry, "nVertices" );
+	const archive_property* kinds = archive_find ( geometry, "curveBasisAndType" );
+	const archive_property* orders = archive_find ( geometry, ".orders" );
+	const archive_property* knots = archive_find ( geometry, ".knots" );
+	const archive_property* weights = archive_find ( geometry, "w" );
+	stock::list < int32_t > kind;
+
+	if ( ( counts && !archive_wholes ( from, *counts, 0, out.counts ) ) || ( kinds && !archive_wholes ( from, *kinds, 0, kind ) ) || ( orders && !archive_wholes ( from, *orders, 0, out.orders ) ) || ( knots && !archive_doubles ( from, *knots, 0, out.knots ) ) || ( weights && weights->kind == archive_kind::ARRAY && !archive_doubles ( from, *weights, 0, out.weights ) ) )
+		return false;
+
+	if ( kind.count ( ) < 3 )
+		return true;
+
+	if ( kind [ 1 ] == 1 )
+		out.ends = strand_ends::CLOSED;
+
+	if ( kind [ 0 ] == 0 )
+		out.shape = kind [ 2 ] == 2 ? strand_shape::SPLINE : kind [ 2 ] == 3 ? strand_shape::THROUGH : kind [ 2 ] == 1 ? strand_shape::BEZIER : strand_shape::STRAIGHT;
+
+	if ( kind [ 0 ] == 1 && kind [ 2 ] == 3 ) {
+
+		out.shape = strand_shape::THROUGH;
+		out.ends = out.ends == strand_ends::CLOSED ? strand_ends::CLOSED : strand_ends::PINNED;
+
+	}
+
+	if ( kind [ 0 ] != 2 )
+		return true;
+
+	out.shape = strand_shape::KNOTTED;
+
+	return !out.knots.empty ( ) || alembic_strands_even ( from, out );
+
+}
+
+bool models::alembic_strands_even ( archive& from, strand_set& out ) {
+
+	bool cubic = true;
+
+	for ( int32_t order : out.orders )
+		cubic = cubic && order == 4;
+
+	if ( cubic || out.ends == strand_ends::CLOSED ) {
+
+		out.shape = strand_shape::SPLINE;
+
+		return true;
+
+	}
+
+	for ( int32_t i = 0; i < out.counts.count ( ); i++ ) {
+
+		int64_t needed = static_cast < int64_t > ( stock::max ( out.counts [ i ], 0 ) ) + stock::max ( strands_order ( out, i ), 0 );
+
+		from.work += needed;
+
+		if ( from.work > ARCHIVE_WORK_MOST )
+			return archive_fail ( from, "it holds more than Lathe takes" );
+
+		for ( int64_t k = 0; k < needed; k++ )
+			out.knots.push ( static_cast < double > ( k ) );
+
+	}
+
+	return true;
+
+}
+
+bool models::alembic_strands_still ( archive& from, const archive_property& points ) {
+
+	archive_piece first;
+	archive_piece other;
+
+	if ( points.samples < 2 || points.last == 0 || !archive_sample ( from, points, 0, first ) )
+		return true;
+
+	for ( int32_t i = 1; i < points.samples; i++ )
+		if ( !archive_sample ( from, points, i, other ) || other.size != first.size )
+			return true;
+
+	return false;
+
+}
+
+bool models::alembic_strands ( alembic_scene& in, int32_t object, model& out ) {
+
+	stock::list < archive_property > geometry;
+	stock::list < float > places;
+	stock::list < float > spots;
+	stock::list < int32_t > normal_of;
+	alembic_values widths;
+	alembic_mesh mesh;
+	strand_set set;
+	stock::text why;
+	int32_t node = in.node_of [ object ];
+	bool loose = in.from.objects [ object ].schema.starts ( "AbcGeom_Points" );
+
+	if ( !alembic_inner ( in.from, in.from.objects [ object ], ".geom", geometry ) )
+		return false;
+
+	const archive_property* points = archive_find ( geometry, "P" );
+	const archive_property* counts = archive_find ( geometry, "nVertices" );
+
+	if ( !points || points->samples == 0 || node < 0 )
+		return true;
+
+	if ( !archive_reals ( in.from, *points, 0, places ) || !alembic_strands_kind ( in.from, geometry, set ) || !alembic_values_read ( in.from, geometry, loose ? ".widths" : "width", 1, 0, widths ) )
+		return false;
+
+	set.points = places.count ( ) / 3;
+
+	if ( loose )
+		set.shape = strand_shape::LOOSE;
+
+	if ( !strands_plan ( set, mesh.plan, why ) )
+		return archive_fail ( in.from, why.get ( ) );
+
+	in.from.work += mesh.plan.from.count ( ) + static_cast < int64_t > ( mesh.plan.samples.count ( ) ) * mesh.plan.sides * 3;
+
+	if ( in.from.work > ARCHIVE_WORK_MOST )
+		return archive_fail ( in.from, "it holds more than Lathe takes" );
+
+	for ( int32_t index : widths.indices )
+		mesh.widths.push ( index >= 0 ? widths.values [ index ] : 0.0f );
+
+	if ( widths.indices.empty ( ) )
+		mesh.widths = widths.values;
+
+	strands_place ( mesh.plan, places, mesh.widths, spots );
+
+	if ( spots.empty ( ) )
+		return true;
+
+	const stock::matrix4 world = out.nodes [ node ].rest_world;
+
+	in.shape.positions.clear ( );
+	in.shape.normals.clear ( );
+	in.shape.flats.clear ( );
+	in.shape.uvs.clear ( );
+	in.shape.smoothed = false;
+	in.shape.smooth = true;
+	in.shape.look = gather_look ( in.shape, stock::text ( ) );
+
+	for ( stock::list < gathered_corner >& group : in.shape.groups )
+		group.clear ( );
+
+	for ( int32_t i = 0; i + 2 < spots.count ( ); i += 3 ) {
+
+		stock::vector3 at = stock::transform_point ( world, stock::vector3 { spots [ i ], spots [ i + 1 ], spots [ i + 2 ] } );
+		const float parts [ 3 ] = { at.x, at.y, at.z };
+
+		in.shape.positions.add ( parts, 3 );
+
+	}
+
+	strands_faces ( mesh.plan, stock::list < int32_t > ( ), in.shape );
+
+	int32_t base = out.vertices.count ( );
+	int32_t first_part = out.parts.count ( );
+
+	if ( !gather_build ( in.shape, stock::text ( ), node, -1, out, why ) )
+		return archive_fail ( in.from, why.get ( ) );
+
+	if ( stock::determinant ( stock::upper ( world ) ) < 0.0f && out.parts.count ( ) > first_part )
+		gather_turn_over ( out, out.parts [ first_part ].first_index );
+
+	normal_of.fill ( out.vertices.count ( ) - base, -1 );
+	mesh.object = object;
+	mesh.node = node;
+	mesh.points = *points;
+	mesh.strands = true;
+
+	bool moves = ( !counts || counts->last == 0 ) && !alembic_strands_still ( in.from, *points );
+
+	if ( !in.from.why.empty ( ) || ( moves && out.vertices.count ( ) > base && !alembic_frames ( in, mesh, base, normal_of, out ) ) )
+		return false;
+
+	in.meshes.push ( stock::move ( mesh ) );
+
+	return true;
+
+}
+
 bool models::alembic_looks ( alembic_scene& in, int32_t object, int32_t count, stock::list < int32_t >& looks ) {
 
 	stock::list < archive_property > values;
@@ -482,8 +675,16 @@ bool models::alembic_frames ( alembic_scene& in, alembic_mesh& mesh, int32_t bas
 		alembic_values normals;
 		model_morph made;
 
-		if ( !archive_reals ( in.from, mesh.points, frame, places ) || !alembic_values_read ( in.from, geometry, "N", 3, frame, normals ) )
+		if ( !archive_reals ( in.from, mesh.points, frame, places ) || ( !mesh.strands && !alembic_values_read ( in.from, geometry, "N", 3, frame, normals ) ) )
 			return false;
+
+		if ( mesh.strands ) {
+
+			const stock::list < float > woven = places;
+
+			strands_place ( mesh.plan, woven, mesh.widths, places );
+
+		}
 
 		if ( places.count ( ) / 3 != points )
 			return archive_fail ( in.from, "a mesh changes how many points it has while it moves" );
