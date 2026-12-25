@@ -1,5 +1,6 @@
 #include "workshop/interfacing/interfacing.h"
 #include "workshop/playing/playing.h"
+#include "play/captioning/captioning.h"
 #include "play/session/session.h"
 #include "gui/game/stage/stage.h"
 #include "gui/languages/strings/strings.h"
@@ -58,6 +59,22 @@ void workshop::interfacing_register ( action_registry& registry ) {
 		}
 	} );
 
+	actions_row ( registry, {
+		.name = "game_captions",
+		.title = "Game captions",
+		.description = "Picks which captions the game shows, as a player's setting does, while it plays or not. With a text it also shows that one now, to see how it looks. Nothing is saved with the project.",
+		.menu = "Play/Captions",
+		.keywords = "captions subtitles speech sound deaf hearing accessibility",
+		.needs = ACTION_NEEDS_PROJECT,
+		.journaled = false,
+		.run = interfacing_captions,
+		.arguments = {
+			{ .name = "shown", .kind = argument_kind::CHOICE, .tip = "speech is only what is spoken, all is other sounds too", .required = true, .choices = "off speech all" },
+			{ .name = "text", .tip = "A text of the string tables to show now, by its name" },
+			{ .name = "speaker", .tip = "Who says it, by the name of a text; without one it is shown as a sound" }
+		}
+	} );
+
 }
 
 int32_t workshop::interfacing_vision_of ( const graphics::vision_filter& filter ) {
@@ -67,6 +84,42 @@ int32_t workshop::interfacing_vision_of ( const graphics::vision_filter& filter 
 			return i;
 
 	return 0;
+
+}
+
+bool workshop::interfacing_captions ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* const names [ 3 ] = { "off", "speech", "all" };
+	const char* wanted = given.get ( "shown" );
+	const char* words = given.get ( "text" );
+	const char* speaker = given.get ( "speaker" );
+
+	if ( !at.play ) {
+
+		out.message = stock::text ( "there is no game here" );
+
+		return false;
+
+	}
+
+	for ( int32_t i = 0; i < 3; i++ )
+		if ( stock::equal ( wanted, names [ i ] ) )
+			at.play->stage.captions = static_cast < lathe::ui_captions > ( i );
+
+	if ( words && words [ 0 ] ) {
+
+		sound::caption_line line;
+
+		line.key = stock::text ( words );
+		line.speaker = stock::text ( speaker ? speaker : "" );
+		line.spoken = speaker && speaker [ 0 ];
+		play::captioning_say ( at.play->hearing.captions, line );
+
+	}
+
+	out.message = stock::writer ( ).add ( "the game's captions: " ).add ( wanted ).take ( );
+
+	return true;
 
 }
 

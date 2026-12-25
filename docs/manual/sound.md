@@ -226,6 +226,34 @@ An emitter with `loop` on picks again each time a sound ends, after the wait. A 
 
 The action `sound_set_make path=steps sounds=sounds/step_*,sounds/scuff.wav order=shuffle` writes a set. A set is a text file, read again while the game plays when it changes; a mistake in it is reported in the Console with its line, and the last good one stays. Shipping a scene that names a set takes the set's sounds along.
 
+## Captions
+
+A captions file beside a sound, with the same name, shows its words on the screen whenever the sound starts: `sounds/halt.captions` belongs to `sounds/halt.wav`. It works for sounds played from code, for emitters and for each sound a set picks.
+
+```
+lathe captions 1
+speech "guard.halt" by "names.guard"
+speech "guard.hands" at 1.4 for 2 by "names.guard"
+sound "rifle.raised" at 2.1
+```
+
+| Part | Says |
+| --- | --- |
+| `speech`, `sound` | Whether it is spoken or another sound, then the name of its text in the [string tables](interface.md#languages). A sound is shown in brackets |
+| `at` | Seconds into the sound, 0 when left out. A sound played faster or higher brings its captions sooner |
+| `for` | How long it stays, 0.1 to 60 seconds. Left out, it stays as long as it takes to read, between 1.5 and 7 seconds |
+| `by` | Who speaks, also a text of the string tables, shown before the words |
+
+The words follow the player's language, and captions already on the screen change with it. A dubbed line can have its own captions file beside it, with its own times; without one it uses the game's.
+
+`screen.captions ( lathe::ui_captions::ALL )` sets what the player wants to see: `OFF`, `SPEECH`, which a game starts with, or `ALL`. `out.caption ( "guard.halt", "names.guard" )` shows one without a file, for a voice that is made as the game runs. A caption belongs to the player's own screen: one shown on a server is not sent to its clients, but a sound sent to them brings its captions there.
+
+Captions stand at the bottom of the screen inside the safe area, the four newest at most, over everything else. They grow with the [player's text size](interface.md#the-players-text-size), and look like the game's labels unless the style has a class named `caption` with a font, size, colors or padding of its own.
+
+![A game with a menu, a spoken caption with its speaker and a sound caption below it](../media/captions.png)
+
+In the editor, `game_captions shown=all text=guard.halt speaker=names.guard` picks what is shown and puts one text on the screen to see how it looks. A captions file is read again when it changes, a mistake in it is reported in the Console with its line, and shipping a game takes its captions along.
+
 ## Music
 
 `music` plays a sound file of any [kind](play.md#sound-files) over and over, by its path in the game's folder: `out.music ( "music/calm.ogg", 2.0f, "music" )`. A WAV or Ogg Vorbis file is read as it plays, out of the game's pack in a shipped game, and never held whole in memory. A FLAC or MP3 file is held as it is on disk and unpacked as it plays; AIFF and FLAC in Ogg pages are unpacked whole. A track keeps about a second and a half ready, filled by a thread of its own, so it plays on while a level loads. A WAV file with loop points repeats between them; any other repeats from its start, without a gap.

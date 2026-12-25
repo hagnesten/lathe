@@ -8,6 +8,7 @@
 
 #define CAPTIONING_DUE_MOST 256
 #define CAPTIONING_LOOK 0.5
+#define CAPTIONING_STEP_MOST 0.25
 
 namespace play {
 
@@ -33,6 +34,7 @@ namespace play {
 		stock::list < captioned_sound > sounds;
 		stock::list < caption_due > due;
 		double now = 0.0;
+		double looked = -1.0;
 		stock::text problem;
 
 	};
@@ -48,5 +50,7 @@ namespace play {
 	void captioning_pass ( captioning_state& state, double seconds );
 
 	void captioning_show ( captioning_state& state, gui::stage& on );
+
+	void captioning_stopped ( captioning_state& state, gui::stage& on, double clock );
 
 }

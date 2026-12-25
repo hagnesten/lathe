@@ -112,6 +112,16 @@ void play::captioning_show ( captioning_state& state, gui::stage& on ) {
 
 }
 
+void play::captioning_stopped ( captioning_state& state, gui::stage& on, double clock ) {
+
+	if ( state.looked >= 0.0 )
+		captioning_pass ( state, stock::clamp ( clock - state.looked, 0.0, CAPTIONING_STEP_MOST ) );
+
+	state.looked = clock;
+	captioning_show ( state, on );
+
+}
+
 void play::captioning_pass ( captioning_state& state, double seconds ) {
 
 	if ( seconds > 0.0 )

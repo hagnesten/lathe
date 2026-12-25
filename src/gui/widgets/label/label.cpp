@@ -15,9 +15,9 @@ int32_t gui::label ( context& ui, const char* words, tone ink, int32_t index ) {
 
 }
 
-stock::text gui::label_lines ( const context& ui, const stock::text& words, float room ) {
+stock::text gui::label_lines ( const context& ui, const stock::text& words, float room, float text_size, const fonts::face* font ) {
 
-	float size = ui.look ? ui.look->text : 16.0f;
+	float size = text_size > 0.0f ? text_size : ui.look ? ui.look->text : 16.0f;
 	float width = 0.0f;
 	float tall = 0.0f;
 	int32_t from = 0;
@@ -36,7 +36,7 @@ stock::text gui::label_lines ( const context& ui, const stock::text& words, floa
 
 		if ( i > 0 && place != stock::wrap_place::NEVER ) {
 
-			layout_text ( ui, label_line ( words, from, at ).get ( ), size, width, tall );
+			layout_text ( ui, label_line ( words, from, at ).get ( ), size, width, tall, font );
 
 			if ( width > room + 0.5f && last > from ) {
 

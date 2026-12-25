@@ -240,6 +240,7 @@ void play::hearing_stop ( hearing_state& state ) {
 	microphone_forget ( state.input );
 	control_close ( state.control );
 	state.shelf = sound_shelf ( );
+	state.captions = captioning_state ( );
 	state.loose.clear ( );
 	state.aloud = false;
 

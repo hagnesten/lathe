@@ -1,6 +1,10 @@
 #include "tests/caption_tests/caption_tests.h"
 #include "tests/build_tests/build_tests.h"
 #include "tests/interface_tests/interface_tests.h"
+#include "tests/journal_tests/journal_tests.h"
+#include "tests/shell_tests/shell_tests.h"
+#include "workshop/actions/actions.h"
+#include "workshop/project/project.h"
 #include "tests/speaking_tests/speaking_tests.h"
 #include "gui/game/subtitles/subtitles.h"
 #include "os/files/files/files.h"
@@ -171,10 +175,49 @@ void tests::captions_are_drawn_inside_the_screen ( check& report ) {
 
 }
 
+void tests::captions_are_picked_in_the_editor ( check& report ) {
+
+	shell_bench bench;
+	workshop::project open;
+	gui::stage& on = bench.made.play.stage;
+
+	shell_bench_start ( bench );
+	bench.at.game = &open;
+	shell_bench_open ( bench );
+
+	workshop::action_result said = workshop::actions_command ( bench.registry, bench.at, "game_captions shown=all text=door" );
+
+	play::captioning_show ( bench.made.play.hearing.captions, on );
+	report.expect ( said.fine && on.captions == lathe::ui_captions::ALL && on.captioned.count ( ) == 1 && on.captioned [ 0 ] == "[door]", said.message.get ( ) );
+	said = workshop::actions_command ( bench.registry, bench.at, "game_captions shown=speech" );
+	play::captioning_show ( bench.made.play.hearing.captions, on );
+	report.expect ( said.fine && on.captions == lathe::ui_captions::SPEECH && on.captioned.empty ( ), "speech leaves the sound out" );
+	report.expect ( !workshop::actions_command ( bench.registry, bench.at, "game_captions shown=some" ).fine, "a choice that is not offered is refused" );
+
+	play::captioning_state& captions = bench.made.play.hearing.captions;
+
+	on.captions = lathe::ui_captions::ALL;
+
+	for ( int32_t i = 0; i <= 4; i++ )
+		play::captioning_stopped ( captions, on, 100.0 + i * 0.25 );
+
+	report.same ( on.captioned.count ( ), 1, "with the game stopped it stays while it is read" );
+
+	for ( int32_t i = 5; i <= 8; i++ )
+		play::captioning_stopped ( captions, on, 100.0 + i * 0.25 );
+
+	report.same ( on.captioned.count ( ), 0, "and then goes" );
+	workshop::actions_command ( bench.registry, bench.at, "game_captions shown=all text=door" );
+	play::hearing_stop ( bench.made.play.hearing );
+	report.expect ( captions.due.empty ( ), "a game that ends leaves none behind" );
+
+}
+
 void tests::caption_tests ( suite& into ) {
 
 	into.add ( "captions_read_and_write", captions_read_and_write );
 	into.add ( "captions_follow_their_sound_and_language", captions_follow_their_sound_and_language );
 	into.add ( "captions_are_drawn_inside_the_screen", captions_are_drawn_inside_the_screen );
+	into.add ( "captions_are_picked_in_the_editor", captions_are_picked_in_the_editor );
 
 }

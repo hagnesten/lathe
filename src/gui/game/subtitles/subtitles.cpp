@@ -75,15 +75,16 @@ void gui::subtitles_add ( stage& on ) {
 
 		int32_t said = label ( ui, "words", tone::TEXT );
 
+		stage_dress ( on, said, skin_find ( on.styled.skins, "label" ) );
 		stage_dress ( on, said, skin );
-		ui.nodes [ said ].skin = SKINS_NONE;
-		ui.nodes [ said ].padding = 0.0f;
-		ui.nodes [ said ].want_width = 0.0f;
-		ui.nodes [ said ].want_height = 0.0f;
 
-		float shrunk = look.text / stock::max ( ui.nodes [ said ].text_size, 1.0f );
+		node& one = ui.nodes [ said ];
 
-		ui.nodes [ said ].words = label_lines ( ui, on.captioned [ i ], on.safe_box [ 2 ] * SUBTITLES_WIDE * shrunk );
+		one.skin = skin >= 0 ? SKINS_NONE : one.skin;
+		one.padding = 0.0f;
+		one.want_width = 0.0f;
+		one.want_height = 0.0f;
+		one.words = label_lines ( ui, on.captioned [ i ], on.safe_box [ 2 ] * SUBTITLES_WIDE, one.text_size, one.font );
 		end ( ui );
 
 	}

@@ -30,4 +30,6 @@ namespace workshop {
 
 	bool interfacing_text_size ( action_context& at, const action_values& given, action_result& out );
 
+	bool interfacing_captions ( action_context& at, const action_values& given, action_result& out );
+
 }

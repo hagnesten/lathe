@@ -13,6 +13,7 @@
 #include "workshop/pacing/pacing.h"
 #include "workshop/playing/playing.h"
 #include "workshop/whitening/whitening.h"
+#include "play/captioning/captioning.h"
 #include "play/interface/interface.h"
 #include "play/readying/readying.h"
 #include "play/answering/answering.h"
@@ -554,6 +555,9 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 
 	if ( playing && !tile.guest )
 		play::storing_settle ( play );
+
+	if ( !playing )
+		play::captioning_stopped ( play.hearing.captions, stage, seen.time );
 
 	double time = play::play_shown_time ( play );
 	input::device_frame held;

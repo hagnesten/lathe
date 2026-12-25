@@ -10,6 +10,8 @@ namespace tests {
 
 	void captions_are_drawn_inside_the_screen ( check& report );
 
+	void captions_are_picked_in_the_editor ( check& report );
+
 	void caption_tests ( suite& into );
 
 }
