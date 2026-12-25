@@ -111,6 +111,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.surfacing = &made.surfacing;
 	at.graphing = &made.graphing;
 	at.rows = &made.table_file;
+	at.single = &made.single_wanted;
 	at.window_wanted = &made.window_wanted;
 	at.theme = &made.theme_mode;
 	at.folded = &made.folded_sections;
@@ -432,6 +433,8 @@ bool workshop::shell_leave_project ( shell& made ) {
 		rehearsing_close ( kept );
 
 	films::making_drop ( made.films );
+	singles_drop ( made.single );
+	made.single.path = stock::text ( );
 	static_cast < shell_project& > ( made ) = shell_project ( );
 	made.menu = SHELL_MENU_NONE;
 	made.ui.focus = 0;
@@ -1999,7 +2002,12 @@ void workshop::shell_reference_pick ( shell& made, const find_hit& hit ) {
 	else
 		values = targeting_text_value ( hit.line );
 
-	shell_act ( made, action_line ( "field_set" ).entity ( "id", target.entity ).text ( "field", target.field ).text ( "values", values ) );
+	if ( !target.object.empty ( ) && hit.line.empty ( ) )
+		shell_act ( made, action_line ( "object_reset" ).text ( "path", target.object ).text ( "field", target.field ) );
+	else if ( !target.object.empty ( ) )
+		shell_act ( made, action_line ( "object_set" ).text ( "path", target.object ).text ( "field", target.field ).text ( "values", values ) );
+	else
+		shell_act ( made, action_line ( "field_set" ).entity ( "id", target.entity ).text ( "field", target.field ).text ( "values", values ) );
 
 }
 

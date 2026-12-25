@@ -573,6 +573,20 @@ A double click on a `.csv` or `.tsv` file in the Content view, or the name of an
 | `table_row_remove path=data/weapons.csv key=axe` | Takes a row away |
 | `table_column_add path=data/weapons.csv column=offset.y`, `table_column_remove` | Adds an empty column, or takes one away with its values |
 
+### Data objects
+
+A struct of the game's code can keep each of its objects in a file of its own ([scripting.md](scripting.md#one-file-for-each-object)). A click on such a file in the Content view shows its fields in the inspector (`src/workshop/views/singles`), with the same sliders, colors, choices and file pickers a component has. A field the file changes has an arrow that gives it back to the code. Every change is written to the file at once and can be undone, and a running game takes it on the next frame. A file with comments in it is only shown, since writing it would lose them.
+
+**New data object** in the menu of a right click in the Content view makes one in that folder. In a folder no struct names, it makes one of the game's only such struct, and is gray when there are several.
+
+| Action | Does |
+| --- | --- |
+| `object_create type=weapon [name=bows/long] [like=sword]` | Makes an object, as a copy of another one if `like` names it; without a name it takes the first free one |
+| `object_show path=data/weapons/sword.json` | Shows it in the inspector |
+| `object_set path=data/weapons/sword.json field=damage values=12` | Changes one field; a dot reaches a value inside another, such as `offset.y` |
+| `object_reset path=data/weapons/sword.json field=damage` | Gives a field back to the code |
+| `object_pick path=data/weapons/sword.json field=picture` | Opens the finder to pick the field's file |
+
 ### Presets
 
 ![The Presets view beside the inspector: two Light 3D presets, Warm fire marked Default, and two Mesh 3D presets, each with apply, default and delete buttons](../media/presets.png)

@@ -6148,6 +6148,9 @@
     <Filter Include="src\tests\silhouette_tests">
       <UniqueIdentifier>{BDA3CF95-15B4-E19B-CF89-A292E1669B15}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\singles_tests">
+      <UniqueIdentifier>{A5E99A94-AF91-77CA-23EE-D83EB7CEE956}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\sized_integers_tests">
       <UniqueIdentifier>{6D6AF082-62C6-7336-EB59-A9125D687AD9}</UniqueIdentifier>
     </Filter>
@@ -7054,6 +7057,9 @@
     <Filter Include="src\workshop\shooting">
       <UniqueIdentifier>{BAE2B058-755B-46DB-071A-603F22769A02}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\singles">
+      <UniqueIdentifier>{0E0E438E-D0EF-5703-0F29-DFED577527AD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\skeletons">
       <UniqueIdentifier>{DCF1F023-1BC3-6C3D-4178-0D2D1A84C81A}</UniqueIdentifier>
     </Filter>
@@ -7389,6 +7395,9 @@
     </Filter>
     <Filter Include="src\workshop\views\shortcuts">
       <UniqueIdentifier>{EE00F5A8-E3D6-706F-E2C8-B11437F890B2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\singles">
+      <UniqueIdentifier>{F10028AF-D551-9F65-418A-39797C122FF8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\space">
       <UniqueIdentifier>{BCF86EEA-65FB-66D7-400F-CD28ACC70DB8}</UniqueIdentifier>
@@ -13113,6 +13122,9 @@
     <ClCompile Include="src\tests\silhouette_tests\silhouette_tests.cpp">
       <Filter>src\tests\silhouette_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\singles_tests\singles_tests.cpp">
+      <Filter>src\tests\singles_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\sized_integers_tests\sized_integers_tests.cpp">
       <Filter>src\tests\sized_integers_tests</Filter>
     </ClCompile>
@@ -13998,6 +14010,9 @@
     <ClCompile Include="src\workshop\shooting\shooting.cpp">
       <Filter>src\workshop\shooting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\singles\singles.cpp">
+      <Filter>src\workshop\singles</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\skeletons\skeletons.cpp">
       <Filter>src\workshop\skeletons</Filter>
     </ClCompile>
@@ -14330,6 +14345,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\shortcuts\shortcuts.cpp">
       <Filter>src\workshop\views\shortcuts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\singles\singles.cpp">
+      <Filter>src\workshop\views\singles</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\space\space.cpp">
       <Filter>src\workshop\views\space</Filter>
@@ -20252,6 +20270,9 @@
     <ClInclude Include="src\tests\silhouette_tests\silhouette_tests.h">
       <Filter>src\tests\silhouette_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\singles_tests\singles_tests.h">
+      <Filter>src\tests\singles_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\sized_integers_tests\sized_integers_tests.h">
       <Filter>src\tests\sized_integers_tests</Filter>
     </ClInclude>
@@ -21143,6 +21164,9 @@
     <ClInclude Include="src\workshop\shooting\shooting.h">
       <Filter>src\workshop\shooting</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\singles\singles.h">
+      <Filter>src\workshop\singles</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\skeletons\skeletons.h">
       <Filter>src\workshop\skeletons</Filter>
     </ClInclude>
@@ -21475,6 +21499,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\shortcuts\shortcuts.h">
       <Filter>src\workshop\views\shortcuts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\singles\singles.h">
+      <Filter>src\workshop\views\singles</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\space\space.h">
       <Filter>src\workshop\views\space</Filter>

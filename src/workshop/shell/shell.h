@@ -69,6 +69,7 @@
 #include "content/intake/intake.h"
 #include "content/teaching/teaching.h"
 #include "workshop/rows/rows.h"
+#include "workshop/singles/singles.h"
 #include "workshop/tuning/tuning.h"
 #include "os/files/watching/watching.h"
 #include "os/window/monitor_hdr/monitor_hdr.h"
@@ -587,6 +588,7 @@ namespace workshop {
 		stock::text state_typed;
 		stock::text table_type;
 		rows_sheet table_file;
+		stock::text single_wanted;
 		ship_report shipped;
 		weighed_state weighed;
 		stock::text ship_folder;
@@ -683,6 +685,7 @@ namespace workshop {
 		const action_registry* registry = nullptr;
 		action_context* at = nullptr;
 		films::making_job films;
+		single_sheet single;
 		gui::context ui;
 		gui::theme look;
 		const fonts::face* font = nullptr;

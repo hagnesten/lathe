@@ -474,6 +474,34 @@ Rows are read when the project opens and cannot be changed by the game. Saving t
 
 The Table view shows and changes a table ([editor.md](editor.md#data-tables)).
 
+### One file for each object
+
+When the attribute names a folder, with a `/` at its end, every `.json` file in it is one object. That suits things with many fields that different people work on at once, such as the characters or items of a large game:
+
+```cpp
+struct [[lathe::row ( "data/weapons/" )]] weapon {
+
+	const char* title = "";
+	float damage = 1.0f;
+	element kind = element::NONE;
+	lathe::asset picture;
+
+};
+```
+
+`data/weapons/bows/long.json`:
+
+```json
+{
+  "title": "Long bow",
+  "damage": 7
+}
+```
+
+The game reads the objects with `lathe::rows` as it reads a table. An object's key is its path in the folder without the ending, so this one is `weapons.find ( "bows/long" )`, and the objects are in order of their keys. A file holds only what differs from the code: a change to a field's value in the struct reaches every object that leaves the field out. Fields are named as the columns of a table are, and a value that does not fit is an error that names the file and the field. A folder that is not there holds no objects.
+
+A click on an object in the Content view shows it in the inspector ([editor.md](editor.md#data-objects)).
+
 ## Importers
 
 A file no reader of the engine knows can come in through one the game's code has. A function with the `importer` attribute says what it makes and which ending it reads:

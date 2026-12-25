@@ -41,6 +41,8 @@ namespace workshop {
 
 	void views_content_pick ( shell& made, const stock::text& path, listing_kind kind );
 
+	stock::text views_content_opener ( const shell& made, const stock::text& path );
+
 	stock::text views_content_open_line ( const stock::text& path );
 
 	gui::glyph views_content_glyph ( listing_kind kind );

@@ -1,5 +1,7 @@
 #include "workshop/views/filing/filing.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/querying/querying.h"
+#include "workshop/singles/singles.h"
 #include "workshop/sketching/sketching.h"
 #include "workshop/views/content/content.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -41,6 +43,7 @@ void workshop::views_filing_menu ( shell& made ) {
 	const filing_row rows [ FILING_ROWS ] = {
 		{ filing_act::OPEN, "Open", "", gui::glyph::BLANK },
 		{ filing_act::NEW_CODE, "New code", "", gui::glyph::CODE, true },
+		{ filing_act::NEW_OBJECT, "New data object", "", gui::glyph::LIST },
 		{ filing_act::NEW_FILE, "New file", "", gui::glyph::FILE },
 		{ filing_act::NEW_FOLDER, "New folder", "", gui::glyph::FOLDER },
 		{ filing_act::RENAME, "Rename", "F2", gui::glyph::RENAME, true },
@@ -120,13 +123,31 @@ bool workshop::views_filing_ready ( const shell& made, filing_act act ) {
 	if ( act == filing_act::NEW_CODE )
 		return !made.at->game->module.empty ( );
 
+	if ( act == filing_act::NEW_OBJECT )
+		return !views_filing_object ( made ).empty ( );
+
 	if ( act == filing_act::OPEN )
-		return menu.folder || !views_content_open_line ( menu.path ).empty ( );
+		return menu.folder || !views_content_opener ( made, menu.path ).empty ( );
 
 	if ( act == filing_act::DUPLICATE )
 		return !menu.folder;
 
 	return !made.play.playing && ( act == filing_act::RESTORE || !root );
+
+}
+
+stock::text workshop::views_filing_object ( const shell& made ) {
+
+	const file_menu& menu = made.content.files;
+	stock::text inside;
+
+	if ( !made.doc || !made.doc->in )
+		return stock::text ( );
+
+	const world::type_registry& types = made.doc->in->types;
+	int32_t type = singles_home ( types, querying_relative ( browsing_root ( *made.at->game ), menu.folder ? menu.path : stock::path_parent ( menu.path ) ), inside );
+
+	return type == TYPES_NONE ? stock::text ( ) : action_line ( "object_create" ).text ( "type", types.types [ type ].name ).text ( "name", inside ).take ( );
 
 }
 
@@ -147,7 +168,7 @@ void workshop::views_filing_run ( shell& made, filing_act act ) {
 	}
 
 	if ( act == filing_act::OPEN && !menu.folder )
-		shell_act ( made, views_content_open_line ( path ).get ( ) );
+		shell_act ( made, views_content_opener ( made, path ).get ( ) );
 	else if ( act == filing_act::OPEN || act == filing_act::SHOW )
 		shell_act ( made, action_line ( "content_show" ).text ( "folder", act == filing_act::OPEN ? path : into ) );
 	else if ( act == filing_act::DUPLICATE )
@@ -156,6 +177,8 @@ void workshop::views_filing_run ( shell& made, filing_act act ) {
 		shell_act ( made, action_line ( "content_delete" ).text ( "path", path ) );
 	else if ( act == filing_act::RESTORE )
 		shell_act ( made, "content_restore" );
+	else if ( act == filing_act::NEW_OBJECT )
+		shell_act ( made, views_filing_object ( made ).get ( ) );
 
 	made.content.read_at = SHELL_NEVER;
 	made.content.tree_at = SHELL_NEVER;

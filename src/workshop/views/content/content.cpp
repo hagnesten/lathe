@@ -2,6 +2,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/views/filing/filing.h"
 #include "workshop/querying/querying.h"
+#include "workshop/singles/singles.h"
 #include "workshop/labeling/labeling.h"
 #include "workshop/looking/looking.h"
 #include "models/swatches/swatches.h"
@@ -77,7 +78,7 @@ void workshop::views_content ( shell& made ) {
 	if ( opened.empty ( ) )
 		return;
 
-	stock::text line = views_content_open_line ( listing_kind_of ( opened, false ) == listing_kind::SOUND ? querying_relative ( root, opened ) : opened );
+	stock::text line = views_content_opener ( made, listing_kind_of ( opened, false ) == listing_kind::SOUND ? querying_relative ( root, opened ) : opened );
 
 	if ( line.empty ( ) )
 		shell_act ( made, action_line ( "content_show" ).text ( "folder", opened ) );
@@ -271,6 +272,17 @@ void workshop::views_content_pick ( shell& made, const stock::text& path, listin
 	made.tuning.path = kind == listing_kind::FOLDER ? stock::text ( ) : stock::path_normalize ( path );
 	made.tuning.over = made.selected;
 	made.tuning.read_for = stock::text ( );
+
+}
+
+stock::text workshop::views_content_opener ( const shell& made, const stock::text& path ) {
+
+	bool typed = made.at && made.at->game && made.doc && made.doc->in;
+
+	if ( typed && singles_type ( made.doc->in->types, querying_relative ( browsing_root ( *made.at->game ), path ) ) != TYPES_NONE )
+		return action_line ( "object_show" ).text ( "path", path ).take ( );
+
+	return views_content_open_line ( path );
 
 }
 

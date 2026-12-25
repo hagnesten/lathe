@@ -20,12 +20,19 @@
 
 bool tests::enrolling_type ( world::world& in, stock::text& why ) {
 
+	world::world_start ( in );
+
+	return enrolling_add ( in, why );
+
+}
+
+bool tests::enrolling_add ( world::world& in, stock::text& why ) {
+
 	world::type_record record;
 	enrolled_weapon plain = { };
 	int32_t type = TYPES_NONE;
 
 	static_assert ( sizeof ( enrolled_weapon ) == ENROLLING_SIZE );
-	world::world_start ( in );
 	record.name = stock::text ( "test::weapon" );
 	record.size = ENROLLING_SIZE;
 	record.align = 8;

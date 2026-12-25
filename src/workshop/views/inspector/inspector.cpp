@@ -17,6 +17,7 @@
 #include "play/heights/heights.h"
 #include "animation/posing/posing.h"
 #include "workshop/views/parameters/parameters.h"
+#include "workshop/views/singles/singles.h"
 #include "workshop/views/curve/curve.h"
 #include "workshop/views/cels/cels.h"
 #include "workshop/views/lamps/lamps.h"
@@ -59,7 +60,7 @@ void workshop::views_inspector ( shell& made ) {
 
 	}
 
-	if ( views_importing ( made ) ) {
+	if ( views_singles ( made ) || views_importing ( made ) ) {
 
 		gui::end ( ui );
 
@@ -742,13 +743,15 @@ void workshop::views_inspector_words ( shell& made, const world::world& in, cons
 	if ( !entity && ( field.count != 1 || ( field.kind != world::field_kind::ASSET && ( field.kind != world::field_kind::TEXT || field.asset == TYPES_ASSET_NONE ) ) ) )
 		return;
 
-	if ( made.play.playing )
+	bool object = made.single.drawing;
+
+	if ( made.play.playing && !object )
 		return;
 
 	int32_t pick = ui.nodes.count ( );
 
-	if ( shell_icon_tool ( made, "Pick", "field_pick", gui::glyph::SEARCH, gui::tone::NONE ) )
-		pending = action_line ( "field_pick" ).entity ( "id", made.selected ).text ( "field", value.key ).take ( );
+	if ( shell_icon_tool ( made, "Pick", object ? "object_pick" : "field_pick", gui::glyph::SEARCH, gui::tone::NONE ) )
+		pending = object ? action_line ( "object_pick" ).text ( "path", made.single.relative ).text ( "field", field.name ).take ( ) : action_line ( "field_pick" ).entity ( "id", made.selected ).text ( "field", value.key ).take ( );
 
 	ui.nodes [ pick ].want_width = made.look.control_height;
 	ui.nodes [ pick ].want_height = made.look.control_height;
@@ -1429,6 +1432,9 @@ stock::text workshop::views_inspector_type ( const world::world& in, const stock
 }
 
 stock::text workshop::views_field_line ( const shell& made, const char* key, const stock::text& values ) {
+
+	if ( made.single.drawing )
+		return action_line ( "object_set" ).text ( "path", made.single.relative ).text ( "field", key + made.single.type.size ( ) + 1 ).text ( "values", values ).take ( );
 
 	if ( made.play.playing && made.chosen.count ( ) > 1 )
 		return action_line ( "play_set" ).text ( "field", key ).text ( "values", values ).take ( );

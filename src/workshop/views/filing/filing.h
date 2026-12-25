@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "workshop/shell/shell.h"
 
-#define FILING_ROWS 9
+#define FILING_ROWS 10
 #define FILING_WIDTH 220.0f
 #define FILING_KIND_WIDTH 130.0f
 #define FILING_BAR 36.0f
@@ -14,6 +14,7 @@ namespace workshop {
 
 		OPEN,
 		NEW_CODE,
+		NEW_OBJECT,
 		NEW_FILE,
 		NEW_FOLDER,
 		RENAME,
@@ -41,6 +42,8 @@ namespace workshop {
 	void views_filing_menu ( shell& made );
 
 	bool views_filing_ready ( const shell& made, filing_act act );
+
+	stock::text views_filing_object ( const shell& made );
 
 	void views_filing_run ( shell& made, filing_act act );
 

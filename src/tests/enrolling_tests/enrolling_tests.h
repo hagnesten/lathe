@@ -29,6 +29,8 @@ namespace tests {
 
 	bool enrolling_type ( world::world& in, stock::text& why );
 
+	bool enrolling_add ( world::world& in, stock::text& why );
+
 	const world::roster* enrolling_put ( world::world& in, const stock::text& root, const char* words, stock::text& said, bool& fine );
 
 	void enrolling_fills_every_kind_of_field ( check& report );

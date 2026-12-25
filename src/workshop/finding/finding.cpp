@@ -111,6 +111,7 @@ bool workshop::finding_pick ( action_context& at, const action_values& given, ac
 
 	target.active = true;
 	target.entity = id;
+	target.object = stock::text ( );
 	target.field = whole;
 	target.title = stock::text ( stock::writer ( ).add ( naming_label ( record->name.get ( ) ) ).add ( " " ).add ( naming_label ( named->name.get ( ) ) ).get ( ) );
 	target.kind = link ? TARGETING_ENTITY : TARGETING_FILE;

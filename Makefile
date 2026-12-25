@@ -1890,6 +1890,7 @@ SOURCES = \
 	src/tests/shots_tests/shots_tests.cpp \
 	src/tests/sight_tests/sight_tests.cpp \
 	src/tests/silhouette_tests/silhouette_tests.cpp \
+	src/tests/singles_tests/singles_tests.cpp \
 	src/tests/sized_integers_tests/sized_integers_tests.cpp \
 	src/tests/skeleton_tests/skeleton_tests.cpp \
 	src/tests/sketching_tests/sketching_tests.cpp \
@@ -2185,6 +2186,7 @@ SOURCES = \
 	src/workshop/shelving/shelving.cpp \
 	src/workshop/shipping/shipping.cpp \
 	src/workshop/shooting/shooting.cpp \
+	src/workshop/singles/singles.cpp \
 	src/workshop/skeletons/skeletons.cpp \
 	src/workshop/sketching/sketching.cpp \
 	src/workshop/splitting/splitting.cpp \
@@ -2296,6 +2298,7 @@ SOURCES = \
 	src/workshop/views/sharing/sharing.cpp \
 	src/workshop/views/ship/ship.cpp \
 	src/workshop/views/shortcuts/shortcuts.cpp \
+	src/workshop/views/singles/singles.cpp \
 	src/workshop/views/space/space.cpp \
 	src/workshop/views/spread/spread.cpp \
 	src/workshop/views/stances/stances.cpp \
@@ -4285,6 +4288,7 @@ HEADERS = \
 	src/tests/shots_tests/shots_tests.h \
 	src/tests/sight_tests/sight_tests.h \
 	src/tests/silhouette_tests/silhouette_tests.h \
+	src/tests/singles_tests/singles_tests.h \
 	src/tests/sized_integers_tests/sized_integers_tests.h \
 	src/tests/skeleton_tests/skeleton_tests.h \
 	src/tests/sketching_tests/sketching_tests.h \
@@ -4582,6 +4586,7 @@ HEADERS = \
 	src/workshop/shelving/shelving.h \
 	src/workshop/shipping/shipping.h \
 	src/workshop/shooting/shooting.h \
+	src/workshop/singles/singles.h \
 	src/workshop/skeletons/skeletons.h \
 	src/workshop/sketching/sketching.h \
 	src/workshop/splitting/splitting.h \
@@ -4693,6 +4698,7 @@ HEADERS = \
 	src/workshop/views/sharing/sharing.h \
 	src/workshop/views/ship/ship.h \
 	src/workshop/views/shortcuts/shortcuts.h \
+	src/workshop/views/singles/singles.h \
 	src/workshop/views/space/space.h \
 	src/workshop/views/spread/spread.h \
 	src/workshop/views/stances/stances.h \

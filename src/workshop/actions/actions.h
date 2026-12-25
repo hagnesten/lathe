@@ -174,6 +174,7 @@ namespace workshop {
 		surfacing_sheet* surfacing = nullptr;
 		graphing_sheet* graphing = nullptr;
 		rows_sheet* rows = nullptr;
+		stock::text* single = nullptr;
 		network_play* network = nullptr;
 		gauging_state* gauging = nullptr;
 		chopping_sheet* chopping = nullptr;
