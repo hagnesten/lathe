@@ -19,4 +19,7 @@
 #include "stock/strings/paths/paths.h"
 #include "os/files/folders/folders.h"
 #include "os/process/machine/machine.h"
+
+#ifdef LATHE_TESTS
 #include "tests/suite/suite.h"
+#endif

@@ -399,7 +399,7 @@ Lathe knows every character of Unicode 16 (`src/stock/characters`), and its text
 
 In a field a click places the caret, dragging selects and a double click selects a word, in either direction. A value longer than its field slides to keep the caret in sight. The code editor follows the same rules in lines with such text, and keeps plain lines on its grid.
 
-The rules are tested against the standard's own cases, which are not in the repository. Set `LATHE_CHARACTERS` to a folder with `GraphemeBreakTest.txt`, `LineBreakTest.txt`, `NormalizationTest.txt` and `BidiCharacterTest.txt` from unicode.org to run them with `--only characters_`; without it those tests are skipped.
+These rules follow Unicode 16, and are checked against the test cases published with it.
 
 ## The Interface view
 
