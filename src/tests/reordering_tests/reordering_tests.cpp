@@ -153,9 +153,67 @@ void tests::reordering_agrees_with_another_shaper ( check& report ) {
 
 }
 
+void tests::reordering_survives_scrambled_text ( check& report ) {
+
+	const uint32_t blocks [ ] = { 0x0900u, 0x0980u, 0x0A00u, 0x0B00u, 0x0B80u, 0x0C00u, 0x0C80u, 0x0D00u, 0x0D80u, 0x0E00u, 0x0F00u, 0x1000u, 0x1780u };
+	const char* files [ ] = { "Nirmala.ttc", "LeelawUI.ttf", "mmrtext.ttf", "himalaya.ttf" };
+	int32_t tried = 0;
+
+	for ( const char* file : files ) {
+
+		stock::list < uint8_t > bytes;
+		fonts::face font;
+		uint32_t state = 7;
+		bool sound = true;
+
+		if ( !fonts::system_open ( file, bytes, font ) )
+			continue;
+
+		tried++;
+
+		for ( int32_t round = 0; round < 400; round++ ) {
+
+			stock::writer words;
+			fonts::text_style style;
+			fonts::text_layout made;
+			uint32_t block = blocks [ round % 13 ];
+
+			for ( int32_t i = 0; i < 12; i++ ) {
+
+				char letters [ UTF_LONGEST ];
+
+				state = state * 1664525u + 1013904223u;
+
+				uint32_t code = ( state >> 28 ) == 0 ? 0x200Cu + ( state >> 20 ) % 2u : block + ( state >> 16 ) % 0x80u;
+				int32_t size = stock::utf8_write ( code, letters );
+
+				for ( int32_t k = 0; k < size; k++ )
+					words.letter ( letters [ k ] );
+
+			}
+
+			style.size = 20.0f;
+			style.wrap = 60.0f;
+			fonts::layout_text ( font, words.get ( ), words.size ( ), style, made );
+
+			for ( const fonts::placed_glyph& one : made.glyphs )
+				sound = sound && one.cluster >= 0 && one.cluster < words.size ( ) && one.x == one.x && stock::abs ( one.x ) < 100000.0f;
+
+		}
+
+		report.expect ( sound, file );
+
+	}
+
+	if ( tried == 0 )
+		report.skip ( "this machine has none of the fonts it looks for" );
+
+}
+
 void tests::reordering_tests ( suite& into ) {
 
 	into.add ( "reordering_knows_the_parts_of_syllables", reordering_knows_the_parts_of_syllables );
 	into.add ( "reordering_agrees_with_another_shaper", reordering_agrees_with_another_shaper );
+	into.add ( "reordering_survives_scrambled_text", reordering_survives_scrambled_text );
 
 }

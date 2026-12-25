@@ -16,6 +16,8 @@ namespace tests {
 
 	void reordering_agrees_with_another_shaper ( check& report );
 
+	void reordering_survives_scrambled_text ( check& report );
+
 	void reordering_tests ( suite& into );
 
 }
