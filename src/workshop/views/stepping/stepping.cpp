@@ -201,7 +201,7 @@ stock::text workshop::views_stepping_title ( const physics::tailor_step& step ) 
 
 gui::glyph workshop::views_stepping_glyph ( physics::tailor_way way ) {
 
-	const gui::glyph glyphs [ TAILORING_WAYS ] = { gui::glyph::PIN, gui::glyph::LINK, gui::glyph::BOX, gui::glyph::CURVE, gui::glyph::DOWN, gui::glyph::LOCK, gui::glyph::ERASER, gui::glyph::SCATTER };
+	const gui::glyph glyphs [ TAILORING_WAYS ] = { gui::glyph::PIN, gui::glyph::LINK, gui::glyph::SIZE, gui::glyph::CURVE, gui::glyph::MAGNET, gui::glyph::LOCK, gui::glyph::ERASER, gui::glyph::SCATTER };
 
 	return glyphs [ static_cast < int32_t > ( way ) ];
 
