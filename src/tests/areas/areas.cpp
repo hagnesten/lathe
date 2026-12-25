@@ -477,6 +477,7 @@
 #include "tests/sound_files_tests/sound_files_tests.h"
 #include "tests/sound_links_tests/sound_links_tests.h"
 #include "tests/space_tests/space_tests.h"
+#include "tests/spanning_tests/spanning_tests.h"
 #include "tests/spares_tests/spares_tests.h"
 #include "tests/spatial_tests/spatial_tests.h"
 #include "tests/spawn_tests/spawn_tests.h"
@@ -1084,6 +1085,7 @@ void tests::areas_add ( suite& into ) {
 	sound_files_tests ( into );
 	sound_links_tests ( into );
 	space_tests ( into );
+	spanning_tests ( into );
 	spares_tests ( into );
 	spatial_tests ( into );
 	spawn_tests ( into );

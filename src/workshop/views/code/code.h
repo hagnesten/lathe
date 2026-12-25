@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "workshop/shell/shell.h"
+#include "workshop/spanning/spanning.h"
 #include "graphics/canvas/canvas.h"
 
 #define CODE_TEXT 13.0f
@@ -110,6 +111,8 @@ namespace workshop {
 	float views_code_gutter ( const shell& made, const text_document& doc );
 
 	text_spot views_code_spot ( const shell& made, const text_document& doc, float left, float top, float px, float py );
+
+	void views_code_span ( const shell& made, const stock::text& line, float advance, line_span& out );
 
 	void views_code_reveal ( shell& made, text_document& doc, float width, float height );
 

@@ -6415,6 +6415,9 @@
     <Filter Include="src\tests\space_tests">
       <UniqueIdentifier>{3E871D71-DD25-F9A1-528C-96E8CA687880}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\spanning_tests">
+      <UniqueIdentifier>{0EE48779-6DE9-815A-1273-16B17FC5DB5A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\spares_tests">
       <UniqueIdentifier>{6940228B-5990-8D2B-8783-A27A107D0116}</UniqueIdentifier>
     </Filter>
@@ -7311,6 +7314,9 @@
     </Filter>
     <Filter Include="src\workshop\sketching">
       <UniqueIdentifier>{17E6EC68-EBAD-495A-2BCD-63649D29AB55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\spanning">
+      <UniqueIdentifier>{7A9716AA-9F0D-6836-63C4-FF4BAA2F56E5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\splitting">
       <UniqueIdentifier>{426EC5F4-683B-8893-9DBF-EF325128CD3B}</UniqueIdentifier>
@@ -13635,6 +13641,9 @@
     <ClCompile Include="src\tests\space_tests\space_tests.cpp">
       <Filter>src\tests\space_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\spanning_tests\spanning_tests.cpp">
+      <Filter>src\tests\spanning_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\spares_tests\spares_tests.cpp">
       <Filter>src\tests\spares_tests</Filter>
     </ClCompile>
@@ -14510,6 +14519,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\sketching\sketching.cpp">
       <Filter>src\workshop\sketching</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\spanning\spanning.cpp">
+      <Filter>src\workshop\spanning</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\splitting\splitting.cpp">
       <Filter>src\workshop\splitting</Filter>
@@ -21035,6 +21047,9 @@
     <ClInclude Include="src\tests\space_tests\space_tests.h">
       <Filter>src\tests\space_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\spanning_tests\spanning_tests.h">
+      <Filter>src\tests\spanning_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\spares_tests\spares_tests.h">
       <Filter>src\tests\spares_tests</Filter>
     </ClInclude>
@@ -21916,6 +21931,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\sketching\sketching.h">
       <Filter>src\workshop\sketching</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\spanning\spanning.h">
+      <Filter>src\workshop\spanning</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\splitting\splitting.h">
       <Filter>src\workshop\splitting</Filter>

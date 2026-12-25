@@ -1975,6 +1975,7 @@ SOURCES = \
 	src/tests/sound_tests/sound_tests.cpp \
 	src/tests/sound_tools/sound_tools.cpp \
 	src/tests/space_tests/space_tests.cpp \
+	src/tests/spanning_tests/spanning_tests.cpp \
 	src/tests/spares_tests/spares_tests.cpp \
 	src/tests/spatial_tests/spatial_tests.cpp \
 	src/tests/spawn_tests/spawn_tests.cpp \
@@ -2267,6 +2268,7 @@ SOURCES = \
 	src/workshop/singles/singles.cpp \
 	src/workshop/skeletons/skeletons.cpp \
 	src/workshop/sketching/sketching.cpp \
+	src/workshop/spanning/spanning.cpp \
 	src/workshop/splitting/splitting.cpp \
 	src/workshop/stamps/stamps.cpp \
 	src/workshop/stances/stances.cpp \
@@ -4457,6 +4459,7 @@ HEADERS = \
 	src/tests/sound_tests/sound_tests.h \
 	src/tests/sound_tools/sound_tools.h \
 	src/tests/space_tests/space_tests.h \
+	src/tests/spanning_tests/spanning_tests.h \
 	src/tests/spares_tests/spares_tests.h \
 	src/tests/spatial_tests/spatial_tests.h \
 	src/tests/spawn_tests/spawn_tests.h \
@@ -4751,6 +4754,7 @@ HEADERS = \
 	src/workshop/singles/singles.h \
 	src/workshop/skeletons/skeletons.h \
 	src/workshop/sketching/sketching.h \
+	src/workshop/spanning/spanning.h \
 	src/workshop/splitting/splitting.h \
 	src/workshop/stamps/stamps.h \
 	src/workshop/stances/stances.h \

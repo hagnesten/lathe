@@ -483,8 +483,13 @@ int32_t workshop::views_code_problem_under ( const shell& made, const text_docum
 
 		to = to == from ? stock::min ( from + 1, here.size ( ) ) : to;
 
-		float x0 = at.left + CODE_MARGIN + static_cast < float > ( writing_visual ( here, from ) ) * at.advance - doc.scroll_x;
-		float x1 = at.left + CODE_MARGIN + static_cast < float > ( writing_visual ( here, to ) ) * at.advance - doc.scroll_x;
+		line_span span;
+
+		views_code_span ( made, here, at.advance, span );
+
+		float ends [ 2 ] = { spanning_x ( span, here, from ), spanning_x ( span, here, to ) };
+		float x0 = at.left + CODE_MARGIN + stock::min ( ends [ 0 ], ends [ 1 ] ) - doc.scroll_x;
+		float x1 = at.left + CODE_MARGIN + stock::max ( ends [ 0 ], ends [ 1 ] ) - doc.scroll_x;
 		float top = at.y + static_cast < float > ( row ) * at.line - doc.scroll_y;
 
 		if ( pointer.x >= x0 && pointer.x <= stock::max ( x1, x0 + at.advance ) && pointer.y >= top && pointer.y < top + at.line )
@@ -1181,9 +1186,20 @@ workshop::text_spot workshop::views_code_spot ( const shell& made, const text_do
 	views_code_metrics ( made, advance, line );
 
 	int32_t row = stock::clamp ( static_cast < int32_t > ( stock::floor ( ( py - top + doc.scroll_y ) / line ) ), 0, doc.lines.count ( ) - 1 );
-	int32_t visual = stock::max ( 0, static_cast < int32_t > ( stock::round ( ( px - left - CODE_MARGIN + doc.scroll_x ) / advance ) ) );
+	line_span span;
 
-	return text_spot { row, writing_column_at ( doc.lines [ row ], visual ) };
+	views_code_span ( made, doc.lines [ row ], advance, span );
+
+	return text_spot { row, spanning_column ( span, doc.lines [ row ], px - left - CODE_MARGIN + doc.scroll_x ) };
+
+}
+
+void workshop::views_code_span ( const shell& made, const stock::text& line, float advance, line_span& out ) {
+
+	uint32_t face_id = 0;
+	const fonts::face* font = views_code_font ( made, face_id );
+
+	spanning_line ( font, made.code_paint.text, advance, line, out );
 
 }
 
@@ -1193,10 +1209,13 @@ void workshop::views_code_reveal ( shell& made, text_document& doc, float width,
 	float line = 0.0f;
 	float gutter = views_code_gutter ( made, doc );
 
+	line_span span;
+
 	views_code_metrics ( made, advance, line );
+	views_code_span ( made, doc.lines [ doc.caret.line ], advance, span );
 
 	float top = static_cast < float > ( doc.caret.line ) * line;
-	float across = static_cast < float > ( writing_visual ( doc.lines [ doc.caret.line ], doc.caret.column ) ) * advance;
+	float across = spanning_x ( span, doc.lines [ doc.caret.line ], doc.caret.column );
 	float room = width - gutter - CODE_MARGIN * 2.0f;
 
 	if ( top < doc.scroll_y )
@@ -1294,7 +1313,11 @@ void workshop::views_code_popup_box ( const shell& made, const text_document& do
 	views_code_metrics ( made, advance, line );
 
 	const stock::text& here = doc.lines [ stock::clamp ( made.code.ask.from.line, 0, doc.lines.count ( ) - 1 ) ];
-	float across = made.code.box [ 0 ] + gutter + CODE_MARGIN + static_cast < float > ( writing_visual ( here, made.code.ask.from.column ) ) * advance - doc.scroll_x - made.look.space_small;
+	line_span span;
+
+	views_code_span ( made, here, advance, span );
+
+	float across = made.code.box [ 0 ] + gutter + CODE_MARGIN + spanning_x ( span, here, made.code.ask.from.column ) - doc.scroll_x - made.look.space_small;
 	float below = made.code.box [ 1 ] + static_cast < float > ( doc.caret.line + 1 ) * line - doc.scroll_y;
 	float tall = static_cast < float > ( views_code_popup_rows ( made ) + 1 ) * CODE_POPUP_ROW + made.look.space_small * 3.0f;
 	float bottom = made.code.box [ 1 ] + made.code.box [ 3 ];
@@ -1463,7 +1486,11 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 
 	if ( made.ui.focus != 0 && made.ui.focus == made.code.editor ) {
 
-		float caret_x = on.left + static_cast < float > ( writing_visual ( doc.lines [ doc.caret.line ], doc.caret.column ) ) * on.advance;
+		line_span span;
+
+		views_code_span ( made, doc.lines [ doc.caret.line ], on.advance, span );
+
+		float caret_x = on.left + spanning_x ( span, doc.lines [ doc.caret.line ], doc.caret.column );
 
 		graphics::canvas_rectangle ( paint, caret_x, caret_top + 1.0f, CODE_CARET, on.line - 2.0f, gui::style_color ( look, gui::tone::TEXT ) );
 
@@ -1492,15 +1519,29 @@ void workshop::views_code_draw_lines ( const shell& made, const text_document& d
 
 		const stock::text& here = doc.lines [ row ];
 		float top = on.y + static_cast < float > ( row ) * on.line - doc.scroll_y;
+		line_span span;
+
+		views_code_span ( made, here, on.advance, span );
 
 		if ( writing_selected ( doc ) && row >= from.line && row <= to.line ) {
 
 			int32_t start = row == from.line ? from.column : 0;
 			int32_t end = row == to.line ? to.column : here.size ( );
-			float x0 = on.left + static_cast < float > ( writing_visual ( here, start ) ) * on.advance;
-			float x1 = on.left + static_cast < float > ( writing_visual ( here, end ) ) * on.advance + ( row < to.line ? on.advance * 0.5f : 0.0f );
+			const float* soft = gui::style_color ( made.look, gui::tone::ACCENT_SOFT );
+			stock::list < fonts::text_strip > strips;
 
-			graphics::canvas_rectangle ( paint, x0, top, stock::max ( x1 - x0, 0.0f ), on.line, gui::style_color ( made.look, gui::tone::ACCENT_SOFT ) );
+			spanning_strips ( span, here, start, end, strips );
+
+			for ( const fonts::text_strip& strip : strips )
+				graphics::canvas_rectangle ( paint, on.left + strip.from, top, strip.to - strip.from, on.line, soft );
+
+			if ( row < to.line ) {
+
+				float ending = span.plain ? spanning_x ( span, here, here.size ( ) ) : span.layout.width;
+
+				graphics::canvas_rectangle ( paint, on.left + ending, top, on.advance * 0.5f, on.line, soft );
+
+			}
 
 		}
 
@@ -1515,6 +1556,17 @@ void workshop::views_code_draw_lines ( const shell& made, const text_document& d
 			bool blank = true;
 
 			views_coding_color ( made, run.tone, color );
+
+			if ( !span.plain ) {
+
+				fonts::text_layout part;
+
+				spanning_part ( span, run.from, run.to, part );
+				graphics::canvas_text ( paint, *on.font, on.face, made.code_paint.text, part, on.left, top + on.lift, color );
+
+				continue;
+
+			}
 
 			for ( int32_t i = 0; blank && i < shown.size ( ); i++ )
 				blank = shown [ i ] == ' ';
@@ -1544,8 +1596,13 @@ void workshop::views_code_draw_problems ( const shell& made, const text_document
 		while ( end < here.size ( ) && writing_word_letter ( here [ end ] ) )
 			end++;
 
-		float x0 = on.left + static_cast < float > ( writing_visual ( here, start ) ) * on.advance;
-		float x1 = on.left + static_cast < float > ( writing_visual ( here, end ) ) * on.advance;
+		line_span span;
+
+		views_code_span ( made, here, on.advance, span );
+
+		float ends [ 2 ] = { spanning_x ( span, here, start ), spanning_x ( span, here, end ) };
+		float x0 = on.left + stock::min ( ends [ 0 ], ends [ 1 ] );
+		float x1 = on.left + stock::max ( ends [ 0 ], ends [ 1 ] );
 		gui::tone ink = one.level == code::problem_level::ERROR ? gui::tone::DANGER : one.level == code::problem_level::WARNING ? gui::tone::WARNING : gui::tone::TEXT_DIM;
 
 		views_code_squiggle ( paint, x0, stock::max ( x1, x0 + on.advance ), on.y + static_cast < float > ( row + 1 ) * on.line - doc.scroll_y - 3.0f, gui::style_color ( made.look, ink ) );
