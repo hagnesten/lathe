@@ -479,6 +479,7 @@ SOURCES = \
 	src/graphics/creases/creases.cpp \
 	src/graphics/decals/decals.cpp \
 	src/graphics/details/details.cpp \
+	src/graphics/dioramas/dioramas.cpp \
 	src/graphics/encoding/encoding.cpp \
 	src/graphics/enlarging/enlarging.cpp \
 	src/graphics/exposure/exposure.cpp \
@@ -491,6 +492,7 @@ SOURCES = \
 	src/graphics/focusing/focusing.cpp \
 	src/graphics/fogs/fogs.cpp \
 	src/graphics/givens/givens.cpp \
+	src/graphics/glimpses/glimpses.cpp \
 	src/graphics/glows/glows.cpp \
 	src/graphics/glyphs/glyphs.cpp \
 	src/graphics/grading/grading.cpp \
@@ -646,9 +648,11 @@ SOURCES = \
 	src/image/exr/piz/piz.cpp \
 	src/image/exr/reading/reading.cpp \
 	src/image/exr/unpacking/unpacking.cpp \
+	src/image/fax/fax.cpp \
 	src/image/gif/gif.cpp \
 	src/image/hdr/hdr.cpp \
 	src/image/iff/iff.cpp \
+	src/image/inks/inks.cpp \
 	src/image/jpeg/jpeg.cpp \
 	src/image/jpeg_writing/jpeg_writing.cpp \
 	src/image/ktx/ktx.cpp \
@@ -1248,6 +1252,7 @@ SOURCES = \
 	src/program/relaying/relaying.cpp \
 	src/program/reopening/reopening.cpp \
 	src/program/reusing/reusing.cpp \
+	src/program/revising/revising.cpp \
 	src/program/running/running.cpp \
 	src/program/serving/serving.cpp \
 	src/program/shading/shading.cpp \
@@ -1554,6 +1559,7 @@ SOURCES = \
 	src/tests/depth_tests/depth_tests.cpp \
 	src/tests/depths_tests/depths_tests.cpp \
 	src/tests/desk_tests/desk_tests.cpp \
+	src/tests/dioramas_tests/dioramas_tests.cpp \
 	src/tests/distant_tests/distant_tests.cpp \
 	src/tests/dividing_tests/dividing_tests.cpp \
 	src/tests/docking_tests/docking_tests.cpp \
@@ -1585,6 +1591,7 @@ SOURCES = \
 	src/tests/exr_tools/exr_tools.cpp \
 	src/tests/faces_tests/faces_tests.cpp \
 	src/tests/far_tests/far_tests.cpp \
+	src/tests/fax_tests/fax_tests.cpp \
 	src/tests/fbx_older_tests/fbx_older_tests.cpp \
 	src/tests/fbx_tests/fbx_tests.cpp \
 	src/tests/fbx_tools/fbx_tools.cpp \
@@ -1631,6 +1638,7 @@ SOURCES = \
 	src/tests/glass_tests/glass_tests.cpp \
 	src/tests/glb_tests/glb_tests.cpp \
 	src/tests/glean_tests/glean_tests.cpp \
+	src/tests/glimpses_tests/glimpses_tests.cpp \
 	src/tests/global_tests/global_tests.cpp \
 	src/tests/glows_tests/glows_tests.cpp \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.cpp \
@@ -1678,6 +1686,7 @@ SOURCES = \
 	src/tests/imports_tests/imports_tests.cpp \
 	src/tests/ink_tests/ink_tests.cpp \
 	src/tests/inking_tests/inking_tests.cpp \
+	src/tests/inks_tests/inks_tests.cpp \
 	src/tests/inlining_tests/inlining_tests.cpp \
 	src/tests/instances_tests/instances_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
@@ -2900,6 +2909,7 @@ HEADERS = \
 	src/graphics/creases/creases.h \
 	src/graphics/decals/decals.h \
 	src/graphics/details/details.h \
+	src/graphics/dioramas/dioramas.h \
 	src/graphics/encoding/encoding.h \
 	src/graphics/enlarging/enlarging.h \
 	src/graphics/exposure/exposure.h \
@@ -2912,6 +2922,7 @@ HEADERS = \
 	src/graphics/focusing/focusing.h \
 	src/graphics/fogs/fogs.h \
 	src/graphics/givens/givens.h \
+	src/graphics/glimpses/glimpses.h \
 	src/graphics/glows/glows.h \
 	src/graphics/glyphs/glyphs.h \
 	src/graphics/grading/grading.h \
@@ -3068,9 +3079,11 @@ HEADERS = \
 	src/image/exr/piz/piz.h \
 	src/image/exr/reading/reading.h \
 	src/image/exr/unpacking/unpacking.h \
+	src/image/fax/fax.h \
 	src/image/gif/gif.h \
 	src/image/hdr/hdr.h \
 	src/image/iff/iff.h \
+	src/image/inks/inks.h \
 	src/image/jpeg/jpeg.h \
 	src/image/jpeg_writing/jpeg_writing.h \
 	src/image/ktx/ktx.h \
@@ -3678,6 +3691,7 @@ HEADERS = \
 	src/program/relaying/relaying.h \
 	src/program/reopening/reopening.h \
 	src/program/reusing/reusing.h \
+	src/program/revising/revising.h \
 	src/program/running/running.h \
 	src/program/serving/serving.h \
 	src/program/shading/shading.h \
@@ -3999,6 +4013,7 @@ HEADERS = \
 	src/tests/depth_tests/depth_tests.h \
 	src/tests/depths_tests/depths_tests.h \
 	src/tests/desk_tests/desk_tests.h \
+	src/tests/dioramas_tests/dioramas_tests.h \
 	src/tests/distant_tests/distant_tests.h \
 	src/tests/dividing_tests/dividing_tests.h \
 	src/tests/docking_tests/docking_tests.h \
@@ -4030,6 +4045,7 @@ HEADERS = \
 	src/tests/exr_tools/exr_tools.h \
 	src/tests/faces_tests/faces_tests.h \
 	src/tests/far_tests/far_tests.h \
+	src/tests/fax_tests/fax_tests.h \
 	src/tests/fbx_older_tests/fbx_older_tests.h \
 	src/tests/fbx_tests/fbx_tests.h \
 	src/tests/fbx_tools/fbx_tools.h \
@@ -4076,6 +4092,7 @@ HEADERS = \
 	src/tests/glass_tests/glass_tests.h \
 	src/tests/glb_tests/glb_tests.h \
 	src/tests/glean_tests/glean_tests.h \
+	src/tests/glimpses_tests/glimpses_tests.h \
 	src/tests/global_tests/global_tests.h \
 	src/tests/glows_tests/glows_tests.h \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.h \
@@ -4123,6 +4140,7 @@ HEADERS = \
 	src/tests/imports_tests/imports_tests.h \
 	src/tests/ink_tests/ink_tests.h \
 	src/tests/inking_tests/inking_tests.h \
+	src/tests/inks_tests/inks_tests.h \
 	src/tests/inlining_tests/inlining_tests.h \
 	src/tests/instances_tests/instances_tests.h \
 	src/tests/interface_tests/interface_tests.h \

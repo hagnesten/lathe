@@ -354,7 +354,7 @@ void tests::planting_finds_files_beside_the_project ( check& report ) {
 
 	build_write ( made.root, "art/oak.tree", planting_file ( made, "oak.tree" ).get ( ) );
 	made.game.folder = stock::path_join ( made.root, "project" );
-	made.game.file = stock::path_join ( made.game.folder, "Grove.project" );
+	made.game.file = stock::path_join ( made.game.folder, "Grove.lathe" );
 	planting_show ( made, 1920.0f, 1080.0f );
 	report.expect ( made.made.planting.problem.empty ( ) && planting_row ( made, "height" ), made.made.planting.problem.empty ( ) ? "a tree is found beside the project's own folder, as the scene finds it" : made.made.planting.problem.get ( ) );
 	workshop::shell_act ( made.made, "tree_set path=art/oak.tree field=height value=5" );

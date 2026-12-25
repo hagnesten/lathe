@@ -40,7 +40,7 @@ bool tests::cels_bench_start ( check& report, cels_bench& bench, const char* fil
 		return false;
 
 	os::file_replace ( stock::path_join ( bench.root, stock::text ( "hero.cels" ) ), file, stock::length ( file ) );
-	bench.project.file = stock::path_join ( bench.root, "Hero.project" );
+	bench.project.file = stock::path_join ( bench.root, "Hero.lathe" );
 	animation::shelf_root ( bench.root );
 	journal_bench_start ( bench );
 	workshop::actions_builtin ( bench.registry );

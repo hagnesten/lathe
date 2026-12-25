@@ -32,7 +32,7 @@ bool tests::stamps_bench_start ( check& report, stamps_bench& bench, const char*
 	os::file_replace ( bench.file, rules, stock::length ( rules ) );
 	animation::shelf_root ( bench.root );
 	os::folder_create ( stock::path_join ( bench.root, stock::text ( "project" ) ) );
-	bench.game.file = stock::path_join ( bench.root, stock::text ( "project/test.project" ) );
+	bench.game.file = stock::path_join ( bench.root, stock::text ( "project/test.lathe" ) );
 	bench.game.folder = stock::path_parent ( bench.game.file );
 	journal_bench_start ( bench.doc );
 	workshop::actions_builtin ( bench.registry );

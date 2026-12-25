@@ -137,9 +137,9 @@ void tests::surfacing_starts_from_the_folder_of_the_game ( check& report ) {
 	if ( !surfacing_bench ( report, made, "stone.material" ) )
 		return;
 
-	build_write ( made.root, "project/inner.project", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\nwindow 1280 720\n" );
+	build_write ( made.root, "project/inner.lathe", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\nwindow 1280 720\n" );
 
-	if ( report.expect ( workshop::project_open ( stock::path_join ( made.root, "project/inner.project" ), made.game, why ), why.get ( ) ) ) {
+	if ( report.expect ( workshop::project_open ( stock::path_join ( made.root, "project/inner.lathe" ), made.game, why ), why.get ( ) ) ) {
 
 		workshop::surfacing_look ( made.made.surfacing, &made.game );
 		report.expect ( made.made.surfacing.problem.empty ( ) && made.made.surfacing.laid.rough == 0.75f, stock::writer ( ).add ( "a project file in a project folder reads the materials beside that folder " ).add ( made.made.surfacing.problem ).take ( ).get ( ) );

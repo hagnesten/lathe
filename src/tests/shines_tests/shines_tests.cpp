@@ -324,7 +324,7 @@ void tests::shines_action_writes_a_file ( check& report ) {
 		return;
 
 	os::folder_create ( stock::path_join ( made.light.root, stock::text ( "project" ) ) );
-	game.file = stock::path_join ( made.light.root, stock::text ( "project/test.project" ) );
+	game.file = stock::path_join ( made.light.root, stock::text ( "project/test.lathe" ) );
 	game.folder = stock::path_parent ( game.file );
 	journal_bench_start ( doc );
 	workshop::actions_builtin ( registry );

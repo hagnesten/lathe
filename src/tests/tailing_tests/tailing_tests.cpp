@@ -230,7 +230,7 @@ void tests::tailing_takes_a_changed_scene_in ( check& report ) {
 	ship::player_state played;
 	program::tailing_state tail;
 	graphics::canvas paint;
-	bool started = program::tailing_start ( tail, stock::path_join ( game, "project/sign.project" ), made.game, why ) && ship::player_open ( played, made.game, why );
+	bool started = program::tailing_start ( tail, stock::path_join ( game, "project/sign.lathe" ), made.game, why ) && ship::player_open ( played, made.game, why );
 
 	if ( report.expect ( started, started ? "the shipped game starts and follows its project" : why.get ( ) ) ) {
 

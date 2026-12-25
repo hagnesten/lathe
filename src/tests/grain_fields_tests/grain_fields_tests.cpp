@@ -273,7 +273,7 @@ void tests::grain_fields_actions_paint_and_fill_as_one_step_each ( check& report
 	stock::bytes_copy ( level.pixels, colors, 24 );
 	image::png_write ( level, bytes );
 	os::file_replace ( stock::path_join ( root, stock::text ( "level.png" ) ), bytes.data ( ), bytes.count ( ) );
-	game.file = stock::path_join ( root, stock::text ( "project/test.project" ) );
+	game.file = stock::path_join ( root, stock::text ( "project/test.lathe" ) );
 	game.folder = stock::path_parent ( game.file );
 	journal_bench_start ( bench );
 	workshop::actions_builtin ( registry );

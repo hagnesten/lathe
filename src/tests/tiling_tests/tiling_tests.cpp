@@ -331,7 +331,7 @@ void tests::tiling_actions_blend_with_a_rules_file ( check& report ) {
 
 	animation::shelf_root ( root );
 	os::folder_create ( stock::path_join ( root, stock::text ( "project" ) ) );
-	game.file = stock::path_join ( root, stock::text ( "project/test.project" ) );
+	game.file = stock::path_join ( root, stock::text ( "project/test.lathe" ) );
 	game.folder = stock::path_parent ( game.file );
 	journal_bench_start ( bench );
 	workshop::actions_builtin ( registry );

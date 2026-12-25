@@ -126,6 +126,7 @@
 #include "tests/exr_tests/exr_tests.h"
 #include "tests/faces_tests/faces_tests.h"
 #include "tests/far_tests/far_tests.h"
+#include "tests/fax_tests/fax_tests.h"
 #include "tests/fbx_tests/fbx_tests.h"
 #include "tests/fbx_older_tests/fbx_older_tests.h"
 #include "tests/fbx_writing_tests/fbx_writing_tests.h"
@@ -169,6 +170,7 @@
 #include "tests/glass_tests/glass_tests.h"
 #include "tests/glb_tests/glb_tests.h"
 #include "tests/glean_tests/glean_tests.h"
+#include "tests/glimpses_tests/glimpses_tests.h"
 #include "tests/global_tests/global_tests.h"
 #include "tests/glows_tests/glows_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
@@ -216,6 +218,7 @@
 #include "tests/imports_tests/imports_tests.h"
 #include "tests/ink_tests/ink_tests.h"
 #include "tests/inking_tests/inking_tests.h"
+#include "tests/inks_tests/inks_tests.h"
 #include "tests/inlining_tests/inlining_tests.h"
 #include "tests/instances_tests/instances_tests.h"
 #include "tests/interface_tests/interface_tests.h"
@@ -724,6 +727,7 @@ void tests::areas_add ( suite& into ) {
 	exr_tests ( into );
 	faces_tests ( into );
 	far_tests ( into );
+	fax_tests ( into );
 	fbx_tests ( into );
 	fbx_older_tests ( into );
 	fbx_writing_tests ( into );
@@ -767,6 +771,7 @@ void tests::areas_add ( suite& into ) {
 	glass_tests ( into );
 	glb_tests ( into );
 	glean_tests ( into );
+	glimpses_tests ( into );
 	global_tests ( into );
 	glows_tests ( into );
 	gpu_tests ( into );
@@ -814,6 +819,7 @@ void tests::areas_add ( suite& into ) {
 	imports_tests ( into );
 	ink_tests ( into );
 	inking_tests ( into );
+	inks_tests ( into );
 	inlining_tests ( into );
 	instances_tests ( into );
 	interface_tests ( into );

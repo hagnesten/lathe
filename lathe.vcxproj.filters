@@ -1546,6 +1546,9 @@
     <Filter Include="src\graphics\details">
       <UniqueIdentifier>{956DE9F0-9857-E57A-D2E2-9BC4D73F0C4F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\dioramas">
+      <UniqueIdentifier>{751AFC64-82ED-099F-65BA-64FDB4238A41}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\encoding">
       <UniqueIdentifier>{4B13880D-6B93-2761-8167-6298C7B66993}</UniqueIdentifier>
     </Filter>
@@ -1581,6 +1584,9 @@
     </Filter>
     <Filter Include="src\graphics\givens">
       <UniqueIdentifier>{4C7AB7D1-CE3A-ECE1-F1C1-E948DC030B32}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\glimpses">
+      <UniqueIdentifier>{88D3F4DB-F435-C76D-117B-E297967CA237}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\glows">
       <UniqueIdentifier>{CEA2CB46-CE47-65DE-BA6A-CD399675ECEB}</UniqueIdentifier>
@@ -2083,6 +2089,9 @@
     <Filter Include="src\image\exr\unpacking">
       <UniqueIdentifier>{EA0C7DDA-7EFD-E0F5-E286-979A47065A3F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\fax">
+      <UniqueIdentifier>{F84D4B48-C39B-B8DD-20DB-6E5093B6FA7D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\gif">
       <UniqueIdentifier>{9D65B0C5-C807-B794-BBE1-7DE47082F1B4}</UniqueIdentifier>
     </Filter>
@@ -2091,6 +2100,9 @@
     </Filter>
     <Filter Include="src\image\iff">
       <UniqueIdentifier>{D022AA78-6C61-EFF9-177B-0768FE204E6F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\inks">
+      <UniqueIdentifier>{EC676273-64D2-D9FC-CAC5-38FF1D2A6CFA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\jpeg">
       <UniqueIdentifier>{A974D40C-09E1-3180-F2CA-6FF66290F250}</UniqueIdentifier>
@@ -4066,6 +4078,9 @@
     <Filter Include="src\program\reusing">
       <UniqueIdentifier>{D90BEBD7-B3ED-6888-DE57-0F2A3DB6E1E8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\revising">
+      <UniqueIdentifier>{D540AC56-0354-7211-B0C2-561A35065082}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\running">
       <UniqueIdentifier>{22934D37-42BE-D2F3-7C6D-FF2C58EF750E}</UniqueIdentifier>
     </Filter>
@@ -5143,6 +5158,9 @@
     <Filter Include="src\tests\desk_tests">
       <UniqueIdentifier>{79D7C578-5CF9-DF4B-2698-9AF6A4F95B79}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\dioramas_tests">
+      <UniqueIdentifier>{DAE2F2AE-CE4E-0131-2B1C-E917B3E9D3CA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\distant_tests">
       <UniqueIdentifier>{B5917949-EF04-A54B-5F57-DC416C4CC2E0}</UniqueIdentifier>
     </Filter>
@@ -5235,6 +5253,9 @@
     </Filter>
     <Filter Include="src\tests\far_tests">
       <UniqueIdentifier>{EED8DA08-24AC-F5F6-9D50-5CFB2DFBF212}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\fax_tests">
+      <UniqueIdentifier>{5F4A1697-C518-74E4-3C14-F6EBE5439D07}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\fbx_older_tests">
       <UniqueIdentifier>{81BB4469-10F7-EEFE-A876-E39E08554981}</UniqueIdentifier>
@@ -5373,6 +5394,9 @@
     </Filter>
     <Filter Include="src\tests\glean_tests">
       <UniqueIdentifier>{5B284F1B-EAAB-D312-F2EC-B5CB94E000C1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\glimpses_tests">
+      <UniqueIdentifier>{97DB220F-E535-0D0C-4ACB-C1F9B8257B80}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\global_tests">
       <UniqueIdentifier>{28958F99-2EB6-D5E6-5F2E-D09C19DCE07A}</UniqueIdentifier>
@@ -5514,6 +5538,9 @@
     </Filter>
     <Filter Include="src\tests\inking_tests">
       <UniqueIdentifier>{1E2F75AA-A7C3-0C44-9A2D-702CB28DA80F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\inks_tests">
+      <UniqueIdentifier>{821BE5BA-866A-D590-3635-E08468F9CA66}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\inlining_tests">
       <UniqueIdentifier>{50B97634-B8AD-4FA6-AE28-BC47FCD85DD3}</UniqueIdentifier>
@@ -9120,6 +9147,9 @@
     <ClCompile Include="src\graphics\details\details.cpp">
       <Filter>src\graphics\details</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\dioramas\dioramas.cpp">
+      <Filter>src\graphics\dioramas</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\encoding\encoding.cpp">
       <Filter>src\graphics\encoding</Filter>
     </ClCompile>
@@ -9155,6 +9185,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\givens\givens.cpp">
       <Filter>src\graphics\givens</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\glimpses\glimpses.cpp">
+      <Filter>src\graphics\glimpses</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\glows\glows.cpp">
       <Filter>src\graphics\glows</Filter>
@@ -9621,6 +9654,9 @@
     <ClCompile Include="src\image\exr\unpacking\unpacking.cpp">
       <Filter>src\image\exr\unpacking</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\fax\fax.cpp">
+      <Filter>src\image\fax</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\gif\gif.cpp">
       <Filter>src\image\gif</Filter>
     </ClCompile>
@@ -9629,6 +9665,9 @@
     </ClCompile>
     <ClCompile Include="src\image\iff\iff.cpp">
       <Filter>src\image\iff</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\inks\inks.cpp">
+      <Filter>src\image\inks</Filter>
     </ClCompile>
     <ClCompile Include="src\image\jpeg\jpeg.cpp">
       <Filter>src\image\jpeg</Filter>
@@ -11343,6 +11382,9 @@
     <ClCompile Include="src\program\reusing\reusing.cpp">
       <Filter>src\program\reusing</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\revising\revising.cpp">
+      <Filter>src\program\revising</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\running\running.cpp">
       <Filter>src\program\running</Filter>
     </ClCompile>
@@ -12261,6 +12303,9 @@
     <ClCompile Include="src\tests\desk_tests\desk_tests.cpp">
       <Filter>src\tests\desk_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\dioramas_tests\dioramas_tests.cpp">
+      <Filter>src\tests\dioramas_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\distant_tests\distant_tests.cpp">
       <Filter>src\tests\distant_tests</Filter>
     </ClCompile>
@@ -12353,6 +12398,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\far_tests\far_tests.cpp">
       <Filter>src\tests\far_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\fax_tests\fax_tests.cpp">
+      <Filter>src\tests\fax_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\fbx_older_tests\fbx_older_tests.cpp">
       <Filter>src\tests\fbx_older_tests</Filter>
@@ -12491,6 +12539,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\glean_tests\glean_tests.cpp">
       <Filter>src\tests\glean_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\glimpses_tests\glimpses_tests.cpp">
+      <Filter>src\tests\glimpses_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\global_tests\global_tests.cpp">
       <Filter>src\tests\global_tests</Filter>
@@ -12632,6 +12683,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\inking_tests\inking_tests.cpp">
       <Filter>src\tests\inking_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\inks_tests\inks_tests.cpp">
+      <Filter>src\tests\inks_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp">
       <Filter>src\tests\inlining_tests</Filter>
@@ -16295,6 +16349,9 @@
     <ClInclude Include="src\graphics\details\details.h">
       <Filter>src\graphics\details</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\dioramas\dioramas.h">
+      <Filter>src\graphics\dioramas</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\encoding\encoding.h">
       <Filter>src\graphics\encoding</Filter>
     </ClInclude>
@@ -16330,6 +16387,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\givens\givens.h">
       <Filter>src\graphics\givens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\glimpses\glimpses.h">
+      <Filter>src\graphics\glimpses</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\glows\glows.h">
       <Filter>src\graphics\glows</Filter>
@@ -16799,6 +16859,9 @@
     <ClInclude Include="src\image\exr\unpacking\unpacking.h">
       <Filter>src\image\exr\unpacking</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\fax\fax.h">
+      <Filter>src\image\fax</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\gif\gif.h">
       <Filter>src\image\gif</Filter>
     </ClInclude>
@@ -16807,6 +16870,9 @@
     </ClInclude>
     <ClInclude Include="src\image\iff\iff.h">
       <Filter>src\image\iff</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\inks\inks.h">
+      <Filter>src\image\inks</Filter>
     </ClInclude>
     <ClInclude Include="src\image\jpeg\jpeg.h">
       <Filter>src\image\jpeg</Filter>
@@ -18587,6 +18653,9 @@
     <ClInclude Include="src\program\reusing\reusing.h">
       <Filter>src\program\reusing</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\revising\revising.h">
+      <Filter>src\program\revising</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\running\running.h">
       <Filter>src\program\running</Filter>
     </ClInclude>
@@ -19550,6 +19619,9 @@
     <ClInclude Include="src\tests\desk_tests\desk_tests.h">
       <Filter>src\tests\desk_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\dioramas_tests\dioramas_tests.h">
+      <Filter>src\tests\dioramas_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\distant_tests\distant_tests.h">
       <Filter>src\tests\distant_tests</Filter>
     </ClInclude>
@@ -19642,6 +19714,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\far_tests\far_tests.h">
       <Filter>src\tests\far_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\fax_tests\fax_tests.h">
+      <Filter>src\tests\fax_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\fbx_older_tests\fbx_older_tests.h">
       <Filter>src\tests\fbx_older_tests</Filter>
@@ -19780,6 +19855,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\glean_tests\glean_tests.h">
       <Filter>src\tests\glean_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\glimpses_tests\glimpses_tests.h">
+      <Filter>src\tests\glimpses_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\global_tests\global_tests.h">
       <Filter>src\tests\global_tests</Filter>
@@ -19921,6 +19999,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\inking_tests\inking_tests.h">
       <Filter>src\tests\inking_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\inks_tests\inks_tests.h">
+      <Filter>src\tests\inks_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\inlining_tests\inlining_tests.h">
       <Filter>src\tests\inlining_tests</Filter>
