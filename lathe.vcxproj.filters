@@ -1909,6 +1909,9 @@
     <Filter Include="src\gui\languages\strings">
       <UniqueIdentifier>{943487E6-A6EF-9721-3833-A427B0517C6F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\languages\tongues">
+      <UniqueIdentifier>{4E3E22D1-7756-DDB1-EC8C-7546ED573B81}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\layout">
       <UniqueIdentifier>{02F29365-4D2D-F763-9EE9-A195BE3A6C22}</UniqueIdentifier>
     </Filter>
@@ -6673,6 +6676,9 @@
     <Filter Include="src\tests\trait_tests">
       <UniqueIdentifier>{39126717-8460-1C30-F718-F79ABA91ADDB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\translating_tests">
+      <UniqueIdentifier>{39B647F2-3BDF-2932-5B63-FE18B51F5819}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\transport_tests">
       <UniqueIdentifier>{4D674C0F-791B-989E-CB7C-6FA764B72EB8}</UniqueIdentifier>
     </Filter>
@@ -7393,6 +7399,9 @@
     <Filter Include="src\workshop\trailing">
       <UniqueIdentifier>{331D5D10-4529-B057-7FD6-92C84D721227}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\translating">
+      <UniqueIdentifier>{3E939BBB-A34B-50F1-129F-A196D92051B7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\trying">
       <UniqueIdentifier>{25CA7BF3-2376-153D-71EF-E81B8C5AF38E}</UniqueIdentifier>
     </Filter>
@@ -7563,6 +7572,9 @@
     </Filter>
     <Filter Include="src\workshop\views\lamps">
       <UniqueIdentifier>{6803C6A2-4269-F3B1-DC31-CF2FB833458F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\languages">
+      <UniqueIdentifier>{B7678F75-B514-06AD-38C2-0B59F3DA0F25}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\layers">
       <UniqueIdentifier>{3F3B84BE-CD67-548E-2F98-0E3D23494AD5}</UniqueIdentifier>
@@ -9599,6 +9611,9 @@
     </ClCompile>
     <ClCompile Include="src\gui\languages\strings\strings.cpp">
       <Filter>src\gui\languages\strings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\tongues\tongues.cpp">
+      <Filter>src\gui\languages\tongues</Filter>
     </ClCompile>
     <ClCompile Include="src\gui\layout\layout.cpp">
       <Filter>src\gui\layout</Filter>
@@ -13914,6 +13929,9 @@
     <ClCompile Include="src\tests\trait_tests\trait_tests.cpp">
       <Filter>src\tests\trait_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\translating_tests\translating_tests.cpp">
+      <Filter>src\tests\translating_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\transport_tests\transport_tests.cpp">
       <Filter>src\tests\transport_tests</Filter>
     </ClCompile>
@@ -14613,6 +14631,9 @@
     <ClCompile Include="src\workshop\trailing\trailing.cpp">
       <Filter>src\workshop\trailing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\translating\translating.cpp">
+      <Filter>src\workshop\translating</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\trying\trying.cpp">
       <Filter>src\workshop\trying</Filter>
     </ClCompile>
@@ -14780,6 +14801,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\lamps\lamps.cpp">
       <Filter>src\workshop\views\lamps</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\languages\languages.cpp">
+      <Filter>src\workshop\views\languages</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\layers\layers.cpp">
       <Filter>src\workshop\views\layers</Filter>
@@ -16903,6 +16927,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\languages\strings\strings.h">
       <Filter>src\gui\languages\strings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\languages\tongues\tongues.h">
+      <Filter>src\gui\languages\tongues</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\layout\layout.h">
       <Filter>src\gui\layout</Filter>
@@ -21335,6 +21362,9 @@
     <ClInclude Include="src\tests\trait_tests\trait_tests.h">
       <Filter>src\tests\trait_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\translating_tests\translating_tests.h">
+      <Filter>src\tests\translating_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\transport_tests\transport_tests.h">
       <Filter>src\tests\transport_tests</Filter>
     </ClInclude>
@@ -22040,6 +22070,9 @@
     <ClInclude Include="src\workshop\trailing\trailing.h">
       <Filter>src\workshop\trailing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\translating\translating.h">
+      <Filter>src\workshop\translating</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\trying\trying.h">
       <Filter>src\workshop\trying</Filter>
     </ClInclude>
@@ -22207,6 +22240,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\lamps\lamps.h">
       <Filter>src\workshop\views\lamps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\languages\languages.h">
+      <Filter>src\workshop\views\languages</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\layers\layers.h">
       <Filter>src\workshop\views\layers</Filter>

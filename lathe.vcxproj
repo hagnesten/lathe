@@ -1718,6 +1718,9 @@
     <ClCompile Include="src\gui\languages\strings\strings.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\gui\languages\tongues\tongues.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\gui\layout\layout.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
@@ -6032,6 +6035,9 @@
     <ClCompile Include="src\tests\trait_tests\trait_tests.cpp">
       <lathe_part>src/tests/templating_tests/templating_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\translating_tests\translating_tests.cpp">
+      <lathe_part>src/tests/templating_tests/templating_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\transport_tests\transport_tests.cpp">
       <lathe_part>src/tests/templating_tests/templating_tests.cpp</lathe_part>
     </ClCompile>
@@ -6731,29 +6737,32 @@
     <ClCompile Include="src\workshop\trailing\trailing.cpp">
       <lathe_part>src/workshop/shooting/shooting.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\translating\translating.cpp">
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\trying\trying.cpp">
-      <lathe_part>src/workshop/shooting/shooting.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tuning\tuning.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\turning\turning.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tutoring\tutoring.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\unseen\unseen.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\vaults\vaults.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\versioning\versioning.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\viewing\viewing.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\adding\adding.cpp">
       <lathe_part>src/workshop/views/adding/adding.cpp</lathe_part>
@@ -6897,6 +6906,9 @@
       <lathe_part>src/workshop/views/flow/flow.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\lamps\lamps.cpp">
+      <lathe_part>src/workshop/views/flow/flow.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\languages\languages.cpp">
       <lathe_part>src/workshop/views/flow/flow.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\layers\layers.cpp">
@@ -7800,6 +7812,7 @@
     <ClInclude Include="src\gui\input\input.h" />
     <ClInclude Include="src\gui\languages\plurals\plurals.h" />
     <ClInclude Include="src\gui\languages\strings\strings.h" />
+    <ClInclude Include="src\gui\languages\tongues\tongues.h" />
     <ClInclude Include="src\gui\layout\layout.h" />
     <ClInclude Include="src\gui\logos\logos.h" />
     <ClInclude Include="src\gui\nodes\nodes.h" />
@@ -9277,6 +9290,7 @@
     <ClInclude Include="src\tests\tracked_tests\tracked_tests.h" />
     <ClInclude Include="src\tests\trailing_tests\trailing_tests.h" />
     <ClInclude Include="src\tests\trait_tests\trait_tests.h" />
+    <ClInclude Include="src\tests\translating_tests\translating_tests.h" />
     <ClInclude Include="src\tests\transport_tests\transport_tests.h" />
     <ClInclude Include="src\tests\trees_tests\trees_tests.h" />
     <ClInclude Include="src\tests\trial_tests\trial_tests.h" />
@@ -9512,6 +9526,7 @@
     <ClInclude Include="src\workshop\tiles\tiles.h" />
     <ClInclude Include="src\workshop\toning\toning.h" />
     <ClInclude Include="src\workshop\trailing\trailing.h" />
+    <ClInclude Include="src\workshop\translating\translating.h" />
     <ClInclude Include="src\workshop\trying\trying.h" />
     <ClInclude Include="src\workshop\tuning\tuning.h" />
     <ClInclude Include="src\workshop\turning\turning.h" />
@@ -9568,6 +9583,7 @@
     <ClInclude Include="src\workshop\views\items\items.h" />
     <ClInclude Include="src\workshop\views\joints\joints.h" />
     <ClInclude Include="src\workshop\views\lamps\lamps.h" />
+    <ClInclude Include="src\workshop\views\languages\languages.h" />
     <ClInclude Include="src\workshop\views\layers\layers.h" />
     <ClInclude Include="src\workshop\views\leaving\leaving.h" />
     <ClInclude Include="src\workshop\views\leftovers\leftovers.h" />

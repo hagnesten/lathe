@@ -56,6 +56,7 @@
 #include "workshop/sensing/sensing.h"
 #include "workshop/mixing/mixing.h"
 #include "workshop/toning/toning.h"
+#include "workshop/translating/translating.h"
 #include "workshop/cutting/cutting.h"
 #include "workshop/looking/looking.h"
 #include "workshop/trying/trying.h"
@@ -611,6 +612,7 @@ namespace workshop {
 		stock::text state_typed;
 		stock::text table_type;
 		rows_sheet table_file;
+		language_sheet languages;
 		stock::text single_wanted;
 		ship_report shipped;
 		weighed_state weighed;

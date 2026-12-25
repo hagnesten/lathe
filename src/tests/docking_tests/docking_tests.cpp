@@ -17,7 +17,7 @@ int32_t tests::docking_group_of ( const workshop::dock_layout& layout, workshop:
 void tests::docking_moves_views_between_groups ( check& report ) {
 
 	const workshop::dock_view below [ ] = { workshop::dock_view::CONTENT, workshop::dock_view::CONSOLE, workshop::dock_view::LOG, workshop::dock_view::ANIMATION, workshop::dock_view::ERRORS, workshop::dock_view::OUTPUT };
-	const workshop::dock_view closed [ ] = { workshop::dock_view::SHORTCUTS, workshop::dock_view::SETTINGS, workshop::dock_view::HISTORY, workshop::dock_view::REFERENCES, workshop::dock_view::CHANGES, workshop::dock_view::TABLE, workshop::dock_view::PROFILER, workshop::dock_view::LAYERS, workshop::dock_view::STATES, workshop::dock_view::MACHINE, workshop::dock_view::PRESETS, workshop::dock_view::TUTORIAL, workshop::dock_view::TURNED, workshop::dock_view::INTERFACE, workshop::dock_view::MIXER, workshop::dock_view::NETWORK, workshop::dock_view::SHARING, workshop::dock_view::ASSISTANT, workshop::dock_view::TONE, workshop::dock_view::WAVE, workshop::dock_view::RIG, workshop::dock_view::ROVE, workshop::dock_view::MATERIAL, workshop::dock_view::GRAPH, workshop::dock_view::PHYSICS, workshop::dock_view::VIEWER, workshop::dock_view::ORDER, workshop::dock_view::INPUT, workshop::dock_view::CELS, workshop::dock_view::CUTS, workshop::dock_view::STEPS, workshop::dock_view::AHEAD, workshop::dock_view::TREE };
+	const workshop::dock_view closed [ ] = { workshop::dock_view::SHORTCUTS, workshop::dock_view::SETTINGS, workshop::dock_view::HISTORY, workshop::dock_view::REFERENCES, workshop::dock_view::CHANGES, workshop::dock_view::TABLE, workshop::dock_view::PROFILER, workshop::dock_view::LAYERS, workshop::dock_view::STATES, workshop::dock_view::MACHINE, workshop::dock_view::PRESETS, workshop::dock_view::TUTORIAL, workshop::dock_view::TURNED, workshop::dock_view::INTERFACE, workshop::dock_view::MIXER, workshop::dock_view::NETWORK, workshop::dock_view::SHARING, workshop::dock_view::ASSISTANT, workshop::dock_view::TONE, workshop::dock_view::WAVE, workshop::dock_view::RIG, workshop::dock_view::ROVE, workshop::dock_view::MATERIAL, workshop::dock_view::GRAPH, workshop::dock_view::PHYSICS, workshop::dock_view::VIEWER, workshop::dock_view::ORDER, workshop::dock_view::INPUT, workshop::dock_view::CELS, workshop::dock_view::CUTS, workshop::dock_view::STEPS, workshop::dock_view::AHEAD, workshop::dock_view::TREE, workshop::dock_view::LANGUAGES };
 	workshop::dock_layout layout;
 	stock::text why;
 
@@ -68,7 +68,7 @@ void tests::docking_splits_and_collapses ( check& report ) {
 	report.expect ( moved != middle && split != DOCK_NONE && layout.parts [ split ].split && layout.parts [ split ].across, "dropping on a group's right side splits it across" );
 	report.expect ( split != DOCK_NONE && layout.parts [ split ].first == middle && layout.parts [ split ].second == moved, "the view on the right" );
 	report.expect ( split != DOCK_NONE && layout.parts [ split ].keep_second && layout.parts [ split ].size == DOCK_NEW_SIZE, "at a set width" );
-	report.expect ( layout.parts [ middle ].parent == split && workshop::dock_open_count ( layout ) == DOCK_VIEWS - 33, "with the old group on the left and nothing lost" );
+	report.expect ( layout.parts [ middle ].parent == split && workshop::dock_open_count ( layout ) == DOCK_VIEWS - 34, "with the old group on the left and nothing lost" );
 
 	int32_t inspector = static_cast < int32_t > ( workshop::dock_view::INSPECTOR );
 	int32_t right = docking_group_of ( layout, workshop::dock_view::INSPECTOR );
@@ -117,7 +117,7 @@ void tests::docking_closes_and_shows_views ( check& report ) {
 	int32_t console = static_cast < int32_t > ( workshop::dock_view::CONSOLE );
 
 	workshop::dock_workspace_2d ( layout );
-	report.expect ( workshop::dock_close ( layout, inspector, why ) && docking_group_of ( layout, workshop::dock_view::INSPECTOR ) == DOCK_NONE && workshop::dock_open_count ( layout ) == DOCK_VIEWS - 34, "closing a view takes it out of the layout" );
+	report.expect ( workshop::dock_close ( layout, inspector, why ) && docking_group_of ( layout, workshop::dock_view::INSPECTOR ) == DOCK_NONE && workshop::dock_open_count ( layout ) == DOCK_VIEWS - 35, "closing a view takes it out of the layout" );
 	report.expect ( layout.parts [ layout.parts [ layout.root ].second ].first == docking_group_of ( layout, workshop::dock_view::SCENE ), "and its empty group with it" );
 	report.expect ( workshop::dock_close ( layout, inspector, why ), "closing a closed view does nothing" );
 

@@ -122,6 +122,7 @@
 #include "workshop/looking/looking.h"
 #include "workshop/bindings/bindings.h"
 #include "workshop/toning/toning.h"
+#include "workshop/translating/translating.h"
 #include "workshop/cutting/cutting.h"
 #include "workshop/trying/trying.h"
 #include "workshop/gathering/gathering.h"
@@ -966,6 +967,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	labeling_register ( registry );
 	remarks_register ( registry );
 	rows_register ( registry );
+	translating_register ( registry );
 	singles_register ( registry );
 	selecting_register ( registry );
 	shipping_register ( registry );

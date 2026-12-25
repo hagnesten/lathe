@@ -16,6 +16,7 @@
 #include "workshop/views/history/history.h"
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/interface/interface.h"
+#include "workshop/views/languages/languages.h"
 #include "workshop/views/layers/layers.h"
 #include "workshop/views/log/log.h"
 #include "workshop/views/machine/machine.h"
@@ -90,7 +91,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::CUTS, "cuts", "Cuts", gui::glyph::BOX, view_home::BELOW, views_chopping },
 	{ dock_view::STEPS, "steps", "Soft Steps", gui::glyph::BRUSH, view_home::BELOW, views_stepping },
 	{ dock_view::AHEAD, "ahead", "Loaded Ahead", gui::glyph::CONTENT, view_home::BELOW, views_ahead },
-	{ dock_view::TREE, "tree", "Tree", gui::glyph::TREE, view_home::MIDDLE, views_tree }
+	{ dock_view::TREE, "tree", "Tree", gui::glyph::TREE, view_home::MIDDLE, views_tree },
+	{ dock_view::LANGUAGES, "languages", "Languages", gui::glyph::GLOBE, view_home::MIDDLE, views_languages }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

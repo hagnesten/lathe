@@ -595,6 +595,7 @@ SOURCES = \
 	src/gui/input/input.cpp \
 	src/gui/languages/plurals/plurals.cpp \
 	src/gui/languages/strings/strings.cpp \
+	src/gui/languages/tongues/tongues.cpp \
 	src/gui/layout/layout.cpp \
 	src/gui/logos/logos.cpp \
 	src/gui/nodes/nodes.cpp \
@@ -2061,6 +2062,7 @@ SOURCES = \
 	src/tests/tracked_tests/tracked_tests.cpp \
 	src/tests/trailing_tests/trailing_tests.cpp \
 	src/tests/trait_tests/trait_tests.cpp \
+	src/tests/translating_tests/translating_tests.cpp \
 	src/tests/transport_tests/transport_tests.cpp \
 	src/tests/trees_tests/trees_tests.cpp \
 	src/tests/trial_tests/trial_tests.cpp \
@@ -2294,6 +2296,7 @@ SOURCES = \
 	src/workshop/tiles/tiles.cpp \
 	src/workshop/toning/toning.cpp \
 	src/workshop/trailing/trailing.cpp \
+	src/workshop/translating/translating.cpp \
 	src/workshop/trying/trying.cpp \
 	src/workshop/tuning/tuning.cpp \
 	src/workshop/turning/turning.cpp \
@@ -2350,6 +2353,7 @@ SOURCES = \
 	src/workshop/views/items/items.cpp \
 	src/workshop/views/joints/joints.cpp \
 	src/workshop/views/lamps/lamps.cpp \
+	src/workshop/views/languages/languages.cpp \
 	src/workshop/views/layers/layers.cpp \
 	src/workshop/views/leaving/leaving.cpp \
 	src/workshop/views/leftovers/leftovers.cpp \
@@ -3059,6 +3063,7 @@ HEADERS = \
 	src/gui/input/input.h \
 	src/gui/languages/plurals/plurals.h \
 	src/gui/languages/strings/strings.h \
+	src/gui/languages/tongues/tongues.h \
 	src/gui/layout/layout.h \
 	src/gui/logos/logos.h \
 	src/gui/nodes/nodes.h \
@@ -4550,6 +4555,7 @@ HEADERS = \
 	src/tests/tracked_tests/tracked_tests.h \
 	src/tests/trailing_tests/trailing_tests.h \
 	src/tests/trait_tests/trait_tests.h \
+	src/tests/translating_tests/translating_tests.h \
 	src/tests/transport_tests/transport_tests.h \
 	src/tests/trees_tests/trees_tests.h \
 	src/tests/trial_tests/trial_tests.h \
@@ -4785,6 +4791,7 @@ HEADERS = \
 	src/workshop/tiles/tiles.h \
 	src/workshop/toning/toning.h \
 	src/workshop/trailing/trailing.h \
+	src/workshop/translating/translating.h \
 	src/workshop/trying/trying.h \
 	src/workshop/tuning/tuning.h \
 	src/workshop/turning/turning.h \
@@ -4841,6 +4848,7 @@ HEADERS = \
 	src/workshop/views/items/items.h \
 	src/workshop/views/joints/joints.h \
 	src/workshop/views/lamps/lamps.h \
+	src/workshop/views/languages/languages.h \
 	src/workshop/views/layers/layers.h \
 	src/workshop/views/leaving/leaving.h \
 	src/workshop/views/leftovers/leftovers.h \

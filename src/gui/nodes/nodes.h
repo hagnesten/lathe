@@ -129,7 +129,8 @@ namespace gui {
 		TAKE,
 		SCATTER,
 		COLUMNS,
-		TREE
+		TREE,
+		GLOBE
 
 	};
 
