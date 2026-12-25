@@ -191,6 +191,20 @@ A `room_2d` is a box around its entity, `size` times the entity's scale, that ho
 
 The clip is `<samples>/mill`: `lathe --editor --project project/mill.project --view game --record docs/media/rooms.png --record-ticks 480 --record-every 4 --size 1600x900 --reference`, run in that folder. It has no game code.
 
+#### Groups
+
+A `gather_2d` beside the `follow_2d` keeps several entities in view at once, such as all the players on one screen. Every entity with a `gathered_2d` of the same `group` counts. The camera follows the middle of the box around them in place of `target`, and the view grows and shrinks to fit it at any shape of window:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `group` | 0 | the number of the group to keep in view |
+| `edge` | 1 | the room left around the group on every side, in units |
+| `least` | 10 | the smallest height of the view, in units, for a group that stands close together |
+| `most` | 40 | the largest height of the view; a group spread wider than this no longer fits |
+| `settle` | 0.5 | after how many seconds the view has covered 95% of a change in size, the same at every tick rate; at 0 it keeps up exactly |
+
+A `gathered_2d` has the `group` it belongs to and a `size` (1, 1), the box kept in view around its entity, times the entity's scale. Taking the component away or destroying the entity takes it out of the group. While the group is empty the camera follows its `target`, if it has one, and keeps the size it last had. The `follow_2d`'s other fields and the rooms work as they do with one target; a room is found from the middle of the group. While a group is in view the `height` of the `camera_2d` is not used. The fields `span`, `before` and `held` are the engine's.
+
 ### Several cameras
 
 With several cameras in a scene, 2D or 3D, a `shot` beside each says which one shows: the one with the highest `rank`, and of equals the one with the smallest stable id. A camera with no `shot` has rank 0. When another camera comes first, because its rank was raised, or the one before it lost its rank or was destroyed, the view blends to it over the new one's `ease` seconds (1); an `ease` of 0 cuts, and so does a change to or from a camera with no `shot`. The place, the turn, the lens, the background and the numbers of a `post_3d` blend, and a 2D `height` by equal steps of zoom; `pixels` and the tone curve are the new camera's at once. Both cameras keep moving during a blend, and a blend that is interrupted starts from what is on screen. A cutscene is a camera of its own with a higher rank for as long as it runs:
