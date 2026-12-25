@@ -127,8 +127,6 @@ With `thickness`, the art is drawn as `layers` slices spread from half the thick
 
 Entity, 2D tools, Make a flat (`flat_make id=@... thickness=0.02`) gives a sprite or tile map a `flat_3d` as one step.
 
-The tests `flats_draw_in_depth_order_lit_and_shadowed` and `flats_thickness_shows_edge_on` draw flats on the reference renderer and check its pixels: a cube in front hides a flat, a flat hides a cube behind it, a flat casts its shadow on the ground and takes a cube's shadow, and a thick flat seen edge on shows its edge where a thin one is a line.
-
 The art's `smooth` is kept: off, its pixels stay hard squares however close the camera comes. A `sprite_2d`'s `normals` light the flat too, from the front and from behind, flipped with the art.
 
 ## Depth sprites
@@ -148,8 +146,6 @@ A pixel stays where the card draws it on the screen: its point moves along the l
 For shadows, the space between `near` and `far` is searched along each ray of light for the first point inside the art's solid, so a sprite's shadow has its depth, and it changes as the light moves. Parts under the `cutout` cast nothing. With a `depth_3d`, a flat's own `thickness`, `layers` and `relief` are not used.
 
 Entity, 2D tools, Give art depth (`depth_make id=@... path=art/hero_depth.png near=-0.25 far=0.75 thickness=0.1`) does it as one step. A [turned sheet](#turned-sprites) already has a depth picture and knows its range: `turned_use` on an entity with a `flat_3d` sets the `depth_3d` as well.
-
-The test `depth_sorts_each_pixel_of_a_card` stands cubes among the near and far halves of one card, in perspective and straight on, and `depth_casts_the_shadow_of_its_shape` compares the shadows of a thin and a thick shape under an overhead sun.
 
 The robots in the picture are one model turned into a sheet from three angles and shown by three `flat_3d` entities.
 
@@ -171,8 +167,6 @@ A palette is applied last, after exposure, tone and grading, so the colors on sc
 
 Each view keeps up to 64 palettes and one sheet of 2048 by 2048 pixels for all the pixel meshes in sight. A mesh that would be larger than the sheet, or finds it full, is drawn plain, so keep `pixels` to what the art needs: a 2 m figure at 16 pixels a meter takes about 32 by 36.
 
-The test `pixeling_draws_whole_palette_pixels` finds a lit ball drawn in whole blocks of its palette's colors and no others, `pixeling_moves_by_whole_pixels` moves a cone by less than half a pixel and by one, and `pixeling_sorts_each_pixel_among_meshes` pushes cubes through a ball's front and side, in perspective and straight on. `pixeling_palettes_hold_behind_glass_and_glow` puts glass, a glow and a plain ball in front of two balls with palettes of their own, and `pixeling_lamp_at_the_edge_lights_as_on_a_mesh` compares a ball lit from past the view's edge with the same ball drawn plain.
-
 ## Plane physics
 
 ![The scene view during play: a blue crate thrown out of the flattened view flies back to a wall, bounces and returns to its plane, while an orange ball held to a turned plane rolls along it](../media/clip-handover.png)
@@ -189,7 +183,7 @@ A `plane_3d` on an entity with a `rigid_body_3d` keeps it on a plane: it moves o
 | `up` | +Y | The plane's second axis; the normal is `across` crossed with `up` |
 | `spin` | on | Whether the body may turn about the normal |
 
-The plane runs through wherever the body is, at any angle, so a body pushed partly out of it by a slope or another body stays at its depth, and collisions, pushes and gravity act only across it. The solver takes the motion along the normal out of every change it makes to the body (impulses, gravity, contacts), and the body's place along the normal is kept exactly from tick to tick. The test `plane_holds_a_body_on_a_turned_plane` pushes a ball partly out of a plane turned 30 degrees and finds it at the same depth to a billionth of a meter two seconds later.
+The plane runs through wherever the body is, at any angle, so a body pushed partly out of it by a slope or another body stays at its depth, and collisions, pushes and gravity act only across it. The solver takes the motion along the normal out of every change it makes to the body (impulses, gravity, contacts), and the body's place along the normal is kept exactly from tick to tick.
 
 Entity, 2D tools, Hold to a plane (`plane_hold id=@... facing=z`) gives the body a `plane_3d` facing a world axis (`x`, `y` or `z`), or the flattened view (`view`), as one step.
 
@@ -207,7 +201,7 @@ A `handover_2d` on a 2D body lets it leave its plane as a 3D body and come back.
 
 On the tick it leaves, the engine system `lathe_handover`, which runs before `lathe_physics`, gives it a `rigid_body_3d` with the 2D body's kind, mass, damping and gravity scale, moving with the same speed across and up the plane plus `leave` along the normal and spinning at the same rate about the normal, and a `collider_3d` of its shape if it has none: a box as deep as it is wide, a ball for a circle, a capsule for a capsule. A body in the z = 0 world swaps its `position_2d` and `rotation_2d` for a `position` and `rotation`; a body in a flattened view keeps its place. From then on it is a 3D body among the others, and the 2D worlds leave it alone.
 
-Once it has been farther than `reach` from its plane, it comes back as soon as it crosses the plane or is within `reach` of it: it is set on the plane, its speed across and up the plane and its spin about the normal become its 2D speed and spin, and anything along the normal is dropped. Its turn in the plane comes from where its up side points. The test `plane_handover_keeps_speed_and_spin_out_and_back` checks both handovers bit for bit.
+Once it has been farther than `reach` from its plane, it comes back as soon as it crosses the plane or is within `reach` of it: it is set on the plane, its speed across and up the plane and its spin about the normal become its 2D speed and spin, and anything along the normal is dropped. Its turn in the plane comes from where its up side points.
 
 While playing, Play, Leave the plane (`handover_leave id=@... speed=4`) sends a body out, as game code does by setting `leave`.
 
@@ -274,5 +268,3 @@ Window, Turned Sprites (`view_show view=turned`) opens a tab with a field for ea
 | `turned_update path=... processor=...` | Turns a sheet again; with no path, every sheet that is out of date |
 | `turned_check path=...` | Says whether a sheet, or every sheet, is up to date, and what changed |
 | `turned_use id=@... path=... row=...` | Shows a sheet's row on an entity, as above |
-
-The test `turned_cube_gives_fixed_pixels_on_the_reference` turns a cube made by the test at 16 pixels from two angles on the reference renderer and fixes the hashes of its three pictures; `turned_palette_is_honored_exactly` checks that every pixel of a bent arm's frames is a palette color or clear; `turned_changes_mark_the_sheet_stale` changes the model, a clip and a picture and finds the sheet out of date each time.

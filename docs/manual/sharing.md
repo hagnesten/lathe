@@ -38,4 +38,4 @@ A tool has no view, so Look and Follow select and frame the entity it changed la
 
 The lower half of the Sharing view lists each call of everyone's tools: which program, for whom, the tool, its arguments in short and what it answered. Values that look like secrets and paths on someone's disk are left out ([mcp.md](mcp.md#who-did-what)).
 
-The code is in `src/workshop/sharing` (the messages in `words`, the session in `session`, the actions in `orders`), and the merging of values in `src/workshop/merging`. The tests are in `sharing_tests`; `editors_far_apart_end_with_the_same_scene` makes 600 random changes from three editors over a slow and lossy network.
+The code is in `src/workshop/sharing` (the messages in `words`, the session in `session`, the actions in `orders`), and the merging of values in `src/workshop/merging`.

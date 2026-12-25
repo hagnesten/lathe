@@ -120,7 +120,7 @@ struct [[lathe::component]] mover {
 
 Each snapshot holds, for each entity that changed, only the fields that differ from the last state that client acknowledged, so a still scene costs a few bytes of header and nothing else. Positions and other numbers are sent as the difference from that state. A client that misses snapshots keeps acknowledging what it has; the server keeps encoding against the newest state the client is known to hold, and sends whole states once that is more than 48 snapshots old. When everything does not fit a snapshot's share of the connection's budget, entities wait their turn by priority: each waiting snapshot adds the entity's `priority`, times eight for the client's own entities and more the nearer the entity is, so far and unimportant ones are still sent every few snapshots. An entity farther than its `distance` from the client's own entity is taken away from that client and sent again when it comes back in reach, both by reliable messages.
 
-A server with 64 clients, each near the others, and 1000 replicated entities of which 250 move, and a relevance distance of 50 m, sends each client about 49 KB a second at 64 ticks a second and 97 KB at 128. A change is encoded once and shared by every client that needs it. Two tests, `server_keeps_its_budget_with_64_clients_and_1000_entities` and `server_keeps_its_budget_at_128_ticks_a_second`, hold the median tick of a release build under 4 ms and the traffic under 55 and 110 KB a second a client.
+A server with 64 clients, each near the others, and 1000 replicated entities of which 250 move, and a relevance distance of 50 m, sends each client about 49 KB a second at 64 ticks a second and 97 KB at 128. A change is encoded once and shared by every client that needs it.
 
 ### Entities below others
 
@@ -135,8 +135,6 @@ Put `net_entity` on the entity at the top, such as a car. Its wheels, its doors 
 A networked entity can also hang below one that is not. If that parent was made while the game runs, it is sent as well, without the other entities below it. If it belongs to the scene, every client already has it, and only the link is sent. The place of such a parent is not sent, so give a parent from the scene that moves its own `net_entity`.
 
 A message about a child can overtake the one that brings its parent. The child then waits where it was until the parent is there. An entity field that names an entity the client does not have yet is empty until that entity arrives. A tree can be 64 entities deep.
-
-The tests are in `parentage_tests`: `a_networked_entity_brings_what_is_below_it`, `attaching_and_changing_parents_reaches_clients`, `a_child_waits_for_a_parent_that_arrives_later` and `what_a_pushed_body_carries_stays_on_it` show most of this.
 
 ### Hiding players behind walls
 
@@ -235,8 +233,6 @@ That player's game then moves the entity with its own systems and physics, and s
 - The server checks speed, not walls: a changed game could push a lent entity through one. Lend what may be carried, not what decides a match.
 - When a loan begins, the entity steps from where the player saw it to where the server has it, which only shows if it was moving.
 
-The tests `a_lent_crate_goes_where_its_player_moves_it`, `a_loan_ends_when_its_player_goes_too_fast`, `nobody_moves_what_is_not_lent_to_them` and `a_loan_ends_with_its_players_connection` cover it at 40 ms each way with 2% loss.
-
 ### Bodies that players push
 
 Crates, balls and doors that anyone may push or shoot at belong to nobody, so they cannot be lent. Give each `net_ahead` beside `net_entity`; **Entity > Physics > Pushed by players at once** (`ahead_add id=@... reach=8`) adds both:
@@ -259,7 +255,7 @@ Within reach the body is [predicted](#prediction) with the player's own entity: 
 
 ![Player 1 walks through a stack of crates at 100 ms each way: both players see it fall at once, and each has 7 bodies ahead](../media/network-ahead.png)
 
-In the scene view a selected body shows its `reach` as circles around it. The Connections page of the Network view counts the bodies each player has ahead. The tests `ahead_a_pushed_crate_moves_with_its_player`, `ahead_a_pushed_cushion_moves_with_its_player`, `ahead_a_crate_left_behind_goes_back_to_the_server`, `ahead_a_pushed_stack_falls_alike_for_all`, `ahead_shots_meet_it_where_the_player_saw_it`, `ahead_a_driven_car_answers_at_once` and `ahead_a_struck_car_is_put_right_with_its_wheels` cover it at 100 ms each way with 2% loss.
+In the scene view a selected body shows its `reach` as circles around it. The Connections page of the Network view counts the bodies each player has ahead.
 
 ### Cloth and liquids
 
@@ -282,7 +278,7 @@ A shape is a round trip old when a player acts on it, so the player's computer r
 - Bodies that touch the cloth while it runs again stand where they are now, not where they were.
 - Hair is not sent. The shape of a soft body is worked out by each computer, see [above](#bodies-that-players-push).
 
-The Connections page of the Network view counts the shapes each player keeps right and shows how far the worst point was off when the last one came. While two or more players play in the editor, the scene view shows the world of the player you steer, with red lines from each point of such a cloth or liquid to where the player's picture still has it. The tests `mending_cloth_flies_alike_for_all`, `mending_pours_alike_for_all`, `mending_only_the_server_tears`, `mending_is_drawn_without_jumps`, `mending_is_silent_at_rest`, `mending_reaches_who_comes_late` and `mending_costs_no_more_than_allowed` cover it at 40 ms each way with 5% loss: a flag in gusty wind stays within 1 cm of the server's on average.
+The Connections page of the Network view counts the shapes each player keeps right and shows how far the worst point was off when the last one came. While two or more players play in the editor, the scene view shows the world of the player you steer, with red lines from each point of such a cloth or liquid to where the player's picture still has it. At 40 ms each way with 5% loss, a flag in gusty wind stays within 1 cm of the server's on average.
 
 ### Volumes that are cut
 
@@ -340,7 +336,7 @@ The client emits it while it predicts the shot, and its own systems hear it that
 
 ![The Events page after a few shots, each hit marker confirmed 133 ms after the player's game guessed it](../media/network-events.png)
 
-A snapshot carries 2 more bytes when a game has guessed events. The tests `a_hit_shows_at_once_and_is_confirmed`, `a_wrong_guess_is_withdrawn_and_counted` and `a_hit_the_client_missed_comes_from_the_server` cover it at 100 ms each way with 2% loss.
+A snapshot carries 2 more bytes when a game has guessed events.
 
 ## Playing over the network
 
@@ -356,7 +352,7 @@ Each tick the client samples its input into a command for that tick and sends th
 
 A press is never lost and never counted twice, however short it is and however uneven the connection. A command in which a button went down or up is also sent on the reliable channel. When it arrives after its tick, the server puts those presses and releases at the start of the next tick it runs, once, each with the aim it was made with; the rest of the late command is dropped. The player's own game had guessed the press for the earlier tick. It is corrected to what the server did, and does not play the press again.
 
-A shot from such a press is judged by what the player saw when pressing, as any other is ([lag compensation](#lag-compensation)), if the shot gives the event's fraction as its moment. `rewind_most` counts back from the tick that fires it, so the time a command came late is part of it, and a changed client gains nothing by sending late. The tests are `presses_shorter_than_a_tick_reach_the_server_once`, `frames_slower_than_ticks_take_every_press_once` and `a_late_shot_is_judged_when_it_was_fired`.
+A shot from such a press is judged by what the player saw when pressing, as any other is ([lag compensation](#lag-compensation)), if the shot gives the event's fraction as its moment. `rewind_most` counts back from the tick that fires it, so the time a command came late is part of it, and a changed client gains nothing by sending late.
 
 The `input` resource holds the same on the computer of the player who pressed it, for menus and anything else that is only that player's business. On the server it stays empty.
 
@@ -407,7 +403,7 @@ if ( rays.cast_parts_seen_by ( shooter, eye, aim, 100.0f, found, part.from ) )
 
 ### Characters over the network
 
-The server does not send poses. It sends what a character's animator is doing (its states, how far through them it is, its parameters, the gesture it plays) with the tick that was true at, and the client runs the same animator on from there. A state is sent again when the server's animator does something the client's copy would not, such as taking a transition or getting a new parameter, and once a second in any case. A character that walks steadily costs one state a second. The tests `a_steady_walk_is_sent_once_a_second` and `a_shot_hits_the_part_the_shooter_saw` cover it, the second with a runner's legs at 100 ms each way.
+The server does not send poses. It sends what a character's animator is doing (its states, how far through them it is, its parameters, the gesture it plays) with the tick that was true at, and the client runs the same animator on from there. A state is sent again when the server's animator does something the client's copy would not, such as taking a transition or getting a new parameter, and once a second in any case. A character that walks steadily costs one state a second.
 
 The client draws the others' characters, and casts against their parts, at the moment it draws their positions. Its own character's animator is predicted and corrected with the rest of its entity. A state larger than 256 bytes is not sent, and that character animates on its own on each computer.
 
@@ -590,7 +586,7 @@ A dedicated server started with `--matches kind` takes such matches while it is 
 - **When the relay stops.** Players who go straight go on. When it starts again the host asks for the same code and gets it.
 - **When the host leaves.** With `hand_over`, the next host is joined at its address, so it works for players who can reach each other.
 
-The code is in `src/net/relay`. The tests are `players_meet_by_a_code_and_then_talk_straight`, `shared_games_are_found_by_those_who_can_play_them`, `players_near_in_skill_are_matched` and the others in `relay_tests`, and `a_shared_game_is_joined_by_its_code` and `two_players_who_seek_a_match_get_one`.
+The code is in `src/net/relay`.
 
 ### Talking
 
@@ -698,8 +694,6 @@ It opens no window and plays no sound itself. It draws each picture at the proje
 - On a phone, a touch on a text field of the game brings up the phone's own keyboard, and the picture moves up until the field is above it.
 - A game can ask for the [phone's place and heading](input.md#where-a-phone-is). The page asks the player first.
 - The page is not encrypted. Past a network you trust, put it behind a web server that speaks HTTPS.
-
-The tests `a_page_is_served_and_its_key_opens_the_game`, `a_page_turns_away_whoever_breaks_its_rules`, `what_a_page_sends_becomes_input`, `a_phone_tells_where_it_is_once_its_player_agrees`, `a_phone_faces_where_its_back_or_its_top_points`, `a_text_field_in_use_is_told_to_the_page`, `the_oldest_page_plays_and_the_rest_watch`, `a_page_that_falls_behind_a_video_joins_at_a_whole_picture` and `a_written_jpeg_reads_back_close` cover it, and `a_video_reads_back_as_the_writer_saw_it` checks the video with a reader of its own.
 
 ### Asking a web server
 

@@ -479,7 +479,7 @@ shortcut edit_undo "Ctrl+Shift+U"
 shortcut entity_destroy ""
 ```
 
-A line naming an action that no longer exists, or keys another action has taken, is passed over. Shots, tests and `lathe --mcp` never read or write the file; over MCP a change lasts as long as the server.
+A line naming an action that no longer exists, or keys another action has taken, is passed over. Shots and `lathe --mcp` never read or write the file; over MCP a change lasts as long as the server.
 
 ## The scene view
 
@@ -971,7 +971,7 @@ project "C:/Users/me/Documents/Lathe/Spark/project/Spark.lathe" 1797614460000000
 project "C:/Users/me/Documents/Lathe/Kite/project/Kite.lathe" 1797528060000000000
 ```
 
-Tests and shots never write it; `--recent file` points the editor at another one, which shots read and tests write. Local time comes from `GetTimeZoneInformation` on Windows and from `/etc/localtime`, read as a TZif file, on Linux (`src/os/time/clock`).
+Shots never write it; `--recent file` points the editor at another one, which shots read. Local time comes from `GetTimeZoneInformation` on Windows and from `/etc/localtime`, read as a TZif file, on Linux (`src/os/time/clock`).
 
 ### Settings
 

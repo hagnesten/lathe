@@ -571,7 +571,7 @@ Fitting a clip compares how both models rest. The bodies are turned to face the 
 
 ![A short, wide figure walking with a clip borrowed from the tall one behind it, its body's parts and joints in the Animation view](../media/body.png)
 
-The figures here and in the pictures below have the skeleton and the clips of the one the self-tests build, 60 joints, under capsule bodies drawn by a script for this page. The clips are on the tall one; the short one's body file borrows them.
+The figures here and in the pictures below share a skeleton of 60 joints and its clips, under plain capsule bodies. The clips are on the tall one; the short one's body file borrows them.
 
 In the Animation view, **Body** shows the parts with their joints on the left, the joints to pick from in the middle and the models borrowed from on the right. `body_part_set`, `body_borrow` and `body_borrow_stop` are the same steps as commands, each undone like any other edit; `body_read` gives the body as JSON, with what keeps a model from being borrowed.
 

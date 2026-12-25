@@ -50,8 +50,6 @@ void fall ( lathe::query < lathe::position&, const falling& > things, const lath
 
 Systems that multiply by `now.step` keep real time at any rate. The engine's own systems (physics, animation, navigation, particles) all do. Physics also has its own solver substeps inside each tick, set in the physics settings resource ([physics.md](physics.md)).
 
-The test `timing_play_runs_at_the_project_rate` drops a ball for one second at 30 and at 120 ticks a second and checks that it falls about 4.9 meters either way.
-
 ## Which entity a row belongs to
 
 Name `lathe::entity` in a query to get the entity of each row beside its components, at any place in the list. It is what `commands`, `random` and most events take:
@@ -188,7 +186,7 @@ void answer_pause ( lathe::events < ask_pause > asked, const lathe::network& net
 
 Here only the first player may pause.
 
-The [Systems list](#systems-at-their-own-rate) says which systems run paused or not. The tests `timing_games_pause_and_slow_themselves` and `fields_settings_say_when_systems_run` cover a game alone; `a_player_asks_and_the_server_pauses`, `a_pause_online_holds_every_player`, `a_player_who_pauses_alone_changes_nothing` and `players_follow_the_speed_of_the_server` cover one online.
+The [Systems list](#systems-at-their-own-rate) says which systems run paused or not.
 
 ## Writing to the log
 
@@ -240,8 +238,6 @@ Frames rarely line up with ticks: at 20 ticks a second on a 144 Hz screen, seven
 Only drawing is blended. Tick systems, physics, collisions and game code always see the world exactly as the last tick left it, so the simulation is the same whether smoothing is on or off. Position, turn and size are blended; a turn takes the shorter way round. An entity made since the tick before is drawn where it is. While the game is paused, stepped or rewound, or while a test feeds the window, every frame shows the newest tick exactly.
 
 Game code that draws for itself reads how far between ticks the frame is from the `view` resource: `blend` goes from 0, the tick before, to 1, the newest tick. The engine's own drawing of shapes, sprites, tile maps, solids, models, particles, cameras and lights already uses it.
-
-The tests `smoothing_mixes_place_turn_and_size`, `smoothing_draws_between_the_last_two_ticks` and `smoothing_play_keeps_the_tick_before` cover the blending, new entities, reused slots and play keeping the tick before.
 
 ## Sub-tick input
 
@@ -310,8 +306,6 @@ Before each picture the marked systems run once more, on the input since the las
 
 ![The Systems list of a project, where duel_walk and duel_look run in the tick phase and before each picture](../media/settings-systems.png)
 
-The tests `a_press_shows_on_the_next_picture`, `running_ahead_leaves_the_game_as_it_was`, `a_sound_played_ahead_plays_once` and `smoothing_a_turned_view_keeps_gliding` cover it.
-
 ### What a higher tick rate still improves
 
 Sub-tick input makes movement, aim and shots land at the moment of the press at any rate. A higher rate still shortens the wait until other players hear about it, and runs collisions, physics and everything the game does once a tick more often.
@@ -342,8 +336,6 @@ The game code build refuses what would depend on which call came first:
 - A draw system, or one without a query.
 
 Variables outside the function are shared by all the calls, so leave them alone.
-
-The tests `splitting_keeps_systems_in_order`, `splitting_reaches_a_running_game`, `splitting_gives_the_same_world_on_any_cores`, `splitting_shows_each_entity_once`, `splitting_joins_commands_in_order`, `splitting_casts_rays_on_any_cores` and `splitting_refuses_what_depends_on_order` cover it.
 
 ## Random numbers
 
@@ -386,8 +378,6 @@ The seed is the project's `seed` setting ([above](#tick-rate)), 1 unless it is c
 
 In a networked game the server's seed holds: a client that joins takes over the one the server's game started with, also when the project says `new`. A networked entity's stream follows from its network id, so the client predicts the server's numbers for it. A game that must keep them from players, such as a card game, has a system on the server set another seed once the game runs: that one is never sent.
 
-The tests `systems_draw_from_streams_of_their_own`, `random_streams_come_back_with_the_tick`, `networked_entities_draw_alike_on_every_machine`, `a_client_draws_from_the_seed_the_server_started_with`, `game_code_draws_the_engine_numbers`, `generator_gives_systems_random_numbers` and `timing_seed_is_kept_and_reaches_the_game` cover them.
-
 ## Systems at their own rate
 
 Every system, the engine's and the game's, can run every tick, once every few ticks, or not at all. A strategy game might plan its units' routes every 10 ticks while physics runs every tick; a game that does its own movement can turn the engine's physics off and write its own.
@@ -411,5 +401,3 @@ system "lathe_physics" off
 ```
 
 They apply from the next Play, and at once to a game that is playing. A rule for a system the game does not have does nothing, so rules survive renaming code until the name comes back. Systems that run less often see the `tick` resource's `step` as usual, so a system that runs every 6 ticks and wants real time multiplies by `now.step * 6`.
-
-The tests `timing_systems_run_at_their_own_rate`, `timing_system_rules_are_kept_and_applied` and `timing_system_set_writes_the_project` cover the rule, offsets, drawing, turning off, the project file, play applying the rules and the action.

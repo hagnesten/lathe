@@ -80,7 +80,7 @@ The project file keeps it as `memory sound 64`, and 0 takes the budget away. Whi
   world: 1, 98 KB
 ```
 
-A command that succeeded but left memory behind then returns 1, so a build script can check for it. The self-tests check the same after every test.
+A command that succeeded but left memory behind then returns 1, so a build script can check for it.
 
 ## Captures
 
