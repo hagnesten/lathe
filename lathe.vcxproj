@@ -5265,7 +5265,7 @@
       <lathe_part>src/tests/pad_hub_tests/pad_hub_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\palettes_tests\palettes_tests.cpp">
-      <lathe_part>src/tests/osc_tests/osc_tests.cpp</lathe_part>
+      <lathe_part>src/tests/pad_hub_tests/pad_hub_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\panels_tests\panels_tests.cpp">
       <lathe_part>src/tests/pad_hub_tests/pad_hub_tests.cpp</lathe_part>
