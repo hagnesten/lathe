@@ -49,6 +49,7 @@ namespace shade {
 		THREAD_ID,
 		GROUP_ID,
 		LOCAL_ID,
+		COVERAGE,
 		COUNT
 
 	};

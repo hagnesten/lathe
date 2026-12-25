@@ -99,6 +99,7 @@ namespace shade {
 		float position [ 4 ] = { };
 		float depth = 0.0f;
 		bool depth_written = false;
+		uint32_t coverage = 0xffffffffu;
 		uint32_t vertex_index = 0;
 		uint32_t instance_index = 0;
 		bool front_facing = true;

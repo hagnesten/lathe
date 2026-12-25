@@ -743,7 +743,7 @@ bool gpu::reference_quads ( reference_raster& raster, const reference_spread& sp
 
 		for ( int32_t l = 0; l < 4; l++ )
 			for ( int32_t s = 0; s < samples; s++ )
-				if ( ( covered [ l ] & 1u << s ) != 0 && !lanes [ l ].killed )
+				if ( ( covered [ l ] & lanes [ l ].coverage & 1u << s ) != 0 && !lanes [ l ].killed )
 					reference_pixel_store ( raster, qx + ( l & 1 ), qy + ( l >> 1 ), s, lanes [ l ], depths [ l ] + ( ( places [ s ] [ 0 ] - 8 ) * spread.depth_across + ( places [ s ] [ 1 ] - 8 ) * spread.depth_down ) * REFERENCE_SUBPIXEL / 16 );
 
 	}

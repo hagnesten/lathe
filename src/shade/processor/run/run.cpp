@@ -243,6 +243,14 @@ void shade::processor_outputs ( processor_run& run, processor_lane& lane ) {
 
 		}
 
+		if ( each.built == static_cast < int32_t > ( SPIRV_BUILT_IN_SAMPLE_MASK ) ) {
+
+			io.coverage = from [ 0 ];
+
+			continue;
+
+		}
+
 		if ( each.location < 0 )
 			continue;
 
@@ -290,6 +298,7 @@ bool shade::processor_invoke ( processor_run& run, processor_stage_values* lanes
 		lane.io = &lanes [ i ];
 		lanes [ i ].killed = false;
 		lanes [ i ].depth_written = false;
+		lanes [ i ].coverage = 0xffffffffu;
 
 		for ( const processor_variable& each : module.variables ) {
 

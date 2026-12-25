@@ -148,7 +148,7 @@ const char* shade::scalar_name ( scalar of ) {
 
 const char* shade::built_in_name ( built_in of ) {
 
-	const char* names [ static_cast < int32_t > ( built_in::COUNT ) ] = { "none", "position", "vertex_index", "instance_index", "front_facing", "depth", "thread_id", "group_id", "local_id" };
+	const char* names [ static_cast < int32_t > ( built_in::COUNT ) ] = { "none", "position", "vertex_index", "instance_index", "front_facing", "depth", "thread_id", "group_id", "local_id", "coverage" };
 
 	return names [ static_cast < int32_t > ( of ) ];
 

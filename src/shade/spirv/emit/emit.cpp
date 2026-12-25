@@ -647,6 +647,24 @@ void shade::emit_entry_output ( emitter& out, uint32_t value, const type* of, bu
 
 	}
 
+	if ( built == built_in::COVERAGE ) {
+
+		uint32_t count = emit_natural ( out, 1u );
+		uint32_t masks = emit_id ( out );
+		uint32_t pointer = emit_id ( out );
+		uint32_t first = emit_id ( out );
+
+		out.globals.op ( SPIRV_OP_TYPE_ARRAY, masks, holds, count );
+		out.globals.op ( SPIRV_OP_VARIABLE, emit_pointer_of ( out, SPIRV_STORAGE_OUTPUT, masks ), pointer, SPIRV_STORAGE_OUTPUT );
+		out.notes.op ( SPIRV_OP_DECORATE, pointer, SPIRV_DECORATION_BUILT_IN, SPIRV_BUILT_IN_SAMPLE_MASK );
+		out.code.op ( SPIRV_OP_ACCESS_CHAIN, emit_pointer_of ( out, SPIRV_STORAGE_OUTPUT, holds ), first, pointer, emit_whole ( out, 0 ) );
+		out.code.op ( SPIRV_OP_STORE, first, value );
+		out.interface.push ( pointer );
+
+		return;
+
+	}
+
 	uint32_t pointer = emit_id ( out );
 
 	out.globals.op ( SPIRV_OP_VARIABLE, emit_pointer_of ( out, SPIRV_STORAGE_OUTPUT, holds ), pointer, SPIRV_STORAGE_OUTPUT );

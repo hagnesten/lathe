@@ -851,7 +851,8 @@ void shade::check_entry_shape ( checker& state, function* each ) {
 			case built_in::VERTEX_INDEX:
 			case built_in::INSTANCE_INDEX: fine = each->of == stage::VERTEX && !output; break;
 			case built_in::FRONT_FACING: fine = each->of == stage::PIXEL && !output; break;
-			case built_in::DEPTH: fine = each->of == stage::PIXEL && output; break;
+			case built_in::DEPTH:
+			case built_in::COVERAGE: fine = each->of == stage::PIXEL && output; break;
 			case built_in::THREAD_ID:
 			case built_in::GROUP_ID:
 			case built_in::LOCAL_ID: fine = each->of == stage::COMPUTE && !output; break;
@@ -908,6 +909,9 @@ void shade::check_entry_shape ( checker& state, function* each ) {
 				fail ( *state.report, out.where, "color targets are pixel outputs" );
 			else if ( out.target < 0 )
 				allowed ( out.built, true, out.where );
+
+			if ( out.built == built_in::COVERAGE && out.of->kind != type_kind::BROKEN && ( out.of->kind != type_kind::SCALAR || out.of->of != scalar::UINT ) )
+				fail ( *state.report, out.where, "coverage is a uint with one bit for each sample" );
 
 			position = position || out.built == built_in::POSITION;
 

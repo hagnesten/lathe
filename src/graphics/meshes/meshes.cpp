@@ -544,7 +544,28 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn seen < whole * lerp ( MESH_CARD_GONE, 1.0, grain );\n"
 	"}\n"
 	"\n"
-	"float4 mesh_surface ( mesh_to_pixel given ) {\n"
+	"uint mesh_samples ( ) {\n"
+	"\treturn uint ( mesh_lamps [ 53u ].x );\n"
+	"}\n"
+	"\n"
+	"uint mesh_covered ( float open, float cut, uint samples ) {\n"
+	"\tfloat2 steep = float2 ( ddx ( open ), ddy ( open ) );\n"
+	"\tif ( cut <= 0.0 )\n"
+	"\t\treturn 0xffffffffu;\n"
+	"\tif ( samples < 2u )\n"
+	"\t\treturn open < cut ? 0u : 0xffffffffu;\n"
+	"\tuint across = samples == 2u ? 0x4cu : samples == 4u ? 0xa2e6u : 0xfb135d79u;\n"
+	"\tuint down = samples == 2u ? 0x4cu : samples == 4u ? 0xea62u : 0x1f7d39b5u;\n"
+	"\tuint covered = 0u;\n"
+	"\tfor ( uint i = 0u; i < samples; i++ ) {\n"
+	"\t\tfloat2 place = float2 ( float ( ( across >> ( i * 4u ) ) & 15u ), float ( ( down >> ( i * 4u ) ) & 15u ) ) * 0.0625 - 0.5;\n"
+	"\t\tif ( open + dot ( steep, place ) >= cut )\n"
+	"\t\t\tcovered |= 1u << i;\n"
+	"\t}\n"
+	"\treturn covered;\n"
+	"}\n"
+	"\n"
+	"float4 mesh_surface_over ( mesh_to_pixel given, uint samples, out uint covered ) {\n"
 	"\tmesh_to_pixel from = liquid_cut ( given );\n"
 	"\tsurface_place at;\n"
 	"\tsurface made;\n"
@@ -588,11 +609,12 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 base = made.color;\n"
 	"\tfloat3 glow = made.glow;\n"
 	"\tfloat cut = max ( from.finish.w, mesh_material.surface.w );\n"
+	"\tcovered = mesh_covered ( base.a, cut, samples );\n"
 	"\tfloat level = floor ( from.lit.y * 0.25 + 0.5 );\n"
 	"\tfloat share = from.lit.y - level * 4.0;\n"
 	"\tif ( abs ( share ) > 0.0005 && mesh_faded ( uint2 ( from.position.xy ), share ) )\n"
 	"\t\tdiscard;\n"
-	"\tif ( cut > 0 && base.a < cut )\n"
+	"\tif ( covered == 0u )\n"
 	"\t\tdiscard;\n"
 	"\tif ( cut > 0 && mesh_material.through.w < 0 && mesh_card_gone ( from, at.toward_eye ) )\n"
 	"\t\tdiscard;\n"
@@ -763,7 +785,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tuint2 cell = met_cell ( from.world );\n"
 	"\tfloat4 lamped = float4 ( -1.0 );\n"
 	"\tfor ( uint i = 0u; i < cell.y; i++ ) {\n"
-	"\t\tuint k = 53u + met_lamp ( cell.x + i ) * 6u;\n"
+	"\t\tuint k = 54u + met_lamp ( cell.x + i ) * 6u;\n"
 	"\t\tfloat4 place = mesh_lamps [ k ];\n"
 	"\t\tfloat4 tint = mesh_lamps [ k + 1u ];\n"
 	"\t\tfloat4 aim = mesh_lamps [ k + 2u ];\n"
@@ -872,8 +894,17 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn float4 ( met_fog ( color, from, mesh_material.glass.w > 1.5 || ( lit & 131072u ) != 0u ), base.a );\n"
 	"}\n"
 	"\n"
+	"float4 mesh_surface ( mesh_to_pixel given ) {\n"
+	"\tuint covered;\n"
+	"\treturn mesh_surface_over ( given, 1u, covered );\n"
+	"}\n"
+	"\n"
 	"pixel mesh_shown mesh_pixel ( mesh_to_pixel from ) {\n"
-	"\treturn mixing_shown ( mesh_surface ( from ), from.world - mesh_camera.eye.xyz );\n"
+	"\tuint covered;\n"
+	"\tfloat4 color = mesh_surface_over ( from, mesh_samples ( ), covered );\n"
+	"\tmesh_shown out = mixing_shown ( color, from.world - mesh_camera.eye.xyz );\n"
+	"\tout.covered = covered;\n"
+	"\treturn out;\n"
 	"}";
 
 constinit const char* const graphics::mesh_line_source =
@@ -3120,10 +3151,13 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	const float quality [ 4 ] = { light.quality, drawer.traced.value ? drawer.mirror.settings.rays_rough : 0.0f, drawer.meeting == meeting_kind::NONE ? drawer.mirror.settings.strength : static_cast < float > ( static_cast < int32_t > ( drawer.meeting ) - static_cast < int32_t > ( meeting_kind::MIRROR ) ), static_cast < float > ( drawer.extra_at / 16 ) };
 	const float spill [ 4 ] = { drawer.spilled.value ? drawer.spill : 0.0f, drawer.sunned.value ? ( drawer.sun_lacking ? 2.0f : 1.0f ) : 0.0f, static_cast < float > ( drawer.met_turn ), drawer.meeting == meeting_kind::NONE ? 0.0f : drawer.met_spill };
 
+	const float sampled [ 4 ] = { static_cast < float > ( drawer.samples ) };
+
 	stock::bytes_copy ( into + MESH_LIGHT_MORE * 16, more, sizeof ( more ) );
 	stock::bytes_copy ( into + MESH_LIGHT_CLOUDS * 16, clouds, sizeof ( clouds ) );
 	stock::bytes_copy ( into + MESH_LIGHT_QUALITY * 16, quality, sizeof ( quality ) );
 	stock::bytes_copy ( into + MESH_LIGHT_SPILL * 16, spill, sizeof ( spill ) );
+	stock::bytes_copy ( into + MESH_LIGHT_SAMPLES * 16, sampled, sizeof ( sampled ) );
 
 	for ( int32_t i = 0; i < lamps; i++ ) {
 
