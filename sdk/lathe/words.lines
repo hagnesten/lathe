@@ -1,0 +1,238 @@
+asset_state "How far a file has come, from `assets.state`"
+asset_state.ABSENT "Not loaded, and nobody asked for it"
+asset_state.LOADING "On its way"
+asset_state.READY "Loaded and ready to use"
+asset_state.MISSING "The game has no such file, or it could not be read"
+part_state "How far a part of the game has come, from `parts.state`"
+part_state.ABSENT "Not here, and nobody asked for it"
+part_state.COMING "Downloading"
+part_state.READY "Here and ready to use"
+part_state.FAILED "The download failed; `parts.stop` lets it be tried again"
+part_verb inner
+asset_verb inner
+asset "A link to a file of the game, such as a picture, model or sound"
+asset.key "The file's number, the same on every computer; 0 is no file"
+asset.valid "Whether it links to a file at all"
+buffer "A list kept in a component: numbers, values or entities, as many as needed. Read it with `commands.read` or `contents`, and fill it with `commands.fill`"
+buffer.slot inner
+buffer.generation inner
+map_entry "One pair of a `map`"
+map_entry.key "What it is found by"
+map_entry.value "What is kept under the key"
+map_given inner
+map "A list of pairs kept in a component, found by key and always in the order of its keys"
+map.slot inner
+map.generation inner
+map_before "Whether one key comes before another in a `map`. Write one for your own type to use it as a key"
+chunk_view inner
+field_kind inner
+type_role inner
+type_clock inner
+type_told inner
+net_flow inner
+phase "When in a frame a system runs, in this order"
+phase.INPUT "First, when input has been read"
+phase.BEFORE_TICK "Before the main phase of each tick"
+phase.TICK "The main phase of each tick, where a game's rules belong"
+phase.AFTER_TICK "After the main phase of each tick"
+phase.FRAME "Once for each picture, however many ticks it had"
+phase.DRAW "While the picture is drawn; the world can only be read"
+phase.BEFORE_SWAP "Just before the picture is shown"
+phase.AFTER_SWAP "Just after the picture is shown"
+access inner
+shape_kind "The outline `draw` gives a shape"
+shape_kind.BOX "A box, with round corners when it is given a radius"
+shape_kind.ELLIPSE "A circle or an oval"
+shape_fill "How `draw` colors the inside of a shape"
+shape_fill.SOLID "One color"
+shape_fill.LINEAR "From one color to another along a line"
+shape_fill.RADIAL "From one color in the middle to another at the edge"
+align "Which side text lines up with"
+align.LEFT "The left"
+align.CENTER "The middle"
+align.RIGHT "The right"
+entity "One thing in the world. A component can hold one to link to it, and the link stays right when things are added, removed or saved"
+entity.index "Its place in the world's table"
+entity.generation "Tells it from earlier entities at the same place; 0 is no entity"
+entity.valid "Whether it links to anything. The entity may still be gone: `query.find` tells"
+event_key "The number an event's name has in an animation event, worked out while compiling"
+random "A parameter of any system: random numbers that come out the same on every computer and in every replay"
+random.at inner
+random.start "A stream of random numbers to draw from. Given an entity, each entity gets numbers of its own"
+check_calls inner
+check_notes "Where a check of your own says what is wrong with a file"
+check_notes.calls inner
+check_notes.self inner
+check_notes.say "Tells one problem, with its line when it has one"
+check_info inner
+input_way "The direction a stick or the arrow keys point in, as a digit laid out like a number pad: 5 is none, 4 is left and 6 is right. `mirrored` swaps those two"
+input_toward "Whether a direction counts as a digit of a motion. `held` also takes the diagonals beside it"
+stretch "A part of a tick in which no button changed, from `stretches`"
+stretch.from "Where in the tick it begins, from 0 to 1"
+stretch.to "Where in the tick it ends, from 0 to 1"
+stretch.seconds "How long it lasts"
+stretch.move "The move direction all through it"
+stretch.aim "The aim where it begins"
+stretch.aim_to "The aim where it ends"
+stretch.buttons "The actions held all through it, one bit each"
+stretch.pressed "The actions pressed right where it begins"
+stretch.released "The actions let go right where it begins"
+stretch.aim_at "The aim a part of the way through, from 0 to 1"
+stretch_walk inner
+stretches "Splits a tick wherever a button changed, so movement and shots happen at the moment of the press: `for ( stretch part : stretches ( given, now ) )`"
+stretches.first inner
+stretches.begin inner
+stretches.end inner
+walker_steer "Moves a `walker` by the player's input, turned to where the player looks. Name the actions that jump, crouch and drop through a thin floor, or leave them 0. Presses count from the moment they were made, not from the next tick"
+controls "A parameter of any system but a drawing one: devices beyond the input of the tick, and which controls are on"
+controls.at inner
+controls.context_on "Turns a named group of bindings on or off, such as the ones for a menu"
+controls.read "What an action is bound to, with the name to show for it"
+controls.shake "Shakes a gamepad: how strong the low and high motors run, from 0 to 1, and for how long. -1 shakes the pad played with last"
+controls.key "Whether a key is down, by name. For tools and tests; bind an action for anything a player should be able to change"
+controls.mouse "Whether a mouse button is down, by name"
+controls.pad "One gamepad's sticks, buttons and make"
+controls.screen "The fingers and the pen on a touch screen"
+controls.light "The color of a gamepad's light"
+controls.trigger "How a trigger of a gamepad resists the finger"
+controls.force "The force a steering wheel or joystick pushes back with"
+controls.place "Where a phone is, once the player allowed it"
+controls.heading "Which way a phone points"
+controls.pad_of "The gamepad a player of this computer plays with, or -1"
+controls.leave "Frees the place of a player of this computer; whoever presses a button next takes it"
+replay "A parameter of any system: marks moments worth watching again"
+replay.at inner
+replay.mark "Marks this moment by name, with how many seconds to keep before and after it"
+web_act inner
+web_state "How far a web request or connection has come"
+web_state.NONE "There is no request with that number"
+web_state.WAITING "Sent, with no answer yet"
+web_state.OPEN "A connection that is open for messages"
+web_state.DONE "Answered in full, or closed"
+web_state.FAILED "Failed; `problem` says why"
+web_request "What to ask a web server, for `web.ask`"
+web_request.address "The address, with `http`, `https`, `ws` or `wss` in front"
+web_request.method "What to do there, such as `GET` or `POST`"
+web_request.headers "Lines to send in front of the body, one to a line"
+web_request.body "What to send"
+web_request.size "Its size, in bytes"
+web_request.words "Whether the body is text"
+web_request.trusted "Certificates as PEM text to trust instead of the computer's own"
+web_request.seconds "How long to wait before giving up"
+web_request.most "The most bytes to take as an answer"
+web_answer "What a web server said, from `web.look`"
+web_answer.state "How far it has come"
+web_answer.status "The server's number for the outcome, such as 200 or 404"
+web_answer.headers "The lines in front of the body"
+web_answer.body "The answer itself"
+web_answer.size "Its size, in bytes"
+web_answer.words "Whether a message is text"
+web_answer.problem "Why it failed, in words"
+seat_act inner
+seat_request inner
+bus_facts "What a sound bus plays right now, from `sounds.listen`"
+bus_facts.heard "Whether there is anything to read yet"
+bus_facts.level "The average level, from 0 to 1"
+bus_facts.peak "The highest level, from 0 to 1"
+bus_facts.loudness "Loudness over the last 0.4 seconds, in LUFS; -100 is silence"
+bus_facts.loudness_short "Loudness over the last 3 seconds, in LUFS"
+bus_facts.loudness_whole "Loudness since listening began, in LUFS"
+bus_facts.bands "How strong each of 24 bands is, from low to high notes"
+bus_facts.rise "How sharply the bands rise now"
+bus_facts.strikes "How many sudden starts, such as drum hits, were heard so far"
+bus_facts.struck "The frame of the last one on the sound clock; -1 before the first"
+microphone_act inner
+microphone_request inner
+microphone_facts "What the microphone does right now, from `sounds.microphone_look`"
+microphone_facts.open "Whether it is on"
+microphone_facts.channels "How many channels it has"
+microphone_facts.sample_rate "Samples a second"
+microphone_facts.level "The average level, from 0 to 1"
+microphone_facts.peak "The highest level, from 0 to 1"
+microphone_facts.frames "How many frames it has recorded since it was opened"
+osc_kind "What a value of an OSC message holds"
+osc_kind.NOTHING "Nothing"
+osc_kind.NUMBER "A number with a fraction"
+osc_kind.WHOLE "A whole number"
+osc_kind.WORDS "Text"
+osc_kind.SWITCH "On or off"
+osc_value "One value of an OSC message. `osc_message.number` and `text` read it without looking at its kind"
+osc_value.kind "What it holds"
+osc_value.number "Its number"
+osc_value.whole "Its whole number, or 1 for on"
+osc_value.words "Where its text begins in the message's `words`"
+osc_message "A message to or from music and light programs that speak OSC"
+osc_message.address "Whom it is for, such as `/fader/1`"
+osc_message.values "Its values"
+osc_message.count "How many values it has"
+osc_message.words "The letters of all its text values"
+osc_message.is "Whether it has this address"
+osc_message.add "Adds a number and gives the message back, so calls can follow each other"
+osc_message.add_whole "Adds a whole number"
+osc_message.number "A value as a number; 0 when there is none"
+osc_message.text "A value as text; empty when it is not text"
+osc_act inner
+osc_request inner
+id_of inner
+bare_of inner
+pick inner
+is_entity inner
+row inner
+row_at inner
+query "A system's view of the entities that have its parts. `const type&` reads and `type&` writes; walk it with `for ( auto [ a, b ] : things )`"
+query.at inner
+query.index inner
+query.find "The row of one entity. It says no when the entity is gone or lacks one of the parts"
+query.begin inner
+query.end inner
+contents "The items of a `buffer`, as an array"
+contents.values "The first item"
+contents.count "How many there are"
+contents.begin inner
+contents.end inner
+commands "A parameter of any system: changes to the world, done in a fixed order when the phase ends"
+commands.at inner
+commands.create "Makes an entity with these components"
+commands.place "Places a pattern into the world"
+commands.open_scene "Goes to another scene"
+commands.destroy "Removes an entity and everything below it"
+commands.add "Adds a component to an entity"
+commands.remove "Takes a component away from an entity"
+commands.set "Gives a component new values"
+commands.attach "Puts an entity under another, so it moves along"
+commands.detach "Takes an entity out from under its parent"
+commands.tag "Gives an entity a tag of the project, by name"
+commands.untag "Takes a tag away"
+commands.turn_off "Turns an entity and everything below it off"
+commands.turn_on "Turns it on again"
+commands.fill "Replaces the items of a component's list"
+commands.read "The items of a component's list"
+events "A parameter of any system: the events of one type sent in the last phase, for a `for` loop"
+events.at inner
+events.begin inner
+events.end inner
+gained_event "One entity that gained a component"
+gained_event.who "The entity"
+lost_event "One entity that lost a component"
+lost_event.who "The entity, which may be gone"
+lost_event.was "The values the component had"
+gained "A parameter of any system: the entities that gained a component or tag since the system last ran"
+gained.at inner
+gained.queue inner
+gained.begin inner
+gained.end inner
+lost "A parameter of any system: the entities that lost a component or tag since the system last ran"
+lost.at inner
+lost.queue inner
+lost.begin inner
+lost.end inner
+rows "A parameter of any system: the rows of a data table, read from a file of the game"
+rows.at inner
+rows.count "How many rows it has"
+rows.begin inner
+rows.end inner
+rows.find "The row with this key, or none"
+rows.key "The key of a row"
+emit "A parameter of any system: sends an event, `tell ( { ... } )`, which other systems read in the next phase"
+emit.at inner
+resource "A resource of the world, for code that has the context and no parameter of its own"

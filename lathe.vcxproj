@@ -301,6 +301,7 @@
     <ClCompile Include="src\code\reflect\gather\gather.cpp" />
     <ClCompile Include="src\code\reflect\model\model.cpp" />
     <ClCompile Include="src\code\reflect\problems\problems.cpp" />
+    <ClCompile Include="src\code\reflect\reference\reference.cpp" />
     <ClCompile Include="src\code\reflect\source\source.cpp" />
     <ClCompile Include="src\code\reflect\tokens\tokens.cpp" />
     <ClCompile Include="src\content\asking\asking.cpp" />
@@ -1172,6 +1173,7 @@
     <ClCompile Include="src\program\compiling\compiling.cpp" />
     <ClCompile Include="src\program\creating\creating.cpp" />
     <ClCompile Include="src\program\dedicated\dedicated.cpp" />
+    <ClCompile Include="src\program\describing\describing.cpp" />
     <ClCompile Include="src\program\doing\doing.cpp" />
     <ClCompile Include="src\program\editing\editing.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
@@ -2598,6 +2600,7 @@
     <ClInclude Include="src\code\reflect\gather\gather.h" />
     <ClInclude Include="src\code\reflect\model\model.h" />
     <ClInclude Include="src\code\reflect\problems\problems.h" />
+    <ClInclude Include="src\code\reflect\reference\reference.h" />
     <ClInclude Include="src\code\reflect\source\source.h" />
     <ClInclude Include="src\code\reflect\tokens\tokens.h" />
     <ClInclude Include="src\content\asking\asking.h" />
@@ -3501,6 +3504,7 @@
     <ClInclude Include="src\program\compiling\compiling.h" />
     <ClInclude Include="src\program\creating\creating.h" />
     <ClInclude Include="src\program\dedicated\dedicated.h" />
+    <ClInclude Include="src\program\describing\describing.h" />
     <ClInclude Include="src\program\doing\doing.h" />
     <ClInclude Include="src\program\editing\editing.h" />
     <ClInclude Include="src\program\entry\entry.h" />

@@ -306,6 +306,7 @@ SOURCES = \
 	src/code/reflect/gather/gather.cpp \
 	src/code/reflect/model/model.cpp \
 	src/code/reflect/problems/problems.cpp \
+	src/code/reflect/reference/reference.cpp \
 	src/code/reflect/source/source.cpp \
 	src/code/reflect/tokens/tokens.cpp \
 	src/content/asking/asking.cpp \
@@ -1205,6 +1206,7 @@ SOURCES = \
 	src/program/compiling/compiling.cpp \
 	src/program/creating/creating.cpp \
 	src/program/dedicated/dedicated.cpp \
+	src/program/describing/describing.cpp \
 	src/program/doing/doing.cpp \
 	src/program/editing/editing.cpp \
 	src/program/entry/entry.cpp \
@@ -2631,6 +2633,7 @@ HEADERS = \
 	src/code/reflect/gather/gather.h \
 	src/code/reflect/model/model.h \
 	src/code/reflect/problems/problems.h \
+	src/code/reflect/reference/reference.h \
 	src/code/reflect/source/source.h \
 	src/code/reflect/tokens/tokens.h \
 	src/content/asking/asking.h \
@@ -3548,6 +3551,7 @@ HEADERS = \
 	src/program/compiling/compiling.h \
 	src/program/creating/creating.h \
 	src/program/dedicated/dedicated.h \
+	src/program/describing/describing.h \
 	src/program/doing/doing.h \
 	src/program/editing/editing.h \
 	src/program/entry/entry.h \

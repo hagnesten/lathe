@@ -713,7 +713,7 @@ int32_t code::declare_type ( declare_reader& reader ) {
 
 				int32_t before = reader.at;
 
-				if ( declare_at_mark ( reader, "," ) ) {
+				if ( declare_at_mark ( reader, "," ) || ( reader.into->every_template && declare_at_mark ( reader, "..." ) ) ) {
 
 					reader.at++;
 
@@ -1163,9 +1163,13 @@ void code::declare_member_or_function ( declare_reader& reader, stock::list < de
 
 		while ( declare_at_mark ( reader, "[" ) && !declare_at_mark ( reader, "[", 1 ) ) {
 
+			int32_t from = reader.at + 1;
 			int32_t bound = declare_array_bound ( reader );
 
 			member.count *= bound > 0 ? bound : 1;
+
+			if ( reader.at > from )
+				member.bounds.push ( declare_span ( reader, from, reader.at - 1 ) );
 
 		}
 
@@ -1324,6 +1328,9 @@ int32_t code::declare_array_bound ( declare_reader& reader ) {
 	reader.at++;
 
 	if ( result.state != constant_state::CONSTANT || result.value.value <= 0 || result.value.value > 1000000 ) {
+
+		if ( reader.into->every_template )
+			return 0;
 
 		int32_t back = reader.at;
 

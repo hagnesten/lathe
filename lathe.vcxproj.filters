@@ -916,6 +916,9 @@
     <Filter Include="src\code\reflect\problems">
       <UniqueIdentifier>{4DA9BF8F-64E2-2279-7D8B-33052AD22A50}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\reflect\reference">
+      <UniqueIdentifier>{33918C43-3183-2B5D-9BDF-DCEA6C664240}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\reflect\source">
       <UniqueIdentifier>{568E5ED3-45A4-24B3-3038-824416D1BCDA}</UniqueIdentifier>
     </Filter>
@@ -3924,6 +3927,9 @@
     </Filter>
     <Filter Include="src\program\dedicated">
       <UniqueIdentifier>{A292D109-2070-B428-2E96-7C2FECC0ABF1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\describing">
+      <UniqueIdentifier>{82169404-EF45-5E63-A594-42085A32E86F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\doing">
       <UniqueIdentifier>{CFBB06A1-5A71-9ACA-8584-7C692DA5295B}</UniqueIdentifier>
@@ -8337,6 +8343,9 @@
     <ClCompile Include="src\code\reflect\problems\problems.cpp">
       <Filter>src\code\reflect\problems</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\reflect\reference\reference.cpp">
+      <Filter>src\code\reflect\reference</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\reflect\source\source.cpp">
       <Filter>src\code\reflect\source</Filter>
     </ClCompile>
@@ -10949,6 +10958,9 @@
     </ClCompile>
     <ClCompile Include="src\program\dedicated\dedicated.cpp">
       <Filter>src\program\dedicated</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\describing\describing.cpp">
+      <Filter>src\program\describing</Filter>
     </ClCompile>
     <ClCompile Include="src\program\doing\doing.cpp">
       <Filter>src\program\doing</Filter>
@@ -15224,6 +15236,9 @@
     <ClInclude Include="src\code\reflect\problems\problems.h">
       <Filter>src\code\reflect\problems</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\reflect\reference\reference.h">
+      <Filter>src\code\reflect\reference</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\reflect\source\source.h">
       <Filter>src\code\reflect\source</Filter>
     </ClInclude>
@@ -17932,6 +17947,9 @@
     </ClInclude>
     <ClInclude Include="src\program\dedicated\dedicated.h">
       <Filter>src\program\dedicated</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\describing\describing.h">
+      <Filter>src\program\describing</Filter>
     </ClInclude>
     <ClInclude Include="src\program\doing\doing.h">
       <Filter>src\program\doing</Filter>

@@ -50,6 +50,7 @@ namespace code {
 		stock::text name;
 		int32_t type = -1;
 		int32_t count = 1;
+		stock::list < stock::text > bounds;
 		bool has_default = false;
 		stock::text default_text;
 		bool is_static = false;
