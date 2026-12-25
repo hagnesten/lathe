@@ -1,6 +1,7 @@
 #include "tests/sessions_tests/sessions_tests.h"
 #include "tests/prediction_tests/prediction_tests.h"
 #include "tests/shell_tests/shell_tests.h"
+#include "tests/journal_tests/journal_tests.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "program/dedicated/dedicated.h"
 #include "workshop/networking/networking.h"
@@ -129,6 +130,64 @@ void tests::editor_plays_a_server_and_clients_in_process ( check& report ) {
 
 	workshop::networking_end ( playing );
 	report.expect ( !playing.running && playing.guests.empty ( ) && !playing.served, "and stopping throws it all away" );
+
+}
+
+void tests::the_game_view_shows_every_player ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::project game;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	stock::list < gui::node > pictures;
+	stock::writer said;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	fonts::pixel_font_open ( bytes, font );
+	game.players = 2;
+	at.doc = &bench.doc;
+	at.game = &game;
+	workshop::journal_add ( bench.doc, workshop::journal_create ( bench.doc ), "net_entity" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+
+	const char* controls = "lathe actions 1\naction move stick move\nbind move keys \"A\" \"D\" \"W\" \"S\"\n";
+	stock::text why;
+
+	if ( !report.expect ( play::play_controls ( made.play, controls, stock::text ( controls ).size ( ), why ), why.get ( ) ) )
+		return;
+
+	if ( !report.expect ( workshop::actions_command ( registry, at, "play_start" ).fine && made.network.running, "two players play" ) )
+		return;
+
+	workshop::shell_play_ticks ( made, 60 );
+	report.expect ( workshop::actions_command ( registry, at, "view_show view=game" ).fine, "the Game view opens" );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+
+	for ( const gui::node& one : made.ui.nodes )
+		if ( one.kind == gui::node_kind::VIEWPORT && one.given >= made.tiles && one.given < made.tiles + PROJECT_PLAYERS_MOST )
+			pictures.push ( one );
+
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Player 1" ) && shell_node ( made, gui::node_kind::TEXT, "Player 2" ), "each player is named" );
+
+	if ( !report.expect ( pictures.count ( ) == 2, "and has a picture" ) )
+		return;
+
+	report.expect ( pictures [ 0 ].width > 40.0f && stock::abs ( pictures [ 0 ].width - pictures [ 1 ].width ) <= 1.0f && pictures [ 0 ].height == pictures [ 1 ].height && pictures [ 0 ].x + pictures [ 0 ].width <= pictures [ 1 ].x, "the pictures are as large as each other and side by side" );
+	workshop::networking_describe ( *made.network.guests [ 1 ], said );
+	report.expect ( stock::text ( said.get ( ) ).starts ( "rtt " ) && shell_node ( made, gui::node_kind::TEXT, said.get ( ) ), "with the numbers of its own connection above it" );
+	report.same ( made.network.steered, 0, "the first player is steered to begin with" );
+	shell_frame_at ( made, &pictures [ 1 ], true );
+	shell_frame_at ( made, &pictures [ 1 ], false );
+	report.expect ( made.network.steered == 1 && made.captured, "a click on the second picture steers the second player" );
+	report.expect ( &workshop::shell_steered ( made ) == made.network.guests [ 1 ]->play, "whose game now takes the keys and the mouse" );
+	report.expect ( workshop::actions_command ( registry, at, "play_stop" ).fine, "play stops" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( !shell_node ( made, gui::node_kind::TEXT, "Player 2" ), "and one picture is left" );
 
 }
 
@@ -548,5 +607,6 @@ void tests::sessions_tests ( suite& into ) {
 	into.add ( "serve_reads_its_address_options", serve_reads_its_address_options );
 	into.add ( "a_server_keeps_its_key_in_a_file", a_server_keeps_its_key_in_a_file );
 	into.add ( "editor_plays_a_server_and_clients_in_process", editor_plays_a_server_and_clients_in_process );
+	into.add ( "the_game_view_shows_every_player", the_game_view_shows_every_player );
 
 }
