@@ -443,6 +443,32 @@ One function may read several endings, `importer ( picture, "dots", "dot2" )`. A
 
 Imports run on several threads at once and their results are kept, so an importer works from its file alone: no globals and no other files. Pictures are the exception, named by a mesh and read by the engine. Any change to the module's code imports its files again, since the engine cannot know which change matters. In a large project, give the importer a version, `importer ( model, "hut", version ( 2 ) )`: then its files are imported again only when that number changes.
 
+## Checks of your own
+
+The project's [checks](importing.md#checks) find files that are missing or damaged. What else is wrong in a game only its own code can tell, with a function that has the `check` attribute and the ending of the files it looks at:
+
+```cpp
+[[lathe::check ( "csv" )]]
+void costs ( const lathe::import_source& from, lathe::check_notes& notes ) {
+
+	int32_t line = 1;
+
+	for ( int64_t i = 0; i < from.size; i++ ) {
+
+		if ( from.bytes [ i ] == '-' )
+			notes.say ( "a cost is below zero", line );
+
+		line += from.bytes [ i ] == '\n' ? 1 : 0;
+
+	}
+
+}
+```
+
+`from` is what an importer gets, except that its `name` is the file's path in the game, so a check can also hold files to a way of naming or to a folder. `notes.say ( words, line )` says one thing that is wrong, up to 100 for a file; without a line it is about the whole file. One function may look at several endings, `check ( "scene", "pattern" )`, those the engine reads included, and an ending may have several checks.
+
+What they say stands with the rest in the Output view under Checks and in `content_check`. Game's checks in the project's settings turns them off or lets them stop a ship. A file is looked at again when it changes or when the module's code does; with a version, `check ( "csv", version ( 2 ) )`, only when that number changes. Checks run on several threads at once, so a check works from its file alone.
+
 ## Placing patterns while the game runs
 
 `commands::place` puts a copy of a [pattern](editor.md#patterns) into the running world, with everything under it, and gives back its top entity:

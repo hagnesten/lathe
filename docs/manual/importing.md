@@ -160,10 +160,11 @@ Pick **Checks** in the Output view and press the check mark beside it to look th
 | Capital letters (`letters`) | A file named with other capital letters than its own; Windows finds it, Linux does not | Say so |
 | Copies (`copies`) | Two files of one kind that hold the same bytes | Off |
 | Use of parts (`parts`) | A file outside a [part of the game](ship.md#parts) that uses one inside it, which a player may not have | Say so |
+| Game's checks (`own`) | Whatever the [checks in the game's code](scripting.md#checks-of-your-own) say is wrong | Say so |
 
 Under File checks in the project's settings each is off, says so, or stops a ship. Shipping then looks at the files the game leads to first, and refuses with the list when one is wrong. The project file keeps what you changed as `check missing stop`. `content_check` gives the same list to scripts.
 
-![The Output view on Checks: a missing picture, a name with other capital letters and a picture that ends too early](../media/file-checks.png)
+![The Output view on Checks: a missing picture, and two mistakes in a table that a check in the game's code found](../media/file-checks.png)
 
 ## JPEG
 
