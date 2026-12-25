@@ -1,6 +1,12 @@
 #include "tests/vision_tests/vision_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "tests/interface_tests/interface_tests.h"
+#include "tests/journal_tests/journal_tests.h"
+#include "tests/shell_tests/shell_tests.h"
+#include "workshop/actions/actions.h"
+#include "workshop/previewing/previewing.h"
+#include "workshop/shell/shell.h"
 #include "graphics/offscreen/offscreen.h"
 #include "graphics/showing/showing.h"
 #include "stock/math/scalar/scalar.h"
@@ -185,10 +191,59 @@ void tests::vision_filters_match_on_the_graphics_card ( check& report ) {
 
 }
 
+void tests::vision_is_picked_by_games_and_in_the_game_view ( check& report ) {
+
+	interface_bench game;
+
+	if ( !report.expect ( interface_bench_start ( game ), "the pixel font opens" ) )
+		return;
+
+	graphics::vision_filter& asked = game.on.vision;
+
+	game.screen.color_vision ( lathe::ui_vision::GREEN_WEAK, 0.75f );
+	report.expect ( asked.kind == graphics::vision_kind::GREEN_WEAK && asked.strength == 0.75f && !asked.seen, "a game asks for a filter and its strength" );
+	game.screen.color_vision ( static_cast < lathe::ui_vision > ( 9 ), 1.0f );
+	game.screen.color_vision ( lathe::ui_vision::RED_WEAK, __builtin_nanf ( "" ) );
+	report.expect ( asked.kind == graphics::vision_kind::GREEN_WEAK && asked.strength == 0.75f, "a kind that does not exist and a strength that is no number change nothing" );
+	game.screen.color_vision ( lathe::ui_vision::FULL );
+	report.expect ( !graphics::vision_wanted ( asked ), "and full color vision takes it away" );
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	workshop::project open;
+
+	shell_bench_start ( bench );
+	open.width = 1280;
+	open.height = 720;
+	bench.at.game = &open;
+	shell_bench_open ( bench );
+	workshop::shell_show ( made, workshop::dock_view::GAME );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+
+	workshop::action_result seen = workshop::actions_command ( bench.registry, bench.at, "game_color_vision kind=red show=seen" );
+	const graphics::vision_filter& shown = made.play.stage.vision;
+
+	report.expect ( seen.fine && seen.message == "the game is shown: Seen with weak red" && shown.kind == graphics::vision_kind::RED_WEAK && shown.seen, seen.message.get ( ) );
+	seen = workshop::actions_command ( bench.registry, bench.at, "game_color_vision kind=blue strength=0.5" );
+	report.expect ( seen.fine && shown.kind == graphics::vision_kind::BLUE_WEAK && !shown.seen && shown.strength == 0.5f, "without show it is the filter that helps" );
+
+	gui::stage preview;
+
+	workshop::previewing_match ( preview, made.play.stage );
+	report.expect ( preview.vision.kind == graphics::vision_kind::BLUE_WEAK && preview.vision.strength == 0.5f, "the Interface view shows the same filter" );
+	report.expect ( !workshop::actions_command ( bench.registry, bench.at, "game_color_vision kind=purple" ).fine, "a kind that is not offered is refused" );
+	workshop::actions_command ( bench.registry, bench.at, "game_color_vision kind=full" );
+	report.expect ( !graphics::vision_wanted ( shown ), "full shows the game as it is" );
+
+}
+
 void tests::vision_tests ( suite& into ) {
 
 	into.add ( "vision_filters_keep_grays_and_part_confused_colors", vision_filters_keep_grays_and_part_confused_colors );
 	into.add ( "vision_filters_one_part_of_the_picture", vision_filters_one_part_of_the_picture );
 	into.add ( "vision_filters_match_on_the_graphics_card", vision_filters_match_on_the_graphics_card );
+	into.add ( "vision_is_picked_by_games_and_in_the_game_view", vision_is_picked_by_games_and_in_the_game_view );
 
 }

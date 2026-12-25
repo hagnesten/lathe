@@ -143,6 +143,7 @@ void workshop::previewing_match ( gui::stage& to, const gui::stage& from ) {
 	to.screens = from.screens;
 	to.steered_below = from.steered_below;
 	to.words_next = from.words_next;
+	to.vision = from.vision;
 
 	if ( from.languages.current >= 0 )
 		gui::strings_pick ( to.languages, from.languages.tables [ from.languages.current ].code.get ( ) );

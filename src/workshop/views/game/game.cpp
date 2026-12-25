@@ -8,6 +8,7 @@
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/floating/floating.h"
+#include "workshop/interfacing/interfacing.h"
 #include "workshop/overlaying/overlaying.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/playing/playing.h"
@@ -143,6 +144,9 @@ void workshop::views_game_bar ( shell& made ) {
 	else if ( !narrow )
 		views_game_shape ( made );
 
+	if ( last && last->width >= GAME_ROOMY )
+		views_game_vision ( made );
+
 	if ( watched && !narrow )
 		views_game_watch ( made );
 
@@ -231,6 +235,24 @@ void workshop::views_game_device ( shell& made ) {
 		shell_act ( made, action_line ( "game_device" ).text ( "device", handsets_name ( device_picked ) ) );
 
 	gui::tip ( ui, chosen, shell_tip ( made, "game_device" ).get ( ) );
+
+}
+
+void workshop::views_game_vision ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	stock::list < stock::text > looks;
+	int32_t picked = -1;
+
+	for ( const vision_look& one : interfacing_visions )
+		looks.push ( stock::text ( one.title ) );
+
+	int32_t chosen = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "color vision", looks [ interfacing_vision_of ( made.play.stage.vision ) ].get ( ), looks, picked ) && picked >= 0 && picked < INTERFACING_VISIONS )
+		shell_act ( made, action_line ( "game_color_vision" ).text ( "kind", interfacing_visions [ picked ].kind ).text ( "show", interfacing_visions [ picked ].seen ? "seen" : "filter" ) );
+
+	gui::tip ( ui, chosen, shell_tip ( made, "game_color_vision" ).get ( ) );
 
 }
 

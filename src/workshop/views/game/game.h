@@ -8,6 +8,7 @@
 #define GAME_FACE 3u
 #define GAME_BAR 30.0f
 #define GAME_NARROW 560.0f
+#define GAME_ROOMY 860.0f
 
 namespace workshop {
 
@@ -20,6 +21,8 @@ namespace workshop {
 	void views_game_device ( shell& made );
 
 	void views_game_shape ( shell& made );
+
+	void views_game_vision ( shell& made );
 
 	int32_t views_game_size ( shell& made, int32_t width, int32_t height );
 

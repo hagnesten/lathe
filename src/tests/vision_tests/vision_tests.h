@@ -25,6 +25,8 @@ namespace tests {
 
 	void vision_filters_match_on_the_graphics_card ( check& report );
 
+	void vision_is_picked_by_games_and_in_the_game_view ( check& report );
+
 	void vision_tests ( suite& into );
 
 }

@@ -1173,6 +1173,7 @@ The bar over the Game view shows the game's size, and its settings for while it 
 | Setting | Does |
 | --- | --- |
 | Aspect | The shape the game is drawn in: Project window (the project's width and height, the default), Free (the whole view), or 16:9, 16:10, 4:3, 21:9, 9:16 phone and 1:1, centered with dark bars around, so a game can be checked on screens it may run on. Not kept between runs |
+| Color vision | Shows the game as a player with weak red, green or blue sees it, or with the filter that helps such a player ([interface.md](interface.md#color-vision)). In a view under 860 pixels wide it is only in Play > Color vision. Not kept between runs |
 | Stats | Shows the profiler's frames a second, frame and tick times, draw calls, triangles, entities, memory and costliest systems in the game's top right corner, starting the profiler when it is not recording ([profiler.md](profiler.md#statistics-overlays)); the Scene view's Stats button does the same over the scene |
 | Frame rate | Unlimited, 30, 60, 120, 144 or 240 frames a second. A cap spares the processor and the graphics card; the editor waits for each frame's turn on a high resolution timer, so the frames come evenly. The game's own ticks stay at the project's tick rate either way |
 
@@ -1202,6 +1203,7 @@ With Touch on, the left mouse button is a finger on the screen: it presses on-sc
 | --- | --- |
 | `game_stats [shown=on\|off]` | Shows or hides the stats; switches them over without `shown` |
 | `game_frame_rate fps=unlimited\|30\|60\|120\|144\|240` | Caps the frames a second |
+| `game_color_vision kind=full\|red\|green\|blue [show=filter\|seen] [strength=1]` | Shows the game with a color vision filter, or as seen without one |
 | `game_aspect aspect=project\|free\|16:9\|16:10\|4:3\|21:9\|9:16\|1:1` | Shapes the Game view. Play > Aspect |
 | `game_device [device=none\|phone\|phone_wide\|small_phone\|tablet\|handheld\|laptop\|television] [touch=on\|off] [quality=low\|medium\|high\|scene]` | Previews a device; choosing one sets touch and quality to what it has. Play > Preview device |
 

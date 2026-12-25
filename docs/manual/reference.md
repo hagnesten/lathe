@@ -2667,6 +2667,7 @@ A parameter of a system that draws: menus and other interface. Call it each fram
 | `void bleed ( )` | Pins to the whole screen, past the safe area, for backgrounds |
 | `void enabled ( bool on )` | Whether the next item can be used, or is shown dimmed |
 | `void text_size ( float times )` | How many times as large the player wants every text, from 0.5 to 3. It counts from the next frame until it is set again |
+| `void color_vision ( ui_vision kind, float strength )` | Shifts the colors of the whole picture so that a player with weak color vision can tell them apart, from 0, not at all, to 1. It stays until it is set again |
 | `bool style ( const char* name )` | Gives the next item a class of the style file |
 | `bool screen ( const char* name, int32_t index )` | Yes while this screen is open; then add what is on it and call `end` |
 | `void push ( const char* name )` | Opens a screen on top of the others, from the next frame |
@@ -4968,6 +4969,17 @@ A parameter of a frame system: saves the whole game and goes back to it
 | `bool has ( const char* slot )` | Whether there is a save under this name |
 
 ## ui.h
+
+### ui_vision
+
+The kinds of color vision `ui.color_vision` helps with
+
+| Value | What it does |
+| --- | --- |
+| `FULL` | Full color vision, no filter |
+| `RED_WEAK` | Red is weak or missing (protanopia) |
+| `GREEN_WEAK` | Green is weak or missing (deuteranopia), the most common kind |
+| `BLUE_WEAK` | Blue is weak or missing (tritanopia) |
 
 ### ui_anchor
 

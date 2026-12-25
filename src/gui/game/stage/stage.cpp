@@ -544,6 +544,19 @@ void gui::stage_set ( stage& on, lathe::ui_property what, const float* values, i
 
 	}
 
+	if ( what == lathe::ui_property::COLOR_VISION ) {
+
+		if ( !values || count < 2 || !stock::is_finite ( values [ 0 ] ) || !stock::is_finite ( values [ 1 ] ) || values [ 0 ] < 0.0f || values [ 0 ] >= static_cast < float > ( VISION_KINDS ) )
+			return;
+
+		on.vision.kind = static_cast < graphics::vision_kind > ( static_cast < int32_t > ( values [ 0 ] ) );
+		on.vision.strength = stock::clamp ( values [ 1 ], 0.0f, 1.0f );
+		on.vision.seen = false;
+
+		return;
+
+	}
+
 	if ( what == lathe::ui_property::ENABLED && values && count > 0 ) {
 
 		on.disabled = values [ 0 ] == 0.0f;

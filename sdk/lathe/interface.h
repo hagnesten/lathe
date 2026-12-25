@@ -296,6 +296,12 @@ namespace lathe {
 
 		}
 
+		void color_vision ( ui_vision kind, float strength = 1.0f ) const {
+
+			set ( ui_property::COLOR_VISION, static_cast < float > ( kind ), strength );
+
+		}
+
 		bool style ( const char* name ) const {
 
 			return at->calls->ui_style && at->calls->ui_style ( at, name );

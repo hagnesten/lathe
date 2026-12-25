@@ -50,7 +50,17 @@ namespace lathe {
 		STRETCH,
 		BLEED,
 		ENABLED,
-		TEXT_SIZE
+		TEXT_SIZE,
+		COLOR_VISION
+
+	};
+
+	enum class ui_vision : int32_t {
+
+		FULL,
+		RED_WEAK,
+		GREEN_WEAK,
+		BLUE_WEAK
 
 	};
 

@@ -108,6 +108,18 @@ if ( screen.slider ( "Text size", kept.text_size, 1.0f, 2.0f ) )
 
 Text sizes from style classes grow as well, and so do buttons and fields, also those whose class sets a height. Below 1 only the words get smaller. Gaps, padding, pinned places and sizes set with `size` stay, so leave room for longer lines: the Interface view shows any screen with larger text, and its check lists what no longer fits.
 
+![The Interface view showing a market menu with its text at 150 percent; the picked line is 36 pixels tall instead of 24](../media/text-size.png)
+
+### Color vision
+
+`screen.color_vision ( lathe::ui_vision::GREEN_WEAK, 1.0f )` shifts the colors of the whole picture, world and interface, so that a player who confuses some colors can tell them apart. The kinds are `RED_WEAK`, `GREEN_WEAK` and `BLUE_WEAK`; `FULL` turns the filter off. The second number is the strength from 0 to 1, for a slider in the settings. The filter stays until it is set again.
+
+It takes the difference such a player cannot see and moves it into colors they can. Black, white and grays stay as they are. With the filter off nothing is drawn differently and it costs nothing; with it on, the finished picture passes through one more full-screen pass.
+
+![The Game view with red, orange and green posts as a player with weak green sees them, all close to the same yellow, and the color vision list in the bar](../media/color-vision.png)
+
+The list in the Game view's bar shows the game with each filter, and as each player sees it without one. A game should still not tell things apart by color alone: add a shape, a mark or a word.
+
 ## Styles
 
 A style sheet is a text file in the game's folder, named by the project's `style` line. It sets the screen fit, the tones and sizes every widget uses, fonts, and classes that dress widgets, with a look for each state:
