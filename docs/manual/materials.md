@@ -245,6 +245,7 @@ surface paint ( surface made, surface_place at ) {
 | `uv` | the place in the picture, after `tiling` and `offset` |
 | `time` | the seconds the game has run |
 | `own` | the four numbers of the entity ([below](#numbers-of-one-entity)) |
+| `tint` | the color kept in the model's points ([below](#colors-in-the-points-of-a-model)), 1 1 1 1 where there is none |
 | `below` | meters below the surface of a liquid ([above](#liquids)), 0 elsewhere |
 | `quality` | the scene's [quality level](play.md#quality-levels): 0 low, 1 medium, 2 high |
 
@@ -416,6 +417,19 @@ surface paint ( surface made, surface_place at ) {
 A script or an animation may change them at any time. Meshes with different numbers are still drawn together.
 
 ![A yard of crates sharing one material, each with its own paint and wear from its four numbers](../media/own-numbers.png)
+
+## Colors in the points of a model
+
+A glTF, FBX, COLLADA, OBJ, PLY, STL or USD model may carry a color in each of its points, painted in the program that made it. Lathe multiplies it into the material's color, mixed smoothly from point to point, as glTF defines it. The fourth number multiplies the opacity, so it can cut holes in a material with `cutout`. This works with the model's own material and with one from the game's folder, and exporting the model as glTF or FBX writes the colors out again. A USD mesh that has a material of its own shows only that.
+
+Code reads the same color as `at.tint`, and the Point color node of a graph gives it too. Models often use these colors to say where something is and not what color it has, such as how far moss has grown. The code then sets the color itself:
+
+```
+surface paint ( surface made, surface_place at ) {
+	made.color.rgb = lerp ( float3 ( 0.3, 0.3, 0.32 ), float3 ( 0.1, 0.25, 0.05 ), at.tint.r );
+	return made;
+}
+```
 
 ## Values of one entity
 

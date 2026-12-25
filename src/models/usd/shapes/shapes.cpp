@@ -72,6 +72,7 @@ void models::shapes_clear ( usd_scene& in ) {
 	in.shape.uvs.clear ( );
 	in.shape.normals.clear ( );
 	in.shape.flats.clear ( );
+	in.shape.tints.clear ( );
 	in.shape.smooth = false;
 	in.shape.smoothed = false;
 
@@ -106,6 +107,22 @@ void models::shapes_parts ( usd_scene& in, int32_t prim, int32_t faces, stock::l
 
 }
 
+int32_t models::shapes_tint ( gathering& shape, const shape_values& colors, int32_t color, const shape_values& opacity, int32_t open ) {
+
+	stock::vector4 made = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+	if ( color >= 0 )
+		made = { fixture_real ( colors.values.numbers [ color * 3 ], 1.0f ), fixture_real ( colors.values.numbers [ color * 3 + 1 ], 1.0f ), fixture_real ( colors.values.numbers [ color * 3 + 2 ], 1.0f ), 1.0f };
+
+	if ( open >= 0 )
+		made.w = fixture_real ( opacity.values.numbers [ open ], 1.0f );
+
+	shape.tints.push ( made );
+
+	return shape.tints.count ( ) - 1;
+
+}
+
 bool models::shapes_faces ( usd_scene& in, int32_t prim, model& out, stock::text& why ) {
 
 	gathering& shape = in.shape;
@@ -114,6 +131,8 @@ bool models::shapes_faces ( usd_scene& in, int32_t prim, model& out, stock::text
 	usd_value corners;
 	shape_values normals;
 	shape_values uvs;
+	shape_values colors;
+	shape_values opacity;
 	stock::list < int32_t > looks;
 	stock::group < int32_t > holes;
 	usd_value left_out;
@@ -153,6 +172,15 @@ bool models::shapes_faces ( usd_scene& in, int32_t prim, model& out, stock::text
 
 	if ( !uv.empty ( ) )
 		shapes_values ( in, in.from.prims [ prim ], uv.get ( ), 2, uvs );
+
+	bool colored = shapes_values ( in, in.from.prims [ prim ], "primvars:displayColor", 3, colors ) && colors.over != spread::WHOLE;
+	bool clear = colored && shapes_values ( in, in.from.prims [ prim ], "primvars:displayOpacity", 1, opacity );
+
+	if ( colored && !stage_work ( in.from, colors.values.numbers.count ( ) + ( clear ? static_cast < int64_t > ( corners.numbers.count ( ) ) : 0 ), why ) )
+		return false;
+
+	for ( int32_t i = 0; colored && !clear && i + 2 < colors.values.numbers.count ( ); i += 3 )
+		shape.tints.push ( { fixture_real ( colors.values.numbers [ i ], 1.0f ), fixture_real ( colors.values.numbers [ i + 1 ], 1.0f ), fixture_real ( colors.values.numbers [ i + 2 ], 1.0f ), 1.0f } );
 
 	for ( double one : points.numbers )
 		shape.positions.push ( fixture_real ( one, 0.0f ) );
@@ -194,6 +222,16 @@ bool models::shapes_faces ( usd_scene& in, int32_t prim, model& out, stock::text
 
 			one.normal = normals.at ( one.position, i, face );
 			one.uv = uvs.at ( one.position, i, face );
+
+			if ( colored && in.looks [ looks [ face ] ].material < 0 ) {
+
+				one.tint = colors.at ( one.position, i, face );
+
+				if ( clear )
+					one.tint = shapes_tint ( shape, colors, one.tint, opacity, opacity.at ( one.position, i, face ) );
+
+			}
+
 			shape.face.push ( one );
 
 		}

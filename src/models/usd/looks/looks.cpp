@@ -310,7 +310,12 @@ void models::looks_paint ( const usd_scene& in, int32_t prim, gathered_look& out
 	if ( !stage_rest ( in.from, in.from.prims [ prim ], stock::text ( "primvars:displayColor" ), value ) || value.numbers.count ( ) < 3 )
 		return;
 
+	stock::text over = stage_meta_word ( in.from, in.from.prims [ prim ], stock::text ( "primvars:displayColor" ), "interpolation" );
+
 	out.name = stock::writer ( ).add ( in.from.prims [ prim ].name ).add ( " color" ).take ( );
+
+	if ( in.from.prims [ prim ].type == "Mesh" && ( over == "faceVarying" || over == "uniform" || over == "vertex" || over == "varying" ) )
+		return;
 
 	for ( int32_t k = 0; k < 3; k++ )
 		out.color [ k ] = stock::clamp ( fixture_real ( value.numbers [ k ], 1.0f ), 0.0f, 1.0f );

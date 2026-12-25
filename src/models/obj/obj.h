@@ -6,6 +6,7 @@
 #include "models/gathering/gathering.h"
 
 #define OBJ_CORNERS_MOST 256
+#define OBJ_COLORED_WORDS 7
 #define OBJ_WORDS_MOST 512
 
 namespace models {

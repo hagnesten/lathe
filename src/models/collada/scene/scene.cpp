@@ -374,12 +374,13 @@ bool models::collada_instance_build ( collada_scene& in, const collada_instance&
 
 	int32_t found = collada_shape_of ( in, geometry, why );
 
-	if ( found < 0 || !collada_work ( in, in.shapes [ found ].positions.count ( ) + in.shapes [ found ].uvs.count ( ) + in.shapes [ found ].normals.count ( ), why ) )
+	if ( found < 0 || !collada_work ( in, in.shapes [ found ].positions.count ( ) + in.shapes [ found ].uvs.count ( ) + in.shapes [ found ].normals.count ( ) + in.shapes [ found ].tints.count ( ) * 4, why ) )
 		return false;
 
 	shape.positions = in.shapes [ found ].positions;
 	shape.uvs = in.shapes [ found ].uvs;
 	shape.normals = in.shapes [ found ].normals;
+	shape.tints = in.shapes [ found ].tints;
 	shape.flats.clear ( );
 
 	for ( stock::list < gathered_corner >& group : shape.groups )

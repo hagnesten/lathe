@@ -34,6 +34,7 @@ namespace models {
 		float normal [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float uv [ 2 ] = { 0.0f, 0.0f };
 		float tangent [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		uint16_t tint [ 4 ] = { MODEL_TINT_WHOLE, MODEL_TINT_WHOLE, MODEL_TINT_WHOLE, MODEL_TINT_WHOLE };
 
 	};
 
@@ -46,6 +47,7 @@ namespace models {
 		int32_t base = 0;
 		fbx_layer normals;
 		fbx_layer uvs;
+		fbx_layer tints;
 		fbx_layer tangents;
 		fbx_layer binormals;
 		fbx_layer slots;

@@ -1,4 +1,5 @@
 #include "models/collada/shapes/shapes.h"
+#include "models/painting/painting.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/strings/writer/writer.h"
 
@@ -20,6 +21,33 @@ models::collada_place_of models::collada_values_add ( const collada_file& file, 
 
 		for ( int32_t i = 0; i < made.count; i++ )
 			out.add ( values.numbers.data ( ) + i * values.width, width );
+
+	}
+
+	known.push ( made );
+
+	return made;
+
+}
+
+models::collada_place_of models::collada_tints_add ( const collada_file& file, int32_t source, stock::list < collada_place_of >& known, stock::list < stock::vector4 >& out ) {
+
+	collada_source values;
+	collada_place_of made;
+
+	for ( const collada_place_of& one : known )
+		if ( one.source == source )
+			return one;
+
+	made.source = source;
+	made.base = out.count ( );
+
+	if ( source >= 0 && collada_numbers ( file, source, values ) && values.width >= 3 ) {
+
+		made.count = values.numbers.count ( ) / values.width;
+
+		for ( int32_t i = 0; i < made.count; i++ )
+			out.push ( painting_light ( values.numbers.data ( ) + i * values.width, values.width ) );
 
 	}
 
@@ -85,6 +113,14 @@ void models::collada_input_read ( const collada_file& file, int32_t input, bool 
 		made.normal = place.count > 0 ? offset : -1;
 		made.normals_base = place.base;
 		made.normals_count = place.count;
+
+	} else if ( meaning == "COLOR" && made.tint < 0 ) {
+
+		collada_place_of place = collada_tints_add ( file, source, run.tints, out.tints );
+
+		made.tint = place.count > 0 ? offset : -1;
+		made.tints_base = place.base;
+		made.tints_count = place.count;
 
 	} else if ( meaning == "TEXCOORD" && ( made.uv < 0 || set < made.uv_set ) ) {
 
@@ -228,6 +264,9 @@ bool models::collada_face_add ( const stock::list < int32_t >& indices, int32_t 
 
 		if ( inputs.uv >= 0 && from [ inputs.uv ] >= 0 && from [ inputs.uv ] < inputs.uvs_count )
 			made.uv = inputs.uvs_base + from [ inputs.uv ];
+
+		if ( inputs.tint >= 0 && from [ inputs.tint ] >= 0 && from [ inputs.tint ] < inputs.tints_count )
+			made.tint = inputs.tints_base + from [ inputs.tint ];
 
 		out.corners.push ( made );
 

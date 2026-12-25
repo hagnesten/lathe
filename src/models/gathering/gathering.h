@@ -8,6 +8,7 @@
 
 #define GATHER_FILE_MOST 1073741824ll
 #define GATHER_INDEX_BITS 21
+#define GATHER_TINTS_TRIED 64
 #define GATHER_LOOKS_MOST 4096
 #define GATHER_INDICES_MOST 536870912
 
@@ -19,6 +20,7 @@ namespace models {
 		int32_t uv = -1;
 		int32_t normal = -1;
 		int32_t flat = -1;
+		int32_t tint = -1;
 
 	};
 
@@ -46,6 +48,7 @@ namespace models {
 		stock::list < float > uvs;
 		stock::list < float > normals;
 		stock::list < float > flats;
+		stock::list < stock::vector4 > tints;
 		stock::list < gathered_look > looks;
 		stock::list < stock::list < gathered_corner > > groups;
 		stock::list < stock::list < int32_t > > faces;
@@ -76,6 +79,8 @@ namespace models {
 	int32_t gather_image ( const stock::text& folder, const stock::text& file, model& made );
 
 	void gather_sides ( const gathering& state, const stock::text& folder, stock::list < stock::text >& out );
+
+	void gather_tint ( const gathering& state, const gathered_corner& corner, uint16_t* out );
 
 	bool gather_build ( gathering& state, const stock::text& folder, int32_t node, int32_t skin, model& out, stock::text& why );
 

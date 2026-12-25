@@ -1,4 +1,5 @@
 #include "models/obj/obj.h"
+#include "models/painting/painting.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
@@ -138,6 +139,7 @@ bool models::obj_corner_read ( const gathering& state, const char* letters, cons
 	}
 
 	out.position = found [ 0 ];
+	out.tint = found [ 0 ];
 	out.uv = found [ 1 ];
 	out.normal = found [ 2 ];
 
@@ -302,7 +304,18 @@ bool models::obj_line ( obj_reading& state, const char* letters, int32_t size, s
 
 		}
 
+		int32_t point = state.shape.positions.count ( ) / 3;
+
 		state.shape.positions.add ( values, 3 );
+
+		if ( words.count ( ) >= OBJ_COLORED_WORDS && obj_floats ( letters, words, 4, 3, 3, values ) ) {
+
+			while ( state.shape.tints.count ( ) < point )
+				state.shape.tints.push ( { 1.0f, 1.0f, 1.0f, 1.0f } );
+
+			state.shape.tints.push ( painting_light ( values, 3 ) );
+
+		}
 
 	} else if ( obj_word_is ( letters, words [ 0 ], "vt" ) ) {
 

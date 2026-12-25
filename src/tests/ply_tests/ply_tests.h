@@ -18,7 +18,7 @@ namespace tests {
 
 	void ply_forms_read_the_same ( check& report );
 
-	void ply_colors_blend_across_a_triangle ( check& report );
+	void ply_keeps_the_color_of_each_point ( check& report );
 
 	void ply_reads_pictures_strips_and_face_colors ( check& report );
 

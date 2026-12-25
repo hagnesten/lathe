@@ -47,6 +47,8 @@ namespace models {
 
 	void shapes_clear ( usd_scene& in );
 
+	int32_t shapes_tint ( gathering& shape, const shape_values& colors, int32_t color, const shape_values& opacity, int32_t open );
+
 	bool shapes_faces ( usd_scene& in, int32_t prim, model& out, stock::text& why );
 
 	void shapes_parts ( usd_scene& in, int32_t prim, int32_t faces, stock::list < int32_t >& looks, model& out );

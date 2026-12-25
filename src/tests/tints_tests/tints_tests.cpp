@@ -1,8 +1,13 @@
 #include "tests/tints_tests/tints_tests.h"
+#include "tests/collada_tests/collada_tests.h"
+#include "tests/fbx_writing_tests/fbx_writing_tests.h"
 #include "tests/figure_tools/figure_tools.h"
+#include "tests/usd_tests/usd_tests.h"
+#include "image/transfer/transfer.h"
 #include "models/coarsening/coarsening.h"
 #include "models/glb/glb.h"
 #include "models/gltf/gltf.h"
+#include "models/obj/obj.h"
 #include "models/rounding/rounding.h"
 #include "models/stored/stored.h"
 #include "models/thinning/thinning.h"
@@ -172,6 +177,82 @@ void tests::tints_go_back_into_gltf ( check& report ) {
 
 }
 
+void tests::tints_come_from_obj_and_collada ( check& report ) {
+
+	const char* words = "v 0 0 0\nv 1 0 0 1 0 0\nv 1 1 0 0 0.5 2\nv 0 1 0\nf 1 2 3 4\n";
+	const char* dae = "<COLLADA version=\"1.4.1\"><library_geometries><geometry id=\"g\"><mesh><source id=\"p\"><float_array id=\"pa\" count=\"9\">0 0 0 1 0 0 1 1 0</float_array><technique_common><accessor source=\"#pa\" count=\"3\" stride=\"3\"/></technique_common></source><source id=\"c\"><float_array id=\"ca\" count=\"8\">1 0 0 1 0 0.5 0 0.25</float_array><technique_common><accessor source=\"#ca\" count=\"2\" stride=\"4\"/></technique_common></source><vertices id=\"v\"><input semantic=\"POSITION\" source=\"#p\"/></vertices><triangles count=\"1\"><input semantic=\"VERTEX\" source=\"#v\" offset=\"0\"/><input semantic=\"COLOR\" source=\"#c\" offset=\"1\"/><p>0 0 1 1 2 7</p></triangles></mesh></geometry></library_geometries><library_visual_scenes><visual_scene id=\"s\"><node id=\"n\"><instance_geometry url=\"#g\"/></node></visual_scene></library_visual_scenes><scene><instance_visual_scene url=\"#s\"/></scene></COLLADA>";
+	models::model made;
+	stock::text why;
+	const uint16_t half = models::model_tint ( static_cast < float > ( image::srgb_to_linear ( 0.5 ) ) );
+	bool read = models::obj_read ( words, stock::length ( words ), stock::text ( ), made, why ) && made.vertices.count ( ) == 4;
+
+	report.expect ( read && tints_are ( made.vertices [ usd_corner ( made, 0.0f, 0.0f, 0.0f ) ], 65535, 65535, 65535, 65535 ) && tints_are ( made.vertices [ usd_corner ( made, 1.0f, 0.0f, 0.0f ) ], 65535, 0, 0, 65535 ) && tints_are ( made.vertices [ usd_corner ( made, 1.0f, 1.0f, 0.0f ) ], 0, half, 65535, 65535 ) && tints_are ( made.vertices [ usd_corner ( made, 0.0f, 1.0f, 0.0f ) ], 65535, 65535, 65535, 65535 ), why.empty ( ) ? "an OBJ point with three numbers more has that color, held between none and full, and the others are white" : why.get ( ) );
+	read = collada_open ( stock::text ( dae ), stock::text ( ), made, why ) && made.vertices.count ( ) == 3;
+	report.expect ( read && tints_are ( made.vertices [ 0 ], 65535, 0, 0, 65535 ) && tints_are ( made.vertices [ 1 ], 0, half, 0, 16384 ) && tints_are ( made.vertices [ 2 ], 65535, 65535, 65535, 65535 ), why.empty ( ) ? "a COLLADA corner has the color it names, and a color that is not there is white" : why.get ( ) );
+
+}
+
+void tests::tints_come_from_usd ( check& report ) {
+
+	const char* head = "#usda 1.0\n(\n metersPerUnit = 1\n upAxis = \"Y\"\n)\ndef Mesh \"One\"\n{\n int[] faceVertexCounts = [3, 3, 3]\n int[] faceVertexIndices = [0, 1, 2, 0, 1, 2, 0, 1, 2]\n point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]\n uniform token subdivisionScheme = \"none\"\n normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1)]\n";
+	const char* colors [ 3 ] = {
+		" color3f[] primvars:displayColor = [(1, 0, 0), (0, 1, 0), (0, 0, 1)] ( interpolation = \"vertex\" )\n float[] primvars:displayOpacity = [0.25] ( interpolation = \"constant\" )\n}\n",
+		" color3f[] primvars:displayColor = [(1, 0, 0), (0, 1, 0)] ( interpolation = \"uniform\" )\n int[] primvars:displayColor:indices = [0, 1, 0]\n}\n",
+		" color3f[] primvars:displayColor = [(1, 0, 0), (0, 1, 0)] ( interpolation = \"faceVarying\" )\n rel material:binding = </Look>\n}\ndef Material \"Look\"\n{\n token outputs:surface.connect = </Look/S.outputs:surface>\n def Shader \"S\"\n {\n  uniform token info:id = \"UsdPreviewSurface\"\n  token outputs:surface\n }\n}\n",
+	};
+	models::model made [ 3 ];
+
+	for ( int32_t i = 0; i < 3; i++ )
+		if ( !usd_opens ( report, stock::writer ( ).add ( head ).add ( colors [ i ] ).take ( ), i == 1, made [ i ] ) )
+			return;
+
+	int32_t red = 0;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		red += tints_are ( made [ 1 ].vertices [ static_cast < int32_t > ( made [ 1 ].indices [ 3 + i ] ) ], 0, 65535, 0, 65535 ) && tints_are ( made [ 1 ].vertices [ static_cast < int32_t > ( made [ 1 ].indices [ i ] ) ], 65535, 0, 0, 65535 ) ? 1 : 0;
+
+	report.expect ( made [ 0 ].vertices.count ( ) == 3 && made [ 0 ].parts [ 0 ].color [ 1 ] == 1.0f && tints_are ( made [ 0 ].vertices [ usd_corner ( made [ 0 ], 1.0f, 0.0f, 0.0f ) ], 0, 65535, 0, 16384 ), "a USD point has its color and the opacity of the mesh" );
+	report.expect ( made [ 1 ].vertices.count ( ) == 6 && red == 3 && made [ 1 ].indices [ 0 ] == made [ 1 ].indices [ 6 ], "faces with colors of their own part the points they share, and faces of one color keep sharing" );
+	report.expect ( !models::model_tinted ( made [ 2 ], 0, made [ 2 ].vertices.count ( ) ), "a mesh with a material has only that, as USD says" );
+
+}
+
+void tests::tints_go_through_fbx ( check& report ) {
+
+	models::model made;
+	models::model back;
+	stock::list < uint8_t > file;
+	stock::text why;
+
+	tints_sheet ( true, made );
+	made.vertices [ 0 ].tint [ 3 ] = 16384;
+
+	bool same = fbx_writing_round ( made, back, file, why ) && back.vertices.count ( ) == made.vertices.count ( );
+
+	for ( int32_t v = 0; same && v < made.vertices.count ( ); v++ ) {
+
+		const models::model_vertex& one = made.vertices [ v ];
+		int32_t at = usd_corner ( back, one.position [ 0 ], one.position [ 1 ], one.position [ 2 ] );
+
+		same = at >= 0 && tints_are ( back.vertices [ at ], one.tint [ 0 ], one.tint [ 1 ], one.tint [ 2 ], one.tint [ 3 ] );
+
+	}
+
+	report.expect ( same, why.empty ( ) ? "a striped sheet comes back from FBX with every color and opacity" : why.get ( ) );
+
+	models::model plain;
+
+	tints_sheet ( false, plain );
+
+	bool named = !fbx_writing_round ( plain, back, file, why );
+
+	for ( int32_t i = 0; i + 17 <= file.count ( ); i++ )
+		named = named || stock::bytes_equal ( file.data ( ) + i, "LayerElementColor", 17 );
+
+	report.expect ( !named, "and a white one is written without any" );
+
+}
+
 void tests::tints_are_stored_and_older_files_still_open ( check& report ) {
 
 	models::model made;
@@ -263,6 +344,9 @@ void tests::tints_tests ( suite& into ) {
 	into.add ( "tints_come_from_gltf", tints_come_from_gltf );
 	into.add ( "tints_refuse_what_does_not_match", tints_refuse_what_does_not_match );
 	into.add ( "tints_go_back_into_gltf", tints_go_back_into_gltf );
+	into.add ( "tints_come_from_obj_and_collada", tints_come_from_obj_and_collada );
+	into.add ( "tints_come_from_usd", tints_come_from_usd );
+	into.add ( "tints_go_through_fbx", tints_go_through_fbx );
 	into.add ( "tints_are_stored_and_older_files_still_open", tints_are_stored_and_older_files_still_open );
 	into.add ( "tints_stay_when_a_mesh_is_rounded_or_thinned", tints_stay_when_a_mesh_is_rounded_or_thinned );
 	into.add ( "tints_count_in_the_detail_levels", tints_count_in_the_detail_levels );

@@ -4,6 +4,7 @@
 #include "models/fbx/morphs/morphs.h"
 #include "models/fbx/nodes/nodes.h"
 #include "models/fbx/skins/skins.h"
+#include "models/painting/painting.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -71,10 +72,11 @@ bool models::fbx_mesh ( fbx_file& file, int32_t geometry, int32_t model_object, 
 	}
 
 	int32_t polygons = run.starts.count ( ) - 1;
-	fbx_layer* layers [ 5 ] = { &run.normals, &run.uvs, &run.tangents, &run.binormals, &run.slots };
+	fbx_layer* layers [ 6 ] = { &run.normals, &run.uvs, &run.tangents, &run.binormals, &run.slots, &run.tints };
 
 	fbx_layer_read ( from, element, "LayerElementNormal", "Normals", "NormalsIndex", 3, run.normals );
 	fbx_layer_read ( from, element, "LayerElementUV", "UV", "UVIndex", 2, run.uvs );
+	fbx_layer_read ( from, element, "LayerElementColor", "Colors", "ColorIndex", 4, run.tints );
 	fbx_layer_read ( from, element, "LayerElementTangent", "Tangents", "TangentsIndex", 3, run.tangents );
 	fbx_layer_read ( from, element, "LayerElementBinormal", "Binormals", "BinormalsIndex", 3, run.binormals );
 	fbx_layer_read ( from, element, "LayerElementMaterial", "Materials", nullptr, 1, run.slots );
@@ -399,6 +401,7 @@ void models::fbx_corner_read ( const fbx_document& from, const fbx_mesh_run& run
 
 	int32_t facing = run.normals.data ? fbx_layer_item ( from, run.normals, corner, out.point, polygon ) : -1;
 	int32_t place = run.uvs.data ? fbx_layer_item ( from, run.uvs, corner, out.point, polygon ) : -1;
+	int32_t hue = run.tints.data ? fbx_layer_item ( from, run.tints, corner, out.point, polygon ) : -1;
 	int32_t along = run.tangents.data ? fbx_layer_item ( from, run.tangents, corner, out.point, polygon ) : -1;
 	int32_t across = run.binormals.data ? fbx_layer_item ( from, run.binormals, corner, out.point, polygon ) : -1;
 
@@ -409,6 +412,22 @@ void models::fbx_corner_read ( const fbx_document& from, const fbx_mesh_run& run
 
 		out.uv [ 0 ] = fbx_number ( from, run.uvs.data, place * 2 );
 		out.uv [ 1 ] = 1.0f - fbx_number ( from, run.uvs.data, place * 2 + 1 );
+
+	}
+
+	if ( hue >= 0 ) {
+
+		float shown [ 4 ];
+
+		for ( int32_t k = 0; k < 4; k++ )
+			shown [ k ] = fbx_number ( from, run.tints.data, hue * 4 + k );
+
+		const stock::vector4 light = painting_light ( shown, 4 );
+
+		out.tint [ 0 ] = model_tint ( light.x );
+		out.tint [ 1 ] = model_tint ( light.y );
+		out.tint [ 2 ] = model_tint ( light.z );
+		out.tint [ 3 ] = model_tint ( light.w );
 
 	}
 
@@ -460,6 +479,8 @@ int32_t models::fbx_vertex_find ( const fbx_document& from, fbx_mesh_run& run, c
 
 	for ( int32_t k = 0; k < 4; k++ )
 		made.tangent [ k ] = corner.tangent [ k ];
+
+	stock::bytes_copy ( made.tint, corner.tint, sizeof ( made.tint ) );
 
 	run.made.push ( corner );
 	run.chain.push ( head );

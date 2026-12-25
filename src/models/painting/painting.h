@@ -4,8 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "models/model/model.h"
 
-#define PAINTING_TRIANGLES_MOST 4194304
-#define PAINTING_CELL 2
+#define PAINTING_TONES 256
 
 namespace models {
 
@@ -16,6 +15,8 @@ namespace models {
 	};
 
 	bool painting_same ( const painting_ink& a, const painting_ink& b );
+
+	stock::vector4 painting_light ( const float* shown, int32_t width );
 
 	bool painting_apply ( model& made, const stock::list < painting_ink >& inks, const stock::list < int32_t >& point_of );
 

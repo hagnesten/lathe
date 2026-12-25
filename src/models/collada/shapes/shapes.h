@@ -30,6 +30,7 @@ namespace models {
 		stock::list < float > positions;
 		stock::list < float > uvs;
 		stock::list < float > normals;
+		stock::list < stock::vector4 > tints;
 		stock::list < collada_faces > faces;
 
 	};
@@ -40,11 +41,14 @@ namespace models {
 		int32_t position = -1;
 		int32_t normal = -1;
 		int32_t uv = -1;
+		int32_t tint = -1;
 		int32_t uv_set = 0;
 		int32_t normals_base = 0;
 		int32_t normals_count = 0;
 		int32_t uvs_base = 0;
 		int32_t uvs_count = 0;
+		int32_t tints_base = 0;
+		int32_t tints_count = 0;
 
 	};
 
@@ -61,10 +65,13 @@ namespace models {
 		int32_t points = 0;
 		stock::list < collada_place_of > uvs;
 		stock::list < collada_place_of > normals;
+		stock::list < collada_place_of > tints;
 
 	};
 
 	collada_place_of collada_values_add ( const collada_file& file, int32_t source, int32_t width, stock::list < collada_place_of >& known, stock::list < float >& out );
+
+	collada_place_of collada_tints_add ( const collada_file& file, int32_t source, stock::list < collada_place_of >& known, stock::list < stock::vector4 >& out );
 
 	bool collada_shape_read ( const collada_file& file, int32_t geometry, collada_shape& out, stock::text& why );
 

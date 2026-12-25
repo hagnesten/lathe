@@ -35,6 +35,12 @@ namespace tests {
 
 	void tints_go_back_into_gltf ( check& report );
 
+	void tints_come_from_obj_and_collada ( check& report );
+
+	void tints_come_from_usd ( check& report );
+
+	void tints_go_through_fbx ( check& report );
+
 	void tints_are_stored_and_older_files_still_open ( check& report );
 
 	void tints_stay_when_a_mesh_is_rounded_or_thinned ( check& report );

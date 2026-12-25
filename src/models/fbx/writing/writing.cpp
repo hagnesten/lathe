@@ -1,4 +1,5 @@
 #include "models/fbx/writing/writing.h"
+#include "image/transfer/transfer.h"
 #include "models/embedding/embedding.h"
 #include "models/fbx/attributes/attributes.h"
 #include "models/fbx/curves/curves.h"
@@ -599,7 +600,7 @@ void models::fbx_write_layer ( fbx_writing& to, const char* layer, const char* d
 void models::fbx_write_corners ( fbx_writing& to, const fbx_group& group, const shell& body ) {
 
 	const model& from = *to.plan.from;
-	const char* const layers [ 5 ] = { "LayerElementNormal", "LayerElementBinormal", "LayerElementTangent", "LayerElementUV", "LayerElementMaterial" };
+	const char* const layers [ 6 ] = { "LayerElementNormal", "LayerElementBinormal", "LayerElementTangent", "LayerElementUV", "LayerElementMaterial", "LayerElementColor" };
 	fbx_records& out = to.out;
 	stock::matrix3 straight = group.node < 0 ? stock::matrix3 ( ) : stock::upper ( to.plan.backs [ group.node ] );
 	stock::matrix3 turning = group.node < 0 ? stock::matrix3 ( ) : stock::transpose ( stock::upper ( to.plan.worlds [ group.node ] ) );
@@ -608,14 +609,22 @@ void models::fbx_write_corners ( fbx_writing& to, const fbx_group& group, const 
 	stock::list < double > tangents;
 	stock::list < double > binormals;
 	stock::list < double > uvs;
+	stock::list < double > tints;
 	stock::list < int32_t > places;
 	stock::list < int32_t > row_of;
+	bool tinted = false;
 
 	row_of.fill ( from.vertices.count ( ), -1 );
 
 	for ( int32_t i = 0; i < body.used.count ( ); i++ ) {
 
 		const float* uv = from.vertices [ body.used [ i ] ].uv;
+		const uint16_t* tint = from.vertices [ body.used [ i ] ].tint;
+
+		tinted = tinted || model_tinted ( from, body.used [ i ], 1 );
+
+		for ( int32_t k = 0; k < 4; k++ )
+			tints.push ( k == 3 ? model_tint_share ( tint [ k ] ) : image::linear_to_srgb ( static_cast < double > ( model_tint_share ( tint [ k ] ) ) ) );
 
 		row_of [ body.used [ i ] ] = i;
 		uvs.push ( stock::is_finite ( uv [ 0 ] ) ? uv [ 0 ] : 0.0 );
@@ -671,14 +680,29 @@ void models::fbx_write_corners ( fbx_writing& to, const fbx_group& group, const 
 	fbx_say ( out, "ReferenceInformationType", "IndexToDirect" );
 	fbx_say_list ( out, "Materials", body.slots );
 	fbx_end ( out );
+
+	if ( tinted ) {
+
+		fbx_begin ( out, layers [ 5 ] );
+		fbx_put ( out, 0 );
+		fbx_say ( out, "Version", 101 );
+		fbx_say ( out, "Name", "Color" );
+		fbx_say ( out, "MappingInformationType", "ByPolygonVertex" );
+		fbx_say ( out, "ReferenceInformationType", "IndexToDirect" );
+		fbx_say_list ( out, "Colors", tints );
+		fbx_say_list ( out, "ColorIndex", places );
+		fbx_end ( out );
+
+	}
+
 	fbx_begin ( out, "Layer" );
 	fbx_put ( out, 0 );
 	fbx_say ( out, "Version", 100 );
 
-	for ( const char* layer : layers ) {
+	for ( int32_t i = 0; i < ( tinted ? 6 : 5 ); i++ ) {
 
 		fbx_begin ( out, "LayerElement" );
-		fbx_say ( out, "Type", layer );
+		fbx_say ( out, "Type", layers [ i ] );
 		fbx_say ( out, "TypedIndex", 0 );
 		fbx_end ( out );
 

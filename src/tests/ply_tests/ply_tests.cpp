@@ -1,8 +1,8 @@
 #include "tests/ply_tests/ply_tests.h"
 #include "tests/assets_tests/assets_tests.h"
 #include "tests/build_tests/build_tests.h"
-#include "image/decoding/decoding.h"
 #include "image/output/output.h"
+#include "image/transfer/transfer.h"
 #include "models/loading/loading.h"
 #include "models/ply/reading/reading.h"
 #include "os/files/folders/folders.h"
@@ -139,75 +139,29 @@ void tests::ply_forms_read_the_same ( check& report ) {
 
 }
 
-void tests::ply_colors_blend_across_a_triangle ( check& report ) {
+void tests::ply_keeps_the_color_of_each_point ( check& report ) {
 
 	stock::list < uint8_t > file;
 	models::model shape;
-	image::picture sheet;
 	stock::text why;
 
 	ply_bench ( file, models::ply_form::LITTLE );
 
-	bool opened = models::ply_read ( file.data ( ), file.count ( ), stock::text ( ), shape, why ) && shape.images.count ( ) == 1 && shape.parts [ 0 ].image == 0 && image::decoding_read ( shape.images [ 0 ].bytes.data ( ), shape.images [ 0 ].bytes.count ( ), "", sheet, why );
-
-	if ( !report.expect ( opened, why.empty ( ) ? "the colors become a picture" : why.get ( ) ) )
+	if ( !report.expect ( models::ply_read ( file.data ( ), file.count ( ), stock::text ( ), shape, why ) && shape.images.empty ( ), why.empty ( ) ? "a colored file opens without a picture" : why.get ( ) ) )
 		return;
 
-	float worst = 0.0f;
+	double worst = 0.0;
 
-	for ( int32_t t = 0; t < shape.indices.count ( ); t += 3 ) {
+	for ( const models::model_vertex& one : shape.vertices ) {
 
-		float uv [ 2 ] = { 0.0f, 0.0f };
-		float wanted = 0.0f;
+		int32_t tone = one.position [ 1 ] == 3.0f ? 102 : one.position [ 0 ] == 2.0f && one.position [ 1 ] == 2.0f ? 51 : one.position [ 0 ] == 0.0f && one.position [ 1 ] == 0.0f ? 255 : 0;
 
-		for ( int32_t k = 0; k < 3; k++ ) {
-
-			const models::model_vertex& one = shape.vertices [ static_cast < int32_t > ( shape.indices [ t + k ] ) ];
-			float tone = one.position [ 1 ] == 3.0f ? 102.0f : one.position [ 0 ] == 2.0f && one.position [ 1 ] == 2.0f ? 51.0f : one.position [ 0 ] == 0.0f && one.position [ 1 ] == 0.0f ? 255.0f : 0.0f;
-			float share = k == 0 ? 0.5f : 0.25f;
-
-			uv [ 0 ] += one.uv [ 0 ] * share;
-			uv [ 1 ] += one.uv [ 1 ] * share;
-			wanted += tone * share;
-
-		}
-
-		float x = uv [ 0 ] * static_cast < float > ( sheet.width ) - 0.5f;
-		float y = uv [ 1 ] * static_cast < float > ( sheet.height ) - 0.5f;
-		int32_t left = static_cast < int32_t > ( x );
-		int32_t top = static_cast < int32_t > ( y );
-		float along = x - static_cast < float > ( left );
-		float down = y - static_cast < float > ( top );
-		float got = 0.0f;
-
-		for ( int32_t k = 0; k < 4; k++ ) {
-
-			float share = ( k % 2 ? along : 1.0f - along ) * ( k / 2 ? down : 1.0f - down );
-
-			got += share * static_cast < float > ( sheet.row ( top + k / 2 ) [ ( left + k % 2 ) * sheet.pixel_bytes ( ) ] );
-
-		}
-
-		float corner = 0.0f;
-
-		for ( int32_t k = 1; k < 3; k++ ) {
-
-			const models::model_vertex& one = shape.vertices [ static_cast < int32_t > ( shape.indices [ t + k ] ) ];
-
-			corner += static_cast < float > ( sheet.row ( static_cast < int32_t > ( one.uv [ 1 ] * static_cast < float > ( sheet.height ) ) ) [ static_cast < int32_t > ( one.uv [ 0 ] * static_cast < float > ( sheet.width ) ) * sheet.pixel_bytes ( ) ] );
-
-		}
-
-		const models::model_vertex& first = shape.vertices [ static_cast < int32_t > ( shape.indices [ t ] ) ];
-
-		corner -= static_cast < float > ( sheet.row ( static_cast < int32_t > ( first.uv [ 1 ] * static_cast < float > ( sheet.height ) ) ) [ static_cast < int32_t > ( first.uv [ 0 ] * static_cast < float > ( sheet.width ) ) * sheet.pixel_bytes ( ) ] );
-
-		if ( corner >= 0.0f && corner <= 255.0f )
-			worst = stock::max ( worst, stock::abs ( got - wanted ) );
+		for ( int32_t k = 0; k < 3; k++ )
+			worst = stock::max ( worst, stock::abs ( static_cast < double > ( models::model_tint_share ( one.tint [ k ] ) ) - image::srgb_to_linear ( tone / 255.0 ) ) );
 
 	}
 
-	report.expect ( worst < 0.01f, stock::writer ( ).add ( "inside a triangle the picture is within " ).fixed ( worst, 4 ).add ( " of a level of its blended corners" ).get ( ) );
+	report.expect ( worst < 0.00001, stock::writer ( ).add ( "every point has its own color, within " ).fixed ( worst, 7 ).add ( " of the light it stands for" ).get ( ) );
 
 }
 
@@ -320,7 +274,7 @@ void tests::ply_survives_damage ( check& report ) {
 void tests::ply_tests ( suite& into ) {
 
 	into.add ( "ply_forms_read_the_same", ply_forms_read_the_same );
-	into.add ( "ply_colors_blend_across_a_triangle", ply_colors_blend_across_a_triangle );
+	into.add ( "ply_keeps_the_color_of_each_point", ply_keeps_the_color_of_each_point );
 	into.add ( "ply_reads_pictures_strips_and_face_colors", ply_reads_pictures_strips_and_face_colors );
 	into.add ( "ply_refuses_mistakes", ply_refuses_mistakes );
 	into.add ( "ply_survives_damage", ply_survives_damage );

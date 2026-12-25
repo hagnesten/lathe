@@ -1,7 +1,7 @@
 #include "tests/stl_tests/stl_tests.h"
 #include "tests/tds_tests/tds_tests.h"
-#include "image/decoding/decoding.h"
 #include "image/output/output.h"
+#include "image/transfer/transfer.h"
 #include "models/stl/stl.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/numbers/random/random.h"
@@ -73,17 +73,18 @@ void tests::stl_reads_colors ( check& report ) {
 	report.expect ( models::stl_read ( file.data ( ), file.count ( ), shape, why ) && shape.images.empty ( ) && shape.parts [ 0 ].color [ 0 ] == 1.0f && shape.parts [ 0 ].color [ 1 ] == 0.0f && shape.parts [ 0 ].color [ 2 ] == 0.0f, "a file in one color has a plain red material" );
 	stl_bench ( file, "Magics COLOR=\x10\x20\x30\xFF", 31, STL_MARK );
 
-	image::picture sheet;
-	bool opened = models::stl_read ( file.data ( ), file.count ( ), shape, why ) && shape.images.count ( ) == 1 && image::decoding_read ( shape.images [ 0 ].bytes.data ( ), shape.images [ 0 ].bytes.count ( ), "", sheet, why );
-
-	if ( !report.expect ( opened, why.empty ( ) ? "two colors become a picture" : why.get ( ) ) )
+	if ( !report.expect ( models::stl_read ( file.data ( ), file.count ( ), shape, why ) && shape.images.empty ( ), why.empty ( ) ? "a file of two colors opens without a picture" : why.get ( ) ) )
 		return;
 
-	const uint8_t* first = sheet.row ( static_cast < int32_t > ( shape.vertices [ 0 ].uv [ 1 ] * static_cast < float > ( sheet.height ) ) ) + static_cast < int32_t > ( shape.vertices [ 0 ].uv [ 0 ] * static_cast < float > ( sheet.width ) ) * sheet.pixel_bytes ( );
-	const uint8_t* second = sheet.row ( static_cast < int32_t > ( shape.vertices [ 3 ].uv [ 1 ] * static_cast < float > ( sheet.height ) ) ) + static_cast < int32_t > ( shape.vertices [ 3 ].uv [ 0 ] * static_cast < float > ( sheet.width ) ) * sheet.pixel_bytes ( );
+	const uint16_t* first = shape.vertices [ 0 ].tint;
+	const uint16_t* second = shape.vertices [ 3 ].tint;
+	bool given = true;
 
-	report.expect ( first [ 0 ] == 255 && first [ 1 ] == 0 && first [ 2 ] == 0, "Magics keeps red first" );
-	report.expect ( second [ 0 ] == 0x10 && second [ 1 ] == 0x20 && second [ 2 ] == 0x30, "and a triangle without a color has the file's" );
+	for ( int32_t k = 0; k < 3; k++ )
+		given = given && second [ k ] == models::model_tint ( static_cast < float > ( image::srgb_to_linear ( ( k + 1 ) * 16 / 255.0 ) ) );
+
+	report.expect ( first [ 0 ] == MODEL_TINT_WHOLE && first [ 1 ] == 0 && first [ 2 ] == 0, "Magics keeps red first" );
+	report.expect ( given, "and a triangle without a color has the file's" );
 
 }
 

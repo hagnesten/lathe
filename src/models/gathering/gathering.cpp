@@ -4,6 +4,7 @@
 #include "stock/containers/lookup/lookup.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -240,6 +241,17 @@ void models::gather_sides ( const gathering& state, const stock::text& folder, s
 
 }
 
+void models::gather_tint ( const gathering& state, const gathered_corner& corner, uint16_t* out ) {
+
+	const stock::vector4 tint = corner.tint >= 0 && corner.tint < state.tints.count ( ) ? state.tints [ corner.tint ] : stock::vector4 { 1.0f, 1.0f, 1.0f, 1.0f };
+
+	out [ 0 ] = model_tint ( tint.x );
+	out [ 1 ] = model_tint ( tint.y );
+	out [ 2 ] = model_tint ( tint.z );
+	out [ 3 ] = model_tint ( tint.w );
+
+}
+
 bool models::gather_build ( gathering& state, const stock::text& folder, int32_t node, int32_t skin, model& out, stock::text& why ) {
 
 	int32_t points = state.positions.count ( ) / 3;
@@ -250,6 +262,7 @@ bool models::gather_build ( gathering& state, const stock::text& folder, int32_t
 	bool shared = points < limit && places < limit && normals + flats < limit;
 	stock::lookup seen;
 	stock::list < bool > smoothed;
+	stock::list < int32_t > before;
 	int32_t base = out.vertices.count ( );
 	int32_t first_index = out.indices.count ( );
 
@@ -279,7 +292,14 @@ bool models::gather_build ( gathering& state, const stock::text& folder, int32_t
 
 			int32_t facing = one.normal >= 0 ? one.normal + 1 : one.flat >= 0 ? normals + one.flat + 1 : 0;
 			uint64_t key = static_cast < uint64_t > ( one.position + 1 ) | ( static_cast < uint64_t > ( one.uv + 1 ) << GATHER_INDEX_BITS ) | ( static_cast < uint64_t > ( facing ) << ( GATHER_INDEX_BITS * 2 ) );
-			int32_t known = shared ? stock::lookup_find ( seen, key ) : -1;
+			int32_t first = shared ? stock::lookup_find ( seen, key ) : -1;
+			int32_t known = first;
+			model_vertex made;
+
+			gather_tint ( state, one, made.tint );
+
+			for ( int32_t tried = 0; known >= 0 && !stock::bytes_equal ( out.vertices [ known ].tint, made.tint, sizeof ( made.tint ) ); tried++ )
+				known = tried < GATHER_TINTS_TRIED ? before [ known - base ] : -1;
 
 			if ( known >= 0 ) {
 
@@ -296,8 +316,6 @@ bool models::gather_build ( gathering& state, const stock::text& folder, int32_t
 				return false;
 
 			}
-
-			model_vertex made;
 
 			for ( int32_t k = 0; k < 3; k++ )
 				made.position [ k ] = state.positions [ one.position * 3 + k ];
@@ -321,6 +339,7 @@ bool models::gather_build ( gathering& state, const stock::text& folder, int32_t
 
 			out.indices.push ( static_cast < uint32_t > ( out.vertices.count ( ) ) );
 			out.vertices.push ( made );
+			before.push ( first );
 			state.point_of.push ( one.position );
 			smoothed.push ( one.normal < 0 && one.flat < 0 );
 
