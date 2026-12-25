@@ -263,7 +263,8 @@ void tests::rows_view_draws_and_bends_curves ( check& report ) {
 	shell_frame_point ( made, middle, top, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	workshop::revising_load ( stock::path_join ( bench.game, "data/recoil.csv" ), words );
-	report.expect ( words == "name,climb\nrifle,0:0 1:1 0.5:1\npistol,\n", words.get ( ) );
+	report.expect ( words == "name,climb\nrifle,0:0 0.5:1 1:1\npistol,\n", words.get ( ) );
+	report.same ( made.bending.selected, 1, "the new key goes between the others and stays picked" );
 
 	for ( int32_t i = 0; i < 2; i++ )
 		shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -279,11 +280,11 @@ void tests::rows_view_draws_and_bends_curves ( check& report ) {
 	shell_frame_point ( made, left, bottom, true );
 	shell_frame_point ( made, left, top, true );
 	workshop::revising_load ( stock::path_join ( bench.game, "data/recoil.csv" ), words );
-	report.expect ( words == "name,climb\nrifle,0:0 1:1 0.5:1\npistol,\n", "a drag writes nothing before it ends" );
+	report.expect ( words == "name,climb\nrifle,0:0 0.5:1 1:1\npistol,\n", "a drag writes nothing before it ends" );
 	shell_frame_point ( made, left, top, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	workshop::revising_load ( stock::path_join ( bench.game, "data/recoil.csv" ), words );
-	report.expect ( words == "name,climb\nrifle,0:1 1:1 0.5:1\npistol,\n", words.get ( ) );
+	report.expect ( words == "name,climb\nrifle,0:1 0.5:1 1:1\npistol,\n", words.get ( ) );
 	workshop::journal_undo ( scene.doc );
 	workshop::journal_undo ( scene.doc );
 	workshop::revising_load ( stock::path_join ( bench.game, "data/recoil.csv" ), words );

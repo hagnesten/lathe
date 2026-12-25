@@ -98,6 +98,28 @@ bool world::curve_scan ( const stock::text& words, curve& out, stock::text& why 
 
 }
 
+int32_t world::curve_sort ( curve& made, int32_t followed ) {
+
+	for ( int32_t i = 1; i < curve_count ( made ); i++ ) {
+
+		for ( int32_t k = i; k > 0 && made.at [ k ] < made.at [ k - 1 ]; k-- ) {
+
+			stock::swap ( made.at [ k ], made.at [ k - 1 ] );
+			stock::swap ( made.level [ k ], made.level [ k - 1 ] );
+
+			if ( followed == k )
+				followed = k - 1;
+			else if ( followed == k - 1 )
+				followed = k;
+
+		}
+
+	}
+
+	return followed;
+
+}
+
 stock::text world::curve_words ( const curve& from ) {
 
 	stock::writer out;

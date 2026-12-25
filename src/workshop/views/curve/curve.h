@@ -41,6 +41,6 @@ namespace workshop {
 
 	int32_t views_curve_graph ( shell& made, const char* key, world::curve& edited );
 
-	int32_t views_curve_key ( shell& made, const char* key, world::curve& edited );
+	int32_t views_curve_key ( shell& made, const char* key, world::curve& edited, bool led = true );
 
 }

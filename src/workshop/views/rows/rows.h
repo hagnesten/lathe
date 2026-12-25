@@ -12,6 +12,7 @@
 #define ROWS_FIND_WIDTH 200.0f
 #define ROWS_BAR_WIDE 560.0f
 #define ROWS_BEND_WIDTH 320.0f
+#define ROWS_ADD_WIDTH 112.0f
 #define ROWS_AHEAD 4
 #define ROWS_NEW "new"
 

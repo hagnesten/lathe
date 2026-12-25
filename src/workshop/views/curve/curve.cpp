@@ -271,7 +271,7 @@ int32_t workshop::views_curve_graph ( shell& made, const char* key, world::curve
 
 }
 
-int32_t workshop::views_curve_key ( shell& made, const char* key, world::curve& edited ) {
+int32_t workshop::views_curve_key ( shell& made, const char* key, world::curve& edited, bool led ) {
 
 	gui::context& ui = made.ui;
 	curve_editing& state = made.bending;
@@ -288,9 +288,13 @@ int32_t workshop::views_curve_key ( shell& made, const char* key, world::curve& 
 
 	gui::align ( ui, gui::row ( ui, "curve key", made.look.space ), gui::node_align::CENTER );
 
-	int32_t lead = gui::space ( ui, "curve lead", 0.0f );
+	if ( led ) {
 
-	ui.nodes [ lead ].want_width = stock::max ( PAINT_ARROW + made.look.space_small - made.look.space, 0.0f );
+		int32_t lead = gui::space ( ui, "curve lead", 0.0f );
+
+		ui.nodes [ lead ].want_width = stock::max ( PAINT_ARROW + made.look.space_small - made.look.space, 0.0f );
+
+	}
 
 	for ( int32_t i = 0; i < 2; i++ ) {
 

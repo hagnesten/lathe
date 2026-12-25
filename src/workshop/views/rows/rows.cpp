@@ -139,7 +139,7 @@ void workshop::views_rows_header ( shell& made, const world::type_record* type, 
 		wanted = views_rows_target ( made, "table_column_add" ).text ( "column", typed ).take ( );
 
 	gui::field_hint ( ui, field, "Add a column" );
-	gui::size ( ui, field, cell, made.look.control_height );
+	gui::size ( ui, field, stock::max ( cell, ROWS_ADD_WIDTH ), made.look.control_height );
 	ui.nodes [ field ].grow = 0.0f;
 	gui::end ( ui );
 
@@ -327,7 +327,7 @@ void workshop::views_rows_bend ( shell& made, const world::type_record* type, st
 	ui.nodes [ field ].grow = 0.0f;
 
 	int32_t numbers = ui.nodes.count ( );
-	int32_t set = views_curve_key ( made, key.get ( ), edited );
+	int32_t set = views_curve_key ( made, key.get ( ), edited, false );
 
 	if ( ui.nodes.count ( ) == numbers )
 		ui.nodes [ gui::label ( ui, "Click the graph to add a key, or a key to change it", gui::tone::TEXT_DIM ) ].cut_end = true;
@@ -339,6 +339,9 @@ void workshop::views_rows_bend ( shell& made, const world::type_record* type, st
 	gui::end ( ui );
 
 	int32_t done = moved != PICKER_NONE ? moved : set;
+
+	if ( done == PICKER_DONE )
+		made.bending.selected = world::curve_sort ( edited, made.bending.selected );
 
 	sheet.bent = edited;
 	sheet.bending = done == PICKER_DRAGGING;

@@ -26,4 +26,6 @@ namespace world {
 
 	stock::text curve_words ( const curve& from );
 
+	int32_t curve_sort ( curve& made, int32_t followed );
+
 }
