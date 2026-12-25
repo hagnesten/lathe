@@ -50,7 +50,7 @@ bool films::m3u8_value ( const stock::text& line, const char* name, stock::text&
 			return false;
 
 		stock::text called = line.part ( at, equal - at );
-		bool quoted = line [ equal + 1 ] == '"';
+		bool quoted = equal + 1 < line.size ( ) && line [ equal + 1 ] == '"';
 		int32_t from = equal + ( quoted ? 2 : 1 );
 		int32_t until = line.find ( quoted ? "\"" : ",", from );
 
