@@ -467,6 +467,7 @@
 #include "tests/shared_pose_tests/shared_pose_tests.h"
 #include "tests/shared_space_tests/shared_space_tests.h"
 #include "tests/sharing_tests/sharing_tests.h"
+#include "tests/sheeting_tests/sheeting_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/shell_hierarchy_tests/shell_hierarchy_tests.h"
 #include "tests/shell_inspector_tests/shell_inspector_tests.h"
@@ -1102,6 +1103,7 @@ void tests::areas_add ( suite& into ) {
 	shared_pose_tests ( into );
 	shared_space_tests ( into );
 	sharing_tests ( into );
+	sheeting_tests ( into );
 	shell_tests ( into );
 	shell_hierarchy_tests ( into );
 	shell_inspector_tests ( into );

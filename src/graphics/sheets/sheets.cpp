@@ -81,7 +81,7 @@ const graphics::sheet_place* graphics::sheets_put ( mesh_drawer& drawer, const m
 
 		state.frame = gpu::frame_number ( drawer.on );
 		state.memory.name = "sheets";
-		state.memory.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_INDEX;
+		state.memory.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_INDEX | GPU_BUFFER_COPY_SOURCE;
 		state.placed.clear ( );
 
 	}
@@ -103,6 +103,37 @@ const graphics::sheet_place* graphics::sheets_put ( mesh_drawer& drawer, const m
 	stock::bytes_copy ( into + points, sheet.corners.data ( ), corners );
 
 	return &state.placed.push ( made );
+
+}
+
+const models::model_part* graphics::sheets_part ( const mesh_drawer& drawer, const mesh_item& item, int32_t& slot ) {
+
+	slot = item.file.empty ( ) ? -1 : meshes_file_find ( drawer, item.file );
+
+	return slot >= 0 && item.part < drawer.files [ slot ].parts.count ( ) ? &drawer.files [ slot ].parts [ item.part ] : nullptr;
+
+}
+
+bool graphics::sheets_look ( mesh_drawer& drawer, const mesh_item& item, bool casters_only, mesh_instance& made, mesh_part_look& look ) {
+
+	int32_t slot = -1;
+	const models::model_part* part = sheets_part ( drawer, item, slot );
+
+	made = meshes_instance ( item );
+
+	if ( part && meshes_part_look ( drawer, drawer.files [ slot ], *part, item, casters_only, look ) ) {
+
+		stock::bytes_copy ( made.color, look.color, 16 );
+		stock::bytes_copy ( made.surface, look.surface, 16 );
+		stock::bytes_copy ( made.glow, look.glow, 16 );
+
+	} else if ( !part ) {
+
+		look.set = meshes_item_set ( drawer, item, casters_only );
+
+	}
+
+	return look.set.value != 0;
 
 }
 
@@ -134,24 +165,10 @@ bool graphics::sheets_draw ( mesh_drawer& drawer, gpu::commands list, const mesh
 		if ( !drawn ( one ) )
 			continue;
 
-		int32_t slot = one.file.empty ( ) ? -1 : meshes_file_find ( drawer, one.file );
-		const models::model_part* part = slot >= 0 && one.part < drawer.files [ slot ].parts.count ( ) ? &drawer.files [ slot ].parts [ one.part ] : nullptr;
-		mesh_instance made = meshes_instance ( one );
+		mesh_instance made;
 		mesh_part_look look;
 
-		if ( part && meshes_part_look ( drawer, drawer.files [ slot ], *part, one, casters_only, look ) ) {
-
-			stock::bytes_copy ( made.color, look.color, 16 );
-			stock::bytes_copy ( made.surface, look.surface, 16 );
-			stock::bytes_copy ( made.glow, look.glow, 16 );
-
-		} else if ( !part ) {
-
-			look.set = meshes_item_set ( drawer, one, casters_only );
-
-		}
-
-		if ( !look.set.value )
+		if ( !sheets_look ( drawer, one, casters_only, made, look ) )
 			continue;
 
 		const sheet_place* place = sheets_put ( drawer, *one.sheet.get ( ) );

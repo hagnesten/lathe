@@ -62,6 +62,9 @@ namespace tests {
 		float grain = 0.0f;
 		float grain_size = 1.0f;
 		float playing = 0.0f;
+		stock::list < stock::shared < graphics::mesh_sheet > > waving;
+		int32_t sheets_kept = 0;
+		bool lacking = false;
 
 	};
 

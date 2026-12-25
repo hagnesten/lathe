@@ -1897,6 +1897,9 @@
     <Filter Include="src\graphics\traced\settling">
       <UniqueIdentifier>{8139C196-B2FE-22EA-0217-66FCD7C29257}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\traced\sheeting">
+      <UniqueIdentifier>{F9742516-D855-B3AE-3B88-A0B89B78E824}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\traced\sources">
       <UniqueIdentifier>{522AFFD6-6F42-2C28-D1E4-00758028A7C9}</UniqueIdentifier>
     </Filter>
@@ -6568,6 +6571,9 @@
     <Filter Include="src\tests\sharing_tests">
       <UniqueIdentifier>{5F1618D2-67AC-670C-08CE-9A467AFC5ADB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\sheeting_tests">
+      <UniqueIdentifier>{B836ADC0-1435-6CE5-99C9-7C0BD08FC930}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\shell_hierarchy_tests">
       <UniqueIdentifier>{88225B54-375D-11B2-AFF9-9AC0DE7C1817}</UniqueIdentifier>
     </Filter>
@@ -9872,6 +9878,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\traced\settling\settling.cpp">
       <Filter>src\graphics\traced\settling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\traced\sheeting\sheeting.cpp">
+      <Filter>src\graphics\traced\sheeting</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\sources\sources.cpp">
       <Filter>src\graphics\traced\sources</Filter>
@@ -14073,6 +14082,9 @@
     <ClCompile Include="src\tests\sharing_tests\sharing_tests.cpp">
       <Filter>src\tests\sharing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\sheeting_tests\sheeting_tests.cpp">
+      <Filter>src\tests\sheeting_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.cpp">
       <Filter>src\tests\shell_hierarchy_tests</Filter>
     </ClCompile>
@@ -17440,6 +17452,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\traced\settling\settling.h">
       <Filter>src\graphics\traced\settling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\traced\sheeting\sheeting.h">
+      <Filter>src\graphics\traced\sheeting</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\traced\sources\sources.h">
       <Filter>src\graphics\traced\sources</Filter>
@@ -21757,6 +21772,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\sharing_tests\sharing_tests.h">
       <Filter>src\tests\sharing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\sheeting_tests\sheeting_tests.h">
+      <Filter>src\tests\sheeting_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.h">
       <Filter>src\tests\shell_hierarchy_tests</Filter>

@@ -593,6 +593,7 @@ SOURCES = \
 	src/graphics/traced/pools/pools.cpp \
 	src/graphics/traced/relighting/relighting.cpp \
 	src/graphics/traced/settling/settling.cpp \
+	src/graphics/traced/sheeting/sheeting.cpp \
 	src/graphics/traced/sources/sources.cpp \
 	src/graphics/turning/turning.cpp \
 	src/graphics/vision/vision.cpp \
@@ -2020,6 +2021,7 @@ SOURCES = \
 	src/tests/shared_pose_tests/shared_pose_tests.cpp \
 	src/tests/shared_space_tests/shared_space_tests.cpp \
 	src/tests/sharing_tests/sharing_tests.cpp \
+	src/tests/sheeting_tests/sheeting_tests.cpp \
 	src/tests/shell_hierarchy_tests/shell_hierarchy_tests.cpp \
 	src/tests/shell_inspector_tests/shell_inspector_tests.cpp \
 	src/tests/shell_scene_tests/shell_scene_tests.cpp \
@@ -3144,6 +3146,7 @@ HEADERS = \
 	src/graphics/traced/pools/pools.h \
 	src/graphics/traced/relighting/relighting.h \
 	src/graphics/traced/settling/settling.h \
+	src/graphics/traced/sheeting/sheeting.h \
 	src/graphics/traced/sources/sources.h \
 	src/graphics/turning/turning.h \
 	src/graphics/vision/vision.h \
@@ -4596,6 +4599,7 @@ HEADERS = \
 	src/tests/shared_pose_tests/shared_pose_tests.h \
 	src/tests/shared_space_tests/shared_space_tests.h \
 	src/tests/sharing_tests/sharing_tests.h \
+	src/tests/sheeting_tests/sheeting_tests.h \
 	src/tests/shell_hierarchy_tests/shell_hierarchy_tests.h \
 	src/tests/shell_inspector_tests/shell_inspector_tests.h \
 	src/tests/shell_scene_tests/shell_scene_tests.h \

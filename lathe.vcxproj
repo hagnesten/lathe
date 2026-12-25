@@ -1712,6 +1712,9 @@
     <ClCompile Include="src\graphics\traced\settling\settling.cpp">
       <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\traced\sheeting\sheeting.cpp">
+      <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\traced\sources\sources.cpp">
       <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
     </ClCompile>
@@ -5912,6 +5915,9 @@
     <ClCompile Include="src\tests\sharing_tests\sharing_tests.cpp">
       <lathe_part>src/tests/sessions_tests/sessions_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\sheeting_tests\sheeting_tests.cpp">
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.cpp">
       <lathe_part>src/tests/sessions_tests/sessions_tests.cpp</lathe_part>
     </ClCompile>
@@ -8062,6 +8068,7 @@
     <ClInclude Include="src\graphics\traced\pools\pools.h" />
     <ClInclude Include="src\graphics\traced\relighting\relighting.h" />
     <ClInclude Include="src\graphics\traced\settling\settling.h" />
+    <ClInclude Include="src\graphics\traced\sheeting\sheeting.h" />
     <ClInclude Include="src\graphics\traced\sources\sources.h" />
     <ClInclude Include="src\graphics\turning\turning.h" />
     <ClInclude Include="src\graphics\vision\vision.h" />
@@ -9501,6 +9508,7 @@
     <ClInclude Include="src\tests\shared_pose_tests\shared_pose_tests.h" />
     <ClInclude Include="src\tests\shared_space_tests\shared_space_tests.h" />
     <ClInclude Include="src\tests\sharing_tests\sharing_tests.h" />
+    <ClInclude Include="src\tests\sheeting_tests\sheeting_tests.h" />
     <ClInclude Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.h" />
     <ClInclude Include="src\tests\shell_inspector_tests\shell_inspector_tests.h" />
     <ClInclude Include="src\tests\shell_scene_tests\shell_scene_tests.h" />

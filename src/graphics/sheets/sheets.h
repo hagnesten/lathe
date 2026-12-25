@@ -7,6 +7,7 @@
 #include "gpu/device/device.h"
 #include "graphics/instances/instances.h"
 #include "graphics/solids/solids.h"
+#include "models/model/model.h"
 
 #define SHEET_POINT_FLOATS 14
 
@@ -15,6 +16,10 @@ namespace graphics {
 	struct mesh_drawer;
 
 	struct mesh_item;
+
+	struct mesh_instance;
+
+	struct mesh_part_look;
 
 	struct mesh_sheet {
 
@@ -48,6 +53,10 @@ namespace graphics {
 	void sheets_seal ( mesh_sheet& of );
 
 	const sheet_place* sheets_put ( mesh_drawer& drawer, const mesh_sheet& sheet );
+
+	const models::model_part* sheets_part ( const mesh_drawer& drawer, const mesh_item& item, int32_t& slot );
+
+	bool sheets_look ( mesh_drawer& drawer, const mesh_item& item, bool casters_only, mesh_instance& made, mesh_part_look& look );
 
 	bool sheets_draw ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only );
 

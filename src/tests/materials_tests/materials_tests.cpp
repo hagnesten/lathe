@@ -114,6 +114,12 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	if ( one.playing != 0.0f && one.frame > 1 )
 		one.items [ one.items.count ( ) - 1 ].clip_time += one.playing;
 
+	if ( !one.waving.empty ( ) )
+		one.items [ one.items.count ( ) - 1 ].sheet = one.waving [ stock::min ( one.frame, one.waving.count ( ) ) - 1 ];
+
+	one.sheets_kept = stock::max ( paint.around.sheeting.bodies.count ( ), paint.shading.sheeting.bodies.count ( ) );
+	one.lacking = paint.shading.lacking;
+
 	view.light.origin [ 0 ] += one.frame * one.origin_step;
 	view.items = one.items;
 	view.movers = one.movers;

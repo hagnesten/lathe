@@ -501,7 +501,7 @@ Real shadows are sharp where a thing meets the ground and soften away from it, b
 
 ![Sunlight through two windows: the patches on the floor and the edge across the stand are straight, and no light leaks in along the ceiling](../media/sunlit.png)
 
-Turn on `traced` on the sun and rays find what stands between each pixel and the sun instead. Shadows then stay sharp right where a thing meets the ground, small things keep theirs, and with a `wide` they soften as the real sun's do, however wide it is. Each pixel sends one ray a frame, toward another point of the sun each time, and the frames settle into a smooth edge. Things farther than `shadow_reach` from the camera cast none. This needs a graphics card that traces rays and a quality level whose `rays` is over 0; otherwise the sun draws its shadow pictures as before. People and other models bent by bones cast them in the pose of the frame. Things that the wind moves, cloth, liquids and materials with holes cast through the shadow pictures too, and fog and see-through things always use them.
+Turn on `traced` on the sun and rays find what stands between each pixel and the sun instead. Shadows then stay sharp right where a thing meets the ground, small things keep theirs, and with a `wide` they soften as the real sun's do, however wide it is. Each pixel sends one ray a frame, toward another point of the sun each time, and the frames settle into a smooth edge. Things farther than `shadow_reach` from the camera cast none. This needs a graphics card that traces rays and a quality level whose `rays` is over 0; otherwise the sun draws its shadow pictures as before. People and other models bent by bones cast them in the pose of the frame, and so do cloth, soft bodies and poured liquid. Things that the wind moves, the liquid in a glass and materials with holes cast through the shadow pictures too, and fog and see-through things always use them.
 
 ### Sprites in 3D
 
@@ -1282,7 +1282,7 @@ It needs a graphics card that traces rays. On others, and with `rays` at 0, [roo
 
 Light goes on bouncing: what a ray meets shows the light it had in the frame before when the camera saw it there. What the camera did not see gives back one bounce and its share of the sky. The light is gathered over up to 32 frames while nothing changes, and over fewer where it does, so a lamp that is switched on brightens the corners around it over the next frames and not at once.
 
-- See-through things, sheets, soft bodies and liquids are not met by rays: they take the light but throw none.
+- Rays meet cloth, soft bodies, voxel volumes, broken pieces and poured liquid that lets no light through. They do not meet see-through things and the liquid in a glass: those take the light but throw none.
 - Very small, very bright glowing things light their surroundings unevenly. Put a light beside them instead.
 
 ### Reflections of the scene
@@ -1315,7 +1315,8 @@ On a graphics card that traces rays, a `mirror_3d` also shows what the camera do
 A rough surface sends its rays a little apart in every frame. They are gathered over up to 32 frames and smoothed over the pixels around, so a reflection on brushed metal settles in the first half second after a cut. Where the reflected thing moves, the older frames are moved toward what the newest rays find, so it leaves no trail. A picture saved by a tool draws 32 frames first and is always settled.
 
 - People and other models bent by bones or shaped by morph targets are mirrored in the pose of the frame. In a frame that poses more than two million triangles for rays, the rest are left out.
-- See-through things, sheets, soft bodies and liquids are not met by rays. They still show where the camera sees them.
+- Cloth, soft bodies, voxel volumes, broken pieces and poured liquid are mirrored in the shape of the frame, as long as no light passes through them. In a frame that shapes more than two million triangles of them for rays, the rest are left out.
+- See-through things and the liquid in a glass are not met by rays. They still show where the camera sees them.
 - A hole cut by a material lets the ray end there: it shows the sky.
 - Wind does not move what is mirrored.
 - With a [`spill_3d`](#bounced-light) on the camera, what is mirrored gets only the part of the sky's light that reaches it, and the light that the surfaces around it throw at it: a closed room is as dark in a mirror as around it. Surfaces the camera does not see throw light by the color and glow of their material alone: the light of the sun, of the sky and of one bounce more, but not of lamps.

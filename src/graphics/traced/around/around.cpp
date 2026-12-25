@@ -7,6 +7,7 @@
 bool graphics::around_begin ( around_state& state, gpu::device on ) {
 
 	pools_begin ( state.pool, on );
+	sheeting_begin ( state.sheeting, on );
 
 	return bending_begin ( state.bending, on );
 
@@ -16,6 +17,7 @@ void graphics::around_end ( around_state& state ) {
 
 	gpu::ray_scene_destroy ( state.pool.on, state.scene );
 	bending_end ( state.bending, state.pool );
+	sheeting_end ( state.sheeting, state.pool );
 	pools_end ( state.pool );
 	state = around_state ( );
 
@@ -30,6 +32,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 
 	pools_turn ( state.pool );
 	bending_turn ( state.bending, state.pool );
+	sheeting_turn ( state.sheeting, state.pool );
 	found.draws.clear ( );
 	found.cut = solid_cut ( );
 	found.cut.sees = sees;
@@ -39,6 +42,10 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 	state.looks.clear ( );
 	state.lacking = false;
 
+	for ( int32_t i = 0; i < count; i++ )
+		if ( items [ i ].sheet.get ( ) )
+			sheeting_keep ( state.sheeting, state.pool, items [ i ].sheet.get ( )->key );
+
 	for ( int32_t i = 0; i < count; i++ ) {
 
 		const mesh_item& one = items [ i ];
@@ -47,8 +54,17 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 		if ( state.casting && !around_casts ( drawer, state, one ) )
 			continue;
 
-		if ( one.sheet.get ( ) || one.round || one.liquid )
+		if ( one.round || one.liquid )
 			continue;
+
+		if ( one.sheet.get ( ) ) {
+
+			if ( !around_sheet ( drawer, state, list, one, eye, reach ) )
+				return false;
+
+			continue;
+
+		}
 
 		if ( !one.file.empty ( ) ) {
 
@@ -154,6 +170,8 @@ bool graphics::around_bent ( mesh_drawer& drawer, around_state& state, gpu::comm
 		made.slot = slot;
 		made.paint = materials_paint ( drawer, item.material );
 		made.look = look.set;
+		made.painted = look.painted;
+		made.lamps = look.lamps;
 		made.first_index = picks [ 0 ].first_index;
 		made.index_count = picks [ 0 ].index_count;
 		made.made = meshes_instance ( item );
@@ -194,7 +212,36 @@ bool graphics::around_shaped ( mesh_drawer& drawer, around_state& state, gpu::co
 
 }
 
-void graphics::around_throws ( const mesh_drawer& drawer, stock::name material, around_row& row ) {
+bool graphics::around_sheet ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, const float* eye, float reach ) {
+
+	const mesh_sheet& sheet = *item.sheet.get ( );
+	repeat_draw made;
+	mesh_part_look look;
+	pool_find shape;
+
+	if ( sheet.corners.empty ( ) || meshes_carded ( drawer, item, false ) || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE || !around_near ( sheet.low, sheet.high, item.model, eye, reach ) || !sheets_look ( drawer, item, false, made.made, look ) )
+		return true;
+
+	const sheet_place* place = sheets_put ( drawer, sheet );
+
+	if ( !place )
+		return false;
+
+	made.paint = materials_paint ( drawer, item.material );
+	made.look = look.set;
+	made.painted = look.painted || !item.picture.empty ( );
+	made.lamps = look.lamps;
+
+	if ( sheeting_take ( state.sheeting, state.pool, list, sheet, *place, item.sheet_first, item.sheet_count > 0 ? item.sheet_count : sheet.corners.count ( ), shape ) )
+		around_put ( drawer, state, item.material, made, shape );
+	else
+		state.lacking = state.lacking || state.casting;
+
+	return true;
+
+}
+
+void graphics::around_throws ( const mesh_drawer& drawer, stock::name material, const repeat_draw& of, around_row& row ) {
 
 	const material_slot* slot = materials_find ( drawer, material );
 	material_values worn;
@@ -202,8 +249,8 @@ void graphics::around_throws ( const mesh_drawer& drawer, stock::name material, 
 	if ( slot )
 		materials_values ( slot->look, worn );
 
-	bool painted = slot && ( !slot->look.pictures [ 0 ].empty ( ) || !slot->look.code.empty ( ) );
-	bool lamps = slot && !slot->look.pictures [ 3 ].empty ( );
+	bool painted = slot ? !slot->look.pictures [ 0 ].empty ( ) || !slot->look.code.empty ( ) : of.painted;
+	bool lamps = slot ? !slot->look.pictures [ 3 ].empty ( ) : of.lamps;
 
 	for ( int32_t c = 0; c < 3; c++ ) {
 
@@ -234,7 +281,7 @@ void graphics::around_put ( mesh_drawer& drawer, around_state& state, stock::nam
 	row.first_index = shape.first_index;
 	row.look = static_cast < uint32_t > ( look );
 	row.moved = shape.moved ? 1u : 0u;
-	around_throws ( drawer, material, row );
+	around_throws ( drawer, material, of, row );
 	state.items.push ( item );
 	state.rows.push ( row );
 
@@ -246,8 +293,11 @@ bool graphics::around_casts ( mesh_drawer& drawer, around_state& state, const me
 		return false;
 
 	const material_slot* look = materials_find ( drawer, item.material );
-	bool lacks = item.sheet.get ( ) || item.round || item.liquid || ( look && ( look->look.cutout > 0.0f || look->sway > 0.0f || look->flutter > 0.0f ) );
+	bool lacks = item.round || item.liquid || ( look && ( look->look.cutout > 0.0f || look->sway > 0.0f || look->flutter > 0.0f ) );
 	int32_t slot = -1;
+	const models::model_part* cut = item.sheet.get ( ) && !look ? sheets_part ( drawer, item, slot ) : nullptr;
+
+	lacks = lacks || ( cut && cut->cutout > 0.0f );
 
 	if ( !lacks && meshes_file_here ( drawer, item, true, MESH_BLEND_OPAQUE, slot ) ) {
 
@@ -286,6 +336,7 @@ void graphics::around_solid ( mesh_drawer& drawer, const mesh_item& item, repeat
 	out.first_index = range.first_index;
 	out.index_count = range.index_count;
 	out.made = meshes_instance ( item );
+	out.painted = !item.picture.empty ( );
 
 }
 

@@ -9,6 +9,7 @@
 #include "graphics/repeats/repeats.h"
 #include "graphics/traced/bending/bending.h"
 #include "graphics/traced/pools/pools.h"
+#include "graphics/traced/sheeting/sheeting.h"
 
 #define AROUND_ROW_BYTES 224
 #define AROUND_LOOKS_MOST 254
@@ -48,6 +49,7 @@ namespace graphics {
 
 		pool_state pool;
 		bending_state bending;
+		sheeting_state sheeting;
 		gpu::ray_scene scene;
 		int32_t room = 0;
 		bool casting = false;
@@ -79,7 +81,9 @@ namespace graphics {
 
 	void around_put ( mesh_drawer& drawer, around_state& state, stock::name material, const repeat_draw& of, const pool_find& shape );
 
-	void around_throws ( const mesh_drawer& drawer, stock::name material, around_row& row );
+	bool around_sheet ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, const float* eye, float reach );
+
+	void around_throws ( const mesh_drawer& drawer, stock::name material, const repeat_draw& of, around_row& row );
 
 	int32_t around_look_of ( around_state& state, const repeat_draw& of );
 
