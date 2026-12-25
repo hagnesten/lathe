@@ -312,6 +312,7 @@
 #include "tests/mtlx_tests/mtlx_tests.h"
 #include "tests/muscles_tests/muscles_tests.h"
 #include "tests/names_tests/names_tests.h"
+#include "tests/narrating_tests/narrating_tests.h"
 #include "tests/navigating_tests/navigating_tests.h"
 #include "tests/navigation_tests/navigation_tests.h"
 #include "tests/needs_tests/needs_tests.h"
@@ -935,6 +936,7 @@ void tests::areas_add ( suite& into ) {
 	mtlx_tests ( into );
 	muscles_tests ( into );
 	names_tests ( into );
+	narrating_tests ( into );
 	navigating_tests ( into );
 	navigation_tests ( into );
 	needs_tests ( into );

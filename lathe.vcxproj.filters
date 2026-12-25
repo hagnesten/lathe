@@ -1900,6 +1900,9 @@
     <Filter Include="src\gui\game\focus">
       <UniqueIdentifier>{1615DE9A-7407-4070-9B80-F7A571C682E1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\game\narrating">
+      <UniqueIdentifier>{3FDB9FF4-24AD-7E77-DD27-187C9C2FFBA6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\game\sheet">
       <UniqueIdentifier>{B9C42406-2448-20BB-12B0-5B43F22F3337}</UniqueIdentifier>
     </Filter>
@@ -6004,6 +6007,9 @@
     <Filter Include="src\tests\names_tests">
       <UniqueIdentifier>{A82BD25B-A200-B8EE-4A11-77375D6F0DC1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\narrating_tests">
+      <UniqueIdentifier>{39505162-6515-FE46-8C7F-2D2F84B04FF9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\navigating_tests">
       <UniqueIdentifier>{52F52C89-1323-AA0F-6C38-994DEB9062D0}</UniqueIdentifier>
     </Filter>
@@ -9735,6 +9741,9 @@
     <ClCompile Include="src\gui\game\focus\focus.cpp">
       <Filter>src\gui\game\focus</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\game\narrating\narrating.cpp">
+      <Filter>src\gui\game\narrating</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\game\sheet\sheet.cpp">
       <Filter>src\gui\game\sheet</Filter>
     </ClCompile>
@@ -13376,6 +13385,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\names_tests\names_tests.cpp">
       <Filter>src\tests\names_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\narrating_tests\narrating_tests.cpp">
+      <Filter>src\tests\narrating_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\navigating_tests\navigating_tests.cpp">
       <Filter>src\tests\navigating_tests</Filter>
@@ -17171,6 +17183,9 @@
     <ClInclude Include="src\gui\game\focus\focus.h">
       <Filter>src\gui\game\focus</Filter>
     </ClInclude>
+    <ClInclude Include="src\gui\game\narrating\narrating.h">
+      <Filter>src\gui\game\narrating</Filter>
+    </ClInclude>
     <ClInclude Include="src\gui\game\sheet\sheet.h">
       <Filter>src\gui\game\sheet</Filter>
     </ClInclude>
@@ -20929,6 +20944,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\names_tests\names_tests.h">
       <Filter>src\tests\names_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\narrating_tests\narrating_tests.h">
+      <Filter>src\tests\narrating_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\navigating_tests\navigating_tests.h">
       <Filter>src\tests\navigating_tests</Filter>

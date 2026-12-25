@@ -1712,6 +1712,9 @@
     <ClCompile Include="src\gui\game\focus\focus.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\gui\game\narrating\narrating.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\gui\game\sheet\sheet.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
@@ -5354,6 +5357,9 @@
     <ClCompile Include="src\tests\names_tests\names_tests.cpp">
       <lathe_part>src/tests/models_tests/models_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\narrating_tests\narrating_tests.cpp">
+      <lathe_part>src/tests/models_tests/models_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\navigating_tests\navigating_tests.cpp">
       <lathe_part>src/tests/models_tests/models_tests.cpp</lathe_part>
     </ClCompile>
@@ -7930,6 +7936,7 @@
     <ClInclude Include="src\gui\audit\audit.h" />
     <ClInclude Include="src\gui\game\controls\controls.h" />
     <ClInclude Include="src\gui\game\focus\focus.h" />
+    <ClInclude Include="src\gui\game\narrating\narrating.h" />
     <ClInclude Include="src\gui\game\sheet\sheet.h" />
     <ClInclude Include="src\gui\game\stage\stage.h" />
     <ClInclude Include="src\gui\game\subtitles\subtitles.h" />
@@ -9183,6 +9190,7 @@
     <ClInclude Include="src\tests\mtlx_tests\mtlx_tests.h" />
     <ClInclude Include="src\tests\muscles_tests\muscles_tests.h" />
     <ClInclude Include="src\tests\names_tests\names_tests.h" />
+    <ClInclude Include="src\tests\narrating_tests\narrating_tests.h" />
     <ClInclude Include="src\tests\navigating_tests\navigating_tests.h" />
     <ClInclude Include="src\tests\navigation_tests\navigation_tests.h" />
     <ClInclude Include="src\tests\needs_tests\needs_tests.h" />

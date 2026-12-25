@@ -593,6 +593,7 @@ SOURCES = \
 	src/gui/audit/audit.cpp \
 	src/gui/game/controls/controls.cpp \
 	src/gui/game/focus/focus.cpp \
+	src/gui/game/narrating/narrating.cpp \
 	src/gui/game/sheet/sheet.cpp \
 	src/gui/game/stage/stage.cpp \
 	src/gui/game/subtitles/subtitles.cpp \
@@ -1835,6 +1836,7 @@ SOURCES = \
 	src/tests/mtlx_tests/mtlx_tests.cpp \
 	src/tests/muscles_tests/muscles_tests.cpp \
 	src/tests/names_tests/names_tests.cpp \
+	src/tests/narrating_tests/narrating_tests.cpp \
 	src/tests/navigating_tests/navigating_tests.cpp \
 	src/tests/navigation_tests/navigation_tests.cpp \
 	src/tests/needs_tests/needs_tests.cpp \
@@ -3101,6 +3103,7 @@ HEADERS = \
 	src/gui/audit/audit.h \
 	src/gui/game/controls/controls.h \
 	src/gui/game/focus/focus.h \
+	src/gui/game/narrating/narrating.h \
 	src/gui/game/sheet/sheet.h \
 	src/gui/game/stage/stage.h \
 	src/gui/game/subtitles/subtitles.h \
@@ -4368,6 +4371,7 @@ HEADERS = \
 	src/tests/mtlx_tests/mtlx_tests.h \
 	src/tests/muscles_tests/muscles_tests.h \
 	src/tests/names_tests/names_tests.h \
+	src/tests/narrating_tests/narrating_tests.h \
 	src/tests/navigating_tests/navigating_tests.h \
 	src/tests/navigation_tests/navigation_tests.h \
 	src/tests/needs_tests/needs_tests.h \
