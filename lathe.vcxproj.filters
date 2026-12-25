@@ -1366,6 +1366,9 @@
     <Filter Include="src\fonts\builtin\pixel">
       <UniqueIdentifier>{3D1974BC-44C5-D5E7-0EC0-FC688C44737B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fonts\builtin\strokes">
+      <UniqueIdentifier>{73C43AB5-8E1A-C7F3-CF84-CBF7F1DC2B66}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fonts\file">
       <UniqueIdentifier>{8A5A983A-C355-67EE-F389-F33B052CE025}</UniqueIdentifier>
     </Filter>
@@ -2230,6 +2233,9 @@
     <Filter Include="src\image\pict_shapes">
       <UniqueIdentifier>{C7184F0E-FFAC-771B-6220-BC8828B3F8EC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\pict_words">
+      <UniqueIdentifier>{31168A0B-6E61-FB33-3568-66330506037E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\picture">
       <UniqueIdentifier>{F5ED1B1A-130D-D145-2E15-82933300D90D}</UniqueIdentifier>
     </Filter>
@@ -2247,6 +2253,9 @@
     </Filter>
     <Filter Include="src\image\psd\reading">
       <UniqueIdentifier>{BEED3B27-DDA8-3313-4424-13A49B78DAE6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\quick_codes">
+      <UniqueIdentifier>{1757CE79-8EEE-6DB0-1E1F-70DFB87E4637}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\resize">
       <UniqueIdentifier>{683EE03C-10C3-ACC7-4698-C8232F7DA166}</UniqueIdentifier>
@@ -6205,6 +6214,9 @@
     <Filter Include="src\tests\picking_tests">
       <UniqueIdentifier>{12641FCC-644B-328F-EDE9-D69BE48CF4E7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\pict_words_tests">
+      <UniqueIdentifier>{6F45648F-8B31-F346-B37C-9C909907DB59}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\picture_kinds_tests">
       <UniqueIdentifier>{AA84AEFC-A9FF-7633-E4C4-6F6C64A01ED7}</UniqueIdentifier>
     </Filter>
@@ -6312,6 +6324,9 @@
     </Filter>
     <Filter Include="src\tests\querying_tests">
       <UniqueIdentifier>{26873FD5-1B93-E54A-504E-BD7D39633A33}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\quick_codes_tests">
+      <UniqueIdentifier>{53E04EF3-FF05-A6F6-8F2E-0DAF5E84DEFF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\ragdoll_tests">
       <UniqueIdentifier>{43C31AA0-ED0D-C887-6F7D-F482B930960B}</UniqueIdentifier>
@@ -9342,6 +9357,9 @@
     <ClCompile Include="src\fonts\builtin\pixel\pixel.cpp">
       <Filter>src\fonts\builtin\pixel</Filter>
     </ClCompile>
+    <ClCompile Include="src\fonts\builtin\strokes\strokes.cpp">
+      <Filter>src\fonts\builtin\strokes</Filter>
+    </ClCompile>
     <ClCompile Include="src\fonts\file\cff\cff.cpp">
       <Filter>src\fonts\file\cff</Filter>
     </ClCompile>
@@ -10116,6 +10134,9 @@
     <ClCompile Include="src\image\pict_shapes\pict_shapes.cpp">
       <Filter>src\image\pict_shapes</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\pict_words\pict_words.cpp">
+      <Filter>src\image\pict_words</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\picture\picture.cpp">
       <Filter>src\image\picture</Filter>
     </ClCompile>
@@ -10130,6 +10151,9 @@
     </ClCompile>
     <ClCompile Include="src\image\psd\reading\reading.cpp">
       <Filter>src\image\psd\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\quick_codes\quick_codes.cpp">
+      <Filter>src\image\quick_codes</Filter>
     </ClCompile>
     <ClCompile Include="src\image\resize\resize.cpp">
       <Filter>src\image\resize</Filter>
@@ -13659,6 +13683,9 @@
     <ClCompile Include="src\tests\picking_tests\picking_tests.cpp">
       <Filter>src\tests\picking_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\pict_words_tests\pict_words_tests.cpp">
+      <Filter>src\tests\pict_words_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\picture_kinds_tests\picture_kinds_tests.cpp">
       <Filter>src\tests\picture_kinds_tests</Filter>
     </ClCompile>
@@ -13766,6 +13793,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\querying_tests\querying_tests.cpp">
       <Filter>src\tests\querying_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\quick_codes_tests\quick_codes_tests.cpp">
+      <Filter>src\tests\quick_codes_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\ragdoll_tests\ragdoll_tests.cpp">
       <Filter>src\tests\ragdoll_tests</Filter>
@@ -16844,6 +16874,9 @@
     <ClInclude Include="src\fonts\builtin\pixel\pixel.h">
       <Filter>src\fonts\builtin\pixel</Filter>
     </ClInclude>
+    <ClInclude Include="src\fonts\builtin\strokes\strokes.h">
+      <Filter>src\fonts\builtin\strokes</Filter>
+    </ClInclude>
     <ClInclude Include="src\fonts\file\cff\cff.h">
       <Filter>src\fonts\file\cff</Filter>
     </ClInclude>
@@ -17639,6 +17672,9 @@
     <ClInclude Include="src\image\pict_shapes\pict_shapes.h">
       <Filter>src\image\pict_shapes</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\pict_words\pict_words.h">
+      <Filter>src\image\pict_words</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\picture\picture.h">
       <Filter>src\image\picture</Filter>
     </ClInclude>
@@ -17653,6 +17689,9 @@
     </ClInclude>
     <ClInclude Include="src\image\psd\reading\reading.h">
       <Filter>src\image\psd\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\quick_codes\quick_codes.h">
+      <Filter>src\image\quick_codes</Filter>
     </ClInclude>
     <ClInclude Include="src\image\resize\resize.h">
       <Filter>src\image\resize</Filter>
@@ -21293,6 +21332,9 @@
     <ClInclude Include="src\tests\picking_tests\picking_tests.h">
       <Filter>src\tests\picking_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\pict_words_tests\pict_words_tests.h">
+      <Filter>src\tests\pict_words_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\picture_kinds_tests\picture_kinds_tests.h">
       <Filter>src\tests\picture_kinds_tests</Filter>
     </ClInclude>
@@ -21400,6 +21442,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\querying_tests\querying_tests.h">
       <Filter>src\tests\querying_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\quick_codes_tests\quick_codes_tests.h">
+      <Filter>src\tests\quick_codes_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\ragdoll_tests\ragdoll_tests.h">
       <Filter>src\tests\ragdoll_tests</Filter>

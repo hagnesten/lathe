@@ -357,6 +357,7 @@
 #include "tests/phrases_tests/phrases_tests.h"
 #include "tests/physics_tests/physics_tests.h"
 #include "tests/picking_tests/picking_tests.h"
+#include "tests/pict_words_tests/pict_words_tests.h"
 #include "tests/picture_tests/picture_tests.h"
 #include "tests/picture_kinds_tests/picture_kinds_tests.h"
 #include "tests/picture_tables_tests/picture_tables_tests.h"
@@ -393,6 +394,7 @@
 #include "tests/quality_tests/quality_tests.h"
 #include "tests/quarter_tests/quarter_tests.h"
 #include "tests/querying_tests/querying_tests.h"
+#include "tests/quick_codes_tests/quick_codes_tests.h"
 #include "tests/ragdoll_tests/ragdoll_tests.h"
 #include "tests/random_program_tests/random_program_tests.h"
 #include "tests/raster_tests/raster_tests.h"
@@ -986,6 +988,7 @@ void tests::areas_add ( suite& into ) {
 	phrases_tests ( into );
 	physics_tests ( into );
 	picking_tests ( into );
+	pict_words_tests ( into );
 	picture_tests ( into );
 	picture_kinds_tests ( into );
 	picture_tables_tests ( into );
@@ -1022,6 +1025,7 @@ void tests::areas_add ( suite& into ) {
 	quality_tests ( into );
 	quarter_tests ( into );
 	querying_tests ( into );
+	quick_codes_tests ( into );
 	ragdoll_tests ( into );
 	random_program_tests ( into );
 	raster_tests ( into );

@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "image/picture/picture.h"
 #include "image/pict_shapes/pict_shapes.h"
+#include "image/pict_words/pict_words.h"
 
 #define PICT_LEAD 512
 #define PICT_HEAD 14
@@ -35,9 +36,11 @@ namespace image {
 		bool broken = false;
 		bool looking = false;
 		bool found = false;
+		bool coded = false;
 		int64_t drawn = 0;
 		pict_box frame;
 		pict_pen pen;
+		pict_type type;
 		pict_shape line;
 		pict_shape last;
 		picture work;
@@ -99,6 +102,10 @@ namespace image {
 	void pict_put ( pict_file& file, const pict_pixels& pixels, int32_t y );
 
 	bool pict_state ( pict_file& file, int32_t code );
+
+	bool pict_type_state ( pict_file& file, int32_t code );
+
+	status pict_words_draw ( pict_file& file, int32_t code );
 
 	bool pict_pattern_read ( pict_file& file, pict_pattern& out );
 

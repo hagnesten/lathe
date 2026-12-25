@@ -284,8 +284,9 @@ void tests::pict_reads_the_pictures_inside ( check& report ) {
 	report.expect ( image::pict_read ( file.data ( ), file.count ( ), made ) == image::status::OK && image_files_pixel ( made, 0, 0, 255, 255, 255, 255 ) && image_files_pixel ( made, 1, 0, 0, 0, 0, 255 ), "the first version, black on white" );
 
 	pict_put_head ( file, 4, 4 );
+	file.cut ( file.count ( ) - 10 );
 	image::put_be16 ( file, 0xFF );
-	report.expect ( image::pict_read ( file.data ( ), file.count ( ), made ) == image::status::UNSUPPORTED && made.empty ( ), "a drawing without a picture is refused" );
+	report.expect ( image::pict_read ( file.data ( ), file.count ( ), made ) == image::status::UNSUPPORTED && made.empty ( ), "a drawing with nothing in it is refused" );
 
 }
 
@@ -380,10 +381,64 @@ void tests::pict_draws_shapes ( check& report ) {
 
 }
 
+void tests::quick_put_head ( stock::list < uint8_t >& into, const char* name, int32_t width, int32_t height, int32_t depth, const stock::list < uint32_t >& colors ) {
+
+	bool own = !colors.empty ( );
+
+	image::put_be32 ( into, static_cast < uint32_t > ( PICT_CODED_LINE + ( own ? 8 + colors.count ( ) * 8 : 0 ) ) );
+	image::put_bytes ( into, name, 4 );
+	image::put_zeros ( into, 24 );
+	image::put_be16 ( into, static_cast < uint32_t > ( width ) );
+	image::put_be16 ( into, static_cast < uint32_t > ( height ) );
+	image::put_zeros ( into, 46 );
+	image::put_be16 ( into, static_cast < uint32_t > ( depth ) );
+	image::put_be16 ( into, own ? 0 : 0xFFFF );
+
+	if ( !own )
+		return;
+
+	image::put_zeros ( into, 6 );
+	image::put_be16 ( into, static_cast < uint32_t > ( colors.count ( ) - 1 ) );
+
+	for ( int32_t i = 0; i < colors.count ( ); i++ ) {
+
+		image::put_be16 ( into, static_cast < uint32_t > ( i ) );
+
+		for ( int32_t k = 0; k < 3; k++ )
+			image::put_be16 ( into, ( colors [ i ] >> ( 16 - k * 8 ) & 255 ) * 257 );
+
+	}
+
+}
+
+void tests::pict_put_coded ( stock::list < uint8_t >& into, int32_t width, int32_t height, uint32_t scale, const stock::list < uint8_t >& head, const stock::list < uint8_t >& coded ) {
+
+	image::put_be16 ( into, PICT_CODED );
+	image::put_be32 ( into, static_cast < uint32_t > ( PICT_CODED_HEAD + head.count ( ) + coded.count ( ) ) );
+	image::put_be16 ( into, 0 );
+	image::put_be32 ( into, scale );
+	image::put_zeros ( into, 12 );
+	image::put_be32 ( into, scale );
+	image::put_zeros ( into, 4 );
+	image::put_be32 ( into, 20 << 16 );
+	image::put_be32 ( into, 10 << 16 );
+	image::put_be32 ( into, 0x40000000 );
+	image::put_zeros ( into, 14 );
+	pict_put_box ( into, 0, 0, height, width );
+	image::put_zeros ( into, 8 );
+	into.add ( head.data ( ), head.count ( ) );
+	into.add ( coded.data ( ), coded.count ( ) );
+
+	if ( ( into.count ( ) - PICT_LEAD ) % 2 != 0 )
+		image::put8 ( into, 0 );
+
+}
+
 void tests::pict_reads_coded_pictures ( check& report ) {
 
 	stock::list < uint8_t > file;
 	stock::list < uint8_t > coded;
+	stock::list < uint8_t > head;
 	image::picture source;
 	image::picture made;
 
@@ -393,28 +448,9 @@ void tests::pict_reads_coded_pictures ( check& report ) {
 		source.pixels [ i ] = static_cast < uint8_t > ( i * 3 );
 
 	image::png_write ( source, coded );
+	quick_put_head ( head, "png ", 6, 4, 24, stock::list < uint32_t > ( ) );
 	pict_put_head ( file, 3, 2 );
-	image::put_be16 ( file, PICT_CODED );
-	image::put_be32 ( file, static_cast < uint32_t > ( PICT_CODED_HEAD + PICT_CODED_LINE + coded.count ( ) ) );
-	image::put_be16 ( file, 0 );
-	image::put_be32 ( file, 0x8000 );
-	image::put_zeros ( file, 12 );
-	image::put_be32 ( file, 0x8000 );
-	image::put_zeros ( file, 4 );
-	image::put_be32 ( file, 20 << 16 );
-	image::put_be32 ( file, 10 << 16 );
-	image::put_be32 ( file, 0x40000000 );
-	image::put_zeros ( file, 14 );
-	pict_put_box ( file, 0, 0, 4, 6 );
-	image::put_zeros ( file, 8 );
-	image::put_be32 ( file, PICT_CODED_LINE );
-	image::put_bytes ( file, "png ", 4 );
-	image::put_zeros ( file, 78 );
-	file.add ( coded.data ( ), coded.count ( ) );
-
-	if ( ( file.count ( ) - PICT_LEAD ) % 2 != 0 )
-		image::put8 ( file, 0 );
-
+	pict_put_coded ( file, 6, 4, 0x8000, head, coded );
 	image::put_be16 ( file, 0xFF );
 
 	bool same = image::pict_read ( file.data ( ), file.count ( ), made ) == image::status::OK && made.width == 6 && made.height == 4;

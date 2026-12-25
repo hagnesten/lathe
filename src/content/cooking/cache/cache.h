@@ -8,7 +8,7 @@
 #define CACHE_FOLDER ".lathe/cache"
 #define CACHE_ENDING ".cooked"
 #define CACHE_IGNORE "*\n"
-#define CACHE_COOKS 1
+#define CACHE_COOKS 2
 #define CACHE_HEAD 8
 #define CACHE_BYTES_MOST 0x100000000ll
 

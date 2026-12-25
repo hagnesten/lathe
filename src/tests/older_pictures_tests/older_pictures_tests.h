@@ -30,6 +30,10 @@ namespace tests {
 
 	void pict_put_drawing ( stock::list < uint8_t >& into );
 
+	void quick_put_head ( stock::list < uint8_t >& into, const char* name, int32_t width, int32_t height, int32_t depth, const stock::list < uint32_t >& colors );
+
+	void pict_put_coded ( stock::list < uint8_t >& into, int32_t width, int32_t height, uint32_t scale, const stock::list < uint8_t >& head, const stock::list < uint8_t >& coded );
+
 	bool pict_shows ( const image::picture& made, int32_t from, const char* rows );
 
 	void pict_reads_the_pictures_inside ( check& report );

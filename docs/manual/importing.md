@@ -236,7 +236,13 @@ These are read anywhere a picture is.
 | TIFF (`.tif`, `.tiff`) | 1 to 32 bits a sample, and 16, 24, 32 and 64-bit floats; gray, RGB, palette, CMYK and YCbCr, with alpha; strips or tiles, channels together or apart; LZW, Deflate, PackBits, JPEG and fax packing (modified Huffman, Group 3 and Group 4); either byte order, and BigTIFF. The first page is used |
 | IFF (`.iff`, `.ilbm`, `.lbm`) | Amiga and Deluxe Paint pictures of 1 to 8, 24 and 32 planes, half-bright and hold-and-modify, with a mask or a clear color |
 | PCX (`.pcx`) | 1 to 8 bits with a palette, and 24 and 32-bit color |
-| PICT (`.pict`, `.pct`, `.pic`) | The pictures inside the drawing, in 1 to 8, 16 and 32 bits or packed by QuickTime as JPEG or PNG, and its lines, boxes, ovals, arcs, polygons and regions with their patterns, colors and clip. A drawing without a picture opens at one pixel a point. Text is not drawn |
+| PICT (`.pict`, `.pct`, `.pic`) | The pictures inside the drawing, in 1 to 8, 16 and 32 bits or packed by QuickTime, its words, and its lines, boxes, ovals, arcs, polygons and regions with their patterns, colors and clip. A drawing without a picture opens at one pixel a point |
+
+QuickTime packed pictures into PICT files in many ways. Read are JPEG, PNG, plain pixels (`raw `), Animation (`rle `, but not in one bit), Photoshop's planes (`8BPS`), Video (`rpza`), Graphics (`smc `) and Cinepak (`cvid`); a picture packed in another way, or with a matte or mask, is left out. The words such a file holds for programs without QuickTime are not drawn over the picture.
+
+A PICT file names its fonts and does not hold them, so words are drawn with a plain line font of Lathe's own, which looks the same on every PC. Their place, size, color, style and stretch are those of the file, and Monaco and Courier keep all letters equally wide, but lines come out somewhat longer or shorter than in the Mac's fonts. The Mac's Western letters are drawn; Japanese, Chinese and other scripts are left as boxes.
+
+![A page of words from a PICT file in the Game view, in many sizes and styles, with accents and signs](../media/pict-words.png)
 
 Four-ink pictures, JPEG and TIFF, take their colors from the ICC profile in the file, for paper that looks white on screen. Without a profile the inks are mixed plainly, so the colors are close but not exact. Profiles of RGB pictures are not used: their numbers are taken as sRGB.
 

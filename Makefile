@@ -433,6 +433,7 @@ SOURCES = \
 	src/films/vp9/turning/turning.cpp \
 	src/fonts/builtin/icons/icons.cpp \
 	src/fonts/builtin/pixel/pixel.cpp \
+	src/fonts/builtin/strokes/strokes.cpp \
 	src/fonts/file/cff/cff.cpp \
 	src/fonts/file/cmap/cmap.cpp \
 	src/fonts/file/face/face.cpp \
@@ -691,11 +692,13 @@ SOURCES = \
 	src/image/pcx/pcx.cpp \
 	src/image/pict/pict.cpp \
 	src/image/pict_shapes/pict_shapes.cpp \
+	src/image/pict_words/pict_words.cpp \
 	src/image/picture/picture.cpp \
 	src/image/png/png.cpp \
 	src/image/pressed/pressed.cpp \
 	src/image/psd/pixels/pixels.cpp \
 	src/image/psd/reading/reading.cpp \
+	src/image/quick_codes/quick_codes.cpp \
 	src/image/resize/resize.cpp \
 	src/image/runs/runs.cpp \
 	src/image/silhouette/silhouette.cpp \
@@ -1899,6 +1902,7 @@ SOURCES = \
 	src/tests/phrases_tests/phrases_tests.cpp \
 	src/tests/physics_tests/physics_tests.cpp \
 	src/tests/picking_tests/picking_tests.cpp \
+	src/tests/pict_words_tests/pict_words_tests.cpp \
 	src/tests/picture_kinds_tests/picture_kinds_tests.cpp \
 	src/tests/picture_tables_tests/picture_tables_tests.cpp \
 	src/tests/picture_tests/picture_tests.cpp \
@@ -1935,6 +1939,7 @@ SOURCES = \
 	src/tests/quality_tests/quality_tests.cpp \
 	src/tests/quarter_tests/quarter_tests.cpp \
 	src/tests/querying_tests/querying_tests.cpp \
+	src/tests/quick_codes_tests/quick_codes_tests.cpp \
 	src/tests/ragdoll_tests/ragdoll_tests.cpp \
 	src/tests/random_program_tests/random_program_tests.cpp \
 	src/tests/raster_tests/raster_tests.cpp \
@@ -2962,6 +2967,7 @@ HEADERS = \
 	src/films/vp9/turning/turning.h \
 	src/fonts/builtin/icons/icons.h \
 	src/fonts/builtin/pixel/pixel.h \
+	src/fonts/builtin/strokes/strokes.h \
 	src/fonts/file/cff/cff.h \
 	src/fonts/file/cmap/cmap.h \
 	src/fonts/file/face/face.h \
@@ -3227,11 +3233,13 @@ HEADERS = \
 	src/image/pcx/pcx.h \
 	src/image/pict/pict.h \
 	src/image/pict_shapes/pict_shapes.h \
+	src/image/pict_words/pict_words.h \
 	src/image/picture/picture.h \
 	src/image/png/png.h \
 	src/image/pressed/pressed.h \
 	src/image/psd/pixels/pixels.h \
 	src/image/psd/reading/reading.h \
+	src/image/quick_codes/quick_codes.h \
 	src/image/resize/resize.h \
 	src/image/runs/runs.h \
 	src/image/silhouette/silhouette.h \
@@ -4458,6 +4466,7 @@ HEADERS = \
 	src/tests/phrases_tests/phrases_tests.h \
 	src/tests/physics_tests/physics_tests.h \
 	src/tests/picking_tests/picking_tests.h \
+	src/tests/pict_words_tests/pict_words_tests.h \
 	src/tests/picture_kinds_tests/picture_kinds_tests.h \
 	src/tests/picture_tables_tests/picture_tables_tests.h \
 	src/tests/picture_tests/picture_tests.h \
@@ -4494,6 +4503,7 @@ HEADERS = \
 	src/tests/quality_tests/quality_tests.h \
 	src/tests/quarter_tests/quarter_tests.h \
 	src/tests/querying_tests/querying_tests.h \
+	src/tests/quick_codes_tests/quick_codes_tests.h \
 	src/tests/ragdoll_tests/ragdoll_tests.h \
 	src/tests/random_program_tests/random_program_tests.h \
 	src/tests/raster_tests/raster_tests.h \

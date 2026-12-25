@@ -2,6 +2,7 @@
 #include "image/convert/convert.h"
 #include "image/jpeg/jpeg.h"
 #include "image/png/png.h"
+#include "image/quick_codes/quick_codes.h"
 #include "image/runs/runs.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
@@ -438,7 +439,9 @@ image::status image::pict_run ( pict_file& file ) {
 			fine = pict_coded ( file );
 		else if ( pict_shape_is ( code ) )
 			fine = pict_shape_draw ( file, code );
-		else if ( !pict_state ( file, code ) && !pict_skip ( file, code ) )
+		else if ( code >= 0x28 && code <= 0x2B )
+			fine = pict_words_draw ( file, code );
+		else if ( !pict_state ( file, code ) && !pict_type_state ( file, code ) && !pict_skip ( file, code ) )
 			fine = status::UNSUPPORTED;
 
 		if ( file.broken )
@@ -511,6 +514,83 @@ bool image::pict_state ( pict_file& file, int32_t code ) {
 	}
 
 	return true;
+
+}
+
+bool image::pict_type_state ( pict_file& file, int32_t code ) {
+
+	pict_type& type = file.type;
+
+	if ( code == 0x03 )
+		type.font = static_cast < int16_t > ( file.word ( ) );
+	else if ( code == 0x04 )
+		type.face = file.small ( ) & 127;
+	else if ( code == 0x05 )
+		type.mode = file.word ( );
+	else if ( code == 0x06 )
+		type.more = static_cast < int32_t > ( file.length ( ) ) / 65536.0;
+	else if ( code == 0x0D )
+		type.size = static_cast < int16_t > ( file.word ( ) );
+	else if ( code == 0x16 )
+		type.gap = static_cast < int16_t > ( file.word ( ) ) / 4096.0;
+	else if ( code == 0x10 ) {
+
+		if ( const uint8_t* ratio = file.take ( 8 ) )
+			type.place ( ratio );
+
+	} else if ( code == 0x2C || code == 0x2D ) {
+
+		int64_t size = file.word ( );
+		const uint8_t* from = file.take ( size );
+
+		if ( from && code == 0x2C )
+			type.named ( from, size );
+		else if ( from && size >= 4 )
+			type.spread = static_cast < int32_t > ( stock::read_be32 ( from ) ) / 65536.0;
+
+	} else
+		return false;
+
+	return true;
+
+}
+
+image::status image::pict_words_draw ( pict_file& file, int32_t code ) {
+
+	pict_type& type = file.type;
+
+	if ( code == 0x28 ) {
+
+		type.y = static_cast < int16_t > ( file.word ( ) );
+		type.x = static_cast < int16_t > ( file.word ( ) );
+
+	}
+
+	if ( code == 0x29 || code == 0x2B )
+		type.x = stock::min ( type.x + ( file.small ( ) & 255 ), 32767 );
+
+	if ( code == 0x2A || code == 0x2B )
+		type.y = stock::min ( type.y + ( file.small ( ) & 255 ), 32767 );
+
+	int32_t count = file.small ( ) & 255;
+	const uint8_t* letters = file.take ( count );
+
+	if ( !letters || file.looking || ( file.coded && pict_words_excuse ( letters, count ) ) )
+		return letters ? status::OK : status::TRUNCATED;
+
+	pict_pixels whole;
+
+	whole.from = file.frame;
+	whole.to = file.frame;
+
+	status fine = pict_canvas ( file, whole );
+
+	if ( fine != status::OK )
+		return fine;
+
+	file.drawn += pict_words_put ( file.work, file.frame, file.pen, type, letters, count, PICT_MOST_DRAWN - file.drawn );
+
+	return file.drawn > PICT_MOST_DRAWN ? status::TOO_LARGE : status::OK;
 
 }
 
@@ -729,10 +809,17 @@ image::status image::pict_coded ( pict_file& file ) {
 	picture coded;
 	picture plain;
 
-	if ( !jpeg && !stock::bytes_equal ( from + line + 4, "png ", 4 ) )
+	bool quick = quick_known ( from + line );
+
+	if ( !jpeg && !quick && !stock::bytes_equal ( from + line + 4, "png ", 4 ) )
 		return status::OK;
 
-	status fine = ( jpeg ? jpeg_read : png_read ) ( from + data, size - data, coded );
+	status fine = quick ? quick_read ( from + line, data - line, from + data, size - data, coded ) : ( jpeg ? jpeg_read : png_read ) ( from + data, size - data, coded );
+
+	if ( quick && fine == status::UNSUPPORTED )
+		return status::OK;
+
+	file.coded = true;
 
 	if ( fine == status::OK && !convert ( coded, layout::RGB8, plain ) )
 		fine = status::NO_MEMORY;
@@ -824,8 +911,10 @@ image::status image::pict_read ( const uint8_t* bytes, int64_t size, picture& in
 
 	file.at = start;
 	file.looking = false;
+	file.coded = false;
 	file.last = pict_shape ( );
 	file.pen = pict_pen ( );
+	file.type = pict_type ( );
 	fine = pict_run ( file );
 
 	if ( fine != status::OK )
