@@ -56,6 +56,7 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 		asked.folder = stock::path_join ( stock::path_parent ( stock::path_parent ( sdk ) ), stock::text ( stock::writer ( ).add ( "build/modules/" ).add ( build_name ? stock::text ( build_name ) : stock::path_name ( stock::text ( module ) ) ).get ( ) ) );
 		asked.launch = state.launch;
 		asked.compiler = state.opened.compiler;
+		asked.guarded = state.opened.guarded;
 
 		if ( asked.launch.empty ( ) ) {
 

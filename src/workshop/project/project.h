@@ -38,6 +38,7 @@ namespace workshop {
 		int32_t height = 720;
 		bool windowed = false;
 		int32_t players = 1;
+		bool guarded = false;
 		code::build_compiler compiler = code::build_compiler::CLANG;
 		graphics::pack_care pictures = graphics::pack_care::GOOD;
 		play::timing time;

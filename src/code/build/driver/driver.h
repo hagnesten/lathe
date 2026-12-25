@@ -10,6 +10,7 @@
 #define BUILD_WAIT 300000000000ll
 #define BUILD_AT_ONCE 8
 #define BUILD_GENERATED ".generated.cpp"
+#define BUILD_GUARDS "-fsanitize=bounds,integer-divide-by-zero,null,shift,signed-integer-overflow"
 
 namespace code {
 
@@ -24,6 +25,7 @@ namespace code {
 		bool optimize = false;
 		bool debug_info = true;
 		bool fresh = false;
+		bool guarded = false;
 		build_compiler compiler = build_compiler::CLANG;
 
 	};

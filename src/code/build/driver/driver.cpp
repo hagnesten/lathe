@@ -325,7 +325,7 @@ bool code::build_generate ( const build_request& asked, build_result& out, stock
 
 	stock::writer text;
 
-	emit_module ( out.reflected, text );
+	emit_module ( out.reflected, text, asked.guarded && asked.compiler == build_compiler::CLANG );
 	generated = gather_forward_slashes ( stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( BUILD_GENERATED ).get ( ) ) ) );
 
 	if ( !build_write_if_changed ( generated, text.get ( ), text.size ( ) ) ) {
@@ -360,7 +360,11 @@ void code::build_compile_arguments ( const build_request& asked, const build_uni
 		out.push ( gather_forward_slashes ( folder ) );
 
 	}
+
 	out.push ( stock::text ( asked.optimize ? "-O2" : "-O0" ) );
+
+	if ( asked.guarded )
+		out.push ( stock::text ( BUILD_GUARDS ) );
 
 	if ( asked.debug_info ) {
 

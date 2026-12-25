@@ -954,6 +954,79 @@ void tests::driver_draws_and_plays_through_the_sdk ( check& report ) {
 
 }
 
+void tests::driver_record_guard ( void* given, const code::module_report& one ) {
+
+	stock::list < stock::text >& into = *static_cast < stock::list < stock::text >* > ( given );
+	stock::writer out;
+
+	play::telling_write ( *one.from->in, one.words, one.given, one.count, out );
+	into.push ( out.take ( ) );
+
+}
+
+void tests::driver_guards_code_that_plays ( check& report ) {
+
+	code::toolset tools;
+	stock::text sdk;
+	stock::text root;
+
+	if ( !driver_prepare ( "driver_guards_code_that_plays", tools, sdk, root ) )
+		return;
+
+	code::loaded_module loaded;
+	code::build_request asked;
+	code::build_result made;
+	stock::text why;
+
+	build_write ( root, "game.h", "#pragma once\n#include \"lathe.h\"\nnamespace game {\nstruct [[lathe::resource]] tally { int32_t at = 5; int32_t large = 2147483647; int32_t kept = 0; };\n}\n" );
+	build_write ( root, "game.cpp", "#include \"game.h\"\nnamespace game {\n[[lathe::system ( tick )]]\nvoid count ( tally& now ) {\n\tint32_t few [ 8 ] = { 1, 2, 3, 4, 5, 6, 7, 8 };\n\tint32_t ( &four ) [ 4 ] = reinterpret_cast < int32_t ( & ) [ 4 ] > ( few );\n\tnow.kept = four [ now.at ];\n\tnow.kept += now.large + 1 < 0 ? 1 : 0;\n}\n}\n" );
+	asked.name = stock::text ( "game" );
+	asked.sources.push ( stock::path_join ( root, "game.h" ) );
+	asked.sources.push ( stock::path_join ( root, "game.cpp" ) );
+	asked.folder = stock::path_join ( root, "out" );
+	asked.sdk = sdk;
+	asked.guarded = true;
+
+	bool built = code::build_module ( tools, asked, made );
+	bool opened = built && code::load_module ( made.library, 1, loaded, why );
+	stock::writer said;
+
+	code::problems_write ( made.report, said );
+
+	if ( report.expect ( built && opened, built ? why.get ( ) : said.get ( ) ) ) {
+
+		world::world game;
+		world::schedule plan;
+		code::module_host host;
+		stock::list < stock::text > told;
+
+		world::world_start ( game );
+		code::module_host_start ( host, game, plan );
+		host.output.teller = &told;
+		host.output.report = driver_record_guard;
+
+		bool registered = code::module_register ( host, loaded.entry, why ) && world::schedule_build ( plan );
+
+		if ( report.expect ( registered, why.empty ( ) ? "a guarded module registers" : why.get ( ) ) ) {
+
+			world::schedule_tick ( plan, game, nullptr );
+			world::schedule_tick ( plan, game, nullptr );
+
+			report.expect ( told.count ( ) == 2, "two mistakes are told once each, however often they happen" );
+			report.expect ( told.count ( ) == 2 && told [ 0 ].find ( "game.cpp(7," ) >= 0 && told [ 0 ].find ( "an index outside its array" ) >= 0, "a bad index, with its file and line" );
+			report.expect ( told.count ( ) == 2 && told [ 1 ].find ( "game.cpp(8," ) >= 0 && told [ 1 ].find ( "a sum does not fit its type" ) >= 0, "and a sum that is too large" );
+
+		}
+
+		code::module_host_stop ( host );
+
+	}
+
+	code::load_release ( loaded );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::driver_writes_compile_commands_and_a_project ( check& report ) {
 
 	code::toolset tools;
@@ -1075,6 +1148,7 @@ void tests::driver_tests ( suite& into ) {
 	into.add ( "driver_reports_errors_with_places", driver_reports_errors_with_places );
 	into.add ( "driver_checks_code_not_saved", driver_checks_code_not_saved );
 	into.add ( "driver_analyzes_a_module", driver_analyzes_a_module );
+	into.add ( "driver_guards_code_that_plays", driver_guards_code_that_plays );
 	into.add ( "driver_draws_and_plays_through_the_sdk", driver_draws_and_plays_through_the_sdk );
 	into.add ( "driver_writes_compile_commands_and_a_project", driver_writes_compile_commands_and_a_project );
 	into.add ( "driver_describes_a_code_workspace", driver_describes_a_code_workspace );

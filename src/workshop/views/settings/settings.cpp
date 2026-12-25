@@ -612,6 +612,18 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 
 	gui::grow ( ui, at, 1.0f );
 	gui::end ( ui );
+	views_settings_row ( made, "guard row", "Check while playing", "Tells of bad indexes, empty pointers and sums that do not fit, in the editor only; needs clang" );
+	options.clear ( );
+	options.push ( stock::text ( "off" ) );
+	options.push ( stock::text ( "on" ) );
+	picked = -1;
+	at = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "guard", options [ game.guarded ? 1 : 0 ].get ( ), options, picked ) && picked >= 0 && picked < 2 )
+		wanted = action_line ( "project_set" ).text ( "field", "guard" ).text ( "value", options [ picked ] ).take ( );
+
+	gui::grow ( ui, at, 1.0f );
+	gui::end ( ui );
 
 	int32_t care = -1;
 

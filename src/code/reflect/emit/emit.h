@@ -7,7 +7,9 @@
 
 namespace code {
 
-	void emit_module ( const model& of, stock::writer& out );
+	void emit_module ( const model& of, stock::writer& out, bool guarded = false );
+
+	void emit_guard ( stock::writer& out );
 
 	bool emit_waits ( const model& of, int32_t record, const stock::list < uint8_t >& placed );
 
@@ -25,7 +27,7 @@ namespace code {
 
 	void emit_check ( const model& of, int32_t index, stock::writer& out );
 
-	void emit_glue ( const model& of, int32_t index, stock::writer& out );
+	void emit_glue ( const model& of, int32_t index, stock::writer& out, bool guarded = false );
 
 	stock::text emit_bare ( const stock::text& type_text );
 

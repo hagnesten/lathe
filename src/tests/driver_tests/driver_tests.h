@@ -117,6 +117,10 @@ namespace tests {
 
 	void driver_analyzes_a_module ( check& report );
 
+	void driver_record_guard ( void* given, const code::module_report& one );
+
+	void driver_guards_code_that_plays ( check& report );
+
 	void driver_tests ( suite& into );
 
 }

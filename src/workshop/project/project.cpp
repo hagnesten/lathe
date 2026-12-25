@@ -85,6 +85,14 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 
 	}
 
+	if ( made.guarded ) {
+
+		stock::lines_word ( out, "guard" );
+		stock::lines_word ( out, "on" );
+		stock::lines_end ( out );
+
+	}
+
 	if ( made.pictures != graphics::pack_care::GOOD ) {
 
 		stock::lines_word ( out, "pictures" );
@@ -226,6 +234,11 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 		fine = stock::lines_tokens ( document, line ) == 2 && ( own || stock::lines_word_is ( document, line, 1, "clang" ) );
 		out.compiler = own ? code::build_compiler::LATHE : code::build_compiler::CLANG;
 
+	} else if ( stock::lines_word_is ( document, line, 0, "guard" ) ) {
+
+		out.guarded = stock::lines_word_is ( document, line, 1, "on" );
+		fine = stock::lines_tokens ( document, line ) == 2 && ( out.guarded || stock::lines_word_is ( document, line, 1, "off" ) );
+
 	} else if ( stock::lines_word_is ( document, line, 0, "pictures" ) ) {
 
 		const stock::lines_token* said = stock::lines_token_at ( document, line, 1 );
@@ -246,7 +259,7 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 		fine = project_check_read ( document, line, out.checks );
 
 	if ( !fine )
-		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer, cache or vault with a path, host with a web address, language with a code, window with a width and height and windowed for a game that starts in a window, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, a physics layer, check with missing, unreadable, letters, copies or parts and off, say or stop, part with a name and a folder, intro with a film, tag with a name, or simulation or network settings" ).take ( );
+		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer, cache or vault with a path, host with a web address, language with a code, window with a width and height and windowed for a game that starts in a window, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, guard on or off, pictures plain, quick, good or best, a physics layer, check with missing, unreadable, letters, copies or parts and off, say or stop, part with a name and a folder, intro with a film, tag with a name, or simulation or network settings" ).take ( );
 
 	return fine;
 

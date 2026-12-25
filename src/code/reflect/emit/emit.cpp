@@ -2,7 +2,7 @@
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/formats/json/json.h"
 
-void code::emit_module ( const model& of, stock::writer& out ) {
+void code::emit_module ( const model& of, stock::writer& out, bool guarded ) {
 
 	stock::list < int32_t > order;
 
@@ -22,6 +22,9 @@ void code::emit_module ( const model& of, stock::writer& out ) {
 	for ( int32_t i = 0; i < of.types.count ( ); i++ )
 		if ( of.types [ i ].told == model_told::NOTHING )
 			out.add ( "template < >\nint32_t lathe::id_of < ::" ).add ( of.types [ i ].name ).add ( " > ( ) {\n\n\treturn lathe_type_" ).number ( i ).add ( ";\n\n}\n\n" );
+
+	if ( guarded )
+		emit_guard ( out );
 
 	for ( int32_t s = 0; s < of.systems.count ( ); s++ ) {
 
@@ -49,7 +52,7 @@ void code::emit_module ( const model& of, stock::writer& out ) {
 		if ( !one.space.empty ( ) )
 			out.add ( "}\n\n" );
 
-		emit_glue ( of, s, out );
+		emit_glue ( of, s, out, guarded );
 
 	}
 
@@ -136,6 +139,34 @@ void code::emit_module ( const model& of, stock::writer& out ) {
 
 	out.add ( "\treturn fine ? 0 : 1;\n\n}\n" );
 	emit_runtime ( out );
+
+}
+
+void code::emit_guard ( stock::writer& out ) {
+
+	const char* kinds [ 8 ] [ 2 ] = {
+		{ "add_overflow", "a sum does not fit its type" },
+		{ "sub_overflow", "a difference does not fit its type" },
+		{ "mul_overflow", "a product does not fit its type" },
+		{ "negate_overflow", "a negated number does not fit its type" },
+		{ "divrem_overflow", "division by zero, or a quotient that does not fit its type" },
+		{ "shift_out_of_bounds", "a shift by less than nothing or by more bits than there are" },
+		{ "out_of_bounds", "an index outside its array" },
+		{ "type_mismatch_v1", "an empty pointer is used" }
+	};
+
+	out.add ( "#define LATHE_GUARD_NOTES 64\n#define LATHE_GUARD_TOLD 0xFFFFFFFFu\n\n" );
+	out.add ( "struct lathe_guard_place {\n\n\tconst char* file;\n\tuint32_t line;\n\tuint32_t column;\n\n};\n\n" );
+	out.add ( "struct lathe_guard_note {\n\n\tconst char* file;\n\tuint32_t line;\n\tuint32_t column;\n\tconst char* words;\n\n};\n\n" );
+	out.add ( "lathe_guard_note lathe_guard_notes [ LATHE_GUARD_NOTES ];\nint32_t lathe_guard_count = 0;\n\n" );
+	out.add ( "__attribute__ ( ( no_sanitize ( \"undefined\" ) ) ) void lathe_guard_keep ( void* given, const char* words ) {\n\n\tlathe_guard_place& place = *static_cast < lathe_guard_place* > ( given );\n\tuint32_t column = __atomic_exchange_n ( &place.column, LATHE_GUARD_TOLD, __ATOMIC_RELAXED );\n\n\tif ( column == LATHE_GUARD_TOLD )\n\t\treturn;\n\n\tint32_t at = __atomic_fetch_add ( &lathe_guard_count, 1, __ATOMIC_RELAXED );\n\n\tif ( at >= LATHE_GUARD_NOTES )\n\t\treturn;\n\n\tlathe_guard_notes [ at ].file = place.file;\n\tlathe_guard_notes [ at ].line = place.line;\n\tlathe_guard_notes [ at ].column = column;\n\t__atomic_store_n ( &lathe_guard_notes [ at ].words, words, __ATOMIC_RELEASE );\n\n}\n\n" );
+	out.add ( "__attribute__ ( ( no_sanitize ( \"undefined\" ) ) ) void lathe_guard_tell ( lathe::context& at ) {\n\n\tint32_t count = __atomic_load_n ( &lathe_guard_count, __ATOMIC_RELAXED );\n\n\tfor ( int32_t i = 0; i < count && i < LATHE_GUARD_NOTES; i++ ) {\n\n\t\tlathe_guard_note& one = lathe_guard_notes [ i ];\n\t\tconst char* words = __atomic_exchange_n ( &one.words, nullptr, __ATOMIC_ACQUIRE );\n\n\t\tif ( words )\n\t\t\tlathe::report { &at }.fault ( \"{}({},{}): {}\", one.file, one.line, one.column, words );\n\n\t}\n\n}\n\n" );
+	out.add ( "extern \"C\" {\n\n" );
+
+	for ( int32_t i = 0; i < 8; i++ )
+		out.add ( "\tvoid __ubsan_handle_" ).add ( kinds [ i ] [ 0 ] ).add ( " ( void* given, ... ) {\n\n\t\tlathe_guard_keep ( given, \"" ).add ( kinds [ i ] [ 1 ] ).add ( "\" );\n\n\t}\n\n" );
+
+	out.add ( "}\n\n" );
 
 }
 
@@ -536,7 +567,7 @@ void code::emit_importer ( const model& of, int32_t index, stock::writer& out ) 
 
 }
 
-void code::emit_glue ( const model& of, int32_t index, stock::writer& out ) {
+void code::emit_glue ( const model& of, int32_t index, stock::writer& out, bool guarded ) {
 
 	const model_system& one = of.systems [ index ];
 	int32_t query = 0;
@@ -592,7 +623,12 @@ void code::emit_glue ( const model& of, int32_t index, stock::writer& out ) {
 
 	}
 
-	out.add ( one.parameters.empty ( ) ? ");\n\n}\n\n" : " );\n\n}\n\n" );
+	out.add ( one.parameters.empty ( ) ? ");\n" : " );\n" );
+
+	if ( guarded )
+		out.add ( "\tlathe_guard_tell ( at );\n" );
+
+	out.add ( "\n}\n\n" );
 
 }
 

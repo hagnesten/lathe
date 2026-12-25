@@ -17,7 +17,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 	for ( const project_text& one : project_texts )
 		fields.add ( one.field ).letter ( ' ' );
 
-	fields.add ( "width height screen players compiler pictures tick_rate catch_up speed smooth sub_tick by_sound changes seed posed_joints stencils picture_pages tight_sprites keep feed relay" );
+	fields.add ( "width height screen players compiler guard pictures tick_rate catch_up speed smooth sub_tick by_sound changes seed posed_joints stencils picture_pages tight_sprites keep feed relay" );
 
 	for ( const net::rule_setting& one : net::rules_settings )
 		fields.letter ( ' ' ).add ( one.field );
@@ -342,6 +342,22 @@ bool workshop::configuring_change ( project& changed, const stock::text& field, 
 
 	if ( net::rules_find ( field.get ( ) ) )
 		return net::rules_set ( changed.online, field, value, why );
+
+	if ( field == "guard" ) {
+
+		if ( !( value == "on" ) && !( value == "off" ) ) {
+
+			why = stock::text ( "guard is on or off" );
+
+			return false;
+
+		}
+
+		changed.guarded = value == "on";
+
+		return true;
+
+	}
 
 	if ( field == "compiler" ) {
 
