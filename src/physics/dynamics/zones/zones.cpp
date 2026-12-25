@@ -143,6 +143,9 @@ stock::vector3 physics::zones_force ( const zone& of, stock::vector3 at, float m
 
 void physics::zones_push ( const space& in, body& one, const zone& of, const water_line& line, float step ) {
 
+	if ( of.kind == zone_kind::CLIMB )
+		return;
+
 	float grip = 1.0f;
 	stock::vector3 center = bodies_center ( one, of.block );
 	stock::vector3 force;

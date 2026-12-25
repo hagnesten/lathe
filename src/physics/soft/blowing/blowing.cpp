@@ -15,7 +15,7 @@ void physics::blowing_gather ( const space& in, const soft_form& form, const sof
 
 	for ( zone one : zones ) {
 
-		if ( one.frame != rule.frame || !( one.layers >> rule.layer & 1u ) || !bounds_overlap ( box, zones_box ( in, one ) ) )
+		if ( one.kind == zone_kind::CLIMB || one.frame != rule.frame || !( one.layers >> rule.layer & 1u ) || !bounds_overlap ( box, zones_box ( in, one ) ) )
 			continue;
 
 		one.place.position = one.place.position + ( one.block - of.from );

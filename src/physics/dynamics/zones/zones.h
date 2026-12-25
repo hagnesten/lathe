@@ -13,7 +13,8 @@ namespace physics {
 
 		PUSH,
 		DRAW,
-		WATER
+		WATER,
+		CLIMB
 
 	};
 

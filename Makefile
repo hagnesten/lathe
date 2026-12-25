@@ -1465,6 +1465,7 @@ SOURCES = \
 	src/tests/choosing_tests/choosing_tests.cpp \
 	src/tests/chopping_tests/chopping_tests.cpp \
 	src/tests/ciphers_tests/ciphers_tests.cpp \
+	src/tests/climbing_tests/climbing_tests.cpp \
 	src/tests/clipboard_tests/clipboard_tests.cpp \
 	src/tests/clips_tests/clips_tests.cpp \
 	src/tests/closure_tests/closure_tests.cpp \
@@ -3816,6 +3817,7 @@ HEADERS = \
 	src/tests/choosing_tests/choosing_tests.h \
 	src/tests/chopping_tests/chopping_tests.h \
 	src/tests/ciphers_tests/ciphers_tests.h \
+	src/tests/climbing_tests/climbing_tests.h \
 	src/tests/clipboard_tests/clipboard_tests.h \
 	src/tests/clips_tests/clips_tests.h \
 	src/tests/closure_tests/closure_tests.h \

@@ -71,13 +71,13 @@ void workshop::equipping_register ( action_registry& registry ) {
 		{
 			.name = "zone_add",
 			.title = "Add force zone",
-			.description = "Makes the space of an entity push, draw or float the bodies inside, with a sensor collider that fits what it shows. With no entity it makes one: a push or a pull 4 meters wide, water 10 meters wide and 2 deep, or a wind that blows everywhere. It is one step.",
+			.description = "Makes the space of an entity push, draw or float the bodies inside, or a ladder walkers climb, with a sensor collider that fits what it shows. With no entity it makes one: a push or a pull 4 meters wide, water 10 meters wide and 2 deep, a wind that blows everywhere, or a ladder 4 meters high. It is one step.",
 			.menu = "Entity/Force zone",
-			.keywords = "physics force zone field area wind fan gravity magnet explosion water buoyancy float swim river current drag",
+			.keywords = "physics force zone field area wind fan gravity magnet explosion water buoyancy float swim river current drag ladder climb vine",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_zone,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What it does to the bodies inside: push drives them one way, draw pulls them to its middle, water floats the light ones, wind blows on cloth", .fallback = "push", .choices = "push draw water wind" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What it does to the bodies inside: push drives them one way, draw pulls them to its middle, water floats the light ones, wind blows on cloth, climb is a ladder for walkers", .fallback = "push", .choices = "push draw water wind climb" },
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity whose space becomes the zone, as @id; none to make one", .fallback = "none" },
 				{ .name = "flat", .kind = argument_kind::TRUTH, .tip = "With no entity, make it for the 2D world", .fallback = "false" }
 			}
@@ -497,8 +497,8 @@ bool workshop::equipping_thrown ( action_context& at, const action_values& given
 bool workshop::equipping_zone ( action_context& at, const action_values& given, action_result& out ) {
 
 	const world::world& in = *at.doc->in;
-	const char* words [ EQUIPPING_ZONE_KINDS ] = { "0", "1", "2", "0" };
-	const char* names [ EQUIPPING_ZONE_KINDS ] = { "\"Push\"", "\"Pull\"", "\"Water\"", "\"Wind\"" };
+	const char* words [ EQUIPPING_ZONE_KINDS ] = { "0", "1", "2", "0", "3" };
+	const char* names [ EQUIPPING_ZONE_KINDS ] = { "\"Push\"", "\"Pull\"", "\"Water\"", "\"Wind\"", "\"Ladder\"" };
 	uint64_t id = actions_id ( given.get ( "id" ) );
 	world::entity one = journal_entity ( *at.doc, id );
 	bool flat = id ? world::world_has ( in, one, in.types.position_2d ) : stock::equal ( given.get ( "flat" ), "true" );
@@ -533,6 +533,7 @@ bool workshop::equipping_zone ( action_context& at, const action_values& given, 
 
 	bool water = kind == lathe::ZONE_WATER;
 	bool wind = kind == EQUIPPING_ZONE_WIND;
+	bool climb = kind == EQUIPPING_ZONE_CLIMB;
 	bool fine = true;
 
 	if ( flat && wind )
@@ -542,7 +543,7 @@ bool workshop::equipping_zone ( action_context& at, const action_values& given, 
 
 		id = journal_create ( *at.doc );
 		fine = journal_set ( *at.doc, id, "name.value", names [ kind ] ) && set ( "position.value", "position_2d.value", flat ? ( water ? "0 -1" : "0 2" ) : ( water ? "0 -1 0" : "0 2 0" ) );
-		fine = fine && ( wind || set ( "collider_3d.size", "collider_2d.size", flat ? ( water ? "10 2" : "4 4" ) : ( water ? "10 2 10" : "4 4 4" ) ) );
+		fine = fine && ( wind || set ( "collider_3d.size", "collider_2d.size", flat ? ( water ? "10 2" : climb ? "0.8 4" : "4 4" ) : ( water ? "10 2 10" : climb ? "0.8 4 0.2" : "4 4 4" ) ) );
 
 	} else if ( !world::world_has ( in, one, flat ? in.types.collider_2d : in.types.collider_3d ) ) {
 
@@ -557,6 +558,9 @@ bool workshop::equipping_zone ( action_context& at, const action_values& given, 
 	if ( wind )
 		fine = fine && journal_set ( *at.doc, id, "force_zone_3d.push", "0 0 0" ) && journal_set ( *at.doc, id, "force_zone_3d.flow", "4 0 0" ) && journal_set ( *at.doc, id, "force_zone_3d.gust", "0.4" );
 
+	if ( climb && !flat )
+		fine = fine && journal_set ( *at.doc, id, "force_zone_3d.push", "0 0 1" );
+
 	if ( water )
 		fine = fine && set ( "force_zone_3d.drag", "force_zone_2d.drag", "2" ) && set ( "force_zone_3d.turn_drag", "force_zone_2d.turn_drag", "2" );
 
@@ -564,7 +568,7 @@ bool workshop::equipping_zone ( action_context& at, const action_values& given, 
 		return false;
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
-	out.message = stock::text ( water ? "bodies lighter than its density float in it" : wind ? "cloth blows along its arrow" : kind == lathe::ZONE_DRAW ? "bodies inside are pulled to its middle" : "bodies inside are pushed along its arrow" );
+	out.message = stock::text ( water ? "bodies lighter than its density float in it" : wind ? "cloth blows along its arrow" : climb ? "walkers climb it from the side of its arrow" : kind == lathe::ZONE_DRAW ? "bodies inside are pulled to its middle" : "bodies inside are pushed along its arrow" );
 
 	return true;
 

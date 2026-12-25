@@ -4864,6 +4864,9 @@
     <Filter Include="src\tests\ciphers_tests">
       <UniqueIdentifier>{27A35D71-D8A8-3B9B-B719-2BA320524F79}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\climbing_tests">
+      <UniqueIdentifier>{ED406001-AA0C-A171-00C3-2179A32A7ED1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\clipboard_tests">
       <UniqueIdentifier>{47C3320A-A2F0-EEF0-E15E-67FB25177CE1}</UniqueIdentifier>
     </Filter>
@@ -11705,6 +11708,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\ciphers_tests\ciphers_tests.cpp">
       <Filter>src\tests\ciphers_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\climbing_tests\climbing_tests.cpp">
+      <Filter>src\tests\climbing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp">
       <Filter>src\tests\clipboard_tests</Filter>
@@ -18712,6 +18718,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\ciphers_tests\ciphers_tests.h">
       <Filter>src\tests\ciphers_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\climbing_tests\climbing_tests.h">
+      <Filter>src\tests\climbing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h">
       <Filter>src\tests\clipboard_tests</Filter>

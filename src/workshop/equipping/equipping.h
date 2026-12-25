@@ -9,8 +9,9 @@
 #define EQUIPPING_BODY_PART 3
 #define EQUIPPING_THIN_BOX "thin box collider"
 #define EQUIPPING_JOINT_KINDS 11
-#define EQUIPPING_ZONE_KINDS 4
+#define EQUIPPING_ZONE_KINDS 5
 #define EQUIPPING_ZONE_WIND 3
+#define EQUIPPING_ZONE_CLIMB 4
 #define EQUIPPING_CLOTH_HOLDS 5
 #define EQUIPPING_SOFT_SHAPES 2
 #define EQUIPPING_BREAK_HOLDS 5
@@ -24,7 +25,7 @@
 
 namespace workshop {
 
-	inline constexpr const char* equipping_zone_kinds [ EQUIPPING_ZONE_KINDS ] = { "push", "draw", "water", "wind" };
+	inline constexpr const char* equipping_zone_kinds [ EQUIPPING_ZONE_KINDS ] = { "push", "draw", "water", "wind", "climb" };
 
 	inline constexpr const char* equipping_cloth_holds [ EQUIPPING_CLOTH_HOLDS ] = { "loose", "top", "corners", "side", "round" };
 

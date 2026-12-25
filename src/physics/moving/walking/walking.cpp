@@ -69,7 +69,12 @@ void physics::walking_until ( walk_run& run, double end ) {
 
 	for ( int32_t piece = 0; piece < WALKING_PIECES && end - run.time > WALKING_MOMENT; piece++ ) {
 
-		if ( run.state.swimming )
+		if ( !run.state.climbing && walking_ladder ( run, run.state.place, run.state.velocity ) )
+			walking_climb_begin ( run );
+
+		if ( run.state.climbing )
+			walking_climb ( run, end - run.time );
+		else if ( run.state.swimming )
 			walking_swim ( run, end - run.time );
 		else if ( run.state.grounded )
 			walking_ground ( run, end - run.time );
@@ -197,6 +202,14 @@ void physics::walking_ground ( walk_run& run, double left ) {
 
 	}
 
+	if ( walking_catch ( run, path, time ) ) {
+
+		below = walking_footing ( run.in, run.how, arcs_place ( path, time ) );
+		wall.hit = false;
+		dives = false;
+
+	}
+
 	state.place = arcs_place ( path, time );
 	state.velocity = arcs_velocity ( path, time ) - belt;
 	state.jump_asked += time;
@@ -246,6 +259,9 @@ void physics::walking_air ( walk_run& run, double left ) {
 		time = met.time;
 
 	double falls = path.velocity.y > 0.0 ? path.velocity.y / stock::max ( -path.pull.y, WALKING_STILL ) : 0.0;
+
+	if ( walking_catch ( run, path, time ) )
+		met.hit = false;
 
 	if ( falls < time && walking_water ( run, arcs_place ( path, time ), 0.0 ) ) {
 
@@ -463,6 +479,13 @@ void physics::walking_swim ( walk_run& run, double left ) {
 
 	}
 
+	if ( walking_catch ( run, path, time ) ) {
+
+		surfaces = false;
+		met.hit = false;
+
+	}
+
 	bool leaves = !walking_water ( run, arcs_place ( path, time ), WALKING_AFLOAT );
 
 	if ( leaves ) {
@@ -539,6 +562,254 @@ void physics::walking_swim_end ( walk_run& run ) {
 
 }
 
+bool physics::walking_touches ( const walk_run& run, const walk_ladder& one, const shape& form, stock::vector3d place ) {
+
+	query_filter filter = run.how.filter;
+	stock::list < int32_t > found;
+	pose at;
+
+	filter.sensors = true;
+	at.position = stock::rough ( place );
+
+	if ( !bounds_overlap ( bodies_bounds ( run.in.bodies [ one.body ], filter.block ), shapes_bounds ( form, nullptr, at ) ) )
+		return false;
+
+	queries_overlap ( run.in, form, nullptr, at, filter, found );
+
+	return found.has ( one.body );
+
+}
+
+bool physics::walking_takes ( const walk_run& run, const walk_ladder& one, stock::vector3d place, stock::vector3d velocity ) {
+
+	const walk_state& state = run.state;
+	stock::vector3d wish = run.order.wish;
+	bool faces = stock::dot ( one.out, one.out ) > 0.0;
+	double into = faces ? -stock::dot ( wish, one.out ) : 0.0;
+	bool meant = faces ? into > WALKING_MEANT : wish.y > WALKING_MEANT;
+
+	if ( run.order.drop )
+		return false;
+
+	if ( state.grounded ) {
+
+		walk_settings through = run.how;
+		stock::vector3d under = place - stock::vector3d { 0.0, WALKING_BELOW, 0.0 };
+		shape probe;
+
+		if ( meant )
+			return walking_touches ( run, one, walking_shape ( run.how, state.crouched, run.how.step ), place );
+
+		through.filter.one_way = one_way_rule::IGNORE;
+		probe.kind = shape_kind::SPHERE;
+		probe.radius = static_cast < float > ( WALKING_DIP );
+
+		return wish.y < -WALKING_MEANT && walking_touches ( run, one, probe, under ) && walking_fits ( run.in, through, state.crouched, under );
+
+	}
+
+	if ( state.jumped && ( !meant || stock::dot ( velocity, faces ? one.out : one.up ) > WALKING_STILL ) )
+		return false;
+
+	if ( !meant && ( !faces || state.swimming ) )
+		return false;
+
+	return walking_touches ( run, one, walking_shape ( run.how, state.crouched, 0.0 ), place );
+
+}
+
+const physics::walk_ladder* physics::walking_ladder ( const walk_run& run, stock::vector3d place, stock::vector3d velocity ) {
+
+	for ( int32_t i = 0; i < run.how.ladder_count; i++ )
+		if ( walking_takes ( run, run.how.ladders [ i ], place, velocity ) )
+			return &run.how.ladders [ i ];
+
+	return nullptr;
+
+}
+
+const physics::walk_ladder* physics::walking_held ( const walk_run& run ) {
+
+	shape form = walking_shape ( run.how, run.state.crouched, 0.0 );
+
+	for ( int32_t i = 0; i < run.how.ladder_count; i++ )
+		if ( walking_touches ( run, run.how.ladders [ i ], form, run.state.place ) )
+			return &run.how.ladders [ i ];
+
+	return nullptr;
+
+}
+
+bool physics::walking_catch ( const walk_run& run, const arc& path, double& time ) {
+
+	double low = 0.0;
+	double high = time;
+
+	if ( !walking_ladder ( run, arcs_place ( path, high ), arcs_velocity ( path, high ) ) )
+		return false;
+
+	for ( int32_t i = 0; i < WALKING_HALVINGS; i++ ) {
+
+		double middle = ( low + high ) * 0.5;
+
+		if ( walking_ladder ( run, arcs_place ( path, middle ), arcs_velocity ( path, middle ) ) )
+			high = middle;
+		else
+			low = middle;
+
+	}
+
+	time = high;
+
+	return true;
+
+}
+
+void physics::walking_climb ( walk_run& run, double left ) {
+
+	walk_state& state = run.state;
+	const walk_settings& how = run.how;
+	shape form = walking_shape ( how, state.crouched, 0.0 );
+	const walk_ladder* held = walking_held ( run );
+
+	if ( !held || run.order.drop ) {
+
+		state.jumped = held != nullptr;
+		walking_climb_end ( run );
+
+		return;
+
+	}
+
+	const walk_ladder& one = *held;
+	bool faces = stock::dot ( one.out, one.out ) > 0.0;
+	double into = -stock::dot ( run.order.wish, one.out );
+	double rise = stock::clamp ( run.order.wish.y + into, -1.0, 1.0 );
+	stock::vector3d level = { run.order.wish.x, 0.0, run.order.wish.z };
+	stock::vector3d wish = one.up * rise + ( faces ? one.side * stock::dot ( run.order.wish, one.side ) : level );
+	stock::vector3d target = wish * ( how.climb_speed / stock::max ( stock::length ( wish ), 1.0 ) );
+	int32_t walls = run.plane_count;
+	arc path;
+	arc_hit met;
+
+	if ( into <= WALKING_MEANT && !walking_touches ( run, one, form, state.place + one.up * WALKING_TOP ) )
+		run.planes [ run.plane_count++ ] = one.up * -1.0;
+
+	stock::vector3d speed = walking_along ( run, state.velocity - one.flow );
+	stock::vector3d off = walking_along ( run, target ) - speed;
+	double far = stock::length ( off );
+	double time = left;
+
+	run.plane_count = walls;
+
+	if ( far < WALKING_STILL )
+		speed = speed + off;
+	else if ( how.climb_quicken > 0.0 )
+		time = stock::min ( far / how.climb_quicken, left );
+
+	path.from = state.place;
+	path.velocity = speed + one.flow;
+
+	if ( far >= WALKING_STILL )
+		path.pull = off * ( how.climb_quicken / far );
+
+	time = walking_reach ( path, time, walls > 0 ? run.hold : WALKING_REACH );
+	path.time = time;
+
+	query_filter filter = how.filter;
+
+	filter.one_way = one_way_rule::IGNORE;
+
+	if ( arcs_cast ( run.in, path, form, nullptr, { }, filter, met ) )
+		time = met.time;
+
+	bool leaves = !walking_touches ( run, one, form, arcs_place ( path, time ) );
+
+	if ( leaves ) {
+
+		double low = 0.0;
+		double high = time;
+
+		for ( int32_t i = 0; i < WALKING_HALVINGS; i++ ) {
+
+			double middle = ( low + high ) * 0.5;
+
+			( walking_touches ( run, one, form, arcs_place ( path, middle ) ) ? low : high ) = middle;
+
+		}
+
+		stock::vector3d beyond = arcs_place ( path, high );
+		double risen = stock::dot ( beyond - path.from, one.up );
+
+		leaves = into > WALKING_MEANT || risen <= 0.0 || !walking_touches ( run, one, form, beyond - one.up * risen );
+		time = leaves ? high : low;
+		met.hit = false;
+
+	}
+
+	if ( met.hit && met.normal.y > WALKING_UPWARD ) {
+
+		state.climbing = false;
+
+		if ( walking_land ( run, path, left, time ) ) {
+
+			run.events.push ( { walk_happening::CLIMB_ENDED, run.time, 0, stock::rough ( state.place ), state.ground, 0.0, how.filter.block } );
+
+			return;
+
+		}
+
+		state.climbing = true;
+
+	}
+
+	state.place = arcs_place ( path, time );
+	state.velocity = arcs_velocity ( path, time );
+	state.jump_asked += time;
+	run.time += time;
+
+	if ( leaves )
+		walking_climb_end ( run );
+	else if ( met.hit )
+		walking_meet ( run, stock::precise ( met.normal ), met.key, met.point );
+	else
+		walking_slide ( run, stock::length ( state.place - path.from ) );
+
+}
+
+void physics::walking_climb_begin ( walk_run& run ) {
+
+	walk_state& state = run.state;
+
+	if ( state.swimming )
+		walking_swim_end ( run );
+
+	if ( state.grounded )
+		walking_leave ( run );
+
+	double fell = -state.velocity.y;
+
+	state.climbing = true;
+	state.jumped = false;
+	state.in_air = 0.0;
+	run.plane_count = 0;
+
+	if ( const walk_ladder* one = walking_held ( run ) )
+		state.velocity = state.velocity - one->out * stock::dot ( state.velocity - one->flow, one->out );
+
+	run.events.push ( { walk_happening::CLIMB_BEGAN, run.time, 0, stock::rough ( state.place ), { 0.0f, 1.0f, 0.0f }, fell, run.how.filter.block } );
+
+}
+
+void physics::walking_climb_end ( walk_run& run ) {
+
+	run.state.climbing = false;
+	run.state.in_air = 0.0;
+	run.plane_count = 0;
+	run.events.push ( { walk_happening::CLIMB_ENDED, run.time, 0, stock::rough ( run.state.place ), { 0.0f, 1.0f, 0.0f }, 0.0, run.how.filter.block } );
+
+}
+
 void physics::walking_leave ( walk_run& run ) {
 
 	walk_state& state = run.state;
@@ -557,7 +828,14 @@ void physics::walking_jump ( walk_run& run ) {
 
 	double height = run.how.jump_height;
 
-	if ( state.swimming ) {
+	if ( state.climbing ) {
+
+		if ( const walk_ladder* one = walking_held ( run ) )
+			state.velocity = one->flow + ( one->out + one->side * stock::clamp ( stock::dot ( run.order.wish, one->side ), -1.0, 1.0 ) ) * run.how.climb_jump_speed;
+
+		walking_climb_end ( run );
+
+	} else if ( state.swimming ) {
 
 		const walk_water* water = walking_water ( run, state.place, WALKING_AFLOAT );
 
@@ -827,7 +1105,7 @@ void physics::walking_clear ( const space& in, const walk_settings& how, walk_st
 
 void physics::walking_settle ( const space& in, const walk_settings& how, walk_state& state ) {
 
-	if ( state.grounded || state.swimming || state.velocity.y > 0.0 )
+	if ( state.grounded || state.swimming || state.climbing || state.velocity.y > 0.0 )
 		return;
 
 	walk_footing below = walking_footing ( in, how, state.place );

@@ -1432,6 +1432,7 @@
     <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp" />
     <ClCompile Include="src\tests\chopping_tests\chopping_tests.cpp" />
     <ClCompile Include="src\tests\ciphers_tests\ciphers_tests.cpp" />
+    <ClCompile Include="src\tests\climbing_tests\climbing_tests.cpp" />
     <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp" />
     <ClCompile Include="src\tests\clips_tests\clips_tests.cpp" />
     <ClCompile Include="src\tests\closure_tests\closure_tests.cpp" />
@@ -3769,6 +3770,7 @@
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h" />
     <ClInclude Include="src\tests\chopping_tests\chopping_tests.h" />
     <ClInclude Include="src\tests\ciphers_tests\ciphers_tests.h" />
+    <ClInclude Include="src\tests\climbing_tests\climbing_tests.h" />
     <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h" />
     <ClInclude Include="src\tests\clips_tests\clips_tests.h" />
     <ClInclude Include="src\tests\closure_tests\closure_tests.h" />

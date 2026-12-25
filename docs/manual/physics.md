@@ -475,8 +475,8 @@ A `force_zone_3d` acts on every dynamic body inside the collider of its own enti
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `kind` | push | push, draw or water, below |
-| `push` | 0 10 0 | for push, the force, turned with the entity |
+| `kind` | push | push, draw, water or climb, below |
+| `push` | 0 10 0 | for push, the force, turned with the entity; for climb, the side it is climbed from |
 | `pull` | 10 | for draw, the force toward the entity; below 0 drives away |
 | `near` | 1 | for draw, the distance at which the pull is full; closer in, it eases to nothing at the middle |
 | `fade` | none | for draw, how the pull falls off farther out than `near`: not at all, with the distance, or with its square |
@@ -492,11 +492,13 @@ A `force_zone_3d` acts on every dynamic body inside the collider of its own enti
 
 `water` lifts a body by the weight of the water it displaces, at the middle of the part that is under, so light things float at their true depth, tall ones tip over and a raft leans under a load. The surface is flat, at the top of the collider along the entity's own up. Its drag counts by the water displaced: a body as heavy as the water it displaces takes on the flow at the rate `drag` says, a heavier one more slowly. Without drag a floating body bobs for a long time.
 
+`climb` leaves bodies alone and is a [ladder](#ladders) for walkers.
+
 A resting body sleeps in a zone as it does elsewhere, and wakes when the zone changes, moves or goes away. Zones add up where they overlap.
 
 `force_zone_2d` does the same for 2D bodies, with a `density` of 2 kilograms a square unit.
 
-Entity, Force zone (`zone_add kind=water`) makes a zone, or turns the space of an entity into one with `id=@...`. A selected zone draws the arrow of its push or flow, the ring where its pull is full, or its water level.
+Entity, Force zone (`zone_add kind=water`) makes a zone, or turns the space of an entity into one with `id=@...`. A selected zone draws the arrow of its push or flow, the ring where its pull is full, its water level, or a ladder's rungs.
 
 ## Conveyors and one-way ground
 
@@ -620,12 +622,14 @@ A `walker` is a person or creature that walks, jumps, crouches, climbs steps, sw
 | `swim_rise` | 0.6 | how fast it drifts up while it is not asked to go up or down |
 | `swim_depth` | 0.75 | the share of its height under water when it floats |
 | `swim_jump_height` | 1.6 | how high its feet rise in a jump out of the water |
+| `climb_speed`, `climb_acceleration` | 2.5, 25 | meters a second on a ladder, and how fast it reaches that and stops |
+| `climb_jump_speed` | 3 | meters a second away from the ladder in a jump off it |
 | `layers` | all | the layers it collides with |
-| `wish` | 0 0 0 | where it should go, 1 long for full speed; `y` counts only in water |
+| `wish` | 0 0 0 | where it should go, 1 long for full speed; `y` counts only in water and on ladders |
 | `jump`, `crouch` | off | jump at the start of the next tick; crouch while on, and stand up when there is room |
 | `drop` | off | fall through one-way ground while on |
 | `order_count`, `orders` | 0 | what is asked inside the next tick, each with its moment; at most 16, used instead of `wish`, `jump`, `crouch` and `drop` when there are any |
-| `grounded`, `crouched`, `swimming`, `velocity`, `ground`, `stands_on` | | written every tick: how it stands, moves and on what |
+| `grounded`, `crouched`, `swimming`, `climbing`, `velocity`, `ground`, `stands_on` | | written every tick: how it stands, moves and on what |
 | `carry`, `carried` | 0 0 0, 0 | meters it goes in the next tick on the ground, and the share of its own walking they replace, from 0 to 1; used up by that tick |
 
 The remaining fields hold what it remembers from one tick to the next. To launch a walker, set `velocity` and turn `grounded` off.
@@ -650,11 +654,25 @@ A character's walker goes as far as its clips' [root motion](animation.md#root-m
 
 The system `lathe_movement` moves walkers before the physics step. It works each stretch between two orders out as an exact arc, and solves for the moments it meets, leaves or lands on something, so the same timed input takes a walker to the same place at any tick rate. At 30, 60, 64 and 128 ticks a second, a six second run over steps, along walls, up a slope and through four jumps ends within a millimeter of where 1000 ticks a second takes it, with every landing within 0.2 ms. Sliding around a rounded corner, or turning while walking, can differ by up to a centimeter and a half.
 
-Each jump, landing, step off an edge and bump sends a `walker_event`, read in the after-tick phase, with `walker`, `other`, `point`, `normal`, `speed` and `kind` (`WALKER_LEFT`, `WALKER_JUMPED`, `WALKER_LANDED`, `WALKER_BUMPED`, `WALKER_SWIM_BEGAN`, `WALKER_SWIM_ENDED`). `fraction` says how far through the tick it happened, from 0 to 1.
+Each jump, landing, step off an edge and bump sends a `walker_event`, read in the after-tick phase, with `walker`, `other`, `point`, `normal`, `speed` and `kind` (`WALKER_LEFT`, `WALKER_JUMPED`, `WALKER_LANDED`, `WALKER_BUMPED`, `WALKER_SWIM_BEGAN`, `WALKER_SWIM_ENDED`, `WALKER_CLIMB_BEGAN`, `WALKER_CLIMB_ENDED`). `fraction` says how far through the tick it happened, from 0 to 1.
 
 A walker swims in every [force zone](#force-zones) of kind `water` that lies level, once more than `swim_depth` of its height is under. It wades through less. The current carries it, it floats at the surface, a jump there takes it out, and it stands up where the ground comes within its depth. The zone's collider must be on one of the walker's `layers`. A swim from a dive to a walk ashore ends within 5 mm of the same place at 30 to 1000 ticks a second.
 
 On an entity with a `position_2d` a walker moves in the 2D world, along x.
+
+### Ladders
+
+![A selected ladder in the scene view with its rails, rungs and arrow, one walker climbing it and one standing on the floor it leads to](../media/ladders.png)
+
+A [force zone](#force-zones) of kind `climb` is a ladder, a pipe or a wall of vines. Entity, Force zone with `zone_add kind=climb` makes one 4 meters high, or turns an entity's space into one with `id=@...`. Its box is where hands and feet find hold: a few centimeters deep in front of the wall, from the ground up to the floor the ladder leads to. Selected, it draws its rails and rungs, and an arrow on the side it is climbed from.
+
+`push` is that side, turned with the entity. A walker that walks against it climbs up at `climb_speed`, one that walks away from it climbs down, and one that walks along it climbs sideways, so `walker_steer` needs no key for ladders. At the top it goes over the edge onto the floor. One that walks off that floor over the ladder, or falls past it, takes hold. A walker that only passes by on the ground does not.
+
+With nothing asked it hangs still. A jump leaves the ladder backward and `jump_height` up, and `drop` lets go until it is walked against again. A `flow` carries the climber along, as an escalator would.
+
+With `push` straight up, and always in the 2D world, a ladder has no side: `wish.y` above 0 takes hold and climbs, below 0 climbs down, and it holds the walker at its top instead of letting it over.
+
+A climb begins and ends at its moment inside the tick, with a `walker_event` for each. Up a ladder, over the top, back down and off with a jump ends within 5 mm of the same place at 30 to 1000 ticks a second. Ladders do nothing to bodies, cloth or liquids.
 
 ## Throws
 

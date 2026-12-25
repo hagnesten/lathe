@@ -26,6 +26,9 @@
 #define WALKING_SAME 0.000001
 #define WALKING_AFLOAT 0.02
 #define WALKING_DIP 0.01
+#define WALKING_MEANT 0.1
+#define WALKING_BELOW 0.1
+#define WALKING_TOP 0.05
 
 namespace physics {
 
@@ -36,7 +39,19 @@ namespace physics {
 		LANDED,
 		BUMPED,
 		SWIM_BEGAN,
-		SWIM_ENDED
+		SWIM_ENDED,
+		CLIMB_BEGAN,
+		CLIMB_ENDED
+
+	};
+
+	struct walk_ladder {
+
+		int32_t body = SPACE_NONE;
+		stock::vector3d up;
+		stock::vector3d side;
+		stock::vector3d out;
+		stock::vector3d flow;
 
 	};
 
@@ -70,10 +85,15 @@ namespace physics {
 		double swim_rise = 0.6;
 		double swim_depth = 0.75;
 		double swim_jump_height = 1.6;
+		double climb_speed = 2.5;
+		double climb_quicken = 25.0;
+		double climb_jump_speed = 3.0;
 		stock::vector3d carry;
 		double carried = 0.0;
 		const walk_water* waters = nullptr;
 		int32_t water_count = 0;
+		const walk_ladder* ladders = nullptr;
+		int32_t ladder_count = 0;
 		query_filter filter;
 
 	};
@@ -101,6 +121,7 @@ namespace physics {
 		bool crouched = false;
 		bool jumped = false;
 		bool swimming = false;
+		bool climbing = false;
 
 	};
 
@@ -168,6 +189,22 @@ namespace physics {
 	void walking_swim_begin ( walk_run& run );
 
 	void walking_swim_end ( walk_run& run );
+
+	bool walking_touches ( const walk_run& run, const walk_ladder& one, const shape& form, stock::vector3d place );
+
+	bool walking_takes ( const walk_run& run, const walk_ladder& one, stock::vector3d place, stock::vector3d velocity );
+
+	const walk_ladder* walking_ladder ( const walk_run& run, stock::vector3d place, stock::vector3d velocity );
+
+	const walk_ladder* walking_held ( const walk_run& run );
+
+	bool walking_catch ( const walk_run& run, const arc& path, double& time );
+
+	void walking_climb ( walk_run& run, double left );
+
+	void walking_climb_begin ( walk_run& run );
+
+	void walking_climb_end ( walk_run& run );
 
 	void walking_leave ( walk_run& run );
 

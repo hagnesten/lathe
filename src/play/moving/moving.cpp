@@ -108,6 +108,7 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 	physics::walk_order orders [ LATHE_WALKER_ORDERS ];
 	stock::list < physics::walk_event > events;
 	stock::list < physics::walk_water > waters;
+	stock::list < physics::walk_ladder > ladders;
 
 	stock::bytes_copy ( &who, world::world_read ( in, one, in.types.walker ), sizeof ( who ) );
 
@@ -161,6 +162,7 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 	state.crouched = who.crouched;
 	state.jumped = who.jumped;
 	state.swimming = who.swimming;
+	state.climbing = who.climbing;
 	moving_settings ( who, how );
 	how.carry = stock::vector3d { static_cast < double > ( carry.x ), 0.0, at.flat ? 0.0 : static_cast < double > ( carry.z ) } * ( 1.0 / step );
 	how.carried = static_cast < double > ( stock::min ( carried, 1.0f ) );
@@ -171,9 +173,11 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 
 		how.gravity = stock::max ( -enclosing_pull ( in, shared.of, within, at.position ).y, 0.0 ) * static_cast < double > ( who.gravity_scale );
 		how.filter.frame = enclosing_find ( shared.of, within );
-		moving_waters ( in, shared.of, how.filter.frame, waters );
+		moving_waters ( in, shared.of, how.filter.frame, waters, ladders );
 		how.waters = waters.data ( );
 		how.water_count = waters.count ( );
+		how.ladders = ladders.data ( );
+		how.ladder_count = ladders.count ( );
 		how.filter.skip = sharing_find ( shared.of, one );
 		physics::walking_step ( shared.of.space, how, orders, count, step, state, events );
 
@@ -213,13 +217,14 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 	who.crouched = state.crouched;
 	who.jumped = state.jumped;
 	who.swimming = state.swimming;
+	who.climbing = state.climbing;
 	who.jump = false;
 	who.order_count = 0;
 	stock::bytes_copy ( world::world_write ( in, one, in.types.walker ), &who, sizeof ( who ) );
 
 }
 
-void play::moving_waters ( const world::world& in, const shared_space& of, int32_t frame, stock::list < physics::walk_water >& out ) {
+void play::moving_waters ( const world::world& in, const shared_space& of, int32_t frame, stock::list < physics::walk_water >& out, stock::list < physics::walk_ladder >& ladders ) {
 
 	stock::list < world::entity > found;
 
@@ -229,7 +234,13 @@ void play::moving_waters ( const world::world& in, const shared_space& of, int32
 
 		physics::zone made;
 
-		if ( !zoning_read ( in, of, one, made ) || made.kind != physics::zone_kind::WATER || made.frame != frame )
+		if ( !zoning_read ( in, of, one, made ) || made.frame != frame )
+			continue;
+
+		if ( made.kind == physics::zone_kind::CLIMB && made.body != SPACE_NONE )
+			ladders.push ( moving_ladder ( made, of.flat ) );
+
+		if ( made.kind != physics::zone_kind::WATER )
 			continue;
 
 		physics::water_line line = physics::zones_surface ( of.space, made );
@@ -238,6 +249,27 @@ void play::moving_waters ( const world::world& in, const shared_space& of, int32
 			out.push ( { made.body, static_cast < double > ( line.height ) + static_cast < double > ( stock::dot ( line.up, made.block ) ), stock::precise ( physics::pose_vector ( made.place, made.flow ) ) } );
 
 	}
+
+}
+
+physics::walk_ladder play::moving_ladder ( const physics::zone& from, bool flat ) {
+
+	physics::walk_ladder made;
+	stock::vector3d up = stock::precise ( physics::pose_vector ( from.place, { 0.0f, 1.0f, 0.0f } ) );
+	stock::vector3d out = stock::precise ( physics::pose_vector ( from.place, from.push ) );
+
+	made.body = from.body;
+	made.flow = stock::precise ( physics::pose_vector ( from.place, from.flow ) );
+	made.up = up.y > static_cast < double > ( MOVING_LEANING ) ? stock::normalize ( up ) : stock::vector3d { 0.0, 1.0, 0.0 };
+	out = out - made.up * stock::dot ( out, made.up );
+
+	if ( flat || stock::length ( out ) < static_cast < double > ( MOVING_FACING ) )
+		return made;
+
+	made.out = stock::normalize ( out );
+	made.side = stock::cross ( made.up, made.out );
+
+	return made;
 
 }
 
@@ -405,6 +437,9 @@ void play::moving_settings ( const lathe::walker& from, physics::walk_settings& 
 	out.swim_rise = static_cast < double > ( from.swim_rise );
 	out.swim_depth = static_cast < double > ( from.swim_depth );
 	out.swim_jump_height = static_cast < double > ( from.swim_jump_height );
+	out.climb_speed = static_cast < double > ( from.climb_speed );
+	out.climb_quicken = static_cast < double > ( from.climb_acceleration );
+	out.climb_jump_speed = static_cast < double > ( from.climb_jump_speed );
 	out.filter.layers = from.layers;
 	out.filter.one_way = physics::one_way_rule::OBEY;
 

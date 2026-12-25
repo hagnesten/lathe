@@ -79,7 +79,7 @@ void play::zoning_settings ( const world::world& in, world::entity one, bool fla
 
 	}
 
-	out.kind = what.kind == lathe::ZONE_DRAW ? physics::zone_kind::DRAW : what.kind == lathe::ZONE_WATER ? physics::zone_kind::WATER : physics::zone_kind::PUSH;
+	out.kind = what.kind <= lathe::ZONE_CLIMB ? static_cast < physics::zone_kind > ( what.kind ) : physics::zone_kind::PUSH;
 	out.push = { what.push.x, what.push.y, what.push.z };
 	out.pull = what.pull;
 	out.near = stock::max ( what.near, ZONING_NEAREST );

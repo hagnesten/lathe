@@ -46,6 +46,7 @@
 #include "tests/choosing_tests/choosing_tests.h"
 #include "tests/chopping_tests/chopping_tests.h"
 #include "tests/ciphers_tests/ciphers_tests.h"
+#include "tests/climbing_tests/climbing_tests.h"
 #include "tests/clipboard_tests/clipboard_tests.h"
 #include "tests/clips_tests/clips_tests.h"
 #include "tests/closure_tests/closure_tests.h"
@@ -616,6 +617,7 @@ void tests::areas_add ( suite& into ) {
 	choosing_tests ( into );
 	chopping_tests ( into );
 	ciphers_tests ( into );
+	climbing_tests ( into );
 	clipboard_tests ( into );
 	clips_tests ( into );
 	closure_tests ( into );

@@ -13,6 +13,8 @@
 
 #define MOVING_SYSTEM "lathe_movement"
 #define MOVING_LEVEL 0.999f
+#define MOVING_LEANING 0.3f
+#define MOVING_FACING 0.05f
 
 namespace play {
 
@@ -32,7 +34,9 @@ namespace play {
 
 	void moving_walk ( world::world& in, world::entity one, double step );
 
-	void moving_waters ( const world::world& in, const shared_space& of, int32_t frame, stock::list < physics::walk_water >& out );
+	void moving_waters ( const world::world& in, const shared_space& of, int32_t frame, stock::list < physics::walk_water >& out, stock::list < physics::walk_ladder >& ladders );
+
+	physics::walk_ladder moving_ladder ( const physics::zone& from, bool flat );
 
 	void moving_fly ( world::world& in, world::entity one, double step );
 

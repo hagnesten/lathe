@@ -611,7 +611,8 @@ namespace lathe {
 
 		ZONE_PUSH = 0,
 		ZONE_DRAW = 1,
-		ZONE_WATER = 2
+		ZONE_WATER = 2,
+		ZONE_CLIMB = 3
 
 	};
 
@@ -878,7 +879,9 @@ namespace lathe {
 		WALKER_LANDED = 2,
 		WALKER_BUMPED = 3,
 		WALKER_SWIM_BEGAN = 4,
-		WALKER_SWIM_ENDED = 5
+		WALKER_SWIM_ENDED = 5,
+		WALKER_CLIMB_BEGAN = 6,
+		WALKER_CLIMB_ENDED = 7
 
 	};
 
@@ -913,6 +916,9 @@ namespace lathe {
 		float swim_rise = 0.6f;
 		float swim_depth = 0.75f;
 		float swim_jump_height = 1.6f;
+		float climb_speed = 2.5f;
+		float climb_acceleration = 25.0f;
+		float climb_jump_speed = 3.0f;
 		uint32_t layers = 0xFFFFFFFFu;
 		vector3 wish;
 		bool jump = false;
@@ -925,6 +931,8 @@ namespace lathe {
 		bool drop = false;
 		bool swimming = false;
 		bool placed = false;
+		bool climbing = false;
+		bool spare [ 3 ] = { };
 		vector3d velocity;
 		double in_air = 0.0;
 		double jump_asked = 1000.0;
