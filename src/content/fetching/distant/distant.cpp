@@ -9,6 +9,19 @@ constinit content::distant_files content::distant_now;
 
 content::distant_hold* content::distant_open ( const stock::text& address, const stock::atomic < int32_t >* stop, int64_t& size, stock::text& why ) {
 
+	distant_hold* made = distant_begin ( address, stop, why );
+
+	if ( !made || distant_wait ( *made, size, why ) )
+		return made;
+
+	distant_drop ( made );
+
+	return nullptr;
+
+}
+
+content::distant_hold* content::distant_begin ( const stock::text& address, const stock::atomic < int32_t >* stop, stock::text& why ) {
+
 	distant_file* found = nullptr;
 	net::place place;
 
@@ -47,29 +60,43 @@ content::distant_hold* content::distant_open ( const stock::text& address, const
 	}
 
 	distant_hold* made = stock::create < distant_hold > ( stock::memory_tag::FILES );
-	int64_t end = os::clock_now ( ) + DISTANT_PATIENCE;
 
 	made->of = found;
 	made->stop = stop;
 
-	{
+	return made;
 
-		os::lock_hold hold ( found->lock );
+}
 
-		while ( found->size < 0 && !found->failed && os::clock_now ( ) < end && ( !stop || stop->load ( ) == 0 ) )
-			found->arrived.wait ( found->lock, DISTANT_LOOK );
+bool content::distant_wait ( distant_hold& of, int64_t& size, stock::text& why ) {
 
-		size = found->size;
-		why = size >= 0 ? stock::text ( ) : found->why.empty ( ) ? stock::text ( "the server does not answer" ) : found->why;
+	distant_file& from = *of.of;
+	int64_t end = os::clock_now ( ) + DISTANT_PATIENCE;
+	os::lock_hold hold ( from.lock );
 
-	}
+	while ( from.size < 0 && !from.failed && os::clock_now ( ) < end && of.leaving.load ( ) == 0 && ( !of.stop || of.stop->load ( ) == 0 ) )
+		from.arrived.wait ( from.lock, DISTANT_LOOK );
 
-	if ( size >= 0 )
-		return made;
+	size = from.size;
+	why = size >= 0 ? stock::text ( ) : from.why.empty ( ) ? stock::text ( "the server does not answer" ) : from.why;
 
-	distant_drop ( made );
+	return size >= 0;
 
-	return nullptr;
+}
+
+double content::distant_speed ( distant_hold& of ) {
+
+	os::lock_hold hold ( of.of->lock );
+
+	if ( of.of->came < DISTANT_TELLING || of.of->spent <= 0 )
+		return 0.0;
+
+	double speed = static_cast < double > ( of.of->came ) * 1.0e9 / static_cast < double > ( of.of->spent );
+
+	of.of->came = 0;
+	of.of->spent = 0;
+
+	return speed;
 
 }
 
@@ -256,6 +283,13 @@ void content::distant_run ( void* given ) {
 
 			os::lock_hold hold ( of.lock );
 
+			if ( of.unsized ) {
+
+				of.unsized = false;
+				of.blocks.clear ( );
+
+			}
+
 			next = of.size == 0 ? -1 : distant_next ( of );
 
 			if ( !of.ranges || of.coming.which != next )
@@ -285,7 +319,8 @@ void content::distant_run ( void* given ) {
 
 			os::lock_hold hold ( of.lock );
 
-			again = again || distant_next ( of ) != next;
+			distant_whole ( of );
+			again = again || of.size == 0 || distant_next ( of ) != next;
 			why = again ? why : stock::text ( "the server ends it early" );
 
 		}
@@ -318,6 +353,20 @@ bool content::distant_start ( void* given, int64_t from, int64_t size ) {
 	distant_file& of = *static_cast < distant_file* > ( given );
 	os::lock_hold hold ( of.lock );
 
+	of.beat = os::clock_now ( );
+
+	if ( size < 0 && from == 0 && of.size < 0 ) {
+
+		of.unsized = true;
+		of.ranges = false;
+		of.at = 0;
+		of.coming.which = 0;
+		of.coming.bytes.clear ( );
+
+		return true;
+
+	}
+
 	if ( size < 0 || ( from != of.asked && from != 0 ) || ( of.size >= 0 && size != of.size ) ) {
 
 		of.why = stock::text ( size < 0 ? "the server does not say how long it is" : of.size >= 0 && size != of.size ? "it changed on the server while it was read" : "the server sent another part than the one asked for" );
@@ -347,6 +396,45 @@ bool content::distant_take ( void* given, const uint8_t* bytes, int32_t size ) {
 
 	distant_file& of = *static_cast < distant_file* > ( given );
 
+	{
+
+		os::lock_hold hold ( of.lock );
+
+		of.spent += os::clock_now ( ) - of.beat;
+		of.came += size;
+
+	}
+
+	bool more = distant_pour ( of, bytes, size );
+	os::lock_hold hold ( of.lock );
+
+	of.beat = os::clock_now ( );
+
+	return more;
+
+}
+
+void content::distant_whole ( distant_file& of ) {
+
+	if ( !of.unsized )
+		return;
+
+	if ( !of.coming.bytes.empty ( ) ) {
+
+		of.blocks.push ( distant_block ( ) );
+		of.blocks.back ( ).which = of.coming.which;
+		stock::swap ( of.blocks.back ( ).bytes, of.coming.bytes );
+
+	}
+
+	of.unsized = false;
+	of.size = of.at;
+	of.arrived.wake_all ( );
+
+}
+
+bool content::distant_pour ( distant_file& of, const uint8_t* bytes, int32_t size ) {
+
 	while ( size > 0 && of.stop.load ( ) == 0 ) {
 
 		{
@@ -354,8 +442,19 @@ bool content::distant_take ( void* given, const uint8_t* bytes, int32_t size ) {
 			os::lock_hold hold ( of.lock );
 			int32_t part = stock::min ( size, DISTANT_BLOCK - of.coming.bytes.count ( ) );
 
-			if ( of.at + part > of.size )
+			if ( !of.unsized && of.at + part > of.size )
 				return false;
+
+			if ( of.unsized && of.at + part > static_cast < int64_t > ( DISTANT_BLOCK ) * DISTANT_BLOCKS_MOST ) {
+
+				of.why = stock::text ( "the server does not say how long it is, and it is larger than 64 MB" );
+				of.failed = true;
+				of.stop.store ( 1 );
+				of.arrived.wake_all ( );
+
+				return false;
+
+			}
 
 			of.coming.bytes.add ( bytes, part );
 			of.at += part;
@@ -364,9 +463,9 @@ bool content::distant_take ( void* given, const uint8_t* bytes, int32_t size ) {
 			size -= part;
 			of.arrived.wake_all ( );
 
-			if ( of.coming.bytes.count ( ) < DISTANT_BLOCK && of.at < of.size ) {
+			if ( of.coming.bytes.count ( ) < DISTANT_BLOCK && ( of.unsized || of.at < of.size ) ) {
 
-				if ( distant_far ( of ) )
+				if ( !of.unsized && distant_far ( of ) )
 					return false;
 
 				continue;
@@ -427,7 +526,7 @@ bool content::distant_keep ( distant_file& of ) {
 		of.coming.which = which + 1;
 		of.arrived.wake_all ( );
 
-		if ( of.at >= of.size )
+		if ( of.unsized || of.at >= of.size )
 			return true;
 
 	}

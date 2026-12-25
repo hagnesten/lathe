@@ -14,6 +14,7 @@
 #define DISTANT_BLOCKS_MOST 256
 #define DISTANT_AHEAD 32
 #define DISTANT_NEAR 4
+#define DISTANT_TELLING 65536
 #define DISTANT_TRIES 4
 #define DISTANT_REST 250000000ll
 #define DISTANT_LOOK 20000000ll
@@ -50,6 +51,10 @@ namespace content {
 		int32_t holders = 0;
 		int32_t tries = 0;
 		int64_t left = 0;
+		int64_t came = 0;
+		int64_t spent = 0;
+		int64_t beat = 0;
+		bool unsized = false;
 		bool failed = false;
 		stock::text why;
 
@@ -80,6 +85,12 @@ namespace content {
 
 	distant_hold* distant_open ( const stock::text& address, const stock::atomic < int32_t >* stop, int64_t& size, stock::text& why );
 
+	distant_hold* distant_begin ( const stock::text& address, const stock::atomic < int32_t >* stop, stock::text& why );
+
+	bool distant_wait ( distant_hold& of, int64_t& size, stock::text& why );
+
+	double distant_speed ( distant_hold& of );
+
 	os::file_error distant_read ( void* given, int64_t offset, void* into, int64_t size, int64_t& got );
 
 	void distant_leave ( distant_hold& of );
@@ -97,6 +108,10 @@ namespace content {
 	bool distant_start ( void* given, int64_t from, int64_t size );
 
 	bool distant_take ( void* given, const uint8_t* bytes, int32_t size );
+
+	bool distant_pour ( distant_file& of, const uint8_t* bytes, int32_t size );
+
+	void distant_whole ( distant_file& of );
 
 	bool distant_far ( const distant_file& of );
 

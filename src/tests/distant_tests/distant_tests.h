@@ -22,6 +22,8 @@ namespace tests {
 
 	void films_play_from_the_web ( check& report );
 
+	void stills_wait_for_films_from_the_web ( check& report );
+
 	void distant_tests ( suite& into );
 
 }

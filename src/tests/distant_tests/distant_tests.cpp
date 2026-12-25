@@ -30,10 +30,10 @@ void tests::distant_long_film ( stock::list < uint8_t >& out ) {
 
 void tests::distant_files_are_read_from_any_place ( check& report ) {
 
-	const web_habit habits [ 4 ] = { web_habit::PLAIN, web_habit::BREAKS, web_habit::NO_RANGES, web_habit::MOVES };
-	const char* const names [ 4 ] = { "a plain server", "one that breaks off", "one that cannot send parts", "one that moved" };
+	const web_habit habits [ 5 ] = { web_habit::PLAIN, web_habit::BREAKS, web_habit::NO_RANGES, web_habit::MOVES, web_habit::CHUNKED };
+	const char* const names [ 5 ] = { "a plain server", "one that breaks off", "one that cannot send parts", "one that moved", "one that does not say how long its files are" };
 
-	for ( int32_t k = 0; k < 4; k++ ) {
+	for ( int32_t k = 0; k < 5; k++ ) {
 
 		web_bench bench;
 		stock::random_state dice = stock::random_seeded ( 7 );
@@ -82,13 +82,15 @@ void tests::distant_files_say_why_they_cannot_be_read ( check& report ) {
 	stock::text why;
 	int64_t size = 0;
 
+	bench.bytes.resize ( DISTANT_BLOCK * DISTANT_BLOCKS_MOST + 1 );
+
 	if ( !web_bench_start ( bench, report ) )
 		return;
 
 	bench.habit.store ( static_cast < int32_t > ( web_habit::LOSES ) );
 	report.expect ( !content::distant_open ( web_bench_address ( bench, "/lost" ), nullptr, size, why ) && why.find ( "answered 404" ) > 0, why.get ( ) );
 	bench.habit.store ( static_cast < int32_t > ( web_habit::CHUNKED ) );
-	report.expect ( !content::distant_open ( web_bench_address ( bench, "/endless" ), nullptr, size, why ) && why == "the server does not say how long it is", why.get ( ) );
+	report.expect ( !content::distant_open ( web_bench_address ( bench, "/endless" ), nullptr, size, why ) && why == "the server does not say how long it is, and it is larger than 64 MB", why.get ( ) );
 	report.expect ( !content::distant_open ( stock::text ( "http://a b" ), nullptr, size, why ) && why.find ( "is no web address" ) > 0, why.get ( ) );
 	content::distant_clear ( );
 
@@ -213,6 +215,33 @@ void tests::films_play_from_the_web ( check& report ) {
 
 }
 
+void tests::stills_wait_for_films_from_the_web ( check& report ) {
+
+	web_bench server;
+	filming_bench bench;
+	coded_film film;
+	stock::list < uint8_t > pixels;
+	stock::text why;
+
+	coded_stream ( coded_looks [ 0 ], film.pictures );
+	coded_mp4 ( coded_looks [ 0 ], film, false, server.bytes );
+
+	if ( !films_bench_start ( bench.folder, report ) || !web_bench_start ( server, report ) )
+		return;
+
+	stock::text scene = stock::writer ( ).add ( "lathe scene 1\n@1 entity\n@1 name.value \"screen\"\n@1 position.value 0 0 0\n@1 sprite_2d.picture \"wall\"\n@1 sprite_2d.size 40 30\n@1 film.file \"" ).add ( web_bench_address ( server, "/shot.mp4" ) ).add ( "\"\n@1 film.screen \"wall\"\n" ).take ( );
+
+	if ( !filming_start ( bench, scene.get ( ), report ) )
+		return;
+
+	report.expect ( play::play_picture ( bench.play, FILMING_TESTS_WIDTH, FILMING_TESTS_HEIGHT, pixels, why ) && bench.play.films.shown == 1 && bench.play.films.problem.empty ( ), why.empty ( ) ? "the first still shows a film from the web" : why.get ( ) );
+	play::play_stop ( bench.play );
+	server.stop.store ( 1 );
+	content::distant_clear ( );
+	content::noting_clear ( );
+
+}
+
 void tests::distant_tests ( suite& into ) {
 
 	into.add ( "distant_files_are_read_from_any_place", distant_files_are_read_from_any_place );
@@ -220,5 +249,6 @@ void tests::distant_tests ( suite& into ) {
 	into.add ( "distant_reads_can_be_left", distant_reads_can_be_left );
 	into.add ( "long_films_start_before_they_are_read", long_films_start_before_they_are_read );
 	into.add ( "films_play_from_the_web", films_play_from_the_web );
+	into.add ( "stills_wait_for_films_from_the_web", stills_wait_for_films_from_the_web );
 
 }

@@ -17,6 +17,7 @@
 #define SCREENING_FADE 256
 #define SCREENING_IDLE 120
 #define SCREENING_UNWATCHED 30
+#define SCREENING_REST 5000000ll
 
 namespace play {
 

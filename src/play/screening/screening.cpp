@@ -308,6 +308,11 @@ void play::screening_show_one ( screening_state& state, const stock::text& path,
 
 	}
 
+	int64_t end = paint.pictures.patient ? os::clock_now ( ) + ROLLING_PATIENCE : 0;
+
+	while ( screening_look ( state, path ).waiting && os::clock_now ( ) < end )
+		os::clock_rest ( SCREENING_REST );
+
 	if ( screen->seen == state.round || !screening_look ( state, path ).fine )
 		return;
 
