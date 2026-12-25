@@ -6727,6 +6727,9 @@
     <Filter Include="src\tests\timing_tests">
       <UniqueIdentifier>{45E01A3E-AD2F-8EDA-0FD2-30FD1E85D4C1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\tinting_tests">
+      <UniqueIdentifier>{BBCE28BB-FAD9-A37E-1239-812C4C67D850}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\tints_tests">
       <UniqueIdentifier>{5DA6DBD5-2092-41F3-A191-7A16A8D9B08E}</UniqueIdentifier>
     </Filter>
@@ -14048,6 +14051,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\timing_tests\timing_tests.cpp">
       <Filter>src\tests\timing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\tinting_tests\tinting_tests.cpp">
+      <Filter>src\tests\tinting_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\tints_tests\tints_tests.cpp">
       <Filter>src\tests\tints_tests</Filter>
@@ -21550,6 +21556,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\timing_tests\timing_tests.h">
       <Filter>src\tests\timing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tinting_tests\tinting_tests.h">
+      <Filter>src\tests\tinting_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\tints_tests\tints_tests.h">
       <Filter>src\tests\tints_tests</Filter>

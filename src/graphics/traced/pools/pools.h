@@ -6,7 +6,8 @@
 #include "gpu/rays/rays.h"
 #include "gpu/resources/resources.h"
 
-#define POOLS_POINT_BYTES 48
+#define POOLS_POINT_BYTES 56
+#define POOLS_POINT_PAIRS 7
 #define POOLS_FIRST_ROOM 65536
 #define POOLS_REST_FRAMES 240
 #define POOLS_TRIANGLES_A_FRAME 1000000

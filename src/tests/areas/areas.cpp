@@ -557,6 +557,7 @@
 #include "tests/tilework_tests/tilework_tests.h"
 #include "tests/tiling_tests/tiling_tests.h"
 #include "tests/timing_tests/timing_tests.h"
+#include "tests/tinting_tests/tinting_tests.h"
 #include "tests/tints_tests/tints_tests.h"
 #include "tests/toning_tests/toning_tests.h"
 #include "tests/traced_tests/traced_tests.h"
@@ -1173,6 +1174,7 @@ void tests::areas_add ( suite& into ) {
 	tilework_tests ( into );
 	tiling_tests ( into );
 	timing_tests ( into );
+	tinting_tests ( into );
 	tints_tests ( into );
 	toning_tests ( into );
 	traced_tests ( into );

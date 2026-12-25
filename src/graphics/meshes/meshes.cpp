@@ -576,7 +576,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tif ( cut > 0 && mesh_material.through.w < 0 && mesh_card_gone ( from, at.toward_eye ) )\n"
 	"\t\tdiscard;\n"
 	"\tif ( ( cut > 0 || min ( from.finish.w, mesh_material.surface.w ) < 0 ) && mesh_material.glass.w == 0 )\n"
-	"\t\tbase.a = from.color.a * from.tint.a * mesh_material.color.a;\n"
+	"\t\tbase.a = from.color.a * mesh_material.color.a;\n"
 	"\tif ( mesh_lamps [ 34u ].x < -1.5 && mesh_lamps [ 34u ].x > -2.5 )\n"
 	"\t\treturn float4 ( floor ( from.lit.x / 262144.0 ), 0.0, 0.0, 1.0 );\n"
 	"\tfloat3 turned_across = ddx ( n );\n"

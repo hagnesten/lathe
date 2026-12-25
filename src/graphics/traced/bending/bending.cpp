@@ -8,10 +8,10 @@ constinit const char* const graphics::bending_source =
 	"\tuint4 from;\n"
 	"}\n"
 	"\n"
-	"[pass] buffer < float4 > bend_points;\n"
+	"[pass] buffer < uint2 > bend_points;\n"
 	"[pass] buffer < uint4 > bend_bones;\n"
 	"[pass] buffer < float4 > bend_joints;\n"
-	"[pass] rw_buffer < float4 > bend_into;\n"
+	"[pass] rw_buffer < uint2 > bend_into;\n"
 	"\n"
 	"float4 bend_row ( uint4 joints, float4 weights, uint row ) {\n"
 	"\tuint4 at = ( joints + uint4 ( bend_knobs.from.z ) ) * 3u + uint4 ( row );\n"
@@ -21,11 +21,11 @@ constinit const char* const graphics::bending_source =
 	"compute ( 64, 1, 1 ) void bend_run ( uint3 thread : thread_id ) {\n"
 	"\tif ( thread.x >= bend_knobs.from.y )\n"
 	"\t\treturn;\n"
-	"\tuint read = bend_knobs.from.x + thread.x * 3u;\n"
-	"\tuint write = bend_knobs.from.w + thread.x * 3u;\n"
-	"\tfloat4 first = bend_points [ read ];\n"
-	"\tfloat4 second = bend_points [ read + 1u ];\n"
-	"\tfloat4 third = bend_points [ read + 2u ];\n"
+	"\tuint read = bend_knobs.from.x + thread.x * 7u;\n"
+	"\tuint write = bend_knobs.from.w + thread.x * 7u;\n"
+	"\tfloat4 first = as_float ( uint4 ( bend_points [ read ], bend_points [ read + 1u ] ) );\n"
+	"\tfloat4 second = as_float ( uint4 ( bend_points [ read + 2u ], bend_points [ read + 3u ] ) );\n"
+	"\tfloat4 third = as_float ( uint4 ( bend_points [ read + 4u ], bend_points [ read + 5u ] ) );\n"
 	"\tuint4 joints = bend_bones [ thread.x * 2u ];\n"
 	"\tuint4 raw = bend_bones [ thread.x * 2u + 1u ];\n"
 	"\tfloat4 weights = float4 ( as_float ( raw.x ), as_float ( raw.y ), as_float ( raw.z ), as_float ( raw.w ) );\n"
@@ -40,9 +40,13 @@ constinit const char* const graphics::bending_source =
 	"\t\tsecond = float4 ( dot ( row1.xyz, facing ), dot ( row2.xyz, facing ), second.zw );\n"
 	"\t\tthird = float4 ( dot ( row0.xyz, leaning ), dot ( row1.xyz, leaning ), dot ( row2.xyz, leaning ), third.w );\n"
 	"\t}\n"
-	"\tbend_into [ write ] = first;\n"
-	"\tbend_into [ write + 1u ] = second;\n"
-	"\tbend_into [ write + 2u ] = third;\n"
+	"\tbend_into [ write ] = as_uint ( first.xy );\n"
+	"\tbend_into [ write + 1u ] = as_uint ( first.zw );\n"
+	"\tbend_into [ write + 2u ] = as_uint ( second.xy );\n"
+	"\tbend_into [ write + 3u ] = as_uint ( second.zw );\n"
+	"\tbend_into [ write + 4u ] = as_uint ( third.xy );\n"
+	"\tbend_into [ write + 5u ] = as_uint ( third.zw );\n"
+	"\tbend_into [ write + 6u ] = bend_points [ read + 6u ];\n"
 	"}\n";
 
 bool graphics::bending_begin ( bending_state& state, gpu::device on ) {
@@ -193,7 +197,7 @@ bool graphics::bending_run ( bending_state& state, pool_state& pool, gpu::comman
 		return gpu::copy_buffer ( list, from.points, from.points_at, pool.points.data, into.points_at.first * POOLS_POINT_BYTES, from.count * POOLS_POINT_BYTES );
 
 	const gpu::buffer buffers [ BENDING_BUFFERS ] = { from.points, from.bones, from.joints, pool.points.data };
-	const uint32_t knobs [ 4 ] = { static_cast < uint32_t > ( from.points_at / 16 ), static_cast < uint32_t > ( from.count ), static_cast < uint32_t > ( from.first_joint ), static_cast < uint32_t > ( into.points_at.first * 3 ) };
+	const uint32_t knobs [ 4 ] = { static_cast < uint32_t > ( from.points_at / 8 ), static_cast < uint32_t > ( from.count ), static_cast < uint32_t > ( from.first_joint ), static_cast < uint32_t > ( into.points_at.first * POOLS_POINT_PAIRS ) };
 	gpu::bind_item items [ BENDING_BUFFERS ];
 
 	for ( int32_t i = 0; i < BENDING_BUFFERS; i++ ) {
