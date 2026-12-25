@@ -1,4 +1,6 @@
 #include "content/holding/holding.h"
+#include "content/packs/mounting/mounting.h"
+#include "os/time/clock/clock.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
@@ -51,6 +53,16 @@ void content::holding_lines ( stock::list < held_line >& out ) {
 		made.state = holding_whole ( *one, 0 );
 		made.wanted = one->owners.count ( );
 		made.why = one->made.why;
+		made.kind = one->kind;
+		made.bytes = one->bytes;
+		made.began = one->began;
+		made.took = one->took;
+		made.let_go = one->owners.empty ( ) ? one->let_go : 0;
+
+		for ( const held_file* other : holding_now.list->files )
+			if ( one->owners.has ( other ) )
+				made.by.push ( other->path );
+
 		out.push ( made );
 
 	}
@@ -104,6 +116,8 @@ void content::holding_run ( void* given ) {
 
 		held_file& one = *door.list->waiting [ 0 ];
 		held_made made;
+		int64_t began = os::clock_now ( );
+		int64_t bytes = 0;
 		bool fine = false;
 
 		door.list->waiting.remove ( 0 );
@@ -117,10 +131,16 @@ void content::holding_run ( void* given ) {
 
 			fine = one.kind->make ( one.path, made );
 
+			if ( mounting_size ( one.path, bytes ) != os::file_error::NONE )
+				bytes = 0;
+
 		}
 
 		door.lock.take ( );
 		one.working = false;
+		one.bytes = bytes;
+		one.began = began;
+		one.took = os::clock_now ( ) - began;
 
 		if ( one.made.data )
 			one.kind->drop ( one.made.data );

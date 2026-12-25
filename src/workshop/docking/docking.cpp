@@ -177,8 +177,71 @@ void workshop::dock_workspace_profile ( dock_layout& layout ) {
 
 }
 
+void workshop::dock_workspace_3d ( dock_layout& layout ) {
+
+	int32_t side [ 1 ] = { static_cast < int32_t > ( dock_view::HIERARCHY ) };
+	int32_t middle [ 4 ] = { static_cast < int32_t > ( dock_view::SCENE ), static_cast < int32_t > ( dock_view::GAME ), static_cast < int32_t > ( dock_view::MATERIAL ), static_cast < int32_t > ( dock_view::CODE ) };
+	int32_t below [ 4 ] = { static_cast < int32_t > ( dock_view::CONTENT ), static_cast < int32_t > ( dock_view::CONSOLE ), static_cast < int32_t > ( dock_view::LOG ), static_cast < int32_t > ( dock_view::ERRORS ) };
+	int32_t inspector [ 1 ] = { static_cast < int32_t > ( dock_view::INSPECTOR ) };
+
+	layout = dock_layout ( );
+	layout.name = stock::text ( "3D" );
+
+	int32_t left = dock_group ( layout, side, 1, 0 );
+	int32_t views = dock_group ( layout, middle, 4, 0 );
+	int32_t bottom = dock_group ( layout, below, 4, 0 );
+	int32_t right = dock_group ( layout, inspector, 1, 0 );
+	int32_t under = dock_split ( layout, false, true, 220.0f, views, bottom );
+	int32_t rest = dock_split ( layout, true, true, 380.0f, under, right );
+
+	layout.root = dock_split ( layout, true, false, 260.0f, left, rest );
+
+}
+
+void workshop::dock_workspace_animate ( dock_layout& layout ) {
+
+	int32_t side [ 1 ] = { static_cast < int32_t > ( dock_view::HIERARCHY ) };
+	int32_t middle [ 3 ] = { static_cast < int32_t > ( dock_view::SCENE ), static_cast < int32_t > ( dock_view::GAME ), static_cast < int32_t > ( dock_view::MACHINE ) };
+	int32_t below [ 3 ] = { static_cast < int32_t > ( dock_view::ANIMATION ), static_cast < int32_t > ( dock_view::CONTENT ), static_cast < int32_t > ( dock_view::CONSOLE ) };
+	int32_t inspector [ 1 ] = { static_cast < int32_t > ( dock_view::INSPECTOR ) };
+
+	layout = dock_layout ( );
+	layout.name = stock::text ( "Animate" );
+
+	int32_t left = dock_group ( layout, side, 1, 0 );
+	int32_t views = dock_group ( layout, middle, 3, 0 );
+	int32_t bottom = dock_group ( layout, below, 3, 0 );
+	int32_t right = dock_group ( layout, inspector, 1, 0 );
+	int32_t under = dock_split ( layout, false, true, 400.0f, views, bottom );
+	int32_t rest = dock_split ( layout, true, true, 340.0f, under, right );
+
+	layout.root = dock_split ( layout, true, false, 240.0f, left, rest );
+
+}
+
+void workshop::dock_workspace_interface ( dock_layout& layout ) {
+
+	int32_t middle [ 3 ] = { static_cast < int32_t > ( dock_view::INTERFACE ), static_cast < int32_t > ( dock_view::GAME ), static_cast < int32_t > ( dock_view::SCENE ) };
+	int32_t below [ 4 ] = { static_cast < int32_t > ( dock_view::CONTENT ), static_cast < int32_t > ( dock_view::HIERARCHY ), static_cast < int32_t > ( dock_view::CONSOLE ), static_cast < int32_t > ( dock_view::ERRORS ) };
+	int32_t inspector [ 1 ] = { static_cast < int32_t > ( dock_view::INSPECTOR ) };
+
+	layout = dock_layout ( );
+	layout.name = stock::text ( "Interface" );
+
+	int32_t views = dock_group ( layout, middle, 3, 0 );
+	int32_t bottom = dock_group ( layout, below, 4, 0 );
+	int32_t right = dock_group ( layout, inspector, 1, 0 );
+	int32_t under = dock_split ( layout, false, true, 220.0f, views, bottom );
+
+	layout.root = dock_split ( layout, true, true, 360.0f, under, right );
+
+}
+
 const workshop::dock_workspace workshop::dock_workspaces [ DOCK_WORKSPACES ] = {
 	{ "2D", dock_workspace_2d },
+	{ "3D", dock_workspace_3d },
+	{ "Animate", dock_workspace_animate },
+	{ "Interface", dock_workspace_interface },
 	{ "Code", dock_workspace_code },
 	{ "Profile", dock_workspace_profile }
 };

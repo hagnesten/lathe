@@ -44,6 +44,8 @@ namespace tests {
 
 	void keeping_loads_for_a_shipped_game ( check& report );
 
+	void ahead_view_lists_what_is_loaded ( check& report );
+
 	void holding_tests ( suite& into );
 
 }

@@ -386,6 +386,14 @@ A picture or model that is still loading is not drawn, and a `sound_3d` starts w
 
 How soon a file is ready depends on the disk. Use it for what is shown and heard, not for the rules of a game that has to run the same on every machine or in a replay. On a server without pictures or sound every known asset is `READY`.
 
+### What is loaded
+
+![The Loaded Ahead view: the pictures, models and sounds a game asked for under a bar for each kind, with their size, when each one loaded, its state and what wants it](../media/loaded-ahead.png)
+
+Window > Loaded Ahead (`view_show view=ahead`) lists the files the running game loaded ahead (`src/workshop/views/ahead`), under a bar for each kind that folds them away. The bar beside each file starts when its loading began and is as long as it took, so files loaded at the same time lie under each other; resting on it gives the milliseconds. The state is loading, ready, what went wrong, or how soon a file the game let go is freed. Wanted by names the game, or the scene or data file that needs it, and a click on a row lists all of them.
+
+`files_ahead` gives the same list as text. Files that are read when they are first shown or played, without being asked for, are not in it.
+
 ### Reading any file
 
 `read` gives the bytes of any file in the game's folder, for levels, dialogue or data in a form of the game's own:

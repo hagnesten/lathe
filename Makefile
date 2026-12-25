@@ -2050,6 +2050,7 @@ SOURCES = \
 	src/video/waves/waves.cpp \
 	src/workshop/actions/actions.cpp \
 	src/workshop/adopting/adopting.cpp \
+	src/workshop/ahead/ahead.cpp \
 	src/workshop/arranging/arranging.cpp \
 	src/workshop/assisting/assisting.cpp \
 	src/workshop/bending/bending.cpp \
@@ -2219,6 +2220,7 @@ SOURCES = \
 	src/workshop/versioning/versioning.cpp \
 	src/workshop/viewing/viewing.cpp \
 	src/workshop/views/adding/adding.cpp \
+	src/workshop/views/ahead/ahead.cpp \
 	src/workshop/views/animation/animation.cpp \
 	src/workshop/views/assistant/assistant.cpp \
 	src/workshop/views/body/body.cpp \
@@ -4450,6 +4452,7 @@ HEADERS = \
 	src/video/waves/waves.h \
 	src/workshop/actions/actions.h \
 	src/workshop/adopting/adopting.h \
+	src/workshop/ahead/ahead.h \
 	src/workshop/arranging/arranging.h \
 	src/workshop/assisting/assisting.h \
 	src/workshop/bending/bending.h \
@@ -4621,6 +4624,7 @@ HEADERS = \
 	src/workshop/versioning/versioning.h \
 	src/workshop/viewing/viewing.h \
 	src/workshop/views/adding/adding.h \
+	src/workshop/views/ahead/ahead.h \
 	src/workshop/views/animation/animation.h \
 	src/workshop/views/assistant/assistant.h \
 	src/workshop/views/body/body.h \

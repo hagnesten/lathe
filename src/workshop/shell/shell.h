@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "gui/nodes/nodes.h"
 #include "workshop/actions/actions.h"
+#include "workshop/ahead/ahead.h"
 #include "workshop/latching/latching.h"
 #include "workshop/calling/calling.h"
 #include "workshop/hiding/hiding.h"
@@ -759,6 +760,7 @@ namespace workshop {
 		int32_t log_seen = 0;
 		bool errors_hidden [ SHELL_PROBLEM_LEVELS ] = { false, false, false };
 		order_sheet order;
+		ahead_sheet ahead;
 		stock::list < stock::text > output_imports;
 		stock::list < stock::text > output_files;
 		stock::list < content::noted_file > output_notes;

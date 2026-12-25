@@ -6640,6 +6640,9 @@
     <Filter Include="src\workshop\adopting">
       <UniqueIdentifier>{42253F7A-794C-6F1F-9032-7F0850102D17}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\ahead">
+      <UniqueIdentifier>{C0A521B7-F5E0-81BE-A1EE-86F440BFDC06}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\arranging">
       <UniqueIdentifier>{44BF300A-FCE4-593B-09D8-C16853D82460}</UniqueIdentifier>
     </Filter>
@@ -7158,6 +7161,9 @@
     </Filter>
     <Filter Include="src\workshop\views\adding">
       <UniqueIdentifier>{F804A843-B9E5-7CF4-77E3-A4EE4344458E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\ahead">
+      <UniqueIdentifier>{615EE9D1-7461-AE11-9460-DAEF1854B7B7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\animation">
       <UniqueIdentifier>{6B1E0095-07F0-14D9-C2F6-19FE2FA2B3C5}</UniqueIdentifier>
@@ -13608,6 +13614,9 @@
     <ClCompile Include="src\workshop\adopting\adopting.cpp">
       <Filter>src\workshop\adopting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\ahead\ahead.cpp">
+      <Filter>src\workshop\ahead</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\arranging\arranging.cpp">
       <Filter>src\workshop\arranging</Filter>
     </ClCompile>
@@ -14114,6 +14123,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\adding\adding.cpp">
       <Filter>src\workshop\views\adding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\ahead\ahead.cpp">
+      <Filter>src\workshop\views\ahead</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\animation\animation.cpp">
       <Filter>src\workshop\views\animation</Filter>
@@ -20762,6 +20774,9 @@
     <ClInclude Include="src\workshop\adopting\adopting.h">
       <Filter>src\workshop\adopting</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\ahead\ahead.h">
+      <Filter>src\workshop\ahead</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\arranging\arranging.h">
       <Filter>src\workshop\arranging</Filter>
     </ClInclude>
@@ -21274,6 +21289,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\adding\adding.h">
       <Filter>src\workshop\views\adding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\ahead\ahead.h">
+      <Filter>src\workshop\views\ahead</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\animation\animation.h">
       <Filter>src\workshop\views\animation</Filter>

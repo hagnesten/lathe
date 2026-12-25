@@ -18,10 +18,10 @@
 #include "stock/strings/writer/writer.h"
 #include "world/assets/assets.h"
 
-constinit const content::held_kind play::keeping_pictures = { keeping_picture_make, nullptr, keeping_picture_drop };
-constinit const content::held_kind play::keeping_models = { keeping_model_make, keeping_model_twin, keeping_model_drop };
-constinit const content::held_kind play::keeping_sounds = { keeping_sound_make, nullptr, keeping_sound_drop };
-constinit const content::held_kind play::keeping_lists = { keeping_list_make, nullptr, keeping_list_drop };
+constinit const content::held_kind play::keeping_pictures = { keeping_picture_make, nullptr, keeping_picture_drop, "Pictures" };
+constinit const content::held_kind play::keeping_models = { keeping_model_make, keeping_model_twin, keeping_model_drop, "Models" };
+constinit const content::held_kind play::keeping_sounds = { keeping_sound_make, nullptr, keeping_sound_drop, "Sounds" };
+constinit const content::held_kind play::keeping_lists = { keeping_list_make, nullptr, keeping_list_drop, "Data" };
 
 bool play::keeping_picture_make ( const stock::text& path, content::held_made& out ) {
 

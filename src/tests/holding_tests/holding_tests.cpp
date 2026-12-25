@@ -5,6 +5,11 @@
 #include "tests/hearing_tests/hearing_tests.h"
 #include "tests/models_tests/models_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "tests/shell_tests/shell_tests.h"
+#include "tests/shell_tools/shell_tools.h"
+#include "os/time/clock/clock.h"
+#include "workshop/ahead/ahead.h"
+#include "workshop/journal/journal.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
@@ -510,6 +515,61 @@ void tests::keeping_loads_for_a_shipped_game ( check& report ) {
 
 }
 
+void tests::ahead_view_lists_what_is_loaded ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_values none;
+	workshop::action_result said;
+	int32_t owner = 0;
+
+	content::holding_stop ( );
+	content::holding_grace ( 3000000000ll );
+	holding_counts.gate.store ( 0 );
+	shell_bench_start ( bench );
+	workshop::journal_create ( bench.doc );
+	shell_bench_open ( bench );
+	workshop::shell_show ( made, workshop::dock_view::AHEAD );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Play the game to see the files it loads ahead" ), "with nothing loaded the view says when there is" );
+
+	content::holding_ask ( stock::text ( "list" ), holding_numbers, &owner );
+	content::holding_ask ( stock::text ( "missing" ), holding_numbers, &owner );
+	holding_wait ( stock::text ( "list" ) );
+	holding_wait ( stock::text ( "missing" ) );
+	made.ahead.read = 0;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.same ( made.ahead.lines.count ( ), 4, "the list, the two files it needs and the missing one are known" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Files" ) && shell_node ( made, gui::node_kind::TEXT, "Cannot be read" ), "under a bar for their kind, with what went wrong" );
+
+	for ( const content::held_line& one : made.ahead.lines ) {
+
+		if ( one.path == "a" )
+			report.expect ( workshop::ahead_wanted ( one, stock::text ( ) ) == "list", "a file another one needs names that one" );
+
+		if ( one.path == "list" )
+			report.expect ( workshop::ahead_wanted ( one, stock::text ( ) ) == "The game" && one.began > 0 && one.took >= 0, "one the game asked for says so, and knows when it loaded" );
+
+	}
+
+	report.expect ( workshop::ahead_files ( bench.at, none, said ) && said.message == "4 files" && said.value.find ( "missing: Cannot be read" ) >= 0, said.value.get ( ) );
+	made.ahead.search = stock::text ( "miss" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "missing" ) && !shell_node ( made, gui::node_kind::TEXT, "list" ), "a search leaves only what matches" );
+	made.ahead.search = stock::text ( );
+	content::holding_leave ( &owner, os::clock_now ( ) );
+	made.ahead.read = 0;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Let go, freed in 3 s" ), "a file let go says when it is freed" );
+	content::holding_stop ( );
+	content::holding_grace ( HOLDING_GRACE );
+
+}
+
 void tests::holding_tests ( suite& into ) {
 
 	into.add ( "holding_keeps_files_while_wanted", holding_keeps_files_while_wanted );
@@ -519,5 +579,6 @@ void tests::holding_tests ( suite& into ) {
 	into.add ( "keeping_fills_the_picture_and_model_caches", keeping_fills_the_picture_and_model_caches );
 	into.add ( "keeping_fills_the_sound_cache", keeping_fills_the_sound_cache );
 	into.add ( "keeping_loads_for_a_shipped_game", keeping_loads_for_a_shipped_game );
+	into.add ( "ahead_view_lists_what_is_loaded", ahead_view_lists_what_is_loaded );
 
 }

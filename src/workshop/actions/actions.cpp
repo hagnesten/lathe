@@ -67,6 +67,7 @@
 #include "workshop/shelving/shelving.h"
 #include "workshop/bookmarking/bookmarking.h"
 #include "workshop/presetting/presetting.h"
+#include "workshop/ahead/ahead.h"
 #include "workshop/tutoring/tutoring.h"
 #include "workshop/ordering/ordering.h"
 #include "workshop/turning/turning.h"
@@ -1006,6 +1007,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	shelving_register ( registry );
 	bookmarking_register ( registry );
 	presetting_register ( registry );
+	ahead_register ( registry );
 	tutoring_register ( registry );
 	ordering_register ( registry );
 	turning_register ( registry );

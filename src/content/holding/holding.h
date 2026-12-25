@@ -46,6 +46,7 @@ namespace content {
 		bool ( *make ) ( const stock::text& path, held_made& out ) = nullptr;
 		void* ( *twin ) ( const void* data ) = nullptr;
 		void ( *drop ) ( void* data ) = nullptr;
+		const char* name = "Files";
 
 	};
 
@@ -57,6 +58,9 @@ namespace content {
 		held_made made;
 		stock::list < const void* > owners;
 		int64_t let_go = 0;
+		int64_t bytes = 0;
+		int64_t began = 0;
+		int64_t took = 0;
 		bool working = false;
 		bool stale = false;
 
@@ -68,6 +72,12 @@ namespace content {
 		held_state state = held_state::ABSENT;
 		int32_t wanted = 0;
 		stock::text why;
+		const held_kind* kind = nullptr;
+		int64_t bytes = 0;
+		int64_t began = 0;
+		int64_t took = 0;
+		int64_t let_go = 0;
+		stock::list < stock::text > by;
 
 	};
 
