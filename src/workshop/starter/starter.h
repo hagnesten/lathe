@@ -5,7 +5,20 @@
 
 namespace workshop {
 
-	bool starter_make ( const stock::text& folder, const stock::text& name, stock::text& project, stock::text& why );
+	struct starter_kit {
+
+		const char* key = nullptr;
+		const char* title = nullptr;
+		const char* about = nullptr;
+		const char* scene = nullptr;
+		const char* actions = nullptr;
+		const char* parts = nullptr;
+		const char* header = nullptr;
+		const char* rules = nullptr;
+
+	};
+
+	bool starter_make ( const stock::text& folder, const stock::text& name, stock::text& project, stock::text& why, const starter_kit* kit = nullptr );
 
 	bool starter_write ( const stock::text& path, const char* letters, stock::text& why );
 

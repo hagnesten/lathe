@@ -6901,6 +6901,9 @@
     <Filter Include="src\workshop\rigging">
       <UniqueIdentifier>{A14651AC-442C-FEAC-7364-67850E6E52D5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\roaming">
+      <UniqueIdentifier>{27357B94-D4A8-028F-1C27-A5DF7812F0C4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\roving">
       <UniqueIdentifier>{C9949155-A357-B119-F5E2-3020D320DF2C}</UniqueIdentifier>
     </Filter>
@@ -6966,6 +6969,9 @@
     </Filter>
     <Filter Include="src\workshop\stenciling">
       <UniqueIdentifier>{C842474A-B62B-6C44-51C0-383A9F01E689}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\strolling">
+      <UniqueIdentifier>{73B4B13C-5569-457D-445D-E38EF15F256D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\suggesting">
       <UniqueIdentifier>{26C2693B-B957-503B-A837-E5588B6CC76A}</UniqueIdentifier>
@@ -13728,6 +13734,9 @@
     <ClCompile Include="src\workshop\rigging\rigging.cpp">
       <Filter>src\workshop\rigging</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\roaming\roaming.cpp">
+      <Filter>src\workshop\roaming</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\roving\roving.cpp">
       <Filter>src\workshop\roving</Filter>
     </ClCompile>
@@ -13790,6 +13799,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\stenciling\stenciling.cpp">
       <Filter>src\workshop\stenciling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\strolling\strolling.cpp">
+      <Filter>src\workshop\strolling</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp">
       <Filter>src\workshop\suggesting</Filter>
@@ -20753,6 +20765,9 @@
     <ClInclude Include="src\workshop\rigging\rigging.h">
       <Filter>src\workshop\rigging</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\roaming\roaming.h">
+      <Filter>src\workshop\roaming</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\roving\roving.h">
       <Filter>src\workshop\roving</Filter>
     </ClInclude>
@@ -20815,6 +20830,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\stenciling\stenciling.h">
       <Filter>src\workshop\stenciling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\strolling\strolling.h">
+      <Filter>src\workshop\strolling</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\suggesting\suggesting.h">
       <Filter>src\workshop\suggesting</Filter>

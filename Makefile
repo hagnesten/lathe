@@ -2136,6 +2136,7 @@ SOURCES = \
 	src/workshop/revealing/revealing.cpp \
 	src/workshop/revising/revising.cpp \
 	src/workshop/rigging/rigging.cpp \
+	src/workshop/roaming/roaming.cpp \
 	src/workshop/roving/roving.cpp \
 	src/workshop/rows/rows.cpp \
 	src/workshop/ruling/ruling.cpp \
@@ -2157,6 +2158,7 @@ SOURCES = \
 	src/workshop/stances/stances.cpp \
 	src/workshop/starter/starter.cpp \
 	src/workshop/stenciling/stenciling.cpp \
+	src/workshop/strolling/strolling.cpp \
 	src/workshop/suggesting/suggesting.cpp \
 	src/workshop/surfacing/surfacing.cpp \
 	src/workshop/swatches/swatches.cpp \
@@ -4493,6 +4495,7 @@ HEADERS = \
 	src/workshop/revealing/revealing.h \
 	src/workshop/revising/revising.h \
 	src/workshop/rigging/rigging.h \
+	src/workshop/roaming/roaming.h \
 	src/workshop/roving/roving.h \
 	src/workshop/rows/rows.h \
 	src/workshop/ruling/ruling.h \
@@ -4514,6 +4517,7 @@ HEADERS = \
 	src/workshop/stances/stances.h \
 	src/workshop/starter/starter.h \
 	src/workshop/stenciling/stenciling.h \
+	src/workshop/strolling/strolling.h \
 	src/workshop/suggesting/suggesting.h \
 	src/workshop/surfacing/surfacing.h \
 	src/workshop/swatches/swatches.h \

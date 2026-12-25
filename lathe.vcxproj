@@ -2103,6 +2103,7 @@
     <ClCompile Include="src\workshop\revealing\revealing.cpp" />
     <ClCompile Include="src\workshop\revising\revising.cpp" />
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
+    <ClCompile Include="src\workshop\roaming\roaming.cpp" />
     <ClCompile Include="src\workshop\roving\roving.cpp" />
     <ClCompile Include="src\workshop\rows\rows.cpp" />
     <ClCompile Include="src\workshop\ruling\ruling.cpp" />
@@ -2124,6 +2125,7 @@
     <ClCompile Include="src\workshop\stances\stances.cpp" />
     <ClCompile Include="src\workshop\starter\starter.cpp" />
     <ClCompile Include="src\workshop\stenciling\stenciling.cpp" />
+    <ClCompile Include="src\workshop\strolling\strolling.cpp" />
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp" />
     <ClCompile Include="src\workshop\surfacing\surfacing.cpp" />
     <ClCompile Include="src\workshop\swatches\swatches.cpp" />
@@ -4446,6 +4448,7 @@
     <ClInclude Include="src\workshop\revealing\revealing.h" />
     <ClInclude Include="src\workshop\revising\revising.h" />
     <ClInclude Include="src\workshop\rigging\rigging.h" />
+    <ClInclude Include="src\workshop\roaming\roaming.h" />
     <ClInclude Include="src\workshop\roving\roving.h" />
     <ClInclude Include="src\workshop\rows\rows.h" />
     <ClInclude Include="src\workshop\ruling\ruling.h" />
@@ -4467,6 +4470,7 @@
     <ClInclude Include="src\workshop\stances\stances.h" />
     <ClInclude Include="src\workshop\starter\starter.h" />
     <ClInclude Include="src\workshop\stenciling\stenciling.h" />
+    <ClInclude Include="src\workshop\strolling\strolling.h" />
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />
     <ClInclude Include="src\workshop\surfacing\surfacing.h" />
     <ClInclude Include="src\workshop\swatches\swatches.h" />

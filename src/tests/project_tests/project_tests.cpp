@@ -8,6 +8,8 @@
 #include "ship/player/player.h"
 #include "ship/bundle/bundle.h"
 #include "workshop/starter/starter.h"
+#include "workshop/strolling/strolling.h"
+#include "stock/math/scalar/scalar.h"
 #include "workshop/hub/hub.h"
 #include "os/time/clock/clock.h"
 #include "stock/calendar/dates/dates.h"
@@ -324,6 +326,123 @@ void tests::project_starter_ships_and_plays ( check& report ) {
 
 }
 
+bool tests::project_starter_open ( check& report, const workshop::starter_kit& kit, const char* test, stock::text& root, ship::player_state& played ) {
+
+	code::toolset tools;
+	ship::ship_request asked;
+	ship::ship_result made;
+	workshop::project game;
+	stock::text path;
+	stock::text why;
+
+	if ( !driver_prepare ( test, tools, asked.sdk, root ) )
+		return false;
+
+	bool fine = report.expect ( workshop::starter_make ( root, stock::text ( "Start" ), path, why, &kit ) && workshop::project_open ( path, game, why ), why.empty ( ) ? "the starter is a project that opens" : why.get ( ) );
+
+	if ( fine ) {
+
+		os::program_path ( asked.program );
+		asked.name = game.name;
+		asked.scene = workshop::project_path ( game, game.scene );
+		asked.module = workshop::project_path ( game, game.module );
+		asked.actions = workshop::project_path ( game, game.actions );
+		asked.out = stock::path_join ( root, "shipped" );
+		asked.build = stock::path_join ( root, "objects" );
+
+		if ( !ship::ship_make ( asked, tools, made ) ) {
+
+			stock::writer said;
+
+			said.add ( made.problem ).letter ( '\n' );
+			code::problems_write ( made.report, said );
+			fine = report.expect ( false, said.get ( ) );
+
+		}
+
+	}
+
+	fine = fine && report.expect ( ship::player_open ( played, made.game, why ), why.empty ( ) ? "and ships as a game that opens" : why.get ( ) );
+
+	if ( !fine )
+		os::folder_remove_tree ( root );
+
+	return fine;
+
+}
+
+double tests::project_starter_place ( const ship::player_state& played, uint64_t key, int32_t axis ) {
+
+	const world::world& in = *played.play.in;
+	world::entity one = world::scenes_find ( in, key );
+	const uint8_t* cell = one.valid ( ) ? world::world_read ( in, one, in.types.position ) : nullptr;
+	double found = -1000.0;
+
+	if ( cell )
+		stock::bytes_copy ( &found, cell + axis * 8, 8 );
+
+	return found;
+
+}
+
+void tests::project_first_person_starter_walks_and_crouches ( check& report ) {
+
+	stock::text root;
+	stock::text why;
+
+	{
+
+		ship::player_state played;
+
+		if ( !project_starter_open ( report, workshop::strolling_kit, "project_first_person_starter_walks_and_crouches", root, played ) )
+			return;
+
+		ship::player_ticks ( played, 10, nullptr );
+		report.close ( project_starter_place ( played, 3, 1 ), 0.0, 0.01, "the player stands on the ground" );
+		report.close ( project_starter_place ( played, 4, 1 ), 1.65, 0.001, "with its eyes at their height" );
+
+		double began = project_starter_place ( played, 3, 2 );
+
+		play::play_hold_action ( played.play, "move", 30, 0.0f, -1.0f, why );
+		ship::player_ticks ( played, 30, nullptr );
+
+		double walked = began - project_starter_place ( played, 3, 2 );
+
+		report.expect ( walked > 1.9 && walked < 2.3, "half a second forward at 4.5 m/s goes about two meters" );
+		ship::player_ticks ( played, 30, nullptr );
+		began = project_starter_place ( played, 3, 2 );
+		play::play_hold_action ( played.play, "move", 30, 0.0f, -1.0f, why );
+		play::play_hold_action ( played.play, "sprint", 30, 1.0f, 0.0f, why );
+		ship::player_ticks ( played, 30, nullptr );
+
+		double ran = began - project_starter_place ( played, 3, 2 );
+
+		report.expect ( ran > walked * 1.4, "and a sprint goes further in the same time" );
+		play::play_hold_action ( played.play, "crouch", 60, 1.0f, 0.0f, why );
+		ship::player_ticks ( played, 60, nullptr );
+		report.close ( project_starter_place ( played, 4, 1 ), 1.05, 0.02, "crouching brings the eyes down" );
+		ship::player_ticks ( played, 60, nullptr );
+		report.close ( project_starter_place ( played, 4, 1 ), 1.65, 0.02, "and standing up brings them back" );
+		play::play_hold_action ( played.play, "jump", 1, 1.0f, 0.0f, why );
+
+		double highest = 0.0;
+
+		for ( int32_t i = 0; i < 60; i++ ) {
+
+			ship::player_ticks ( played, 1, nullptr );
+			highest = stock::max ( highest, project_starter_place ( played, 3, 1 ) );
+
+		}
+
+		report.close ( highest, 1.0, 0.05, "a jump rises a meter" );
+		report.close ( project_starter_place ( played, 3, 1 ), 0.0, 0.01, "and lands" );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::project_hub_finds_and_remembers ( check& report ) {
 
 	stock::text root;
@@ -496,6 +615,7 @@ void tests::project_tests ( suite& into ) {
 	into.add ( "project_refuses_mistakes", project_refuses_mistakes );
 	into.add ( "project_ships_from_the_editor", project_ships_from_the_editor );
 	into.add ( "project_starter_ships_and_plays", project_starter_ships_and_plays );
+	into.add ( "project_first_person_starter_walks_and_crouches", project_first_person_starter_walks_and_crouches );
 	into.add ( "project_hub_finds_and_remembers", project_hub_finds_and_remembers );
 	into.add ( "project_reads_time_zones", project_reads_time_zones );
 

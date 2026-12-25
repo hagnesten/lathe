@@ -2,6 +2,8 @@
 
 #include "tests/suite/suite.h"
 #include "workshop/project/project.h"
+#include "workshop/starter/starter.h"
+#include "ship/player/player.h"
 
 namespace tests {
 
@@ -14,6 +16,12 @@ namespace tests {
 	void project_ships_from_the_editor ( check& report );
 
 	void project_starter_ships_and_plays ( check& report );
+
+	bool project_starter_open ( check& report, const workshop::starter_kit& kit, const char* test, stock::text& root, ship::player_state& played );
+
+	double project_starter_place ( const ship::player_state& played, uint64_t key, int32_t axis );
+
+	void project_first_person_starter_walks_and_crouches ( check& report );
 
 	void project_hub_finds_and_remembers ( check& report );
 
