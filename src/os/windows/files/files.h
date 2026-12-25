@@ -52,6 +52,7 @@
 #define WIN32_FLAG_NO_BUFFERING 0x20000000u
 #define WIN32_MOVE_COPY_ALLOWED 0x2u
 #define WIN32_MOVE_WRITE_THROUGH 0x8u
+#define WIN32_FILE_INFO_BASIC 0
 #define WIN32_FILE_INFO_END_OF_FILE 6
 #define WIN32_FIND_BASIC 1
 #define WIN32_FIND_LARGE_FETCH 2u
@@ -103,6 +104,16 @@ namespace os {
 	struct win32_end_of_file {
 
 		int64_t size;
+
+	};
+
+	struct win32_file_basics {
+
+		int64_t created;
+		int64_t read;
+		int64_t written;
+		int64_t changed;
+		uint32_t attributes;
 
 	};
 
@@ -164,6 +175,8 @@ namespace os {
 extern "C" {
 
 	__declspec ( dllimport ) uint32_t __stdcall GetFullPathNameW ( const wchar_t* path, uint32_t room, wchar_t* out, wchar_t** name );
+
+	__declspec ( dllimport ) int32_t __stdcall GetFileInformationByHandleEx ( void* file, int32_t kind, void* facts, uint32_t size );
 
 	__declspec ( dllimport ) int32_t __stdcall SetFileInformationByHandle ( void* file, int32_t kind, void* facts, uint32_t size );
 

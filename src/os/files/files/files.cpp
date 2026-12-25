@@ -325,6 +325,24 @@ os::file_error os::file::size ( int64_t& out ) const {
 
 }
 
+os::file_error os::file::changed ( int64_t& out ) const {
+
+	win32_file_basics found = { };
+
+	out = 0;
+
+	if ( !handle )
+		return file_error::CLOSED;
+
+	if ( !GetFileInformationByHandleEx ( handle, WIN32_FILE_INFO_BASIC, &found, sizeof ( found ) ) )
+		return win32_error ( GetLastError ( ) );
+
+	out = ( found.changed - WIN32_TIME_UNIX_START ) * 100;
+
+	return file_error::NONE;
+
+}
+
 os::file_error os::file::truncate ( int64_t size ) {
 
 	win32_end_of_file end = { size };
@@ -758,6 +776,26 @@ os::file_error os::file::size ( int64_t& out ) const {
 		return linux_file_error ( result );
 
 	out = facts.size;
+
+	return file_error::NONE;
+
+}
+
+os::file_error os::file::changed ( int64_t& out ) const {
+
+	linux_file_facts facts = { };
+
+	out = 0;
+
+	if ( !handle )
+		return file_error::CLOSED;
+
+	int64_t result = linux_call ( LINUX_CALL_FSTAT, linux_file_of ( handle ), &facts );
+
+	if ( linux_failed ( result ) )
+		return linux_file_error ( result );
+
+	out = linux_stamp ( facts.changed );
 
 	return file_error::NONE;
 

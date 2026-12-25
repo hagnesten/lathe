@@ -96,6 +96,8 @@ namespace os {
 
 		file_error size ( int64_t& out ) const;
 
+		file_error changed ( int64_t& out ) const;
+
 		file_error seek ( int64_t to );
 
 		int64_t position ( ) const;

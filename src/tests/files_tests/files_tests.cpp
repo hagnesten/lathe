@@ -205,6 +205,18 @@ void tests::file_facts_report_existence_kind_size_and_time ( check& report ) {
 	report.same ( size, 12, "the size is right" );
 	report.expect ( os::file_modified ( path, modified ) == os::file_error::NONE, "the modified time is read" );
 	report.expect ( modified > now - 60000000000ll && modified < now + 60000000000ll, "the modified time is now on the calendar clock" );
+
+	{
+
+		os::file open;
+		int64_t changed = 0;
+
+		report.expect ( open.changed ( changed ) == os::file_error::CLOSED, "a closed file has no changed time" );
+		report.expect ( open.open ( path, os::file_mode::READ ) == os::file_error::NONE && open.changed ( changed ) == os::file_error::NONE, "the changed time is read" );
+		report.expect ( changed > now - 60000000000ll && changed < now + 60000000000ll, "the changed time is now on the calendar clock" );
+
+	}
+
 	report.expect ( os::file_look ( folder, facts ) == os::file_error::NONE && facts.folder && facts.size == 0, "a folder's facts say folder" );
 	report.expect ( os::file_size ( folder, size ) == os::file_error::NOT_FILE, "a folder has no file size" );
 	files_clean ( report, folder );
