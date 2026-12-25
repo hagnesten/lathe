@@ -35,6 +35,8 @@ namespace workshop {
 
 	int32_t views_curve_shown ( shell& made, const world::curve& shown, int32_t selected );
 
+	int32_t views_curve_small ( shell& made, const world::curve& shown, bool open );
+
 	int32_t views_curve_nearest ( const world::curve& from, const curve_box& box, float x, float y );
 
 	int32_t views_curve_graph ( shell& made, const char* key, world::curve& edited );

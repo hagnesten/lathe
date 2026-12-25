@@ -14,6 +14,7 @@
 #include "workshop/revising/revising.h"
 #include "workshop/shell/shell.h"
 #include "workshop/views/content/content.h"
+#include "workshop/views/curve/curve.h"
 
 void tests::rows_change_with_undo ( check& report ) {
 
@@ -172,6 +173,124 @@ void tests::rows_view_shows_and_changes_a_table ( check& report ) {
 
 }
 
+const gui::node* tests::rows_curve_node ( const workshop::shell& made, bool small, int32_t skip ) {
+
+	for ( const gui::node& one : made.ui.nodes )
+		if ( one.kind == gui::node_kind::VIEWPORT && one.draw == workshop::views_curve_draw && static_cast < const workshop::curve_seen* > ( one.given )->small == small && skip-- == 0 )
+			return &one;
+
+	return nullptr;
+
+}
+
+void tests::rows_view_draws_and_bends_curves ( check& report ) {
+
+	needs_bench bench;
+	journal_bench scene;
+	workshop::project opened;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	world::type_record record;
+	stock::list < uint8_t > bytes;
+	stock::writer said;
+	stock::text words;
+	stock::text why;
+	fonts::face font;
+	int32_t type = TYPES_NONE;
+
+	if ( !needs_make ( bench, report ) || !report.expect ( workshop::project_open ( bench.project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	journal_bench_start ( scene );
+	record.name = stock::text ( "test::recoil" );
+	record.size = static_cast < int32_t > ( sizeof ( world::curve ) );
+	record.align = 4;
+	record.role = world::type_role::ROW;
+	record.roster = stock::text ( "data/recoil.csv" );
+	record.fields.push ( world::field_make ( "climb", world::field_kind::RECORD, 0, 1, scene.doc.in->types.curve ) );
+
+	if ( !report.expect ( world::types_add ( scene.doc.in->types, record, type, why ), why.get ( ) ) )
+		return;
+
+	workshop::actions_builtin ( registry );
+	at.doc = &scene.doc;
+	at.game = &opened;
+	fonts::pixel_font_open ( bytes, font );
+	os::folder_create ( stock::path_join ( bench.game, "data" ) );
+	build_write ( bench.game, "data/recoil.csv", "name,climb\nrifle,0:0 1:1\npistol,\n" );
+	workshop::shell_start ( made, &scene.doc, registry, at, &font, true );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	assets_settle ( made );
+	workshop::shell_act ( made, "table_open path=data/recoil.csv" );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const gui::node* cell = rows_curve_node ( made, true, 0 );
+
+	if ( !report.expect ( cell && rows_curve_node ( made, true, 1 ) && !rows_curve_node ( made, false, 0 ), "every row draws its curve, and none is open" ) )
+		return;
+
+	float x = cell->x + cell->width * 0.5f;
+	float y = cell->y + cell->height * 0.5f;
+
+	shell_frame_point ( made, x, y, true );
+	shell_frame_point ( made, x, y, false );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const gui::node* graph = rows_curve_node ( made, false, 0 );
+
+	if ( !report.expect ( graph && shell_field ( made, "0:0 1:1" ), "a click opens the curve, with its keys as words" ) )
+		return;
+
+	int32_t flaws = shell_audit_notes ( made, 1920.0f, 1080.0f, said ) + shell_audit_notes ( made, 1100.0f, 700.0f, said );
+
+	report.same ( flaws, 0, said.get ( ) );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	graph = rows_curve_node ( made, false, 0 );
+
+	float middle = graph->x + graph->width * 0.5f;
+	float top = graph->y + CURVE_INSET;
+
+	shell_frame_point ( made, middle, top, false );
+	shell_frame_point ( made, middle, top, true );
+	shell_frame_point ( made, middle, top, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	workshop::revising_load ( stock::path_join ( bench.game, "data/recoil.csv" ), words );
+	report.expect ( words == "name,climb\nrifle,0:0 1:1 0.5:1\npistol,\n", words.get ( ) );
+
+	for ( int32_t i = 0; i < 2; i++ )
+		shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	graph = rows_curve_node ( made, false, 0 );
+
+	float left = graph->x + CURVE_INSET;
+	float bottom = graph->y + graph->height - CURVE_INSET;
+
+	report.close ( graph->y + CURVE_INSET, top, 0.01f, "the graph stays where it is when the numbers of a key come up" );
+
+	shell_frame_point ( made, left, bottom, false );
+	shell_frame_point ( made, left, bottom, true );
+	shell_frame_point ( made, left, top, true );
+	workshop::revising_load ( stock::path_join ( bench.game, "data/recoil.csv" ), words );
+	report.expect ( words == "name,climb\nrifle,0:0 1:1 0.5:1\npistol,\n", "a drag writes nothing before it ends" );
+	shell_frame_point ( made, left, top, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	workshop::revising_load ( stock::path_join ( bench.game, "data/recoil.csv" ), words );
+	report.expect ( words == "name,climb\nrifle,0:1 1:1 0.5:1\npistol,\n", words.get ( ) );
+	workshop::journal_undo ( scene.doc );
+	workshop::journal_undo ( scene.doc );
+	workshop::revising_load ( stock::path_join ( bench.game, "data/recoil.csv" ), words );
+	report.expect ( words == "name,climb\nrifle,0:0 1:1\npistol,\n", "two undos take back the drag and the new key" );
+
+}
+
 void tests::rows_view_keeps_long_tables_quick ( check& report ) {
 
 	needs_bench bench;
@@ -222,6 +341,7 @@ void tests::rows_tests ( suite& into ) {
 	into.add ( "rows_change_with_undo", rows_change_with_undo );
 	into.add ( "rows_say_what_is_wrong", rows_say_what_is_wrong );
 	into.add ( "rows_view_shows_and_changes_a_table", rows_view_shows_and_changes_a_table );
+	into.add ( "rows_view_draws_and_bends_curves", rows_view_draws_and_bends_curves );
 	into.add ( "rows_view_keeps_long_tables_quick", rows_view_keeps_long_tables_quick );
 
 }

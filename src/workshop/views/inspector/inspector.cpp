@@ -49,8 +49,6 @@ void workshop::views_inspector ( shell& made ) {
 	int32_t side = gui::panel ( ui, "inspector", gui::tone::PANEL );
 
 	gui::grow ( ui, side, 1.0f );
-	made.ramping.seen_count = 0;
-	made.bending.seen_count = 0;
 
 	if ( made.scrubbing && !ui.pointer.down && !ui.was_down ) {
 

@@ -56,7 +56,7 @@ void workshop::views_curve_draw ( void* given, graphics::canvas& paint, float x,
 
 	graphics::canvas_rounded ( paint, x, y, width, height, 4.0f, seen.back );
 
-	for ( int32_t i = 0; i <= CURVE_LINES; i++ ) {
+	for ( int32_t i = 0; !seen.small && i <= CURVE_LINES; i++ ) {
 
 		float share = static_cast < float > ( i ) / CURVE_LINES;
 
@@ -70,7 +70,7 @@ void workshop::views_curve_draw ( void* given, graphics::canvas& paint, float x,
 
 	float last = box.down ( world::curve_sample ( seen.shown, 0.0f ) );
 
-	for ( int32_t i = 1; i <= CURVE_STEPS; i++ ) {
+	for ( int32_t i = 1; ( !seen.small || seen.shown.keys > 0 ) && i <= CURVE_STEPS; i++ ) {
 
 		float at = static_cast < float > ( i ) / CURVE_STEPS;
 		float next = box.down ( world::curve_sample ( seen.shown, at ) );
@@ -80,7 +80,7 @@ void workshop::views_curve_draw ( void* given, graphics::canvas& paint, float x,
 
 	}
 
-	for ( int32_t i = 0; i < world::curve_count ( seen.shown ); i++ ) {
+	for ( int32_t i = 0; !seen.small && i < world::curve_count ( seen.shown ); i++ ) {
 
 		float across = box.across ( seen.shown.at [ i ] );
 		float down = box.down ( seen.shown.level [ i ] );
@@ -104,6 +104,7 @@ int32_t workshop::views_curve_shown ( shell& made, const world::curve& shown, in
 
 	seen.shown = shown;
 	seen.selected = selected;
+	seen.small = false;
 	seen.top = selected >= 0 && state.dragging >= 0 ? state.top : bending_top ( shown );
 	seen.bottom = selected >= 0 && state.dragging >= 0 ? state.bottom : bending_bottom ( shown );
 	stock::bytes_copy ( seen.edge, gui::style_color ( made.look, gui::tone::BORDER ), 16 );
@@ -115,6 +116,20 @@ int32_t workshop::views_curve_shown ( shell& made, const world::curve& shown, in
 	int32_t graph = gui::viewport ( ui, "curve", views_curve_draw, &seen );
 
 	ui.nodes [ graph ].want_height = CURVE_TALL;
+
+	return graph;
+
+}
+
+int32_t workshop::views_curve_small ( shell& made, const world::curve& shown, bool open ) {
+
+	int32_t graph = views_curve_shown ( made, shown, -1 );
+	curve_seen& seen = *static_cast < curve_seen* > ( made.ui.nodes [ graph ].given );
+
+	seen.small = true;
+
+	if ( open )
+		stock::bytes_copy ( seen.edge, gui::style_color ( made.look, gui::tone::ACCENT ), 16 );
 
 	return graph;
 

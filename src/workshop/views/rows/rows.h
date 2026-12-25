@@ -11,6 +11,7 @@
 #define ROWS_KEY_WIDTH 168.0f
 #define ROWS_FIND_WIDTH 200.0f
 #define ROWS_BAR_WIDE 560.0f
+#define ROWS_BEND_WIDTH 320.0f
 #define ROWS_AHEAD 4
 #define ROWS_NEW "new"
 
@@ -22,9 +23,15 @@ namespace workshop {
 
 	void views_rows_header ( shell& made, const world::type_record* type, float cell, stock::text& wanted );
 
-	void views_rows_lines ( shell& made, float cell, stock::text& wanted );
+	void views_rows_lines ( shell& made, const world::type_record* type, float cell, stock::text& wanted );
 
-	void views_rows_line ( shell& made, int32_t row, float cell, stock::text& wanted );
+	void views_rows_line ( shell& made, int32_t row, const stock::list < bool >& curved, float cell, stock::text& wanted );
+
+	bool views_rows_curved ( const shell& made, const world::type_record* type, const stock::text& column );
+
+	bool views_rows_curve ( shell& made, const stock::text& words, bool open, int32_t index );
+
+	void views_rows_bend ( shell& made, const world::type_record* type, stock::text& wanted );
 
 	void views_rows_gap ( shell& made, const char* key, float height );
 

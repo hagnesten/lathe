@@ -222,6 +222,8 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	gui::context& ui = made.ui;
 
 	ui.icons = made.icons;
+	made.ramping.seen_count = 0;
+	made.bending.seen_count = 0;
 	shell_theme_apply ( made );
 	shell_sharing ( made );
 

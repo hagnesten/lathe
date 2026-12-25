@@ -2,6 +2,8 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/naming/naming.h"
 #include "workshop/querying/querying.h"
+#include "workshop/views/curve/curve.h"
+#include "workshop/views/picker/picker.h"
 #include "workshop/views/space/space.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/check/check.h"
@@ -30,6 +32,8 @@ void workshop::views_rows ( shell& made, int32_t bar ) {
 
 	} else {
 
+		gui::grow ( ui, gui::row ( ui, "rows sides", made.look.space ), 1.0f );
+
 		int32_t across = gui::scroller_across ( ui, "rows across" );
 		const gui::node* before = gui::nodes_before ( ui, ui.nodes [ across ].id );
 		float gap = made.look.space_small;
@@ -43,8 +47,10 @@ void workshop::views_rows ( shell& made, int32_t bar ) {
 
 		gui::size ( ui, body, taken + cell * columns, 0.0f );
 		views_rows_header ( made, type, cell, wanted );
-		views_rows_lines ( made, cell, wanted );
+		views_rows_lines ( made, type, cell, wanted );
 		gui::end ( ui );
+		gui::end ( ui );
+		views_rows_bend ( made, type, wanted );
 		gui::end ( ui );
 
 	}
@@ -139,16 +145,20 @@ void workshop::views_rows_header ( shell& made, const world::type_record* type, 
 
 }
 
-void workshop::views_rows_lines ( shell& made, float cell, stock::text& wanted ) {
+void workshop::views_rows_lines ( shell& made, const world::type_record* type, float cell, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	const rows_sheet& sheet = made.table_file;
 	stock::list < int32_t > fits;
+	stock::list < bool > curved;
 	int32_t list = gui::scroller ( ui, "rows lines", made.look.space_small );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ list ].id );
 	float step = made.look.control_height + made.look.space_small;
 
 	gui::grow ( ui, list, 1.0f );
+
+	for ( int32_t i = 0; i < sheet.file.columns.count ( ); i++ )
+		curved.push ( i > 0 && views_rows_curved ( made, type, sheet.file.columns [ i ] ) );
 
 	for ( int32_t r = 0; r < sheet.file.rows.count ( ); r++ ) {
 
@@ -169,7 +179,7 @@ void workshop::views_rows_lines ( shell& made, float cell, stock::text& wanted )
 		views_rows_gap ( made, "rows above", static_cast < float > ( first ) * step - made.look.space_small );
 
 	for ( int32_t i = first; i < last; i++ )
-		views_rows_line ( made, fits [ i ], cell, wanted );
+		views_rows_line ( made, fits [ i ], curved, cell, wanted );
 
 	if ( last < fits.count ( ) )
 		views_rows_gap ( made, "rows below", static_cast < float > ( fits.count ( ) - last ) * step - made.look.space_small );
@@ -181,10 +191,11 @@ void workshop::views_rows_lines ( shell& made, float cell, stock::text& wanted )
 
 }
 
-void workshop::views_rows_line ( shell& made, int32_t row, float cell, stock::text& wanted ) {
+void workshop::views_rows_line ( shell& made, int32_t row, const stock::list < bool >& curved, float cell, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
-	const content::grid& file = made.table_file.file;
+	rows_sheet& sheet = made.table_file;
+	const content::grid& file = sheet.file;
 	const content::grid_row& shown = file.rows [ row ];
 	const stock::text& key = shown.cells [ 0 ].words;
 	int32_t line = gui::row ( ui, "rows line", made.look.space_small, 0.0f, row );
@@ -206,6 +217,19 @@ void workshop::views_rows_line ( shell& made, int32_t row, float cell, stock::te
 			typed = stock::text ( one.words == "true" ? "false" : "true" );
 			gui::end ( ui );
 
+		} else if ( curved [ i ] ) {
+
+			bool open = sheet.bent_key == key && sheet.bent_column == file.columns [ i ];
+
+			if ( views_rows_curve ( made, one.words, open, i ) ) {
+
+				sheet.bent_key = open ? stock::text ( ) : key;
+				sheet.bent_column = open ? stock::text ( ) : file.columns [ i ];
+				sheet.bending = false;
+				made.bending.selected = -1;
+
+			}
+
 		} else {
 
 			changed = gui::field_kept ( gui::text_field ( ui, "rows cell", one.words.get ( ), typed, i ) ) && !( typed == one.words );
@@ -224,6 +248,108 @@ void workshop::views_rows_line ( shell& made, int32_t row, float cell, stock::te
 		wanted = views_rows_target ( made, "table_row_remove" ).text ( "key", key ).take ( );
 
 	gui::end ( ui );
+
+}
+
+bool workshop::views_rows_curved ( const shell& made, const world::type_record* type, const stock::text& column ) {
+
+	const world::world* shown = shell_world ( made );
+	play::enroll_column found;
+
+	return type && shown && play::enrolling_column ( shown->types, *type, column, 0, 0, found ) && found.curve;
+
+}
+
+bool workshop::views_rows_curve ( shell& made, const stock::text& words, bool open, int32_t index ) {
+
+	gui::context& ui = made.ui;
+	world::curve shown;
+	stock::text why;
+	bool fine = world::curve_scan ( words, shown, why );
+	int32_t box = gui::row ( ui, "rows curve", 0.0f, 0.0f, index );
+
+	gui::align ( ui, box, gui::node_align::CENTER );
+
+	int32_t graph = views_curve_small ( made, shown, open );
+
+	ui.nodes [ graph ].want_height = made.look.control_height;
+	gui::tip ( ui, graph, fine ? ( words.empty ( ) ? "No curve yet; click to draw one" : words.get ( ) ) : why.get ( ) );
+
+	bool pressed = gui::nodes_press ( ui, graph );
+
+	gui::end ( ui );
+
+	return pressed;
+
+}
+
+void workshop::views_rows_bend ( shell& made, const world::type_record* type, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	rows_sheet& sheet = made.table_file;
+	int32_t row = content::grids_row ( sheet.file, sheet.bent_key );
+	int32_t column = sheet.file.columns.find ( sheet.bent_column );
+
+	if ( sheet.bent_key.empty ( ) || row < 0 || column < 1 || !views_rows_curved ( made, type, sheet.bent_column ) )
+		return;
+
+	const stock::text words = sheet.file.rows [ row ].cells [ column ].words;
+	world::curve edited = sheet.bent;
+	stock::text typed;
+	stock::text why;
+
+	if ( !sheet.bending && !world::curve_scan ( words, edited, why ) )
+		edited = world::curve ( );
+
+	stock::text key = stock::writer ( ).add ( sheet.bent_key ).letter ( ' ' ).add ( sheet.bent_column ).take ( );
+	int32_t side = gui::column ( ui, "rows bend", made.look.space_small );
+
+	gui::size ( ui, side, ROWS_BEND_WIDTH, 0.0f );
+
+	int32_t head = gui::row ( ui, "rows bend head", made.look.space_small );
+
+	gui::align ( ui, head, gui::node_align::CENTER );
+
+	int32_t name = gui::label ( ui, stock::writer ( ).add ( sheet.bent_key ).add ( ", " ).add ( sheet.bent_column ).get ( ) );
+
+	ui.nodes [ name ].cut_end = true;
+	gui::grow ( ui, name, 1.0f );
+
+	bool closing = views_space_tool_button ( made, "Close curve", "", gui::glyph::CLOSE, false );
+
+	gui::end ( ui );
+
+	int32_t field = ui.nodes.count ( );
+	bool kept = gui::field_kept ( gui::text_field ( ui, "rows bend words", words.get ( ), typed ) ) && !( typed == words );
+
+	gui::field_hint ( ui, field, "0:1 0.5:0.8 1:0" );
+	gui::size ( ui, field, 0.0f, made.look.control_height );
+	ui.nodes [ field ].grow = 0.0f;
+
+	int32_t numbers = ui.nodes.count ( );
+	int32_t set = views_curve_key ( made, key.get ( ), edited );
+
+	if ( ui.nodes.count ( ) == numbers )
+		ui.nodes [ gui::label ( ui, "Click the graph to add a key, or a key to change it", gui::tone::TEXT_DIM ) ].cut_end = true;
+
+	gui::size ( ui, numbers, 0.0f, made.look.control_height );
+
+	int32_t moved = views_curve_graph ( made, key.get ( ), edited );
+
+	gui::end ( ui );
+
+	int32_t done = moved != PICKER_NONE ? moved : set;
+
+	sheet.bent = edited;
+	sheet.bending = done == PICKER_DRAGGING;
+
+	if ( kept )
+		wanted = views_rows_target ( made, "table_set" ).text ( "key", sheet.bent_key ).text ( "column", sheet.bent_column ).text ( "value", typed ).take ( );
+	else if ( done == PICKER_DONE )
+		wanted = views_rows_target ( made, "table_set" ).text ( "key", sheet.bent_key ).text ( "column", sheet.bent_column ).text ( "value", world::curve_words ( edited ) ).take ( );
+
+	if ( closing )
+		sheet.bent_key = stock::text ( );
 
 }
 

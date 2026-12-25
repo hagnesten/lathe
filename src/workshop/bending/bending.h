@@ -4,7 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "world/curves/curves.h"
 
-#define BENDING_SEEN 8
+#define BENDING_SEEN 128
 
 namespace workshop {
 
@@ -12,6 +12,7 @@ namespace workshop {
 
 		world::curve shown;
 		int32_t selected = -1;
+		bool small = false;
 		float top = 1.0f;
 		float bottom = 0.0f;
 		float edge [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };

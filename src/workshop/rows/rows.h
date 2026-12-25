@@ -4,6 +4,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "workshop/actions/actions.h"
+#include "world/curves/curves.h"
 
 #define ROWS_NAME_MOST 256
 
@@ -19,6 +20,10 @@ namespace workshop {
 		stock::text problem;
 		stock::text find;
 		stock::text sought;
+		stock::text bent_key;
+		stock::text bent_column;
+		world::curve bent;
+		bool bending = false;
 
 	};
 
