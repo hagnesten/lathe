@@ -2658,6 +2658,8 @@ void program::editing_key ( workshop::shell& made, const os::window* shown, cons
 	keys.escape = keys.escape || got.pressed == os::key::ESCAPE;
 	keys.left = keys.left || got.pressed == os::key::LEFT;
 	keys.right = keys.right || got.pressed == os::key::RIGHT;
+	keys.up = keys.up || got.pressed == os::key::UP;
+	keys.down = keys.down || got.pressed == os::key::DOWN;
 	keys.home = keys.home || got.pressed == os::key::HOME;
 	keys.end = keys.end || got.pressed == os::key::END;
 	keys.tab = keys.tab || got.pressed == os::key::TAB;
