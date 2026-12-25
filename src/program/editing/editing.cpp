@@ -1560,11 +1560,14 @@ void program::editing_profile_frames ( workshop::shell& made, int32_t width, int
 	made.play.paused = false;
 	workshop::shell_act ( made, workshop::action_line ( "profiler_record" ).number ( "frames", frames ) );
 
+	editing_spent spent;
+
 	for ( int32_t i = 0; i < frames + 2; i++ ) {
 
 		uint64_t ended = 0;
 		int64_t draws = 0;
 		int64_t triangles = 0;
+		int64_t began = os::clock_now ( );
 
 		gpu::frame_counts ( on, ended, draws, triangles );
 		workshop::shell_profile_frame ( made, draws, triangles, ended );
@@ -1572,17 +1575,36 @@ void program::editing_profile_frames ( workshop::shell& made, int32_t width, int
 		if ( made.play.playing )
 			workshop::shell_play_ticks ( made, 1 );
 
+		int64_t played = os::clock_now ( );
+
 		gpu::frame_begin ( on );
+
+		int64_t building = os::clock_now ( );
+
 		workshop::profiling_gpu ( made.profiling, on );
 		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
 
+		int64_t drawing = os::clock_now ( );
 		gpu::commands list = gpu::commands_begin ( on );
 
 		editing_draw ( made, paint, on, list, target, width, height );
 		gpu::commands_submit ( on, list );
+
+		int64_t drawn = os::clock_now ( );
+
 		gpu::frame_end ( on );
 
+		if ( i < 2 )
+			continue;
+
+		spent.playing += played - began;
+		spent.building += drawing - building;
+		spent.drawing += drawn - drawing;
+		spent.slowest = stock::max ( spent.slowest, played - began + drawn - building );
+
 	}
+
+	editing_say_spent ( spent, frames );
 
 	workshop::shell_act ( made, "profiler_pause" );
 	made.play.paused = paused;
@@ -1596,6 +1618,18 @@ void program::editing_profile_frames ( workshop::shell& made, int32_t width, int
 		workshop::shell_act ( made, workshop::action_line ( "profiler_pick" ).natural ( "frame", tools::capture_at ( made.profiling.capture, count - 3 )->number ) );
 
 	editing_settle_frames ( made, width, height );
+
+}
+
+void program::editing_say_spent ( const editing_spent& spent, int32_t frames ) {
+
+	stock::writer said;
+	double share = 1.0 / ( 1.0e6 * static_cast < double > ( stock::max ( frames, 1 ) ) );
+
+	said.number ( frames ).add ( " frames, processor time a frame: play " ).fixed ( static_cast < double > ( spent.playing ) * share, 3 );
+	said.add ( " ms, interface " ).fixed ( static_cast < double > ( spent.building ) * share, 3 ).add ( " ms, drawing " ).fixed ( static_cast < double > ( spent.drawing ) * share, 3 );
+	said.add ( " ms, slowest frame " ).fixed ( static_cast < double > ( spent.slowest ) / 1.0e6, 3 ).add ( " ms\n" );
+	os::console_write ( said.get ( ), said.size ( ) );
 
 }
 

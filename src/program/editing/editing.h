@@ -32,6 +32,15 @@
 
 namespace program {
 
+	struct editing_spent {
+
+		int64_t playing = 0;
+		int64_t building = 0;
+		int64_t drawing = 0;
+		int64_t slowest = 0;
+
+	};
+
 	struct editing_picture {
 
 		workshop::shell* made = nullptr;
@@ -101,6 +110,8 @@ namespace program {
 	void editing_carry ( doing_state& state, workshop::shell& made, float width, float height, const char* carry );
 
 	void editing_profile_frames ( workshop::shell& made, int32_t width, int32_t height, int32_t frames );
+
+	void editing_say_spent ( const editing_spent& spent, int32_t frames );
 
 	int32_t editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path, int32_t width, int32_t height, bool remembered );
 

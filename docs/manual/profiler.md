@@ -17,7 +17,7 @@ The Profiler is a tab view like the others. `workspace_use name=Profile` arrange
 
 When lanes are out of sight, a thin bar at the right edge of the timeline shows how far it is scrolled.
 
-For a shot of the editor, `--profile N` plays the game for N frames before the shot with the profiler keeping all of them, each frame built, painted and drawn as in the editor's window on the graphics card, or on the reference renderer when there is no Vulkan device, and then picks a recent frame; the shot itself is drawn by the reference renderer.
+For a shot of the editor, `--profile N` plays the game for N frames before the shot with the profiler keeping all of them, each frame built, painted and drawn as in the editor's window on the graphics card, or on the reference renderer when there is no Vulkan device, and then picks a recent frame. It prints the processor time a frame took to play, to build the interface and to draw, and the slowest frame; the shot itself is drawn by the reference renderer.
 
 ## Recording
 
