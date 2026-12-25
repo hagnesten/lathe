@@ -58,6 +58,6 @@ namespace gui {
 
 	void strings_say ( language_set& set, const char* key, const lathe::ui_argument* given, int32_t count, bool counted, int64_t amount, stock::writer& out );
 
-	void strings_fill ( const stock::text& pattern, const lathe::ui_argument* given, int32_t count, stock::writer& out );
+	void strings_fill ( const stock::text& pattern, const char* code, const lathe::ui_argument* given, int32_t count, stock::writer& out );
 
 }

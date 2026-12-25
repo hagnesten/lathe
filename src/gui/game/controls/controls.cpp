@@ -135,7 +135,7 @@ const char* gui::controls_say ( stage& on, const char* key, const char* plain, c
 
 	stock::writer out;
 
-	strings_fill ( stock::text ( plain ), given, 2, out );
+	strings_fill ( stock::text ( plain ), "en", given, 2, out );
 	on.said.push ( out.take ( ) );
 
 	return on.said.back ( ).get ( );

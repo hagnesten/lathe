@@ -87,6 +87,7 @@
 #include "tests/crowd_tests/crowd_tests.h"
 #include "tests/cursor_tests/cursor_tests.h"
 #include "tests/curve_tests/curve_tests.h"
+#include "tests/customs_tests/customs_tests.h"
 #include "tests/cuts_tests/cuts_tests.h"
 #include "tests/cutting_tests/cutting_tests.h"
 #include "tests/decals_tests/decals_tests.h"
@@ -698,6 +699,7 @@ void tests::areas_add ( suite& into ) {
 	crowd_tests ( into );
 	cursor_tests ( into );
 	curve_tests ( into );
+	customs_tests ( into );
 	cuts_tests ( into );
 	cutting_tests ( into );
 	decals_tests ( into );

@@ -1,4 +1,5 @@
 #include "gui/languages/strings/strings.h"
+#include "gui/languages/customs/writing/writing.h"
 #include "gui/languages/disguising/disguising.h"
 #include "stock/containers/sorting/sorting.h"
 
@@ -327,12 +328,14 @@ void gui::strings_say ( language_set& set, const char* key, const lathe::ui_argu
 
 	}
 
-	strings_fill ( found->forms [ form ], given, count, out );
+	strings_fill ( found->forms [ form ], from->code.get ( ), given, count, out );
 
 }
 
-void gui::strings_fill ( const stock::text& pattern, const lathe::ui_argument* given, int32_t count, stock::writer& out ) {
+void gui::strings_fill ( const stock::text& pattern, const char* code, const lathe::ui_argument* given, int32_t count, stock::writer& out ) {
 
+	const custom_row& row = customs_of ( code );
+	custom_place place;
 	const char* letters = pattern.get ( );
 	int32_t size = pattern.size ( );
 
@@ -358,24 +361,12 @@ void gui::strings_fill ( const stock::text& pattern, const lathe::ui_argument* g
 
 		}
 
-		if ( letter == '{' && i + 2 < size && letters [ i + 1 ] >= '0' && letters [ i + 1 ] <= '9' && letters [ i + 2 ] == '}' ) {
+		if ( customs_place ( letters, size, i, place ) ) {
 
-			int32_t which = letters [ i + 1 ] - '0';
+			if ( given && place.which < count )
+				customs_say ( row, place, given [ place.which ], out );
 
-			if ( given && which < count ) {
-
-				const lathe::ui_argument& one = given [ which ];
-
-				if ( one.words )
-					out.add ( one.words );
-				else if ( one.whole )
-					out.number ( static_cast < int64_t > ( one.number ) );
-				else
-					out.real ( one.number );
-
-			}
-
-			i += 2;
+			i += place.size - 1;
 
 			continue;
 

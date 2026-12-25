@@ -593,6 +593,8 @@ SOURCES = \
 	src/gui/game/stage/stage.cpp \
 	src/gui/game/touches/touches.cpp \
 	src/gui/input/input.cpp \
+	src/gui/languages/customs/table/table.cpp \
+	src/gui/languages/customs/writing/writing.cpp \
 	src/gui/languages/disguising/disguising.cpp \
 	src/gui/languages/plurals/plurals.cpp \
 	src/gui/languages/strings/strings.cpp \
@@ -1580,6 +1582,7 @@ SOURCES = \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/cursor_tests/cursor_tests.cpp \
 	src/tests/curve_tests/curve_tests.cpp \
+	src/tests/customs_tests/customs_tests.cpp \
 	src/tests/cuts_tests/cuts_tests.cpp \
 	src/tests/cutting_tests/cutting_tests.cpp \
 	src/tests/decals_tests/decals_tests.cpp \
@@ -3068,6 +3071,8 @@ HEADERS = \
 	src/gui/game/stage/stage.h \
 	src/gui/game/touches/touches.h \
 	src/gui/input/input.h \
+	src/gui/languages/customs/table/table.h \
+	src/gui/languages/customs/writing/writing.h \
 	src/gui/languages/disguising/disguising.h \
 	src/gui/languages/plurals/plurals.h \
 	src/gui/languages/strings/strings.h \
@@ -4079,6 +4084,7 @@ HEADERS = \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/cursor_tests/cursor_tests.h \
 	src/tests/curve_tests/curve_tests.h \
+	src/tests/customs_tests/customs_tests.h \
 	src/tests/cuts_tests/cuts_tests.h \
 	src/tests/cutting_tests/cutting_tests.h \
 	src/tests/decals_tests/decals_tests.h \

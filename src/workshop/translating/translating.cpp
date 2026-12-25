@@ -1,6 +1,7 @@
 #include "workshop/translating/translating.h"
 #include "workshop/project/project.h"
 #include "workshop/revising/revising.h"
+#include "gui/languages/customs/writing/writing.h"
 #include "gui/languages/plurals/plurals.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -239,8 +240,10 @@ uint32_t workshop::translating_places ( const gui::language_string& one ) {
 
 			}
 
-			if ( i + 2 < form.size ( ) && form [ i + 1 ] >= '0' && form [ i + 1 ] <= '9' && form [ i + 2 ] == '}' )
-				places |= 1u << ( form [ i + 1 ] - '0' );
+			gui::custom_place place;
+
+			if ( gui::customs_place ( form.get ( ), form.size ( ), i, place ) )
+				places |= 1u << place.which;
 
 		}
 

@@ -1903,6 +1903,15 @@
     <Filter Include="src\gui\languages">
       <UniqueIdentifier>{D29DDCE7-985F-8D3A-457C-A0BEAB027926}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\languages\customs">
+      <UniqueIdentifier>{E02D44CB-89F5-78B2-5D27-87B5B3E815F9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\languages\customs\table">
+      <UniqueIdentifier>{FD5A5AD3-CB2D-0CC2-72D2-8FDB912AE74A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\languages\customs\writing">
+      <UniqueIdentifier>{43C5B110-E5DF-65F8-7C13-EB78E746D552}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\languages\disguising">
       <UniqueIdentifier>{5A1A2DFF-7D7B-D5BA-FE1D-E5A3F453993C}</UniqueIdentifier>
     </Filter>
@@ -5226,6 +5235,9 @@
     </Filter>
     <Filter Include="src\tests\curve_tests">
       <UniqueIdentifier>{78BF171A-A896-11F1-8A79-0C874C279F60}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\customs_tests">
+      <UniqueIdentifier>{4E68C9A4-2FB2-9684-63C7-7C768DA72A4E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\cuts_tests">
       <UniqueIdentifier>{135E3CBB-ECCC-6453-E157-5D7E854CA0A2}</UniqueIdentifier>
@@ -9630,6 +9642,12 @@
     <ClCompile Include="src\gui\input\input.cpp">
       <Filter>src\gui\input</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\languages\customs\table\table.cpp">
+      <Filter>src\gui\languages\customs\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\customs\writing\writing.cpp">
+      <Filter>src\gui\languages\customs\writing</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\languages\disguising\disguising.cpp">
       <Filter>src\gui\languages\disguising</Filter>
     </ClCompile>
@@ -12506,6 +12524,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\curve_tests\curve_tests.cpp">
       <Filter>src\tests\curve_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\customs_tests\customs_tests.cpp">
+      <Filter>src\tests\customs_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\cuts_tests\cuts_tests.cpp">
       <Filter>src\tests\cuts_tests</Filter>
@@ -16967,6 +16988,12 @@
     <ClInclude Include="src\gui\input\input.h">
       <Filter>src\gui\input</Filter>
     </ClInclude>
+    <ClInclude Include="src\gui\languages\customs\table\table.h">
+      <Filter>src\gui\languages\customs\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\languages\customs\writing\writing.h">
+      <Filter>src\gui\languages\customs\writing</Filter>
+    </ClInclude>
     <ClInclude Include="src\gui\languages\disguising\disguising.h">
       <Filter>src\gui\languages\disguising</Filter>
     </ClInclude>
@@ -19957,6 +19984,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\curve_tests\curve_tests.h">
       <Filter>src\tests\curve_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\customs_tests\customs_tests.h">
+      <Filter>src\tests\customs_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\cuts_tests\cuts_tests.h">
       <Filter>src\tests\cuts_tests</Filter>

@@ -1,4 +1,5 @@
 #include "gui/languages/disguising/disguising.h"
+#include "gui/languages/customs/writing/writing.h"
 
 constinit const uint16_t gui::disguising_letters [ DISGUISING_LETTERS ] = {
 	0x00C5, 0x0181, 0x00C7, 0x00D0, 0x00C9, 0x0191, 0x011C, 0x0124, 0x00CE, 0x0134, 0x0136, 0x013B, 0x1E40,
@@ -140,6 +141,8 @@ int32_t gui::disguising_place ( const stock::text& words, int32_t at ) {
 	if ( ( letter == '{' || letter == '}' ) && next == letter )
 		return 2;
 
-	return letter == '{' && next >= '0' && next <= '9' && at + 2 < words.size ( ) && words [ at + 2 ] == '}' ? 3 : 0;
+	custom_place place;
+
+	return customs_place ( words.get ( ), words.size ( ), at, place ) ? place.size : 0;
 
 }

@@ -1712,6 +1712,12 @@
     <ClCompile Include="src\gui\input\input.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\gui\languages\customs\table\table.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\customs\writing\writing.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\gui\languages\disguising\disguising.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
@@ -4589,6 +4595,9 @@
     <ClCompile Include="src\tests\curve_tests\curve_tests.cpp">
       <lathe_part>src/tests/coroutine_tests/coroutine_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\customs_tests\customs_tests.cpp">
+      <lathe_part>src/tests/coroutine_tests/coroutine_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\cuts_tests\cuts_tests.cpp">
       <lathe_part>src/tests/coroutine_tests/coroutine_tests.cpp</lathe_part>
     </ClCompile>
@@ -4638,415 +4647,415 @@
       <lathe_part>src/tests/coroutine_tests/coroutine_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\draco_tests\draco_tests.cpp">
-      <lathe_part>src/tests/coroutine_tests/coroutine_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\draping_tests\draping_tests.cpp">
-      <lathe_part>src/tests/coroutine_tests/coroutine_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp">
-      <lathe_part>src/tests/coroutine_tests/coroutine_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\dressing_tests\dressing_tests.cpp">
-      <lathe_part>src/tests/coroutine_tests/coroutine_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\driver_tests\driver_tests.cpp">
-      <lathe_part>src/tests/coroutine_tests/coroutine_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\drives_tests\drives_tests.cpp">
-      <lathe_part>src/tests/coroutine_tests/coroutine_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\driving_tests\driving_tests.cpp">
-      <lathe_part>src/tests/coroutine_tests/coroutine_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\drop_tests\drop_tests.cpp">
-      <lathe_part>src/tests/coroutine_tests/coroutine_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\dxf_tests\dxf_tests.cpp">
-      <lathe_part>src/tests/coroutine_tests/coroutine_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\early_reads_tests\early_reads_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\effects_tests\effects_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\eight_lanes_tests\eight_lanes_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\enclosing_tests\enclosing_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\encoding_tests\encoding_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\enlisting_tests\enlisting_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\enrolling_tests\enrolling_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\errands_tests\errands_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\evenness_tests\evenness_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\exception_tests\exception_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\exchanging_tests\exchanging_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\exposure_tests\exposure_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\exr_tests\exr_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/draco_tests/draco_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\exr_tools\exr_tools.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\faces_tests\faces_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\far_tests\far_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fax_tests\fax_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fbx_older_tests\fbx_older_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fbx_tests\fbx_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fbx_tools\fbx_tools.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fbx_writing_tests\fbx_writing_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fetching_tests\fetching_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fields_tests\fields_tests.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\figure_tools\figure_tools.cpp">
-      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\figures_tests\figures_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\files_tests\files_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\filming_tests\filming_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\films_tests\films_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\filters_tests\filters_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fingers_tests\fingers_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\finishes_tests\finishes_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fits_tests\fits_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fitting_tests\fitting_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fixtures_tests\fixtures_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\flac_tools\flac_tools.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\flares_tests\flares_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\flats_tests\flats_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/exr_tools/exr_tools.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\flaws_tests\flaws_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\flesh_tests\flesh_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\flooding_tests\flooding_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\flow_tests\flow_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\flowing_tests\flowing_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\flying_tests\flying_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\focusing_tests\focusing_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fogs_tests\fogs_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\following_tests\following_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\font_finding_tests\font_finding_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\forming_tests\forming_tests.cpp">
-      <lathe_part>src/tests/figures_tests/figures_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\framing_tests\framing_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\function_name_tests\function_name_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fusing_tests\fusing_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\fuzzing_tests\fuzzing_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gathering_tests\gathering_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\generator_tests\generator_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gestures_tests\gestures_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gif_tests\gif_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\glass_tests\glass_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\glb_tests\glb_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\glean_tests\glean_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\glimpses_tests\glimpses_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/flatten_tests/flatten_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\global_tests\global_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\glows_tests\glows_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gpu_reference_tests\gpu_reference_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gradient_tests\gradient_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\grading_tests\grading_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\grain_fields_tests\grain_fields_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\graining_tests\graining_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\grains_tests\grains_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\graphing_tests\graphing_tests.cpp">
-      <lathe_part>src/tests/framing_tests/framing_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gridding_tests\gridding_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\grids_tests\grids_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gripping_tests\gripping_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\grips_tests\grips_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\guards_tests\guards_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\guests_tests\guests_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\guide_tests\guide_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hailing_tests\hailing_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hairs_tests\hairs_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\halting_tests\halting_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\handles_tests\handles_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\handling_tests\handling_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\handsets_tests\handsets_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/global_tests/global_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hazes_tests\hazes_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\header_form_tests\header_form_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\heads_tests\heads_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\heavens_tests\heavens_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\heights_tests\heights_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hid_pad_tests\hid_pad_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hiding_tests\hiding_tests.cpp">
-      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\history_tests\history_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\holding_tests\holding_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hollowing_tests\hollowing_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hulls_tests\hulls_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\ifc_tests\ifc_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\iges_tests\iges_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\imports_tests\imports_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\ink_tests\ink_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\inking_tests\inking_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\inks_tests\inks_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\instances_tests\instances_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\intros_tests\intros_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\items_tests\items_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\jellies_tests\jellies_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\joint_tests\joint_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\jointing_tests\jointing_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\joints_tests\joints_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\journal_tests\journal_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\jpeg_tests\jpeg_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\jpeg_tools\jpeg_tools.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\json_tests\json_tests.cpp">
-      <lathe_part>src/tests/history_tests/history_tests.cpp</lathe_part>
+      <lathe_part>src/tests/hazes_tests/hazes_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\keeping_tests\keeping_tests.cpp">
       <lathe_part>src/tests/keeping_tests/keeping_tests.cpp</lathe_part>
@@ -7831,6 +7840,8 @@
     <ClInclude Include="src\gui\game\stage\stage.h" />
     <ClInclude Include="src\gui\game\touches\touches.h" />
     <ClInclude Include="src\gui\input\input.h" />
+    <ClInclude Include="src\gui\languages\customs\table\table.h" />
+    <ClInclude Include="src\gui\languages\customs\writing\writing.h" />
     <ClInclude Include="src\gui\languages\disguising\disguising.h" />
     <ClInclude Include="src\gui\languages\plurals\plurals.h" />
     <ClInclude Include="src\gui\languages\strings\strings.h" />
@@ -8828,6 +8839,7 @@
     <ClInclude Include="src\tests\crowd_tests\crowd_tests.h" />
     <ClInclude Include="src\tests\cursor_tests\cursor_tests.h" />
     <ClInclude Include="src\tests\curve_tests\curve_tests.h" />
+    <ClInclude Include="src\tests\customs_tests\customs_tests.h" />
     <ClInclude Include="src\tests\cuts_tests\cuts_tests.h" />
     <ClInclude Include="src\tests\cutting_tests\cutting_tests.h" />
     <ClInclude Include="src\tests\decals_tests\decals_tests.h" />
