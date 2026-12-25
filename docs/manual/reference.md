@@ -925,6 +925,22 @@ Which of several cameras shows, and how it takes over
 | `share` | `float` | `0.0f` | Kept by the engine: how much it counted when the blend began |
 | `passed` | `float` | `0.0f` | Kept by the engine: how far its blend is, from 0 to 1 |
 
+### parting
+
+Lets two cameras share the screen while two players are near and splits it when they part
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `other` | `entity` |  | The camera that gets the other part of the window |
+| `first` | `entity` |  | The entity this camera is for |
+| `second` | `entity` |  | The entity the other camera is for |
+| `near` | `float` | `8.0f` | Up to this distance between the two, this camera fills the whole window, in units |
+| `far` | `float` | `12.0f` | From this distance on, each camera has half of the window, in units |
+| `settle` | `float` | `0.3f` | Seconds until the line has nearly caught up; 0 keeps up exactly |
+| `stacked` | `bool` | `false` | Puts the other camera below instead of to the right |
+| `line` | `float` | `0.0f` | Kept by the engine: the other camera's share of the window, from 0 for one picture to 0.5 for halves |
+| `held` | `uint32_t` | `0` | Kept by the engine: whether the line has been placed |
+
 ### shake
 
 Lets a camera be shaken
