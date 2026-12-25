@@ -1,5 +1,6 @@
 #include "tests/shaping_tests/shaping_tests.h"
 #include "fonts/writing/builder/builder.h"
+#include "fonts/system/system.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -236,11 +237,62 @@ void tests::shaping_survives_damage ( check& report ) {
 
 }
 
+void tests::shaping_works_with_installed_fonts ( check& report ) {
+
+	const char* files [ ] = { "segoeui.ttf", "tahoma.ttf", "arial.ttf", "times.ttf" };
+	fonts::text_style style;
+	int32_t tried = 0;
+
+	style.size = 40.0f;
+
+	for ( const char* file : files ) {
+
+		stock::list < uint8_t > bytes;
+		fonts::face font;
+		fonts::text_layout made;
+
+		if ( !fonts::system_open ( file, bytes, font ) || fonts::face_glyph ( font, 0x0628 ) == 0 )
+			continue;
+
+		uint32_t alone = fonts::face_glyph ( font, 0x0628 );
+
+		tried++;
+		fonts::layout_text ( font, "\xD8\xA8\xD8\xA8\xD8\xA8", 6, style, made );
+
+		if ( !report.same ( made.glyphs.count ( ), 3, file ) )
+			continue;
+
+		uint32_t last = made.glyphs [ 0 ].glyph;
+		uint32_t middle = made.glyphs [ 1 ].glyph;
+		uint32_t first = made.glyphs [ 2 ].glyph;
+
+		report.expect ( middle != last && first != last && first != alone && middle != alone, "a word's letters take joined forms" );
+		fonts::layout_text ( font, "\xD9\x84\xD8\xA7", 4, style, made );
+
+		bool joined = !made.glyphs.empty ( ) && made.glyphs.count ( ) <= 2;
+
+		for ( const fonts::placed_glyph& one : made.glyphs )
+			joined = joined && one.glyph != fonts::face_glyph ( font, 0x0644 ) && one.glyph != fonts::face_glyph ( font, 0x0627 );
+
+		report.expect ( joined, "lam and alef are drawn as a pair" );
+		fonts::layout_text ( font, "\xD8\xA8\xD9\x8E", 4, style, made );
+
+		if ( report.same ( made.glyphs.count ( ), 2, "a letter and its vowel mark are placed" ) )
+			report.expect ( made.glyphs [ 0 ].x < made.width && made.glyphs [ 0 ].x > -made.width, "with the mark over the letter" );
+
+	}
+
+	if ( tried == 0 )
+		report.skip ( "this machine has none of the Arabic fonts it looks for" );
+
+}
+
 void tests::shaping_tests ( suite& into ) {
 
 	into.add ( "shaping_joins_letters", shaping_joins_letters );
 	into.add ( "shaping_makes_joined_pairs", shaping_makes_joined_pairs );
 	into.add ( "shaping_puts_marks_on_letters", shaping_puts_marks_on_letters );
 	into.add ( "shaping_survives_damage", shaping_survives_damage );
+	into.add ( "shaping_works_with_installed_fonts", shaping_works_with_installed_fonts );
 
 }

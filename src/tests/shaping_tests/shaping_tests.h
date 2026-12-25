@@ -34,6 +34,8 @@ namespace tests {
 
 	void shaping_survives_damage ( check& report );
 
+	void shaping_works_with_installed_fonts ( check& report );
+
 	void shaping_tests ( suite& into );
 
 }
