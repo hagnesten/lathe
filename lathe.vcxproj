@@ -1712,6 +1712,9 @@
     <ClCompile Include="src\gui\input\input.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\gui\languages\disguising\disguising.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\gui\languages\plurals\plurals.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
@@ -1719,6 +1722,18 @@
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\languages\tongues\tongues.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\trading\formulas\formulas.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\trading\po\po.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\trading\sheets\sheets.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\trading\xliff\xliff.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\layout\layout.cpp">
@@ -1743,64 +1758,64 @@
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\boxes\boxes.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\button\button.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\check\check.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\field\field.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\floating\floating.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\fold\fold.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\grip\grip.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\icon\icon.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\keys\keys.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\label\label.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\menu\menu.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\number\number.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\progress\progress.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\scroller\scroller.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\selectable\selectable.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\slider\slider.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\tab\tab.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\tile\tile.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\tree\tree.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\viewport\viewport.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\image\apng\apng.cpp">
       <lathe_part>src/image/apng/apng.cpp</lathe_part>
@@ -4685,6 +4700,9 @@
     <ClCompile Include="src\tests\exception_tests\exception_tests.cpp">
       <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\exchanging_tests\exchanging_tests.cpp">
+      <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\exposure_tests\exposure_tests.cpp">
       <lathe_part>src/tests/early_reads_tests/early_reads_tests.cpp</lathe_part>
     </ClCompile>
@@ -6338,6 +6356,9 @@
     <ClCompile Include="src\workshop\errands\errands.cpp">
       <lathe_part>src/workshop/declaring/declaring.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\exchanging\exchanging.cpp">
+      <lathe_part>src/workshop/declaring/declaring.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\exporting\exporting.cpp">
       <lathe_part>src/workshop/declaring/declaring.cpp</lathe_part>
     </ClCompile>
@@ -7810,9 +7831,14 @@
     <ClInclude Include="src\gui\game\stage\stage.h" />
     <ClInclude Include="src\gui\game\touches\touches.h" />
     <ClInclude Include="src\gui\input\input.h" />
+    <ClInclude Include="src\gui\languages\disguising\disguising.h" />
     <ClInclude Include="src\gui\languages\plurals\plurals.h" />
     <ClInclude Include="src\gui\languages\strings\strings.h" />
     <ClInclude Include="src\gui\languages\tongues\tongues.h" />
+    <ClInclude Include="src\gui\languages\trading\formulas\formulas.h" />
+    <ClInclude Include="src\gui\languages\trading\po\po.h" />
+    <ClInclude Include="src\gui\languages\trading\sheets\sheets.h" />
+    <ClInclude Include="src\gui\languages\trading\xliff\xliff.h" />
     <ClInclude Include="src\gui\layout\layout.h" />
     <ClInclude Include="src\gui\logos\logos.h" />
     <ClInclude Include="src\gui\nodes\nodes.h" />
@@ -8839,6 +8865,7 @@
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h" />
     <ClInclude Include="src\tests\evenness_tests\evenness_tests.h" />
     <ClInclude Include="src\tests\exception_tests\exception_tests.h" />
+    <ClInclude Include="src\tests\exchanging_tests\exchanging_tests.h" />
     <ClInclude Include="src\tests\exposure_tests\exposure_tests.h" />
     <ClInclude Include="src\tests\exr_tests\exr_tests.h" />
     <ClInclude Include="src\tests\exr_tools\exr_tools.h" />
@@ -9392,6 +9419,7 @@
     <ClInclude Include="src\workshop\enlisting\enlisting.h" />
     <ClInclude Include="src\workshop\equipping\equipping.h" />
     <ClInclude Include="src\workshop\errands\errands.h" />
+    <ClInclude Include="src\workshop\exchanging\exchanging.h" />
     <ClInclude Include="src\workshop\exporting\exporting.h" />
     <ClInclude Include="src\workshop\faces\faces.h" />
     <ClInclude Include="src\workshop\figures\figures.h" />

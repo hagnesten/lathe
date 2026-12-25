@@ -13,6 +13,7 @@
 #include "gui/widgets/floating/floating.h"
 #include "gui/widgets/tree/tree.h"
 #include "gui/skins/skins.h"
+#include "gui/languages/disguising/disguising.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
@@ -104,10 +105,17 @@ void workshop::views_interface_bar ( shell& made, bool narrow ) {
 		for ( const gui::language_table& one : languages.tables )
 			names.push ( one.name );
 
+		stock::list < stock::text > codes;
+
+		for ( const gui::language_table& one : languages.tables )
+			codes.push ( one.code );
+
+		gui::disguising_offer ( languages, codes, names );
+
 		int32_t language = ui.nodes.count ( );
 
 		if ( gui::choice ( ui, "language", names [ languages.current ].get ( ), names, spoken ) )
-			shell_act ( made, action_line ( "game_language" ).text ( "language", languages.tables [ spoken ].code ) );
+			shell_act ( made, action_line ( "game_language" ).text ( "language", codes [ spoken ] ) );
 
 		gui::tip ( ui, language, shell_tip ( made, "game_language" ).get ( ) );
 

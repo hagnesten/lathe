@@ -11,7 +11,8 @@
 #define LANGUAGES_CELL_MOST 420.0f
 #define LANGUAGES_ADD_WIDTH 180.0f
 #define LANGUAGES_ADD_NARROW 128.0f
-#define LANGUAGES_BAR_WIDE 640.0f
+#define LANGUAGES_EXPORT_WIDTH 96.0f
+#define LANGUAGES_BAR_WIDE 860.0f
 #define LANGUAGES_SIDE_LEAST 220.0f
 #define LANGUAGES_SIDE_MOST 340.0f
 #define LANGUAGES_SIDE_SHARE 0.35f
@@ -33,6 +34,8 @@ namespace workshop {
 	void views_languages_none ( shell& made, stock::text& wanted );
 
 	void views_languages_bar ( shell& made, float width, stock::text& wanted );
+
+	void views_languages_carry ( shell& made );
 
 	void views_languages_header ( shell& made, float cell );
 

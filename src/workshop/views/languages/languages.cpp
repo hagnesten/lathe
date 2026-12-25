@@ -1,4 +1,5 @@
 #include "workshop/views/languages/languages.h"
+#include "workshop/exchanging/exchanging.h"
 #include "workshop/project/project.h"
 #include "workshop/views/rows/rows.h"
 #include "workshop/views/space/space.h"
@@ -196,7 +197,54 @@ void workshop::views_languages_bar ( shell& made, float width, stock::text& want
 	}
 
 	ui.nodes [ chooser ].want_width = wide ? LANGUAGES_ADD_WIDTH : LANGUAGES_ADD_NARROW;
+
+	if ( !wide ) {
+
+		gui::end ( ui );
+		gui::align ( ui, gui::row ( ui, "languages files", made.look.space_small ), gui::node_align::CENTER );
+
+	}
+
+	if ( main >= 0 )
+		views_languages_carry ( made );
+
 	gui::end ( ui );
+
+}
+
+void workshop::views_languages_carry ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	const language_sheet& sheet = made.languages;
+	stock::list < stock::text > titles;
+	stock::list < stock::text > files;
+	int32_t picked = -1;
+
+	if ( shell_button ( made, "Import...", "strings_import" ) )
+		made.settings_browse = stock::text ( EXCHANGING_BROWSE "import" );
+
+	titles.push ( stock::text ( "Every language (.csv)" ) );
+	files.push ( stock::text ( "strings.csv" ) );
+
+	for ( const language_file& file : sheet.files ) {
+
+		if ( !file.problem.empty ( ) || file.table.code == sheet.main )
+			continue;
+
+		titles.push ( stock::writer ( ).add ( file.table.name ).add ( " (.po)" ).take ( ) );
+		files.push ( stock::writer ( ).add ( file.table.code ).add ( ".po" ).take ( ) );
+		titles.push ( stock::writer ( ).add ( file.table.name ).add ( " (.xliff)" ).take ( ) );
+		files.push ( stock::writer ( ).add ( file.table.code ).add ( ".xliff" ).take ( ) );
+
+	}
+
+	int32_t chooser = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "languages export", "Export", titles, picked ) && picked >= 0 )
+		made.settings_browse = stock::writer ( ).add ( EXCHANGING_BROWSE ).add ( files [ picked ] ).take ( );
+
+	gui::tip ( ui, chooser, shell_tip ( made, "strings_export" ).get ( ) );
+	ui.nodes [ chooser ].want_width = LANGUAGES_EXPORT_WIDTH;
 
 }
 

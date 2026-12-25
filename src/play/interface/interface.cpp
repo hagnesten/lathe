@@ -405,10 +405,10 @@ void play::interface_strings_load ( gui::stage& on, const stock::text& root, con
 	if ( made.fallback == STRINGS_NONE && !made.tables.empty ( ) )
 		made.fallback = 0;
 
-	made.current = kept.empty ( ) ? STRINGS_NONE : gui::strings_table ( made, kept.get ( ) );
+	made.current = made.fallback;
 
-	if ( made.current == STRINGS_NONE )
-		made.current = made.fallback;
+	if ( !kept.empty ( ) )
+		gui::strings_pick ( made, kept.get ( ) );
 
 	on.languages = stock::move ( made );
 

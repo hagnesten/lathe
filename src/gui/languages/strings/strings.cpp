@@ -1,4 +1,5 @@
 #include "gui/languages/strings/strings.h"
+#include "gui/languages/disguising/disguising.h"
 #include "stock/containers/sorting/sorting.h"
 
 bool gui::strings_read ( const char* letters, int32_t size, language_table& out, stock::text& why ) {
@@ -231,6 +232,14 @@ int32_t gui::strings_table ( const language_set& set, const char* code ) {
 bool gui::strings_pick ( language_set& set, const char* code ) {
 
 	int32_t found = strings_table ( set, code );
+	language_table made;
+
+	if ( found == STRINGS_NONE && set.fallback >= 0 && set.fallback < set.tables.count ( ) && disguising_table ( set.tables [ set.fallback ], code, made ) ) {
+
+		found = set.tables.count ( );
+		set.tables.push ( stock::move ( made ) );
+
+	}
 
 	if ( found == STRINGS_NONE )
 		return false;

@@ -54,6 +54,7 @@
 #include "workshop/arranging/arranging.h"
 #include "workshop/calling/calling.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/exchanging/exchanging.h"
 #include "workshop/keying/keying.h"
 #include "workshop/naming/naming.h"
 #include "workshop/parcels/parcels.h"
@@ -875,6 +876,37 @@ void program::editing_keys_browse ( workshop::shell& made, os::window* shown, bo
 
 }
 
+void program::editing_texts_browse ( workshop::shell& made, os::window* shown, const stock::text& wanted ) {
+
+	stock::list < stock::text > picked;
+	stock::text folder;
+	bool import = wanted == "import";
+
+	if ( !shown || !os::dialog_supported ( ) ) {
+
+		made.console_wants = stock::text ( import ? "strings_import path=" : "strings_export path=" );
+		workshop::shell_show ( made, workshop::dock_view::CONSOLE );
+
+		return;
+
+	}
+
+	if ( import ) {
+
+		if ( os::dialog_pick ( shown, "Import texts", folder, "Translations", "*.po;*.xliff;*.xlf;*.csv", false, picked ) && !picked.empty ( ) )
+			workshop::shell_act ( made, workshop::action_line ( "strings_import" ).text ( "path", picked [ 0 ] ) );
+
+		return;
+
+	}
+
+	int32_t dot = wanted.find ( "." );
+
+	if ( dot >= 0 && os::dialog_pick_folder ( shown, "Pick the folder to export the texts to", folder, folder ) )
+		workshop::shell_act ( made, workshop::action_line ( "strings_export" ).text ( "path", stock::path_join ( folder, wanted ) ).text ( "language", wanted.part ( 0, dot ) ) );
+
+}
+
 void program::editing_settings_browse ( doing_state& state, workshop::shell& made, os::window* shown ) {
 
 	stock::text field = made.settings_browse;
@@ -895,6 +927,14 @@ void program::editing_settings_browse ( doing_state& state, workshop::shell& mad
 	if ( field.starts ( KEYING_BROWSE ) ) {
 
 		editing_keys_browse ( made, shown, field == KEYING_BROWSE "import" );
+
+		return;
+
+	}
+
+	if ( field.starts ( EXCHANGING_BROWSE ) ) {
+
+		editing_texts_browse ( made, shown, field.part ( stock::length ( EXCHANGING_BROWSE ), field.size ( ) - stock::length ( EXCHANGING_BROWSE ) ) );
 
 		return;
 

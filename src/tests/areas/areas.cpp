@@ -124,6 +124,7 @@
 #include "tests/evdev_tests/evdev_tests.h"
 #include "tests/evenness_tests/evenness_tests.h"
 #include "tests/exception_tests/exception_tests.h"
+#include "tests/exchanging_tests/exchanging_tests.h"
 #include "tests/exposure_tests/exposure_tests.h"
 #include "tests/exr_tests/exr_tests.h"
 #include "tests/faces_tests/faces_tests.h"
@@ -734,6 +735,7 @@ void tests::areas_add ( suite& into ) {
 	evdev_tests ( into );
 	evenness_tests ( into );
 	exception_tests ( into );
+	exchanging_tests ( into );
 	exposure_tests ( into );
 	exr_tests ( into );
 	faces_tests ( into );

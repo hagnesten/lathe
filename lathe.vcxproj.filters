@@ -1903,6 +1903,9 @@
     <Filter Include="src\gui\languages">
       <UniqueIdentifier>{D29DDCE7-985F-8D3A-457C-A0BEAB027926}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\languages\disguising">
+      <UniqueIdentifier>{5A1A2DFF-7D7B-D5BA-FE1D-E5A3F453993C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\languages\plurals">
       <UniqueIdentifier>{0338F763-E581-728B-8294-BE7BC4EC83B7}</UniqueIdentifier>
     </Filter>
@@ -1911,6 +1914,21 @@
     </Filter>
     <Filter Include="src\gui\languages\tongues">
       <UniqueIdentifier>{4E3E22D1-7756-DDB1-EC8C-7546ED573B81}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\languages\trading">
+      <UniqueIdentifier>{4F149135-05B5-0930-6655-0583794C4E6C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\languages\trading\formulas">
+      <UniqueIdentifier>{36EF8444-7A96-3E31-E29E-991FBDC5FB86}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\languages\trading\po">
+      <UniqueIdentifier>{AE686FD4-6BE1-CD71-6802-D7D9A3ED0C97}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\languages\trading\sheets">
+      <UniqueIdentifier>{C2D67BBE-ACD1-5026-3D9C-E85C706FA270}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\languages\trading\xliff">
+      <UniqueIdentifier>{D5475777-E583-1553-433D-5717308C43CA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gui\layout">
       <UniqueIdentifier>{02F29365-4D2D-F763-9EE9-A195BE3A6C22}</UniqueIdentifier>
@@ -5320,6 +5338,9 @@
     <Filter Include="src\tests\exception_tests">
       <UniqueIdentifier>{8DD26460-11A5-1217-16A9-486AD1288EEC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\exchanging_tests">
+      <UniqueIdentifier>{6779D8BD-7F83-47C7-EF5A-34C48A647B2F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\exposure_tests">
       <UniqueIdentifier>{45D33CAF-2300-D108-9C8F-F13604EFB0EE}</UniqueIdentifier>
     </Filter>
@@ -6993,6 +7014,9 @@
     </Filter>
     <Filter Include="src\workshop\errands">
       <UniqueIdentifier>{6ACDD15B-FD65-70AA-3ACE-78EF38BFF2E0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\exchanging">
+      <UniqueIdentifier>{00C7654A-3CC9-7D72-24BA-D3AADF693A9F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\exporting">
       <UniqueIdentifier>{A26455D2-F806-1C8C-F2E2-997A8C4B3143}</UniqueIdentifier>
@@ -9606,6 +9630,9 @@
     <ClCompile Include="src\gui\input\input.cpp">
       <Filter>src\gui\input</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\languages\disguising\disguising.cpp">
+      <Filter>src\gui\languages\disguising</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\languages\plurals\plurals.cpp">
       <Filter>src\gui\languages\plurals</Filter>
     </ClCompile>
@@ -9614,6 +9641,18 @@
     </ClCompile>
     <ClCompile Include="src\gui\languages\tongues\tongues.cpp">
       <Filter>src\gui\languages\tongues</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\trading\formulas\formulas.cpp">
+      <Filter>src\gui\languages\trading\formulas</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\trading\po\po.cpp">
+      <Filter>src\gui\languages\trading\po</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\trading\sheets\sheets.cpp">
+      <Filter>src\gui\languages\trading\sheets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\trading\xliff\xliff.cpp">
+      <Filter>src\gui\languages\trading\xliff</Filter>
     </ClCompile>
     <ClCompile Include="src\gui\layout\layout.cpp">
       <Filter>src\gui\layout</Filter>
@@ -12579,6 +12618,9 @@
     <ClCompile Include="src\tests\exception_tests\exception_tests.cpp">
       <Filter>src\tests\exception_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\exchanging_tests\exchanging_tests.cpp">
+      <Filter>src\tests\exchanging_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\exposure_tests\exposure_tests.cpp">
       <Filter>src\tests\exposure_tests</Filter>
     </ClCompile>
@@ -14231,6 +14273,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\errands\errands.cpp">
       <Filter>src\workshop\errands</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\exchanging\exchanging.cpp">
+      <Filter>src\workshop\exchanging</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\exporting\exporting.cpp">
       <Filter>src\workshop\exporting</Filter>
@@ -16922,6 +16967,9 @@
     <ClInclude Include="src\gui\input\input.h">
       <Filter>src\gui\input</Filter>
     </ClInclude>
+    <ClInclude Include="src\gui\languages\disguising\disguising.h">
+      <Filter>src\gui\languages\disguising</Filter>
+    </ClInclude>
     <ClInclude Include="src\gui\languages\plurals\plurals.h">
       <Filter>src\gui\languages\plurals</Filter>
     </ClInclude>
@@ -16930,6 +16978,18 @@
     </ClInclude>
     <ClInclude Include="src\gui\languages\tongues\tongues.h">
       <Filter>src\gui\languages\tongues</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\languages\trading\formulas\formulas.h">
+      <Filter>src\gui\languages\trading\formulas</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\languages\trading\po\po.h">
+      <Filter>src\gui\languages\trading\po</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\languages\trading\sheets\sheets.h">
+      <Filter>src\gui\languages\trading\sheets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\languages\trading\xliff\xliff.h">
+      <Filter>src\gui\languages\trading\xliff</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\layout\layout.h">
       <Filter>src\gui\layout</Filter>
@@ -20009,6 +20069,9 @@
     <ClInclude Include="src\tests\exception_tests\exception_tests.h">
       <Filter>src\tests\exception_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\exchanging_tests\exchanging_tests.h">
+      <Filter>src\tests\exchanging_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\exposure_tests\exposure_tests.h">
       <Filter>src\tests\exposure_tests</Filter>
     </ClInclude>
@@ -21667,6 +21730,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\errands\errands.h">
       <Filter>src\workshop\errands</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\exchanging\exchanging.h">
+      <Filter>src\workshop\exchanging</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\exporting\exporting.h">
       <Filter>src\workshop\exporting</Filter>

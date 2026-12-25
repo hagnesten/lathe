@@ -14,7 +14,7 @@ void workshop::interfacing_register ( action_registry& registry ) {
 		.needs = ACTION_NEEDS_PROJECT,
 		.journaled = false,
 		.run = interfacing_language,
-		.arguments = { { .name = "language", .tip = "A language the game has a string table for, by its code, such as fr or pt-BR", .required = true } }
+		.arguments = { { .name = "language", .tip = "A language the game has a string table for, by its code, such as fr or pt-BR; en-XA shows every text longer and accented, ar-XB right to left", .required = true } }
 	} );
 
 }

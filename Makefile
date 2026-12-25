@@ -593,9 +593,14 @@ SOURCES = \
 	src/gui/game/stage/stage.cpp \
 	src/gui/game/touches/touches.cpp \
 	src/gui/input/input.cpp \
+	src/gui/languages/disguising/disguising.cpp \
 	src/gui/languages/plurals/plurals.cpp \
 	src/gui/languages/strings/strings.cpp \
 	src/gui/languages/tongues/tongues.cpp \
+	src/gui/languages/trading/formulas/formulas.cpp \
+	src/gui/languages/trading/po/po.cpp \
+	src/gui/languages/trading/sheets/sheets.cpp \
+	src/gui/languages/trading/xliff/xliff.cpp \
 	src/gui/layout/layout.cpp \
 	src/gui/logos/logos.cpp \
 	src/gui/nodes/nodes.cpp \
@@ -1612,6 +1617,7 @@ SOURCES = \
 	src/tests/evdev_tests/evdev_tests.cpp \
 	src/tests/evenness_tests/evenness_tests.cpp \
 	src/tests/exception_tests/exception_tests.cpp \
+	src/tests/exchanging_tests/exchanging_tests.cpp \
 	src/tests/exposure_tests/exposure_tests.cpp \
 	src/tests/exr_tests/exr_tests.cpp \
 	src/tests/exr_tools/exr_tools.cpp \
@@ -2163,6 +2169,7 @@ SOURCES = \
 	src/workshop/enlisting/enlisting.cpp \
 	src/workshop/equipping/equipping.cpp \
 	src/workshop/errands/errands.cpp \
+	src/workshop/exchanging/exchanging.cpp \
 	src/workshop/exporting/exporting.cpp \
 	src/workshop/faces/faces.cpp \
 	src/workshop/figures/figures.cpp \
@@ -3061,9 +3068,14 @@ HEADERS = \
 	src/gui/game/stage/stage.h \
 	src/gui/game/touches/touches.h \
 	src/gui/input/input.h \
+	src/gui/languages/disguising/disguising.h \
 	src/gui/languages/plurals/plurals.h \
 	src/gui/languages/strings/strings.h \
 	src/gui/languages/tongues/tongues.h \
+	src/gui/languages/trading/formulas/formulas.h \
+	src/gui/languages/trading/po/po.h \
+	src/gui/languages/trading/sheets/sheets.h \
+	src/gui/languages/trading/xliff/xliff.h \
 	src/gui/layout/layout.h \
 	src/gui/logos/logos.h \
 	src/gui/nodes/nodes.h \
@@ -4104,6 +4116,7 @@ HEADERS = \
 	src/tests/evdev_tests/evdev_tests.h \
 	src/tests/evenness_tests/evenness_tests.h \
 	src/tests/exception_tests/exception_tests.h \
+	src/tests/exchanging_tests/exchanging_tests.h \
 	src/tests/exposure_tests/exposure_tests.h \
 	src/tests/exr_tests/exr_tests.h \
 	src/tests/exr_tools/exr_tools.h \
@@ -4657,6 +4670,7 @@ HEADERS = \
 	src/workshop/enlisting/enlisting.h \
 	src/workshop/equipping/equipping.h \
 	src/workshop/errands/errands.h \
+	src/workshop/exchanging/exchanging.h \
 	src/workshop/exporting/exporting.h \
 	src/workshop/faces/faces.h \
 	src/workshop/figures/figures.h \
