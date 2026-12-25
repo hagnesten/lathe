@@ -57,18 +57,19 @@ void workshop::views_input ( shell& made ) {
 
 		views_input_bar ( made, wanted );
 
-		int32_t body = gui::row ( ui, "input body", made.look.space );
-		const gui::node* before = gui::nodes_before ( ui, ui.nodes [ body ].id );
-		float width = before ? stock::floor ( before->width * INPUT_LIST_SHARE ) : 0.0f;
+		const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
+		float width = before ? before->width : INPUT_BESIDE;
+		bool stacked = width < INPUT_BESIDE;
+		int32_t body = stacked ? gui::column ( ui, "input body", made.look.space ) : gui::row ( ui, "input body", made.look.space );
 
 		gui::grow ( ui, body, 1.0f );
-		views_input_list ( made, stock::clamp ( width, INPUT_LIST_LEAST, INPUT_LIST_MOST ), wanted );
+		views_input_list ( made, stacked ? 0.0f : stock::clamp ( stock::floor ( width * INPUT_LIST_SHARE ), INPUT_LIST_LEAST, INPUT_LIST_MOST ), wanted );
 
 		int32_t side = gui::scroller ( ui, stock::writer ( ).add ( sheet.devices ? "input devices" : "input one " ).add ( sheet.action ).letter ( ' ' ).add ( sheet.context ).take ( ).get ( ), made.look.space_small, made.look.space );
 
 		ui.nodes [ side ].outlined = true;
 		ui.nodes [ side ].radius = made.look.radius;
-		gui::grow ( ui, side, 1.0f );
+		gui::grow ( ui, side, stacked ? INPUT_STACK_SHARE : 1.0f );
 
 		if ( sheet.devices )
 			views_devices ( made );
@@ -189,7 +190,7 @@ void workshop::views_input_list ( shell& made, float width, stock::text& wanted 
 	ui.nodes [ list ].outlined = true;
 	ui.nodes [ list ].radius = made.look.radius;
 	gui::size ( ui, list, width, 0.0f );
-	gui::grow ( ui, list, 0.0f );
+	gui::grow ( ui, list, width > 0.0f ? 0.0f : 1.0f );
 
 	int32_t devices = ui.nodes.count ( );
 
@@ -435,6 +436,21 @@ void workshop::views_input_timing ( shell& made, input::action& one, stock::text
 
 		if ( done )
 			wanted = action_line ( "input_action_set" ).text ( "action", one.name ).number ( fields [ i ], *values [ i ] ).take ( );
+
+	}
+
+	if ( one.hold == 0 && one.tap == 0 ) {
+
+		stock::list < stock::text > ways;
+		const char* words [ 3 ] = { "fixed", "hold", "press" };
+		int32_t picked = -1;
+
+		ways.push ( stock::text ( "Always held" ) );
+		ways.push ( stock::text ( "Player's choice, held at first" ) );
+		ways.push ( stock::text ( "Player's choice, pressed at first" ) );
+
+		if ( views_input_choice ( made, "Works by", ways [ static_cast < int32_t > ( one.way ) ].get ( ), ways, picked ) )
+			wanted = action_line ( "input_action_set" ).text ( "action", one.name ).text ( "way", stock::text ( words [ picked ] ) ).take ( );
 
 	}
 

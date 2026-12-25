@@ -8,6 +8,8 @@
 #define INPUT_LIST_SHARE 0.36f
 #define INPUT_LIST_LEAST 180.0f
 #define INPUT_LIST_MOST 340.0f
+#define INPUT_BESIDE 480.0f
+#define INPUT_STACK_SHARE 1.5f
 #define INPUT_CONTROL_SHARE 0.5f
 #define INPUT_NAMED_BUTTONS static_cast < int32_t > ( os::pad_button::EXTRA )
 #define INPUT_MOUSE_SCALE 0.002f
