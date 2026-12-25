@@ -1497,6 +1497,8 @@ bool program::editing_fill ( graphics::canvas& paint, gpu::commands list, void* 
 
 	editing_picture& picture = *static_cast < editing_picture* > ( given );
 
+	paint.pictures.patient = true;
+
 	if ( picture.area )
 		outposts_paint ( *picture.made, *picture.area, paint );
 	else

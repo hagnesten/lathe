@@ -3,10 +3,13 @@
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/needs_tests/needs_tests.h"
 #include "tests/shell_tests/shell_tests.h"
+#include "fonts/builtin/pixel/pixel.h"
 #include "graphics/offscreen/offscreen.h"
 #include "os/files/files/files.h"
 #include "os/threading/address_wait/address_wait.h"
 #include "play/picture/picture.h"
+#include "program/doing/doing.h"
+#include "program/editing/editing.h"
 #include "sound/formats/wav/wav.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -375,6 +378,59 @@ void tests::filming_shows_on_materials ( check& report ) {
 
 }
 
+void tests::filming_shows_in_stills_of_the_editor ( check& report ) {
+
+	films_bench folder;
+	program::doing_state state;
+	program::editing_picture picture;
+	stock::writer out;
+	stock::list < uint8_t > bytes;
+	stock::list < uint8_t > pixels;
+	stock::text why;
+	fonts::face font;
+
+	if ( !films_bench_start ( folder, report ) || !filming_film ( folder.root, "shot.film", 10, 10.0, false, report ) )
+		return;
+
+	build_write ( folder.root, "bench.lathe", "lathe project 1\nname \"Bench\"\nscene \"bench.scene\"\nmodule \"module\"\n" );
+	build_write ( folder.root, "wall.material", "lathe material 1\ncolor 0 0 0 1\nglow 1 1 1 1\nglow_picture \"wall\"\nrough 1\n" );
+	build_write ( folder.root, "bench.scene", "lathe scene 1\n@1 entity\n@1 position.value 0 0 0\n@1 scale.value 6 6 0.1\n@1 mesh_3d.shape 0\n@1 mesh_3d.color 1 1 1 1\n@1 material_3d.file \"wall.material\"\n@1 film.file \"shot.film\"\n@1 film.screen \"wall\"\n@1 film.playing false\n@1 film.time 0.95\n@2 entity\n@2 position.value 0 0 3\n@2 camera_3d.field_y 50\n" );
+
+	workshop::shell* made = stock::create < workshop::shell > ( stock::memory_tag::TESTS );
+	bool opened = workshop::project_open ( stock::path_join ( folder.root, "bench.lathe" ), state.opened, why ) && program::doing_open ( state, stock::path_join ( folder.root, "bench.scene" ).get ( ), nullptr, "editor", out, "filming-test" );
+	gpu::device on = reference_device_open ( report );
+
+	if ( report.expect ( opened, opened ? "a game opens in the editor" : why.empty ( ) ? out.get ( ) : why.get ( ) ) && gpu::device_valid ( on ) ) {
+
+		int32_t shown = 0;
+
+		state.at.game = &state.opened;
+		fonts::pixel_font_open ( bytes, font );
+		workshop::shell_start ( *made, state.at.doc, state.registry, state.at, &font, true );
+		workshop::shell_act ( *made, "view_show view=game" );
+		workshop::shell_act ( *made, "play_start paused=true" );
+		report.expect ( made->play.playing, made->status.get ( ) );
+		program::editing_settle_frames ( *made, FILMING_TESTS_WINDOW, FILMING_TESTS_WINDOW );
+		picture.made = made;
+
+		bool drawn = graphics::offscreen_draw ( on, FILMING_TESTS_WINDOW, FILMING_TESTS_WINDOW, nullptr, program::editing_fill, &picture, pixels, why );
+
+		report.expect ( drawn, drawn ? "the editor is drawn" : why.get ( ) );
+
+		for ( int32_t i = 0; i < pixels.count ( ); i += 4 )
+			shown += pixels [ i ] > pixels [ i + 1 ] + 60 && pixels [ i ] > pixels [ i + 2 ] + 60 ? 1 : 0;
+
+		report.expect ( shown > FILMING_TESTS_SEEN, stock::writer ( ).add ( "the first picture of the Game view shows the film on the wall, over " ).number ( shown ).add ( " pixels" ).take ( ).get ( ) );
+		workshop::shell_act ( *made, "play_stop" );
+
+	}
+
+	gpu::device_close ( on );
+	stock::destroy ( made );
+	program::doing_close ( state );
+
+}
+
 void tests::filming_menu_glue ( lathe::context& at ) {
 
 	lathe::ui screen;
@@ -597,6 +653,7 @@ void tests::filming_tests ( suite& into ) {
 	into.add ( "filming_shows_on_solid_things", filming_shows_on_solid_things );
 	into.add ( "filming_moves_on_in_a_second_canvas", filming_moves_on_in_a_second_canvas );
 	into.add ( "filming_shows_on_materials", filming_shows_on_materials );
+	into.add ( "filming_shows_in_stills_of_the_editor", filming_shows_in_stills_of_the_editor );
 	into.add ( "filming_shows_in_the_interface", filming_shows_in_the_interface );
 	into.add ( "filming_two_games_show_their_own_frames", filming_two_games_show_their_own_frames );
 	into.add ( "filming_sound_stays_with_the_picture", filming_sound_stays_with_the_picture );

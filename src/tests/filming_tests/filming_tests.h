@@ -6,6 +6,8 @@
 #define FILMING_TESTS_WIDTH 64
 #define FILMING_TESTS_HEIGHT 48
 #define FILMING_TESTS_TURNS 40
+#define FILMING_TESTS_WINDOW 480
+#define FILMING_TESTS_SEEN 400
 
 namespace tests {
 
@@ -60,6 +62,8 @@ namespace tests {
 	void filming_moves_on_in_a_second_canvas ( check& report );
 
 	void filming_shows_on_materials ( check& report );
+
+	void filming_shows_in_stills_of_the_editor ( check& report );
 
 	void filming_menu_glue ( lathe::context& at );
 
