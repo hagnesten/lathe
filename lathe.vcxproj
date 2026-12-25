@@ -6078,10 +6078,10 @@
       <lathe_part>src/tests/tcp_tests/tcp_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\tinting_tests\tinting_tests.cpp">
-      <lathe_part>src/tests/templating_tests/templating_tests.cpp</lathe_part>
+      <lathe_part>src/tests/tcp_tests/tcp_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\tints_tests\tints_tests.cpp">
-      <lathe_part>src/tests/templating_tests/templating_tests.cpp</lathe_part>
+      <lathe_part>src/tests/tcp_tests/tcp_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\toning_tests\toning_tests.cpp">
       <lathe_part>src/tests/tcp_tests/tcp_tests.cpp</lathe_part>

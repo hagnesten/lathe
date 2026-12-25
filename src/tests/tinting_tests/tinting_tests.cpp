@@ -2,6 +2,7 @@
 #include "tests/bending_tests/bending_tests.h"
 #include "tests/figure_tools/figure_tools.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "tests/gpu_tests/gpu_tests.h"
 #include "tests/stills_tests/stills_tests.h"
 #include "tests/traced_tests/traced_tests.h"
 #include "graphics/glimpses/glimpses.h"
