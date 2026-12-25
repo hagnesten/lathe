@@ -151,6 +151,7 @@
 #include "tests/fitting_tests/fitting_tests.h"
 #include "tests/fixtures_tests/fixtures_tests.h"
 #include "tests/flares_tests/flares_tests.h"
+#include "tests/flashes_tests/flashes_tests.h"
 #include "tests/flats_tests/flats_tests.h"
 #include "tests/flatten_tests/flatten_tests.h"
 #include "tests/flaws_tests/flaws_tests.h"
@@ -519,6 +520,7 @@
 #include "tests/streams_tests/streams_tests.h"
 #include "tests/stretching_tests/stretching_tests.h"
 #include "tests/strides_tests/strides_tests.h"
+#include "tests/stripes_tests/stripes_tests.h"
 #include "tests/subtick_tests/subtick_tests.h"
 #include "tests/supplied_tests/supplied_tests.h"
 #include "tests/surfaces_tests/surfaces_tests.h"
@@ -771,6 +773,7 @@ void tests::areas_add ( suite& into ) {
 	fitting_tests ( into );
 	fixtures_tests ( into );
 	flares_tests ( into );
+	flashes_tests ( into );
 	flats_tests ( into );
 	flatten_tests ( into );
 	flaws_tests ( into );
@@ -1139,6 +1142,7 @@ void tests::areas_add ( suite& into ) {
 	streams_tests ( into );
 	stretching_tests ( into );
 	strides_tests ( into );
+	stripes_tests ( into );
 	subtick_tests ( into );
 	supplied_tests ( into );
 	surfaces_tests ( into );

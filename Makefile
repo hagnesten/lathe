@@ -670,6 +670,7 @@ SOURCES = \
 	src/image/exr/reading/reading.cpp \
 	src/image/exr/unpacking/unpacking.cpp \
 	src/image/fax/fax.cpp \
+	src/image/flashes/flashes.cpp \
 	src/image/gif/gif.cpp \
 	src/image/hdr/hdr.cpp \
 	src/image/iff/iff.cpp \
@@ -690,6 +691,7 @@ SOURCES = \
 	src/image/resize/resize.cpp \
 	src/image/runs/runs.cpp \
 	src/image/silhouette/silhouette.cpp \
+	src/image/stripes/stripes.cpp \
 	src/image/texels/texels.cpp \
 	src/image/tga/tga.cpp \
 	src/image/tiff/tiff.cpp \
@@ -1665,6 +1667,7 @@ SOURCES = \
 	src/tests/fixtures_tests/fixtures_tests.cpp \
 	src/tests/flac_tools/flac_tools.cpp \
 	src/tests/flares_tests/flares_tests.cpp \
+	src/tests/flashes_tests/flashes_tests.cpp \
 	src/tests/flats_tests/flats_tests.cpp \
 	src/tests/flatten_tests/flatten_tests.cpp \
 	src/tests/flaws_tests/flaws_tests.cpp \
@@ -2044,6 +2047,7 @@ SOURCES = \
 	src/tests/streams_tests/streams_tests.cpp \
 	src/tests/stretching_tests/stretching_tests.cpp \
 	src/tests/strides_tests/strides_tests.cpp \
+	src/tests/stripes_tests/stripes_tests.cpp \
 	src/tests/subtick_tests/subtick_tests.cpp \
 	src/tests/suite/suite.cpp \
 	src/tests/supplied_tests/supplied_tests.cpp \
@@ -3173,6 +3177,7 @@ HEADERS = \
 	src/image/exr/reading/reading.h \
 	src/image/exr/unpacking/unpacking.h \
 	src/image/fax/fax.h \
+	src/image/flashes/flashes.h \
 	src/image/gif/gif.h \
 	src/image/hdr/hdr.h \
 	src/image/iff/iff.h \
@@ -3194,6 +3199,7 @@ HEADERS = \
 	src/image/resize/resize.h \
 	src/image/runs/runs.h \
 	src/image/silhouette/silhouette.h \
+	src/image/stripes/stripes.h \
 	src/image/texels/texels.h \
 	src/image/tga/tga.h \
 	src/image/tiff/tiff.h \
@@ -4191,6 +4197,7 @@ HEADERS = \
 	src/tests/fixtures_tests/fixtures_tests.h \
 	src/tests/flac_tools/flac_tools.h \
 	src/tests/flares_tests/flares_tests.h \
+	src/tests/flashes_tests/flashes_tests.h \
 	src/tests/flats_tests/flats_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
 	src/tests/flaws_tests/flaws_tests.h \
@@ -4571,6 +4578,7 @@ HEADERS = \
 	src/tests/streams_tests/streams_tests.h \
 	src/tests/stretching_tests/stretching_tests.h \
 	src/tests/strides_tests/strides_tests.h \
+	src/tests/stripes_tests/stripes_tests.h \
 	src/tests/subtick_tests/subtick_tests.h \
 	src/tests/suite/suite.h \
 	src/tests/supplied_tests/supplied_tests.h \

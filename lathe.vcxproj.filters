@@ -2161,6 +2161,9 @@
     <Filter Include="src\image\fax">
       <UniqueIdentifier>{F84D4B48-C39B-B8DD-20DB-6E5093B6FA7D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\flashes">
+      <UniqueIdentifier>{96517C31-3A58-6ADD-90A9-9F8AF4F0EAC3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\gif">
       <UniqueIdentifier>{9D65B0C5-C807-B794-BBE1-7DE47082F1B4}</UniqueIdentifier>
     </Filter>
@@ -2226,6 +2229,9 @@
     </Filter>
     <Filter Include="src\image\silhouette">
       <UniqueIdentifier>{2CF128F5-350F-BC91-FDB9-15F3CB17F2C4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\stripes">
+      <UniqueIdentifier>{22FEE6DF-CF9F-0127-2834-21D6C6BA4C89}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\texels">
       <UniqueIdentifier>{D5D03DD3-CF24-A12E-B78E-8F3B3F92D1C7}</UniqueIdentifier>
@@ -5488,6 +5494,9 @@
     <Filter Include="src\tests\flares_tests">
       <UniqueIdentifier>{E625B66D-3EEC-4F7A-4512-67887BBA2CFE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\flashes_tests">
+      <UniqueIdentifier>{8EE5896E-7BDE-1CD6-EA4C-C10DE8D04C56}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\flats_tests">
       <UniqueIdentifier>{51644085-1A67-DA89-C18D-52EF02C9EA23}</UniqueIdentifier>
     </Filter>
@@ -6630,6 +6639,9 @@
     </Filter>
     <Filter Include="src\tests\strides_tests">
       <UniqueIdentifier>{7A7FAFE6-D44D-D489-0F4F-513D6404707C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\stripes_tests">
+      <UniqueIdentifier>{238B39AA-1C17-FCD5-79EB-14EC34999284}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\subtick_tests">
       <UniqueIdentifier>{57F2BB08-EF58-DEEF-AC61-E779B208DC13}</UniqueIdentifier>
@@ -9948,6 +9960,9 @@
     <ClCompile Include="src\image\fax\fax.cpp">
       <Filter>src\image\fax</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\flashes\flashes.cpp">
+      <Filter>src\image\flashes</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\gif\gif.cpp">
       <Filter>src\image\gif</Filter>
     </ClCompile>
@@ -10007,6 +10022,9 @@
     </ClCompile>
     <ClCompile Include="src\image\silhouette\silhouette.cpp">
       <Filter>src\image\silhouette</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\stripes\stripes.cpp">
+      <Filter>src\image\stripes</Filter>
     </ClCompile>
     <ClCompile Include="src\image\texels\texels.cpp">
       <Filter>src\image\texels</Filter>
@@ -12849,6 +12867,9 @@
     <ClCompile Include="src\tests\flares_tests\flares_tests.cpp">
       <Filter>src\tests\flares_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\flashes_tests\flashes_tests.cpp">
+      <Filter>src\tests\flashes_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\flats_tests\flats_tests.cpp">
       <Filter>src\tests\flats_tests</Filter>
     </ClCompile>
@@ -13985,6 +14006,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\strides_tests\strides_tests.cpp">
       <Filter>src\tests\strides_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\stripes_tests\stripes_tests.cpp">
+      <Filter>src\tests\stripes_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp">
       <Filter>src\tests\subtick_tests</Filter>
@@ -17369,6 +17393,9 @@
     <ClInclude Include="src\image\fax\fax.h">
       <Filter>src\image\fax</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\flashes\flashes.h">
+      <Filter>src\image\flashes</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\gif\gif.h">
       <Filter>src\image\gif</Filter>
     </ClInclude>
@@ -17431,6 +17458,9 @@
     </ClInclude>
     <ClInclude Include="src\image\silhouette\silhouette.h">
       <Filter>src\image\silhouette</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\stripes\stripes.h">
+      <Filter>src\image\stripes</Filter>
     </ClInclude>
     <ClInclude Include="src\image\texels\texels.h">
       <Filter>src\image\texels</Filter>
@@ -20381,6 +20411,9 @@
     <ClInclude Include="src\tests\flares_tests\flares_tests.h">
       <Filter>src\tests\flares_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\flashes_tests\flashes_tests.h">
+      <Filter>src\tests\flashes_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\flats_tests\flats_tests.h">
       <Filter>src\tests\flats_tests</Filter>
     </ClInclude>
@@ -21520,6 +21553,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\strides_tests\strides_tests.h">
       <Filter>src\tests\strides_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\stripes_tests\stripes_tests.h">
+      <Filter>src\tests\stripes_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\subtick_tests\subtick_tests.h">
       <Filter>src\tests\subtick_tests</Filter>
