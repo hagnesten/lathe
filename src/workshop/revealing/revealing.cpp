@@ -104,7 +104,7 @@ stock::text workshop::revealing_step_words ( int32_t output, int32_t step ) {
 			return stock::text ( "None" );
 
 		if ( step == 1 )
-			return stock::text ( "Under 2 a meter" );
+			return stock::text ( "0-2" );
 
 		words.number ( 1 << ( step - 1 ) );
 

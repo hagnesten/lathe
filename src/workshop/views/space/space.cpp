@@ -45,6 +45,7 @@
 #include "play/heavens/heavens.h"
 #include "play/decals/decals.h"
 #include "play/drawing/drawing.h"
+#include "play/charting/charting.h"
 #include "play/singling/singling.h"
 #include "play/sloshing/sloshing.h"
 #include "play/solids/solids.h"
@@ -820,6 +821,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::drawing_light ( open, origin, seat.photo, view.light );
 		play::drawing_shared_gather ( open, view.shared );
 		play::drawing_wind_read ( open, view.wind );
+		play::charting_view ( open, view );
 		view.light.time = static_cast < float > ( play::drawing_seconds ( open, 0.0 ) );
 		play::solids_gather ( open, made.space_kept.standing );
 		view.standing = &made.space_kept.standing;

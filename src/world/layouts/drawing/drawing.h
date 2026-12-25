@@ -434,7 +434,7 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::bake_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::bake_3d, file, .tip = "Where the light is kept, in the game's folder; Bake light names it" ),
+		ROWS_FIELD ( lathe::bake_3d, file, .asset = TYPES_ASSET_BAKED, .tip = "Where the light is kept, in the game's folder; Bake light names it" ),
 		ROWS_FIELD ( lathe::bake_3d, texels, .least = 0.25, .most = 128.0, .tip = "Texels a meter of wall gets; twice as many take four times the memory and the time" ),
 		ROWS_FIELD ( lathe::bake_3d, samples, .least = 1.0, .most = 16384.0, .tip = "Rays each texel looks along; more leave less grain" ),
 		ROWS_FIELD ( lathe::bake_3d, bounces, .least = 1.0, .most = 32.0, .tip = "How often light goes on from thing to thing" ),
