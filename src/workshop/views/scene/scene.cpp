@@ -518,7 +518,7 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 		float top = stock::min ( made.scene.band.from_y, made.scene.band.to_y );
 		float wide = stock::abs ( made.scene.band.to_x - made.scene.band.from_x );
 		float tall = stock::abs ( made.scene.band.to_y - made.scene.band.from_y );
-		const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+		const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 		float soft [ 4 ] = { accent [ 0 ], accent [ 1 ], accent [ 2 ], SCENE_BAND_FILL };
 
 		graphics::canvas_rounded ( paint, left, top, wide, tall, 0.0f, soft );
@@ -809,7 +809,7 @@ void workshop::views_scene_grid ( const shell& made, graphics::canvas& paint, fl
 	double bottom = 0.0;
 	const float* minor = gui::style_color ( made.look, gui::tone::RAISED );
 	const float* major = gui::style_color ( made.look, gui::tone::BORDER );
-	const float* axis = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* axis = gui::style_color ( made.look, gui::tone::MARK );
 	float faint [ 4 ] = { axis [ 0 ], axis [ 1 ], axis [ 2 ], 0.55f };
 
 	views_scene_to_world ( made.scene.camera, x, y, width, height, x, y, left, top );
@@ -878,7 +878,7 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 
 	views_scene_to_screen ( made.scene.camera, x, y, width, height, placed.position.x, placed.position.y, sx, sy );
 
-	const float* color = gui::style_color ( made.look, chosen ? gui::tone::ACCENT : gui::tone::TEXT_DIM );
+	const float* color = gui::style_color ( made.look, chosen ? gui::tone::MARK : gui::tone::TEXT_DIM );
 	float half [ 2 ];
 	float middle [ 2 ];
 
@@ -911,7 +911,7 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 	}
 
 	if ( pointed )
-		color = gui::style_color ( made.look, gui::tone::ACCENT );
+		color = gui::style_color ( made.look, gui::tone::MARK );
 
 	for ( int32_t c = 0; c < 4 && ( chosen || pointed || !pictured ); c++ )
 		graphics::canvas_line ( paint, points [ c ] [ 0 ], points [ c ] [ 1 ], points [ ( c + 1 ) % 4 ] [ 0 ], points [ ( c + 1 ) % 4 ] [ 1 ], chosen ? 2.0f : 1.0f, color );

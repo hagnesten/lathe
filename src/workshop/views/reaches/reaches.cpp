@@ -15,7 +15,7 @@ void workshop::views_reaches_draw ( const shell& made, const world::world& in, w
 	if ( !world::cells_read ( in, one, in.types.camera_2d, lens ) )
 		return;
 
-	const float* color = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* color = gui::style_color ( made.look, gui::tone::MARK );
 	const float faint [ 4 ] = { color [ 0 ], color [ 1 ], color [ 2 ], 0.6f };
 	float aspect = pacing_shape_aspect ( made.game_shape, made.at ? made.at->game : nullptr, GAME_ASPECT, 1.0f );
 	float across = REACHES_VIEW_HEIGHT * aspect;

@@ -602,7 +602,7 @@ void workshop::views_chopping_blade ( const shell& made, graphics::canvas& paint
 	const chopping_sheet& sheet = made.chopping;
 
 	if ( sheet.slicing )
-		graphics::canvas_line ( paint, sheet.from_x, sheet.from_y, made.ui.pointer.x, made.ui.pointer.y, 2.0f, gui::style_color ( made.look, gui::tone::ACCENT ) );
+		graphics::canvas_line ( paint, sheet.from_x, sheet.from_y, made.ui.pointer.x, made.ui.pointer.y, 2.0f, gui::style_color ( made.look, gui::tone::MARK ) );
 
 }
 

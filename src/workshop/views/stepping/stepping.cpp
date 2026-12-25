@@ -486,7 +486,7 @@ void workshop::views_stepping_map ( shell& made, const stepping_edit& edit ) {
 	stock::bytes_copy ( map.back, gui::style_color ( made.look, gui::tone::BACKGROUND ), 16 );
 	stock::bytes_copy ( map.edge, gui::style_color ( made.look, gui::tone::BORDER ), 16 );
 	stock::bytes_copy ( map.plain, gui::style_color ( made.look, gui::tone::TEXT_DIM ), 16 );
-	stock::bytes_copy ( map.lit, gui::style_color ( made.look, gui::tone::ACCENT ), 16 );
+	stock::bytes_copy ( map.lit, gui::style_color ( made.look, gui::tone::MARK ), 16 );
 	stock::bytes_copy ( map.held, gui::style_color ( made.look, gui::tone::WARNING ), 16 );
 
 	gui::grow ( ui, gui::column ( ui, "steps map side", made.look.space_small, 0.0f ), 1.0f );

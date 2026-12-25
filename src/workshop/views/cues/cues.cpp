@@ -118,7 +118,7 @@ void workshop::views_cues_draw ( const shell& made, const cue_sheet& sheet, cons
 			if ( !views_motion_inside ( box, x ) )
 				continue;
 
-			views_animation_key ( paint, x, middle, r == CUES_MARKS ? CLIPS_LINEAR : CLIPS_STEP, gui::style_color ( made.look, mine ? gui::tone::ACCENT : gui::tone::TEXT ) );
+			views_animation_key ( paint, x, middle, r == CUES_MARKS ? CLIPS_LINEAR : CLIPS_STEP, gui::style_color ( made.look, mine ? gui::tone::MARK : gui::tone::TEXT ) );
 
 			if ( views_spread_width ( made, one.name.get ( ) ) + ANIMATION_KEY * 2.0f <= room )
 				views_motion_words ( made, paint, one.name.get ( ), x + ANIMATION_KEY, middle, dim );

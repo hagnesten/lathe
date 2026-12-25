@@ -782,7 +782,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 	const float dark_sky [ 4 ] = { 0.15f, 0.155f, 0.165f, 1.0f };
 	const float light_sky [ 4 ] = { 0.8f, 0.81f, 0.83f, 1.0f };
 	const float doll [ 4 ] = { 0.36f, 0.86f, 0.46f, 0.45f };
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const float gizmo [ 4 ] = { made.dark ? 0.78f : 0.25f, made.dark ? 0.8f : 0.27f, made.dark ? 0.84f : 0.3f, 0.9f };
 
 	if ( width <= 0.0f || height <= 0.0f )

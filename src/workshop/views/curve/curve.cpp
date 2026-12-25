@@ -111,7 +111,7 @@ int32_t workshop::views_curve_shown ( shell& made, const world::curve& shown, in
 	stock::bytes_copy ( seen.back, gui::style_color ( made.look, gui::tone::BACKGROUND ), 16 );
 	stock::bytes_copy ( seen.grid, gui::style_color ( made.look, gui::tone::RAISED ), 16 );
 	stock::bytes_copy ( seen.line, gui::style_color ( made.look, gui::tone::TEXT_DIM ), 16 );
-	stock::bytes_copy ( seen.mark, gui::style_color ( made.look, gui::tone::ACCENT ), 16 );
+	stock::bytes_copy ( seen.mark, gui::style_color ( made.look, gui::tone::MARK ), 16 );
 
 	int32_t graph = gui::viewport ( ui, "curve", views_curve_draw, &seen );
 
@@ -129,7 +129,7 @@ int32_t workshop::views_curve_small ( shell& made, const world::curve& shown, bo
 	seen.small = true;
 
 	if ( open )
-		stock::bytes_copy ( seen.edge, gui::style_color ( made.look, gui::tone::ACCENT ), 16 );
+		stock::bytes_copy ( seen.edge, gui::style_color ( made.look, gui::tone::MARK ), 16 );
 
 	return graph;
 

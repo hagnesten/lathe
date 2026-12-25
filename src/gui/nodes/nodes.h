@@ -362,6 +362,7 @@ namespace gui {
 		bool steerable = false;
 		bool navigated = false;
 		bool leads = false;
+		bool ruled = false;
 		float slide = 0.0f;
 
 	};

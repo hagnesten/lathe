@@ -195,7 +195,7 @@ void workshop::views_flow_draw ( void* given, graphics::canvas& paint, float x, 
 	const shell& made = *static_cast < const shell* > ( given );
 	const mixing_sheet& sheet = made.mixing;
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	flow_spot spots [ DESK_BUSES_MOST ];
 	int32_t deepest = 0;
 	float pad = made.look.space_large;
@@ -264,7 +264,7 @@ void workshop::views_flow_draw_box ( const shell& made, graphics::canvas& paint,
 	float gain_wide = views_profiler_measure ( made, gain.get ( ) );
 
 	graphics::canvas_rounded ( paint, left, top, FLOW_BOX, FLOW_BOX_HEIGHT, made.look.radius, gui::style_color ( made.look, gui::tone::RAISED ) );
-	graphics::canvas_frame ( paint, left, top, FLOW_BOX, FLOW_BOX_HEIGHT, made.look.radius, 1.0f, gui::style_color ( made.look, sheet.bus == each.name ? gui::tone::ACCENT : gui::tone::BORDER ) );
+	graphics::canvas_frame ( paint, left, top, FLOW_BOX, FLOW_BOX_HEIGHT, made.look.radius, 1.0f, gui::style_color ( made.look, sheet.bus == each.name ? gui::tone::MARK : gui::tone::BORDER ) );
 	views_profiler_words ( made, paint, each.name.get ( ), left + pad, top + pad - 2.0f, text, room - gain_wide - pad );
 	views_profiler_words ( made, paint, gain.get ( ), stock::round ( left + FLOW_BOX - pad - gain_wide ), top + pad - 2.0f, dim, gain_wide + 1.0f );
 	views_profiler_words ( made, paint, views_flow_effects ( each ).get ( ), left + pad, top + pad - 2.0f + FLOW_LINE, dim, room );

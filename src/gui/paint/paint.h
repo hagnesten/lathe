@@ -21,6 +21,8 @@ namespace gui {
 
 	void paint_node ( const context& ui, int32_t at, graphics::canvas& paint );
 
+	void paint_rules ( const context& ui, const node& one, graphics::canvas& paint );
+
 	float paint_bar_place ( float whole, float content, float hidden, float scroll, float& length );
 
 	void paint_self ( const context& ui, const node& one, graphics::canvas& paint );

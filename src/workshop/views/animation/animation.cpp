@@ -355,7 +355,7 @@ float workshop::views_animation_value_y ( const sheet_box& box, float low, float
 void workshop::views_animation_curve ( const shell& made, const animation::clip_data& data, const sheet_box& box, graphics::canvas& paint ) {
 
 	const animation::clip_track& track = data.tracks [ made.animation.curve_track ];
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const float* text = gui::style_color ( made.look, gui::tone::TEXT );
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
 	float low = 0.0f;
@@ -503,7 +503,7 @@ void workshop::views_animation_draw ( void* given, graphics::canvas& paint, floa
 			if ( !views_animation_inside ( box, views_animation_x ( box, shown ) ) )
 				continue;
 
-			views_animation_key ( paint, views_animation_x ( box, shown ), middle, row.kind == ANIMATION_ROW_EVENTS ? CLIPS_STEP : curve, picked ? gui::style_color ( made.look, gui::tone::ACCENT ) : row.kind == ANIMATION_ROW_TRACK ? dim : text );
+			views_animation_key ( paint, views_animation_x ( box, shown ), middle, row.kind == ANIMATION_ROW_EVENTS ? CLIPS_STEP : curve, picked ? gui::style_color ( made.look, gui::tone::MARK ) : row.kind == ANIMATION_ROW_TRACK ? dim : text );
 
 			if ( row.kind == ANIMATION_ROW_EVENTS && row.track >= 0 ) {
 
@@ -527,7 +527,7 @@ void workshop::views_animation_draw ( void* given, graphics::canvas& paint, floa
 		views_animation_curve ( made, data, box, paint );
 
 	float head = stock::round ( views_animation_x ( box, made.animation.time ) );
-	const float* mark = gui::style_color ( made.look, made.animation.recording ? gui::tone::DANGER : gui::tone::ACCENT );
+	const float* mark = gui::style_color ( made.look, made.animation.recording ? gui::tone::DANGER : gui::tone::MARK );
 
 	if ( views_animation_inside ( box, head ) ) {
 

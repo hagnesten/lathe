@@ -181,7 +181,7 @@ bool workshop::views_lamps_own ( shell& made, const world::world& in, world::ent
 
 void workshop::views_lamps_draw ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
 
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	stock::list < stock::vector3d > outline;
 
 	if ( !views_lamps_lines ( in, one, outline ) )

@@ -2,7 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 
-#define STYLE_COLORS 15
+#define STYLE_COLORS 17
 
 namespace gui {
 
@@ -22,6 +22,8 @@ namespace gui {
 		ACCENT_SOFT,
 		WARNING,
 		DANGER,
+		ACCENT_FILL,
+		MARK,
 		NONE
 
 	};

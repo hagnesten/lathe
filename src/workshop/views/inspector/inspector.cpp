@@ -225,7 +225,7 @@ bool workshop::views_inspector_revert ( shell& made, const char* path, stock::te
 	if ( made.pattern.entity == 0 || made.pattern.path.empty ( ) || !patterning_changed ( made.pattern, path ) )
 		return false;
 
-	if ( shell_icon_tool ( made, "Changed from the pattern; revert", "pattern_revert", gui::glyph::UNDO, gui::tone::ACCENT ) )
+	if ( shell_icon_tool ( made, "Changed from the pattern; revert", "pattern_revert", gui::glyph::UNDO, gui::tone::MARK ) )
 		pending = action_line ( "pattern_revert" ).entity ( "id", made.selected ).text ( "path", path ).take ( );
 
 	return true;

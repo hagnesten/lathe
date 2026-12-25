@@ -692,7 +692,7 @@ void workshop::views_machine_draw ( void* given, graphics::canvas& paint, float 
 	const machine_sheet& sheet = made.machine;
 	const float* text = gui::style_color ( made.look, gui::tone::TEXT );
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const float* border = gui::style_color ( made.look, gui::tone::BORDER );
 	const float* raised = gui::style_color ( made.look, gui::tone::RAISED );
 

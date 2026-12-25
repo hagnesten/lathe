@@ -670,7 +670,7 @@ void workshop::views_cels_sheet_draw ( void* given, graphics::canvas& paint, flo
 
 	shell& made = *static_cast < shell* > ( given );
 	const float* line = gui::style_color ( made.look, gui::tone::BORDER );
-	const float* mark = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* mark = gui::style_color ( made.look, gui::tone::MARK );
 	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 	const float whole [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
 	cels_shown shown;
@@ -707,7 +707,7 @@ void workshop::views_cels_strip_draw ( void* given, graphics::canvas& paint, flo
 
 	shell& made = *static_cast < shell* > ( given );
 	const float* line = gui::style_color ( made.look, gui::tone::BORDER );
-	const float* mark = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* mark = gui::style_color ( made.look, gui::tone::MARK );
 	const float* raised = gui::style_color ( made.look, gui::tone::RAISED );
 	cels_shown shown;
 
@@ -744,7 +744,7 @@ void workshop::views_cels_strip_draw ( void* given, graphics::canvas& paint, flo
 void workshop::views_cels_preview_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
 
 	shell& made = *static_cast < shell* > ( given );
-	const float* mark = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* mark = gui::style_color ( made.look, gui::tone::MARK );
 	const float* text = gui::style_color ( made.look, gui::tone::TEXT );
 	cels_shown shown;
 

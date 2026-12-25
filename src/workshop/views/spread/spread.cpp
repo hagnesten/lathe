@@ -575,7 +575,7 @@ void workshop::views_spread_draw ( void* given, graphics::canvas& paint, float x
 	const animation::machine_state* kept = shown ? views_spread_state ( made, *shown ) : nullptr;
 	const float* text = gui::style_color ( made.look, gui::tone::TEXT );
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 
 	graphics::canvas_rectangle ( paint, x, y, width, height, gui::style_color ( made.look, gui::tone::BACKGROUND ) );
 

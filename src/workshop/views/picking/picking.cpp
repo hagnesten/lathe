@@ -48,7 +48,7 @@ void workshop::views_picking_zoom ( gui::context& ui, sheet_zoom& near, float le
 
 void workshop::views_picking_box ( const shell& made, float left, float from_x, float from_y, float to_x, float to_y, graphics::canvas& paint ) {
 
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const float soft [ 4 ] = { accent [ 0 ], accent [ 1 ], accent [ 2 ], PICKING_BOX_FILL };
 	float x = stock::max ( stock::min ( from_x, to_x ), left );
 	float y = stock::min ( from_y, to_y );

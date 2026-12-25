@@ -47,7 +47,7 @@ void workshop::views_pouring_draw ( const shell& made, const world::world& in, g
 		return;
 
 	float radius = static_cast < float > ( made.scene.grains.size ) * 0.5f / map.pixels * stock::abs ( play::drawing_place ( in, one ).scale.x ) * static_cast < float > ( made.scene.camera.scale );
-	graphics::shape ring = graphics::shape_circle ( px, py, radius, gui::style_color ( made.look, made.scene.grains.kind == "air" ? gui::tone::TEXT : gui::tone::ACCENT ) );
+	graphics::shape ring = graphics::shape_circle ( px, py, radius, gui::style_color ( made.look, made.scene.grains.kind == "air" ? gui::tone::TEXT : gui::tone::MARK ) );
 
 	ring.outline = 1.5f;
 	graphics::canvas_shape ( paint, ring );

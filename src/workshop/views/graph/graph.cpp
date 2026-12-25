@@ -632,7 +632,7 @@ void workshop::views_graph_draw ( void* given, graphics::canvas& paint, float x,
 	shell& made = *static_cast < shell* > ( given );
 	const graphing_sheet& sheet = made.graphing;
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 
 	views_graph_fit ( made, x, y, width, height );
 
@@ -707,7 +707,7 @@ void workshop::views_graph_draw_node ( const shell& made, graphics::canvas& pain
 	const float* text = gui::style_color ( made.look, gui::tone::TEXT );
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
 	const float* border = gui::style_color ( made.look, gui::tone::BORDER );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const float* wrong = gui::style_color ( made.look, gui::tone::DANGER );
 	graph_place at = views_graph_place ( made, node );
 	bool picked = node.id == sheet.picked;

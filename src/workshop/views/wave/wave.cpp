@@ -270,7 +270,7 @@ void workshop::views_wave_draw_ruler ( shell& made, graphics::canvas& paint, con
 void workshop::views_wave_draw_lane ( shell& made, graphics::canvas& paint, const wave_box& box, int32_t channel, float top, float height ) {
 
 	const cutting_sheet& sheet = made.cutting;
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const float* faint = gui::style_color ( made.look, gui::tone::RAISED );
 	double length = sheet.source.seconds ( );
 	double rate = sheet.source.sample_rate;
@@ -323,7 +323,7 @@ void workshop::views_wave_draw_marks ( shell& made, graphics::canvas& paint, con
 	const cutting_sheet& sheet = made.cutting;
 	const content::sound_cut& cut = sheet.laid;
 	const float* text = gui::style_color ( made.look, gui::tone::TEXT );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
 	double end = cutting_end ( cut, sheet.source.seconds ( ) );
 	float left = stock::round ( views_wave_x ( box, cut.start ) );

@@ -394,7 +394,7 @@ void workshop::views_interface_marks ( const shell& made, graphics::canvas& pain
 
 	const previewing_state& kept = made.previewing;
 	const gui::stage& on = kept.stage;
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const float shade [ 4 ] = { 0.0f, 0.0f, 0.0f, INTERFACE_VIEW_SHADE };
 	const float tint [ 4 ] = { accent [ 0 ], accent [ 1 ], accent [ 2 ], INTERFACE_VIEW_TINT };
 	const float faint [ 4 ] = { accent [ 0 ], accent [ 1 ], accent [ 2 ], INTERFACE_VIEW_FAINT };

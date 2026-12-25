@@ -164,7 +164,7 @@ void workshop::views_palette_draw ( shell& made, const world::world& in, graphic
 		bool picked = from >= 0 ? dragged : made.scene.brush.tool != BRUSHES_ERASE && ( held.cells.empty ( ) ? made.scene.brush.tile == index + 1 : held.name.empty ( ) && held.cells.find ( index + 1 ) >= 0 );
 
 		if ( picked )
-			graphics::canvas_frame ( paint, sx - 1.0f, sy - 1.0f, PALETTE_SWATCH + 2.0f, PALETTE_SWATCH + 2.0f, 2.0f, 2.0f, gui::style_color ( made.look, gui::tone::ACCENT ) );
+			graphics::canvas_frame ( paint, sx - 1.0f, sy - 1.0f, PALETTE_SWATCH + 2.0f, PALETTE_SWATCH + 2.0f, 2.0f, 2.0f, gui::style_color ( made.look, gui::tone::MARK ) );
 		else if ( i == hovered )
 			graphics::canvas_frame ( paint, sx, sy, PALETTE_SWATCH, PALETTE_SWATCH, 0.0f, 1.0f, gui::style_color ( made.look, gui::tone::TEXT_DIM ) );
 
@@ -184,7 +184,7 @@ void workshop::views_palette_draw ( shell& made, const world::world& in, graphic
 		views_palette_stamp ( map, stamp, paint, sx, sy );
 
 		if ( made.scene.brush.tool != BRUSHES_ERASE && !made.scene.brush.stamp.cells.empty ( ) && made.scene.brush.stamp.name == stamp.name )
-			graphics::canvas_frame ( paint, sx - 1.0f, sy - 1.0f, PALETTE_SWATCH + 2.0f, PALETTE_SWATCH + 2.0f, 2.0f, 2.0f, gui::style_color ( made.look, gui::tone::ACCENT ) );
+			graphics::canvas_frame ( paint, sx - 1.0f, sy - 1.0f, PALETTE_SWATCH + 2.0f, PALETTE_SWATCH + 2.0f, 2.0f, 2.0f, gui::style_color ( made.look, gui::tone::MARK ) );
 		else if ( layout.count + i == hovered )
 			graphics::canvas_frame ( paint, sx, sy, PALETTE_SWATCH, PALETTE_SWATCH, 0.0f, 1.0f, gui::style_color ( made.look, gui::tone::TEXT_DIM ) );
 
@@ -234,7 +234,7 @@ void workshop::views_palette_region ( const shell& made, const play::tiling_map&
 void workshop::views_palette_hover ( const shell& made, const play::tiling_map& map, const world::placed_transform& placed, int32_t cx, int32_t cy, graphics::canvas& paint, float x, float y, float width, float height ) {
 
 	const tile_brush& brush = made.scene.brush;
-	const float* color = gui::style_color ( made.look, brush.tool == BRUSHES_ERASE ? gui::tone::TEXT : gui::tone::ACCENT );
+	const float* color = gui::style_color ( made.look, brush.tool == BRUSHES_ERASE ? gui::tone::TEXT : gui::tone::MARK );
 	int32_t left = cx;
 	int32_t bottom = cy;
 

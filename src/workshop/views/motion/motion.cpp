@@ -551,7 +551,7 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 		views_scene_words ( made, paint, "At rest: pick a clip or a state above", x + made.look.space_large, box.rows_top + made.look.space_large, dim );
 
 	float head = stock::round ( views_motion_x ( box, mine ? state.figure.time : 0.0f ) );
-	const float* mark = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* mark = gui::style_color ( made.look, gui::tone::MARK );
 
 	if ( views_motion_inside ( box, head + 0.5f ) ) {
 

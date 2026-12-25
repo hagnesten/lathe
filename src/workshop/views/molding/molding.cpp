@@ -70,7 +70,7 @@ void workshop::views_molding_draw ( shell& made, const world::world& in, graphic
 	if ( px < x || py < y || px >= x + width || py >= y + height )
 		return;
 
-	graphics::shape ring = graphics::shape_circle ( px, py, made.scene.molds.radius * static_cast < float > ( made.scene.camera.scale ), gui::style_color ( made.look, gui::tone::ACCENT ) );
+	graphics::shape ring = graphics::shape_circle ( px, py, made.scene.molds.radius * static_cast < float > ( made.scene.camera.scale ), gui::style_color ( made.look, gui::tone::MARK ) );
 
 	ring.outline = 1.5f;
 	graphics::canvas_shape ( paint, ring );

@@ -154,7 +154,7 @@ void workshop::views_gestures_draw ( void* given, graphics::canvas& paint, float
 	const animation::machine* shown = views_machine_load ( made );
 	const float* text = gui::style_color ( made.look, gui::tone::TEXT );
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const float* border = gui::style_color ( made.look, gui::tone::BORDER );
 	const float* raised = gui::style_color ( made.look, gui::tone::RAISED );
 

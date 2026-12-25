@@ -61,7 +61,7 @@ void workshop::views_weights_draw ( shell& made, const world::world& in, graphic
 		first++;
 
 	if ( slot >= 0 )
-		views_bones_bone ( made, in, bone, paint, x, y, width, height, gui::style_color ( made.look, gui::tone::ACCENT ), 3.0f );
+		views_bones_bone ( made, in, bone, paint, x, y, width, height, gui::style_color ( made.look, gui::tone::MARK ), 3.0f );
 
 	for ( int32_t i = 0; i + 1 < mesh.points.count ( ) / 2 + 1 && i * 2 + 1 < mesh.points.count ( ); i++ ) {
 
@@ -85,7 +85,7 @@ void workshop::views_weights_draw ( shell& made, const world::world& in, graphic
 	if ( px < x || py < y || px >= x + width || py >= y + height )
 		return;
 
-	graphics::shape ring = graphics::shape_circle ( px, py, made.scene.weights.radius * static_cast < float > ( made.scene.camera.scale ), gui::style_color ( made.look, made.scene.weights.mode == BRUSHES_WEIGHTS_REMOVE ? gui::tone::TEXT : gui::tone::ACCENT ) );
+	graphics::shape ring = graphics::shape_circle ( px, py, made.scene.weights.radius * static_cast < float > ( made.scene.camera.scale ), gui::style_color ( made.look, made.scene.weights.mode == BRUSHES_WEIGHTS_REMOVE ? gui::tone::TEXT : gui::tone::MARK ) );
 
 	ring.outline = 1.5f;
 	graphics::canvas_shape ( paint, ring );

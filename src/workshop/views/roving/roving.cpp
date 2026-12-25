@@ -448,7 +448,7 @@ void workshop::views_roving_draw ( void* given, graphics::canvas& paint, float x
 	stock::text why;
 	const animation::shelf_roving* kept = views_roving_kept ( made, why );
 	const float* text = gui::style_color ( made.look, gui::tone::TEXT );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 
 	graphics::canvas_rectangle ( paint, x, y, width, height, gui::style_color ( made.look, gui::tone::BACKGROUND ) );
 	graphics::canvas_clip_push ( paint, x, y, width, height );
@@ -563,7 +563,7 @@ bool workshop::views_roving_draw_word ( const shell& made, graphics::canvas& pai
 void workshop::views_roving_draw_dots ( const shell& made, graphics::canvas& paint, const animation::shelf_roving& kept, const rove_plot& plot ) {
 
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	int32_t count = kept.table.frames.count ( );
 	int32_t skip = count / ROVE_DOTS_MOST + 1;
 
@@ -607,7 +607,7 @@ void workshop::views_roving_draw_names ( const shell& made, graphics::canvas& pa
 		views_roving_spot ( plot, led.x, led.z, spot );
 		gui::layout_text ( made.ui, name, made.look.text, wide, tall );
 
-		const float* color = gui::style_color ( made.look, c == made.roving.clip ? gui::tone::ACCENT : gui::tone::TEXT_DIM );
+		const float* color = gui::style_color ( made.look, c == made.roving.clip ? gui::tone::MARK : gui::tone::TEXT_DIM );
 		bool before = spot [ 0 ] < plot.middle [ 0 ] - ROVE_DOT;
 		float sides [ 2 ] = { stock::round ( spot [ 0 ] + made.look.space ), stock::round ( spot [ 0 ] - made.look.space - wide ) };
 		float tops [ 2 ] = { stock::round ( spot [ 1 ] - tall - made.look.space_small ), stock::round ( spot [ 1 ] + made.look.space_small ) };

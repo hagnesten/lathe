@@ -221,7 +221,7 @@ void workshop::views_turned_preview ( void* given, graphics::canvas& paint, floa
 	const turning_state& kept = made.turning;
 	const char* endings [ 3 ] = { TURNED_COLOR, TURNED_NORMALS, TURNED_DEPTH };
 	const float* back = gui::style_color ( made.look, gui::tone::BACKGROUND );
-	const float* mark = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* mark = gui::style_color ( made.look, gui::tone::MARK );
 	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 	const float whole [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
 	float wide = static_cast < float > ( kept.sheet.columns * kept.sheet.cell );

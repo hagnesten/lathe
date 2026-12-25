@@ -434,7 +434,7 @@ void workshop::views_wiring_draw_node ( shell& made, graphics::canvas& paint, co
 	const animation::wiring_shape& shape = animation::wiring_shape_of ( node.kind );
 	const float* text = gui::style_color ( made.look, gui::tone::TEXT );
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const float* border = gui::style_color ( made.look, gui::tone::BORDER );
 	bool picked = index == made.wiring.node;
 	float inset = made.look.space;
@@ -495,7 +495,7 @@ void workshop::views_wiring_draw ( void* given, graphics::canvas& paint, float x
 	const wiring_sheet& sheet = made.wiring;
 	const float* text = gui::style_color ( made.look, gui::tone::TEXT );
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const animation::shelf_wiring* kept = sheet.path.empty ( ) ? nullptr : animation::shelf_wiring_find ( nullptr, sheet.path.get ( ) );
 
 	graphics::canvas_rectangle ( paint, x, y, width, height, gui::style_color ( made.look, gui::tone::BACKGROUND ) );

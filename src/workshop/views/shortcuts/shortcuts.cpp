@@ -157,7 +157,7 @@ void workshop::views_shortcuts_row ( shell& made, int32_t index, bool picked, bo
 	ui.nodes [ row ].inset = made.look.space_small;
 	ui.nodes [ row ].fill = ui.nodes [ row ].hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 
-	int32_t title = gui::label ( ui, one.title.get ( ), picked ? gui::tone::ACCENT : gui::tone::TEXT, index );
+	int32_t title = gui::label ( ui, one.title.get ( ), picked ? gui::tone::MARK : gui::tone::TEXT, index );
 
 	gui::keep_start ( ui, title );
 	ui.nodes [ title ].cut_end = true;

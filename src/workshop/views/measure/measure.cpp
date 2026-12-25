@@ -116,7 +116,7 @@ void workshop::views_measure_dot ( const shell& made, graphics::canvas& paint, f
 	float top = stock::round ( y - MEASURE_DOT * 0.5f );
 
 	graphics::canvas_rectangle ( paint, left - 1.0f, top - 1.0f, MEASURE_DOT + 2.0f, MEASURE_DOT + 2.0f, gui::style_color ( made.look, gui::tone::RAISED ) );
-	graphics::canvas_rectangle ( paint, left, top, MEASURE_DOT, MEASURE_DOT, gui::style_color ( made.look, gui::tone::ACCENT ) );
+	graphics::canvas_rectangle ( paint, left, top, MEASURE_DOT, MEASURE_DOT, gui::style_color ( made.look, gui::tone::MARK ) );
 
 }
 
@@ -143,7 +143,7 @@ void workshop::views_measure_draw ( const shell& made, graphics::canvas& paint, 
 		if ( !views_measure_screen ( made, to, x, y, width, height, bx, by ) )
 			return;
 
-		graphics::canvas_line ( paint, ax, ay, bx, by, 2.0f, gui::style_color ( made.look, gui::tone::ACCENT ) );
+		graphics::canvas_line ( paint, ax, ay, bx, by, 2.0f, gui::style_color ( made.look, gui::tone::MARK ) );
 		views_measure_dot ( made, paint, bx, by );
 		views_scene_tag ( made, paint, measuring_words ( state.from, to ).get ( ), ( ax + bx ) * 0.5f + SPACE_TAG_GAP, ( ay + by ) * 0.5f - SPACE_TAG_GAP, x + width );
 

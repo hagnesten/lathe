@@ -122,7 +122,7 @@ int32_t workshop::views_gradient_shown ( shell& made, const world::ramp& shown, 
 	ramp_editing& state = made.ramping;
 	ramp_seen& seen = state.seen [ state.seen_count < RAMPING_SEEN ? state.seen_count++ : RAMPING_SEEN - 1 ];
 	const float* edge = gui::style_color ( made.look, gui::tone::BORDER );
-	const float* mark = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* mark = gui::style_color ( made.look, gui::tone::MARK );
 
 	seen.shown = shown;
 	seen.selected = selected;

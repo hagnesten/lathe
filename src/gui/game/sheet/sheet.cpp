@@ -228,6 +228,9 @@ bool gui::sheet_look_line ( const stock::lines_document& document, int32_t line,
 		skin_resolve ( out, color, rgba );
 		style_set ( out, static_cast < tone > ( which ), rgba [ 0 ], rgba [ 1 ], rgba [ 2 ], rgba [ 3 ] );
 
+		if ( static_cast < tone > ( which ) == tone::ACCENT )
+			style_set ( out, tone::ACCENT_FILL, rgba [ 0 ], rgba [ 1 ], rgba [ 2 ], rgba [ 3 ] );
+
 		return true;
 
 	}

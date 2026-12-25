@@ -67,7 +67,7 @@ void workshop::views_game ( shell& made ) {
 			ui.nodes [ bar ].inset = made.look.space;
 			name.add ( "Player " ).number ( i + 1 );
 			networking_describe ( *network.guests [ i ], numbers );
-			gui::label ( ui, name.get ( ), i == network.steered && made.captured ? gui::tone::ACCENT : gui::tone::TEXT );
+			gui::label ( ui, name.get ( ), i == network.steered && made.captured ? gui::tone::MARK : gui::tone::TEXT );
 
 			int32_t told = gui::label ( ui, numbers.get ( ), gui::tone::TEXT_DIM, 1 );
 

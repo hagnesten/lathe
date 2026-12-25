@@ -65,6 +65,9 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 	for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next )
 		paint_node ( ui, child, paint );
 
+	if ( one.ruled )
+		paint_rules ( ui, one, paint );
+
 	if ( !one.scrolls )
 		return;
 
@@ -84,6 +87,21 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 		graphics::canvas_rounded ( paint, one.x + start, one.y + one.height - SCROLLER_BAR - 1.0f, length, SCROLLER_BAR, SCROLLER_BAR * 0.5f, style_color ( look, tone::BORDER ) );
 	else
 		graphics::canvas_rounded ( paint, one.x + one.width - SCROLLER_BAR - 1.0f, one.y + start, SCROLLER_BAR, length, SCROLLER_BAR * 0.5f, style_color ( look, tone::BORDER ) );
+
+}
+
+void gui::paint_rules ( const context& ui, const node& one, graphics::canvas& paint ) {
+
+	const float* color = style_color ( *ui.look, tone::BORDER );
+
+	graphics::canvas_rectangle ( paint, one.x, one.y + one.height - 1.0f, one.width, 1.0f, color );
+
+	if ( one.gap <= 0.0f )
+		return;
+
+	for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next )
+		if ( child != one.first && ( ui.nodes [ one.first ].next != child || ui.nodes [ one.first ].width >= ui.look->control_height ) )
+			graphics::canvas_rectangle ( paint, stock::round ( ui.nodes [ child ].x - one.gap * 0.5f ), one.y, 1.0f, one.height, color );
 
 }
 
@@ -145,7 +163,7 @@ void gui::paint_self ( const context& ui, const node& one, graphics::canvas& pai
 		float inset = look.space_small;
 
 		graphics::canvas_rounded ( paint, one.x, middle, one.width, SLIDER_TRACK, SLIDER_TRACK * 0.5f, style_color ( look, tone::CONTROL ) );
-		graphics::canvas_rounded ( paint, one.x, middle, thumb - one.x + SLIDER_THUMB * 0.5f, SLIDER_TRACK, SLIDER_TRACK * 0.5f, style_color ( look, tone::ACCENT ) );
+		graphics::canvas_rounded ( paint, one.x, middle, thumb - one.x + SLIDER_THUMB * 0.5f, SLIDER_TRACK, SLIDER_TRACK * 0.5f, style_color ( look, tone::ACCENT_FILL ) );
 
 		if ( one.draw )
 			one.draw ( one.given, paint, one.x + SLIDER_THUMB * 0.5f, middle, one.width - SLIDER_THUMB, SLIDER_TRACK );
@@ -218,7 +236,7 @@ void gui::paint_self ( const context& ui, const node& one, graphics::canvas& pai
 		float u = one.width / 18.0f;
 
 		if ( one.selected )
-			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, tone::ACCENT ) );
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, tone::ACCENT_FILL ) );
 		else {
 
 			paint_back ( look, one, tone::CONTROL, paint );
@@ -288,7 +306,7 @@ void gui::paint_self ( const context& ui, const node& one, graphics::canvas& pai
 		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, corner, style_color ( look, tone::CONTROL ) );
 
 		if ( filled > 0.0f )
-			graphics::canvas_rounded ( paint, one.x, one.y, filled, one.height, stock::min ( corner, stock::floor ( filled * 0.5f ) ), style_color ( look, tone::ACCENT ) );
+			graphics::canvas_rounded ( paint, one.x, one.y, filled, one.height, stock::min ( corner, stock::floor ( filled * 0.5f ) ), style_color ( look, tone::ACCENT_FILL ) );
 
 	} else if ( one.kind == node_kind::GRIP ) {
 

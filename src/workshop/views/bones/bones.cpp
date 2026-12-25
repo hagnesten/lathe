@@ -29,7 +29,7 @@ bool workshop::views_bones_entity ( const shell& made, const world::world& in, w
 
 	bool chosen = over && made.selected && world::scene_key ( in, one ) == made.selected;
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 
 	if ( over && !chosen )
 		return true;
@@ -91,7 +91,7 @@ bool workshop::views_bones_entity ( const shell& made, const world::world& in, w
 void workshop::views_bones_overlay ( const shell& made, const world::world& in, const stock::list < play::drawing_item >& items, graphics::canvas& paint, float x, float y, float width, float height ) {
 
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 
 	for ( const play::drawing_item& item : items ) {
 

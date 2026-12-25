@@ -230,7 +230,7 @@ gui::glyph workshop::views_log_glyph ( lathe::report_level level ) {
 
 gui::tone workshop::views_log_tone ( lathe::report_level level ) {
 
-	const gui::tone tones [ TELLING_LEVELS ] = { gui::tone::TEXT_DIM, gui::tone::ACCENT, gui::tone::WARNING, gui::tone::DANGER };
+	const gui::tone tones [ TELLING_LEVELS ] = { gui::tone::TEXT_DIM, gui::tone::MARK, gui::tone::WARNING, gui::tone::DANGER };
 
 	return tones [ static_cast < int32_t > ( level ) % TELLING_LEVELS ];
 

@@ -225,7 +225,7 @@ void workshop::views_grips_draw ( const shell& made, const world::world& in, con
 
 	world::entity one;
 	const animation::shelf_wiring* rig = views_grips_rig ( made, in, one );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const float* panel = gui::style_color ( made.look, gui::tone::PANEL );
 	const float* text = gui::style_color ( made.look, gui::tone::TEXT );
 	int32_t lit = made.scene.gripping.id ? made.scene.gripping.grip : made.scene.grip_hot;

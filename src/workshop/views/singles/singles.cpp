@@ -133,7 +133,7 @@ void workshop::views_singles_field ( shell& made, const world::world& in, int32_
 		ui.nodes [ name ].want_width = INSPECTOR_NAME_WIDTH - SHELL_TOOL_SIDE - made.look.space;
 		ui.nodes [ name ].ink = gui::tone::TEXT;
 
-		if ( shell_icon_tool ( made, "Changed from the code's value; reset", "object_reset", gui::glyph::UNDO, gui::tone::ACCENT ) )
+		if ( shell_icon_tool ( made, "Changed from the code's value; reset", "object_reset", gui::glyph::UNDO, gui::tone::MARK ) )
 			pending = action_line ( "object_reset" ).text ( "path", made.single.relative ).text ( "field", field.name ).take ( );
 
 	}

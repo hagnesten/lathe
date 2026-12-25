@@ -3,7 +3,7 @@
 #include "gui/style/style.h"
 #include "workshop/actions/actions.h"
 
-#define LIVERY_TONES 13
+#define LIVERY_TONES 14
 
 namespace workshop {
 

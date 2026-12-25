@@ -516,7 +516,7 @@ void workshop::views_tone_draw ( void* given, graphics::canvas& paint, float x, 
 	const toning_sheet& sheet = made.toning;
 	const sound::tone& in = sheet.file;
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 
 	graphics::canvas_rectangle ( paint, x, y, width, height, gui::style_color ( made.look, gui::tone::BACKGROUND ) );
 
@@ -589,7 +589,7 @@ void workshop::views_tone_draw_box ( shell& made, graphics::canvas& paint, int32
 	const sound::tone_about& about = sound::tone_abouts [ static_cast < int32_t > ( one.kind ) ];
 	const float* text = gui::style_color ( made.look, gui::tone::TEXT );
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const float* border = gui::style_color ( made.look, gui::tone::BORDER );
 	float height = sound::mending_height ( one.kind );
 	float words = views_words_top ( made, 0.0f, MENDING_HEAD );
@@ -647,7 +647,7 @@ void workshop::views_tone_picture ( void* given, graphics::canvas& paint, float 
 
 	shell& made = *static_cast < shell* > ( given );
 	const toning_sheet& sheet = made.toning;
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
 	float middle = stock::round ( y + height * 0.5f );
 	float half = stock::floor ( height * 0.5f ) - made.look.space_small;

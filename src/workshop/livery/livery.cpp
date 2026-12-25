@@ -38,7 +38,7 @@ void workshop::livery_register ( action_registry& registry ) {
 
 gui::tone workshop::livery_tone ( int32_t at ) {
 
-	const gui::tone tones [ LIVERY_TONES ] = { gui::tone::ACCENT, gui::tone::ACCENT_TEXT, gui::tone::BACKGROUND, gui::tone::PANEL, gui::tone::RAISED, gui::tone::BORDER, gui::tone::TEXT, gui::tone::TEXT_DIM, gui::tone::CONTROL, gui::tone::CONTROL_HOVER, gui::tone::CONTROL_PRESS, gui::tone::WARNING, gui::tone::DANGER };
+	const gui::tone tones [ LIVERY_TONES ] = { gui::tone::ACCENT, gui::tone::ACCENT_TEXT, gui::tone::BACKGROUND, gui::tone::PANEL, gui::tone::RAISED, gui::tone::BORDER, gui::tone::TEXT, gui::tone::TEXT_DIM, gui::tone::CONTROL, gui::tone::CONTROL_HOVER, gui::tone::CONTROL_PRESS, gui::tone::WARNING, gui::tone::DANGER, gui::tone::MARK };
 
 	return tones [ stock::clamp ( at, 0, LIVERY_TONES - 1 ) ];
 
@@ -46,7 +46,7 @@ gui::tone workshop::livery_tone ( int32_t at ) {
 
 const char* workshop::livery_name ( int32_t at ) {
 
-	const char* names [ LIVERY_TONES ] = { "accent", "accent_text", "background", "panel", "raised", "border", "text", "dim_text", "control", "control_hover", "control_press", "warning", "danger" };
+	const char* names [ LIVERY_TONES ] = { "accent", "accent_text", "background", "panel", "raised", "border", "text", "dim_text", "control", "control_hover", "control_press", "warning", "danger", "mark" };
 
 	return names [ stock::clamp ( at, 0, LIVERY_TONES - 1 ) ];
 
@@ -54,7 +54,7 @@ const char* workshop::livery_name ( int32_t at ) {
 
 const char* workshop::livery_title ( int32_t at ) {
 
-	const char* titles [ LIVERY_TONES ] = { "Accent", "Text on accent", "Background", "Panels", "Raised parts", "Borders", "Text", "Dim text", "Controls", "Hovered controls", "Pressed controls", "Warnings", "Errors" };
+	const char* titles [ LIVERY_TONES ] = { "Accent", "Text on accent", "Background", "Panels", "Raised parts", "Borders", "Text", "Dim text", "Controls", "Hovered controls", "Pressed controls", "Warnings", "Errors", "Marks in views" };
 
 	return titles [ stock::clamp ( at, 0, LIVERY_TONES - 1 ) ];
 

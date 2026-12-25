@@ -691,7 +691,7 @@ void workshop::views_joints_draw ( const shell& made, const animation::shelf_mod
 	const float* ink = views_joints_keyed ( model, clip, row.joint, row.channel ) ? text : dim;
 
 	if ( chosen )
-		graphics::canvas_rectangle ( paint, box.x, middle - MOTION_ROW * 0.5f, 2.0f, MOTION_ROW, gui::style_color ( made.look, gui::tone::ACCENT ) );
+		graphics::canvas_rectangle ( paint, box.x, middle - MOTION_ROW * 0.5f, 2.0f, MOTION_ROW, gui::style_color ( made.look, gui::tone::MARK ) );
 
 	if ( row.channel < 0 )
 		gui::paint_icon ( made.ui, sheet.open.has ( row.joint ) ? gui::glyph::DOWN : gui::glyph::RIGHT, left, middle - JOINTS_FOLD_ICON * 0.5f, JOINTS_FOLD_ICON, dim, paint );
@@ -706,7 +706,7 @@ void workshop::views_joints_draw ( const shell& made, const animation::shelf_mod
 		float x = views_motion_x ( box, time + ( picked && sheet.drag == KEYFRAMES_DRAG_KEYS ? sheet.by : 0.0f ) );
 
 		if ( views_motion_inside ( box, x ) )
-			views_animation_key ( paint, x, middle, views_joints_curve ( model, clip, row, time ), picked ? gui::style_color ( made.look, gui::tone::ACCENT ) : ink );
+			views_animation_key ( paint, x, middle, views_joints_curve ( model, clip, row, time ), picked ? gui::style_color ( made.look, gui::tone::MARK ) : ink );
 
 	}
 

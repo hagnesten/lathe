@@ -80,7 +80,7 @@ void workshop::views_contour_row ( shell& made, const lathe::outline_2d& outline
 	const char* names [ 2 ] = { "x", "y" };
 	const float values [ 2 ] = { outline.points [ index ].x, outline.points [ index ].y };
 	int32_t row = gui::row ( ui, "point", made.look.space, 0.0f, index );
-	int32_t name = gui::label ( ui, stock::writer ( ).number ( index ).get ( ), made.scene.contour.id == made.selected && made.scene.contour.index == index ? gui::tone::ACCENT : gui::tone::TEXT_DIM, index );
+	int32_t name = gui::label ( ui, stock::writer ( ).number ( index ).get ( ), made.scene.contour.id == made.selected && made.scene.contour.index == index ? gui::tone::MARK : gui::tone::TEXT_DIM, index );
 
 	gui::align ( ui, row, gui::node_align::CENTER );
 	gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
@@ -311,7 +311,7 @@ void workshop::views_contour_draw ( const shell& made, const world::world& in, g
 
 	const float* back = gui::style_color ( made.look, gui::tone::PANEL );
 	const float* line = gui::style_color ( made.look, gui::tone::TEXT );
-	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+	const float* accent = gui::style_color ( made.look, gui::tone::MARK );
 	int32_t count = static_cast < int32_t > ( outline.count );
 	contour_grip over = made.scene.contour.id ? contour_grip { made.scene.contour.index, made.scene.contour.between && !made.scene.contour.moved } : views_contour_grab ( made, in, one, outline, x, y, width, height, made.ui.pointer.x, made.ui.pointer.y );
 
