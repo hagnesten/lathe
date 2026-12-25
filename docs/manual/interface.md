@@ -246,7 +246,7 @@ plural lives one "{0} vie" other "{0} vies"
 | Line | Means |
 | --- | --- |
 | `language code "Name"` | The table's language, by its code (`fr`, `pt-BR`), and its name in that language; once per table |
-| `string key "text"` | A text; `{0}` to `{9}` are filled with the arguments, `{{` and `}}` are braces |
+| `string key "text"` | A text; `{0}` to `{9}` are filled with the arguments, `{0:number}` or `{0:date}` in the language's own [format](#numbers-and-dates), `{{` and `}}` are braces |
 | `plural key form "text" ...` | A text that changes with a count: any of `zero`, `one`, `two`, `few`, `many` and `other`, which it needs |
 
 Game code names text by key:
@@ -264,6 +264,23 @@ if ( screen.button ( screen.say ( "menu.resume" ), 0, "resume" ) )
 A key the current language lacks falls back to the project's language, and one no table has says itself; both are listed once each in the stage's `languages.missing`. `language ( "fr" )` switches the language from game code and returns the one in use (`language ( )` only returns it), and the `game_language language=fr` action switches it from the editor, the console or MCP. Tables are read when the game starts; a table that does not read is left out and its problem, with its line, is kept in the stage's `strings_problem`. Shipping copies the tables to `strings` beside the game.
 
 The [Languages view](editor.md#languages) edits every table side by side, and trades them with translators as PO, XLIFF and CSV files.
+
+### Numbers and dates
+
+`{0}` writes a number as it is. With a colon and a format, the number is written the way the language does (`src/gui/languages/customs`):
+
+| In a text | English | German | Hindi |
+| --- | --- | --- | --- |
+| `{0:number}` | 1,234,567.5 | 1.234.567,5 | 12,34,567.5 |
+| `{0:number.2}` | 1,234.50 | 1.234,50 | 1,234.50 |
+| `{0:percent}`, given 0.5 | 50% | 50 % | 50% |
+| `{0:date}` | 12/31/25 | 31.12.25 | 31/12/25 |
+| `{0:date.long}` | December 31, 2025 | 31. Dezember 2025 | 31 दिसंबर 2025 |
+| `{0:time}` | 3:04 PM | 15:04 | 3:04 pm |
+
+`number` shows up to three decimals and leaves out zeros at the end; `number.2` always shows two, from 0 to 9. `percent` takes a share, so 0.5 is 50, and `percent.1` shows a decimal. A date or a time is a whole number of seconds since the start of 1970, in the time zone it should be shown in. Each language can use its own format for the same argument, so a translator can write `{0:date.long}` where the English text has `{0:date}`.
+
+The formats of 64 languages come from the Unicode Common Locale Data Repository, version 46. A language that is not among them uses the English ones. Bengali, Marathi, Persian and Burmese numbers use their own digits.
 
 ### Test languages
 
