@@ -18,7 +18,8 @@ void workshop::flashing_register ( action_registry& registry ) {
 		.run = flashing_check,
 		.arguments = {
 			{ .name = "ticks", .kind = argument_kind::WHOLE, .tip = "How many ticks to play", .fallback = "600", .least = 1.0, .most = FLASHING_TICKS_MOST },
-			{ .name = "every", .kind = argument_kind::WHOLE, .tip = "Look at every so many ticks; more is faster and can miss short flashes", .fallback = "1", .least = 1.0, .most = FLASHING_EVERY_MOST }
+			{ .name = "every", .kind = argument_kind::WHOLE, .tip = "Look at every so many ticks; more is faster and can miss short flashes", .fallback = "1", .least = 1.0, .most = FLASHING_EVERY_MOST },
+			{ .name = "draw", .kind = argument_kind::CHOICE, .tip = "What draws the frames when no window is open; the processor is much slower and needs no graphics card", .fallback = "card", .choices = "card processor" }
 		}
 	} );
 
@@ -105,11 +106,21 @@ bool workshop::flashing_check ( action_context& at, const action_values& given, 
 	bool fine = true;
 
 	options.overlays_off = true;
-	options.backend = gpu::backend_kind::REFERENCE;
+	options.backend = stock::equal ( given.get ( "draw" ), "processor" ) ? gpu::backend_kind::REFERENCE : gpu::backend_kind::VULKAN;
 	playing_dress ( play.stage, at.game );
 
-	if ( !gpu::device_valid ( gpu::device_now ( ) ) )
+	if ( !gpu::device_valid ( gpu::device_now ( ) ) ) {
+
 		own = gpu::device_open ( options, out.message );
+
+		if ( !gpu::device_valid ( own ) ) {
+
+			options.backend = gpu::backend_kind::REFERENCE;
+			own = gpu::device_open ( options, out.message );
+
+		}
+
+	}
 
 	for ( int64_t i = 0; i <= ticks && fine; i++ ) {
 

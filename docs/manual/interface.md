@@ -120,6 +120,18 @@ It takes the difference such a player cannot see and moves it into colors they c
 
 The list in the Game view's bar shows the game with each filter, and as each player sees it without one. A game should still not tell things apart by color alone: add a shape, a mark or a word.
 
+### Flashes and stripes
+
+Play > Check for flashes plays the game on for ten seconds and looks at every frame for what can harm players with photosensitive epilepsy. `play_flashes ticks=1200` does the same from the console and for agents, for as many ticks as you ask. It lists each finding with its time:
+
+| Finds | When |
+| --- | --- |
+| Flashes of light | More than three within a second, each a change of at least a tenth of full brightness, with the darker side below 80 percent |
+| Flashes of red | More than three within a second to or from a saturated red, however dim |
+| Stripes | Five or more even pairs of dark and light stripes, standing, lying or slanted, over a quarter of the screen |
+
+Flashes count when they cover a quarter of any part of the screen a third as wide and a third as high, so a blinking lamp passes and an explosion that fills the view does not. Play the loudest moments of the game before you check: only what is on the screen is looked at. The check finds the usual causes and does not replace a certified test.
+
 ## Styles
 
 A style sheet is a text file in the game's folder, named by the project's `style` line. It sets the screen fit, the tones and sizes every widget uses, fonts, and classes that dress widgets, with a look for each state:

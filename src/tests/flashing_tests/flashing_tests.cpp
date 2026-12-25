@@ -27,7 +27,7 @@ void tests::flashing_checks_a_playing_game ( check& report ) {
 	workshop::journal_set ( bench.doc, box, "shape_2d.color", "1 1 1 1" );
 	workshop::actions_command ( registry, at, "play_start paused=true" );
 
-	workshop::action_result said = workshop::actions_command ( registry, at, "play_flashes ticks=4 every=2" );
+	workshop::action_result said = workshop::actions_command ( registry, at, "play_flashes ticks=4 every=2 draw=processor" );
 
 	report.expect ( said.fine && said.message.starts ( "looked at 3 frames of" ) && said.message.ends ( "no harmful flashes or stripes" ) && said.value.empty ( ), said.message.get ( ) );
 	report.expect ( play.ticks == 4, "the game was played on" );
@@ -46,7 +46,7 @@ void tests::flashing_checks_a_playing_game ( check& report ) {
 	}
 
 	workshop::actions_command ( registry, at, "play_start paused=true" );
-	said = workshop::actions_command ( registry, at, "play_flashes ticks=1" );
+	said = workshop::actions_command ( registry, at, "play_flashes ticks=1 draw=processor" );
 	report.expect ( said.fine && said.message.ends ( "1 thing that can harm" ) && said.value.find ( "strong even stripes over" ) > 0, stock::writer ( ).add ( said.message ).add ( " " ).add ( said.value ).get ( ) );
 	workshop::actions_command ( registry, at, "play_stop" );
 
