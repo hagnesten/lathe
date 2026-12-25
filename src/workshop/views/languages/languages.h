@@ -35,6 +35,8 @@ namespace workshop {
 
 	void views_languages_bar ( shell& made, float width, stock::text& wanted );
 
+	void views_languages_new ( shell& made, const language_file& main, float width, stock::text& wanted );
+
 	void views_languages_carry ( shell& made );
 
 	void views_languages_header ( shell& made, float cell );

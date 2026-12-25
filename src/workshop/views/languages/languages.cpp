@@ -120,8 +120,6 @@ void workshop::views_languages_bar ( shell& made, float width, stock::text& want
 	stock::list < stock::text > titles;
 	stock::list < int32_t > offered;
 	stock::text typed;
-	stock::text key;
-	stock::text why;
 	int32_t picked = -1;
 	bool wide = width >= LANGUAGES_BAR_WIDE;
 	int32_t main = translating_file ( sheet, sheet.main.get ( ) );
@@ -156,25 +154,8 @@ void workshop::views_languages_bar ( shell& made, float width, stock::text& want
 
 	}
 
-	if ( main >= 0 ) {
-
-		int32_t field = ui.nodes.count ( );
-
-		if ( gui::field_kept ( gui::text_field ( ui, "languages key", "", key ) ) && !key.empty ( ) ) {
-
-			if ( sheet.keys.find ( key ) < 0 )
-				wanted = views_languages_set ( sheet.files [ main ], key, key, "" );
-
-			sheet.picked = key;
-
-		}
-
-		gui::field_hint ( ui, field, "Add a text by key" );
-		gui::with_icon ( ui, field, gui::glyph::ADD, gui::tone::TEXT_DIM );
-		gui::size ( ui, field, wide ? LANGUAGES_ADD_WIDTH : LANGUAGES_ADD_NARROW, made.look.control_height );
-		ui.nodes [ field ].grow = 0.0f;
-
-	}
+	if ( main >= 0 && wide )
+		views_languages_new ( made, sheet.files [ main ], LANGUAGES_ADD_WIDTH, wanted );
 
 	for ( int32_t i = 0; i < TONGUES_COUNT; i++ ) {
 
@@ -203,12 +184,38 @@ void workshop::views_languages_bar ( shell& made, float width, stock::text& want
 		gui::end ( ui );
 		gui::align ( ui, gui::row ( ui, "languages files", made.look.space_small ), gui::node_align::CENTER );
 
+		if ( main >= 0 )
+			views_languages_new ( made, sheet.files [ main ], 0.0f, wanted );
+
 	}
 
 	if ( main >= 0 )
 		views_languages_carry ( made );
 
 	gui::end ( ui );
+
+}
+
+void workshop::views_languages_new ( shell& made, const language_file& main, float width, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	language_sheet& sheet = made.languages;
+	stock::text key;
+	int32_t field = ui.nodes.count ( );
+
+	if ( gui::field_kept ( gui::text_field ( ui, "languages key", "", key ) ) && !key.empty ( ) ) {
+
+		if ( sheet.keys.find ( key ) < 0 )
+			wanted = views_languages_set ( main, key, key, "" );
+
+		sheet.picked = key;
+
+	}
+
+	gui::field_hint ( ui, field, "Add a text by key" );
+	gui::with_icon ( ui, field, gui::glyph::ADD, gui::tone::TEXT_DIM );
+	gui::size ( ui, field, width, made.look.control_height );
+	ui.nodes [ field ].grow = width > 0.0f ? 0.0f : 1.0f;
 
 }
 
