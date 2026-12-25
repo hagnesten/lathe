@@ -47,6 +47,8 @@ namespace workshop {
 
 	bool finding_pick ( action_context& at, const action_values& given, action_result& out );
 
+	stock::text finding_within ( const world::type_registry& types, const world::field_record& field );
+
 	void finding_search_for ( const world::world* in, uint32_t scene, const stock::list < stock::text >& files, const find_target& target, const char* query, stock::list < find_hit >& out );
 
 	void finding_files ( const stock::text& root, stock::list < stock::text >& out );

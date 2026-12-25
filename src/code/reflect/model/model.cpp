@@ -27,7 +27,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 	int32_t errors = report.errors;
 	const char* struct_words [ 9 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row", "was", "version" };
-	const char* field_words [ 7 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was" };
+	const char* field_words [ 8 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was", "object" };
 	const char* function_words [ 4 ] = { "system", "importer", "check", "upgrade" };
 	const char* system_words [ 13 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap", "before", "after", "parallel", "ahead", "always" };
 	stock::list < stock::text > enums;
@@ -287,13 +287,24 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					known = known || attribute.name == word;
 
 				if ( !known )
-					unknown ( one, attribute, field_words, 7 );
+					unknown ( one, attribute, field_words, 8 );
 
 				if ( attribute.name == "was" && !attribute.arguments.empty ( ) )
 					field.was = attribute.arguments [ 0 ].name;
 
 				if ( attribute.name == "hidden" )
 					field.hidden = true;
+
+				if ( attribute.name == "object" ) {
+
+					int32_t held = attribute.arguments.count ( ) == 1 ? model_find_type ( out, attribute.arguments [ 0 ].name, one.space ) : MODEL_NONE;
+
+					if ( held != MODEL_NONE && out.types [ held ].rows.ends ( "/" ) && kind.name == "lathe::asset" && !kind.is_pointer && !kind.is_reference && member.count == 1 )
+						field.object = out.types [ held ].name;
+					else
+						fail ( one.file, attribute.line, attribute.column, "lathe::object names a struct whose lathe::row is a folder, on a lathe::asset, not on ", member.name.get ( ), nullptr );
+
+				}
 
 				if ( attribute.name == "saved" ) {
 

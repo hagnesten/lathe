@@ -3,12 +3,16 @@
 #include "tests/build_tests/build_tests.h"
 #include "tests/content_tests/content_tests.h"
 #include "tests/enrolling_tests/enrolling_tests.h"
+#include "tests/generator_tests/generator_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "program/editing/editing.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
+#include "world/assets/assets.h"
 #include "workshop/revising/revising.h"
 #include "workshop/shell/shell.h"
 #include "workshop/views/content/content.h"
@@ -200,11 +204,146 @@ void tests::objects_are_made_and_opened_in_content ( check& report ) {
 
 }
 
+void tests::objects_are_picked_in_a_field ( check& report ) {
+
+	singles_bench bench;
+	workshop::shell made;
+	world::type_record record;
+	stock::text why;
+	int32_t type = TYPES_NONE;
+
+	if ( !singles_make ( bench, report ) )
+		return;
+
+	record.name = stock::text ( "test::guard" );
+	record.size = 8;
+	record.align = 8;
+	record.fields.push ( world::field_make ( "weapon", world::field_kind::ASSET, 0 ) );
+	record.fields [ 0 ].object = stock::text ( "test::weapon" );
+
+	if ( !report.expect ( world::types_add ( bench.scene.doc.in->types, record, type, why ), why.get ( ) ) )
+		return;
+
+	build_write ( bench.files.game, "data/weapons/sword.json", "{ }" );
+	build_write ( bench.files.game, "data/weapons/bows/long.json", "{ }" );
+	build_write ( bench.files.game, "data/other.json", "{ }" );
+
+	uint64_t guard = workshop::journal_create ( bench.scene.doc );
+
+	if ( !report.expect ( workshop::journal_add ( bench.scene.doc, guard, "test::guard" ), "the guard gets its component" ) )
+		return;
+
+	workshop::shell_start ( made, &bench.scene.doc, bench.registry, bench.at, &bench.font, true );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	assets_settle ( made );
+	made.selected = guard;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_click ( made, gui::node_kind::BUTTON, "Pick" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	stock::list < workshop::find_hit > hits;
+	stock::list < stock::text > files;
+
+	workshop::finding_files ( bench.files.game, files );
+	workshop::finding_search_for ( bench.scene.doc.in, 0, files, made.finder.target, "", hits );
+	report.expect ( hits.count ( ) == 3 && made.finder.target.active, stock::writer ( ).add ( "the finder lists none and the struct's two objects, not " ).number ( hits.count ( ) ).take ( ).get ( ) );
+
+	for ( const workshop::find_hit& one : hits )
+		if ( one.words == "long" )
+			workshop::shell_reference_pick ( made, one );
+
+	report.expect ( journal_text ( bench.scene ).find ( "test::guard.weapon \"data/weapons/bows/long.json\"" ) >= 0, journal_text ( bench.scene ).get ( ) );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_click ( made, gui::node_kind::BUTTON, "Open object" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( made.single.relative == "data/weapons/bows/long.json", "the button beside it opens the object in the inspector" );
+
+}
+
+void tests::objects_in_fields_name_a_folder_struct ( check& report ) {
+
+	const char* wanted = "lathe::object names a struct whose lathe::row is a folder";
+
+	report.expect ( generator_refuses ( "struct [[lathe::component]] a { [[lathe::object ( nobody )]] lathe::asset x; };", "", wanted ), "a struct nobody wrote is refused" );
+	report.expect ( generator_refuses ( "struct [[lathe::row ( \"data/b.csv\" )]] b { int32_t x = 0; }; struct [[lathe::component]] a { [[lathe::object ( b )]] lathe::asset x; };", "", wanted ), "and one whose rows are in a table" );
+	report.expect ( generator_refuses ( "struct [[lathe::row ( \"data/b/\" )]] b { int32_t x = 0; }; struct [[lathe::component]] a { [[lathe::object ( b )]] float x; };", "", wanted ), "and a field that holds no file" );
+
+}
+
+float tests::singles_damage ( const world::world& in, const char* path ) {
+
+	int32_t type = world::types_find ( in.types, "test::weapon" );
+	const world::roster* found = world::rosters_at ( in, type );
+	int32_t row = found ? world::rosters_held ( *found, stock::text ( path ) ) : -1;
+	float damage = -1.0f;
+
+	if ( row >= 0 )
+		stock::bytes_copy ( &damage, found->first + static_cast < int64_t > ( row ) * found->size + in.types.types [ type ].fields [ 1 ].offset, 4 );
+
+	return damage;
+
+}
+
+void tests::objects_change_while_the_game_plays ( check& report ) {
+
+	singles_bench bench;
+	program::doing_state state;
+	workshop::shell made;
+	stock::list < os::watch_event > changes;
+	os::watch_event gone;
+
+	if ( !singles_make ( bench, report ) )
+		return;
+
+	stock::text sword ( "data/weapons/sword.json" );
+	stock::text axe ( "data/weapons/axe.json" );
+
+	build_write ( bench.files.game, sword.get ( ), "{ \"damage\": 7 }" );
+	state.game = bench.scene.doc.in;
+	state.opened = bench.opened;
+	report.expect ( program::doing_tables ( state, stock::text ( ) ), "the objects are read when the project opens" );
+	workshop::shell_start ( made, &bench.scene.doc, bench.registry, bench.at, &bench.font, true );
+	workshop::shell_play ( made, true );
+
+	if ( !report.expect ( made.play.playing && made.play.in, made.status.get ( ) ) )
+		return;
+
+	stock::text why;
+
+	if ( !report.expect ( enrolling_add ( *made.play.in, why ), why.get ( ) ) )
+		return;
+
+	made.play.in->types.types [ world::types_find ( made.play.in->types, "test::weapon" ) ].roster = stock::text ( "data/weapons/" );
+	world::assets_share ( *state.game, *made.play.in );
+	report.expect ( singles_damage ( *made.play.in, sword.get ( ) ) == 7.0f, "the game starts with them" );
+	build_write ( bench.files.game, sword.get ( ), "{ \"damage\": 9 }" );
+	report.expect ( program::editing_tables ( state, made, sword ) && singles_damage ( *made.play.in, sword.get ( ) ) == 9.0f, "a changed object reaches the running game" );
+	build_write ( bench.files.game, sword.get ( ), "{ \"damage\": " );
+	report.expect ( !program::editing_tables ( state, made, sword ) && made.status_wrong && singles_damage ( *made.play.in, sword.get ( ) ) == 9.0f, "a broken one is said and the values from before stay" );
+	build_write ( bench.files.game, sword.get ( ), "{ \"damage\": 9 }" );
+	build_write ( bench.files.game, axe.get ( ), "{ }" );
+	report.expect ( program::editing_tables ( state, made, axe ) && singles_damage ( *made.play.in, axe.get ( ) ) == 5.0f, "a new one joins the game" );
+	report.expect ( os::file_remove ( stock::path_join ( bench.files.game, sword ) ) == os::file_error::NONE, "one is deleted" );
+	gone.change = os::watch_change::REMOVED;
+	gone.path = sword;
+	changes.push ( gone );
+	program::editing_tables_gone ( state, made, changes );
+	report.expect ( singles_damage ( *made.play.in, sword.get ( ) ) == -1.0f && singles_damage ( *made.play.in, axe.get ( ) ) == 5.0f, "a deleted one leaves it and the others stay" );
+	workshop::shell_play ( made, false );
+
+}
+
 void tests::singles_tests ( suite& into ) {
 
 	into.add ( "objects_keep_only_what_differs", objects_keep_only_what_differs );
 	into.add ( "objects_refuse_what_does_not_fit", objects_refuse_what_does_not_fit );
 	into.add ( "objects_are_edited_in_the_inspector", objects_are_edited_in_the_inspector );
 	into.add ( "objects_are_made_and_opened_in_content", objects_are_made_and_opened_in_content );
+	into.add ( "objects_are_picked_in_a_field", objects_are_picked_in_a_field );
+	into.add ( "objects_in_fields_name_a_folder_struct", objects_in_fields_name_a_folder_struct );
+	into.add ( "objects_change_while_the_game_plays", objects_change_while_the_game_plays );
 
 }

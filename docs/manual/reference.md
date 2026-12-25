@@ -5191,7 +5191,7 @@ A parameter of any system: the rows of a data table, read from a file of the gam
 | Method | What it does |
 | --- | --- |
 | `int32_t count ( )` | How many rows it has |
-| `const type* find ( const char* key )` | The row with this key, or none |
+| `const type* find ( const char* key )`<br>`const type* find ( asset file )` | The row with this key, or the object in this file; none when it is not there |
 | `const char* key ( const type* one )` | The key of a row |
 
 ### emit

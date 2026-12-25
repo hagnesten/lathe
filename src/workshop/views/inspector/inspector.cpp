@@ -746,6 +746,18 @@ void workshop::views_inspector_words ( shell& made, const world::world& in, cons
 
 	bool object = made.single.drawing;
 
+	if ( !field.object.empty ( ) && plain.ends ( ".json" ) ) {
+
+		int32_t open = ui.nodes.count ( );
+
+		if ( shell_icon_tool ( made, "Open object", "object_show", gui::glyph::INSPECTOR, gui::tone::NONE ) )
+			pending = action_line ( "object_show" ).text ( "path", plain ).take ( );
+
+		ui.nodes [ open ].want_width = made.look.control_height;
+		ui.nodes [ open ].want_height = made.look.control_height;
+
+	}
+
 	if ( made.play.playing && !object )
 		return;
 

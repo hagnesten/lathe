@@ -47,4 +47,6 @@ namespace world {
 
 	int32_t rosters_find ( const roster& of, const char* key );
 
+	int32_t rosters_held ( const roster& of, const stock::text& path );
+
 }

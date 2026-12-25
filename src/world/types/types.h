@@ -193,6 +193,7 @@ namespace world {
 		stock::text words;
 		stock::text unit;
 		stock::text tip;
+		stock::text object;
 		bool hidden = false;
 		bool unsaved = false;
 		uint32_t shown_for = 0;

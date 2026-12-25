@@ -333,6 +333,8 @@ namespace code {
 
 	const char* module_rows_key ( lathe::context* at, int32_t type, int32_t index );
 
+	int32_t module_rows_held ( lathe::context* at, int32_t type, uint64_t file );
+
 	void module_sound_ask ( lathe::context* at, const lathe::sound_request* request );
 
 	void module_online_ask ( lathe::context* at, const lathe::online_request* request );

@@ -1199,6 +1199,7 @@ void program::editing_assets ( doing_state& state, workshop::shell& made, graphi
 	}
 
 	workshop::shell_files_changed ( made, root, changes, reload );
+	editing_tables_gone ( state, made, changes );
 	workshop::shell_defaults_changed ( made, reload );
 	workshop::shell_taught_changed ( made, reload );
 
@@ -1254,6 +1255,20 @@ bool program::editing_tables ( doing_state& state, workshop::shell& made, const 
 	workshop::networking_share ( made.network, *state.game );
 
 	return fine;
+
+}
+
+void program::editing_tables_gone ( doing_state& state, workshop::shell& made, const stock::list < os::watch_event >& changes ) {
+
+	for ( const os::watch_event& one : changes ) {
+
+		if ( one.change == os::watch_change::REMOVED )
+			editing_tables ( state, made, stock::path_normalize ( one.path ) );
+
+		if ( one.change == os::watch_change::RENAMED )
+			editing_tables ( state, made, stock::path_normalize ( one.old_path ) );
+
+	}
 
 }
 

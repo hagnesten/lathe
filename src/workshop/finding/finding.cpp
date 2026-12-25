@@ -112,6 +112,7 @@ bool workshop::finding_pick ( action_context& at, const action_values& given, ac
 	target.active = true;
 	target.entity = id;
 	target.object = stock::text ( );
+	target.within = finding_within ( in.types, *found );
 	target.field = whole;
 	target.title = stock::text ( stock::writer ( ).add ( naming_label ( record->name.get ( ) ) ).add ( " " ).add ( naming_label ( named->name.get ( ) ) ).get ( ) );
 	target.kind = link ? TARGETING_ENTITY : TARGETING_FILE;
@@ -120,6 +121,14 @@ bool workshop::finding_pick ( action_context& at, const action_values& given, ac
 	out.message = stock::text ( stock::writer ( ).add ( "picking " ).add ( link ? "an entity" : targeting_asset_name ( target.asset ) ).add ( " for " ).add ( whole ).get ( ) );
 
 	return true;
+
+}
+
+stock::text workshop::finding_within ( const world::type_registry& types, const world::field_record& field ) {
+
+	const world::type_record* held = field.object.empty ( ) ? nullptr : world::types_at ( types, world::types_find ( types, field.object.get ( ) ) );
+
+	return held ? held->roster : stock::text ( );
 
 }
 
@@ -168,6 +177,23 @@ void workshop::finding_search_for ( const world::world* in, uint32_t scene, cons
 
 		if ( out.count ( ) >= FINDING_PICK_MOST )
 			return;
+
+		if ( !target.within.empty ( ) ) {
+
+			if ( !file.starts ( target.within.get ( ) ) || !file.ends ( ".json" ) || !stock::contains_folded ( file.get ( ), typed ) )
+				continue;
+
+			find_hit object;
+
+			object.kind = FINDING_FILE;
+			object.words = stock::path_stem ( file );
+			object.detail = file;
+			object.line = file;
+			out.push ( object );
+
+			continue;
+
+		}
 
 		int32_t kind = static_cast < int32_t > ( content::kinds_of ( file ) );
 

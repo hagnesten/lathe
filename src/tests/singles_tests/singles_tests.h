@@ -35,6 +35,14 @@ namespace tests {
 
 	void objects_are_made_and_opened_in_content ( check& report );
 
+	void objects_are_picked_in_a_field ( check& report );
+
+	void objects_in_fields_name_a_folder_struct ( check& report );
+
+	float singles_damage ( const world::world& in, const char* path );
+
+	void objects_change_while_the_game_plays ( check& report );
+
 	void singles_tests ( suite& into );
 
 }

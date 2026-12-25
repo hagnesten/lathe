@@ -263,6 +263,7 @@ struct [[lathe::component]] engine {
 | `range ( least, most )` | Typing and dragging in the Inspector stop at both ends, and a drag of 200 pixels crosses the whole range |
 | `unit ( "m/s" )` | Shown after the number |
 | `tip ( "..." )` | Shown when the pointer rests on the field's name |
+| `object ( weapon )` | On a `lathe::asset`: the field takes one of a struct's [objects](#one-file-for-each-object), and picking lists only those |
 | `hidden` | Leaves the field out of the Inspector; it is still saved |
 | `saved ( off )` | Leaves the field out of [saved games](#saving-the-game): loading one gives it the value the code starts it with. Scenes, rewinding and recordings still keep it |
 | `was ( old_name )` | Reads scenes from before the field was renamed; see [Types that change](#types-that-change) |
@@ -499,6 +500,29 @@ struct [[lathe::row ( "data/weapons/" )]] weapon {
 ```
 
 The game reads the objects with `lathe::rows` as it reads a table. An object's key is its path in the folder without the ending, so this one is `weapons.find ( "bows/long" )`, and the objects are in order of their keys. A file holds only what differs from the code: a change to a field's value in the struct reaches every object that leaves the field out. Fields are named as the columns of a table are, and a value that does not fit is an error that names the file and the field. A folder that is not there holds no objects.
+
+A component says which object it uses with a field that takes one, and `find` gives the object the field holds, or none:
+
+```cpp
+struct [[lathe::component]] guard {
+
+	[[lathe::object ( weapon )]] lathe::asset carries;
+
+};
+
+void game::guards_strike ( lathe::query < const guard& > guards, lathe::rows < weapon > weapons ) {
+
+	for ( auto [ guard ] : guards ) {
+
+		const weapon* held = weapons.find ( guard.carries );
+
+		if ( held )
+			strike ( held->damage );
+
+	}
+
+}
+```
 
 A click on an object in the Content view shows it in the inspector ([editor.md](editor.md#data-objects)).
 

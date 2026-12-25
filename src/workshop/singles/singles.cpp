@@ -1,5 +1,6 @@
 #include "workshop/singles/singles.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/finding/finding.h"
 #include "workshop/journal/journal.h"
 #include "workshop/naming/naming.h"
 #include "workshop/targeting/targeting.h"
@@ -544,6 +545,7 @@ bool workshop::singles_pick ( action_context& at, const action_values& given, ac
 	target = find_target ( );
 	target.active = true;
 	target.object = relative;
+	target.within = finding_within ( at.doc->in->types, column.parts [ 0 ].field );
 	target.field = field;
 	target.title = stock::writer ( ).add ( naming_label ( record.name.get ( ) ) ).letter ( ' ' ).add ( naming_label ( field.get ( ) ) ).take ( );
 	target.kind = TARGETING_FILE;

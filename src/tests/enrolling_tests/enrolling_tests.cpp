@@ -377,7 +377,7 @@ void tests::enrolling_reaches_a_shipped_game ( check& report ) {
 		"enum class element : uint8_t { NONE, FIRE, ICE };\n"
 		"struct [[lathe::row ( \"data/weapons.csv\" )]] weapon { const char* title = \"plain\"; float damage = 3.0f; lathe::vector3 offset; lathe::asset icon; element kind = element::NONE; };\n"
 		"struct [[lathe::row ( \"data/waves/\" )]] wave { int32_t count = 1; lathe::asset banner; };\n"
-		"struct [[lathe::component]] arena { float damage = 0.0f; float sum = 0.0f; int32_t rows = 0; int32_t letters = 0; int32_t waves = 0; int32_t missing = 0; lathe::asset icon; };\n"
+		"struct [[lathe::component]] arena { float damage = 0.0f; float sum = 0.0f; int32_t rows = 0; int32_t letters = 0; int32_t waves = 0; int32_t missing = 0; lathe::asset icon; [[lathe::object ( wave )]] lathe::asset next; };\n"
 		"}\n" );
 	build_write ( module, "game.cpp",
 		"#include \"game.h\"\n"
@@ -397,14 +397,15 @@ void tests::enrolling_reaches_a_shipped_game ( check& report ) {
 		"\t\t\tfor ( const char* at = each.title; *at; at++ )\n"
 		"\t\t\t\tone.letters++;\n"
 		"\t\t}\n"
-		"\t\tone.waves = waves.count ( ) == 1 ? waves.begin ( )->count : -1;\n"
+		"\t\tone.waves = waves.count ( ) == 2 && waves.find ( one.next ) && !waves.find ( one.icon ) ? waves.find ( one.next )->count : -1;\n"
 		"\t}\n"
 		"}\n"
 		"}\n" );
-	build_write ( root, "level.scene", "lathe scene 1\n@7 entity\n@7 game::arena.rows 0\n" );
+	build_write ( root, "level.scene", "lathe scene 1\n@7 entity\n@7 game::arena.rows 0\n@7 game::arena.next \"data/waves/first.json\"\n" );
 	build_write ( root, "data/weapons.csv", "name,title,damage,offset.y,icon,kind\nsword,Blade,10,,,\nlong bow,,4,0.5,bow.png,ice\n" );
 	os::folder_create ( stock::path_join ( root, "data/waves" ) );
 	build_write ( root, "data/waves/first.json", "{ \"count\": 6, \"banner\": \"banner.png\" }" );
+	build_write ( root, "data/waves/calm.json", "{ }" );
 	assets_png ( stock::path_join ( root, "bow.png" ), 4, 4, 90 );
 	assets_png ( stock::path_join ( root, "banner.png" ), 4, 4, 90 );
 	assets_png ( stock::path_join ( root, "spare.png" ), 4, 4, 90 );
@@ -443,7 +444,7 @@ void tests::enrolling_reaches_a_shipped_game ( check& report ) {
 			stock::bytes_copy ( counts, cell + 8, 16 );
 			stock::bytes_copy ( &icon, cell + 24, 8 );
 			report.expect ( counts [ 0 ] == 2 && counts [ 3 ] == 1 && reals [ 0 ] == 4.5f && reals [ 1 ] == 14.0f, "game code reads every row and finds one by its key" );
-			report.expect ( counts [ 1 ] == 10 && counts [ 2 ] == 6, "with its words, and an object out of a folder" );
+			report.expect ( counts [ 1 ] == 10 && counts [ 2 ] == 6, "with its words, and the object a field of a component holds" );
 			report.expect ( content::mounting_exists ( stock::path_join ( beside, "banner.png" ) ), "a file only an object names ships too" );
 			report.expect ( icon != 0 && stock::text ( world::assets_path ( *played.play.in, icon ) ) == "bow.png", "and a file a row names" );
 			report.expect ( content::mounting_exists ( stock::path_join ( beside, "bow.png" ) ) && !content::mounting_exists ( stock::path_join ( beside, "spare.png" ) ), "which ships because the table names it" );

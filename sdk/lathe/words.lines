@@ -231,7 +231,7 @@ rows.at inner
 rows.count "How many rows it has"
 rows.begin inner
 rows.end inner
-rows.find "The row with this key, or none"
+rows.find "The row with this key, or the object in this file; none when it is not there"
 rows.key "The key of a row"
 emit "A parameter of any system: sends an event, `tell ( { ... } )`, which other systems read in the next phase"
 emit.at inner

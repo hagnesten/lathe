@@ -102,6 +102,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.rows_look = module_rows_look;
 	host.calls.rows_find = module_rows_find;
 	host.calls.rows_key = module_rows_key;
+	host.calls.rows_held = module_rows_held;
 	host.calls.importer_add = module_importer_add;
 	host.calls.check_add = module_check_add;
 	host.calls.control_context = module_control_context;
@@ -225,6 +226,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 		made.most = field.most;
 		made.unit = stock::text ( field.unit ? field.unit : "" );
 		made.tip = stock::text ( field.tip ? field.tip : "" );
+		made.object = stock::text ( field.object ? field.object : "" );
 		made.hidden = field.hidden;
 		made.unsaved = field.unsaved;
 		module_choices ( field.choices, made.names );
@@ -266,6 +268,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 				kept.fields [ i ].most = record.fields [ i ].most;
 				kept.fields [ i ].unit = record.fields [ i ].unit;
 				kept.fields [ i ].tip = record.fields [ i ].tip;
+				kept.fields [ i ].object = record.fields [ i ].object;
 				kept.fields [ i ].hidden = record.fields [ i ].hidden;
 				kept.fields [ i ].unsaved = record.fields [ i ].unsaved;
 
@@ -1404,6 +1407,16 @@ const char* code::module_rows_key ( lathe::context* at, int32_t type, int32_t in
 	const world::roster* found = bridge && bridge->system && bridge->system->in ? world::rosters_at ( *bridge->system->in, type ) : nullptr;
 
 	return found && index >= 0 && index < found->keys.count ( ) ? found->keys [ index ].get ( ) : "";
+
+}
+
+int32_t code::module_rows_held ( lathe::context* at, int32_t type, uint64_t file ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	const world::world* in = bridge && bridge->system ? bridge->system->in : nullptr;
+	const world::roster* found = in ? world::rosters_at ( *in, type ) : nullptr;
+
+	return found && file != 0 ? world::rosters_held ( *found, stock::text ( world::assets_path ( *in, file ) ) ) : -1;
 
 }
 

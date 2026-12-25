@@ -115,6 +115,7 @@ namespace code {
 		stock::text most;
 		stock::text unit;
 		stock::text tip;
+		stock::text object;
 		bool hidden = false;
 		bool unsaved = false;
 

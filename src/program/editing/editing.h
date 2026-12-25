@@ -186,6 +186,8 @@ namespace program {
 
 	bool editing_tables ( doing_state& state, workshop::shell& made, const stock::text& path );
 
+	void editing_tables_gone ( doing_state& state, workshop::shell& made, const stock::list < os::watch_event >& changes );
+
 	void editing_tables_say ( const doing_state& state, workshop::shell& made );
 
 	void editing_swap ( doing_state& state, workshop::shell& made, code::live_watch& watch );

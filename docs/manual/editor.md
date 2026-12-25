@@ -581,6 +581,8 @@ A struct of the game's code can keep each of its objects in a file of its own ([
 
 **New data object** in the menu of a right click in the Content view makes one in that folder. In a folder no struct names, it makes one of the game's only such struct, and is gray when there are several.
 
+A component's field marked `lathe::object` takes one of these files. Its search button lists only the objects of that struct, and the button before it opens the picked one in the inspector. Deleting an object's file takes it out of a running game too.
+
 | Action | Does |
 | --- | --- |
 | `object_create type=weapon [name=bows/long] [like=sword]` | Makes an object, as a copy of another one if `like` names it; without a name it takes the first free one |

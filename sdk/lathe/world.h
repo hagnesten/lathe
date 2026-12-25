@@ -539,6 +539,14 @@ namespace lathe {
 
 		}
 
+		const type* find ( asset file ) const {
+
+			int32_t index = at->calls->rows_held ( at, id_of < type > ( ), file.key );
+
+			return index >= 0 ? begin ( ) + index : nullptr;
+
+		}
+
 		const char* key ( const type* one ) const {
 
 			const type* first = begin ( );

@@ -17,6 +17,7 @@ namespace workshop {
 		int32_t kind = TARGETING_ENTITY;
 		int32_t asset = 0;
 		stock::text object;
+		stock::text within;
 
 	};
 

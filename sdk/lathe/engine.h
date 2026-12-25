@@ -74,6 +74,7 @@ namespace lathe {
 		const void* ( *rows_look ) ( context* at, int32_t type, int32_t* count ) = nullptr;
 		int32_t ( *rows_find ) ( context* at, int32_t type, const char* key ) = nullptr;
 		const char* ( *rows_key ) ( context* at, int32_t type, int32_t index ) = nullptr;
+		int32_t ( *rows_held ) ( context* at, int32_t type, uint64_t file ) = nullptr;
 		int32_t ( *importer_add ) ( registry* into, const importer_info* info ) = nullptr;
 		int32_t ( *check_add ) ( registry* into, const check_info* info ) = nullptr;
 

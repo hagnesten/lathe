@@ -119,3 +119,15 @@ int32_t world::rosters_find ( const roster& of, const char* key ) {
 	return found ? *found : -1;
 
 }
+
+int32_t world::rosters_held ( const roster& of, const stock::text& path ) {
+
+	const char* ending = ".json";
+	int32_t around = of.path.size ( ) + 5;
+
+	if ( !of.path.ends ( "/" ) || !path.starts ( of.path.get ( ) ) || !path.ends ( ending ) || path.size ( ) <= around )
+		return -1;
+
+	return rosters_find ( of, path.part ( of.path.size ( ), path.size ( ) - around ).get ( ) );
+
+}

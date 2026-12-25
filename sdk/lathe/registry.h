@@ -32,6 +32,7 @@ namespace lathe {
 		double most = 0.0;
 		const char* unit = "";
 		const char* tip = "";
+		const char* object = "";
 		bool hidden = false;
 		bool unsaved = false;
 

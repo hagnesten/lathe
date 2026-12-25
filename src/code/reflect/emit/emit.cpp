@@ -249,6 +249,9 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 
 		}
 
+		if ( !field.object.empty ( ) )
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].object = \"" ).add ( field.object ).add ( "\";\n" );
+
 		if ( !field.tip.empty ( ) ) {
 
 			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].tip = " );
