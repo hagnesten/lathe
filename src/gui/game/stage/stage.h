@@ -71,6 +71,24 @@ namespace gui {
 
 	};
 
+	enum class stage_wish_kind : int32_t {
+
+		PRESS,
+		FOCUS,
+		SLIDE,
+		WRITE
+
+	};
+
+	struct stage_wish {
+
+		stage_wish_kind kind = stage_wish_kind::PRESS;
+		uint64_t id = 0;
+		float amount = 0.0f;
+		stock::text words;
+
+	};
+
 	struct stage {
 		context ui;
 		theme look = style_game ( );
@@ -135,6 +153,7 @@ namespace gui {
 		graphics::vision_filter vision;
 		lathe::ui_captions captions = lathe::ui_captions::SPEECH;
 		stock::list < stock::text > captioned;
+		stage_wish wish;
 
 	};
 
@@ -201,6 +220,8 @@ namespace gui {
 	bool stage_steers ( lathe::ui_kind kind );
 
 	void stage_steered ( stage& on, const lathe::ui_item& item, int32_t at, bool& clicked, lathe::ui_result& out );
+
+	void stage_wished ( stage& on, const lathe::ui_item& item, int32_t at, bool& clicked, lathe::ui_result& out );
 
 	bool stage_screen_open ( const stage& on, const char* name );
 

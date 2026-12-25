@@ -169,6 +169,7 @@ void gui::stage_end ( stage& on ) {
 	on.building = false;
 	on.disabled = false;
 	on.steer = stage_steer ( );
+	on.wish = stage_wish ( );
 	on.last = NODES_NONE;
 	on.ui.keys = keyboard_state ( );
 
@@ -229,6 +230,9 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 	if ( live && !on.disabled && stage_steers ( item.kind ) ) {
 
 		ui.nodes [ at ].steerable = true;
+
+		if ( on.wish.id != 0 && ui.nodes [ at ].id == on.wish.id )
+			stage_wished ( on, item, at, clicked, out );
 
 		if ( on.steering && ui.nodes [ at ].id == on.steered ) {
 
@@ -845,6 +849,51 @@ void gui::stage_steered ( stage& on, const lathe::ui_item& item, int32_t at, boo
 		ui.editing = ui.nodes [ at ].words;
 		ui.caret = ui.editing.size ( );
 		ui.anchor = -1;
+
+	}
+
+}
+
+void gui::stage_wished ( stage& on, const lathe::ui_item& item, int32_t at, bool& clicked, lathe::ui_result& out ) {
+
+	context& ui = on.ui;
+	const stage_wish& wish = on.wish;
+
+	if ( wish.kind == stage_wish_kind::FOCUS ) {
+
+		on.steered = wish.id;
+		on.steering = true;
+
+	} else if ( wish.kind == stage_wish_kind::PRESS && item.kind != lathe::ui_kind::SLIDER ) {
+
+		stage_steer before = on.steer;
+
+		on.steer = stage_steer ( );
+		on.steer.confirm = true;
+		stage_steered ( on, item, at, clicked, out );
+		on.steer = before;
+
+	} else if ( wish.kind == stage_wish_kind::SLIDE && item.kind == lathe::ui_kind::SLIDER && item.most > item.least ) {
+
+		float share = stock::clamp ( wish.amount, 0.0f, 1.0f );
+
+		out.value = item.least + share * ( item.most - item.least );
+		out.changed = out.value != item.value;
+		ui.nodes [ at ].amount = share;
+
+	} else if ( wish.kind == stage_wish_kind::WRITE && item.kind == lathe::ui_kind::FIELD && item.edit && item.edit_size > 0 ) {
+
+		stage_copy_out ( wish.words, item.edit, item.edit_size );
+		ui.nodes [ at ].words = wish.words;
+		out.changed = true;
+
+		if ( ui.focus == wish.id ) {
+
+			ui.editing = wish.words;
+			ui.caret = wish.words.size ( );
+			ui.anchor = -1;
+
+		}
 
 	}
 

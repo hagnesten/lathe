@@ -7,6 +7,7 @@
 #include "os/window/monitors/monitors.h"
 #include "os/window/window_input/window_input.h"
 #include "os/window/listening/listening.h"
+#include "os/window/telling/telling.h"
 
 #define WINDOW_CENTERED ( -2147483647 - 1 )
 #define WINDOW_MODAL_TIMER 0x4C41u
@@ -99,6 +100,7 @@ namespace os {
 		void* presenter = nullptr;
 		present_route route = present_route::NONE;
 		window_input input;
+		telling_desk* telling = nullptr;
 
 	};
 

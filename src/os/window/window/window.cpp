@@ -3,6 +3,7 @@
 #include "os/windows/frame/frame.h"
 #include "os/windows/present/present.h"
 #include "os/windows/pointers/pointers.h"
+#include "os/windows/telling/telling.h"
 #include "os/windows/clipboard/clipboard.h"
 #include "os/window/clipboard/clipboard.h"
 #include "os/linux/window/window.h"
@@ -404,6 +405,11 @@ void os::window_close ( window* closing ) {
 		ReleaseCapture ( );
 
 	clipboard_closing ( closing );
+
+	if ( closing->telling )
+		telling_leave ( closing->handle );
+
+	telling_close ( closing->telling );
 
 	if ( closing->handle ) {
 
@@ -1073,6 +1079,12 @@ intptr_t __stdcall os::window_procedure ( void* handle, uint32_t message, uintpt
 	int32_t low = static_cast < int16_t > ( static_cast < uint16_t > ( static_cast < uintptr_t > ( lparam ) & 0xFFFFu ) );
 	int32_t high = static_cast < int16_t > ( static_cast < uint16_t > ( ( static_cast < uintptr_t > ( lparam ) >> 16 ) & 0xFFFFu ) );
 	intptr_t answered = 0;
+
+	if ( message == WIN32_WM_GETOBJECT && static_cast < int32_t > ( lparam ) == WIN32_TELLING_ROOT && !on->telling )
+		on->telling = telling_open ( handle );
+
+	if ( telling_message ( on->telling, message, wparam, lparam, answered ) )
+		return answered;
 
 	if ( window_input_message ( on, message, wparam, lparam, answered ) )
 		return answered;

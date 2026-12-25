@@ -5,6 +5,7 @@
 #include "program/capture/capture.h"
 #include "program/dedicated/dedicated.h"
 #include "program/paging/paging.h"
+#include "program/recounting/recounting.h"
 #include "graphics/offscreen/offscreen.h"
 #include "graphics/showing/showing.h"
 #include "os/window/window/window.h"
@@ -401,7 +402,7 @@ void program::running_picture ( running_turn& of, graphics::canvas& paint, int32
 	if ( running_looks ( of ) )
 		play::looking_blind ( drawing.stage.pointer );
 
-	drawing.stage.traced = false;
+	recounting_begin ( of.telling, drawing.stage );
 	drawing.stage.pointer.time = time;
 
 	bool ahead = match::online_view_begin ( state.online, of.held, now );
@@ -410,6 +411,7 @@ void program::running_picture ( running_turn& of, graphics::canvas& paint, int32
 	ship::player_draw ( state, paint, static_cast < float > ( width ), static_cast < float > ( height ), time );
 	match::online_view_end ( state.online, ahead );
 	play::interface_settle ( drawing.stage );
+	recounting_end ( of.telling, drawing.stage );
 	drawing.stage.pointer.inside = inside;
 
 }
@@ -598,6 +600,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 			gpu::commands list = gpu::commands_begin ( on );
 
 			graphics::canvas_begin ( paint, width, height );
+			turn.telling = shown->telling;
 			running_picture ( turn, paint, width, height, now );
 
 			if ( !ship::controls_keep ( state, controls ) )

@@ -3280,6 +3280,9 @@
     <Filter Include="src\os\window\private_desk">
       <UniqueIdentifier>{02599336-493E-2D89-BE98-3D2B08B0BF82}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\telling">
+      <UniqueIdentifier>{66623C22-C3F1-E857-AE01-7B7F7443D706}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\window\touching">
       <UniqueIdentifier>{1BDE667B-B11F-361F-2AE3-D3525B5A0C44}</UniqueIdentifier>
     </Filter>
@@ -3363,6 +3366,9 @@
     </Filter>
     <Filter Include="src\os\windows\station">
       <UniqueIdentifier>{3F4EC6F5-93B3-F70F-80E3-3651AD6BBB15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\telling">
+      <UniqueIdentifier>{938A46DD-C631-E3C0-DA89-234D0891F3D1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\threads">
       <UniqueIdentifier>{6D5E9234-FD1A-DA09-802E-514C1BE3520B}</UniqueIdentifier>
@@ -4152,6 +4158,9 @@
     </Filter>
     <Filter Include="src\program\recording">
       <UniqueIdentifier>{0433B0F4-9651-51AF-A6DB-63BAD5EEDEF0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\recounting">
+      <UniqueIdentifier>{A35851F9-9073-307C-67E0-B62DB0ECDB25}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\reflecting">
       <UniqueIdentifier>{0262E771-CE50-EEB7-1AA3-75617AA548D4}</UniqueIdentifier>
@@ -6375,6 +6384,9 @@
     </Filter>
     <Filter Include="src\tests\score_tests">
       <UniqueIdentifier>{A4EDFDDA-4A50-1DF3-3313-B164B0A80FD0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\screen_reader_tests">
+      <UniqueIdentifier>{A9D817F8-F60F-CFFC-2386-ED2885125F1B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\scripted_tests">
       <UniqueIdentifier>{B46116EA-9074-6EFA-0F05-1977BE0EEDC6}</UniqueIdentifier>
@@ -10938,6 +10950,9 @@
     <ClCompile Include="src\os\window\private_desk\private_desk.cpp">
       <Filter>src\os\window\private_desk</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\telling\telling.cpp">
+      <Filter>src\os\window\telling</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\window\touching\touching.cpp">
       <Filter>src\os\window\touching</Filter>
     </ClCompile>
@@ -10970,6 +10985,9 @@
     </ClCompile>
     <ClCompile Include="src\os\windows\pointers\pointers.cpp">
       <Filter>src\os\windows\pointers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\windows\telling\telling.cpp">
+      <Filter>src\os\windows\telling</Filter>
     </ClCompile>
     <ClCompile Include="src\os\windows\wheels\wheels.cpp">
       <Filter>src\os\windows\wheels</Filter>
@@ -11702,6 +11720,9 @@
     </ClCompile>
     <ClCompile Include="src\program\recording\recording.cpp">
       <Filter>src\program\recording</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\recounting\recounting.cpp">
+      <Filter>src\program\recounting</Filter>
     </ClCompile>
     <ClCompile Include="src\program\reflecting\reflecting.cpp">
       <Filter>src\program\reflecting</Filter>
@@ -13754,6 +13775,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\score_tests\score_tests.cpp">
       <Filter>src\tests\score_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\screen_reader_tests\screen_reader_tests.cpp">
+      <Filter>src\tests\screen_reader_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\scripted_tests\scripted_tests.cpp">
       <Filter>src\tests\scripted_tests</Filter>
@@ -18389,6 +18413,9 @@
     <ClInclude Include="src\os\window\private_desk\private_desk.h">
       <Filter>src\os\window\private_desk</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\window\telling\telling.h">
+      <Filter>src\os\window\telling</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\window\touching\touching.h">
       <Filter>src\os\window\touching</Filter>
     </ClInclude>
@@ -18469,6 +18496,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\station\station.h">
       <Filter>src\os\windows\station</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\telling\telling.h">
+      <Filter>src\os\windows\telling</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\threads\threads.h">
       <Filter>src\os\windows\threads</Filter>
@@ -19213,6 +19243,9 @@
     </ClInclude>
     <ClInclude Include="src\program\recording\recording.h">
       <Filter>src\program\recording</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\recounting\recounting.h">
+      <Filter>src\program\recounting</Filter>
     </ClInclude>
     <ClInclude Include="src\program\reflecting\reflecting.h">
       <Filter>src\program\reflecting</Filter>
@@ -21313,6 +21346,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\score_tests\score_tests.h">
       <Filter>src\tests\score_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\screen_reader_tests\screen_reader_tests.h">
+      <Filter>src\tests\screen_reader_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\scripted_tests\scripted_tests.h">
       <Filter>src\tests\scripted_tests</Filter>

@@ -1024,6 +1024,7 @@ SOURCES = \
 	src/os/window/monitor_hdr/monitor_hdr.cpp \
 	src/os/window/monitors/monitors.cpp \
 	src/os/window/private_desk/private_desk.cpp \
+	src/os/window/telling/telling.cpp \
 	src/os/window/touching/touching.cpp \
 	src/os/window/window/window.cpp \
 	src/os/window/window_events/window_events.cpp \
@@ -1275,6 +1276,7 @@ SOURCES = \
 	src/program/paging/paging.cpp \
 	src/program/preferring/preferring.cpp \
 	src/program/recording/recording.cpp \
+	src/program/recounting/recounting.cpp \
 	src/program/reflecting/reflecting.cpp \
 	src/program/relaying/relaying.cpp \
 	src/program/reopening/reopening.cpp \
@@ -1959,6 +1961,7 @@ SOURCES = \
 	src/tests/scenes_tests/scenes_tests.cpp \
 	src/tests/schedule_tests/schedule_tests.cpp \
 	src/tests/score_tests/score_tests.cpp \
+	src/tests/screen_reader_tests/screen_reader_tests.cpp \
 	src/tests/scripted_tests/scripted_tests.cpp \
 	src/tests/scripting_tests/scripting_tests.cpp \
 	src/tests/seating_tests/seating_tests.cpp \
@@ -3541,6 +3544,7 @@ HEADERS = \
 	src/os/window/monitor_hdr/monitor_hdr.h \
 	src/os/window/monitors/monitors.h \
 	src/os/window/private_desk/private_desk.h \
+	src/os/window/telling/telling.h \
 	src/os/window/touching/touching.h \
 	src/os/window/window/window.h \
 	src/os/window/window_events/window_events.h \
@@ -3794,6 +3798,7 @@ HEADERS = \
 	src/program/paging/paging.h \
 	src/program/preferring/preferring.h \
 	src/program/recording/recording.h \
+	src/program/recounting/recounting.h \
 	src/program/reflecting/reflecting.h \
 	src/program/relaying/relaying.h \
 	src/program/reopening/reopening.h \
@@ -4494,6 +4499,7 @@ HEADERS = \
 	src/tests/scenes_tests/scenes_tests.h \
 	src/tests/schedule_tests/schedule_tests.h \
 	src/tests/score_tests/score_tests.h \
+	src/tests/screen_reader_tests/screen_reader_tests.h \
 	src/tests/scripted_tests/scripted_tests.h \
 	src/tests/scripting_tests/scripting_tests.h \
 	src/tests/seating_tests/seating_tests.h \

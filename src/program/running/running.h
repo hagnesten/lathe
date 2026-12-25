@@ -9,6 +9,7 @@
 #include "program/tailing/tailing.h"
 #include "ship/player/player.h"
 #include "input/scripted/scripted.h"
+#include "os/window/telling/telling.h"
 
 namespace program {
 
@@ -27,6 +28,7 @@ namespace program {
 		bool grasped = false;
 		float unit = 1.0f;
 		input::scripted_presses script;
+		os::telling_desk* telling = nullptr;
 
 		running_turn ( ship::player_state& of, bool every );
 

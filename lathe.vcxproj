@@ -2909,6 +2909,9 @@
     <ClCompile Include="src\os\window\private_desk\private_desk.cpp">
       <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\os\window\telling\telling.cpp">
+      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\os\window\touching\touching.cpp">
       <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
     </ClCompile>
@@ -2940,6 +2943,9 @@
       <lathe_part>src/os/windows/files/files.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\windows\pointers\pointers.cpp">
+      <lathe_part>src/os/windows/files/files.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\os\windows\telling\telling.cpp">
       <lathe_part>src/os/windows/files/files.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\windows\wheels\wheels.cpp">
@@ -3672,6 +3678,9 @@
       <lathe_part>src/program/building/building.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\program\recording\recording.cpp">
+      <lathe_part>src/program/building/building.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\program\recounting\recounting.cpp">
       <lathe_part>src/program/building/building.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\program\reflecting\reflecting.cpp">
@@ -5726,6 +5735,9 @@
     <ClCompile Include="src\tests\score_tests\score_tests.cpp">
       <lathe_part>src/tests/rows_tests/rows_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\screen_reader_tests\screen_reader_tests.cpp">
+      <lathe_part>src/tests/rows_tests/rows_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\scripted_tests\scripted_tests.cpp">
       <lathe_part>src/tests/rows_tests/rows_tests.cpp</lathe_part>
     </ClCompile>
@@ -5769,79 +5781,79 @@
       <lathe_part>src/tests/rows_tests/rows_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shading_tests\shading_tests.cpp">
-      <lathe_part>src/tests/rows_tests/rows_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shadow_edges_tests\shadow_edges_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shadowing_tests\shadowing_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shaping_tests\shaping_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shards_tests\shards_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shared_pose_tests\shared_pose_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shared_space_tests\shared_space_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\sharing_tests\sharing_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shell_inspector_tests\shell_inspector_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shell_scene_tests\shell_scene_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shell_start_tests\shell_start_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shell_tests\shell_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shell_tools\shell_tools.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shelves_tests\shelves_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shelving_tests\shelving_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shines_tests\shines_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\ship_tests\ship_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shots_tests\shots_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\sight_tests\sight_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\silhouette_tests\silhouette_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\singles_tests\singles_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\sized_integers_tests\sized_integers_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp">
-      <lathe_part>src/tests/shadow_edges_tests/shadow_edges_tests.cpp</lathe_part>
+      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\sketching_tests\sketching_tests.cpp">
       <lathe_part>src/tests/sketching_tests/sketching_tests.cpp</lathe_part>
@@ -8338,6 +8350,7 @@
     <ClInclude Include="src\os\window\monitor_hdr\monitor_hdr.h" />
     <ClInclude Include="src\os\window\monitors\monitors.h" />
     <ClInclude Include="src\os\window\private_desk\private_desk.h" />
+    <ClInclude Include="src\os\window\telling\telling.h" />
     <ClInclude Include="src\os\window\touching\touching.h" />
     <ClInclude Include="src\os\window\window\window.h" />
     <ClInclude Include="src\os\window\window_events\window_events.h" />
@@ -8365,6 +8378,7 @@
     <ClInclude Include="src\os\windows\sound\sound.h" />
     <ClInclude Include="src\os\windows\spawn\spawn.h" />
     <ClInclude Include="src\os\windows\station\station.h" />
+    <ClInclude Include="src\os\windows\telling\telling.h" />
     <ClInclude Include="src\os\windows\threads\threads.h" />
     <ClInclude Include="src\os\windows\wheels\wheels.h" />
     <ClInclude Include="src\os\windows\window\window.h" />
@@ -8613,6 +8627,7 @@
     <ClInclude Include="src\program\paging\paging.h" />
     <ClInclude Include="src\program\preferring\preferring.h" />
     <ClInclude Include="src\program\recording\recording.h" />
+    <ClInclude Include="src\program\recounting\recounting.h" />
     <ClInclude Include="src\program\reflecting\reflecting.h" />
     <ClInclude Include="src\program\relaying\relaying.h" />
     <ClInclude Include="src\program\reopening\reopening.h" />
@@ -9313,6 +9328,7 @@
     <ClInclude Include="src\tests\scenes_tests\scenes_tests.h" />
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h" />
     <ClInclude Include="src\tests\score_tests\score_tests.h" />
+    <ClInclude Include="src\tests\screen_reader_tests\screen_reader_tests.h" />
     <ClInclude Include="src\tests\scripted_tests\scripted_tests.h" />
     <ClInclude Include="src\tests\scripting_tests\scripting_tests.h" />
     <ClInclude Include="src\tests\seating_tests\seating_tests.h" />
