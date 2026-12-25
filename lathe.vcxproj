@@ -2344,6 +2344,10 @@
       <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
       <lathe_quick_part>src/graphics/traced/around/around.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\traced\lamping\lamping.cpp">
+      <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/traced/around/around.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\traced\meeting\meeting.cpp">
       <lathe_part>src/graphics/traced/around/around.cpp</lathe_part>
       <lathe_quick_part>src/graphics/traced/around/around.cpp</lathe_quick_part>
@@ -8061,6 +8065,7 @@
     <ClInclude Include="src\graphics\texels\texels.h" />
     <ClInclude Include="src\graphics\traced\around\around.h" />
     <ClInclude Include="src\graphics\traced\bending\bending.h" />
+    <ClInclude Include="src\graphics\traced\lamping\lamping.h" />
     <ClInclude Include="src\graphics\traced\meeting\meeting.h" />
     <ClInclude Include="src\graphics\traced\pools\pools.h" />
     <ClInclude Include="src\graphics\traced\relighting\relighting.h" />

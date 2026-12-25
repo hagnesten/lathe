@@ -1957,6 +1957,9 @@
     <Filter Include="src\graphics\traced\bending">
       <UniqueIdentifier>{87D3CCEA-DBA4-23E2-C4F2-A17D24F1BEC9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\traced\lamping">
+      <UniqueIdentifier>{706DD838-5E52-E62F-2C3D-AF2A46E17199}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\traced\meeting">
       <UniqueIdentifier>{1C38AD45-D12D-2CAC-B4F4-2E2F3C6728B4}</UniqueIdentifier>
     </Filter>
@@ -8052,6 +8055,9 @@
     <ClCompile Include="src\graphics\traced\bending\bending.cpp">
       <Filter>src\graphics\traced\bending</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\traced\lamping\lamping.cpp">
+      <Filter>src\graphics\traced\lamping</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\traced\meeting\meeting.cpp">
       <Filter>src\graphics\traced\meeting</Filter>
     </ClCompile>
@@ -13750,6 +13756,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\traced\bending\bending.h">
       <Filter>src\graphics\traced\bending</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\traced\lamping\lamping.h">
+      <Filter>src\graphics\traced\lamping</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\traced\meeting\meeting.h">
       <Filter>src\graphics\traced\meeting</Filter>
