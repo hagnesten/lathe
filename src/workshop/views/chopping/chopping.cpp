@@ -390,7 +390,7 @@ void workshop::views_chopping_fields ( shell& made, const chopping_edit& edit, b
 
 		if ( tight ) {
 
-			gui::size ( ui, way, 0.0f, 0.0f );
+			ui.nodes [ way ].want_width = 0.0f;
 			gui::grow ( ui, way, 1.0f );
 
 		}
