@@ -308,8 +308,12 @@ A packed picture with a `.json` file beside it, as Aseprite, TexturePacker and F
 | Frames packed on their side | Stood up again |
 | Tags | Aseprite's, with direction and repeats |
 | Numbered names | Without tags, frames named `walk_1.png`, `walk_2.png` and so on make a clip named `walk`, played by number |
+| Several pictures | A sheet too large for one picture, either as one `.json` a picture that names the others or as one `.json` that lists them all. Open any of the files and the whole sheet comes in |
 
-Frames of different sizes share a cell as large as the largest, each in its middle. Pivots, slices and sheets split over several pictures are not used.
+A clip may have frames on more than one picture. All the pictures ship with the game, and a change to any of them shows at once. A linked file that is missing is named in the message.
+
+Frames of different sizes share a cell as large as the largest, each in its middle. Pivots and slices are not used.
+
 ## Photoshop
 
 `.psd` and `.psb` files are pictures too. On its own a Photoshop file is its merged image, the whole document as Photoshop shows it; with a part it is one layer, so a file of layered art can be one picture or a set of sprites.
