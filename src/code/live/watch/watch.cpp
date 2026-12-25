@@ -2,6 +2,7 @@
 #include "os/files/folders/folders.h"
 #include "os/time/clock/clock.h"
 #include "stock/codecs/hashing/hashing.h"
+#include "stock/strings/writer/writer.h"
 
 code::live_watch::~live_watch ( ) {
 
@@ -117,6 +118,39 @@ uint64_t code::watch_signature ( const stock::text& folder ) {
 
 }
 
+bool code::watch_lists ( const stock::list < stock::text >& sources, const stock::text& path ) {
+
+	stock::text full = build_absolute ( path );
+
+	for ( const stock::text& one : sources )
+		if ( build_absolute ( one ) == full )
+			return true;
+
+	return false;
+
+}
+
+void code::watch_sources ( build_request& asked, const stock::text& folder ) {
+
+	build_request found;
+	stock::list < stock::text > kept;
+	stock::text root = stock::writer ( ).add ( build_absolute ( folder ) ).letter ( '/' ).take ( );
+
+	if ( !build_gather_folder ( folder, found ) )
+		return;
+
+	for ( const stock::text& one : asked.sources )
+		if ( !build_absolute ( one ).starts ( root.get ( ) ) || watch_lists ( found.sources, one ) )
+			kept.push ( one );
+
+	for ( const stock::text& one : found.sources )
+		if ( !watch_lists ( asked.sources, one ) )
+			kept.push ( one );
+
+	asked.sources = stock::move ( kept );
+
+}
+
 void code::watch_loop ( void* given ) {
 
 	live_watch& watch = *static_cast < live_watch* > ( given );
@@ -176,6 +210,7 @@ void code::watch_loop ( void* given ) {
 		int64_t began = os::clock_now ( );
 
 		asked.fresh = fresh;
+		watch_sources ( asked, watch.folder );
 
 		bool fine = build_module ( watch.tools, asked, made );
 

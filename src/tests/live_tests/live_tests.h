@@ -56,6 +56,8 @@ namespace tests {
 
 	void live_watch_builds_when_asked ( check& report );
 
+	void live_watch_follows_new_and_deleted_files ( check& report );
+
 	void live_tests ( suite& into );
 
 }

@@ -530,6 +530,40 @@ void tests::live_watch_builds_when_asked ( check& report ) {
 
 }
 
+void tests::live_watch_follows_new_and_deleted_files ( check& report ) {
+
+	code::toolset tools;
+	code::build_request asked;
+	stock::text sdk;
+	stock::text root;
+
+	if ( !driver_prepare ( "live_watch_follows_new_and_deleted_files", tools, sdk, root ) )
+		return;
+
+	stock::text folder = stock::path_join ( root, "game" );
+	stock::text beside = stock::path_join ( root, "game_shared/shared.cpp" );
+
+	os::folder_create ( stock::path_join ( folder, "doors" ) );
+	build_write ( root, "game/rules.cpp", "" );
+	build_write ( root, "game/lamps.cpp", "" );
+	code::build_gather_folder ( folder, asked );
+	asked.sources.push ( beside );
+
+	stock::text first = asked.sources [ 1 ];
+
+	build_write ( root, "game/doors/doors.cpp", "" );
+	os::file_remove ( stock::path_join ( folder, "lamps.cpp" ) );
+	code::watch_sources ( asked, folder );
+
+	report.same ( asked.sources.count ( ), 3, "one file is added and one is gone" );
+	report.expect ( asked.sources [ 0 ] == first, "a file that stays keeps its place and its path" );
+	report.expect ( asked.sources [ 1 ] == beside, "a file from outside the folder is kept" );
+	report.expect ( asked.sources [ 2 ].ends ( "game/doors/doors.cpp" ), "a file in a new folder is found" );
+	report.same ( asked.includes.count ( ), 1, "the include folders stay as they were" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::live_tests ( suite& into ) {
 
 	into.add ( "live_swaps_code_and_keeps_state", live_swaps_code_and_keeps_state );
@@ -540,5 +574,6 @@ void tests::live_tests ( suite& into ) {
 	into.add ( "live_refuses_a_swap_that_cannot_schedule", live_refuses_a_swap_that_cannot_schedule );
 	into.add ( "live_watch_builds_changes_in_the_background", live_watch_builds_changes_in_the_background );
 	into.add ( "live_watch_builds_when_asked", live_watch_builds_when_asked );
+	into.add ( "live_watch_follows_new_and_deleted_files", live_watch_follows_new_and_deleted_files );
 
 }

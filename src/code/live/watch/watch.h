@@ -56,6 +56,10 @@ namespace code {
 
 	uint64_t watch_signature ( const stock::text& folder );
 
+	bool watch_lists ( const stock::list < stock::text >& sources, const stock::text& path );
+
+	void watch_sources ( build_request& asked, const stock::text& folder );
+
 	void watch_loop ( void* given );
 
 }
