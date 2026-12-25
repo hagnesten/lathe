@@ -287,7 +287,7 @@ constinit const char* const graphics::post_shader_source =
 	"\t\traw = clamp ( raw + ( raw * 4.0 - up - down - left - right ) * post_knobs.h.x * 0.25, low, high );\n"
 	"\t}\n"
 	"\tif ( post_knobs.f.z > 0.0 && !held )\n"
-	"\t\traw += lens_fringe ( place, seen.rgb );\n"
+	"\t\traw = lens_fringe ( place, seen.rgb, raw );\n"
 	"\tif ( post_knobs.c.z + post_knobs.c.w > 0.0 && !held ) {\n"
 	"\t\tfloat own = log2 ( max ( dot ( raw, float3 ( 0.2126, 0.7152, 0.0722 ) ), 0.0009765625 ) );\n"
 	"\t\tint2 wide = int2 ( size ( post_around ) );\n"

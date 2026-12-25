@@ -22,7 +22,7 @@ constinit const char* const graphics::lens_shader_source =
 	"\treturn at * 0.5 + float2 ( 0.5 );\n"
 	"}\n"
 	"\n"
-	"float3 lens_fringe ( float2 uv, float3 center ) {\n"
+	"float3 lens_fringe ( float2 uv, float3 center, float3 smoothed ) {\n"
 	"\tfloat2 at = uv * 2.0 - float2 ( 1.0 );\n"
 	"\tfloat2 toward = at * ( dot ( at, at ) * post_knobs.f.z );\n"
 	"\tfloat3 sum = float3 ( 0.0 );\n"
@@ -33,7 +33,8 @@ constinit const char* const graphics::lens_shader_source =
 	"\t\tsum += sample_level ( post_source, post_filter, uv + toward * t, 0.0 ).rgb * share;\n"
 	"\t\ttotal += share;\n"
 	"\t}\n"
-	"\treturn max ( sum / total - center, center * -1.0 );\n"
+	"\tfloat3 parted = sum / total;\n"
+	"\treturn smoothed * min ( parted / max ( center, float3 ( 0.000001 ) ), float3 ( 1.0 ) ) + max ( parted - center, float3 ( 0.0 ) );\n"
 	"}\n"
 	"\n";
 
