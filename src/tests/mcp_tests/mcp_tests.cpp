@@ -24,7 +24,7 @@ void tests::mcp_answers_initialize_and_lists_tools ( check& report ) {
 	at.doc = &bench.doc;
 	workshop::mcp_start ( server, registry, at );
 
-	stock::text hello = mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"claude-code\",\"version\":\"2.1\"}}}" );
+	stock::text hello = mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"Level Tools\",\"version\":\"2.1\"}}}" );
 	stock::json_document read;
 
 	report.expect ( stock::json_read ( hello.get ( ), hello.size ( ), read ), "the answer to initialize is JSON" );
@@ -36,7 +36,7 @@ void tests::mcp_answers_initialize_and_lists_tools ( check& report ) {
 
 	report.expect ( name && stock::text ( name ) == "lathe" && version && stock::text ( version ) == "2025-06-18" && stock::json_member ( read, stock::json_member ( read, result, "capabilities" ), "tools" ) >= 0, "it names itself, follows the client's protocol version and offers tools" );
 	report.expect ( stock::json_integer_of ( read, stock::json_member ( read, 0, "id" ), -1 ) == 1, "and answers with the request's id" );
-	report.expect ( server.client == "Claude Code" && at.actor == "Claude Code", "the client is known by its proper name, and its changes are made in that name" );
+	report.expect ( server.client == "Level Tools" && at.actor == "Level Tools", "the client is known by its name, and its changes are made in that name" );
 	report.expect ( mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}" ).empty ( ), "a notification gets no answer" );
 
 	stock::text listed = mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":\"two\",\"method\":\"tools/list\"}" );
@@ -46,7 +46,7 @@ void tests::mcp_answers_initialize_and_lists_tools ( check& report ) {
 	report.expect ( listed.find ( "\"id\":\"two\"" ) >= 0, "a text id comes back as text" );
 	report.expect ( mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"ping\"}" ).find ( "\"result\":{}" ) >= 0, "ping answers" );
 
-	report.expect ( workshop::mcp_client_name ( "ChatGPT Desktop" ) == "ChatGPT" && workshop::mcp_client_name ( "cursor-vscode" ) == "Cursor" && workshop::mcp_client_name ( "claude-ai" ) == "Claude" && workshop::mcp_client_name ( "my-tool" ) == "my-tool" && workshop::mcp_client_name ( "" ) == "an unnamed client", "known clients get their product names and others keep theirs" );
+	report.expect ( workshop::mcp_client_name ( "my-tool" ) == "my-tool" && workshop::mcp_client_name ( "" ) == "an unnamed client" && workshop::mcp_client_name ( nullptr ) == "an unnamed client", "a client is shown by the name it gives" );
 
 }
 
@@ -61,7 +61,7 @@ void tests::mcp_calls_actions_and_keeps_a_feed ( check& report ) {
 	workshop::actions_builtin ( registry );
 	at.doc = &bench.doc;
 	workshop::mcp_start ( server, registry, at );
-	mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"Codex\"}}}" );
+	mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"Crate Helper\"}}}" );
 
 	stock::text made = mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"lathe_entity_create\",\"arguments\":{}}}" );
 	int32_t at_sign = made.find ( "@" );
@@ -93,11 +93,11 @@ void tests::mcp_calls_actions_and_keeps_a_feed ( check& report ) {
 	if ( server.feed.count ( ) < 5 )
 		return;
 
-	report.expect ( server.feed [ 0 ].actor == "Codex" && server.feed [ 0 ].tool == "lathe_entity_create" && server.feed [ 0 ].fine && server.feed [ 0 ].number == 1, "with who called, which tool, whether it worked and in what order" );
+	report.expect ( server.feed [ 0 ].actor == "Crate Helper" && server.feed [ 0 ].tool == "lathe_entity_create" && server.feed [ 0 ].fine && server.feed [ 0 ].number == 1, "with who called, which tool, whether it worked and in what order" );
 	report.expect ( server.feed [ 1 ].summary.find ( "field=health.amount" ) >= 0 && server.feed [ 1 ].summary.find ( "values=4.5" ) >= 0, "and a summary of what it was given" );
 	report.expect ( server.feed [ 3 ].summary.find ( "token=<hidden>" ) >= 0 && server.feed [ 3 ].summary.find ( "abc" ) < 0, "secrets are hidden in the summary" );
 	report.expect ( server.feed [ 4 ].summary.find ( "values=<path>" ) >= 0 && server.feed [ 4 ].summary.find ( "Users" ) < 0 && file.find ( "isError" ) >= 0, "and absolute paths are masked" );
-	report.expect ( bench.doc.steps.count ( ) == 3 && bench.doc.steps [ 0 ].actor == "Codex", "the changes are journal steps made in the client's name" );
+	report.expect ( bench.doc.steps.count ( ) == 3 && bench.doc.steps [ 0 ].actor == "Crate Helper", "the changes are journal steps made in the client's name" );
 
 }
 

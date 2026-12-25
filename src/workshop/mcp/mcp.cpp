@@ -221,21 +221,10 @@ void workshop::mcp_begin_response ( stock::json_writer& to, const stock::json_do
 
 stock::text workshop::mcp_client_name ( const char* given ) {
 
-	stock::writer folded;
-	const char* letters = given ? given : "";
+	if ( !given || !given [ 0 ] )
+		return stock::text ( "an unnamed client" );
 
-	for ( int32_t i = 0; letters [ i ]; i++ )
-		folded.letter ( letters [ i ] >= 'A' && letters [ i ] <= 'Z' ? static_cast < char > ( letters [ i ] + 32 ) : letters [ i ] );
-
-	stock::text name ( folded.get ( ), folded.size ( ) );
-	const char* keys [ 8 ] = { "claude-code", "claude code", "claude", "chatgpt", "codex", "cursor", "visual studio code", "vscode" };
-	const char* names [ 8 ] = { "Claude Code", "Claude Code", "Claude", "ChatGPT", "Codex", "Cursor", "Visual Studio Code", "Visual Studio Code" };
-
-	for ( int32_t i = 0; i < 8; i++ )
-		if ( name.find ( keys [ i ] ) >= 0 )
-			return stock::text ( names [ i ] );
-
-	return name.empty ( ) ? stock::text ( "an unnamed client" ) : stock::text ( letters );
+	return stock::text ( given );
 
 }
 

@@ -164,7 +164,7 @@ void tests::playing_answers_over_mcp ( check& report ) {
 	at.play = &play;
 	at.modules = &modules;
 	workshop::mcp_start ( server, registry, at );
-	mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"claude-code\"}}}" );
+	mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"Level Tools\"}}}" );
 
 	stock::text listed = mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}" );
 
@@ -173,7 +173,7 @@ void tests::playing_answers_over_mcp ( check& report ) {
 	stock::text started = mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"lathe_play_start\",\"arguments\":{\"paused\":true}}}" );
 	stock::text stepped = mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"lathe_play_step\",\"arguments\":{\"ticks\":30}}}" );
 
-	report.expect ( started.find ( "\"isError\":false" ) >= 0 && stepped.find ( "tick 30" ) >= 0 && play.ticks == 30, "an agent starts the game and steps it" );
+	report.expect ( started.find ( "\"isError\":false" ) >= 0 && stepped.find ( "tick 30" ) >= 0 && play.ticks == 30, "a client starts the game and steps it" );
 	stock::text pictured = mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"lathe_play_picture\",\"arguments\":{\"width\":64,\"height\":36}}}" );
 	stock::text before ( "\"type\":\"image\",\"data\":\"" );
 	int32_t from = pictured.find ( before.get ( ) ) + before.size ( );
@@ -182,7 +182,7 @@ void tests::playing_answers_over_mcp ( check& report ) {
 	image::picture seen;
 
 	report.expect ( from > before.size ( ) && to > from && stock::base64_read ( pictured.get ( ) + from, to - from, bytes ) && image::png_read ( bytes.data ( ), bytes.count ( ), seen ) == image::status::OK && seen.width == 64 && seen.height == 36, "a picture comes back in the answer" );
-	report.expect ( server.feed.count ( ) == 3 && server.feed [ 1 ].actor == "Claude Code" && server.feed [ 1 ].tool == "lathe_play_step", "and the feed shows who played" );
+	report.expect ( server.feed.count ( ) == 3 && server.feed [ 1 ].actor == "Level Tools" && server.feed [ 1 ].tool == "lathe_play_step", "and the feed shows who played" );
 
 }
 

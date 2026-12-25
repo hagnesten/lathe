@@ -389,7 +389,7 @@ void tests::people_and_what_their_tools_do_are_seen_by_all ( check& report ) {
 	bench.editors [ 1 ].session.mine.space = true;
 	bench.editors [ 1 ].session.mine.at [ 1 ] = 4.5;
 	bench.editors [ 1 ].session.mine.chosen.push ( 77 );
-	call.actor = stock::text ( "Claude" );
+	call.actor = stock::text ( "Level Tools" );
 	call.tool = stock::text ( "entity_create" );
 	call.fine = true;
 	workshop::sharing_tell ( bench.editors [ 1 ].session, call );
@@ -401,7 +401,7 @@ void tests::people_and_what_their_tools_do_are_seen_by_all ( check& report ) {
 	report.expect ( bench.editors [ 2 ].session.people.count ( ) == 3, "and everyone's name, the host's among them" );
 
 	for ( const sharing_editor& one : bench.editors )
-		report.expect ( one.session.activity.count ( ) == 1 && one.session.activity [ 0 ].actor == "Claude" && one.session.activity [ 0 ].person == 1, "a tool's call is in everyone's feed once, under the person it works for" );
+		report.expect ( one.session.activity.count ( ) == 1 && one.session.activity [ 0 ].actor == "Level Tools" && one.session.activity [ 0 ].person == 1, "a tool's call is in everyone's feed once, under the person it works for" );
 
 	workshop::sharing_stop ( bench.editors [ 1 ].session, workshop::share_refusal::CLOSED, bench.now );
 	sharing_play ( bench, 0.5 );

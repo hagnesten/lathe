@@ -58,14 +58,14 @@ void tests::scripting_runs_edits_as_one_step ( check& report ) {
 	workshop::actions_builtin ( registry );
 	at.doc = &bench.doc;
 	at.registry = &registry;
-	at.actor = stock::text ( "Claude Code" );
+	at.actor = stock::text ( "Level Tools" );
 
 	stock::text before = journal_text ( bench );
 	workshop::action_result done = scripting_try ( registry, at, folder, "crates.steps", "crate = entity_create\nfield_set id=$crate field=health.amount values=4\nlid = entity_create parent=$crate\nfield_set id=$lid field=label.name values=\"\\\"the lid\\\"\"\n" );
 
 	report.expect ( done.fine && done.message == "ran 4 actions", done.message.get ( ) );
 	report.expect ( journal_text ( bench ).find ( "label.name \"the lid\"" ) >= 0 && journal_text ( bench ).find ( "health.amount 4" ) >= 0, "later lines work on what earlier ones made" );
-	report.expect ( bench.doc.steps.count ( ) == 1 && bench.doc.steps [ 0 ].title == "Run crates.steps" && bench.doc.steps [ 0 ].actor == "Claude Code", "the whole script is one step, named after its file and who ran it" );
+	report.expect ( bench.doc.steps.count ( ) == 1 && bench.doc.steps [ 0 ].title == "Run crates.steps" && bench.doc.steps [ 0 ].actor == "Level Tools", "the whole script is one step, named after its file and who ran it" );
 	report.expect ( workshop::actions_command ( registry, at, "edit_undo" ).fine && journal_text ( bench ) == before.get ( ), "one undo takes all of it back" );
 	os::folder_remove_tree ( folder );
 

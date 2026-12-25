@@ -11,7 +11,7 @@ void tests::registry_runs_commands_as_steps ( check& report ) {
 	journal_bench_start ( bench );
 	workshop::actions_builtin ( registry );
 	at.doc = &bench.doc;
-	at.actor = stock::text ( "Claude Code" );
+	at.actor = stock::text ( "Level Tools" );
 
 	workshop::action_result made = workshop::actions_command ( registry, at, "entity_create" );
 	uint64_t root = workshop::actions_id ( made.value.get ( ) );
@@ -41,7 +41,7 @@ void tests::registry_runs_commands_as_steps ( check& report ) {
 	report.expect ( child.fine && label.fine, label.message.empty ( ) ? "a child is made under the entity and named with quoted text" : label.message.get ( ) );
 	report.expect ( journal_text ( bench ).find ( "label.name \"the lid\"" ) >= 0, "the quoted value arrives whole" );
 	report.same ( bench.doc.steps.count ( ), 4, "each command is one step, even one that creates and moves" );
-	report.expect ( bench.doc.steps [ 0 ].title == "Create entity" && bench.doc.steps [ 1 ].title == "Set field" && bench.doc.steps [ 0 ].actor == "Claude Code", "steps are titled after their action and remember who ran it" );
+	report.expect ( bench.doc.steps [ 0 ].title == "Create entity" && bench.doc.steps [ 1 ].title == "Set field" && bench.doc.steps [ 0 ].actor == "Level Tools", "steps are titled after their action and remember who ran it" );
 
 	stock::text before = journal_text ( bench );
 
