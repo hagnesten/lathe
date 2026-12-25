@@ -19,6 +19,8 @@ namespace workshop {
 
 	world::entity views_hollowing_volume ( const shell& made, const world::world& in );
 
+	bool views_hollowing_kinds ( const world::world& in, const uint8_t* cell, stock::list < stock::text >& out );
+
 	bool views_hollowing_box ( const world::world& in, world::entity one, world::placed_transform& out );
 
 	bool views_hollowing_met ( const world::world& in, world::entity one, const double* from, const float* toward, float& distance );

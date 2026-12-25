@@ -7,6 +7,7 @@
 #include "workshop/views/wheels/wheels.h"
 #include "workshop/views/gradient/gradient.h"
 #include "workshop/views/molding/molding.h"
+#include "workshop/views/hollowing/hollowing.h"
 #include "workshop/views/morphs/morphs.h"
 #include "workshop/views/outfit/outfit.h"
 #include "workshop/views/controls/controls.h"
@@ -432,6 +433,20 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 			views_contour_rows ( made, in, one, pending );
 
 		return;
+
+	}
+
+	if ( type == in.types.voxels_3d && field.name == "kind" && field.names.empty ( ) ) {
+
+		world::field_record named = field;
+
+		if ( views_hollowing_kinds ( in, cell, named.names ) ) {
+
+			views_inspector_field ( made, in, one, type, named, cell, keying, pending );
+
+			return;
+
+		}
 
 	}
 

@@ -12,6 +12,7 @@
 #include "world/cells/cells.h"
 #include "world/lines/lines.h"
 #include "world/scenes/scenes.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -24,6 +25,26 @@ world::entity workshop::views_hollowing_volume ( const shell& made, const world:
 	world::entity one = world::scenes_find ( in, made.selected );
 
 	return one.valid ( ) && in.types.voxels_3d >= 0 && world::world_has ( in, one, in.types.voxels_3d ) ? one : world::entity ( );
+
+}
+
+bool workshop::views_hollowing_kinds ( const world::world& in, const uint8_t* cell, stock::list < stock::text >& out ) {
+
+	lathe::voxels_3d rule;
+
+	stock::bytes_copy ( &rule, cell, sizeof ( rule ) );
+
+	const play::carving_kit& kit = *play::carving_kit_find ( world::cells_text ( in, rule.kinds ) );
+
+	if ( !kit.problem.empty ( ) || kit.kit.kinds.empty ( ) )
+		return false;
+
+	out.push ( stock::text ( "none" ) );
+
+	for ( int32_t i = 1; i < kit.kit.kinds.count ( ); i++ )
+		out.push ( kit.kit.kinds [ i ].name );
+
+	return true;
 
 }
 
@@ -351,7 +372,7 @@ bool workshop::views_hollowing_tools ( shell& made, float x, float y ) {
 		double typed = reach;
 
 		for ( int32_t i = 1; i < kit.kit.kinds.count ( ); i++ )
-			names.push ( kit.kit.kinds [ i ].name );
+			names.push ( naming_label ( kit.kit.kinds [ i ].name.get ( ) ) );
 
 		for ( const stock::text& form : forms )
 			shapes.push ( form );

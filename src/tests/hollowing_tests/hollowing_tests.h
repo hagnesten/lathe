@@ -26,6 +26,8 @@ namespace tests {
 
 	void hollowing_clicks_meet_the_cells ( check& report );
 
+	void hollowing_kinds_go_by_name ( check& report );
+
 	void hollowing_paints_by_action ( check& report );
 
 	void hollowing_tests ( suite& into );

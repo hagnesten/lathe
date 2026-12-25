@@ -275,6 +275,39 @@ void tests::hollowing_clicks_meet_the_cells ( check& report ) {
 
 }
 
+void tests::hollowing_kinds_go_by_name ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	gui::node view;
+	uint64_t id = hollowing_volume ( bench, "size=\"4 3 1\" kind=brick", view );
+	world::entity one = world::scenes_find ( bench.game, id );
+	int32_t whole = carving_cells ( bench.game, one );
+
+	if ( !report.expect ( id != 0, "a volume stands in the 3D scene view" ) )
+		return;
+
+	workshop::journal_remove ( bench.doc, id, "collider_3d" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	if ( !report.expect ( shell_node ( made, gui::node_kind::CHOICE, "Brick" ) != nullptr, "the inspector shows a volume's kind by name" ) )
+		return;
+
+	shell_click ( made, gui::node_kind::CHOICE, "Brick" );
+	report.expect ( made.ui.popup_options.count ( ) == 6 && made.ui.popup_options [ 0 ] == "None" && made.ui.popup_options [ 3 ] == "Wood", "with every kind its kinds file has, and none" );
+	made.ui.popup_done = made.ui.popup_id;
+	made.ui.popup_pick = 3;
+	made.ui.popup_id = 0;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::CHOICE, "Wood" ) != nullptr, "a pick is shown at once" );
+	report.same ( hollowing_kind_count ( bench.game, one, 3 ), whole, "and the volume is made of it" );
+	play::carving_close ( );
+
+}
+
 void tests::hollowing_paints_by_action ( check& report ) {
 
 	journal_bench bench;
@@ -312,6 +345,7 @@ void tests::hollowing_tests ( suite& into ) {
 	into.add ( "hollowing_brush_follows_a_turned_volume", hollowing_brush_follows_a_turned_volume );
 	into.add ( "hollowing_brush_is_put_down", hollowing_brush_is_put_down );
 	into.add ( "hollowing_clicks_meet_the_cells", hollowing_clicks_meet_the_cells );
+	into.add ( "hollowing_kinds_go_by_name", hollowing_kinds_go_by_name );
 	into.add ( "hollowing_paints_by_action", hollowing_paints_by_action );
 
 }
