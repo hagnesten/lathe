@@ -112,6 +112,7 @@ void code::emit_module ( const model& of, stock::writer& out, bool guarded ) {
 	}
 
 	out.add ( "const lathe::engine* lathe::engine_calls = nullptr;\n\n" );
+	out.add ( "#if defined ( __ELF__ )\nextern \"C\" __attribute__ ( ( visibility ( \"default\" ) ) ) int32_t lathe_module ( lathe::registry* into );\n#endif\n\n" );
 	out.add ( "extern \"C\" __declspec ( dllexport ) int32_t lathe_module ( lathe::registry* into ) {\n\n\tconst lathe::engine* calls = into->calls;\n\tbool fine = true;\n\n\tlathe::engine_calls = calls;\n\n" );
 
 	for ( int32_t i = 0; i < of.types.count ( ); i++ ) {

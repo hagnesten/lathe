@@ -382,6 +382,9 @@ void code::build_compile_arguments ( const build_request& asked, const build_uni
 	if ( asked.optimize )
 		build_places_hidden ( asked, unit, out );
 
+	if ( asked.optimize && !windows )
+		out.push ( stock::text ( "-fvisibility=hidden" ) );
+
 	if ( asked.guarded )
 		out.push ( stock::text ( BUILD_GUARDS ) );
 
