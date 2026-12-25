@@ -30,6 +30,7 @@
 #define INSPECTOR_SHORT_STEPS 1.0e6
 #define INSPECTOR_UNIT_SHORT 3
 #define INSPECTOR_UNIT_WIDTH 24.0f
+#define INSPECTOR_UNIT_LETTER 8.0f
 
 namespace workshop {
 
@@ -50,6 +51,7 @@ namespace workshop {
 		int32_t style = INSPECTOR_TEXT;
 		bool whole = false;
 		bool mixed [ INSPECTOR_PARTS_MOST ] = { };
+		float unit_width = INSPECTOR_UNIT_WIDTH;
 
 	};
 
@@ -117,7 +119,9 @@ namespace workshop {
 
 	stock::text views_inspector_short ( const stock::text& exact, double value );
 
-	void views_inspector_numbers ( shell& made,const char* key, const world::field_record& field, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending );
+	float views_inspector_unit_width ( const world::type_record& record );
+
+	void views_inspector_numbers ( shell& made, const world::field_record& field, const inspector_value& value, stock::text& pending );
 
 	bool views_inspector_shared ( const shell& made, const world::world& in, int32_t type );
 

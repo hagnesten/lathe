@@ -79,7 +79,7 @@ void workshop::views_singles_head ( shell& made, const world::type_record& recor
 	int32_t named = gui::label ( ui, stock::path_stem ( made.single.path ).get ( ) );
 
 	gui::align ( ui, line, gui::node_align::CENTER );
-	gui::with_icon ( ui, named, gui::glyph::LIST, gui::tone::TEXT_DIM );
+	gui::with_icon ( ui, named, gui::glyph::TEXT_FILE, gui::tone::TEXT_DIM );
 	gui::grow ( ui, named, 1.0f );
 	gui::keep_start ( ui, named );
 	gui::tip ( ui, named, made.single.relative.get ( ) );
@@ -97,6 +97,7 @@ void workshop::views_singles_head ( shell& made, const world::type_record& recor
 
 	gui::keep_start ( ui, kind );
 	gui::tip ( ui, kind, record.name.get ( ) );
+	ui.nodes [ kind ].inset = made.look.space_small;
 	gui::end ( ui );
 
 }

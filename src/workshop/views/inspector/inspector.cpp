@@ -536,6 +536,7 @@ void workshop::views_inspector_read ( const shell& made, const world::world& in,
 	out.key = stock::writer ( ).add ( in.types.types [ type ].name ).letter ( '.' ).add ( field.name ).take ( );
 	out.shown = views_field_text ( in, field, cell + field.offset );
 	out.style = views_field_style ( in, field, out.shown, out.parts, out.whole );
+	out.unit_width = views_inspector_unit_width ( in.types.types [ type ] );
 
 	if ( made.chosen.count ( ) > 1 && views_inspector_mixed ( made, in, type, field, out.shown, out.mixed ) && out.style != INSPECTOR_NUMBERS )
 		out.shown = stock::text ( INSPECTOR_MIXED );
@@ -639,7 +640,7 @@ void workshop::views_inspector_edit ( shell& made, const world::world& in, const
 
 	} else if ( value.style == INSPECTOR_NUMBERS ) {
 
-		views_inspector_numbers ( made, key, field, value.parts, value.whole, value.mixed, pending );
+		views_inspector_numbers ( made, field, value, pending );
 
 	} else if ( value.style == INSPECTOR_GRADIENT ) {
 
@@ -1130,7 +1131,23 @@ stock::text workshop::views_inspector_short ( const stock::text& exact, double v
 
 }
 
-void workshop::views_inspector_numbers ( shell& made,const char* key, const world::field_record& field, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending ) {
+float workshop::views_inspector_unit_width ( const world::type_record& record ) {
+
+	int32_t most = 0;
+
+	for ( const world::field_record& one : record.fields )
+		most = stock::max ( most, one.unit.size ( ) );
+
+	return most > INSPECTOR_UNIT_SHORT ? static_cast < float > ( most ) * INSPECTOR_UNIT_LETTER : INSPECTOR_UNIT_WIDTH;
+
+}
+
+void workshop::views_inspector_numbers ( shell& made, const world::field_record& field, const inspector_value& value, stock::text& pending ) {
+
+	const char* key = value.key.get ( );
+	const stock::list < stock::text >& parts = value.parts;
+	const bool* mixed = value.mixed;
+	bool whole = value.whole;
 
 	gui::context& ui = made.ui;
 	bool listed = field.kind != world::field_kind::RECORD && field.count > 2;
@@ -1236,8 +1253,7 @@ void workshop::views_inspector_numbers ( shell& made,const char* key, const worl
 
 		int32_t unit = gui::label ( ui, field.unit.get ( ), gui::tone::TEXT_DIM );
 
-		if ( field.unit.size ( ) <= INSPECTOR_UNIT_SHORT )
-			ui.nodes [ unit ].want_width = INSPECTOR_UNIT_WIDTH;
+		ui.nodes [ unit ].want_width = value.unit_width;
 
 	}
 

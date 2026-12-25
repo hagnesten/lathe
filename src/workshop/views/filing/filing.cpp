@@ -43,7 +43,7 @@ void workshop::views_filing_menu ( shell& made ) {
 	const filing_row rows [ FILING_ROWS ] = {
 		{ filing_act::OPEN, "Open", "", gui::glyph::BLANK },
 		{ filing_act::NEW_CODE, "New code", "", gui::glyph::CODE, true },
-		{ filing_act::NEW_OBJECT, "New data object", "", gui::glyph::LIST },
+		{ filing_act::NEW_OBJECT, "New data object", "", gui::glyph::INSPECTOR },
 		{ filing_act::NEW_FILE, "New file", "", gui::glyph::FILE },
 		{ filing_act::NEW_FOLDER, "New folder", "", gui::glyph::FOLDER },
 		{ filing_act::RENAME, "Rename", "F2", gui::glyph::RENAME, true },
