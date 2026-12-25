@@ -50,15 +50,20 @@ int32_t graphics::batches_count ( const solid_batch& of ) {
 
 int32_t graphics::batches_material ( solid_batch& of, stock::name path ) {
 
-	if ( of.materials.empty ( ) )
-		of.materials.push ( stock::name ( ) );
+	if ( of.materials.empty ( ) ) {
 
-	int32_t at = of.materials.find ( path );
+		of.materials.push ( stock::name ( ) );
+		of.asked.push ( stock::name ( ) );
+
+	}
+
+	int32_t at = of.asked.find ( path );
 
 	if ( at >= 0 || of.materials.count ( ) >= BATCH_MATERIALS_MOST )
 		return stock::max ( at, 0 );
 
 	of.materials.push ( path );
+	of.asked.push ( path );
 
 	return of.materials.count ( ) - 1;
 

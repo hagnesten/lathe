@@ -8,6 +8,7 @@
 #define FILMING_TESTS_TURNS 40
 #define FILMING_TESTS_WINDOW 480
 #define FILMING_TESTS_SEEN 400
+#define FILMING_TESTS_SCREENS 5
 
 namespace tests {
 

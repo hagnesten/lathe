@@ -499,12 +499,17 @@ bool tests::filming_pair_fill ( graphics::canvas& paint, gpu::commands, void* gi
 
 void tests::filming_two_games_show_their_own_frames ( check& report ) {
 
-	const char* scenes [ 2 ] = { "lathe scene 1\n@1 entity\n@1 name.value \"screen\"\n@1 position.value 0 0 0\n@1 sprite_2d.picture \"shot.film\"\n@1 sprite_2d.size 40 30\n@1 sprite_2d.color 1 1 1 1\n@1 film.file \"shot.film\"\n@1 film.playing false\n", "lathe scene 1\n@1 entity\n@1 name.value \"screen\"\n@1 position.value 0 -2 0\n@1 sprite_3d.picture \"shot.film\"\n@1 sprite_3d.size 6 4\n@1 film.file \"shot.film\"\n@1 film.playing false\n@2 entity\n@2 name.value \"eye\"\n@2 position.value 0 0 3\n@2 camera_3d.field_y 50\n@3 entity\n@3 name.value \"sun\"\n@3 position.value 0 2 3\n@3 light_3d.kind 0\n" };
-	const char* kinds [ 2 ] = { "flat", "solid" };
+	const char* flat = "lathe scene 1\n@1 entity\n@1 name.value \"screen\"\n@1 position.value 0 0 0\n@1 sprite_2d.picture \"shot.film\"\n@1 sprite_2d.size 40 30\n@1 sprite_2d.color 1 1 1 1\n@1 film.file \"shot.film\"\n@1 film.playing false\n";
+	const char* solid = "@1 film.file \"shot.film\"\n@1 film.playing false\n@2 entity\n@2 name.value \"eye\"\n@2 position.value 0 0 3\n@2 camera_3d.field_y 50\n@3 entity\n@3 name.value \"sun\"\n@3 position.value 0 2 3\n@3 light_3d.kind 0\n";
+	const char* wall = "lathe scene 1\n@1 entity\n@1 name.value \"screen\"\n@1 position.value 0 0 0\n@1 scale.value 6 6 0.1\n@1 mesh_3d.shape 0\n@1 mesh_3d.color 1 1 1 1\n@1 film.screen \"wall\"\n";
+	const char* starts [ FILMING_TESTS_SCREENS ] = { flat, "lathe scene 1\n@1 entity\n@1 name.value \"screen\"\n@1 position.value 0 -2 0\n@1 sprite_3d.picture \"shot.film\"\n@1 sprite_3d.size 6 4\n", wall, wall, wall };
+	const char* looks [ FILMING_TESTS_SCREENS ] = { "", "", "@1 material_3d.file \"glow.material\"\n", "@1 material_3d.file \"glow.material\"\n@1 values_3d.name_1 \"rough\"\n@1 values_3d.value_1 0.7 0 0 0\n", "@1 material_3d.file \"code.material\"\n" };
+	const char* kinds [ FILMING_TESTS_SCREENS ] = { "flat screen", "card", "material", "material with a value of the entity's own", "material with code" };
 	gpu::device on = reference_device_open ( report );
 
-	for ( int32_t s = 0; s < 2 && gpu::device_valid ( on ); s++ ) {
+	for ( int32_t s = 0; s < FILMING_TESTS_SCREENS && gpu::device_valid ( on ); s++ ) {
 
+		stock::text scene = stock::writer ( ).add ( starts [ s ] ).add ( looks [ s ] ).add ( s > 0 ? solid : "" ).take ( );
 		filming_bench first;
 		filming_bench second;
 		filming_bench* benches [ 2 ] = { &first, &second };
@@ -518,12 +523,15 @@ void tests::filming_two_games_show_their_own_frames ( check& report ) {
 		if ( !films_bench_start ( first.folder, report ) || !filming_film ( first.folder.root, "shot.film", 10, 10.0, false, report ) )
 			break;
 
+		build_write ( first.folder.root, "glow.material", "lathe material 1\ncolor 0 0 0 1\nglow 1 1 1 1\nglow_picture \"wall\"\nrough 1\n" );
+		build_write ( first.folder.root, "code.material", "lathe material 1\ncolor 0 0 0 1\ncode \"code.shade\"\nset shown \"wall\"\n" );
+		build_write ( first.folder.root, "code.shade", "[material] texture2d shown;\n\nsurface paint ( surface made, surface_place at ) {\n\tmade.glow = sample ( shown, mesh_picture_filter, at.uv ).rgb;\n\treturn made;\n}\n" );
 		second.folder.root = first.folder.root;
 		pair.root = first.folder.root;
 
 		for ( int32_t i = 0; i < 2; i++ ) {
 
-			if ( !filming_start ( *benches [ i ], scenes [ s ], report ) || !filming_cell ( *benches [ i ], "screen", cell ) )
+			if ( !filming_start ( *benches [ i ], scene.get ( ), report ) || !filming_cell ( *benches [ i ], "screen", cell ) )
 				return gpu::device_close ( on );
 
 			cell.time = i == 0 ? 0.05 : 0.95;
@@ -543,7 +551,7 @@ void tests::filming_two_games_show_their_own_frames ( check& report ) {
 			reds [ i ] = pixels [ ( FILMING_TESTS_HEIGHT / 2 * FILMING_TESTS_WIDTH * 2 + FILMING_TESTS_WIDTH / 2 + i * FILMING_TESTS_WIDTH ) * 4 ];
 
 		report.same ( pair.owners, 2, "each game has its own pictures" );
-		report.expect ( reds [ 1 ] > reds [ 0 ] + 20, stock::writer ( ).add ( "the same film on a " ).add ( kinds [ s ] ).add ( " screen shows each game's own moment, " ).number ( reds [ 0 ] ).add ( " and " ).number ( reds [ 1 ] ).add ( " red" ).take ( ).get ( ) );
+		report.expect ( reds [ 1 ] > reds [ 0 ] + 20, stock::writer ( ).add ( "the same film on a " ).add ( kinds [ s ] ).add ( " shows each game's own moment, " ).number ( reds [ 0 ] ).add ( " and " ).number ( reds [ 1 ] ).add ( " red" ).take ( ).get ( ) );
 
 	}
 

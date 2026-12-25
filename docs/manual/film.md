@@ -20,7 +20,7 @@ Drop a film from the Content view on the scene. A double click only shows it in 
 | `playing`, `loop` | Whether time goes on, and whether it starts over at the end |
 | `ended` | On once it has reached its end, off when it plays again |
 
-Every sprite, card or interface picture that names the file, or the screen, shows the frame of the moment. So does a [material](materials.md) whose `picture` or `glow_picture` names one, on any solid or model it is put on; a glow makes a screen that lights up. When several games run in one window, as with two players in the editor, a material shows the film of the first. One film on ten screens is read once.
+Every sprite, card or interface picture that names the file, or the screen, shows the frame of the moment. So does a [material](materials.md) whose `picture` or `glow_picture` names one, on any solid or model it is put on; a glow makes a screen that lights up. When several games run in one window, as with two players in the editor, each shows its own film at its own moment. One film on ten screens is read once.
 
 ![One lighthouse film in the Game view on a big screen, on every side of a cube and in a menu, all at the same moment](../media/film-surfaces.png)
 

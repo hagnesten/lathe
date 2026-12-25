@@ -959,6 +959,55 @@ void graphics::canvas_own_pictures ( const canvas& paint, stock::list < mesh_ite
 
 }
 
+void graphics::canvas_own_materials ( canvas& paint, scene_view& view ) {
+
+	bool owned = paint.pictures.owner > 0 && !paint.pictures.owners [ paint.pictures.owner ].names.empty ( );
+	stock::list < stock::name > asked;
+	stock::list < stock::name > given;
+	bool changed = false;
+
+	if ( owned )
+		paint.meshes.content_root = paint.content_root;
+
+	for ( int32_t i = 0; owned && i < view.items.count ( ); i++ ) {
+
+		mesh_item& item = view.items [ i ];
+
+		if ( item.material.empty ( ) )
+			continue;
+
+		int32_t at = asked.find ( item.material );
+
+		if ( at < 0 ) {
+
+			at = asked.count ( );
+			asked.push ( item.material );
+			given.push ( materials_owned ( paint.meshes, item.material, paint.pictures ) );
+
+		}
+
+		item.material = given [ at ];
+
+	}
+
+	if ( !view.standing )
+		return;
+
+	for ( int32_t m = 1; m < view.standing->materials.count ( ); m++ ) {
+
+		stock::name path = view.standing->asked [ m ];
+		stock::name shown = owned ? materials_owned ( paint.meshes, path, paint.pictures ) : path;
+
+		changed = changed || !( view.standing->materials [ m ] == shown );
+		view.standing->materials [ m ] = shown;
+
+	}
+
+	if ( changed )
+		view.standing->change = batches_change ( );
+
+}
+
 graphics::picture_sight graphics::canvas_sight ( canvas& paint, const stock::text& key, const stock::text& name ) {
 
 	const int32_t* at = paint.pictures.places.find ( key );
@@ -1308,6 +1357,8 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 
 	if ( paint.pictures.owner > 0 )
 		canvas_own_pictures ( paint, request.view.items );
+
+	canvas_own_materials ( paint, request.view );
 
 	request.target = target;
 	request.still = paint.still;

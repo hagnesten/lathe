@@ -54,6 +54,7 @@ namespace graphics {
 
 		stock::list < solid_block > blocks;
 		stock::list < stock::name > materials;
+		stock::list < stock::name > asked;
 		int32_t used = 0;
 		int32_t rooms = 0;
 		uint64_t serial = 0;

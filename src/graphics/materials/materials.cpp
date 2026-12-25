@@ -1,6 +1,7 @@
 #include "graphics/materials/materials.h"
 #include "graphics/layering/layering.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/pictures/pictures.h"
 #include "graphics/shadows/shadows.h"
 #include "gpu/frames/frames.h"
 #include "gpu/formats/formats.h"
@@ -134,6 +135,7 @@ void graphics::materials_fill ( mesh_drawer& drawer, material_slot& made ) {
 	made.problem = stock::text ( );
 	made.sent = false;
 	made.gathered = false;
+	made.version = ++drawer.look_changes;
 
 	if ( made.finished )
 		finishes_fill ( drawer, made );
@@ -217,6 +219,7 @@ void graphics::materials_wear ( mesh_drawer& drawer, material_slot& one, const m
 
 	one.linked = models::material_linked ( look );
 	one.look = look;
+	one.version = ++drawer.look_changes;
 	one.gathered = false;
 	one.paint = paints_file ( drawer, look );
 
@@ -329,6 +332,102 @@ void graphics::materials_watch ( mesh_drawer& drawer, int32_t width, int32_t hei
 		sights_whole ( one.sight, static_cast < float > ( width ), static_cast < float > ( height ) );
 
 	}
+
+}
+
+void graphics::materials_rename ( const mesh_drawer& drawer, int32_t paint, const picture_cache& cache, models::material& look ) {
+
+	for ( int32_t p = 0; p < MATERIAL_COVER; p++ )
+		if ( materials_shows ( p ) && pictures_owner_shows ( cache, look.pictures [ p ] ) )
+			look.pictures [ p ] = pictures_owner_name ( cache, look.pictures [ p ] );
+
+	if ( paint < 0 )
+		return;
+
+	for ( models::material& layer : look.over )
+		for ( int32_t p = 0; p < MESH_MATERIAL_PICTURES; p++ )
+			if ( materials_shows ( p ) && pictures_owner_shows ( cache, layer.pictures [ p ] ) )
+				layer.pictures [ p ] = pictures_owner_name ( cache, layer.pictures [ p ] );
+
+	for ( const paint_picture& one : drawer.paints [ paint ].program.pictures ) {
+
+		stock::text shown = paints_picture ( look, one );
+		bool set = false;
+
+		if ( !one.shown || !pictures_owner_shows ( cache, shown ) )
+			continue;
+
+		shown = pictures_owner_name ( cache, shown );
+
+		for ( models::material_knob& knob : look.knobs ) {
+
+			if ( knob.name != one.name )
+				continue;
+
+			knob.picture = shown;
+			set = true;
+
+		}
+
+		if ( !set )
+			look.knobs.push ( models::material_knob { .name = one.name, .picture = shown } );
+
+	}
+
+}
+
+stock::name graphics::materials_owned ( mesh_drawer& drawer, stock::name path, const picture_cache& cache ) {
+
+	int32_t base = materials_file ( drawer, path );
+	bool named = false;
+
+	if ( base < 0 || drawer.looks [ base ].failed || drawer.looks [ base ].finished )
+		return path;
+
+	uint64_t key = drawer.looks [ base ].version;
+
+	for ( const stock::text& name : cache.owners [ cache.owner ].names ) {
+
+		named = named || materials_names ( drawer, drawer.looks [ base ], stock::name ( name ) );
+		key = stock::hash_bytes ( name.get ( ), name.size ( ), key );
+
+	}
+
+	if ( !named )
+		return path;
+
+	stock::name own ( pictures_owner_name ( cache, stock::text ( path.get ( ) ) ).get ( ) );
+
+	if ( materials_slot ( drawer, own ) < 0 ) {
+
+		material_slot made;
+
+		if ( !materials_room ( drawer ) )
+			return path;
+
+		made.path = own;
+		materials_add ( drawer, made );
+		drawer.loads++;
+
+	}
+
+	material_slot& slot = drawer.looks [ materials_slot ( drawer, own ) ];
+
+	slot.finish.used = gpu::frame_number ( drawer.on );
+
+	if ( slot.owned == key )
+		return own;
+
+	const material_slot& from = drawer.looks [ materials_slot ( drawer, path ) ];
+	models::material look = from.look;
+
+	materials_rename ( drawer, from.paint, cache, look );
+	materials_wear ( drawer, slot, look );
+	slot.owned = key;
+	slot.sent = false;
+	givens_forget ( drawer );
+
+	return own;
 
 }
 

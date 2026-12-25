@@ -25,6 +25,8 @@ namespace graphics {
 
 	struct solid_batch;
 
+	struct picture_cache;
+
 	struct material_values {
 
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -67,6 +69,8 @@ namespace graphics {
 		uint32_t painted_filter = 0;
 		uint32_t painted_pictures [ PAINTS_BOUND_MOST ] = { };
 		uint64_t shared_key = 0;
+		uint64_t version = 0;
+		uint64_t owned = 0;
 		uint64_t wind_key = 0;
 		float sway = 0.0f;
 		float flutter = 0.0f;
@@ -121,6 +125,10 @@ namespace graphics {
 	bool materials_names ( const mesh_drawer& drawer, const material_slot& look, stock::name picture );
 
 	void materials_watch ( mesh_drawer& drawer, int32_t width, int32_t height );
+
+	void materials_rename ( const mesh_drawer& drawer, int32_t paint, const picture_cache& cache, models::material& look );
+
+	stock::name materials_owned ( mesh_drawer& drawer, stock::name path, const picture_cache& cache );
 
 	bool materials_upload ( mesh_drawer& drawer, gpu::commands list );
 

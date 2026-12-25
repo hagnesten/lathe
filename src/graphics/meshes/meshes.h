@@ -542,6 +542,7 @@ namespace graphics {
 		stock::list < mesh_material_set > materials;
 		stock::list < material_slot > looks;
 		stock::lookup look_places;
+		uint64_t look_changes = 0;
 		finish_drawer finishing;
 		stock::list < gpu::bind_set > kept_looks;
 		stock::list < gpu::pipeline > kept_pipelines;

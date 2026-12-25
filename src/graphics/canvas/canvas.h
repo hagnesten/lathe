@@ -61,7 +61,7 @@ namespace graphics {
 		float eye [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 		mesh_light light;
-		const solid_batch* standing = nullptr;
+		solid_batch* standing = nullptr;
 		stock::list < mesh_item > items;
 		stock::list < decal_item > decals;
 		stock::list < ribbon_point > ribbons;
@@ -432,6 +432,8 @@ namespace graphics {
 	bool canvas_live_pieces ( canvas& paint, const stock::text& key, const stock::text& name, int32_t width, int32_t height, int32_t levels, stock::list < live_piece >&& pieces, uint64_t version );
 
 	void canvas_own_pictures ( const canvas& paint, stock::list < mesh_item >& items );
+
+	void canvas_own_materials ( canvas& paint, scene_view& view );
 
 	picture_sight canvas_sight ( canvas& paint, const stock::text& key, const stock::text& name );
 
