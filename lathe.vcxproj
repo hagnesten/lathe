@@ -6180,6 +6180,10 @@
       <lathe_part>src/workshop/actions/actions.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\charts\charts.cpp">
+      <lathe_part>src/workshop/actions/actions.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\choices\choices.cpp">
       <lathe_part>src/workshop/actions/actions.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
@@ -6217,107 +6221,107 @@
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\configuring\configuring.cpp">
-      <lathe_part>src/workshop/actions/actions.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\contouring\contouring.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\contrasting\contrasting.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\cutting\cutting.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\declaring\declaring.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\display\display.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\docking\docking.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\dolls\dolls.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\drafting\drafting.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\driving\driving.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\early\early.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\echoing\echoing.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\editors\editors.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\emblem\emblem.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/ship/stamping/stamping.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\enlisting\enlisting.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\equipping\equipping.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\errands\errands.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\exchanging\exchanging.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\exporting\exporting.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\faces\faces.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\figures\figures.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\filing\filing.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\filling\filling.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\filming\filming.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\finding\finding.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\fits\fits.cpp">
-      <lathe_part>src/workshop/contouring/contouring.cpp</lathe_part>
+      <lathe_part>src/workshop/configuring/configuring.cpp</lathe_part>
       <lathe_quick_part>src/workshop/actions/actions.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\flashing\flashing.cpp">
@@ -9092,6 +9096,7 @@
     <ClInclude Include="src\workshop\building\building.h" />
     <ClInclude Include="src\workshop\calling\calling.h" />
     <ClInclude Include="src\workshop\cels\cels.h" />
+    <ClInclude Include="src\workshop\charts\charts.h" />
     <ClInclude Include="src\workshop\choices\choices.h" />
     <ClInclude Include="src\workshop\choosing\choosing.h" />
     <ClInclude Include="src\workshop\chopping\chopping.h" />

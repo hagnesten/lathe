@@ -1633,6 +1633,7 @@ SOURCES = \
 	src/workshop/building/building.cpp \
 	src/workshop/calling/calling.cpp \
 	src/workshop/cels/cels.cpp \
+	src/workshop/charts/charts.cpp \
 	src/workshop/choices/choices.cpp \
 	src/workshop/choosing/choosing.cpp \
 	src/workshop/chopping/chopping.cpp \
@@ -3595,6 +3596,7 @@ HEADERS = \
 	src/workshop/building/building.h \
 	src/workshop/calling/calling.h \
 	src/workshop/cels/cels.h \
+	src/workshop/charts/charts.h \
 	src/workshop/choices/choices.h \
 	src/workshop/choosing/choosing.h \
 	src/workshop/chopping/chopping.h \

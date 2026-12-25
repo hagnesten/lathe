@@ -1,0 +1,292 @@
+#include "workshop/charts/charts.h"
+#include "graphics/baked/keeping/keeping.h"
+#include "jobs/pool/pool.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "play/charting/charting.h"
+#include "play/drawing/drawing.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+#include "workshop/browsing/browsing.h"
+#include "workshop/echoing/echoing.h"
+#include "workshop/exporting/exporting.h"
+#include "workshop/journal/journal.h"
+#include "world/cells/cells.h"
+#include "world/lines/lines.h"
+
+void workshop::charts_register ( action_registry& registry ) {
+
+	const action_row rows [ ] = {
+
+		{
+			.name = "light_bake_create",
+			.title = "Create baked light",
+			.description = "Makes an entity named Baked light with a bake_3d, which says how finely the scene's light is baked and where it is kept. A scene needs one. Then mark what never moves and bake.",
+			.menu = "Entity/Light/Baked light",
+			.keywords = "bake lightmap light baked global bounce indirect static add new",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = charts_create
+		},
+		{
+			.name = "light_bake_mark",
+			.title = "Hold baked light",
+			.description = "Gives each selected mesh and model a baked_3d, so it holds baked light and throws it on others. Use it on what never moves. It is one step.",
+			.menu = "Entity/Light/Hold baked light",
+			.keywords = "bake lightmap static mark baked light hold",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_SELECTION,
+			.run = charts_mark
+		},
+		{
+			.name = "light_bake",
+			.title = "Bake light",
+			.description = "Works out the light that comes from the sky and from other things for everything with a baked_3d, and keeps it in the file of the scene's bake_3d. The sun's and the lamps' own light stay live. It is one step.",
+			.menu = "Entity/Light/Bake light",
+			.keywords = "bake lightmap light global bounce indirect static",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+			.run = charts_bake
+		}
+
+	};
+
+	actions_rows ( registry, rows );
+
+}
+
+world::entity workshop::charts_find ( const document& doc ) {
+
+	const world::world& in = *doc.in;
+	stock::list < world::entity > known;
+	world::entity found;
+
+	echoing_points ( in, doc.scene, in.types.bake_3d, known );
+
+	for ( world::entity one : known )
+		if ( !found.valid ( ) || world::scene_key ( in, one ) < world::scene_key ( in, found ) )
+			found = one;
+
+	return found;
+
+}
+
+bool workshop::charts_create ( action_context& at, const action_values&, action_result& out ) {
+
+	if ( charts_find ( *at.doc ).valid ( ) ) {
+
+		out.message = stock::text ( "the scene already has a bake_3d" );
+
+		return false;
+
+	}
+
+	uint64_t id = journal_create ( *at.doc );
+
+	if ( !journal_set ( *at.doc, id, "name.value", "\"Baked light\"" ) || !journal_add ( *at.doc, id, "bake_3d" ) )
+		return false;
+
+	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
+	out.message = stock::text ( "made the scene's baked light; mark what never moves, then bake" );
+
+	return true;
+
+}
+
+bool workshop::charts_mark ( action_context& at, const action_values&, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	int32_t marked = 0;
+
+	for ( uint64_t id : at.selection ) {
+
+		world::entity one = journal_entity ( *at.doc, id );
+
+		if ( !one.valid ( ) || world::world_has ( in, one, in.types.baked_3d ) || !( world::world_has ( in, one, in.types.mesh_3d ) || world::world_has ( in, one, in.types.model_3d ) ) )
+			continue;
+
+		if ( !journal_add ( *at.doc, id, "baked_3d" ) )
+			return false;
+
+		marked++;
+
+	}
+
+	if ( marked == 0 ) {
+
+		out.message = stock::text ( "select meshes or models that do not hold baked light yet" );
+
+		return false;
+
+	}
+
+	out.message = stock::writer ( ).number ( marked ).add ( marked == 1 ? " thing holds" : " things hold" ).add ( " baked light once it is baked" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::charts_item ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& out ) {
+
+	if ( !world::world_has ( in, one, in.types.model_3d ) )
+		return play::drawing_solid_read ( in, one, origin, LATHE_LAYERS_ALL, out );
+
+	stock::list < graphics::mesh_item > found;
+
+	play::drawing_file_read ( in, one, origin, LATHE_LAYERS_ALL, found );
+
+	if ( found.count ( ) != 1 || found [ 0 ].animated || !found [ 0 ].pose.empty ( ) )
+		return false;
+
+	out = found [ 0 ];
+
+	return true;
+
+}
+
+void workshop::charts_order ( world::world& in, const stock::list < world::entity >& marked, const lathe::bake_3d& bake, graphics::bake_order& out ) {
+
+	stock::vector3d origin = play::drawing_place ( in, marked [ 0 ] ).position;
+	play::drawing_eye eye;
+
+	play::drawing_find_eye ( in, eye );
+	play::drawing_light ( in, origin, eye.photo, out.light );
+	out.fine = stock::clamp ( bake.texels, 0.25f, 128.0f );
+	out.samples = static_cast < int32_t > ( stock::clamp ( static_cast < double > ( bake.samples ), 1.0, 16384.0 ) );
+	out.bounces = static_cast < int32_t > ( stock::clamp ( static_cast < double > ( bake.bounces ), 1.0, 32.0 ) );
+	out.most = static_cast < int32_t > ( stock::clamp ( static_cast < double > ( bake.widest ), 64.0, static_cast < double > ( KEEPING_WIDEST ) ) );
+
+	for ( world::entity one : marked ) {
+
+		graphics::bake_source source;
+		lathe::baked_3d held;
+
+		if ( !charts_item ( in, one, origin, source.item ) )
+			continue;
+
+		world::cells_read ( in, one, in.types.baked_3d, held );
+		source.finer = stock::clamp ( held.finer, 0.0625f, 16.0f );
+		source.key = play::charting_key ( in, one, source.item );
+		out.sources.push ( stock::move ( source ) );
+
+	}
+
+}
+
+stock::text workshop::charts_file ( const stock::text& root, const document& doc ) {
+
+	stock::text name = stock::path_stem ( doc.name );
+
+	if ( name.empty ( ) )
+		name = stock::text ( "scene" );
+
+	return exporting_free ( root, stock::path_join ( CHARTS_FOLDER, stock::writer ( ).add ( name ).add ( KEEPING_ENDING ).take ( ) ), stock::text ( &KEEPING_ENDING [ 1 ] ) );
+
+}
+
+int32_t workshop::charts_slots ( document& doc, const stock::list < world::entity >& marked, const graphics::baked_light& made ) {
+
+	world::world& in = *doc.in;
+	stock::vector3d origin = play::drawing_place ( in, marked [ 0 ] ).position;
+	int32_t held = 0;
+
+	for ( world::entity one : marked ) {
+
+		graphics::mesh_item item;
+		lathe::baked_3d now;
+		int32_t slot = -1;
+		uint64_t key = charts_item ( in, one, origin, item ) ? play::charting_key ( in, one, item ) : 0;
+
+		for ( int32_t i = 0; key && slot < 0 && i < made.items.count ( ); i++ )
+			slot = made.items [ i ].key == key ? i : -1;
+
+		held += slot >= 0 ? 1 : 0;
+		world::cells_read ( in, one, in.types.baked_3d, now );
+
+		if ( now.slot == slot )
+			continue;
+
+		stock::text before = journal_capture ( in, one, in.types.baked_3d );
+
+		now.slot = slot;
+		stock::bytes_copy ( world::world_write ( in, one, in.types.baked_3d ), &now, sizeof ( now ) );
+		journal_record ( doc, world::scene_key ( in, one ), in.types.baked_3d, before, "Bake light" );
+
+	}
+
+	return held;
+
+}
+
+bool workshop::charts_bake ( action_context& at, const action_values&, action_result& out ) {
+
+	world::world& in = *at.doc->in;
+	world::entity kept = charts_find ( *at.doc );
+	stock::list < world::entity > marked;
+	stock::list < uint8_t > bytes;
+	graphics::bake_order order;
+	graphics::baked_light made;
+	lathe::bake_3d bake;
+	jobs::pool on;
+
+	if ( !kept.valid ( ) ) {
+
+		out.message = stock::text ( "there is no bake_3d in the scene; Entity, Light, Baked light makes one" );
+
+		return false;
+
+	}
+
+	echoing_points ( in, at.doc->scene, in.types.baked_3d, marked );
+
+	if ( marked.empty ( ) ) {
+
+		out.message = stock::text ( "nothing holds baked light; select what never moves and use Entity, Light, Hold baked light" );
+
+		return false;
+
+	}
+
+	world::cells_read ( in, kept, in.types.bake_3d, bake );
+	charts_order ( in, marked, bake, order );
+	order.root = browsing_root ( *at.game );
+
+	bool fine = on.start ( jobs::pool_default_size ( ) ) && graphics::baking_make ( order, on, made, out.message );
+
+	on.stop ( );
+
+	if ( !fine )
+		return false;
+
+	stock::text file ( world::cells_text ( in, bake.file ) );
+	bool named = !file.empty ( );
+
+	if ( !named )
+		file = charts_file ( order.root, *at.doc );
+
+	stock::text whole = stock::path_join ( order.root, file );
+
+	if ( file.empty ( ) || !os::folder_ready ( stock::path_parent ( whole ) ) || !graphics::keeping_write ( made, bytes ) || os::file_replace ( whole, bytes ) != os::file_error::NONE ) {
+
+		out.message = stock::writer ( ).add ( file ).add ( " could not be written" ).take ( );
+
+		return false;
+
+	}
+
+	if ( !named && !journal_set ( *at.doc, world::scene_key ( in, kept ), "bake_3d.file", stock::writer ( ).letter ( '"' ).add ( file ).letter ( '"' ).get ( ) ) )
+		return false;
+
+	int32_t held = charts_slots ( *at.doc, marked, made );
+	stock::writer said;
+
+	said.add ( "baked light for " ).number ( held ).add ( held == 1 ? " thing" : " things" ).add ( ", " ).number ( made.width ).add ( " by " ).number ( made.height ).add ( " texels, " ).fixed ( static_cast < double > ( made.fine ), 1 ).add ( " a meter" );
+
+	if ( held < marked.count ( ) )
+		said.add ( "; " ).number ( marked.count ( ) - held ).add ( " could not hold any" );
+
+	out.value = file;
+	out.message = said.take ( );
+
+	return true;
+
+}

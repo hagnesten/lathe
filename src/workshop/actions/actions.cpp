@@ -93,6 +93,7 @@
 #include "workshop/layers/layers.h"
 #include "workshop/levels/levels.h"
 #include "workshop/wayfinding/wayfinding.h"
+#include "workshop/charts/charts.h"
 #include "workshop/echoing/echoing.h"
 #include "workshop/rigging/rigging.h"
 #include "workshop/molding/molding.h"
@@ -1052,6 +1053,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	levels_register ( registry );
 	wayfinding_register ( registry );
 	echoing_register ( registry );
+	charts_register ( registry );
 	rigging_register ( registry );
 	skeletons_register ( registry );
 	weighting_register ( registry );

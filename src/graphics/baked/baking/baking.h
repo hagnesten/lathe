@@ -40,6 +40,7 @@ namespace graphics {
 
 		uint64_t key = 0;
 		mesh_item item;
+		float finer = 1.0f;
 
 	};
 

@@ -5317,6 +5317,9 @@
     <Filter Include="src\workshop\cels">
       <UniqueIdentifier>{5DD8EA45-28A4-953F-00FB-35F86C089AF4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\charts">
+      <UniqueIdentifier>{FE02E6FC-86D0-51DD-31C7-D33B70440AA6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\choices">
       <UniqueIdentifier>{FC857791-5749-601F-475A-5E45FEE7B5C2}</UniqueIdentifier>
     </Filter>
@@ -10958,6 +10961,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\cels\cels.cpp">
       <Filter>src\workshop\cels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\charts\charts.cpp">
+      <Filter>src\workshop\charts</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\choices\choices.cpp">
       <Filter>src\workshop\choices</Filter>
@@ -16801,6 +16807,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\cels\cels.h">
       <Filter>src\workshop\cels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\charts\charts.h">
+      <Filter>src\workshop\charts</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\choices\choices.h">
       <Filter>src\workshop\choices</Filter>

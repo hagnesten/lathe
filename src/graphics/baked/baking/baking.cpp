@@ -191,13 +191,15 @@ bool graphics::baking_lay ( baking& work ) {
 
 		for ( bake_placed& one : work.placed ) {
 
+			float own = fine * work.order->sources [ one.source ].finer;
+
 			one.rects = work.rects.count ( );
 
 			for ( const models::unfold_piece& piece : work.layouts [ one.shape ].parts.pieces ) {
 
 				models::pack_rect rect;
 
-				models::unfolding_rect ( piece, models::unfolding_wide ( piece, one.place ) * fine, rect );
+				models::unfolding_rect ( piece, models::unfolding_wide ( piece, one.place ) * own, rect );
 				work.rects.push ( rect );
 
 			}
