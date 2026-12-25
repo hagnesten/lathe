@@ -4,13 +4,13 @@
 
 bool films::track::read ( ) const {
 
-	return codec == track_codec::VP8 || codec == track_codec::VP9 || codec == track_codec::AV1 || codec == track_codec::AVC;
+	return codec == track_codec::VP8 || codec == track_codec::VP9 || codec == track_codec::AV1 || mixed ( );
 
 }
 
 bool films::track::mixed ( ) const {
 
-	return codec == track_codec::AVC;
+	return codec == track_codec::AVC || codec == track_codec::HEVC;
 
 }
 

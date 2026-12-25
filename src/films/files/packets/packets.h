@@ -10,7 +10,7 @@
 #define FILM_PACKETS_SIZE_MOST 268435456
 #define FILM_PACKETS_SETUP_MOST 16777216
 #define FILM_PACKETS_TIME_MOST 1.0e7
-#define FILM_PACKETS_READ "Lathe reads H.264, VP8, VP9 and AV1"
+#define FILM_PACKETS_READ "Lathe reads H.264, H.265, VP8, VP9 and AV1"
 
 namespace films {
 
@@ -21,6 +21,7 @@ namespace films {
 		VP9,
 		AV1,
 		AVC,
+		HEVC,
 		OPUS,
 		VORBIS,
 		WHOLE,

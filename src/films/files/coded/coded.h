@@ -9,6 +9,7 @@
 #include "films/frame/frame.h"
 #include "films/av1/decoding/decoding.h"
 #include "films/avc/decoding/decoding.h"
+#include "films/hevc/decoding/decoding.h"
 #include "films/vp8/decoding/decoding.h"
 #include "films/vp9/decoding/decoding.h"
 #include "jobs/pool/pool.h"
@@ -36,6 +37,7 @@ namespace films {
 		vp9_decoder* vp9 = nullptr;
 		av1_decoder* av1 = nullptr;
 		avc_decoder* avc = nullptr;
+		hevc_decoder* hevc = nullptr;
 
 	};
 

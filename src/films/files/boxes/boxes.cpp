@@ -227,7 +227,7 @@ void films::boxes_codec ( box_reading& of, const box& one, box_track& to, int32_
 
 		if ( part.name == BOXES_NAME ( 'c', 'o', 'l', 'r' ) )
 			boxes_colors ( of, part, to.made );
-		else if ( part.name == BOXES_NAME ( 'a', 'v', '1', 'C' ) || part.name == BOXES_NAME ( 'a', 'v', 'c', 'C' ) || part.name == BOXES_NAME ( 'd', 'O', 'p', 's' ) )
+		else if ( part.name == BOXES_NAME ( 'a', 'v', '1', 'C' ) || part.name == BOXES_NAME ( 'a', 'v', 'c', 'C' ) || part.name == BOXES_NAME ( 'h', 'v', 'c', 'C' ) || part.name == BOXES_NAME ( 'd', 'O', 'p', 's' ) )
 			packets_load ( *of.from.from, part.at, stock::min < int64_t > ( part.size, FILM_PACKETS_SETUP_MOST ), to.made.setup );
 
 	}
@@ -245,6 +245,8 @@ void films::boxes_known ( track& to, uint32_t name ) {
 		case BOXES_NAME ( 'a', 'v', '0', '1' ): to.codec = track_codec::AV1; break;
 		case BOXES_NAME ( 'a', 'v', 'c', '1' ):
 		case BOXES_NAME ( 'a', 'v', 'c', '3' ): to.codec = track_codec::AVC; break;
+		case BOXES_NAME ( 'h', 'v', 'c', '1' ):
+		case BOXES_NAME ( 'h', 'e', 'v', '1' ): to.codec = track_codec::HEVC; break;
 		case BOXES_NAME ( 'O', 'p', 'u', 's' ): to.codec = track_codec::OPUS; break;
 		case BOXES_NAME ( 's', 'o', 'w', 't' ): to.bits = 16; break;
 		case BOXES_NAME ( 't', 'w', 'o', 's' ): to.bits = 16; to.big = true; break;

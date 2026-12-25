@@ -347,7 +347,8 @@ void films::coded_leave ( coded_decoder& of ) {
 	vp9_close ( of.vp9 );
 	av1_close ( of.av1 );
 	avc_close ( of.avc );
-	of = coded_decoder { };
+	hevc_close ( of.hevc );
+	of =coded_decoder { };
 
 }
 
@@ -387,6 +388,27 @@ const films::raw_picture* films::coded_decode ( coded_decoder& of, const track& 
 		}
 
 		return avc_decode ( *of.avc, bytes.data ( ), bytes.count ( ), on, why );
+
+	}
+
+	if ( from.codec == track_codec::HEVC ) {
+
+		if ( !of.hevc ) {
+
+			of.hevc = hevc_open ( );
+
+			if ( !from.setup.empty ( ) && !hevc_setup ( *of.hevc, from.setup.data ( ), from.setup.count ( ), why ) ) {
+
+				hevc_close ( of.hevc );
+				of.hevc = nullptr;
+
+				return nullptr;
+
+			}
+
+		}
+
+		return hevc_decode ( *of.hevc, bytes.data ( ), bytes.count ( ), on, why );
 
 	}
 

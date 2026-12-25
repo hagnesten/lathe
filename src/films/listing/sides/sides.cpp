@@ -73,13 +73,13 @@ bool films::listing_range ( const stock::text& from, int64_t& at, int64_t& size 
 
 bool films::listing_known ( const stock::text& codecs, bool picture ) {
 
-	const char* const seen [ 8 ] = { "vp08", "vp8", "vp09", "vp9", "av01", "av1", "avc1", "avc3" };
+	const char* const seen [ 10 ] = { "vp08", "vp8", "vp09", "vp9", "av01", "av1", "avc1", "avc3", "hvc1", "hev1" };
 	const char* const heard [ 1 ] = { "vorbis" };
 
 	if ( codecs.empty ( ) )
 		return true;
 
-	for ( int32_t i = 0; i < ( picture ? 8 : 1 ); i++ )
+	for ( int32_t i = 0; i < ( picture ? 10 : 1 ); i++ )
 		if ( stock::contains_folded ( codecs.get ( ), picture ? seen [ i ] : heard [ i ] ) )
 			return true;
 
