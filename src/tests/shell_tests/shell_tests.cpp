@@ -1191,6 +1191,8 @@ void tests::shell_audits_clean ( check& report ) {
 		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
 		workshop::shell_show ( made, workshop::dock_view::CONSOLE );
 		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
+		workshop::shell_show ( made, workshop::dock_view::GAME );
+		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
 		workshop::shell_show ( made, workshop::dock_view::SHIP );
 		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
 		workshop::dock_workspace_code ( made.layout );
