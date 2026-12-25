@@ -1,5 +1,6 @@
 #include "tests/lineup_tests/lineup_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "world/cells/cells.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/links/smoothing/smoothing.h"
 #include "world/resources/resources.h"
@@ -282,6 +283,81 @@ void tests::lineup_matches_a_fresh_one ( check& report ) {
 
 }
 
+void tests::lineup_moves_without_looking_again ( check& report ) {
+
+	lineup_bench bench;
+	world::smoothing smooth;
+	stock::random_state luck = stock::random_seeded ( 97 );
+
+	if ( !lineup_start ( report, bench ) )
+		return;
+
+	const world::type_registry& types = bench.game.types;
+
+	lineup_field ( bench, 400, 2 );
+
+	for ( int32_t i = 0; i < bench.sprites.count ( ); i++ ) {
+
+		stock::quaternion turn = stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, i % 4 == 0 ? 0.0f : stock::random_between ( luck, -3.0f, 3.0f ) );
+		lathe::sprite_2d look;
+
+		world::cells_read ( bench.game, bench.sprites [ i ], types.sprite_2d, look );
+		look.pivot = { stock::random_unit ( luck ), stock::random_unit ( luck ) };
+		lineup_put ( bench.game, bench.sprites [ i ], types.sprite_2d, &look, sizeof ( lathe::sprite_2d ) );
+		lineup_put ( bench.game, bench.sprites [ i ], types.rotation, &turn, 16 );
+
+	}
+
+	play::drawing_frame frame = play::drawing_frame_of ( play::drawing_find_camera ( bench.game, LINEUP_TEST_WIDTH, LINEUP_TEST_HEIGHT ), LINEUP_TEST_WIDTH, LINEUP_TEST_HEIGHT );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		bench.game.tick++;
+		play::lineup_update ( bench.shelf.whole, bench.game, frame );
+
+	}
+
+	int64_t before = bench.shelf.whole.work.moved;
+	int32_t wrong = -1;
+
+	for ( int32_t step = 0; step < 60 && wrong < 0; step++ ) {
+
+		if ( step == 30 ) {
+
+			world::smoothing_capture ( smooth, bench.game );
+			bench.game.smooth = &smooth;
+
+		}
+
+		if ( step > 30 && step % 3 == 0 )
+			world::smoothing_capture ( smooth, bench.game );
+
+		smooth.blend = static_cast < float > ( step % 3 ) * 0.4f;
+		bench.game.tick++;
+
+		for ( int32_t i = step % 7; step % 3 == 0 && i < bench.sprites.count ( ); i += 7 ) {
+
+			const double at [ 3 ] = { stock::random_between ( luck, -8.0f, 8.0f ), stock::random_between ( luck, -5.0f, 5.0f ), i % 35 == 0 ? static_cast < double > ( step % 2 ) : 0.0 };
+
+			lineup_put ( bench.game, bench.sprites [ i ], types.position, at, 24 );
+
+		}
+
+		play::lineup_state fresh;
+
+		play::lineup_update ( bench.shelf.whole, bench.game, frame );
+		play::lineup_update ( fresh, bench.game, frame );
+		wrong = lineup_same ( bench.shelf.whole, fresh ) ? -1 : step;
+
+	}
+
+	bench.game.smooth = nullptr;
+	report.same ( wrong, -1, "turned sprites with their own pivots land exactly where a fresh list puts them, between ticks too" );
+	report.expect ( bench.shelf.whole.work.moved - before > 10000, stock::writer ( ).add ( "and " ).number ( bench.shelf.whole.work.moved - before ).add ( " of those moves looked up nothing but the place" ).get ( ) );
+	os::folder_remove_tree ( bench.root );
+
+}
+
 bool tests::lineup_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
 
 	lineup_bench& bench = *static_cast < lineup_bench* > ( given );
@@ -513,6 +589,7 @@ void tests::lineup_tests ( suite& into ) {
 	into.add ( "lineup_still_sprites_cost_nothing", lineup_still_sprites_cost_nothing );
 	into.add ( "lineup_touches_only_what_changed", lineup_touches_only_what_changed );
 	into.add ( "lineup_matches_a_fresh_one", lineup_matches_a_fresh_one );
+	into.add ( "lineup_moves_without_looking_again", lineup_moves_without_looking_again );
 	into.add ( "lineup_sheaf_draws_the_same_picture", lineup_sheaf_draws_the_same_picture );
 	into.add ( "lineup_blends_what_moved", lineup_blends_what_moved );
 	into.add ( "lineup_10000_sprites_within_budget", lineup_10000_sprites_within_budget );

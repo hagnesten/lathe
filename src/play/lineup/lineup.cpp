@@ -171,12 +171,113 @@ void play::lineup_table_update ( lineup_state& state, world::world& in, int32_t 
 		if ( !regrouped && !blends && !kept.blending && !( mine.held && held_moved ) && !touched ( state.tick ) )
 			continue;
 
+		bool moved = !regrouped && !( in.smooth && in.smooth->edition != in.edition ) && lineup_only_moved ( in, rows, mine, c, in.smooth ? stock::min ( state.tick, in.smooth->tick ) : state.tick );
+		bool settled = !kept.turning;
+
 		kept.blending = blends;
+		kept.turning = blends && !moved;
+
+		if ( moved && settled ) {
+
+			lineup_move ( state, in, rows, index, c );
+
+			continue;
+
+		}
 
 		for ( int32_t r = 0; r < count; r++ )
 			for ( int32_t k = 0; k < LINEUP_KINDS; k++ )
 				if ( mine.shows [ k ] != TABLE_NO_COLUMN && framing_shown ( in, ids [ r ], state.frame.sees ) )
 					lineup_row ( state, in, k, ids [ r ], index, c, r );
+
+	}
+
+}
+
+bool play::lineup_only_moved ( const world::world& in, const world::table& rows, const lineup_table& mine, int32_t chunk, uint64_t since ) {
+
+	const world::table_chunk& place = rows.chunks [ chunk ];
+	const int32_t turns [ 5 ] = { in.types.rotation, in.types.scale, in.types.position_2d, in.types.rotation_2d, in.types.scale_2d };
+
+	if ( mine.held || mine.also [ LINEUP_ORDER ] != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.position ) == TABLE_NO_COLUMN )
+		return false;
+
+	for ( int32_t k = 0; k < LINEUP_KINDS; k++ )
+		if ( ( mine.shows [ k ] != TABLE_NO_COLUMN ) != ( k == LINEUP_SPRITE ) )
+			return false;
+
+	if ( place.written [ mine.shows [ LINEUP_SPRITE ] ] >= since )
+		return false;
+
+	for ( int32_t column : mine.also )
+		if ( column != TABLE_NO_COLUMN && place.written [ column ] >= since )
+			return false;
+
+	for ( int32_t type : turns ) {
+
+		int32_t column = world::table_column_of ( rows, type );
+
+		if ( column != TABLE_NO_COLUMN && place.written [ column ] >= since )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+void play::lineup_move ( lineup_state& state, const world::world& in, const world::table& rows, int32_t table, int32_t chunk ) {
+
+	const lineup_chunk& kept = state.tables [ table ].chunks [ chunk ];
+	const stock::list < int32_t >& places = kept.items [ LINEUP_SPRITE ];
+	int32_t position = world::table_column_of ( rows, in.types.position );
+	int32_t sprite = state.tables [ table ].shows [ LINEUP_SPRITE ];
+
+	for ( int32_t r = 0; r < kept.ids.count ( ); r++ ) {
+
+		world::entity one = kept.ids [ r ];
+		int32_t at = places [ r ];
+
+		if ( at < 0 || state.items [ at ].name == LINEUP_NAMELESS ) {
+
+			if ( framing_shown ( in, one, state.frame.sees ) )
+				lineup_row ( state, in, LINEUP_SPRITE, one, table, chunk, r );
+
+			continue;
+
+		}
+
+		lineup_item& item = state.items [ at ];
+		graphics::sprite_instance& shown = state.shown [ at ];
+		world::placed_transform placed = item.drawn.placed;
+		float pivot [ 2 ] = { };
+		float middle [ 2 ] = { };
+
+		stock::bytes_copy ( &placed.position, world::table_cell ( rows, chunk, r, position ), 24 );
+
+		if ( in.smooth )
+			placed.position = world::smoothing_from ( in, one, placed ).position;
+
+		if ( placed.position.z != item.drawn.depth.own.z ) {
+
+			lineup_row ( state, in, LINEUP_SPRITE, one, table, chunk, r );
+
+			continue;
+
+		}
+
+		stock::bytes_copy ( pivot, world::table_cell ( rows, chunk, r, sprite ) + LINEUP_PIVOT, 8 );
+		drawing_middle ( state.frame, placed.position, shown.size, pivot, shown.angle, middle );
+		item.drawn.placed.position = placed.position;
+		state.work.placed++;
+		state.work.moved++;
+
+		if ( stock::bytes_equal ( shown.center, middle, 8 ) )
+			continue;
+
+		shown.center [ 0 ] = middle [ 0 ];
+		shown.center [ 1 ] = middle [ 1 ];
+		lineup_dirty ( state, at, at + 1 );
 
 	}
 

@@ -13,6 +13,8 @@
 
 #define LINEUP_KINDS 5
 #define LINEUP_ALSO 6
+#define LINEUP_ORDER 1
+#define LINEUP_PIVOT 32
 #define LINEUP_TILES 1
 #define LINEUP_SPRITE 2
 #define LINEUP_GRAINS 3
@@ -56,6 +58,7 @@ namespace play {
 		stock::list < world::entity > ids;
 		stock::list < int32_t > items [ LINEUP_KINDS ];
 		bool blending = false;
+		bool turning = false;
 
 	};
 
@@ -96,6 +99,7 @@ namespace play {
 	struct lineup_work {
 
 		int64_t placed = 0;
+		int64_t moved = 0;
 		int64_t sorted = 0;
 		int64_t named = 0;
 
@@ -162,6 +166,10 @@ namespace play {
 	void lineup_table_update ( lineup_state& state, world::world& in, int32_t index, bool held_moved );
 
 	void lineup_regroup ( lineup_state& state, lineup_chunk& kept, const world::entity* ids, int32_t count );
+
+	bool lineup_only_moved ( const world::world& in, const world::table& rows, const lineup_table& mine, int32_t chunk, uint64_t since );
+
+	void lineup_move ( lineup_state& state, const world::world& in, const world::table& rows, int32_t table, int32_t chunk );
 
 	void lineup_row ( lineup_state& state, const world::world& in, int32_t kind, world::entity one, int32_t table, int32_t chunk, int32_t row );
 

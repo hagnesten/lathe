@@ -57,6 +57,8 @@ namespace tests {
 
 	void lineup_matches_a_fresh_one ( check& report );
 
+	void lineup_moves_without_looking_again ( check& report );
+
 	void lineup_sheaf_draws_the_same_picture ( check& report );
 
 	void lineup_blends_what_moved ( check& report );

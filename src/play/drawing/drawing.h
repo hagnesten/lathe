@@ -211,6 +211,8 @@ namespace play {
 
 	void drawing_lay ( const drawing_item& item, const drawing_frame& view, const float* size, const float* pivot, code::module_picture& out );
 
+	void drawing_middle ( const drawing_frame& view, const stock::vector3d& position, const float* size, const float* pivot, float angle, float* out );
+
 	bool drawing_skin ( const world::world& in, world::entity one, const drawing_frame& view, stock::list < float >& points, stock::list < float >& corners, code::module_mesh& out );
 
 	int32_t drawing_rank ( const drawing_item& item );

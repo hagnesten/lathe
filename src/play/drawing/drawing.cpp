@@ -704,22 +704,25 @@ bool play::drawing_picture ( const world::world& in, const drawing_item& item, c
 
 void play::drawing_lay ( const drawing_item& item, const drawing_frame& view, const float* size, const float* pivot, code::module_picture& out ) {
 
-	float scale = view.scale;
-
-	out.size [ 0 ] = stock::abs ( item.placed.scale.x * size [ 0 ] ) * scale;
-	out.size [ 1 ] = stock::abs ( item.placed.scale.y * size [ 1 ] ) * scale;
+	out.size [ 0 ] = stock::abs ( item.placed.scale.x * size [ 0 ] ) * view.scale;
+	out.size [ 1 ] = stock::abs ( item.placed.scale.y * size [ 1 ] ) * view.scale;
 	out.angle = -drawing_turn ( item.placed.rotation );
+	drawing_middle ( view, item.placed.position, out.size, pivot, out.angle, out.center );
 
-	float shift_x = ( 0.5f - pivot [ 0 ] ) * out.size [ 0 ];
-	float shift_y = ( pivot [ 1 ] - 0.5f ) * out.size [ 1 ];
-	float c = stock::cos ( out.angle );
-	float s = stock::sin ( out.angle );
+}
 
-	out.center [ 0 ] = view.left + view.width * 0.5f + static_cast < float > ( item.placed.position.x - view.x ) * scale + shift_x * c - shift_y * s;
-	out.center [ 1 ] = view.top + view.height * 0.5f - static_cast < float > ( item.placed.position.y - view.y ) * scale + shift_x * s + shift_y * c;
+void play::drawing_middle ( const drawing_frame& view, const stock::vector3d& position, const float* size, const float* pivot, float angle, float* out ) {
 
-	if ( out.angle == 0.0f )
-		drawing_snap ( view, out.center, out.size );
+	float shift_x = ( 0.5f - pivot [ 0 ] ) * size [ 0 ];
+	float shift_y = ( pivot [ 1 ] - 0.5f ) * size [ 1 ];
+	float c = angle == 0.0f ? 1.0f : stock::cos ( angle );
+	float s = angle == 0.0f ? 0.0f : stock::sin ( angle );
+
+	out [ 0 ] = view.left + view.width * 0.5f + static_cast < float > ( position.x - view.x ) * view.scale + shift_x * c - shift_y * s;
+	out [ 1 ] = view.top + view.height * 0.5f - static_cast < float > ( position.y - view.y ) * view.scale + shift_x * s + shift_y * c;
+
+	if ( angle == 0.0f )
+		drawing_snap ( view, out, size );
 
 }
 
