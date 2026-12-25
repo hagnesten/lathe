@@ -198,6 +198,27 @@ os::file_error content::mounting_size ( const stock::text& path, int64_t& out ) 
 
 }
 
+bool content::mounting_print ( const stock::text& path, uint64_t& hash, int64_t& size ) {
+
+	stock::text loose;
+
+	if ( following_place ( path, loose ) )
+		return false;
+
+	os::read_hold hold ( mounting_now.lock );
+	const billet* from = nullptr;
+	const billet_entry* found = mounting_find ( path, from );
+
+	if ( !found )
+		return false;
+
+	hash = found->hash;
+	size = found->size;
+
+	return true;
+
+}
+
 bool content::mounting_fits ( const stock::text& path, int64_t most, const char* what, stock::text& why ) {
 
 	int64_t size = 0;

@@ -162,6 +162,8 @@ The sorted list of shapes and sprites is kept from frame to frame. A frame looks
 
 Pictures up to 256 pixels wide and high are also kept together on shared pages of 1285 by 1285 while the game runs, at most 16 of them, so neighbors with different small pictures are drawn in one call as well. Each picture is copied with its edge pixels repeated around it, so nothing of its neighbors shows, and a picture that changes on disk changes on its page. Nothing has to be set up: make each sprite as its own file. Larger pictures, films and live pictures, and sprites that wear a material, are drawn from a texture of their own; such sprites taking turns at one depth need one call each, so give each picture a depth of its own. `picture_pages` in the [simulation settings](simulation.md) turns the pages off.
 
+Shipping a game puts its small pictures on such pages ahead of time ([ship.md](ship.md#small-pictures)), so the shipped game reads a few pages instead of opening and decoding every file.
+
 Most of a sprite around a tree, a coin or a ray of light is clear, and drawing it costs as much as drawing the art. Each cell of a picture with clear pixels is therefore drawn as a tight shape of up to eight corners around what can be seen in it, with a pixel to spare, and a cell with nothing in it is not drawn at all. The shape is found from the picture when it is first shown, for every cell and flip on its own, and nothing looks different. Sprites that wear a material keep their whole rectangle, since a material may paint its clear parts. `tight_sprites` turns this off.
 
 When a scene has 2D lights and any sprite in it has `normals`, every sprite is sent each frame instead.

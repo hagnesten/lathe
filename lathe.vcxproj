@@ -457,6 +457,7 @@
     <ClCompile Include="src\graphics\batches\batches.cpp" />
     <ClCompile Include="src\graphics\beams\beams.cpp" />
     <ClCompile Include="src\graphics\behind\behind.cpp" />
+    <ClCompile Include="src\graphics\boards\boards.cpp" />
     <ClCompile Include="src\graphics\canvas\canvas.cpp" />
     <ClCompile Include="src\graphics\clouds\clouds.cpp" />
     <ClCompile Include="src\graphics\coarse\coarse.cpp" />
@@ -2758,6 +2759,7 @@
     <ClInclude Include="src\graphics\batches\batches.h" />
     <ClInclude Include="src\graphics\beams\beams.h" />
     <ClInclude Include="src\graphics\behind\behind.h" />
+    <ClInclude Include="src\graphics\boards\boards.h" />
     <ClInclude Include="src\graphics\canvas\canvas.h" />
     <ClInclude Include="src\graphics\clouds\clouds.h" />
     <ClInclude Include="src\graphics\coarse\coarse.h" />

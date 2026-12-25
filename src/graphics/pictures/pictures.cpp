@@ -1,4 +1,5 @@
 #include "graphics/pictures/pictures.h"
+#include "graphics/boards/boards.h"
 #include "graphics/sprites/sprites.h"
 #include "gpu/frames/frames.h"
 #include "image/decoding/decoding.h"
@@ -813,6 +814,9 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 		return pictures_fit ( plain, side, width, height, rgba );
 
 	}
+
+	if ( part.empty ( ) && side >= PICTURES_FULL_SIDE && boards_take ( file, width, height, rgba ) )
+		return true;
 
 	bool drawing = part.empty ( ) && side < PICTURES_FULL_SIDE && inking_fits ( file );
 

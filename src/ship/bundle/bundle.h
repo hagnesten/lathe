@@ -71,6 +71,7 @@ namespace ship {
 		stock::list < content::billet_source > packed;
 		stock::group < stock::text > packed_keys;
 		stock::group < stock::text > stored_keys;
+		stock::group < stock::text > surface_keys;
 		content::billet_report pack;
 		stock::list < history_step > steps;
 		int64_t step_began = 0;
@@ -109,6 +110,8 @@ namespace ship {
 
 	bool ship_packs ( const ship_request& asked, ship_result& result );
 
+	bool ship_boards ( const ship_request& asked, ship_result& result );
+
 	bool ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result );
 
 	bool ship_scene_assets ( const ship_request& asked, const stock::text& scene, ship_result& result );
@@ -126,6 +129,10 @@ namespace ship {
 	bool ship_intro_files ( const ship_request& asked, ship_result& result );
 
 	bool ship_part_files ( const ship_request& asked, ship_result& result );
+
+	bool ship_surface ( const content::link_file& one );
+
+	void ship_surface_pictures ( const content::asset_links& links, ship_result& result );
 
 	bool ship_code_files ( const ship_request& asked, ship_result& result );
 

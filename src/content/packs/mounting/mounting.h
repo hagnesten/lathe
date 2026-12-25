@@ -40,6 +40,8 @@ namespace content {
 
 	os::file_error mounting_size ( const stock::text& path, int64_t& out );
 
+	bool mounting_print ( const stock::text& path, uint64_t& hash, int64_t& size );
+
 	bool mounting_fits ( const stock::text& path, int64_t most, const char* what, stock::text& why );
 
 	bool mounting_exists ( const stock::text& path );

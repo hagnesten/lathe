@@ -7,7 +7,12 @@
 #include "models/loading/loading.h"
 #include "models/outfits/wearing/wearing.h"
 #include "animation/skeletal/carrying/carrying.h"
+#include "graphics/boards/boards.h"
+#include "graphics/inking/inking.h"
 #include "graphics/packing/packing.h"
+#include "graphics/pages/pages.h"
+#include "graphics/pictures/pictures.h"
+#include "jobs/loops/loops.h"
 #include "models/stored/stored.h"
 #include "maps/loading/loading.h"
 #include "content/cooking/serving/serving.h"
@@ -750,7 +755,7 @@ bool ship::ship_strings ( const ship_request& asked, game_manifest& game, ship_r
 
 bool ship::ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result ) {
 
-	return ship_scene_assets ( asked, scene, result ) && ship_part_files ( asked, result ) && ship_code_files ( asked, result ) && ship_packs ( asked, result );
+	return ship_scene_assets ( asked, scene, result ) && ship_part_files ( asked, result ) && ship_code_files ( asked, result ) && ship_packs ( asked, result ) && ship_boards ( asked, result );
 
 }
 
@@ -889,6 +894,31 @@ bool ship::ship_part_files ( const ship_request& asked, ship_result& result ) {
 
 }
 
+bool ship::ship_surface ( const content::link_file& one ) {
+
+	stock::text ending = stock::path_extension ( one.path );
+
+	return one.kind == content::asset_kind::MATERIAL || one.kind == content::asset_kind::MODEL || stock::equal_folded ( ending.get ( ), "mtl" ) || stock::equal_folded ( ending.get ( ), "shade" ) || stock::equal_folded ( ending.get ( ), "wires" );
+
+}
+
+void ship::ship_surface_pictures ( const content::asset_links& links, ship_result& result ) {
+
+	for ( const content::link_file& one : links.files ) {
+
+		stock::text relative;
+		bool only = one.kind == content::asset_kind::PICTURE && !one.users.empty ( );
+
+		for ( int32_t i = 0; only && i < one.users.count ( ); i++ )
+			only = ship_surface ( links.files [ one.users [ i ] ] );
+
+		if ( only && stock::path_relative_to ( one.path, links.root, relative ) )
+			result.surface_keys.add ( content::billet_key ( relative ) );
+
+	}
+
+}
+
 bool ship::ship_code_files ( const ship_request& asked, ship_result& result ) {
 
 	content::asset_links links;
@@ -899,6 +929,7 @@ bool ship::ship_code_files ( const ship_request& asked, ship_result& result ) {
 	if ( asked.content.empty ( ) || !content::links_scan ( links, asked.content ) )
 		return true;
 
+	ship_surface_pictures ( links, result );
 	seen.fill ( links.files.count ( ), 0 );
 
 	for ( int32_t i = 0; i < links.files.count ( ); i++ ) {
@@ -1056,6 +1087,70 @@ bool ship::ship_packs ( const ship_request& asked, ship_result& result ) {
 
 		if ( os::file_exists ( source.file ) )
 			result.packed.push ( stock::move ( source ) );
+
+	}
+
+	return true;
+
+}
+
+bool ship::ship_boards ( const ship_request& asked, ship_result& result ) {
+
+	stock::list < graphics::board_picture > pictures;
+	stock::list < stock::text > names;
+	stock::text folder = stock::path_join ( stock::path_join ( asked.content, PACKS_FOLDER ), PACKS_BOARDS );
+	jobs::pool on;
+
+	if ( asked.server || asked.content.empty ( ) || !asked.time.picture_pages )
+		return true;
+
+	for ( const content::billet_source& one : result.packed ) {
+
+		graphics::board_picture made;
+
+		if ( content::kinds_of ( one.path ) != content::asset_kind::PICTURE || graphics::inking_fits ( one.path ) || content::parts_of ( asked.parts, one.path ) >= 0 || result.surface_keys.has ( content::billet_key ( one.path ) ) )
+			continue;
+
+		made.path = one.file;
+		pictures.push ( stock::move ( made ) );
+
+	}
+
+	on.start ( );
+	jobs::parallel_for ( on, pictures.count ( ), 1, [ & ] ( const jobs::piece& some ) {
+
+		for ( int64_t i = some.begin; i < some.end; i++ ) {
+
+			graphics::board_picture& one = pictures [ static_cast < int32_t > ( i ) ];
+			stock::list < uint8_t > bytes;
+
+			if ( content::serving_load ( one.path, bytes ) != os::file_error::NONE )
+				continue;
+
+			one.spot.hash = stock::hash_bytes ( bytes.data ( ), bytes.count ( ) );
+			one.spot.size = bytes.count ( );
+
+			if ( graphics::pictures_load ( one.path, PICTURES_FULL_SIDE, one.spot.width, one.spot.height, one.pixels ) && graphics::pages_fit ( one.spot.width, one.spot.height ) )
+				continue;
+
+			one.spot = graphics::board_spot ( );
+			one.pixels = stock::list < uint8_t > ( );
+
+		}
+
+	} );
+	on.stop ( );
+
+	if ( !graphics::boards_make ( folder, pictures, names ) )
+		return ship_fail ( result, "cannot write the shared pages of small pictures to ", folder );
+
+	for ( const stock::text& name : names ) {
+
+		content::billet_source source;
+
+		source.path = stock::path_join ( stock::text ( PACKS_SHIPPED ), name );
+		source.file = stock::path_join ( folder, name );
+		result.packed.push ( stock::move ( source ) );
 
 	}
 

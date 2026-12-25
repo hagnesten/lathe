@@ -1489,6 +1489,9 @@
     <Filter Include="src\graphics\behind">
       <UniqueIdentifier>{3FFCF635-261F-1F05-DD07-39CA31169A26}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\boards">
+      <UniqueIdentifier>{650576FE-1CBB-8959-FDEC-823F5F8A284B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\canvas">
       <UniqueIdentifier>{FE159A6C-7DA2-06E3-1C56-A574AE51095C}</UniqueIdentifier>
     </Filter>
@@ -8787,6 +8790,9 @@
     <ClCompile Include="src\graphics\behind\behind.cpp">
       <Filter>src\graphics\behind</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\boards\boards.cpp">
+      <Filter>src\graphics\boards</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\canvas\canvas.cpp">
       <Filter>src\graphics\canvas</Filter>
     </ClCompile>
@@ -15685,6 +15691,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\behind\behind.h">
       <Filter>src\graphics\behind</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\boards\boards.h">
+      <Filter>src\graphics\boards</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\canvas\canvas.h">
       <Filter>src\graphics\canvas</Filter>

@@ -40,6 +40,14 @@ namespace tests {
 
 	void pages_are_a_setting ( check& report );
 
+	bool pages_png ( const stock::text& root, const stock::text& name, int32_t width, int32_t height, uint32_t seed );
+
+	bool pages_same_loaded ( const stock::text& one, const stock::text& other );
+
+	void pages_ship_ready_made ( check& report );
+
+	void pages_refuse_a_damaged_list ( check& report );
+
 	void pages_tests ( suite& into );
 
 }

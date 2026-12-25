@@ -1,6 +1,13 @@
 #include "tests/pages_tests/pages_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "content/packs/mounting/mounting.h"
+#include "content/parts/parts.h"
+#include "graphics/boards/boards.h"
 #include "graphics/offscreen/offscreen.h"
+#include "graphics/packs/packs.h"
+#include "graphics/pictures/pictures.h"
+#include "ship/bundle/bundle.h"
+#include "ship/player/player.h"
 #include "graphics/pages/pages.h"
 #include "image/png/png.h"
 #include "os/files/files/files.h"
@@ -248,11 +255,175 @@ void tests::pages_are_a_setting ( check& report ) {
 
 }
 
+bool tests::pages_png ( const stock::text& root, const stock::text& name, int32_t width, int32_t height, uint32_t seed ) {
+
+	stock::random_state luck = stock::random_seeded ( seed );
+	stock::text file = stock::path_join ( root, name );
+	image::picture made;
+	stock::list < uint8_t > png;
+
+	made.create ( width, height, image::layout::RGBA8 );
+
+	for ( int64_t i = 0; i < made.bytes ( ); i++ )
+		made.pixels [ i ] = static_cast < uint8_t > ( stock::random_below ( luck, 256 ) );
+
+	return os::folder_ready ( stock::path_parent ( file ) ) && image::png_write ( made, png ) && os::file_replace ( file, png.data ( ), png.count ( ) ) == os::file_error::NONE;
+
+}
+
+bool tests::pages_same_loaded ( const stock::text& one, const stock::text& other ) {
+
+	stock::list < uint8_t > first;
+	stock::list < uint8_t > second;
+	int32_t width = 0;
+	int32_t height = 0;
+	int32_t wide = 0;
+	int32_t high = 0;
+
+	if ( !graphics::pictures_load ( one, PICTURES_FULL_SIDE, width, height, first ) || !graphics::pictures_load ( other, PICTURES_FULL_SIDE, wide, high, second ) )
+		return false;
+
+	return width == wide && height == high && first.count ( ) == second.count ( ) && stock::bytes_equal ( first.data ( ), second.data ( ), first.count ( ) );
+
+}
+
+void tests::pages_ship_ready_made ( check& report ) {
+
+	stock::text root;
+	stock::text why;
+	ship::ship_request asked;
+	ship::ship_result made;
+	stock::writer scene;
+	int32_t same = 0;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-pages", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::text game = stock::path_join ( root, "game" );
+
+	scene.add ( "lathe scene 1\n" );
+
+	for ( int32_t i = 0; i < PAGES_TEST_PICTURES; i++ ) {
+
+		pages_png ( game, pages_name ( i ), 3 + i * 7 % 30, 2 + i * 11 % 40, 500 + i );
+		scene.add ( "@" ).number ( i + 1 ).add ( " entity\n@" ).number ( i + 1 ).add ( " sprite_2d.picture \"" ).add ( pages_name ( i ) ).add ( "\"\n" );
+
+	}
+
+	pages_png ( game, stock::text ( "wide.png" ), 300, 20, 900 );
+	pages_png ( game, stock::text ( "later/moon.png" ), 20, 20, 901 );
+	scene.add ( "@90 entity\n@90 sprite_2d.picture \"wide.png\"\n@91 entity\n@91 sprite_2d.picture \"later/moon.png\"\n" );
+	asked.name = stock::text ( "Pages" );
+	asked.content = game;
+	asked.out = stock::path_join ( root, "1.0" );
+	content::parts_add ( asked.parts, stock::text ( "later" ), stock::text ( "later" ), why );
+
+	stock::text level = scene.take ( );
+	bool fine = ship::ship_files ( asked, level, made ) && ship::ship_pack ( asked, made ) && ship::player_mount ( asked.out, asked.name, why ) && ship::player_mount ( asked.out, stock::text ( "later" ), why, stock::text ( "later" ) );
+	stock::text packed = stock::path_join ( asked.out, PACKS_SHIPPED );
+
+	report.expect ( fine && graphics::boards_open ( packed ), fine ? "the shipped game has its small pictures on ready pages" : made.problem.empty ( ) ? why.get ( ) : made.problem.get ( ) );
+
+	for ( int32_t i = 0; i < PAGES_TEST_PICTURES; i++ )
+		same += pages_same_loaded ( stock::path_join ( asked.out, pages_name ( i ) ), stock::path_join ( game, pages_name ( i ) ) ) ? 1 : 0;
+
+	report.same ( same, PAGES_TEST_PICTURES, "each comes off its page as its file would be read" );
+	report.same ( static_cast < int32_t > ( graphics::boards_given ( ) ), PAGES_TEST_PICTURES, "and none of their files was opened" );
+	report.expect ( pages_same_loaded ( stock::path_join ( asked.out, "wide.png" ), stock::path_join ( game, "wide.png" ) ) && pages_same_loaded ( stock::path_join ( asked.out, "later/moon.png" ), stock::path_join ( game, "later/moon.png" ) ) && graphics::boards_given ( ) == PAGES_TEST_PICTURES, "a large picture and one of a part are read from their own files" );
+	graphics::boards_close ( packed );
+	report.expect ( pages_same_loaded ( stock::path_join ( asked.out, pages_name ( 5 ) ), stock::path_join ( game, pages_name ( 5 ) ) ), "without the pages the files are read" );
+	content::mounting_drop ( asked.out );
+
+	pages_png ( game, pages_name ( 5 ), 12, 12, 902 );
+	asked.since = asked.out;
+	asked.out = stock::path_join ( root, "1.1" );
+	made = ship::ship_result ( );
+	fine = ship::ship_files ( asked, level, made ) && ship::ship_pack ( asked, made ) && ship::player_mount ( asked.out, asked.name, why );
+	packed = stock::path_join ( asked.out, PACKS_SHIPPED );
+	report.expect ( fine && graphics::boards_open ( packed ) && pages_same_loaded ( stock::path_join ( asked.out, pages_name ( 5 ) ), stock::path_join ( game, pages_name ( 5 ) ) ) && graphics::boards_given ( ) == 1, fine ? "a patch brings the changed picture on its page" : made.problem.empty ( ) ? why.get ( ) : made.problem.get ( ) );
+	graphics::boards_close ( packed );
+	content::mounting_drop ( asked.out );
+
+	asked.since = stock::text ( );
+	asked.out = stock::path_join ( root, "plain" );
+	asked.time.picture_pages = false;
+	made = ship::ship_result ( );
+	fine = ship::ship_files ( asked, level, made ) && ship::ship_pack ( asked, made ) && ship::player_mount ( asked.out, asked.name, why );
+	report.expect ( fine && !graphics::boards_open ( stock::path_join ( asked.out, PACKS_SHIPPED ) ), "a project with the pages off ships none" );
+	content::mounting_drop ( asked.out );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::pages_refuse_a_damaged_list ( check& report ) {
+
+	stock::text root;
+	stock::list < graphics::board_picture > pictures;
+	stock::list < stock::text > names;
+	stock::list < graphics::board_spot > spots;
+	stock::list < uint8_t > bytes;
+	stock::random_state luck = stock::random_seeded ( 346 );
+	int32_t outside = 0;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-pages", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	for ( int32_t i = 0; i < 12; i++ ) {
+
+		graphics::board_picture& one = pictures.push ( graphics::board_picture ( ) );
+
+		one.path = pages_name ( i );
+		one.spot.hash = stock::random_below ( luck, 1000000 );
+		one.spot.size = 100 + i;
+		one.spot.width = 8 + i;
+		one.spot.height = 9;
+		one.pixels.resize ( one.spot.width * one.spot.height * 4 );
+		stock::bytes_fill ( one.pixels.data ( ), static_cast < uint8_t > ( i ), one.pixels.count ( ) );
+
+	}
+
+	bool fine = graphics::boards_make ( root, pictures, names ) && os::file_load ( stock::path_join ( root, BOARDS_LIST ), bytes ) == os::file_error::NONE;
+
+	report.expect ( fine && names.count ( ) == 2 && graphics::boards_read ( bytes, spots ) && spots.count ( ) == 12, "twelve pictures share one page and are listed" );
+
+	for ( int32_t size = 0; fine && size < bytes.count ( ); size++ ) {
+
+		stock::list < uint8_t > cut;
+
+		cut.add ( bytes.data ( ), size );
+		outside += graphics::boards_read ( cut, spots ) ? 1 : 0;
+
+	}
+
+	report.same ( outside, 0, "a list cut short anywhere is refused" );
+	outside = 0;
+
+	for ( int32_t i = 0; fine && i < 4000; i++ ) {
+
+		stock::list < uint8_t > hurt = bytes;
+
+		hurt [ static_cast < int32_t > ( stock::random_below ( luck, static_cast < uint32_t > ( hurt.count ( ) ) ) ) ] = static_cast < uint8_t > ( stock::random_below ( luck, 256 ) );
+
+		if ( !graphics::boards_read ( hurt, spots ) )
+			continue;
+
+		for ( const graphics::board_spot& one : spots )
+			outside += one.x + one.width > PAGES_SIDE || one.y + one.height > PAGES_SIDE || one.board >= BOARDS_MOST ? 1 : 0;
+
+	}
+
+	report.same ( outside, 0, "and no damaged list points outside a page" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::pages_tests ( suite& into ) {
 
 	into.add ( "pages_never_overlap", pages_never_overlap );
 	into.add ( "pages_draw_many_pictures_in_one_call", pages_draw_many_pictures_in_one_call );
 	into.add ( "pages_follow_changed_files", pages_follow_changed_files );
 	into.add ( "pages_are_a_setting", pages_are_a_setting );
+	into.add ( "pages_ship_ready_made", pages_ship_ready_made );
+	into.add ( "pages_refuse_a_damaged_list", pages_refuse_a_damaged_list );
 
 }

@@ -462,6 +462,7 @@ SOURCES = \
 	src/graphics/batches/batches.cpp \
 	src/graphics/beams/beams.cpp \
 	src/graphics/behind/behind.cpp \
+	src/graphics/boards/boards.cpp \
 	src/graphics/canvas/canvas.cpp \
 	src/graphics/clouds/clouds.cpp \
 	src/graphics/coarse/coarse.cpp \
@@ -2791,6 +2792,7 @@ HEADERS = \
 	src/graphics/batches/batches.h \
 	src/graphics/beams/beams.h \
 	src/graphics/behind/behind.h \
+	src/graphics/boards/boards.h \
 	src/graphics/canvas/canvas.h \
 	src/graphics/clouds/clouds.h \
 	src/graphics/coarse/coarse.h \

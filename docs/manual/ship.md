@@ -50,6 +50,12 @@ A billet is one file that holds many. Loaders ask it by the path the file has in
 - The same files give the same bytes, in whatever order they were found.
 - Upper and lower case letters in a path are the same.
 
+### Small pictures
+
+Pictures up to 256 pixels wide and high are also stored already decoded, side by side on pages of 1285 by 1285, in the `packed` folder of the pack. The game takes them from there and does not open their files. A page is found by the hash of the picture's file, so a picture that a patch or extra content replaces is never shown from an old page.
+
+The files themselves stay in the pack. Pictures that only materials and models use are left off, since those have [packed copies](materials.md#packed-pictures) of their own. Drawings (`.svg`), pictures named with a part such as `hero.png#frames=hero.json`, and the pictures of [parts](#parts) are read from their own files. A project with `picture_pages` off ships no pages, and neither does a server.
+
 ### Patches
 
 `--since` names the folder of an earlier ship (in the editor, the Patch for field or `game_ship since=folder`). The new folder gets that ship's packs and one more, `<name>.1.billet`, `<name>.2.billet` and so on, holding the blocks the earlier packs lack and the names of files that are gone. Players who have the earlier version need only the new pack, the module, the scene and the program. A patch opens only on the version it was made for. A ship without `--since` starts over with one pack and removes older patches from its folder.

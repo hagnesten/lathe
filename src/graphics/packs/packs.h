@@ -14,6 +14,7 @@
 
 #define PACKS_FOLDER ".lathe/packed"
 #define PACKS_SHIPPED "packed"
+#define PACKS_BOARDS "small"
 #define PACKS_ENDING ".packed"
 #define PACKS_MARK 0x4b41504cu
 #define PACKS_VERSION 2

@@ -1,4 +1,6 @@
 #include "ship/player/player.h"
+#include "graphics/boards/boards.h"
+#include "graphics/packs/packs.h"
 #include "world/tags/tags.h"
 #include "ship/fetching/fetching.h"
 #include "ship/meter/meter.h"
@@ -58,6 +60,8 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 	if ( !player_mount ( state.folder, stock::path_stem ( path ), why ) || !player_extra ( state.folder, why ) )
 		return false;
+
+	graphics::boards_open ( stock::path_join ( state.folder, PACKS_SHIPPED ) );
 
 	if ( !code::load_in_place ( stock::path_join ( state.folder, state.game.module ), state.module, why ) )
 		return false;
@@ -451,8 +455,12 @@ void ship::player_close ( player_state& state ) {
 	state.authored = nullptr;
 	code::load_release ( state.module );
 
-	if ( !state.folder.empty ( ) )
+	if ( !state.folder.empty ( ) ) {
+
+		graphics::boards_close ( stock::path_join ( state.folder, PACKS_SHIPPED ) );
 		content::mounting_drop ( state.folder );
+
+	}
 
 	state.folder = stock::text ( );
 	state.parts_looked = 0;
