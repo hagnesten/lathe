@@ -1,6 +1,7 @@
 #include "workshop/views/start/start.h"
 #include "workshop/kits/kits.h"
 #include "workshop/project/project.h"
+#include "workshop/stowing/stowing.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
@@ -322,6 +323,44 @@ void workshop::views_start_side ( shell& made ) {
 
 }
 
+void workshop::views_start_own ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	bool many = made.hub_starters.count ( ) > START_OWN_SHOWN;
+
+	if ( made.hub_starters.empty ( ) )
+		return;
+
+	gui::label ( ui, "Your starters", gui::tone::TEXT_DIM );
+
+	if ( many ) {
+
+		int32_t list = gui::scroller ( ui, "own starters" );
+
+		gui::size ( ui, list, 0.0f, START_OWN_HEIGHT );
+
+	}
+
+	for ( int32_t i = 0; i < made.hub_starters.count ( ); i++ ) {
+
+		stock::text key = stock::writer ( ).add ( "own " ).add ( made.hub_starters [ i ].name ).take ( );
+		starter_kit kit;
+
+		kit.key = key.get ( );
+		kit.title = made.hub_starters [ i ].name.get ( );
+		kit.about = "Saved from a project of yours";
+		kit.mark = gui::glyph::FOLDER;
+
+		if ( views_start_kit ( made, kit, made.hub_kit == KITS_COUNT + i ) )
+			made.hub_kit = KITS_COUNT + i;
+
+	}
+
+	if ( many )
+		gui::end ( ui );
+
+}
+
 void workshop::views_start_new ( shell& made ) {
 
 	gui::context& ui = made.ui;
@@ -336,6 +375,7 @@ void workshop::views_start_new ( shell& made ) {
 		if ( views_start_kit ( made, kits_at ( i ), i == made.hub_kit ) )
 			made.hub_kit = i;
 
+	views_start_own ( made );
 	field = ui.nodes.count ( );
 
 	gui::field_end named = gui::text_field ( ui, "project name", made.hub_name.get ( ), typed );
@@ -353,9 +393,11 @@ void workshop::views_start_new ( shell& made ) {
 		stock::text made_path;
 		stock::text why;
 
+		int32_t own = made.hub_kit - KITS_COUNT;
+
 		if ( made.hub_name.empty ( ) )
 			shell_say ( made, "give the new project a name first" );
-		else if ( starter_make ( made.hub_folder, made.hub_name, made_path, why, &kits_at ( made.hub_kit ) ) )
+		else if ( own >= 0 && own < made.hub_starters.count ( ) ? stowing_make ( made.hub_starters [ own ], made.hub_folder, made.hub_name, made_path, why ) : starter_make ( made.hub_folder, made.hub_name, made_path, why, &kits_at ( made.hub_kit ) ) )
 			made.hub_choice = made_path;
 		else
 			shell_say ( made, why.get ( ) );

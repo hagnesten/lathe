@@ -985,6 +985,11 @@ void program::editing_start_page ( workshop::shell& made ) {
 
 	}
 
+	workshop::stowing_list ( stock::path_join ( made.hub_folder, STOWING_FOLDER ), made.hub_starters );
+
+	if ( made.hub_kit >= KITS_COUNT + made.hub_starters.count ( ) )
+		made.hub_kit = 0;
+
 	made.status = stock::text ( made.at && made.at->game ? "Pick another project, or go back to the open one" : "Pick a project, or make a new one" );
 
 }

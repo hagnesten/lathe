@@ -6226,6 +6226,9 @@
     <Filter Include="src\tests\storing_tests">
       <UniqueIdentifier>{DC182870-F106-89B6-8C07-B9C4AE4164C3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\stowing_tests">
+      <UniqueIdentifier>{C2F9E629-FF9E-8E1B-7A23-6DCCFE91B5A5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\streaks_tests">
       <UniqueIdentifier>{D34224DA-38C9-FC06-8C87-FA2144A6027A}</UniqueIdentifier>
     </Filter>
@@ -7011,6 +7014,9 @@
     </Filter>
     <Filter Include="src\workshop\stepping">
       <UniqueIdentifier>{5B61083B-C27E-4E68-3455-C9878151791A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\stowing">
+      <UniqueIdentifier>{FE10F401-FFD4-963B-2E3F-394500D3CB23}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\strolling">
       <UniqueIdentifier>{73B4B13C-5569-457D-445D-E38EF15F256D}</UniqueIdentifier>
@@ -13125,6 +13131,9 @@
     <ClCompile Include="src\tests\storing_tests\storing_tests.cpp">
       <Filter>src\tests\storing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\stowing_tests\stowing_tests.cpp">
+      <Filter>src\tests\stowing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\streaks_tests\streaks_tests.cpp">
       <Filter>src\tests\streaks_tests</Filter>
     </ClCompile>
@@ -13889,6 +13898,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\stepping\stepping.cpp">
       <Filter>src\workshop\stepping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\stowing\stowing.cpp">
+      <Filter>src\workshop\stowing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\strolling\strolling.cpp">
       <Filter>src\workshop\strolling</Filter>
@@ -20198,6 +20210,9 @@
     <ClInclude Include="src\tests\storing_tests\storing_tests.h">
       <Filter>src\tests\storing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\stowing_tests\stowing_tests.h">
+      <Filter>src\tests\stowing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\streaks_tests\streaks_tests.h">
       <Filter>src\tests\streaks_tests</Filter>
     </ClInclude>
@@ -20968,6 +20983,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\stepping\stepping.h">
       <Filter>src\workshop\stepping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\stowing\stowing.h">
+      <Filter>src\workshop\stowing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\strolling\strolling.h">
       <Filter>src\workshop\strolling</Filter>

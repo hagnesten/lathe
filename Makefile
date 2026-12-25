@@ -1917,6 +1917,7 @@ SOURCES = \
 	src/tests/store_tests/store_tests.cpp \
 	src/tests/stored_tests/stored_tests.cpp \
 	src/tests/storing_tests/storing_tests.cpp \
+	src/tests/stowing_tests/stowing_tests.cpp \
 	src/tests/streaks_tests/streaks_tests.cpp \
 	src/tests/stream_tests/stream_tests.cpp \
 	src/tests/streams_tests/streams_tests.cpp \
@@ -2172,6 +2173,7 @@ SOURCES = \
 	src/workshop/starter/starter.cpp \
 	src/workshop/stenciling/stenciling.cpp \
 	src/workshop/stepping/stepping.cpp \
+	src/workshop/stowing/stowing.cpp \
 	src/workshop/strolling/strolling.cpp \
 	src/workshop/suggesting/suggesting.cpp \
 	src/workshop/surfacing/surfacing.cpp \
@@ -4290,6 +4292,7 @@ HEADERS = \
 	src/tests/store_tests/store_tests.h \
 	src/tests/stored_tests/stored_tests.h \
 	src/tests/storing_tests/storing_tests.h \
+	src/tests/stowing_tests/stowing_tests.h \
 	src/tests/streaks_tests/streaks_tests.h \
 	src/tests/stream_tests/stream_tests.h \
 	src/tests/streams_tests/streams_tests.h \
@@ -4547,6 +4550,7 @@ HEADERS = \
 	src/workshop/starter/starter.h \
 	src/workshop/stenciling/stenciling.h \
 	src/workshop/stepping/stepping.h \
+	src/workshop/stowing/stowing.h \
 	src/workshop/strolling/strolling.h \
 	src/workshop/suggesting/suggesting.h \
 	src/workshop/surfacing/surfacing.h \

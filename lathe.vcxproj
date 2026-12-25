@@ -1884,6 +1884,7 @@
     <ClCompile Include="src\tests\store_tests\store_tests.cpp" />
     <ClCompile Include="src\tests\stored_tests\stored_tests.cpp" />
     <ClCompile Include="src\tests\storing_tests\storing_tests.cpp" />
+    <ClCompile Include="src\tests\stowing_tests\stowing_tests.cpp" />
     <ClCompile Include="src\tests\streaks_tests\streaks_tests.cpp" />
     <ClCompile Include="src\tests\stream_tests\stream_tests.cpp" />
     <ClCompile Include="src\tests\streams_tests\streams_tests.cpp" />
@@ -2139,6 +2140,7 @@
     <ClCompile Include="src\workshop\starter\starter.cpp" />
     <ClCompile Include="src\workshop\stenciling\stenciling.cpp" />
     <ClCompile Include="src\workshop\stepping\stepping.cpp" />
+    <ClCompile Include="src\workshop\stowing\stowing.cpp" />
     <ClCompile Include="src\workshop\strolling\strolling.cpp" />
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp" />
     <ClCompile Include="src\workshop\surfacing\surfacing.cpp" />
@@ -4243,6 +4245,7 @@
     <ClInclude Include="src\tests\store_tests\store_tests.h" />
     <ClInclude Include="src\tests\stored_tests\stored_tests.h" />
     <ClInclude Include="src\tests\storing_tests\storing_tests.h" />
+    <ClInclude Include="src\tests\stowing_tests\stowing_tests.h" />
     <ClInclude Include="src\tests\streaks_tests\streaks_tests.h" />
     <ClInclude Include="src\tests\stream_tests\stream_tests.h" />
     <ClInclude Include="src\tests\streams_tests\streams_tests.h" />
@@ -4500,6 +4503,7 @@
     <ClInclude Include="src\workshop\starter\starter.h" />
     <ClInclude Include="src\workshop\stenciling\stenciling.h" />
     <ClInclude Include="src\workshop\stepping\stepping.h" />
+    <ClInclude Include="src\workshop\stowing\stowing.h" />
     <ClInclude Include="src\workshop\strolling\strolling.h" />
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />
     <ClInclude Include="src\workshop\surfacing\surfacing.h" />

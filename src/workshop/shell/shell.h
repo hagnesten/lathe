@@ -28,6 +28,7 @@
 #include "code/reflect/problems/problems.h"
 #include "code/build/checking/checking.h"
 #include "workshop/hub/hub.h"
+#include "workshop/stowing/stowing.h"
 #include "workshop/docking/docking.h"
 #include "workshop/shipping/shipping.h"
 #include "workshop/weighing/weighing.h"
@@ -771,6 +772,7 @@ namespace workshop {
 		stock::text hub_recent;
 		int64_t hub_offset = 0;
 		int32_t hub_kit = 0;
+		stock::list < stowed_starter > hub_starters;
 		bool project_asked = false;
 		bool start_wanted = false;
 		stock::text player_wanted;

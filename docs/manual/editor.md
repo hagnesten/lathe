@@ -803,6 +803,12 @@ WASD, the arrow keys and the left stick move. Space or the pad's south button ju
 
 `lathe new games Kite first_person` makes one without the editor. With no starter named it makes the top-down one.
 
+#### Your own starters
+
+**File > Save project as starter** (`starter_save name="Side view"`) copies the open project to `Starters` in the folder new projects go to. The start page then lists it under Your starters, and a project made from it gets its own name and keeps the rest: scenes, files, controls, code and settings.
+
+The copy is made from the files on disk, so save the scene first. Folders named `build`, `.git`, `.svn`, `.vs` and `.vscode` are left out. A starter is never written over: to replace one, delete its folder first.
+
 #### A player for a project you already have
 
 **Entity > Player** (`player_add kind=first_person`) adds the player of a starter to the open scene: `first_person`, `third_person`, `platformer` or `top_down`. It brings
