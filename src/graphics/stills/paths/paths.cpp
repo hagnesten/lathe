@@ -460,7 +460,7 @@ stock::vector3 graphics::paths_follow ( const path_rows& of, stock::vector3 from
 
 		if ( !paths_meet ( scene, of.strengths, from, way, random, place ) ) {
 
-			if ( bounce > 0 )
+			if ( bounce > 0 || of.matte )
 				return sum + share * paths_sky ( scene.light, way, !step.mirrored );
 
 			return scene.light.sky ? paths_sky ( scene.light, way, false ) + paths_sun_disc ( scene.light, way ) : scene.clear;
@@ -533,6 +533,13 @@ void graphics::path_rows::operator ( ) ( const jobs::piece& part ) const {
 
 }
 
+void graphics::paths_strengths ( stock::vector2* out ) {
+
+	for ( int32_t i = 0; i < PATHS_ACROSS * PATHS_ACROSS; i++ )
+		out [ i ] = reflections_strength ( static_cast < float > ( i % PATHS_ACROSS ) / ( PATHS_ACROSS - 1 ), static_cast < float > ( i / PATHS_ACROSS ) / ( PATHS_ACROSS - 1 ) );
+
+}
+
 bool graphics::paths_draw ( const still_scene& scene, const path_settings& how, jobs::pool& on, image::picture& out ) {
 
 	stock::vector2 strengths [ PATHS_ACROSS * PATHS_ACROSS ];
@@ -543,9 +550,7 @@ bool graphics::paths_draw ( const still_scene& scene, const path_settings& how, 
 
 	out.srgb = false;
 
-	for ( int32_t i = 0; i < PATHS_ACROSS * PATHS_ACROSS; i++ )
-		strengths [ i ] = reflections_strength ( static_cast < float > ( i % PATHS_ACROSS ) / ( PATHS_ACROSS - 1 ), static_cast < float > ( i / PATHS_ACROSS ) / ( PATHS_ACROSS - 1 ) );
-
+	paths_strengths ( strengths );
 	rows.scene = &scene;
 	rows.how = &how;
 	rows.strengths = strengths;

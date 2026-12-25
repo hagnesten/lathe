@@ -1633,6 +1633,12 @@
     <Filter Include="src\graphics\air\scattering">
       <UniqueIdentifier>{54B8ECB8-70D4-81C3-D211-7F2CBFD756B8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\baked">
+      <UniqueIdentifier>{E93ED7B2-5F1E-552C-EB9A-F7B3E863B7DC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\baked\baking">
+      <UniqueIdentifier>{8AF1DA4C-CA9B-B24E-4436-079E119D9014}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\batches">
       <UniqueIdentifier>{A813B45A-E37B-7449-3171-42363109B84B}</UniqueIdentifier>
     </Filter>
@@ -7743,6 +7749,9 @@
     <ClCompile Include="src\graphics\air\scattering\scattering.cpp">
       <Filter>src\graphics\air\scattering</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\baked\baking\baking.cpp">
+      <Filter>src\graphics\baked\baking</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\batches\batches.cpp">
       <Filter>src\graphics\batches</Filter>
     </ClCompile>
@@ -13450,6 +13459,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\air\scattering\scattering.h">
       <Filter>src\graphics\air\scattering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\baked\baking\baking.h">
+      <Filter>src\graphics\baked\baking</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\batches\batches.h">
       <Filter>src\graphics\batches</Filter>

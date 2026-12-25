@@ -63,6 +63,7 @@ namespace graphics {
 		const path_settings* how = nullptr;
 		const stock::vector2* strengths = nullptr;
 		image::picture* into = nullptr;
+		bool matte = false;
 
 		void operator ( ) ( const jobs::piece& part ) const;
 
@@ -124,6 +125,8 @@ namespace graphics {
 	bool paths_meet ( const still_scene& scene, const stock::vector2* strengths, stock::vector3 from, stock::vector3 way, stock::random_state& random, path_place& out );
 
 	stock::vector3 paths_follow ( const path_rows& of, stock::vector3 from, stock::vector3 way, stock::random_state& random );
+
+	void paths_strengths ( stock::vector2* out );
 
 	bool paths_draw ( const still_scene& scene, const path_settings& how, jobs::pool& on, image::picture& out );
 

@@ -541,6 +541,7 @@ SOURCES = \
 	src/gpu/vulkan/timing/timing.cpp \
 	src/graphics/air/painting/painting.cpp \
 	src/graphics/air/scattering/scattering.cpp \
+	src/graphics/baked/baking/baking.cpp \
 	src/graphics/batches/batches.cpp \
 	src/graphics/beams/beams.cpp \
 	src/graphics/behind/behind.cpp \
@@ -2472,6 +2473,7 @@ HEADERS = \
 	src/gpu/vulkan_api/vulkan_api.h \
 	src/graphics/air/painting/painting.h \
 	src/graphics/air/scattering/scattering.h \
+	src/graphics/baked/baking/baking.h \
 	src/graphics/batches/batches.h \
 	src/graphics/beams/beams.h \
 	src/graphics/behind/behind.h \
