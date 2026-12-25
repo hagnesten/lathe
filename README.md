@@ -1,4 +1,4 @@
-# Lathe
+<p align="center"><img src="docs/media/banner.png" width="100%" alt="Lathe"></p>
 
 Lathe is a game engine and editor for 2D and 3D games, written from scratch in C++ for Windows and Linux.
 
