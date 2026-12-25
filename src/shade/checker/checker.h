@@ -11,6 +11,8 @@
 #define CHECKER_PARAMETERS_MOST 16
 #define CHECKER_DEPTH_MOST 128
 
+#define CHECKER_OWN_TAG "own"
+
 namespace shade {
 
 	enum class variable_kind : int32_t {
@@ -20,6 +22,7 @@ namespace shade {
 		RESOURCE,
 		CONSTANT,
 		OPTION,
+		OWN,
 		INPUT,
 		OUTPUT
 
@@ -125,6 +128,8 @@ namespace shade {
 	void declare_record ( checker& state, node* top );
 
 	void declare_fields ( checker& state, node* top, type& into );
+
+	void declare_own ( checker& state, node* top );
 
 	void declare_resource ( checker& state, node* top );
 

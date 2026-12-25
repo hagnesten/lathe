@@ -330,7 +330,7 @@ shade::emit_place* shade::emit_place_of ( emitter& out, variable* of ) {
 		if ( each.of == of )
 			return &each;
 
-	if ( of->kind == variable_kind::RESOURCE || of->kind == variable_kind::CONSTANT )
+	if ( of->kind == variable_kind::RESOURCE || of->kind == variable_kind::CONSTANT || of->kind == variable_kind::OWN )
 		return emit_global ( out, of );
 
 	return nullptr;
@@ -360,6 +360,16 @@ shade::emit_place* shade::emit_global ( emitter& out, variable* of ) {
 			out.globals.op ( SPIRV_OP_VARIABLE, emit_pointer_of ( out, storage, pointee ), made.pointer, storage, initial );
 		else
 			out.globals.op ( SPIRV_OP_VARIABLE, emit_pointer_of ( out, storage, pointee ), made.pointer, storage );
+
+	} else if ( of->kind == variable_kind::OWN ) {
+
+		uint32_t nothing = emit_id ( out );
+
+		pointee = emit_type_of ( out, holds, EMIT_PLAIN );
+		storage = SPIRV_STORAGE_PRIVATE;
+		out.globals.op ( SPIRV_OP_CONSTANT_NULL, pointee, nothing );
+		made.pointer = emit_id ( out );
+		out.globals.op ( SPIRV_OP_VARIABLE, emit_pointer_of ( out, storage, pointee ), made.pointer, storage, nothing );
 
 	} else {
 

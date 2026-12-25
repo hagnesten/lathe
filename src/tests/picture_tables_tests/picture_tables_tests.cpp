@@ -11,13 +11,19 @@ constinit const char* const tests::picture_tables_source =
 	"[pass] texture2d pictures [ 1024 ];\n"
 	"[pass] sampler soft;\n"
 	"[pass] image2d < r32f > found;\n"
+	"[own] uint which;\n"
+	"[own] float4 untouched;\n"
+	"\n"
+	"float wide ( ) {\n"
+	"\treturn float ( size ( pictures [ which ] ).x ) + untouched.x + untouched.w;\n"
+	"}\n"
 	"\n"
 	"compute ( 8, 8, 1 ) void run ( uint3 thread : thread_id ) {\n"
 	"\tuint column = thread.x % 3u;\n"
-	"\tuint which = column == 0u ? 0u : column == 1u ? 7u : 1023u;\n"
+	"\twhich = column == 0u ? 0u : column == 1u ? 7u : 1023u;\n"
 	"\tfloat2 at = ( float2 ( thread.xy ) + 0.5 ) / 32.0;\n"
 	"\tfloat value = sample_level ( pictures [ which ], soft, at, 0.0 ).r + load ( pictures [ which ], int2 ( 0 ), 0 ).r;\n"
-	"\tstore ( found, int2 ( thread.xy ), float4 ( value + float ( size ( pictures [ which ] ).x ), 0, 0, 0 ) );\n"
+	"\tstore ( found, int2 ( thread.xy ), float4 ( value + wide ( ), 0, 0, 0 ) );\n"
 	"}\n";
 
 bool tests::picture_tables_run ( check& report, gpu::device on, float* first, float* second ) {

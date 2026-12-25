@@ -250,6 +250,8 @@ surface paint ( surface made, surface_place at ) {
 
 A material sets what the code reads by name: `set height 1.5`, `set moss_color 0.2 0.4 0.1` or `set speckle_data "pictures/specks.png"`. What it leaves out is 0, or a white picture. One uniform of `float` to `float4` values and eight pictures fit in a material. A `float3` or `float4` whose name ends in `color` is a color and gets a swatch in the editor; a picture whose name ends in `_data` holds plain numbers instead of colors. `import "shaders/noise.shade";` brings in another file, by its path in the game's folder, and materials made from one another inherit the code and its values.
 
+`[own] float grown;` outside the functions is a variable that every function of the file can read and write. Each pixel has its own, which starts at 0, so work done in one function can be used in another without passing it along. It can be a number, a vector, a matrix, a struct or an array of them.
+
 Saving the file changes the scene a moment later: the code is read and compiled on another thread, and until it is ready the scene keeps the code it had, or shows the material's own fields and pictures when it had none. When the code has a mistake, the Material view shows its file, line and reason, and the scene keeps the last code that worked. A shadow follows the material's own picture and `cutout`, not what the code makes of the opacity.
 
 ## Its own answer to light

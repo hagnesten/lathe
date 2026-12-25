@@ -219,7 +219,7 @@ bool shade::is_lvalue ( const node* of ) {
 			if ( !of->refers || of->refers->constant )
 				return false;
 
-			return of->refers->kind == variable_kind::LOCAL || of->refers->kind == variable_kind::PARAMETER || of->refers->kind == variable_kind::OUTPUT;
+			return of->refers->kind == variable_kind::LOCAL || of->refers->kind == variable_kind::PARAMETER || of->refers->kind == variable_kind::OUTPUT || of->refers->kind == variable_kind::OWN;
 
 		case node_kind::MEMBER:
 

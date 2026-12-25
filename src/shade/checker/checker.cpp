@@ -521,12 +521,43 @@ void shade::declare_fields ( checker& state, node* top, type& into ) {
 
 }
 
+void shade::declare_own ( checker& state, node* top ) {
+
+	const type* of = type_from ( state, top->first, top->second );
+
+	if ( of->kind == type_kind::BROKEN )
+		return;
+
+	if ( type_is_opaque ( of ) ) {
+
+		fail ( *state.report, top->where, "% cannot be a variable of its own for each vertex or pixel", of );
+
+		return;
+
+	}
+
+	variable* made = variable_new ( state, top->name, of, variable_kind::OWN, top->where );
+
+	made->declared = top;
+	declare_global ( state, made );
+
+}
+
 void shade::declare_resource ( checker& state, node* top ) {
 
+	if ( slice_is ( top->label, CHECKER_OWN_TAG ) ) {
+
+		declare_own ( state, top );
+
+		return;
+
+	}
+
 	const type* of = type_from ( state, top->first, nullptr );
+
 	if ( of->kind != type_kind::BROKEN && !type_is_opaque ( of ) ) {
 
-		fail ( *state.report, top->where, "a variable outside functions must be a resource; use const for a constant" );
+		fail ( *state.report, top->where, "a variable outside functions must be a resource; use const for a constant, or [own] for one that each vertex or pixel writes" );
 
 		return;
 

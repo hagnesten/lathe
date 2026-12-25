@@ -55,7 +55,8 @@ void tests::shade_checker_accepts_well_formed_shaders ( check& report ) {
 		"float f ( float x ) { return x > 0 ? x : -x; }",
 		"float f ( float2x2 m ) { float3x3 big = float3x3 ( float4x4 ( 1 , 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 ) ); return determinant ( m ) + big [ 0 ].x; }",
 		"compute ( 8, 8, 1 ) void fill ( uint3 id : thread_id ) { }",
-		"rw_buffer < float4 > items;\ncompute ( 64, 1, 1 ) void grow ( uint3 id : thread_id ) { items [ id.x ] = items [ id.x ] * 2; }"
+		"rw_buffer < float4 > items;\ncompute ( 64, 1, 1 ) void grow ( uint3 id : thread_id ) { items [ id.x ] = items [ id.x ] * 2; }",
+		"struct look { float4 color; float rough; }\n[own] look worn;\n[own] float weights [ 3 ];\nfloat f ( ) { return worn.rough * worn.color.x + weights [ 1 ]; }\nfloat g ( ) { worn.rough = 0.5; worn.color.xy = float2 ( 1, 2 ); weights [ 1 ] = 4; return f ( ); }"
 	};
 	int32_t wrong = 0;
 	stock::writer which;
@@ -120,6 +121,8 @@ void tests::shade_checker_reports_each_rule_with_its_message ( check& report ) {
 		{ "option float SPEED = 1;", "an option is a bool or an int" },
 		{ "[sometimes] texture2d t;", "unknown frequency sometimes" },
 		{ "float x;", "must be a resource" },
+		{ "[own] texture2d t;", "cannot be a variable of its own" },
+		{ "[own] float x;\nfloat x ( ) { return 0; }\n[own] int x;", "already declared" },
 		{ "float f ( ) { float a = 1; float a = 2; return a; }", "already declared" },
 		{ "float f ( float a ) { float a = 2; return a; }", "a is already declared here" },
 		{ "pixel float4 p ( uint i : vertex_index ) { return float4 ( 0 ); }", "vertex_index is not a pixel input" },
