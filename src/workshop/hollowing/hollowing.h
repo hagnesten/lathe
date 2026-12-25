@@ -38,6 +38,12 @@ namespace workshop {
 
 	int32_t hollowing_nearest ( const sim::matter_kit& kit, const models::model_part& part );
 
+	void hollowing_color ( const float* linear, stock::writer& out );
+
+	int32_t hollowing_kinds_of ( const models::model& shape, stock::writer& out );
+
+	bool hollowing_kinds_make ( const stock::text& root, const char* path, const models::model& shape, bool& wrote, action_result& out );
+
 	bool hollowing_shape ( const models::model& shape, const sim::matter_kit& kit, int32_t kind, float cell, float scale, hollow_shape& out, action_result& told );
 
 	bool hollowing_model ( action_context& at, const action_values& given, action_result& out );

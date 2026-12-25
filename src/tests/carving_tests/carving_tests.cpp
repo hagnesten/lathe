@@ -2,7 +2,11 @@
 #include "tests/breaking_tests/breaking_tests.h"
 #include "tests/build_tests/build_tests.h"
 #include "tests/content_tests/content_tests.h"
+#include "animation/skeletal/shelf/shelf.h"
+#include "image/transfer/transfer.h"
+#include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "workshop/hollowing/hollowing.h"
 #include "workshop/project/project.h"
 #include "stock/strings/paths/paths.h"
 #include "tests/journal_tests/journal_tests.h"
@@ -540,6 +544,7 @@ void tests::carving_is_made_from_a_model ( check& report ) {
 	workshop::actions_builtin ( registry );
 	at.doc = &bench.doc;
 	at.game = &opened;
+	animation::shelf_root ( stock::path_join ( root, "Bench" ) );
 
 	int32_t steps = bench.doc.at;
 	workshop::action_result made = workshop::actions_command ( registry, at, "voxels_model path=\"art/crate.obj\" cell=0.1 moving=true" );
@@ -559,12 +564,37 @@ void tests::carving_is_made_from_a_model ( check& report ) {
 	made = workshop::actions_command ( registry, at, "voxels_model path=\"art/crate.obj\" cell=0.1 scale=2 kind=steel" );
 	report.expect ( made.fine && carving_cells ( bench.game, world::scenes_find ( bench.game, workshop::actions_id ( made.value.get ( ) ) ) ) == 16000, "twice as large it has eight times the cells" );
 
+	stock::text line = stock::writer ( ).add ( "voxels_model path=\"art/crate.obj\" cell=0.2 id=" ).add ( made.value ).take ( );
+	workshop::action_result again = workshop::actions_command ( registry, at, line.get ( ) );
+
+	report.expect ( again.fine && again.value == made.value && carving_cells ( bench.game, world::scenes_find ( bench.game, workshop::actions_id ( made.value.get ( ) ) ) ) == 250, "a volume is made again from the model with larger cells" );
+	made = workshop::actions_command ( registry, at, "voxels_model path=\"art/crate.obj\" cell=0.1 kinds=\"art/crate.cells\"" );
+
+	stock::list < uint8_t > written;
+	sim::matter_kit kit;
+
+	report.expect ( made.fine && os::file_load ( stock::path_join ( art, "crate.cells" ), written ) == os::file_error::NONE && sim::matter_parse ( reinterpret_cast < const char* > ( written.data ( ) ), written.count ( ), kit, why ), made.message.get ( ) );
+
+	if ( report.expect ( kit.kinds.count ( ) == 2 && kit.kinds [ 1 ].name == "plank", "a kinds file that is not there is made from the model's materials" ) ) {
+
+		models::model_part part;
+
+		for ( int32_t i = 0; i < 3; i++ )
+			part.color [ i ] = static_cast < float > ( image::srgb_to_linear ( ( kit.kinds [ 1 ].color >> ( 16 - i * 8 ) & 255u ) / 255.0 ) );
+
+		report.same ( workshop::hollowing_nearest ( kit, part ), 1, "with its color" );
+		report.close ( part.color [ 0 ], 0.35, 0.01, "as red as in the file" );
+
+	}
+
 	const char* wrong [ 5 ] = { "path=\"art/open.obj\"", "path=\"art/none.obj\"", "path=\"art/hero.png\"", "path=\"art/crate.obj\" kind=cheese", "path=\"art/crate.obj\" cell=0.005 scale=100" };
 
 	for ( const char* one : wrong )
 		report.expect ( !workshop::actions_command ( registry, at, stock::writer ( ).add ( "voxels_model " ).add ( one ).get ( ) ).fine, one );
 
 	os::folder_remove_tree ( root );
+	animation::shelf_root ( stock::text ( ) );
+	animation::shelf_close ( );
 	play::carving_close ( );
 
 }

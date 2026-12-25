@@ -55,8 +55,9 @@ void workshop::hollowing_register ( action_registry& registry ) {
 				{ .name = "cell", .kind = argument_kind::NUMBER, .tip = "The width of a cell, in meters", .fallback = "0.1", .least = 0.005, .most = 100.0 },
 				{ .name = "scale", .kind = argument_kind::NUMBER, .tip = "How many times larger than the file it is made", .fallback = "1", .least = 0.001, .most = 1000.0 },
 				{ .name = "kind", .tip = "The name or number of the kind it is made of; nearest gives each part the kind its material is named after, or else the one closest to its color", .fallback = "nearest" },
-				{ .name = "kinds", .tip = "The .cells file with the kinds, relative to the game's folder; empty uses the engine's", .fallback = "" },
-				{ .name = "moving", .kind = argument_kind::TRUTH, .tip = "Make it a body that falls and can be pushed", .fallback = "false" }
+				{ .name = "kinds", .tip = "The .cells file with the kinds, relative to the game's folder; one that does not exist yet is written with the model's materials, and empty uses the engine's kinds", .fallback = "" },
+				{ .name = "moving", .kind = argument_kind::TRUTH, .tip = "Make it a body that falls and can be pushed", .fallback = "false" },
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "A volume to make again from the model where it stands, instead of a new one", .fallback = "none" }
 			}
 		},
 		{
@@ -383,6 +384,101 @@ int32_t workshop::hollowing_nearest ( const sim::matter_kit& kit, const models::
 
 }
 
+void workshop::hollowing_color ( const float* linear, stock::writer& out ) {
+
+	const char* digits = "0123456789abcdef";
+
+	out.add ( "\"#" );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		uint8_t made = image::srgb8_from_linear ( stock::clamp ( linear [ i ], 0.0f, 1.0f ) );
+
+		out.letter ( digits [ made >> 4 ] ).letter ( digits [ made & 15 ] );
+
+	}
+
+	out.add ( "\"\n" );
+
+}
+
+int32_t workshop::hollowing_kinds_of ( const models::model& shape, stock::writer& out ) {
+
+	stock::list < stock::text > names;
+
+	out.add ( "lathe cells 1\n" );
+
+	for ( int32_t i = 0; i < shape.parts.count ( ) && names.count ( ) < MATTER_MOST; i++ ) {
+
+		const models::model_part& part = shape.parts [ i ];
+		stock::text name = part.material.empty ( ) ? stock::writer ( ).add ( "part " ).number ( i + 1 ).take ( ) : part.material;
+		float bright = stock::max ( part.glow [ 0 ], stock::max ( part.glow [ 1 ], part.glow [ 2 ] ) );
+		bool known = false;
+
+		for ( const stock::text& one : names )
+			known = known || one == name;
+
+		if ( known )
+			continue;
+
+		names.push ( name );
+		out.add ( "\nkind " ).add ( actions_quoted ( name ) ).add ( "\ncolor " );
+		hollowing_color ( part.color, out );
+		out.add ( "rough " ).fixed ( stock::clamp ( static_cast < double > ( part.rough ), 0.0, 1.0 ), 2 ).add ( "\nmetal " ).fixed ( stock::clamp ( static_cast < double > ( part.metal ), 0.0, 1.0 ), 2 ).letter ( '\n' );
+
+		if ( bright <= 0.0f )
+			continue;
+
+		const float glow [ 3 ] = { part.glow [ 0 ] / bright, part.glow [ 1 ] / bright, part.glow [ 2 ] / bright };
+
+		out.add ( "glow " );
+		hollowing_color ( glow, out );
+		out.add ( "bright " ).fixed ( static_cast < double > ( stock::min ( bright, MATTER_BRIGHT_MOST ) ), 2 ).letter ( '\n' );
+
+	}
+
+	return names.count ( );
+
+}
+
+bool workshop::hollowing_kinds_make ( const stock::text& root, const char* path, const models::model& shape, bool& wrote, action_result& out ) {
+
+	stock::text relative;
+	stock::writer file;
+
+	if ( !path [ 0 ] )
+		return true;
+
+	if ( !making_relative ( root, stock::text ( path ), relative ) || !relative.ends ( ".cells" ) ) {
+
+		out.message = stock::writer ( ).add ( "kinds must end in .cells and be inside the game's folder, " ).add ( root ).take ( );
+
+		return false;
+
+	}
+
+	stock::text full = stock::path_join ( root, relative );
+
+	if ( os::file_exists ( full ) )
+		return true;
+
+	hollowing_kinds_of ( shape, file );
+
+	if ( os::file_replace ( full, file.get ( ), stock::length ( file.get ( ) ) ) != os::file_error::NONE ) {
+
+		out.message = stock::writer ( ).add ( "cannot write " ).add ( full ).take ( );
+
+		return false;
+
+	}
+
+	play::carving_forget ( stock::path_normalize ( full ) );
+	wrote = true;
+
+	return true;
+
+}
+
 bool workshop::hollowing_shape ( const models::model& shape, const sim::matter_kit& kit, int32_t kind, float cell, float scale, hollow_shape& out, action_result& told ) {
 
 	stock::list < stock::vector3 > points;
@@ -483,9 +579,26 @@ bool workshop::hollowing_model ( action_context& at, const action_values& given,
 	stock::list < uint8_t > runs;
 	uint32_t kind = 0;
 	double cell = rigging_number ( given, "cell", 0.1 );
-	const char* kinds = given.get ( "kinds" );
-	const play::carving_kit& kit = *play::carving_kit_find ( kinds );
+	bool again = !stock::equal ( given.get ( "id" ), "none" );
+	world::entity old = again ? journal_entity ( *at.doc, actions_id ( given.get ( "id" ) ) ) : world::entity ( );
+	lathe::voxels_3d rule;
+	bool wrote = false;
 	bool fine = true;
+
+	if ( again && ( !old.valid ( ) || !world::cells_read ( *at.doc->in, old, at.doc->in->types.voxels_3d, rule ) ) ) {
+
+		out.message = stock::text ( "that entity is not a voxel volume" );
+
+		return false;
+
+	}
+
+	stock::text named = stock::text ( given.get ( "kinds" ) );
+
+	if ( named.empty ( ) && again )
+		named = stock::text ( world::cells_text ( *at.doc->in, rule.kinds ) );
+
+	const char* kinds = named.get ( );
 
 	if ( !making_relative ( root, stock::text ( given.get ( "path" ) ), relative ) ) {
 
@@ -502,6 +615,11 @@ bool workshop::hollowing_model ( action_context& at, const action_values& given,
 		return false;
 
 	}
+
+	if ( !hollowing_kinds_make ( root, kinds, shape, wrote, out ) )
+		return false;
+
+	const play::carving_kit& kit = *play::carving_kit_find ( kinds );
 
 	if ( !kit.problem.empty ( ) ) {
 
@@ -523,7 +641,7 @@ bool workshop::hollowing_model ( action_context& at, const action_values& given,
 	sim::chunks_write ( grid, runs );
 
 	stock::text hex = stock::hex_write ( runs.data ( ), runs.count ( ) );
-	uint64_t id = journal_create ( *at.doc );
+	uint64_t id = again ? actions_id ( given.get ( "id" ) ) : journal_create ( *at.doc );
 
 	auto set = [ & ] ( const char* field, const stock::writer& value ) {
 
@@ -531,9 +649,14 @@ bool workshop::hollowing_model ( action_context& at, const action_values& given,
 
 	};
 
-	set ( "name.value", stock::writer ( ).add ( "\"Volume\"" ) );
-	set ( "position.value", stock::writer ( ).real ( made.middle.x ).letter ( ' ' ).real ( made.middle.y ).letter ( ' ' ).real ( made.middle.z ) );
-	set ( "collider_3d.shape", stock::writer ( ).add ( "0" ) );
+	if ( !again ) {
+
+		set ( "name.value", stock::writer ( ).add ( "\"Volume\"" ) );
+		set ( "position.value", stock::writer ( ).real ( made.middle.x ).letter ( ' ' ).real ( made.middle.y ).letter ( ' ' ).real ( made.middle.z ) );
+		set ( "collider_3d.shape", stock::writer ( ).add ( "0" ) );
+
+	}
+
 	set ( "voxels_3d.size", stock::writer ( ).real ( made.cells.x * cell ).letter ( ' ' ).real ( made.cells.y * cell ).letter ( ' ' ).real ( made.cells.z * cell ) );
 	set ( "voxels_3d.cell", stock::writer ( ).add ( given.get ( "cell" ) ) );
 	set ( "voxels_3d.kind", stock::writer ( ).add ( "0" ) );
@@ -542,7 +665,7 @@ bool workshop::hollowing_model ( action_context& at, const action_values& given,
 	if ( kinds [ 0 ] )
 		set ( "voxels_3d.kinds", stock::writer ( ).add ( actions_quoted ( stock::text ( kinds ) ) ) );
 
-	if ( stock::equal ( given.get ( "moving" ), "true" ) ) {
+	if ( stock::equal ( given.get ( "moving" ), "true" ) || ( again && world::world_has ( *at.doc->in, old, at.doc->in->types.rigid_body_3d ) ) ) {
 
 		play::carving_volume what;
 		int32_t counts [ CHUNKS_STORED ] = { };
@@ -560,6 +683,9 @@ bool workshop::hollowing_model ( action_context& at, const action_values& given,
 	stock::writer said;
 
 	said.number ( grid.head->solid ).add ( " cells" );
+
+	if ( wrote )
+		said.add ( ", with the model's materials as kinds in " ).add ( kinds );
 
 	if ( made.open > 0 )
 		said.add ( "; the model is not closed, so " ).number ( made.open ).add ( " rows through it stayed empty" );

@@ -571,16 +571,17 @@ voxels_carve id=@10 shape=box at="1.5 2.2 0" size="1.2 1.4 1"
 voxels_fill id=@10 shape=box at="0 0.3 0" size="8 0.6 1" kind=concrete
 ```
 
-`voxels_model` makes a volume in the shape of a model, standing where the model would stand at the middle of the world. A cell is filled when its middle is inside the model. Each part of the model becomes the kind its material is named after, or else the kind closest to the part's own color; the pictures on it are not looked at. The model has to be closed: rows of cells that enter it and never leave stay empty, and the action says how many there were.
+`voxels_model` makes a volume in the shape of a model, standing where the model would stand at the middle of the world. A cell is filled when its middle is inside the model. Each part of the model becomes the kind its material is named after, or else the kind closest to the part's own color; the pictures on it are not looked at. To keep the model's own colors, name a `.cells` file in `kinds` that does not exist yet: it is written with one kind for each material, with its color, roughness, metal and glow, and you set the weights and strengths in it. The model has to be closed: rows of cells that enter it and never leave stay empty, and the action says how many there were.
 
 ```
 voxels_model path=art/statue.glb cell=0.05 scale=2 kind=concrete
+voxels_model path=art/robot.glb cell=0.04 kinds=art/robot.cells moving=true
 ```
 
 | Action | What it does |
 | --- | --- |
 | `voxels_add size= cell= kind= moving=` | Makes a volume |
-| `voxels_model path= cell= scale= kind= kinds= moving=` | Makes a volume in the shape of a model |
+| `voxels_model path= cell= scale= kind= kinds= moving= id=` | Makes a volume in the shape of a model, or with `id` makes that volume again where it stands |
 | `voxels_carve id= at= shape= to= radius= size= power=` | Cuts it: at once while stopped, on the next tick while playing |
 | `voxels_fill id= at= shape= to= radius= size= kind=` | Fills it with a kind, by name or number |
 | `voxels_kinds id= path=walls.cells` | Writes the engine's kinds to a new file and has the volume use it |
