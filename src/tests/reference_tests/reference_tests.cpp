@@ -2,6 +2,7 @@
 #include "tests/build_tests/build_tests.h"
 #include "code/build/driver/driver.h"
 #include "os/files/files/files.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 bool tests::reference_prepare ( const char* test, stock::text& sdk, code::reference_page& page, check& report ) {
