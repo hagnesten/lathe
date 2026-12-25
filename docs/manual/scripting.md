@@ -264,6 +264,7 @@ struct [[lathe::component]] engine {
 | `unit ( "m/s" )` | Shown after the number |
 | `tip ( "..." )` | Shown when the pointer rests on the field's name |
 | `object ( weapon )` | On a `lathe::asset`: the field takes one of a struct's [objects](#one-file-for-each-object), and picking lists only those |
+| `translated` | On a `lathe::text`, or a `const char*` of a row: the field holds the key of a text in the [string tables](interface.md), and gathering texts finds it |
 | `hidden` | Leaves the field out of the Inspector; it is still saved |
 | `saved ( off )` | Leaves the field out of [saved games](#saving-the-game): loading one gives it the value the code starts it with. Scenes, rewinding and recordings still keep it |
 | `was ( old_name )` | Reads scenes from before the field was renamed; see [Types that change](#types-that-change) |

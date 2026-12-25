@@ -118,6 +118,7 @@ namespace code {
 		stock::text object;
 		bool hidden = false;
 		bool unsaved = false;
+		bool translated = false;
 
 	};
 

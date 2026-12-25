@@ -35,6 +35,7 @@ namespace lathe {
 		const char* object = "";
 		bool hidden = false;
 		bool unsaved = false;
+		bool translated = false;
 
 	};
 

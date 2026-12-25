@@ -38,7 +38,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 	int32_t errors = report.errors;
 	const char* struct_words [ 9 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row", "was", "version" };
-	const char* field_words [ 8 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was", "object" };
+	const char* field_words [ 9 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was", "object", "translated" };
 	const char* function_words [ 5 ] = { "system", "importer", "check", "upgrade", "action" };
 	const char* system_words [ 13 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap", "before", "after", "parallel", "ahead", "always" };
 	stock::list < stock::text > enums;
@@ -307,13 +307,25 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					known = known || attribute.name == word;
 
 				if ( !known )
-					unknown ( one, attribute, field_words, 8 );
+					unknown ( one, attribute, field_words, 9 );
 
 				if ( attribute.name == "was" && !attribute.arguments.empty ( ) )
 					field.was = attribute.arguments [ 0 ].name;
 
 				if ( attribute.name == "hidden" )
 					field.hidden = true;
+
+				if ( attribute.name == "translated" ) {
+
+					bool label = kind.is_pointer && kind.is_const && kind.name == "char" && out.types [ index ].role == model_role::ROW;
+					bool text = !kind.is_pointer && !kind.is_reference && kind.name == "lathe::text";
+
+					field.translated = ( label || text ) && member.count == 1 && attribute.arguments.empty ( );
+
+					if ( !field.translated )
+						fail ( one.file, attribute.line, attribute.column, "lathe::translated stands alone on a lathe::text, or on a const char* of a row, not on ", member.name.get ( ), nullptr );
+
+				}
 
 				if ( attribute.name == "object" ) {
 

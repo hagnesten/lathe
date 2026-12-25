@@ -196,6 +196,7 @@ namespace world {
 		stock::text object;
 		bool hidden = false;
 		bool unsaved = false;
+		bool translated = false;
 		uint32_t shown_for = 0;
 		int32_t boxes = 0;
 
