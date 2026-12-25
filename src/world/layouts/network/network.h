@@ -112,6 +112,16 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::net_soft > [ ] = {
+
+		ROWS_FIELD ( lathe::net_soft, every, .least = 0.0, .most = 10.0, .tip = "The shortest time between two shapes the server sends, in seconds" ),
+		ROWS_FIELD ( lathe::net_soft, most, .least = 0.0, .most = 100000.0, .tip = "The most it may cost each player, in kilobytes a second; the server then sends less often, 0 sets no limit" ),
+		ROWS_FIELD ( lathe::net_soft, close, .least = 0.0, .most = 10.0, .tip = "The time in which a player's computer closes half the difference, in seconds; 0 closes it at once" ),
+		ROWS_FIELD ( lathe::net_soft, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::net_lent > [ ] = {
 
 		ROWS_FIELD ( lathe::net_lent, slot, .tip = "The player whose computer moves it; -1 is the server" ),

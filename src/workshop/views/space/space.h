@@ -86,6 +86,8 @@ namespace workshop {
 
 	void views_space_collider ( world::world& in, world::entity one, const double* eye, stock::list < graphics::mesh_line >& out );
 
+	void views_space_apart ( const network_play& network, const world::world& in, const double* eye, stock::list < graphics::mesh_line >& out );
+
 	void views_space_outline ( stock::list < graphics::mesh_line >& out, const double* eye, const stock::list < stock::vector3d >& outline, const float* color );
 
 	void views_space_line ( stock::list < graphics::mesh_line >& out, const double* eye, const double* from, const double* to, const float* color );

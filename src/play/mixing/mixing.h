@@ -18,6 +18,20 @@ namespace play {
 
 	};
 
+	struct mix_again {
+
+		uint64_t key = 0;
+		bool wet = false;
+		int64_t first = 0;
+		int32_t ticks = 0;
+
+	};
+
+	struct drape;
+	struct pour;
+
+	void mixing_again ( world::world& in, shared_space& of, float step, jobs::pool* workers, const mix_again& what, stock::list < drape >& cloths, stock::list < pour >& liquids );
+
 	void mixing_run ( world::world& in, shared_space& of, float step, jobs::pool* workers );
 
 	void mixing_add ( const physics::soft_mate& mate, uint64_t key, uint64_t mark, uint64_t& set, float step, stock::list < mix_item >& out );

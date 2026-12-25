@@ -7,6 +7,7 @@
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/remote/remote.h"
 #include "net/replication/volumes/volumes.h"
+#include "net/replication/folds/folds.h"
 
 #define DELAYING_REEL "delayed"
 
@@ -21,6 +22,7 @@ namespace net {
 		world::reel_view view;
 		publisher replicas;
 		volume_book volumes;
+		fold_book folds;
 		stock::list < uint8_t > events;
 		bool broken = false;
 

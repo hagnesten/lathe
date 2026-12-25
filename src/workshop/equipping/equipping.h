@@ -61,6 +61,10 @@ namespace workshop {
 
 	bool equipping_ahead ( action_context& at, const action_values& given, action_result& out );
 
+	void equipping_beside ( const world::world& in, world::entity one, stock::list < uint64_t >& out );
+
+	bool equipping_alike ( action_context& at, const action_values& given, action_result& out );
+
 	bool equipping_heights ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_breakable ( action_context& at, const action_values& given, action_result& out );

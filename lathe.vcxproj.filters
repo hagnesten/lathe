@@ -2707,6 +2707,9 @@
     <Filter Include="src\net\prediction\interpolator">
       <UniqueIdentifier>{B5D096F4-0122-D8B9-CB4D-36806EC3800A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\prediction\mending">
+      <UniqueIdentifier>{50B00758-C85D-BC5E-6B5A-C280C80620F0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\prediction\rewinding">
       <UniqueIdentifier>{322B9F7B-C9E4-ADC9-E286-F8DA31652EAA}</UniqueIdentifier>
     </Filter>
@@ -2745,6 +2748,9 @@
     </Filter>
     <Filter Include="src\net\replication\figures">
       <UniqueIdentifier>{F3D7912E-56FF-1582-82A1-BAB18B1B3DFA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\replication\folds">
+      <UniqueIdentifier>{FAEACB4C-3D3A-ECD7-1B47-4D2C82B7C88C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\net\replication\guessing">
       <UniqueIdentifier>{A6FF9F3C-CA81-3011-795A-3F7D2E8FCEF2}</UniqueIdentifier>
@@ -5643,6 +5649,9 @@
     </Filter>
     <Filter Include="src\tests\memory_tests">
       <UniqueIdentifier>{E586556E-E443-86A5-1B26-997801B8E714}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\mending_tests">
+      <UniqueIdentifier>{22DD98F8-FAFF-7A42-47E1-C737953EC9C8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\meshes_tests">
       <UniqueIdentifier>{437800D6-755C-2EA2-B576-F445F18C471C}</UniqueIdentifier>
@@ -10029,6 +10038,9 @@
     <ClCompile Include="src\net\prediction\interpolator\interpolator.cpp">
       <Filter>src\net\prediction\interpolator</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\prediction\mending\mending.cpp">
+      <Filter>src\net\prediction\mending</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\prediction\rewinding\rewinding.cpp">
       <Filter>src\net\prediction\rewinding</Filter>
     </ClCompile>
@@ -10061,6 +10073,9 @@
     </ClCompile>
     <ClCompile Include="src\net\replication\figures\figures.cpp">
       <Filter>src\net\replication\figures</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\replication\folds\folds.cpp">
+      <Filter>src\net\replication\folds</Filter>
     </ClCompile>
     <ClCompile Include="src\net\replication\guessing\guessing.cpp">
       <Filter>src\net\replication\guessing</Filter>
@@ -12629,6 +12644,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\memory_tests\memory_tests.cpp">
       <Filter>src\tests\memory_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\mending_tests\mending_tests.cpp">
+      <Filter>src\tests\mending_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\meshes_tests\meshes_tests.cpp">
       <Filter>src\tests\meshes_tests</Filter>
@@ -17078,6 +17096,9 @@
     <ClInclude Include="src\net\prediction\interpolator\interpolator.h">
       <Filter>src\net\prediction\interpolator</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\prediction\mending\mending.h">
+      <Filter>src\net\prediction\mending</Filter>
+    </ClInclude>
     <ClInclude Include="src\net\prediction\rewinding\rewinding.h">
       <Filter>src\net\prediction\rewinding</Filter>
     </ClInclude>
@@ -17110,6 +17131,9 @@
     </ClInclude>
     <ClInclude Include="src\net\replication\figures\figures.h">
       <Filter>src\net\replication\figures</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\replication\folds\folds.h">
+      <Filter>src\net\replication\folds</Filter>
     </ClInclude>
     <ClInclude Include="src\net\replication\guessing\guessing.h">
       <Filter>src\net\replication\guessing</Filter>
@@ -19789,6 +19813,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\memory_tests\memory_tests.h">
       <Filter>src\tests\memory_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\mending_tests\mending_tests.h">
+      <Filter>src\tests\mending_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\meshes_tests\meshes_tests.h">
       <Filter>src\tests\meshes_tests</Filter>

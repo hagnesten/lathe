@@ -18,15 +18,13 @@
 #include "stock/math/transforms/transforms.h"
 #include "stock/memory/bytes/bytes.h"
 
-void play::draping_ready ( world::world& in, shared_space& of, float step, drape_tick& out ) {
+void play::draping_ready ( world::world& in, shared_space& of, float step, int64_t tick, stock::list < drape >& before, drape_tick& out ) {
 
 	stock::list < world::entity > found;
-	stock::list < drape > before;
 	stock::list < drape_pin > pins;
 	int32_t next = 0;
 
 	draping_gather ( in, found );
-	draping_read ( in, before );
 	out.any = !found.empty ( ) || !before.empty ( );
 
 	if ( !out.any )
@@ -82,7 +80,7 @@ void play::draping_ready ( world::world& in, shared_space& of, float step, drape
 		if ( made.head.key && draping_moved ( { made.head.position, made.head.rotation }, at, body && !cloth.form.get ( )->anchored, step ) )
 			draping_carry ( place, made );
 
-		job.strength = what.strength;
+		job.strength = draping_told ( in, one ) ? 0.0f : what.strength;
 		job.rule = what.rule;
 		job.rule.from = made.head.key ? physics::pose { made.head.position, made.head.rotation } : at;
 		job.rule.to = at;
@@ -92,7 +90,7 @@ void play::draping_ready ( world::world& in, shared_space& of, float step, drape
 			draping_guards ( in, within, one, place, what.want.hair.length, job.rule.guards );
 
 		job.rule.frame = enclosing_find ( of, within );
-		job.rule.time = static_cast < double > ( world::schedule_tick_number ( in ) ) * static_cast < double > ( step );
+		job.rule.time = static_cast < double > ( tick ) * static_cast < double > ( step );
 		draping_hold ( cloth, what, place, one, pins, made, job.pins );
 
 		if ( !made.head.key && !body && !hair )
@@ -116,6 +114,14 @@ void play::draping_items ( drape_tick& from, float step, stock::list < mix_item 
 	for ( int32_t i = 0; i < from.work.count ( ); i++ )
 		if ( !from.work [ i ].taken )
 			mixing_add ( { from.work [ i ].form.get ( ), &from.work [ i ].rule, &from.work [ i ].pins, &from.now [ i ].state, &from.work [ i ].run }, from.now [ i ].head.key, from.work [ i ].mark, from.now [ i ].head.set, step, out );
+
+}
+
+bool play::draping_told ( const world::world& in, world::entity one ) {
+
+	lathe::network told;
+
+	return in.types.net_soft >= 0 && in.types.network >= 0 && world::world_has ( in, one, in.types.net_soft ) && world::world_has ( in, one, in.types.net_entity ) && world::cells_resource ( in, in.types.network, told ) && told.role == lathe::NETWORK_CLIENT;
 
 }
 

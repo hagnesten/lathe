@@ -28,7 +28,7 @@ namespace play {
 		stock::vector3 from;
 		int32_t count = 0;
 		float quiet = 0.0f;
-		int32_t spare = 0;
+		int32_t born = 0;
 
 	};
 
@@ -37,6 +37,7 @@ namespace play {
 		pour_head head;
 		physics::soft_state state;
 		stock::list < float > ages;
+		stock::list < int32_t > serials;
 
 	};
 
@@ -77,7 +78,7 @@ namespace play {
 
 	};
 
-	void pouring_ready ( world::world& in, shared_space& of, float step, pour_tick& out );
+	void pouring_ready ( world::world& in, shared_space& of, float step, int64_t tick, stock::list < pour >& before, pour_tick& out );
 
 	void pouring_items ( pour_tick& from, float step, stock::list < mix_item >& out );
 
@@ -88,6 +89,8 @@ namespace play {
 	void pouring_fill ( const pour_liquid& what, pour& of );
 
 	void pouring_add ( const physics::far_pose& from, stock::vector3 at, stock::vector3 velocity, float age, pour& to );
+
+	void pouring_number ( pour& of );
 
 	void pouring_drop ( pour& of, auto&& gone );
 

@@ -443,6 +443,14 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 	}
 
+	if ( bytes [ 0 ] == MESSAGES_FOLDS ) {
+
+		mending_take ( of, bytes.data ( ), bytes.count ( ) );
+
+		return;
+
+	}
+
 	if ( bytes [ 0 ] == MESSAGES_TURNED ) {
 
 		mirror_take ( of.replicas, *of.in, bytes.data ( ), bytes.count ( ) );
@@ -681,6 +689,7 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 	ticking_network ( *of.in, facts );
 
 	of.shots.tick = of.tick;
+	mending_tick ( of );
 
 	bool ran = ticking_run ( *of.in, *of.plan, of.jobs, of.tick, &of.replicas.catalog, of.replicas.snapshots > 0 ? &of.replicas.flow : nullptr );
 
@@ -695,6 +704,7 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 	}
 
 	client_side_keep ( of, owned, of.tick );
+	mending_settle ( of );
 	of.snapshot_age++;
 
 	of.behind += stock::clamp ( client_side_wanted ( of ) - of.behind, -CLIENT_SIDE_EASE, CLIENT_SIDE_EASE );
@@ -1333,6 +1343,7 @@ void net::client_side_view_begin ( client_side& of, double part ) {
 	double place [ 3 ] = { };
 
 	ahead_draw ( of, part );
+	mending_draw ( of, part );
 
 	world::entity carrier = client_side_carrier ( of );
 	rewind_saved kept;
@@ -1353,6 +1364,7 @@ void net::client_side_view_begin ( client_side& of, double part ) {
 
 void net::client_side_view_end ( client_side& of ) {
 
+	mending_draw_end ( of );
 	ahead_draw_end ( of );
 	rewind_restore ( *of.in, of.drawn );
 	of.drawn.clear ( );

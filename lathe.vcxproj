@@ -2410,6 +2410,9 @@
     <ClCompile Include="src\net\prediction\interpolator\interpolator.cpp">
       <lathe_part>src/net/peers/following/following.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\net\prediction\mending\mending.cpp">
+      <lathe_part>src/net/peers/following/following.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\net\prediction\rewinding\rewinding.cpp">
       <lathe_part>src/net/peers/following/following.cpp</lathe_part>
     </ClCompile>
@@ -2441,6 +2444,9 @@
       <lathe_part>src/net/peers/following/following.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\net\replication\figures\figures.cpp">
+      <lathe_part>src/net/peers/following/following.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\net\replication\folds\folds.cpp">
       <lathe_part>src/net/peers/following/following.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\net\replication\guessing\guessing.cpp">
@@ -5009,6 +5015,9 @@
       <lathe_part>src/tests/machining_tests/machining_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\memory_tests\memory_tests.cpp">
+      <lathe_part>src/tests/machining_tests/machining_tests.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\tests\mending_tests\mending_tests.cpp">
       <lathe_part>src/tests/machining_tests/machining_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\meshes_tests\meshes_tests.cpp">
@@ -7773,6 +7782,7 @@
     <ClInclude Include="src\net\prediction\carrying\carrying.h" />
     <ClInclude Include="src\net\prediction\inputs\inputs.h" />
     <ClInclude Include="src\net\prediction\interpolator\interpolator.h" />
+    <ClInclude Include="src\net\prediction\mending\mending.h" />
     <ClInclude Include="src\net\prediction\rewinding\rewinding.h" />
     <ClInclude Include="src\net\prediction\shots\shots.h" />
     <ClInclude Include="src\net\prediction\tracing\tracing.h" />
@@ -7784,6 +7794,7 @@
     <ClInclude Include="src\net\relay\routes\routes.h" />
     <ClInclude Include="src\net\replication\catalog\catalog.h" />
     <ClInclude Include="src\net\replication\figures\figures.h" />
+    <ClInclude Include="src\net\replication\folds\folds.h" />
     <ClInclude Include="src\net\replication\guessing\guessing.h" />
     <ClInclude Include="src\net\replication\halting\halting.h" />
     <ClInclude Include="src\net\replication\lending\lending.h" />
@@ -8677,6 +8688,7 @@
     <ClInclude Include="src\tests\member_pointer_tests\member_pointer_tests.h" />
     <ClInclude Include="src\tests\member_tests\member_tests.h" />
     <ClInclude Include="src\tests\memory_tests\memory_tests.h" />
+    <ClInclude Include="src\tests\mending_tests\mending_tests.h" />
     <ClInclude Include="src\tests\meshes_tests\meshes_tests.h" />
     <ClInclude Include="src\tests\microphone_tests\microphone_tests.h" />
     <ClInclude Include="src\tests\mingling_tests\mingling_tests.h" />

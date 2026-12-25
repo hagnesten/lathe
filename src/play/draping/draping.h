@@ -114,7 +114,7 @@ namespace play {
 
 	};
 
-	void draping_ready ( world::world& in, shared_space& of, float step, drape_tick& out );
+	void draping_ready ( world::world& in, shared_space& of, float step, int64_t tick, stock::list < drape >& before, drape_tick& out );
 
 	void draping_items ( drape_tick& from, float step, stock::list < mix_item >& out );
 
@@ -123,6 +123,8 @@ namespace play {
 	void draping_gather ( const world::world& in, stock::list < world::entity >& out );
 
 	bool draping_soft ( const world::world& in, world::entity one );
+
+	bool draping_told ( const world::world& in, world::entity one );
 
 	bool draping_same ( uint64_t key, const drape& of, forming_cloth& cloth );
 

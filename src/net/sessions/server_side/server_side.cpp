@@ -64,6 +64,7 @@ bool net::server_side_open ( server_side& of, world::world& in, world::schedule&
 	endpoint_serve ( of.link );
 	publisher_start ( of.replicas, in, places );
 	of.volumes = volume_book ( );
+	of.folds = fold_book ( );
 	of.replicas.relevance = settings.relevance;
 
 	int32_t every = stock::max ( settings.snapshot_every, 1 );
@@ -1098,11 +1099,14 @@ void net::server_side_volumes ( server_side& of, bool late ) {
 	publisher& from = late ? of.delayed.replicas : of.replicas;
 	const world::world& in = late ? of.delayed.in : *of.in;
 	volume_book& book = late ? of.delayed.volumes : of.volumes;
+	fold_book& folds = late ? of.delayed.folds : of.folds;
+	int64_t tick = late ? of.delayed.tick : of.tick;
 	stock::list < stock::pack_writer > messages;
 
 	volumes_look ( book, from, in );
+	folds_look ( folds, from, in );
 
-	for ( int32_t slot = 0; slot < of.seats.count ( ) && !book.rows.empty ( ); slot++ ) {
+	for ( int32_t slot = 0; slot < of.seats.count ( ) && !( book.rows.empty ( ) && folds.rows.empty ( ) ); slot++ ) {
 
 		const link* over = endpoint_link ( of.link, of.seats [ slot ].link );
 
@@ -1112,6 +1116,14 @@ void net::server_side_volumes ( server_side& of, bool late ) {
 		bool behind = over->reliable_out.backlog.count ( ) - over->reliable_out.backlog_read > 0;
 
 		volumes_tell ( book, from, in, slot, behind ? 0 : VOLUMES_BYTES, messages );
+
+		for ( const stock::pack_writer& one : messages )
+			endpoint_send ( of.link, of.seats [ slot ].link, channel::RELIABLE, one.bytes.data ( ), one.bytes.count ( ) );
+
+		if ( behind )
+			continue;
+
+		folds_tell ( folds, from, in, slot, tick, of.step, messages );
 
 		for ( const stock::pack_writer& one : messages )
 			endpoint_send ( of.link, of.seats [ slot ].link, channel::RELIABLE, one.bytes.data ( ), one.bytes.count ( ) );

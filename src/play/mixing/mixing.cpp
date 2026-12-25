@@ -1,6 +1,7 @@
 #include "play/mixing/mixing.h"
 #include "play/draping/draping.h"
 #include "play/pouring/pouring.h"
+#include "world/schedule/schedule.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -10,10 +11,15 @@ void play::mixing_run ( world::world& in, shared_space& of, float step, jobs::po
 	pour_tick pours;
 	stock::list < mix_item > items;
 	stock::list < stock::list < physics::soft_mate > > groups;
+	stock::list < drape > cloths;
+	stock::list < pour > liquids;
+	int64_t tick = world::schedule_tick_number ( in );
 	jobs::gang gang;
 
-	draping_ready ( in, of, step, drapes );
-	pouring_ready ( in, of, step, pours );
+	draping_read ( in, cloths );
+	pouring_read ( in, liquids );
+	draping_ready ( in, of, step, tick, cloths, drapes );
+	pouring_ready ( in, of, step, tick, liquids, pours );
 	draping_items ( drapes, step, items );
 	pouring_items ( pours, step, items );
 	mixing_group ( of, items, groups );
@@ -42,6 +48,45 @@ void play::mixing_run ( world::world& in, shared_space& of, float step, jobs::po
 
 	draping_end ( in, of, step, workers, drapes );
 	pouring_end ( in, of, step, pours );
+
+}
+
+void play::mixing_again ( world::world& in, shared_space& of, float step, jobs::pool* workers, const mix_again& what, stock::list < drape >& cloths, stock::list < pour >& liquids ) {
+
+	for ( int32_t i = 0; i < what.ticks; i++ ) {
+
+		drape_tick drapes;
+		pour_tick pours;
+		stock::list < mix_item > items;
+		stock::list < stock::list < physics::soft_mate > > groups;
+		const physics::soft_state* state = nullptr;
+
+		draping_ready ( in, of, step, what.first + i, cloths, drapes );
+		pouring_ready ( in, of, step, what.first + i, liquids, pours );
+		draping_items ( drapes, step, items );
+		pouring_items ( pours, step, items );
+		mixing_group ( of, items, groups );
+
+		for ( const mix_item& one : items )
+			if ( one.key == what.key && ( one.mate.flow != nullptr ) == what.wet )
+				state = one.mate.state;
+
+		for ( const stock::list < physics::soft_mate >& group : groups ) {
+
+			bool meant = false;
+
+			for ( const physics::soft_mate& mate : group )
+				meant = meant || mate.state == state;
+
+			if ( meant )
+				physics::mingling_solve ( of.space, of.zones, group, step, workers );
+
+		}
+
+		cloths = stock::move ( drapes.now );
+		liquids = stock::move ( pours.now );
+
+	}
 
 }
 

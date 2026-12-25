@@ -6,7 +6,7 @@
 #include "tests/draping_tests/draping_tests.h"
 #include "sdk/lathe/lathe.h"
 
-#define POURING_SCENE_HASH 0x38BBF87C6D65D3FCull
+#define POURING_SCENE_HASH 0x1CC82F1CB11D649Eull
 
 namespace tests {
 

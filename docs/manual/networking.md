@@ -249,7 +249,7 @@ Crates, balls and doors that anyone may push or shoot at belong to nobody, so th
 Within reach the body is [predicted](#prediction) with the player's own entity: it moves in the same tick as the push, on the tick the player is on, and touches the player and the other bodies near it as it will on the server. The server still decides. When a snapshot shows that one of them was elsewhere, all of them and the player go back to that tick together and the ticks since then are run again; the picture closes the gap as it does for the player's own entity, in place and in rotation. Out of reach a body is drawn between snapshots like everything else. It goes over from one to the other without a jump, closing half the gap every 250 ms, and only leaves at a quarter more than `reach`, so that one at the edge does not change back and forth.
 
 - It works for 2D and 3D bodies.
-- It works for a [soft body](physics.md#soft-bodies) too. The server puts its place, turn and speed right; how it is squeezed is worked out by each computer and kept for the ticks that may have to run again. [Cloth](physics.md#cloth) and [liquid](physics.md#liquids) are never sent: every computer works out its own, so folds and drops differ between players. Let nothing that decides the game hang on them.
+- It works for a [soft body](physics.md#soft-bodies) too. The server puts its place, turn and speed right; how it is squeezed is worked out by each computer and kept for the ticks that may have to run again. [Cloth](physics.md#cloth) and [liquid](physics.md#liquids) have [a component of their own](#cloth-and-liquids).
 - Give it to the player's own entity too, with a `walker`, a body or a `vehicle`, so that its speed is put right with its place.
 - A [vehicle](physics.md#vehicles) goes back with its engine, gear, steering and wheels, so a car its player drives answers at once. Set its pedals from `net_input` in a system that runs on both sides. Every player is sent its pedals, gear, engine speed and steering, enough for its sound and the turn of its wheels.
 - Every body a crate leans on should have it too. One without it stands where the server had it a moment ago.
@@ -260,6 +260,29 @@ Within reach the body is [predicted](#prediction) with the player's own entity: 
 ![Player 1 walks through a stack of crates at 100 ms each way: both players see it fall at once, and each has 7 bodies ahead](../media/network-ahead.png)
 
 In the scene view a selected body shows its `reach` as circles around it. The Connections page of the Network view counts the bodies each player has ahead. The tests `ahead_a_pushed_crate_moves_with_its_player`, `ahead_a_pushed_cushion_moves_with_its_player`, `ahead_a_crate_left_behind_goes_back_to_the_server`, `ahead_a_pushed_stack_falls_alike_for_all`, `ahead_shots_meet_it_where_the_player_saw_it`, `ahead_a_driven_car_answers_at_once` and `ahead_a_struck_car_is_put_right_with_its_wheels` cover it at 100 ms each way with 2% loss.
+
+### Cloth and liquids
+
+Every player's computer works out [cloth](physics.md#cloth) and [liquids](physics.md#liquids) by itself. Without more, their folds and drops soon differ between players. Give a cloth or a liquid `net_soft` beside `net_entity` and the server sends its shape again and again; **Entity > Physics > Same shape for all players** (`alike_add id=@...`) adds both:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `every` | 0.2 | the shortest time between two shapes, in seconds |
+| `most` | 32 | the most it may cost each player, in kilobytes a second; the server then sends less often, 0 sets no limit |
+| `close` | 0.1 | the time in which the picture closes half of a difference, in seconds; 0 closes it at once |
+
+![Two players see the same flag, the same water from a tap and the same holes in a wall, 40 ms away from the server with 5% loss](../media/network-soft.png)
+
+A shape is a round trip old when a player acts on it, so the player's computer runs that one cloth or liquid again from the server's tick to its own, at most half a second, together with the cloths and liquids that touch it. The game then goes on from the right shape. The picture closes the gap over `close`, so nothing jumps.
+
+- Only the server tears a cloth with `net_soft`. A tear shows after the trip from the server, in the same place for everyone, also for those who join later.
+- Drops keep their number from the tap to the drain. When a drain takes another drop on a player's computer than on the server, the player gets the server's back. A drop more than three spacings away is put in place without sliding.
+- Taps, drains and `keep` run on both sides between two shapes. A `liquid_spout_3d`, `liquid_meter_3d` or `soft_pin_3d` that names the liquid or cloth needs a `net_entity` too, or it finds nothing on a player's computer: the action adds it.
+- Points are sent to the millimeter, drops to a fiftieth of their `spacing`, speeds to 1 cm a second. A flag of 221 points costs about 7 KB a second. A shape that lies still is sent once and then costs nothing.
+- Bodies that touch the cloth while it runs again stand where they are now, not where they were.
+- Hair is not sent. The shape of a soft body is worked out by each computer, see [above](#bodies-that-players-push).
+
+The Connections page of the Network view counts the shapes each player keeps right and shows how far the worst point was off when the last one came. While two or more players play in the editor, the scene view shows the world of the player you steer, with red lines from each point of such a cloth or liquid to where the player's picture still has it. The tests `mending_cloth_flies_alike_for_all`, `mending_pours_alike_for_all`, `mending_only_the_server_tears`, `mending_is_drawn_without_jumps`, `mending_is_silent_at_rest`, `mending_reaches_who_comes_late` and `mending_costs_no_more_than_allowed` cover it at 40 ms each way with 5% loss: a flag in gusty wind stays within 1 cm of the server's on average.
 
 ### Volumes that are cut
 
@@ -826,7 +849,7 @@ Click a tick to see every field of it that differed, with what was guessed, what
 
 ### The connections
 
-The Network view's Connections page has a line for each player: round trip, loss, bytes a second each way, how far behind it [draws the others](#interpolation), corrections, how many entities are [lent](#lending-an-entity-to-a-player) to it, how many bodies it has [ahead](#bodies-that-players-push), how many of its presses the server left out for breaking an action's `wait` or `alone`, how often its [timing was reported](#input), its [rights](#what-a-player-may-do), and how the connection is encrypted with the first 16 digits of the key the server proved.
+The Network view's Connections page has a line for each player: round trip, loss, bytes a second each way, how far behind it [draws the others](#interpolation), corrections, how many entities are [lent](#lending-an-entity-to-a-player) to it, how many bodies it has [ahead](#bodies-that-players-push), how many [cloths and liquids](#cloth-and-liquids) it keeps right and how far off the worst point was, how many of its presses the server left out for breaking an action's `wait` or `alone`, how often its [timing was reported](#input), its [rights](#what-a-player-may-do), and how the connection is encrypted with the first 16 digits of the key the server proved.
 
 ![The Connections page while four players play](../media/network-connections.png)
 

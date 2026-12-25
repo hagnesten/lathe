@@ -8,6 +8,7 @@
 #include "world/cells/cells.h"
 #include "world/events/events.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/lines/lines.h"
 #include "world/links/transforms/transforms.h"
 #include "world/store/store.h"
 #include "workshop/journal/journal.h"
@@ -181,6 +182,19 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.arguments = {
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity, as @id", .required = true },
 				{ .name = "reach", .kind = argument_kind::NUMBER, .tip = "How near a player has to be, in meters", .fallback = "8", .least = 0.0, .most = 1000.0 }
+			}
+		},
+		{
+			.name = "alike_add",
+			.title = "Same shape for all players",
+			.description = "In a networked game, lets the server send the shape of a cloth or a liquid again and again, so that its folds, tears and drops are the same for every player. It gives a net_entity to the entity and to the pins, spouts and meters that name it, so the server sends them. It is one step.",
+			.menu = "Entity/Physics/Same shape for all players",
+			.keywords = "network multiplayer online cloth flag curtain water liquid drops replicate sync tear",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = equipping_alike,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The cloth or liquid, as @id", .required = true },
+				{ .name = "most", .kind = argument_kind::NUMBER, .tip = "The most it may cost each player, in kilobytes a second; 0 sets no limit", .fallback = "32", .least = 0.0, .most = 100000.0 }
 			}
 		},
 		{
@@ -839,6 +853,80 @@ bool workshop::equipping_ahead ( action_context& at, const action_values& given,
 	fine = fine && journal_set ( *at.doc, id, "net_ahead.reach", stock::writer ( ).real ( rigging_number ( given, "reach", 8.0 ) ).get ( ) );
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 	out.message = stock::text ( "players within the circles push it at once" );
+
+	return fine;
+
+}
+
+void workshop::equipping_beside ( const world::world& in, world::entity one, stock::list < uint64_t >& out ) {
+
+	uint32_t scene = world::scene_of ( in, one );
+	lathe::entity wanted = world::cells_entity ( one );
+
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		world::entity other = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+		lathe::soft_pin_3d pin;
+		lathe::liquid_spout_3d spout;
+		lathe::liquid_meter_3d meter;
+
+		if ( !other.valid ( ) || world::scene_of ( in, other ) != scene || world::world_has ( in, other, in.types.net_entity ) )
+			continue;
+
+		bool names = world::cells_read ( in, other, in.types.soft_pin_3d, pin ) && pin.held == wanted;
+
+		names = names || ( world::cells_read ( in, other, in.types.liquid_spout_3d, spout ) && spout.liquid == wanted );
+		names = names || ( world::cells_read ( in, other, in.types.liquid_meter_3d, meter ) && meter.liquid == wanted );
+
+		if ( names )
+			out.push ( world::scene_key ( in, other ) );
+
+	}
+
+}
+
+bool workshop::equipping_alike ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+
+	if ( !one.valid ( ) ) {
+
+		out.message = stock::text ( "there is no entity with that id in the document" );
+
+		return false;
+
+	}
+
+	if ( !world::world_has ( in, one, in.types.cloth_3d ) && !world::world_has ( in, one, in.types.drops_3d ) ) {
+
+		out.message = stock::text ( "the entity is neither a cloth nor a liquid" );
+
+		return false;
+
+	}
+
+	bool fine = world::world_has ( in, one, in.types.net_entity ) || journal_add ( *at.doc, id, "net_entity" );
+
+	fine = fine && journal_set ( *at.doc, id, "net_soft.most", stock::writer ( ).real ( rigging_number ( given, "most", 32.0 ) ).get ( ) );
+
+	stock::list < uint64_t > beside;
+
+	equipping_beside ( in, one, beside );
+
+	for ( uint64_t other : beside )
+		fine = fine && journal_add ( *at.doc, other, "net_entity" );
+
+	stock::writer told;
+
+	told.add ( "every player sees it in the same shape" );
+
+	if ( !beside.empty ( ) )
+		told.add ( "; the server now also sends " ).number ( beside.count ( ) ).add ( beside.count ( ) == 1 ? " entity that belongs to it" : " entities that belong to it" );
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = told.take ( );
 
 	return fine;
 

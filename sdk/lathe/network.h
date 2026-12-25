@@ -157,6 +157,15 @@ namespace lathe {
 
 	};
 
+	struct net_soft {
+
+		float every = 0.2f;
+		float most = 32.0f;
+		float close = 0.1f;
+		uint32_t spare = 0;
+
+	};
+
 	struct net_lent {
 
 		int32_t slot = -1;

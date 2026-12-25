@@ -986,6 +986,7 @@ guess_answer.right "Whether the server sent the event too"
 net_sight "What a player can see. The server does not send what is hidden from it, so a changed game cannot show it"
 net_wall "A box that blocks sight for `net_sight`"
 net_ahead "Lets a player's computer move the bodies the player pushes at once, and the server put them right"
+net_soft "Gives a cloth or a liquid the same shape for every player: the server sends it again and again"
 net_lent "Lets a player's computer move this entity itself"
 online_act inner
 match_wish "The match a player looks for, for `online.seek`"

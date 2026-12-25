@@ -19,6 +19,7 @@
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/remote/remote.h"
 #include "net/replication/volumes/volumes.h"
+#include "net/replication/folds/folds.h"
 #include "net/prediction/carrying/carrying.h"
 #include "net/prediction/inputs/inputs.h"
 #include "net/prediction/rewinding/rewinding.h"
@@ -105,6 +106,7 @@ namespace net {
 		endpoint link;
 		publisher replicas;
 		volume_book volumes;
+		fold_book folds;
 		delayed_game delayed;
 		remote_box events;
 		rewind_history history;

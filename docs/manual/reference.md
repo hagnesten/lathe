@@ -3198,6 +3198,16 @@ Lets a player's computer move the bodies the player pushes at once, and the serv
 | `angular_velocity` | `vector3` |  | Set each tick from the body, for the players who move it at once |
 | `asleep` | `bool` | `false` | Set each tick from the body, for the players who move it at once |
 
+### net_soft
+
+Gives a cloth or a liquid the same shape for every player: the server sends it again and again
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `every` | `float` | `0.2f` | The shortest time between two shapes the server sends, in seconds (0.0 to 10.0) |
+| `most` | `float` | `32.0f` | The most it may cost each player, in kilobytes a second; the server then sends less often, 0 sets no limit (0.0 to 100000.0) |
+| `close` | `float` | `0.1f` | The time in which a player's computer closes half the difference, in seconds; 0 closes it at once (0.0 to 10.0) |
+
 ### net_lent
 
 Lets a player's computer move this entity itself

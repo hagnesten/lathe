@@ -1,6 +1,8 @@
 #include "workshop/views/space/space.h"
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
+#include "match/hosted/hosted.h"
+#include "match/joined/joined.h"
 #include "play/doll_lines/doll_lines.h"
 #include "play/joint_lines/joint_lines.h"
 #include "play/break_looks/break_looks.h"
@@ -146,6 +148,17 @@ void workshop::views_space_collider ( world::world& in, world::entity one, const
 	draw ( play::vehicle_lines ( in, one, outline ), acting );
 	draw ( play::moving_lines ( in, one, outline ), solid );
 	draw ( play::take_lines ( in, one, outline ), acting );
+
+}
+
+void workshop::views_space_apart ( const network_play& network, const world::world& in, const double* eye, stock::list < graphics::mesh_line >& out ) {
+
+	const float wrong [ 4 ] = { 0.98f, 0.42f, 0.32f, 0.95f };
+	stock::list < stock::vector3d > outline;
+
+	for ( const match::joined* guest : network.guests )
+		if ( network.running && guest->session.in == &in && net::mending_lines ( guest->session, outline ) )
+			views_space_outline ( out, eye, outline, wrong );
 
 }
 
@@ -787,6 +800,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		open.shown = nullptr;
 		open.shown_given = nullptr;
 		views_space_gizmos ( *in, made.doc->scene, chosen, eye, gizmo, view.lines );
+		views_space_apart ( made.network, *in, eye, view.over_lines );
 
 		if ( chopping ) {
 

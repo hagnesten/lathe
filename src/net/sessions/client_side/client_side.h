@@ -20,6 +20,7 @@
 #include "net/prediction/arrivals/arrivals.h"
 #include "net/prediction/carrying/carrying.h"
 #include "net/prediction/interpolator/interpolator.h"
+#include "net/prediction/mending/mending.h"
 #include "net/prediction/rewinding/rewinding.h"
 #include "net/prediction/tracing/tracing.h"
 #include "net/peers/following/following.h"
@@ -112,6 +113,7 @@ namespace net {
 		input_ring commands;
 		stock::list < predicted > history;
 		ahead_group ahead;
+		mend_book mends;
 		client_settings settings;
 		bool open = false;
 		bool welcomed = false;

@@ -14,15 +14,12 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 
-void play::pouring_ready ( world::world& in, shared_space& of, float step, pour_tick& out ) {
+void play::pouring_ready ( world::world& in, shared_space& of, float step, int64_t tick, stock::list < pour >& before, pour_tick& out ) {
 
 	stock::list < pour_spout > spouts;
-	stock::list < pour > before;
-	int64_t tick = world::schedule_tick_number ( in );
 	int32_t next = 0;
 
 	moving_gather ( in, in.types.drops_3d, out.found );
-	pouring_read ( in, before );
 	pouring_spouts ( in, spouts );
 	out.any = !out.found.empty ( ) || !before.empty ( );
 
@@ -52,7 +49,7 @@ void play::pouring_ready ( world::world& in, shared_space& of, float step, pour_
 
 		if ( job.taken ) {
 
-			made.ages.fill ( made.state.points.count ( ), 0.0f );
+			pouring_number ( made );
 
 			continue;
 
@@ -188,6 +185,18 @@ void play::pouring_add ( const physics::far_pose& from, stock::vector3 at, stock
 	to.state.before.push ( point );
 	to.state.velocities.push ( velocity );
 	to.ages.push ( age );
+	to.serials.push ( to.head.born++ );
+
+}
+
+void play::pouring_number ( pour& of ) {
+
+	of.head.born = of.state.points.count ( );
+	of.ages.fill ( of.head.born, 0.0f );
+	of.serials.resize ( of.head.born );
+
+	for ( int32_t i = 0; i < of.head.born; i++ )
+		of.serials [ i ] = i;
 
 }
 
@@ -203,6 +212,7 @@ void play::pouring_drop ( pour& of, auto&& gone ) {
 		of.state.points [ kept ] = of.state.points [ i ];
 		of.state.before [ kept ] = of.state.before [ i ];
 		of.state.velocities [ kept ] = of.state.velocities [ i ];
+		of.serials [ kept ] = of.serials [ i ];
 		of.ages [ kept++ ] = of.ages [ i ];
 
 	}
@@ -211,6 +221,7 @@ void play::pouring_drop ( pour& of, auto&& gone ) {
 	of.state.before.cut ( kept );
 	of.state.velocities.cut ( kept );
 	of.ages.cut ( kept );
+	of.serials.cut ( kept );
 
 }
 
@@ -362,7 +373,7 @@ void play::pouring_read ( const world::world& in, stock::list < pour >& out ) {
 		stock::bytes_copy ( &made.head, bytes + at, POURING_HEAD_BYTES );
 		at += POURING_HEAD_BYTES;
 
-		if ( !take ( made.state.points, made.head.count ) || !take ( made.state.before, made.head.count ) || !take ( made.state.velocities, made.head.count ) || !take ( made.ages, made.head.count ) ) {
+		if ( !take ( made.state.points, made.head.count ) || !take ( made.state.before, made.head.count ) || !take ( made.state.velocities, made.head.count ) || !take ( made.ages, made.head.count ) || !take ( made.serials, made.head.count ) ) {
 
 			out.pop ( );
 
@@ -399,6 +410,7 @@ void play::pouring_save ( world::world& in, const stock::list < pour >& from ) {
 		put ( one.state.before );
 		put ( one.state.velocities );
 		put ( one.ages );
+		put ( one.serials );
 
 	}
 

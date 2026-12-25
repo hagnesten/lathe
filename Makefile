@@ -827,6 +827,7 @@ SOURCES = \
 	src/net/prediction/carrying/carrying.cpp \
 	src/net/prediction/inputs/inputs.cpp \
 	src/net/prediction/interpolator/interpolator.cpp \
+	src/net/prediction/mending/mending.cpp \
 	src/net/prediction/rewinding/rewinding.cpp \
 	src/net/prediction/shots/shots.cpp \
 	src/net/prediction/tracing/tracing.cpp \
@@ -838,6 +839,7 @@ SOURCES = \
 	src/net/relay/routes/routes.cpp \
 	src/net/replication/catalog/catalog.cpp \
 	src/net/replication/figures/figures.cpp \
+	src/net/replication/folds/folds.cpp \
 	src/net/replication/guessing/guessing.cpp \
 	src/net/replication/halting/halting.cpp \
 	src/net/replication/lending/lending.cpp \
@@ -1722,6 +1724,7 @@ SOURCES = \
 	src/tests/member_pointer_tests/member_pointer_tests.cpp \
 	src/tests/member_tests/member_tests.cpp \
 	src/tests/memory_tests/memory_tests.cpp \
+	src/tests/mending_tests/mending_tests.cpp \
 	src/tests/meshes_tests/meshes_tests.cpp \
 	src/tests/microphone_tests/microphone_tests.cpp \
 	src/tests/mingling_tests/mingling_tests.cpp \
@@ -3206,6 +3209,7 @@ HEADERS = \
 	src/net/prediction/carrying/carrying.h \
 	src/net/prediction/inputs/inputs.h \
 	src/net/prediction/interpolator/interpolator.h \
+	src/net/prediction/mending/mending.h \
 	src/net/prediction/rewinding/rewinding.h \
 	src/net/prediction/shots/shots.h \
 	src/net/prediction/tracing/tracing.h \
@@ -3217,6 +3221,7 @@ HEADERS = \
 	src/net/relay/routes/routes.h \
 	src/net/replication/catalog/catalog.h \
 	src/net/replication/figures/figures.h \
+	src/net/replication/folds/folds.h \
 	src/net/replication/guessing/guessing.h \
 	src/net/replication/halting/halting.h \
 	src/net/replication/lending/lending.h \
@@ -4124,6 +4129,7 @@ HEADERS = \
 	src/tests/member_pointer_tests/member_pointer_tests.h \
 	src/tests/member_tests/member_tests.h \
 	src/tests/memory_tests/memory_tests.h \
+	src/tests/mending_tests/mending_tests.h \
 	src/tests/meshes_tests/meshes_tests.h \
 	src/tests/microphone_tests/microphone_tests.h \
 	src/tests/mingling_tests/mingling_tests.h \
