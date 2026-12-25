@@ -33,7 +33,9 @@ constinit const models::material_field models::material_fields [ MATERIAL_FIELDS
 	{ "soft_depth", material_kind::NUMBER, __builtin_offsetof ( material, soft_depth ), 1, 0.0f, 10.0f, "How many meters of the body light passes before little is left" },
 	{ "soft_spread", material_kind::NUMBER, __builtin_offsetof ( material, soft_spread ), 1, 0.0f, 1.0f, "How many meters light spreads sideways under the surface, softening the edges of light and shadow in the color of soft" },
 	{ "stretch", material_kind::NUMBER, __builtin_offsetof ( material, stretch ), 1, -1.0f, 1.0f, "Draws highlights out along the surface for brushed metal or hair, below 0 across it" },
-	{ "stretch_turn", material_kind::NUMBER, __builtin_offsetof ( material, stretch_turn ), 1, -1.0f, 1.0f, "Turns that direction; 1 is a full turn" },
+	{ "stretch_turn", material_kind::NUMBER, __builtin_offsetof ( material, stretch_turn ), 1, -1.0f, 1.0f, "Turns that direction, and the way strands of hair run; 1 is a full turn" },
+	{ "hair", material_kind::NUMBER, __builtin_offsetof ( material, hair ), 1, 0.0f, 1.0f, "Answers light as strands of hair or fur that run down the picture, with a clear shine, a colored one and light that comes through" },
+	{ "hair_lift", material_kind::NUMBER, __builtin_offsetof ( material, hair_lift ), 1, 0.0f, 10.0f, "How many degrees the scales of a strand stand off it, moving the clear shine toward the tip and the colored one toward the root" },
 	{ "layer1", material_kind::LAYER, 0, 1, 0.0f, 0.0f, "A material that shows where the layers' picture is red" },
 	{ "layer2", material_kind::LAYER, 1, 1, 0.0f, 0.0f, "A material that shows where the layers' picture is green" },
 	{ "layer3", material_kind::LAYER, 2, 1, 0.0f, 0.0f, "A material that shows where the layers' picture is blue" },
@@ -71,13 +73,13 @@ bool models::material_names_file ( material_kind kind ) {
 
 bool models::material_special ( const material& of ) {
 
-	const char* parts [ 6 ] = { "coat", "cloth", "through", "soft", "stretch", "glass" };
+	const char* parts [ 7 ] = { "coat", "cloth", "through", "soft", "stretch", "glass", "hair" };
 
 	for ( const char* part : parts )
 		if ( material_link_find ( of, stock::text ( part ) ) )
 			return true;
 
-	return of.coat > 0.0f || of.glass > 0.0f || of.stretch != 0.0f || of.cloth [ 0 ] + of.cloth [ 1 ] + of.cloth [ 2 ] + of.through [ 0 ] + of.through [ 1 ] + of.through [ 2 ] + of.soft [ 0 ] + of.soft [ 1 ] + of.soft [ 2 ] > 0.0f;
+	return of.coat > 0.0f || of.glass > 0.0f || of.hair > 0.0f || of.stretch != 0.0f || of.cloth [ 0 ] + of.cloth [ 1 ] + of.cloth [ 2 ] + of.through [ 0 ] + of.through [ 1 ] + of.through [ 2 ] + of.soft [ 0 ] + of.soft [ 1 ] + of.soft [ 2 ] > 0.0f;
 
 }
 

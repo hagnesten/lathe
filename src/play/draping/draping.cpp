@@ -338,6 +338,7 @@ void play::draping_hair ( const world::world& in, const lathe::hair_3d& from, dr
 	hair.width = stock::max ( from.width, 0.0f );
 	out.model = world::cells_text ( in, from.model );
 	out.picture = world::cells_text ( in, from.picture );
+	out.material = world::cells_text ( in, from.material );
 	out.color = { from.color.x, from.color.y, from.color.z, from.color.w };
 	out.rough = from.rough;
 	out.rule.damping = stock::max ( from.damping, 0.0f );
@@ -347,7 +348,12 @@ void play::draping_hair ( const world::world& in, const lathe::hair_3d& from, dr
 	out.rule.rate = from.rate;
 	out.rule.layer = from.layer;
 	out.rule.collide = from.collide;
-	out.mark = stock::hash_bytes ( &from, sizeof ( from ) );
+
+	uint8_t grown [ sizeof ( from ) - sizeof ( from.material ) ];
+
+	stock::bytes_copy ( grown, &from, __builtin_offsetof ( lathe::hair_3d, material ) );
+	stock::bytes_copy ( grown + __builtin_offsetof ( lathe::hair_3d, material ), &from.color, sizeof ( grown ) - __builtin_offsetof ( lathe::hair_3d, material ) );
+	out.mark = stock::hash_bytes ( grown, sizeof ( grown ) );
 
 }
 

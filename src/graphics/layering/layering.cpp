@@ -12,7 +12,7 @@ constinit const char* const graphics::layering_picture_names [ MESH_MATERIAL_PIC
 
 void graphics::layering_source ( stock::writer& out ) {
 
-	out.add ( "[material] uniform mesh_over {\n\tfloat4 layer [ 27 ];\n\tfloat4 edge;\n}\n[material] texture2d mesh_over_mask;\n" );
+	out.add ( "[material] uniform mesh_over {\n\tfloat4 layer [ 30 ];\n\tfloat4 edge;\n}\n[material] texture2d mesh_over_mask;\n" );
 
 	for ( int32_t l = 0; l < MATERIAL_LAYERS; l++ )
 		for ( const char* name : layering_picture_names )
@@ -41,6 +41,8 @@ void graphics::layering_source ( stock::writer& out ) {
 		"\tmade.glass = lerp ( below.glass, above.glass, amount );\n"
 		"\tmade.bend = lerp ( below.bend, above.bend, amount );\n"
 		"\tmade.thick = lerp ( below.thick, above.thick, amount );\n"
+		"\tmade.hair = lerp ( below.hair, above.hair, amount );\n"
+		"\tmade.hair_lift = lerp ( below.hair_lift, above.hair_lift, amount );\n"
 		"\treturn made;\n"
 		"}\n"
 		"\n"
@@ -54,7 +56,7 @@ void graphics::layering_source ( stock::writer& out ) {
 
 	for ( int32_t l = 0; l < MATERIAL_LAYERS; l++ ) {
 
-		int32_t first = l * 9;
+		int32_t first = l * 10;
 
 		out.add ( "\tat = uv * mesh_over.layer [ " ).number ( first + 3 ).add ( " ].xy + mesh_over.layer [ " ).number ( first + 3 ).add ( " ].zw;\n" );
 		out.add ( "\tworn = sample_bias ( mesh_over" ).number ( l + 1 ).add ( "_finish, mesh_picture_filter, at, mesh_finer ( ) );\n" );
@@ -69,6 +71,7 @@ void graphics::layering_source ( stock::writer& out ) {
 		out.add ( "\tabove.through = mesh_over.layer [ " ).number ( first + 6 ).add ( " ].rgb;\n\tabove.soft_spread = mesh_over.layer [ " ).number ( first + 6 ).add ( " ].w;\n" );
 		out.add ( "\tabove.soft = mesh_over.layer [ " ).number ( first + 7 ).add ( " ].rgb;\n\tabove.soft_depth = mesh_over.layer [ " ).number ( first + 7 ).add ( " ].w;\n" );
 		out.add ( "\tabove.glass = mesh_over.layer [ " ).number ( first + 8 ).add ( " ].x;\n\tabove.bend = mesh_over.layer [ " ).number ( first + 8 ).add ( " ].y;\n\tabove.thick = mesh_over.layer [ " ).number ( first + 8 ).add ( " ].z;\n" );
+		out.add ( "\tabove.hair = mesh_over.layer [ " ).number ( first + 9 ).add ( " ].x;\n\tabove.hair_lift = mesh_over.layer [ " ).number ( first + 9 ).add ( " ].y;\n" );
 		out.add ( "\tmade = layers_blend ( made, above, shown." ).add ( l == 0 ? "r" : l == 1 ? "g" : "b" ).add ( " * mesh_over.edge." ).add ( l == 0 ? "y" : l == 1 ? "z" : "w" ).add ( " );\n" );
 
 	}

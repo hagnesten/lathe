@@ -41,15 +41,26 @@ void play::drape_looks_gather ( const world::world& in, const stock::vector3d& o
 		draping_look_up ( in, one, what );
 
 		if ( cloth.form.get ( )->hair.points > 0 )
-			hair_looks_sheet ( *cloth.form.get ( ), points, from, place.rotation, sheet );
+			hair_looks_sheet ( *cloth.form.get ( ), points, from, place.rotation, what.material [ 0 ] != 0, sheet );
 		else
 			drape_looks_sheet ( *cloth.form.get ( ), points, from, sheet );
 
 		item.sheet = stock::shared < graphics::mesh_sheet > ( stock::move ( sheet ), stock::memory_tag::RENDER );
-		item.picture = stock::name ( what.picture );
-		item.metal = what.metal;
-		item.rough = what.rough;
-		gpu::format_srgb_light ( &what.color.x, item.color );
+		item.material = stock::name ( what.material );
+
+		if ( item.material.empty ( ) ) {
+
+			item.picture = stock::name ( what.picture );
+			item.metal = what.metal;
+			item.rough = what.rough;
+			gpu::format_srgb_light ( &what.color.x, item.color );
+
+		} else {
+
+			item.metal = 1.0f;
+			item.rough = 1.0f;
+
+		}
 
 		stock::matrix4 model = stock::transform_matrix ( enclosing_drawn ( in, within, physics::frames_whole ( from, block ), origin ) );
 

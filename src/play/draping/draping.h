@@ -82,6 +82,7 @@ namespace play {
 		forming_weave want;
 		const char* model = "";
 		const char* picture = "";
+		const char* material = "";
 		stock::vector4 color;
 		float metal = 0.0f;
 		float rough = 0.0f;

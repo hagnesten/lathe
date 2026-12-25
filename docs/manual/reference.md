@@ -3877,6 +3877,7 @@ Strands of hair or grass
 | `joint` | `text` |  | The joint of the character above it that carries the hair; empty follows the entity |
 | `model` | `text` |  | The surface it grows on; empty grows it on a ball of the size below |
 | `picture` | `text` |  | Its color from root to tip, down the picture; each lock takes its own column |
+| `material` | `text` |  | A .material file that says how it looks, in place of the picture, color and rough here; one with hair above 0 shines as strands do |
 | `color` | `vector4` | `{ 0.2f , 0.11f , 0.06f , 1.0f }` | Its color |
 | `rough` | `float` | `0.5f` | How rough it looks, from 0 to 1 (0.0 to 1.0) |
 | `size` | `vector3` | `{ 1.0f , 1.0f , 1.0f }` | The full size of the ball it grows on, in meters |

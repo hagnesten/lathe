@@ -15,7 +15,7 @@
 #define MATERIAL_WORN 7
 #define MATERIAL_LAYERS 3
 #define MATERIAL_CHOICES 3
-#define MATERIAL_FIELDS 47
+#define MATERIAL_FIELDS 49
 #define MATERIAL_KNOBS_MOST 64
 
 namespace models {
@@ -113,6 +113,8 @@ namespace models {
 		float soft_spread = 0.0f;
 		float stretch = 0.0f;
 		float stretch_turn = 0.0f;
+		float hair = 0.0f;
+		float hair_lift = 3.0f;
 		float glass = 0.0f;
 		float bend = 1.5f;
 		float thick = 0.1f;

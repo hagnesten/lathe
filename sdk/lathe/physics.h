@@ -508,6 +508,7 @@ namespace lathe {
 		text joint;
 		text model;
 		text picture;
+		text material;
 		vector4 color = { 0.2f, 0.11f, 0.06f, 1.0f };
 		float rough = 0.5f;
 		vector3 size = { 1.0f, 1.0f, 1.0f };

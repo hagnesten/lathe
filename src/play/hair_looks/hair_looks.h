@@ -13,9 +13,9 @@
 
 namespace play {
 
-	void hair_looks_sheet ( const physics::soft_form& form, const stock::list < stock::vector3 >& points, stock::vector3 from, stock::quaternion turned, graphics::mesh_sheet& out );
+	void hair_looks_sheet ( const physics::soft_form& form, const stock::list < stock::vector3 >& points, stock::vector3 from, stock::quaternion turned, bool strands, graphics::mesh_sheet& out );
 
-	void hair_looks_lock ( const stock::list < stock::vector3 >& line, float width, float across, stock::vector3 middle, graphics::mesh_sheet& out );
+	void hair_looks_lock ( const stock::list < stock::vector3 >& line, float width, float across, stock::vector3 middle, bool strands, graphics::mesh_sheet& out );
 
 	void hair_looks_lines ( const physics::soft_form& form, const stock::list < stock::vector3 >& points, stock::vector3 block, stock::list < stock::vector3d >& out );
 

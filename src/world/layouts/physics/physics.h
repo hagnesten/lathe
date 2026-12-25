@@ -856,6 +856,7 @@ namespace world {
 		ROWS_FIELD ( lathe::hair_3d, joint, .tip = "The joint of the character above it that carries the hair; empty follows the entity" ),
 		ROWS_FIELD ( lathe::hair_3d, model, .asset = TYPES_ASSET_MODEL, .tip = "The surface it grows on; empty grows it on a ball of the size below" ),
 		ROWS_FIELD ( lathe::hair_3d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "Its color from root to tip, down the picture; each lock takes its own column" ),
+		ROWS_FIELD ( lathe::hair_3d, material, .asset = TYPES_ASSET_MATERIAL, .tip = "A .material file that says how it looks, in place of the picture, color and rough here; one with hair above 0 shines as strands do" ),
 		ROWS_FIELD ( lathe::hair_3d, color, .color = true ),
 		ROWS_FIELD ( lathe::hair_3d, rough, .least = 0.0, .most = 1.0 ),
 		ROWS_FIELD ( lathe::hair_3d, size, .least = 0.001, .tip = "The full size of the ball it grows on, in meters" ),

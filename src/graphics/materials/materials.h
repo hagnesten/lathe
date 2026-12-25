@@ -14,7 +14,7 @@
 
 #define MESH_MATERIAL_PICTURES 5
 #define MATERIALS_MOST 4096
-#define MATERIALS_VALUE_BYTES 144
+#define MATERIALS_VALUE_BYTES 160
 #define MATERIALS_BUFFER_BYTES ( MATERIALS_VALUE_BYTES + WIND_VALUE_BYTES )
 
 namespace graphics {
@@ -38,10 +38,11 @@ namespace graphics {
 		float through [ 4 ] = { };
 		float soft [ 4 ] = { };
 		float glass [ 4 ] = { };
+		float strand [ 4 ] = { };
 
 	};
 
-	static_assert ( sizeof ( material_values ) == MATERIALS_VALUE_BYTES, "the values are read as nine float4 by the shaders" );
+	static_assert ( sizeof ( material_values ) == MATERIALS_VALUE_BYTES, "the values are read as ten float4 by the shaders" );
 
 	struct material_buffer {
 

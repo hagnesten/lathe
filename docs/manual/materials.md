@@ -50,7 +50,9 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `soft_depth` | 0.01 | how many meters of the body light passes before about a third is left |
 | `soft_spread` | 0 | how many meters light spreads sideways under the surface; 0 not at all |
 | `stretch` | 0 | draws highlights out along the surface, below 0 across it, -1 to 1 |
-| `stretch_turn` | 0 | turns that direction; 1 is a full turn |
+| `stretch_turn` | 0 | turns that direction, and the way strands of hair run; 1 is a full turn |
+| `hair` | 0 | how much it answers light as [strands of hair](#hair) rather than as a surface |
+| `hair_lift` | 3 | how many degrees the scales of a strand stand off it, 0 to 10 |
 | `glass` | 0 | how much light passes, bent, through glass, water or ice; `color` and `picture` tint it |
 | `bend` | 1.5 | how strongly it bends light: 1.33 for water, 1.5 for glass, 2.4 for diamond, 1 not at all |
 | `thick` | 0.1 | how many meters light travels inside; more moves what is behind further |
@@ -88,12 +90,28 @@ A few fields change how light meets the surface. Each works with the sun, every 
 | leaves, paper, a curtain, a lampshade | `through 0.5 0.7 0.2 1` on a thin shape |
 | skin, wax, milk, marble | `soft 0.8 0.3 0.2 1`; red reaches farther than blue in skin |
 | ears, candles, jade | `soft` and `through` together, with `soft_depth` near the thickness light should pass |
-| brushed metal, hair | `stretch 0.8`, turned with `stretch_turn` |
+| brushed metal | `stretch 0.8`, turned with `stretch_turn` |
+| hair, fur, a horse's tail | `hair 1`, `rough 0.35` |
 | eyes | `coat 1` over a picture of the iris |
 
 With `soft`, a sun or lamp that casts shadows also reaches into the body: what is left at a point falls with the thickness between it and the light, as the shadow map saw it.
 
 `soft_spread` softens the edges of light and shadow on the body and the light in its small bumps, while its picture stays sharp: about 0.003 for skin, 0.01 for marble or wax. The strongest color of `soft` spreads whole and the others by their share of it, so the edge of a shadow on skin turns red. Light spreads between the parts of soft things that the camera sees and that are near each other in the scene, never to what lies behind. A view with such a material draws its solid things once more; see-through materials and ones with their own `shading` do not spread light, and code may set `soft_spread` only when the file's own is above 0.
+
+## Hair
+
+![Four heads of dark, chestnut, copper and blond hair with a lamp behind them: a band of shine runs across the strands and light comes through at the crown](../media/hair-light.png)
+
+With `hair 1` a surface answers light as many thin, clear, dyed strands do:
+
+- a clear shine from the outside of the strands, in a band across them,
+- a second, wider shine in the hair's own color, from light that turned back inside them; `hair_lift` moves the first toward the tips and the second toward the roots,
+- light that comes through from behind, colored by the hair,
+- light passed on from strand to strand, more in light hair than in dark.
+
+`color` and `picture` say what color light has after passing through one strand, `rough` how wide the shines are, and `soft_depth` how many meters of hair light passes before about a third is left. Leave `metal` at 0.
+
+Strands run down the picture, from root to tip, as they do on hair cards; `stretch_turn 0.25` makes them run along it. A material's [code](#painted-by-code) can set `made.strand`, the direction from root to tip in the world, for each place. Cut-out hair cards also want `cutout` and `sides both`. Simulated hair takes such a material in the `material` of its [`hair_3d`](physics.md#hair).
 
 ## Glass
 

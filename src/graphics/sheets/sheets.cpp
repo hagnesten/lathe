@@ -23,14 +23,14 @@ void graphics::sheets_point ( mesh_sheet& into, const float* position, const flo
 
 }
 
-void graphics::sheets_seal ( mesh_sheet& of ) {
+void graphics::sheets_seal ( mesh_sheet& of, bool leaning ) {
 
 	int32_t count = of.points.count ( ) / SHEET_POINT_FLOATS;
 	stock::list < models::tangent_sum > sums;
 
 	sums.resize ( count );
 
-	for ( int32_t i = 0; i + 2 < of.corners.count ( ); i += 3 ) {
+	for ( int32_t i = 0; leaning && i + 2 < of.corners.count ( ); i += 3 ) {
 
 		models::tangent_corner corners [ 3 ];
 
@@ -47,7 +47,7 @@ void graphics::sheets_seal ( mesh_sheet& of ) {
 
 	}
 
-	for ( int32_t v = 0; v < count; v++ ) {
+	for ( int32_t v = 0; leaning && v < count; v++ ) {
 
 		float* point = of.points.data ( ) + v * SHEET_POINT_FLOATS;
 

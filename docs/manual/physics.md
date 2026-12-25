@@ -352,6 +352,7 @@ A `hair_3d` grows strands on a ball or a model and simulates them: they hang, be
 | `size` | 1 1 1 | the full size of that ball in meters |
 | `cover` | 0.55 | how far down from the top it grows: 0.5 the upper half, 1 all of it |
 | `picture`, `color`, `rough` | none, brown, 0.5 | how it looks; the picture runs from root to tip and each lock takes its own column |
+| `material` | none | a material that says how it looks instead; one with [`hair 1`](materials.md#hair) shines as strands do |
 | `strands` | 200 | strands that are simulated, up to 1024 |
 | `locks` | 2000 | locks that are drawn, up to 16384 |
 | `points` | 10 | points along a strand, 4 to 32; more bend finer and cost more |

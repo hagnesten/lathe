@@ -61,6 +61,7 @@ constinit const char* const graphics::palettes_table_source =
 	"\tfloat4 through;\n"
 	"\tfloat4 soft;\n"
 	"\tfloat4 glass;\n"
+	"\tfloat4 strand;\n"
 	"\tfloat4 wind_bend;\n"
 	"\tfloat4 wind_phase;\n"
 	"}\n"

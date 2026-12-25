@@ -50,7 +50,7 @@ namespace graphics {
 
 	void sheets_point ( mesh_sheet& into, const float* position, const float* normal, const float* uv );
 
-	void sheets_seal ( mesh_sheet& of );
+	void sheets_seal ( mesh_sheet& of, bool leaning = true );
 
 	const sheet_place* sheets_put ( mesh_drawer& drawer, const mesh_sheet& sheet );
 

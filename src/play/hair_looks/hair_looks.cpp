@@ -2,16 +2,17 @@
 #include "graphics/meshes/meshes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
+#include "stock/memory/bytes/bytes.h"
 
-void play::hair_looks_sheet ( const physics::soft_form& form, const stock::list < stock::vector3 >& points, stock::vector3 from, stock::quaternion turned, graphics::mesh_sheet& out ) {
+void play::hair_looks_sheet ( const physics::soft_form& form, const stock::list < stock::vector3 >& points, stock::vector3 from, stock::quaternion turned, bool strands, graphics::mesh_sheet& out ) {
 
 	const physics::soft_hair& hair = form.hair;
 	stock::list < stock::vector3 > line;
 	stock::vector3 middle;
-	int32_t strands = points.count ( ) / hair.points;
+	int32_t roots = points.count ( ) / hair.points;
 
-	for ( int32_t s = 0; s < strands; s++ )
-		middle = middle + ( points [ s * hair.points ] - from ) / static_cast < float > ( strands );
+	for ( int32_t s = 0; s < roots; s++ )
+		middle = middle + ( points [ s * hair.points ] - from ) / static_cast < float > ( roots );
 
 	for ( int32_t i = 0; i < hair.locks.count ( ); i++ ) {
 
@@ -31,15 +32,15 @@ void play::hair_looks_sheet ( const physics::soft_form& form, const stock::list 
 
 		}
 
-		hair_looks_lock ( line, hair.width, ( static_cast < float > ( i ) + 0.5f ) / static_cast < float > ( hair.locks.count ( ) ), middle, out );
+		hair_looks_lock ( line, hair.width, ( static_cast < float > ( i ) + 0.5f ) / static_cast < float > ( hair.locks.count ( ) ), middle, strands, out );
 
 	}
 
-	graphics::sheets_seal ( out );
+	graphics::sheets_seal ( out, !strands );
 
 }
 
-void play::hair_looks_lock ( const stock::list < stock::vector3 >& line, float width, float across, stock::vector3 middle, graphics::mesh_sheet& out ) {
+void play::hair_looks_lock ( const stock::list < stock::vector3 >& line, float width, float across, stock::vector3 middle, bool strands, graphics::mesh_sheet& out ) {
 
 	uint32_t first = static_cast < uint32_t > ( out.points.count ( ) / MESH_POINT_FLOATS );
 	int32_t last = line.count ( ) - 1;
@@ -62,9 +63,13 @@ void play::hair_looks_lock ( const stock::list < stock::vector3 >& line, float w
 			float turn = 2.0f * stock::pi_float * static_cast < float > ( s ) / HAIR_LOOKS_SIDES;
 			stock::vector3 ring = side * stock::cos ( turn ) + other * stock::sin ( turn );
 			stock::vector3 at = line [ k ] + ring * wide;
-			stock::vector3 normal = stock::normalize ( out_of + ring * HAIR_LOOKS_ROUND );
+			stock::vector3 normal = strands ? ring : stock::normalize ( out_of + ring * HAIR_LOOKS_ROUND );
+			stock::vector3 aside = stock::cross ( ring, along );
 
 			graphics::sheets_point ( out, &at.x, &normal.x, &picture.x );
+
+			if ( strands )
+				stock::bytes_copy ( out.points.data ( ) + out.points.count ( ) - SHEET_POINT_FLOATS + 8, &aside, 12 );
 
 		}
 
