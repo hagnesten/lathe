@@ -100,6 +100,8 @@ When a `nav_mesh_3d` is selected, the 3D scene view tints its polygons blue, out
 
 ## Tile maps
 
+![A runner in a maze of tiles, with a yellow line along the rest of its way to a coin](../media/tile-paths.png)
+
 An entity with a `nav_agent_2d` walks a `tile_map_2d`, with no mesh to bake. On a map with `solid` on, the open cells are the ground, along with tiles the map's rules mark as open. On any other map the cells that hold a tile are the ground.
 
 | Field | Default | Meaning |
