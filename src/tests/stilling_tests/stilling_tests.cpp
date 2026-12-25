@@ -163,6 +163,8 @@ void tests::stilling_bar_is_even ( check& report ) {
 
 	stilling_show ( shell, 1920.0f );
 	report.expect ( shell_node ( shell, gui::node_kind::SELECTABLE, "Still" ) != nullptr, "the Game view offers a still while the game plays" );
+	shell_frame_at ( shell, nullptr, false );
+	shell_frame_at ( shell, nullptr, false );
 	shell_click ( shell, gui::node_kind::SELECTABLE, "Still" );
 	report.expect ( shell.still.on && shell.log.back ( ).starts ( "still_start" ), "clicking it starts one, through still_start" );
 
