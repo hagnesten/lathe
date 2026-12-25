@@ -118,14 +118,15 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 
 	walk = world::query_walk ( );
 
-	while ( !nearby && world::query_each ( in, in.types.light_3d, walk, chunk ) ) {
+	while ( ( !nearby || !out.traced ) && world::query_each ( in, in.types.light_3d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
 			lathe::light_3d light;
 
 			world::cells_read ( in, chunk.ids [ r ], in.types.light_3d, light );
-			nearby = nearby || light.contact > 0.0f;
+			nearby = nearby || light.contact > 0.0f || light.traced;
+			out.traced = out.traced || ( light.traced && light.shadows );
 
 		}
 

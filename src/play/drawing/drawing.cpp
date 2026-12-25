@@ -1898,6 +1898,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 				found.outer = stock::cos ( stock::clamp ( light.cone, 1.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
 				found.inner = stock::cos ( stock::clamp ( stock::min ( light.inner, light.cone ), 0.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
 				found.shadows = light.shadows && light.intensity > 0.0f;
+				found.traced = light.traced;
 				found.real = light.unit != lathe::LIGHT_3D_PLAIN;
 				found.shade = stock::name ( world::cells_text ( in, light.shade ) );
 				found.spread = light.unit != lathe::LIGHT_3D_LUMENS ? 0.0f : light.kind == lathe::LIGHT_3D_SPOT ? ( 2.0f - found.outer - found.inner ) * 0.25f : 1.0f;

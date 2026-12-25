@@ -89,7 +89,7 @@
 #define MESH_SKY_BRIGHTEST 60000.0f
 #define MESH_SH_TERMS 9
 #define MESH_LAMP_SETS_MOST 32
-#define MESH_PASS_ITEMS 21
+#define MESH_PASS_ITEMS 22
 #define MESH_RINGS 4
 #define MESH_RING_SIZE 1024
 #define MESH_RING_SIZE_LEAST 256u
@@ -153,6 +153,8 @@ namespace graphics {
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 	};
+
+	struct lamping_choice;
 
 	struct mesh_item {
 
@@ -287,6 +289,7 @@ namespace graphics {
 		int32_t form = MESH_LAMP_FLAT;
 		float wide = 0.0f;
 		bool shadows = false;
+		bool traced = false;
 		int32_t shadow_first = -1;
 		int32_t shadow_tiles = 0;
 		uint64_t key = 0;
@@ -362,6 +365,7 @@ namespace graphics {
 		uint32_t traced = 0;
 		uint32_t spilled = 0;
 		uint32_t sunned = 0;
+		uint32_t lamped = 0;
 		gpu::bind_set set;
 
 	};
@@ -435,6 +439,9 @@ namespace graphics {
 		gpu::texture sunned;
 		int32_t sunned_binding = 0;
 		bool sun_lacking = false;
+		gpu::texture lamped;
+		int32_t lamped_binding = 0;
+		const lamping_choice* lamped_by = nullptr;
 		gpu::texture spread;
 		int32_t spread_binding = 0;
 		int32_t deep_binding = 0;
@@ -751,6 +758,8 @@ namespace graphics {
 	float meshes_layers ( uint32_t mask );
 
 	float meshes_lit ( const mesh_item& item );
+
+	float meshes_lamp_tiles ( const mesh_lamp& lamp );
 
 	void meshes_lamp_write ( const mesh_lamp& lamp, float* out );
 

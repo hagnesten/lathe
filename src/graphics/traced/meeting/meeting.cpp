@@ -8,7 +8,7 @@
 #include "stock/strings/writer/writer.h"
 #include "tools/profiler/marks/marks.h"
 
-constinit const char* const graphics::meeting_trace_source =
+constinit const char* const graphics::meeting_rays_source =
 	"[draw] uniform met_knobs {\n"
 	"\tfloat4 right;\n"
 	"\tfloat4 up;\n"
@@ -25,7 +25,6 @@ constinit const char* const graphics::meeting_trace_source =
 	"[pass] texture2d met_facing;\n"
 	"[pass] texture2d met_gloss;\n"
 	"[pass] image2d < rgba32ui > met_hits;\n"
-	"[pass] image2d < r32ui > met_ways;\n"
 	"\n"
 	"float met_away ( float depth ) {\n"
 	"\tfloat4 by = met_knobs.deep_by;\n"
@@ -51,6 +50,24 @@ constinit const char* const graphics::meeting_trace_source =
 	"\t}\n"
 	"\treturn ( float2 ( spot ) + 0.5 ) / 1024.0;\n"
 	"}\n"
+	"\n"
+	"float3 met_looked ( int2 full, float depth, float3 flat, float2 even ) {\n"
+	"\tfloat away = met_away ( depth );\n"
+	"\tfloat2 on = ( float2 ( full ) + 0.5 ) / met_knobs.row.yz * 2.0 - 1.0;\n"
+	"\tfloat2 across = ( float2 ( on.x, -on.y ) - met_knobs.view.xy ) * float2 ( met_knobs.right.w, met_knobs.up.w );\n"
+	"\tbool flat_lens = met_knobs.view.z > 0.5;\n"
+	"\tif ( !flat_lens )\n"
+	"\t\tacross *= away;\n"
+	"\tfloat3 look = met_knobs.right.xyz * across.x + met_knobs.up.xyz * across.y + cross ( met_knobs.up.xyz, met_knobs.right.xyz ) * away;\n"
+	"\tif ( flat_lens )\n"
+	"\t\treturn look;\n"
+	"\tfloat2 slide = ( even * 2.0 - 1.0 ) * float2 ( met_knobs.right.w, met_knobs.up.w ) / met_knobs.row.yz * away;\n"
+	"\tfloat3 beside = look + met_knobs.right.xyz * slide.x + met_knobs.up.xyz * slide.y;\n"
+	"\treturn beside * clamp ( dot ( look, flat ) / min ( dot ( beside, flat ), -0.000001 ), 0.98, 1.02 );\n"
+	"}\n";
+
+constinit const char* const graphics::meeting_trace_source =
+	"[pass] image2d < r32ui > met_ways;\n"
 	"\n"
 	"float3 met_leaning ( float3 n, float3 v, float a, float2 chance ) {\n"
 	"\tfloat3 across = facing_across ( n );\n"
@@ -100,22 +117,10 @@ constinit const char* const graphics::meeting_trace_source =
 	"\t\tstore ( met_ways, at, uint4 ( 0u ) );\n"
 	"\t\treturn;\n"
 	"\t}\n"
-	"\tfloat3 ahead = cross ( met_knobs.up.xyz, met_knobs.right.xyz );\n"
-	"\tfloat away = met_away ( depth );\n"
-	"\tfloat2 on = ( float2 ( full ) + 0.5 ) / met_knobs.row.yz * 2.0 - 1.0;\n"
-	"\tfloat2 across = ( float2 ( on.x, -on.y ) - met_knobs.view.xy ) * float2 ( met_knobs.right.w, met_knobs.up.w );\n"
-	"\tbool flat_lens = met_knobs.view.z > 0.5;\n"
-	"\tif ( !flat_lens )\n"
-	"\t\tacross *= away;\n"
-	"\tfloat3 look = met_knobs.right.xyz * across.x + met_knobs.up.xyz * across.y + ahead * away;\n"
 	"\tfloat3 n = facing_flat ( gloss.xyz );\n"
 	"\tfloat3 flat = facing_flat ( load ( met_facing, full, 0 ).xyz );\n"
-	"\tif ( !flat_lens ) {\n"
-	"\t\tfloat2 slide = ( met_even ( thread.yx + 977u, uint ( met_knobs.view.w ) ) * 2.0 - 1.0 ) * float2 ( met_knobs.right.w, met_knobs.up.w ) / met_knobs.row.yz * away;\n"
-	"\t\tfloat3 beside = look + met_knobs.right.xyz * slide.x + met_knobs.up.xyz * slide.y;\n"
-	"\t\tlook = beside * clamp ( dot ( look, flat ) / min ( dot ( beside, flat ), -0.000001 ), 0.98, 1.02 );\n"
-	"\t}\n"
-	"\tfloat3 v = flat_lens ? -ahead : -normalize ( look );\n"
+	"\tfloat3 look = met_looked ( full, depth, flat, met_even ( thread.yx + 977u, uint ( met_knobs.view.w ) ) );\n"
+	"\tfloat3 v = met_knobs.view.z > 0.5 ? cross ( met_knobs.right.xyz, met_knobs.up.xyz ) : -normalize ( look );\n"
 	"\tfloat2 chance = met_chance ( thread.xy, uint ( met_knobs.view.w ) );\n"
 	"\tbool shade = met_knobs.row.w > 1.5;\n"
 	"\tfloat3 way = shade ? met_sunward ( chance ) : matte ? met_spread ( n, chance ) : reflect ( -v, met_leaning ( n, v, gloss.z * gloss.z, chance ) );\n"
@@ -172,7 +177,7 @@ bool graphics::meeting_begin ( meeting_drawer& drawer, const mesh_drawer& meshes
 
 	shade::result code [ 7 ];
 	stock::writer whole;
-	stock::text trace = stock::writer ( ).add ( facings_source ).add ( meeting_trace_source ).take ( );
+	stock::text trace = stock::writer ( ).add ( facings_source ).add ( meeting_rays_source ).add ( meeting_trace_source ).take ( );
 
 	meshes_source ( whole, meeting_source );
 	drawer.on = meshes.on;
@@ -415,12 +420,9 @@ bool graphics::meeting_draw ( meeting_drawer& drawer, mesh_drawer& meshes, const
 
 }
 
-bool graphics::meeting_trace ( meeting_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, const meeting_picture& into ) {
+void graphics::meeting_knobs_fill ( const meeting_view& view, const meeting_picture& into, meeting_knobs& knobs ) {
 
-	const gpu::texture pictures [ 5 ] = { view.surfaces->deep, view.surfaces->facing, view.gloss, into.hits, into.ways };
-	gpu::bind_item items [ 6 ];
 	crease_lens lens;
-	meeting_knobs knobs;
 
 	creases_lens ( view.view_projection, view.eye, lens );
 	stock::bytes_copy ( knobs.right, lens.right, 16 );
@@ -445,6 +447,16 @@ bool graphics::meeting_trace ( meeting_drawer& drawer, const around_state& aroun
 
 	stock::bytes_copy ( knobs.sun, &sun, 12 );
 	knobs.sun [ 3 ] = view.light->sun_wide;
+
+}
+
+bool graphics::meeting_trace ( meeting_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, const meeting_picture& into ) {
+
+	const gpu::texture pictures [ 5 ] = { view.surfaces->deep, view.surfaces->facing, view.gloss, into.hits, into.ways };
+	gpu::bind_item items [ 6 ];
+	meeting_knobs knobs;
+
+	meeting_knobs_fill ( view, into, knobs );
 	items [ 0 ].slot = drawer.trace_bindings [ 0 ];
 	items [ 0 ].rays = around.scene;
 

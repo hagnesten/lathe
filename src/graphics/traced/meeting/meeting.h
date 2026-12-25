@@ -23,6 +23,8 @@ namespace graphics {
 
 	struct relighting_picture;
 
+	extern const char* const meeting_rays_source;
+
 	extern const char* const meeting_trace_source;
 
 	extern const char* const meeting_marks_source;
@@ -50,6 +52,8 @@ namespace graphics {
 		gpu::texture gloss;
 		bool matte = false;
 		bool shade = false;
+		bool lamps = false;
+		uint32_t fresh = 0;
 		float reach = 0.0f;
 		float rough = 0.0f;
 		float spill = 0.0f;
@@ -108,6 +112,8 @@ namespace graphics {
 	bool meeting_gloss_begin ( gpu::commands list, meeting_drawer& drawer, const crease_picture& surfaces, gpu::texture& into );
 
 	bool meeting_draw ( meeting_drawer& drawer, mesh_drawer& meshes, const around_state& around, gpu::commands list, const meeting_view& view, const meeting_picture& into );
+
+	void meeting_knobs_fill ( const meeting_view& view, const meeting_picture& into, meeting_knobs& knobs );
 
 	bool meeting_trace ( meeting_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, const meeting_picture& into );
 
