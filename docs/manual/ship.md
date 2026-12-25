@@ -33,7 +33,7 @@ Every ship made for a project leaves a record of its sizes in the game's folder,
 ## What it does
 
 1. Checks the name (a plain file name), the scene file, the module folder and the action file.
-2. Builds the module with optimization and without debug information. Its objects go to `build/modules/<name>-ship`. The module's [importers](scripting.md#importers) then read their files for the pack, and the project's checks run if one of them stops a ship.
+2. Builds the module with optimization across all its files and without debug information. Functions and tables that nothing uses are left out. Its objects go to `build/modules/<name>-ship`. The module's [importers](scripting.md#importers) then read their files for the pack, and the project's checks run if one of them stops a ship.
 3. Copies into the bundle folder (`build/ship/<name>` unless `--out` says otherwise): the scene, the action file and this program as `<name>.exe`, marked as a windowed program so no console opens beside the game (`os::subsystem_set`); run from a terminal it still prints there. On Linux the program is `<name>`, with no suffix and its run permission kept. The module goes [into the program](#code-inside-the-program).
 4. Writes the pack, `<name>.billet`, and one for each [part](#parts).
 5. Writes `<name>.game`, the game file below.

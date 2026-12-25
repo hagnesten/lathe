@@ -732,6 +732,55 @@ void tests::driver_optimizes_across_files ( check& report ) {
 
 }
 
+void tests::driver_leaves_out_unused_code ( check& report ) {
+
+	code::toolset tools;
+	code::build_request asked;
+	code::build_result made;
+	stock::text root;
+	stock::text why;
+
+	if ( !driver_prepare ( "driver_leaves_out_unused_code", tools, asked.sdk, root ) )
+		return;
+
+	build_write ( root, "game.h", "#pragma once\n#include \"lathe.h\"\nnamespace game {\nstruct [[lathe::resource]] score { int64_t points = 0; };\nextern const int32_t spare_rows [ 4 ];\nint32_t spare ( int32_t value );\nint32_t deeper ( int32_t value );\n}\n" );
+	build_write ( root, "spare.cpp", "#include \"game.h\"\nconst int32_t game::spare_rows [ 4 ] = { 73856093, 19349663, 83492791, 15485863 };\nint32_t game::spare ( int32_t value ) { return deeper ( value ) + spare_rows [ value & 3 ]; }\n" );
+	build_write ( root, "deeper.cpp", "#include \"game.h\"\nint32_t game::deeper ( int32_t value ) { return value * 7451 + 104677; }\n" );
+	build_write ( root, "game.cpp", "#include \"game.h\"\nnamespace game {\n[[lathe::system ( tick )]]\nvoid count ( score& total ) { total.points += 86028121; }\n}\n" );
+	asked.name = stock::text ( "game" );
+	asked.sources.push ( stock::path_join ( root, "game.h" ) );
+	asked.sources.push ( stock::path_join ( root, "spare.cpp" ) );
+	asked.sources.push ( stock::path_join ( root, "deeper.cpp" ) );
+	asked.sources.push ( stock::path_join ( root, "game.cpp" ) );
+	asked.folder = stock::path_join ( root, "plain" );
+
+	bool plain = code::build_module ( tools, asked, made );
+
+	report.expect ( plain && driver_holds_number ( made.library, 104677 ) && driver_holds_number ( made.library, 73856093 ), "a build for development keeps a function and a table nothing uses" );
+	asked.folder = stock::path_join ( root, "whole" );
+	asked.optimize = true;
+
+	bool whole = code::build_module ( tools, asked, made );
+	stock::writer said;
+
+	code::problems_write ( made.report, said );
+	report.expect ( whole && driver_holds_number ( made.library, 86028121 ), whole ? "a build for shipping keeps what a system does" : said.get ( ) );
+	report.expect ( whole && !driver_holds_number ( made.library, 73856093 ), "it leaves out the table" );
+	report.expect ( whole && !driver_holds_number ( made.library, 104677 ), "and the function only the unused one calls" );
+
+	{
+
+		code::loaded_module held;
+		bool loaded = whole && code::load_in_place ( made.library, held, why );
+
+		report.expect ( loaded && held.entry, loaded ? "and the module loads" : why.get ( ) );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::driver_reports_errors_with_places ( check& report ) {
 
 	code::toolset tools;
@@ -1318,6 +1367,7 @@ void tests::driver_tests ( suite& into ) {
 	into.add ( "driver_sends_events_after_a_time", driver_sends_events_after_a_time );
 	into.add ( "driver_builds_only_what_changed", driver_builds_only_what_changed );
 	into.add ( "driver_optimizes_across_files", driver_optimizes_across_files );
+	into.add ( "driver_leaves_out_unused_code", driver_leaves_out_unused_code );
 	into.add ( "driver_reports_errors_with_places", driver_reports_errors_with_places );
 	into.add ( "driver_checks_code_not_saved", driver_checks_code_not_saved );
 	into.add ( "driver_analyzes_a_module", driver_analyzes_a_module );

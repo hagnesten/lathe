@@ -125,6 +125,8 @@ namespace tests {
 
 	void driver_optimizes_across_files ( check& report );
 
+	void driver_leaves_out_unused_code ( check& report );
+
 	void driver_reports_errors_with_places ( check& report );
 
 	void driver_checks_code_not_saved ( check& report );
