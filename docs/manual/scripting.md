@@ -717,6 +717,7 @@ void menu ( lathe::saves kept, pause_menu& page ) {
 | `count ( )`, `look ( i )` | The saves, newest first: slot, title, time in seconds since 1970, tick and size, and `problem` when a file is damaged |
 
 - A save holds every entity, component and resource, so the ticks after loading come out as they would have without it. A field marked `[[lathe::saved ( off )]]` starts afresh instead, for what should not outlive a session, such as a menu that was open.
+- A variable outside every type, and a static member of a component or resource, is not part of the world, so saves and rewinding leave it out. The build warns about each in the Error List. Keep it in a resource instead, or mark it `[[lathe::saved ( off )]]` when it is meant to be left out. Constants are not warned about.
 - What is asked happens between ticks, in the order it was asked, also while the game is paused. `keep` and `open` return false at once when the slot's name is not made of small letters, digits, `-` and `_`, when a save is missing or damaged, and while a recording is watched.
 - A tick system cannot save. Let it set a field or send an event that a frame system reads, as for a checkpoint.
 - A file is written beside the old one and then takes its place, so a crash or a full disk leaves the old save as it was. A damaged file is never loaded, and the running game goes on.

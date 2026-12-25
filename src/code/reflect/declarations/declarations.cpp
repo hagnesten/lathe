@@ -1039,6 +1039,8 @@ void code::declare_member_or_function ( declare_reader& reader, stock::list < de
 
 	bool is_static = false;
 	bool is_virtual = false;
+	bool is_fixed = false;
+	bool is_elsewhere = false;
 	const char* specifiers [ 12 ] = { "static", "constexpr", "inline", "virtual", "mutable", "explicit", "consteval", "constinit", "thread_local", "extern", "friend", "register" };
 
 	for ( bool more = true; more; ) {
@@ -1051,6 +1053,8 @@ void code::declare_member_or_function ( declare_reader& reader, stock::list < de
 
 				is_static = is_static || stock::equal ( word, "static" );
 				is_virtual = is_virtual || stock::equal ( word, "virtual" );
+				is_fixed = is_fixed || stock::equal ( word, "constexpr" );
+				is_elsewhere = is_elsewhere || stock::equal ( word, "extern" );
 				reader.at++;
 				more = true;
 
@@ -1142,7 +1146,25 @@ void code::declare_member_or_function ( declare_reader& reader, stock::list < de
 
 	}
 
+	is_fixed = is_fixed || reader.into->types [ type ].is_const;
+
 	if ( !holder ) {
+
+		bool variable = declare_at_mark ( reader, "=" ) || declare_at_mark ( reader, ";" ) || declare_at_mark ( reader, "{" ) || declare_at_mark ( reader, "[" ) || declare_at_mark ( reader, "," );
+
+		if ( variable && !is_fixed && !is_elsewhere && name.find ( "::" ) < 0 ) {
+
+			declared_member loose;
+
+			loose.name = name;
+			loose.type = type;
+			loose.is_static = is_static;
+			loose.attributes = attributes;
+			loose.line = start.line;
+			loose.column = start.column;
+			reader.into->loose.push ( stock::move ( loose ) );
+
+		}
 
 		declare_skip_declaration ( reader );
 
@@ -1157,6 +1179,7 @@ void code::declare_member_or_function ( declare_reader& reader, stock::list < de
 		member.name = name;
 		member.type = type;
 		member.is_static = is_static;
+		member.is_fixed = is_fixed;
 		member.attributes = attributes;
 		member.line = start.line;
 		member.column = start.column;

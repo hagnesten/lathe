@@ -23,6 +23,17 @@ stock::text code::model_choices ( const declaration& one ) {
 
 }
 
+void code::model_warn_unsaved ( const stock::text& file, const declared_member& member, const char* why, problems& report ) {
+
+	const declared_attribute* saved = declare_find_attribute ( member.attributes, "saved" );
+
+	if ( saved && saved->arguments.count ( ) == 1 && saved->arguments [ 0 ].name == "off" )
+		return;
+
+	report.add ( problem_level::WARNING, file.get ( ), member.line, member.column, stock::writer ( ).add ( member.name ).add ( why ) );
+
+}
+
 bool code::model_build ( const char* module_name, const stock::list < model_source >& sources, model& out, problems& report ) {
 
 	int32_t errors = report.errors;
@@ -65,6 +76,9 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 		if ( source.header )
 			out.headers.push ( source.path );
+
+		for ( const declared_member& loose : source.unit->loose )
+			model_warn_unsaved ( source.path, loose, " is a variable outside the world, so saves and rewinding leave it out; keep it in a [[lathe::resource]], or mark it [[lathe::saved ( off )]] if that is meant", report );
 
 		for ( const declaration& one : source.unit->declarations ) {
 
@@ -262,8 +276,14 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 		for ( const declared_member& member : one.members ) {
 
-			if ( member.is_static )
+			if ( member.is_static ) {
+
+				if ( !member.is_fixed )
+					model_warn_unsaved ( one.file, member, " is static, so every entity shares it and saves leave it out; make it a field, or mark it [[lathe::saved ( off )]] if that is meant", report );
+
 				continue;
+
+			}
 
 			if ( member.is_bit_field ) {
 

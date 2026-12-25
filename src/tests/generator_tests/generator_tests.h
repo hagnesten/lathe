@@ -22,6 +22,8 @@ namespace tests {
 
 	void generator_model_reports_mistakes ( check& report );
 
+	void generator_warns_of_what_saves_leave_out ( check& report );
+
 	void generator_suggests_close_names ( check& report );
 
 	void generator_emits_registration_and_glue ( check& report );

@@ -54,6 +54,7 @@ namespace code {
 		bool has_default = false;
 		stock::text default_text;
 		bool is_static = false;
+		bool is_fixed = false;
 		bool is_bit_field = false;
 		stock::list < declared_attribute > attributes;
 		int32_t line = 0;
@@ -99,6 +100,7 @@ namespace code {
 
 		stock::list < declaration > declarations;
 		stock::list < declaration > methods;
+		stock::list < declared_member > loose;
 		stock::list < type_ref > types;
 		bool every_function = false;
 		bool every_template = false;

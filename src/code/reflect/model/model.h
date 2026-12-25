@@ -240,6 +240,8 @@ namespace code {
 
 	stock::text model_choices ( const declaration& one );
 
+	void model_warn_unsaved ( const stock::text& file, const declared_member& member, const char* why, problems& report );
+
 	bool model_build ( const char* module_name, const stock::list < model_source >& sources, model& out, problems& report );
 
 	bool model_number ( const stock::text& from, double& out );

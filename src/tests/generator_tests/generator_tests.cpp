@@ -189,6 +189,35 @@ void tests::generator_model_reports_mistakes ( check& report ) {
 
 }
 
+void tests::generator_warns_of_what_saves_leave_out ( check& report ) {
+
+	const char* header = "namespace game { struct [[lathe::component]] lamp { float glow = 1.0f; static int32_t lit; static constexpr int32_t most = 4; [[lathe::saved ( off )]] static int32_t seen; }; }";
+	const char* code =
+		"int32_t game::lamp::lit = 0;\n"
+		"int32_t score = 0;\n"
+		"namespace game {\n"
+		"static float times [ 4 ];\n"
+		"const int32_t rounds = 3;\n"
+		"constexpr float pace = 2.0f;\n"
+		"extern int32_t other;\n"
+		"[[lathe::saved ( off )]] int32_t drawn = 0;\n"
+		"int32_t twice ( int32_t of ) { int32_t made = of * 2; return made; }\n"
+		"}\n";
+	code::model made;
+	code::problems problems;
+
+	report.expect ( generator_build ( header, code, made, problems ) && problems.errors == 0, "a module that keeps things where no save finds them still builds" );
+	report.same ( problems.warnings, 3, "with a warning for each" );
+	report.expect ( problems.has ( "lit is static, so every entity shares it and saves leave it out" ), "a static member of a component" );
+	report.expect ( problems.has ( "score is a variable outside the world" ) && problems.has ( "times is a variable outside the world" ), "and variables of the module" );
+	report.expect ( !problems.has ( "most" ) && !problems.has ( "seen" ) && !problems.has ( "rounds" ) && !problems.has ( "pace" ) && !problems.has ( "other" ) && !problems.has ( "drawn" ) && !problems.has ( "made" ), "but not what never changes, is marked, or lives inside a function" );
+
+	for ( const code::problem& one : problems.items )
+		if ( one.message.starts ( "score" ) )
+			report.expect ( one.file == "game.cpp" && one.line == 2 && one.level == code::problem_level::WARNING, "each says where" );
+
+}
+
 void tests::generator_suggests_close_names ( check& report ) {
 
 	const char* known [ 3 ] = { "tick", "after_tick", "draw" };
@@ -400,6 +429,7 @@ void tests::generator_tests ( suite& into ) {
 	into.add ( "generator_gives_systems_random_numbers", generator_gives_systems_random_numbers );
 	into.add ( "generator_reads_tiles_with_their_places", generator_reads_tiles_with_their_places );
 	into.add ( "generator_model_reports_mistakes", generator_model_reports_mistakes );
+	into.add ( "generator_warns_of_what_saves_leave_out", generator_warns_of_what_saves_leave_out );
 	into.add ( "generator_suggests_close_names", generator_suggests_close_names );
 	into.add ( "generator_emits_registration_and_glue", generator_emits_registration_and_glue );
 	into.add ( "generator_orders_records_first", generator_orders_records_first );
