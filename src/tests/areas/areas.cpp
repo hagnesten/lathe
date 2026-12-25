@@ -484,6 +484,7 @@
 #include "tests/spares_tests/spares_tests.h"
 #include "tests/spatial_tests/spatial_tests.h"
 #include "tests/spawn_tests/spawn_tests.h"
+#include "tests/speaking_tests/speaking_tests.h"
 #include "tests/specializing_tests/specializing_tests.h"
 #include "tests/spectrum_tests/spectrum_tests.h"
 #include "tests/speech_tests/speech_tests.h"
@@ -1096,6 +1097,7 @@ void tests::areas_add ( suite& into ) {
 	spares_tests ( into );
 	spatial_tests ( into );
 	spawn_tests ( into );
+	speaking_tests ( into );
 	specializing_tests ( into );
 	spectrum_tests ( into );
 	speech_tests ( into );

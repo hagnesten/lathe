@@ -126,6 +126,7 @@ namespace play {
 		lineup_shelf lineup;
 		world::ahead_state ahead;
 		gui::stage stage;
+		content::spoken_files spoken;
 		jobs::pool* crew = nullptr;
 		bool readied = false;
 
@@ -186,6 +187,8 @@ namespace play {
 	bool play_resume ( play_state& state, const stock::list < uint8_t >& saved, stock::text& why );
 
 	bool play_swap ( play_state& state, const stock::list < code::module_entry >& modules, stock::text& why );
+
+	void play_speak ( play_state& state );
 
 	void play_draw ( world::world& in, world::schedule& plan, code::module_host& host, code::live_screen& screen, graphics::canvas& paint, float x, float y, float width, float height, double time, const world::smoothing* smooth );
 

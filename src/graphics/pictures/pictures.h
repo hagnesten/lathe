@@ -15,6 +15,7 @@
 #include "gpu/device/device.h"
 #include "jobs/pool/pool.h"
 #include "content/holding/holding.h"
+#include "content/speaking/speaking.h"
 #include "os/threading/threads/threads.h"
 #include "stock/threading/atomic/atomic.h"
 
@@ -131,6 +132,9 @@ namespace graphics {
 		stock::list < picture_owner > owners;
 		int32_t owner = 0;
 		uint64_t live_version = 0;
+		const content::spoken_files* spoken = nullptr;
+		const content::spoken_files* spoken_last = nullptr;
+		uint32_t spoken_version = 0;
 		stock::list < int32_t > sides;
 
 	};
@@ -160,6 +164,8 @@ namespace graphics {
 	stock::text pictures_full_key ( const stock::text& path, const stock::text& root );
 
 	stock::text pictures_file ( const stock::text& full_key );
+
+	void pictures_speak ( picture_cache& cache, const content::spoken_files* files );
 
 	int32_t pictures_named ( picture_cache& cache, gpu::device on, const stock::text& given, const stock::text& root );
 

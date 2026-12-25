@@ -749,7 +749,38 @@ bool ship::ship_strings ( const ship_request& asked, game_manifest& game, ship_r
 		if ( os::file_load ( from, bytes ) != os::file_error::NONE || !gui::strings_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), table, why ) )
 			return ship_fail ( result, "a string table does not read: ", stock::text ( stock::writer ( ).add ( entry.name ).add ( ", " ).add ( why ).get ( ) ) );
 
-		if ( !ship_copy ( from, folder, entry.name, result ) )
+		if ( !ship_copy ( from, folder, entry.name, result ) || !ship_spoken ( asked, table.code, result ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+bool ship::ship_spoken ( const ship_request& asked, const stock::text& code, ship_result& result ) {
+
+	stock::list < os::folder_entry > found;
+	stock::text from = stock::path_join ( asked.strings, code );
+	stock::text to = stock::path_join ( stock::path_join ( asked.out, stock::text ( BUNDLE_STRINGS ) ), code );
+
+	if ( !os::file_is_folder ( from ) )
+		return true;
+
+	if ( os::folder_walk ( from, found ) != os::file_error::NONE )
+		return ship_fail ( result, "cannot read the folder ", from );
+
+	for ( const os::folder_entry& entry : found ) {
+
+		if ( entry.folder )
+			continue;
+
+		stock::text folder = stock::path_parent ( stock::path_join ( to, entry.name ) );
+
+		if ( !os::folder_ready ( folder ) )
+			return ship_fail ( result, "cannot make the folder ", folder );
+
+		if ( !ship_copy ( stock::path_join ( from, entry.name ), folder, stock::path_name ( entry.name ), result ) )
 			return false;
 
 	}

@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "content/speaking/speaking.h"
 #include "play/conductor/conductor.h"
 #include "play/control/control.h"
 #include "play/microphone/microphone.h"
@@ -54,6 +55,7 @@ namespace play {
 	struct hearing_clip {
 
 		stock::text path;
+		stock::text from;
 		sound::clip* clip = nullptr;
 		bool failed = false;
 		bool held = false;
@@ -152,6 +154,7 @@ namespace play {
 		sound::outlet out;
 		int64_t output_looked = 0;
 		stock::text root;
+		const content::spoken_files* spoken = nullptr;
 		stock::list < hearing_clip > clips;
 		stock::list < sound::clip* > retired;
 		stock::list < hearing_voice > voices;
@@ -281,6 +284,8 @@ namespace play {
 	void hearing_again ( hearing_state& state, const stock::text& path );
 
 	bool hearing_reload ( hearing_state& state, const stock::text& full );
+
+	void hearing_speak ( hearing_state& state, const content::spoken_files& files );
 
 	void hearing_retire ( hearing_state& state );
 

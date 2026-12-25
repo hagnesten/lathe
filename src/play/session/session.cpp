@@ -457,6 +457,7 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 	if ( state.time.smooth )
 		world::smoothing_capture ( state.smooth, *state.in );
 
+	play_speak ( state );
 	hearing_begin ( state.hearing, state.ticks + 1, hearing_moment::TICK );
 
 	bool ran = world::schedule_run_phase ( state.plan, *state.in, world::phase::INPUT, state.crew ) && world::schedule_tick ( state.plan, *state.in, state.crew );
@@ -871,6 +872,15 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 	}
 
+	if ( host.output.control_read == gripping_read ) {
+
+		play_state& shown = *static_cast < play_state* > ( host.output.desk );
+
+		play_speak ( shown );
+		graphics::pictures_speak ( paint.pictures, &shown.spoken );
+
+	}
+
 	if ( const lineup_shelf* shelf = static_cast < const lineup_shelf* > ( host.output.lineup ) ) {
 
 		graphics::pictures_sharing ( paint.pictures, shelf->picture_pages );
@@ -901,8 +911,18 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 	graphics::canvas_transform_pop ( paint );
 	graphics::pictures_owner_end ( paint.pictures );
+	graphics::pictures_speak ( paint.pictures, nullptr );
 	in.smooth = nullptr;
 	in.last = nullptr;
+
+}
+
+void play::play_speak ( play_state& state ) {
+
+	gui::stage& on = state.stage;
+
+	if ( content::speaking_look ( state.spoken, on.strings_root, on.strings_folder, stock::text ( gui::stage_language ( on, nullptr ) ) ) )
+		hearing_speak ( state.hearing, state.spoken );
 
 }
 

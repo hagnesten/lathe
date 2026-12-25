@@ -542,7 +542,22 @@ float play::hearing_speed ( float speed ) {
 
 stock::text play::hearing_path ( const hearing_state& state, const stock::text& path ) {
 
-	return stock::path_join ( state.root, path );
+	return stock::path_join ( state.root, state.spoken ? content::speaking_place ( *state.spoken, path ) : path );
+
+}
+
+void play::hearing_speak ( hearing_state& state, const content::spoken_files& files ) {
+
+	stock::list < stock::text > changed;
+
+	state.spoken = &files;
+
+	for ( const hearing_clip& one : state.clips )
+		if ( one.from != hearing_path ( state, one.path ) )
+			changed.push ( one.path );
+
+	for ( const stock::text& path : changed )
+		hearing_reload ( state, hearing_path ( state, path ) );
 
 }
 
@@ -769,6 +784,7 @@ const sound::clip* play::hearing_clip_of ( hearing_state& state, const stock::te
 	stock::text why;
 
 	made.path = path;
+	made.from = hearing_path ( state, path );
 	made.held = held == content::held_state::READY;
 	made.clip = data ? static_cast < sound::clip* > ( data ) : stock::create < sound::clip > ( stock::memory_tag::SOUND );
 	made.failed = !data && ( content::mounting_load ( hearing_path ( state, path ), bytes ) != os::file_error::NONE || !sound::reading_clip ( bytes.data ( ), bytes.count ( ), *made.clip, why ) );
@@ -1440,7 +1456,7 @@ int32_t play::hearing_microphone ( hearing_state& state, const lathe::microphone
 
 		case lathe::microphone_act::SAVE:
 
-			fine = one.name && microphone_save ( state.input, hearing_path ( state, stock::text ( one.name ) ), why );
+			fine = one.name && microphone_save ( state.input, stock::path_join ( state.root, stock::text ( one.name ) ), why );
 
 			break;
 

@@ -162,4 +162,6 @@ namespace ship {
 
 	bool ship_strings ( const ship_request& asked, game_manifest& game, ship_result& result );
 
+	bool ship_spoken ( const ship_request& asked, const stock::text& code, ship_result& result );
+
 }

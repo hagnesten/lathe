@@ -202,9 +202,27 @@ stock::text graphics::pictures_file ( const stock::text& full_key ) {
 
 }
 
+void graphics::pictures_speak ( picture_cache& cache, const content::spoken_files* files ) {
+
+	cache.spoken = files;
+
+	if ( !files || ( cache.spoken_last == files && cache.spoken_version == files->version ) )
+		return;
+
+	cache.spoken_last = files;
+	cache.spoken_version = files->version;
+	cache.given_away++;
+
+}
+
 int32_t graphics::pictures_named ( picture_cache& cache, gpu::device on, const stock::text& given, const stock::text& root ) {
 
-	stock::text path = pictures_owner_shows ( cache, given ) ? pictures_owner_name ( cache, given ) : given;
+	stock::text path = given;
+
+	if ( pictures_owner_shows ( cache, given ) )
+		path = pictures_owner_name ( cache, given );
+	else if ( cache.spoken )
+		path = content::speaking_place ( *cache.spoken, given );
 
 	if ( cache.named_root != root ) {
 

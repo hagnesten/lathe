@@ -1093,6 +1093,9 @@
     <Filter Include="src\content\sidecars">
       <UniqueIdentifier>{83BFA34A-B90D-5AF1-6680-FC131EA3F0A9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\speaking">
+      <UniqueIdentifier>{2141734C-D168-FEDC-8923-44AAE85D4816}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\teaching">
       <UniqueIdentifier>{283365BE-44C9-96A1-632E-DB660AEA2115}</UniqueIdentifier>
     </Filter>
@@ -6478,6 +6481,9 @@
     <Filter Include="src\tests\spawn_tests">
       <UniqueIdentifier>{DA570A91-94ED-5933-CA44-43DD6AEFD5F9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\speaking_tests">
+      <UniqueIdentifier>{F7F076D8-3ED1-D01F-C109-21A2E305918B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\specializing_tests">
       <UniqueIdentifier>{9153FB25-D8FF-7A17-7D88-98C8FCDEABEC}</UniqueIdentifier>
     </Filter>
@@ -8936,6 +8942,9 @@
     </ClCompile>
     <ClCompile Include="src\content\sidecars\sidecars.cpp">
       <Filter>src\content\sidecars</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\speaking\speaking.cpp">
+      <Filter>src\content\speaking</Filter>
     </ClCompile>
     <ClCompile Include="src\content\teaching\teaching.cpp">
       <Filter>src\content\teaching</Filter>
@@ -13761,6 +13770,9 @@
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp">
       <Filter>src\tests\spawn_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\speaking_tests\speaking_tests.cpp">
+      <Filter>src\tests\speaking_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\specializing_tests\specializing_tests.cpp">
       <Filter>src\tests\specializing_tests</Filter>
     </ClCompile>
@@ -16249,6 +16261,9 @@
     </ClInclude>
     <ClInclude Include="src\content\sidecars\sidecars.h">
       <Filter>src\content\sidecars</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\speaking\speaking.h">
+      <Filter>src\content\speaking</Filter>
     </ClInclude>
     <ClInclude Include="src\content\teaching\teaching.h">
       <Filter>src\content\teaching</Filter>
@@ -21223,6 +21238,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h">
       <Filter>src\tests\spawn_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\speaking_tests\speaking_tests.h">
+      <Filter>src\tests\speaking_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\specializing_tests\specializing_tests.h">
       <Filter>src\tests\specializing_tests</Filter>

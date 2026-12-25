@@ -358,6 +358,7 @@ SOURCES = \
 	src/content/settings/ruling/ruling.cpp \
 	src/content/sheens/sheens.cpp \
 	src/content/sidecars/sidecars.cpp \
+	src/content/speaking/speaking.cpp \
 	src/content/teaching/teaching.cpp \
 	src/content/turned/turned.cpp \
 	src/content/vaulting/vaulting.cpp \
@@ -1994,6 +1995,7 @@ SOURCES = \
 	src/tests/spares_tests/spares_tests.cpp \
 	src/tests/spatial_tests/spatial_tests.cpp \
 	src/tests/spawn_tests/spawn_tests.cpp \
+	src/tests/speaking_tests/speaking_tests.cpp \
 	src/tests/specializing_tests/specializing_tests.cpp \
 	src/tests/spectrum_tests/spectrum_tests.cpp \
 	src/tests/speech_tests/speech_tests.cpp \
@@ -2825,6 +2827,7 @@ HEADERS = \
 	src/content/settings/ruling/ruling.h \
 	src/content/sheens/sheens.h \
 	src/content/sidecars/sidecars.h \
+	src/content/speaking/speaking.h \
 	src/content/teaching/teaching.h \
 	src/content/turned/turned.h \
 	src/content/vaulting/vaulting.h \
@@ -4497,6 +4500,7 @@ HEADERS = \
 	src/tests/spares_tests/spares_tests.h \
 	src/tests/spatial_tests/spatial_tests.h \
 	src/tests/spawn_tests/spawn_tests.h \
+	src/tests/speaking_tests/speaking_tests.h \
 	src/tests/specializing_tests/specializing_tests.h \
 	src/tests/spectrum_tests/spectrum_tests.h \
 	src/tests/speech_tests/speech_tests.h \
