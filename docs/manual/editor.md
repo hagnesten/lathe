@@ -1148,6 +1148,8 @@ Stats and the frame rate are kept with the theme in `%APPDATA%\Lathe\appearance.
 
 ### Previewing a device
 
+![The Game view showing a pier at sunset on an upright phone, with its frame, camera cut-out, quality tier and Touch in the bar](../media/game-device.png)
+
 The device list in the bar shows the game as a phone, a tablet, a handheld, a laptop or a television would. The game is drawn at the device's own resolution and scaled to fit the view, inside a frame, with the camera cut-out where the device has one.
 
 | Device | Screen | Edges kept free | Touch | Quality |
