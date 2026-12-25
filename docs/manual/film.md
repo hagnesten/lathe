@@ -40,7 +40,7 @@ The time is part of the game: it moves with the ticks, is saved in snapshots, go
 
 ## Files from other programs
 
-WebM, MKV, MP4, M4V, MOV and IVF files play when their pictures are VP8, VP9 or AV1: 8 bits for VP8, 8, 10 or 12 bits and every way of storing color for the others, and what is clear when a second picture for it comes with each frame. Pictures of more than 8 bits are shown with 8. Their sound is heard when it is Vorbis or plain samples. A file with other pictures, H.264 or H.265 for example, is refused by the name of what it holds; one with other sound plays silent: the File Viewer says **No sound** beside its time, with the reason when you point at it, and `film_facts` gives it too.
+WebM, MKV, MP4, M4V, MOV and IVF files play when their pictures are H.264, VP8, VP9 or AV1 (no H.264 in IVF): 8 bits for VP8, 8, 10 or 12 bits and every way of storing color for VP9 and AV1, 8 to 14 bits in gray, 4:2:0, 4:2:2 and 4:4:4 for H.264, and what is clear when a second picture for it comes with each frame. Pictures of more than 8 bits are shown with 8. H.264 plays in its base, extended base, main and high profiles, whole or interlaced, with pictures kept in another order than they are shown; interlaced pictures are shown as they are, both halves woven together. Their sound is heard when it is Vorbis or plain samples. A file with other pictures, H.265 for example, is refused by the name of what it holds; one with other sound plays silent: the File Viewer says **No sound** beside its time, with the reason when you point at it, and `film_facts` gives it too.
 
 In these files most frames are kept as what changed since the one before, so going to another place takes the work of every frame since the last whole one. Convert to a `.film` for scenes that jump around, start at once or run backward, and keep the smaller file for ones that play from their start.
 
@@ -61,7 +61,7 @@ A playlist cuts a film into parts of a few seconds and can offer each part in se
 - **A part that does not come** leaves the last picture standing and is asked for again every two seconds; the film goes on with the next one.
 - **What a list may say:** HLS with parts in MP4 form, as files or as places in one file, and with breaks where the times start again. DASH with numbered, timed or listed parts, with an index in MP4 or WebM, and with several periods one after another. Sound may be a list of its own.
 
-The parts hold what [other files](#files-from-other-programs) do: VP8, VP9 or AV1 pictures and Vorbis or plain sound. When a list offers other kinds beside these, those are passed over. Live streams, locked parts and parts in MPEG-TS form are refused with the reason. A film whose frames are not evenly spaced is shown at an even rate, taken from its first part.
+The parts hold what [other files](#files-from-other-programs) do: H.264, VP8, VP9 or AV1 pictures and Vorbis or plain sound. When a list offers other kinds beside these, those are passed over. Live streams, locked parts and parts in MPEG-TS form are refused with the reason. A film whose frames are not evenly spaced is shown at an even rate, taken from its first part.
 
 ## Before the first scene
 

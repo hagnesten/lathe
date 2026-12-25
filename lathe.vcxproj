@@ -1480,157 +1480,237 @@
       <lathe_part>src/films/av1/bits/bits.cpp</lathe_part>
       <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\films\avc\asking\asking.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\beside\beside.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\bits\bits.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\chances\chances.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\decoding\decoding.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\drawing\drawing.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\guessing\guessing.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\heading\heading.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\keeping\keeping.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\levels\levels.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\lists\lists.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\moving\moving.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\sets\sets.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\shifting\shifting.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\smoothing\smoothing.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\squares\squares.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\tables\codes\codes.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\tables\starts\starts.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\turning\turning.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\words\words.cpp">
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\films\bitwise\bitwise.cpp">
-      <lathe_part>src/films/av1/bits/bits.cpp</lathe_part>
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\coding\pressing\pressing.cpp">
-      <lathe_part>src/films/av1/bits/bits.cpp</lathe_part>
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\coding\tokens\tokens.cpp">
-      <lathe_part>src/films/av1/bits/bits.cpp</lathe_part>
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\coding\waves\waves.cpp">
-      <lathe_part>src/films/av1/bits/bits.cpp</lathe_part>
+      <lathe_part>src/films/avc/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\files\boxes\boxes.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\files\coded\coded.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\files\ivf\ivf.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\files\matroska\matroska.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\files\packets\packets.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\files\plain\plain.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\files\reading\reading.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\files\reel\reel.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\files\voicing\voicing.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\frame\frame.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\listing\following\following.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\listing\m3u8\m3u8.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\listing\marks\marks.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\listing\mpd\mpd.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\listing\showing\showing.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\listing\sides\sides.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\making\making.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\rolling\rolling.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp8\decoding\decoding.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp8\drawing\drawing.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp8\heading\heading.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp8\moving\moving.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/av1/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\bits\bits.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/vp9/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\blocks\blocks.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/vp9/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\chances\chances.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/vp9/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\decoding\decoding.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/vp9/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\edges\edges.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/vp9/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\heading\heading.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/vp9/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\levels\levels.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/vp9/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\moving\moving.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/vp9/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\shifting\shifting.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/vp9/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\smoothing\smoothing.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/vp9/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\tables\tables.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/vp9/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\turning\turning.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
-      <lathe_quick_part>src/films/vp9/bits/bits.cpp</lathe_quick_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\fonts\builtin\icons\icons.cpp">
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
@@ -7756,6 +7836,27 @@
     <ClInclude Include="src\films\av1\vectors\vectors.h" />
     <ClInclude Include="src\films\av1\walks\walks.h" />
     <ClInclude Include="src\films\av1\warping\warping.h" />
+    <ClInclude Include="src\films\avc\asking\asking.h" />
+    <ClInclude Include="src\films\avc\beside\beside.h" />
+    <ClInclude Include="src\films\avc\bits\bits.h" />
+    <ClInclude Include="src\films\avc\chances\chances.h" />
+    <ClInclude Include="src\films\avc\decoding\decoding.h" />
+    <ClInclude Include="src\films\avc\drawing\drawing.h" />
+    <ClInclude Include="src\films\avc\guessing\guessing.h" />
+    <ClInclude Include="src\films\avc\heading\heading.h" />
+    <ClInclude Include="src\films\avc\keeping\keeping.h" />
+    <ClInclude Include="src\films\avc\levels\levels.h" />
+    <ClInclude Include="src\films\avc\lists\lists.h" />
+    <ClInclude Include="src\films\avc\moving\moving.h" />
+    <ClInclude Include="src\films\avc\sets\sets.h" />
+    <ClInclude Include="src\films\avc\shifting\shifting.h" />
+    <ClInclude Include="src\films\avc\smoothing\smoothing.h" />
+    <ClInclude Include="src\films\avc\squares\squares.h" />
+    <ClInclude Include="src\films\avc\state\state.h" />
+    <ClInclude Include="src\films\avc\tables\codes\codes.h" />
+    <ClInclude Include="src\films\avc\tables\starts\starts.h" />
+    <ClInclude Include="src\films\avc\turning\turning.h" />
+    <ClInclude Include="src\films\avc\words\words.h" />
     <ClInclude Include="src\films\bitwise\bitwise.h" />
     <ClInclude Include="src\films\coding\pressing\pressing.h" />
     <ClInclude Include="src\films\coding\tokens\tokens.h" />

@@ -1219,6 +1219,75 @@
     <Filter Include="src\films\av1\warping">
       <UniqueIdentifier>{7056B2B1-F6BE-672B-DA97-310BE7F5C9D6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\films\avc">
+      <UniqueIdentifier>{2A8119E2-B920-311E-5325-E5E2FDCFFD38}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\asking">
+      <UniqueIdentifier>{8FE33F51-14FB-7DC0-D7EB-5A787326F081}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\beside">
+      <UniqueIdentifier>{A09AA077-357F-F3CA-92ED-02380C3B3483}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\bits">
+      <UniqueIdentifier>{AF7048E1-44DE-0CE0-7F96-21A1881F2F07}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\chances">
+      <UniqueIdentifier>{87A94614-C27F-8176-9CF2-62627F9307B6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\decoding">
+      <UniqueIdentifier>{51405092-FA50-FA8D-96D3-0C1B02DF34C7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\drawing">
+      <UniqueIdentifier>{76E2BAD4-7062-5D2B-B7E3-7047AE94FCBC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\guessing">
+      <UniqueIdentifier>{29D2C558-8838-5FBF-3FDB-C53848DF03EB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\heading">
+      <UniqueIdentifier>{CBA6EF12-10B3-525B-4129-B8C9550DC308}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\keeping">
+      <UniqueIdentifier>{278B0DAA-FE73-55BB-FB40-0E74BC349A5B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\levels">
+      <UniqueIdentifier>{0EA7B24A-BB91-5C8A-8505-3DD0B87F3AF9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\lists">
+      <UniqueIdentifier>{4ED50795-CFD9-F21D-F802-6F326F859A8C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\moving">
+      <UniqueIdentifier>{82EF83A6-893D-C45D-D01B-D56F0433880A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\sets">
+      <UniqueIdentifier>{208BEEA4-C665-9141-5973-02DC6F791DC4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\shifting">
+      <UniqueIdentifier>{52B595E8-3FD9-7882-D4E0-3F7E672AB48D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\smoothing">
+      <UniqueIdentifier>{5A9CFB4B-7038-CF2E-34EA-ADFF1B2F868D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\squares">
+      <UniqueIdentifier>{AD2DF7A0-792B-E0F9-31C6-775782D0EBAE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\state">
+      <UniqueIdentifier>{2B839AE6-5429-4548-8F92-3C97AC8B6ADF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\tables">
+      <UniqueIdentifier>{C762B113-2D48-D199-2A17-D3CA4D027AE0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\tables\codes">
+      <UniqueIdentifier>{1E27C330-52AF-C6C5-DEB6-0038EBEC4ECF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\tables\starts">
+      <UniqueIdentifier>{DE7E9BB3-FE0C-34FE-B96D-75B9623A087D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\turning">
+      <UniqueIdentifier>{37522D0C-F759-D019-2609-E6FB6095B0C6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\avc\words">
+      <UniqueIdentifier>{5B745300-EE96-5A80-391C-9FA40DBC6D04}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\films\bitwise">
       <UniqueIdentifier>{8A043A6C-182A-D6B8-5FA4-EF7CFA46B638}</UniqueIdentifier>
     </Filter>
@@ -7335,6 +7404,66 @@
     <ClCompile Include="src\films\av1\warping\warping.cpp">
       <Filter>src\films\av1\warping</Filter>
     </ClCompile>
+    <ClCompile Include="src\films\avc\asking\asking.cpp">
+      <Filter>src\films\avc\asking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\beside\beside.cpp">
+      <Filter>src\films\avc\beside</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\bits\bits.cpp">
+      <Filter>src\films\avc\bits</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\chances\chances.cpp">
+      <Filter>src\films\avc\chances</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\decoding\decoding.cpp">
+      <Filter>src\films\avc\decoding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\drawing\drawing.cpp">
+      <Filter>src\films\avc\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\guessing\guessing.cpp">
+      <Filter>src\films\avc\guessing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\heading\heading.cpp">
+      <Filter>src\films\avc\heading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\keeping\keeping.cpp">
+      <Filter>src\films\avc\keeping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\levels\levels.cpp">
+      <Filter>src\films\avc\levels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\lists\lists.cpp">
+      <Filter>src\films\avc\lists</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\moving\moving.cpp">
+      <Filter>src\films\avc\moving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\sets\sets.cpp">
+      <Filter>src\films\avc\sets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\shifting\shifting.cpp">
+      <Filter>src\films\avc\shifting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\smoothing\smoothing.cpp">
+      <Filter>src\films\avc\smoothing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\squares\squares.cpp">
+      <Filter>src\films\avc\squares</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\tables\codes\codes.cpp">
+      <Filter>src\films\avc\tables\codes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\tables\starts\starts.cpp">
+      <Filter>src\films\avc\tables\starts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\turning\turning.cpp">
+      <Filter>src\films\avc\turning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\avc\words\words.cpp">
+      <Filter>src\films\avc\words</Filter>
+    </ClCompile>
     <ClCompile Include="src\films\bitwise\bitwise.cpp">
       <Filter>src\films\bitwise</Filter>
     </ClCompile>
@@ -12946,6 +13075,69 @@
     </ClInclude>
     <ClInclude Include="src\films\av1\warping\warping.h">
       <Filter>src\films\av1\warping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\asking\asking.h">
+      <Filter>src\films\avc\asking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\beside\beside.h">
+      <Filter>src\films\avc\beside</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\bits\bits.h">
+      <Filter>src\films\avc\bits</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\chances\chances.h">
+      <Filter>src\films\avc\chances</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\decoding\decoding.h">
+      <Filter>src\films\avc\decoding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\drawing\drawing.h">
+      <Filter>src\films\avc\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\guessing\guessing.h">
+      <Filter>src\films\avc\guessing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\heading\heading.h">
+      <Filter>src\films\avc\heading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\keeping\keeping.h">
+      <Filter>src\films\avc\keeping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\levels\levels.h">
+      <Filter>src\films\avc\levels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\lists\lists.h">
+      <Filter>src\films\avc\lists</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\moving\moving.h">
+      <Filter>src\films\avc\moving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\sets\sets.h">
+      <Filter>src\films\avc\sets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\shifting\shifting.h">
+      <Filter>src\films\avc\shifting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\smoothing\smoothing.h">
+      <Filter>src\films\avc\smoothing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\squares\squares.h">
+      <Filter>src\films\avc\squares</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\state\state.h">
+      <Filter>src\films\avc\state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\tables\codes\codes.h">
+      <Filter>src\films\avc\tables\codes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\tables\starts\starts.h">
+      <Filter>src\films\avc\tables\starts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\turning\turning.h">
+      <Filter>src\films\avc\turning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\avc\words\words.h">
+      <Filter>src\films\avc\words</Filter>
     </ClInclude>
     <ClInclude Include="src\films\bitwise\bitwise.h">
       <Filter>src\films\bitwise</Filter>

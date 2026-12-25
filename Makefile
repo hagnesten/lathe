@@ -431,6 +431,26 @@ SOURCES = \
 	src/films/av1/turning/turning.cpp \
 	src/films/av1/vectors/vectors.cpp \
 	src/films/av1/warping/warping.cpp \
+	src/films/avc/asking/asking.cpp \
+	src/films/avc/beside/beside.cpp \
+	src/films/avc/bits/bits.cpp \
+	src/films/avc/chances/chances.cpp \
+	src/films/avc/decoding/decoding.cpp \
+	src/films/avc/drawing/drawing.cpp \
+	src/films/avc/guessing/guessing.cpp \
+	src/films/avc/heading/heading.cpp \
+	src/films/avc/keeping/keeping.cpp \
+	src/films/avc/levels/levels.cpp \
+	src/films/avc/lists/lists.cpp \
+	src/films/avc/moving/moving.cpp \
+	src/films/avc/sets/sets.cpp \
+	src/films/avc/shifting/shifting.cpp \
+	src/films/avc/smoothing/smoothing.cpp \
+	src/films/avc/squares/squares.cpp \
+	src/films/avc/tables/codes/codes.cpp \
+	src/films/avc/tables/starts/starts.cpp \
+	src/films/avc/turning/turning.cpp \
+	src/films/avc/words/words.cpp \
 	src/films/bitwise/bitwise.cpp \
 	src/films/coding/pressing/pressing.cpp \
 	src/films/coding/tokens/tokens.cpp \
@@ -2330,6 +2350,27 @@ HEADERS = \
 	src/films/av1/vectors/vectors.h \
 	src/films/av1/walks/walks.h \
 	src/films/av1/warping/warping.h \
+	src/films/avc/asking/asking.h \
+	src/films/avc/beside/beside.h \
+	src/films/avc/bits/bits.h \
+	src/films/avc/chances/chances.h \
+	src/films/avc/decoding/decoding.h \
+	src/films/avc/drawing/drawing.h \
+	src/films/avc/guessing/guessing.h \
+	src/films/avc/heading/heading.h \
+	src/films/avc/keeping/keeping.h \
+	src/films/avc/levels/levels.h \
+	src/films/avc/lists/lists.h \
+	src/films/avc/moving/moving.h \
+	src/films/avc/sets/sets.h \
+	src/films/avc/shifting/shifting.h \
+	src/films/avc/smoothing/smoothing.h \
+	src/films/avc/squares/squares.h \
+	src/films/avc/state/state.h \
+	src/films/avc/tables/codes/codes.h \
+	src/films/avc/tables/starts/starts.h \
+	src/films/avc/turning/turning.h \
+	src/films/avc/words/words.h \
 	src/films/bitwise/bitwise.h \
 	src/films/coding/pressing/pressing.h \
 	src/films/coding/tokens/tokens.h \
