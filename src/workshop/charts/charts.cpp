@@ -52,6 +52,7 @@ void workshop::charts_register ( action_registry& registry ) {
 			.description = "Stops the light being baked. The scene and its file stay as they were.",
 			.menu = "Entity/Light/Stop baking light",
 			.keywords = "bake lightmap light stop cancel",
+			.needs = ACTION_NEEDS_DOCUMENT,
 			.journaled = false,
 			.run = charts_stop
 		}
