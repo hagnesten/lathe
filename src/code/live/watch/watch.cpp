@@ -148,6 +148,7 @@ void code::watch_sources ( build_request& asked, const stock::text& folder ) {
 			kept.push ( one );
 
 	asked.sources = stock::move ( kept );
+	asked.outside = found.outside;
 
 }
 

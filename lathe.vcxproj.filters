@@ -187,6 +187,9 @@
     <Filter Include="src\code\build\inhouse">
       <UniqueIdentifier>{E0631500-8D88-78C0-09DA-CB2B3E7AC795}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\build\outside">
+      <UniqueIdentifier>{A0D1A477-8E7F-58CB-16EF-1EBD1712CF7D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\build\projects">
       <UniqueIdentifier>{F5439CD8-8292-1C59-F565-64DB0A1EDA35}</UniqueIdentifier>
     </Filter>
@@ -5773,6 +5776,9 @@
     <Filter Include="src\tests\outputs_tests">
       <UniqueIdentifier>{58B5F740-78E5-8200-8C1A-6A3524070686}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\outside_tests">
+      <UniqueIdentifier>{72241053-3C2E-6803-F145-74CCA4DD6767}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\paces_tests">
       <UniqueIdentifier>{18E96927-E19D-9A9A-8034-D23393602278}</UniqueIdentifier>
     </Filter>
@@ -7844,6 +7850,9 @@
     </ClCompile>
     <ClCompile Include="src\code\build\inhouse\inhouse.cpp">
       <Filter>src\code\build\inhouse</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\build\outside\outside.cpp">
+      <Filter>src\code\build\outside</Filter>
     </ClCompile>
     <ClCompile Include="src\code\build\projects\projects.cpp">
       <Filter>src\code\build\projects</Filter>
@@ -12795,6 +12804,9 @@
     <ClCompile Include="src\tests\outputs_tests\outputs_tests.cpp">
       <Filter>src\tests\outputs_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\outside_tests\outside_tests.cpp">
+      <Filter>src\tests\outside_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\paces_tests\paces_tests.cpp">
       <Filter>src\tests\paces_tests</Filter>
     </ClCompile>
@@ -14890,6 +14902,9 @@
     </ClInclude>
     <ClInclude Include="src\code\build\inhouse\inhouse.h">
       <Filter>src\code\build\inhouse</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\build\outside\outside.h">
+      <Filter>src\code\build\outside</Filter>
     </ClInclude>
     <ClInclude Include="src\code\build\projects\projects.h">
       <Filter>src\code\build\projects</Filter>
@@ -19993,6 +20008,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\outputs_tests\outputs_tests.h">
       <Filter>src\tests\outputs_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\outside_tests\outside_tests.h">
+      <Filter>src\tests\outside_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\paces_tests\paces_tests.h">
       <Filter>src\tests\paces_tests</Filter>

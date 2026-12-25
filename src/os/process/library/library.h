@@ -2,6 +2,9 @@
 
 #include "stock/essentials/integers/integers.h"
 
+#define LIBRARY_SEARCH_BESIDE 0x100u
+#define LIBRARY_SEARCH_USUAL 0x1000u
+
 namespace os {
 
 	enum class known_library : int32_t {

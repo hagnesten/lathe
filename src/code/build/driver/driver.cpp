@@ -3,6 +3,7 @@
 #include "code/build/diagnostics/diagnostics.h"
 #include "code/build/projects/projects.h"
 #include "code/build/inhouse/inhouse.h"
+#include "code/build/outside/outside.h"
 #include "code/reflect/gather/gather.h"
 #include "code/reflect/emit/emit.h"
 #include "os/files/files/files.h"
@@ -56,6 +57,9 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 	}
 
 	stock::text generated;
+
+	if ( !outside_apply ( asked, out.report ) || !outside_place ( asked, out ) )
+		return false;
 
 	if ( !build_generate ( asked, out, generated ) )
 		return false;
@@ -215,6 +219,9 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 	for ( const build_unit& unit : out.units )
 		inputs.push ( unit.object );
 
+	for ( const stock::text& one : asked.links )
+		inputs.push ( one );
+
 	uint64_t command = build_arguments_hash ( tools.lld, arguments );
 	stock::text stamp ( stock::writer ( ).add ( out.library ).add ( ".stamp" ).get ( ) );
 
@@ -293,6 +300,9 @@ bool code::build_module_inhouse ( const build_request& asked, const stock::list 
 	for ( const build_unit& unit : out.units )
 		inputs.push ( unit.object );
 
+	for ( const stock::text& one : asked.links )
+		inputs.push ( one );
+
 	uint64_t command = build_arguments_hash ( stock::text ( INHOUSE_LINKER ), arguments );
 	stock::text stamp ( stock::writer ( ).add ( out.library ).add ( ".stamp" ).get ( ) );
 
@@ -348,8 +358,14 @@ void code::build_compile_arguments ( const build_request& asked, const build_uni
 
 	out.clear ( );
 
-	for ( int32_t i = 0; i < ( windows ? 17 : 19 ); i++ )
-		out.push ( stock::text ( windows ? fixed [ i ] : elf [ i ] ) );
+	for ( int32_t i = 0; i < ( windows ? 17 : 19 ); i++ ) {
+
+		stock::text one ( windows ? fixed [ i ] : elf [ i ] );
+
+		if ( asked.outside.empty ( ) || one != "-nostdinc" )
+			out.push ( stock::move ( one ) );
+
+	}
 
 	out.push ( stock::text ( "-I" ) );
 	out.push ( gather_forward_slashes ( asked.sdk ) );
@@ -414,6 +430,9 @@ void code::build_link_arguments ( const build_request& asked, const build_result
 		for ( const build_unit& unit : made.units )
 			out.push ( unit.object );
 
+		for ( const stock::text& one : asked.links )
+			out.push ( one );
+
 		return;
 
 	}
@@ -439,6 +458,9 @@ void code::build_link_arguments ( const build_request& asked, const build_result
 
 	for ( const build_unit& unit : made.units )
 		out.push ( unit.object );
+
+	for ( const stock::text& one : asked.links )
+		out.push ( one );
 
 }
 
@@ -566,7 +588,12 @@ bool code::build_gather_folder ( const stock::text& folder, build_request& into 
 	for ( stock::text& one : picked )
 		into.sources.push ( stock::move ( one ) );
 
+	stock::text outside = stock::path_join ( folder, stock::text ( OUTSIDE_FILE ) );
+
 	into.includes.push ( folder );
+
+	if ( os::file_exists ( outside ) )
+		into.outside = build_absolute ( outside );
 
 	return true;
 

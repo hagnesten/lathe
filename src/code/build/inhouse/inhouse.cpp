@@ -3,6 +3,7 @@
 #include "code/compile/link/linker/linker.h"
 #include "code/compile/link/objects/objects.h"
 #include "code/compile/link/pdb/database/database.h"
+#include "code/compile/link/system/system.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/writer/writer.h"
@@ -14,6 +15,11 @@ void code::inhouse_settings ( const build_request& asked, unit_settings& out ) {
 
 	for ( const stock::text& folder : asked.includes )
 		out.folders.push ( folder );
+
+	if ( !asked.outside.empty ( ) && os::system_now ( ) == os::system_kind::WINDOWS )
+		system_include_folders ( out.folders );
+	else if ( !asked.outside.empty ( ) )
+		system_linux_include_folders ( false, out.folders );
 
 	out.defines.push ( stock::text ( "LATHE_MODULE=1" ) );
 	out.system = os::system_now ( );
@@ -57,6 +63,9 @@ void code::inhouse_link_arguments ( const build_request& asked, const build_resu
 
 	for ( const build_unit& unit : made.units )
 		out.push ( unit.object );
+
+	for ( const stock::text& one : asked.links )
+		out.push ( one );
 
 }
 
@@ -138,6 +147,9 @@ bool code::inhouse_link ( const build_request& asked, const build_result& made, 
 
 	for ( const build_unit& unit : made.units )
 		paths.push ( unit.object );
+
+	for ( const stock::text& one : asked.links )
+		paths.push ( one );
 
 	bool fine = link_files ( paths, options, image, said );
 

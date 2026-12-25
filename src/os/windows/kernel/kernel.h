@@ -226,6 +226,8 @@ extern "C" {
 
 	__declspec ( dllimport ) void* __stdcall LoadLibraryW ( const wchar_t* name );
 
+	__declspec ( dllimport ) void* __stdcall LoadLibraryExW ( const wchar_t* name, void* file, uint32_t flags );
+
 	__declspec ( dllimport ) void* __stdcall GetProcAddress ( void* library, const char* symbol );
 
 	__declspec ( dllimport ) int32_t __stdcall FreeLibrary ( void* library );

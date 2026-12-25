@@ -311,6 +311,7 @@
 #include "tests/outfits_tests/outfits_tests.h"
 #include "tests/outlining_tests/outlining_tests.h"
 #include "tests/outputs_tests/outputs_tests.h"
+#include "tests/outside_tests/outside_tests.h"
 #include "tests/paces_tests/paces_tests.h"
 #include "tests/pacing_tests/pacing_tests.h"
 #include "tests/packed_films_tests/packed_films_tests.h"
@@ -899,6 +900,7 @@ void tests::areas_add ( suite& into ) {
 	outfits_tests ( into );
 	outlining_tests ( into );
 	outputs_tests ( into );
+	outside_tests ( into );
 	paces_tests ( into );
 	pacing_tests ( into );
 	packed_films_tests ( into );

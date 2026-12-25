@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
 #include "stock/threading/atomic/atomic.h"
 #include "stock/strings/text/text.h"
 
@@ -129,6 +130,10 @@ namespace os {
 		uintptr_t bias = 0;
 		const elf_dynamic* dynamic = nullptr;
 		elf_module* next = nullptr;
+		stock::text path;
+		stock::list < elf_module* > needs;
+		int32_t users = 1;
+		bool hosted = false;
 
 	};
 
@@ -184,6 +189,16 @@ namespace os {
 	void elf_module_close ( elf_module* module );
 
 	bool elf_module_known ( const void* handle );
+
+	elf_module* elf_module_share ( const stock::text& path );
+
+	bool elf_module_need ( elf_module& module, const char* name, stock::text& why );
+
+	void elf_module_let_go ( elf_module& module );
+
+	void* elf_module_outside ( const elf_module& module, const char* name );
+
+	elf_link_map* elf_loaded_find ( const char* name );
 
 	bool elf_module_relocate ( elf_module& module, const elf_symbols& table, stock::text& why );
 

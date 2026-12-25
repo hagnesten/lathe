@@ -133,6 +133,10 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	if ( os::system_now ( ) == os::system_kind::WINDOWS && !os::subsystem_set ( stock::path_join ( asked.out, stock::text ( program_name.get ( ), program_name.size ( ) ) ), !asked.server, marked ) )
 		return ship_fail ( result, "cannot mark the program as one with a window or a console: ", marked );
 
+	for ( const stock::text& one : made.ships )
+		if ( !ship_copy ( one, asked.out, stock::path_name ( one ), result ) )
+			return false;
+
 	if ( asked.scene_text.empty ( ) ) {
 
 		if ( !ship_copy ( asked.scene, asked.out, game.scene, result ) )

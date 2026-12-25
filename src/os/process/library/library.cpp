@@ -12,7 +12,10 @@ void* os::library_open ( const char* name ) {
 
 	stock::widen ( name, stock::length ( name ), wide );
 
-	return LoadLibraryW ( wide.data ( ) );
+	bool full = stock::length ( name ) > 2 && ( name [ 1 ] == ':' || ( name [ 0 ] == '\\' && name [ 1 ] == '\\' ) );
+	void* beside = full ? LoadLibraryExW ( wide.data ( ), nullptr, LIBRARY_SEARCH_BESIDE | LIBRARY_SEARCH_USUAL ) : nullptr;
+
+	return beside ? beside : LoadLibraryW ( wide.data ( ) );
 
 }
 

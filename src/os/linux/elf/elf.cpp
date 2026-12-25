@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/essentials/basics/basics.h"
 
@@ -103,6 +104,7 @@ os::elf_module* os::elf_module_open ( const char* path, stock::text& why ) {
 	module->size = size;
 	module->bias = reinterpret_cast < uintptr_t > ( base ) - low;
 	module->dynamic = reinterpret_cast < const elf_dynamic* > ( module->bias + dynamic->address );
+	module->path = stock::text ( path );
 
 	for ( uint32_t i = 0; i < header->program_count; i++ )
 		if ( programs [ i ].type == ELF_PT_LOAD )
@@ -113,6 +115,7 @@ os::elf_module* os::elf_module_open ( const char* path, stock::text& why ) {
 		if ( why.empty ( ) )
 			why = stock::text ( "the library has no symbol table" );
 
+		elf_module_let_go ( *module );
 		linux_call ( LINUX_CALL_MUNMAP, base, size );
 		stock::destruct ( module );
 		stock::release ( module );
@@ -168,6 +171,9 @@ void os::elf_module_close ( elf_module* module ) {
 		stock::spin_hold hold ( elf_modules_now.lock );
 		elf_module** link = &elf_modules_now.first;
 
+		if ( --module->users > 0 )
+			return;
+
 		while ( *link && *link != module )
 			link = &( *link )->next;
 
@@ -178,8 +184,127 @@ void os::elf_module_close ( elf_module* module ) {
 
 	elf_module_calls ( *module, ELF_DT_FINI_ARRAY, ELF_DT_FINI_ARRAYSZ, ELF_DT_FINI, true );
 	linux_call ( LINUX_CALL_MUNMAP, module->base, module->size );
+	elf_module_let_go ( *module );
 	stock::destruct ( module );
 	stock::release ( module );
+
+}
+
+void os::elf_module_let_go ( elf_module& module ) {
+
+	for ( int32_t i = module.needs.count ( ) - 1; i >= 0; i-- )
+		elf_module_close ( module.needs [ i ] );
+
+	module.needs.clear ( );
+
+}
+
+os::elf_module* os::elf_module_share ( const stock::text& path ) {
+
+	stock::spin_hold hold ( elf_modules_now.lock );
+
+	for ( elf_module* each = elf_modules_now.first; each; each = each->next ) {
+
+		if ( each->path != path )
+			continue;
+
+		each->users++;
+
+		return each;
+
+	}
+
+	return nullptr;
+
+}
+
+bool os::elf_module_need ( elf_module& module, const char* name, stock::text& why ) {
+
+	stock::text beside = stock::path_join ( stock::path_parent ( module.path ), stock::text ( name ) );
+	elf_module* found = elf_module_share ( beside );
+
+	if ( !found && file_exists ( beside ) ) {
+
+		found = elf_module_open ( beside.get ( ), why );
+
+		if ( !found ) {
+
+			why = stock::writer ( ).add ( name ).add ( ": " ).add ( why ).take ( );
+
+			return false;
+
+		}
+
+	}
+
+	if ( found ) {
+
+		module.needs.push ( found );
+
+		return true;
+
+	}
+
+	if ( elf_loaded_find ( name ) ) {
+
+		module.hosted = true;
+
+		return true;
+
+	}
+
+	why = stock::writer ( ).add ( "the library needs " ).add ( name ).add ( ", which is not beside it" ).take ( );
+
+	return false;
+
+}
+
+void* os::elf_module_outside ( const elf_module& module, const char* name ) {
+
+	elf_symbols table;
+
+	for ( const elf_module* each : module.needs ) {
+
+		void* found = elf_mapped_symbols ( each->bias, each->dynamic, table ) ? elf_symbol_address ( table, name ) : nullptr;
+
+		if ( found )
+			return found;
+
+	}
+
+	for ( const elf_link_map* each = module.hosted ? elf_loaded_list ( ) : nullptr; each; each = each->next ) {
+
+		void* found = elf_mapped_symbols ( each->base, each->dynamic, table ) ? elf_symbol_address ( table, name ) : nullptr;
+
+		if ( found )
+			return found;
+
+	}
+
+	return nullptr;
+
+}
+
+os::elf_link_map* os::elf_loaded_find ( const char* name ) {
+
+	for ( elf_link_map* each = elf_loaded_list ( ); each; each = each->next ) {
+
+		const char* path = each->name;
+		const char* last = path;
+
+		if ( !path || !path [ 0 ] )
+			continue;
+
+		for ( const char* at = path; *at; at++ )
+			if ( *at == '/' )
+				last = at + 1;
+
+		if ( elf_name_same ( last, name ) || elf_name_same ( path, name ) )
+			return each;
+
+	}
+
+	return nullptr;
 
 }
 
@@ -202,13 +327,8 @@ bool os::elf_module_relocate ( elf_module& module, const elf_symbols& table, sto
 
 	for ( const elf_dynamic* each = module.dynamic; each->tag != ELF_DT_NULL; each++ ) {
 
-		if ( each->tag == ELF_DT_NEEDED ) {
-
-			why = stock::text ( "the library needs other libraries, which Lathe's loader does not load" );
-
+		if ( each->tag == ELF_DT_NEEDED && !elf_module_need ( module, table.names + each->value, why ) )
 			return false;
-
-		}
 
 		if ( each->tag == ELF_DT_RELA )
 			places [ 0 ] = each->value;
@@ -242,11 +362,17 @@ bool os::elf_module_relocate ( elf_module& module, const elf_symbols& table, sto
 
 					symbol = module.bias + found.value;
 
-				} else if ( ( found.info >> 4 ) != ELF_STB_WEAK ) {
+				} else {
 
-					why = stock::writer ( ).add ( "the library needs " ).add ( table.names + found.name ).add ( ", which it does not hold" ).take ( );
+					symbol = reinterpret_cast < uint64_t > ( elf_module_outside ( module, table.names + found.name ) );
 
-					return false;
+					if ( symbol == 0 && ( found.info >> 4 ) != ELF_STB_WEAK ) {
+
+						why = stock::writer ( ).add ( "the library needs " ).add ( table.names + found.name ).add ( ", which neither it nor the libraries it names hold" ).take ( );
+
+						return false;
+
+					}
 
 				}
 

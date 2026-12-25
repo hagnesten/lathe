@@ -29,7 +29,7 @@ In this order; the first folder that holds both `clang.exe` and `lld-link.exe` i
 
 Lathe reads the installer's records itself; it does not run `vswhere`.
 
-On Linux the tools are `clang` and `ld.lld`, looked for in the `--llvm` folder, then `LATHE_LLVM`, then every folder on `PATH` (separated by `:`). A module is built for `x86_64-unknown-linux-gnu` with `-fPIC` and linked by `ld.lld -shared -nostdlib` into `<module>.so`. Lathe maps the `.so` with its own loader, which applies the relocations such a module holds and refuses a module that needs another shared library or has `thread_local` variables.
+On Linux the tools are `clang` and `ld.lld`, looked for in the `--llvm` folder, then `LATHE_LLVM`, then every folder on `PATH` (separated by `:`). A module is built for `x86_64-unknown-linux-gnu` with `-fPIC` and linked by `ld.lld -shared -nostdlib` into `<module>.so`. Lathe maps the `.so` with its own loader, which applies the relocations such a module holds, opens the shared libraries it names from the module's own folder, and refuses a module that has `thread_local` variables.
 
 ## lathe doctor
 
@@ -63,6 +63,31 @@ lathe build <module> <files...> [--out folder] [--release] [--verbose] [--llvm f
 The folder is `build/modules/debug` by default and `build/modules/release` with `--release`. Paths are made absolute first, so the generated file can include the module's headers from anywhere. A folder given in place of files brings every `.cpp` and header inside it, and becomes an include folder, so the module's files include each other as `parts/parts.h` from the module's own root (`code::build_gather_folder`).
 
 A module is built freestanding: `-ffreestanding -nostdinc -fno-exceptions -fno-rtti -fno-threadsafe-statics -mno-stack-arg-probe`, no fused multiply-add contraction (`-ffp-contract=off`, so a module's math gives the same bits on every build), no `errno` from math (`-fno-math-errno`, so `sqrt` is the processor's instruction), C++20, warnings on, `-O0 -g -gcodeview` for development or `-O2` with `--release`, and the SDK folder as the only include folder besides the module's own. The library is linked with `/dll /noentry /nodefaultlib`, so it imports nothing; the few functions the compiler may call by itself (`memset`, `memcpy`, `memmove`, `memcmp`, `_fltused`) are part of the generated file. Global variables must be set by constants: no code runs when a module loads except `lathe_module`, and game state belongs in the world.
+
+### Libraries from outside
+
+A module can use a library that was not written for Lathe, such as a physics, speech or store library. Put a file named `outside.lines` in the module's folder and name the library's parts in it:
+
+```
+lathe libraries 1
+include "../outside/speech/include"
+link windows "../outside/speech/speech.lib"
+ship windows "../outside/speech/speech.dll"
+link linux "../outside/speech/libspeech.so"
+ship linux "../outside/speech/libspeech.so"
+```
+
+| Line | Meaning |
+| --- | --- |
+| `include "folder"` | A folder with the library's headers |
+| `link windows "file"`, `link linux "file"` | A file given to the linker on that system: a static library, or the import library of a shared one |
+| `ship windows "file"`, `ship linux "file"` | A shared library the game needs while it runs. Each build puts it beside the module, and a shipped game carries it along |
+
+Paths start at the module's folder. Lines for the other system are skipped, so one file serves both. A mistake or a missing file stops the build with a message that names the line. Both compilers read the file, and a changed library links the module again.
+
+Include the library's header in a `.cpp` file of its own that does not include `lathe.h`, and give the rest of the game a few plain functions to call. Many libraries use the system's own headers, whose names can clash with Lathe's. A module with this file can include those headers; a module without it cannot.
+
+The module is still linked without a C runtime. A shared library brings its own, so prefer one when there is a choice. A static library that needs a runtime also needs that runtime's files named in `link` lines. On Linux a shared library is looked for beside the module first, then among the libraries the program has already loaded.
 
 ### Only what changed
 

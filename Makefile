@@ -87,6 +87,7 @@ SOURCES = \
 	src/code/build/diagnostics/diagnostics.cpp \
 	src/code/build/driver/driver.cpp \
 	src/code/build/inhouse/inhouse.cpp \
+	src/code/build/outside/outside.cpp \
 	src/code/build/projects/projects.cpp \
 	src/code/build/tools/tools.cpp \
 	src/code/build/workspaces/workspaces.cpp \
@@ -1765,6 +1766,7 @@ SOURCES = \
 	src/tests/outfits_tests/outfits_tests.cpp \
 	src/tests/outlining_tests/outlining_tests.cpp \
 	src/tests/outputs_tests/outputs_tests.cpp \
+	src/tests/outside_tests/outside_tests.cpp \
 	src/tests/paces_tests/paces_tests.cpp \
 	src/tests/pacing_tests/pacing_tests.cpp \
 	src/tests/packed_films_tests/packed_films_tests.cpp \
@@ -2465,6 +2467,7 @@ HEADERS = \
 	src/code/build/diagnostics/diagnostics.h \
 	src/code/build/driver/driver.h \
 	src/code/build/inhouse/inhouse.h \
+	src/code/build/outside/outside.h \
 	src/code/build/projects/projects.h \
 	src/code/build/tools/tools.h \
 	src/code/build/workspaces/workspaces.h \
@@ -4180,6 +4183,7 @@ HEADERS = \
 	src/tests/outfits_tests/outfits_tests.h \
 	src/tests/outlining_tests/outlining_tests.h \
 	src/tests/outputs_tests/outputs_tests.h \
+	src/tests/outside_tests/outside_tests.h \
 	src/tests/paces_tests/paces_tests.h \
 	src/tests/pacing_tests/pacing_tests.h \
 	src/tests/packed_films_tests/packed_films_tests.h \

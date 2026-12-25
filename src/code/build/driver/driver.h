@@ -19,6 +19,9 @@ namespace code {
 		stock::text name;
 		stock::list < stock::text > sources;
 		stock::list < stock::text > includes;
+		stock::list < stock::text > links;
+		stock::list < stock::text > ships;
+		stock::text outside;
 		stock::text folder;
 		stock::text sdk;
 		stock::text launch;
@@ -51,6 +54,7 @@ namespace code {
 		problems report;
 		model reflected;
 		stock::list < build_unit > units;
+		stock::list < stock::text > ships;
 		int32_t compiled = 0;
 		int32_t reused = 0;
 		bool linked = false;

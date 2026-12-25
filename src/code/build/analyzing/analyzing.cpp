@@ -1,5 +1,6 @@
 #include "code/build/analyzing/analyzing.h"
 #include "code/build/diagnostics/diagnostics.h"
+#include "code/build/outside/outside.h"
 #include "code/reflect/gather/gather.h"
 #include "os/process/spawn/spawn.h"
 #include "stock/math/scalar/scalar.h"
@@ -40,6 +41,16 @@ bool code::analyzing_prepare ( analysis_run& run, const stock::text& module, sto
 	if ( !build_sdk_folder ( sdk ) || !build_gather_folder ( module, run.asked ) ) {
 
 		why = stock::writer ( ).add ( "there is no code to analyze in " ).add ( module ).take ( );
+
+		return false;
+
+	}
+
+	problems said;
+
+	if ( !outside_apply ( run.asked, said ) ) {
+
+		why = stock::writer ( ).add ( said.items [ 0 ].file ).add ( ":" ).number ( said.items [ 0 ].line ).add ( ": " ).add ( said.items [ 0 ].message ).take ( );
 
 		return false;
 

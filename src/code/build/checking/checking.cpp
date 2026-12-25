@@ -1,16 +1,20 @@
 #include "code/build/checking/checking.h"
 #include "code/build/diagnostics/diagnostics.h"
+#include "code/build/outside/outside.h"
 #include "os/time/clock/clock.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void code::checking_arguments ( const build_request& asked, const stock::text& path, stock::list < stock::text >& out ) {
 
+	build_request whole = asked;
 	build_unit unit;
+	problems said;
 	stock::list < stock::text > all;
 
 	unit.source = path;
-	build_compile_arguments ( asked, unit, all );
+	outside_apply ( whole, said );
+	build_compile_arguments ( whole, unit, all );
 	out.clear ( );
 
 	for ( const stock::text& one : all ) {
