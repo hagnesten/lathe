@@ -593,7 +593,7 @@ void tests::ship_stamps_an_icon_into_a_program ( check& report ) {
 
 	}
 
-	report.expect ( ( images [ 1 ].pixels [ 0 ] >> 24 ) == 0 && ( images [ 1 ].pixels [ 16 * 32 + 16 ] >> 24 ) == 255 && ( images [ 1 ].pixels [ 16 * 32 + 3 ] & 0xFFu ) > 200, "the mark is clear in its rounded corners, solid inside and blue at its edge" );
+	report.expect ( ( images [ 1 ].pixels [ 0 ] >> 24 ) == 0 && ( images [ 1 ].pixels [ 16 * 32 + 16 ] >> 24 ) == 255 && ( images [ 1 ].pixels [ 16 * 32 + 3 ] & 0xFFu ) > 200, "the mark is clear in its rounded corners, solid inside and white on the gear's teeth" );
 
 	ship::pe_layout before;
 

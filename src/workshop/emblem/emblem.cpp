@@ -1,11 +1,12 @@
 #include "workshop/emblem/emblem.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/scalar/scalar.h"
 
 void workshop::emblem_pixels ( int32_t size, stock::list < uint32_t >& out ) {
 
-	const float accent [ 3 ] = { 0.231f, 0.502f, 0.957f };
+	const float tile [ 3 ] = { 0.043f, 0.047f, 0.055f };
 	const float mark [ 3 ] = { 1.0f, 1.0f, 1.0f };
-	float unit = 20.0f / static_cast < float > ( size );
+	float unit = EMBLEM_UNITS / static_cast < float > ( size );
 
 	out.clear ( );
 
@@ -23,11 +24,11 @@ void workshop::emblem_pixels ( int32_t size, stock::list < uint32_t >& out ) {
 					float px = ( static_cast < float > ( x ) + ( static_cast < float > ( sx ) + 0.5f ) / EMBLEM_SAMPLES ) * unit;
 					float py = ( static_cast < float > ( y ) + ( static_cast < float > ( sy ) + 0.5f ) / EMBLEM_SAMPLES ) * unit;
 
-					if ( !emblem_inside_rounded ( px, py, 0.0f, 0.0f, 20.0f, 20.0f, 5.0f ) )
+					if ( !emblem_inside_rounded ( px, py, 0.0f, 0.0f, EMBLEM_UNITS, EMBLEM_UNITS, EMBLEM_CORNER ) )
 						continue;
 
 					body += 1.0f;
-					inked += emblem_cover ( px, py );
+					inked += emblem_marked ( px, py ) ? 1.0f : 0.0f;
 
 				}
 
@@ -39,7 +40,7 @@ void workshop::emblem_pixels ( int32_t size, stock::list < uint32_t >& out ) {
 			float color [ 3 ] = { };
 
 			for ( int32_t c = 0; c < 3; c++ )
-				color [ c ] = accent [ c ] + ( mark [ c ] - accent [ c ] ) * share;
+				color [ c ] = tile [ c ] + ( mark [ c ] - tile [ c ] ) * share;
 
 			out.push ( emblem_pack ( color, alpha ) );
 
@@ -49,15 +50,31 @@ void workshop::emblem_pixels ( int32_t size, stock::list < uint32_t >& out ) {
 
 }
 
-float workshop::emblem_cover ( float x, float y ) {
+bool workshop::emblem_marked ( float x, float y ) {
 
-	float dx = x - 13.0f;
-	float dy = y - 6.5f;
+	float dx = ( x - EMBLEM_MIDDLE ) / EMBLEM_REACH;
+	float dy = ( y - EMBLEM_MIDDLE ) / EMBLEM_REACH;
+	float away = stock::sqrt ( dx * dx + dy * dy );
 
-	if ( emblem_inside_rounded ( x, y, 5.5f, 4.5f, 3.0f, 11.0f, 1.5f ) || emblem_inside_rounded ( x, y, 5.5f, 12.5f, 9.5f, 3.0f, 1.5f ) || dx * dx + dy * dy <= 4.0f )
-		return 1.0f;
+	if ( away < EMBLEM_HOLE )
+		return emblem_letter ( EMBLEM_MIDDLE + dx, EMBLEM_MIDDLE + dy );
 
-	return 0.0f;
+	if ( away <= EMBLEM_ROOT )
+		return true;
+
+	if ( away > EMBLEM_TIP )
+		return false;
+
+	float turn = stock::atan2 ( dy, dx ) / EMBLEM_TOOTH_STEP;
+	float beside = stock::abs ( turn - stock::round ( turn ) ) * EMBLEM_TOOTH_STEP * away;
+
+	return beside <= stock::lerp ( EMBLEM_ROOT_HALF, EMBLEM_TIP_HALF, ( away - EMBLEM_ROOT ) / ( EMBLEM_TIP - EMBLEM_ROOT ) );
+
+}
+
+bool workshop::emblem_letter ( float x, float y ) {
+
+	return emblem_inside_rounded ( x, y, 47.5f, 41.5f, 15.0f, 45.0f, 1.5f ) || emblem_inside_rounded ( x, y, 47.5f, 71.5f, 33.0f, 15.0f, 1.5f );
 
 }
 
