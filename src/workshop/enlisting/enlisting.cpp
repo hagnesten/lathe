@@ -10,7 +10,7 @@
 
 void workshop::enlisting_register ( action_registry& registry ) {
 
-	const argument_row kind = { .name = "kind", .kind = argument_kind::CHOICE, .tip = "How it is seen and moved", .fallback = "first_person", .choices = "first_person third_person platformer top_down" };
+	const argument_row kind = { .name = "kind", .kind = argument_kind::CHOICE, .tip = "How it is seen and moved: through its eyes, from behind, from the side in 2D, or from above in 2D", .required = true, .choices = "first_person third_person platformer top_down" };
 
 	const action_row rows [ ] = {
 		{
