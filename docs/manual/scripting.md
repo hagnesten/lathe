@@ -782,6 +782,27 @@ While the game plays in the editor, the Hierarchy lists each open scene under it
 
 In an online game the server decides here as well: see [Changing the scene of an online game](networking.md#changing-the-scene-of-an-online-game).
 
+### Code for one scene
+
+`scene` in the mark of a system limits it to one scene:
+
+```cpp
+[[lathe::system ( tick, scene ( "scenes/shop.scene" ) )]]
+void serve ( lathe::query < customer& > customers, lathe::commands make ) {
+
+	for ( auto [ one ] : customers )
+		one.waited++;
+
+}
+```
+
+- The system runs only while that scene is open, as the first one or beside it. It waits while the scene is still coming.
+- Its queries give only the entities of that scene, and `find` says no for any other. The same customers in another scene are left alone.
+- What it makes with `create` or `place` belongs to the scene, so `drop_scene` takes it along.
+- The path is the one `open_scene` and `add_scene` take. A system names one scene or none; without `scene` it runs in all of them.
+
+[System Order](simulation.md) shows the scene at the end of the system's row. While the game plays, the row is gray until the scene is open.
+
 ## Vectors and quaternions
 
 `vector2`, `vector3`, `vector4`, the double `vector2d` and `vector3d`, and `quaternion` have operators and methods. A step along a direction, for example, is:

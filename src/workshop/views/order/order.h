@@ -5,6 +5,7 @@
 
 #define ORDER_ICON 16.0f
 #define ORDER_NAME_WIDTH 200.0f
+#define ORDER_SCENE_WIDTH 160.0f
 #define ORDER_TRACK_WIDTH 280.0f
 #define ORDER_TRACK_LEAST 680.0f
 #define ORDER_BAR 8.0f

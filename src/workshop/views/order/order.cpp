@@ -8,7 +8,9 @@
 #include "gui/widgets/scroller/scroller.h"
 #include "os/time/clock/clock.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
+#include "world/beside/beside.h"
 
 void workshop::views_order ( shell& made ) {
 
@@ -114,8 +116,12 @@ void workshop::views_order_read ( shell& made, int64_t now ) {
 	play::play_systems_known ( *in, played ? &made.play.plan : made.authoring_plan, sheet.known );
 	world::schedule_build ( sheet.known );
 	sheet.types.clear ( );
+	sheet.shut.clear ( );
 	sheet.read = now;
 	sheet.played = played;
+
+	for ( const world::system_record& one : sheet.known.systems )
+		sheet.shut.push ( played && !world::beside_live ( *in, one.scene ) ? 1 : 0 );
 
 	for ( const world::type_record& one : in->types.types )
 		sheet.types.push ( one.name );
@@ -239,6 +245,7 @@ void workshop::views_order_row ( shell& made, int32_t phase, int32_t at, int32_t
 	const stock::text& name = system.name;
 	const stock::text& after = sheet.after [ phase ] [ at ];
 	bool own = system.module >= 0;
+	bool shut = sheet.shut [ one.system ] != 0;
 	bool picked = sheet.picked == name;
 	int32_t row = gui::row ( ui, name.get ( ), made.look.space, made.look.space_small );
 	bool hovered = ui.nodes [ row ].hovered;
@@ -248,24 +255,40 @@ void workshop::views_order_row ( shell& made, int32_t phase, int32_t at, int32_t
 	ui.nodes [ row ].fill = picked ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 	ui.nodes [ row ].want_height = made.look.control_height;
 
-	int32_t mark = gui::icon ( ui, "owner", own ? gui::glyph::CODE : gui::glyph::SETTINGS, ORDER_ICON, own ? gui::tone::ACCENT : gui::tone::TEXT_DIM );
+	int32_t mark = gui::icon ( ui, "owner", own ? gui::glyph::CODE : gui::glyph::SETTINGS, ORDER_ICON, own && !shut ? gui::tone::ACCENT : gui::tone::TEXT_DIM );
 
 	gui::tip ( ui, mark, own ? "The game's own" : "Part of Lathe" );
 
-	int32_t called = gui::label_name ( ui, name.get ( ), gui::tone::TEXT );
+	int32_t called = gui::label_name ( ui, name.get ( ), shut ? gui::tone::TEXT_DIM : gui::tone::TEXT );
 
 	gui::size ( ui, called, ORDER_NAME_WIDTH, 0.0f );
 	ui.nodes [ called ].cut_end = true;
 	gui::tip ( ui, called, name.get ( ) );
 
 	if ( wide )
-		views_order_track ( made, one.step, steps, own ? gui::tone::ACCENT : gui::tone::TEXT_DIM );
+		views_order_track ( made, one.step, steps, own && !shut ? gui::tone::ACCENT : gui::tone::TEXT_DIM );
 
 	int32_t words = gui::label ( ui, after.empty ( ) ? "Runs first" : after.get ( ), gui::tone::TEXT_DIM );
 
 	gui::grow ( ui, words, 1.0f );
 	ui.nodes [ words ].cut_end = true;
 	gui::tip ( ui, words, after.get ( ) );
+
+	if ( !system.scene_file.empty ( ) ) {
+
+		stock::writer told;
+
+		told.add ( shut ? "Waits until this scene is open: " : "Runs only in this scene: " ).add ( system.scene_file );
+		gui::icon ( ui, "scene", gui::glyph::SCENE, ORDER_ICON, gui::tone::TEXT_DIM );
+
+		int32_t scene = gui::label ( ui, stock::path_stem ( system.scene_file ).get ( ), gui::tone::TEXT_DIM );
+
+		gui::size ( ui, scene, ORDER_SCENE_WIDTH, 0.0f );
+		ui.nodes [ scene ].cut_end = true;
+		gui::tip ( ui, scene, told.get ( ) );
+
+	}
+
 	gui::end ( ui );
 
 	if ( started && hovered )

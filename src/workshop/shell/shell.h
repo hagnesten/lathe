@@ -577,6 +577,7 @@ namespace workshop {
 		stock::list < world::order_row > rows [ SCHEDULE_PHASES ];
 		stock::list < stock::text > after [ SCHEDULE_PHASES ];
 		stock::list < stock::text > types;
+		stock::list < uint8_t > shut;
 		stock::text search;
 		stock::text picked;
 		uint32_t folded = 0;
