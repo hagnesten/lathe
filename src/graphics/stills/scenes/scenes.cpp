@@ -258,7 +258,7 @@ void graphics::scenes_batch ( still_scene& scene, const solid_batch& batch ) {
 
 			const solid_spot& spot = block.spots [ i ];
 			const solid_look& look = block.looks [ i ];
-			const stock::name& material = batch.materials [ spot.material ];
+			stock::name material = spot.material > 0 ? batch.materials [ spot.material ] : stock::name ( );
 			stock::matrix3 turn;
 			still_surface surface;
 
