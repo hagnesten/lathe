@@ -40,6 +40,7 @@
 #include "tests/canvas_tests/canvas_tests.h"
 #include "tests/capture_tests/capture_tests.h"
 #include "tests/carrying_tests/carrying_tests.h"
+#include "tests/casting_tests/casting_tests.h"
 #include "tests/cels_tests/cels_tests.h"
 #include "tests/choices_tests/choices_tests.h"
 #include "tests/choosing_tests/choosing_tests.h"
@@ -609,6 +610,7 @@ void tests::areas_add ( suite& into ) {
 	canvas_tests ( into );
 	capture_tests ( into );
 	carrying_tests ( into );
+	casting_tests ( into );
 	cels_tests ( into );
 	choices_tests ( into );
 	choosing_tests ( into );

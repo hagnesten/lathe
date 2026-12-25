@@ -3454,6 +3454,9 @@
     <Filter Include="src\play\camerawork\shots">
       <UniqueIdentifier>{5A52C501-4BCB-5324-39E6-C153FABADD5B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\casting">
+      <UniqueIdentifier>{9BE845F1-B9C8-DD3F-1FF4-6962A529F133}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\cels">
       <UniqueIdentifier>{F5E14C49-3A62-6279-02EA-15A810E2221C}</UniqueIdentifier>
     </Filter>
@@ -4842,6 +4845,9 @@
     </Filter>
     <Filter Include="src\tests\carrying_tests">
       <UniqueIdentifier>{ED369C2A-EF08-4665-BC9E-BB4C2B9E1558}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\casting_tests">
+      <UniqueIdentifier>{57E1FE4A-CBDD-81E5-4F80-9A32DFDE64D3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\cels_tests">
       <UniqueIdentifier>{AB8E8D7C-3B29-8406-A69B-1B1FC2085879}</UniqueIdentifier>
@@ -10461,6 +10467,9 @@
     <ClCompile Include="src\play\camerawork\shots\shots.cpp">
       <Filter>src\play\camerawork\shots</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\casting\casting.cpp">
+      <Filter>src\play\casting</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\cels\playing\playing.cpp">
       <Filter>src\play\cels\playing</Filter>
     </ClCompile>
@@ -11678,6 +11687,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\carrying_tests\carrying_tests.cpp">
       <Filter>src\tests\carrying_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\casting_tests\casting_tests.cpp">
+      <Filter>src\tests\casting_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\cels_tests\cels_tests.cpp">
       <Filter>src\tests\cels_tests</Filter>
@@ -17414,6 +17426,9 @@
     <ClInclude Include="src\play\camerawork\shots\shots.h">
       <Filter>src\play\camerawork\shots</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\casting\casting.h">
+      <Filter>src\play\casting</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\cels\playing\playing.h">
       <Filter>src\play\cels\playing</Filter>
     </ClInclude>
@@ -18679,6 +18694,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\carrying_tests\carrying_tests.h">
       <Filter>src\tests\carrying_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\casting_tests\casting_tests.h">
+      <Filter>src\tests\casting_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\cels_tests\cels_tests.h">
       <Filter>src\tests\cels_tests</Filter>

@@ -1052,6 +1052,7 @@ SOURCES = \
 	src/play/camerawork/pursuing/pursuing.cpp \
 	src/play/camerawork/shaking/shaking.cpp \
 	src/play/camerawork/shots/shots.cpp \
+	src/play/casting/casting.cpp \
 	src/play/cels/playing/playing.cpp \
 	src/play/cels/reading/reading.cpp \
 	src/play/cels/shelf/shelf.cpp \
@@ -1458,6 +1459,7 @@ SOURCES = \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
 	src/tests/carrying_tests/carrying_tests.cpp \
+	src/tests/casting_tests/casting_tests.cpp \
 	src/tests/cels_tests/cels_tests.cpp \
 	src/tests/choices_tests/choices_tests.cpp \
 	src/tests/choosing_tests/choosing_tests.cpp \
@@ -3385,6 +3387,7 @@ HEADERS = \
 	src/play/camerawork/pursuing/pursuing.h \
 	src/play/camerawork/shaking/shaking.h \
 	src/play/camerawork/shots/shots.h \
+	src/play/casting/casting.h \
 	src/play/cels/playing/playing.h \
 	src/play/cels/reading/reading.h \
 	src/play/cels/shelf/shelf.h \
@@ -3807,6 +3810,7 @@ HEADERS = \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
 	src/tests/carrying_tests/carrying_tests.h \
+	src/tests/casting_tests/casting_tests.h \
 	src/tests/cels_tests/cels_tests.h \
 	src/tests/choices_tests/choices_tests.h \
 	src/tests/choosing_tests/choosing_tests.h \

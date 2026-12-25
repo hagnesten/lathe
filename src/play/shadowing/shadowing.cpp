@@ -1,5 +1,6 @@
 #include "play/shadowing/shadowing.h"
 #include "play/bodies/bodies.h"
+#include "play/casting/casting.h"
 #include "play/framing/framing.h"
 #include "play/outlining/outlining.h"
 #include "play/tiling/tiling.h"
@@ -17,6 +18,7 @@ void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, st
 	world::query_walk maps;
 	trimmed_memory memory;
 	world::query_walk colliders;
+	world::query_walk sprites;
 	world::query_chunk chunk;
 
 	while ( world::query_each ( in, in.types.tile_map_2d, maps, chunk ) ) {
@@ -26,7 +28,7 @@ void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, st
 			int32_t first_point = points.count ( );
 			int32_t first_count = counts.count ( );
 
-			if ( !framing_shown ( in, chunk.ids [ r ], frame.sees ) )
+			if ( !framing_shown ( in, chunk.ids [ r ], frame.sees ) || shadowing_source ( in, chunk.ids [ r ] ) == lathe::SHADOW_2D_NONE )
 				continue;
 
 			shadowing_tiles ( in, chunk.ids [ r ], drawing_place ( in, chunk.ids [ r ] ), frame, points, counts );
@@ -40,7 +42,7 @@ void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, st
 
 		for ( int32_t r = 0; r < chunk.count && counts.count ( ) < SHADOWING_CASTERS_MOST; r++ ) {
 
-			if ( !framing_shown ( in, chunk.ids [ r ], frame.sees ) )
+			if ( !framing_shown ( in, chunk.ids [ r ], frame.sees ) || shadowing_source ( in, chunk.ids [ r ] ) != lathe::SHADOW_2D_COLLIDER )
 				continue;
 
 			world::placed_transform placed = drawing_place ( in, chunk.ids [ r ] );
@@ -64,6 +66,36 @@ void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, st
 		}
 
 	}
+
+	while ( world::query_each ( in, in.types.shadow_2d, sprites, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count && counts.count ( ) < SHADOWING_CASTERS_MOST; r++ ) {
+
+			int32_t first_point = points.count ( );
+			int32_t first_count = counts.count ( );
+
+			if ( !framing_shown ( in, chunk.ids [ r ], frame.sees ) )
+				continue;
+
+			casting_shadow ( in, chunk.ids [ r ], drawing_place ( in, chunk.ids [ r ] ), frame, points, counts );
+			trimming_casters ( in, chunk.ids [ r ], frame, first_point, first_count, memory, points, counts );
+
+		}
+
+	}
+
+}
+
+uint32_t play::shadowing_source ( const world::world& in, world::entity one ) {
+
+	lathe::shadow_2d shadow;
+
+	if ( !world::world_has ( in, one, in.types.shadow_2d ) )
+		return lathe::SHADOW_2D_COLLIDER;
+
+	stock::bytes_copy ( &shadow, world::world_read ( in, one, in.types.shadow_2d ), sizeof ( shadow ) );
+
+	return shadow.from;
 
 }
 

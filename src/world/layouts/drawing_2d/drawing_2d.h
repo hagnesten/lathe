@@ -11,6 +11,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::light_2d_kind > [ ] = { "point", "global", "spot", "area", "sun" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::shadow_2d_source > [ ] = { "sprite", "collider", "none" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::grid_2d_kind > [ ] = { "square", "diamond", "hex_rows", "hex_columns" };
 
 	template < >
@@ -229,6 +232,14 @@ namespace world {
 
 		ROWS_FIELD ( lathe::material_2d, file, .asset = TYPES_ASSET_MATERIAL, .tip = "The .material file whose color, glow and code change how the entity is drawn" ),
 		ROWS_FIELD ( lathe::material_2d, own, .tip = "Four numbers of this entity alone, for the code of its material to read" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::shadow_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::shadow_2d, from, .names = rows_names < lathe::shadow_2d_source > ( ), .tip = "What casts the shadow: the sprite's own outline, the entity's collider or tiles, or nothing" ),
+		ROWS_FIELD ( lathe::shadow_2d, tolerance, .least = 0.25, .most = 64.0, .tip = "How far the outline may stray from the sprite's edge, in pixels of its picture; larger is simpler", .shown_for = 1u << lathe::SHADOW_2D_SPRITE )
 
 	};
 

@@ -711,6 +711,21 @@ namespace lathe {
 
 	};
 
+	enum shadow_2d_source : uint32_t {
+
+		SHADOW_2D_SPRITE = 0,
+		SHADOW_2D_COLLIDER = 1,
+		SHADOW_2D_NONE = 2
+
+	};
+
+	struct shadow_2d {
+
+		uint32_t from = SHADOW_2D_SPRITE;
+		float tolerance = 1.0f;
+
+	};
+
 	struct glow_2d {
 
 		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };

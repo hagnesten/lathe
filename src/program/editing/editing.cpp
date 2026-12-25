@@ -40,6 +40,7 @@
 #include "play/forming/forming.h"
 #include "play/taking/taking.h"
 #include "play/graining/graining.h"
+#include "play/casting/casting.h"
 #include "play/cels/shelf/shelf.h"
 #include "play/tilework/tilework.h"
 #include "code/live/session/session.h"
@@ -1196,6 +1197,7 @@ void program::editing_assets ( doing_state& state, workshop::shell& made, graphi
 		play::perusing_forget ( made.play.keeping.files, one );
 		play::graining_forget ( one );
 		play::tilework_forget ( one );
+		play::casting_forget ( one );
 		play::cel_forget ( one );
 
 		bool heard = play::hearing_reload ( made.play.playing ? made.play.hearing : made.trying.hearing, one );

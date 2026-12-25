@@ -1,18 +1,17 @@
 #include "image/silhouette/silhouette.h"
 #include "stock/math/scalar/scalar.h"
 
-void image::silhouette_mark ( const picture& from, const silhouette_window& window, stock::list < uint8_t >& out ) {
+void image::silhouette_label ( const picture& from, const silhouette_window& window, stock::list < int32_t >& labels, stock::list < silhouette_island >& islands ) {
 
-	stock::list < int32_t > labels;
 	stock::list < int32_t > open;
 	int32_t cells = window.width * window.height;
-	int32_t most = 0;
-	int32_t largest = 0;
 
 	labels.fill ( cells, 0 );
-	out.fill ( cells, 0 );
+	islands.clear ( );
 
-	for ( int32_t start = 0, label = 1; start < cells; start++, label++ ) {
+	for ( int32_t start = 0; start < cells; start++ ) {
+
+		int32_t label = islands.count ( ) + 1;
 
 		auto take = [ & ] ( int32_t x, int32_t y ) {
 
@@ -39,36 +38,40 @@ void image::silhouette_mark ( const picture& from, const silhouette_window& wind
 
 		}
 
-		if ( open.count ( ) > most ) {
-
-			most = open.count ( );
-			largest = label;
-
-		}
+		if ( !open.empty ( ) )
+			islands.push ( { start, open.count ( ) } );
 
 	}
-
-	for ( int32_t i = 0; most > 0 && i < cells; i++ )
-		out [ i ] = labels [ i ] == largest ? 1 : 0;
 
 }
 
 bool image::silhouette_trace ( const picture& from, const silhouette_window& window, stock::list < stock::vector2 >& out ) {
 
-	const int32_t ways [ 4 ] [ 2 ] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
-	stock::list < uint8_t > solid;
+	stock::list < int32_t > labels;
+	stock::list < silhouette_island > islands;
+	int32_t largest = 0;
 
 	out.clear ( );
-	silhouette_mark ( from, window, solid );
+	silhouette_label ( from, window, labels, islands );
 
-	int32_t start = solid.find ( 1 );
+	for ( int32_t i = 1; i < islands.count ( ); i++ )
+		if ( islands [ i ].pixels > islands [ largest ].pixels )
+			largest = i;
 
-	if ( start < 0 )
-		return false;
+	if ( !islands.empty ( ) )
+		silhouette_walk ( labels, window, largest + 1, islands [ largest ].start, out );
+
+	return !islands.empty ( );
+
+}
+
+void image::silhouette_walk ( const stock::list < int32_t >& labels, const silhouette_window& window, int32_t label, int32_t start, stock::list < stock::vector2 >& out ) {
+
+	const int32_t ways [ 4 ] [ 2 ] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
 
 	auto holds = [ & ] ( int32_t x, int32_t y ) {
 
-		return x >= 0 && y >= 0 && x < window.width && y < window.height && solid [ y * window.width + x ] != 0;
+		return x >= 0 && y >= 0 && x < window.width && y < window.height && labels [ y * window.width + x ] == label;
 
 	};
 
@@ -102,8 +105,6 @@ bool image::silhouette_trace ( const picture& from, const silhouette_window& win
 		}
 
 	} while ( x != first_x || y != first_y || way != 0 );
-
-	return true;
 
 }
 

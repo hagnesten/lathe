@@ -18,6 +18,7 @@
 #include "play/navigating/navigating.h"
 #include "play/recording/recording.h"
 #include "play/saving/saving.h"
+#include "play/casting/casting.h"
 #include "play/cels/shelf/shelf.h"
 #include "play/tilewalking/tilewalking.h"
 #include "play/tilework/tilework.h"
@@ -987,6 +988,7 @@ void play::play_stop ( play_state& state ) {
 	state.handling = handling_state ( );
 	graining_close ( );
 	tilework_close ( );
+	casting_close ( );
 	cel_close ( );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );

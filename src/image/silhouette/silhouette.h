@@ -18,9 +18,18 @@ namespace image {
 
 	};
 
-	void silhouette_mark ( const picture& from, const silhouette_window& window, stock::list < uint8_t >& out );
+	struct silhouette_island {
+
+		int32_t start = 0;
+		int32_t pixels = 0;
+
+	};
+
+	void silhouette_label ( const picture& from, const silhouette_window& window, stock::list < int32_t >& labels, stock::list < silhouette_island >& islands );
 
 	bool silhouette_trace ( const picture& from, const silhouette_window& window, stock::list < stock::vector2 >& out );
+
+	void silhouette_walk ( const stock::list < int32_t >& labels, const silhouette_window& window, int32_t label, int32_t start, stock::list < stock::vector2 >& out );
 
 	float silhouette_off ( stock::vector2 point, stock::vector2 from, stock::vector2 to );
 

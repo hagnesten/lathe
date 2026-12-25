@@ -327,6 +327,21 @@ The light is gathered in a picture of its own the size of the view: cleared to t
 
 With `shadows` on, the light reaches only what it can see. The casters are every solid `tile_map_2d`, as the boxes its tiles merge into, and every `collider_2d` that is not a sensor: a box, a circle as 16 sides, a capsule with round ends. Each lit pixel looks toward the light past the caster edges that lie its way, and is shaded by the part of the light they hide. With `soft` at 0 shadows have sharp edges; above it they are sharp where they touch their caster and widen away from it. A caster is lit on its own face, so walls and floors catch the light instead of standing black against it, and a light inside a caster, such as a lamp the hero carries, is not shut in by it.
 
+#### Shadows of sprites
+
+![A lantern between two bare trees and an iron fence at night, its light fanning out between the bars](../media/sprite-shadows.png)
+
+Add a `shadow_2d` to an entity to choose what casts its shadow.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `from` | sprite | `sprite` casts from the outline of the entity's `sprite_2d`; `collider` casts from its collider or solid tiles, as an entity with no `shadow_2d` does; `none` casts nothing, for a pane of glass or a wall that should let light through |
+| `tolerance` | 1 | how far the outline may stray from the sprite's edge, in pixels of its picture, from 0.25 to 64; larger is simpler and faster to light |
+
+The outline goes around every pixel that is at least half opaque, in the frame the sprite shows, so the shadow changes with an animation and turns, scales and flips with the sprite. Parts of a picture that do not touch each cast their own shadow. Holes inside a part are filled. Each frame is traced once, the first time a light with `shadows` needs it, and again when the picture changes on disk. An outline that still has more than 64 points is simplified further until it fits.
+
+The scene view draws the outline of the selected entity in orange.
+
 #### Light code
 
 ![Three lights on a dark wall: the lantern falls off in flat steps and the pool on the left draws lines of water, each by its own code, and between them stands a plain cone](../media/light-code.png)

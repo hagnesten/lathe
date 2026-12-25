@@ -1019,6 +1019,7 @@
     <ClCompile Include="src\play\camerawork\pursuing\pursuing.cpp" />
     <ClCompile Include="src\play\camerawork\shaking\shaking.cpp" />
     <ClCompile Include="src\play\camerawork\shots\shots.cpp" />
+    <ClCompile Include="src\play\casting\casting.cpp" />
     <ClCompile Include="src\play\cels\playing\playing.cpp" />
     <ClCompile Include="src\play\cels\reading\reading.cpp" />
     <ClCompile Include="src\play\cels\shelf\shelf.cpp" />
@@ -1425,6 +1426,7 @@
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
     <ClCompile Include="src\tests\carrying_tests\carrying_tests.cpp" />
+    <ClCompile Include="src\tests\casting_tests\casting_tests.cpp" />
     <ClCompile Include="src\tests\cels_tests\cels_tests.cpp" />
     <ClCompile Include="src\tests\choices_tests\choices_tests.cpp" />
     <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp" />
@@ -3338,6 +3340,7 @@
     <ClInclude Include="src\play\camerawork\pursuing\pursuing.h" />
     <ClInclude Include="src\play\camerawork\shaking\shaking.h" />
     <ClInclude Include="src\play\camerawork\shots\shots.h" />
+    <ClInclude Include="src\play\casting\casting.h" />
     <ClInclude Include="src\play\cels\playing\playing.h" />
     <ClInclude Include="src\play\cels\reading\reading.h" />
     <ClInclude Include="src\play\cels\shelf\shelf.h" />
@@ -3760,6 +3763,7 @@
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
     <ClInclude Include="src\tests\carrying_tests\carrying_tests.h" />
+    <ClInclude Include="src\tests\casting_tests\casting_tests.h" />
     <ClInclude Include="src\tests\cels_tests\cels_tests.h" />
     <ClInclude Include="src\tests\choices_tests\choices_tests.h" />
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h" />
