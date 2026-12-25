@@ -434,6 +434,7 @@ void ship::player_draw ( player_state& state, graphics::canvas& paint, float wid
 
 	state.screen.stage = &shown.stage;
 	play::storing_settle ( shown );
+	play::minding_settle ( shown );
 	play::readying_draw ( shown, paint );
 
 	if ( play::prelude_running ( shown.prelude ) )

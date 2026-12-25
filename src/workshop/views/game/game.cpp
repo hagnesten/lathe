@@ -556,6 +556,9 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 	if ( playing && !tile.guest )
 		play::storing_settle ( play );
 
+	if ( playing )
+		play::minding_settle ( play );
+
 	if ( !playing )
 		play::captioning_stopped ( play.hearing.captions, stage, seen.time );
 

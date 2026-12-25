@@ -21,6 +21,7 @@
 #include "input/devices/devices.h"
 #include "play/asking/asking.h"
 #include "play/storing/storing.h"
+#include "play/minding/minding.h"
 #include "play/screening/screening.h"
 #include "play/gripping/gripping.h"
 #include "play/handling/handling.h"
@@ -111,6 +112,7 @@ namespace play {
 		hearing_state hearing;
 		asking_state asking;
 		storing_state storing;
+		minding_state minding;
 		telling_state telling;
 		screening_state films;
 		prelude_state prelude;

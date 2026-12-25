@@ -97,6 +97,7 @@ namespace lathe {
 		void* ( *kept_room ) ( context* at, void* handle, int32_t size ) = nullptr;
 		bool ( *open_scene ) ( context* at, const char* scene ) = nullptr;
 		bool ( *save_ask ) ( context* at, save_act act, const char* slot, const char* title, int32_t* number, save_facts* out ) = nullptr;
+		bool ( *choice_ask ) ( context* at, choice_act act, const char* name, double* number, const char** words ) = nullptr;
 
 		void ( *control_context ) ( context* at, const char* name, bool on ) = nullptr;
 		bool ( *control_read ) ( context* at, const char* action, int32_t player, control* out ) = nullptr;

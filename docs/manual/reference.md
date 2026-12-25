@@ -4971,6 +4971,23 @@ A parameter of a frame system: saves the whole game and goes back to it
 | `save_facts look ( int32_t number )` | What is known of a saved game, by its number from 0 |
 | `bool has ( const char* slot )` | Whether there is a save under this name |
 
+### choices
+
+A parameter of a frame system: what this player chose, such as volume or mouse speed, kept between sessions and apart from saved games
+
+| Method | What it does |
+| --- | --- |
+| `float number ( const char* name, float fallback )` | The number kept under a name, or the fallback when there is none |
+| `int32_t whole ( const char* name, int32_t fallback )` | The number kept under a name as a whole number, or the fallback when there is none |
+| `bool on ( const char* name, bool fallback )` | Whether the switch kept under a name is on, or the fallback when there is none |
+| `const char* words ( const char* name, const char* fallback )` | The text kept under a name, or the fallback when there is none |
+| `bool has ( const char* name )` | Whether anything is kept under this name |
+| `bool set_number ( const char* name, float value )` | Keeps a number under a name |
+| `bool set_whole ( const char* name, int32_t value )` | Keeps a whole number under a name |
+| `bool turn ( const char* name, bool value )` | Keeps a switch under a name, on or off |
+| `bool set_words ( const char* name, const char* value )` | Keeps a text under a name |
+| `bool drop ( const char* name )` | Forgets what is kept under a name |
+
 ## ui.h
 
 ### ui_vision

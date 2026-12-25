@@ -707,6 +707,20 @@ saves.count "How many saved games there are"
 saves.look "What is known of a saved game, by its number from 0"
 saves.has "Whether there is a save under this name"
 saves.ask inner
+choice_act inner
+choices "A parameter of a frame system: what this player chose, such as volume or mouse speed, kept between sessions and apart from saved games"
+choices.at inner
+choices.number "The number kept under a name, or the fallback when there is none"
+choices.whole "The number kept under a name as a whole number, or the fallback when there is none"
+choices.on "Whether the switch kept under a name is on, or the fallback when there is none"
+choices.words "The text kept under a name, or the fallback when there is none"
+choices.has "Whether anything is kept under this name"
+choices.set_number "Keeps a number under a name"
+choices.set_whole "Keeps a whole number under a name"
+choices.turn "Keeps a switch under a name, on or off"
+choices.set_words "Keeps a text under a name"
+choices.drop "Forgets what is kept under a name"
+choices.ask inner
 draw "A parameter of a drawing system: draws flat shapes and text over the picture, in pixels"
 draw.at inner
 draw.shape "Draws a shape with every setting `shape` has"

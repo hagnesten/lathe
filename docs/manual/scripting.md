@@ -781,6 +781,50 @@ void menu ( lathe::saves kept, pause_menu& page ) {
 
 A shipped game keeps its saves in the user's own settings folder under the game's name, or in the folder given with `--saves`. Playing in the editor keeps them in `.lathe/saves` in the game's folder, apart from those of the shipped game.
 
+## What the player chose
+
+Volume, mouse speed or the name a player goes by belong to the player, not to one saved game. A frame system can take a `lathe::choices` parameter to keep them between sessions:
+
+```cpp
+[[lathe::system ( frame )]]
+void options ( lathe::choices kept, options_page& page ) {
+
+	if ( !page.read ) {
+
+		page.volume = kept.number ( "volume", 0.8f );
+		page.invert = kept.on ( "invert-look", false );
+		page.read = true;
+
+	}
+
+	if ( page.changed ) {
+
+		kept.set_number ( "volume", page.volume );
+		kept.turn ( "invert-look", page.invert );
+		page.changed = false;
+
+	}
+
+}
+```
+
+| Call | What it does |
+| --- | --- |
+| `number ( name, fallback )`, `whole ( name, fallback )` | The number kept under a name |
+| `on ( name, fallback )` | Whether a switch is on |
+| `words ( name, fallback )` | A text, good until the next change |
+| `set_number`, `set_whole`, `turn`, `set_words` | Keep a value under a name |
+| `has ( name )`, `drop ( name )` | Whether there is one, and forgetting it |
+
+- The fallback comes back when nothing is kept under the name, or when what is kept is of another kind.
+- A name has up to 64 small letters, digits, `-`, `_` and `.`; a text up to 4,096 bytes; a game keeps up to 1,024 choices. A call that keeps something returns false when it cannot.
+- Loading a saved game or changing the scene leaves the choices as they are.
+- Only frame systems take them. What a tick does must not depend on one player's choices, or two computers would play different games.
+- They are written a second after a change and when the game ends, so a slider can keep its value in every frame.
+- Playing in the editor with several players, the first one's choices are kept and the others' last until play stops.
+
+A shipped game writes them to `choices.lines` in the user's own settings folder under the game's name, or in the folder given with `--saves`; it is a text file that can be read and edited. Playing in the editor uses `.lathe/choices.lines` in the game's folder.
+
 ## Types that change
 A component or resource can change after scenes were saved with it. What needs nothing, and what needs a word in the 
 code:

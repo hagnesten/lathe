@@ -92,6 +92,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.online_speaking = module_online_speaking;
 	host.calls.web_ask = module_web_ask;
 	host.calls.save_ask = module_save_ask;
+	host.calls.choice_ask = module_choice_ask;
 	host.calls.seat_ask = module_seat_ask;
 	host.calls.replay_mark = module_replay_mark;
 	host.calls.report_say = module_report_say;
@@ -1272,6 +1273,14 @@ bool code::module_save_ask ( lathe::context* at, lathe::save_act act, const char
 	module_output* output = module_output_of ( at );
 
 	return output && output->save_ask && number && output->save_ask ( output->desk, act, slot, title, *number, out );
+
+}
+
+bool code::module_choice_ask ( lathe::context* at, lathe::choice_act act, const char* name, double* number, const char** words ) {
+
+	module_output* output = module_output_of ( at );
+
+	return output && output->choice_ask && output->choice_ask ( output->desk, act, name, number, words );
 
 }
 

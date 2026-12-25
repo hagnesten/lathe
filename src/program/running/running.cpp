@@ -137,10 +137,17 @@ void program::running_saves ( ship::player_state& state, const stock::list < sto
 
 	saves.game = state.game.name;
 
-	if ( named )
+	if ( named ) {
+
 		saves.folder = stock::text ( named );
-	else if ( option_number ( arguments, "--frames", 0 ) == 0 && os::folder_settings ( state.game.name.get ( ), settings ) == os::file_error::NONE )
+		state.play.minding.path = stock::path_join ( saves.folder, MINDING_FILE );
+
+	} else if ( option_number ( arguments, "--frames", 0 ) == 0 && os::folder_settings ( state.game.name.get ( ), settings ) == os::file_error::NONE ) {
+
 		saves.folder = stock::path_join ( settings, STORING_FOLDER );
+		state.play.minding.path = stock::path_join ( settings, MINDING_FILE );
+
+	}
 
 }
 

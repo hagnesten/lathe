@@ -809,6 +809,13 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					if ( made.when != model_phase::FRAME )
 						fail ( one.file, one.line, one.column, made.name.get ( ), " is not in the frame phase, the only one that can save or load a game", nullptr );
 
+				} else if ( kind.name == "lathe::choices" ) {
+
+					given.kind = parameter_kind::CHOICES;
+
+					if ( made.when != model_phase::FRAME )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " is not in the frame phase, the only one that knows what this player chose", nullptr );
+
 				} else if ( kind.name == "lathe::replay" ) {
 
 					given.kind = parameter_kind::REPLAY;
@@ -1397,7 +1404,7 @@ bool code::model_holds_stored ( const model& in, int32_t type ) {
 
 bool code::model_outside ( parameter_kind which ) {
 
-	return which == parameter_kind::SOUNDS || which == parameter_kind::ONLINE || which == parameter_kind::CONTROLS || which == parameter_kind::SEATS || which == parameter_kind::WEB || which == parameter_kind::SAVES || which == parameter_kind::REPLAY || which == parameter_kind::UI;
+	return which == parameter_kind::SOUNDS || which == parameter_kind::ONLINE || which == parameter_kind::CONTROLS || which == parameter_kind::SEATS || which == parameter_kind::WEB || which == parameter_kind::SAVES || which == parameter_kind::CHOICES || which == parameter_kind::REPLAY || which == parameter_kind::UI;
 
 }
 

@@ -84,6 +84,7 @@ namespace code {
 		SEATS,
 		WEB,
 		SAVES,
+		CHOICES,
 		REPLAY,
 		REPORT,
 		ASSETS,

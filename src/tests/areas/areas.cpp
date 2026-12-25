@@ -298,6 +298,7 @@
 #include "tests/mending_tests/mending_tests.h"
 #include "tests/meshes_tests/meshes_tests.h"
 #include "tests/microphone_tests/microphone_tests.h"
+#include "tests/minding_tests/minding_tests.h"
 #include "tests/mingling_tests/mingling_tests.h"
 #include "tests/mirror_tests/mirror_tests.h"
 #include "tests/mirrors_tests/mirrors_tests.h"
@@ -932,6 +933,7 @@ void tests::areas_add ( suite& into ) {
 	mending_tests ( into );
 	meshes_tests ( into );
 	microphone_tests ( into );
+	minding_tests ( into );
 	mingling_tests ( into );
 	mirror_tests ( into );
 	mirrors_tests ( into );

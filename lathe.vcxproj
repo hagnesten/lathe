@@ -3401,6 +3401,9 @@
     <ClCompile Include="src\play\microphone\microphone.cpp">
       <lathe_part>src/play/gesturing/gesturing.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\play\minding\minding.cpp">
+      <lathe_part>src/play/gesturing/gesturing.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\play\mixing\mixing.cpp">
       <lathe_part>src/play/mixing/mixing.cpp</lathe_part>
     </ClCompile>
@@ -5388,6 +5391,9 @@
       <lathe_part>src/tests/machining_tests/machining_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\microphone_tests\microphone_tests.cpp">
+      <lathe_part>src/tests/machining_tests/machining_tests.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\tests\minding_tests\minding_tests.cpp">
       <lathe_part>src/tests/machining_tests/machining_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\mingling_tests\mingling_tests.cpp">
@@ -8638,6 +8644,7 @@
     <ClInclude Include="src\play\marking\marking.h" />
     <ClInclude Include="src\play\meeting\meeting.h" />
     <ClInclude Include="src\play\microphone\microphone.h" />
+    <ClInclude Include="src\play\minding\minding.h" />
     <ClInclude Include="src\play\mixing\mixing.h" />
     <ClInclude Include="src\play\morphs\morphs.h" />
     <ClInclude Include="src\play\moving\moving.h" />
@@ -9318,6 +9325,7 @@
     <ClInclude Include="src\tests\mending_tests\mending_tests.h" />
     <ClInclude Include="src\tests\meshes_tests\meshes_tests.h" />
     <ClInclude Include="src\tests\microphone_tests\microphone_tests.h" />
+    <ClInclude Include="src\tests\minding_tests\minding_tests.h" />
     <ClInclude Include="src\tests\mingling_tests\mingling_tests.h" />
     <ClInclude Include="src\tests\mirror_tests\mirror_tests.h" />
     <ClInclude Include="src\tests\mirrors_tests\mirrors_tests.h" />

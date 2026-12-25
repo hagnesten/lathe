@@ -71,4 +71,102 @@ namespace lathe {
 
 	};
 
+	struct choices {
+
+		context* at = nullptr;
+
+		float number ( const char* name, float fallback = 0.0f ) const {
+
+			double value = 0.0;
+
+			if ( !ask ( choice_act::NUMBER, name, &value, nullptr ) )
+				return fallback;
+
+			return static_cast < float > ( value );
+
+		}
+
+		int32_t whole ( const char* name, int32_t fallback = 0 ) const {
+
+			double value = 0.0;
+
+			if ( !ask ( choice_act::NUMBER, name, &value, nullptr ) || value < -2147483648.0 || value > 2147483647.0 )
+				return fallback;
+
+			return static_cast < int32_t > ( value );
+
+		}
+
+		bool on ( const char* name, bool fallback = false ) const {
+
+			double value = 0.0;
+
+			if ( !ask ( choice_act::SWITCH, name, &value, nullptr ) )
+				return fallback;
+
+			return value != 0.0;
+
+		}
+
+		const char* words ( const char* name, const char* fallback = "" ) const {
+
+			const char* value = nullptr;
+
+			if ( !ask ( choice_act::WORDS, name, nullptr, &value ) )
+				return fallback;
+
+			return value;
+
+		}
+
+		bool has ( const char* name ) const {
+
+			return ask ( choice_act::HAS, name, nullptr, nullptr );
+
+		}
+
+		bool set_number ( const char* name, float value ) const {
+
+			double given = value;
+
+			return ask ( choice_act::SET_NUMBER, name, &given, nullptr );
+
+		}
+
+		bool set_whole ( const char* name, int32_t value ) const {
+
+			double given = value;
+
+			return ask ( choice_act::SET_NUMBER, name, &given, nullptr );
+
+		}
+
+		bool turn ( const char* name, bool value ) const {
+
+			double given = value ? 1.0 : 0.0;
+
+			return ask ( choice_act::SET_SWITCH, name, &given, nullptr );
+
+		}
+
+		bool set_words ( const char* name, const char* value ) const {
+
+			return ask ( choice_act::SET_WORDS, name, nullptr, &value );
+
+		}
+
+		bool drop ( const char* name ) const {
+
+			return ask ( choice_act::DROP, name, nullptr, nullptr );
+
+		}
+
+		bool ask ( choice_act act, const char* name, double* number, const char** words ) const {
+
+			return at->calls->choice_ask && at->calls->choice_ask ( at, act, name, number, words );
+
+		}
+
+	};
+
 }

@@ -543,6 +543,8 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 	if ( !bindings_play ( at.game, *at.play, out.message ) )
 		return false;
 
+	at.play->minding.path = at.game ? stock::path_join ( browsing_root ( *at.game ), MINDING_TRIED ) : stock::text ( );
+
 	if ( online ) {
 
 		network_setup setup = *online;

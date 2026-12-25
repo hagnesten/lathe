@@ -1183,6 +1183,7 @@ SOURCES = \
 	src/play/marking/marking.cpp \
 	src/play/meeting/meeting.cpp \
 	src/play/microphone/microphone.cpp \
+	src/play/minding/minding.cpp \
 	src/play/mixing/mixing.cpp \
 	src/play/morphs/morphs.cpp \
 	src/play/moving/moving.cpp \
@@ -1846,6 +1847,7 @@ SOURCES = \
 	src/tests/mending_tests/mending_tests.cpp \
 	src/tests/meshes_tests/meshes_tests.cpp \
 	src/tests/microphone_tests/microphone_tests.cpp \
+	src/tests/minding_tests/minding_tests.cpp \
 	src/tests/mingling_tests/mingling_tests.cpp \
 	src/tests/mirror_tests/mirror_tests.cpp \
 	src/tests/mirrors_tests/mirrors_tests.cpp \
@@ -3739,6 +3741,7 @@ HEADERS = \
 	src/play/marking/marking.h \
 	src/play/meeting/meeting.h \
 	src/play/microphone/microphone.h \
+	src/play/minding/minding.h \
 	src/play/mixing/mixing.h \
 	src/play/morphs/morphs.h \
 	src/play/moving/moving.h \
@@ -4419,6 +4422,7 @@ HEADERS = \
 	src/tests/mending_tests/mending_tests.h \
 	src/tests/meshes_tests/meshes_tests.h \
 	src/tests/microphone_tests/microphone_tests.h \
+	src/tests/minding_tests/minding_tests.h \
 	src/tests/mingling_tests/mingling_tests.h \
 	src/tests/mirror_tests/mirror_tests.h \
 	src/tests/mirrors_tests/mirrors_tests.h \

@@ -28,4 +28,17 @@ namespace lathe {
 
 	};
 
+	enum class choice_act : int32_t {
+
+		NUMBER,
+		SWITCH,
+		WORDS,
+		HAS,
+		DROP,
+		SET_NUMBER,
+		SET_SWITCH,
+		SET_WORDS
+
+	};
+
 }

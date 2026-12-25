@@ -3874,6 +3874,9 @@
     <Filter Include="src\play\microphone">
       <UniqueIdentifier>{B5647333-ABA7-C224-4D37-1BBF7FE1260B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\minding">
+      <UniqueIdentifier>{17E2B4D8-0C1C-52DC-B7B7-D451589F0090}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\mixing">
       <UniqueIdentifier>{AA1A5970-C223-899F-72BD-4A3A4644A161}</UniqueIdentifier>
     </Filter>
@@ -6045,6 +6048,9 @@
     </Filter>
     <Filter Include="src\tests\microphone_tests">
       <UniqueIdentifier>{FABEAADE-FE47-328C-73B7-5996B3D63BE8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\minding_tests">
+      <UniqueIdentifier>{33602752-67DF-F4EF-32F5-B6D7D16106F3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\mingling_tests">
       <UniqueIdentifier>{F56A2AC0-7F2F-3248-AEAC-1F04EBDA518E}</UniqueIdentifier>
@@ -11553,6 +11559,9 @@
     <ClCompile Include="src\play\microphone\microphone.cpp">
       <Filter>src\play\microphone</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\minding\minding.cpp">
+      <Filter>src\play\minding</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\mixing\mixing.cpp">
       <Filter>src\play\mixing</Filter>
     </ClCompile>
@@ -13541,6 +13550,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\microphone_tests\microphone_tests.cpp">
       <Filter>src\tests\microphone_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\minding_tests\minding_tests.cpp">
+      <Filter>src\tests\minding_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\mingling_tests\mingling_tests.cpp">
       <Filter>src\tests\mingling_tests</Filter>
@@ -19178,6 +19190,9 @@
     <ClInclude Include="src\play\microphone\microphone.h">
       <Filter>src\play\microphone</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\minding\minding.h">
+      <Filter>src\play\minding</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\mixing\mixing.h">
       <Filter>src\play\mixing</Filter>
     </ClInclude>
@@ -21217,6 +21232,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\microphone_tests\microphone_tests.h">
       <Filter>src\tests\microphone_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\minding_tests\minding_tests.h">
+      <Filter>src\tests\minding_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\mingling_tests\mingling_tests.h">
       <Filter>src\tests\mingling_tests</Filter>
