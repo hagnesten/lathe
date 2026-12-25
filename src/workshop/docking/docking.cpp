@@ -442,13 +442,172 @@ bool workshop::dock_move ( dock_layout& layout, int32_t view, int32_t target, do
 	layout.parts [ made ].parent = parent;
 
 	if ( parent == DOCK_NONE )
-		layout.root = made;
+		dock_root_change ( layout, target, made );
 	else if ( layout.parts [ parent ].first == target )
 		layout.parts [ parent ].first = made;
 	else
 		layout.parts [ parent ].second = made;
 
 	return true;
+
+}
+
+bool workshop::dock_detach ( dock_layout& layout, int32_t view, const dock_box& place, stock::text& why ) {
+
+	int32_t from = DOCK_NONE;
+	int32_t index = 0;
+
+	if ( view < 0 || view >= DOCK_VIEWS ) {
+
+		why = stock::text ( "there is no such view" );
+
+		return false;
+
+	}
+
+	bool open = dock_where ( layout, view, from, index );
+	int32_t window = open ? dock_window_of ( layout, from ) : DOCK_NONE;
+	bool alone = open && layout.parts [ from ].parent == DOCK_NONE && layout.parts [ from ].views.count ( ) == 1;
+
+	if ( alone && window != DOCK_NONE ) {
+
+		dock_place_window ( layout, window, place );
+
+		return true;
+
+	}
+
+	if ( alone ) {
+
+		why = stock::text ( "the main window keeps its last view" );
+
+		return false;
+
+	}
+
+	if ( layout.windows.count ( ) >= DOCK_WINDOWS_MOST ) {
+
+		why = stock::text ( "eight windows are open already; dock one of them first" );
+
+		return false;
+
+	}
+
+	uint32_t key = 1;
+
+	for ( const dock_window& one : layout.windows )
+		key = stock::max ( key, one.key + 1 );
+
+	if ( open )
+		dock_take ( layout, view );
+
+	dock_window made;
+
+	made.root = dock_group ( layout, &view, 1, 0 );
+	made.key = key;
+	layout.windows.push ( made );
+	dock_place_window ( layout, layout.windows.count ( ) - 1, place );
+
+	return true;
+
+}
+
+bool workshop::dock_attach ( dock_layout& layout, int32_t window, stock::text& why ) {
+
+	if ( window < 0 || window >= layout.windows.count ( ) ) {
+
+		why = stock::text ( "there is no such window" );
+
+		return false;
+
+	}
+
+	stock::list < int32_t > views;
+	int32_t shown = DOCK_NONE;
+
+	for ( int32_t at = 0; at < layout.parts.count ( ); at++ ) {
+
+		if ( !layout.parts [ at ].used || layout.parts [ at ].split || dock_window_of ( layout, at ) != window )
+			continue;
+
+		shown = shown == DOCK_NONE ? dock_shown ( layout, at ) : shown;
+
+		for ( int32_t view : layout.parts [ at ].views )
+			views.push ( view );
+
+	}
+
+	for ( int32_t view : views )
+		dock_take ( layout, view );
+
+	for ( int32_t view : views )
+		dock_show ( layout, view );
+
+	dock_show ( layout, shown );
+
+	return true;
+
+}
+
+void workshop::dock_place_window ( dock_layout& layout, int32_t window, const dock_box& place ) {
+
+	if ( window < 0 || window >= layout.windows.count ( ) )
+		return;
+
+	dock_box& kept = layout.windows [ window ].place;
+
+	kept.x = stock::round ( stock::clamp ( place.x, -DOCK_PLACE_MOST, DOCK_PLACE_MOST ) );
+	kept.y = stock::round ( stock::clamp ( place.y, -DOCK_PLACE_MOST, DOCK_PLACE_MOST ) );
+	kept.width = stock::round ( stock::clamp ( place.width, DOCK_WINDOW_LEAST, DOCK_MOST ) );
+	kept.height = stock::round ( stock::clamp ( place.height, DOCK_WINDOW_LEAST, DOCK_MOST ) );
+
+}
+
+void workshop::dock_root_change ( dock_layout& layout, int32_t from, int32_t to ) {
+
+	if ( layout.root == from ) {
+
+		layout.root = to;
+
+		if ( to == DOCK_NONE && !layout.windows.empty ( ) ) {
+
+			layout.root = layout.windows [ 0 ].root;
+			layout.windows.remove ( 0 );
+
+		}
+
+		return;
+
+	}
+
+	for ( int32_t i = 0; i < layout.windows.count ( ); i++ ) {
+
+		if ( layout.windows [ i ].root != from )
+			continue;
+
+		layout.windows [ i ].root = to;
+
+		if ( to == DOCK_NONE )
+			layout.windows.remove ( i );
+
+		return;
+
+	}
+
+}
+
+int32_t workshop::dock_window_of ( const dock_layout& layout, int32_t part ) {
+
+	int32_t top = part;
+
+	while ( top >= 0 && top < layout.parts.count ( ) && layout.parts [ top ].parent != DOCK_NONE )
+		top = layout.parts [ top ].parent;
+
+	for ( int32_t i = 0; i < layout.windows.count ( ); i++ )
+		if ( layout.windows [ i ].root == top )
+			return i;
+
+	return DOCK_NONE;
 
 }
 
@@ -503,7 +662,7 @@ void workshop::dock_drop ( dock_layout& layout, int32_t group ) {
 
 	if ( parent == DOCK_NONE ) {
 
-		layout.root = DOCK_NONE;
+		dock_root_change ( layout, group, DOCK_NONE );
 
 		return;
 
@@ -517,7 +676,7 @@ void workshop::dock_drop ( dock_layout& layout, int32_t group ) {
 	layout.parts [ parent ].used = false;
 
 	if ( grand == DOCK_NONE )
-		layout.root = other;
+		dock_root_change ( layout, parent, other );
 	else if ( layout.parts [ grand ].first == parent )
 		layout.parts [ grand ].first = other;
 	else
@@ -546,6 +705,20 @@ void workshop::dock_write ( const dock_layout& layout, stock::lines_writer& out 
 
 	if ( layout.root != DOCK_NONE )
 		dock_write_part ( layout, layout.root, out );
+
+	for ( const dock_window& one : layout.windows ) {
+
+		const float numbers [ 4 ] = { one.place.x, one.place.y, one.place.width, one.place.height };
+
+		stock::lines_word ( out, "window" );
+
+		for ( float number : numbers )
+			stock::lines_integer ( out, stock::round_to_int64 ( static_cast < double > ( number ) ) );
+
+		stock::lines_end ( out );
+		dock_write_part ( layout, one.root, out );
+
+	}
 
 }
 
@@ -619,13 +792,57 @@ bool workshop::dock_read ( const char* letters, int32_t size, dock_layout& out, 
 	if ( out.root == DOCK_NONE )
 		return false;
 
-	if ( line != stock::lines_count ( document ) ) {
+	while ( line < stock::lines_count ( document ) )
+		if ( !dock_read_window ( document, line, out, seen, why ) )
+			return false;
+
+	return true;
+
+}
+
+bool workshop::dock_read_window ( const stock::lines_document& document, int32_t& line, dock_layout& out, bool* seen, stock::text& why ) {
+
+	float numbers [ 4 ] = { };
+
+	if ( !stock::lines_word_is ( document, line, 0, "window" ) ) {
 
 		why = stock::text ( "lines after the last group" );
 
 		return false;
 
 	}
+
+	bool fine = stock::lines_tokens ( document, line ) == 5 && out.windows.count ( ) < DOCK_WINDOWS_MOST;
+
+	for ( int32_t i = 0; i < 4 && fine; i++ ) {
+
+		const stock::lines_token* one = stock::lines_token_at ( document, line, i + 1 );
+
+		fine = one && one->kind == stock::lines_kind::NUMBER && one->number >= -DOCK_PLACE_MOST && one->number <= DOCK_PLACE_MOST;
+		numbers [ i ] = fine ? static_cast < float > ( one->number ) : 0.0f;
+
+	}
+
+	if ( !fine ) {
+
+		why = stock::text ( "a window is written window x y width height, eight at most" );
+
+		return false;
+
+	}
+
+	line++;
+
+	dock_window made;
+
+	made.root = dock_read_part ( document, line, out, DOCK_NONE, 0, seen, why );
+	made.key = static_cast < uint32_t > ( out.windows.count ( ) + 1 );
+
+	if ( made.root == DOCK_NONE )
+		return false;
+
+	out.windows.push ( made );
+	dock_place_window ( out, out.windows.count ( ) - 1, { numbers [ 0 ], numbers [ 1 ], numbers [ 2 ], numbers [ 3 ] } );
 
 	return true;
 
@@ -775,6 +992,19 @@ bool workshop::dock_same ( const dock_layout& one, const dock_layout& other ) {
 
 	if ( one.name != other.name || ( one.root == DOCK_NONE ) != ( other.root == DOCK_NONE ) )
 		return false;
+
+	if ( one.windows.count ( ) != other.windows.count ( ) )
+		return false;
+
+	for ( int32_t i = 0; i < one.windows.count ( ); i++ ) {
+
+		const dock_box& a = one.windows [ i ].place;
+		const dock_box& b = other.windows [ i ].place;
+
+		if ( a.x != b.x || a.y != b.y || a.width != b.width || a.height != b.height || !dock_same_part ( one, one.windows [ i ].root, other, other.windows [ i ].root ) )
+			return false;
+
+	}
 
 	return one.root == DOCK_NONE || dock_same_part ( one, one.root, other, other.root );
 

@@ -258,8 +258,63 @@ void tests::docking_finds_where_a_tab_drops ( check& report ) {
 
 }
 
+void tests::docking_keeps_views_in_their_own_windows ( check& report ) {
+
+	workshop::dock_layout layout;
+	workshop::dock_layout back;
+	stock::lines_writer out;
+	stock::text why;
+	int32_t game = static_cast < int32_t > ( workshop::dock_view::GAME );
+	int32_t inspector = static_cast < int32_t > ( workshop::dock_view::INSPECTOR );
+	int32_t open = 0;
+
+	workshop::dock_workspace_2d ( layout );
+	open = workshop::dock_open_count ( layout );
+	report.expect ( workshop::dock_detach ( layout, game, { 1930.4f, 40.0f, 900.0f, 100.0f }, why ), why.get ( ) );
+	report.expect ( layout.windows.count ( ) == 1 && workshop::dock_window_of ( layout, docking_group_of ( layout, workshop::dock_view::GAME ) ) == 0 && workshop::dock_window_of ( layout, docking_group_of ( layout, workshop::dock_view::SCENE ) ) == DOCK_NONE, "a detached view stands in a window of its own" );
+	report.expect ( workshop::dock_open_count ( layout ) == open && layout.windows [ 0 ].place.x == 1930.0f && layout.windows [ 0 ].place.height == DOCK_WINDOW_LEAST, "nothing is lost, and the window is never too small to use" );
+
+	report.expect ( workshop::dock_move ( layout, inspector, layout.windows [ 0 ].root, workshop::dock_side::RIGHT, why ), why.get ( ) );
+	report.expect ( layout.parts [ layout.windows [ 0 ].root ].split && workshop::dock_window_of ( layout, docking_group_of ( layout, workshop::dock_view::INSPECTOR ) ) == 0, "a window splits as the main one does" );
+
+	workshop::dock_write ( layout, out );
+	report.expect ( workshop::dock_read ( out.out.get ( ), out.out.size ( ), back, why ), why.get ( ) );
+	report.expect ( workshop::dock_same ( layout, back ) && back.windows.count ( ) == 1, "a workspace keeps its windows" );
+	back.windows [ 0 ].place.x += 10.0f;
+	report.expect ( !workshop::dock_same ( layout, back ), "and notices one that moved" );
+
+	uint32_t key = layout.windows [ 0 ].key;
+
+	report.expect ( workshop::dock_detach ( layout, inspector, { 0.0f, 0.0f, 400.0f, 600.0f }, why ) && layout.windows.count ( ) == 2 && layout.windows [ 0 ].key == key && layout.windows [ 1 ].key != key, "a view leaves one window for another, and each window keeps its own number" );
+	report.expect ( workshop::dock_detach ( layout, inspector, { 50.0f, 60.0f, 400.0f, 600.0f }, why ) && layout.windows.count ( ) == 2 && layout.windows [ 1 ].place.x == 50.0f, "a view alone in its window only moves it" );
+	report.expect ( workshop::dock_attach ( layout, 1, why ) && workshop::dock_attach ( layout, 0, why ) && layout.windows.empty ( ) && workshop::dock_open_count ( layout ) == open, "docking a window puts its views back in the main one" );
+	report.expect ( !workshop::dock_attach ( layout, 0, why ), "a window that is not there cannot be docked" );
+
+	workshop::dock_detach ( layout, game, { 0.0f, 0.0f, 400.0f, 600.0f }, why );
+
+	for ( int32_t view = 0; view < DOCK_VIEWS; view++ )
+		if ( view != game )
+			workshop::dock_close ( layout, view, why );
+
+	report.expect ( layout.windows.empty ( ) && workshop::dock_window_of ( layout, docking_group_of ( layout, workshop::dock_view::GAME ) ) == DOCK_NONE && layout.root == docking_group_of ( layout, workshop::dock_view::GAME ), "when the main window loses its last view it takes those of the next one" );
+	report.expect ( !workshop::dock_detach ( layout, game, { 0.0f, 0.0f, 400.0f, 600.0f }, why ) && why.find ( "keeps its last view" ) >= 0, "and its last view cannot leave" );
+
+	const char* broken [ 3 ] = {
+
+		"lathe workspace 1\nname \"A\"\ngroup 0 scene\nwindow 0 0 400\ngroup 0 game\n",
+		"lathe workspace 1\nname \"A\"\ngroup 0 scene\nwindow 0 0 400 300\n",
+		"lathe workspace 1\nname \"A\"\ngroup 0 scene\nwindow 0 0 400 300\ngroup 0 scene\n"
+
+	};
+
+	for ( const char* one : broken )
+		report.expect ( !workshop::dock_read ( one, stock::length ( one ), back, why ) && !why.empty ( ), one );
+
+}
+
 void tests::docking_tests ( suite& into ) {
 
+	into.add ( "docking_keeps_views_in_their_own_windows", docking_keeps_views_in_their_own_windows );
 	into.add ( "docking_moves_views_between_groups", docking_moves_views_between_groups );
 	into.add ( "docking_splits_and_collapses", docking_splits_and_collapses );
 	into.add ( "docking_closes_and_shows_views", docking_closes_and_shows_views );

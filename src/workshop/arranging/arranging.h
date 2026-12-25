@@ -28,6 +28,12 @@ namespace workshop {
 
 	bool arranging_move ( action_context& at, const action_values& given, action_result& out );
 
+	bool arranging_detach ( action_context& at, const action_values& given, action_result& out );
+
+	bool arranging_attach ( action_context& at, const action_values& given, action_result& out );
+
+	float arranging_number ( const char* words );
+
 	bool arranging_use ( action_context& at, const action_values& given, action_result& out );
 
 	bool arranging_save ( action_context& at, const action_values& given, action_result& out );

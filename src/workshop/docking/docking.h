@@ -13,6 +13,9 @@
 #define DOCK_MOST 8192.0f
 #define DOCK_DEPTH_MOST 24
 #define DOCK_EDGE 0.25f
+#define DOCK_WINDOWS_MOST 8
+#define DOCK_WINDOW_LEAST 240.0f
+#define DOCK_PLACE_MOST 65536.0f
 
 namespace workshop {
 
@@ -90,11 +93,29 @@ namespace workshop {
 
 	};
 
+	struct dock_box {
+
+		float x = 0.0f;
+		float y = 0.0f;
+		float width = 0.0f;
+		float height = 0.0f;
+
+	};
+
+	struct dock_window {
+
+		int32_t root = DOCK_NONE;
+		uint32_t key = 0;
+		dock_box place;
+
+	};
+
 	struct dock_layout {
 
 		stock::text name;
 		stock::list < dock_part > parts;
 		int32_t root = DOCK_NONE;
+		stock::list < dock_window > windows;
 
 	};
 
@@ -102,15 +123,6 @@ namespace workshop {
 
 		const char* name = "";
 		void ( *build ) ( dock_layout& layout ) = nullptr;
-
-	};
-
-	struct dock_box {
-
-		float x = 0.0f;
-		float y = 0.0f;
-		float width = 0.0f;
-		float height = 0.0f;
 
 	};
 
@@ -166,6 +178,16 @@ namespace workshop {
 
 	bool dock_move ( dock_layout& layout, int32_t view, int32_t target, dock_side side, stock::text& why );
 
+	bool dock_detach ( dock_layout& layout, int32_t view, const dock_box& place, stock::text& why );
+
+	bool dock_attach ( dock_layout& layout, int32_t window, stock::text& why );
+
+	void dock_place_window ( dock_layout& layout, int32_t window, const dock_box& place );
+
+	void dock_root_change ( dock_layout& layout, int32_t from, int32_t to );
+
+	int32_t dock_window_of ( const dock_layout& layout, int32_t part );
+
 	bool dock_close ( dock_layout& layout, int32_t view, stock::text& why );
 
 	void dock_take ( dock_layout& layout, int32_t view );
@@ -181,6 +203,8 @@ namespace workshop {
 	bool dock_read ( const char* letters, int32_t size, dock_layout& out, stock::text& why );
 
 	int32_t dock_read_part ( const stock::lines_document& document, int32_t& line, dock_layout& out, int32_t parent, int32_t depth, bool* seen, stock::text& why );
+
+	bool dock_read_window ( const stock::lines_document& document, int32_t& line, dock_layout& out, bool* seen, stock::text& why );
 
 	bool dock_same ( const dock_layout& one, const dock_layout& other );
 

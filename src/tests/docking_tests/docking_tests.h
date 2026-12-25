@@ -21,6 +21,8 @@ namespace tests {
 
 	void docking_finds_where_a_tab_drops ( check& report );
 
+	void docking_keeps_views_in_their_own_windows ( check& report );
+
 	void docking_tests ( suite& into );
 
 }

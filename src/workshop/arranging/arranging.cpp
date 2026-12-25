@@ -56,6 +56,34 @@ void workshop::arranging_register ( action_registry& registry ) {
 			}
 		},
 		{
+			.name = "view_detach",
+			.title = "Open view in its own window",
+			.description = "Moves a view out of the editor into a window of its own, which can stand on another screen. Views dropped on that window dock into it. A view alone in its window moves it.",
+			.menu = "Window/Open in own window",
+			.keywords = "detach undock float tear off second monitor screen panel tab",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_detach,
+			.arguments = {
+				view,
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "The window's left edge on the desktop, in pixels", .fallback = "120" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Its top edge", .fallback = "120" },
+				{ .name = "width", .kind = argument_kind::NUMBER, .tip = "Its width", .fallback = "720" },
+				{ .name = "height", .kind = argument_kind::NUMBER, .tip = "Its height", .fallback = "560" }
+			}
+		},
+		{
+			.name = "view_attach",
+			.title = "Dock window",
+			.description = "Puts every view of the window that holds this one back into the editor's main window.",
+			.menu = "Window/Dock window",
+			.keywords = "attach redock return main window tab panel",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_attach,
+			.arguments = { view }
+		},
+		{
 			.name = "workspace_use",
 			.title = "Use workspace",
 			.shape = gui::glyph::LIST,
@@ -595,6 +623,62 @@ bool workshop::arranging_move ( action_context& at, const action_values& given, 
 	out.message = stock::text ( said.get ( ) );
 
 	return true;
+
+}
+
+bool workshop::arranging_detach ( action_context& at, const action_values& given, action_result& out ) {
+
+	int32_t view = dock_view_find ( given.get ( "view" ) );
+	dock_layout before = *at.layout;
+	dock_box place;
+
+	place.x = arranging_number ( given.get ( "x" ) );
+	place.y = arranging_number ( given.get ( "y" ) );
+	place.width = arranging_number ( given.get ( "width" ) );
+	place.height = arranging_number ( given.get ( "height" ) );
+
+	if ( !dock_detach ( *at.layout, view, place, out.message ) )
+		return false;
+
+	retracing_note ( at.layout_past, at.doc, before, *at.layout );
+	out.message = stock::writer ( ).add ( dock_view_title ( view ) ).add ( " is in a window of its own" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::arranging_attach ( action_context& at, const action_values& given, action_result& out ) {
+
+	int32_t view = dock_view_find ( given.get ( "view" ) );
+	int32_t group = DOCK_NONE;
+	int32_t index = 0;
+	bool open = dock_where ( *at.layout, view, group, index );
+	int32_t window = open ? dock_window_of ( *at.layout, group ) : DOCK_NONE;
+	dock_layout before = *at.layout;
+
+	if ( window == DOCK_NONE ) {
+
+		out.message = stock::writer ( ).add ( dock_view_title ( view ) ).add ( open ? " is in the main window already" : " is closed; show it first" ).take ( );
+
+		return false;
+
+	}
+
+	if ( !dock_attach ( *at.layout, window, out.message ) )
+		return false;
+
+	retracing_note ( at.layout_past, at.doc, before, *at.layout );
+	out.message = stock::text ( "docked the window's views in the main one" );
+
+	return true;
+
+}
+
+float workshop::arranging_number ( const char* words ) {
+
+	double value = 0.0;
+
+	return stock::scan_real ( words, stock::length ( words ), value ).fine ? static_cast < float > ( value ) : 0.0f;
 
 }
 
