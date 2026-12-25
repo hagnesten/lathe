@@ -9,16 +9,16 @@ Games are written in C++ and reload while they run. The same scene can hold 2D a
 Lathe is still in development. It is usable today on both systems, but features and file formats can change before 1.0.
 
 <p>
-<img src="docs/media/play-campfire.png" width="49%" alt="A campfire burning at night">
-<img src="docs/media/play-wall.png" width="49%" alt="A ball breaking through a brick wall">
+<img src="docs/media/show-pier.png" width="49%" alt="A wooden pier at sunset">
+<img src="docs/media/show-stall.png" width="49%" alt="Tea, oranges and candles on a stall at night">
 </p>
 <p>
-<img src="docs/media/show-meadow.png" width="49%" alt="Trees and grass in the wind">
-<img src="docs/media/show-crates.png" width="49%" alt="A stack of painted wooden crates">
+<img src="docs/media/show-pond.png" width="49%" alt="Rain on a pond ringed with stones">
+<img src="docs/media/show-valley.png" width="49%" alt="A chapel in a foggy valley">
 </p>
 <p>
-<img src="docs/media/show-stage.png" width="49%" alt="A 2D room with a spotlight and soft shadows">
-<img src="docs/media/show-town.png" width="49%" alt="A town at night lit by hundreds of colored lamps">
+<img src="docs/media/show-harbor.png" width="49%" alt="A harbor with a lighthouse and a fishing boat">
+<img src="docs/media/show-platform.png" width="49%" alt="A train passing a platform at night">
 </p>
 
 ## Features
