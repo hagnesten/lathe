@@ -215,6 +215,7 @@ void workshop::actions_row ( action_registry& registry, const action_row& row ) 
 		argument.fallback = stock::text ( one.fallback );
 		argument.least = one.least;
 		argument.most = one.most;
+		argument.listed = one.listed;
 
 		for ( const char* word = one.choices; *word; ) {
 

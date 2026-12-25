@@ -1338,17 +1338,23 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 	for ( const action_definition& one : made.registry->actions ) {
 
 		int32_t slash = one.menu.find ( "/" );
+		int32_t last = one.menu.find_last ( '/' );
 
 		if ( slash <= 0 || one.menu.part ( 0, slash ) != top || one.name == "view_show" || one.name == "view_close" )
 			continue;
 
+		stock::text group = last > slash ? one.menu.part ( slash + 1, last - slash - 1 ) : stock::text ( );
 		action_line line ( one.name.get ( ) );
 		stock::text why;
 		bool ready = actions_needs_met ( one, *made.at, why );
 		const action_argument* choice = nullptr;
+		const action_argument* listed = nullptr;
 		int32_t open = 0;
 
 		for ( const action_argument& argument : one.arguments ) {
+
+			if ( argument.listed )
+				listed = &argument;
 
 			if ( !argument.required )
 				continue;
@@ -1371,14 +1377,15 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 
 		}
 
-		if ( open == 1 && choice ) {
+		if ( open == 0 && listed )
+			choice = listed;
+
+		if ( choice && open < 2 ) {
 
 			for ( const stock::text& value : choice->choices ) {
 
 				menu_entry entry;
 				stock::writer words;
-
-				words.add ( one.title ).add ( ": " );
 
 				for ( int32_t c = 0; c < value.size ( ); c++ ) {
 
@@ -1389,6 +1396,7 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 				}
 
 				entry.words = stock::text ( words.get ( ) );
+				entry.group = one.menu.part ( slash + 1, one.menu.size ( ) - slash - 1 );
 				entry.line = action_line ( line ).text ( choice->name.get ( ), value ).take ( );
 				entry.tip = one.description;
 				entry.ready = ready;
@@ -1404,6 +1412,7 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 		menu_entry entry;
 
 		entry.words = open > 0 ? stock::text ( stock::writer ( ).add ( one.title ).add ( PAINT_DOTS ).get ( ) ) : one.title;
+		entry.group = group;
 		entry.keys = one.shortcut;
 		entry.line = open > 0 ? stock::text ( stock::writer ( ).add ( line.take ( ) ).letter ( ' ' ).get ( ) ) : line.take ( );
 		entry.asks = open > 0;
@@ -1491,9 +1500,16 @@ void workshop::shell_menu_drop ( shell& made ) {
 	gui::context& ui = made.ui;
 	stock::list < stock::text > names;
 
+	if ( made.menu != made.menu_shown && made.menu_shown != SHELL_MENU_NONE )
+		made.menu_path = stock::text ( );
+
+	made.menu_shown = made.menu;
+
 	if ( made.menu == SHELL_MENU_NONE )
 		return;
 
+	made.menu_toward = ui.pointer.x > made.menu_pointer;
+	made.menu_pointer = ui.pointer.x;
 	shell_menu_names ( made, names );
 
 	const gui::node* title = gui::nodes_before ( ui, made.menu_title );
@@ -1502,44 +1518,169 @@ void workshop::shell_menu_drop ( shell& made ) {
 		return;
 
 	stock::list < menu_entry > entries;
-	int32_t picked = -1;
 
 	shell_menu_entries ( made, names [ made.menu ], entries );
 
-	float top = title->y + title->height + made.look.space_small;
-	bool scrolls = false;
-	float tall = shell_list_height ( made, top, entries.count ( ), made.look.space_small, scrolls );
-	int32_t drop = gui::overlay ( ui, "menu", title->x, top, 0.0f, tall, gui::tone::RAISED );
-
-	ui.nodes [ drop ].padding = made.look.space_small;
-	gui::blocking ( ui, drop );
-
-	int32_t list = gui::scroller ( ui, "entries" );
-
-	ui.nodes [ list ].bar_room = scrolls;
-	gui::size ( ui, gui::column ( ui, "least" ), MENU_LEAST_WIDTH, 0.0f );
-	gui::end ( ui );
-
-	for ( int32_t i = 0; i < entries.count ( ); i++ ) {
-
-		int32_t at = ui.nodes.count ( );
-
-		if ( gui::menu_item ( ui, entries [ i ].words.get ( ), entries [ i ].words.get ( ), entries [ i ].keys.get ( ), entries [ i ].ready, i ) )
-			picked = i;
-
-		gui::with_icon ( ui, at, entries [ i ].shape );
-		gui::tip ( ui, at, entries [ i ].tip.get ( ) );
-
-	}
-
-	gui::end ( ui );
-	gui::end ( ui );
+	int32_t picked = shell_menu_level ( made, entries, stock::text ( ), title->x, title->x, title->y + title->height + made.look.space_small );
 
 	if ( picked < 0 )
 		return;
 
 	made.menu = SHELL_MENU_NONE;
 	shell_menu_pick ( made, entries [ picked ] );
+
+}
+
+bool workshop::shell_menu_below ( const menu_entry& one, const stock::text& path, stock::text& child ) {
+
+	int32_t from = path.empty ( ) ? 0 : path.size ( ) + 1;
+
+	child = stock::text ( );
+
+	if ( one.group == path )
+		return true;
+
+	if ( !path.empty ( ) && !( one.group.starts ( path.get ( ) ) && one.group [ path.size ( ) ] == '/' ) )
+		return false;
+
+	int32_t slash = one.group.find ( "/", from );
+
+	child = one.group.part ( from, ( slash > 0 ? slash : one.group.size ( ) ) - from );
+
+	return true;
+
+}
+
+stock::text workshop::shell_menu_inside ( const stock::text& path, const stock::text& child ) {
+
+	if ( path.empty ( ) )
+		return child;
+
+	return stock::writer ( ).add ( path ).letter ( '/' ).add ( child ).take ( );
+
+}
+
+int32_t workshop::shell_menu_level ( shell& made, const stock::list < menu_entry >& entries, const stock::text& path, float left, float x, float top ) {
+
+	gui::context& ui = made.ui;
+	stock::list < stock::text > groups;
+	stock::text child;
+	int32_t rows = 0;
+	int32_t picked = -1;
+
+	for ( const menu_entry& one : entries ) {
+
+		if ( !shell_menu_below ( one, path, child ) || ( !child.empty ( ) && groups.find ( child ) >= 0 ) )
+			continue;
+
+		if ( !child.empty ( ) )
+			groups.push ( child );
+
+		rows++;
+
+	}
+
+	bool nested = !path.empty ( );
+	bool scrolls = false;
+	float edge = made.look.space_small;
+	float whole = static_cast < float > ( rows ) * made.look.control_height + edge * 2.0f;
+
+	if ( nested )
+		top = stock::max ( edge, stock::min ( top, stock::floor ( ui.height - whole - made.look.space ) ) );
+
+	float tall = shell_list_height ( made, top, rows, edge, scrolls );
+	int32_t drop = gui::overlay ( ui, nested ? stock::writer ( ).add ( "menu " ).add ( path ).take ( ).get ( ) : "menu", x, top, 0.0f, tall, gui::tone::RAISED );
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ drop ].id );
+	float wide = before ? before->width : 0.0f;
+
+	if ( nested && x + wide > ui.width )
+		ui.nodes [ drop ].place_x = stock::max ( 0.0f, left - wide );
+
+	ui.nodes [ drop ].padding = edge;
+	gui::blocking ( ui, drop );
+
+	int32_t list = gui::scroller ( ui, "entries" );
+	bool inside = before && gui::nodes_hit ( ui.pointer, *before );
+	bool deeper = made.menu_path != path;
+	bool changed = false;
+	float beside = 0.0f;
+	stock::text opened;
+
+	ui.nodes [ list ].bar_room = scrolls;
+	gui::size ( ui, gui::column ( ui, "least" ), MENU_LEAST_WIDTH, 0.0f );
+	gui::end ( ui );
+	groups.clear ( );
+
+	for ( int32_t i = 0; i < entries.count ( ); i++ ) {
+
+		const menu_entry& one = entries [ i ];
+
+		if ( !shell_menu_below ( one, path, child ) || ( !child.empty ( ) && groups.find ( child ) >= 0 ) )
+			continue;
+
+		int32_t at = ui.nodes.count ( );
+
+		if ( child.empty ( ) ) {
+
+			if ( gui::menu_item ( ui, one.words.get ( ), one.words.get ( ), one.keys.get ( ), one.ready, i ) )
+				picked = i;
+
+			gui::with_icon ( ui, at, one.shape );
+			gui::tip ( ui, at, one.tip.get ( ) );
+
+			continue;
+
+		}
+
+		stock::text within = shell_menu_inside ( path, child );
+		bool pressed = gui::menu_item ( ui, child.get ( ), child.get ( ), "", true, i );
+		bool open = made.menu_path == within || made.menu_path.starts ( shell_menu_inside ( within, stock::text ( ) ).get ( ) );
+		const gui::node* row = gui::nodes_before ( ui, ui.nodes [ at ].id );
+
+		groups.push ( child );
+		gui::with_icon ( ui, at, gui::glyph::BLANK );
+		ui.nodes [ at ].leads = true;
+
+		if ( ui.nodes [ at ].hovered && ( pressed || !open ) && ( pressed || !deeper || !made.menu_toward ) ) {
+
+			made.menu_path = within;
+			changed = true;
+			open = true;
+
+		} else if ( ui.nodes [ at ].hovered && open ) {
+
+			changed = true;
+
+		}
+
+		if ( open ) {
+
+			ui.nodes [ at ].fill = gui::tone::CONTROL_HOVER;
+			opened = within;
+			beside = row ? row->y - edge : top;
+
+		}
+
+	}
+
+	gui::end ( ui );
+	gui::end ( ui );
+
+	if ( inside && deeper && !changed && !made.menu_toward && !gui::nodes_blocked ( ui, drop ) ) {
+
+		made.menu_path = path;
+
+		return picked;
+
+	}
+
+	if ( opened.empty ( ) || !( made.menu_path == opened || made.menu_path.starts ( shell_menu_inside ( opened, stock::text ( ) ).get ( ) ) ) )
+		return picked;
+
+	float at_x = ui.nodes [ drop ].place_x;
+	int32_t below = shell_menu_level ( made, entries, opened, at_x, at_x + wide, beside );
+
+	return below >= 0 ? below : picked;
 
 }
 

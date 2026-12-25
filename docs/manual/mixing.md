@@ -101,7 +101,7 @@ void game::steer ( lathe::query < lathe::rigid_body_2d&, const hero& > heroes, l
 
 ### In the editor
 
-Select the entity with the `flatten_3d` and the scene view draws the flattened collision in amber, in the plane through the entity it follows (or 50 meters in front of a camera that follows nothing), next to the green outlines of colliders. Entity, Turn flattened view (`flatten_turn by=1 id=@...`) turns the view by one step, or by `by` steps, -1 for the other way: in the editor it changes `turn` and the camera's rotation and place as one step that undo takes back; while playing it adds to `request`, so the game turns on its next tick. `id` may be left out to use the selected entity, or the scene's first `flatten_3d`. The inspector shows the step, the layers mask and the other fields like any component's.
+Select the entity with the `flatten_3d` and the scene view draws the flattened collision in amber, in the plane through the entity it follows (or 50 meters in front of a camera that follows nothing), next to the green outlines of colliders. Entity, 2D tools, Turn flattened view (`flatten_turn by=1 id=@...`) turns the view by one step, or by `by` steps, -1 for the other way: in the editor it changes `turn` and the camera's rotation and place as one step that undo takes back; while playing it adds to `request`, so the game turns on its next tick. `id` may be left out to use the selected entity, or the scene's first `flatten_3d`. The inspector shows the step, the layers mask and the other fields like any component's.
 
 `<samples>/room/flatten.scene` is the scene in the pictures. The picture above is `lathe --editor --scene <samples>/room/flatten.scene --select Camera --view scene --shot docs/media/flatten.png --size 1920x1080 --reference`, and the clip is `lathe --editor --scene <samples>/room/flatten.scene --view game --record docs/media/clip-flatten.png --record-ticks 150 --record-every 3 --size 1600x900`.
 
@@ -127,7 +127,7 @@ A tile map becomes one card per painted tile, cut from its sheet by the tile's n
 
 With `thickness`, the art is drawn as `layers` slices spread from half the thickness behind its plane to half in front, the inner ones a shade darker, so the edges of a cut-out shape follow its outline exactly and read as paper; a tile map also gets four edge cards per tile, so a wall of tiles seen from the side is solid. With a `relief` map, slice k of n keeps only the parts of the picture whose height is above k / n, so bright parts stand forward of dark ones: bricks above their mortar, a window set into its frame. Slices are cards, so at grazing angles thick art shows its layers; keep `thickness` to a few centimeters or raise `layers`.
 
-Entity, Make a flat (`flat_make id=@... thickness=0.02`) gives a sprite or tile map a `flat_3d` as one step.
+Entity, 2D tools, Make a flat (`flat_make id=@... thickness=0.02`) gives a sprite or tile map a `flat_3d` as one step.
 
 The tests `flats_draw_in_depth_order_lit_and_shadowed` and `flats_thickness_shows_edge_on` draw flats on the reference renderer and check its pixels: a cube in front hides a flat, a flat hides a cube behind it, a flat casts its shadow on the ground and takes a cube's shadow, and a thick flat seen edge on shows its edge where a thin one is a line.
 
@@ -151,7 +151,7 @@ A pixel stays where the card draws it on the screen: its point moves along the l
 
 For shadows, the space between `near` and `far` is searched along each ray of light for the first point inside the art's solid, so a sprite's shadow has its depth, and it changes as the light moves. Parts under the `cutout` cast nothing. With a `depth_3d`, a flat's own `thickness`, `layers` and `relief` are not used.
 
-Entity, Give art depth (`depth_make id=@... path=art/hero_depth.png near=-0.25 far=0.75 thickness=0.1`) does it as one step. A [turned sheet](#turned-sprites) already has a depth picture and knows its range: `turned_use` on an entity with a `flat_3d` sets the `depth_3d` as well.
+Entity, 2D tools, Give art depth (`depth_make id=@... path=art/hero_depth.png near=-0.25 far=0.75 thickness=0.1`) does it as one step. A [turned sheet](#turned-sprites) already has a depth picture and knows its range: `turned_use` on an entity with a `flat_3d` sets the `depth_3d` as well.
 
 The test `depth_sorts_each_pixel_of_a_card` stands cubes among the near and far halves of one card, in perspective and straight on, and `depth_casts_the_shadow_of_its_shape` compares the shadows of a thin and a thick shape under an overhead sun.
 
@@ -197,7 +197,7 @@ A `plane_3d` on an entity with a `rigid_body_3d` keeps it on a plane: it moves o
 
 The plane runs through wherever the body is, at any angle, so a body pushed partly out of it by a slope or another body stays at its depth, and collisions, pushes and gravity act only across it. The solver takes the motion along the normal out of every change it makes to the body (impulses, gravity, contacts), and the body's place along the normal is kept exactly from tick to tick. The test `plane_holds_a_body_on_a_turned_plane` pushes a ball partly out of a plane turned 30 degrees and finds it at the same depth to a billionth of a meter two seconds later.
 
-Entity, Hold to a plane (`plane_hold id=@... facing=z`) gives the body a `plane_3d` facing a world axis (`x`, `y` or `z`), or the flattened view (`view`), as one step.
+Entity, 2D tools, Hold to a plane (`plane_hold id=@... facing=z`) gives the body a `plane_3d` facing a world axis (`x`, `y` or `z`), or the flattened view (`view`), as one step.
 
 ### 2D bodies that leave their plane
 
@@ -264,7 +264,7 @@ Each frame is drawn by the same renderer as the 3D scene, with no smoothing, so 
 
 ### Using a sheet
 
-A `sprite_2d` with the color picture as `picture`, the normals as `normals`, the sheet's cells as `columns` and `rows`, a `size` of `cell` divided by the pixels a meter (so it is as big as the model) and the sheet's `pivot`, and a `flipbook` with `first` at the row times `columns`, `count` the row's frames and `rate` the sheet's, plays one clip from one angle. Entity, Use turned sprites (`turned_use id=@... path=art/hero.turned row=0`) sets all of it as one step, and the [depth](#depth-sprites) too when the entity has a `flat_3d`. Game code changes the row to change clip or angle by setting `first` and `count`.
+A `sprite_2d` with the color picture as `picture`, the normals as `normals`, the sheet's cells as `columns` and `rows`, a `size` of `cell` divided by the pixels a meter (so it is as big as the model) and the sheet's `pivot`, and a `flipbook` with `first` at the row times `columns`, `count` the row's frames and `rate` the sheet's, plays one clip from one angle. Entity, 2D tools, Use turned sprites (`turned_use id=@... path=art/hero.turned row=0`) sets all of it as one step, and the [depth](#depth-sprites) too when the entity has a `flat_3d`. Game code changes the row to change clip or angle by setting `first` and `count`.
 
 ### Staying linked
 

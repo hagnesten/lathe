@@ -255,8 +255,17 @@ void program::editing_stage ( doing_state& state, workshop::shell& made, const s
 
 	workshop::shell_menu_names ( made, menus );
 
-	if ( menu )
-		made.menu = menus.find ( stock::text ( menu ) );
+	if ( menu ) {
+
+		stock::text asked ( menu );
+		int32_t slash = asked.find ( "/" );
+
+		made.menu = menus.find ( slash > 0 ? asked.part ( 0, slash ) : asked );
+
+		if ( slash > 0 )
+			made.menu_path = asked.part ( slash + 1, asked.size ( ) - slash - 1 );
+
+	}
 
 	if ( shot && option_given ( arguments, "--ship" ) )
 		workshop::shell_act ( made, "game_ship" );

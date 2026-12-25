@@ -13,7 +13,7 @@ void workshop::hairs_register ( action_registry& registry ) {
 			.name = "hair_add",
 			.title = "Add hair",
 			.description = "Grows hair on the ball or model an entity shows. On a character it makes an entity below it whose hair the head carries. With no entity it makes a ball with hair.",
-			.menu = "Entity/Hair",
+			.menu = "Entity/Animation/Hair",
 			.keywords = "physics hair fur strands locks head grass bristles ponytail wig",
 			.needs = ACTION_NEEDS_DOCUMENT,
 			.run = hairs_add,

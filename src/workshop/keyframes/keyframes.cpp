@@ -29,7 +29,7 @@ void workshop::keyframes_register ( action_registry& registry ) {
 			.name = "animation_clip_create",
 			.title = "Create clip",
 			.description = "Makes an animation clip under an entity, giving the entity an animator_2d that plays it when it has none. It is one step.",
-			.menu = "Entity/Animation clip",
+			.menu = "Entity/Animation/Animation clip",
 			.keywords = "animation clip new create keyframes timeline",
 			.needs = editing,
 			.run = keyframes_clip_create,

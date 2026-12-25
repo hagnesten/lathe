@@ -353,7 +353,7 @@ A name in code counts when it is in quotes, as a path or as the name of a sound 
 
 ![The Window menu open over the scene view, every entry an action](../media/menus.png)
 
-The menu bar is made from the actions: each action's menu place, such as `Entity/Destroy`, puts it in that menu, in the order File, Edit, Entity, Component, Play, Game, Git, Profile, Window, then any others; File also lists the recent projects. An entry shows the action's title and shortcut and is dim when the action cannot run now, because nothing is selected, the game is not playing, or there is no project. An argument that takes an entity gets the selected one. An action whose one open argument is a choice gets an entry for each choice, such as the themes under Window. Window also lists every view by its name, the open ones marked, and picking one shows it. An action that needs more, such as `view_move` or `play_hold`, ends in three dots: it shows the console with the command written in its command line, to finish and run.
+The menu bar is made from the actions: each action's menu place, such as `Entity/Destroy`, puts it in that menu, in the order File, Edit, Entity, Component, Play, Game, Git, Profile, Window, then any others; File also lists the recent projects. An entry shows the action's title and shortcut and is dim when the action cannot run now, because nothing is selected, the game is not playing, or there is no project. An argument that takes an entity gets the selected one. A menu place with more parts, such as `Entity/Physics/Rope`, puts the action in a group: one row with an arrow, which opens beside the menu when the mouse points at it. An action whose one open argument is a choice is a group with an entry for each choice, such as Theme under Window; so is one whose argument is `listed`, such as the kinds of joint under Physics, though it runs with its default when called without it. Window also lists every view by its name, the open ones marked, and picking one shows it. An action that needs more, such as `view_move` or `play_hold`, ends in three dots: it shows the console with the command written in its command line, to finish and run.
 
 Pressing a title opens its menu and pressing it again closes it; while one is open, moving over another title opens that one. A press anywhere outside the menu, or Escape, closes it. The open menu holds the pointer, so nothing under it is hovered or clicked.
 
@@ -594,7 +594,7 @@ Presets live in the project's `presets` folder, one `.presets` text file a compo
 
 ![Four copies of a crate's pattern, their icons blue in the hierarchy, one of them recolored with the mark beside its color that puts the pattern's back](../media/patterns.png)
 
-A pattern (`src/workshop/patterning`) is an entity and everything under it saved as a `.pattern` file, to be placed many times. Entity > Make pattern saves the selected entity as `patterns/<name>.pattern` and makes it the first copy. Drag the file from the Content view for more ([above](#placing-files-in-the-scene)). The icon at the top of each copy is blue in the Hierarchy.
+A pattern (`src/workshop/patterning`) is an entity and everything under it saved as a `.pattern` file, to be placed many times. Entity > Pattern > Make pattern saves the selected entity as `patterns/<name>.pattern` and makes it the first copy. Drag the file from the Content view for more ([above](#placing-files-in-the-scene)). The icon at the top of each copy is blue in the Hierarchy.
 
 A copy follows its pattern and keeps what is changed on it. Any edit to a copy, in the Inspector, with the handles or by an action, marks the field as the copy's own. The Inspector shows such a field with a blue arrow beside its name; the arrow puts the pattern's value back. Where the copy's top entity stands and turns, and what it is under, are always its own and are not marked. The Pattern row under the entity's name has the rest:
 
@@ -642,7 +642,7 @@ A picture is a file in the game's folder, so it needs an open project.
 
 ![Eight placeholder sprites in a 2D scene, each with a color of its own: a square, a rounded square, a circle, a capsule, a triangle, a diamond, a hexagon and a star](../media/placeholders.png)
 
-Entity, Placeholder sprite (`entity_create_placeholder kind=... [x= y= pixels= parent=@...]`) makes a sprite to stand in until the art is ready: `square`, `rounded`, `circle`, `capsule`, `triangle`, `diamond`, `hexagon` or `star`. Each shape is a plain white picture, 256 pixels square, that takes the sprite's `color`. It is kept as `placeholders/<kind>.png` in the game's folder, made the first time and never written again, so painting over the one file changes every sprite that shows it. Undo takes the sprite away and leaves the file. `pixels` from 16 to 2048 makes a file of its own, such as `star-64.png`.
+Entity, 2D tools, Placeholder sprite (`entity_create_placeholder kind=... [x= y= pixels= parent=@...]`) makes a sprite to stand in until the art is ready: `square`, `rounded`, `circle`, `capsule`, `triangle`, `diamond`, `hexagon` or `star`. Each shape is a plain white picture, 256 pixels square, that takes the sprite's `color`. It is kept as `placeholders/<kind>.png` in the game's folder, made the first time and never written again, so painting over the one file changes every sprite that shows it. Undo takes the sprite away and leaves the file. `pixels` from 16 to 2048 makes a file of its own, such as `star-64.png`.
 
 ### Painting tiles
 
@@ -792,10 +792,11 @@ A starter (`src/workshop/starter`, `src/workshop/kits`) is a small game that pla
 | --- | --- | --- |
 | First person | `first_person` | Look with the mouse or right stick, walk, sprint, jump and crouch. The view turns before every drawn picture, not once a tick, and the eyes sink and rise with a crouch |
 | Third person | `third_person` | The same keys with the character in view. The body turns to where it walks, and the camera comes closer where a wall is behind it and moves back out when there is room |
+| Driving | `driving` | A car with springs, tires and gears on a yard with a ramp and crates. Forward and back drive and reverse, Space or the pad's south button is the hand brake, and R or north sets the car back on its wheels. The camera swings in behind it |
 | 2D platformer | `platformer` | Run, sprint, crouch and jump. A jump rises higher the longer the key is held, and the camera follows |
 | 2D top-down | `top_down` | A player that moves in every direction |
 
-WASD, the arrow keys and the left stick move. Space or the pad's south button jumps, Left Control or east crouches, and Left Shift sprints. Speeds, crouch height, camera distance and tilt are fields of the scene's components, with their units, in the Inspector.
+WASD, the arrow keys and the left stick move. On foot, Space or the pad's south button jumps, Left Control or east crouches, and Left Shift sprints. Speeds, crouch height, camera distance and tilt are fields of the scene's components, with their units, in the Inspector.
 
 ![The third person starter in play, with the camera behind the character](../media/starter-third-person.png)
 
@@ -811,7 +812,7 @@ The copy is made from the files on disk, so save the scene first. Folders named 
 
 #### A player for a project you already have
 
-**Entity > Player** (`player_add kind=first_person`) adds the player of a starter to the open scene: `first_person`, `third_person`, `platformer` or `top_down`. It brings
+**Entity > Player** (`player_add kind=first_person`) adds the player of a starter to the open scene: `first_person`, `third_person`, `driving`, `platformer` or `top_down`. It brings
 
 - its code, in a folder and namespace of its own in the game's module, such as `module/first_person`, with systems named after it, such as `first_person_walk`,
 - the actions the project does not have yet, on free button numbers. An action with the same name is used as it is, and one that means something else is named and nothing is changed,

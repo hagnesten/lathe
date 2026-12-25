@@ -24,7 +24,7 @@ void workshop::reels_register ( action_registry& registry ) {
 			.name = "sim_take",
 			.title = "Record a take",
 			.description = "Runs the scene from its start in a copy, records what the bodies, broken pieces, cloth, soft bodies and liquids of an entity and all below it do, and has the entity play that back.",
-			.menu = "Entity/Record take",
+			.menu = "Entity/Animation/Record take",
 			.keywords = "physics simulate record bake cache take playback collapse cloth splash destruction reverse",
 			.needs = ACTION_NEEDS_DOCUMENT,
 			.run = reels_take,

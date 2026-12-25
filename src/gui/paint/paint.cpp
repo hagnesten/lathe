@@ -195,6 +195,17 @@ void gui::paint_self ( const context& ui, const node& one, graphics::canvas& pai
 		paint_words ( ui, one, one.words, one.ink, paint, false );
 		paint_keys ( ui, one, tone::TEXT_DIM, paint );
 
+		if ( one.leads ) {
+
+			const float* ink = style_color ( look, tone::TEXT_DIM );
+			float right = one.x + one.width - one.padding;
+			float middle = one.y + stock::round ( one.height * 0.5f );
+
+			graphics::canvas_line ( paint, right - 4.0f, middle - 4.0f, right, middle, 1.5f, ink );
+			graphics::canvas_line ( paint, right, middle, right - 4.0f, middle + 4.0f, 1.5f, ink );
+
+		}
+
 	} else if ( one.kind == node_kind::TILE ) {
 
 		if ( one.selected )

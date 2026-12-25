@@ -15,7 +15,7 @@ void workshop::echoing_register ( action_registry& registry ) {
 	made.name = stock::text ( "echo_point_create" );
 	made.title = stock::text ( "Create echo point" );
 	made.description = stock::text ( "Makes an entity named Echo point with an echo_point_3d, one for each room to be heard. The first one in a scene also gets an echoes_3d, which turns the scene's echoes on. Move it into the room, then bake. It is one step." );
-	made.menu = stock::text ( "Entity/Echo point" );
+	made.menu = stock::text ( "Entity/Sound/Echo point" );
 	made.keywords = stock::text ( "echo reverb room hall cave acoustics sound add new" );
 	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
 	made.journaled = true;
@@ -26,7 +26,7 @@ void workshop::echoing_register ( action_registry& registry ) {
 	made.name = stock::text ( "echoes_bake" );
 	made.title = stock::text ( "Bake echoes" );
 	made.description = stock::text ( "Traces how the scene's colliders echo from every echo_point_3d in it and keeps the answers in the points, so the game reads them instead of tracing. It is one step." );
-	made.menu = stock::text ( "Entity/Bake echoes" );
+	made.menu = stock::text ( "Entity/Sound/Bake echoes" );
 	made.keywords = stock::text ( "echo reverb room bake trace acoustics sound" );
 	made.run = echoing_bake;
 	actions_register ( registry, made, why );

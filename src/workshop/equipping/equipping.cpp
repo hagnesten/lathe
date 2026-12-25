@@ -31,13 +31,13 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "body_add",
 			.title = "Add physics body",
 			.description = "Gives an entity a rigid body and a collider fitted to what it shows: a box for a cube, a ball for a sphere, a cylinder or a cone for those, a thin static box for a plane, a model's own triangles when it is static and a hull around it when it moves, or convex pieces of it when asked, and a box or a circle for a 2D shape. A part gets only the collider, which moves with the body above it. It is one step.",
-			.menu = "Entity/Physics body",
+			.menu = "Entity/Physics/Physics body",
 			.keywords = "physics rigid body collider collision gravity fall dynamic static kinematic part compound",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_body,
 			.arguments = {
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to give a body, as @id", .required = true },
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "How the body moves: dynamic falls and is pushed, kinematic moves only at its own velocity, static never moves, part joins the body of an entity above it", .fallback = "dynamic", .choices = "dynamic kinematic static part" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "How the body moves: dynamic falls and is pushed, kinematic moves only at its own velocity, static never moves, part joins the body of an entity above it", .fallback = "dynamic", .choices = "dynamic kinematic static part", .listed = true },
 				{ .name = "pieces", .kind = argument_kind::TRUTH, .tip = "true splits its model into convex pieces, so hollows stay open while it moves", .fallback = "false" }
 			}
 		},
@@ -45,13 +45,13 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "joint_add",
 			.title = "Add joint",
 			.description = "Joins an entity with a physics body to another or to the world, at the entity's center until the joint's anchor is moved. A gear is made as an entity of its own. A 2D body takes fixed, hinge, slider, distance, spring, pull, gear, wheel, rub and follow. It is one step.",
-			.menu = "Entity/Joint",
+			.menu = "Entity/Physics/Joint",
 			.keywords = "physics joint hinge door slider rope spring ball cone gear wheel motor limit connect attach",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_joint,
 			.arguments = {
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity whose body to join, as @id; for a gear, one that carries a hinge, wheel or slider", .required = true },
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What the joint leaves free: hinge turns about an axis, slider moves along one, ball turns every way, cone turns within a cone, wheel turns and springs, per_axis is set axis by axis, distance and spring hold a length, pull draws to a point, gear turns one joint with another, fixed leaves nothing; in 2D rub slows it against the other and follow draws it to a place and an angle", .fallback = "hinge", .choices = "fixed hinge slider ball distance spring cone pull gear wheel per_axis rub follow" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What the joint leaves free: hinge turns about an axis, slider moves along one, ball turns every way, cone turns within a cone, wheel turns and springs, per_axis is set axis by axis, distance and spring hold a length, pull draws to a point, gear turns one joint with another, fixed leaves nothing; in 2D rub slows it against the other and follow draws it to a place and an angle", .fallback = "hinge", .choices = "fixed hinge slider ball distance spring cone pull gear wheel per_axis rub follow", .listed = true },
 				{ .name = "to", .kind = argument_kind::ENTITY, .tip = "The entity to join it to, as @id; none for the world", .fallback = "none" }
 			}
 		},
@@ -59,7 +59,7 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "walker_add",
 			.title = "Add walker",
 			.description = "Makes an entity walk, jump, climb steps and stand on what carries it, as a capsule from its origin up. With no entity it makes one 1.8 meters tall, shown as a cylinder. It is one step.",
-			.menu = "Entity/Walker",
+			.menu = "Entity/Physics/Walker",
 			.keywords = "physics walker player character move walk jump crouch steps slope feet capsule",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_walker,
@@ -69,7 +69,7 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "thrown_add",
 			.title = "Add thrown object",
 			.description = "Makes an entity fly, bounce, slide and come to rest as a ball that fits what it shows, thrown at the velocity set in the inspector. It is one step.",
-			.menu = "Entity/Thrown object",
+			.menu = "Entity/Physics/Thrown object",
 			.keywords = "physics thrown throw grenade ball projectile arc bounce fly launch",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_thrown,
@@ -79,12 +79,12 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "zone_add",
 			.title = "Add force zone",
 			.description = "Makes the space of an entity push, draw or float the bodies inside, or a ladder walkers climb, with a sensor collider that fits what it shows. With no entity it makes one: a push or a pull 4 meters wide, water 10 meters wide and 2 deep, a wind that blows everywhere, or a ladder 4 meters high. It is one step.",
-			.menu = "Entity/Force zone",
+			.menu = "Entity/Physics/Force zone",
 			.keywords = "physics force zone field area wind fan gravity magnet explosion water buoyancy float swim river current drag ladder climb vine",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_zone,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What it does to the bodies inside: push drives them one way, draw pulls them to its middle, water floats the light ones, wind blows on cloth, climb is a ladder for walkers", .fallback = "push", .choices = "push draw water wind climb" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What it does to the bodies inside: push drives them one way, draw pulls them to its middle, water floats the light ones, wind blows on cloth, climb is a ladder for walkers", .fallback = "push", .choices = "push draw water wind climb", .listed = true },
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity whose space becomes the zone, as @id; none to make one", .fallback = "none" },
 				{ .name = "flat", .kind = argument_kind::TRUTH, .tip = "With no entity, make it for the 2D world", .fallback = "false" }
 			}
@@ -93,7 +93,7 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "enclosure_add",
 			.title = "Add enclosure",
 			.description = "Gives what is under an entity physics of its own that moves along with it: the inside of a ship, a train or a planet. It gathers what comes into its box, which fits the entity's collider, or is 10 meters wide and 4 high. It is one step.",
-			.menu = "Entity/Enclosure",
+			.menu = "Entity/Physics/Enclosure",
 			.keywords = "physics enclosure frame local space ship train elevator plane vehicle interior station planet gravity moving platform room world",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_enclosure,
@@ -106,12 +106,12 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "surface_add",
 			.title = "Add conveyor or one-way ground",
 			.description = "Makes the collider of an entity a conveyor or one-way ground, and gives it a collider that fits what it shows when it has none. With no entity it makes a slab 4 meters wide. It is one step.",
-			.menu = "Entity/Conveyor",
+			.menu = "Entity/Physics/Conveyor",
 			.keywords = "physics surface conveyor belt treadmill turntable escalator one-way platform jump through pass drop",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_surface,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What its surface does: conveyor carries what lies on it, one_way holds bodies from above and lets them pass from every other side", .fallback = "conveyor", .choices = "conveyor one_way" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What its surface does: conveyor carries what lies on it, one_way holds bodies from above and lets them pass from every other side", .fallback = "conveyor", .choices = "conveyor one_way", .listed = true },
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with a collider or a tile map, as @id; none to make one", .fallback = "none" },
 				{ .name = "flat", .kind = argument_kind::TRUTH, .tip = "With no entity, make it for the 2D world", .fallback = "false" }
 			}
@@ -120,7 +120,7 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "rope_add",
 			.title = "Add rope",
 			.description = "Ties a rope to an entity, with its far end on another entity or hanging free 2 meters long. With no entity it makes one 3 meters up. It is one step.",
-			.menu = "Entity/Rope",
+			.menu = "Entity/Physics/Rope",
 			.keywords = "physics rope cable chain wire cord string crane winch hang swing bridge cut snap",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_rope,
@@ -135,7 +135,7 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "cloth_add",
 			.title = "Add cloth",
 			.description = "Makes an entity cloth: a sheet 2 meters wide, or the model it shows. With no entity it makes a sheet 3 meters up. It is one step.",
-			.menu = "Entity/Cloth",
+			.menu = "Entity/Physics/Cloth",
 			.keywords = "physics cloth fabric flag curtain cape banner sail sheet tablecloth drape textile",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_cloth,
@@ -148,7 +148,7 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "soft_add",
 			.title = "Add soft body",
 			.description = "Makes an entity a soft body: the ball, box or model it shows, in place of its rigid body and collider. With no entity it makes one 3 meters up. It is one step.",
-			.menu = "Entity/Soft body",
+			.menu = "Entity/Physics/Soft body",
 			.keywords = "physics soft body jelly rubber foam squishy deform bounce flesh balloon tire",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_soft,
@@ -161,12 +161,12 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "liquid_add",
 			.title = "Add liquid",
 			.description = "Makes a pool of liquid a meter wide, or turns the box an entity shows into liquid. A spout pours into the liquid it is given, or into one of its own; a meter measures the liquid it is given, or all. It is one step.",
-			.menu = "Entity/Liquid",
+			.menu = "Entity/Physics/Liquid",
 			.keywords = "physics liquid fluid water oil honey lava pour fill tank glass tap faucet drain splash particles",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_liquid,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a pool that fills a box, a spout that pours, or a meter that measures how much is inside it", .fallback = "pool", .choices = "pool spout meter" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a pool that fills a box, a spout that pours, or a meter that measures how much is inside it", .fallback = "pool", .choices = "pool spout meter", .listed = true },
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "For a pool, the box to turn into liquid; for a spout or a meter, the liquid it belongs to, as @id", .fallback = "none" }
 			}
 		},
@@ -174,7 +174,7 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "ahead_add",
 			.title = "Let players push it at once",
 			.description = "In a networked game, lets the computers of players near an entity move its body in the same tick they push it, and put it right when the server says otherwise. It gives the entity a net_entity too, so the server sends it. It is one step.",
-			.menu = "Entity/Pushed by players at once",
+			.menu = "Entity/Physics/Pushed by players at once",
 			.keywords = "network multiplayer online physics predict crate ball push replicate client",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_ahead,
@@ -187,7 +187,7 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "heights_add",
 			.title = "Add ground from heights",
 			.description = "Makes ground that things stand and roll on from a gray picture: black is low, white is high, and clear parts are holes. It is as deep as the picture's shape asks for. It is solid and is not drawn. It is one step.",
-			.menu = "Entity/Ground from heights",
+			.menu = "Entity/Physics/Ground from heights",
 			.keywords = "physics terrain landscape heightmap height field hills ground collider",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_heights,
@@ -202,14 +202,14 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "breakable_add",
 			.title = "Add breakable",
 			.description = "Makes an entity break into pieces when it is hit hard: the cube, ball, cylinder, cone or model it shows, with a collider that fits it when it has none. With no entity it makes a wall 4 meters wide, or a pane of glass in a frame's size. It is one step.",
-			.menu = "Entity/Breakable",
+			.menu = "Entity/Physics/Breakable",
 			.keywords = "physics break destroy destruction shatter fracture smash glass wall debris rubble crumble explode",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_breakable,
 			.arguments = {
 				{ .name = "hold", .kind = argument_kind::CHOICE, .tip = "Where a thing that does not move is fixed: nowhere, at its bottom, top, two sides or all round; auto holds stone at its bottom and glass all round", .fallback = "auto", .choices = "auto loose bottom top sides round" },
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to make breakable, as @id; none to make a wall or a pane", .fallback = "none" },
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What it breaks like: stone into lumps, glass at a light hit into shards that crowd around it", .fallback = "stone", .choices = "stone glass" }
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What it breaks like: stone into lumps, glass at a light hit into shards that crowd around it", .fallback = "stone", .choices = "stone glass", .listed = true }
 			}
 		},
 		{
@@ -231,7 +231,7 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "arm_add",
 			.title = "Add robot arm",
 			.description = "Makes an arm of bars on hinges with servos, and a ball its last bar reaches for. In 3D it stands on a foot that turns. It is one step.",
-			.menu = "Entity/Robot arm",
+			.menu = "Entity/Physics/Robot arm",
 			.keywords = "physics robot arm servo motor crane gripper reach machine excavator articulation inverse kinematics",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_arm,
@@ -244,12 +244,12 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "vehicle_add",
 			.title = "Add vehicle",
 			.description = "Makes an entity a vehicle that faces its -z: a dynamic body with a collider that fits what it shows, and wheels under it that fit its size. With no entity it makes a plain car. It is one step.",
-			.menu = "Entity/Vehicle",
+			.menu = "Entity/Physics/Vehicle",
 			.keywords = "physics vehicle car truck tank tracks hover wheels suspension tire engine gearbox drive steer",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_vehicle,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What carries it: four wheels, two tracks of five wheels, or air under its corners", .fallback = "wheels", .choices = "wheels tracks hover" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What carries it: four wheels, two tracks of five wheels, or air under its corners", .fallback = "wheels", .choices = "wheels tracks hover", .listed = true },
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to drive, as @id; none to make one 4 meters long", .fallback = "none" }
 			}
 		}

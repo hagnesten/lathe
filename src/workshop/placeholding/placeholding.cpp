@@ -31,7 +31,7 @@ void workshop::placeholding_register ( action_registry& registry ) {
 			.name = "entity_create_placeholder",
 			.title = "Create placeholder sprite",
 			.description = "Makes a 2D sprite with a plain white shape to stand in until the art is ready. The shape is a picture in the game's placeholders folder, made the first time and used again after that, so painting over that one file changes every sprite that shows it. The sprite is selected and is one step.",
-			.menu = "Entity/Placeholder sprite",
+			.menu = "Entity/2D tools/Placeholder sprite",
 			.keywords = "placeholder stand in temporary prototype sprite picture square rounded circle capsule triangle diamond hexagon star 2d add new",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = placeholding_make,

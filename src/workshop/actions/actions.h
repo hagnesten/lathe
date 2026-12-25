@@ -128,6 +128,7 @@ namespace workshop {
 		bool required = false;
 		double least = -1.0e300;
 		double most = 1.0e300;
+		bool listed = false;
 		stock::list < stock::text > choices;
 
 	};
@@ -290,6 +291,7 @@ namespace workshop {
 		const char* choices = "";
 		double least = -1.0e300;
 		double most = 1.0e300;
+		bool listed = false;
 
 	};
 

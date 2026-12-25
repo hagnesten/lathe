@@ -454,7 +454,7 @@ void workshop::turning_register ( action_registry& registry ) {
 			.title = "Use turned sprites",
 			.shape = gui::glyph::SCENE,
 			.description = "Shows a turned sheet on an entity: its sprite_2d takes the color picture, the normals, the cells, a size in meters as the model was and the pivot on the model's origin, and a flipbook plays the row's frames at the sheet's rate; with a flat_3d it also takes the depth picture as a depth_3d. It is one step.",
-			.menu = "Entity/Use turned sprites",
+			.menu = "Entity/2D tools/Use turned sprites",
 			.keywords = "turned sprites sheet flipbook sprite apply use animation",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = turning_use,

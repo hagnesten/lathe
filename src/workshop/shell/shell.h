@@ -211,6 +211,7 @@ namespace workshop {
 	struct menu_entry {
 
 		stock::text words;
+		stock::text group;
 		stock::text keys;
 		stock::text line;
 		stock::text tip;
@@ -729,6 +730,10 @@ namespace workshop {
 		int32_t menu = SHELL_MENU_NONE;
 		int32_t menu_before = SHELL_MENU_NONE;
 		uint64_t menu_title = 0;
+		int32_t menu_shown = SHELL_MENU_NONE;
+		stock::text menu_path;
+		float menu_pointer = 0.0f;
+		bool menu_toward = false;
 		stock::text console_wants;
 		stock::text console_typed;
 		stock::list < row_place > rows;
@@ -872,6 +877,12 @@ namespace workshop {
 	void shell_menu_titles ( shell& made );
 
 	void shell_menu_drop ( shell& made );
+
+	bool shell_menu_below ( const menu_entry& one, const stock::text& path, stock::text& child );
+
+	stock::text shell_menu_inside ( const stock::text& path, const stock::text& child );
+
+	int32_t shell_menu_level ( shell& made, const stock::list < menu_entry >& entries, const stock::text& path, float left, float x, float top );
 
 	void shell_menu_pick ( shell& made, const menu_entry& entry );
 

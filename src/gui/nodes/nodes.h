@@ -244,6 +244,7 @@ namespace gui {
 		bool disabled = false;
 		bool steerable = false;
 		bool navigated = false;
+		bool leads = false;
 
 	};
 

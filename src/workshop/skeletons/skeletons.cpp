@@ -21,7 +21,7 @@ void workshop::skeletons_register ( action_registry& registry ) {
 		.name = "rig_create",
 		.title = "Rig from layers",
 		.description = "Adds a bone chain to a character made of sprites, such as layered art: one bone for each sprite from the joint where it meets the part it hangs from to its far end, the largest part at the root, held by a Skeleton entity under the character, and binds each sprite to its bone. It is one step.",
-		.menu = "Entity/Rig from layers",
+		.menu = "Entity/Animation/Rig from layers",
 		.keywords = "rig bones skeleton layers psd character auto chain bind skin",
 		.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 		.run = skeletons_create,

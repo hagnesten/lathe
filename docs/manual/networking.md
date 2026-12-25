@@ -239,7 +239,7 @@ The tests `a_lent_crate_goes_where_its_player_moves_it`, `a_loan_ends_when_its_p
 
 ### Bodies that players push
 
-Crates, balls and doors that anyone may push or shoot at belong to nobody, so they cannot be lent. Give each `net_ahead` beside `net_entity`; **Entity > Pushed by players at once** (`ahead_add id=@... reach=8`) adds both:
+Crates, balls and doors that anyone may push or shoot at belong to nobody, so they cannot be lent. Give each `net_ahead` beside `net_entity`; **Entity > Physics > Pushed by players at once** (`ahead_add id=@... reach=8`) adds both:
 
 | Field | Default | Meaning |
 | --- | --- | --- |

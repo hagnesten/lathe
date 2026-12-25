@@ -44,6 +44,8 @@ namespace tests {
 
 	const gui::node* shell_menu_item ( const workshop::shell& made, const char* words );
 
+	void shell_menus_open_groups_beside_them ( check& report );
+
 	void shell_menus_run_actions ( check& report );
 
 	void shell_ship_view_reports ( check& report );

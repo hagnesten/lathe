@@ -854,6 +854,63 @@ const gui::node* tests::shell_menu_item ( const workshop::shell& made, const cha
 
 }
 
+void tests::shell_menus_open_groups_beside_them ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_click ( made, gui::node_kind::SELECTABLE, "Entity" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const gui::node* physics = shell_menu_item ( made, "Physics" );
+
+	if ( !report.expect ( physics && physics->leads && !shell_menu_item ( made, "Rope" ) && !shell_menu_item ( made, "Add rope" ), "a group is one row with an arrow, and what is in it stays shut" ) )
+		return;
+
+	gui::node group = *physics;
+	float middle = group.y + group.height * 0.5f;
+
+	shell_frame_point ( made, group.x + 20.0f, middle, false );
+	shell_frame_point ( made, group.x + 20.0f, middle, false );
+	shell_frame_point ( made, group.x + 20.0f, middle, false );
+
+	const gui::node* joint = shell_menu_item ( made, "Joint" );
+	const gui::node* rope = shell_menu_item ( made, "Add rope" );
+
+	if ( !report.expect ( made.menu_path == "Physics" && joint && rope && joint->leads && !rope->leads, "pointing at it opens it, without a click" ) )
+		return;
+
+	report.expect ( rope->x >= group.x + group.width && rope->y + rope->height <= made.ui.height, "beside the menu and inside the window" );
+
+	gui::node cable = *rope;
+
+	shell_frame_point ( made, group.x + 60.0f, middle + group.height, false );
+	report.expect ( made.menu_path == "Physics", "moving toward it across the next row leaves it open" );
+	shell_frame_point ( made, joint->x + 20.0f, joint->y + joint->height * 0.5f, false );
+	shell_frame_point ( made, shell_menu_item ( made, "Joint" )->x + 20.0f, shell_menu_item ( made, "Joint" )->y + 10.0f, false );
+	shell_frame_point ( made, shell_menu_item ( made, "Joint" )->x + 20.0f, shell_menu_item ( made, "Joint" )->y + 10.0f, false );
+	report.expect ( made.menu_path == "Physics/Joint" && shell_menu_item ( made, "Hinge" ), "a group inside a group opens the same way" );
+	shell_frame_point ( made, group.x + 10.0f, middle + group.height, false );
+	shell_frame_point ( made, group.x + 10.0f, middle + group.height, false );
+	report.expect ( made.menu_path != "Physics" && !shell_menu_item ( made, "Add rope" ), "resting on another row shuts them" );
+	shell_frame_point ( made, group.x + 20.0f, middle, false );
+	shell_frame_point ( made, group.x + 20.0f, middle, false );
+	shell_frame_point ( made, group.x + 20.0f, middle, false );
+
+	int32_t before = bench.doc.at;
+
+	shell_frame_at ( made, &cable, false );
+	shell_frame_at ( made, &cable, false );
+	shell_frame_at ( made, &cable, true );
+	shell_frame_at ( made, &cable, false );
+	report.expect ( made.menu == SHELL_MENU_NONE && bench.doc.at == before + 1, "a click on an entry in it runs its action and closes them all" );
+
+}
+
 void tests::shell_menus_run_actions ( check& report ) {
 
 	shell_bench bench;
@@ -895,11 +952,11 @@ void tests::shell_menus_run_actions ( check& report ) {
 		resets = entries [ i ].line == "layout_reset" ? i : resets;
 		shows += view ? 1 : 0;
 		open += view && entries [ i ].keys == "Open" ? 1 : 0;
-		themes += entries [ i ].words.starts ( "Theme: " ) ? 1 : 0;
+		themes += entries [ i ].group == "Theme" ? 1 : 0;
 
 	}
 
-	report.expect ( themes > 1, "an action whose one open argument is a choice is an entry for each choice" );
+	report.expect ( themes > 1, "an action whose one open argument is a choice is a group with an entry for each choice" );
 	report.expect ( shows == DOCK_VIEWS && first >= 0 && entries [ first ].words == workshop::viewing_rows [ 0 ].title, "the Window menu lists every view by its name" );
 	report.expect ( resets >= 0 && resets < first && open > 0 && open < DOCK_VIEWS, "below Reset layout, with the open ones marked" );
 
@@ -1231,6 +1288,7 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_code_tab_edits_code", shell_code_tab_edits_code );
 	into.add ( "shell_asks_to_save_before_leaving", shell_asks_to_save_before_leaving );
 	into.add ( "shell_docks_views_by_dragging_tabs", shell_docks_views_by_dragging_tabs );
+	into.add ( "shell_menus_open_groups_beside_them", shell_menus_open_groups_beside_them );
 	into.add ( "shell_menus_run_actions", shell_menus_run_actions );
 	into.add ( "shell_ship_view_reports", shell_ship_view_reports );
 	into.add ( "shell_audits_clean", shell_audits_clean );
