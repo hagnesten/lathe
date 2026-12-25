@@ -321,6 +321,33 @@ bool graphics::skies_upload ( gpu::commands list, gpu::texture into, int32_t lev
 
 }
 
+bool graphics::skies_read ( const mesh_drawer& drawer, stock::name path, const char* what, image::picture& out, stock::text& problem ) {
+
+	stock::text full = meshes_path ( drawer, stock::text ( path.get ( ) ) );
+	stock::list < uint8_t > bytes;
+	image::picture read;
+	stock::text why;
+
+	if ( !content::mounting_fits ( full, DECODING_FILE_MOST, stock::writer ( ).add ( "a " ).add ( what ).add ( " picture" ).get ( ), problem ) )
+		return false;
+
+	if ( content::mounting_load ( full, bytes ) != os::file_error::NONE ) {
+
+		problem = stock::writer ( ).add ( "the " ).add ( what ).add ( " picture " ).add ( path.get ( ) ).add ( " cannot be read" ).take ( );
+
+		return false;
+
+	}
+
+	if ( image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, read, why ) && image::convert ( read, image::layout::RGBA32F, out ) && image::recode ( out, false ) && !out.empty ( ) )
+		return true;
+
+	problem = stock::writer ( ).add ( "the " ).add ( what ).add ( " picture " ).add ( path.get ( ) ).add ( " is not a picture Lathe reads" ).take ( );
+
+	return false;
+
+}
+
 bool graphics::skies_load ( mesh_drawer& drawer, gpu::commands list, stock::name path ) {
 
 	if ( path == drawer.sky_path )
@@ -332,28 +359,15 @@ bool graphics::skies_load ( mesh_drawer& drawer, gpu::commands list, stock::name
 	drawer.sky_path = path;
 	drawer.sky_problem = stock::text ( );
 
-	stock::text full = meshes_path ( drawer, stock::text ( path.get ( ) ) );
-	stock::list < uint8_t > bytes;
-	image::picture read;
 	image::picture plain;
-
-	if ( !content::mounting_fits ( full, DECODING_FILE_MOST, "a sky picture", drawer.sky_problem ) )
-		return false;
-
-	if ( content::mounting_load ( full, bytes ) != os::file_error::NONE ) {
-
-		drawer.sky_problem = stock::text ( stock::writer ( ).add ( "the sky picture " ).add ( path.get ( ) ).add ( " cannot be read" ).get ( ) );
-
-		return false;
-
-	}
-
-	stock::text why;
 	stock::list < image::picture > levels;
 
-	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, read, why ) || !image::convert ( read, image::layout::RGBA32F, plain ) || !image::recode ( plain, false ) || !image::mip_chain ( plain, image::filter::BOX, levels ) || levels.empty ( ) ) {
+	if ( !skies_read ( drawer, path, "sky", plain, drawer.sky_problem ) )
+		return false;
 
-		drawer.sky_problem = stock::text ( stock::writer ( ).add ( "the sky picture " ).add ( path.get ( ) ).add ( " is not a picture Lathe reads" ).get ( ) );
+	if ( !image::mip_chain ( plain, image::filter::BOX, levels ) || levels.empty ( ) ) {
+
+		drawer.sky_problem = stock::writer ( ).add ( "the sky picture " ).add ( path.get ( ) ).add ( " is too large to hold" ).take ( );
 
 		return false;
 

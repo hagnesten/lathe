@@ -412,7 +412,8 @@ namespace world {
 		ROWS_FIELD ( lathe::surround_3d, light, .least = 0.0, .most = 1.0, .tip = "How far the room lights what is inside in place of the sky" ),
 		ROWS_FIELD ( lathe::surround_3d, bounces, .least = 0.0, .most = 8.0, .tip = "How often light goes on from wall to wall" ),
 		ROWS_FIELD ( lathe::surround_3d, live, .tip = "Looks around again all the time, a sixth each frame, so moving things show; otherwise only when lights change" ),
-		ROWS_FIELD ( lathe::surround_3d, spare, .spare = true )
+		ROWS_FIELD ( lathe::surround_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::surround_3d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "A panorama to light and mirror with in place of a look around; its middle faces along the arrow" )
 
 	};
 

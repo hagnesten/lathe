@@ -1,9 +1,11 @@
 #include "graphics/surrounds/surrounds.h"
 #include "graphics/canvas/canvas.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/notes/notes.h"
 #include "graphics/shaders/shaders.h"
 #include "graphics/skies/skies.h"
 #include "gpu/drawing/drawing.h"
+#include "image/resize/resize.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/exponential/exponential.h"
@@ -230,7 +232,7 @@ bool graphics::surrounds_grow ( mesh_drawer& drawer, int32_t room ) {
 	desc.mips = SURROUNDS_MIPS;
 	desc.layers = room * SURROUNDS_PARTS;
 	desc.pixels = gpu::format::RGBA16_FLOAT;
-	desc.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COLOR_TARGET;
+	desc.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_COPY_TARGET;
 	desc.name = "surrounds";
 
 	gpu::texture made = gpu::texture_make ( drawer.on, desc );
@@ -283,6 +285,7 @@ int32_t graphics::surrounds_slot_of ( surround_shelf& shelf, uint64_t id ) {
 
 	taken.id = id;
 	taken.known = false;
+	taken.refused = false;
 	taken.busy = false;
 
 	if ( shelf.current == oldest )
@@ -482,10 +485,96 @@ bool graphics::surrounds_face ( mesh_drawer& drawer, gpu::commands list, const s
 
 }
 
-bool graphics::surrounds_paint ( surround_shelf& shelf, gpu::commands list, const surround_slot& slot ) {
+void graphics::surrounds_turn ( image::picture& panorama, int32_t steps ) {
+
+	stock::list < uint8_t > line;
+
+	line.resize ( panorama.width * 16 );
+
+	for ( int32_t y = 0; y < panorama.height; y++ ) {
+
+		uint8_t* row = panorama.row ( y );
+
+		for ( int32_t x = 0; x < panorama.width; x++ )
+			stock::bytes_copy ( line.data ( ) + x * 16, row + ( ( x + steps ) % panorama.width ) * 16, 16 );
+
+		stock::bytes_copy ( row, line.data ( ), panorama.width * 16 );
+
+	}
+
+}
+
+bool graphics::surrounds_load ( mesh_drawer& drawer, gpu::commands list, const surround_item& one, int32_t at, int32_t steps, stock::text& problem ) {
+
+	surround_shelf& shelf = drawer.surrounds;
+	tools::mark_scope loading ( one.picture.get ( ), tools::mark_group::LOAD );
+	image::picture plain;
+	image::picture small;
+
+	if ( !skies_read ( drawer, one.picture, "room", plain, problem ) )
+		return false;
+
+	if ( !image::resize ( plain, AIR_PANORAMA_WIDE, AIR_PANORAMA_WIDE / 2, image::filter::BOX, small ) ) {
+
+		problem = stock::writer ( ).add ( "the room picture " ).add ( one.picture.get ( ) ).add ( " is too large to hold" ).take ( );
+
+		return false;
+
+	}
+
+	surrounds_turn ( small, steps );
+
+	if ( skies_upload ( list, shelf.pictures, 0, small, at ) && surrounds_paint ( shelf, list, shelf.slots [ at ], false ) )
+		return true;
+
+	problem = stock::text ( "the room picture could not be sent to the graphics card" );
+
+	return false;
+
+}
+
+bool graphics::surrounds_pictured ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, surround_room& room, bool& went ) {
+
+	surround_shelf& shelf = drawer.surrounds;
+	surround_slot& slot = shelf.slots [ room.slot ];
+	int32_t steps = static_cast < int32_t > ( stock::round ( room.of.turn / ( 2.0f * stock::pi_float ) * AIR_PANORAMA_WIDE ) ) & ( AIR_PANORAMA_WIDE - 1 );
+	uint64_t key = stock::hash_bytes ( &steps, 4, reinterpret_cast < uint64_t > ( room.of.picture.at ) );
+
+	if ( shelf.current == room.slot ) {
+
+		shelf.current = -1;
+		shelf.face = 0;
+
+	}
+
+	went = slot.key != key || ( !slot.known && !slot.refused );
+
+	if ( !went )
+		return true;
+
+	stock::text problem;
+
+	slot.key = key;
+	slot.busy = false;
+	slot.known = surrounds_load ( drawer, list, room.of, room.slot, steps, problem );
+	slot.refused = !slot.known;
+	room.known = slot.known;
+
+	if ( slot.refused )
+		notes_say ( drawer.said, problem );
+
+	for ( surround_room& one : light.rooms )
+		if ( one.slot == room.slot )
+			one.known = slot.known;
+
+	return true;
+
+}
+
+bool graphics::surrounds_paint ( surround_shelf& shelf, gpu::commands list, const surround_slot& slot, bool looked ) {
 
 	float knobs [ AIR_KNOBS ] = { };
-	bool fine = air_brush_draw ( shelf.brushes [ 0 ], list, slot.levels [ 0 ], AIR_PANORAMA_WIDE, shelf.seen, knobs );
+	bool fine = !looked || air_brush_draw ( shelf.brushes [ 0 ], list, slot.levels [ 0 ], AIR_PANORAMA_WIDE, shelf.seen, knobs );
 
 	for ( int32_t i = 1; fine && i < SURROUNDS_MIPS; i++ )
 		fine = air_brush_draw ( shelf.brushes [ 1 ], list, slot.levels [ i ], AIR_PANORAMA_WIDE >> i, slot.smaller [ i ], knobs );
@@ -506,6 +595,10 @@ bool graphics::surrounds_step ( mesh_drawer& drawer, gpu::commands list, const s
 	surround_shelf& shelf = drawer.surrounds;
 	surround_room& room = shelf.rooms [ which ];
 	surround_slot& slot = shelf.slots [ room.slot ];
+
+	if ( !room.of.picture.empty ( ) )
+		return surrounds_pictured ( drawer, list, light, room, went );
+
 	uint64_t key = surrounds_key ( drawer, view, room.of );
 
 	went = room.of.live || slot.busy || !slot.known || slot.key != key;
@@ -541,7 +634,7 @@ bool graphics::surrounds_step ( mesh_drawer& drawer, gpu::commands list, const s
 	for ( surround_room& one : light.rooms )
 		one.known = one.known || one.slot == room.slot;
 
-	return surrounds_paint ( shelf, list, slot );
+	return surrounds_paint ( shelf, list, slot, true );
 
 }
 

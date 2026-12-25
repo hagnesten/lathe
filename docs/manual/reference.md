@@ -2219,6 +2219,7 @@ A room that is lit by, and mirrors, what is inside it
 | `light` | `float` | `1.0f` | How far the room lights what is inside in place of the sky (0.0 to 1.0) |
 | `bounces` | `uint32_t` | `2` | How often light goes on from wall to wall (0.0 to 8.0) |
 | `live` | `bool` | `false` | Looks around again all the time, a sixth each frame, so moving things show; otherwise only when lights change |
+| `picture` | `text` |  | A panorama to light and mirror with in place of a look around; its middle faces along the arrow |
 
 ### flat_mirror_3d
 

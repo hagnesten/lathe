@@ -1,5 +1,6 @@
 #include "play/surrounding/surrounding.h"
 #include "sdk/lathe/lathe.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/scalar/scalar.h"
 #include "world/cells/cells.h"
 #include "world/lines/lines.h"
@@ -52,6 +53,11 @@ void play::surrounding_gather ( world::world& in, const drawing_eye& eye, stock:
 			made.light = stock::clamp ( around.light, 0.0f, 1.0f );
 			made.bounces = static_cast < int32_t > ( stock::min < uint32_t > ( around.bounces, SURROUNDS_BOUNCES_MOST ) );
 			made.live = around.live;
+			made.picture = stock::name ( world::cells_text ( in, around.picture ) );
+
+			stock::vector3 ahead = stock::rotate ( placed.rotation, { 0.0f, 0.0f, -1.0f } );
+
+			made.turn = stock::atan2 ( -ahead.x, -ahead.z );
 			out.push ( made );
 
 		}

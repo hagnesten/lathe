@@ -1244,6 +1244,7 @@ namespace lathe {
 		uint32_t bounces = 2;
 		bool live = false;
 		bool spare [ 3 ] = { };
+		text picture;
 
 	};
 

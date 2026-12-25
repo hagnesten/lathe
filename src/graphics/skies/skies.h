@@ -28,6 +28,8 @@ namespace graphics {
 
 	bool skies_upload ( gpu::commands list, gpu::texture into, int32_t level, const image::picture& from, int32_t layer = 0 );
 
+	bool skies_read ( const mesh_drawer& drawer, stock::name path, const char* what, image::picture& out, stock::text& problem );
+
 	bool skies_load ( mesh_drawer& drawer, gpu::commands list, stock::name path );
 
 }

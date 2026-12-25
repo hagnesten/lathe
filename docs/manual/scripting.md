@@ -130,7 +130,7 @@ Movement and weapons ask `contender.alive` before they act. Online, the rules ru
 | `beam_3d` | Lights that show in the fog: `sun`, `lamps`, `forward`, `reach`, `steps`; see [play.md](play.md#light-in-fog) |
 | `light_layers` | Names for the sixteen light layers: `layer_1` to `layer_16`; see [play.md](play.md#lamps) |
 | `mist_3d` | Fog in one place: `shape`, `size`, `color`, `density`, `soft`, `uneven`, `puffs`, `drift`; see [play.md](play.md#light-in-fog) |
-| `surround_3d` | A room that lights and is mirrored by what is inside it: `size`, `soft`, `strength`, `light`, `bounces`, `live`; see [play.md](play.md#rooms-that-light-and-mirror) |
+| `surround_3d` | A room that lights and is mirrored by what is inside it: `size`, `soft`, `strength`, `light`, `bounces`, `live`, `picture`; see [play.md](play.md#rooms-that-light-and-mirror) |
 | `flat_mirror_3d` | A flat mirror, a polished floor or still water that shows the scene before it: `size`, `strength`, `away`, `thick`; see [play.md](play.md#flat-mirrors) |
 | `bake_3d` | Light worked out once in the editor and kept in a file: `file`, `texels`, `samples`, `bounces`, `widest`, `strength`; see [play.md](play.md#baked-light) |
 | `baked_3d` | Marks a thing that never moves and holds baked light: `finer`, `slot`; see [play.md](play.md#baked-light) |

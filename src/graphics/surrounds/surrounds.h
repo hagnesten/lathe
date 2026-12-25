@@ -5,8 +5,10 @@
 #include "gpu/frames/frames.h"
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/resources/resources.h"
+#include "image/picture/picture.h"
 #include "stock/containers/list/list.h"
 #include "stock/essentials/integers/integers.h"
+#include "stock/strings/names/names.h"
 #include "stock/strings/text/text.h"
 
 #define SURROUNDS_SIDE 128
@@ -44,6 +46,8 @@ namespace graphics {
 		float light = 1.0f;
 		int32_t bounces = 2;
 		bool live = false;
+		stock::name picture;
+		float turn = 0.0f;
 
 	};
 
@@ -61,6 +65,7 @@ namespace graphics {
 		uint64_t key = 0;
 		int64_t used = 0;
 		bool known = false;
+		bool refused = false;
 		bool busy = false;
 		int32_t round = 0;
 		gpu::view levels [ SURROUNDS_MIPS ];
@@ -125,7 +130,13 @@ namespace graphics {
 
 	bool surrounds_face ( mesh_drawer& drawer, gpu::commands list, const scene_view& view, const surround_item& one, mesh_light& light );
 
-	bool surrounds_paint ( surround_shelf& shelf, gpu::commands list, const surround_slot& slot );
+	bool surrounds_paint ( surround_shelf& shelf, gpu::commands list, const surround_slot& slot, bool looked );
+
+	void surrounds_turn ( image::picture& panorama, int32_t steps );
+
+	bool surrounds_load ( mesh_drawer& drawer, gpu::commands list, const surround_item& one, int32_t at, int32_t steps, stock::text& problem );
+
+	bool surrounds_pictured ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, surround_room& room, bool& went );
 
 	bool surrounds_step ( mesh_drawer& drawer, gpu::commands list, const scene_view& view, mesh_light& light, int32_t which, bool& went );
 

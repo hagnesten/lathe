@@ -1378,6 +1378,9 @@ Without more, the sky lights and is mirrored by everything, indoors too. A `surr
 | `light` | How far the room lights what is inside, from 0 to 1 |
 | `bounces` | How often light goes on from wall to wall, up to 8 |
 | `live` | Looks around again all the time |
+| `picture` | A panorama, like a sky's, to light and mirror with in place of a look around |
+
+With a `picture` nothing is drawn around it, whatever `bounces` and `live` say: it costs one read of the file. The middle of the picture faces along the entity's arrow and turns with it. Use one for a room that is not built yet, a view from a window or a look of your own.
 
 It looks from its own place, so stand it in the open and not inside a table. Its box turns and scales with it. Where boxes overlap, the smaller one goes first, and its soft edge shows the larger one behind it. Light through a window comes in as the window's own bright patch, and with it a red carpet tints the wall above it.
 
