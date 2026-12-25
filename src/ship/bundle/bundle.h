@@ -76,6 +76,7 @@ namespace ship {
 		stock::list < history_step > steps;
 		int64_t step_began = 0;
 		stock::text record_problem;
+		stock::text apart;
 		stock::text game;
 		uint64_t hash = 0;
 
@@ -99,6 +100,8 @@ namespace ship {
 	bool ship_importers ( const code::build_result& made, code::loaded_module& held, ship_result& result );
 
 	bool ship_check ( const ship_request& asked, ship_result& result );
+
+	bool ship_code ( const ship_request& asked, const stock::text& library, const stock::text& program, game_manifest& game, ship_result& result );
 
 	void ship_step ( ship_result& result, const char* name );
 

@@ -184,7 +184,7 @@ void tests::ship_bundles_run_on_their_own ( check& report ) {
 
 	}
 
-	bool complete = made.files.count ( ) == 5;
+	bool complete = made.files.count ( ) == 4;
 
 	for ( const stock::text& file : made.files )
 		complete = complete && os::file_exists ( file );
@@ -192,7 +192,8 @@ void tests::ship_bundles_run_on_their_own ( check& report ) {
 	bool windows = os::system_now ( ) == os::system_kind::WINDOWS;
 	stock::text player = stock::path_join ( asked.out, stock::writer ( ).add ( "Mover" ).add ( os::program_suffix ( ) ).take ( ) );
 
-	report.expect ( complete && os::file_exists ( player ) && os::file_exists ( stock::path_join ( asked.out, stock::writer ( ).add ( "game" ).add ( os::library_suffix ( ) ).take ( ) ) ), "the bundle holds the player, the module, the scene, the action file and the game" );
+	report.expect ( complete && os::file_exists ( player ), "the bundle holds the player, the scene, the action file and the game" );
+	report.expect ( made.apart.empty ( ) && !os::file_exists ( stock::path_join ( asked.out, stock::writer ( ).add ( "game" ).add ( os::library_suffix ( ) ).take ( ) ) ), made.apart.empty ( ) ? "and the player holds the game's code" : made.apart.get ( ) );
 
 	if ( windows )
 		report.expect ( os::subsystem_of ( player ) == SUBSYSTEM_WINDOWED, "the game is a windowed program, so no console opens beside it" );

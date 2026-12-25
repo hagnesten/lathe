@@ -1,6 +1,7 @@
 #include "ship/bundle/bundle.h"
 #include "play/stocking/stocking.h"
 #include "films/files/reading/reading.h"
+#include "ship/inlaying/inlaying.h"
 #include "ship/player/player.h"
 #include "match/levels/levels.h"
 #include "code/build/driver/driver.h"
@@ -106,7 +107,6 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	program_name.add ( asked.name ).add ( os::program_suffix ( ) );
 	game.name = asked.name;
 	game.scene = stock::path_name ( asked.scene );
-	game.module = stock::writer ( ).add ( BUNDLE_MODULE ).add ( os::library_suffix ( ) ).take ( );
 	game.actions = asked.actions.empty ( ) ? stock::text ( ) : stock::path_name ( asked.actions );
 	game.mixer = asked.mixer.empty ( ) || asked.server ? stock::text ( ) : stock::path_name ( asked.mixer );
 	game.width = asked.width;
@@ -128,13 +128,17 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	if ( !manifest_file_name ( game.scene ) || ( !asked.actions.empty ( ) && !manifest_file_name ( game.actions ) ) || ( !game.mixer.empty ( ) && !manifest_file_name ( game.mixer ) ) )
 		return ship_fail ( result, "the scene, action and mixer files need plain names: ", asked.scene );
 
-	if ( !ship_copy ( made.library, asked.out, game.module, result ) || !ship_copy ( asked.program, asked.out, stock::text ( program_name.get ( ), program_name.size ( ) ), result ) )
-		return false;
-
+	stock::text program ( program_name.get ( ), program_name.size ( ) );
 	stock::text marked;
 
-	if ( os::system_now ( ) == os::system_kind::WINDOWS && !os::subsystem_set ( stock::path_join ( asked.out, stock::text ( program_name.get ( ), program_name.size ( ) ) ), !asked.server, marked ) )
+	if ( !ship_copy ( asked.program, asked.out, program, result ) )
+		return false;
+
+	if ( os::system_now ( ) == os::system_kind::WINDOWS && !os::subsystem_set ( stock::path_join ( asked.out, program ), !asked.server, marked ) )
 		return ship_fail ( result, "cannot mark the program as one with a window or a console: ", marked );
+
+	if ( !ship_code ( asked, made.library, program, game, result ) )
+		return false;
 
 	for ( const stock::text& one : made.ships )
 		if ( !ship_copy ( one, asked.out, stock::path_name ( one ), result ) )
@@ -223,6 +227,34 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	if ( !asked.content.empty ( ) )
 		history_keep ( asked.content, record, result.record_problem );
+
+	return true;
+
+}
+
+bool ship::ship_code ( const ship_request& asked, const stock::text& library, const stock::text& program, game_manifest& game, ship_result& result ) {
+
+	stock::text beside = stock::writer ( ).add ( BUNDLE_MODULE ).add ( os::library_suffix ( ) ).take ( );
+	stock::text older = stock::path_join ( asked.out, stock::writer ( ).add ( asked.name ).add ( MANIFEST_EXTENSION ).take ( ) );
+	stock::list < uint8_t > bytes;
+	game_manifest before;
+	stock::text why;
+
+	result.apart = stock::text ( );
+	game.module = program;
+
+	if ( !inlay_file ( stock::path_join ( asked.out, program ), library, result.apart ) ) {
+
+		game.module = beside;
+
+		return ship_copy ( library, asked.out, beside, result );
+
+	}
+
+	bool known = os::file_load ( older, bytes ) == os::file_error::NONE && manifest_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), before, why );
+
+	if ( known && before.module == beside )
+		os::file_remove ( stock::path_join ( asked.out, beside ) );
 
 	return true;
 

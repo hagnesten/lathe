@@ -35,10 +35,19 @@ Every ship made for a project leaves a record of its sizes in the game's folder,
 
 1. Checks the name (a plain file name), the scene file, the module folder and the action file.
 2. Builds the module with optimization and without debug information. Its objects go to `build/modules/<name>-ship`. The module's [importers](scripting.md#importers) then read their files for the pack, and the project's checks run if one of them stops a ship.
-3. Copies into the bundle folder (`build/ship/<name>` unless `--out` says otherwise): the module as `game.dll`, the scene, the action file and this program as `<name>.exe`, marked as a windowed program so no console opens beside the game (`os::subsystem_set`); run from a terminal it still prints there. On Linux the module is `game.so` and the player is this program as `<name>`, with no suffix and its run permission kept.
+3. Copies into the bundle folder (`build/ship/<name>` unless `--out` says otherwise): the scene, the action file and this program as `<name>.exe`, marked as a windowed program so no console opens beside the game (`os::subsystem_set`); run from a terminal it still prints there. On Linux the program is `<name>`, with no suffix and its run permission kept. The module goes [into the program](#code-inside-the-program).
 4. Writes the pack, `<name>.billet`, and one for each [part](#parts).
 5. Writes `<name>.game`, the game file below.
 6. Opens the bundle as a player would and runs it for 60 ticks. If that fails, the ship fails. The world hash at the end is printed.
+
+### Code inside the program
+
+A shipped game's code is part of its program, so there is no library beside it to lose or mix up with another version. The code is in `src/ship/inlaying`.
+
+- On Windows the module's sections are added to the program's own, with their addresses moved to where they now lie, and the program exports the module's entry.
+- On Linux the module follows the program in the same file, and the loader reads it from there (`src/os/process/inside`).
+
+Some code cannot be joined on Windows: a module that uses [other libraries](scripting.md), has `thread_local` variables, or has an unwind table. It then ships as `game.dll` beside the program and runs the same, and `lathe ship` prints the reason. Shipping again to the same folder removes the `game.dll` of an older ship once the code is in the program.
 
 ## Packs
 
@@ -58,7 +67,7 @@ The files themselves stay in the pack. Pictures that only materials and models u
 
 ### Patches
 
-`--since` names the folder of an earlier ship (in the editor, the Patch for field or `game_ship since=folder`). The new folder gets that ship's packs and one more, `<name>.1.billet`, `<name>.2.billet` and so on, holding the blocks the earlier packs lack and the names of files that are gone. Players who have the earlier version need only the new pack, the module, the scene and the program. A patch opens only on the version it was made for. A ship without `--since` starts over with one pack and removes older patches from its folder.
+`--since` names the folder of an earlier ship (in the editor, the Patch for field or `game_ship since=folder`). The new folder gets that ship's packs and one more, `<name>.1.billet`, `<name>.2.billet` and so on, holding the blocks the earlier packs lack and the names of files that are gone. Players who have the earlier version need only the new pack, the scene, the `.game` file and the program. A patch opens only on the version it was made for. A ship without `--since` starts over with one pack and removes older patches from its folder.
 
 ### Parts
 
@@ -96,12 +105,12 @@ Billets in a folder named `extra` beside the game are read after the game's own,
 lathe game 1
 name "Kite"
 scene "Kite.scene"
-module "game.dll"
+module "Kite.exe"
 actions "Kite.actions"
 window 1920 1080
 ```
 
-Every file it names sits beside it. A name with a folder in it is refused, so a game can never reach outside its own folder. `scene` and `module` are required. `actions` is optional, and so is `style`, the interface's style sheet ([interface.md](interface.md#styles)); shipping copies the sheet beside the game, puts the fonts it names into the pack, and refuses a sheet that does not read or a font outside the folder. `strings` and `language` are the string tables, copied to a `strings` folder beside the game (a table that does not read stops the ship), and the language the game starts in ([interface.md](interface.md#languages)). `part "forest" "levels/forest"` names a [part](#parts) that may come later; `host "http://files.example.com/kite"` says where from, and `pack "forest" 0 1234567 "<64 hex digits>"` names a pack of it by number, size and SHA-256 sum. `intro "art/logo.film" hold` is a film shown [before the first scene](film.md#before-the-first-scene). `window` is the starting size, 64 to 16384 on each side, 1280 by 720 when left out. `simulation`, `system` and `network` lines hold the project's [tick settings](simulation.md#tick-rate) and [network settings](networking.md#network-settings) when they are not the ones a new project starts with.
+Every file it names sits beside it. A name with a folder in it is refused, so a game can never reach outside its own folder. `scene` and `module` are required; `module` is the file that holds the game's code, which is the program itself or the library beside it. `actions` is optional, and so is `style`, the interface's style sheet ([interface.md](interface.md#styles)); shipping copies the sheet beside the game, puts the fonts it names into the pack, and refuses a sheet that does not read or a font outside the folder. `strings` and `language` are the string tables, copied to a `strings` folder beside the game (a table that does not read stops the ship), and the language the game starts in ([interface.md](interface.md#languages)). `part "forest" "levels/forest"` names a [part](#parts) that may come later; `host "http://files.example.com/kite"` says where from, and `pack "forest" 0 1234567 "<64 hex digits>"` names a pack of it by number, size and SHA-256 sum. `intro "art/logo.film" hold` is a film shown [before the first scene](film.md#before-the-first-scene). `window` is the starting size, 64 to 16384 on each side, 1280 by 720 when left out. `simulation`, `system` and `network` lines hold the project's [tick settings](simulation.md#tick-rate) and [network settings](networking.md#network-settings) when they are not the ones a new project starts with.
 
 ## A server on its own
 

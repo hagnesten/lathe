@@ -1008,6 +1008,7 @@ SOURCES = \
 	src/os/process/console/console.cpp \
 	src/os/process/control/control.cpp \
 	src/os/process/environment/environment.cpp \
+	src/os/process/inside/inside.cpp \
 	src/os/process/launch/launch.cpp \
 	src/os/process/library/library.cpp \
 	src/os/process/machine/machine.cpp \
@@ -1330,6 +1331,7 @@ SOURCES = \
 	src/ship/fetching/fetching.cpp \
 	src/ship/filling/filling.cpp \
 	src/ship/history/history.cpp \
+	src/ship/inlaying/inlaying.cpp \
 	src/ship/manifest/manifest.cpp \
 	src/ship/meter/meter.cpp \
 	src/ship/player/player.cpp \
@@ -1766,6 +1768,7 @@ SOURCES = \
 	src/tests/ink_tests/ink_tests.cpp \
 	src/tests/inking_tests/inking_tests.cpp \
 	src/tests/inks_tests/inks_tests.cpp \
+	src/tests/inlaying_tests/inlaying_tests.cpp \
 	src/tests/inlining_tests/inlining_tests.cpp \
 	src/tests/instances_tests/instances_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
@@ -3557,6 +3560,7 @@ HEADERS = \
 	src/os/process/console/console.h \
 	src/os/process/control/control.h \
 	src/os/process/environment/environment.h \
+	src/os/process/inside/inside.h \
 	src/os/process/launch/launch.h \
 	src/os/process/library/library.h \
 	src/os/process/machine/machine.h \
@@ -3883,6 +3887,7 @@ HEADERS = \
 	src/ship/fetching/fetching.h \
 	src/ship/filling/filling.h \
 	src/ship/history/history.h \
+	src/ship/inlaying/inlaying.h \
 	src/ship/manifest/manifest.h \
 	src/ship/meter/meter.h \
 	src/ship/player/player.h \
@@ -4332,6 +4337,7 @@ HEADERS = \
 	src/tests/ink_tests/ink_tests.h \
 	src/tests/inking_tests/inking_tests.h \
 	src/tests/inks_tests/inks_tests.h \
+	src/tests/inlaying_tests/inlaying_tests.h \
 	src/tests/inlining_tests/inlining_tests.h \
 	src/tests/instances_tests/instances_tests.h \
 	src/tests/interface_tests/interface_tests.h \

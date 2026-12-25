@@ -1,6 +1,7 @@
 #include "os/linux/elf/elf.h"
 #include "os/linux/kernel/kernel.h"
 #include "os/files/files/files.h"
+#include "os/process/inside/inside.h"
 #include "stock/containers/list/list.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
@@ -16,7 +17,7 @@ os::elf_module* os::elf_module_open ( const char* path, stock::text& why ) {
 
 	stock::list < uint8_t > bytes;
 
-	if ( file_load ( stock::text ( path ), bytes ) != file_error::NONE ) {
+	if ( inside_load ( stock::text ( path ), bytes ) != file_error::NONE ) {
 
 		why = stock::text ( "the library file cannot be read" );
 

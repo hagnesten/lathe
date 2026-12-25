@@ -183,7 +183,7 @@ void tests::project_ships_from_the_editor ( check& report ) {
 
 		seen.add ( made.shipped.folder ).letter ( ' ' ).number ( made.shipped.files.count ( ) ).letter ( ' ' ).add ( stock::path_parent ( shipped ) );
 	report.expect ( made.shipped.made && made.shipped.fine && made.shipped.folder == stock::path_parent ( shipped ), seen.get ( ) );
-	report.expect ( made.shipped.files.count ( ) == 4 && made.shipped.total == counted && made.shipped.total > 0, "the report counts the four files and their size" );
+	report.expect ( made.shipped.files.count ( ) == 3 && made.shipped.total == counted && made.shipped.total > 0, "the report counts the three files and their size" );
 	report.expect ( made.shipped.seconds > 0.0 && made.shipped.hash != 0, "and says how long it took and what the check run came to" );
 		report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::SHIP ) ) && shell_node ( made, gui::node_kind::TEXT, stock::writer ( ).add ( "Bench" ).add ( os::program_suffix ( ) ).take ( ).get ( ) ) && shell_node ( made, gui::node_kind::TEXT, "Shipped" ) && shell_node ( made, gui::node_kind::TEXT, "Total" ), "the Ship button shows the Ship view with the report" );
 		report.expect ( made.weighed.places.count ( ) == 1 && made.weighed.now.steps.count ( ) == 5 && made.weighed.now.total == made.shipped.total, "and what it holds" );

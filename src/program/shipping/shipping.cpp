@@ -118,6 +118,9 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 	for ( const stock::text& file : result.files )
 		out.add ( "  " ).add ( file ).letter ( '\n' );
 
+	if ( !result.apart.empty ( ) )
+		out.add ( "the game's code lies beside the program: " ).add ( result.apart ).letter ( '\n' );
+
 	out.add ( "shipped " ).add ( name ).add ( "; it ran " ).number ( BUNDLE_CHECK_TICKS ).add ( " ticks from the bundle, world hash " ).hex ( result.hash, 16 ).letter ( '\n' );
 	os::console_write ( out.get ( ), out.size ( ) );
 

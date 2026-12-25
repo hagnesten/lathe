@@ -2850,133 +2850,136 @@
       <lathe_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\process\arguments\arguments.cpp">
-      <lathe_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\process\console\console.cpp">
-      <lathe_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\process\control\control.cpp">
-      <lathe_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\process\environment\environment.cpp">
-      <lathe_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\os\process\inside\inside.cpp">
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\process\launch\launch.cpp">
-      <lathe_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\process\library\library.cpp">
-      <lathe_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\process\machine\machine.cpp">
-      <lathe_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\process\machine_lock\machine_lock.cpp">
-      <lathe_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\process\spawn\spawn.cpp">
-      <lathe_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\process\stopping\stopping.cpp">
-      <lathe_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\process\subsystem\subsystem.cpp">
-      <lathe_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\random\entropy\entropy.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\start\runtime\runtime.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\threading\address_wait\address_wait.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\threading\events\events.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\threading\locks\locks.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\threading\thread_storage\thread_storage.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\threading\threads\threads.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\time\clock\clock.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\appearance\appearance.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\clipboard\clipboard.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\compose\compose.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\compose_file\compose_file.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\cursors\cursors.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\desk_peer\desk_peer.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\dialogs\dialogs.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\drop_paths\drop_paths.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\keymaps\keymaps.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\keys\keys.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\keysyms\keysyms.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\listening\listening.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\monitor_hdr\monitor_hdr.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\monitors\monitors.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\private_desk\private_desk.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\telling\telling.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\touching\touching.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\window\window.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\window_events\window_events.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\window_feed\window_feed.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\window_input\window_input.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\window_null\window_null.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\window_peer\window_peer.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\window\window_xim_peer\window_xim_peer.cpp">
-      <lathe_part>src/os/random/entropy/entropy.cpp</lathe_part>
+      <lathe_part>src/os/window/appearance/appearance.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\os\windows\files\files.cpp">
       <lathe_part>src/os/windows/files/files.cpp</lathe_part>
@@ -3840,6 +3843,9 @@
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\ship\history\history.cpp">
+      <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\ship\inlaying\inlaying.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\ship\manifest\manifest.cpp">
@@ -5148,6 +5154,9 @@
       <lathe_part>src/tests/ink_tests/ink_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\inks_tests\inks_tests.cpp">
+      <lathe_part>src/tests/ink_tests/ink_tests.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\tests\inlaying_tests\inlaying_tests.cpp">
       <lathe_part>src/tests/ink_tests/ink_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp">
@@ -8421,6 +8430,7 @@
     <ClInclude Include="src\os\process\console\console.h" />
     <ClInclude Include="src\os\process\control\control.h" />
     <ClInclude Include="src\os\process\environment\environment.h" />
+    <ClInclude Include="src\os\process\inside\inside.h" />
     <ClInclude Include="src\os\process\launch\launch.h" />
     <ClInclude Include="src\os\process\library\library.h" />
     <ClInclude Include="src\os\process\machine\machine.h" />
@@ -8770,6 +8780,7 @@
     <ClInclude Include="src\ship\fetching\fetching.h" />
     <ClInclude Include="src\ship\filling\filling.h" />
     <ClInclude Include="src\ship\history\history.h" />
+    <ClInclude Include="src\ship\inlaying\inlaying.h" />
     <ClInclude Include="src\ship\manifest\manifest.h" />
     <ClInclude Include="src\ship\meter\meter.h" />
     <ClInclude Include="src\ship\player\player.h" />
@@ -9219,6 +9230,7 @@
     <ClInclude Include="src\tests\ink_tests\ink_tests.h" />
     <ClInclude Include="src\tests\inking_tests\inking_tests.h" />
     <ClInclude Include="src\tests\inks_tests\inks_tests.h" />
+    <ClInclude Include="src\tests\inlaying_tests\inlaying_tests.h" />
     <ClInclude Include="src\tests\inlining_tests\inlining_tests.h" />
     <ClInclude Include="src\tests\instances_tests\instances_tests.h" />
     <ClInclude Include="src\tests\interface_tests\interface_tests.h" />

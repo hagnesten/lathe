@@ -3220,6 +3220,9 @@
     <Filter Include="src\os\process\environment">
       <UniqueIdentifier>{6F3D069B-50A9-9E10-FD39-80DB5EE7DA47}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\process\inside">
+      <UniqueIdentifier>{FF3AD683-D4D4-7D93-8973-E5C957B150CC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\process\launch">
       <UniqueIdentifier>{87C54483-F747-2FFD-29B3-C926557E978B}</UniqueIdentifier>
     </Filter>
@@ -4341,6 +4344,9 @@
     </Filter>
     <Filter Include="src\ship\history">
       <UniqueIdentifier>{FF96CEA9-9814-2706-3A8D-2AA07EF5DCF9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ship\inlaying">
+      <UniqueIdentifier>{A499F327-4967-F42A-80C0-70E9A1AE819D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ship\manifest">
       <UniqueIdentifier>{1E17F2A7-544B-5AC9-D2A9-06DFF458622C}</UniqueIdentifier>
@@ -5799,6 +5805,9 @@
     </Filter>
     <Filter Include="src\tests\inks_tests">
       <UniqueIdentifier>{821BE5BA-866A-D590-3635-E08468F9CA66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\inlaying_tests">
+      <UniqueIdentifier>{5BD4C9A5-3E46-1F1C-391F-C895632D3FC0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\inlining_tests">
       <UniqueIdentifier>{50B97634-B8AD-4FA6-AE28-BC47FCD85DD3}</UniqueIdentifier>
@@ -10995,6 +11004,9 @@
     <ClCompile Include="src\os\process\environment\environment.cpp">
       <Filter>src\os\process\environment</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\process\inside\inside.cpp">
+      <Filter>src\os\process\inside</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\process\launch\launch.cpp">
       <Filter>src\os\process\launch</Filter>
     </ClCompile>
@@ -11975,6 +11987,9 @@
     </ClCompile>
     <ClCompile Include="src\ship\history\history.cpp">
       <Filter>src\ship\history</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ship\inlaying\inlaying.cpp">
+      <Filter>src\ship\inlaying</Filter>
     </ClCompile>
     <ClCompile Include="src\ship\manifest\manifest.cpp">
       <Filter>src\ship\manifest</Filter>
@@ -13283,6 +13298,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\inks_tests\inks_tests.cpp">
       <Filter>src\tests\inks_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\inlaying_tests\inlaying_tests.cpp">
+      <Filter>src\tests\inlaying_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp">
       <Filter>src\tests\inlining_tests</Filter>
@@ -18545,6 +18563,9 @@
     <ClInclude Include="src\os\process\environment\environment.h">
       <Filter>src\os\process\environment</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\process\inside\inside.h">
+      <Filter>src\os\process\inside</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\process\launch\launch.h">
       <Filter>src\os\process\launch</Filter>
     </ClInclude>
@@ -19591,6 +19612,9 @@
     </ClInclude>
     <ClInclude Include="src\ship\history\history.h">
       <Filter>src\ship\history</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ship\inlaying\inlaying.h">
+      <Filter>src\ship\inlaying</Filter>
     </ClInclude>
     <ClInclude Include="src\ship\manifest\manifest.h">
       <Filter>src\ship\manifest</Filter>
@@ -20938,6 +20962,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\inks_tests\inks_tests.h">
       <Filter>src\tests\inks_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\inlaying_tests\inlaying_tests.h">
+      <Filter>src\tests\inlaying_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\inlining_tests\inlining_tests.h">
       <Filter>src\tests\inlining_tests</Filter>

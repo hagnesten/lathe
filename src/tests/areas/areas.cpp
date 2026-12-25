@@ -228,6 +228,7 @@
 #include "tests/ink_tests/ink_tests.h"
 #include "tests/inking_tests/inking_tests.h"
 #include "tests/inks_tests/inks_tests.h"
+#include "tests/inlaying_tests/inlaying_tests.h"
 #include "tests/inlining_tests/inlining_tests.h"
 #include "tests/instances_tests/instances_tests.h"
 #include "tests/interface_tests/interface_tests.h"
@@ -860,6 +861,7 @@ void tests::areas_add ( suite& into ) {
 	ink_tests ( into );
 	inking_tests ( into );
 	inks_tests ( into );
+	inlaying_tests ( into );
 	inlining_tests ( into );
 	instances_tests ( into );
 	interface_tests ( into );
