@@ -1,5 +1,9 @@
 #include "play/saving/saving.h"
 #include "world/binary/binary.h"
+#include "world/queries/queries.h"
+#include "world/resources/resources.h"
+#include "world/types/types.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/codecs/deflate/deflate.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/codecs/inflate/inflate.h"
@@ -179,11 +183,90 @@ bool play::saving_enter ( world::world& into, const stock::list < uint8_t >& sta
 
 	}
 
-	if ( world::binary_read ( into, state.data ( ), state.count ( ), why ) )
+	if ( world::binary_read ( into, state.data ( ), state.count ( ), why ) ) {
+
+		saving_fresh ( into );
+
 		return true;
+
+	}
 
 	world::binary_read ( into, before.data ( ), before.count ( ), ignored );
 
 	return false;
+
+}
+
+bool play::saving_leaves ( const world::type_registry& types, int32_t type ) {
+
+	const world::type_record* record = world::types_at ( types, type );
+
+	for ( int32_t i = 0; record && i < record->fields.count ( ); i++ ) {
+
+		const world::field_record& field = record->fields [ i ];
+
+		if ( field.unsaved || ( field.kind == world::field_kind::RECORD && saving_leaves ( types, field.record ) ) )
+			return true;
+
+	}
+
+	return false;
+
+}
+
+void play::saving_fresh ( world::world& into ) {
+
+	for ( int32_t type = 0; type < into.types.types.count ( ); type++ ) {
+
+		world::type_role role = into.types.types [ type ].role;
+
+		if ( ( role != world::type_role::COMPONENT && role != world::type_role::RESOURCE ) || !saving_leaves ( into.types, type ) )
+			continue;
+
+		if ( role == world::type_role::RESOURCE ) {
+
+			if ( world::resource_find ( into, type ) )
+				saving_fresh_cell ( into, type, world::resource_write ( into, type ) );
+
+			continue;
+
+		}
+
+		world::query_walk walk;
+		world::query_chunk chunk;
+
+		while ( world::query_each ( into, type, walk, chunk ) )
+			for ( int32_t r = 0; r < chunk.count; r++ )
+				saving_fresh_cell ( into, type, world::world_write ( into, chunk.ids [ r ], type ) );
+
+	}
+
+}
+
+void play::saving_fresh_cell ( world::world& into, int32_t type, uint8_t* cell ) {
+
+	const world::type_record* record = world::types_at ( into.types, type );
+
+	if ( !record || !cell || record->defaults.count ( ) != record->size )
+		return;
+
+	for ( const world::field_record& field : record->fields ) {
+
+		const world::type_record* nested = field.kind == world::field_kind::RECORD ? world::types_at ( into.types, field.record ) : nullptr;
+		int32_t each = nested ? nested->size : world::field_size ( field.kind );
+
+		if ( field.unsaved ) {
+
+			world::world_release_field ( into, field, cell );
+			stock::bytes_copy ( cell + field.offset, record->defaults.data ( ) + field.offset, each * field.count );
+
+			continue;
+
+		}
+
+		for ( int32_t i = 0; nested && i < field.count; i++ )
+			saving_fresh_cell ( into, field.record, cell + field.offset + i * each );
+
+	}
 
 }

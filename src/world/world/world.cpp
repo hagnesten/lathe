@@ -464,26 +464,29 @@ void world::world_release_handles ( world& in, int32_t type, uint8_t* cell ) {
 	if ( !record || !record->holds_handles || !cell )
 		return;
 
-	for ( const field_record& field : record->fields ) {
+	for ( const field_record& field : record->fields )
+		world_release_field ( in, field, cell );
 
-		for ( int32_t i = 0; i < field.count; i++ ) {
+}
 
-			if ( field.kind == field_kind::TEXT || field.kind == field_kind::BUFFER ) {
+void world::world_release_field ( world& in, const field_record& field, uint8_t* cell ) {
 
-				store_handle handle;
+	for ( int32_t i = 0; i < field.count; i++ ) {
 
-				stock::bytes_copy ( &handle, cell + field.offset + i * 8, 8 );
-				store_free ( in.data, handle );
-				stock::bytes_zero ( cell + field.offset + i * 8, 8 );
+		if ( field.kind == field_kind::TEXT || field.kind == field_kind::BUFFER ) {
 
-			} else if ( field.kind == field_kind::RECORD ) {
+			store_handle handle;
 
-				const type_record* nested = types_at ( in.types, field.record );
+			stock::bytes_copy ( &handle, cell + field.offset + i * 8, 8 );
+			store_free ( in.data, handle );
+			stock::bytes_zero ( cell + field.offset + i * 8, 8 );
 
-				if ( nested )
-					world_release_handles ( in, field.record, cell + field.offset + i * nested->size );
+		} else if ( field.kind == field_kind::RECORD ) {
 
-			}
+			const type_record* nested = types_at ( in.types, field.record );
+
+			if ( nested )
+				world_release_handles ( in, field.record, cell + field.offset + i * nested->size );
 
 		}
 

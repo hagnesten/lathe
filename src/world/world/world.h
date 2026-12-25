@@ -149,6 +149,8 @@ namespace world {
 
 	void world_release_handles ( world& in, int32_t type, uint8_t* cell );
 
+	void world_release_field ( world& in, const field_record& field, uint8_t* cell );
+
 	bool world_shown ( const world& in, entity one );
 
 	void world_touch_chunk ( world& in, table& rows, int32_t chunk );

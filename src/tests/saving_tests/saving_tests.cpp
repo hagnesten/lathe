@@ -234,6 +234,99 @@ void tests::a_loaded_game_goes_on_as_it_would_have ( check& report ) {
 	report.expect ( play::play_tick ( game, nullptr ) && game.ticks == 61, "and the game goes on" );
 
 }
+
+int32_t tests::saving_kind ( world::world& game, const char* name, world::type_role role, stock::text& why ) {
+
+	world::type_record made;
+	int32_t id = TYPES_NONE;
+
+	made.name = stock::text ( name );
+	made.size = 32;
+	made.align = 8;
+	made.role = role;
+	made.fields.push ( world::field_make ( "says", world::field_kind::TEXT, 0 ) );
+	made.fields.push ( world::field_make ( "kept", world::field_kind::TEXT, 8 ) );
+	made.fields.push ( world::field_make ( "glow", world::field_kind::FLOAT32, 16 ) );
+	made.fields.push ( world::field_make ( "oil", world::field_kind::FLOAT32, 20 ) );
+	made.fields.push ( world::field_make ( "marks", world::field_kind::INT32, 24, 2 ) );
+	made.fields [ 0 ].unsaved = true;
+	made.fields [ 2 ].unsaved = true;
+	made.fields [ 4 ].unsaved = true;
+	made.defaults.fill ( 32, 0 );
+	world::types_put_float ( made.defaults, 16, 7.0f );
+	world::types_put_float ( made.defaults, 20, 5.0f );
+	world::types_add ( game.types, stock::move ( made ), id, why );
+
+	return id;
+
+}
+
+void tests::saves_leave_out_marked_fields ( check& report ) {
+
+	world::world game;
+	play::save_head head;
+	play::save_head read;
+	stock::list < uint8_t > bytes;
+	stock::list < uint8_t > state;
+	stock::text why;
+
+	world::world_start ( game );
+
+	int32_t lamp = saving_kind ( game, "lamp", world::type_role::COMPONENT, why );
+	int32_t night = saving_kind ( game, "night", world::type_role::RESOURCE, why );
+
+	if ( !report.expect ( lamp != TYPES_NONE && night != TYPES_NONE, why.empty ( ) ? "a component and a resource have marked fields" : why.get ( ) ) )
+		return;
+
+	world::entity one = world::world_create_with ( game, &lamp, 1 );
+	uint8_t* cells [ 2 ] = { world::world_write ( game, one, lamp ), world::resource_add ( game, night ) };
+	const float shone [ 2 ] = { 1.5f, 2.5f };
+	const int32_t marks [ 2 ] = { 3, 4 };
+
+	for ( uint8_t* cell : cells ) {
+
+		world::store_handle says;
+		world::store_handle kept;
+
+		world::store_text_set ( game.data, says, "flickers" );
+		world::store_text_set ( game.data, kept, "by the door" );
+		stock::bytes_copy ( cell, &says, 8 );
+		stock::bytes_copy ( cell + 8, &kept, 8 );
+		stock::bytes_copy ( cell + 16, shone, 8 );
+		stock::bytes_copy ( cell + 24, marks, 8 );
+
+	}
+
+	head.game = "Cellar";
+	report.expect ( play::saving_pack ( head, game, bytes ), "the game is saved" );
+	report.expect ( play::saving_unpack ( bytes, "Cellar", read, state, why ) && play::saving_enter ( game, state, why ), why.empty ( ) ? "and loaded" : why.get ( ) );
+
+	const uint8_t* loaded [ 2 ] = { world::world_read ( game, one, lamp ), world::resource_read ( game, night ) };
+
+	for ( const uint8_t* cell : loaded ) {
+
+		world::store_handle says;
+		world::store_handle kept;
+		float glow = 0.0f;
+		float oil = 0.0f;
+		int32_t left [ 2 ] = { 1, 1 };
+
+		if ( !report.expect ( cell != nullptr, "what was saved is there" ) )
+			return;
+
+		stock::bytes_copy ( &says, cell, 8 );
+		stock::bytes_copy ( &kept, cell + 8, 8 );
+		stock::bytes_copy ( &glow, cell + 16, 4 );
+		stock::bytes_copy ( &oil, cell + 20, 4 );
+		stock::bytes_copy ( left, cell + 24, 8 );
+		report.expect ( glow == 7.0f && left [ 0 ] == 0 && left [ 1 ] == 0, "marked fields have the values the code gives them" );
+		report.expect ( stock::length ( world::store_text ( game.data, says ) ) == 0, "a marked text is empty again" );
+		report.expect ( oil == 2.5f && stock::equal ( world::store_text ( game.data, kept ), "by the door" ), "and the fields beside them were saved" );
+
+	}
+
+}
+
 void tests::saving_tests ( suite& into ) {
 
 	into.add ( "saves_come_back_to_the_same_hash", saves_come_back_to_the_same_hash );
@@ -242,5 +335,6 @@ void tests::saving_tests ( suite& into ) {
 	into.add ( "saves_of_another_game_are_refused", saves_of_another_game_are_refused );
 	into.add ( "save_slots_are_names_and_not_paths", save_slots_are_names_and_not_paths );
 	into.add ( "a_loaded_game_goes_on_as_it_would_have", a_loaded_game_goes_on_as_it_would_have );
+	into.add ( "saves_leave_out_marked_fields", saves_leave_out_marked_fields );
 
 }

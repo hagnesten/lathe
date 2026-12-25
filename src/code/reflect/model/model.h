@@ -116,6 +116,7 @@ namespace code {
 		stock::text unit;
 		stock::text tip;
 		bool hidden = false;
+		bool unsaved = false;
 
 	};
 

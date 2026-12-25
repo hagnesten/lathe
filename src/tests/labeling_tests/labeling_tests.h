@@ -9,6 +9,8 @@ namespace tests {
 
 	void labeling_reads_ranges_units_and_tips ( check& report );
 
+	void labeling_reads_what_a_save_leaves_out ( check& report );
+
 	void labeling_reaches_the_engine ( check& report );
 
 	void labeling_shows_in_the_inspector ( check& report );

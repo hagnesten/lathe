@@ -185,12 +185,15 @@ struct [[lathe::component]] engine {
 };
 ```
 
+![A cart selected in the scene, its own component in the Inspector with units after the speed and the load](../media/field-marks.png)
+
 | Mark | What it does |
 | --- | --- |
 | `range ( least, most )` | Typing and dragging in the Inspector stop at both ends, and a drag of 200 pixels crosses the whole range |
 | `unit ( "m/s" )` | Shown after the number |
 | `tip ( "..." )` | Shown when the pointer rests on the field's name |
 | `hidden` | Leaves the field out of the Inspector; it is still saved |
+| `saved ( off )` | Leaves the field out of [saved games](#saving-the-game): loading one gives it the value the code starts it with. Scenes, rewinding and recordings still keep it |
 | `was ( old_name )` | Reads scenes from before the field was renamed; see [Types that change](#types-that-change) |
 | `replicated ( off )`, `replicated ( step ( 0.01 ) )` | Keeps a field at home, or rounds it before it is sent |
 
@@ -578,7 +581,7 @@ void menu ( lathe::saves kept, pause_menu& page ) {
 | `has ( slot )` | Whether the slot holds a save |
 | `count ( )`, `look ( i )` | The saves, newest first: slot, title, time in seconds since 1970, tick and size, and `problem` when a file is damaged |
 
-- A save holds every entity, component and resource, so the ticks after loading come out as they would have without it.
+- A save holds every entity, component and resource, so the ticks after loading come out as they would have without it. A field marked `[[lathe::saved ( off )]]` starts afresh instead, for what should not outlive a session, such as a menu that was open.
 - What is asked happens between ticks, in the order it was asked, also while the game is paused. `keep` and `open` return false at once when the slot's name is not made of small letters, digits, `-` and `_`, when a save is missing or damaged, and while a recording is watched.
 - A tick system cannot save. Let it set a field or send an event that a frame system reads, as for a checkpoint.
 - A file is written beside the old one and then takes its place, so a crash or a full disk leaves the old save as it was. A damaged file is never loaded, and the running game goes on.

@@ -60,6 +60,33 @@ void tests::labeling_reads_ranges_units_and_tips ( check& report ) {
 
 }
 
+void tests::labeling_reads_what_a_save_leaves_out ( check& report ) {
+
+	const char* header =
+		"namespace game {\n"
+		"struct [[lathe::component]] lamp {\n"
+		"\t[[lathe::saved ( off )]] float glow = 1.0f;\n"
+		"\t[[lathe::saved]] float oil = 5.0f;\n"
+		"\tfloat plain = 0.0f;\n"
+		"};\n"
+		"}\n";
+	code::model made;
+	code::problems problems;
+
+	if ( !report.expect ( generator_build ( header, "", made, problems ) && problems.errors == 0, "a component with a field left out of saves builds its model" ) )
+		return;
+
+	int32_t lamp = code::model_find_type ( made, stock::text ( "game::lamp" ), stock::text ( ) );
+
+	if ( !report.expect ( lamp >= 0 && made.types [ lamp ].fields.count ( ) == 3, "with all three fields" ) )
+		return;
+
+	report.expect ( made.types [ lamp ].fields [ 0 ].unsaved, "saved ( off ) leaves its field out" );
+	report.expect ( !made.types [ lamp ].fields [ 1 ].unsaved && !made.types [ lamp ].fields [ 2 ].unsaved, "a plain saved or no mark keeps it" );
+	report.expect ( generator_refuses ( "struct [[lathe::component]] a { [[lathe::saved ( never )]] float x; };", "", "lathe::saved takes only off" ), "any other word is refused" );
+
+}
+
 void tests::labeling_reaches_the_engine ( check& report ) {
 
 	code::toolset tools;
@@ -75,7 +102,7 @@ void tests::labeling_reaches_the_engine ( check& report ) {
 		"namespace game {\n"
 		"struct [[lathe::component]] engine {\n"
 		"\t[[lathe::range ( -2, 7.5 ), lathe::unit ( \"m/s\" ), lathe::tip ( \"How \\\"fast\\\" it goes\" )]] float speed = 1.0f;\n"
-		"\t[[lathe::hidden]] int32_t count = 0;\n"
+		"\t[[lathe::hidden, lathe::saved ( off )]] int32_t count = 0;\n"
 		"};\n"
 		"}\n";
 	const char* code =
@@ -121,6 +148,7 @@ void tests::labeling_reaches_the_engine ( check& report ) {
 
 			report.expect ( speed && speed->least == -2.0 && speed->most == 7.5 && speed->unit == "m/s" && speed->tip == "How \"fast\" it goes", "a compiled game hands its ranges, units and tips to the engine" );
 			report.expect ( count && count->hidden && speed && !speed->hidden, "and which fields are hidden" );
+			report.expect ( count && count->unsaved && speed && !speed->unsaved, "and which a save leaves out" );
 
 		}
 
@@ -192,6 +220,7 @@ void tests::labeling_shows_in_the_inspector ( check& report ) {
 void tests::labeling_tests ( suite& into ) {
 
 	into.add ( "labeling_reads_ranges_units_and_tips", labeling_reads_ranges_units_and_tips );
+	into.add ( "labeling_reads_what_a_save_leaves_out", labeling_reads_what_a_save_leaves_out );
 	into.add ( "labeling_reaches_the_engine", labeling_reaches_the_engine );
 	into.add ( "labeling_shows_in_the_inspector", labeling_shows_in_the_inspector );
 

@@ -293,6 +293,15 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 				if ( attribute.name == "hidden" )
 					field.hidden = true;
 
+				if ( attribute.name == "saved" ) {
+
+					field.unsaved = attribute.arguments.count ( ) == 1 && attribute.arguments [ 0 ].name == "off" && attribute.arguments [ 0 ].values.empty ( );
+
+					if ( !field.unsaved && !attribute.arguments.empty ( ) )
+						fail ( one.file, attribute.line, attribute.column, "lathe::saved takes only off, on ", member.name.get ( ), nullptr );
+
+				}
+
 				if ( attribute.name == "unit" || attribute.name == "tip" ) {
 
 					if ( attribute.arguments.count ( ) == 1 && !attribute.arguments [ 0 ].name.empty ( ) && attribute.arguments [ 0 ].values.empty ( ) )

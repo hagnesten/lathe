@@ -35,4 +35,10 @@ namespace play {
 
 	bool saving_enter ( world::world& into, const stock::list < uint8_t >& state, stock::text& why );
 
+	bool saving_leaves ( const world::type_registry& types, int32_t type );
+
+	void saving_fresh ( world::world& into );
+
+	void saving_fresh_cell ( world::world& into, int32_t type, uint8_t* cell );
+
 }

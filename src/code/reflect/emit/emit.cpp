@@ -260,6 +260,9 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 		if ( field.hidden )
 			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].hidden = true;\n" );
 
+		if ( field.unsaved )
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].unsaved = true;\n" );
+
 	}
 
 	out.add ( "\t\tinfo.name = \"" ).add ( one.register_name ).add ( "\";\n" );

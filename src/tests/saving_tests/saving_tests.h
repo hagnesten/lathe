@@ -21,6 +21,10 @@ namespace tests {
 
 	void a_loaded_game_goes_on_as_it_would_have ( check& report );
 
+	int32_t saving_kind ( world::world& game, const char* name, world::type_role role, stock::text& why );
+
+	void saves_leave_out_marked_fields ( check& report );
+
 	void saving_tests ( suite& into );
 
 }

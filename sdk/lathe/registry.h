@@ -33,6 +33,7 @@ namespace lathe {
 		const char* unit = "";
 		const char* tip = "";
 		bool hidden = false;
+		bool unsaved = false;
 
 	};
 

@@ -225,6 +225,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 		made.unit = stock::text ( field.unit ? field.unit : "" );
 		made.tip = stock::text ( field.tip ? field.tip : "" );
 		made.hidden = field.hidden;
+		made.unsaved = field.unsaved;
 		module_choices ( field.choices, made.names );
 		made.color = made.kind == world::field_kind::RECORD && made.record == host->in->types.vector4 && world::field_names_color ( field.name );
 		made.asset = made.kind == world::field_kind::TEXT || made.kind == world::field_kind::ASSET ? world::field_names_asset ( field.name ) : TYPES_ASSET_NONE;
@@ -265,6 +266,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 				kept.fields [ i ].unit = record.fields [ i ].unit;
 				kept.fields [ i ].tip = record.fields [ i ].tip;
 				kept.fields [ i ].hidden = record.fields [ i ].hidden;
+				kept.fields [ i ].unsaved = record.fields [ i ].unsaved;
 
 			}
 
