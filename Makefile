@@ -19,9 +19,18 @@ STATIC_FLAGS = -static
 
 QUICK_FOLDERS = physics stock world jobs sim navigation sound shade/processor \
 	animation/flesh animation/posing animation/clips animation/skins animation/skeletal \
-	gpu/reference net/replication net/sessions net/prediction net/transport \
+	gpu/reference net/replication \
 	gui/nodes gui/layout gui/paint gui/widgets gui/style fonts/file fonts/text \
 	graphics/canvas graphics/sprites graphics/lamps program/reusing program/shadowing
+SLOW_FOLDERS = physics/breaking physics/takes stock/formats stock/ciphers stock/calendar \
+	stock/codecs/base64 stock/codecs/deflate stock/codecs/hex stock/codecs/hmac stock/codecs/lz4 \
+	stock/codecs/match stock/codecs/odds stock/codecs/pressing stock/codecs/rans stock/codecs/varint \
+	stock/codecs/xxhash stock/codecs/zstd sound/analysis sound/control sound/formats sound/outputs \
+	sound/saying sound/songs sound/spectrum sound/speech sound/tracked \
+	$(addprefix animation/skeletal/,anatomy faces machines retargeting sending fits marks mirroring \
+	muscles variants touching grips carrying) \
+	$(addprefix world/,ahead assets binary commands curves lines leftovers older patterns scenes reels \
+	passage keyed tags)
 
 ifeq ($(filter $(CONFIG),debug quick release full),)
 $(error CONFIG is debug, quick, release or full)
@@ -47,7 +56,7 @@ ifneq ($(CONFIG),release)
 FLAGS += -DLATHE_TESTS
 endif
 
-SPEED = $(if $(filter-out src/sound/formats/%,$(filter $(QUICK_FOLDERS:%=src/%/%),$<)),,$(LIGHT))
+SPEED = $(if $(filter-out $(SLOW_FOLDERS:%=src/%/%),$(filter $(QUICK_FOLDERS:%=src/%/%),$<)),,$(LIGHT))
 
 ifeq ($(SYMBOLS),1)
 FLAGS += -g
@@ -5201,7 +5210,7 @@ $(INTERMEDIATE)/%.o: %.cpp $(INTERMEDIATE)/flags.txt
 
 $(INTERMEDIATE)/flags.txt: FORCE
 	@mkdir -p $(dir $@)
-	@echo '$(FLAGS) $(LIGHT) $(QUICK_FOLDERS)' | cmp -s - $@ || echo '$(FLAGS) $(LIGHT) $(QUICK_FOLDERS)' > $@
+	@echo '$(FLAGS) $(LIGHT) $(QUICK_FOLDERS) $(SLOW_FOLDERS)' | cmp -s - $@ || echo '$(FLAGS) $(LIGHT) $(QUICK_FOLDERS) $(SLOW_FOLDERS)' > $@
 
 FORCE:
 

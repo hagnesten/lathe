@@ -16,7 +16,7 @@
     <lathe_group_size Condition="'$(lathe_group_size)'==''">24</lathe_group_size>
     <lathe_quick Condition="'$(lathe_quick)'=='' and ('$(Configuration)'=='Release' or '$(Configuration)'=='Quick')">true</lathe_quick>
     <lathe_tests Condition="'$(lathe_tests)'=='' and '$(Configuration)'=='Release'">false</lathe_tests>
-    <lathe_quick_folders Condition="'$(lathe_quick_folders)'==''">(physics|stock|world|jobs|sim|navigation|sound\\(?!formats)|shade\\processor|animation\\(flesh|posing|clips|skins|skeletal)|gpu\\reference|net\\(replication|sessions|prediction|transport)|gui\\(nodes|layout|paint|widgets|style)|fonts\\(file|text)|graphics\\(canvas|sprites|lamps)|program\\(reusing|shadowing))</lathe_quick_folders>
+    <lathe_quick_folders Condition="'$(lathe_quick_folders)'==''">(physics\\(?!breaking|takes)|stock\\(?!codecs|formats|ciphers|calendar)|stock\\codecs\\(sha|hashing|crc|adler|inflate|huffman|packing)|jobs|sim|navigation|sound\\(mixing|sources|effects|tones|blocks)|shade\\processor|gpu\\reference|net\\replication|animation\\(flesh|posing|clips|skins)|animation\\skeletal\\(?!anatomy|faces|machines|retargeting|sending|fits|marks|mirroring|muscles|variants|touching|grips|carrying)|world\\(?!ahead|assets|binary|commands|curves|lines|leftovers|older|patterns|scenes|reels|passage|keyed|tags)|gui\\(nodes|layout|paint|widgets|style)|fonts\\(file|text)|graphics\\(canvas|sprites|lamps)\\|program\\(reusing|shadowing))</lathe_quick_folders>
     <BeforeFixupCLCompileOptions Condition="'$(EnableUnitySupport)'=='true' and '$(DesignTimeBuild)'!='true'">$(BeforeFixupCLCompileOptions);CreateUnityFiles</BeforeFixupCLCompileOptions>
     <IgnoreWarnCompileDuplicatedFilename Condition="'$(EnableUnitySupport)'=='true'">true</IgnoreWarnCompileDuplicatedFilename>
   </PropertyGroup>
@@ -48,6 +48,7 @@
       <MinFilesInUnityFile>2</MinFilesInUnityFile>
       <MaxFilesInUnityFile>$(lathe_group_size)</MaxFilesInUnityFile>
       <lathe_part />
+      <lathe_quick_part />
       <UnityFilesDirectory>$(IntDir)grouped\</UnityFilesDirectory>
       <FloatingPointModel>Precise</FloatingPointModel>
       <Optimization>MaxSpeed</Optimization>
@@ -138,6 +139,9 @@
 
   <Target Name="lathe_keep_parts" BeforeTargets="CreateUnityFiles" DependsOnTargets="lathe_light_tests" Condition="'$(EnableUnitySupport)'=='true' and '$(lathe_parts)'!='false'">
     <ItemGroup>
+      <ClCompile Condition="'$(lathe_quick)'=='true' and '%(ClCompile.lathe_quick_part)'!=''">
+        <lathe_part>%(ClCompile.lathe_quick_part)</lathe_part>
+      </ClCompile>
       <ClCompile Condition="'%(ClCompile.lathe_part)'!=''">
         <AddCodeBeforeSourceInclude>// %(ClCompile.lathe_part)</AddCodeBeforeSourceInclude>
         <MinFilesInUnityFile>64</MinFilesInUnityFile>
@@ -152,7 +156,7 @@
       <lathe_gathered_output>$(IntDir)grouped\gathered.pch</lathe_gathered_output>
     </PropertyGroup>
     <ItemGroup>
-      <ClCompile Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.RelativeDir)', '^src\\(tests|workshop|play|program|ship|match|net|gui|graphics)\\'))">
+      <ClCompile Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.RelativeDir)', '^src\\(tests|workshop|play|program|ship|match|net|gui|graphics)\\')) or ('$(lathe_quick)'=='true' and '%(ClCompile.Optimization)'!='MaxSpeed')">
         <AdditionalOptions>/clang:-Xclang /clang:-include-pch /clang:-Xclang "/clang:$(lathe_gathered_output)" /clang:-Xclang /clang:-fno-validate-pch %(ClCompile.AdditionalOptions)</AdditionalOptions>
         <MultiToolTaskDependency>$(lathe_gathered_header)</MultiToolTaskDependency>
       </ClCompile>
