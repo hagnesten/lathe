@@ -13,7 +13,7 @@
 
 bool program::preference_values::operator== ( const preference_values& other ) const {
 
-	return theme == other.theme && stats == other.stats && frame_cap == other.frame_cap && check_off == other.check_off && hdr == other.hdr && code_editor == other.code_editor && columns == other.columns && code_paint == other.code_paint && editor_paint == other.editor_paint;
+	return theme == other.theme && stats == other.stats && frame_cap == other.frame_cap && check_off == other.check_off && hdr == other.hdr && code_editor == other.code_editor && tile_size == other.tile_size && columns == other.columns && code_paint == other.code_paint && editor_paint == other.editor_paint;
 
 }
 
@@ -95,6 +95,8 @@ void program::preferring_read ( const stock::text& path, preference_values& out 
 			out.hdr = static_cast < int32_t > ( gpu::color_range_parse ( said.get ( ), range ) ? range : gpu::color_range::STANDARD );
 		else if ( stock::lines_word_is ( read, line, 0, "editor" ) )
 			out.code_editor = workshop::editors_parse ( said.get ( ) );
+		else if ( stock::lines_word_is ( read, line, 0, "tiles" ) && workshop::browsing_tile_find ( said.get ( ) ) >= 0 )
+			out.tile_size = workshop::browsing_tile_find ( said.get ( ) );
 		else if ( stock::lines_word_is ( read, line, 0, "columns" ) )
 			out.columns = said;
 
@@ -128,6 +130,9 @@ bool program::preferring_keep ( const stock::text& path, const preference_values
 	stock::lines_end ( lines );
 	stock::lines_word ( lines, "editor" );
 	stock::lines_text ( lines, workshop::editors_name ( values.code_editor ) );
+	stock::lines_end ( lines );
+	stock::lines_word ( lines, "tiles" );
+	stock::lines_text ( lines, workshop::browsing_tile_name ( values.tile_size ) );
 	stock::lines_end ( lines );
 
 	if ( !values.columns.empty ( ) ) {
@@ -190,6 +195,7 @@ program::preference_values program::preferring_of ( const workshop::shell& made 
 	values.check_off = made.check_off;
 	values.hdr = made.hdr_range;
 	values.code_editor = made.code_editor;
+	values.tile_size = made.content.tile_size;
 	values.columns = workshop::columning_join ( made.hierarchy.columns );
 	values.code_paint = made.code_paint;
 	values.editor_paint = made.editor_paint;

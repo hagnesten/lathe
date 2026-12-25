@@ -17,6 +17,7 @@
 #include "gui/widgets/tree/tree.h"
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/field/field.h"
+#include "gui/widgets/floating/floating.h"
 #include "gui/layout/layout.h"
 #include "gui/paint/paint.h"
 #include "stock/strings/paths/paths.h"
@@ -196,6 +197,33 @@ bool workshop::views_content_drawn ( const listing_entry& one ) {
 
 }
 
+float workshop::views_content_side ( int32_t size ) {
+
+	const float sides [ BROWSING_TILES ] = { 44.0f, 72.0f, 112.0f };
+
+	return sides [ stock::clamp ( size, 0, BROWSING_TILES - 1 ) ];
+
+}
+
+void workshop::views_content_sizes ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	stock::list < stock::text > options;
+	int32_t picked = -1;
+	int32_t at = ui.nodes.count ( );
+
+	for ( int32_t i = 0; i < BROWSING_TILES; i++ )
+		options.push ( stock::text ( browsing_tile_title ( i ) ) );
+
+	if ( gui::choice ( ui, "tile size", browsing_tile_title ( made.content.tile_size ), options, picked ) && picked >= 0 && picked < BROWSING_TILES )
+		shell_act ( made, action_line ( "content_tiles" ).text ( "size", browsing_tile_name ( picked ) ) );
+
+	ui.nodes [ at ].want_width = CONTENT_SIZES_WIDTH;
+	ui.nodes [ at ].want_height = CONTENT_DETAILS - 4.0f;
+	ui.nodes [ at ].tip = stock::text ( "Tile size" );
+
+}
+
 stock::text workshop::views_content_tiles ( shell& made, const stock::text& root, const content_query& query, const stock::text& filter, bool everywhere, int32_t& shown ) {
 
 	gui::context& ui = made.ui;
@@ -204,9 +232,10 @@ stock::text workshop::views_content_tiles ( shell& made, const stock::text& root
 	stock::text opened;
 	bool asked = ui.pointer.right && !ui.was_right && views_filing_over ( made, files );
 	bool on_file = false;
+	float side = views_content_side ( made.content.tile_size );
 
 	shown = 0;
-	gui::grid ( ui, "grid", CONTENT_TILE_WIDTH, CONTENT_TILE_HEIGHT, made.look.space_small );
+	gui::grid ( ui, "grid", stock::max ( CONTENT_TILE_LEAST, side + CONTENT_TILE_AROUND ), side + CONTENT_TILE_BELOW, made.look.space_small );
 
 	for ( int32_t i = 0; i < entries.count ( ) && query.wrong.empty ( ); i++ ) {
 
@@ -220,7 +249,7 @@ stock::text workshop::views_content_tiles ( shell& made, const stock::text& root
 			continue;
 
 		int32_t place = ui.nodes.count ( );
-		int32_t done = gui::tile ( ui, one.path.get ( ), one.name.get ( ), views_content_glyph ( one.kind ), made.content.picked == one.path, i, views_content_drawn ( one ) ? one.path.get ( ) : nullptr );
+		int32_t done = gui::tile ( ui, one.path.get ( ), one.name.get ( ), views_content_glyph ( one.kind ), made.content.picked == one.path, i, views_content_drawn ( one ) ? one.path.get ( ) : nullptr, side );
 
 		if ( everywhere )
 			ui.nodes [ place ].tip = relative;
@@ -469,8 +498,10 @@ stock::text workshop::views_content_folders ( shell& made ) {
 	bool asked = ui.pointer.right && !ui.was_right && views_filing_over ( made, side );
 	stock::text opened;
 
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ ui.nodes [ side ].parent ].id );
+
 	ui.nodes [ side ].grow = 0.0f;
-	ui.nodes [ side ].want_width = CONTENT_TREE_WIDTH;
+	ui.nodes [ side ].want_width = before && before->width < CONTENT_DETAILS_WIDE ? CONTENT_TREE_NARROW : CONTENT_TREE_WIDTH;
 
 	for ( int32_t i = 0; i < made.content.saved.count ( ); i++ ) {
 
@@ -625,8 +656,10 @@ void workshop::views_content_details ( shell& made, bool searching, int32_t foun
 	if ( !picked ) {
 
 		int32_t count = searching ? found : made.content.entries.count ( );
+		int32_t said = gui::label ( ui, stock::text ( stock::writer ( ).number ( count ).add ( searching ? " found" : count == 1 ? " item" : " items" ).get ( ) ).get ( ), gui::tone::TEXT_DIM );
 
-		gui::label ( ui, stock::text ( stock::writer ( ).number ( count ).add ( searching ? " found" : count == 1 ? " item" : " items" ).get ( ) ).get ( ), gui::tone::TEXT_DIM );
+		gui::grow ( ui, said, 1.0f );
+		views_content_sizes ( made );
 		gui::end ( ui );
 
 		return;
@@ -679,8 +712,14 @@ void workshop::views_content_details ( shell& made, bool searching, int32_t foun
 		ui.nodes [ field ].grow = narrow ? 1.0f : 0.0f;
 		ui.nodes [ field ].want_height = CONTENT_DETAILS - 4.0f;
 
+	} else if ( narrow ) {
+
+		gui::grow ( ui, gui::row ( ui, "rest" ), 1.0f );
+		gui::end ( ui );
+
 	}
 
+	views_content_sizes ( made );
 	gui::end ( ui );
 
 }

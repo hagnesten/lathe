@@ -1,10 +1,21 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "graphics/canvas/canvas.h"
 #include "workshop/listing/listing.h"
 #include "workshop/shell/shell.h"
 
+#define CONTENT_STRIPES_SIDE 288
+
 namespace tests {
+
+	struct content_stripes {
+
+		stock::text path;
+		float side = 0.0f;
+		float scale = 1.0f;
+
+	};
 
 	struct content_opening {
 
@@ -34,6 +45,12 @@ namespace tests {
 	void content_double_click_opens_a_sound ( check& report );
 
 	void content_finder_finds_actions_entities_and_files ( check& report );
+
+	void content_tiles_change_their_size ( check& report );
+
+	bool content_stripes_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void content_pictures_are_made_at_their_size ( check& report );
 
 	void content_tests ( suite& into );
 

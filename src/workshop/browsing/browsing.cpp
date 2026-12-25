@@ -1,6 +1,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/hub/hub.h"
 #include "os/files/files/files.h"
+#include "stock/essentials/basics/basics.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -30,6 +31,16 @@ void workshop::browsing_register ( action_registry& registry ) {
 			.journaled = false,
 			.run = browsing_show,
 			.arguments = { { .name = "folder", .tip = "A folder inside the game's folder, named from it (module/rules) or in full", .required = true } }
+		},
+		{
+			.name = "content_tiles",
+			.title = "Tile size",
+			.description = "Sets how large the Content view draws the pictures in its tiles, for every project.",
+			.keywords = "content view thumbnails previews icons small medium large bigger smaller zoom",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = browsing_tiles,
+			.arguments = { { .name = "size", .kind = argument_kind::CHOICE, .tip = "How large the pictures are", .required = true, .choices = "small medium large" } }
 		}
 	};
 
@@ -191,6 +202,51 @@ bool workshop::browsing_show ( action_context& at, const action_values& given, a
 	*at.content = folder;
 	dock_show ( *at.layout, static_cast < int32_t > ( dock_view::CONTENT ) );
 	out.message = stock::writer ( ).add ( "showing " ).add ( folder ).take ( );
+
+	return true;
+
+}
+
+const char* workshop::browsing_tile_name ( int32_t size ) {
+
+	const char* names [ BROWSING_TILES ] = { "small", "medium", "large" };
+
+	return names [ stock::clamp ( size, 0, BROWSING_TILES - 1 ) ];
+
+}
+
+const char* workshop::browsing_tile_title ( int32_t size ) {
+
+	const char* titles [ BROWSING_TILES ] = { "Small", "Medium", "Large" };
+
+	return titles [ stock::clamp ( size, 0, BROWSING_TILES - 1 ) ];
+
+}
+
+int32_t workshop::browsing_tile_find ( const char* name ) {
+
+	for ( int32_t i = 0; name && i < BROWSING_TILES; i++ )
+		if ( stock::equal ( browsing_tile_name ( i ), name ) )
+			return i;
+
+	return -1;
+
+}
+
+bool workshop::browsing_tiles ( action_context& at, const action_values& given, action_result& out ) {
+
+	int32_t size = browsing_tile_find ( given.get ( "size" ) );
+
+	if ( size < 0 ) {
+
+		out.message = stock::text ( "tiles are small, medium or large" );
+
+		return false;
+
+	}
+
+	*at.tile_size = size;
+	out.message = stock::writer ( ).add ( "the Content view shows " ).add ( browsing_tile_name ( size ) ).add ( " tiles" ).take ( );
 
 	return true;
 

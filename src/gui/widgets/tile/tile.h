@@ -11,7 +11,7 @@
 
 namespace gui {
 
-	int32_t tile ( context& ui, const char* key, const char* words, glyph shape, bool selected, int32_t index = 0, const char* shown = nullptr );
+	int32_t tile ( context& ui, const char* key, const char* words, glyph shape, bool selected, int32_t index = 0, const char* shown = nullptr, float side = TILE_ICON );
 
 	stock::text tile_line ( const context& ui, const stock::text& words, float room );
 

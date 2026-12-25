@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "workshop/arranging/arranging.h"
+#include "workshop/browsing/browsing.h"
 #include "workshop/shell/shell.h"
 
 #define PREFERRING_FILE "appearance.lines"
@@ -17,6 +18,7 @@ namespace program {
 		bool check_off = false;
 		int32_t hdr = 0;
 		int32_t code_editor = 0;
+		int32_t tile_size = BROWSING_TILES_USUAL;
 		stock::text columns;
 		workshop::code_look code_paint;
 		gui::theme_paint editor_paint;

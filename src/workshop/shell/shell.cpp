@@ -153,6 +153,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.check_off = &made.check_off;
 	at.player_wanted = &made.player_wanted;
 	at.code_editor = &made.code_editor;
+	at.tile_size = &made.content.tile_size;
 	at.code_paint = &made.code_paint;
 	at.editor_paint = &made.editor_paint;
 	at.settings_page = &made.settings_page;

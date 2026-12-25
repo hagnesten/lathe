@@ -193,6 +193,21 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
 
+	views_settings_row ( made, "tiles row", "Tile size", "How large pictures are in the Content view" );
+	options.clear ( );
+
+	for ( int32_t i = 0; i < BROWSING_TILES; i++ )
+		options.push ( stock::text ( browsing_tile_title ( i ) ) );
+
+	at = ui.nodes.count ( );
+	picked = -1;
+
+	if ( gui::choice ( ui, "tiles", browsing_tile_title ( made.content.tile_size ), options, picked ) && picked >= 0 && picked < BROWSING_TILES )
+		wanted = action_line ( "content_tiles" ).text ( "size", browsing_tile_name ( picked ) ).take ( );
+
+	ui.nodes [ at ].want_width = views_settings_control_width ( made );
+	gui::end ( ui );
+
 	views_settings_row ( made, "rate row", "Frame rate", "How many frames a second the editor draws" );
 	options.clear ( );
 

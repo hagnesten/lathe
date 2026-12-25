@@ -550,7 +550,8 @@ bool gui::paint_rooted ( const node& one, graphics::canvas& paint ) {
 
 void gui::paint_glyph ( const context& ui, const node& one, const float* ink, graphics::canvas& paint ) {
 
-	float size = stock::min ( one.width, one.height );
+	float room = stock::min ( one.width, one.height );
+	float size = one.icon_size > 0.0f ? stock::min ( one.icon_size, room ) : room;
 
 	paint_icon ( ui, one.shape, one.x + stock::round ( ( one.width - size ) * 0.5f ), one.y + stock::round ( ( one.height - size ) * 0.5f ), size, ink, paint );
 

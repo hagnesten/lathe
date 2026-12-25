@@ -1,9 +1,17 @@
 #include "tests/content_tests/content_tests.h"
 #include "tests/assets_tests/assets_tests.h"
 #include "tests/build_tests/build_tests.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/hearing_tests/hearing_tests.h"
 #include "tests/mixing_tests/mixing_tests.h"
 #include "tests/shell_tests/shell_tests.h"
+#include "program/preferring/preferring.h"
+#include "graphics/offscreen/offscreen.h"
+#include "graphics/pictures/pictures.h"
+#include "gui/widgets/tile/tile.h"
+#include "image/png/png.h"
+#include "os/files/files/files.h"
+#include "os/time/clock/clock.h"
 #include "content/kinds/kinds.h"
 #include "workshop/actions/actions.h"
 #include "workshop/browsing/browsing.h"
@@ -249,11 +257,23 @@ bool tests::content_open_tile ( workshop::shell& made, const char* start ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
 	const gui::node* tile = content_tile ( made, start );
+	gui::pointer_state twice;
+
+	for ( int32_t turn = 0; tile && turn < 50 && tile->y + tile->height * 0.5f >= tile->clip_bottom - 1.0f; turn++ ) {
+
+		twice.x = tile->x + tile->width * 0.5f;
+		twice.y = tile->clip_bottom - 4.0f;
+		twice.inside = true;
+		twice.wheel = -1.0f;
+		workshop::shell_frame ( made, 1280.0f, 720.0f, twice );
+		twice.wheel = 0.0f;
+		workshop::shell_frame ( made, 1280.0f, 720.0f, twice );
+		tile = content_tile ( made, start );
+
+	}
 
 	if ( !tile )
 		return false;
-
-	gui::pointer_state twice;
 
 	twice.x = tile->x + tile->width * 0.5f;
 	twice.y = tile->y + tile->height * 0.5f;
@@ -494,6 +514,168 @@ void tests::content_finder_finds_actions_entities_and_files ( check& report ) {
 
 }
 
+void tests::content_tiles_change_their_size ( check& report ) {
+
+	stock::text root;
+	stock::text project_file;
+	stock::text why;
+	workshop::project opened;
+
+	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	const char* names [ BROWSING_TILES ] = { "small", "medium", "large" };
+	const float sides [ BROWSING_TILES ] = { 44.0f, 72.0f, 112.0f };
+
+	shell_bench_start ( bench );
+	bench.at.game = &opened;
+	shell_bench_open ( bench );
+	report.expect ( made.content.tile_size == BROWSING_TILES_USUAL, "tiles are medium until another size is picked" );
+
+	for ( int32_t i = 0; i < BROWSING_TILES; i++ ) {
+
+		stock::text line = stock::writer ( ).add ( "content_tiles size=" ).add ( names [ i ] ).take ( );
+
+		report.expect ( workshop::actions_command ( bench.registry, bench.at, line.get ( ) ).fine && made.content.tile_size == i, line.get ( ) );
+		shell_frame_point ( made, 0.0f, 0.0f, false );
+		shell_frame_point ( made, 0.0f, 0.0f, false );
+
+		const gui::node* tile = content_tile ( made, "module" );
+
+		if ( !report.expect ( tile != nullptr, "the folder has a tile" ) )
+			continue;
+
+		int32_t at = static_cast < int32_t > ( tile - made.ui.nodes.data ( ) );
+		const gui::node& mark = made.ui.nodes [ gui::tile_icon ( made.ui, at ) ];
+
+		report.expect ( mark.width == sides [ i ] && mark.height == sides [ i ] && mark.icon_size == TILE_ICON, "a tile keeps room for a picture of the picked size, its icon stays as it is" );
+		report.expect ( stock::abs ( mark.x + mark.width * 0.5f - tile->x - tile->width * 0.5f ) <= 0.5f && mark.width < tile->width, "in the middle of the tile" );
+
+		stock::writer said;
+		int32_t notes = shell_audit_notes ( made, 1920.0f, 1080.0f, said );
+
+		notes += shell_audit_notes ( made, 1100.0f, 700.0f, said );
+
+		const gui::node* first = content_tile ( made, "art" );
+		const gui::node* second = content_tile ( made, "module" );
+
+		if ( i <= BROWSING_TILES_USUAL )
+			report.expect ( first && second && first->y == second->y && second->x > first->x, "small and medium tiles stand side by side at 1100 by 700 too" );
+
+		report.expect ( notes == 0, notes == 0 ? "nothing in the view is cut off, at 1920 by 1080 or at 1100 by 700" : said.get ( ) );
+
+		stock::text file = stock::path_join ( root, PREFERRING_FILE );
+		program::preference_values read;
+
+		program::preferring_keep ( file, program::preferring_of ( made ) );
+		program::preferring_read ( file, read );
+		report.expect ( read.tile_size == i && read == program::preferring_of ( made ), "the size is kept with the editor's settings" );
+
+	}
+
+	report.expect ( !workshop::actions_command ( bench.registry, bench.at, "content_tiles size=huge" ).fine && made.content.tile_size == BROWSING_TILES - 1, "a size there is not is refused" );
+	os::folder_remove_tree ( root );
+
+}
+
+bool tests::content_stripes_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	const content_stripes& stripes = *static_cast < const content_stripes* > ( given );
+	const float larger [ 6 ] = { stripes.scale, 0.0f, 0.0f, stripes.scale, 0.0f, 0.0f };
+
+	graphics::canvas_transform_push ( paint, larger );
+	graphics::canvas_picture ( paint, stripes.path, 0.0f, 0.0f, stripes.side, stripes.side );
+	graphics::canvas_transform_pop ( paint );
+
+	return true;
+
+}
+
+void tests::content_pictures_are_made_at_their_size ( check& report ) {
+
+	stock::text root;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !report.expect ( os::folder_temp_make ( "lathe-tiles", root ) == os::file_error::NONE, "a folder is made for the picture" ) )
+		return;
+
+	const float clear [ 4 ] = { 1.0f, 0.0f, 0.0f, 1.0f };
+	image::picture drawn;
+	stock::list < uint8_t > bytes;
+	content_stripes stripes;
+
+	drawn.create ( CONTENT_STRIPES_SIDE, CONTENT_STRIPES_SIDE, image::layout::RGBA8 );
+	stripes.path = stock::path_normalize ( stock::path_join ( root, "stripes.png" ) );
+	stripes.side = 72.0f;
+
+	for ( int32_t i = 0; i < CONTENT_STRIPES_SIDE * CONTENT_STRIPES_SIDE; i++ ) {
+
+		uint8_t shade = i % CONTENT_STRIPES_SIDE / 4 % 2 == 0 ? 255 : 0;
+
+		for ( int32_t c = 0; c < 4; c++ )
+			drawn.pixels [ i * 4 + c ] = c == 3 ? 255 : shade;
+
+	}
+
+	image::png_write ( drawn, bytes );
+	os::file_replace ( stripes.path, bytes );
+
+	for ( int32_t twice = 1; twice <= 2; twice++ ) {
+
+		int32_t side = 72 * twice;
+		int32_t wrong = 0;
+		stock::list < uint8_t > pixels;
+		stock::text why;
+
+		stripes.scale = static_cast < float > ( twice );
+
+		if ( !report.expect ( graphics::offscreen_draw ( on, side, side, clear, content_stripes_fill, &stripes, pixels, why ), why.get ( ) ) )
+			continue;
+
+		for ( int32_t i = 0; i < side * side; i++ )
+			wrong += stock::abs ( pixels [ i * 4 ] - ( i % side / twice % 2 == 0 ? 255 : 0 ) ) > 2 || stock::abs ( pixels [ i * 4 + 1 ] - pixels [ i * 4 ] ) > 2 ? 1 : 0;
+
+		report.same ( wrong, 0, twice == 1 ? "a picture four times too large is drawn with every stripe one clean pixel wide" : "and on a screen of twice the scale it is made larger, not stretched" );
+
+	}
+
+	graphics::picture_cache cache;
+	int32_t part = 0;
+
+	cache.background = true;
+
+	const int32_t sizes [ 3 ] = { 44, 72, 168 };
+
+	for ( int32_t side : sizes ) {
+
+		stock::text key = graphics::pictures_sized_key ( stripes.path, side );
+		int64_t late = os::clock_now ( ) + 20000000000ll;
+		int32_t at = graphics::pictures_find_shown ( cache, on, stripes.path, side );
+
+		report.expect ( part == 0 ? at < 0 : at >= 0, part == 0 ? "the first is not there at once" : "while a new size is made, the one before it is shown" );
+
+		while ( cache.slots [ *cache.places.find ( key ) ].loading && os::clock_now ( ) < late ) {
+
+			assets_pictures_frame ( cache, on );
+			os::clock_rest ( 1000000 );
+
+		}
+
+		at = graphics::pictures_find_shown ( cache, on, stripes.path, side );
+		report.expect ( at >= 0 && cache.slots [ at ].width == side && cache.slots [ at ].height == side, "each size has a picture of its own" );
+		part++;
+
+	}
+
+	report.same ( graphics::pictures_reload ( cache, on, stripes.path ), 3, "a changed file is made anew in every size" );
+	graphics::pictures_stop ( cache, on );
+	gpu::device_close ( on );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::content_tests ( suite& into ) {
 
 	into.add ( "content_lists_folders_first_with_kinds", content_lists_folders_first_with_kinds );
@@ -504,5 +686,7 @@ void tests::content_tests ( suite& into ) {
 	into.add ( "content_double_click_watches_a_recording", content_double_click_watches_a_recording );
 	into.add ( "content_double_click_opens_a_sound", content_double_click_opens_a_sound );
 	into.add ( "content_finder_finds_actions_entities_and_files", content_finder_finds_actions_entities_and_files );
+	into.add ( "content_tiles_change_their_size", content_tiles_change_their_size );
+	into.add ( "content_pictures_are_made_at_their_size", content_pictures_are_made_at_their_size );
 
 }

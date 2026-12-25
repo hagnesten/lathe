@@ -232,6 +232,7 @@ namespace workshop {
 		stock::text* references_name = nullptr;
 		bool* check_off = nullptr;
 		int32_t* code_editor = nullptr;
+		int32_t* tile_size = nullptr;
 		code_look* code_paint = nullptr;
 		gui::theme_paint* editor_paint = nullptr;
 		int32_t* settings_page = nullptr;

@@ -537,6 +537,7 @@ void program::editing_theme ( workshop::shell& made, const stock::list < stock::
 	made.frame_cap = kept.frame_cap;
 	made.check_off = kept.check_off;
 	made.code_editor = kept.code_editor;
+	made.content.tile_size = kept.tile_size;
 	made.code_paint = kept.code_paint;
 	made.editor_paint = kept.editor_paint;
 	made.hdr_range = kept.hdr;

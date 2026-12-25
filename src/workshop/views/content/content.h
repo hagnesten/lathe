@@ -5,13 +5,16 @@
 #include "workshop/querying/querying.h"
 
 #define CONTENT_CRUMBS_MORE "\xe2\x80\xa6"
-#define CONTENT_TILE_WIDTH 104.0f
-#define CONTENT_TILE_HEIGHT 96.0f
+#define CONTENT_TILE_LEAST 104.0f
+#define CONTENT_TILE_AROUND 24.0f
+#define CONTENT_TILE_BELOW 52.0f
+#define CONTENT_SIZES_WIDTH 92.0f
 #define CONTENT_REFRESH 60
 #define CONTENT_BAR 36.0f
 #define CONTENT_SEARCH_WIDTH 200.0f
 #define CONTENT_SEARCH_NARROW 140.0f
 #define CONTENT_TREE_WIDTH 200.0f
+#define CONTENT_TREE_NARROW 140.0f
 #define CONTENT_DETAILS 26.0f
 #define CONTENT_LABELS_WIDTH 220.0f
 #define CONTENT_DETAILS_WIDE 600.0f
@@ -28,6 +31,10 @@ namespace workshop {
 	void views_content_refresh_marks ( shell& made, const stock::text& root, bool everywhere );
 
 	bool views_content_drawn ( const listing_entry& one );
+
+	float views_content_side ( int32_t size );
+
+	void views_content_sizes ( shell& made );
 
 	stock::text views_content_tiles ( shell& made, const stock::text& root, const content_query& query, const stock::text& filter, bool everywhere, int32_t& shown );
 

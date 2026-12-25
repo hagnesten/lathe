@@ -288,6 +288,7 @@ void workshop::finding_settings ( const char* query, bool project, stock::list <
 	const finding_setting rows [ ] = {
 		{ "Theme", "dark light colors appearance", true },
 		{ "Interface size", "zoom scale ui", true },
+		{ "Tile size", "content view thumbnails previews small medium large", true },
 		{ "Code text size", "font zoom editor", true, true },
 		{ "Code colors", "theme syntax highlight keyword comment", true, true },
 		{ "Frame rate", "fps cap vsync", true },

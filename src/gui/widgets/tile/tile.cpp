@@ -4,9 +4,10 @@
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/layout/layout.h"
 #include "gui/paint/paint.h"
+#include "stock/essentials/basics/basics.h"
 #include "stock/strings/writer/writer.h"
 
-int32_t gui::tile ( context& ui, const char* key, const char* words, glyph shape, bool selected, int32_t index, const char* shown ) {
+int32_t gui::tile ( context& ui, const char* key, const char* words, glyph shape, bool selected, int32_t index, const char* shown, float side ) {
 
 	int32_t at = nodes_add ( ui, node_kind::TILE, key, index );
 	bool started = ui.pointer.down && !ui.was_down;
@@ -37,10 +38,10 @@ int32_t gui::tile ( context& ui, const char* key, const char* words, glyph shape
 	nodes_push ( ui, at );
 	space ( ui, "above", 1.0f );
 
-	if ( shown && shown [ 0 ] )
-		ui.nodes [ picture ( ui, "icon", shown, TILE_ICON, tone::TEXT_DIM ) ].shape = shape;
-	else
-		icon ( ui, "icon", shape, TILE_ICON, tone::TEXT_DIM );
+	int32_t mark = shown && shown [ 0 ] ? picture ( ui, "icon", shown, side, tone::TEXT_DIM ) : icon ( ui, "icon", shape, side, tone::TEXT_DIM );
+
+	ui.nodes [ mark ].shape = shape;
+	ui.nodes [ mark ].icon_size = stock::min ( side, TILE_ICON );
 
 	int32_t name = label ( ui, words, tone::TEXT );
 

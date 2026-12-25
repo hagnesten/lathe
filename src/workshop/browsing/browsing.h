@@ -7,6 +7,8 @@
 
 #define BROWSING_TREE_MOST 512
 #define BROWSING_TREE_DEEPEST 12
+#define BROWSING_TILES 3
+#define BROWSING_TILES_USUAL 1
 
 namespace workshop {
 
@@ -41,5 +43,13 @@ namespace workshop {
 	bool browsing_list ( action_context& at, const action_values& given, action_result& out );
 
 	bool browsing_show ( action_context& at, const action_values& given, action_result& out );
+
+	const char* browsing_tile_name ( int32_t size );
+
+	const char* browsing_tile_title ( int32_t size );
+
+	int32_t browsing_tile_find ( const char* name );
+
+	bool browsing_tiles ( action_context& at, const action_values& given, action_result& out );
 
 }

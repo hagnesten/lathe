@@ -93,13 +93,45 @@ stock::text graphics::pictures_owner_file ( const stock::text& name ) {
 
 }
 
-int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path ) {
+stock::text graphics::pictures_sized_key ( const stock::text& path, int32_t side ) {
 
-	int32_t at = pictures_known ( cache, path );
+	return side == PICTURES_SIDE ? path : stock::writer ( ).add ( path ).letter ( PICTURES_SIDE_MARK ).number ( side ).take ( );
+
+}
+
+stock::text graphics::pictures_sized_file ( const stock::text& key, int32_t& side ) {
+
+	int64_t read = 0;
+
+	side = PICTURES_SIDE;
+
+	for ( int32_t i = key.size ( ) - 1; i > 0; i-- ) {
+
+		if ( key.get ( ) [ i ] != PICTURES_SIDE_MARK )
+			continue;
+
+		for ( int32_t digit = i + 1; digit < key.size ( ) && read <= PICTURES_SIDE_MOST; digit++ )
+			read = read * 10 + key.get ( ) [ digit ] - '0';
+
+		side = static_cast < int32_t > ( stock::clamp ( read, static_cast < int64_t > ( 1 ), static_cast < int64_t > ( PICTURES_SIDE_MOST ) ) );
+
+		return key.part ( 0, i );
+
+	}
+
+	return key;
+
+}
+
+int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path, int32_t side ) {
+
+	int32_t wanted = stock::clamp ( side, 1, PICTURES_SIDE_MOST );
+	stock::text key = pictures_sized_key ( path, wanted );
+	int32_t at = pictures_known ( cache, key );
 
 	if ( at < 0 ) {
 
-		at = pictures_room ( cache, on, path );
+		at = pictures_room ( cache, on, key );
 
 		if ( at < 0 )
 			return -1;
@@ -109,11 +141,37 @@ int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const st
 		if ( cache.background )
 			pictures_want ( cache, made );
 		else
-			made.failed = !pictures_load ( path, PICTURES_SIDE, made.width, made.height, made.pixels, &made.problem, &made.uses ) || !pictures_share ( cache, on, made, made.width, made.height, stock::move ( made.pixels ) );
+			made.failed = !pictures_load ( path, wanted, made.width, made.height, made.pixels, &made.problem, &made.uses ) || !pictures_share ( cache, on, made, made.width, made.height, stock::move ( made.pixels ) );
 
 	}
 
 	return cache.slots [ at ].loading || cache.slots [ at ].failed ? -1 : at;
+
+}
+
+int32_t graphics::pictures_find_shown ( picture_cache& cache, gpu::device on, const stock::text& path, int32_t side ) {
+
+	int32_t at = pictures_find ( cache, on, path, side );
+
+	if ( at >= 0 && !cache.sides.has ( side ) ) {
+
+		if ( cache.sides.count ( ) >= PICTURES_SIDES_KEPT )
+			cache.sides.remove ( 0 );
+
+		cache.sides.push ( side );
+
+	}
+
+	for ( int32_t i = cache.sides.count ( ) - 1; at < 0 && i >= 0; i-- ) {
+
+		int32_t other = pictures_known ( cache, pictures_sized_key ( path, cache.sides [ i ] ) );
+
+		if ( other >= 0 && !cache.slots [ other ].loading && !cache.slots [ other ].failed )
+			at = other;
+
+	}
+
+	return at;
 
 }
 
@@ -291,7 +349,8 @@ int32_t graphics::pictures_reload ( picture_cache& cache, gpu::device on, const 
 	for ( picture_slot& slot : cache.slots ) {
 
 		bool full = slot.path.starts ( PICTURES_FULL_KEY );
-		stock::text key = full ? pictures_file ( slot.path ) : slot.path;
+		int32_t side = PICTURES_FULL_SIDE;
+		stock::text key = full ? pictures_file ( slot.path ) : pictures_sized_file ( slot.path, side );
 		stock::text file;
 		stock::text part;
 
@@ -313,7 +372,7 @@ int32_t graphics::pictures_reload ( picture_cache& cache, gpu::device on, const 
 		int32_t height = 0;
 		stock::list < uint8_t > pixels;
 
-		if ( !pictures_load ( key, full ? PICTURES_FULL_SIDE : PICTURES_SIDE, width, height, pixels, nullptr, &slot.uses ) )
+		if ( !pictures_load ( key, side, width, height, pixels, nullptr, &slot.uses ) )
 			continue;
 
 		if ( full ) {
@@ -537,10 +596,22 @@ bool graphics::pictures_cell ( picture_cache& cache, gpu::device on, picture_slo
 
 bool graphics::pictures_share ( picture_cache& cache, gpu::device on, picture_slot& slot, int32_t width, int32_t height, stock::list < uint8_t >&& pixels ) {
 
-	slot.failed = width > PICTURES_SIDE || height > PICTURES_SIDE || !pictures_cell ( cache, on, slot );
-	slot.waiting = !slot.failed;
+	bool alone = width > PICTURES_SIDE || height > PICTURES_SIDE;
+
+	if ( alone && slot.cell >= 0 ) {
+
+		cache.cells.push ( slot.cell );
+		slot.cell = -1;
+		slot.texture = gpu::texture ( );
+
+	}
+
+	bool fits = alone && slot.texture.value && slot.width == width && slot.height == height;
+
 	slot.width = width;
 	slot.height = height;
+	slot.failed = alone ? !fits && !pictures_texture ( cache, on, slot ) : !pictures_cell ( cache, on, slot );
+	slot.waiting = !slot.failed;
 	slot.pixels = stock::move ( pixels );
 
 	return !slot.failed;
@@ -762,13 +833,14 @@ void graphics::pictures_batch_pick ( stock::list < stock::text >& wanted, stock:
 
 	stock::list < stock::text > left;
 	bool drawn = true;
+	int32_t side = 0;
 
 	for ( const stock::text& one : wanted )
-		drawn = drawn && glimpses_takes ( one );
+		drawn = drawn && glimpses_takes ( pictures_sized_file ( one, side ) );
 
 	for ( int32_t i = wanted.count ( ) - 1; i >= 0; i-- ) {
 
-		bool fits = drawn ? now.count ( ) < PICTURES_DRAWN_BATCH : now.count ( ) < PICTURES_BATCH && !glimpses_takes ( wanted [ i ] );
+		bool fits = drawn ? now.count ( ) < PICTURES_DRAWN_BATCH : now.count ( ) < PICTURES_BATCH && !glimpses_takes ( pictures_sized_file ( wanted [ i ], side ) );
 
 		( fits ? now : left ).push ( wanted [ i ] );
 
@@ -816,7 +888,10 @@ void graphics::pictures_batch_load ( picture_loader& loader, jobs::pool& on ) {
 
 		picture_load& load = loader.batch [ static_cast < int32_t > ( part.index ) ];
 
-		load.fine = pictures_load ( load.path, PICTURES_SIDE, load.width, load.height, load.pixels, &load.why, &load.uses );
+		int32_t side = 0;
+		stock::text file = pictures_sized_file ( load.path, side );
+
+		load.fine = pictures_load ( file, side, load.width, load.height, load.pixels, &load.why, &load.uses );
 
 	} );
 
@@ -926,7 +1001,7 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 	if ( part.empty ( ) && side >= PICTURES_FULL_SIDE && boards_take ( file, width, height, rgba ) )
 		return true;
 
-	if ( side <= PICTURES_SIDE && part.empty ( ) && glimpses_takes ( file ) )
+	if ( side <= PICTURES_SIDE_MOST && part.empty ( ) && glimpses_takes ( file ) )
 		return glimpses_make ( file, side, plain, why, uses ? *uses : named ) && pictures_fit ( plain, side, width, height, rgba );
 
 	bool drawing = part.empty ( ) && side < PICTURES_FULL_SIDE && inking_fits ( file );

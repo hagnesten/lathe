@@ -366,6 +366,7 @@ namespace workshop {
 		stock::table < stock::text, stock::list < content::asset_setting > > notes;
 		file_menu files;
 		int32_t over_at = SHELL_NEVER;
+		int32_t tile_size = BROWSING_TILES_USUAL;
 
 	};
 

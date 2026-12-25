@@ -1066,19 +1066,26 @@ bool graphics::canvas_live_picture ( canvas& paint, const stock::text& key, int3
 
 bool graphics::canvas_picture ( canvas& paint, const stock::text& path, float x, float y, float width, float height ) {
 
-	int32_t at = pictures_find ( paint.pictures, paint.on, path );
+	float dots = canvas_scale ( paint );
 
-	if ( at < 0 || width <= 0.0f || height <= 0.0f )
+	if ( width <= 0.0f || height <= 0.0f || dots <= 0.0f )
+		return false;
+
+	int32_t at = pictures_find_shown ( paint.pictures, paint.on, path, static_cast < int32_t > ( stock::round ( stock::max ( width, height ) * dots ) ) );
+
+	if ( at < 0 )
 		return false;
 
 	const picture_slot& slot = paint.pictures.slots [ at ];
-	float scale = stock::min ( width / static_cast < float > ( slot.width ), height / static_cast < float > ( slot.height ) );
-	float shown_width = stock::round ( static_cast < float > ( slot.width ) * scale );
-	float shown_height = stock::round ( static_cast < float > ( slot.height ) * scale );
+	float scale = stock::min ( width / static_cast < float > ( slot.width ), height / static_cast < float > ( slot.height ) ) * dots;
+	float shown_width = stock::round ( static_cast < float > ( slot.width ) * scale ) / dots;
+	float shown_height = stock::round ( static_cast < float > ( slot.height ) * scale ) / dots;
+	float left = stock::round ( ( x + ( width - shown_width ) * 0.5f ) * dots ) / dots;
+	float top = stock::round ( ( y + ( height - shown_height ) * 0.5f ) * dots ) / dots;
 	float source [ 4 ];
 
 	pictures_spot ( slot, source );
-	canvas_sprite ( paint, slot.texture, source, x + stock::round ( ( width - shown_width ) * 0.5f ), y + stock::round ( ( height - shown_height ) * 0.5f ), shown_width, shown_height, nullptr );
+	canvas_sprite ( paint, slot.texture, source, left, top, shown_width, shown_height, nullptr );
 
 	return true;
 

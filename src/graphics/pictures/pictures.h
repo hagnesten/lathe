@@ -30,6 +30,9 @@
 #define PICTURES_FULL_SIDE 8192
 #define PICTURES_FULL_KEY "full:"
 #define PICTURES_OWNER_MARK '\n'
+#define PICTURES_SIDE_MARK '\r'
+#define PICTURES_SIDE_MOST 512
+#define PICTURES_SIDES_KEPT 4
 
 namespace graphics {
 
@@ -128,6 +131,7 @@ namespace graphics {
 		stock::list < picture_owner > owners;
 		int32_t owner = 0;
 		uint64_t live_version = 0;
+		stock::list < int32_t > sides;
 
 	};
 
@@ -145,7 +149,13 @@ namespace graphics {
 
 	stock::text pictures_owner_file ( const stock::text& name );
 
-	int32_t pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path );
+	stock::text pictures_sized_key ( const stock::text& path, int32_t side );
+
+	stock::text pictures_sized_file ( const stock::text& key, int32_t& side );
+
+	int32_t pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path, int32_t side = PICTURES_SIDE );
+
+	int32_t pictures_find_shown ( picture_cache& cache, gpu::device on, const stock::text& path, int32_t side );
 
 	stock::text pictures_full_key ( const stock::text& path, const stock::text& root );
 
