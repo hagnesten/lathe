@@ -158,6 +158,33 @@ namespace lathe {
 
 		}
 
+		bool water_3d ( vector3 from, float above, hit& out, uint32_t layers = 0xFFFFFFFFu ) const {
+
+			probe what;
+
+			what.kind = PROBE_WATER;
+			what.from = from;
+			what.distance = above;
+			what.layers = layers;
+
+			return find ( what, &out, 1 ) > 0;
+
+		}
+
+		bool water_2d ( vector2 from, float above, hit& out, uint32_t layers = 0xFFFFFFFFu ) const {
+
+			probe what;
+
+			what.kind = PROBE_WATER;
+			what.flat = true;
+			what.from = { from.x, from.y, 0.0f };
+			what.distance = above;
+			what.layers = layers;
+
+			return find ( what, &out, 1 ) > 0;
+
+		}
+
 		int32_t through_3d ( vector3 from, vector3 direction, float distance, passage* passages, int32_t most, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ), entity seer = entity ( ), float moment = 0.0f ) const {
 
 			probe what;

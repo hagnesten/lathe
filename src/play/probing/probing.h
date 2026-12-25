@@ -9,6 +9,7 @@
 #include "sdk/lathe/lathe.h"
 
 #define PROBING_GRAIN 64
+#define PROBING_DIP 0.001f
 
 namespace play {
 
@@ -29,6 +30,7 @@ namespace play {
 		const stock::list < probing_room >& rooms;
 		int32_t skip = SPACE_NONE;
 		const stock::list < physics::moved_body >* moved = nullptr;
+		const shared_space* shared = nullptr;
 
 	};
 
@@ -55,6 +57,10 @@ namespace play {
 	lathe::vector3 probing_point ( stock::vector3 point, stock::vector3 block );
 
 	int32_t probing_in ( const world::world& in, const probing_sight& sight, const lathe::probe& what, int32_t frame, lathe::hit* hits, lathe::passage* passages, int32_t most );
+
+	int32_t probing_water ( const world::world& in, const probing_sight& sight, const lathe::probe& what, int32_t frame, lathe::hit& out );
+
+	bool probing_closer ( const lathe::probe& what, const lathe::hit& one, const lathe::hit& than );
 
 	int32_t probing_touching ( const world::world& in, const physics::space& space, const stock::list < world::entity >& owners, const lathe::probe& what, const physics::shape& form, const physics::hull* solid, const physics::query_filter& filter, lathe::hit* hits, int32_t most );
 

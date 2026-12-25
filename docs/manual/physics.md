@@ -805,7 +805,7 @@ void game::jump ( lathe::query < const lathe::position_2d&, lathe::rigid_body_2d
 }
 ```
 
-`cast_2d ( from, direction, distance, out, layers, ignore )` and `cast_3d` take the start, a direction of any length, how far to look, a hit to fill, the layers the ray meets (all by default) and an entity to pass through, such as the one casting. They return whether anything was met; the hit holds the entity (`what`, a tile map's own entity for its tiles), the `point`, the surface's `normal`, the `distance` along the ray and the `surface` kind. Sensors are passed over. A ray sees the world as it is when it is cast, including what the system casting it has just written, and gives the same answer in a replay or after a rewind. All rays of a tick share one search tree, so casting thousands is cheap; it is cheapest in a system that does not write transforms, bodies or colliders between its rays. A system taking `lathe::rays` reads transforms, bodies, colliders and tile maps, which the schedule orders it by.
+`cast_2d ( from, direction, distance, out, layers, ignore )` and `cast_3d` take the start, a direction of any length, how far to look, a hit to fill, the layers the ray meets (all by default) and an entity to pass through, such as the one casting. They return whether anything was met; the hit holds the entity (`what`, a tile map's own entity for its tiles), the `point`, the surface's `normal`, the `distance` along the ray and the `surface` kind. Sensors are passed over. A ray sees the world as it is when it is cast, including what the system casting it has just written, and gives the same answer in a replay or after a rewind. All rays of a tick share one search tree, so casting thousands is cheap; it is cheapest in a system that does not write transforms, bodies or colliders between its rays. A system taking `lathe::rays` reads transforms, bodies, colliders, force zones and tile maps, which the schedule orders it by.
 
 ## Sweeps, overlaps and nearest points
 
@@ -816,6 +816,16 @@ void game::jump ( lathe::query < const lathe::position_2d&, lathe::rigid_body_2d
 | `sweep_3d ( shape, from, turn, direction, distance, out, layers, ignore )` | The first thing a shape touches as it moves, with how far it got in `distance`. A shape that starts out touching something stops at 0 |
 | `touching_3d ( shape, from, turn, hits, most, layers, ignore )` | How many entities the shape overlaps. The first `most` are written to `hits`, each entity once, with `what` and `surface` only |
 | `nearest_3d ( from, distance, out, layers, ignore )` | The nearest point on any collider within `distance`. From inside a collider the distance is 0 |
+| `water_3d ( from, above, out, layers )` | The surface of the [water](#force-zones) a point is in, or that lies at most `above` meters under it. `point` is on the surface, `normal` its way up, `what` the zone, and `distance` how deep the point is: below 0 when it is above the water |
+
+Where two waters overlap, `water_3d` tells the higher surface. It takes no `seer` and always answers for the present. The flow of the water is the `flow` of the zone it names. A boat that sprays when its bow dips:
+
+```
+lathe::hit water;
+
+if ( sight.water_3d ( bow, 0.0f, water ) && water.distance > 0.2f )
+	spray ( water.point );
+```
 
 The `shape` is a collider like the component: its `shape`, `size`, `radius`, `height` and `center` count, not scaled by any entity.
 

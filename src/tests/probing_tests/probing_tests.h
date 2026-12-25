@@ -34,6 +34,10 @@ namespace tests {
 		int32_t crossed = 0;
 		int32_t crossed_flat = 0;
 		int32_t crossed_seen = 0;
+		lathe::hit water;
+		lathe::hit water_flat;
+		bool wet = false;
+		bool wet_flat = false;
 
 	};
 
@@ -60,6 +64,10 @@ namespace tests {
 	void probing_flat_probes_ask_the_2d_world ( check& report );
 
 	void probing_batches_match_probes_asked_alone ( check& report );
+
+	world::entity probing_pool ( world::world& game, world::entity one );
+
+	void probing_water_tells_surface_and_depth ( check& report );
 
 	void probing_ask ( lathe::context& at );
 

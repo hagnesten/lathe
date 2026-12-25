@@ -3,6 +3,8 @@
 #include "play/enclosing/enclosing.h"
 #include "play/attaching/attaching.h"
 #include "play/flattening/flatten/flatten.h"
+#include "play/moving/moving.h"
+#include "play/zoning/zoning.h"
 #include "jobs/gang/gang.h"
 #include "world/cells/cells.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -22,6 +24,9 @@ int32_t play::probing_seen ( world::world& in, const lathe::probe& what, lathe::
 	world::entity ignore = probing_ignored ( what );
 	stock::list < probing_room > rooms;
 	stock::list < physics::moved_body > bodies;
+
+	if ( what.kind == lathe::PROBE_WATER )
+		moved = nullptr;
 
 	if ( moved && what.flat && flatten_find ( in ).valid ( ) ) {
 
@@ -44,7 +49,7 @@ int32_t play::probing_seen ( world::world& in, const lathe::probe& what, lathe::
 	if ( moved )
 		probing_moved ( in, shared.of, *moved, bodies );
 
-	return probing_everywhere ( in, { shared.of.space, shared.of.owners, rooms, probing_skipped ( shared.of, ignore ), &bodies }, what, hits, passages, most );
+	return probing_everywhere ( in, { shared.of.space, shared.of.owners, rooms, probing_skipped ( shared.of, ignore ), &bodies, &shared.of }, what, hits, passages, most );
 
 }
 
@@ -155,7 +160,7 @@ void play::probing_many ( world::world& in, const lathe::probe* list, int32_t co
 				if ( list [ i ].flat != flat )
 					continue;
 
-				probing_everywhere ( in, { shared.of.space, shared.of.owners, rooms, probing_skipped ( shared.of, probing_ignored ( list [ i ] ) ) }, list [ i ], &hits [ i ], nullptr, 1 );
+				probing_everywhere ( in, { shared.of.space, shared.of.owners, rooms, probing_skipped ( shared.of, probing_ignored ( list [ i ] ) ), nullptr, &shared.of }, list [ i ], &hits [ i ], nullptr, 1 );
 
 			}
 
@@ -258,7 +263,7 @@ int32_t play::probing_everywhere ( const world::world& in, const probing_sight& 
 		for ( int32_t i = 0; many && i < passed && count + i < most; i++ )
 			hits [ count + i ] = met [ i ];
 
-		if ( !many && passed > 0 && ( count == 0 || met [ 0 ].distance < hits->distance ) )
+		if ( !many && passed > 0 && ( count == 0 || probing_closer ( what, met [ 0 ], *hits ) ) )
 			*hits = probing_told ( room, met [ 0 ] );
 
 		count = many ? count + passed : stock::max ( count, passed );
@@ -357,6 +362,9 @@ int32_t play::probing_in ( const world::world& in, const probing_sight& sight, c
 	if ( !hits || most < 1 )
 		return 0;
 
+	if ( what.kind == lathe::PROBE_WATER )
+		return probing_water ( in, sight, what, frame, *hits );
+
 	bool met = false;
 
 	if ( what.kind == lathe::PROBE_RAY ) {
@@ -403,6 +411,72 @@ int32_t play::probing_in ( const world::world& in, const probing_sight& sight, c
 	hits->surface = probing_surface ( in, one, what.flat );
 
 	return 1;
+
+}
+
+int32_t play::probing_water ( const world::world& in, const probing_sight& sight, const lathe::probe& what, int32_t frame, lathe::hit& out ) {
+
+	stock::list < world::entity > zones;
+	stock::list < int32_t > found;
+	physics::query_filter filter;
+	physics::shape drop;
+	int32_t count = 0;
+
+	if ( !sight.shared )
+		return 0;
+
+	physics::pose at = probing_start ( what, filter.block );
+
+	at.rotation = stock::quaternion ( );
+	drop.kind = physics::shape_kind::SPHERE;
+	drop.radius = PROBING_DIP;
+	filter.layers = what.layers;
+	filter.sensors = true;
+	filter.frame = frame;
+	moving_gather ( in, what.flat ? in.types.force_zone_2d : in.types.force_zone_3d, zones );
+
+	for ( world::entity one : zones ) {
+
+		physics::zone made;
+		physics::pose dipped = at;
+
+		if ( !zoning_read ( in, *sight.shared, one, made ) || made.kind != physics::zone_kind::WATER || made.frame != frame )
+			continue;
+
+		physics::water_line line = physics::zones_surface ( sight.space, made );
+		float depth = line.height - stock::dot ( line.up, at.position + ( filter.block - made.block ) );
+
+		if ( depth < -stock::max ( what.distance, 0.0f ) || ( count > 0 && depth <= out.distance ) )
+			continue;
+
+		dipped.position = dipped.position + line.up * stock::min ( depth - 2.0f * PROBING_DIP, 0.0f );
+
+		if ( made.body != SPACE_NONE ) {
+
+			physics::queries_overlap ( sight.space, drop, nullptr, dipped, filter, found );
+
+			if ( !found.has ( made.body ) )
+				continue;
+
+		}
+
+		out = lathe::hit ( );
+		stock::bytes_copy ( &out.what, &one, 8 );
+		out.point = probing_point ( at.position + line.up * depth, filter.block );
+		out.normal = { line.up.x, line.up.y, line.up.z };
+		out.distance = depth;
+		out.surface = probing_surface ( in, one, what.flat );
+		count = 1;
+
+	}
+
+	return count;
+
+}
+
+bool play::probing_closer ( const lathe::probe& what, const lathe::hit& one, const lathe::hit& than ) {
+
+	return what.kind == lathe::PROBE_WATER ? one.distance > than.distance : one.distance < than.distance;
 
 }
 

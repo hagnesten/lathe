@@ -1,4 +1,6 @@
 #include "tests/probing_tests/probing_tests.h"
+#include "tests/enclosing_tests/enclosing_tests.h"
+#include "world/cells/cells.h"
 #include "play/probing/probing.h"
 #include "play/tiling/tiling.h"
 #include "code/loader/host/host.h"
@@ -237,6 +239,7 @@ void tests::probing_batches_match_probes_asked_alone ( check& report ) {
 
 	probing_bench_start ( bench );
 	bodies_flat ( game, 3.0, 0.0, lathe::COLLIDER_2D_BOX, false );
+	bodies_size ( game, probing_pool ( game, bodies_solid ( game, 4.0, 0.0, 0.0, TYPES_COLLIDER_BOX, false ) ), 4.0f, 3.0f, 2.0f );
 	alone.resize ( PROBING_PROBES );
 	batch.resize ( PROBING_PROBES );
 	workers.start ( 4 );
@@ -245,7 +248,7 @@ void tests::probing_batches_match_probes_asked_alone ( check& report ) {
 
 		lathe::probe& one = list.emplace ( );
 
-		one.kind = static_cast < uint32_t > ( i % 4 );
+		one.kind = i % 5 == 4 ? lathe::PROBE_WATER : static_cast < uint32_t > ( i % 5 );
 		one.flat = i % 3 == 0;
 		one.from = { static_cast < float > ( i % 10 ), static_cast < float > ( i % 7 ) * 0.2f, 0.0f };
 		one.direction = { 1.0f, static_cast < float > ( i % 5 ) * 0.1f - 0.2f, 0.0f };
@@ -264,8 +267,77 @@ void tests::probing_batches_match_probes_asked_alone ( check& report ) {
 	}
 
 	workers.stop ( );
-	report.expect ( met > PROBING_PROBES / 4 && met < PROBING_PROBES, "some of the thousand probes, of four kinds in 2D and 3D, meet a body and some meet nothing" );
+	report.expect ( met > PROBING_PROBES / 4 && met < PROBING_PROBES, "some of the thousand probes, of five kinds in 2D and 3D, meet a body and some meet nothing" );
 	report.same ( different, 0, "in one batch each answer has the same bits as the probe asked alone, on one thread or five" );
+
+}
+
+world::entity tests::probing_pool ( world::world& game, world::entity one ) {
+
+	lathe::force_zone_3d water;
+
+	water.kind = lathe::ZONE_WATER;
+	world::cells_edit < lathe::collider_3d > ( game, one, game.types.collider_3d )->sensor = true;
+	stock::bytes_copy ( world::world_add ( game, one, game.types.force_zone_3d ), &water, sizeof ( water ) );
+
+	return one;
+
+}
+
+void tests::probing_water_tells_surface_and_depth ( check& report ) {
+
+	bodies_bench bench;
+	world::world& game = bench.game;
+	lathe::enclosure hull;
+	lathe::force_zone_2d brook;
+	lathe::force_zone_3d wind;
+	lathe::probe what;
+	lathe::hit met;
+
+	bodies_bench_start ( bench );
+
+	world::entity sea = probing_pool ( game, bodies_solid ( game, 0.0, -5.0, 0.0, TYPES_COLLIDER_BOX, false ) );
+	world::entity tub = probing_pool ( game, bodies_solid ( game, 4.0, 0.0, 0.0, TYPES_COLLIDER_BOX, false ) );
+	world::entity lake = probing_pool ( game, bodies_solid ( game, 5000.0, 60.0, 0.0, TYPES_COLLIDER_BOX, false ) );
+	world::entity ship = enclosing_make ( bench, hull, 0.0, 100.0, 0.0 );
+	world::entity bath = probing_pool ( game, enclosing_solid ( bench, ship, 0.0, 0.0, 0.0, TYPES_COLLIDER_BOX, false ) );
+	world::entity pond = bodies_flat ( game, 0.0, 0.0, lathe::COLLIDER_2D_BOX, false );
+	world::entity draft = bodies_solid ( game, -10.0, 1.0, 0.0, TYPES_COLLIDER_BOX, false );
+
+	bodies_size ( game, sea, 40.0f, 10.0f, 40.0f );
+	bodies_size ( game, tub, 2.0f, 2.0f, 2.0f );
+	bodies_size ( game, lake, 10.0f, 4.0f, 10.0f );
+	bodies_size ( game, bath, 4.0f, 2.0f, 4.0f );
+	enclosing_put ( bench, ship, { 0.0, 100.0, 0.0 }, stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, stock::pi_float / 6.0f ) );
+	brook.kind = lathe::ZONE_WATER;
+	world::cells_edit < lathe::collider_2d > ( game, pond, game.types.collider_2d )->sensor = true;
+	stock::bytes_copy ( world::world_add ( game, pond, game.types.force_zone_2d ), &brook, sizeof ( brook ) );
+	world::cells_edit < lathe::collider_3d > ( game, draft, game.types.collider_3d )->sensor = true;
+	stock::bytes_copy ( world::world_add ( game, draft, game.types.force_zone_3d ), &wind, sizeof ( wind ) );
+
+	auto ask = [ & ] ( float x, float y, float above ) {
+
+		what.kind = lathe::PROBE_WATER;
+		what.from = { x, y, 0.0f };
+		what.distance = above;
+		met = lathe::hit ( );
+
+		return play::probing_run ( game, what, &met, nullptr, 1 ) > 0;
+
+	};
+
+	report.expect ( ask ( -6.0f, -3.0f, 0.0f ) && probing_is ( met.what, sea ) && probing_near ( met.distance, 3.0f ) && probing_near ( met.point.y, 0.0f ) && probing_near ( met.point.x, -6.0f ), "three meters down in the sea its surface is three meters up" );
+	report.expect ( probing_near ( met.normal.y, 1.0f ), "and level" );
+	report.expect ( !ask ( -6.0f, 0.5f, 0.0f ) && !ask ( -6.0f, 0.5f, 0.4f ), "half a meter over it is no water, nor within 0.4 m" );
+	report.expect ( ask ( -6.0f, 0.5f, 0.6f ) && probing_near ( met.distance, -0.5f ) && probing_near ( met.point.y, 0.0f ), "but within 0.6 m, half a meter down" );
+	report.expect ( !ask ( -30.0f, -3.0f, 0.0f ) && !ask ( -6.0f, -11.0f, 0.0f ), "beside the sea and under its floor there is none" );
+	report.expect ( !ask ( -10.0f, 1.0f, 0.5f ), "and wind is not water" );
+	report.expect ( ask ( 4.0f, -0.5f, 0.0f ) && probing_is ( met.what, tub ) && probing_near ( met.distance, 1.5f ), "where a tub stands in the sea, its higher surface counts" );
+	report.expect ( ask ( 5001.0f, 61.0f, 0.0f ) && probing_is ( met.what, lake ) && probing_near ( met.distance, 1.0f ) && met.point.x == 5001.0f, "a lake five kilometers out is as exact" );
+	report.expect ( ask ( 0.0f, 100.0f, 0.0f ) && probing_is ( met.what, bath ) && probing_near ( met.distance, 1.0f ), "in a ship that leans, a bath is as deep as aboard" );
+	report.expect ( probing_near ( met.normal.x, -0.5f ) && probing_near ( met.point.x, -0.5f ) && stock::abs ( met.point.y - 100.866f ) < 0.001f, "and its surface leans with the ship" );
+	what.flat = true;
+	report.expect ( ask ( 0.25f, 0.0f, 0.0f ) && probing_is ( met.what, pond ) && probing_near ( met.distance, 0.5f ) && met.point.z == 0.0f, "in 2D it asks the 2D water" );
 
 }
 
@@ -296,6 +368,8 @@ void tests::probing_ask ( lathe::context& at ) {
 	list [ 1 ] = list [ 0 ];
 	list [ 1 ].seer = seer;
 	sight.many ( list, 2, said.batch );
+	said.wet = sight.water_3d ( { 1.0f, 20.0f, 0.0f }, 0.0f, said.water );
+	said.wet_flat = sight.water_2d ( { 1.0f, 20.0f }, 0.0f, said.water_flat );
 
 }
 
@@ -339,6 +413,7 @@ void tests::probing_game_code_asks_every_kind ( check& report ) {
 
 	probing_bench_start ( bench );
 	bodies_flat ( game, 3.0, 0.0, lathe::COLLIDER_2D_BOX, false );
+	probing_pool ( game, bodies_solid ( game, 1.0, 20.0, 0.0, TYPES_COLLIDER_BOX, false ) );
 	probing_answered = probing_answers ( );
 	probing_answered.seer = world::world_create ( game );
 	code::module_host_start ( host, game, plan );
@@ -360,6 +435,7 @@ void tests::probing_game_code_asks_every_kind ( check& report ) {
 	report.expect ( said.crossed == 3 && probing_near ( said.across [ 1 ].thickness ( ), 1.41421f ) && said.crossed_flat == 1 && probing_near ( said.across_flat.thickness ( ), 1.0f ), "lines through both worlds give every thickness" );
 	report.expect ( said.crossed_seen == 3 && probing_near ( said.seen [ 0 ].from, 2.75f ) && probing_is ( said.seen [ 0 ].what, bench.wall ), "a line with a seer goes to the rewound world, at the moment asked for" );
 	report.expect ( probing_near ( said.batch [ 0 ].distance, 1.5f ) && probing_near ( said.batch [ 1 ].distance, 2.5f ), "and in a batch only the probe with a seer does" );
+	report.expect ( said.wet && !said.wet_flat && probing_near ( said.water.distance, 0.5f ) && probing_near ( said.water.point.y, 20.5f ), "the middle of a pool is half its height deep, and the 2D world has no water there" );
 	lathe::engine_calls = nullptr;
 	code::module_host_stop ( host );
 
@@ -373,6 +449,7 @@ void tests::probing_tests ( suite& into ) {
 	into.add ( "probing_touching_lists_each_entity_once", probing_touching_lists_each_entity_once );
 	into.add ( "probing_nearest_measures_to_the_surface", probing_nearest_measures_to_the_surface );
 	into.add ( "probing_flat_probes_ask_the_2d_world", probing_flat_probes_ask_the_2d_world );
+	into.add ( "probing_water_tells_surface_and_depth", probing_water_tells_surface_and_depth );
 	into.add ( "probing_batches_match_probes_asked_alone", probing_batches_match_probes_asked_alone );
 	into.add ( "probing_game_code_asks_every_kind", probing_game_code_asks_every_kind );
 
