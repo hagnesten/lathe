@@ -886,9 +886,21 @@ bool play::hearing_once ( hearing_state& state, const stock::text& path, const s
 		state.latest = hearing_voice_of ( state, each.path, part, true, known );
 		state.played += state.latest.valid ( ) ? 1 : 0;
 
+		if ( state.latest.valid ( ) )
+			hearing_caption ( state, each.path, part.pitch * part.speed );
+
 	}
 
 	return state.played > before;
+
+}
+
+void play::hearing_caption ( hearing_state& state, const stock::text& path, float speed ) {
+
+	if ( captioning_start ( state.captions, hearing_path ( state, path ), speed ) || !state.spoken )
+		return;
+
+	captioning_start ( state.captions, stock::path_join ( state.root, path ), speed );
 
 }
 
@@ -1825,6 +1837,7 @@ void play::hearing_tend ( hearing_state& state, double seconds ) {
 	blocks_reclaim ( state.rack );
 	hearing_conduct ( state );
 	overhearing_follow ( state.ears );
+	captioning_pass ( state.captions, seconds );
 	hearing_drive ( state, seconds );
 
 }
@@ -1945,8 +1958,11 @@ void play::hearing_start_voice ( hearing_state& state, hearing_voice& one, const
 		made.gain = each.gain;
 		made.pitch = each.pitch;
 
-		if ( made.voice.valid ( ) )
-			one.parts.push ( made );
+		if ( !made.voice.valid ( ) )
+			continue;
+
+		one.parts.push ( made );
+		hearing_caption ( state, each.path, part.pitch * part.speed );
 
 	}
 

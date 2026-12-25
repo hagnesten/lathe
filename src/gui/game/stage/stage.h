@@ -133,6 +133,8 @@ namespace gui {
 		stock::list < stage_touchable > touchables;
 		stock::list < stage_grip > grips;
 		graphics::vision_filter vision;
+		lathe::ui_captions captions = lathe::ui_captions::SPEECH;
+		stock::list < stock::text > captioned;
 
 	};
 

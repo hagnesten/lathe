@@ -1,5 +1,6 @@
 #include "gui/game/stage/stage.h"
 #include "gui/game/controls/controls.h"
+#include "gui/game/subtitles/subtitles.h"
 #include "gui/game/touches/touches.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -163,6 +164,7 @@ void gui::stage_end ( stage& on ) {
 		return;
 
 	controls_end ( on );
+	subtitles_add ( on );
 	nodes_end ( on.ui );
 	on.building = false;
 	on.disabled = false;

@@ -595,6 +595,7 @@ SOURCES = \
 	src/gui/game/focus/focus.cpp \
 	src/gui/game/sheet/sheet.cpp \
 	src/gui/game/stage/stage.cpp \
+	src/gui/game/subtitles/subtitles.cpp \
 	src/gui/game/touches/touches.cpp \
 	src/gui/input/input.cpp \
 	src/gui/languages/customs/table/table.cpp \
@@ -1101,6 +1102,7 @@ SOURCES = \
 	src/play/camerawork/pursuing/pursuing.cpp \
 	src/play/camerawork/shaking/shaking.cpp \
 	src/play/camerawork/shots/shots.cpp \
+	src/play/captioning/captioning.cpp \
 	src/play/carve_looks/carve_looks.cpp \
 	src/play/carving/carving.cpp \
 	src/play/casting/casting.cpp \
@@ -1381,6 +1383,7 @@ SOURCES = \
 	src/sound/songs/bank/bank.cpp \
 	src/sound/songs/notes/notes.cpp \
 	src/sound/songs/synth/synth.cpp \
+	src/sound/sources/captions/captions.cpp \
 	src/sound/sources/clip/clip.cpp \
 	src/sound/sources/flac_feed/flac_feed.cpp \
 	src/sound/sources/mp3_feed/mp3_feed.cpp \
@@ -1545,6 +1548,7 @@ SOURCES = \
 	src/tests/calling_tests/calling_tests.cpp \
 	src/tests/camerawork_tests/camerawork_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
+	src/tests/caption_tests/caption_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
 	src/tests/carrying_tests/carrying_tests.cpp \
 	src/tests/carving_tests/carving_tests.cpp \
@@ -3090,6 +3094,7 @@ HEADERS = \
 	src/gui/game/focus/focus.h \
 	src/gui/game/sheet/sheet.h \
 	src/gui/game/stage/stage.h \
+	src/gui/game/subtitles/subtitles.h \
 	src/gui/game/touches/touches.h \
 	src/gui/input/input.h \
 	src/gui/languages/customs/table/table.h \
@@ -3604,6 +3609,7 @@ HEADERS = \
 	src/play/camerawork/pursuing/pursuing.h \
 	src/play/camerawork/shaking/shaking.h \
 	src/play/camerawork/shots/shots.h \
+	src/play/captioning/captioning.h \
 	src/play/carve_looks/carve_looks.h \
 	src/play/carving/carving.h \
 	src/play/casting/casting.h \
@@ -3887,6 +3893,7 @@ HEADERS = \
 	src/sound/songs/bank/bank.h \
 	src/sound/songs/notes/notes.h \
 	src/sound/songs/synth/synth.h \
+	src/sound/sources/captions/captions.h \
 	src/sound/sources/clip/clip.h \
 	src/sound/sources/flac_feed/flac_feed.h \
 	src/sound/sources/mp3_feed/mp3_feed.h \
@@ -4064,6 +4071,7 @@ HEADERS = \
 	src/tests/calling_tests/calling_tests.h \
 	src/tests/camerawork_tests/camerawork_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \
+	src/tests/caption_tests/caption_tests.h \
 	src/tests/capture_tests/capture_tests.h \
 	src/tests/carrying_tests/carrying_tests.h \
 	src/tests/carving_tests/carving_tests.h \

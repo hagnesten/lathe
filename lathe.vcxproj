@@ -1718,6 +1718,9 @@
     <ClCompile Include="src\gui\game\stage\stage.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\gui\game\subtitles\subtitles.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\gui\game\touches\touches.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
     </ClCompile>
@@ -3152,6 +3155,9 @@
     <ClCompile Include="src\play\camerawork\shots\shots.cpp">
       <lathe_part>src/play/airing/airing.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\play\captioning\captioning.cpp">
+      <lathe_part>src/play/airing/airing.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\play\carve_looks\carve_looks.cpp">
       <lathe_part>src/play/airing/airing.cpp</lathe_part>
     </ClCompile>
@@ -3992,6 +3998,9 @@
     <ClCompile Include="src\sound\songs\synth\synth.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\sound\sources\captions\captions.cpp">
+      <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\sound\sources\clip\clip.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
     </ClCompile>
@@ -4482,6 +4491,9 @@
       <lathe_part>src/tests/block_order_tests/block_order_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp">
+      <lathe_part>src/tests/block_order_tests/block_order_tests.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\tests\caption_tests\caption_tests.cpp">
       <lathe_part>src/tests/block_order_tests/block_order_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp">
@@ -7893,6 +7905,7 @@
     <ClInclude Include="src\gui\game\focus\focus.h" />
     <ClInclude Include="src\gui\game\sheet\sheet.h" />
     <ClInclude Include="src\gui\game\stage\stage.h" />
+    <ClInclude Include="src\gui\game\subtitles\subtitles.h" />
     <ClInclude Include="src\gui\game\touches\touches.h" />
     <ClInclude Include="src\gui\input\input.h" />
     <ClInclude Include="src\gui\languages\customs\table\table.h" />
@@ -8393,6 +8406,7 @@
     <ClInclude Include="src\play\camerawork\pursuing\pursuing.h" />
     <ClInclude Include="src\play\camerawork\shaking\shaking.h" />
     <ClInclude Include="src\play\camerawork\shots\shots.h" />
+    <ClInclude Include="src\play\captioning\captioning.h" />
     <ClInclude Include="src\play\carve_looks\carve_looks.h" />
     <ClInclude Include="src\play\carving\carving.h" />
     <ClInclude Include="src\play\casting\casting.h" />
@@ -8676,6 +8690,7 @@
     <ClInclude Include="src\sound\songs\bank\bank.h" />
     <ClInclude Include="src\sound\songs\notes\notes.h" />
     <ClInclude Include="src\sound\songs\synth\synth.h" />
+    <ClInclude Include="src\sound\sources\captions\captions.h" />
     <ClInclude Include="src\sound\sources\clip\clip.h" />
     <ClInclude Include="src\sound\sources\flac_feed\flac_feed.h" />
     <ClInclude Include="src\sound\sources\mp3_feed\mp3_feed.h" />
@@ -8853,6 +8868,7 @@
     <ClInclude Include="src\tests\calling_tests\calling_tests.h" />
     <ClInclude Include="src\tests\camerawork_tests\camerawork_tests.h" />
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
+    <ClInclude Include="src\tests\caption_tests\caption_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
     <ClInclude Include="src\tests\carrying_tests\carrying_tests.h" />
     <ClInclude Include="src\tests\carving_tests\carving_tests.h" />

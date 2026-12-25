@@ -1906,6 +1906,9 @@
     <Filter Include="src\gui\game\stage">
       <UniqueIdentifier>{78D7F584-D5EE-6141-FBD3-301485DA749C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\game\subtitles">
+      <UniqueIdentifier>{18AC237D-14A9-33BD-B8EB-FC870D3D9B75}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\game\touches">
       <UniqueIdentifier>{FA935AE5-6630-3CA4-71D8-57D3859C66FF}</UniqueIdentifier>
     </Filter>
@@ -3616,6 +3619,9 @@
     <Filter Include="src\play\camerawork\shots">
       <UniqueIdentifier>{5A52C501-4BCB-5324-39E6-C153FABADD5B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\captioning">
+      <UniqueIdentifier>{2BC3AC1D-0681-6EB3-2625-CB486878C4C2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\carve_looks">
       <UniqueIdentifier>{B2286389-D34B-71C3-2B5D-A2056D2E5875}</UniqueIdentifier>
     </Filter>
@@ -4537,6 +4543,9 @@
     <Filter Include="src\sound\sources">
       <UniqueIdentifier>{6578AF08-674B-D0FD-274D-7FC8E02637E2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\sources\captions">
+      <UniqueIdentifier>{0D80BAFF-2ADF-47CF-F3FE-76DCF081367D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\sources\clip">
       <UniqueIdentifier>{261A2602-C09C-85DA-500F-23BB21175214}</UniqueIdentifier>
     </Filter>
@@ -5127,6 +5136,9 @@
     </Filter>
     <Filter Include="src\tests\canvas_tests">
       <UniqueIdentifier>{56F4DBF1-383A-65E9-D95B-492D645215C0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\caption_tests">
+      <UniqueIdentifier>{CA6AFE83-CEF5-097E-D907-BB3C1E30F455}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\capture_tests">
       <UniqueIdentifier>{B27C5A1C-243B-0009-964B-980A8BCD1F80}</UniqueIdentifier>
@@ -9702,6 +9714,9 @@
     <ClCompile Include="src\gui\game\stage\stage.cpp">
       <Filter>src\gui\game\stage</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\game\subtitles\subtitles.cpp">
+      <Filter>src\gui\game\subtitles</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\game\touches\touches.cpp">
       <Filter>src\gui\game\touches</Filter>
     </ClCompile>
@@ -11136,6 +11151,9 @@
     <ClCompile Include="src\play\camerawork\shots\shots.cpp">
       <Filter>src\play\camerawork\shots</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\captioning\captioning.cpp">
+      <Filter>src\play\captioning</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\carve_looks\carve_looks.cpp">
       <Filter>src\play\carve_looks</Filter>
     </ClCompile>
@@ -11976,6 +11994,9 @@
     <ClCompile Include="src\sound\songs\synth\synth.cpp">
       <Filter>src\sound\songs\synth</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\sources\captions\captions.cpp">
+      <Filter>src\sound\sources\captions</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\sources\clip\clip.cpp">
       <Filter>src\sound\sources\clip</Filter>
     </ClCompile>
@@ -12467,6 +12488,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp">
       <Filter>src\tests\canvas_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\caption_tests\caption_tests.cpp">
+      <Filter>src\tests\caption_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp">
       <Filter>src\tests\capture_tests</Filter>
@@ -17099,6 +17123,9 @@
     <ClInclude Include="src\gui\game\stage\stage.h">
       <Filter>src\gui\game\stage</Filter>
     </ClInclude>
+    <ClInclude Include="src\gui\game\subtitles\subtitles.h">
+      <Filter>src\gui\game\subtitles</Filter>
+    </ClInclude>
     <ClInclude Include="src\gui\game\touches\touches.h">
       <Filter>src\gui\game\touches</Filter>
     </ClInclude>
@@ -18599,6 +18626,9 @@
     <ClInclude Include="src\play\camerawork\shots\shots.h">
       <Filter>src\play\camerawork\shots</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\captioning\captioning.h">
+      <Filter>src\play\captioning</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\carve_looks\carve_looks.h">
       <Filter>src\play\carve_looks</Filter>
     </ClInclude>
@@ -19448,6 +19478,9 @@
     <ClInclude Include="src\sound\songs\synth\synth.h">
       <Filter>src\sound\songs\synth</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\sources\captions\captions.h">
+      <Filter>src\sound\sources\captions</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\sources\clip\clip.h">
       <Filter>src\sound\sources\clip</Filter>
     </ClInclude>
@@ -19978,6 +20011,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h">
       <Filter>src\tests\canvas_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\caption_tests\caption_tests.h">
+      <Filter>src\tests\caption_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\capture_tests\capture_tests.h">
       <Filter>src\tests\capture_tests</Filter>

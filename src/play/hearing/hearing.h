@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "content/speaking/speaking.h"
+#include "play/captioning/captioning.h"
 #include "play/conductor/conductor.h"
 #include "play/control/control.h"
 #include "play/microphone/microphone.h"
@@ -172,6 +173,7 @@ namespace play {
 		latency_state late;
 		sound_log log;
 		sound_shelf shelf;
+		captioning_state captions;
 		stock::list < hearing_loose > loose;
 		uint64_t loose_made = 0;
 		bool aloud = false;
@@ -290,6 +292,8 @@ namespace play {
 	void hearing_retire ( hearing_state& state );
 
 	bool hearing_once ( hearing_state& state, const stock::text& path, const sound::voice_settings& how );
+
+	void hearing_caption ( hearing_state& state, const stock::text& path, float speed );
 
 	bool hearing_play_at ( hearing_state& state, const lathe::sound_request& one );
 

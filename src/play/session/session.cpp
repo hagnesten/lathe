@@ -903,6 +903,9 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 	if ( host.output.control_read == gripping_read )
 		gripping_shown ( *static_cast < play_state* > ( host.output.desk ) );
 
+	if ( screen.stage && host.output.control_read == gripping_read )
+		captioning_show ( static_cast < play_state* > ( host.output.desk )->hearing.captions, *screen.stage );
+
 	if ( screen.stage ) {
 
 		gui::stage_end ( *screen.stage );

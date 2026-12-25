@@ -78,6 +78,14 @@ namespace lathe {
 
 	};
 
+	enum class ui_captions : int32_t {
+
+		OFF,
+		SPEECH,
+		ALL
+
+	};
+
 	enum class ui_align : int32_t {
 
 		START,

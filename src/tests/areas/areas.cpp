@@ -40,6 +40,7 @@
 #include "tests/calling_tests/calling_tests.h"
 #include "tests/camerawork_tests/camerawork_tests.h"
 #include "tests/canvas_tests/canvas_tests.h"
+#include "tests/caption_tests/caption_tests.h"
 #include "tests/capture_tests/capture_tests.h"
 #include "tests/carrying_tests/carrying_tests.h"
 #include "tests/carving_tests/carving_tests.h"
@@ -658,6 +659,7 @@ void tests::areas_add ( suite& into ) {
 	calling_tests ( into );
 	camerawork_tests ( into );
 	canvas_tests ( into );
+	caption_tests ( into );
 	capture_tests ( into );
 	carrying_tests ( into );
 	carving_tests ( into );
