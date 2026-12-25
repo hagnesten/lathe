@@ -7,6 +7,7 @@
 #include "graphics/shaped/shaped.h"
 #include "models/coarsening/coarsening.h"
 #include "models/loading/loading.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 bool graphics::showing_begin ( mesh_drawer& drawer ) {
@@ -298,11 +299,42 @@ void graphics::showing_pick ( mesh_drawer& drawer, stock::name file, float stren
 
 }
 
-void graphics::showing_changed ( mesh_drawer& drawer ) {
+bool graphics::showing_rests_on ( const mesh_drawer& drawer, const shown_bake& one, const stock::text& full ) {
 
-	for ( shown_bake& one : drawer.baked.files )
-		showing_drop ( drawer, one );
+	if ( stock::path_normalize ( meshes_path ( drawer, stock::text ( one.file.get ( ) ) ) ) == full )
+		return true;
 
-	drawer.baked.files.clear ( );
+	for ( const baked_shape& shape : one.light.shapes )
+		if ( !shape.file.empty ( ) && stock::path_normalize ( meshes_path ( drawer, stock::text ( shape.file.get ( ) ) ) ) == full )
+			return true;
+
+	return false;
+
+}
+
+int32_t graphics::showing_reload ( mesh_drawer& drawer, const stock::text& full ) {
+
+	int32_t done = 0;
+
+	for ( int32_t i = drawer.baked.files.count ( ) - 1; i >= 0; i-- ) {
+
+		if ( !showing_rests_on ( drawer, drawer.baked.files [ i ], full ) )
+			continue;
+
+		showing_drop ( drawer, drawer.baked.files [ i ] );
+		drawer.baked.files.remove ( i );
+		done++;
+
+	}
+
+	if ( done > 0 ) {
+
+		drawer.baked.points = drawer.baked.no_points;
+		drawer.baked.picture = gpu::texture ( );
+		drawer.baked.strength = 0.0f;
+
+	}
+
+	return done;
 
 }

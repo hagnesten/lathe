@@ -2,6 +2,7 @@
 #include "workshop/viewing/viewing.h"
 #include "workshop/menu_marks/menu_marks.h"
 #include "workshop/logbook/logbook.h"
+#include "graphics/baked/keeping/keeping.h"
 #include "play/looking/looking.h"
 #include "animation/reaching/reaching.h"
 #include "workshop/views/adding/adding.h"
@@ -149,6 +150,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.analysis = &made.analysis;
 	at.vault = &made.vault;
 	at.films = &made.films;
+	at.charts = &made.charts;
 	at.project_asked = &made.project_asked;
 	at.project_wanted = &made.hub_choice;
 	at.start_wanted = &made.start_wanted;
@@ -297,6 +299,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_analyzed ( made );
 	shell_vault ( made );
 	shell_films ( made );
+	shell_charts ( made );
 
 	if ( made.doc && !( made.doc->name == made.scene_seen ) ) {
 
@@ -453,6 +456,7 @@ bool workshop::shell_leave_project ( shell& made ) {
 		rehearsing_close ( kept );
 
 	films::making_drop ( made.films );
+	graphics::working_drop ( made.charts.job );
 	singles_drop ( made.single );
 	made.single.path = stock::text ( );
 	static_cast < shell_project& > ( made ) = shell_project ( );
@@ -2487,7 +2491,7 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 		if ( content::ruling_is ( path ) )
 			made.defaults_changed.push ( stock::path_parent ( path ) );
 
-		if ( path.ends ( FLESH_ENDING ) && changed.add ( path ) )
+		if ( ( path.ends ( FLESH_ENDING ) || path.ends ( KEEPING_ENDING ) ) && changed.add ( path ) )
 			reload.push ( path );
 
 		if ( animation::shelf_refresh ( source.get ( ) ) )
@@ -2768,6 +2772,36 @@ void workshop::shell_films ( shell& made ) {
 	made.status_wrong = !made.films.fine;
 
 	if ( made.films.fine )
+		shell_assets ( made );
+
+}
+
+void workshop::shell_charts ( shell& made ) {
+
+	if ( made.charts.job.busy ) {
+
+		made.status = charts_progress ( made.charts );
+		made.status_wrong = false;
+
+	}
+
+	if ( !made.doc || made.doc->open || ( made.at && made.at->playing ) || !graphics::working_take ( made.charts.job ) )
+		return;
+
+	action_result done;
+
+	journal_begin ( *made.doc, "Bake light", "" );
+	done.fine = charts_keep ( *made.doc, made.charts, done );
+
+	if ( done.fine )
+		journal_end ( *made.doc );
+	else
+		journal_cancel ( *made.doc );
+
+	shell_say ( made, done.message.get ( ) );
+	made.status_wrong = !done.fine;
+
+	if ( done.fine )
 		shell_assets ( made );
 
 }

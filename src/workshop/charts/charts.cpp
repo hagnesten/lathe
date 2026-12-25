@@ -1,6 +1,5 @@
 #include "workshop/charts/charts.h"
 #include "graphics/baked/keeping/keeping.h"
-#include "jobs/pool/pool.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "play/charting/charting.h"
@@ -46,6 +45,15 @@ void workshop::charts_register ( action_registry& registry ) {
 			.keywords = "bake lightmap light global bounce indirect static",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = charts_bake
+		},
+		{
+			.name = "light_bake_stop",
+			.title = "Stop baking light",
+			.description = "Stops the light being baked. The scene and its file stay as they were.",
+			.menu = "Entity/Light/Stop baking light",
+			.keywords = "bake lightmap light stop cancel",
+			.journaled = false,
+			.run = charts_stop
 		}
 
 	};
@@ -222,11 +230,17 @@ bool workshop::charts_bake ( action_context& at, const action_values&, action_re
 	world::world& in = *at.doc->in;
 	world::entity kept = charts_find ( *at.doc );
 	stock::list < world::entity > marked;
-	stock::list < uint8_t > bytes;
-	graphics::bake_order order;
-	graphics::baked_light made;
+	charts_run own;
+	charts_run& run = at.charts ? *at.charts : own;
 	lathe::bake_3d bake;
-	jobs::pool on;
+
+	if ( run.job.busy ) {
+
+		out.message = stock::text ( "light is being baked already; light_bake_stop stops it" );
+
+		return false;
+
+	}
 
 	if ( !kept.valid ( ) ) {
 
@@ -247,25 +261,106 @@ bool workshop::charts_bake ( action_context& at, const action_values&, action_re
 	}
 
 	world::cells_read ( in, kept, in.types.bake_3d, bake );
-	charts_order ( in, marked, bake, order );
-	order.root = browsing_root ( *at.game );
 
-	bool fine = on.start ( jobs::pool_default_size ( ) ) && graphics::baking_make ( order, on, made, out.message );
+	if ( !charts_file_fine ( stock::text ( world::cells_text ( in, bake.file ) ) ) ) {
 
-	on.stop ( );
+		out.message = stock::text ( "the file of bake_3d must be inside the game's folder and end in " KEEPING_ENDING );
 
-	if ( !fine )
 		return false;
+
+	}
+
+	graphics::working_clear ( run.job );
+	charts_order ( in, marked, bake, run.job.order );
+	run.job.order.root = browsing_root ( *at.game );
+	run.scene = at.doc->scene;
+	run.name = at.doc->name;
+	graphics::working_begin ( run.job );
+
+	if ( at.charts ) {
+
+		out.message = charts_progress ( run );
+
+		return true;
+
+	}
+
+	while ( !graphics::working_take ( run.job ) )
+		run.job.worker.join ( );
+
+	return charts_keep ( *at.doc, run, out );
+
+}
+
+bool workshop::charts_stop ( action_context& at, const action_values&, action_result& out ) {
+
+	bool busy = at.charts && at.charts->job.busy;
+
+	if ( busy )
+		at.charts->job.order.stopping.store ( 1 );
+
+	out.message = stock::text ( busy ? "stopping the bake" : "no light is being baked" );
+
+	return true;
+
+}
+
+bool workshop::charts_file_fine ( const stock::text& file ) {
+
+	if ( file.empty ( ) )
+		return true;
+
+	stock::text plain = stock::path_normalize ( file );
+
+	return file.ends ( KEEPING_ENDING ) && !stock::path_is_absolute ( file ) && file.find ( ":" ) < 0 && !plain.starts ( ".." );
+
+}
+
+stock::text workshop::charts_progress ( const charts_run& run ) {
+
+	return stock::writer ( ).add ( "Baking light, " ).number ( graphics::working_percent ( run.job ) ).add ( " %" ).take ( );
+
+}
+
+bool workshop::charts_keep ( document& doc, charts_run& run, action_result& out ) {
+
+	world::world& in = *doc.in;
+	const graphics::baked_light& made = run.job.made;
+	stock::list < world::entity > marked;
+	stock::list < uint8_t > bytes;
+	lathe::bake_3d bake;
+
+	if ( !run.job.fine ) {
+
+		out.message = stock::writer ( ).add ( "No light was baked: " ).add ( run.job.why ).take ( );
+
+		return false;
+
+	}
+
+	world::entity kept = charts_find ( doc );
+
+	echoing_points ( in, doc.scene, in.types.baked_3d, marked );
+
+	if ( doc.scene != run.scene || !( doc.name == run.name ) || !kept.valid ( ) || marked.empty ( ) ) {
+
+		out.message = stock::text ( "The baked light was dropped, as its scene is no longer open" );
+
+		return false;
+
+	}
+
+	world::cells_read ( in, kept, in.types.bake_3d, bake );
 
 	stock::text file ( world::cells_text ( in, bake.file ) );
 	bool named = !file.empty ( );
 
 	if ( !named )
-		file = charts_file ( order.root, *at.doc );
+		file = charts_file ( run.job.order.root, doc );
 
-	stock::text whole = stock::path_join ( order.root, file );
+	stock::text whole = stock::path_join ( run.job.order.root, file );
 
-	if ( file.empty ( ) || !os::folder_ready ( stock::path_parent ( whole ) ) || !graphics::keeping_write ( made, bytes ) || os::file_replace ( whole, bytes ) != os::file_error::NONE ) {
+	if ( file.empty ( ) || !charts_file_fine ( file ) || !os::folder_ready ( stock::path_parent ( whole ) ) || !graphics::keeping_write ( made, bytes ) || os::file_replace ( whole, bytes ) != os::file_error::NONE ) {
 
 		out.message = stock::writer ( ).add ( file ).add ( " could not be written" ).take ( );
 
@@ -273,10 +368,10 @@ bool workshop::charts_bake ( action_context& at, const action_values&, action_re
 
 	}
 
-	if ( !named && !journal_set ( *at.doc, world::scene_key ( in, kept ), "bake_3d.file", stock::writer ( ).letter ( '"' ).add ( file ).letter ( '"' ).get ( ) ) )
+	if ( !named && !journal_set ( doc, world::scene_key ( in, kept ), "bake_3d.file", stock::writer ( ).letter ( '"' ).add ( file ).letter ( '"' ).get ( ) ) )
 		return false;
 
-	int32_t held = charts_slots ( *at.doc, marked, made );
+	int32_t held = charts_slots ( doc, marked, made );
 	stock::writer said;
 
 	said.add ( "baked light for " ).number ( held ).add ( held == 1 ? " thing" : " things" ).add ( ", " ).number ( made.width ).add ( " by " ).number ( made.height ).add ( " texels, " ).fixed ( static_cast < double > ( made.fine ), 1 ).add ( " a meter" );

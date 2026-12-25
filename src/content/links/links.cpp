@@ -105,7 +105,7 @@ bool content::links_scan ( asset_links& links, const stock::text& root ) {
 
 content::link_role content::links_own ( const stock::text& ending ) {
 
-	const char* parts [ ] = { "mtl", "bin", "body", "motions", "flesh", "shade", "wires" };
+	const char* parts [ ] = { "mtl", "bin", "body", "motions", "flesh", "shade", "wires", "baked" };
 	const char* data [ ] = { "scene", "lathe", "game", "pattern", "mixer", "turned", "score", "strings", "actions", "steps", "lines", "json", "xml" };
 	const char* code [ ] = { "cpp", "h", "hpp", "c" };
 
@@ -151,13 +151,13 @@ bool content::links_names ( const link_file& one ) {
 	if ( one.role == link_role::ASSET )
 		return one.kind == asset_kind::MODEL || one.kind == asset_kind::MAP || one.kind == asset_kind::TABLE || one.kind == asset_kind::DATA || one.kind == asset_kind::MACHINE || one.kind == asset_kind::MATERIAL || one.kind == asset_kind::CELS || sound::sets_known ( one.path ) || sound::tone_known ( one.path );
 
-	return one.role != link_role::NONE && one.role != link_role::OTHER && !stock::equal_folded ( stock::path_extension ( one.path ).get ( ), "bin" );
+	return one.role != link_role::NONE && one.role != link_role::OTHER && !stock::equal_folded ( stock::path_extension ( one.path ).get ( ), "bin" ) && !stock::equal_folded ( stock::path_extension ( one.path ).get ( ), "baked" );
 
 }
 
 bool content::links_ending ( const stock::text& ending ) {
 
-	const char* more [ ] = { "mtl", "bin", "scene", "pattern", "mixer", "turned", "score", "strings", "shade", "wires", "json", "xml" };
+	const char* more [ ] = { "mtl", "bin", "scene", "pattern", "mixer", "turned", "score", "strings", "shade", "wires", "baked", "json", "xml" };
 
 	if ( kinds_built ( ending ) != asset_kind::NONE || teaching_kind ( ending ) != asset_kind::NONE )
 		return true;

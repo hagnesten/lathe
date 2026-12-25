@@ -1,6 +1,7 @@
 #pragma once
 
 #include "graphics/baked/baking/baking.h"
+#include "graphics/baked/working/working.h"
 #include "stock/containers/list/list.h"
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
@@ -11,6 +12,14 @@
 
 namespace workshop {
 
+	struct charts_run {
+
+		graphics::bake_job job;
+		stock::text name;
+		uint32_t scene = 0;
+
+	};
+
 	void charts_register ( action_registry& registry );
 
 	bool charts_create ( action_context& at, const action_values& given, action_result& out );
@@ -18,6 +27,14 @@ namespace workshop {
 	bool charts_mark ( action_context& at, const action_values& given, action_result& out );
 
 	bool charts_bake ( action_context& at, const action_values& given, action_result& out );
+
+	bool charts_stop ( action_context& at, const action_values& given, action_result& out );
+
+	bool charts_file_fine ( const stock::text& file );
+
+	stock::text charts_progress ( const charts_run& run );
+
+	bool charts_keep ( document& doc, charts_run& run, action_result& out );
 
 	bool charts_item ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& out );
 

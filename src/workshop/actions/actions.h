@@ -64,6 +64,8 @@ namespace workshop {
 
 	struct looking_sheet;
 
+	struct charts_run;
+
 	struct trying_state;
 
 	struct surfacing_sheet;
@@ -226,6 +228,7 @@ namespace workshop {
 		code::analysis_run* analysis = nullptr;
 		content::vault_run* vault = nullptr;
 		films::making_job* films = nullptr;
+		charts_run* charts = nullptr;
 		bool* scene_asked = nullptr;
 		bool* project_asked = nullptr;
 		stock::text* project_wanted = nullptr;

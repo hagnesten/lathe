@@ -176,7 +176,7 @@ bool program::tailing_one ( const stock::text& folder, const stock::text& relati
 	bool read = play::perusing_forget ( played.play.keeping.files, full );
 	bool sheet = stock::equal_folded ( stock::path_extension ( full ).get ( ), "json" );
 
-	if ( content::kinds_of ( full ) == content::asset_kind::NONE && !sheet && !stock::equal_folded ( stock::path_extension ( full ).get ( ), "xml" ) )
+	if ( content::kinds_of ( full ) == content::asset_kind::NONE && !sheet && !stock::equal_folded ( stock::path_extension ( full ).get ( ), "xml" ) && !stock::equal_folded ( stock::path_extension ( full ).get ( ), "baked" ) )
 		return shelved || read;
 
 	animation::shelf_forget ( full.get ( ) );

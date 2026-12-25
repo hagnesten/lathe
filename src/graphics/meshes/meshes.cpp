@@ -1,5 +1,6 @@
 #include "graphics/meshes/meshes.h"
 #include "models/coarsening/coarsening.h"
+#include "graphics/baked/showing/showing.h"
 #include "graphics/shadows/shadows.h"
 #include "graphics/skies/skies.h"
 #include "graphics/reflections/reflections.h"
@@ -1635,7 +1636,7 @@ int32_t graphics::meshes_file_spare ( const mesh_drawer& drawer ) {
 int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path ) {
 
 	stock::text wanted = stock::path_normalize ( path );
-	int32_t done = materials_reload ( drawer, wanted ) + lampshades_reload ( drawer, wanted ) + living_reload ( drawer, wanted );
+	int32_t done = materials_reload ( drawer, wanted ) + lampshades_reload ( drawer, wanted ) + living_reload ( drawer, wanted ) + showing_reload ( drawer, wanted );
 
 	for ( int32_t i = drawer.files.count ( ) - 1; i >= 0; i-- ) {
 

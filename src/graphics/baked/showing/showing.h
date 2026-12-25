@@ -66,6 +66,8 @@ namespace graphics {
 
 	void showing_pick ( mesh_drawer& drawer, stock::name file, float strength );
 
-	void showing_changed ( mesh_drawer& drawer );
+	bool showing_rests_on ( const mesh_drawer& drawer, const shown_bake& one, const stock::text& full );
+
+	int32_t showing_reload ( mesh_drawer& drawer, const stock::text& full );
 
 }

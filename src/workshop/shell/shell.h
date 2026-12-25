@@ -16,6 +16,7 @@
 #include "workshop/tutoring/tutoring.h"
 #include "workshop/turning/turning.h"
 #include "workshop/cels/cels.h"
+#include "workshop/charts/charts.h"
 #include "workshop/lampwork/lampwork.h"
 #include "workshop/previewing/previewing.h"
 #include "workshop/keyframes/keyframes.h"
@@ -728,6 +729,7 @@ namespace workshop {
 		const action_registry* registry = nullptr;
 		action_context* at = nullptr;
 		films::making_job films;
+		charts_run charts;
 		single_sheet single;
 		gui::context ui;
 		gui::theme look;
@@ -1007,6 +1009,8 @@ namespace workshop {
 	void shell_vault ( shell& made );
 
 	void shell_films ( shell& made );
+
+	void shell_charts ( shell& made );
 
 	void shell_brought ( shell& made );
 
