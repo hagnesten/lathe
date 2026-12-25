@@ -265,12 +265,45 @@ struct [[lathe::component]] engine {
 | `tip ( "..." )` | Shown when the pointer rests on the field's name |
 | `object ( weapon )` | On a `lathe::asset`: the field takes one of a struct's [objects](#one-file-for-each-object), and picking lists only those |
 | `translated` | On a `lathe::text`, or a `const char*` of a row: the field holds the key of a text in the [string tables](interface.md), and gathering texts finds it |
+| `typed` | On a field of a resource: it can be read and set by typing its name while the game plays; see [Commands and settings to type](#commands-and-settings-to-type) |
 | `hidden` | Leaves the field out of the Inspector; it is still saved |
 | `saved ( off )` | Leaves the field out of [saved games](#saving-the-game): loading one gives it the value the code starts it with. Scenes, rewinding and recordings still keep it |
 | `was ( old_name )` | Reads scenes from before the field was renamed; see [Types that change](#types-that-change) |
 | `replicated ( off )`, `replicated ( step ( 0.01 ) )` | Keeps a field at home, or rounds it before it is sent |
 
 A range is for editing only: game code, scene files and actions can still set any value. Marks can change while the game runs, and the Inspector shows the new ones after the next swap.
+
+## Commands and settings to type
+
+A field of a resource marked `lathe::typed` is a setting that can be typed while the game plays, and an event marked with it is a command:
+
+```cpp
+struct [[lathe::resource]] weather {
+
+	[[lathe::typed, lathe::range ( 0, 20 ), lathe::tip ( "How hard it blows" )]] float wind = 2.5f;
+	int32_t storms = 0;
+
+};
+
+struct [[lathe::event, lathe::typed ( "Drops crates into the yard" )]] drop_crates {
+
+	int32_t count = 1;
+	float height = 3.0f;
+
+};
+```
+
+| Line | What it does |
+| --- | --- |
+| `weather.wind` | Says what the setting is |
+| `weather.wind 9` | Sets it; a value outside its `range` is refused |
+| `drop_crates` | Sends the event with the values its struct starts with |
+| `drop_crates 5 2.5` | Fills its fields in order |
+| `drop_crates height=2.5` | Fills one by name |
+
+Quotes hold a value with spaces together. A command is an ordinary event, so any system that takes `lathe::events < drop_crates >` hears it on the next tick. A setting changes at once, between two ticks. In the editor, going back in time and forward again types the same lines at the same ticks.
+
+Type them in the [Console view](editor.md) while the game plays, with `play_type line="weather.wind 9"` from a script or an agent, or in a [shipped game's console](ship.md#the-console-in-a-shipped-game). `play_commands` lists them all.
 
 ## Text and lists
 

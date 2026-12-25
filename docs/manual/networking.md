@@ -466,10 +466,10 @@ The Settings view's project page has them under Network, `project_set field=... 
 A dedicated server runs a project's game with no window:
 
 ```
-lathe serve --project game/project/game.lathe [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--identity file] [--level name] [--feed port] [--record file] [--repeat file] [--share] [--list name] [--details text] [--matches kind] [--relay address] [--ticks n] [--scene file]
+lathe serve --project game/project/game.lathe [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--identity file] [--level name] [--feed port] [--record file] [--repeat file] [--share] [--list name] [--details text] [--matches kind] [--relay address] [--say line] [--ticks n] [--scene file]
 ```
 
-It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players, the size of its last snapshot and how much of its time the ticks take; past 100% it cannot keep its tick rate.
+It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. `--say "weather.wind 9"` types a [command or setting](scripting.md#commands-and-settings-to-type) into the game before its first tick, and can be given several times, but not with `--record`. Every ten seconds it prints its tick, its players, the size of its last snapshot and how much of its time the ticks take; past 100% it cannot keep its tick rate.
 
 `--record match.replay` keeps the server's world of every snapshot, its sounds and the game's [marks](#marking-moments-in-a-recording) in a file, which the Content view opens and the Game view plays. The file is written while the match runs, a stretch of 64 worlds at a time, so a recording takes no more memory in the third hour than in the first, and a server that dies leaves everything up to its last whole stretch. A file that is there already is never replaced: the server says so and does not start.
 
