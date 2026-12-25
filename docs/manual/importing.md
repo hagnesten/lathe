@@ -175,6 +175,12 @@ Under File checks in the project's settings each is off, says so, or stops a shi
 
 ![The Output view on Checks: a missing picture, and two mistakes in a table that a check in the game's code found](../media/file-checks.png)
 
+## Common pictures
+
+PNG, JPEG, TGA, BMP, GIF, WebP, Photoshop, OpenEXR, Radiance HDR, DDS and KTX2 files work wherever a picture does, each read by Lathe's own code. EXR and HDR files hold linear light and are shown in the same colors as the others.
+
+![Ten vases in the Game view, each from a file of another kind: PNG, JPEG, TGA, BMP and WebP above, EXR, HDR, GIF, PSD and DDS below, with the files in the Content view](../media/common-pictures.png)
+
 ## JPEG
 
 `.jpg` and `.jpeg` files are read in baseline and progressive form, in gray, YCbCr, RGB and four inks (CMYK and YCCK), with any chroma sampling and with restart markers. Chroma stored at a lower resolution is blended between its samples. A picture turned by the camera's orientation tag loads the way up it was taken.
