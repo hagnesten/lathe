@@ -4351,6 +4351,9 @@
     <Filter Include="src\ship\controls">
       <UniqueIdentifier>{4905EB87-2ACF-06D8-53D7-90D07A685D9B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ship\engine">
+      <UniqueIdentifier>{D0E1191F-0A0D-718A-8C8D-DEBF3748C42B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ship\fetching">
       <UniqueIdentifier>{BEE56CD4-A649-405E-68BA-37E84CECB11B}</UniqueIdentifier>
     </Filter>
@@ -12036,6 +12039,9 @@
     <ClCompile Include="src\ship\controls\controls.cpp">
       <Filter>src\ship\controls</Filter>
     </ClCompile>
+    <ClCompile Include="src\ship\engine\engine.cpp">
+      <Filter>src\ship\engine</Filter>
+    </ClCompile>
     <ClCompile Include="src\ship\fetching\fetching.cpp">
       <Filter>src\ship\fetching</Filter>
     </ClCompile>
@@ -19702,6 +19708,9 @@
     </ClInclude>
     <ClInclude Include="src\ship\controls\controls.h">
       <Filter>src\ship\controls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ship\engine\engine.h">
+      <Filter>src\ship\engine</Filter>
     </ClInclude>
     <ClInclude Include="src\ship\fetching\fetching.h">
       <Filter>src\ship\fetching</Filter>

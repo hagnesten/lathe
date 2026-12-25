@@ -154,10 +154,20 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	if ( option_given ( arguments, "--editor" ) )
 		return editing_run ( arguments );
 
+	if ( option_given ( arguments, "--self-test" ) ) {
+
 #ifdef LATHE_TESTS
-	if ( option_given ( arguments, "--self-test" ) )
 		return tests::run_all ( option_value ( arguments, "--only" ) );
+#else
+		stock::writer refused;
+
+		refused.add ( "this is the Release build, which holds no self-tests; the Debug, Quick and Full builds do\n" );
+		os::console_write ( refused.get ( ), refused.size ( ) );
+
+		return 1;
 #endif
+
+	}
 
 	if ( option_given ( arguments, "--measure" ) )
 		return measure ( option_value ( arguments, "--measure" ) );

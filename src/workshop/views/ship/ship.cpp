@@ -272,6 +272,15 @@ void workshop::views_ship_report ( shell& made ) {
 		views_ship_line ( made, "Hash", hash.get ( ), gui::tone::TEXT, false, 12 );
 		views_ship_line ( made, "To", last.folder.get ( ), gui::tone::TEXT, true, 13 );
 
+		if ( !last.lighter.empty ( ) ) {
+
+			views_ship_row ( made, "lighter engine", 0 );
+			gui::icon ( ui, "warning", gui::glyph::WARNING, SHIP_ICON, gui::tone::WARNING );
+			gui::grow ( ui, gui::paragraph ( ui, last.lighter.get ( ) ), 1.0f );
+			gui::end ( ui );
+
+		}
+
 	} else {
 
 		views_ship_line ( made, "Failed", last.problem.get ( ), gui::tone::ACCENT, false, 10 );

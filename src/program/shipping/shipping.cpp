@@ -2,6 +2,7 @@
 #include "program/commands/commands.h"
 #include "program/capture/capture.h"
 #include "ship/bundle/bundle.h"
+#include "ship/engine/engine.h"
 #include "workshop/project/project.h"
 #include "workshop/browsing/browsing.h"
 #include "code/build/driver/driver.h"
@@ -92,8 +93,11 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 	}
 
 	stock::text root = stock::path_parent ( stock::path_parent ( asked.sdk ) );
+	ship::engine_choice engine = ship::engine_choose ( asked.program, ENGINE_LIGHT );
 	stock::writer objects;
 
+	asked.program = engine.program;
+	asked.lighter = engine.lighter;
 	objects.add ( "build/modules/" ).add ( name ).add ( "-ship" );
 	asked.server = option_given ( arguments, "--server" );
 	asked.name = stock::text ( name );
@@ -123,6 +127,10 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 		out.add ( "the game's code lies beside the program: " ).add ( result.apart ).letter ( '\n' );
 
 	out.add ( "shipped " ).add ( name ).add ( "; it ran " ).number ( BUNDLE_CHECK_TICKS ).add ( " ticks from the bundle, world hash " ).hex ( result.hash, 16 ).letter ( '\n' );
+
+	if ( !asked.lighter.empty ( ) )
+		out.add ( asked.lighter ).letter ( '\n' );
+
 	os::console_write ( out.get ( ), out.size ( ) );
 
 	return 0;

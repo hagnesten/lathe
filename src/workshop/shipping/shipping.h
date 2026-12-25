@@ -26,6 +26,7 @@ namespace workshop {
 		bool fine = false;
 		stock::text folder;
 		stock::text problem;
+		stock::text lighter;
 		code::problems problems;
 		stock::list < stock::text > files;
 		stock::list < int64_t > sizes;

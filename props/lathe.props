@@ -14,8 +14,9 @@
     <UseMultiToolTask>true</UseMultiToolTask>
     <EnforceProcessCountAcrossBuilds>true</EnforceProcessCountAcrossBuilds>
     <lathe_group_size Condition="'$(lathe_group_size)'==''">24</lathe_group_size>
-    <lathe_quick Condition="'$(lathe_quick)'=='' and '$(Configuration)'=='Quick'">true</lathe_quick>
-    <lathe_quick_folders Condition="'$(lathe_quick_folders)'==''">(physics|stock|world|jobs|sim|navigation|sound\\(?!formats)|shade\\processor|animation\\(flesh|posing|clips|skins|skeletal)|gpu\\reference|net\\(replication|sessions|prediction|transport))</lathe_quick_folders>
+    <lathe_quick Condition="'$(lathe_quick)'=='' and ('$(Configuration)'=='Release' or '$(Configuration)'=='Quick')">true</lathe_quick>
+    <lathe_tests Condition="'$(lathe_tests)'=='' and '$(Configuration)'=='Release'">false</lathe_tests>
+    <lathe_quick_folders Condition="'$(lathe_quick_folders)'==''">(physics|stock|world|jobs|sim|navigation|sound\\(?!formats)|shade\\processor|animation\\(flesh|posing|clips|skins|skeletal)|gpu\\reference|net\\(replication|sessions|prediction|transport)|gui\\(nodes|layout|paint|widgets|style)|fonts\\(file|text)|graphics\\(canvas|sprites|lamps)|program\\(reusing|shadowing))</lathe_quick_folders>
     <BeforeFixupCLCompileOptions Condition="'$(EnableUnitySupport)'=='true' and '$(DesignTimeBuild)'!='true'">$(BeforeFixupCLCompileOptions);CreateUnityFiles</BeforeFixupCLCompileOptions>
     <IgnoreWarnCompileDuplicatedFilename Condition="'$(EnableUnitySupport)'=='true'">true</IgnoreWarnCompileDuplicatedFilename>
   </PropertyGroup>
@@ -86,14 +87,21 @@
     </ClCompile>
   </ItemDefinitionGroup>
 
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Full'">
+    <ClCompile>
+      <PreprocessorDefinitions>LATHE_FULL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
   <ItemDefinitionGroup Condition="'$(lathe_quick)'=='true'">
     <ClCompile>
+      <PreprocessorDefinitions>LATHE_LIGHT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <IntrinsicFunctions>false</IntrinsicFunctions>
       <Optimization>Disabled</Optimization>
     </ClCompile>
   </ItemDefinitionGroup>
 
-  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release' or '$(Configuration)'=='Quick'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'!='Debug'">
     <ClCompile>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <StringPooling>true</StringPooling>
@@ -122,6 +130,9 @@
         <Optimization>MaxSpeed</Optimization>
         <IntrinsicFunctions>true</IntrinsicFunctions>
       </ClCompile>
+      <lathe_light Include="@(ClCompile)" Condition="'$(lathe_quick)'=='true' and '%(ClCompile.Optimization)'!='MaxSpeed'" />
+      <ClCompile Remove="@(lathe_light)" />
+      <ClCompile Include="@(lathe_light)" />
     </ItemGroup>
   </Target>
 

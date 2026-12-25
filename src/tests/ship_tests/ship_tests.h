@@ -3,6 +3,8 @@
 #include "tests/suite/suite.h"
 #include "ship/player/player.h"
 
+#define SHIP_TESTS_APART 20000000
+
 namespace tests {
 
 	void ship_manifests_read_back ( check& report );
@@ -18,6 +20,8 @@ namespace tests {
 	void ship_makes_a_server_without_pictures_or_sounds ( check& report );
 
 	void ship_refuses_what_it_cannot_ship ( check& report );
+
+	void ship_takes_the_full_engine_when_it_matches ( check& report );
 
 	void ship_takes_what_the_game_uses ( check& report );
 

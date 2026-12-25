@@ -5,6 +5,10 @@
       <Configuration>Debug</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Full|x64">
+      <Configuration>Full</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Quick|x64">
       <Configuration>Quick</Configuration>
       <Platform>x64</Platform>
@@ -3849,6 +3853,9 @@
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\ship\controls\controls.cpp">
+      <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\ship\engine\engine.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\ship\fetching\fetching.cpp">
@@ -8824,6 +8831,7 @@
     <ClInclude Include="src\shade\types\types.h" />
     <ClInclude Include="src\ship\bundle\bundle.h" />
     <ClInclude Include="src\ship\controls\controls.h" />
+    <ClInclude Include="src\ship\engine\engine.h" />
     <ClInclude Include="src\ship\fetching\fetching.h" />
     <ClInclude Include="src\ship\filling\filling.h" />
     <ClInclude Include="src\ship\history\history.h" />

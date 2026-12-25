@@ -17,14 +17,37 @@ LINK_FLAGS = -nostdlib -e _start -z noexecstack -z max-page-size=4096 --build-id
 DYNAMIC_FLAGS = -pie --dynamic-linker=$(LOADER) -z now -z relro
 STATIC_FLAGS = -static
 
+QUICK_FOLDERS = physics stock world jobs sim navigation sound shade/processor \
+	animation/flesh animation/posing animation/clips animation/skins animation/skeletal \
+	gpu/reference net/replication net/sessions net/prediction net/transport \
+	gui/nodes gui/layout gui/paint gui/widgets gui/style fonts/file fonts/text \
+	graphics/canvas graphics/sprites graphics/lamps program/reusing program/shadowing
+
+ifeq ($(filter $(CONFIG),debug quick release full),)
+$(error CONFIG is debug, quick, release or full)
+endif
+
 ifeq ($(CONFIG),debug)
 FLAGS += -DLATHE_CHECKS
-else ifeq ($(CONFIG),release)
+else
 FLAGS += -ffunction-sections -fdata-sections
 LINK_FLAGS += --gc-sections --icf=all
-else
-$(error CONFIG is debug or release)
 endif
+
+ifeq ($(CONFIG),full)
+FLAGS += -DLATHE_FULL
+endif
+
+ifneq ($(filter $(CONFIG),quick release),)
+FLAGS += -DLATHE_LIGHT
+LIGHT = -O0
+endif
+
+ifneq ($(CONFIG),release)
+FLAGS += -DLATHE_TESTS
+endif
+
+SPEED = $(if $(filter-out src/sound/formats/%,$(filter $(QUICK_FOLDERS:%=src/%/%),$<)),,$(LIGHT))
 
 ifeq ($(SYMBOLS),1)
 FLAGS += -g
@@ -1333,6 +1356,7 @@ SOURCES = \
 	src/shade/types/types.cpp \
 	src/ship/bundle/bundle.cpp \
 	src/ship/controls/controls.cpp \
+	src/ship/engine/engine.cpp \
 	src/ship/fetching/fetching.cpp \
 	src/ship/filling/filling.cpp \
 	src/ship/history/history.cpp \
@@ -3903,6 +3927,7 @@ HEADERS = \
 	src/shade/types/types.h \
 	src/ship/bundle/bundle.h \
 	src/ship/controls/controls.h \
+	src/ship/engine/engine.h \
 	src/ship/fetching/fetching.h \
 	src/ship/filling/filling.h \
 	src/ship/history/history.h \
@@ -5145,7 +5170,8 @@ HEADERS = \
 	src/world/types/types.h \
 	src/world/world/world.h
 
-OBJECTS = $(SOURCES:%.cpp=$(INTERMEDIATE)/%.o)
+BUILT = $(if $(filter release,$(CONFIG)),$(filter-out src/tests/%,$(SOURCES)),$(SOURCES))
+OBJECTS = $(BUILT:%.cpp=$(INTERMEDIATE)/%.o)
 CHECKS = $(HEADERS:%.h=$(INTERMEDIATE)/%.checked)
 
 all: $(PROGRAM)
@@ -5161,11 +5187,11 @@ $(STATIC_PROGRAM): $(OBJECTS)
 
 $(INTERMEDIATE)/%.o: %.cpp $(INTERMEDIATE)/flags.txt
 	@mkdir -p $(dir $@)
-	$(CXX) $(FLAGS) -c $< -o $@
+	$(CXX) $(FLAGS) $(SPEED) -c $< -o $@
 
 $(INTERMEDIATE)/flags.txt: FORCE
 	@mkdir -p $(dir $@)
-	@echo '$(FLAGS)' | cmp -s - $@ || echo '$(FLAGS)' > $@
+	@echo '$(FLAGS) $(LIGHT) $(QUICK_FOLDERS)' | cmp -s - $@ || echo '$(FLAGS) $(LIGHT) $(QUICK_FOLDERS)' > $@
 
 FORCE:
 

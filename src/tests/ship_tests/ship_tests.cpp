@@ -4,6 +4,7 @@
 #include "os/process/subsystem/subsystem.h"
 #include "tests/driver_tests/driver_tests.h"
 #include "ship/bundle/bundle.h"
+#include "ship/engine/engine.h"
 #include "ship/filling/filling.h"
 #include "ship/manifest/manifest.h"
 #include "ship/stamping/stamping.h"
@@ -20,6 +21,7 @@
 #include "os/files/folders/folders.h"
 #include "os/process/spawn/spawn.h"
 #include "os/process/machine/machine.h"
+#include "os/time/clock/clock.h"
 #include "stock/memory/bytes/bytes.h"
 #include "content/packs/mounting/mounting.h"
 #include "stock/strings/paths/paths.h"
@@ -399,6 +401,47 @@ void tests::ship_refuses_what_it_cannot_ship ( check& report ) {
 	asked.module = stock::path_join ( root, "nowhere" );
 	report.expect ( !ship::ship_make ( asked, tools, made ) && made.problem.starts ( "there is no module folder" ), "a missing module folder is named" );
 	report.expect ( !os::file_exists ( asked.out ), "and nothing is written" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::ship_takes_the_full_engine_when_it_matches ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-ship-engine", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	const char* folders [ ] = { "src", "build", "build/release", "build/release/windows", "build/full", "build/full/windows" };
+
+	for ( const char* folder : folders )
+		os::folder_create ( stock::path_join ( root, folder ) );
+
+	stock::text light = stock::path_join ( root, "build/release/windows/lathe.exe" );
+	stock::text full = stock::path_join ( root, "build/full/windows/lathe.exe" );
+
+	build_write ( root, "src/one.cpp", "one" );
+	os::clock_rest ( SHIP_TESTS_APART );
+	build_write ( root, "build/release/windows/lathe.exe", "light" );
+
+	ship::engine_choice alone = ship::engine_choose ( light, true );
+
+	report.expect ( alone.program == light && alone.lighter.find ( "there is no Full build" ) >= 0, "without a Full build the engine at hand ships, and says so" );
+	report.expect ( ship::engine_choose ( light, false ).lighter.empty ( ), "a fully optimized program ships itself" );
+	build_write ( root, "build/full/windows/lathe.exe", "full" );
+
+	ship::engine_choice both = ship::engine_choose ( light, true );
+
+	report.expect ( stock::path_normalize ( both.program ) == stock::path_normalize ( full ) && both.lighter.empty ( ), "a Full build made from the same sources ships" );
+	os::clock_rest ( SHIP_TESTS_APART );
+	build_write ( root, "src/one.cpp", "two" );
+	report.expect ( ship::engine_choose ( light, true ).lighter.empty ( ), "a source changed after both builds changes nothing" );
+	os::clock_rest ( SHIP_TESTS_APART );
+	build_write ( root, "build/release/windows/lathe.exe", "newer" );
+
+	ship::engine_choice older = ship::engine_choose ( light, true );
+
+	report.expect ( older.program == light && older.lighter.find ( "older than its sources" ) >= 0, "a Full build that lacks a change the running program has stays behind" );
 	os::folder_remove_tree ( root );
 
 }
@@ -872,6 +915,7 @@ void tests::ship_tests ( suite& into ) {
 	into.add ( "ship_games_start_on_the_full_screen", ship_games_start_on_the_full_screen );
 	into.add ( "ship_bundles_run_on_their_own", ship_bundles_run_on_their_own );
 	into.add ( "ship_makes_a_server_without_pictures_or_sounds", ship_makes_a_server_without_pictures_or_sounds );
+	into.add ( "ship_takes_the_full_engine_when_it_matches", ship_takes_the_full_engine_when_it_matches );
 	into.add ( "ship_takes_what_the_game_uses", ship_takes_what_the_game_uses );
 	into.add ( "ship_takes_materials_whole", ship_takes_materials_whole );
 	into.add ( "ship_places_patterns_as_it_runs", ship_places_patterns_as_it_runs );

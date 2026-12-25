@@ -3,6 +3,7 @@
 #include "workshop/querying/querying.h"
 #include "world/scenes/scenes.h"
 #include "code/build/driver/driver.h"
+#include "ship/engine/engine.h"
 #include "os/files/folders/folders.h"
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
@@ -73,8 +74,11 @@ bool workshop::shipping_request ( const project& game, const document& doc, cons
 	}
 
 	stock::text root = stock::path_parent ( stock::path_parent ( asked.sdk ) );
+	ship::engine_choice engine = ship::engine_choose ( asked.program, ENGINE_LIGHT );
 	stock::lines_writer scene;
 
+	asked.program = engine.program;
+	asked.lighter = engine.lighter;
 	world::scenes_save ( *doc.in, doc.scene, scene );
 	asked.name = game.name;
 	asked.scene = project_path ( game, game.scene );
@@ -138,8 +142,12 @@ bool workshop::shipping_game ( action_context& at, const action_values& given, a
 	int64_t began = os::clock_now ( );
 	bool fine = ship::ship_make ( asked, tools, made );
 
-	if ( at.shipped )
+	if ( at.shipped ) {
+
 		shipping_note ( *at.shipped, made, asked.out, static_cast < double > ( os::clock_now ( ) - began ) / 1.0e9 );
+		at.shipped->lighter = asked.lighter;
+
+	}
 
 	if ( !fine ) {
 
@@ -162,6 +170,9 @@ bool workshop::shipping_game ( action_context& at, const action_values& given, a
 
 	out.message = stock::text ( stock::writer ( ).add ( "shipped " ).add ( asked.name ).add ( " to " ).add ( querying_relative ( asked.content, asked.out ) ).get ( ) );
 	out.value = made.game;
+
+	if ( !asked.lighter.empty ( ) )
+		out.message = stock::writer ( ).add ( out.message ).add ( ". " ).add ( asked.lighter ).take ( );
 
 	if ( !made.record_problem.empty ( ) )
 		out.message = stock::writer ( ).add ( out.message ).add ( "; its sizes were not kept: " ).add ( made.record_problem ).take ( );

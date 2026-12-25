@@ -42,6 +42,7 @@ namespace ship {
 		stock::text build;
 		stock::text sdk;
 		stock::text program;
+		stock::text lighter;
 		stock::text content;
 		stock::text cache;
 		stock::text since;
