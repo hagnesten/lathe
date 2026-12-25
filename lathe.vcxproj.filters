@@ -4636,6 +4636,9 @@
     <Filter Include="src\stock\characters">
       <UniqueIdentifier>{789429AE-B5E3-1955-EB49-9DD04DE61BB8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\characters\capitals">
+      <UniqueIdentifier>{8B3007FD-5F9D-A503-3F3A-AB2498E59413}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\characters\cases">
       <UniqueIdentifier>{E56AEA31-A0B8-3BA6-33DA-C2EC274EA5F8}</UniqueIdentifier>
     </Filter>
@@ -4665,6 +4668,9 @@
     </Filter>
     <Filter Include="src\stock\characters\kinds">
       <UniqueIdentifier>{0586D7F3-C5A6-7125-57B7-4ADE02C40B09}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\characters\lettering">
+      <UniqueIdentifier>{A86FBFB8-B9D3-8BC3-C613-E7E9B3D91443}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\characters\linking">
       <UniqueIdentifier>{B812C684-54E1-1A2E-B763-F9D62F3D2441}</UniqueIdentifier>
@@ -12024,6 +12030,9 @@
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <Filter>src\stock\calendar\dates</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\capitals\capitals.cpp">
+      <Filter>src\stock\characters\capitals</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\characters\cases\cases.cpp">
       <Filter>src\stock\characters\cases</Filter>
     </ClCompile>
@@ -12050,6 +12059,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\characters\kinds\kinds.cpp">
       <Filter>src\stock\characters\kinds</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\lettering\lettering.cpp">
+      <Filter>src\stock\characters\lettering</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\characters\linking\linking.cpp">
       <Filter>src\stock\characters\linking</Filter>
@@ -19466,6 +19478,9 @@
     <ClInclude Include="src\stock\calendar\dates\dates.h">
       <Filter>src\stock\calendar\dates</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\characters\capitals\capitals.h">
+      <Filter>src\stock\characters\capitals</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\characters\cases\cases.h">
       <Filter>src\stock\characters\cases</Filter>
     </ClInclude>
@@ -19492,6 +19507,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\characters\kinds\kinds.h">
       <Filter>src\stock\characters\kinds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\characters\lettering\lettering.h">
+      <Filter>src\stock\characters\lettering</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\characters\linking\linking.h">
       <Filter>src\stock\characters\linking</Filter>

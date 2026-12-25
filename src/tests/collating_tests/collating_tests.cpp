@@ -1,6 +1,7 @@
 #include "tests/collating_tests/collating_tests.h"
 #include "tests/characters_tests/characters_tests.h"
 #include "stock/characters/collating/ordering/ordering.h"
+#include "stock/characters/lettering/lettering.h"
 #include "stock/strings/writer/writer.h"
 
 void tests::collating_orders_as_the_standard_says ( check& report ) {
@@ -86,6 +87,36 @@ void tests::collating_follows_the_language ( check& report ) {
 
 }
 
+void tests::collating_capitals_follow_the_language ( check& report ) {
+
+	const lettering_case cases [ 14 ] = {
+		{ "de", true, "stra\xC3\x9F" "e", "STRASSE" },
+		{ "en", true, "\xEF\xAC\x81ne title", "FINE TITLE" },
+		{ "en", false, "TITLE", "title" },
+		{ "tr", true, "izmir \xC4\xB1rmak", "\xC4\xB0ZM\xC4\xB0R IRMAK" },
+		{ "tr-TR", false, "\xC4\xB0ZM\xC4\xB0R IRMAK", "izmir \xC4\xB1rmak" },
+		{ "az", true, "iki", "\xC4\xB0K\xC4\xB0" },
+		{ "en", false, "\xC4\xB0", "i\xCC\x87" },
+		{ "en", false, "\xCE\x9F\xCE\x94\xCE\x9F\xCE\xA3 \xCE\xA3\xCE\x91\xCE\xA3", "\xCE\xBF\xCE\xB4\xCE\xBF\xCF\x82 \xCF\x83\xCE\xB1\xCF\x82" },
+		{ "el", true, "\xCE\xBA\xCE\xB1\xCE\xBB\xCE\xB7\xCE\xBC\xCE\xAD\xCF\x81\xCE\xB1", "\xCE\x9A\xCE\x91\xCE\x9B\xCE\x97\xCE\x9C\xCE\x95\xCE\xA1\xCE\x91" },
+		{ "el", true, "\xCE\xBC\xCE\xAC\xCE\xB9\xCE\xBF\xCF\x82", "\xCE\x9C\xCE\x91\xCE\xAA\xCE\x9F\xCE\xA3" },
+		{ "el", true, "\xCE\xAE", "\xCE\x89" },
+		{ "lt", false, "\xC3\x8C J\xCC\x83", "i\xCC\x87\xCC\x80 j\xCC\x87\xCC\x83" },
+		{ "lt", true, "i\xCC\x87\xCC\x80", "I\xCC\x80" },
+		{ "", true, "", "" }
+	};
+
+	for ( int32_t k = 0; k < 14; k++ ) {
+
+		const lettering_case& one = cases [ k ];
+		stock::text made = one.upper ? stock::text_upper_in ( one.words, one.language ) : stock::text_lower_in ( one.words, one.language );
+
+		report.same ( made, one.wanted, one.language );
+
+	}
+
+}
+
 void tests::collating_orders_the_same_both_ways ( check& report ) {
 
 	uint32_t seed = 17;
@@ -120,6 +151,7 @@ void tests::collating_tests ( suite& into ) {
 	into.add ( "collating_orders_as_the_standard_says", collating_orders_as_the_standard_says );
 	into.add ( "collating_orders_everyday_words", collating_orders_everyday_words );
 	into.add ( "collating_follows_the_language", collating_follows_the_language );
+	into.add ( "collating_capitals_follow_the_language", collating_capitals_follow_the_language );
 	into.add ( "collating_orders_the_same_both_ways", collating_orders_the_same_both_ways );
 
 }

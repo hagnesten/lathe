@@ -1407,6 +1407,7 @@ SOURCES = \
 	src/sound/tracked/voices/voices.cpp \
 	src/sound/tracked/xm_file/xm_file.cpp \
 	src/stock/calendar/dates/dates.cpp \
+	src/stock/characters/capitals/capitals.cpp \
 	src/stock/characters/cases/cases.cpp \
 	src/stock/characters/casing/casing.cpp \
 	src/stock/characters/collating/groups/groups.cpp \
@@ -1416,6 +1417,7 @@ SOURCES = \
 	src/stock/characters/composing/composing.cpp \
 	src/stock/characters/joining/joining.cpp \
 	src/stock/characters/kinds/kinds.cpp \
+	src/stock/characters/lettering/lettering.cpp \
 	src/stock/characters/linking/linking.cpp \
 	src/stock/characters/links/links.cpp \
 	src/stock/characters/mirrors/mirrors.cpp \
@@ -3903,6 +3905,7 @@ HEADERS = \
 	src/sound/tracked/voices/voices.h \
 	src/sound/tracked/xm_file/xm_file.h \
 	src/stock/calendar/dates/dates.h \
+	src/stock/characters/capitals/capitals.h \
 	src/stock/characters/cases/cases.h \
 	src/stock/characters/casing/casing.h \
 	src/stock/characters/collating/groups/groups.h \
@@ -3912,6 +3915,7 @@ HEADERS = \
 	src/stock/characters/composing/composing.h \
 	src/stock/characters/joining/joining.h \
 	src/stock/characters/kinds/kinds.h \
+	src/stock/characters/lettering/lettering.h \
 	src/stock/characters/linking/linking.h \
 	src/stock/characters/links/links.h \
 	src/stock/characters/mirrors/mirrors.h \

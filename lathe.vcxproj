@@ -4070,6 +4070,9 @@
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\stock\characters\capitals\capitals.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\stock\characters\cases\cases.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
@@ -4095,6 +4098,9 @@
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\characters\kinds\kinds.cpp">
+      <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\stock\characters\lettering\lettering.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\stock\characters\linking\linking.cpp">
@@ -8672,6 +8678,7 @@
     <ClInclude Include="src\sound\tracked\voices\voices.h" />
     <ClInclude Include="src\sound\tracked\xm_file\xm_file.h" />
     <ClInclude Include="src\stock\calendar\dates\dates.h" />
+    <ClInclude Include="src\stock\characters\capitals\capitals.h" />
     <ClInclude Include="src\stock\characters\cases\cases.h" />
     <ClInclude Include="src\stock\characters\casing\casing.h" />
     <ClInclude Include="src\stock\characters\collating\groups\groups.h" />
@@ -8681,6 +8688,7 @@
     <ClInclude Include="src\stock\characters\composing\composing.h" />
     <ClInclude Include="src\stock\characters\joining\joining.h" />
     <ClInclude Include="src\stock\characters\kinds\kinds.h" />
+    <ClInclude Include="src\stock\characters\lettering\lettering.h" />
     <ClInclude Include="src\stock\characters\linking\linking.h" />
     <ClInclude Include="src\stock\characters\links\links.h" />
     <ClInclude Include="src\stock\characters\mirrors\mirrors.h" />
