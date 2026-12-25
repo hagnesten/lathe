@@ -2055,6 +2055,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	graphics::pack_crew packs;
 	graphics::prime_crew priming;
 	bool primes = frames <= 0 && graphics::priming_start ( priming );
+
+	made.surfacing.bench.apart = primes;
+	made.graphing.bench.apart = primes;
+
 	code::live_watch watch;
 	bool watching = frames <= 0 && editing_watch ( state, watch );
 
@@ -2526,6 +2530,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	gpu::wait_idle ( on );
 	graphics::packs_stop ( packs );
 	graphics::priming_stop ( priming );
+	workshop::compiling_stop ( made.surfacing.bench );
+	workshop::compiling_stop ( made.graphing.bench );
 	workshop::stilling_rest ( made.still );
 	workshop::stilling_drop ( made.still, on );
 	outposts_stop ( posts, on );

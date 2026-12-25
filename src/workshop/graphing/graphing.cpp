@@ -548,11 +548,27 @@ void workshop::graphing_look ( graphing_sheet& sheet, const project* game ) {
 	if ( !game || sheet.path.empty ( ) )
 		return;
 
-	if ( sheet.path == sheet.shown && graphing_stamp ( sheet ) == sheet.stamp )
+	if ( sheet.path != sheet.shown || graphing_stamp ( sheet ) != sheet.stamp )
+		graphing_load ( sheet, *game );
+
+	if ( !compiling_take ( sheet.bench, sheet.paint ) )
 		return;
 
+	sheet.cost = graphing_cost ( sheet.paint.made.words );
+
+	for ( const stock::text& one : sheet.paint.files )
+		if ( sheet.files.find ( one ) < 0 )
+			sheet.files.push ( one );
+
+	sheet.stamp = graphing_stamp ( sheet );
+
+}
+
+void workshop::graphing_load ( graphing_sheet& sheet, const project& game ) {
+
 	stock::list < uint8_t > bytes;
-	stock::text file = browsing_place ( *game, sheet.path );
+	stock::text file = browsing_place ( game, sheet.path );
+	bool other = sheet.path != sheet.shown;
 
 	sheet.shown = sheet.path;
 	sheet.files.clear ( );
@@ -560,10 +576,9 @@ void workshop::graphing_look ( graphing_sheet& sheet, const project* game ) {
 	sheet.problem = stock::text ( );
 	sheet.ports.clear ( );
 	sheet.graph = models::wire_graph ( );
-	sheet.paint = graphics::paint_program ( );
 	sheet.whole = false;
 	sheet.use = models::wire_use::MATERIAL;
-	sheet.cost = 0;
+	compiling_drop ( sheet.bench );
 
 	if ( content::mounting_fetch ( file, "a graph", WIRES_BYTES_MOST, bytes, sheet.problem, sheet.path.get ( ) ) && !models::wires_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), sheet.graph, sheet.problem ) )
 		sheet.graph = models::wire_graph ( );
@@ -572,7 +587,7 @@ void workshop::graphing_look ( graphing_sheet& sheet, const project* game ) {
 
 		graphics::paint_program read;
 
-		read.root = browsing_root ( *game );
+		read.root = browsing_root ( game );
 		sheet.ports.emplace ( ).id = one.id;
 		models::weaving_sockets ( one, graphics::paints_part, &read, sheet.ports.back ( ).inputs, sheet.ports.back ( ).outputs );
 
@@ -584,22 +599,17 @@ void workshop::graphing_look ( graphing_sheet& sheet, const project* game ) {
 
 	}
 
-	if ( sheet.problem.empty ( ) && sheet.whole ) {
+	bool coded = sheet.problem.empty ( ) && sheet.whole;
 
-		if ( sheet.use == models::wire_use::FILTER )
-			graphics::filters_compile ( browsing_root ( *game ), sheet.path, sheet.paint );
-		else if ( sheet.use == models::wire_use::LIVE )
-			graphics::living_compile ( browsing_root ( *game ), sheet.path, sheet.paint );
-		else
-			graphics::paints_compile ( browsing_root ( *game ), graphics::paint_ask { sheet.path }, graphics::paint_use::MESH, sheet.paint );
+	if ( other || !coded ) {
+
+		sheet.paint = graphics::paint_program ( );
+		sheet.cost = 0;
 
 	}
 
-	sheet.cost = graphing_cost ( sheet.paint.made.words );
-
-	for ( const stock::text& one : sheet.paint.files )
-		if ( sheet.files.find ( one ) < 0 )
-			sheet.files.push ( one );
+	if ( coded )
+		compiling_ask ( sheet.bench, { browsing_root ( game ), graphics::paint_ask { sheet.path }, sheet.use } );
 
 	sheet.stamp = graphing_stamp ( sheet );
 

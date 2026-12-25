@@ -7,6 +7,7 @@
 #include "graphics/paints/paints.h"
 #include "models/materials/materials.h"
 #include "workshop/actions/actions.h"
+#include "workshop/compiling/compiling.h"
 #include "workshop/project/project.h"
 
 namespace workshop {
@@ -30,6 +31,7 @@ namespace workshop {
 		models::material own;
 		models::material laid;
 		graphics::paint_program paint;
+		compile_bench bench;
 		stock::text linking;
 		stock::text browse;
 		graphics::solid shape = graphics::solid::SPHERE;
@@ -69,5 +71,7 @@ namespace workshop {
 	int64_t surfacing_stamp ( const surfacing_sheet& sheet );
 
 	void surfacing_look ( surfacing_sheet& sheet, const project* game );
+
+	void surfacing_load ( surfacing_sheet& sheet, const project& game );
 
 }

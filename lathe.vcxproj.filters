@@ -5506,6 +5506,9 @@
     <Filter Include="src\workshop\comparing">
       <UniqueIdentifier>{471577D5-95E7-1FCA-4358-AAA1AE26602B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\compiling">
+      <UniqueIdentifier>{73AC0643-FCD2-E48E-2C9B-FD2EE985C13C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\composing">
       <UniqueIdentifier>{0D24A06E-9165-20BF-B1E0-8116FDC24745}</UniqueIdentifier>
     </Filter>
@@ -11306,6 +11309,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\comparing\comparing.cpp">
       <Filter>src\workshop\comparing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\compiling\compiling.cpp">
+      <Filter>src\workshop\compiling</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\composing\composing.cpp">
       <Filter>src\workshop\composing</Filter>
@@ -17311,6 +17317,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\comparing\comparing.h">
       <Filter>src\workshop\comparing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\compiling\compiling.h">
+      <Filter>src\workshop\compiling</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\composing\composing.h">
       <Filter>src\workshop\composing</Filter>

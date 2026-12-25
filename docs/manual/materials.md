@@ -283,7 +283,7 @@ A material sets what the code reads by name: `set height 1.5`, `set moss_color 0
 
 `[own] float grown;` outside the functions is a variable that every function of the file can read and write. Each pixel has its own, which starts at 0, so work done in one function can be used in another without passing it along. It can be a number, a vector, a matrix, a struct or an array of them.
 
-Saving the file changes the scene a moment later: the code is read and compiled on another thread, and until it is ready the scene keeps the code it had, or shows the material's own fields and pictures when it had none. When the code has a mistake, the Material view shows its file, line and reason, and the scene keeps the last code that worked. A shadow follows the material's own picture and `cutout`, not what the code makes of the opacity.
+Saving the file changes the scene a moment later: the code is read and compiled on another thread, and until it is ready the scene keeps the code it had, or shows the material's own fields and pictures when it had none. The Material and Material Graph views wait for code the same way: they stay usable and keep the values and the count of steps they showed until the new ones are ready. When the code has a mistake, the Material view shows its file, line and reason, and the scene keeps the last code that worked. A shadow follows the material's own picture and `cutout`, not what the code makes of the opacity.
 
 ## Its own answer to light
 

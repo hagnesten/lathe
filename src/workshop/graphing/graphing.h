@@ -8,6 +8,7 @@
 #include "models/wires/kinds/kinds.h"
 #include "models/wires/weaving/weaving.h"
 #include "workshop/actions/actions.h"
+#include "workshop/compiling/compiling.h"
 #include "workshop/project/project.h"
 
 #define GRAPHING_SPIRV_HEAD 5
@@ -51,6 +52,7 @@ namespace workshop {
 		models::wire_graph graph;
 		stock::list < graphing_ports > ports;
 		graphics::paint_program paint;
+		compile_bench bench;
 		bool whole = false;
 		models::wire_use use = models::wire_use::MATERIAL;
 		int32_t cost = 0;
@@ -109,5 +111,7 @@ namespace workshop {
 	int64_t graphing_stamp ( const graphing_sheet& sheet );
 
 	void graphing_look ( graphing_sheet& sheet, const project* game );
+
+	void graphing_load ( graphing_sheet& sheet, const project& game );
 
 }

@@ -1691,6 +1691,7 @@ SOURCES = \
 	src/workshop/commanding/commanding.cpp \
 	src/workshop/committing/committing.cpp \
 	src/workshop/comparing/comparing.cpp \
+	src/workshop/compiling/compiling.cpp \
 	src/workshop/composing/composing.cpp \
 	src/workshop/configuring/configuring.cpp \
 	src/workshop/contouring/contouring.cpp \
@@ -3707,6 +3708,7 @@ HEADERS = \
 	src/workshop/commanding/commanding.h \
 	src/workshop/committing/committing.h \
 	src/workshop/comparing/comparing.h \
+	src/workshop/compiling/compiling.h \
 	src/workshop/composing/composing.h \
 	src/workshop/configuring/configuring.h \
 	src/workshop/contouring/contouring.h \

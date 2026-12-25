@@ -431,27 +431,39 @@ void workshop::surfacing_look ( surfacing_sheet& sheet, const project* game ) {
 	if ( !game || sheet.path.empty ( ) )
 		return;
 
-	if ( sheet.path == sheet.shown && surfacing_stamp ( sheet ) == sheet.stamp )
+	if ( sheet.path != sheet.shown || surfacing_stamp ( sheet ) != sheet.stamp )
+		surfacing_load ( sheet, *game );
+
+	if ( !compiling_take ( sheet.bench, sheet.paint ) )
 		return;
 
+	for ( const stock::text& file : sheet.paint.files )
+		sheet.files.push ( file );
+
+	sheet.stamp = surfacing_stamp ( sheet );
+
+}
+
+void workshop::surfacing_load ( surfacing_sheet& sheet, const project& game ) {
+
 	stock::list < uint8_t > bytes;
+	bool other = sheet.path != sheet.shown;
 
 	sheet.shown = sheet.path;
 	sheet.files.clear ( );
 	sheet.problem = stock::text ( );
-	sheet.paint = graphics::paint_program ( );
+	compiling_drop ( sheet.bench );
 
-	if ( models::material_load ( browsing_root ( *game ), sheet.path, sheet.laid, sheet.files, sheet.problem ) && os::file_load ( sheet.files [ 0 ], bytes ) == os::file_error::NONE )
+	if ( models::material_load ( browsing_root ( game ), sheet.path, sheet.laid, sheet.files, sheet.problem ) && os::file_load ( sheet.files [ 0 ], bytes ) == os::file_error::NONE )
 		models::material_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), sheet.own, sheet.problem );
 
-	if ( sheet.problem.empty ( ) && ( !sheet.laid.code.empty ( ) || !sheet.laid.shading.empty ( ) ) ) {
+	bool coded = sheet.problem.empty ( ) && ( !sheet.laid.code.empty ( ) || !sheet.laid.shading.empty ( ) );
 
-		graphics::paints_compile ( browsing_root ( *game ), graphics::paints_ask ( sheet.laid ), graphics::paint_use::MESH, sheet.paint );
+	if ( other || !coded )
+		sheet.paint = graphics::paint_program ( );
 
-		for ( const stock::text& file : sheet.paint.files )
-			sheet.files.push ( file );
-
-	}
+	if ( coded )
+		compiling_ask ( sheet.bench, { browsing_root ( game ), graphics::paints_ask ( sheet.laid ) } );
 
 	sheet.stamp = surfacing_stamp ( sheet );
 
