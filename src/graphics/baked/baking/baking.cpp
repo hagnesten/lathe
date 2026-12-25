@@ -535,7 +535,7 @@ void graphics::bake_smooth::operator ( ) ( const jobs::piece& part ) const {
 				const bake_shade& near = ( *from ) [ down * width + across ];
 				float off = paths_most ( near.light ) - bright;
 				float both = own + near.unsure;
-				float share = weights [ stock::abs ( right ) ] * weights [ stock::abs ( under ) ] * stock::exp ( -stock::max ( off * off - both, 0.0f ) / stock::max ( both * 0.5f, 0.0000001f ) );
+				float share = weights [ stock::abs ( right ) ] * weights [ stock::abs ( under ) ] * stock::exp ( -off * off / stock::max ( both * BAKING_DOUBT, 0.0000001f ) );
 
 				sum = sum + near.light * share;
 				unsure += near.unsure * share * share;

@@ -20,6 +20,7 @@
 #define BAKING_BEHIND 0.25f
 #define BAKING_SPREAD 2
 #define BAKING_PASSES 4
+#define BAKING_DOUBT 8.0f
 #define BAKING_INSIDE 0.05f
 #define BAKING_INSIDE_MOST 0.1f
 #define BAKING_FILLS 8
