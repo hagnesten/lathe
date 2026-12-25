@@ -1358,6 +1358,7 @@ SOURCES = \
 	src/play/stances/stances.cpp \
 	src/play/stenciling/stenciling.cpp \
 	src/play/stepping/stepping.cpp \
+	src/play/still_models/still_models.cpp \
 	src/play/stocking/stocking.cpp \
 	src/play/storing/storing.cpp \
 	src/play/strands/strands.cpp \
@@ -3359,6 +3360,7 @@ HEADERS = \
 	src/play/stances/stances.h \
 	src/play/stenciling/stenciling.h \
 	src/play/stepping/stepping.h \
+	src/play/still_models/still_models.h \
 	src/play/stocking/stocking.h \
 	src/play/storing/storing.h \
 	src/play/strands/strands.h \

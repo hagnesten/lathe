@@ -181,7 +181,7 @@ void workshop::views_rehearsal_draw ( shell& made, rehearsal& kept, graphics::ca
 	play::drawing_light ( *kept.in, origin, { }, view.light );
 	play::solids_gather ( *kept.in, kept.kept.standing );
 	view.standing = &kept.kept.standing;
-	play::drawing_files_gather ( *kept.in, origin, LATHE_LAYERS_ALL, view.items );
+	play::drawing_files_gather ( *kept.in, origin, LATHE_LAYERS_ALL, kept.kept.models, view.items );
 	views_space_grid ( tiled, made.dark, false, view_grid ( ), view.lines );
 	graphics::canvas_scene ( paint, view, x, y, width, height );
 

@@ -192,7 +192,7 @@ namespace play {
 
 	void drawing_item_place ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& item );
 
-	void drawing_files_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out );
+	void drawing_files_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, graphics::model_batch& kept, stock::list < graphics::mesh_item >& out );
 
 	void drawing_file_read ( world::world& in, world::entity one, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out );
 

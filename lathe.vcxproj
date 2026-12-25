@@ -5080,6 +5080,10 @@
       <lathe_part>src/play/roping/roping.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\play\still_models\still_models.cpp">
+      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\play\stocking\stocking.cpp">
       <lathe_part>src/play/roping/roping.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
@@ -9021,6 +9025,7 @@
     <ClInclude Include="src\play\stances\stances.h" />
     <ClInclude Include="src\play\stenciling\stenciling.h" />
     <ClInclude Include="src\play\stepping\stepping.h" />
+    <ClInclude Include="src\play\still_models\still_models.h" />
     <ClInclude Include="src\play\stocking\stocking.h" />
     <ClInclude Include="src\play\storing\storing.h" />
     <ClInclude Include="src\play\strands\strands.h" />

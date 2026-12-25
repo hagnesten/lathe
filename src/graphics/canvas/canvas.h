@@ -104,10 +104,36 @@ namespace graphics {
 
 	};
 
+	struct model_spot {
+
+		mesh_item item;
+		double place [ 3 ] = { 0.0, 0.0, 0.0 };
+		uint32_t layer = 0;
+
+	};
+
+	struct model_block {
+
+		uint64_t source = 0;
+		uint32_t stamp = 0;
+		bool moving = false;
+		stock::list < model_spot > spots;
+
+	};
+
+	struct model_batch {
+
+		stock::list < model_block > blocks;
+		int32_t used = 0;
+		int64_t filled = 0;
+
+	};
+
 	struct scene_keep {
 
 		uint64_t number = 0;
 		solid_batch standing;
+		model_batch models;
 		scene_view view;
 		stock::list < scene_view > others;
 		stock::list < scene_view > pictures;

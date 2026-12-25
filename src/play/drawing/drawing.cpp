@@ -29,6 +29,7 @@
 #include "play/singling/singling.h"
 #include "play/sloshing/sloshing.h"
 #include "play/solids/solids.h"
+#include "play/still_models/still_models.h"
 #include "play/animating/animating.h"
 #include "play/characters/characters.h"
 #include "play/morphs/morphs.h"
@@ -1413,7 +1414,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	drawing_wind_read ( in, out.wind );
 	out.light.time = static_cast < float > ( drawing_seconds ( in, 0.0 ) );
 	out.standing = &kept.standing;
-	drawing_files_gather ( in, eye.place, eye.sees, out.items );
+	drawing_files_gather ( in, eye.place, eye.sees, kept.models, out.items );
 	sloshing_gather ( in, eye.place, eye.sees, out.items );
 	trailing_gather ( in, eye.place, eye.sees, out.ribbons, out.items );
 	plotting_gather ( in, eye.place, eye.sees, game, out.shaped, out.items );
@@ -1726,13 +1727,16 @@ void play::drawing_sprite_place ( const world::placed_transform& placed, const s
 
 }
 
-void play::drawing_files_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
+void play::drawing_files_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, graphics::model_batch& kept, stock::list < graphics::mesh_item >& out ) {
+
+	kept.used = 0;
 
 	if ( in.types.model_3d < 0 )
 		return;
 
 	world::query_walk walk;
 	world::query_chunk chunk;
+	still_models_pass pass;
 
 	while ( world::query_each ( in, in.types.model_3d, walk, chunk ) ) {
 
@@ -1740,6 +1744,14 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 
 		if ( world::table_column_of ( rows, in.types.pixel_3d ) != TABLE_NO_COLUMN && world::table_column_of ( rows, in.types.liquid_3d ) == TABLE_NO_COLUMN )
 			continue;
+
+		if ( still_models_table ( in, rows ) ) {
+
+			still_models_put ( still_models_block ( in, chunk, pass, kept ), origin, sees, out );
+
+			continue;
+
+		}
 
 		for ( int32_t r = 0; r < chunk.count; r++ )
 			drawing_file_read ( in, chunk.ids [ r ], origin, sees, out );

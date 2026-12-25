@@ -905,7 +905,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		for ( const graphics::scene_view& one : made.space_kept.pictures )
 			graphics::canvas_scene ( paint, one, 0.0f, 0.0f, 0.0f, 0.0f );
 
-		play::drawing_files_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
+		play::drawing_files_gather ( open, origin, LATHE_LAYERS_ALL, made.space_kept.models, view.items );
 		play::sloshing_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::trailing_gather ( open, origin, LATHE_LAYERS_ALL, view.ribbons, view.items );
 		play::plotting_gather ( open, origin, LATHE_LAYERS_ALL, play::drawing_game ( made.space_kept ), view.shaped, view.items );
