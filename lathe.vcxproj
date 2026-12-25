@@ -1137,6 +1137,7 @@
     <ClCompile Include="src\play\strands\strands.cpp" />
     <ClCompile Include="src\play\stretching\stretching.cpp" />
     <ClCompile Include="src\play\striding\striding.cpp" />
+    <ClCompile Include="src\play\striking\striking.cpp" />
     <ClCompile Include="src\play\surface_lines\surface_lines.cpp" />
     <ClCompile Include="src\play\surfacing\surfacing.cpp" />
     <ClCompile Include="src\play\surrounding\surrounding.cpp" />
@@ -3459,6 +3460,7 @@
     <ClInclude Include="src\play\strands\strands.h" />
     <ClInclude Include="src\play\stretching\stretching.h" />
     <ClInclude Include="src\play\striding\striding.h" />
+    <ClInclude Include="src\play\striking\striking.h" />
     <ClInclude Include="src\play\surface_lines\surface_lines.h" />
     <ClInclude Include="src\play\surfacing\surfacing.h" />
     <ClInclude Include="src\play\surrounding\surrounding.h" />

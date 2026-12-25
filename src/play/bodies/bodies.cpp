@@ -14,6 +14,7 @@
 #include "play/taking/taking.h"
 #include "play/jointing/jointing.h"
 #include "play/serving/serving.h"
+#include "play/striking/striking.h"
 #include "play/zoning/zoning.h"
 #include "play/mixing/mixing.h"
 #include "play/vehicles/vehicles.h"
@@ -539,6 +540,7 @@ void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* wo
 
 	if ( !flat ) {
 
+		striking_push ( in, shared );
 		mixing_run ( in, shared, step, workers );
 		breaking_watch ( in, shared );
 

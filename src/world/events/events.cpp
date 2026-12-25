@@ -18,6 +18,7 @@ world::event_queue* world::events_queue ( world& in, int32_t type ) {
 	made.type = type;
 	made.size = record->size;
 	made.told = record->told;
+	made.waits = record->waits;
 	in.events.push ( stock::move ( made ) );
 	in.event_index.set ( type, in.events.count ( ) - 1 );
 
@@ -113,12 +114,20 @@ const uint8_t* world::events_read ( const world& in, int32_t type, int32_t& coun
 
 }
 
-void world::events_advance ( world& in ) {
+void world::events_advance ( world& in, bool ticks ) {
 
 	for ( event_queue& queue : in.events ) {
 
 		if ( queue.told )
 			continue;
+
+		if ( queue.waits && !ticks ) {
+
+			queue.now.clear ( );
+
+			continue;
+
+		}
 
 		stock::swap ( queue.now, queue.next );
 		queue.next.clear ( );

@@ -39,6 +39,7 @@ namespace world {
 		int32_t type = TYPES_NONE;
 		int32_t size = 0;
 		bool told = false;
+		bool waits = false;
 		stock::list < uint8_t > next;
 		stock::list < uint8_t > now;
 

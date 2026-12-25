@@ -16,6 +16,7 @@
 #define BREAKING_MASK_WORDS 8
 #define BREAKING_ROOM 0.96f
 #define BREAKING_LIGHTEST 0.001f
+#define BREAKING_SHOT 0.01f
 
 static_assert ( BREAKING_MASK_WORDS * 32 == SHARDS_MOST, "a bit for every piece" );
 
@@ -101,6 +102,8 @@ namespace play {
 	void breaking_blow ( const shared_space& of, int32_t a, int32_t b, stock::vector3 normal, break_hit& out );
 
 	void breaking_zone_hits ( const world::world& in, const shared_space& of, stock::list < break_hit >& out );
+
+	void breaking_strikes ( const world::world& in, const shared_space& of, stock::list < break_hit >& out );
 
 	void breaking_break ( world::world& in, const shared_space& of, const break_hit* hits, int32_t count );
 

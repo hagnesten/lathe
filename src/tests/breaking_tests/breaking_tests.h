@@ -58,6 +58,10 @@ namespace tests {
 
 	void breaking_by_a_zone ( check& report );
 
+	void breaking_shot ( world::world& game, world::entity who, stock::vector3 point, stock::vector3 impulse );
+
+	void breaking_by_shots ( check& report );
+
 	void breaking_clears_its_debris ( check& report );
 
 	void breaking_tells_the_game ( check& report );

@@ -96,7 +96,7 @@ namespace world {
 
 	bool schedule_run_phase ( schedule& of, world& in, phase which, jobs::pool* on );
 
-	bool schedule_run_order ( schedule& of, world& in, const stock::list < int32_t >& order, jobs::pool* on, bool advances = true );
+	bool schedule_run_order ( schedule& of, world& in, const stock::list < int32_t >& order, jobs::pool* on, phase which );
 
 	bool schedule_alone ( const system_record& one );
 

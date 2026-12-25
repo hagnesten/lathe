@@ -1170,6 +1170,7 @@ SOURCES = \
 	src/play/strands/strands.cpp \
 	src/play/stretching/stretching.cpp \
 	src/play/striding/striding.cpp \
+	src/play/striking/striking.cpp \
 	src/play/surface_lines/surface_lines.cpp \
 	src/play/surfacing/surfacing.cpp \
 	src/play/surrounding/surrounding.cpp \
@@ -3506,6 +3507,7 @@ HEADERS = \
 	src/play/strands/strands.h \
 	src/play/stretching/stretching.h \
 	src/play/striding/striding.h \
+	src/play/striking/striking.h \
 	src/play/surface_lines/surface_lines.h \
 	src/play/surfacing/surfacing.h \
 	src/play/surrounding/surrounding.h \

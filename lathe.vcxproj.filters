@@ -3817,6 +3817,9 @@
     <Filter Include="src\play\striding">
       <UniqueIdentifier>{8F44144D-FB41-EAFA-319A-971EFF026D05}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\striking">
+      <UniqueIdentifier>{386BE2FE-5062-E038-BCB6-FA4FB3C84FB2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\surface_lines">
       <UniqueIdentifier>{0852CBBE-BEFD-E3B6-100A-F4CAB4B0BC81}</UniqueIdentifier>
     </Filter>
@@ -10824,6 +10827,9 @@
     <ClCompile Include="src\play\striding\striding.cpp">
       <Filter>src\play\striding</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\striking\striking.cpp">
+      <Filter>src\play\striking</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\surface_lines\surface_lines.cpp">
       <Filter>src\play\surface_lines</Filter>
     </ClCompile>
@@ -17785,6 +17791,9 @@
     </ClInclude>
     <ClInclude Include="src\play\striding\striding.h">
       <Filter>src\play\striding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\striking\striking.h">
+      <Filter>src\play\striking</Filter>
     </ClInclude>
     <ClInclude Include="src\play\surface_lines\surface_lines.h">
       <Filter>src\play\surface_lines</Filter>

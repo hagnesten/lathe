@@ -200,7 +200,7 @@ bool world::schedule_run_phase ( schedule& of, world& in, phase which, jobs::poo
 	if ( marked )
 		tools::marks_begin ( phase_name ( which ), tools::mark_group::PHASE );
 
-	bool fine = schedule_run_order ( of, in, order, on, !phase_swaps ( which ) );
+	bool fine = schedule_run_order ( of, in, order, on, which );
 
 	if ( marked )
 		tools::marks_end ( );
@@ -209,12 +209,12 @@ bool world::schedule_run_phase ( schedule& of, world& in, phase which, jobs::poo
 
 }
 
-bool world::schedule_run_order ( schedule& of, world& in, const stock::list < int32_t >& order, jobs::pool* on, bool advances ) {
+bool world::schedule_run_order ( schedule& of, world& in, const stock::list < int32_t >& order, jobs::pool* on, phase which ) {
 
 	in.tick++;
 
-	if ( advances )
-		events_advance ( in );
+	if ( !phase_swaps ( which ) )
+		events_advance ( in, which == phase::TICK );
 
 	for ( int32_t k = 0; k < order.count ( ); k++ ) {
 

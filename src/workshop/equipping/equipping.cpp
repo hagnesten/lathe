@@ -5,9 +5,14 @@
 #include "play/heights/heights.h"
 #include "play/bodies/bodies.h"
 #include "play/strands/strands.h"
+#include "world/cells/cells.h"
+#include "world/events/events.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/links/transforms/transforms.h"
 #include "world/store/store.h"
 #include "workshop/journal/journal.h"
+#include "workshop/measuring/measuring.h"
+#include "workshop/playing/playing.h"
 #include "workshop/rigging/rigging.h"
 #include "graphics/solids/solids.h"
 #include "sdk/lathe/lathe.h"
@@ -194,14 +199,30 @@ void workshop::equipping_register ( action_registry& registry ) {
 		{
 			.name = "breakable_add",
 			.title = "Add breakable",
-			.description = "Makes an entity break into pieces when it is hit hard: the cube, ball, cylinder, cone or model it shows, with a collider that fits it when it has none. With no entity it makes a wall 4 meters wide. It is one step.",
+			.description = "Makes an entity break into pieces when it is hit hard: the cube, ball, cylinder, cone or model it shows, with a collider that fits it when it has none. With no entity it makes a wall 4 meters wide, or a pane of glass in a frame's size. It is one step.",
 			.menu = "Entity/Breakable",
 			.keywords = "physics break destroy destruction shatter fracture smash glass wall debris rubble crumble explode",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_breakable,
 			.arguments = {
-				{ .name = "hold", .kind = argument_kind::CHOICE, .tip = "Where a thing that does not move is fixed: nowhere, at its bottom, top, two sides or all round", .fallback = "bottom", .choices = "loose bottom top sides round" },
-				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to make breakable, as @id; none to make a wall", .fallback = "none" }
+				{ .name = "hold", .kind = argument_kind::CHOICE, .tip = "Where a thing that does not move is fixed: nowhere, at its bottom, top, two sides or all round; auto holds stone at its bottom and glass all round", .fallback = "auto", .choices = "auto loose bottom top sides round" },
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to make breakable, as @id; none to make a wall or a pane", .fallback = "none" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What it breaks like: stone into lumps, glass at a light hit into shards that crowd around it", .fallback = "stone", .choices = "stone glass" }
+			}
+		},
+		{
+			.name = "hit_send",
+			.title = "Send a hit",
+			.description = "While playing, hits an entity at a point as a shot would, on the next tick: a body is pushed and turned, a breakable thing breaks when the hit is harder than its strength, and a character reacts.",
+			.menu = "Play/Send a hit",
+			.keywords = "hit shot bullet strike punch impulse push break glass ragdoll physics",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = equipping_hit,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to hit, as @id", .required = true },
+				{ .name = "impulse", .tip = "Which way and how hard, in newton seconds, as \"x y z\"; a rifle shot is about 4", .fallback = "0 0 -4" },
+				{ .name = "at", .tip = "Where in the world, as \"x y z\"; its middle when left out", .fallback = "none" }
 			}
 		},
 		{
@@ -887,8 +908,16 @@ bool workshop::equipping_breakable ( action_context& at, const action_values& gi
 	uint64_t id = actions_id ( given.get ( "id" ) );
 	world::entity one = journal_entity ( *at.doc, id );
 	lathe::broken_3d shown;
-	uint32_t hold = lathe::BREAK_BOTTOM;
+	bool glass = stock::equal ( given.get ( "kind" ), "glass" );
+	uint32_t hold = glass ? lathe::BREAK_ROUND : lathe::BREAK_BOTTOM;
 	const char* named = "";
+	bool fine = true;
+
+	auto set = [ & ] ( const char* field, const char* value ) {
+
+		fine = fine && journal_set ( *at.doc, id, field, value );
+
+	};
 
 	auto refuse = [ & ] ( const char* why ) {
 
@@ -915,8 +944,18 @@ bool workshop::equipping_breakable ( action_context& at, const action_values& gi
 
 		id = journal_create ( *at.doc );
 
-		if ( !journal_set ( *at.doc, id, "name.value", "\"Wall\"" ) || !journal_set ( *at.doc, id, "position.value", "0 1.25 0" ) || !journal_set ( *at.doc, id, "scale.value", "4 2.5 0.25" ) || !journal_set ( *at.doc, id, "mesh_3d.shape", "0" ) || !journal_set ( *at.doc, id, "collider_3d.shape", "0" ) )
-			return false;
+		set ( "name.value", glass ? "\"Pane\"" : "\"Wall\"" );
+		set ( "position.value", glass ? "0 1.5 0" : "0 1.25 0" );
+		set ( "scale.value", glass ? "1.6 1.2 0.02" : "4 2.5 0.25" );
+		set ( "mesh_3d.shape", "0" );
+		set ( "collider_3d.shape", "0" );
+
+		if ( glass ) {
+
+			set ( "mesh_3d.color", "0.55 0.78 0.8 1" );
+			set ( "mesh_3d.rough", "0.1" );
+
+		}
 
 	} else if ( !world::world_has ( in, one, in.types.collider_3d ) && !equipping_collider ( at, id, false, false, false, named, out ) ) {
 
@@ -924,11 +963,70 @@ bool workshop::equipping_breakable ( action_context& at, const action_values& gi
 
 	}
 
-	if ( !journal_set ( *at.doc, id, "breakable_3d.hold", stock::writer ( ).natural ( hold ).get ( ) ) )
+	set ( "breakable_3d.hold", stock::writer ( ).natural ( hold ).get ( ) );
+
+	if ( glass ) {
+
+		set ( "breakable_3d.pieces", "120" );
+		set ( "breakable_3d.crowd", "0.8" );
+		set ( "breakable_3d.strength", "2" );
+		set ( "breakable_3d.reach", "0.12" );
+		set ( "breakable_3d.density", "2500" );
+		set ( "breakable_3d.keep", "10" );
+		set ( "breakable_3d.inside_color", "0.35 0.6 0.6 1" );
+
+	}
+
+	if ( !fine )
 		return false;
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 	out.message = stock::text ( "its strength says how hard a hit it withstands" );
+
+	return true;
+
+}
+
+bool workshop::equipping_hit ( action_context& at, const action_values& given, action_result& out ) {
+
+	world::world& in = *at.play->in;
+	world::entity one = world::scenes_find ( in, actions_id ( given.get ( "id" ) ) );
+	bool aimed = !stock::equal ( given.get ( "at" ), "none" );
+	double impulse [ 3 ] = { };
+	double point [ 3 ] = { };
+	lathe::hit_3d told;
+
+	if ( !one.valid ( ) || in.types.hit_3d < 0 ) {
+
+		out.message = stock::text ( "there is no entity with that id in the play world" );
+
+		return false;
+
+	}
+
+	if ( !measuring_numbers ( given.get ( "impulse" ), impulse ) || ( aimed && !measuring_numbers ( given.get ( "at" ), point ) ) ) {
+
+		out.message = stock::text ( "impulse and at are three numbers each, as \"x y z\"" );
+
+		return false;
+
+	}
+
+	stock::vector3d middle = world::transforms_world ( in, one ).position;
+
+	told.who = world::cells_entity ( one );
+	told.point = aimed ? lathe::vector3 { static_cast < float > ( point [ 0 ] ), static_cast < float > ( point [ 1 ] ), static_cast < float > ( point [ 2 ] ) } : lathe::vector3 { static_cast < float > ( middle.x ), static_cast < float > ( middle.y ), static_cast < float > ( middle.z ) };
+	told.impulse = { static_cast < float > ( impulse [ 0 ] ), static_cast < float > ( impulse [ 1 ] ), static_cast < float > ( impulse [ 2 ] ) };
+
+	if ( !world::events_post ( in, in.types.hit_3d, &told, sizeof ( told ) ) ) {
+
+		out.message = stock::text ( "the play world takes no hits" );
+
+		return false;
+
+	}
+
+	out.message = stock::text ( "it is hit on the next tick" );
 
 	return true;
 

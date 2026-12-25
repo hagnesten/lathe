@@ -2,6 +2,7 @@
 #include "play/bodies/bodies.h"
 #include "play/enclosing/enclosing.h"
 #include "play/moving/moving.h"
+#include "play/striking/striking.h"
 #include "physics/collision/casting/casting.h"
 #include "physics/dynamics/pieces/pieces.h"
 #include "physics/dynamics/zones/zones.h"
@@ -48,6 +49,7 @@ void play::breaking_tick ( world::system_context& context ) {
 
 	breaking_hits ( in, of, hits );
 	breaking_zone_hits ( in, of, hits );
+	breaking_strikes ( in, of, hits );
 
 	stock::sort_stable ( hits, [ ] ( const break_hit& a, const break_hit& b ) {
 
@@ -372,6 +374,34 @@ void play::breaking_zone_hits ( const world::world& in, const shared_space& of, 
 
 }
 
+void play::breaking_strikes ( const world::world& in, const shared_space& of, stock::list < break_hit >& out ) {
+
+	stock::list < strike > strikes;
+
+	striking_read ( in, of, strikes );
+
+	for ( const strike& one : strikes ) {
+
+		lathe::breakable_3d rule;
+		break_hit hit;
+
+		hit.impulse = stock::length ( one.impulse );
+
+		if ( !world::cells_read ( in, one.who, in.types.breakable_3d, rule ) || !( hit.impulse > rule.strength ) || world::world_has ( in, one.who, in.types.taken_3d ) )
+			continue;
+
+		hit.whole = one.who;
+		hit.body = one.body;
+		hit.block = one.block;
+		hit.point = one.point;
+		hit.light = 1.0f / BREAKING_SHOT;
+		hit.push = one.impulse * hit.light;
+		out.push ( hit );
+
+	}
+
+}
+
 void play::breaking_break ( world::world& in, const shared_space& of, const break_hit* hits, int32_t count ) {
 
 	break_thing what;
@@ -430,11 +460,19 @@ void play::breaking_break ( world::world& in, const shared_space& of, const brea
 
 	kicks.resize ( what.cut.set.get ( )->pieces.count ( ) );
 
-	for ( int32_t i = 0; i < count; i++ )
-		if ( hits [ i ].zone < 0 )
-			breaking_give_back ( in, of, hits [ i ].other, hits [ i ].by, breaking_kick ( what, hits [ i ], loose, density, kicks ) );
+	for ( int32_t i = 0; i < count; i++ ) {
 
-	if ( hardest->zone < 0 )
+		if ( hits [ i ].zone >= 0 )
+			continue;
+
+		float used = breaking_kick ( what, hits [ i ], loose, density, kicks );
+
+		if ( hits [ i ].other != SPACE_NONE )
+			breaking_give_back ( in, of, hits [ i ].other, hits [ i ].by, used );
+
+	}
+
+	if ( hardest->zone < 0 && hardest->other != SPACE_NONE )
 		breaking_give_back ( in, of, hits->body, hits->whole, what.rule.strength / hardest->impulse );
 
 	for ( break_part& part : parts )

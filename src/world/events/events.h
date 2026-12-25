@@ -15,7 +15,7 @@ namespace world {
 
 	const uint8_t* events_read ( const world& in, int32_t type, int32_t& count );
 
-	void events_advance ( world& in );
+	void events_advance ( world& in, bool ticks = true );
 
 	void events_turn ( world& in, const stock::list < int32_t >& types, bool on );
 

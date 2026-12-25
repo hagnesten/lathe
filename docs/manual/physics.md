@@ -388,6 +388,42 @@ The entity keeps the part that is still held, or else the largest. Each other pa
 
 A [force zone](#force-zones) with `smash` breaks things without touching them: every piece in it comes loose from things whose `strength` is no more than `smash`. An explosion is a `draw` zone with a `pull` below 0 and `smash`, there for a few ticks.
 
+### Shots and blows
+
+![The game view paused: a pane with two bullet holes, shards falling behind it and most of the glass still in its frame](../media/shots.png)
+
+A shot is a line and not a body, so the game says what it struck. A `hit_3d` event with `who`, the `point` and the `impulse` in newton seconds breaks a breakable thing when it is harder than its `strength`, pushes and turns a dynamic body where it lands, and makes a [character](animation.md#hits) react. A rifle bullet brings about 4, a punch 20. Shards fly off no faster than a 10 gram bullet with that impulse. A hit told in any phase lands in the next tick phase, once: told in `before_tick` it lands in the same tick, told in `tick` in the one after.
+
+```
+[[lathe::system ( tick )]]
+void shoot ( lathe::events < shot > shots, lathe::rays sight, lathe::emit < lathe::hit_3d > hits );
+
+void game::shoot ( lathe::events < shot > shots, lathe::rays sight, lathe::emit < lathe::hit_3d > hits ) {
+
+	for ( const shot& from : shots ) {
+
+		lathe::hit met;
+		lathe::hit_3d hit;
+
+		if ( !sight.cast_3d ( from.muzzle, from.way, 200.0f, met ) )
+			continue;
+
+		hit.who = met.what;
+		hit.point = met.point;
+		hit.impulse = { from.way.x * 4.0f, from.way.y * 4.0f, from.way.z * 4.0f };
+		hits ( hit );
+
+	}
+
+}
+```
+
+For a bullet that goes on through what it breaks, send one for each thing [a line through walls](#lines-through-walls) gives, weaker each time.
+
+`breakable_add kind=glass` makes a pane, or gives an entity the numbers of one: 120 pieces that crowd around the hit, held all round, a `strength` of 2 and a `reach` of 0.12, so a shot leaves a hole and the next one another. While playing, Play, Send a hit (`hit_send id= impulse= at=`) strikes anything without a weapon.
+
+### What the game is told
+
 Each break sends a `break_3d` event with the entity that broke (`whole`), what hit it (`by`), the `point`, the `impulse` and how many pieces came `loose`, read in the after-tick phase:
 
 ```

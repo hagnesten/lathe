@@ -61,6 +61,7 @@ namespace world {
 		type_clock clock = type_clock::TICK;
 		bool replicated = false;
 		bool inner = false;
+		bool waits = false;
 
 	};
 

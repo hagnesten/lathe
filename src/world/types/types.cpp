@@ -475,6 +475,7 @@ void world::types_add_row ( type_registry& registry, const type_row& row ) {
 	record.role = row.options.role;
 	record.clock = row.options.clock;
 	record.replicated = row.options.replicated;
+	record.waits = row.options.waits;
 	record.defaults.fill ( row.size, 0 );
 
 	for ( int32_t i = 0; i < row.count; i++ ) {

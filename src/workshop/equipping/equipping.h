@@ -63,6 +63,8 @@ namespace workshop {
 
 	bool equipping_breakable ( action_context& at, const action_values& given, action_result& out );
 
+	bool equipping_hit ( action_context& at, const action_values& given, action_result& out );
+
 	bool equipping_cloth ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_liquid ( action_context& at, const action_values& given, action_result& out );

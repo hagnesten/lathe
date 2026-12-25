@@ -576,9 +576,90 @@ void tests::breaking_is_made_by_an_action ( check& report ) {
 	report.expect ( !workshop::actions_command ( registry, at, stock::writer ( ).add ( "breakable_add id=" ).add ( ball.value ).get ( ) ).fine, "once" );
 	report.expect ( workshop::actions_command ( registry, at, "breakable_add" ).fine, "and a wall is made from nothing" );
 
+	workshop::action_result pane = workshop::actions_command ( registry, at, "breakable_add kind=glass" );
+
+	if ( report.expect ( pane.fine, pane.message.get ( ) ) ) {
+
+		world::cells_read ( bench.game, world::scenes_find ( bench.game, workshop::actions_id ( pane.value.get ( ) ) ), types.breakable_3d, what );
+		report.expect ( what.hold == lathe::BREAK_ROUND && what.crowd > 0.5f && what.strength == 2.0f, "or a pane that is held all round and breaks at a light hit" );
+
+	}
+
 	workshop::action_result light = workshop::actions_command ( registry, at, "entity_create_3d kind=plane" );
 
 	report.expect ( !workshop::actions_command ( registry, at, stock::writer ( ).add ( "breakable_add id=" ).add ( light.value ).get ( ) ).fine, "a flat plane has nothing to break" );
+
+}
+
+void tests::breaking_shot ( world::world& game, world::entity who, stock::vector3 point, stock::vector3 impulse ) {
+
+	lathe::hit_3d told;
+
+	told.who = world::cells_entity ( who );
+	told.point = { point.x, point.y, point.z };
+	told.impulse = { impulse.x, impulse.y, impulse.z };
+	world::events_post ( game, game.types.hit_3d, &told, sizeof ( told ) );
+
+}
+
+void tests::breaking_by_shots ( check& report ) {
+
+	breaking_bench bench;
+	world::world& game = bench.bodies.game;
+	lathe::breakable_3d how;
+	stock::vector3 sum;
+
+	how.pieces = 120;
+	how.crowd = 0.8f;
+	how.strength = 2.0f;
+	how.reach = 0.12f;
+	how.density = 2500.0f;
+	how.hold = lathe::BREAK_ROUND;
+
+	world::entity pane = breaking_add ( game, { 0.0, 1.5, 0.0 }, { 1.6f, 1.2f, 0.02f }, how, 0.0f );
+
+	breaking_shot ( game, pane, { 0.3f, 1.6f, 0.01f }, { 0.0f, 0.0f, -1.9f } );
+	bodies_run ( bench.bodies, 3 );
+	report.same ( breaking_all ( game ).count ( ), 0, "a shot weaker than its strength leaves a pane whole" );
+	breaking_shot ( game, pane, { 0.3f, 1.6f, 0.01f }, { 0.0f, 0.0f, -4.0f } );
+	bodies_run ( bench.bodies, 2 );
+
+	stock::list < world::entity > all = breaking_all ( game );
+
+	if ( !report.expect ( all.count ( ) > 3, stock::writer ( ).add ( "a harder one breaks it into " ).number ( all.count ( ) ).add ( " things" ).get ( ) ) )
+		return;
+
+	int32_t standing = breaking_pieces ( game, all [ 0 ] );
+	float far = 0.0f;
+
+	for ( int32_t i = 1; i < all.count ( ); i++ ) {
+
+		lathe::rigid_body_3d part;
+
+		world::cells_read ( game, all [ i ], game.types.rigid_body_3d, part );
+		sum = sum + stock::vector3 { part.velocity.x, 0.0f, part.velocity.z } * part.mass;
+		far = stock::max ( far, stock::length ( stock::rough ( bodies_where ( game, all [ i ] ) - stock::vector3d { 0.3, 1.6, 0.0 } ) ) );
+
+	}
+
+	report.expect ( standing > 60 && far < 0.35f, stock::writer ( ).add ( "it leaves a hole where it went through: " ).number ( standing ).add ( " of 120 pieces stay, none is lost farther off than " ).fixed ( static_cast < double > ( far ) * 100.0, 0 ).add ( " cm" ).get ( ) );
+	report.expect ( sum.z < -1.7f && sum.z > -2.0f, stock::writer ( ).add ( "the shards take along what the pane did not hold back, but for what the bullet keeps: " ).fixed ( static_cast < double > ( -sum.z ), 3 ).add ( " of 2 newton seconds" ).get ( ) );
+	breaking_shot ( game, pane, { -0.5f, 1.3f, 0.01f }, { 0.0f, 0.0f, -4.0f } );
+	bodies_run ( bench.bodies, 2 );
+	report.expect ( breaking_pieces ( game, pane ) < standing, "a second shot makes a second hole" );
+
+	world::entity crate = bodies_solid ( game, 5.0, 3.0, 0.0, TYPES_COLLIDER_BOX, true );
+	lathe::rigid_body_3d* rigid = world::cells_edit < lathe::rigid_body_3d > ( game, crate, game.types.rigid_body_3d );
+
+	rigid->mass = 2.0f;
+	rigid->gravity_scale = 0.0f;
+	rigid->angular_damping = 0.0f;
+	bodies_run ( bench.bodies, 1 );
+	breaking_shot ( game, crate, { 5.0f, 3.5f, 0.0f }, { 4.0f, 0.0f, 0.0f } );
+	bodies_run ( bench.bodies, 2 );
+	rigid = world::cells_edit < lathe::rigid_body_3d > ( game, crate, game.types.rigid_body_3d );
+	report.close ( rigid->velocity.x, 2.0, 0.001, "4 newton seconds give 2 kg 2 m/s" );
+	report.close ( rigid->angular_velocity.z, -6.0, 0.01, "and a turn, hit half a meter above the middle" );
 
 }
 
@@ -593,6 +674,7 @@ void tests::breaking_tests ( suite& into ) {
 	into.add ( "breaking_loses_pieces_while_it_lies", breaking_loses_pieces_while_it_lies );
 	into.add ( "breaking_wakes_what_slept_on_it", breaking_wakes_what_slept_on_it );
 	into.add ( "breaking_by_a_zone", breaking_by_a_zone );
+	into.add ( "breaking_by_shots", breaking_by_shots );
 	into.add ( "breaking_clears_its_debris", breaking_clears_its_debris );
 	into.add ( "breaking_tells_the_game", breaking_tells_the_game );
 	into.add ( "breaking_draws_every_piece_once", breaking_draws_every_piece_once );
