@@ -323,12 +323,13 @@ void workshop::views_output_check ( shell& made, int32_t index, bool wide ) {
 
 	int32_t called = gui::label ( ui, made.output_flawed [ index ].get ( ), gui::tone::TEXT );
 
-	gui::size ( ui, called, OUTPUT_FILE_WIDTH, 0.0f );
+	gui::size ( ui, called, wide ? OUTPUT_FILE_WIDTH : 1.0f, 0.0f );
+	gui::grow ( ui, called, wide ? 0.0f : 1.0f );
 	ui.nodes [ called ].cut_end = true;
 
 	int32_t words = gui::label ( ui, content::checking_words ( one ).get ( ), gui::tone::TEXT_DIM );
 
-	gui::grow ( ui, words, 1.0f );
+	gui::grow ( ui, words, wide ? 1.0f : 2.0f );
 	ui.nodes [ words ].want_width = 1.0f;
 	ui.nodes [ words ].cut_end = true;
 
