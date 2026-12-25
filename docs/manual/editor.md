@@ -800,7 +800,11 @@ WASD, the arrow keys and the left stick move. On foot, Space or the pad's south 
 
 ![The third person starter in play, with the camera behind the character](../media/starter-third-person.png)
 
+![The driving starter in play, the car turned across the road by its hand brake](../media/starter-driving.png)
+
 ![The 2D platformer starter in play](../media/starter-platformer.png)
+
+![The 2D top-down starter in play, the player pushing a crate](../media/starter-top-down.png)
 
 `lathe new games Kite first_person` makes one without the editor. With no starter named it makes the top-down one.
 
