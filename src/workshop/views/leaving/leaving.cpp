@@ -80,7 +80,7 @@ void workshop::views_leaving ( shell& made ) {
 		gui::glyph shape = gui::glyph::FILE;
 		float color [ 4 ] = { };
 		bool tinted = views_content_mark ( doc.path, listing_kind::CODE, shape, color );
-		int32_t at = gui::label ( ui, doc.name.get ( ), gui::tone::TEXT, i );
+		int32_t at = gui::label_name ( ui, doc.name.get ( ), gui::tone::TEXT, i );
 
 		gui::with_icon ( ui, at, shape );
 		ui.nodes [ at ].tinted = tinted;

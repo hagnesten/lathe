@@ -128,7 +128,7 @@ void workshop::views_start_row ( shell& made, const hub_entry& one, int32_t grou
 	int32_t words = gui::column ( ui, "words", START_LINE_GAP );
 
 	gui::grow ( ui, words, 1.0f );
-	gui::label ( ui, one.name.get ( ), gui::tone::TEXT );
+	gui::label_name ( ui, one.name.get ( ), gui::tone::TEXT );
 
 	int32_t where = gui::label ( ui, ( one.place.empty ( ) ? one.path : one.place ).get ( ), gui::tone::TEXT_DIM );
 

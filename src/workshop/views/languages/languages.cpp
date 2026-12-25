@@ -287,7 +287,7 @@ void workshop::views_languages_header ( shell& made, float cell ) {
 		ui.nodes [ box ].grow = 0.0f;
 		gui::align ( ui, gui::row ( ui, "languages named", made.look.space ), gui::node_align::CENTER );
 
-		int32_t own = gui::label ( ui, file.table.name.get ( ) );
+		int32_t own = gui::label_name ( ui, file.table.name.get ( ) );
 
 		ui.nodes [ own ].cut_end = true;
 		gui::grow ( ui, own, 1.0f );
@@ -491,7 +491,7 @@ void workshop::views_languages_side ( shell& made, float width, stock::text& wan
 		ui.nodes [ bar ].radius = made.look.radius;
 		gui::size ( ui, bar, 0.0f, made.look.control_height );
 
-		int32_t title = gui::label ( ui, file.table.name.get ( ) );
+		int32_t title = gui::label_name ( ui, file.table.name.get ( ) );
 
 		ui.nodes [ title ].cut_end = true;
 		gui::grow ( ui, title, 1.0f );

@@ -203,7 +203,7 @@ int32_t workshop::views_weighing_row ( shell& made, const weighing_line& line, b
 	ui.nodes [ row ].fill = ui.nodes [ row ].hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 	gui::icon ( ui, "kind", line.kind, SHIP_ICON, gui::tone::TEXT_DIM );
 
-	int32_t name = gui::label ( ui, line.name.get ( ) );
+	int32_t name = gui::label_name ( ui, line.name.get ( ) );
 
 	gui::keep_end ( ui, name );
 	gui::grow ( ui, name, 1.0f );

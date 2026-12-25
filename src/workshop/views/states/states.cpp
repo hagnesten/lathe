@@ -302,7 +302,7 @@ void workshop::views_states_row ( shell& made, const shelved_state& one, stock::
 	ui.nodes [ row ].fill = compared ? gui::tone::ACCENT_SOFT : ui.nodes [ row ].hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 	gui::icon ( ui, "mark", gui::glyph::SCENE, ICON_SIZE, gui::tone::TEXT_DIM );
 
-	int32_t named = gui::label ( ui, one.name.get ( ), gui::tone::TEXT );
+	int32_t named = gui::label_name ( ui, one.name.get ( ), gui::tone::TEXT );
 
 	gui::grow ( ui, named, 1.0f );
 	ui.nodes [ named ].cut_end = true;

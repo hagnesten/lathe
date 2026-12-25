@@ -436,7 +436,7 @@ void workshop::views_content_crumbs ( shell& made, const stock::text& root ) {
 
 		if ( i == 0 ) {
 
-			int32_t here = gui::label ( ui, name.get ( ), gui::tone::TEXT, i );
+			int32_t here = gui::label_name ( ui, name.get ( ), gui::tone::TEXT, i );
 
 			ui.nodes [ here ].inset = made.look.space_small;
 			ui.nodes [ here ].want_height = made.look.control_height;
@@ -667,7 +667,7 @@ void workshop::views_content_details ( shell& made, bool searching, int32_t foun
 
 	}
 
-	gui::label ( ui, picked->name.get ( ) );
+	gui::label_name ( ui, picked->name.get ( ) );
 	gui::label ( ui, listing_kind_name ( picked->kind ), gui::tone::TEXT_DIM );
 
 	if ( picked->kind != listing_kind::FOLDER )

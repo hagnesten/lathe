@@ -263,7 +263,7 @@ void workshop::views_spread_bar ( shell& made, const animation::machine& shown, 
 	if ( views_space_tool_button ( made, "Back to the states", "machine_edit", gui::glyph::HIERARCHY, false ) )
 		wanted = stock::writer ( ).add ( "machine_edit" ).add ( views_machine_target ( made, shown ) ).add ( " spread=false" ).take ( );
 
-	gui::label ( ui, layer.name.get ( ), gui::tone::TEXT_DIM );
+	gui::label_name ( ui, layer.name.get ( ), gui::tone::TEXT_DIM );
 
 	if ( gui::choice ( ui, "spread state", state.name.get ( ), names, picked ) && picked >= 0 && picked < names.count ( ) )
 		wanted = stock::writer ( ).add ( views_machine_state_line ( made, shown, "machine_edit", names [ picked ] ) ).add ( " spread=true" ).take ( );

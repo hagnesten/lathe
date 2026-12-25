@@ -246,7 +246,7 @@ void workshop::views_ahead_row ( shell& made, const content::held_line& one, con
 	ui.nodes [ row ].want_height = made.look.control_height;
 	gui::icon ( ui, "kind", views_ahead_icon ( ahead_group ( one ) ), AHEAD_ICON, one.let_go > 0 ? gui::tone::TEXT_DIM : gui::tone::ACCENT );
 
-	int32_t called = gui::label ( ui, name.get ( ), one.let_go > 0 ? gui::tone::TEXT_DIM : gui::tone::TEXT );
+	int32_t called = gui::label_name ( ui, name.get ( ), one.let_go > 0 ? gui::tone::TEXT_DIM : gui::tone::TEXT );
 
 	gui::size ( ui, called, across, 0.0f );
 	ui.nodes [ called ].cut_end = true;

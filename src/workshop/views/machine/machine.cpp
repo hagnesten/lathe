@@ -340,7 +340,7 @@ void workshop::views_machine_bar ( shell& made, const animation::machine* shown,
 	for ( const animation::machine_layer& one : shown->layers )
 		names.push ( one.name );
 
-	gui::tip ( ui, gui::label ( ui, stock::path_name ( sheet.path ).get ( ), gui::tone::TEXT_DIM ), sheet.path.get ( ) );
+	gui::tip ( ui, gui::label_name ( ui, stock::path_name ( sheet.path ).get ( ), gui::tone::TEXT_DIM ), sheet.path.get ( ) );
 
 	if ( gui::choice ( ui, "machine layer", layer.name.get ( ), names, picked ) && picked >= 0 && picked < names.count ( ) )
 		wanted = stock::writer ( ).add ( "machine_edit path=" ).add ( path ).add ( " layer=" ).add ( actions_quoted ( names [ picked ] ) ).take ( );
@@ -428,7 +428,7 @@ void workshop::views_machine_parameters ( shell& made, const animation::machine&
 		stock::writer change;
 
 		gui::align ( ui, line, gui::node_align::CENTER );
-		gui::size ( ui, gui::label ( ui, one.name.get ( ), gui::tone::TEXT, p ), stock::round ( width * MACHINE_NAME_SHARE ), 0.0f );
+		gui::size ( ui, gui::label_name ( ui, one.name.get ( ), gui::tone::TEXT, p ), stock::round ( width * MACHINE_NAME_SHARE ), 0.0f );
 		value.real ( now );
 
 		if ( live && !made.play.playing )

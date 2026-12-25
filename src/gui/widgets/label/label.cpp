@@ -16,6 +16,17 @@ int32_t gui::label ( context& ui, const char* words, tone ink, int32_t index ) {
 
 }
 
+int32_t gui::label_name ( context& ui, const char* name, tone ink, int32_t index ) {
+
+	int32_t at = nodes_add ( ui, node_kind::TEXT, name, index );
+
+	ui.nodes [ at ].words = stock::text ( name ? name : "" );
+	ui.nodes [ at ].ink = ink;
+
+	return at;
+
+}
+
 stock::text gui::label_lines ( const context& ui, const stock::text& words, float room, float text_size, const fonts::face* font ) {
 
 	float size = text_size > 0.0f ? text_size : ui.look ? ui.look->text : 16.0f;

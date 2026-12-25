@@ -187,7 +187,7 @@ void workshop::views_presets_row ( shell& made, const preset_file& file, const p
 	ui.nodes [ row ].want_height = made.look.control_height;
 	gui::icon ( ui, "kind", views_adding_glyph ( file.type ), ICON_SIZE, gui::tone::TEXT_DIM );
 
-	int32_t named = gui::label ( ui, one.name.get ( ), gui::tone::TEXT );
+	int32_t named = gui::label_name ( ui, one.name.get ( ), gui::tone::TEXT );
 
 	gui::grow ( ui, named, 1.0f );
 	ui.nodes [ named ].cut_end = true;

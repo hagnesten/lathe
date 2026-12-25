@@ -57,7 +57,7 @@ void workshop::views_parameters_row ( shell& made, const value_row& shown, stock
 
 	gui::context& ui = made.ui;
 	int32_t row = gui::row ( ui, "parameter", made.look.space, 0.0f, shown.index );
-	int32_t name = gui::label ( ui, shown.name.get ( ), shown.own ? gui::tone::TEXT : gui::tone::TEXT_DIM, shown.index );
+	int32_t name = gui::label_name ( ui, shown.name.get ( ), shown.own ? gui::tone::TEXT : gui::tone::TEXT_DIM, shown.index );
 	stock::text clear = stock::writer ( ).add ( shown.action ).add ( " id=@" ).natural ( made.selected ).add ( " name=" ).add ( actions_quoted ( shown.name ) ).take ( );
 	stock::writer words;
 

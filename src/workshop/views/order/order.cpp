@@ -256,7 +256,7 @@ void workshop::views_order_row ( shell& made, int32_t phase, int32_t at, int32_t
 
 	gui::tip ( ui, mark, own ? "The game's own" : "Part of Lathe" );
 
-	int32_t called = gui::label ( ui, name.get ( ), gui::tone::TEXT );
+	int32_t called = gui::label_name ( ui, name.get ( ), gui::tone::TEXT );
 
 	gui::size ( ui, called, ORDER_NAME_WIDTH, 0.0f );
 	ui.nodes [ called ].cut_end = true;
@@ -292,7 +292,7 @@ void workshop::views_order_wait ( shell& made, const world::order_wait& one, int
 	ui.nodes [ row ].inset = ORDER_ICON + made.look.space + made.look.space_small;
 	gui::icon ( ui, "waits", gui::glyph::LINK, ORDER_ICON, gui::tone::TEXT_DIM );
 
-	int32_t called = gui::label ( ui, made.order.known.systems [ one.on ].name.get ( ), gui::tone::TEXT_DIM );
+	int32_t called = gui::label_name ( ui, made.order.known.systems [ one.on ].name.get ( ), gui::tone::TEXT_DIM );
 
 	gui::size ( ui, called, ORDER_NAME_WIDTH, 0.0f );
 	ui.nodes [ called ].cut_end = true;

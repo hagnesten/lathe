@@ -79,6 +79,8 @@ void tests::phrases_change_words_and_not_ids ( check& report ) {
 		report.expect ( ui.nodes.back ( ).words == ( i == 1 ? "Speichern" : "Save" ), "the button shows its words" );
 		gui::label ( ui, "42 %" );
 		report.expect ( ui.nodes.back ( ).words == "42 %", "numbers stay" );
+		gui::label_name ( ui, "Save" );
+		report.expect ( ui.nodes.back ( ).words == "Save", "a name someone gave stays as it is" );
 		gui::nodes_end ( ui );
 
 	}

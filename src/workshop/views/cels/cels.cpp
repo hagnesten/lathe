@@ -230,7 +230,7 @@ void workshop::views_cels_clip ( shell& made, const cels_shown& shown, stock::te
 
 	if ( made.play.playing ) {
 
-		gui::label ( ui, clip.name.get ( ) );
+		gui::label_name ( ui, clip.name.get ( ) );
 		gui::space ( ui, "cels clip rest", 1.0f );
 		gui::end ( ui );
 

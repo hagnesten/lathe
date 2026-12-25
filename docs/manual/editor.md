@@ -1459,7 +1459,7 @@ phrase "Save" "Speichern"
 phrase "New scene" "Neue Szene"
 ```
 
-Each phrase is the English words exactly as the editor shows them, then the translated ones. Words without a phrase stay English. A phrase that is also the name of something you made is translated where that name is shown as a label, but never in the hierarchy or in a field.
+Each phrase is the English words exactly as the editor shows them, then the translated ones. Words without a phrase stay English. Views show the names of your files, states, systems and languages with `gui::label_name`, which never translates.
 
 German comes with Lathe and covers the menus and common words so far. To translate more, choose the language, run `editor_phrases` and open the views you want; `editor_phrases out=de.phrases` then writes the file with every word that was drawn without a translation at its end, ready to fill in.
 

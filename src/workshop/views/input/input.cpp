@@ -214,7 +214,7 @@ void workshop::views_input_list ( shell& made, float width, stock::text& wanted 
 
 		if ( c == 0 ) {
 
-			gui::label ( ui, name.get ( ), gui::tone::TEXT_DIM );
+			gui::label_name ( ui, name.get ( ), gui::tone::TEXT_DIM );
 			ui.nodes [ at ].inset = made.look.space_small;
 
 		} else if ( gui::selectable ( ui, name.get ( ), sheet.context == name ) ) {
