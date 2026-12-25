@@ -10,10 +10,12 @@
 #include "ship/bundle/bundle.h"
 #include "ship/player/player.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "world/assets/assets.h"
+#include "world/curves/curves.h"
 #include "world/scenes/scenes.h"
 
 bool tests::enrolling_type ( world::world& in, stock::text& why ) {
@@ -109,6 +111,63 @@ void tests::enrolling_fills_every_kind_of_field ( check& report ) {
 	report.expect ( why == "note data/weapons.csv: test::weapon has no field for the column notes, which is left out\n", why.get ( ) );
 	report.expect ( world::rosters_find ( *rows, "bow" ) == 1 && world::rosters_find ( *rows, "axe" ) == -1 && rows->keys [ 0 ] == "sword", "rows are found by their key" );
 	os::folder_remove_tree ( root );
+
+}
+
+void tests::enrolling_fills_curves ( check& report ) {
+
+	world::world in;
+	world::type_record record;
+	content::grid read;
+	stock::list < play::enroll_note > notes;
+	stock::text why;
+	int32_t type = TYPES_NONE;
+
+	world::world_start ( in );
+	record.name = stock::text ( "test::falloff" );
+	record.size = static_cast < int32_t > ( sizeof ( world::curve ) );
+	record.align = 4;
+	record.role = world::type_role::ROW;
+	record.roster = stock::text ( "data/falloff.csv" );
+	record.fields.push ( world::field_make ( "damage", world::field_kind::RECORD, 0, 1, in.types.curve ) );
+
+	if ( !report.expect ( world::types_add ( in.types, record, type, why ), why.get ( ) ) )
+		return;
+
+	const char* good = "id,damage\nrifle,0:1 0.5:0.8 1:0.25\npistol,\nsling,2 0 1 0 0 0 0 0 0 3 4 0 0 0 0 0 0\n";
+
+	content::grids_read ( record.roster, reinterpret_cast < const uint8_t* > ( good ), stock::text ( good ).size ( ), read, why );
+
+	world::roster* rows = play::enrolling_make ( in, type, read, notes );
+
+	if ( !report.expect ( rows && rows->count == 3 && notes.empty ( ), notes.empty ( ) ? "a table of curves" : notes [ 0 ].words.get ( ) ) )
+		return;
+
+	const world::curve* curves = reinterpret_cast < const world::curve* > ( rows->first );
+
+	report.expect ( curves [ 0 ].keys == 3 && world::curve_sample ( curves [ 0 ], 0.0f ) == 1.0f && world::curve_sample ( curves [ 0 ], 0.5f ) == 0.8f && world::curve_sample ( curves [ 0 ], 1.0f ) == 0.25f, "a place and a level for each key" );
+	report.expect ( curves [ 1 ].keys == 0, "an empty value leaves the curve the code gives" );
+	report.expect ( curves [ 2 ].keys == 2 && curves [ 2 ].level [ 0 ] == 3.0f && curves [ 2 ].level [ 1 ] == 4.0f, "and all of a curve's numbers still work" );
+	report.expect ( world::curve_words ( curves [ 0 ] ) == "0:1 0.5:0.8 1:0.25", world::curve_words ( curves [ 0 ] ).get ( ) );
+	stock::destroy ( rows );
+
+	const char* wrong [ ] [ 2 ] = {
+		{ "0:1 half:2", "a key of a curve is a place and a level such as 0.5:1, not half:2" },
+		{ "0:1 0.5:", "a key of a curve is a place and a level such as 0.5:1, not 0.5:" },
+		{ "0:1 :2", "a key of a curve is a place and a level such as 0.5:1, not :2" },
+		{ "0:1 0.5", "a key of a curve is a place and a level such as 0.5:1, not 0.5" },
+		{ "0:1 1.5:0", "a key of a curve is at a place from 0 to 1, not 1.5" },
+		{ "0:1 0:1 0:1 0:1 0:1 0:1 0:1 0:1 1:0", "a curve holds at most eight keys" }
+	};
+
+	for ( const auto& one : wrong ) {
+
+		world::curve kept;
+
+		kept.keys = 7;
+		report.expect ( !world::curve_scan ( stock::text ( one [ 0 ] ), kept, why ) && why == one [ 1 ] && kept.keys == 7, why.get ( ) );
+
+	}
 
 }
 
@@ -293,6 +352,7 @@ void tests::enrolling_reaches_a_shipped_game ( check& report ) {
 void tests::enrolling_tests ( suite& into ) {
 
 	into.add ( "enrolling_fills_every_kind_of_field", enrolling_fills_every_kind_of_field );
+	into.add ( "enrolling_fills_curves", enrolling_fills_curves );
 	into.add ( "enrolling_says_what_is_wrong_and_keeps_the_rows", enrolling_says_what_is_wrong_and_keeps_the_rows );
 	into.add ( "enrolling_shares_rows_between_worlds", enrolling_shares_rows_between_worlds );
 	into.add ( "enrolling_reaches_a_shipped_game", enrolling_reaches_a_shipped_game );

@@ -22,6 +22,7 @@ namespace play {
 
 		stock::list < enroll_part > parts;
 		bool color = false;
+		bool curve = false;
 
 	};
 

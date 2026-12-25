@@ -33,6 +33,8 @@ namespace tests {
 
 	void enrolling_fills_every_kind_of_field ( check& report );
 
+	void enrolling_fills_curves ( check& report );
+
 	void enrolling_says_what_is_wrong_and_keeps_the_rows ( check& report );
 
 	void enrolling_shares_rows_between_worlds ( check& report );

@@ -6,6 +6,7 @@
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "world/assets/assets.h"
+#include "world/curves/curves.h"
 
 bool play::enrolling_load ( world::world& into, const stock::text& root, const stock::text& only, stock::list < enroll_note >& notes ) {
 
@@ -181,6 +182,7 @@ bool play::enrolling_column ( const world::type_registry& types, const world::ty
 
 		enrolling_parts ( types, *found, offset, out );
 		out.color = found->color && found->count == 1;
+		out.curve = nested && found->record == types.curve && found->count == 1;
 
 		return true;
 
@@ -210,6 +212,7 @@ bool play::enrolling_column ( const world::type_registry& types, const world::ty
 	single.count = 1;
 	enrolling_parts ( types, single, offset, out );
 	out.color = found->color;
+	out.curve = nested && found->record == types.curve;
 
 	return true;
 
@@ -244,6 +247,19 @@ bool play::enrolling_cell ( world::world& into, const enroll_column& column, con
 
 	if ( column.parts.count ( ) == 1 )
 		return enrolling_value ( into, column.parts [ 0 ].field, cell.words, row + column.parts [ 0 ].offset, why );
+
+	if ( column.curve && cell.words.find ( ":" ) >= 0 ) {
+
+		world::curve curve;
+
+		if ( !world::curve_scan ( cell.words, curve, why ) )
+			return false;
+
+		world::curve_write ( curve, row + column.parts [ 0 ].offset );
+
+		return true;
+
+	}
 
 	if ( column.color && cell.words.starts ( "#" ) ) {
 

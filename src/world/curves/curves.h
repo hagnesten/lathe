@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/strings/text/text.h"
 #include "world/types/types.h"
 
 namespace world {
@@ -20,5 +21,9 @@ namespace world {
 	int32_t curve_count ( const curve& from );
 
 	float curve_sample ( const curve& from, float at );
+
+	bool curve_scan ( const stock::text& words, curve& out, stock::text& why );
+
+	stock::text curve_words ( const curve& from );
 
 }
