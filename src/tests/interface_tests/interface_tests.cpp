@@ -1525,7 +1525,6 @@ void tests::interface_strings_load_from_the_game_and_switch ( check& report ) {
 	game.strings = stock::text ( "strings" );
 	at.game = &game;
 	at.play = &play;
-	play::interface_strings_load ( play.stage, root, stock::text ( "strings" ), stock::text ( "en" ) );
 
 	workshop::action_result switched = workshop::actions_command ( registry, at, "game_language language=fr" );
 	workshop::action_result refused = workshop::actions_command ( registry, at, "game_language language=de" );

@@ -1,4 +1,5 @@
 #include "workshop/interfacing/interfacing.h"
+#include "workshop/playing/playing.h"
 #include "play/session/session.h"
 #include "gui/languages/strings/strings.h"
 #include "stock/strings/writer/writer.h"
@@ -30,6 +31,9 @@ bool workshop::interfacing_language ( action_context& at, const action_values& g
 		return false;
 
 	}
+
+	if ( at.game )
+		playing_dress ( at.play->stage, at.game );
 
 	gui::language_set& set = at.play->stage.languages;
 
