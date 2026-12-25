@@ -10,6 +10,7 @@
 #include "graphics/creases/creases.h"
 #include "graphics/instances/instances.h"
 #include "graphics/post/post.h"
+#include "stock/math/transforms/transforms.h"
 
 #define STREAKS_ROW_BYTES 112
 #define STREAKS_THIN 0.01f
@@ -29,6 +30,8 @@ namespace graphics {
 		stock::name file;
 		float model [ 16 ] = { };
 		float before [ 16 ] = { };
+		stock::list < stock::transform > pose;
+		stock::list < stock::transform > pose_before;
 
 	};
 
@@ -104,7 +107,11 @@ namespace graphics {
 
 	void streaks_drop ( gpu::device on, streak_picture& which );
 
+	struct mesh_model_slot;
+
 	bool streaks_row ( const streak_mover& mover, const float* low, const float* high, streak_row& out );
+
+	void streaks_bones ( const streak_mover& mover, const mesh_model_slot& file, stock::list < streak_row >& out );
 
 	bool streaks_boxes ( streak_drawer& drawer, const mesh_drawer& meshes, gpu::commands list, const stock::list < streak_mover >& movers, const float* view_projection, const float* eye, streak_picture& into );
 

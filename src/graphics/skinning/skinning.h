@@ -28,10 +28,19 @@ namespace graphics {
 
 	extern const char* const skinning_shadow_source;
 
+	struct skin_box {
+
+		float low [ 3 ] = { };
+		float high [ 3 ] = { };
+		bool any = false;
+
+	};
+
 	struct skin_file {
 
 		gpu::buffer bound;
 		gpu::buffer bones;
+		stock::list < skin_box > boxes;
 		stock::list < int32_t > firsts;
 		int32_t joint_count = 0;
 		stock::list < models::model_morph > morphs;
@@ -91,6 +100,8 @@ namespace graphics {
 	void skinning_end ( skin_state& state );
 
 	void skinning_streams ( gpu::pipeline_desc& desc );
+
+	void skinning_boxes ( const models::model& data, const stock::list < int32_t >& firsts, int32_t joints, stock::list < skin_box >& out );
 
 	void skinning_file_fill ( skin_state& state, skin_file& made, const models::model& data );
 

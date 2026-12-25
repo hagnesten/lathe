@@ -356,6 +356,44 @@ void graphics::skinning_streams ( gpu::pipeline_desc& desc ) {
 
 }
 
+void graphics::skinning_boxes ( const models::model& data, const stock::list < int32_t >& firsts, int32_t joints, stock::list < skin_box >& out ) {
+
+	out.clear ( );
+
+	for ( int32_t j = 0; j < joints; j++ )
+		out.push ( skin_box ( ) );
+
+	for ( const models::model_bind& one : data.binds ) {
+
+		if ( one.skin < 0 || one.skin >= firsts.count ( ) )
+			continue;
+
+		int32_t most = 0;
+
+		for ( int32_t a = 1; a < MODEL_INFLUENCES; a++ )
+			if ( one.weights [ a ] > one.weights [ most ] )
+				most = a;
+
+		int32_t joint = firsts [ one.skin ] + stock::max ( one.joints [ most ], 0 );
+
+		if ( joint >= joints )
+			continue;
+
+		skin_box& box = out [ joint ];
+
+		for ( int32_t a = 0; a < 3; a++ ) {
+
+			box.low [ a ] = box.any ? stock::min ( box.low [ a ], one.position [ a ] ) : one.position [ a ];
+			box.high [ a ] = box.any ? stock::max ( box.high [ a ], one.position [ a ] ) : one.position [ a ];
+
+		}
+
+		box.any = true;
+
+	}
+
+}
+
 void graphics::skinning_file_fill ( skin_state& state, skin_file& made, const models::model& data ) {
 
 	made.skinned = !data.binds.empty ( ) && !data.skins.empty ( );
@@ -372,6 +410,8 @@ void graphics::skinning_file_fill ( skin_state& state, skin_file& made, const mo
 		made.joint_count += skin.joints.count ( );
 
 	}
+
+	skinning_boxes ( data, made.firsts, made.joint_count, made.boxes );
 
 	gpu::buffer_desc bound;
 	gpu::buffer_desc bones;

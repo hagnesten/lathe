@@ -1988,7 +1988,9 @@ void play::drawing_movers_gather ( world::world& in, const stock::vector3d& orig
 			bool held = world::table_column_of ( rows, in.types.parent ) != TABLE_NO_COLUMN;
 			bool twice = kind == in.types.mesh_3d && world::table_column_of ( rows, in.types.model_3d ) != TABLE_NO_COLUMN;
 
-			if ( twice || ( !held && !world::transforms_touched ( in, rows, rows.chunks [ chunk.chunk ], in.last->tick ) ) )
+			bool posed = in.types.skeleton_3d >= 0 && world::table_column_of ( rows, in.types.skeleton_3d ) != TABLE_NO_COLUMN;
+
+			if ( twice || ( !held && !posed && !world::transforms_touched ( in, rows, rows.chunks [ chunk.chunk ], in.last->tick ) ) )
 				continue;
 
 			for ( int32_t r = 0; r < chunk.count; r++ ) {
@@ -2004,7 +2006,9 @@ void play::drawing_movers_gather ( world::world& in, const stock::vector3d& orig
 				const world::placed_transform& then = in.last->before [ at ].placed;
 				world::placed_transform now = world::transforms_world ( in, one );
 
-				if ( stock::bytes_equal ( &then, &now, sizeof ( now ) ) )
+				bool bent = posed && characters_pose_moved ( in, one, static_cast < float > ( back ), mover.pose, mover.pose_before );
+
+				if ( !bent && stock::bytes_equal ( &then, &now, sizeof ( now ) ) )
 					continue;
 
 				world::placed_transform shown = drawing_place ( in, one );

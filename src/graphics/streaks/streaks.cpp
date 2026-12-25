@@ -394,15 +394,50 @@ bool graphics::streaks_row ( const streak_mover& mover, const float* low, const 
 
 }
 
+void graphics::streaks_bones ( const streak_mover& mover, const mesh_model_slot& file, stock::list < streak_row >& out ) {
+
+	if ( mover.pose.count ( ) != file.nodes.count ( ) || mover.pose_before.count ( ) != file.nodes.count ( ) || file.skinning.boxes.empty ( ) )
+		return;
+
+	stock::list < stock::matrix4 > deltas;
+	stock::list < stock::matrix4 > now;
+	stock::list < stock::matrix4 > then;
+	stock::matrix4 model;
+	stock::matrix4 before;
+
+	models::model_deltas ( file.nodes, mover.pose, deltas );
+	skinning_joints ( file.skins, file.nodes, deltas, now );
+	models::model_deltas ( file.nodes, mover.pose_before, deltas );
+	skinning_joints ( file.skins, file.nodes, deltas, then );
+	stock::bytes_copy ( &model, mover.model, 64 );
+	stock::bytes_copy ( &before, mover.before, 64 );
+
+	for ( int32_t j = 0; j < file.skinning.boxes.count ( ) && j < now.count ( ) && j < then.count ( ); j++ ) {
+
+		const skin_box& box = file.skinning.boxes [ j ];
+		streak_mover bone;
+		streak_row row;
+		stock::matrix4 at = model * now [ j ];
+		stock::matrix4 was = before * then [ j ];
+
+		stock::bytes_copy ( bone.model, &at, 64 );
+		stock::bytes_copy ( bone.before, &was, 64 );
+
+		if ( box.any && streaks_row ( bone, box.low, box.high, row ) )
+			out.push ( row );
+
+	}
+
+}
+
 bool graphics::streaks_boxes ( streak_drawer& drawer, const mesh_drawer& meshes, gpu::commands list, const stock::list < streak_mover >& movers, const float* view_projection, const float* eye, streak_picture& into ) {
 
 	gpu::pass_desc pass;
 	crease_lens lens;
 	int64_t offset = 0;
-	int32_t count = 0;
-	streak_row* rows = movers.empty ( ) ? nullptr : reinterpret_cast < streak_row* > ( instances_take ( drawer.on, drawer.rows, static_cast < int64_t > ( movers.count ( ) ) * STREAKS_ROW_BYTES, offset ) );
+	stock::list < streak_row > rows;
 
-	for ( int32_t i = 0; rows && i < movers.count ( ); i++ ) {
+	for ( int32_t i = 0; i < movers.count ( ); i++ ) {
 
 		const float low [ 3 ] = { -0.5f, -0.5f, -0.5f };
 		const float high [ 3 ] = { 0.5f, 0.5f, 0.5f };
@@ -412,9 +447,19 @@ bool graphics::streaks_boxes ( streak_drawer& drawer, const mesh_drawer& meshes,
 		if ( ( slot < 0 && !movers [ i ].file.empty ( ) ) || !streaks_row ( movers [ i ], slot < 0 ? low : meshes.files [ slot ].low, slot < 0 ? high : meshes.files [ slot ].high, row ) )
 			continue;
 
-		rows [ count++ ] = row;
+		rows.push ( row );
+
+		if ( slot >= 0 )
+			streaks_bones ( movers [ i ], meshes.files [ slot ], rows );
 
 	}
+
+	int64_t bytes = static_cast < int64_t > ( rows.count ( ) ) * STREAKS_ROW_BYTES;
+	uint8_t* filled = rows.empty ( ) ? nullptr : instances_take ( drawer.on, drawer.rows, bytes, offset );
+	int32_t count = filled ? rows.count ( ) : 0;
+
+	if ( filled )
+		stock::bytes_copy ( filled, rows.data ( ), bytes );
 
 	creases_lens ( view_projection, eye, lens );
 	lens.middle [ 2 ] = eye [ 0 ];

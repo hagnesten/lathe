@@ -1,7 +1,10 @@
 #include "tests/streaks_tests/streaks_tests.h"
+#include "tests/flesh_tests/flesh_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
+#include "animation/skeletal/poses/poses.h"
 #include "gpu/formats/formats.h"
+#include "graphics/meshes/meshes.h"
 #include "os/files/folders/folders.h"
 #include "play/drawing/drawing.h"
 #include "stock/math/quaternions/quaternions.h"
@@ -208,6 +211,124 @@ void tests::streaks_come_from_the_component ( check& report ) {
 
 }
 
+void tests::streaks_follow_bones ( check& report ) {
+
+	graphics::mesh_model_slot file;
+	graphics::streak_mover mover;
+	stock::list < graphics::streak_row > rows;
+	stock::matrix4 model = stock::translation ( { 3.0f, 0.0f, 0.0f } );
+	models::model limb;
+
+	flesh_limb ( limb );
+	file.nodes = limb.nodes;
+	file.skins = limb.skins;
+	file.skinning.firsts.push ( 0 );
+	graphics::skinning_boxes ( limb, file.skinning.firsts, 2, file.skinning.boxes );
+
+	if ( !report.expect ( file.skinning.boxes.count ( ) == 2 && file.skinning.boxes [ 0 ].any && file.skinning.boxes [ 1 ].any, "each bone of a limb has a box" ) )
+		return;
+
+	report.expect ( file.skinning.boxes [ 0 ].low [ 1 ] == 0.0f && file.skinning.boxes [ 0 ].high [ 1 ] == 1.0f && file.skinning.boxes [ 1 ].low [ 1 ] > 1.0f && file.skinning.boxes [ 1 ].high [ 1 ] == 2.0f, "which holds the points that follow it most" );
+	stock::bytes_copy ( mover.model, &model, 64 );
+	stock::bytes_copy ( mover.before, &model, 64 );
+	graphics::streaks_bones ( mover, file, rows );
+	report.expect ( rows.empty ( ), "a model without a pose adds no boxes for bones" );
+
+	for ( const models::model_node& node : limb.nodes ) {
+
+		mover.pose.push ( node.rest );
+		mover.pose_before.push ( node.rest );
+
+	}
+
+	mover.pose_before [ 1 ].rotation = stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, stock::pi_float * 0.5f );
+	graphics::streaks_bones ( mover, file, rows );
+
+	if ( !report.expect ( rows.count ( ) == 2, "a posed one adds a box for each" ) )
+		return;
+
+	const float points [ 2 ] [ 4 ] = { { 3.0f, 0.5f, 0.0f, 1.0f }, { 3.0f, 1.5f, 0.0f, 1.0f } };
+	const float expected [ 2 ] [ 3 ] = { { 3.0f, 0.5f, 0.0f }, { 2.5f, 1.0f, 0.0f } };
+	const char* what [ 2 ] = { "the upper bone, which held still, stays sharp", "a point on the lower bone was half a meter aside before it bent" };
+
+	for ( int32_t b = 0; b < 2; b++ ) {
+
+		float off = 0.0f;
+
+		for ( int32_t r = 0; r < 3; r++ ) {
+
+			float was = 0.0f;
+
+			for ( int32_t c = 0; c < 4; c++ )
+				was += rows [ b ].moved [ r ] [ c ] * points [ b ] [ c ];
+
+			off += stock::abs ( was - expected [ b ] [ r ] );
+
+		}
+
+		report.expect ( off < 0.0001f, what [ b ] );
+
+	}
+
+}
+
+void tests::streaks_come_from_a_character_that_stands ( check& report ) {
+
+	world::world game;
+	world::smoothing smooth;
+	stock::list < graphics::streak_mover > movers;
+
+	world::world_start ( game );
+
+	const int32_t kinds [ 3 ] = { game.types.position, game.types.model_3d, game.types.skeleton_3d };
+	world::entity stander = world::world_create_with ( game, kinds, 3 );
+	world::store_handle held [ 2 ];
+	int32_t joints = 2;
+
+	for ( int32_t h = 0; h < 2; h++ ) {
+
+		animation::pose posed;
+
+		posed.locals.push ( stock::transform ( ) );
+		posed.locals.push ( stock::transform ( ) );
+		posed.locals [ 1 ].position = { 0.0f, 1.0f, 0.0f };
+		posed.locals [ 1 ].rotation = stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, h == 1 ? stock::pi_float / 6.0f : 0.0f );
+		held [ h ] = world::store_make ( game.data, joints * SKELETONS_TRANSFORM_BYTES );
+		animation::skeletons_pose_write ( posed, world::store_bytes ( game.data, held [ h ] ) );
+
+	}
+
+	world::smoothing_capture ( smooth, game );
+	game.tick++;
+	game.last = &smooth;
+
+	uint8_t* cell = world::world_write ( game, stander, game.types.skeleton_3d );
+
+	stock::bytes_copy ( cell, &held [ 0 ], 8 );
+	stock::bytes_copy ( cell + 8, &held [ 1 ], 8 );
+	stock::bytes_copy ( cell + TYPES_SKELETON_3D_JOINTS, &joints, 4 );
+	play::drawing_movers_gather ( game, { 0.0, 0.0, 0.0 }, 0.04, 0.02, movers );
+
+	if ( report.expect ( movers.count ( ) == 1 && movers [ 0 ].pose.count ( ) == 2 && movers [ 0 ].pose_before.count ( ) == 2, "a character that stands while its arm swings is followed" ) ) {
+
+		stock::quaternion wanted = stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, stock::pi_float / 3.0f );
+		stock::quaternion was = movers [ 0 ].pose_before [ 1 ].rotation;
+
+		report.expect ( stock::abs ( was.z - wanted.z ) + stock::abs ( was.w - wanted.w ) < 0.0001f, "over the 60 degrees it swings in two ticks of 30" );
+		report.expect ( stock::bytes_equal ( movers [ 0 ].model, movers [ 0 ].before, 64 ), "and the character itself stays where it is" );
+
+	}
+
+	movers.clear ( );
+	world::smoothing_capture ( smooth, game );
+	game.tick++;
+	smooth.tick = game.tick;
+	play::drawing_movers_gather ( game, { 0.0, 0.0, 0.0 }, 0.04, 0.02, movers );
+	game.last = nullptr;
+	report.expect ( movers.empty ( ), "one whose pose is no longer written is left out" );
+
+}
+
 void tests::streaks_match_on_the_graphics_card ( check& report ) {
 
 	gpu_session session;
@@ -252,6 +373,8 @@ void tests::streaks_tests ( suite& into ) {
 	into.add ( "streaks_blur_with_the_camera", streaks_blur_with_the_camera );
 	into.add ( "streaks_follow_a_turning_box", streaks_follow_a_turning_box );
 	into.add ( "streaks_come_from_the_component", streaks_come_from_the_component );
+	into.add ( "streaks_follow_bones", streaks_follow_bones );
+	into.add ( "streaks_come_from_a_character_that_stands", streaks_come_from_a_character_that_stands );
 	into.add ( "streaks_match_on_the_graphics_card", streaks_match_on_the_graphics_card );
 
 }

@@ -25,6 +25,10 @@ namespace tests {
 
 	void streaks_come_from_the_component ( check& report );
 
+	void streaks_follow_bones ( check& report );
+
+	void streaks_come_from_a_character_that_stands ( check& report );
+
 	void streaks_match_on_the_graphics_card ( check& report );
 
 	void streaks_tests ( suite& into );

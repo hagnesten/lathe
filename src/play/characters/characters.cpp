@@ -637,6 +637,70 @@ bool play::characters_pose_shown ( const world::world& in, world::entity one, an
 
 }
 
+bool play::characters_pose_moved ( const world::world& in, world::entity one, float back, stock::list < stock::transform >& shown, stock::list < stock::transform >& before ) {
+
+	const world::entity_slot* slot = world::entities_slot ( in.entities, one );
+	lathe::skeleton_3d cell;
+	lathe::stepped_3d stepped;
+	lathe::pace_3d kept;
+	animation::pose now;
+	animation::pose then;
+	animation::pose drawn;
+
+	shown.clear ( );
+	before.clear ( );
+
+	if ( !slot || !in.last || !world::cells_read ( in, one, in.types.skeleton_3d, cell ) || cell.joints == 0 )
+		return false;
+
+	if ( world::cells_read ( in, one, in.types.stepped_3d, stepped ) && stepped.rate > 0.0f )
+		return false;
+
+	const world::table& rows = in.tables [ slot->table ];
+	const int32_t types [ 2 ] = { in.types.skeleton_3d, in.types.pace_3d };
+	bool written = false;
+
+	for ( int32_t type : types ) {
+
+		int32_t column = world::table_column_of ( rows, type );
+
+		written |= column != TABLE_NO_COLUMN && rows.chunks [ slot->chunk ].written [ column ] >= in.last->tick;
+
+	}
+
+	world::store_handle latest = world::cells_handle ( cell.pose );
+	world::store_handle earlier = world::cells_handle ( cell.before );
+	int32_t joints = static_cast < int32_t > ( cell.joints );
+	int32_t weights = static_cast < int32_t > ( cell.weights );
+
+	if ( !written || !animation::skeletons_pose_read ( world::store_bytes ( in.data, latest ), world::store_size ( in.data, latest ), joints, weights, now ) || !animation::skeletons_pose_read ( world::store_bytes ( in.data, earlier ), world::store_size ( in.data, earlier ), joints, weights, then ) )
+		return false;
+
+	if ( now.locals.count ( ) != then.locals.count ( ) || stock::bytes_equal ( now.locals.data ( ), then.locals.data ( ), static_cast < int64_t > ( now.locals.count ( ) ) * static_cast < int64_t > ( sizeof ( stock::transform ) ) ) || !characters_pose_shown ( in, one, drawn ) || drawn.locals.count ( ) != now.locals.count ( ) )
+		return false;
+
+	if ( world::cells_read ( in, one, in.types.pace_3d, kept ) && kept.span > 1 )
+		back /= static_cast < float > ( kept.span );
+
+	for ( int32_t j = 0; j < now.locals.count ( ); j++ ) {
+
+		const stock::transform& at = now.locals [ j ];
+		const stock::transform& was = then.locals [ j ];
+		stock::transform made = drawn.locals [ j ];
+
+		made.position = made.position - ( at.position - was.position ) * back;
+		made.rotation = stock::slerp ( made.rotation, stock::normalize ( was.rotation * stock::conjugate ( at.rotation ) * made.rotation ), back );
+		made.scale = made.scale - ( at.scale - was.scale ) * back;
+		before.push ( made );
+
+	}
+
+	shown = stock::move ( drawn.locals );
+
+	return true;
+
+}
+
 void play::characters_drawn ( const world::world& in, world::entity one, graphics::mesh_item& item ) {
 
 	animation::pose posed;
