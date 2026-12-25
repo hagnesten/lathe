@@ -380,7 +380,8 @@ void gui::paint_words_in ( const context& ui, const node& one, const stock::text
 
 	fonts::text_layout made;
 	fonts::text_style style;
-	float room = one.width - one.padding * 2.0f - one.inset * ( one.left_inset ? 1.0f : 2.0f ) - lead;
+	float arrow = one.kind == node_kind::CHOICE ? FLOATING_ARROW + ui.look->space_small : 0.0f;
+	float room = one.width - one.padding * 2.0f - one.inset * ( one.left_inset ? 1.0f : 2.0f ) - lead - arrow;
 	stock::text shown = bare ? stock::text ( ) : one.focused && one.kind == node_kind::FIELD ? words : one.numeric ? paint_fit_number ( ui, words, one.text_size, room, one.font ) : paint_fit ( ui, words, one.text_size, room, one.cut_start, one.cut_middle, one.font );
 
 	style.size = one.text_size;
