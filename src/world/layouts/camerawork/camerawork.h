@@ -32,6 +32,28 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::gather_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::gather_2d, group, .tip = "The number of the group to keep in view" ),
+		ROWS_FIELD ( lathe::gather_2d, edge, .tip = "Room left around the group on every side, in units" ),
+		ROWS_FIELD ( lathe::gather_2d, least, .tip = "The smallest height of the view, in units" ),
+		ROWS_FIELD ( lathe::gather_2d, most, .tip = "The largest height of the view, in units" ),
+		ROWS_FIELD ( lathe::gather_2d, settle, .tip = "Seconds until the zoom has nearly caught up; 0 keeps up exactly" ),
+		ROWS_FIELD ( lathe::gather_2d, span, .tip = "Kept by the engine: the width and height the group takes" ),
+		ROWS_FIELD ( lathe::gather_2d, before, .tip = "Kept by the engine: the same one tick earlier" ),
+		ROWS_FIELD ( lathe::gather_2d, held, .tip = "Kept by the engine: how many entities are in the group" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::gathered_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::gathered_2d, group, .tip = "The number of the group it belongs to" ),
+		ROWS_FIELD ( lathe::gathered_2d, size, .tip = "The width and height kept in view around it, multiplied by the entity's scale" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::shot > [ ] = {
 
 		ROWS_FIELD ( lathe::shot, rank, .tip = "The camera with the highest rank shows" ),

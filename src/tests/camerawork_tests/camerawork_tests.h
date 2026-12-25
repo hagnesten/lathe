@@ -54,6 +54,12 @@ namespace tests {
 
 	void camerawork_rooms_changing_every_tick_never_jump ( check& report );
 
+	world::entity camerawork_member ( camerawork_bench& bench, uint32_t group, double x, double y );
+
+	void camerawork_group_stays_in_view ( check& report );
+
+	void camerawork_group_zooms_in_the_time_it_says ( check& report );
+
 	void camerawork_shots_blend_and_turn_back_without_a_jump ( check& report );
 
 	void camerawork_shots_blend_3d_cameras ( check& report );

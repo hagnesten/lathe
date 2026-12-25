@@ -1,4 +1,5 @@
 #include "play/camerawork/pursuing/pursuing.h"
+#include "play/camerawork/gathering/gathering.h"
 #include "play/camerawork/shots/shots.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -14,8 +15,8 @@ void play::pursuing_add ( world::schedule& plan, const world::type_registry* typ
 	if ( world::schedule_find ( plan, PURSUING_SYSTEM ) >= 0 )
 		return;
 
-	const int32_t reads [ 8 ] = { types->tick, types->room_2d, types->parent, types->children, types->rotation, types->scale, types->rotation_2d, types->scale_2d };
-	const int32_t writes [ 3 ] = { types->follow_2d, types->position, types->position_2d };
+	const int32_t reads [ 9 ] = { types->tick, types->room_2d, types->gathered_2d, types->parent, types->children, types->rotation, types->scale, types->rotation_2d, types->scale_2d };
+	const int32_t writes [ 4 ] = { types->follow_2d, types->gather_2d, types->position, types->position_2d };
 	world::system_record made;
 
 	made.name = stock::text ( PURSUING_SYSTEM );
@@ -65,14 +66,20 @@ void play::pursuing_one ( world::world& in, world::entity one, float step ) {
 
 	lathe::follow_2d follow;
 	world::entity target;
+	stock::vector3d at;
 
 	pursuing_read ( in, one, follow );
 	stock::bytes_copy ( &target, &follow.target, 8 );
 
-	if ( !world::transforms_placed ( in, target ) )
-		return;
+	if ( !gathering_aim ( in, one, step, at ) ) {
 
-	stock::vector3d at = world::transforms_world ( in, target ).position;
+		if ( !world::transforms_placed ( in, target ) )
+			return;
+
+		at = world::transforms_world ( in, target ).position;
+
+	}
+
 	stock::vector3d eye = world::transforms_world ( in, one ).position;
 	double x = at.x + follow.offset.x;
 	double y = at.y + follow.offset.y;

@@ -49,6 +49,26 @@ namespace lathe {
 
 	};
 
+	struct gather_2d {
+
+		uint32_t group = 0;
+		float edge = 1.0f;
+		float least = 10.0f;
+		float most = 40.0f;
+		float settle = 0.5f;
+		vector2 span;
+		vector2 before;
+		uint32_t held = 0;
+
+	};
+
+	struct gathered_2d {
+
+		uint32_t group = 0;
+		vector2 size = { 1.0f, 1.0f };
+
+	};
+
 	struct shot {
 
 		int32_t rank = 0;

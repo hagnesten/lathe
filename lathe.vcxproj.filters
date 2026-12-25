@@ -3436,6 +3436,9 @@
     <Filter Include="src\play\camerawork">
       <UniqueIdentifier>{21537D90-0D3A-54C6-DCC7-7B9F93239CE1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\camerawork\gathering">
+      <UniqueIdentifier>{E3FA6043-AD63-C899-DCC7-2374196BE915}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\camerawork\pursuing">
       <UniqueIdentifier>{444AB36A-E982-123B-CB04-FDC164691D37}</UniqueIdentifier>
     </Filter>
@@ -10416,6 +10419,9 @@
     <ClCompile Include="src\play\breaking\breaking.cpp">
       <Filter>src\play\breaking</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\camerawork\gathering\gathering.cpp">
+      <Filter>src\play\camerawork\gathering</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\camerawork\pursuing\pursuing.cpp">
       <Filter>src\play\camerawork\pursuing</Filter>
     </ClCompile>
@@ -17338,6 +17344,9 @@
     </ClInclude>
     <ClInclude Include="src\play\breaking\breaking.h">
       <Filter>src\play\breaking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\camerawork\gathering\gathering.h">
+      <Filter>src\play\camerawork\gathering</Filter>
     </ClInclude>
     <ClInclude Include="src\play\camerawork\pursuing\pursuing.h">
       <Filter>src\play\camerawork\pursuing</Filter>

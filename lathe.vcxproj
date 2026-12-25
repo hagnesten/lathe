@@ -1013,6 +1013,7 @@
     <ClCompile Include="src\play\bodies\bodies.cpp" />
     <ClCompile Include="src\play\break_looks\break_looks.cpp" />
     <ClCompile Include="src\play\breaking\breaking.cpp" />
+    <ClCompile Include="src\play\camerawork\gathering\gathering.cpp" />
     <ClCompile Include="src\play\camerawork\pursuing\pursuing.cpp" />
     <ClCompile Include="src\play\camerawork\shaking\shaking.cpp" />
     <ClCompile Include="src\play\camerawork\shots\shots.cpp" />
@@ -3322,6 +3323,7 @@
     <ClInclude Include="src\play\bodies\bodies.h" />
     <ClInclude Include="src\play\break_looks\break_looks.h" />
     <ClInclude Include="src\play\breaking\breaking.h" />
+    <ClInclude Include="src\play\camerawork\gathering\gathering.h" />
     <ClInclude Include="src\play\camerawork\pursuing\pursuing.h" />
     <ClInclude Include="src\play\camerawork\shaking\shaking.h" />
     <ClInclude Include="src\play\camerawork\shots\shots.h" />

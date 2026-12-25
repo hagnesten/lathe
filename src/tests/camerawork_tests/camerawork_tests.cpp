@@ -197,6 +197,84 @@ void tests::camerawork_rooms_changing_every_tick_never_jump ( check& report ) {
 
 }
 
+world::entity tests::camerawork_member ( camerawork_bench& bench, uint32_t group, double x, double y ) {
+
+	world::entity made = drawing_entity ( bench.game, x, y, 0.0 );
+	lathe::gathered_2d member;
+
+	member.group = group;
+	camerawork_put ( bench.game, made, bench.game.types.gathered_2d, &member, sizeof ( member ) );
+
+	return made;
+
+}
+
+void tests::camerawork_group_stays_in_view ( check& report ) {
+
+	camerawork_bench bench;
+	lathe::gather_2d gather;
+
+	camerawork_start ( bench, 60 );
+	bench.follow = lathe::follow_2d ( );
+	bench.follow.settle = 0.0f;
+	gather.group = 2;
+	gather.least = 9.0f;
+	gather.settle = 0.0f;
+	camerawork_put ( bench.game, bench.eye, bench.game.types.follow_2d, &bench.follow, sizeof ( bench.follow ) );
+	camerawork_put ( bench.game, bench.eye, bench.game.types.gather_2d, &gather, sizeof ( gather ) );
+	camerawork_run ( bench, 1 );
+	report.expect ( camerawork_look ( bench ).x == 0.0 && camerawork_look ( bench ).height == 9.0f, "with nobody in the group the camera keeps its place and its own height" );
+
+	world::entity first = camerawork_member ( bench, 2, -10.0, 4.0 );
+	world::entity second = camerawork_member ( bench, 2, 10.0, 4.0 );
+
+	camerawork_member ( bench, 1, 500.0, 500.0 );
+	camerawork_run ( bench, 1 );
+	report.expect ( camerawork_look ( bench ).x == 0.0 && camerawork_look ( bench ).y == 4.0, "the view centers on the group and leaves other groups out" );
+	report.expect ( drawing_near ( camerawork_look ( bench ).height, 12.9375f ), "21 units of group and one of room on each side fill the width of the view" );
+	camerawork_move ( bench.game, second, -10.0, 24.0 );
+	camerawork_run ( bench, 1 );
+	report.expect ( drawing_near ( camerawork_look ( bench ).height, 23.0f ) && camerawork_look ( bench ).y == 14.0, "a group that is taller than the view is wide fills its height" );
+	camerawork_move ( bench.game, second, -10.0, 4.0 );
+	camerawork_run ( bench, 1 );
+	report.expect ( camerawork_look ( bench ).height == 9.0f, "a group in one place is shown no closer than least" );
+	camerawork_move ( bench.game, second, 200.0, 4.0 );
+	camerawork_run ( bench, 1 );
+	report.expect ( camerawork_look ( bench ).height == 40.0f && camerawork_look ( bench ).x == 95.0, "and one spread too far no wider than most" );
+	world::world_destroy ( bench.game, first );
+	camerawork_run ( bench, 1 );
+	report.expect ( camerawork_look ( bench ).height == 9.0f && camerawork_look ( bench ).x == 200.0, "an entity that is gone no longer counts" );
+
+}
+
+void tests::camerawork_group_zooms_in_the_time_it_says ( check& report ) {
+
+	const int32_t rates [ 3 ] = { 30, 60, 128 };
+
+	for ( int32_t rate : rates ) {
+
+		camerawork_bench bench;
+		lathe::gather_2d gather;
+
+		camerawork_start ( bench, rate );
+		gather.least = 1.0f;
+		gather.edge = 0.0f;
+		camerawork_put ( bench.game, bench.eye, bench.game.types.follow_2d, &bench.follow, sizeof ( bench.follow ) );
+		camerawork_put ( bench.game, bench.eye, bench.game.types.gather_2d, &gather, sizeof ( gather ) );
+		camerawork_member ( bench, 0, 0.0, 0.0 );
+
+		world::entity other = camerawork_member ( bench, 0, 0.0, 9.0 );
+
+		camerawork_run ( bench, 1 );
+		report.expect ( drawing_near ( camerawork_look ( bench ).height, 10.0f ), "the first tick shows the whole group" );
+		camerawork_move ( bench.game, other, 0.0, 19.0 );
+		camerawork_run ( bench, rate / 2 );
+		report.expect ( drawing_near ( camerawork_look ( bench ).height, 19.502f ), stock::writer ( ).add ( "after settle seconds a twentieth of the zoom is left at " ).number ( rate ).add ( " ticks a second" ).get ( ) );
+
+	}
+
+}
+
 void tests::camerawork_shots_blend_and_turn_back_without_a_jump ( check& report ) {
 
 	camerawork_bench bench;
@@ -538,18 +616,20 @@ void tests::camerawork_types_match_the_sdk ( check& report ) {
 	code::model mirror;
 	lathe::follow_2d follow;
 	lathe::room_2d room;
+	lathe::gather_2d gather;
+	lathe::gathered_2d member;
 	lathe::shot shot;
 	lathe::shake shake;
 
 	world::world_start ( game );
 	code::model_builtins ( mirror );
 
-	const char* names [ 5 ] = { "lathe::follow_2d", "lathe::room_2d", "lathe::shot", "lathe::shake", "lathe::jolt" };
-	const int32_t kinds [ 5 ] = { game.types.follow_2d, game.types.room_2d, game.types.shot, game.types.shake, game.types.jolt };
-	const void* defaults [ 5 ] = { &follow, &room, &shot, &shake, nullptr };
-	const int32_t sizes [ 5 ] = { static_cast < int32_t > ( sizeof ( follow ) ), static_cast < int32_t > ( sizeof ( room ) ), static_cast < int32_t > ( sizeof ( shot ) ), static_cast < int32_t > ( sizeof ( shake ) ), static_cast < int32_t > ( sizeof ( lathe::jolt ) ) };
+	const char* names [ 7 ] = { "lathe::follow_2d", "lathe::room_2d", "lathe::gather_2d", "lathe::gathered_2d", "lathe::shot", "lathe::shake", "lathe::jolt" };
+	const int32_t kinds [ 7 ] = { game.types.follow_2d, game.types.room_2d, game.types.gather_2d, game.types.gathered_2d, game.types.shot, game.types.shake, game.types.jolt };
+	const void* defaults [ 7 ] = { &follow, &room, &gather, &member, &shot, &shake, nullptr };
+	const int32_t sizes [ 7 ] = { static_cast < int32_t > ( sizeof ( follow ) ), static_cast < int32_t > ( sizeof ( room ) ), static_cast < int32_t > ( sizeof ( gather ) ), static_cast < int32_t > ( sizeof ( member ) ), static_cast < int32_t > ( sizeof ( shot ) ), static_cast < int32_t > ( sizeof ( shake ) ), static_cast < int32_t > ( sizeof ( lathe::jolt ) ) };
 
-	for ( int32_t t = 0; t < 5; t++ ) {
+	for ( int32_t t = 0; t < 7; t++ ) {
 
 		const world::type_record* record = world::types_at ( game.types, kinds [ t ] );
 		int32_t found = code::model_find_type ( mirror, stock::text ( names [ t ] ), stock::text ( ) );
@@ -570,6 +650,8 @@ void tests::camerawork_tests ( suite& into ) {
 	into.add ( "camerawork_follow_leaves_a_free_box_looks_ahead_and_leaps", camerawork_follow_leaves_a_free_box_looks_ahead_and_leaps );
 	into.add ( "camerawork_rooms_hold_the_view_and_ease_between_them", camerawork_rooms_hold_the_view_and_ease_between_them );
 	into.add ( "camerawork_rooms_changing_every_tick_never_jump", camerawork_rooms_changing_every_tick_never_jump );
+	into.add ( "camerawork_group_stays_in_view", camerawork_group_stays_in_view );
+	into.add ( "camerawork_group_zooms_in_the_time_it_says", camerawork_group_zooms_in_the_time_it_says );
 	into.add ( "camerawork_shots_blend_and_turn_back_without_a_jump", camerawork_shots_blend_and_turn_back_without_a_jump );
 	into.add ( "camerawork_shots_blend_3d_cameras", camerawork_shots_blend_3d_cameras );
 	into.add ( "camerawork_jolts_shake_the_view_and_fade", camerawork_jolts_shake_the_view_and_fade );

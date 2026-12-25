@@ -41,6 +41,7 @@
 #include "play/stretching/stretching.h"
 #include "play/tiling/tiling.h"
 #include "play/shadowing/shadowing.h"
+#include "play/camerawork/gathering/gathering.h"
 #include "play/camerawork/pursuing/pursuing.h"
 #include "play/camerawork/shaking/shaking.h"
 #include "play/camerawork/shots/shots.h"
@@ -835,7 +836,7 @@ play::drawing_camera play::drawing_camera_read ( const world::world& in, world::
 	stock::bytes_copy ( made.background, cell + 4, 16 );
 	stock::bytes_copy ( &made.pixels, cell + 20, 4 );
 	made.coarse = cell [ 40 ] != 0;
-	made.height = tall > 0.0f ? tall : DRAWING_HEIGHT;
+	made.height = gathering_height ( in, one, tall > 0.0f ? tall : DRAWING_HEIGHT, height > 0.0f ? width / height : 0.0f );
 	made.sees = framing_sees ( in, one );
 
 	float scale = drawing_frame_of ( made, width, height ).scale;
