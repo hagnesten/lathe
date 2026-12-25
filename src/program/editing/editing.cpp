@@ -1644,6 +1644,8 @@ void program::editing_profile_frames ( workshop::shell& made, int32_t width, int
 
 	workshop::shell_act ( made, "profiler_pause" );
 	made.play.paused = paused;
+	workshop::stilling_rest ( made.still );
+	workshop::stilling_drop ( made.still, on );
 	graphics::canvas_stop ( paint );
 	gpu::texture_destroy ( on, target );
 	gpu::device_close ( on );
@@ -1738,6 +1740,20 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 
 	}
 
+	int64_t traced_until = os::clock_now ( ) + EDITING_STILL_MOST;
+
+	while ( gpu::device_valid ( on ) && made.still.on && !graphics::developing_done ( made.still.order ) && os::clock_now ( ) < traced_until ) {
+
+		if ( !graphics::offscreen_draw ( on, width, height, clear, editing_fill, &picture, pixels, why ) )
+			break;
+
+		os::clock_rest ( EDITING_SHOT_REST );
+
+	}
+
+	if ( made.still.on )
+		editing_settle_frames ( made, width, height );
+
 	if ( made.audit ) {
 
 		stock::list < gui::audit_note > notes;
@@ -1761,6 +1777,8 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 	if ( gpu::device_valid ( on ) ) {
 
 		drawn = graphics::offscreen_draw ( on, width, height, clear, editing_fill, &picture, pixels, why, OFFSCREEN_SETTLED );
+		workshop::stilling_rest ( made.still );
+		workshop::stilling_drop ( made.still, on );
 		gpu::device_close ( on );
 
 	}
@@ -1807,7 +1825,7 @@ bool program::editing_grab ( workshop::shell& made, gpu::device on, int32_t widt
 
 	picture.made = &made;
 
-	bool fine = width > 0 && height > 0 && graphics::offscreen_draw ( on, width, height, clear, editing_fill, &picture, pixels, why ) && capture_save ( path.get ( ), width, height, pixels );
+	bool fine = width > 0 && height > 0 && graphics::offscreen_draw ( on, width, height, clear, editing_fill, &picture, pixels, why, OFFSCREEN_SETTLED ) && capture_save ( path.get ( ), width, height, pixels );
 
 	if ( fine )
 		said.add ( "grabbed " ).add ( path ).add ( ", " ).number ( width ).letter ( 'x' ).number ( height ).letter ( '\n' );
@@ -2341,6 +2359,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( presenting )
 			tools::marks_end ( );
 
+		workshop::shell_act_later ( made );
 		play::delays_picture ( made.presses, drawing_from, os::clock_now ( ) );
 
 		if ( made.frame_cap > 0 && feed.empty ( ) ) {
@@ -2425,6 +2444,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	gpu::wait_idle ( on );
 	graphics::packs_stop ( packs );
 	graphics::priming_stop ( priming );
+	workshop::stilling_rest ( made.still );
+	workshop::stilling_drop ( made.still, on );
 	outposts_stop ( posts, on );
 	graphics::canvas_stop ( paint );
 	editing_hdr_stop ( on, hdr );

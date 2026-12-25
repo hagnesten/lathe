@@ -1804,6 +1804,9 @@
     <Filter Include="src\graphics\stills\developing">
       <UniqueIdentifier>{91B2A84A-EC06-002A-E243-D22C4B73DC44}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\stills\gathering">
+      <UniqueIdentifier>{D0136DA5-2487-2A32-5D99-1E0479D21AA6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\stills\looks">
       <UniqueIdentifier>{30C41B78-73B3-CEF5-8428-1001B75448AA}</UniqueIdentifier>
     </Filter>
@@ -6403,6 +6406,9 @@
     <Filter Include="src\tests\stepping_tests">
       <UniqueIdentifier>{5A61654B-20B5-298B-6B49-E1450185DD62}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\stilling_tests">
+      <UniqueIdentifier>{FF4A29F9-7E0E-2F5B-8B38-AF2A9A7E0CA2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\stills_tests">
       <UniqueIdentifier>{B007BF7E-31DB-CFEB-668F-CF6F1BB5B2A7}</UniqueIdentifier>
     </Filter>
@@ -7254,6 +7260,9 @@
     </Filter>
     <Filter Include="src\workshop\stepping">
       <UniqueIdentifier>{5B61083B-C27E-4E68-3455-C9878151791A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\stilling">
+      <UniqueIdentifier>{5B486F69-862C-B400-DFAC-668A298BF5B2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\stowing">
       <UniqueIdentifier>{FE10F401-FFD4-963B-2E3F-394500D3CB23}</UniqueIdentifier>
@@ -9407,6 +9416,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\stills\developing\developing.cpp">
       <Filter>src\graphics\stills\developing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\stills\gathering\gathering.cpp">
+      <Filter>src\graphics\stills\gathering</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\stills\looks\looks.cpp">
       <Filter>src\graphics\stills\looks</Filter>
@@ -13548,6 +13560,9 @@
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp">
       <Filter>src\tests\stepping_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\stilling_tests\stilling_tests.cpp">
+      <Filter>src\tests\stilling_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\stills_tests\stills_tests.cpp">
       <Filter>src\tests\stills_tests</Filter>
     </ClCompile>
@@ -14378,6 +14393,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\stepping\stepping.cpp">
       <Filter>src\workshop\stepping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\stilling\stilling.cpp">
+      <Filter>src\workshop\stilling</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\stowing\stowing.cpp">
       <Filter>src\workshop\stowing</Filter>
@@ -16615,6 +16633,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\stills\developing\developing.h">
       <Filter>src\graphics\stills\developing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\stills\gathering\gathering.h">
+      <Filter>src\graphics\stills\gathering</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\stills\looks\looks.h">
       <Filter>src\graphics\stills\looks</Filter>
@@ -20873,6 +20894,9 @@
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h">
       <Filter>src\tests\stepping_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\stilling_tests\stilling_tests.h">
+      <Filter>src\tests\stilling_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\stills_tests\stills_tests.h">
       <Filter>src\tests\stills_tests</Filter>
     </ClInclude>
@@ -21709,6 +21733,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\stepping\stepping.h">
       <Filter>src\workshop\stepping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\stilling\stilling.h">
+      <Filter>src\workshop\stilling</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\stowing\stowing.h">
       <Filter>src\workshop\stowing</Filter>

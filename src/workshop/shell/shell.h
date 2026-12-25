@@ -42,6 +42,7 @@
 #include "workshop/suggesting/suggesting.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/handsets/handsets.h"
+#include "workshop/stilling/stilling.h"
 #include "workshop/parcels/parcels.h"
 #include "workshop/profiling/profiling.h"
 #include "play/delays/delays.h"
@@ -820,6 +821,8 @@ namespace workshop {
 		int32_t frame_cap = 0;
 		int32_t game_shape = 0;
 		handset_state handset;
+		still_session still;
+		stock::list < stock::text > later;
 		int32_t scene_part = 0;
 		int32_t hdr_range = 0;
 		int32_t hdr_shown = 0;
@@ -957,6 +960,8 @@ namespace workshop {
 	action_result shell_act ( shell& made, const char* line );
 
 	void shell_act ( shell& made, const action_line& line );
+
+	void shell_act_later ( shell& made );
 
 	void shell_dropped ( shell& made, const stock::list < stock::text >& files );
 

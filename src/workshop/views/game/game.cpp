@@ -1,6 +1,9 @@
 #include "workshop/views/game/game.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/button/button.h"
+#include "gui/widgets/progress/progress.h"
+#include "os/time/clock/clock.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/icon/icon.h"
@@ -23,7 +26,10 @@ void workshop::views_game ( shell& made ) {
 	gui::context& ui = made.ui;
 	network_play& network = made.network;
 
+	stilling_keep ( made.still, made.play );
 	views_game_bar ( made );
+
+	views_game_still_bars ( made );
 
 	if ( !network.running ) {
 
@@ -124,35 +130,26 @@ void workshop::views_game_bar ( shell& made ) {
 
 	const handset& device = handsets_of ( made.handset );
 	bool framed = device.width > 0;
+	int32_t width = framed ? device.width : game ? game->width : 0;
+	int32_t height = framed ? device.height : game ? game->height : 0;
 
-	if ( framed && !narrow )
-		views_game_size ( made, device.width, device.height );
-	else if ( !framed && game && game->width > 0 && game->height > 0 )
-		views_game_size ( made, game->width, game->height );
-
-	stock::list < stock::text > shapes;
-	int32_t shaped = -1;
-
-	for ( int32_t i = 0; i < PACING_SHAPES; i++ )
-		shapes.push ( stock::text ( pacing_shape_title ( i ) ) );
+	if ( !narrow && width > 0 && height > 0 )
+		views_game_size ( made, width, height );
 
 	views_game_device ( made );
 
-	if ( framed && !narrow )
+	if ( !narrow && framed )
 		views_game_handling ( made );
-
-	int32_t shape = ui.nodes.count ( );
-
-	if ( !framed && gui::choice ( ui, "aspect", pacing_shape_title ( made.game_shape ), shapes, shaped ) && shaped >= 0 && shaped < PACING_SHAPES )
-		shell_act ( made, action_line ( "game_aspect" ).text ( "aspect", pacing_shape_name ( shaped ) ) );
-
-	if ( !framed )
-		gui::tip ( ui, shape, shell_tip ( made, "game_aspect" ).get ( ) );
+	else if ( !narrow )
+		views_game_shape ( made );
 
 	if ( watched && !narrow )
 		views_game_watch ( made );
 
 	gui::space ( ui, "middle", 1.0f );
+
+	if ( !narrow )
+		views_game_still ( made );
 
 	int32_t ticked = ui.nodes.count ( );
 
@@ -173,15 +170,34 @@ void workshop::views_game_bar ( shell& made ) {
 	gui::tip ( ui, chosen, shell_tip ( made, "game_frame_rate" ).get ( ) );
 	gui::end ( ui );
 
-	if ( framed && narrow ) {
+	if ( narrow ) {
 
 		int32_t held = gui::row ( ui, "device bar", made.look.space_small );
 
 		gui::size ( ui, held, 0.0f, GAME_BAR );
 		gui::align ( ui, held, gui::node_align::CENTER );
 		ui.nodes [ held ].inset = made.look.space;
-		views_game_size ( made, device.width, device.height );
-		views_game_handling ( made );
+
+		if ( framed )
+			views_game_handling ( made );
+		else
+			views_game_shape ( made );
+
+		if ( width > 0 && height > 0 ) {
+
+			int32_t sized = views_game_size ( made, width, height );
+
+			gui::grow ( ui, sized, 1.0f );
+			gui::keep_start ( ui, sized );
+
+		}
+		else {
+
+			gui::space ( ui, "device middle", 1.0f );
+
+		}
+
+		views_game_still ( made );
 		gui::end ( ui );
 
 	}
@@ -218,9 +234,27 @@ void workshop::views_game_device ( shell& made ) {
 
 }
 
-void workshop::views_game_size ( shell& made, int32_t width, int32_t height ) {
+void workshop::views_game_shape ( shell& made ) {
 
-	gui::label ( made.ui, stock::writer ( ).number ( width ).add ( " \xC3\x97 " ).number ( height ).get ( ), gui::tone::TEXT_DIM );
+	gui::context& ui = made.ui;
+	stock::list < stock::text > shapes;
+	int32_t shaped = -1;
+
+	for ( int32_t i = 0; i < PACING_SHAPES; i++ )
+		shapes.push ( stock::text ( pacing_shape_title ( i ) ) );
+
+	int32_t shape = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "aspect", pacing_shape_title ( made.game_shape ), shapes, shaped ) && shaped >= 0 && shaped < PACING_SHAPES )
+		shell_act ( made, action_line ( "game_aspect" ).text ( "aspect", pacing_shape_name ( shaped ) ) );
+
+	gui::tip ( ui, shape, shell_tip ( made, "game_aspect" ).get ( ) );
+
+}
+
+int32_t workshop::views_game_size ( shell& made, int32_t width, int32_t height ) {
+
+	return gui::label ( made.ui, stock::writer ( ).number ( width ).add ( " \xC3\x97 " ).number ( height ).get ( ), gui::tone::TEXT_DIM );
 
 }
 
@@ -247,6 +281,111 @@ void workshop::views_game_handling ( shell& made ) {
 		shell_act ( made, made.handset.touch ? "game_device touch=off" : "game_device touch=on" );
 
 	gui::tip ( ui, touched, tip.get ( ) );
+
+}
+
+void workshop::views_game_still ( shell& made ) {
+
+	if ( !made.play.playing || made.network.running )
+		return;
+
+	gui::context& ui = made.ui;
+	const char* action = made.still.on ? "still_stop" : "still_start";
+	int32_t still = ui.nodes.count ( );
+
+	if ( gui::selectable ( ui, "Still", made.still.on ) )
+		shell_act ( made, action );
+
+	gui::with_icon ( ui, still, gui::glyph::PICTURE );
+	gui::tip ( ui, still, shell_tip ( made, action ).get ( ) );
+
+}
+
+void workshop::views_game_still_bars ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	const still_session& still = made.still;
+	const gui::node* last = gui::nodes_before ( ui, ui.nodes [ ui.open.back ( ) ].id );
+	bool narrow = last && last->width < GAME_NARROW;
+
+	if ( !still.on )
+		return;
+
+	int32_t bar = gui::row ( ui, "still bar", made.look.space_small );
+	stock::list < stock::text > widths;
+	stock::list < stock::text > counts;
+	int32_t wide = -1;
+	int32_t many = -1;
+
+	gui::size ( ui, bar, 0.0f, GAME_BAR );
+	gui::align ( ui, bar, gui::node_align::CENTER );
+	ui.nodes [ bar ].inset = made.look.space;
+
+	for ( int32_t i = 0; i < STILLING_WIDTHS; i++ )
+		widths.push ( stock::writer ( ).number ( stilling_width ( i ) ).add ( " wide" ).take ( ) );
+
+	for ( int32_t i = 0; i < STILLING_COUNTS; i++ )
+		counts.push ( stock::writer ( ).number ( stilling_count ( i ) ).add ( " samples" ).take ( ) );
+
+	int32_t sized = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "still width", stock::writer ( ).number ( still.width ).add ( " wide" ).take ( ).get ( ), widths, wide ) && wide >= 0 && wide < STILLING_WIDTHS )
+		shell_act ( made, action_line ( "still_start" ).number ( "width", stilling_width ( wide ) ).number ( "samples", still.order.samples ) );
+
+	gui::tip ( ui, sized, "The picture's width in pixels. Another one starts the still again" );
+
+	int32_t counted = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "still samples", stock::writer ( ).number ( still.order.samples ).add ( " samples" ).take ( ).get ( ), counts, many ) && many >= 0 && many < STILLING_COUNTS )
+		shell_act ( made, action_line ( "still_start" ).number ( "width", still.width ).number ( "samples", stilling_count ( many ) ) );
+
+	gui::tip ( ui, counted, "How many paths of light each pixel gets. Another number starts the still again" );
+
+	if ( narrow )
+		gui::space ( ui, "still middle", 1.0f );
+	else
+		views_game_gathered ( made );
+
+	int32_t saved = ui.nodes.count ( );
+
+	if ( gui::button ( ui, "Save" ) )
+		shell_act ( made, "still_save" );
+
+	gui::with_icon ( ui, saved, gui::glyph::SAVE );
+	gui::tip ( ui, saved, shell_tip ( made, "still_save" ).get ( ) );
+	gui::end ( ui );
+
+	if ( !narrow )
+		return;
+
+	int32_t below = gui::row ( ui, "still progress bar", made.look.space_small );
+
+	gui::size ( ui, below, 0.0f, GAME_BAR );
+	gui::align ( ui, below, gui::node_align::CENTER );
+	ui.nodes [ below ].inset = made.look.space;
+	views_game_gathered ( made );
+	gui::end ( ui );
+
+}
+
+void workshop::views_game_gathered ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	const still_session& still = made.still;
+	stock::writer told;
+	int32_t both = gui::row ( ui, "still told", made.look.space );
+
+	gui::grow ( ui, both, 1.0f );
+	gui::align ( ui, both, gui::node_align::CENTER );
+	gui::progress ( ui, "still progress", static_cast < float > ( graphics::developing_gathered ( still.order ) ) / static_cast < float > ( stock::max ( still.order.samples, 1 ) ) );
+	stilling_tell ( still, os::clock_now ( ), told );
+
+	int32_t said = gui::label ( ui, told.get ( ), gui::tone::TEXT_DIM );
+
+	gui::grow ( ui, said, 1.0f );
+	gui::keep_start ( ui, said );
+	gui::tip ( ui, said, told.get ( ) );
+	gui::end ( ui );
 
 }
 
@@ -424,12 +563,16 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 	graphics::canvas_rectangle ( paint, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ], black );
 	graphics::canvas_transform_push ( paint, shift );
 
+	if ( playing && !tile.guest && steered && reached )
+		stilling_wear ( made.still, paint, width, height );
+
 	if ( playing && play::prelude_running ( play.prelude ) )
 		play::prelude_draw ( play.prelude, paint, 0.0f, 0.0f, width, height );
 	else
 		play::play_draw ( *in, *plan, *host, screen, paint, 0.0f, 0.0f, width, height, time, playing && ( !tile.guest || tile.guest->session.peers.on ) ? &play.smooth : nullptr );
 
 	in->quality_shown = -1;
+	paint.still = nullptr;
 	graphics::canvas_transform_pop ( paint );
 
 	if ( tile.guest )

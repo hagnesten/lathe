@@ -125,6 +125,8 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.frame_cap = &made.frame_cap;
 	at.game_shape = &made.game_shape;
 	at.handset = &made.handset;
+	at.still = &made.still;
+	at.later = &made.later;
 	at.scene_part = &made.scene_part;
 	at.hdr_range = &made.hdr_range;
 	at.shipped = &made.shipped;
@@ -2355,6 +2357,17 @@ workshop::action_result workshop::shell_act ( shell& made, const char* line ) {
 void workshop::shell_act ( shell& made, const action_line& line ) {
 
 	shell_act ( made, line.words.get ( ) );
+
+}
+
+void workshop::shell_act_later ( shell& made ) {
+
+	stock::list < stock::text > lines = stock::move ( made.later );
+
+	made.later = stock::list < stock::text > ( );
+
+	for ( const stock::text& line : lines )
+		shell_act ( made, line.get ( ) );
 
 }
 

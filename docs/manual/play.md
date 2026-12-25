@@ -1179,7 +1179,13 @@ Light then reaches every corner it would in the real room, colored walls tint wh
 - `samples` is how many paths are followed for each pixel. Grain halves with four times as many: 16 shows whether the light is right, 256 to 1024 make a finished picture.
 - `bounces` is how many surfaces a path may go on from. 0 gives direct light only, 2 to 4 are enough outdoors, a white room or stacked glass needs 8 or more.
 
-The editor waits until the picture is finished, so try a small one first. A still shows meshes, models in their pose, sprites, and materials with their pictures, bumps, cut-outs and glass. It leaves out particles that add light, liquids, decals, trails, fog and clouds, and a material made by code, a graph or layers shows its plain color and numbers.
+The editor waits until the picture is finished, so try a small one first, or watch it clear up in the Game view instead:
+
+![The Game view with a finished still: its bar has the width, the number of samples, how far it has come and a button that saves it](../media/still-view.png)
+
+While the game plays, `Still` in the Game view's bar pauses it and starts a still of that moment, and `still_start` does the same with a `width`, `samples` and `bounces` of your choice. The first sample shows almost at once and the grain fades from there, while the editor stays free for other work. A second bar tells how many samples are in and how long the rest will take. Pick another width or number of samples there to start again. `Save`, or `still_save`, writes what has been gathered so far as a PNG in the game's `pictures` folder, or to the file named by `out`, finished or not. Click `Still` again to go back to the game; playing on, a step or stopping ends it too.
+
+A still shows meshes, models in their pose, sprites, and materials with their pictures, bumps, cut-outs and glass. It leaves out particles that add light, liquids, decals, trails, fog and clouds, and a material made by code, a graph or layers shows its plain color and numbers.
 
 ### Zones
 A zone changes how a camera looks while it is inside: a cold, dim cave, a hazy lens under water, a warm room. Give an entity a `zone_3d` and the components a camera would carry for the look: `post_3d`, `exposure_3d`, `grading_3d`, `hues_3d`, `lens_3d`, `crease_3d`, `spill_3d`, `mirror_3d`, `focus_3d` or `motion_3d`. What a zone has no component for stays as the camera has it.

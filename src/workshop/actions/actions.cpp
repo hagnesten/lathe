@@ -7,6 +7,7 @@
 #include "workshop/chopping/chopping.h"
 #include "workshop/hollowing/hollowing.h"
 #include "workshop/stepping/stepping.h"
+#include "workshop/stilling/stilling.h"
 #include "workshop/hairs/hairs.h"
 #include "workshop/reels/reels.h"
 #include "workshop/sharing/orders/orders.h"
@@ -1022,6 +1023,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	turning_register ( registry );
 	pacing_register ( registry );
 	handsets_register ( registry );
+	stilling_register ( registry );
 	revealing_register ( registry );
 	interfacing_register ( registry );
 	previewing_register ( registry );

@@ -168,6 +168,7 @@ namespace graphics {
 		int32_t target = -1;
 		float place [ 2 ] = { };
 		float size [ 2 ] = { };
+		still_order* still = nullptr;
 
 	};
 

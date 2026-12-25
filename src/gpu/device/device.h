@@ -239,6 +239,8 @@ namespace gpu {
 
 	device_record* device_only ( );
 
+	device device_now ( );
+
 	int32_t frame_slot ( uint64_t frame );
 
 	uint64_t frame_completed ( device_record& record );

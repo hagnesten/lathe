@@ -6,6 +6,7 @@
 #include "jobs/pool/pool.h"
 #include "stock/math/vectors/vectors.h"
 #include "stock/numbers/random/random.h"
+#include "stock/threading/atomic/atomic.h"
 
 #define PATHS_ACROSS 33
 #define PATHS_SURE_BOUNCES 3
@@ -21,6 +22,7 @@ namespace graphics {
 		int32_t samples = 256;
 		int32_t bounces = 8;
 		uint64_t seed = 1;
+		const stock::atomic < int32_t >* stopping = nullptr;
 
 	};
 

@@ -47,17 +47,30 @@ bool play::play_picture ( play_state& state, int32_t width, int32_t height, stoc
 	job.height = static_cast < float > ( height );
 	job.still = still;
 
-	gpu::device on = gpu::device_open ( options, why );
+	gpu::device on = gpu::device_now ( );
+	bool borrowed = gpu::device_valid ( on );
+
+	if ( !borrowed )
+		on = gpu::device_open ( options, why );
 
 	if ( !gpu::device_valid ( on ) )
 		return false;
+
+	if ( gpu::device_only ( )->in_frame ) {
+
+		why = stock::text ( "a picture cannot be drawn in the middle of a frame" );
+
+		return false;
+
+	}
 
 	bool drawn = graphics::offscreen_draw ( on, width, height, clear, picture_fill, &job, pixels, why, OFFSCREEN_SETTLED );
 
 	if ( still )
 		graphics::developing_end ( *still, on );
 
-	gpu::device_close ( on );
+	if ( !borrowed )
+		gpu::device_close ( on );
 
 	return drawn;
 

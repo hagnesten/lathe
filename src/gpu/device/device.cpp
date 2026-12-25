@@ -185,6 +185,17 @@ gpu::device_record* gpu::device_only ( ) {
 
 }
 
+gpu::device gpu::device_now ( ) {
+
+	device made;
+
+	if ( devices_now.open )
+		made.value = devices_now.generation;
+
+	return made;
+
+}
+
 int32_t gpu::frame_slot ( uint64_t frame ) {
 
 	return static_cast < int32_t > ( frame % GPU_FRAMES_IN_FLIGHT );

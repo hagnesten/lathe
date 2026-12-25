@@ -1625,6 +1625,9 @@
     <ClCompile Include="src\graphics\stills\developing\developing.cpp">
       <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\stills\gathering\gathering.cpp">
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\stills\looks\looks.cpp">
       <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
     </ClCompile>
@@ -5765,6 +5768,9 @@
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp">
       <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\stilling_tests\stilling_tests.cpp">
+      <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\stills_tests\stills_tests.cpp">
       <lathe_part>src/tests/splitting_tests/splitting_tests.cpp</lathe_part>
     </ClCompile>
@@ -6594,6 +6600,9 @@
       <lathe_part>src/workshop/shooting/shooting.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\stepping\stepping.cpp">
+      <lathe_part>src/workshop/shooting/shooting.cpp</lathe_part>
+    </ClCompile>
+    <ClCompile Include="src\workshop\stilling\stilling.cpp">
       <lathe_part>src/workshop/shooting/shooting.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\workshop\stowing\stowing.cpp">
@@ -7673,6 +7682,7 @@
     <ClInclude Include="src\graphics\steadying\steadying.h" />
     <ClInclude Include="src\graphics\stencils\stencils.h" />
     <ClInclude Include="src\graphics\stills\developing\developing.h" />
+    <ClInclude Include="src\graphics\stills\gathering\gathering.h" />
     <ClInclude Include="src\graphics\stills\looks\looks.h" />
     <ClInclude Include="src\graphics\stills\paths\paths.h" />
     <ClInclude Include="src\graphics\stills\scenes\scenes.h" />
@@ -9092,6 +9102,7 @@
     <ClInclude Include="src\tests\stencil_tests\stencil_tests.h" />
     <ClInclude Include="src\tests\step_tests\step_tests.h" />
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h" />
+    <ClInclude Include="src\tests\stilling_tests\stilling_tests.h" />
     <ClInclude Include="src\tests\stills_tests\stills_tests.h" />
     <ClInclude Include="src\tests\stl_tests\stl_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
@@ -9371,6 +9382,7 @@
     <ClInclude Include="src\workshop\starter\starter.h" />
     <ClInclude Include="src\workshop\stenciling\stenciling.h" />
     <ClInclude Include="src\workshop\stepping\stepping.h" />
+    <ClInclude Include="src\workshop\stilling\stilling.h" />
     <ClInclude Include="src\workshop\stowing\stowing.h" />
     <ClInclude Include="src\workshop\strolling\strolling.h" />
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />

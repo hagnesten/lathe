@@ -27,6 +27,7 @@
 #define EDITING_ZOOM_MOST 200
 #define EDITING_SHOT_SETTLE 20000000000ll
 #define EDITING_SHOT_REST 2000000
+#define EDITING_STILL_MOST 1800000000000ll
 #define EDITING_SOUNDS "*.wav;*.aiff;*.aif;*.flac;*.mp3;*.ogg;*.tone"
 
 namespace program {

@@ -5,6 +5,7 @@
 #include "image/tga/tga.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "os/time/clock/clock.h"
 #include "graphics/offscreen/offscreen.h"
 #include "stock/math/rays/rays.h"
 #include "stock/math/matrices/matrices.h"
@@ -571,6 +572,106 @@ void tests::stills_repeat_exactly ( check& report ) {
 
 }
 
+bool tests::stills_gather ( const stills_case& one, int32_t samples, int32_t enough, graphics::still_gathering& made, image::picture& out ) {
+
+	const graphics::scene_view& view = one.view;
+	int64_t until = os::clock_now ( ) + STILLS_TEST_PATIENCE;
+	int32_t seen = 0;
+
+	made.how.width = STILLS_TEST_SIZE;
+	made.how.height = STILLS_TEST_SIZE;
+	made.how.samples = samples;
+	made.how.bounces = 4;
+	graphics::scenes_begin ( made.scene, view.light, view.view_projection );
+
+	for ( const graphics::mesh_item& item : view.items )
+		graphics::scenes_item ( made.scene, item );
+
+	if ( !graphics::scenes_end ( made.scene ) || !graphics::gathering_start ( made ) )
+		return false;
+
+	while ( seen < enough && made.done.load ( ) == 0 && os::clock_now ( ) < until ) {
+
+		graphics::gathering_read ( made, seen, out );
+		os::thread_yield ( );
+
+	}
+
+	graphics::gathering_read ( made, seen, out );
+
+	return seen >= enough;
+
+}
+
+void tests::stills_gather_in_rounds ( check& report ) {
+
+	stills_case one;
+	graphics::scene_view& view = one.view;
+	graphics::still_gathering first;
+	graphics::still_gathering second;
+	image::picture whole;
+	image::picture shown;
+	image::picture again;
+	image::picture clean;
+	double apart = 0.0;
+	double grain = 0.0;
+	double drift = 0.0;
+	double bright = 0.0;
+	int32_t gathered = 0;
+	int32_t rounds = 0;
+
+	stills_look ( view, { 0.0f, 1.0f, 3.0f }, { } );
+	stills_add ( view, graphics::solid::TORUS, { }, { 2.0f, 2.0f, 2.0f }, { 0.5f, 0.6f, 0.7f } );
+	view.light.ambient [ 0 ] = 1.0f;
+
+	for ( ; gathered < 100; rounds++ )
+		gathered += graphics::gathering_round ( gathered, 100 );
+
+	report.expect ( gathered == 100 && graphics::gathering_round ( 0, 100 ) == 1 && rounds > 12, "a still shows its first sample at once and ends with exactly as many as asked for" );
+
+	if ( !stills_trace ( report, one, 128, 4, whole ) || !stills_trace ( report, one, 2048, 4, clean ) || !report.expect ( stills_gather ( one, 128, 128, first, shown ) && stills_gather ( one, 128, 128, second, again ), "a still gathers all its samples by itself" ) )
+		return;
+
+	for ( int32_t i = 0; i < STILLS_TEST_SIZE * STILLS_TEST_SIZE; i++ ) {
+
+		float right [ 4 ];
+		float a [ 4 ];
+		float b [ 4 ];
+
+		clean.read ( i % STILLS_TEST_SIZE, i / STILLS_TEST_SIZE, right );
+		whole.read ( i % STILLS_TEST_SIZE, i / STILLS_TEST_SIZE, a );
+		shown.read ( i % STILLS_TEST_SIZE, i / STILLS_TEST_SIZE, b );
+		grain += stock::abs ( a [ 0 ] - right [ 0 ] );
+		apart += stock::abs ( b [ 0 ] - right [ 0 ] );
+		drift += b [ 0 ] - right [ 0 ];
+		bright += right [ 0 ];
+
+	}
+
+	report.expect ( bright > 0.0 && stock::abs ( drift ) < bright * 0.005, stock::writer ( ).add ( "the rounds add up to a picture " ).fixed ( drift / bright * 100.0, 2 ).add ( " percent brighter than one with 2048 samples" ).get ( ) );
+	report.expect ( apart < grain * 1.1, stock::writer ( ).add ( "with " ).fixed ( apart / bright * 100.0, 2 ).add ( " percent of grain, where 128 samples in one go leave " ).fixed ( grain / bright * 100.0, 2 ).get ( ) );
+	report.expect ( shown.same ( again ), "and comes out the same each time" );
+
+}
+
+void tests::stills_gathering_stops_when_told ( check& report ) {
+
+	stills_case one;
+	graphics::still_gathering made;
+	image::picture shown;
+
+	stills_look ( one.view, { 0.0f, 1.0f, 3.0f }, { } );
+	stills_add ( one.view, graphics::solid::TORUS, { }, { 2.0f, 2.0f, 2.0f }, { 0.5f, 0.6f, 0.7f } );
+	one.view.light.ambient [ 0 ] = 1.0f;
+
+	if ( !report.expect ( stills_gather ( one, STILLS_SAMPLES_MOST * 64, 1, made, shown ), "a long still shows what it has early" ) )
+		return;
+
+	graphics::gathering_stop ( made );
+	report.expect ( made.gathered < STILLS_SAMPLES_MOST * 64 && !made.thread.started ( ) && !made.crew.running ( ), "and stops when told, with nothing left running" );
+
+}
+
 void tests::stills_tests ( suite& into ) {
 
 	into.add ( "stills_rays_find_the_nearest_triangle", stills_rays_find_the_nearest_triangle );
@@ -583,5 +684,7 @@ void tests::stills_tests ( suite& into ) {
 	into.add ( "stills_area_lights_add_up", stills_area_lights_add_up );
 	into.add ( "stills_throw_light_between_surfaces", stills_throw_light_between_surfaces );
 	into.add ( "stills_repeat_exactly", stills_repeat_exactly );
+	into.add ( "stills_gather_in_rounds", stills_gather_in_rounds );
+	into.add ( "stills_gathering_stops_when_told", stills_gathering_stops_when_told );
 
 }

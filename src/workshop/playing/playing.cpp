@@ -3,6 +3,7 @@
 #include "play/stocking/stocking.h"
 #include "workshop/bindings/bindings.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/calling/calling.h"
 #include "workshop/keyframes/keyframes.h"
 #include "workshop/making/making.h"
 #include "workshop/networking/networking.h"
@@ -741,28 +742,7 @@ void workshop::playing_dress ( gui::stage& stage, const project* game ) {
 
 }
 
-bool workshop::playing_picture ( action_context& at, const action_values& given, action_result& out ) {
-
-	int32_t width = static_cast < int32_t > ( playing_whole ( given.get ( "width" ) ) );
-	int32_t height = static_cast < int32_t > ( playing_whole ( given.get ( "height" ) ) );
-	stock::text path ( given.get ( "out" ) );
-	stock::list < uint8_t > pixels;
-	stock::text why;
-
-	graphics::still_order still;
-
-	still.samples = static_cast < int32_t > ( playing_whole ( given.get ( "samples" ) ) );
-	still.bounces = static_cast < int32_t > ( playing_whole ( given.get ( "bounces" ) ) );
-	still.crew = at.play->crew;
-	playing_dress ( at.play->stage, at.game );
-
-	if ( !play::play_picture ( *at.play, width, height, pixels, why, still.samples > 0 ? &still : nullptr ) ) {
-
-		out.message = why;
-
-		return false;
-
-	}
+bool workshop::playing_picture_write ( const action_context& at, const stock::list < uint8_t >& pixels, int32_t width, int32_t height, stock::text& path, action_result& out ) {
 
 	if ( path.empty ( ) && !at.sees_pictures ) {
 
@@ -785,6 +765,58 @@ bool workshop::playing_picture ( action_context& at, const action_values& given,
 		return false;
 
 	}
+
+	return true;
+
+}
+
+bool workshop::playing_waits ( action_context& at, const char* action, const action_values& given, action_result& out ) {
+
+	const gpu::device_record* on = gpu::device_only ( );
+
+	if ( !at.later || !on || !on->in_frame )
+		return false;
+
+	action_line line ( action );
+
+	for ( int32_t i = 0; i < given.names.count ( ); i++ )
+		line.text ( given.names [ i ].get ( ), given.values [ i ] );
+
+	at.later->push ( line.take ( ) );
+	out.message = stock::text ( "the picture is drawn when this frame is over" );
+
+	return true;
+
+}
+
+bool workshop::playing_picture ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( playing_waits ( at, "play_picture", given, out ) )
+		return true;
+
+	int32_t width = static_cast < int32_t > ( playing_whole ( given.get ( "width" ) ) );
+	int32_t height = static_cast < int32_t > ( playing_whole ( given.get ( "height" ) ) );
+	stock::text path ( given.get ( "out" ) );
+	stock::list < uint8_t > pixels;
+	stock::text why;
+
+	graphics::still_order still;
+
+	still.samples = static_cast < int32_t > ( playing_whole ( given.get ( "samples" ) ) );
+	still.bounces = static_cast < int32_t > ( playing_whole ( given.get ( "bounces" ) ) );
+	still.crew = at.play->crew;
+	playing_dress ( at.play->stage, at.game );
+
+	if ( !play::play_picture ( *at.play, width, height, pixels, why, still.samples > 0 ? &still : nullptr ) ) {
+
+		out.message = why;
+
+		return false;
+
+	}
+
+	if ( !playing_picture_write ( at, pixels, width, height, path, out ) )
+		return false;
 
 	out.message = stock::text ( stock::writer ( ).add ( "drew tick " ).number ( at.play->ticks ).add ( ", " ).number ( width ).letter ( 'x' ).number ( height ).add ( still.problems.empty ( ) ? "" : "; " ).add ( still.problems.empty ( ) ? "" : still.problems [ 0 ].get ( ) ).get ( ) );
 	out.value = path;

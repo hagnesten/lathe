@@ -492,6 +492,7 @@
 #include "tests/stencil_tests/stencil_tests.h"
 #include "tests/step_tests/step_tests.h"
 #include "tests/stepping_tests/stepping_tests.h"
+#include "tests/stilling_tests/stilling_tests.h"
 #include "tests/stills_tests/stills_tests.h"
 #include "tests/stl_tests/stl_tests.h"
 #include "tests/stock_tests/stock_tests.h"
@@ -1094,6 +1095,7 @@ void tests::areas_add ( suite& into ) {
 	stencil_tests ( into );
 	step_tests ( into );
 	stepping_tests ( into );
+	stilling_tests ( into );
 	stills_tests ( into );
 	stl_tests ( into );
 	stock_tests ( into );

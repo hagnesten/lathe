@@ -2,6 +2,7 @@
 
 #include "tests/suite/suite.h"
 #include "graphics/canvas/canvas.h"
+#include "graphics/stills/gathering/gathering.h"
 #include "graphics/stills/paths/paths.h"
 #include "graphics/stills/scenes/scenes.h"
 #include "stock/containers/list/list.h"
@@ -10,6 +11,7 @@
 #define STILLS_TEST_SIZE 64
 #define STILLS_TEST_TRIANGLES 3000
 #define STILLS_TEST_RAYS 2000
+#define STILLS_TEST_PATIENCE 300000000000ll
 
 namespace tests {
 
@@ -56,6 +58,12 @@ namespace tests {
 	void stills_throw_light_between_surfaces ( check& report );
 
 	void stills_repeat_exactly ( check& report );
+
+	bool stills_gather ( const stills_case& one, int32_t samples, int32_t enough, graphics::still_gathering& made, image::picture& out );
+
+	void stills_gather_in_rounds ( check& report );
+
+	void stills_gathering_stops_when_told ( check& report );
 
 	void stills_tests ( suite& into );
 

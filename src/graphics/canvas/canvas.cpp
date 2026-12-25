@@ -1264,14 +1264,15 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 	int32_t smoothing = view.post.anti_aliasing == POST_TEMPORAL && lensing_wanted ( view.post.focus ) ? POST_SAMPLES_4 : view.post.anti_aliasing;
 	int32_t across = smoothing == POST_SUPERSAMPLE ? 2 : 1;
 	bool kept = !view.into.empty ( );
-	int32_t shown_wide = kept ? stock::clamp ( view.into_size [ 0 ], LIVING_SIDE_LEAST, LIVING_SIDE_MOST ) : static_cast < int32_t > ( stock::round ( width * scale ) );
-	int32_t shown_high = kept ? stock::clamp ( view.into_size [ 1 ], LIVING_SIDE_LEAST, LIVING_SIDE_MOST ) : static_cast < int32_t > ( stock::round ( height * scale ) );
+	float finer = scale * ( paint.still ? paint.still->finer : 1.0f );
+	int32_t shown_wide = kept ? stock::clamp ( view.into_size [ 0 ], LIVING_SIDE_LEAST, LIVING_SIDE_MOST ) : static_cast < int32_t > ( stock::round ( width * finer ) );
+	int32_t shown_high = kept ? stock::clamp ( view.into_size [ 1 ], LIVING_SIDE_LEAST, LIVING_SIDE_MOST ) : static_cast < int32_t > ( stock::round ( height * finer ) );
 	int32_t samples = sampling_fit ( paint.on, sampling_of ( smoothing ) );
 
 	if ( shown_wide <= 0 || shown_high <= 0 )
 		return false;
 
-	float share = canvas_sized ( paint, view ) * static_cast < float > ( across );
+	float share = ( paint.still ? 1.0f : canvas_sized ( paint, view ) ) * static_cast < float > ( across );
 	scene_size size;
 
 	size.width = stock::max ( static_cast < int32_t > ( stock::round ( static_cast < float > ( shown_wide ) * share ) ), 1 );
@@ -1307,6 +1308,7 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 		canvas_own_pictures ( paint, request.view.items );
 
 	request.target = target;
+	request.still = paint.still;
 	request.size [ 0 ] = kept ? 0.0f : width * scale;
 	request.size [ 1 ] = kept ? 0.0f : height * scale;
 
@@ -1588,12 +1590,15 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	fine = fine && lampshades_load ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
 
+	still_order* still = paint.still;
+
 	for ( int32_t s = 0; fine && s < paint.scene_count; s++ ) {
 
 		scene_request& request = paint.scenes [ s ];
 		scene_target& target = paint.targets [ request.target ];
 		mesh_light& light = request.view.light;
 
+		paint.still = request.still;
 		stock::bytes_copy ( paint.meshes.origin, light.origin, sizeof ( light.origin ) );
 		paint.meshes.shared = request.view.shared;
 		paint.meshes.wind = request.view.wind;
@@ -1691,6 +1696,8 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 			fine = living_show ( paint.meshes, list, request.view.into, target.shown.value ? target.shown : target.color, request.view.into_size [ 0 ], request.view.into_size [ 1 ] );
 
 	}
+
+	paint.still = still;
 
 	return fine;
 

@@ -564,6 +564,7 @@ SOURCES = \
 	src/graphics/steadying/steadying.cpp \
 	src/graphics/stencils/stencils.cpp \
 	src/graphics/stills/developing/developing.cpp \
+	src/graphics/stills/gathering/gathering.cpp \
 	src/graphics/stills/looks/looks.cpp \
 	src/graphics/stills/paths/paths.cpp \
 	src/graphics/stills/scenes/scenes.cpp \
@@ -1972,6 +1973,7 @@ SOURCES = \
 	src/tests/stencil_tests/stencil_tests.cpp \
 	src/tests/step_tests/step_tests.cpp \
 	src/tests/stepping_tests/stepping_tests.cpp \
+	src/tests/stilling_tests/stilling_tests.cpp \
 	src/tests/stills_tests/stills_tests.cpp \
 	src/tests/stl_tests/stl_tests.cpp \
 	src/tests/stock_tests/stock_tests.cpp \
@@ -2249,6 +2251,7 @@ SOURCES = \
 	src/workshop/starter/starter.cpp \
 	src/workshop/stenciling/stenciling.cpp \
 	src/workshop/stepping/stepping.cpp \
+	src/workshop/stilling/stilling.cpp \
 	src/workshop/stowing/stowing.cpp \
 	src/workshop/strolling/strolling.cpp \
 	src/workshop/suggesting/suggesting.cpp \
@@ -2996,6 +2999,7 @@ HEADERS = \
 	src/graphics/steadying/steadying.h \
 	src/graphics/stencils/stencils.h \
 	src/graphics/stills/developing/developing.h \
+	src/graphics/stills/gathering/gathering.h \
 	src/graphics/stills/looks/looks.h \
 	src/graphics/stills/paths/paths.h \
 	src/graphics/stills/scenes/scenes.h \
@@ -4429,6 +4433,7 @@ HEADERS = \
 	src/tests/stencil_tests/stencil_tests.h \
 	src/tests/step_tests/step_tests.h \
 	src/tests/stepping_tests/stepping_tests.h \
+	src/tests/stilling_tests/stilling_tests.h \
 	src/tests/stills_tests/stills_tests.h \
 	src/tests/stl_tests/stl_tests.h \
 	src/tests/stock_tests/stock_tests.h \
@@ -4708,6 +4713,7 @@ HEADERS = \
 	src/workshop/starter/starter.h \
 	src/workshop/stenciling/stenciling.h \
 	src/workshop/stepping/stepping.h \
+	src/workshop/stilling/stilling.h \
 	src/workshop/stowing/stowing.h \
 	src/workshop/strolling/strolling.h \
 	src/workshop/suggesting/suggesting.h \

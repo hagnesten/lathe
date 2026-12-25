@@ -33,6 +33,10 @@ namespace workshop {
 
 	void playing_dress ( gui::stage& stage, const project* game );
 
+	bool playing_picture_write ( const action_context& at, const stock::list < uint8_t >& pixels, int32_t width, int32_t height, stock::text& path, action_result& out );
+
+	bool playing_waits ( action_context& at, const char* action, const action_values& given, action_result& out );
+
 	bool playing_picture ( action_context& at, const action_values& given, action_result& out );
 
 	bool playing_read ( action_context& at, const action_values& given, action_result& out );

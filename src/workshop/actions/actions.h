@@ -42,6 +42,8 @@ namespace workshop {
 
 	struct ship_report;
 
+	struct still_session;
+
 	struct animation_state;
 
 	struct profiling_state;
@@ -199,6 +201,8 @@ namespace workshop {
 		int32_t* frame_cap = nullptr;
 		int32_t* game_shape = nullptr;
 		handset_state* handset = nullptr;
+		still_session* still = nullptr;
+		stock::list < stock::text >* later = nullptr;
 		int32_t* scene_part = nullptr;
 		int32_t* hdr_range = nullptr;
 		stock::text studio;

@@ -504,6 +504,9 @@ void graphics::path_rows::operator ( ) ( const jobs::piece& part ) const {
 	const float wide = static_cast < float > ( how->width );
 	const float high = static_cast < float > ( how->height );
 
+	if ( how->stopping && how->stopping->load ( ) != 0 )
+		return;
+
 	for ( int64_t at = part.begin; at < part.end; at++ ) {
 
 		int32_t x = static_cast < int32_t > ( at % how->width );
