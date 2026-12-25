@@ -1668,6 +1668,7 @@ SOURCES = \
 	src/tests/flac_tools/flac_tools.cpp \
 	src/tests/flares_tests/flares_tests.cpp \
 	src/tests/flashes_tests/flashes_tests.cpp \
+	src/tests/flashing_tests/flashing_tests.cpp \
 	src/tests/flats_tests/flats_tests.cpp \
 	src/tests/flatten_tests/flatten_tests.cpp \
 	src/tests/flaws_tests/flaws_tests.cpp \
@@ -2208,6 +2209,7 @@ SOURCES = \
 	src/workshop/filming/filming.cpp \
 	src/workshop/finding/finding.cpp \
 	src/workshop/fits/fits.cpp \
+	src/workshop/flashing/flashing.cpp \
 	src/workshop/flattening/flattening.cpp \
 	src/workshop/fleshing/fleshing.cpp \
 	src/workshop/fronting/fronting.cpp \
@@ -4198,6 +4200,7 @@ HEADERS = \
 	src/tests/flac_tools/flac_tools.h \
 	src/tests/flares_tests/flares_tests.h \
 	src/tests/flashes_tests/flashes_tests.h \
+	src/tests/flashing_tests/flashing_tests.h \
 	src/tests/flats_tests/flats_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
 	src/tests/flaws_tests/flaws_tests.h \
@@ -4740,6 +4743,7 @@ HEADERS = \
 	src/workshop/filming/filming.h \
 	src/workshop/finding/finding.h \
 	src/workshop/fits/fits.h \
+	src/workshop/flashing/flashing.h \
 	src/workshop/flattening/flattening.h \
 	src/workshop/fleshing/fleshing.h \
 	src/workshop/fronting/fronting.h \

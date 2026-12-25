@@ -5497,6 +5497,9 @@
     <Filter Include="src\tests\flashes_tests">
       <UniqueIdentifier>{8EE5896E-7BDE-1CD6-EA4C-C10DE8D04C56}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\flashing_tests">
+      <UniqueIdentifier>{458809AD-CFF5-CC97-01D2-70A1A2165C16}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\flats_tests">
       <UniqueIdentifier>{51644085-1A67-DA89-C18D-52EF02C9EA23}</UniqueIdentifier>
     </Filter>
@@ -7137,6 +7140,9 @@
     </Filter>
     <Filter Include="src\workshop\fits">
       <UniqueIdentifier>{332994AD-0F9F-62DE-D381-7DEC167C1996}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\flashing">
+      <UniqueIdentifier>{FBE632EF-8EE2-102A-5872-EF9F27039C03}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\flattening">
       <UniqueIdentifier>{EAB0D5B2-F6B6-B50B-7016-D130E7E278E9}</UniqueIdentifier>
@@ -12870,6 +12876,9 @@
     <ClCompile Include="src\tests\flashes_tests\flashes_tests.cpp">
       <Filter>src\tests\flashes_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\flashing_tests\flashing_tests.cpp">
+      <Filter>src\tests\flashing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\flats_tests\flats_tests.cpp">
       <Filter>src\tests\flats_tests</Filter>
     </ClCompile>
@@ -14489,6 +14498,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\fits\fits.cpp">
       <Filter>src\workshop\fits</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\flashing\flashing.cpp">
+      <Filter>src\workshop\flashing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\flattening\flattening.cpp">
       <Filter>src\workshop\flattening</Filter>
@@ -20414,6 +20426,9 @@
     <ClInclude Include="src\tests\flashes_tests\flashes_tests.h">
       <Filter>src\tests\flashes_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\flashing_tests\flashing_tests.h">
+      <Filter>src\tests\flashing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\flats_tests\flats_tests.h">
       <Filter>src\tests\flats_tests</Filter>
     </ClInclude>
@@ -22039,6 +22054,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\fits\fits.h">
       <Filter>src\workshop\fits</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\flashing\flashing.h">
+      <Filter>src\workshop\flashing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\flattening\flattening.h">
       <Filter>src\workshop\flattening</Filter>

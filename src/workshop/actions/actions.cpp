@@ -79,6 +79,7 @@
 #include "workshop/pacing/pacing.h"
 #include "workshop/handsets/handsets.h"
 #include "workshop/revealing/revealing.h"
+#include "workshop/flashing/flashing.h"
 #include "workshop/interfacing/interfacing.h"
 #include "workshop/display/display.h"
 #include "workshop/stamps/stamps.h"
@@ -1032,6 +1033,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	stilling_register ( registry );
 	revealing_register ( registry );
 	interfacing_register ( registry );
+	flashing_register ( registry );
 	previewing_register ( registry );
 	whitening_register ( registry );
 	display_register ( registry );

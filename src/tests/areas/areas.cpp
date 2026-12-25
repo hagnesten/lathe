@@ -152,6 +152,7 @@
 #include "tests/fixtures_tests/fixtures_tests.h"
 #include "tests/flares_tests/flares_tests.h"
 #include "tests/flashes_tests/flashes_tests.h"
+#include "tests/flashing_tests/flashing_tests.h"
 #include "tests/flats_tests/flats_tests.h"
 #include "tests/flatten_tests/flatten_tests.h"
 #include "tests/flaws_tests/flaws_tests.h"
@@ -774,6 +775,7 @@ void tests::areas_add ( suite& into ) {
 	fixtures_tests ( into );
 	flares_tests ( into );
 	flashes_tests ( into );
+	flashing_tests ( into );
 	flats_tests ( into );
 	flatten_tests ( into );
 	flaws_tests ( into );
