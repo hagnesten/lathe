@@ -44,6 +44,11 @@ void world::world_release ( world& of ) {
 
 	of.patterns = nullptr;
 
+	for ( scene_ready& one : of.scenes_ready )
+		stock::destroy ( one.library );
+
+	of.scenes_ready.clear ( );
+
 	for ( world_companion& one : of.companions )
 		one.release ( one.state );
 

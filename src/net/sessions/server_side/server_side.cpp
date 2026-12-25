@@ -10,6 +10,7 @@
 #include "stock/strings/paths/paths.h"
 #include "os/files/files/files.h"
 #include "world/cells/cells.h"
+#include "world/layouts/own/own.h"
 #include "world/passage/passage.h"
 
 bool net::server_side_open ( server_side& of, world::world& in, world::schedule& plan, const server_settings& settings, const os::net_address* at, wire_hub* hub, stock::text& why ) {
@@ -1065,17 +1066,61 @@ void net::server_side_scene ( server_side& of, int32_t slot, const world::world&
 	uint64_t name = 0;
 	uint32_t changes = world::passage_changes ( shown, name );
 
-	if ( to.state != seat_state::TAKEN || !to.welcomed || to.scene == changes )
+	if ( to.state != seat_state::TAKEN || !to.welcomed )
 		return;
 
+	if ( to.scene != changes ) {
+
+		of.scratch.clear ( );
+		of.scratch.u8 ( MESSAGES_SCENE );
+		of.scratch.u64 ( name );
+		of.scratch.u32 ( changes );
+		of.scratch.finish ( );
+
+		if ( !endpoint_send ( of.link, to.link, channel::RELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) ) )
+			return;
+
+		to.scene = changes;
+
+	}
+
+	server_side_beside ( of, slot, shown );
+
+}
+
+void net::server_side_beside ( server_side& of, int32_t slot, const world::world& shown ) {
+
+	seat& to = of.seats [ slot ];
+	world::own_beside all;
+	uint32_t open = 0;
+
+	if ( !world::cells_resource ( shown, shown.types.beside, all ) || to.beside == all.changes )
+		return;
+
+	for ( int32_t i = 0; i < BESIDE_MOST; i++ )
+		if ( all.names [ i ] != 0 )
+			open |= 1u << i;
+
 	of.scratch.clear ( );
-	of.scratch.u8 ( MESSAGES_SCENE );
-	of.scratch.u64 ( name );
-	of.scratch.u32 ( changes );
+	of.scratch.u8 ( MESSAGES_BESIDE );
+	of.scratch.u32 ( all.changes );
+	of.scratch.u32 ( open );
+
+	for ( int32_t i = 0; i < BESIDE_MOST; i++ ) {
+
+		if ( all.names [ i ] == 0 )
+			continue;
+
+		of.scratch.u64 ( all.names [ i ] );
+		of.scratch.u32 ( static_cast < uint32_t > ( all.pace [ i ] ) );
+		of.scratch.u32 ( all.opened [ i ] );
+
+	}
+
 	of.scratch.finish ( );
 
 	if ( endpoint_send ( of.link, to.link, channel::RELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) ) )
-		to.scene = changes;
+		to.beside = all.changes;
 
 }
 

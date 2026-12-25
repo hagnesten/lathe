@@ -317,6 +317,28 @@ namespace lathe {
 
 		}
 
+		bool add_scene ( const char* scene, int32_t a_tick = 200 ) const {
+
+			return at->calls->scene_ask ( at, scene_act::ADD, scene, a_tick, nullptr );
+
+		}
+
+		bool drop_scene ( const char* scene ) const {
+
+			return at->calls->scene_ask ( at, scene_act::DROP, scene, 0, nullptr );
+
+		}
+
+		scene_state look_scene ( const char* scene ) const {
+
+			scene_state state = scene_state::SHUT;
+
+			at->calls->scene_ask ( at, scene_act::LOOK, scene, 0, &state );
+
+			return state;
+
+		}
+
 		void destroy ( entity which ) const {
 
 			at->calls->destroy ( at, which );

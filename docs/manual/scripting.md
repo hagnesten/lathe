@@ -743,6 +743,39 @@ In an online game the server decides, and every player goes along: see [Changing
 
 `open_scene` returns false when no scene has that name, and on a client of an online game, which waits for the server. A scene that does not read leaves the world as it is. A missing or unreadable scene is reported in the log. Playing in the editor uses the open scene as it is now, saved or not. Shipping packs every scene in the game's folder and the files they name.
 
+## Opening scenes beside each other
+
+`commands::add_scene` opens a scene without closing the one that is open. A large level can be split into scenes that come and go as the player walks through it:
+
+```cpp
+[[lathe::system ( tick )]]
+void come_near ( lathe::query < const gate& > gates, lathe::commands make ) {
+
+	for ( auto [ one ] : gates ) {
+
+		if ( one.near )
+			make.add_scene ( one.scene.get ( ), 100 );
+		else
+			make.drop_scene ( one.scene.get ( ) );
+
+	}
+
+}
+```
+
+- The second value is how many entities are placed per tick, 200 unless given. A smaller number spreads the work over more ticks, and 0 places the whole scene in the next one.
+- What has been placed stays switched off until the scene is complete. Then all of it is switched on in the same tick, so no system ever sees half a scene.
+- `look_scene` tells how far a scene is: `scene_state::SHUT`, `COMING` or `OPEN`.
+- `drop_scene` removes the scene's entities, also when it is still coming. Those with `stays` are kept, and so is anything from elsewhere that was put under one of them. What the game made while it ran belongs to no scene and is kept too, unless it hangs below an entity that goes.
+- An entity that is already in the world from another scene is not made a second time.
+- Up to 16 scenes can be open beside the first. `open_scene` closes all of them.
+
+`add_scene` returns false when the scene is open or coming already, and `drop_scene` when it is not, so both can be called every tick as above. Loading counts ticks and not seconds, so every run and replay gets the scene in the same tick. A saved game or a rewind from the middle of loading goes on from there.
+
+The scene's text is read in one go when loading starts; placing its entities is what is spread out. Pictures and models load as they are first needed, or beforehand with [`files.load`](#loading-files-ahead).
+
+In an online game the server decides here as well: see [Changing the scene of an online game](networking.md#changing-the-scene-of-an-online-game).
+
 ## Vectors and quaternions
 
 `vector2`, `vector3`, `vector4`, the double `vector2d` and `vector3d`, and `quaternion` have operators and methods. A step along a direction, for example, is:

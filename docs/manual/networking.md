@@ -772,7 +772,8 @@ While the files come in `network.joining` is true and `level_got` counts the byt
 - An entity with `stays` comes along on the server, and each player keeps their own copy of it. Give `stays` to the players' entities, or spawn new ones in the next scene.
 - Each client opens the scene from its own files when the server's word arrives, before anything new in it is spawned. Entities with `net_entity` come from the server, as they do when joining.
 - A player who joins later is told which scene is open and starts there. Watchers with a delay change when the delayed game does.
-- On a client `open_scene` does nothing and returns false, so a system that runs on both sides needs no check of its own.
+- Scenes the server opens [beside the first](scripting.md#opening-scenes-beside-each-other) are opened by each client too, from its own files and at the same number of entities per tick, and dropped when the server drops them.
+- On a client `open_scene`, `add_scene` and `drop_scene` do nothing and return false, so a system that runs on both sides needs no check of its own.
 - The scene has to be part of the game each player has. A client without it leaves with `network.ended` at `NETWORK_END_VERSION`.
 
 ### When the host leaves

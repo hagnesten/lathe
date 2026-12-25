@@ -2421,6 +2421,16 @@ Remembers a player's last presses and directions, for fighting moves and for pre
 | `bool pressed ( uint32_t action, float within )` | Whether an action was pressed within so many seconds. The press is then used up |
 | `bool entered ( const char* motion, uint32_t action, float within, float pace, float charge )` | Whether a motion such as `236` was made and then the action pressed. Brackets, as in `[4]6`, mean held for `charge` seconds |
 
+### scene_state
+
+How far a scene beside the first is, from `commands.look_scene`
+
+| Value | What it does |
+| --- | --- |
+| `SHUT` | Not asked for |
+| `COMING` | Being placed, and still switched off |
+| `OPEN` | Complete and switched on |
+
 ### control
 
 One action's state, from `controls.read`
@@ -5216,6 +5226,9 @@ A parameter of any system: changes to the world, done in a fixed order when the 
 | `entity create ( )` | Makes an entity with these components |
 | `entity place ( const char* pattern )`<br>`entity place ( const char* pattern, vector3d where )`<br>`entity place ( const char* pattern, vector3d where, quaternion turned )`<br>`entity place ( const char* pattern, vector2d where, float angle )` | Places a pattern into the world |
 | `bool open_scene ( const char* scene )` | Goes to another scene |
+| `bool add_scene ( const char* scene, int32_t a_tick )` | Opens a scene beside the open one, so many entities per tick |
+| `bool drop_scene ( const char* scene )` | Removes a scene opened beside the first |
+| `scene_state look_scene ( const char* scene )` | Whether a scene beside the first is shut, coming or open |
 | `void destroy ( entity which )` | Removes an entity and everything below it |
 | `void add ( entity which, const type& value )` | Adds a component to an entity |
 | `void remove ( entity which )` | Takes a component away from an entity |

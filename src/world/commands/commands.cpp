@@ -1,4 +1,5 @@
 #include "world/commands/commands.h"
+#include "world/beside/beside.h"
 #include "world/events/events.h"
 #include "world/passage/passage.h"
 #include "world/patterns/patterns.h"
@@ -71,6 +72,23 @@ world::entity world::commands_place ( command_list& into, uint64_t pattern ) {
 void world::commands_open ( command_list& into, int32_t scene ) {
 
 	command& made = commands_push ( into, command_kind::OPEN, entity ( ), TYPES_NONE );
+
+	commands_bytes ( into, made, &scene, sizeof ( scene ) );
+
+}
+
+void world::commands_beside ( command_list& into, int32_t scene, int32_t pace ) {
+
+	command& made = commands_push ( into, command_kind::BESIDE, entity ( ), TYPES_NONE );
+	const int32_t asked [ 2 ] = { scene, pace };
+
+	commands_bytes ( into, made, asked, sizeof ( asked ) );
+
+}
+
+void world::commands_shut ( command_list& into, uint64_t scene ) {
+
+	command& made = commands_push ( into, command_kind::SHUT, entity ( ), TYPES_NONE );
 
 	commands_bytes ( into, made, &scene, sizeof ( scene ) );
 
@@ -268,6 +286,28 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 
 				stock::bytes_copy ( &scene, bytes, sizeof ( scene ) );
 				passage_open ( in, scene );
+
+				break;
+
+			}
+
+			case command_kind::BESIDE: {
+
+				int32_t asked [ 2 ] = { };
+
+				stock::bytes_copy ( asked, bytes, sizeof ( asked ) );
+				beside_open ( in, asked [ 0 ], asked [ 1 ] );
+
+				break;
+
+			}
+
+			case command_kind::SHUT: {
+
+				uint64_t scene = 0;
+
+				stock::bytes_copy ( &scene, bytes, sizeof ( scene ) );
+				beside_shut ( in, scene );
 
 				break;
 

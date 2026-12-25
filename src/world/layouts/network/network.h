@@ -166,4 +166,16 @@ namespace world {
 
 	};
 
+	template < >
+	inline constexpr field_row rows_fields < own_beside > [ ] = {
+
+		ROWS_FIELD ( own_beside, names ),
+		ROWS_FIELD ( own_beside, placed ),
+		ROWS_FIELD ( own_beside, pace ),
+		ROWS_FIELD ( own_beside, opened ),
+		ROWS_FIELD ( own_beside, changes ),
+		ROWS_FIELD ( own_beside, mirrored )
+
+	};
+
 }

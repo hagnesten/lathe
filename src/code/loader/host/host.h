@@ -282,6 +282,8 @@ namespace code {
 
 	bool module_open_scene ( lathe::context* at, const char* scene );
 
+	bool module_scene_ask ( lathe::context* at, lathe::scene_act act, const char* scene, int32_t a_tick, lathe::scene_state* state );
+
 	void module_destroy ( lathe::context* at, lathe::entity which );
 
 	void module_add ( lathe::context* at, lathe::entity which, int32_t type, const void* bytes, int32_t size );

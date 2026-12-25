@@ -1,4 +1,5 @@
 #include "world/schedule/schedule.h"
+#include "world/beside/beside.h"
 #include "world/cells/cells.h"
 #include "world/events/events.h"
 #include "world/resources/resources.h"
@@ -213,6 +214,9 @@ bool world::schedule_run_phase ( schedule& of, world& in, phase which, jobs::poo
 bool world::schedule_run_order ( schedule& of, world& in, const stock::list < int32_t >& order, jobs::pool* on, phase which ) {
 
 	in.tick++;
+
+	if ( which == phase::BEFORE_TICK )
+		beside_step ( in );
 
 	if ( !phase_swaps ( which ) )
 		events_advance ( in, which == phase::TICK );

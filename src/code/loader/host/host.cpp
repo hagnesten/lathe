@@ -4,6 +4,8 @@
 #include "code/loader/making/making.h"
 #include "content/links/links.h"
 #include "content/teaching/teaching.h"
+#include "world/beside/beside.h"
+#include "world/cells/cells.h"
 #include "world/passage/passage.h"
 #include "world/patterns/patterns.h"
 #include "world/assets/assets.h"
@@ -46,6 +48,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.create = module_create;
 	host.calls.place = module_place;
 	host.calls.open_scene = module_open_scene;
+	host.calls.scene_ask = module_scene_ask;
 	host.calls.turn = module_turn;
 	host.calls.attach = module_attach;
 	host.calls.family_look = module_family_look;
@@ -945,6 +948,49 @@ bool code::module_open_scene ( lathe::context* at, const char* scene ) {
 	}
 
 	world::commands_open ( *bridge->system->commands, file );
+
+	return true;
+
+}
+
+bool code::module_scene_ask ( lathe::context* at, lathe::scene_act act, const char* scene, int32_t a_tick, lathe::scene_state* state ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( !bridge || !scene )
+		return false;
+
+	const world::world& in = *bridge->system->in;
+	const lathe::report_value name ( scene );
+	lathe::network network;
+	int32_t file = world::passage_find ( in, scene );
+
+	if ( file < 0 ) {
+
+		module_report_say ( at, lathe::report_level::FAULT, "there is no scene {}", &name, 1 );
+
+		return false;
+
+	}
+
+	uint64_t key = stock::hash_of ( in.scene_files [ file ].name );
+	world::beside_state now = world::beside_look ( in, key );
+
+	if ( state )
+		*state = static_cast < lathe::scene_state > ( now );
+
+	if ( act == lathe::scene_act::LOOK )
+		return true;
+
+	world::cells_resource ( in, in.types.network, network );
+
+	if ( network.role == lathe::NETWORK_CLIENT || ( act == lathe::scene_act::ADD ) != ( now == world::beside_state::SHUT ) )
+		return false;
+
+	if ( act == lathe::scene_act::ADD )
+		world::commands_beside ( *bridge->system->commands, file, a_tick );
+	else
+		world::commands_shut ( *bridge->system->commands, key );
 
 	return true;
 

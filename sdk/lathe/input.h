@@ -109,6 +109,22 @@ namespace lathe {
 
 	};
 
+	enum class scene_act : uint8_t {
+
+		LOOK,
+		ADD,
+		DROP
+
+	};
+
+	enum class scene_state : uint8_t {
+
+		SHUT,
+		COMING,
+		OPEN
+
+	};
+
 	struct pattern_spot {
 
 		pattern_stand stand = pattern_stand::AS_SAVED;

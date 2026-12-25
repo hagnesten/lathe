@@ -5185,6 +5185,9 @@
     <Filter Include="src\tests\bending_tests">
       <UniqueIdentifier>{B779A64D-4332-AEF8-8AD9-A05F3649948A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\beside_tests">
+      <UniqueIdentifier>{97767199-323B-2FDC-7525-FF60B98F9983}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\billets_tests">
       <UniqueIdentifier>{9CC1B4BB-C8E8-8B45-560E-AD445A71B597}</UniqueIdentifier>
     </Filter>
@@ -8052,6 +8055,9 @@
     </Filter>
     <Filter Include="src\world\assets">
       <UniqueIdentifier>{400A14DE-57FF-EF57-26E4-EB6C05180D48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\beside">
+      <UniqueIdentifier>{4E0A45F9-3760-6F85-CD75-A98420FECF7D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\binary">
       <UniqueIdentifier>{2F358FDC-19E6-E931-B26C-0BF974E898D7}</UniqueIdentifier>
@@ -12714,6 +12720,9 @@
     <ClCompile Include="src\tests\bending_tests\bending_tests.cpp">
       <Filter>src\tests\bending_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\beside_tests\beside_tests.cpp">
+      <Filter>src\tests\beside_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\billets_tests\billets_tests.cpp">
       <Filter>src\tests\billets_tests</Filter>
     </ClCompile>
@@ -15548,6 +15557,9 @@
     </ClCompile>
     <ClCompile Include="src\world\assets\assets.cpp">
       <Filter>src\world\assets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\beside\beside.cpp">
+      <Filter>src\world\beside</Filter>
     </ClCompile>
     <ClCompile Include="src\world\binary\binary.cpp">
       <Filter>src\world\binary</Filter>
@@ -20414,6 +20426,9 @@
     <ClInclude Include="src\tests\bending_tests\bending_tests.h">
       <Filter>src\tests\bending_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\beside_tests\beside_tests.h">
+      <Filter>src\tests\beside_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\billets_tests\billets_tests.h">
       <Filter>src\tests\billets_tests</Filter>
     </ClInclude>
@@ -23257,6 +23272,9 @@
     </ClInclude>
     <ClInclude Include="src\world\assets\assets.h">
       <Filter>src\world\assets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\beside\beside.h">
+      <Filter>src\world\beside</Filter>
     </ClInclude>
     <ClInclude Include="src\world\binary\binary.h">
       <Filter>src\world\binary</Filter>

@@ -472,6 +472,7 @@ namespace world {
 		int32_t material_2d = TYPES_NONE;
 		int32_t morph_2d = TYPES_NONE;
 		int32_t shadow_2d = TYPES_NONE;
+		int32_t beside = TYPES_NONE;
 
 	};
 

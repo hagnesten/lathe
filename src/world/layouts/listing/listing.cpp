@@ -241,7 +241,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::cut_2d, cut_2d ),
 	ROWS_TYPE ( lathe::material_2d, material_2d ),
 	ROWS_TYPE ( lathe::morph_2d, morph_2d ),
-	ROWS_TYPE ( lathe::shadow_2d, shadow_2d )
+	ROWS_TYPE ( lathe::shadow_2d, shadow_2d ),
+	ROWS_TYPE ( own_beside, beside, .role = type_role::RESOURCE, .inner = true )
 
 };
 

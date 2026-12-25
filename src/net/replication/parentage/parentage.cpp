@@ -122,7 +122,7 @@ bool net::parentage_part ( const world::world& in, world::entity which ) {
 
 bool net::parentage_off ( const world::world& in, world::entity which, const entity_link& link ) {
 
-	return world::world_has ( in, which, in.types.switched_off ) || ( link.kind == link_kind::SCENE && world::world_has ( in, which, in.types.resting ) );
+	return world::world_has ( in, which, in.types.switched_off ) || ( link.kind != link_kind::NETWORK && world::world_has ( in, which, in.types.resting ) );
 
 }
 

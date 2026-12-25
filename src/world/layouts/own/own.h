@@ -4,6 +4,8 @@
 #include "sdk/lathe/lathe.h"
 #include "world/entities/entities.h"
 
+#define BESIDE_MOST 16
+
 namespace world {
 
 	struct own_parent {
@@ -33,6 +35,17 @@ namespace world {
 		uint64_t name = 0;
 		uint32_t changes = 0;
 		uint32_t spare = 0;
+
+	};
+
+	struct own_beside {
+
+		uint64_t names [ BESIDE_MOST ] = { };
+		int32_t placed [ BESIDE_MOST ] = { };
+		int32_t pace [ BESIDE_MOST ] = { };
+		uint32_t opened [ BESIDE_MOST ] = { };
+		uint32_t changes = 0;
+		uint32_t mirrored = 0;
 
 	};
 

@@ -20,7 +20,9 @@ namespace world {
 		SET,
 		FILL,
 		EMIT,
-		FORGET
+		FORGET,
+		BESIDE,
+		SHUT
 
 	};
 
@@ -74,6 +76,10 @@ namespace world {
 	entity commands_place ( command_list& into, uint64_t pattern );
 
 	void commands_open ( command_list& into, int32_t scene );
+
+	void commands_beside ( command_list& into, int32_t scene, int32_t pace );
+
+	void commands_shut ( command_list& into, uint64_t scene );
 
 	void commands_attach ( command_list& into, entity child, entity parent, bool stay );
 

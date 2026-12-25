@@ -1,5 +1,6 @@
 #include "world/passage/passage.h"
 #include "world/assets/assets.h"
+#include "world/beside/beside.h"
 #include "world/cells/cells.h"
 #include "world/layouts/own/own.h"
 #include "world/lines/lines.h"
@@ -177,6 +178,7 @@ bool world::passage_open ( world& in, int32_t file, bool mirrored ) {
 
 	patterns_gather ( library );
 	passage_leave ( in, mirrored );
+	beside_clear ( in );
 	passage_enter ( in, library );
 
 	own_open_scene now;

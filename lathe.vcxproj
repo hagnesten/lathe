@@ -4535,6 +4535,9 @@
     <ClCompile Include="src\tests\bending_tests\bending_tests.cpp">
       <lathe_part>src/tests/acting_tests/acting_tests.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\tests\beside_tests\beside_tests.cpp">
+      <lathe_part>src/tests/acting_tests/acting_tests.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\tests\billets_tests\billets_tests.cpp">
       <lathe_part>src/tests/acting_tests/acting_tests.cpp</lathe_part>
     </ClCompile>
@@ -7370,6 +7373,9 @@
     <ClCompile Include="src\world\assets\assets.cpp">
       <lathe_part>src/world/ahead/ahead.cpp</lathe_part>
     </ClCompile>
+    <ClCompile Include="src\world\beside\beside.cpp">
+      <lathe_part>src/world/ahead/ahead.cpp</lathe_part>
+    </ClCompile>
     <ClCompile Include="src\world\binary\binary.cpp">
       <lathe_part>src/world/ahead/ahead.cpp</lathe_part>
     </ClCompile>
@@ -9059,6 +9065,7 @@
     <ClInclude Include="src\tests\atlas_tests\atlas_tests.h" />
     <ClInclude Include="src\tests\basis_tests\basis_tests.h" />
     <ClInclude Include="src\tests\bending_tests\bending_tests.h" />
+    <ClInclude Include="src\tests\beside_tests\beside_tests.h" />
     <ClInclude Include="src\tests\billets_tests\billets_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
     <ClInclude Include="src\tests\bindings_tests\bindings_tests.h" />
@@ -10007,6 +10014,7 @@
     <ClInclude Include="src\workshop\writing\writing.h" />
     <ClInclude Include="src\world\ahead\ahead.h" />
     <ClInclude Include="src\world\assets\assets.h" />
+    <ClInclude Include="src\world\beside\beside.h" />
     <ClInclude Include="src\world\binary\binary.h" />
     <ClInclude Include="src\world\cells\cells.h" />
     <ClInclude Include="src\world\commands\commands.h" />

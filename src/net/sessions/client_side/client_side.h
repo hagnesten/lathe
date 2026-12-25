@@ -118,6 +118,7 @@ namespace net {
 		bool open = false;
 		bool welcomed = false;
 		bool refused = false;
+		int32_t coming = 0;
 		link_end ended = link_end::NONE;
 		int32_t slot = -1;
 		int32_t room = 1;
@@ -215,6 +216,12 @@ namespace net {
 	double client_side_wanted ( const client_side& of );
 
 	void client_side_scene ( client_side& of, stock::pack_reader& in, int64_t now );
+
+	void client_side_beside ( client_side& of, stock::pack_reader& in, int64_t now );
+
+	void client_side_arrived ( client_side& of );
+
+	void client_side_lost ( client_side& of, int64_t now );
 
 	void client_side_give ( client_side& of, world::entity who, const lathe::input& given );
 

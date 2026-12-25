@@ -14,6 +14,7 @@
 #include "stock/ciphers/curve25519/curve25519.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/exponential/exponential.h"
+#include "world/beside/beside.h"
 #include "world/cells/cells.h"
 #include "world/layouts/own/own.h"
 #include "world/passage/passage.h"
@@ -393,6 +394,14 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 	}
 
+	if ( bytes [ 0 ] == MESSAGES_BESIDE ) {
+
+		client_side_beside ( of, reader, now );
+
+		return;
+
+	}
+
 	if ( bytes [ 0 ] == MESSAGES_EVENT ) {
 
 		remote_read ( reader, *of.in, of.events, -1 );
@@ -485,16 +494,71 @@ void net::client_side_scene ( client_side& of, stock::pack_reader& in, int64_t n
 
 	if ( !world::passage_open ( *of.in, world::passage_find ( *of.in, told.name ), true ) ) {
 
-		of.refused = true;
-		of.problem = stock::text ( "the server went to a scene this game does not have, or that does not read" );
-		endpoint_disconnect ( of.link, 0, now );
+		client_side_lost ( of, now );
 
 		return;
 
 	}
 
+	of.coming = 0;
 	world::cells_resource_put ( *of.in, of.in->types.open_scene, told );
 	mirror_settle ( of.replicas, *of.in );
+
+}
+
+void net::client_side_beside ( client_side& of, stock::pack_reader& in, int64_t now ) {
+
+	in.u8 ( );
+
+	world::own_beside told;
+
+	told.changes = in.u32 ( );
+
+	uint32_t open = in.u32 ( );
+
+	for ( int32_t i = 0; i < BESIDE_MOST; i++ ) {
+
+		if ( ( open & ( 1u << i ) ) == 0 )
+			continue;
+
+		told.names [ i ] = in.u64 ( );
+		told.pace [ i ] = static_cast < int32_t > ( in.u32 ( ) );
+		told.opened [ i ] = in.u32 ( );
+
+	}
+
+	if ( in.failed )
+		return;
+
+	if ( !world::beside_follow ( *of.in, told ) ) {
+
+		client_side_lost ( of, now );
+
+		return;
+
+	}
+
+	of.coming = world::beside_coming ( *of.in );
+	mirror_settle ( of.replicas, *of.in );
+
+}
+
+void net::client_side_arrived ( client_side& of ) {
+
+	int32_t coming = world::beside_coming ( *of.in );
+
+	if ( coming < of.coming )
+		mirror_settle ( of.replicas, *of.in );
+
+	of.coming = coming;
+
+}
+
+void net::client_side_lost ( client_side& of, int64_t now ) {
+
+	of.refused = true;
+	of.problem = stock::text ( "the server went to a scene this game does not have, or that does not read" );
+	endpoint_disconnect ( of.link, 0, now );
 
 }
 
@@ -703,6 +767,7 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 
 	}
 
+	client_side_arrived ( of );
 	client_side_keep ( of, owned, of.tick );
 	mending_settle ( of );
 	of.snapshot_age++;

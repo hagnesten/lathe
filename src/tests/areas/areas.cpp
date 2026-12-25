@@ -19,6 +19,7 @@
 #include "tests/atlas_tests/atlas_tests.h"
 #include "tests/basis_tests/basis_tests.h"
 #include "tests/bending_tests/bending_tests.h"
+#include "tests/beside_tests/beside_tests.h"
 #include "tests/billets_tests/billets_tests.h"
 #include "tests/binary_tests/binary_tests.h"
 #include "tests/bindings_tests/bindings_tests.h"
@@ -656,6 +657,7 @@ void tests::areas_add ( suite& into ) {
 	atlas_tests ( into );
 	basis_tests ( into );
 	bending_tests ( into );
+	beside_tests ( into );
 	billets_tests ( into );
 	binary_tests ( into );
 	bindings_tests ( into );

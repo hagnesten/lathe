@@ -79,6 +79,13 @@ namespace world {
 
 	};
 
+	struct scene_ready {
+
+		uint64_t name = 0;
+		pattern_library* library = nullptr;
+
+	};
+
 	struct world {
 
 		type_registry types;
@@ -109,6 +116,7 @@ namespace world {
 		pattern_library* patterns = nullptr;
 		stock::list < pattern_file > scene_files;
 		stock::text scene_problem;
+		stock::list < scene_ready > scenes_ready;
 		leftover_store leftovers;
 
 		world ( ) = default;

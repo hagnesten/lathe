@@ -1561,6 +1561,7 @@ SOURCES = \
 	src/tests/atlas_tests/atlas_tests.cpp \
 	src/tests/basis_tests/basis_tests.cpp \
 	src/tests/bending_tests/bending_tests.cpp \
+	src/tests/beside_tests/beside_tests.cpp \
 	src/tests/billets_tests/billets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
 	src/tests/bindings_tests/bindings_tests.cpp \
@@ -2506,6 +2507,7 @@ SOURCES = \
 	src/workshop/writing/writing.cpp \
 	src/world/ahead/ahead.cpp \
 	src/world/assets/assets.cpp \
+	src/world/beside/beside.cpp \
 	src/world/binary/binary.cpp \
 	src/world/commands/commands.cpp \
 	src/world/curves/curves.cpp \
@@ -4142,6 +4144,7 @@ HEADERS = \
 	src/tests/atlas_tests/atlas_tests.h \
 	src/tests/basis_tests/basis_tests.h \
 	src/tests/bending_tests/bending_tests.h \
+	src/tests/beside_tests/beside_tests.h \
 	src/tests/billets_tests/billets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
 	src/tests/bindings_tests/bindings_tests.h \
@@ -5090,6 +5093,7 @@ HEADERS = \
 	src/workshop/writing/writing.h \
 	src/world/ahead/ahead.h \
 	src/world/assets/assets.h \
+	src/world/beside/beside.h \
 	src/world/binary/binary.h \
 	src/world/cells/cells.h \
 	src/world/commands/commands.h \

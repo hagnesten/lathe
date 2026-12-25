@@ -209,6 +209,9 @@ commands.at inner
 commands.create "Makes an entity with these components"
 commands.place "Places a pattern into the world"
 commands.open_scene "Goes to another scene"
+commands.add_scene "Opens a scene beside the open one, so many entities per tick"
+commands.drop_scene "Removes a scene opened beside the first"
+commands.look_scene "Whether a scene beside the first is shut, coming or open"
 commands.destroy "Removes an entity and everything below it"
 commands.add "Adds a component to an entity"
 commands.remove "Takes a component away from an entity"
@@ -300,6 +303,11 @@ input_past.add inner
 input_past.led inner
 pattern_stand inner
 pattern_spot inner
+scene_act inner
+scene_state "How far a scene beside the first is, from `commands.look_scene`"
+scene_state.SHUT "Not asked for"
+scene_state.COMING "Being placed, and still switched off"
+scene_state.OPEN "Complete and switched on"
 control "One action's state, from `controls.read`"
 control.x "Its value, or how far right a stick is"
 control.y "How far a stick is on its other axis"
