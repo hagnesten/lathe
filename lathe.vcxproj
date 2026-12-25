@@ -5916,7 +5916,7 @@
       <lathe_part>src/tests/sessions_tests/sessions_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\sheeting_tests\sheeting_tests.cpp">
-      <lathe_part>src/tests/shading_tests/shading_tests.cpp</lathe_part>
+      <lathe_part>src/tests/sessions_tests/sessions_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.cpp">
       <lathe_part>src/tests/sessions_tests/sessions_tests.cpp</lathe_part>

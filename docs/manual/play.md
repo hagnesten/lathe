@@ -1325,6 +1325,8 @@ A rough surface sends its rays a little apart in every frame. They are gathered 
 
 ![A snake that sways out of a pot: the mirror behind it shows its banded back in the same pose, and its shadow bends along the sunlit floor](../media/bent.png)
 
+![Cloth, jelly and a block of voxels in the same room: the mirror shows the sides that the sun lights, which the camera does not see](../media/sheets.png)
+
 ### Rooms that light and mirror
 
 Without more, the sky lights and is mirrored by everything, indoors too. A `surround_3d` in the middle of a room changes that: the scene is drawn once from where it stands, all around, and what is inside its box is lit by those walls and mirrors them.
