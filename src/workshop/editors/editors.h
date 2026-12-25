@@ -17,6 +17,8 @@ namespace workshop {
 
 	bool editors_open ( action_context& at, const action_values& given, action_result& out );
 
+	stock::text editors_place ( const action_context& at, const char* file );
+
 	bool editors_edit ( action_context& at, const action_values& given, action_result& out );
 
 	bool editors_save ( action_context& at, const action_values& given, action_result& out );

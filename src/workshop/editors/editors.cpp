@@ -1,4 +1,6 @@
 #include "workshop/editors/editors.h"
+#include "workshop/browsing/browsing.h"
+#include "workshop/project/project.h"
 #include "code/build/workspaces/workspaces.h"
 #include "os/files/files/files.h"
 #include "os/process/environment/environment.h"
@@ -85,26 +87,39 @@ void workshop::editors_register ( action_registry& registry ) {
 
 }
 
+stock::text workshop::editors_place ( const action_context& at, const char* file ) {
+
+	stock::text path ( file ? file : "" );
+
+	if ( path.empty ( ) || !at.game )
+		return path;
+
+	stock::text own = browsing_place ( *at.game, path );
+
+	return os::file_exists ( own ) ? own : path;
+
+}
+
 bool workshop::editors_edit ( action_context& at, const action_values& given, action_result& out ) {
 
-	const char* file = given.get ( "file" );
+	stock::text file = editors_place ( at, given.get ( "file" ) );
 	const char* line_text = given.get ( "line" );
 	int64_t line = 0;
 
 	if ( line_text )
 		stock::scan_number ( line_text, stock::length ( line_text ), line );
 
-	if ( !file || !file [ 0 ] || !os::file_exists ( stock::text ( file ) ) ) {
+	if ( file.empty ( ) || !os::file_exists ( file ) ) {
 
-		out.message = stock::writer ( ).add ( "there is no file " ).add ( file ? file : "" ).take ( );
+		out.message = stock::writer ( ).add ( "there is no file " ).add ( file ).take ( );
 
 		return false;
 
 	}
 
-	at.code_file->push ( stock::path_normalize ( stock::text ( file ) ) );
+	at.code_file->push ( stock::path_normalize ( file ) );
 	at.code_line->push ( static_cast < int32_t > ( line ) );
-	out.message = stock::writer ( ).add ( "editing " ).add ( stock::path_name ( stock::text ( file ) ) ).take ( );
+	out.message = stock::writer ( ).add ( "editing " ).add ( stock::path_name ( file ) ).take ( );
 
 	return true;
 
@@ -363,10 +378,11 @@ bool workshop::editors_find_studio ( stock::text& devenv ) {
 
 bool workshop::editors_open ( action_context& at, const action_values& given, action_result& out ) {
 
-	const char* file = given.get ( "file" );
+	stock::text place = editors_place ( at, given.get ( "file" ) );
+	const char* file = place.get ( );
 	const char* line_text = given.get ( "line" );
 	int64_t line = 0;
-	bool one_file = file && file [ 0 ];
+	bool one_file = !place.empty ( );
 
 	if ( line_text )
 		stock::scan_number ( line_text, stock::length ( line_text ), line );

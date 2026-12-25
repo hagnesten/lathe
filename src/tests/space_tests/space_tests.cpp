@@ -1,6 +1,10 @@
 #include "tests/space_tests/space_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/journal_tests/journal_tests.h"
+#include "tests/needs_tests/needs_tests.h"
+#include "os/files/files/files.h"
+#include "stock/strings/paths/paths.h"
+#include "workshop/project/project.h"
 #include "play/drawing/drawing.h"
 #include "workshop/editors/editors.h"
 #include "workshop/measuring/measuring.h"
@@ -237,6 +241,32 @@ void tests::space_opens_code_in_visual_studio ( check& report ) {
 	report.expect ( workshop::actions_command ( registry, at, "code_open" ).value == workspace.value && workshop::actions_command ( registry, at, "code_open editor=studio" ).value == whole.value, "the editor picked in the settings is used, unless the action names one" );
 	report.expect ( whole.message.find ( "glean.sln" ) < 0, "what it would run comes once, as its value, since MCP and lathe do write the value after the message" );
 	report.expect ( workshop::actions_find ( registry, "code_open" )->menu == "Game/Open in code editor", "it is in the Game menu" );
+
+}
+
+void tests::space_finds_code_in_the_games_folder ( check& report ) {
+
+	needs_bench bench;
+	workshop::project opened;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	stock::list < stock::text > files;
+	stock::list < int32_t > lines;
+	stock::text why;
+
+	if ( !needs_make ( bench, report ) || !report.expect ( workshop::project_open ( bench.project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	workshop::actions_builtin ( registry );
+	at.game = &opened;
+	at.code_file = &files;
+	at.code_line = &lines;
+
+	stock::text whole = stock::path_join ( bench.game, "module/rules.cpp" );
+
+	report.expect ( stock::path_is_absolute ( workshop::editors_place ( at, "module/rules.cpp" ) ) && os::file_exists ( workshop::editors_place ( at, "module/rules.cpp" ) ), "a file is looked for in the game's folder, wherever Lathe was started" );
+	report.expect ( workshop::editors_place ( at, whole.get ( ) ) == whole, "a whole path stays as it is" );
+	report.expect ( workshop::editors_place ( at, "module/nothing.cpp" ) == "module/nothing.cpp" && workshop::editors_place ( at, nullptr ).empty ( ), "and one that is nowhere is named as it was given" );
 
 }
 
@@ -1089,6 +1119,7 @@ void tests::space_tests ( suite& into ) {
 	into.add ( "space_grid_is_moved_and_turned", space_grid_is_moved_and_turned );
 	into.add ( "space_makes_3d_objects", space_makes_3d_objects );
 	into.add ( "space_opens_code_in_visual_studio", space_opens_code_in_visual_studio );
+	into.add ( "space_finds_code_in_the_games_folder", space_finds_code_in_the_games_folder );
 	into.add ( "space_view_flies_and_frames", space_view_flies_and_frames );
 	into.add ( "space_frames_walkers_and_ropes_whole", space_frames_walkers_and_ropes_whole );
 	into.add ( "space_view_orbits_picks_and_moves", space_view_orbits_picks_and_moves );

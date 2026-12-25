@@ -13,6 +13,8 @@ namespace tests {
 
 	void space_opens_code_in_visual_studio ( check& report );
 
+	void space_finds_code_in_the_games_folder ( check& report );
+
 	void space_handles_move_turn_and_size ( check& report );
 
 	void space_keys_drag ( workshop::shell& made, float x, float y, bool down, const char* keys );
