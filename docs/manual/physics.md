@@ -89,6 +89,8 @@ Separate groups of touching bodies are solved on all cores at once, and give the
 
 ### Worlds many kilometers wide
 
+![A stack of twelve crates at rest in a street 26 km from the origin; the inspector shows the place of the selected one, x 20001.02 and z 16600](../media/far-street.png)
+
 Nothing has to be set for a large world, and nothing moves to stay near the origin. Positions are kept in 64 bits, and the physics works out each body in 32 bits from the middle of the 128 m block it is in, so nothing is ever worked out more than 64 m from a middle, where a step of the numbers is 0.004 mm. A stack of boxes, a cloth, a rope, a car, a liquid or a character does the same 30 km out as at the origin, and passes from block to block without a jolt.
 
 Points that game code gives and gets as `vector3`, as in rays and collisions, are in 32 bits. They are exact to about 0.06 mm one kilometer out and 2 mm 30 km out.
@@ -149,6 +151,8 @@ void game::snap ( lathe::events < lathe::joint_break > breaks, lathe::sounds out
 
 }
 ```
+
+![2D joints at tick 30: an arm its motor turns, a slider at its lower limit, a box on a spring, a ball pulled toward a point, and the selected box, drawn to its place and turned to its angle](../media/flat-joints.png)
 
 `joint_2d` works the same way on 2D bodies: `fixed`, `pin` (a hinge), `slider`, `distance`, `spring`, `gear`, `wheel` and `pull`, with `axis` the direction a slider moves or a wheel's spring works. Two more kinds are for games seen from above and for things that keep a place:
 
@@ -431,7 +435,7 @@ A [force zone](#force-zones) with `smash` breaks things without touching them: e
 
 ### Shots and blows
 
-![The game view paused: a pane with two bullet holes, shards falling behind it and most of the glass still in its frame](../media/shots.png)
+![The game view paused: a pane with a hole from one shot, the shards around a second one coming loose, and the rest of the glass still in its frame](../media/shots.png)
 
 A shot is a line and not a body, so the game says what it struck. A `hit_3d` event with `who`, the `point` and the `impulse` in newton seconds breaks a breakable thing when it is harder than its `strength`, pushes and turns a dynamic body where it lands, and makes a [character](animation.md#hits) react. A rifle bullet brings about 4, a punch 20. Shards fly off no faster than a 10 gram bullet with that impulse. A hit told in any phase lands in the next tick phase, once: told in `before_tick` it lands in the same tick, told in `tick` in the one after.
 
@@ -739,7 +743,7 @@ On an entity with a `position_2d` a walker moves in the 2D world, along x.
 
 ### Ladders
 
-![A selected ladder in the scene view with its rails, rungs and arrow, one walker climbing it and one standing on the floor it leads to](../media/ladders.png)
+![A selected ladder in the scene view with its outline and arrow, one walker at its top, one on the floor it leads to, and one hanging still on the ladder beside it](../media/ladders.png)
 
 A [force zone](#force-zones) of kind `climb` is a ladder, a pipe or a wall of vines. Entity, Force zone with `zone_add kind=climb` makes one 4 meters high, or turns an entity's space into one with `id=@...`. Its box is where hands and feet find hold: a few centimeters deep in front of the wall, from the ground up to the floor the ladder leads to. Selected, it draws its rails and rungs, and an arrow on the side it is climbed from.
 
@@ -991,7 +995,3 @@ The names above the list switch what is drawn over the scene view, in 3D and in 
 | `physics_show page= order= down= only=` | Opens the view on `bodies`, `contacts` or `joints`, sorted by a column |
 | `physics_draw what= shown=` | Draws a part over the scene view: `shapes`, `groups`, `contacts`, `speeds`, `centers`, `joints`, `boxes` or `all` |
 | `physics_read what= id= order= most=` | Gives the same rows as JSON, for one entity with `id` |
-
-## Not yet
-
-Height fields come later.
