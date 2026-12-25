@@ -175,7 +175,7 @@ void workshop::views_filing_run ( shell& made, filing_act act ) {
 	}
 
 	if ( act == filing_act::OPEN && !menu.folder )
-		shell_act ( made, views_content_opener ( made, path ).get ( ) );
+		shell_act ( made, views_content_opening ( made, path ).get ( ) );
 	else if ( act == filing_act::BESIDE )
 		shell_act ( made, action_line ( "scene_beside_open" ).text ( "path", path ) );
 	else if ( act == filing_act::OPEN || act == filing_act::SHOW )

@@ -8,6 +8,8 @@
 #include "image/decoding/decoding.h"
 #include "os/files/files/files.h"
 #include "world/store/store.h"
+#include "image/ktx/ktx.h"
+#include "image/webp/reading/reading.h"
 #include "stock/formats/json/json.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
@@ -16,7 +18,7 @@
 
 void workshop::sheets_register ( action_registry& registry ) {
 
-	const argument_row path = { .name = "path", .tip = "An Aseprite file, a GIF, a moving WebP or a sprite sheet's .json file in the game's folder, relative to it", .required = true };
+	const argument_row path = { .name = "path", .tip = "An Aseprite file, a GIF, a moving WebP or KTX2 file, or a sprite sheet's .json file in the game's folder, relative to it", .required = true };
 	const argument_row clip = { .name = "clip", .tip = "The tag to play; every frame when left out" };
 	const action_row rows [ ] = {
 		{
@@ -70,6 +72,19 @@ bool workshop::sheets_bytes ( const stock::text& path, stock::list < uint8_t >& 
 	why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 	return false;
+
+}
+
+bool workshop::sheets_moves ( const stock::text& path ) {
+
+	stock::text ending = stock::path_extension ( path );
+	stock::list < uint8_t > bytes;
+	stock::text why;
+
+	if ( !stock::equal_folded ( ending.get ( ), "webp" ) && !stock::equal_folded ( ending.get ( ), "ktx2" ) )
+		return false;
+
+	return sheets_bytes ( path, bytes, why ) && ( image::webp_moves ( bytes.data ( ), bytes.count ( ) ) || image::ktx_moves ( bytes.data ( ), bytes.count ( ) ) );
 
 }
 

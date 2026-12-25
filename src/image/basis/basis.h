@@ -67,6 +67,13 @@ namespace image {
 
 	};
 
+	struct basis_before {
+
+		stock::list < int32_t > ends;
+		stock::list < int32_t > picks;
+
+	};
+
 	bool basis_codes_make ( const stock::list < uint8_t >& lengths, basis_codes& out );
 
 	bool basis_codes_read ( basis_bits& from, basis_codes& out );
@@ -79,8 +86,10 @@ namespace image {
 
 	void basis_block ( const basis_end& ends, uint32_t picks, uint8_t* rgb );
 
-	bool basis_slice ( const uint8_t* data, int64_t size, const basis_books& books, bool alpha, picture& into );
+	bool basis_slice ( const uint8_t* data, int64_t size, const basis_books& books, bool alpha, bool moving, basis_before& before, picture& into );
 
-	status basis_read ( const uint8_t* shared, int64_t shared_size, int64_t images, const uint8_t* level, int64_t level_size, int32_t width, int32_t height, picture& into );
+	status basis_open ( const uint8_t* shared, int64_t shared_size, int64_t images, basis_books& books );
+
+	status basis_image ( const uint8_t* told, const uint8_t* level, int64_t level_size, const basis_books& books, basis_before before [ 2 ], int32_t width, int32_t height, picture& into );
 
 }

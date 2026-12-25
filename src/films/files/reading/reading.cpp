@@ -262,7 +262,7 @@ bool films::reader_open_moving ( reader& to, stock::text& why ) {
 	stock::text ending = stock::path_extension ( to.path );
 	int64_t size = 0;
 
-	if ( !stock::equal_folded ( ending.get ( ), "gif" ) && !stock::equal_folded ( ending.get ( ), "webp" ) && !stock::equal_folded ( ending.get ( ), "ase" ) && !stock::equal_folded ( ending.get ( ), "aseprite" ) )
+	if ( !stock::equal_folded ( ending.get ( ), "gif" ) && !stock::equal_folded ( ending.get ( ), "webp" ) && !stock::equal_folded ( ending.get ( ), "ktx2" ) && !stock::equal_folded ( ending.get ( ), "ase" ) && !stock::equal_folded ( ending.get ( ), "aseprite" ) )
 		return false;
 
 	if ( content::mounting_size ( to.path, size ) != os::file_error::NONE || size > READING_PICTURE_MOST || content::mounting_load ( to.path, bytes ) != os::file_error::NONE ) {

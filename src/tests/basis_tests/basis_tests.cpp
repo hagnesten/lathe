@@ -1,12 +1,25 @@
 #include "tests/basis_tests/basis_tests.h"
+#include "tests/assets_tests/assets_tests.h"
+#include "tests/content_tests/content_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
+#include "tests/shell_tests/shell_tests.h"
+#include "tests/singles_tests/singles_tests.h"
 #include "tests/zstd_tests/zstd_tests.h"
+#include "content/cooking/pictures/pictures.h"
+#include "image/aseprite/sheet/sheet.h"
 #include "image/basis/basis.h"
+#include "image/decoding/decoding.h"
 #include "image/blocks/astc/texels/texels.h"
 #include "image/blocks/uastc/uastc.h"
 #include "image/ktx/ktx.h"
 #include "image/output/output.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/essentials/endian/endian.h"
+#include "stock/strings/paths/paths.h"
+#include "os/files/files/files.h"
+#include "workshop/shell/shell.h"
+#include "workshop/views/content/content.h"
+#include "world/scenes/scenes.h"
 
 void tests::basis_putting::put ( uint32_t value, int32_t count ) {
 
@@ -79,7 +92,62 @@ int32_t tests::basis_drawing::draw ( int32_t below ) {
 
 }
 
-void tests::basis_books_put ( basis_drawing& drawing, int32_t slices, const int32_t* starts, const int32_t* sizes ) {
+void tests::basis_colors_draw ( basis_drawing& drawing ) {
+
+	for ( int32_t i = 0; i < BASIS_TEST_ENDS * 4; i++ )
+		drawing.ends.push ( static_cast < uint8_t > ( drawing.draw ( i % 4 == 3 ? 8 : 32 ) ) );
+
+	for ( int32_t i = 0; i < BASIS_TEST_PICKS; i++ )
+		drawing.picks.push ( static_cast < uint32_t > ( drawing.draw ( 65536 ) ) << 16 | static_cast < uint32_t > ( drawing.draw ( 65536 ) ) );
+
+}
+
+void tests::basis_frames_put ( basis_drawing& drawing, int32_t across, int32_t down, int32_t slices, int32_t frames ) {
+
+	stock::list < int32_t > starts;
+	stock::list < int32_t > sizes;
+
+	for ( int32_t i = 0; i < slices * frames; i++ ) {
+
+		drawing.back = i / slices % 4 == 0 ? 0 : slices * across * down;
+		starts.push ( drawing.slice.count ( ) );
+		basis_slice_put ( drawing, across, down );
+		sizes.push ( drawing.slice.count ( ) - starts.back ( ) );
+
+	}
+
+	basis_books_put ( drawing, slices, starts.data ( ), sizes.data ( ), frames );
+
+}
+
+void tests::basis_file_moves ( stock::list < uint8_t >& file, int32_t frames, uint32_t every, uint32_t second ) {
+
+	stock::write_le32 ( file.data ( ) + 32, static_cast < uint32_t > ( frames ) );
+	stock::write_le32 ( file.data ( ) + 56, static_cast < uint32_t > ( file.count ( ) ) );
+	stock::write_le32 ( file.data ( ) + 60, 28 );
+	image::put_le32 ( file, 24 );
+	image::put_bytes ( file, KTX_MOVING, 12 );
+	image::put_le32 ( file, every );
+	image::put_le32 ( file, second );
+	image::put_le32 ( file, 0 );
+
+}
+
+image::status tests::basis_moving_read ( const uint8_t* data, int64_t size, image::picture& into ) {
+
+	image::aseprite_file made;
+	stock::text why;
+
+	into.reset ( );
+
+	if ( !image::ktx_frames ( data, size, made, why ) )
+		return image::status::BAD_DATA;
+
+	return into.create ( made.width, made.height, image::layout::RGBA8 ) ? image::status::OK : image::status::NO_MEMORY;
+
+}
+
+void tests::basis_books_put ( basis_drawing& drawing, int32_t slices, const int32_t* starts, const int32_t* sizes, int32_t frames ) {
 
 	basis_putting ends;
 	basis_putting picks;
@@ -133,12 +201,17 @@ void tests::basis_books_put ( basis_drawing& drawing, int32_t slices, const int3
 	image::put_le32 ( drawing.shared, static_cast < uint32_t > ( ends.bytes.count ( ) ) );
 	image::put_le32 ( drawing.shared, static_cast < uint32_t > ( picks.bytes.count ( ) ) );
 	image::put_le32 ( drawing.shared, static_cast < uint32_t > ( tables.bytes.count ( ) ) );
-	image::put_zeros ( drawing.shared, 8 );
+	image::put_zeros ( drawing.shared, 4 );
 
-	for ( int32_t i = 0; i < 2; i++ ) {
+	for ( int32_t i = 0; i < frames * 2; i++ ) {
 
-		image::put_le32 ( drawing.shared, i < slices ? static_cast < uint32_t > ( starts [ i ] ) : 0 );
-		image::put_le32 ( drawing.shared, i < slices ? static_cast < uint32_t > ( sizes [ i ] ) : 0 );
+		int32_t at = i / 2 * slices + i % 2;
+
+		if ( i % 2 == 0 )
+			image::put_le32 ( drawing.shared, i / 2 % 4 == 0 ? 0 : BASIS_MOVING );
+
+		image::put_le32 ( drawing.shared, i % 2 < slices ? static_cast < uint32_t > ( starts [ at ] ) : 0 );
+		image::put_le32 ( drawing.shared, i % 2 < slices ? static_cast < uint32_t > ( sizes [ at ] ) : 0 );
 
 	}
 
@@ -173,7 +246,7 @@ void tests::basis_slice_put ( basis_drawing& drawing, int32_t across, int32_t do
 			bool above = i >= wide || k > 1;
 			int32_t guess = drawing.draw ( 4 );
 
-			made |= ( guess == 3 || ( guess == 0 && left ) || ( guess == 1 && above ) || ( left && above ) ? guess : 3 ) << ( k * 2 );
+			made |= ( guess == 3 || ( guess == 0 && left ) || ( guess == 1 && above ) || ( guess == 2 && drawing.back > 0 ) || ( left && above ) ? guess : 3 ) << ( k * 2 );
 
 		}
 
@@ -205,13 +278,21 @@ void tests::basis_slice_put ( basis_drawing& drawing, int32_t across, int32_t do
 
 		}
 
-		int32_t end = guess == 3 ? drawing.draw ( BASIS_TEST_ENDS ) : drawing.end_of [ from + i - ( guess == 0 ? 1 : guess == 1 ? across : across + 1 ) ];
+		bool stays = guess == 2 && drawing.back > 0;
+		int32_t end = guess == 3 ? drawing.draw ( BASIS_TEST_ENDS ) : drawing.end_of [ from + i - ( guess == 0 ? 1 : guess == 1 ? across : stays ? drawing.back : across + 1 ) ];
 
 		if ( guess == 3 )
 			out.put_code ( ( end - last_end + BASIS_TEST_ENDS ) % BASIS_TEST_ENDS, BASIS_TEST_ENDS );
 
 		last_end = end;
 		drawing.end_of.push ( end );
+
+		if ( stays ) {
+
+			drawing.pick_of.push ( drawing.pick_of [ from + i - drawing.back ] );
+			continue;
+
+		}
 
 		if ( pick_again > 0 ) {
 
@@ -317,8 +398,8 @@ void tests::basis_file_put ( stock::list < uint8_t >& into, int32_t width, int32
 int32_t tests::basis_expected ( const basis_drawing& drawing, int32_t across, int32_t x, int32_t y, int32_t channel ) {
 
 	constexpr uint8_t steps [ 8 ] [ 2 ] = { { 2, 8 }, { 5, 17 }, { 9, 29 }, { 13, 42 }, { 18, 60 }, { 24, 80 }, { 33, 106 }, { 47, 183 } };
-	int32_t half = channel == 3 ? drawing.end_of.count ( ) / 2 : 0;
-	int32_t block = half + y / 4 * across + x / 4;
+	int32_t half = channel != 3 ? 0 : drawing.apart > 0 ? drawing.apart : drawing.end_of.count ( ) / 2;
+	int32_t block = drawing.first + half + y / 4 * across + x / 4;
 	const uint8_t* ends = drawing.ends.data ( ) + drawing.end_of [ block ] * 4;
 	uint32_t pick = ( drawing.picks [ drawing.pick_of [ block ] ] >> ( ( ( y & 3 ) * 4 + ( x & 3 ) ) * 2 ) ) & 3;
 	int32_t base = ends [ channel == 3 ? 1 : channel ] * 33 / 4;
@@ -521,6 +602,146 @@ void tests::ktx_basis_survives_damage ( check& report ) {
 
 }
 
+void tests::ktx_moves_in_etc1s ( check& report ) {
+
+	for ( int32_t round = 0; round < 10; round++ ) {
+
+		basis_drawing drawing;
+		stock::list < uint8_t > file;
+		image::aseprite_file made;
+		image::picture first;
+		stock::text why;
+		int32_t width = round == 0 ? 3 : 40 + round * 7;
+		int32_t height = round == 0 ? 2 : 31 + round * 5;
+		int32_t across = ( width + 3 ) / 4;
+		int32_t blocks = across * ( ( height + 3 ) / 4 );
+		int32_t slices = 1 + ( round & 1 );
+		int32_t frames = 2 + round;
+		int32_t wrong = 0;
+
+		drawing.state = 1700u + static_cast < uint32_t > ( round );
+		drawing.apart = blocks;
+		basis_colors_draw ( drawing );
+		basis_frames_put ( drawing, across, blocks / across, slices, frames );
+		basis_file_put ( file, width, height, KTX_MODEL_ETC1S, slices == 2 ? 15 : 0, drawing.shared, drawing.slice );
+		report.expect ( !image::ktx_moves ( file.data ( ), file.count ( ) ), "without its times it is no animation" );
+		basis_file_moves ( file, frames, 1, 30 );
+
+		if ( !report.expect ( image::ktx_moves ( file.data ( ), file.count ( ) ) && image::ktx_frames ( file.data ( ), file.count ( ), made, why ) && made.frames.count ( ) == frames && made.cels.count ( ) == frames, "every frame is read" ) )
+			return;
+
+		for ( int32_t frame = 0; frame < frames; frame++ ) {
+
+			drawing.first = frame * slices * blocks;
+
+			for ( int32_t i = 0; i < width * height * 4; i++ )
+				wrong += made.cels [ frame ].data [ i ] != ( i % 4 == 3 && slices == 1 ? 255 : basis_expected ( drawing, across, i / 4 % width, i / 4 / width, i % 4 ) ) ? 1 : 0;
+
+		}
+
+		report.expect ( wrong == 0, "and every pixel of it is the one that was written" );
+
+		image::aseprite_sheet sheet;
+
+		report.expect ( made.frames [ 0 ].duration == 33 && made.frames [ 1 ].duration == 34, "thirty a second do not drift in whole milliseconds" );
+		report.expect ( image::aseprite_sheet_make ( made, -1, sheet, why ) && sheet.cells.count ( ) == frames && sheet.clips.count ( ) == 1 && sheet.clips [ 0 ].rate > 29.0f && sheet.clips [ 0 ].rate < 31.0f, "and each frame is laid out once" );
+		report.expect ( image::ktx_read ( file.data ( ), file.count ( ), first ) == image::status::OK && first.pixels [ 0 ] == made.cels [ 0 ].data [ 0 ], "the first frame opens as a picture" );
+
+		int32_t flags = static_cast < int32_t > ( stock::read_le32 ( file.data ( ) + 64 ) ) + BASIS_HEADER;
+
+		file [ flags ] = BASIS_MOVING;
+		report.expect ( !image::ktx_frames ( file.data ( ), file.count ( ), made, why ) && !why.empty ( ), "a first frame that needs one before it is refused" );
+
+	}
+
+}
+
+void tests::ktx_moves_in_blocks ( check& report ) {
+
+	const uint8_t blocks [ 32 ] = { 0x08, 0x18, 0x43, 0x67, 0x57, 0x4f, 0xb0, 0x8a, 0x5e, 0xb4, 0x62, 0x35, 0x42, 0xe2, 0x0e, 0x22, 0xf1, 0xf0, 0x18, 0x8f, 0xe4, 0x6b, 0x3c, 0x3a, 0x90, 0xfb, 0x89, 0x5d, 0x56, 0x82, 0x9b, 0x6c };
+	stock::list < uint8_t > level;
+	stock::list < uint8_t > none;
+	stock::list < uint8_t > file;
+	image::aseprite_file made;
+	image::picture sheet;
+	stock::text why;
+
+	image::put_bytes ( level, blocks, 32 );
+	basis_file_put ( file, 4, 4, KTX_MODEL_UASTC, 3, none, level );
+	basis_file_moves ( file, 2, 250, 1000 );
+	report.expect ( image::decoding_frames ( file.data ( ), file.count ( ), made, why ) && made.frames.count ( ) == 2 && made.frames [ 1 ].duration == 250, "frames of blocks follow each other" );
+	report.expect ( made.cels.count ( ) == 2 && made.cels [ 0 ].data [ 0 ] == 0xc4 && made.cels [ 1 ].data [ 0 ] == 0x4a && made.cels [ 1 ].data [ 1 ] == 0x96, "each with its own pixels" );
+	report.expect ( image::decoding_read ( file.data ( ), file.count ( ), nullptr, sheet, why ) && sheet.width * sheet.height >= 32, "as a picture it is the sheet of all its frames" );
+	report.expect ( !content::pictures_fit ( file.data ( ), file.count ( ) ), "which import settings leave alone" );
+	stock::write_le32 ( file.data ( ) + 32, 3 );
+	report.expect ( !image::ktx_frames ( file.data ( ), file.count ( ), made, why ), "more frames than the file has pixels for are refused" );
+	stock::write_le32 ( file.data ( ) + 32, 0xffffffffu );
+	report.expect ( !image::ktx_frames ( file.data ( ), file.count ( ), made, why ), "and so is a count that makes no sense" );
+	basis_file_put ( file, 4, 4, KTX_MODEL_UASTC, 3, none, level );
+	basis_file_moves ( file, 2, 7, 0 );
+	report.expect ( image::ktx_frames ( file.data ( ), file.count ( ), made, why ) && made.frames [ 0 ].duration == KTX_FRAME_USUAL, "a file without a time scale moves at the usual pace" );
+
+}
+
+void tests::ktx_moving_survives_damage ( check& report ) {
+
+	basis_drawing drawing;
+	stock::list < uint8_t > file;
+	bool fine = true;
+
+	drawing.state = 4242;
+	basis_colors_draw ( drawing );
+	basis_frames_put ( drawing, 6, 5, 2, 3 );
+	basis_file_put ( file, 23, 19, KTX_MODEL_ETC1S, 15, drawing.shared, drawing.slice );
+	basis_file_moves ( file, 3, 1, 24 );
+
+	for ( uint32_t i = 0; i < 6; i++ )
+		fine = image_files_survive_damage ( file, basis_moving_read, 300 + i ) && fine;
+
+	report.expect ( fine, "an animation cut anywhere or scrambled never harms" );
+
+}
+
+void tests::ktx_moving_opens_as_a_sprite ( check& report ) {
+
+	const uint8_t blocks [ 32 ] = { 0x08, 0x18, 0x43, 0x67, 0x57, 0x4f, 0xb0, 0x8a, 0x5e, 0xb4, 0x62, 0x35, 0x42, 0xe2, 0x0e, 0x22, 0xf1, 0xf0, 0x18, 0x8f, 0xe4, 0x6b, 0x3c, 0x3a, 0x90, 0xfb, 0x89, 0x5d, 0x56, 0x82, 0x9b, 0x6c };
+	singles_bench bench;
+	workshop::shell made;
+	stock::list < uint8_t > level;
+	stock::list < uint8_t > none;
+	stock::list < uint8_t > file;
+
+	if ( !singles_make ( bench, report ) )
+		return;
+
+	stock::text folder = stock::path_join ( bench.files.game, "data/weapons" );
+
+	image::put_bytes ( level, blocks, 32 );
+	basis_file_put ( file, 4, 4, KTX_MODEL_UASTC, 3, none, level );
+	report.expect ( os::file_replace ( stock::path_join ( folder, "still.ktx2" ), file ) == os::file_error::NONE, "a still picture is there" );
+	report.expect ( workshop::views_content_opening ( made, stock::path_join ( folder, "still.ktx2" ) ).starts ( "content_look" ), "which opens in the viewer" );
+	basis_file_moves ( file, 2, 250, 1000 );
+	report.expect ( os::file_replace ( stock::path_join ( folder, "spin.ktx2" ), file ) == os::file_error::NONE, "and a moving one" );
+	workshop::shell_start ( made, &bench.scene.doc, bench.registry, bench.at, &bench.font, true );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	assets_settle ( made );
+	workshop::shell_act ( made, workshop::action_line ( "content_show" ).text ( "folder", folder ) );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( content_open_tile ( made, "spin" ), "the Content view lists it" );
+
+	workshop::action_result said = workshop::actions_command ( bench.registry, bench.at, "import_set files=data/weapons/spin.ktx2 name=largest value=512" );
+
+	report.expect ( !said.fine && said.message.find ( "has no import settings" ) >= 0, said.message.get ( ) );
+	said = workshop::actions_command ( bench.registry, bench.at, "import_set files=data/weapons/still.ktx2 name=largest value=512" );
+	report.expect ( said.fine, said.message.get ( ) );
+
+	const world::world& game = *bench.scene.doc.in;
+	world::entity one = world::scenes_find ( game, made.selected );
+
+	report.expect ( one.valid ( ) && world::world_has ( game, one, game.types.sprite_2d ) && world::world_has ( game, one, game.types.flipbook ), made.status.get ( ) );
+
+}
+
 void tests::basis_tests ( suite& into ) {
 
 	into.add ( "uastc_reads_the_published_blocks", uastc_reads_the_published_blocks );
@@ -528,5 +749,9 @@ void tests::basis_tests ( suite& into ) {
 	into.add ( "ktx_reads_uastc", ktx_reads_uastc );
 	into.add ( "ktx_reads_etc1s", ktx_reads_etc1s );
 	into.add ( "ktx_basis_survives_damage", ktx_basis_survives_damage );
+	into.add ( "ktx_moves_in_etc1s", ktx_moves_in_etc1s );
+	into.add ( "ktx_moves_in_blocks", ktx_moves_in_blocks );
+	into.add ( "ktx_moving_survives_damage", ktx_moving_survives_damage );
+	into.add ( "ktx_moving_opens_as_a_sprite", ktx_moving_opens_as_a_sprite );
 
 }

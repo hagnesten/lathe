@@ -10,7 +10,7 @@ Drop a film from the Content view on the scene. A double click only shows it in 
 
 | Field | What it does |
 | --- | --- |
-| `file` | A `.film`, `.webm`, `.mkv`, `.mp4`, `.m4v`, `.mov`, `.ivf` or `.y4m` file, a GIF, an animated WebP or Aseprite file, the first of a numbered row of pictures, or the [web address](#from-the-web) of a film |
+| `file` | A `.film`, `.webm`, `.mkv`, `.mp4`, `.m4v`, `.mov`, `.ivf` or `.y4m` file, a GIF, an animated WebP, KTX2 or Aseprite file, the first of a numbered row of pictures, or the [web address](#from-the-web) of a film |
 | `screen` | The picture name that shows it. Empty is the name of the file. Two screens with names of their own can play the same file at different times |
 | `bus` | The mixer bus its sound plays through; empty is the master |
 | `time` | Seconds from its start. Set it to go to another place; the editor shows the frame there without playing |

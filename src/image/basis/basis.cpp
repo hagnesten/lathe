@@ -298,7 +298,7 @@ void image::basis_block ( const basis_end& ends, uint32_t picks, uint8_t* rgb ) 
 
 }
 
-bool image::basis_slice ( const uint8_t* data, int64_t size, const basis_books& books, bool alpha, picture& into ) {
+bool image::basis_slice ( const uint8_t* data, int64_t size, const basis_books& books, bool alpha, bool moving, basis_before& before, picture& into ) {
 
 	basis_bits from = { data, size };
 	int32_t across = ( into.width + 3 ) / 4;
@@ -311,6 +311,16 @@ bool image::basis_slice ( const uint8_t* data, int64_t size, const basis_books& 
 	int32_t guess_again = 0;
 	int32_t pick_again = 0;
 	int32_t last_end = 0;
+
+	if ( moving && before.ends.count ( ) != across * down )
+		return false;
+
+	if ( !moving ) {
+
+		before.ends.fill ( across * down, 0 );
+		before.picks.fill ( across * down, 0 );
+
+	}
 
 	above.fill ( across, 0 );
 	guessed.fill ( across + 1, 0 );
@@ -352,16 +362,18 @@ bool image::basis_slice ( const uint8_t* data, int64_t size, const basis_books& 
 			}
 
 			int32_t guess = ( guessed [ x ] >> ( ( y & 1 ) * 4 ) ) & 3;
+			int32_t block = y * across + x;
 			int32_t end = left;
+			bool stays = moving && guess == 2;
 
-			if ( ( guess == 0 && x == 0 ) || ( guess == 1 && y == 0 ) || ( guess == 2 && ( x == 0 || y == 0 ) ) )
+			if ( ( guess == 0 && x == 0 ) || ( guess == 1 && y == 0 ) || ( guess == 2 && !moving && ( x == 0 || y == 0 ) ) )
 				return false;
 
 			if ( guess == 1 )
 				end = above [ x ];
 
 			if ( guess == 2 )
-				end = corner;
+				end = stays ? before.ends [ block ] : corner;
 
 			if ( guess == 3 ) {
 
@@ -377,7 +389,11 @@ bool image::basis_slice ( const uint8_t* data, int64_t size, const basis_books& 
 
 			int32_t pick = books.picks.count ( );
 
-			if ( pick_again > 0 ) {
+			if ( stays ) {
+
+				pick = before.picks [ block ];
+
+			} else if ( pick_again > 0 ) {
 
 				pick_again--;
 
@@ -415,11 +431,13 @@ bool image::basis_slice ( const uint8_t* data, int64_t size, const basis_books& 
 
 			if ( pick >= books.picks.count ( ) )
 				pick = recent.use ( pick - books.picks.count ( ) );
-			else
+			else if ( !stays )
 				recent.add ( pick );
 
 			uint8_t rgb [ 48 ];
 
+			before.ends [ block ] = end;
+			before.picks [ block ] = pick;
 			basis_block ( books.ends [ end ], books.picks [ pick ], rgb );
 			corner = above [ x ];
 			above [ x ] = end;
@@ -452,12 +470,7 @@ bool image::basis_slice ( const uint8_t* data, int64_t size, const basis_books& 
 
 }
 
-image::status image::basis_read ( const uint8_t* shared, int64_t shared_size, int64_t images, const uint8_t* level, int64_t level_size, int32_t width, int32_t height, picture& into ) {
-
-	basis_books books;
-
-	if ( !size_allowed ( width, height ) )
-		return status::TOO_LARGE;
+image::status image::basis_open ( const uint8_t* shared, int64_t shared_size, int64_t images, basis_books& books ) {
 
 	if ( shared_size < BASIS_HEADER + BASIS_IMAGE )
 		return status::TRUNCATED;
@@ -478,24 +491,36 @@ image::status image::basis_read ( const uint8_t* shared, int64_t shared_size, in
 		return status::TRUNCATED;
 
 	const uint8_t* at = shared + BASIS_HEADER + images * BASIS_IMAGE;
-	const uint8_t* one = shared + BASIS_HEADER;
-	int64_t starts [ 2 ] = { stock::read_le32 ( one + 4 ), stock::read_le32 ( one + 12 ) };
-	int64_t sizes [ 2 ] = { stock::read_le32 ( one + 8 ), stock::read_le32 ( one + 16 ) };
 
-	if ( ( stock::read_le32 ( one ) & BASIS_MOVING ) != 0 )
-		return status::UNSUPPORTED;
+	books = basis_books ( );
+
+	if ( ends == 0 || picks == 0 || !basis_ends_read ( at, lengths [ 0 ], ends, books ) || !basis_picks_read ( at + lengths [ 0 ], lengths [ 1 ], picks, books ) || !basis_tables_read ( at + lengths [ 0 ] + lengths [ 1 ], lengths [ 2 ], books ) )
+		return status::BAD_DATA;
+
+	return status::OK;
+
+}
+
+image::status image::basis_image ( const uint8_t* told, const uint8_t* level, int64_t level_size, const basis_books& books, basis_before before [ 2 ], int32_t width, int32_t height, picture& into ) {
+
+	int64_t starts [ 2 ] = { stock::read_le32 ( told + 4 ), stock::read_le32 ( told + 12 ) };
+	int64_t sizes [ 2 ] = { stock::read_le32 ( told + 8 ), stock::read_le32 ( told + 16 ) };
+	bool moving = ( stock::read_le32 ( told ) & BASIS_MOVING ) != 0;
+
+	if ( !size_allowed ( width, height ) )
+		return status::TOO_LARGE;
 
 	for ( int32_t i = 0; i < 2; i++ )
 		if ( starts [ i ] > level_size || sizes [ i ] > level_size - starts [ i ] )
 			return status::TRUNCATED;
 
-	if ( ends == 0 || picks == 0 || sizes [ 0 ] == 0 || !basis_ends_read ( at, lengths [ 0 ], ends, books ) || !basis_picks_read ( at + lengths [ 0 ], lengths [ 1 ], picks, books ) || !basis_tables_read ( at + lengths [ 0 ] + lengths [ 1 ], lengths [ 2 ], books ) )
+	if ( sizes [ 0 ] == 0 )
 		return status::BAD_DATA;
 
 	if ( !into.create ( width, height, sizes [ 1 ] > 0 ? layout::RGBA8 : layout::RGB8 ) )
 		return status::NO_MEMORY;
 
-	if ( basis_slice ( level + starts [ 0 ], sizes [ 0 ], books, false, into ) && ( sizes [ 1 ] == 0 || basis_slice ( level + starts [ 1 ], sizes [ 1 ], books, true, into ) ) )
+	if ( basis_slice ( level + starts [ 0 ], sizes [ 0 ], books, false, moving, before [ 0 ], into ) && ( sizes [ 1 ] == 0 || basis_slice ( level + starts [ 1 ], sizes [ 1 ], books, true, moving, before [ 1 ], into ) ) )
 		return status::OK;
 
 	into.reset ( );

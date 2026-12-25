@@ -48,7 +48,11 @@ bool workshop::views_importing ( shell& made ) {
 
 	}
 
-	if ( tuning_whole ( tuning.path ) ) {
+	if ( tuning.moves ) {
+
+		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "A moving picture is used as it is, with all its frames" ), most ).get ( ), gui::tone::TEXT_DIM );
+
+	} else if ( tuning_whole ( tuning.path ) ) {
 
 		views_importing_rows ( made, wanted );
 		views_importing_presets ( made, wanted );
@@ -134,7 +138,7 @@ void workshop::views_importing_head ( shell& made ) {
 	if ( content::kinds_of ( tuning.path ) != content::asset_kind::NONE && !made.at->game->vault.empty ( ) )
 		views_importing_vault ( made );
 
-	if ( tuning_whole ( tuning.path ) ) {
+	if ( tuning_whole ( tuning.path ) && !tuning.moves ) {
 
 		stock::text whole = stock::writer ( ).add ( "All in " ).add ( inside.empty ( ) || inside == "." ? stock::text ( "the game" ) : inside ).take ( );
 		bool before = tuning.folder;

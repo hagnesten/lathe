@@ -18,6 +18,8 @@ namespace workshop {
 
 	bool sheets_bytes ( const stock::text& path, stock::list < uint8_t >& out, stock::text& why );
 
+	bool sheets_moves ( const stock::text& path );
+
 	bool sheets_find_picture ( const stock::text& root, stock::text& relative, stock::text& why );
 
 	bool sheets_load ( const stock::text& root, stock::text& relative, image::aseprite_file& file, image::aseprite_sheet& sheet, stock::text& why );

@@ -2,6 +2,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/views/filing/filing.h"
 #include "workshop/querying/querying.h"
+#include "workshop/sheets/sheets.h"
 #include "workshop/singles/singles.h"
 #include "workshop/labeling/labeling.h"
 #include "workshop/looking/looking.h"
@@ -81,7 +82,7 @@ void workshop::views_content ( shell& made ) {
 	if ( opened.empty ( ) )
 		return;
 
-	stock::text line = views_content_opener ( made, listing_kind_of ( opened, false ) == listing_kind::SOUND ? querying_relative ( root, opened ) : opened );
+	stock::text line = views_content_opening ( made, listing_kind_of ( opened, false ) == listing_kind::SOUND ? querying_relative ( root, opened ) : opened );
 
 	if ( line.empty ( ) )
 		shell_act ( made, action_line ( "content_show" ).text ( "folder", opened ) );
@@ -321,6 +322,14 @@ stock::text workshop::views_content_opener ( const shell& made, const stock::tex
 		return action_line ( "object_show" ).text ( "path", path ).take ( );
 
 	return views_content_open_line ( path );
+
+}
+
+stock::text workshop::views_content_opening ( const shell& made, const stock::text& path ) {
+
+	stock::text line = views_content_opener ( made, path );
+
+	return line.starts ( "content_look" ) && sheets_moves ( path ) ? stock::text ( action_line ( "entity_create_sheet" ).text ( "path", path ).take ( ) ) : line;
 
 }
 

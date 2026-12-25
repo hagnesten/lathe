@@ -1,5 +1,5 @@
 #include "image/ktx/ktx.h"
-#include "image/basis/basis.h"
+#include "image/convert/convert.h"
 #include "stock/codecs/inflate/inflate.h"
 #include "stock/codecs/zstd/unpacking/unpacking.h"
 #include "stock/essentials/basics/basics.h"
@@ -135,27 +135,37 @@ void image::ktx_two_channels ( picture& of, int32_t first, int32_t second ) {
 
 }
 
-bool image::ktx_bottom_first ( const uint8_t* pairs, int64_t size ) {
+const uint8_t* image::ktx_pair ( const uint8_t* data, int64_t size, const char* name, int64_t& length ) {
 
-	const char* wanted = "KTXorientation";
+	int64_t at = stock::read_le32 ( data + 56 );
+	int64_t end = at + stock::read_le32 ( data + 60 );
+	int64_t named = stock::length ( name ) + 1;
 
-	for ( int64_t at = 0; size - at >= 4; ) {
+	if ( end > size )
+		return nullptr;
 
-		int64_t length = stock::read_le32 ( pairs + at );
+	while ( end - at >= 4 ) {
+
+		int64_t whole = stock::read_le32 ( data + at );
 
 		at += 4;
 
-		if ( length > size - at )
-			return false;
+		if ( whole > end - at )
+			return nullptr;
 
-		if ( length >= 17 && stock::bytes_equal ( pairs + at, wanted, 15 ) )
-			return pairs [ at + 16 ] == 'u';
+		if ( whole >= named && stock::bytes_equal ( data + at, name, named ) ) {
 
-		at += ( length + 3 ) & ~3ll;
+			length = whole - named;
+
+			return data + at + named;
+
+		}
+
+		at += ( whole + 3 ) & ~3ll;
 
 	}
 
-	return false;
+	return nullptr;
 
 }
 
@@ -167,9 +177,7 @@ void image::ktx_turn_over ( picture& of ) {
 
 }
 
-image::status image::ktx_read ( const uint8_t* data, int64_t size, picture& into ) {
-
-	into.reset ( );
+image::status image::ktx_open ( const uint8_t* data, int64_t size, ktx_opened& out ) {
 
 	if ( !ktx_is ( data, size ) )
 		return status::NOT_THIS_FORMAT;
@@ -208,39 +216,150 @@ image::status image::ktx_read ( const uint8_t* data, int64_t size, picture& into
 	if ( start > whole || length > whole - start || ( packing == ktx_packing::BASIS && ( shared > whole || shared_size > whole - shared ) ) )
 		return status::TRUNCATED;
 
-	const uint8_t* level = data + start;
-	int64_t given = static_cast < int64_t > ( length );
+	int64_t said = 0;
 	int64_t most = static_cast < int64_t > ( unpacked );
-	stock::list < uint8_t > loose;
+	const uint8_t* direction = ktx_pair ( data, size, "KTXorientation", said );
 
-	if ( packing == ktx_packing::ZSTANDARD || packing == ktx_packing::ZLIB ) {
+	out.width = static_cast < int32_t > ( width );
+	out.height = static_cast < int32_t > ( height );
+	out.packing = packing;
+	out.form = form;
+	out.model = model;
+	out.channel = channel;
+	out.premultiplied = facts != 0 && facts + 16 <= whole && ( data [ facts + 15 ] & 1 ) != 0;
+	out.bottom_first = direction && said >= 2 && direction [ 1 ] == 'u';
+	out.level = data + start;
+	out.given = static_cast < int64_t > ( length );
 
-		bool fine = packing == ktx_packing::ZSTANDARD ? stock::zstd_unpack ( level, given, most, loose ) : stock::inflate_zlib ( level, given, loose, most ) == stock::inflate_error::NONE;
+	if ( packing == ktx_packing::BASIS ) {
 
-		if ( !fine )
-			return status::BAD_DATA;
+		out.shared = data + shared;
 
-		level = loose.data ( );
-		given = loose.count ( );
+		return basis_open ( out.shared, static_cast < int64_t > ( shared_size ), ktx_images ( data ), out.books );
 
 	}
 
-	status read = packing == ktx_packing::BASIS ? basis_read ( data + shared, static_cast < int64_t > ( shared_size ), ktx_images ( data ), level, given, static_cast < int32_t > ( width ), static_cast < int32_t > ( height ), into ) : texels_read ( level, given, form, static_cast < int32_t > ( width ), static_cast < int32_t > ( height ), into );
+	if ( packing == ktx_packing::NONE )
+		return status::OK;
+
+	bool fine = packing == ktx_packing::ZSTANDARD ? stock::zstd_unpack ( out.level, out.given, most, out.loose ) : stock::inflate_zlib ( out.level, out.given, out.loose, most ) == stock::inflate_error::NONE;
+
+	if ( !fine )
+		return status::BAD_DATA;
+
+	out.level = out.loose.data ( );
+	out.given = out.loose.count ( );
+
+	return status::OK;
+
+}
+
+image::status image::ktx_layer ( ktx_opened& from, int32_t layer, int32_t layers, picture& into ) {
+
+	int64_t each = from.given / layers;
+	bool basis = from.packing == ktx_packing::BASIS;
+	status read = basis ? basis_image ( from.shared + BASIS_HEADER + static_cast < int64_t > ( layer ) * BASIS_IMAGE, from.level, from.given, from.books, from.before, from.width, from.height, into ) : texels_read ( from.level + each * layer, each, from.form, from.width, from.height, into );
 
 	if ( read != status::OK )
 		return read;
 
-	if ( into.form == layout::RGBA8 && ( model == KTX_MODEL_UASTC ? channel == KTX_UASTC_GRAY_ALPHA || channel == KTX_UASTC_TWO : model == KTX_MODEL_ETC1S && channel == 3 ) )
-		ktx_two_channels ( into, 0, model == KTX_MODEL_UASTC && channel == KTX_UASTC_TWO ? 1 : 3 );
+	if ( into.form == layout::RGBA8 && ( from.model == KTX_MODEL_UASTC ? from.channel == KTX_UASTC_GRAY_ALPHA || from.channel == KTX_UASTC_TWO : from.model == KTX_MODEL_ETC1S && from.channel == 3 ) )
+		ktx_two_channels ( into, 0, from.model == KTX_MODEL_UASTC && from.channel == KTX_UASTC_TWO ? 1 : 3 );
 
-	uint64_t pairs = stock::read_le32 ( data + 56 );
-	uint64_t pairs_size = stock::read_le32 ( data + 60 );
+	into.premultiplied = from.premultiplied;
 
-	into.premultiplied = facts != 0 && facts + 16 <= whole && ( data [ facts + 15 ] & 1 ) != 0;
-
-	if ( pairs + pairs_size <= whole && ktx_bottom_first ( data + pairs, static_cast < int64_t > ( pairs_size ) ) )
+	if ( from.bottom_first )
 		ktx_turn_over ( into );
 
 	return status::OK;
+
+}
+
+image::status image::ktx_read ( const uint8_t* data, int64_t size, picture& into ) {
+
+	ktx_opened opened;
+
+	into.reset ( );
+
+	status read = ktx_open ( data, size, opened );
+
+	return read == status::OK ? ktx_layer ( opened, 0, 1, into ) : read;
+
+}
+
+bool image::ktx_moves ( const uint8_t* data, int64_t size ) {
+
+	int64_t length = 0;
+
+	if ( !ktx_is ( data, size ) || size < KTX_HEADER + KTX_LEVEL )
+		return false;
+
+	return stock::read_le32 ( data + 28 ) == 0 && stock::read_le32 ( data + 32 ) > 1 && stock::read_le32 ( data + 36 ) == 1 && ktx_pair ( data, size, KTX_MOVING, length ) && length >= KTX_MOVING_SIZE;
+
+}
+
+bool image::ktx_frames ( const uint8_t* data, int64_t size, aseprite_file& out, stock::text& why ) {
+
+	ktx_opened opened;
+	aseprite_layer layer;
+	int64_t length = 0;
+	int64_t gone = 0;
+
+	out = aseprite_file ( );
+
+	if ( !ktx_moves ( data, size ) )
+		return aseprite_fail ( 0, "this KTX2 file is not an animation", why );
+
+	const uint8_t* moving = ktx_pair ( data, size, KTX_MOVING, length );
+	int64_t every = stock::read_le32 ( moving );
+	int64_t second = stock::read_le32 ( moving + 4 );
+	int64_t frames = stock::read_le32 ( data + 32 );
+	status read = ktx_open ( data, size, opened );
+
+	if ( read != status::OK )
+		return aseprite_fail ( 0, status_name ( read ), why );
+
+	if ( opened.width > ASEPRITE_SIDE_MOST || opened.height > ASEPRITE_SIDE_MOST || static_cast < int64_t > ( opened.width ) * opened.height > ASEPRITE_PIXELS_MOST )
+		return aseprite_fail ( 0, "the pictures are larger than Lathe reads", why );
+
+	if ( frames > ASEPRITE_FRAMES_MOST || frames * opened.width * opened.height * 4 > ASEPRITE_BYTES_MOST )
+		return aseprite_fail ( 0, "the animation is longer than Lathe reads", why );
+
+	out.width = opened.width;
+	out.height = opened.height;
+	layer.name = stock::text ( "Frames" );
+	layer.flags = ASEPRITE_LAYER_VISIBLE;
+	out.layers.push ( layer );
+
+	for ( int32_t i = 0; i < frames; i++ ) {
+
+		int64_t until = second == 0 || every == 0 ? static_cast < int64_t > ( i + 1 ) * KTX_FRAME_USUAL : ( ( i + 1 ) * every * 1000 + second / 2 ) / second;
+		aseprite_cel cel;
+		aseprite_frame shown;
+		picture made;
+		picture plain;
+
+		read = ktx_layer ( opened, i, static_cast < int32_t > ( frames ), made );
+
+		if ( read != status::OK )
+			return aseprite_fail ( 0, status_name ( read ), why );
+
+		if ( !convert_for_file ( made, layout::RGBA8, plain ) )
+			return aseprite_fail ( 0, status_name ( status::NO_MEMORY ), why );
+
+		shown.duration = static_cast < int32_t > ( stock::clamp ( until - gone, 1ll, static_cast < int64_t > ( KTX_FRAME_MOST ) ) );
+		shown.first_cel = i;
+		shown.cel_count = 1;
+		cel.frame = i;
+		cel.width = out.width;
+		cel.height = out.height;
+		cel.data.add ( plain.pixels, out.width * out.height * 4 );
+		out.cels.push ( stock::move ( cel ) );
+		out.frames.push ( shown );
+		gone = until;
+
+	}
+
+	return true;
 
 }

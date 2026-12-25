@@ -224,7 +224,7 @@ bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part
 	decoding_kind kind = decoding_sniff ( bytes, size );
 	bool fine = false;
 
-	if ( kind == decoding_kind::ASEPRITE || kind == decoding_kind::GIF || webp_moves ( bytes, size ) ) {
+	if ( kind == decoding_kind::ASEPRITE || kind == decoding_kind::GIF || webp_moves ( bytes, size ) || ktx_moves ( bytes, size ) ) {
 
 		fine = decoding_sheet ( bytes, size, asked, out, why );
 
@@ -388,6 +388,9 @@ bool image::decoding_frames ( const uint8_t* bytes, int64_t size, aseprite_file&
 
 	if ( webp_is ( bytes, size ) )
 		return webp_frames ( bytes, size, out, why );
+
+	if ( ktx_is ( bytes, size ) )
+		return ktx_frames ( bytes, size, out, why );
 
 	return aseprite_read ( bytes, size, out, why );
 

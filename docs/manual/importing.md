@@ -38,7 +38,7 @@ A picture, sound, model or font picked in the Content view shows its import sett
 
 `exact` suits short sounds. `packed` takes a quarter of the space and very little work to play, with a faint hiss that follows loud sounds. `vorbis` is the smallest and suits music and speech. Music streams from the file in all three, and a loop stays on its exact samples. A file with no setting is used as it is, so an Ogg Vorbis, MP3 or FLAC file needs none of this; packing an Ogg Vorbis or MP3 file again loses a little more.
 
-Aseprite, GIF, Photoshop and moving WebP files are used as they are.
+Aseprite, GIF, Photoshop, and moving WebP and KTX2 files are used as they are.
 
 A font cut down to its characters keeps their shapes, widths and kerning, the space, the box for a character it lacks, and every ligature and other form its layout tables can make of them. Hinting and signatures, which Lathe does not use, are left out. A font for thousands of Chinese or Japanese characters that a title uses ten of becomes a few kilobytes. A letter that is not kept shows as the box.
 
@@ -257,7 +257,11 @@ Four-ink pictures, JPEG and TIFF, take their colors from the ICC profile in the 
 | Packing | Zstandard and zlib, in KTX2 |
 | Direction | A KTX2 file that says its first row is the bottom one is turned over |
 
-Only the full-size level is read; of an array, a cube or a volume, the first picture. BC5 and the two-channel EAC blocks hold normal maps, so their blue is worked out from red and green; so do Basis files marked as two channels. Version 1 KTX files, KTX2 files that hold an animation, Basis's own `.basis` files and DDS files with a palette are not read.
+Only the full-size level is read; of an array, a cube or a volume, the first picture. BC5 and the two-channel EAC blocks hold normal maps, so their blue is worked out from red and green; so do Basis files marked as two channels. Version 1 KTX files, Basis's own `.basis` files and DDS files with a palette are not read.
+
+A KTX2 file that holds an animation, an array whose file says how long its frames last (`KTXanimData`), is a moving picture in any of these forms, Basis Universal's video among them, where a frame stores only what changed. It becomes a sheet with one clip named `all`, as a GIF does: double click it in the Content view, or run `entity_create_sheet`. A `film` can play it too. The frames are unpacked when the picture loads, 4 bytes a pixel, so it saves room on disk but not in memory; up to 4096 frames and 512 MB of pixels are read. How often the file says to repeat is not used: a clip loops until its flipbook is told not to.
+
+![A paper boat from a moving KTX2 file on a scene, with its flipbook in the inspector and the file in the Content view](../media/moving-basis.png)
 
 ## Aseprite
 
@@ -313,7 +317,7 @@ Shipping ships the file before the `#`, and the sprite sheet file with it.
 
 ### In the editor
 
-Double click an Aseprite, GIF or sprite sheet file in the Content view to make an animated sprite from it.
+Double click an Aseprite, GIF, moving WebP, moving KTX2 or sprite sheet file in the Content view to make an animated sprite from it.
 
 | Action | Does |
 | --- | --- |

@@ -7,6 +7,7 @@
 #include "content/depot/courier/courier.h"
 #include "content/depot/speaking/speaking.h"
 #include "workshop/revising/revising.h"
+#include "workshop/sheets/sheets.h"
 #include "workshop/shelving/shelving.h"
 #include "content/intake/intake.h"
 #include "content/sidecars/sidecars.h"
@@ -154,7 +155,7 @@ bool workshop::tuning_places ( const action_context& at, const action_values& gi
 			why = stock::writer ( ).add ( "there is no " ).add ( one ).add ( " in the game's folder" ).take ( );
 		else if ( os::file_is_folder ( place ) && !content::known_has ( kind ) )
 			why = stock::text ( "name the kind of file the folder's defaults are for: kind=picture, kind=sound, kind=model or kind=font" );
-		else if ( !os::file_is_folder ( place ) && !tuning_whole ( place ) )
+		else if ( !os::file_is_folder ( place ) && ( !tuning_whole ( place ) || sheets_moves ( place ) ) )
 			why = stock::writer ( ).add ( stock::path_name ( place ) ).add ( " has no import settings; plain pictures, sounds, models and fonts do" ).take ( );
 		else if ( !out.empty ( ) && kind != tuning_kind ( out [ 0 ], given.get ( "kind" ) ) )
 			why = stock::text ( "name files of one kind at a time" );
@@ -485,6 +486,9 @@ void workshop::tuning_read ( const action_context& at, tuning_state& state ) {
 
 	content::asset_kind kind = content::kinds_of ( state.path );
 	stock::text why;
+
+	if ( !( state.read_for == state.path ) )
+		state.moves = sheets_moves ( state.path );
 
 	tuning_links ( at, state );
 	tuning_notes ( state );

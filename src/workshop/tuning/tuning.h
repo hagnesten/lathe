@@ -21,6 +21,7 @@ namespace workshop {
 		uint64_t over = 0;
 		int32_t read_at = 0;
 		bool folder = false;
+		bool moves = false;
 		stock::list < content::settled_setting > settled;
 		stock::list < content::folder_default > defaults;
 		stock::list < content::import_rule > rules;
