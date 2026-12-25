@@ -27,6 +27,7 @@ namespace tests {
 		int32_t see_through = POST_SORTED;
 		graphics::crease_settings crease;
 		graphics::mirror_settings mirror;
+		graphics::spill_settings spill;
 		graphics::focus_settings focus;
 		graphics::streak_settings motion;
 		graphics::detail_settings detail;

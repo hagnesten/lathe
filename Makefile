@@ -1913,6 +1913,7 @@ SOURCES = \
 	src/tests/specializing_tests/specializing_tests.cpp \
 	src/tests/spectrum_tests/spectrum_tests.cpp \
 	src/tests/speech_tests/speech_tests.cpp \
+	src/tests/spilling_tests/spilling_tests.cpp \
 	src/tests/split_class_tests/split_class_tests.cpp \
 	src/tests/splits_tests/splits_tests.cpp \
 	src/tests/splitting_tests/splitting_tests.cpp \
@@ -4307,6 +4308,7 @@ HEADERS = \
 	src/tests/specializing_tests/specializing_tests.h \
 	src/tests/spectrum_tests/spectrum_tests.h \
 	src/tests/speech_tests/speech_tests.h \
+	src/tests/spilling_tests/spilling_tests.h \
 	src/tests/split_class_tests/split_class_tests.h \
 	src/tests/splits_tests/splits_tests.h \
 	src/tests/splitting_tests/splitting_tests.h \

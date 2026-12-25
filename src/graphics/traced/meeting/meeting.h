@@ -40,6 +40,9 @@ namespace graphics {
 		const float* eye = nullptr;
 		const mesh_light* light = nullptr;
 		const crease_picture* surfaces = nullptr;
+		const mirror_picture* before = nullptr;
+		gpu::texture gloss;
+		bool matte = false;
 		float reach = 0.0f;
 		float rough = 0.0f;
 		uint64_t turn = 0;
@@ -71,7 +74,6 @@ namespace graphics {
 
 	struct meeting_picture {
 
-		gpu::texture gloss;
 		gpu::texture hits;
 		gpu::texture ways;
 		gpu::texture marks;
@@ -90,7 +92,7 @@ namespace graphics {
 
 	void meeting_drop ( meeting_drawer& drawer, meeting_picture& which );
 
-	bool meeting_gloss_begin ( gpu::commands list, meeting_drawer& drawer, const crease_picture& surfaces, const meeting_picture& into );
+	bool meeting_gloss_begin ( gpu::commands list, meeting_drawer& drawer, const crease_picture& surfaces, gpu::texture& into );
 
 	bool meeting_draw ( meeting_drawer& drawer, mesh_drawer& meshes, const around_state& around, gpu::commands list, const meeting_view& view, const meeting_picture& into );
 

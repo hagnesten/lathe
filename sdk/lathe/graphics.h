@@ -402,6 +402,15 @@ namespace lathe {
 
 	};
 
+	struct spill_3d {
+
+		float strength = 1.0f;
+		float rays = 0.5f;
+		float reach = 300.0f;
+		uint32_t spare = 0;
+
+	};
+
 	struct focus_3d {
 
 		entity target;

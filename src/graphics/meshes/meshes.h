@@ -88,7 +88,7 @@
 #define MESH_SKY_BRIGHTEST 60000.0f
 #define MESH_SH_TERMS 9
 #define MESH_LAMP_SETS_MOST 32
-#define MESH_PASS_ITEMS 19
+#define MESH_PASS_ITEMS 20
 #define MESH_RINGS 4
 #define MESH_RING_SIZE 1024
 #define MESH_RING_SIZE_LEAST 256u
@@ -104,7 +104,8 @@
 #define MESH_LIGHT_MORE 48
 #define MESH_LIGHT_CLOUDS 49
 #define MESH_LIGHT_QUALITY 51
-#define MESH_LAMPS_AT 52
+#define MESH_LIGHT_SPILL 52
+#define MESH_LAMPS_AT 53
 #define MESH_LAMP_TILE_ROWS 5
 #define MESH_LAYERS_ALL 0xffffu
 #define MESH_LAMP_REAL 65536.0f
@@ -354,6 +355,7 @@ namespace graphics {
 		uint32_t spread = 0;
 		uint32_t cloud = 0;
 		uint32_t traced = 0;
+		uint32_t spilled = 0;
 		gpu::bind_set set;
 
 	};
@@ -412,10 +414,13 @@ namespace graphics {
 		bool spreading = false;
 		bool marking = false;
 		bool glossing = false;
-		bool meeting = false;
+		meeting_kind meeting = meeting_kind::NONE;
+		float spill = 0.0f;
 		sampled_pipeline* met = nullptr;
 		gpu::texture traced;
 		int32_t traced_binding = 0;
+		gpu::texture spilled;
+		int32_t spilled_binding = 0;
 		gpu::texture spread;
 		int32_t spread_binding = 0;
 		int32_t deep_binding = 0;

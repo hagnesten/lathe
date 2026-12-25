@@ -770,6 +770,7 @@ void tests::solids_game_effects ( world::world& in, world::entity eye, world::en
 	float more = static_cast < float > ( which + 1 );
 	lathe::crease_3d creases;
 	lathe::mirror_3d mirror;
+	lathe::spill_3d spill;
 	lathe::focus_3d focus;
 	lathe::motion_3d motion;
 	lathe::fog_3d fog;
@@ -801,6 +802,10 @@ void tests::solids_game_effects ( world::world& in, world::entity eye, world::en
 	stock::bytes_copy ( &mark.color, color, 16 );
 	world::cells_put ( in, eye, in.types.crease_3d, creases );
 	world::cells_put ( in, eye, in.types.mirror_3d, mirror );
+
+	if ( which == 1 )
+		world::cells_put ( in, eye, in.types.spill_3d, spill );
+
 	world::cells_put ( in, eye, in.types.focus_3d, focus );
 	world::cells_put ( in, eye, in.types.motion_3d, motion );
 	world::cells_put ( in, floor, in.types.fog_3d, fog );

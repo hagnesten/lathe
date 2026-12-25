@@ -10,6 +10,7 @@
 
 #define SETTLING_PICTURES 7
 #define SETTLING_SMOOTHS 3
+#define SETTLING_MATTE_SMOOTHS 5
 
 namespace graphics {
 

@@ -6217,6 +6217,9 @@
     <Filter Include="src\tests\speech_tests">
       <UniqueIdentifier>{54EC4900-5F5A-56C3-E8FC-1C96B282DE12}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\spilling_tests">
+      <UniqueIdentifier>{BA76C734-039A-BE1D-64DA-D35F839A96F0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\split_class_tests">
       <UniqueIdentifier>{3BF22546-4DEE-488D-2423-E84F00F07F4F}</UniqueIdentifier>
     </Filter>
@@ -13178,6 +13181,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\speech_tests\speech_tests.cpp">
       <Filter>src\tests\speech_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\spilling_tests\spilling_tests.cpp">
+      <Filter>src\tests\spilling_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\split_class_tests\split_class_tests.cpp">
       <Filter>src\tests\split_class_tests</Filter>
@@ -20314,6 +20320,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\speech_tests\speech_tests.h">
       <Filter>src\tests\speech_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\spilling_tests\spilling_tests.h">
+      <Filter>src\tests\spilling_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\split_class_tests\split_class_tests.h">
       <Filter>src\tests\split_class_tests</Filter>

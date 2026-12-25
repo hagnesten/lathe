@@ -8,6 +8,7 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
 #include "graphics/mirrors/mirrors.h"
+#include "graphics/traced/sources/sources.h"
 
 #define POST_BLOOM_LEVELS 6
 #define GRADING_HUES 6
@@ -135,6 +136,7 @@ namespace graphics {
 		streak_settings motion;
 		crease_settings crease;
 		mirror_settings mirror;
+		spill_settings spill;
 		float bloom_spread = 0.5f;
 		float bloom_tint [ 3 ] = { 1.0f, 1.0f, 1.0f };
 		float dirt_strength = 0.0f;

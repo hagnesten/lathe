@@ -1880,6 +1880,7 @@
     <ClCompile Include="src\tests\specializing_tests\specializing_tests.cpp" />
     <ClCompile Include="src\tests\spectrum_tests\spectrum_tests.cpp" />
     <ClCompile Include="src\tests\speech_tests\speech_tests.cpp" />
+    <ClCompile Include="src\tests\spilling_tests\spilling_tests.cpp" />
     <ClCompile Include="src\tests\split_class_tests\split_class_tests.cpp" />
     <ClCompile Include="src\tests\splits_tests\splits_tests.cpp" />
     <ClCompile Include="src\tests\splitting_tests\splitting_tests.cpp" />
@@ -4260,6 +4261,7 @@
     <ClInclude Include="src\tests\specializing_tests\specializing_tests.h" />
     <ClInclude Include="src\tests\spectrum_tests\spectrum_tests.h" />
     <ClInclude Include="src\tests\speech_tests\speech_tests.h" />
+    <ClInclude Include="src\tests\spilling_tests\spilling_tests.h" />
     <ClInclude Include="src\tests\split_class_tests\split_class_tests.h" />
     <ClInclude Include="src\tests\splits_tests\splits_tests.h" />
     <ClInclude Include="src\tests\splitting_tests\splitting_tests.h" />

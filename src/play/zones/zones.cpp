@@ -173,6 +173,8 @@ void play::zones_post ( graphics::post_settings& from, const graphics::post_sett
 	zones_numbers ( &from.crease.bounce, &to.crease.bounce, 1, share );
 	zones_amount ( from.mirror.strength, to.mirror.strength, &from.mirror.reach, &to.mirror.reach, 1, share );
 
+	zones_amount ( from.spill.strength, to.spill.strength, &from.spill.reach, &to.spill.reach, 1, share );
+
 	if ( later ) {
 
 		from.tone = to.tone;
@@ -187,6 +189,7 @@ void play::zones_post ( graphics::post_settings& from, const graphics::post_sett
 		from.mirror.thick = to.mirror.thick;
 		from.mirror.rough = to.mirror.rough;
 		from.mirror.rays = to.mirror.rays;
+		from.spill.rays = to.spill.rays;
 		from.mirror.rays_reach = to.mirror.rays_reach;
 		from.mirror.rays_rough = to.mirror.rays_rough;
 

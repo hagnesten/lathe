@@ -47,6 +47,11 @@ constinit const char* const graphics::settling_source =
 	"\treturn min ( at * int ( settle_knobs.size.w ), int2 ( size ( settle_deep ) ) - 1 );\n"
 	"}\n"
 	"\n"
+	"float4 settle_worn ( int2 at ) {\n"
+	"\tfloat4 gloss = load ( settle_gloss, settle_full ( at ), 0 );\n"
+	"\treturn settle_knobs.size.z > 1.5 ? float4 ( gloss.xy, 1.0, gloss.w ) : gloss;\n"
+	"}\n"
+	"\n"
 	"float settle_away ( int2 at ) {\n"
 	"\tfloat4 by = settle_knobs.deep_by;\n"
 	"\tfloat depth = load ( settle_deep, settle_full ( at ), 0 ).r;\n"
@@ -83,7 +88,7 @@ constinit const char* const graphics::settling_source =
 	"\tint2 at = int2 ( from.position.xy );\n"
 	"\tint2 last = int2 ( settle_knobs.size.xy ) - 1;\n"
 	"\tfloat4 now = load ( settle_light, at, 0 );\n"
-	"\tfloat4 gloss = load ( settle_gloss, settle_full ( at ), 0 );\n"
+	"\tfloat4 gloss = settle_worn ( at );\n"
 	"\tfloat away = settle_away ( at );\n"
 	"\tout.kept = float4 ( gloss.xyz, away );\n"
 	"\tout.light = now;\n"
@@ -116,7 +121,7 @@ constinit const char* const graphics::settling_source =
 	"\tfloat3 looks = settle_knobs.view.z > 0.5 ? float3 ( 0.0, 0.0, -1.0 ) : normalize ( place );\n"
 	"\tfloat3 was = settle_before_at ( place );\n"
 	"\tfloat3 seen = settle_before_at ( place + looks * ( reached * ( 1.0 - smoothstep ( 0.1, 0.5, gloss.z ) ) ) );\n"
-	"\tif ( settle_knobs.size.z < 0.5 || seen.z <= 0.0 || was.z <= 0.0 || abs ( seen.x ) >= seen.z || abs ( seen.y ) >= seen.z )\n"
+	"\tif ( fract ( settle_knobs.size.z * 0.5 ) < 0.25 || seen.z <= 0.0 || was.z <= 0.0 || abs ( seen.x ) >= seen.z || abs ( seen.y ) >= seen.z )\n"
 	"\t\treturn out;\n"
 	"\tfloat2 uv = float2 ( seen.x, -seen.y ) / seen.z * 0.5 + 0.5;\n"
 	"\tint2 then = clamp ( int2 ( uv * settle_knobs.size.xy ), int2 ( 0, 0 ), last );\n"
@@ -127,7 +132,7 @@ constinit const char* const graphics::settling_source =
 	"\tfloat alike = dot ( facing_flat ( gloss.xyz ), facing_flat ( kept.xyz ) );\n"
 	"\tif ( old.a < 1.0 || abs ( kept.w - expected ) > expected * 0.05 + 0.05 || alike < 0.9 || abs ( kept.z - gloss.z ) > 0.1 )\n"
 	"\t\treturn out;\n"
-	"\tfloat turns = min ( old.a + 1.0, lerp ( 16.0, 32.0, smoothstep ( 0.05, 0.3, gloss.z ) ) );\n"
+	"\tfloat turns = min ( old.a + 1.0, settle_knobs.size.z > 1.5 ? 32.0 : lerp ( 16.0, 32.0, smoothstep ( 0.05, 0.3, gloss.z ) ) );\n"
 	"\tfloat share = lerp ( 1.0, 1.0 / min ( turns, 2.5 ), smoothstep ( 0.05, 0.2, gloss.z ) );\n"
 	"\tfloat3 past = float3 ( 0.0 );\n"
 	"\tfloat3 past_square = float3 ( 0.0 );\n"
@@ -157,7 +162,10 @@ constinit const char* const graphics::settling_source =
 	"\t\tfloat3 lag = middle - long_past / held;\n"
 	"\t\tfloat strays = share * share / count + ( 1.0 - share ) * ( 1.0 - share ) * share / ( ( 2.0 - share ) * held );\n"
 	"\t\tfloat sure = abs ( settle_bright ( lag ) ) / ( sqrt ( vary * strays ) + 0.0005 );\n"
-	"\t\told.rgb = max ( old.rgb + lag * smoothstep ( 0.7, 1.5, sure ), float3 ( 0.0 ) );\n"
+	"\t\tif ( settle_knobs.size.z > 1.5 )\n"
+	"\t\t\tturns = lerp ( turns, min ( turns, 6.0 ), smoothstep ( 1.5, 3.0, sure ) );\n"
+	"\t\telse\n"
+	"\t\t\told.rgb = max ( old.rgb + lag * smoothstep ( 0.7, 1.5, sure ), float3 ( 0.0 ) );\n"
 	"\t}\n"
 	"\tfloat3 wide = sqrt ( max ( square - middle * middle, float3 ( 0.0 ) ) ) * 1.5 + 0.002;\n"
 	"\tfloat3 fresh = now.rgb * min ( ( settle_bright ( middle ) * 32.0 + 0.01 ) / max ( settle_bright ( now.rgb ), 0.0001 ), 1.0 );\n"
@@ -166,45 +174,64 @@ constinit const char* const graphics::settling_source =
 	"\treturn out;\n"
 	"}\n"
 	"\n"
+	"float settle_alike ( int2 there, int2 last, float3 place, float3 n, float3 faced, float4 gloss, float away ) {\n"
+	"\tif ( there.x < 0 || there.y < 0 || there.x > last.x || there.y > last.y )\n"
+	"\t\treturn -1.0;\n"
+	"\tif ( load ( settle_light, there, 0 ).a <= 0.0 )\n"
+	"\t\treturn 0.0;\n"
+	"\tfloat4 other = settle_worn ( there );\n"
+	"\tfloat gap = abs ( dot ( settle_place ( there, settle_away ( there ) ) - place, n ) );\n"
+	"\treturn exp ( -gap / ( away * 0.004 + 0.002 ) ) * pow ( max ( dot ( faced, facing_flat ( other.xyz ) ), 0.0 ), 64.0 ) * max ( 1.0 - abs ( other.z - gloss.z ) * 10.0, 0.0 );\n"
+	"}\n"
+	"\n"
 	"pixel float4 settle_smooth ( settle_to_pixel from ) {\n"
 	"\tint2 at = int2 ( from.position.xy );\n"
 	"\tint2 last = int2 ( settle_knobs.size.xy ) - 1;\n"
 	"\tfloat4 now = load ( settle_light, at, 0 );\n"
 	"\tfloat step = settle_knobs.view.w;\n"
-	"\tbool ends = step < 1.5;\n"
+	"\tbool ends = step < ( settle_knobs.size.z > 1.5 ? 0.4 : 1.5 );\n"
 	"\tif ( now.a <= 0.0 )\n"
 	"\t\treturn float4 ( 0.0 );\n"
-	"\tfloat4 gloss = load ( settle_gloss, settle_full ( at ), 0 );\n"
+	"\tfloat4 gloss = settle_worn ( at );\n"
 	"\tfloat away = settle_away ( at );\n"
 	"\tfloat met = 0.0;\n"
-	"\tfor ( int i = 0; i < 9; i++ )\n"
-	"\t\tmet += 1.0 / ( 1.0 + settle_met ( clamp ( at + int2 ( i % 3 - 1, i / 3 - 1 ) * 2, int2 ( 0, 0 ), last ) ) );\n"
+	"\tfloat near = 0.0;\n"
+	"\tfor ( int i = 0; i < 9; i++ ) {\n"
+	"\t\tfloat one = settle_met ( clamp ( at + int2 ( i % 3 - 1, i / 3 - 1 ) * 2, int2 ( 0, 0 ), last ) );\n"
+	"\t\tmet += 1.0 / ( 1.0 + one );\n"
+	"\t\tnear += 1.0 / ( 0.01 + one );\n"
+	"\t}\n"
 	"\tmet = 9.0 / met - 1.0;\n"
 	"\tfloat seen = settle_knobs.view.z > 0.5 ? 1.0 : away + met;\n"
 	"\tfloat wide = gloss.z * gloss.z * met / max ( seen, 0.01 ) * settle_knobs.size.y * 0.5 / settle_knobs.up.w;\n"
-	"\tfloat by = min ( wide * 0.15, 4.0 ) * step * lerp ( 1.0, 0.4, clamp ( ( now.a - 1.0 ) / 31.0, 0.0, 1.0 ) );\n"
+	"\tif ( settle_knobs.size.z > 1.5 )\n"
+	"\t\twide = min ( wide, 9.0 / near / ( settle_knobs.view.z > 0.5 ? 1.0 : away ) * settle_knobs.size.y * 0.5 / settle_knobs.up.w * 0.5 );\n"
+	"\tfloat by = min ( wide * 0.15, 4.0 ) * step * lerp ( 1.0, settle_knobs.size.z > 1.5 ? 0.7 : 0.4, clamp ( ( now.a - 1.0 ) / 31.0, 0.0, 1.0 ) );\n"
+	"\tif ( settle_knobs.size.z > 1.5 && step > 0.9 )\n"
+	"\t\tby = max ( by, step );\n"
 	"\tfloat3 sum = now.rgb;\n"
 	"\tfloat total = 1.0;\n"
 	"\tif ( by >= 0.5 ) {\n"
 	"\t\tfloat3 faced = facing_flat ( gloss.xyz );\n"
 	"\t\tfloat3 n = float3 ( dot ( faced, settle_knobs.right.xyz ), dot ( faced, settle_knobs.up.xyz ), dot ( faced, cross ( settle_knobs.right.xyz, settle_knobs.up.xyz ) ) );\n"
 	"\t\tfloat3 place = settle_place ( at, away );\n"
-	"\t\tfor ( int k = 0; k < 9; k++ ) {\n"
+	"\t\tfor ( int k = 0; k < 4; k++ ) {\n"
 	"\t\t\tint2 off = int2 ( k % 3 - 1, k / 3 - 1 );\n"
-	"\t\t\tif ( k == 4 )\n"
-	"\t\t\t\tcontinue;\n"
-	"\t\t\tint2 there = at + int2 ( round ( float2 ( off ) * by ) );\n"
-	"\t\t\tif ( there.x < 0 || there.y < 0 || there.x > last.x || there.y > last.y )\n"
-	"\t\t\t\tcontinue;\n"
-	"\t\t\tfloat4 one = load ( settle_light, there, 0 );\n"
-	"\t\t\tif ( one.a <= 0.0 )\n"
-	"\t\t\t\tcontinue;\n"
-	"\t\t\tfloat4 other = load ( settle_gloss, settle_full ( there ), 0 );\n"
-	"\t\t\tfloat gap = abs ( dot ( settle_place ( there, settle_away ( there ) ) - place, n ) );\n"
+	"\t\t\tint2 go = int2 ( round ( float2 ( off ) * by ) );\n"
 	"\t\t\tfloat share = ( off.x == 0 ? 1.0 : 0.6 ) * ( off.y == 0 ? 1.0 : 0.6 );\n"
-	"\t\t\tshare *= exp ( -gap / ( away * 0.004 + 0.002 ) ) * pow ( max ( dot ( faced, facing_flat ( other.xyz ) ), 0.0 ), 64.0 ) * max ( 1.0 - abs ( other.z - gloss.z ) * 10.0, 0.0 );\n"
-	"\t\t\tsum += one.rgb * share;\n"
-	"\t\t\ttotal += share;\n"
+	"\t\t\tfloat one = settle_alike ( at + go, last, place, n, faced, gloss, away );\n"
+	"\t\t\tfloat two = settle_alike ( at - go, last, place, n, faced, gloss, away );\n"
+	"\t\t\tif ( settle_knobs.size.z > 1.5 && one >= 0.0 && two >= 0.0 ) {\n"
+	"\t\t\t\tfloat both = min ( one, two );\n"
+	"\t\t\t\tfloat known = smoothstep ( 2.0, 10.0, now.a ) * 0.8;\n"
+	"\t\t\t\tone = lerp ( one, both, known );\n"
+	"\t\t\t\ttwo = lerp ( two, both, known );\n"
+	"\t\t\t}\n"
+	"\t\t\tif ( one > 0.0 )\n"
+	"\t\t\t\tsum += load ( settle_light, at + go, 0 ).rgb * ( one * share );\n"
+	"\t\t\tif ( two > 0.0 )\n"
+	"\t\t\t\tsum += load ( settle_light, at - go, 0 ).rgb * ( two * share );\n"
+	"\t\t\ttotal += ( max ( one, 0.0 ) + max ( two, 0.0 ) ) * share;\n"
 	"\t\t}\n"
 	"\t}\n"
 	"\tsum /= total;\n"
@@ -348,7 +375,7 @@ void graphics::settling_knobs ( const meeting_view& view, const settling_picture
 	out.view [ 2 ] = lens.ahead [ 3 ];
 	out.size [ 0 ] = static_cast < float > ( from.width );
 	out.size [ 1 ] = static_cast < float > ( from.height );
-	out.size [ 2 ] = of.known ? 1.0f : 0.0f;
+	out.size [ 2 ] = ( of.known ? 1.0f : 0.0f ) + ( view.matte ? 2.0f : 0.0f );
 	out.size [ 3 ] = static_cast < float > ( from.step );
 
 }
@@ -363,14 +390,14 @@ bool graphics::settling_draw ( settling_drawer& drawer, gpu::commands list, cons
 
 	int32_t next = 1 - into.now;
 	const gpu::texture targets [ 3 ] = { into.light [ next ], into.kept [ next ], into.quick [ next ] };
-	gpu::texture pictures [ SETTLING_PICTURES ] = { from.light, from.hits, from.gloss, view.surfaces->deep, into.light [ into.now ], into.kept [ into.now ], into.quick [ into.now ] };
+	gpu::texture pictures [ SETTLING_PICTURES ] = { from.light, from.hits, view.gloss, view.surfaces->deep, into.light [ into.now ], into.kept [ into.now ], into.quick [ into.now ] };
 	bool fine = settling_pass ( drawer, list, drawer.blend_pipeline, knobs, pictures, targets, 3, "settled mirrors" );
 
 	pictures [ 0 ] = into.light [ next ];
 
-	for ( int32_t i = 0; fine && i < SETTLING_SMOOTHS; i++ ) {
+	for ( int32_t i = 0; fine && i < ( view.matte ? SETTLING_MATTE_SMOOTHS : SETTLING_SMOOTHS ); i++ ) {
 
-		knobs.view [ 3 ] = static_cast < float > ( 1 << ( SETTLING_SMOOTHS - 1 - i ) );
+		knobs.view [ 3 ] = 4.0f / static_cast < float > ( 1 << i );
 		fine = settling_pass ( drawer, list, drawer.smooth_pipeline, knobs, pictures, &into.smooth [ i % 2 ], 1, "smooth mirrors" );
 		pictures [ 0 ] = into.smooth [ i % 2 ];
 

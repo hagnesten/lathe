@@ -1443,12 +1443,12 @@ bool graphics::canvas_scene_light ( canvas& paint, gpu::commands list, const sce
 		creases_drop ( paint.creases, target.creases );
 
 	const crease_settings& crease = view.post.crease;
-	bool mirrored = view.post.mirror.strength > 0.0f || crease.bounce > 0.0f;
+	bool mirrored = view.post.mirror.strength > 0.0f || crease.bounce > 0.0f || view.post.spill.strength * view.post.spill.rays > 0.0f;
 
 	if ( !mirrored && target.mirror.light.mips > 0 )
 		mirrors_drop ( paint.behind, target.mirror );
 
-	fine = fine && canvas_scene_marks ( paint, list, view, target, seen ) && canvas_scene_movers ( paint, list, view, seen, target ) && canvas_scene_clouds ( paint, list, view, seen, target ) && canvas_scene_traced ( paint, list, view, target, seen );
+	fine = fine && canvas_scene_marks ( paint, list, view, target, seen ) && canvas_scene_movers ( paint, list, view, seen, target ) && canvas_scene_clouds ( paint, list, view, seen, target ) && canvas_scene_rays ( paint, list, view, target, seen );
 
 	for ( int32_t turn = mirrored && ( !target.mirror.known || target.mirror.camera != view.camera ) ? 0 : 1; fine && turn < 2; turn++ ) {
 
@@ -1739,43 +1739,53 @@ bool graphics::canvas_traced_start ( canvas& paint ) {
 
 }
 
-bool graphics::canvas_scene_traces ( const canvas& paint, const scene_view& view ) {
+bool graphics::canvas_rays_fit ( canvas& paint, const scene_target& target, float rays, meeting_picture& met, settling_picture& settled ) {
 
-	const mirror_settings& mirror = view.post.mirror;
+	int32_t step = rays < 0.75f ? 2 : 1;
 
-	return view.light.output == MESH_OUTPUT_LIT && mirror.strength > 0.0f && mirror.rays > 0.0f && gpu::device_features ( paint.on ).ray_tracing;
+	if ( met.width > 0 && ( rays <= 0.0f || met.step != step ) ) {
 
-}
-
-bool graphics::canvas_scene_traced ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection ) {
-
-	const mirror_settings& mirror = view.post.mirror;
-	int32_t step = mirror.rays < 0.75f ? 2 : 1;
-	bool wanted = canvas_scene_traces ( paint, view );
-
-	if ( target.met.width > 0 && ( !wanted || target.met.step != step ) ) {
-
-		meeting_drop ( paint.meeting, target.met );
-		settling_drop ( paint.settling, target.settled );
+		meeting_drop ( paint.meeting, met );
+		settling_drop ( paint.settling, settled );
 
 	}
 
-	if ( !wanted )
-		return true;
+	return rays <= 0.0f || met.width > 0 || ( meeting_make ( paint.meeting, target.width, target.height, step, met ) && settling_make ( paint.settling, met.width, met.height, settled ) );
 
-	if ( !canvas_traced_start ( paint ) || ( target.met.width == 0 && ( !meeting_make ( paint.meeting, target.width, target.height, step, target.met ) || !settling_make ( paint.settling, target.met.width, target.met.height, target.settled ) ) ) )
+}
+
+bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection ) {
+
+	const mirror_settings& mirror = view.post.mirror;
+	const spill_settings& spill = view.post.spill;
+	bool able = view.light.output == MESH_OUTPUT_LIT && gpu::device_features ( paint.on ).ray_tracing;
+	float mirrored = able && mirror.strength > 0.0f ? mirror.rays : 0.0f;
+	float spilled = able && spill.strength > 0.0f ? spill.rays : 0.0f;
+	bool wanted = mirrored > 0.0f || spilled > 0.0f;
+
+	if ( ( wanted && !canvas_traced_start ( paint ) ) || !canvas_rays_fit ( paint, target, mirrored, target.met, target.settled ) || !canvas_rays_fit ( paint, target, spilled, target.spilling, target.spilled ) )
 		return false;
 
-	if ( !meshes_samples ( paint.meshes, 1 ) || !meeting_gloss_begin ( list, paint.meeting, target.creases, target.met ) )
+	if ( !wanted ) {
+
+		gpu::texture_destroy ( paint.on, target.gloss );
+		target.gloss = gpu::texture ( );
+
+		return true;
+
+	}
+
+	if ( !meshes_samples ( paint.meshes, 1 ) || !meeting_gloss_begin ( list, paint.meeting, target.creases, target.gloss ) )
 		return false;
 
 	paint.meshes.glossing = true;
 
 	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.lit_height ), view.light, view.standing, view.items.data ( ), view.items.count ( ) );
+	float reach = stock::max ( mirrored > 0.0f ? mirror.rays_reach : 0.0f, spilled > 0.0f ? spill.reach : 0.0f );
 
 	paint.meshes.glossing = false;
 	gpu::pass_end ( list );
-	fine = fine && around_gather ( paint.meshes, paint.around, list, view.eye, view.light.origin, mirror.rays_reach, view.standing, view.items.data ( ), view.items.count ( ), view.light.sees );
+	fine = fine && around_gather ( paint.meshes, paint.around, list, view.eye, view.light.origin, reach, view.standing, view.items.data ( ), view.items.count ( ), view.light.sees );
 
 	meeting_view from;
 
@@ -1783,11 +1793,22 @@ bool graphics::canvas_scene_traced ( canvas& paint, gpu::commands list, const sc
 	from.eye = view.eye;
 	from.light = &view.light;
 	from.surfaces = &target.creases;
-	from.reach = mirror.rays_reach;
+	from.gloss = target.gloss;
+	from.reach = reach;
 	from.rough = mirror.rays_rough;
 	from.turn = target.settled.known && target.settled.camera == view.camera ? target.settled.turn : 0;
 
-	return fine && meeting_draw ( paint.meeting, paint.meshes, paint.around, list, from, target.met ) && settling_draw ( paint.settling, list, from, target.met, view.camera, target.settled );
+	if ( fine && mirrored > 0.0f )
+		fine = meeting_draw ( paint.meeting, paint.meshes, paint.around, list, from, target.met ) && settling_draw ( paint.settling, list, from, target.met, view.camera, target.settled );
+
+	from.matte = true;
+	from.turn = target.spilled.known && target.spilled.camera == view.camera ? target.spilled.turn : 0;
+	from.before = target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;
+
+	if ( fine && spilled > 0.0f )
+		fine = meeting_draw ( paint.meeting, paint.meshes, paint.around, list, from, target.spilling ) && settling_draw ( paint.settling, list, from, target.spilling, view.camera, target.spilled );
+
+	return fine;
 
 }
 
@@ -1799,7 +1820,7 @@ bool graphics::canvas_scene_creases ( const scene_view& view ) {
 
 bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 
-	bool wanted = canvas_scene_creases ( view ) || view.post.focus.scale > 0.0f || view.post.motion.shutter > 0.0f || ( view.post.anti_aliasing == POST_TEMPORAL && view.moved_over > 0.0 ) || view.post.mirror.strength > 0.0f || view.light.sun_contact > 0.0f;
+	bool wanted = canvas_scene_creases ( view ) || view.post.focus.scale > 0.0f || view.post.motion.shutter > 0.0f || ( view.post.anti_aliasing == POST_TEMPORAL && view.moved_over > 0.0 ) || view.post.mirror.strength > 0.0f || view.post.spill.strength * view.post.spill.rays > 0.0f || view.light.sun_contact > 0.0f;
 
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f;
@@ -1937,6 +1958,8 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.ribbons.points = over ? nullptr : &view.ribbons;
 	paint.meshes.mirror.settings = view.post.mirror;
 	paint.meshes.traced = over || target.met.width == 0 ? gpu::texture ( ) : target.settled.smooth [ ( SETTLING_SMOOTHS - 1 ) % 2 ];
+	paint.meshes.spilled = over || target.spilling.width == 0 ? gpu::texture ( ) : target.spilled.smooth [ ( SETTLING_MATTE_SMOOTHS - 1 ) % 2 ];
+	paint.meshes.spill = view.post.spill.strength;
 	paint.meshes.mirror.before = paint.meshes.nearby && target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;
 
 	const stock::list < mesh_item >& plain = paint.texels.plain;
@@ -1966,6 +1989,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.ribbons.points = nullptr;
 	paint.meshes.mirror.before = nullptr;
 	paint.meshes.traced = gpu::texture ( );
+	paint.meshes.spilled = gpu::texture ( );
 	gpu::pass_end ( list );
 
 	if ( !fine || target.samples == 1 )
@@ -2604,6 +2628,9 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	creases_drop ( paint.creases, target.creases );
 	meeting_drop ( paint.meeting, target.met );
 	settling_drop ( paint.settling, target.settled );
+	meeting_drop ( paint.meeting, target.spilling );
+	settling_drop ( paint.settling, target.spilled );
+	gpu::texture_destroy ( paint.on, target.gloss );
 	spreading_drop ( paint.on, target.spread );
 	marking_drop ( paint.on, target.marks );
 	focusing_drop ( paint.post, target.focus );

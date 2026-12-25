@@ -51,6 +51,12 @@ constinit const char* const graphics::meeting_trace_source =
 	"\treturn across * half.x + up * half.y + n * half.z;\n"
 	"}\n"
 	"\n"
+	"float3 met_spread ( float3 n, float2 chance ) {\n"
+	"\tfloat high = chance.y * 2.0 - 1.0;\n"
+	"\tfloat side = sqrt ( 1.0 - high * high );\n"
+	"\treturn normalize ( n * 1.0001 + float3 ( side * cos ( chance.x * 6.2831853 ), side * sin ( chance.x * 6.2831853 ), high ) );\n"
+	"}\n"
+	"\n"
 	"uint met_folded ( float3 way ) {\n"
 	"\tfloat2 fold = way.xy / ( abs ( way.x ) + abs ( way.y ) + abs ( way.z ) );\n"
 	"\tif ( way.z < 0.0 )\n"
@@ -67,7 +73,8 @@ constinit const char* const graphics::meeting_trace_source =
 	"\tint2 full = min ( at * int ( met_knobs.row.x ), int2 ( met_knobs.row.yz ) - 1 );\n"
 	"\tfloat depth = load ( met_deep, full, 0 ).r;\n"
 	"\tfloat4 gloss = load ( met_gloss, full, 0 );\n"
-	"\tif ( depth <= 0.0 || gloss.w < 0.5 || gloss.z > size.z ) {\n"
+	"\tbool matte = met_knobs.row.w > 0.5;\n"
+	"\tif ( depth <= 0.0 || gloss.w < 0.5 || ( !matte && gloss.z > size.z ) ) {\n"
 	"\t\tstore ( met_hits, at, uint4 ( 0u, 4294967294u, 0u, 0u ) );\n"
 	"\t\tstore ( met_ways, at, uint4 ( 0u ) );\n"
 	"\t\treturn;\n"
@@ -88,7 +95,8 @@ constinit const char* const graphics::meeting_trace_source =
 	"\t\tlook = beside * clamp ( dot ( look, flat ) / min ( dot ( beside, flat ), -0.000001 ), 0.98, 1.02 );\n"
 	"\t}\n"
 	"\tfloat3 v = flat_lens ? -ahead : -normalize ( look );\n"
-	"\tfloat3 way = reflect ( -v, met_leaning ( n, v, gloss.z * gloss.z, met_chance ( thread.xy, uint ( met_knobs.view.w ) ) ) );\n"
+	"\tfloat2 chance = met_chance ( thread.xy, uint ( met_knobs.view.w ) );\n"
+	"\tfloat3 way = matte ? met_spread ( n, chance ) : reflect ( -v, met_leaning ( n, v, gloss.z * gloss.z, chance ) );\n"
 	"\tfloat under = dot ( way, flat );\n"
 	"\tif ( under < 0.0 )\n"
 	"\t\tway -= flat * ( 2.0 * under );\n"
@@ -253,12 +261,8 @@ bool graphics::meeting_make ( meeting_drawer& drawer, int32_t width, int32_t hei
 
 	gpu::texture_desc desc;
 
-	desc.width = width;
-	desc.height = height;
 	desc.pixels = gpu::format::RGBA16_FLOAT;
 	desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
-	desc.name = "surface gloss";
-	out.gloss = gpu::texture_make ( drawer.on, desc );
 	desc.width = ( width + step - 1 ) / step;
 	desc.height = ( height + step - 1 ) / step;
 	desc.name = "mirrored light";
@@ -278,7 +282,7 @@ bool graphics::meeting_make ( meeting_drawer& drawer, int32_t width, int32_t hei
 	out.height = desc.height;
 	out.step = step;
 
-	if ( out.gloss.value && out.light.value && out.hits.value && out.ways.value && out.marks.value )
+	if ( out.light.value && out.hits.value && out.ways.value && out.marks.value )
 		return true;
 
 	meeting_drop ( drawer, out );
@@ -289,7 +293,7 @@ bool graphics::meeting_make ( meeting_drawer& drawer, int32_t width, int32_t hei
 
 void graphics::meeting_drop ( meeting_drawer& drawer, meeting_picture& which ) {
 
-	const gpu::texture all [ 5 ] = { which.gloss, which.light, which.hits, which.ways, which.marks };
+	const gpu::texture all [ 4 ] = { which.light, which.hits, which.ways, which.marks };
 
 	for ( gpu::texture one : all )
 		gpu::texture_destroy ( drawer.on, one );
@@ -298,11 +302,27 @@ void graphics::meeting_drop ( meeting_drawer& drawer, meeting_picture& which ) {
 
 }
 
-bool graphics::meeting_gloss_begin ( gpu::commands list, meeting_drawer& drawer, const crease_picture& surfaces, const meeting_picture& into ) {
+bool graphics::meeting_gloss_begin ( gpu::commands list, meeting_drawer& drawer, const crease_picture& surfaces, gpu::texture& into ) {
 
 	gpu::pass_desc pass;
 
-	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, into.gloss );
+	if ( !into.value ) {
+
+		gpu::texture_desc desc;
+
+		desc.width = surfaces.width;
+		desc.height = surfaces.height;
+		desc.pixels = gpu::format::RGBA16_FLOAT;
+		desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
+		desc.name = "surface gloss";
+		into = gpu::texture_make ( drawer.on, desc );
+
+	}
+
+	if ( !into.value )
+		return false;
+
+	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, into );
 	pass.color_count = 1;
 	pass.depth.target = gpu::texture_view ( drawer.on, surfaces.deep );
 	pass.depth.load = gpu::load_choice::LOAD;
@@ -327,7 +347,14 @@ bool graphics::meeting_draw ( meeting_drawer& drawer, mesh_drawer& meshes, const
 	int64_t offset = 0;
 
 	meshes_constants ( view.view_projection, view.eye, *view.light, constants );
-	meshes.meeting = true;
+	mirror_view mirror = meshes.mirror;
+	const crease_picture* nearby = meshes.nearby;
+
+	meshes.mirror = mirror_view ( );
+	meshes.mirror.settings.strength = 0.0f;
+	meshes.mirror.before = view.before;
+	meshes.nearby = view.surfaces;
+	meshes.meeting = view.matte ? ( view.before ? meeting_kind::MATTE_AGAIN : meeting_kind::MATTE ) : meeting_kind::MIRROR;
 	meshes.extra_bytes = static_cast < int64_t > ( around.rows.count ( ) ) * AROUND_ROW_BYTES;
 
 	bool fine = meshes_lamps_write ( meshes, view.view_projection, view.eye, *view.light, offset, constants [ 31 ] );
@@ -337,7 +364,9 @@ bool graphics::meeting_draw ( meeting_drawer& drawer, mesh_drawer& meshes, const
 
 	meshes.extra_bytes = 0;
 	fine = fine && meeting_trace ( drawer, around, list, view, into ) && meeting_marks ( drawer, meshes, list, offset, into ) && meeting_shade ( drawer, meshes, around, list, view, offset, constants, into );
-	meshes.meeting = false;
+	meshes.mirror = mirror;
+	meshes.nearby = nearby;
+	meshes.meeting = meeting_kind::NONE;
 
 	return fine;
 
@@ -345,7 +374,7 @@ bool graphics::meeting_draw ( meeting_drawer& drawer, mesh_drawer& meshes, const
 
 bool graphics::meeting_trace ( meeting_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, const meeting_picture& into ) {
 
-	const gpu::texture pictures [ 5 ] = { view.surfaces->deep, view.surfaces->facing, into.gloss, into.hits, into.ways };
+	const gpu::texture pictures [ 5 ] = { view.surfaces->deep, view.surfaces->facing, view.gloss, into.hits, into.ways };
 	gpu::bind_item items [ 6 ];
 	crease_lens lens;
 	meeting_knobs knobs;
@@ -367,6 +396,7 @@ bool graphics::meeting_trace ( meeting_drawer& drawer, const around_state& aroun
 	knobs.row [ 0 ] = static_cast < float > ( into.step );
 	knobs.row [ 1 ] = static_cast < float > ( view.surfaces->width );
 	knobs.row [ 2 ] = static_cast < float > ( view.surfaces->height );
+	knobs.row [ 3 ] = view.matte ? 1.0f : 0.0f;
 	items [ 0 ].slot = drawer.trace_bindings [ 0 ];
 	items [ 0 ].rays = around.scene;
 

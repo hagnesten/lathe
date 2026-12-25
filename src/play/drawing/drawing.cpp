@@ -1152,6 +1152,7 @@ void play::drawing_look_read ( const world::world& in, world::entity one, drawin
 	lathe::focus_3d focus;
 	lathe::motion_3d motion;
 	lathe::mirror_3d mirror;
+	lathe::spill_3d spill;
 
 	if ( world::cells_read ( in, one, in.types.post_3d, post ) )
 		drawing_post_read ( in, post, out.post );
@@ -1189,6 +1190,14 @@ void play::drawing_look_read ( const world::world& in, world::entity one, drawin
 		out.post.motion.camera = stock::clamp ( motion.camera, 0.0f, 1.0f );
 		out.post.motion.most = stock::clamp ( motion.most, 0.0f, 0.05f );
 		out.post.motion.steps = static_cast < int32_t > ( stock::clamp < uint32_t > ( motion.steps, 4, 64 ) );
+
+	}
+
+	if ( world::cells_read ( in, one, in.types.spill_3d, spill ) ) {
+
+		out.post.spill.strength = stock::clamp ( spill.strength, 0.0f, 4.0f );
+		out.post.spill.rays = stock::clamp ( spill.rays, 0.0f, 1.0f );
+		out.post.spill.reach = stock::clamp ( spill.reach, 1.0f, 100000.0f );
 
 	}
 

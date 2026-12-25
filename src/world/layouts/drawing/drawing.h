@@ -527,7 +527,7 @@ namespace world {
 		ROWS_FIELD ( lathe::quality_3d, mirrors, .tip = "Own: whether surfaces mirror what the camera sees" ),
 		ROWS_FIELD ( lathe::quality_3d, focus, .tip = "Own: whether what is out of focus blurs" ),
 		ROWS_FIELD ( lathe::quality_3d, motion, .tip = "Own: whether what moves blurs" ),
-		ROWS_FIELD ( lathe::quality_3d, rays, .least = 0.0, .most = 1.0, .tip = "Own: the finest that mirrors send rays; 0 sends none" )
+		ROWS_FIELD ( lathe::quality_3d, rays, .least = 0.0, .most = 1.0, .tip = "Own: the finest that mirrors and spilled light send rays; 0 sends none" )
 
 	};
 
@@ -562,6 +562,16 @@ namespace world {
 		ROWS_FIELD ( lathe::mirror_3d, rays_reach, .least = 1.0, .most = 100000.0, .tip = "Things farther from the camera than this are left out of what rays meet, in meters" ),
 		ROWS_FIELD ( lathe::mirror_3d, rays_rough, .least = 0.05, .most = 1.0, .tip = "Surfaces rougher than this send no rays" ),
 		ROWS_FIELD ( lathe::mirror_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::spill_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::spill_3d, strength, .least = 0.0, .most = 4.0, .tip = "How much of the light that lit things and the open sky throw on a surface it takes; 1 is what they really throw, 0 is off" ),
+		ROWS_FIELD ( lathe::spill_3d, rays, .least = 0.0, .most = 1.0, .tip = "How finely rays look for that light: 1 from every pixel, 0.5 from every other, 0 sends none. Needs a graphics card that traces rays" ),
+		ROWS_FIELD ( lathe::spill_3d, reach, .least = 1.0, .most = 100000.0, .tip = "Things farther from the camera than this are left out of what rays meet, in meters" ),
+		ROWS_FIELD ( lathe::spill_3d, spare, .spare = true )
 
 	};
 

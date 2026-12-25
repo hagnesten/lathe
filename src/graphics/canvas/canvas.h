@@ -127,8 +127,11 @@ namespace graphics {
 		behind_picture behind;
 		mixing_picture mixing;
 		crease_picture creases;
+		gpu::texture gloss;
 		meeting_picture met;
 		settling_picture settled;
+		meeting_picture spilling;
+		settling_picture spilled;
 		spread_picture spread;
 		mark_picture marks;
 		focus_picture focus;
@@ -445,9 +448,9 @@ namespace graphics {
 
 	bool canvas_traced_start ( canvas& paint );
 
-	bool canvas_scene_traces ( const canvas& paint, const scene_view& view );
+	bool canvas_rays_fit ( canvas& paint, const scene_target& target, float rays, meeting_picture& met, settling_picture& settled );
 
-	bool canvas_scene_traced ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
+	bool canvas_scene_rays ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
 
 	bool canvas_scene_creases ( const scene_view& view );
 

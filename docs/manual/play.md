@@ -441,7 +441,7 @@ The light is worked out from what is in view, so a glow just outside it lights n
 | --- | --- |
 | `mesh_3d` | `shape`: 0 a cube, 1 a sphere, 2 a plane facing up, 3 a cylinder, 4 a cone, 5 a capsule (one unit tall and half as wide), 6 a torus lying flat (one unit across and a quarter thick), 7 a card standing upright and facing +Z, for grass, leaves and signs, the others each one unit across, all about the middle; `color`; `metal`, 0 for paint, wood or stone up to 1 for bare metal; `rough`, 0 for a mirror finish up to 1 for chalk, 0.5 by default. The default is a white cube |
 | `camera_3d` | `field_y`: the lens's height in degrees, 60 by default; `near` and `far`: the nearest and farthest distances drawn, 0.1 and 1,000; `background`: the color behind everything; `height`, `shift` and `view` ([below](#lenses-and-views)) |
-| `light_3d` | `kind`: 0 the sun, 1 a point light, 2 a spot light, 3 an area light; `color` and `intensity`; `range`, how far a point, spot or area light reaches in meters (10); `cone`, a spot light's full angle in degrees (45), and `inner`, the angle inside it at full strength (30); `size`, the width and height in meters of an area light, or of the picture a sun repeats (1 by 1); `shape`, what an area light is ([below](#lamps)); `wide`, how wide the other lights are, for soft shadows (0, [below](#shadows)); `shade`, a picture or light profile it shines through ([below](#light-through-pictures-and-profiles)); `shadows`, whether it casts them (on); `contact`, how far it looks for small things in its way ([below](#creases-and-contacts)); and for the sun, `shadow_reach`, `rings`, `ring_step`, `ring_blend` and `ring_size` ([below](#shadows)). A sun, a spot light and an area light shine down their entity's -Z; a point light shines all around its entity |
+| `light_3d` | `kind`: 0 the sun, 1 a point light, 2 a spot light, 3 an area light; `color` and `intensity`; `range`, how far a point, spot or area light reaches in meters (10); `cone`, a spot light's full angle in degrees (45), and `inner`, the angle inside it at full strength (30); `size`, the width and height in meters of an area light, or of the picture a sun repeats (1 by 1); `shape`, what an area light is ([below](#lamps)); `wide`, how wide the other lights are, for soft shadows (0, [below](#shadows)); `shade`, a picture or light profile it shines through ([below](#light-through-pictures-and-profiles)); `shadows`, whether it casts them (on); `contact`, how far it looks for small things in its way ([below](#creases-and-contacts)); and for the sun, `traced`, whether rays find its shadows (off, [below](#shadows)), `shadow_reach`, `rings`, `ring_step`, `ring_blend` and `ring_size` ([below](#shadows)). A sun, a spot light and an area light shine down their entity's -Z; a point light shines all around its entity |
 
 The engine system `lathe_draw_meshes` runs in the draw phase before `lathe_draw_shapes`, so 2D shapes and game code draw over the 3D scene. When the scene has a `camera_3d`, the one with the smallest stable id looks down its entity's -Z with +Y up; every entity with a `mesh_3d` is drawn by its world transform (`position`, `rotation` and `scale` with its parents'), lit by the sun with the smallest stable id (a warm sun from above when there is none) and a soft sky light, with depth so nearer solids hide farther ones. Shading is physically based: each light's reflection follows the GGX microfacet model with Smith visibility and Schlick's Fresnel, so smooth surfaces show small bright highlights and rough ones broad dim ones, and metals take their color in their reflection and have no diffuse light of their own. Every surface also reflects a sky made from the ambient light, bright above and dark toward the ground, more sharply the smoother it is and more strongly at grazing angles, so metals and polished surfaces read as such without an environment picture. Models take `metal` and `rough` from their glTF materials' metallic and roughness factors. Positions are taken relative to the camera before they become 32-bit, so a world far from its origin keeps its precision. Without a 3D camera, nothing 3D is drawn.
 
@@ -1176,7 +1176,7 @@ Light then reaches every corner it would in the real room, colored walls tint wh
 The editor waits until the picture is finished, so try a small one first. A still shows meshes, models in their pose, sprites, and materials with their pictures, bumps, cut-outs and glass. It leaves out particles that add light, liquids, decals, trails, fog and clouds, and a material made by code, a graph or layers shows its plain color and numbers.
 
 ### Zones
-A zone changes how a camera looks while it is inside: a cold, dim cave, a hazy lens under water, a warm room. Give an entity a `zone_3d` and the components a camera would carry for the look: `post_3d`, `exposure_3d`, `grading_3d`, `hues_3d`, `lens_3d`, `crease_3d`, `mirror_3d`, `focus_3d` or `motion_3d`. What a zone has no component for stays as the camera has it.
+A zone changes how a camera looks while it is inside: a cold, dim cave, a hazy lens under water, a warm room. Give an entity a `zone_3d` and the components a camera would carry for the look: `post_3d`, `exposure_3d`, `grading_3d`, `hues_3d`, `lens_3d`, `crease_3d`, `spill_3d`, `mirror_3d`, `focus_3d` or `motion_3d`. What a zone has no component for stays as the camera has it.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -1199,7 +1199,7 @@ One entity with a `quality_3d` sets how much every camera of the scene spends, s
 | `low` | 0.7 | 2 | half size | 4 times coarser | `low` | creases, mirrors, focus and motion blur |
 | `medium` | 0.85 | 4 | whole | 2 times coarser | `medium` | mirrors |
 | `high` | 1 | as asked | whole | as asked | `high` | nothing |
-| `own` | `scale` | `samples` | `shadows` | `detail` | `materials` | what is off among `creases`, `mirrors`, `focus` and `motion`; `rays` is the finest that mirrors send them |
+| `own` | `scale` | `samples` | `shadows` | `detail` | `materials` | what is off among `creases`, `mirrors`, `focus` and `motion`; `rays` is the finest that mirrors and bounced light send them |
 
 A level only takes away: each camera keeps its own settings, and the size multiplies the `scale` of its [`resolution_3d`](#resolution). `temporal` stays as it is at every level, for it costs a single sample. What every level needs is compiled before the first frame, so changing it in play does not hold the game up beyond making pictures of the new sizes. The Scene view shows everything at any level.
 
@@ -1247,6 +1247,25 @@ Only the light of the sky darkens, never that of a lamp or the sun, which have s
 Shadow pictures miss what is smaller than their texels, so a pebble or a foot can seem to float. `contact` of a `light_3d` closes that gap: from each point the light would reach, it looks toward the light for that many meters, 0 to 10, and shades the point if something stands in the way. 0, the default, is off; 0.1 to 0.3 suits things seen up close. A thing is taken to be half of `contact` thick.
 
 Both work from what the camera sees. Something hidden behind another thing or outside the picture neither darkens nor shades, and see-through materials do neither. With either in use, the solid parts of the scene are drawn once more, to learn how far away each pixel is and which way it faces; with both off, nothing is drawn for them.
+
+### Bounced light
+
+![A room lit only through its windows: sunlight on the floor and a stand warms the wall and ball beside it](../media/spilled.png)
+
+A sunlit wall lights the shaded one across from it, a red carpet tints a white ceiling, and a glowing sign lights the ground below it. Add a `spill_3d` to the camera's entity and surfaces take the light that lit things throw at them, seen by the camera or not, and the light of the sky only from where it really is open:
+
+| Field | Default | What it is |
+| --- | --- | --- |
+| `strength` | 1 | how much of that light is taken; 1 is what is really thrown, 0 turns it off |
+| `rays` | 0.5 | how finely rays look for it: 1 from every pixel, 0.5 from every other across and down; 0 sends none |
+| `reach` | 300 | things farther from the camera than this are left out, in meters |
+
+It needs a graphics card that traces rays. On others, and with `rays` at 0, [rooms](#rooms-that-light-and-mirror) and the `bounce` of a `crease_3d` stand in for it; the game looks the same otherwise. Where rays do the work, the creases and rooms no longer change matte light, so both can stay in the scene for the cards that need them.
+
+Light goes on bouncing: what a ray meets shows the light it had in the frame before when the camera saw it there. What the camera did not see gives back one bounce and its share of the sky. The light is gathered over up to 32 frames while nothing changes, and over fewer where it does, so a lamp that is switched on brightens the corners around it over the next frames and not at once.
+
+- Only solid meshes and models that do not bend are met by rays; people and see-through things take the light but throw none.
+- Very small, very bright glowing things light their surroundings unevenly. Put a light beside them instead.
 
 ### Reflections of the scene
 

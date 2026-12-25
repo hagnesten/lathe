@@ -1293,6 +1293,16 @@ What smooth surfaces mirror
 | `rays_reach` | `float` | `300.0f` | Things farther from the camera than this are left out of what rays meet, in meters (1.0 to 100000.0) |
 | `rays_rough` | `float` | `0.4f` | Surfaces rougher than this send no rays (0.05 to 1.0) |
 
+### spill_3d
+
+Lights surfaces by what lit things and the open sky throw at them, on cards that trace rays
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `strength` | `float` | `1.0f` | How much of the light that lit things and the open sky throw on a surface it takes; 1 is what they really throw, 0 is off (0.0 to 4.0) |
+| `rays` | `float` | `0.5f` | How finely rays look for that light: 1 from every pixel, 0.5 from every other, 0 sends none. Needs a graphics card that traces rays (0.0 to 1.0) |
+| `reach` | `float` | `300.0f` | Things farther from the camera than this are left out of what rays meet, in meters (1.0 to 100000.0) |
+
 ### focus_3d
 
 What a 3D camera is focused on, with the rest out of focus
@@ -1363,7 +1373,7 @@ The quality level of the whole scene
 | `mirrors` | `bool` | `true` | Own: whether surfaces mirror what the camera sees |
 | `focus` | `bool` | `true` | Own: whether what is out of focus blurs |
 | `motion` | `bool` | `true` | Own: whether what moves blurs |
-| `rays` | `float` | `1.0f` | Own: the finest that mirrors send rays; 0 sends none (0.0 to 1.0) |
+| `rays` | `float` | `1.0f` | Own: the finest that mirrors and spilled light send rays; 0 sends none (0.0 to 1.0) |
 
 ### zone_3d_shape
 

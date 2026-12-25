@@ -96,6 +96,7 @@ void play::quality_eye ( const lathe::quality_3d& limits, drawing_eye& eye ) {
 		eye.post.mirror.strength = 0.0f;
 
 	eye.post.mirror.rays = stock::min ( eye.post.mirror.rays, limits.rays );
+	eye.post.spill.rays = stock::min ( eye.post.spill.rays, limits.rays );
 
 	if ( !limits.focus )
 		eye.post.focus.scale = 0.0f;
