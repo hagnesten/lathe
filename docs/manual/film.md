@@ -46,9 +46,22 @@ In these files most frames are kept as what changed since the one before, so goi
 
 ## From the web
 
-`file` can be an `http://` or `https://` address of a WebM, MKV, MP4, MOV, IVF or `.film` file. The film is found on a thread of its own: until it is, `length` is 0 and the film's time waits, while the game goes on. Then it plays as it arrives. What is ahead is fetched up to 8 MB before it is needed, going to another place asks the server for that part, and two screens with the same address share what has come. When the network is late the last picture stays and the sound falls silent, but the time goes on. A film that is not there, or a server that does not say how long the file is, is told under Imports in the Output view, like any film that cannot be read.
+`file` can be an `http://` or `https://` address of a WebM, MKV, MP4, MOV, IVF or `.film` file, or of a [playlist](#playlists). The film is found on a thread of its own: until it is, `length` is 0 and the film's time waits, while the game goes on. Then it plays as it arrives. What is ahead is fetched up to 8 MB before it is needed, going to another place asks the server for that part, and two screens with the same address share what has come. When the network is late the last picture stays and the sound falls silent, but the time goes on. A film that is not there is told under Imports in the Output view, like any film that cannot be read.
 
-An MP4 file should have its table of contents at the start, and a WebM file its length, which most programs write; without a length the whole file has to come before it plays. Playlists of the kind `.m3u8` and `.mpd` are not read.
+An MP4 file should have its table of contents at the start, and a WebM file its length, which most programs write; without a length the whole file has to come before it plays. So does a file whose length the server does not say, and that may have at most 64 MB.
+
+### Playlists
+
+A playlist cuts a film into parts of a few seconds and can offer each part in several sizes. Lathe plays both common kinds, HLS (`.m3u8`) and DASH (`.mpd`): name the address of the list as the film's `file`.
+
+![A carousel film from a DASH playlist on the screen in the Game view, with its address in the inspector](../media/film-playlist.png)
+
+- **Quality follows the network.** The film starts with a size that a network of 3 Mbit a second can bring. From then on Lathe measures how fast the parts come and changes at the border between two parts: up when the next size needs less than 60% of the speed, down when its own needs more than 80%. The picture keeps the size of the largest, so nothing on the screen moves. `lathe film` and `film_convert` always take the best one, and stop with a reason when a part does not come.
+- **Going to another place** fetches only the part it is in. Two parts are fetched ahead.
+- **A part that does not come** leaves the last picture standing and is asked for again every two seconds; the film goes on with the next one.
+- **What a list may say:** HLS with parts in MP4 form, as files or as places in one file, and with breaks where the times start again. DASH with numbered, timed or listed parts, with an index in MP4 or WebM, and with several periods one after another. Sound may be a list of its own.
+
+The parts hold what [other files](#files-from-other-programs) do: VP8, VP9 or AV1 pictures and Vorbis or plain sound. When a list offers other kinds beside these, those are passed over. Live streams, locked parts and parts in MPEG-TS form are refused with the reason. A film whose frames are not evenly spaced is shown at an even rate, taken from its first part.
 
 ## Before the first scene
 
@@ -74,7 +87,7 @@ The bird is 24 numbered PNG files made into one film, clear around the bird; eac
 
 | Argument | What it does |
 | --- | --- |
-| `path` | Any film from the table above, or the first of a numbered row such as `wave_0001.png` |
+| `path` | Any film from the table above, the first of a numbered row such as `wave_0001.png`, or a web address, which needs `to` as well |
 | `to` | The `.film` to write; the same name beside it when left out |
 | `sound` | A sound file to put in it in place of its own |
 | `quality` | 1 to 100, 80 when left out |
