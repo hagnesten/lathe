@@ -641,6 +641,8 @@ void ring_of_posts ( lathe::desk& at, int32_t count = 8, float radius = 3.0f, co
 }
 ```
 
+![The game's own Level menu open over a sundial, with the ring of posts it placed around it](../media/game-actions.png)
+
 `run` takes any [action of the editor](editor.md#actions), written as in the Console, with a value for each `{}`. Text is quoted for you and a vector is written as its numbers. It is false when the command was refused. `answer ( )` is what the command gave back, such as the id of the new entity, or the reason it was refused; it can be kept until the action is done. `selected` goes through what was selected when the action began, even when a command selects something else.
 
 Everything the action changes in the scene is one undo step under its title. `refuse` stops it with a reason and takes all of it back. `say` is what people read when it is done.
