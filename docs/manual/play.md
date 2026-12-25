@@ -1385,7 +1385,7 @@ A rough surface sends its rays a little apart in every frame. They are gathered 
 
 ![Folding screens of colored glass on a polished floor that mirrors every pane and the wall behind them](../media/traced-glass.png)
 
-- A hole cut by a material lets the ray end there: it shows the sky.
+- Things with holes cut by a material, such as fences and leaves, are laid over what is behind them too, and count among the four nearest. Light that a [`spill_3d`](#bounced-light) gathers treats them as whole.
 - Wind does not move what is mirrored.
 - With a [`spill_3d`](#bounced-light) on the camera, what is mirrored gets only the part of the sky's light that reaches it, and the light that the surfaces around it throw at it: a closed room is as dark in a mirror as around it. Surfaces the camera does not see throw light by the color and glow of their material alone: the light of the sun, of the sky and of one bounce more, but not of lamps.
 - A mirror seen in a mirror shows the rooms and the sky, not the scene once more.

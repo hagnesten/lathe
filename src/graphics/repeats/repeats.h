@@ -30,6 +30,7 @@ namespace graphics {
 		bool lamps = false;
 		bool fronts = false;
 		bool pours = false;
+		bool whole = false;
 		mesh_instance made;
 
 	};

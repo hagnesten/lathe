@@ -45,6 +45,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 	state.looks.clear ( );
 	state.lacking = false;
 	state.glassy = false;
+	state.cut = false;
 
 	for ( int32_t i = 0; i < count; i++ )
 		if ( items [ i ].sheet.get ( ) )
@@ -117,10 +118,13 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 		else if ( one.item >= 0 )
 			material = items [ one.item ].material;
 
+		if ( one.item >= 0 )
+			one.whole = materials_blend ( drawer, items [ one.item ] ) == MESH_BLEND_OPAQUE;
+
 		if ( state.clear && one.item >= 0 ) {
 
 			one.pours = items [ one.item ].liquid;
-			one.fronts = !one.pours && materials_sides ( drawer, items [ one.item ] ) == static_cast < int32_t > ( models::material_sides::FRONT );
+			one.fronts = !one.pours && !one.whole && materials_sides ( drawer, items [ one.item ] ) == static_cast < int32_t > ( models::material_sides::FRONT );
 
 		}
 
@@ -184,7 +188,8 @@ bool graphics::around_bent ( mesh_drawer& drawer, around_state& state, gpu::comm
 		made.look = look.set;
 		made.painted = look.painted;
 		made.lamps = look.lamps;
-		made.fronts = state.clear && materials_sides ( drawer, item ) == static_cast < int32_t > ( models::material_sides::FRONT );
+		made.whole = materials_blend ( drawer, item ) == MESH_BLEND_OPAQUE;
+		made.fronts = state.clear && !made.whole && materials_sides ( drawer, item ) == static_cast < int32_t > ( models::material_sides::FRONT );
 		made.first_index = picks [ 0 ].first_index;
 		made.index_count = picks [ 0 ].index_count;
 		made.made = meshes_instance ( item );
@@ -244,6 +249,7 @@ bool graphics::around_sheet ( mesh_drawer& drawer, around_state& state, gpu::com
 	made.look = look.set;
 	made.painted = look.painted || !item.picture.empty ( );
 	made.lamps = look.lamps;
+	made.whole = materials_blend ( drawer, item ) == MESH_BLEND_OPAQUE;
 
 	if ( sheeting_take ( state.sheeting, state.pool, list, sheet, *place, item.sheet_first, item.sheet_count > 0 ? item.sheet_count : sheet.corners.count ( ), shape ) )
 		around_put ( drawer, state, item.material, made, shape );
@@ -278,6 +284,12 @@ void graphics::around_put ( mesh_drawer& drawer, around_state& state, stock::nam
 
 	gpu::ray_item item;
 	around_row row;
+	const material_slot* worn = materials_find ( drawer, material );
+	bool cut = of.whole && !of.pours && ( of.made.surface [ 3 ] > 0.0f || ( worn && worn->look.cutout > 0.0f ) );
+
+	if ( state.clear && of.whole && !of.pours && !cut )
+		return;
+
 	int32_t look = state.items.count ( ) < GPU_RAY_ITEMS_MOST ? around_look_of ( state, of ) : -1;
 
 	if ( look < 0 )
@@ -293,7 +305,8 @@ void graphics::around_put ( mesh_drawer& drawer, around_state& state, stock::nam
 	row.first_point = shape.first_point;
 	row.first_index = shape.first_index;
 	row.look = static_cast < uint32_t > ( look );
-	row.moved = state.clear ? ( of.pours ? AROUND_POURS : of.fronts ? AROUND_FRONTS : 0u ) : shape.moved ? 1u : 0u;
+	row.moved = state.clear ? ( of.pours ? AROUND_POURS : of.fronts ? AROUND_FRONTS : 0u ) | ( of.whole ? AROUND_WHOLE : 0u ) : ( shape.moved ? AROUND_MOVED : 0u ) | ( cut ? AROUND_CUT : 0u );
+	state.cut = state.cut || cut;
 	state.glassy = state.glassy || ( state.clear && materials_glass ( drawer, material ) );
 	around_throws ( drawer, material, of, row );
 	state.items.push ( item );
@@ -307,18 +320,7 @@ bool graphics::around_casts ( mesh_drawer& drawer, around_state& state, const me
 		return false;
 
 	const material_slot* look = materials_find ( drawer, item.material );
-	bool lacks = item.round || item.liquid || ( look && ( look->look.cutout > 0.0f || look->sway > 0.0f || look->flutter > 0.0f ) );
-	int32_t slot = -1;
-	const models::model_part* cut = item.sheet.get ( ) && !look ? sheets_part ( drawer, item, slot ) : nullptr;
-
-	lacks = lacks || ( cut && cut->cutout > 0.0f );
-
-	if ( !lacks && meshes_file_here ( drawer, item, true, MESH_BLEND_OPAQUE, slot ) ) {
-
-		for ( const models::model_part& part : drawer.files [ slot ].parts )
-			lacks = lacks || ( !look && part.cutout > 0.0f );
-
-	}
+	bool lacks = item.round || item.liquid || ( look && ( look->sway > 0.0f || look->flutter > 0.0f ) ) || around_cuts ( drawer, item );
 
 	state.lacking = state.lacking || lacks;
 
@@ -326,9 +328,33 @@ bool graphics::around_casts ( mesh_drawer& drawer, around_state& state, const me
 
 }
 
-bool graphics::around_takes ( const mesh_drawer& drawer, const around_state& state, const mesh_item& item ) {
+bool graphics::around_cuts ( mesh_drawer& drawer, const mesh_item& item ) {
 
-	return ( item.liquid || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE ) == state.clear;
+	const material_slot* look = materials_find ( drawer, item.material );
+	int32_t slot = -1;
+
+	if ( look )
+		return look->look.cutout > 0.0f;
+
+	const models::model_part* part = item.sheet.get ( ) ? sheets_part ( drawer, item, slot ) : nullptr;
+
+	if ( part )
+		return part->cutout > 0.0f;
+
+	if ( !item.file.empty ( ) && meshes_file_here ( drawer, item, false, MESH_BLEND_OPAQUE, slot ) )
+		for ( const models::model_part& one : drawer.files [ slot ].parts )
+			if ( one.cutout > 0.0f )
+				return true;
+
+	return false;
+
+}
+
+bool graphics::around_takes ( mesh_drawer& drawer, const around_state& state, const mesh_item& item ) {
+
+	bool clear = item.liquid || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE;
+
+	return clear == state.clear || ( state.clear && around_cuts ( drawer, item ) );
 
 }
 
@@ -368,7 +394,7 @@ bool graphics::around_clear_looks ( mesh_drawer& drawer, const solid_batch& from
 
 		const material_slot* look = m > 0 ? materials_find ( drawer, from.materials [ m ] ) : nullptr;
 
-		if ( !look || models::material_solid ( look->look ) ) {
+		if ( !look || ( models::material_solid ( look->look ) && look->look.cutout <= 0.0f ) ) {
 
 			drawer.kept_looks.push ( gpu::bind_set ( ) );
 
@@ -436,10 +462,14 @@ void graphics::around_kept ( mesh_drawer& drawer, const float* eye, const double
 			made.item = -1 - spot.material;
 			made.paint = spot.material > 0 ? materials_paint ( drawer, from.materials [ spot.material ] ) : -1;
 
+			if ( spot.material > 0 )
+				item.material = from.materials [ spot.material ];
+
+			made.whole = materials_blend ( drawer, item ) == MESH_BLEND_OPAQUE;
+
 			if ( clear ) {
 
-				item.material = from.materials [ spot.material ];
-				made.fronts = materials_sides ( drawer, item ) == static_cast < int32_t > ( models::material_sides::FRONT );
+				made.fronts = !made.whole && materials_sides ( drawer, item ) == static_cast < int32_t > ( models::material_sides::FRONT );
 
 			}
 

@@ -15,6 +15,7 @@
 #define MEETING_OWN 7
 #define MEETING_CLEAR_LAYERS 4
 #define MEETING_CLEAR_ITEMS 10
+#define MEETING_TRACE_ITEMS 7
 
 namespace graphics {
 
@@ -44,6 +45,15 @@ namespace graphics {
 		float size [ 4 ] = { };
 		float row [ 4 ] = { };
 		float sun [ 4 ] = { };
+
+	};
+
+	struct meeting_rows {
+
+		gpu::buffer data;
+		int64_t offset = 0;
+		int64_t size = 0;
+		int64_t first = 0;
 
 	};
 
@@ -91,7 +101,7 @@ namespace graphics {
 		sampled_pipeline sky_pipeline;
 		sampled_pipeline plain;
 		sampled_pipeline over;
-		int32_t trace_bindings [ 6 ] = { };
+		int32_t trace_bindings [ MEETING_TRACE_ITEMS ] = { };
 		int32_t clear_bindings [ MEETING_CLEAR_ITEMS ] = { };
 		int32_t marks_bindings [ 2 ] = { };
 		int32_t own_bindings [ MEETING_OWN ] = { };
@@ -139,7 +149,7 @@ namespace graphics {
 
 	void meeting_knobs_fill ( const meeting_view& view, const meeting_picture& into, meeting_knobs& knobs );
 
-	bool meeting_trace ( meeting_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, const meeting_picture& into );
+	bool meeting_trace ( meeting_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, const meeting_picture& into, const meeting_rows* rows = nullptr );
 
 	bool meeting_marks ( meeting_drawer& drawer, const mesh_drawer& meshes, gpu::commands list, int64_t offset, gpu::texture hits, const meeting_picture& into );
 

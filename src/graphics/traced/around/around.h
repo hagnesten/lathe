@@ -15,8 +15,11 @@
 #define AROUND_LOOKS_MOST 254
 #define AROUND_FIRST_ITEMS 256
 #define AROUND_PAINTED 0.5f
+#define AROUND_MOVED 1u
+#define AROUND_CUT 2u
 #define AROUND_FRONTS 1u
 #define AROUND_POURS 2u
+#define AROUND_WHOLE 4u
 
 namespace graphics {
 
@@ -60,6 +63,7 @@ namespace graphics {
 		bool lacking = false;
 		bool clear = false;
 		bool glassy = false;
+		bool cut = false;
 		stock::list < gpu::ray_item > items;
 		stock::list < around_row > rows;
 		stock::list < around_look > looks;
@@ -74,7 +78,9 @@ namespace graphics {
 
 	bool around_casts ( mesh_drawer& drawer, around_state& state, const mesh_item& item );
 
-	bool around_takes ( const mesh_drawer& drawer, const around_state& state, const mesh_item& item );
+	bool around_cuts ( mesh_drawer& drawer, const mesh_item& item );
+
+	bool around_takes ( mesh_drawer& drawer, const around_state& state, const mesh_item& item );
 
 	bool around_near ( const float* low, const float* high, const float* model, const float* eye, float reach );
 

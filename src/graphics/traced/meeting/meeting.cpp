@@ -69,6 +69,19 @@ constinit const char* const graphics::meeting_rays_source =
 
 constinit const char* const graphics::meeting_trace_source =
 	"[pass] image2d < r32ui > met_ways;\n"
+	"[pass] buffer < float4 > met_rows;\n"
+	"\n"
+	"uint4 met_whole ( float3 start, float3 way ) {\n"
+	"\tfloat near = 0.0;\n"
+	"\tuint4 hit = trace ( met_scene, start, near, way, met_knobs.eye.w );\n"
+	"\tfor ( uint i = 0u; i < 24u && hit.y != 4294967295u; i++ ) {\n"
+	"\t\tif ( ( as_uint ( met_rows [ uint ( met_knobs.sun.y ) + hit.y * 14u + 11u ].w ) & 2u ) == 0u )\n"
+	"\t\t\tbreak;\n"
+	"\t\tnear = as_float ( hit.x ) * 1.00001 + 0.00005;\n"
+	"\t\thit = trace ( met_scene, start, near, way, met_knobs.eye.w );\n"
+	"\t}\n"
+	"\treturn hit;\n"
+	"}\n"
 	"\n"
 	"float3 met_leaning ( float3 n, float3 v, float a, float2 chance ) {\n"
 	"\tfloat3 across = facing_across ( n );\n"
@@ -135,7 +148,11 @@ constinit const char* const graphics::meeting_trace_source =
 	"\t\tway -= flat * ( 2.0 * under );\n"
 	"\tway = normalize ( way );\n"
 	"\tfloat3 start = met_knobs.eye.xyz + look + flat * ( 0.0005 + length ( look ) * size.w );\n"
-	"\tuint4 hit = trace ( met_scene, start, 0.0, way, met_knobs.eye.w );\n"
+	"\tuint4 hit;\n"
+	"\tif ( !matte && met_knobs.sun.x > 0.5 )\n"
+	"\t\thit = met_whole ( start, way );\n"
+	"\telse\n"
+	"\t\thit = trace ( met_scene, start, 0.0, way, met_knobs.eye.w );\n"
 	"\tif ( hit.y == 4294967295u )\n"
 	"\t\thit = uint4 ( as_uint ( start.x ), 4294967295u, as_uint ( start.y ), as_uint ( start.z ) );\n"
 	"\tstore ( met_hits, at, hit );\n"
@@ -157,9 +174,9 @@ constinit const char* const graphics::meeting_clear_source =
 	"bool met_unseen ( uint4 hit, float3 way, float3 place ) {\n"
 	"\tuint k = uint ( met_knobs.sun.y ) + hit.y * 14u;\n"
 	"\tuint4 kept = as_uint ( met_rows [ k + 11u ] );\n"
-	"\tif ( kept.w == 2u )\n"
+	"\tif ( ( kept.w & 2u ) != 0u )\n"
 	"\t\treturn dot ( met_rows [ k + 8u ].xyz, place ) > met_rows [ k + 8u ].w;\n"
-	"\tif ( kept.w == 0u )\n"
+	"\tif ( ( kept.w & 1u ) == 0u )\n"
 	"\t\treturn false;\n"
 	"\tuint corner = kept.y + hit.z * 3u;\n"
 	"\tfloat3 first = met_corner ( k, kept.x + met_indices [ corner ] );\n"
@@ -254,7 +271,7 @@ bool graphics::meeting_begin ( meeting_drawer& drawer, const mesh_drawer& meshes
 	const shade::reflection* clearing [ 1 ] = { &code [ 7 ].reflect };
 	const shade::reflection* marking [ 2 ] = { &code [ 1 ].reflect, &code [ 2 ].reflect };
 	const shade::reflection* shading [ 2 ] = { &code [ 3 ].reflect, &code [ 4 ].reflect };
-	const char* trace_names [ 6 ] = { "met_scene", "met_deep", "met_facing", "met_gloss", "met_hits", "met_ways" };
+	const char* trace_names [ MEETING_TRACE_ITEMS ] = { "met_scene", "met_deep", "met_facing", "met_gloss", "met_hits", "met_ways", "met_rows" };
 	const char* clear_names [ MEETING_CLEAR_ITEMS ] = { "met_scene", "met_deep", "met_facing", "met_gloss", "met_ended", "met_hits", "met_ways", "met_rows", "met_points", "met_indices" };
 	const char* marks_names [ 2 ] = { "met_rows", "met_hits" };
 	const char* own_names [ MEETING_OWN ] = { "met_scene", "met_points", "met_indices", "met_hits", "met_ways", "met_lent", "met_lent_by" };
@@ -269,7 +286,7 @@ bool graphics::meeting_begin ( meeting_drawer& drawer, const mesh_drawer& meshes
 	drawer.clear_trace = shaders_make ( drawer.on, code [ 7 ] );
 	fine = shaders_layouts ( drawer.on, tracing, 1, drawer.trace_layouts ) && shaders_layouts ( drawer.on, clearing, 1, drawer.clear_layouts ) && shaders_layouts ( drawer.on, marking, 2, drawer.marks_layouts ) && shaders_layouts ( drawer.on, shading, 2, drawer.layouts );
 
-	for ( int32_t i = 0; i < 6; i++ )
+	for ( int32_t i = 0; i < MEETING_TRACE_ITEMS; i++ )
 		drawer.trace_bindings [ i ] = shaders_binding ( code [ 0 ].reflect, trace_names [ i ] );
 
 	for ( int32_t i = 0; i < MEETING_CLEAR_ITEMS; i++ )
@@ -475,7 +492,10 @@ bool graphics::meeting_draw ( meeting_drawer& drawer, mesh_drawer& meshes, const
 	const crease_picture* nearby = meshes.nearby;
 	float constants [ MESH_DRAW_DATA / 4 ];
 	int64_t offset = 0;
-	bool fine = meeting_lights ( meshes, around, view, offset, constants ) && meeting_trace ( drawer, around, list, view, into ) && meeting_marks ( drawer, meshes, list, offset, into.hits, into );
+	bool fine = meeting_lights ( meshes, around, view, offset, constants );
+	meeting_rows rows = { meshes.lamp_memory.buffer, offset, meshes.lamp_size, meshes.extra_at / 16 };
+
+	fine = fine && meeting_trace ( drawer, around, list, view, into, around.cut && !view.matte ? &rows : nullptr ) && meeting_marks ( drawer, meshes, list, offset, into.hits, into );
 
 	if ( fine && view.relit )
 		fine = meeting_lend ( drawer, meshes, around, list, offset, constants, into, *view.relit ) && relighting_draw ( *view.relighting, list, view, into, *view.relit );
@@ -667,13 +687,25 @@ void graphics::meeting_knobs_fill ( const meeting_view& view, const meeting_pict
 
 }
 
-bool graphics::meeting_trace ( meeting_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, const meeting_picture& into ) {
+bool graphics::meeting_trace ( meeting_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, const meeting_picture& into, const meeting_rows* rows ) {
 
 	const gpu::texture pictures [ 5 ] = { view.surfaces->deep, view.surfaces->facing, view.gloss, into.hits, into.ways };
-	gpu::bind_item items [ 6 ];
+	gpu::bind_item items [ MEETING_TRACE_ITEMS ];
 	meeting_knobs knobs;
 
 	meeting_knobs_fill ( view, into, knobs );
+
+	if ( !view.shade && !view.matte ) {
+
+		knobs.sun [ 0 ] = rows ? 1.0f : 0.0f;
+		knobs.sun [ 1 ] = rows ? static_cast < float > ( rows->first ) : 0.0f;
+
+	}
+
+	items [ 6 ].slot = drawer.trace_bindings [ 6 ];
+	items [ 6 ].data = rows ? rows->data : around.pool.points.data;
+	items [ 6 ].offset = rows ? rows->offset : 0;
+	items [ 6 ].size = rows ? rows->size : 0;
 	items [ 0 ].slot = drawer.trace_bindings [ 0 ];
 	items [ 0 ].rays = around.scene;
 
@@ -684,7 +716,7 @@ bool graphics::meeting_trace ( meeting_drawer& drawer, const around_state& aroun
 
 	}
 
-	gpu::bind_set set = gpu::bind_set_make ( drawer.on, drawer.trace_layouts [ 1 ], items, 6 );
+	gpu::bind_set set = gpu::bind_set_make ( drawer.on, drawer.trace_layouts [ 1 ], items, MEETING_TRACE_ITEMS );
 	bool fine = set.value && gpu::pipeline_set ( list, drawer.trace_pipeline ) && gpu::draw_data ( list, &knobs, sizeof ( knobs ) ) && gpu::bind_set_use ( list, 1, set ) && gpu::dispatch ( list, ( into.width + 7 ) / 8, ( into.height + 7 ) / 8, 1 );
 
 	gpu::bind_set_destroy ( drawer.on, set );
