@@ -61,6 +61,14 @@ namespace play {
 
 	};
 
+	struct drawing_smear {
+
+		float open = 0.0f;
+		float most = 0.0f;
+		bool flat = false;
+
+	};
+
 	struct drawing_emitter {
 
 		stock::name picture;
@@ -74,6 +82,7 @@ namespace play {
 		uint64_t key = 0;
 		world::placed_transform placed;
 		world::ramp over_life;
+		drawing_smear smear;
 
 	};
 
@@ -193,7 +202,11 @@ namespace play {
 
 	double drawing_seconds ( const world::world& in, double fallback );
 
-	void drawing_particles_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, double fallback, uint32_t sees, stock::list < graphics::mesh_item >& out );
+	void drawing_particles_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, double fallback, uint32_t sees, stock::list < graphics::mesh_item >& out, const drawing_smear& smear = { } );
+
+	drawing_smear drawing_smear_of ( const drawing_eye& eye );
+
+	void drawing_smear_card ( const stock::vector3& went, const stock::vector3& forward, float depth, float size, const drawing_smear& smear, graphics::mesh_item& item );
 
 	void drawing_emitter_spawn ( const drawing_emitter& made, const stock::vector3d& origin, const stock::vector3& forward, double now, stock::list < graphics::mesh_item >& out );
 

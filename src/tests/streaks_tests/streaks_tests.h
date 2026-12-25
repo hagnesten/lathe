@@ -29,6 +29,8 @@ namespace tests {
 
 	void streaks_come_from_a_character_that_stands ( check& report );
 
+	void streaks_stretch_particles ( check& report );
+
 	void streaks_match_on_the_graphics_card ( check& report );
 
 	void streaks_tests ( suite& into );

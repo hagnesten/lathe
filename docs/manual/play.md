@@ -987,7 +987,7 @@ A camera freezes what moves. Add a `motion_3d` to its entity and what moves whil
 | `most` | 0.04 | the longest blur, as a share of the picture's height, up to 0.05 |
 | `steps` | 16 | places looked at along a blur, 4 to 64 |
 
-The blur depends on the shutter and not on the frame rate. A mesh or model blurs by the way its entity moves, turns and grows from tick to tick, which needs `smooth` in the project's time settings. Each bone of a character adds its own, so the arm of someone who stands and waves is smeared while the body stays sharp; a character with a `stepped_3d` holds its poses and its bones add none. The camera blurs by the way it moved since the last frame, and not in the first frame after a cut to another camera. Sprites, particles and see-through things blur with what is behind them.
+The blur depends on the shutter and not on the frame rate. A mesh or model blurs by the way its entity moves, turns and grows from tick to tick, which needs `smooth` in the project's time settings. Each bone of a character adds its own, so the arm of someone who stands and waves is smeared while the body stays sharp; a character with a `stepped_3d` holds its poses and its bones add none. The camera blurs by the way it moved since the last frame, and not in the first frame after a cut to another camera. The particles of a `particles_3d` are stretched along the way they flew while the shutter was open, which turns sparks into streaks, and give off no more light for it. Sprites and see-through things blur with what is behind them.
 
 ### Detail of far models
 

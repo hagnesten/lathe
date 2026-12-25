@@ -1417,7 +1417,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	surrounding_gather ( in, eye, out.surrounds );
 	drawing_apart ( game, out );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), eye.sees, out.items );
-	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, eye.sees, out.items );
+	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, eye.sees, out.items, drawing_smear_of ( eye ) );
 	pixeling_gather ( in, eye.place, eye.sees, out );
 
 	out.running = world::cells_resource ( in, in.types.tick, clock ) && clock.number > 0;
@@ -1495,7 +1495,7 @@ double play::drawing_seconds ( const world::world& in, double fallback ) {
 
 }
 
-void play::drawing_particles_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, double fallback, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
+void play::drawing_particles_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, double fallback, uint32_t sees, stock::list < graphics::mesh_item >& out, const drawing_smear& smear ) {
 
 	if ( in.types.particles_3d < 0 )
 		return;
@@ -1528,11 +1528,55 @@ void play::drawing_particles_gather ( world::world& in, const stock::vector3d& o
 			made.picture = stock::name ( world::cells_text ( in, particles.picture ) );
 			made.key = world::scene_key ( in, one );
 			made.placed = drawing_place ( in, one );
+			made.smear = smear;
 			drawing_emitter_spawn ( made, origin, forward, now, out );
 
 		}
 
 	}
+
+}
+
+play::drawing_smear play::drawing_smear_of ( const drawing_eye& eye ) {
+
+	drawing_smear out;
+
+	out.open = eye.post.motion.shutter;
+	out.flat = eye.flat > 0.0f;
+	out.most = eye.post.motion.most * ( out.flat ? eye.flat : 2.0f * stock::tan ( eye.field_y * stock::pi_float / 360.0f ) );
+
+	return out;
+
+}
+
+void play::drawing_smear_card ( const stock::vector3& went, const stock::vector3& forward, float depth, float size, const drawing_smear& smear, graphics::mesh_item& item ) {
+
+	stock::vector3 seen = went - forward * stock::dot ( went, forward );
+	float far = stock::length ( seen );
+	float most = smear.flat ? smear.most : smear.most * stock::max ( depth, 0.0f );
+
+	if ( !( far > 0.0001f ) || !( size > 0.0001f ) || !( most > 0.0f ) )
+		return;
+
+	stock::vector3 way = seen * ( 1.0f / far );
+	float reach = stock::min ( far, most );
+	float grown = reach / size;
+
+	for ( int32_t column = 0; column < 2; column++ ) {
+
+		float* axis = item.model + column * 4;
+		float along = ( axis [ 0 ] * way.x + axis [ 1 ] * way.y + axis [ 2 ] * way.z ) * grown;
+
+		axis [ 0 ] += way.x * along;
+		axis [ 1 ] += way.y * along;
+		axis [ 2 ] += way.z * along;
+
+	}
+
+	item.model [ 12 ] -= way.x * reach * 0.5f;
+	item.model [ 13 ] -= way.y * reach * 0.5f;
+	item.model [ 14 ] -= way.z * reach * 0.5f;
+	item.color [ 3 ] *= 1.0f / ( 1.0f + grown );
 
 }
 
@@ -1606,6 +1650,18 @@ void play::drawing_emitter_spawn ( const drawing_emitter& made, const stock::vec
 		item.layers = made.layers;
 		item.order = made.order;
 		drawing_sprite_place ( spot, origin, forward, TYPES_SPRITE_CAMERA, sizes, pivot, item );
+
+		if ( made.smear.open > 0.0f ) {
+
+			float young = stock::max ( 0.0f, age - made.smear.open );
+			stock::vector3 went = heading * ( pace * ( age - young ) );
+			float depth = item.model [ 12 ] * forward.x + item.model [ 13 ] * forward.y + item.model [ 14 ] * forward.z;
+
+			went.y -= 0.5f * made.numbers [ 6 ] * ( age * age - young * young );
+			drawing_smear_card ( went, forward, depth, size, made.smear, item );
+
+		}
+
 		out.push ( item );
 
 	}

@@ -329,6 +329,81 @@ void tests::streaks_come_from_a_character_that_stands ( check& report ) {
 
 }
 
+void tests::streaks_stretch_particles ( check& report ) {
+
+	play::drawing_emitter made;
+	play::drawing_eye eye;
+	stock::vector3d origin = { 0.0, 0.0, 0.0 };
+	stock::vector3 forward = { 0.0f, 0.0f, -1.0f };
+	stock::list < graphics::mesh_item > still;
+	stock::list < graphics::mesh_item > moved;
+	stock::list < graphics::mesh_item > born;
+	stock::list < graphics::mesh_item > short_ones;
+	stock::list < graphics::mesh_item > leaving;
+
+	made.numbers [ 0 ] = 0.1f;
+	made.numbers [ 1 ] = 0.1f;
+	made.numbers [ 2 ] = 10.0f;
+	made.numbers [ 3 ] = 1.0f;
+	made.numbers [ 4 ] = 10.0f;
+	made.numbers [ 5 ] = 0.0f;
+	made.numbers [ 6 ] = 0.0f;
+	made.key = 77;
+	made.placed.position = { 0.0, 0.0, -10.0 };
+	play::drawing_emitter_spawn ( made, origin, forward, 0.55, still );
+	made.smear.open = 0.02f;
+	made.smear.most = 1.0f;
+	play::drawing_emitter_spawn ( made, origin, forward, 0.55, moved );
+
+	if ( !report.expect ( still.count ( ) == 6 && moved.count ( ) == 6, "six particles fly up in front of the camera" ) )
+		return;
+
+	bool stretched = true;
+	bool behind = true;
+	bool thinner = true;
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+
+		float age = 0.55f - static_cast < float > ( i ) * 0.1f;
+		float went = still [ i ].model [ 13 ] / age * 0.02f;
+
+		stretched = stretched && stock::abs ( moved [ i ].model [ 5 ] - 0.1f - went ) < 0.0005f && stock::abs ( moved [ i ].model [ 0 ] - 0.1f ) < 0.0001f && stock::abs ( moved [ i ].model [ 1 ] ) < 0.0001f;
+		behind = behind && stock::abs ( still [ i ].model [ 13 ] - moved [ i ].model [ 13 ] - went * 0.5f ) < 0.0005f;
+		thinner = thinner && stock::abs ( moved [ i ].color [ 3 ] * moved [ i ].model [ 5 ] - still [ i ].color [ 3 ] * 0.1f ) < 0.0005f;
+
+	}
+
+	report.expect ( stretched, "an open shutter stretches each by the way it went and leaves its width" );
+	report.expect ( behind, "back along the way it came" );
+	report.expect ( thinner, "and spreads the same light over the longer card" );
+
+	made.smear.open = 1.0f;
+	play::drawing_emitter_spawn ( made, origin, forward, 0.55, born );
+	report.expect ( born.count ( ) == 6 && stock::abs ( born [ 5 ].model [ 13 ] - born [ 5 ].model [ 5 ] * 0.5f + 0.05f ) < 0.0005f, "one is never stretched past where it was born" );
+
+	made.smear.most = 0.01f;
+	play::drawing_emitter_spawn ( made, origin, forward, 0.55, short_ones );
+	report.expect ( short_ones.count ( ) == 6 && stock::abs ( short_ones [ 0 ].model [ 5 ] - 0.2f ) < 0.0005f, "nor by more than the camera allows, 10 cm at 10 m here" );
+
+	made.smear.most = 1.0f;
+	made.placed.rotation = stock::axis_angle ( { 1.0f, 0.0f, 0.0f }, -stock::pi_float * 0.5f );
+	play::drawing_emitter_spawn ( made, origin, forward, 0.55, leaving );
+	report.expect ( leaving.count ( ) == 6 && stock::abs ( leaving [ 0 ].model [ 0 ] - 0.1f ) < 0.001f && stock::abs ( leaving [ 0 ].model [ 5 ] - 0.1f ) < 0.001f, "and one that flies straight away from the camera keeps its shape" );
+
+	eye.post.motion.shutter = 0.04f;
+	eye.post.motion.most = 0.05f;
+	eye.field_y = 90.0f;
+
+	play::drawing_smear deep = play::drawing_smear_of ( eye );
+
+	eye.flat = 8.0f;
+
+	play::drawing_smear flat = play::drawing_smear_of ( eye );
+
+	report.expect ( deep.open == 0.04f && !deep.flat && stock::abs ( deep.most - 0.1f ) < 0.0001f && flat.flat && stock::abs ( flat.most - 0.4f ) < 0.0001f, "the camera's shutter and its share of the view's height set both, with and without perspective" );
+
+}
+
 void tests::streaks_match_on_the_graphics_card ( check& report ) {
 
 	gpu_session session;
@@ -375,6 +450,7 @@ void tests::streaks_tests ( suite& into ) {
 	into.add ( "streaks_come_from_the_component", streaks_come_from_the_component );
 	into.add ( "streaks_follow_bones", streaks_follow_bones );
 	into.add ( "streaks_come_from_a_character_that_stands", streaks_come_from_a_character_that_stands );
+	into.add ( "streaks_stretch_particles", streaks_stretch_particles );
 	into.add ( "streaks_match_on_the_graphics_card", streaks_match_on_the_graphics_card );
 
 }
