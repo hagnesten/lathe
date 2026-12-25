@@ -4918,7 +4918,8 @@ A parameter of any system: plays sounds and music and sets the mixer
 | `void play_at ( const vector3d& place, const char* name, float volume, float pitch, const char* bus, float near, float far, float walls )` | Plays a sound once at a place in the world: in full within `near`, silent past `far`, and muffled by walls when `walls` is above 0 |
 | `void play_when ( int64_t frame, const char* name, float volume, float pitch, const char* bus )` | Plays a sound on an exact frame of the sound clock |
 | `void caption ( const char* key, const char* speaker, float seconds, bool spoken )` | Shows a caption without a captions file: a text of the string tables, who says it, and how long it stays; 0 is as long as it takes to read |
-| `sound_facts look ( )` | The sound clock, and where the score that plays has come to |
+| `void say ( const char* words, float speed, float pitch, float volume, const char* bus )` | Reads English words aloud with the engine's own voice, for menus and chat. `speed` is from 0.4 to 4 and `pitch` from 0.35 to 4; a new line stops the one before, and empty words only stop it |
+| `sound_facts look ( )` | The sound clock,and where the score that plays has come to |
 | `bus_facts listen ( const char* bus )` | The level, loudness and bands of a bus |
 | `void score ( const char* file, const char* part )` | Starts a score at a part, or at its first |
 | `void score_end ( float seconds )` | Fades the score out |

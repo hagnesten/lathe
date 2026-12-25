@@ -173,7 +173,8 @@ namespace lathe {
 		LATENCY_TAP,
 		LATENCY_END,
 		LATENCY_SET,
-		CAPTION
+		CAPTION,
+		SAY
 
 	};
 

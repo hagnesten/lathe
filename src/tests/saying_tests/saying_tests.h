@@ -20,6 +20,8 @@ namespace tests {
 
 	void saying_refuses_what_it_cannot_say ( check& report );
 
+	void saying_plays_in_a_game ( check& report );
+
 	void saying_tests ( suite& into );
 
 }

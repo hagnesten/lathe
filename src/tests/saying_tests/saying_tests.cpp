@@ -1,4 +1,5 @@
 #include "tests/saying_tests/saying_tests.h"
+#include "play/hearing/hearing.h"
 #include "sound/saying/pronouncing/pronouncing.h"
 #include "sound/saying/sentence/sentence.h"
 #include "sound/saying/spellings/spellings.h"
@@ -228,6 +229,35 @@ void tests::saying_refuses_what_it_cannot_say ( check& report ) {
 
 }
 
+void tests::saying_plays_in_a_game ( check& report ) {
+
+	play::hearing_state hearing;
+	lathe::sound_request ask;
+
+	if ( !report.expect ( play::hearing_start ( hearing, false ), "sound starts without a device" ) )
+		return;
+
+	ask.act = lathe::sound_act::SAY;
+	ask.name = "Settings. Volume, 60 percent.";
+	report.expect ( play::hearing_ask ( hearing, ask ) && hearing.saying.valid ( ), "a game says a line" );
+
+	sound::voice_id first = hearing.saying;
+
+	ask.name = "Back";
+	report.expect ( play::hearing_ask ( hearing, ask ) && hearing.saying.valid ( ) && ( hearing.saying.slot != first.slot || hearing.saying.generation != first.generation ), "a new line takes over" );
+	report.same ( hearing.retired.count ( ), 2, "both are kept while they may be heard" );
+
+	ask.speed = 9.0f;
+	report.expect ( !play::hearing_ask ( hearing, ask ), "a speed out of range says nothing" );
+
+	ask.speed = 1.0f;
+	ask.name = "";
+	report.expect ( play::hearing_ask ( hearing, ask ) && !hearing.saying.valid ( ), "empty words stop it" );
+	play::hearing_stop ( hearing );
+	report.same ( hearing.retired.count ( ), 0, "nothing is left when the game stops" );
+
+}
+
 void tests::saying_tests ( suite& into ) {
 
 	into.add ( "saying_spells_words_as_they_sound", saying_spells_words_as_they_sound );
@@ -236,5 +266,6 @@ void tests::saying_tests ( suite& into ) {
 	into.add ( "saying_vowels_ring_where_they_should", saying_vowels_ring_where_they_should );
 	into.add ( "saying_a_sentence_makes_a_clip", saying_a_sentence_makes_a_clip );
 	into.add ( "saying_refuses_what_it_cannot_say", saying_refuses_what_it_cannot_say );
+	into.add ( "saying_plays_in_a_game", saying_plays_in_a_game );
 
 }

@@ -189,6 +189,7 @@ namespace play {
 		double view_time = -1.0;
 		int32_t played = 0;
 		sound::voice_id latest;
+		sound::voice_id saying;
 		int64_t held_seen = 0;
 		stock::text problem;
 		stock::text mixer_file;
@@ -296,6 +297,8 @@ namespace play {
 	void hearing_caption ( hearing_state& state, const stock::text& path, float speed );
 
 	bool hearing_caption_ask ( hearing_state& state, const lathe::sound_request& one );
+
+	bool hearing_say ( hearing_state& state, const lathe::sound_request& one );
 
 	bool hearing_play_at ( hearing_state& state, const lathe::sound_request& one );
 

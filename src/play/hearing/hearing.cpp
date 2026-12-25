@@ -1,4 +1,5 @@
 #include "play/hearing/hearing.h"
+#include "sound/saying/sentence/sentence.h"
 #include "play/drawing/drawing.h"
 #include "play/spatial/falloff/falloff.h"
 #include "play/tones/tones.h"
@@ -241,6 +242,7 @@ void play::hearing_stop ( hearing_state& state ) {
 	control_close ( state.control );
 	state.shelf = sound_shelf ( );
 	state.captions = captioning_state ( );
+	state.saying = sound::voice_id ( );
 	state.loose.clear ( );
 	state.aloud = false;
 
@@ -929,6 +931,51 @@ bool play::hearing_caption_ask ( hearing_state& state, const lathe::sound_reques
 
 }
 
+bool play::hearing_say ( hearing_state& state, const lathe::sound_request& one ) {
+
+	if ( state.hushed )
+		return false;
+
+	stock::text words = stock::text ( one.name ? one.name : "" );
+
+	if ( hearing_heard ( state, stock::hash_bytes ( words.get ( ), words.size ( ) ) ) )
+		return true;
+
+	if ( state.saying.valid ( ) )
+		state.mixer.stop ( state.saying, HEARING_GLIDE );
+
+	state.saying = sound::voice_id ( );
+
+	if ( words.empty ( ) )
+		return true;
+
+	sound::say_settings how;
+	sound::voice_settings part;
+	sound::clip* made = stock::create < sound::clip > ( stock::memory_tag::SOUND );
+
+	if ( !made )
+		return false;
+
+	how.speed = one.speed;
+	how.voice.pitch *= one.pitch;
+
+	if ( !sound::say ( words, how, *made ) ) {
+
+		stock::destroy ( made );
+
+		return false;
+
+	}
+
+	part.volume = one.value;
+	part.bus = hearing_bus ( state, one.bus );
+	state.saying = state.mixer.play ( *made, part );
+	state.retired.push ( made );
+
+	return state.saying.valid ( );
+
+}
+
 bool play::hearing_play_at ( hearing_state& state, const lathe::sound_request& one ) {
 
 	stock::text path = hearing_named ( one.name );
@@ -1311,6 +1358,10 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 		case lathe::sound_act::CAPTION:
 
 			return hearing_caption_ask ( state, one );
+
+		case lathe::sound_act::SAY:
+
+			return hearing_say ( state, one );
 
 		case lathe::sound_act::VALUE:
 

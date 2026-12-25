@@ -254,6 +254,20 @@ Captions stand at the bottom of the screen inside the safe area, the four newest
 
 In the editor, `game_captions shown=all text=guard.halt speaker=names.guard` picks what is shown and puts one text on the screen to see how it looks. A captions file is read again when it changes, a mistake in it is reported in the Console with its line, and shipping a game takes its captions along.
 
+## Spoken text
+
+`say` reads English text aloud with a voice the engine makes itself, for menus and chat. It needs no recordings, no files and no speech installed on the player's computer:
+
+```
+out.say ( "Settings. Volume, 60 percent." );
+out.say ( "You have 3 new messages.", 1.5f, 0.9f, 0.8f, "voice" );
+out.say ( "" );
+```
+
+After the words come the speed, from 0.4 to 4, the pitch, from 0.35 to 4, the volume and the bus. A new line stops the one before, so a player who moves quickly through a menu hears only where they are; empty words stop it. Speed does not change the pitch.
+
+Numbers, decimals and percent signs are read as words, commas and full stops make pauses, and a question rises at its end. A line can be 2,000 letters and two minutes long. The voice is clear but plainly a machine's: use recorded lines for characters. Letters other than A to Z are skipped, so text in other languages is not read. The same words sound the same on every computer.
+
 ## Music
 
 `music` plays a sound file of any [kind](play.md#sound-files) over and over, by its path in the game's folder: `out.music ( "music/calm.ogg", 2.0f, "music" )`. A WAV or Ogg Vorbis file is read as it plays, out of the game's pack in a shipped game, and never held whole in memory. A FLAC or MP3 file is held as it is on disk and unpacked as it plays; AIFF and FLAC in Ogg pages are unpacked whole. A track keeps about a second and a half ready, filled by a thread of its own, so it plays on while a level loads. A WAV file with loop points repeats between them; any other repeats from its start, without a gap.

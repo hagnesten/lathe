@@ -94,6 +94,20 @@ namespace lathe {
 
 		}
 
+		void say ( const char* words, float speed = 1.0f, float pitch = 1.0f, float volume = 1.0f, const char* bus = nullptr ) const {
+
+			sound_request made;
+
+			made.act = sound_act::SAY;
+			made.name = words;
+			made.speed = speed;
+			made.pitch = pitch;
+			made.value = volume;
+			made.bus = bus;
+			ask ( made );
+
+		}
+
 		sound_facts look ( ) const {
 
 			sound_facts facts;
