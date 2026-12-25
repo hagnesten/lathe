@@ -70,7 +70,7 @@ A triangle is solid from one side only: a body behind it passes through, so an o
 
 ![The scene view 150 ticks into a run: balls and crates have rolled down hills made from a gray picture and gathered in the hollows, and the ground is outlined in green as a grid that follows it, open at a hole](../media/heights.png)
 
-`shape = heights` takes ground from a gray picture named by a `heights_3d` on the same entity. **Entity > Ground from heights** (`heights_add picture=land.png width=100 height=10`) adds both.
+`shape = heights` takes ground from a gray picture named by a `heights_3d` on the same entity. **Entity > Physics > Ground from heights** (`heights_add picture=land.png width=100 height=10`) adds both.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -200,13 +200,13 @@ void game::close ( lathe::query < lathe::servo& > doors, const lathe::input& giv
 
 An arm stretches toward a goal it cannot reach. It does not look out for obstacles.
 
-**Entity > Robot arm** (`arm_add joints=5`, `flat=true` for 2D) makes an arm and a ball for it to reach. A selected joint with a servo draws a short hand at its target, and an arm's last part a line from its tip to its goal.
+**Entity > Physics > Robot arm** (`arm_add joints=5`, `flat=true` for 2D) makes an arm and a ball for it to reach. A selected joint with a servo draws a short hand at its target, and an arm's last part a line from its tip to its goal.
 
 ## Ropes
 
 ![The scene view paused at tick 95: a heavy ball on a crane rope swings through a stack of crates, the selected rope hangs slack between two posts, and a lamp hangs from a bracket](../media/ropes.png)
 
-A `rope_3d` ties a rope, cable or chain from its entity to another. It bends, sags, rests on what it meets, holds any load at its length, and can be reeled, cut and snapped. **Entity > Rope** adds one.
+A `rope_3d` ties a rope, cable or chain from its entity to another. It bends, sags, rests on what it meets, holds any load at its length, and can be reeled, cut and snapped. **Entity > Physics > Rope** adds one.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -243,7 +243,7 @@ A rope that snaps sends a `joint_break` event with its entity in `joint` and the
 
 ![The game view paused while a flag flies from its pole, a curtain hangs from its rail, a cape blows from its wearer and a tablecloth lies over a crate](../media/cloth.png)
 
-A `cloth_3d` turns its entity into cloth: a flat sheet, or a model cut from the same material. It hangs, folds, lies over other bodies and pushes them, flies in the wind and can tear. **Entity > Cloth** (`cloth_add hold=top`) adds a sheet, or makes cloth of the model an entity shows with `id=@...`.
+A `cloth_3d` turns its entity into cloth: a flat sheet, or a model cut from the same material. It hangs, folds, lies over other bodies and pushes them, flies in the wind and can tear. **Entity > Physics > Cloth** (`cloth_add hold=top`) adds a sheet, or makes cloth of the model an entity shows with `id=@...`.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -282,7 +282,7 @@ A cloth meets other bodies at its points, so thin things and sharp edges can sho
 
 ![The scene view paused: two soft balls, a crate sunk into a mattress and a soft post bent by a ball; the chosen mattress is drawn with the cage of its outer cells](../media/soft-bodies.png)
 
-A `soft_body_3d` turns its entity into something that gives way: jelly, foam, rubber, flesh. It is a ball, a box or a closed model, filled with a lattice of cells that squeeze, stretch and swell. It lies on other bodies and pushes them, and its entity moves and turns with it, so cameras, lights and children follow. **Entity > Soft body** (`soft_add shape=ball`) adds one, or makes the ball, box or model of an entity soft with `id=@...`; its rigid body and collider go.
+A `soft_body_3d` turns its entity into something that gives way: jelly, foam, rubber, flesh. It is a ball, a box or a closed model, filled with a lattice of cells that squeeze, stretch and swell. It lies on other bodies and pushes them, and its entity moves and turns with it, so cameras, lights and children follow. **Entity > Physics > Soft body** (`soft_add shape=ball`) adds one, or makes the ball, box or model of an entity soft with `id=@...`; its rigid body and collider go.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -343,7 +343,7 @@ They are kept as text in the `steps` field of `cloth_3d` and `soft_body_3d`, so 
 
 ![Five heads side by side in the wind: long loose hair, a fringe, bristles, a mane and short fur; one shows its simulated strands as lines](../media/hair.png)
 
-A `hair_3d` grows strands on a ball or a model and simulates them: they hang, bend, blow, keep their length and lie on what they touch. New hair already hangs at rest when the first tick is drawn. Only some strands are simulated; each lock that is drawn lies between the three nearest to it. **Entity > Hair** (`hair_add`) makes a ball with hair. With `id=@...` it grows hair on the ball or model an entity shows, or on the head of a character, whose joint then carries it.
+A `hair_3d` grows strands on a ball or a model and simulates them: they hang, bend, blow, keep their length and lie on what they touch. New hair already hangs at rest when the first tick is drawn. Only some strands are simulated; each lock that is drawn lies between the three nearest to it. **Entity > Animation > Hair** (`hair_add`) makes a ball with hair. With `id=@...` it grows hair on the ball or model an entity shows, or on the head of a character, whose joint then carries it.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -373,7 +373,7 @@ A `hair_3d` grows strands on a ball or a model and simulates them: they hang, be
 
 ![The game view paused: a crate and a ball float in a walled pool, a spout pours honey into a basin and a tap fills another](../media/pouring.png)
 
-A `drops_3d` is a liquid made of drops: water, oil, honey. It pours, splashes, fills what holds it, runs out through gaps, and carries and pushes other bodies: things lighter than it float at their true depth. **Entity > Liquid** (`liquid_add kind=pool`) makes a pool a meter wide; with `id=@...` it turns the box an entity shows into liquid.
+A `drops_3d` is a liquid made of drops: water, oil, honey. It pours, splashes, fills what holds it, runs out through gaps, and carries and pushes other bodies: things lighter than it float at their true depth. **Entity > Physics > Liquid** (`liquid_add kind=pool`) makes a pool a meter wide; with `id=@...` it turns the box an entity shows into liquid.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -410,7 +410,7 @@ A `liquid_meter_3d` (`liquid_add kind=meter id=@...`) says how much liquid is in
 
 ![The game view paused: a ball has gone through a wall and a pebble through a pane of glass, a vase lies in shards and a post falls over its broken foot](../media/breaking.png)
 
-A `breakable_3d` breaks its entity into pieces when something hits it hard enough. It works on what the entity shows: a cube, ball, cylinder, cone or a closed model. **Entity > Breakable** (`breakable_add id=@...`) adds one, with a collider when there is none, or makes a wall when nothing is chosen. The edges of the pieces are drawn while it is selected.
+A `breakable_3d` breaks its entity into pieces when something hits it hard enough. It works on what the entity shows: a cube, ball, cylinder, cone or a closed model. **Entity > Physics > Breakable** (`breakable_add id=@...`) adds one, with a collider when there is none, or makes a wall when nothing is chosen. The edges of the pieces are drawn while it is selected.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -518,7 +518,7 @@ A part that hangs together only through what was cut away becomes a piece of its
 
 A take is a recording of physics that a game plays back: a building that falls the same way every time, a wave of cloth, a wall that puts itself together again. It holds the moving bodies, the broken pieces, the cloth, the soft bodies and the liquids of an entity and all below it.
 
-Put what belongs together under one entity, choose that and use **Entity > Record take** (`sim_take id=@... seconds=5`). The scene runs from its start in a copy, the entity gets a `take_3d`, and the recording is written as a `.take` file. Record again after a change to the scene. While the entity is selected, the way of every body is drawn.
+Put what belongs together under one entity, choose that and use **Entity > Animation > Record take** (`sim_take id=@... seconds=5`). The scene runs from its start in a copy, the entity gets a `take_3d`, and the recording is written as a `.take` file. Record again after a change to the scene. While the entity is selected, the way of every body is drawn.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -579,7 +579,7 @@ A resting body sleeps in a zone as it does elsewhere, and wakes when the zone ch
 
 `force_zone_2d` does the same for 2D bodies, with a `density` of 2 kilograms a square unit.
 
-Entity, Force zone (`zone_add kind=water`) makes a zone, or turns the space of an entity into one with `id=@...`. A selected zone draws the arrow of its push or flow, the ring where its pull is full, its water level, or a ladder's rungs.
+Entity, Physics, Force zone (`zone_add kind=water`) makes a zone, or turns the space of an entity into one with `id=@...`. A selected zone draws the arrow of its push or flow, the ring where its pull is full, its water level, or a ladder's rungs.
 
 ## Conveyors and one-way ground
 
@@ -605,13 +605,13 @@ A body that turns back while it is still partly inside falls out again. Rays and
 
 Both work on a collider of its own and on a part of a larger body, where each part runs by itself. `conveyor_2d` and `one_way_2d` do the same for 2D bodies, and on the solid tiles of a tile map; in 2D `turn` spins the surface about the entity's middle, as a roller does.
 
-Entity, Conveyor (`surface_add kind=conveyor` or `kind=one_way`) makes a slab of either kind, or adds one to the entity named with `id=@...`. A selected one draws an arrow along its speed or toward the side that holds, and a ring when it turns.
+Entity, Physics, Conveyor (`surface_add kind=conveyor` or `kind=one_way`) makes a slab of either kind, or adds one to the entity named with `id=@...`. A selected one draws an arrow along its speed or toward the side that holds, and a ring when it turns.
 
 ## Vehicles
 
 ![The scene view paused at tick 145: a red car leaves a ramp with its wheels hanging, each drawn as two rings with the way its spring moves](../media/vehicles.png)
 
-A `vehicle` on an entity with a dynamic body drives it: on wheels, on tracks or on air. It faces its entity's -z. Each wheel is an entity directly below it with a `vehicle_wheel`, placed where the wheel should stand while the vehicle rests; the springs are set to hold it there whatever it weighs. **Entity > Vehicle** adds a whole one.
+A `vehicle` on an entity with a dynamic body drives it: on wheels, on tracks or on air. It faces its entity's -z. Each wheel is an entity directly below it with a `vehicle_wheel`, placed where the wheel should stand while the vehicle rests; the springs are set to hold it there whatever it weighs. **Entity > Physics > Vehicle** adds a whole one.
 
 Game code sets the first five fields:
 
@@ -628,14 +628,16 @@ void game::drive ( lathe::query < lathe::vehicle& > cars, const lathe::input& gi
 
 	for ( auto [ car ] : cars ) {
 
-		car.throttle = given.move.y;
+		car.throttle = -given.move.y;
 		car.steer = given.move.x;
-		car.hold = given.buttons & HAND_BRAKE ? 1.0f : 0.0f;
+		car.hold = given.held ( HAND_BRAKE ) ? 1.0f : 0.0f;
 
 	}
 
 }
 ```
+
+`move.y` is negative for forward. The driving [starter](editor.md#starters) is a whole game built this way, with a camera behind the car.
 
 The rest of a `vehicle` says how it is built:
 
@@ -679,7 +681,7 @@ Springs, tires and engine run in steps of their own of about 1/480 of a second i
 
 On a hover, `up`, `down`, `hertz` and `damping` say how it floats, and a cushion reaches `radius` below itself; `brake` slows it with its thrust.
 
-Entity, Vehicle (`vehicle_add kind=wheels`, `tracks` or `hover`) makes a plain one, or gives the entity named with `id=@...` a body, a collider and wheels that fit its size. A selected vehicle draws every wheel as two rings, the way its spring moves, and while the game runs a line at each wheel as long as the load on it.
+Entity, Physics, Vehicle (`vehicle_add kind=wheels`, `tracks` or `hover`) makes a plain one, or gives the entity named with `id=@...` a body, a collider and wheels that fit its size. A selected vehicle draws every wheel as two rings, the way its spring moves, and while the game runs a line at each wheel as long as the load on it.
 
 A car in 2D is made of a 2D body and two circles on joints of kind `wheel`, each with its own spring and motor.
 
@@ -745,7 +747,7 @@ On an entity with a `position_2d` a walker moves in the 2D world, along x.
 
 ![A selected ladder in the scene view with its outline and arrow, one walker at its top, one on the floor it leads to, and one hanging still on the ladder beside it](../media/ladders.png)
 
-A [force zone](#force-zones) of kind `climb` is a ladder, a pipe or a wall of vines. Entity, Force zone with `zone_add kind=climb` makes one 4 meters high, or turns an entity's space into one with `id=@...`. Its box is where hands and feet find hold: a few centimeters deep in front of the wall, from the ground up to the floor the ladder leads to. Selected, it draws its rails and rungs, and an arrow on the side it is climbed from.
+A [force zone](#force-zones) of kind `climb` is a ladder, a pipe or a wall of vines. Entity, Physics, Force zone with `zone_add kind=climb` makes one 4 meters high, or turns an entity's space into one with `id=@...`. Its box is where hands and feet find hold: a few centimeters deep in front of the wall, from the ground up to the floor the ladder leads to. Selected, it draws its rails and rungs, and an arrow on the side it is climbed from.
 
 `push` is that side, turned with the entity. A walker that walks against it climbs up at `climb_speed`, one that walks away from it climbs down, and one that walks along it climbs sideways, so `walker_steer` needs no key for ladders. At the top it goes over the edge onto the floor. One that walks off that floor over the ladder, or falls past it, takes hold. A walker that only passes by on the ground does not.
 
@@ -798,7 +800,7 @@ A ray through the world meets what is in every enclosure at the place it has at 
 
 In 2D, an enclosure with no `size` makes a small world of its own: eight of them at one place hold eight games that never touch each other, each with its own gravity.
 
-Entity, Enclosure (`enclosure_add id=@...`) makes the selected entity an enclosure that gathers in a box around it; with no `id` the action makes a new one, in 2D with `flat=true`. A selected one is drawn as its box, with an arrow the way its gravity pulls.
+Entity, Physics, Enclosure (`enclosure_add id=@...`) makes the selected entity an enclosure that gathers in a box around it; with no `id` the action makes a new one, in 2D with `flat=true`. A selected one is drawn as its box, with an arrow the way its gravity pulls.
 
 ## Collisions in game code
 
@@ -948,23 +950,23 @@ An open outline is ground of any length: a hill, a cave floor, the wall of a lev
 
 | To | Do this |
 | --- | --- |
-| Add one | Entity, 2D outline (`outline_add`, `open=true` for ground) |
+| Add one | Entity, 2D tools, 2D outline (`outline_add`, `open=true` for ground) |
 | Shape it | drag its points in the 2D scene view; drag the middle of a side to add one, Alt+click a point to remove it, hold Ctrl to snap to a quarter unit |
 | Edit one point | the rows in the inspector, or `outline_point id=@... index=2 x=1 y=0.5`, with `edit=insert` or `edit=remove` |
-| Fit it to a sprite | Entity, Trace sprite outline (`outline_trace id=@...`) |
+| Fit it to a sprite | Entity, 2D tools, Trace sprite outline (`outline_trace id=@...`) |
 | Draw it with pictures | `outline_ribbon id=@... edge=grass.png fill=dirt.png` ([play.md](play.md#pictures-along-an-outline)) |
 
 Tracing follows the edge of the sprite's frame where the picture is at least half opaque, around its largest piece and over its holes. `tolerance` is how many pixels the outline may stray, 1.5 at first; it grows until 32 points are enough.
 
 ## In the editor
 
-Entity, Physics body (`body_add id=@... kind=dynamic`) gives the selected entity a rigid body and a collider fitted to what it shows: a box for a cube, a sphere, a cylinder, a cone or a capsule for those, a flat cylinder that also fills the hole for a torus, a thin box for a card, a thin static box for a plane, `model` for a static model and `wrap` for a moving one (`pieces=true` takes `pieces` for either), and a box or a circle for a 2D shape. `kind=part` gives only the collider, as a part of the body above it. A selected collider is drawn as a green outline over the scene view, in 3D and in 2D.
+Entity, Physics, Physics body (`body_add id=@... kind=dynamic`) gives the selected entity a rigid body and a collider fitted to what it shows: a box for a cube, a sphere, a cylinder, a cone or a capsule for those, a flat cylinder that also fills the hole for a torus, a thin box for a card, a thin static box for a plane, `model` for a static model and `wrap` for a moving one (`pieces=true` takes `pieces` for either), and a box or a circle for a 2D shape. `kind=part` gives only the collider, as a part of the body above it. A selected collider is drawn as a green outline over the scene view, in 3D and in 2D.
 
-Entity, Joint (`joint_add id=@... kind=hinge to=@...`) joins the selected entity's body to another, or to the world when `to` is left out, at the entity's center; its anchor and axis are then set in the inspector. A gear is made as an entity of its own, with `id` and `to` naming the entities that carry the two joints. A selected joint is drawn in blue: lines from the bodies to the anchor, and the turn, travel or cone it leaves free, with an arm that shows where it is now.
+Entity, Physics, Joint (`joint_add id=@... kind=hinge to=@...`) joins the selected entity's body to another, or to the world when `to` is left out, at the entity's center; its anchor and axis are then set in the inspector. A gear is made as an entity of its own, with `id` and `to` naming the entities that carry the two joints. A selected joint is drawn in blue: lines from the bodies to the anchor, and the turn, travel or cone it leaves free, with an arm that shows where it is now.
 
-Entity, Rope (`rope_add id=@... to=@...`) ties a rope from the selected entity to another, `slack` percent longer than the gap between them, or lets it hang free; with no `id` the action makes one in the air. A selected rope is drawn in green along its middle.
+Entity, Physics, Rope (`rope_add id=@... to=@...`) ties a rope from the selected entity to another, `slack` percent longer than the gap between them, or lets it hang free; with no `id` the action makes one in the air. A selected rope is drawn in green along its middle.
 
-Entity, Walker (`walker_add id=@...`) makes the selected entity a walker; with no `id` the action makes a new one, shown as a cylinder. Entity, Thrown object (`thrown_add id=@...`) throws the selected entity as a ball that fits it. A selected walker is drawn as its capsule and a selected throw as the path it will take, both in green.
+Entity, Physics, Walker (`walker_add id=@...`) makes the selected entity a walker; with no `id` the action makes a new one, shown as a cylinder. Entity, Physics, Thrown object (`thrown_add id=@...`) throws the selected entity as a ball that fits it. A selected walker is drawn as its capsule and a selected throw as the path it will take, both in green.
 
 ### The Physics view
 

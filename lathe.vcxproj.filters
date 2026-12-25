@@ -6847,6 +6847,9 @@
     <Filter Include="src\workshop\motioning">
       <UniqueIdentifier>{2AC0164B-2B8B-B90A-B66E-961644C922E5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\motoring">
+      <UniqueIdentifier>{39904ED3-90DD-5FB3-C25B-91A4AFC5ABB9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\naming">
       <UniqueIdentifier>{B260EB76-B11D-10DA-C954-8F3A88259107}</UniqueIdentifier>
     </Filter>
@@ -13736,6 +13739,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\motioning\motioning.cpp">
       <Filter>src\workshop\motioning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\motoring\motoring.cpp">
+      <Filter>src\workshop\motoring</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\naming\naming.cpp">
       <Filter>src\workshop\naming</Filter>
@@ -20818,6 +20824,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\motioning\motioning.h">
       <Filter>src\workshop\motioning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\motoring\motoring.h">
+      <Filter>src\workshop\motoring</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\naming\naming.h">
       <Filter>src\workshop\naming</Filter>

@@ -2086,6 +2086,7 @@
     <ClCompile Include="src\workshop\mixing\mixing.cpp" />
     <ClCompile Include="src\workshop\molding\molding.cpp" />
     <ClCompile Include="src\workshop\motioning\motioning.cpp" />
+    <ClCompile Include="src\workshop\motoring\motoring.cpp" />
     <ClCompile Include="src\workshop\naming\naming.cpp" />
     <ClCompile Include="src\workshop\networking\networking.cpp" />
     <ClCompile Include="src\workshop\opening\opening.cpp" />
@@ -4448,6 +4449,7 @@
     <ClInclude Include="src\workshop\mixing\mixing.h" />
     <ClInclude Include="src\workshop\molding\molding.h" />
     <ClInclude Include="src\workshop\motioning\motioning.h" />
+    <ClInclude Include="src\workshop\motoring\motoring.h" />
     <ClInclude Include="src\workshop\naming\naming.h" />
     <ClInclude Include="src\workshop\networking\networking.h" />
     <ClInclude Include="src\workshop\opening\opening.h" />

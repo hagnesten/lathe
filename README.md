@@ -93,7 +93,7 @@ lathe new games Kite first_person
 lathe --editor --project games/Kite/project/Kite.lathe
 ```
 
-The starters are `first_person`, `third_person`, `platformer` and `top_down`. Each one is a small playable game whose code is yours to change.
+The starters are `first_person`, `third_person`, `driving`, `platformer` and `top_down`. Each one is a small playable game whose code is yours to change.
 
 When it is ready, export it as a folder that runs on its own:
 

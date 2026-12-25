@@ -10,7 +10,7 @@
 
 void workshop::enlisting_register ( action_registry& registry ) {
 
-	const argument_row kind = { .name = "kind", .kind = argument_kind::CHOICE, .tip = "How it is seen and moved: through its eyes, from behind, from the side in 2D, or from above in 2D", .required = true, .choices = "first_person third_person platformer top_down" };
+	const argument_row kind = { .name = "kind", .kind = argument_kind::CHOICE, .tip = "How it is seen and moved: through its eyes, from behind, in a car, from the side in 2D, or from above in 2D", .required = true, .choices = "first_person third_person driving platformer top_down" };
 
 	const action_row rows [ ] = {
 		{
@@ -18,7 +18,7 @@ void workshop::enlisting_register ( action_registry& registry ) {
 			.title = "Add player",
 			.description = "Adds a player that already moves, with its camera, its controls and its code. The code goes into a folder of its own in the game's module and is the project's to change. The player appears once the code is built.",
 			.menu = "Entity/Player",
-			.keywords = "player character first person third person platformer top down camera walk look jump controller",
+			.keywords = "player character first person third person driving car platformer top down camera walk look jump controller",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT | ACTION_NEEDS_STOPPED,
 			.run = enlisting_add,
 			.arguments = { kind }

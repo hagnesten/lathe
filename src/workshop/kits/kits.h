@@ -4,7 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "workshop/starter/starter.h"
 
-#define KITS_COUNT 4
+#define KITS_COUNT 5
 
 namespace workshop {
 

@@ -155,8 +155,8 @@ void tests::enlisting_adds_a_player_to_a_project ( check& report ) {
 
 void tests::enlisting_places_every_kind ( check& report ) {
 
-	const char* kinds [ ] = { "third_person", "platformer", "top_down" };
-	const int32_t sizes [ ] = { 6, 3, 2 };
+	const char* kinds [ ] = { "third_person", "driving", "platformer", "top_down" };
+	const int32_t sizes [ ] = { 6, 15, 3, 2 };
 	code::toolset tools;
 	stock::text sdk;
 	stock::text root;
@@ -194,9 +194,9 @@ void tests::enlisting_places_every_kind ( check& report ) {
 
 			report.expect ( added, made->status.get ( ) );
 			workshop::shell_act ( *made, "edit_undo" );
-			report.same ( world::scenes_count ( *state.game, state.scene ), before, "one build brings the code of all three" );
+			report.same ( world::scenes_count ( *state.game, state.scene ), before, "one build brings the code of them all" );
 
-			for ( int32_t i = 0; i < 3; i++ ) {
+			for ( int32_t i = 0; i < 4; i++ ) {
 
 				workshop::action_result placed = workshop::shell_act ( *made, stock::writer ( ).add ( "player_place kind=" ).add ( kinds [ i ] ).get ( ) );
 

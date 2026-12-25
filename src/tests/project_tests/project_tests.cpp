@@ -10,6 +10,7 @@
 #include "workshop/starter/starter.h"
 #include "workshop/kits/kits.h"
 #include "workshop/leaping/leaping.h"
+#include "workshop/motoring/motoring.h"
 #include "workshop/strolling/strolling.h"
 #include "workshop/trailing/trailing.h"
 #include "world/cells/cells.h"
@@ -547,6 +548,61 @@ void tests::project_platformer_starter_jumps_higher_when_held ( check& report ) 
 
 }
 
+void tests::project_driving_starter_drives_and_steers ( check& report ) {
+
+	stock::text root;
+	stock::text why;
+
+	{
+
+		ship::player_state played;
+
+		if ( !project_starter_open ( report, workshop::motoring_kit, "project_driving_starter_drives_and_steers", root, played ) )
+			return;
+
+		ship::player_ticks ( played, 60, nullptr );
+		report.close ( project_starter_place ( played, 3, 1 ), 0.6, 0.05, "the car stands on its springs" );
+		report.close ( project_starter_place ( played, 3, 2 ), 30.0, 0.05, "and does not roll away" );
+		play::play_hold_action ( played.play, "move", 90, 0.0f, -1.0f, why );
+		ship::player_ticks ( played, 90, nullptr );
+
+		double along = project_starter_place ( played, 3, 2 );
+
+		report.expect ( along < 27.0, stock::writer ( ).add ( "a second and a half of forward takes it ahead; it is at " ).real ( along ).get ( ) );
+		report.close ( project_starter_place ( played, 16, 2 ), along, 0.6, "and the camera's arm goes with it" );
+		play::play_hold_action ( played.play, "brake", 300, 1.0f, 0.0f, why );
+		ship::player_ticks ( played, 270, nullptr );
+
+		double stopped = project_starter_place ( played, 3, 2 );
+
+		ship::player_ticks ( played, 30, nullptr );
+		report.close ( project_starter_place ( played, 3, 2 ), stopped, 0.05, "the brake stops it" );
+		play::play_hold_action ( played.play, "move", 90, 0.7f, 0.7f, why );
+		ship::player_ticks ( played, 90, nullptr );
+		report.expect ( project_starter_place ( played, 3, 2 ) > stopped + 1.0, "pulling back reverses it" );
+
+		world::entity car = world::scenes_find ( *played.play.in, 3 );
+		lathe::rotation turn = { };
+		lathe::rotation over = { { 0.0f, 0.0f, 1.0f, 0.0f } };
+
+		world::cells_read ( *played.play.in, car, played.play.in->types.rotation, turn );
+		report.expect ( turn.value.y > 0.05f || turn.value.y < -0.05f, "and steering turns it" );
+		world::cells_write ( *played.play.in, car, played.play.in->types.rotation, over );
+		ship::player_ticks ( played, 60, nullptr );
+		play::play_hold_action ( played.play, "upright", 1, 1.0f, 0.0f, why );
+		ship::player_ticks ( played, 120, nullptr );
+		world::cells_read ( *played.play.in, car, played.play.in->types.rotation, turn );
+
+		stock::vector3 up = stock::rotate ( stock::quaternion { turn.value.x, turn.value.y, turn.value.z, turn.value.w }, stock::vector3 { 0.0f, 1.0f, 0.0f } );
+
+		report.expect ( up.y > 0.98f, stock::writer ( ).add ( "a car on its roof is set upright; its top points " ).real ( up.y ).get ( ) );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::project_kits_are_found_by_name ( check& report ) {
 
 	for ( int32_t i = 0; i < KITS_COUNT; i++ ) {
@@ -558,7 +614,7 @@ void tests::project_kits_are_found_by_name ( check& report ) {
 	}
 
 	report.expect ( !workshop::kits_find ( stock::text ( "racing" ) ), "a starter nobody made is not found" );
-	report.expect ( workshop::kits_keys ( ) == "first_person, third_person, platformer, top_down", "and the names are listed in order" );
+	report.expect ( workshop::kits_keys ( ) == "first_person, third_person, driving, platformer, top_down", "and the names are listed in order" );
 
 }
 
@@ -737,6 +793,7 @@ void tests::project_tests ( suite& into ) {
 	into.add ( "project_first_person_starter_walks_and_crouches", project_first_person_starter_walks_and_crouches );
 	into.add ( "project_third_person_starter_keeps_its_camera_clear", project_third_person_starter_keeps_its_camera_clear );
 	into.add ( "project_platformer_starter_jumps_higher_when_held", project_platformer_starter_jumps_higher_when_held );
+	into.add ( "project_driving_starter_drives_and_steers", project_driving_starter_drives_and_steers );
 	into.add ( "project_kits_are_found_by_name", project_kits_are_found_by_name );
 	into.add ( "project_hub_finds_and_remembers", project_hub_finds_and_remembers );
 	into.add ( "project_reads_time_zones", project_reads_time_zones );

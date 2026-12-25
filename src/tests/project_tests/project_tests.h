@@ -27,6 +27,8 @@ namespace tests {
 
 	void project_platformer_starter_jumps_higher_when_held ( check& report );
 
+	void project_driving_starter_drives_and_steers ( check& report );
+
 	void project_kits_are_found_by_name ( check& report );
 
 	void project_hub_finds_and_remembers ( check& report );

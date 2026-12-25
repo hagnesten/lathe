@@ -2119,6 +2119,7 @@ SOURCES = \
 	src/workshop/mixing/mixing.cpp \
 	src/workshop/molding/molding.cpp \
 	src/workshop/motioning/motioning.cpp \
+	src/workshop/motoring/motoring.cpp \
 	src/workshop/naming/naming.cpp \
 	src/workshop/networking/networking.cpp \
 	src/workshop/opening/opening.cpp \
@@ -4495,6 +4496,7 @@ HEADERS = \
 	src/workshop/mixing/mixing.h \
 	src/workshop/molding/molding.h \
 	src/workshop/motioning/motioning.h \
+	src/workshop/motoring/motoring.h \
 	src/workshop/naming/naming.h \
 	src/workshop/networking/networking.h \
 	src/workshop/opening/opening.h \
