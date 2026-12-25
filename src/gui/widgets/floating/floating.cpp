@@ -4,7 +4,6 @@
 #include "gui/widgets/menu/menu.h"
 #include "gui/layout/layout.h"
 #include "stock/math/scalar/scalar.h"
-#include "stock/strings/writer/writer.h"
 
 void gui::tip ( context& ui, int32_t at, const char* words ) {
 
@@ -159,58 +158,6 @@ void gui::floating_tip ( context& ui ) {
 
 stock::text gui::floating_wrap ( const context& ui, const stock::text& words, float most ) {
 
-	float size = ui.look ? ui.look->text : 16.0f;
-	stock::writer out;
-	stock::writer line;
-	int32_t from = 0;
-
-	for ( int32_t i = 0; i <= words.size ( ); i++ ) {
-
-		if ( i < words.size ( ) && words [ i ] != ' ' )
-			continue;
-
-		stock::text word = words.part ( from, i - from );
-		stock::writer tried;
-		float width = 0.0f;
-		float tall = 0.0f;
-
-		tried.add ( line.get ( ) );
-
-		if ( !line.empty ( ) )
-			tried.letter ( ' ' );
-
-		tried.add ( word );
-		layout_text ( ui, tried.get ( ), size, width, tall );
-
-		if ( width > most && !line.empty ( ) ) {
-
-			if ( !out.empty ( ) )
-				out.letter ( '\n' );
-
-			out.add ( line.get ( ) );
-			line.clear ( );
-			line.add ( word );
-
-		} else {
-
-			line.clear ( );
-			line.add ( tried.get ( ) );
-
-		}
-
-		from = i + 1;
-
-	}
-
-	if ( !line.empty ( ) ) {
-
-		if ( !out.empty ( ) )
-			out.letter ( '\n' );
-
-		out.add ( line.get ( ) );
-
-	}
-
-	return stock::text ( out.get ( ), out.size ( ) );
+	return label_lines ( ui, words, most - 0.5f );
 
 }

@@ -9,6 +9,8 @@ namespace gui {
 
 	stock::text label_lines ( const context& ui, const stock::text& words, float room );
 
+	stock::text label_line ( const stock::text& words, int32_t from, int32_t to );
+
 	int32_t paragraph ( context& ui, const char* words, tone ink = tone::TEXT );
 
 	void keep_end ( context& ui, int32_t at );

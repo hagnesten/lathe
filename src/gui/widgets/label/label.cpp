@@ -1,5 +1,7 @@
 #include "gui/widgets/label/label.h"
 #include "gui/layout/layout.h"
+#include "fonts/text/layout/layout.h"
+#include "stock/strings/utf/utf.h"
 #include "stock/strings/writer/writer.h"
 
 int32_t gui::label ( context& ui, const char* words, tone ink, int32_t index ) {
@@ -19,28 +21,58 @@ stock::text gui::label_lines ( const context& ui, const stock::text& words, floa
 	float width = 0.0f;
 	float tall = 0.0f;
 	int32_t from = 0;
-	int32_t space = 0;
+	int32_t last = 0;
+	int32_t at = 0;
+	stock::list < uint32_t > codes;
+	stock::list < stock::wrap_place > places;
 	stock::writer out;
 
-	for ( int32_t i = 1; i <= words.size ( ); i++ ) {
+	fonts::layout_codes ( words.get ( ), words.size ( ), codes );
+	stock::wrapping_find ( codes.data ( ), codes.count ( ), places );
 
-		if ( i < words.size ( ) && words [ i ] != ' ' )
-			continue;
+	for ( int32_t i = 0; i <= codes.count ( ); i++ ) {
 
-		layout_text ( ui, words.part ( from, i - from ).get ( ), size, width, tall );
+		stock::wrap_place place = i < codes.count ( ) ? places [ i ] : stock::wrap_place::MAY;
 
-		if ( width > room + 0.5f && space > from ) {
+		if ( i > 0 && place != stock::wrap_place::NEVER ) {
 
-			out.add ( words.part ( from, space - from ) ).letter ( '\n' );
-			from = space + 1;
+			layout_text ( ui, label_line ( words, from, at ).get ( ), size, width, tall );
+
+			if ( width > room + 0.5f && last > from ) {
+
+				out.add ( label_line ( words, from, last ) ).letter ( '\n' );
+				from = last;
+
+			}
+
+			last = at;
 
 		}
 
-		space = i;
+		if ( i > 0 && place == stock::wrap_place::MUST ) {
+
+			out.add ( label_line ( words, from, at ) ).letter ( '\n' );
+			from = at;
+
+		}
+
+		uint32_t code = 0;
+
+		if ( i < codes.count ( ) )
+			at += stock::utf8_read ( words.get ( ) + at, words.size ( ) - at, code );
 
 	}
 
 	return out.add ( words.part ( from, words.size ( ) - from ) ).take ( );
+
+}
+
+stock::text gui::label_line ( const stock::text& words, int32_t from, int32_t to ) {
+
+	while ( to > from && ( words [ to - 1 ] == ' ' || words [ to - 1 ] == '\n' || words [ to - 1 ] == '\r' ) )
+		to--;
+
+	return words.part ( from, to - from );
 
 }
 
