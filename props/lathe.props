@@ -44,6 +44,7 @@
       <CombineFilesOnlyFromTheSameFolder>false</CombineFilesOnlyFromTheSameFolder>
       <MinFilesInUnityFile>2</MinFilesInUnityFile>
       <MaxFilesInUnityFile>$(lathe_group_size)</MaxFilesInUnityFile>
+      <lathe_part />
       <UnityFilesDirectory>$(IntDir)grouped\</UnityFilesDirectory>
       <FloatingPointModel>Precise</FloatingPointModel>
       <Optimization>MaxSpeed</Optimization>
@@ -104,7 +105,17 @@
     </ItemGroup>
   </Target>
 
-  <Target Name="lathe_gather_headers" BeforeTargets="CreateUnityFiles" DependsOnTargets="lathe_light_tests" Condition="'$(EnableUnitySupport)'=='true' and '$(lathe_gathered)'!='false' and '@(SelectedFiles)'==''">
+  <Target Name="lathe_keep_parts" BeforeTargets="CreateUnityFiles" DependsOnTargets="lathe_light_tests" Condition="'$(EnableUnitySupport)'=='true' and '$(lathe_parts)'!='false'">
+    <ItemGroup>
+      <ClCompile Condition="'%(ClCompile.lathe_part)'!=''">
+        <AddCodeBeforeSourceInclude>// %(ClCompile.lathe_part)</AddCodeBeforeSourceInclude>
+        <MinFilesInUnityFile>64</MinFilesInUnityFile>
+        <MaxFilesInUnityFile>64</MaxFilesInUnityFile>
+      </ClCompile>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="lathe_gather_headers" BeforeTargets="CreateUnityFiles" DependsOnTargets="lathe_light_tests;lathe_keep_parts" Condition="'$(EnableUnitySupport)'=='true' and '$(lathe_gathered)'!='false' and '@(SelectedFiles)'==''">
     <PropertyGroup>
       <lathe_gathered_header>$(lathe_root)src\program\gathered\gathered.h</lathe_gathered_header>
       <lathe_gathered_output>$(IntDir)grouped\gathered.pch</lathe_gathered_output>
@@ -135,8 +146,9 @@
     </PropertyGroup>
   </Target>
 
-  <Target Name="lathe_reuse_start" AfterTargets="PostBuildEvent" Condition="'$(EnableUnitySupport)'=='true' and '$(lathe_reuse)'!='false' and !Exists('$(lathe_reuse_folder)clang-cl.exe')">
+  <Target Name="lathe_reuse_start" AfterTargets="PostBuildEvent" Condition="'$(EnableUnitySupport)'=='true' and '$(lathe_reuse)'!='false' and !Exists('$(lathe_reuse_folder)tool-2.txt')">
     <Copy SourceFiles="$(OutDir)lathe.com" DestinationFiles="$(lathe_reuse_folder)clang-cl.exe" />
+    <Touch Files="$(lathe_reuse_folder)tool-2.txt" AlwaysCreate="true" />
   </Target>
 
 </Project>
