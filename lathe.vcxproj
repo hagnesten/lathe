@@ -1616,6 +1616,98 @@
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\films\hevc\asking\asking.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\beside\beside.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\decoding\decoding.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\drawing\drawing.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\guessing\guessing.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\heading\heading.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\inside\inside.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\keeping\keeping.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\levels\levels.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\offsets\offsets.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\scales\scales.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\sets\sets.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\shifting\shifting.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\smoothing\smoothing.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\tables\limits\limits.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\tables\modes\modes.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\tables\orders\orders.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\tables\starts\starts.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\tables\taps\taps.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\tables\weights\weights.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\turning\turning.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\units\units.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\walking\walking.cpp">
+      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\films\listing\following\following.cpp">
       <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
@@ -1645,71 +1737,71 @@
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\rolling\rolling.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp8\decoding\decoding.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp8\drawing\drawing.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp8\heading\heading.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp8\moving\moving.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\bits\bits.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\blocks\blocks.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\chances\chances.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\decoding\decoding.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\edges\edges.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\heading\heading.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\levels\levels.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\moving\moving.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\shifting\shifting.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\smoothing\smoothing.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\tables\tables.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\vp9\turning\turning.cpp">
-      <lathe_part>src/films/files/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/films/rolling/rolling.cpp</lathe_part>
       <lathe_quick_part>src/films/files/boxes/boxes.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\fonts\builtin\icons\icons.cpp">
@@ -7911,6 +8003,30 @@
     <ClInclude Include="src\films\files\reel\reel.h" />
     <ClInclude Include="src\films\files\voicing\voicing.h" />
     <ClInclude Include="src\films\frame\frame.h" />
+    <ClInclude Include="src\films\hevc\asking\asking.h" />
+    <ClInclude Include="src\films\hevc\beside\beside.h" />
+    <ClInclude Include="src\films\hevc\decoding\decoding.h" />
+    <ClInclude Include="src\films\hevc\drawing\drawing.h" />
+    <ClInclude Include="src\films\hevc\guessing\guessing.h" />
+    <ClInclude Include="src\films\hevc\heading\heading.h" />
+    <ClInclude Include="src\films\hevc\inside\inside.h" />
+    <ClInclude Include="src\films\hevc\keeping\keeping.h" />
+    <ClInclude Include="src\films\hevc\levels\levels.h" />
+    <ClInclude Include="src\films\hevc\offsets\offsets.h" />
+    <ClInclude Include="src\films\hevc\scales\scales.h" />
+    <ClInclude Include="src\films\hevc\sets\sets.h" />
+    <ClInclude Include="src\films\hevc\shifting\shifting.h" />
+    <ClInclude Include="src\films\hevc\smoothing\smoothing.h" />
+    <ClInclude Include="src\films\hevc\state\state.h" />
+    <ClInclude Include="src\films\hevc\tables\limits\limits.h" />
+    <ClInclude Include="src\films\hevc\tables\modes\modes.h" />
+    <ClInclude Include="src\films\hevc\tables\orders\orders.h" />
+    <ClInclude Include="src\films\hevc\tables\starts\starts.h" />
+    <ClInclude Include="src\films\hevc\tables\taps\taps.h" />
+    <ClInclude Include="src\films\hevc\tables\weights\weights.h" />
+    <ClInclude Include="src\films\hevc\turning\turning.h" />
+    <ClInclude Include="src\films\hevc\units\units.h" />
+    <ClInclude Include="src\films\hevc\walking\walking.h" />
     <ClInclude Include="src\films\listing\following\following.h" />
     <ClInclude Include="src\films\listing\m3u8\m3u8.h" />
     <ClInclude Include="src\films\listing\marks\marks.h" />

@@ -1336,6 +1336,84 @@
     <Filter Include="src\films\frame">
       <UniqueIdentifier>{56416967-16B4-B5BA-D9A0-4661DF62CEA9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\films\hevc">
+      <UniqueIdentifier>{9E5F7EC8-B5CE-569A-D313-0874F8B9CDB2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\asking">
+      <UniqueIdentifier>{359051B4-A928-2087-E56B-38F241B7376E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\beside">
+      <UniqueIdentifier>{6E16FCA9-8489-5C74-E55B-DA7E6260C588}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\decoding">
+      <UniqueIdentifier>{065E0064-2D71-CDEE-CA21-42A3A863CFE9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\drawing">
+      <UniqueIdentifier>{D53B3E9A-C95F-3DFA-ACF2-060A65D76819}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\guessing">
+      <UniqueIdentifier>{2A462DF9-E097-B41D-EE15-7CBC604692D5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\heading">
+      <UniqueIdentifier>{C59EFAE6-00B3-AB4D-3423-ABCE9EC535B8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\inside">
+      <UniqueIdentifier>{B4C79B33-3B6D-3BCB-9BE3-27EF2A133471}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\keeping">
+      <UniqueIdentifier>{BE8E1986-ED7A-4244-A637-6F51CECDF96E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\levels">
+      <UniqueIdentifier>{38CE7CA3-F0AB-2D94-313F-408D77EC59A7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\offsets">
+      <UniqueIdentifier>{D2B47D54-453E-2E12-8291-E44EFFE0E708}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\scales">
+      <UniqueIdentifier>{F1C3BF6A-1055-605A-1142-D8B4B06044AE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\sets">
+      <UniqueIdentifier>{C5F93CA4-56F9-4536-04D9-D1578B51DB2B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\shifting">
+      <UniqueIdentifier>{5EFFD019-0C2E-CDA7-2136-AE6261FE97A6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\smoothing">
+      <UniqueIdentifier>{368AC54D-0EC5-EFC7-34D7-05A72F2353C5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\state">
+      <UniqueIdentifier>{14B6EFB1-7CF4-5FC4-25DF-C2B0B96EFA31}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\tables">
+      <UniqueIdentifier>{703212DB-17B1-23D9-8ABE-1573C47002D3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\tables\limits">
+      <UniqueIdentifier>{7D4BCD14-3D8E-0E66-579A-E0DAFAE86BF8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\tables\modes">
+      <UniqueIdentifier>{962D6DC3-E4F9-F894-16D7-489C5BA5C34F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\tables\orders">
+      <UniqueIdentifier>{C309FAF5-695B-6CC0-59C7-C16616F6B540}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\tables\starts">
+      <UniqueIdentifier>{268DEBA3-670B-F760-722A-FF44648D1C02}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\tables\taps">
+      <UniqueIdentifier>{6A5F03C2-20CB-0AE7-3E36-1CC389DFDB34}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\tables\weights">
+      <UniqueIdentifier>{A0BFC9CC-D7EE-CD2D-03F7-777C827FB8E3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\turning">
+      <UniqueIdentifier>{8E2B3734-BEEE-D890-EDCA-3F8E0981D1CC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\units">
+      <UniqueIdentifier>{93FF329E-ABE6-9C5D-BA80-5466F6A778E7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\hevc\walking">
+      <UniqueIdentifier>{4F294440-CFA6-BF72-DCD0-115C9E73ACB2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\films\listing">
       <UniqueIdentifier>{E7750520-A483-83B6-7542-D37CE2D6B93B}</UniqueIdentifier>
     </Filter>
@@ -7542,6 +7620,75 @@
     <ClCompile Include="src\films\frame\frame.cpp">
       <Filter>src\films\frame</Filter>
     </ClCompile>
+    <ClCompile Include="src\films\hevc\asking\asking.cpp">
+      <Filter>src\films\hevc\asking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\beside\beside.cpp">
+      <Filter>src\films\hevc\beside</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\decoding\decoding.cpp">
+      <Filter>src\films\hevc\decoding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\drawing\drawing.cpp">
+      <Filter>src\films\hevc\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\guessing\guessing.cpp">
+      <Filter>src\films\hevc\guessing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\heading\heading.cpp">
+      <Filter>src\films\hevc\heading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\inside\inside.cpp">
+      <Filter>src\films\hevc\inside</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\keeping\keeping.cpp">
+      <Filter>src\films\hevc\keeping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\levels\levels.cpp">
+      <Filter>src\films\hevc\levels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\offsets\offsets.cpp">
+      <Filter>src\films\hevc\offsets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\scales\scales.cpp">
+      <Filter>src\films\hevc\scales</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\sets\sets.cpp">
+      <Filter>src\films\hevc\sets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\shifting\shifting.cpp">
+      <Filter>src\films\hevc\shifting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\smoothing\smoothing.cpp">
+      <Filter>src\films\hevc\smoothing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\tables\limits\limits.cpp">
+      <Filter>src\films\hevc\tables\limits</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\tables\modes\modes.cpp">
+      <Filter>src\films\hevc\tables\modes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\tables\orders\orders.cpp">
+      <Filter>src\films\hevc\tables\orders</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\tables\starts\starts.cpp">
+      <Filter>src\films\hevc\tables\starts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\tables\taps\taps.cpp">
+      <Filter>src\films\hevc\tables\taps</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\tables\weights\weights.cpp">
+      <Filter>src\films\hevc\tables\weights</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\turning\turning.cpp">
+      <Filter>src\films\hevc\turning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\units\units.cpp">
+      <Filter>src\films\hevc\units</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\hevc\walking\walking.cpp">
+      <Filter>src\films\hevc\walking</Filter>
+    </ClCompile>
     <ClCompile Include="src\films\listing\following\following.cpp">
       <Filter>src\films\listing\following</Filter>
     </ClCompile>
@@ -13246,6 +13393,78 @@
     </ClInclude>
     <ClInclude Include="src\films\frame\frame.h">
       <Filter>src\films\frame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\asking\asking.h">
+      <Filter>src\films\hevc\asking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\beside\beside.h">
+      <Filter>src\films\hevc\beside</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\decoding\decoding.h">
+      <Filter>src\films\hevc\decoding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\drawing\drawing.h">
+      <Filter>src\films\hevc\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\guessing\guessing.h">
+      <Filter>src\films\hevc\guessing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\heading\heading.h">
+      <Filter>src\films\hevc\heading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\inside\inside.h">
+      <Filter>src\films\hevc\inside</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\keeping\keeping.h">
+      <Filter>src\films\hevc\keeping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\levels\levels.h">
+      <Filter>src\films\hevc\levels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\offsets\offsets.h">
+      <Filter>src\films\hevc\offsets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\scales\scales.h">
+      <Filter>src\films\hevc\scales</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\sets\sets.h">
+      <Filter>src\films\hevc\sets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\shifting\shifting.h">
+      <Filter>src\films\hevc\shifting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\smoothing\smoothing.h">
+      <Filter>src\films\hevc\smoothing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\state\state.h">
+      <Filter>src\films\hevc\state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\tables\limits\limits.h">
+      <Filter>src\films\hevc\tables\limits</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\tables\modes\modes.h">
+      <Filter>src\films\hevc\tables\modes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\tables\orders\orders.h">
+      <Filter>src\films\hevc\tables\orders</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\tables\starts\starts.h">
+      <Filter>src\films\hevc\tables\starts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\tables\taps\taps.h">
+      <Filter>src\films\hevc\tables\taps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\tables\weights\weights.h">
+      <Filter>src\films\hevc\tables\weights</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\turning\turning.h">
+      <Filter>src\films\hevc\turning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\units\units.h">
+      <Filter>src\films\hevc\units</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\hevc\walking\walking.h">
+      <Filter>src\films\hevc\walking</Filter>
     </ClInclude>
     <ClInclude Include="src\films\listing\following\following.h">
       <Filter>src\films\listing\following</Filter>

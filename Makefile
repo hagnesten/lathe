@@ -465,6 +465,29 @@ SOURCES = \
 	src/films/files/reel/reel.cpp \
 	src/films/files/voicing/voicing.cpp \
 	src/films/frame/frame.cpp \
+	src/films/hevc/asking/asking.cpp \
+	src/films/hevc/beside/beside.cpp \
+	src/films/hevc/decoding/decoding.cpp \
+	src/films/hevc/drawing/drawing.cpp \
+	src/films/hevc/guessing/guessing.cpp \
+	src/films/hevc/heading/heading.cpp \
+	src/films/hevc/inside/inside.cpp \
+	src/films/hevc/keeping/keeping.cpp \
+	src/films/hevc/levels/levels.cpp \
+	src/films/hevc/offsets/offsets.cpp \
+	src/films/hevc/scales/scales.cpp \
+	src/films/hevc/sets/sets.cpp \
+	src/films/hevc/shifting/shifting.cpp \
+	src/films/hevc/smoothing/smoothing.cpp \
+	src/films/hevc/tables/limits/limits.cpp \
+	src/films/hevc/tables/modes/modes.cpp \
+	src/films/hevc/tables/orders/orders.cpp \
+	src/films/hevc/tables/starts/starts.cpp \
+	src/films/hevc/tables/taps/taps.cpp \
+	src/films/hevc/tables/weights/weights.cpp \
+	src/films/hevc/turning/turning.cpp \
+	src/films/hevc/units/units.cpp \
+	src/films/hevc/walking/walking.cpp \
 	src/films/listing/following/following.cpp \
 	src/films/listing/m3u8/m3u8.cpp \
 	src/films/listing/marks/marks.cpp \
@@ -2395,6 +2418,30 @@ HEADERS = \
 	src/films/files/reel/reel.h \
 	src/films/files/voicing/voicing.h \
 	src/films/frame/frame.h \
+	src/films/hevc/asking/asking.h \
+	src/films/hevc/beside/beside.h \
+	src/films/hevc/decoding/decoding.h \
+	src/films/hevc/drawing/drawing.h \
+	src/films/hevc/guessing/guessing.h \
+	src/films/hevc/heading/heading.h \
+	src/films/hevc/inside/inside.h \
+	src/films/hevc/keeping/keeping.h \
+	src/films/hevc/levels/levels.h \
+	src/films/hevc/offsets/offsets.h \
+	src/films/hevc/scales/scales.h \
+	src/films/hevc/sets/sets.h \
+	src/films/hevc/shifting/shifting.h \
+	src/films/hevc/smoothing/smoothing.h \
+	src/films/hevc/state/state.h \
+	src/films/hevc/tables/limits/limits.h \
+	src/films/hevc/tables/modes/modes.h \
+	src/films/hevc/tables/orders/orders.h \
+	src/films/hevc/tables/starts/starts.h \
+	src/films/hevc/tables/taps/taps.h \
+	src/films/hevc/tables/weights/weights.h \
+	src/films/hevc/turning/turning.h \
+	src/films/hevc/units/units.h \
+	src/films/hevc/walking/walking.h \
 	src/films/listing/following/following.h \
 	src/films/listing/m3u8/m3u8.h \
 	src/films/listing/marks/marks.h \
