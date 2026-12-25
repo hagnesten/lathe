@@ -749,7 +749,7 @@ The cell under the pointer is outlined while a tool is held. Each drag or fill i
 
 ![The scene view in 3D: the room sample's solids on a ground grid with its red X and blue Z axes, the camera's frustum and the sun drawn as outlines](../media/scene-3d.png)
 
-The 2D and 3D buttons at the top left of the scene view switch it between the flat view above and a 3D view (`src/workshop/views/space`). A scene that holds any `mesh_3d`, `camera_3d` or `light_3d` opens in 3D. The 3D view draws the scene's solids as the game does ([play.md](play.md#solids-and-3d-cameras)), lit by the scene's sun, over a grid on the ground, a unit a line and a brighter line every ten, with the X axis in red and the Z axis in blue. Cameras are drawn as the outline of what they see and lights as a small box with an arrow down their -Z. The selected entity is outlined in the accent tone; a selected navigation mesh is tinted blue with the paths of its agents in yellow ([navigation.md](navigation.md#in-the-editor)). The view looks at a point from around it; the first time it frames the scene's solids, leaving out ground planes.
+The 2D and 3D buttons at the top left of the scene view switch it between the flat view above and a 3D view (`src/workshop/views/space`). A scene that holds any `mesh_3d`, `camera_3d` or `light_3d` opens in 3D. The 3D view draws the scene's solids as the game does ([play.md](play.md#solids-and-3d-cameras)), lit by the scene's sun, over a grid on the ground, a unit a line and a brighter line every ten, with the X axis in red and the Z axis in blue. Cameras are drawn as the outline of what they see and lights as a small box with an arrow down their -Z. The selected entity is outlined in blue, the color of marks; a selected navigation mesh is tinted blue with the paths of its agents in yellow ([navigation.md](navigation.md#in-the-editor)). The view looks at a point from around it; the first time it frames the scene's solids, leaving out ground planes.
 
 | Do | Does |
 | --- | --- |
@@ -991,7 +991,7 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Editor | Check code while typing ([above](#the-error-list-and-output)) | `code_checking checking=off` |
 | Editor | Code editor: automatic, Visual Studio or VS Code ([above](#code-in-visual-studio)) | `code_editor_use editor=vscode` |
 | Editor | Programs that models, pictures and sounds are edited in ([importing.md](importing.md#editing-a-file-in-another-program)) | `program_set kind=models path=C:/tools/Kiln.exe` |
-| Editor | Color of each part of the window, for the theme in use; what is selected takes a softer shade of the accent | `editor_color part=accent color=#3B80F4 theme=dark` |
+| Editor | Color of each part of the window, for the theme in use; a selected row takes a softer shade of the accent, and what is selected in a scene, a graph or on a timeline is drawn in the color of marks | `editor_color part=accent color=#C2C4C9 theme=dark` |
 | Editor | Back to Lathe's colors in both themes | `editor_colors_reset` |
 | Code | Size of the code's text, 8 to 32 pixels | `code_text_size size=15` |
 | Code | Set of colors: Lathe, Harbor, Ember or Quiet, each for the dark and the light theme | `code_colors_use set=harbor` |
