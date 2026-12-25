@@ -34,6 +34,25 @@ namespace program {
 
 	};
 
+	struct running_clock {
+
+		input::device_frame held;
+		int64_t at = 0;
+
+	};
+
+	struct running_reel {
+
+		ship::player_state& state;
+		input::scripted_presses& script;
+		running_clock& clock;
+		const char* path = nullptr;
+		int32_t wanted = 1;
+		int32_t saved = 0;
+		bool failed = false;
+
+	};
+
 	stock::text running_beside ( );
 
 	int32_t running_run ( const stock::text& game, const stock::list < stock::text >& arguments );
@@ -46,13 +65,19 @@ namespace program {
 
 	bool running_script ( const char* path, input::scripted_presses& out, stock::text& why );
 
-	bool running_check ( ship::player_state& state, int32_t ticks, input::scripted_presses& script );
+	bool running_check ( ship::player_state& state, int32_t ticks, input::scripted_presses& script, running_clock& clock );
 
 	bool running_online ( ship::player_state& state, const stock::list < stock::text >& arguments, stock::text& why );
 
 	bool running_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
-	bool running_shot ( ship::player_state& state, const char* path, bool reference, stock::writer& out );
+	bool running_shot ( running_reel& reel, bool reference, stock::writer& out );
+
+	bool running_reel_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	bool running_reel_next ( const stock::list < uint8_t >& pixels, void* given );
+
+	stock::text running_reel_name ( const char* path, int32_t number );
 
 	bool running_looks ( const running_turn& of );
 

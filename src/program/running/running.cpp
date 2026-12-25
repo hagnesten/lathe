@@ -53,6 +53,7 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 	stock::writer out;
 	int32_t check = option_number ( arguments, "--check", 0 );
 	const char* shot = option_value ( arguments, "--shot" );
+	int32_t shots = option_number ( arguments, "--shots", 1 );
 	const char* follow = option_value ( arguments, "--follow" );
 	tailing_state tail;
 	const char* presses = option_value ( arguments, "--presses" );
@@ -79,11 +80,16 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 		result = 1;
 
+	} else if ( shot && shots > 1 && running_reel_name ( shot, 0 ).empty ( ) ) {
+
+		out.add ( "--shots needs a name with a place for the number, such as kite_####.png\n" );
+
 	} else if ( check > 0 || shot ) {
 
 		tailing_dress ( tail, *state );
 
-		bool fine = running_check ( *state, check, script );
+		running_clock clock;
+		bool fine = running_check ( *state, check, script, clock );
 
 		play::logging_put ( state->log, state->play.telling );
 		ship::prompting_hear ( state->prompt, state->play.telling );
@@ -94,8 +100,13 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 		else
 			out.add ( "the game stopped at tick " ).number ( state->play.ticks ).add ( ": " ).add ( state->play.problem ).letter ( '\n' );
 
-		if ( fine && shot )
-			fine = running_shot ( *state, shot, option_given ( arguments, "--reference" ), out );
+		if ( fine && shot ) {
+
+			running_reel reel = { .state = *state, .script = script, .clock = clock, .path = shot, .wanted = stock::max ( shots, 1 ) };
+
+			fine = running_shot ( reel, option_given ( arguments, "--reference" ), out );
+
+		}
 
 		result = fine ? 0 : 1;
 
@@ -205,10 +216,10 @@ bool program::running_script ( const char* path, input::scripted_presses& out, s
 
 }
 
-bool program::running_check ( ship::player_state& state, int32_t ticks, input::scripted_presses& script ) {
+bool program::running_check ( ship::player_state& state, int32_t ticks, input::scripted_presses& script, running_clock& clock ) {
 
-	input::device_frame held;
-	int64_t at = 0;
+	input::device_frame& held = clock.held;
+	int64_t& at = clock.at;
 
 	for ( int32_t i = 0; i < ticks; i++ ) {
 
@@ -276,8 +287,9 @@ bool program::running_fill ( graphics::canvas& paint, gpu::commands list, void* 
 
 }
 
-bool program::running_shot ( ship::player_state& state, const char* path, bool reference, stock::writer& out ) {
+bool program::running_shot ( running_reel& reel, bool reference, stock::writer& out ) {
 
+	const ship::player_state& state = reel.state;
 	gpu::device_options options;
 	stock::text why;
 	stock::list < uint8_t > pixels;
@@ -287,22 +299,89 @@ bool program::running_shot ( ship::player_state& state, const char* path, bool r
 	options.backend = reference ? gpu::backend_kind::REFERENCE : gpu::backend_kind::VULKAN;
 
 	gpu::device on = gpu::device_open ( options, why );
-	bool drawn = gpu::device_valid ( on ) && graphics::offscreen_draw ( on, state.game.width, state.game.height, clear, running_fill, &state, pixels, why, OFFSCREEN_SETTLED );
+	bool drawn = gpu::device_valid ( on ) && graphics::offscreen_draw ( on, state.game.width, state.game.height, clear, running_reel_fill, &reel, pixels, why, OFFSCREEN_SETTLED, 1, running_reel_next );
 
 	if ( gpu::device_valid ( on ) )
 		gpu::device_close ( on );
 
-	if ( !drawn || !capture_save ( path, state.game.width, state.game.height, pixels ) ) {
+	if ( !drawn || reel.failed ) {
 
-		out.add ( "the shot failed: " ).add ( why ).letter ( '\n' );
+		out.add ( "the shot failed: " ).add ( why.empty ( ) ? state.play.problem : why ).letter ( '\n' );
 
 		return false;
 
 	}
 
-	out.add ( "wrote " ).add ( path ).add ( ", " ).number ( state.game.width ).letter ( 'x' ).number ( state.game.height ).letter ( '\n' );
+	out.add ( "wrote " ).add ( reel.path ).add ( ", " ).number ( state.game.width ).letter ( 'x' ).number ( state.game.height );
+
+	if ( reel.wanted > 1 )
+		out.add ( ", " ).number ( reel.saved ).add ( " pictures" );
+
+	out.letter ( '\n' );
 
 	return true;
+
+}
+
+bool program::running_reel_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	return running_fill ( paint, list, &static_cast < running_reel* > ( given )->state );
+
+}
+
+bool program::running_reel_next ( const stock::list < uint8_t >& pixels, void* given ) {
+
+	running_reel& reel = *static_cast < running_reel* > ( given );
+	stock::text name = reel.wanted > 1 ? running_reel_name ( reel.path, reel.saved ) : stock::text ( reel.path );
+
+	if ( !capture_save ( name.get ( ), reel.state.game.width, reel.state.game.height, pixels ) ) {
+
+		reel.failed = true;
+
+		return false;
+
+	}
+
+	reel.saved++;
+
+	if ( reel.saved >= reel.wanted )
+		return false;
+
+	reel.failed = !running_check ( reel.state, 1, reel.script, reel.clock );
+
+	return !reel.failed;
+
+}
+
+stock::text program::running_reel_name ( const char* path, int32_t number ) {
+
+	stock::writer out;
+	int32_t marks = 0;
+	int32_t first = -1;
+	int32_t digits = 1;
+
+	for ( int32_t i = 0; path [ i ]; i++ ) {
+
+		if ( path [ i ] != '#' )
+			continue;
+
+		first = first < 0 ? i : first;
+		marks++;
+
+	}
+
+	if ( first < 0 )
+		return stock::text ( );
+
+	for ( int32_t left = number; left >= 10; left /= 10 )
+		digits++;
+
+	out.add ( stock::text ( path, first ) );
+
+	for ( int32_t i = digits; i < marks; i++ )
+		out.letter ( '0' );
+
+	return out.number ( number ).add ( path + first + marks ).take ( );
 
 }
 
