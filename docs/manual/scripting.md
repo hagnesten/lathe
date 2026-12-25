@@ -779,6 +779,8 @@ void menu ( lathe::saves kept, pause_menu& page ) {
 - Components and resources that changed since the save are brought over by the rules [below](#types-that-change).
 - Loading ends a recording, and the editor can rewind back to the load but not across it.
 
+![A pier at sunset with a panel of three saved games, each with its title, its tick and buttons to open and delete it](../media/saved-games.png)
+
 A shipped game keeps its saves in the user's own settings folder under the game's name, or in the folder given with `--saves`. Playing in the editor keeps them in `.lathe/saves` in the game's folder, apart from those of the shipped game.
 
 ## What the player chose

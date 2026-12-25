@@ -134,6 +134,10 @@ The last value of `after` is the entity the event is about. If that entity is go
 - The event arrives in a `tick` phase, on the first tick at or after the time asked for. Any time above 0 waits at least one tick, and 0 or less sends the event like a plain call.
 - Waiting events are part of the world, so saved games, rewinding and replays keep them.
 
+![A pier at night with a row of lamps, the nearer ones lit and the farther ones still dark](../media/later.png)
+
+One press of a switch lights these lamps one after another. It sends an event for each lamp, half a second later than the one before.
+
 ## Pausing and slowing the game
 
 A game changes its own speed through the `flow` resource. `speed` multiplies the project's: 0.25 is slow motion, 2 is twice as fast. A tick keeps its length, there are only fewer or more of them a second, so slow motion plays the same game and a replay of it gives the same world.

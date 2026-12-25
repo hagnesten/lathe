@@ -721,6 +721,8 @@ void game::news ( lathe::web net, news_page& page ) {
 
 `get ( address )` and `ask ( request )` return at once with a number, or 0 if 256 are held already. `look ( number )` gives the state, and when it is `DONE` the status, the headers as lines, and the body, which stays until `end ( number )`. `FAILED` comes with a `problem` to show. A page that answers 404 is `DONE` with that status.
 
+![A pier at sunset with a panel of harbor notices that came from a web server](../media/web-notices.png)
+
 | Field of `web_request` | Starts as | |
 | --- | --- | --- |
 | `address` | | `http://` or `https://`, or `ws://` or `wss://` for a socket |
