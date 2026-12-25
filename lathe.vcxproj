@@ -3300,6 +3300,10 @@
       <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\models\packing\packing.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\models\painting\painting.cpp">
       <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
@@ -3377,6 +3381,10 @@
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\trees\recipes\recipes.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\unfolding\unfolding.cpp">
       <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
@@ -8306,6 +8314,7 @@
     <ClInclude Include="src\models\outfits\listing\listing.h" />
     <ClInclude Include="src\models\outfits\paging\paging.h" />
     <ClInclude Include="src\models\outfits\wearing\wearing.h" />
+    <ClInclude Include="src\models\packing\packing.h" />
     <ClInclude Include="src\models\painting\painting.h" />
     <ClInclude Include="src\models\patchwork\patchwork.h" />
     <ClInclude Include="src\models\ply\layout\layout.h" />
@@ -8326,6 +8335,7 @@
     <ClInclude Include="src\models\trees\covering\covering.h" />
     <ClInclude Include="src\models\trees\growing\growing.h" />
     <ClInclude Include="src\models\trees\recipes\recipes.h" />
+    <ClInclude Include="src\models\unfolding\unfolding.h" />
     <ClInclude Include="src\models\unpacking\unpacking.h" />
     <ClInclude Include="src\models\usd\crate\crate.h" />
     <ClInclude Include="src\models\usd\crating\crating.h" />

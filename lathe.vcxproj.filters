@@ -2764,6 +2764,9 @@
     <Filter Include="src\models\outfits\wearing">
       <UniqueIdentifier>{B8CD718E-3D5F-502B-76D4-C59E50056456}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\packing">
+      <UniqueIdentifier>{4BE94616-73B8-2900-C58E-226A8F15F864}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\painting">
       <UniqueIdentifier>{7A6CC3B6-C78A-336B-9953-E4BB20E6996D}</UniqueIdentifier>
     </Filter>
@@ -2829,6 +2832,9 @@
     </Filter>
     <Filter Include="src\models\trees\recipes">
       <UniqueIdentifier>{D8E31665-9DAE-DEE7-FF23-E4A2D594567B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\unfolding">
+      <UniqueIdentifier>{6B2AB221-720E-088E-EE12-8B65B6E20BC7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\unpacking">
       <UniqueIdentifier>{1898FFB7-DA06-C150-902D-A415797D6A51}</UniqueIdentifier>
@@ -8772,6 +8778,9 @@
     <ClCompile Include="src\models\outfits\wearing\wearing.cpp">
       <Filter>src\models\outfits\wearing</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\packing\packing.cpp">
+      <Filter>src\models\packing</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\painting\painting.cpp">
       <Filter>src\models\painting</Filter>
     </ClCompile>
@@ -8831,6 +8840,9 @@
     </ClCompile>
     <ClCompile Include="src\models\trees\recipes\recipes.cpp">
       <Filter>src\models\trees\recipes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\unfolding\unfolding.cpp">
+      <Filter>src\models\unfolding</Filter>
     </ClCompile>
     <ClCompile Include="src\models\unpacking\unpacking.cpp">
       <Filter>src\models\unpacking</Filter>
@@ -14480,6 +14492,9 @@
     <ClInclude Include="src\models\outfits\wearing\wearing.h">
       <Filter>src\models\outfits\wearing</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\packing\packing.h">
+      <Filter>src\models\packing</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\painting\painting.h">
       <Filter>src\models\painting</Filter>
     </ClInclude>
@@ -14539,6 +14554,9 @@
     </ClInclude>
     <ClInclude Include="src\models\trees\recipes\recipes.h">
       <Filter>src\models\trees\recipes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\unfolding\unfolding.h">
+      <Filter>src\models\unfolding</Filter>
     </ClInclude>
     <ClInclude Include="src\models\unpacking\unpacking.h">
       <Filter>src\models\unpacking</Filter>

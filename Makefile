@@ -886,6 +886,7 @@ SOURCES = \
 	src/models/outfits/listing/listing.cpp \
 	src/models/outfits/paging/paging.cpp \
 	src/models/outfits/wearing/wearing.cpp \
+	src/models/packing/packing.cpp \
 	src/models/painting/painting.cpp \
 	src/models/patchwork/patchwork.cpp \
 	src/models/ply/layout/layout.cpp \
@@ -906,6 +907,7 @@ SOURCES = \
 	src/models/trees/covering/covering.cpp \
 	src/models/trees/growing/growing.cpp \
 	src/models/trees/recipes/recipes.cpp \
+	src/models/unfolding/unfolding.cpp \
 	src/models/unpacking/unpacking.cpp \
 	src/models/usd/crate/crate.cpp \
 	src/models/usd/crating/crating.cpp \
@@ -2817,6 +2819,7 @@ HEADERS = \
 	src/models/outfits/listing/listing.h \
 	src/models/outfits/paging/paging.h \
 	src/models/outfits/wearing/wearing.h \
+	src/models/packing/packing.h \
 	src/models/painting/painting.h \
 	src/models/patchwork/patchwork.h \
 	src/models/ply/layout/layout.h \
@@ -2837,6 +2840,7 @@ HEADERS = \
 	src/models/trees/covering/covering.h \
 	src/models/trees/growing/growing.h \
 	src/models/trees/recipes/recipes.h \
+	src/models/unfolding/unfolding.h \
 	src/models/unpacking/unpacking.h \
 	src/models/usd/crate/crate.h \
 	src/models/usd/crating/crating.h \
