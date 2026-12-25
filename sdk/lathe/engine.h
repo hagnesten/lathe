@@ -108,6 +108,7 @@ namespace lathe {
 		uint32_t ( *tile_at ) ( context* at, const entity* map, int32_t x, int32_t y ) = nullptr;
 		bool ( *tile_cell ) ( context* at, const entity* map, const float* point, int32_t* cell ) = nullptr;
 		bool ( *tile_middle ) ( context* at, const entity* map, int32_t x, int32_t y, float* point ) = nullptr;
+		int32_t ( *chunk_find ) ( context* at, int32_t query, entity which, chunk_view* out ) = nullptr;
 
 	};
 

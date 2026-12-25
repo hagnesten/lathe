@@ -151,7 +151,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `assets` | A parameter of any system: `find ( path )` gives the `asset` of a file, and one that is not valid when the game does not have it; `path ( asset )` gives the path back. A part of a picture (`"hero.png#grid=16x16"`) is found when a scene uses it. `load`, `drop`, `state`, `ready` and `left` load files before they are needed ([below](#loading-files-ahead)) |
 | `parts` | A parameter of any system, for a game that [ships in parts](ship.md#parts): `fetch ( name )` gets a part from the web and may be called every frame, `state ( name )` says whether it is `ABSENT`, `COMING`, `READY` or `FAILED`, and `ready ( name )` whether it is there. `share ( name )` goes from 0 to 1, `got ( name )` and `size ( name )` are in bytes. `stop ( name )` stops a download, which keeps what it has, and lets a failed one be tried again. A server and the editor have every part from the start. |
 | `rows < type >` | A parameter of any system: the rows of a data table, read from a file of the game ([below](#data-tables)) |
-| `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes |
+| `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes. `find ( entity )` gets one entity's row |
 | `commands` | Deferred changes: `create < types... > ( )`, `place ( pattern )`, `destroy`, `add`, `remove`, `set`, `attach`, `detach`, `turn_off`, `turn_on`, `tag`, `untag`, and `fill ( which, component, component.list, values, count )` for a component's list; `read ( list )` gives a list's values; see [placing patterns](#placing-patterns-while-the-game-runs) and [world.md](world.md) |
 | `family`, `family_facts`, `placed` | A parameter of any system: the `parent`, `children` and `top` of an entity, and `where` it is in the world; see [world.md](world.md#parents-and-children) |
 | `tags` | A parameter of any system: `has ( entity, name )`, `first ( name )`, `count ( name )`, and `all ( name )` to walk every entity with a tag of the project; see [world.md](world.md#tags) |
@@ -169,6 +169,26 @@ A query is walked with a range-based `for`, and each row unpacks into references
 for ( auto [ at, how ] : things )
 	at.value.x += how.speed * now.step;
 ```
+
+`find ( entity )` gets the row of one entity, for a component that links to another entity. It says no when the entity is gone or lacks one of the query's parts:
+
+```cpp
+for ( auto [ position, eyes ] : views ) {
+
+	auto found = walkers.find ( eyes.body );
+
+	if ( !found )
+		continue;
+
+	auto [ walker ] = *found;
+
+	if ( walker.crouched )
+		position.value.y = eyes.crouched;
+
+}
+```
+
+It goes straight to the entity, however many there are. A system split over several workers finds only the entities of its own chunk through its first query, and every entity through the others.
 
 Rows are walked chunk by chunk; inside a chunk each part is a plain array, so the loop is a loop over arrays and never calls the engine. The header declares `std::tuple_size` and `std::tuple_element` itself for its own row type, which is all structured bindings need.
 

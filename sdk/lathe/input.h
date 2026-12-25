@@ -38,6 +38,12 @@ namespace lathe {
 		uint32_t event_count = 0;
 		input_event events [ LATHE_INPUT_EVENTS ];
 
+		bool held ( uint32_t action ) const {
+
+			return ( buttons & action ) != 0;
+
+		}
+
 	};
 
 	struct local_inputs {

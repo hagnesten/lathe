@@ -63,7 +63,13 @@ namespace world {
 
 	void query_update ( const world& in, query& of );
 
+	bool query_fresh ( const world& in, const query& of, const table& rows, const table_chunk& place );
+
+	void query_fill ( world& in, const query& of, int32_t index, int32_t chunk, query_chunk& out );
+
 	bool query_next ( world& in, query& of, query_walk& walk, query_chunk& out );
+
+	int32_t query_find ( world& in, const query& of, entity which, query_chunk& out );
 
 	bool query_each ( world& in, int32_t type, query_walk& walk, query_chunk& out );
 

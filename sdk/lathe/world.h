@@ -84,10 +84,66 @@ namespace lathe {
 	};
 
 	template < typename... parts >
+	row < parts... > row_at ( const chunk_view& view, int32_t place ) {
+
+		const size_t sizes [ sizeof... ( parts ) ] = { sizeof ( typename bare_of < parts >::kind )... };
+		const bool entities [ sizeof... ( parts ) ] = { is_entity < typename bare_of < parts >::kind >::value... };
+		row < parts... > made;
+		size_t term = 0;
+
+		for ( size_t i = 0; i < sizeof... ( parts ); i++ ) {
+
+			if ( entities [ i ] )
+				made.places [ i ] = const_cast < entity* > ( view.ids + place );
+			else
+				made.places [ i ] = static_cast < char* > ( view.arrays [ term++ ] ) + sizes [ i ] * static_cast < size_t > ( place );
+
+		}
+
+		return made;
+
+	}
+
+	template < typename... parts >
 	struct query {
 
 		context* at = nullptr;
 		int32_t index = 0;
+
+		struct match {
+
+			row < parts... > found;
+			bool there = false;
+
+			explicit operator bool ( ) const {
+
+				return there;
+
+			}
+
+			row < parts... > operator * ( ) const {
+
+				return found;
+
+			}
+
+		};
+
+		match find ( entity which ) const {
+
+			chunk_view view;
+			match out;
+			int32_t place = at->calls->chunk_find ( at, index, which, &view );
+
+			if ( place < 0 )
+				return out;
+
+			out.found = row_at < parts... > ( view, place );
+			out.there = true;
+
+			return out;
+
+		}
 
 		struct iterator {
 
@@ -125,21 +181,7 @@ namespace lathe {
 
 			row < parts... > operator * ( ) const {
 
-				const size_t sizes [ sizeof... ( parts ) ] = { sizeof ( typename bare_of < parts >::kind )... };
-				const bool entities [ sizeof... ( parts ) ] = { is_entity < typename bare_of < parts >::kind >::value... };
-				row < parts... > made;
-				size_t term = 0;
-
-				for ( size_t i = 0; i < sizeof... ( parts ); i++ ) {
-
-					if ( entities [ i ] )
-						made.places [ i ] = const_cast < entity* > ( view.ids + place );
-					else
-						made.places [ i ] = static_cast < char* > ( view.arrays [ term++ ] ) + sizes [ i ] * static_cast < size_t > ( place );
-
-				}
-
-				return made;
+				return row_at < parts... > ( view, place );
 
 			}
 

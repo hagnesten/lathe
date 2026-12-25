@@ -401,6 +401,51 @@ void tests::world_queries_match_and_walk_chunks ( check& report ) {
 
 }
 
+void tests::world_queries_find_one_entity ( check& report ) {
+
+	world::world game;
+
+	world::world_start ( game );
+
+	world_test_types types = world_test_register ( game );
+	const int32_t health_spot [ 2 ] = { types.health, types.spot };
+	world::entity middle;
+
+	for ( int32_t i = 0; i < 1000; i++ ) {
+
+		world::entity made = world::world_create_with ( game, health_spot, 2 );
+
+		if ( i == 700 )
+			middle = made;
+
+	}
+
+	world::entity other = world::world_create_with ( game, &types.spot, 1 );
+	world::query reads;
+	world::query writes;
+	world::query changed;
+	world::query_chunk chunk;
+
+	world::query_add ( reads, types.health, world::query_access::READ );
+	world::query_add ( writes, types.health, world::query_access::WRITE );
+	world::query_add ( changed, types.health, world::query_access::CHANGED );
+
+	int32_t row = world::query_find ( game, reads, middle, chunk );
+
+	report.expect ( row >= 0 && chunk.ids [ row ] == middle && chunk.arrays [ 0 ] + row * 12 == world::world_read ( game, middle, types.health ), "finding an entity gives its own row" );
+	report.expect ( world::query_find ( game, reads, other, chunk ) < 0, "one without a part of the query is not found" );
+	report.expect ( world::query_find ( game, reads, world::entity ( ), chunk ) < 0, "nor is an empty link" );
+	world::query_finish ( game, changed );
+	game.tick++;
+	world::query_find ( game, reads, middle, chunk );
+	report.expect ( world::query_find ( game, changed, middle, chunk ) < 0, "finding to read changes nothing" );
+	world::query_find ( game, writes, middle, chunk );
+	report.expect ( world::query_find ( game, changed, middle, chunk ) >= 0, "finding to write marks the change" );
+	world::world_destroy ( game, middle );
+	report.expect ( world::query_find ( game, reads, middle, chunk ) < 0, "and one that is gone is not found" );
+
+}
+
 void tests::world_queries_skip_unchanged_chunks ( check& report ) {
 
 	world::world game;
@@ -583,6 +628,7 @@ void tests::world_tests ( suite& into ) {
 	into.add ( "world_components_move_between_tables", world_components_move_between_tables );
 	into.add ( "world_writes_mark_their_chunks", world_writes_mark_their_chunks );
 	into.add ( "world_queries_match_and_walk_chunks", world_queries_match_and_walk_chunks );
+	into.add ( "world_queries_find_one_entity", world_queries_find_one_entity );
 	into.add ( "world_queries_skip_unchanged_chunks", world_queries_skip_unchanged_chunks );
 	into.add ( "world_commands_apply_in_a_fixed_order", world_commands_apply_in_a_fixed_order );
 	into.add ( "world_resources_and_events", world_resources_and_events );

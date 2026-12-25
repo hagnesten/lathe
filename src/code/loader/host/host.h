@@ -241,7 +241,11 @@ namespace code {
 
 	void module_system_run ( world::system_context& context );
 
+	void module_chunk_give ( const world::query_chunk& chunk, lathe::chunk_view& out );
+
 	bool module_chunk_next ( lathe::context* at, int32_t query, int32_t* walk, lathe::chunk_view* out );
+
+	int32_t module_chunk_find ( lathe::context* at, int32_t query, lathe::entity which, lathe::chunk_view* out );
 
 	void* module_resource ( lathe::context* at, int32_t type, bool write );
 

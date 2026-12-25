@@ -36,6 +36,8 @@ namespace tests {
 
 	void world_queries_match_and_walk_chunks ( check& report );
 
+	void world_queries_find_one_entity ( check& report );
+
 	void world_queries_skip_unchanged_chunks ( check& report );
 
 	void world_commands_apply_in_a_fixed_order ( check& report );

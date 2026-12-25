@@ -39,6 +39,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.type_find = module_type_find;
 	host.calls.system_add = module_system_add;
 	host.calls.chunk_next = module_chunk_next;
+	host.calls.chunk_find = module_chunk_find;
 	host.calls.resource = module_resource;
 	host.calls.create = module_create;
 	host.calls.place = module_place;
@@ -579,14 +580,53 @@ bool code::module_chunk_next ( lathe::context* at, int32_t query, int32_t* walk,
 
 	}
 
-	*out = lathe::chunk_view ( );
-	out->count = chunk.count;
-	out->ids = reinterpret_cast < const lathe::entity* > ( chunk.ids );
-
-	for ( int32_t i = 0; i < QUERY_TERMS_MOST && i < LATHE_QUERY_TERMS; i++ )
-		out->arrays [ i ] = chunk.arrays [ i ];
+	module_chunk_give ( chunk, *out );
 
 	return true;
+
+}
+
+int32_t code::module_chunk_find ( lathe::context* at, int32_t query, lathe::entity which, lathe::chunk_view* out ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( !bridge || query < 0 || query >= bridge->owner->queries.count ( ) || !out )
+		return -1;
+
+	world::world& in = *bridge->system->in;
+	world::query_chunk chunk;
+
+	if ( bridge->block != SPLITTING_NONE && query == 0 ) {
+
+		const world::query_chunk& own = bridge->owner->split.blocks [ bridge->block ];
+		const world::entity_slot* slot = world::entities_slot ( in.entities, module_entity ( which ) );
+
+		if ( !slot || slot->table != own.table_index || slot->chunk != own.chunk )
+			return -1;
+
+		module_chunk_give ( own, *out );
+
+		return slot->row;
+
+	}
+
+	int32_t row = world::query_find ( in, bridge->owner->queries [ query ], module_entity ( which ), chunk );
+
+	if ( row >= 0 )
+		module_chunk_give ( chunk, *out );
+
+	return row;
+
+}
+
+void code::module_chunk_give ( const world::query_chunk& chunk, lathe::chunk_view& out ) {
+
+	out = lathe::chunk_view ( );
+	out.count = chunk.count;
+	out.ids = reinterpret_cast < const lathe::entity* > ( chunk.ids );
+
+	for ( int32_t i = 0; i < QUERY_TERMS_MOST && i < LATHE_QUERY_TERMS; i++ )
+		out.arrays [ i ] = chunk.arrays [ i ];
 
 }
 
