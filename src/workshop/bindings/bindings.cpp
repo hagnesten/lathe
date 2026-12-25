@@ -89,7 +89,7 @@ void workshop::bindings_register ( action_registry& registry ) {
 			.name = "input_action_set",
 			.title = "Change input action",
 			.description = "Changes an action's name, what the game reads it as, its context, how long it has to be held, or which of its presses count. It is one step.",
-			.keywords = "input controls rename hold tap whole alone wait",
+			.keywords = "input controls rename hold tap whole alone wait way toggle",
 			.needs = edits,
 			.run = bindings_action_set,
 			.arguments = {
@@ -101,7 +101,8 @@ void workshop::bindings_register ( action_registry& registry ) {
 				{ .name = "tap", .kind = argument_kind::WHOLE, .tip = "The longest press in milliseconds that counts, when it is let go, 0 for any; takes the place of hold; kept when left out", .least = 0.0, .most = ACTIONS_LONGEST },
 				{ .name = "wait", .kind = argument_kind::WHOLE, .tip = "The shortest time between two presses in milliseconds, 0 to take them all; kept when left out", .least = 0.0, .most = PRESSING_WAIT_MOST },
 				{ .name = "whole", .kind = argument_kind::TRUTH, .tip = "Whether its presses act at the start of a tick instead of inside it; kept when left out" },
-				{ .name = "alone", .kind = argument_kind::TRUTH, .tip = "Whether a press counts only when no other action marked so is pressed in the same instant; kept when left out" }
+				{ .name = "alone", .kind = argument_kind::TRUTH, .tip = "Whether a press counts only when no other action marked so is pressed in the same instant; kept when left out" },
+				{ .name = "way", .kind = argument_kind::CHOICE, .tip = "Whether players may choose between holding it down and pressing it once to turn it on and again to turn it off, and what it starts as; held only when fixed; kept when left out", .choices = "fixed hold press" }
 			}
 		},
 		{
@@ -675,6 +676,25 @@ bool workshop::bindings_action_set ( action_context& at, const action_values& gi
 
 	if ( machining_given ( given, "alone" ) )
 		one.alone = stock::equal ( given.get ( "alone" ), "true" );
+
+	if ( machining_given ( given, "way" ) ) {
+
+		one.way = input::action_way::FIXED;
+
+		if ( stock::equal ( given.get ( "way" ), "hold" ) )
+			one.way = input::action_way::HOLD;
+		else if ( stock::equal ( given.get ( "way" ), "press" ) )
+			one.way = input::action_way::PRESS;
+
+	}
+
+	if ( one.way != input::action_way::FIXED && ( one.kind != input::action_kind::BUTTON || one.hold > 0 || one.tap > 0 ) ) {
+
+		out.message = stock::text ( "only a button without hold or tap can let the player choose its way" );
+
+		return false;
+
+	}
 
 	out.value = one.name;
 	out.message = stock::writer ( ).add ( "changed the action " ).add ( one.name ).take ( );

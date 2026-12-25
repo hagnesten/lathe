@@ -158,6 +158,14 @@ void input::moments_begin ( moment_walk& walk, lathe::input& out ) {
 				moments_press ( walk, a, false, 0.0f );
 
 			timing.held = timing.held && one.tap == 0;
+
+			if ( timing.held && one.way == action_way::PRESS && !actions_live ( one, *walk.player ) ) {
+
+				timing.held = false;
+				moments_press ( walk, a, false, 0.0f );
+
+			}
+
 			moments_time ( walk, a, raw, walk.start );
 
 			continue;
@@ -289,7 +297,7 @@ void input::moments_end ( moment_walk& walk, lathe::input& out ) {
 
 bool input::moments_timed ( const action& one ) {
 
-	return one.hold > 0 || one.tap > 0;
+	return one.hold > 0 || one.tap > 0 || one.way == action_way::PRESS;
 
 }
 

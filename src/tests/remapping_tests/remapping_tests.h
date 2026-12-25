@@ -46,6 +46,8 @@ namespace tests {
 
 	void a_key_pressed_for_a_binding_stays_out_of_the_game ( check& report );
 
+	void players_choose_to_hold_or_to_press ( check& report );
+
 	void remapping_tests ( suite& into );
 
 }

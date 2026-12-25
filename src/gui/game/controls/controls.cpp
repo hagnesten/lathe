@@ -161,6 +161,10 @@ bool gui::controls_list ( stage& on, const lathe::ui_item& item ) {
 	controls_label ( on, "", "action", CONTROLS_NAME_WIDTH );
 	controls_label ( on, controls_say ( on, "controls.keyboard", "Keys and mouse" ), "keyboard", CONTROLS_WIDTH );
 	controls_label ( on, controls_say ( on, "controls.controller", "Controller" ), "controller", CONTROLS_WIDTH );
+
+	if ( controls_ways ( on ) )
+		controls_label ( on, controls_say ( on, "controls.way", "Works by" ), "way", CONTROLS_WAY_WIDTH );
+
 	stage_close ( on );
 
 	for ( int32_t a = 0; a < on.desk->map->actions.count ( ); a++ ) {
@@ -197,10 +201,41 @@ void gui::controls_row ( stage& on, const input::remap_row& row, int32_t index )
 	controls_label ( on, name.get ( ), "name", CONTROLS_NAME_WIDTH );
 	controls_cell ( on, row.keys );
 	controls_cell ( on, row.pads );
+
+	if ( index == 0 )
+		controls_way ( on, row.action );
+
 	stage_close ( on );
 
 	if ( input::remapping_asks ( *on.desk ) && ( controls_here ( row.keys, on.desk->waiting ) || controls_here ( row.pads, on.desk->waiting ) ) )
 		controls_question ( on );
+
+}
+
+bool gui::controls_ways ( const stage& on ) {
+
+	for ( const input::action& one : on.desk->map->actions )
+		if ( one.way != input::action_way::FIXED )
+			return true;
+
+	return false;
+
+}
+
+void gui::controls_way ( stage& on, int32_t action ) {
+
+	input::action_way way = on.desk->map->actions [ action ].way;
+	const float size [ 2 ] = { CONTROLS_WAY_WIDTH, 0.0f };
+
+	if ( way == input::action_way::FIXED )
+		return;
+
+	const char* words = way == input::action_way::HOLD ? controls_say ( on, "controls.hold", "Holding" ) : controls_say ( on, "controls.press", "Pressing" );
+
+	if ( controls_button ( on, words, "way" ) )
+		input::remapping_way ( *on.desk, action );
+
+	stage_set ( on, lathe::ui_property::SIZE, size, 2 );
 
 }
 

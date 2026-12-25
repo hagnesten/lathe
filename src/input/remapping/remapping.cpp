@@ -170,8 +170,21 @@ void input::remapping_reset ( remap_desk& desk, int32_t action ) {
 
 		desk.changed = desk.changed || !remapping_alike ( desk.map->actions [ a ], desk.shipped.actions [ a ] );
 		desk.map->actions [ a ].bindings = desk.shipped.actions [ a ].bindings;
+		desk.map->actions [ a ].way = desk.shipped.actions [ a ].way;
 
 	}
+
+}
+
+void input::remapping_way ( remap_desk& desk, int32_t action ) {
+
+	if ( action < 0 || action >= desk.map->actions.count ( ) || desk.map->actions [ action ].way == action_way::FIXED )
+		return;
+
+	action_way& way = desk.map->actions [ action ].way;
+
+	way = way == action_way::HOLD ? action_way::PRESS : action_way::HOLD;
+	desk.changed = true;
 
 }
 
@@ -486,8 +499,13 @@ bool input::remapping_read ( remap_desk& desk, const char* letters, int32_t size
 
 		int32_t found = actions_find ( *desk.map, one.name.get ( ) );
 
-		if ( found != ACTIONS_NONE && desk.map->actions [ found ].kind == one.kind )
-			desk.map->actions [ found ].bindings = one.bindings;
+		if ( found == ACTIONS_NONE || desk.map->actions [ found ].kind != one.kind )
+			continue;
+
+		desk.map->actions [ found ].bindings = one.bindings;
+
+		if ( one.way != action_way::FIXED && desk.map->actions [ found ].way != action_way::FIXED )
+			desk.map->actions [ found ].way = one.way;
 
 	}
 
@@ -506,6 +524,6 @@ bool input::remapping_alike ( const action& a, const action& b ) {
 	for ( const binding& one : b.bindings )
 		maps_write_binding ( b, one, second );
 
-	return stock::equal ( first.out.get ( ), second.out.get ( ) );
+	return a.way == b.way && stock::equal ( first.out.get ( ), second.out.get ( ) );
 
 }

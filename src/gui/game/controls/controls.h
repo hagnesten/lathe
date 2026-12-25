@@ -5,6 +5,7 @@
 
 #define CONTROLS_WIDTH 190.0f
 #define CONTROLS_NAME_WIDTH 200.0f
+#define CONTROLS_WAY_WIDTH 130.0f
 
 namespace gui {
 
@@ -31,6 +32,10 @@ namespace gui {
 	bool controls_list ( stage& on, const lathe::ui_item& item );
 
 	void controls_row ( stage& on, const input::remap_row& row, int32_t index );
+
+	bool controls_ways ( const stage& on );
+
+	void controls_way ( stage& on, int32_t action );
 
 	void controls_cell ( stage& on, const input::remap_slot& slot );
 

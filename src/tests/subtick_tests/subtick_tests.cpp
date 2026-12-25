@@ -205,6 +205,64 @@ void tests::holds_and_taps_act_at_their_moment_at_every_tick_rate ( check& repor
 
 }
 
+void tests::a_pressed_way_turns_on_and_off_at_its_moment ( check& report ) {
+
+	const int64_t lengths [ 4 ] = { 50000000ll, 15625000ll, 7812500ll, 1000000ll };
+	const int64_t turns [ 10 ] = { 10300000ll, 40000000ll, 100700000ll, 120000000ll, 200200000ll, 220000000ll, 402000000ll, 404000000ll, 406000000ll, 408000000ll };
+	const double wanted [ 6 ] = { 10.3, 100.7, 200.2, 300.0, 402.0, 406.0 };
+	const char* letters = "lathe actions 1\naction crouch button 0 way press\nbind crouch key \"C\"\n";
+
+	for ( int64_t length : lengths ) {
+
+		subtick_bench bench;
+		stock::text why;
+		double late = static_cast < double > ( length ) / 1.0e6;
+		int32_t seen = 0;
+		bool held = false;
+		bool right = true;
+		bool steady = true;
+		bool fine = input::maps_read ( letters, stock::length ( letters ), bench.map, why );
+
+		if ( !report.expect ( fine, why.get ( ) ) )
+			return;
+
+		for ( int32_t i = 0; i < 10; i++ )
+			bench.key ( "C", i % 2 == 0, turns [ i ] );
+
+		input::actions_start ( bench.map, bench.player );
+
+		while ( bench.now < SUBTICK_START + 500000000ll ) {
+
+			int64_t since = bench.now - SUBTICK_START;
+			double from = static_cast < double > ( since ) / 1.0e6;
+
+			input::actions_context ( bench.map, bench.player, "game", since < 300000000ll || since >= 350000000ll );
+
+			lathe::input given = bench.tick ( length );
+
+			steady = steady && ( given.start_buttons & 1u ) == ( held ? 1u : 0u );
+
+			for ( uint32_t e = 0; e < given.event_count; e++ ) {
+
+				double at = from + static_cast < double > ( given.events [ e ].fraction ) * late;
+
+				held = given.events [ e ].down != 0;
+				right = right && seen < 6 && held == ( seen % 2 == 0 ) && at > wanted [ seen ] - 0.001 && at < wanted [ seen ] + ( seen == 3 ? late : 0.001 );
+				seen++;
+
+			}
+
+			steady = steady && ( given.buttons & 1u ) == ( held ? 1u : 0u );
+
+		}
+
+		report.expect ( right && seen == 6, stock::writer ( ).add ( "in ticks of " ).fixed ( late, 3 ).add ( " ms one press turns it on and the next off, twice within a tick too, and its context lets go of it when it ends; changes seen " ).number ( seen ).get ( ) );
+		report.expect ( steady, "and the button is held between them in every tick" );
+
+	}
+
+}
+
 void tests::a_press_during_a_flick_keeps_the_exact_aim ( check& report ) {
 
 	const int64_t lengths [ 2 ] = { SUBTICK_LENGTH * 2, SUBTICK_LENGTH };
@@ -611,6 +669,7 @@ void tests::subtick_tests ( suite& into ) {
 	into.add ( "subtick_events_land_in_their_ticks", subtick_events_land_in_their_ticks );
 	into.add ( "walking_covers_the_same_ground_at_every_tick_rate", walking_covers_the_same_ground_at_every_tick_rate );
 	into.add ( "holds_and_taps_act_at_their_moment_at_every_tick_rate", holds_and_taps_act_at_their_moment_at_every_tick_rate );
+	into.add ( "a_pressed_way_turns_on_and_off_at_its_moment", a_pressed_way_turns_on_and_off_at_its_moment );
 	into.add ( "a_press_during_a_flick_keeps_the_exact_aim", a_press_during_a_flick_keeps_the_exact_aim );
 	into.add ( "tilting_a_pad_turns_the_aim_at_its_moment", tilting_a_pad_turns_the_aim_at_its_moment );
 	into.add ( "changes_past_the_limit_are_counted", changes_past_the_limit_are_counted );

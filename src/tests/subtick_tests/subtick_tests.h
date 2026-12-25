@@ -37,6 +37,8 @@ namespace tests {
 
 	void holds_and_taps_act_at_their_moment_at_every_tick_rate ( check& report );
 
+	void a_pressed_way_turns_on_and_off_at_its_moment ( check& report );
+
 	void a_press_during_a_flick_keeps_the_exact_aim ( check& report );
 
 	void tilting_a_pad_turns_the_aim_at_its_moment ( check& report );

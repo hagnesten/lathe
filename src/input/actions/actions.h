@@ -35,6 +35,14 @@ namespace input {
 
 	};
 
+	enum class action_way : uint8_t {
+
+		FIXED,
+		HOLD,
+		PRESS
+
+	};
+
 	enum class bind_source : uint8_t {
 
 		KEY,
@@ -81,6 +89,7 @@ namespace input {
 		bool whole = false;
 		bool alone = false;
 		int32_t wait = 0;
+		action_way way = action_way::FIXED;
 		stock::list < binding > bindings;
 
 	};

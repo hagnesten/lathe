@@ -63,6 +63,10 @@ void input::actions_sample ( const action_map& map, action_player& player, const
 
 		raw = actions_raw ( map, player, a, now, x, y );
 		value.before = value.timing;
+
+		if ( one.way == action_way::PRESS && !actions_live ( one, player ) )
+			value.timing.held = false;
+
 		actions_time ( one, value.timing, raw, at );
 		value.x = x;
 		value.y = y;
@@ -80,7 +84,9 @@ void input::actions_time ( const action& one, action_timing& of, bool raw, int64
 	if ( raw && !of.raw )
 		of.since = at;
 
-	if ( one.tap > 0 )
+	if ( one.way == action_way::PRESS )
+		of.held = raw && !of.raw ? !of.held : of.held;
+	else if ( one.tap > 0 )
 		of.held = !raw && of.raw && at - of.since <= one.tap * ACTIONS_MILLISECOND;
 	else
 		of.held = raw && at - of.since >= one.hold * ACTIONS_MILLISECOND;
@@ -91,7 +97,7 @@ void input::actions_time ( const action& one, action_timing& of, bool raw, int64
 
 int64_t input::actions_due ( const action& one, const action_timing& of ) {
 
-	return of.raw && !of.held && one.tap == 0 ? of.since + one.hold * ACTIONS_MILLISECOND : ACTIONS_NEVER;
+	return of.raw && !of.held && one.tap == 0 && one.way != action_way::PRESS ? of.since + one.hold * ACTIONS_MILLISECOND : ACTIONS_NEVER;
 
 }
 

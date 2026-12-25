@@ -228,13 +228,28 @@ bool input::maps_read_action ( map_reader& reader ) {
 			if ( made.wait < 0 || made.wait > PRESSING_WAIT_MOST )
 				return maps_fail ( reader, "a wait is 0 to 10000 milliseconds" );
 
+		} else if ( option == "way" ) {
+
+			stock::text way;
+
+			if ( !maps_word ( reader, way ) )
+				return false;
+
+			if ( way != "hold" && way != "press" )
+				return maps_fail ( reader, "a way is hold or press" );
+
+			made.way = way == "hold" ? action_way::HOLD : action_way::PRESS;
+
 		} else {
 
-			return maps_fail ( reader, "an action takes context, hold, tap, whole, alone or wait" );
+			return maps_fail ( reader, "an action takes context, hold, tap, whole, alone, wait or way" );
 
 		}
 
 	}
+
+	if ( made.way != action_way::FIXED && ( made.kind != action_kind::BUTTON || made.hold > 0 || made.tap > 0 ) )
+		return maps_fail ( reader, "only a button without hold or tap takes a way" );
 
 	reader.into->actions.push ( stock::move ( made ) );
 
@@ -678,6 +693,13 @@ void input::maps_write ( const action_map& map, stock::lines_writer& out ) {
 
 			stock::lines_word ( out, "wait" );
 			stock::lines_integer ( out, one.wait );
+
+		}
+
+		if ( one.way != action_way::FIXED ) {
+
+			stock::lines_word ( out, "way" );
+			stock::lines_word ( out, one.way == action_way::HOLD ? "hold" : "press" );
 
 		}
 

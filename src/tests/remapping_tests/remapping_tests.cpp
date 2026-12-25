@@ -435,6 +435,53 @@ void tests::a_key_pressed_for_a_binding_stays_out_of_the_game ( check& report ) 
 
 }
 
+void tests::players_choose_to_hold_or_to_press ( check& report ) {
+
+	const char* letters = "lathe actions 1\naction crouch button 0 way hold\naction fire button 1\nbind crouch key \"C\"\nbind fire key \"F\"\n";
+	const char* refused [ 3 ] = { "lathe actions 1\naction walk stick move way press\n", "lathe actions 1\naction crouch button 0 hold 200 way press\n", "lathe actions 1\naction crouch button 0 way sometimes\n" };
+	input::action_map map;
+	input::action_map later;
+	input::action_map scrap;
+	input::remap_desk desk;
+	input::remap_desk next;
+	interface_bench shown;
+	stock::lines_writer out;
+	stock::text why;
+
+	for ( const char* one : refused )
+		report.expect ( !input::maps_read ( one, stock::length ( one ), scrap, why ), why.get ( ) );
+
+	bool fine = input::maps_read ( letters, stock::length ( letters ), map, why );
+
+	if ( !report.expect ( fine, why.get ( ) ) || !report.expect ( interface_bench_start ( shown ), "the pixel font opens" ) )
+		return;
+
+	later = map;
+	input::remapping_start ( desk, map );
+	input::remapping_start ( next, later );
+	shown.on.desk = &desk;
+	remapping_frame ( shown, -1.0f, -1.0f, false );
+	report.expect ( interface_find ( shown.on, gui::node_kind::BUTTON, "Holding" ) && interface_find ( shown.on, gui::node_kind::TEXT, "Works by" ), "crouch can be held or pressed, and the list says which" );
+
+	remapping_click ( shown, "Holding" );
+	report.expect ( map.actions [ 0 ].way == input::action_way::PRESS && desk.changed && interface_find ( shown.on, gui::node_kind::BUTTON, "Pressing" ), "a click changes it" );
+	input::remapping_way ( desk, 1 );
+	report.expect ( map.actions [ 1 ].way == input::action_way::FIXED, "an action the game does not offer it for stays as it is" );
+
+	input::remapping_changes ( desk, out );
+	report.expect ( stock::equal ( out.out.get ( ), "lathe actions 1\naction crouch button 0 way press\nbind crouch key \"C\"\n" ), out.out.get ( ) );
+	fine = input::remapping_read ( next, out.out.get ( ), out.out.size ( ), why );
+	report.expect ( fine && later.actions [ 0 ].way == input::action_way::PRESS, "and the next start of the game has it again" );
+
+	later.actions [ 0 ].way = input::action_way::FIXED;
+	fine = input::remapping_read ( next, out.out.get ( ), out.out.size ( ), why );
+	report.expect ( fine && later.actions [ 0 ].way == input::action_way::FIXED, "unless the game no longer offers it" );
+
+	remapping_click ( shown, "Reset all" );
+	report.expect ( map.actions [ 0 ].way == input::action_way::HOLD, "Reset all brings the game's own way back" );
+
+}
+
 void tests::remapping_tests ( suite& into ) {
 
 	into.add ( "a_pressed_control_takes_the_place_of_another", a_pressed_control_takes_the_place_of_another );
@@ -444,5 +491,6 @@ void tests::remapping_tests ( suite& into ) {
 	into.add ( "damaged_controls_files_change_nothing", damaged_controls_files_change_nothing );
 	into.add ( "a_key_pressed_for_a_binding_stays_out_of_the_game", a_key_pressed_for_a_binding_stays_out_of_the_game );
 	into.add ( "the_controls_list_binds_by_mouse_and_keys", the_controls_list_binds_by_mouse_and_keys );
+	into.add ( "players_choose_to_hold_or_to_press", players_choose_to_hold_or_to_press );
 
 }

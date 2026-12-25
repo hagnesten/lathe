@@ -66,6 +66,8 @@ namespace input {
 
 	void remapping_reset ( remap_desk& desk, int32_t action );
 
+	void remapping_way ( remap_desk& desk, int32_t action );
+
 	bool remapping_pressed ( const device_change& one, binding& out );
 
 	bool remapping_fits ( const action_map& map, const remap_slot& slot, const binding& pressed );
