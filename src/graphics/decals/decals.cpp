@@ -183,6 +183,9 @@ bool graphics::decals_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 }
 void graphics::decals_drop ( mesh_drawer& drawer, decal_look& from ) {
 
+	if ( from.pixel.value )
+		switching_halt ( drawer );
+
 	sampling_drop ( drawer.on, from.own );
 	gpu::shader_destroy ( drawer.on, from.pixel );
 	from.pixel = gpu::shader ( );

@@ -2500,6 +2500,10 @@
       <lathe_part>src/graphics/solids/solids.cpp</lathe_part>
       <lathe_quick_part>src/graphics/solids/solids.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\switching\switching.cpp">
+      <lathe_part>src/graphics/solids/solids.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/solids/solids.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\texels\texels.cpp">
       <lathe_part>src/graphics/solids/solids.cpp</lathe_part>
       <lathe_quick_part>src/graphics/solids/solids.cpp</lathe_quick_part>
@@ -8350,6 +8354,7 @@
     <ClInclude Include="src\graphics\stills\scenes\scenes.h" />
     <ClInclude Include="src\graphics\streaks\streaks.h" />
     <ClInclude Include="src\graphics\surrounds\surrounds.h" />
+    <ClInclude Include="src\graphics\switching\switching.h" />
     <ClInclude Include="src\graphics\texels\texels.h" />
     <ClInclude Include="src\graphics\traced\around\around.h" />
     <ClInclude Include="src\graphics\traced\bending\bending.h" />

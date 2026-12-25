@@ -212,6 +212,9 @@ bool graphics::liquids_use ( mesh_drawer& drawer, gpu::commands list, int32_t pa
 
 void graphics::liquids_drop ( mesh_drawer& drawer, liquid_look& from ) {
 
+	if ( from.pixel.value )
+		switching_halt ( drawer );
+
 	for ( liquid_pipeline& one : from.pipelines )
 		sampling_drop ( drawer.on, one.own );
 

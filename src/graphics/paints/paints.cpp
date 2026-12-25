@@ -458,6 +458,9 @@ void graphics::paints_fill ( mesh_drawer& drawer, paint_slot& made, paint_progra
 
 void graphics::paints_drop ( mesh_drawer& drawer, paint_slot& from ) {
 
+	if ( from.pixel.value )
+		switching_halt ( drawer );
+
 	for ( paint_pipeline& one : from.pipelines )
 		sampling_drop ( drawer.on, one.own );
 

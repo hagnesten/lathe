@@ -460,7 +460,9 @@ namespace graphics {
 
 	void canvas_material ( canvas& paint, stock::name path, const models::material& look );
 
-	bool canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height );
+	int32_t canvas_smoothing ( canvas& paint, int32_t wanted );
+
+	bool canvas_scene ( canvas& paint, const scene_view& view,float x, float y, float width, float height );
 
 	int32_t canvas_target ( canvas& paint, const scene_size& size, int32_t samples = 1 );
 

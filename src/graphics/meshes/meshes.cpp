@@ -2894,6 +2894,7 @@ bool graphics::meshes_samples ( mesh_drawer& drawer, int32_t samples ) {
 
 void graphics::meshes_end ( mesh_drawer& drawer ) {
 
+	switching_end ( drawer );
 	showing_end ( drawer );
 	palettes_end ( drawer );
 	standing_end ( drawer.standing );

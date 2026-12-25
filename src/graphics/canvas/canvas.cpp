@@ -1317,10 +1317,34 @@ float graphics::canvas_sized ( canvas& paint, const scene_view& view ) {
 	return scaling_of ( view.scaling, eye.steps );
 
 }
+int32_t graphics::canvas_smoothing ( canvas& paint, int32_t wanted ) {
+
+	int32_t samples = sampling_fit ( paint.on, sampling_of ( wanted ) );
+	sampled_pipeline* more [ 2 ];
+	int32_t count = 0;
+
+	if ( paint.still || paint.meshes.samples == 0 )
+		return wanted;
+
+	if ( switching_used ( paint.mixing.pipelines [ 0 ] ) || switching_used ( paint.mixing.pipelines [ 1 ] ) )
+		more [ count++ ] = &paint.mixing.pipelines [ samples > 1 ? 1 : 0 ];
+
+	if ( switching_used ( paint.clouds.lay_pipeline ) )
+		more [ count++ ] = &paint.clouds.lay_pipeline;
+
+	int32_t shown = switching_samples ( paint.meshes, more, count, samples );
+
+	if ( shown == samples )
+		return wanted;
+
+	return POST_ALIASED + sampling_slot ( shown );
+
+}
+
 bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height ) {
 
 	float scale = canvas_scale ( paint );
-	int32_t smoothing = view.post.anti_aliasing == POST_TEMPORAL && lensing_wanted ( view.post.focus ) ? POST_SAMPLES_4 : view.post.anti_aliasing;
+	int32_t smoothing = canvas_smoothing ( paint, view.post.anti_aliasing == POST_TEMPORAL && lensing_wanted ( view.post.focus ) ? POST_SAMPLES_4 : view.post.anti_aliasing );
 	int32_t across = smoothing == POST_SUPERSAMPLE ? 2 : 1;
 	bool kept = !view.into.empty ( );
 	float finer = scale * ( paint.still ? paint.still->finer : 1.0f );

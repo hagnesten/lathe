@@ -686,6 +686,7 @@ SOURCES = \
 	src/graphics/stills/scenes/scenes.cpp \
 	src/graphics/streaks/streaks.cpp \
 	src/graphics/surrounds/surrounds.cpp \
+	src/graphics/switching/switching.cpp \
 	src/graphics/texels/texels.cpp \
 	src/graphics/traced/around/around.cpp \
 	src/graphics/traced/bending/bending.cpp \
@@ -2678,6 +2679,7 @@ HEADERS = \
 	src/graphics/stills/scenes/scenes.h \
 	src/graphics/streaks/streaks.h \
 	src/graphics/surrounds/surrounds.h \
+	src/graphics/switching/switching.h \
 	src/graphics/texels/texels.h \
 	src/graphics/traced/around/around.h \
 	src/graphics/traced/bending/bending.h \

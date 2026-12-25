@@ -38,6 +38,7 @@
 #include "graphics/repeats/repeats.h"
 #include "graphics/shelves/shelves.h"
 #include "graphics/reveals/reveals.h"
+#include "graphics/switching/switching.h"
 #include "graphics/materials/materials.h"
 #include "graphics/palettes/palettes.h"
 #include "graphics/givens/givens.h"
@@ -497,6 +498,7 @@ namespace graphics {
 		stock::list < mesh_picture_slot > picture_files;
 		pack_crew* packs = nullptr;
 		prime_crew* priming = nullptr;
+		switching_state switching;
 		bool pours = false;
 		int32_t packs_seen = 0;
 		gpu::shader sky_vertex;

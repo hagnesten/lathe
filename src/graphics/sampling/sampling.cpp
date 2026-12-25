@@ -36,14 +36,20 @@ void graphics::sampling_turn ( gpu::device on, sampling_way way, gpu::pipeline_d
 
 }
 
-gpu::pipeline graphics::sampling_take ( gpu::device on, sampled_pipeline& from, int32_t samples, sampling_way way ) {
+int32_t graphics::sampling_slot ( int32_t samples ) {
 
 	int32_t slot = 0;
 
 	while ( slot < SAMPLING_COUNTS - 1 && 1 << slot < samples )
 		slot++;
 
-	gpu::pipeline& made = from.made [ static_cast < int32_t > ( way ) ] [ slot ];
+	return slot;
+
+}
+
+gpu::pipeline graphics::sampling_take ( gpu::device on, sampled_pipeline& from, int32_t samples, sampling_way way ) {
+
+	gpu::pipeline& made = from.made [ static_cast < int32_t > ( way ) ] [ sampling_slot ( samples ) ];
 
 	if ( !made.value ) {
 
@@ -62,8 +68,15 @@ gpu::pipeline graphics::sampling_take ( gpu::device on, sampled_pipeline& from, 
 
 void graphics::sampling_drop ( gpu::device on, sampled_pipeline& from ) {
 
-	for ( const auto& way : from.made )
-		for ( gpu::pipeline one : way )
+	for ( auto& way : from.made ) {
+
+		for ( gpu::pipeline& one : way ) {
+
 			gpu::pipeline_destroy ( on, one );
+			one = gpu::pipeline ( );
+
+		}
+
+	}
 
 }

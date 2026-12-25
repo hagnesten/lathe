@@ -2089,6 +2089,9 @@
     <Filter Include="src\graphics\surrounds">
       <UniqueIdentifier>{6FDCD5FC-4BA3-DD93-F328-68BDED85F997}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\switching">
+      <UniqueIdentifier>{268C5D59-5398-C17B-1494-BC115C26630C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\texels">
       <UniqueIdentifier>{35E51539-5F34-07A2-352E-9F0D55F7DCED}</UniqueIdentifier>
     </Filter>
@@ -8376,6 +8379,9 @@
     <ClCompile Include="src\graphics\surrounds\surrounds.cpp">
       <Filter>src\graphics\surrounds</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\switching\switching.cpp">
+      <Filter>src\graphics\switching</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\texels\texels.cpp">
       <Filter>src\graphics\texels</Filter>
     </ClCompile>
@@ -14266,6 +14272,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\surrounds\surrounds.h">
       <Filter>src\graphics\surrounds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\switching\switching.h">
+      <Filter>src\graphics\switching</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\texels\texels.h">
       <Filter>src\graphics\texels</Filter>

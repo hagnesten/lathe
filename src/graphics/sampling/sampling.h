@@ -29,6 +29,8 @@ namespace graphics {
 
 	int32_t sampling_fit ( gpu::device on, int32_t samples );
 
+	int32_t sampling_slot ( int32_t samples );
+
 	void sampling_turn ( gpu::device on, sampling_way way, gpu::pipeline_desc& desc );
 
 	gpu::pipeline sampling_take ( gpu::device on, sampled_pipeline& from, int32_t samples, sampling_way way = sampling_way::PLAIN );
