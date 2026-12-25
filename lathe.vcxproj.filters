@@ -6142,6 +6142,9 @@
     <Filter Include="src\tests\skeleton_tests">
       <UniqueIdentifier>{DE2F9A32-AF0A-C075-BEE0-DFBB2ECF6350}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\sketching_tests">
+      <UniqueIdentifier>{6E477403-160D-B7FC-2A96-2D4A2DF83C59}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\skinning_tests">
       <UniqueIdentifier>{6F6BFA82-1E97-9C37-A2F1-5CC61340553C}</UniqueIdentifier>
     </Filter>
@@ -7038,6 +7041,9 @@
     </Filter>
     <Filter Include="src\workshop\skeletons">
       <UniqueIdentifier>{DCF1F023-1BC3-6C3D-4178-0D2D1A84C81A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\sketching">
+      <UniqueIdentifier>{17E6EC68-EBAD-495A-2BCD-63649D29AB55}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\splitting">
       <UniqueIdentifier>{426EC5F4-683B-8893-9DBF-EF325128CD3B}</UniqueIdentifier>
@@ -13086,6 +13092,9 @@
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp">
       <Filter>src\tests\skeleton_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\sketching_tests\sketching_tests.cpp">
+      <Filter>src\tests\sketching_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\skinning_tests\skinning_tests.cpp">
       <Filter>src\tests\skinning_tests</Filter>
     </ClCompile>
@@ -13961,6 +13970,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\skeletons\skeletons.cpp">
       <Filter>src\workshop\skeletons</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\sketching\sketching.cpp">
+      <Filter>src\workshop\sketching</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\splitting\splitting.cpp">
       <Filter>src\workshop\splitting</Filter>
@@ -20204,6 +20216,9 @@
     <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h">
       <Filter>src\tests\skeleton_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\sketching_tests\sketching_tests.h">
+      <Filter>src\tests\sketching_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\skinning_tests\skinning_tests.h">
       <Filter>src\tests\skinning_tests</Filter>
     </ClInclude>
@@ -21085,6 +21100,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\skeletons\skeletons.h">
       <Filter>src\workshop\skeletons</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\sketching\sketching.h">
+      <Filter>src\workshop\sketching</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\splitting\splitting.h">
       <Filter>src\workshop\splitting</Filter>

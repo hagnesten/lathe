@@ -15,6 +15,7 @@ namespace workshop {
 		stock::text path;
 		stock::text typed_for;
 		int32_t typing = 0;
+		int32_t sketch = 0;
 		bool folder = false;
 		bool open = false;
 		bool shown = false;

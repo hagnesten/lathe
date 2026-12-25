@@ -3,8 +3,9 @@
 #include "stock/essentials/integers/integers.h"
 #include "workshop/shell/shell.h"
 
-#define FILING_ROWS 8
+#define FILING_ROWS 9
 #define FILING_WIDTH 220.0f
+#define FILING_KIND_WIDTH 130.0f
 #define FILING_BAR 36.0f
 
 namespace workshop {
@@ -12,6 +13,7 @@ namespace workshop {
 	enum class filing_act : int32_t {
 
 		OPEN,
+		NEW_CODE,
 		NEW_FILE,
 		NEW_FOLDER,
 		RENAME,
@@ -43,6 +45,8 @@ namespace workshop {
 	void views_filing_run ( shell& made, filing_act act );
 
 	bool views_filing_shortcut ( shell& made, const char* chord );
+
+	const char* views_filing_label ( filing_act act );
 
 	void views_filing_name ( shell& made );
 

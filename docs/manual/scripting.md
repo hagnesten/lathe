@@ -16,6 +16,23 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `keeping.h`, `loading.h`, `storage.h`, `online.h`, `links.h`, `logging.h` | Tags and kept values, assets, saved games, matches, web requests and the console |
 | `registry.h`, `importing.h`, `engine.h` | How a module and the engine find each other |
 
+## New code
+
+Right-click a folder in the Content view and pick **New code**, choose a kind and type a name. The files open in the Code view, build as they are and are the project's to change. `code_new kind=behavior name=guard` does the same as an action, and `lathe new behavior guard games/Kite` from a terminal, where the game's folder can be left out when the terminal is in it.
+
+![Picking the kind of a new piece of code in the Content view](../media/new-code.png)
+
+| Kind | Makes |
+| --- | --- |
+| `component` | `guard/guard.h` with values an entity holds. They show in the Inspector |
+| `behavior` | A component and a system that runs every entity that has it, in `guard.h` and `guard.cpp` |
+| `system` | A function that runs every tick over the entities it asks for |
+| `resource` | Values the whole game has once, such as a score |
+| `event` | Something that happened, sent by one system and read by others in the next phase that runs |
+| `module` | A folder with a namespace of its own: components in `parts/parts.h`, systems in `rules/rules.h` and `rules/rules.cpp` |
+
+Each goes in a folder of its own name in the game's code folder, or in the folder that was clicked. Names have small letters, digits and `_`. Nothing is written over, and words that mean something in C++ are refused.
+
 ## What it holds
 
 | Part | Is |

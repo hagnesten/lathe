@@ -26,6 +26,7 @@
 #include "workshop/arranging/arranging.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/filing/filing.h"
+#include "workshop/sketching/sketching.h"
 #include "workshop/imports/imports.h"
 #include "workshop/introducing/introducing.h"
 #include "workshop/retaining/retaining.h"
@@ -962,6 +963,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	arranging_register ( registry );
 	browsing_register ( registry );
 	filing_register ( registry );
+	sketching_register ( registry );
 	imports_register ( registry );
 	tuning_register ( registry );
 	ruling_register ( registry );

@@ -1,5 +1,6 @@
 #include "workshop/views/filing/filing.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/sketching/sketching.h"
 #include "workshop/views/content/content.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/button/button.h"
@@ -39,7 +40,8 @@ void workshop::views_filing_menu ( shell& made ) {
 
 	const filing_row rows [ FILING_ROWS ] = {
 		{ filing_act::OPEN, "Open", "", gui::glyph::BLANK },
-		{ filing_act::NEW_FILE, "New file", "", gui::glyph::FILE, true },
+		{ filing_act::NEW_CODE, "New code", "", gui::glyph::CODE, true },
+		{ filing_act::NEW_FILE, "New file", "", gui::glyph::FILE },
 		{ filing_act::NEW_FOLDER, "New folder", "", gui::glyph::FOLDER },
 		{ filing_act::RENAME, "Rename", "F2", gui::glyph::RENAME, true },
 		{ filing_act::DUPLICATE, "Duplicate", "Ctrl+D", gui::glyph::BLANK },
@@ -115,6 +117,9 @@ bool workshop::views_filing_ready ( const shell& made, filing_act act ) {
 	if ( act == filing_act::NEW_FILE || act == filing_act::NEW_FOLDER || act == filing_act::SHOW )
 		return true;
 
+	if ( act == filing_act::NEW_CODE )
+		return !made.at->game->module.empty ( );
+
 	if ( act == filing_act::OPEN )
 		return menu.folder || !views_content_open_line ( menu.path ).empty ( );
 
@@ -131,7 +136,7 @@ void workshop::views_filing_run ( shell& made, filing_act act ) {
 	const stock::text path = menu.path;
 	const stock::text into = menu.folder ? path : stock::path_parent ( path );
 
-	if ( act == filing_act::RENAME || act == filing_act::NEW_FILE || act == filing_act::NEW_FOLDER ) {
+	if ( act == filing_act::RENAME || act == filing_act::NEW_CODE || act == filing_act::NEW_FILE || act == filing_act::NEW_FOLDER ) {
 
 		menu.typing = static_cast < int32_t > ( act );
 		menu.typed_for = act == filing_act::RENAME ? path : into;
@@ -179,6 +184,18 @@ bool workshop::views_filing_shortcut ( shell& made, const char* chord ) {
 
 }
 
+const char* workshop::views_filing_label ( filing_act act ) {
+
+	if ( act == filing_act::RENAME )
+		return "New name";
+
+	if ( act == filing_act::NEW_CODE )
+		return "New code";
+
+	return act == filing_act::NEW_FOLDER ? "New folder" : "New file";
+
+}
+
 void workshop::views_filing_name ( shell& made ) {
 
 	gui::context& ui = made.ui;
@@ -196,12 +213,32 @@ void workshop::views_filing_name ( shell& made ) {
 	ui.nodes [ row ].fill = gui::tone::RAISED;
 	gui::size ( ui, row, 0.0f, FILING_BAR );
 	gui::align ( ui, row, gui::node_align::CENTER );
-	gui::label ( ui, act == filing_act::RENAME ? "New name" : act == filing_act::NEW_FOLDER ? "New folder" : "New file" );
+	gui::label ( ui, views_filing_label ( act ) );
+
+	if ( act == filing_act::NEW_CODE ) {
+
+		stock::list < stock::text > kinds;
+		int32_t picked = menu.sketch;
+		int32_t box = ui.nodes.count ( );
+
+		sketching_titles ( kinds );
+
+		if ( gui::choice ( ui, "code kind", kinds [ menu.sketch ].get ( ), kinds, picked ) && picked >= 0 ) {
+
+			menu.sketch = picked;
+			menu.focus = true;
+
+		}
+
+		ui.nodes [ box ].want_width = FILING_KIND_WIDTH;
+		gui::tip ( ui, box, sketching_rows [ menu.sketch ].about );
+
+	}
 
 	int32_t place = ui.nodes.count ( );
 	bool kept = gui::field_kept ( gui::text_field ( ui, "file name typed", shown.get ( ), typed ) );
 
-	gui::field_hint ( ui, place, act == filing_act::NEW_FOLDER ? "Name" : "Name with its ending, such as rules.cpp" );
+	gui::field_hint ( ui, place, act == filing_act::NEW_FOLDER ? "Name" : act == filing_act::NEW_CODE ? "Name in code, such as guard" : "Name with its ending, such as rules.cpp" );
 	gui::grow ( ui, place, 1.0f );
 
 	if ( menu.focus ) {
@@ -234,9 +271,36 @@ void workshop::views_filing_done ( shell& made, const stock::text& typed ) {
 	if ( typed.empty ( ) )
 		return;
 
+	stock::text why;
+
+	if ( act == filing_act::NEW_CODE && !sketching_name_fits ( typed, why ) ) {
+
+		made.status = why;
+		made.content.files.focus = true;
+
+		return;
+
+	}
+
 	made.content.files = file_menu ( );
 
-	if ( act == filing_act::RENAME )
+	if ( act == filing_act::NEW_CODE ) {
+
+		stock::text module = stock::path_normalize ( project_path ( *made.at->game, made.at->game->module ) );
+		stock::text into = stock::path_normalize ( menu.typed_for );
+		action_line line ( "code_new" );
+
+		line.text ( "kind", stock::text ( sketching_rows [ menu.sketch ].key ) ).text ( "name", typed );
+
+		if ( stock::path_holds ( module, into ) )
+			line.text ( "folder", into );
+
+		action_result done = shell_act ( made, line.take ( ).get ( ) );
+
+		if ( done.fine )
+			shell_act ( made, action_line ( "code_edit" ).text ( "file", done.value ) );
+
+	} else if ( act == filing_act::RENAME )
 		shell_act ( made, action_line ( "content_rename" ).text ( "path", menu.typed_for ).text ( "name", typed ) );
 	else
 		shell_act ( made, action_line ( act == filing_act::NEW_FOLDER ? "content_folder" : "content_new" ).text ( "path", stock::path_join ( menu.typed_for, typed ) ) );

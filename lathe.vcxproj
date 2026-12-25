@@ -1855,6 +1855,7 @@
     <ClCompile Include="src\tests\silhouette_tests\silhouette_tests.cpp" />
     <ClCompile Include="src\tests\sized_integers_tests\sized_integers_tests.cpp" />
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp" />
+    <ClCompile Include="src\tests\sketching_tests\sketching_tests.cpp" />
     <ClCompile Include="src\tests\skinning_tests\skinning_tests.cpp" />
     <ClCompile Include="src\tests\slots_tests\slots_tests.cpp" />
     <ClCompile Include="src\tests\smoothing_tests\smoothing_tests.cpp" />
@@ -2147,6 +2148,7 @@
     <ClCompile Include="src\workshop\shipping\shipping.cpp" />
     <ClCompile Include="src\workshop\shooting\shooting.cpp" />
     <ClCompile Include="src\workshop\skeletons\skeletons.cpp" />
+    <ClCompile Include="src\workshop\sketching\sketching.cpp" />
     <ClCompile Include="src\workshop\splitting\splitting.cpp" />
     <ClCompile Include="src\workshop\stamps\stamps.cpp" />
     <ClCompile Include="src\workshop\stances\stances.cpp" />
@@ -4229,6 +4231,7 @@
     <ClInclude Include="src\tests\silhouette_tests\silhouette_tests.h" />
     <ClInclude Include="src\tests\sized_integers_tests\sized_integers_tests.h" />
     <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h" />
+    <ClInclude Include="src\tests\sketching_tests\sketching_tests.h" />
     <ClInclude Include="src\tests\skinning_tests\skinning_tests.h" />
     <ClInclude Include="src\tests\slots_tests\slots_tests.h" />
     <ClInclude Include="src\tests\smoothing_tests\smoothing_tests.h" />
@@ -4523,6 +4526,7 @@
     <ClInclude Include="src\workshop\shipping\shipping.h" />
     <ClInclude Include="src\workshop\shooting\shooting.h" />
     <ClInclude Include="src\workshop\skeletons\skeletons.h" />
+    <ClInclude Include="src\workshop\sketching\sketching.h" />
     <ClInclude Include="src\workshop\splitting\splitting.h" />
     <ClInclude Include="src\workshop\stamps\stamps.h" />
     <ClInclude Include="src\workshop\stances\stances.h" />

@@ -1888,6 +1888,7 @@ SOURCES = \
 	src/tests/silhouette_tests/silhouette_tests.cpp \
 	src/tests/sized_integers_tests/sized_integers_tests.cpp \
 	src/tests/skeleton_tests/skeleton_tests.cpp \
+	src/tests/sketching_tests/sketching_tests.cpp \
 	src/tests/skinning_tests/skinning_tests.cpp \
 	src/tests/slots_tests/slots_tests.cpp \
 	src/tests/smoothing_tests/smoothing_tests.cpp \
@@ -2180,6 +2181,7 @@ SOURCES = \
 	src/workshop/shipping/shipping.cpp \
 	src/workshop/shooting/shooting.cpp \
 	src/workshop/skeletons/skeletons.cpp \
+	src/workshop/sketching/sketching.cpp \
 	src/workshop/splitting/splitting.cpp \
 	src/workshop/stamps/stamps.cpp \
 	src/workshop/stances/stances.cpp \
@@ -4276,6 +4278,7 @@ HEADERS = \
 	src/tests/silhouette_tests/silhouette_tests.h \
 	src/tests/sized_integers_tests/sized_integers_tests.h \
 	src/tests/skeleton_tests/skeleton_tests.h \
+	src/tests/sketching_tests/sketching_tests.h \
 	src/tests/skinning_tests/skinning_tests.h \
 	src/tests/slots_tests/slots_tests.h \
 	src/tests/smoothing_tests/smoothing_tests.h \
@@ -4570,6 +4573,7 @@ HEADERS = \
 	src/workshop/shipping/shipping.h \
 	src/workshop/shooting/shooting.h \
 	src/workshop/skeletons/skeletons.h \
+	src/workshop/sketching/sketching.h \
 	src/workshop/splitting/splitting.h \
 	src/workshop/stamps/stamps.h \
 	src/workshop/stances/stances.h \
