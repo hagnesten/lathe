@@ -172,6 +172,9 @@
     <Filter Include="src\code\build\analyzing">
       <UniqueIdentifier>{227CD76E-0DFD-7031-E3D0-8C3CB8E18250}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\build\bringing">
+      <UniqueIdentifier>{33CFD840-C8A3-F464-4FBE-8B13151EFEBE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\build\checking">
       <UniqueIdentifier>{D5C2B31D-3B90-639B-49E1-EE11A055EFF6}</UniqueIdentifier>
     </Filter>
@@ -5230,6 +5233,9 @@
     <Filter Include="src\tests\breaking_tests">
       <UniqueIdentifier>{6F498F39-7153-0058-821B-6BCEE47966FB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\bringing_tests">
+      <UniqueIdentifier>{581C33FB-2F71-F004-D310-4F16D9C55C2F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\budget_tests">
       <UniqueIdentifier>{98BE7122-36B8-3B45-67B9-BBA73C967CCB}</UniqueIdentifier>
     </Filter>
@@ -8369,6 +8375,9 @@
     </ClCompile>
     <ClCompile Include="src\code\build\analyzing\analyzing.cpp">
       <Filter>src\code\build\analyzing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\build\bringing\bringing.cpp">
+      <Filter>src\code\build\bringing</Filter>
     </ClCompile>
     <ClCompile Include="src\code\build\checking\checking.cpp">
       <Filter>src\code\build\checking</Filter>
@@ -12771,6 +12780,9 @@
     <ClCompile Include="src\tests\breaking_tests\breaking_tests.cpp">
       <Filter>src\tests\breaking_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\bringing_tests\bringing_tests.cpp">
+      <Filter>src\tests\bringing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\budget_tests\budget_tests.cpp">
       <Filter>src\tests\budget_tests</Filter>
     </ClCompile>
@@ -15928,6 +15940,9 @@
     </ClInclude>
     <ClInclude Include="src\code\build\analyzing\analyzing.h">
       <Filter>src\code\build\analyzing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\build\bringing\bringing.h">
+      <Filter>src\code\build\bringing</Filter>
     </ClInclude>
     <ClInclude Include="src\code\build\checking\checking.h">
       <Filter>src\code\build\checking</Filter>
@@ -20482,6 +20497,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\breaking_tests\breaking_tests.h">
       <Filter>src\tests\breaking_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\bringing_tests\bringing_tests.h">
+      <Filter>src\tests\bringing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\budget_tests\budget_tests.h">
       <Filter>src\tests\budget_tests</Filter>

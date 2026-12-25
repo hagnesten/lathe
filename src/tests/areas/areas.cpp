@@ -31,6 +31,7 @@
 #include "tests/borrowing_tests/borrowing_tests.h"
 #include "tests/breach_tests/breach_tests.h"
 #include "tests/breaking_tests/breaking_tests.h"
+#include "tests/bringing_tests/bringing_tests.h"
 #include "tests/budget_tests/budget_tests.h"
 #include "tests/budgets_tests/budgets_tests.h"
 #include "tests/build_tests/build_tests.h"
@@ -669,6 +670,7 @@ void tests::areas_add ( suite& into ) {
 	borrowing_tests ( into );
 	breach_tests ( into );
 	breaking_tests ( into );
+	bringing_tests ( into );
 	budget_tests ( into );
 	budgets_tests ( into );
 	build_tests ( into );

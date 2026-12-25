@@ -1,4 +1,5 @@
 #include "ship/bundle/bundle.h"
+#include "code/build/bringing/bringing.h"
 #include "play/stocking/stocking.h"
 #include "films/files/reading/reading.h"
 #include "ship/inlaying/inlaying.h"
@@ -134,6 +135,9 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	if ( !ship_copy ( asked.program, asked.out, program, result ) )
 		return false;
+
+	if ( !code::bringing_drop ( stock::path_join ( asked.out, program ) ) )
+		return ship_fail ( result, "cannot take the SDK out of ", program );
 
 	if ( os::system_now ( ) == os::system_kind::WINDOWS && !os::subsystem_set ( stock::path_join ( asked.out, program ), !asked.server, marked ) )
 		return ship_fail ( result, "cannot mark the program as one with a window or a console: ", marked );

@@ -105,6 +105,7 @@ SOURCES = \
 	src/animation/skins/skins.cpp \
 	src/animation/weights/weights.cpp \
 	src/code/build/analyzing/analyzing.cpp \
+	src/code/build/bringing/bringing.cpp \
 	src/code/build/checking/checking.cpp \
 	src/code/build/depends/depends.cpp \
 	src/code/build/diagnostics/diagnostics.cpp \
@@ -1599,6 +1600,7 @@ SOURCES = \
 	src/tests/borrowing_tests/borrowing_tests.cpp \
 	src/tests/breach_tests/breach_tests.cpp \
 	src/tests/breaking_tests/breaking_tests.cpp \
+	src/tests/bringing_tests/bringing_tests.cpp \
 	src/tests/budget_tests/budget_tests.cpp \
 	src/tests/budgets_tests/budgets_tests.cpp \
 	src/tests/build_tests/build_tests.cpp \
@@ -2653,6 +2655,7 @@ HEADERS = \
 	src/animation/skins/skins.h \
 	src/animation/weights/weights.h \
 	src/code/build/analyzing/analyzing.h \
+	src/code/build/bringing/bringing.h \
 	src/code/build/checking/checking.h \
 	src/code/build/depends/depends.h \
 	src/code/build/diagnostics/diagnostics.h \
@@ -4184,6 +4187,7 @@ HEADERS = \
 	src/tests/borrowing_tests/borrowing_tests.h \
 	src/tests/breach_tests/breach_tests.h \
 	src/tests/breaking_tests/breaking_tests.h \
+	src/tests/bringing_tests/bringing_tests.h \
 	src/tests/budget_tests/budget_tests.h \
 	src/tests/budgets_tests/budgets_tests.h \
 	src/tests/build_tests/build_tests.h \
@@ -5182,10 +5186,14 @@ static: $(STATIC_PROGRAM)
 
 $(PROGRAM): $(OBJECTS)
 	$(LD) $(LINK_FLAGS) $(DYNAMIC_FLAGS) -o $@ $(OBJECTS)
+	$@ --whole-copy $@.whole
+	mv $@.whole $@
 
 $(STATIC_PROGRAM): $(OBJECTS)
 	@mkdir -p $(dir $@)
 	$(LD) $(LINK_FLAGS) $(STATIC_FLAGS) -o $@ $(OBJECTS)
+	$@ --whole-copy $@.whole
+	mv $@.whole $@
 
 $(INTERMEDIATE)/%.o: %.cpp $(INTERMEDIATE)/flags.txt
 	@mkdir -p $(dir $@)

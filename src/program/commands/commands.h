@@ -20,6 +20,10 @@ namespace program {
 
 	bool stamp_icon ( const stock::text& path, stock::text& why );
 
+	bool carry_sdk ( const stock::text& path, stock::text& why );
+
+	int32_t whole_copy ( const stock::text& to );
+
 	int32_t stamp_run ( const stock::text& path );
 
 }

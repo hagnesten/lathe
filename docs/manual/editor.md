@@ -1474,7 +1474,7 @@ set
 
 Settings > Editor > Language shows the editor's menus, buttons, labels and hints in another language. The choice is kept for the next start. Names of actions, their arguments, project files and your own names stay as they are, so scripts and agents work the same in every language.
 
-A language is a phrase file, named after its code. Lathe looks in the `languages` folder of its settings first, then in `sdk/languages`, so your own file goes before the one Lathe brings:
+A language is a phrase file, named after its code. Lathe looks in the `languages` folder of its settings first, then among the ones it brings, so your own file goes first:
 
 ```
 lathe phrases 1

@@ -14,6 +14,10 @@ clang and lld must come from the same folder, so they are the same version.
 
 Lathe's own compiler and linker, `lathe cc`, build every sample without either tool: pass `--compiler lathe` to `lathe build` or `lathe ship`, or put `compiler lathe` in the project ([compiler.md](compiler.md)). clang and lld stay the default while Lathe's compiler grows its optimizer and debug information.
 
+## The SDK
+
+The SDK, the headers your code includes and the editor's languages, is inside the program, so `lathe.exe` can be copied anywhere on its own. The first time it needs them, Lathe writes them to `sdk` in its settings folder, in a folder named after their contents, and checks them against that name. A `sdk` folder beside the program or in a folder above it is used instead if its version is the program's, which is how Lathe built from source uses the headers you are editing. A shipped game does not carry the SDK.
+
 ## Where Lathe looks
 
 In this order; the first folder that holds both `clang.exe` and `lld-link.exe` is used.

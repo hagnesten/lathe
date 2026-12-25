@@ -1,4 +1,5 @@
 #include "code/build/driver/driver.h"
+#include "code/build/bringing/bringing.h"
 #include "code/build/depends/depends.h"
 #include "code/build/diagnostics/diagnostics.h"
 #include "code/build/projects/projects.h"
@@ -626,10 +627,13 @@ bool code::build_gather_folder ( const stock::text& folder, build_request& into 
 
 bool code::build_sdk_folder ( stock::text& out ) {
 
-	stock::text walk;
+	stock::text program;
+	stock::text home;
 
-	if ( os::program_path ( walk ) != os::file_error::NONE )
+	if ( os::program_path ( program ) != os::file_error::NONE )
 		return false;
+
+	stock::text walk = program;
 
 	for ( int32_t up = 0; up < 8 && !walk.empty ( ); up++ ) {
 
@@ -637,7 +641,7 @@ bool code::build_sdk_folder ( stock::text& out ) {
 
 		stock::text sdk = stock::path_join ( walk, stock::text ( "sdk/lathe" ) );
 
-		if ( os::file_exists ( stock::path_join ( sdk, stock::text ( "lathe.h" ) ) ) ) {
+		if ( bringing_fits ( sdk ) ) {
 
 			out = sdk;
 
@@ -647,7 +651,7 @@ bool code::build_sdk_folder ( stock::text& out ) {
 
 	}
 
-	return false;
+	return os::folder_settings ( "Lathe", home ) == os::file_error::NONE && bringing_open ( program, home, out );
 
 }
 

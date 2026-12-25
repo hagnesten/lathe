@@ -24,6 +24,9 @@
 #include "tests/spawn_tests/spawn_tests.h"
 #include "tests/second_program/second_program.h"
 #include "code/build/tools/tools.h"
+#include "code/build/driver/driver.h"
+#include "code/build/bringing/bringing.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "os/process/console/console.h"
@@ -100,6 +103,9 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 
 	if ( option_value ( arguments, "--stamp-icon" ) )
 		return stamp_run ( stock::text ( option_value ( arguments, "--stamp-icon" ) ) );
+
+	if ( option_value ( arguments, "--whole-copy" ) )
+		return whole_copy ( stock::text ( option_value ( arguments, "--whole-copy" ) ) );
 
 	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "ship" )
 		return shipping_run ( arguments );
@@ -209,7 +215,7 @@ int32_t program::console_copy ( const stock::text& to ) {
 
 	}
 
-	if ( !os::subsystem_set ( to, false, why ) || !stamp_icon ( to, why ) ) {
+	if ( !code::bringing_drop ( to ) || !os::subsystem_set ( to, false, why ) || !stamp_icon ( to, why ) || !carry_sdk ( to, why ) ) {
 
 		said.add ( why ).letter ( '\n' );
 		os::console_error ( said.get ( ), said.size ( ) );
@@ -241,11 +247,41 @@ bool program::stamp_icon ( const stock::text& path, stock::text& why ) {
 
 }
 
+bool program::carry_sdk ( const stock::text& path, stock::text& why ) {
+
+	stock::text sdk;
+
+	if ( code::build_sdk_folder ( sdk ) && code::bringing_add ( path, stock::path_parent ( sdk ) ) )
+		return true;
+
+	why = stock::writer ( ).add ( "cannot put the SDK into " ).add ( path ).take ( );
+
+	return false;
+
+}
+
+int32_t program::whole_copy ( const stock::text& to ) {
+
+	stock::text self;
+	stock::text why ( "cannot copy the program" );
+
+	if ( os::program_path ( self ) == os::file_error::NONE && os::file_copy ( self, to, true ) == os::file_error::NONE && carry_sdk ( to, why ) )
+		return 0;
+
+	stock::writer said;
+
+	said.add ( why ).letter ( '\n' );
+	os::console_error ( said.get ( ), said.size ( ) );
+
+	return 1;
+
+}
+
 int32_t program::stamp_run ( const stock::text& path ) {
 
-	stock::text why;
+	stock::text why ( "cannot change the program" );
 
-	if ( stamp_icon ( path, why ) )
+	if ( code::bringing_drop ( path ) && stamp_icon ( path, why ) && carry_sdk ( path, why ) )
 		return 0;
 
 	stock::writer said;
