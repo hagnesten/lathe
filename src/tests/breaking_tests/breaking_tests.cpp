@@ -8,6 +8,7 @@
 #include "play/forming/forming.h"
 #include "workshop/actions/actions.h"
 #include "world/cells/cells.h"
+#include "world/commands/commands.h"
 #include "world/events/events.h"
 #include "world/snapshots/snapshots.h"
 #include "stock/math/scalar/scalar.h"
@@ -663,6 +664,104 @@ void tests::breaking_by_shots ( check& report ) {
 
 }
 
+void tests::breaking_tell ( world::system_context& context ) {
+
+	breaking_teller& teller = *static_cast < breaking_teller* > ( context.record->given );
+
+	if ( teller.told )
+		return;
+
+	teller.told = true;
+	world::commands_emit ( *context.commands, teller.type, &teller.shot, sizeof ( teller.shot ) );
+
+}
+
+void tests::breaking_pass_on ( world::system_context& context ) {
+
+	const breaking_teller& teller = *static_cast < const breaking_teller* > ( context.record->given );
+	int32_t count = 0;
+	const lathe::hit_3d* shots = reinterpret_cast < const lathe::hit_3d* > ( world::events_read ( *context.in, teller.type, count ) );
+
+	for ( int32_t i = 0; i < count; i++ )
+		world::commands_emit ( *context.commands, context.in->types.hit_3d, &shots [ i ], sizeof ( shots [ i ] ) );
+
+}
+
+void tests::breaking_hears_shots_of_every_phase ( check& report ) {
+
+	const char* names [ BREAKING_TEST_PHASES ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap" };
+
+	for ( int32_t i = 0; i <= BREAKING_TEST_PHASES; i++ ) {
+
+		bool passed_on = i == BREAKING_TEST_PHASES;
+		world::phase when = passed_on ? world::phase::BEFORE_TICK : static_cast < world::phase > ( i );
+		bool same_tick = !passed_on && ( when == world::phase::INPUT || when == world::phase::BEFORE_TICK );
+		breaking_bench bench;
+		world::world& game = bench.bodies.game;
+		world::entity crate = bodies_solid ( game, 5.0, 3.0, 0.0, TYPES_COLLIDER_BOX, true );
+		lathe::rigid_body_3d* rigid = world::cells_edit < lathe::rigid_body_3d > ( game, crate, game.types.rigid_body_3d );
+		breaking_teller teller;
+		world::system_record tells;
+		world::system_record passes;
+		float speeds [ 3 ] = { };
+		stock::text why;
+
+		rigid->mass = 2.0f;
+		rigid->gravity_scale = 0.0f;
+		rigid->linear_damping = 0.0f;
+		teller.type = game.types.hit_3d;
+		teller.shot.who = world::cells_entity ( crate );
+		teller.shot.point = { 5.0f, 3.0f, 0.0f };
+		teller.shot.impulse = { 4.0f, 0.0f, 0.0f };
+
+		if ( passed_on ) {
+
+			world::type_record landed = *world::types_at ( game.types, game.types.hit_3d );
+
+			landed.name = stock::text ( "shot_landed" );
+			landed.waits = false;
+
+			if ( !report.expect ( world::types_add ( game.types, landed, teller.type, why ), why.get ( ) ) )
+				return;
+
+			passes.name = stock::text ( "pass_on" );
+			passes.run = breaking_pass_on;
+			passes.given = &teller;
+			world::schedule_add ( bench.bodies.plan, passes );
+
+		}
+
+		tells.name = stock::text ( "tell" );
+		tells.when = when;
+		tells.run = breaking_tell;
+		tells.given = &teller;
+		world::schedule_add ( bench.bodies.plan, tells );
+
+		if ( !report.expect ( world::schedule_build ( bench.bodies.plan ), bench.bodies.plan.problem.get ( ) ) )
+			return;
+
+		for ( float& speed : speeds ) {
+
+			world::schedule_run_phase ( bench.bodies.plan, game, world::phase::INPUT, nullptr );
+			bodies_run ( bench.bodies, 1 );
+			speed = world::cells_edit < lathe::rigid_body_3d > ( game, crate, game.types.rigid_body_3d )->velocity.x;
+			world::schedule_run_phase ( bench.bodies.plan, game, world::phase::FRAME, nullptr );
+			world::schedule_run_phase ( bench.bodies.plan, game, world::phase::DRAW, nullptr );
+			world::schedule_run_phase ( bench.bodies.plan, game, world::phase::BEFORE_SWAP, nullptr );
+			world::schedule_run_phase ( bench.bodies.plan, game, world::phase::AFTER_SWAP, nullptr );
+
+		}
+
+		const char* name = passed_on ? "tick, for a shot heard from before_tick," : names [ i ];
+
+		report.close ( speeds [ 0 ], same_tick ? 2.0 : 0.0, 0.001, stock::writer ( ).add ( "a hit told in " ).add ( name ).add ( same_tick ? " lands in the same tick" : " waits for the next tick" ).get ( ) );
+		report.close ( speeds [ 1 ], 2.0, 0.001, stock::writer ( ).add ( "and one told in " ).add ( name ).add ( " has landed by then" ).get ( ) );
+		report.close ( speeds [ 2 ], 2.0, 0.001, "and lands once" );
+
+	}
+
+}
+
 void tests::breaking_tests ( suite& into ) {
 
 	into.add ( "breaking_needs_a_hit_hard_enough", breaking_needs_a_hit_hard_enough );
@@ -675,6 +774,7 @@ void tests::breaking_tests ( suite& into ) {
 	into.add ( "breaking_wakes_what_slept_on_it", breaking_wakes_what_slept_on_it );
 	into.add ( "breaking_by_a_zone", breaking_by_a_zone );
 	into.add ( "breaking_by_shots", breaking_by_shots );
+	into.add ( "breaking_hears_shots_of_every_phase", breaking_hears_shots_of_every_phase );
 	into.add ( "breaking_clears_its_debris", breaking_clears_its_debris );
 	into.add ( "breaking_tells_the_game", breaking_tells_the_game );
 	into.add ( "breaking_draws_every_piece_once", breaking_draws_every_piece_once );

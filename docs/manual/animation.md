@@ -1405,7 +1405,7 @@ All four have `carry` 1, and the first three differ only in `muscle`: 0, 0.2 and
 
 ### Hits
 
-An `hit_3d` event (`who`, `point` and `impulse`, both in the world) hits a character. A ragdolled character's nearest body takes the impulse at the point. Any other character with a `ragdoll_3d` reacts: the bone whose capsule is nearest the point, its parent and its parent's parent each start turning by the turn the impulse would give about them, times `react`, a half and a quarter, and each turn springs back with `stiffness` and `damping` until it is gone, on top of whatever the animators do. A game system sends hits like any event:
+An `hit_3d` event (`who`, `point` and `impulse`, both in the world) hits a character. A ragdolled character's nearest body takes the impulse at the point. Any other character with a `ragdoll_3d` reacts: the bone whose capsule is nearest the point, its parent and its parent's parent each start turning by the turn the impulse would give about them, times `react`, a half and a quarter, and each turn springs back with `stiffness` and `damping` until it is gone, on top of whatever the animators do. A game system sends hits like any event, from any phase, and each lands once, in the next tick phase that runs. Here `shot_landed` is an event of the game that a `before_tick` system tells, and the hits land one tick later:
 
 ```
 [[lathe::system ( tick )]]

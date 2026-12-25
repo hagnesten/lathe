@@ -7,6 +7,7 @@
 #include "sdk/lathe/lathe.h"
 
 #define BREAKING_SCENE_HASH 0xF388213A568B15EFull
+#define BREAKING_TEST_PHASES 8
 
 namespace tests {
 
@@ -21,6 +22,14 @@ namespace tests {
 		breaking_bench ( const breaking_bench& ) = delete;
 
 		breaking_bench& operator = ( const breaking_bench& ) = delete;
+
+	};
+
+	struct breaking_teller {
+
+		int32_t type = TYPES_NONE;
+		bool told = false;
+		lathe::hit_3d shot;
 
 	};
 
@@ -61,6 +70,12 @@ namespace tests {
 	void breaking_shot ( world::world& game, world::entity who, stock::vector3 point, stock::vector3 impulse );
 
 	void breaking_by_shots ( check& report );
+
+	void breaking_tell ( world::system_context& context );
+
+	void breaking_pass_on ( world::system_context& context );
+
+	void breaking_hears_shots_of_every_phase ( check& report );
 
 	void breaking_clears_its_debris ( check& report );
 
