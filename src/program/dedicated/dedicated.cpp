@@ -1,5 +1,5 @@
 #include "program/dedicated/dedicated.h"
-#include "play/stocking/stocking.h"
+#include "workshop/playing/playing.h"
 #include "program/commands/commands.h"
 #include "program/doing/doing.h"
 #include "program/running/running.h"
@@ -80,8 +80,8 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 	doing_controls ( state, *controls );
 	game.presses = input::actions_rules ( controls->controls );
 	stock::destroy ( controls );
+	workshop::playing_stock ( state.doc, root );
 	world::binary_write ( *state.game, game.world );
-	play::stocking_files ( *state.game, root );
 	game.authored = state.game;
 	code::live_entries ( *state.live, LIVE_NONE, nullptr, game.modules );
 	game.time = state.opened.time;

@@ -376,6 +376,10 @@ void workshop::views_settings_systems ( shell& made, const project& game, stock:
 
 		key.add ( "system " ).add ( one.name );
 		note.add ( "Runs in the " ).add ( world::phase_name ( one.when ) ).add ( " phase" ).add ( every > 1 ? stock::text ( stock::writer ( ).add ( ", once in " ).number ( every ).add ( " ticks" ).get ( ) ).get ( ) : "" ).add ( one.ahead ? ", and before each picture" : "" ).add ( one.always ? ", paused or not" : "" );
+
+		if ( !one.scene_file.empty ( ) )
+			note.add ( ", while " ).add ( one.scene_file ).add ( " is open" );
+
 		shown.number ( every );
 		views_settings_row ( made, key.get ( ), one.name.get ( ), note.get ( ) );
 

@@ -497,6 +497,14 @@ void code::emit_system ( const model& of, int32_t index, stock::writer& out ) {
 	if ( one.always )
 		out.add ( "\t\tinfo.always = true;\n" );
 
+	if ( !one.scene.empty ( ) ) {
+
+		out.add ( "\t\tinfo.scene = " );
+		stock::json_escape ( out, one.scene.get ( ), one.scene.size ( ) );
+		out.add ( ";\n" );
+
+	}
+
 	if ( one.parallel )
 		out.add ( "\t\tinfo.parallel = true;\n" );
 

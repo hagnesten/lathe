@@ -32,6 +32,7 @@ namespace ship {
 
 		stock::text name;
 		stock::text scene;
+		stock::text scene_path;
 		stock::text module;
 		stock::text actions;
 		stock::text style;

@@ -30,6 +30,12 @@ namespace world {
 
 	};
 
+	struct own_scene_made {
+
+		uint32_t scene = 0;
+
+	};
+
 	struct own_open_scene {
 
 		uint64_t name = 0;

@@ -176,6 +176,7 @@ namespace code {
 		model_phase when = model_phase::TICK;
 		stock::list < stock::text > before;
 		stock::list < stock::text > after;
+		stock::text scene;
 		bool parallel = false;
 		bool ahead = false;
 		bool always = false;

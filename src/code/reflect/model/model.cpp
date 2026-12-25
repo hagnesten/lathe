@@ -40,7 +40,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 	const char* struct_words [ 10 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row", "was", "version", "typed" };
 	const char* field_words [ 10 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was", "object", "translated", "typed" };
 	const char* function_words [ 5 ] = { "system", "importer", "check", "upgrade", "action" };
-	const char* system_words [ 13 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap", "before", "after", "parallel", "ahead", "always" };
+	const char* system_words [ 14 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap", "before", "after", "parallel", "ahead", "always", "scene" };
 	stock::list < stock::text > enums;
 	stock::list < model_kind > enum_kinds;
 	stock::list < stock::text > enum_choices;
@@ -691,10 +691,19 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					made.always = true;
 
+				} else if ( argument.name == "scene" ) {
+
+					if ( argument.values.count ( ) != 1 || !argument.values [ 0 ].ends ( ".scene" ) )
+						fail ( one.file, system->line, system->column, made.name.get ( ), " needs the path of one scene, as in scene ( \"scenes/shop.scene\" )", nullptr );
+					else if ( !made.scene.empty ( ) )
+						fail ( one.file, system->line, system->column, made.name.get ( ), " names two scenes; a system belongs to one scene or to all of them", nullptr );
+					else
+						made.scene = argument.values [ 0 ];
+
 				} else {
 
 					stock::writer message;
-					stock::text suggestion = model_suggest ( argument.name.get ( ), system_words, 13 );
+					stock::text suggestion = model_suggest ( argument.name.get ( ), system_words, 14 );
 
 					message.add ( argument.name ).add ( " is not a system option" );
 
@@ -713,6 +722,8 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 				fail ( one.file, one.line, one.column, made.name.get ( ), " needs its phase, as in lathe::system ( tick )", nullptr );
 			else if ( swaps && ( made.ahead || made.always ) )
 				fail ( one.file, one.line, one.column, made.name.get ( ), " runs once around a swap of code; ahead and always are for systems of a tick phase", nullptr );
+			else if ( swaps && !made.scene.empty ( ) )
+				fail ( one.file, one.line, one.column, made.name.get ( ), " runs once around a swap of code, for the whole game; it cannot belong to one scene", nullptr );
 			else if ( made.ahead && !model_tick_phase ( made.when ) )
 				fail ( one.file, one.line, one.column, made.name.get ( ), " runs every frame already; only a system of a tick phase can also run ahead", nullptr );
 			else if ( made.always && !model_tick_phase ( made.when ) )

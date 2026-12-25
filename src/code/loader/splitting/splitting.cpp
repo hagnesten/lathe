@@ -2,6 +2,7 @@
 #include "code/loader/host/host.h"
 #include "jobs/loops/loops.h"
 #include "tools/profiler/marks/marks.h"
+#include "world/beside/beside.h"
 
 void code::splitting_ready ( world::system_context& context ) {
 
@@ -16,8 +17,31 @@ void code::splitting_ready ( world::system_context& context ) {
 	for ( world::query& query : owner->queries )
 		world::query_update ( in, query );
 
-	while ( world::query_next ( in, owner->queries [ 0 ], walk, block ) )
-		split.blocks.push ( block );
+	uint64_t scene = context.record->scene;
+	uint32_t number = scene != 0 ? world::beside_home ( in, scene ) : 0;
+
+	while ( world::query_next ( in, owner->queries [ 0 ], walk, block ) ) {
+
+		if ( scene == 0 ) {
+
+			split.blocks.push ( block );
+
+			continue;
+
+		}
+
+		world::query_chunk part = block;
+		int32_t from = 0;
+
+		while ( world::beside_run ( in, owner->queries [ 0 ], number, from, part ) ) {
+
+			split.blocks.push ( part );
+			from = part.first + part.count;
+			part = block;
+
+		}
+
+	}
 
 	if ( split.lists.count ( ) < split.blocks.count ( ) )
 		split.lists.resize ( split.blocks.count ( ) );

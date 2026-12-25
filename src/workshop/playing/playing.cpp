@@ -20,6 +20,7 @@
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "world/assets/assets.h"
+#include "world/passage/passage.h"
 #include "world/snapshots/snapshots.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -521,9 +522,12 @@ void workshop::playing_stock ( document& doc, const stock::text& root ) {
 	stock::text name;
 
 	play::stocking_files ( *doc.in, root );
+	world::passage_first ( *doc.in, stock::text ( ) );
 
 	if ( !open || !making_relative ( root, open->name, name ) || !play::stocking_takes ( name ) )
 		return;
+
+	world::passage_first ( *doc.in, name );
 
 	stock::lines_writer now;
 

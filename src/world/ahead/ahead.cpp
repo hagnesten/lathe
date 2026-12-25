@@ -91,7 +91,7 @@ void world::ahead_run ( ahead_state& of, schedule& plan, world& in ) {
 
 			const system_record& one = plan.systems [ s ];
 
-			if ( !one.ahead || !schedule_runs_now ( one, now, held ) )
+			if ( !one.ahead || !schedule_runs_here ( in, one, now, held ) )
 				continue;
 
 			plan.contexts [ s ].in = &in;

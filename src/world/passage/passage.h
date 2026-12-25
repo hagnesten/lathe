@@ -18,6 +18,8 @@ namespace world {
 
 	uint32_t passage_changes ( const world& in, uint64_t& hash );
 
+	void passage_first ( world& in, const stock::text& name );
+
 	bool passage_stays ( const world& in, entity one, bool mirrored );
 
 	void passage_leave ( world& in, bool mirrored );

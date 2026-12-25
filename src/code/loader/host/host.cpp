@@ -430,6 +430,13 @@ int32_t code::module_system_add ( lathe::registry* into, const lathe::system_inf
 	record.always = info->always;
 	record.keeps = info->keeps;
 
+	if ( info->scene && info->scene [ 0 ] ) {
+
+		record.scene_file = stock::text ( info->scene );
+		record.scene = stock::hash_of ( record.scene_file );
+
+	}
+
 	for ( int32_t type : record.writes ) {
 
 		const world::type_record* written = world::types_at ( host->in->types, type );
@@ -600,16 +607,34 @@ bool code::module_chunk_next ( lathe::context* at, int32_t query, int32_t* walk,
 
 	} else {
 
-		place.table_at = walk [ 0 ];
-		place.chunk_at = walk [ 1 ];
+		world::world& in = *bridge->system->in;
+		uint64_t scene = bridge->system->record->scene;
+		uint32_t number = scene != 0 ? world::beside_home ( in, scene ) : 0;
+		bool whole = false;
 
-		bool found = world::query_next ( *bridge->system->in, asked, place, chunk );
+		while ( !whole ) {
 
-		walk [ 0 ] = place.table_at;
-		walk [ 1 ] = place.chunk_at;
+			if ( walk [ 2 ] > 0 )
+				world::query_fill ( in, asked, asked.tables [ walk [ 0 ] ], walk [ 1 ] - 1, chunk );
+			else {
 
-		if ( !found )
-			return false;
+				place.table_at = walk [ 0 ];
+				place.chunk_at = walk [ 1 ];
+
+				bool found = world::query_next ( in, asked, place, chunk );
+
+				walk [ 0 ] = place.table_at;
+				walk [ 1 ] = place.chunk_at;
+
+				if ( !found )
+					return false;
+
+			}
+
+			whole = scene == 0 || world::beside_run ( in, asked, number, walk [ 2 ], chunk );
+			walk [ 2 ] = scene != 0 && whole ? chunk.first + chunk.count : 0;
+
+		}
 
 	}
 
@@ -634,14 +659,19 @@ int32_t code::module_chunk_find ( lathe::context* at, int32_t query, lathe::enti
 		const world::query_chunk& own = bridge->owner->split.blocks [ bridge->block ];
 		const world::entity_slot* slot = world::entities_slot ( in.entities, module_entity ( which ) );
 
-		if ( !slot || slot->table != own.table_index || slot->chunk != own.chunk )
+		if ( !slot || slot->table != own.table_index || slot->chunk != own.chunk || slot->row < own.first || slot->row >= own.first + own.count )
 			return -1;
 
 		module_chunk_give ( own, *out );
 
-		return slot->row;
+		return slot->row - own.first;
 
 	}
+
+	uint64_t scene = bridge->system->record->scene;
+
+	if ( scene != 0 && world::beside_of ( in, module_entity ( which ) ) != world::beside_home ( in, scene ) )
+		return -1;
 
 	int32_t row = world::query_find ( in, bridge->owner->queries [ query ], module_entity ( which ), chunk );
 

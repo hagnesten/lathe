@@ -33,6 +33,80 @@ world::beside_state world::beside_look ( const world& in, uint64_t name ) {
 
 }
 
+bool world::beside_live ( const world& in, uint64_t name ) {
+
+	own_open_scene first;
+
+	cells_resource ( in, in.types.open_scene, first );
+
+	return name == 0 || first.name == name || beside_look ( in, name ) == beside_state::OPEN;
+
+}
+
+uint32_t world::beside_home ( const world& in, uint64_t name ) {
+
+	own_open_scene first;
+
+	cells_resource ( in, in.types.open_scene, first );
+
+	return first.name == name ? 1u : beside_number ( name );
+
+}
+
+uint32_t world::beside_of ( const world& in, entity one ) {
+
+	own_scene_made made;
+
+	return cells_read ( in, one, in.types.scene_made, made ) ? made.scene : scene_of ( in, one );
+
+}
+
+void world::beside_belong ( world& in, entity made, uint64_t name ) {
+
+	stock::list < entity > open;
+	uint32_t number = beside_home ( in, name );
+
+	if ( name == 0 || !made.valid ( ) || !beside_live ( in, name ) )
+		return;
+
+	open.push ( made );
+
+	for ( int32_t at = 0; at < open.count ( ); at++ ) {
+
+		const entity* below = nullptr;
+		int32_t count = hierarchy_children ( in, open [ at ], below );
+
+		for ( int32_t i = 0; i < count; i++ )
+			open.push ( below [ i ] );
+
+	}
+
+	for ( entity one : open )
+		cells_put ( in, one, in.types.scene_made, own_scene_made { number } );
+
+}
+
+bool world::beside_run ( const world& in, const query& of, uint32_t number, int32_t from, query_chunk& block ) {
+
+	int32_t first = from;
+
+	while ( first < block.count && beside_of ( in, block.ids [ first ] ) != number )
+		first++;
+
+	int32_t end = first;
+
+	while ( end < block.count && beside_of ( in, block.ids [ end ] ) == number )
+		end++;
+
+	if ( first == end )
+		return false;
+
+	query_cut ( in, of, block, first, end - first );
+
+	return true;
+
+}
+
 world::pattern_library* world::beside_library ( world& in, uint64_t name ) {
 
 	for ( const scene_ready& one : in.scenes_ready )
@@ -227,12 +301,12 @@ bool world::beside_shut ( world& in, uint64_t name, bool mirrored ) {
 		if ( !one.valid ( ) )
 			continue;
 
-		uint32_t home = scene_of ( in, one );
+		uint32_t home = beside_of ( in, one );
 		entity parent = hierarchy_parent ( in, one );
 
 		if ( home == number && !passage_stays ( in, one, mirrored ) )
 			leaving.push ( one );
-		else if ( parent.valid ( ) && scene_of ( in, parent ) == number && ( home != SCENE_NONE || passage_stays ( in, one, mirrored ) ) && !passage_stays ( in, parent, mirrored ) )
+		else if ( parent.valid ( ) && beside_of ( in, parent ) == number && ( home != SCENE_NONE || passage_stays ( in, one, mirrored ) ) && !passage_stays ( in, parent, mirrored ) )
 			staying.push ( one );
 
 	}

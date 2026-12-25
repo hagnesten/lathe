@@ -230,6 +230,7 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 		context.position = static_cast < uint32_t > ( k );
 		context.on = on && on->running ( ) ? on : nullptr;
 		commands_at ( *context.commands, context.position, 0, 0 );
+		context.commands->scene = of.systems [ order [ k ] ].scene;
 
 	}
 
@@ -237,12 +238,17 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 
 	stamps_fit ( in.stamps, in.types.types.count ( ) );
 
-	for ( int32_t s : order )
-		if ( of.systems [ s ].off || schedule_runs_now ( of.systems [ s ], now, of.held ) )
-			events_turn ( in, of.systems [ s ].reads, !of.systems [ s ].off );
+	for ( int32_t s : order ) {
+
+		bool away = of.systems [ s ].off || !beside_live ( in, of.systems [ s ].scene );
+
+		if ( away || schedule_runs_now ( of.systems [ s ], now, of.held ) )
+			events_turn ( in, of.systems [ s ].reads, !away );
+
+	}
 
 	for ( int32_t s : order )
-		if ( !schedule_alone ( of.systems [ s ] ) && schedule_runs_now ( of.systems [ s ], now, of.held ) )
+		if ( !schedule_alone ( of.systems [ s ] ) && schedule_runs_here ( in, of.systems [ s ], now, of.held ) )
 			schedule_resources ( in, of.systems [ s ] );
 
 	if ( on && on->running ( ) && order.count ( ) > 1 ) {
@@ -255,7 +261,7 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 
 			const system_record& one = of.systems [ s ];
 
-			if ( !schedule_runs_now ( one, now, of.held ) )
+			if ( !schedule_runs_here ( in, one, now, of.held ) )
 				continue;
 
 			schedule_touches ( in, one, reads, writes );
@@ -269,7 +275,7 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 	} else {
 
 		for ( int32_t s : order )
-			if ( schedule_runs_now ( of.systems [ s ], now, of.held ) )
+			if ( schedule_runs_here ( in, of.systems [ s ], now, of.held ) )
 				schedule_system_job ( &of.contexts [ s ] );
 
 	}
@@ -413,6 +419,12 @@ bool world::schedule_runs_now ( const system_record& one, int64_t tick, bool hel
 	int64_t step = one.every;
 
 	return ( ( tick - one.offset ) % step + step ) % step == 0;
+
+}
+
+bool world::schedule_runs_here ( const world& in, const system_record& one, int64_t tick, bool held ) {
+
+	return schedule_runs_now ( one, tick, held ) && beside_live ( in, one.scene );
 
 }
 

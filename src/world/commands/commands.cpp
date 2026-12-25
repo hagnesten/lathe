@@ -266,6 +266,7 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 			case command_kind::CREATE:
 
 				created [ at.list ] [ static_cast < int32_t > ( target.index ) ] = world_create_with ( in, list.types.data ( ) + one.types_from, one.types_count );
+				beside_belong ( in, created [ at.list ] [ static_cast < int32_t > ( target.index ) ], list.scene );
 
 				break;
 
@@ -275,6 +276,7 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 
 				stock::bytes_copy ( &pattern, bytes, sizeof ( pattern ) );
 				created [ at.list ] [ static_cast < int32_t > ( target.index ) ] = patterns_spawn ( in, pattern );
+				beside_belong ( in, created [ at.list ] [ static_cast < int32_t > ( target.index ) ], list.scene );
 
 				break;
 

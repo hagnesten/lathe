@@ -124,6 +124,13 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < own_scene_made > [ ] = {
+
+		ROWS_FIELD ( own_scene_made, scene )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < own_pattern_member > [ ] = {
 
 		ROWS_FIELD ( own_pattern_member, pattern ),

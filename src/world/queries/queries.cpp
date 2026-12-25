@@ -119,6 +119,20 @@ void world::query_fill ( world& in, const query& of, int32_t index, int32_t chun
 
 }
 
+void world::query_cut ( const world& in, const query& of, query_chunk& block, int32_t first, int32_t count ) {
+
+	const table& rows = in.tables [ block.table_index ];
+
+	for ( int32_t t = 0; t < of.terms.count ( ); t++ )
+		if ( block.arrays [ t ] )
+			block.arrays [ t ] += static_cast < int64_t > ( first ) * rows.columns [ table_column_of ( rows, of.terms [ t ].type ) ].size;
+
+	block.ids += first;
+	block.first += first;
+	block.count = count;
+
+}
+
 bool world::query_next ( world& in, query& of, query_walk& walk, query_chunk& out ) {
 
 	if ( walk.table_at == 0 && walk.chunk_at == 0 )

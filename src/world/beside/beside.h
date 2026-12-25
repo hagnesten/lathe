@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "world/layouts/own/own.h"
 #include "world/patterns/patterns.h"
+#include "world/queries/queries.h"
 #include "world/world/world.h"
 
 #define BESIDE_OPEN -1
@@ -22,6 +23,16 @@ namespace world {
 	uint32_t beside_number ( uint64_t name );
 
 	beside_state beside_look ( const world& in, uint64_t name );
+
+	bool beside_live ( const world& in, uint64_t name );
+
+	uint32_t beside_home ( const world& in, uint64_t name );
+
+	uint32_t beside_of ( const world& in, entity one );
+
+	void beside_belong ( world& in, entity made, uint64_t name );
+
+	bool beside_run ( const world& in, const query& of, uint32_t number, int32_t from, query_chunk& block );
 
 	pattern_library* beside_library ( world& in, uint64_t name );
 

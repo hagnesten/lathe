@@ -9,6 +9,7 @@
 #include "world/binary/binary.h"
 #include "world/assets/assets.h"
 #include "world/patterns/patterns.h"
+#include "world/passage/passage.h"
 #include "play/stocking/stocking.h"
 #include "world/lines/lines.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -114,6 +115,8 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 		return false;
 
 	}
+
+	world::passage_first ( *state.authored, state.game.scene_path.empty ( ) ? state.game.scene : state.game.scene_path );
 
 	if ( !state.game.actions.empty ( ) ) {
 

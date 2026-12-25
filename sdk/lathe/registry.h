@@ -127,6 +127,7 @@ namespace lathe {
 		bool ordered = false;
 		bool always = false;
 		bool keeps = false;
+		const char* scene = nullptr;
 
 	};
 

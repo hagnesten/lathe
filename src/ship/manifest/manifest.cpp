@@ -16,6 +16,15 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 	stock::lines_word ( out, "scene" );
 	stock::lines_text ( out, game.scene.get ( ), game.scene.size ( ) );
 	stock::lines_end ( out );
+
+	if ( !game.scene_path.empty ( ) && !( game.scene_path == game.scene ) ) {
+
+		stock::lines_word ( out, "scene_path" );
+		stock::lines_text ( out, game.scene_path.get ( ), game.scene_path.size ( ) );
+		stock::lines_end ( out );
+
+	}
+
 	stock::lines_word ( out, "module" );
 	stock::lines_text ( out, game.module.get ( ), game.module.size ( ) );
 	stock::lines_end ( out );
@@ -166,6 +175,10 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 		} else if ( stock::lines_word_is ( document, line, 0, "scene" ) ) {
 
 			fine = manifest_text ( document, line, out.scene ) && manifest_file_name ( out.scene );
+
+		} else if ( stock::lines_word_is ( document, line, 0, "scene_path" ) ) {
+
+			fine = manifest_text ( document, line, out.scene_path ) && !out.scene_path.empty ( );
 
 		} else if ( stock::lines_word_is ( document, line, 0, "module" ) ) {
 

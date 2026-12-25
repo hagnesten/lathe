@@ -48,6 +48,8 @@ namespace world {
 		int32_t declared = 0;
 		int32_t every = 1;
 		int32_t offset = 0;
+		stock::text scene_file;
+		uint64_t scene = 0;
 		bool off = false;
 		bool ahead = false;
 		bool ordered = false;
@@ -115,6 +117,8 @@ namespace world {
 	bool schedule_paused ( const world& in );
 
 	bool schedule_runs_now ( const system_record& one, int64_t tick, bool held );
+
+	bool schedule_runs_here ( const world& in, const system_record& one, int64_t tick, bool held );
 
 	bool schedule_tick ( schedule& of, world& in, jobs::pool* on );
 

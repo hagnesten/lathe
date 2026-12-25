@@ -42,6 +42,7 @@ namespace world {
 
 		int32_t table_index = -1;
 		int32_t chunk = -1;
+		int32_t first = 0;
 		int32_t count = 0;
 		entity* ids = nullptr;
 		uint8_t* arrays [ QUERY_TERMS_MOST ] = { };
@@ -66,6 +67,8 @@ namespace world {
 	bool query_fresh ( const world& in, const query& of, const table& rows, const table_chunk& place );
 
 	void query_fill ( world& in, const query& of, int32_t index, int32_t chunk, query_chunk& out );
+
+	void query_cut ( const world& in, const query& of, query_chunk& block, int32_t first, int32_t count );
 
 	bool query_next ( world& in, query& of, query_walk& walk, query_chunk& out );
 

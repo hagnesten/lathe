@@ -149,7 +149,7 @@ namespace lathe {
 
 			context* at = nullptr;
 			int32_t index = 0;
-			int32_t walk [ 2 ] = { };
+			int32_t walk [ 3 ] = { };
 			chunk_view view;
 			int32_t place = 0;
 			bool done = true;

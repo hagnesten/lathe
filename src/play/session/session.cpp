@@ -965,6 +965,8 @@ void play::play_systems_known ( const world::world& in, const world::schedule* a
 			named.always = one.always;
 			named.ordered = one.ordered;
 			named.keeps = one.keeps;
+			named.scene_file = one.scene_file;
+			named.scene = one.scene;
 			named.declared = one.declared;
 			named.reads = one.reads;
 			named.writes = one.writes;

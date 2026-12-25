@@ -108,6 +108,10 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	program_name.add ( asked.name ).add ( os::program_suffix ( ) );
 	game.name = asked.name;
 	game.scene = stock::path_name ( asked.scene );
+
+	if ( asked.content.empty ( ) || !stock::path_within ( asked.scene, asked.content, game.scene_path ) )
+		game.scene_path = game.scene;
+
 	game.actions = asked.actions.empty ( ) ? stock::text ( ) : stock::path_name ( asked.actions );
 	game.mixer = asked.mixer.empty ( ) || asked.server ? stock::text ( ) : stock::path_name ( asked.mixer );
 	game.width = asked.width;

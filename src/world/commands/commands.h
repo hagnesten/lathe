@@ -55,6 +55,7 @@ namespace world {
 		uint32_t chunk = 0;
 		uint32_t row = 0;
 		uint32_t fresh = 0;
+		uint64_t scene = 0;
 
 	};
 

@@ -47,6 +47,16 @@ uint32_t world::passage_changes ( const world& in, uint64_t& hash ) {
 
 }
 
+void world::passage_first ( world& in, const stock::text& name ) {
+
+	own_open_scene now;
+
+	cells_resource ( in, in.types.open_scene, now );
+	now.name = name.empty ( ) ? 0 : stock::hash_of ( name );
+	cells_resource_put ( in, in.types.open_scene, now );
+
+}
+
 bool world::passage_stays ( const world& in, entity one, bool mirrored ) {
 
 	for ( entity at = one; at.valid ( ); at = hierarchy_parent ( in, at ) )

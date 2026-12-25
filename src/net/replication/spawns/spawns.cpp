@@ -7,7 +7,7 @@
 
 bool net::spawn_skipped ( const world::type_registry& types, int32_t type ) {
 
-	const int32_t kept [ 8 ] = { types.parent, types.children, types.scene_entry, types.pattern_member, types.world_transform, types.resting, types.switched_off, types.net_part };
+	const int32_t kept [ 9 ] = { types.parent, types.children, types.scene_entry, types.scene_made, types.pattern_member, types.world_transform, types.resting, types.switched_off, types.net_part };
 
 	for ( int32_t one : kept )
 		if ( one == type )
