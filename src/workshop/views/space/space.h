@@ -52,13 +52,15 @@ namespace workshop {
 
 	void views_space_ray ( const scene_orbit& orbit, float x, float y, float width, float height, float px, float py, double* from, float* toward );
 
-	uint64_t views_space_pick ( const shell& made, const world::world& in, const double* from, const float* toward, float& distance );
+	uint64_t views_space_pick ( shell& made,const world::world& in, const double* from, const float* toward, float& distance );
 
 	bool views_space_hit_box ( const world::placed_transform& placed, float size, const double* from, const float* toward, float& distance );
 
 	bool views_space_counts ( const world::world& in, world::entity one, bool& solid );
 
-	world::placed_transform views_space_body ( const world::world& in, world::entity one );
+	world::placed_transform views_space_body ( shell& made, const world::world& in, world::entity one );
+
+	bool views_space_hit_faces ( shell& made, const world::world& in, world::entity one, const double* from, const float* toward, float& distance );
 
 	double views_space_grid_along ( const view_grid& grid, const double* point, stock::vector3 axis );
 

@@ -4797,7 +4797,7 @@
       <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hollowing_tests\hollowing_tests.cpp">
-      <lathe_part>src/tests/gripping_tests/gripping_tests.cpp</lathe_part>
+      <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>
     </ClCompile>
     <ClCompile Include="src\tests\hulls_tests\hulls_tests.cpp">
       <lathe_part>src/tests/gridding_tests/gridding_tests.cpp</lathe_part>

@@ -97,14 +97,46 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 }
 
-world::placed_transform workshop::views_space_body ( const world::world& in, world::entity one ) {
+world::placed_transform workshop::views_space_body ( shell& made, const world::world& in, world::entity one ) {
 
-	world::placed_transform made = play::drawing_place ( in, one );
+	world::placed_transform placed = play::drawing_place ( in, one );
 
-	if ( !views_hollowing_box ( in, one, made ) )
-		figures_box ( in, one, made );
+	if ( views_hollowing_box ( in, one, placed ) || figures_box ( in, one, placed ) || !world::world_has ( in, one, in.types.model_3d ) )
+		return placed;
 
-	return made;
+	const latch_mesh* mesh = latching_mesh ( made.latches, in, one );
+
+	if ( !mesh )
+		return placed;
+
+	double middle [ 3 ] = { };
+
+	latching_place ( placed, ( mesh->low + mesh->high ) * 0.5f, middle );
+	placed.position = { middle [ 0 ], middle [ 1 ], middle [ 2 ] };
+	placed.scale = placed.scale * ( mesh->high - mesh->low );
+
+	return placed;
+
+}
+
+bool workshop::views_space_hit_faces ( shell& made, const world::world& in, world::entity one, const double* from, const float* toward, float& distance ) {
+
+	const latch_mesh* mesh = latching_mesh ( made.latches, in, one );
+	world::placed_transform placed = play::drawing_place ( in, one );
+
+	if ( !mesh || placed.scale.x == 0.0f || placed.scale.y == 0.0f || placed.scale.z == 0.0f )
+		return false;
+
+	stock::quaternion back = stock::conjugate ( placed.rotation );
+	stock::vector3 start = stock::rotate ( back, { static_cast < float > ( from [ 0 ] - placed.position.x ), static_cast < float > ( from [ 1 ] - placed.position.y ), static_cast < float > ( from [ 2 ] - placed.position.z ) } );
+	stock::vector3 way = stock::rotate ( back, { toward [ 0 ], toward [ 1 ], toward [ 2 ] } );
+	stock::vector3 normal;
+
+	start = { start.x / placed.scale.x, start.y / placed.scale.y, start.z / placed.scale.z };
+	way = { way.x / placed.scale.x, way.y / placed.scale.y, way.z / placed.scale.z };
+	distance = LATCHING_FAR;
+
+	return latching_strike ( *mesh, start, way, distance, normal );
 
 }
 
@@ -250,7 +282,7 @@ bool workshop::views_space_hit_box ( const world::placed_transform& placed, floa
 
 }
 
-uint64_t workshop::views_space_pick ( const shell& made, const world::world& in, const double* from, const float* toward, float& distance ) {
+uint64_t workshop::views_space_pick ( shell& made, const world::world& in, const double* from, const float* toward, float& distance ) {
 
 	uint64_t best = 0;
 
@@ -268,7 +300,19 @@ uint64_t workshop::views_space_pick ( const shell& made, const world::world& in,
 		if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene || !views_space_counts ( in, one, solid ) || !hiding_pickable ( made.hiding, in, one ) )
 			continue;
 
-		if ( views_space_hit_box ( views_space_body ( in, one ), solid ? 0.0f : SPACE_GIZMO * 2.0f, from, toward, hit ) && views_hollowing_met ( in, one, from, toward, hit ) && hit < distance ) {
+		if ( !views_space_hit_box ( views_space_body ( made, in, one ), solid ? 0.0f : SPACE_GIZMO * 2.0f, from, toward, hit ) || !views_hollowing_met ( in, one, from, toward, hit ) )
+			continue;
+
+		const int32_t moving [ 4 ] = { in.types.animation_3d, in.types.skeleton_3d, in.types.animator_3d, in.types.morph_3d };
+		bool still = world::world_has ( in, one, in.types.model_3d );
+
+		for ( int32_t type : moving )
+			still = still && !( type >= 0 && world::world_has ( in, one, type ) );
+
+		if ( still && latching_mesh ( made.latches, in, one ) && !views_space_hit_faces ( made, in, one, from, toward, hit ) )
+			continue;
+
+		if ( hit < distance ) {
 
 			distance = hit;
 			best = world::scene_key ( in, one );
@@ -694,7 +738,7 @@ void workshop::views_space_frame ( shell& made ) {
 		if ( shaped && shape == lathe::MESH_3D_PLANE )
 			continue;
 
-		world::placed_transform placed = views_space_body ( *in, one );
+		world::placed_transform placed = views_space_body ( made, *in, one );
 		double reach = 0.5 * stock::max ( stock::max ( stock::abs ( placed.scale.x ), stock::abs ( placed.scale.y ) ), stock::abs ( placed.scale.z ) );
 		double at [ 3 ] = { placed.position.x, placed.position.y, placed.position.z };
 
@@ -840,7 +884,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 			world::placed_transform placed = play::drawing_place ( *in, chosen );
 
 			if ( solid || !outlined )
-				views_space_box ( views_space_body ( *in, chosen ), solid ? 0.0f : SPACE_GIZMO * 2.0f, eye, accent, view.lines );
+				views_space_box ( views_space_body ( made, *in, chosen ), solid ? 0.0f : SPACE_GIZMO * 2.0f, eye, accent, view.lines );
 
 			views_hollowing_draw ( made, *in, eye, accent, view.over_lines );
 
@@ -1128,7 +1172,7 @@ void workshop::views_space_focus ( shell& made, const world::world& in ) {
 
 	}
 
-	world::placed_transform placed = views_space_body ( in, chosen );
+	world::placed_transform placed = views_space_body ( made, in, chosen );
 	float reach = stock::max ( stock::max ( stock::abs ( placed.scale.x ), stock::abs ( placed.scale.y ) ), stock::abs ( placed.scale.z ) );
 	physics::bounds box;
 

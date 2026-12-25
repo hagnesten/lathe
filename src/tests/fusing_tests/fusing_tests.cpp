@@ -6,6 +6,8 @@
 #include "stock/math/vectors/vectors.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
+#include "workshop/latching/latching.h"
+#include "workshop/views/space/space.h"
 #include "world/world/world.h"
 
 bool tests::fusing_start ( check& report, fusing_bench& bench ) {
@@ -204,11 +206,51 @@ void tests::fusing_refuses_what_it_cannot_keep ( check& report ) {
 
 }
 
+void tests::fusing_models_are_picked_by_their_faces ( check& report ) {
+
+	fusing_bench bench;
+	const float ahead [ 3 ] = { 0.0f, 0.0f, -1.0f };
+	const double gap [ 3 ] = { 2.0, 0.0, 5.0 };
+	const double cube [ 3 ] = { 4.0, 0.2, 5.0 };
+	float distance = 0.0f;
+
+	if ( !fusing_start ( report, bench ) )
+		return;
+
+	bench.at.selection.push ( fusing_mesh ( bench, "0 0 0", "1 1 1 1" ) );
+	bench.at.selection.push ( fusing_mesh ( bench, "4 0 0", "1 1 1 1" ) );
+
+	workshop::action_result done = workshop::actions_command ( bench.registry, bench.at, "selection_merge name=Posts" );
+
+	if ( report.expect ( done.fine && bench.at.selection.count ( ) == 1, done.message.get ( ) ) ) {
+
+		workshop::shell& made = bench.made;
+		uint64_t id = bench.at.selection [ 0 ];
+
+		made.doc = &bench.doc;
+		made.selected = id;
+		workshop::latching_root ( made.latches, bench.root );
+
+		world::placed_transform body = workshop::views_space_body ( made, bench.game, workshop::journal_entity ( bench.doc, id ) );
+
+		report.expect ( fusing_near ( body.scale.x, 5.0f ) && fusing_near ( body.scale.y, 1.0f ) && fusing_near ( static_cast < float > ( body.position.x ), 2.0f ), "its box holds the whole model" );
+		report.expect ( workshop::views_space_pick ( made, bench.game, cube, ahead, distance ) == id && fusing_near ( distance, 4.5f ), "a ray at one of its cubes picks it, at the face" );
+		report.expect ( workshop::views_space_pick ( made, bench.game, gap, ahead, distance ) == 0, "a ray between them goes through" );
+		workshop::views_space_focus ( made, bench.game );
+		report.expect ( stock::abs ( made.scene.orbit.pivot [ 0 ] - 2.0 ) < 0.01 && made.scene.orbit.distance > 5.0f, "and Frame shows all of it" );
+
+	}
+
+	os::folder_remove_tree ( bench.root );
+
+}
+
 void tests::fusing_tests ( suite& into ) {
 
 	into.add ( "fusing_puts_meshes_in_one_model", fusing_puts_meshes_in_one_model );
 	into.add ( "fusing_keeps_materials_apart_and_bodies", fusing_keeps_materials_apart_and_bodies );
 	into.add ( "fusing_joins_models_and_mirrored_pieces", fusing_joins_models_and_mirrored_pieces );
 	into.add ( "fusing_refuses_what_it_cannot_keep", fusing_refuses_what_it_cannot_keep );
+	into.add ( "fusing_models_are_picked_by_their_faces", fusing_models_are_picked_by_their_faces );
 
 }

@@ -34,6 +34,8 @@ namespace tests {
 
 	void fusing_refuses_what_it_cannot_keep ( check& report );
 
+	void fusing_models_are_picked_by_their_faces ( check& report );
+
 	void fusing_tests ( suite& into );
 
 }
