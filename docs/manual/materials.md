@@ -286,6 +286,8 @@ float3 respond ( surface made, surface_place at, light_ray ray ) {
 
 A `live_picture` on any entity keeps a picture that a compute shader of the game makes anew from what it was a step before: ripples on a pond, spreading fire, snow filling with tracks, a pattern that grows. Any picture field or code picture of a material shows it as `live:` and its name, such as `picture "live:pond"`. A light [shines through it](play.md#light-through-pictures-and-profiles) the same way.
 
+![A pond whose ripples are a live picture: rings widen from where drops fell, cross each other and break up the sun's reflection](../media/live.png)
+
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `name` | empty | what materials and lights call it |
