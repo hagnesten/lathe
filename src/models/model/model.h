@@ -200,6 +200,7 @@ namespace models {
 		stock::list < model_sway > sways;
 		stock::list < model_camera > cameras;
 		stock::list < model_lamp > lamps;
+		stock::list < int32_t > pieces;
 		float low [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float high [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		stock::text remark;

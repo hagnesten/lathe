@@ -139,6 +139,9 @@ bool models::coarsening_same ( const model& made, int32_t a, int32_t b, bool who
 	if ( !whole )
 		return true;
 
+	if ( !made.pieces.empty ( ) && made.pieces [ a ] != made.pieces [ b ] )
+		return false;
+
 	if ( !made.binds.empty ( ) && !stock::bytes_equal ( &made.binds [ a ], &made.binds [ b ], sizeof ( model_bind ) ) )
 		return false;
 
