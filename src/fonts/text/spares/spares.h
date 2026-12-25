@@ -19,6 +19,7 @@ namespace fonts {
 		stock::text path;
 		os::file_map file;
 		face font;
+		uint32_t id = 0;
 		bool tried = false;
 		bool ready = false;
 
@@ -46,6 +47,8 @@ namespace fonts {
 
 	const face& spares_face ( const face& font, int32_t spare );
 
-	uint32_t spares_face_id ( uint32_t face_id, int32_t spare );
+	uint32_t spares_face_id ( const face& font, uint32_t face_id, int32_t spare );
+
+	void spares_lend ( spare_fonts& into, const face& font, uint32_t id );
 
 }

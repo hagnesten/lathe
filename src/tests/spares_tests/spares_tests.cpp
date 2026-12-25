@@ -2,6 +2,7 @@
 #include "fonts/system/system.h"
 #include "fonts/text/layout/layout.h"
 #include "fonts/writing/builder/builder.h"
+#include "gui/game/stage/stage.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -26,21 +27,15 @@ void tests::spares_draw_what_a_font_lacks ( check& report ) {
 	stock::list < uint8_t > own_bytes;
 	stock::list < uint8_t > other_bytes;
 	fonts::face own;
+	fonts::face other;
 	fonts::spare_fonts spares;
 	fonts::text_layout made;
 	fonts::text_style style;
 
-	spares.listed = true;
-	spares.fonts.push ( fonts::spare_font ( ) );
-
-	fonts::spare_font& other = spares.fonts.back ( );
-
-	other.tried = true;
-	other.ready = true;
-
-	if ( !report.expect ( spares_font ( 'A', 500, 1000, own_bytes, own ) && spares_font ( 0x0416, 1200, 2000, other_bytes, other.font ), "two fonts are built" ) )
+	if ( !report.expect ( spares_font ( 'A', 500, 1000, own_bytes, own ) && spares_font ( 0x0416, 1200, 2000, other_bytes, other ), "two fonts are built" ) )
 		return;
 
+	fonts::spares_lend ( spares, other, 40 );
 	style.size = 10.0f;
 	fonts::layout_text ( own, "A\xD0\x96" "A", 4, style, made );
 	report.expect ( made.glyphs.count ( ) == 3 && made.glyphs [ 1 ].glyph == 0 && made.glyphs [ 1 ].spare == 0, "without spares a missing letter is the font's empty box" );
@@ -53,7 +48,7 @@ void tests::spares_draw_what_a_font_lacks ( check& report ) {
 	report.expect ( made.glyphs [ 0 ].spare == 0 && made.glyphs [ 1 ].spare == 1 && made.glyphs [ 2 ].spare == 0, "only the missing letter comes from the spare font" );
 	report.expect ( made.glyphs [ 1 ].glyph != 0 && stock::abs ( made.glyphs [ 1 ].advance - 6.0f ) < 1e-4f, "at the size of the text, whatever units its font counts in" );
 	report.expect ( stock::abs ( made.width - 16.0f ) < 1e-4f, "and the line is as wide as its letters" );
-	report.expect ( fonts::spares_face_id ( 3, 0 ) == 3 && fonts::spares_face_id ( 3, 1 ) == SPARES_FACE_FIRST, "each font keeps its own drawn glyphs" );
+	report.expect ( fonts::spares_face_id ( own, 3, 0 ) == 3 && fonts::spares_face_id ( own, 3, 1 ) == 40, "each font keeps its own drawn glyphs" );
 	report.same ( fonts::spares_find ( own, 0x4E00 ), 0, "a letter no font has stays an empty box" );
 
 }
@@ -90,6 +85,48 @@ void tests::spares_keep_marks_with_their_letters ( check& report ) {
 
 	if ( report.same ( made.glyphs.count ( ), 2, "the letter and its mark are placed" ) )
 		report.expect ( made.glyphs [ 0 ].spare == 1 && made.glyphs [ 1 ].spare == 1, "both from the font that has the letter" );
+
+}
+
+void tests::spares_come_from_a_style_sheet ( check& report ) {
+
+	stock::list < uint8_t > plain_bytes;
+	fonts::face plain;
+	gui::stage on;
+	gui::sheet made;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		gui::sheet_font named;
+
+		named.name = stock::text ( i == 0 ? "title" : "other" );
+		made.fonts.push ( named );
+		on.fonts [ i ].open = spares_font ( i == 0 ? 'B' : 0x0416, 500, 1000, on.fonts [ i ].bytes, on.fonts [ i ].face );
+		on.fonts [ i ].id = 20 + static_cast < uint32_t > ( i );
+
+	}
+
+	if ( !report.expect ( on.fonts [ 0 ].open && on.fonts [ 1 ].open && spares_font ( 'A', 500, 1000, plain_bytes, plain ), "three fonts are built" ) )
+		return;
+
+	gui::stage_use_sheet ( on, made );
+	gui::stage_begin ( on, &plain, 7, 640.0f, 360.0f );
+
+	const fonts::face* shown = on.ui.font;
+
+	if ( !report.expect ( shown != nullptr, "the interface has a font" ) )
+		return;
+
+	report.same ( fonts::spares_face_id ( *shown, 7, fonts::spares_find ( *shown, 0x0416 ) ), 21, "a letter the game's font lacks comes from the sheet's font that has it" );
+	report.same ( fonts::spares_face_id ( on.fonts [ 0 ].face, 20, fonts::spares_find ( on.fonts [ 0 ].face, 0x0416 ) ), 21, "and so does one a class's font lacks" );
+	gui::stage_end ( on );
+
+	gui::sheet empty;
+
+	gui::stage_use_sheet ( on, empty );
+	gui::stage_begin ( on, &plain, 7, 640.0f, 360.0f );
+	report.same ( fonts::spares_find ( *on.ui.font, 0x0416 ), 0, "a sheet without fonts lends none" );
+	gui::stage_end ( on );
 
 }
 
@@ -169,6 +206,7 @@ void tests::spares_tests ( suite& into ) {
 
 	into.add ( "spares_draw_what_a_font_lacks", spares_draw_what_a_font_lacks );
 	into.add ( "spares_keep_marks_with_their_letters", spares_keep_marks_with_their_letters );
+	into.add ( "spares_come_from_a_style_sheet", spares_come_from_a_style_sheet );
 	into.add ( "spares_come_in_order", spares_come_in_order );
 	into.add ( "spares_skip_what_cannot_be_read", spares_skip_what_cannot_be_read );
 	into.add ( "spares_find_installed_fonts", spares_find_installed_fonts );

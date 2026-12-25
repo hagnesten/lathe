@@ -12,6 +12,8 @@ namespace tests {
 
 	void spares_keep_marks_with_their_letters ( check& report );
 
+	void spares_come_from_a_style_sheet ( check& report );
+
 	void spares_come_in_order ( check& report );
 
 	void spares_skip_what_cannot_be_read ( check& report );

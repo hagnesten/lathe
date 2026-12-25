@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "graphics/canvas/canvas.h"
 #include "fonts/file/face/face.h"
+#include "fonts/text/spares/spares.h"
 #include "gui/nodes/nodes.h"
 #include "gui/style/style.h"
 #include "gui/skins/skins.h"
@@ -75,6 +76,8 @@ namespace gui {
 		float device_insets [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		sheet styled;
 		stage_font fonts [ SHEET_FONTS_MOST ];
+		fonts::spare_fonts spares;
+		fonts::face plain;
 		uint32_t fonts_made = 0;
 		uint32_t face_first = STAGE_FACE_FIRST;
 		stock::text sheet_root;
@@ -136,6 +139,10 @@ namespace gui {
 	float stage_length ( const stage& on, float value );
 
 	void stage_use_sheet ( stage& on, sheet& from );
+
+	void stage_spares ( stage& on );
+
+	const fonts::face* stage_plain ( stage& on, const fonts::face* font );
 
 	void stage_begin ( stage& on, const fonts::face* font, uint32_t face, float width, float height );
 

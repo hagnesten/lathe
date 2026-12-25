@@ -69,7 +69,7 @@ bool graphics::glyphs_add ( glyph_drawer& drawer, const fonts::face& font, uint3
 		int32_t pen_y = static_cast < int32_t > ( stock::round ( y + placed.y ) );
 		fonts::atlas_entry entry;
 
-		if ( !fonts::atlas_glyph ( drawer.atlas, fonts::spares_face_id ( face_id, placed.spare ), fonts::spares_face ( font, placed.spare ), placed.glyph, size, shift, entry ) ) {
+		if ( !fonts::atlas_glyph ( drawer.atlas, fonts::spares_face_id ( font, face_id, placed.spare ), fonts::spares_face ( font, placed.spare ), placed.glyph, size, shift, entry ) ) {
 
 			drawer.missing++;
 			fine = false;

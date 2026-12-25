@@ -17,6 +17,7 @@ void fonts::spares_add ( spare_fonts& into, const stock::text& path ) {
 
 	into.fonts.push ( spare_font ( ) );
 	into.fonts.back ( ).path = path;
+	into.fonts.back ( ).id = SPARES_FACE_FIRST + static_cast < uint32_t > ( into.fonts.count ( ) - 1 );
 
 }
 
@@ -121,8 +122,26 @@ const fonts::face& fonts::spares_face ( const face& font, int32_t spare ) {
 
 }
 
-uint32_t fonts::spares_face_id ( uint32_t face_id, int32_t spare ) {
+uint32_t fonts::spares_face_id ( const face& font, uint32_t face_id, int32_t spare ) {
 
-	return spare > 0 ? SPARES_FACE_FIRST + static_cast < uint32_t > ( spare - 1 ) : face_id;
+	if ( spare <= 0 || !font.spares || spare > font.spares->fonts.count ( ) )
+		return face_id;
+
+	return font.spares->fonts [ spare - 1 ].id;
+
+}
+
+void fonts::spares_lend ( spare_fonts& into, const face& font, uint32_t id ) {
+
+	into.listed = true;
+	into.fonts.push ( spare_font ( ) );
+
+	spare_font& made = into.fonts.back ( );
+
+	made.font = font;
+	made.font.spares = nullptr;
+	made.id = id;
+	made.tried = true;
+	made.ready = true;
 
 }

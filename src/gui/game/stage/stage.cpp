@@ -78,6 +78,33 @@ void gui::stage_use_sheet ( stage& on, sheet& from ) {
 	on.look = on.styled.look;
 	on.fit = on.styled.fit;
 	on.sheet_loads++;
+	stage_spares ( on );
+
+}
+
+void gui::stage_spares ( stage& on ) {
+
+	on.spares = fonts::spare_fonts ( );
+	on.spares.listed = true;
+
+	for ( int32_t i = 0; i < on.styled.fonts.count ( ) && i < SHEET_FONTS_MOST; i++ )
+		if ( on.fonts [ i ].open )
+			fonts::spares_lend ( on.spares, on.fonts [ i ].face, on.fonts [ i ].id );
+
+}
+
+const fonts::face* gui::stage_plain ( stage& on, const fonts::face* font ) {
+
+	if ( !font || on.spares.fonts.empty ( ) )
+		return font;
+
+	for ( stage_font& one : on.fonts )
+		one.face.spares = &on.spares;
+
+	on.plain = *font;
+	on.plain.spares = &on.spares;
+
+	return &on.plain;
 
 }
 
@@ -100,7 +127,7 @@ void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float
 	stage_safe ( fit, width, height, on.safe_box );
 	on.ui.keys = on.keys;
 	on.keys = keyboard_state ( );
-	nodes_begin ( on.ui, on.scaled, font, width, height, on.pointer );
+	nodes_begin ( on.ui, on.scaled, stage_plain ( on, font ), width, height, on.pointer );
 	on.ui.face = face;
 	on.ui.skins = &on.styled.skins;
 	on.ui.skin_scale = on.scale;
