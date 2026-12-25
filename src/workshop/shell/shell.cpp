@@ -1319,7 +1319,7 @@ gui::glyph workshop::shell_action_glyph ( const action_definition& one, const st
 
 	}
 
-	if ( !choice.empty ( ) )
+	if ( !choice.empty ( ) && one.name != "joint_add" )
 		for ( const action_mark& mark : choices )
 			if ( choice == mark.name )
 				return mark.shape;

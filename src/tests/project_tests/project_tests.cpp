@@ -563,6 +563,10 @@ void tests::project_driving_starter_drives_and_steers ( check& report ) {
 		ship::player_ticks ( played, 60, nullptr );
 		report.close ( project_starter_place ( played, 3, 1 ), 0.6, 0.05, "the car stands on its springs" );
 		report.close ( project_starter_place ( played, 3, 2 ), 30.0, 0.05, "and does not roll away" );
+
+		for ( uint64_t tire = 9; tire <= 15; tire += 2 )
+			report.expect ( world::world_has ( *played.play.in, world::scenes_find ( *played.play.in, tire ), played.play.in->types.position ), "every tire has a place, so it is drawn" );
+
 		play::play_hold_action ( played.play, "move", 90, 0.0f, -1.0f, why );
 		ship::player_ticks ( played, 90, nullptr );
 

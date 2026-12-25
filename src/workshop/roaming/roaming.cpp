@@ -3,7 +3,7 @@
 constinit const workshop::starter_kit workshop::roaming_kit = {
 	.key = "top_down",
 	.title = "2D top-down",
-	.about = "A player that moves in every direction, seen from above",
+	.about = "A player seen from above, moving every way",
 	.mark = gui::glyph::MOVE,
 	.members = 1ull << 1 | 1ull << 3,
 	.player = 3,
