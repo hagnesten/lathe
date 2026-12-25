@@ -516,6 +516,7 @@ A double click on a `.tone` in Content, or `tone_show`, opens it in the Tone vie
 | `tone_input_set path=... node=... input=... [value=...] [source=...] [times=...] [plus=...]` | Sets an input to a number, or connects it |
 | `tone_knob_set path=... knob=... [name=...] [usual=...] [least=...] [most=...]`, `tone_wave_set path=... wave=... [name=...] [parts="1 0.5"]` | Adds or changes a knob or a wave |
 | `tone_remove path=... name=...` | Removes a node, knob or wave |
+| `sound_say words="..." [speed=] [pitch=] [out=]` | Reads [text aloud](#spoken-text) in the editor, or writes it to a new WAV file with `out` |
 | `sound_try path=... [loop=true]`, `sound_try_stop` | Plays any sound file, set, tone or song in the editor. A double click on a set or song in Content does too |
 
 ## The Wave view

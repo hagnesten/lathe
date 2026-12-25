@@ -25,6 +25,8 @@ namespace tests {
 
 	void toning_tries_a_sound_in_the_editor ( check& report );
 
+	void toning_reads_text_aloud_in_the_editor ( check& report );
+
 	void toning_tests ( suite& into );
 
 }

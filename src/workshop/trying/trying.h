@@ -22,6 +22,10 @@ namespace workshop {
 
 	bool trying_play ( action_context& at, const action_values& given, action_result& out );
 
+	bool trying_say ( action_context& at, const action_values& given, action_result& out );
+
+	bool trying_say_file ( const project& game, const lathe::sound_request& wish, const stock::text& named, action_result& out );
+
 	bool trying_stop ( action_context& at, const action_values& given, action_result& out );
 
 	bool trying_open ( trying_state& state, const stock::text& root, bool aloud );

@@ -2,6 +2,7 @@
 #include "tests/build_tests/build_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/views/tone/tone.h"
+#include "sound/formats/wav/wav.h"
 #include "os/files/files/files.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
@@ -292,6 +293,37 @@ void tests::toning_tries_a_sound_in_the_editor ( check& report ) {
 
 }
 
+void tests::toning_reads_text_aloud_in_the_editor ( check& report ) {
+
+	mixing_bench made;
+
+	if ( !mixing_bench_open ( report, made, "lathe mixer 1\n" ) )
+		return;
+
+	workshop::trying_state& state = made.made.trying;
+	stock::text file = stock::path_join ( made.root, "said/hello.wav" );
+	stock::list < uint8_t > bytes;
+	sound::clip heard;
+	sound::wav_facts facts;
+	float frames [ 960 ];
+
+	workshop::shell_act ( made.made, "sound_say words=\"Hello there.\"" );
+	state.hearing.mixer.mix ( frames, 480 );
+	report.expect ( state.hearing.mixer.counts ( ).playing == 1 && !state.hearing.aloud, "the words play in the editor, and in a test nobody hears them" );
+	workshop::shell_act ( made.made, "sound_try_stop" );
+	workshop::shell_act ( made.made, "sound_say words=\"Hello there.\" speed=1.5 out=said/hello" );
+
+	bool fine = os::file_load ( file, bytes ) == os::file_error::NONE && sound::wav_read ( bytes.data ( ), bytes.count ( ), heard, facts ) == sound::wav_status::OK;
+
+	report.expect ( fine && heard.sample_rate == 24000, "they are written to a WAV file" );
+	workshop::shell_act ( made.made, "sound_say words=Again out=said/hello.wav" );
+	report.expect ( made.made.status_wrong, "a file that is there is left alone" );
+	workshop::shell_act ( made.made, "sound_say words=\"...\"" );
+	report.expect ( made.made.status_wrong, made.made.status.get ( ) );
+	mixing_bench_close ( made );
+
+}
+
 void tests::toning_tests ( suite& into ) {
 
 	into.add ( "toning_actions_edit_and_undo", toning_actions_edit_and_undo );
@@ -299,5 +331,6 @@ void tests::toning_tests ( suite& into ) {
 	into.add ( "toning_view_wires_nodes_and_undoes", toning_view_wires_nodes_and_undoes );
 	into.add ( "toning_view_measures_up", toning_view_measures_up );
 	into.add ( "toning_tries_a_sound_in_the_editor", toning_tries_a_sound_in_the_editor );
+	into.add ( "toning_reads_text_aloud_in_the_editor", toning_reads_text_aloud_in_the_editor );
 
 }
