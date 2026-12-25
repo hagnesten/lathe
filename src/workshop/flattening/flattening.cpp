@@ -44,7 +44,7 @@ void workshop::flattening_register ( action_registry& registry ) {
 			.name = "handover_leave",
 			.title = "Leave the plane",
 			.description = "While playing, sends a 2D body out of its plane: on the next tick it becomes a 3D body with the same speed across the plane, this speed out of it and the same spin, and comes back to 2D when it crosses the plane again.",
-			.menu = "Play/Leave the plane",
+			.menu = "Play/Inspect/Leave the plane",
 			.keywords = "handover throw knock out 2d 3d plane leave flatten",
 			.needs = ACTION_NEEDS_PLAYING,
 			.journaled = false,

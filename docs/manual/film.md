@@ -79,7 +79,7 @@ The project file and the shipped `.game` file keep each as a line, `intro "art/l
 
 ## Making one
 
-`.film` is Lathe's own format. Each frame is packed by itself, so going to any place takes one frame's work, and it keeps what is clear in the picture. **Game > Convert to a film** or `film_convert path=shots/wave_0001.png` makes one in the background; the status bar says how far it is, and `film_stop` stops it. What stood under the name before stays until the new one is whole.
+`.film` is Lathe's own format. Each frame is packed by itself, so going to any place takes one frame's work, and it keeps what is clear in the picture. **Game > Content > Convert to a film** or `film_convert path=shots/wave_0001.png` makes one in the background; the status bar says how far it is, and `film_stop` stops it. What stood under the name before stays until the new one is whole.
 
 ![Three birds from one film with a clear background over a meadow, and the numbered pictures it was made from](../media/film-clear.png)
 

@@ -26,7 +26,6 @@ void workshop::chopping_register ( action_registry& registry ) {
 			.name = "cuts_show",
 			.title = "Show Cuts",
 			.description = "Opens the Cuts view, where a breakable thing is cut into the pieces it will break into.",
-			.menu = "Window/Cuts",
 			.keywords = "fracture break destruction pieces shards bricks slabs knife cut",
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,

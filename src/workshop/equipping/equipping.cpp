@@ -230,7 +230,7 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.name = "hit_send",
 			.title = "Send a hit",
 			.description = "While playing, hits an entity at a point as a shot would, on the next tick: a body is pushed and turned, a breakable thing breaks when the hit is harder than its strength, and a character reacts.",
-			.menu = "Play/Send a hit",
+			.menu = "Play/Network/Send a hit",
 			.keywords = "hit shot bullet strike punch impulse push break glass ragdoll physics",
 			.needs = ACTION_NEEDS_PLAYING,
 			.journaled = false,

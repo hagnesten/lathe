@@ -10,7 +10,7 @@ void workshop::keeping_register ( action_registry& registry ) {
 		.name = "play_keep",
 		.title = "Keep after play",
 		.description = "Marks a component of an entity to keep: when play stops, the scene takes that component as it is in the play world, all kept components as one undoable step. Run again, or with keep=false, to stop keeping it.",
-		.menu = "Play/Keep after play",
+		.menu = "Play/Inspect/Keep after play",
 		.keywords = "keep changes play mode values copy component runtime save",
 		.needs = ACTION_NEEDS_PLAYING,
 		.journaled = false,

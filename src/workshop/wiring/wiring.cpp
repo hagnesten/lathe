@@ -36,7 +36,7 @@ void workshop::wiring_register ( action_registry& registry ) {
 			.name = "rig_create_3d",
 			.title = "Create 3D rig",
 			.description = "Writes an empty rig file and gives a character a rig_3d that uses it. Giving it to the character is one step; the file stays.",
-			.menu = "Component/3D rig",
+			.menu = "Component/Character/3D rig",
 			.keywords = "rig graph controls nodes joints procedural",
 			.needs = editing,
 			.run = wiring_create,

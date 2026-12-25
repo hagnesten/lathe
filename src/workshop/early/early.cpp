@@ -8,7 +8,7 @@ void workshop::early_register ( action_registry& registry ) {
 			.name = "network_events",
 			.title = "List guessed events",
 			.description = "Lists the newest events a player's game showed before the server had run the tick, such as hit markers: which were confirmed, which were withdrawn, and which the server sent that had not been guessed.",
-			.menu = "Play/List guessed events",
+			.menu = "Play/Network/List guessed events",
 			.keywords = "network hit marker guessed confirmed withdrawn missed early server client",
 			.needs = ACTION_NEEDS_PLAY_WORLD,
 			.journaled = false,

@@ -22,6 +22,7 @@ namespace workshop {
 		dock_view view = dock_view::HIERARCHY;
 		const char* key = "";
 		const char* title = "";
+		const char* menu = "";
 		gui::glyph shape = gui::glyph::BLANK;
 		view_home home = view_home::MIDDLE;
 		void ( *draw ) ( shell& made ) = nullptr;

@@ -26,7 +26,7 @@ void workshop::roving_register ( action_registry& registry ) {
 			.name = "rove_create",
 			.title = "Create rove file",
 			.description = "Writes a rove file that lists the clips of a character's model that move its hips, and gives the character a rove_3d that uses it. Clips that end as they begin loop. Giving it to the character is one step; the file stays.",
-			.menu = "Component/Rove",
+			.menu = "Component/Character/Rove",
 			.keywords = "rove motion search walk run locomotion clips",
 			.needs = editing,
 			.run = roving_create,

@@ -122,7 +122,7 @@ The list in the Game view's bar shows the game with each filter, and as each pla
 
 ### Flashes and stripes
 
-Play > Check for flashes plays the game on for ten seconds and looks at every frame for what can harm players with photosensitive epilepsy. `play_flashes ticks=1200` does the same from the console and for agents, for as many ticks as you ask. It lists each finding with its time:
+Play > Preview > Check for flashes plays the game on for ten seconds and looks at every frame for what can harm players with photosensitive epilepsy. `play_flashes ticks=1200` does the same from the console and for agents, for as many ticks as you ask. It lists each finding with its time:
 
 | Finds | When |
 | --- | --- |
@@ -405,7 +405,7 @@ The rules are tested against the standard's own cases, which are not in the repo
 
 ![The Interface view: a game's options menu laid out for its 1280 by 720 window, its Resume button picked, with the list of widgets and the button's box, class, colors and state beside it](../media/interface-view.png)
 
-The Interface view (Window > Interface) lays the game's interface out for a screen size and scales the picture to fit the view. It draws the running game while one plays, and otherwise the open scene.
+The Interface view (Window > Art > Interface) lays the game's interface out for a screen size and scales the picture to fit the view. It draws the running game while one plays, and otherwise the open scene.
 
 | Control | Does |
 | --- | --- |

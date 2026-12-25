@@ -309,7 +309,7 @@ Soft bodies meet each other and [cloth](#cloth). Rays and sweeps do not meet the
 
 ![The Soft Steps view under the scene: a banner with four steps, the part of the picked one framed in the scene, and the map of its points](../media/soft-steps.png)
 
-A cape is held at the shoulders, a banner has a heavy hem and a seam that tears, a cushion is firmer at its base. **Window > Soft Steps** (`soft_steps_show`) opens a view with a list of steps for the selected cloth or soft body. Each does one thing to one part of it, one after another.
+A cape is held at the shoulders, a banner has a heavy hem and a seam that tears, a cushion is firmer at its base. **Window > Debug > Soft Steps** (`soft_steps_show`) opens a view with a list of steps for the selected cloth or soft body. Each does one thing to one part of it, one after another.
 
 | Step | Cloth | Soft body | What it does |
 | --- | --- | --- | --- |

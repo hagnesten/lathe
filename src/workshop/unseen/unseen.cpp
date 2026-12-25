@@ -9,7 +9,7 @@ void workshop::unseen_register ( action_registry& registry ) {
 			.name = "network_hidden",
 			.title = "List who is hidden",
 			.description = "Lists, for each player of the networked game being played, who the server leaves out of what it sends that player and the wall in between.",
-			.menu = "Play/List who is hidden",
+			.menu = "Play/Network/List who is hidden",
 			.keywords = "network sight wall cheat hidden visibility relevance",
 			.needs = ACTION_NEEDS_PLAY_WORLD,
 			.journaled = false,

@@ -25,7 +25,7 @@ void workshop::outfitting_register ( action_registry& registry ) {
 			.name = "outfit_new",
 			.title = "Outfit",
 			.description = "Makes an .outfit file beside a character's model, with the model as the body all else is worn over, and gives it to the character. It is one step.",
-			.menu = "Component/Outfit",
+			.menu = "Component/Character/Outfit",
 			.keywords = "customize character creator clothes wardrobe dress body new outfit",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = outfitting_new,

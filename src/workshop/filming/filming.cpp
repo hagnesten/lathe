@@ -48,7 +48,7 @@ void workshop::filming_register ( action_registry& registry ) {
 			.title = "Convert to a film",
 			.shape = gui::glyph::RECORD,
 			.description = "Makes a .film file, which plays from any place without waiting, from a WebM, MKV, MP4, MOV, IVF or Y4M file, a GIF, a row of numbered pictures or another film. It runs in the background and film_stop stops it.",
-			.menu = "Game/Convert to a film",
+			.menu = "Game/Content/Convert to a film",
 			.keywords = "video movie encode compress import webm mkv mp4 mov ivf y4m vp9 gif sequence",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,

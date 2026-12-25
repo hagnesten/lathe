@@ -450,7 +450,7 @@ group 0 game
 
 ![The Shortcuts view: every action under its menu, with what it does and its keys in a field](../media/shortcuts.png)
 
-Each action is registered with its own shortcut, and any can be changed. Window > Shortcuts, or `view_show view=shortcuts`, opens the Shortcuts view (`src/workshop/views/shortcuts`): every action under the menu it is in, with its title, what it does and its keys, or "none". The bar of each menu says how many of its actions have keys, and a click on it folds them away; a search opens every menu that has a match. The Search field keeps the actions whose title, name or keys hold what is typed, whatever its case.
+Each action is registered with its own shortcut, and any can be changed. Window > Project > Shortcuts, or `view_show view=shortcuts`, opens the Shortcuts view (`src/workshop/views/shortcuts`): every action under the menu it is in, with its title, what it does and its keys, or "none". The bar of each menu says how many of its actions have keys, and a click on it folds them away; a search opens every menu that has a match. The Search field keeps the actions whose title, name or keys hold what is typed, whatever its case.
 
 | Do | Does |
 | --- | --- |
@@ -1202,7 +1202,7 @@ The bar over the Game view shows the game's size, and its settings for while it 
 | Setting | Does |
 | --- | --- |
 | Aspect | The shape the game is drawn in: Project window (the project's width and height, the default), Free (the whole view), or 16:9, 16:10, 4:3, 21:9, 9:16 phone and 1:1, centered with dark bars around, so a game can be checked on screens it may run on. Not kept between runs |
-| Color vision | Shows the game as a player with weak red, green or blue sees it, or with the filter that helps such a player ([interface.md](interface.md#color-vision)). In a view under 860 pixels wide it is only in Play > Color vision. Not kept between runs |
+| Color vision | Shows the game as a player with weak red, green or blue sees it, or with the filter that helps such a player ([interface.md](interface.md#color-vision)). In a view under 860 pixels wide it is only in Play > Preview > Color vision. Not kept between runs |
 | Stats | Shows the profiler's frames a second, frame and tick times, draw calls, triangles, entities, memory and costliest systems in the game's top right corner, starting the profiler when it is not recording ([profiler.md](profiler.md#statistics-overlays)); the Scene view's Stats button does the same over the scene |
 | Frame rate | Unlimited, 30, 60, 120, 144 or 240 frames a second. A cap spares the processor and the graphics card; the editor waits for each frame's turn on a high resolution timer, so the frames come evenly. The game's own ticks stay at the project's tick rate either way |
 
@@ -1234,9 +1234,9 @@ With Touch on, the left mouse button is a finger on the screen: it presses on-sc
 | `game_frame_rate fps=unlimited\|30\|60\|120\|144\|240` | Caps the frames a second |
 | `game_color_vision kind=full\|red\|green\|blue [show=filter\|seen] [strength=1]` | Shows the game with a color vision filter, or as seen without one |
 | `game_captions shown=off\|speech\|all [text=guard.halt] [speaker=names.guard]` | Picks which [captions](sound.md#captions) the game shows, and shows one text now |
-| `play_flashes [ticks=600] [every=1] [draw=card\|processor]` | Plays the game on and lists [flashes and stripes](interface.md#flashes-and-stripes) that can harm players. Play > Check for flashes |
-| `game_aspect aspect=project\|free\|16:9\|16:10\|4:3\|21:9\|9:16\|1:1` | Shapes the Game view. Play > Aspect |
-| `game_device [device=none\|phone\|phone_wide\|small_phone\|tablet\|handheld\|laptop\|television] [touch=on\|off] [quality=low\|medium\|high\|scene]` | Previews a device; choosing one sets touch and quality to what it has. Play > Preview device |
+| `play_flashes [ticks=600] [every=1] [draw=card\|processor]` | Plays the game on and lists [flashes and stripes](interface.md#flashes-and-stripes) that can harm players. Play > Preview > Check for flashes |
+| `game_aspect aspect=project\|free\|16:9\|16:10\|4:3\|21:9\|9:16\|1:1` | Shapes the Game view. Play > Preview > Aspect |
+| `game_device [device=none\|phone\|phone_wide\|small_phone\|tablet\|handheld\|laptop\|television] [touch=on\|off] [quality=low\|medium\|high\|scene]` | Previews a device; choosing one sets touch and quality to what it has. Play > Preview > Preview device |
 
 A change is saved to the scene file after each frame that made one. With no scene the editor starts an untitled scene in memory; `--shot` fills it with a few entities and draws one frame without a window, for pictures and the spacing audit.
 
@@ -1263,7 +1263,7 @@ A change that cannot be made (an unknown entity, type or field, a value of the w
 
 ### The History view
 
-The History view (`src/workshop/views/history`, Window > History) lists what has been done to the scene: the scene as it was opened, then every step with its number, title and who did it (an editor user, an MCP client or a command). The current step is marked, steps that were undone are dimmed with a redo mark until something new replaces them, and the step the scene on disk matches carries the save mark. A click on any row undoes or redoes as many steps as it takes to get there, through `edit_history`, so it is one action in the log. It refuses while the game plays.
+The History view (`src/workshop/views/history`, Window > Project > History) lists what has been done to the scene: the scene as it was opened, then every step with its number, title and who did it (an editor user, an MCP client or a command). The current step is marked, steps that were undone are dimmed with a redo mark until something new replaces them, and the step the scene on disk matches carries the save mark. A click on any row undoes or redoes as many steps as it takes to get there, through `edit_history`, so it is one action in the log. It refuses while the game plays.
 
 | Action | Does |
 | --- | --- |
@@ -1274,7 +1274,7 @@ The History view (`src/workshop/views/history`, Window > History) lists what has
 
 ![The States view under the scene: two saved states of a tea stall, the first being compared, and the key light's intensity shown as 34 in the state and 60 now](../media/states.png)
 
-The history ends when the editor closes; a saved state lasts. A state is the open scene kept as it is under a name (`src/workshop/shelving`), to compare with or go back to later. The States view (`view_show view=states`, Window > States) has a field for a new state's name and Save state, then the scene's states, newest first, each with Compare, Restore and Delete.
+The history ends when the editor closes; a saved state lasts. A state is the open scene kept as it is under a name (`src/workshop/shelving`), to compare with or go back to later. The States view (`view_show view=states`, Window > Project > States) has a field for a new state's name and Save state, then the scene's states, newest first, each with Compare, Restore and Delete.
 
 Compare lists what differs between the state and the scene now (`src/workshop/comparing`): a bar for each entity that was added, removed or changed, and under a changed one a row for each field that differs, with its value in the state, then its value in the scene. The comparison stands beside the list of states, or in its place when the view is narrow. A top entity moved in the Hierarchy is listed as Place, with what it came after then and now; the ones that only made room are not. The list follows every change, undo and redo until Stop comparing. Restore puts the scene back as the state was in one step that undoes: entities made again with their own ids, changed and destroyed, children before their parents. With `components`, only those components are put back, on the entities in both.
 
@@ -1306,7 +1306,7 @@ A state's name is 1 to 64 letters, digits, spaces, dashes and underscores (prese
 
 ![The Tutorial view under the scene on step 2 of Your first scene, the Hierarchy tab marked in the accent tone, with Skip step and Stop](../media/tutorial.png)
 
-A tutorial walks through the editor a step at a time (`src/workshop/tutoring`). Each step names a view and an action: the view's tab is marked in the accent tone and brought forward, and the step goes on as soon as that action runs, from a button, a menu, a shortcut, a command or an MCP client alike. The Tutorial view (`view_show view=tutorial`, Window > Start tutorial) shows the step, which view it is in and what it waits for, with Skip step and Stop, and lists the tutorials to start when none runs. One is built in, Your first scene (`first_scene`): make an entity, name it, give it a component, change a value and play.
+A tutorial walks through the editor a step at a time (`src/workshop/tutoring`). Each step names a view and an action: the view's tab is marked in the accent tone and brought forward, and the step goes on as soon as that action runs, from a button, a menu, a shortcut, a command or an MCP client alike. The Tutorial view (`view_show view=tutorial`, Window > Help > Start tutorial) shows the step, which view it is in and what it waits for, with Skip step and Stop, and lists the tutorials to start when none runs. One is built in, Your first scene (`first_scene`): make an entity, name it, give it a component, change a value and play.
 
 A project adds its own as `.tutorial` text files in its `tutorials` folder:
 
@@ -1323,7 +1323,7 @@ Press Play to see it lit.
 
 | Action | Does |
 | --- | --- |
-| `tutorial_start [name=first_scene]` | Starts a tutorial, the built-in one when no name is given. Window > Start tutorial |
+| `tutorial_start [name=first_scene]` | Starts a tutorial, the built-in one when no name is given. Window > Help > Start tutorial |
 | `tutorial_skip` | Goes on to the next step without waiting |
 | `tutorial_stop` | Ends the tutorial |
 | `tutorial_list` | Lists the tutorials, one per line as name and title |

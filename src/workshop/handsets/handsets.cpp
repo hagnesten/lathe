@@ -23,7 +23,7 @@ void workshop::handsets_register ( action_registry& registry ) {
 			.title = "Preview device",
 			.shape = gui::glyph::GAME,
 			.description = "Shows the Game view as a device would: its screen in pixels, the edges its corners and camera take from the safe area, the mouse as a finger, and its quality tier. Choosing a device sets touch and quality to what it has; either can be given to change it.",
-			.menu = "Play/Preview device",
+			.menu = "Play/Preview/Preview device",
 			.keywords = "device simulator phone tablet handheld television screen safe area notch touch finger quality mobile preview",
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,

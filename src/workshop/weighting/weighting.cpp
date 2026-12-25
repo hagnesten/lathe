@@ -16,7 +16,7 @@ void workshop::weighting_register ( action_registry& registry ) {
 			.name = "weights_brush",
 			.title = "Weight brush",
 			.description = "Takes up the weight brush for the selected skin in the 2D scene view, or puts it down: dragging over the skin leans its points on the picked bone, takes them off it or smooths them.",
-			.menu = "Edit/Weight brush",
+			.menu = "Edit/Brushes/Weight brush",
 			.keywords = "skin weights paint brush bones influence",
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,

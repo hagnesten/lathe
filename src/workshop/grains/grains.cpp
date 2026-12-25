@@ -60,7 +60,7 @@ void workshop::grains_register ( action_registry& registry ) {
 			.name = "grains_brush",
 			.title = "Grain brush",
 			.description = "Paints the picked kind into the selected grains_2d where the pointer drags in the 2D scene view.",
-			.menu = "Edit/Grain brush",
+			.menu = "Edit/Brushes/Grain brush",
 			.shortcut = "Shift+B",
 			.keywords = "grain sand water paint brush pencil draw",
 			.needs = ACTION_NEEDS_WINDOW,

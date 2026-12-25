@@ -40,7 +40,7 @@ void workshop::stances_register ( action_registry& registry ) {
 			.name = "stances_create",
 			.title = "Create stances",
 			.description = "Writes an empty stances file and gives a character a stances_3d that uses it. Giving it to the character is one step; the file stays.",
-			.menu = "Component/Stances",
+			.menu = "Component/Character/Stances",
 			.keywords = "stance named pose face expression hand morph",
 			.needs = editing,
 			.run = stances_create,

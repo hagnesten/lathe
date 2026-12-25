@@ -21,7 +21,6 @@ void workshop::stepping_register ( action_registry& registry ) {
 			.name = "soft_steps_show",
 			.title = "Show Soft Steps",
 			.description = "Opens the Soft Steps view, where parts of a cloth or a soft body are held, made firmer, heavier or weaker, or cut away.",
-			.menu = "Window/Soft Steps",
 			.keywords = "cloth soft body paint weight pin attach stiffness tear seam hole subdivide",
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,

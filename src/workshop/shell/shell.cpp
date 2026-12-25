@@ -1446,6 +1446,23 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 	if ( !made.registry || !made.at )
 		return;
 
+	for ( int32_t i = 0; i < DOCK_VIEWS && top == "Window"; i++ ) {
+
+		const view_row& row = viewing_rows [ i ];
+		menu_entry entry;
+		int32_t group = DOCK_NONE;
+		int32_t index = 0;
+
+		entry.words = stock::text ( row.title );
+		entry.group = stock::text ( row.menu );
+		entry.keys = stock::text ( dock_where ( made.layout, static_cast < int32_t > ( row.view ), group, index ) ? "Open" : "" );
+		entry.line = action_line ( "view_show" ).text ( "view", row.key ).take ( );
+		entry.ready = true;
+		entry.shape = row.shape;
+		out.push ( entry );
+
+	}
+
 	for ( const action_definition& one : made.registry->actions ) {
 
 		int32_t slash = one.menu.find ( "/" );
@@ -1508,6 +1525,11 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 
 				entry.words = stock::text ( words.get ( ) );
 				entry.group = one.menu.part ( slash + 1, one.menu.size ( ) - slash - 1 );
+
+				for ( int32_t i = 0; i < DOCK_VIEWS && choice->name == "view"; i++ )
+					if ( value == viewing_rows [ i ].key && viewing_rows [ i ].menu [ 0 ] )
+						entry.group = shell_menu_inside ( entry.group, stock::text ( viewing_rows [ i ].menu ) );
+
 				entry.line = action_line ( line ).text ( choice->name.get ( ), value ).take ( );
 				entry.tip = one.description;
 				entry.ready = ready;
@@ -1530,22 +1552,6 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 		entry.ready = ready;
 		entry.tip = one.description;
 		entry.shape = shell_action_glyph ( one, stock::text ( ) );
-		out.push ( entry );
-
-	}
-
-	for ( int32_t i = 0; i < DOCK_VIEWS && top == "Window"; i++ ) {
-
-		const view_row& row = viewing_rows [ i ];
-		menu_entry entry;
-		int32_t group = DOCK_NONE;
-		int32_t index = 0;
-
-		entry.words = stock::text ( row.title );
-		entry.keys = stock::text ( dock_where ( made.layout, static_cast < int32_t > ( row.view ), group, index ) ? "Open" : "" );
-		entry.line = action_line ( "view_show" ).text ( "view", row.key ).take ( );
-		entry.ready = true;
-		entry.shape = row.shape;
 		out.push ( entry );
 
 	}
@@ -1722,11 +1728,13 @@ int32_t workshop::shell_menu_level ( shell& made, const stock::list < menu_entry
 	gui::end ( ui );
 	groups.clear ( );
 
-	for ( int32_t i = 0; i < entries.count ( ); i++ ) {
+	for ( int32_t step = 0; step < entries.count ( ) * 2; step++ ) {
 
+		int32_t i = step % entries.count ( );
+		bool plain = step < entries.count ( );
 		const menu_entry& one = entries [ i ];
 
-		if ( !shell_menu_below ( one, path, child ) || ( !child.empty ( ) && groups.find ( child ) >= 0 ) )
+		if ( !shell_menu_below ( one, path, child ) || child.empty ( ) != plain || ( !plain && groups.find ( child ) >= 0 ) )
 			continue;
 
 		int32_t at = ui.nodes.count ( );

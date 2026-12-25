@@ -20,7 +20,7 @@ void workshop::takes_register ( action_registry& registry ) {
 		.name = "play_take",
 		.title = "Record into a clip",
 		.description = "Records fields of an entity on every frame while the game plays: a whole component, one field such as light_3d.intensity, or several with spaces between them. Everything recorded on one entity goes into one clip, and when play stops the scene gets it as an animation clip under that entity, its keys thinned, as one undoable step. Run again, or with record=false, to stop recording those fields.",
-		.menu = "Play/Record into a clip",
+		.menu = "Play/Recordings/Record into a clip",
 		.keywords = "record animation clip take capture runtime physics keyframes play mode",
 		.needs = ACTION_NEEDS_PLAYING,
 		.journaled = false,

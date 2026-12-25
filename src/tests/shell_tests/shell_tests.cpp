@@ -958,7 +958,44 @@ void tests::shell_menus_run_actions ( check& report ) {
 
 	report.expect ( themes > 1, "an action whose one open argument is a choice is a group with an entry for each choice" );
 	report.expect ( shows == DOCK_VIEWS && first >= 0 && entries [ first ].words == workshop::viewing_rows [ 0 ].title, "the Window menu lists every view by its name" );
-	report.expect ( resets >= 0 && resets < first && open > 0 && open < DOCK_VIEWS, "below Reset layout, with the open ones marked" );
+	report.expect ( resets > first && open > 0 && open < DOCK_VIEWS, "above Reset layout, with the open ones marked" );
+
+	for ( const stock::text& name : names ) {
+
+		stock::list < stock::text > levels;
+		stock::list < stock::text > rows;
+		stock::text child;
+
+		workshop::shell_menu_entries ( made, name, entries );
+		levels.push ( stock::text ( ) );
+
+		for ( const workshop::menu_entry& one : entries )
+			if ( levels.find ( one.group ) < 0 )
+				levels.push ( one.group );
+
+		for ( const stock::text& level : levels ) {
+
+			int32_t count = 0;
+
+			rows.clear ( );
+
+			for ( const workshop::menu_entry& one : entries ) {
+
+				if ( !workshop::shell_menu_below ( one, level, child ) || ( !child.empty ( ) && rows.find ( child ) >= 0 ) )
+					continue;
+
+				if ( !child.empty ( ) )
+					rows.push ( child );
+
+				count++;
+
+			}
+
+			report.expect ( count <= SHELL_MENU_MOST, stock::writer ( ).add ( name ).letter ( '/' ).add ( level ).add ( " has " ).number ( count ).add ( " rows, more than a menu should" ).take ( ).get ( ) );
+
+		}
+
+	}
 
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -1032,7 +1069,7 @@ void tests::shell_menus_run_actions ( check& report ) {
 
 	shell_click ( made, gui::node_kind::SELECTABLE, "Play" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	shell_click ( made, gui::node_kind::MENU_ITEM, "Hold action..." );
+	shell_click ( made, gui::node_kind::MENU_ITEM, "Rewind..." );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( !made.play.playing && made.ui.focus == 0 && made.menu == 4, "a dim entry does nothing" );
@@ -1040,6 +1077,8 @@ void tests::shell_menus_run_actions ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, true );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_click ( made, gui::node_kind::SELECTABLE, "Game" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_click ( made, gui::node_kind::MENU_ITEM, "Code" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_click ( made, gui::node_kind::MENU_ITEM, "Edit code..." );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

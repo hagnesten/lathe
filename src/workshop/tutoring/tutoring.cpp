@@ -170,7 +170,7 @@ void workshop::tutoring_register ( action_registry& registry ) {
 			.title = "Start tutorial",
 			.shape = gui::glyph::INFO,
 			.description = "Starts a guided walkthrough: each step points at a view and waits for an action to run.",
-			.menu = "Window/Start tutorial",
+			.menu = "Window/Help/Start tutorial",
 			.keywords = "tutorial guide walkthrough learn help start lesson",
 			.journaled = false,
 			.run = tutoring_start,

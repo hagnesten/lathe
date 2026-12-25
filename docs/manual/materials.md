@@ -393,7 +393,7 @@ For more than one line, point a `function` node at a `.shade` file and name the 
 
 ### The Material Graph view
 
-Window > Material Graph shows a graph beside a list of every node. Click a name in the list to add it. Drag from the dot of an output to an input to connect them; drag a wire off its input to move it, or let it go over nothing to take it out. Drag a node by its head, drag the ground to move the view and turn the wheel to zoom. The picked node's values are at the top of the list. A red border marks the node a mistake is in. The number of steps at the top is how many instructions the whole surface takes, light and shadows included, with loops counted once.
+Window > Art > Material Graph shows a graph beside a list of every node. Click a name in the list to add it. Drag from the dot of an output to an input to connect them; drag a wire off its input to move it, or let it go over nothing to take it out. Drag a node by its head, drag the ground to move the view and turn the wheel to zoom. The picked node's values are at the top of the list. A red border marks the node a mistake is in. The number of steps at the top is how many instructions the whole surface takes, light and shadows included, with loops counted once.
 
 | Action | Does |
 | --- | --- |

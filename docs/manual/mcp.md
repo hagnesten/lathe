@@ -21,7 +21,7 @@ With `--join here` it works in the scene that an open editor shares on this comp
 
 ## The Assistant view
 
-The Assistant view (Window > Assistant) asks an assistant from inside the editor. Name its program once, with its arguments: the program reads a request from standard input, answers on standard output, and `{tools}` in an argument becomes the path of a JSON file that names Lathe as an MCP server, in the `mcpServers` form most clients read. For Claude Code:
+The Assistant view (Window > Help > Assistant) asks an assistant from inside the editor. Name its program once, with its arguments: the program reads a request from standard input, answers on standard output, and `{tools}` in an argument becomes the path of a JSON file that names Lathe as an MCP server, in the `mcpServers` form most clients read. For Claude Code:
 
 ```
 claude -p --mcp-config {tools} --allowedTools mcp__lathe

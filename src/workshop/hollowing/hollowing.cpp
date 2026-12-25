@@ -91,7 +91,7 @@ void workshop::hollowing_register ( action_registry& registry ) {
 			.name = "voxels_brush",
 			.title = "Cell brush",
 			.description = "Takes up the brush that fills, cuts or paints the cells of the selected volume in the 3D scene view, or puts it down when it is held and nothing changes. A drag is one step.",
-			.menu = "Edit/Cell brush",
+			.menu = "Edit/Brushes/Cell brush",
 			.keywords = "voxel brush sculpt dig build paint fill cut cells",
 			.needs = ACTION_NEEDS_WINDOW | ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.journaled = false,

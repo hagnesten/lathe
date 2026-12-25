@@ -19,7 +19,7 @@ void workshop::makers_register ( action_registry& registry ) {
 			.name = "content_edit",
 			.title = "Edit in its program",
 			.description = "Opens a model, picture or sound in the program picked for its kind in the settings, or in the one the system uses for it. What is saved there comes back into the scene by itself.",
-			.menu = "Game/Edit in its program",
+			.menu = "Game/Code/Edit in its program",
 			.keywords = "external tool model paint kiln blender open link",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,

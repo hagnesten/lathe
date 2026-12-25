@@ -60,7 +60,7 @@ void workshop::molding_register ( action_registry& registry ) {
 			.name = "morph_brush",
 			.title = "Shape brush",
 			.description = "Takes up the brush that pulls a sprite's points in the 2D scene view, or puts it down when it is held in that mode for that shape. A shape whose weight is 0 is set to 1, so that what the brush does can be seen.",
-			.menu = "Edit/Shape brush",
+			.menu = "Edit/Brushes/Shape brush",
 			.keywords = "shape morph brush pull smooth points sprite sculpt",
 			.needs = ACTION_NEEDS_WINDOW | editing,
 			.run = molding_brush,

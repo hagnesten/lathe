@@ -12,7 +12,7 @@ void workshop::flashing_register ( action_registry& registry ) {
 		.name = "play_flashes",
 		.title = "Check for flashes",
 		.description = "Plays the game on for some ticks without a window and looks at each frame for what can harm players with photosensitive epilepsy: more than three flashes of light or of red within a second, and strong even stripes, over a large part of the screen. Lists each with its time and place. It finds the usual causes; it does not replace a certified test.",
-		.menu = "Play/Check for flashes",
+		.menu = "Play/Preview/Check for flashes",
 		.keywords = "photosensitive epilepsy seizure strobe flicker stripes pattern accessibility",
 		.needs = ACTION_NEEDS_PLAYING,
 		.journaled = false,

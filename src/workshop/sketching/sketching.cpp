@@ -569,7 +569,7 @@ void workshop::sketching_register ( action_registry& registry ) {
 			.name = "code_new",
 			.title = "New code",
 			.description = "Makes a new piece of the game's code in a folder of its own: a component, a behavior (a component with the system that runs it), a system, a resource, an event, a module with parts and rules, or the rules of a match with rounds, sides and scores. It builds as it is and is the project's to change.",
-			.menu = "Game/New code",
+			.menu = "Game/New/New code",
 			.keywords = "create add class script template component behavior system resource event module match rounds teams score respawn spawn game mode rules",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,

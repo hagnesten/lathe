@@ -858,7 +858,7 @@ The Network view's Connections page has a line for each player: round trip, loss
 
 ### Recording what each side had
 
-Play > Record keeps the server's world of each tick and each player's own, as it was drawn at the start of that tick: the others where the network had them, and the player's own entity, its shots and hits as guessed. Watch the file and switch between the sides in the Game view's bar, and the tick stays the same: what the server had at tick 900 beside what player 2 saw while pressing the buttons of tick 900. A hit that was guessed wrong shows on the player's side only.
+Play > Recordings > Record keeps the server's world of each tick and each player's own, as it was drawn at the start of that tick: the others where the network had them, and the player's own entity, its shots and hits as guessed. Watch the file and switch between the sides in the Game view's bar, and the tick stays the same: what the server had at tick 900 beside what player 2 saw while pressing the buttons of tick 900. A hit that was guessed wrong shows on the player's side only.
 
 ## Network simulation
 

@@ -240,7 +240,7 @@ void tests::space_opens_code_in_visual_studio ( check& report ) {
 	at.code_editor = &picked;
 	report.expect ( workshop::actions_command ( registry, at, "code_open" ).value == workspace.value && workshop::actions_command ( registry, at, "code_open editor=studio" ).value == whole.value, "the editor picked in the settings is used, unless the action names one" );
 	report.expect ( whole.message.find ( "glean.sln" ) < 0, "what it would run comes once, as its value, since MCP and lathe do write the value after the message" );
-	report.expect ( workshop::actions_find ( registry, "code_open" )->menu == "Game/Open in code editor", "it is in the Game menu" );
+	report.expect ( workshop::actions_find ( registry, "code_open" )->menu == "Game/Open/Open in code editor", "it is in the Game menu" );
 
 }
 
