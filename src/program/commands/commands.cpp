@@ -19,6 +19,7 @@
 #include "program/creating/creating.h"
 #include "program/describing/describing.h"
 #include "program/caching/caching.h"
+#include "program/reusing/reusing.h"
 #include "tests/runner/runner.h"
 #include "tests/spawn_tests/spawn_tests.h"
 #include "tests/second_program/second_program.h"
@@ -67,6 +68,9 @@ bool program::option_given ( const stock::list < stock::text >& arguments, const
 }
 
 int32_t program::run ( const stock::list < stock::text >& arguments ) {
+
+	if ( reusing_asked ( ) )
+		return reusing_run ( arguments );
 
 	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "--spawn-test" )
 		return tests::spawn_helper ( arguments );

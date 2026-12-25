@@ -1190,6 +1190,7 @@
     <ClCompile Include="src\program\reflecting\reflecting.cpp" />
     <ClCompile Include="src\program\relaying\relaying.cpp" />
     <ClCompile Include="src\program\reopening\reopening.cpp" />
+    <ClCompile Include="src\program\reusing\reusing.cpp" />
     <ClCompile Include="src\program\running\running.cpp" />
     <ClCompile Include="src\program\serving\serving.cpp" />
     <ClCompile Include="src\program\shading\shading.cpp" />
@@ -1793,6 +1794,7 @@
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
     <ClCompile Include="src\tests\replication_tests\replication_tests.cpp" />
     <ClCompile Include="src\tests\retarget_tests\retarget_tests.cpp" />
+    <ClCompile Include="src\tests\reusing_tests\reusing_tests.cpp" />
     <ClCompile Include="src\tests\reveals_tests\reveals_tests.cpp" />
     <ClCompile Include="src\tests\ribbons_tests\ribbons_tests.cpp" />
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp" />
@@ -3531,6 +3533,7 @@
     <ClInclude Include="src\program\reflecting\reflecting.h" />
     <ClInclude Include="src\program\relaying\relaying.h" />
     <ClInclude Include="src\program\reopening\reopening.h" />
+    <ClInclude Include="src\program\reusing\reusing.h" />
     <ClInclude Include="src\program\running\running.h" />
     <ClInclude Include="src\program\serving\serving.h" />
     <ClInclude Include="src\program\shading\shading.h" />
@@ -4150,6 +4153,7 @@
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
     <ClInclude Include="src\tests\replication_tests\replication_tests.h" />
     <ClInclude Include="src\tests\retarget_tests\retarget_tests.h" />
+    <ClInclude Include="src\tests\reusing_tests\reusing_tests.h" />
     <ClInclude Include="src\tests\reveals_tests\reveals_tests.h" />
     <ClInclude Include="src\tests\ribbons_tests\ribbons_tests.h" />
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h" />

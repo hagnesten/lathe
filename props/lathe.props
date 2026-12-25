@@ -6,6 +6,7 @@
     <lathe_config>$(Configuration.ToLowerInvariant())</lathe_config>
     <OutDir>$(lathe_root)build\$(lathe_config)\windows\</OutDir>
     <IntDir>$(lathe_root)build\$(lathe_config)\windows\intermediate\</IntDir>
+    <lathe_reuse_folder>$(lathe_root)build\reuse\</lathe_reuse_folder>
     <TargetName>lathe</TargetName>
     <LinkIncremental>false</LinkIncremental>
     <GenerateManifest>false</GenerateManifest>
@@ -120,11 +121,22 @@
         <ObjectFileName>$(lathe_gathered_output)</ObjectFileName>
         <AssemblerListingLocation />
         <LinkCompiled>false</LinkCompiled>
-        <AdditionalOptions>/clang:-Xclang /clang:-emit-pch /clang:-fpch-instantiate-templates %(ClCompile.AdditionalOptions)</AdditionalOptions>
+        <AdditionalOptions>/clang:-Xclang /clang:-emit-pch /clang:-Xclang /clang:-fno-pch-timestamp /clang:-fpch-instantiate-templates %(ClCompile.AdditionalOptions)</AdditionalOptions>
       </ClCompile>
       <ClCompile Include="@(lathe_ready)" />
       <lathe_ready Remove="@(lathe_ready)" />
     </ItemGroup>
+  </Target>
+
+  <Target Name="lathe_reuse" BeforeTargets="ClCompile" Condition="'$(EnableUnitySupport)'=='true' and '$(lathe_reuse)'!='false' and '$(DesignTimeBuild)'!='true' and '@(SelectedFiles)'=='' and Exists('$(lathe_reuse_folder)clang-cl.exe')">
+    <Exec Command="&quot;$(lathe_reuse_folder)clang-cl.exe&quot; --ready &quot;$(ClangAnalysisToolsPath)\clang-cl.exe&quot;" />
+    <PropertyGroup>
+      <CLToolPath>$(lathe_reuse_folder)</CLToolPath>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="lathe_reuse_start" AfterTargets="PostBuildEvent" Condition="'$(EnableUnitySupport)'=='true' and '$(lathe_reuse)'!='false' and !Exists('$(lathe_reuse_folder)clang-cl.exe')">
+    <Copy SourceFiles="$(OutDir)lathe.com" DestinationFiles="$(lathe_reuse_folder)clang-cl.exe" />
   </Target>
 
 </Project>

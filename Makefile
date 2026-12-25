@@ -1223,6 +1223,7 @@ SOURCES = \
 	src/program/reflecting/reflecting.cpp \
 	src/program/relaying/relaying.cpp \
 	src/program/reopening/reopening.cpp \
+	src/program/reusing/reusing.cpp \
 	src/program/running/running.cpp \
 	src/program/serving/serving.cpp \
 	src/program/shading/shading.cpp \
@@ -1826,6 +1827,7 @@ SOURCES = \
 	src/tests/replays_tests/replays_tests.cpp \
 	src/tests/replication_tests/replication_tests.cpp \
 	src/tests/retarget_tests/retarget_tests.cpp \
+	src/tests/reusing_tests/reusing_tests.cpp \
 	src/tests/reveals_tests/reveals_tests.cpp \
 	src/tests/ribbons_tests/ribbons_tests.cpp \
 	src/tests/rigs_tests/rigs_tests.cpp \
@@ -3578,6 +3580,7 @@ HEADERS = \
 	src/program/reflecting/reflecting.h \
 	src/program/relaying/relaying.h \
 	src/program/reopening/reopening.h \
+	src/program/reusing/reusing.h \
 	src/program/running/running.h \
 	src/program/serving/serving.h \
 	src/program/shading/shading.h \
@@ -4197,6 +4200,7 @@ HEADERS = \
 	src/tests/replays_tests/replays_tests.h \
 	src/tests/replication_tests/replication_tests.h \
 	src/tests/retarget_tests/retarget_tests.h \
+	src/tests/reusing_tests/reusing_tests.h \
 	src/tests/reveals_tests/reveals_tests.h \
 	src/tests/ribbons_tests/ribbons_tests.h \
 	src/tests/rigs_tests/rigs_tests.h \

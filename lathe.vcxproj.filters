@@ -3982,6 +3982,9 @@
     <Filter Include="src\program\reopening">
       <UniqueIdentifier>{29E21EF3-73F7-6922-342F-641D8E83D93D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\reusing">
+      <UniqueIdentifier>{D90BEBD7-B3ED-6888-DE57-0F2A3DB6E1E8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\running">
       <UniqueIdentifier>{22934D37-42BE-D2F3-7C6D-FF2C58EF750E}</UniqueIdentifier>
     </Filter>
@@ -5952,6 +5955,9 @@
     </Filter>
     <Filter Include="src\tests\retarget_tests">
       <UniqueIdentifier>{B1600DC9-14FB-F3C1-BEBB-3C2C7C3754EA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\reusing_tests">
+      <UniqueIdentifier>{63FDC616-347B-5A23-0305-72A44B4C245A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\reveals_tests">
       <UniqueIdentifier>{2E929DE7-80B0-141B-AA43-01F98FD38375}</UniqueIdentifier>
@@ -11037,6 +11043,9 @@
     <ClCompile Include="src\program\reopening\reopening.cpp">
       <Filter>src\program\reopening</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\reusing\reusing.cpp">
+      <Filter>src\program\reusing</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\running\running.cpp">
       <Filter>src\program\running</Filter>
     </ClCompile>
@@ -12845,6 +12854,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\retarget_tests\retarget_tests.cpp">
       <Filter>src\tests\retarget_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\reusing_tests\reusing_tests.cpp">
+      <Filter>src\tests\reusing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\reveals_tests\reveals_tests.cpp">
       <Filter>src\tests\reveals_tests</Filter>
@@ -18056,6 +18068,9 @@
     <ClInclude Include="src\program\reopening\reopening.h">
       <Filter>src\program\reopening</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\reusing\reusing.h">
+      <Filter>src\program\reusing</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\running\running.h">
       <Filter>src\program\running</Filter>
     </ClInclude>
@@ -19912,6 +19927,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\retarget_tests\retarget_tests.h">
       <Filter>src\tests\retarget_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\reusing_tests\reusing_tests.h">
+      <Filter>src\tests\reusing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\reveals_tests\reveals_tests.h">
       <Filter>src\tests\reveals_tests</Filter>
