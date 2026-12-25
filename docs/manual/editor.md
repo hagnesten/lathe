@@ -1181,7 +1181,19 @@ Compare lists what differs between the state and the scene now (`src/workshop/co
 | `state_restore name=... [components="position rotation"]` | Puts the scene back as the state was, or only the named components, as one step |
 | `state_delete name=...` | Deletes a state |
 
-A name is 1 to 64 letters, digits, spaces, dashes and underscores (presets use the same rule). States are scene files kept in the project's `.lathe/states/<scene>` folder, so each scene has its own and any can be opened as a scene. They need a project; without one the actions say so.
+#### Commits of a scene
+
+When the game's folder is in a Git repository, every commit that changed the scene is a state as well (`src/workshop/revisiting`). The branch button in the States view lists them under the saved states, each with its day, its message, Compare and Restore, and Git > Compare scene with last commit goes straight to what has changed since. The comparison reads the same way: entities, components and fields, the commit's on the left and the scene's on the right, rather than lines of a file. Restoring a commit is one step that undoes, and leaves the repository alone.
+
+A pattern, or a scene that is not open, is compared by its file: the version on disk against the one in the commit.
+
+| Action | Does |
+| --- | --- |
+| `scene_versions [file=...]` | Lists the commits that changed the scene, newest first, up to 50 |
+| `scene_compare [version=HEAD] [file=...]` | Compares with a commit, branch or tag; `file` names another scene or a pattern in the game's folder. Git > Compare scene with last commit |
+| `scene_restore [version=HEAD] [components="position rotation"]` | Puts the open scene back as it was in a commit, or only the named components, as one step |
+
+A state's name is 1 to 64 letters, digits, spaces, dashes and underscores (presets use the same rule). States are scene files kept in the project's `.lathe/states/<scene>` folder, so each scene has its own and any can be opened as a scene. They need a project; without one the actions say so.
 
 ## Tutorials
 

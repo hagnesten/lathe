@@ -100,6 +100,45 @@ bool workshop::shelving_load ( const stock::text& folder, const stock::text& nam
 
 }
 
+void workshop::shelving_stop ( shelving_state& kept ) {
+
+	kept.compared = stock::text ( );
+	kept.version = false;
+	kept.version_file = stock::text ( );
+	kept.version_base.clear ( );
+	kept.differences.clear ( );
+
+}
+
+bool workshop::shelving_now ( const action_context& at, stock::list < compared_entity >& out, stock::text& why ) {
+
+	const stock::text& file = at.shelving->version_file;
+	stock::list < uint8_t > bytes;
+
+	if ( file.empty ( ) ) {
+
+		stock::text current = shelving_scene_text ( *at.doc );
+
+		comparing_split ( current.get ( ), current.size ( ), out );
+
+		return true;
+
+	}
+
+	if ( os::file_load ( file, bytes ) != os::file_error::NONE ) {
+
+		why = stock::writer ( ).add ( "cannot read " ).add ( file ).take ( );
+
+		return false;
+
+	}
+
+	comparing_split ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out );
+
+	return true;
+
+}
+
 bool workshop::shelving_refresh ( action_context& at, stock::text& why ) {
 
 	stock::list < compared_entity > saved;
@@ -108,19 +147,17 @@ bool workshop::shelving_refresh ( action_context& at, stock::text& why ) {
 	if ( !at.shelving || !at.doc || at.shelving->compared.empty ( ) )
 		return false;
 
-	if ( !shelving_load ( shelving_folder ( at ), at.shelving->compared, saved, why ) ) {
+	const shelving_state& kept = *at.shelving;
 
-		at.shelving->compared = stock::text ( );
-		at.shelving->differences.clear ( );
+	if ( !( kept.version || shelving_load ( shelving_folder ( at ), kept.compared, saved, why ) ) || !shelving_now ( at, now, why ) ) {
+
+		shelving_stop ( *at.shelving );
 
 		return false;
 
 	}
 
-	stock::text current = shelving_scene_text ( *at.doc );
-
-	comparing_split ( current.get ( ), current.size ( ), now );
-	comparing_scenes ( saved, now, at.shelving->differences );
+	comparing_scenes ( kept.version ? kept.version_base : saved, now, at.shelving->differences );
 	at.shelving->compared_at = at.doc->at;
 	at.shelving->compared_steps = at.doc->steps.count ( );
 
@@ -269,7 +306,7 @@ bool workshop::shelving_save ( action_context& at, const action_values& given, a
 
 	at.shelving->listed_stale = true;
 
-	if ( at.shelving->compared == name.get ( ) )
+	if ( !at.shelving->version && at.shelving->compared == name.get ( ) )
 		shelving_refresh ( at, ignored );
 
 	out.value = name;
@@ -306,10 +343,10 @@ bool workshop::shelving_compare ( action_context& at, const action_values& given
 	if ( !shelving_ready ( at, out ) )
 		return false;
 
+	shelving_stop ( *at.shelving );
+
 	if ( name.empty ( ) ) {
 
-		at.shelving->compared = stock::text ( );
-		at.shelving->differences.clear ( );
 		out.message = stock::text ( "stopped comparing" );
 
 		return true;
@@ -461,21 +498,27 @@ bool workshop::shelving_restore ( action_context& at, const action_values& given
 
 	stock::text name ( given.get ( "name" ) );
 	stock::list < compared_entity > saved;
-	stock::list < stock::text > only;
 
 	if ( !shelving_ready ( at, out ) || !shelving_load ( shelving_folder ( at ), name, saved, out.message ) )
 		return false;
 
+	return shelving_put_back ( at, saved, stock::text ( given.get ( "components" ) ), stock::writer ( ).add ( "state " ).add ( name ).take ( ), out );
+
+}
+
+bool workshop::shelving_put_back ( action_context& at, const stock::list < compared_entity >& saved, const stock::text& components, const stock::text& called, action_result& out ) {
+
+	stock::list < stock::text > only;
 	document& doc = *at.doc;
 
-	if ( !shelving_components ( doc, stock::text ( given.get ( "components" ) ), only, out.message ) )
+	if ( !shelving_components ( doc, components, only, out.message ) )
 		return false;
 
-	journal_begin ( doc, stock::writer ( ).add ( "Restore state " ).add ( name ).take ( ).get ( ), at.actor.get ( ) );
+	journal_begin ( doc, stock::writer ( ).add ( "Restore " ).add ( called ).take ( ).get ( ), at.actor.get ( ) );
 
 	if ( !( only.empty ( ) ? shelving_restore_scene ( doc, saved ) : shelving_restore_parts ( doc, saved, only ) ) ) {
 
-		out.message = doc.problem.empty ( ) ? stock::text ( "the state could not be put back" ) : doc.problem;
+		out.message = doc.problem.empty ( ) ? stock::writer ( ).add ( called ).add ( " could not be put back" ).take ( ) : doc.problem;
 		journal_cancel ( doc );
 
 		return false;
@@ -487,7 +530,7 @@ bool workshop::shelving_restore ( action_context& at, const action_values& given
 	if ( changed == 0 ) {
 
 		journal_cancel ( doc );
-		out.message = stock::writer ( ).add ( "the scene is already as state " ).add ( name ).add ( " was" ).take ( );
+		out.message = stock::writer ( ).add ( "the scene is already as " ).add ( called ).add ( " was" ).take ( );
 
 		return true;
 
@@ -498,7 +541,7 @@ bool workshop::shelving_restore ( action_context& at, const action_values& given
 	stock::text ignored;
 
 	shelving_refresh ( at, ignored );
-	out.message = stock::writer ( ).add ( "restored state " ).add ( name ).add ( ", " ).number ( changed ).add ( changed == 1 ? " change" : " changes" ).take ( );
+	out.message = stock::writer ( ).add ( "restored " ).add ( called ).add ( ", " ).number ( changed ).add ( changed == 1 ? " change" : " changes" ).take ( );
 
 	return true;
 
@@ -523,12 +566,8 @@ bool workshop::shelving_delete ( action_context& at, const action_values& given,
 
 	at.shelving->listed_stale = true;
 
-	if ( at.shelving->compared == name.get ( ) ) {
-
-		at.shelving->compared = stock::text ( );
-		at.shelving->differences.clear ( );
-
-	}
+	if ( !at.shelving->version && at.shelving->compared == name.get ( ) )
+		shelving_stop ( *at.shelving );
 
 	out.message = stock::writer ( ).add ( "deleted state " ).add ( name ).take ( );
 

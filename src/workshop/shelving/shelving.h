@@ -21,9 +21,22 @@ namespace workshop {
 
 	};
 
+	struct scene_version {
+
+		stock::text commit;
+		stock::text day;
+		stock::text message;
+
+	};
+
 	struct shelving_state {
 
 		stock::text compared;
+		bool version = false;
+		stock::text version_file;
+		stock::list < compared_entity > version_base;
+		stock::list < scene_version > versions;
+		stock::text versions_for;
 		int32_t compared_at = -1;
 		int32_t compared_steps = -1;
 		stock::list < compared_difference > differences;
@@ -42,6 +55,10 @@ namespace workshop {
 	stock::text shelving_scene_text ( const document& doc );
 
 	bool shelving_load ( const stock::text& folder, const stock::text& name, stock::list < compared_entity >& out, stock::text& why );
+
+	void shelving_stop ( shelving_state& kept );
+
+	bool shelving_now ( const action_context& at, stock::list < compared_entity >& out, stock::text& why );
 
 	bool shelving_refresh ( action_context& at, stock::text& why );
 
@@ -64,6 +81,8 @@ namespace workshop {
 	bool shelving_restore_parts ( document& doc, const stock::list < compared_entity >& saved, const stock::list < stock::text >& only );
 
 	bool shelving_restore_scene ( document& doc, const stock::list < compared_entity >& saved );
+
+	bool shelving_put_back ( action_context& at, const stock::list < compared_entity >& saved, const stock::text& components, const stock::text& called, action_result& out );
 
 	bool shelving_restore ( action_context& at, const action_values& given, action_result& out );
 

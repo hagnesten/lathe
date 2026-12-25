@@ -399,6 +399,7 @@
 #include "tests/retarget_tests/retarget_tests.h"
 #include "tests/reusing_tests/reusing_tests.h"
 #include "tests/reveals_tests/reveals_tests.h"
+#include "tests/revisiting_tests/revisiting_tests.h"
 #include "tests/ribbons_tests/ribbons_tests.h"
 #include "tests/rigs_tests/rigs_tests.h"
 #include "tests/ropes_tests/ropes_tests.h"
@@ -988,6 +989,7 @@ void tests::areas_add ( suite& into ) {
 	retarget_tests ( into );
 	reusing_tests ( into );
 	reveals_tests ( into );
+	revisiting_tests ( into );
 	ribbons_tests ( into );
 	rigs_tests ( into );
 	ropes_tests ( into );

@@ -66,6 +66,7 @@
 #include "workshop/measuring/measuring.h"
 #include "workshop/layering/layering.h"
 #include "workshop/shelving/shelving.h"
+#include "workshop/revisiting/revisiting.h"
 #include "workshop/bookmarking/bookmarking.h"
 #include "workshop/presetting/presetting.h"
 #include "workshop/ahead/ahead.h"
@@ -1009,6 +1010,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	measuring_register ( registry );
 	layering_register ( registry );
 	shelving_register ( registry );
+	revisiting_register ( registry );
 	bookmarking_register ( registry );
 	presetting_register ( registry );
 	ahead_register ( registry );

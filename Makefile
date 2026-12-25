@@ -1855,6 +1855,7 @@ SOURCES = \
 	src/tests/retarget_tests/retarget_tests.cpp \
 	src/tests/reusing_tests/reusing_tests.cpp \
 	src/tests/reveals_tests/reveals_tests.cpp \
+	src/tests/revisiting_tests/revisiting_tests.cpp \
 	src/tests/ribbons_tests/ribbons_tests.cpp \
 	src/tests/rigs_tests/rigs_tests.cpp \
 	src/tests/ropes_tests/ropes_tests.cpp \
@@ -2186,6 +2187,7 @@ SOURCES = \
 	src/workshop/retracing/retracing.cpp \
 	src/workshop/revealing/revealing.cpp \
 	src/workshop/revising/revising.cpp \
+	src/workshop/revisiting/revisiting.cpp \
 	src/workshop/rigging/rigging.cpp \
 	src/workshop/roaming/roaming.cpp \
 	src/workshop/roving/roving.cpp \
@@ -4273,6 +4275,7 @@ HEADERS = \
 	src/tests/retarget_tests/retarget_tests.h \
 	src/tests/reusing_tests/reusing_tests.h \
 	src/tests/reveals_tests/reveals_tests.h \
+	src/tests/revisiting_tests/revisiting_tests.h \
 	src/tests/ribbons_tests/ribbons_tests.h \
 	src/tests/rigs_tests/rigs_tests.h \
 	src/tests/ropes_tests/ropes_tests.h \
@@ -4606,6 +4609,7 @@ HEADERS = \
 	src/workshop/retracing/retracing.h \
 	src/workshop/revealing/revealing.h \
 	src/workshop/revising/revising.h \
+	src/workshop/revisiting/revisiting.h \
 	src/workshop/rigging/rigging.h \
 	src/workshop/roaming/roaming.h \
 	src/workshop/roving/roving.h \

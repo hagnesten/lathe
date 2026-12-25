@@ -8,6 +8,7 @@
 #include "gui/widgets/floating/floating.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/calendar/dates/dates.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::views_states ( shell& made ) {
@@ -95,6 +96,56 @@ void workshop::views_states_bar ( shell& made, stock::text& wanted ) {
 	if ( ( shell_button ( made, "Save state", "state_save" ) || named == gui::field_end::ENTERED ) && !made.state_typed.empty ( ) )
 		wanted = action_line ( "state_save" ).text ( "name", made.state_typed ).take ( );
 
+	if ( shell_icon_tool ( made, "List the commits that changed this scene", "scene_versions", gui::glyph::BRANCH, gui::tone::TEXT_DIM ) )
+		wanted = stock::text ( "scene_versions" );
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_states_heading ( shell& made, const char* words, int32_t count ) {
+
+	gui::context& ui = made.ui;
+	int32_t head = gui::row ( ui, words, made.look.space, made.look.space_small );
+
+	gui::align ( ui, head, gui::node_align::CENTER );
+	ui.nodes [ head ].fill = gui::tone::RAISED;
+	ui.nodes [ head ].radius = made.look.radius;
+	gui::grow ( ui, gui::label ( ui, words, gui::tone::TEXT ), 1.0f );
+	gui::label ( ui, stock::writer ( ).number ( count ).take ( ).get ( ), gui::tone::TEXT_DIM );
+	gui::end ( ui );
+
+}
+
+void workshop::views_states_version ( shell& made, const scene_version& one, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	const shelving_state& kept = made.shelving;
+	bool compared = kept.version && kept.version_file.empty ( ) && kept.compared == one.commit;
+	int32_t row = gui::row ( ui, stock::writer ( ).add ( "version " ).add ( one.commit ).take ( ).get ( ), made.look.space, made.look.space_small );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	ui.nodes [ row ].radius = made.look.radius;
+	ui.nodes [ row ].fill = compared ? gui::tone::ACCENT_SOFT : ui.nodes [ row ].hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
+	gui::icon ( ui, "mark", gui::glyph::BRANCH, ICON_SIZE, gui::tone::TEXT_DIM );
+
+	int32_t message = gui::label ( ui, one.message.get ( ), gui::tone::TEXT );
+
+	gui::grow ( ui, message, 1.0f );
+	ui.nodes [ message ].cut_end = true;
+	gui::tip ( ui, message, one.message.get ( ) );
+
+	int32_t when = gui::label ( ui, stock::writer ( ).add ( one.commit ).add ( "  " ).add ( one.day ).take ( ).get ( ), gui::tone::TEXT_DIM );
+
+	ui.nodes [ when ].want_width = STATES_VERSION_WIDTH;
+	ui.nodes [ when ].cut_end = true;
+
+	if ( shell_icon_tool ( made, compared ? "Stop comparing" : "Compare this commit with the scene now", "scene_compare", gui::glyph::SEARCH, compared ? gui::tone::ACCENT : gui::tone::TEXT_DIM ) )
+		wanted = compared ? action_line ( "state_compare" ).text ( "name", "" ).take ( ) : action_line ( "scene_compare" ).text ( "version", one.commit ).take ( );
+
+	if ( shell_icon_tool ( made, "Restore the scene to this commit", "scene_restore", gui::glyph::UNDO, gui::tone::TEXT_DIM ) )
+		wanted = action_line ( "scene_restore" ).text ( "version", one.commit ).take ( );
+
 	gui::end ( ui );
 
 }
@@ -103,8 +154,10 @@ void workshop::views_states_list ( shell& made, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	const shelving_state& kept = made.shelving;
+	bool versions = !kept.versions.empty ( ) && kept.versions_for == made.doc->name;
+	int32_t rows = kept.listed.count ( ) + ( versions ? kept.versions.count ( ) + ( kept.listed.empty ( ) ? 1 : 2 ) : 0 );
 
-	if ( kept.listed.empty ( ) ) {
+	if ( rows == 0 ) {
 
 		gui::label ( ui, "No states of this scene yet. A state keeps the scene as it is now, to compare with or go back to.", gui::tone::TEXT_DIM );
 
@@ -117,10 +170,22 @@ void workshop::views_states_list ( shell& made, stock::text& wanted ) {
 	if ( kept.compared.empty ( ) )
 		gui::grow ( ui, list, 1.0f );
 	else
-		ui.nodes [ list ].want_height = stock::min ( STATES_LIST_MOST, static_cast < float > ( kept.listed.count ( ) ) * ( SHELL_TOOL_SIDE + made.look.space_small * 2.0f ) );
+		ui.nodes [ list ].want_height = stock::min ( STATES_LIST_MOST, static_cast < float > ( rows ) * ( SHELL_TOOL_SIDE + made.look.space_small * 2.0f ) );
+
+	if ( versions && !kept.listed.empty ( ) )
+		views_states_heading ( made, "Saved states", kept.listed.count ( ) );
 
 	for ( const shelved_state& one : kept.listed )
 		views_states_row ( made, one, wanted );
+
+	if ( versions ) {
+
+		views_states_heading ( made, "Commits", kept.versions.count ( ) );
+
+		for ( const scene_version& one : kept.versions )
+			views_states_version ( made, one, wanted );
+
+	}
 
 	gui::end ( ui );
 
@@ -134,7 +199,7 @@ void workshop::views_states_compared ( shell& made, stock::text& wanted ) {
 	int32_t count = kept.differences.count ( );
 	stock::writer said;
 
-	said.add ( "Compared with " ).add ( kept.compared ).add ( ": " ).number ( count ).add ( count == 1 ? " difference" : " differences" ).add ( count > 0 ? ", the state on the left and the scene now on the right" : "" );
+	said.add ( kept.version_file.empty ( ) ? "Compared" : stock::path_name ( kept.version_file ).get ( ) ).add ( kept.version_file.empty ( ) ? " with " : " compared with " ).add ( kept.version ? "commit " : "" ).add ( kept.compared ).add ( ": " ).number ( count ).add ( count == 1 ? " difference" : " differences" ).add ( count > 0 ? ", then on the left and now on the right" : "" );
 	gui::align ( ui, head, gui::node_align::CENTER );
 
 	int32_t words = gui::label ( ui, said.get ( ), gui::tone::TEXT_DIM );
@@ -163,7 +228,7 @@ void workshop::views_states_row ( shell& made, const shelved_state& one, stock::
 	gui::context& ui = made.ui;
 	stock::writer key;
 	stock::writer when;
-	bool compared = made.shelving.compared == one.name.get ( );
+	bool compared = !made.shelving.version && made.shelving.compared == one.name.get ( );
 
 	key.add ( "state " ).add ( one.name );
 
@@ -250,8 +315,8 @@ void workshop::views_states_difference ( shell& made, const compared_difference&
 	gui::grow ( ui, after, 1.0f );
 	ui.nodes [ before ].cut_end = true;
 	ui.nodes [ after ].cut_end = true;
-	gui::tip ( ui, before, one.before.empty ( ) ? "Not in the state" : one.before.get ( ) );
-	gui::tip ( ui, after, one.after.empty ( ) ? "Not in the scene now" : one.after.get ( ) );
+	gui::tip ( ui, before, one.before.empty ( ) ? "Not there then" : one.before.get ( ) );
+	gui::tip ( ui, after, one.after.empty ( ) ? "Not there now" : one.after.get ( ) );
 	gui::end ( ui );
 	gui::end ( ui );
 
