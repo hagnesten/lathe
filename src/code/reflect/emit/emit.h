@@ -27,6 +27,14 @@ namespace code {
 
 	void emit_check ( const model& of, int32_t index, stock::writer& out );
 
+	void emit_errand_call ( const model& of, int32_t index, stock::writer& out );
+
+	void emit_errand ( const model& of, int32_t index, stock::writer& out );
+
+	void emit_words ( const char* before, const stock::text& words, stock::writer& out );
+
+	stock::text emit_called ( const stock::text& name );
+
 	void emit_glue ( const model& of, int32_t index, stock::writer& out, bool guarded = false );
 
 	stock::text emit_bare ( const stock::text& type_text );

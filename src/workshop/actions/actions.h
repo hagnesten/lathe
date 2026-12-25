@@ -209,6 +209,7 @@ namespace workshop {
 		parcel_clash* parcel = nullptr;
 		bool* script_asked = nullptr;
 		int32_t scripts = 0;
+		stock::text running;
 		content::intake* intake = nullptr;
 		content::check_run* checks = nullptr;
 		code::analysis_run* analysis = nullptr;
@@ -273,6 +274,7 @@ namespace workshop {
 		stock::text keywords;
 		uint32_t needs = 0;
 		bool journaled = true;
+		bool taught = false;
 		stock::list < action_argument > arguments;
 		action_run run = nullptr;
 		stock::text many;
@@ -283,6 +285,7 @@ namespace workshop {
 
 		stock::list < action_definition > actions;
 		stock::text fault;
+		int64_t followed = 0;
 
 	};
 

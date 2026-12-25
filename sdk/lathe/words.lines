@@ -65,6 +65,20 @@ check_notes.calls inner
 check_notes.self inner
 check_notes.say "Tells one problem, with its line when it has one"
 check_info inner
+errand_kind inner
+errand_value inner
+errand_input inner
+errand_info inner
+desk_calls inner
+desk "The first parameter of an action of your own: runs the editor's commands and answers whoever asked"
+desk.calls inner
+desk.self inner
+desk.run "Runs a command of the editor, with a value for each `{}`; no when it was refused"
+desk.answer "What the last command gave back, such as the id of a new entity, or why it was refused"
+desk.selected_count "How many entities were selected when the action began"
+desk.selected "The id of a selected entity, by its place in the selection; 0 when there is none"
+desk.say "Adds to the answer people see when the action is done, with a value for each `{}`"
+desk.refuse "Stops the action with a reason; everything it changed is taken back"
 input_way "The direction a stick or the arrow keys point in, as a digit laid out like a number pad: 5 is none, 4 is left and 6 is right. `mirrored` swaps those two"
 input_toward "Whether a direction counts as a digit of a motion. `held` also takes the diagonals beside it"
 stretch "A part of a tick in which no button changed, from `stretches`"

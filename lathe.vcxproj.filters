@@ -868,6 +868,9 @@
     <Filter Include="src\code\compile\units">
       <UniqueIdentifier>{F1D2420E-9790-109A-69B4-84F07E728A74}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\errands">
+      <UniqueIdentifier>{EE04A52E-2848-104B-536A-B74B6825B97C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\live">
       <UniqueIdentifier>{C4CF31E8-5A9A-A728-9E22-F7D055A8E894}</UniqueIdentifier>
     </Filter>
@@ -5143,6 +5146,9 @@
     <Filter Include="src\tests\enrolling_tests">
       <UniqueIdentifier>{F18D444E-F50F-0E5A-F471-D34CB35F0FAF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\errands_tests">
+      <UniqueIdentifier>{67DF7302-9D4A-3604-6D22-DAD554C48DEE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\evdev_tests">
       <UniqueIdentifier>{27BF3E7D-10EA-BB68-3FB1-C1EB2D2C6A0F}</UniqueIdentifier>
     </Filter>
@@ -6765,6 +6771,9 @@
     </Filter>
     <Filter Include="src\workshop\equipping">
       <UniqueIdentifier>{ACB73E2A-79F5-640D-0965-3FB50DC385B5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\errands">
+      <UniqueIdentifier>{6ACDD15B-FD65-70AA-3ACE-78EF38BFF2E0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\exporting">
       <UniqueIdentifier>{A26455D2-F806-1C8C-F2E2-997A8C4B3143}</UniqueIdentifier>
@@ -8453,6 +8462,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\units\units.cpp">
       <Filter>src\code\compile\units</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\errands\errands.cpp">
+      <Filter>src\code\errands</Filter>
     </ClCompile>
     <ClCompile Include="src\code\live\checks\checks.cpp">
       <Filter>src\code\live\checks</Filter>
@@ -12162,6 +12174,9 @@
     <ClCompile Include="src\tests\enrolling_tests\enrolling_tests.cpp">
       <Filter>src\tests\enrolling_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\errands_tests\errands_tests.cpp">
+      <Filter>src\tests\errands_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp">
       <Filter>src\tests\evdev_tests</Filter>
     </ClCompile>
@@ -13764,6 +13779,9 @@
     <ClCompile Include="src\workshop\equipping\equipping.cpp">
       <Filter>src\workshop\equipping</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\errands\errands.cpp">
+      <Filter>src\workshop\errands</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\exporting\exporting.cpp">
       <Filter>src\workshop\exporting</Filter>
     </ClCompile>
@@ -14619,6 +14637,9 @@
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\controls.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\desk.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\devices.h">
@@ -15493,6 +15514,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\units\units.h">
       <Filter>src\code\compile\units</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\errands\errands.h">
+      <Filter>src\code\errands</Filter>
     </ClInclude>
     <ClInclude Include="src\code\live\checks\checks.h">
       <Filter>src\code\live\checks</Filter>
@@ -19346,6 +19370,9 @@
     <ClInclude Include="src\tests\enrolling_tests\enrolling_tests.h">
       <Filter>src\tests\enrolling_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\errands_tests\errands_tests.h">
+      <Filter>src\tests\errands_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h">
       <Filter>src\tests\evdev_tests</Filter>
     </ClInclude>
@@ -20953,6 +20980,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\equipping\equipping.h">
       <Filter>src\workshop\equipping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\errands\errands.h">
+      <Filter>src\workshop\errands</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\exporting\exporting.h">
       <Filter>src\workshop\exporting</Filter>

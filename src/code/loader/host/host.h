@@ -239,6 +239,8 @@ namespace code {
 
 	int32_t module_check_add ( lathe::registry* into, const lathe::check_info* info );
 
+	int32_t module_errand_add ( lathe::registry* into, const lathe::errand_info* info );
+
 	void module_system_run ( world::system_context& context );
 
 	void module_chunk_give ( const world::query_chunk& chunk, lathe::chunk_view& out );

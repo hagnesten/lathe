@@ -4,6 +4,7 @@
 #include "workshop/browsing/browsing.h"
 #include "program/commands/commands.h"
 #include "workshop/adopting/adopting.h"
+#include "workshop/errands/errands.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
 #include "workshop/retaining/retaining.h"
@@ -90,6 +91,11 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 		}
 
 	}
+
+	workshop::errands_follow ( state.registry, why );
+
+	if ( !why.empty ( ) )
+		out.add ( why ).letter ( '\n' );
 
 	world::tags_add_all ( state.game->types, state.opened.tags );
 

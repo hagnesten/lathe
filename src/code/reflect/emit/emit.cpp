@@ -80,6 +80,9 @@ void code::emit_module ( const model& of, stock::writer& out, bool guarded ) {
 
 	}
 
+	for ( int32_t i = 0; i < of.errands.count ( ); i++ )
+		emit_errand_call ( of, i, out );
+
 	for ( int32_t i = 0; i < of.types.count ( ); i++ ) {
 
 		const model_type& one = of.types [ i ];
@@ -136,6 +139,9 @@ void code::emit_module ( const model& of, stock::writer& out, bool guarded ) {
 
 	for ( int32_t i = 0; i < of.checks.count ( ); i++ )
 		emit_check ( of, i, out );
+
+	for ( int32_t i = 0; i < of.errands.count ( ); i++ )
+		emit_errand ( of, i, out );
 
 	out.add ( "\treturn fine ? 0 : 1;\n\n}\n" );
 	emit_runtime ( out );
@@ -543,6 +549,124 @@ void code::emit_check ( const model& of, int32_t index, stock::writer& out ) {
 		out.add ( "\t\tfine = fine && calls->check_add ( into, &info ) >= 0;\n\n\t}\n\n" );
 
 	}
+
+}
+
+void code::emit_words ( const char* before, const stock::text& words, stock::writer& out ) {
+
+	out.add ( before );
+	stock::json_escape ( out, words.get ( ), words.size ( ) );
+	out.add ( ";\n" );
+
+}
+
+stock::text code::emit_called ( const stock::text& name ) {
+
+	stock::writer out;
+
+	for ( int32_t i = 0; i < name.size ( ); i++ ) {
+
+		char letter = name [ i ];
+		char before = i > 0 ? name [ i - 1 ] : '_';
+		bool raised = letter >= 'A' && letter <= 'Z';
+
+		if ( letter == ':' && before == ':' )
+			continue;
+
+		if ( raised && ( ( before >= 'a' && before <= 'z' ) || ( before >= '0' && before <= '9' ) ) )
+			out.letter ( '_' );
+
+		if ( letter == ':' )
+			out.letter ( '_' );
+		else
+			out.letter ( raised ? static_cast < char > ( letter + 32 ) : letter );
+
+	}
+
+	return out.take ( );
+
+}
+
+void code::emit_errand_call ( const model& of, int32_t index, stock::writer& out ) {
+
+	const model_errand& one = of.errands [ index ];
+
+	if ( !one.space.empty ( ) )
+		out.add ( "namespace " ).add ( one.space ).add ( " {\n\n" );
+
+	out.add ( "void " ).add ( one.name ).add ( " ( lathe::desk&" );
+
+	for ( const model_input& input : one.inputs )
+		out.add ( ", " ).add ( input.written );
+
+	out.add ( " );\n\n" );
+
+	if ( !one.space.empty ( ) )
+		out.add ( "}\n\n" );
+
+	out.add ( "void lathe_errand_" ).number ( index ).add ( " ( lathe::desk& at, const lathe::errand_value* given ) {\n\n\t" ).add ( one.function ).add ( " ( at" );
+
+	for ( int32_t i = 0; i < one.inputs.count ( ); i++ ) {
+
+		const stock::text& kind = one.inputs [ i ].kind;
+
+		out.add ( ", " );
+
+		if ( kind == "WHOLE" || kind == "NUMBER" )
+			out.add ( "static_cast < " ).add ( one.inputs [ i ].written ).add ( " > ( " );
+
+		out.add ( "given [ " ).number ( i ).add ( kind == "TEXT" ? " ].text" : " ].number" );
+
+		if ( kind == "WHOLE" || kind == "NUMBER" )
+			out.add ( " )" );
+		else if ( kind == "TRUTH" )
+			out.add ( " != 0.0" );
+
+	}
+
+	out.add ( " );\n\n}\n\n" );
+
+}
+
+void code::emit_errand ( const model& of, int32_t index, stock::writer& out ) {
+
+	const model_errand& one = of.errands [ index ];
+
+	out.add ( "\t{\n\n\t\tlathe::errand_info info;\n" );
+
+	if ( !one.inputs.empty ( ) )
+		out.add ( "\t\tlathe::errand_input inputs [ " ).number ( one.inputs.count ( ) ).add ( " ];\n" );
+
+	out.letter ( '\n' );
+
+	for ( int32_t i = 0; i < one.inputs.count ( ); i++ ) {
+
+		const model_input& input = one.inputs [ i ];
+
+		out.add ( "\t\tinputs [ " ).number ( i ).add ( " ].name = \"" ).add ( emit_called ( input.name ) ).add ( "\";\n" );
+		out.add ( "\t\tinputs [ " ).number ( i ).add ( " ].kind = lathe::errand_kind::" ).add ( input.kind ).add ( ";\n" );
+		out.add ( "\t\tinputs [ " ).number ( i ).add ( " ].required = " ).add ( input.required ? "true" : "false" ).add ( ";\n" );
+		out.add ( "\t\tinputs [ " ).number ( i );
+		emit_words ( " ].fallback = ", input.fallback, out );
+
+	}
+
+	stock::writer name;
+
+	if ( !one.space.empty ( ) )
+		name.add ( one.space ).add ( "::" );
+
+	emit_words ( "\t\tinfo.name = ", emit_called ( name.add ( one.name ).take ( ) ), out );
+	emit_words ( "\t\tinfo.title = ", one.title, out );
+	emit_words ( "\t\tinfo.tip = ", one.tip, out );
+	emit_words ( "\t\tinfo.menu = ", one.menu, out );
+	emit_words ( "\t\tinfo.keys = ", one.keys, out );
+
+	if ( !one.inputs.empty ( ) )
+		out.add ( "\t\tinfo.inputs = inputs;\n\t\tinfo.input_count = " ).number ( one.inputs.count ( ) ).add ( ";\n" );
+
+	out.add ( "\t\tinfo.run = lathe_errand_" ).number ( index ).add ( ";\n" );
+	out.add ( "\t\tfine = fine && calls->errand_add ( into, &info ) >= 0;\n\n\t}\n\n" );
 
 }
 

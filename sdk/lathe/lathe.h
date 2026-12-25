@@ -17,6 +17,7 @@
 #include "registry.h"
 #include "importing.h"
 #include "checking.h"
+#include "desk.h"
 #include "engine.h"
 #include "math.h"
 #include "world.h"

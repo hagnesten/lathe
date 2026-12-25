@@ -1289,6 +1289,22 @@ void code::declare_parameters ( declare_reader& reader, declaration& into ) {
 
 		}
 
+		if ( declare_at_mark ( reader, "=" ) ) {
+
+			parameter.has_default = true;
+			reader.at++;
+
+			int32_t sign = declare_at_mark ( reader, "-" ) ? 1 : 0;
+
+			bool alone = declare_at_mark ( reader, ",", sign + 1 ) || declare_at_mark ( reader, ")", sign + 1 );
+
+			if ( alone && !sign && reader.tokens [ reader.at ].kind == token_kind::STRING )
+				parameter.has_words = string_value ( reader.letters + reader.tokens [ reader.at ].at, reader.tokens [ reader.at ].size, parameter.fallback );
+			else if ( alone )
+				parameter.fallback = stock::writer ( ).add ( sign ? "-" : "" ).add ( declare_text ( reader, reader.at + sign ) ).take ( );
+
+		}
+
 		while ( reader.at < reader.count && !declare_at_mark ( reader, "," ) && !declare_at_mark ( reader, ")" ) ) {
 
 			if ( declare_at_mark ( reader, "(" ) || declare_at_mark ( reader, "[" ) || declare_at_mark ( reader, "{" ) )

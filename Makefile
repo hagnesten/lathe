@@ -293,6 +293,7 @@ SOURCES = \
 	src/code/compile/runtime/runtime.cpp \
 	src/code/compile/start/start.cpp \
 	src/code/compile/units/units.cpp \
+	src/code/errands/errands.cpp \
 	src/code/live/checks/checks.cpp \
 	src/code/live/screen/screen.cpp \
 	src/code/live/session/session.cpp \
@@ -1557,6 +1558,7 @@ SOURCES = \
 	src/tests/encoding_tests/encoding_tests.cpp \
 	src/tests/enlisting_tests/enlisting_tests.cpp \
 	src/tests/enrolling_tests/enrolling_tests.cpp \
+	src/tests/errands_tests/errands_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
 	src/tests/evenness_tests/evenness_tests.cpp \
 	src/tests/exception_tests/exception_tests.cpp \
@@ -2091,6 +2093,7 @@ SOURCES = \
 	src/workshop/emblem/emblem.cpp \
 	src/workshop/enlisting/enlisting.cpp \
 	src/workshop/equipping/equipping.cpp \
+	src/workshop/errands/errands.cpp \
 	src/workshop/exporting/exporting.cpp \
 	src/workshop/faces/faces.cpp \
 	src/workshop/figures/figures.cpp \
@@ -2378,6 +2381,7 @@ HEADERS = \
 	sdk/lathe/chance.h \
 	sdk/lathe/checking.h \
 	sdk/lathe/controls.h \
+	sdk/lathe/desk.h \
 	sdk/lathe/devices.h \
 	sdk/lathe/drawing.h \
 	sdk/lathe/engine.h \
@@ -2669,6 +2673,7 @@ HEADERS = \
 	src/code/compile/runtime/runtime.h \
 	src/code/compile/start/start.h \
 	src/code/compile/units/units.h \
+	src/code/errands/errands.h \
 	src/code/live/checks/checks.h \
 	src/code/live/screen/screen.h \
 	src/code/live/session/session.h \
@@ -3967,6 +3972,7 @@ HEADERS = \
 	src/tests/encoding_tests/encoding_tests.h \
 	src/tests/enlisting_tests/enlisting_tests.h \
 	src/tests/enrolling_tests/enrolling_tests.h \
+	src/tests/errands_tests/errands_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
 	src/tests/evenness_tests/evenness_tests.h \
 	src/tests/exception_tests/exception_tests.h \
@@ -4503,6 +4509,7 @@ HEADERS = \
 	src/workshop/emblem/emblem.h \
 	src/workshop/enlisting/enlisting.h \
 	src/workshop/equipping/equipping.h \
+	src/workshop/errands/errands.h \
 	src/workshop/exporting/exporting.h \
 	src/workshop/faces/faces.h \
 	src/workshop/figures/figures.h \

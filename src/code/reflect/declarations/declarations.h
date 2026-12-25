@@ -73,6 +73,9 @@ namespace code {
 
 		stock::text name;
 		int32_t type = -1;
+		bool has_default = false;
+		bool has_words = false;
+		stock::text fallback;
 
 	};
 

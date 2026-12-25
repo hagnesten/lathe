@@ -115,6 +115,7 @@
 #include "tests/encoding_tests/encoding_tests.h"
 #include "tests/enlisting_tests/enlisting_tests.h"
 #include "tests/enrolling_tests/enrolling_tests.h"
+#include "tests/errands_tests/errands_tests.h"
 #include "tests/evdev_tests/evdev_tests.h"
 #include "tests/evenness_tests/evenness_tests.h"
 #include "tests/exception_tests/exception_tests.h"
@@ -702,6 +703,7 @@ void tests::areas_add ( suite& into ) {
 	encoding_tests ( into );
 	enlisting_tests ( into );
 	enrolling_tests ( into );
+	errands_tests ( into );
 	evdev_tests ( into );
 	evenness_tests ( into );
 	exception_tests ( into );

@@ -1,4 +1,5 @@
 #include "code/loader/load/load.h"
+#include "code/errands/errands.h"
 #include "content/asking/asking.h"
 #include "content/teaching/teaching.h"
 #include "os/files/files/files.h"
@@ -97,6 +98,7 @@ void code::load_release ( loaded_module& module ) {
 
 	content::teaching_drop ( reinterpret_cast < const void* > ( module.entry ) );
 	content::asking_drop ( reinterpret_cast < const void* > ( module.entry ) );
+	errands_drop ( reinterpret_cast < const void* > ( module.entry ) );
 
 	if ( module.library )
 		os::library_close ( module.library );

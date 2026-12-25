@@ -1,4 +1,5 @@
 #include "code/loader/host/host.h"
+#include "code/errands/errands.h"
 #include "world/tags/tags.h"
 #include "code/loader/making/making.h"
 #include "content/links/links.h"
@@ -105,6 +106,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.rows_held = module_rows_held;
 	host.calls.importer_add = module_importer_add;
 	host.calls.check_add = module_check_add;
+	host.calls.errand_add = module_errand_add;
 	host.calls.control_context = module_control_context;
 	host.calls.control_read = module_control_read;
 	host.calls.control_shake = module_control_shake;
@@ -524,6 +526,14 @@ int32_t code::module_check_add ( lathe::registry* into, const lathe::check_info*
 	content::asking_add ( made );
 
 	return host->checks++;
+
+}
+
+int32_t code::module_errand_add ( lathe::registry* into, const lathe::errand_info* info ) {
+
+	module_host* host = module_host_of ( into );
+
+	return host && info && errands_add ( *info, host->owner ) ? 0 : -1;
 
 }
 

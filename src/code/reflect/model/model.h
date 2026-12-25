@@ -217,6 +217,29 @@ namespace code {
 
 	};
 
+	struct model_input {
+
+		stock::text name;
+		stock::text kind;
+		stock::text written;
+		stock::text fallback;
+		bool required = true;
+
+	};
+
+	struct model_errand {
+
+		stock::text name;
+		stock::text space;
+		stock::text function;
+		stock::text title;
+		stock::text tip;
+		stock::text menu;
+		stock::text keys;
+		stock::list < model_input > inputs;
+
+	};
+
 	struct model {
 
 		stock::text module;
@@ -224,6 +247,7 @@ namespace code {
 		stock::list < model_block > blocks;
 		stock::list < model_importer > importers;
 		stock::list < model_check > checks;
+		stock::list < model_errand > errands;
 		stock::list < model_type > types;
 		stock::list < model_system > systems;
 		stock::list < stock::text > headers;
@@ -251,6 +275,8 @@ namespace code {
 	void model_read_importer ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
 
 	void model_read_check ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
+
+	void model_read_errand ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
 
 	void model_read_upgrade ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
 

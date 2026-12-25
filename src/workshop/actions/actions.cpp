@@ -575,6 +575,7 @@ workshop::action_result workshop::actions_run ( const action_registry& registry,
 	if ( journal )
 		journal_begin ( *at.doc, one->title.get ( ), at.actor.get ( ) );
 
+	at.running = one->name;
 	result.fine = one->run ( at, checked, result );
 
 	if ( settled )

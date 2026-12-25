@@ -49,6 +49,7 @@
 #include "workshop/hub/hub.h"
 #include "workshop/starter/starter.h"
 #include "workshop/enlisting/enlisting.h"
+#include "workshop/errands/errands.h"
 #include "workshop/kits/kits.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/calling/calling.h"
@@ -1377,6 +1378,12 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 	made.code.indexed = false;
 	made.modules.clear ( );
 	code::live_entries ( *state.live, LIVE_NONE, nullptr, made.modules );
+
+	if ( workshop::errands_follow ( state.registry, why ) && !state.at.shortcuts.empty ( ) )
+		workshop::keying_load ( state.registry, state.at.shortcuts );
+
+	if ( !why.empty ( ) )
+		workshop::shell_say ( made, why.get ( ) );
 
 	bool online = made.network.running;
 

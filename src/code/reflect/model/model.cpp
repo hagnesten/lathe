@@ -39,7 +39,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 	int32_t errors = report.errors;
 	const char* struct_words [ 9 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row", "was", "version" };
 	const char* field_words [ 8 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was", "object" };
-	const char* function_words [ 4 ] = { "system", "importer", "check", "upgrade" };
+	const char* function_words [ 5 ] = { "system", "importer", "check", "upgrade", "action" };
 	const char* system_words [ 13 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap", "before", "after", "parallel", "ahead", "always" };
 	stock::list < stock::text > enums;
 	stock::list < model_kind > enum_kinds;
@@ -601,8 +601,10 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					model_read_check ( one, attribute, *source.unit, out, report );
 				else if ( attribute.name == "upgrade" )
 					model_read_upgrade ( one, attribute, *source.unit, out, report );
+				else if ( attribute.name == "action" )
+					model_read_errand ( one, attribute, *source.unit, out, report );
 				else
-					unknown ( one, attribute, function_words, 4 );
+					unknown ( one, attribute, function_words, 5 );
 
 			}
 
@@ -1123,6 +1125,113 @@ void code::model_read_check ( const declaration& one, const declared_attribute& 
 		fail ( made.name, " needs the ending of the files it looks at, as in lathe::check ( \"csv\" )" );
 
 	out.checks.push ( stock::move ( made ) );
+
+}
+
+void code::model_read_errand ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report ) {
+
+	model_errand made;
+	stock::writer full;
+
+	auto fail = [ & ] ( const stock::text& first, const char* what ) {
+
+		report.add ( problem_level::ERROR, one.file.get ( ), marked.line, marked.column, stock::writer ( ).add ( first ).add ( what ) );
+
+	};
+
+	full.add ( "::" );
+
+	if ( !one.space.empty ( ) )
+		full.add ( one.space ).add ( "::" );
+
+	made.name = one.name;
+	made.space = one.space;
+	made.function = full.add ( one.name ).take ( );
+
+	for ( const declared_argument& argument : marked.arguments ) {
+
+		bool worded = argument.values.count ( ) == 1 && !argument.values [ 0 ].empty ( );
+
+		if ( argument.values.empty ( ) && made.title.empty ( ) && argument.name != "tip" && argument.name != "menu" && argument.name != "keys" )
+			made.title = argument.name;
+		else if ( argument.name == "tip" && worded )
+			made.tip = argument.values [ 0 ];
+		else if ( argument.name == "menu" && worded )
+			made.menu = argument.values [ 0 ];
+		else if ( argument.name == "keys" && worded )
+			made.keys = argument.values [ 0 ];
+		else
+			fail ( argument.name, " is not a part of an action; it takes its title, tip ( \"...\" ), menu ( \"...\" ) and keys ( \"...\" )" );
+
+	}
+
+	if ( made.title.empty ( ) )
+		fail ( made.name, " needs the title people see, as in lathe::action ( \"Scatter trees\" )" );
+
+	bool handed = !one.parameters.empty ( );
+
+	if ( handed ) {
+
+		const type_ref& first = unit.types [ one.parameters [ 0 ].type ];
+
+		handed = first.name == "lathe::desk" && first.is_reference && !first.is_const;
+
+	}
+
+	if ( !handed )
+		fail ( made.name, " is an action, so its first parameter is lathe::desk& at" );
+
+	for ( int32_t i = 1; handed && i < one.parameters.count ( ); i++ ) {
+
+		const declared_parameter& given = one.parameters [ i ];
+		const type_ref& kind = unit.types [ given.type ];
+		bool plain = !kind.is_reference && !kind.is_pointer;
+		model_input input;
+
+		input.name = given.name;
+		input.required = !given.has_default;
+		input.written = kind.is_pointer ? stock::text ( "const char*" ) : kind.name;
+
+		if ( plain && ( kind.name == "float" || kind.name == "double" ) )
+			input.kind = stock::text ( "NUMBER" );
+		else if ( plain && ( kind.name == "int32_t" || kind.name == "int" ) )
+			input.kind = stock::text ( "WHOLE" );
+		else if ( plain && kind.name == "bool" )
+			input.kind = stock::text ( "TRUTH" );
+		else if ( kind.name == "char" && kind.is_const && kind.is_pointer )
+			input.kind = stock::text ( "TEXT" );
+		else
+			fail ( given.name, " cannot be given to an action; a parameter is a float, an int32_t, a bool or a const char*" );
+
+		if ( given.name.empty ( ) )
+			fail ( made.name, " has a parameter without a name; the name is what people type" );
+
+		if ( given.has_default ) {
+
+			double number = 0.0;
+			stock::text value = given.fallback;
+
+			if ( input.kind == "NUMBER" && ( value.ends ( "f" ) || value.ends ( "F" ) ) )
+				value = value.part ( 0, value.size ( ) - 1 );
+
+			bool counts = input.kind == "NUMBER" || input.kind == "WHOLE";
+
+			if ( ( counts && !model_number ( value, number ) ) || ( input.kind == "TRUTH" && value != "true" && value != "false" ) || ( input.kind == "TEXT" && !given.has_words ) )
+				fail ( given.name, " needs a plain value as its default, such as 4, 0.5f, true or \"oak\"" );
+
+			input.fallback = value;
+
+		}
+
+		made.inputs.push ( stock::move ( input ) );
+
+	}
+
+	for ( const model_errand& other : out.errands )
+		if ( other.function == made.function )
+			fail ( made.name, " is an action twice; two actions cannot share a name" );
+
+	out.errands.push ( stock::move ( made ) );
 
 }
 
