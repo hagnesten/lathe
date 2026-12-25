@@ -107,6 +107,13 @@ bool play::joint_lines ( const world::world& in, world::entity one, bool flat, s
 			bodies_ring ( at.first, { }, JOINT_LINES_SIZE * 0.25f, 2, at.origin, out );
 			bodies_ring ( at.second, { }, JOINT_LINES_SIZE * 0.25f, 2, at.origin, out );
 
+			if ( link.made.axes.pose ) {
+
+				bodies_segment ( at.first, { }, stock::rotate ( link.made.axes.pose_target, stock::vector3 { at.size, 0.0f, 0.0f } ), at.origin, out );
+				bodies_segment ( at.second, { }, { at.size, 0.0f, 0.0f }, at.origin, out );
+
+			}
+
 			break;
 
 	}

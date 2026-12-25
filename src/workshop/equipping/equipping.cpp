@@ -17,6 +17,8 @@
 #include "graphics/solids/solids.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/quaternions/quaternions.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/paths/paths.h"
@@ -42,14 +44,14 @@ void workshop::equipping_register ( action_registry& registry ) {
 		{
 			.name = "joint_add",
 			.title = "Add joint",
-			.description = "Joins an entity with a physics body to another or to the world, at the entity's center until the joint's anchor is moved. A gear is made as an entity of its own. A 2D body takes fixed, hinge, slider, distance, spring, gear and wheel. It is one step.",
+			.description = "Joins an entity with a physics body to another or to the world, at the entity's center until the joint's anchor is moved. A gear is made as an entity of its own. A 2D body takes fixed, hinge, slider, distance, spring, pull, gear, wheel, rub and follow. It is one step.",
 			.menu = "Entity/Joint",
 			.keywords = "physics joint hinge door slider rope spring ball cone gear wheel motor limit connect attach",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_joint,
 			.arguments = {
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity whose body to join, as @id; for a gear, one that carries a hinge, wheel or slider", .required = true },
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What the joint leaves free: hinge turns about an axis, slider moves along one, ball turns every way, cone turns within a cone, wheel turns and springs, per_axis is set axis by axis, distance and spring hold a length, pull draws to a point, gear turns one joint with another, fixed leaves nothing", .fallback = "hinge", .choices = "fixed hinge slider ball distance spring cone pull gear wheel per_axis" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What the joint leaves free: hinge turns about an axis, slider moves along one, ball turns every way, cone turns within a cone, wheel turns and springs, per_axis is set axis by axis, distance and spring hold a length, pull draws to a point, gear turns one joint with another, fixed leaves nothing; in 2D rub slows it against the other and follow draws it to a place and an angle", .fallback = "hinge", .choices = "fixed hinge slider ball distance spring cone pull gear wheel per_axis rub follow" },
 				{ .name = "to", .kind = argument_kind::ENTITY, .tip = "The entity to join it to, as @id; none for the world", .fallback = "none" }
 			}
 		},
@@ -1410,8 +1412,9 @@ uint64_t workshop::equipping_arm_goal ( action_context& at, bool flat, double he
 
 bool workshop::equipping_joint ( action_context& at, const action_values& given, action_result& out ) {
 
-	const char* solid_words [ EQUIPPING_JOINT_KINDS ] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" };
-	const char* flat_words [ EQUIPPING_JOINT_KINDS ] = { "0", "1", "2", nullptr, "3", "4", nullptr, nullptr, "5", "6", nullptr };
+	const char* names [ EQUIPPING_JOINT_KINDS ] = { "fixed", "hinge", "slider", "ball", "distance", "spring", "cone", "pull", "gear", "wheel", "per_axis", "rub", "follow" };
+	const char* solid_words [ EQUIPPING_JOINT_KINDS ] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", nullptr, nullptr };
+	const char* flat_words [ EQUIPPING_JOINT_KINDS ] = { "0", "1", "2", nullptr, "3", "4", nullptr, "7", "5", "6", nullptr, "8", "9" };
 	const world::world& in = *at.doc->in;
 	uint64_t id = actions_id ( given.get ( "id" ) );
 	uint64_t to = actions_id ( given.get ( "to" ) );
@@ -1440,7 +1443,7 @@ bool workshop::equipping_joint ( action_context& at, const action_values& given,
 		return refuse ( "the entity has no physics body; add one first" );
 
 	for ( int32_t i = 0; i < EQUIPPING_JOINT_KINDS; i++ )
-		if ( asked && stock::equal ( asked, world::types_at ( in.types, in.types.joint_3d )->fields [ 2 ].names [ i ].get ( ) ) )
+		if ( asked && stock::equal ( asked, names [ i ] ) )
 			kind = i;
 
 	const char* word = flat ? flat_words [ kind ] : solid_words [ kind ];
@@ -1448,7 +1451,7 @@ bool workshop::equipping_joint ( action_context& at, const action_values& given,
 	bool gear = kind == lathe::JOINT_GEAR;
 
 	if ( !word )
-		return refuse ( "a 2D joint is fixed, hinge, slider, distance, spring, gear or wheel" );
+		return refuse ( flat ? "a 2D joint is fixed, hinge, slider, distance, spring, pull, gear, wheel, rub or follow" : "rub and follow are for 2D bodies; per_axis with springs does the same in 3D" );
 
 	if ( gear && ( !other.valid ( ) || !world::world_has ( in, one, type ) || !world::world_has ( in, other, type ) ) )
 		return refuse ( "a gear joins two entities that each carry a hinge, wheel or slider" );
@@ -1486,6 +1489,22 @@ bool workshop::equipping_joint ( action_context& at, const action_values& given,
 			above.letter ( ' ' ).fixed ( place.z, 3 );
 
 		fine = set ( "far_end", above.get ( ) );
+
+	}
+
+	if ( fine && kind == EQUIPPING_JOINT_FOLLOW ) {
+
+		world::placed_transform own = play::drawing_place ( in, one );
+		world::placed_transform from = to ? play::drawing_place ( in, other ) : world::placed_transform ( );
+		stock::quaternion back = stock::conjugate ( stock::normalize ( from.rotation ) );
+		stock::vector3 apart = stock::rotate ( back, stock::relative ( own.position, from.position ) );
+		stock::quaternion turned = back * stock::normalize ( own.rotation );
+		stock::writer where;
+		stock::writer angle;
+
+		where.fixed ( apart.x / from.scale.x, 3 ).letter ( ' ' ).fixed ( apart.y / from.scale.y, 3 );
+		angle.fixed ( stock::degrees ( 2.0f * stock::atan2 ( turned.z, turned.w ) ), 2 );
+		fine = set ( "far_end", where.get ( ) ) && set ( "angle", angle.get ( ) );
 
 	}
 

@@ -66,6 +66,7 @@ namespace physics {
 		float move_high [ 3 ] = { };
 		float swing [ 2 ] = { };
 		joint_spring move_spring [ 3 ];
+		float move_most = FRAMES_HUGE;
 		bool pose = false;
 		float pose_hertz = 0.0f;
 		float pose_damping = 1.0f;

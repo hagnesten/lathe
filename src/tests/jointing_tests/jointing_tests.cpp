@@ -1,5 +1,6 @@
 #include "tests/jointing_tests/jointing_tests.h"
 #include "play/joint_lines/joint_lines.h"
+#include "world/cells/cells.h"
 #include "workshop/actions/actions.h"
 #include "world/events/events.h"
 #include "world/snapshots/snapshots.h"
@@ -346,6 +347,104 @@ void tests::jointing_flat_joints_turn_and_slide_in_their_plane ( check& report )
 
 }
 
+void tests::jointing_flat_joints_pull_rub_and_follow ( check& report ) {
+
+	bodies_bench bench;
+	world::world& game = bench.game;
+
+	bodies_bench_start ( bench );
+
+	auto add = [ & ] ( double x, const lathe::joint_2d& made, lathe::vector2 speed, float spin ) {
+
+		world::entity one = bodies_flat ( game, x, 0.0, lathe::COLLIDER_2D_BOX, true );
+		lathe::rigid_body_2d* body = world::cells_edit < lathe::rigid_body_2d > ( game, one, game.types.rigid_body_2d );
+
+		body->gravity_scale = 0.0f;
+		body->linear_damping = 0.0f;
+		body->angular_damping = 0.0f;
+		body->mass = 1.0f;
+		body->velocity = speed;
+		body->angular_velocity = spin;
+		stock::bytes_copy ( world::world_add ( game, one, game.types.joint_2d ), &made, sizeof ( made ) );
+
+		return one;
+
+	};
+
+	auto where = [ & ] ( world::entity one ) {
+
+		stock::vector2d at;
+
+		stock::bytes_copy ( &at, world::world_read ( game, one, game.types.position_2d ), 16 );
+
+		return at;
+
+	};
+
+	auto body_of = [ & ] ( world::entity one ) {
+
+		lathe::rigid_body_2d now;
+
+		world::cells_read ( game, one, game.types.rigid_body_2d, now );
+
+		return now;
+
+	};
+
+	lathe::joint_2d rub;
+	lathe::joint_2d pull;
+	lathe::joint_2d follow;
+
+	rub.kind = lathe::JOINT_2D_RUB;
+	rub.motor_strength = 2.0f;
+	rub.turn_most = 0.25f;
+	pull.kind = lathe::JOINT_2D_PULL;
+	pull.motor_strength = 5.0f;
+	pull.hertz = 0.5f;
+	pull.damping = 1.0f;
+	pull.far_end = { 23.0f, 4.0f };
+	follow.kind = lathe::JOINT_2D_FOLLOW;
+	follow.hertz = 3.0f;
+	follow.damping = 1.0f;
+	follow.far_end = { 31.0f, 1.0f };
+	follow.angle = 90.0f;
+
+	world::entity slowed = add ( 0.0, rub, { 3.0f, 4.0f }, 0.0f );
+	world::entity spun = add ( 10.0, rub, { }, 6.0f );
+	world::entity drawn = add ( 20.0, pull, { }, 0.0f );
+	world::entity held = add ( 30.0, follow, { }, 0.0f );
+
+	bodies_run ( bench, 30 );
+
+	lathe::vector2 speed = body_of ( drawn ).velocity;
+
+	report.close ( stock::sqrt ( speed.x * speed.x + speed.y * speed.y ), 2.5, 0.1, "5 newtons draw a kilogram to 2.5 m/s in half a second, on a slant too" );
+	bodies_run ( bench, 30 );
+	speed = body_of ( slowed ).velocity;
+
+	report.close ( stock::sqrt ( speed.x * speed.x + speed.y * speed.y ), 3.0, 0.01, "2 newtons of rubbing take 2 m/s off a kilogram in a second, on a slant too" );
+	report.close ( body_of ( spun ).angular_velocity, 4.5, 0.01, "and a quarter newton meter slows its turning" );
+	bodies_run ( bench, 240 );
+	speed = body_of ( slowed ).velocity;
+	report.close ( stock::sqrt ( speed.x * speed.x + speed.y * speed.y ), 0.0, 0.0001, "rubbing brings it to rest and never drives it back" );
+	report.close ( where ( slowed ).x, 3.75, 0.05, "after the 6.25 meters the sums say" );
+	report.close ( where ( slowed ).y, 5.0, 0.05, "along its own line" );
+	report.close ( where ( drawn ).x, 23.0, 0.01, "a pull ends at its far end" );
+	report.close ( where ( drawn ).y, 4.0, 0.01, "in both directions" );
+	report.close ( where ( held ).x, 31.0, 0.005, "a body that follows ends at its place" );
+	report.close ( where ( held ).y, 1.0, 0.005, "in both directions" );
+
+	float turned = 0.0f;
+
+	world::cells_read ( game, held, game.types.rotation_2d, turned );
+	report.close ( stock::degrees ( turned ), 90.0, 0.2, "and at its angle" );
+	world::cells_edit < lathe::joint_2d > ( game, held, game.types.joint_2d )->angle = 0.0f;
+	bodies_run ( bench, 120 );
+	world::cells_read ( game, held, game.types.rotation_2d, turned );
+	report.close ( stock::degrees ( turned ), 0.0, 0.2, "which can change while it runs" );
+
+}
+
 void tests::jointing_scene ( bodies_bench& bench ) {
 
 	bodies_bench_start ( bench );
@@ -503,6 +602,14 @@ void tests::jointing_editor_adds_joints ( check& report ) {
 	stock::bytes_copy ( &hung, world::world_read ( bench.game, found ( flat.value ), bench.game.types.joint_2d ), sizeof ( hung ) );
 	report.expect ( hung.kind == lathe::JOINT_2D_SPRING && hung.far_end.x == 3.0f && hung.far_end.y == 3.0f, "hung from a meter above it" );
 
+	workshop::action_result other = workshop::actions_command ( registry, at, "entity_create_2d kind=box x=5 y=1" );
+
+	workshop::actions_command ( registry, at, stock::writer ( ).add ( "body_add id=" ).add ( other.value ).get ( ) );
+	report.expect ( !joined ( "follow", solids [ 1 ].value, "none" ).fine, "a 3D body takes no follow" );
+	report.expect ( joined ( "follow", other.value, flat.value ).fine, "a 2D body does" );
+	stock::bytes_copy ( &hung, world::world_read ( bench.game, found ( other.value ), bench.game.types.joint_2d ), sizeof ( hung ) );
+	report.expect ( hung.kind == lathe::JOINT_2D_FOLLOW && hung.far_end.x == 2.0f && hung.far_end.y == -1.0f && hung.angle == 0.0f, "and keeps the place it has beside the other" );
+
 }
 
 void tests::jointing_outlines_show_what_is_free ( check& report ) {
@@ -549,6 +656,7 @@ void tests::jointing_tests ( suite& into ) {
 	into.add ( "jointing_breaks_under_a_load_and_mends", jointing_breaks_under_a_load_and_mends );
 	into.add ( "jointing_wakes_what_it_joins", jointing_wakes_what_it_joins );
 	into.add ( "jointing_flat_joints_turn_and_slide_in_their_plane", jointing_flat_joints_turn_and_slide_in_their_plane );
+	into.add ( "jointing_flat_joints_pull_rub_and_follow", jointing_flat_joints_pull_rub_and_follow );
 	into.add ( "jointing_scene_ends_in_fixed_bits", jointing_scene_ends_in_fixed_bits );
 	into.add ( "jointing_editor_adds_joints", jointing_editor_adds_joints );
 	into.add ( "jointing_outlines_show_what_is_free", jointing_outlines_show_what_is_free );

@@ -379,4 +379,23 @@ void physics::axes_move ( joint& one, motion& a, motion& b, const joint_frame& n
 
 	}
 
+	stock::vector3 pulls = { one.move_spring_impulse [ 0 ], one.move_spring_impulse [ 1 ], one.move_spring_impulse [ 2 ] };
+	float most = one.axes.move_most * step;
+	float size = stock::length ( pulls );
+
+	if ( !( size > most ) )
+		return;
+
+	float share = most / size;
+	stock::vector3 back;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		back = back + axes_direction ( now, i ) * ( one.move_spring_impulse [ i ] * ( share - 1.0f ) );
+		one.move_spring_impulse [ i ] *= share;
+
+	}
+
+	bodies_apply ( a, b, offset_a, now.anchor_b, back, zero );
+
 }

@@ -150,7 +150,12 @@ void game::snap ( lathe::events < lathe::joint_break > breaks, lathe::sounds out
 }
 ```
 
-`joint_2d` works the same way on 2D bodies: `fixed`, `pin` (a hinge), `slider`, `distance`, `spring`, `gear` and `wheel`, with `axis` the direction a slider moves or a wheel's spring works.
+`joint_2d` works the same way on 2D bodies: `fixed`, `pin` (a hinge), `slider`, `distance`, `spring`, `gear`, `wheel` and `pull`, with `axis` the direction a slider moves or a wheel's spring works. Two more kinds are for games seen from above and for things that keep a place:
+
+| Kind | Does |
+| --- | --- |
+| `rub` | slows the body against the other one, or the world, with at most `motor_strength` newtons, and its turning with at most `turn_most` newton meters. It never drives the body back: a puck on ice, a crate seen from above |
+| `follow` | draws the body to `far_end` and turns it to `angle`, in degrees, both in the frame of `to` or in the world, with at most `motor_strength` newtons and `turn_most` newton meters. `hertz` and `damping` say how stiffly. It still collides on its way: a drone beside its player, a platform a script moves |
 
 ### Servos and arms
 

@@ -39,6 +39,8 @@ namespace play {
 
 	void jointing_read_2d ( const uint8_t* cell, shared_joint& out );
 
+	void jointing_pull ( float hertz, float damping, float most, physics::joint_axes& out );
+
 	void jointing_read_axes ( const world::world& in, world::entity one, shared_joint& out );
 
 	const uint8_t* jointing_records ( const world::world& in, const shared_space& of, int32_t& count );

@@ -195,18 +195,8 @@ void play::jointing_read_3d ( const world::world& in, world::entity one, const u
 	made.upper = turns ? stock::radians ( read.upper ) : read.upper;
 	made.motor_speed = spins ? stock::radians ( read.motor_speed ) : read.motor_speed;
 
-	if ( made.kind == physics::joint_kind::PULL ) {
-
-		for ( physics::joint_spring& spring : made.axes.move_spring ) {
-
-			spring.on = true;
-			spring.hertz = read.hertz;
-			spring.damping = read.damping;
-			spring.most = read.motor_strength;
-
-		}
-
-	}
+	if ( made.kind == physics::joint_kind::PULL )
+		jointing_pull ( read.hertz, read.damping, read.motor_strength, made.axes );
 
 	if ( made.kind == physics::joint_kind::PER_AXIS )
 		jointing_read_axes ( in, one, out );
@@ -232,7 +222,7 @@ void play::jointing_read_3d ( const world::world& in, world::entity one, const u
 
 void play::jointing_read_2d ( const uint8_t* cell, shared_joint& out ) {
 
-	const physics::joint_kind kinds [ 7 ] = { physics::joint_kind::FIXED, physics::joint_kind::HINGE, physics::joint_kind::SLIDER, physics::joint_kind::DISTANCE, physics::joint_kind::SPRING, physics::joint_kind::GEAR, physics::joint_kind::WHEEL };
+	const physics::joint_kind kinds [ 10 ] = { physics::joint_kind::FIXED, physics::joint_kind::HINGE, physics::joint_kind::SLIDER, physics::joint_kind::DISTANCE, physics::joint_kind::SPRING, physics::joint_kind::GEAR, physics::joint_kind::WHEEL, physics::joint_kind::PULL, physics::joint_kind::PER_AXIS, physics::joint_kind::PULL };
 	const stock::vector3 up = { 0.0f, 0.0f, 1.0f };
 	lathe::joint_2d read;
 	physics::joint_definition& made = out.made;
@@ -250,7 +240,7 @@ void play::jointing_read_2d ( const uint8_t* cell, shared_joint& out ) {
 
 	stock::vector3 along = { read.axis.x, read.axis.y, 0.0f };
 
-	made.kind = kinds [ stock::min ( read.kind, static_cast < uint32_t > ( lathe::JOINT_2D_WHEEL ) ) ];
+	made.kind = kinds [ stock::min ( read.kind, static_cast < uint32_t > ( lathe::JOINT_2D_FOLLOW ) ) ];
 	made.anchor_b = { read.anchor.x, read.anchor.y, 0.0f };
 	made.anchor = { read.far_end.x, read.far_end.y, 0.0f };
 	made.axis = made.kind == physics::joint_kind::SLIDER ? along : up;
@@ -274,6 +264,47 @@ void play::jointing_read_2d ( const uint8_t* cell, shared_joint& out ) {
 	made.lower = turns ? stock::radians ( read.lower ) : read.lower;
 	made.upper = turns ? stock::radians ( read.upper ) : read.upper;
 	made.motor_speed = spins ? stock::radians ( read.motor_speed ) : read.motor_speed;
+
+	if ( read.kind == lathe::JOINT_2D_PULL || read.kind == lathe::JOINT_2D_FOLLOW )
+		jointing_pull ( read.hertz, read.damping, read.motor_strength, made.axes );
+
+	if ( read.kind == lathe::JOINT_2D_FOLLOW ) {
+
+		made.axes.pose = true;
+		made.axes.pose_hertz = read.hertz;
+		made.axes.pose_damping = read.damping;
+		made.axes.pose_most = read.turn_most;
+		made.axes.pose_target = stock::axis_angle ( up, stock::radians ( read.angle ) );
+
+	}
+
+	if ( read.kind == lathe::JOINT_2D_RUB ) {
+
+		jointing_pull ( 0.0f, 0.0f, read.motor_strength, made.axes );
+		made.limit = false;
+		made.motor = true;
+		made.motor_speed = 0.0f;
+		made.motor_most = read.turn_most;
+
+	}
+
+}
+
+void play::jointing_pull ( float hertz, float damping, float most, physics::joint_axes& out ) {
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		physics::joint_spring& spring = out.move_spring [ i ];
+
+		out.move [ i ] = physics::axis_hold::LOOSE;
+		spring.on = true;
+		spring.hertz = hertz;
+		spring.damping = damping;
+		spring.most = FRAMES_HUGE;
+
+	}
+
+	out.move_most = most;
 
 }
 
@@ -429,6 +460,13 @@ physics::joint play::jointing_make ( const physics::joint_definition& made, cons
 
 	if ( made.kind == physics::joint_kind::PULL )
 		link.local_anchor_b = physics::pose_point_back ( physics::bodies_pose ( b, made.block ), made.anchor_b );
+
+	if ( made.kind == physics::joint_kind::PULL && made.axes.pose ) {
+
+		link.frame_a = { };
+		link.frame_b = { };
+
+	}
 
 	return link;
 

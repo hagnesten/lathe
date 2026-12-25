@@ -213,7 +213,10 @@ namespace lathe {
 		JOINT_2D_DISTANCE = 3,
 		JOINT_2D_SPRING = 4,
 		JOINT_2D_GEAR = 5,
-		JOINT_2D_WHEEL = 6
+		JOINT_2D_WHEEL = 6,
+		JOINT_2D_PULL = 7,
+		JOINT_2D_RUB = 8,
+		JOINT_2D_FOLLOW = 9
 
 	};
 
@@ -684,6 +687,8 @@ namespace lathe {
 		vector2 teeth = { 1.0f, 1.0f };
 		float strength = 0.0f;
 		float turn_strength = 0.0f;
+		float angle = 0.0f;
+		float turn_most = 10.0f;
 		float force = 0.0f;
 		float torque = 0.0f;
 		float moved = 0.0f;

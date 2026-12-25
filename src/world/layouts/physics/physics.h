@@ -21,7 +21,7 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::joint_kind > [ ] = { "fixed", "hinge", "slider", "ball", "distance", "spring", "cone", "pull", "gear", "wheel", "per_axis" };
 
 	template < >
-	inline constexpr const char* rows_words < lathe::joint_2d_kind > [ ] = { "fixed", "pin", "slider", "distance", "spring", "gear", "wheel" };
+	inline constexpr const char* rows_words < lathe::joint_2d_kind > [ ] = { "fixed", "pin", "slider", "distance", "spring", "gear", "wheel", "pull", "rub", "follow" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::walker_moment > [ ] = { "left", "jumped", "landed", "bumped", "swim_began", "swim_ended", "climb_began", "climb_ended" };
@@ -228,7 +228,7 @@ namespace world {
 		ROWS_FIELD ( lathe::joint_2d, kind, .names = rows_names < lathe::joint_2d_kind > ( ), .tip = "What it leaves free" ),
 		ROWS_FIELD ( lathe::joint_2d, anchor, .tip = "Where the two meet, in the frame of the entity the joint is on" ),
 		ROWS_FIELD ( lathe::joint_2d, axis, .tip = "The direction a slider moves or a wheel's spring works" ),
-		ROWS_FIELD ( lathe::joint_2d, far_end, .tip = "The other end of a distance or spring, in the frame of the other body or in the world" ),
+		ROWS_FIELD ( lathe::joint_2d, far_end, .tip = "The other end of a distance, spring, pull or follow, in the frame of the other body or in the world" ),
 		ROWS_FIELD ( lathe::joint_2d, collide, .tip = "The two bodies still collide with each other" ),
 		ROWS_FIELD ( lathe::joint_2d, limited, .tip = "Keeps the free motion between lower and upper" ),
 		ROWS_FIELD ( lathe::joint_2d, motor, .tip = "Drives the free motion" ),
@@ -238,13 +238,15 @@ namespace world {
 		ROWS_FIELD ( lathe::joint_2d, lower, .tip = "The least it may go: degrees for turning, units for moving" ),
 		ROWS_FIELD ( lathe::joint_2d, upper, .tip = "The most it may go: degrees for turning, units for moving" ),
 		ROWS_FIELD ( lathe::joint_2d, motor_speed, .tip = "Degrees or units a second" ),
-		ROWS_FIELD ( lathe::joint_2d, motor_strength, .tip = "The most the motor pushes, in newton meters or newtons" ),
+		ROWS_FIELD ( lathe::joint_2d, motor_strength, .tip = "The most the motor pushes, in newton meters or newtons; for pull, rub and follow, the most they pull with in newtons" ),
 		ROWS_FIELD ( lathe::joint_2d, length, .tip = "The length a distance or spring holds; -1 for the length it is made with" ),
-		ROWS_FIELD ( lathe::joint_2d, hertz, .tip = "How stiff a spring, pull or wheel is" ),
+		ROWS_FIELD ( lathe::joint_2d, hertz, .tip = "How stiff a spring, pull, follow or wheel is" ),
 		ROWS_FIELD ( lathe::joint_2d, damping, .tip = "How fast a spring settles; 1 without swinging past" ),
 		ROWS_FIELD ( lathe::joint_2d, teeth, .tip = "The teeth of a gear's two wheels" ),
 		ROWS_FIELD ( lathe::joint_2d, strength, .tip = "The force that breaks it, in newtons; 0 never breaks" ),
 		ROWS_FIELD ( lathe::joint_2d, turn_strength, .tip = "The torque that breaks it, in newton meters; 0 never breaks" ),
+		ROWS_FIELD ( lathe::joint_2d, angle, .tip = "For follow, the angle it is turned to, in degrees from the other body or the world" ),
+		ROWS_FIELD ( lathe::joint_2d, turn_most, .tip = "The most a rub or follow turns with, in newton meters; 0 leaves turning free" ),
 		ROWS_FIELD ( lathe::joint_2d, force, .tip = "The force it carries, in newtons" ),
 		ROWS_FIELD ( lathe::joint_2d, torque, .tip = "The torque it carries, in newton meters" ),
 		ROWS_FIELD ( lathe::joint_2d, moved, .tip = "How far it has turned in degrees, or slid or stretched" )

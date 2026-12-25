@@ -35,6 +35,8 @@ namespace tests {
 
 	void jointing_flat_joints_turn_and_slide_in_their_plane ( check& report );
 
+	void jointing_flat_joints_pull_rub_and_follow ( check& report );
+
 	void jointing_scene_ends_in_fixed_bits ( check& report );
 
 	void jointing_editor_adds_joints ( check& report );
