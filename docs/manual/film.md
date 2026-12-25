@@ -22,6 +22,8 @@ Drop a film from the Content view on the scene. A double click only shows it in 
 
 Every sprite, card or interface picture that names the file, or the screen, shows the frame of the moment. So does a [material](materials.md) whose `picture` or `glow_picture` names one, on any solid or model it is put on; a glow makes a screen that lights up. When several games run in one window, as with two players in the editor, a material shows the film of the first. One film on ten screens is read once.
 
+![One lighthouse film in the Game view on a big screen, on every side of a cube and in a menu, all at the same moment](../media/film-surfaces.png)
+
 On an entity that also has a `sound_3d`, the film is heard from where the entity is, with that component's distances, cone and volume; its `clip` stays empty. Without one it is heard the same everywhere.
 
 ```cpp
