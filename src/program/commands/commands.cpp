@@ -72,11 +72,13 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	if ( reusing_asked ( ) )
 		return reusing_run ( arguments );
 
+#ifdef LATHE_TESTS
 	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "--spawn-test" )
 		return tests::spawn_helper ( arguments );
 
 	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "--second-program" )
 		return tests::second_program ( arguments );
+#endif
 
 	stock::text beside = running_beside ( );
 
@@ -152,8 +154,10 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	if ( option_given ( arguments, "--editor" ) )
 		return editing_run ( arguments );
 
+#ifdef LATHE_TESTS
 	if ( option_given ( arguments, "--self-test" ) )
 		return tests::run_all ( option_value ( arguments, "--only" ) );
+#endif
 
 	if ( option_given ( arguments, "--measure" ) )
 		return measure ( option_value ( arguments, "--measure" ) );
