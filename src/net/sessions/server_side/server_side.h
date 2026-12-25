@@ -93,6 +93,7 @@ namespace net {
 		bool removed = false;
 		bool welcomed = false;
 		bool next_told = false;
+		uint32_t scene = 0;
 
 	};
 
@@ -207,6 +208,8 @@ namespace net {
 	void server_side_view ( const server_side& of, seat& one );
 
 	void server_side_replicate ( server_side& of, int64_t now );
+
+	void server_side_scene ( server_side& of, int32_t slot, const world::world& shown );
 
 	void server_side_snapshot ( server_side& of, int32_t slot );
 

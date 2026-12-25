@@ -15,6 +15,8 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/exponential/exponential.h"
 #include "world/cells/cells.h"
+#include "world/layouts/own/own.h"
+#include "world/passage/passage.h"
 
 bool net::client_side_open ( client_side& of, world::world& in, world::schedule& plan, const client_settings& settings, const os::net_address& server, wire_hub* hub, int64_t now, stock::text& why ) {
 
@@ -383,6 +385,14 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 	if ( of.peers.on )
 		return;
 
+	if ( bytes [ 0 ] == MESSAGES_SCENE ) {
+
+		client_side_scene ( of, reader, now );
+
+		return;
+
+	}
+
 	if ( bytes [ 0 ] == MESSAGES_EVENT ) {
 
 		remote_read ( reader, *of.in, of.events, -1 );
@@ -450,6 +460,33 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 			client_side_snapshot ( of );
 
 	}
+
+}
+
+void net::client_side_scene ( client_side& of, stock::pack_reader& in, int64_t now ) {
+
+	in.u8 ( );
+
+	world::own_open_scene told;
+
+	told.name = in.u64 ( );
+	told.changes = in.u32 ( );
+
+	if ( in.failed )
+		return;
+
+	if ( !world::passage_open ( *of.in, world::passage_find ( *of.in, told.name ), true ) ) {
+
+		of.refused = true;
+		of.problem = stock::text ( "the server went to a scene this game does not have, or that does not read" );
+		endpoint_disconnect ( of.link, 0, now );
+
+		return;
+
+	}
+
+	world::cells_resource_put ( *of.in, of.in->types.open_scene, told );
+	mirror_settle ( of.replicas, *of.in );
 
 }
 

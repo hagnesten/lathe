@@ -14,6 +14,11 @@ void net::mirror_start ( mirror& of, world::world& in ) {
 
 	of = mirror ( );
 	catalog_build ( in.types, of.catalog );
+	mirror_clear ( of, in );
+
+}
+
+void net::mirror_clear ( const mirror& of, world::world& in ) {
 
 	if ( of.catalog.net_entity < 0 )
 		return;
@@ -28,10 +33,32 @@ void net::mirror_start ( mirror& of, world::world& in ) {
 
 	while ( world::query_next ( in, all, walk, chunk ) )
 		for ( int32_t r = 0; r < chunk.count; r++ )
-			authored.push ( chunk.ids [ r ] );
+			if ( ids_net ( of.ids, chunk.ids [ r ] ) == 0 )
+				authored.push ( chunk.ids [ r ] );
 
 	for ( world::entity which : authored )
-		world::hierarchy_destroy_tree ( in, which );
+		if ( world::entities_alive ( in.entities, which ) )
+			world::hierarchy_destroy_tree ( in, which );
+
+}
+
+void net::mirror_settle ( mirror& of, world::world& in ) {
+
+	mirror_clear ( of, in );
+
+	for ( mirrored& one : of.entities ) {
+
+		if ( !one.spawned || one.ahead || ( of.slot >= 0 && one.owner == of.slot ) )
+			continue;
+
+		one.applied = 0;
+
+		const published_state* newest = mirror_due ( of, in, one );
+
+		if ( newest )
+			mirror_apply ( of, in, one, *newest );
+
+	}
 
 }
 

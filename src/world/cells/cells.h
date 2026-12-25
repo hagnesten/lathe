@@ -75,6 +75,20 @@ namespace world {
 
 	}
 
+	template < typename part >
+	bool cells_resource_put ( world& in, int32_t type, const part& from ) {
+
+		uint8_t* cell = type >= 0 ? resource_add ( in, type ) : nullptr;
+
+		if ( !cell )
+			return false;
+
+		stock::bytes_copy ( cell, &from, sizeof ( part ) );
+
+		return true;
+
+	}
+
 	template < typename handle >
 	store_handle cells_handle ( const handle& of ) {
 

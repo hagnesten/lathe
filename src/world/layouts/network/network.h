@@ -147,4 +147,13 @@ namespace world {
 
 	};
 
+	template < >
+	inline constexpr field_row rows_fields < own_open_scene > [ ] = {
+
+		ROWS_FIELD ( own_open_scene, name ),
+		ROWS_FIELD ( own_open_scene, changes ),
+		ROWS_FIELD ( own_open_scene, spare, .spare = true )
+
+	};
+
 }

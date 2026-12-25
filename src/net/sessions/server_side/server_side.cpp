@@ -10,6 +10,7 @@
 #include "stock/strings/paths/paths.h"
 #include "os/files/files/files.h"
 #include "world/cells/cells.h"
+#include "world/passage/passage.h"
 
 bool net::server_side_open ( server_side& of, world::world& in, world::schedule& plan, const server_settings& settings, const os::net_address* at, wire_hub* hub, stock::text& why ) {
 
@@ -1023,6 +1024,10 @@ void net::server_side_replicate ( server_side& of, int64_t now ) {
 
 	}
 
+	for ( int32_t slot = 0; slot < of.seats.count ( ); slot++ )
+		if ( !server_side_late ( of, slot ) )
+			server_side_scene ( of, slot, *of.in );
+
 	for ( const outgoing& one : of.replicas.reliable )
 		endpoint_send ( of.link, of.seats [ one.slot ].link, channel::RELIABLE, one.bytes.data ( ), one.bytes.count ( ) );
 
@@ -1050,6 +1055,26 @@ void net::server_side_replicate ( server_side& of, int64_t now ) {
 
 	delaying_keep ( of.delayed, *of.in, of.tick );
 	server_side_delayed ( of );
+
+}
+
+void net::server_side_scene ( server_side& of, int32_t slot, const world::world& shown ) {
+
+	seat& to = of.seats [ slot ];
+	uint64_t name = 0;
+	uint32_t changes = world::passage_changes ( shown, name );
+
+	if ( to.state != seat_state::TAKEN || !to.welcomed || to.scene == changes )
+		return;
+
+	of.scratch.clear ( );
+	of.scratch.u8 ( MESSAGES_SCENE );
+	of.scratch.u64 ( name );
+	of.scratch.u32 ( changes );
+	of.scratch.finish ( );
+
+	if ( endpoint_send ( of.link, to.link, channel::RELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) ) )
+		to.scene = changes;
 
 }
 
@@ -1126,6 +1151,7 @@ void net::server_side_delayed ( server_side& of ) {
 		if ( !of.seats [ slot ].welcomed )
 			server_side_welcome ( of, slot );
 
+		server_side_scene ( of, slot, of.delayed.in );
 		publisher_views ( from, of.delayed.in, slot );
 		server_side_snapshot ( of, slot );
 

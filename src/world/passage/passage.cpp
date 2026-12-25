@@ -6,6 +6,7 @@
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/links/transforms/transforms.h"
 #include "world/patterns/patterns.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/strings/writer/writer.h"
 
 void world::passage_offer ( world& into, const stock::text& name, const stock::text& letters ) {
@@ -24,17 +25,38 @@ int32_t world::passage_find ( const world& in, const char* name ) {
 
 }
 
-bool world::passage_stays ( const world& in, entity one ) {
+int32_t world::passage_find ( const world& in, uint64_t hash ) {
+
+	for ( int32_t i = 0; i < in.scene_files.count ( ); i++ )
+		if ( stock::hash_of ( in.scene_files [ i ].name ) == hash )
+			return i;
+
+	return -1;
+
+}
+
+uint32_t world::passage_changes ( const world& in, uint64_t& hash ) {
+
+	own_open_scene now;
+
+	cells_resource ( in, in.types.open_scene, now );
+	hash = now.name;
+
+	return now.changes;
+
+}
+
+bool world::passage_stays ( const world& in, entity one, bool mirrored ) {
 
 	for ( entity at = one; at.valid ( ); at = hierarchy_parent ( in, at ) )
-		if ( world_has ( in, at, in.types.stays ) )
+		if ( world_has ( in, at, in.types.stays ) || ( mirrored && ( world_has ( in, at, in.types.net_entity ) || world_has ( in, at, in.types.net_part ) ) ) )
 			return true;
 
 	return false;
 
 }
 
-void world::passage_leave ( world& in ) {
+void world::passage_leave ( world& in, bool mirrored ) {
 
 	stock::list < entity > staying;
 	stock::list < entity > leaving;
@@ -48,9 +70,9 @@ void world::passage_leave ( world& in ) {
 
 		entity parent = hierarchy_parent ( in, one );
 
-		if ( !passage_stays ( in, one ) )
+		if ( !passage_stays ( in, one, mirrored ) )
 			leaving.push ( one );
-		else if ( parent.valid ( ) && !passage_stays ( in, parent ) )
+		else if ( parent.valid ( ) && !passage_stays ( in, parent, mirrored ) )
 			staying.push ( one );
 
 	}
@@ -133,7 +155,7 @@ void world::passage_enter ( world& into, const pattern_library& library ) {
 
 }
 
-bool world::passage_open ( world& in, int32_t file ) {
+bool world::passage_open ( world& in, int32_t file, bool mirrored ) {
 
 	if ( file < 0 || file >= in.scene_files.count ( ) )
 		return false;
@@ -154,8 +176,15 @@ bool world::passage_open ( world& in, int32_t file ) {
 	}
 
 	patterns_gather ( library );
-	passage_leave ( in );
+	passage_leave ( in, mirrored );
 	passage_enter ( in, library );
+
+	own_open_scene now;
+
+	cells_resource ( in, in.types.open_scene, now );
+	now.name = stock::hash_of ( wanted.name );
+	now.changes++;
+	cells_resource_put ( in, in.types.open_scene, now );
 
 	return true;
 

@@ -903,13 +903,8 @@ bool code::module_open_scene ( lathe::context* at, const char* scene ) {
 	if ( network )
 		stock::bytes_copy ( &role, network + __builtin_offsetof ( lathe::network, role ), sizeof ( role ) );
 
-	if ( role != lathe::NETWORK_OFFLINE ) {
-
-		module_report_say ( at, lathe::report_level::FAULT, "the scene {} stays closed: an online game plays the level it was hosted with", &name, 1 );
-
+	if ( role == lathe::NETWORK_CLIENT )
 		return false;
-
-	}
 
 	if ( file < 0 ) {
 

@@ -28,6 +28,14 @@ namespace world {
 
 	};
 
+	struct own_open_scene {
+
+		uint64_t name = 0;
+		uint32_t changes = 0;
+		uint32_t spare = 0;
+
+	};
+
 	struct own_net_part {
 
 		uint32_t id = 0;

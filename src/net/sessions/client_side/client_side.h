@@ -212,6 +212,8 @@ namespace net {
 
 	double client_side_wanted ( const client_side& of );
 
+	void client_side_scene ( client_side& of, stock::pack_reader& in, int64_t now );
+
 	void client_side_give ( client_side& of, world::entity who, const lathe::input& given );
 
 	bool client_side_mine ( const client_side& of, const mirrored& one );

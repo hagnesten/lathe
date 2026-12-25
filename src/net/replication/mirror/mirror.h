@@ -70,6 +70,10 @@ namespace net {
 
 	void mirror_start ( mirror& of, world::world& in );
 
+	void mirror_clear ( const mirror& of, world::world& in );
+
+	void mirror_settle ( mirror& of, world::world& in );
+
 	bool mirror_take ( mirror& of, world::world& in, const uint8_t* bytes, int32_t size );
 
 	bool mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, int32_t size );

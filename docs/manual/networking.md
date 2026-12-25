@@ -740,6 +740,16 @@ While the files come in `network.joining` is true and `level_got` counts the byt
 - A level that came with the game is never changed. When the server's differs from it, joining fails and says so.
 - At most four players fetch at once, each at `level_rate`. A level holds up to 1024 files, 256 MB each and 2 GB together.
 
+### Changing the scene of an online game
+
+[`commands::open_scene`](scripting.md#going-to-another-scene) on the server takes the whole game to another scene. Nobody has to join again: slots, rights and connections stay as they are.
+
+- An entity with `stays` comes along on the server, and each player keeps their own copy of it. Give `stays` to the players' entities, or spawn new ones in the next scene.
+- Each client opens the scene from its own files when the server's word arrives, before anything new in it is spawned. Entities with `net_entity` come from the server, as they do when joining.
+- A player who joins later is told which scene is open and starts there. Watchers with a delay change when the delayed game does.
+- On a client `open_scene` does nothing and returns false, so a system that runs on both sides needs no check of its own.
+- The scene has to be part of the game each player has. A client without it leaves with `network.ended` at `NETWORK_END_VERSION`.
+
 ### When the host leaves
 
 A game hosted by one of its players ends when that player leaves, unless the project sets `hand_over` to 1. Then the server keeps one other player ready: once that player is in the game, it sends their computer the whole game, and once a second what has changed in it, and tells everyone else where to find it. When the host leaves, that computer starts a server from the newest copy and the others join it, each with the slot and rights they had. When the host stops answering instead, the others first try to reach it again for three seconds. The new host has every right, and the next player is kept ready in turn.

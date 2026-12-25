@@ -409,6 +409,7 @@ namespace world {
 		int32_t net_ahead = TYPES_NONE;
 		int32_t net_lent = TYPES_NONE;
 		int32_t net_part = TYPES_NONE;
+		int32_t open_scene = TYPES_NONE;
 		int32_t skeleton_3d = TYPES_NONE;
 		int32_t animator_3d = TYPES_NONE;
 		int32_t gesture_3d = TYPES_NONE;

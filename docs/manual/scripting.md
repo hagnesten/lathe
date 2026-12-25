@@ -589,7 +589,9 @@ void leave ( lathe::query < const door& > doors, lathe::commands make ) {
 
 The change is made with the system's other commands: those after it already work in the new scene. The same tick opens the same scene in every run and replay, and rewinding goes back across it. The scene's text is read when the game starts, so opening it does not wait for the disk; its pictures and models load as they are first needed, or beforehand with [`files.load`](#loading-files-ahead).
 
-`open_scene` returns false when no scene has that name, and in an online game, which plays the level it was hosted with. A scene that does not read leaves the world as it is. Each is reported in the log. Playing in the editor uses the open scene as it is now, saved or not. Shipping packs every scene in the game's folder and the files they name.
+In an online game the server decides, and every player goes along: see [Changing the scene of an online game](networking.md#changing-the-scene-of-an-online-game).
+
+`open_scene` returns false when no scene has that name, and on a client of an online game, which waits for the server. A scene that does not read leaves the world as it is. A missing or unreadable scene is reported in the log. Playing in the editor uses the open scene as it is now, saved or not. Shipping packs every scene in the game's folder and the files they name.
 
 ## Vectors and quaternions
 
