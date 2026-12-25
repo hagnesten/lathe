@@ -2668,6 +2668,7 @@ A parameter of a system that draws: menus and other interface. Call it each fram
 | `void enabled ( bool on )` | Whether the next item can be used, or is shown dimmed |
 | `void text_size ( float times )` | How many times as large the player wants every text, from 0.5 to 3. It counts from the next frame until it is set again |
 | `void color_vision ( ui_vision kind, float strength )` | Shifts the colors of the whole picture so that a player with weak color vision can tell them apart, from 0, not at all, to 1. It stays until it is set again |
+| `void captions ( ui_captions shown )` | Which captions the player wants to see: none, speech or all. It stays until it is set again |
 | `bool style ( const char* name )` | Gives the next item a class of the style file |
 | `bool screen ( const char* name, int32_t index )` | Yes while this screen is open; then add what is on it and call `end` |
 | `void push ( const char* name )` | Opens a screen on top of the others, from the next frame |
@@ -4916,6 +4917,7 @@ A parameter of any system: plays sounds and music and sets the mixer
 | `void play_on ( const char* bus, asset sound, float volume, float pitch, float speed )`<br>`void play_on ( const char* bus, const char* name, float volume, float pitch, float speed )` | Plays a sound on a bus. `speed`, from 0.25 to 4, plays it faster or slower at the same pitch |
 | `void play_at ( const vector3d& place, const char* name, float volume, float pitch, const char* bus, float near, float far, float walls )` | Plays a sound once at a place in the world: in full within `near`, silent past `far`, and muffled by walls when `walls` is above 0 |
 | `void play_when ( int64_t frame, const char* name, float volume, float pitch, const char* bus )` | Plays a sound on an exact frame of the sound clock |
+| `void caption ( const char* key, const char* speaker, float seconds, bool spoken )` | Shows a caption without a captions file: a text of the string tables, who says it, and how long it stays; 0 is as long as it takes to read |
 | `sound_facts look ( )` | The sound clock, and where the score that plays has come to |
 | `bus_facts listen ( const char* bus )` | The level, loudness and bands of a bus |
 | `void score ( const char* file, const char* part )` | Starts a score at a part, or at its first |
@@ -4996,6 +4998,16 @@ Where `ui.anchor` pins an item in its parent
 | `BOTTOM_LEFT` | The bottom left corner |
 | `BOTTOM` | The middle of the bottom edge |
 | `BOTTOM_RIGHT` | The bottom right corner |
+
+### ui_captions
+
+Which captions the player wants, for `ui.captions`
+
+| Value | What it does |
+| --- | --- |
+| `OFF` | None |
+| `SPEECH` | Only what is spoken, the choice a game starts with |
+| `ALL` | Speech and other sounds, such as a door |
 
 ### ui_align
 

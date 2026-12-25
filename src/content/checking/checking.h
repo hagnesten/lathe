@@ -153,6 +153,8 @@ namespace content {
 
 	bool checking_opens ( const stock::text& path, asset_kind kind, const stock::list < uint8_t >& bytes, stock::text& why );
 
+	bool checking_wanted ( const link_file& one );
+
 	uint64_t checking_stamp ( const link_file& one );
 
 	void checking_read ( const link_file& one, check_file& out );

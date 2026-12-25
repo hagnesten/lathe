@@ -16,6 +16,7 @@
 #include "os/files/files/files.h"
 #include "sound/formats/reading/reading.h"
 #include "sound/songs/notes/notes.h"
+#include "sound/sources/captions/captions.h"
 #include "sound/sources/sets/sets.h"
 #include "sound/tones/tone/tone.h"
 #include "sound/tracked/module/module.h"
@@ -422,6 +423,10 @@ bool content::checking_opens ( const stock::text& path, asset_kind kind, const s
 	models::model model;
 	maps::map_document map;
 	grid table;
+	sound::caption_file captions;
+
+	if ( sound::captions_known ( path ) )
+		return sound::captions_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), captions, why );
 
 	switch ( kind ) {
 
@@ -454,6 +459,12 @@ bool content::checking_opens ( const stock::text& path, asset_kind kind, const s
 			return true;
 
 	}
+
+}
+
+bool content::checking_wanted ( const link_file& one ) {
+
+	return one.kind != asset_kind::NONE || sound::captions_known ( one.path );
 
 }
 
@@ -512,7 +523,7 @@ void content::checking_files ( const asset_links& links, const check_levels& lev
 		const link_file& one = links.files [ i ];
 		const check_file* known = memory.files.find ( one.path );
 
-		if ( one.kind != asset_kind::NONE && ( !known || known->size != one.size || known->modified != one.modified || known->stamp != checking_stamp ( one ) || !known->fine ) )
+		if ( checking_wanted ( one ) && ( !known || known->size != one.size || known->modified != one.modified || known->stamp != checking_stamp ( one ) || !known->fine ) )
 			unread.push ( i );
 
 	}
@@ -533,7 +544,7 @@ void content::checking_files ( const asset_links& links, const check_levels& lev
 
 	for ( const link_file& one : links.files ) {
 
-		const check_file* known = one.kind != asset_kind::NONE && levels.on ( check_rule::UNREADABLE ) ? memory.files.find ( one.path ) : nullptr;
+		const check_file* known = checking_wanted ( one ) && levels.on ( check_rule::UNREADABLE ) ? memory.files.find ( one.path ) : nullptr;
 
 		if ( known && !known->fine )
 			out.push ( check_finding { check_rule::UNREADABLE, one.path, known->why } );

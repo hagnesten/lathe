@@ -3,6 +3,7 @@
 #include "content/grids/grids.h"
 #include "os/files/folders/folders.h"
 #include "play/enrolling/enrolling.h"
+#include "sound/sources/captions/captions.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -20,7 +21,7 @@ void workshop::harvesting_register ( action_registry& registry ) {
 		{
 			.name = "strings_gather",
 			.title = "Gather texts",
-			.description = "Finds every text the game names: in the say and plural calls of its code, and in the fields marked lathe::translated of its saved scenes and data. The ones no language has are added to the project's own language, with words made from the key. Lists what was added, one per line: the key, then the file and line that names it.",
+			.description = "Finds every text the game names: in the say, plural and caption calls of its code, in its captions files, and in the fields marked lathe::translated of its saved scenes and data. The ones no language has are added to the project's own language, with words made from the key. Lists what was added, one per line: the key, then the file and line that names it.",
 			.keywords = "language translation localization string text collect missing keys",
 			.needs = ACTION_NEEDS_PROJECT,
 			.run = harvesting_add
@@ -29,7 +30,7 @@ void workshop::harvesting_register ( action_registry& registry ) {
 		{
 			.name = "strings_unused",
 			.title = "Unused texts",
-			.description = "Lists the texts of the string tables that no code, scene or data of the game names, one key per line. A key the game puts together while it runs is listed too.",
+			.description = "Lists the texts of the string tables that no code, scene, captions file or data of the game names, one key per line. A key the game puts together while it runs is listed too.",
 			.keywords = "language translation localization string text orphans clean",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
@@ -60,13 +61,16 @@ void workshop::harvesting_code ( const stock::text& path, const stock::text& wor
 	code::lexer state;
 	code::token one;
 	int32_t step = 0;
+	bool captioned = false;
 
 	code::lex_start ( state, words.get ( ), words.size ( ), path.get ( ), nullptr );
 	state.quiet = true;
 
 	while ( code::lex ( state, one ) ) {
 
-		if ( step == 3 && one.kind == code::token_kind::STRING ) {
+		bool quoted = one.kind == code::token_kind::STRING;
+
+		if ( quoted && ( step == 3 || step == 5 ) ) {
 
 			stock::text key;
 
@@ -76,16 +80,35 @@ void workshop::harvesting_code ( const stock::text& path, const stock::text& wor
 		}
 
 		bool reached = code::token_mark ( one, "." ) || code::token_mark ( one, "->" );
-		bool called = one.kind == code::token_kind::NAME && ( code::token_is ( words.get ( ), one, "say" ) || code::token_is ( words.get ( ), one, "plural" ) );
+		bool caption = one.kind == code::token_kind::NAME && code::token_is ( words.get ( ), one, "caption" );
+		bool called = one.kind == code::token_kind::NAME && ( caption || code::token_is ( words.get ( ), one, "say" ) || code::token_is ( words.get ( ), one, "plural" ) );
 
-		if ( reached )
+		if ( reached ) {
+
 			step = 1;
-		else if ( step == 1 && called )
+
+		} else if ( step == 1 && called ) {
+
 			step = 2;
-		else if ( step == 2 && code::token_mark ( one, "(" ) )
+			captioned = caption;
+
+		} else if ( step == 2 && code::token_mark ( one, "(" ) ) {
+
 			step = 3;
-		else
+
+		} else if ( step == 3 && quoted && captioned ) {
+
+			step = 4;
+
+		} else if ( step == 4 && code::token_mark ( one, "," ) ) {
+
+			step = 5;
+
+		} else {
+
 			step = 0;
+
+		}
 
 	}
 
@@ -128,6 +151,28 @@ void workshop::harvesting_scene ( const world::type_registry& types, const stock
 				continue;
 
 			if ( harvesting_marked ( types, stock::text ( stock::lines_letters ( document, name ) ) ) && stock::lines_words ( document, i, k + 1, key ) )
+				harvesting_note ( out, key, path, document.lines [ i ].number );
+
+		}
+
+	}
+
+}
+
+void workshop::harvesting_captions ( const stock::text& path, const stock::text& words, stock::list < gathered_text >& out ) {
+
+	stock::lines_document document;
+
+	if ( !stock::lines_read ( words.get ( ), words.size ( ), document ) )
+		return;
+
+	for ( int32_t i = 1; i < stock::lines_count ( document ); i++ ) {
+
+		for ( int32_t k = 0; k + 1 < stock::lines_tokens ( document, i ); k++ ) {
+
+			stock::text key;
+
+			if ( stock::lines_token_at ( document, i, k )->kind == stock::lines_kind::WORD && stock::lines_token_at ( document, i, k + 1 )->kind == stock::lines_kind::TEXT && stock::lines_words ( document, i, k + 1, key ) )
 				harvesting_note ( out, key, path, document.lines [ i ].number );
 
 		}
@@ -189,16 +234,19 @@ void workshop::harvesting_walk ( const world::type_registry& types, const stock:
 		bool hidden = one.name.starts ( "." ) || one.name.find ( "/." ) >= 0 || one.name.find ( "\\." ) >= 0;
 		bool code = one.name.ends ( ".cpp" ) || one.name.ends ( ".h" );
 		bool scene = one.name.ends ( ".scene" ) || one.name.ends ( ".pattern" );
+		bool captions = sound::captions_known ( one.name );
 		stock::text words;
 		stock::text whole = stock::path_join ( root, one.name );
 
-		if ( one.folder || hidden || ( !code && !scene ) || !revising_load ( whole, words ) )
+		if ( one.folder || hidden || ( !code && !scene && !captions ) || !revising_load ( whole, words ) )
 			continue;
 
 		stock::text path = querying_relative ( root, whole );
 
 		if ( code )
 			harvesting_code ( path, words, out );
+		else if ( captions )
+			harvesting_captions ( path, words, out );
 		else
 			harvesting_scene ( types, path, words, out );
 

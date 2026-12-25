@@ -63,6 +63,14 @@ void tests::harvesting_reads_calls_in_code ( check& report ) {
 		said.add ( one.key ).letter ( ':' ).number ( one.line ).letter ( ' ' );
 
 	report.same ( said.take ( ), "menu.play:3 lives:4 ", "only calls that name a key count, not comments, quotes or other calls" );
+	found.clear ( );
+	said.clear ( );
+	workshop::harvesting_code ( stock::text ( "module/guard.cpp" ), stock::text ( "void f ( ) { out.caption ( \"halt\", \"guard\", 2.0f ); out.caption ( \"door\" ); screen.say ( \"one\", \"two\" ); }" ), found );
+
+	for ( const workshop::gathered_text& one : found )
+		said.add ( one.key ).letter ( ' ' );
+
+	report.same ( said.take ( ), "halt guard door one ", "a caption names its text and who says it" );
 	report.same ( workshop::harvesting_words ( stock::text ( "menu.new_game" ) ), "New game", "a new text says what its key does" );
 	report.same ( workshop::harvesting_words ( stock::text ( "quit" ) ), "Quit", "with no group as well" );
 
@@ -107,6 +115,9 @@ void tests::harvesting_lists_what_nothing_uses ( check& report ) {
 
 	report.expect ( ran.fine && ran.message == "2 texts are not used", ran.message.get ( ) );
 	report.same ( ran.value, "menu.resume\nscore\n", "the texts no code, scene or data names" );
+	build_write ( bench.files.game, "sounds/halt.captions", "lathe captions 1\nspeech \"score\" at 1 by \"menu.resume\"\n" );
+	ran = workshop::actions_command ( bench.registry, bench.at, "strings_unused" );
+	report.expect ( ran.fine && ran.value.empty ( ), "a captions file uses its texts and the names of who speaks" );
 	bench.opened.strings = stock::text ( );
 	ran = workshop::actions_command ( bench.registry, bench.at, "strings_gather" );
 	report.expect ( !ran.fine && !ran.message.empty ( ), "a game with no string tables says so" );

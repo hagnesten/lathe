@@ -27,6 +27,8 @@ namespace workshop {
 
 	void harvesting_scene ( const world::type_registry& types, const stock::text& path, const stock::text& words, stock::list < gathered_text >& out );
 
+	void harvesting_captions ( const stock::text& path, const stock::text& words, stock::list < gathered_text >& out );
+
 	void harvesting_rows ( const world::type_registry& types, const stock::text& root, stock::list < gathered_text >& out );
 
 	void harvesting_walk ( const world::type_registry& types, const stock::text& root, stock::list < gathered_text >& out );

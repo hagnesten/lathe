@@ -642,7 +642,7 @@ An import changes only the texts that differ, as one step to undo. It leaves out
 | `strings_remove key=menu.quit` | Takes a text out of every language |
 | `strings_language_add language=de name=Deutsch` | Makes the table of a new language |
 | `strings_gather` | Adds the texts the game names and no table has, and lists each with the file and line that names it |
-| `strings_unused` | Lists the texts no code, scene or data names |
+| `strings_unused` | Lists the texts no code, scene, captions file or data names |
 | `strings_export path=out/fr.po [language=fr]` | Writes the texts to a file; a `.csv` holds every language |
 | `strings_import path=out/fr.po [language=fr]` | Takes the texts of a file; `language` is for one that does not say its own |
 
@@ -1204,6 +1204,7 @@ With Touch on, the left mouse button is a finger on the screen: it presses on-sc
 | `game_stats [shown=on\|off]` | Shows or hides the stats; switches them over without `shown` |
 | `game_frame_rate fps=unlimited\|30\|60\|120\|144\|240` | Caps the frames a second |
 | `game_color_vision kind=full\|red\|green\|blue [show=filter\|seen] [strength=1]` | Shows the game with a color vision filter, or as seen without one |
+| `game_captions shown=off\|speech\|all [text=guard.halt] [speaker=names.guard]` | Picks which [captions](sound.md#captions) the game shows, and shows one text now |
 | `game_aspect aspect=project\|free\|16:9\|16:10\|4:3\|21:9\|9:16\|1:1` | Shapes the Game view. Play > Aspect |
 | `game_device [device=none\|phone\|phone_wide\|small_phone\|tablet\|handheld\|laptop\|television] [touch=on\|off] [quality=low\|medium\|high\|scene]` | Previews a device; choosing one sets touch and quality to what it has. Play > Preview device |
 

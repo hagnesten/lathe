@@ -164,7 +164,7 @@ Pick **Checks** in the Output view and press the check mark beside it to look th
 | Check | Finds | At first |
 | --- | --- | --- |
 | Missing files (`missing`) | A scene, map, model or code that names a file that is not there | Say so |
-| Damaged files (`unreadable`) | A picture, model, sound, film, font, map, table or light profile that does not open, and why | Say so |
+| Damaged files (`unreadable`) | A picture, model, sound, captions file, film, font, map, table or light profile that does not open, and why | Say so |
 | Capital letters (`letters`) | A file named with other capital letters than its own; Windows finds it, Linux does not | Say so |
 | Copies (`copies`) | Two files of one kind that hold the same bytes | Off |
 | Use of parts (`parts`) | A file outside a [part of the game](ship.md#parts) that uses one inside it, which a player may not have | Say so |

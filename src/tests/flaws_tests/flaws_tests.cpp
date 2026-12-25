@@ -52,6 +52,8 @@ void tests::flaws_are_found_by_every_rule ( check& report ) {
 	cooking_stripes ( stock::path_join ( bench.game, "art/hero.png" ) );
 	cooking_stripes ( stock::path_join ( bench.game, "art/twin.png" ) );
 	build_write ( bench.game, "project/lit.scene", "lathe scene 1\n@1 entity\n@1 light_3d.shade \"\"\n" );
+	build_write ( bench.game, "sounds/halt.captions", "lathe captions 1\nspeech \"halt\" at 1\n" );
+	build_write ( bench.game, "sounds/door.captions", "lathe captions 1\nsound\n" );
 	levels.of [ static_cast < int32_t > ( content::check_rule::COPIES ) ] = content::check_level::SAY;
 	report.expect ( content::links_scan ( links, bench.game ), "the game's folder is read" );
 	content::checking_run ( links, levels, memory, found );
@@ -59,6 +61,7 @@ void tests::flaws_are_found_by_every_rule ( check& report ) {
 	report.expect ( !flaws_has ( found, content::check_rule::MISSING, "project/lit.scene", "" ), "the field of a light is not taken for a file" );
 	report.expect ( flaws_has ( found, content::check_rule::LETTERS, "project/bench.scene", "art/hero.png" ) && flaws_count ( found, content::check_rule::LETTERS ) == 1, "Hero.png is not hero.png on every system, and nothing else is misspelled" );
 	report.expect ( flaws_has ( found, content::check_rule::UNREADABLE, "art/tiles.png", "" ) && flaws_has ( found, content::check_rule::UNREADABLE, "sounds/coin.wav", "" ) && !flaws_has ( found, content::check_rule::UNREADABLE, "art/hero.png", "" ), "a picture and a sound that do not open are found, and one that opens is not" );
+	report.expect ( flaws_has ( found, content::check_rule::UNREADABLE, "sounds/door.captions", "" ) && !flaws_has ( found, content::check_rule::UNREADABLE, "sounds/halt.captions", "" ), "a captions file with a mistake is found, and a good one is not" );
 	report.expect ( flaws_has ( found, content::check_rule::COPIES, "art/twin.png", "art/hero.png" ) && !flaws_has ( found, content::check_rule::COPIES, "sounds/coin.wav", "" ), "copies of one kind are found once" );
 
 	for ( content::check_level& one : levels.of )
