@@ -13,12 +13,14 @@
 #include "physics/soft/filling/filling.h"
 #include "physics/soft/growing/growing.h"
 #include "graphics/sheets/sheets.h"
+#include "physics/soft/tailoring/tailoring.h"
 #include "physics/soft/weaving/weaving.h"
 
 #define FORMING_FORMS_MOST 256
 #define FORMING_POOLS_MOST 16
 #define FORMING_ROUND_SIDES 24
 #define FORMING_SCALP 16
+#define FORMING_FINEST 98304
 
 namespace play {
 
@@ -96,6 +98,7 @@ namespace play {
 		physics::fabric how;
 		physics::jelly inside;
 		physics::hair_rule hair;
+		stock::text steps;
 
 		bool operator== ( const forming_weave& other ) const = default;
 
@@ -180,6 +183,10 @@ namespace play {
 	void forming_raise ( const forming_relief& from, forming_form& made );
 
 	void forming_take ( const forming_model& from, stock::vector3 scale, const forming_want& want, forming_form& out );
+
+	bool forming_steps ( const forming_weave& want, bool model, stock::list < physics::tailor_step >& out, stock::text& why );
+
+	uint64_t forming_cloth_shape ( const forming_weave& want, const physics::soft_form& form );
 
 	bool forming_find_cloth ( const char* path, const forming_weave& want, forming_cloth& out );
 

@@ -999,6 +999,7 @@
     <ClCompile Include="src\physics\soft\pressing\pressing.cpp" />
     <ClCompile Include="src\physics\soft\softness\softness.cpp" />
     <ClCompile Include="src\physics\soft\squeezing\squeezing.cpp" />
+    <ClCompile Include="src\physics\soft\tailoring\tailoring.cpp" />
     <ClCompile Include="src\physics\soft\tearing\tearing.cpp" />
     <ClCompile Include="src\physics\soft\weaving\weaving.cpp" />
     <ClCompile Include="src\physics\takes\takes.cpp" />
@@ -1845,6 +1846,7 @@
     <ClCompile Include="src\tests\smoothing_tests\smoothing_tests.cpp" />
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp" />
     <ClCompile Include="src\tests\sockets_tests\sockets_tests.cpp" />
+    <ClCompile Include="src\tests\soft_step_tests\soft_step_tests.cpp" />
     <ClCompile Include="src\tests\softness_tests\softness_tests.cpp" />
     <ClCompile Include="src\tests\solids_tests\solids_tests.cpp" />
     <ClCompile Include="src\tests\solver_tests\solver_tests.cpp" />
@@ -1899,6 +1901,7 @@
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
     <ClCompile Include="src\tests\tags_tests\tags_tests.cpp" />
     <ClCompile Include="src\tests\tailing_tests\tailing_tests.cpp" />
+    <ClCompile Include="src\tests\tailoring_tests\tailoring_tests.cpp" />
     <ClCompile Include="src\tests\takes_tests\takes_tests.cpp" />
     <ClCompile Include="src\tests\taking_tests\taking_tests.cpp" />
     <ClCompile Include="src\tests\talking_tests\talking_tests.cpp" />
@@ -2130,6 +2133,7 @@
     <ClCompile Include="src\workshop\stances\stances.cpp" />
     <ClCompile Include="src\workshop\starter\starter.cpp" />
     <ClCompile Include="src\workshop\stenciling\stenciling.cpp" />
+    <ClCompile Include="src\workshop\stepping\stepping.cpp" />
     <ClCompile Include="src\workshop\strolling\strolling.cpp" />
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp" />
     <ClCompile Include="src\workshop\surfacing\surfacing.cpp" />
@@ -2237,6 +2241,7 @@
     <ClCompile Include="src\workshop\views\stances\stances.cpp" />
     <ClCompile Include="src\workshop\views\start\start.cpp" />
     <ClCompile Include="src\workshop\views\states\states.cpp" />
+    <ClCompile Include="src\workshop\views\stepping\stepping.cpp" />
     <ClCompile Include="src\workshop\views\tabbing\tabbing.cpp" />
     <ClCompile Include="src\workshop\views\table\table.cpp" />
     <ClCompile Include="src\workshop\views\tone\tone.cpp" />
@@ -3331,6 +3336,7 @@
     <ClInclude Include="src\physics\soft\pressing\pressing.h" />
     <ClInclude Include="src\physics\soft\softness\softness.h" />
     <ClInclude Include="src\physics\soft\squeezing\squeezing.h" />
+    <ClInclude Include="src\physics\soft\tailoring\tailoring.h" />
     <ClInclude Include="src\physics\soft\tearing\tearing.h" />
     <ClInclude Include="src\physics\soft\weaving\weaving.h" />
     <ClInclude Include="src\physics\takes\takes.h" />
@@ -4194,6 +4200,7 @@
     <ClInclude Include="src\tests\smoothing_tests\smoothing_tests.h" />
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h" />
     <ClInclude Include="src\tests\sockets_tests\sockets_tests.h" />
+    <ClInclude Include="src\tests\soft_step_tests\soft_step_tests.h" />
     <ClInclude Include="src\tests\softness_tests\softness_tests.h" />
     <ClInclude Include="src\tests\solids_tests\solids_tests.h" />
     <ClInclude Include="src\tests\solver_tests\solver_tests.h" />
@@ -4248,6 +4255,7 @@
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
     <ClInclude Include="src\tests\tags_tests\tags_tests.h" />
     <ClInclude Include="src\tests\tailing_tests\tailing_tests.h" />
+    <ClInclude Include="src\tests\tailoring_tests\tailoring_tests.h" />
     <ClInclude Include="src\tests\takes_tests\takes_tests.h" />
     <ClInclude Include="src\tests\taking_tests\taking_tests.h" />
     <ClInclude Include="src\tests\talking_tests\talking_tests.h" />
@@ -4481,6 +4489,7 @@
     <ClInclude Include="src\workshop\stances\stances.h" />
     <ClInclude Include="src\workshop\starter\starter.h" />
     <ClInclude Include="src\workshop\stenciling\stenciling.h" />
+    <ClInclude Include="src\workshop\stepping\stepping.h" />
     <ClInclude Include="src\workshop\strolling\strolling.h" />
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />
     <ClInclude Include="src\workshop\surfacing\surfacing.h" />
@@ -4588,6 +4597,7 @@
     <ClInclude Include="src\workshop\views\stances\stances.h" />
     <ClInclude Include="src\workshop\views\start\start.h" />
     <ClInclude Include="src\workshop\views\states\states.h" />
+    <ClInclude Include="src\workshop\views\stepping\stepping.h" />
     <ClInclude Include="src\workshop\views\tabbing\tabbing.h" />
     <ClInclude Include="src\workshop\views\table\table.h" />
     <ClInclude Include="src\workshop\views\tone\tone.h" />

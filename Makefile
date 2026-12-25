@@ -1032,6 +1032,7 @@ SOURCES = \
 	src/physics/soft/pressing/pressing.cpp \
 	src/physics/soft/softness/softness.cpp \
 	src/physics/soft/squeezing/squeezing.cpp \
+	src/physics/soft/tailoring/tailoring.cpp \
 	src/physics/soft/tearing/tearing.cpp \
 	src/physics/soft/weaving/weaving.cpp \
 	src/physics/takes/takes.cpp \
@@ -1878,6 +1879,7 @@ SOURCES = \
 	src/tests/smoothing_tests/smoothing_tests.cpp \
 	src/tests/snapshots_tests/snapshots_tests.cpp \
 	src/tests/sockets_tests/sockets_tests.cpp \
+	src/tests/soft_step_tests/soft_step_tests.cpp \
 	src/tests/softness_tests/softness_tests.cpp \
 	src/tests/solids_tests/solids_tests.cpp \
 	src/tests/solver_tests/solver_tests.cpp \
@@ -1932,6 +1934,7 @@ SOURCES = \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
 	src/tests/tags_tests/tags_tests.cpp \
 	src/tests/tailing_tests/tailing_tests.cpp \
+	src/tests/tailoring_tests/tailoring_tests.cpp \
 	src/tests/takes_tests/takes_tests.cpp \
 	src/tests/taking_tests/taking_tests.cpp \
 	src/tests/talking_tests/talking_tests.cpp \
@@ -2163,6 +2166,7 @@ SOURCES = \
 	src/workshop/stances/stances.cpp \
 	src/workshop/starter/starter.cpp \
 	src/workshop/stenciling/stenciling.cpp \
+	src/workshop/stepping/stepping.cpp \
 	src/workshop/strolling/strolling.cpp \
 	src/workshop/suggesting/suggesting.cpp \
 	src/workshop/surfacing/surfacing.cpp \
@@ -2270,6 +2274,7 @@ SOURCES = \
 	src/workshop/views/stances/stances.cpp \
 	src/workshop/views/start/start.cpp \
 	src/workshop/views/states/states.cpp \
+	src/workshop/views/stepping/stepping.cpp \
 	src/workshop/views/tabbing/tabbing.cpp \
 	src/workshop/views/table/table.cpp \
 	src/workshop/views/tone/tone.cpp \
@@ -3378,6 +3383,7 @@ HEADERS = \
 	src/physics/soft/pressing/pressing.h \
 	src/physics/soft/softness/softness.h \
 	src/physics/soft/squeezing/squeezing.h \
+	src/physics/soft/tailoring/tailoring.h \
 	src/physics/soft/tearing/tearing.h \
 	src/physics/soft/weaving/weaving.h \
 	src/physics/takes/takes.h \
@@ -4241,6 +4247,7 @@ HEADERS = \
 	src/tests/smoothing_tests/smoothing_tests.h \
 	src/tests/snapshots_tests/snapshots_tests.h \
 	src/tests/sockets_tests/sockets_tests.h \
+	src/tests/soft_step_tests/soft_step_tests.h \
 	src/tests/softness_tests/softness_tests.h \
 	src/tests/solids_tests/solids_tests.h \
 	src/tests/solver_tests/solver_tests.h \
@@ -4295,6 +4302,7 @@ HEADERS = \
 	src/tests/tables_text_tests/tables_text_tests.h \
 	src/tests/tags_tests/tags_tests.h \
 	src/tests/tailing_tests/tailing_tests.h \
+	src/tests/tailoring_tests/tailoring_tests.h \
 	src/tests/takes_tests/takes_tests.h \
 	src/tests/taking_tests/taking_tests.h \
 	src/tests/talking_tests/talking_tests.h \
@@ -4528,6 +4536,7 @@ HEADERS = \
 	src/workshop/stances/stances.h \
 	src/workshop/starter/starter.h \
 	src/workshop/stenciling/stenciling.h \
+	src/workshop/stepping/stepping.h \
 	src/workshop/strolling/strolling.h \
 	src/workshop/suggesting/suggesting.h \
 	src/workshop/surfacing/surfacing.h \
@@ -4635,6 +4644,7 @@ HEADERS = \
 	src/workshop/views/stances/stances.h \
 	src/workshop/views/start/start.h \
 	src/workshop/views/states/states.h \
+	src/workshop/views/stepping/stepping.h \
 	src/workshop/views/tabbing/tabbing.h \
 	src/workshop/views/table/table.h \
 	src/workshop/views/tone/tone.h \

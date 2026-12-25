@@ -24,6 +24,25 @@ namespace physics {
 		float rest = 0.0f;
 		float give = 0.0f;
 		float firm = 0.0f;
+		float strong = 1.0f;
+
+	};
+
+	enum class soft_held : uint32_t {
+
+		AS_SET = 0,
+		HELD = 1,
+		FREED = 2
+
+	};
+
+	struct soft_treat {
+
+		float firm = 1.0f;
+		float bend = 1.0f;
+		float heavy = 1.0f;
+		float strong = 1.0f;
+		soft_held held = soft_held::AS_SET;
 
 	};
 
@@ -137,6 +156,8 @@ namespace physics {
 		stock::list < soft_cell > cells;
 		stock::list < cell_lanes > cell_rows;
 		stock::list < soft_spot > touches;
+		stock::list < soft_treat > treats;
+		bool anchored = false;
 		soft_look look;
 		soft_hair hair;
 
@@ -216,6 +237,8 @@ namespace physics {
 	void forms_pack_folds ( const stock::list < soft_fold >& folds, soft_form& of );
 
 	stock::vector3 forms_spot ( const soft_spot& of, const stock::list < stock::vector3 >& points );
+
+	float forms_treat ( const soft_form& of, const int32_t* points, int32_t count, float soft_treat::* which );
 
 	inline stock::wide_float forms_take ( const soft_point* points, const int32_t* which, stock::wide_vector3& at ) {
 

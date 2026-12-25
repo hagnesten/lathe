@@ -144,10 +144,12 @@ void physics::weaving_finish ( const fabric& how, bool woven, soft_form& of ) {
 	stock::list < float > masses;
 
 	masses.resize ( of.rest.count ( ) );
+	of.light.clear ( );
+	of.links.clear ( );
 
 	for ( const soft_face& face : of.faces )
 		for ( int32_t point : face.points )
-			masses [ point ] += weaving_area ( of, face ) * how.weight / 3.0f;
+			masses [ point ] += weaving_area ( of, face ) * how.weight / 3.0f * forms_treat ( of, &point, 1, &soft_treat::heavy );
 
 	for ( float mass : masses )
 		of.light.push ( mass > 0.0f ? 1.0f / mass : 0.0f );
@@ -164,11 +166,12 @@ void physics::weaving_finish ( const fabric& how, bool woven, soft_form& of ) {
 		link.points [ 0 ] = edge.ends [ 0 ];
 		link.points [ 1 ] = edge.ends [ 1 ];
 		link.rest = length;
-		link.firm = WEAVING_PULL / stock::max ( slants ? how.shear : how.stretch, WEAVING_GIVE_LEAST );
+		link.firm = WEAVING_PULL / stock::max ( slants ? how.shear : how.stretch, WEAVING_GIVE_LEAST ) * forms_treat ( of, edge.ends, 2, &soft_treat::firm );
+		link.strong = stock::min ( forms_treat ( of, edge.ends, 1, &soft_treat::strong ), forms_treat ( of, edge.ends + 1, 1, &soft_treat::strong ) );
 		link.give = length * length / ( link.firm * edge.area );
 
 		if ( edge.far [ 1 ] >= 0 && how.bend > 0.0f )
-			folds.push ( weaving_fold ( of, edge, how.bend ) );
+			folds.push ( weaving_fold ( of, edge, how.bend * forms_treat ( of, edge.ends, 2, &soft_treat::bend ) ) );
 
 	}
 

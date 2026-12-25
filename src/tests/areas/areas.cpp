@@ -441,6 +441,7 @@
 #include "tests/smoothing_tests/smoothing_tests.h"
 #include "tests/snapshots_tests/snapshots_tests.h"
 #include "tests/sockets_tests/sockets_tests.h"
+#include "tests/soft_step_tests/soft_step_tests.h"
 #include "tests/softness_tests/softness_tests.h"
 #include "tests/solids_tests/solids_tests.h"
 #include "tests/solver_tests/solver_tests.h"
@@ -493,6 +494,7 @@
 #include "tests/tables_text_tests/tables_text_tests.h"
 #include "tests/tags_tests/tags_tests.h"
 #include "tests/tailing_tests/tailing_tests.h"
+#include "tests/tailoring_tests/tailoring_tests.h"
 #include "tests/takes_tests/takes_tests.h"
 #include "tests/taking_tests/taking_tests.h"
 #include "tests/talking_tests/talking_tests.h"
@@ -1013,6 +1015,7 @@ void tests::areas_add ( suite& into ) {
 	smoothing_tests ( into );
 	snapshots_tests ( into );
 	sockets_tests ( into );
+	soft_step_tests ( into );
 	softness_tests ( into );
 	solids_tests ( into );
 	solver_tests ( into );
@@ -1065,6 +1068,7 @@ void tests::areas_add ( suite& into ) {
 	tables_text_tests ( into );
 	tags_tests ( into );
 	tailing_tests ( into );
+	tailoring_tests ( into );
 	takes_tests ( into );
 	taking_tests ( into );
 	talking_tests ( into );

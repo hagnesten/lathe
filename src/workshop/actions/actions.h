@@ -76,6 +76,8 @@ namespace workshop {
 
 	struct chopping_sheet;
 
+	struct stepping_sheet;
+
 	struct share_session;
 
 	struct assistant_session;
@@ -174,6 +176,7 @@ namespace workshop {
 		network_play* network = nullptr;
 		gauging_state* gauging = nullptr;
 		chopping_sheet* chopping = nullptr;
+		stepping_sheet* stepping = nullptr;
 		share_session* sharing = nullptr;
 		assistant_session* assistant = nullptr;
 		int32_t* window_wanted = nullptr;

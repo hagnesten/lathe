@@ -163,8 +163,8 @@ bool play::drape_looks_lines ( const world::world& in, world::entity one, stock:
 
 	}
 
-	for ( int32_t i = 0; i < draping_edges ( what, cloth ); i++ )
-		if ( draping_edge ( what, i ) )
+	for ( int32_t i = 0; i < points.count ( ) && what.want.kind != soft_kind::HAIR && out.count ( ) < DRAPE_LOOKS_LINES_MOST; i++ )
+		if ( draping_held ( what, cloth, i ) )
 			bodies_ring ( { }, { }, DRAPE_LOOKS_MARK, 2, physics::frames_whole ( points [ i ], block ), out );
 
 	if ( cloth.form.get ( )->hair.points > 0 )

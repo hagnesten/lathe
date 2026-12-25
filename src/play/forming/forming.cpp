@@ -1,6 +1,7 @@
 #include "play/forming/forming.h"
 #include "physics/breaking/recipes/recipes.h"
 #include "physics/liquid/skinning/skinning.h"
+#include "physics/soft/squeezing/squeezing.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "models/loading/loading.h"
 #include "content/packs/mounting/mounting.h"
@@ -518,6 +519,7 @@ void play::forming_fill_body ( const forming_model* from, forming_cloth& made ) 
 
 	physics::soft_form form;
 	physics::fill_surface surface;
+	stock::list < physics::tailor_step > steps;
 	const forming_weave& want = made.want;
 
 	if ( want.kind == soft_kind::BALL )
@@ -536,8 +538,21 @@ void play::forming_fill_body ( const forming_model* from, forming_cloth& made ) 
 
 	}
 
-	if ( physics::filling_body ( surface, want.inside, form, made.problem ) )
-		made.shape = stock::hash_bytes ( form.rest.data ( ), static_cast < int64_t > ( form.rest.count ( ) ) * sizeof ( stock::vector3 ) );
+	forming_steps ( want, from != nullptr, steps, made.problem );
+
+	if ( physics::filling_body ( surface, want.inside, form, made.problem ) ) {
+
+		if ( !steps.empty ( ) ) {
+
+			physics::tailoring_apply ( steps, form );
+			physics::filling_weigh ( want.inside.mass, form );
+			physics::squeezing_pack ( form, want.inside.stiffness, want.inside.bulge );
+
+		}
+
+		made.shape = forming_cloth_shape ( want, form );
+
+	}
 
 	made.form = stock::shared < physics::soft_form > ( stock::move ( form ), stock::memory_tag::ASSETS );
 
@@ -570,18 +585,46 @@ void play::forming_grow_hair ( const forming_model* from, forming_cloth& made ) 
 
 }
 
+bool play::forming_steps ( const forming_weave& want, bool model, stock::list < physics::tailor_step >& out, stock::text& why ) {
+
+	if ( physics::tailoring_read ( want.steps.get ( ), out, why ) && physics::tailoring_suits ( out, want.kind == soft_kind::CLOTH, model, why ) )
+		return true;
+
+	out.clear ( );
+
+	return false;
+
+}
+
+uint64_t play::forming_cloth_shape ( const forming_weave& want, const physics::soft_form& form ) {
+
+	uint64_t shape = stock::hash_bytes ( form.rest.data ( ), static_cast < int64_t > ( form.rest.count ( ) ) * sizeof ( stock::vector3 ) );
+
+	return want.steps.empty ( ) ? shape : stock::hash_bytes ( want.steps.get ( ), want.steps.size ( ), shape );
+
+}
+
 void play::forming_weave_cloth ( const forming_model* from, forming_cloth& made ) {
 
 	stock::list < stock::vector3 > points;
+	stock::list < physics::tailor_step > steps;
 	physics::soft_form form;
 	const forming_weave& want = made.want;
 
+	forming_steps ( want, from != nullptr, steps, made.problem );
+
 	if ( from ) {
+
+		stock::list < stock::vector2 > pictures = from->pictures;
+		stock::list < int32_t > corners = from->corners;
 
 		for ( stock::vector3 point : from->points )
 			points.push ( point * want.scale );
 
-		physics::weaving_model ( points.data ( ), from->pictures.data ( ), points.count ( ), from->corners.data ( ), from->corners.count ( ) / 3, want.how, form, made.problem );
+		for ( int32_t i = physics::tailoring_finer ( steps ); i > 0 && corners.count ( ) < FORMING_FINEST; i-- )
+			physics::tailoring_split ( points, pictures, corners );
+
+		physics::weaving_model ( points.data ( ), pictures.data ( ), points.count ( ), corners.data ( ), corners.count ( ) / 3, want.how, form, made.problem );
 
 	} else {
 
@@ -589,7 +632,17 @@ void play::forming_weave_cloth ( const forming_model* from, forming_cloth& made 
 
 	}
 
-	made.shape = stock::hash_bytes ( form.rest.data ( ), static_cast < int64_t > ( form.rest.count ( ) ) * sizeof ( stock::vector3 ) );
+	if ( !steps.empty ( ) && !form.faces.empty ( ) ) {
+
+		physics::tailoring_apply ( steps, form );
+		physics::weaving_finish ( want.how, !from, form );
+
+		if ( form.faces.empty ( ) )
+			made.problem = stock::text ( "the steps cut all of the cloth away" );
+
+	}
+
+	made.shape = forming_cloth_shape ( want, form );
 	made.form = stock::shared < physics::soft_form > ( stock::move ( form ), stock::memory_tag::ASSETS );
 
 }

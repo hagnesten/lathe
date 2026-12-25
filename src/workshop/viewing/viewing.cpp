@@ -4,6 +4,7 @@
 #include "workshop/views/cels/cels.h"
 #include "workshop/views/changes/changes.h"
 #include "workshop/views/chopping/chopping.h"
+#include "workshop/views/stepping/stepping.h"
 #include "workshop/views/code/code.h"
 #include "workshop/views/console/console.h"
 #include "workshop/views/content/content.h"
@@ -84,7 +85,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::ORDER, "order", "System Order", gui::glyph::LIST, view_home::BELOW, views_order },
 	{ dock_view::INPUT, "input", "Input", gui::glyph::KEYS, view_home::MIDDLE, views_input },
 	{ dock_view::CELS, "cels", "Cel Sheet", gui::glyph::PICTURE, view_home::MIDDLE, views_cels },
-	{ dock_view::CUTS, "cuts", "Cuts", gui::glyph::BOX, view_home::BELOW, views_chopping }
+	{ dock_view::CUTS, "cuts", "Cuts", gui::glyph::BOX, view_home::BELOW, views_chopping },
+	{ dock_view::STEPS, "steps", "Soft Steps", gui::glyph::BRUSH, view_home::BELOW, views_stepping }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

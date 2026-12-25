@@ -21,6 +21,7 @@
 #include "workshop/views/grips/grips.h"
 #include "workshop/views/doll/doll.h"
 #include "workshop/views/chopping/chopping.h"
+#include "workshop/views/stepping/stepping.h"
 #include "workshop/views/physics/physics.h"
 #include "workshop/views/measure/measure.h"
 #include "play/pixeling/pixeling.h"
@@ -791,7 +792,12 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 		} else if ( chosen.valid ( ) ) {
 
+			stepping_edit stepped;
+
 			views_space_collider ( *in, chosen, eye, view.over_lines );
+
+			if ( views_stepping_scene ( made, *in, stepped ) )
+				views_stepping_draw ( made, *in, stepped, eye, view.over_lines );
 
 			fitting = views_doll_draw ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), view.over_lines );
 

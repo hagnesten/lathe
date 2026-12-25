@@ -3385,6 +3385,9 @@
     <Filter Include="src\physics\soft\squeezing">
       <UniqueIdentifier>{85B5D955-9FC1-FD8A-1F3B-E654041F2441}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\soft\tailoring">
+      <UniqueIdentifier>{A86796B7-B67E-EEE2-BB72-82F9E36FC102}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\soft\tearing">
       <UniqueIdentifier>{FADB0711-BA33-DBDD-2A2D-78B0D439E246}</UniqueIdentifier>
     </Filter>
@@ -6109,6 +6112,9 @@
     <Filter Include="src\tests\sockets_tests">
       <UniqueIdentifier>{5FBCB629-B574-B9A6-B791-A5C4CD555FF2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\soft_step_tests">
+      <UniqueIdentifier>{6D866987-A1F5-D8A0-6A05-9F62D49FF9C3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\softness_tests">
       <UniqueIdentifier>{615D8FA0-E3CF-83CA-9893-1503D2C5DE4C}</UniqueIdentifier>
     </Filter>
@@ -6270,6 +6276,9 @@
     </Filter>
     <Filter Include="src\tests\tailing_tests">
       <UniqueIdentifier>{0162EDBD-869D-9701-ECF5-6B6BDB400F0A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\tailoring_tests">
+      <UniqueIdentifier>{772767AC-89BE-B05E-00A1-E3DE79990759}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\takes_tests">
       <UniqueIdentifier>{B300B798-8967-93C6-3C2D-18081C0742C4}</UniqueIdentifier>
@@ -6985,6 +6994,9 @@
     <Filter Include="src\workshop\stenciling">
       <UniqueIdentifier>{C842474A-B62B-6C44-51C0-383A9F01E689}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\stepping">
+      <UniqueIdentifier>{5B61083B-C27E-4E68-3455-C9878151791A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\strolling">
       <UniqueIdentifier>{73B4B13C-5569-457D-445D-E38EF15F256D}</UniqueIdentifier>
     </Filter>
@@ -7308,6 +7320,9 @@
     </Filter>
     <Filter Include="src\workshop\views\states">
       <UniqueIdentifier>{2F9E339D-F63C-F842-A259-46DC40AA0589}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\stepping">
+      <UniqueIdentifier>{86F962B5-5CE8-CA97-39B3-691B71F6A103}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\tabbing">
       <UniqueIdentifier>{03EB6098-3FEF-C32B-308E-939C26EC2F5D}</UniqueIdentifier>
@@ -10440,6 +10455,9 @@
     <ClCompile Include="src\physics\soft\squeezing\squeezing.cpp">
       <Filter>src\physics\soft\squeezing</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\soft\tailoring\tailoring.cpp">
+      <Filter>src\physics\soft\tailoring</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\soft\tearing\tearing.cpp">
       <Filter>src\physics\soft\tearing</Filter>
     </ClCompile>
@@ -12978,6 +12996,9 @@
     <ClCompile Include="src\tests\sockets_tests\sockets_tests.cpp">
       <Filter>src\tests\sockets_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\soft_step_tests\soft_step_tests.cpp">
+      <Filter>src\tests\soft_step_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\softness_tests\softness_tests.cpp">
       <Filter>src\tests\softness_tests</Filter>
     </ClCompile>
@@ -13139,6 +13160,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\tailing_tests\tailing_tests.cpp">
       <Filter>src\tests\tailing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\tailoring_tests\tailoring_tests.cpp">
+      <Filter>src\tests\tailoring_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\takes_tests\takes_tests.cpp">
       <Filter>src\tests\takes_tests</Filter>
@@ -13833,6 +13857,9 @@
     <ClCompile Include="src\workshop\stenciling\stenciling.cpp">
       <Filter>src\workshop\stenciling</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\stepping\stepping.cpp">
+      <Filter>src\workshop\stepping</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\strolling\strolling.cpp">
       <Filter>src\workshop\strolling</Filter>
     </ClCompile>
@@ -14153,6 +14180,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\states\states.cpp">
       <Filter>src\workshop\views\states</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\stepping\stepping.cpp">
+      <Filter>src\workshop\views\stepping</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\tabbing\tabbing.cpp">
       <Filter>src\workshop\views\tabbing</Filter>
@@ -17432,6 +17462,9 @@
     <ClInclude Include="src\physics\soft\squeezing\squeezing.h">
       <Filter>src\physics\soft\squeezing</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\soft\tailoring\tailoring.h">
+      <Filter>src\physics\soft\tailoring</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\soft\tearing\tearing.h">
       <Filter>src\physics\soft\tearing</Filter>
     </ClInclude>
@@ -20021,6 +20054,9 @@
     <ClInclude Include="src\tests\sockets_tests\sockets_tests.h">
       <Filter>src\tests\sockets_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\soft_step_tests\soft_step_tests.h">
+      <Filter>src\tests\soft_step_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\softness_tests\softness_tests.h">
       <Filter>src\tests\softness_tests</Filter>
     </ClInclude>
@@ -20182,6 +20218,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\tailing_tests\tailing_tests.h">
       <Filter>src\tests\tailing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tailoring_tests\tailoring_tests.h">
+      <Filter>src\tests\tailoring_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\takes_tests\takes_tests.h">
       <Filter>src\tests\takes_tests</Filter>
@@ -20882,6 +20921,9 @@
     <ClInclude Include="src\workshop\stenciling\stenciling.h">
       <Filter>src\workshop\stenciling</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\stepping\stepping.h">
+      <Filter>src\workshop\stepping</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\strolling\strolling.h">
       <Filter>src\workshop\strolling</Filter>
     </ClInclude>
@@ -21202,6 +21244,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\states\states.h">
       <Filter>src\workshop\views\states</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\stepping\stepping.h">
+      <Filter>src\workshop\views\stepping</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\tabbing\tabbing.h">
       <Filter>src\workshop\views\tabbing</Filter>

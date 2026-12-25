@@ -12,8 +12,10 @@ void physics::squeezing_pack ( soft_form& of, float stiffness, float bulge ) {
 		for ( int32_t c = 0; c < 3; c++ )
 			stock::wide_set ( made.back [ c ], lane, one.back [ c ] );
 
-		made.shape_give [ lane ] = 1.0f / ( shape * one.volume );
-		made.volume_give [ lane ] = 1.0f / ( volume * one.volume );
+		float firm = forms_treat ( of, one.points, 4, &soft_treat::firm );
+
+		made.shape_give [ lane ] = 1.0f / ( shape * one.volume * firm );
+		made.volume_give [ lane ] = 1.0f / ( volume * one.volume * firm );
 
 	} );
 

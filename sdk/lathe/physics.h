@@ -467,6 +467,7 @@ namespace lathe {
 		bool collide = true;
 		bool folds = false;
 		bool spare [ 6 ] = { };
+		text steps;
 
 	};
 
@@ -498,6 +499,7 @@ namespace lathe {
 		uint32_t layer = 0;
 		bool collide = true;
 		bool spare [ 3 ] = { };
+		text steps;
 
 	};
 

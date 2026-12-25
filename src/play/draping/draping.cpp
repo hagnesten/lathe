@@ -79,7 +79,7 @@ void play::draping_ready ( world::world& in, shared_space& of, float step, drape
 
 		}
 
-		if ( made.head.key && draping_moved ( { made.head.position, made.head.rotation }, at, body, step ) )
+		if ( made.head.key && draping_moved ( { made.head.position, made.head.rotation }, at, body && !cloth.form.get ( )->anchored, step ) )
 			draping_carry ( place, made );
 
 		job.strength = what.strength;
@@ -147,7 +147,7 @@ void play::draping_end ( world::world& in, shared_space& of, float step, jobs::p
 		if ( !work [ i ].taken )
 			physics::softness_finish ( of.space, work [ i ].run, step );
 
-		if ( work [ i ].form.get ( )->cells.empty ( ) || ( !work [ i ].taken && work [ i ].run.points.empty ( ) ) )
+		if ( work [ i ].form.get ( )->cells.empty ( ) || ( work [ i ].form.get ( )->anchored && !work [ i ].taken ) || ( !work [ i ].taken && work [ i ].run.points.empty ( ) ) )
 			continue;
 
 		now [ i ].block = work [ i ].fit.block;
@@ -271,6 +271,7 @@ void play::draping_cloth ( const world::world& in, const lathe::cloth_3d& from, 
 	out.color = { from.color.x, from.color.y, from.color.z, from.color.w };
 	out.metal = from.metal;
 	out.rough = from.rough;
+	out.want.steps = stock::text ( world::cells_text ( in, from.steps ) );
 	out.strength = from.strength;
 	out.hold = from.hold;
 	out.rule.damping = stock::max ( from.damping, 0.0f );
@@ -281,7 +282,7 @@ void play::draping_cloth ( const world::world& in, const lathe::cloth_3d& from, 
 	out.rule.layer = from.layer;
 	out.rule.collide = from.collide;
 	out.rule.folds = from.folds;
-	out.mark = stock::hash_bytes ( &from, sizeof ( from ) );
+	out.mark = stock::hash_bytes ( &from, __builtin_offsetof ( lathe::cloth_3d, steps ) );
 
 }
 
@@ -289,6 +290,7 @@ void play::draping_body ( const world::world& in, const lathe::soft_body_3d& fro
 
 	out.want.kind = from.shape == lathe::SOFT_MODEL ? soft_kind::MODEL : from.shape == lathe::SOFT_BOX ? soft_kind::BOX : soft_kind::BALL;
 	out.want.size = { from.size.x, from.size.y, from.size.z };
+	out.want.steps = stock::text ( world::cells_text ( in, from.steps ) );
 	out.want.inside.mass = stock::max ( from.mass, DRAPING_LIGHTEST );
 	out.want.inside.stiffness = from.stiffness * 1000.0f;
 	out.want.inside.bulge = from.bulge;
@@ -305,7 +307,7 @@ void play::draping_body ( const world::world& in, const lathe::soft_body_3d& fro
 	out.rule.rate = from.rate;
 	out.rule.layer = from.layer;
 	out.rule.collide = from.collide;
-	out.mark = stock::hash_bytes ( &from, sizeof ( from ) );
+	out.mark = stock::hash_bytes ( &from, __builtin_offsetof ( lathe::soft_body_3d, steps ) );
 
 }
 
@@ -502,6 +504,18 @@ bool play::draping_edge ( const drape_soft& what, int32_t point ) {
 
 }
 
+bool play::draping_held ( const drape_soft& what, const forming_cloth& cloth, int32_t point ) {
+
+	const stock::list < physics::soft_treat >& treats = cloth.form.get ( )->treats;
+	physics::soft_held held = point < treats.count ( ) ? treats [ point ].held : physics::soft_held::AS_SET;
+
+	if ( held != physics::soft_held::AS_SET )
+		return held == physics::soft_held::HELD;
+
+	return point < draping_edges ( what, cloth ) && draping_edge ( what, point );
+
+}
+
 void play::draping_hold ( const forming_cloth& cloth, const drape_soft& what, const physics::far_pose& at, world::entity one, const stock::list < drape_pin >& pins, drape& of, stock::list < physics::soft_pin >& out ) {
 
 	const stock::list < stock::vector3 >& rest = cloth.form.get ( )->rest;
@@ -549,8 +563,8 @@ void play::draping_hold ( const forming_cloth& cloth, const drape_soft& what, co
 		if ( !taken [ i ] && i % cloth.form.get ( )->hair.points < 2 )
 			out.push ( { i, of.state.from, physics::pose_point ( near, rest [ i ] ) } );
 
-	for ( int32_t i = 0; i < draping_edges ( what, cloth ); i++ )
-		if ( !taken [ i ] && draping_edge ( what, i ) )
+	for ( int32_t i = 0; i < rest.count ( ) && what.want.kind != soft_kind::HAIR; i++ )
+		if ( !taken [ i ] && draping_held ( what, cloth, i ) )
 			out.push ( { i, of.state.from, physics::pose_point ( near, rest [ i ] ) } );
 
 }

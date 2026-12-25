@@ -200,6 +200,20 @@ void physics::forms_pack_folds ( const stock::list < soft_fold >& folds, soft_fo
 
 }
 
+float physics::forms_treat ( const soft_form& of, const int32_t* points, int32_t count, float soft_treat::* which ) {
+
+	float sum = 0.0f;
+
+	if ( of.treats.empty ( ) )
+		return 1.0f;
+
+	for ( int32_t i = 0; i < count; i++ )
+		sum += of.treats [ points [ i ] ].*which;
+
+	return sum / static_cast < float > ( count );
+
+}
+
 stock::vector3 physics::forms_spot ( const soft_spot& of, const stock::list < stock::vector3 >& points ) {
 
 	stock::vector3 at;

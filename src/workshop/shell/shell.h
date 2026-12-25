@@ -21,6 +21,7 @@
 #include "workshop/networking/networking.h"
 #include "workshop/gauging/gauging.h"
 #include "workshop/chopping/chopping.h"
+#include "workshop/stepping/stepping.h"
 #include "workshop/sharing/session/session.h"
 #include "workshop/assisting/assisting.h"
 #include "code/live/screen/screen.h"
@@ -701,6 +702,7 @@ namespace workshop {
 		network_play network;
 		gauging_state gauging;
 		chopping_sheet chopping;
+		stepping_sheet stepping;
 		share_session sharing;
 		stock::text sharing_name;
 		stock::text sharing_typed;

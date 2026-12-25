@@ -150,6 +150,8 @@ namespace play {
 
 	bool draping_edge ( const drape_soft& what, int32_t point );
 
+	bool draping_held ( const drape_soft& what, const forming_cloth& cloth, int32_t point );
+
 	void draping_settle ( const physics::space& in, const physics::soft_form& form, physics::soft_rule rule, const stock::list < physics::soft_pin >& pins, physics::soft_state& of );
 
 	void draping_hold ( const forming_cloth& cloth, const drape_soft& what, const physics::far_pose& at, world::entity one, const stock::list < drape_pin >& pins, drape& of, stock::list < physics::soft_pin >& out );

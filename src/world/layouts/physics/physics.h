@@ -761,7 +761,8 @@ namespace world {
 		ROWS_FIELD ( lathe::cloth_3d, layer, .layers = field_layers::ONE, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
 		ROWS_FIELD ( lathe::cloth_3d, collide, .tip = "Rests on and pushes other bodies" ),
 		ROWS_FIELD ( lathe::cloth_3d, folds, .tip = "Keeps its own layers apart where it folds; costs about as much again" ),
-		ROWS_FIELD ( lathe::cloth_3d, spare, .spare = true )
+		ROWS_FIELD ( lathe::cloth_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::cloth_3d, steps, .tip = "What is done to its parts, one step after another, as the Soft Steps view writes them; they run again when the model changes" )
 
 	};
 
@@ -785,7 +786,8 @@ namespace world {
 		ROWS_FIELD ( lathe::soft_body_3d, rate, .least = 30.0, .most = 3840.0, .tip = "How many times a second it is solved; more is stiffer and costs more" ),
 		ROWS_FIELD ( lathe::soft_body_3d, layer, .layers = field_layers::ONE, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
 		ROWS_FIELD ( lathe::soft_body_3d, collide, .tip = "Rests on and pushes other bodies" ),
-		ROWS_FIELD ( lathe::soft_body_3d, spare, .spare = true )
+		ROWS_FIELD ( lathe::soft_body_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::soft_body_3d, steps, .tip = "What is done to its parts, one step after another, as the Soft Steps view writes them; they run again when the model changes" )
 
 	};
 

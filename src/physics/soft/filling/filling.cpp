@@ -276,7 +276,7 @@ void physics::filling_weigh ( float mass, soft_form& out ) {
 
 	for ( const soft_cell& one : out.cells )
 		for ( int32_t point : one.points )
-			masses [ point ] += mass * one.volume / ( volume * 4.0f );
+			masses [ point ] += mass * one.volume / ( volume * 4.0f ) * forms_treat ( out, &point, 1, &soft_treat::heavy );
 
 	out.light.clear ( );
 
