@@ -1347,7 +1347,7 @@ The same definition is every door:
 | Door | How |
 | --- | --- |
 | Command | `actions_command ( registry, context, "field_set id=@5 field=health.amount values=4" )`. Values with spaces are quoted, with `\"` and `\\` inside |
-| Command line | `lathe do level.scene field_set id=@5 field=position.value "values=1 2 3"` opens the scene file (or starts it), runs the action and saves the file if it changed. `--module <folder>` builds and loads a module first so its components can be used |
+| Command line | `lathe do level.scene field_set id=@5 field=position.value "values=1 2 3"` opens the scene file (or starts it), runs the action and saves the file if it changed. `--module <folder>` builds and loads a module first so its components can be used. `--project <file>` opens the scene as a part of that project, which actions that write into the game's folder need, such as `light_bake` |
 | Open editor | `lathe do --open play_start` runs the action in the editor that is open ([below](#commands-to-the-open-editor)) |
 | MCP tool | `lathe_<name>`, with a JSON schema made from the arguments: types, descriptions, choices as enums, entity patterns, the required list. `lathe tools` prints them all |
 | Finder | `actions_search ( registry, context, "undo", ready, found )` matches names, titles and keywords whatever the case, and with `ready` lists only what can run here |

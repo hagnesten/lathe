@@ -56,11 +56,7 @@ bool graphics::baking_make ( bake_order& order, jobs::pool& on, baked_light& out
 
 	if ( order.smooth ) {
 
-		bake_smooth even;
-
-		even.work = &work;
-		even.into = &out.texels;
-		jobs::parallel_for ( on, out.height, 1, even );
+		baking_even ( work, on );
 
 		return true;
 
@@ -347,6 +343,9 @@ void graphics::baking_spot ( const baking& work, const bake_texel& texel, path_p
 	const stock::vector3 corners [ 3 ] = { scene.points [ one.corners [ 0 ] ], scene.points [ one.corners [ 1 ] ], scene.points [ one.corners [ 2 ] ] };
 	float rest = 1.0f - texel.u - texel.v;
 	stock::vector3 at = corners [ 0 ] * rest + corners [ 1 ] * texel.u + corners [ 2 ] * texel.v;
+	stock::vector3 inward = ( corners [ 0 ] + corners [ 1 ] + corners [ 2 ] ) / 3.0f - at;
+
+	at = at + inward * stock::min ( BAKING_INSIDE / stock::max ( stock::length ( inward ) * work.out->fine, 0.000001f ), BAKING_INSIDE_MOST );
 
 	out.normal = stock::normalize ( scene.normals [ one.corners [ 0 ] ] * rest + scene.normals [ one.corners [ 1 ] ] * texel.u + scene.normals [ one.corners [ 2 ] ] * texel.v );
 	out.faces = stock::normalize ( stock::cross ( corners [ 1 ] - corners [ 0 ], corners [ 2 ] - corners [ 0 ] ) );
@@ -430,12 +429,12 @@ void graphics::bake_rows::operator ( ) ( const jobs::piece& part ) const {
 
 	for ( int64_t y = part.begin; y < part.end; y++ ) {
 
-		if ( work->order->stopping.load ( ) != 0 )
-			return;
-
 		for ( int64_t at = y * width; at < ( y + 1 ) * width; at++ ) {
 
 			bake_texel& one = work->texels [ static_cast < int32_t > ( at ) ];
+
+			if ( work->order->stopping.load ( ) != 0 )
+				return;
 
 			if ( one.triangle != BAKING_NONE )
 				baking_gather ( *work, at, one );
@@ -461,6 +460,7 @@ void graphics::baking_fill ( baking& work ) {
 		for ( int32_t at = 0; at < before.count ( ); at++ ) {
 
 			stock::vector3 sum;
+			float unsure = 0.0f;
 			float count = 0.0f;
 
 			if ( before [ at ].piece == BAKING_NONE || !before [ at ].behind )
@@ -480,6 +480,7 @@ void graphics::baking_fill ( baking& work ) {
 					continue;
 
 				sum = sum + near.light;
+				unsure += near.unsure;
 				count += 1.0f;
 
 			}
@@ -488,6 +489,7 @@ void graphics::baking_fill ( baking& work ) {
 				continue;
 
 			work.texels [ at ].light = sum / count;
+			work.texels [ at ].unsure = unsure / count;
 			work.texels [ at ].behind = false;
 
 		}
@@ -498,6 +500,7 @@ void graphics::baking_fill ( baking& work ) {
 
 void graphics::bake_smooth::operator ( ) ( const jobs::piece& part ) const {
 
+	const float weights [ BAKING_SPREAD + 1 ] = { 0.375f, 0.25f, 0.0625f };
 	int32_t width = work->out->width;
 	int32_t height = work->out->height;
 
@@ -506,40 +509,101 @@ void graphics::bake_smooth::operator ( ) ( const jobs::piece& part ) const {
 		for ( int32_t x = 0; x < width; x++ ) {
 
 			int32_t y = static_cast < int32_t > ( row );
-			const bake_texel& here = work->texels [ y * width + x ];
+			int32_t place = y * width + x;
+			int32_t piece = work->texels [ place ].piece;
+			const bake_shade& here = ( *from ) [ place ];
 			float bright = paths_most ( here.light );
 			stock::vector3 sum;
 			float total = 0.0f;
+			float unsure = 0.0f;
 
-			if ( here.piece == BAKING_NONE )
+			if ( piece == BAKING_NONE )
 				continue;
+
+			float own = baking_unsure ( *work, *from, x, y );
 
 			for ( int32_t k = 0; k < ( BAKING_SPREAD * 2 + 1 ) * ( BAKING_SPREAD * 2 + 1 ); k++ ) {
 
-				int32_t across = x + k % ( BAKING_SPREAD * 2 + 1 ) - BAKING_SPREAD;
-				int32_t down = y + k / ( BAKING_SPREAD * 2 + 1 ) - BAKING_SPREAD;
+				int32_t right = k % ( BAKING_SPREAD * 2 + 1 ) - BAKING_SPREAD;
+				int32_t under = k / ( BAKING_SPREAD * 2 + 1 ) - BAKING_SPREAD;
+				int32_t across = x + right * apart;
+				int32_t down = y + under * apart;
 
-				if ( across < 0 || down < 0 || across >= width || down >= height )
+				if ( across < 0 || down < 0 || across >= width || down >= height || work->texels [ down * width + across ].piece != piece )
 					continue;
 
-				const bake_texel& near = work->texels [ down * width + across ];
-
-				if ( near.piece != here.piece )
-					continue;
-
-				float apart = paths_most ( near.light ) - bright;
-				float unsure = here.unsure + near.unsure;
-				float share = stock::exp ( -stock::max ( apart * apart - unsure, 0.0f ) / stock::max ( unsure * 0.5f, 0.0000001f ) );
+				const bake_shade& near = ( *from ) [ down * width + across ];
+				float off = paths_most ( near.light ) - bright;
+				float both = own + near.unsure;
+				float share = weights [ stock::abs ( right ) ] * weights [ stock::abs ( under ) ] * stock::exp ( -stock::max ( off * off - both, 0.0f ) / stock::max ( both * 0.5f, 0.0000001f ) );
 
 				sum = sum + near.light * share;
+				unsure += near.unsure * share * share;
 				total += share;
 
 			}
 
-			( *into ) [ y * width + x ] = total > 0.0f ? sum / total : here.light;
+			bake_shade& made = ( *into ) [ place ];
+
+			made.light = total > 0.0f ? sum / total : here.light;
+			made.unsure = total > 0.0f ? unsure / ( total * total ) : here.unsure;
 
 		}
 
 	}
+
+}
+
+float graphics::baking_unsure ( const baking& work, const stock::list < bake_shade >& from, int32_t x, int32_t y ) {
+
+	int32_t width = work.out->width;
+	int32_t piece = work.texels [ y * width + x ].piece;
+	float sum = 0.0f;
+	float count = 0.0f;
+
+	for ( int32_t k = 0; k < 9; k++ ) {
+
+		int32_t across = x + k % 3 - 1;
+		int32_t down = y + k / 3 - 1;
+
+		if ( across < 0 || down < 0 || across >= width || down >= work.out->height || work.texels [ down * width + across ].piece != piece )
+			continue;
+
+		sum += from [ down * width + across ].unsure;
+		count += 1.0f;
+
+	}
+
+	return count > 0.0f ? sum / count : 0.0f;
+
+}
+
+void graphics::baking_even ( const baking& work, jobs::pool& on ) {
+
+	stock::list < bake_shade > shades [ 2 ];
+	bake_smooth even;
+
+	for ( stock::list < bake_shade >& one : shades )
+		one.resize ( work.texels.count ( ) );
+
+	for ( int32_t i = 0; i < work.texels.count ( ); i++ ) {
+
+		shades [ 0 ] [ i ].light = work.texels [ i ].light;
+		shades [ 0 ] [ i ].unsure = work.texels [ i ].unsure;
+
+	}
+
+	for ( int32_t i = 0; i < BAKING_PASSES; i++ ) {
+
+		even.work = &work;
+		even.from = &shades [ i % 2 ];
+		even.into = &shades [ ( i + 1 ) % 2 ];
+		even.apart = 1 << i;
+		jobs::parallel_for ( on, work.out->height, 1, even );
+
+	}
+
+	for ( int32_t i = 0; i < work.texels.count ( ); i++ )
+		work.out->texels [ i ] = shades [ BAKING_PASSES % 2 ] [ i ].light;
 
 }

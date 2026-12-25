@@ -22,7 +22,9 @@ constinit const workshop::revealing_row workshop::revealing_rows [ REVEALING_ROW
 	{ "lamps", "Lamps", graphics::REVEAL_LAMPS },
 	{ "levels", "Detail levels", graphics::REVEAL_LEVELS },
 	{ "edges", "Triangle edges", graphics::REVEAL_EDGES },
-	{ "layers", "Overdraw", graphics::REVEAL_LAYERS }
+	{ "layers", "Overdraw", graphics::REVEAL_LAYERS },
+	{ "baked", "Baked light", graphics::REVEAL_BAKED },
+	{ "texels", "Baked texels", graphics::REVEAL_TEXELS }
 };
 
 void workshop::revealing_register ( action_registry& registry ) {
@@ -37,8 +39,8 @@ void workshop::revealing_register ( action_registry& registry ) {
 			.name = "scene_show",
 			.title = "Show in the Scene view",
 			.shape = gui::glyph::EYE,
-			.description = "Draws the 3D Scene view as it is lit, or one part of how it is drawn: the light alone, a value of the materials, the facets of the meshes, which shadow ring or how many lamps reach each pixel, the detail level of each model, the edges of the triangles, or how many times each pixel is drawn.",
-			.keywords = "debug draw mode view normals roughness albedo light complexity cascades lod wireframe overdraw",
+			.description = "Draws the 3D Scene view as it is lit, or one part of how it is drawn: the light alone, a value of the materials, the facets of the meshes, which shadow ring or how many lamps reach each pixel, the detail level of each model, the edges of the triangles, how many times each pixel is drawn, the baked light by itself, or how fine it is.",
+			.keywords = "debug draw mode view normals roughness albedo light complexity cascades lod wireframe overdraw bake lightmap texel density",
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,
 			.run = revealing_pick,
@@ -96,6 +98,20 @@ stock::text workshop::revealing_step_words ( int32_t output, int32_t step ) {
 
 	stock::writer words;
 
+	if ( output == graphics::REVEAL_TEXELS ) {
+
+		if ( step == 0 )
+			return stock::text ( "None" );
+
+		if ( step == 1 )
+			return stock::text ( "Under 2 a meter" );
+
+		words.number ( 1 << ( step - 1 ) );
+
+		return ( step == REVEAL_STEPS - 1 ? words.letter ( '+' ) : words.letter ( '-' ).number ( 1 << step ) ).take ( );
+
+	}
+
 	if ( output == graphics::REVEAL_RINGS )
 		words.add ( step == 0 ? "None" : "Ring " );
 	else if ( output == graphics::REVEAL_LEVELS )
@@ -128,7 +144,7 @@ void workshop::revealing_key ( shell& made, float x, float y ) {
 	gui::context& ui = made.ui;
 	int32_t output = revealing_rows [ made.scene_part ].output;
 
-	if ( output < graphics::REVEAL_RINGS || output == graphics::REVEAL_EDGES )
+	if ( output < graphics::REVEAL_RINGS || output == graphics::REVEAL_EDGES || output == graphics::REVEAL_BAKED )
 		return;
 
 	int32_t bar = gui::overlay ( ui, "part key", x, y, 0.0f, 0.0f, gui::tone::RAISED );

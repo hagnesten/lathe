@@ -182,7 +182,7 @@ void workshop::charts_order ( world::world& in, const stock::list < world::entit
 
 stock::text workshop::charts_file ( const stock::text& root, const document& doc ) {
 
-	stock::text name = stock::path_stem ( doc.name );
+	stock::text name = stock::path_stem ( stock::path_normalize ( doc.name ) );
 
 	if ( name.empty ( ) )
 		name = stock::text ( "scene" );

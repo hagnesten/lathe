@@ -503,7 +503,7 @@ int32_t program::doing_run ( const stock::list < stock::text >& arguments ) {
 	doing_state state;
 	int32_t result = 1;
 
-	if ( doing_open ( state, file, option_value ( arguments, "--module" ), "command line", out ) ) {
+	if ( doing_project ( state, arguments, file, "command line", out ) ) {
 
 		workshop::action_result done = workshop::actions_command ( state.registry, state.at, line.get ( ) );
 		stock::text why;

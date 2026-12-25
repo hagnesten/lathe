@@ -18,7 +18,10 @@
 #define BAKING_REACH 1.5f
 #define BAKING_PROBES 32
 #define BAKING_BEHIND 0.25f
-#define BAKING_SPREAD 3
+#define BAKING_SPREAD 2
+#define BAKING_PASSES 4
+#define BAKING_INSIDE 0.05f
+#define BAKING_INSIDE_MOST 0.1f
 #define BAKING_FILLS 8
 #define BAKING_WHOLE 65535.0f
 
@@ -113,10 +116,19 @@ namespace graphics {
 
 	};
 
+	struct bake_shade {
+
+		stock::vector3 light;
+		float unsure = 0.0f;
+
+	};
+
 	struct bake_smooth {
 
-		baking* work = nullptr;
-		stock::list < stock::vector3 >* into = nullptr;
+		const baking* work = nullptr;
+		const stock::list < bake_shade >* from = nullptr;
+		stock::list < bake_shade >* into = nullptr;
+		int32_t apart = 1;
 
 		void operator ( ) ( const jobs::piece& part ) const;
 
@@ -145,5 +157,9 @@ namespace graphics {
 	void baking_gather ( const baking& work, int64_t number, bake_texel& texel );
 
 	void baking_fill ( baking& work );
+
+	void baking_even ( const baking& work, jobs::pool& on );
+
+	float baking_unsure ( const baking& work, const stock::list < bake_shade >& from, int32_t x, int32_t y );
 
 }

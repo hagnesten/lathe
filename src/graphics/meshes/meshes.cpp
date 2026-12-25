@@ -641,7 +641,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tmade.cloth = float3 ( 0.0 );\n"
 	"\t}\n"
 	"\tif ( output.x > 5.5 )\n"
-	"\t\treturn float4 ( reveal ( output.x, made, n, seen, from.world, level ), base.a );\n"
+	"\t\treturn float4 ( reveal ( output.x, made, n, seen, from.world, level, from.baked ), base.a );\n"
 	"\tif ( output.x > 4.5 ) {\n"
 	"\t\tbase.rgb = float3 ( 0.5 );\n"
 	"\t\tmade.metal = 0.0;\n"
