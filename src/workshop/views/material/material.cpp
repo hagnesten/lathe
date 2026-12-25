@@ -33,6 +33,7 @@ constinit const workshop::material_group workshop::material_groups [ MATERIAL_VI
 	{ "Own answer to light", { "shading" }, 1 },
 	{ "Stretched highlights", { "stretch", "stretch_turn" }, 2 },
 	{ "Hair", { "hair", "hair_lift" }, 2 },
+	{ "Eye", { "iris", "iris_deep" }, 2 },
 	{ "Glass", { "glass", "bend", "thick" }, 3 },
 	{ "Wind", { "sway", "flutter" }, 2 },
 	{ "Layers", { "layer1", "layer2", "layer3", "layers", "layer_edge" }, 5 },

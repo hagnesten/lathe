@@ -36,6 +36,8 @@ constinit const models::material_field models::material_fields [ MATERIAL_FIELDS
 	{ "stretch_turn", material_kind::NUMBER, __builtin_offsetof ( material, stretch_turn ), 1, -1.0f, 1.0f, "Turns that direction, and the way strands of hair run; 1 is a full turn" },
 	{ "hair", material_kind::NUMBER, __builtin_offsetof ( material, hair ), 1, 0.0f, 1.0f, "Answers light as strands of hair or fur that run down the picture, with a clear shine, a colored one and light that comes through" },
 	{ "hair_lift", material_kind::NUMBER, __builtin_offsetof ( material, hair_lift ), 1, 0.0f, 10.0f, "How many degrees the scales of a strand stand off it, moving the clear shine toward the tip and the colored one toward the root" },
+	{ "iris", material_kind::NUMBER, __builtin_offsetof ( material, iris ), 1, 0.0f, 0.5f, "The radius of an eye's iris in the middle of the picture, 0.5 for the whole picture; it lies behind clear fluid that bends the view of it" },
+	{ "iris_deep", material_kind::NUMBER, __builtin_offsetof ( material, iris_deep ), 1, 0.0f, 2.0f, "How deep the iris lies behind the front of the eye, in its own radii" },
 	{ "layer1", material_kind::LAYER, 0, 1, 0.0f, 0.0f, "A material that shows where the layers' picture is red" },
 	{ "layer2", material_kind::LAYER, 1, 1, 0.0f, 0.0f, "A material that shows where the layers' picture is green" },
 	{ "layer3", material_kind::LAYER, 2, 1, 0.0f, 0.0f, "A material that shows where the layers' picture is blue" },
@@ -73,13 +75,13 @@ bool models::material_names_file ( material_kind kind ) {
 
 bool models::material_special ( const material& of ) {
 
-	const char* parts [ 7 ] = { "coat", "cloth", "through", "soft", "stretch", "glass", "hair" };
+	const char* parts [ 8 ] = { "coat", "cloth", "through", "soft", "stretch", "glass", "hair", "iris" };
 
 	for ( const char* part : parts )
 		if ( material_link_find ( of, stock::text ( part ) ) )
 			return true;
 
-	return of.coat > 0.0f || of.glass > 0.0f || of.hair > 0.0f || of.stretch != 0.0f || of.cloth [ 0 ] + of.cloth [ 1 ] + of.cloth [ 2 ] + of.through [ 0 ] + of.through [ 1 ] + of.through [ 2 ] + of.soft [ 0 ] + of.soft [ 1 ] + of.soft [ 2 ] > 0.0f;
+	return of.coat > 0.0f || of.glass > 0.0f || of.hair > 0.0f || of.iris > 0.0f || of.stretch != 0.0f || of.cloth [ 0 ] + of.cloth [ 1 ] + of.cloth [ 2 ] + of.through [ 0 ] + of.through [ 1 ] + of.through [ 2 ] + of.soft [ 0 ] + of.soft [ 1 ] + of.soft [ 2 ] > 0.0f;
 
 }
 

@@ -7,6 +7,10 @@
 #include "stock/math/vectors/vectors.h"
 
 constinit const char* const graphics::lobes_plain_source =
+	"float4 lobes_iris ( float2 uv, float2 iris, float3 n, float4 along, float3 v ) {\n"
+	"\treturn float4 ( uv, 0.0, 0.0 );\n"
+	"}\n"
+	"\n"
 	"surface lobes_comb ( surface made, float3 n, float3 t, float hand ) {\n"
 	"\treturn made;\n"
 	"}\n"
@@ -49,6 +53,21 @@ constinit const char* const graphics::lobes_plain_source =
 	"\n";
 
 constinit const char* const graphics::lobes_shared_source =
+	"float4 lobes_iris ( float2 uv, float2 iris, float3 n, float4 along, float3 v ) {\n"
+	"\tfloat2 off = fract ( uv ) - 0.5;\n"
+	"\tfloat3 t = along.xyz - n * dot ( n, along.xyz );\n"
+	"\tfloat out = length ( off ) / max ( iris.x, 0.0001 );\n"
+	"\tif ( iris.x <= 0.0 || out >= 1.0 || dot ( t, t ) < 0.000001 || dot ( n, v ) <= 0.0 )\n"
+	"\t\treturn float4 ( uv, 0.0, 0.0 );\n"
+	"\tt = normalize ( t );\n"
+	"\tfloat3 b = cross ( n, t ) * ( along.w < 0 ? -1.0 : 1.0 );\n"
+	"\tfloat3 inside = refract ( -v, n, 0.7485 );\n"
+	"\tfloat2 moved = off + float2 ( dot ( inside, t ), -dot ( inside, b ) ) * ( iris.x * iris.y * ( 1.0 - out * out ) / max ( -dot ( inside, n ), 0.1 ) );\n"
+	"\tmoved = moved * min ( iris.x / max ( length ( moved ), 0.0001 ), 1.0 );\n"
+	"\tfloat2 lean = float2 ( -off.x, off.y ) * ( iris.y * 1.6 * ( 1.0 - smoothstep ( 0.85, 1.0, out ) ) / iris.x );\n"
+	"\treturn float4 ( uv - off + moved, lean );\n"
+	"}\n"
+	"\n"
 	"surface lobes_comb ( surface made, float3 n, float3 t, float hand ) {\n"
 	"\tsurface combed = made;\n"
 	"\tfloat turn = made.stretch_turn * 6.2831853;\n"

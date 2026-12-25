@@ -32,6 +32,8 @@ void graphics::materials_values ( const models::material& look, material_values&
 	out.glass [ 3 ] = look.blend == models::material_blend::SOLID ? 0.0f : ( look.blend == models::material_blend::ADD ? 2.0f : 1.0f );
 	out.strand [ 0 ] = look.hair;
 	out.strand [ 1 ] = look.hair_lift;
+	out.strand [ 2 ] = look.iris;
+	out.strand [ 3 ] = look.iris_deep;
 	out.surface [ 0 ] = look.metal;
 	out.surface [ 1 ] = look.rough;
 	out.surface [ 2 ] = look.pictures [ 1 ].empty ( ) ? 0.0f : look.bump_scale;

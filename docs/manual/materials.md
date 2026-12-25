@@ -53,6 +53,8 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `stretch_turn` | 0 | turns that direction, and the way strands of hair run; 1 is a full turn |
 | `hair` | 0 | how much it answers light as [strands of hair](#hair) rather than as a surface |
 | `hair_lift` | 3 | how many degrees the scales of a strand stand off it, 0 to 10 |
+| `iris` | 0 | the radius of an [eye's](#eyes) iris in the middle of the picture; 0.5 is the whole picture |
+| `iris_deep` | 0.5 | how deep the iris lies behind the front of the eye, in its own radii, 0 to 2 |
 | `glass` | 0 | how much light passes, bent, through glass, water or ice; `color` and `picture` tint it |
 | `bend` | 1.5 | how strongly it bends light: 1.33 for water, 1.5 for glass, 2.4 for diamond, 1 not at all |
 | `thick` | 0.1 | how many meters light travels inside; more moves what is behind further |
@@ -92,7 +94,7 @@ A few fields change how light meets the surface. Each works with the sun, every 
 | ears, candles, jade | `soft` and `through` together, with `soft_depth` near the thickness light should pass |
 | brushed metal | `stretch 0.8`, turned with `stretch_turn` |
 | hair, fur, a horse's tail | `hair 1`, `rough 0.35` |
-| eyes | `coat 1` over a picture of the iris |
+| [eyes](#eyes) | `coat 1`, `iris 0.25` over a picture with the iris in its middle |
 
 With `soft`, a sun or lamp that casts shadows also reaches into the body: what is left at a point falls with the thickness between it and the light, as the shadow map saw it.
 
@@ -112,6 +114,16 @@ With `hair 1` a surface answers light as many thin, clear, dyed strands do:
 `color` and `picture` say what color light has after passing through one strand, `rough` how wide the shines are, and `soft_depth` how many meters of hair light passes before about a third is left. Leave `metal` at 0.
 
 Strands run down the picture, from root to tip, as they do on hair cards; `stretch_turn 0.25` makes them run along it. A material's [code](#painted-by-code) can set `made.strand`, the direction from root to tip in the world, for each place. Cut-out hair cards also want `cutout` and `sides both`. Simulated hair takes such a material in the `material` of its [`hair_3d`](physics.md#hair).
+
+## Eyes
+
+![Two rows of five eyes that look left to right: the upper irises look painted on, the lower ones lie behind the clear front, with smaller pupils that turn toward the camera](../media/eyes.png)
+
+The iris of an eye lies behind clear fluid. With `iris` set to its radius in the picture, the view of it is bent as the front of the eye bends it: seen from the side the iris turns toward you and looks deep, instead of looking painted on. `iris_deep` says how deep it lies, and light from one side brightens the far side of the iris, as in a real eye. `coat 1` with `coat_rough 0.02` or so adds the wet front, which stays smooth over the iris and shows the lamps and the sky.
+
+The iris belongs in the middle of the picture and must be round on the model, so the picture may not be stretched there. `tiling` and `offset` can bring it to the middle: `tiling 2 1` with `offset -0.5 0` does on the built-in ball, with the iris on its +x side. In still pictures the iris stays flat.
+
+[Code](#painted-by-code) sees the bent place in `at.uv`, so an iris drawn by code is bent too, and a value of its own for the size of the pupil lets a script widen it in the dark.
 
 ## Glass
 
