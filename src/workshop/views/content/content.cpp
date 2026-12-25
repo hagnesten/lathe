@@ -137,7 +137,10 @@ stock::text workshop::views_content_bar ( shell& made, const stock::text& root, 
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	views_content_crumbs ( made, root );
 
-	if ( shell_tool ( made, "Import", "content_import_pick", gui::glyph::ADD, gui::tone::TEXT ) )
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ bar ].id );
+	bool tight = before && before->width < CONTENT_IMPORT_WIDE;
+
+	if ( tight ? shell_icon_tool ( made, "Import", "content_import_pick", gui::glyph::ADD, gui::tone::TEXT ) : shell_tool ( made, "Import", "content_import_pick", gui::glyph::ADD, gui::tone::TEXT ) )
 		shell_act ( made, "content_import_pick" );
 
 	int32_t search = ui.nodes.count ( );
@@ -149,9 +152,7 @@ stock::text workshop::views_content_bar ( shell& made, const stock::text& root, 
 	gui::field_hint ( ui, search, "Search" );
 	gui::with_icon ( ui, search, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
 
-	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ bar ].id );
-
-	ui.nodes [ search ].want_width = before && before->width < CONTENT_DETAILS_WIDE ? CONTENT_SEARCH_NARROW : CONTENT_SEARCH_WIDTH;
+	ui.nodes [ search ].want_width = tight ? CONTENT_SEARCH_TIGHT : before && before->width < CONTENT_DETAILS_WIDE ? CONTENT_SEARCH_NARROW : CONTENT_SEARCH_WIDTH;
 
 	stock::text filter = ui.nodes [ search ].focused ? ui.editing : made.content.search;
 
