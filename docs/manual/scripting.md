@@ -774,6 +774,10 @@ void come_near ( lathe::query < const gate& > gates, lathe::commands make ) {
 
 The scene's text is read in one go when loading starts; placing its entities is what is spread out. Pictures and models load as they are first needed, or beforehand with [`files.load`](#loading-files-ahead).
 
+While the game plays in the editor, the Hierarchy lists each open scene under its own bar, with the number of entities in it. A scene that is still being placed says Coming, and its rows are gray:
+
+![A market opened beside a plaza while the game plays](../media/scenes-beside.png)
+
 In an online game the server decides here as well: see [Changing the scene of an online game](networking.md#changing-the-scene-of-an-online-game).
 
 ## Vectors and quaternions

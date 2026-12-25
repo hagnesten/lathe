@@ -3,7 +3,9 @@
 #include "tests/driver_tests/driver_tests.h"
 #include "tests/passage_tests/passage_tests.h"
 #include "tests/prediction_tests/prediction_tests.h"
+#include "tests/shell_tools/shell_tools.h"
 #include "tests/ship_tests/ship_tests.h"
+#include "workshop/views/scening/scening.h"
 #include "ship/bundle/bundle.h"
 #include "program/running/running.h"
 #include "os/files/folders/folders.h"
@@ -303,7 +305,47 @@ void tests::beside_game_code_opens_and_drops ( check& report ) {
 
 }
 
+void tests::beside_scenes_show_in_the_hierarchy ( check& report ) {
+
+	shell_bench bench;
+
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
+
+	world::passage_offer ( *bench.doc.in, stock::text ( "shop.scene" ), stock::text ( beside_shop ) );
+	workshop::shell_act ( bench.made, "play_start paused=true" );
+
+	if ( !report.expect ( bench.made.play.playing, bench.made.status.get ( ) ) )
+		return;
+
+	world::world& played = *bench.made.play.in;
+	stock::list < uint32_t > scenes;
+	uint32_t shop = world::beside_number ( stock::hash_of ( stock::text ( "shop.scene" ) ) );
+	bool coming = false;
+
+	workshop::views_scening_open ( bench.doc, played, scenes );
+	report.same ( scenes.count ( ), 1, "a game with one scene has no bars" );
+	beside_ask ( played, "shop.scene", 2 );
+	world::beside_step ( played );
+	scenes.clear ( );
+	workshop::views_scening_open ( bench.doc, played, scenes );
+	report.expect ( scenes.count ( ) == 2 && scenes [ 1 ] == shop, "a scene the game opens beside it gets its own" );
+	report.expect ( workshop::views_scening_title ( bench.doc, played, shop, coming ) == "shop.scene" && coming, "with its name, and that it is still coming" );
+
+	while ( world::beside_coming ( played ) > 0 )
+		world::beside_step ( played );
+
+	report.expect ( workshop::views_scening_title ( bench.doc, played, shop, coming ) == "shop.scene" && !coming, "until it is whole" );
+	workshop::shell_act ( bench.made, "play_stop" );
+	scenes.clear ( );
+	workshop::views_scening_open ( bench.doc, *bench.doc.in, scenes );
+	report.same ( scenes.count ( ), 1, "and none is left when the game stops" );
+
+}
+
 void tests::beside_tests ( suite& into ) {
+
+	into.add ( "beside_scenes_show_in_the_hierarchy", beside_scenes_show_in_the_hierarchy );
 
 	into.add ( "beside_clients_follow", beside_clients_follow );
 	into.add ( "beside_game_code_opens_and_drops", beside_game_code_opens_and_drops );

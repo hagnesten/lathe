@@ -25,6 +25,8 @@ namespace tests {
 
 	void beside_game_code_opens_and_drops ( check& report );
 
+	void beside_scenes_show_in_the_hierarchy ( check& report );
+
 	void beside_tests ( suite& into );
 
 }

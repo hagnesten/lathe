@@ -69,12 +69,15 @@ void workshop::views_hierarchy ( shell& made ) {
 
 		const world::world& in = *shell_world ( made );
 		stock::list < world::entity > shown;
+		stock::list < uint32_t > scenes;
+
+		views_scening_open ( *made.doc, in, scenes );
 
 		for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
 
 			world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-			if ( !one.valid ( ) || !journal_holds ( *made.doc, world::scene_of ( in, one ) ) )
+			if ( !one.valid ( ) || scenes.find ( world::scene_of ( in, one ) ) < 0 )
 				continue;
 
 			if ( filter.empty ( ) ? !world::hierarchy_parent ( in, one ).valid ( ) : stock::contains_folded ( naming_title ( in, one ).get ( ), filter.get ( ) ) )
@@ -84,13 +87,13 @@ void workshop::views_hierarchy ( shell& made ) {
 
 		views_hierarchy_sort ( *made.doc, in, shown );
 
-		if ( !made.doc->beside.empty ( ) )
-			views_scening_groups ( made, in, shown, filter.empty ( ) );
+		if ( scenes.count ( ) > 1 )
+			views_scening_groups ( made, in, scenes, shown, filter.empty ( ) );
 		else
 			for ( world::entity one : shown )
 				views_hierarchy_row ( made, one, 0, filter.empty ( ) );
 
-		if ( shown.empty ( ) && made.doc->beside.empty ( ) )
+		if ( shown.empty ( ) && scenes.count ( ) == 1 )
 			gui::label ( ui, filter.empty ( ) ? "Empty scene" : "Nothing matches", gui::tone::TEXT_DIM );
 
 	}

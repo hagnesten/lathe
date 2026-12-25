@@ -7,25 +7,69 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/menu/menu.h"
 #include "gui/layout/layout.h"
+#include "world/beside/beside.h"
+#include "world/cells/cells.h"
 #include "world/lines/lines.h"
 #include "world/scenes/scenes.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
-void workshop::views_scening_groups ( shell& made, const world::world& in, const stock::list < world::entity >& shown, bool tree ) {
+void workshop::views_scening_open ( const document& doc, const world::world& in, stock::list < uint32_t >& scenes ) {
 
-	const document& doc = *made.doc;
+	world::own_beside played;
 
-	for ( int32_t i = -1; i < doc.beside.count ( ); i++ ) {
+	scenes.push ( doc.scene );
 
-		uint32_t scene = i < 0 ? doc.scene : doc.beside [ i ].scene;
+	for ( const scene_beside& one : doc.beside )
+		scenes.push ( one.scene );
+
+	if ( &in == doc.in || !world::cells_resource ( in, in.types.beside, played ) )
+		return;
+
+	for ( uint64_t name : played.names )
+		if ( name != 0 )
+			scenes.push ( world::beside_number ( name ) );
+
+}
+
+stock::text workshop::views_scening_title ( const document& doc, const world::world& in, uint32_t scene, bool& coming ) {
+
+	coming = false;
+
+	if ( journal_holds ( doc, scene ) )
+		return scening_name ( doc, scene );
+
+	for ( const world::pattern_file& one : in.scene_files ) {
+
+		uint64_t name = stock::hash_of ( one.name );
+
+		if ( world::beside_number ( name ) != scene )
+			continue;
+
+		coming = world::beside_look ( in, name ) == world::beside_state::COMING;
+
+		return stock::path_name ( one.name );
+
+	}
+
+	return stock::text ( );
+
+}
+
+void workshop::views_scening_groups ( shell& made, const world::world& in, const stock::list < uint32_t >& scenes, const stock::list < world::entity >& shown, bool tree ) {
+
+	for ( int32_t i = 0; i < scenes.count ( ); i++ ) {
+
+		uint32_t scene = scenes [ i ];
 		int32_t count = 0;
 
 		for ( world::entity one : shown )
 			if ( world::scene_of ( in, one ) == scene )
 				count++;
 
-		if ( !views_scening_header ( made, scene, tree ? world::scenes_count ( in, scene ) : count, i + 1 ) )
+		if ( !views_scening_header ( made, scene, tree ? world::scenes_count ( in, scene ) : count, i ) )
 			continue;
 
 		for ( world::entity one : shown )
@@ -33,7 +77,7 @@ void workshop::views_scening_groups ( shell& made, const world::world& in, const
 				views_hierarchy_row ( made, one, 0, tree );
 
 		if ( count == 0 )
-			gui::label ( made.ui, tree ? "Empty scene" : "Nothing matches", gui::tone::TEXT_DIM, i + 1 );
+			gui::label ( made.ui, tree ? "Empty scene" : "Nothing matches", gui::tone::TEXT_DIM, i );
 
 	}
 
@@ -46,20 +90,31 @@ bool workshop::views_scening_header ( shell& made, uint32_t scene, int32_t entit
 	int32_t folded = made.hierarchy.scenes_folded.find ( scene );
 	int32_t bar = ui.nodes.count ( );
 	const char* told = "";
+	const char* tip = "Right-click to make this scene active";
+	bool authored = journal_holds ( doc, scene );
+	bool coming = false;
+	stock::text title = views_scening_title ( doc, *shell_world ( made ), scene, coming );
 
-	if ( scene == journal_into ( doc ) )
+	if ( coming )
+		told = "Coming";
+	else if ( scene == journal_into ( doc ) )
 		told = "Active";
+
+	if ( made.play.playing )
+		tip = authored ? "Open in the editor" : "Opened by the game";
+	else if ( scene == journal_into ( doc ) )
+		tip = "New entities go into this scene. Right-click for more";
 
 	stock::writer total;
 
-	if ( journal_touched ( doc, scene ) )
+	if ( authored && journal_touched ( doc, scene ) )
 		total.add ( "Unsaved" );
 	else
 		total.number ( entities );
 
-	bool pressed = gui::fold ( ui, "scene group", scening_name ( doc, scene ).get ( ), told, total.get ( ), folded < 0, index );
+	bool pressed = gui::fold ( ui, "scene group", title.get ( ), told, total.get ( ), folded < 0, index );
 
-	gui::tip ( ui, bar, scene == journal_into ( doc ) ? "New entities go into this scene. Right-click for more" : "Right-click to make this scene active" );
+	gui::tip ( ui, bar, tip );
 
 	if ( pressed && folded >= 0 )
 		made.hierarchy.scenes_folded.remove ( folded );
