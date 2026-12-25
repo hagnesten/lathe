@@ -52,6 +52,8 @@ namespace tests {
 
 	void draping_tears_where_it_is_pulled_hardest ( check& report );
 
+	void draping_torn_points_keep_their_place ( check& report );
+
 	void draping_cuts_models ( check& report );
 
 	void draping_gives_the_same_bits_however_it_runs ( check& report );

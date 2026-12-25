@@ -9,6 +9,9 @@
 #include "play/draping/draping.h"
 #include "play/drape_looks/drape_looks.h"
 #include "play/forming/forming.h"
+#include "physics/soft/softness/softness.h"
+#include "physics/soft/tearing/tearing.h"
+#include "physics/soft/weaving/weaving.h"
 #include "workshop/actions/actions.h"
 #include "world/snapshots/snapshots.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -396,6 +399,69 @@ void tests::draping_tears_where_it_is_pulled_hardest ( check& report ) {
 
 }
 
+void tests::draping_torn_points_keep_their_place ( check& report ) {
+
+	physics::fabric fabric;
+	physics::soft_form whole;
+	physics::soft_form torn;
+	physics::soft_state state;
+	physics::soft_rips rips;
+	int32_t moved = 0;
+	int32_t most = 0;
+
+	physics::weaving_sheet ( { 2.0f, 2.0f }, 12, 12, fabric, whole );
+	torn = whole;
+	physics::softness_start ( whole, { }, { }, state );
+
+	for ( int32_t round = 0; round < 12; round++ ) {
+
+		int32_t before = rips.splits.count ( );
+
+		for ( int32_t i = 0; i < state.points.count ( ); i++ )
+			state.points [ i ] = torn.rest [ i ] * ( 2.0f + static_cast < float > ( ( i + round ) % 3 ) );
+
+		physics::tearing_run ( torn, 1.0f, state, rips );
+		most = stock::max ( most, rips.splits.count ( ) - before );
+		physics::weaving_torn ( whole, rips, fabric, true, torn );
+
+	}
+
+	for ( int32_t f = 0; f < whole.faces.count ( ); f++ )
+		for ( int32_t c = 0; c < 3; c++ )
+			moved += torn.rest [ torn.faces [ f ].points [ c ] ] == whole.rest [ whole.faces [ f ].points [ c ] ] ? 0 : 1;
+
+	report.expect ( most > 1 && rips.splits.count ( ) > 40, stock::writer ( ).add ( "torn at up to " ).number ( most ).add ( " points a tick, " ).number ( rips.splits.count ( ) ).add ( " in all" ).get ( ) );
+	report.same ( moved, 0, "every corner still rests where it was woven" );
+
+	draping_bench bench;
+	world::world& game = bench.bodies.game;
+	lathe::cloth_3d how;
+
+	bodies_bench_start ( bench.bodies );
+	how.size = { 1.0f, 2.0f };
+	how.columns = 8;
+	how.rows = 16;
+	how.strength = 8.0f;
+
+	world::entity rag = draping_add ( game, { 0.0, 4.0, 0.0 }, how );
+	stock::list < play::drape > all;
+	float fastest = 0.0f;
+
+	for ( int32_t tick = 0; tick < 60; tick++ ) {
+
+		bodies_run ( bench.bodies, 1 );
+		play::draping_read ( game, all );
+
+		for ( stock::vector3 velocity : all [ 0 ].state.velocities )
+			fastest = stock::max ( fastest, stock::length ( velocity ) );
+
+	}
+
+	report.expect ( all [ 0 ].rips.splits.count ( ) > 100 && draping_points ( game, rag ).count ( ) == 153 + all [ 0 ].rips.splits.count ( ), "a sheet too weak for its own weight falls to pieces" );
+	report.expect ( fastest < 12.0f, stock::writer ( ).add ( "that fall and do not fly off, at most " ).fixed ( static_cast < double > ( fastest ), 1 ).add ( " m/s" ).get ( ) );
+
+}
+
 void tests::draping_cuts_models ( check& report ) {
 
 	forming_bench bench;
@@ -529,6 +595,7 @@ void tests::draping_tests ( suite& into ) {
 	into.add ( "draping_moves_whole_when_its_entity_jumps", draping_moves_whole_when_its_entity_jumps );
 	into.add ( "draping_is_drawn_between_ticks", draping_is_drawn_between_ticks );
 	into.add ( "draping_tears_where_it_is_pulled_hardest", draping_tears_where_it_is_pulled_hardest );
+	into.add ( "draping_torn_points_keep_their_place", draping_torn_points_keep_their_place );
 	into.add ( "draping_cuts_models", draping_cuts_models );
 	into.add ( "draping_gives_the_same_bits_however_it_runs", draping_gives_the_same_bits_however_it_runs );
 	into.add ( "draping_shows_both_sides", draping_shows_both_sides );

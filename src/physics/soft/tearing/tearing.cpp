@@ -80,7 +80,7 @@ bool physics::tearing_split ( const soft_form& form, int32_t point, stock::vecto
 		return false;
 
 	int32_t added = of.points.count ( );
-	int32_t whole = form.rest.count ( ) - rips.splits.count ( );
+	int32_t whole = added - rips.splits.count ( );
 
 	rips.splits.push ( point < whole ? point : rips.splits [ point - whole ] );
 	of.points.push ( stock::vector3 ( of.points [ point ] ) );
