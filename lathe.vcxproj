@@ -7592,6 +7592,10 @@
       <lathe_part>src/workshop/overlaying/overlaying.cpp</lathe_part>
       <lathe_quick_part>src/workshop/leaping/leaping.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\overseeing\overseeing.cpp">
+      <lathe_part>src/workshop/overlaying/overlaying.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/leaping/leaping.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\pacing\pacing.cpp">
       <lathe_part>src/workshop/overlaying/overlaying.cpp</lathe_part>
       <lathe_quick_part>src/workshop/leaping/leaping.cpp</lathe_quick_part>
@@ -7662,342 +7666,342 @@
     </ClCompile>
     <ClCompile Include="src\workshop\previewing\previewing.cpp">
       <lathe_part>src/workshop/overlaying/overlaying.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/leaping/leaping.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\profiling\profiling.cpp">
       <lathe_part>src/workshop/overlaying/overlaying.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\project\project.cpp">
       <lathe_part>src/workshop/overlaying/overlaying.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\proving\proving.cpp">
       <lathe_part>src/workshop/overlaying/overlaying.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\querying\querying.cpp">
       <lathe_part>src/workshop/overlaying/overlaying.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\raising\raising.cpp">
-      <lathe_part>src/workshop/overlaying/overlaying.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\ramping\ramping.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\recalling\recalling.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\recovering\recovering.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\reels\reels.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\referencing\referencing.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\regioning\regioning.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\rehearsing\rehearsing.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\rejoining\rejoining.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\remarks\remarks.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\resting\resting.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\retaining\retaining.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\retaking\retaking.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\retracing\retracing.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\revealing\revealing.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\revising\revising.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\revisiting\revisiting.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\rigging\rigging.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\roaming\roaming.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\roving\roving.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\rows\rows.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\ruling\ruling.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\scattering\scattering.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\scening\scening.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\scripting\scripting.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\selecting\selecting.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\sensing\sensing.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\shaping\shaping.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\sharing\orders\orders.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\sharing\session\session.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\sharing\words\words.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\sheets\sheets.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\shell\shell.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\shelving\shelving.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\shipping\shipping.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\shooting\shooting.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\singles\singles.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\skeletons\skeletons.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\sketchbook\sketchbook.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\sketching\sketching.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\spanning\spanning.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\splitting\splitting.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\stamps\stamps.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\stances\stances.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\starter\starter.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\staying\staying.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\stenciling\stenciling.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\stepping\stepping.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/profiling/profiling.cpp</lathe_quick_part>
+      <lathe_part>src/workshop/scripting/scripting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/previewing/previewing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\stilling\stilling.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\stowing\stowing.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\strolling\strolling.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\surfacing\surfacing.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\swatches\swatches.cpp">
-      <lathe_part>src/workshop/sensing/sensing.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\switching\switching.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tagging\tagging.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\takes\takes.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\targeting\targeting.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\templating\templating.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\testing\testing.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\thinning\thinning.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tileplaces\tileplaces.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tileprops\tileprops.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tilerules\tilerules.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tiles\tiles.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tilesheets\tilesheets.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\toning\toning.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\toolbar\toolbar.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tooling\tooling.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tracks\tracks.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\trailing\trailing.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\translating\translating.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\trying\trying.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tuning\tuning.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\turning\turning.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tutoring\tutoring.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\unseen\unseen.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\vaults\vaults.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\versioning\versioning.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\viewing\viewing.cpp">
-      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\adding\adding.cpp">
@@ -10674,6 +10678,7 @@
     <ClInclude Include="src\workshop\ordering\ordering.h" />
     <ClInclude Include="src\workshop\outfitting\outfitting.h" />
     <ClInclude Include="src\workshop\overlaying\overlaying.h" />
+    <ClInclude Include="src\workshop\overseeing\overseeing.h" />
     <ClInclude Include="src\workshop\pacing\pacing.h" />
     <ClInclude Include="src\workshop\paging\paging.h" />
     <ClInclude Include="src\workshop\panels\panels.h" />

@@ -68,6 +68,16 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::overhead_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::overhead_3d, file, .asset = TYPES_ASSET_PICTURE, .tip = "The picture the editor draws it into" ),
+		ROWS_FIELD ( lathe::overhead_3d, size, .least = 1.0, .tip = "How wide and how deep the area is, with this entity in its middle" ),
+		ROWS_FIELD ( lathe::overhead_3d, height, .least = 0.1, .tip = "How far below this entity it still sees; what is above the entity is left out, so each floor can have a picture" ),
+		ROWS_FIELD ( lathe::overhead_3d, pixels, .least = 16.0, .most = 4096.0, .tip = "How many pixels the longer side of the picture has" )
+
+	};
+
+	template < >
 	inline constexpr const char* rows_words < lathe::letters_side > [ ] = { "left", "center", "right" };
 
 	template < >

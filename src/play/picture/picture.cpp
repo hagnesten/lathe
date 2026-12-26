@@ -5,7 +5,7 @@
 #include "image/png/png.h"
 #include "stock/memory/bytes/bytes.h"
 
-bool play::play_picture ( play_state& state, int32_t width, int32_t height, stock::list < uint8_t >& pixels, stock::text& why, graphics::still_order* still, bool plain ) {
+bool play::play_picture ( play_state& state, int32_t width, int32_t height, stock::list < uint8_t >& pixels, stock::text& why, graphics::still_order* still, bool plain, bool bare ) {
 
 	if ( !state.playing || !state.in ) {
 
@@ -42,7 +42,7 @@ bool play::play_picture ( play_state& state, int32_t width, int32_t height, stoc
 
 	job.play = &state;
 	job.screen.font = &font;
-	job.screen.stage = &state.stage;
+	job.screen.stage = bare ? nullptr : &state.stage;
 	job.width = static_cast < float > ( width );
 	job.height = static_cast < float > ( height );
 	job.still = still;

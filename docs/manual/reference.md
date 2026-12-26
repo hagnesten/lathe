@@ -953,6 +953,33 @@ Words as solid letters, built by the editor from a font
 | `align` | `uint32_t` | `LETTERS_CENTER` | Where the entity is on each line |
 | `solid` | `bool` | `false` | Things stand on it and run into it |
 
+### overhead_3d
+
+An area the editor draws from straight above into a picture, for a map in the game. The entity is at its middle and top
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `file` | `text` |  | The picture the editor draws it into |
+| `size` | `vector2` | `{ 50.0f , 50.0f }` | How wide and how deep the area is, with this entity in its middle |
+| `height` | `float` | `100.0f` | How far below this entity it still sees; what is above the entity is left out, so each floor can have a picture |
+| `pixels` | `uint32_t` | `1024` | How many pixels the longer side of the picture has (16.0 to 4096.0) |
+
+### overhead_spot
+
+```cpp
+vector2 overhead_spot ( const overhead_3d& map, const position& place, const rotation& turn, const position& of )
+```
+
+Where a place is on the picture: 0 is the left and the top edge, 1 the right and the bottom
+
+### overhead_holds
+
+```cpp
+bool overhead_holds ( const overhead_3d& map, const position& place, const rotation& turn, const position& of )
+```
+
+Whether a place is inside the area, for picking the floor someone is on
+
 ### blockout_3d
 
 Makes one solid model of the blocks below it, for trying out a level

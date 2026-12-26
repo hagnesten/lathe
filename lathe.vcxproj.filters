@@ -6427,6 +6427,9 @@
     <Filter Include="src\workshop\overlaying">
       <UniqueIdentifier>{24D803C2-B73C-C249-3EB8-011382FF4030}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\overseeing">
+      <UniqueIdentifier>{9FE3E8EB-9BDF-57A8-1BF2-115857C27DB3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\pacing">
       <UniqueIdentifier>{8DDE3109-39C8-D062-BC63-F8F3A398A162}</UniqueIdentifier>
     </Filter>
@@ -12980,6 +12983,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\overlaying\overlaying.cpp">
       <Filter>src\workshop\overlaying</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\overseeing\overseeing.cpp">
+      <Filter>src\workshop\overseeing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\pacing\pacing.cpp">
       <Filter>src\workshop\pacing</Filter>
@@ -19783,6 +19789,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\overlaying\overlaying.h">
       <Filter>src\workshop\overlaying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\overseeing\overseeing.h">
+      <Filter>src\workshop\overseeing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\pacing\pacing.h">
       <Filter>src\workshop\pacing</Filter>

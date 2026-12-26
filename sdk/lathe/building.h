@@ -3,6 +3,7 @@
 #include "basics.h"
 #include "vectors.h"
 #include "graphics.h"
+#include "placement.h"
 
 #define LATHE_PATH_POINTS 64
 #define LATHE_SCATTER_FILES 4
@@ -118,6 +119,33 @@ namespace lathe {
 		bool spare [ 3 ] = { };
 
 	};
+
+	struct overhead_3d {
+
+		text file;
+		vector2 size = { 50.0f, 50.0f };
+		float height = 100.0f;
+		uint32_t pixels = 1024;
+
+	};
+
+	inline vector2 overhead_spot ( const overhead_3d& map, const position& place, const rotation& turn, const position& of ) {
+
+		vector3 beside = { static_cast < float > ( of.value.x - place.value.x ), static_cast < float > ( of.value.y - place.value.y ), static_cast < float > ( of.value.z - place.value.z ) };
+		vector3 local = turn.value.inverse ( ) * beside;
+
+		return { map.size.x > 0.0f ? local.x / map.size.x + 0.5f : 0.5f, map.size.y > 0.0f ? local.z / map.size.y + 0.5f : 0.5f };
+
+	}
+
+	inline bool overhead_holds ( const overhead_3d& map, const position& place, const rotation& turn, const position& of ) {
+
+		vector2 spot = overhead_spot ( map, place, turn, of );
+		double below = place.value.y - of.value.y;
+
+		return spot.x >= 0.0f && spot.x <= 1.0f && spot.y >= 0.0f && spot.y <= 1.0f && below >= 0.0 && below <= static_cast < double > ( map.height );
+
+	}
 
 	struct blockout_3d {
 

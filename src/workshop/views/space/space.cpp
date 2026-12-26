@@ -222,6 +222,7 @@ void workshop::views_space_collider ( world::world& in, world::entity one, const
 	draw ( play::zone_lines ( in, one, false, outline ), acting );
 	draw ( play::reach_lines ( in, one, false, outline ), acting );
 	draw ( play::region_lines ( in, one, false, outline ), acting );
+	draw ( play::overhead_lines ( in, one, outline ), acting );
 	draw ( play::enclosure_lines ( in, one, false, outline ), acting );
 	draw ( play::surface_lines ( in, one, false, outline ), acting );
 	draw ( play::rope_looks_lines ( in, one, false, outline ), solid );

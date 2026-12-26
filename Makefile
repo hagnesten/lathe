@@ -1987,6 +1987,7 @@ SOURCES = \
 	src/workshop/ordering/ordering.cpp \
 	src/workshop/outfitting/outfitting.cpp \
 	src/workshop/overlaying/overlaying.cpp \
+	src/workshop/overseeing/overseeing.cpp \
 	src/workshop/pacing/pacing.cpp \
 	src/workshop/paging/paging.cpp \
 	src/workshop/panels/panels.cpp \
@@ -4270,6 +4271,7 @@ HEADERS = \
 	src/workshop/ordering/ordering.h \
 	src/workshop/outfitting/outfitting.h \
 	src/workshop/overlaying/overlaying.h \
+	src/workshop/overseeing/overseeing.h \
 	src/workshop/pacing/pacing.h \
 	src/workshop/paging/paging.h \
 	src/workshop/panels/panels.h \

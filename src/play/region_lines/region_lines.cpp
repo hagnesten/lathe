@@ -30,6 +30,31 @@ void play::region_lines_box ( stock::vector3d middle, stock::vector3d half, bool
 
 }
 
+bool play::overhead_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out ) {
+
+	lathe::overhead_3d what;
+
+	out.clear ( );
+
+	if ( !world::cells_read ( in, one, in.types.overhead_3d, what ) )
+		return false;
+
+	world::placed_transform placed = drawing_place ( in, one );
+
+	region_lines_box ( { 0.0, what.height * -0.5, 0.0 }, { what.size.x * 0.5, what.height * 0.5, what.size.y * 0.5 }, false, out );
+
+	for ( stock::vector3d& point : out ) {
+
+		stock::vector3 turned = stock::rotate ( placed.rotation, stock::rough ( point ) );
+
+		point = { placed.position.x + turned.x, placed.position.y + turned.y, placed.position.z + turned.z };
+
+	}
+
+	return true;
+
+}
+
 bool play::region_lines ( const world::world& in, world::entity one, bool flat, stock::list < stock::vector3d >& out ) {
 
 	lathe::scene_region what;

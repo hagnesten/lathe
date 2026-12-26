@@ -753,6 +753,20 @@ With `ground` on, everything lies on the [terrain](#terrain), whatever height th
 
 Roads, rivers and bent models are written as models into the `built` folder of the game, one for each path. So they draw, collide, take baked light, count for navigation and ship as any model does, and nothing is computed when the game starts. Commit the folder with the rest. Undo brings back the model too. A file whose path was deleted stays, and can be removed in the Content view.
 
+### Overhead pictures
+
+An overhead picture is the level seen from straight above, for a map in the game. **Entity > World > New overhead picture** (`overhead_make`) adds an area over the whole level, or over what is selected, and **Draw overhead pictures** (`overhead_draw`) draws every such area of the scene into its file, as the level looks at that moment. Draw again after changing the level; the areas keep their place.
+
+The area is an `overhead_3d`. Its entity is in the middle of the area and at its top: what is above it is left out, and `height` says how far down it sees. For a house with floors, use one for each floor, placed just under the ceiling. Turning the entity turns the map. While it is selected its box shows in the scene view. Cameras, fog, mist and interface pages are left out of the picture, and so is anything that game code adds or moves.
+
+The game shows the file like any picture and asks where things are on it:
+
+```
+lathe::vector2 spot = lathe::overhead_spot ( map, map_position, map_rotation, player_position );
+```
+
+`spot` goes from 0 to 1 across and down the picture. `overhead_holds` says whether someone is inside the area, which picks the picture of the floor they are on.
+
 ### Solid letters
 
 **Entity > World > New 3D text** (`letters_make words= font=`) puts words in the scene as solid letters with depth: signs, titles and logos. Its `text_3d` takes any TrueType or OpenType font of the game, keeps the font's spacing between pairs of letters, and changes as you type:
