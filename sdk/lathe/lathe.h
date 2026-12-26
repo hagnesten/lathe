@@ -25,6 +25,7 @@
 #include "checking.h"
 #include "desk.h"
 #include "panes.h"
+#include "aims.h"
 #include "engine.h"
 #include "math.h"
 #include "world.h"

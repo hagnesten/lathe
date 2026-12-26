@@ -398,11 +398,11 @@ void workshop::views_panes_side ( void* self, bool begins ) {
 
 }
 
-double* workshop::views_panes_keep ( void* self, const char* key, double fallback ) {
+double* workshop::views_panes_keep ( void* self, const char* key, double fallback, bool shared ) {
 
 	pane_visit& visit = *static_cast < pane_visit* > ( self );
 
-	return paning_keep ( visit.made->panes, visit.pane, key ? key : "", fallback );
+	return paning_keep ( visit.made->panes, shared ? stock::text ( ) : visit.pane, key ? key : "", fallback );
 
 }
 

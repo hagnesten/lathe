@@ -261,6 +261,7 @@ namespace code {
 		stock::list < model_input > inputs;
 		stock::list < int32_t > parts;
 		bool shows = false;
+		bool aims = false;
 
 	};
 

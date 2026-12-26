@@ -1,4 +1,5 @@
 #include "workshop/measuring/measuring.h"
+#include "workshop/aiming/aiming.h"
 #include "workshop/hiding/hiding.h"
 #include "workshop/naming/naming.h"
 #include "play/drawing/drawing.h"
@@ -143,6 +144,9 @@ bool workshop::measuring_tool ( action_context& at, const action_values& given, 
 
 	*at.measure = measure_state ( );
 	at.measure->held = held;
+
+	if ( held && at.aims )
+		aiming_drop ( *at.aims );
 
 	if ( held && at.cells )
 		at.cells->held = false;

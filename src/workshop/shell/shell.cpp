@@ -81,6 +81,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.zoom = &made.zoom;
 	at.handles = &made.handles;
 	at.recall = &made.recall;
+	at.aims = &made.aims;
 	at.panes = &made.panes;
 	at.leads = &made.leads;
 	at.pins = &made.pins;

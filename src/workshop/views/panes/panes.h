@@ -67,7 +67,7 @@ namespace workshop {
 
 	void views_panes_side ( void* self, bool begins );
 
-	double* views_panes_keep ( void* self, const char* key, double fallback );
+	double* views_panes_keep ( void* self, const char* key, double fallback, bool shared );
 
 	void views_panes_run ( void* self, const char* command, const lathe::report_value* given, int32_t count );
 

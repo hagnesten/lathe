@@ -39,7 +39,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 	int32_t errors = report.errors;
 	const char* struct_words [ 10 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row", "was", "version", "typed" };
 	const char* field_words [ 10 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was", "object", "translated", "typed" };
-	const char* function_words [ 9 ] = { "system", "importer", "check", "upgrade", "action", "builder", "test", "window", "inspector" };
+	const char* function_words [ 10 ] = { "system", "importer", "check", "upgrade", "action", "builder", "test", "window", "inspector", "tool" };
 	const char* system_words [ 14 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap", "before", "after", "parallel", "ahead", "always", "scene" };
 	stock::list < stock::text > enums;
 	stock::list < model_kind > enum_kinds;
@@ -636,7 +636,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					model_read_check ( one, attribute, *source.unit, out, report );
 				else if ( attribute.name == "upgrade" )
 					model_read_upgrade ( one, attribute, *source.unit, out, report );
-				else if ( attribute.name == "action" )
+				else if ( attribute.name == "action" || attribute.name == "tool" )
 					model_read_errand ( one, attribute, *source.unit, out, report );
 				else if ( attribute.name == "builder" )
 					model_read_builder ( one, attribute, *source.unit, out, report );
@@ -645,7 +645,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 				else if ( attribute.name == "window" || attribute.name == "inspector" )
 					model_read_pane ( one, attribute, *source.unit, out, report );
 				else
-					unknown ( one, attribute, function_words, 9 );
+					unknown ( one, attribute, function_words, 10 );
 
 			}
 
@@ -1236,6 +1236,8 @@ void code::model_read_errand ( const declaration& one, const declared_attribute&
 	made.space = one.space;
 	made.function = full.add ( one.name ).take ( );
 
+	made.aims = marked.name == "tool";
+
 	for ( const declared_argument& argument : marked.arguments ) {
 
 		bool worded = argument.values.count ( ) == 1 && !argument.values [ 0 ].empty ( );
@@ -1262,12 +1264,12 @@ void code::model_read_errand ( const declaration& one, const declared_attribute&
 
 		const type_ref& first = unit.types [ one.parameters [ 0 ].type ];
 
-		handed = first.name == "lathe::desk" && first.is_reference && !first.is_const;
+		handed = first.name == ( made.aims ? "lathe::aim" : "lathe::desk" ) && first.is_reference && !first.is_const && ( !made.aims || one.parameters.count ( ) == 1 );
 
 	}
 
 	if ( !handed )
-		fail ( made.name, " is an action, so its first parameter is lathe::desk& at" );
+		fail ( made.name, made.aims ? " is a scene tool, so it takes one parameter, lathe::aim& at" : " is an action, so its first parameter is lathe::desk& at" );
 
 	for ( int32_t i = 1; handed && i < one.parameters.count ( ); i++ ) {
 

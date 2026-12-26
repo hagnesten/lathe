@@ -11,6 +11,7 @@
 #include "play/enclosure_lines/enclosure_lines.h"
 #include "play/surface_lines/surface_lines.h"
 #include "play/moving_lines/moving_lines.h"
+#include "workshop/views/aiming/aiming.h"
 #include "workshop/views/measure/measure.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/selecting/selecting.h"
@@ -217,6 +218,9 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 		made.scene.panning = false;
 
 	}
+
+	if ( made.scene.drag.id == 0 && views_aiming_flat ( made, x, y, width, height, over ) )
+		return;
 
 	if ( made.scene.drag.id == 0 && views_measure_flat ( made, x, y, width, height, over ) )
 		return;
@@ -543,6 +547,7 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 	views_webbing_draw ( made, *in, paint, x, y, width, height );
 	views_notes_draw ( made, *in, paint, x, y, width, height );
 	views_measure_draw ( made, paint, x, y, width, height );
+	views_aiming_draw ( made, paint, x, y, width, height );
 
 	if ( made.profiling.overlay_scene )
 		overlaying_draw ( made, paint, x + width - OVERLAYING_MARGIN, y + made.look.control_height + made.look.space * 2.0f );

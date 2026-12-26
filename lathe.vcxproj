@@ -7056,6 +7056,10 @@
       <lathe_part>src/workshop/acting/acting.cpp</lathe_part>
       <lathe_quick_part>src/workshop/acting/acting.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\aiming\aiming.cpp">
+      <lathe_part>src/workshop/acting/acting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/acting/acting.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\arranging\arranging.cpp">
       <lathe_part>src/workshop/acting/acting.cpp</lathe_part>
       <lathe_quick_part>src/workshop/acting/acting.cpp</lathe_quick_part>
@@ -7928,6 +7932,10 @@
       <lathe_part>src/workshop/views/adding/adding.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/adding/adding.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\aiming\aiming.cpp">
+      <lathe_part>src/workshop/views/adding/adding.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/views/adding/adding.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\animation\animation.cpp">
       <lathe_part>src/workshop/views/adding/adding.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/adding/adding.cpp</lathe_quick_part>
@@ -8578,6 +8586,7 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="sdk\lathe\aims.h" />
     <ClInclude Include="sdk\lathe\animation.h" />
     <ClInclude Include="sdk\lathe\assets.h" />
     <ClInclude Include="sdk\lathe\attacks.h" />
@@ -10436,6 +10445,7 @@
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\adopting\adopting.h" />
     <ClInclude Include="src\workshop\ahead\ahead.h" />
+    <ClInclude Include="src\workshop\aiming\aiming.h" />
     <ClInclude Include="src\workshop\arranging\arranging.h" />
     <ClInclude Include="src\workshop\arriving\arriving.h" />
     <ClInclude Include="src\workshop\assisting\assisting.h" />
@@ -10656,6 +10666,7 @@
     <ClInclude Include="src\workshop\viewing\viewing.h" />
     <ClInclude Include="src\workshop\views\adding\adding.h" />
     <ClInclude Include="src\workshop\views\ahead\ahead.h" />
+    <ClInclude Include="src\workshop\views\aiming\aiming.h" />
     <ClInclude Include="src\workshop\views\animation\animation.h" />
     <ClInclude Include="src\workshop\views\assistant\assistant.h" />
     <ClInclude Include="src\workshop\views\beckoning\beckoning.h" />

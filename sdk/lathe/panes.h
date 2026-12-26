@@ -24,7 +24,7 @@ namespace lathe {
 		const char* ( *text ) ( void* self, const char* title, const char* fallback ) = nullptr;
 		int32_t ( *choice ) ( void* self, const char* title, const char* const* names, int32_t count, int32_t now ) = nullptr;
 		void ( *row ) ( void* self, bool begins ) = nullptr;
-		double* ( *keep ) ( void* self, const char* key, double fallback ) = nullptr;
+		double* ( *keep ) ( void* self, const char* key, double fallback, bool shared ) = nullptr;
 		void ( *run ) ( void* self, const char* command, const report_value* given, int32_t count ) = nullptr;
 		const char* ( *answer ) ( void* self ) = nullptr;
 		int32_t ( *selected_count ) ( void* self ) = nullptr;
@@ -145,7 +145,13 @@ namespace lathe {
 
 		double& keep ( const char* key, double fallback = 0.0 ) {
 
-			return *calls->keep ( self, key, fallback );
+			return *calls->keep ( self, key, fallback, false );
+
+		}
+
+		double& share ( const char* key, double fallback = 0.0 ) {
+
+			return *calls->keep ( self, key, fallback, true );
 
 		}
 

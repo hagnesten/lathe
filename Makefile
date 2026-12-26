@@ -1853,6 +1853,7 @@ SOURCES = \
 	src/workshop/actions/actions.cpp \
 	src/workshop/adopting/adopting.cpp \
 	src/workshop/ahead/ahead.cpp \
+	src/workshop/aiming/aiming.cpp \
 	src/workshop/arranging/arranging.cpp \
 	src/workshop/arriving/arriving.cpp \
 	src/workshop/assisting/assisting.cpp \
@@ -2071,6 +2072,7 @@ SOURCES = \
 	src/workshop/viewing/viewing.cpp \
 	src/workshop/views/adding/adding.cpp \
 	src/workshop/views/ahead/ahead.cpp \
+	src/workshop/views/aiming/aiming.cpp \
 	src/workshop/views/animation/animation.cpp \
 	src/workshop/views/assistant/assistant.cpp \
 	src/workshop/views/beckoning/beckoning.cpp \
@@ -2235,6 +2237,7 @@ SOURCES = \
 	src/world/world/world.cpp
 
 HEADERS = \
+	sdk/lathe/aims.h \
 	sdk/lathe/animation.h \
 	sdk/lathe/assets.h \
 	sdk/lathe/attacks.h \
@@ -4107,6 +4110,7 @@ HEADERS = \
 	src/workshop/actions/actions.h \
 	src/workshop/adopting/adopting.h \
 	src/workshop/ahead/ahead.h \
+	src/workshop/aiming/aiming.h \
 	src/workshop/arranging/arranging.h \
 	src/workshop/arriving/arriving.h \
 	src/workshop/assisting/assisting.h \
@@ -4327,6 +4331,7 @@ HEADERS = \
 	src/workshop/viewing/viewing.h \
 	src/workshop/views/adding/adding.h \
 	src/workshop/views/ahead/ahead.h \
+	src/workshop/views/aiming/aiming.h \
 	src/workshop/views/animation/animation.h \
 	src/workshop/views/assistant/assistant.h \
 	src/workshop/views/beckoning/beckoning.h \

@@ -34,6 +34,7 @@
 #include "workshop/views/landscaping/landscaping.h"
 #include "workshop/views/stepping/stepping.h"
 #include "workshop/views/physics/physics.h"
+#include "workshop/views/aiming/aiming.h"
 #include "workshop/views/measure/measure.h"
 #include "play/pixeling/pixeling.h"
 #include "workshop/views/palette/palette.h"
@@ -1088,6 +1089,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		views_notes_draw ( made, *in, paint, x, y, width, height );
 
 	views_measure_draw ( made, paint, x, y, width, height );
+	views_aiming_draw ( made, paint, x, y, width, height );
 	views_chopping_blade ( made, paint );
 
 	if ( made.profiling.overlay_scene )
@@ -1190,7 +1192,7 @@ void workshop::views_space ( shell& made, float x, float y, float width, float h
 
 	}
 
-	if ( views_measure_space ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), over ) ) {
+	if ( views_aiming_space ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), over ) || views_measure_space ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), over ) ) {
 
 		made.scene.hot = handle_part::NONE;
 		made.scene.cornering = false;
@@ -1549,6 +1551,14 @@ bool workshop::views_space_latch ( shell& made, const world::world& in, const ha
 }
 
 bool workshop::views_space_nudge ( shell& made, const char* chord ) {
+
+	if ( stock::equal ( chord, "Escape" ) && !made.aims.tool.empty ( ) ) {
+
+		aiming_drop ( made.aims );
+
+		return true;
+
+	}
 
 	if ( stock::equal ( chord, "Escape" ) && made.scene.measure.held ) {
 

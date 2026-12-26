@@ -6019,6 +6019,9 @@
     <Filter Include="src\workshop\ahead">
       <UniqueIdentifier>{C0A521B7-F5E0-81BE-A1EE-86F440BFDC06}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\aiming">
+      <UniqueIdentifier>{2246D59F-2D16-D76F-6DE0-DFB8F08CE5D7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\arranging">
       <UniqueIdentifier>{44BF300A-FCE4-593B-09D8-C16853D82460}</UniqueIdentifier>
     </Filter>
@@ -6684,6 +6687,9 @@
     </Filter>
     <Filter Include="src\workshop\views\ahead">
       <UniqueIdentifier>{615EE9D1-7461-AE11-9460-DAEF1854B7B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\aiming">
+      <UniqueIdentifier>{85E3D0FF-3FF2-7353-D726-0EF0C3A9A7F4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\animation">
       <UniqueIdentifier>{6B1E0095-07F0-14D9-C2F6-19FE2FA2B3C5}</UniqueIdentifier>
@@ -12501,6 +12507,9 @@
     <ClCompile Include="src\workshop\ahead\ahead.cpp">
       <Filter>src\workshop\ahead</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\aiming\aiming.cpp">
+      <Filter>src\workshop\aiming</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\arranging\arranging.cpp">
       <Filter>src\workshop\arranging</Filter>
     </ClCompile>
@@ -13155,6 +13164,9 @@
     <ClCompile Include="src\workshop\views\ahead\ahead.cpp">
       <Filter>src\workshop\views\ahead</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\aiming\aiming.cpp">
+      <Filter>src\workshop\views\aiming</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\animation\animation.cpp">
       <Filter>src\workshop\views\animation</Filter>
     </ClCompile>
@@ -13643,6 +13655,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="sdk\lathe\aims.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
     <ClInclude Include="sdk\lathe\animation.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
@@ -19217,6 +19232,9 @@
     <ClInclude Include="src\workshop\ahead\ahead.h">
       <Filter>src\workshop\ahead</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\aiming\aiming.h">
+      <Filter>src\workshop\aiming</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\arranging\arranging.h">
       <Filter>src\workshop\arranging</Filter>
     </ClInclude>
@@ -19876,6 +19894,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\ahead\ahead.h">
       <Filter>src\workshop\views\ahead</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\aiming\aiming.h">
+      <Filter>src\workshop\views\aiming</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\animation\animation.h">
       <Filter>src\workshop\views\animation</Filter>

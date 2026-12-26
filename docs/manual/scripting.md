@@ -13,7 +13,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `input.h`, `network.h`, `saves.h`, `devices.h`, `ui.h`, `report.h`, `sketch.h` | The plain data that passes between a game and the engine |
 | `world.h` | Queries, commands and events |
 | `drawing.h`, `sketching.h`, `controls.h`, `sounds.h`, `rays.h`, `ways.h`, `attacks.h`, `chance.h`, `interface.h` | What systems ask for to draw, read input, play sounds, cast rays, roll numbers and lay out screens |
-| `desk.h`, `panes.h` | What actions, builders and windows of your own work with in the editor |
+| `desk.h`, `panes.h`, `aims.h` | What actions, builders, windows and scene tools of your own work with in the editor |
 | `keeping.h`, `loading.h`, `storage.h`, `awards.h`, `online.h`, `links.h`, `logging.h` | Tags and kept values, assets, saved games, matches, web requests and the console |
 | `registry.h`, `importing.h`, `engine.h` | How a module and the engine find each other |
 
@@ -1010,6 +1010,34 @@ void fence_inspector ( lathe::pane& at, const fence& what ) {
 ```
 
 `field` draws the usual row of a field, with its tip, its range and its undo, and `fields` draws all of them; a field that is left out is not shown. `set` changes a field, once for each picture drawn. `owner` is the entity's id. Everything else works as in a window. With several entities selected, the usual rows show. Fields that people [pinned](editor.md#pinning-fields) stay at the top.
+
+## Tools of your own in the scene view
+
+A function with the `tool` attribute becomes a tool for the scene view: it knows where the pointer is in the scene, draws there and acts on clicks.
+
+```cpp
+[[lathe::tool ( "Place posts", tip ( "Puts a post where you click" ), menu ( "Level" ), keys ( "Ctrl+Alt+P" ) )]]
+void place_posts ( lathe::aim& at ) {
+
+	double& radius = at.share ( "post radius", 1.0 );
+
+	if ( !at.over )
+		return;
+
+	at.ring ( at.point, at.normal, static_cast < float > ( radius ), { 1.0f, 0.8f, 0.2f, 1.0f } );
+	at.words ( at.point, "{} m", radius );
+
+	if ( at.pressed )
+		at.run ( "place_post x={} y={} z={} radius={}", at.point.x, at.point.y, at.point.z, radius );
+
+}
+```
+
+Here `place_post` is an [action](#actions-of-your-own) of the same game that makes the post. The title, `tip`, `menu` and `keys` are those of an action, and so is its name: `place_posts` in the Console, the finder, a shortcut or the [tool bar](editor.md#the-tool-bar) takes the tool up, and again puts it down. Escape puts it down too, and so do Measure and playing.
+
+The function runs for every picture while the tool is held. The left button is then the tool's; the camera moves as always. `point` lies on what is under the pointer, or on the grid when nothing is, and `on` is the entity there. In a 2D scene `flat` is set, `point` has no depth and `on` is 0. `pressed`, `held` and `released` follow the left button. What is drawn lasts one picture.
+
+`run` waits until the picture is drawn, and each is an undo step, so for a stroke gather the points and run one action on `released`. A number under `share` is the same in the tools, [windows](#windows-of-your-own-in-the-editor) and inspectors of the game, so a window can hold a tool's settings.
 
 ## Placing patterns while the game runs
 

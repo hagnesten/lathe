@@ -1,5 +1,6 @@
 #include "workshop/errands/errands.h"
 #include "workshop/scripting/scripting.h"
+#include "workshop/aiming/aiming.h"
 #include "play/telling/telling.h"
 #include "world/lines/lines.h"
 #include "stock/memory/allocator/allocator.h"
@@ -39,7 +40,7 @@ bool workshop::errands_follow ( action_registry& registry, stock::text& trouble 
 		const code::errand* one = code::errands_at ( i );
 		action_definition made;
 
-		if ( !one->run || code::errands_find ( one->name ) != one )
+		if ( !( one->run || one->aims ) || code::errands_find ( one->name ) != one )
 			continue;
 
 		errands_define ( *one, made );
@@ -75,6 +76,14 @@ void workshop::errands_define ( const code::errand& from, action_definition& out
 	out.needs = ACTION_NEEDS_DOCUMENT;
 	out.taught = true;
 	out.run = errands_run;
+
+	if ( from.aims ) {
+
+		out.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_WINDOW | ACTION_NEEDS_STOPPED;
+		out.journaled = false;
+		out.run = aiming_hold;
+
+	}
 
 	for ( const code::errand_ask& ask : from.asks ) {
 

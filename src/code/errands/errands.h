@@ -28,6 +28,7 @@ namespace code {
 		void ( *run ) ( lathe::desk& at, const lathe::errand_value* given ) = nullptr;
 		void ( *build ) ( lathe::desk& at, const void* const* parts ) = nullptr;
 		void ( *show ) ( lathe::pane& at, const void* const* parts ) = nullptr;
+		void ( *aims ) ( lathe::aim& at ) = nullptr;
 		const void* owner = nullptr;
 
 	};

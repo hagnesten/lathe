@@ -2,6 +2,7 @@
 
 Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brings them all. [The SDK](scripting.md) shows how they are used together.
 
+- [aims.h](#aimsh)
 - [animation.h](#animationh)
 - [assets.h](#assetsh)
 - [attacks.h](#attacksh)
@@ -47,6 +48,38 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [ways.h](#waysh)
 - [water.h](#waterh)
 - [world.h](#worldh)
+
+## aims.h
+
+### aim
+
+What a scene tool of your own gets for every picture drawn while it is held: where the pointer is in the scene, and what to draw there
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `over` | `bool` | `false` | Whether the pointer is over a place in the scene; the point means nothing when it is not |
+| `flat` | `bool` | `false` | Whether the scene view shows the scene in 2D |
+| `pressed` | `bool` | `false` | Yes in the picture the left button goes down over the scene |
+| `held` | `bool` | `false` | Yes while the left button that went down over the scene is held |
+| `released` | `bool` | `false` | Yes in the picture that button is let go |
+| `shift` | `bool` | `false` | Whether Shift is down |
+| `control` | `bool` | `false` | Whether Ctrl is down |
+| `on` | `uint64_t` | `0` | The id of the entity under the pointer; 0 over the ground or nothing |
+| `point` | `vector3d` |  | The place under the pointer: on the entity there, or on the grid |
+| `normal` | `vector3` | `{ 0.0f , 1.0f , 0.0f }` | The way the surface under the pointer faces |
+
+| Method | What it does |
+| --- | --- |
+| `void line ( const vector3d& from, const vector3d& to, const vector4& ink )` | Draws a line in the scene view, for this picture |
+| `void ring ( const vector3d& middle, const vector3& around, float radius, const vector4& ink )` | Draws a circle around a place in the scene view, for this picture |
+| `void words ( const vector3d& at, const char* said, const kinds&  )` | Writes words beside a place in the scene view, for this picture |
+| `void say ( const char* said, const kinds&  )` | Shows words in the status bar |
+| `void run ( const char* command, const kinds&  )` | Runs a command of the editor once the picture is drawn, with a value for each `{}`. Each is an undo step |
+| `const char* answer ( )` | What the last command this tool ran gave back |
+| `double& keep ( const char* key, double fallback )` | A number the editor keeps for this tool under a name |
+| `double& share ( const char* key, double fallback )` | A number under a name that every window, inspector and scene tool of the game shares |
+| `int32_t selected_count ( )` | How many entities are selected |
+| `uint64_t selected ( int32_t index )` | The id of a selected entity, by its place in the selection; 0 when there is none |
 
 ## animation.h
 
@@ -4084,6 +4117,7 @@ What a window or an inspector of your own is drawn with: words, buttons and valu
 | `void begin_row ( )` | Puts what follows side by side, until `end_row` |
 | `void end_row ( )` | Ends a row |
 | `double& keep ( const char* key, double fallback )` | A number the editor keeps for this window under a name, for what people set in it |
+| `double& share ( const char* key, double fallback )` | Like `keep`, but the same number for every window, inspector and scene tool of the game |
 | `void run ( const char* command, const kinds&  )` | Runs a command of the editor once the frame is drawn, with a value for each `{}`. Each is an undo step |
 | `const char* answer ( )` | What the last command this window ran gave back |
 | `int32_t selected_count ( )` | How many entities are selected |
