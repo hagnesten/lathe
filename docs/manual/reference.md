@@ -81,6 +81,7 @@ Bends a sprite with its bones
 | `binds` | `buffer < uint8_t >` |  | Where each bone was when the picture was fastened to it |
 | `columns` | `uint32_t` | `1` | How many columns of points the picture has |
 | `rows` | `uint32_t` | `1` | How many rows of points the picture has |
+| `mesh` | `buffer < uint8_t >` |  | The picture's own points and triangles, drawn around it or placed by hand; the columns and rows are used while it is empty |
 
 ### morph_2d
 

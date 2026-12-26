@@ -1,6 +1,7 @@
 #include "workshop/views/webbing/webbing.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
+#include "workshop/views/tilesheets/tilesheets.h"
 #include "workshop/webbing/webbing.h"
 #include "workshop/journal/journal.h"
 #include "workshop/naming/naming.h"
@@ -301,7 +302,6 @@ void workshop::views_webbing_rows ( shell& made, const world::world& in, world::
 	stock::text why;
 	stock::writer words;
 	bool fine = animation::skins_read ( in, one, data, why );
-	int32_t row = gui::row ( ui, "web", made.look.space );
 
 	if ( many )
 		words.add ( "Select one sprite to see its mesh" );
@@ -312,13 +312,12 @@ void workshop::views_webbing_rows ( shell& made, const world::world& in, world::
 	else
 		words.add ( "A grid of " ).natural ( data.columns ).add ( " by " ).natural ( data.rows );
 
-	int32_t title = gui::label ( ui, words.get ( ), fine || many ? gui::tone::TEXT_DIM : gui::tone::DANGER );
+	views_tilesheets_name ( made, "web", "Mesh", "The points and triangles the sprite is drawn with, an even grid or a mesh around its picture" );
 
-	gui::align ( ui, row, gui::node_align::CENTER );
-	gui::size ( ui, row, 0.0f, made.look.control_height );
-	gui::grow ( ui, title, 1.0f );
-	gui::keep_start ( ui, title );
-	ui.nodes [ title ].inset = PAINT_ARROW + made.look.space_small;
+	int32_t value = gui::label ( ui, words.get ( ), fine || many ? gui::tone::TEXT_DIM : gui::tone::DANGER );
+
+	gui::grow ( ui, value, 1.0f );
+	gui::keep_start ( ui, value );
 
 	if ( !many && !made.play.playing && shell_icon_tool ( made, "Outline mesh", "skin_outline", gui::glyph::OUTLINE, gui::tone::NONE ) )
 		pending = action_line ( "skin_outline" ).entity ( "id", made.selected ).take ( );
