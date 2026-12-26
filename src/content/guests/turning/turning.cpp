@@ -1,4 +1,6 @@
 #include "content/guests/turning/turning.h"
+#include "content/guests/coating/coating.h"
+#include "content/guests/sparking/sparking.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/essentials/basics/basics.h"
@@ -134,7 +136,7 @@ void content::turning_stand ( guest_turn& turn, int32_t stand, uint64_t above, i
 	bool body = turning_body ( turn, one, key );
 
 	turning_shown ( turn, one, key, name );
-	turning_solids ( turn, one, key, body, moved );
+	turning_solids ( turn, one, key, name, body, moved );
 
 	if ( turn.depth >= TURNING_DEEPEST ) {
 
@@ -183,11 +185,19 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 	const guest_part* filter = nullptr;
 	const guest_part* drawn = nullptr;
 
+	turn.shown_file = CENSUS_NONE;
+
 	if ( object.model >= 0 ) {
 
 		const guest_model& look = casting_model_look ( turn.company, object.model );
+		stock::list < guest_link > looks;
+		uint64_t made = turning_model ( turn, key, name, object.model, look.single ? look.root : stock::transform ( ) );
 
-		turning_model ( turn, key, name, object.model, look.single ? look.root : stock::transform ( ) );
+		for ( const guest_change& one : object.changes )
+			if ( one.path.starts ( CASTING_COATS ) )
+				looks.push ( one.link );
+
+		turning_coat ( turn, made, looks.empty ( ) ? look.coats : looks, look.looks );
 
 	}
 
@@ -210,7 +220,9 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 			turning_card ( turn, part, key );
 		else if ( part.type == 114 )
 			turning_script ( turn, part, name );
-		else if ( part.type != 54 && part.type != 64 && part.type != 65 && part.type != 81 && part.type != 135 && part.type != 136 && part.from )
+		else if ( part.type == SPARKING_KIND )
+			sparking_put ( turn, stand, part, key, name );
+		else if ( part.type != 54 && part.type != 81 && part.type != SPARKING_DRAWN && !turning_is_collider ( part ) && part.from )
 			turning_left ( turn.tally, sheets_key ( *part.from, part.node ) );
 
 	}
@@ -222,18 +234,18 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 	const int32_t* file = turn.company.census.known.find ( mesh.id );
 
 	if ( mesh.id == guest_id { 0ull, TURNING_BUILT_IN } )
-		turning_solid ( turn, key, name, mesh.file, turning_material ( turn, turning_material_link ( turn, *drawn ) ) );
+		turning_solid ( turn, key, name, mesh.file, *drawn );
 	else if ( file && turn.company.census.files [ *file ].asset == asset_kind::MODEL )
-		turning_mesh ( turn, key, name, *file );
+		turning_mesh ( turn, key, name, *file, *drawn );
 	else
 		turning_left ( turn.tally, stock::text ( "meshes kept outside a model file" ) );
 
 }
 
-void content::turning_solid ( guest_turn& turn, uint64_t key, const stock::text& name, int64_t mesh, const guest_material& look ) {
+void content::turning_solid ( guest_turn& turn, uint64_t key, const stock::text& name, int64_t mesh, const guest_part& drawn ) {
 
-	const double color [ 4 ] = { look.color [ 0 ], look.color [ 1 ], look.color [ 2 ], look.color [ 3 ] };
-	int32_t shape = mesh == TURNING_CUBE ? 0 : mesh == TURNING_BALL ? 1 : mesh == TURNING_PLANE || mesh == TURNING_CARD ? 2 : 3;
+	int32_t shape = mesh == TURNING_CUBE ? 0 : mesh == TURNING_BALL ? 1 : mesh == TURNING_PLANE ? 2 : mesh == TURNING_CARD ? 7 : mesh == TURNING_CAPSULE ? 5 : 3;
+	stock::list < guest_link > looks;
 	uint64_t to = key;
 
 	if ( mesh != TURNING_CUBE && mesh != TURNING_BALL && mesh != TURNING_PLANE && mesh != TURNING_CARD && mesh != TURNING_CYLINDER && mesh != TURNING_CAPSULE ) {
@@ -243,15 +255,11 @@ void content::turning_solid ( guest_turn& turn, uint64_t key, const stock::text&
 
 	}
 
-	if ( shape > 1 ) {
+	if ( shape > 1 && shape != 7 ) {
 
 		stock::transform at;
 
-		if ( mesh == TURNING_CARD )
-			at.rotation = stock::quaternion { static_cast < float > ( TURNING_QUARTER ), 0.0f, 0.0f, static_cast < float > ( TURNING_QUARTER ) };
-		else
-			at.scale = mesh == TURNING_PLANE ? stock::vector3 { 10.0f, 1.0f, 10.0f } : stock::vector3 { 1.0f, 2.0f, 1.0f };
-
+		at.scale = mesh == TURNING_PLANE ? stock::vector3 { 10.0f, 1.0f, 10.0f } : mesh == TURNING_CAPSULE ? stock::vector3 { 2.0f, 2.0f, 2.0f } : stock::vector3 { 1.0f, 2.0f, 1.0f };
 		to = turning_key ( turn, static_cast < int64_t > ( key ), 1 );
 		turning_entity ( turn, to, stock::writer ( ).add ( name ).add ( " shape" ).take ( ), key, 0 );
 		turning_transform ( turn, to, at );
@@ -259,35 +267,89 @@ void content::turning_solid ( guest_turn& turn, uint64_t key, const stock::text&
 	}
 
 	turning_number ( turn, to, "mesh_3d.shape", shape );
-	turning_numbers ( turn, to, "mesh_3d.color", color, 4 );
-	turning_number ( turn, to, "mesh_3d.metal", look.metal );
-	turning_number ( turn, to, "mesh_3d.rough", look.rough );
-
-	if ( mesh == TURNING_CAPSULE )
-		turning_left ( turn.tally, stock::text ( "round ends of capsules, which show as cylinders" ) );
-
-	if ( look.pictured )
-		turning_left ( turn.tally, stock::text ( "pictures on built-in shapes, which keep their color" ) );
+	turning_looks ( turn, drawn, looks );
+	looks.cut ( stock::min ( looks.count ( ), 1 ) );
+	turning_coat ( turn, to, looks, 1 );
 
 }
 
-void content::turning_mesh ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file ) {
+void content::turning_mesh ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const guest_part& drawn ) {
 
 	const guest_model& look = casting_model_look ( turn.company, file );
+	stock::list < guest_link > looks;
 
-	if ( look.fine && look.meshes == 1 )
-		turning_model ( turn, key, name, file, look.mesh );
-	else
+	if ( !look.fine || look.meshes != 1 ) {
+
 		turning_left ( turn.tally, stock::text ( look.fine ? "single meshes out of a model with several" : "models Lathe cannot read" ) );
+		return;
+
+	}
+
+	turn.shown_key = turning_model ( turn, key, name, file, look.mesh );
+	turn.shown_file = file;
+	turning_looks ( turn, drawn, looks );
+	turning_coat ( turn, turn.shown_key, looks, look.looks );
 
 }
 
-void content::turning_model ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const stock::transform& taken ) {
+void content::turning_coat ( guest_turn& turn, uint64_t key, const stock::list < guest_link >& looks, int32_t several ) {
+
+	bool same = true;
+
+	for ( const guest_link& one : looks )
+		same = same && one == looks [ 0 ];
+
+	if ( looks.empty ( ) )
+		return;
+
+	if ( several > 1 && !( same && looks.count ( ) >= several ) ) {
+
+		turning_left ( turn.tally, stock::text ( "materials of models that have several, which keep their own" ) );
+		return;
+
+	}
+
+	stock::text path = coating_path ( turn.company, looks [ 0 ], turn.prefix );
+
+	if ( !path.empty ( ) )
+		turning_words ( turn, key, "material_3d.file", path );
+
+}
+
+void content::turning_looks ( const guest_turn& turn, const guest_part& part, stock::list < guest_link >& out ) {
+
+	int32_t list = part.from ? sheets_child ( *part.from, part.node, "m_Materials" ) : SHEETS_NONE;
+
+	for ( int32_t at = list < 0 ? SHEETS_NONE : part.from->nodes [ list ].first; at >= 0; at = part.from->nodes [ at ].next )
+		out.push ( casting_link ( *part.from, at ) );
+
+	for ( int32_t i = 0; i < out.count ( ); i++ ) {
+
+		const guest_change* change = casting_change ( part, stock::writer ( ).add ( CASTING_COATS ).number ( i ).letter ( ']' ).take ( ).get ( ), nullptr );
+
+		if ( change )
+			out [ i ] = change->link;
+
+	}
+
+}
+
+uint64_t content::turning_model ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const stock::transform& taken ) {
+
+	uint64_t made = turning_frame ( turn, key, key, stock::writer ( ).add ( name ).add ( " model" ).take ( ), stock::writer ( ).add ( name ).add ( " mesh" ).take ( ), taken );
+
+	turning_words ( turn, made, "model_3d.path", stock::writer ( ).add ( turn.prefix ).add ( turn.company.census.files [ file ].relative ).take ( ) );
+
+	return made;
+
+}
+
+uint64_t content::turning_frame ( guest_turn& turn, uint64_t key, uint64_t seed, const stock::text& outside, const stock::text& inside, const stock::transform& taken ) {
 
 	stock::transform outer;
 	stock::transform inner;
-	uint64_t first = turning_key ( turn, static_cast < int64_t > ( key ), 2 );
-	uint64_t second = turning_key ( turn, static_cast < int64_t > ( key ), 3 );
+	uint64_t first = turning_key ( turn, static_cast < int64_t > ( seed ), 2 );
+	uint64_t second = turning_key ( turn, static_cast < int64_t > ( seed ), 3 );
 	bool sized = taken.scale.x != 0.0f && taken.scale.y != 0.0f && taken.scale.z != 0.0f;
 
 	outer.rotation = stock::quaternion { 0.0f, 1.0f, 0.0f, 0.0f };
@@ -298,62 +360,117 @@ void content::turning_model ( guest_turn& turn, uint64_t key, const stock::text&
 	inner.rotation = stock::conjugate ( taken.rotation );
 	inner.position = stock::rotate ( inner.rotation, taken.position ) * -1.0f;
 
-	turning_entity ( turn, first, stock::writer ( ).add ( name ).add ( " model" ).take ( ), key, 0 );
+	turning_entity ( turn, first, outside, key, 0 );
 	turning_transform ( turn, first, outer );
 
 	if ( !stock::near ( inner, stock::transform ( ), 0.000001f ) ) {
 
-		turning_entity ( turn, second, stock::writer ( ).add ( name ).add ( " mesh" ).take ( ), first, 0 );
+		turning_entity ( turn, second, inside, first, 0 );
 		turning_transform ( turn, second, inner );
 		first = second;
 
 	}
 
-	turning_words ( turn, first, "model_3d.path", stock::writer ( ).add ( turn.prefix ).add ( turn.company.census.files [ file ].relative ).take ( ) );
+	return first;
 
 }
 
-void content::turning_solids ( guest_turn& turn, const guest_stand& stand, uint64_t key, bool body, bool moved ) {
+void content::turning_solids ( guest_turn& turn, const guest_stand& stand, uint64_t key, const stock::text& name, bool body, bool moved ) {
 
-	int32_t made = 0;
+	bool taken = false;
+	bool solid = false;
+
+	for ( int32_t at : stand.others )
+		solid = solid || ( turning_is_collider ( turn.cast.parts [ at ] ) && casting_whole ( turn.cast.parts [ at ], "m_Enabled", nullptr, 1 ) != 0 && casting_whole ( turn.cast.parts [ at ], "m_IsTrigger", nullptr, 0 ) == 0 );
 
 	for ( int32_t at : stand.others ) {
 
 		const guest_part& part = turn.cast.parts [ at ];
-		bool turned = false;
 
-		if ( part.type != 64 && part.type != 65 && part.type != 135 && part.type != 136 )
+		if ( !turning_is_collider ( part ) || casting_whole ( part, "m_Enabled", nullptr, 1 ) == 0 )
 			continue;
 
-		if ( casting_whole ( part, "m_Enabled", nullptr, 1 ) == 0 )
-			continue;
+		if ( ( body ? solid : moved ) && casting_whole ( part, "m_IsTrigger", nullptr, 0 ) != 0 ) {
 
-		if ( ( moved && !body ) || ( body && made > 0 ) ) {
-
-			turning_left ( turn.tally, stock::text ( "further colliders of a moving body, which holds one" ) );
+			turning_left ( turn.tally, stock::text ( "triggers that move with a solid body" ) );
 			continue;
 
 		}
 
-		bool sideways = part.type == 136 && casting_whole ( part, "m_Direction", nullptr, 1 ) != 1;
-		uint64_t to = key;
+		guest_link mesh = turning_collider_mesh ( turn, stand, part );
 
-		if ( made > 0 || ( sideways && !body ) ) {
+		if ( part.type == 64 && !( mesh.id == guest_id { 0ull, TURNING_BUILT_IN } ) ) {
 
-			to = turning_key ( turn, part.id, 4 );
+			turning_collider_model ( turn, mesh, part, key, name, body || moved );
+			continue;
+
+		}
+
+		bool apart = taken || ( part.type == 136 && casting_whole ( part, "m_Direction", nullptr, 1 ) != 1 );
+		uint64_t to = apart ? turning_key ( turn, part.id, 4 ) : key;
+
+		if ( apart )
 			turning_entity ( turn, to, stock::text ( "Collider" ), key, 0 );
-			turned = true;
 
-		}
-
-		if ( turning_collider ( turn, stand, part, to, turned ) )
-			made++;
+		taken = turning_collider ( turn, stand, part, to, apart ? body || moved : moved && !body ) || taken;
 
 	}
 
 }
 
-bool content::turning_collider ( guest_turn& turn, const guest_stand& stand, const guest_part& part, uint64_t key, bool& turned ) {
+bool content::turning_is_collider ( const guest_part& part ) {
+
+	return part.type == 64 || part.type == 65 || part.type == 135 || part.type == 136;
+
+}
+
+content::guest_link content::turning_collider_mesh ( const guest_turn& turn, const guest_stand& stand, const guest_part& part ) {
+
+	guest_link mesh = casting_points ( turn.cast, part, "m_Mesh" );
+
+	for ( int32_t at : stand.others )
+		if ( mesh.file == 0 && turn.cast.parts [ at ].type == 33 )
+			mesh = casting_points ( turn.cast, turn.cast.parts [ at ], "m_Mesh" );
+
+	return mesh;
+
+}
+
+bool content::turning_collider_model ( guest_turn& turn, const guest_link& mesh, const guest_part& part, uint64_t key, const stock::text& name, bool part_of ) {
+
+	const int32_t* file = turn.company.census.known.find ( mesh.id );
+
+	if ( !file || turn.company.census.files [ *file ].asset != asset_kind::MODEL ) {
+
+		turning_left ( turn.tally, stock::text ( "colliders in the shape of a mesh kept outside a model file" ) );
+		return false;
+
+	}
+
+	const guest_model& look = casting_model_look ( turn.company, *file );
+	uint64_t to = turn.shown_key;
+
+	if ( !look.fine || look.meshes != 1 ) {
+
+		turning_left ( turn.tally, stock::text ( look.fine ? "colliders in the shape of one mesh out of a model with several" : "models Lathe cannot read" ) );
+		return false;
+
+	}
+
+	if ( turn.shown_file == *file )
+		turn.shown_file = CENSUS_NONE;
+	else
+		to = turning_frame ( turn, key, turning_key ( turn, part.id, 4 ), stock::writer ( ).add ( name ).add ( " collider" ).take ( ), stock::writer ( ).add ( name ).add ( " collider mesh" ).take ( ), look.mesh );
+
+	turning_number ( turn, to, "collider_3d.shape", casting_whole ( part, "m_Convex", nullptr, 0 ) != 0 ? 6.0 : 5.0 );
+	turning_words ( turn, to, "collider_3d.model", stock::writer ( ).add ( turn.prefix ).add ( turn.company.census.files [ *file ].relative ).take ( ) );
+	turning_collider_ends ( turn, part, to, part_of );
+
+	return true;
+
+}
+
+bool content::turning_collider ( guest_turn& turn, const guest_stand& stand, const guest_part& part, uint64_t key, bool part_of ) {
 
 	const char* axes [ 3 ] = { "x", "y", "z" };
 	double center [ 3 ] = { };
@@ -370,17 +487,12 @@ bool content::turning_collider ( guest_turn& turn, const guest_stand& stand, con
 
 	if ( part.type == 64 ) {
 
-		guest_link mesh = casting_points ( turn.cast, part, "m_Mesh" );
-
-		for ( int32_t at : stand.others )
-			if ( mesh.file == 0 && turn.cast.parts [ at ].type == 33 )
-				mesh = casting_points ( turn.cast, turn.cast.parts [ at ], "m_Mesh" );
-
+		guest_link mesh = turning_collider_mesh ( turn, stand, part );
 		bool flat = mesh.file == TURNING_PLANE || mesh.file == TURNING_CARD;
 
-		if ( !( mesh.id == guest_id { 0ull, TURNING_BUILT_IN } ) || ( !flat && mesh.file != TURNING_CUBE && mesh.file != TURNING_BALL && mesh.file != TURNING_CYLINDER && mesh.file != TURNING_CAPSULE ) ) {
+		if ( !flat && mesh.file != TURNING_CUBE && mesh.file != TURNING_BALL && mesh.file != TURNING_CYLINDER && mesh.file != TURNING_CAPSULE ) {
 
-			turning_left ( turn.tally, stock::text ( "colliders in the shape of a mesh" ) );
+			turning_left ( turn.tally, stock::text ( "colliders in the shape of a built-in mesh Lathe has no shape for" ) );
 			return false;
 
 		}
@@ -404,13 +516,6 @@ bool content::turning_collider ( guest_turn& turn, const guest_stand& stand, con
 
 	if ( shape == 2 && part.type == 136 && along != 1 ) {
 
-		if ( !turned ) {
-
-			turning_left ( turn.tally, stock::text ( "capsule colliders lying on their side on a moving body" ) );
-			return false;
-
-		}
-
 		stock::transform at;
 
 		at.position = stock::vector3 { static_cast < float > ( center [ 0 ] ), static_cast < float > ( center [ 1 ] ), static_cast < float > ( center [ 2 ] ) };
@@ -425,7 +530,18 @@ bool content::turning_collider ( guest_turn& turn, const guest_stand& stand, con
 	turning_number ( turn, key, "collider_3d.radius", casting_real ( part, "m_Radius", nullptr, 0.5 ) );
 	turning_number ( turn, key, "collider_3d.height", casting_real ( part, "m_Height", nullptr, part.type == 64 ? 2.0 : 1.0 ) );
 	turning_numbers ( turn, key, "collider_3d.center", center, 3 );
+	turning_collider_ends ( turn, part, key, part_of );
+
+	return true;
+
+}
+
+void content::turning_collider_ends ( guest_turn& turn, const guest_part& part, uint64_t key, bool part_of ) {
+
 	turning_truth ( turn, key, "collider_3d.sensor", casting_whole ( part, "m_IsTrigger", nullptr, 0 ) != 0 );
+
+	if ( part_of )
+		turning_truth ( turn, key, "collider_3d.part", true );
 
 	const int32_t* surface = turn.company.census.known.find ( casting_points ( turn.cast, part, "m_Material" ).id );
 	sheet* held = nullptr;
@@ -439,8 +555,6 @@ bool content::turning_collider ( guest_turn& turn, const guest_stand& stand, con
 		turning_number ( turn, key, "collider_3d.bounce", sheets_real ( *held, sheets_child ( *held, body, "m_Bounciness" ), sheets_real ( *held, sheets_child ( *held, body, "bounciness" ), 0.0 ) ) );
 
 	}
-
-	return true;
 
 }
 
@@ -484,12 +598,8 @@ void content::turning_camera ( guest_turn& turn, const guest_part& part, uint64_
 
 	const double back [ 4 ] = { casting_real ( part, "m_BackGroundColor", "r", 0.19 ), casting_real ( part, "m_BackGroundColor", "g", 0.3 ), casting_real ( part, "m_BackGroundColor", "b", 0.47 ), 1.0 };
 
-	if ( casting_whole ( part, "orthographic", nullptr, 0 ) != 0 ) {
-
-		turning_left ( turn.tally, stock::text ( "cameras without perspective" ) );
-		return;
-
-	}
+	if ( casting_whole ( part, "orthographic", nullptr, 0 ) != 0 )
+		turning_number ( turn, key, "camera_3d.height", casting_real ( part, "orthographic size", nullptr, 5.0 ) * 2.0 );
 
 	turning_number ( turn, key, "camera_3d.field_y", casting_real ( part, "field of view", nullptr, 60.0 ) );
 	turning_number ( turn, key, "camera_3d.near", casting_real ( part, "near clip plane", nullptr, 0.3 ) );
@@ -577,70 +687,6 @@ void content::turning_script ( guest_turn& turn, const guest_part& part, const s
 
 }
 
-content::guest_material content::turning_material ( guest_turn& turn, const guest_link& link ) {
-
-	const guest_file* file = census_find ( turn.company.census, link.id );
-	guest_material made;
-	sheet* held = nullptr;
-	stock::text why;
-
-	if ( !file || file->kind != guest_kind::MATERIAL || !casting_sheet ( turn.company, *file, held, why ) )
-		return made;
-
-	for ( const sheet_page& page : held->pages ) {
-
-		if ( page.type != 21 )
-			continue;
-
-		int32_t saved = sheets_child ( *held, held->nodes [ page.root ].first, "m_SavedProperties" );
-		const char* channels [ 4 ] = { "r", "g", "b", "a" };
-		const char* lists [ 3 ] = { "m_Colors", "m_Floats", "m_TexEnvs" };
-		bool based = false;
-
-		for ( int32_t l = 0; l < 3; l++ ) {
-
-			int32_t list = sheets_child ( *held, saved, lists [ l ] );
-
-			for ( int32_t at = list < 0 ? SHEETS_NONE : held->nodes [ list ].first; at >= 0; at = held->nodes [ at ].next ) {
-
-				int32_t value = held->nodes [ at ].first;
-
-				if ( value < 0 )
-					continue;
-
-				bool base = sheets_named ( *held, value, "_BaseColor" );
-
-				if ( l == 0 && ( base || ( !based && sheets_named ( *held, value, "_Color" ) ) ) ) {
-
-					based = based || base;
-
-					for ( int32_t k = 0; k < 4; k++ )
-						made.color [ k ] = static_cast < float > ( sheets_real ( *held, sheets_child ( *held, value, channels [ k ] ), 1.0 ) );
-
-				} else if ( l == 1 && sheets_named ( *held, value, "_Metallic" ) ) {
-
-					made.metal = static_cast < float > ( stock::clamp ( sheets_real ( *held, value, 0.0 ), 0.0, 1.0 ) );
-
-				} else if ( l == 1 && ( sheets_named ( *held, value, "_Glossiness" ) || sheets_named ( *held, value, "_Smoothness" ) ) ) {
-
-					made.rough = static_cast < float > ( 1.0 - stock::clamp ( sheets_real ( *held, value, 0.5 ), 0.0, 1.0 ) );
-
-				} else if ( l == 2 && ( sheets_named ( *held, value, "_MainTex" ) || sheets_named ( *held, value, "_BaseMap" ) ) ) {
-
-					made.pictured = made.pictured || casting_link ( *held, sheets_child ( *held, value, "m_Texture" ) ).file != 0;
-
-				}
-
-			}
-
-		}
-
-	}
-
-	return made;
-
-}
-
 content::guest_link content::turning_material_link ( const guest_turn& turn, const guest_part& part ) {
 
 	const guest_change* change = casting_change ( part, "m_Materials.Array.data[0]", nullptr );
@@ -692,7 +738,12 @@ stock::transform content::turning_place ( const guest_turn& turn, const guest_pa
 
 void content::turning_entity ( guest_turn& turn, uint64_t key, const stock::text& name, uint64_t above, int32_t order ) {
 
-	turn.out.out.letter ( '@' ).natural ( key ).add ( " entity\n" );
+	turn.out.out.letter ( '@' ).natural ( key ).add ( " entity" );
+
+	if ( above == 0 )
+		turn.out.out.letter ( ' ' ).number ( order + 1 );
+
+	turn.out.out.letter ( '\n' );
 	turn.tally.entities++;
 
 	if ( !name.empty ( ) )
@@ -774,12 +825,18 @@ void content::turning_words ( guest_turn& turn, uint64_t key, const char* field,
 
 void content::turning_left ( guest_tally& tally, const stock::text& what ) {
 
-	int32_t* found = tally.left.find ( what );
+	turning_count ( tally.left, what );
+
+}
+
+void content::turning_count ( stock::table < stock::text, int32_t >& into, const stock::text& what ) {
+
+	int32_t* found = into.find ( what );
 
 	if ( found )
 		( *found )++;
 	else
-		tally.left.set ( what, 1 );
+		into.set ( what, 1 );
 
 }
 

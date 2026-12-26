@@ -23,15 +23,6 @@
 
 namespace content {
 
-	struct guest_material {
-
-		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
-		float metal = 0.0f;
-		float rough = 0.5f;
-		bool pictured = false;
-
-	};
-
 	struct guest_script {
 
 		int32_t file = CENSUS_NONE;
@@ -44,6 +35,7 @@ namespace content {
 	struct guest_tally {
 
 		stock::table < stock::text, int32_t > left;
+		stock::table < stock::text, int32_t > plainer;
 		stock::table < int32_t, int32_t > script_at;
 		stock::list < guest_script > scripts;
 		int32_t entities = 0;
@@ -70,6 +62,8 @@ namespace content {
 		stock::lines_writer& out;
 		uint64_t salt = 0;
 		int32_t depth = 0;
+		int32_t shown_file = CENSUS_NONE;
+		uint64_t shown_key = 0;
 		stock::list < guest_stand > stands;
 		stock::table < int64_t, int32_t > stand_at;
 
@@ -89,15 +83,29 @@ namespace content {
 
 	void turning_shown ( guest_turn& turn, const guest_stand& stand, uint64_t key, const stock::text& name );
 
-	void turning_solid ( guest_turn& turn, uint64_t key, const stock::text& name, int64_t mesh, const guest_material& look );
+	void turning_solid ( guest_turn& turn, uint64_t key, const stock::text& name, int64_t mesh, const guest_part& drawn );
 
-	void turning_mesh ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file );
+	void turning_mesh ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const guest_part& drawn );
 
-	void turning_model ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const stock::transform& taken );
+	uint64_t turning_model ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const stock::transform& taken );
 
-	void turning_solids ( guest_turn& turn, const guest_stand& stand, uint64_t key, bool body, bool moved );
+	uint64_t turning_frame ( guest_turn& turn, uint64_t key, uint64_t seed, const stock::text& outside, const stock::text& inside, const stock::transform& taken );
 
-	bool turning_collider ( guest_turn& turn, const guest_stand& stand, const guest_part& part, uint64_t key, bool& turned );
+	void turning_coat ( guest_turn& turn, uint64_t key, const stock::list < guest_link >& looks, int32_t several );
+
+	void turning_looks ( const guest_turn& turn, const guest_part& part, stock::list < guest_link >& out );
+
+	void turning_solids ( guest_turn& turn, const guest_stand& stand, uint64_t key, const stock::text& name, bool body, bool moved );
+
+	bool turning_is_collider ( const guest_part& part );
+
+	guest_link turning_collider_mesh ( const guest_turn& turn, const guest_stand& stand, const guest_part& part );
+
+	bool turning_collider ( guest_turn& turn, const guest_stand& stand, const guest_part& part, uint64_t key, bool part_of );
+
+	bool turning_collider_model ( guest_turn& turn, const guest_link& mesh, const guest_part& part, uint64_t key, const stock::text& name, bool part_of );
+
+	void turning_collider_ends ( guest_turn& turn, const guest_part& part, uint64_t key, bool part_of );
 
 	void turning_light ( guest_turn& turn, const guest_part& part, uint64_t key );
 
@@ -108,8 +116,6 @@ namespace content {
 	void turning_card ( guest_turn& turn, const guest_part& part, uint64_t key );
 
 	void turning_script ( guest_turn& turn, const guest_part& part, const stock::text& name );
-
-	guest_material turning_material ( guest_turn& turn, const guest_link& link );
 
 	guest_link turning_material_link ( const guest_turn& turn, const guest_part& part );
 
@@ -132,6 +138,8 @@ namespace content {
 	void turning_words ( guest_turn& turn, uint64_t key, const char* field, const stock::text& value );
 
 	void turning_left ( guest_tally& tally, const stock::text& what );
+
+	void turning_count ( stock::table < stock::text, int32_t >& into, const stock::text& what );
 
 	uint64_t turning_key ( const guest_turn& turn, int64_t id, int32_t salt );
 

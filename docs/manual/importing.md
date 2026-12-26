@@ -499,15 +499,24 @@ A `.unitypackage`, as Unity exports one, comes over the same way, into a folder 
 | Scenes, `.unity` | `.scene` files with the same names, parents and order |
 | Prefabs, `.prefab` | A scene each. A copy placed in a scene is written out in full, with the changes made to it, also inside other prefabs |
 | Models, pictures, sounds and fonts of the kinds Lathe reads | Copied as they are |
-| Cube, sphere, plane, quad and cylinder | `mesh_3d`, with the color, metal and roughness of their material. A capsule shows as a cylinder |
-| A model, or a mesh that is alone in its model | `model_3d`, on an entity under the object that turns it from Unity's axes to Lathe's |
-| Lights, cameras, sound sources, sprites | `light_3d`, `camera_3d`, `sound_3d`, `sprite_3d` |
-| Rigid bodies; box, sphere and capsule colliders | `rigid_body_3d`, `collider_3d` |
+| Materials, `.mat` | `.material` files with the color, picture, bumps, metal, roughness, shade, glow, tiling, cut-out and see-through settings of Unity's Standard, URP Lit and unlit shaders |
+| Cube, sphere, capsule, cylinder, plane and quad | `mesh_3d`, wearing their material through `material_3d` |
+| A model, or a mesh that is alone in its model | `model_3d`, on an entity under the object that turns it from Unity's axes to Lathe's, with the material the object wears |
+| Lights, sound sources, sprites | `light_3d`, `sound_3d`, `sprite_3d` |
+| Cameras | `camera_3d`. One without perspective keeps the height it shows |
+| Particle systems | `particles_3d`, on an entity under the object |
+| Rigid bodies and colliders | `rigid_body_3d`, `collider_3d`. A mesh collider takes the shape of its model, and further colliders of one body become parts of it |
+
+![A small harbor scene written in Unity's file format, brought into Lathe and playing](../media/unity-project.png)
+
+Unity keeps metal and smoothness in one picture and shade in another. Lathe reads all three from one finish picture, so the import mixes them into `<material>_finish.png` beside the material. Materials that would get the same picture share it. A material with a shader of the project's own keeps the values Lathe knows by name, and `porting.txt` names it.
 
 Unity's z points into the screen and Lathe's points out of it, so z changes its sign on the way. What stood on the left still stands on the left.
 
 The project has to keep its files as text. If Unity saved them in its binary form, the import says so for each scene; set Edit, Project Settings, Editor, Asset Serialization to Force Text in Unity and save the project.
 
-`porting.txt` in the new folder lists what a person has to do: every script with the names of its values and the objects it sits on, and how many things of each kind were left out of the scenes. Left out are objects that are switched off, Unity's interface, particles, terrain, animators, colliders in the shape of a mesh, single meshes of a model that has several, and cameras without perspective.
+`porting.txt` in the new folder lists what a person has to do: every script with the names of its values and the objects it sits on, and how many things of each kind were left out of the scenes and the materials. Left out are objects that are switched off, Unity's interface, terrain, animators, single meshes of a model that has several, different materials on a model that has several, bursts of particles, triggers beside the solid colliders of a moving body, and the height, detail and specular pictures of materials.
+
+The Unity import is tested only with projects our own tests write; none that Unity saved was available to check against.
 
 Bringing the project in again changes nothing that is still the same: entities get the same ids each time. Where a file was changed since on either side, the import stops and names it; `clash=keep` keeps yours and `clash=take` takes the new one and puts yours in `.lathe/replaced`.

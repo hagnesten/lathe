@@ -92,12 +92,16 @@ void content::bringing_project ( const stock::text& folder, const stock::text& i
 void content::bringing_plan ( guest_company& company, const stock::text& into, const stock::text& prefix, stock::list < guest_step >& out ) {
 
 	guest_tally tally;
+	stock::table < stock::text, stock::text > mixes;
 	int32_t scenes = 0;
 
 	for ( int32_t i = 0; i < company.census.files.count ( ); i++ ) {
 
 		const guest_file& from = company.census.files [ i ];
 		bool turned = from.kind == guest_kind::SCENE || from.kind == guest_kind::PREFAB;
+
+		if ( from.kind == guest_kind::MATERIAL )
+			bringing_coat ( company, i, into, prefix, mixes, tally, out );
 
 		if ( !turned && from.kind != guest_kind::ASSET )
 			continue;
@@ -131,10 +135,68 @@ void content::bringing_plan ( guest_company& company, const stock::text& into, c
 
 }
 
+void content::bringing_coat ( guest_company& company, int32_t file, const stock::text& into, const stock::text& prefix, stock::table < stock::text, stock::text >& mixes, guest_tally& tally, stock::list < guest_step >& out ) {
+
+	guest_coat coat;
+	stock::text to = coating_place ( company.census.files [ file ].relative );
+	bool fine = coating_read ( company, file, prefix, coat );
+	guest_step& made = out.emplace ( );
+
+	made.file = file;
+	made.kind = asset_kind::MATERIAL;
+	made.to = stock::path_join ( into, to );
+	made.why = coat.why;
+
+	if ( !fine )
+		return;
+
+	for ( const stock::text& one : coat.notes )
+		turning_count ( tally.plainer, one );
+
+	if ( coat.mix.wanted ( ) ) {
+
+		stock::text named = stock::writer ( ).add ( coat.mix.metal ).letter ( '\n' ).add ( coat.mix.smooth ).letter ( '\n' ).add ( coat.mix.shade ).letter ( '\n' ).real ( coat.mix.scale ).take ( );
+		stock::text place = stock::writer ( ).add ( to.get ( ), to.size ( ) - stock::length ( MATERIAL_ENDING ) ).add ( COATING_FINISH ).take ( );
+		const stock::text* known = mixes.find ( named );
+		const char* fields [ 2 ] = { "finish", "shade" };
+
+		if ( known )
+			place = *known;
+
+		for ( int32_t i = 0; i < ( coat.mix.shade.empty ( ) ? 1 : 2 ); i++ ) {
+
+			int32_t field = models::material_field_find ( fields [ i ] );
+
+			models::material_path ( coat.made, models::material_fields [ field ] ) = stock::writer ( ).add ( prefix ).add ( place ).take ( );
+			coat.made.set |= 1ull << field;
+
+		}
+
+		if ( !known ) {
+
+			guest_step& mixed = out.emplace ( );
+
+			mixed.file = file;
+			mixed.kind = asset_kind::PICTURE;
+			mixed.to = stock::path_join ( into, place );
+			mixed.mix = coat.mix;
+			mixes.set ( named, place );
+
+		}
+
+	}
+
+	stock::text letters = models::material_text ( coat.made );
+
+	bringing_keep ( letters.get ( ), letters.size ( ), out [ out.count ( ) - ( out.back ( ).mix.wanted ( ) ? 2 : 1 ) ].made );
+
+}
+
 void content::bringing_list ( const guest_company& company, const guest_tally& tally, int32_t scenes, stock::list < uint8_t >& out ) {
 
 	stock::writer to;
 	int32_t others = 0;
+	int32_t scripts = 0;
 
 	for ( const guest_file& one : company.census.files )
 		others += one.kind == guest_kind::OTHER ? 1 : 0;
@@ -148,10 +210,20 @@ void content::bringing_list ( const guest_company& company, const guest_tally& t
 	for ( int32_t i = 0; i < tally.left.count ( ); i++ )
 		to.add ( "  " ).number ( tally.left.values [ i ] ).add ( " x " ).add ( tally.left.keys [ i ] ).letter ( '\n' );
 
+	if ( !tally.plainer.empty ( ) )
+		to.add ( "\nLeft out of the materials:\n" );
+
+	for ( int32_t i = 0; i < tally.plainer.count ( ); i++ )
+		to.add ( "  " ).number ( tally.plainer.values [ i ] ).add ( " x " ).add ( tally.plainer.keys [ i ] ).letter ( '\n' );
+
 	if ( others > 0 )
 		to.letter ( '\n' ).number ( others ).add ( others == 1 ? " file of a kind Lathe does not read stayed behind.\n" : " files of kinds Lathe does not read stayed behind.\n" );
 
-	to.add ( "\nScripts to write again:\n" );
+	for ( const guest_file& one : company.census.files )
+		scripts += one.kind == guest_kind::SCRIPT ? 1 : 0;
+
+	if ( scripts > 0 )
+		to.add ( "\nScripts to write again:\n" );
 
 	for ( const guest_script& one : tally.scripts ) {
 
@@ -187,6 +259,9 @@ void content::bringing_settle ( const guest_company& company, guest_step& one ) 
 	if ( !one.why.empty ( ) || !os::file_exists ( one.to ) )
 		return;
 
+	if ( one.mix.wanted ( ) && !coating_mix ( one.mix, one.made, one.why ) )
+		return;
+
 	if ( one.made.empty ( ) && os::file_load ( company.census.files [ one.file ].path, wanted ) != os::file_error::NONE )
 		return;
 
@@ -195,13 +270,23 @@ void content::bringing_settle ( const guest_company& company, guest_step& one ) 
 
 	one.state = same ? parcel_state::SAME : parcel_state::DIFFERENT;
 
+	if ( one.mix.wanted ( ) )
+		one.made = stock::list < uint8_t > ( );
+
 }
 
 void content::bringing_put ( const guest_company& company, const import_site& site, const guest_step& one, import_result& out ) {
 
+	stock::list < uint8_t > mixed;
+
+	if ( one.mix.wanted ( ) && !coating_mix ( one.mix, mixed, out.why ) )
+		return;
+
+	const stock::list < uint8_t >& now = one.mix.wanted ( ) ? mixed : one.made;
+
 	if ( one.state == parcel_state::DIFFERENT && !parcels_set_aside ( site.root, one.to ) )
 		out.why = stock::writer ( ).add ( "cannot keep a copy of " ).add ( one.to ).take ( );
-	else if ( !os::folder_ready ( stock::path_parent ( one.to ) ) || ( one.made.empty ( ) ? os::file_copy ( company.census.files [ one.file ].path, one.to, true ) : os::file_replace ( one.to, one.made.data ( ), one.made.count ( ), false ) ) != os::file_error::NONE )
+	else if ( !os::folder_ready ( stock::path_parent ( one.to ) ) || ( now.empty ( ) ? os::file_copy ( company.census.files [ one.file ].path, one.to, true ) : os::file_replace ( one.to, now.data ( ), now.count ( ), false ) ) != os::file_error::NONE )
 		out.why = stock::writer ( ).add ( "cannot write " ).add ( one.to ).take ( );
 	else
 		out.fine = true;

@@ -1248,11 +1248,19 @@
       <lathe_part>src/content/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\content\guests\coating\coating.cpp">
+      <lathe_part>src/content/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\content\guests\crates\crates.cpp">
       <lathe_part>src/content/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\guests\sheets\sheets.cpp">
+      <lathe_part>src/content/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\content\guests\sparking\sparking.cpp">
       <lathe_part>src/content/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
@@ -7919,8 +7927,10 @@
     <ClInclude Include="src\content\guests\bringing\bringing.h" />
     <ClInclude Include="src\content\guests\casting\casting.h" />
     <ClInclude Include="src\content\guests\census\census.h" />
+    <ClInclude Include="src\content\guests\coating\coating.h" />
     <ClInclude Include="src\content\guests\crates\crates.h" />
     <ClInclude Include="src\content\guests\sheets\sheets.h" />
+    <ClInclude Include="src\content\guests\sparking\sparking.h" />
     <ClInclude Include="src\content\guests\turning\turning.h" />
     <ClInclude Include="src\content\holding\holding.h" />
     <ClInclude Include="src\content\ids\ids.h" />

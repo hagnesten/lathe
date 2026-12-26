@@ -211,9 +211,50 @@ const content::guest_model& content::casting_model_look ( guest_company& company
 	if ( held.nodes.empty ( ) )
 		made.meshes = 1;
 
+	for ( int32_t i = 0; i < held.parts.count ( ); i++ ) {
+
+		bool known = false;
+
+		for ( int32_t k = 0; k < i && !known; k++ )
+			known = held.parts [ k ].material == held.parts [ i ].material;
+
+		made.looks += known ? 0 : 1;
+
+	}
+
+	casting_model_coats ( company.census.files [ file ].path, made.coats );
 	company.models.set ( file, made );
 
 	return *company.models.find ( file );
+
+}
+
+void content::casting_model_coats ( const stock::text& path, stock::list < guest_link >& out ) {
+
+	const char* head = "--- !u!0 &1\n";
+	stock::list < uint8_t > bytes;
+	stock::list < char > letters;
+	stock::text why;
+	sheet held;
+
+	if ( os::file_load ( stock::writer ( ).add ( path ).add ( CENSUS_MARK ).take ( ), bytes ) != os::file_error::NONE || bytes.count ( ) > CENSUS_MARK_MOST )
+		return;
+
+	letters.add ( head, stock::length ( head ) );
+	letters.add ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+	if ( !sheets_read ( letters.data ( ), letters.count ( ), held, why ) || held.pages.empty ( ) )
+		return;
+
+	for ( int32_t top = held.nodes [ held.pages [ 0 ].root ].first; top >= 0; top = held.nodes [ top ].next ) {
+
+		int32_t list = sheets_child ( held, top, "externalObjects" );
+
+		for ( int32_t at = list < 0 ? SHEETS_NONE : held.nodes [ list ].first; at >= 0; at = held.nodes [ at ].next )
+			if ( sheets_text ( held, sheets_under ( held, at, "first", "type" ) ).ends ( "Material" ) )
+				out.push ( casting_link ( held, sheets_child ( held, at, "second" ) ) );
+
+	}
 
 }
 
@@ -314,7 +355,8 @@ void content::casting_changes ( const sheet& from, int32_t list, int64_t instanc
 
 		}
 
-		guest_part* part = target == 0 ? nullptr : casting_part ( out, casting_same ( out, casting_masked ( target, instance ) ) );
+		int64_t to = model && made.path.starts ( CASTING_COATS ) ? casting_masked ( 1, instance ) : casting_same ( out, casting_masked ( target, instance ) );
+		guest_part* part = target == 0 ? nullptr : casting_part ( out, to );
 
 		if ( part )
 			part->changes.push ( stock::move ( made ) );

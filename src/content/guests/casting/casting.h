@@ -14,6 +14,7 @@
 #define CASTING_PLACE 4
 #define CASTING_RECTANGLE 224
 #define CASTING_INSTANCE 1001
+#define CASTING_COATS "m_Materials.Array.data["
 
 namespace content {
 
@@ -64,6 +65,8 @@ namespace content {
 	struct guest_model {
 
 		int32_t meshes = 0;
+		int32_t looks = 0;
+		stock::list < guest_link > coats;
 		bool fine = false;
 		bool single = false;
 		stock::transform root;
@@ -93,6 +96,8 @@ namespace content {
 	void casting_model ( guest_company& company, int32_t file, guest_cast& out );
 
 	const guest_model& casting_model_look ( guest_company& company, int32_t file );
+
+	void casting_model_coats ( const stock::text& path, stock::list < guest_link >& out );
 
 	void casting_instance ( guest_company& company, const sheet& from, const sheet_page& page, guest_cast& out, int32_t depth );
 
