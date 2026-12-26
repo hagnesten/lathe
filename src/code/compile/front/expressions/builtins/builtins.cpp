@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/builtins/builtins.h"
+#include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/access/access.h"
@@ -328,7 +329,17 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 				return value;
 
 			if ( value.kind == operand_kind::CONSTANT )
-				return convert_real ( type, __builtin_sqrt ( value.real ) );
+				return longs_is ( t, type ) ? longs_constant ( t, type, long_reals_root ( longs_of ( t, value ) ) ) : convert_real ( type, __builtin_sqrt ( value.real ) );
+
+			if ( lower_type ( t, type ) == ir_type::F128 ) {
+
+				stock::list < operand > given;
+
+				given.push ( value );
+
+				return fixed_calls_library ( t, called, type, given, place );
+
+			}
 
 			made.kind = operand_kind::VALUE;
 			made.type = type;
@@ -529,7 +540,7 @@ code::operand code::expressions_same_bits ( translation& t, int32_t place ) {
 
 	}
 
-	bool scalar = types_is_scalar ( t.types, type );
+	bool scalar = types_is_scalar ( t.types, type ) && !longs_is ( t, type ) && !longs_is ( t, value.type );
 
 	if ( scalar && types_is_scalar ( t.types, value.type ) ) {
 
@@ -601,6 +612,9 @@ code::operand code::expressions_not_a_number ( translation& t, const supplied_fu
 
 	bool quiet = called.op != ir_op::BITS;
 	int32_t type = types_builtin ( supplied_letter ( called.shape [ 0 ] ) );
+
+	if ( longs_is ( t, type ) )
+		return longs_missing ( t, type, payload, quiet );
 
 	if ( quiet && payload == 0 )
 		return convert_real ( type, __builtin_nan ( "" ) );
@@ -738,7 +752,8 @@ code::operand code::expressions_type_class ( translation& t ) {
 		case type_kind::MEMBER: made = types_kind ( t.types, types_at ( t.types, type ).base ) == type_kind::FUNCTION ? 12 : 7; break;
 		case type_kind::FLOAT:
 		case type_kind::DOUBLE:
-		case type_kind::LDOUBLE: made = 8; break;
+		case type_kind::LDOUBLE:
+		case type_kind::FLOAT128: made = 8; break;
 		case type_kind::RECORD: made = complex_part ( t, type ) != 0 ? 9 : t.records [ types_at ( t.types, type ).entity ].is_union ? 13 : 12; break;
 		default: break;
 

@@ -1,4 +1,5 @@
 #include "code/compile/front/complex_values/complex_values.h"
+#include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/expand/expand.h"
@@ -93,6 +94,59 @@ namespace __lathe_complex {
 		__answer [ 0 ] = static_cast < float > ( __wide [ 0 ] );
 		__answer [ 1 ] = static_cast < float > ( __wide [ 1 ] );
 	}
+
+#if __SIZEOF_LONG_DOUBLE__ == 16
+
+	template < typename __number > inline __number __long_size ( __number __a ) { return __builtin_signbit ( __a ) ? -__a : __a; }
+
+	template < typename __number > inline __number __long_quotient ( __number __a, __number __b, __number __c, __number __d, __number __ratio, __number __size ) {
+		return ( __long_size ( __ratio ) > 0x1p-16382L ? __b * __ratio + __a : __d * ( __b / __c ) + __a ) / __size;
+	}
+
+	template < typename __number > inline void __long_over ( __number __a, __number __b, __number __c, __number __d, __number* __answer ) {
+		__number __first = __a;
+		__number __second = __b;
+		bool __turns = __long_size ( __c ) < __long_size ( __d );
+		__number __most = __long_size ( __turns ? __d : __c );
+		__number __e = __long_size ( __a );
+		__number __f = __long_size ( __b );
+		__number __scale = 1.0L;
+		if ( __most >= 0x1p16382L ) __scale = 0.5L;
+		else if ( __most < 0x1p-112L || ( __most < 0x1p16270L && ( ( __e < 0x1p-16382L && __f < 0x1p16270L ) || ( __f < 0x1p-16382L && __e < 0x1p16270L ) ) ) ) __scale = 0x1p112L;
+		__a *= __scale; __b *= __scale;
+		__number __more = ( __turns ? __d : __c ) * __scale;
+		__number __less = ( __turns ? __c : __d ) * __scale;
+		__number __ratio = __less / __more;
+		__number __size = __less * __ratio + __more;
+		__answer [ 0 ] = __turns ? __long_quotient ( __b, __a, __more, __less, __ratio, __size ) : __long_quotient ( __a, __b, __more, __less, __ratio, __size );
+		__answer [ 1 ] = __turns ? __long_quotient ( -__a, __b, __more, __less, __ratio, __size ) : __long_quotient ( __b, -__a, __more, __less, __ratio, __size );
+		if ( !__builtin_isnan ( __answer [ 0 ] ) || !__builtin_isnan ( __answer [ 1 ] ) ) return;
+		__number __endless = __builtin_infl ( );
+		if ( __more == 0.0L && ( !__builtin_isnan ( __first ) || !__builtin_isnan ( __second ) ) ) {
+			__endless = __builtin_signbit ( __c ) ? -__endless : __endless;
+			__answer [ 0 ] = __endless * __first;
+			__answer [ 1 ] = __endless * __second;
+		} else if ( ( __builtin_isinf ( __first ) || __builtin_isinf ( __second ) ) && __builtin_isfinite ( __c ) && __builtin_isfinite ( __d ) ) {
+			__answer [ 0 ] = __endless * ( __unit ( __first ) * __c + __unit ( __second ) * __d );
+			__answer [ 1 ] = __endless * ( __unit ( __second ) * __c - __unit ( __first ) * __d );
+		} else if ( ( __builtin_isinf ( __c ) || __builtin_isinf ( __d ) ) && __builtin_isfinite ( __first ) && __builtin_isfinite ( __second ) ) {
+			__answer [ 0 ] = 0.0L * ( __first * __unit ( __c ) + __second * __unit ( __d ) );
+			__answer [ 1 ] = 0.0L * ( __second * __unit ( __c ) - __first * __unit ( __d ) );
+		}
+	}
+
+	inline void __times_long ( const long double* __given, long double* __answer ) { __times ( __given [ 0 ], __given [ 1 ], __given [ 2 ], __given [ 3 ], __answer ); }
+
+	inline void __over_long ( const long double* __given, long double* __answer ) { __long_over ( __given [ 0 ], __given [ 1 ], __given [ 2 ], __given [ 3 ], __answer ); }
+
+#ifdef __SIZEOF_FLOAT128__
+
+	inline void __times_quad ( const __float128* __given, __float128* __answer ) { __times ( __given [ 0 ], __given [ 1 ], __given [ 2 ], __given [ 3 ], __answer ); }
+
+	inline void __over_quad ( const __float128* __given, __float128* __answer ) { __long_over ( __given [ 0 ], __given [ 1 ], __given [ 2 ], __given [ 3 ], __answer ); }
+
+#endif
+#endif
 
 }
 )";
@@ -372,12 +426,27 @@ int32_t code::complex_shared ( translation& t, int32_t a, int32_t b, int32_t pla
 void code::complex_call ( translation& t, bool divides, int32_t part, const complex_sides& a, const complex_sides& b, int32_t address ) {
 
 	bool single = types_kind ( t.types, part ) == type_kind::FLOAT;
-	const char* name = divides ? single ? "__over_float" : "__over_double" : single ? "__times_float" : "__times_double";
+	const char* times [ 4 ] = { "__times_float", "__times_double", "__times_long", "__times_quad" };
+	const char* over [ 4 ] = { "__over_float", "__over_double", "__over_long", "__over_quad" };
+	int32_t width = single ? 0 : !longs_is ( t, part ) ? 1 : types_kind ( t.types, part ) == type_kind::LDOUBLE ? 2 : 3;
+	const char* name = divides ? over [ width ] : times [ width ];
 	int32_t space = t.symbols [ scopes_find_here ( t, ENTITIES_GLOBAL_SCOPE, names_intern ( t.names, COMPLEX_SPACE ) ) ].entity;
 	int32_t called = calls_symbol ( t, t.symbols [ scopes_find_here ( t, space, names_intern ( t.names, name ) ) ].entity );
 	int32_t given [ 5 ] = { convert_materialize ( t, a.real ), convert_materialize ( t, a.imaginary ), convert_materialize ( t, b.real ), convert_materialize ( t, b.imaginary ), address };
 
-	lower_call ( t, ir_type::NONE, -1, called, given, 5 );
+	if ( longs_is ( t, part ) ) {
+
+		int32_t slot = lower_slot ( t, 64, 16 );
+
+		for ( int32_t i = 0; i < 4; i++ )
+			lower_store ( t, lower_offset ( t, slot, i * 16 ), given [ i ] );
+
+		given [ 0 ] = slot;
+		given [ 1 ] = address;
+
+	}
+
+	lower_call ( t, ir_type::NONE, -1, called, given, longs_is ( t, part ) ? 2 : 5 );
 
 }
 

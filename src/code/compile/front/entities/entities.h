@@ -111,6 +111,7 @@ namespace code {
 		int32_t type = 0;
 		int32_t global = -1;
 		int64_t number = 0;
+		int64_t high = 0;
 		stock::list < uint8_t > bytes;
 		stock::list < ir_relocation > relocations;
 		stock::text shown;
@@ -186,6 +187,8 @@ namespace code {
 		uint8_t access = ENTITIES_PUBLIC;
 		int64_t number = 0;
 		double real = 0.0;
+		int64_t long_low = 0;
+		int64_t long_high = 0;
 		bit_span bits;
 		int32_t tags = -1;
 		int32_t reg = -1;

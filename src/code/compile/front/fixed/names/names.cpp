@@ -1,4 +1,5 @@
 #include "code/compile/front/fixed/names/names.h"
+#include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
@@ -377,7 +378,7 @@ void code::fixed_names_value ( translation& t, mangle_state& state, const fixed_
 		out.letter ( 'A' );
 		mangle_number ( bits, out );
 
-	} else if ( shape.kind == type_kind::DOUBLE || shape.kind == type_kind::LDOUBLE ) {
+	} else if ( shape.kind == type_kind::DOUBLE || shape.kind == type_kind::LDOUBLE || shape.kind == type_kind::FLOAT128 ) {
 
 		out.letter ( 'B' );
 		mangle_number ( value.number, out );
@@ -529,6 +530,7 @@ void code::fixed_names_write_value ( translation& t, const fixed_value& value, s
 		double real = 0.0;
 
 		stock::bytes_copy ( &real, &value.number, 8 );
+		real = longs_is ( t, value.type ) ? longs_from_bits ( t, value.type, value.number, value.high ).real : real;
 		fixed_names_write_real ( real, out );
 
 	} else if ( value.global >= 0 ) {

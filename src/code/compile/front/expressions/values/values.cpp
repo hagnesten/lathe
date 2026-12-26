@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/values/values.h"
+#include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -16,6 +17,19 @@ code::operand code::expressions_real ( translation& t, const piece& literal, con
 	bool single = kind == type_kind::FLOAT;
 	float narrow = 0.0f;
 	double wide = 0.0;
+	long_real whole;
+	int32_t type = types_builtin ( kind );
+
+	if ( longs_is ( t, type ) ) {
+
+		if ( form.base == 16 ? long_reals_scan_hex ( literal.letters, form.suffix_at, whole ) : long_reals_scan ( literal.letters, form.suffix_at, whole ) )
+			return longs_constant ( t, type, whole );
+
+		read_problem ( t, place, "this floating number cannot be read" );
+
+		return expressions_bad ( );
+
+	}
 
 	if ( form.base == 16 ) {
 
@@ -29,7 +43,7 @@ code::operand code::expressions_real ( translation& t, const piece& literal, con
 
 		}
 
-		return convert_real ( types_builtin ( kind ), single ? static_cast < double > ( narrow ) : wide );
+		return convert_real ( type, single ? static_cast < double > ( narrow ) : wide );
 
 	}
 
@@ -55,7 +69,7 @@ code::operand code::expressions_real ( translation& t, const piece& literal, con
 
 	}
 
-	return convert_real ( types_builtin ( kind ), single ? static_cast < double > ( narrow ) : wide );
+	return convert_real ( type, single ? static_cast < double > ( narrow ) : wide );
 
 }
 
@@ -114,7 +128,9 @@ code::operand code::expressions_plain_number ( translation& t, const piece& one,
 
 		char letter = suffix_size == 1 ? stock::lower ( suffix [ 0 ] ) : 0;
 
-		if ( suffix_size > 0 && letter != 'f' && letter != 'l' ) {
+		type_kind named = letter == 'f' ? type_kind::FLOAT : letter == 'l' ? type_kind::LDOUBLE : suffix_size == 0 ? type_kind::DOUBLE : suffixes_real ( t, stock::text ( suffix, suffix_size ) );
+
+		if ( named == type_kind::NONE ) {
 
 			read_problem ( t, place, "this floating suffix is not supported" );
 
@@ -122,7 +138,7 @@ code::operand code::expressions_plain_number ( translation& t, const piece& one,
 
 		}
 
-		return expressions_real ( t, one, form, letter == 'f' ? type_kind::FLOAT : letter == 'l' ? type_kind::LDOUBLE : type_kind::DOUBLE, place );
+		return expressions_real ( t, one, form, named, place );
 
 	}
 

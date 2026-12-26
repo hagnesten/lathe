@@ -613,6 +613,9 @@
     <Filter Include="src\code\compile\front\literals">
       <UniqueIdentifier>{FA7784B6-EDC8-56F8-B0ED-73F3245D062B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\long_doubles">
+      <UniqueIdentifier>{9BA40214-4525-5557-821D-1D5C33E6A49B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\lower">
       <UniqueIdentifier>{B3EF9A46-0DC1-14DB-48AA-DE1685D81A9D}</UniqueIdentifier>
     </Filter>
@@ -966,6 +969,12 @@
     </Filter>
     <Filter Include="src\code\compile\middle\library">
       <UniqueIdentifier>{79BE9F27-3A59-AAE1-659C-C66795C38D92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\long_reals">
+      <UniqueIdentifier>{DDE4150A-E6E2-5F12-8498-52D5D4C8AC57}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\long_split">
+      <UniqueIdentifier>{02676AB3-303C-5F10-8516-B8F7371DBF66}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\middle\optimize">
       <UniqueIdentifier>{8405F63E-5CED-F76D-5646-AB331169C587}</UniqueIdentifier>
@@ -7386,6 +7395,9 @@
     <ClCompile Include="src\code\compile\front\literals\literals.cpp">
       <Filter>src\code\compile\front\literals</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\long_doubles\long_doubles.cpp">
+      <Filter>src\code\compile\front\long_doubles</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\lower\lower.cpp">
       <Filter>src\code\compile\front\lower</Filter>
     </ClCompile>
@@ -7700,6 +7712,12 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\library\library.cpp">
       <Filter>src\code\compile\middle\library</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\long_reals\long_reals.cpp">
+      <Filter>src\code\compile\middle\long_reals</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\long_split\long_split.cpp">
+      <Filter>src\code\compile\middle\long_split</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp">
       <Filter>src\code\compile\middle\optimize</Filter>
@@ -13517,6 +13535,9 @@
     <ClInclude Include="src\code\compile\front\literals\literals.h">
       <Filter>src\code\compile\front\literals</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\long_doubles\long_doubles.h">
+      <Filter>src\code\compile\front\long_doubles</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\lower\lower.h">
       <Filter>src\code\compile\front\lower</Filter>
     </ClInclude>
@@ -13834,6 +13855,12 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\library\library.h">
       <Filter>src\code\compile\middle\library</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\long_reals\long_reals.h">
+      <Filter>src\code\compile\middle\long_reals</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\long_split\long_split.h">
+      <Filter>src\code\compile\middle\long_split</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h">
       <Filter>src\code\compile\middle\optimize</Filter>

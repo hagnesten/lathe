@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/reals/reals.h"
+#include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/lower/lower.h"
@@ -71,7 +72,7 @@ int32_t code::reals_given ( translation& t, int32_t count, int32_t place, int32_
 
 		}
 
-		if ( types_kind ( t.types, plain ) == type_kind::LDOUBLE || !types_is_floating ( t.types, plain ) || types_kind ( t.types, type ) == type_kind::FLOAT )
+		if ( types_kind ( t.types, plain ) == type_kind::LDOUBLE || types_kind ( t.types, plain ) == type_kind::FLOAT128 || !types_is_floating ( t.types, plain ) || types_kind ( t.types, type ) == type_kind::FLOAT )
 			type = types_is_floating ( t.types, plain ) ? plain : types_kind ( t.types, type ) == type_kind::FLOAT ? types_builtin ( type_kind::DOUBLE ) : type;
 
 	}
@@ -85,11 +86,23 @@ int32_t code::reals_given ( translation& t, int32_t count, int32_t place, int32_
 
 int32_t code::reals_constant ( translation& t, ir_type width, double value ) {
 
+	if ( ir_is_long_real ( width ) )
+		return lower_real ( t, width, value );
+
 	return convert_materialize ( t, convert_real ( types_builtin ( width == ir_type::F32 ? type_kind::FLOAT : type_kind::DOUBLE ), value ) );
 
 }
 
+int32_t code::reals_least ( translation& t, ir_type width ) {
+
+	return ir_is_long_real ( width ) ? longs_least ( t, width ) : reals_constant ( t, width, width == ir_type::F32 ? 0x1p-126 : 0x1p-1022 );
+
+}
+
 int32_t code::reals_size ( translation& t, ir_type width, int32_t value ) {
+
+	if ( ir_is_long_real ( width ) )
+		return longs_size ( t, width, value );
 
 	bool single = width == ir_type::F32;
 	ir_type whole = single ? ir_type::I32 : ir_type::I64;
@@ -101,6 +114,9 @@ int32_t code::reals_size ( translation& t, ir_type width, int32_t value ) {
 }
 
 int32_t code::reals_sign ( translation& t, ir_type width, int32_t value ) {
+
+	if ( ir_is_long_real ( width ) )
+		return longs_sign ( t, width, value );
 
 	bool single = width == ir_type::F32;
 	ir_type whole = single ? ir_type::I32 : ir_type::I64;
@@ -139,7 +155,7 @@ int32_t code::reals_test ( translation& t, supplied_kind kind, ir_type width, in
 
 	}
 
-	int32_t least = reals_constant ( t, width, width == ir_type::F32 ? 0x1p-126 : 0x1p-1022 );
+	int32_t least = reals_least ( t, width );
 	int32_t large = lower_add ( t, ir_op::EXTEND_U, ir_type::I32, lower_add ( t, ir_op::FGE, ir_type::B, size, least ) );
 	int32_t ends = lower_add ( t, ir_op::EXTEND_U, ir_type::I32, lower_add ( t, ir_op::FLT, ir_type::B, size, infinite ) );
 
@@ -186,7 +202,7 @@ code::operand code::reals_class ( translation& t, int32_t place ) {
 	int32_t size = reals_size ( t, width, values [ 0 ] );
 	int32_t none = lower_add ( t, ir_op::FEQ, ir_type::B, size, reals_constant ( t, width, 0.0 ) );
 	int32_t chosen = lower_add ( t, ir_op::SELECT, ir_type::I32, none, answers [ 4 ], answers [ 3 ] );
-	int32_t large = lower_add ( t, ir_op::FGE, ir_type::B, size, reals_constant ( t, width, width == ir_type::F32 ? 0x1p-126 : 0x1p-1022 ) );
+	int32_t large = lower_add ( t, ir_op::FGE, ir_type::B, size, reals_least ( t, width ) );
 	chosen = lower_add ( t, ir_op::SELECT, ir_type::I32, large, answers [ 2 ], chosen );
 	int32_t endless = lower_add ( t, ir_op::FEQ, ir_type::B, size, reals_constant ( t, width, __builtin_inf ( ) ) );
 	chosen = lower_add ( t, ir_op::SELECT, ir_type::I32, endless, answers [ 1 ], chosen );

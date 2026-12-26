@@ -5,6 +5,7 @@
 #define EVALUATE_MOST_STEPS 50000000ll
 #define EVALUATE_MOST_DEPTH 400
 #define EVALUATE_MOST_BYTES 67108864ll
+#define EVALUATE_LONG_PAIR 32
 
 namespace code {
 
@@ -79,6 +80,8 @@ namespace code {
 	bool evaluate_reach ( evaluate_state& s, const evaluate_value& address, int64_t size, bool writing );
 
 	bool evaluate_arithmetic ( evaluate_state& s, const ir_instruction& one, ir_type operand, const evaluate_value& a, const evaluate_value& b, evaluate_value& out );
+
+	bool evaluate_long ( evaluate_state& s, const ir_instruction& one, ir_type operand, const evaluate_value& a, const evaluate_value& b, evaluate_value& out );
 
 	bool evaluate_convert ( evaluate_state& s, const ir_instruction& one, ir_type operand, const evaluate_value& a, evaluate_value& out );
 

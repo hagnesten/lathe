@@ -124,7 +124,7 @@ code::passed_shape code::arm_passing_shape ( translation& t, int32_t type ) {
 
 		made.words [ 0 ] = lower_type ( t, type );
 
-		if ( made.words [ 0 ] == ir_type::V128 )
+		if ( ir_size ( made.words [ 0 ] ) == PASSING_STACK_ALIGN )
 			made.size = made.align = PASSING_STACK_ALIGN;
 
 		return made;
@@ -299,7 +299,7 @@ uint16_t code::arm_passing_result_flags ( const passed_shape& shape ) {
 	if ( shape.words [ 0 ] != ir_type::V128 && !ir_is_float ( shape.words [ 0 ] ) )
 		return IR_WIDE;
 
-	int32_t size = shape.words [ 0 ] == ir_type::V128 ? 2 : shape.words [ 0 ] == ir_type::F64 ? 1 : 0;
+	int32_t size = ir_size ( shape.words [ 0 ] ) == 16 ? 2 : shape.words [ 0 ] == ir_type::F64 ? 1 : 0;
 
 	return static_cast < uint16_t > ( IR_WIDE | ( shape.count - 1 ) << IR_PIECES_AT | size << IR_PIECE_AT );
 

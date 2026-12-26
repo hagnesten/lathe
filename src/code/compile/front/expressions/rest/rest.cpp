@@ -141,7 +141,7 @@ int32_t code::expressions_rest_here ( translation& t, int32_t list, const passed
 	int32_t floats = 0;
 
 	for ( int32_t i = 0; i < shape.count; i++ )
-		if ( ir_is_float ( shape.words [ i ] ) )
+		if ( passing_floats ( shape.words [ i ] ) )
 			floats++;
 
 	int32_t integers = shape.count - floats;
@@ -191,7 +191,7 @@ int32_t code::expressions_rest_taken ( translation& t, int32_t list, const passe
 
 	for ( int32_t i = 0; i < shape.count; i++ ) {
 
-		bool floating = ir_is_float ( shape.words [ i ] );
+		bool floating = passing_floats ( shape.words [ i ] );
 		int32_t counter = lower_offset ( t, list, floating ? REST_FLOATS : REST_INTEGERS );
 		int32_t used = lower_load ( t, ir_type::I32, counter );
 		int32_t from = lower_add ( t, ir_op::ADD, ir_type::I64, area, lower_add ( t, ir_op::EXTEND_U, ir_type::I64, used ) );

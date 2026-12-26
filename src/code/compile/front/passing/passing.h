@@ -75,6 +75,8 @@ namespace code {
 
 	int32_t passing_keep ( translation& t, int32_t result, int32_t called );
 
+	bool passing_floats ( ir_type word );
+
 	passed_place passing_place ( passing_state& state, const passed_shape& shape );
 
 	int32_t passing_take ( translation& t, const passed_shape& shape, bool used );

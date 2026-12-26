@@ -15,6 +15,19 @@ constinit const code::supplied_function code::supplied_functions [ SUPPLIED_COUN
 	{ "__builtin_nanf", supplied_kind::NOT_A_NUMBER, ir_op::NOP, "f" },
 	{ "__builtin_nan", supplied_kind::NOT_A_NUMBER, ir_op::NOP, "d" },
 	{ "__builtin_nanl", supplied_kind::NOT_A_NUMBER, ir_op::NOP, "e" },
+	{ "__builtin_inff128", supplied_kind::INFINITE, ir_op::NOP, "g" },
+	{ "__builtin_infq", supplied_kind::INFINITE, ir_op::NOP, "g" },
+	{ "__builtin_huge_valf128", supplied_kind::INFINITE, ir_op::NOP, "g" },
+	{ "__builtin_huge_valq", supplied_kind::INFINITE, ir_op::NOP, "g" },
+	{ "__builtin_nanf128", supplied_kind::NOT_A_NUMBER, ir_op::NOP, "g" },
+	{ "__builtin_nanq", supplied_kind::NOT_A_NUMBER, ir_op::NOP, "g" },
+	{ "__builtin_nansf128", supplied_kind::NOT_A_NUMBER, ir_op::BITS, "g" },
+	{ "__builtin_nansq", supplied_kind::NOT_A_NUMBER, ir_op::BITS, "g" },
+	{ "__builtin_fabsf128", supplied_kind::REAL_SIZE, ir_op::NOP, "g" },
+	{ "__builtin_fabsq", supplied_kind::REAL_SIZE, ir_op::NOP, "g" },
+	{ "__builtin_copysignf128", supplied_kind::LIBRARY, ir_op::NOP, "ggg", "copysignf128" },
+	{ "__builtin_copysignq", supplied_kind::LIBRARY, ir_op::NOP, "ggg", "copysignf128" },
+	{ "__builtin_sqrtl", supplied_kind::SQUARE_ROOT, ir_op::FSQRT, "ee", "sqrt" },
 	{ "__builtin_expect", supplied_kind::EXPECT },
 	{ "__builtin_unreachable", supplied_kind::STOP },
 	{ "__builtin_trap", supplied_kind::STOP },
@@ -592,6 +605,7 @@ code::type_kind code::supplied_letter ( char letter ) {
 		case 'f': return type_kind::FLOAT;
 		case 'd': return type_kind::DOUBLE;
 		case 'e': return type_kind::LDOUBLE;
+		case 'g': return type_kind::FLOAT128;
 		case 'w': return type_kind::WCHAR;
 		case '8': return type_kind::CHAR8;
 		default: return type_kind::VOID;

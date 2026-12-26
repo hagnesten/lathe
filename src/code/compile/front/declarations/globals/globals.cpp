@@ -124,6 +124,8 @@ void code::declarations_learn ( translation& t, int32_t variable_index, bool con
 		t.variables [ variable_index ].known = true;
 		t.variables [ variable_index ].number = value.number;
 		t.variables [ variable_index ].real = value.real;
+		t.variables [ variable_index ].long_low = value.long_low;
+		t.variables [ variable_index ].long_high = value.long_high;
 
 	}
 

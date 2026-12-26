@@ -28,6 +28,23 @@ void code::scopes_start ( translation& t ) {
 
 	}
 
+	const scope_real reals [ SCOPES_REALS ] = {
+		{ "__float128", type_kind::FLOAT128, false }, { "__float80", type_kind::LDOUBLE, false }, { "_Float128", type_kind::FLOAT128, true },
+		{ "_Float32", type_kind::FLOAT, true }, { "_Float64", type_kind::DOUBLE, true }, { "_Float32x", type_kind::DOUBLE, true }, { "_Float64x", type_kind::LDOUBLE, true }
+	};
+	bool arm = t.module.processor == os::processor_kind::ARM64;
+
+	for ( const scope_real& one : reals ) {
+
+		if ( t.module.system != os::system_kind::LINUX || ( one.only_c ? t.unit_c_year == 0 : arm ) )
+			continue;
+
+		int32_t made = scopes_declare ( t, ENTITIES_GLOBAL_SCOPE, names_intern ( t.names, one.name ), symbol_kind::TYPE );
+
+		t.symbols [ made ].type = types_builtin ( arm && one.kind == type_kind::FLOAT128 ? type_kind::LDOUBLE : one.kind );
+
+	}
+
 	if ( t.unit_c_year >= 2023 && t.module.system == os::system_kind::WINDOWS ) {
 
 		int32_t made = scopes_declare ( t, ENTITIES_GLOBAL_SCOPE, names_intern ( t.names, "nullptr_t" ), symbol_kind::TYPE );
@@ -434,7 +451,7 @@ uint8_t code::scopes_object_qualifiers ( uint32_t flags ) {
 void code::scopes_write_type ( const translation& t, int32_t type, stock::writer& out ) {
 
 	const type_entry& one = types_at ( t.types, type );
-	const char* names [ 24 ] = { "?", "void", "bool", "char", "signed char", "unsigned char", "wchar_t", "char8_t", "char16_t", "char32_t", "short", "unsigned short", "int", "unsigned int", "long", "unsigned long", "long long", "unsigned long long", "__int128", "unsigned __int128", "float", "double", "long double", "decltype(nullptr)" };
+	const char* names [ 25 ] = { "?", "void", "bool", "char", "signed char", "unsigned char", "wchar_t", "char8_t", "char16_t", "char32_t", "short", "unsigned short", "int", "unsigned int", "long", "unsigned long", "long long", "unsigned long long", "__int128", "unsigned __int128", "float", "double", "long double", "__float128", "decltype(nullptr)" };
 	bool prefix_const = ( one.qualifiers & TYPES_CONST ) && one.kind != type_kind::POINTER && one.kind != type_kind::MEMBER && one.kind != type_kind::FUNCTION;
 
 	if ( prefix_const )
@@ -600,7 +617,7 @@ void code::scopes_write_type ( const translation& t, int32_t type, stock::writer
 
 		default:
 
-			out.add ( names [ static_cast < int32_t > ( one.kind ) < 24 ? static_cast < int32_t > ( one.kind ) : 0 ] );
+			out.add ( names [ static_cast < int32_t > ( one.kind ) < 25 ? static_cast < int32_t > ( one.kind ) : 0 ] );
 
 			break;
 

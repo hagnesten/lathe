@@ -64,6 +64,8 @@ namespace code {
 
 	void wide_to_float ( wide_state& s, int32_t value );
 
+	int32_t wide_power ( ir_function& into, ir_type type, int32_t exponent );
+
 	wide_pair wide_from_float ( wide_state& s, const ir_instruction& one );
 
 	void wide_call ( wide_state& s, int32_t value );

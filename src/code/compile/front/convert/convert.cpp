@@ -1,4 +1,5 @@
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/middle/optimize/optimize.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/bitfields/bitfields.h"
@@ -11,7 +12,9 @@
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/plain_c/rules/rules.h"
+#include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/plain_c/atomic_values/atomic_values.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/calls/calls.h"
@@ -38,6 +41,9 @@ code::operand code::convert_real ( int32_t type, double real ) {
 	made.kind = operand_kind::CONSTANT;
 	made.type = type;
 	made.real = type == types_builtin ( type_kind::FLOAT ) ? static_cast < double > ( static_cast < float > ( real ) ) : real;
+
+	if ( longs_is_kind ( type ) )
+		long_reals_write ( ir_type::F128, long_reals_read ( ir_type::F64, optimize_bits ( ir_type::F64, real ), 0 ), made.long_low, made.long_high );
 
 	return made;
 
@@ -157,7 +163,13 @@ int32_t code::convert_common ( translation& t, int32_t a, int32_t b ) {
 	type_kind left_kind = types_kind ( t.types, left );
 	type_kind right_kind = types_kind ( t.types, right );
 
-	if ( left_kind == type_kind::LDOUBLE || right_kind == type_kind::LDOUBLE || left_kind == type_kind::DOUBLE || right_kind == type_kind::DOUBLE )
+	if ( left_kind == type_kind::FLOAT128 || right_kind == type_kind::FLOAT128 )
+		return types_builtin ( type_kind::FLOAT128 );
+
+	if ( left_kind == type_kind::LDOUBLE || right_kind == type_kind::LDOUBLE )
+		return types_builtin ( type_kind::LDOUBLE );
+
+	if ( left_kind == type_kind::DOUBLE || right_kind == type_kind::DOUBLE )
 		return types_builtin ( type_kind::DOUBLE );
 
 	if ( left_kind == type_kind::FLOAT || right_kind == type_kind::FLOAT )
@@ -254,6 +266,16 @@ code::operand code::convert_value ( translation& t, const operand& from ) {
 
 	}
 
+	if ( atomic_values_are ( t, from.type ) && lower_live ( t ) && atomic_values_outside ( t, from.type ) ) {
+
+		made.type = types_unqualified ( t.types, from.type );
+		made.value = atomic_values_read ( t, made.type, from.value, from.place );
+		made.global = -1;
+
+		return one.kind == type_kind::RECORD ? made : convert_value ( t, made );
+
+	}
+
 	if ( one.kind == type_kind::RECORD )
 		return from;
 
@@ -347,6 +369,9 @@ int32_t code::convert_materialize ( translation& t, const operand& from ) {
 
 	if ( type == ir_type::F32 || type == ir_type::F64 )
 		return lower_real ( t, type, from.real );
+
+	if ( ir_is_long_real ( type ) )
+		return longs_lower ( t, from );
 
 	return lower_constant ( t, type == ir_type::NONE ? ir_type::I32 : type, from.number );
 
@@ -476,7 +501,17 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 	bool unsigned_top = !from_signed && from.number < 0;
 	bool fits = to_size == 16 ? from_float ? from.real > -9223372036854775808.0 && from.real < 9223372036854775808.0 : !( unsigned_top && from_size == 8 ) : !( to_float && unsigned_top && from_size == 16 );
 
-	if ( from.kind == operand_kind::CONSTANT && fits ) {
+	operand known;
+
+	if ( longs_convert ( t, from, target, known ) ) {
+
+		known.place = from.place;
+
+		return known;
+
+	}
+
+	if ( from.kind == operand_kind::CONSTANT && fits && !longs_is ( t, from.type ) && !longs_is ( t, target ) ) {
 
 		if ( to_float ) {
 
@@ -510,7 +545,7 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 		if ( from_ir == to_ir )
 			made.value = value;
 		else
-			made.value = lower_add ( t, to_ir == ir_type::F64 ? ir_op::FLOAT_WIDEN : ir_op::FLOAT_NARROW, to_ir, value );
+			made.value = lower_add ( t, to_ir > from_ir ? ir_op::FLOAT_WIDEN : ir_op::FLOAT_NARROW, to_ir, value );
 
 		return made;
 
@@ -636,7 +671,7 @@ bool code::convert_condition ( translation& t, const operand& given, int32_t pla
 		if ( from.global >= 0 )
 			known = 1;
 		else if ( types_is_floating ( t.types, from.type ) )
-			known = from.real != 0.0 ? 1 : 0;
+			known = longs_is ( t, from.type ) ? longs_of ( t, from ).kind != long_real_kind::ZERO ? 1 : 0 : from.real != 0.0 ? 1 : 0;
 		else
 			known = from.number != 0 ? 1 : 0;
 
@@ -659,7 +694,7 @@ bool code::convert_condition ( translation& t, const operand& given, int32_t pla
 
 	ir_type type = lower_type ( t, from.type );
 
-	if ( kind == type_kind::FLOAT || kind == type_kind::DOUBLE || kind == type_kind::LDOUBLE )
+	if ( kind == type_kind::FLOAT || kind == type_kind::DOUBLE || kind == type_kind::LDOUBLE || kind == type_kind::FLOAT128 )
 		value = lower_add ( t, ir_op::FNE, ir_type::B, from.value, lower_real ( t, type, 0.0 ) );
 	else
 		value = lower_add ( t, ir_op::NE, ir_type::B, from.value, lower_constant ( t, type, 0 ) );

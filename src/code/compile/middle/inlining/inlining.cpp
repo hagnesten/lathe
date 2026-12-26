@@ -4,7 +4,7 @@
 #include "code/compile/middle/repeats/repeats.h"
 #include "code/compile/middle/splitting/splitting.h"
 #include "code/compile/middle/ssa/ssa.h"
-#include "code/compile/middle/wide/wide.h"
+#include "code/compile/middle/long_split/long_split.h"
 
 int32_t code::inlining_cost ( const ir_instruction& one ) {
 
@@ -527,7 +527,7 @@ void code::inlining_prepare ( ir_module& module, int32_t index, int32_t depth ) 
 		return;
 
 	module.functions [ index ].stage = ir_stage::WORKING;
-	wide_split ( module, index );
+	long_split ( module, index );
 	ssa_promote ( module.functions [ index ] );
 	optimize_function ( module.functions [ index ] );
 

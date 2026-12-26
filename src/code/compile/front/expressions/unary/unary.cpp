@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/unary/unary.h"
+#include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/complex_values/complex_values.h"
@@ -416,6 +417,9 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 	bool outgrows = types_builtin_size ( t.types, type ) == 16 && promoted.number == LATHE_INT64_LEAST;
 
 	if ( promoted.kind == operand_kind::CONSTANT && !outgrows ) {
+
+		if ( longs_is ( t, type ) )
+			return longs_constant ( t, type, long_reals_opposite ( longs_of ( t, promoted ) ) );
 
 		if ( floating )
 			return convert_real ( type, -promoted.real );

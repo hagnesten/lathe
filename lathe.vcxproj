@@ -768,6 +768,10 @@
       <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\long_doubles\long_doubles.cpp">
+      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\lower\lower.cpp">
       <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
@@ -1187,6 +1191,14 @@
     <ClCompile Include="src\code\compile\middle\library\library.cpp">
       <lathe_part>src/code/compile/middle/deciding/deciding.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/link/archives/archives.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\long_reals\long_reals.cpp">
+      <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\long_split\long_split.cpp">
+      <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp">
       <lathe_part>src/code/compile/middle/deciding/deciding.cpp</lathe_part>
@@ -8282,6 +8294,7 @@
     <ClInclude Include="src\code\compile\front\linkage\linkage.h" />
     <ClInclude Include="src\code\compile\front\lists\lists.h" />
     <ClInclude Include="src\code\compile\front\literals\literals.h" />
+    <ClInclude Include="src\code\compile\front\long_doubles\long_doubles.h" />
     <ClInclude Include="src\code\compile\front\lower\lower.h" />
     <ClInclude Include="src\code\compile\front\mangle\mangle.h" />
     <ClInclude Include="src\code\compile\front\member_pointers\member_pointers.h" />
@@ -8388,6 +8401,8 @@
     <ClInclude Include="src\code\compile\middle\inlining\inlining.h" />
     <ClInclude Include="src\code\compile\middle\ir\ir.h" />
     <ClInclude Include="src\code\compile\middle\library\library.h" />
+    <ClInclude Include="src\code\compile\middle\long_reals\long_reals.h" />
+    <ClInclude Include="src\code\compile\middle\long_split\long_split.h" />
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h" />
     <ClInclude Include="src\code\compile\middle\pairing\pairing.h" />
     <ClInclude Include="src\code\compile\middle\pinning\pinning.h" />

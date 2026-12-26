@@ -3,6 +3,8 @@
 #include "code/compile/front/supplied/supplied.h"
 #include "code/compile/front/unit/unit.h"
 
+#define FIXED_CALLS_POWER "__powidf2"
+
 namespace code {
 
 	operand fixed_calls ( translation& t, const supplied_function& called, int32_t place );
@@ -10,6 +12,8 @@ namespace code {
 	int32_t fixed_calls_type ( translation& t, const char*& shape );
 
 	operand fixed_calls_library ( translation& t, const supplied_function& called, int32_t result, stock::list < operand >& given, int32_t place );
+
+	void fixed_calls_name ( const translation& t, const supplied_function& called, stock::writer& out );
 
 	int32_t fixed_calls_find ( translation& t, const supplied_function& called, int32_t type, int32_t place );
 

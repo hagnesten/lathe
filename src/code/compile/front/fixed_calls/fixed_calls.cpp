@@ -101,9 +101,36 @@ code::operand code::fixed_calls_library ( translation& t, const supplied_functio
 
 }
 
+void code::fixed_calls_name ( const translation& t, const supplied_function& called, stock::writer& out ) {
+
+	bool wide = called.shape [ 0 ] == 'e';
+	bool power = stock::equal ( called.library, FIXED_CALLS_POWER );
+
+	for ( const char* letter = called.shape; *letter; letter++ )
+		wide = *letter == 'C' ? false : wide || ( *letter == 'e' && called.shape [ 0 ] != 'd' && called.shape [ 0 ] != 'f' );
+
+	if ( !wide || t.types.long_real_size == 8 || called.shape [ 0 ] == 'C' || called.shape [ 1 ] == 'C' ) {
+
+		out.add ( called.library );
+
+		return;
+
+	}
+
+	if ( power )
+		out.add ( t.module.processor == os::processor_kind::ARM64 ? "__powitf2" : "__powixf2" );
+	else
+		out.add ( called.library ).letter ( 'l' );
+
+}
+
 int32_t code::fixed_calls_find ( translation& t, const supplied_function& called, int32_t type, int32_t place ) {
 
-	int32_t name = names_intern ( t.names, called.library );
+	stock::writer spelled;
+
+	fixed_calls_name ( t, called, spelled );
+
+	int32_t name = names_intern ( t.names, spelled.get ( ), spelled.size ( ) );
 	int32_t hidden = names_intern ( t.names, called.name );
 
 	for ( int32_t walk = scopes_find_here ( t, ENTITIES_GLOBAL_SCOPE, name ); walk >= 0; walk = t.symbols [ walk ].next )

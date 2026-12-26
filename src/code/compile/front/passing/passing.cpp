@@ -1,4 +1,5 @@
 #include "code/compile/front/passing/passing.h"
+#include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/arm_passing/arm_passing.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/cleanup/cleanup.h"
@@ -105,7 +106,10 @@ bool code::passing_classify ( translation& t, int32_t type, int64_t offset, pass
 	if ( offset % scopes_align ( t, type ) != 0 )
 		return false;
 
-	if ( lower_type ( t, type ) == ir_type::V128 ) {
+	if ( lower_type ( t, type ) == ir_type::F80 )
+		return false;
+
+	if ( lower_type ( t, type ) == ir_type::V128 || lower_type ( t, type ) == ir_type::F128 ) {
 
 		classes [ 0 ] = classes [ 0 ] > passed_class::FLOATS ? classes [ 0 ] : passed_class::FLOATS;
 		classes [ 1 ] = classes [ 1 ] > passed_class::CARRIED ? classes [ 1 ] : passed_class::CARRIED;
@@ -202,8 +206,11 @@ code::passed_shape code::passing_shape ( translation& t, int32_t type ) {
 
 		made.words [ 0 ] = lower_type ( t, type );
 
-		if ( made.words [ 0 ] == ir_type::V128 )
+		if ( ir_size ( made.words [ 0 ] ) == PASSING_STACK_ALIGN )
 			made.size = made.align = PASSING_STACK_ALIGN;
+
+		if ( made.words [ 0 ] == ir_type::F80 )
+			made.kind = passed_kind::STACK;
 
 		if ( linux && ( made.words [ 0 ] == ir_type::I8 || made.words [ 0 ] == ir_type::I16 ) )
 			made.widened = types_is_signed ( t.types, type ) ? ir_op::EXTEND_S : ir_op::EXTEND_U;
@@ -263,7 +270,7 @@ bool code::passing_in_memory ( translation& t, int32_t result, bool member ) {
 
 		passed_kind kind = types_is_record ( t.types, result ) ? passing_shape ( t, result ).kind : passed_kind::WORDS;
 
-		return kind == passed_kind::ADDRESS || kind == passed_kind::STACK;
+		return kind == passed_kind::ADDRESS || ( kind == passed_kind::STACK && longs_returned ( t, result ) == 0 );
 
 	}
 
@@ -291,6 +298,9 @@ code::ir_type code::passing_result ( translation& t, int32_t result, bool member
 	if ( passing_lanes ( t, result ) )
 		return ir_type::V128;
 
+	if ( longs_returned ( t, result ) != 0 )
+		return ir_type::F80;
+
 	passed_shape shape = passing_shape ( t, result );
 
 	return shape.kind == passed_kind::WORDS && shape.count == 1 ? shape.words [ 0 ] : ir_type::NONE;
@@ -306,6 +316,9 @@ uint16_t code::passing_result_flags ( translation& t, int32_t result ) {
 
 	if ( passing_is_arm ( t ) )
 		return arm_passing_result_flags ( shape );
+
+	if ( longs_returned ( t, result ) == LONG_DOUBLES_PAIR )
+		return IR_LONG_PAIR;
 
 	if ( shape.kind != passed_kind::WORDS || shape.count < 2 )
 		return 0;
@@ -329,6 +342,9 @@ int32_t code::passing_returned ( translation& t, int32_t result, int32_t address
 	if ( passing_lanes ( t, result ) )
 		return lower_load ( t, ir_type::V128, address );
 
+	if ( longs_returned ( t, result ) != 0 )
+		return longs_returned ( t, result ) == LONG_DOUBLES_PAIR ? address : lower_load ( t, ir_type::F80, address );
+
 	passed_shape shape = passing_shape ( t, result );
 
 	if ( shape.kind != passed_kind::WORDS )
@@ -340,7 +356,7 @@ int32_t code::passing_returned ( translation& t, int32_t result, int32_t address
 
 int32_t code::passing_keep ( translation& t, int32_t result, int32_t called ) {
 
-	if ( passing_lanes ( t, result ) ) {
+	if ( passing_lanes ( t, result ) || longs_returned ( t, result ) == 1 ) {
 
 		int32_t kept = lower_slot ( t, 16, 16 );
 
@@ -371,6 +387,12 @@ int32_t code::passing_keep ( translation& t, int32_t result, int32_t called ) {
 
 }
 
+bool code::passing_floats ( ir_type word ) {
+
+	return ir_is_float ( word ) || word == ir_type::V128;
+
+}
+
 code::passed_place code::passing_place ( passing_state& state, const passed_shape& shape ) {
 
 	if ( state.processor == os::processor_kind::ARM64 )
@@ -383,7 +405,7 @@ code::passed_place code::passing_place ( passing_state& state, const passed_shap
 		return made;
 
 	for ( int32_t i = 0; i < shape.count; i++ )
-		if ( ir_is_float ( shape.words [ i ] ) )
+		if ( passing_floats ( shape.words [ i ] ) )
 			floats++;
 
 	bool fits = shape.kind != passed_kind::STACK && state.integers + shape.count - floats <= PASSING_INTEGERS && state.floats + floats <= PASSING_FLOATS;
@@ -473,7 +495,7 @@ void code::passing_give ( translation& t, passing_call& call, const passed_shape
 
 	if ( shape.kind == passed_kind::STACK ) {
 
-		call.stacked.push ( { place.stack, value, shape.size } );
+		call.stacked.push ( { place.stack, value, shape.addressed ? shape.size : 0 } );
 
 		return;
 

@@ -12,7 +12,7 @@ int32_t code::predefined_c_year ( const char* language ) {
 void code::predefined_write ( const char* language, os::system_kind system, os::processor_kind processor, bool hosted, bool strict, stock::writer& out ) {
 
 	out.add ( "#define __STDC_HOSTED__ " ).add ( hosted ? "1\n" : "0\n" );
-	out.add ( predefined_everywhere ( ) ).add ( predefined_for ( system, processor ) ).add ( predefined_on ( system ) ).add ( predefined_letters ( system, processor ) );
+	out.add ( predefined_everywhere ( ) ).add ( predefined_for ( system, processor ) ).add ( predefined_on ( system ) ).add ( predefined_letters ( system, processor ) ).add ( predefined_long_reals ( system, processor ) );
 
 	if ( predefined_c_year ( language ) > 0 )
 		predefined_write_c ( language, system, strict, out );
@@ -241,9 +241,7 @@ const char* code::predefined_everywhere ( ) {
 		"#define __ATOMIC_ACQ_REL 4\n"
 		"#define __ATOMIC_SEQ_CST 5\n"
 		"#define __FLT_EVAL_METHOD__ 0\n"
-		"#define __SIZEOF_LONG_DOUBLE__ 8\n"
 		"#define __FLT_RADIX__ 2\n"
-		"#define __DECIMAL_DIG__ 17\n"
 		"#define __FLT_MANT_DIG__ 24\n"
 		"#define __FLT_DIG__ 6\n"
 		"#define __FLT_DECIMAL_DIG__ 9\n"
@@ -274,18 +272,6 @@ const char* code::predefined_everywhere ( ) {
 		"#define __DBL_HAS_DENORM__ 1\n"
 		"#define __DBL_HAS_INFINITY__ 1\n"
 		"#define __DBL_HAS_QUIET_NAN__ 1\n"
-		"#define __LDBL_MANT_DIG__ 53\n"
-		"#define __LDBL_DIG__ 15\n"
-		"#define __LDBL_DECIMAL_DIG__ 17\n"
-		"#define __LDBL_MIN_EXP__ (-1021)\n"
-		"#define __LDBL_MIN_10_EXP__ (-307)\n"
-		"#define __LDBL_MAX_EXP__ 1024\n"
-		"#define __LDBL_MAX_10_EXP__ 308\n"
-		"#define __LDBL_MAX__ 1.7976931348623157e+308L\n"
-		"#define __LDBL_NORM_MAX__ 1.7976931348623157e+308L\n"
-		"#define __LDBL_MIN__ 2.2250738585072014e-308L\n"
-		"#define __LDBL_EPSILON__ 2.2204460492503131e-16L\n"
-		"#define __LDBL_DENORM_MIN__ 4.9406564584124654e-324L\n"
 		"#define __LDBL_HAS_DENORM__ 1\n"
 		"#define __LDBL_HAS_INFINITY__ 1\n"
 		"#define __LDBL_HAS_QUIET_NAN__ 1\n"
@@ -306,6 +292,62 @@ const char* code::predefined_everywhere ( ) {
 		"#define __volatile__ volatile\n"
 		"#define __inline__ inline\n"
 		"#define __inline inline\n";
+
+}
+
+const char* code::predefined_long_reals ( os::system_kind system, os::processor_kind processor ) {
+
+	if ( system == os::system_kind::WINDOWS )
+		return
+			"#define __SIZEOF_LONG_DOUBLE__ 8\n"
+			"#define __DECIMAL_DIG__ 17\n"
+			"#define __LDBL_MANT_DIG__ 53\n"
+			"#define __LDBL_DIG__ 15\n"
+			"#define __LDBL_DECIMAL_DIG__ 17\n"
+			"#define __LDBL_MIN_EXP__ (-1021)\n"
+			"#define __LDBL_MIN_10_EXP__ (-307)\n"
+			"#define __LDBL_MAX_EXP__ 1024\n"
+			"#define __LDBL_MAX_10_EXP__ 308\n"
+			"#define __LDBL_MAX__ 1.7976931348623157e+308L\n"
+			"#define __LDBL_NORM_MAX__ 1.7976931348623157e+308L\n"
+			"#define __LDBL_MIN__ 2.2250738585072014e-308L\n"
+			"#define __LDBL_EPSILON__ 2.2204460492503131e-16L\n"
+			"#define __LDBL_DENORM_MIN__ 4.9406564584124654e-324L\n";
+
+	if ( processor == os::processor_kind::ARM64 )
+		return
+			"#define __SIZEOF_LONG_DOUBLE__ 16\n"
+			"#define __DECIMAL_DIG__ 36\n"
+			"#define __LDBL_MANT_DIG__ 113\n"
+			"#define __LDBL_DIG__ 33\n"
+			"#define __LDBL_DECIMAL_DIG__ 36\n"
+			"#define __LDBL_MIN_EXP__ (-16381)\n"
+			"#define __LDBL_MIN_10_EXP__ (-4931)\n"
+			"#define __LDBL_MAX_EXP__ 16384\n"
+			"#define __LDBL_MAX_10_EXP__ 4932\n"
+			"#define __LDBL_MAX__ 1.18973149535723176508575932662800702e+4932L\n"
+			"#define __LDBL_NORM_MAX__ 1.18973149535723176508575932662800702e+4932L\n"
+			"#define __LDBL_MIN__ 3.36210314311209350626267781732175260e-4932L\n"
+			"#define __LDBL_EPSILON__ 1.92592994438723585305597794258492732e-34L\n"
+			"#define __LDBL_DENORM_MIN__ 6.47517511943802511092443895822764655e-4966L\n";
+
+	return
+		"#define __SIZEOF_LONG_DOUBLE__ 16\n"
+		"#define __DECIMAL_DIG__ 21\n"
+		"#define __LDBL_MANT_DIG__ 64\n"
+		"#define __LDBL_DIG__ 18\n"
+		"#define __LDBL_DECIMAL_DIG__ 21\n"
+		"#define __LDBL_MIN_EXP__ (-16381)\n"
+		"#define __LDBL_MIN_10_EXP__ (-4931)\n"
+		"#define __LDBL_MAX_EXP__ 16384\n"
+		"#define __LDBL_MAX_10_EXP__ 4932\n"
+		"#define __LDBL_MAX__ 1.18973149535723176502126385303097021e+4932L\n"
+		"#define __LDBL_NORM_MAX__ 1.18973149535723176502126385303097021e+4932L\n"
+		"#define __LDBL_MIN__ 3.36210314311209350626267781732175260e-4932L\n"
+		"#define __LDBL_EPSILON__ 1.08420217248550443400745280086994171e-19L\n"
+		"#define __LDBL_DENORM_MIN__ 3.64519953188247460252840593361941982e-4951L\n"
+		"#define __SIZEOF_FLOAT128__ 16\n"
+		"#define __SIZEOF_FLOAT80__ 16\n";
 
 }
 

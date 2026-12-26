@@ -1,4 +1,6 @@
 #include "code/compile/front/system_names/shapes/shapes.h"
+#include "code/compile/front/long_doubles/long_doubles.h"
+#include "code/compile/front/lower/lower.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/fixed/names/names.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
@@ -9,11 +11,11 @@
 
 const char* code::shape_builtin ( type_kind kind ) {
 
-	const shape_code codes [ 23 ] = {
+	const shape_code codes [ 24 ] = {
 		{ type_kind::VOID, "v" }, { type_kind::BOOL, "b" }, { type_kind::CHAR, "c" }, { type_kind::SCHAR, "a" }, { type_kind::UCHAR, "h" }, { type_kind::WCHAR, "w" },
 		{ type_kind::CHAR8, "Du" }, { type_kind::CHAR16, "Ds" }, { type_kind::CHAR32, "Di" }, { type_kind::SHORT, "s" }, { type_kind::USHORT, "t" }, { type_kind::INT, "i" },
 		{ type_kind::UINT, "j" }, { type_kind::LONG, "l" }, { type_kind::ULONG, "m" }, { type_kind::LLONG, "x" }, { type_kind::ULLONG, "y" }, { type_kind::INT128, "n" },
-		{ type_kind::UINT128, "o" }, { type_kind::FLOAT, "f" }, { type_kind::DOUBLE, "d" }, { type_kind::LDOUBLE, "e" }, { type_kind::NULLPTR, "Dn" }
+		{ type_kind::UINT128, "o" }, { type_kind::FLOAT, "f" }, { type_kind::DOUBLE, "d" }, { type_kind::LDOUBLE, "e" }, { type_kind::FLOAT128, "g" }, { type_kind::NULLPTR, "Dn" }
 	};
 
 	for ( const shape_code& one : codes )
@@ -458,6 +460,9 @@ void code::shape_object ( translation& t, name_tree& tree, int32_t node, const f
 
 	name_letters ( tree, node, "L" );
 	name_child ( tree, node, shape_type ( t, tree, value.type ) );
+
+	for ( int32_t shift = !longs_is ( t, value.type ) ? -1 : lower_type ( t, types_unqualified ( t.types, value.type ) ) == ir_type::F80 ? 12 : 60; shift >= 0; shift -= 4 )
+		spelled.letter ( "0123456789abcdef" [ static_cast < uint64_t > ( value.high ) >> shift & 15 ] );
 
 	for ( int32_t shift = one.kind == type_kind::FLOAT ? 28 : 60; shift >= 0; shift -= 4 )
 		spelled.letter ( "0123456789abcdef" [ bits >> shift & 15 ] );

@@ -22,6 +22,7 @@
 #define IR_PIECES 0x1800
 #define IR_PIECES_AT 11
 #define IR_PIECE_AT 13
+#define IR_LONG_PAIR 0x8000
 #define IR_MOST_VALUES 16777216
 #define IR_RELOCATION_ADDRESS 0
 #define IR_RELOCATION_IMAGE 1
@@ -58,7 +59,9 @@ namespace code {
 		F32,
 		F64,
 		I128,
-		V128
+		V128,
+		F80,
+		F128
 
 	};
 
@@ -281,6 +284,7 @@ namespace code {
 		int32_t handler = -1;
 		bool guarded = false;
 		bool wide = false;
+		bool longs = false;
 		bool naked = false;
 		bool apart = false;
 		bool pinned = false;
@@ -387,6 +391,10 @@ namespace code {
 	int32_t ir_float ( ir_function& into, float value );
 
 	int32_t ir_double ( ir_function& into, double value );
+
+	int32_t ir_long_real ( ir_function& into, ir_type type, int64_t low, int64_t high );
+
+	bool ir_is_long_real ( ir_type type );
 
 	int32_t ir_symbol_address ( ir_function& into, int32_t symbol );
 

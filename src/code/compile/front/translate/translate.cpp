@@ -153,6 +153,7 @@ bool code::translate_run ( translation& t ) {
 	t.at = 0;
 	t.module.symbols.reserve ( 256 );
 	types_start ( t.types, linux ? 8 : 4, linux ? 4 : 2, linux && t.module.processor == os::processor_kind::ARM64 );
+	t.types.long_real_size = linux ? 16 : 8;
 	scopes_start ( t );
 	t.current = ENTITIES_GLOBAL_SCOPE;
 	starting_begin ( t );

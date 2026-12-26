@@ -47,6 +47,7 @@ namespace code {
 		FLOAT,
 		DOUBLE,
 		LDOUBLE,
+		FLOAT128,
 		NULLPTR,
 		POINTER,
 		MEMBER,
@@ -115,6 +116,7 @@ namespace code {
 		stock::list < int32_t > slots;
 		int32_t long_size = 4;
 		int32_t wide_size = 2;
+		int32_t long_real_size = 8;
 		bool unsigned_letters = false;
 
 	};

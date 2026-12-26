@@ -2,7 +2,7 @@
 
 #include "code/compile/front/unit/unit.h"
 
-#define MODES_COUNT 12
+#define MODES_COUNT 18
 
 namespace code {
 

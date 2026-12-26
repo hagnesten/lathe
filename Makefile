@@ -253,6 +253,7 @@ SOURCES = \
 	src/code/compile/front/linkage/linkage.cpp \
 	src/code/compile/front/lists/lists.cpp \
 	src/code/compile/front/literals/literals.cpp \
+	src/code/compile/front/long_doubles/long_doubles.cpp \
 	src/code/compile/front/lower/lower.cpp \
 	src/code/compile/front/mangle/mangle.cpp \
 	src/code/compile/front/member_pointers/member_pointers.cpp \
@@ -358,6 +359,8 @@ SOURCES = \
 	src/code/compile/middle/inlining/inlining.cpp \
 	src/code/compile/middle/ir/ir.cpp \
 	src/code/compile/middle/library/library.cpp \
+	src/code/compile/middle/long_reals/long_reals.cpp \
+	src/code/compile/middle/long_split/long_split.cpp \
 	src/code/compile/middle/optimize/optimize.cpp \
 	src/code/compile/middle/pairing/pairing.cpp \
 	src/code/compile/middle/pinning/pinning.cpp \
@@ -2326,6 +2329,7 @@ HEADERS = \
 	src/code/compile/front/linkage/linkage.h \
 	src/code/compile/front/lists/lists.h \
 	src/code/compile/front/literals/literals.h \
+	src/code/compile/front/long_doubles/long_doubles.h \
 	src/code/compile/front/lower/lower.h \
 	src/code/compile/front/mangle/mangle.h \
 	src/code/compile/front/member_pointers/member_pointers.h \
@@ -2432,6 +2436,8 @@ HEADERS = \
 	src/code/compile/middle/inlining/inlining.h \
 	src/code/compile/middle/ir/ir.h \
 	src/code/compile/middle/library/library.h \
+	src/code/compile/middle/long_reals/long_reals.h \
+	src/code/compile/middle/long_split/long_split.h \
 	src/code/compile/middle/optimize/optimize.h \
 	src/code/compile/middle/pairing/pairing.h \
 	src/code/compile/middle/pinning/pinning.h \

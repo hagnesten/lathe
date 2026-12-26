@@ -53,6 +53,8 @@ namespace code {
 
 	void initialize_from ( translation& t, const init_place& at, int32_t type, const operand& value, int32_t place );
 
+	void initialize_write_long ( translation& t, int32_t type, const operand& value, uint8_t* bytes );
+
 	void initialize_write_number ( translation& t, int32_t type, const operand& value, uint8_t* bytes );
 
 	bool initialize_constant ( translation& t, const init_place& at, int32_t type, const operand& value, int32_t place );

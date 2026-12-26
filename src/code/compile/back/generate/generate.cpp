@@ -3,7 +3,7 @@
 #include "code/compile/middle/gathering/gathering.h"
 #include "code/compile/middle/inlining/inlining.h"
 #include "code/compile/middle/ssa/ssa.h"
-#include "code/compile/middle/wide/wide.h"
+#include "code/compile/middle/long_split/long_split.h"
 #include "code/compile/middle/optimize/optimize.h"
 #include "code/compile/middle/pairing/pairing.h"
 #include "code/compile/middle/pinning/pinning.h"
@@ -73,7 +73,7 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 	if ( optimize )
 		inlining_prepare ( module, function_index, 0 );
 	else
-		wide_split ( module, function_index );
+		long_split ( module, function_index );
 
 	ir_function& from = module.functions [ function_index ];
 

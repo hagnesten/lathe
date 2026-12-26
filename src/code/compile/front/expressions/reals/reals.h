@@ -11,6 +11,8 @@ namespace code {
 
 	int32_t reals_constant ( translation& t, ir_type width, double value );
 
+	int32_t reals_least ( translation& t, ir_type width );
+
 	int32_t reals_size ( translation& t, ir_type width, int32_t value );
 
 	int32_t reals_sign ( translation& t, ir_type width, int32_t value );

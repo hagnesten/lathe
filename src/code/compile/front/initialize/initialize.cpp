@@ -1,4 +1,5 @@
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/instances/instances.h"
@@ -1376,6 +1377,17 @@ void code::initialize_value ( translation& t, const init_place& at, int32_t type
 
 }
 
+void code::initialize_write_long ( translation& t, int32_t type, const operand& value, uint8_t* bytes ) {
+
+	int64_t parts [ 2 ] = { 0, 0 };
+	operand held = value;
+
+	held.type = type;
+	longs_bits ( t, held, parts [ 0 ], parts [ 1 ] );
+	stock::bytes_copy ( bytes, parts, 16 );
+
+}
+
 void code::initialize_write_number ( translation& t, int32_t type, const operand& value, uint8_t* bytes ) {
 
 	int64_t size = scopes_size ( t, type );
@@ -1386,6 +1398,8 @@ void code::initialize_write_number ( translation& t, int32_t type, const operand
 		stock::bytes_copy ( bytes, numbers, size );
 	else if ( size == 4 )
 		stock::bytes_copy ( bytes, &narrow, 4 );
+	else if ( longs_is ( t, type ) )
+		initialize_write_long ( t, type, value, bytes );
 	else
 		stock::bytes_copy ( bytes, &value.real, 8 );
 

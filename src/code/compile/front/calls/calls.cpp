@@ -200,8 +200,10 @@ void code::calls_pass_rest ( translation& t, passing_call& call, const operand& 
 
 	bool floating = types_is_floating ( t.types, value.type );
 
-	if ( floating )
+	if ( floating && types_kind ( t.types, value.type ) == type_kind::FLOAT )
 		value = convert_arithmetic ( t, value, types_builtin ( type_kind::DOUBLE ) );
+	else if ( floating )
+		value = convert_arithmetic ( t, value, value.type );
 	else if ( types_is_arithmetic ( t.types, value.type ) || types_kind ( t.types, value.type ) == type_kind::ENUM )
 		value = convert_arithmetic ( t, value, convert_promote ( t, value.type ) );
 

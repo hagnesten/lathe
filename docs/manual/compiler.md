@@ -50,6 +50,7 @@ The code lives in `src/code/compile`:
 | `front/lists` | `std::initializer_list`: values in braces as a list, and the constructors and operators that take one |
 | `front/narrowing` | Values that braces refuse because the type cannot hold them |
 | `front/suffixes` | Literal operators: their names, and what `5_k` calls |
+| `front/long_doubles` | Constants and conversions of `long double` and `__float128` |
 | `front/bitfields` | Reading, writing and promoting bit-fields |
 | `front/statements` | `bodies` (functions, lambdas), `construction` (what a constructor sets before its body), `blocks`, `locals`, `bindings` (structured bindings), `conditions` (`if`, `switch`), `loops`, `jumps` (`goto`, `return`) and `nesting` (the number of the block a name stands in) |
 | `front/cleanup`, `front/dynamic` | Destructors at the end of scopes and full expressions; `new`, `delete`, allocation functions and deleting destructors |
@@ -82,6 +83,8 @@ The code lives in `src/code/compile`:
 | `front/statements/assembly`, `back/listing` | `asm` statements and the assembler for their text |
 | `middle/suspend` | A function that suspends: finds the values alive across a wait, keeps them in the frame and jumps to where it left off |
 | `middle/wide` | 128-bit integers split into pairs of 64-bit values |
+| `middle/long_reals` | Exact arithmetic on 80-bit and 128-bit floating point numbers |
+| `middle/long_split` | Turns those numbers into x87 instructions or library calls |
 | `debug/facts`, `debug/dwarf`, `debug/codeview` | What a debugger is told about a unit; its DWARF sections for Linux, its CodeView sections for Windows |
 | `debug/frames` | How to walk the stack from any instruction on Linux, for a debugger and for a thrown exception |
 | `back/generate` | One unit from IR to machine code |
@@ -169,7 +172,8 @@ Errors come back as `file:line:column: error: message`, the exit code is 0 when 
 | | Windows | Linux |
 | --- | --- | --- |
 | `long`, `wchar_t` | 4 bytes, 2 bytes unsigned | 8 bytes, 4 bytes signed |
-| `long double` | 8 bytes | 8 bytes, as with `-mlong-double-64`; code that passes one to a library built with 80-bit ones must not be linked |
+| `long double` | 8 bytes, the same as `double` | The 80-bit number of the x87 unit in 16 bytes, passed on the stack and returned in `st0` |
+| `__float128` | Missing | 16 bytes, passed and returned in an `xmm` register |
 | `size_t` | `unsigned long long` | `unsigned long` |
 | Integer and float arguments | The first 4 of either kind in registers | 6 integers and 8 floats in registers |
 | Classes | 1, 2, 4 and 8 bytes in one register, others by address | Up to 16 bytes in two registers, each integer or float by its fields; larger ones on the stack |
@@ -202,7 +206,7 @@ On an x86-64 Linux system the headers and libraries come from the cross packages
 | `x18` | Holds the thread's block and is never used | Never used |
 | Exceptions | A handler in `.xdata` | `.eh_frame` and `.gcc_except_table`, with the unwinder of `libgcc_s` |
 
-`long double` has 8 bytes. The system's C library for ARM64 Linux has 16-byte ones, so `printf ( "%Lf" )` and other functions that take a `long double` must not be called.
+`long double` has 8 bytes on Windows. On Linux it is the 128-bit number of IEEE 754, held in a `v` register. The processor has no instructions for it, so arithmetic on it calls the functions of `libgcc_s` (`__addtf3` and its like), as with GCC and clang; so does arithmetic on `__float128` on x86-64 Linux. Constants are worked out by the compiler to the last bit.
 
 When Lathe links a C++ program for ARM64 Linux, it opens `libstdc++`, `libm`, `libgcc_s`, `libgcc` and `libc` by itself where something needs them. Code pages are 64 KB apart, so programs run on kernels with pages of 4, 16 and 64 KB.
 
@@ -429,7 +433,7 @@ A C source is read by the same front end with the rules of C where the two langu
 | Initializers | Designators in any order, nested (`.a [ 2 ].b = 1`), as a range (`[ 1 ... 4 ] = 9`) or in the old `name:` form, braces left out, lengths counted from the values, flexible array members in globals, compound literals |
 | Counted arrays | Arrays whose length is known only at run time, as locals, parameters, pointers, `typedef`s and in `sizeof`; `= { }` clears one. The length of an array parameter is worked out when the function starts, `int a [ n++ ]` too. A loop that makes one again uses the same memory |
 | Conversions | `void*` to and from any pointer, integers to enums. A pointer to another type or one that loses its `const` is a warning; a function pointer of another type is an error |
-| `_Atomic` | As a qualifier or `_Atomic ( type )`, on numbers, pointers, enums and structs of 1, 2, 4 or 8 bytes. Assignments, `+=` and its like, `++` and `--` are one step in the order all threads agree on; the system's `<stdatomic.h>` works |
+| `_Atomic` | As a qualifier or `_Atomic ( type )`, on numbers, pointers, enums and structs of 1, 2, 4 or 8 bytes. Larger ones call the functions of `libatomic`, so the program needs `-latomic`. Assignments, `+=` and its like, `++` and `--` are one step in the order all threads agree on; the system's `<stdatomic.h>` works |
 | `_Complex` | Of any floating or integer type, with `1.0i`, `__real__` and `__imag__`, `~` for the conjugate, and `__builtin_complex`; in C++ too. A product or quotient that comes out as two NaNs is worked out again as Annex G of the standard asks. The functions of `<complex.h>` come from the system's library; Windows has them for its own structs only |
 | `_BitInt` | From 1 bit unsigned or 2 bits signed to 128, with the `wb` and `uwb` suffixes, in C++ and templates too. `__BITINT_MAXWIDTH__` says 128; more is an error |
 | Expressions | `_Generic`, `'a'` and comparisons as `int`, `( { ... } )`, `&&label` with `goto *`, `__label__` for labels of one block, `a ?: b`, `__builtin_choose_expr`, `__builtin_types_compatible_p`, steps over `void*` |

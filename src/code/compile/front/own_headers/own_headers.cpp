@@ -141,10 +141,17 @@ __lathe_bits ( ull, unsigned long long )
 )", own_place::BEFORE_LINUX, 2011 },
 
 	{ OWN_HEADERS_FOLDER "/tgmath.h", "#pragma once\n#include <math.h>\n#include <complex.h>\n" R"(
+#if __SIZEOF_LONG_DOUBLE__ == 16
+#define __lathe_kind( __x ) _Generic ( ( __x ), float: 0.0f, long double: 0.0L, float _Complex: ( float _Complex ) 0, double _Complex: ( double _Complex ) 0, long double _Complex: ( long double _Complex ) 0, default: 0.0 )
+#define __lathe_real( __kind, __name ) _Generic ( ( __kind ), float: __name##f, long double: __name##l, default: __name )
+#define __lathe_any( __kind, __name, __complex_name ) _Generic ( ( __kind ), float: __name##f, long double: __name##l, float _Complex: __complex_name##f, double _Complex: __complex_name, long double _Complex: __complex_name##l, default: __name )
+#define __lathe_side( __x, __name ) _Generic ( ( __x ), float: __name##f, long double: __name##l, float _Complex: __name##f, long double _Complex: __name##l, default: __name ) ( __x )
+#else
 #define __lathe_kind( __x ) _Generic ( ( __x ), float: 0.0f, float _Complex: ( float _Complex ) 0, double _Complex: ( double _Complex ) 0, long double _Complex: ( double _Complex ) 0, default: 0.0 )
 #define __lathe_real( __kind, __name ) _Generic ( ( __kind ), float: __name##f, default: __name )
 #define __lathe_any( __kind, __name, __complex_name ) _Generic ( ( __kind ), float: __name##f, float _Complex: __complex_name##f, double _Complex: __complex_name, default: __name )
 #define __lathe_side( __x, __name ) _Generic ( ( __x ), float: __name##f, float _Complex: __name##f, default: __name ) ( __x )
+#endif
 #undef ceil
 #define ceil( __x ) __lathe_real ( __lathe_kind ( __x ), ceil ) ( __x )
 #undef cbrt

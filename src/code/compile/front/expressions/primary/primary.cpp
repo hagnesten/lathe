@@ -464,6 +464,9 @@ code::operand code::expressions_variable ( translation& t, int32_t index, int32_
 		return expressions_variable_place ( t, index, place );
 
 	operand made = types_is_floating ( t.types, one.type ) ? convert_real ( one.type, one.real ) : convert_constant ( one.type, one.number );
+
+	made.long_low = one.long_low;
+	made.long_high = one.long_high;
 	made.lvalue = true;
 	made.named = index;
 	made.place = place;

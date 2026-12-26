@@ -1,4 +1,5 @@
 #include "code/compile/front/fixed/values/values.h"
+#include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/closures/closures.h"
@@ -28,7 +29,7 @@ bool code::fixed_values_scalar ( const translation& t, int32_t type ) {
 int32_t code::fixed_values_keep ( translation& t, fixed_value& made ) {
 
 	uint64_t key = 1469598103934665603ull;
-	uint64_t parts [ 3 ] = { static_cast < uint64_t > ( made.type ), static_cast < uint64_t > ( made.global ), static_cast < uint64_t > ( made.number ) };
+	uint64_t parts [ 3 ] = { static_cast < uint64_t > ( made.type ), static_cast < uint64_t > ( made.global ), static_cast < uint64_t > ( made.number ^ made.high ) };
 
 	for ( uint64_t part : parts )
 		key = ( key ^ part ) * 1099511628211ull;
@@ -44,7 +45,7 @@ int32_t code::fixed_values_keep ( translation& t, fixed_value& made ) {
 			break;
 
 		const fixed_value& other = t.fixed_values [ known ];
-		bool same = other.type == made.type && other.global == made.global && other.number == made.number && other.bytes.count ( ) == made.bytes.count ( ) && other.relocations.count ( ) == made.relocations.count ( );
+		bool same = other.type == made.type && other.global == made.global && other.number == made.number && other.high == made.high && other.bytes.count ( ) == made.bytes.count ( ) && other.relocations.count ( ) == made.relocations.count ( );
 
 		same = same && stock::bytes_equal ( other.bytes.data ( ), made.bytes.data ( ), made.bytes.count ( ) );
 
@@ -135,6 +136,10 @@ code::operand code::fixed_values_scalar_operand ( translation& t, const fixed_va
 		made.type = types_referred ( t.types, value.type );
 		made.number = value.number;
 
+	} else if ( longs_is ( t, value.type ) ) {
+
+		made = longs_from_bits ( t, value.type, value.number, value.high );
+
 	} else if ( types_is_floating ( t.types, value.type ) ) {
 
 		double real = 0.0;
@@ -207,6 +212,9 @@ bool code::fixed_values_finish ( translation& t, const constant_trial& trial, in
 	}
 
 	stock::bytes_copy ( &out.number, made.bytes.data ( ), made.size < 8 ? made.size : 8 );
+
+	if ( longs_is ( t, type ) )
+		stock::bytes_copy ( &out.high, made.bytes.data ( ) + 8, 8 );
 
 	if ( types_kind ( t.types, type ) == type_kind::FLOAT ) {
 
@@ -468,7 +476,9 @@ bool code::fixed_values_convert ( translation& t, int32_t type, const operand& g
 			out.global = made.global;
 			out.number = made.number;
 
-			if ( types_is_floating ( t.types, type ) )
+			if ( longs_is ( t, type ) )
+				longs_bits ( t, made, out.number, out.high );
+			else if ( types_is_floating ( t.types, type ) )
 				stock::bytes_copy ( &out.number, &made.real, 8 );
 
 			return true;

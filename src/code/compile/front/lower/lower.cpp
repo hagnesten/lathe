@@ -1,4 +1,6 @@
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/middle/long_reals/long_reals.h"
+#include "code/compile/middle/optimize/optimize.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
 
 code::ir_function* code::lower_function ( translation& t ) {
@@ -149,9 +151,16 @@ code::ir_type code::lower_type ( const translation& t, int32_t type ) {
 			return ir_type::F32;
 
 		case type_kind::DOUBLE:
-		case type_kind::LDOUBLE:
 
 			return ir_type::F64;
+
+		case type_kind::LDOUBLE:
+
+			return t.types.long_real_size == 8 ? ir_type::F64 : t.module.processor == os::processor_kind::ARM64 ? ir_type::F128 : ir_type::F80;
+
+		case type_kind::FLOAT128:
+
+			return ir_type::F128;
 
 		case type_kind::ENUM:
 
@@ -190,6 +199,17 @@ int32_t code::lower_real ( translation& t, ir_type type, double value ) {
 
 	if ( !into )
 		return -1;
+
+	if ( ir_is_long_real ( type ) ) {
+
+		int64_t low = 0;
+		int64_t high = 0;
+
+		long_reals_write ( type, long_reals_read ( ir_type::F64, optimize_bits ( ir_type::F64, value ), 0 ), low, high );
+
+		return ir_long_real ( *into, type, low, high );
+
+	}
 
 	return type == ir_type::F32 ? ir_float ( *into, static_cast < float > ( value ) ) : ir_double ( *into, value );
 

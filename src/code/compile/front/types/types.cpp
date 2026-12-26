@@ -509,7 +509,7 @@ bool code::types_is_signed ( const type_table& table, int32_t type ) {
 
 	type_kind kind = types_kind ( table, type );
 
-	return ( kind == type_kind::CHAR && !table.unsigned_letters ) || kind == type_kind::SCHAR || kind == type_kind::SHORT || kind == type_kind::INT || kind == type_kind::LONG || kind == type_kind::LLONG || kind == type_kind::INT128 || kind == type_kind::FLOAT || kind == type_kind::DOUBLE || kind == type_kind::LDOUBLE || ( kind == type_kind::WCHAR && table.wide_size == 4 && !table.unsigned_letters ) || ( kind == type_kind::SIZED && types_at ( table, type ).count == 0 );
+	return ( kind == type_kind::CHAR && !table.unsigned_letters ) || kind == type_kind::SCHAR || kind == type_kind::SHORT || kind == type_kind::INT || kind == type_kind::LONG || kind == type_kind::LLONG || kind == type_kind::INT128 || kind == type_kind::FLOAT || kind == type_kind::DOUBLE || kind == type_kind::LDOUBLE || kind == type_kind::FLOAT128 || ( kind == type_kind::WCHAR && table.wide_size == 4 && !table.unsigned_letters ) || ( kind == type_kind::SIZED && types_at ( table, type ).count == 0 );
 
 }
 
@@ -517,7 +517,7 @@ bool code::types_is_floating ( const type_table& table, int32_t type ) {
 
 	type_kind kind = types_kind ( table, type );
 
-	return kind == type_kind::FLOAT || kind == type_kind::DOUBLE || kind == type_kind::LDOUBLE;
+	return kind == type_kind::FLOAT || kind == type_kind::DOUBLE || kind == type_kind::LDOUBLE || kind == type_kind::FLOAT128;
 
 }
 
@@ -608,9 +608,10 @@ int32_t code::types_builtin_size ( const type_table& table, int32_t type ) {
 		case type_kind::INT: case type_kind::UINT: case type_kind::CHAR32: case type_kind::FLOAT: return 4;
 		case type_kind::LONG: case type_kind::ULONG: return table.long_size;
 		case type_kind::WCHAR: return table.wide_size;
-		case type_kind::LLONG: case type_kind::ULLONG: case type_kind::DOUBLE: case type_kind::LDOUBLE: case type_kind::NULLPTR: case type_kind::REFERENCE: case type_kind::RVALUE: return 8;
+		case type_kind::LLONG: case type_kind::ULLONG: case type_kind::DOUBLE: case type_kind::NULLPTR: case type_kind::REFERENCE: case type_kind::RVALUE: return 8;
 		case type_kind::POINTER: return types_is_short_pointer ( table, type ) ? 4 : 8;
-		case type_kind::INT128: case type_kind::UINT128: return 16;
+		case type_kind::LDOUBLE: return table.long_real_size;
+		case type_kind::INT128: case type_kind::UINT128: case type_kind::FLOAT128: return 16;
 
 		case type_kind::SIZED: {
 

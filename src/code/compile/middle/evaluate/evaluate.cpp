@@ -1,6 +1,7 @@
 #include "code/compile/middle/evaluate/evaluate.h"
 #include "code/compile/middle/library/library.h"
 #include "code/compile/middle/optimize/optimize.h"
+#include "code/compile/middle/long_reals/long_reals.h"
 #include "code/compile/middle/wide/wide.h"
 
 bool code::evaluate_fail ( evaluate_state& s, const char* message ) {
@@ -147,6 +148,15 @@ bool code::evaluate_load ( evaluate_state& s, const evaluate_value& address, ir_
 	const evaluate_region& from = s.regions [ address.region ];
 	uint64_t raw = 0;
 
+	if ( size == 16 ) {
+
+		stock::bytes_copy ( &out.bits, from.bytes.data ( ) + address.bits, 8 );
+		stock::bytes_copy ( &out.high, from.bytes.data ( ) + address.bits + 8, 8 );
+
+		return true;
+
+	}
+
 	for ( int32_t i = 0; i < size; i++ )
 		raw |= static_cast < uint64_t > ( from.bytes [ static_cast < int32_t > ( address.bits + i ) ] ) << ( i * 8 );
 
@@ -182,7 +192,7 @@ bool code::evaluate_store ( evaluate_state& s, const evaluate_value& address, ir
 	uint64_t raw = static_cast < uint64_t > ( value.bits );
 
 	for ( int32_t i = 0; i < size; i++ )
-		into.bytes [ static_cast < int32_t > ( address.bits + i ) ] = static_cast < uint8_t > ( raw >> ( i * 8 ) );
+		into.bytes [ static_cast < int32_t > ( address.bits + i ) ] = static_cast < uint8_t > ( ( i < 8 ? raw : static_cast < uint64_t > ( value.high ) ) >> ( i % 8 * 8 ) );
 
 	for ( int32_t i = into.tag_offsets.count ( ) - 1; i >= 0; i-- ) {
 
@@ -289,6 +299,54 @@ bool code::evaluate_copy ( evaluate_state& s, const evaluate_value& to, const ev
 		target.tag_regions.push ( regions [ i ] );
 
 	}
+
+	return true;
+
+}
+
+bool code::evaluate_long ( evaluate_state& s, const ir_instruction& one, ir_type operand, const evaluate_value& a, const evaluate_value& b, evaluate_value& out ) {
+
+	ir_type type = one.type;
+	bool whole = one.op == ir_op::INT_TO_FLOAT_S || one.op == ir_op::INT_TO_FLOAT_U;
+	const long_real left = whole ? long_real ( ) : long_reals_read ( operand, a.bits, a.high );
+	long_real made;
+
+	out = evaluate_value ( );
+
+	if ( one.op >= ir_op::FADD && one.op <= ir_op::FDIV ) {
+
+		made = long_reals_made ( one.op, left, long_reals_read ( operand, b.bits, b.high ) );
+
+	} else if ( ir_is_compare ( one.op ) ) {
+
+		out.bits = long_reals_holds ( one.op, left, long_reals_read ( operand, b.bits, b.high ) ) ? 1 : 0;
+
+		return true;
+
+	} else if ( whole ) {
+
+		int64_t value = operand == ir_type::I64 ? a.bits : optimize_wrap ( operand, a.bits );
+		bool negative = one.op == ir_op::INT_TO_FLOAT_S && value < 0;
+		uint64_t mask = one.op == ir_op::INT_TO_FLOAT_U && operand == ir_type::I32 ? 0xFFFFFFFFull : ~0ull;
+
+		made = long_reals_whole ( negative ? 0ull - static_cast < uint64_t > ( value ) : static_cast < uint64_t > ( value ) & mask, negative );
+
+	} else if ( one.op == ir_op::FLOAT_TO_INT_S || one.op == ir_op::FLOAT_TO_INT_U ) {
+
+		if ( !long_reals_fits ( left, ir_size ( type ), one.op == ir_op::FLOAT_TO_INT_S ) )
+			return evaluate_fail ( s, "converts a floating value that does not fit its integer type" );
+
+		out.bits = optimize_wrap ( type, long_reals_trim ( left, ir_size ( type ), one.op == ir_op::FLOAT_TO_INT_S ) );
+
+		return true;
+
+	} else {
+
+		made = one.op == ir_op::FNEG ? long_reals_opposite ( left ) : one.op == ir_op::FSQRT ? long_reals_root ( left ) : left;
+
+	}
+
+	long_reals_write ( type, made, out.bits, out.high );
 
 	return true;
 
@@ -748,6 +806,8 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 
 			values [ v ].bits = ir_is_float ( one.type ) ? one.number : optimize_wrap ( one.type, one.number );
 
+			values [ v ].high = one.extra;
+
 		} else if ( one.op == ir_op::PARAMETER ) {
 
 			if ( one.number >= count ) {
@@ -896,7 +956,10 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 				case ir_op::FLOAT_NARROW:
 				case ir_op::BITS:
 
-					fine = evaluate_convert ( s, one, operand, values [ one.a ], values [ v ] );
+					if ( ir_is_long_real ( one.type ) || ir_is_long_real ( operand ) )
+						fine = evaluate_long ( s, one, operand, values [ one.a ], evaluate_value ( ), values [ v ] );
+					else
+						fine = evaluate_convert ( s, one, operand, values [ one.a ], values [ v ] );
 
 					break;
 
@@ -915,7 +978,11 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 					values [ v ] = made;
 					s.handed = -1;
 
-					if ( fine && ( one.flags & IR_PIECES ) ) {
+					if ( fine && ( one.flags & IR_LONG_PAIR ) ) {
+
+						fine = evaluate_arrive ( s, values [ one.c ], EVALUATE_LONG_PAIR );
+
+					} else if ( fine && ( one.flags & IR_PIECES ) ) {
 
 						fine = evaluate_arrive ( s, values [ one.c ], ir_returned_count ( one.flags ) * ir_returned_size ( one.flags ) );
 
@@ -940,7 +1007,11 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 
 					result = one.a >= 0 ? values [ one.a ] : evaluate_value ( );
 
-					if ( one.flags & IR_PIECES ) {
+					if ( one.flags & IR_LONG_PAIR ) {
+
+						evaluate_leave ( s, values [ one.a ], EVALUATE_LONG_PAIR );
+
+					} else if ( one.flags & IR_PIECES ) {
 
 						evaluate_leave ( s, values [ one.a ], ir_returned_count ( one.flags ) * ir_returned_size ( one.flags ) );
 
@@ -998,7 +1069,9 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 
 				default:
 
-					if ( ( one.op >= ir_op::ADD && one.op <= ir_op::SHR_S ) || ( one.op >= ir_op::FADD && one.op <= ir_op::FDIV ) || one.op == ir_op::MUL_HIGH_S || one.op == ir_op::MUL_HIGH_U || ir_is_compare ( one.op ) )
+					if ( ir_is_long_real ( operand ) )
+						fine = evaluate_long ( s, one, operand, values [ one.a ], values [ one.b ], values [ v ] );
+					else if ( ( one.op >= ir_op::ADD && one.op <= ir_op::SHR_S ) || ( one.op >= ir_op::FADD && one.op <= ir_op::FDIV ) || one.op == ir_op::MUL_HIGH_S || one.op == ir_op::MUL_HIGH_U || ir_is_compare ( one.op ) )
 						fine = evaluate_arithmetic ( s, one, operand, values [ one.a ], values [ one.b ], values [ v ] );
 					else
 						fine = evaluate_fail ( s, "uses an operation that cannot run at compile time" );

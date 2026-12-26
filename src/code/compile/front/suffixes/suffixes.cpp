@@ -120,6 +120,25 @@ code::operand code::suffixes_overloads ( translation& t, const stock::text& suff
 
 }
 
+code::type_kind code::suffixes_real ( const translation& t, const stock::text& suffix ) {
+
+	const suffix_kind known [ SUFFIXES_REAL_COUNT ] = {
+		{ "f32", type_kind::FLOAT }, { "f64", type_kind::DOUBLE }, { "f32x", type_kind::DOUBLE }, { "f64x", type_kind::LDOUBLE }, { "f128", type_kind::FLOAT128 },
+		{ "w", type_kind::LDOUBLE }, { "q", type_kind::FLOAT128 }
+	};
+	stock::writer small;
+
+	for ( int32_t i = 0; i < suffix.size ( ); i++ )
+		small.letter ( stock::lower ( suffix [ i ] ) );
+
+	for ( const suffix_kind& one : known )
+		if ( t.module.system == os::system_kind::LINUX && stock::equal ( small.get ( ), one.suffix ) )
+			return one.kind == type_kind::FLOAT128 && t.module.processor == os::processor_kind::ARM64 ? type_kind::LDOUBLE : one.kind;
+
+	return type_kind::NONE;
+
+}
+
 code::operand code::suffixes_number ( translation& t, const piece& literal, const number_form& form, int32_t place ) {
 
 	operand callee = suffixes_overloads ( t, stock::text ( literal.letters + form.suffix_at, literal.size - form.suffix_at ), place );

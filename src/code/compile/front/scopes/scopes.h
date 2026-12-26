@@ -3,7 +3,17 @@
 #include "code/compile/front/unit/unit.h"
 #include "code/compile/front/reader/reader.h"
 
+#define SCOPES_REALS 7
+
 namespace code {
+
+	struct scope_real {
+
+		const char* name = "";
+		type_kind kind = type_kind::NONE;
+		bool only_c = false;
+
+	};
 
 	void scopes_start ( translation& t );
 

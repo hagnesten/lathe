@@ -46,6 +46,8 @@ namespace code {
 		int32_t value = -1;
 		int64_t number = 0;
 		double real = 0.0;
+		int64_t long_low = 0;
+		int64_t long_high = 0;
 		int32_t global = -1;
 		int32_t symbol = -1;
 		int32_t seat = -1;

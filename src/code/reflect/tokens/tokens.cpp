@@ -953,7 +953,7 @@ bool code::number_suffix_valid ( const char* suffix, int32_t size, bool floating
 
 	if ( floating ) {
 
-		const char* known [ ] = { "f", "l", "f16", "f32", "f64", "f128", "bf16" };
+		const char* known [ ] = { "f", "l", "f16", "f32", "f64", "f128", "bf16", "f32x", "f64x", "q", "w" };
 
 		for ( const char* each : known ) {
 

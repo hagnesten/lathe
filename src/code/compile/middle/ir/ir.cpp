@@ -16,7 +16,13 @@ int32_t code::ir_returned_size ( uint16_t flags ) {
 
 bool code::ir_is_float ( ir_type type ) {
 
-	return type == ir_type::F32 || type == ir_type::F64;
+	return type == ir_type::F32 || type == ir_type::F64 || ir_is_long_real ( type );
+
+}
+
+bool code::ir_is_long_real ( ir_type type ) {
+
+	return type == ir_type::F80 || type == ir_type::F128;
 
 }
 
@@ -31,6 +37,8 @@ int32_t code::ir_size ( ir_type type ) {
 		case ir_type::I64: return 8;
 		case ir_type::I128: return 16;
 		case ir_type::V128: return 16;
+		case ir_type::F80: return 16;
+		case ir_type::F128: return 16;
 		case ir_type::F32: return 4;
 		case ir_type::F64: return 8;
 		default: return 0;
@@ -41,7 +49,7 @@ int32_t code::ir_size ( ir_type type ) {
 
 const char* code::ir_type_name ( ir_type type ) {
 
-	const char* names [ 10 ] = { "none", "b", "i8", "i16", "i32", "i64", "f32", "f64", "i128", "v128" };
+	const char* names [ 12 ] = { "none", "b", "i8", "i16", "i32", "i64", "f32", "f64", "i128", "v128", "f80", "f128" };
 
 	return names [ static_cast < int32_t > ( type ) ];
 
@@ -193,6 +201,7 @@ int32_t code::ir_add ( ir_function& into, ir_op op, ir_type type, int32_t a, int
 	made.c = c;
 	made.place = into.place;
 	into.wide = into.wide || type == ir_type::I128;
+	into.longs = into.longs || ir_is_long_real ( type );
 
 	if ( op == ir_op::CONSTANT || op == ir_op::SYMBOL || op == ir_op::PARAMETER || op == ir_op::SLOT || op == ir_op::INCOMING || op == ir_op::OUTGOING ) {
 
@@ -240,6 +249,16 @@ int32_t code::ir_double ( ir_function& into, double value ) {
 	stock::bytes_copy ( &bits, &value, 8 );
 
 	return ir_constant ( into, ir_type::F64, bits );
+
+}
+
+int32_t code::ir_long_real ( ir_function& into, ir_type type, int64_t low, int64_t high ) {
+
+	int32_t made = ir_constant ( into, type, low );
+
+	into.values [ made ].extra = high;
+
+	return made;
 
 }
 
@@ -531,6 +550,7 @@ void code::ir_return ( ir_function& into, int32_t value ) {
 	int32_t made = ir_add ( into, ir_op::RETURN, ir_type::NONE, value );
 
 	into.values [ made ].flags = value >= 0 ? into.returning : static_cast < uint16_t > ( into.returning & ~IR_WIDE );
+	into.longs = into.longs || ( into.values [ made ].flags & IR_LONG_PAIR ) != 0;
 
 }
 

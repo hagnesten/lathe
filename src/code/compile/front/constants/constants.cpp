@@ -1,4 +1,5 @@
 #include "code/compile/front/constants/constants.h"
+#include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/lower/lower.h"
@@ -85,7 +86,10 @@ bool code::constants_call ( translation& t, int32_t function_index, const stock:
 		evaluate_value made;
 		ir_type lowered = lower_type ( t, types_unqualified ( t.types, parameter ) );
 
-		made.bits = ir_is_float ( lowered ) ? optimize_bits ( lowered, converted.real ) : optimize_wrap ( lowered, converted.number );
+		if ( ir_is_long_real ( lowered ) )
+			longs_bits ( t, converted, made.bits, made.high );
+		else
+			made.bits = ir_is_float ( lowered ) ? optimize_bits ( lowered, converted.real ) : optimize_wrap ( lowered, converted.number );
 		values.push ( made );
 
 	}
@@ -123,7 +127,9 @@ bool code::constants_call ( translation& t, int32_t function_index, const stock:
 	if ( state.asked || quieted || made.region >= 0 || made.function >= 0 )
 		return false;
 
-	if ( ir_is_float ( lowered ) )
+	if ( ir_is_long_real ( lowered ) )
+		out = longs_from_bits ( t, result, made.bits, made.high );
+	else if ( ir_is_float ( lowered ) )
 		out = convert_real ( result, optimize_real ( lowered, made.bits ) );
 	else if ( types_kind ( t.types, result ) == type_kind::BOOL )
 		out = convert_bool ( made.bits != 0 );

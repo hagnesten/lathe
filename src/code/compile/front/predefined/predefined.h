@@ -28,6 +28,8 @@ namespace code {
 
 	const char* predefined_everywhere ( );
 
+	const char* predefined_long_reals ( os::system_kind system, os::processor_kind processor );
+
 	const char* predefined_for ( os::system_kind system, os::processor_kind processor );
 
 	const char* predefined_letters ( os::system_kind system, os::processor_kind processor );

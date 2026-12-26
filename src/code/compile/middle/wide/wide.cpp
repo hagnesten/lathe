@@ -542,6 +542,22 @@ void code::wide_to_float ( wide_state& s, int32_t value ) {
 	int32_t sign = is_signed ? wide_add ( s, ir_op::SHR_S, given.high, wide_number ( s, 63 ) ) : wide_number ( s, 0 );
 	wide_pair size = wide_negate_if ( s, given, sign );
 	int32_t none = wide_number ( s, 0 );
+
+	if ( ir_is_long_real ( one.type ) ) {
+
+		int32_t high = ir_add ( into, one.op, one.type, given.high );
+		int32_t scaled = ir_add ( into, ir_op::FMUL, one.type, high, wide_power ( into, one.type, 64 ) );
+		ir_instruction& joined = into.values [ value ];
+
+		joined.op = ir_op::FADD;
+		joined.a = scaled;
+		into.values [ value ].b = ir_add ( into, ir_op::INT_TO_FLOAT_U, one.type, given.low );
+		into.blocks [ into.current ].code.push ( value );
+
+		return;
+
+	}
+
 	int32_t shift = wide_add ( s, ir_op::AND, ir_add ( into, ir_op::COUNT_LEADING, ir_type::I64, wide_add ( s, ir_op::OR, size.high, wide_number ( s, 1 ) ) ), wide_number ( s, 63 ) );
 	wide_pair raised = wide_shift ( s, ir_op::SHL, size, shift );
 	int32_t top = wide_add ( s, ir_op::OR, raised.high, wide_test ( s, ir_op::NE, raised.low, none ) );
@@ -561,19 +577,32 @@ void code::wide_to_float ( wide_state& s, int32_t value ) {
 
 }
 
+int32_t code::wide_power ( ir_function& into, ir_type type, int32_t exponent ) {
+
+	if ( type == ir_type::F64 )
+		return ir_constant ( into, type, static_cast < int64_t > ( 1023 + exponent ) << 52 );
+
+	int64_t top = 16383 + exponent;
+
+	return type == ir_type::F80 ? ir_long_real ( into, type, LATHE_INT64_LEAST, top ) : ir_long_real ( into, type, 0, top << 48 );
+
+}
+
 code::wide_pair code::wide_from_float ( wide_state& s, const ir_instruction& one ) {
 
 	ir_function& into = *s.into;
-	int32_t given = into.values [ one.a ].type == ir_type::F64 ? one.a : ir_add ( into, ir_op::FLOAT_WIDEN, ir_type::F64, one.a );
-	int32_t negative = ir_add ( into, ir_op::FLT, ir_type::B, given, ir_double ( into, 0.0 ) );
-	int32_t size = ir_add ( into, ir_op::SELECT, ir_type::F64, negative, ir_add ( into, ir_op::FNEG, ir_type::F64, given ), given );
+	ir_type held = into.values [ one.a ].type;
+	ir_type type = held == ir_type::F32 ? ir_type::F64 : held;
+	int32_t given = type == held ? one.a : ir_add ( into, ir_op::FLOAT_WIDEN, type, one.a );
+	int32_t negative = ir_add ( into, ir_op::FLT, ir_type::B, given, ir_constant ( into, type, 0 ) );
+	int32_t size = ir_add ( into, ir_op::SELECT, type, negative, ir_add ( into, ir_op::FNEG, type, given ), given );
 	wide_pair made;
 
-	made.high = ir_add ( into, ir_op::FLOAT_TO_INT_U, ir_type::I64, ir_add ( into, ir_op::FMUL, ir_type::F64, size, ir_double ( into, 1.0 / 18446744073709551616.0 ) ) );
+	made.high = ir_add ( into, ir_op::FLOAT_TO_INT_U, ir_type::I64, ir_add ( into, ir_op::FMUL, type, size, wide_power ( into, type, -64 ) ) );
 
-	int32_t above = ir_add ( into, ir_op::FMUL, ir_type::F64, ir_add ( into, ir_op::INT_TO_FLOAT_U, ir_type::F64, made.high ), ir_double ( into, 18446744073709551616.0 ) );
+	int32_t above = ir_add ( into, ir_op::FMUL, type, ir_add ( into, ir_op::INT_TO_FLOAT_U, type, made.high ), wide_power ( into, type, 64 ) );
 
-	made.low = ir_add ( into, ir_op::FLOAT_TO_INT_U, ir_type::I64, ir_add ( into, ir_op::FSUB, ir_type::F64, size, above ) );
+	made.low = ir_add ( into, ir_op::FLOAT_TO_INT_U, ir_type::I64, ir_add ( into, ir_op::FSUB, type, size, above ) );
 
 	return wide_negate_if ( s, made, ir_add ( into, ir_op::NEG, ir_type::I64, ir_add ( into, ir_op::EXTEND_U, ir_type::I64, negative ) ) );
 

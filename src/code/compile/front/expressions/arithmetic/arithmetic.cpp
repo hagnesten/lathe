@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
+#include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/expressions/conditional/conditional.h"
@@ -329,6 +330,19 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 
 	if ( a.kind == operand_kind::CONSTANT && b.kind == operand_kind::CONSTANT && lower_type ( t, common ) != ir_type::I128 ) {
 
+		if ( longs_is ( t, common ) ) {
+
+			long_real first = longs_of ( t, a );
+			long_real second = longs_of ( t, b );
+			long_real made = long_reals_made ( op, first, second );
+
+			if ( first.kind != long_real_kind::NONE && second.kind != long_real_kind::NONE && made.kind == long_real_kind::NONE )
+				made.negative = t.module.processor != os::processor_kind::ARM64;
+
+			return longs_constant ( t, common, made );
+
+		}
+
 		if ( floating )
 			return convert_real ( common, expressions_fold_real ( op, a.real, b.real, types_kind ( t.types, common ) == type_kind::FLOAT ) );
 
@@ -473,7 +487,11 @@ code::operand code::expressions_compare ( translation& t, uint32_t mark, const o
 
 		bool truth = false;
 
-		if ( floating ) {
+		if ( longs_is ( t, common ) ) {
+
+			truth = long_reals_holds ( op, longs_of ( t, a ), longs_of ( t, b ) );
+
+		} else if ( floating ) {
 
 			double x = a.real;
 			double y = b.real;
