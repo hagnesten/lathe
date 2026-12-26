@@ -257,6 +257,14 @@ void workshop::shell_intake ( shell& made ) {
 
 	}
 
+	if ( !made.intake.busy && !made.intake.waiting.empty ( ) && !made.intake.waiting [ 0 ].files.empty ( ) && made.doc && made.doc->in ) {
+
+		made.shapes.types = made.doc->in->types;
+		made.intake.plain = rejoining_plain;
+		made.intake.plain_given = &made.shapes;
+
+	}
+
 	content::intake_next ( made.intake );
 
 	if ( !made.intake.busy || made.intake.order.files.empty ( ) )

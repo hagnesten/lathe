@@ -39,12 +39,16 @@ namespace content {
 
 	};
 
+	typedef bool ( *import_plain ) ( void* given, const stock::text& from, stock::text& out );
+
 	struct import_site {
 
 		stock::text root;
 		const asset_database* base = nullptr;
 		import_clash clash = import_clash::STOP;
 		bool code = false;
+		import_plain plain = nullptr;
+		void* plain_given = nullptr;
 
 	};
 
@@ -58,6 +62,8 @@ namespace content {
 		bool folder = false;
 		bool waiting = false;
 		bool packed = false;
+		bool joined = false;
+		int32_t kept = 0;
 		import_left left = import_left::NONE;
 		stock::list < stock::text > labels;
 		stock::text why;

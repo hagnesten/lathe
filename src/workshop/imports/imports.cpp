@@ -1,4 +1,5 @@
 #include "workshop/imports/imports.h"
+#include "workshop/rejoining/rejoining.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/labeling/labeling.h"
 #include "workshop/listing/listing.h"
@@ -123,6 +124,14 @@ bool workshop::imports_files ( action_context& at, const action_values& given, a
 	site.root = browsing_root ( *at.game );
 	site.base = at.intake ? &at.intake->base : nullptr;
 	site.code = stock::equal ( given.get ( "code" ), "true" );
+
+	rejoining_shapes shapes;
+
+	if ( at.doc && at.doc->in )
+		shapes.types = at.doc->in->types;
+
+	site.plain = at.doc && at.doc->in ? rejoining_plain : nullptr;
+	site.plain_given = &shapes;
 	content::importing_files ( files, folder, done, nullptr, &site );
 
 	if ( at.parcel ) {
@@ -167,6 +176,8 @@ bool workshop::imports_report ( const stock::list < content::import_result >& do
 	int32_t kept = 0;
 	int32_t ruled = 0;
 	int32_t packed = 0;
+	int32_t joined = 0;
+	int32_t held = 0;
 	stock::text project;
 	bool sheen = false;
 	bool noted = false;
@@ -187,6 +198,8 @@ bool workshop::imports_report ( const stock::list < content::import_result >& do
 		sheen = sheen || ( one.packed && models::mtlx_is ( one.from ) );
 		noted = noted || ( one.packed && one.fine && stock::path_name ( one.to ) == SHEENS_NOTES );
 
+		joined += one.fine && one.joined ? 1 : 0;
+		held += one.kept;
 		same += one.left == content::import_left::SAME ? 1 : 0;
 		kept += one.left == content::import_left::KEPT ? 1 : 0;
 		ruled += one.left == content::import_left::RULED ? 1 : 0;
@@ -246,6 +259,12 @@ bool workshop::imports_report ( const stock::list < content::import_result >& do
 
 	if ( kept > 0 )
 		said.add ( "; " ).number ( kept ).add ( " of the game's own kept" );
+
+	if ( joined > 0 )
+		said.add ( "; " ).number ( joined ).add ( joined == 1 ? " file joined with what was changed here" : " files joined with what was changed here" );
+
+	if ( held > 0 )
+		said.add ( "; " ).number ( held ).add ( held == 1 ? " value changed on both sides, kept as it is here" : " values changed on both sides, kept as they are here" );
 
 	if ( ruled > 0 )
 		said.add ( "; " ).number ( ruled ).add ( " left out by a rule" );

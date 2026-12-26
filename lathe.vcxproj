@@ -1464,6 +1464,10 @@
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
       <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\content\joining\joining.cpp">
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
+      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\content\kinds\kinds.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
       <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
@@ -7276,6 +7280,10 @@
       <lathe_part>src/workshop/presetting/presetting.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mcp/mcp.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\rejoining\rejoining.cpp">
+      <lathe_part>src/workshop/previewing/previewing.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/mcp/mcp.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\remarks\remarks.cpp">
       <lathe_part>src/workshop/presetting/presetting.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mcp/mcp.cpp</lathe_quick_part>
@@ -8549,6 +8557,7 @@
     <ClInclude Include="src\content\importing\importing.h" />
     <ClInclude Include="src\content\intake\intake.h" />
     <ClInclude Include="src\content\intros\intros.h" />
+    <ClInclude Include="src\content\joining\joining.h" />
     <ClInclude Include="src\content\kinds\kinds.h" />
     <ClInclude Include="src\content\links\links.h" />
     <ClInclude Include="src\content\naming\naming.h" />
@@ -10056,6 +10065,7 @@
     <ClInclude Include="src\workshop\reels\reels.h" />
     <ClInclude Include="src\workshop\referencing\referencing.h" />
     <ClInclude Include="src\workshop\rehearsing\rehearsing.h" />
+    <ClInclude Include="src\workshop\rejoining\rejoining.h" />
     <ClInclude Include="src\workshop\remarks\remarks.h" />
     <ClInclude Include="src\workshop\resting\resting.h" />
     <ClInclude Include="src\workshop\retaining\retaining.h" />

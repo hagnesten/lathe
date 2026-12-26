@@ -1,5 +1,6 @@
 #include "content/guests/bringing/bringing.h"
 #include "content/guests/acting/acting.h"
+#include "content/joining/joining.h"
 #include "jobs/loops/loops.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -47,7 +48,7 @@ void content::bringing_project ( const stock::text& folder, const stock::text& i
 	jobs::parallel_for ( on, steps.count ( ), 1, [ & ] ( const jobs::piece& part ) {
 
 		for ( int64_t i = part.begin; i < part.end; i++ )
-			bringing_settle ( company, steps [ static_cast < int32_t > ( i ) ] );
+			bringing_settle ( company, site, steps [ static_cast < int32_t > ( i ) ] );
 
 	} );
 
@@ -62,7 +63,7 @@ void content::bringing_project ( const stock::text& folder, const stock::text& i
 		made.why = one.why;
 
 		if ( one.why.empty ( ) )
-			parcels_judge ( site, made, one.state );
+			parcels_judge ( site, made, one.state, one.joined );
 
 		clash = clash || made.left == import_left::CLASH;
 
@@ -78,6 +79,8 @@ void content::bringing_project ( const stock::text& folder, const stock::text& i
 				one.left = import_left::WAITING;
 			else if ( one.left == import_left::NONE && one.why.empty ( ) )
 				bringing_put ( company, site, steps [ static_cast < int32_t > ( i ) ], one );
+			else if ( !clash && ( one.left == import_left::SAME || one.left == import_left::KEPT ) )
+				bringing_remember ( company, site, steps [ static_cast < int32_t > ( i ) ] );
 
 			if ( seen )
 				seen->done.add ( 1 );
@@ -268,7 +271,7 @@ void content::bringing_list ( const guest_company& company, const guest_tally& t
 
 }
 
-void content::bringing_settle ( const guest_company& company, guest_step& one ) {
+void content::bringing_settle ( const guest_company& company, const import_site& site, guest_step& one ) {
 
 	stock::list < uint8_t > held;
 	stock::list < uint8_t > wanted;
@@ -285,7 +288,7 @@ void content::bringing_settle ( const guest_company& company, guest_step& one ) 
 	const stock::list < uint8_t >& now = one.made.empty ( ) ? wanted : one.made;
 	bool same = os::file_load ( one.to, held ) == os::file_error::NONE && held.count ( ) == now.count ( ) && stock::bytes_equal ( held.data ( ), now.data ( ), now.count ( ) );
 
-	one.state = same ? parcel_state::SAME : parcel_state::DIFFERENT;
+	one.state = same ? parcel_state::SAME : held.empty ( ) ? parcel_state::DIFFERENT : joining_judge ( site, one.to, held, now, one.joined );
 
 	if ( one.mix.wanted ( ) )
 		one.made = stock::list < uint8_t > ( );
@@ -299,14 +302,29 @@ void content::bringing_put ( const guest_company& company, const import_site& si
 	if ( one.mix.wanted ( ) && !coating_mix ( one.mix, mixed, out.why ) )
 		return;
 
-	const stock::list < uint8_t >& now = one.mix.wanted ( ) ? mixed : one.made;
+	const stock::list < uint8_t >& now = one.joined.joined ? one.joined.bytes : one.mix.wanted ( ) ? mixed : one.made;
 
-	if ( one.state == parcel_state::DIFFERENT && !parcels_set_aside ( site.root, one.to ) )
+	if ( ( one.state == parcel_state::DIFFERENT || one.state == parcel_state::JOINED ) && !parcels_set_aside ( site.root, one.to ) )
 		out.why = stock::writer ( ).add ( "cannot keep a copy of " ).add ( one.to ).take ( );
 	else if ( !os::folder_ready ( stock::path_parent ( one.to ) ) || ( now.empty ( ) ? os::file_copy ( company.census.files [ one.file ].path, one.to, true ) : os::file_replace ( one.to, now.data ( ), now.count ( ), false ) ) != os::file_error::NONE )
 		out.why = stock::writer ( ).add ( "cannot write " ).add ( one.to ).take ( );
 	else
 		out.fine = true;
+
+	if ( out.fine )
+		bringing_remember ( company, site, one );
+
+}
+
+void content::bringing_remember ( const guest_company& company, const import_site& site, const guest_step& one ) {
+
+	stock::list < uint8_t > bytes;
+	stock::text why;
+
+	if ( one.mix.wanted ( ) ? coating_mix ( one.mix, bytes, why ) : one.made.empty ( ) && os::file_load ( company.census.files [ one.file ].path, bytes ) == os::file_error::NONE )
+		joining_keep ( site, one.to, bytes );
+	else if ( !one.made.empty ( ) )
+		joining_keep ( site, one.to, one.made );
 
 }
 

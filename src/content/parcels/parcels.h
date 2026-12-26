@@ -24,7 +24,18 @@ namespace content {
 		FRESH,
 		SAME,
 		DIFFERENT,
-		CODE
+		CODE,
+		NEWER,
+		OWN,
+		JOINED
+
+	};
+
+	struct joined_outcome {
+
+		stock::list < uint8_t > bytes;
+		int32_t kept = 0;
+		bool joined = false;
 
 	};
 
@@ -43,6 +54,7 @@ namespace content {
 		asset_kind kind = asset_kind::NONE;
 		parcel_state state = parcel_state::FRESH;
 		sidecar side;
+		joined_outcome joined;
 
 	};
 
@@ -72,7 +84,11 @@ namespace content {
 
 	void parcels_put ( const billet& from, const import_site& site, const parcel_step& one, import_result& out );
 
-	void parcels_judge ( const import_site& site, import_result& one, parcel_state state );
+	void parcels_sided ( const import_site& site, const stock::text& path, const sidecar& now, sidecar& side );
+
+	void parcels_judge ( const import_site& site, import_result& one, parcel_state state, const joined_outcome& joined );
+
+	void parcels_remember ( const billet& from, const import_site& site, const parcel_step& one );
 
 	bool parcels_set_aside ( const stock::text& root, const stock::text& path );
 

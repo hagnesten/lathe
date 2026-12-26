@@ -21,6 +21,7 @@ namespace content {
 		guest_mix mix;
 		asset_kind kind = asset_kind::NONE;
 		parcel_state state = parcel_state::FRESH;
+		joined_outcome joined;
 
 	};
 
@@ -32,9 +33,11 @@ namespace content {
 
 	void bringing_list ( const guest_company& company, const guest_tally& tally, int32_t scenes, stock::list < uint8_t >& out );
 
-	void bringing_settle ( const guest_company& company, guest_step& one );
+	void bringing_settle ( const guest_company& company, const import_site& site, guest_step& one );
 
 	void bringing_put ( const guest_company& company, const import_site& site, const guest_step& one, import_result& out );
+
+	void bringing_remember ( const guest_company& company, const import_site& site, const guest_step& one );
 
 	void bringing_keep ( const char* letters, int32_t size, stock::list < uint8_t >& out );
 

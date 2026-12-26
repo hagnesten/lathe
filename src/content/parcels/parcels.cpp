@@ -1,4 +1,5 @@
 #include "content/parcels/parcels.h"
+#include "content/joining/joining.h"
 #include "content/settings/defaults/defaults.h"
 #include "content/settings/ruling/ruling.h"
 #include "content/settings/known/known.h"
@@ -337,17 +338,24 @@ void content::parcels_settle ( const billet& from, const import_site& site, parc
 	if ( same )
 		one.state = parcel_state::SAME;
 	else if ( there )
-		one.state = parcel_state::DIFFERENT;
+		one.state = !os::file_is_folder ( one.to ) && ( size == entry.size || ( billet_load ( from, entry, bytes ) && os::file_load ( one.to, mine ) == os::file_error::NONE ) ) ? joining_judge ( site, one.to, mine, bytes, one.joined ) : parcel_state::DIFFERENT;
 
 	if ( one.kind == asset_kind::NONE || same )
 		return;
 
 	sidecar now;
 
-	if ( one.state == parcel_state::DIFFERENT && sidecars_load ( one.to, now, why ) )
+	if ( there && sidecars_load ( one.to, now, why ) ) {
+
 		one.side.id = now.id;
-	else if ( ids_empty ( one.side.id ) || known )
+		parcels_sided ( site, one.to, now, one.side );
+
+	}
+	else if ( ids_empty ( one.side.id ) || known ) {
+
 		ids_make ( one.side.id );
+
+	}
 
 	one.side.kind = one.kind;
 
@@ -394,7 +402,7 @@ void content::parcels_bring ( const stock::text& path, const import_site& site, 
 		made.id = one.side.id;
 		made.packed = true;
 
-		parcels_judge ( site, made, one.state );
+		parcels_judge ( site, made, one.state, one.joined );
 		clash = clash || made.left == import_left::CLASH;
 
 	}
@@ -409,6 +417,8 @@ void content::parcels_bring ( const stock::text& path, const import_site& site, 
 				one.left = import_left::WAITING;
 			else if ( one.left == import_left::NONE )
 				parcels_put ( from, site, steps [ static_cast < int32_t > ( i ) ], one );
+			else if ( !clash && ( one.left == import_left::SAME || one.left == import_left::KEPT ) )
+				parcels_remember ( from, site, steps [ static_cast < int32_t > ( i ) ] );
 
 			if ( seen )
 				seen->done.add ( 1 );
@@ -420,9 +430,33 @@ void content::parcels_bring ( const stock::text& path, const import_site& site, 
 
 }
 
-void content::parcels_judge ( const import_site& site, import_result& one, parcel_state state ) {
+void content::parcels_sided ( const import_site& site, const stock::text& path, const sidecar& now, sidecar& side ) {
 
-	if ( state == parcel_state::SAME )
+	stock::list < uint8_t > held;
+	stock::text place = joining_place ( site.root, path );
+	sidecar base;
+	stock::text joined;
+	stock::text why;
+
+	if ( place.empty ( ) || os::file_load ( sidecars_path ( place ), held ) != os::file_error::NONE || !sidecars_parse ( reinterpret_cast < const char* > ( held.data ( ) ), held.count ( ), base, why ) )
+		return;
+
+	base.id = now.id;
+	joining_texts ( sidecars_text ( base ), sidecars_text ( now ), sidecars_text ( side ), site.clash == import_clash::TAKE, joined );
+
+	if ( sidecars_parse ( joined.get ( ), joined.size ( ), base, why ) )
+		side = base;
+
+}
+
+void content::parcels_judge ( const import_site& site, import_result& one, parcel_state state, const joined_outcome& joined ) {
+
+	one.joined = state == parcel_state::JOINED;
+	one.kept = joined.joined ? joined.kept : 0;
+
+	if ( state == parcel_state::OWN )
+		one.left = import_left::KEPT;
+	else if ( state == parcel_state::SAME )
 		one.left = import_left::SAME;
 	else if ( state == parcel_state::CODE )
 		one.left = import_left::CODE;
@@ -440,12 +474,30 @@ void content::parcels_put ( const billet& from, const import_site& site, const p
 
 	if ( !billet_load ( from, entry, bytes ) )
 		out.why = stock::writer ( ).add ( entry.path ).add ( " is damaged in the parcel" ).take ( );
-	else if ( one.state == parcel_state::DIFFERENT && !parcels_set_aside ( site.root, one.to ) )
+	else if ( ( one.state == parcel_state::DIFFERENT || one.state == parcel_state::JOINED ) && !parcels_set_aside ( site.root, one.to ) )
 		out.why = stock::writer ( ).add ( "cannot keep a copy of " ).add ( one.to ).take ( );
-	else if ( !os::folder_ready ( stock::path_parent ( one.to ) ) || os::file_replace ( one.to, bytes.data ( ), bytes.count ( ), false ) != os::file_error::NONE )
+	else if ( !os::folder_ready ( stock::path_parent ( one.to ) ) || os::file_replace ( one.to, one.joined.joined ? one.joined.bytes.data ( ) : bytes.data ( ), one.joined.joined ? one.joined.bytes.count ( ) : bytes.count ( ), false ) != os::file_error::NONE )
 		out.why = stock::writer ( ).add ( "cannot write " ).add ( one.to ).take ( );
 	else
 		out.fine = one.kind == asset_kind::NONE || sidecars_save ( one.to, one.side, out.why, false );
+
+	if ( out.fine )
+		parcels_remember ( from, site, one );
+
+}
+
+void content::parcels_remember ( const billet& from, const import_site& site, const parcel_step& one ) {
+
+	const billet_entry& entry = from.list.entries [ one.entry ];
+	const billet_entry* side = one.kind == asset_kind::NONE ? nullptr : billet_find ( from, sidecars_path ( entry.path ) );
+	stock::text place = joining_place ( site.root, one.to );
+	stock::list < uint8_t > bytes;
+
+	if ( !place.empty ( ) && billet_load ( from, entry, bytes ) )
+		joining_keep ( site, one.to, bytes );
+
+	if ( !place.empty ( ) && side && side->size <= SIDECARS_BYTES_MOST && billet_load ( from, *side, bytes ) )
+		os::file_replace ( sidecars_path ( place ), bytes.data ( ), bytes.count ( ), false );
 
 }
 

@@ -427,6 +427,7 @@ SOURCES = \
 	src/content/importing/importing.cpp \
 	src/content/intake/intake.cpp \
 	src/content/intros/intros.cpp \
+	src/content/joining/joining.cpp \
 	src/content/kinds/kinds.cpp \
 	src/content/links/links.cpp \
 	src/content/naming/naming.cpp \
@@ -1908,6 +1909,7 @@ SOURCES = \
 	src/workshop/reels/reels.cpp \
 	src/workshop/referencing/referencing.cpp \
 	src/workshop/rehearsing/rehearsing.cpp \
+	src/workshop/rejoining/rejoining.cpp \
 	src/workshop/remarks/remarks.cpp \
 	src/workshop/resting/resting.cpp \
 	src/workshop/retaining/retaining.cpp \
@@ -2524,6 +2526,7 @@ HEADERS = \
 	src/content/importing/importing.h \
 	src/content/intake/intake.h \
 	src/content/intros/intros.h \
+	src/content/joining/joining.h \
 	src/content/kinds/kinds.h \
 	src/content/links/links.h \
 	src/content/naming/naming.h \
@@ -4045,6 +4048,7 @@ HEADERS = \
 	src/workshop/reels/reels.h \
 	src/workshop/referencing/referencing.h \
 	src/workshop/rehearsing/rehearsing.h \
+	src/workshop/rejoining/rejoining.h \
 	src/workshop/remarks/remarks.h \
 	src/workshop/resting/resting.h \
 	src/workshop/retaining/retaining.h \

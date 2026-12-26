@@ -1198,6 +1198,9 @@
     <Filter Include="src\content\intros">
       <UniqueIdentifier>{F3B31471-71EC-EB2A-E496-E0E3FCC43455}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\joining">
+      <UniqueIdentifier>{CFA030A9-EF75-527A-B485-BF86185A3DED}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\kinds">
       <UniqueIdentifier>{D69A07A8-C424-5813-5FD6-58CCA8277DF5}</UniqueIdentifier>
     </Filter>
@@ -6184,6 +6187,9 @@
     <Filter Include="src\workshop\rehearsing">
       <UniqueIdentifier>{8BC3B975-C5BF-5697-9235-441A69FDF14E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\rejoining">
+      <UniqueIdentifier>{D28F632E-C55E-5950-BBD1-7BD56233C1A4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\remarks">
       <UniqueIdentifier>{A700C96A-6D90-D3BB-1EF3-BB58B47F1E41}</UniqueIdentifier>
     </Filter>
@@ -7979,6 +7985,9 @@
     </ClCompile>
     <ClCompile Include="src\content\intros\intros.cpp">
       <Filter>src\content\intros</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\joining\joining.cpp">
+      <Filter>src\content\joining</Filter>
     </ClCompile>
     <ClCompile Include="src\content\kinds\kinds.cpp">
       <Filter>src\content\kinds</Filter>
@@ -12339,6 +12348,9 @@
     <ClCompile Include="src\workshop\rehearsing\rehearsing.cpp">
       <Filter>src\workshop\rehearsing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\rejoining\rejoining.cpp">
+      <Filter>src\workshop\rejoining</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\remarks\remarks.cpp">
       <Filter>src\workshop\remarks</Filter>
     </ClCompile>
@@ -14182,6 +14194,9 @@
     </ClInclude>
     <ClInclude Include="src\content\intros\intros.h">
       <Filter>src\content\intros</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\joining\joining.h">
+      <Filter>src\content\joining</Filter>
     </ClInclude>
     <ClInclude Include="src\content\kinds\kinds.h">
       <Filter>src\content\kinds</Filter>
@@ -18703,6 +18718,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\rehearsing\rehearsing.h">
       <Filter>src\workshop\rehearsing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\rejoining\rejoining.h">
+      <Filter>src\workshop\rejoining</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\remarks\remarks.h">
       <Filter>src\workshop\remarks</Filter>

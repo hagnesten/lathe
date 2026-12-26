@@ -588,7 +588,7 @@ The nodes give the numbers MaterialX's own library gives, except where that libr
 
 `notes.txt` in the new folder lists what could not be kept, material by material: nodes a graph has no match for, pictures that are missing, a second set of picture places, and points in the space of the object, which are read in the scene's. Layered surfaces keep the lowest one, of pictures cut into tiles (`<UDIM>`) only the first is used, and a surface put together from single light-scattering parts is left out. Shapes, looks and assignments are not read. A document can only bring pictures along, never other files.
 
-Importing it again works as it does for a Unity project: what is still the same is left alone, and what differs needs `clash=keep` or `clash=take`.
+Importing it again joins what changed in the document with what you changed, as it does for a Unity project ([below](#importing-a-project-again)).
 
 ## Unity projects
 
@@ -641,4 +641,16 @@ The project has to keep its files as text. If Unity saved them in its binary for
 
 The Unity import is tested only with projects our own tests write; none that Unity saved was available to check against.
 
-Bringing the project in again changes nothing that is still the same: entities get the same ids each time. Where a file was changed since on either side, the import stops and names it; `clash=keep` keeps yours and `clash=take` takes the new one and puts yours in `.lathe/replaced`.
+### Importing a project again
+
+When the Unity project has changed, import it again the same way. Lathe remembers in `.lathe/brought` what it brought last time, and joins the two:
+
+| Since the last import | What happens |
+| --- | --- |
+| Changed in Unity alone | The new file comes in |
+| Changed in Lathe alone | Yours stays |
+| A scene, prefab or material changed on both sides | They are joined value by value: an object moved in Unity moves, and the color, name or component you gave it stays. What was added on either side is there, and what one side took away is gone unless the other changed it. The file as it was goes into `.lathe/replaced` |
+| One value changed on both sides | Yours stays, and the message counts it |
+| Another file changed on both sides, such as a picture | The import stops before it writes anything and names the file. `clash=keep` keeps yours, and `clash=take` takes the new one and puts yours in `.lathe/replaced`. With `take`, the new value also wins where a value was changed on both sides |
+
+An entity you deleted stays deleted; a file you deleted comes back. Each choice is remembered, so the same difference is not asked about twice. `.lathe` stays on your PC: on another one, or for a project imported before Lathe remembered, the first import again asks about every file that differs. A `.parcel` and a MaterialX file work the same way, and a parcel's import settings are joined with yours one by one.

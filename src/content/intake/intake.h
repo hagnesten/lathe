@@ -33,6 +33,8 @@ namespace content {
 		asset_scan scan;
 		stock::list < import_result > brought;
 		stock::text why;
+		import_plain plain = nullptr;
+		void* plain_given = nullptr;
 		bool busy = false;
 		bool fine = false;
 

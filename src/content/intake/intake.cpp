@@ -75,7 +75,7 @@ void content::intake_work ( void* given ) {
 
 	intake& run = *static_cast < intake* > ( given );
 
-	import_site site = { run.order.root, &run.base, run.order.clash, run.order.code };
+	import_site site = { run.order.root, &run.base, run.order.clash, run.order.code, run.plain, run.plain_given };
 
 	if ( !run.order.files.empty ( ) )
 		importing_files ( run.order.files, run.order.folder, run.brought, &run.progress, &site );

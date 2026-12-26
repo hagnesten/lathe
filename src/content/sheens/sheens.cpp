@@ -1,4 +1,5 @@
 #include "content/sheens/sheens.h"
+#include "content/joining/joining.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/essentials/basics/basics.h"
@@ -247,7 +248,7 @@ bool content::sheens_plan ( const stock::text& path, const stock::text& into, co
 
 }
 
-void content::sheens_settle ( sheen_step& one ) {
+void content::sheens_settle ( const import_site& site, sheen_step& one ) {
 
 	stock::list < uint8_t > held;
 	stock::list < uint8_t > wanted;
@@ -261,18 +262,34 @@ void content::sheens_settle ( sheen_step& one ) {
 	const stock::list < uint8_t >& now = one.from.empty ( ) ? one.made : wanted;
 	bool same = os::file_load ( one.to, held ) == os::file_error::NONE && held.count ( ) == now.count ( ) && stock::bytes_equal ( held.data ( ), now.data ( ), now.count ( ) );
 
-	one.state = same ? parcel_state::SAME : parcel_state::DIFFERENT;
+	one.state = same ? parcel_state::SAME : held.empty ( ) ? parcel_state::DIFFERENT : joining_judge ( site, one.to, held, now, one.joined );
 
 }
 
 void content::sheens_put ( const import_site& site, const sheen_step& one, import_result& out ) {
 
-	if ( one.state == parcel_state::DIFFERENT && !parcels_set_aside ( site.root, one.to ) )
+	const stock::list < uint8_t >& now = one.joined.joined ? one.joined.bytes : one.made;
+
+	if ( ( one.state == parcel_state::DIFFERENT || one.state == parcel_state::JOINED ) && !parcels_set_aside ( site.root, one.to ) )
 		out.why = stock::writer ( ).add ( "cannot keep a copy of " ).add ( one.to ).take ( );
-	else if ( !os::folder_ready ( stock::path_parent ( one.to ) ) || ( one.from.empty ( ) ? os::file_replace ( one.to, one.made.data ( ), one.made.count ( ), false ) : os::file_copy ( one.from, one.to, true ) ) != os::file_error::NONE )
+	else if ( !os::folder_ready ( stock::path_parent ( one.to ) ) || ( one.from.empty ( ) || one.joined.joined ? os::file_replace ( one.to, now.data ( ), now.count ( ), false ) : os::file_copy ( one.from, one.to, true ) ) != os::file_error::NONE )
 		out.why = stock::writer ( ).add ( "cannot write " ).add ( one.to ).take ( );
 	else
 		out.fine = true;
+
+	if ( out.fine )
+		sheens_remember ( site, one );
+
+}
+
+void content::sheens_remember ( const import_site& site, const sheen_step& one ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( one.from.empty ( ) )
+		joining_keep ( site, one.to, one.made );
+	else if ( os::file_load ( one.from, bytes ) == os::file_error::NONE )
+		joining_keep ( site, one.to, bytes );
 
 }
 
@@ -302,12 +319,12 @@ void content::sheens_bring ( const stock::text& path, const stock::text& into, c
 
 		import_result& made = out.emplace ( );
 
-		sheens_settle ( one );
+		sheens_settle ( site, one );
 		made.from = path;
 		made.packed = true;
 		made.to = one.to;
 		made.kind = one.kind;
-		parcels_judge ( site, made, one.state );
+		parcels_judge ( site, made, one.state, one.joined );
 		clash = clash || made.left == import_left::CLASH;
 
 	}
@@ -320,6 +337,8 @@ void content::sheens_bring ( const stock::text& path, const stock::text& into, c
 			one.left = import_left::WAITING;
 		else if ( one.left == import_left::NONE )
 			sheens_put ( site, steps [ i ], one );
+		else if ( !clash && ( one.left == import_left::SAME || one.left == import_left::KEPT ) )
+			sheens_remember ( site, steps [ i ] );
 
 		if ( seen )
 			seen->done.add ( 1 );

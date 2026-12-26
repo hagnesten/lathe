@@ -55,6 +55,7 @@
 #include "workshop/roving/roving.h"
 #include "workshop/orbits/orbits.h"
 #include "workshop/rehearsing/rehearsing.h"
+#include "workshop/rejoining/rejoining.h"
 #include "workshop/grips/grips.h"
 #include "workshop/bindings/bindings.h"
 #include "workshop/sensing/sensing.h"
@@ -645,6 +646,7 @@ namespace workshop {
 		stock::text ship_part;
 		content_view content;
 		parcel_clash parcel;
+		rejoining_shapes shapes;
 		stock::table < stock::text, content::vault_state > vault_states;
 		stock::text vault_told;
 		tuning_state tuning;
