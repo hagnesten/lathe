@@ -1111,6 +1111,7 @@ SOURCES = \
 	src/navigation/finding/flows/flows.cpp \
 	src/navigation/finding/grids/grids.cpp \
 	src/navigation/finding/paths/paths.cpp \
+	src/navigation/finding/reaches/reaches.cpp \
 	src/navigation/meshes/mesh/mesh.cpp \
 	src/navigation/meshes/queries/queries.cpp \
 	src/net/peers/following/following.cpp \
@@ -3326,6 +3327,7 @@ HEADERS = \
 	src/navigation/finding/flows/flows.h \
 	src/navigation/finding/grids/grids.h \
 	src/navigation/finding/paths/paths.h \
+	src/navigation/finding/reaches/reaches.h \
 	src/navigation/meshes/mesh/mesh.h \
 	src/navigation/meshes/queries/queries.h \
 	src/net/peers/following/following.h \

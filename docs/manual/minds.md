@@ -97,7 +97,7 @@ A `gives` with `value` (1) sets the fact, one with `add` adds to it. When a step
 
 ## Finding a place
 
-`find` looks at 36 places on three rings around the character, from `least` (2) to `most` (10) meters away. With `around` it looks around `about` or `goal` instead of `self`. It leaves out places where the entity's agent cannot stand, and gives each of the others points:
+`find` looks at 36 places on three rings around the character, from `least` (2) to `most` (10) meters away. With `around` it looks around `about` or `goal` instead of `self`. It leaves out places where the entity's agent cannot stand or has no way to, such as a roof without stairs, and gives each of the others points:
 
 | Member | Default | Points for |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ A number below 0 turns it around: `"near_about": -1, "hidden": 1` flees out of s
 
 ## Places to take
 
-A `lathe::nav_spot` on an entity is a place for one character at a time: cover, a chair, a post. `{ "kind": "take", "spot": "cover", "most": 15 }` takes the nearest free one of that `kind` within `most` (10) meters and makes it the `goal`. Without `spot` any kind will do. It fails when none is free. A character holds one place: taking another gives the first back, and so do `leave` and its own end. A place then stays closed for its `rest` seconds. The fact `spot` is 1 while the character holds one. Game code can call `take` and `leave` of the component too.
+A `lathe::nav_spot` on an entity is a place for one character at a time: cover, a chair, a post. `{ "kind": "take", "spot": "cover", "most": 15 }` takes the nearest free one of that `kind` within `most` (10) meters and makes it the `goal`. Without `spot` any kind will do. It passes over places the character has no way to, and fails when none is left. A character holds one place: taking another gives the first back, and so do `leave` and its own end. A place then stays closed for its `rest` seconds. The fact `spot` is 1 while the character holds one. Game code can call `take` and `leave` of the component too.
 
 ## Senses
 

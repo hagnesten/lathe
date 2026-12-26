@@ -3511,6 +3511,9 @@
     <Filter Include="src\navigation\finding\paths">
       <UniqueIdentifier>{1483CE11-66F6-8B49-27B0-BDE482F93480}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\navigation\finding\reaches">
+      <UniqueIdentifier>{C436FB4D-6DC5-F263-6AC2-1F16B2F9982E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\navigation\meshes">
       <UniqueIdentifier>{43CC84AB-630D-CE39-4FB2-D139E1E6B51D}</UniqueIdentifier>
     </Filter>
@@ -10317,6 +10320,9 @@
     <ClCompile Include="src\navigation\finding\paths\paths.cpp">
       <Filter>src\navigation\finding\paths</Filter>
     </ClCompile>
+    <ClCompile Include="src\navigation\finding\reaches\reaches.cpp">
+      <Filter>src\navigation\finding\reaches</Filter>
+    </ClCompile>
     <ClCompile Include="src\navigation\meshes\mesh\mesh.cpp">
       <Filter>src\navigation\meshes\mesh</Filter>
     </ClCompile>
@@ -16873,6 +16879,9 @@
     </ClInclude>
     <ClInclude Include="src\navigation\finding\paths\paths.h">
       <Filter>src\navigation\finding\paths</Filter>
+    </ClInclude>
+    <ClInclude Include="src\navigation\finding\reaches\reaches.h">
+      <Filter>src\navigation\finding\reaches</Filter>
     </ClInclude>
     <ClInclude Include="src\navigation\meshes\mesh\mesh.h">
       <Filter>src\navigation\meshes\mesh</Filter>
