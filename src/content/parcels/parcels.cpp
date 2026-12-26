@@ -170,6 +170,7 @@ bool content::parcels_write ( const stock::text& root, const stock::list < parce
 
 		made.path = items [ i ].path;
 		made.file = items [ i ].file;
+		made.whole = true;
 
 		if ( items [ i ].kind == asset_kind::NONE )
 			continue;

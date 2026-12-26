@@ -18,6 +18,7 @@ namespace content {
 		asset_id id;
 		int64_t size = 0;
 		bool lent = false;
+		bool whole = false;
 
 	};
 

@@ -195,7 +195,7 @@ void content::joining_line ( const stock::text& line, bool scene, joint_text& ou
 
 	} else {
 
-		key = line.part ( 0, line.starts ( "set " ) ? stock::min ( second, line.size ( ) ) : first );
+		key = line.part ( 0, line.starts ( "set " ) || line.starts ( "setting " ) || line.starts ( "note " ) ? stock::min ( second, line.size ( ) ) : first );
 
 	}
 

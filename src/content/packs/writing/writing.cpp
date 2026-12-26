@@ -226,7 +226,7 @@ void content::billet_prepare ( const billet_source& from, const billet* below, c
 
 	stock::list < uint8_t > bytes;
 
-	out.error = serving_load ( from.file, bytes, &out.why );
+	out.error = from.whole ? os::file_load ( from.file, bytes ) : serving_load ( from.file, bytes, &out.why );
 	out.hash = stock::hash_bytes ( bytes.data ( ), bytes.count ( ) );
 	out.size = bytes.count ( );
 
