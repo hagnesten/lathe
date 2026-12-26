@@ -996,7 +996,7 @@ bool world::scene_read_component ( scene_reader& reader, entity holder, const st
 
 void world::scene_unlist ( scene_reader& reader, entity holder ) {
 
-	if ( reader.unlisted.has ( holder ) )
+	if ( reader.unlisted.has ( entity_bits ( holder ) ) )
 		return;
 
 	entity before = hierarchy_parent ( *reader.into, holder );
@@ -1004,7 +1004,7 @@ void world::scene_unlist ( scene_reader& reader, entity holder ) {
 	if ( before.valid ( ) )
 		hierarchy_unlist ( *reader.into, before, holder );
 
-	reader.unlisted.push ( holder );
+	reader.unlisted.add ( entity_bits ( holder ) );
 
 }
 
@@ -1070,7 +1070,7 @@ world::entity world::scene_entity ( scene_reader& reader, uint64_t id ) {
 
 	if ( known ) {
 
-		if ( reader.existing && ( reader.touched.empty ( ) || reader.touched.back ( ) != *known ) && !reader.touched.has ( *known ) )
+		if ( reader.existing && reader.touching.add ( entity_bits ( *known ) ) )
 			reader.touched.push ( *known );
 
 		return *known;
@@ -1084,7 +1084,7 @@ world::entity world::scene_entity ( scene_reader& reader, uint64_t id ) {
 
 	reader.ids.set ( id, made );
 
-	if ( reader.existing )
+	if ( reader.existing && reader.touching.add ( entity_bits ( made ) ) )
 		reader.touched.push ( made );
 
 	if ( reader.scene != SCENE_NONE )

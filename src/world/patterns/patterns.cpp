@@ -719,6 +719,7 @@ void world::patterns_sync ( world& in, scene_set&, const pattern_library& librar
 	const pattern_entry* entry = patterns_entry_key ( library, pattern );
 	stock::list < pattern_copy > copies;
 	pattern_sources sources;
+	pattern_ids ids;
 
 	if ( !entry || !library.store )
 		return;
@@ -732,23 +733,29 @@ void world::patterns_sync ( world& in, scene_set&, const pattern_library& librar
 
 	for ( pattern_copy& copy : copies )
 		if ( copy.root.valid ( ) )
-			patterns_sync_copy ( in, *library.store, pattern, sources, copy );
+			patterns_sync_copy ( in, *library.store, pattern, sources, copy, ids );
 
 }
 
-void world::patterns_fill ( world& in, uint32_t among, const world& from, const stock::list < entity >& missing, const pattern_copy& copy, stock::list < entity >& out ) {
-
-	stock::group < uint64_t > ids;
+void world::patterns_fill ( world& in, uint32_t among, const world& from, const stock::list < entity >& missing, const pattern_copy& copy, pattern_ids& ids, stock::list < entity >& out ) {
 
 	if ( missing.empty ( ) )
 		return;
 
-	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+	if ( !ids.ready || ids.among != among ) {
 
-		entity one = entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+		ids.known.clear ( );
+		ids.among = among;
+		ids.ready = true;
 
-		if ( one.valid ( ) && scene_within ( in, one, among ) )
-			ids.add ( scene_key ( in, one ) );
+		for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+			entity one = entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+
+			if ( one.valid ( ) && scene_within ( in, one, among ) )
+				ids.known.add ( scene_key ( in, one ) );
+
+		}
 
 	}
 
@@ -756,7 +763,7 @@ void world::patterns_fill ( world& in, uint32_t among, const world& from, const 
 
 		uint64_t id = stock::hash_fold ( copy.instance ^ HASH_FIRST, scene_key ( from, source ) ^ HASH_SECOND );
 
-		while ( id == 0 || !ids.add ( id ) )
+		while ( id == 0 || !ids.known.add ( id ) )
 			id = stock::hash_of ( id + 1 );
 
 		entity made = world_create ( in );
@@ -768,12 +775,66 @@ void world::patterns_fill ( world& in, uint32_t among, const world& from, const 
 
 }
 
-void world::patterns_sync_copy ( world& in, const world& from, uint64_t pattern, const pattern_sources& sources, pattern_copy& copy ) {
+stock::text world::patterns_gone ( uint64_t source ) {
+
+	return stock::writer ( ).add ( PATTERNS_GONE ).natural ( source ).take ( );
+
+}
+
+bool world::patterns_dropped ( const world& from, entity source, const pattern_tag& crown ) {
+
+	if ( crown.overrides.find ( PATTERNS_GONE ) < 0 )
+		return false;
+
+	for ( entity at = source; at.valid ( ); at = hierarchy_parent ( from, at ) )
+		if ( patterns_overridden ( crown, patterns_gone ( scene_key ( from, at ) ).get ( ) ) )
+			return true;
+
+	return false;
+
+}
+
+void world::patterns_tidy ( world& in, const pattern_sources& sources, const pattern_copy& copy, pattern_tag& crown ) {
+
+	stock::list < stock::text > stale;
+	int32_t start = 0;
+
+	if ( crown.overrides.find ( PATTERNS_GONE ) < 0 )
+		return;
+
+	for ( int32_t at = 0; at <= crown.overrides.size ( ); at++ ) {
+
+		if ( at < crown.overrides.size ( ) && crown.overrides [ at ] != ' ' )
+			continue;
+
+		stock::text one = crown.overrides.part ( start, at - start );
+		uint64_t source = 0;
+
+		for ( int32_t i = static_cast < int32_t > ( sizeof ( PATTERNS_GONE ) ) - 1; one.starts ( PATTERNS_GONE ) && i < one.size ( ); i++ )
+			source = source * 10 + static_cast < uint64_t > ( one [ i ] - '0' );
+
+		if ( one.starts ( PATTERNS_GONE ) && ( !sources.places.has ( source ) || copy.places.has ( source ) ) )
+			stale.push ( one );
+
+		start = at + 1;
+
+	}
+
+	for ( const stock::text& one : stale )
+		patterns_unmark ( crown, one.get ( ) );
+
+	if ( !stale.empty ( ) )
+		patterns_tag_set ( in, copy.root, crown );
+
+}
+
+void world::patterns_sync_copy ( world& in, const world& from, uint64_t pattern, const pattern_sources& sources, pattern_copy& copy, pattern_ids& ids ) {
 
 	stock::list < entity > missing;
 	stock::list < entity > made;
 	stock::list < entity > moved;
 	stock::table < uint64_t, entity > links;
+	pattern_tag crown;
 
 	for ( int32_t i = copy.members.count ( ) - 1; i >= 0; i-- ) {
 
@@ -791,11 +852,14 @@ void world::patterns_sync_copy ( world& in, const world& from, uint64_t pattern,
 
 	}
 
+	patterns_tag ( in, copy.root, crown );
+	patterns_tidy ( in, sources, copy, crown );
+
 	for ( entity source : sources.order )
-		if ( !copy.places.has ( scene_key ( from, source ) ) )
+		if ( !copy.places.has ( scene_key ( from, source ) ) && !patterns_dropped ( from, source, crown ) )
 			missing.push ( source );
 
-	patterns_fill ( in, &in == &from ? copy.scene : SCENE_EVERY, from, missing, copy, made );
+	patterns_fill ( in, &in == &from ? copy.scene : SCENE_EVERY, from, missing, copy, ids, made );
 
 	for ( int32_t i = 0; i < made.count ( ); i++ ) {
 
@@ -815,7 +879,12 @@ void world::patterns_sync_copy ( world& in, const world& from, uint64_t pattern,
 
 	for ( entity source : sources.order ) {
 
-		entity member = *copy.places.find ( scene_key ( from, source ) );
+		const entity* here = copy.places.find ( scene_key ( from, source ) );
+
+		if ( !here )
+			continue;
+
+		entity member = *here;
 		entity above = hierarchy_parent ( in, member );
 		int32_t order = hierarchy_order ( in, member );
 		bool rested = world_has ( in, member, in.types.switched_off );

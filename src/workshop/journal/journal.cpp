@@ -998,6 +998,65 @@ void workshop::journal_merge ( journal_step& step ) {
 
 }
 
+void workshop::journal_mark_gone ( document& doc, int32_t which ) {
+
+	world::world& in = *doc.in;
+	uint64_t id = doc.pending.ops [ which ].id;
+	stock::list < merging_line > lines;
+	world::pattern_tag tag;
+	uint64_t source = 0;
+	uint64_t instance = 0;
+
+	if ( journal_entity ( doc, id ).valid ( ) )
+		return;
+
+	for ( int32_t i = which; i >= 0 && instance == 0; i-- ) {
+
+		if ( doc.pending.ops [ i ].id != id || doc.pending.ops [ i ].write )
+			continue;
+
+		merging_split ( doc.pending.ops [ i ].before, lines );
+
+		for ( const merging_line& line : lines ) {
+
+			stock::lines_document read;
+			stock::text letters ( line.letters, line.size );
+
+			if ( letters.find ( "pattern_member.source " ) < 0 && letters.find ( "pattern_member.instance " ) < 0 )
+				continue;
+
+			if ( !stock::lines_read ( letters.get ( ), letters.size ( ), read ) || read.tokens.count ( ) != 3 )
+				continue;
+
+			( letters.find ( "pattern_member.source " ) >= 0 ? source : instance ) = static_cast < uint64_t > ( read.tokens [ 2 ].integer );
+
+		}
+
+	}
+
+	world::entity top = journal_entity ( doc, instance );
+
+	if ( source == 0 || instance == 0 || instance == id || !top.valid ( ) || !world::patterns_tag ( in, top, tag ) || tag.instance != instance )
+		return;
+
+	stock::text gone = world::patterns_gone ( source );
+
+	if ( world::patterns_overridden ( tag, gone.get ( ) ) )
+		return;
+
+	journal_op marked;
+
+	marked.id = instance;
+	marked.scene = journal_home ( doc, instance );
+	marked.type = in.types.types [ in.types.pattern_member ].name;
+	marked.before = journal_capture ( in, top, in.types.pattern_member );
+	world::patterns_mark ( tag, gone.get ( ) );
+	world::patterns_tag_set ( in, top, tag );
+	marked.after = journal_capture ( in, top, in.types.pattern_member );
+	doc.pending.ops.push ( stock::move ( marked ) );
+
+}
+
 void workshop::journal_mark_changes ( document& doc ) {
 
 	world::world& in = *doc.in;
@@ -1010,6 +1069,9 @@ void workshop::journal_mark_changes ( document& doc ) {
 		stock::list < merging_line > were;
 		stock::list < merging_line > are;
 		world::pattern_tag tag;
+
+		if ( !op.write && op.type.empty ( ) && op.after.empty ( ) )
+			journal_mark_gone ( doc, i );
 
 		if ( !one.valid ( ) || !world::patterns_tag ( in, one, tag ) || op.type == in.types.types [ in.types.pattern_member ].name || world::patterns_overridden ( tag, op.type.get ( ) ) )
 			continue;

@@ -61,6 +61,12 @@ namespace workshop {
 
 	bool patterning_read ( pattern_shelf& out, const stock::text& path, const stock::text& letters, stock::text& why );
 
+	uint32_t patterning_opened ( action_context& at, const stock::text& path );
+
+	stock::text patterning_live ( action_context& at, uint32_t scene );
+
+	void patterning_follow ( document& doc );
+
 	bool patterning_scenes ( action_context& at, pattern_shelf& out, const stock::text& scene, stock::text& why );
 
 	bool patterning_fits ( action_context& at, const pattern_shelf& shelf, const stock::text& path, uint32_t into, stock::text& why );

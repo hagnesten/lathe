@@ -53,7 +53,8 @@ namespace world {
 		stock::table < uint64_t, entity > ids;
 		stock::table < uint64_t, entity > loaded;
 		stock::list < entity > touched;
-		stock::list < entity > unlisted;
+		stock::group < uint64_t > touching;
+		stock::group < uint64_t > unlisted;
 		stock::list < scene_link > links;
 		stock::list < scene_map > maps;
 		stock::table < uint64_t, int32_t > mapped;

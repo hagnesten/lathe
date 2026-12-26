@@ -7,6 +7,7 @@
 #include "world/world/world.h"
 #include "world/scenes/scenes.h"
 
+#define PATTERNS_GONE "gone."
 #define PATTERNS_NONE -1
 #define PATTERNS_EXTENSION ".pattern"
 
@@ -60,6 +61,14 @@ namespace world {
 		stock::table < uint64_t, entity > places;
 		stock::list < int32_t > types;
 		bool nested = false;
+
+	};
+
+	struct pattern_ids {
+
+		stock::group < uint64_t > known;
+		uint32_t among = 0;
+		bool ready = false;
 
 	};
 
@@ -134,9 +143,15 @@ namespace world {
 
 	void patterns_sync ( world& in, scene_set& set, const pattern_library& library, uint64_t pattern );
 
-	void patterns_fill ( world& in, uint32_t among, const world& from, const stock::list < entity >& missing, const pattern_copy& copy, stock::list < entity >& out );
+	void patterns_fill ( world& in, uint32_t among, const world& from, const stock::list < entity >& missing, const pattern_copy& copy, pattern_ids& ids, stock::list < entity >& out );
 
-	void patterns_sync_copy ( world& in, const world& from, uint64_t pattern, const pattern_sources& sources, pattern_copy& copy );
+	void patterns_sync_copy ( world& in, const world& from, uint64_t pattern, const pattern_sources& sources, pattern_copy& copy, pattern_ids& ids );
+
+	stock::text patterns_gone ( uint64_t source );
+
+	bool patterns_dropped ( const world& from, entity source, const pattern_tag& crown );
+
+	void patterns_tidy ( world& in, const pattern_sources& sources, const pattern_copy& copy, pattern_tag& crown );
 
 	void patterns_sync_type ( world& in, entity member, const pattern_tag& tag, const world& from, entity source, int32_t type, const stock::table < uint64_t, entity >& links );
 

@@ -66,34 +66,28 @@ void workshop::noting_register ( action_registry& registry ) {
 
 void workshop::noting_gather ( const world::world& in, stock::list < scene_remark >& out ) {
 
-	world::query_walk walk;
-	world::query_chunk chunk;
-
 	out.clear ( );
 
 	if ( in.types.scene_note < 0 )
 		return;
 
-	while ( world::query_each ( const_cast < world::world& > ( in ), in.types.scene_note, walk, chunk ) ) {
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
 
-		for ( int32_t i = 0; i < chunk.count; i++ ) {
+		lathe::scene_note note;
+		scene_remark made;
 
-			lathe::scene_note note;
-			scene_remark made;
+		made.one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-			if ( !world::cells_read ( in, chunk.ids [ i ], in.types.scene_note, note ) )
-				continue;
+		if ( !made.one.valid ( ) || !world::cells_read ( in, made.one, in.types.scene_note, note ) )
+			continue;
 
-			made.one = chunk.ids [ i ];
-			made.id = world::scene_key ( in, made.one );
-			made.words = stock::text ( world::cells_text ( in, note.words ) );
-			made.color [ 0 ] = note.color.x;
-			made.color [ 1 ] = note.color.y;
-			made.color [ 2 ] = note.color.z;
-			made.color [ 3 ] = 1.0f;
-			out.push ( stock::move ( made ) );
-
-		}
+		made.id = world::scene_key ( in, made.one );
+		made.words = stock::text ( world::cells_text ( in, note.words ) );
+		made.color [ 0 ] = note.color.x;
+		made.color [ 1 ] = note.color.y;
+		made.color [ 2 ] = note.color.z;
+		made.color [ 3 ] = 1.0f;
+		out.push ( stock::move ( made ) );
 
 	}
 

@@ -187,7 +187,7 @@ void workshop::views_notes_marks ( const shell& made, const world::world& in, fl
 
 		note_mark mark;
 
-		if ( hiding_hidden ( made.hiding, in, note.one ) || !views_notes_place ( made, in, note.one, x, y, width, height, mark ) )
+		if ( hiding_under ( made.hiding.hidden, in, note.one ) || hiding_tagged ( made.hiding.hidden_layers, in, note.one ) || !views_notes_place ( made, in, note.one, x, y, width, height, mark ) )
 			continue;
 
 		mark.id = note.id;

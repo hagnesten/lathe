@@ -42,11 +42,11 @@ void workshop::staying_register ( action_registry& registry ) {
 
 }
 
-void workshop::staying_gather ( const world::world& in, world::entity top, bool below, stock::list < world::entity >& out ) {
+void workshop::staying_gather ( const world::world& in, world::entity top, bool below, stock::group < uint64_t >& known, stock::list < world::entity >& out ) {
 
 	int32_t from = out.count ( );
 
-	if ( out.find ( top ) >= 0 )
+	if ( !known.add ( world::entity_bits ( top ) ) )
 		return;
 
 	out.push ( top );
@@ -57,7 +57,7 @@ void workshop::staying_gather ( const world::world& in, world::entity top, bool 
 		int32_t count = world::hierarchy_children ( in, out [ i ], children );
 
 		for ( int32_t c = 0; c < count; c++ )
-			if ( world::hierarchy_parent ( in, children [ c ] ) == out [ i ] )
+			if ( world::hierarchy_parent ( in, children [ c ] ) == out [ i ] && known.add ( world::entity_bits ( children [ c ] ) ) )
 				out.push ( children [ c ] );
 
 	}
@@ -72,6 +72,7 @@ bool workshop::staying_mark ( action_context& at, const action_values& given, ac
 	bool below = !stock::equal ( given.get ( "below" ), "off" );
 	stock::list < uint64_t > asked = at.selection;
 	stock::list < world::entity > found;
+	stock::group < uint64_t > known;
 	stock::list < uint64_t > changing;
 	world::entity first;
 	int32_t moving = 0;
@@ -92,8 +93,7 @@ bool workshop::staying_mark ( action_context& at, const action_values& given, ac
 
 		first = first.valid ( ) ? first : one;
 
-		if ( !below || !world::hierarchy_parent ( in, one ).valid ( ) || found.find ( one ) < 0 )
-			staying_gather ( in, one, below, found );
+		staying_gather ( in, one, below, known, found );
 
 	}
 
@@ -156,13 +156,16 @@ bool workshop::staying_list ( action_context& at, const action_values&, action_r
 	world::world& in = *at.doc->in;
 	stock::list < world::entity > found;
 	stock::writer lines;
-	world::query_walk walk;
-	world::query_chunk chunk;
 	int32_t wrong = 0;
 
-	while ( in.types.still >= 0 && world::query_each ( in, in.types.still, walk, chunk ) )
-		for ( int32_t r = 0; r < chunk.count; r++ )
-			found.push ( chunk.ids [ r ] );
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+
+		if ( one.valid ( ) && world::world_has ( in, one, in.types.still ) )
+			found.push ( one );
+
+	}
 
 	stock::sort_stable ( found, [ & ] ( world::entity a, world::entity b ) { return world::scene_before ( in, a, b ); } );
 

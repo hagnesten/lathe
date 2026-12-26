@@ -159,7 +159,7 @@ bool workshop::patterning_show ( action_context& at, uint64_t id, pattern_shown&
 			if ( patterning_held ( in, tag, key, each ) )
 				continue;
 
-			out.copy_changed = out.copy_changed || !out.scene || key != tag.instance;
+			out.copy_changed = out.copy_changed || !out.scene || key != tag.instance || each.starts ( PATTERNS_GONE );
 
 			if ( key == id )
 				out.changed.push ( each );
@@ -280,6 +280,32 @@ bool workshop::patterning_read ( pattern_shelf& out, const stock::text& path, co
 
 }
 
+uint32_t workshop::patterning_opened ( action_context& at, const stock::text& path ) {
+
+	if ( path.empty ( ) )
+		return SCENE_NONE;
+
+	if ( patterning_home ( at, at.doc->scene ) == path )
+		return at.doc->scene;
+
+	for ( const scene_beside& one : at.doc->beside )
+		if ( patterning_home ( at, one.scene ) == path )
+			return one.scene;
+
+	return SCENE_NONE;
+
+}
+
+stock::text workshop::patterning_live ( action_context& at, uint32_t scene ) {
+
+	stock::lines_writer now;
+
+	world::scenes_save ( *at.doc->in, scene, now );
+
+	return stock::text ( now.out.get ( ), now.out.size ( ) );
+
+}
+
 bool workshop::patterning_scenes ( action_context& at, pattern_shelf& out, const stock::text& scene, stock::text& why ) {
 
 	stock::text root = browsing_root ( *at.game );
@@ -299,7 +325,9 @@ bool workshop::patterning_scenes ( action_context& at, pattern_shelf& out, const
 		if ( world::patterns_entry_key ( out.library, world::nesting_key ( path ) ) )
 			continue;
 
-		if ( patterning_take ( root, out, path, problem ) ) {
+		uint32_t open = patterning_opened ( at, path );
+
+		if ( open != SCENE_NONE ? patterning_read ( out, path, patterning_live ( at, open ), problem ) : patterning_take ( root, out, path, problem ) ) {
 
 			world::nesting_files ( *out.library.store, out.library.entries.back ( ).scene, wanted );
 
@@ -368,7 +396,7 @@ bool workshop::patterning_store ( action_context& at, pattern_shelf& shelf, stoc
 			if ( source.path == entry.name )
 				known = &source;
 
-		if ( known && known->loaded == now )
+		if ( ( known && known->loaded == now ) || patterning_opened ( at, entry.name ) != SCENE_NONE )
 			continue;
 
 		os::folder_ready ( stock::path_parent ( full ) );
@@ -624,6 +652,14 @@ bool workshop::patterning_make ( action_context& at, const action_values& given,
 
 	}
 
+	if ( world::world_has ( in, top, in.types.nested_scene ) ) {
+
+		out.message = stock::text ( "a placed scene follows its own file already; put it under an empty entity and make a pattern of that one" );
+
+		return false;
+
+	}
+
 	if ( !wanted || !wanted [ 0 ] ) {
 
 		stock::text name = naming_title ( in, top );
@@ -818,6 +854,17 @@ stock::text workshop::patterning_circle ( const pattern_shelf& shelf, uint64_t k
 
 }
 
+void workshop::patterning_follow ( document& doc ) {
+
+	pattern_snapshot before;
+
+	patterning_look ( doc, before );
+
+	if ( world::nesting_follow ( *doc.in ) > 0 )
+		patterning_record ( doc, before );
+
+}
+
 bool workshop::patterning_apply ( action_context& at, const action_values& given, action_result& out ) {
 
 	document& doc = *at.doc;
@@ -826,6 +873,8 @@ bool workshop::patterning_apply ( action_context& at, const action_values& given
 	world::pattern_tag tag;
 	pattern_shelf shelf;
 	pattern_snapshot before;
+
+	patterning_follow ( doc );
 
 	if ( !patterning_member ( at, given, one, tag, out ) || !patterning_open ( at, shelf, out.message ) )
 		return false;
@@ -912,6 +961,9 @@ bool workshop::patterning_revert ( action_context& at, const action_values& give
 	pattern_snapshot before;
 	stock::list < stock::text > changed;
 	int32_t reverted = 0;
+	bool returned = false;
+
+	patterning_follow ( doc );
 
 	if ( !patterning_member ( at, given, one, tag, out ) || !patterning_open ( at, shelf, out.message ) )
 		return false;
@@ -928,10 +980,25 @@ bool workshop::patterning_revert ( action_context& at, const action_values& give
 		if ( path && path [ 0 ] && !( each == path ) && !each.starts ( stock::writer ( ).add ( path ).letter ( '.' ).take ( ).get ( ) ) )
 			continue;
 
+		if ( each.starts ( PATTERNS_GONE ) ) {
+
+			world::patterns_tag ( *doc.in, one, tag );
+			world::patterns_unmark ( tag, each.get ( ) );
+			world::patterns_tag_set ( *doc.in, one, tag );
+			returned = true;
+			reverted++;
+
+			continue;
+
+		}
+
 		if ( !patterning_held ( *doc.in, tag, id, each ) && world::patterns_revert ( *doc.in, shelf.library, one, each.get ( ) ) )
 			reverted++;
 
 	}
+
+	if ( returned )
+		world::patterns_sync ( *doc.in, *doc.set, shelf.library, tag.pattern );
 
 	patterning_record ( doc, before );
 	out.message = stock::writer ( ).add ( "reverted " ).number ( reverted ).add ( reverted == 1 ? " change" : " changes" ).take ( );
@@ -1114,7 +1181,6 @@ void workshop::patterning_fresh ( document& doc, project& game, bool whole, stoc
 	for ( const os::folder_entry& entry : entries ) {
 
 		stock::list < uint8_t > bytes;
-		stock::lines_writer now;
 		stock::text path;
 		stock::text letters;
 		bool pattern = entry.name.ends ( PATTERNS_EXTENSION );
@@ -1125,12 +1191,11 @@ void workshop::patterning_fresh ( document& doc, project& game, bool whole, stoc
 		if ( path == home && !whole )
 			continue;
 
-		if ( path == home ) {
+		uint32_t open = patterning_opened ( at, path );
 
-			world::scenes_save ( *doc.in, doc.scene, now );
-			letters = stock::text ( now.out.get ( ), now.out.size ( ) );
-
-		} else if ( os::file_load ( stock::path_join ( root, path ), bytes ) == os::file_error::NONE )
+		if ( open != SCENE_NONE )
+			letters = patterning_live ( at, open );
+		else if ( os::file_load ( stock::path_join ( root, path ), bytes ) == os::file_error::NONE )
 			letters = stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
 		bool copied = letters.find ( PATTERNING_COPIED ) >= 0;
@@ -1138,7 +1203,7 @@ void workshop::patterning_fresh ( document& doc, project& game, bool whole, stoc
 		any = any || copied;
 
 		if ( ( pattern || copied ) && !patterning_read ( shelf, path, letters, why ) && shelf.library.entries.count ( ) > shelf.sources.count ( ) )
-			return;
+			shelf.library.entries.pop ( );
 
 	}
 

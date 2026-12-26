@@ -680,6 +680,8 @@ A pattern (`src/workshop/patterning`) is an entity and everything under it saved
 
 A copy follows its pattern and keeps what is changed on it. Any edit to a copy, in the Inspector, with the handles or by an action, marks the field as the copy's own. The Inspector shows such a field with a blue arrow beside its name; the arrow puts the pattern's value back. Where the copy's top entity stands and turns, and what it is under, are always its own and are not marked. The Pattern row under the entity's name has the rest:
 
+An entity deleted from a copy stays deleted there, with what was under it, whatever changes in the pattern's file. Revert to pattern on the copy's top entity brings it back, and Apply to pattern deletes it in the file too.
+
 | Tool | Does |
 | --- | --- |
 | Revert this entity to the pattern | Puts back everything changed on the selected entity |

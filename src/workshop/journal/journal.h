@@ -166,6 +166,8 @@ namespace workshop {
 
 	void journal_merge ( journal_step& step );
 
+	void journal_mark_gone ( document& doc, int32_t which );
+
 	void journal_mark_changes ( document& doc );
 
 	void journal_unlink ( document& doc, world::entity target, stock::list < journal_op >& out );
