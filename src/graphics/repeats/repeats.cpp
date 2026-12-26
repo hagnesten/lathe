@@ -157,8 +157,14 @@ bool graphics::repeats_gather ( mesh_drawer& drawer, const mesh_item* items, int
 
 		float allowed = details_allowed ( drawer.details, made.made.model, file.low, file.high );
 
-		if ( wind_place ( drawer, item, file.low [ 1 ], file.high [ 1 ], made.made ) || made.shifted )
+		bool blows = wind_place ( drawer, item, file.low [ 1 ], file.high [ 1 ], made.made );
+		bool skipped = false;
+
+		if ( blows || made.shifted )
 			allowed = 0.0f;
+
+		if ( flakes_take ( drawer, item, file, made, blows, skipped ) || skipped )
+			continue;
 
 		int32_t picked = details_pick ( part, allowed, drawer.details.fade, picks );
 

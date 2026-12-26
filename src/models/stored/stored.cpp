@@ -1,4 +1,5 @@
 #include "models/stored/stored.h"
+#include "models/flaking/flaking.h"
 
 bool models::stored_is ( const uint8_t* bytes, int64_t size ) {
 
@@ -9,7 +10,7 @@ bool models::stored_is ( const uint8_t* bytes, int64_t size ) {
 
 	stock::bytes_copy ( &mark, bytes, 8 );
 
-	return mark == STORED_MARK || mark == STORED_MARK_BEFORE_TINTS || mark == STORED_MARK_BEFORE_FACES || mark == STORED_MARK_BEFORE_THIN;
+	return mark == STORED_MARK || mark == STORED_MARK_BEFORE_FLAKES || mark == STORED_MARK_BEFORE_TINTS || mark == STORED_MARK_BEFORE_FACES || mark == STORED_MARK_BEFORE_THIN;
 
 }
 
@@ -41,10 +42,11 @@ bool models::stored_read ( const uint8_t* bytes, int64_t size, model& out, stock
 		tape.at = 8;
 		tape.thin = bytes [ 7 ] != static_cast < uint8_t > ( STORED_MARK_BEFORE_THIN >> 56 );
 		tape.faces = tape.thin && bytes [ 7 ] != static_cast < uint8_t > ( STORED_MARK_BEFORE_FACES >> 56 );
-		tape.tints = bytes [ 7 ] == static_cast < uint8_t > ( STORED_MARK >> 56 );
+		tape.flakes = bytes [ 7 ] == static_cast < uint8_t > ( STORED_MARK >> 56 );
+		tape.tints = tape.flakes || bytes [ 7 ] == static_cast < uint8_t > ( STORED_MARK_BEFORE_FLAKES >> 56 );
 		stored_model ( tape, out );
 
-		if ( !tape.bad && tape.at == size && model_valid ( out, why ) && stored_sound ( out ) ) {
+		if ( !tape.bad && tape.at == size && model_valid ( out, why ) && stored_sound ( out ) && flaking_sound ( out ) ) {
 
 			model_bounds ( out );
 
@@ -235,6 +237,13 @@ void models::stored_model ( stored_tape& tape, model& one ) {
 
 	}
 
+	if ( tape.flakes ) {
+
+		stored_plain ( tape, one.flakes );
+		stored_plain ( tape, one.flake_indices );
+
+	}
+
 }
 
 void models::stored_bare_vertices ( stored_tape& tape, stock::list < model_vertex >& values ) {
@@ -273,6 +282,13 @@ void models::stored_part ( stored_tape& tape, model_part& one ) {
 
 	if ( tape.faces )
 		stored_plain ( tape, one.faces );
+
+	if ( tape.flakes ) {
+
+		stored_value ( tape, one.first_flake );
+		stored_value ( tape, one.flake_count );
+
+	}
 
 }
 

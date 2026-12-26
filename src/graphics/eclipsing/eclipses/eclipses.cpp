@@ -43,6 +43,7 @@ void graphics::eclipses_end ( mesh_drawer& drawer ) {
 	sifting_end ( state.sifts );
 	pyramids_end ( state.pyramids );
 	bodies_end ( state.bodies );
+	flakes_end ( drawer.on, state.flakes );
 	outfits_end ( drawer.on, state.outfits );
 	ledgers_end ( drawer.on, state.ledgers );
 	state = eclipse_state ( );
@@ -53,6 +54,7 @@ void graphics::eclipses_drop ( gpu::device on, eclipse_view& of ) {
 
 	sifting_drop ( on, of.still );
 	sifting_drop ( on, of.moving );
+	flakes_view_drop ( on, of.flaked );
 	pyramids_drop ( on, of.pyramid );
 	ledgers_drop ( on, of.ledger );
 	of = eclipse_view ( );
@@ -74,7 +76,7 @@ void graphics::eclipses_count ( eclipse_state& state, const sift_view& from ) {
 
 bool graphics::eclipses_wanted ( const mesh_drawer& drawer, const eclipse_order& order ) {
 
-	return drawer.rules.wants ( cull_rule::CARD ) && drawer.eclipse.problem.empty ( ) && ( order.standing ? order.standing->rooms : 0 ) + order.count * ECLIPSE_ITEM >= ( drawer.rules.wants ( cull_rule::DEPTH ) && order.light->lamps.count ( ) >= ECLIPSE_LAMPS ? ECLIPSE_LEAST_LIT : ECLIPSE_LEAST ) && sifting_usable ( drawer.on ) && reveals_way ( order.light->output ) == sampling_way::PLAIN;
+	return drawer.rules.wants ( cull_rule::CARD ) && drawer.eclipse.problem.empty ( ) && ( drawer.eclipse.flakes.pool.live > 0 && drawer.rules.wants ( cull_rule::FLAKES ) ? ECLIPSE_LEAST : 0 ) + ( order.standing ? order.standing->rooms : 0 ) + order.count * ECLIPSE_ITEM >= ( drawer.rules.wants ( cull_rule::DEPTH ) && order.light->lamps.count ( ) >= ECLIPSE_LAMPS ? ECLIPSE_LEAST_LIT : ECLIPSE_LEAST ) && sifting_usable ( drawer.on ) && reveals_way ( order.light->output ) == sampling_way::PLAIN;
 
 }
 
@@ -176,7 +178,7 @@ bool graphics::eclipses_deepen ( mesh_drawer& drawer, gpu::commands list, const 
 
 	bool fine = from.still.rows == 0 || sifting_draw ( drawer.on, list, from.still, kept, *standing_store_find ( drawer.standing, *order.standing ), constants, part );
 
-	fine = fine && ( from.moving.rows == 0 || bodies_deepen ( drawer, list, from.moving, constants, part ) );
+	fine = fine && ( from.moving.rows == 0 || bodies_deepen ( drawer, list, from.moving, constants, part ) ) && ( !from.flaked.drawn || flakes_deepen ( drawer, list, constants, order.samples, part == sift_part::FIRST ? 0 : 1 ) );
 	gpu::pass_end ( list );
 
 	return fine;
@@ -194,12 +196,14 @@ bool graphics::eclipses_sift ( mesh_drawer& drawer, gpu::commands list, const ec
 	if ( hides ) {
 
 		fine = ( still.rows == 0 || sifting_first ( state.sifts, list, still ) ) && ( moving.rows == 0 || ( sifting_first ( state.sifts, list, moving ) && bodies_place ( drawer, list, moving, sift_part::FIRST ) ) );
-		fine = fine && eclipses_deepen ( drawer, list, order, into, kept, constants, sift_part::FIRST ) && pyramids_build ( state.pyramids, list, order.depth, order.width, order.height, order.samples, into.pyramid );
+		fine = fine && flakes_first ( drawer, list, into.flaked ) && eclipses_deepen ( drawer, list, order, into, kept, constants, sift_part::FIRST ) && pyramids_build ( state.pyramids, list, order.depth, order.width, order.height, order.samples, into.pyramid );
 
 	}
 
 	still.nearby = order.nearby && order.samples > 1;
 	fine = fine && ( still.rows == 0 || sifting_second ( state.sifts, list, still, still.nearby ) ) && ( moving.rows == 0 || ( sifting_second ( state.sifts, list, moving, false ) && bodies_place ( drawer, list, moving, sift_part::ALL ) ) );
+
+	fine = fine && flakes_second ( drawer, list, hides ? &into.pyramid : nullptr, hides, into.flaked );
 
 	if ( fine && hides ) {
 
@@ -242,7 +246,9 @@ bool graphics::eclipses_draw ( mesh_drawer& drawer, gpu::commands list, const ec
 	drawer.carding = false;
 	into.moving.rows = state.bodies.table.rows;
 
-	if ( !fine || into.still.rows + into.moving.rows == 0 )
+	into.flaked.drawn = false;
+
+	if ( !fine || into.still.rows + into.moving.rows + state.flakes.view.draws.count ( ) == 0 )
 		return fine;
 
 	int64_t placed = static_cast < int64_t > ( into.moving.rows ) * static_cast < int64_t > ( sift_part::COUNT ) * MESH_INSTANCE_BYTES;
@@ -272,7 +278,7 @@ bool graphics::eclipses_draw ( mesh_drawer& drawer, gpu::commands list, const ec
 	if ( into.moving.rows > 0 && !( steps_room ( drawer.on, state.bodies.placed, state.bodies.placed_room, placed, GPU_BUFFER_STORAGE | GPU_BUFFER_VERTEX, "culled instances" ) && sifting_ready ( state.sifts, into.moving, state.bodies.table, BODIES_SERIAL, order.count, look, pyramid ) ) )
 		return false;
 
-	fine = eclipses_sift ( drawer, list, order, into, kept, constants );
+	fine = flakes_view_ready ( drawer, list, order.items, look, pyramid, into.flaked ) && eclipses_sift ( drawer, list, order, into, kept, constants );
 
 	if ( fine && into.laid && kept.shared.value && ledgers_wanted ( drawer, *into.still.table ) )
 		fine = ledgers_fill ( drawer, list, into.still, kept, *standing_store_find ( drawer.standing, *order.standing ), constants, order.depth, order.width, order.height, order.samples, into.ledger );
@@ -282,6 +288,9 @@ bool graphics::eclipses_draw ( mesh_drawer& drawer, gpu::commands list, const ec
 	into.samples = order.samples;
 	into.key = eclipses_key ( order.matrix, order.eye, order.pixels_high, *order.light, order.standing, order.items, order.count, order.carding );
 	into.ready = fine;
+
+	if ( into.flaked.drawn )
+		flakes_count ( drawer, into.flaked.told );
 
 	sift_view* views [ 2 ] = { &into.still, &into.moving };
 
@@ -305,7 +314,7 @@ void graphics::eclipses_fits ( mesh_drawer& drawer, const float* matrix, const f
 	eclipse_state& state = drawer.eclipse;
 
 	state.fits = from && from->ready && drawer.way == sampling_way::PLAIN && ( drawer.samples == from->samples || drawer.samples == 1 ) && eclipses_key ( matrix, eye, pixels_high, light, standing, items, count, drawer.carding ) == from->key;
-	state.moving = state.fits && from->moving.rows > 0;
+	state.moving = state.fits && ( from->moving.rows > 0 || from->flaked.drawn );
 
 }
 

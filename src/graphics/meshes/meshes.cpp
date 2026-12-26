@@ -1850,6 +1850,7 @@ void graphics::meshes_file_drop ( mesh_drawer& drawer, mesh_model_slot& one ) {
 		gpu::buffer_destroy ( drawer.on, one.indices );
 
 	skinning_file_drop ( drawer.skinned, one.skinning );
+	flakes_drop ( drawer, one );
 
 	for ( gpu::texture& picture : one.pictures )
 		meshes_picture_drop ( drawer, picture );
@@ -1968,6 +1969,7 @@ bool graphics::meshes_files_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		one.failed = !one.uploaded;
 		one.spread = one.data.vertices.empty ( ) ? RATIONS_WHOLE : rations_spread ( one.data.vertices [ 0 ].position, one.data.vertices [ 0 ].uv, sizeof ( one.data.vertices [ 0 ] ), one.data.indices.data ( ), one.data.indices.count ( ) );
 		trims_keep ( drawer, one, points );
+		flakes_put ( drawer, list, one );
 		one.data = models::model ( );
 		drawer.loads++;
 		fine = fine && one.uploaded;
@@ -2089,7 +2091,7 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 		if ( meshes_file_here ( drawer, items [ i ], casters_only, blend, slot ) && !repeats_gather ( drawer, items, i, slot, casters_only ) )
 			return false;
 
-	return repeats_draw ( drawer, list, items, casters_only );
+	return repeats_draw ( drawer, list, items, casters_only ) && ( !casters_only || drawer.eclipse.flakes.way != flake_way::REST || flakes_draw ( drawer, list, items, drawer.eclipse.flakes.shadow, true ) );
 
 }
 

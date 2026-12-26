@@ -46,6 +46,8 @@ models::fitting models::fitting_of ( const stock::list < content::settled_settin
 			made.round = option;
 		else if ( name == "keep_faces" )
 			made.faces = true;
+		else if ( name == "flakes" )
+			made.flakes = true;
 
 	}
 

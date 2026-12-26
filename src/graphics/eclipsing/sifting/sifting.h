@@ -28,6 +28,8 @@ namespace graphics {
 
 	extern const char* const sift_first_source;
 
+	extern const char* const sift_screen_source;
+
 	extern const char* const sift_second_source;
 
 	extern const char* const sift_before_source;
@@ -90,7 +92,7 @@ namespace graphics {
 	struct sift_maker {
 
 		const char* entry = "";
-		const char* parts [ 2 ] = { };
+		const char* parts [ 3 ] = { };
 		const char* const* names = nullptr;
 		int32_t count = 0;
 
@@ -262,6 +264,8 @@ namespace graphics {
 	bool sifting_order ( sift_state& state, gpu::commands list, sift_table& table, const solid_batch& of, const solid_set& solids, const stock::list < bool >& kept, const stock::list < bool >& merged, const stock::list < bool >& walls );
 
 	int32_t sifting_points ( int32_t samples, float out [ SIFT_SAMPLES_MOST ] [ 2 ] );
+
+	void sifting_knobs ( const sift_look& look, const pyramid_picture* pyramid, sift_knobs& knobs );
 
 	bool sifting_ready ( sift_state& state, sift_view& into, const sift_table& table, uint64_t serial, int32_t rooms, const sift_look& look, const pyramid_picture* pyramid );
 

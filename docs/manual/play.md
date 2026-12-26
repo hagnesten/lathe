@@ -1172,6 +1172,22 @@ Built-in shapes that stand still share draws even when their materials differ: a
 
 ![A valley of 420 boulders of 32,000 triangles each, drawn whole up close and coarser with distance](../media/detail.png)
 
+### Very dense models
+
+A detail level holds for a whole model, so a cliff or a scanned statue that starts at your feet and ends far away is drawn as finely as its nearest point needs. For models like that, set "Split into flakes" to `yes` in the [import settings](importing.md#import-settings), or `import_set files=art/cliff.glb name=flakes value=yes`. It is off for every model until you do.
+
+Lathe then splits each part of 1,024 triangles or more into flakes of at most 128 triangles. Neighboring flakes are joined eight at a time, brought down to half their triangles and split again, until one or a few are left. The graphics card picks among them in every frame: each spot gets the coarsest flake that strays by less than the `error` of the camera's `detail_3d`, and in shadows by less than half a texel. The borders of a group stay as they are while it is made coarser, and a whole group changes at once, so there are no cracks between fine and coarse. Flakes out of view, too small to cover a point or behind something solid are left out one by one, so the back of a hill costs little even when its top shows.
+
+Splitting takes a second or two for a quarter of a million triangles. It is done when the file is first loaded and kept with the model.
+
+- Models with bones or morph targets, or that sway in the wind, keep their detail levels. So does a copy whose parts are moved by a clip.
+- Flakes switch at once instead of fading.
+- A view draws up to 4 million triangles of flakes, a shadow picture 2 million. When more are asked for, all flakes of that view become coarser together until they fit.
+- Flakes need a graphics card that can draw from a list it made itself. On any other the model keeps its detail levels, and the Console says so for each model.
+- [Shading by triangle](#lighting-only-what-is-seen) works in the same scene, but flakes themselves are lit in the usual way.
+
+`flakes 0` in the [project settings](simulation.md) draws the usual detail levels instead. The two pictures differ by about the `error`, and with `error` 0 they are the same while there is room for every triangle. The statistics of the Game view and the [profiler](profiler.md) show how many flakes were weighed and left out. "Hidden things" shows whole models only, not single flakes.
+
 ### Resolution
 
 A camera draws as many pixels as its picture has. Add a `resolution_3d` to its entity to draw 3D smaller and enlarge it, which a slow graphics card needs for a large screen:

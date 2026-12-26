@@ -6,7 +6,8 @@
 #include "stock/strings/text/text.h"
 #include "models/model/model.h"
 
-#define STORED_MARK 0x344C444D4854414Cull
+#define STORED_MARK 0x354C444D4854414Cull
+#define STORED_MARK_BEFORE_FLAKES 0x344C444D4854414Cull
 #define STORED_MARK_BEFORE_TINTS 0x334C444D4854414Cull
 #define STORED_MARK_BEFORE_FACES 0x324C444D4854414Cull
 #define STORED_MARK_BEFORE_THIN 0x314C444D4854414Cull
@@ -26,6 +27,7 @@ namespace models {
 		bool thin = true;
 		bool faces = true;
 		bool tints = true;
+		bool flakes = true;
 
 	};
 

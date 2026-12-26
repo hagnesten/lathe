@@ -25,6 +25,7 @@ namespace gpu {
 		DRAW_INDEXED,
 		DRAW_INDIRECT,
 		DISPATCH,
+		DISPATCH_INDIRECT,
 		TIMESTAMP,
 		RAY_MESH,
 		RAY_SCENE
@@ -122,6 +123,8 @@ namespace gpu {
 	void reference_draw_indirect ( void* native, void* list, void* buffer_object, int64_t offset, int32_t count, int32_t stride, bool indexed );
 
 	void reference_dispatch ( void* native, void* list, int32_t x, int32_t y, int32_t z );
+
+	void reference_dispatch_indirect ( void* native, void* list, void* buffer_object, int64_t offset );
 
 	void reference_label_begin ( void* native, void* list, const char* name );
 

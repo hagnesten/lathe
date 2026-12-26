@@ -25,7 +25,7 @@ void models::coarsening_levels ( model& made ) {
 		if ( made.parts [ p ].index_count / 3 <= COARSENING_TRIANGLES_LEAST )
 			continue;
 
-		coarsening_begin ( made, made.parts [ p ], welds, works [ p ] );
+		coarsening_begin ( made, made.indices.data ( ) + made.parts [ p ].first_index, made.parts [ p ].index_count, welds, works [ p ] );
 		works [ p ].size = size;
 
 	}
@@ -203,16 +203,16 @@ bool models::coarsening_same ( const model& made, int32_t a, int32_t b, bool who
 
 }
 
-void models::coarsening_begin ( const model& made, const model_part& part, coarse_welds& welds, coarse_mesh& out ) {
+void models::coarsening_begin ( const model& made, const uint32_t* corners, int32_t count, coarse_welds& welds, coarse_mesh& out ) {
 
 	stock::list < int32_t > shown;
 	stock::list < int32_t > seen;
 
 	out.whole = &made;
 
-	for ( int32_t i = part.first_index; i < part.first_index + part.index_count; i++ ) {
+	for ( int32_t i = 0; i < count; i++ ) {
 
-		int32_t twin = welds.twin [ static_cast < int32_t > ( made.indices [ i ] ) ];
+		int32_t twin = welds.twin [ static_cast < int32_t > ( corners [ i ] ) ];
 
 		if ( welds.local [ twin ] == COARSENING_NONE ) {
 
@@ -629,7 +629,7 @@ float models::coarsening_apart ( const coarse_mesh& made, int32_t from, int32_t 
 			}
 
 			nearest = away;
-			slid = stock::max ( drawn > 0.0f ? stock::sqrt ( moved ) * wide / drawn : 0.0f, stock::sqrt ( turned ) * wide * 0.125f );
+			slid = stock::max ( drawn > 0.0f ? stock::sqrt ( moved ) * wide / drawn : 0.0f, stock::sqrt ( turned ) * wide * made.turns );
 			slid = stock::max ( slid, stock::max ( stock::sqrt ( stained ) - COARSENING_TINT_LEAST, 0.0f ) * wide * COARSENING_TINT );
 			slid = stock::max ( slid, coarsening_posed ( made, made.vertices [ corner ], corners, &shares.x, wide ) );
 

@@ -16,6 +16,7 @@
 #define COARSENING_TRIANGLES_LEAST 32
 #define COARSENING_WORTH 0.8f
 #define COARSENING_ERROR_MOST 0.05f
+#define COARSENING_TURNS 0.125f
 #define COARSENING_TINT 0.25f
 #define COARSENING_TINT_LEAST 0.0001f
 
@@ -51,6 +52,7 @@ namespace models {
 
 		const model* whole = nullptr;
 		float size = 0.0f;
+		float turns = COARSENING_TURNS;
 		stock::list < int32_t > indices;
 		stock::list < int32_t > vertices;
 		stock::list < int32_t > places;
@@ -75,7 +77,7 @@ namespace models {
 
 	bool coarsening_same ( const model& made, int32_t a, int32_t b, bool whole );
 
-	void coarsening_begin ( const model& made, const model_part& part, coarse_welds& welds, coarse_mesh& out );
+	void coarsening_begin ( const model& made, const uint32_t* corners, int32_t count, coarse_welds& welds, coarse_mesh& out );
 
 	void coarsening_around ( coarse_mesh& made );
 

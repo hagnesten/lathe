@@ -29,6 +29,7 @@ namespace models {
 		bool join = false;
 		int32_t round = 0;
 		bool faces = false;
+		bool flakes = false;
 
 	};
 

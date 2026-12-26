@@ -82,8 +82,7 @@ constinit const char* const graphics::sift_first_source =
 	"\tsift_marks [ thread.x ] = mark;\n"
 	"}\n";
 
-constinit const char* const graphics::sift_second_source =
-	"[pass] rw_buffer < uint > sift_counts;\n"
+constinit const char* const graphics::sift_screen_source =
 	"[pass] buffer < float > sift_cells;\n"
 	"\n"
 	"bool sift_small ( float2 low, float2 high ) {\n"
@@ -127,6 +126,10 @@ constinit const char* const graphics::sift_second_source =
 	"\t\t\tfar = min ( far, sift_cells [ first + y * wide + x ] );\n"
 	"\treturn near * 1.0005 + 0.0000005 < far;\n"
 	"}\n"
+	"\n";
+
+constinit const char* const graphics::sift_second_source =
+	"[pass] rw_buffer < uint > sift_counts;\n"
 	"\n"
 	"uint sift_screen ( uint row, uint family, bool wall, sift_body body ) {\n"
 	"\tfloat3 across = sift_rows [ row * 7u ].xyz;\n"
@@ -360,15 +363,15 @@ bool graphics::sifting_begin ( sift_state& state, gpu::device on, stock::text& p
 	const char* const write [ 6 ] = { "sift_marks", "sift_sums", "sift_about", "sift_args", "sift_order", "sift_list" };
 	const char* const copy [ 4 ] = { "sift_list", "sift_args", "sift_made", "sift_placed" };
 	const sift_maker makers [ static_cast < int32_t > ( sift_step::COUNT ) ] = {
-		{ "sift_first", { sift_look_source, sift_first_source }, looks, 7 },
-		{ "sift_second", { sift_look_source, sift_second_source }, looks, 9 },
-		{ "sift_gather", { sift_before_source, sift_gather_source }, sums, 2 },
-		{ "sift_gather_again", { "", sift_again_source }, again, 1 },
-		{ "sift_total", { "", sift_total_source }, again, 1 },
-		{ "sift_share", { sift_before_source, sift_share_source }, share, 4 },
-		{ "sift_place", { "", sift_place_source }, place, 1 },
-		{ "sift_write", { sift_before_source, sift_write_source }, write, 6 },
-		{ "sift_copy", { "", sift_copy_source }, copy, 4 }
+		{ "sift_first", { sift_look_source, sift_first_source, "" }, looks, 7 },
+		{ "sift_second", { sift_look_source, sift_screen_source, sift_second_source }, looks, 9 },
+		{ "sift_gather", { sift_before_source, sift_gather_source, "" }, sums, 2 },
+		{ "sift_gather_again", { "", sift_again_source, "" }, again, 1 },
+		{ "sift_total", { "", sift_total_source, "" }, again, 1 },
+		{ "sift_share", { sift_before_source, sift_share_source, "" }, share, 4 },
+		{ "sift_place", { "", sift_place_source, "" }, place, 1 },
+		{ "sift_write", { sift_before_source, sift_write_source, "" }, write, 6 },
+		{ "sift_copy", { "", sift_copy_source, "" }, copy, 4 }
 	};
 
 	state.on = on;
@@ -379,7 +382,7 @@ bool graphics::sifting_begin ( sift_state& state, gpu::device on, stock::text& p
 	for ( int32_t i = 0; i < static_cast < int32_t > ( sift_step::COUNT ); i++ ) {
 
 		const sift_maker& one = makers [ i ];
-		stock::text source = stock::writer ( ).add ( sift_push_source ).add ( one.parts [ 0 ] ).add ( one.parts [ 1 ] ).take ( );
+		stock::text source = stock::writer ( ).add ( sift_push_source ).add ( one.parts [ 0 ] ).add ( one.parts [ 1 ] ).add ( one.parts [ 2 ] ).take ( );
 
 		if ( !steps_begin ( state.steps [ i ], on, source.get ( ), one.entry, one.names, one.count, SIFT_PUSH_BYTES, problem ) )
 			return false;
@@ -689,32 +692,10 @@ int32_t graphics::sifting_points ( int32_t samples, float out [ SIFT_SAMPLES_MOS
 
 }
 
-bool graphics::sifting_ready ( sift_state& state, sift_view& into, const sift_table& table, uint64_t serial, int32_t rooms, const sift_look& look, const pyramid_picture* pyramid ) {
+void graphics::sifting_knobs ( const sift_look& look, const pyramid_picture* pyramid, sift_knobs& knobs ) {
 
-	int32_t cells = steps_groups ( table.rows, SIFT_GROUP );
-	int32_t parts = static_cast < int32_t > ( sift_part::COUNT );
-	int64_t shown = into.shown_room;
-	sift_knobs knobs;
 	solid_cut cut;
 
-	if ( into.batch != serial )
-		into.fresh = true;
-
-	into.batch = serial;
-	into.table = &table;
-	into.rows = table.rows;
-	into.draws = table.draws;
-	into.samples = look.samples;
-
-	bool fine = steps_room ( state.on, into.marks, into.marks_room, static_cast < int64_t > ( table.rows ) * 4, GPU_BUFFER_STORAGE, "culling marks" ) && steps_room ( state.on, into.sums, into.sums_room, static_cast < int64_t > ( cells + steps_groups ( cells, SIFT_GROUP ) + 1 + table.families.count ( ) ) * 16, GPU_BUFFER_STORAGE, "culling sums" );
-
-	fine = fine && steps_room ( state.on, into.args, into.args_room, static_cast < int64_t > ( table.draws ) * ( parts + 1 ) * SIFT_ARGS_BYTES, GPU_BUFFER_STORAGE | GPU_BUFFER_INDIRECT, "culling draws" ) && steps_room ( state.on, into.list, into.list_room, static_cast < int64_t > ( table.rows ) * parts * 4, GPU_BUFFER_STORAGE | GPU_BUFFER_VERTEX, "culling list" );
-	fine = fine && steps_room ( state.on, into.shown, into.shown_room, static_cast < int64_t > ( rooms ) * 4, GPU_BUFFER_STORAGE, "culling memory" ) && steps_room ( state.on, into.counts, into.counts_room, SIFT_COUNTS * 4, GPU_BUFFER_STORAGE | GPU_BUFFER_COPY_TARGET | GPU_BUFFER_COPY_SOURCE, "culling counts" );
-
-	if ( !fine )
-		return false;
-
-	into.fresh = into.fresh || shown != into.shown_room;
 	batches_cut ( look.matrix, look.eye, look.pixels_high * stock::sqrt ( static_cast < float > ( look.samples ) ), cut );
 	knobs.slack [ 0 ] = cut.slack;
 	knobs.slack [ 1 ] = cut.slack_far;
@@ -737,10 +718,7 @@ bool graphics::sifting_ready ( sift_state& state, sift_view& into, const sift_ta
 	knobs.width = static_cast < float > ( look.width );
 	knobs.height = static_cast < float > ( look.height );
 	knobs.sees = look.sees;
-	knobs.rows = static_cast < uint32_t > ( table.rows );
-	knobs.fresh = into.fresh ? 1u : 0u;
 	knobs.samples = static_cast < uint32_t > ( sifting_points ( look.samples, knobs.points ) );
-	into.pyramid = pyramid;
 	knobs.levels = pyramid ? static_cast < uint32_t > ( pyramid->levels ) : 0u;
 
 	for ( int32_t level = 0; level < static_cast < int32_t > ( knobs.levels ); level++ ) {
@@ -750,6 +728,38 @@ bool graphics::sifting_ready ( sift_state& state, sift_view& into, const sift_ta
 		knobs.pyramid [ level ] [ 2 ] = static_cast < uint32_t > ( pyramid->tall [ level ] );
 
 	}
+
+}
+
+bool graphics::sifting_ready ( sift_state& state, sift_view& into, const sift_table& table, uint64_t serial, int32_t rooms, const sift_look& look, const pyramid_picture* pyramid ) {
+
+	int32_t cells = steps_groups ( table.rows, SIFT_GROUP );
+	int32_t parts = static_cast < int32_t > ( sift_part::COUNT );
+	int64_t shown = into.shown_room;
+	sift_knobs knobs;
+
+	if ( into.batch != serial )
+		into.fresh = true;
+
+	into.batch = serial;
+	into.table = &table;
+	into.rows = table.rows;
+	into.draws = table.draws;
+	into.samples = look.samples;
+
+	bool fine = steps_room ( state.on, into.marks, into.marks_room, static_cast < int64_t > ( table.rows ) * 4, GPU_BUFFER_STORAGE, "culling marks" ) && steps_room ( state.on, into.sums, into.sums_room, static_cast < int64_t > ( cells + steps_groups ( cells, SIFT_GROUP ) + 1 + table.families.count ( ) ) * 16, GPU_BUFFER_STORAGE, "culling sums" );
+
+	fine = fine && steps_room ( state.on, into.args, into.args_room, static_cast < int64_t > ( table.draws ) * ( parts + 1 ) * SIFT_ARGS_BYTES, GPU_BUFFER_STORAGE | GPU_BUFFER_INDIRECT, "culling draws" ) && steps_room ( state.on, into.list, into.list_room, static_cast < int64_t > ( table.rows ) * parts * 4, GPU_BUFFER_STORAGE | GPU_BUFFER_VERTEX, "culling list" );
+	fine = fine && steps_room ( state.on, into.shown, into.shown_room, static_cast < int64_t > ( rooms ) * 4, GPU_BUFFER_STORAGE, "culling memory" ) && steps_room ( state.on, into.counts, into.counts_room, SIFT_COUNTS * 4, GPU_BUFFER_STORAGE | GPU_BUFFER_COPY_TARGET | GPU_BUFFER_COPY_SOURCE, "culling counts" );
+
+	if ( !fine )
+		return false;
+
+	into.fresh = into.fresh || shown != into.shown_room;
+	into.pyramid = pyramid;
+	sifting_knobs ( look, pyramid, knobs );
+	knobs.rows = static_cast < uint32_t > ( table.rows );
+	knobs.fresh = into.fresh ? 1u : 0u;
 
 	uint8_t* room = instances_take ( state.on, state.knobs, sizeof ( knobs ), into.knobs_at );
 

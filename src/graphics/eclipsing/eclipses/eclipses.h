@@ -9,6 +9,7 @@
 #include "graphics/sampling/sampling.h"
 #include "graphics/standing/standing.h"
 #include "graphics/eclipsing/bodies/bodies.h"
+#include "graphics/eclipsing/flakes/flakes.h"
 #include "graphics/eclipsing/ledgers/ledgers.h"
 #include "graphics/eclipsing/outfits/outfits.h"
 #include "graphics/eclipsing/pyramids/pyramids.h"
@@ -33,6 +34,7 @@ namespace graphics {
 		sift_state sifts;
 		pyramid_state pyramids;
 		body_state bodies;
+		flake_state flakes;
 		outfit_state outfits;
 		ledger_state ledgers;
 		sampled_pipeline plain;
@@ -55,6 +57,7 @@ namespace graphics {
 
 		sift_view still;
 		sift_view moving;
+		flake_view flaked;
 		pyramid_picture pyramid;
 		ledger_view ledger;
 		uint64_t key = 0;

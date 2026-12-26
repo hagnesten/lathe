@@ -258,6 +258,7 @@ namespace graphics {
 		models::flesh flesh;
 		stock::list < int32_t > flesh_joints;
 		skin_file skinning;
+		flake_file flaked;
 		models::model data;
 		bool failed = false;
 		bool uploaded = false;

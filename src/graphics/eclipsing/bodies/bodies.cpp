@@ -197,6 +197,7 @@ bool graphics::bodies_groups ( mesh_drawer& drawer, const mesh_item* items, int3
 
 	drawer.repeats.draws.clear ( );
 	drawer.repeats.all = true;
+	flakes_open ( drawer, drawer.eclipse.flakes.view, flakes_ready ( drawer ) ? flake_way::BOTH : flake_way::NONE );
 	bodies_solids ( drawer, items, count );
 
 	int32_t solids = drawer.repeats.draws.count ( );
@@ -205,6 +206,7 @@ bool graphics::bodies_groups ( mesh_drawer& drawer, const mesh_item* items, int3
 		fine = !meshes_file_here ( drawer, items [ i ], false, MESH_BLEND_OPAQUE, slot ) || repeats_gather ( drawer, items, i, slot, false );
 
 	drawer.repeats.all = false;
+	flakes_close ( drawer );
 	stock::swap ( drawer.repeats.draws, state.groups.draws );
 
 	if ( !fine )
@@ -555,7 +557,7 @@ bool graphics::bodies_draw ( mesh_drawer& drawer, gpu::commands list, const mesh
 	int64_t at = static_cast < int64_t > ( sift_part::ALL );
 
 	if ( start == end )
-		return true;
+		return solids || !drawer.eclipsed->flaked.drawn || flakes_draw ( drawer, list, items, drawer.eclipse.flakes.view, false );
 
 	bool fine = gpu::vertices_set ( list, 1, state.placed, at * from.rows * MESH_INSTANCE_BYTES );
 
@@ -578,7 +580,7 @@ bool graphics::bodies_draw ( mesh_drawer& drawer, gpu::commands list, const mesh
 
 	}
 
-	return fine;
+	return fine && ( solids || !drawer.eclipsed->flaked.drawn || flakes_draw ( drawer, list, items, drawer.eclipse.flakes.view, false ) );
 
 }
 

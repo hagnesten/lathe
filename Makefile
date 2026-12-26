@@ -648,7 +648,9 @@ SOURCES = \
 	src/graphics/details/details.cpp \
 	src/graphics/dioramas/dioramas.cpp \
 	src/graphics/eclipsing/bodies/bodies.cpp \
+	src/graphics/eclipsing/chipping/chipping.cpp \
 	src/graphics/eclipsing/eclipses/eclipses.cpp \
+	src/graphics/eclipsing/flakes/flakes.cpp \
 	src/graphics/eclipsing/ledgers/ledgers.cpp \
 	src/graphics/eclipsing/outfits/outfits.cpp \
 	src/graphics/eclipsing/outlines/outlines.cpp \
@@ -999,6 +1001,7 @@ SOURCES = \
 	src/models/finishing/finishing.cpp \
 	src/models/fitting/fitting.cpp \
 	src/models/fixtures/fixtures.cpp \
+	src/models/flaking/flaking.cpp \
 	src/models/flesh/flesh.cpp \
 	src/models/forms/carving/carving.cpp \
 	src/models/forms/curves/curves.cpp \
@@ -2813,7 +2816,9 @@ HEADERS = \
 	src/graphics/details/details.h \
 	src/graphics/dioramas/dioramas.h \
 	src/graphics/eclipsing/bodies/bodies.h \
+	src/graphics/eclipsing/chipping/chipping.h \
 	src/graphics/eclipsing/eclipses/eclipses.h \
+	src/graphics/eclipsing/flakes/flakes.h \
 	src/graphics/eclipsing/ledgers/ledgers.h \
 	src/graphics/eclipsing/outfits/outfits.h \
 	src/graphics/eclipsing/outlines/outlines.h \
@@ -3166,6 +3171,7 @@ HEADERS = \
 	src/models/finishing/finishing.h \
 	src/models/fitting/fitting.h \
 	src/models/fixtures/fixtures.h \
+	src/models/flaking/flaking.h \
 	src/models/flesh/flesh.h \
 	src/models/forms/carving/carving.h \
 	src/models/forms/curves/curves.h \

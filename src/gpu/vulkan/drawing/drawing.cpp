@@ -238,6 +238,17 @@ void gpu::vulkan_dispatch ( void* native, void* list, int32_t x, int32_t y, int3
 
 }
 
+void gpu::vulkan_dispatch_indirect ( void* native, void* list, void* buffer_object, int64_t offset ) {
+
+	vulkan_device_state& state = *static_cast < vulkan_device_state* > ( native );
+	vulkan_command_buffer commands = static_cast < vulkan_command_buffer > ( list );
+
+	vulkan_memory_fence ( state, commands, VULKAN_STAGE_ALL_COMMANDS, VULKAN_ACCESS_MEMORY_WRITE, VULKAN_STAGE_COMPUTE_SHADER | VULKAN_STAGE_DRAW_INDIRECT, VULKAN_ACCESS_SHADER_READ | VULKAN_ACCESS_SHADER_WRITE | VULKAN_ACCESS_INDIRECT_READ );
+	state.opened->calls.command_dispatch_indirect ( commands, static_cast < vulkan_buffer_object* > ( buffer_object )->handle, static_cast < uint64_t > ( offset ) );
+	vulkan_memory_fence ( state, commands, VULKAN_STAGE_COMPUTE_SHADER, VULKAN_ACCESS_SHADER_WRITE, VULKAN_STAGE_ALL_COMMANDS, VULKAN_ACCESS_MEMORY_READ | VULKAN_ACCESS_MEMORY_WRITE );
+
+}
+
 void gpu::vulkan_label_begin ( void* native, void* list, const char* name ) {
 
 	vulkan_device_state& state = *static_cast < vulkan_device_state* > ( native );

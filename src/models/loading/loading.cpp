@@ -8,6 +8,7 @@
 #include "models/step/step.h"
 #include "models/fbx/reading/reading.h"
 #include "models/fitting/fitting.h"
+#include "models/flaking/flaking.h"
 #include "models/gathering/gathering.h"
 #include "models/gltf/gltf.h"
 #include "models/obj/obj.h"
@@ -64,11 +65,21 @@ bool models::model_load ( const stock::text& path, model& out, stock::text& why 
 	bool fitted = content::serving_settled ( path, settled );
 	stock::text root;
 
-	if ( fitted )
-		fitting_apply ( out, fitting_of ( settled ) );
-	else
+	if ( fitted ) {
+
+		fitting wanted = fitting_of ( settled );
+
+		fitting_apply ( out, wanted );
+
+		if ( wanted.flakes )
+			flaking_ready ( out, path );
+
+	} else {
+
 		for ( model_part& part : out.parts )
 			part.faces.clear ( );
+
+	}
 
 	if ( fitted || ( !out.remark.empty ( ) && content::serving_root ( stock::path_normalize ( path ), root ) ) ) {
 

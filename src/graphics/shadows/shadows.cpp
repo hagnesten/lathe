@@ -432,7 +432,7 @@ bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const sha
 		held.still = 0;
 		stays.part = stay_part::STILL;
 		drawer.repeats.cut.beyond = nullptr;
-		fine = gpu::pass_begin ( list, shadows_target ( drawer, tile, false ) );
+		fine = shadows_flakes ( drawer, list, matrix, eye, tile.size, items, count ) && gpu::pass_begin ( list, shadows_target ( drawer, tile, false ) );
 
 		if ( fine ) {
 
@@ -453,7 +453,7 @@ bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const sha
 		stays.part = keeps ? stay_part::MOVING : stay_part::WHOLE;
 		part.moving = true;
 		part.whole = !keeps;
-		fine = gpu::pass_begin ( list, shadows_target ( drawer, tile, keeps ) );
+		fine = shadows_flakes ( drawer, list, matrix, eye, tile.size, items, count ) && gpu::pass_begin ( list, shadows_target ( drawer, tile, keeps ) );
 
 		if ( fine ) {
 
@@ -466,6 +466,7 @@ bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const sha
 	}
 
 	stays.part = stay_part::WHOLE;
+	flakes_close ( drawer );
 
 	if ( fine )
 		reaching_told ( drawer, held, tile.key );
@@ -473,6 +474,22 @@ bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const sha
 	drawer.repeats.cut.beyond = nullptr;
 
 	return fine;
+
+}
+
+bool graphics::shadows_flakes ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, int32_t size, const mesh_item* items, int32_t count ) {
+
+	flake_state& state = drawer.eclipse.flakes;
+
+	if ( !flakes_ready ( drawer ) )
+		return true;
+
+	if ( !flakes_shadow ( drawer, list, matrix, eye, size, items, count ) )
+		return false;
+
+	flakes_open ( drawer, state.rest, flake_way::REST );
+
+	return true;
 
 }
 

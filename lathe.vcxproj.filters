@@ -1990,8 +1990,14 @@
     <Filter Include="src\graphics\eclipsing\bodies">
       <UniqueIdentifier>{47F2B588-945B-B652-892D-90C1F3E7F5E8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\eclipsing\chipping">
+      <UniqueIdentifier>{362FB000-A50F-3D76-B41E-FCC1334F66EB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\eclipsing\eclipses">
       <UniqueIdentifier>{8EDC08F4-F9F8-D2C1-7F46-88B7FC65737D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\eclipsing\flakes">
+      <UniqueIdentifier>{C9914002-979E-F5BC-EFB0-7AFA5FB942EE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\ledgers">
       <UniqueIdentifier>{DFA0D5D3-2F72-D6C8-F776-26F61D886798}</UniqueIdentifier>
@@ -3132,6 +3138,9 @@
     </Filter>
     <Filter Include="src\models\fixtures">
       <UniqueIdentifier>{858179A1-DFA3-F20A-B4B3-8DD1C86969F0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\flaking">
+      <UniqueIdentifier>{8F2CFC8C-F83E-A6A4-E088-B613CEDA0623}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\flesh">
       <UniqueIdentifier>{8B119DB4-EE01-3677-00DC-37DA5F1AA511}</UniqueIdentifier>
@@ -8802,8 +8811,14 @@
     <ClCompile Include="src\graphics\eclipsing\bodies\bodies.cpp">
       <Filter>src\graphics\eclipsing\bodies</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\eclipsing\chipping\chipping.cpp">
+      <Filter>src\graphics\eclipsing\chipping</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\eclipses\eclipses.cpp">
       <Filter>src\graphics\eclipsing\eclipses</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\eclipsing\flakes\flakes.cpp">
+      <Filter>src\graphics\eclipsing\flakes</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\ledgers\ledgers.cpp">
       <Filter>src\graphics\eclipsing\ledgers</Filter>
@@ -9854,6 +9869,9 @@
     </ClCompile>
     <ClCompile Include="src\models\fixtures\fixtures.cpp">
       <Filter>src\models\fixtures</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\flaking\flaking.cpp">
+      <Filter>src\models\flaking</Filter>
     </ClCompile>
     <ClCompile Include="src\models\flesh\flesh.cpp">
       <Filter>src\models\flesh</Filter>
@@ -15209,8 +15227,14 @@
     <ClInclude Include="src\graphics\eclipsing\bodies\bodies.h">
       <Filter>src\graphics\eclipsing\bodies</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\eclipsing\chipping\chipping.h">
+      <Filter>src\graphics\eclipsing\chipping</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\eclipsing\eclipses\eclipses.h">
       <Filter>src\graphics\eclipsing\eclipses</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\eclipsing\flakes\flakes.h">
+      <Filter>src\graphics\eclipsing\flakes</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\eclipsing\ledgers\ledgers.h">
       <Filter>src\graphics\eclipsing\ledgers</Filter>
@@ -16267,6 +16291,9 @@
     </ClInclude>
     <ClInclude Include="src\models\fixtures\fixtures.h">
       <Filter>src\models\fixtures</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\flaking\flaking.h">
+      <Filter>src\models\flaking</Filter>
     </ClInclude>
     <ClInclude Include="src\models\flesh\flesh.h">
       <Filter>src\models\flesh</Filter>

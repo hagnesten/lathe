@@ -281,6 +281,17 @@ void gpu::reference_dispatch ( void* native, void* list, int32_t x, int32_t y, i
 
 }
 
+void gpu::reference_dispatch_indirect ( void* native, void* list, void* buffer_object, int64_t offset ) {
+
+	( void ) native;
+
+	reference_command& step = reference_record ( list, reference_step::DISPATCH_INDIRECT );
+
+	step.first = buffer_object;
+	step.numbers [ 0 ] = offset;
+
+}
+
 void gpu::reference_label_begin ( void* native, void* list, const char* name ) {
 
 	( void ) native;
@@ -621,6 +632,21 @@ void gpu::reference_execute ( reference_list& list ) {
 				reference_dispatch_run ( state, static_cast < int32_t > ( step.numbers [ 0 ] ), static_cast < int32_t > ( step.numbers [ 1 ] ), static_cast < int32_t > ( step.numbers [ 2 ] ) );
 
 				break;
+
+			case reference_step::DISPATCH_INDIRECT: {
+
+				const reference_buffer& source = *static_cast < const reference_buffer* > ( step.first );
+				int32_t groups [ 3 ] = { };
+
+				if ( step.numbers [ 0 ] < 0 || step.numbers [ 0 ] + 12 > source.bytes.count ( ) )
+					break;
+
+				stock::bytes_copy ( groups, source.bytes.data ( ) + step.numbers [ 0 ], 12 );
+				reference_dispatch_run ( state, groups [ 0 ], groups [ 1 ], groups [ 2 ] );
+
+				break;
+
+			}
 
 			case reference_step::TIMESTAMP:
 

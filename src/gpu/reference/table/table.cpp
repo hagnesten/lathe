@@ -52,6 +52,7 @@ constinit const gpu::backend_calls gpu::reference_table = {
 	gpu::reference_draw_indexed,
 	gpu::reference_draw_indirect,
 	gpu::reference_dispatch,
+	gpu::reference_dispatch_indirect,
 	gpu::reference_label_begin,
 	gpu::reference_label_end,
 	gpu::reference_surface_make,

@@ -65,6 +65,8 @@ namespace tools {
 		MODELS_LEFT,
 		SHADOWS,
 		SHADOWS_KEPT,
+		FLAKES,
+		FLAKES_LEFT,
 		COUNT
 
 	};

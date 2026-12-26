@@ -58,7 +58,7 @@ void graphics::steps_end ( eclipse_step& step ) {
 
 }
 
-bool graphics::steps_run ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs, int32_t across, int32_t down ) {
+bool graphics::steps_bind ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs, gpu::bind_set& set ) {
 
 	gpu::bind_item items [ ECLIPSE_SLOTS ];
 
@@ -85,8 +85,27 @@ bool graphics::steps_run ( eclipse_step& step, gpu::commands list, const eclipse
 
 	}
 
-	gpu::bind_set set = gpu::bind_set_make ( step.on, step.layouts [ 1 ], items, step.count );
-	bool fine = set.value && gpu::pipeline_set ( list, step.pipeline ) && gpu::draw_data ( list, knobs, step.knob_bytes ) && gpu::bind_set_use ( list, 1, set ) && gpu::dispatch ( list, across, down, 1 );
+	set = gpu::bind_set_make ( step.on, step.layouts [ 1 ], items, step.count );
+
+	return set.value && gpu::pipeline_set ( list, step.pipeline ) && gpu::draw_data ( list, knobs, step.knob_bytes ) && gpu::bind_set_use ( list, 1, set );
+
+}
+
+bool graphics::steps_run ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs, int32_t across, int32_t down ) {
+
+	gpu::bind_set set;
+	bool fine = steps_bind ( step, list, bound, knobs, set ) && gpu::dispatch ( list, across, down, 1 );
+
+	gpu::bind_set_destroy ( step.on, set );
+
+	return fine;
+
+}
+
+bool graphics::steps_run_from ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs, gpu::buffer groups, int64_t at ) {
+
+	gpu::bind_set set;
+	bool fine = steps_bind ( step, list, bound, knobs, set ) && gpu::dispatch_indirect ( list, groups, at );
 
 	gpu::bind_set_destroy ( step.on, set );
 

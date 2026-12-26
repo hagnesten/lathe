@@ -61,6 +61,7 @@ constinit const gpu::backend_calls gpu::vulkan_table = {
 	gpu::vulkan_draw_indexed,
 	gpu::vulkan_draw_indirect,
 	gpu::vulkan_dispatch,
+	gpu::vulkan_dispatch_indirect,
 	gpu::vulkan_label_begin,
 	gpu::vulkan_label_end,
 	gpu::vulkan_surface_make,

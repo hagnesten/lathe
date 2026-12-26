@@ -7,7 +7,7 @@
 
 bool graphics::trims_fits ( const models::model& data ) {
 
-	if ( data.vertices.empty ( ) || !data.binds.empty ( ) || !data.skins.empty ( ) || !data.morphs.empty ( ) || !data.sways.empty ( ) )
+	if ( data.vertices.empty ( ) || !data.flakes.empty ( ) || !data.binds.empty ( ) || !data.skins.empty ( ) || !data.morphs.empty ( ) || !data.sways.empty ( ) )
 		return false;
 
 	for ( const models::model_part& part : data.parts )

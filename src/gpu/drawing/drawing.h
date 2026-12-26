@@ -71,6 +71,8 @@ namespace gpu {
 
 	bool dispatch ( commands list, int32_t x, int32_t y, int32_t z );
 
+	bool dispatch_indirect ( commands list, buffer from, int64_t offset );
+
 	void label_begin ( commands list, const char* name );
 
 	void label_end ( commands list );

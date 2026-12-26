@@ -277,6 +277,23 @@ bool gpu::dispatch ( commands list, int32_t x, int32_t y, int32_t z ) {
 
 }
 
+bool gpu::dispatch_indirect ( commands list, buffer from, int64_t offset ) {
+
+	device_record* record = device_only ( );
+	commands_record* found = commands_find ( list );
+	pipeline_record* bound = found ? record->pipelines.find ( found->bound.value ) : nullptr;
+	buffer_record* data = record ? record->buffers.find ( from.value ) : nullptr;
+
+	if ( !bound || !bound->compute || found->in_pass || !data || offset < 0 || offset % 4 != 0 || offset + 12 > data->desc.size || ( data->desc.uses & GPU_BUFFER_INDIRECT ) == 0 )
+		return false;
+
+	data->read_frame = record->frame;
+	record->calls->dispatch_indirect ( record->native, found->native, data->native, offset );
+
+	return true;
+
+}
+
 void gpu::label_begin ( commands list, const char* name ) {
 
 	device_record* record = device_only ( );

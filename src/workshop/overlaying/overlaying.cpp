@@ -51,6 +51,17 @@ void workshop::overlaying_left ( const tools::summary_frames& seen, stock::list 
 
 	}
 
+	if ( seen.left [ static_cast < int32_t > ( tools::profile_left::FLAKES ) ] > 0.0 ) {
+
+		overlaying_count ( line, seen.left [ static_cast < int32_t > ( tools::profile_left::FLAKES_LEFT ) ] );
+		line.add ( " of " );
+		overlaying_count ( line, seen.left [ static_cast < int32_t > ( tools::profile_left::FLAKES ) ] );
+		line.add ( " flakes left out" );
+		out.push ( line.take ( ) );
+		line.clear ( );
+
+	}
+
 	if ( seen.left [ static_cast < int32_t > ( tools::profile_left::TILES ) ] > 0.0 ) {
 
 		line.add ( "lit by triangle in " );

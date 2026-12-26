@@ -92,6 +92,22 @@ namespace models {
 
 	};
 
+	struct model_flake {
+
+		float middle [ 3 ] = { };
+		uint32_t first_index = 0;
+		float half [ 3 ] = { };
+		uint32_t index_count = 0;
+		float own [ 4 ] = { };
+		float parent [ 4 ] = { };
+		float own_error = 0.0f;
+		float parent_error = 0.0f;
+		float spare [ 2 ] = { };
+
+	};
+
+	static_assert ( sizeof ( model_flake ) == 80, "the shaders read five float4 of a flake" );
+
 	struct model_part {
 
 		int32_t first_index = 0;
@@ -116,6 +132,8 @@ namespace models {
 		bool thin = false;
 		bool cards = false;
 		stock::list < int32_t > faces;
+		int32_t first_flake = 0;
+		int32_t flake_count = 0;
 
 	};
 
@@ -204,6 +222,8 @@ namespace models {
 		stock::list < model_camera > cameras;
 		stock::list < model_lamp > lamps;
 		stock::list < int32_t > pieces;
+		stock::list < model_flake > flakes;
+		stock::list < uint32_t > flake_indices;
 		float low [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float high [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float unit = 1.0f;

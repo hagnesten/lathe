@@ -2348,9 +2348,17 @@
       <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\eclipsing\chipping\chipping.cpp">
+      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\eclipses\eclipses.cpp">
       <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\graphics\eclipsing\flakes\flakes.cpp">
+      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\ledgers\ledgers.cpp">
       <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
@@ -3751,6 +3759,10 @@
     <ClCompile Include="src\models\fixtures\fixtures.cpp">
       <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\flaking\flaking.cpp">
+      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\flesh\flesh.cpp">
       <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
@@ -8991,7 +9003,9 @@
     <ClInclude Include="src\graphics\details\details.h" />
     <ClInclude Include="src\graphics\dioramas\dioramas.h" />
     <ClInclude Include="src\graphics\eclipsing\bodies\bodies.h" />
+    <ClInclude Include="src\graphics\eclipsing\chipping\chipping.h" />
     <ClInclude Include="src\graphics\eclipsing\eclipses\eclipses.h" />
+    <ClInclude Include="src\graphics\eclipsing\flakes\flakes.h" />
     <ClInclude Include="src\graphics\eclipsing\ledgers\ledgers.h" />
     <ClInclude Include="src\graphics\eclipsing\outfits\outfits.h" />
     <ClInclude Include="src\graphics\eclipsing\outlines\outlines.h" />
@@ -9344,6 +9358,7 @@
     <ClInclude Include="src\models\finishing\finishing.h" />
     <ClInclude Include="src\models\fitting\fitting.h" />
     <ClInclude Include="src\models\fixtures\fixtures.h" />
+    <ClInclude Include="src\models\flaking\flaking.h" />
     <ClInclude Include="src\models\flesh\flesh.h" />
     <ClInclude Include="src\models\forms\carving\carving.h" />
     <ClInclude Include="src\models\forms\curves\curves.h" />

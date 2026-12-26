@@ -33,6 +33,8 @@ namespace gpu {
 
 	void vulkan_dispatch ( void* native, void* list, int32_t x, int32_t y, int32_t z );
 
+	void vulkan_dispatch_indirect ( void* native, void* list, void* buffer_object, int64_t offset );
+
 	void vulkan_label_begin ( void* native, void* list, const char* name );
 
 	void vulkan_label_end ( void* native, void* list );

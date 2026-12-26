@@ -108,6 +108,7 @@ namespace gpu {
 		void ( *draw_indexed ) ( void* native, void* list, int32_t indices, int32_t instances, int32_t first_index, int32_t vertex_offset, int32_t first_instance ) = nullptr;
 		void ( *draw_indirect ) ( void* native, void* list, void* buffer_object, int64_t offset, int32_t count, int32_t stride, bool indexed ) = nullptr;
 		void ( *dispatch ) ( void* native, void* list, int32_t x, int32_t y, int32_t z ) = nullptr;
+		void ( *dispatch_indirect ) ( void* native, void* list, void* buffer_object, int64_t offset ) = nullptr;
 		void ( *label_begin ) ( void* native, void* list, const char* name ) = nullptr;
 		void ( *label_end ) ( void* native, void* list ) = nullptr;
 		void* ( *surface_make ) ( void* native, const surface_desc& desc, surface_images& images, stock::text& reason ) = nullptr;

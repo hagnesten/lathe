@@ -37,6 +37,10 @@ namespace graphics {
 
 	bool steps_run ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs, int32_t across, int32_t down = 1 );
 
+	bool steps_run_from ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs, gpu::buffer groups, int64_t at );
+
+	bool steps_bind ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs, gpu::bind_set& set );
+
 	int32_t steps_groups ( int64_t things, int32_t each );
 
 	bool steps_room ( gpu::device on, gpu::buffer& which, int64_t& room, int64_t bytes, uint32_t uses, const char* name );
