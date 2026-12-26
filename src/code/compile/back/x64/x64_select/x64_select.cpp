@@ -1524,6 +1524,9 @@ void code::x64_select_instruction ( select_state& s, int32_t value ) {
 
 			if ( one.extra < 0 ) {
 
+				if ( !s.module->symbols [ offset.symbol ].defined )
+					offset = machine_symbol_memory ( offset.symbol, 0, 8 );
+
 				select_emit ( s, machine_op::FS_LOAD, 8, machine_register ( made, 8 ), machine_immediate ( 0, 4 ) );
 				select_emit ( s, machine_op::ADD_SECREL, 8, machine_register ( made, 8 ), offset );
 

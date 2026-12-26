@@ -4,6 +4,7 @@
 
 #define ENCODE_RELATIVE 0
 #define ENCODE_SECTION_RELATIVE 1
+#define ENCODE_THREAD_SLOT 2
 
 namespace code {
 

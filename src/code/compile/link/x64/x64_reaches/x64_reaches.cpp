@@ -1,11 +1,8 @@
 #include "code/compile/link/x64/x64_reaches/x64_reaches.h"
+#include "code/compile/link/elf_image/elf_image.h"
 
-bool code::x64_reaches_thread_load ( stock::list < uint8_t >& bytes, int64_t offset ) {
+bool code::x64_reaches_thread_load ( uint8_t* at ) {
 
-	if ( offset < 3 )
-		return false;
-
-	uint8_t* at = bytes.data ( ) + offset - 3;
 	uint8_t reg = at [ 2 ] >> 3 & 7;
 
 	if ( ( at [ 0 ] & 0xFB ) != 0x48 || ( at [ 1 ] != 0x8B && at [ 1 ] != 0x03 ) || ( at [ 2 ] & 0xC7 ) != 5 )
@@ -45,7 +42,7 @@ bool code::x64_reaches_read ( elf_reading& r, int32_t section, int64_t offset, u
 	if ( symbol >= static_cast < uint32_t > ( r.symbols.count ( ) ) || r.symbol_of [ static_cast < int32_t > ( symbol ) ] < 0 || offset < 0 || offset > bytes.count ( ) - ( wide ? 8 : 4 ) || ( !wide && held != static_cast < int32_t > ( held ) ) )
 		return false;
 
-	if ( kind == X64_REACHES_THREAD_SLOT && !x64_reaches_thread_load ( bytes, offset ) ) {
+	if ( kind == X64_REACHES_THREAD_SLOT && ( offset < 3 || !x64_reaches_thread_load ( bytes.data ( ) + offset - 3 ) ) ) {
 
 		r.why->add ( "a thread variable is reached by an instruction this linker does not know" );
 		return false;
@@ -77,6 +74,7 @@ code::elf_object_reach code::x64_reaches_write ( const coff_object& from, const 
 	bool wide = moved.kind == COFF_AMD64_ADDR64;
 	bool distance = moved.kind >= COFF_AMD64_REL32 && moved.kind <= COFF_AMD64_REL32_5;
 	int64_t held = wide ? static_cast < int64_t > ( coff_get64 ( at ) ) : static_cast < int32_t > ( coff_get32 ( at ) );
+	bool slot = moved.kind == X64_REACHES_BY_THREAD;
 	elf_object_reach made;
 
 	if ( wide )
@@ -84,8 +82,8 @@ code::elf_object_reach code::x64_reaches_write ( const coff_object& from, const 
 	else
 		coff_put32 ( at, 0 );
 
-	made.kind = wide ? X64_REACHES_ADDRESS : moved.kind == COFF_AMD64_SECREL && !coff_is_note ( section ) ? X64_REACHES_THREAD_OFFSET : moved.kind == COFF_AMD64_ADDR32NB || moved.kind == COFF_AMD64_SECREL ? X64_REACHES_ADDRESS32 : function ? X64_REACHES_CALL : X64_REACHES_DISTANCE;
-	made.addend = distance ? held - 4 - ( moved.kind - COFF_AMD64_REL32 ) : held;
+	made.kind = wide ? X64_REACHES_ADDRESS : slot ? X64_REACHES_THREAD_SLOT : moved.kind == COFF_AMD64_SECREL && !coff_is_note ( section ) ? X64_REACHES_THREAD_OFFSET : moved.kind == COFF_AMD64_ADDR32NB || moved.kind == COFF_AMD64_SECREL ? X64_REACHES_ADDRESS32 : function ? X64_REACHES_CALL : X64_REACHES_DISTANCE;
+	made.addend = distance ? held - 4 - ( moved.kind - COFF_AMD64_REL32 ) : slot ? held - 4 : held;
 
 	return made;
 
@@ -93,11 +91,20 @@ code::elf_object_reach code::x64_reaches_write ( const coff_object& from, const 
 
 void code::x64_reaches_from_code ( const assembled_relocation& moved, coff_relocation& made ) {
 
-	made.kind = moved.kind == ENCODE_SECTION_RELATIVE ? COFF_AMD64_SECREL : COFF_AMD64_REL32;
+	made.kind = moved.kind == ENCODE_SECTION_RELATIVE ? COFF_AMD64_SECREL : moved.kind == ENCODE_THREAD_SLOT ? X64_REACHES_BY_THREAD : COFF_AMD64_REL32;
 
 }
 
-code::layout_reach code::x64_reaches_apply ( const coff_relocation& moved, uint8_t* at, int64_t place, int64_t target ) {
+code::layout_reach code::x64_reaches_apply ( link_state& s, const coff_relocation& moved, uint8_t* at, int64_t place, int64_t target ) {
+
+	if ( moved.kind == X64_REACHES_BY_THREAD ) {
+
+		x64_reaches_thread_load ( at - 3 );
+		coff_put32 ( at, static_cast < uint32_t > ( elf_image_thread_offset ( s, target ) ) );
+
+		return layout_reach::DONE;
+
+	}
 
 	if ( moved.kind < COFF_AMD64_REL32 || moved.kind > COFF_AMD64_REL32_5 )
 		return layout_reach::UNKNOWN;

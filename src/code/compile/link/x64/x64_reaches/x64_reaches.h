@@ -13,12 +13,13 @@
 #define X64_REACHES_THREAD_OFFSET 23u
 #define X64_REACHES_SLOT_SHORT 41u
 #define X64_REACHES_SLOT_LONG 42u
+#define X64_REACHES_BY_THREAD 0x100
 #define X64_REACHES_THUNK 8
 #define X64_REACHES_THUNK_JUMP 6
 
 namespace code {
 
-	bool x64_reaches_thread_load ( stock::list < uint8_t >& bytes, int64_t offset );
+	bool x64_reaches_thread_load ( uint8_t* at );
 
 	bool x64_reaches_read ( elf_reading& r, int32_t section, int64_t offset, uint32_t symbol, uint32_t kind, int64_t addend );
 
@@ -26,7 +27,7 @@ namespace code {
 
 	void x64_reaches_from_code ( const assembled_relocation& moved, coff_relocation& made );
 
-	layout_reach x64_reaches_apply ( const coff_relocation& moved, uint8_t* at, int64_t place, int64_t target );
+	layout_reach x64_reaches_apply ( link_state& s, const coff_relocation& moved, uint8_t* at, int64_t place, int64_t target );
 
 	void x64_reaches_thunk ( uint8_t* at, int64_t place, int64_t slot );
 

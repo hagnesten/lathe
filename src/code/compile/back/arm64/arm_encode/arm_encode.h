@@ -163,7 +163,7 @@ namespace code {
 
 	bool arm_encode_memory ( encode_output& out, uint32_t plain, uint32_t near, uint32_t indexed, uint8_t size, int32_t reg, const machine_operand& at );
 
-	void arm_encode_slot ( encode_output& out, int32_t to, int32_t symbol );
+	void arm_encode_slot ( encode_output& out, int32_t to, int32_t symbol, bool thread );
 
 	bool arm_encode_address ( encode_output& out, int32_t to, const machine_operand& at );
 

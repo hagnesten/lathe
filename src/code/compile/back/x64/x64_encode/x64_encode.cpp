@@ -833,13 +833,15 @@ bool code::x64_encode_one ( encode_output& out, const machine_instruction& one, 
 			int32_t number = x64_encode_number ( a.reg );
 			encode_fixup fixup;
 
-			encode_byte ( out, static_cast < uint8_t > ( 0x48 | ( number >= 8 ? 0x01 : 0x00 ) ) );
-			encode_byte ( out, 0x81 );
-			encode_byte ( out, static_cast < uint8_t > ( 0xC0 | ( number & 7 ) ) );
+			bool slot = b.kind == machine_kind::MEMORY;
+
+			encode_byte ( out, static_cast < uint8_t > ( 0x48 | ( number < 8 ? 0x00 : slot ? 0x04 : 0x01 ) ) );
+			encode_byte ( out, slot ? 0x03 : 0x81 );
+			encode_byte ( out, static_cast < uint8_t > ( slot ? 0x05 | ( number & 7 ) << 3 : 0xC0 | ( number & 7 ) ) );
 			fixup.offset = out.bytes.count ( );
 			fixup.symbol = b.symbol;
 			fixup.addend = 0;
-			fixup.kind = ENCODE_SECTION_RELATIVE;
+			fixup.kind = slot ? ENCODE_THREAD_SLOT : ENCODE_SECTION_RELATIVE;
 			out.fixups.push ( fixup );
 			encode_value ( out, 0, 4 );
 

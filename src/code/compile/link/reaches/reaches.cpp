@@ -143,6 +143,6 @@ code::layout_reach code::reaches_apply ( link_state& s, const coff_relocation& m
 	if ( s.options.processor == os::processor_kind::ARM64 )
 		return arm_reaches_apply ( s, moved, at, place, target, absolute );
 
-	return x64_reaches_apply ( moved, at, place, target );
+	return x64_reaches_apply ( s, moved, at, place, target );
 
 }

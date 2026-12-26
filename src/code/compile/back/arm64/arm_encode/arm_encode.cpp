@@ -241,7 +241,7 @@ bool code::arm_encode_memory ( encode_output& out, uint32_t plain, uint32_t near
 
 	if ( at.symbol >= 0 && ( at.scale & ARM_ENCODE_SLOT ) != 0 ) {
 
-		arm_encode_slot ( out, ARM_X16, at.symbol );
+		arm_encode_slot ( out, ARM_X16, at.symbol, false );
 		base = ARM_X16;
 
 		if ( !arm_encode_reaches ( offset, size ) ) {
@@ -312,11 +312,11 @@ bool code::arm_encode_memory ( encode_output& out, uint32_t plain, uint32_t near
 
 }
 
-void code::arm_encode_slot ( encode_output& out, int32_t to, int32_t symbol ) {
+void code::arm_encode_slot ( encode_output& out, int32_t to, int32_t symbol, bool thread ) {
 
-	arm_encode_symbol ( out, ARM_ENCODE_SLOT_PAGE, symbol, 0 );
+	arm_encode_symbol ( out, thread ? ARM_ENCODE_THREAD_PAGE : ARM_ENCODE_SLOT_PAGE, symbol, 0 );
 	arm_encode_word ( out, ARM_PAGE | arm_encode_field ( to ) );
-	arm_encode_symbol ( out, ARM_ENCODE_SLOT_LOAD, symbol, 0 );
+	arm_encode_symbol ( out, thread ? ARM_ENCODE_THREAD_SLOT : ARM_ENCODE_SLOT_LOAD, symbol, 0 );
 	arm_encode_word ( out, arm_encode_access ( ARM_LOAD_NUMBER, 8, to, to ) );
 
 }
@@ -325,7 +325,7 @@ bool code::arm_encode_address ( encode_output& out, int32_t to, const machine_op
 
 	if ( at.symbol >= 0 && ( at.scale & ARM_ENCODE_SLOT ) != 0 ) {
 
-		arm_encode_slot ( out, to, at.symbol );
+		arm_encode_slot ( out, to, at.symbol, false );
 
 		if ( at.value != 0 )
 			arm_encode_sum ( out, to, to, at.value, ARM_X16 );
@@ -630,6 +630,15 @@ bool code::arm_encode_one ( encode_output& out, const machine_instruction& one, 
 
 			if ( b.kind != machine_kind::REGISTER )
 				arm_encode_word ( out, ARM_THREAD_POINTER | reg );
+
+			if ( b.kind == machine_kind::IMMEDIATE ) {
+
+				arm_encode_slot ( out, ARM_X16, one.target, true );
+				arm_encode_word ( out, ARM_ENCODE_WIDE | ARM_ADD | static_cast < uint32_t > ( ARM_X16 ) << 16 | reg << 5 | reg );
+
+				return true;
+
+			}
 
 			arm_encode_symbol ( out, ARM_ENCODE_THREAD_HIGH, one.target, 0 );
 			arm_encode_word ( out, ARM_ENCODE_WIDE | ARM_ADD_NUMBER | 0x400000u | block << 5 | reg );

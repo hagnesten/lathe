@@ -1161,7 +1161,9 @@ void code::arm_select_thread ( select_state& s, const ir_instruction& one, int32
 
 	if ( one.extra < 0 ) {
 
-		select_emit ( s, machine_op::ARM_THREAD, 8, machine_register ( made, 8 ), machine_operand ( ) ).target = static_cast < int32_t > ( one.number );
+		bool outside = !s.module->symbols [ static_cast < int32_t > ( one.number ) ].defined;
+
+		select_emit ( s, machine_op::ARM_THREAD, 8, machine_register ( made, 8 ), outside ? machine_immediate ( 0, 8 ) : machine_operand ( ) ).target = static_cast < int32_t > ( one.number );
 
 		return;
 
