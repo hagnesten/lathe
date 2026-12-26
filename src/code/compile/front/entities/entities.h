@@ -512,6 +512,7 @@ namespace code {
 	struct template_entry {
 
 		bool renamed = false;
+		int32_t within = -1;
 		bool is_function = false;
 		int32_t nested = -1;
 		bool is_alias = false;

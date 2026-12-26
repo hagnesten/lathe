@@ -15,6 +15,7 @@ namespace code {
 		int32_t scope = -1;
 		int32_t place = -1;
 		int32_t name = -1;
+		int32_t within = -1;
 		token_span needs;
 
 	};
@@ -26,6 +27,8 @@ namespace code {
 	bool templated_class_ahead ( const translation& t, int32_t ahead = 0 );
 
 	bool templated_class_head ( translation& t, class_head& out );
+
+	bool templated_through ( translation& t, class_head& out );
 
 	int32_t templated_named_class ( translation& t, int32_t scope, int32_t name );
 

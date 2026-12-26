@@ -143,6 +143,47 @@ bool code::templated_class_head ( translation& t, class_head& out ) {
 
 }
 
+bool code::templated_through ( translation& t, class_head& out ) {
+
+	while ( out.name >= 0 && read_mark ( t, "<" ) && read_mark ( t, "::", read_angle_close ( t, t.at ) + 1 - t.at ) ) {
+
+		int32_t outer = templated_named_class ( t, out.scope, out.name );
+		stock::list < template_argument > raw;
+		stock::list < template_argument > whole;
+
+		if ( outer < 0 || !templates_argument_list ( t, raw ) || !templates_normalize ( t, outer, raw, whole, out.place ) )
+			return false;
+
+		int32_t type = instances_class ( t, outer, whole.data ( ), whole.count ( ), out.place );
+
+		if ( !types_is_record ( t.types, type ) )
+			return false;
+
+		out.scope = t.records [ types_at ( t.types, type ).entity ].members;
+		out.within = declarations_inside ( t, out.scope );
+		t.at++;
+		out.name = read_name ( t );
+
+		while ( out.name >= 0 && read_take_mark ( t, "::" ) ) {
+
+			int32_t found = scopes_find_here ( t, out.scope, out.name );
+
+			out.scope = found < 0 ? -1 : qualify_scope_of_symbol ( t, found );
+
+			if ( out.scope < 0 )
+				return false;
+
+			out.within = declarations_inside ( t, out.scope );
+			out.name = read_name ( t );
+
+		}
+
+	}
+
+	return out.name >= 0;
+
+}
+
 int32_t code::templated_named_class ( translation& t, int32_t scope, int32_t name ) {
 
 	int32_t found = scopes_find ( t, scope, name );
@@ -257,6 +298,7 @@ void code::templated_partial ( translation& t, const class_head& head, const sto
 	made.needs = head.needs;
 	made.place = head.place;
 	made.marks_first = head.marks_first;
+	made.within = head.within;
 	made.record = scopes_record_of ( t, t.current );
 	t.at = close + 1;
 	read_skip_attributes ( t );
@@ -297,7 +339,7 @@ void code::templated_class ( translation& t, stock::list < template_parameter >&
 
 	head.needs = needs;
 
-	if ( !templated_class_head ( t, head ) ) {
+	if ( !templated_class_head ( t, head ) || !templated_through ( t, head ) ) {
 
 		read_skip_statement ( t );
 
@@ -387,14 +429,19 @@ void code::templated_primary ( translation& t, const class_head& head, stock::li
 
 	template_entry& made = t.templates [ primary ];
 
-	if ( made.has_body )
+	bool replaces = head.within >= 0 && head.within == head.scope;
+
+	if ( made.has_body && !replaces )
 		read_problem ( t, head.place, "this class template is defined twice" );
+	else if ( replaces )
+		made.outsides.clear ( );
 
 	made.first = t.at;
 	made.is_class = head.is_class;
 	made.is_final = is_final;
 	made.bases_first = bases_first;
 	made.marks_first = head.marks_first;
+	made.within = replaces ? -1 : head.within;
 	read_skip_balanced ( t );
 	made.end = t.at;
 	made.has_body = true;

@@ -194,6 +194,15 @@ void code::instances_complete ( translation& t, int32_t record_index ) {
 	else if ( t.templates [ template_index ].renamed )
 		t.scopes [ members ].parent = templates_bind ( t, template_index, arguments.data ( ), count );
 
+	if ( t.templates [ source ].within >= 0 ) {
+
+		int32_t inner = chosen >= 0 ? t.scopes [ members ].parent : templates_bind ( t, template_index, arguments.data ( ), count );
+
+		t.scopes [ inner ].parent = t.templates [ source ].within;
+		t.scopes [ members ].parent = inner;
+
+	}
+
 	replay_state before;
 	quiet_state heard;
 	int32_t emit = t.emit;
