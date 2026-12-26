@@ -209,6 +209,8 @@ void navigation::mesh_connect_jumps ( mesh& of ) {
 		made.count = 2;
 		made.area = of.jumps [ j ].area;
 		made.kind = MESH_POLYGON_JUMP;
+		made.leap = of.jumps [ j ].kind;
+		made.way = of.jumps [ j ].way;
 		made.middle = ( froms [ j ] + tos [ j ] ) * 0.5f;
 		of.points.push ( froms [ j ] );
 		of.corners.push ( of.points.count ( ) - 1 );
@@ -221,6 +223,30 @@ void navigation::mesh_connect_jumps ( mesh& of ) {
 	stock::list < mesh_link > moved;
 	stock::list < int32_t > firsts;
 	stock::list < int32_t > counts;
+	stock::list < int32_t > heads;
+	stock::list < int32_t > nexts;
+
+	heads.fill ( ground, MESH_NONE );
+	nexts.fill ( of.jumps.count ( ) * 2, MESH_NONE );
+
+	auto wait_at = [ & ] ( int32_t polygon, int32_t entry ) {
+
+		nexts [ entry ] = heads [ polygon ];
+		heads [ polygon ] = entry;
+
+	};
+
+	for ( int32_t j = of.jumps.count ( ) - 1; j >= 0; j-- ) {
+
+		if ( starts [ j ] == QUERIES_NONE || ends [ j ] == QUERIES_NONE )
+			continue;
+
+		if ( of.jumps [ j ].both_ways )
+			wait_at ( ends [ j ], j * 2 + 1 );
+
+		wait_at ( starts [ j ], j * 2 );
+
+	}
 
 	for ( int32_t p = 0; p < ground; p++ ) {
 
@@ -231,36 +257,16 @@ void navigation::mesh_connect_jumps ( mesh& of ) {
 		for ( int32_t l = 0; l < one.links_count; l++ )
 			moved.push ( of.links [ one.links_first + l ] );
 
-		for ( int32_t j = 0; j < of.jumps.count ( ); j++ ) {
+		for ( int32_t entry = heads [ p ]; entry != MESH_NONE; entry = nexts [ entry ] ) {
 
-			bool linked = starts [ j ] != QUERIES_NONE && ends [ j ] != QUERIES_NONE;
+			int32_t j = entry / 2;
+			mesh_link made;
 
-			if ( !linked )
-				continue;
-
-			if ( starts [ j ] == p ) {
-
-				mesh_link made;
-
-				made.to = ground + j;
-				made.kind = MESH_LINK_JUMP;
-				made.left = froms [ j ];
-				made.right = froms [ j ];
-				moved.push ( made );
-
-			}
-
-			if ( ends [ j ] == p && of.jumps [ j ].both_ways ) {
-
-				mesh_link made;
-
-				made.to = ground + j;
-				made.kind = MESH_LINK_JUMP;
-				made.left = tos [ j ];
-				made.right = tos [ j ];
-				moved.push ( made );
-
-			}
+			made.to = ground + j;
+			made.kind = MESH_LINK_JUMP;
+			made.left = entry % 2 == 0 ? froms [ j ] : tos [ j ];
+			made.right = made.left;
+			moved.push ( made );
 
 		}
 
@@ -451,6 +457,7 @@ void navigation::mesh_pack ( const mesh& of, stock::list < uint8_t >& out ) {
 	for ( int32_t i = 0; i < SOURCES_AREAS; i++ )
 		head.costs [ i ] = of.costs [ i ];
 
+	head.leaps = of.leaps;
 	stock::bytes_copy ( head.kinds, of.kinds, SOURCES_AREAS );
 
 	head.tiles = of.tiles.count ( );
@@ -497,6 +504,8 @@ void navigation::mesh_pack ( const mesh& of, stock::list < uint8_t >& out ) {
 		made.key = one.key;
 		made.both_ways = one.both_ways ? 1 : 0;
 		made.area = one.area;
+		made.kind = one.kind;
+		made.way = one.way;
 		mesh_put ( out, &made, sizeof ( made ) );
 
 	}
@@ -605,6 +614,7 @@ bool navigation::mesh_unpack ( const uint8_t* bytes, int32_t size, mesh& out ) {
 	for ( int32_t i = 0; i < SOURCES_AREAS; i++ )
 		out.costs [ i ] = head.costs [ i ];
 
+	out.leaps = head.leaps;
 	stock::bytes_copy ( out.kinds, head.kinds, SOURCES_AREAS );
 
 	int64_t at = ( sizeof ( mesh_head ) + 7 ) & ~static_cast < int64_t > ( 7 );
@@ -659,6 +669,8 @@ bool navigation::mesh_unpack ( const uint8_t* bytes, int32_t size, mesh& out ) {
 		one.key = made.key;
 		one.both_ways = made.both_ways != 0;
 		one.area = made.area;
+		one.kind = made.kind;
+		one.way = made.way;
 		out.jumps.push ( one );
 
 	}

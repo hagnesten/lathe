@@ -141,7 +141,25 @@ So one mesh serves ducks that swim and people that walk around. An agent plans a
 
 ### Links
 
-A `nav_link_3d` joins two places the mesh does not: its entity's position and `end`, an offset in the entity's own frame (2 meters ahead by default). Each end is fastened to the nearest point of the mesh. Agents cross a link in a straight line, as a jump or a drop, at `cost` times its length; with `both_ways` off they cross it only from the entity's end.
+A `nav_link_3d` joins two places the mesh does not: its entity's position and `end`, an offset in the entity's own frame (2 meters ahead by default). Each end is fastened to the nearest point of the mesh. Agents cross a link at `cost` times its length; with `both_ways` off they cross it only from the entity's end. `way` says how: `walk` in a straight line (the default), `jump` in an arc, `drop` over the edge and down, faster the deeper they fall, and `climb` up the wall at half their speed and over the edge. A drop that is crossed from below is a climb.
+
+### Jumps, drops and climbs it finds by itself
+
+A `nav_leaps_3d` beside a `nav_mesh_3d` looks for such places at the edges of the mesh whenever it is baked. It has up to four `kinds`; the first two are set to jumps and drops, and `walk` in `way` switches one off:
+
+| Field | Meaning |
+| --- | --- |
+| `way` | `jump`, `drop` or `climb` |
+| `across` | how far it goes over the ground at most, beyond the agent's own width: the widest gap of a jump, and how far from the wall a drop lands |
+| `up`, `down` | how far up and down it goes at most. A drop uses only `down` and a climb only `up` |
+| `every` | how far apart it looks for them along an edge (1) |
+| `cost` | how many times its length it costs to cross, so 3 takes it only when it saves a long walk |
+
+A place counts when an agent with the mesh's size gets through without touching anything, and when walking there would be at least twice as far. Two kinds of the same `way`, such as a short hop at `cost` 1 and a long leap at 4, make agents take the long one only when it pays.
+
+An agent's `leap` says how it is crossing a link right now, for the animation, and is `walk` on the ground. It finishes a jump it has begun, whatever its target does meanwhile. `leaps` of a [`nav_costs_3d`](#ground-for-some-and-not-for-others) weighs the four kinds for one agent, and 0 is for one that cannot do it: goblins climb, knights take the stairs.
+
+When something changes, only the edges near the tiles that were built again are looked at again. Baking takes longer the more edges there are; a larger `every` and shorter reaches cost less. The scene view draws each as an orange line the way it is crossed.
 
 ## In the editor
 

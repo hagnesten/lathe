@@ -1,4 +1,5 @@
 #include "workshop/wayfinding/wayfinding.h"
+#include "navigation/building/leaps/leaps.h"
 #include "workshop/journal/journal.h"
 #include "play/sensing/sensing.h"
 #include "play/winging/winging.h"
@@ -205,7 +206,6 @@ void workshop::wayfinding_overlay ( const world::world& in, world::entity chosen
 	wayfinding_mesh ( view, eye, wayfinding_spacing ( view, distance ), lines );
 
 	int32_t drawn = 0;
-	world::entity fallback = wayfinding_mesh_of ( in, lathe::nav_agent_3d ( ) );
 
 	for ( int32_t index = 0; in.types.nav_agent_3d >= 0 && index < in.entities.slots.count ( ) && drawn < WAYFINDING_PATHS_MOST; index++ ) {
 
@@ -219,7 +219,7 @@ void workshop::wayfinding_overlay ( const world::world& in, world::entity chosen
 		stock::bytes_copy ( &agent, world::world_read ( in, one, in.types.nav_agent_3d ), sizeof ( agent ) );
 		stock::bytes_copy ( &named, &agent.mesh, 8 );
 
-		if ( !( ( named.valid ( ) ? named : fallback ) == chosen ) )
+		if ( !( ( named.valid ( ) ? named : wayfinding_mesh_of ( in, agent ) ) == chosen ) )
 			continue;
 
 		wayfinding_path ( in, one, eye, over );
@@ -423,14 +423,17 @@ void workshop::wayfinding_jump ( const navigation::mesh_view& view, int32_t poly
 	stock::vector3 from = navigation::queries_corner ( view, polygon, 0 );
 	stock::vector3 to = navigation::queries_corner ( view, polygon, 1 );
 	float rise = stock::max ( WAYFINDING_JUMP_RISE, stock::length ( to - from ) * 0.25f );
+	uint32_t way = navigation::leaps_way ( view.polygons [ polygon ].way, from, to );
 	stock::vector3 last = from;
 
 	for ( int32_t i = 1; i <= WAYFINDING_JUMP_STEPS; i++ ) {
 
 		float t = static_cast < float > ( i ) / static_cast < float > ( WAYFINDING_JUMP_STEPS );
-		stock::vector3 next = from + ( to - from ) * t;
+		stock::vector3 next = navigation::leaps_at ( way, from, to, t );
 
-		next.y += rise * 4.0f * t * ( 1.0f - t );
+		if ( way == lathe::NAV_WAY_WALK )
+			next.y += rise * 4.0f * t * ( 1.0f - t );
+
 		wayfinding_segment ( out, eye, last, next, WAYFINDING_LIFT, color );
 		last = next;
 
@@ -500,6 +503,7 @@ world::entity workshop::wayfinding_mesh_of ( const world::world& in, const lathe
 	world::entity named;
 	world::entity best;
 	uint64_t best_key = 0;
+	navigation::mesh_settings held;
 	navigation::mesh_view view;
 
 	stock::bytes_copy ( &named, &agent.mesh, 8 );
@@ -516,10 +520,14 @@ world::entity workshop::wayfinding_mesh_of ( const world::world& in, const lathe
 
 		uint64_t key = world::scene_key ( in, one );
 
-		if ( !best.valid ( ) || key < best_key ) {
+		bool fits = play::navigating_fits ( agent, view.settings, best.valid ( ) ? &held : nullptr );
+		bool same = best.valid ( ) && !fits && !play::navigating_fits ( agent, held, &view.settings );
+
+		if ( fits || ( same && key < best_key ) ) {
 
 			best = one;
 			best_key = key;
+			held = view.settings;
 
 		}
 

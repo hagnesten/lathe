@@ -14,6 +14,28 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::nav_agent_3d_state > [ ] = { "idle", "moving", "arrived", "blocked" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::nav_way > [ ] = { "walk", "jump", "drop", "climb" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::nav_leap > [ ] = {
+
+		ROWS_FIELD ( lathe::nav_leap, way, .names = rows_names < lathe::nav_way > ( ), .tip = "Jump, drop or climb; walk switches this kind off" ),
+		ROWS_FIELD ( lathe::nav_leap, across, .least = 0.0, .most = 100.0, .tip = "How far it goes over the ground at most, in meters, beyond the agent's own width" ),
+		ROWS_FIELD ( lathe::nav_leap, up, .least = 0.0, .most = 100.0, .tip = "How far up it goes at most, in meters" ),
+		ROWS_FIELD ( lathe::nav_leap, down, .least = 0.0, .most = 100.0, .tip = "How far down it goes at most, in meters" ),
+		ROWS_FIELD ( lathe::nav_leap, every, .least = 0.1, .most = 100.0, .tip = "How far apart it looks for them along an edge, in meters" ),
+		ROWS_FIELD ( lathe::nav_leap, cost, .least = 0.01, .tip = "How many times its length it costs to cross" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::nav_leaps_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::nav_leaps_3d, kinds, .tip = "Up to four kinds of jump that it looks for at the edges of the mesh" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::nav_mesh_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::nav_mesh_3d, agent_radius, .least = 0.0, .most = 50.0, .tip = "Meters kept clear of walls and drops" ),
@@ -50,7 +72,7 @@ namespace world {
 		ROWS_FIELD ( lathe::nav_agent_3d, planned ),
 		ROWS_FIELD ( lathe::nav_agent_3d, mesh, .tip = "The navigation mesh to walk; none walks the one made for its size" ),
 		ROWS_FIELD ( lathe::nav_agent_3d, priced ),
-		ROWS_FIELD ( lathe::nav_agent_3d, unused ),
+		ROWS_FIELD ( lathe::nav_agent_3d, leap, .names = rows_names < lathe::nav_way > ( ) ),
 		ROWS_FIELD ( lathe::nav_agent_3d, path )
 
 	};
@@ -113,6 +135,7 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::nav_costs_3d > [ ] = {
 
+		ROWS_FIELD ( lathe::nav_costs_3d, leaps, .least = 0.0, .tip = "The same for each kind of jump in the mesh's nav_leaps_3d; 0 for one it cannot do" ),
 		ROWS_FIELD ( lathe::nav_costs_3d, costs, .least = 0.0, .tip = "How many times as much each kind of ground costs it; 0 closes that kind to it" )
 
 	};
@@ -123,7 +146,8 @@ namespace world {
 		ROWS_FIELD ( lathe::nav_link_3d, end ),
 		ROWS_FIELD ( lathe::nav_link_3d, cost ),
 		ROWS_FIELD ( lathe::nav_link_3d, both_ways ),
-		ROWS_FIELD ( lathe::nav_link_3d, spare, .spare = true )
+		ROWS_FIELD ( lathe::nav_link_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::nav_link_3d, way, .names = rows_names < lathe::nav_way > ( ), .tip = "In a straight line, in an arc, over an edge and down, or up and over it" )
 
 	};
 

@@ -1,4 +1,5 @@
 #include "play/navigating/navigating.h"
+#include "navigation/building/leaps/leaps.h"
 #include "play/attaching/attaching.h"
 #include "play/solids/solids.h"
 #include "play/sharing/sharing.h"
@@ -229,6 +230,11 @@ uint64_t play::navigating_gather ( world::world& in, world::entity mesh, const l
 	out.solids.clear ( );
 	out.areas.clear ( );
 	out.links.clear ( );
+	out.leaping = world::cells_read ( in, mesh, in.types.nav_leaps_3d, out.leaps );
+
+	if ( out.leaping )
+		hash = stock::hash_bytes ( &out.leaps, sizeof ( out.leaps ), hash );
+
 	bool still = desc.from == TYPES_NAV_FROM_STILL;
 
 	navigating_sorted ( in, still ? in.types.still : in.types.collider_3d, found );
@@ -290,6 +296,10 @@ uint64_t play::navigating_gather ( world::world& in, world::entity mesh, const l
 			( side == 0 ? out.areas : out.links ).push ( one );
 			hash = stock::hash_bytes ( &side, 4, hash );
 			hash = stock::hash_bytes ( world::world_read ( in, one, marks [ side ] ), side == 0 ? static_cast < int32_t > ( sizeof ( lathe::nav_area_3d ) ) : NAVIGATING_MARK_BYTES, hash );
+
+			if ( side == 1 )
+				hash = stock::hash_bytes ( world::world_read ( in, one, marks [ side ] ) + __builtin_offsetof ( lathe::nav_link_3d, way ), 4, hash );
+
 			hash = navigating_hash_place ( in, one, hash );
 
 		}
@@ -325,7 +335,8 @@ bool play::navigating_costs ( const world::world& in, world::entity one, const n
 
 	for ( int32_t i = 0; i < SOURCES_AREAS; i++ ) {
 
-		float times = view.kinds [ i ] < LATHE_NAV_KINDS ? own.costs [ view.kinds [ i ] ] : 1.0f;
+		int32_t kind = view.kinds [ i ];
+		float times = kind < LATHE_NAV_KINDS ? own.costs [ kind ] : kind < LATHE_NAV_KINDS + LATHE_NAV_LEAPS ? own.leaps [ kind - LATHE_NAV_KINDS ] : 1.0f;
 
 		out [ i ] = view.costs [ i ] > 0.0f && stock::is_finite ( times ) && times > 0.0f ? view.costs [ i ] * times : MESH_BLOCKED;
 
@@ -341,7 +352,7 @@ const float* play::navigating_table ( const navigating_walker& walker ) {
 
 }
 
-void play::navigating_sources ( const world::world& in, const navigating_inputs& inputs, navigation::source_set& out, float* costs, uint8_t* kinds ) {
+void play::navigating_sources ( const world::world& in, navigating_inputs& inputs, navigation::source_set& out, float* costs, uint8_t* kinds ) {
 
 	stock::list < navigating_area > distinct;
 	physics::space scratch;
@@ -375,6 +386,10 @@ void play::navigating_sources ( const world::world& in, const navigating_inputs&
 
 	}
 
+	for ( int32_t k = 0; inputs.leaping && k < LATHE_NAV_LEAPS; k++ )
+		if ( inputs.leaps.kinds [ k ].way != lathe::NAV_WAY_WALK )
+			note ( inputs.leaps.kinds [ k ].cost, false, static_cast < uint8_t > ( LATHE_NAV_KINDS + k ) );
+
 	stock::sort_stable ( distinct, [ ] ( const navigating_area& a, const navigating_area& b ) {
 
 		return a.cost < b.cost || ( a.cost == b.cost && a.kind < b.kind );
@@ -387,6 +402,11 @@ void play::navigating_sources ( const world::world& in, const navigating_inputs&
 		kinds [ NAVIGATING_AREA_FIRST + i ] = distinct [ i ].kind;
 
 	}
+
+	inputs.found = navigation::leap_set ( );
+
+	if ( inputs.leaping )
+		navigating_leaps ( inputs.leaps, distinct, inputs.found );
 
 	for ( world::entity one : inputs.solids ) {
 
@@ -468,7 +488,7 @@ void play::navigating_sources ( const world::world& in, const navigating_inputs&
 		stock::vector3 reach = { link.end.x * placed.scale.x, link.end.y * placed.scale.y, link.end.z * placed.scale.z };
 		stock::vector3 to = from + stock::rotate ( stock::normalize ( placed.rotation ), reach );
 
-		navigation::sources_add_jump ( out, from, to, link.both_ways, navigating_area_of ( distinct, link.cost, false, 0 ), navigating_key ( in, one ) );
+		navigation::sources_add_jump ( out, from, to, link.both_ways, navigating_area_of ( distinct, link.cost, false, 0 ), navigating_key ( in, one ), static_cast < uint8_t > ( stock::min < uint32_t > ( link.way, lathe::NAV_WAY_CLIMB ) ) );
 
 	}
 
@@ -514,7 +534,7 @@ bool play::navigating_build ( world::world& in, world::entity mesh, bool fresh )
 	}
 
 	stock::bytes_copy ( made.kinds, kinds, SOURCES_AREAS );
-	navigation::tiles_update ( settings, costs, sources, made, work );
+	navigation::tiles_update ( settings, costs, sources, made, work, &inputs.found );
 	navigation::mesh_pack ( made, bytes );
 
 	bool same = valid && size == bytes.count ( ) && stock::bytes_equal ( baked, bytes.data ( ), size );
@@ -679,7 +699,10 @@ void play::navigating_plan ( const navigation::mesh_view& view, navigation::path
 
 }
 
-bool play::navigating_jump ( const navigation::mesh_view& view, stock::vector3 from, stock::vector3 to ) {
+int32_t play::navigating_jump ( const navigation::mesh_view& view, stock::vector3 from, stock::vector3 to ) {
+
+	const stock::vector3 nudge = { NAVIGATING_JUMP_NEAR, 0.0f, NAVIGATING_JUMP_NEAR };
+	stock::list < int32_t > near_by;
 
 	auto same = [ ] ( stock::vector3 a, stock::vector3 b ) {
 
@@ -687,17 +710,91 @@ bool play::navigating_jump ( const navigation::mesh_view& view, stock::vector3 f
 
 	};
 
-	for ( int32_t p = view.polygon_count - 1; p >= 0 && view.polygons [ p ].kind == MESH_POLYGON_JUMP; p-- ) {
+	navigation::queries_polygons_in_tiles ( view, from - nudge, from + nudge, near_by );
 
-		stock::vector3 a = navigation::queries_corner ( view, p, 0 );
-		stock::vector3 b = navigation::queries_corner ( view, p, 1 );
+	for ( int32_t p : near_by ) {
 
-		if ( ( same ( from, a ) && same ( to, b ) ) || ( same ( from, b ) && same ( to, a ) ) )
-			return true;
+		const navigation::mesh_polygon& one = view.polygons [ p ];
+
+		for ( int32_t l = 0; l < one.links_count; l++ ) {
+
+			const navigation::mesh_link& link = view.links [ one.links_first + l ];
+
+			if ( link.kind != MESH_LINK_JUMP || !same ( link.left, from ) || link.to < 0 || link.to >= view.polygon_count )
+				continue;
+
+			if ( same ( to, navigation::queries_corner ( view, link.to, 0 ) ) || same ( to, navigation::queries_corner ( view, link.to, 1 ) ) )
+				return link.to;
+
+		}
 
 	}
 
+	return -1;
+
+}
+
+bool play::navigating_leap ( uint32_t way, stock::vector3 from, stock::vector3 to, float step, stock::vector3& at, float& budget ) {
+
+	const stock::vector3 across = { to.x - from.x, 0.0f, to.z - from.z };
+	const float flat = stock::length ( across );
+	const float high = stock::abs ( to.y - from.y );
+	const float over = flat > NAVIGATING_CLOSE ? stock::clamp ( ( ( at.x - from.x ) * across.x + ( at.z - from.z ) * across.z ) / flat, 0.0f, flat ) : 0.0f;
+	const float raised = stock::clamp ( stock::abs ( at.y - from.y ), 0.0f, high );
+	bool jumps = way == lathe::NAV_WAY_JUMP;
+	float whole = jumps ? stock::length ( to - from ) : flat + high;
+	float gone = jumps ? ( flat > NAVIGATING_CLOSE ? over / flat * whole : whole ) : over + raised;
+	bool falls = way == lathe::NAV_WAY_DROP && over >= flat - NAVIGATING_CLOSE;
+	bool climbs = way == lathe::NAV_WAY_CLIMB && raised < high - NAVIGATING_CLOSE;
+
+	if ( falls )
+		budget += stock::sqrt ( NAVIGATING_FALL * raised ) * step;
+
+	if ( climbs )
+		budget *= NAVIGATING_CLIMB_PACE;
+
+	float left = whole - gone;
+
+	if ( budget >= left || !( whole > NAVIGATING_CLOSE ) ) {
+
+		budget = stock::max ( budget - left, 0.0f );
+		at = to;
+
+		return true;
+
+	}
+
+	at = navigation::leaps_at ( way, from, to, ( gone + budget ) / whole );
+	budget = 0.0f;
+
 	return false;
+
+}
+
+void play::navigating_leaps ( const lathe::nav_leaps_3d& from, const stock::list < navigating_area >& areas, navigation::leap_set& out ) {
+
+	auto sane = [ ] ( float value ) {
+
+		return stock::is_finite ( value ) ? stock::clamp ( value, 0.0f, 100.0f ) : 0.0f;
+
+	};
+
+	for ( int32_t k = 0; k < LATHE_NAV_LEAPS && k < SOURCES_LEAPS; k++ ) {
+
+		const lathe::nav_leap& one = from.kinds [ k ];
+		navigation::leap_kind& made = out.kinds [ k ];
+
+		if ( one.way == lathe::NAV_WAY_WALK || one.way > lathe::NAV_WAY_CLIMB )
+			continue;
+
+		made.way = one.way;
+		made.across = sane ( one.across );
+		made.up = sane ( one.up );
+		made.down = sane ( one.down );
+		made.every = stock::max ( sane ( one.every ), 0.1f );
+		made.area = navigating_area_of ( areas, one.cost, false, static_cast < uint8_t > ( LATHE_NAV_KINDS + k ) );
+
+	}
 
 }
 
@@ -770,10 +867,22 @@ void play::navigating_walk ( const navigation::mesh_view& view, navigating_walke
 		float apart = stock::length ( gap );
 		bool reached = apart <= budget;
 		stock::vector3 next = reached ? aim : walker.at + gap * ( budget / apart );
+		int32_t crossed = agent.corner > 0 ? navigating_jump ( view, navigating_corner ( walker, agent.corner - 1 ), aim ) : -1;
+		uint32_t way = crossed >= 0 ? navigation::leaps_way ( view.polygons [ crossed ].way, navigating_corner ( walker, agent.corner - 1 ), aim ) : lathe::NAV_WAY_WALK;
 
-		if ( agent.corner > 0 && navigating_jump ( view, navigating_corner ( walker, agent.corner - 1 ), aim ) ) {
+		if ( crossed >= 0 ) {
 
-			walker.at = next;
+			if ( way != lathe::NAV_WAY_WALK ) {
+
+				agent.leap = way;
+				reached = navigating_leap ( way, navigating_corner ( walker, agent.corner - 1 ), aim, step, walker.at, budget );
+				apart = 0.0f;
+
+			} else {
+
+				walker.at = next;
+
+			}
 
 			if ( reached ) {
 
@@ -923,7 +1032,7 @@ void play::navigating_separate ( const stock::list < navigating_mesh >& meshes, 
 
 	for ( navigating_walker& one : walkers ) {
 
-		if ( !one.placed || one.mesh < 0 || ( one.push.x == 0.0f && one.push.z == 0.0f ) )
+		if ( !one.placed || one.mesh < 0 || one.agent.leap != lathe::NAV_WAY_WALK || ( one.push.x == 0.0f && one.push.z == 0.0f ) )
 			continue;
 
 		stock::vector3 ended;
@@ -1005,7 +1114,7 @@ void play::navigating_ahead ( const stock::list < navigating_mesh >& meshes, sto
 		if ( !one.placed || one.mesh < 0 || !( one.agent.ahead > 0.0f ) || one.agent.state != lathe::NAV_AGENT_MOVING || one.agent.corner >= count )
 			continue;
 
-		if ( one.agent.corner > 0 && navigating_jump ( meshes [ one.mesh ].view, navigating_corner ( one, one.agent.corner - 1 ), navigating_corner ( one, one.agent.corner ) ) )
+		if ( one.agent.corner > 0 && navigating_jump ( meshes [ one.mesh ].view, navigating_corner ( one, one.agent.corner - 1 ), navigating_corner ( one, one.agent.corner ) ) >= 0 )
 			continue;
 
 		int64_t x = place ( one.at.x );
@@ -1148,7 +1257,14 @@ void play::navigating_agents ( world::world& in, float step, const stock::list <
 
 			const navigation::mesh_view& view = meshes [ walker.mesh ].view;
 			int32_t count = navigating_corners ( walker );
-			bool flying = agent.going && agent.state == lathe::NAV_AGENT_MOVING && agent.corner > 0 && agent.corner < count && navigating_jump ( view, navigating_corner ( walker, agent.corner - 1 ), navigating_corner ( walker, agent.corner ) );
+			bool between = agent.state == lathe::NAV_AGENT_MOVING && agent.corner > 0 && agent.corner < count;
+			int32_t crossed = between ? navigating_jump ( view, navigating_corner ( walker, agent.corner - 1 ), navigating_corner ( walker, agent.corner ) ) : -1;
+
+			walker.leaping = crossed >= 0 && agent.leap != lathe::NAV_WAY_WALK ? view.polygons [ crossed ].way : lathe::NAV_WAY_WALK;
+
+			bool flying = crossed >= 0 && ( agent.going || walker.leaping != lathe::NAV_WAY_WALK );
+
+			agent.leap = lathe::NAV_WAY_WALK;
 
 			walker.priced = navigating_costs ( in, walker.one, view, walker.costs );
 			walker.placed = flying || navigating_place_on ( view, walker );
@@ -1165,6 +1281,15 @@ void play::navigating_agents ( world::world& in, float step, const stock::list <
 		}
 
 		const navigation::mesh_view& view = meshes [ walker.mesh ].view;
+
+		if ( walker.leaping != lathe::NAV_WAY_WALK ) {
+
+			agent.priced = meshes [ walker.mesh ].rebuilt ? NAVIGATING_PLAN_AGAIN : agent.priced;
+			navigating_walk ( view, walker, step );
+
+			continue;
+
+		}
 
 		if ( !agent.going ) {
 

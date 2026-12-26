@@ -18,6 +18,9 @@
 #define NAVIGATING_CLOSE 0.01f
 #define NAVIGATING_TURN_LEAST 0.05f
 #define NAVIGATING_JUMP_NEAR 0.02f
+#define NAVIGATING_FALL 19.62f
+#define NAVIGATING_CLIMB_PACE 0.5f
+#define NAVIGATING_PLAN_AGAIN 0xFFFFFFFEu
 #define NAVIGATING_AREA_FIRST 2
 #define NAVIGATING_CROWD_SLACK 0.05f
 #define NAVIGATING_SIDESTEP 0.25f
@@ -37,6 +40,9 @@ namespace play {
 		stock::list < world::entity > solids;
 		stock::list < world::entity > areas;
 		stock::list < world::entity > links;
+		lathe::nav_leaps_3d leaps;
+		bool leaping = false;
+		navigation::leap_set found;
 
 	};
 
@@ -66,6 +72,7 @@ namespace play {
 		int32_t polygon = -1;
 		float costs [ SOURCES_AREAS ] = { };
 		bool priced = false;
+		uint32_t leaping = 0;
 		const uint8_t* stored = nullptr;
 		int32_t stored_count = 0;
 		stock::list < stock::vector3 > path;
@@ -107,7 +114,7 @@ namespace play {
 
 	const float* navigating_table ( const navigating_walker& walker );
 
-	void navigating_sources ( const world::world& in, const navigating_inputs& inputs, navigation::source_set& out, float* costs, uint8_t* kinds );
+	void navigating_sources ( const world::world& in, navigating_inputs& inputs, navigation::source_set& out, float* costs, uint8_t* kinds );
 
 	bool navigating_build ( world::world& in, world::entity mesh, bool fresh );
 
@@ -127,7 +134,11 @@ namespace play {
 
 	void navigating_plan ( const navigation::mesh_view& view, navigation::path_search& search, navigating_walker& walker );
 
-	bool navigating_jump ( const navigation::mesh_view& view, stock::vector3 from, stock::vector3 to );
+	int32_t navigating_jump ( const navigation::mesh_view& view, stock::vector3 from, stock::vector3 to );
+
+	bool navigating_leap ( uint32_t way, stock::vector3 from, stock::vector3 to, float step, stock::vector3& at, float& budget );
+
+	void navigating_leaps ( const lathe::nav_leaps_3d& from, const stock::list < navigating_area >& areas, navigation::leap_set& out );
 
 	float navigating_left ( const navigating_walker& walker );
 

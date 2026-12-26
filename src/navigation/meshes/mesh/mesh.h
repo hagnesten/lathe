@@ -8,7 +8,7 @@
 
 #define MESH_NONE -1
 #define MESH_MAGIC 0x4D56414Eu
-#define MESH_FORMAT 2u
+#define MESH_FORMAT 3u
 #define MESH_POLYGON_GROUND 0
 #define MESH_POLYGON_JUMP 1
 #define MESH_LINK_EDGE 0
@@ -58,7 +58,8 @@ namespace navigation {
 		int32_t detail_count = 0;
 		uint8_t area = 0;
 		uint8_t kind = MESH_POLYGON_GROUND;
-		uint8_t spare [ 2 ] = { };
+		uint8_t leap = 0;
+		uint8_t way = 0;
 		stock::vector3 middle;
 
 	};
@@ -90,6 +91,7 @@ namespace navigation {
 		mesh_settings settings;
 		float costs [ SOURCES_AREAS ] = { };
 		uint8_t kinds [ SOURCES_AREAS ] = { };
+		leap_set leaps;
 		int32_t tiles = 0;
 		int32_t jumps = 0;
 		int32_t points = 0;
@@ -121,7 +123,9 @@ namespace navigation {
 		uint64_t key = 0;
 		uint8_t both_ways = 1;
 		uint8_t area = SOURCES_AREA_WALK;
-		uint8_t spare [ 6 ] = { };
+		uint8_t kind = 0;
+		uint8_t way = 0;
+		uint8_t spare [ 4 ] = { };
 
 	};
 
@@ -130,6 +134,7 @@ namespace navigation {
 		mesh_settings settings;
 		float costs [ SOURCES_AREAS ] = { };
 		uint8_t kinds [ SOURCES_AREAS ] = { };
+		leap_set leaps;
 		stock::list < mesh_tile > tiles;
 		stock::list < jump > jumps;
 		stock::list < stock::vector3 > points;

@@ -441,6 +441,8 @@ namespace world {
 		int32_t talk = TYPES_NONE;
 		int32_t nav_area_3d = TYPES_NONE;
 		int32_t nav_costs_3d = TYPES_NONE;
+		int32_t nav_leap = TYPES_NONE;
+		int32_t nav_leaps_3d = TYPES_NONE;
 		int32_t nav_link_3d = TYPES_NONE;
 		int32_t bone_2d = TYPES_NONE;
 		int32_t skin_2d = TYPES_NONE;

@@ -3432,6 +3432,38 @@ The ground that `nav_agent_3d` entities can walk on, built from the scene by its
 | `from` | `uint32_t` | `NAV_MESH_3D_SCENE` | The whole scene, only the entities under this one, or only those marked as still |
 | `layers` | `uint32_t` | `0xFFFFFFFFu` | A mask of the collider layers that count |
 
+### nav_way
+
+How an agent crosses a link
+
+| Value | What it does |
+| --- | --- |
+| `NAV_WAY_WALK` | In a straight line |
+| `NAV_WAY_JUMP` | In an arc |
+| `NAV_WAY_DROP` | Over the edge and down |
+| `NAV_WAY_CLIMB` | Up the wall and over the edge |
+
+### nav_leap
+
+One kind of jump that a navigation mesh looks for
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `way` | `uint32_t` | `NAV_WAY_WALK` | Jump, drop or climb; walk switches this kind off |
+| `across` | `float` | `2.0f` | How far it goes over the ground at most, in meters, beyond the agent's own width (0.0 to 100.0) |
+| `up` | `float` | `1.0f` | How far up it goes at most, in meters (0.0 to 100.0) |
+| `down` | `float` | `1.0f` | How far down it goes at most, in meters (0.0 to 100.0) |
+| `every` | `float` | `1.0f` | How far apart it looks for them along an edge, in meters (0.1 to 100.0) |
+| `cost` | `float` | `1.0f` | How many times its length it costs to cross |
+
+### nav_leaps_3d
+
+Beside a `nav_mesh_3d`, finds the places where agents can jump, drop or climb
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `kinds` | `nav_leap [ LATHE_NAV_LEAPS ]` | `{ { NAV_WAY_JUMP , 2.0f , 0.5f , 1.5f , 1.0f , 1.5f } , { NAV_WAY_DROP , 0.6f , 0.0f , 4.0f , 1.0f , 1.5f } , { } , { } }` | Up to four kinds of jump that it looks for at the edges of the mesh |
+
 ### nav_agent_3d_state
 
 How far an agent has come
@@ -3465,6 +3497,7 @@ Walks to a target over a `nav_mesh_3d`, around what is in the way
 | `velocity` | `vector3` |  | How it moved on the last tick |
 | `planned` | `vector3` |  | The target its path was planned for |
 | `mesh` | `entity` |  | The navigation mesh to walk; none walks the one made for its size |
+| `leap` | `uint32_t` | `NAV_WAY_WALK` | How it crosses a link right now, one of `nav_way`; `NAV_WAY_WALK` while it is on the ground |
 | `path` | `buffer < vector3 >` |  | The corners of its path |
 
 ### nav_flyer_3d
@@ -3527,6 +3560,7 @@ What each kind of ground costs one agent, on top of what it costs everyone
 
 | Field | Type | Default | What it does |
 | --- | --- | --- | --- |
+| `leaps` | `float [ LATHE_NAV_LEAPS ]` | `{ 1.0f , 1.0f , 1.0f , 1.0f }` | The same for each kind of jump in the mesh's nav_leaps_3d; 0 for one it cannot do |
 | `costs` | `float [ LATHE_NAV_KINDS ]` | `{ 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f }` | How many times as much each kind of ground costs it; 0 closes that kind to it |
 
 | Method | What it does |
@@ -3543,6 +3577,7 @@ Joins two places the mesh does not, for a jump or a drop
 | `end` | `vector3` | `{ 0.0f , 0.0f , 2.0f }` | The other end, from its entity |
 | `cost` | `float` | `1.0f` | How many times its length it costs to cross |
 | `both_ways` | `bool` | `true` | Whether it can be crossed from both ends |
+| `way` | `uint32_t` | `NAV_WAY_WALK` | In a straight line, in an arc, over an edge and down, or up and over it |
 
 ### mind_answer
 

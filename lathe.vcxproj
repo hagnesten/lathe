@@ -4164,6 +4164,10 @@
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
       <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\navigation\building\leaps\leaps.cpp">
+      <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\navigation\building\openings\openings.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
       <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
@@ -9622,6 +9626,7 @@
     <ClInclude Include="src\models\wires\kinds\kinds.h" />
     <ClInclude Include="src\models\wires\weaving\weaving.h" />
     <ClInclude Include="src\navigation\building\heights\heights.h" />
+    <ClInclude Include="src\navigation\building\leaps\leaps.h" />
     <ClInclude Include="src\navigation\building\openings\openings.h" />
     <ClInclude Include="src\navigation\building\outlines\outlines.h" />
     <ClInclude Include="src\navigation\building\polygons\polygons.h" />

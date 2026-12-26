@@ -4,6 +4,7 @@
 #include "assets.h"
 
 #define LATHE_NAV_KINDS 16
+#define LATHE_NAV_LEAPS 4
 
 namespace lathe {
 
@@ -27,6 +28,32 @@ namespace lathe {
 		uint32_t layers = 0xFFFFFFFFu;
 		uint64_t built = 0;
 		buffer < uint8_t > baked;
+
+	};
+
+	enum nav_way : uint32_t {
+
+		NAV_WAY_WALK = 0,
+		NAV_WAY_JUMP = 1,
+		NAV_WAY_DROP = 2,
+		NAV_WAY_CLIMB = 3
+
+	};
+
+	struct nav_leap {
+
+		uint32_t way = NAV_WAY_WALK;
+		float across = 2.0f;
+		float up = 1.0f;
+		float down = 1.0f;
+		float every = 1.0f;
+		float cost = 1.0f;
+
+	};
+
+	struct nav_leaps_3d {
+
+		nav_leap kinds [ LATHE_NAV_LEAPS ] = { { NAV_WAY_JUMP, 2.0f, 0.5f, 1.5f, 1.0f, 1.5f }, { NAV_WAY_DROP, 0.6f, 0.0f, 4.0f, 1.0f, 1.5f }, { }, { } };
 
 	};
 
@@ -59,7 +86,7 @@ namespace lathe {
 		vector3 planned;
 		entity mesh;
 		uint32_t priced = 0;
-		uint32_t unused = 0;
+		uint32_t leap = NAV_WAY_WALK;
 		buffer < vector3 > path;
 
 	};
@@ -118,6 +145,7 @@ namespace lathe {
 
 	struct nav_costs_3d {
 
+		float leaps [ LATHE_NAV_LEAPS ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 		float costs [ LATHE_NAV_KINDS ] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 
 		void set ( int32_t kind, float cost ) {
@@ -141,6 +169,7 @@ namespace lathe {
 		float cost = 1.0f;
 		bool both_ways = true;
 		bool spare [ 3 ] = { };
+		uint32_t way = NAV_WAY_WALK;
 
 	};
 

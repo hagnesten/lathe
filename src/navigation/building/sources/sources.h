@@ -13,6 +13,11 @@
 #define SOURCES_AREAS 64
 #define SOURCES_AREA_NONE 0
 #define SOURCES_AREA_WALK 1
+#define SOURCES_LEAPS 4
+#define SOURCES_WAY_WALK 0u
+#define SOURCES_WAY_JUMP 1u
+#define SOURCES_WAY_DROP 2u
+#define SOURCES_WAY_CLIMB 3u
 #define SOURCES_ROUND_SIDES 16
 #define SOURCES_ROUND_RINGS 8
 
@@ -48,6 +53,25 @@ namespace navigation {
 		bool both_ways = true;
 		uint8_t area = SOURCES_AREA_WALK;
 		uint64_t key = 0;
+		uint8_t kind = 0;
+		uint8_t way = 0;
+
+	};
+
+	struct leap_kind {
+
+		uint32_t way = SOURCES_WAY_WALK;
+		float across = 0.0f;
+		float up = 0.0f;
+		float down = 0.0f;
+		float every = 1.0f;
+		uint32_t area = SOURCES_AREA_WALK;
+
+	};
+
+	struct leap_set {
+
+		leap_kind kinds [ SOURCES_LEAPS ];
 
 	};
 
@@ -75,7 +99,7 @@ namespace navigation {
 
 	void sources_add_volume ( source_set& into, const physics::pose& at, stock::vector3 half, uint8_t area, uint64_t key );
 
-	void sources_add_jump ( source_set& into, stock::vector3 from, stock::vector3 to, bool both_ways, uint8_t area, uint64_t key );
+	void sources_add_jump ( source_set& into, stock::vector3 from, stock::vector3 to, bool both_ways, uint8_t area, uint64_t key, uint8_t way = 0 );
 
 	void sources_seal ( const source_set& in, source& one );
 

@@ -92,7 +92,7 @@ void navigation::sources_add_volume ( source_set& into, const physics::pose& at,
 
 }
 
-void navigation::sources_add_jump ( source_set& into, stock::vector3 from, stock::vector3 to, bool both_ways, uint8_t area, uint64_t key ) {
+void navigation::sources_add_jump ( source_set& into, stock::vector3 from, stock::vector3 to, bool both_ways, uint8_t area, uint64_t key, uint8_t way ) {
 
 	jump made;
 
@@ -101,6 +101,7 @@ void navigation::sources_add_jump ( source_set& into, stock::vector3 from, stock
 	made.both_ways = both_ways;
 	made.area = area;
 	made.key = key;
+	made.way = way;
 	into.jumps.push ( made );
 
 }

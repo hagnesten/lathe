@@ -65,9 +65,9 @@ namespace navigation {
 
 	void tiles_build_one ( const mesh_settings& settings, const source_set& sources, int32_t x, int32_t z, tile_work& work, mesh_tile& out );
 
-	tile_change tiles_update ( const mesh_settings& settings, const float* costs, const source_set& sources, mesh& inout, tile_work& work );
+	tile_change tiles_update ( const mesh_settings& settings, const float* costs, const source_set& sources, mesh& inout, tile_work& work, const leap_set* leaps = nullptr );
 
-	tile_change tiles_build_all ( const mesh_settings& settings, const float* costs, const source_set& sources, mesh& out );
+	tile_change tiles_build_all ( const mesh_settings& settings, const float* costs, const source_set& sources, mesh& out, const leap_set* leaps = nullptr );
 
 	bool tiles_same_jumps ( const stock::list < jump >& a, const stock::list < jump >& b );
 

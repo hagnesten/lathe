@@ -151,6 +151,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::talk, talk, .replicated = true ),
 	ROWS_TYPE ( lathe::nav_area_3d, nav_area_3d ),
 	ROWS_TYPE ( lathe::nav_costs_3d, nav_costs_3d ),
+	ROWS_TYPE ( lathe::nav_leap, nav_leap, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::nav_leaps_3d, nav_leaps_3d ),
 	ROWS_TYPE ( lathe::nav_link_3d, nav_link_3d ),
 	ROWS_TYPE ( lathe::bone_2d, bone_2d ),
 	ROWS_TYPE ( lathe::skin_2d, skin_2d ),

@@ -1102,6 +1102,7 @@ SOURCES = \
 	src/models/wires/kinds/kinds.cpp \
 	src/models/wires/weaving/weaving.cpp \
 	src/navigation/building/heights/heights.cpp \
+	src/navigation/building/leaps/leaps.cpp \
 	src/navigation/building/openings/openings.cpp \
 	src/navigation/building/outlines/outlines.cpp \
 	src/navigation/building/polygons/polygons.cpp \
@@ -3318,6 +3319,7 @@ HEADERS = \
 	src/models/wires/kinds/kinds.h \
 	src/models/wires/weaving/weaving.h \
 	src/navigation/building/heights/heights.h \
+	src/navigation/building/leaps/leaps.h \
 	src/navigation/building/openings/openings.h \
 	src/navigation/building/outlines/outlines.h \
 	src/navigation/building/polygons/polygons.h \

@@ -3481,6 +3481,9 @@
     <Filter Include="src\navigation\building\heights">
       <UniqueIdentifier>{5C15C0A8-2483-C94C-BC58-AB5D64925D1C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\navigation\building\leaps">
+      <UniqueIdentifier>{4E523A65-A34C-7259-C705-E6D616FF2A52}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\navigation\building\openings">
       <UniqueIdentifier>{6FF6A7CF-173C-C9E7-21FA-DC1F5A0D2B0E}</UniqueIdentifier>
     </Filter>
@@ -10293,6 +10296,9 @@
     <ClCompile Include="src\navigation\building\heights\heights.cpp">
       <Filter>src\navigation\building\heights</Filter>
     </ClCompile>
+    <ClCompile Include="src\navigation\building\leaps\leaps.cpp">
+      <Filter>src\navigation\building\leaps</Filter>
+    </ClCompile>
     <ClCompile Include="src\navigation\building\openings\openings.cpp">
       <Filter>src\navigation\building\openings</Filter>
     </ClCompile>
@@ -16852,6 +16858,9 @@
     </ClInclude>
     <ClInclude Include="src\navigation\building\heights\heights.h">
       <Filter>src\navigation\building\heights</Filter>
+    </ClInclude>
+    <ClInclude Include="src\navigation\building\leaps\leaps.h">
+      <Filter>src\navigation\building\leaps</Filter>
     </ClInclude>
     <ClInclude Include="src\navigation\building\openings\openings.h">
       <Filter>src\navigation\building\openings</Filter>

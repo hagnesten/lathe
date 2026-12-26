@@ -1,4 +1,5 @@
 #include "navigation/building/tiles/tiles.h"
+#include "navigation/building/leaps/leaps.h"
 #include "navigation/building/regions/regions.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
@@ -194,14 +195,14 @@ bool navigation::tiles_same_jumps ( const stock::list < jump >& a, const stock::
 		return false;
 
 	for ( int32_t i = 0; i < a.count ( ); i++ )
-		if ( !( a [ i ].from == b [ i ].from ) || !( a [ i ].to == b [ i ].to ) || a [ i ].both_ways != b [ i ].both_ways || a [ i ].area != b [ i ].area || a [ i ].key != b [ i ].key )
+		if ( !( a [ i ].from == b [ i ].from ) || !( a [ i ].to == b [ i ].to ) || a [ i ].both_ways != b [ i ].both_ways || a [ i ].area != b [ i ].area || a [ i ].key != b [ i ].key || a [ i ].way != b [ i ].way )
 			return false;
 
 	return true;
 
 }
 
-navigation::tile_change navigation::tiles_update ( const mesh_settings& settings, const float* costs, const source_set& sources, mesh& inout, tile_work& work ) {
+navigation::tile_change navigation::tiles_update ( const mesh_settings& settings, const float* costs, const source_set& sources, mesh& inout, tile_work& work, const leap_set* leaps ) {
 
 	tile_change change;
 	mesh_settings settled = settings;
@@ -236,7 +237,21 @@ navigation::tile_change navigation::tiles_update ( const mesh_settings& settings
 
 	inout.settings = settled;
 
+	const leap_set wanted = leaps ? *leaps : leap_set ( );
+	bool all = !stock::bytes_equal ( &wanted, &inout.leaps, sizeof ( wanted ) );
+	stock::list < leap_place > dirty;
+	stock::list < uint8_t > stayed;
+	stock::list < jump > placed;
+	stock::list < jump > found;
 	stock::list < mesh_tile > next;
+
+	inout.leaps = wanted;
+	change.changed = change.changed || all;
+	stayed.fill ( inout.tiles.count ( ), 0 );
+
+	for ( const jump& one : inout.jumps )
+		( one.kind == 0 ? placed : found ).push ( one );
+
 	int32_t x_first = 0;
 	int32_t z_first = 0;
 	int32_t x_last = -1;
@@ -259,6 +274,7 @@ navigation::tile_change navigation::tiles_update ( const mesh_settings& settings
 
 			if ( old != MESH_NONE && inout.tiles [ old ].hash == hash ) {
 
+				stayed [ old ] = 1;
 				next.push ( stock::move ( inout.tiles [ old ] ) );
 				change.kept++;
 
@@ -270,12 +286,17 @@ navigation::tile_change navigation::tiles_update ( const mesh_settings& settings
 
 			tiles_build_one ( settled, sources, x, z, work, made );
 			made.hash = hash;
+			dirty.push ( { x, z } );
 			next.push ( stock::move ( made ) );
 			change.rebuilt++;
 
 		}
 
 	}
+
+	for ( int32_t i = 0; i < stayed.count ( ); i++ )
+		if ( !stayed [ i ] )
+			dirty.push ( { inout.tiles [ i ].x, inout.tiles [ i ].z } );
 
 	change.dropped = inout.tiles.count ( ) - change.kept;
 
@@ -284,21 +305,27 @@ navigation::tile_change navigation::tiles_update ( const mesh_settings& settings
 
 	inout.tiles = stock::move ( next );
 
-	if ( !tiles_same_jumps ( inout.jumps, sources.jumps ) ) {
+	if ( !tiles_same_jumps ( placed, sources.jumps ) ) {
 
-		inout.jumps = sources.jumps;
 		change.changed = true;
+		all = true;
 
 	}
 
-	if ( change.changed )
+	if ( !change.changed )
+		return change;
+
+	inout.jumps = sources.jumps;
+	mesh_assemble ( inout );
+
+	if ( leaps_find ( inout, sources, work.index, dirty, all, found ) )
 		mesh_assemble ( inout );
 
 	return change;
 
 }
 
-navigation::tile_change navigation::tiles_build_all ( const mesh_settings& settings, const float* costs, const source_set& sources, mesh& out ) {
+navigation::tile_change navigation::tiles_build_all ( const mesh_settings& settings, const float* costs, const source_set& sources, mesh& out, const leap_set* leaps ) {
 
 	tile_work work;
 
@@ -306,6 +333,6 @@ navigation::tile_change navigation::tiles_build_all ( const mesh_settings& setti
 	out.settings = mesh_settings ( );
 	out.settings.cell_size = 0.0f;
 
-	return tiles_update ( settings, costs, sources, out, work );
+	return tiles_update ( settings, costs, sources, out, work, leaps );
 
 }
