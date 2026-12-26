@@ -3074,107 +3074,107 @@
     </ClCompile>
     <ClCompile Include="src\image\pict\pict.cpp">
       <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
-      <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\pict_shapes\pict_shapes.cpp">
       <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
-      <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\pict_words\pict_words.cpp">
-      <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\picture\picture.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\png\png.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
       <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\pressed\pressed.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\psd\pixels\pixels.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\psd\reading\reading.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\psd\stacking\stacking.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\quick_codes\quick_codes.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\resize\resize.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\runs\runs.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\silhouette\silhouette.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\stripes\stripes.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\texels\texels.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\tga\tga.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\tiff\tiff.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\tilesheet\tilesheet.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\transfer\transfer.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\guessing\guessing.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\lossless\lossless.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\lossy\lossy.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\reading\reading.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\softening\softening.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\tables\tables.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\transforms\transforms.cpp">
-      <lathe_part>src/image/picture/picture.cpp</lathe_part>
-      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+      <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ink\drawing\drawing.cpp">
       <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
@@ -6254,11 +6254,11 @@
     </ClCompile>
     <ClCompile Include="src\stock\codecs\brotli\unpacking\unpacking.cpp">
       <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
-      <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
+      <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\brotli\words\words.cpp">
       <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
-      <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
+      <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\crc\crc.cpp">
       <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
@@ -6341,171 +6341,171 @@
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\csv\csv.cpp">
-      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\der\der.cpp">
-      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\hdf\hdf.cpp">
-      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\ini\ini.cpp">
-      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\json\json.cpp">
-      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\lines\lines.cpp">
-      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\scanning\scanning.cpp">
-      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\xml\xml.cpp">
-      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\zip\zip.cpp">
-      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\exponential\exponential.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\fixed\fixed.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\half\half.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\hyperbolic\hyperbolic.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\inverse_trigonometry\inverse_trigonometry.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\matrices\matrices.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\polygons\polygons.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\positions\positions.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\quaternions\quaternions.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\rays\rays.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\roots\roots.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\scalar\scalar.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\tables\tables.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\transforms\transforms.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\trigonometry\trigonometry.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\math\vectors\vectors.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\memory\allocator\allocator.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\memory\arena\arena.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\memory\bytes\bytes.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\memory\remains\remains.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\big\big.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/numbers/big/big.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\modular\modular.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/numbers/big/big.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\parsing\parsing.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/numbers/big/big.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\printing\printing.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/numbers/big/big.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\random\random.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/numbers/big/big.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\reckoning\reckoning.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/numbers/big/big.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\tens\tens.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/formats/csv/csv.cpp</lathe_part>
       <lathe_quick_part>src/stock/numbers/big/big.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\strings\names\names.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/strings/names/names.cpp</lathe_part>
       <lathe_quick_part>src/stock/numbers/big/big.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\strings\paths\paths.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/strings/names/names.cpp</lathe_part>
       <lathe_quick_part>src/stock/numbers/big/big.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\strings\text\text.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/strings/names/names.cpp</lathe_part>
       <lathe_quick_part>src/stock/numbers/big/big.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\strings\utf\utf.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/strings/names/names.cpp</lathe_part>
       <lathe_quick_part>src/stock/numbers/big/big.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\strings\writer\writer.cpp">
-      <lathe_part>src/stock/math/exponential/exponential.cpp</lathe_part>
+      <lathe_part>src/stock/strings/names/names.cpp</lathe_part>
       <lathe_quick_part>src/stock/numbers/big/big.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\threading\atomic\atomic.cpp">
-      <lathe_part>src/stock/threading/atomic/atomic.cpp</lathe_part>
+      <lathe_part>src/stock/strings/names/names.cpp</lathe_part>
       <lathe_quick_part>src/stock/numbers/big/big.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\tools\profiler\budgets\budgets.cpp">

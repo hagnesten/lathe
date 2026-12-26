@@ -1700,13 +1700,13 @@
       <UniqueIdentifier>{5ED5A936-31CF-2804-8FC7-ACB41CADA08E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fonts\web">
-      <UniqueIdentifier>{271CD991-EE2C-5EE7-BDB3-58C0073E5CB3}</UniqueIdentifier>
+      <UniqueIdentifier>{47974F78-B798-F018-1428-35D13F329431}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fonts\web\glyphs">
-      <UniqueIdentifier>{282E8A68-6294-54F5-857B-DA011BA126EF}</UniqueIdentifier>
+      <UniqueIdentifier>{F4B410FD-8DAF-3A5A-2B65-A2925450285C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fonts\web\opening">
-      <UniqueIdentifier>{DC5EAFD6-6DE3-5812-9548-1B7AECEEB38E}</UniqueIdentifier>
+      <UniqueIdentifier>{E5BA3250-AD17-B766-4716-9C2644517113}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fonts\writing">
       <UniqueIdentifier>{6B7915C7-A262-44D2-49D3-68BD3C89ADA1}</UniqueIdentifier>
@@ -2555,7 +2555,7 @@
       <UniqueIdentifier>{A974D40C-09E1-3180-F2CA-6FF66290F250}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\jpeg_chances">
-      <UniqueIdentifier>{90C41AE4-F2D6-5CD5-80EB-CF7B3317FFAF}</UniqueIdentifier>
+      <UniqueIdentifier>{2B2424B7-F0E1-6624-6EDB-81321C600029}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\jpeg_writing">
       <UniqueIdentifier>{F4B5D477-6A01-64B9-D8AC-BFEE7BC1DE1D}</UniqueIdentifier>
@@ -5327,13 +5327,13 @@
       <UniqueIdentifier>{4A866C3F-9BDA-B78B-472A-6637C3877360}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\codecs\brotli">
-      <UniqueIdentifier>{3F8E9CC7-5240-592D-8C0C-5386E297966D}</UniqueIdentifier>
+      <UniqueIdentifier>{8F79BFC0-B6D1-5EEE-580E-C231B102EF03}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\codecs\brotli\unpacking">
-      <UniqueIdentifier>{FA364347-18A7-5943-983F-76EE4A6C8F66}</UniqueIdentifier>
+      <UniqueIdentifier>{E2D631AA-4773-0704-FE81-CCD6A1C68A24}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\codecs\brotli\words">
-      <UniqueIdentifier>{34BACFDE-C585-5192-9FA7-BC419FFEE215}</UniqueIdentifier>
+      <UniqueIdentifier>{970BFC70-8B80-D326-788B-EA44912B60AF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\codecs\crc">
       <UniqueIdentifier>{B96EB581-DD20-E4C4-403E-A0DE38B78C9B}</UniqueIdentifier>
