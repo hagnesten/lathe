@@ -37,6 +37,8 @@ namespace code {
 
 	possible_answer possible_default ( translation& t, int32_t type, int32_t place );
 
+	bool possible_takes_const ( translation& t, int32_t record_index, int32_t chosen, bool assigning );
+
 	operand possible_source ( translation& t, int32_t record_index, int32_t chosen, const operand& given, bool assigning, int32_t place );
 
 	possible_answer possible_members ( translation& t, int32_t record_index, const operand& given, bool assigning, int32_t place );

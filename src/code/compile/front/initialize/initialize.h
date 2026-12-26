@@ -23,6 +23,7 @@ namespace code {
 		int32_t base = -1;
 		bit_span bits;
 		bool empty = false;
+		bool is_mutable = false;
 
 	};
 
@@ -107,6 +108,8 @@ namespace code {
 	void initialize_copy ( translation& t, int32_t to, const operand& from, int32_t type, int32_t place );
 
 	void initialize_copy_fields ( translation& t, int32_t to, const operand& source, int32_t record_index, int32_t place );
+
+	int32_t initialize_part_type ( translation& t, const object_part& part, int32_t whole );
 
 	void initialize_parts ( translation& t, int32_t record_index, stock::list < object_part >& parts, bool empties = false );
 

@@ -383,13 +383,13 @@ void code::initialize_copy_vbases ( translation& t, int32_t to, const operand& s
 
 		operand part = source;
 
-		part.type = t.records [ vbases [ i ] ].type;
+		part.type = types_qualified ( t.types, t.records [ vbases [ i ] ].type, types_qualifiers ( t.types, source.type ) );
 		part.value = bases_vbase_address ( t, source.value, record_index, vbases [ i ] );
 		part.lvalue = true;
 
 		shared_tables before = shared_enter ( t, record_index, vbases [ i ], to, offsets [ i ] );
 
-		initialize_copy_part ( t, lower_offset ( t, to, offsets [ i ] ), part, part.type, place );
+		initialize_copy_part ( t, lower_offset ( t, to, offsets [ i ] ), part, t.records [ vbases [ i ] ].type, place );
 		initialize_hold ( t, initialize_at ( at, offsets [ i ] ), part.type, true );
 		shared_leave ( t, before );
 
@@ -441,7 +441,7 @@ void code::initialize_copy_as ( translation& t, int32_t to, const operand& from,
 
 			operand element = source;
 
-			element.type = one.base;
+			element.type = types_qualified ( t.types, one.base, types_qualifiers ( t.types, one.base ) | types_qualifiers ( t.types, source.type ) );
 			element.value = lower_offset ( t, source.value, i * size );
 			initialize_copy ( t, lower_offset ( t, to, i * size ), element, one.base, place );
 			initialize_hold ( t, initialize_at ( at, i * size ), one.base, false );
@@ -528,8 +528,20 @@ void code::initialize_parts ( translation& t, int32_t record_index, stock::list 
 		made.offset = t.fields [ index ].offset;
 		made.type = t.fields [ index ].type;
 		made.bits = t.fields [ index ].bits;
+		made.is_mutable = t.fields [ index ].is_mutable;
 
 	}
+
+}
+
+int32_t code::initialize_part_type ( translation& t, const object_part& part, int32_t whole ) {
+
+	uint8_t held = types_qualifiers ( t.types, whole );
+
+	if ( types_is_reference ( t.types, part.type ) || held == 0 )
+		return part.type;
+
+	return types_qualified ( t.types, part.type, types_qualifiers ( t.types, part.type ) | ( part.is_mutable ? held & ~TYPES_CONST : held ) );
 
 }
 
@@ -588,7 +600,7 @@ void code::initialize_copy_fields ( translation& t, int32_t to, const operand& s
 
 		operand part = source;
 
-		part.type = members [ i ].type;
+		part.type = initialize_part_type ( t, members [ i ], source.type );
 		part.value = lower_offset ( t, source.value, members [ i ].offset );
 
 		const shared_tables before = shared_now ( t );
@@ -678,7 +690,7 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 
 			left.type = one.base;
 			left.value = lower_offset ( t, target.value, i * size );
-			right.type = one.base;
+			right.type = types_qualified ( t.types, one.base, types_qualifiers ( t.types, one.base ) | types_qualifiers ( t.types, source.type ) );
 			right.value = lower_offset ( t, source.value, i * size );
 			initialize_assign ( t, left, right, one.base, place );
 
@@ -720,7 +732,7 @@ void code::initialize_assign_members ( translation& t, const operand& target, co
 
 		left.type = t.records [ vbases [ i ] ].type;
 		left.value = bases_vbase_address ( t, target.value, record_index, vbases [ i ] );
-		right.type = left.type;
+		right.type = types_qualified ( t.types, left.type, types_qualifiers ( t.types, source.type ) );
 		right.value = bases_vbase_address ( t, source.value, record_index, vbases [ i ] );
 		t.part_of = vbases [ i ];
 		initialize_assign ( t, left, right, left.type, place );
@@ -742,7 +754,7 @@ void code::initialize_assign_members ( translation& t, const operand& target, co
 
 		left.type = members [ i ].type;
 		left.value = lower_offset ( t, target.value, members [ i ].offset );
-		right.type = members [ i ].type;
+		right.type = initialize_part_type ( t, members [ i ], source.type );
 		right.value = lower_offset ( t, source.value, members [ i ].offset );
 		t.part_of = members [ i ].base;
 		initialize_assign ( t, left, right, members [ i ].type, place );
@@ -750,7 +762,7 @@ void code::initialize_assign_members ( translation& t, const operand& target, co
 		if ( members [ i ].empty )
 			continue;
 
-		done = members [ i ].offset + scopes_size ( t, members [ i ].type );
+		done = members [ i ].offset + ( members [ i ].base >= 0 ? t.records [ members [ i ].base ].nv_size : scopes_size ( t, members [ i ].type ) );
 
 	}
 

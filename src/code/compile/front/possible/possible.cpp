@@ -272,13 +272,71 @@ code::possible_answer code::possible_default ( translation& t, int32_t type, int
 
 }
 
+bool code::possible_takes_const ( translation& t, int32_t record_index, int32_t chosen, bool assigning ) {
+
+	if ( chosen >= 0 )
+		return types_is_const ( t.types, types_referred ( t.types, t.types.lists [ types_at ( t.types, t.functions [ chosen ].type ).first ] ) );
+
+	int32_t type = t.records [ record_index ].type;
+	bool written = false;
+
+	for ( int32_t walk = assigning ? scopes_head ( t, t.records [ record_index ].members, names_intern ( t.names, "operator=" ) ) : initialize_constructors ( t, type ); walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		if ( t.symbols [ walk ].kind != symbol_kind::FUNCTION || ( t.functions [ t.symbols [ walk ].entity ].flags & FUNCTION_DEFAULTED ) )
+			continue;
+
+		const type_entry shape = types_at ( t.types, t.functions [ t.symbols [ walk ].entity ].type );
+		int32_t first = shape.count > 0 ? t.types.lists [ shape.first ] : 0;
+
+		if ( shape.count < 1 || types_kind ( t.types, first ) == type_kind::RVALUE || !convert_same_unqualified ( t, types_referred ( t.types, first ), type ) )
+			continue;
+
+		if ( types_kind ( t.types, first ) != type_kind::REFERENCE || types_is_const ( t.types, types_referred ( t.types, first ) ) )
+			return true;
+
+		written = true;
+
+	}
+
+	if ( written )
+		return false;
+
+	const stock::list < int32_t > bases = t.records [ record_index ].bases;
+	const stock::list < int32_t > fields = t.records [ record_index ].fields;
+
+	for ( int32_t base : bases )
+		if ( !possible_takes_const ( t, base, -1, assigning ) )
+			return false;
+
+	for ( int32_t index : fields ) {
+
+		int32_t held = types_unqualified ( t.types, t.fields [ index ].type );
+
+		while ( types_kind ( t.types, held ) == type_kind::ARRAY )
+			held = types_unqualified ( t.types, types_at ( t.types, held ).base );
+
+		if ( types_kind ( t.types, held ) == type_kind::RECORD && types_at ( t.types, held ).entity >= 0 && !t.fields [ index ].is_mutable && !possible_takes_const ( t, types_at ( t.types, held ).entity, -1, assigning ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
 code::operand code::possible_source ( translation& t, int32_t record_index, int32_t chosen, const operand& given, bool assigning, int32_t place ) {
 
 	operand source = given;
 	bool copies = false;
 
-	if ( given.lvalue )
+	if ( given.lvalue ) {
+
+		if ( possible_takes_const ( t, record_index, chosen, assigning ) )
+			source.type = types_qualified ( t.types, given.type, types_qualifiers ( t.types, given.type ) | TYPES_CONST );
+
 		return source;
+
+	}
 
 	if ( chosen >= 0 ) {
 
