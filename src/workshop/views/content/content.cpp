@@ -7,6 +7,7 @@
 #include "workshop/singles/singles.h"
 #include "workshop/labeling/labeling.h"
 #include "workshop/looking/looking.h"
+#include "models/lands/measures/measures.h"
 #include "models/swatches/swatches.h"
 #include "models/trees/recipes/recipes.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -380,6 +381,9 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 
 	if ( path.ends ( ".tmx" ) || path.ends ( ".tmj" ) || path.ends ( ".ldtk" ) )
 		return action_line ( "entity_create_map" ).text ( "path", path ).take ( );
+
+	if ( models::measures_kind ( path ) != models::measure_kind::NONE )
+		return action_line ( "heights_add" ).text ( "picture", path ).truth ( "shown", true ).take ( );
 
 	if ( kind == listing_kind::PROJECT )
 		return action_line ( "project_open" ).text ( "path", path ).take ( );

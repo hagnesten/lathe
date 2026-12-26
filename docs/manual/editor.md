@@ -125,6 +125,7 @@ The Content view (`src/workshop/views/content`) shows the open project's game fo
 | Double click a tree | Shows a `.tree` file in the Tree view through `tree_open`; dropped on the scene, it makes an entity showing the tree ([trees.md](trees.md)) |
 | Double click a film | Shows it in the File Viewer through `content_look`; dropped on the scene, it makes a screen that plays it ([film.md](film.md)) |
 | Double click a Photoshop file | Makes a character with a sprite for each visible layer through `entity_create_layers` ([importing.md](importing.md#characters-from-layered-art)) |
+| Double click a height file | Makes ground that is shown and solid from a `.r16`, `.raw`, `.r8`, `.r32`, `.hgt` or `.asc` file through `heights_add` ([importing.md](importing.md#ground-from-heights)) |
 | Double click a Tiled map or an LDtk project | Lays its layers, objects and levels out as entities through `entity_create_map` ([importing.md](importing.md#tile-maps-from-tiled-and-ldtk)) |
 | Double click another picture, a film or a font | Shows it in the File Viewer, through `content_look` ([below](#the-file-viewer)) |
 | Double click a state machine, a rig, a rove file or a turned sheet | Opens it in its own view |

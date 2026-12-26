@@ -14,6 +14,7 @@
 #include "world/store/store.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/journal/journal.h"
+#include "workshop/making/making.h"
 #include "workshop/measuring/measuring.h"
 #include "workshop/playing/playing.h"
 #include "workshop/rigging/rigging.h"
@@ -958,6 +959,7 @@ bool workshop::equipping_heights ( action_context& at, const action_values& give
 	uint64_t id = actions_id ( given.get ( "id" ) );
 	world::entity one = journal_entity ( *at.doc, id );
 	const char* picture = stock::equal ( given.get ( "picture" ), "none" ) ? "" : given.get ( "picture" );
+	stock::text inside;
 	double width = rigging_number ( given, "width", 0.0 );
 	double height = rigging_number ( given, "height", 0.0 );
 	double depth = 0.0;
@@ -985,6 +987,15 @@ bool workshop::equipping_heights ( action_context& at, const action_values& give
 
 	if ( id && !play::heights_still ( in, one ) )
 		return refuse ( "the entity has a dynamic body, and ground does not fall" );
+
+	if ( at.game && stock::path_is_absolute ( stock::text ( picture ) ) ) {
+
+		if ( !making_relative ( browsing_root ( *at.game ), stock::text ( picture ), inside ) )
+			return refuse ( "the picture must be a file inside the game's folder" );
+
+		picture = inside.get ( );
+
+	}
 
 	if ( picture [ 0 ] ) {
 
