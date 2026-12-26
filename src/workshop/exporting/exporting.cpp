@@ -1,9 +1,11 @@
 #include "workshop/exporting/exporting.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/making/making.h"
+#include "workshop/rigging/rigging.h"
 #include "models/fbx/writing/writing.h"
 #include "models/glb/glb.h"
 #include "models/loading/loading.h"
+#include "models/thinning/thinning.h"
 #include "models/usd/writing/writing.h"
 #include "os/files/files/files.h"
 #include "stock/strings/paths/paths.h"
@@ -17,7 +19,7 @@ void workshop::exporting_register ( action_registry& registry ) {
 			.name = "model_export",
 			.title = "Export a model",
 			.description = "Writes a model of the game as a glTF 2.0, FBX or USD file any other tool can read, the way its import settings make it: its parts, materials and pictures, nodes, skins, morph targets, clips, cameras and lights.",
-			.keywords = "gltf glb fbx usd usda usdc usdz convert save write model mesh share",
+			.keywords = "gltf glb fbx usd usda usdc usdz convert save write model mesh share simplify simpler reduce decimate triangles lod",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = exporting_model,
@@ -26,6 +28,7 @@ void workshop::exporting_register ( action_registry& registry ) {
 				{ .name = "to", .tip = "The .glb, .gltf, .fbx, .usda, .usdc or .usdz file to write, relative to the game's folder; none for a new file beside the model", .fallback = "" },
 				{ .name = "as", .tip = "The kind of new file to write beside the model: glb, gltf, fbx, usda, usdc or usdz", .fallback = "glb" },
 				{ .name = "motion", .tip = "The only motion a USD file is to carry; none for all of them, the first as its timeline", .fallback = "" },
+				{ .name = "share", .kind = argument_kind::NUMBER, .tip = "How many of its triangles to keep, from 0.01 to 1, for a simpler copy; the shape, borders, picture places and bones are kept as well as that many can", .fallback = "1", .least = 0.01, .most = 1.0 },
 				{ .name = "replace", .kind = argument_kind::TRUTH, .tip = "Whether to write over a file that is there", .fallback = "false" }
 			}
 		}
@@ -113,6 +116,12 @@ bool workshop::exporting_model ( action_context& at, const action_values& given,
 
 	}
 
+	int32_t whole = shape.indices.count ( ) / 3;
+
+	if ( models::thinning_apply ( shape, static_cast < float > ( rigging_number ( given, "share", 1.0 ) ) ) )
+		for ( models::model_part& part : shape.parts )
+			part.faces.clear ( );
+
 	bool fbx = stock::equal_folded ( stock::path_extension ( to ).get ( ), "fbx" );
 	bool usd = models::usd_file_of ( to ) != models::usd_file::NONE;
 	bool written = usd ? models::usd_save ( shape, stock::path_join ( root, to ), stock::text ( given.get ( "motion" ) ), out.message ) : fbx ? models::fbx_save ( shape, stock::path_join ( root, to ), out.message ) : models::glb_save ( shape, stock::path_join ( root, to ), out.message );
@@ -122,6 +131,9 @@ bool workshop::exporting_model ( action_context& at, const action_values& given,
 
 	out.value = to;
 	said.add ( "wrote " ).add ( to ).add ( ", " ).number ( shape.vertices.count ( ) ).add ( " points in " ).number ( shape.parts.count ( ) ).add ( shape.parts.count ( ) == 1 ? " part" : " parts" );
+
+	if ( shape.indices.count ( ) / 3 < whole )
+		said.add ( ", with " ).number ( shape.indices.count ( ) / 3 ).add ( " of its " ).number ( whole ).add ( " triangles" );
 
 	if ( usd && shape.clips.count ( ) > 1 && *given.get ( "motion" ) )
 		said.add ( "; it holds the motion you named, and " ).number ( shape.clips.count ( ) - 1 ).add ( " of " ).number ( shape.clips.count ( ) ).add ( " are left out" );

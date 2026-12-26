@@ -347,7 +347,7 @@ A name in code counts when it is in quotes, as a path or as the name of a sound 
 
 | Action | Does |
 | --- | --- |
-| `model_export path=... to=... as=... motion=... replace=...` | Writes a model of the game as a `.glb`, `.gltf`, `.fbx`, `.usda`, `.usdc` or `.usdz` file ([play.md](play.md#models-from-files)) |
+| `model_export path=... to=... as=... motion=... share=... replace=...` | Writes a model of the game as a `.glb`, `.gltf`, `.fbx`, `.usda`, `.usdc` or `.usdz` file, or with `share` a simpler copy of it ([play.md](play.md#models-from-files)) |
 | `content_uses file=...` | Lists the files a file names, one path per line |
 | `content_users file=...` | Lists the files that name a file |
 | `content_replace file=... with=...` | Makes every file that names the first name the second instead; the first may be missing |
