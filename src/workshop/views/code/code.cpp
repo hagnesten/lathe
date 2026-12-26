@@ -1,4 +1,5 @@
 #include "workshop/views/coding/coding.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/views/code/code.h"
 #include "workshop/views/content/content.h"
 #include "workshop/editors/editors.h"

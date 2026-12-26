@@ -1,4 +1,5 @@
 #include "workshop/views/wave/wave.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/views/mixer/mixer.h"
 #include "workshop/views/profiler/profiler.h"
 #include "workshop/views/scene/scene.h"

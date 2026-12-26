@@ -1,4 +1,5 @@
 #include "workshop/views/lamps/lamps.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/lampwork/lampwork.h"
 #include "workshop/views/inspector/inspector.h"

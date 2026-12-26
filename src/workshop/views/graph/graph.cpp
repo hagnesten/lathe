@@ -1,4 +1,5 @@
 #include "workshop/views/graph/graph.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/naming/naming.h"
 #include "workshop/views/material/material.h"

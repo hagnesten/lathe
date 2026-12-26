@@ -1104,6 +1104,7 @@ SOURCES = \
 	src/os/linux/wayland_relative/wayland_relative.cpp \
 	src/os/linux/wayland_scale/wayland_scale.cpp \
 	src/os/linux/wayland_text/wayland_text.cpp \
+	src/os/linux/window/window.cpp \
 	src/os/linux/x11/x11.cpp \
 	src/os/linux/x11_charsets/x11_charsets.cpp \
 	src/os/linux/x11_drop/x11_drop.cpp \
@@ -1676,6 +1677,7 @@ SOURCES = \
 	src/workshop/adopting/adopting.cpp \
 	src/workshop/ahead/ahead.cpp \
 	src/workshop/arranging/arranging.cpp \
+	src/workshop/arriving/arriving.cpp \
 	src/workshop/assisting/assisting.cpp \
 	src/workshop/bending/bending.cpp \
 	src/workshop/bindings/bindings.cpp \
@@ -1766,6 +1768,7 @@ SOURCES = \
 	src/workshop/linking/linking.cpp \
 	src/workshop/listing/listing.cpp \
 	src/workshop/livery/livery.cpp \
+	src/workshop/locating/locating.cpp \
 	src/workshop/logbook/logbook.cpp \
 	src/workshop/looking/looking.cpp \
 	src/workshop/machining/machining.cpp \
@@ -1774,6 +1777,7 @@ SOURCES = \
 	src/workshop/mcp/mcp.cpp \
 	src/workshop/measuring/measuring.cpp \
 	src/workshop/menu_marks/menu_marks.cpp \
+	src/workshop/menus/menus.cpp \
 	src/workshop/merging/merging.cpp \
 	src/workshop/mixing/mixing.cpp \
 	src/workshop/molding/molding.cpp \
@@ -1786,6 +1790,7 @@ SOURCES = \
 	src/workshop/outfitting/outfitting.cpp \
 	src/workshop/overlaying/overlaying.cpp \
 	src/workshop/pacing/pacing.cpp \
+	src/workshop/panels/panels.cpp \
 	src/workshop/parcels/parcels.cpp \
 	src/workshop/parting/parting.cpp \
 	src/workshop/patterning/patterning.cpp \
@@ -1854,6 +1859,7 @@ SOURCES = \
 	src/workshop/templating/templating.cpp \
 	src/workshop/tiles/tiles.cpp \
 	src/workshop/toning/toning.cpp \
+	src/workshop/toolbar/toolbar.cpp \
 	src/workshop/trailing/trailing.cpp \
 	src/workshop/translating/translating.cpp \
 	src/workshop/trying/trying.cpp \
@@ -3696,6 +3702,7 @@ HEADERS = \
 	src/workshop/adopting/adopting.h \
 	src/workshop/ahead/ahead.h \
 	src/workshop/arranging/arranging.h \
+	src/workshop/arriving/arriving.h \
 	src/workshop/assisting/assisting.h \
 	src/workshop/bending/bending.h \
 	src/workshop/bindings/bindings.h \
@@ -3787,6 +3794,7 @@ HEADERS = \
 	src/workshop/linking/linking.h \
 	src/workshop/listing/listing.h \
 	src/workshop/livery/livery.h \
+	src/workshop/locating/locating.h \
 	src/workshop/logbook/logbook.h \
 	src/workshop/looking/looking.h \
 	src/workshop/machining/machining.h \
@@ -3795,6 +3803,7 @@ HEADERS = \
 	src/workshop/mcp/mcp.h \
 	src/workshop/measuring/measuring.h \
 	src/workshop/menu_marks/menu_marks.h \
+	src/workshop/menus/menus.h \
 	src/workshop/merging/merging.h \
 	src/workshop/mixing/mixing.h \
 	src/workshop/molding/molding.h \
@@ -3808,6 +3817,7 @@ HEADERS = \
 	src/workshop/outfitting/outfitting.h \
 	src/workshop/overlaying/overlaying.h \
 	src/workshop/pacing/pacing.h \
+	src/workshop/panels/panels.h \
 	src/workshop/parcels/parcels.h \
 	src/workshop/parting/parting.h \
 	src/workshop/patterning/patterning.h \
@@ -3876,6 +3886,7 @@ HEADERS = \
 	src/workshop/templating/templating.h \
 	src/workshop/tiles/tiles.h \
 	src/workshop/toning/toning.h \
+	src/workshop/toolbar/toolbar.h \
 	src/workshop/trailing/trailing.h \
 	src/workshop/translating/translating.h \
 	src/workshop/trying/trying.h \

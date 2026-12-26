@@ -1,4 +1,6 @@
 #include "workshop/views/shortcuts/shortcuts.h"
+#include "workshop/toolbar/toolbar.h"
+#include "workshop/menus/menus.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/field/field.h"

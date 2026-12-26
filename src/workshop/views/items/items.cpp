@@ -1,4 +1,5 @@
 #include "workshop/views/items/items.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/naming/naming.h"
 #include "gui/paint/paint.h"
 #include "gui/widgets/boxes/boxes.h"

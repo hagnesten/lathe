@@ -1,4 +1,5 @@
 #include "workshop/views/importing/importing.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/makers/makers.h"
 #include "workshop/naming/naming.h"

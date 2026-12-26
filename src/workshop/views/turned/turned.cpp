@@ -1,4 +1,5 @@
 #include "workshop/views/turned/turned.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/turning/turning.h"
 #include "workshop/browsing/browsing.h"
 #include "gui/widgets/boxes/boxes.h"

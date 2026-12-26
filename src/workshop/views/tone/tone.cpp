@@ -1,4 +1,5 @@
 #include "workshop/views/tone/tone.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/views/mixer/mixer.h"
 #include "workshop/views/scene/scene.h"

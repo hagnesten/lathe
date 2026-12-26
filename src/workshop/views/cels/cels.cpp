@@ -1,4 +1,5 @@
 #include "workshop/views/cels/cels.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/cels/cels.h"
 #include "workshop/naming/naming.h"
 #include "workshop/views/dicing/dicing.h"

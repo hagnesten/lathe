@@ -1,4 +1,5 @@
 #include "workshop/views/inspector/inspector.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/views/items/items.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/importing/importing.h"

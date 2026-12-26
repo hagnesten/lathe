@@ -1,4 +1,5 @@
 #include "workshop/views/states/states.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/contrasting/contrasting.h"
 #include "workshop/naming/naming.h"
 #include "gui/widgets/boxes/boxes.h"

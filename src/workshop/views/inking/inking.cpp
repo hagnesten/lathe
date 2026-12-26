@@ -1,4 +1,5 @@
 #include "workshop/views/inking/inking.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/inking/inking.h"
 #include "workshop/picking/picking.h"
 #include "workshop/views/code/code.h"

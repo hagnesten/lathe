@@ -1,4 +1,5 @@
 #include "workshop/views/content/content.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/views/filing/filing.h"
 #include "workshop/querying/querying.h"

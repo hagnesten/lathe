@@ -1,4 +1,5 @@
 #include "workshop/views/leftovers/leftovers.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/naming/naming.h"
 #include "gui/paint/paint.h"

@@ -1,4 +1,5 @@
 #include "workshop/views/tutorial/tutorial.h"
+#include "workshop/toolbar/toolbar.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/scroller/scroller.h"

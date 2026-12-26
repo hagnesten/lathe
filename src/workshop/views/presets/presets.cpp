@@ -1,4 +1,5 @@
 #include "workshop/views/presets/presets.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/views/adding/adding.h"
 #include "workshop/naming/naming.h"
 #include "world/lines/lines.h"

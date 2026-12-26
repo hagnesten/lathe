@@ -1,4 +1,5 @@
 #include "workshop/views/hierarchy/hierarchy.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/views/sharing/sharing.h"
 #include "workshop/views/scening/scening.h"
 #include "gui/widgets/floating/floating.h"

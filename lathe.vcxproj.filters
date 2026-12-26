@@ -5458,6 +5458,9 @@
     <Filter Include="src\workshop\arranging">
       <UniqueIdentifier>{44BF300A-FCE4-593B-09D8-C16853D82460}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\arriving">
+      <UniqueIdentifier>{86D5C825-F62C-0DF2-E775-B263E5962995}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\assisting">
       <UniqueIdentifier>{8F3BA647-5A8E-F15F-3B48-1B80FA61C435}</UniqueIdentifier>
     </Filter>
@@ -5731,6 +5734,9 @@
     <Filter Include="src\workshop\livery">
       <UniqueIdentifier>{DE250B03-260B-D5B2-9690-4446AA09041C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\locating">
+      <UniqueIdentifier>{B61D4398-7FD5-6A2A-3E29-949FDC81827B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\logbook">
       <UniqueIdentifier>{5A5AC71E-A20F-F404-D053-43A171568EE2}</UniqueIdentifier>
     </Filter>
@@ -5754,6 +5760,9 @@
     </Filter>
     <Filter Include="src\workshop\menu_marks">
       <UniqueIdentifier>{BCE3E852-8287-4009-9666-2AF047197C4B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\menus">
+      <UniqueIdentifier>{E50CF147-C19B-6767-48FA-49CFD00C8609}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\merging">
       <UniqueIdentifier>{ECCC01F0-AA05-7954-323C-01D06669B9B8}</UniqueIdentifier>
@@ -5793,6 +5802,9 @@
     </Filter>
     <Filter Include="src\workshop\pacing">
       <UniqueIdentifier>{8DDE3109-39C8-D062-BC63-F8F3A398A162}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\panels">
+      <UniqueIdentifier>{9C1E732B-D8A2-5C9B-2C10-0BADF52451A7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\parcels">
       <UniqueIdentifier>{D8EB94E7-A857-6D58-0068-E543A5549880}</UniqueIdentifier>
@@ -6000,6 +6012,9 @@
     </Filter>
     <Filter Include="src\workshop\toning">
       <UniqueIdentifier>{3449892C-AFF4-4A23-4D4D-22D1360DA1CE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\toolbar">
+      <UniqueIdentifier>{EEA65B63-3747-0588-EAFE-5AC4523243DB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\trailing">
       <UniqueIdentifier>{331D5D10-4529-B057-7FD6-92C84D721227}</UniqueIdentifier>
@@ -11277,6 +11292,9 @@
     <ClCompile Include="src\workshop\arranging\arranging.cpp">
       <Filter>src\workshop\arranging</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\arriving\arriving.cpp">
+      <Filter>src\workshop\arriving</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\assisting\assisting.cpp">
       <Filter>src\workshop\assisting</Filter>
     </ClCompile>
@@ -11547,6 +11565,9 @@
     <ClCompile Include="src\workshop\livery\livery.cpp">
       <Filter>src\workshop\livery</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\locating\locating.cpp">
+      <Filter>src\workshop\locating</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\logbook\logbook.cpp">
       <Filter>src\workshop\logbook</Filter>
     </ClCompile>
@@ -11570,6 +11591,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\menu_marks\menu_marks.cpp">
       <Filter>src\workshop\menu_marks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\menus\menus.cpp">
+      <Filter>src\workshop\menus</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\merging\merging.cpp">
       <Filter>src\workshop\merging</Filter>
@@ -11606,6 +11630,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\pacing\pacing.cpp">
       <Filter>src\workshop\pacing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\panels\panels.cpp">
+      <Filter>src\workshop\panels</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\parcels\parcels.cpp">
       <Filter>src\workshop\parcels</Filter>
@@ -11810,6 +11837,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\toning\toning.cpp">
       <Filter>src\workshop\toning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\toolbar\toolbar.cpp">
+      <Filter>src\workshop\toolbar</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\trailing\trailing.cpp">
       <Filter>src\workshop\trailing</Filter>
@@ -17294,6 +17324,9 @@
     <ClInclude Include="src\workshop\arranging\arranging.h">
       <Filter>src\workshop\arranging</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\arriving\arriving.h">
+      <Filter>src\workshop\arriving</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\assisting\assisting.h">
       <Filter>src\workshop\assisting</Filter>
     </ClInclude>
@@ -17567,6 +17600,9 @@
     <ClInclude Include="src\workshop\livery\livery.h">
       <Filter>src\workshop\livery</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\locating\locating.h">
+      <Filter>src\workshop\locating</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\logbook\logbook.h">
       <Filter>src\workshop\logbook</Filter>
     </ClInclude>
@@ -17590,6 +17626,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\menu_marks\menu_marks.h">
       <Filter>src\workshop\menu_marks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\menus\menus.h">
+      <Filter>src\workshop\menus</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\merging\merging.h">
       <Filter>src\workshop\merging</Filter>
@@ -17629,6 +17668,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\pacing\pacing.h">
       <Filter>src\workshop\pacing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\panels\panels.h">
+      <Filter>src\workshop\panels</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\parcels\parcels.h">
       <Filter>src\workshop\parcels</Filter>
@@ -17833,6 +17875,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\toning\toning.h">
       <Filter>src\workshop\toning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\toolbar\toolbar.h">
+      <Filter>src\workshop\toolbar</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\trailing\trailing.h">
       <Filter>src\workshop\trailing</Filter>

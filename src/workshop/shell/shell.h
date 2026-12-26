@@ -890,93 +890,23 @@ namespace workshop {
 
 	void shell_frame ( shell& made, float width, float height, const gui::pointer_state& pointer );
 
-	int32_t shell_dock ( shell& made, int32_t part, int32_t depth );
-
-	int32_t shell_group ( shell& made, int32_t group );
-
-	void shell_tabs_fit ( shell& made, int32_t group, int32_t strip, const stock::list < int32_t >& tabs, const stock::list < int32_t >& views, int32_t shown );
-
-	bool shell_drop_fine ( const shell& made, int32_t group, dock_side side );
-
-	void shell_view ( shell& made, int32_t view );
-
-	void shell_drag ( shell& made );
-
-	void shell_detach ( shell& made, int32_t view, float x, float y );
-
 	void shell_windows ( shell& made );
-
-	void shell_drop_marks ( shell& made );
 
 	void shell_carry ( shell& made );
 
 	bool shell_carry_drop ( shell& made, float px, float py );
 
-	bool shell_place_at ( const shell& made, float x, float y, dock_place& out );
-
-	void shell_places ( shell& made );
-
 	void shell_show ( shell& made, dock_view view );
-
-	void shell_bar ( shell& made );
-
-	void shell_caption ( shell& made );
-
-	void shell_tools_edit ( shell& made );
-
-	void shell_tools_play ( shell& made );
-
-	void shell_tools_game ( shell& made );
 
 	void shell_theme_apply ( shell& made );
 
 	float shell_scale ( const shell& made );
-
-	bool shell_caption_button ( shell& made, const char* words, const char* action, gui::glyph shape, bool closing );
-
-	bool shell_button ( shell& made, const char* words, const char* action );
-
-	bool shell_tool ( shell& made, const char* words, const char* action, gui::glyph shape, gui::tone ink );
-
-	bool shell_icon_tool ( shell& made, const char* words, const char* action, gui::glyph shape, gui::tone ink, bool ready = true );
 
 	gui::glyph shell_view_glyph ( int32_t view );
 
 	float shell_list_height ( const shell& made, float top, int32_t rows, float padding, bool& scrolls );
 
 	stock::text shell_tip ( const shell& made, const char* action );
-
-	void shell_workspaces ( shell& made );
-
-	void shell_menu_names ( const shell& made, stock::list < stock::text >& out );
-
-	void shell_menu_entries ( const shell& made, const stock::text& top, stock::list < menu_entry >& out );
-
-	gui::glyph shell_action_glyph ( const action_definition& one, const stock::text& choice );
-
-	void shell_menu_titles ( shell& made );
-
-	void shell_menu_drop ( shell& made );
-
-	bool shell_menu_below ( const menu_entry& one, const stock::text& path, stock::text& child );
-
-	stock::text shell_menu_inside ( const stock::text& path, const stock::text& child );
-
-	int32_t shell_menu_level ( shell& made, const stock::list < menu_entry >& entries, const stock::text& path, float left, float x, float top );
-
-	void shell_menu_pick ( shell& made, const menu_entry& entry );
-
-	void shell_context_menu ( shell& made );
-
-	void shell_finder ( shell& made );
-
-	void shell_finder_pick ( shell& made, const find_hit& hit );
-
-	void shell_reference_pick ( shell& made, const find_hit& hit );
-
-	void shell_row_marks ( shell& made );
-
-	void shell_rows ( shell& made );
 
 	void shell_status ( shell& made );
 
@@ -1002,39 +932,9 @@ namespace workshop {
 
 	void shell_act_later ( shell& made );
 
-	void shell_dropped ( shell& made, const stock::list < stock::text >& files );
-
-	bool shell_taught_waits ( const shell& made );
-
-	void shell_taught_changed ( shell& made, stock::list < stock::text >& reload );
-
-	void shell_defaults_changed ( shell& made, stock::list < stock::text >& reload );
-
-	void shell_assets ( shell& made );
-
-	void shell_intake ( shell& made );
-
-	void shell_checked ( shell& made );
-
-	void shell_analyzed ( shell& made );
-
-	void shell_vault_start ( shell& made );
-
-	void shell_vault ( shell& made );
-
-	void shell_films ( shell& made );
-
-	void shell_charts ( shell& made );
-
-	void shell_brought ( shell& made );
-
-	void shell_files_changed ( shell& made, const stock::text& root, const stock::list < os::watch_event >& changes, stock::list < stock::text >& reload );
-
 	world::world* shell_world ( const shell& made );
 
 	void shell_play ( shell& made, bool on );
-
-	void shell_players ( shell& made, const project& game );
 
 	bool shell_hears ( shell& made );
 

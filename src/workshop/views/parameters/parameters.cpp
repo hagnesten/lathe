@@ -1,4 +1,5 @@
 #include "workshop/views/parameters/parameters.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/views/inspector/inspector.h"
 #include "play/characters/characters.h"
 #include "gui/widgets/boxes/boxes.h"

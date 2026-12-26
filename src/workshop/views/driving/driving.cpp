@@ -1,4 +1,5 @@
 #include "workshop/views/driving/driving.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/views/mixer/mixer.h"
 #include "workshop/views/space/space.h"
 #include "workshop/naming/naming.h"

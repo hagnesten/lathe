@@ -1,4 +1,5 @@
 #include "workshop/views/dicing/dicing.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/dicing/dicing.h"
 #include "workshop/views/space/space.h"
 #include "workshop/views/viewer/viewer.h"

@@ -1,4 +1,5 @@
 #include "workshop/views/tabbing/tabbing.h"
+#include "workshop/panels/panels.h"
 #include "workshop/viewing/viewing.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/floating/floating.h"

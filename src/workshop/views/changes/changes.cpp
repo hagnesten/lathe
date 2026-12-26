@@ -1,4 +1,5 @@
 #include "workshop/views/changes/changes.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/contrasting/contrasting.h"
 #include "gui/widgets/boxes/boxes.h"

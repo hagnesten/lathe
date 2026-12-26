@@ -1,4 +1,5 @@
 #include "workshop/views/molding/molding.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/views/parameters/parameters.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"

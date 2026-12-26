@@ -1,4 +1,5 @@
 #include "workshop/views/languages/languages.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/exchanging/exchanging.h"
 #include "workshop/project/project.h"
 #include "workshop/views/rows/rows.h"

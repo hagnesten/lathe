@@ -1,4 +1,5 @@
 #include "workshop/views/singles/singles.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/views/content/content.h"
 #include "workshop/views/inspector/inspector.h"

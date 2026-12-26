@@ -1,4 +1,5 @@
 #include "workshop/views/ship/ship.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/querying/querying.h"
 #include "workshop/shipping/shipping.h"

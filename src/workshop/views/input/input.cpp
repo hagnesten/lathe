@@ -1,4 +1,5 @@
 #include "workshop/views/input/input.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/views/devices/devices.h"
 #include "workshop/views/mixer/mixer.h"
 #include "workshop/views/space/space.h"

@@ -1,4 +1,5 @@
 #include "workshop/views/contour/contour.h"
+#include "workshop/toolbar/toolbar.h"
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/contouring/contouring.h"
