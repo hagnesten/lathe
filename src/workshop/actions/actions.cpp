@@ -56,6 +56,7 @@
 #include "workshop/placeholding/placeholding.h"
 #include "workshop/splitting/splitting.h"
 #include "workshop/cels/cels.h"
+#include "workshop/dicing/dicing.h"
 #include "workshop/fronting/fronting.h"
 #include "workshop/stenciling/stenciling.h"
 #include "workshop/flattening/flattening.h"
@@ -157,6 +158,16 @@ const char* workshop::action_values::get ( const char* name ) const {
 			return values [ i ].get ( );
 
 	return nullptr;
+
+}
+
+bool workshop::action_values::has ( const char* name ) const {
+
+	for ( const stock::text& one : left_out )
+		if ( one == name )
+			return false;
+
+	return get ( name ) != nullptr;
 
 }
 
@@ -482,6 +493,9 @@ bool workshop::actions_check ( const action_definition& one, const action_values
 
 		out.names.push ( argument.name );
 		out.values.push ( kept );
+
+		if ( absent )
+			out.left_out.push ( argument.name );
 
 	}
 
@@ -1020,6 +1034,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	fronting_register ( registry );
 	stenciling_register ( registry );
 	cels_register ( registry );
+	dicing_register ( registry );
 	flattening_register ( registry );
 	editors_register ( registry );
 	inking_register ( registry );

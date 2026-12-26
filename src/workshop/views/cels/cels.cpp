@@ -1,6 +1,7 @@
 #include "workshop/views/cels/cels.h"
 #include "workshop/cels/cels.h"
 #include "workshop/naming/naming.h"
+#include "workshop/views/dicing/dicing.h"
 #include "workshop/views/inspector/inspector.h"
 #include "gui/input/input.h"
 #include "gui/paint/paint.h"
@@ -35,6 +36,28 @@ void workshop::views_cels ( shell& made ) {
 
 		views_cels_start ( made, shown.problem.get ( ), shown.one.valid ( ) );
 		gui::end ( ui );
+
+		return;
+
+	}
+
+	if ( !( made.dicing.sheet == shown.path ) ) {
+
+		made.dicing.sheet = shown.path;
+		made.dicing.open = shown.sheet->clips.empty ( );
+		made.dicing.picked = static_cast < int32_t > ( shown.sprite.frame );
+		made.dicing.zoom = 0.0f;
+		made.dicing.hold = dicing_hold::NONE;
+
+	}
+
+	if ( made.dicing.open ) {
+
+		views_dicing ( made, shown, wanted );
+		gui::end ( ui );
+
+		if ( !wanted.empty ( ) )
+			shell_act ( made, wanted.get ( ) );
 
 		return;
 
@@ -120,6 +143,7 @@ bool workshop::views_cels_read ( const shell& made, cels_shown& out ) {
 
 	out.one = one;
 	out.sheet = &file->made;
+	out.path = stock::text ( world::cells_text ( in, held.sheet ) );
 	out.picture = stock::text ( world::cells_text ( in, out.sprite.picture ) );
 
 	const play::cel_clip* playing = play::cel_clip_of ( file->made, held.clip, world::cells_text ( in, held.first ) );
@@ -169,7 +193,7 @@ void workshop::views_cels_clips ( shell& made, const cels_shown& shown, stock::t
 	stock::text typed;
 
 	gui::size ( ui, side, shown.narrow ? CELS_VIEW_LIST_NARROW : CELS_VIEW_LIST, 0.0f );
-	gui::label ( ui, "Clips", gui::tone::TEXT_DIM );
+	views_dicing_switch ( made );
 
 	int32_t list = gui::scroller ( ui, "cels clip rows" );
 
@@ -811,11 +835,12 @@ bool workshop::views_cels_key ( shell& made, const world::world& in, world::enti
 	gui::context& ui = made.ui;
 	lathe::cels_2d held;
 	bool clips = field.name == "first";
+	bool cells = field.name == "shows";
 
-	if ( field.name == "clip" || field.name == "look" )
+	if ( field.name == "clip" || field.name == "look" || field.name == "cell" )
 		return true;
 
-	if ( made.chosen.count ( ) > 1 || !( clips || field.name == "wears" ) || !world::cells_read ( in, one, in.types.cels_2d, held ) )
+	if ( made.chosen.count ( ) > 1 || !( clips || cells || field.name == "wears" ) || !world::cells_read ( in, one, in.types.cels_2d, held ) )
 		return false;
 
 	const play::cel_file* file = play::cel_find ( world::cells_text ( in, held.sheet ) );
@@ -842,15 +867,23 @@ bool workshop::views_cels_key ( shell& made, const world::world& in, world::enti
 			names.push ( other.name );
 
 	for ( const play::cel_look& other : file->made.looks )
-		if ( !clips )
+		if ( !clips && !cells )
 			names.push ( other.name );
 
-	if ( names.empty ( ) )
+	if ( cells )
+		names.push ( stock::text ( CELS_VIEW_PLAYS ) );
+
+	for ( const play::cel_frame& other : file->made.frames )
+		if ( cells && !other.name.empty ( ) )
+			names.push ( other.name );
+
+	if ( names.count ( ) < ( cells ? 2 : 1 ) )
 		return true;
 
-	const char* shown = clips ? clip ? clip->name.get ( ) : "No such clip" : look ? look->name.get ( ) : "No such look";
+	int32_t cell = play::cel_cell_of ( file->made, held.cell, world::cells_text ( in, held.shows ) );
+	const char* shown = cells ? cell >= 0 ? file->made.frames [ cell ].name.get ( ) : CELS_VIEW_PLAYS : clips ? clip ? clip->name.get ( ) : "No such clip" : look ? look->name.get ( ) : "No such look";
 	int32_t row = gui::row ( ui, field.name.get ( ), made.look.space );
-	int32_t name = gui::label ( ui, clips ? "Clip" : "Look", gui::tone::TEXT_DIM );
+	int32_t name = gui::label ( ui, cells ? "Cell" : clips ? "Clip" : "Look", gui::tone::TEXT_DIM );
 
 	gui::align ( ui, row, gui::node_align::CENTER );
 	gui::size ( ui, row, 0.0f, made.look.control_height );
@@ -864,7 +897,7 @@ bool workshop::views_cels_key ( shell& made, const world::world& in, world::enti
 	if ( made.play.playing )
 		gui::label ( ui, shown, gui::tone::TEXT, 1 );
 	else if ( gui::choice ( ui, field.name.get ( ), shown, names, picked ) && picked >= 0 && picked < names.count ( ) && !( names [ picked ] == shown ) )
-		pending = action_line ( "cels_use" ).entity ( "id", made.selected ).text ( clips ? "clip" : "look", names [ picked ] ).take ( );
+		pending = action_line ( "cels_use" ).entity ( "id", made.selected ).text ( cells ? "cell" : clips ? "clip" : "look", cells && picked == 0 ? stock::text ( ) : names [ picked ] ).take ( );
 
 	gui::grow ( ui, place, 1.0f );
 	gui::end ( ui );

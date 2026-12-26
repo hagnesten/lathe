@@ -1697,6 +1697,7 @@ SOURCES = \
 	src/workshop/contrasting/contrasting.cpp \
 	src/workshop/cutting/cutting.cpp \
 	src/workshop/declaring/declaring.cpp \
+	src/workshop/dicing/dicing.cpp \
 	src/workshop/display/display.cpp \
 	src/workshop/docking/docking.cpp \
 	src/workshop/dolls/dolls.cpp \
@@ -1880,6 +1881,7 @@ SOURCES = \
 	src/workshop/views/curve/curve.cpp \
 	src/workshop/views/curving/curving.cpp \
 	src/workshop/views/devices/devices.cpp \
+	src/workshop/views/dicing/dicing.cpp \
 	src/workshop/views/doll/doll.cpp \
 	src/workshop/views/driving/driving.cpp \
 	src/workshop/views/errors/errors.cpp \
@@ -3711,6 +3713,7 @@ HEADERS = \
 	src/workshop/contrasting/contrasting.h \
 	src/workshop/cutting/cutting.h \
 	src/workshop/declaring/declaring.h \
+	src/workshop/dicing/dicing.h \
 	src/workshop/display/display.h \
 	src/workshop/docking/docking.h \
 	src/workshop/dolls/dolls.h \
@@ -3895,6 +3898,7 @@ HEADERS = \
 	src/workshop/views/curve/curve.h \
 	src/workshop/views/curving/curving.h \
 	src/workshop/views/devices/devices.h \
+	src/workshop/views/dicing/dicing.h \
 	src/workshop/views/doll/doll.h \
 	src/workshop/views/driving/driving.h \
 	src/workshop/views/errors/errors.h \

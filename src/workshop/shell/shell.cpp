@@ -8,6 +8,7 @@
 #include "workshop/views/adding/adding.h"
 #include "workshop/views/coding/coding.h"
 #include "workshop/views/filing/filing.h"
+#include "workshop/views/dicing/dicing.h"
 #include "workshop/views/scening/scening.h"
 #include "workshop/views/tabbing/tabbing.h"
 #include "workshop/views/items/items.h"
@@ -274,6 +275,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 		animation::reaching_solve_all ( *made.doc->in );
 		shaping_still ( *made.doc->in, made.animation.figure, made.shaped );
+		cels_settle ( *made.doc, made.celled );
 
 	}
 
@@ -2927,7 +2929,7 @@ bool workshop::shell_shortcut ( shell& made, const char* chord ) {
 	if ( !made.registry || !chord || !chord [ 0 ] || made.scene.flying )
 		return false;
 
-	if ( views_filing_shortcut ( made, chord ) || views_joints_shortcut ( made, chord ) || views_picking_shortcut ( made, chord ) || views_space_nudge ( made, chord ) )
+	if ( views_filing_shortcut ( made, chord ) || views_joints_shortcut ( made, chord ) || views_dicing_shortcut ( made, chord ) || views_picking_shortcut ( made, chord ) || views_space_nudge ( made, chord ) )
 		return true;
 
 	for ( const action_definition& one : made.registry->actions ) {

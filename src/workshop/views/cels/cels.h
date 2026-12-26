@@ -23,6 +23,7 @@
 #define CELS_VIEW_LABEL 48.0f
 #define CELS_VIEW_LEAST 160.0f
 #define CELS_VIEW_PIVOT "pivot"
+#define CELS_VIEW_PLAYS "Plays the clip"
 
 namespace workshop {
 
@@ -39,6 +40,7 @@ namespace workshop {
 
 		world::entity one;
 		lathe::sprite_2d sprite;
+		stock::text path;
 		stock::text picture;
 		stock::text problem;
 		const play::cel_sheet* sheet = nullptr;

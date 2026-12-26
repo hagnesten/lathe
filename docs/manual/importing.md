@@ -330,6 +330,7 @@ A picture path can end in a part after `#`, read whenever the picture is loaded:
 | `hero.aseprite#layer=Cape` | The sheet of one layer or group, drawn even when it is hidden in the file |
 | `hero.aseprite#slice=Sword` | The slice's rectangle cut from the frame of its first key |
 | `hero.png#frames=hero.json` | The frames a [sprite sheet file](#sprite-sheets) cuts from the picture, laid out as a sheet; `#frames=hero.json,stand` gives the one named `stand` alone |
+| `props.png#frames=props.cels,crate` | One cell of a [cel sheet](play.md#cutting-a-sheet-into-cells), by its name, or by its number when it has none |
 | `tiles.png#grid=16,16,1,2` | Any picture's tiles of 16 by 16 with a margin of 1 and 2 pixels between them, packed tightly into a grid, so a sheet with gaps works as a `sprite_2d` or `tile_map_2d` sheet |
 
 Shipping ships the file before the `#`, and the sprite sheet file with it.

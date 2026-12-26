@@ -146,8 +146,11 @@ namespace workshop {
 
 		stock::list < stock::text > names;
 		stock::list < stock::text > values;
+		stock::list < stock::text > left_out;
 
 		const char* get ( const char* name ) const;
+
+		bool has ( const char* name ) const;
 
 	};
 

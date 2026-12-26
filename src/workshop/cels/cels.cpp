@@ -1,6 +1,7 @@
 #include "workshop/cels/cels.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/contouring/contouring.h"
+#include "workshop/dicing/dicing.h"
 #include "workshop/filling/filling.h"
 #include "workshop/journal/journal.h"
 #include "workshop/making/making.h"
@@ -123,34 +124,35 @@ void workshop::cels_register ( action_registry& registry ) {
 		{
 			.name = "cels_remove",
 			.title = "Remove cel part",
-			.description = "Takes a clip, a look, or a named point on every frame out of a cel sheet. It is one step.",
-			.keywords = "sprite animation clip look point delete",
+			.description = "Takes a clip, a look, a cell, or a named point on every frame out of a cel sheet. Clips lose the steps that showed the cell. It is one step.",
+			.keywords = "sprite animation clip look point cell delete",
 			.needs = edits,
 			.run = cels_remove,
 			.arguments = {
 				id,
-				{ .name = "part", .kind = argument_kind::CHOICE, .tip = "What to take out", .required = true, .choices = "clip look point" },
-				{ .name = "name", .tip = "Its name", .required = true }
+				{ .name = "part", .kind = argument_kind::CHOICE, .tip = "What to take out", .required = true, .choices = "clip look point cell" },
+				{ .name = "name", .tip = "Its name; a cell without one is told by its number", .required = true }
 			}
 		},
 		{
 			.name = "cels_use",
 			.title = "Use cel clip",
-			.description = "Chooses the clip and the look an entity's cel sheet starts with, and shows them. It is one step.",
-			.keywords = "sprite animation clip look start choose play",
+			.description = "Chooses the clip and the look an entity's cel sheet starts with, or one cell to show in place of a clip, and shows them. It is one step.",
+			.keywords = "sprite animation clip look cell start choose play show swap",
 			.needs = edits,
 			.run = cels_use,
 			.arguments = {
 				id,
 				{ .name = "clip", .tip = "The clip; an empty one is the file's first" },
-				{ .name = "look", .tip = "The look; an empty one is the file's first" }
+				{ .name = "look", .tip = "The look; an empty one is the file's first" },
+				{ .name = "cell", .tip = "The cell to show in place of a clip, by its name or number; an empty one plays the clip again" }
 			}
 		},
 		{
 			.name = "cels_list",
 			.title = "List cel sheet",
-			.description = "Tells the clips, looks and points of an entity's cel sheet, one to a line split by tabs.",
-			.keywords = "sprite animation clip look point list read",
+			.description = "Tells the clips, looks, points and cells of an entity's cel sheet, one to a line split by tabs. A cell comes with its number, its name, and its left, top, width and height in pixels.",
+			.keywords = "sprite animation clip look point cell list read",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = cels_list,
@@ -239,15 +241,28 @@ bool workshop::cels_store ( action_context& at, cels_edit& edit, const char* tit
 
 void workshop::cels_show ( action_context& at, const cels_edit& edit, const char* title ) {
 
-	int32_t type = at.doc->in->types.sprite_2d;
+	const int32_t types [ 3 ] = { at.doc->in->types.sprite_2d, at.doc->in->types.stretch_2d, at.doc->in->types.outline_2d };
+	stock::text before [ 3 ];
 
-	if ( !world::world_has ( *at.doc->in, edit.one, type ) )
-		return;
-
-	stock::text before = journal_capture ( *at.doc->in, edit.one, type );
+	for ( int32_t i = 0; i < 3; i++ )
+		if ( world::world_has ( *at.doc->in, edit.one, types [ i ] ) )
+			before [ i ] = journal_capture ( *at.doc->in, edit.one, types [ i ] );
 
 	play::cel_show ( *at.doc->in, edit.one );
-	journal_record ( *at.doc, edit.id, type, before, title );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		if ( !before [ i ].empty ( ) && !( before [ i ] == journal_capture ( *at.doc->in, edit.one, types [ i ] ) ) )
+			journal_record ( *at.doc, edit.id, types [ i ], before [ i ], title );
+
+}
+
+void workshop::cels_settle ( document& doc, cels_seen& seen ) {
+
+	if ( seen.in == doc.in && seen.at == doc.at && seen.steps == doc.steps.count ( ) && seen.forgotten == play::cel_now.forgotten )
+		return;
+
+	seen = { doc.in, doc.at, doc.steps.count ( ), play::cel_now.forgotten };
+	play::cel_show_all ( *doc.in );
 
 }
 
@@ -672,7 +687,7 @@ bool workshop::cels_step ( action_context& at, const action_values& given, actio
 
 	cels_number ( given, "hold", step.hold );
 
-	if ( event )
+	if ( given.has ( "event" ) )
 		step.event = stock::text ( event );
 
 	return cels_store ( at, edit, "Change cel step", out );
@@ -907,6 +922,17 @@ bool workshop::cels_remove ( action_context& at, const action_values& given, act
 	if ( !cels_open ( at, given, edit, out ) )
 		return false;
 
+	if ( stock::equal ( part, "cell" ) ) {
+
+		if ( !dicing_remove ( at, edit, name, out ) || !cels_store ( at, edit, "Remove cel cell", out ) )
+			return false;
+
+		cels_show ( at, edit, "Remove cel cell" );
+
+		return true;
+
+	}
+
 	for ( int32_t i = edit.made.clips.count ( ) - 1; stock::equal ( part, "clip" ) && i >= 0; i-- ) {
 
 		if ( !( edit.made.clips [ i ].name == name ) )
@@ -958,6 +984,7 @@ bool workshop::cels_use ( action_context& at, const action_values& given, action
 	cels_edit edit;
 	const char* clip = given.get ( "clip" );
 	const char* look = given.get ( "look" );
+	const char* cell = given.get ( "cell" );
 
 	if ( !cels_open ( at, given, edit, out ) || ( clip && clip [ 0 ] && !cels_clip_find ( edit, clip, out ) ) )
 		return false;
@@ -971,11 +998,34 @@ bool workshop::cels_use ( action_context& at, const action_values& given, action
 	}
 
 	entity_filler filled ( *at.doc, edit.id );
+	int32_t place = cell && cell [ 0 ] ? dicing_find ( edit.made, cell, out ) : CEL_NONE;
 
-	if ( clip )
+	if ( cell && cell [ 0 ] ) {
+
+		if ( place < 0 )
+			return false;
+
+		if ( edit.made.frames.count ( ) <= place || edit.made.frames [ place ].name.empty ( ) ) {
+
+			play::cel_frame_at ( edit.made, place ).name = dicing_name ( edit.made, place );
+
+			if ( !cels_store ( at, edit, "Use cel cell", out ) )
+				return false;
+
+		}
+
+		filled.text ( "cels_2d.shows", edit.made.frames [ place ].name ).number ( "cels_2d.cell", 0 );
+
+	} else if ( given.has ( "cell" ) || given.has ( "clip" ) ) {
+
+		filled.text ( "cels_2d.shows", stock::text ( ) ).number ( "cels_2d.cell", 0 );
+
+	}
+
+	if ( given.has ( "clip" ) )
 		filled.text ( "cels_2d.first", stock::text ( clip ) ).number ( "cels_2d.clip", 0 ).set ( "cels_2d.time", "0" );
 
-	if ( look )
+	if ( given.has ( "look" ) )
 		filled.text ( "cels_2d.wears", stock::text ( look ) ).number ( "cels_2d.look", 0 );
 
 	if ( filled.fine )
@@ -1004,6 +1054,19 @@ bool workshop::cels_list ( action_context& at, const action_values& given, actio
 	for ( int32_t i = 0; i < edit.made.frames.count ( ); i++ )
 		for ( const play::cel_point& point : edit.made.frames [ i ].points )
 			lines.add ( "point\t" ).add ( point.name ).letter ( '\t' ).number ( i ).letter ( '\t' ).real ( point.at.x ).letter ( '\t' ).real ( point.at.y ).letter ( '\t' ).real ( point.turn ).letter ( '\n' );
+
+	for ( int32_t i = 0; i < play::cel_frame_count ( edit.made ); i++ ) {
+
+		play::cel_cell cell = play::cel_cell_at ( edit.made, i );
+
+		lines.add ( "cell\t" ).number ( i ).letter ( '\t' ).add ( i < edit.made.frames.count ( ) ? edit.made.frames [ i ].name.get ( ) : "" );
+
+		if ( edit.made.width > 0 )
+			lines.letter ( '\t' ).number ( cell.x ).letter ( '\t' ).number ( cell.y ).letter ( '\t' ).number ( cell.width ).letter ( '\t' ).number ( cell.height );
+
+		lines.letter ( '\n' );
+
+	}
 
 	out.value = lines.take ( );
 	out.message = stock::writer ( ).number ( edit.made.clips.count ( ) ).add ( edit.made.clips.count ( ) == 1 ? " clip and " : " clips and " ).number ( edit.made.looks.count ( ) ).add ( edit.made.looks.count ( ) == 1 ? " look" : " looks" ).take ( );

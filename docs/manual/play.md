@@ -68,6 +68,8 @@ steps 8 12
 | `frame` n `point` name x y, maybe degrees | a named point on that cell |
 | `clip` name `rate` n, then `loop`, `once` or `swing` | a clip: over and over, once, or there and back |
 | `frame` n `shape` x y for each corner | 3 to 32 corners of what the cell collides as |
+| `frame` n `name` name | what the cell is called; no two cells share a name |
+| `frame` n `border` left bottom right top | the pixels at the cell's edges that keep their size when the sprite is [stretched](#panels-and-repeated-sprites); needs `size` |
 | `step` n, maybe `hold` n and `event` name | the next step shows cell n, stays `hold` times as long as a plain one, and sends the event as it starts |
 | `steps` first last | a run of plain steps |
 
@@ -75,12 +77,15 @@ steps 8 12
 | --- | --- | --- |
 | `sheet` | none | the `.cels` file |
 | `first`, `wears` | empty | the clip and the look it starts with; empty is the first in the file |
-| `clip`, `look` | 0 | what a script chose, over those two |
+| `shows` | empty | the cell it stays on, by name, in place of a clip |
+| `clip`, `look`, `cell` | 0 | what a script chose, over those three |
 | `time`, `speed`, `playing` | 0, 1, on | seconds into the clip, how fast they pass, and whether they do |
 
 A script calls `play ( "hit" )` to start a clip over, `keep ( "walk" )` to start it only if another is playing, `wear ( "armor" )` to change the look, and `is ( "hit" )` to ask. With seconds behind the name, `play ( "hit", 0.15f )` or `keep ( "walk", 0.2f )`, one clip fades into the other: the old one plays on below while the new one appears over it, then goes, and what both cover never turns see-through. The clip that leaves sends no events, and a clip started during a fade fades from the newer of the two. Skinned and stretched sprites change at once. Each step's event arrives as a `cels_event_2d` with `who`, the `clip` and `key` (compare with `event_key ( "foot" )`) and the `time` in the clip; when a `once` clip is over one comes with `ended` on. A long tick sends every event it passed, up to 64.
 
 `lathe_animate` moves the clip on with the tick and sets the sprite's `frame`, `columns`, `rows`, and its `picture`, `normals`, `size` and `pivot` where the file says them. A `flat_3d` shows only sheets split evenly.
+
+A sheet need not hold an animation. One of props, icons or panels has cells with names, and `shows` or a script's `show ( "crate" )` puts one of them on the sprite, which stays on it until `play`, `keep` or another `show`. A sprite with a `stretch_2d` takes the border of the cell it shows as its `cut` and keeps its own size, so one sheet can hold every panel of a game. In a picture field, `props.png#frames=props.cels,crate` gives a named cell alone ([importing.md](importing.md#parts-of-a-picture)).
 
 With a `collider_2d` whose shape is outline and an `outline_2d` ([physics.md](physics.md#outlines)), the outline takes the shape of each frame that has one, flips included, so what is hit follows the picture. `cels_trace` draws the shapes from the picture itself.
 
@@ -88,7 +93,21 @@ A child of the sprite with a `peg_2d` stays on the point it names, frame by fram
 
 Window, Cel Sheet (`view_show view=cels`) opens a view for the selected sprite's sheet, or a button that makes one. The clips are listed on the left. A click on a cell of the sheet adds it after the picked step; the strip below shows the clip's steps, as wide as they stay, with a colored edge where one sends an event, and under it are the picked step's hold and event. The preview on the right plays the clip, or holds the picked step; there the pivot, a cross, and the frame's points are dragged into place, and a new name in Point adds one.
 
-In the inspector Clip and Look are chosen from the file's own. These actions change the file, each as one step that undo takes back:
+#### Cutting a sheet into cells
+
+![The Cel Sheet view with a sheet of props cut into thirteen named cells, the panel picked, and the borders of the panel drawn over its preview](../media/sprite-cells.png)
+
+Clips and Cells at the top left of the view switch between the clips and the cells. A sheet without clips opens on Cells, and a double click on a `.cels` file in the Content view opens it with a sprite of the scene that uses it, or with a new one when none does.
+
+Cut finds the cells by itself. At gaps takes each thing drawn with clear pixels around it: parts less than Apart pixels from each other count as one, and what is smaller than Least both ways is left out. By a grid takes cells of one size, with a margin before the first and a gap between them, and leaves out the empty ones. A sheet can be cut again after the picture has changed: a new cell keeps the name, pivot, points and border of the old cell it lies on, and clips keep the steps that are still there.
+
+On the sheet a click picks a cell, a drag over nothing draws a new one, a drag inside a cell moves it and one on its edge sizes it, all on whole pixels. The wheel zooms, the middle button moves the sheet, and Delete removes the picked cell. In the preview the pivot and the four border lines are dragged into place. Below it are the cell's name, place, size and border, and buttons that place it in the scene as a sprite of its own, show it on the selected sprite, trace its shape or remove it. Double click a cell in the list to show it.
+
+Every sprite in the scene that uses the sheet follows a change to it at once.
+
+#### In the inspector and by action
+
+In the inspector Clip, Look and Cell are chosen from the file's own. These actions change the file, each as one step that undo takes back:
 
 | Action | What it does |
 | --- | --- |
@@ -98,9 +117,14 @@ In the inspector Clip and Look are chosen from the file's own. These actions cha
 | `cels_look id=@id name=armor picture=file [normals=file]` | makes or changes a look |
 | `cels_point id=@id frame=4 name=hand x=0.75 y=0.5 [turn=30]`, `cels_pivot id=@id frame=4 x=0.5 y=0` | places a point or the pivot on a frame |
 | `cels_trace id=@id [frames=0-7] [tolerance=1.5]` | gives frames a shape along the edge of what is at least half opaque |
-| `cels_remove id=@id part=clip name=walk` | takes out a clip, a look, or a point from every frame |
-| `cels_use id=@id [clip=walk] [look=armor]` | chooses what it starts with and shows it |
-| `cels_list id=@id` | lists the clips, looks and points |
+| `cels_cut id=@id [way=gaps] [apart=2] [least=4]`, `cels_cut id=@id way=grid width=32 [height=32] [margin=0] [spacing=0] [empty=false]` | cuts the picture into cells; `pixels=16` sets how many make one unit |
+| `cels_cell id=@id [cell=crate] [name=box] [x=4] [y=4] [width=32] [height=32]` | changes a cell, by its name or number, or makes a new one when `cell` is left out |
+| `cels_border id=@id cell=panel [left=9] [bottom=9] [right=9] [top=9]` | sets a cell's border |
+| `cels_place id=@id cell=crate [x=0] [y=0]` | makes a new sprite that shows the cell, with a `stretch_2d` when it has a border and a collider when it has a shape |
+| `cels_remove id=@id part=clip name=walk` | takes out a clip, a look, a cell, or a point from every frame |
+| `cels_use id=@id [clip=walk] [look=armor] [cell=crate]` | chooses what it starts with and shows it |
+| `cels_show path=file.cels` | opens the file in the Cel Sheet view |
+| `cels_list id=@id` | lists the clips, looks, points and cells |
 
 ### Pictures along an outline
 

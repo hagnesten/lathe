@@ -16,6 +16,7 @@
 #include "workshop/tutoring/tutoring.h"
 #include "workshop/turning/turning.h"
 #include "workshop/cels/cels.h"
+#include "workshop/dicing/dicing.h"
 #include "workshop/charts/charts.h"
 #include "workshop/lampwork/lampwork.h"
 #include "workshop/previewing/previewing.h"
@@ -620,6 +621,8 @@ namespace workshop {
 		sensing_sheet sensing;
 		turning_state turning;
 		cels_view cels;
+		cels_seen celled;
+		dicing_view dicing;
 		lamp_check lampwork;
 		previewing_state previewing;
 		shelving_state shelving;

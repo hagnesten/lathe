@@ -25,6 +25,15 @@ namespace workshop {
 
 	};
 
+	struct cels_seen {
+
+		const world::world* in = nullptr;
+		int32_t at = 0;
+		int32_t steps = 0;
+		int64_t forgotten = 0;
+
+	};
+
 	struct cels_edit {
 
 		uint64_t id = 0;
@@ -44,6 +53,8 @@ namespace workshop {
 	bool cels_store ( action_context& at, cels_edit& edit, const char* title, action_result& out );
 
 	void cels_show ( action_context& at, const cels_edit& edit, const char* title );
+
+	void cels_settle ( document& doc, cels_seen& seen );
 
 	bool cels_write ( const stock::text& path, const stock::text& text, stock::text& why );
 
