@@ -924,6 +924,35 @@ The shape of a `block_3d`
 | `BLOCK_CONE` | A round pillar that ends in a point |
 | `BLOCK_STAIRS` | Steps that rise along x |
 
+### letters_side
+
+Where a `text_3d` begins
+
+| Value | What it does |
+| --- | --- |
+| `LETTERS_LEFT` | Each line begins at the entity |
+| `LETTERS_CENTER` | The entity is in the middle of each line |
+| `LETTERS_RIGHT` | Each line ends at the entity |
+
+### text_3d
+
+Words as solid letters, built by the editor from a font
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `words` | `text` |  | What it says; \n starts a new line |
+| `font` | `text` |  | A TrueType or OpenType font; empty takes Lathe's own letters of squares |
+| `material` | `text` |  | The material of the letters |
+| `edge_material` | `text` |  | The material of their sides and edges; empty takes that of the letters |
+| `size` | `float` | `1.0f` | How tall the letters are, from the lowest to the highest |
+| `depth` | `float` | `0.2f` | How thick they are |
+| `edge` | `float` | `0.0f` | How wide the slanted edge around their faces is |
+| `spacing` | `float` | `1.0f` | How far apart lines are, as a share of what the font wants |
+| `gap` | `float` | `0.0f` | Extra room between letters |
+| `wrap` | `float` | `0.0f` | How wide a line may be before it breaks; 0 never breaks it |
+| `align` | `uint32_t` | `LETTERS_CENTER` | Where the entity is on each line |
+| `solid` | `bool` | `false` | Things stand on it and run into it |
+
 ### blockout_3d
 
 Makes one solid model of the blocks below it, for trying out a level

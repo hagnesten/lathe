@@ -1905,6 +1905,7 @@ SOURCES = \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
 	src/workshop/enacting/enacting.cpp \
+	src/workshop/engraving/engraving.cpp \
 	src/workshop/enlisting/enlisting.cpp \
 	src/workshop/equipping/equipping.cpp \
 	src/workshop/errands/errands.cpp \
@@ -1957,6 +1958,7 @@ SOURCES = \
 	src/workshop/layers/layers.cpp \
 	src/workshop/leading/leading.cpp \
 	src/workshop/leaping/leaping.cpp \
+	src/workshop/lettering/lettering.cpp \
 	src/workshop/levels/levels.cpp \
 	src/workshop/linking/linking.cpp \
 	src/workshop/listing/listing.cpp \
@@ -4185,6 +4187,7 @@ HEADERS = \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
 	src/workshop/enacting/enacting.h \
+	src/workshop/engraving/engraving.h \
 	src/workshop/enlisting/enlisting.h \
 	src/workshop/equipping/equipping.h \
 	src/workshop/errands/errands.h \
@@ -4237,6 +4240,7 @@ HEADERS = \
 	src/workshop/layers/layers.h \
 	src/workshop/leading/leading.h \
 	src/workshop/leaping/leaping.h \
+	src/workshop/lettering/lettering.h \
 	src/workshop/levels/levels.h \
 	src/workshop/linking/linking.h \
 	src/workshop/listing/listing.h \

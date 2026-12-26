@@ -6178,6 +6178,9 @@
     <Filter Include="src\workshop\enacting">
       <UniqueIdentifier>{F0A60161-93E7-B533-2121-06175C866F64}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\engraving">
+      <UniqueIdentifier>{E15500C4-A086-9B76-94EF-BA51E3758833}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\enlisting">
       <UniqueIdentifier>{9B8BA9D1-CA74-24CE-8527-1BF9F5158D2E}</UniqueIdentifier>
     </Filter>
@@ -6333,6 +6336,9 @@
     </Filter>
     <Filter Include="src\workshop\leaping">
       <UniqueIdentifier>{3DF765BD-0440-596E-9B35-98EF9129F5E9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\lettering">
+      <UniqueIdentifier>{1011953A-76BA-134F-29E6-4F7D6B3D5011}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\levels">
       <UniqueIdentifier>{9C5C59AE-D91A-A272-A1BE-77A14C2ABEC0}</UniqueIdentifier>
@@ -12729,6 +12735,9 @@
     <ClCompile Include="src\workshop\enacting\enacting.cpp">
       <Filter>src\workshop\enacting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\engraving\engraving.cpp">
+      <Filter>src\workshop\engraving</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\enlisting\enlisting.cpp">
       <Filter>src\workshop\enlisting</Filter>
     </ClCompile>
@@ -12884,6 +12893,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\leaping\leaping.cpp">
       <Filter>src\workshop\leaping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\lettering\lettering.cpp">
+      <Filter>src\workshop\lettering</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\levels\levels.cpp">
       <Filter>src\workshop\levels</Filter>
@@ -19523,6 +19535,9 @@
     <ClInclude Include="src\workshop\enacting\enacting.h">
       <Filter>src\workshop\enacting</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\engraving\engraving.h">
+      <Filter>src\workshop\engraving</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\enlisting\enlisting.h">
       <Filter>src\workshop\enlisting</Filter>
     </ClInclude>
@@ -19678,6 +19693,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\leaping\leaping.h">
       <Filter>src\workshop\leaping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\lettering\lettering.h">
+      <Filter>src\workshop\lettering</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\levels\levels.h">
       <Filter>src\workshop\levels</Filter>

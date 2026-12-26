@@ -12,6 +12,7 @@ constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 	{ "Deeds", gui::glyph::BRANCH },
 	{ "Interface page", gui::glyph::LAYERS },
 	{ "Terrain", gui::glyph::BRUSH },
+	{ "New 3D text", gui::glyph::LETTERS },
 	{ "Interface panel", gui::glyph::POPOUT },
 	{ "Scatter", gui::glyph::SCATTER },
 	{ "Join at snap points", gui::glyph::MAGNET },

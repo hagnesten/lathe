@@ -269,6 +269,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::scatter_3d, scatter_3d ),
 	ROWS_TYPE ( lathe::snap_3d, snap_3d ),
 	ROWS_TYPE ( lathe::blockout_3d, blockout_3d ),
+	ROWS_TYPE ( lathe::text_3d, text_3d ),
 	ROWS_TYPE ( lathe::block_3d, block_3d ),
 	ROWS_TYPE ( lathe::scene_region, scene_region ),
 	ROWS_TYPE ( lathe::scene_visitor, scene_visitor, .role = type_role::TAG ),

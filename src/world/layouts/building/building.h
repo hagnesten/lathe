@@ -68,6 +68,28 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr const char* rows_words < lathe::letters_side > [ ] = { "left", "center", "right" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::text_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::text_3d, words, .tip = "What it says; \\n starts a new line" ),
+		ROWS_FIELD ( lathe::text_3d, font, .asset = TYPES_ASSET_FONT, .tip = "A TrueType or OpenType font; empty takes Lathe's own letters of squares" ),
+		ROWS_FIELD ( lathe::text_3d, material, .asset = TYPES_ASSET_MATERIAL, .tip = "The material of the letters" ),
+		ROWS_FIELD ( lathe::text_3d, edge_material, .asset = TYPES_ASSET_MATERIAL, .tip = "The material of their sides and edges; empty takes that of the letters" ),
+		ROWS_FIELD ( lathe::text_3d, size, .least = 0.01, .tip = "How tall the letters are, from the lowest to the highest" ),
+		ROWS_FIELD ( lathe::text_3d, depth, .least = 0.001, .tip = "How thick they are" ),
+		ROWS_FIELD ( lathe::text_3d, edge, .least = 0.0, .tip = "How wide the slanted edge around their faces is" ),
+		ROWS_FIELD ( lathe::text_3d, spacing, .least = 0.1, .tip = "How far apart lines are, as a share of what the font wants" ),
+		ROWS_FIELD ( lathe::text_3d, gap, .tip = "Extra room between letters" ),
+		ROWS_FIELD ( lathe::text_3d, wrap, .least = 0.0, .tip = "How wide a line may be before it breaks; 0 never breaks it" ),
+		ROWS_FIELD ( lathe::text_3d, align, .names = rows_names < lathe::letters_side > ( ), .tip = "Where the entity is on each line" ),
+		ROWS_FIELD ( lathe::text_3d, solid, .tip = "Things stand on it and run into it" ),
+		ROWS_FIELD ( lathe::text_3d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr const char* rows_words < lathe::block_shape > [ ] = { "box", "ramp", "cylinder", "cone", "stairs" };
 
 	template < >

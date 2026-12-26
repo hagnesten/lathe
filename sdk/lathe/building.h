@@ -93,6 +93,32 @@ namespace lathe {
 
 	};
 
+	enum letters_side : uint32_t {
+
+		LETTERS_LEFT,
+		LETTERS_CENTER,
+		LETTERS_RIGHT
+
+	};
+
+	struct text_3d {
+
+		text words;
+		text font;
+		text material;
+		text edge_material;
+		float size = 1.0f;
+		float depth = 0.2f;
+		float edge = 0.0f;
+		float spacing = 1.0f;
+		float gap = 0.0f;
+		float wrap = 0.0f;
+		uint32_t align = LETTERS_CENTER;
+		bool solid = false;
+		bool spare [ 3 ] = { };
+
+	};
+
 	struct blockout_3d {
 
 		text material;

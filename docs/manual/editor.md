@@ -753,6 +753,21 @@ With `ground` on, everything lies on the [terrain](#terrain), whatever height th
 
 Roads, rivers and bent models are written as models into the `built` folder of the game, one for each path. So they draw, collide, take baked light, count for navigation and ship as any model does, and nothing is computed when the game starts. Commit the folder with the rest. Undo brings back the model too. A file whose path was deleted stays, and can be removed in the Content view.
 
+### Solid letters
+
+**Entity > World > New 3D text** (`letters_make words= font=`) puts words in the scene as solid letters with depth: signs, titles and logos. Its `text_3d` takes any TrueType or OpenType font of the game, keeps the font's spacing between pairs of letters, and changes as you type:
+
+| Field | Does |
+| --- | --- |
+| `words` | What it says; `\n` starts a new line |
+| `size`, `depth` | How tall and how thick the letters are, in units |
+| `edge` | A slanted edge around the faces; keep it under half of the thinnest stroke |
+| `material`, `edge_material` | The faces, and the sides with the edges |
+| `spacing`, `gap`, `wrap`, `align` | The room between lines and between letters, the width at which a line breaks, and where the entity is on each line |
+| `solid` | Lets things stand on it and run into it |
+
+The last line stands on the entity's place, facing toward positive z. For words in several styles put several texts under one entity. What is built is a model in the `built` folder, as with [paths](#paths), so a game cannot change the words while it runs; for words that change use an [interface page on a surface](interface.md#pages-on-surfaces-in-the-world). A model was chosen over letters drawn from a font at run time because it takes light, shadows, baking and collisions like everything else.
+
 ### Blockouts
 
 A blockout tries out a level with plain blocks before there is art. **Entity > World > New blockout** (`blockout_make`) makes one with a first box. **Entity > World > Add block** (`block_add shape=stairs`) adds a box, ramp, cylinder, cone or stairs on top of the selected block, and `block_add shape=box cut=true` takes one out, for doors, windows and tunnels.
