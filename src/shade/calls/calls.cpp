@@ -3,7 +3,7 @@
 
 const char* shade::intrinsic_name ( intrinsic of ) {
 
-	const char* names [ static_cast < int32_t > ( intrinsic::COUNT ) ] = { "", "abs", "sign", "floor", "ceil", "round", "trunc", "fract", "min", "max", "clamp", "saturate", "lerp", "step", "smoothstep", "sqrt", "rsqrt", "pow", "exp", "exp2", "log", "log2", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh", "mod", "fmod", "dot", "cross", "length", "distance", "normalize", "reflect", "refract", "any", "all", "select", "transpose", "determinant", "inverse", "ddx", "ddy", "fwidth", "sample", "sample_level", "sample_bias", "sample_grad", "sample_compare", "load", "store", "size", "levels", "gather", "count_bits", "first_bit_low", "first_bit_high", "reverse_bits", "as_float", "as_int", "as_uint", "is_nan", "is_inf", "count", "trace", "blocked" };
+	const char* names [ static_cast < int32_t > ( intrinsic::COUNT ) ] = { "", "abs", "sign", "floor", "ceil", "round", "trunc", "fract", "min", "max", "clamp", "saturate", "lerp", "step", "smoothstep", "sqrt", "rsqrt", "pow", "exp", "exp2", "log", "log2", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh", "mod", "fmod", "dot", "cross", "length", "distance", "normalize", "reflect", "refract", "any", "all", "select", "transpose", "determinant", "inverse", "ddx", "ddy", "fwidth", "sample", "sample_level", "sample_bias", "sample_grad", "sample_compare", "load", "store", "size", "levels", "gather", "count_bits", "first_bit_low", "first_bit_high", "reverse_bits", "as_float", "as_int", "as_uint", "is_nan", "is_inf", "count", "trace", "blocked", "atomic_add", "atomic_max", "atomic_or" };
 
 	return names [ static_cast < int32_t > ( of ) ];
 
@@ -69,6 +69,11 @@ shade::call_shape shade::intrinsic_shape ( intrinsic of ) {
 		case intrinsic::TRACE:
 		case intrinsic::BLOCKED:
 			return call_shape::RAY;
+
+		case intrinsic::ATOMIC_ADD:
+		case intrinsic::ATOMIC_MAX:
+		case intrinsic::ATOMIC_OR:
+			return call_shape::ATOMIC;
 
 		case intrinsic::AS_FLOAT:
 		case intrinsic::AS_INT:
@@ -192,6 +197,7 @@ const shade::type* shade::intrinsic_result ( intrinsic_call& call ) {
 		case call_shape::MATRIX: return intrinsic_matrix_result ( call );
 		case call_shape::TEXTURE: return intrinsic_texture_result ( call );
 		case call_shape::RAY: return intrinsic_ray_result ( call );
+		case call_shape::ATOMIC: return intrinsic_atomic_result ( call );
 		default: return intrinsic_other_result ( call );
 
 	}
@@ -694,6 +700,33 @@ const shade::type* shade::intrinsic_ray_result ( intrinsic_call& call ) {
 	return call.which == intrinsic::TRACE ? type_number ( state.types, scalar::UINT, 4 ) : type_number ( state.types, scalar::BOOL, 1 );
 
 }
+
+const shade::type* shade::intrinsic_atomic_result ( intrinsic_call& call ) {
+
+	checker& state = call.state;
+	const type* natural = type_number ( state.types, scalar::UINT, 1 );
+
+	if ( !call.wants ( 2 ) )
+		return state.types.broken;
+
+	const node* root = call.argument ( 0 );
+	bool whole = type_is_number ( root->of ) && root->of->kind != type_kind::MATRIX && root->of->rows == 1 && root->of->of == scalar::UINT;
+
+	while ( root && ( root->kind == node_kind::MEMBER || ( root->kind == node_kind::INDEX && root->first->of->kind != type_kind::BUFFER ) ) )
+		root = root->first;
+
+	if ( !whole || !root || root->kind != node_kind::INDEX || !root->first->of->writable ) {
+
+		fail ( *state.report, call.argument ( 0 )->where, "% changes a uint inside a rw_buffer, not %", intrinsic_name ( call.which ), call.argument ( 0 )->of );
+
+		return state.types.broken;
+
+	}
+
+	return convert_to ( state, call.argument ( 1 ), natural, false ) ? natural : state.types.broken;
+
+}
+
 const shade::type* shade::intrinsic_other_result ( intrinsic_call& call ) {
 
 	checker& state = call.state;

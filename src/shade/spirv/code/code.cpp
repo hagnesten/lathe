@@ -1065,6 +1065,20 @@ uint32_t shade::emit_intrinsic ( emitter& out, node* made ) {
 	if ( shape == call_shape::RAY )
 		return emit_ray_call ( out, made );
 
+	if ( shape == call_shape::ATOMIC ) {
+
+		uint32_t storage = 0;
+		uint32_t pointer = emit_pointer_to ( out, made->first, storage );
+		uint32_t value = emit_value ( out, made->first->next );
+		uint32_t result = emit_id ( out );
+		uint32_t code = which == intrinsic::ATOMIC_ADD ? SPIRV_OP_ATOMIC_ADD : which == intrinsic::ATOMIC_MAX ? SPIRV_OP_ATOMIC_MAX : SPIRV_OP_ATOMIC_OR;
+
+		out.code.op ( code, emit_type_of ( out, made->of, EMIT_PLAIN ), result, pointer, emit_natural ( out, 1u ), emit_natural ( out, 0u ), value );
+
+		return result;
+
+	}
+
 	if ( which == intrinsic::BUFFER_COUNT ) {
 
 		uint32_t storage = 0;

@@ -638,6 +638,7 @@ void shade::emit_entry_output ( emitter& out, uint32_t value, const type* of, bu
 		out.globals.op ( SPIRV_OP_TYPE_STRUCT, block, holds );
 		out.notes.op ( SPIRV_OP_DECORATE, block, SPIRV_DECORATION_BLOCK );
 		out.notes.op ( SPIRV_OP_MEMBER_DECORATE, block, 0, SPIRV_DECORATION_BUILT_IN, SPIRV_BUILT_IN_POSITION );
+		out.notes.op ( SPIRV_OP_MEMBER_DECORATE, block, 0, SPIRV_DECORATION_INVARIANT );
 		out.globals.op ( SPIRV_OP_VARIABLE, emit_pointer_of ( out, SPIRV_STORAGE_OUTPUT, block ), pointer, SPIRV_STORAGE_OUTPUT );
 		out.code.op ( SPIRV_OP_ACCESS_CHAIN, emit_pointer_of ( out, SPIRV_STORAGE_OUTPUT, holds ), member, pointer, emit_whole ( out, 0 ) );
 		out.code.op ( SPIRV_OP_STORE, member, value );

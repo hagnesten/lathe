@@ -80,6 +80,9 @@ namespace shade {
 		BUFFER_COUNT,
 		TRACE,
 		BLOCKED,
+		ATOMIC_ADD,
+		ATOMIC_MAX,
+		ATOMIC_OR,
 		COUNT
 
 	};
@@ -93,6 +96,7 @@ namespace shade {
 		MATRIX,
 		TEXTURE,
 		RAY,
+		ATOMIC,
 		OTHER
 
 	};
@@ -153,6 +157,8 @@ namespace shade {
 	const type* intrinsic_extent_result ( intrinsic_call& call );
 
 	const type* intrinsic_ray_result ( intrinsic_call& call );
+
+	const type* intrinsic_atomic_result ( intrinsic_call& call );
 
 	const type* intrinsic_other_result ( intrinsic_call& call );
 

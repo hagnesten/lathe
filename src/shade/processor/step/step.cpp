@@ -899,6 +899,25 @@ void shade::processor_step ( processor_run& run, int32_t lane_index ) {
 
 			return;
 
+		case SPIRV_OP_ATOMIC_ADD:
+		case SPIRV_OP_ATOMIC_MAX:
+		case SPIRV_OP_ATOMIC_OR: {
+
+			uint32_t given = value ( 5 ) [ 0 ];
+			uint32_t before = 0;
+
+			processor_fetch ( run, lane, value ( 2 ), &before );
+
+			uint32_t after = code == SPIRV_OP_ATOMIC_ADD ? before + given : code == SPIRV_OP_ATOMIC_OR ? before | given : before < given ? given : before;
+
+			processor_place ( run, lane, value ( 2 ), &after );
+			result ( ) [ 0 ] = before;
+			lane.pc++;
+
+			return;
+
+		}
+
 		case 63u: {
 
 			uint32_t moved [ 256 ] = { };
