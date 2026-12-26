@@ -465,7 +465,17 @@ constinit const gui::stroke gui::strokes_table [ STROKES_COUNT ] = {
 	{ glyph::FRAMES, stroke_kind::DOT, { 8.0f, 11.0f, 1.25f } },
 	{ glyph::ASPECT, stroke_kind::FRAME, { 1.5f, 3.0f, 13.0f, 10.0f, 1.0f } },
 	{ glyph::ASPECT, stroke_kind::PATH, { 4.0f, 7.5f, 4.0f, 5.5f, 6.0f, 5.5f }, 3 },
-	{ glyph::ASPECT, stroke_kind::PATH, { 12.0f, 8.5f, 12.0f, 10.5f, 10.0f, 10.5f }, 3 }
+	{ glyph::ASPECT, stroke_kind::PATH, { 12.0f, 8.5f, 12.0f, 10.5f, 10.0f, 10.5f }, 3 },
+	{ glyph::POINTS, stroke_kind::DOT, { 8.0f, 2.5f, 0.95f } },
+	{ glyph::POINTS, stroke_kind::DOT, { 6.0f, 5.75f, 0.95f } },
+	{ glyph::POINTS, stroke_kind::DOT, { 10.0f, 5.75f, 0.95f } },
+	{ glyph::POINTS, stroke_kind::DOT, { 4.0f, 9.25f, 0.95f } },
+	{ glyph::POINTS, stroke_kind::DOT, { 8.0f, 9.25f, 0.95f } },
+	{ glyph::POINTS, stroke_kind::DOT, { 12.0f, 9.25f, 0.95f } },
+	{ glyph::POINTS, stroke_kind::DOT, { 2.0f, 13.0f, 0.95f } },
+	{ glyph::POINTS, stroke_kind::DOT, { 6.0f, 13.0f, 0.95f } },
+	{ glyph::POINTS, stroke_kind::DOT, { 10.0f, 13.0f, 0.95f } },
+	{ glyph::POINTS, stroke_kind::DOT, { 14.0f, 13.0f, 0.95f } }
 
 };
 

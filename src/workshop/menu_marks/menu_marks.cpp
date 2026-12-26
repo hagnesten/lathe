@@ -193,7 +193,7 @@ constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 	{ "Clouds", gui::glyph::CLOUD },
 	{ "Surround", gui::glyph::SURROUND },
 	{ "Decal", gui::glyph::DECAL },
-	{ "Scan", gui::glyph::GRAIN },
+	{ "Scan", gui::glyph::POINTS },
 	{ "Zone", gui::glyph::ZONE },
 	{ "Box", gui::glyph::BOX },
 	{ "Circle", gui::glyph::CIRCLE },

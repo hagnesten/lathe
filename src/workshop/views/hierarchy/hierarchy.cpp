@@ -242,6 +242,9 @@ gui::glyph workshop::views_hierarchy_glyph ( const world::world& in, world::enti
 	if ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) )
 		return gui::glyph::ENTITY;
 
+	if ( world::world_has ( in, one, in.types.splats_3d ) )
+		return gui::glyph::POINTS;
+
 	const uint8_t* solid = in.types.mesh_3d >= 0 ? world::world_read ( in, one, in.types.mesh_3d ) : nullptr;
 	const uint8_t* look = in.types.shape_2d >= 0 ? world::world_read ( in, one, in.types.shape_2d ) : nullptr;
 	uint32_t kind = 0;

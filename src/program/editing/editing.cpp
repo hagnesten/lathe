@@ -42,6 +42,9 @@
 #include "play/forming/forming.h"
 #include "play/taking/taking.h"
 #include "play/graining/graining.h"
+#include "play/splats/splats.h"
+#include "graphics/splats/stowing/stowing.h"
+#include "os/threading/locks/locks.h"
 #include "play/carving/carving.h"
 #include "play/casting/casting.h"
 #include "play/cels/shelf/shelf.h"
@@ -1545,6 +1548,21 @@ void program::editing_paint ( workshop::shell& made, graphics::canvas& paint ) {
 
 void program::editing_scans ( workshop::shell& made, graphics::canvas& paint ) {
 
+	stock::list < graphics::splat_item > placed;
+
+	if ( made.doc && made.doc->in )
+		play::splats_gather ( *made.doc->in, { }, LATHE_LAYERS_ALL, placed );
+
+	if ( !placed.empty ( ) ) {
+
+		paint.meshes.content_root = paint.content_root;
+		paint.meshes.priming = paint.priming;
+
+	}
+
+	for ( const graphics::splat_item& one : placed )
+		graphics::stowing_ask ( paint.meshes, one.file );
+
 	if ( !paint.meshes.splats )
 		return;
 
@@ -1554,7 +1572,7 @@ void program::editing_scans ( workshop::shell& made, graphics::canvas& paint ) {
 
 		int32_t at = 0;
 
-		if ( one->step != graphics::splat_step::SENT )
+		if ( one->step != graphics::splat_step::READ && one->step != graphics::splat_step::SENT )
 			continue;
 
 		while ( at < made.scans.count ( ) && !( made.scans [ at ].file == one->path ) )

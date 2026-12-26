@@ -2040,7 +2040,7 @@ void workshop::shell_carry ( shell& made ) {
 	content::asset_kind kind = content::kinds_of ( carry.path );
 	bool shown = kind == content::asset_kind::PICTURE || kind == content::asset_kind::FILM;
 	bool over_viewer = shown && made.viewer_drop.seen && gui::input_hits ( ui.pointer, made.viewer_drop.x, made.viewer_drop.y, made.viewer_drop.width, made.viewer_drop.height );
-	gui::glyph shape = shown ? gui::glyph::PICTURE : kind == content::asset_kind::SOUND ? gui::glyph::SOUND : kind == content::asset_kind::MODEL || kind == content::asset_kind::SPLATS ? gui::glyph::BOX : carry.path.ends ( PATTERNS_EXTENSION ) ? gui::glyph::SCENE : gui::glyph::FILE;
+	gui::glyph shape = shown ? gui::glyph::PICTURE : kind == content::asset_kind::SOUND ? gui::glyph::SOUND : kind == content::asset_kind::SPLATS ? gui::glyph::POINTS : kind == content::asset_kind::MODEL ? gui::glyph::BOX : carry.path.ends ( PATTERNS_EXTENSION ) ? gui::glyph::SCENE : gui::glyph::FILE;
 	int32_t ghost = gui::overlay ( ui, "carrying", px + SHELL_CARRY_OFFSET, py + SHELL_CARRY_OFFSET, 0.0f, 0.0f, gui::tone::RAISED );
 
 	ui.nodes [ ghost ].padding = made.look.space_small;
