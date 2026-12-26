@@ -534,7 +534,7 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 
 	}
 
-	if ( value.style != INSPECTOR_GRADIENT && value.style != INSPECTOR_CURVE )
+	if ( value.style != INSPECTOR_GRADIENT && value.style != INSPECTOR_CURVE && !views_inspector_stacks ( value ) )
 		gui::size ( ui, row, 0.0f, made.look.control_height );
 
 	if ( field.kind == world::field_kind::BUFFER )
@@ -1200,6 +1200,12 @@ float workshop::views_inspector_unit_width ( const world::type_record& record ) 
 
 }
 
+bool workshop::views_inspector_stacks ( const inspector_value& value ) {
+
+	return value.style == INSPECTOR_NUMBERS && value.parts.count ( ) > INSPECTOR_LINE_MOST;
+
+}
+
 void workshop::views_inspector_numbers ( shell& made, const world::field_record& field, const inspector_value& value, stock::text& pending ) {
 
 	const char* key = value.key.get ( );
@@ -1226,7 +1232,15 @@ void workshop::views_inspector_numbers ( shell& made, const world::field_record&
 
 	}
 
+	bool stacks = views_inspector_stacks ( value );
+
+	if ( stacks )
+		gui::grow ( ui, gui::column ( ui, stock::writer ( ).add ( key ).add ( ".lines" ).take ( ).get ( ), made.look.space_small ), 1.0f );
+
 	for ( int32_t i = 0; i < parts.count ( ) && i < INSPECTOR_PARTS_MOST; i++ ) {
+
+		if ( stacks && i % INSPECTOR_LINE == 0 )
+			gui::size ( ui, gui::row ( ui, stock::writer ( ).add ( key ).add ( ".line." ).number ( i ).take ( ).get ( ), made.look.space ), 0.0f, made.look.control_height );
 
 		double changed = values [ i ];
 		stock::writer part_key;
@@ -1241,12 +1255,17 @@ void workshop::views_inspector_numbers ( shell& made, const world::field_record&
 
 		if ( parts.count ( ) > 1 && parts.count ( ) <= 4 && !field.color )
 			gui::label ( ui, names [ i ], gui::tone::TEXT_DIM, i );
+		else if ( stacks )
+			gui::size ( ui, gui::label ( ui, stock::writer ( ).number ( i ).take ( ).get ( ), gui::tone::TEXT_DIM, i ), INSPECTOR_NUMBER_WIDTH, 0.0f );
 
 		int32_t place = ui.nodes.count ( );
 		int32_t done = gui::number ( ui, part_key.get ( ), mixed && mixed [ i ] ? INSPECTOR_MIXED : parts [ i ].get ( ), values [ i ], step, changed, i );
 
 		gui::grow ( ui, place, 1.0f );
 		gui::end ( ui );
+
+		if ( stacks && ( i % INSPECTOR_LINE == INSPECTOR_LINE - 1 || i + 1 == stock::min ( parts.count ( ), INSPECTOR_PARTS_MOST ) ) )
+			gui::end ( ui );
 
 		if ( !whole && !ui.nodes [ place ].focused && !( mixed && mixed [ i ] ) && parts [ i ].size ( ) > INSPECTOR_LONG ) {
 
@@ -1306,6 +1325,9 @@ void workshop::views_inspector_numbers ( shell& made, const world::field_record&
 		views_inspector_apply ( made, line, done == NUMBER_DRAGGING ? PICKER_DRAGGING : PICKER_DONE, pending );
 
 	}
+
+	if ( stacks )
+		gui::end ( ui );
 
 	if ( !field.unit.empty ( ) ) {
 

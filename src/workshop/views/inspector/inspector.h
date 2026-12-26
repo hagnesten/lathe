@@ -18,6 +18,9 @@
 #define INSPECTOR_LAYERS_FIXED 2
 #define INSPECTOR_MASK 7
 #define INSPECTOR_MIXED "\xe2\x80\x94"
+#define INSPECTOR_LINE 4
+#define INSPECTOR_LINE_MOST 8
+#define INSPECTOR_NUMBER_WIDTH 16.0f
 #define INSPECTOR_PARTS_MOST 16
 #define INSPECTOR_KEYED_MOST 16
 #define INSPECTOR_SLOTS_MOST 8
@@ -120,6 +123,8 @@ namespace workshop {
 	stock::text views_inspector_short ( const stock::text& exact, double value );
 
 	float views_inspector_unit_width ( const world::type_record& record );
+
+	bool views_inspector_stacks ( const inspector_value& value );
 
 	void views_inspector_numbers ( shell& made, const world::field_record& field, const inspector_value& value, stock::text& pending );
 
