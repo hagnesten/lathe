@@ -1,5 +1,6 @@
 #include "play/trials/trials.h"
 #include "os/time/clock/clock.h"
+#include "play/interface/interface.h"
 #include "play/telling/telling.h"
 #include "play/timing/timing.h"
 #include "stock/essentials/basics/basics.h"
@@ -99,6 +100,8 @@ bool play::trials_open ( const trial_wish& wish, trial_visit& visit ) {
 		visit.play.hearing.root = wish.like->hearing.root;
 		visit.play.hearing.mixer_file = wish.like->hearing.mixer_file;
 		play_controls_share ( *wish.like, visit.play );
+		interface_style_want ( visit.play.stage, wish.like->stage.sheet_root, wish.like->stage.sheet_path );
+		interface_strings_want ( visit.play.stage, wish.like->stage.strings_root, wish.like->stage.strings_folder, wish.like->stage.strings_language );
 
 	}
 
@@ -120,6 +123,11 @@ bool play::trials_open ( const trial_wish& wish, trial_visit& visit ) {
 	}
 
 	visit.most = static_cast < int64_t > ( stock::ceil ( of.most / timing_step ( visit.play.time ) ) );
+	visit.hand.play = &visit.play;
+	visit.hand.tick = trials_beat;
+	visit.hand.given = &visit;
+	visit.hand.width = wish.width;
+	visit.hand.height = wish.height;
 	visit.record.name = of.name;
 	visit.record.when = world::phase::FRAME;
 	visit.owner.name = of.name;
@@ -155,6 +163,9 @@ void play::trials_calls ( lathe::trial_calls& out ) {
 	out.named = trials_find;
 	out.look = trials_look;
 	out.faults = trials_faults;
+	out.screen = trials_screen;
+	out.find = trials_widget;
+	out.act = trials_act;
 
 }
 
@@ -205,23 +216,31 @@ bool play::trials_step ( void* self, int64_t ticks ) {
 
 	trials_settle ( self );
 
-	for ( int64_t i = 0; i < ticks && !visit.over; i++ ) {
-
-		if ( visit.play.ticks >= visit.most ) {
-
-			visit.over = true;
-			trials_fail ( visit, stock::writer ( ).add ( "took more than " ).real ( visit.out->of.most ).add ( " seconds of game time" ).take ( ) );
-
-		} else if ( !play_tick ( visit.play, nullptr ) ) {
-
-			visit.over = true;
-			trials_fail ( visit, stock::writer ( ).add ( "the game stopped: " ).add ( visit.play.problem ).take ( ) );
-
-		}
-
-	}
+	for ( int64_t i = 0; i < ticks && trials_beat ( self ); i++ )
+		if ( visit.hand.open )
+			acting_show ( visit.hand );
 
 	return !visit.over;
+
+}
+
+bool play::trials_beat ( void* self ) {
+
+	trial_visit& visit = *static_cast < trial_visit* > ( self );
+	bool late = visit.play.ticks >= visit.most;
+
+	if ( !visit.over && late )
+		trials_fail ( visit, stock::writer ( ).add ( "took more than " ).real ( visit.out->of.most ).add ( " seconds of game time" ).take ( ) );
+
+	visit.over = visit.over || late;
+
+	if ( visit.over || play_tick ( visit.play, nullptr ) )
+		return !visit.over;
+
+	visit.over = true;
+	trials_fail ( visit, stock::writer ( ).add ( "the game stopped: " ).add ( visit.play.problem ).take ( ) );
+
+	return false;
 
 }
 
@@ -237,16 +256,16 @@ double play::trials_length ( void* self ) {
 
 }
 
-bool play::trials_hold ( void* self, const char* action, int64_t ticks, float x, float y, int32_t player ) {
+bool play::trials_hold ( void* self, const lathe::report_spot* action, int64_t ticks, float x, float y, int32_t player ) {
 
 	trial_visit& visit = *static_cast < trial_visit* > ( self );
 	int32_t whole = static_cast < int32_t > ( stock::clamp ( ticks, static_cast < int64_t > ( 1 ), static_cast < int64_t > ( 0x7FFFFFFF ) ) );
 	stock::text why;
 
-	if ( play_hold_action ( visit.play, action ? action : "", whole, x, y, why, player ) )
+	if ( play_hold_action ( visit.play, action->words, whole, x, y, why, player ) )
 		return true;
 
-	trials_fail ( visit, why );
+	trials_fail ( visit, why, action->file, action->line );
 
 	return false;
 
@@ -372,5 +391,98 @@ const void* play::trials_look ( void* self, lathe::entity which, int32_t type ) 
 int32_t play::trials_faults ( void* self ) {
 
 	return trials_hear ( *static_cast < trial_visit* > ( self ), false );
+
+}
+
+void play::trials_screen ( void* self, float width, float height ) {
+
+	trial_visit& visit = *static_cast < trial_visit* > ( self );
+
+	visit.hand.width = stock::clamp ( width, 16.0f, 16384.0f );
+	visit.hand.height = stock::clamp ( height, 16.0f, 16384.0f );
+
+}
+
+const char* play::trials_keep ( trial_visit& visit, const stock::text& words ) {
+
+	stock::list < char >& made = visit.kept.emplace ( );
+
+	made.add ( words.get ( ), words.size ( ) + 1 );
+
+	return made.data ( );
+
+}
+
+void play::trials_widget ( void* self, const char* name, lathe::ui_kind kind, lathe::widget* out ) {
+
+	trial_visit& visit = *static_cast < trial_visit* > ( self );
+	stock::list < acting_widget > found;
+
+	trials_settle ( self );
+
+	if ( !acting_open ( visit.hand ) ) {
+
+		trials_fail ( visit, visit.hand.problem );
+
+		return;
+
+	}
+
+	acting_show ( visit.hand );
+	acting_find ( visit.play.stage, stock::text ( name ? name : "" ), kind, found );
+	out->count = found.count ( );
+
+	if ( found.empty ( ) )
+		return;
+
+	const acting_widget& one = found [ 0 ];
+
+	out->kind = one.kind;
+	out->path = trials_keep ( visit, one.path );
+	out->words = trials_keep ( visit, one.words );
+	out->value = trials_keep ( visit, one.value );
+	out->amount = one.amount;
+	out->on = one.on;
+	out->enabled = one.enabled;
+	out->focused = one.focused;
+	out->x = one.x;
+	out->y = one.y;
+	out->width = one.width;
+	out->height = one.height;
+
+}
+
+bool play::trials_act ( void* self, const lathe::widget_act* wanted ) {
+
+	trial_visit& visit = *static_cast < trial_visit* > ( self );
+	acting_hand& hand = visit.hand;
+	stock::text name ( wanted->name.words );
+	stock::text words ( wanted->words );
+	gui::stage_steer way;
+	bool fine = false;
+
+	trials_settle ( self );
+
+	switch ( wanted->verb ) {
+
+		case lathe::widget_verb::CLICK: fine = acting_click ( hand, name, wanted->kind ); break;
+		case lathe::widget_verb::SLIDE: fine = acting_slide ( hand, name, wanted->x ); break;
+		case lathe::widget_verb::WRITE: fine = acting_write ( hand, name, words ); break;
+		case lathe::widget_verb::DRAG: fine = acting_drag ( hand, name, words, wanted->x, wanted->y ); break;
+
+		default:
+
+			way.dx = wanted->x > 0.0f ? 1 : wanted->x < 0.0f ? -1 : 0;
+			way.dy = wanted->y > 0.0f ? 1 : wanted->y < 0.0f ? -1 : 0;
+			way.confirm = wanted->verb == lathe::widget_verb::CONFIRM;
+			way.back = wanted->verb == lathe::widget_verb::BACK;
+			fine = acting_steer ( hand, way );
+
+	}
+
+	if ( !fine && !visit.over )
+		trials_fail ( visit, hand.problem, wanted->name.file, wanted->name.line );
+
+	return fine;
 
 }

@@ -5,6 +5,7 @@
 #include "workshop/calling/calling.h"
 #include "workshop/networking/networking.h"
 #include "workshop/sharing/orders/orders.h"
+#include "workshop/testing/testing.h"
 #include "os/process/console/console.h"
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
@@ -27,6 +28,7 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 
 	play::play_state* play = stock::create < play::play_state > ( stock::memory_tag::EDITOR );
 	workshop::network_play network;
+	workshop::testing_state tests;
 	stock::list < code::module_entry > modules;
 
 	for ( code::live_module* one : state.live->modules )
@@ -35,6 +37,7 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 	state.at.play = play;
 	state.at.network = &network;
 	state.at.modules = &modules;
+	state.at.testing = &tests;
 	state.at.opener = doing_opener;
 	state.at.opener_given = &state;
 	state.at.registry = &state.registry;
@@ -162,6 +165,7 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 	workshop::networking_end ( network );
 	stock::destroy ( play );
 	state.at.play = nullptr;
+	state.at.testing = nullptr;
 	state.at.network = nullptr;
 	state.at.sharing = nullptr;
 	doing_close ( state );

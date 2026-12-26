@@ -869,6 +869,15 @@ bool play::play_swap ( play_state& state, const stock::list < code::module_entry
 
 void play::play_draw ( world::world& in, world::schedule& plan, code::module_host& host, code::live_screen& screen, graphics::canvas& paint, float x, float y, float width, float height, double time, const world::smoothing* smooth ) {
 
+	screen.paint = &paint;
+	play_show ( in, plan, host, screen, x, y, width, height, time, smooth );
+
+}
+
+void play::play_show ( world::world& in, world::schedule& plan, code::module_host& host, code::live_screen& screen, float x, float y, float width, float height, double time, const world::smoothing* smooth ) {
+
+	graphics::canvas* paint = screen.paint;
+
 	if ( !plan.built )
 		return;
 
@@ -889,7 +898,6 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 	world::resource_add ( in, in.types.cursor );
 
-	screen.paint = &paint;
 	code::screen_output ( screen, host.output );
 
 	if ( screen.stage ) {
@@ -905,25 +913,31 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 		play_state& shown = *static_cast < play_state* > ( host.output.desk );
 
 		play_speak ( shown );
-		graphics::pictures_speak ( paint.pictures, &shown.spoken );
+
+		if ( paint )
+			graphics::pictures_speak ( paint->pictures, &shown.spoken );
 
 	}
 
-	if ( const lineup_shelf* shelf = static_cast < const lineup_shelf* > ( host.output.lineup ) ) {
+	const lineup_shelf* shelf = static_cast < const lineup_shelf* > ( host.output.lineup );
 
-		graphics::pictures_sharing ( paint.pictures, shelf->picture_pages );
-		graphics::pictures_cutting ( paint.pictures, shelf->tight_sprites );
+	if ( paint && shelf ) {
 
-	}
-
-	if ( host.output.films ) {
-
-		graphics::pictures_owner_begin ( paint.pictures, host.output.films, true );
-		screening_show ( *static_cast < screening_state* > ( host.output.films ), in, paint );
+		graphics::pictures_sharing ( paint->pictures, shelf->picture_pages );
+		graphics::pictures_cutting ( paint->pictures, shelf->tight_sprites );
 
 	}
 
-	graphics::canvas_transform_push ( paint, shift );
+	if ( paint && host.output.films ) {
+
+		graphics::pictures_owner_begin ( paint->pictures, host.output.films, true );
+		screening_show ( *static_cast < screening_state* > ( host.output.films ), in, *paint );
+
+	}
+
+	if ( paint )
+		graphics::canvas_transform_push ( *paint, shift );
+
 	world::schedule_run_phase ( plan, in, world::phase::FRAME, nullptr );
 
 	sketches_state* sketched = static_cast < sketches_state* > ( host.output.sketcher );
@@ -933,8 +947,8 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 	world::schedule_run_phase ( plan, in, world::phase::DRAW, nullptr );
 
-	if ( sketched )
-		sketch_looks_show ( *sketched, in, screen.font, screen.face, width, height, paint );
+	if ( paint && sketched )
+		sketch_looks_show ( *sketched, in, screen.font, screen.face, width, height, *paint );
 
 	if ( host.output.control_read == gripping_read )
 		gripping_shown ( *static_cast < play_state* > ( host.output.desk ) );
@@ -942,19 +956,25 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 	if ( screen.stage && host.output.control_read == gripping_read )
 		captioning_show ( static_cast < play_state* > ( host.output.desk )->hearing.captions, *screen.stage );
 
+	if ( screen.stage )
+		gui::stage_end ( *screen.stage );
+
+	in.smooth = nullptr;
+	in.last = nullptr;
+
+	if ( !paint )
+		return;
+
 	if ( screen.stage ) {
 
-		gui::stage_end ( *screen.stage );
-		gui::stage_paint ( *screen.stage, paint );
-		graphics::showing_filter ( paint, screen.stage->vision, 0.0f, 0.0f, width, height );
+		gui::stage_paint ( *screen.stage, *paint );
+		graphics::showing_filter ( *paint, screen.stage->vision, 0.0f, 0.0f, width, height );
 
 	}
 
-	graphics::canvas_transform_pop ( paint );
-	graphics::pictures_owner_end ( paint.pictures );
-	graphics::pictures_speak ( paint.pictures, nullptr );
-	in.smooth = nullptr;
-	in.last = nullptr;
+	graphics::canvas_transform_pop ( *paint );
+	graphics::pictures_owner_end ( paint->pictures );
+	graphics::pictures_speak ( paint->pictures, nullptr );
 
 }
 

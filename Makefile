@@ -1315,6 +1315,7 @@ SOURCES = \
 	src/physics/vehicles/driving/driving.cpp \
 	src/physics/vehicles/engines/engines.cpp \
 	src/physics/vehicles/tires/tires.cpp \
+	src/play/acting/acting.cpp \
 	src/play/airing/airing.cpp \
 	src/play/altering/altering.cpp \
 	src/play/animating/animating.cpp \
@@ -1791,6 +1792,7 @@ SOURCES = \
 	src/video/tokens/tokens.cpp \
 	src/video/vp8_writing/vp8_writing.cpp \
 	src/video/waves/waves.cpp \
+	src/workshop/acting/acting.cpp \
 	src/workshop/actions/actions.cpp \
 	src/workshop/adopting/adopting.cpp \
 	src/workshop/ahead/ahead.cpp \
@@ -3465,6 +3467,7 @@ HEADERS = \
 	src/physics/vehicles/driving/driving.h \
 	src/physics/vehicles/engines/engines.h \
 	src/physics/vehicles/tires/tires.h \
+	src/play/acting/acting.h \
 	src/play/airing/airing.h \
 	src/play/altering/altering.h \
 	src/play/animating/animating.h \
@@ -3957,6 +3960,7 @@ HEADERS = \
 	src/video/tokens/tokens.h \
 	src/video/vp8_writing/vp8_writing.h \
 	src/video/waves/waves.h \
+	src/workshop/acting/acting.h \
 	src/workshop/actions/actions.h \
 	src/workshop/adopting/adopting.h \
 	src/workshop/ahead/ahead.h \

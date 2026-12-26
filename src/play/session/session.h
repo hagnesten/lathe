@@ -202,6 +202,8 @@ namespace play {
 
 	void play_draw ( world::world& in, world::schedule& plan, code::module_host& host, code::live_screen& screen, graphics::canvas& paint, float x, float y, float width, float height, double time, const world::smoothing* smooth );
 
+	void play_show ( world::world& in, world::schedule& plan, code::module_host& host, code::live_screen& screen, float x, float y, float width, float height, double time, const world::smoothing* smooth );
+
 	void play_blend ( play_state& state, int64_t waited, int64_t interval );
 
 	void play_systems_known ( const world::world& in, const world::schedule* authoring, world::schedule& out );

@@ -4,6 +4,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "code/loader/host/host.h"
+#include "play/acting/acting.h"
 #include "play/session/session.h"
 #include "world/commands/commands.h"
 #include "world/schedule/schedule.h"
@@ -46,6 +47,8 @@ namespace play {
 		const play_state* like = nullptr;
 		const stock::list < code::module_entry >* modules = nullptr;
 		stock::list < stock::text > tags;
+		float width = ACTING_WIDTH;
+		float height = ACTING_HEIGHT;
 
 	};
 
@@ -62,6 +65,8 @@ namespace play {
 		int64_t most = 0;
 		int64_t heard = 0;
 		bool over = false;
+		acting_hand hand;
+		stock::list < stock::list < char > > kept;
 
 	};
 
@@ -79,13 +84,15 @@ namespace play {
 
 	int32_t trials_hear ( trial_visit& visit, bool keep );
 
+	bool trials_beat ( void* self );
+
 	bool trials_step ( void* self, int64_t ticks );
 
 	int64_t trials_tick ( void* self );
 
 	double trials_length ( void* self );
 
-	bool trials_hold ( void* self, const char* action, int64_t ticks, float x, float y, int32_t player );
+	bool trials_hold ( void* self, const lathe::report_spot* action, int64_t ticks, float x, float y, int32_t player );
 
 	void trials_refuse ( void* self, const lathe::report_spot* where, const lathe::report_value* given, int32_t count );
 
@@ -100,5 +107,13 @@ namespace play {
 	const void* trials_look ( void* self, lathe::entity which, int32_t type );
 
 	int32_t trials_faults ( void* self );
+
+	void trials_screen ( void* self, float width, float height );
+
+	const char* trials_keep ( trial_visit& visit, const stock::text& words );
+
+	void trials_widget ( void* self, const char* name, lathe::ui_kind kind, lathe::widget* out );
+
+	bool trials_act ( void* self, const lathe::widget_act* wanted );
 
 }

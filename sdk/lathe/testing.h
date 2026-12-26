@@ -6,15 +6,88 @@
 #include "engine.h"
 #include "world.h"
 #include "logging.h"
+#include "ui.h"
 
 namespace lathe {
+
+	enum class widget_verb : uint8_t {
+
+		CLICK,
+		SLIDE,
+		WRITE,
+		DRAG,
+		STEER,
+		CONFIRM,
+		BACK
+
+	};
+
+	struct widget_act {
+
+		widget_verb verb = widget_verb::CLICK;
+		report_spot name;
+		const char* words = "";
+		ui_kind kind = ui_kind::END;
+		float x = 0.0f;
+		float y = 0.0f;
+
+	};
+
+	struct widget {
+
+		int32_t count = 0;
+		ui_kind kind = ui_kind::END;
+		const char* path = "";
+		const char* words = "";
+		const char* value = "";
+		float amount = 0.0f;
+		bool on = false;
+		bool enabled = false;
+		bool focused = false;
+		float x = 0.0f;
+		float y = 0.0f;
+		float width = 0.0f;
+		float height = 0.0f;
+
+		operator bool ( ) const {
+
+			return count > 0;
+
+		}
+
+		bool says ( const char* wanted ) const {
+
+			return same ( words, wanted );
+
+		}
+
+		bool holds ( const char* wanted ) const {
+
+			return same ( value, wanted );
+
+		}
+
+		bool same ( const char* a, const char* b ) const {
+
+			while ( *a && *a == *b ) {
+
+				a++;
+				b++;
+
+			}
+
+			return *a == *b;
+
+		}
+
+	};
 
 	struct trial_calls {
 
 		bool ( *step ) ( void* self, int64_t ticks ) = nullptr;
 		int64_t ( *tick ) ( void* self ) = nullptr;
 		double ( *length ) ( void* self ) = nullptr;
-		bool ( *hold ) ( void* self, const char* action, int64_t ticks, float x, float y, int32_t player ) = nullptr;
+		bool ( *hold ) ( void* self, const report_spot* action, int64_t ticks, float x, float y, int32_t player ) = nullptr;
 		void ( *fail ) ( void* self, const report_spot* where, const report_value* given, int32_t count ) = nullptr;
 		int32_t ( *ask ) ( void* self, const query_info* asked ) = nullptr;
 		void ( *settle ) ( void* self ) = nullptr;
@@ -22,6 +95,9 @@ namespace lathe {
 		entity ( *named ) ( void* self, const char* name ) = nullptr;
 		const void* ( *look ) ( void* self, entity which, int32_t type ) = nullptr;
 		int32_t ( *faults ) ( void* self ) = nullptr;
+		void ( *screen ) ( void* self, float width, float height ) = nullptr;
+		void ( *find ) ( void* self, const char* name, ui_kind kind, widget* out ) = nullptr;
+		bool ( *act ) ( void* self, const widget_act* wanted ) = nullptr;
 
 	};
 
@@ -85,15 +161,15 @@ namespace lathe {
 
 		}
 
-		bool hold ( const char* action, double seconds, float x = 1.0f, float y = 0.0f, int32_t player = 0 ) const {
+		bool hold ( const report_spot& action, double seconds, float x = 1.0f, float y = 0.0f, int32_t player = 0 ) const {
 
-			return calls->hold ( self, action, ticks_in ( seconds ), x, y, player );
+			return calls->hold ( self, &action, ticks_in ( seconds ), x, y, player );
 
 		}
 
-		bool press ( const char* action, int32_t player = 0 ) const {
+		bool press ( const report_spot& action, int32_t player = 0 ) const {
 
-			return calls->hold ( self, action, 1, 1.0f, 0.0f, player );
+			return calls->hold ( self, &action, 1, 1.0f, 0.0f, player );
 
 		}
 
@@ -184,6 +260,76 @@ namespace lathe {
 		int32_t faults ( ) const {
 
 			return calls->faults ( self );
+
+		}
+
+		void screen ( float width, float height ) const {
+
+			calls->screen ( self, width, height );
+
+		}
+
+		widget find ( const char* name, ui_kind kind = ui_kind::END ) const {
+
+			widget found;
+
+			calls->find ( self, name, kind, &found );
+
+			return found;
+
+		}
+
+		bool click ( const report_spot& name, ui_kind kind = ui_kind::END ) const {
+
+			return act ( { .verb = widget_verb::CLICK, .name = name, .kind = kind } );
+
+		}
+
+		bool slide ( const report_spot& name, float share ) const {
+
+			return act ( { .verb = widget_verb::SLIDE, .name = name, .x = share } );
+
+		}
+
+		bool write ( const report_spot& name, const char* words ) const {
+
+			return act ( { .verb = widget_verb::WRITE, .name = name, .words = words } );
+
+		}
+
+		bool drag ( const report_spot& name, const char* onto ) const {
+
+			return act ( { .verb = widget_verb::DRAG, .name = name, .words = onto } );
+
+		}
+
+		bool drag ( const report_spot& name, float across, float down ) const {
+
+			return act ( { .verb = widget_verb::DRAG, .name = name, .x = across, .y = down } );
+
+		}
+
+		bool steer ( float across, float down, const report_spot& from = "" ) const {
+
+			return act ( { .verb = widget_verb::STEER, .name = from, .x = across, .y = down } );
+
+		}
+
+		bool confirm ( const report_spot& from = "" ) const {
+
+			return act ( { .verb = widget_verb::CONFIRM, .name = from } );
+
+		}
+
+		bool back ( const report_spot& from = "" ) const {
+
+			return act ( { .verb = widget_verb::BACK, .name = from } );
+
+		}
+
+		bool act ( const widget_act& wanted ) const {
+
+			return calls->act ( self, &wanted );
 
 		}
 

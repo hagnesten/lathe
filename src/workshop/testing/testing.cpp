@@ -93,6 +93,9 @@ bool workshop::testing_ready ( action_context& at, play::trial_wish& wish, stock
 	wish.like = at.play;
 	wish.modules = at.modules;
 	wish.tags = at.game->tags;
+	wish.width = static_cast < float > ( at.game->width );
+	wish.height = static_cast < float > ( at.game->height );
+	playing_dress ( at.play->stage, at.game );
 
 	return true;
 
@@ -245,26 +248,27 @@ void workshop::testing_xml ( const testing_state& state, const char* suite, stoc
 
 bool workshop::testing_run ( action_context& at, const action_values& given, action_result& out ) {
 
-	testing_state own;
-	testing_state& state = at.testing ? *at.testing : own;
+	testing_state& state = *at.testing;
 	stock::text only ( given.get ( "only" ) ? given.get ( "only" ) : "" );
 	bool failed = stock::text ( given.get ( "failed" ) ) == "true";
 	bool wait = !at.layout || stock::text ( given.get ( "wait" ) ) == "true";
-	int32_t asked = 0;
+	stock::list < int32_t > asked;
 
 	testing_follow ( state, *at.modules );
 
-	for ( play::trial_result& one : state.tests ) {
+	for ( int32_t i = 0; i < state.tests.count ( ); i++ ) {
+
+		play::trial_result& one = state.tests [ i ];
 
 		if ( !play::trials_named ( one, only ) || ( failed && one.state != play::trial_state::FAILED ) )
 			continue;
 
 		one.state = play::trial_state::WAITING;
-		asked++;
+		asked.push ( i );
 
 	}
 
-	if ( asked == 0 ) {
+	if ( asked.empty ( ) ) {
 
 		out.message = !state.problem.empty ( ) ? state.problem : stock::text ( state.tests.empty ( ) ? "the game's code has no tests; mark a function with lathe::test" : "no test matches" );
 
@@ -274,7 +278,7 @@ bool workshop::testing_run ( action_context& at, const action_values& given, act
 
 	if ( !wait ) {
 
-		out.message = stock::writer ( ).add ( "running " ).number ( asked ).add ( asked == 1 ? " test" : " tests" ).add ( "; the Tests view shows them as they finish" ).take ( );
+		out.message = stock::writer ( ).add ( "running " ).number ( asked.count ( ) ).add ( asked.count ( ) == 1 ? " test" : " tests" ).add ( "; the Tests view shows them as they finish" ).take ( );
 
 		return true;
 
@@ -283,10 +287,15 @@ bool workshop::testing_run ( action_context& at, const action_values& given, act
 	while ( testing_next ( at, state ) )
 		continue;
 
-	testing_sum sum = testing_count ( state );
+	testing_state ran;
 	stock::writer lines;
 
-	testing_write ( state, only, lines );
+	for ( int32_t which : asked )
+		ran.tests.push ( state.tests [ which ] );
+
+	testing_sum sum = testing_count ( ran );
+
+	testing_write ( ran, stock::text ( ), lines );
 	out.value = lines.take ( );
 	out.message = state.problem.empty ( ) ? testing_said ( sum ) : state.problem;
 
@@ -298,7 +307,7 @@ bool workshop::testing_stop ( action_context& at, const action_values& given, ac
 
 	int32_t left = 0;
 
-	for ( int32_t i = 0; at.testing && i < at.testing->tests.count ( ); i++ ) {
+	for ( int32_t i = 0; i < at.testing->tests.count ( ); i++ ) {
 
 		play::trial_result& one = at.testing->tests [ i ];
 
@@ -318,8 +327,7 @@ bool workshop::testing_stop ( action_context& at, const action_values& given, ac
 
 bool workshop::testing_list ( action_context& at, const action_values& given, action_result& out ) {
 
-	testing_state own;
-	testing_state& state = at.testing ? *at.testing : own;
+	testing_state& state = *at.testing;
 	stock::writer lines;
 
 	testing_follow ( state, *at.modules );
@@ -336,7 +344,9 @@ bool workshop::testing_report ( action_context& at, const action_values& given, 
 	stock::text path = browsing_place ( *at.game, stock::text ( given.get ( "path" ) ) );
 	stock::writer written;
 
-	if ( !at.testing || at.testing->tests.empty ( ) ) {
+	testing_sum sum = testing_count ( *at.testing );
+
+	if ( sum.passed + sum.failed == 0 ) {
 
 		out.message = stock::text ( "no tests have run" );
 

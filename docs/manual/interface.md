@@ -431,6 +431,17 @@ Open screens, the language and the text size are shared with the Game view, so a
 
 The last three work without the view, on the interface as the game last drew it, for instance after `play_picture`.
 
+These use the interface of the playing game as a player would, for scripts and assistants. Each step is one frame and one tick, also while the game is paused, and each answers why when it could not be done. A name is a widget's path, the end of it, or the words it shows. [Tests](scripting.md#tests-of-menus) have the same calls.
+
+| Action | Does |
+| --- | --- |
+| `interface_find [name=Resume] [kind=button]` | Draws a frame and returns the widgets that match, with their paths, words, values and states |
+| `interface_press name=Resume [kind=button]` | Scrolls to a widget and clicks it |
+| `interface_slide name=volume share=0.25` | Moves a slider, from 0 to 1 |
+| `interface_write name=name [words="Ada"]` | Replaces what a field holds and presses Enter |
+| `interface_drag name=sword [onto="slot 3"] [x=40] [y=0]` | Drags a widget onto another or by a distance |
+| `interface_steer way=up\|down\|left\|right\|confirm\|back` | Moves the focus, confirms or goes back as a pad does |
+
 ## Clicks become input
 
 `press ( action )` presses an action from the game's action file ([input.md](input.md#the-action-file)) for the next tick, as if its key went down and came up again. Tick systems read it in the `input` resource like any other button, replays record it, and the frame never writes the world. An action pressed twice in one frame is pressed once. A game without an action file has no actions to press.

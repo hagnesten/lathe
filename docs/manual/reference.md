@@ -5281,6 +5281,31 @@ A parameter of a frame system: what this player chose, such as volume or mouse s
 
 ## testing.h
 
+### widget
+
+What a test found on the screen: true when there is such a widget
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `count` | `int32_t` | `0` | How many widgets the name matches; the rest is about the first |
+| `kind` | `ui_kind` | `ui_kind :: END` | What kind of widget it is |
+| `path` | `const char*` | `""` | Its keys from the outside in, such as `options/Resume` |
+| `words` | `const char*` | `""` | The words it shows |
+| `value` | `const char*` | `""` | What it holds, as text |
+| `amount` | `float` | `0.0f` | How far a slider or a bar is, from 0 to 1 |
+| `on` | `bool` | `false` | Whether a check is ticked |
+| `enabled` | `bool` | `false` | Whether it can be used |
+| `focused` | `bool` | `false` | Whether it has the focus |
+| `x` | `float` | `0.0f` | Its left edge in pixels |
+| `y` | `float` | `0.0f` | Its top edge in pixels |
+| `width` | `float` | `0.0f` | How wide it is |
+| `height` | `float` | `0.0f` | How high it is |
+
+| Method | What it does |
+| --- | --- |
+| `bool says ( const char* wanted )` | Whether these are its words |
+| `bool holds ( const char* wanted )` | Whether this is its value: a field's text, `on` or `off` for a check, such as `75 percent` for a slider |
+
 ### trial
 
 A test's world and what a test can do with it: let time pass, give input, change things and check them
@@ -5292,8 +5317,8 @@ A test's world and what a test can do with it: let time pass, give input, change
 | `int64_t ticks_in ( double seconds )` | How many ticks a time takes, rounded up |
 | `bool pass ( double seconds )` | Runs for this many seconds of game time |
 | `bool until ( double seconds, const condition& held )` | Runs until the function answers true, for at most this many seconds; false when it never did |
-| `bool hold ( const char* action, double seconds, float x, float y, int32_t player )` | Holds an action of the action file for this many seconds, while the test lets time pass |
-| `bool press ( const char* action, int32_t player )` | Presses an action for one tick |
+| `bool hold ( const report_spot& action, double seconds, float x, float y, int32_t player )` | Holds an action of the action file for this many seconds, while the test lets time pass |
+| `bool press ( const report_spot& action, int32_t player )` | Presses an action for one tick |
 | `bool check ( bool held, const report_spot& words, const kinds&  )` | Says whether something holds, and fails the test with its file and line when it does not. `{}` in the words is filled with the values that follow |
 | `commands change ( )` | Commands, as a system gets them; they are carried out before the next tick, query or look |
 | `entity create ( )` | Makes an entity with these components at once |
@@ -5305,6 +5330,15 @@ A test's world and what a test can do with it: let time pass, give input, change
 | `entity named ( const char* name )` | The entity with this name, or none |
 | `const type* look ( entity which )` | Reads a component of an entity; null when it has none |
 | `int32_t faults ( )` | How many faults the game has logged. Asking says they were expected, so they no longer fail the test |
+| `void screen ( float width, float height )` | Sets the size of the screen the interface is laid out for; it starts as the project's window |
+| `widget find ( const char* name, ui_kind kind )` | Looks for a widget of the game's interface by its path, the end of it, or the words it shows, and says how it is |
+| `bool click ( const report_spot& name, ui_kind kind )` | Clicks a widget as a player would, scrolling to it first; fails the test when it is missing, turned off or covered |
+| `bool slide ( const report_spot& name, float share )` | Moves a slider, from 0 at its start to 1 at its end |
+| `bool write ( const report_spot& name, const char* words )` | Replaces what a text field holds and presses Enter |
+| `bool drag ( const report_spot& name, const char* onto )`<br>`bool drag ( const report_spot& name, float across, float down )` | Holds a widget, moves it onto another one or by a distance in pixels, and lets go |
+| `bool steer ( float across, float down, const report_spot& from )` | Moves the focus to the next widget that way, as a pad does |
+| `bool confirm ( const report_spot& from )` | Presses the widget that has the focus |
+| `bool back ( const report_spot& from )` | Goes back, as a pad's back button does |
 
 ## ui.h
 

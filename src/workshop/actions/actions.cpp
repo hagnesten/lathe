@@ -141,6 +141,7 @@
 #include "workshop/exchanging/exchanging.h"
 #include "workshop/cutting/cutting.h"
 #include "workshop/trying/trying.h"
+#include "workshop/acting/acting.h"
 #include "workshop/testing/testing.h"
 #include "workshop/gathering/gathering.h"
 #include "workshop/motioning/motioning.h"
@@ -1047,6 +1048,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	flattening_register ( registry );
 	editors_register ( registry );
 	testing_register ( registry );
+	acting_register ( registry );
 	inking_register ( registry );
 	livery_register ( registry );
 	phrasing_register ( registry );

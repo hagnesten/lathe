@@ -4201,6 +4201,9 @@
     <Filter Include="src\play">
       <UniqueIdentifier>{578EE5C5-3542-F676-7648-BD8BA759AAA1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\acting">
+      <UniqueIdentifier>{2BAA29F8-75DC-F730-124C-B05329E615DF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\airing">
       <UniqueIdentifier>{FBA9B06C-3917-17AD-5826-98DA1F4804C9}</UniqueIdentifier>
     </Filter>
@@ -5829,6 +5832,9 @@
     </Filter>
     <Filter Include="src\workshop">
       <UniqueIdentifier>{0813B812-E54D-9252-389F-B1C48A02C01F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\acting">
+      <UniqueIdentifier>{8EC2F28E-8A07-133F-1FF5-4EB9AC4BBD28}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\actions">
       <UniqueIdentifier>{0B07090E-CB30-D3B2-2AA5-349BB98F4F95}</UniqueIdentifier>
@@ -10647,6 +10653,9 @@
     <ClCompile Include="src\physics\vehicles\tires\tires.cpp">
       <Filter>src\physics\vehicles\tires</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\acting\acting.cpp">
+      <Filter>src\play\acting</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\airing\airing.cpp">
       <Filter>src\play\airing</Filter>
     </ClCompile>
@@ -12074,6 +12083,9 @@
     </ClCompile>
     <ClCompile Include="src\video\waves\waves.cpp">
       <Filter>src\video\waves</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\acting\acting.cpp">
+      <Filter>src\workshop\acting</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\actions\actions.cpp">
       <Filter>src\workshop\actions</Filter>
@@ -17051,6 +17063,9 @@
     <ClInclude Include="src\physics\vehicles\tires\tires.h">
       <Filter>src\physics\vehicles\tires</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\acting\acting.h">
+      <Filter>src\play\acting</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\airing\airing.h">
       <Filter>src\play\airing</Filter>
     </ClInclude>
@@ -18526,6 +18541,9 @@
     </ClInclude>
     <ClInclude Include="src\video\waves\waves.h">
       <Filter>src\video\waves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\acting\acting.h">
+      <Filter>src\workshop\acting</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\actions\actions.h">
       <Filter>src\workshop\actions</Filter>

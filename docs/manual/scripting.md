@@ -690,6 +690,39 @@ Every test gets a world of its own, with all the game's systems, that nothing el
 
 A fault the game logs during a test fails it too, unless the test asks for `at.faults ( )`, which says they were expected. A test that takes more than 60 seconds of game time fails and is cut short; `most ( 300 )` in the attribute gives it more. Two runs of a test do the same, because the world is deterministic.
 
+### Tests of menus
+
+A test can also use the game's [interface](interface.md) as a player does. A widget goes by its path, `options/Resume`, by the end of it, or by the words it shows:
+
+```cpp
+[[lathe::test ( "The options remember the volume" )]]
+void options ( lathe::trial& at ) {
+
+	at.click ( "Options" );
+	at.slide ( "volume", 0.25f );
+	at.write ( "name", "Ada" );
+	at.click ( "Back" );
+	at.check ( !at.find ( "options" ), "the options are still open" );
+	at.click ( "Options" );
+	at.check ( at.find ( "name" ).holds ( "Ada" ), "the name is {}", at.find ( "name" ).value );
+
+}
+```
+
+| Call | What it does |
+| --- | --- |
+| `at.find ( "Resume" )`, `at.find ( "volume", lathe::ui_kind::SLIDER )` | Says whether a widget is there, and its words, value, place, and whether it is on, enabled or focused |
+| `at.click ( "Resume" )` | Scrolls to it, moves the mouse there, presses and lets go |
+| `at.slide ( "volume", 0.25f )` | Moves a slider to a share of its way |
+| `at.write ( "name", "Ada" )` | Replaces a field's text and presses Enter |
+| `at.drag ( "sword", "slot 3" )`, `at.drag ( "map", 40.0f, 0.0f )` | Drags a widget onto another, or by pixels |
+| `at.steer ( 0.0f, 1.0f )`, `at.confirm ( )`, `at.back ( )` | Moves the focus, confirms and goes back as a pad does |
+| `at.screen ( 2340.0f, 1080.0f )` | Lays the interface out for another screen than the project's window |
+
+These go through the same mouse, keys and focus as a real player, one frame and one tick for each step, so a widget that is missing, turned off, off the screen, under another screen or covered fails the test and says which it is. From the first of these calls on, the game's frame and draw systems run after every tick of the test; before it they do not run. Nothing is painted.
+
+### Running them
+
 The [Tests view](editor.md#the-tests-view) runs them, and so do `test_run` and, on a build server:
 
 ```
