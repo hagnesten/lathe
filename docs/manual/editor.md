@@ -1484,11 +1484,16 @@ lathe phrases 1
 language de "Deutsch"
 phrase "Save" "Speichern"
 phrase "New scene" "Neue Szene"
+phrase "# files" one "# Datei" other "# Dateien"
 ```
 
-Each phrase is the English words exactly as the editor shows them, then the translated ones. Words without a phrase stay English. Views show the names of your files, states, systems and languages with `gui::label_name`, which never translates.
+Each phrase is the English words exactly as the editor shows them, then the translated ones. A phrase that counts has `#` for its number and a text for each form the language has: `zero`, `one`, `two`, `few`, `many` and `other`, of which `other` is required. Words without a phrase stay English. Views show the names of your files, states, systems and languages with `gui::label_name`, which never translates.
 
-German comes with Lathe and covers the menus and common words so far. To translate more, choose the language, run `editor_phrases` and open the views you want; `editor_phrases out=de.phrases` then writes the file with every word that was drawn without a translation at its end, ready to fill in.
+![The list of languages in the settings, each with its flag and its own name](../media/editor-languages.png)
+
+Besides English, Lathe comes with Spanish, French, German, Swedish, Turkish, Russian, Italian, Brazilian Portuguese, Polish, Ukrainian, Japanese, Korean and Simplified Chinese. They cover every menu, every action, the views' titles and the most common labels; long descriptions are still in English. A language of your own shows a globe in place of a flag. Japanese, Korean and Chinese are drawn with the system's own font for that language, since the three write some of the same characters differently.
+
+To translate more, choose the language, run `editor_phrases` and open the views you want; `editor_phrases out=de.phrases` then writes the file with every word that was drawn without a translation at its end, ready to fill in.
 
 ## Testing the window
 
