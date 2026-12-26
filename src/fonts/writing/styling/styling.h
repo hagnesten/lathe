@@ -106,6 +106,8 @@ namespace fonts {
 
 	bool styling_glyphs ( styling& made, stock::list < uint8_t >& glyf, stock::list < uint8_t >& loca );
 
+	double styling_region ( const styling& made, const view& regions, int64_t region );
+
 	double styling_stored ( const styling& made, const view& store, uint32_t outer, uint32_t inner );
 
 	void styling_add ( stock::list < uint8_t >& bytes, int32_t at, double amount );

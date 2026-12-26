@@ -12,42 +12,46 @@ uint32_t fonts::cff_offset ( const view& bytes, int64_t at, int32_t size ) {
 
 }
 
-bool fonts::cff_index_read ( const view& table, int64_t at, cff_index& out ) {
+bool fonts::cff_index_read ( const view& table, int64_t at, cff_index& out, bool newer ) {
+
+	int32_t head = newer ? 4 : 2;
 
 	out = cff_index ( );
 
-	if ( !table.holds ( at, 2 ) )
+	if ( !table.holds ( at, head ) || ( newer && table.u32 ( at ) > 65535 ) )
 		return false;
 
-	int32_t count = table.u16 ( at );
+	int32_t count = newer ? static_cast < int32_t > ( table.u32 ( at ) ) : table.u16 ( at );
 
 	if ( count == 0 ) {
 
-		out.whole = table.part ( at, 2 );
-		out.size = 2;
+		out.whole = table.part ( at, head );
+		out.head = head;
+		out.size = head;
 
 		return true;
 
 	}
 
-	int32_t offset_size = table.u8 ( at + 2 );
+	int32_t offset_size = table.u8 ( at + head );
 
 	if ( offset_size < 1 || offset_size > 4 )
 		return false;
 
 	int64_t offsets = static_cast < int64_t > ( count + 1 ) * offset_size;
 
-	if ( !table.holds ( at, 3 + offsets ) )
+	if ( !table.holds ( at, head + 1 + offsets ) )
 		return false;
 
-	int64_t data_at = 3 + offsets - 1;
-	int64_t last = cff_offset ( table, at + 3 + static_cast < int64_t > ( count ) * offset_size, offset_size );
+	int64_t data_at = head + offsets;
+	int64_t last = cff_offset ( table, at + head + 1 + static_cast < int64_t > ( count ) * offset_size, offset_size );
 
-	if ( cff_offset ( table, at + 3, offset_size ) != 1 || last < 1 || !table.holds ( at, data_at + last ) )
+	if ( cff_offset ( table, at + head + 1, offset_size ) != 1 || last < 1 || !table.holds ( at, data_at + last ) )
 		return false;
 
 	out.whole = table.part ( at, data_at + last );
 	out.count = count;
+	out.head = head;
 	out.offset_size = offset_size;
 	out.data_at = data_at;
 	out.size = data_at + last;
@@ -61,8 +65,8 @@ fonts::view fonts::cff_index_item ( const cff_index& index, int32_t item ) {
 	if ( item < 0 || item >= index.count )
 		return view ( );
 
-	int64_t from = cff_offset ( index.whole, 3 + static_cast < int64_t > ( item ) * index.offset_size, index.offset_size );
-	int64_t to = cff_offset ( index.whole, 3 + static_cast < int64_t > ( item + 1 ) * index.offset_size, index.offset_size );
+	int64_t from = cff_offset ( index.whole, index.head + 1 + static_cast < int64_t > ( item ) * index.offset_size, index.offset_size );
+	int64_t to = cff_offset ( index.whole, index.head + 1 + static_cast < int64_t > ( item + 1 ) * index.offset_size, index.offset_size );
 
 	if ( from < 1 || to < from )
 		return view ( );
@@ -148,7 +152,7 @@ int32_t fonts::cff_dict_find ( const view& dict, int32_t wanted, double* operand
 		int32_t first = dict.u8 ( at );
 		double value = 0.0;
 
-		if ( first <= 21 ) {
+		if ( first <= CFF_STORE ) {
 
 			int32_t op = first;
 
@@ -213,7 +217,7 @@ int32_t fonts::cff_dict_find ( const view& dict, int32_t wanted, double* operand
 
 }
 
-bool fonts::cff_private_read ( const view& table, const view& dict, cff_private& out ) {
+bool fonts::cff_private_read ( const view& table, const view& dict, cff_private& out, bool newer ) {
 
 	double given [ CFF_STACK_MOST ];
 
@@ -236,7 +240,10 @@ bool fonts::cff_private_read ( const view& table, const view& dict, cff_private&
 		out.nominal_width = static_cast < float > ( given [ 0 ] );
 
 	if ( cff_dict_find ( inner, CFF_SUBRS, given ) == 1 && given [ 0 ] > 0.0 )
-		cff_index_read ( table, offset + static_cast < int64_t > ( given [ 0 ] ), out.subrs );
+		cff_index_read ( table, offset + static_cast < int64_t > ( given [ 0 ] ), out.subrs, newer );
+
+	if ( newer && cff_dict_find ( inner, CFF_CHOICE, given ) == 1 )
+		out.choice = stock::to_int32 ( static_cast < float > ( given [ 0 ] ) );
 
 	return true;
 
@@ -251,6 +258,9 @@ bool fonts::cff_open ( const view& table, cff_font& out ) {
 
 	out = cff_font ( );
 	out.table = table;
+
+	if ( table.u8 ( 0 ) == CFF_NEWER )
+		return cff_open_newer ( table, out );
 
 	if ( table.u8 ( 0 ) != 1 || !table.holds ( 0, 4 ) )
 		return false;
@@ -297,6 +307,34 @@ bool fonts::cff_open ( const view& table, cff_font& out ) {
 
 }
 
+bool fonts::cff_open_newer ( const view& table, cff_font& out ) {
+
+	double given [ CFF_STACK_MOST ];
+	int64_t head = table.u8 ( 2 );
+	view top = table.part ( head, table.u16 ( 3 ) );
+
+	out.newer = true;
+	out.cid = true;
+
+	if ( top.empty ( ) || !cff_index_read ( table, head + top.size, out.global_subrs, true ) )
+		return false;
+
+	if ( cff_dict_find ( top, CFF_CHAR_STRINGS, given ) != 1 || !cff_index_read ( table, static_cast < int64_t > ( given [ 0 ] ), out.char_strings, true ) )
+		return false;
+
+	if ( cff_dict_find ( top, CFF_FONT_DICTS, given ) != 1 || !cff_index_read ( table, static_cast < int64_t > ( given [ 0 ] ), out.font_dicts, true ) )
+		return false;
+
+	if ( cff_dict_find ( top, CFF_FONT_SELECT, given ) == 1 )
+		out.font_select = table.rest ( static_cast < int64_t > ( given [ 0 ] ) );
+
+	if ( cff_dict_find ( top, CFF_STORE, given ) == 1 )
+		out.store = table.rest ( static_cast < int64_t > ( given [ 0 ] ) + 2 );
+
+	return out.char_strings.count > 0 && out.font_dicts.count > 0;
+
+}
+
 int32_t fonts::cff_bias ( int32_t count ) {
 
 	if ( count < 1240 )
@@ -314,15 +352,27 @@ int32_t fonts::cff_font_dict ( const cff_font& font, uint32_t glyph ) {
 	const view& select = font.font_select;
 	int32_t format = select.u8 ( 0 );
 
+	if ( select.empty ( ) )
+		return 0;
+
 	if ( format == 0 )
 		return select.holds ( 1 + static_cast < int64_t > ( glyph ), 1 ) ? select.u8 ( 1 + static_cast < int64_t > ( glyph ) ) : -1;
 
-	if ( format != 3 )
+	if ( format != 3 && !( format == 4 && font.newer ) )
 		return -1;
 
-	int64_t ranges = select.u16 ( 1 );
+	bool large = format == 4;
+	int64_t ranges = large ? select.u32 ( 1 ) : select.u16 ( 1 );
+	int64_t first = large ? 5 : 3;
+	int64_t size = large ? 6 : 3;
 
-	if ( ranges == 0 || !select.holds ( 3, ranges * 3 + 2 ) || glyph < select.u16 ( 3 ) || glyph >= select.u16 ( 3 + ranges * 3 ) )
+	auto start = [ & ] ( int64_t range ) {
+
+		return large ? select.u32 ( first + range * size ) : static_cast < uint32_t > ( select.u16 ( first + range * size ) );
+
+	};
+
+	if ( ranges == 0 || !select.holds ( first, ranges * size + ( large ? 4 : 2 ) ) || glyph < start ( 0 ) || glyph >= start ( ranges ) )
 		return -1;
 
 	int64_t low = 0;
@@ -332,14 +382,14 @@ int32_t fonts::cff_font_dict ( const cff_font& font, uint32_t glyph ) {
 
 		int64_t middle = ( low + high + 1 ) / 2;
 
-		if ( select.u16 ( 3 + middle * 3 ) <= glyph )
+		if ( start ( middle ) <= glyph )
 			low = middle;
 		else
 			high = middle - 1;
 
 	}
 
-	return select.u8 ( 3 + low * 3 + 2 );
+	return large ? select.u16 ( first + low * size + 4 ) : select.u8 ( first + low * size + 2 );
 
 }
 
@@ -683,6 +733,41 @@ bool fonts::cff_arithmetic ( cff_run& run, int32_t op ) {
 
 }
 
+bool fonts::cff_blend ( cff_run& run ) {
+
+	const view& store = run.font->store;
+
+	if ( run.depth < 1 || run.choice < 0 || run.choice >= store.u16 ( 6 ) )
+		return false;
+
+	view group = store.rest ( store.u32 ( 8 + static_cast < int64_t > ( run.choice ) * 4 ) );
+	int32_t regions = group.u16 ( 4 );
+	int32_t count = stock::to_int32 ( run.stack [ --run.depth ] );
+
+	if ( count < 0 || count > run.depth || regions > CFF_STACK_MOST || count * ( regions + 1 ) > run.depth )
+		return false;
+
+	int32_t first = run.depth - count * ( regions + 1 );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		for ( int32_t k = 0; k < regions; k++ ) {
+
+			int32_t region = group.u16 ( 6 + static_cast < int64_t > ( k ) * 2 );
+
+			if ( region < run.font->share_count )
+				run.stack [ first + i ] += run.stack [ first + count + i * regions + k ] * run.font->shares [ region ];
+
+		}
+
+	}
+
+	run.depth = first + count;
+
+	return true;
+
+}
+
 bool fonts::cff_execute ( cff_run& run, const view& code, int32_t depth ) {
 
 	if ( depth > CFF_CALLS_DEEPEST )
@@ -822,6 +907,18 @@ bool fonts::cff_execute ( cff_run& run, const view& code, int32_t depth ) {
 
 			return true;
 
+		} else if ( first == 15 && run.font->newer ) {
+
+			if ( run.depth < 1 )
+				return false;
+
+			run.choice = stock::to_int32 ( run.stack [ --run.depth ] );
+
+		} else if ( first == 16 && run.font->newer ) {
+
+			if ( !cff_blend ( run ) )
+				return false;
+
 		} else if ( first == 14 ) {
 
 			cff_take_width ( run, run.depth == 1 || run.depth == 5 );
@@ -861,7 +958,9 @@ bool fonts::cff_execute ( cff_run& run, const view& code, int32_t depth ) {
 
 	}
 
-	return depth > 0;
+	run.ended = run.ended || ( run.font->newer && depth == 0 );
+
+	return depth > 0 || run.font->newer;
 
 }
 
@@ -879,7 +978,7 @@ bool fonts::cff_outline ( const cff_font& font, uint32_t glyph, outline& out, fl
 	view code = cff_index_item ( font.char_strings, static_cast < int32_t > ( glyph ) );
 
 	if ( code.empty ( ) )
-		return false;
+		return font.newer;
 
 	run.local = &font.main;
 
@@ -887,7 +986,7 @@ bool fonts::cff_outline ( const cff_font& font, uint32_t glyph, outline& out, fl
 
 		int32_t which = cff_font_dict ( font, glyph );
 
-		if ( which < 0 || which >= font.font_dicts.count || !cff_private_read ( font.table, cff_index_item ( font.font_dicts, which ), chosen ) )
+		if ( which < 0 || which >= font.font_dicts.count || !cff_private_read ( font.table, cff_index_item ( font.font_dicts, which ), chosen, font.newer ) )
 			return false;
 
 		run.local = &chosen;
@@ -896,6 +995,8 @@ bool fonts::cff_outline ( const cff_font& font, uint32_t glyph, outline& out, fl
 
 	run.font = &font;
 	run.out = &out;
+	run.choice = run.local->choice;
+	run.width_done = font.newer;
 
 	if ( !cff_execute ( run, code, 0 ) || !run.ended ) {
 

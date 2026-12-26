@@ -1753,6 +1753,9 @@
     <Filter Include="src\fonts\writing\builder">
       <UniqueIdentifier>{5912A505-66BA-EE0F-F238-54570B7B6CA6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fonts\writing\curves">
+      <UniqueIdentifier>{EB032EE4-56F4-514B-B1FC-C548701329BA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fonts\writing\styling">
       <UniqueIdentifier>{B03F2711-0197-EA96-9369-560FAFB65AC9}</UniqueIdentifier>
     </Filter>
@@ -8403,6 +8406,9 @@
     <ClCompile Include="src\fonts\writing\builder\builder.cpp">
       <Filter>src\fonts\writing\builder</Filter>
     </ClCompile>
+    <ClCompile Include="src\fonts\writing\curves\curves.cpp">
+      <Filter>src\fonts\writing\curves</Filter>
+    </ClCompile>
     <ClCompile Include="src\fonts\writing\styling\styling.cpp">
       <Filter>src\fonts\writing\styling</Filter>
     </ClCompile>
@@ -14593,6 +14599,9 @@
     </ClInclude>
     <ClInclude Include="src\fonts\writing\builder\builder.h">
       <Filter>src\fonts\writing\builder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\writing\curves\curves.h">
+      <Filter>src\fonts\writing\curves</Filter>
     </ClInclude>
     <ClInclude Include="src\fonts\writing\styling\styling.h">
       <Filter>src\fonts\writing\styling</Filter>

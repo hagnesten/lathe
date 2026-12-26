@@ -87,6 +87,9 @@ bool fonts::face_open ( const view& file, int32_t index, face& out ) {
 	out.loca = face_table ( file, directory, tag ( "loca" ) );
 	out.glyf = face_table ( file, directory, tag ( "glyf" ) );
 	out.cff = face_table ( file, directory, tag ( "CFF" ) );
+	if ( out.cff.empty ( ) )
+		out.cff = face_table ( file, directory, tag ( "CFF2" ) );
+
 	out.kern = face_table ( file, directory, tag ( "kern" ) );
 	out.post = face_table ( file, directory, tag ( "post" ) );
 	out.vhea = face_table ( file, directory, tag ( "vhea" ) );
@@ -198,9 +201,6 @@ const char* fonts::face_problem ( const view& file ) {
 		return nullptr;
 
 	int64_t directory = file.u32 ( 0 ) == tag ( "ttcf" ) ? file.u32 ( 12 ) : 0;
-
-	if ( !face_table ( file, directory, tag ( "CFF2" ) ).empty ( ) )
-		return "its letters are variable PostScript curves (CFF2), which Lathe does not read; use the font's TrueType or static files";
 
 	if ( !face_table ( file, directory, tag ( "CBDT" ) ).empty ( ) || !face_table ( file, directory, tag ( "sbix" ) ).empty ( ) )
 		return "its letters are pictures, which Lathe does not draw; it needs a font with outlines";

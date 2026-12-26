@@ -1,4 +1,5 @@
 #include "fonts/writing/trimming/trimming.h"
+#include "fonts/writing/styling/styling.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/memory/bytes/bytes.h"
@@ -298,6 +299,9 @@ bool fonts::trimming_cff ( const trimming& made, stock::list < uint8_t >& out ) 
 
 	stock::bytes_zero ( out.data ( ) + data + at, end - data - at );
 
+	if ( end == out.count ( ) )
+		out.cut ( data + at );
+
 	return true;
 
 }
@@ -363,6 +367,15 @@ bool fonts::trimming_write ( const view& file, const stock::list < trimming_span
 
 	if ( !face_open ( file, 0, made.from ) || ( !made.from.has_cff && made.from.glyphs.glyph_count == 0 ) )
 		return false;
+
+	if ( made.from.has_cff && made.from.charstrings.newer ) {
+
+		stock::list < uint8_t > plain;
+		stock::text why;
+
+		return styling_write ( file, stock::text ( ), plain, why ) && trimming_write ( view { plain.data ( ), plain.count ( ) }, wanted, out );
+
+	}
 
 	made.kept.fill ( made.from.glyph_count, 0 );
 	trimming_keep ( made, 0 );

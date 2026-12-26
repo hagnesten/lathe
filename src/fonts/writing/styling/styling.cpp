@@ -1,4 +1,5 @@
 #include "fonts/writing/styling/styling.h"
+#include "fonts/writing/curves/curves.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/bits/bits.h"
 #include "stock/math/scalar/scalar.h"
@@ -792,6 +793,28 @@ bool fonts::styling_glyphs ( styling& made, stock::list < uint8_t >& glyf, stock
 
 }
 
+double fonts::styling_region ( const styling& made, const view& regions, int64_t region ) {
+
+	double share = 1.0;
+
+	for ( int32_t a = 0; a < made.axes.count ( ); a++ ) {
+
+		double from = regions.f2dot14 ( region + a * 6 );
+		double top = regions.f2dot14 ( region + a * 6 + 2 );
+		double to = regions.f2dot14 ( region + a * 6 + 4 );
+		double here = made.axes [ a ].at;
+
+		if ( top == 0.0 || here == top || from > top || top > to || ( from < 0.0 && to > 0.0 ) )
+			continue;
+
+		share *= here <= from || here >= to ? 0.0 : here < top ? ( here - from ) / ( top - from ) : ( to - here ) / ( to - top );
+
+	}
+
+	return share;
+
+}
+
 double fonts::styling_stored ( const styling& made, const view& store, uint32_t outer, uint32_t inner ) {
 
 	view regions = store.rest ( store.u32 ( 2 ) );
@@ -815,25 +838,9 @@ double fonts::styling_stored ( const styling& made, const view& store, uint32_t 
 		int64_t region = 4 + static_cast < int64_t > ( group.u16 ( 6 + i * 2 ) ) * axes * 6;
 		bool large = i < words;
 		double step = large ? ( wide ? group.i32 ( at ) : group.i16 ( at ) ) : ( wide ? group.i16 ( at ) : group.i8 ( at ) );
-		double share = 1.0;
 
 		at += large ? ( wide ? 4 : 2 ) : ( wide ? 2 : 1 );
-
-		for ( int32_t a = 0; a < axes; a++ ) {
-
-			double from = regions.f2dot14 ( region + a * 6 );
-			double top = regions.f2dot14 ( region + a * 6 + 2 );
-			double to = regions.f2dot14 ( region + a * 6 + 4 );
-			double here = made.axes [ a ].at;
-
-			if ( top == 0.0 || here == top || from > top || top > to || ( from < 0.0 && to > 0.0 ) )
-				continue;
-
-			share *= here <= from || here >= to ? 0.0 : here < top ? ( here - from ) / ( top - from ) : ( to - here ) / ( to - top );
-
-		}
-
-		total += step * share;
+		total += step * styling_region ( made, regions, region );
 
 	}
 
@@ -1046,9 +1053,11 @@ bool fonts::styling_write ( const view& file, const stock::text& style, stock::l
 
 	styling_settle ( made );
 
-	bool moved = styling_moved ( made ) && made.from.glyphs.glyph_count > 0 && !styling_table ( made, "gvar" ).empty ( );
+	stock::list < uint8_t > curves;
+	bool newer = made.from.has_cff && made.from.charstrings.newer;
+	bool moved = styling_moved ( made ) && ( newer || ( made.from.glyphs.glyph_count > 0 && !styling_table ( made, "gvar" ).empty ( ) ) );
 
-	if ( moved && !styling_glyphs ( made, glyf, loca ) ) {
+	if ( ( newer && !curves_write ( made, curves ) ) || ( moved && !newer && !styling_glyphs ( made, glyf, loca ) ) ) {
 
 		why = stock::text ( "the font's variations are damaged" );
 
@@ -1072,6 +1081,15 @@ bool fonts::styling_write ( const view& file, const stock::text& style, stock::l
 		builder_table& one = tables.emplace ( );
 
 		one.name = name;
+
+		if ( newer && name == tag ( "CFF2" ) ) {
+
+			one.name = tag ( "CFF" );
+			one.bytes = stock::move ( curves );
+
+			continue;
+
+		}
 
 		if ( moved && name == tag ( "glyf" ) ) {
 

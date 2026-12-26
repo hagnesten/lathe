@@ -2080,6 +2080,10 @@
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
       <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\fonts\writing\curves\curves.cpp">
+      <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
+      <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\fonts\writing\styling\styling.cpp">
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
       <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
@@ -8660,6 +8664,7 @@
     <ClInclude Include="src\fonts\web\glyphs\glyphs.h" />
     <ClInclude Include="src\fonts\web\opening\opening.h" />
     <ClInclude Include="src\fonts\writing\builder\builder.h" />
+    <ClInclude Include="src\fonts\writing\curves\curves.h" />
     <ClInclude Include="src\fonts\writing\styling\styling.h" />
     <ClInclude Include="src\fonts\writing\trimming\trimming.h" />
     <ClInclude Include="src\gpu\backend\backend.h" />

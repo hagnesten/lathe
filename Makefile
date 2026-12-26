@@ -581,6 +581,7 @@ SOURCES = \
 	src/fonts/web/glyphs/glyphs.cpp \
 	src/fonts/web/opening/opening.cpp \
 	src/fonts/writing/builder/builder.cpp \
+	src/fonts/writing/curves/curves.cpp \
 	src/fonts/writing/styling/styling.cpp \
 	src/fonts/writing/trimming/trimming.cpp \
 	src/gpu/blocks/blocks.cpp \
@@ -2674,6 +2675,7 @@ HEADERS = \
 	src/fonts/web/glyphs/glyphs.h \
 	src/fonts/web/opening/opening.h \
 	src/fonts/writing/builder/builder.h \
+	src/fonts/writing/curves/curves.h \
 	src/fonts/writing/styling/styling.h \
 	src/fonts/writing/trimming/trimming.h \
 	src/gpu/backend/backend.h \
