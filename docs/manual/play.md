@@ -297,7 +297,7 @@ While the screen is whole, only the first camera is seen, so let it keep both pl
 
 ### Tile maps
 
-![Ledge's level: a solid ground map and a background map painted from one tile sheet, the ground's collision boxes outlined in green, the palette in the corner](../media/tiles.png)
+![A maze whose walls are a solid tile map painted from one sheet, their collision boxes outlined in green, the palette in the corner](../media/tiles.png)
 
 A `tile_map_2d` lays its tiles out from the entity's place: tile 0, 0 has its bottom left corner there, columns run right and rows run up, each `cell` units across, all turned and scaled with the entity. Each tile holds a number: 0 is empty, and n shows cell n - 1 of the sheet, counted across the rows from the top left like a sprite's `frame`, so a sheet four across and two down offers tiles 1 to 8. Only the tiles in view are drawn, each as one crisp picture, so a map thousands of tiles across costs what fits on screen. A map is drawn at its own depth among the shapes and sprites, after a shape and before a sprite on the same entity.
 

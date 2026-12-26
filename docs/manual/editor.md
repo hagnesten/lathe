@@ -246,7 +246,7 @@ The editor scans the game's folder (`content_scan`) when a project opens, after 
 
 ### Files changed outside the editor
 
-![Five pots in the Game view while the game plays, all just turned teal by a new color saved in the material file they share, and the status bar saying that 3 files were reloaded](../media/files-reloaded.png)
+![Five pots in the Game view while the game plays, all just turned teal by a new color saved in the material file they share](../media/files-reloaded.png)
 
 While the editor runs, it watches the game's folder. A picture, model or sound changed by another program, saved again from a paint program or exported again from a modeler, is read again in place. The scene view, the Game view, the Content view's tiles and a game playing in the editor show the new one on the next frame, and the status bar names what was reloaded. A change to a file a model reads beside it, such as an `.mtl`, a `.bin` or a picture, reads the model again too. A file caught half written keeps the picture it had until it is whole. New, moved and removed files start a scan. A shipped game can [follow its project](ship.md#changing-files-while-a-shipped-game-runs) the same way.
 
