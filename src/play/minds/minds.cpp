@@ -2,11 +2,13 @@
 #include "sdk/lathe/lathe.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 
 const char* play::minds_kind_name ( mind_kind kind ) {
 
-	const char* names [ static_cast < int32_t > ( mind_kind::COUNT ) ] = { "first", "each", "together", "best", "any", "act", "go", "wait", "set", "mind" };
+	const char* names [ static_cast < int32_t > ( mind_kind::COUNT ) ] = { "first", "each", "together", "best", "any", "plan", "act", "go", "find", "take", "leave", "wait", "set", "mind" };
 
 	return names [ static_cast < int32_t > ( kind ) ];
 
@@ -81,7 +83,59 @@ bool play::minds_ends_find ( const char* name, mind_ends& out ) {
 
 bool play::minds_holds ( mind_kind kind ) {
 
-	return kind <= mind_kind::ANY;
+	return kind <= mind_kind::PLAN;
+
+}
+
+const char* play::minds_curve_name ( mind_curve curve ) {
+
+	const char* names [ static_cast < int32_t > ( mind_curve::COUNT ) ] = { "straight", "smooth", "early", "late" };
+
+	return names [ static_cast < int32_t > ( curve ) ];
+
+}
+
+bool play::minds_curve_find ( const char* name, mind_curve& out ) {
+
+	for ( int32_t i = 0; name && i < static_cast < int32_t > ( mind_curve::COUNT ); i++ ) {
+
+		if ( !( stock::text ( minds_curve_name ( static_cast < mind_curve > ( i ) ) ) == name ) )
+			continue;
+
+		out = static_cast < mind_curve > ( i );
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+bool play::minds_engine ( mind_kind kind ) {
+
+	return kind == mind_kind::FIND || kind == mind_kind::TAKE || kind == mind_kind::LEAVE;
+
+}
+
+bool play::minds_act_kind ( mind_kind kind ) {
+
+	return kind == mind_kind::ACT || kind == mind_kind::GO || minds_engine ( kind );
+
+}
+
+const char* play::minds_word_name ( mind_kind kind ) {
+
+	switch ( kind ) {
+
+		case mind_kind::SET: return "fact";
+		case mind_kind::MIND: return "file";
+		case mind_kind::GO: return "to";
+		case mind_kind::FIND: return "around";
+		case mind_kind::TAKE: return "spot";
+		default: return "act";
+
+	}
 
 }
 
@@ -153,24 +207,21 @@ bool play::minds_read_node ( const stock::json_document& json, int32_t node, int
 
 	}
 
-	const char* word = stock::json_text_of ( json, stock::json_member ( json, node, made.kind == mind_kind::SET ? "fact" : made.kind == mind_kind::MIND ? "file" : "act" ) );
-	int32_t score = stock::json_member ( json, node, "score" );
-	const char* fact = stock::json_text_of ( json, stock::json_member ( json, score, "fact" ) );
-	const char* names [ 7 ] = { "value", "seconds", "spread", "limit", "rest", "keep", "chance" };
-	float* values [ 7 ] = { &made.value, &made.seconds, &made.spread, &made.limit, &made.rest, &made.keep, &made.chance };
+	const char* word = stock::json_text_of ( json, stock::json_member ( json, node, minds_word_name ( made.kind ) ) );
+	const char* names [ 14 ] = { "value", "seconds", "spread", "limit", "rest", "keep", "chance", "cost", "least", "most", "near_self", "near_about", "hidden", "apart" };
+	float* values [ 14 ] = { &made.value, &made.seconds, &made.spread, &made.limit, &made.rest, &made.keep, &made.chance, &made.cost, &made.least, &made.most, &made.near_self, &made.near_about, &made.hidden, &made.apart };
 
-	for ( int32_t v = 0; v < 7; v++ )
+	for ( int32_t v = 0; v < 14; v++ )
 		*values [ v ] = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, names [ v ] ), static_cast < double > ( *values [ v ] ) ) );
 
 	made.name = stock::text ( name ? name : "" );
 	made.word = stock::text ( word ? word : "" );
 	made.repeat = static_cast < int32_t > ( stock::clamp < int64_t > ( stock::json_integer_of ( json, stock::json_member ( json, node, "repeat" ), 1 ), -1, 60000 ) );
-	made.score = stock::text ( fact ? fact : "" );
-	made.from = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, score, "from" ), 0.0 ) );
-	made.to = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, score, "to" ), 1.0 ) );
 	made.depth = depth;
 
-	if ( !minds_read_tests ( json, stock::json_member ( json, node, "when" ), made, why ) )
+	minds_read_gives ( json, stock::json_member ( json, node, "gives" ), made.gives );
+
+	if ( !minds_read_scores ( json, stock::json_member ( json, node, "score" ), made, why ) || !minds_read_tests ( json, stock::json_member ( json, node, "want" ), made.want, why ) || !minds_read_tests ( json, stock::json_member ( json, node, "when" ), made.when, why ) )
 		return false;
 
 	int32_t under = stock::json_member ( json, node, "steps" );
@@ -186,7 +237,7 @@ bool play::minds_read_node ( const stock::json_document& json, int32_t node, int
 
 }
 
-bool play::minds_read_tests ( const stock::json_document& json, int32_t from, mind_node& into, stock::text& why ) {
+bool play::minds_read_tests ( const stock::json_document& json, int32_t from, stock::list < mind_test >& into, stock::text& why ) {
 
 	for ( int32_t i = 0; from >= 0 && stock::json_item ( json, from, i ) >= 0; i++ ) {
 
@@ -205,7 +256,252 @@ bool play::minds_read_tests ( const stock::json_document& json, int32_t from, mi
 
 		made.fact = stock::text ( fact ? fact : "" );
 		made.value = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "value" ), 0.0 ) );
-		into.when.push ( stock::move ( made ) );
+		into.push ( stock::move ( made ) );
+
+	}
+
+	return true;
+
+}
+
+bool play::minds_read_scores ( const stock::json_document& json, int32_t from, mind_node& into, stock::text& why ) {
+
+	bool many = from >= 0 && stock::json_member ( json, from, "fact" ) < 0;
+
+	for ( int32_t i = 0; from >= 0 && ( many ? stock::json_item ( json, from, i ) >= 0 : i == 0 ); i++ ) {
+
+		int32_t node = many ? stock::json_item ( json, from, i ) : from;
+		const char* fact = stock::json_text_of ( json, stock::json_member ( json, node, "fact" ) );
+		const char* curve = stock::json_text_of ( json, stock::json_member ( json, node, "curve" ) );
+		mind_score made;
+
+		if ( curve && !minds_curve_find ( curve, made.curve ) ) {
+
+			why = stock::writer ( ).add ( "there is no curve called " ).add ( curve ).add ( "; a curve is straight, smooth, early or late" ).take ( );
+
+			return false;
+
+		}
+
+		made.fact = stock::text ( fact ? fact : "" );
+		made.from = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "from" ), 0.0 ) );
+		made.to = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "to" ), 1.0 ) );
+
+		if ( i == 0 ) {
+
+			into.score = made.fact;
+			into.from = made.from;
+			into.to = made.to;
+			into.curve = made.curve;
+
+		} else {
+
+			into.also.push ( stock::move ( made ) );
+
+		}
+
+	}
+
+	return true;
+
+}
+
+void play::minds_read_gives ( const stock::json_document& json, int32_t from, stock::list < mind_give >& into ) {
+
+	for ( int32_t i = 0; from >= 0 && stock::json_item ( json, from, i ) >= 0; i++ ) {
+
+		int32_t node = stock::json_item ( json, from, i );
+		int32_t more = stock::json_member ( json, node, "add" );
+		const char* fact = stock::json_text_of ( json, stock::json_member ( json, node, "fact" ) );
+		mind_give made;
+
+		made.fact = stock::text ( fact ? fact : "" );
+		made.more = more >= 0;
+		made.value = static_cast < float > ( stock::json_number_of ( json, made.more ? more : stock::json_member ( json, node, "value" ), 1.0 ) );
+		into.push ( stock::move ( made ) );
+
+	}
+
+}
+
+void play::minds_split ( const stock::text& words, char at, stock::list < stock::text >& out ) {
+
+	int32_t from = 0;
+
+	for ( int32_t i = 0; i <= words.size ( ); i++ ) {
+
+		if ( i < words.size ( ) && words [ i ] != at )
+			continue;
+
+		int32_t first = from;
+		int32_t last = i;
+
+		while ( first < last && words [ first ] == ' ' )
+			first++;
+
+		while ( last > first && words [ last - 1 ] == ' ' )
+			last--;
+
+		if ( last > first )
+			out.push ( words.part ( first, last - first ) );
+
+		from = i + 1;
+
+	}
+
+}
+
+void play::minds_say_gives ( const stock::list < mind_give >& from, stock::text& out ) {
+
+	stock::writer to;
+
+	for ( int32_t i = 0; i < from.count ( ); i++ )
+		to.add ( i > 0 ? ", " : "" ).add ( from [ i ].fact ).add ( from [ i ].more ? " += " : " = " ).real ( from [ i ].value );
+
+	out = to.take ( );
+
+}
+
+bool play::minds_hear_gives ( const stock::text& words, stock::list < mind_give >& out ) {
+
+	stock::list < stock::text > parts;
+
+	out.clear ( );
+	minds_split ( words, ',', parts );
+
+	for ( const stock::text& one : parts ) {
+
+		int32_t at = one.find ( "=" );
+		mind_give made;
+		stock::list < stock::text > name;
+		stock::list < stock::text > value;
+
+		made.more = at > 0 && one [ at - 1 ] == '+';
+		minds_split ( at < 0 ? one : one.part ( 0, made.more ? at - 1 : at ), ' ', name );
+
+		if ( at >= 0 )
+			minds_split ( one.part ( at + 1, one.size ( ) - at - 1 ), ' ', value );
+
+		if ( name.count ( ) != 1 || ( at >= 0 && ( value.count ( ) != 1 || !stock::scan_real ( value [ 0 ].get ( ), value [ 0 ].size ( ), made.value ).fine ) ) )
+			return false;
+
+		made.fact = name [ 0 ];
+		out.push ( stock::move ( made ) );
+
+	}
+
+	return true;
+
+}
+
+void play::minds_say_scores ( const stock::list < mind_score >& from, stock::text& out ) {
+
+	stock::writer to;
+
+	for ( int32_t i = 0; i < from.count ( ); i++ ) {
+
+		to.add ( i > 0 ? ", " : "" ).add ( from [ i ].fact ).add ( " " ).real ( from [ i ].from ).add ( " " ).real ( from [ i ].to );
+
+		if ( from [ i ].curve != mind_curve::STRAIGHT )
+			to.add ( " " ).add ( minds_curve_name ( from [ i ].curve ) );
+
+	}
+
+	out = to.take ( );
+
+}
+
+bool play::minds_hear_scores ( const stock::text& words, stock::list < mind_score >& out ) {
+
+	stock::list < stock::text > parts;
+
+	out.clear ( );
+	minds_split ( words, ',', parts );
+
+	for ( const stock::text& one : parts ) {
+
+		stock::list < stock::text > said;
+		mind_score made;
+
+		minds_split ( one, ' ', said );
+
+		if ( said.count ( ) != 1 && said.count ( ) != 3 && said.count ( ) != 4 )
+			return false;
+
+		made.fact = said [ 0 ];
+
+		if ( said.count ( ) >= 3 && ( !stock::scan_real ( said [ 1 ].get ( ), said [ 1 ].size ( ), made.from ).fine || !stock::scan_real ( said [ 2 ].get ( ), said [ 2 ].size ( ), made.to ).fine ) )
+			return false;
+
+		if ( said.count ( ) == 4 && !minds_curve_find ( said [ 3 ].get ( ), made.curve ) )
+			return false;
+
+		out.push ( stock::move ( made ) );
+
+	}
+
+	return true;
+
+}
+
+void play::minds_say_tests ( const stock::list < mind_test >& from, stock::text& out ) {
+
+	const char* signs [ static_cast < int32_t > ( mind_check::COUNT ) ] = { " > ", " < ", " >= ", " <= ", " = ", " != ", "", "" };
+	stock::writer to;
+
+	for ( int32_t i = 0; i < from.count ( ); i++ ) {
+
+		const mind_test& one = from [ i ];
+
+		to.add ( i > 0 ? ", " : "" ).add ( one.check == mind_check::UNSET ? "!" : "" ).add ( one.fact ).add ( signs [ static_cast < int32_t > ( one.check ) ] );
+
+		if ( one.check != mind_check::SET && one.check != mind_check::UNSET )
+			to.real ( one.value );
+
+	}
+
+	out = to.take ( );
+
+}
+
+bool play::minds_hear_tests ( const stock::text& words, stock::list < mind_test >& out ) {
+
+	const char* signs [ 6 ] = { ">=", "<=", "!=", ">", "<", "=" };
+	const mind_check checks [ 6 ] = { mind_check::AT_LEAST, mind_check::AT_MOST, mind_check::NOT_EQUAL, mind_check::ABOVE, mind_check::BELOW, mind_check::EQUAL };
+	stock::list < stock::text > parts;
+
+	out.clear ( );
+	minds_split ( words, ',', parts );
+
+	for ( const stock::text& one : parts ) {
+
+		mind_test made;
+		stock::list < stock::text > name;
+		stock::list < stock::text > value;
+		int32_t sign = -1;
+		int32_t at = -1;
+
+		for ( int32_t i = 0; i < 6 && at < 0; i++ ) {
+
+			at = one.find ( signs [ i ] );
+			sign = at >= 0 ? i : sign;
+
+		}
+
+		int32_t wide = sign < 0 ? 0 : sign < 3 ? 2 : 1;
+		bool unset = sign < 0 && one [ 0 ] == '!';
+
+		minds_split ( unset ? one.part ( 1, one.size ( ) - 1 ) : at < 0 ? one : one.part ( 0, at ), ' ', name );
+
+		if ( sign >= 0 )
+			minds_split ( one.part ( at + wide, one.size ( ) - at - wide ), ' ', value );
+
+		if ( name.count ( ) != 1 || ( sign >= 0 && ( value.count ( ) != 1 || !stock::scan_real ( value [ 0 ].get ( ), value [ 0 ].size ( ), made.value ).fine ) ) )
+			return false;
+
+		made.fact = name [ 0 ];
+		made.check = sign >= 0 ? checks [ sign ] : unset ? mind_check::UNSET : mind_check::SET;
+		out.push ( stock::move ( made ) );
 
 	}
 
@@ -235,6 +531,15 @@ void play::minds_settle ( mind_tree& of ) {
 		for ( mind_test& test : one.when )
 			test.key = lathe::event_key ( test.fact.get ( ) );
 
+		for ( mind_test& test : one.want )
+			test.key = lathe::event_key ( test.fact.get ( ) );
+
+		for ( mind_give& give : one.gives )
+			give.key = lathe::event_key ( give.fact.get ( ) );
+
+		for ( mind_score& score : one.also )
+			score.key = lathe::event_key ( score.fact.get ( ) );
+
 		above.push ( i );
 
 	}
@@ -256,6 +561,9 @@ stock::text play::minds_title ( const mind_tree& of, int32_t node ) {
 
 	if ( one.kind == mind_kind::SET )
 		return stock::writer ( ).add ( "set " ).add ( one.word ).add ( " " ).real ( one.value ).take ( );
+
+	if ( ( one.kind == mind_kind::GO || one.kind == mind_kind::TAKE ) && !one.word.empty ( ) )
+		return stock::writer ( ).add ( one.kind == mind_kind::GO ? "go to " : "take " ).add ( one.word ).take ( );
 
 	if ( one.kind == mind_kind::WAIT )
 		return stock::writer ( ).add ( "wait " ).real ( one.seconds ).add ( " s" ).take ( );
@@ -342,6 +650,18 @@ bool play::minds_fine_node ( const mind_tree& of, int32_t node, stock::text& why
 		wrong = "sets a fact the mind does not have";
 	else if ( !one.score.empty ( ) && !known ( one.score ) )
 		wrong = "is scored by a fact the mind does not have";
+	else if ( one.kind == mind_kind::PLAN && one.want.empty ( ) )
+		wrong = "needs to know what it wants";
+	else if ( one.kind == mind_kind::GO && !one.word.empty ( ) && !( one.word == "goal" ) && !( one.word == "about" ) )
+		wrong = "goes to something that is not goal or about";
+	else if ( one.kind == mind_kind::FIND && !one.word.empty ( ) && !( one.word == "self" ) && !( one.word == "about" ) && !( one.word == "goal" ) )
+		wrong = "looks around something that is not self, about or goal";
+	else if ( one.kind == mind_kind::FIND && !( one.least >= 0.0f && one.most >= one.least && one.most <= 1000.0f ) )
+		wrong = "looks for a place at distances that are not from 0 to 1000";
+	else if ( !( one.cost >= 0.0f && one.cost <= 1000000.0f ) || !stock::is_finite ( one.near_self ) || !stock::is_finite ( one.near_about ) || !stock::is_finite ( one.hidden ) || !stock::is_finite ( one.apart ) || !( one.most >= 0.0f ) )
+		wrong = "has a value that is out of range";
+	else if ( one.gives.count ( ) > MINDS_GIVES_MOST || one.want.count ( ) > MINDS_WHEN_MOST || one.also.count ( ) >= MINDS_SCORES_MOST )
+		wrong = "has more than 8 things it gives or wants, or more than 4 scores";
 	else if ( one.when.count ( ) > MINDS_WHEN_MOST )
 		wrong = "has more than 8 tests";
 	else if ( one.repeat == 0 )
@@ -352,6 +672,18 @@ bool play::minds_fine_node ( const mind_tree& of, int32_t node, stock::text& why
 	for ( const mind_test& test : one.when )
 		if ( !known ( test.fact ) || !stock::is_finite ( test.value ) )
 			wrong = "tests a fact the mind does not have";
+
+	for ( const mind_test& test : one.want )
+		if ( !known ( test.fact ) || !stock::is_finite ( test.value ) )
+			wrong = "wants a fact the mind does not have";
+
+	for ( const mind_give& give : one.gives )
+		if ( !known ( give.fact ) || !stock::is_finite ( give.value ) )
+			wrong = "gives a fact the mind does not have";
+
+	for ( const mind_score& score : one.also )
+		if ( !known ( score.fact ) || !stock::is_finite ( score.from ) || !stock::is_finite ( score.to ) )
+			wrong = "is scored by a fact the mind does not have";
 
 	if ( !wrong )
 		return true;
@@ -365,7 +697,7 @@ bool play::minds_fine_node ( const mind_tree& of, int32_t node, stock::text& why
 int32_t play::minds_acts ( const mind_tree& of, int32_t node ) {
 
 	const mind_node& one = of.nodes [ node ];
-	int32_t made = one.kind == mind_kind::ACT || one.kind == mind_kind::GO ? 1 : 0;
+	int32_t made = minds_act_kind ( one.kind ) ? 1 : 0;
 
 	for ( int32_t i = node + 1; i < one.end; i = of.nodes [ i ].end )
 		made = one.kind == mind_kind::TOGETHER ? made + minds_acts ( of, i ) : stock::max ( made, minds_acts ( of, i ) );
@@ -411,9 +743,9 @@ void play::minds_write_node ( const mind_tree& from, int32_t node, stock::json_w
 
 	const mind_node& one = from.nodes [ node ];
 	const mind_node plain;
-	const char* names [ 7 ] = { "value", "seconds", "spread", "limit", "rest", "keep", "chance" };
-	const float values [ 7 ] = { one.value, one.seconds, one.spread, one.limit, one.rest, one.keep, one.chance };
-	const float usual [ 7 ] = { plain.value, plain.seconds, plain.spread, plain.limit, plain.rest, plain.keep, plain.chance };
+	const char* names [ 14 ] = { "value", "seconds", "spread", "limit", "rest", "keep", "chance", "cost", "least", "most", "near_self", "near_about", "hidden", "apart" };
+	const float values [ 14 ] = { one.value, one.seconds, one.spread, one.limit, one.rest, one.keep, one.chance, one.cost, one.least, one.most, one.near_self, one.near_about, one.hidden, one.apart };
+	const float usual [ 14 ] = { plain.value, plain.seconds, plain.spread, plain.limit, plain.rest, plain.keep, plain.chance, plain.cost, plain.least, plain.most, plain.near_self, plain.near_about, plain.hidden, plain.apart };
 
 	stock::json_begin_object ( to );
 	stock::json_key ( to, "kind" );
@@ -428,12 +760,12 @@ void play::minds_write_node ( const mind_tree& from, int32_t node, stock::json_w
 
 	if ( !one.word.empty ( ) ) {
 
-		stock::json_key ( to, one.kind == mind_kind::SET ? "fact" : one.kind == mind_kind::MIND ? "file" : "act" );
+		stock::json_key ( to, minds_word_name ( one.kind ) );
 		stock::json_write_text ( to, one.word.get ( ) );
 
 	}
 
-	for ( int32_t v = 0; v < 7; v++ ) {
+	for ( int32_t v = 0; v < 14; v++ ) {
 
 		if ( values [ v ] == usual [ v ] )
 			continue;
@@ -460,37 +792,46 @@ void play::minds_write_node ( const mind_tree& from, int32_t node, stock::json_w
 	if ( !one.score.empty ( ) ) {
 
 		stock::json_key ( to, "score" );
-		stock::json_begin_object ( to );
-		stock::json_key ( to, "fact" );
-		stock::json_write_text ( to, one.score.get ( ) );
-		stock::json_key ( to, "from" );
-		stock::json_write_number ( to, one.from );
-		stock::json_key ( to, "to" );
-		stock::json_write_number ( to, one.to );
-		stock::json_end ( to );
+
+		if ( !one.also.empty ( ) )
+			stock::json_begin_list ( to );
+
+		minds_write_score ( { one.score, 0, one.from, one.to, one.curve }, to );
+
+		for ( const mind_score& score : one.also )
+			minds_write_score ( score, to );
+
+		if ( !one.also.empty ( ) )
+			stock::json_end ( to );
 
 	}
 
 	if ( !one.when.empty ( ) ) {
 
 		stock::json_key ( to, "when" );
+		minds_write_tests ( one.when, to );
+
+	}
+
+	if ( !one.want.empty ( ) ) {
+
+		stock::json_key ( to, "want" );
+		minds_write_tests ( one.want, to );
+
+	}
+
+	if ( !one.gives.empty ( ) ) {
+
+		stock::json_key ( to, "gives" );
 		stock::json_begin_list ( to );
 
-		for ( const mind_test& test : one.when ) {
+		for ( const mind_give& give : one.gives ) {
 
 			stock::json_begin_object ( to );
 			stock::json_key ( to, "fact" );
-			stock::json_write_text ( to, test.fact.get ( ) );
-			stock::json_key ( to, "test" );
-			stock::json_write_text ( to, minds_check_name ( test.check ) );
-
-			if ( test.check != mind_check::SET && test.check != mind_check::UNSET ) {
-
-				stock::json_key ( to, "value" );
-				stock::json_write_number ( to, test.value );
-
-			}
-
+			stock::json_write_text ( to, give.fact.get ( ) );
+			stock::json_key ( to, give.more ? "add" : "value" );
+			stock::json_write_number ( to, give.value );
 			stock::json_end ( to );
 
 		}
@@ -508,6 +849,54 @@ void play::minds_write_node ( const mind_tree& from, int32_t node, stock::json_w
 			minds_write_node ( from, i, to );
 
 		stock::json_end ( to );
+
+	}
+
+	stock::json_end ( to );
+
+}
+
+void play::minds_write_tests ( const stock::list < mind_test >& from, stock::json_writer& to ) {
+
+	stock::json_begin_list ( to );
+
+	for ( const mind_test& test : from ) {
+
+		stock::json_begin_object ( to );
+		stock::json_key ( to, "fact" );
+		stock::json_write_text ( to, test.fact.get ( ) );
+		stock::json_key ( to, "test" );
+		stock::json_write_text ( to, minds_check_name ( test.check ) );
+
+		if ( test.check != mind_check::SET && test.check != mind_check::UNSET ) {
+
+			stock::json_key ( to, "value" );
+			stock::json_write_number ( to, test.value );
+
+		}
+
+		stock::json_end ( to );
+
+	}
+
+	stock::json_end ( to );
+
+}
+
+void play::minds_write_score ( const mind_score& one, stock::json_writer& to ) {
+
+	stock::json_begin_object ( to );
+	stock::json_key ( to, "fact" );
+	stock::json_write_text ( to, one.fact.get ( ) );
+	stock::json_key ( to, "from" );
+	stock::json_write_number ( to, one.from );
+	stock::json_key ( to, "to" );
+	stock::json_write_number ( to, one.to );
+
+	if ( one.curve != mind_curve::STRAIGHT ) {
+
+		stock::json_key ( to, "curve" );
+		stock::json_write_text ( to, minds_curve_name ( one.curve ) );
 
 	}
 
@@ -589,12 +978,19 @@ bool play::minds_fact_set ( mind_run& of, uint32_t key, float value ) {
 
 bool play::minds_holding ( const mind_run& of, const mind_node& node ) {
 
-	for ( const mind_test& test : node.when ) {
+	return minds_passing ( of.keys, of.values, node.when );
+
+}
+
+bool play::minds_passing ( const uint32_t* keys, const float* values, const stock::list < mind_test >& tests ) {
+
+	for ( const mind_test& test : tests ) {
 
 		float now = 0.0f;
 		bool holds = false;
 
-		minds_fact ( of, test.key, now );
+		for ( int32_t i = 0; i < MINDS_FACTS_MOST; i++ )
+			now = keys [ i ] == test.key ? values [ i ] : now;
 
 		if ( test.check == mind_check::ABOVE )
 			holds = now > test.value;
@@ -619,6 +1015,123 @@ bool play::minds_holding ( const mind_run& of, const mind_node& node ) {
 	}
 
 	return true;
+
+}
+
+void play::minds_giving ( const uint32_t* keys, float* values, const stock::list < mind_give >& gives ) {
+
+	for ( const mind_give& give : gives )
+		for ( int32_t i = 0; i < MINDS_FACTS_MOST; i++ )
+			if ( keys [ i ] == give.key )
+				values [ i ] = give.more ? values [ i ] + give.value : give.value;
+
+}
+
+int32_t play::minds_plan ( const mind_run& of, int32_t node, const int32_t* children, int32_t count, uint32_t tried ) {
+
+	const mind_node& one = of.tree->nodes [ node ];
+	stock::list < mind_plan > all;
+	mind_plan start;
+
+	stock::bytes_copy ( start.values, of.values, sizeof ( start.values ) );
+	all.push ( start );
+
+	for ( int32_t round = 0; round < MINDS_PLAN_MOST; round++ ) {
+
+		int32_t best = -1;
+
+		for ( int32_t i = 0; i < all.count ( ); i++ )
+			if ( !all [ i ].done && ( best < 0 || all [ i ].cost < all [ best ].cost ) )
+				best = i;
+
+		if ( best < 0 )
+			return MINDS_NONE;
+
+		all [ best ].done = true;
+
+		if ( minds_passing ( of.keys, all [ best ].values, one.want ) )
+			return all [ best ].first;
+
+		for ( int32_t c = 0; c < count && all [ best ].deep < MINDS_PLAN_DEEP && all.count ( ) < MINDS_PLAN_MOST; c++ ) {
+
+			const mind_node& child = of.tree->nodes [ children [ c ] ];
+			mind_plan next = all [ best ];
+			bool known = false;
+
+			if ( ( tried & ( 1u << static_cast < uint32_t > ( c ) ) ) || child.gives.empty ( ) || of.state->nodes [ children [ c ] ].rest > 0.0f || !minds_passing ( of.keys, next.values, child.when ) )
+				continue;
+
+			minds_giving ( of.keys, next.values, child.gives );
+			next.cost += child.cost;
+			next.first = next.deep == 0 ? c : next.first;
+			next.deep++;
+			next.done = false;
+
+			for ( int32_t i = 0; i < all.count ( ) && !known; i++ ) {
+
+				if ( !stock::bytes_equal ( all [ i ].values, next.values, sizeof ( next.values ) ) )
+					continue;
+
+				known = true;
+
+				if ( !all [ i ].done && next.cost < all [ i ].cost )
+					all [ i ] = next;
+
+			}
+
+			if ( !known )
+				all.push ( next );
+
+		}
+
+	}
+
+	return MINDS_NONE;
+
+}
+
+play::mind_answer play::minds_planned ( mind_run& of, int32_t node ) {
+
+	const mind_node& one = of.tree->nodes [ node ];
+	int32_t children [ MINDS_UNDER_MOST ];
+	int32_t count = 0;
+	uint32_t tried = 0;
+
+	for ( int32_t i = node + 1; i < one.end && count < MINDS_UNDER_MOST; i = of.tree->nodes [ i ].end )
+		children [ count++ ] = i;
+
+	for ( int32_t round = 0; round < MINDS_UNDER_MOST * 2; round++ ) {
+
+		int32_t now = of.state->nodes [ node ].at;
+
+		if ( minds_passing ( of.keys, of.values, one.want ) )
+			return mind_answer::DONE;
+
+		if ( now < 0 || now >= count ) {
+
+			now = minds_plan ( of, node, children, count, tried );
+			of.state->nodes [ node ].at = static_cast < int8_t > ( now );
+
+			if ( now < 0 )
+				return mind_answer::FAILED;
+
+		}
+
+		mind_answer said = minds_step ( of, children [ now ] );
+
+		if ( said == mind_answer::RUNNING )
+			return said;
+
+		of.state->nodes [ node ].at = MINDS_NONE;
+
+		if ( said == mind_answer::DONE )
+			minds_giving ( of.keys, of.values, of.tree->nodes [ children [ now ] ].gives );
+		else
+			tried |= 1u << static_cast < uint32_t > ( now );
+
+	}
+
+	return mind_answer::RUNNING;
 
 }
 
@@ -738,8 +1251,12 @@ play::mind_answer play::minds_work ( mind_run& of, int32_t node ) {
 		case mind_kind::TOGETHER: return minds_together ( of, node );
 		case mind_kind::BEST: return minds_chosen ( of, node );
 		case mind_kind::ANY: return minds_chosen ( of, node );
-		case mind_kind::ACT: return minds_act ( of, node );
-		case mind_kind::GO: return minds_act ( of, node );
+		case mind_kind::PLAN: return minds_planned ( of, node );
+		case mind_kind::ACT:
+		case mind_kind::GO:
+		case mind_kind::FIND:
+		case mind_kind::TAKE:
+		case mind_kind::LEAVE: return minds_act ( of, node );
 		case mind_kind::WAIT: return of.state->nodes [ node ].time >= of.state->nodes [ node ].span ? mind_answer::DONE : mind_answer::RUNNING;
 		case mind_kind::SET: return minds_fact_set ( of, one.key, one.value ) ? mind_answer::DONE : mind_answer::FAILED;
 		default: return mind_answer::FAILED;
@@ -826,17 +1343,38 @@ play::mind_answer play::minds_together ( mind_run& of, int32_t node ) {
 float play::minds_score ( const mind_run& of, int32_t node ) {
 
 	const mind_node& one = of.tree->nodes [ node ];
-	float now = 0.0f;
 
 	if ( one.score_key == 0 )
 		return 0.0f;
 
-	minds_fact ( of, one.score_key, now );
+	float score = minds_scored ( of, one.score_key, one.from, one.to, one.curve );
 
-	if ( one.from == one.to )
-		return now >= one.to ? 1.0f : 0.0f;
+	for ( const mind_score& also : one.also )
+		score *= minds_scored ( of, also.key, also.from, also.to, also.curve );
 
-	return stock::clamp ( ( now - one.from ) / ( one.to - one.from ), 0.0f, 1.0f );
+	return score;
+
+}
+
+float play::minds_scored ( const mind_run& of, uint32_t key, float from, float to, mind_curve curve ) {
+
+	float now = 0.0f;
+
+	minds_fact ( of, key, now );
+
+	if ( from == to )
+		return now >= to ? 1.0f : 0.0f;
+
+	float at = stock::clamp ( ( now - from ) / ( to - from ), 0.0f, 1.0f );
+
+	switch ( curve ) {
+
+		case mind_curve::SMOOTH: return at * at * ( 3.0f - 2.0f * at );
+		case mind_curve::EARLY: return 1.0f - ( 1.0f - at ) * ( 1.0f - at );
+		case mind_curve::LATE: return at * at;
+		default: return at;
+
+	}
 
 }
 
@@ -943,7 +1481,7 @@ void play::minds_gather ( const mind_run& of, int32_t ( &out ) [ MINDS_ACTS_MOST
 		one = MINDS_NONE;
 
 	for ( int32_t i = 0; i < of.state->nodes.count ( ) && count < MINDS_ACTS_MOST; i++ )
-		if ( of.state->nodes [ i ].active && ( of.tree->nodes [ i ].kind == mind_kind::ACT || of.tree->nodes [ i ].kind == mind_kind::GO ) )
+		if ( of.state->nodes [ i ].active && minds_act_kind ( of.tree->nodes [ i ].kind ) )
 			out [ count++ ] = i;
 
 }

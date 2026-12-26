@@ -61,17 +61,19 @@ namespace play {
 
 	void deciding_tick ( world::system_context& context );
 
-	void deciding_one ( world::world& in, world::entity one, float step );
+	void deciding_one ( world::world& in, world::entity one, float step, const stock::list < world::entity >& others, int32_t& finds );
+
+	uint32_t deciding_engine ( world::world& in, world::entity one, const mind_node& node, const stock::list < world::entity >& others, int32_t& finds, lathe::mind& now );
 
 	bool deciding_state_read ( const world::world& in, const lathe::mind& of, const mind_tree& tree, mind_state& out );
 
 	void deciding_state_write ( world::world& in, lathe::mind& of, const mind_state& from );
 
-	void deciding_known ( const world::world& in, world::entity one, const mind_tree& tree, mind_run& run, const lathe::mind& of );
+	void deciding_known ( world::world& in, world::entity one, const mind_tree& tree, mind_run& run, const lathe::mind& of );
 
 	void deciding_acts ( mind_run& run, lathe::mind& of );
 
-	void deciding_go ( world::world& in, world::entity one, const lathe::mind& of, bool going, bool fresh );
+	void deciding_go ( world::world& in, world::entity one, lathe::vector3 aim, bool going, bool fresh );
 
 	uint32_t deciding_went ( const world::world& in, world::entity one );
 

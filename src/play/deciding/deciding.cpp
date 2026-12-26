@@ -1,5 +1,7 @@
 #include "play/deciding/deciding.h"
 #include "play/characters/characters.h"
+#include "play/seeking/seeking.h"
+#include "play/sensing/sensing.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "content/packs/mounting/mounting.h"
 #include "world/cells/cells.h"
@@ -232,14 +234,17 @@ void play::deciding_tick ( world::system_context& context ) {
 	if ( world::cells_resource ( in, in.types.network, network ) && network.role == lathe::NETWORK_CLIENT )
 		return;
 
+	int32_t finds = 0;
+
+	seeking_step ( in, static_cast < float > ( step ) );
 	characters_gather ( in, in.types.mind, minds );
 
 	for ( world::entity one : minds )
-		deciding_one ( in, one, static_cast < float > ( step ) );
+		deciding_one ( in, one, static_cast < float > ( step ), minds, finds );
 
 }
 
-void play::deciding_one ( world::world& in, world::entity one, float step ) {
+void play::deciding_one ( world::world& in, world::entity one, float step, const stock::list < world::entity >& others, int32_t& finds ) {
 
 	lathe::mind now;
 
@@ -256,6 +261,7 @@ void play::deciding_one ( world::world& in, world::entity one, float step ) {
 	mind_run run;
 	bool answered = false;
 	bool going = false;
+	bool aim_goal = false;
 	bool fresh = !deciding_state_read ( in, now, tree, state );
 	uint64_t key = world::scene_key ( in, one );
 
@@ -298,6 +304,11 @@ void play::deciding_one ( world::world& in, world::entity one, float step ) {
 		if ( go && now.answers [ a ] == 0 )
 			now.answers [ a ] = deciding_went ( in, one );
 
+		if ( minds_engine ( tree.nodes [ node ].kind ) && now.answers [ a ] == 0 )
+			now.answers [ a ] = deciding_engine ( in, one, tree.nodes [ node ], others, finds, now );
+
+		aim_goal = go ? tree.nodes [ node ].word == "goal" : aim_goal;
+
 		going = going || go;
 		now.times [ a ] += step;
 		answered = answered || now.answers [ a ] != 0;
@@ -331,13 +342,14 @@ void play::deciding_one ( world::world& in, world::entity one, float step ) {
 
 			going = true;
 			began = began || now.times [ a ] == 0.0f;
+			aim_goal = tree.nodes [ state.acts [ a ] ].word == "goal";
 
 		}
 
 		deciding_state_write ( in, now, state );
 
 		if ( going || went )
-			deciding_go ( in, one, now, going, began );
+			deciding_go ( in, one, aim_goal ? now.goal : deciding_aim ( in, now ), going, began );
 
 	}
 
@@ -388,10 +400,14 @@ void play::deciding_state_write ( world::world& in, lathe::mind& of, const mind_
 
 }
 
-void play::deciding_known ( const world::world& in, world::entity one, const mind_tree& tree, mind_run& run, const lathe::mind& of ) {
+void play::deciding_known ( world::world& in, world::entity one, const mind_tree& tree, mind_run& run, const lathe::mind& of ) {
 
 	const uint32_t about = lathe::event_key ( "about" );
 	const uint32_t distance = lathe::event_key ( "distance" );
+	const uint32_t sensed [ 4 ] = { lathe::event_key ( "seen" ), lathe::event_key ( "heard" ), lathe::event_key ( "known" ), lathe::event_key ( "since" ) };
+	const uint32_t held = lathe::event_key ( "spot" );
+	lathe::senses senses;
+	bool feels = world::cells_read ( in, one, in.types.senses, senses );
 
 	for ( const mind_fact& fact : tree.facts ) {
 
@@ -399,6 +415,19 @@ void play::deciding_known ( const world::world& in, world::entity one, const min
 
 		if ( key == about )
 			minds_fact_set ( run, key, world::cells_link ( in, of.about ).valid ( ) ? 1.0f : 0.0f );
+
+		if ( feels ) {
+
+			const float values [ 4 ] = { senses.how == lathe::SENSE_SEEN ? 1.0f : 0.0f, senses.how == lathe::SENSE_HEARD ? 1.0f : 0.0f, senses.how != lathe::SENSE_NOTHING ? 1.0f : 0.0f, senses.since };
+
+			for ( int32_t i = 0; i < 4; i++ )
+				if ( key == sensed [ i ] )
+					minds_fact_set ( run, key, values [ i ] );
+
+		}
+
+		if ( key == held )
+			minds_fact_set ( run, key, seeking_holds ( in, one ) ? 1.0f : 0.0f );
 
 		if ( key != distance )
 			continue;
@@ -432,7 +461,7 @@ void play::deciding_acts ( mind_run& run, lathe::mind& of ) {
 		const mind_node* node = next [ a ] >= 0 ? &run.tree->nodes [ next [ a ] ] : nullptr;
 
 		run.state->acts [ a ] = next [ a ];
-		of.acts [ a ] = !node ? 0 : node->kind == mind_kind::GO ? lathe::event_key ( "go" ) : node->key;
+		of.acts [ a ] = !node ? 0 : node->kind == mind_kind::ACT ? node->key : lathe::event_key ( minds_kind_name ( node->kind ) );
 		of.answers [ a ] = 0;
 		of.times [ a ] = times [ a ];
 
@@ -453,9 +482,8 @@ lathe::vector3 play::deciding_aim ( const world::world& in, const lathe::mind& o
 
 }
 
-void play::deciding_go ( world::world& in, world::entity one, const lathe::mind& of, bool going, bool fresh ) {
+void play::deciding_go ( world::world& in, world::entity one, lathe::vector3 aim, bool going, bool fresh ) {
 
-	lathe::vector3 aim = deciding_aim ( in, of );
 	lathe::nav_agent_3d* agent = world::cells_edit < lathe::nav_agent_3d > ( in, one, in.types.nav_agent_3d );
 	lathe::nav_agent_2d* flat = world::cells_edit < lathe::nav_agent_2d > ( in, one, in.types.nav_agent_2d );
 
@@ -505,6 +533,28 @@ void play::deciding_go ( world::world& in, world::entity one, const lathe::mind&
 		flat->going = going;
 
 	}
+
+}
+
+uint32_t play::deciding_engine ( world::world& in, world::entity one, const mind_node& node, const stock::list < world::entity >& others, int32_t& finds, lathe::mind& now ) {
+
+	if ( node.kind == mind_kind::LEAVE ) {
+
+		seeking_leave ( in, one, world::entity ( ) );
+
+		return lathe::MIND_DONE;
+
+	}
+
+	if ( node.kind == mind_kind::TAKE )
+		return seeking_take ( in, one, node, now ) ? lathe::MIND_DONE : lathe::MIND_FAILED;
+
+	if ( finds >= SEEKING_A_TICK )
+		return lathe::MIND_RUNNING;
+
+	finds++;
+
+	return seeking_find ( in, one, node, others, now ) ? lathe::MIND_DONE : lathe::MIND_FAILED;
 
 }
 

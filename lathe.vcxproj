@@ -5512,6 +5512,14 @@
       <lathe_part>src/play/ragdolling/ragdolling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\play\seeking\seeking.cpp">
+      <lathe_part>src/play/ragdolling/ragdolling.cpp</lathe_part>
+      <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\play\sensing\sensing.cpp">
+      <lathe_part>src/play/ragdolling/ragdolling.cpp</lathe_part>
+      <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\play\serving\serving.cpp">
       <lathe_part>src/play/ragdolling/ragdolling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
@@ -5553,131 +5561,131 @@
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sketches\sketches.cpp">
-      <lathe_part>src/play/ragdolling/ragdolling.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sliding\sliding.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sloshing\sloshing.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\slots\slots.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\solids\solids.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sound_log\sound_log.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\air\air.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\ambience\ambience.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\echoes\echoes.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\falloff\falloff.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\listeners\listeners.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\motion\motion.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\routes\routes.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\walls\walls.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\speakers\speakers.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\splats\splats.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\stances\stances.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\standing\standing.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\staying\staying.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\stenciling\stenciling.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\stepping\stepping.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\still_models\still_models.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\stocking\stocking.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\storing\storing.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\strands\strands.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\stretching\stretching.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\striding\striding.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\striking\striking.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\surface_lines\surface_lines.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\surfacing\surfacing.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\surrounding\surrounding.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\swaying\swaying.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\swelling\swelling.cpp">
@@ -5685,7 +5693,7 @@
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\take_lines\take_lines.cpp">
-      <lathe_part>src/play/sliding/sliding.cpp</lathe_part>
+      <lathe_part>src/play/sketches/sketches.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\taking\taking.cpp">
@@ -9946,6 +9954,8 @@
     <ClInclude Include="src\play\saving\saving.h" />
     <ClInclude Include="src\play\screening\screening.h" />
     <ClInclude Include="src\play\sculpting\sculpting.h" />
+    <ClInclude Include="src\play\seeking\seeking.h" />
+    <ClInclude Include="src\play\sensing\sensing.h" />
     <ClInclude Include="src\play\serving\serving.h" />
     <ClInclude Include="src\play\session\session.h" />
     <ClInclude Include="src\play\settling\settling.h" />

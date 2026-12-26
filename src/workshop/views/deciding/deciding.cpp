@@ -122,6 +122,10 @@ gui::glyph workshop::views_deciding_glyph ( play::mind_kind kind ) {
 		case play::mind_kind::TOGETHER: return gui::glyph::LAYERS;
 		case play::mind_kind::BEST: return gui::glyph::CHART;
 		case play::mind_kind::ANY: return gui::glyph::SCATTER;
+		case play::mind_kind::PLAN: return gui::glyph::TARGET;
+		case play::mind_kind::FIND: return gui::glyph::SEARCH;
+		case play::mind_kind::TAKE: return gui::glyph::PIN;
+		case play::mind_kind::LEAVE: return gui::glyph::LEAVE;
 		case play::mind_kind::ACT: return gui::glyph::PERSON;
 		case play::mind_kind::GO: return gui::glyph::ROUTE;
 		case play::mind_kind::WAIT: return gui::glyph::MOON;
@@ -362,6 +366,12 @@ void workshop::views_deciding_step ( shell& made, const play::mind_tree& of, sto
 		if ( kind == play::mind_kind::SET && !facts.empty ( ) && facts.find ( one.word ) < 0 )
 			wanted = stock::writer ( ).add ( wanted ).add ( " word=" ).add ( actions_quoted ( facts [ 0 ] ) ).take ( );
 
+		if ( kind == play::mind_kind::GO || kind == play::mind_kind::FIND || kind == play::mind_kind::TAKE || kind == play::mind_kind::LEAVE )
+			wanted = stock::writer ( ).add ( wanted ).add ( " word=" ).add ( actions_quoted ( stock::text ( ) ) ).take ( );
+
+		if ( kind == play::mind_kind::PLAN && one.want.empty ( ) && !facts.empty ( ) )
+			wanted = stock::writer ( ).add ( views_deciding_line ( made, "mind_step_plan" ).take ( ) ).add ( " step=" ).number ( step ).add ( " want=" ).add ( actions_quoted ( facts [ 0 ] ) ).add ( " kind=plan" ).take ( );
+
 		return;
 
 	}
@@ -381,6 +391,26 @@ void workshop::views_deciding_step ( shell& made, const play::mind_tree& of, sto
 	if ( above == play::mind_kind::BEST && views_deciding_choice ( made, "Scored by", one.score.empty ( ) ? "none" : one.score.get ( ), facts, MINDS_STEP_INDEX + 5, picked ) )
 		wanted = weigh.add ( " score=" ).add ( actions_quoted ( facts [ picked ] ) ).take ( );
 
+	if ( above == play::mind_kind::BEST ) {
+
+		stock::list < stock::text > curves;
+		stock::text also;
+
+		for ( int32_t i = 0; i < static_cast < int32_t > ( play::mind_curve::COUNT ); i++ )
+			curves.push ( stock::text ( play::minds_curve_name ( static_cast < play::mind_curve > ( i ) ) ) );
+
+		play::minds_say_scores ( one.also, also );
+
+		if ( views_deciding_choice ( made, "Curve", play::minds_curve_name ( one.curve ), curves, MINDS_STEP_INDEX + 22, picked ) )
+			wanted = weigh.add ( " curve=" ).add ( curves [ picked ] ).take ( );
+
+		if ( views_deciding_field ( made, "Times", also, MINDS_STEP_INDEX + 23, typed ) )
+			wanted = weigh.add ( " also=" ).add ( actions_quoted ( typed ) ).take ( );
+
+	}
+
+	views_deciding_more ( made, one, above, wanted );
+
 	for ( int32_t v = 0; v < 9; v++ ) {
 
 		float value = 0.0f;
@@ -397,6 +427,70 @@ void workshop::views_deciding_step ( shell& made, const play::mind_tree& of, sto
 
 	if ( views_deciding_choice ( made, "Ends", play::minds_ends_name ( one.ends ), ends, MINDS_STEP_INDEX + 21, picked ) )
 		wanted = line.add ( " ends=" ).add ( ends [ picked ] ).take ( );
+
+}
+
+void workshop::views_deciding_more ( shell& made, const play::mind_node& one, play::mind_kind above, stock::text& wanted ) {
+
+	const char* labels [ 7 ] = { "Cost", "Nearest", "Farthest", "Near itself", "Near about", "Hidden", "Apart" };
+	const char* names [ 7 ] = { "cost", "least", "most", "near_self", "near_about", "hidden", "apart" };
+	const float values [ 7 ] = { one.cost, one.least, one.most, one.near_self, one.near_about, one.hidden, one.apart };
+	bool finds = one.kind == play::mind_kind::FIND;
+	const bool used [ 7 ] = { above == play::mind_kind::PLAN, finds, finds || one.kind == play::mind_kind::TAKE, finds, finds, finds, finds };
+	stock::writer line = views_deciding_line ( made, "mind_step_set" );
+	stock::writer plan = views_deciding_line ( made, "mind_step_plan" );
+	stock::writer find = views_deciding_line ( made, "mind_step_find" );
+	stock::list < stock::text > places;
+	stock::text shown;
+	stock::text typed;
+	int32_t picked = -1;
+
+	line.add ( " step=" ).number ( made.deciding.step );
+	plan.add ( " step=" ).number ( made.deciding.step );
+	find.add ( " step=" ).number ( made.deciding.step );
+
+	if ( one.kind == play::mind_kind::TAKE && views_deciding_field ( made, "Place", one.word, MINDS_STEP_INDEX + 24, typed ) )
+		wanted = line.add ( " word=" ).add ( actions_quoted ( typed ) ).take ( );
+
+	if ( finds || one.kind == play::mind_kind::GO ) {
+
+		if ( finds )
+			places.push ( stock::text ( "self" ) );
+
+		places.push ( stock::text ( "about" ) );
+		places.push ( stock::text ( "goal" ) );
+
+		if ( views_deciding_choice ( made, finds ? "Around" : "To", !one.word.empty ( ) ? one.word.get ( ) : finds ? "self" : "about", places, MINDS_STEP_INDEX + 25, picked ) )
+			wanted = line.add ( " word=" ).add ( places [ picked ] ).take ( );
+
+	}
+
+	if ( one.kind == play::mind_kind::PLAN ) {
+
+		play::minds_say_tests ( one.want, shown );
+
+		if ( views_deciding_field ( made, "Wants", shown, MINDS_STEP_INDEX + 26, typed ) )
+			wanted = plan.add ( " want=" ).add ( actions_quoted ( typed ) ).take ( );
+
+	}
+
+	if ( above == play::mind_kind::PLAN ) {
+
+		play::minds_say_gives ( one.gives, shown );
+
+		if ( views_deciding_field ( made, "Gives", shown, MINDS_STEP_INDEX + 27, typed ) )
+			wanted = plan.add ( " gives=" ).add ( actions_quoted ( typed ) ).take ( );
+
+	}
+
+	for ( int32_t v = 0; v < 7; v++ ) {
+
+		float value = 0.0f;
+
+		if ( used [ v ] && views_deciding_field ( made, labels [ v ], stock::writer ( ).real ( values [ v ] ).take ( ), MINDS_STEP_INDEX + 30 + v, typed ) && stock::scan_real ( typed.get ( ), typed.size ( ), value ).fine && stock::is_finite ( value ) )
+			wanted = ( v == 0 ? plan : find ).letter ( ' ' ).add ( names [ v ] ).letter ( '=' ).real ( value ).take ( );
+
+	}
 
 }
 

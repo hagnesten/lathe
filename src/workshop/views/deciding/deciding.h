@@ -44,6 +44,8 @@ namespace workshop {
 
 	void views_deciding_step ( shell& made, const play::mind_tree& of, stock::text& wanted );
 
+	void views_deciding_more ( shell& made, const play::mind_node& one, play::mind_kind above, stock::text& wanted );
+
 	void views_deciding_tests ( shell& made, const play::mind_tree& of, stock::text& wanted );
 
 	void views_deciding_facts ( shell& made, const play::mind_tree& of, const lathe::mind* now, bool editing, stock::text& wanted );

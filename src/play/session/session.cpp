@@ -1,4 +1,5 @@
 #include "play/session/session.h"
+#include "play/sensing/sensing.h"
 #include "play/altering/altering.h"
 #include "play/deciding/deciding.h"
 #include "play/enacting/enacting.h"
@@ -71,6 +72,7 @@ void play::play_systems ( world::schedule& plan, code::module_output& output, co
 	shots_add ( plan, &types );
 	shaking_add ( plan, &types );
 	kicking_add ( plan, &types );
+	sensing_add ( plan );
 	deciding_add ( plan );
 	enacting_add ( plan );
 	navigating_add ( plan, &types );
@@ -1054,6 +1056,7 @@ void play::play_systems_known ( const world::world& in, const world::schedule* a
 	bodies_add ( out, &in.types );
 	moving_add ( out, &in.types );
 	following_add ( out );
+	sensing_add ( out );
 	deciding_add ( out );
 	enacting_add ( out );
 	navigating_add ( out, &in.types );

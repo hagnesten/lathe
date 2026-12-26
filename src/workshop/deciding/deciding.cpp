@@ -20,7 +20,7 @@ void workshop::deciding_register ( action_registry& registry ) {
 	const argument_row path = { .name = "path", .tip = "The mind file in the game's folder, such as guard.mind", .required = true };
 	const argument_row step = { .name = "step", .kind = argument_kind::NUMBER, .tip = "The step, by its number in mind_read", .required = true };
 	const argument_row name = { .name = "name", .tip = "What the step is called in the Mind view" };
-	const argument_row word = { .name = "word", .tip = "The act's name for act, the fact for set, the file for mind" };
+	const argument_row word = { .name = "word", .tip = "The act's name for act, the fact for set, the file for mind, the kind of place for take, goal or about for go, and self, about or goal for find" };
 	const argument_row value = { .name = "value", .kind = argument_kind::NUMBER, .tip = "What a set step sets the fact to" };
 	const argument_row seconds = { .name = "seconds", .kind = argument_kind::NUMBER, .tip = "How long a wait step waits" };
 	const argument_row spread = { .name = "spread", .kind = argument_kind::NUMBER, .tip = "Up to this many seconds more, picked at random" };
@@ -50,7 +50,7 @@ void workshop::deciding_register ( action_registry& registry ) {
 		{
 			.name = "mind_step_add",
 			.title = "Add step to mind",
-			.description = "Adds a step to a mind file. first, each, together, best and any hold other steps; act, go, wait, set and mind do something. It is one step to undo and gives the new step's number.",
+			.description = "Adds a step to a mind file. first, each, together, best, any and plan hold other steps; act, go, find, take, leave, wait, set and mind do something. It is one step to undo and gives the new step's number.",
 			.keywords = "ai behavior tree node task sequence selector",
 			.needs = editing,
 			.run = deciding_step_add,
@@ -58,7 +58,7 @@ void workshop::deciding_register ( action_registry& registry ) {
 				path,
 				{ .name = "under", .kind = argument_kind::NUMBER, .tip = "The step it goes under; a step that holds none gets it as its next neighbor", .fallback = "0" },
 				{ .name = "at", .kind = argument_kind::NUMBER, .tip = "Its place there, from 0; last when left out" },
-				{ .name = "kind", .tip = "first, each, together, best, any, act, go, wait, set or mind", .required = true },
+				{ .name = "kind", .tip = "first, each, together, best, any, plan, act, go, find, take, leave, wait, set or mind", .required = true },
 				word, name, value, seconds
 			}
 		},
@@ -71,7 +71,7 @@ void workshop::deciding_register ( action_registry& registry ) {
 			.run = deciding_step_set,
 			.arguments = {
 				path, step,
-				{ .name = "kind", .tip = "Another kind: first, each, together, best, any, act, go, wait, set or mind" },
+				{ .name = "kind", .tip = "Another kind: first, each, together, best, any, plan, act, go, find, take, leave, wait, set or mind" },
 				word, name, value, seconds, spread, limit, rest, repeat, ends
 			}
 		},
@@ -82,7 +82,44 @@ void workshop::deciding_register ( action_registry& registry ) {
 			.keywords = "ai utility score chance random",
 			.needs = editing,
 			.run = deciding_step_set,
-			.arguments = { path, step, score, from, to, keep, chance }
+			.arguments = {
+				path, step, score, from, to,
+				{ .name = "curve", .tip = "How the score grows between the two: straight, smooth, early or late" },
+				{ .name = "also", .tip = "More scores it is multiplied by, as fact from to curve with a comma between them, such as fear 1 0, ammo 0 30 early" },
+				keep, chance
+			}
+		},
+		{
+			.name = "mind_step_plan",
+			.title = "Change what step of mind gives and wants",
+			.description = "Changes what a plan step wants and what the steps under one give and cost. A plan step looks for the cheapest row of steps that makes what it wants true. What is left out stays. It is one step to undo.",
+			.keywords = "ai goal planner goap effect cost",
+			.needs = editing,
+			.run = deciding_step_set,
+			.arguments = {
+				path, step,
+				{ .name = "kind", .tip = "Another kind, as in mind_step_set" },
+				{ .name = "want", .tip = "What a plan step wants, as tests with a comma between them, such as fed, ammo >= 5, !seen" },
+				{ .name = "gives", .tip = "What is true once the step is done, such as armed = 1, ammo += 10" },
+				{ .name = "cost", .kind = argument_kind::NUMBER, .tip = "How dear the step is to a plan" }
+			}
+		},
+		{
+			.name = "mind_step_find",
+			.title = "Change what places step of mind looks for",
+			.description = "Changes how a find step scores the places around it, and how far take looks. The place with the most points becomes the mind's goal. What is left out stays. It is one step to undo.",
+			.keywords = "ai cover position query environment flee hide",
+			.needs = editing,
+			.run = deciding_step_set,
+			.arguments = {
+				path, step,
+				{ .name = "least", .kind = argument_kind::NUMBER, .tip = "The nearest places it looks at, in meters" },
+				{ .name = "most", .kind = argument_kind::NUMBER, .tip = "The farthest places it looks at, in meters" },
+				{ .name = "near_self", .kind = argument_kind::NUMBER, .tip = "Points for being near itself; below 0 for being far" },
+				{ .name = "near_about", .kind = argument_kind::NUMBER, .tip = "Points for being near what it thinks about; below 0 for being far" },
+				{ .name = "hidden", .kind = argument_kind::NUMBER, .tip = "Points for being out of sight of what it thinks about; below 0 for being in sight" },
+				{ .name = "apart", .kind = argument_kind::NUMBER, .tip = "Points for keeping away from other minds" }
+			}
 		},
 		{
 			.name = "mind_step_move",
@@ -230,16 +267,19 @@ int32_t workshop::deciding_place ( const play::mind_tree& of, int32_t under, int
 
 bool workshop::deciding_fill ( const action_values& given, play::mind_node& into, action_result& out ) {
 
-	const char* names [ 9 ] = { "value", "seconds", "spread", "limit", "rest", "from", "to", "keep", "chance" };
-	float* values [ 9 ] = { &into.value, &into.seconds, &into.spread, &into.limit, &into.rest, &into.from, &into.to, &into.keep, &into.chance };
+	const char* names [ 16 ] = { "value", "seconds", "spread", "limit", "rest", "from", "to", "keep", "chance", "cost", "least", "most", "near_self", "near_about", "hidden", "apart" };
+	float* values [ 16 ] = { &into.value, &into.seconds, &into.spread, &into.limit, &into.rest, &into.from, &into.to, &into.keep, &into.chance, &into.cost, &into.least, &into.most, &into.near_self, &into.near_about, &into.hidden, &into.apart };
 
 	if ( machining_given ( given, "kind" ) && !play::minds_kind_find ( given.get ( "kind" ), into.kind ) ) {
 
-		out.message = stock::writer ( ).add ( "there is no kind of step called " ).add ( given.get ( "kind" ) ).add ( "; a step is first, each, together, best, any, act, go, wait, set or mind" ).take ( );
+		out.message = stock::writer ( ).add ( "there is no kind of step called " ).add ( given.get ( "kind" ) ).add ( "; a step is first, each, together, best, any, plan, act, go, find, take, leave, wait, set or mind" ).take ( );
 
 		return false;
 
 	}
+
+	if ( machining_given ( given, "kind" ) && !given.has ( "word" ) && ( into.kind == play::mind_kind::GO || play::minds_engine ( into.kind ) ) )
+		into.word = stock::text ( );
 
 	if ( machining_given ( given, "ends" ) && !play::minds_ends_find ( given.get ( "ends" ), into.ends ) ) {
 
@@ -249,7 +289,27 @@ bool workshop::deciding_fill ( const action_values& given, play::mind_node& into
 
 	}
 
-	for ( int32_t v = 0; v < 9; v++ )
+	if ( machining_given ( given, "curve" ) && !play::minds_curve_find ( given.get ( "curve" ), into.curve ) ) {
+
+		out.message = stock::text ( "a curve is straight, smooth, early or late" );
+
+		return false;
+
+	}
+
+	bool wants = !given.has ( "want" ) || play::minds_hear_tests ( stock::text ( given.get ( "want" ) ), into.want );
+	bool gives = !given.has ( "gives" ) || play::minds_hear_gives ( stock::text ( given.get ( "gives" ) ), into.gives );
+	bool also = !given.has ( "also" ) || play::minds_hear_scores ( stock::text ( given.get ( "also" ) ), into.also );
+
+	if ( !wants || !gives || !also ) {
+
+		out.message = stock::text ( !wants ? "write what it wants like: fed, ammo >= 5, !seen" : !gives ? "write what it gives like: armed = 1, ammo += 10" : "write more scores like: fear 1 0, ammo 0 30 early" );
+
+		return false;
+
+	}
+
+	for ( int32_t v = 0; v < 16; v++ )
 		*values [ v ] = static_cast < float > ( rigging_number ( given, names [ v ], static_cast < double > ( *values [ v ] ) ) );
 
 	into.repeat = static_cast < int32_t > ( stock::clamp ( rigging_number ( given, "repeat", static_cast < double > ( into.repeat ) ), -1.0, 60000.0 ) );
@@ -340,6 +400,9 @@ bool workshop::deciding_step_add ( action_context& at, const action_values& give
 
 	if ( made.kind == play::mind_kind::ACT && made.word.empty ( ) )
 		made.word = stock::text ( "act" );
+
+	if ( made.kind == play::mind_kind::PLAN && !edit.made.facts.empty ( ) )
+		made.want.push ( { edit.made.facts [ 0 ].name } );
 
 	if ( made.kind == play::mind_kind::SET && made.word.empty ( ) && !edit.made.facts.empty ( ) )
 		made.word = edit.made.facts [ 0 ].name;
@@ -632,6 +695,14 @@ bool workshop::deciding_read ( action_context&, const action_values& given, acti
 
 		}
 
+		stock::text said;
+
+		play::minds_say_tests ( one.want, said );
+		lines.add ( said.empty ( ) ? "" : ", wants " ).add ( said );
+		play::minds_say_gives ( one.gives, said );
+		lines.add ( said.empty ( ) ? "" : ", gives " ).add ( said );
+		play::minds_say_scores ( one.also, said );
+		lines.add ( said.empty ( ) ? "" : ", times " ).add ( said );
 		lines.letter ( '\n' );
 
 	}

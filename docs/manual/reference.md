@@ -3402,6 +3402,93 @@ How an act went
 | `MIND_DONE` | It went well |
 | `MIND_FAILED` | It did not work out |
 
+### nav_spot
+
+A place that one character at a time can take, such as cover, a chair or a post
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `kind` | `text` |  | What kind of place it is, such as cover; a take step of a mind asks for one by this word |
+| `radius` | `float` | `0.6f` | How big the place is, in meters, for the mark in the scene view (0.0 to 100.0) |
+| `rest` | `float` | `0.0f` | Seconds it stays closed after its holder leaves |
+| `left` | `float` | `0.0f` | Seconds until it can be taken again |
+| `open` | `bool` | `true` | On can be taken |
+| `holder` | `entity` |  | Who has it now |
+
+| Method | What it does |
+| --- | --- |
+| `bool free ( )` | Whether it can be taken right now |
+| `bool take ( entity who )` | Gives the place to an entity; false when another has it or it is closed |
+| `void leave ( )` | Gives the place back, which starts its rest |
+
+### sense_how
+
+How something was noticed
+
+| Value | What it does |
+| --- | --- |
+| `SENSE_NOTHING` | Not at all |
+| `SENSE_SEEN` | It is in sight |
+| `SENSE_HEARD` | Only its noise was heard |
+| `SENSE_REMEMBERED` | It is out of sight and hearing, but not forgotten |
+
+### sensed
+
+Something the senses of an entity know about
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `who` | `entity` |  | Who it is; empty for a noise that nobody made |
+| `place` | `vector3` |  | Where it was noticed last, in world space |
+| `how` | `uint32_t` | `SENSE_NOTHING` | How it is noticed now, one of `sense_how` |
+| `since` | `float` | `0.0f` | Seconds since it was last seen or heard |
+| `seconds` | `float` | `0.0f` | How many seconds it has been in sight without a break |
+
+### senses
+
+Lets an entity see and hear what carries `noticed`, and remember where it was
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `on` | `bool` | `true` | On sees and hears |
+| `leads` | `bool` | `true` | Points the mind of this entity at what is noticed |
+| `flat` | `bool` | `false` | For a 2D game: looks along its own right, in the plane of the picture |
+| `sight` | `float` | `20.0f` | How far it sees, in meters |
+| `angle` | `float` | `2.0943951f` | How wide it sees, in radians from edge to edge (0.0 to 6.2831853) |
+| `around` | `float` | `1.5f` | Notices anything this near, also behind its back, in meters |
+| `hearing` | `float` | `1.0f` | 1 hears a noise as far as its range says, 2 twice as far, 0 is deaf |
+| `memory` | `float` | `10.0f` | Seconds until it forgets what it no longer notices |
+| `height` | `float` | `1.6f` | How high its eyes are above its place, in meters |
+| `every` | `float` | `0.2f` | Seconds between two looks (0.0 to 60.0) |
+| `layers` | `uint32_t` | `0xFFFFFFFFu` | A mask of the collider layers that block its sight |
+| `groups` | `uint32_t` | `0xFFFFFFFFu` | A mask of the groups of noticed it cares about |
+| `how` | `uint32_t` | `SENSE_NOTHING` | How the most pressing one is noticed, one of `sense_how` |
+| `who` | `entity` |  | The most pressing one: the nearest in sight, then the newest heard or remembered |
+| `place` | `vector3` |  | Where that one was noticed last, in world space |
+| `since` | `float` | `0.0f` | Seconds since that one was last seen or heard |
+| `known` | `buffer < sensed >` |  | All it knows about, up to 16 |
+
+### noticed
+
+Lets `senses` see and hear an entity
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `groups` | `uint32_t` | `1` | A mask of the groups it belongs to, such as 1 for players |
+| `height` | `float` | `1.0f` | How high above its place it is looked at, in meters |
+| `ease` | `float` | `1.0f` | 1 is seen as far as the eye reaches, 0.5 half as far, 0 never |
+
+### noise_made
+
+A noise that `senses` in range hear, sent by game code
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `place` | `vector3` |  | Where it is, in world space |
+| `range` | `float` | `15.0f` | How far it is heard, in meters |
+| `who` | `entity` |  | Who made it, or empty |
+| `groups` | `uint32_t` | `1` | The groups it belongs to, as a mask |
+
 ### mind
 
 Lets an entity decide what to do by the steps of a mind file, and hands the acts it picks to the game's code

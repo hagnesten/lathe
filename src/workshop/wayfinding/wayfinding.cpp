@@ -1,5 +1,6 @@
 #include "workshop/wayfinding/wayfinding.h"
 #include "workshop/journal/journal.h"
+#include "play/sensing/sensing.h"
 #include "play/winging/winging.h"
 #include "world/cells/cells.h"
 #include "play/navigating/navigating.h"
@@ -8,6 +9,7 @@
 #include "navigation/finding/paths/paths.h"
 #include "world/lines/lines.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -178,6 +180,8 @@ void workshop::wayfinding_overlay ( const world::world& in, world::entity chosen
 	if ( in.types.nav_agent_3d >= 0 && world::world_has ( in, chosen, in.types.nav_agent_3d ) )
 		wayfinding_path ( in, chosen, eye, over );
 
+	wayfinding_senses ( in, chosen, eye, over );
+
 	stock::list < stock::vector3 > flown;
 	lathe::nav_flyer_3d flyer;
 
@@ -222,6 +226,62 @@ void workshop::wayfinding_overlay ( const world::world& in, world::entity chosen
 		drawn++;
 
 	}
+
+}
+
+void workshop::wayfinding_arc ( stock::list < graphics::mesh_line >& out, const double* eye, stock::vector3 at, stock::vector3 ahead, stock::vector3 side, float radius, float half, const float* color ) {
+
+	stock::vector3 last = at + ( ahead * stock::cos ( -half ) + side * stock::sin ( -half ) ) * radius;
+
+	for ( int32_t i = 1; i <= WAYFINDING_ARC_STEPS; i++ ) {
+
+		float turn = half * ( 2.0f * static_cast < float > ( i ) / static_cast < float > ( WAYFINDING_ARC_STEPS ) - 1.0f );
+		stock::vector3 next = at + ( ahead * stock::cos ( turn ) + side * stock::sin ( turn ) ) * radius;
+
+		wayfinding_segment ( out, eye, last, next, 0.0, color );
+		last = next;
+
+	}
+
+}
+
+void workshop::wayfinding_senses ( const world::world& in, world::entity chosen, const double* eye, stock::list < graphics::mesh_line >& out ) {
+
+	const float sight [ 4 ] = { 0.45f, 0.8f, 1.0f, 0.8f };
+	const float near [ 4 ] = { 0.45f, 0.8f, 1.0f, 0.4f };
+	const float kept [ 4 ] = { 1.0f, 0.6f, 0.2f, 0.9f };
+	const float free [ 4 ] = { 0.4f, 0.9f, 0.5f, 0.9f };
+	world::placed_transform placed = play::drawing_place ( in, chosen );
+	stock::vector3 at = stock::rough ( placed.position );
+	lathe::nav_spot spot;
+	lathe::senses senses;
+
+	if ( world::cells_read ( in, chosen, in.types.nav_spot, spot ) )
+		wayfinding_arc ( out, eye, at, { 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, spot.radius, SENSING_TURN * 0.5f, spot.free ( ) ? free : kept );
+
+	if ( !world::cells_read ( in, chosen, in.types.senses, senses ) )
+		return;
+
+	stock::vector3 ahead = stock::rotate ( placed.rotation, senses.flat ? stock::vector3 { 1.0f, 0.0f, 0.0f } : stock::vector3 { 0.0f, 0.0f, -1.0f } );
+	stock::vector3 side = stock::rotate ( placed.rotation, senses.flat ? stock::vector3 { 0.0f, 1.0f, 0.0f } : stock::vector3 { 1.0f, 0.0f, 0.0f } );
+	stock::vector3 eyes = at + stock::vector3 { 0.0f, senses.height, 0.0f };
+	float half = stock::clamp ( senses.angle * 0.5f, 0.0f, SENSING_TURN * 0.5f );
+	stock::list < lathe::sensed > known;
+
+	wayfinding_arc ( out, eye, eyes, ahead, side, senses.sight, half, sight );
+	wayfinding_arc ( out, eye, at, ahead, side, senses.around, SENSING_TURN * 0.5f, near );
+
+	if ( half < SENSING_TURN * 0.5f ) {
+
+		wayfinding_segment ( out, eye, eyes, eyes + ( ahead * stock::cos ( half ) + side * stock::sin ( half ) ) * senses.sight, 0.0, sight );
+		wayfinding_segment ( out, eye, eyes, eyes + ( ahead * stock::cos ( half ) - side * stock::sin ( half ) ) * senses.sight, 0.0, sight );
+
+	}
+
+	play::sensing_known ( in, chosen, known );
+
+	for ( const lathe::sensed& one : known )
+		wayfinding_segment ( out, eye, eyes, { one.place.x, one.place.y, one.place.z }, 0.0, one.how == lathe::SENSE_SEEN ? free : kept );
 
 }
 

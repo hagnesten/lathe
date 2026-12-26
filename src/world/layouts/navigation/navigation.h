@@ -8,6 +8,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::nav_mesh_3d_from > [ ] = { "scene", "children", "still" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::sense_how > [ ] = { "nothing", "seen", "heard", "remembered" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::nav_agent_3d_state > [ ] = { "idle", "moving", "arrived", "blocked" };
 
 	template < >
@@ -111,6 +114,64 @@ namespace world {
 		ROWS_FIELD ( lathe::nav_link_3d, cost ),
 		ROWS_FIELD ( lathe::nav_link_3d, both_ways ),
 		ROWS_FIELD ( lathe::nav_link_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::nav_spot > [ ] = {
+
+		ROWS_FIELD ( lathe::nav_spot, kind, .tip = "What kind of place it is, such as cover; a take step of a mind asks for one by this word" ),
+		ROWS_FIELD ( lathe::nav_spot, radius, .least = 0.0, .most = 100.0, .tip = "How big the place is, in meters, for the mark in the scene view" ),
+		ROWS_FIELD ( lathe::nav_spot, rest, .least = 0.0, .tip = "Seconds it stays closed after its holder leaves" ),
+		ROWS_FIELD ( lathe::nav_spot, left ),
+		ROWS_FIELD ( lathe::nav_spot, open, .tip = "On can be taken" ),
+		ROWS_FIELD ( lathe::nav_spot, spare, .spare = true ),
+		ROWS_FIELD ( lathe::nav_spot, holder )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::senses > [ ] = {
+
+		ROWS_FIELD ( lathe::senses, on, .tip = "On sees and hears" ),
+		ROWS_FIELD ( lathe::senses, leads, .tip = "Points the mind of this entity at what is noticed" ),
+		ROWS_FIELD ( lathe::senses, flat, .tip = "For a 2D game: looks along its own right, in the plane of the picture" ),
+		ROWS_FIELD ( lathe::senses, spare, .spare = true ),
+		ROWS_FIELD ( lathe::senses, sight, .least = 0.0, .tip = "How far it sees, in meters" ),
+		ROWS_FIELD ( lathe::senses, angle, .least = 0.0, .most = 6.2831853, .tip = "How wide it sees, in radians from edge to edge" ),
+		ROWS_FIELD ( lathe::senses, around, .least = 0.0, .tip = "Notices anything this near, also behind its back, in meters" ),
+		ROWS_FIELD ( lathe::senses, hearing, .least = 0.0, .tip = "1 hears a noise as far as its range says, 2 twice as far, 0 is deaf" ),
+		ROWS_FIELD ( lathe::senses, memory, .least = 0.0, .tip = "Seconds until it forgets what it no longer notices" ),
+		ROWS_FIELD ( lathe::senses, height, .tip = "How high its eyes are above its place, in meters" ),
+		ROWS_FIELD ( lathe::senses, every, .least = 0.0, .most = 60.0, .tip = "Seconds between two looks" ),
+		ROWS_FIELD ( lathe::senses, waited ),
+		ROWS_FIELD ( lathe::senses, layers, .tip = "A mask of the collider layers that block its sight" ),
+		ROWS_FIELD ( lathe::senses, groups, .tip = "A mask of the groups of noticed it cares about" ),
+		ROWS_FIELD ( lathe::senses, how, .names = rows_names < lathe::sense_how > ( ) ),
+		ROWS_FIELD ( lathe::senses, who ),
+		ROWS_FIELD ( lathe::senses, place ),
+		ROWS_FIELD ( lathe::senses, since ),
+		ROWS_FIELD ( lathe::senses, known )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::noticed > [ ] = {
+
+		ROWS_FIELD ( lathe::noticed, groups, .tip = "A mask of the groups it belongs to, such as 1 for players" ),
+		ROWS_FIELD ( lathe::noticed, height, .tip = "How high above its place it is looked at, in meters" ),
+		ROWS_FIELD ( lathe::noticed, ease, .least = 0.0, .tip = "1 is seen as far as the eye reaches, 0.5 half as far, 0 never" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::noise_made > [ ] = {
+
+		ROWS_FIELD ( lathe::noise_made, place ),
+		ROWS_FIELD ( lathe::noise_made, range ),
+		ROWS_FIELD ( lathe::noise_made, who ),
+		ROWS_FIELD ( lathe::noise_made, groups ),
+		ROWS_FIELD ( lathe::noise_made, spare, .spare = true )
 
 	};
 

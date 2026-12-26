@@ -9,6 +9,7 @@
 #include "world/world/world.h"
 #include "sdk/lathe/lathe.h"
 
+#define WAYFINDING_ARC_STEPS 32
 #define WAYFINDING_LIFT 0.03
 #define WAYFINDING_FILL_PIXELS 0.004f
 #define WAYFINDING_FILL_MOST 120000
@@ -31,6 +32,10 @@ namespace workshop {
 	void wayfinding_meshes ( const world::world& in, uint32_t scene, stock::list < world::entity >& out );
 
 	void wayfinding_overlay ( const world::world& in, world::entity chosen, const double* eye, float distance, stock::list < graphics::mesh_line >& lines, stock::list < graphics::mesh_line >& over );
+
+	void wayfinding_arc ( stock::list < graphics::mesh_line >& out, const double* eye, stock::vector3 at, stock::vector3 ahead, stock::vector3 side, float radius, float half, const float* color );
+
+	void wayfinding_senses ( const world::world& in, world::entity chosen, const double* eye, stock::list < graphics::mesh_line >& out );
 
 	float wayfinding_spacing ( const navigation::mesh_view& view, float distance );
 

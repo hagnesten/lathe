@@ -1467,6 +1467,8 @@ SOURCES = \
 	src/play/saving/saving.cpp \
 	src/play/screening/screening.cpp \
 	src/play/sculpting/sculpting.cpp \
+	src/play/seeking/seeking.cpp \
+	src/play/sensing/sensing.cpp \
 	src/play/serving/serving.cpp \
 	src/play/session/session.cpp \
 	src/play/settling/settling.cpp \
@@ -3677,6 +3679,8 @@ HEADERS = \
 	src/play/saving/saving.h \
 	src/play/screening/screening.h \
 	src/play/sculpting/sculpting.h \
+	src/play/seeking/seeking.h \
+	src/play/sensing/sensing.h \
 	src/play/serving/serving.h \
 	src/play/session/session.h \
 	src/play/settling/settling.h \

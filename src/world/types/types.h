@@ -419,6 +419,10 @@ namespace world {
 		int32_t deed_sent = TYPES_NONE;
 		int32_t nav_agent_2d = TYPES_NONE;
 		int32_t nav_flyer_3d = TYPES_NONE;
+		int32_t nav_spot = TYPES_NONE;
+		int32_t senses = TYPES_NONE;
+		int32_t noticed = TYPES_NONE;
+		int32_t noise_made = TYPES_NONE;
 		int32_t nav_area_3d = TYPES_NONE;
 		int32_t nav_link_3d = TYPES_NONE;
 		int32_t bone_2d = TYPES_NONE;

@@ -142,7 +142,7 @@ bool play::deeds_read_deed ( const stock::json_document& json, int32_t node, dee
 	made.word = stock::text ( word ? word : "" );
 	made.seconds = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "seconds" ), 1.0 ) );
 
-	if ( !minds_read_tests ( json, stock::json_member ( json, node, "if" ), made.tests, why ) )
+	if ( !minds_read_tests ( json, stock::json_member ( json, node, "if" ), made.tests.when, why ) )
 		return false;
 
 	for ( int32_t i = 0; stock::json_item ( json, steps, i ) >= 0; i++ )

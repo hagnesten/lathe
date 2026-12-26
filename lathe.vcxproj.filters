@@ -4669,6 +4669,12 @@
     <Filter Include="src\play\sculpting">
       <UniqueIdentifier>{B81967C5-5E8F-6E69-4E89-76F2CDA3DD9D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\seeking">
+      <UniqueIdentifier>{5F290742-C952-E8E8-92D0-6AC6722FD880}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\sensing">
+      <UniqueIdentifier>{E086DDDB-BBE5-7F81-64F0-1670FD18DA44}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\serving">
       <UniqueIdentifier>{D97D6AF8-2A9E-6E12-45BB-C3660112603C}</UniqueIdentifier>
     </Filter>
@@ -11280,6 +11286,12 @@
     <ClCompile Include="src\play\sculpting\sculpting.cpp">
       <Filter>src\play\sculpting</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\seeking\seeking.cpp">
+      <Filter>src\play\seeking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\sensing\sensing.cpp">
+      <Filter>src\play\sensing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\serving\serving.cpp">
       <Filter>src\play\serving</Filter>
     </ClCompile>
@@ -17863,6 +17875,12 @@
     </ClInclude>
     <ClInclude Include="src\play\sculpting\sculpting.h">
       <Filter>src\play\sculpting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\seeking\seeking.h">
+      <Filter>src\play\seeking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\sensing\sensing.h">
+      <Filter>src\play\sensing</Filter>
     </ClInclude>
     <ClInclude Include="src\play\serving\serving.h">
       <Filter>src\play\serving</Filter>

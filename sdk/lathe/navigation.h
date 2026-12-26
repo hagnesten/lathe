@@ -128,6 +128,106 @@ namespace lathe {
 
 	};
 
+	struct nav_spot {
+
+		text kind;
+		float radius = 0.6f;
+		float rest = 0.0f;
+		float left = 0.0f;
+		bool open = true;
+		bool spare [ 3 ] = { };
+		entity holder;
+
+		bool free ( ) const {
+
+			return open && !holder.valid ( ) && !( left > 0.0f );
+
+		}
+
+		bool take ( entity who ) {
+
+			if ( holder == who )
+				return who.valid ( );
+
+			if ( !free ( ) || !who.valid ( ) )
+				return false;
+
+			holder = who;
+
+			return true;
+
+		}
+
+		void leave ( ) {
+
+			left = holder.valid ( ) ? rest : left;
+			holder = entity ( );
+
+		}
+
+	};
+
+	enum sense_how : uint32_t {
+
+		SENSE_NOTHING = 0,
+		SENSE_SEEN = 1,
+		SENSE_HEARD = 2,
+		SENSE_REMEMBERED = 3
+
+	};
+
+	struct sensed {
+
+		entity who;
+		vector3 place;
+		uint32_t how = SENSE_NOTHING;
+		float since = 0.0f;
+		float seconds = 0.0f;
+
+	};
+
+	struct senses {
+
+		bool on = true;
+		bool leads = true;
+		bool flat = false;
+		bool spare [ 1 ] = { };
+		float sight = 20.0f;
+		float angle = 2.0943951f;
+		float around = 1.5f;
+		float hearing = 1.0f;
+		float memory = 10.0f;
+		float height = 1.6f;
+		float every = 0.2f;
+		float waited = 0.0f;
+		uint32_t layers = 0xFFFFFFFFu;
+		uint32_t groups = 0xFFFFFFFFu;
+		uint32_t how = SENSE_NOTHING;
+		entity who;
+		vector3 place;
+		float since = 0.0f;
+		buffer < sensed > known;
+
+	};
+
+	struct noticed {
+
+		uint32_t groups = 1;
+		float height = 1.0f;
+		float ease = 1.0f;
+
+	};
+
+	struct noise_made {
+
+		vector3 place;
+		float range = 15.0f;
+		entity who;
+		uint32_t groups = 1;
+		uint32_t spare = 0;
+
+	};
+
 	struct mind {
 
 		text file;
