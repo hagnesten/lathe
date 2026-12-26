@@ -485,6 +485,7 @@ namespace code {
 		int32_t quiet = 0;
 		bool ordering = false;
 		int32_t tabling = 0;
+		stock::list < int32_t > tagging;
 		stock::list < trail_step > trail;
 		int32_t told_function = -1;
 		int32_t told_steps = 0;

@@ -69,13 +69,18 @@ stock::list < int32_t > code::entity_function_tags ( translation& t, int32_t fun
 	name_tree tree;
 	int32_t result = types_at ( t.types, t.functions [ function_index ].type ).base;
 
-	if ( t.tag_lists.empty ( ) || ( t.functions [ function_index ].flags & ( FUNCTION_CONSTRUCTOR | FUNCTION_DESTRUCTOR | FUNCTION_CONVERSION ) ) != 0 )
+	if ( t.tag_lists.empty ( ) || t.tagging.has ( function_index ) || ( t.functions [ function_index ].flags & ( FUNCTION_CONSTRUCTOR | FUNCTION_DESTRUCTOR | FUNCTION_CONVERSION ) ) != 0 )
 		return { };
 
 	tree.bare_function = function_index;
+	t.tagging.push ( function_index );
 	entity_function ( t, tree, function_index, form );
 
-	return entity_type_tags ( t, tree, result );
+	stock::list < int32_t > made = entity_type_tags ( t, tree, result );
+
+	t.tagging.cut ( t.tagging.count ( ) - 1 );
+
+	return made;
 
 }
 
