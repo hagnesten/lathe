@@ -5721,7 +5721,7 @@
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\swelling\swelling.cpp">
-      <lathe_part>src/play/slots/slots.cpp</lathe_part>
+      <lathe_part>src/play/storing/storing.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\take_lines\take_lines.cpp">
@@ -5801,7 +5801,11 @@
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\watering\watering.cpp">
-      <lathe_part>src/play/taking/taking.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
+      <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\play\wayasking\wayasking.cpp">
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\wearing\wearing.cpp">
@@ -8583,6 +8587,7 @@
     <ClInclude Include="sdk\lathe\ui.h" />
     <ClInclude Include="sdk\lathe\vectors.h" />
     <ClInclude Include="sdk\lathe\water.h" />
+    <ClInclude Include="sdk\lathe\ways.h" />
     <ClInclude Include="sdk\lathe\world.h" />
     <ClInclude Include="src\animation\affine\affine.h" />
     <ClInclude Include="src\animation\bones\bones.h" />
@@ -10064,6 +10069,7 @@
     <ClInclude Include="src\play\vehicles\vehicles.h" />
     <ClInclude Include="src\play\watching\watching.h" />
     <ClInclude Include="src\play\watering\watering.h" />
+    <ClInclude Include="src\play\wayasking\wayasking.h" />
     <ClInclude Include="src\play\wearing\wearing.h" />
     <ClInclude Include="src\play\winging\winging.h" />
     <ClInclude Include="src\play\wiring\wiring.h" />

@@ -97,6 +97,7 @@ namespace code {
 		KEPT,
 		RANDOM,
 		TILES,
+		WAYS,
 		UI
 
 	};

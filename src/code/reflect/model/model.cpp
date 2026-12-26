@@ -905,6 +905,21 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					}
 
+				} else if ( kind.name == "lathe::ways" ) {
+
+					const char* touched [ 3 ] = { "lathe::nav_mesh_3d", "lathe::nav_agent_3d", "lathe::nav_costs_3d" };
+
+					given.kind = parameter_kind::WAYS;
+
+					for ( const char* name : touched ) {
+
+						int32_t type = model_find_type ( out, stock::text ( name ), one.space );
+
+						if ( type != MODEL_NONE )
+							given.terms.push ( model_term { type, false } );
+
+					}
+
 				} else if ( kind.name == "lathe::tiles" ) {
 
 					const char* touched [ 9 ] = { "lathe::position", "lathe::rotation", "lathe::scale", "lathe::position_2d", "lathe::rotation_2d", "lathe::scale_2d", "lathe::parent", "lathe::children", "lathe::tile_map_2d" };

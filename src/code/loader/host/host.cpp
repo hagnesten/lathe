@@ -134,6 +134,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.control_phone = module_control_phone;
 	host.calls.fill = module_fill;
 	host.calls.filled = module_filled;
+	host.calls.ways_ask = module_ways_ask;
 	host.calls.tile_at = module_tile_at;
 	host.calls.tile_cell = module_tile_cell;
 	host.calls.tile_middle = module_tile_middle;
@@ -1256,6 +1257,18 @@ bool code::module_ray_cast_parts ( lathe::context* at, const lathe::part_ray* ra
 	*out = lathe::part_hit ( );
 
 	return ray->seen && output->parts_seen ? output->parts_seen ( output->rewinder, *bridge->system->in, *ray, *out ) : output->parts ( *bridge->system->in, *ray, *out );
+
+}
+
+void code::module_ways_ask ( lathe::context* at, const lathe::way_ask* list, int32_t count, lathe::way_found* out, lathe::vector3* corners, int32_t most ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	module_output* output = module_output_of ( at );
+
+	if ( !list || !out || !bridge || !bridge->system || !bridge->system->in || !output || !output->ways )
+		return;
+
+	output->ways ( *bridge->system->in, list, count, out, corners, most, bridge->system->workers );
 
 }
 

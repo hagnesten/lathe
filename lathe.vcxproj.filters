@@ -4891,6 +4891,9 @@
     <Filter Include="src\play\watering">
       <UniqueIdentifier>{88A37798-2C90-BEFA-DB2D-9FBD4C29D05E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\wayasking">
+      <UniqueIdentifier>{6ADAF08A-CAA6-4076-F4E5-51E68429CF12}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\wearing">
       <UniqueIdentifier>{A80807AF-43C4-97BB-80F9-2D09C55158F9}</UniqueIdentifier>
     </Filter>
@@ -11532,6 +11535,9 @@
     <ClCompile Include="src\play\watering\watering.cpp">
       <Filter>src\play\watering</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\wayasking\wayasking.cpp">
+      <Filter>src\play\wayasking</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\wearing\wearing.cpp">
       <Filter>src\play\wearing</Filter>
     </ClCompile>
@@ -13716,6 +13722,9 @@
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\water.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\ways.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\world.h">
@@ -18160,6 +18169,9 @@
     </ClInclude>
     <ClInclude Include="src\play\watering\watering.h">
       <Filter>src\play\watering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\wayasking\wayasking.h">
+      <Filter>src\play\wayasking</Filter>
     </ClInclude>
     <ClInclude Include="src\play\wearing\wearing.h">
       <Filter>src\play\wearing</Filter>

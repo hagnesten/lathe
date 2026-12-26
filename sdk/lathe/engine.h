@@ -7,6 +7,7 @@
 #include "graphics.h"
 #include "sound.h"
 #include "physics.h"
+#include "navigation.h"
 #include "network.h"
 #include "saves.h"
 #include "devices.h"
@@ -126,6 +127,7 @@ namespace lathe {
 		bool ( *tile_cell ) ( context* at, const entity* map, const float* point, int32_t* cell ) = nullptr;
 		bool ( *tile_middle ) ( context* at, const entity* map, int32_t x, int32_t y, float* point ) = nullptr;
 		int32_t ( *chunk_find ) ( context* at, int32_t query, entity which, chunk_view* out ) = nullptr;
+		void ( *ways_ask ) ( context* at, const way_ask* list, int32_t count, way_found* out, vector3* corners, int32_t most ) = nullptr;
 
 	};
 

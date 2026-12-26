@@ -1540,6 +1540,7 @@ SOURCES = \
 	src/play/vehicles/vehicles.cpp \
 	src/play/watching/watching.cpp \
 	src/play/watering/watering.cpp \
+	src/play/wayasking/wayasking.cpp \
 	src/play/wearing/wearing.cpp \
 	src/play/winging/winging.cpp \
 	src/play/wiring/wiring.cpp \
@@ -2270,6 +2271,7 @@ HEADERS = \
 	sdk/lathe/ui.h \
 	sdk/lathe/vectors.h \
 	sdk/lathe/water.h \
+	sdk/lathe/ways.h \
 	sdk/lathe/world.h \
 	src/animation/affine/affine.h \
 	src/animation/bones/bones.h \
@@ -3765,6 +3767,7 @@ HEADERS = \
 	src/play/vehicles/vehicles.h \
 	src/play/watching/watching.h \
 	src/play/watering/watering.h \
+	src/play/wayasking/wayasking.h \
 	src/play/wearing/wearing.h \
 	src/play/winging/winging.h \
 	src/play/wiring/wiring.h \

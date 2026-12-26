@@ -42,6 +42,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [talks.h](#talksh)
 - [ui.h](#uih)
 - [vectors.h](#vectorsh)
+- [ways.h](#waysh)
 - [water.h](#waterh)
 - [world.h](#worldh)
 
@@ -3730,6 +3731,41 @@ Runs the deeds of a file: when something happens, it does something, without cod
 | `float get ( const char* value, float fallback )` | Reads a value, or `fallback` when there is none with that name |
 | `bool set ( const char* value, float to )` | Changes a value, or adds it; false when all 16 are taken |
 
+### way_kind
+
+What is asked about the ground
+
+| Value | What it does |
+| --- | --- |
+| `PATH` | The way from `from` to `to` |
+| `NEAREST` | The nearest ground to `from` |
+| `STRAIGHT` | Whether one can walk straight from `from` to `to` |
+
+### way_ask
+
+A question for `ways.many`
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `kind` | `way_kind` | `way_kind :: PATH` | What is asked |
+| `from` | `vector3` |  | Where it starts |
+| `to` | `vector3` |  | Where it goes |
+| `radius` | `float` | `0.4f` | How wide the walker is, without `who` |
+| `height` | `float` | `2.0f` | How tall the walker is, without `who` |
+| `who` | `entity` |  | An entity with a `nav_agent_3d` whose size, mesh and costs count |
+| `mesh` | `entity` |  | The mesh to ask; none finds one that fits |
+
+### way_found
+
+The answer to a `way_ask`
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `found` | `bool` | `false` | Whether there is one |
+| `length` | `float` | `0.0f` | How long it is, in meters |
+| `corners` | `int32_t` | `0` | How many corners the way has |
+| `at` | `vector3` |  | Where it ends |
+
 ## network.h
 
 ### net_entity
@@ -6300,6 +6336,20 @@ A turn in 3D. `turn * vector` turns a vector, and `second * first` does one turn
 | `float angle ( quaternion other )` | The angle to another turn, in radians |
 | `quaternion slerp ( quaternion to, float amount )` | A turn part of the way to another, from 0 to 1, at an even pace |
 | `quaternion toward ( quaternion to, float step )` | Turns toward another by at most `step` radians |
+
+## ways.h
+
+### ways
+
+A parameter of any system: asks about the ground of navigation meshes. `who` is an entity with a `nav_agent_3d` whose size, mesh and costs count; without one, a mesh for a person is used
+
+| Method | What it does |
+| --- | --- |
+| `bool nearest ( vector3 point, vector3& out, entity who )` | The nearest place on the ground |
+| `float length ( vector3 from, vector3 to, entity who )` | How long the way between two places is, in meters; below 0 when there is none |
+| `int32_t find ( vector3 from, vector3 to, vector3* corners, int32_t most, entity who )` | The corners of the way between two places, both ends included; gives how many it wrote |
+| `bool clear ( vector3 from, vector3 to, vector3& stopped, entity who )` | Whether one can walk straight from one place to another; `stopped` is where it ends |
+| `void many ( const way_ask* list, int32_t count, way_found* out )` | Answers a list of questions at once on several threads, faster than one by one |
 
 ## water.h
 

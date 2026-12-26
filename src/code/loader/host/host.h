@@ -134,6 +134,7 @@ namespace code {
 		bool ( *parts ) ( world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
 		bool ( *parts_seen ) ( void* rewinder, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
 		int32_t ( *probe_seen ) ( void* rewinder, world::world& in, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most ) = nullptr;
+		void ( *ways ) ( world::world& in, const lathe::way_ask* list, int32_t count, lathe::way_found* out, lathe::vector3* corners, int32_t most, jobs::pool* workers ) = nullptr;
 		uint32_t ( *tile_at ) ( const world::world& in, world::entity map, int32_t x, int32_t y ) = nullptr;
 		bool ( *tile_cell ) ( const world::world& in, world::entity map, const float* point, int32_t* cell ) = nullptr;
 		bool ( *tile_middle ) ( const world::world& in, world::entity map, int32_t x, int32_t y, float* point ) = nullptr;
@@ -465,6 +466,8 @@ namespace code {
 	void module_random_start ( lathe::context* at, const lathe::entity* one, lathe::random_stream* out );
 
 	bool module_ray_cast_parts ( lathe::context* at, const lathe::part_ray* ray, lathe::part_hit* out );
+	void module_ways_ask ( lathe::context* at, const lathe::way_ask* list, int32_t count, lathe::way_found* out, lathe::vector3* corners, int32_t most );
+
 	uint32_t module_tile_at ( lathe::context* at, const lathe::entity* map, int32_t x, int32_t y );
 
 	bool module_tile_cell ( lathe::context* at, const lathe::entity* map, const float* point, int32_t* cell );

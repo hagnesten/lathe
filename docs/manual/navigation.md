@@ -163,6 +163,43 @@ An agent's `leap` says how it is crossing a link right now, for the animation, a
 
 When something changes, only the edges near the tiles that were built again are looked at again. Baking takes longer the more edges there are; a larger `every` and shorter reaches cost less. The scene view draws each as an orange line the way it is crossed.
 
+## Questions from game code
+
+A `lathe::ways` parameter answers questions about the ground from any system, with no agent walking:
+
+```cpp
+void pick_door ( lathe::query < lathe::entity, guard&, const lathe::position& > guards, lathe::query < const door&, const lathe::position& > doors, lathe::ways ways ) {
+
+	for ( auto [ who, self, at ] : guards ) {
+
+		float best = 1000000.0f;
+
+		for ( auto [ one, spot ] : doors ) {
+
+			float far = ways.length ( at.at, spot.at, who );
+
+			if ( far >= 0.0f && far < best )
+				best = far;
+
+		}
+
+		self.away = best;
+
+	}
+
+}
+```
+
+| Call | Answer |
+| --- | --- |
+| `nearest ( point, out, who )` | the nearest ground within 4 m to the side |
+| `length ( from, to, who )` | meters to walk, below 0 when no way leads there |
+| `find ( from, to, corners, most, who )` | the corners of the way, both ends included |
+| `clear ( from, to, stopped, who )` | whether one can walk straight there, and where it ends |
+| `many ( list, count, out )` | any mix of these for a whole list of `way_ask`, spread over several threads |
+
+`who` is an entity with a `nav_agent_3d`: its size, its `mesh` and its `nav_costs_3d` count. Without one, a mesh for a person is used. Systems with this parameter only read, so many of them run at the same time. The answers are the same on every machine and with any number of threads. A whole way is found exactly here, not in steps, so keep far ones out of every tick; that no way leads there is found quickly.
+
 ## In the editor
 
 Entity and Navigation mesh (`navigation_create`) makes an entity named Navigation mesh with a `nav_mesh_3d` and bakes it at once, as one step. Entity and Bake navigation (`navigation_bake [id=@...]`) bakes one mesh again, or every mesh in the scene, also as one step, so a scene that was changed shows its new mesh before it is played; a game bakes a stale mesh on its first tick anyway.

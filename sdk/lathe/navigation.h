@@ -454,4 +454,33 @@ namespace lathe {
 
 	};
 
+	enum class way_kind : uint32_t {
+
+		PATH,
+		NEAREST,
+		STRAIGHT
+
+	};
+
+	struct way_ask {
+
+		way_kind kind = way_kind::PATH;
+		vector3 from;
+		vector3 to;
+		float radius = 0.4f;
+		float height = 2.0f;
+		entity who;
+		entity mesh;
+
+	};
+
+	struct way_found {
+
+		bool found = false;
+		float length = 0.0f;
+		int32_t corners = 0;
+		vector3 at;
+
+	};
+
 }
