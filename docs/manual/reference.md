@@ -6528,6 +6528,20 @@ Where something is on the screen
 | `distance` | `float` | `0.0f` | Meters from the camera; 0 in 2D |
 | `seen` | `bool` | `false` | Whether it is in view |
 
+### interface_panel
+
+Puts the `interface_page` of its entity on a flat or curved surface in the 3D world
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `size` | `vector2` | `{ 1.6f , 0.9f }` | How wide and high it is in the world, in meters |
+| `across` | `uint32_t` | `960` | How many pixels wide the page is; more make its text smaller and sharper (8.0 to 4096.0) |
+| `down` | `uint32_t` | `540` | How many pixels high the page is (8.0 to 4096.0) |
+| `curve` | `float` | `0.0f` | How far it bends around whoever stands before it, in degrees; less than 0 bends it away (-350.0 to 350.0) |
+| `reach` | `float` | `4.0f` | How far from the camera it can be clicked, in meters |
+| `clicks` | `bool` | `true` | The mouse or the middle of the view can press its buttons |
+| `lit` | `bool` | `false` | Lamps light it like paper; off glows like a screen |
+
 ### interface_page
 
 Shows a page of the interface while the game runs, without code

@@ -418,6 +418,7 @@ namespace world {
 		int32_t mind = TYPES_NONE;
 		int32_t deeds = TYPES_NONE;
 		int32_t interface_page = TYPES_NONE;
+		int32_t interface_panel = TYPES_NONE;
 		int32_t deed_sent = TYPES_NONE;
 		int32_t nav_agent_2d = TYPES_NONE;
 		int32_t nav_flyer_3d = TYPES_NONE;

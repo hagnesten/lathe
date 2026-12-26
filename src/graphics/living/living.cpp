@@ -64,6 +64,20 @@ constinit const char* const graphics::living_show_source =
 	"\t}\n"
 	"}\n";
 
+constinit const char* const graphics::living_board_source =
+	"compute ( 8, 8, 1 ) void live_board ( uint3 thread : thread_id ) {\n"
+	"\tint2 at = int2 ( thread.xy );\n"
+	"\tint2 sides = int2 ( size ( live_before ) );\n"
+	"\tif ( at.x < sides.x && at.y < sides.y ) {\n"
+	"\t\tfloat4 drawn = load ( live_before, at, 0 );\n"
+	"\t\tfloat3 shown = min ( drawn.rgb / max ( drawn.a, 0.001 ), float3 ( 1.0 ) );\n"
+	"\t\tfloat3 low = shown / 12.92;\n"
+	"\t\tfloat3 high = pow ( ( shown + 0.055 ) / 1.055, float3 ( 2.4 ) );\n"
+	"\t\tfloat3 dark = step ( shown, float3 ( 0.04045 ) );\n"
+	"\t\tstore ( live_after, at, float4 ( lerp ( high, low, dark ), drawn.a ) );\n"
+	"\t}\n"
+	"}\n";
+
 bool graphics::living_live ( stock::name path ) {
 
 	return stock::starts ( path.get ( ), LIVING_PREFIX );
@@ -158,6 +172,16 @@ bool graphics::living_begin ( mesh_drawer& drawer ) {
 
 		state.show = shaders_make ( drawer.on, show );
 		state.show_pipeline = living_pipeline ( drawer, state.show, "show what a camera saw" );
+
+	}
+
+	shade::result board;
+	stock::text drawn = stock::writer ( ).add ( living_shader_head ).add ( living_board_source ).take ( );
+
+	if ( state.keep_pipeline.value && shaders_compile ( drawn.get ( ), "live_board", board, drawer.problem ) ) {
+
+		state.board = shaders_make ( drawer.on, board );
+		state.board_pipeline = living_pipeline ( drawer, state.board, "show a page in the world" );
 
 	}
 
@@ -396,9 +420,10 @@ bool graphics::living_run ( mesh_drawer& drawer, gpu::commands list ) {
 
 }
 
-bool graphics::living_show ( mesh_drawer& drawer, gpu::commands list, stock::name name, gpu::texture from, int32_t width, int32_t height ) {
+bool graphics::living_show ( mesh_drawer& drawer, gpu::commands list, stock::name name, gpu::texture from, int32_t width, int32_t height, bool clear ) {
 
 	living_item asked;
+	gpu::pipeline pipeline;
 
 	asked.name = name;
 	asked.width = width;
@@ -406,7 +431,9 @@ bool graphics::living_show ( mesh_drawer& drawer, gpu::commands list, stock::nam
 
 	living_slot* at = living_place ( drawer, asked );
 
-	if ( !at || !drawer.living.show_pipeline.value )
+	pipeline = clear ? drawer.living.board_pipeline : drawer.living.show_pipeline;
+
+	if ( !at || !pipeline.value )
 		return true;
 
 	at->idle = 0;
@@ -419,7 +446,7 @@ bool graphics::living_show ( mesh_drawer& drawer, gpu::commands list, stock::nam
 
 	at->shown_from = from.value;
 
-	return living_step ( drawer, list, *at, drawer.living.show_pipeline, 1 );
+	return living_step ( drawer, list, *at, pipeline, 1 );
 
 }
 
@@ -460,6 +487,8 @@ void graphics::living_end ( mesh_drawer& drawer ) {
 	for ( living_slot& one : state.slots )
 		living_forget ( drawer, one );
 
+	gpu::pipeline_destroy ( drawer.on, state.board_pipeline );
+	gpu::shader_destroy ( drawer.on, state.board );
 	gpu::pipeline_destroy ( drawer.on, state.show_pipeline );
 	gpu::shader_destroy ( drawer.on, state.show );
 	gpu::pipeline_destroy ( drawer.on, state.keep_pipeline );

@@ -585,6 +585,8 @@ void program::running_picture ( running_turn& of, graphics::canvas& paint, int32
 	double time = static_cast < double > ( now - of.began ) / 1e9;
 	bool inside = drawing.stage.pointer.inside;
 
+	drawing.stage.pointer.looking = false;
+
 	if ( running_looks ( of ) )
 		play::looking_blind ( drawing.stage.pointer );
 

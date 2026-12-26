@@ -282,6 +282,13 @@ namespace graphics {
 
 	};
 
+	struct canvas_board {
+
+		coarse_layer layer;
+		stock::name name;
+
+	};
+
 	struct canvas {
 
 		gpu::device on;
@@ -347,6 +354,7 @@ namespace graphics {
 		stock::list < stencil_page > coarse_pages;
 		stock::list < coarse_layer > coarse;
 		stock::list < canvas_item > coarse_items;
+		stock::list < canvas_board > boards;
 		bool coarsing = false;
 		bool prepared = false;
 		stock::list < canvas_run > runs;
@@ -470,6 +478,14 @@ namespace graphics {
 	void canvas_coarse_close ( canvas& paint );
 
 	bool canvas_coarse_render ( canvas& paint, gpu::commands list );
+
+	bool canvas_board_open ( canvas& paint, stock::name name, int32_t across, int32_t down );
+
+	void canvas_board_close ( canvas& paint );
+
+	bool canvas_boards_render ( canvas& paint, gpu::commands list );
+
+	bool canvas_layer_render ( canvas& paint, gpu::commands list, const coarse_layer& one );
 
 	bool canvas_scenes_start ( canvas& paint, int32_t samples );
 

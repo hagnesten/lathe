@@ -37,6 +37,7 @@ bool play::looking_bound ( const play_state& state ) {
 
 void play::looking_blind ( gui::pointer_state& pointer ) {
 
+	pointer.looking = true;
 	pointer.inside = false;
 	pointer.down = false;
 	pointer.wheel = 0.0f;

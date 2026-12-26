@@ -88,6 +88,20 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::interface_panel > [ ] = {
+
+		ROWS_FIELD ( lathe::interface_panel, size, .least = 0.01, .tip = "How wide and high it is in the world, in meters" ),
+		ROWS_FIELD ( lathe::interface_panel, across, .least = 8.0, .most = 4096.0, .tip = "How many pixels wide the page is; more make its text smaller and sharper" ),
+		ROWS_FIELD ( lathe::interface_panel, down, .least = 8.0, .most = 4096.0, .tip = "How many pixels high the page is" ),
+		ROWS_FIELD ( lathe::interface_panel, curve, .least = -350.0, .most = 350.0, .step = 1.0f, .tip = "How far it bends around whoever stands before it, in degrees; less than 0 bends it away" ),
+		ROWS_FIELD ( lathe::interface_panel, reach, .least = 0.0, .tip = "How far from the camera it can be clicked, in meters" ),
+		ROWS_FIELD ( lathe::interface_panel, clicks, .tip = "The mouse or the middle of the view can press its buttons" ),
+		ROWS_FIELD ( lathe::interface_panel, lit, .tip = "Lamps light it like paper; off glows like a screen" ),
+		ROWS_FIELD ( lathe::interface_panel, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::interface_page > [ ] = {
 
 		ROWS_FIELD ( lathe::interface_page, file, .asset = TYPES_ASSET_PAGE, .tip = "The page in the game's folder, such as hud.page" ),

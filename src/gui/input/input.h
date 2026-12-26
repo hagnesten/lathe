@@ -42,6 +42,8 @@ namespace gui {
 		bool alt = false;
 		bool shift = false;
 		uint32_t letters = 0;
+		bool looking = false;
+		bool aimed = false;
 		double time = 0.0;
 
 	};

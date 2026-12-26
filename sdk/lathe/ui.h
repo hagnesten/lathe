@@ -196,6 +196,19 @@ namespace lathe {
 
 	};
 
+	struct interface_panel {
+
+		vector2 size = { 1.6f, 0.9f };
+		uint32_t across = 960;
+		uint32_t down = 540;
+		float curve = 0.0f;
+		float reach = 4.0f;
+		bool clicks = true;
+		bool lit = false;
+		bool spare [ 6 ] = { };
+
+	};
+
 	struct interface_page {
 
 		text file;

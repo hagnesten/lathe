@@ -1644,7 +1644,7 @@ gpu::bind_set graphics::meshes_item_set ( mesh_drawer& drawer, const mesh_item& 
 	if ( !picture.value )
 		return gpu::bind_set ( );
 
-	const gpu::texture pictures [ MESH_MATERIAL_PICTURES ] = { picture, drawer.flat, drawer.white, drawer.white, drawer.white };
+	const gpu::texture pictures [ MESH_MATERIAL_PICTURES ] = { picture, drawer.flat, drawer.white, item.bright ? picture : drawer.white, drawer.white };
 
 	gpu::sampler filter = meshes_filter ( drawer, item.picture, false, casters_only );
 

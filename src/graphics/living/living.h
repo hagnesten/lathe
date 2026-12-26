@@ -29,6 +29,8 @@ namespace graphics {
 
 	extern const char* const living_show_source;
 
+	extern const char* const living_board_source;
+
 	struct living_item {
 
 		stock::name name;
@@ -74,6 +76,8 @@ namespace graphics {
 		gpu::pipeline keep_pipeline;
 		gpu::shader show;
 		gpu::pipeline show_pipeline;
+		gpu::shader board;
+		gpu::pipeline board_pipeline;
 		gpu::bind_layout layouts [ 4 ];
 		int32_t before_binding = 0;
 		int32_t after_binding = 0;
@@ -109,7 +113,7 @@ namespace graphics {
 
 	bool living_run ( mesh_drawer& drawer, gpu::commands list );
 
-	bool living_show ( mesh_drawer& drawer, gpu::commands list, stock::name name, gpu::texture from, int32_t width, int32_t height );
+	bool living_show ( mesh_drawer& drawer, gpu::commands list, stock::name name, gpu::texture from, int32_t width, int32_t height, bool clear = false );
 
 	gpu::texture living_found ( const mesh_drawer& drawer, const stock::text& path );
 

@@ -5,6 +5,7 @@
 #include "play/charting/charting.h"
 #include "play/heavens/heavens.h"
 #include "play/trailing/trailing.h"
+#include "play/paneling/paneling.h"
 #include "play/plotting/plotting.h"
 #include "play/cording/cording.h"
 #include "play/valuing/valuing.h"
@@ -1491,6 +1492,7 @@ void play::drawing_item_place ( world::world& in, world::entity one, const stock
 void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
 
 	flats_gather ( in, origin, sees, out );
+	paneling_gather ( in, origin, sees, out );
 
 	if ( in.types.sprite_3d < 0 )
 		return;

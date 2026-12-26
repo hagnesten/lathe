@@ -540,8 +540,12 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 	stage.pointer.y = ( seen.y - fit [ 1 ] ) / scale;
 	stage.pointer.inside = reached && gui::input_hits ( seen, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ] ) && made.ui.popup_id == 0 && !gui::nodes_over_block ( made.ui );
 
-	if ( playing && steered && shell_looks ( made ) )
+	if ( playing && steered && shell_looks ( made ) ) {
+
 		play::looking_blind ( stage.pointer );
+		stage.pointer.aimed = made.held.mouse [ static_cast < int32_t > ( os::mouse_button::LEFT ) ];
+
+	}
 
 	playing_dress ( stage, made.at ? made.at->game : nullptr );
 

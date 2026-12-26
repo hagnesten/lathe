@@ -42,6 +42,8 @@ namespace workshop {
 
 	void views_space ( shell& made, float x, float y, float width, float height );
 
+	void views_space_panels ( shell& made, graphics::canvas& paint, const double* eye );
+
 	void views_space_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 
 	void views_space_way ( const world::placed_transform& placed, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );

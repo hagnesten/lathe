@@ -1451,6 +1451,7 @@ SOURCES = \
 	src/play/overhearing/overhearing.cpp \
 	src/play/pacing/pacing.cpp \
 	src/play/pages/pages.cpp \
+	src/play/paneling/paneling.cpp \
 	src/play/passing/passing.cpp \
 	src/play/perusing/perusing.cpp \
 	src/play/phoning/phoning.cpp \
@@ -3712,6 +3713,7 @@ HEADERS = \
 	src/play/overhearing/overhearing.h \
 	src/play/pacing/pacing.h \
 	src/play/pages/pages.h \
+	src/play/paneling/paneling.h \
 	src/play/passing/passing.h \
 	src/play/perusing/perusing.h \
 	src/play/phoning/phoning.h \

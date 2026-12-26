@@ -4621,6 +4621,9 @@
     <Filter Include="src\play\pages">
       <UniqueIdentifier>{EF590AC4-FE1D-46EC-278D-37DC345F32B6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\paneling">
+      <UniqueIdentifier>{4EB69E96-6111-8F5B-D336-F386FF490F67}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\passing">
       <UniqueIdentifier>{F03BBFDB-C0BE-C3E4-FC80-29C12E180222}</UniqueIdentifier>
     </Filter>
@@ -11361,6 +11364,9 @@
     <ClCompile Include="src\play\pages\pages.cpp">
       <Filter>src\play\pages</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\paneling\paneling.cpp">
+      <Filter>src\play\paneling</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\passing\passing.cpp">
       <Filter>src\play\passing</Filter>
     </ClCompile>
@@ -18097,6 +18103,9 @@
     </ClInclude>
     <ClInclude Include="src\play\pages\pages.h">
       <Filter>src\play\pages</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\paneling\paneling.h">
+      <Filter>src\play\paneling</Filter>
     </ClInclude>
     <ClInclude Include="src\play\passing\passing.h">
       <Filter>src\play\passing</Filter>

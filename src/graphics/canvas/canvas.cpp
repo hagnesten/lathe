@@ -198,6 +198,7 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	sprites_clear ( paint.laid );
 	paint.coarse.clear ( );
 	paint.coarse_items.clear ( );
+	paint.boards.clear ( );
 	paint.coarsing = false;
 	paint.prepared = false;
 	paint.runs.clear ( );
@@ -761,24 +762,90 @@ bool graphics::canvas_coarse_render ( canvas& paint, gpu::commands list ) {
 	tools::mark_scope marked ( "coarse", tools::mark_group::PASS );
 	bool fine = canvas_prepare ( paint );
 
-	for ( const coarse_layer& one : paint.coarse ) {
+	for ( const coarse_layer& one : paint.coarse )
+		fine = fine && canvas_layer_render ( paint, list, one );
 
-		gpu::pass_desc pass;
+	return fine;
 
-		pass.colors [ 0 ].target = gpu::texture_view ( paint.on, paint.coarse_pages [ one.page ].picture );
-		pass.color_count = 1;
-		pass.width = one.across;
-		pass.height = one.down;
-		pass.name = "coarse";
+}
 
-		if ( !fine || !gpu::pass_begin ( list, pass ) )
-			return false;
+bool graphics::canvas_layer_render ( canvas& paint, gpu::commands list, const coarse_layer& one ) {
 
-		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( one.across ), static_cast < float > ( one.down ) );
-		fine = canvas_items_draw ( paint, list, paint.coarse_items, one.first, one.count, &one );
-		gpu::pass_end ( list );
+	gpu::pass_desc pass;
 
-	}
+	pass.colors [ 0 ].target = gpu::texture_view ( paint.on, paint.coarse_pages [ one.page ].picture );
+	pass.color_count = 1;
+	pass.width = one.across;
+	pass.height = one.down;
+	pass.name = "coarse";
+
+	if ( !gpu::pass_begin ( list, pass ) )
+		return false;
+
+	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( one.across ), static_cast < float > ( one.down ) );
+
+	bool fine = canvas_items_draw ( paint, list, paint.coarse_items, one.first, one.count, &one );
+
+	gpu::pass_end ( list );
+
+	return fine;
+
+}
+
+bool graphics::canvas_board_open ( canvas& paint, stock::name name, int32_t across, int32_t down ) {
+
+	if ( paint.coarsing || paint.stenciling || paint.clip_depth >= CANVAS_DEPTH || paint.transform_depth >= CANVAS_DEPTH || across <= 0 || down <= 0 )
+		return false;
+
+	const float same [ 6 ] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+	const int32_t whole [ 4 ] = { 0, 0, across, down };
+	canvas_board made;
+
+	made.name = name;
+	made.layer.first = paint.coarse_items.count ( );
+	made.layer.across = across;
+	made.layer.down = down;
+	made.layer.page = stencils_page ( paint.coarse_pages, paint.on, paint.format, across, down, paint.frame );
+
+	if ( made.layer.page == STENCIL_NONE )
+		return false;
+
+	stock::bytes_copy ( paint.clips [ paint.clip_depth++ ], whole, sizeof ( whole ) );
+	stock::bytes_copy ( paint.transforms [ paint.transform_depth++ ], same, sizeof ( same ) );
+	paint.boards.push ( made );
+	paint.coarse.push ( made.layer );
+	paint.coarsing = true;
+
+	return true;
+
+}
+
+void graphics::canvas_board_close ( canvas& paint ) {
+
+	if ( !paint.coarsing || paint.boards.empty ( ) )
+		return;
+
+	coarse_layer& last = paint.boards.back ( ).layer;
+
+	last.count = paint.coarse_items.count ( ) - last.first;
+	paint.coarse.pop ( );
+	paint.coarsing = false;
+	paint.cut = STENCIL_NONE;
+	paint.clip_depth--;
+	paint.transform_depth--;
+
+}
+
+bool graphics::canvas_boards_render ( canvas& paint, gpu::commands list ) {
+
+	if ( paint.boards.empty ( ) || paint.scene_count == 0 )
+		return true;
+
+	tools::mark_scope marked ( "boards", tools::mark_group::PASS );
+	bool fine = canvas_prepare ( paint );
+
+	for ( const canvas_board& one : paint.boards )
+		fine = fine && canvas_layer_render ( paint, list, one.layer ) && living_show ( paint.meshes, list, one.name, paint.coarse_pages [ one.layer.page ].picture, one.layer.across, one.layer.down, true );
 
 	return fine;
 
@@ -1334,9 +1401,10 @@ bool graphics::canvas_upload ( canvas& paint, gpu::commands list ) {
 	bool coats = !paint.coats_tried || coats_upload ( paint.coats, list );
 	bool stencils = canvas_stencils_render ( paint, list );
 	bool coarse = canvas_coarse_render ( paint, list );
+	bool boards = canvas_boards_render ( paint, list );
 	bool lights = canvas_lights_render ( paint, list );
 
-	return letters && pictures && sheaves && scenes && coats && stencils && coarse && lights;
+	return letters && pictures && sheaves && scenes && coats && stencils && coarse && boards && lights;
 
 }
 

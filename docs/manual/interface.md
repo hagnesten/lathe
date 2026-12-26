@@ -217,6 +217,27 @@ The view draws with the game's own style sheet and string tables. Widgets that a
 
 Every change is a step to undo. The actions are `page_create`, `page_add`, `page_set`, `page_place`, `page_move`, `page_copy`, `page_wrap`, `page_part`, `page_remove`, `page_given`, `page_read` and `page_edit`.
 
+### Pages on surfaces in the world
+
+An `interface_panel` beside the `interface_page` takes the page off the screen and puts it on a surface in the 3D world: a terminal, a keypad on a door, a shop sign, a menu that floats before the player. **Entity > World > Interface panel** (`panel_make file=terminal.page`) makes one.
+
+| Field | Says |
+| --- | --- |
+| `size` | how wide and high it is in meters; the entity's scale counts too |
+| `across`, `down` | how many pixels the page is laid out in. More make its words smaller and sharper |
+| `curve` | how far it bends around whoever stands before it, in degrees. 0 is flat, 90 is a quarter of a ring, and less than 0 bends it away like an advertising pillar |
+| `reach` | how far from the camera it can be clicked, in meters |
+| `clicks` | whether it can be clicked at all |
+| `lit` | on lets lamps and shadows fall on it like on paper; off lets it glow like a screen |
+
+It faces along the entity's own Z axis, as an upright sprite does, and is not seen from behind. `size.x` stays its length along the bend, so a page keeps its shape when `curve` changes. Where the page draws nothing one looks through it; give its outermost widget a class with a fill for a solid screen.
+
+The mouse works on it through the game's camera, also on a bent one and with a split screen. While the game holds the mouse for looking around, the middle of the view is the pointer: the left button or the `confirm` action of the [style sheet](#focus-keyboard-and-gamepad) presses what is there. The nearest panel gets the click, and a solid thing in between blocks it. The game's interface on the screen comes first. A button's `press` goes to the game's actions as from any page. Turn `clicks` off for a panel that should not react to the shots of a player.
+
+The game's style sheet and string tables apply. Its `reference` size and safe area do not, because a panel has its own number of pixels. The 12 panels nearest to the camera are drawn anew each frame; those farther away stop. The scene view shows them too, without clicks. A panel shows one page: code that builds an interface with `lathe::ui` draws to the screen, and reaches a panel by the values the page shows.
+
+A panel is drawn a frame after the page was, so it can lag one frame behind what a value says.
+
 ### Values in a page
 
 Words take values in braces. `{health.now}` is the field `now` of the component `health`; a digit after a colon is the number of decimals. `value`, `least`, `most`, `repeat`, `shown` and `enabled` take a value without braces.

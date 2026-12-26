@@ -79,6 +79,8 @@ namespace workshop {
 
 	bool paging_create ( action_context& at, const action_values& given, action_result& out );
 
+	bool paging_panel ( action_context& at, const action_values& given, action_result& out );
+
 	bool paging_add ( action_context& at, const action_values& given, action_result& out );
 
 	bool paging_set ( action_context& at, const action_values& given, action_result& out );

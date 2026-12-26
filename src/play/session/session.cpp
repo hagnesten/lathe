@@ -15,6 +15,7 @@
 #include "play/probing/probing.h"
 #include "play/wayasking/wayasking.h"
 #include "play/pinpointing/pinpointing.h"
+#include "play/paneling/paneling.h"
 #include "play/presenting/presenting.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
@@ -988,6 +989,9 @@ void play::play_show ( world::world& in, world::schedule& plan, code::module_hos
 	if ( screen.stage )
 		presenting_all ( host.output, in );
 
+	if ( screen.stage )
+		paneling_play ( host.output, in, screen, width, height );
+
 	if ( screen.stage && host.output.control_read == gripping_read )
 		captioning_show ( static_cast < play_state* > ( host.output.desk )->hearing.captions, *screen.stage );
 
@@ -1127,6 +1131,7 @@ void play::play_stop ( play_state& state ) {
 	carving_close ( );
 	carve_looks_close ( );
 	ground_looks_close ( );
+	paneling_close ( );
 	tilework_close ( );
 	casting_close ( );
 	cel_close ( );

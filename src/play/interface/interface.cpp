@@ -25,6 +25,7 @@ void play::interface_event ( gui::stage& on, const os::event& got ) {
 		if ( got.kind == os::event_kind::MOUSE_DOWN ) {
 
 			pointer.down = true;
+			pointer.aimed = true;
 			on.fresh = true;
 
 		} else if ( on.fresh ) {
@@ -34,6 +35,7 @@ void play::interface_event ( gui::stage& on, const os::event& got ) {
 		} else {
 
 			pointer.down = false;
+			pointer.aimed = false;
 
 		}
 
@@ -481,6 +483,7 @@ void play::interface_settle ( gui::stage& on ) {
 		return;
 
 	on.pointer.down = false;
+	on.pointer.aimed = false;
 	on.late = false;
 
 }

@@ -4,6 +4,7 @@
 #include "workshop/machining/machining.h"
 #include "workshop/rigging/rigging.h"
 #include "animation/skeletal/shelf/shelf.h"
+#include "workshop/placing/placing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
@@ -39,6 +40,22 @@ void workshop::paging_register ( action_registry& registry ) {
 			.arguments = {
 				path,
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity that shows it, as @id; none makes only the file" }
+			}
+		},
+		{
+			.name = "panel_make",
+			.title = "Create interface panel",
+			.description = "Makes a surface in the 3D world that shows a page of the interface, flat or bent, and can be clicked while the game runs. It is selected and is one step.",
+			.menu = "Entity/World/Interface panel",
+			.keywords = "world space ui widget component screen monitor sign keypad terminal curved vr hud",
+			.needs = editing,
+			.run = paging_panel,
+			.arguments = {
+				{ .name = "file", .tip = "The page it shows, such as terminal.page" },
+				{ .name = "curve", .kind = argument_kind::NUMBER, .tip = "How far it bends around whoever stands before it, in degrees", .fallback = "0", .least = -350.0, .most = 350.0 },
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "1.5" },
+				{ .name = "z", .kind = argument_kind::NUMBER, .tip = "Where toward the eye, in units", .fallback = "0" }
 			}
 		},
 		{
@@ -333,6 +350,38 @@ bool workshop::paging_create ( action_context& at, const action_values& given, a
 
 	out.value = stock::text ( path );
 	out.message = stock::writer ( ).add ( "wrote " ).add ( path ).add ( "; page_edit shows it" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::paging_panel ( action_context& at, const action_values& given, action_result& out ) {
+
+	document& doc = *at.doc;
+	const char* file = given.get ( "file" );
+	const char* curve = given.get ( "curve" );
+	bool named = file && file [ 0 ];
+	uint64_t id = journal_create ( doc );
+	bool fine = id != 0 && journal_set ( doc, id, "name.value", "\"Interface panel\"" ) && placing_at ( at, id, given.get ( "x" ), given.get ( "y" ), given.get ( "z" ) ) && journal_add ( doc, id, "interface_panel" ) && journal_add ( doc, id, "interface_page" );
+
+	if ( fine && named )
+		fine = journal_set ( doc, id, "interface_page.file", actions_quoted ( file ).get ( ) );
+
+	if ( fine && curve && curve [ 0 ] )
+		fine = journal_set ( doc, id, "interface_panel.curve", curve );
+
+	if ( !fine ) {
+
+		out.message = doc.problem;
+
+		return false;
+
+	}
+
+	at.selection.clear ( );
+	at.selection.push ( id );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
+	out.message = stock::text ( named ? "it shows the page while the game runs and in the scene view" : "name a page in interface_page.file, or make one with page_create" );
 
 	return true;
 

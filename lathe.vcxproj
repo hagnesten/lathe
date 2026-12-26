@@ -5448,6 +5448,10 @@
       <lathe_part>src/play/minds/minds.cpp</lathe_part>
       <lathe_quick_part>src/play/filtering/filtering.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\play\paneling\paneling.cpp">
+      <lathe_part>src/play/minds/minds.cpp</lathe_part>
+      <lathe_quick_part>src/play/filtering/filtering.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\play\passing\passing.cpp">
       <lathe_part>src/play/minds/minds.cpp</lathe_part>
       <lathe_quick_part>src/play/filtering/filtering.cpp</lathe_quick_part>
@@ -10104,6 +10108,7 @@
     <ClInclude Include="src\play\overhearing\overhearing.h" />
     <ClInclude Include="src\play\pacing\pacing.h" />
     <ClInclude Include="src\play\pages\pages.h" />
+    <ClInclude Include="src\play\paneling\paneling.h" />
     <ClInclude Include="src\play\passing\passing.h" />
     <ClInclude Include="src\play\perusing\perusing.h" />
     <ClInclude Include="src\play\phoning\phoning.h" />

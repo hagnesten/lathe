@@ -80,7 +80,7 @@ void play::presenting_all ( code::module_output& output, world::world& in ) {
 		lathe::ui_page_ask ask;
 		lathe::ui_page_told told;
 
-		if ( !world::cells_read ( in, one, in.types.interface_page, made ) || !made.on )
+		if ( !world::cells_read ( in, one, in.types.interface_page, made ) || !made.on || world::world_has ( in, one, in.types.interface_panel ) )
 			continue;
 
 		ask.file = world::cells_text ( in, made.file );

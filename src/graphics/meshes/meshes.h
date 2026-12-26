@@ -236,6 +236,7 @@ namespace graphics {
 		bool laid = false;
 		bool own_finish = false;
 		int32_t caster = -1;
+		bool bright = false;
 
 	};
 
