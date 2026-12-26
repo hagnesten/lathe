@@ -26,6 +26,7 @@
 #include "graphics/clouds/clouds.h"
 #include "graphics/creases/creases.h"
 #include "graphics/traced/around/around.h"
+#include "graphics/traced/crowding/crowding.h"
 #include "graphics/traced/lamping/lamping.h"
 #include "graphics/traced/creasing/creasing.h"
 #include "graphics/traced/meeting/meeting.h"
@@ -181,6 +182,9 @@ namespace graphics {
 		meeting_picture creasing;
 		settling_picture lamped;
 		lamping_choice lamps;
+		meeting_picture crowding;
+		settling_picture crowded;
+		crowding_choice crowd;
 		spread_picture spread;
 		mark_picture marks;
 		focus_picture focus;
@@ -313,6 +317,7 @@ namespace graphics {
 		settling_drawer settling;
 		relighting_drawer relighting;
 		lamping_drawer lamping;
+		lamping_drawer crowding;
 		creasing_drawer creasing;
 		streak_drawer streaks;
 		post_drawer post;
@@ -544,6 +549,8 @@ namespace graphics {
 	bool canvas_creased_fit ( canvas& paint, bool wanted, scene_target& target );
 
 	bool canvas_scene_gloss ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection, bool wanted );
+
+	bool canvas_crowd_rays ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, meeting_view& from );
 
 	bool canvas_shade_rays ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, meeting_view& from, bool sunned, bool lamped );
 

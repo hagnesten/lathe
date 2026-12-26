@@ -2371,6 +2371,9 @@
     <Filter Include="src\graphics\traced\creasing">
       <UniqueIdentifier>{9D5244D0-3138-191A-3734-C7B69CB56C05}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\traced\crowding">
+      <UniqueIdentifier>{F90086D6-D410-CDF8-6F14-48204C251DA3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\traced\lamping">
       <UniqueIdentifier>{706DD838-5E52-E62F-2C3D-AF2A46E17199}</UniqueIdentifier>
     </Filter>
@@ -9447,6 +9450,9 @@
     <ClCompile Include="src\graphics\traced\creasing\creasing.cpp">
       <Filter>src\graphics\traced\creasing</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\traced\crowding\crowding.cpp">
+      <Filter>src\graphics\traced\crowding</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\traced\lamping\lamping.cpp">
       <Filter>src\graphics\traced\lamping</Filter>
     </ClCompile>
@@ -16162,6 +16168,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\traced\creasing\creasing.h">
       <Filter>src\graphics\traced\creasing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\traced\crowding\crowding.h">
+      <Filter>src\graphics\traced\crowding</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\traced\lamping\lamping.h">
       <Filter>src\graphics\traced\lamping</Filter>

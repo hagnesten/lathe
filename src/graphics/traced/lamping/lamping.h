@@ -23,6 +23,8 @@ namespace graphics {
 
 	struct mesh_light;
 
+	extern const char* const lamping_one_source;
+
 	extern const char* const lamping_source;
 
 	struct lamping_drawer {
@@ -49,6 +51,8 @@ namespace graphics {
 
 	};
 
+	bool lamping_program ( lamping_drawer& drawer, gpu::device on, bool own, const char* source, const char* entry, const char* name );
+
 	bool lamping_begin ( lamping_drawer& drawer, gpu::device on, bool own );
 
 	void lamping_end ( lamping_drawer& drawer );
@@ -57,9 +61,13 @@ namespace graphics {
 
 	bool lamping_seen ( const float* view_projection, const mesh_lamp& lamp );
 
+	float lamping_away ( const mesh_lamp& lamp, const float* eye );
+
 	void lamping_choose ( const mesh_light& light, const float* view_projection, const float* eye, lamping_choice& choice );
 
 	void lamping_write ( const mesh_lamp& lamp, float* out );
+
+	bool lamping_run ( lamping_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, int64_t offset, int64_t bytes, const meeting_picture& into );
 
 	bool lamping_draw ( lamping_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, const lamping_choice& choice, const meeting_picture& into );
 

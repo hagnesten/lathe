@@ -108,7 +108,7 @@
 #define MESH_SKY_BRIGHTEST 60000.0f
 #define MESH_SH_TERMS 9
 #define MESH_LAMP_SETS_MOST 32
-#define MESH_PASS_ITEMS 26
+#define MESH_PASS_ITEMS 27
 #define MESH_RINGS 12
 #define MESH_RINGS_NEAR 4
 #define MESH_RINGS_ACROSS 4
@@ -179,6 +179,8 @@ namespace graphics {
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 	};
+
+	struct crowding_choice;
 
 	struct lamping_choice;
 
@@ -333,6 +335,7 @@ namespace graphics {
 		float wide = 0.0f;
 		bool shadows = false;
 		bool traced = false;
+		bool crowded = false;
 		int32_t shadow_first = -1;
 		int32_t shadow_tiles = 0;
 		uint64_t key = 0;
@@ -412,6 +415,7 @@ namespace graphics {
 		uint32_t spilled = 0;
 		uint32_t sunned = 0;
 		uint32_t lamped = 0;
+		uint32_t crowded = 0;
 		uint32_t baked = 0;
 		uint32_t silvers = 0;
 		gpu::bind_set set;
@@ -493,6 +497,9 @@ namespace graphics {
 		gpu::texture lamped;
 		int32_t lamped_binding = 0;
 		const lamping_choice* lamped_by = nullptr;
+		gpu::texture crowded;
+		int32_t crowded_binding = 0;
+		const crowding_choice* crowded_by = nullptr;
 		gpu::texture spread;
 		int32_t spread_binding = 0;
 		int32_t deep_binding = 0;

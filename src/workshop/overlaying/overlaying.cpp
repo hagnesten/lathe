@@ -51,6 +51,15 @@ void workshop::overlaying_left ( const tools::summary_frames& seen, stock::list 
 
 	}
 
+	if ( seen.left [ static_cast < int32_t > ( tools::profile_left::CROWDED ) ] > 0.0 ) {
+
+		overlaying_count ( line, seen.left [ static_cast < int32_t > ( tools::profile_left::CROWDED ) ] );
+		line.add ( " lamps share three rays a pixel" );
+		out.push ( line.take ( ) );
+		line.clear ( );
+
+	}
+
 	if ( seen.left [ static_cast < int32_t > ( tools::profile_left::FLAKES ) ] > 0.0 ) {
 
 		overlaying_count ( line, seen.left [ static_cast < int32_t > ( tools::profile_left::FLAKES_LEFT ) ] );

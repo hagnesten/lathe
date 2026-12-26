@@ -2013,6 +2013,10 @@ bool graphics::canvas_scene_shadows ( canvas& paint, gpu::commands list, scene_v
 
 	stays_casters ( meshes, view.light, view.items.data ( ), count, view.standing );
 	reaching_view ( meshes, view.view_projection, view.light.origin, canvas_scene_alone ( view ) );
+
+	if ( target.crowding.width > 0 && !meshes.sun_lacking )
+		crowding_mark ( view.light, target.lamps, target.crowd );
+
 	reaching_lamps ( meshes, view.view_projection, view.eye, high, view.light, view.standing, items, count );
 
 	bool fine = shadows_pass ( meshes, list, view.light, view.standing, items, count ) && shelves_draw ( meshes, list, view.light, view.view_projection, view.eye, high, view.standing, items, count );
@@ -2086,6 +2090,7 @@ void graphics::canvas_traced_end ( canvas& paint ) {
 	settling_end ( paint.settling );
 	relighting_end ( paint.relighting );
 	lamping_end ( paint.lamping );
+	lamping_end ( paint.crowding );
 	creasing_end ( paint.creasing );
 	paint.meshes.met = nullptr;
 	paint.meshes.met_over = nullptr;
@@ -2108,7 +2113,7 @@ bool graphics::canvas_traced_start ( canvas& paint ) {
 
 	paint.meshes.walks = own;
 
-	if ( !meeting_begin ( paint.meeting, paint.meshes ) || !settling_begin ( paint.settling, paint.on ) || !relighting_begin ( paint.relighting, paint.on ) || !lamping_begin ( paint.lamping, paint.on, own ) || !creasing_begin ( paint.creasing, paint.on, own ) ) {
+	if ( !meeting_begin ( paint.meeting, paint.meshes ) || !settling_begin ( paint.settling, paint.on ) || !relighting_begin ( paint.relighting, paint.on ) || !lamping_begin ( paint.lamping, paint.on, own ) || !crowding_begin ( paint.crowding, paint.on, own ) || !creasing_begin ( paint.creasing, paint.on, own ) ) {
 
 		paint.problem = !paint.creasing.problem.empty ( ) ? paint.creasing.problem : !paint.meeting.problem.empty ( ) ? paint.meeting.problem : !paint.settling.problem.empty ( ) ? paint.settling.problem : !paint.relighting.problem.empty ( ) ? paint.relighting.problem : paint.lamping.problem;
 
@@ -2156,6 +2161,9 @@ bool graphics::canvas_lamps_fit ( canvas& paint, bool wanted, scene_target& targ
 		meeting_drop ( paint.meeting, target.lamping );
 		settling_drop ( paint.settling, target.lamped );
 		target.lamps = lamping_choice ( );
+		meeting_drop ( paint.meeting, target.crowding );
+		settling_drop ( paint.settling, target.crowded );
+		target.crowd = crowding_choice ( );
 
 	}
 
@@ -2288,6 +2296,28 @@ bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scen
 
 }
 
+bool graphics::canvas_crowd_rays ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, meeting_view& from ) {
+
+	if ( target.crowd.at.empty ( ) ) {
+
+		meeting_drop ( paint.meeting, target.crowding );
+		settling_drop ( paint.settling, target.crowded );
+
+		return true;
+
+	}
+
+	if ( target.crowding.width == 0 && ( !lamping_make ( paint.crowding, target.width, target.height, target.crowding ) || !settling_make ( paint.settling, target.width, target.height, target.crowded ) ) )
+		return false;
+
+	from.fresh = 0;
+	from.turn = target.crowded.known && target.crowded.camera == view.camera ? target.crowded.turn : 0;
+	paint.meshes.eclipse.left [ static_cast < int32_t > ( tools::profile_left::CROWDED ) ] += target.crowd.at.count ( );
+
+	return crowding_draw ( paint.crowding, paint.shading, list, from, target.crowd, target.crowding ) && settling_draw ( paint.settling, list, from, target.crowding, view.camera, target.crowded );
+
+}
+
 bool graphics::canvas_shade_rays ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, meeting_view& from, bool sunned, bool lamped ) {
 
 	if ( lamped ) {
@@ -2296,6 +2326,11 @@ bool graphics::canvas_shade_rays ( canvas& paint, gpu::commands list, const scen
 			target.lamps = lamping_choice ( );
 
 		lamping_choose ( view.light, view.view_projection, view.eye, target.lamps );
+		target.crowd.at.clear ( );
+		target.crowd.reach = 0.0f;
+
+		if ( target.lamps.count == LAMPING_MOST && paint.meshes.rules.wants ( cull_rule::CROWDS ) )
+			crowding_choose ( view.light, view.view_projection, view.eye, target.lamps, target.crowd );
 
 	}
 
@@ -2309,7 +2344,7 @@ bool graphics::canvas_shade_rays ( canvas& paint, gpu::commands list, const scen
 	paint.shading.casting = true;
 	paint.shading.casters = sunned ? view.light.sun_casters : target.lamps.casters;
 
-	bool fine = around_gather ( paint.meshes, paint.shading, list, view.eye, view.light.origin, stock::max ( sunned ? view.light.shadow_reach : 0.0f, lamped ? target.lamps.reach : 0.0f ), view.standing, view.items.data ( ), view.items.count ( ), view.light.sees );
+	bool fine = around_gather ( paint.meshes, paint.shading, list, view.eye, view.light.origin, stock::max ( sunned ? view.light.shadow_reach : 0.0f, lamped ? stock::max ( target.lamps.reach, target.crowd.reach ) : 0.0f ), view.standing, view.items.data ( ), view.items.count ( ), view.light.sees );
 
 	if ( fine && sunned ) {
 
@@ -2324,7 +2359,7 @@ bool graphics::canvas_shade_rays ( canvas& paint, gpu::commands list, const scen
 		from.lamps = true;
 		from.fresh = target.lamps.fresh;
 		from.turn = target.lamped.known && target.lamped.camera == view.camera ? target.lamped.turn : 0;
-		fine = lamping_draw ( paint.lamping, paint.shading, list, from, target.lamps, target.lamping ) && settling_draw ( paint.settling, list, from, target.lamping, view.camera, target.lamped );
+		fine = lamping_draw ( paint.lamping, paint.shading, list, from, target.lamps, target.lamping ) && settling_draw ( paint.settling, list, from, target.lamping, view.camera, target.lamped ) && canvas_crowd_rays ( paint, list, view, target, from );
 
 	}
 
@@ -2518,6 +2553,8 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.sun_lacking = paint.shading.lacking;
 	paint.meshes.lamped = over || target.lamping.width == 0 || target.lamps.count == 0 ? gpu::texture ( ) : target.lamped.smooth [ ( SETTLING_SHADE_SMOOTHS - 1 ) % 2 ];
 	paint.meshes.lamped_by = &target.lamps;
+	paint.meshes.crowded = over || target.crowding.width == 0 ? gpu::texture ( ) : target.crowded.smooth [ ( SETTLING_SHADE_SMOOTHS - 1 ) % 2 ];
+	paint.meshes.crowded_by = &target.crowd;
 	paint.meshes.spill = view.post.spill.strength;
 	paint.meshes.mirror.before = paint.meshes.nearby && target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;
 
@@ -2560,6 +2597,8 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.sunned = gpu::texture ( );
 	paint.meshes.lamped = gpu::texture ( );
 	paint.meshes.lamped_by = nullptr;
+	paint.meshes.crowded = gpu::texture ( );
+	paint.meshes.crowded_by = nullptr;
 	gpu::pass_end ( list );
 
 	if ( !fine || target.samples == 1 )
@@ -3233,6 +3272,9 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	settling_drop ( paint.settling, target.lamped );
 	meeting_drop ( paint.meeting, target.creasing );
 	target.lamps = lamping_choice ( );
+	meeting_drop ( paint.meeting, target.crowding );
+	settling_drop ( paint.settling, target.crowded );
+	target.crowd = crowding_choice ( );
 	gpu::texture_destroy ( paint.on, target.gloss );
 	spreading_drop ( paint.on, target.spread );
 	marking_drop ( paint.on, target.marks );

@@ -2,6 +2,7 @@
 #include "graphics/holes/holes.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/shadows/shadows.h"
+#include "graphics/traced/crowding/crowding.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
@@ -28,7 +29,7 @@ int32_t graphics::shelves_wanted ( const mesh_lamp& lamp, const float* eye, floa
 	while ( size < SHELF_LARGEST && static_cast < float > ( size ) < wanted )
 		size *= 2;
 
-	return size;
+	return lamp.crowded ? stock::max ( size >> CROWDING_COARSER, SHELF_CELL ) : size;
 
 }
 

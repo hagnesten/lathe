@@ -10,7 +10,7 @@
 #include "stock/strings/writer/writer.h"
 #include "tools/profiler/marks/marks.h"
 
-constinit const char* const graphics::lamping_source =
+constinit const char* const graphics::lamping_one_source =
 	"[pass] texture2d met_gloss;\n"
 	"[pass] image2d < rgba32ui > met_hits;\n"
 	"[pass] buffer < float4 > lamped_rows;\n"
@@ -20,11 +20,11 @@ constinit const char* const graphics::lamping_source =
 	"\treturn round / sqrt ( max ( 1.0 - round * round / max ( gap * gap, 0.000001 ), 0.04 ) );\n"
 	"}\n"
 	"\n"
-	"float2 lamped_one ( uint which, float3 start, float3 flat, float2 chance ) {\n"
-	"\tfloat4 place = lamped_rows [ which * 4u ];\n"
-	"\tfloat4 aim = lamped_rows [ which * 4u + 1u ];\n"
-	"\tfloat4 side = lamped_rows [ which * 4u + 2u ];\n"
-	"\tfloat4 made = lamped_rows [ which * 4u + 3u ];\n"
+	"float2 lamped_one ( uint at, float3 start, float3 flat, float2 chance ) {\n"
+	"\tfloat4 place = lamped_rows [ at ];\n"
+	"\tfloat4 aim = lamped_rows [ at + 1u ];\n"
+	"\tfloat4 side = lamped_rows [ at + 2u ];\n"
+	"\tfloat4 made = lamped_rows [ at + 3u ];\n"
 	"\tfloat2 clear = float2 ( 1.0, -0.5 );\n"
 	"\tfloat3 to_lamp = place.xyz - start;\n"
 	"\tfloat gap = length ( to_lamp );\n"
@@ -59,7 +59,9 @@ constinit const char* const graphics::lamping_source =
 	"\tfloat met = as_float ( hit.x );\n"
 	"\treturn float2 ( 0.0, 2.0 * sqrt ( length ( wide ) * length ( high ) ) * met / max ( far - met, 0.01 ) );\n"
 	"}\n"
-	"\n"
+	"\n";
+
+constinit const char* const graphics::lamping_source =
 	"compute ( 8, 8, 1 ) void lamped_trace ( uint3 thread : thread_id ) {\n"
 	"\tfloat4 size = met_knobs.size;\n"
 	"\tif ( float ( thread.x ) >= size.x || float ( thread.y ) >= size.y )\n"
@@ -77,26 +79,26 @@ constinit const char* const graphics::lamping_source =
 	"\tfloat3 look = met_looked ( full, depth, flat, met_even ( thread.yx + 977u, turn ) );\n"
 	"\tfloat3 start = met_knobs.eye.xyz + look + flat * ( 0.0005 + length ( look ) * size.w );\n"
 	"\tfloat2 first = lamped_one ( 0u, start, flat, met_chance ( thread.xy, turn ) );\n"
-	"\tfloat2 second = lamped_one ( 1u, start, flat, met_chance ( thread.xy + uint2 ( 3571u, 811u ), turn ) );\n"
-	"\tfloat2 third = lamped_one ( 2u, start, flat, met_chance ( thread.xy + uint2 ( 1223u, 6007u ), turn ) );\n"
+	"\tfloat2 second = lamped_one ( 4u, start, flat, met_chance ( thread.xy + uint2 ( 3571u, 811u ), turn ) );\n"
+	"\tfloat2 third = lamped_one ( 8u, start, flat, met_chance ( thread.xy + uint2 ( 1223u, 6007u ), turn ) );\n"
 	"\tuint met = first.x * second.x * third.x < 0.5 ? 0u : 4294967295u;\n"
 	"\tstore ( met_hits, at, uint4 ( as_uint ( first.y ), met, as_uint ( second.y ), as_uint ( third.y ) ) );\n"
 	"\tstore ( lamped_open, at, float4 ( first.x, second.x, third.x, 1.0 ) );\n"
 	"}\n";
 
-bool graphics::lamping_begin ( lamping_drawer& drawer, gpu::device on, bool own ) {
+bool graphics::lamping_program ( lamping_drawer& drawer, gpu::device on, bool own, const char* source, const char* entry, const char* name ) {
 
 	const char* names [ LAMPING_ITEMS ] = { "met_scene", "met_deep", "met_facing", "met_gloss", "met_hits", "lamped_open", "lamped_rows" };
 	shade::result code;
 	gpu::pipeline_desc desc;
-	stock::text source = stock::writer ( ).add ( facings_source ).add ( walking_source ( own ) ).add ( meeting_rays_source ).add ( lamping_source ).take ( );
+	stock::text whole = stock::writer ( ).add ( facings_source ).add ( walking_source ( own ) ).add ( meeting_rays_source ).add ( lamping_one_source ).add ( source ).take ( );
 
 	drawer.on = on;
-	drawer.memory.name = "traced lamps";
+	drawer.memory.name = name;
 	drawer.memory.uses = GPU_BUFFER_STORAGE;
 	drawer.memory.alignment = stock::max < int64_t > ( gpu::device_limits ( on ).storage_offset_alignment, 16 );
 
-	if ( !shaders_compile ( source.get ( ), "lamped_trace", code, drawer.problem ) )
+	if ( !shaders_compile ( whole.get ( ), entry, code, drawer.problem ) )
 		return false;
 
 	const shade::reflection* stages [ 1 ] = { &code.reflect };
@@ -113,7 +115,7 @@ bool graphics::lamping_begin ( lamping_drawer& drawer, gpu::device on, bool own 
 	desc.layouts [ 0 ] = drawer.layouts [ 0 ];
 	desc.layouts [ 1 ] = drawer.layouts [ 1 ];
 	desc.draw_data_size = sizeof ( meeting_knobs );
-	desc.name = "lamp rays";
+	desc.name = name;
 	drawer.pipeline = gpu::pipeline_make ( on, desc );
 	fine = fine && drawer.pipeline.value;
 
@@ -121,6 +123,12 @@ bool graphics::lamping_begin ( lamping_drawer& drawer, gpu::device on, bool own 
 		drawer.problem = stock::text ( "the pipeline that sends rays to lamps could not be made" );
 
 	return fine;
+
+}
+
+bool graphics::lamping_begin ( lamping_drawer& drawer, gpu::device on, bool own ) {
+
+	return lamping_program ( drawer, on, own, lamping_source, "lamped_trace", "lamp rays" );
 
 }
 
@@ -176,6 +184,17 @@ bool graphics::lamping_seen ( const float* view_projection, const mesh_lamp& lam
 
 }
 
+float graphics::lamping_away ( const mesh_lamp& lamp, const float* eye ) {
+
+	float away = 0.0f;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		away += ( lamp.position [ c ] - eye [ c ] ) * ( lamp.position [ c ] - eye [ c ] );
+
+	return stock::sqrt ( away );
+
+}
+
 void graphics::lamping_choose ( const mesh_light& light, const float* view_projection, const float* eye, lamping_choice& choice ) {
 
 	lamping_choice made;
@@ -193,12 +212,7 @@ void graphics::lamping_choose ( const mesh_light& light, const float* view_proje
 		if ( !lamp.traced || !lamp.shadows || !lamping_seen ( view_projection, lamp ) )
 			continue;
 
-		float away = 0.0f;
-
-		for ( int32_t c = 0; c < 3; c++ )
-			away += ( lamp.position [ c ] - eye [ c ] ) * ( lamp.position [ c ] - eye [ c ] );
-
-		float weight = stock::sqrt ( away ) - lamp.range;
+		float weight = lamping_away ( lamp, eye ) - lamp.range;
 		int32_t at = made.count;
 
 		while ( at > 0 && weight < weights [ at - 1 ] )
@@ -268,13 +282,9 @@ void graphics::lamping_choose ( const mesh_light& light, const float* view_proje
 			continue;
 
 		const mesh_lamp& lamp = light.lamps [ made.at [ slot ] ];
-		float away = 0.0f;
-
-		for ( int32_t c = 0; c < 3; c++ )
-			away += ( lamp.position [ c ] - eye [ c ] ) * ( lamp.position [ c ] - eye [ c ] );
 
 		made.keys [ slot ] = lamp.key;
-		made.reach = stock::max ( made.reach, stock::sqrt ( away ) + lamp.range );
+		made.reach = stock::max ( made.reach, lamping_away ( lamp, eye ) + lamp.range );
 
 	}
 
@@ -301,24 +311,12 @@ void graphics::lamping_write ( const mesh_lamp& lamp, float* out ) {
 
 }
 
-bool graphics::lamping_draw ( lamping_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, const lamping_choice& choice, const meeting_picture& into ) {
+bool graphics::lamping_run ( lamping_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, int64_t offset, int64_t bytes, const meeting_picture& into ) {
 
-	tools::mark_scope marked ( "lamp rays", tools::mark_group::PASS );
 	const gpu::texture pictures [ LAMPING_ITEMS - 2 ] = { view.surfaces->deep, view.surfaces->facing, view.gloss, into.hits, into.light };
 	gpu::bind_item items [ LAMPING_ITEMS ];
 	meeting_knobs knobs;
-	float rows [ LAMPING_BYTES / 4 ] = { };
-	int64_t offset = 0;
-	uint8_t* written = instances_take ( drawer.on, drawer.memory, LAMPING_BYTES, offset );
 
-	if ( !written )
-		return false;
-
-	for ( int32_t slot = 0; slot < LAMPING_MOST; slot++ )
-		if ( choice.held [ slot ] )
-			lamping_write ( view.light->lamps [ choice.at [ slot ] ], rows + slot * LAMPING_ROWS * 4 );
-
-	stock::bytes_copy ( written, rows, LAMPING_BYTES );
 	meeting_knobs_fill ( view, into, knobs );
 	items [ 0 ].slot = drawer.bindings [ 0 ];
 	walking_bind ( around.walk, around.scene, items [ 0 ] );
@@ -333,7 +331,7 @@ bool graphics::lamping_draw ( lamping_drawer& drawer, const around_state& around
 	items [ LAMPING_ITEMS - 1 ].slot = drawer.bindings [ LAMPING_ITEMS - 1 ];
 	items [ LAMPING_ITEMS - 1 ].data = drawer.memory.buffer;
 	items [ LAMPING_ITEMS - 1 ].offset = offset;
-	items [ LAMPING_ITEMS - 1 ].size = LAMPING_BYTES;
+	items [ LAMPING_ITEMS - 1 ].size = bytes;
 
 	gpu::bind_set set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, LAMPING_ITEMS );
 	bool fine = set.value && gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, &knobs, sizeof ( knobs ) ) && gpu::bind_set_use ( list, 1, set ) && gpu::dispatch ( list, ( into.width + 7 ) / 8, ( into.height + 7 ) / 8, 1 );
@@ -341,5 +339,25 @@ bool graphics::lamping_draw ( lamping_drawer& drawer, const around_state& around
 	gpu::bind_set_destroy ( drawer.on, set );
 
 	return fine;
+
+}
+
+bool graphics::lamping_draw ( lamping_drawer& drawer, const around_state& around, gpu::commands list, const meeting_view& view, const lamping_choice& choice, const meeting_picture& into ) {
+
+	tools::mark_scope marked ( "lamp rays", tools::mark_group::PASS );
+	float rows [ LAMPING_BYTES / 4 ] = { };
+	int64_t offset = 0;
+	uint8_t* written = instances_take ( drawer.on, drawer.memory, LAMPING_BYTES, offset );
+
+	if ( !written )
+		return false;
+
+	for ( int32_t slot = 0; slot < LAMPING_MOST; slot++ )
+		if ( choice.held [ slot ] )
+			lamping_write ( view.light->lamps [ choice.at [ slot ] ], rows + slot * LAMPING_ROWS * 4 );
+
+	stock::bytes_copy ( written, rows, LAMPING_BYTES );
+
+	return lamping_run ( drawer, around, list, view, offset, LAMPING_BYTES, into );
 
 }

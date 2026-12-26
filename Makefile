@@ -772,6 +772,7 @@ SOURCES = \
 	src/graphics/traced/bending/bending.cpp \
 	src/graphics/traced/blowing/blowing.cpp \
 	src/graphics/traced/creasing/creasing.cpp \
+	src/graphics/traced/crowding/crowding.cpp \
 	src/graphics/traced/lamping/lamping.cpp \
 	src/graphics/traced/meeting/meeting.cpp \
 	src/graphics/traced/pools/pools.cpp \
@@ -3040,6 +3041,7 @@ HEADERS = \
 	src/graphics/traced/bending/bending.h \
 	src/graphics/traced/blowing/blowing.h \
 	src/graphics/traced/creasing/creasing.h \
+	src/graphics/traced/crowding/crowding.h \
 	src/graphics/traced/lamping/lamping.h \
 	src/graphics/traced/meeting/meeting.h \
 	src/graphics/traced/pools/pools.h \

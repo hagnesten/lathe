@@ -21,13 +21,14 @@ namespace graphics {
 		OWN_RAYS,
 		OWN_RAYS_ALL,
 		CARD_RAYS,
+		CROWDS,
 		COUNT
 
 	};
 
 	struct cull_rules {
 
-		bool off [ static_cast < int32_t > ( cull_rule::COUNT ) ] = { false, false, false, false, false, true, false, false, false, false, true, false };
+		bool off [ static_cast < int32_t > ( cull_rule::COUNT ) ] = { false, false, false, false, false, true, false, false, false, false, true, false, false };
 		int32_t pictures = 0;
 		int32_t models = 0;
 

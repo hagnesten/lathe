@@ -36,6 +36,7 @@ The tick rate is how many ticks run each second, from 1 to 1000; 60 by default. 
 | `own_rays` | on | Trace the rays of [bounced light](play.md#bounced-light) in plain shaders where a graphics card has nothing for it |
 | `own_rays_all` | off | Do the same for mirrors, creases and traced shadows, which takes longer |
 | `card_rays` | on | Trace with what the graphics card has for it; off traces as if it had nothing |
+| `lamp_crowds` | on | Let every lamp with `traced` send rays, not only the three nearest: all others share three rays in each pixel |
 | `keep` | 10 | Seconds an asset stays loaded after the game drops it ([loading ahead](scripting.md#loading-files-ahead)), from 0 to 86400 |
 
 Change them on the Project page of the Settings view (`settings_show page=project`), or with `project_set field=tick_rate value=128` from the console, `lathe do` or MCP. They are kept in the project file as one line, written only when something differs from the defaults:

@@ -13,7 +13,8 @@ constinit const graphics::cull_row graphics::cull_rows [ static_cast < int32_t >
 	{ "flakes", "Draw flakes", "Draw models split into flakes part by part, each as finely as it shows" },
 	{ "own_rays", "Trace without hardware", "Let bounced light trace its rays in plain shaders on graphics cards that have nothing for it" },
 	{ "own_rays_all", "Trace all without hardware", "Let mirrors, creases and traced shadows do so too, which takes longer" },
-	{ "card_rays", "Use ray hardware", "Trace with what the graphics card has for it; off traces as if it had nothing, to compare" }
+	{ "card_rays", "Use ray hardware", "Trace with what the graphics card has for it; off traces as if it had nothing, to compare" },
+	{ "lamp_crowds", "Trace many lamps", "Let every traced lamp send rays, however many there are, with three rays from each pixel" }
 };
 
 bool graphics::cull_rules::wants ( cull_rule which ) const {

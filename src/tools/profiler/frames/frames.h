@@ -67,6 +67,7 @@ namespace tools {
 		SHADOWS_KEPT,
 		FLAKES,
 		FLAKES_LEFT,
+		CROWDED,
 		COUNT
 
 	};
