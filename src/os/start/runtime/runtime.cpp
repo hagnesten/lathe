@@ -11,6 +11,21 @@ int _fltused = 0;
 
 __attribute__ ( ( naked ) ) void __chkstk ( ) {
 
+#if defined ( __aarch64__ )
+
+	__asm__ (
+		"lsl x16, x15, #4\n"
+		"mov x17, sp\n"
+		"1:\n"
+		"sub x17, x17, #4096\n"
+		"subs x16, x16, #4096\n"
+		"ldr xzr, [x17]\n"
+		"b.gt 1b\n"
+		"ret\n"
+	);
+
+#else
+
 	__asm__ (
 		"push %rcx\n"
 		"push %rax\n"
@@ -30,6 +45,8 @@ __attribute__ ( ( naked ) ) void __chkstk ( ) {
 		"pop %rcx\n"
 		"ret\n"
 	);
+
+#endif
 
 }
 

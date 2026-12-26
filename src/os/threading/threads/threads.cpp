@@ -180,8 +180,13 @@ int64_t os::thread_stack_size ( ) {
 	uint64_t top = 0;
 	uint64_t bottom = 0;
 
+#if defined ( __aarch64__ )
+	__asm__ ( "ldr %0, [x18, #0x8]" : "=r" ( top ) );
+	__asm__ ( "ldr %0, [x18, #0x1478]" : "=r" ( bottom ) );
+#else
 	__asm__ ( "movq %%gs:0x8, %0" : "=r" ( top ) );
 	__asm__ ( "movq %%gs:0x1478, %0" : "=r" ( bottom ) );
+#endif
 
 	return static_cast < int64_t > ( top - bottom );
 
@@ -191,7 +196,11 @@ int64_t os::thread_stack_left ( ) {
 
 	uint64_t bottom = 0;
 
+#if defined ( __aarch64__ )
+	__asm__ ( "ldr %0, [x18, #0x1478]" : "=r" ( bottom ) );
+#else
 	__asm__ ( "movq %%gs:0x1478, %0" : "=r" ( bottom ) );
+#endif
 
 	return static_cast < int64_t > ( reinterpret_cast < uint64_t > ( __builtin_frame_address ( 0 ) ) - bottom );
 
