@@ -1,6 +1,7 @@
 #include "code/compile/back/arm64/arm_select/arm_select.h"
 #include "code/compile/back/arm64/arm_dividing/arm_dividing.h"
 #include "code/compile/back/arm64/arm_fields/arm_fields.h"
+#include "code/compile/back/arm64/arm_known/arm_known.h"
 #include "code/compile/back/arm64/arm_lanes/arm_lanes.h"
 #include "stock/essentials/bits/bits.h"
 
@@ -1411,6 +1412,9 @@ void code::arm_select_instruction ( select_state& s, int32_t value ) {
 			return;
 
 		case ir_op::CALL:
+
+			if ( arm_known_call ( s, value ) )
+				return;
 
 			arm_select_call ( s, value );
 

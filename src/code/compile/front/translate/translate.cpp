@@ -28,6 +28,7 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 	t.module.debug = settings.debug;
 	t.module.in_memory = settings.debug && !settings.optimize;
 	t.module.optimize = settings.optimize;
+	t.module.hosted = settings.hosted;
 
 	out.folders = settings.folders;
 	out.defines = settings.defines;

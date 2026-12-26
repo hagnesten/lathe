@@ -336,6 +336,7 @@ namespace code {
 		bool debug = false;
 		bool in_memory = false;
 		bool optimize = false;
+		bool hosted = true;
 		stock::list < ir_symbol > symbols;
 		stock::list < ir_function > functions;
 		stock::text directives;
