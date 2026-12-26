@@ -4,7 +4,7 @@ Lathe's editor (`src/workshop`): its window and views, the actions behind every 
 
 ## The editor window
 
-![The editor playing a new project made from the 2D starter, with its three entities in the hierarchy](../media/editor.png)
+![The editor playing a new project made from the platformer starter: the player on the ground between its platforms and a crate](../media/editor.png)
 
 ```
 lathe --editor [--light | --dark]
