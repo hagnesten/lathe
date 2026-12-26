@@ -76,7 +76,7 @@ steps 8 12
 | Field of `cels_2d` | Default | What it does |
 | --- | --- | --- |
 | `sheet` | none | the `.cels` file |
-| `first`, `wears` | empty | the clip and the look it starts with; empty is the first in the file |
+| `first`, `wears` | empty | the clip and the look it starts with; empty is the first in the file, or for a look the one [a parent wears](#looks-for-a-whole-figure) |
 | `shows` | empty | the cell it stays on, by name, in place of a clip |
 | `clip`, `look`, `cell` | 0 | what a script chose, over those three |
 | `time`, `speed`, `playing` | 0, 1, on | seconds into the clip, how fast they pass, and whether they do |
@@ -86,6 +86,14 @@ A script calls `play ( "hit" )` to start a clip over, `keep ( "walk" )` to start
 `lathe_animate` moves the clip on with the tick and sets the sprite's `frame`, `columns`, `rows`, and its `picture`, `normals`, `size` and `pivot` where the file says them. A `flat_3d` shows only sheets split evenly.
 
 A sheet need not hold an animation. One of props, icons or panels has cells with names, and `shows` or a script's `show ( "crate" )` puts one of them on the sprite, which stays on it until `play`, `keep` or another `show`. A sprite with a `stretch_2d` takes the border of the cell it shows as its `cut` and keeps its own size, so one sheet can hold every panel of a game. In a picture field, `props.png#frames=props.cels,crate` gives a named cell alone ([importing.md](importing.md#parts-of-a-picture)).
+
+#### Looks for a whole figure
+
+![A knight made of six sprites, twice: in plain steel and in the gilded look, which only the body names](../media/sprite-looks.png)
+
+A look is another picture laid out the same way, and a figure is often several sprites: a body, a head, a shield, a sword. A `cels_2d` that names no look of its own wears what the nearest parent wears, if its own sheet has a look of that name. So one `wear ( "gilded" )` on the body dresses the whole figure, a part whose sheet knows no such look stays as it is, and a part with a look of its own keeps it: a borrowed sword stays the borrowed sword. In the inspector Look says "As its parent" for such a part. Skinned sprites change with the rest, since only the picture is swapped.
+
+#### Colliding as drawn
 
 With a `collider_2d` whose shape is outline and an `outline_2d` ([physics.md](physics.md#outlines)), the outline takes the shape of each frame that has one, flips included, so what is hit follows the picture. `cels_trace` draws the shapes from the picture itself.
 

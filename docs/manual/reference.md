@@ -1760,7 +1760,7 @@ Plays the clips of a drawn sprite sheet, by their names
 | --- | --- | --- | --- |
 | `sheet` | `text` |  | A .cels file: the cells, looks and clips of a sprite sheet |
 | `first` | `text` |  | The clip it starts with; empty is the file's first |
-| `wears` | `text` |  | The look it starts with; empty is the file's first |
+| `wears` | `text` |  | The look it starts with; empty is the one a parent wears, or else the file's first |
 | `clip` | `uint32_t` | `0` | The clip a script set, as event_key of its name; 0 is the first |
 | `look` | `uint32_t` | `0` | The look a script set, as event_key of its name; 0 is the first |
 | `time` | `float` | `0.0f` | Seconds into the clip |

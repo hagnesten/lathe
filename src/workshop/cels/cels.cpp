@@ -144,7 +144,7 @@ void workshop::cels_register ( action_registry& registry ) {
 			.arguments = {
 				id,
 				{ .name = "clip", .tip = "The clip; an empty one is the file's first" },
-				{ .name = "look", .tip = "The look; an empty one is the file's first" },
+				{ .name = "look", .tip = "The look; an empty one is what a parent wears, or else the file's first" },
 				{ .name = "cell", .tip = "The cell to show in place of a clip, by its name or number; an empty one plays the clip again" }
 			}
 		},

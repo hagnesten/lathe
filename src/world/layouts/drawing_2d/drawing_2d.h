@@ -135,7 +135,7 @@ namespace world {
 
 		ROWS_FIELD ( lathe::cels_2d, sheet, .asset = TYPES_ASSET_CELS, .tip = "A .cels file: the cells, looks and clips of a sprite sheet" ),
 		ROWS_FIELD ( lathe::cels_2d, first, .tip = "The clip it starts with; empty is the file's first" ),
-		ROWS_FIELD ( lathe::cels_2d, wears, .tip = "The look it starts with; empty is the file's first" ),
+		ROWS_FIELD ( lathe::cels_2d, wears, .tip = "The look it starts with; empty is the one a parent wears, or else the file's first" ),
 		ROWS_FIELD ( lathe::cels_2d, clip, .tip = "The clip a script set, as event_key of its name; 0 is the first" ),
 		ROWS_FIELD ( lathe::cels_2d, look, .tip = "The look a script set, as event_key of its name; 0 is the first" ),
 		ROWS_FIELD ( lathe::cels_2d, time, .tip = "Seconds into the clip" ),

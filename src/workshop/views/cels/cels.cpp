@@ -19,6 +19,7 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/strings/writer/writer.h"
 #include "world/cells/cells.h"
+#include "world/links/hierarchy/hierarchy.h"
 
 void workshop::views_cels ( shell& made ) {
 
@@ -861,6 +862,11 @@ bool workshop::views_cels_key ( shell& made, const world::world& in, world::enti
 	const play::cel_clip* clip = play::cel_clip_of ( file->made, held.clip, world::cells_text ( in, held.first ) );
 	const play::cel_look* look = play::cel_look_of ( file->made, held.look, world::cells_text ( in, held.wears ) );
 	int32_t picked = -1;
+	bool child = !clips && !cells && file->made.looks.count ( ) > 1 && world::hierarchy_parent ( in, one ).valid ( );
+	bool follows = child && held.look == 0 && !world::cells_text ( in, held.wears ) [ 0 ];
+
+	if ( child )
+		names.push ( stock::text ( CELS_VIEW_FOLLOWS ) );
 
 	for ( const play::cel_clip& other : file->made.clips )
 		if ( clips )
@@ -881,7 +887,7 @@ bool workshop::views_cels_key ( shell& made, const world::world& in, world::enti
 		return true;
 
 	int32_t cell = play::cel_cell_of ( file->made, held.cell, world::cells_text ( in, held.shows ) );
-	const char* shown = cells ? cell >= 0 ? file->made.frames [ cell ].name.get ( ) : CELS_VIEW_PLAYS : clips ? clip ? clip->name.get ( ) : "No such clip" : look ? look->name.get ( ) : "No such look";
+	const char* shown = cells ? cell >= 0 ? file->made.frames [ cell ].name.get ( ) : CELS_VIEW_PLAYS : clips ? clip ? clip->name.get ( ) : "No such clip" : follows ? CELS_VIEW_FOLLOWS : look ? look->name.get ( ) : "No such look";
 	int32_t row = gui::row ( ui, field.name.get ( ), made.look.space );
 	int32_t name = gui::label ( ui, cells ? "Cell" : clips ? "Clip" : "Look", gui::tone::TEXT_DIM );
 
@@ -897,7 +903,7 @@ bool workshop::views_cels_key ( shell& made, const world::world& in, world::enti
 	if ( made.play.playing )
 		gui::label ( ui, shown, gui::tone::TEXT, 1 );
 	else if ( gui::choice ( ui, field.name.get ( ), shown, names, picked ) && picked >= 0 && picked < names.count ( ) && !( names [ picked ] == shown ) )
-		pending = action_line ( "cels_use" ).entity ( "id", made.selected ).text ( cells ? "cell" : clips ? "clip" : "look", cells && picked == 0 ? stock::text ( ) : names [ picked ] ).take ( );
+		pending = action_line ( "cels_use" ).entity ( "id", made.selected ).text ( cells ? "cell" : clips ? "clip" : "look", ( cells || child ) && picked == 0 ? stock::text ( ) : names [ picked ] ).take ( );
 
 	gui::grow ( ui, place, 1.0f );
 	gui::end ( ui );

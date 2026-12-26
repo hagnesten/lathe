@@ -24,6 +24,7 @@
 #define CELS_VIEW_LEAST 160.0f
 #define CELS_VIEW_PIVOT "pivot"
 #define CELS_VIEW_PLAYS "Plays the clip"
+#define CELS_VIEW_FOLLOWS "As its parent"
 
 namespace workshop {
 

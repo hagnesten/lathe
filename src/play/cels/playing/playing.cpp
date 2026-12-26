@@ -169,6 +169,33 @@ void play::cel_show_all ( world::world& in ) {
 
 }
 
+const play::cel_look* play::cel_worn ( const world::world& in, world::entity one, const cel_sheet& from, const lathe::cels_2d& held ) {
+
+	const char* wears = world::cells_text ( in, held.wears );
+	world::entity up = held.look == 0 && !wears [ 0 ] && from.looks.count ( ) > 1 ? world::hierarchy_parent ( in, one ) : world::entity ( );
+
+	for ( int32_t i = 0; i < CEL_PARENTS_MOST && up.valid ( ); i++ ) {
+
+		lathe::cels_2d above;
+
+		if ( world::cells_read ( in, up, in.types.cels_2d, above ) ) {
+
+			const char* name = world::cells_text ( in, above.wears );
+			const cel_look* look = above.look != 0 || name [ 0 ] ? cel_look_of ( from, above.look, name ) : nullptr;
+
+			if ( look )
+				return look;
+
+		}
+
+		up = world::hierarchy_parent ( in, up );
+
+	}
+
+	return cel_look_of ( from, held.look, wears );
+
+}
+
 bool play::cel_show ( world::world& in, world::entity one ) {
 
 	lathe::cels_2d held;
@@ -191,7 +218,7 @@ bool play::cel_show ( world::world& in, world::entity one ) {
 	if ( cell >= 0 )
 		shown.frame = static_cast < uint32_t > ( cell );
 
-	cel_dress ( in, file->made, clip, cel_look_of ( file->made, held.look, world::cells_text ( in, held.wears ) ), held.time, shown );
+	cel_dress ( in, file->made, clip, cel_worn ( in, one, file->made, held ), held.time, shown );
 	cel_edges ( in, one, file->made, before.size, shown );
 
 	cel_outline ( in, one, file->made, shown );

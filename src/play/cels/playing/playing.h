@@ -7,6 +7,7 @@
 #include "world/world/world.h"
 
 #define CEL_EVENTS_MOST 64
+#define CEL_PARENTS_MOST 64
 #define CEL_RADIANS 0.017453292519943f
 
 namespace play {
@@ -30,6 +31,8 @@ namespace play {
 	bool cel_show ( world::world& in, world::entity one );
 
 	void cel_show_all ( world::world& in );
+
+	const cel_look* cel_worn ( const world::world& in, world::entity one, const cel_sheet& from, const lathe::cels_2d& held );
 
 	void cel_dress ( world::world& in, const cel_sheet& from, const cel_clip* clip, const cel_look* look, float time, lathe::sprite_2d& shown );
 
