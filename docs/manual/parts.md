@@ -2,7 +2,7 @@
 
 Parts many games need and nobody wants to write twice: a bag, health and mana, effects, abilities, quests and conversations. Each is a component. An entity that has it has the part, and a game that uses none pays nothing. The engine keeps their times and counts. What an item, a quest or a line is stands in the game's own [data tables](scripting.md#data-tables), so a designer changes it in the Table view.
 
-Everything has a name. The components keep the number that `lathe::event_key` makes from it, and every call takes the name in quotes. All of it is saved with the scene, sent over the network with its entity, and the same on every computer.
+Everything has a name. The components keep the number that `lathe::event_key` makes from it, and every call takes the name in quotes. All of it is saved with the scene, and in an online game it reaches every player who has the entity; see [Online](#online).
 
 | Component | Holds |
 | --- | --- |
@@ -188,8 +188,44 @@ The words in `needs`, `asks` and `learns` are facts of the `lathe::facts` that i
 
 To translate the words, keep names of a [string table](interface.md#languages) in `says` and look them up when they are shown.
 
+## Online
+
+The server decides, and every player who has the entity sees the result. The components above are replicated: an entity with `net_entity` sends what changed in them and nothing while they stand still. The engine's part runs where its answer counts:
+
+| Part | Runs on | Why |
+| --- | --- | --- |
+| Pickups | the server | two players can touch one coin in the same tick, and only one may get it |
+| Quests | the server | their goals are counted from words of the whole game, and a client that counted its own could finish them by itself |
+| Conversations | the server | a line changes facts, takes coins and opens gates; the server says which line comes, and the client only shows it |
+| Stats, effects and abilities | both | their times are the same sums everywhere, so a player's own character answers at once when it is [predicted](networking.md#prediction), and the server puts it right |
+
+So a client asks for what a player wants, and a system on the server does it. For a conversation:
+
+```cpp
+struct [[lathe::event ( to_server )]] answered {
+
+	int32_t sender = -1;
+	int32_t which = 0;
+
+};
+
+[[lathe::system ( tick )]]
+void hear_answers ( lathe::events < answered > heard, lathe::query < const lathe::net_entity&, lathe::talk&, lathe::facts& > heroes, lathe::rows < line > lines ) {
+
+	for ( const answered& one : heard )
+		for ( auto [ net, talk, known ] : heroes )
+			if ( net.owner == one.sender )
+				talk.answer ( lines, one.which, known );
+
+}
+```
+
+`answer` checks again that the line offers it, so a changed client cannot pick what it was not offered. Do the same for moving things in a bag, taking a quest and handing one in. What a client changes in these components by itself is put back by the server.
+
+The bag, facts and quests of a player reach the other players too, though a game need not show them. Keep what nobody else may learn in a component of the game that is not replicated.
+
 ## Saving
 
 A saved game holds the whole world and with it all of these. `lathe::saves` keeps several under names of their own, with a picture and a few words about each; see [scripting.md](scripting.md). `lathe::awards` keeps what is won across all of them.
 
-The components are in `sdk/lathe/bags.h`, `powers.h`, `quests.h` and `talks.h`. The engine's part is in `src/play/powering` and `src/play/questing`. Quests, conversations and pickups run on the server only in an online game.
+The components are in `sdk/lathe/bags.h`, `powers.h`, `quests.h` and `talks.h`. The engine's part is in `src/play/powering` and `src/play/questing`.

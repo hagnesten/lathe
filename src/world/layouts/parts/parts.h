@@ -94,7 +94,7 @@ namespace world {
 		ROWS_FIELD ( lathe::pickup, count, .least = 0.0, .tip = "How many there are" ),
 		ROWS_FIELD ( lathe::pickup, stack, .least = 1.0, .tip = "How many of it fit in one slot of a bag" ),
 		ROWS_FIELD ( lathe::pickup, again, .least = 0.0, .tip = "Seconds until it is there again; 0 removes the entity when it was picked up" ),
-		ROWS_FIELD ( lathe::pickup, left ),
+		ROWS_FIELD ( lathe::pickup, left, .step = 0.1f ),
 		ROWS_FIELD ( lathe::pickup, touch, .tip = "On goes into the bag of whoever touches it; off waits for the game" ),
 		ROWS_FIELD ( lathe::pickup, spare, .spare = true )
 
@@ -108,7 +108,7 @@ namespace world {
 		ROWS_FIELD ( lathe::stat, most ),
 		ROWS_FIELD ( lathe::stat, gain ),
 		ROWS_FIELD ( lathe::stat, rest ),
-		ROWS_FIELD ( lathe::stat, wait )
+		ROWS_FIELD ( lathe::stat, wait, .replicate = TYPES_REPLICATE_OFF )
 
 	};
 
@@ -126,9 +126,9 @@ namespace world {
 		ROWS_FIELD ( lathe::effect, what ),
 		ROWS_FIELD ( lathe::effect, how, .names = rows_names < lathe::effect_how > ( ) ),
 		ROWS_FIELD ( lathe::effect, amount ),
-		ROWS_FIELD ( lathe::effect, left ),
+		ROWS_FIELD ( lathe::effect, left, .step = 0.05f ),
 		ROWS_FIELD ( lathe::effect, every ),
-		ROWS_FIELD ( lathe::effect, next ),
+		ROWS_FIELD ( lathe::effect, next, .replicate = TYPES_REPLICATE_OFF ),
 		ROWS_FIELD ( lathe::effect, count )
 
 	};
@@ -145,11 +145,11 @@ namespace world {
 
 		ROWS_FIELD ( lathe::ability, what ),
 		ROWS_FIELD ( lathe::ability, state, .names = rows_names < lathe::ability_state > ( ) ),
-		ROWS_FIELD ( lathe::ability, time ),
+		ROWS_FIELD ( lathe::ability, time, .step = 0.05f ),
 		ROWS_FIELD ( lathe::ability, cast ),
 		ROWS_FIELD ( lathe::ability, lasts ),
 		ROWS_FIELD ( lathe::ability, rest ),
-		ROWS_FIELD ( lathe::ability, left ),
+		ROWS_FIELD ( lathe::ability, left, .step = 0.05f ),
 		ROWS_FIELD ( lathe::ability, used )
 
 	};
@@ -174,7 +174,7 @@ namespace world {
 
 		ROWS_FIELD ( lathe::quest, what ),
 		ROWS_FIELD ( lathe::quest, state, .names = rows_names < lathe::quest_state > ( ) ),
-		ROWS_FIELD ( lathe::quest, left ),
+		ROWS_FIELD ( lathe::quest, left, .step = 0.1f ),
 		ROWS_FIELD ( lathe::quest, hands_in ),
 		ROWS_FIELD ( lathe::quest, spare, .spare = true ),
 		ROWS_FIELD ( lathe::quest, words ),
@@ -197,8 +197,8 @@ namespace world {
 	inline constexpr field_row rows_fields < lathe::talk > [ ] = {
 
 		ROWS_FIELD ( lathe::talk, line ),
-		ROWS_FIELD ( lathe::talk, word ),
-		ROWS_FIELD ( lathe::talk, time ),
+		ROWS_FIELD ( lathe::talk, word, .replicate = TYPES_REPLICATE_OFF ),
+		ROWS_FIELD ( lathe::talk, time, .step = 0.05f ),
 		ROWS_FIELD ( lathe::talk, spare, .spare = true ),
 		ROWS_FIELD ( lathe::talk, other )
 
