@@ -1,4 +1,5 @@
 #include "content/cooking/letters/letters.h"
+#include "fonts/writing/styling/styling.h"
 #include "stock/strings/utf/utf.h"
 
 const content::letter_set content::letter_sets [ LETTERS_SETS ] = {
@@ -60,18 +61,32 @@ void content::letters_typed ( const stock::text& typed, stock::list < fonts::tri
 bool content::letters_cook ( const uint8_t* bytes, int64_t size, const stock::list < settled_setting >& settled, stock::list < uint8_t >& out, stock::text& why ) {
 
 	stock::list < fonts::trimming_span > wanted;
+	stock::list < uint8_t > styled;
+	stock::text style;
 	bool whole = false;
 
 	for ( const settled_setting& one : settled ) {
 
 		stock::text name ( one.rule->name );
 
-		if ( name == "letters" && one.value == "all" )
+		if ( name == "style" )
+			style = one.value;
+		else if ( name == "letters" && one.value == "all" )
 			whole = true;
 		else if ( name == "letters" )
 			letters_named ( one.value, wanted );
 		else if ( name == "also" )
 			letters_typed ( one.value, wanted );
+
+	}
+
+	if ( !style.empty ( ) ) {
+
+		if ( !fonts::styling_write ( fonts::view { bytes, size }, style, styled, why ) )
+			return false;
+
+		bytes = styled.data ( );
+		size = styled.count ( );
 
 	}
 

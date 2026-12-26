@@ -341,6 +341,42 @@ bool maps::map_load ( const stock::text& path, map_document& out, stock::text& w
 
 }
 
+bool maps::loading_opens ( const stock::text& path, stock::text& why ) {
+
+	map_document document;
+	map_tileset set;
+	map_object object;
+	stock::text ending = stock::path_extension ( path );
+
+	if ( loading_is_model ( path ) )
+		return loading_model ( path, object, set, why );
+
+	if ( loading_is_tileset ( path ) ) {
+
+		set.source = stock::path_name ( path );
+
+		return loading_tileset ( path, set, why );
+
+	}
+
+	if ( !stock::equal_folded ( ending.get ( ), "ldtkl" ) )
+		return map_load ( path, document, why );
+
+	stock::list < uint8_t > bytes;
+	stock::json_document json;
+
+	if ( !loading_bytes ( path, bytes, why ) )
+		return false;
+
+	if ( stock::json_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), json ) && stock::json_kind_of ( json, 0 ) == stock::json_kind::OBJECT )
+		return true;
+
+	why = stock::writer ( ).add ( "a level file's JSON is damaged at line " ).number ( json.line ).add ( ": " ).add ( json.problem.empty ( ) ? "it is not an object" : json.problem.get ( ) ).take ( );
+
+	return false;
+
+}
+
 void maps::loading_add ( stock::list < stock::text >& out, const stock::text& relative ) {
 
 	if ( !relative.empty ( ) && out.find ( relative ) < 0 )

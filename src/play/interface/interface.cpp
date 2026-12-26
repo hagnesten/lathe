@@ -264,7 +264,7 @@ bool play::interface_fonts_load ( const stock::text& root, const gui::sheet& mad
 
 		if ( !fonts::face_open ( fonts::view { out [ i ].bytes.data ( ), out [ i ].bytes.count ( ) }, 0, out [ i ].face ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( "the font " ).add ( font.name ).add ( " in " ).add ( path ).add ( " is not a font Lathe reads" ).get ( ) );
+			why = stock::text ( stock::writer ( ).add ( "the font " ).add ( font.name ).add ( " in " ).add ( path ).add ( " does not open: " ).add ( fonts::face_problem ( fonts::view { out [ i ].bytes.data ( ), out [ i ].bytes.count ( ) } ) ).get ( ) );
 
 			return false;
 

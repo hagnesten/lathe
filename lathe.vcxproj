@@ -2020,6 +2020,10 @@
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
       <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\fonts\writing\styling\styling.cpp">
+      <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
+      <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\fonts\writing\trimming\trimming.cpp">
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
       <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
@@ -8433,6 +8437,7 @@
     <ClInclude Include="src\fonts\text\shaping\shaping.h" />
     <ClInclude Include="src\fonts\text\spares\spares.h" />
     <ClInclude Include="src\fonts\writing\builder\builder.h" />
+    <ClInclude Include="src\fonts\writing\styling\styling.h" />
     <ClInclude Include="src\fonts\writing\trimming\trimming.h" />
     <ClInclude Include="src\gpu\backend\backend.h" />
     <ClInclude Include="src\gpu\blocks\blocks.h" />

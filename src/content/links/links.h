@@ -77,6 +77,8 @@ namespace content {
 
 	void links_read ( link_file& one );
 
+	void links_frames ( link_file& one, const stock::list < uint8_t >& bytes );
+
 	bool links_span ( const uint8_t* bytes, int64_t size, int64_t& at, int64_t& from, int64_t& end );
 
 	void links_mentions ( const uint8_t* bytes, int64_t size, bool code, stock::list < link_mention >& out );

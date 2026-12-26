@@ -155,6 +155,8 @@ namespace content {
 
 	bool checking_wanted ( const link_file& one );
 
+	stock::text checking_styled ( const stock::text& path );
+
 	uint64_t checking_stamp ( const link_file& one );
 
 	void checking_read ( const link_file& one, check_file& out );

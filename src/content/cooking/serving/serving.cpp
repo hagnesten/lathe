@@ -131,7 +131,10 @@ void content::serving_spell ( const stock::text& root, stock::list < settled_set
 
 	if ( folder.empty ( ) ) {
 
-		settled.clear ( );
+		settled [ letters ].value = stock::text ( "all" );
+
+		if ( also >= 0 )
+			settled [ also ].value = stock::text ( );
 
 		return;
 

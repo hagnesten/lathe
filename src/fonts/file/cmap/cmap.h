@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "fonts/file/view/view.h"
 
+#define CMAP_NO_ROMAN 0xFFFFFFFFu
 #define CMAP_NO_VARIANT 0xFFFFFFFFu
 #define CMAP_DEFAULT_VARIANT 0xFFFFFFFEu
 
@@ -14,6 +15,7 @@ namespace fonts {
 		view variants;
 		int32_t format = 0;
 		bool symbol = false;
+		bool roman = false;
 
 	};
 
@@ -28,6 +30,8 @@ namespace fonts {
 	uint32_t cmap_trimmed ( const view& sub, uint32_t code );
 
 	uint32_t cmap_groups ( const view& sub, uint32_t code, bool many_to_one );
+
+	uint32_t cmap_roman ( uint32_t code );
 
 	uint32_t cmap_find ( const cmap_table& map, uint32_t code );
 

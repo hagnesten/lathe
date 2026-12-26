@@ -88,6 +88,8 @@ namespace fonts {
 
 	bool face_open ( const view& file, int32_t index, face& out );
 
+	const char* face_problem ( const view& file );
+
 	uint32_t face_glyph ( const face& font, uint32_t code, uint32_t selector = 0 );
 
 	glyph_metrics face_glyph_metrics ( const face& font, uint32_t glyph );

@@ -6,6 +6,7 @@
 #include "content/teaching/teaching.h"
 #include "films/files/reading/reading.h"
 #include "fonts/file/face/face.h"
+#include "fonts/writing/styling/styling.h"
 #include "gui/game/sheet/sheet.h"
 #include "image/decoding/decoding.h"
 #include "jobs/loops/loops.h"
@@ -420,10 +421,8 @@ bool content::checking_films ( const stock::text& path, stock::text& why ) {
 bool content::checking_opens ( const stock::text& path, asset_kind kind, const stock::list < uint8_t >& bytes, stock::text& why ) {
 
 	image::picture picture;
-	fonts::face face;
 	models::model model;
 	models::splat_cloud cloud;
-	maps::map_document map;
 	grid table;
 	sound::caption_file captions;
 
@@ -445,7 +444,7 @@ bool content::checking_opens ( const stock::text& path, asset_kind kind, const s
 			return models::splats_read ( bytes.data ( ), bytes.count ( ), stock::path_extension ( path ), cloud, why );
 
 		case asset_kind::MAP:
-			return maps::map_load ( path, map, why );
+			return maps::loading_opens ( path, why );
 
 		case asset_kind::TABLE:
 			return grids_read ( path, bytes.data ( ), bytes.count ( ), table, why );
@@ -456,9 +455,9 @@ bool content::checking_opens ( const stock::text& path, asset_kind kind, const s
 
 		case asset_kind::FONT:
 
-			why = stock::text ( "it is not a font this reads" );
+			why = stock::text ( fonts::face_problem ( fonts::view { bytes.data ( ), bytes.count ( ) } ) );
 
-			return fonts::face_open ( fonts::view { bytes.data ( ), bytes.count ( ) }, 0, face );
+			return why.empty ( );
 
 		default:
 			return true;
@@ -473,9 +472,31 @@ bool content::checking_wanted ( const link_file& one ) {
 
 }
 
+stock::text content::checking_styled ( const stock::text& path ) {
+
+	stock::list < settled_setting > settled;
+
+	serving_settled ( path, settled );
+
+	for ( const settled_setting& one : settled )
+		if ( stock::equal ( one.rule->name, "style" ) )
+			return one.value;
+
+	return stock::text ( );
+
+}
+
 uint64_t content::checking_stamp ( const link_file& one ) {
 
 	taught_reader reader;
+
+	if ( one.kind == asset_kind::FONT ) {
+
+		stock::text style = checking_styled ( one.path );
+
+		return stock::hash_bytes ( style.get ( ), style.size ( ) );
+
+	}
 
 	return teaching_find ( one.path, reader ) ? reader.stamp : 0;
 
@@ -508,7 +529,14 @@ void content::checking_read ( const link_file& one, check_file& out ) {
 
 	if ( !serving_turn ( one.path, bytes, out.why ) )
 		return;
+
 	out.fine = checking_opens ( one.path, one.kind, bytes, out.why );
+
+	stock::text style = out.fine && one.kind == asset_kind::FONT ? checking_styled ( one.path ) : stock::text ( );
+	stock::list < uint8_t > styled;
+
+	if ( !style.empty ( ) )
+		out.fine = fonts::styling_write ( fonts::view { bytes.data ( ), bytes.count ( ) }, style, styled, out.why );
 
 }
 

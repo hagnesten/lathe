@@ -1,4 +1,5 @@
 #include "content/links/links.h"
+#include "image/atlas/atlas.h"
 #include "content/teaching/teaching.h"
 #include "content/database/database.h"
 #include "content/settings/defaults/defaults.h"
@@ -106,7 +107,7 @@ bool content::links_scan ( asset_links& links, const stock::text& root ) {
 content::link_role content::links_own ( const stock::text& ending ) {
 
 	const char* parts [ ] = { "mtl", "bin", "body", "motions", "flesh", "shade", "wires", "baked" };
-	const char* data [ ] = { "scene", "lathe", "game", "pattern", "mixer", "turned", "score", "strings", "actions", "steps", "lines", "json", "xml", "plist", "atlas", "tpsheet", "paper2dsprites" };
+	const char* data [ ] = { "scene", "lathe", "game", "pattern", "mixer", "turned", "score", "strings", "style", "actions", "steps", "lines", "json", "xml", "plist", "atlas", "tpsheet", "paper2dsprites" };
 	const char* code [ ] = { "cpp", "h", "hpp", "c" };
 
 	for ( const char* one : parts )
@@ -211,8 +212,31 @@ void content::links_read ( link_file& one ) {
 
 	links_mentions ( bytes.data ( ), bytes.count ( ), quotes, one.mentions );
 
+	links_frames ( one, bytes );
+
 	if ( one.role == link_role::CODE )
 		links_cues ( bytes.data ( ), bytes.count ( ), one.mentions );
+
+}
+
+void content::links_frames ( link_file& one, const stock::list < uint8_t >& bytes ) {
+
+	image::atlas sheet;
+	stock::group < stock::text > names;
+	stock::list < link_mention > kept;
+	stock::text why;
+
+	if ( one.mentions.empty ( ) || !image::atlas_ending ( one.path ) || !image::atlas_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), sheet, why ) )
+		return;
+
+	for ( const image::atlas_frame& frame : sheet.frames )
+		names.add ( frame.name );
+
+	for ( link_mention& mention : one.mentions )
+		if ( !names.has ( mention.words ) || mention.words == sheet.image || sheet.pages.find ( mention.words ) >= 0 )
+			kept.push ( stock::move ( mention ) );
+
+	one.mentions = stock::move ( kept );
 
 }
 
@@ -268,7 +292,9 @@ void content::links_mentions ( const uint8_t* bytes, int64_t size, bool code, st
 		made.quoted = from > 0 && bytes [ from - 1 ] == '"';
 		made.words = stock::text ( reinterpret_cast < const char* > ( bytes + from ), static_cast < int32_t > ( end - from ) );
 
-		if ( made.words.find ( "://" ) > 0 )
+		int32_t mark = made.words.find ( "#" );
+
+		if ( made.words.find ( "://" ) > 0 || ( made.quoted && mark > 0 && kinds_of ( made.words.part ( 0, mark ) ) == asset_kind::PICTURE ) )
 			continue;
 
 		link_mention side;

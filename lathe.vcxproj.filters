@@ -1705,6 +1705,9 @@
     <Filter Include="src\fonts\writing\builder">
       <UniqueIdentifier>{5912A505-66BA-EE0F-F238-54570B7B6CA6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fonts\writing\styling">
+      <UniqueIdentifier>{B0F5F728-8D5C-5EAD-9C0C-76FDB8EA8450}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fonts\writing\trimming">
       <UniqueIdentifier>{A080743F-EC38-7EDD-6A37-006EFB0097B4}</UniqueIdentifier>
     </Filter>
@@ -8187,6 +8190,9 @@
     <ClCompile Include="src\fonts\writing\builder\builder.cpp">
       <Filter>src\fonts\writing\builder</Filter>
     </ClCompile>
+    <ClCompile Include="src\fonts\writing\styling\styling.cpp">
+      <Filter>src\fonts\writing\styling</Filter>
+    </ClCompile>
     <ClCompile Include="src\fonts\writing\trimming\trimming.cpp">
       <Filter>src\fonts\writing\trimming</Filter>
     </ClCompile>
@@ -14218,6 +14224,9 @@
     </ClInclude>
     <ClInclude Include="src\fonts\writing\builder\builder.h">
       <Filter>src\fonts\writing\builder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\writing\styling\styling.h">
+      <Filter>src\fonts\writing\styling</Filter>
     </ClInclude>
     <ClInclude Include="src\fonts\writing\trimming\trimming.h">
       <Filter>src\fonts\writing\trimming</Filter>

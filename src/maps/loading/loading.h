@@ -40,6 +40,8 @@ namespace maps {
 
 	bool map_load ( const stock::text& path, map_document& out, stock::text& why );
 
+	bool loading_opens ( const stock::text& path, stock::text& why );
+
 	void loading_add ( stock::list < stock::text >& out, const stock::text& relative );
 
 	void loading_set_side ( const stock::text& path, const stock::text& named, stock::list < stock::text >& out );

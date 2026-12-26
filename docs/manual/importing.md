@@ -36,6 +36,7 @@ A picture, sound, model or font picked in the Content view shows its import sett
 | Model | `keep_faces` | `no`, `yes` | Keeps which triangles make up each face of the file, so an FBX or USD file written from the model has its four-sided and larger faces again |
 | Font | `letters` | `all`, `game`, `english`, `western`, `latin`, `european`, `typed` | Which characters the game loads. `game` is English and [what the game's languages use](#fonts-for-the-games-languages); `english` is the letters, digits and signs of English with its dashes and quotes; `western` adds the accents, signs and currencies of western Europe, `latin` every other Latin letter, Vietnamese included, and `european` Greek and Cyrillic; `typed` is only the ones below |
 | Font | `also` | Any text | Characters to keep besides those, typed one after another |
+| Font | `style` | Any text | Which [style](#styles-of-variable-fonts-and-collections) of a variable font or a collection the game loads, by name or as values such as `wght=650` |
 
 `exact` suits short sounds. `packed` takes a quarter of the space and very little work to play, with a faint hiss that follows loud sounds. `vorbis` is the smallest and suits music and speech. Music streams from the file in all three, and a loop stays on its exact samples. A file with no setting is used as it is, so an Ogg Vorbis, MP3 or FLAC file needs none of this; packing an Ogg Vorbis or MP3 file again loses a little more.
 
@@ -44,6 +45,14 @@ Aseprite, GIF, Photoshop, and moving WebP and KTX2 files are used as they are.
 ![One coarse mug as its file has it, then with Round the shape at 1, 2 and 3](../media/rounded-mugs.png)
 
 A font cut down to its characters keeps their shapes, widths and kerning, the space, the box for a character it lacks, and every ligature and other form its layout tables can make of them. Hinting and signatures, which Lathe does not use, are left out. A font for thousands of Chinese or Japanese characters that a title uses ten of becomes a few kilobytes. A letter that is not kept shows as the box.
+
+### Styles of variable fonts and collections
+
+A variable font holds many weights, widths or slants in one file, and a collection (`.ttc`, `.otc`) holds several fonts. `style` picks one: the name of a style in the file, such as `Bold` or `Semi Bold Italic`, the name of a font in the collection, or values of the font's axes, such as `wght=650 wdth=80`. A name and values can be combined, and a value past an axis's end stops at it. The letters, their widths, the line height and the kerning all follow, and what a game loads is an ordinary font of that one style. Without `style` a variable font shows its standard style, which for some families is a thin one, and a collection its first font.
+
+Two weights of one file in one game are two copies of the file, each with its own `style`. A style the font does not have is named under Damaged files in the [file checks](#checks), with the ones it does have, and the font's standard style is used.
+
+TrueType outlines vary. A variable font with PostScript outlines (CFF2), a font whose letters are pictures (most emoji fonts), a web font (WOFF, WOFF2) and a Type 1 font are not read, and Lathe says which it is. The places of loose accents and changes of letter forms at heavy weights are those of the standard style.
 
 ### Fonts for the game's languages
 

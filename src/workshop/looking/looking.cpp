@@ -104,6 +104,8 @@ void workshop::looking_look ( looking_sheet& sheet, const project* game ) {
 
 	if ( os::file_load ( full, sheet.font.bytes ) != os::file_error::NONE )
 		sheet.problem = stock::text ( "The file cannot be read" );
+	else if ( const char* problem = fonts::face_problem ( fonts::view { sheet.font.bytes.data ( ), sheet.font.bytes.count ( ) } ) )
+		sheet.problem = stock::writer ( ).add ( "The font does not open: " ).add ( problem ).take ( );
 	else if ( !fonts::face_open ( fonts::view { sheet.font.bytes.data ( ), sheet.font.bytes.count ( ) }, 0, sheet.font.face ) )
 		sheet.problem = stock::text ( "This is not a font Lathe reads" );
 	else

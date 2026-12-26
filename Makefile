@@ -566,6 +566,7 @@ SOURCES = \
 	src/fonts/text/shaping/shaping.cpp \
 	src/fonts/text/spares/spares.cpp \
 	src/fonts/writing/builder/builder.cpp \
+	src/fonts/writing/styling/styling.cpp \
 	src/fonts/writing/trimming/trimming.cpp \
 	src/gpu/blocks/blocks.cpp \
 	src/gpu/device/device.cpp \
@@ -2606,6 +2607,7 @@ HEADERS = \
 	src/fonts/text/shaping/shaping.h \
 	src/fonts/text/spares/spares.h \
 	src/fonts/writing/builder/builder.h \
+	src/fonts/writing/styling/styling.h \
 	src/fonts/writing/trimming/trimming.h \
 	src/gpu/backend/backend.h \
 	src/gpu/blocks/blocks.h \

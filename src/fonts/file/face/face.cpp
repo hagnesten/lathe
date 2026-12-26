@@ -178,6 +178,37 @@ bool fonts::face_open ( const view& file, int32_t index, face& out ) {
 
 }
 
+const char* fonts::face_problem ( const view& file ) {
+
+	face opened;
+
+	if ( file.u32 ( 0 ) == tag ( "wOFF" ) || file.u32 ( 0 ) == tag ( "wOF2" ) )
+		return "it is a web font (WOFF); Lathe reads the TTF or OTF it was made from";
+
+	if ( file.u32 ( 0 ) == tag ( "typ1" ) || file.u32 ( 0 ) == 0x25215053u || file.u16 ( 0 ) == 0x8001 )
+		return "it is a PostScript Type 1 font; Lathe reads TTF, OTF, TTC and OTC";
+
+	if ( face_version ( file, 0 ) == 0 && file.u32 ( 0 ) != tag ( "ttcf" ) )
+		return "it is not a font Lathe reads; it takes TTF, OTF, TTC and OTC";
+
+	if ( !face_open ( file, 0, opened ) )
+		return "the font is damaged or cut short";
+
+	if ( opened.has_cff || opened.glyphs.glyph_count > 0 )
+		return nullptr;
+
+	int64_t directory = file.u32 ( 0 ) == tag ( "ttcf" ) ? file.u32 ( 12 ) : 0;
+
+	if ( !face_table ( file, directory, tag ( "CFF2" ) ).empty ( ) )
+		return "its letters are variable PostScript curves (CFF2), which Lathe does not read; use the font's TrueType or static files";
+
+	if ( !face_table ( file, directory, tag ( "CBDT" ) ).empty ( ) || !face_table ( file, directory, tag ( "sbix" ) ).empty ( ) )
+		return "its letters are pictures, which Lathe does not draw; it needs a font with outlines";
+
+	return "the font has no outlines Lathe can read";
+
+}
+
 uint32_t fonts::face_glyph ( const face& font, uint32_t code, uint32_t selector ) {
 
 	uint32_t glyph = cmap_glyph ( font.map, code, selector );
