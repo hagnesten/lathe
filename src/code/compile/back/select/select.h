@@ -5,6 +5,15 @@
 
 namespace code {
 
+	struct select_rotation {
+
+		int32_t value = -1;
+		int32_t amount = -1;
+		int32_t fixed = -1;
+		bool backward = false;
+
+	};
+
 	struct select_state {
 
 		ir_module* module = nullptr;
@@ -13,6 +22,8 @@ namespace code {
 		stock::list < int32_t > vreg;
 		stock::list < int32_t > uses;
 		stock::list < uint8_t > folded;
+		stock::list < select_rotation > rotations;
+		stock::list < int32_t > rotation_of;
 		stock::list < int32_t > first_block;
 		stock::list < int32_t > last_block;
 		stock::list < int32_t > terminator;

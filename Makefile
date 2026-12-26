@@ -133,6 +133,7 @@ SOURCES = \
 	src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp \
 	src/code/compile/back/arm64/arm_dividing/arm_dividing.cpp \
 	src/code/compile/back/arm64/arm_encode/arm_encode.cpp \
+	src/code/compile/back/arm64/arm_fields/arm_fields.cpp \
 	src/code/compile/back/arm64/arm_lane_words/arm_lane_words.cpp \
 	src/code/compile/back/arm64/arm_lanes/arm_lanes.cpp \
 	src/code/compile/back/arm64/arm_listing/arm_listing.cpp \
@@ -2198,6 +2199,7 @@ HEADERS = \
 	src/code/compile/back/arm64/arm_assemble/arm_assemble.h \
 	src/code/compile/back/arm64/arm_dividing/arm_dividing.h \
 	src/code/compile/back/arm64/arm_encode/arm_encode.h \
+	src/code/compile/back/arm64/arm_fields/arm_fields.h \
 	src/code/compile/back/arm64/arm_lane_words/arm_lane_words.h \
 	src/code/compile/back/arm64/arm_lanes/arm_lanes.h \
 	src/code/compile/back/arm64/arm_listing/arm_listing.h \

@@ -223,6 +223,9 @@
     <Filter Include="src\code\compile\back\arm64\arm_encode">
       <UniqueIdentifier>{79791238-2AF8-6B31-A411-A89799449BA2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\back\arm64\arm_fields">
+      <UniqueIdentifier>{9D7C4DF6-B75C-5DA8-80B1-CBD6F4F63A24}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\back\arm64\arm_lane_words">
       <UniqueIdentifier>{ACB80822-9FE1-95AF-50FD-B43F28E54AB4}</UniqueIdentifier>
     </Filter>
@@ -7005,6 +7008,9 @@
     <ClCompile Include="src\code\compile\back\arm64\arm_encode\arm_encode.cpp">
       <Filter>src\code\compile\back\arm64\arm_encode</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_fields\arm_fields.cpp">
+      <Filter>src\code\compile\back\arm64\arm_fields</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\back\arm64\arm_lane_words\arm_lane_words.cpp">
       <Filter>src\code\compile\back\arm64\arm_lane_words</Filter>
     </ClCompile>
@@ -13111,6 +13117,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\back\arm64\arm_encode\arm_encode.h">
       <Filter>src\code\compile\back\arm64\arm_encode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\arm64\arm_fields\arm_fields.h">
+      <Filter>src\code\compile\back\arm64\arm_fields</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\back\arm64\arm_lane_words\arm_lane_words.h">
       <Filter>src\code\compile\back\arm64\arm_lane_words</Filter>

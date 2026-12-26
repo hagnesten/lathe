@@ -1,5 +1,6 @@
 #include "code/compile/back/arm64/arm_select/arm_select.h"
 #include "code/compile/back/arm64/arm_dividing/arm_dividing.h"
+#include "code/compile/back/arm64/arm_fields/arm_fields.h"
 #include "code/compile/back/arm64/arm_lanes/arm_lanes.h"
 #include "stock/essentials/bits/bits.h"
 
@@ -532,6 +533,9 @@ void code::arm_select_sum ( select_state& s, const ir_instruction& one, int32_t 
 	int32_t second = one.b;
 	bool sums = one.op == ir_op::ADD || one.op == ir_op::SUB;
 
+	if ( s.folded [ first ] && !s.rotation_of.empty ( ) && s.rotation_of [ first ] >= 0 )
+		return arm_fields_rotate ( s, one, made );
+
 	if ( from.values [ first ].op == ir_op::CONSTANT && one.op != ir_op::SUB )
 		stock::swap ( first, second );
 
@@ -541,6 +545,17 @@ void code::arm_select_sum ( select_state& s, const ir_instruction& one, int32_t 
 
 		place.value += number;
 		select_emit ( s, machine_op::ARM_ADDRESS, 8, machine_register ( made, 8 ), place );
+
+		return;
+
+	}
+
+	if ( one.op == ir_op::AND && s.folded [ first ] && arm_select_number ( s, second, number ) ) {
+
+		const ir_instruction& moved = from.values [ first ];
+		int32_t shift = arm_fields_shift ( from, moved );
+
+		arm_select_form ( s, arm_select_bits ( false, width, shift, shift + arm_fields_length ( static_cast < uint64_t > ( number ), width ) - 1 ), made, arm_select_register ( s, moved.a ) );
 
 		return;
 
@@ -601,7 +616,7 @@ void code::arm_select_sum ( select_state& s, const ir_instruction& one, int32_t 
 
 	if ( s.folded [ second ] && right.op == ir_op::MUL ) {
 
-		arm_select_form ( s, arm_select_wide ( one.op == ir_op::SUB ? ARM_MULTIPLY_SUB : ARM_MULTIPLY_ADD, width ), made, arm_select_register ( s, right.a ), arm_select_register ( s, right.b ), arm_select_given ( s, first ) );
+		arm_fields_multiply ( s, right, made, one.op == ir_op::SUB, arm_select_given ( s, first ) );
 
 		return;
 
@@ -648,20 +663,13 @@ void code::arm_select_multiply ( select_state& s, const ir_instruction& one, int
 	if ( arm_select_number ( s, one.b, number ) && number != 0 && s.module->optimize ) {
 
 		uint64_t bits = width == 8 ? static_cast < uint64_t > ( number ) : static_cast < uint32_t > ( number );
-		int32_t left = arm_select_register ( s, one.a );
-		int32_t last = width * 8 - 1;
 
-		if ( stock::bit_count ( bits ) == 1 ) {
-
-			int32_t shift = stock::trailing_zeros ( bits );
-
-			arm_select_form ( s, arm_select_bits ( false, width, -shift & last, last - shift ), made, left );
-
-			return;
-
-		}
+		if ( stock::bit_count ( bits ) == 1 )
+			return arm_fields_up ( s, one.a, width, stock::trailing_zeros ( bits ), made );
 
 		if ( stock::bit_count ( bits - 1 ) == 1 ) {
+
+			int32_t left = arm_select_register ( s, one.a );
 
 			arm_select_form ( s, arm_select_wide ( ARM_ADD, width ) | static_cast < uint32_t > ( stock::trailing_zeros ( bits - 1 ) ) << 10, made, left, left );
 
@@ -671,7 +679,7 @@ void code::arm_select_multiply ( select_state& s, const ir_instruction& one, int
 
 	}
 
-	arm_select_form ( s, arm_select_wide ( ARM_MULTIPLY_ADD | ARM_ENCODE_THIRD_ZERO, width ), made, arm_select_given ( s, one.a ), arm_select_given ( s, one.b ) );
+	arm_fields_multiply ( s, one, made, false, ARM_SELECT_ZERO );
 
 }
 
@@ -681,16 +689,28 @@ void code::arm_select_shift ( select_state& s, const ir_instruction& one, int32_
 	uint8_t width = size == 8 ? 8 : 4;
 	int32_t last = width * 8 - 1;
 	const ir_instruction& count = s.from->values [ one.b ];
+	const ir_instruction& given = s.from->values [ one.a ];
+
+	if ( count.op == ir_op::CONSTANT && one.op == ir_op::SHL )
+		return arm_fields_up ( s, one.a, width, static_cast < int32_t > ( count.number ) & last, made );
+
+	if ( count.op == ir_op::CONSTANT && s.folded [ one.a ] && given.op == ir_op::SHL ) {
+
+		int32_t up = arm_fields_shift ( *s.from, given );
+
+		arm_select_form ( s, arm_select_bits ( one.op == ir_op::SHR_S, width, ( static_cast < int32_t > ( count.number ) - up ) & last, last - up ), made, arm_select_register ( s, given.a ) );
+
+		return;
+
+	}
+
 	int32_t left = one.op == ir_op::SHL ? arm_select_given ( s, one.a ) : arm_select_extended ( s, one.a, one.op == ir_op::SHR_S );
 
 	if ( count.op == ir_op::CONSTANT ) {
 
 		int32_t shift = static_cast < int32_t > ( count.number ) & last;
 
-		if ( one.op == ir_op::SHL )
-			arm_select_form ( s, arm_select_bits ( false, width, -shift & last, last - shift ), made, left );
-		else
-			arm_select_form ( s, arm_select_bits ( one.op == ir_op::SHR_S, width, shift, last ), made, left );
+		arm_select_form ( s, arm_select_bits ( one.op == ir_op::SHR_S, width, shift, last ), made, left );
 
 		return;
 
@@ -720,6 +740,9 @@ void code::arm_select_extend ( select_state& s, const ir_instruction& one, int32
 
 	}
 
+	if ( arm_fields_extend ( s, one, made ) )
+		return;
+
 	int32_t given = arm_select_given ( s, one.a );
 
 	if ( source.type == ir_type::B && !is_signed )
@@ -736,7 +759,7 @@ void code::arm_select_extend ( select_state& s, const ir_instruction& one, int32
 
 	}
 
-	if ( from >= size )
+	if ( from >= size || ( !is_signed && source.op == ir_op::LOAD ) )
 		return arm_select_copy ( s, made, given, 8 );
 
 	arm_select_form ( s, arm_select_bits ( is_signed, is_signed && size == 8 ? 8 : 4, 0, from * 8 - 1 ), made, given );
@@ -1248,6 +1271,17 @@ void code::arm_select_instruction ( select_state& s, int32_t value ) {
 
 		case ir_op::NEG:
 
+			if ( s.folded [ one.a ] ) {
+
+				const ir_instruction& moved = s.from->values [ one.a ];
+				uint32_t kind = moved.op == ir_op::SHL ? 0u : moved.op == ir_op::SHR_U ? 1u : 2u;
+
+				arm_select_form ( s, arm_select_wide ( ARM_SUB, size ) | kind << 22 | static_cast < uint32_t > ( arm_fields_shift ( *s.from, moved ) ) << 10, select_vreg ( s, value ), ARM_SELECT_ZERO, arm_select_register ( s, moved.a ) );
+
+				return;
+
+			}
+
 			arm_select_form ( s, arm_select_wide ( ARM_SUB, size == 8 ? 8 : 4 ), select_vreg ( s, value ), ARM_SELECT_ZERO, arm_select_register ( s, one.a ) );
 
 			return;
@@ -1606,6 +1640,7 @@ void code::arm_select_addresses ( select_state& s ) {
 	stock::list < int32_t > wanted = s.uses;
 	stock::list < uint8_t > sizes;
 	stock::list < uint8_t > far;
+	stock::list < int32_t > scaled;
 
 	auto take = [ & ] ( int32_t address, const ir_instruction& user, uint8_t size, bool steps ) {
 
@@ -1645,12 +1680,39 @@ void code::arm_select_addresses ( select_state& s ) {
 
 	}
 
+	auto summed = [ & ] ( int32_t v ) {
+
+		const ir_instruction& one = from.values [ v ];
+
+		return one.op == ir_op::ADD && one.type == ir_type::I64 && one.block >= 0 && wanted [ v ] == 0 && s.uses [ v ] != 0;
+
+	};
+
+	auto scales = [ & ] ( int32_t v ) {
+
+		const ir_instruction& one = from.values [ v ];
+		const ir_instruction& index = from.values [ one.b ];
+		int64_t factor = 0;
+
+		if ( far [ v ] || sizes [ v ] == 0xFF || sizes [ v ] < 2 || index.block != one.block || ( index.op != ir_op::MUL && index.op != ir_op::SHL ) || !arm_select_number ( s, index.b, factor ) )
+			return false;
+
+		return ( index.op == ir_op::MUL ? factor : 1ll << ( factor & 63 ) ) == sizes [ v ];
+
+	};
+
+	scaled.fill ( from.values.count ( ), 0 );
+
+	for ( int32_t v = 0; v < from.values.count ( ); v++ )
+		if ( summed ( v ) && scales ( v ) )
+			scaled [ from.values [ v ].b ]++;
+
 	for ( int32_t v = 0; v < from.values.count ( ); v++ ) {
 
 		const ir_instruction& one = from.values [ v ];
 		int64_t number = 0;
 
-		if ( one.op != ir_op::ADD || one.type != ir_type::I64 || one.block < 0 || wanted [ v ] != 0 || s.uses [ v ] == 0 )
+		if ( !summed ( v ) )
 			continue;
 
 		if ( arm_select_number ( s, one.b, number ) ) {
@@ -1671,9 +1733,8 @@ void code::arm_select_addresses ( select_state& s ) {
 
 		const ir_instruction& index = from.values [ one.b ];
 		int32_t inner = one.b;
-		int64_t factor = 0;
 
-		if ( ( index.op == ir_op::MUL || index.op == ir_op::SHL ) && arm_select_near ( s, one.b, one ) && arm_select_number ( s, index.b, factor ) && ( index.op == ir_op::MUL ? factor : 1ll << ( factor & 63 ) ) == sizes [ v ] && sizes [ v ] > 1 ) {
+		if ( scales ( v ) && scaled [ one.b ] == s.uses [ one.b ] ) {
 
 			s.folded [ one.b ] = 1;
 			inner = index.a;
@@ -1703,7 +1764,7 @@ void code::arm_select_combine ( select_state& s ) {
 			return false;
 
 		if ( arm_select_is_shift ( from, given ) )
-			return from.values [ given.a ].op != ir_op::CONSTANT;
+			return from.values [ given.a ].op != ir_op::CONSTANT && !s.folded [ given.a ];
 
 		if ( given.op == ir_op::NOT && !sums )
 			return true;
@@ -1733,6 +1794,9 @@ void code::arm_select_combine ( select_state& s ) {
 				continue;
 
 			}
+
+			if ( arm_fields_combine ( s, at ) )
+				continue;
 
 			if ( !sums || select_size ( one.type ) < 4 || s.folded [ at ] || arm_select_number ( s, one.b, number ) || arm_select_number ( s, one.a, number ) )
 				continue;
