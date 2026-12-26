@@ -375,6 +375,7 @@ const graphics::solid_picks& graphics::standing_pick ( standing_state& state, st
 	cut.hides = view.hides;
 	cut.beyond = view.beyond;
 	cut.only = view.only;
+	cut.part = view.part;
 	batches_pick ( *view.batch, view.origin, cut, into );
 	state.picked++;
 

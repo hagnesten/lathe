@@ -1,4 +1,5 @@
 #include "graphics/batches/batches.h"
+#include "graphics/grounds/grounds.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
@@ -226,11 +227,14 @@ void graphics::batches_pick ( const solid_batch& from, const double* origin, con
 
 		const stock::list < solid_spot >& spots = from.blocks [ b ].spots;
 
+		if ( cut.part && !grounds_block_here ( *cut.part, b ) )
+			continue;
+
 		for ( int32_t r = 0; r < spots.count ( ); r++ ) {
 
 			const solid_spot& spot = spots [ r ];
 
-			if ( ( ( cut.sees >> spot.layer ) & 1u ) == 0 || ( cut.only && !( *cut.only ) [ spot.material ] ) )
+			if ( ( ( cut.sees >> spot.layer ) & 1u ) == 0 || ( cut.only && !( *cut.only ) [ spot.material ] ) || ( cut.part && grounds_moves ( *cut.part, b, r ) != cut.part->moving ) )
 				continue;
 
 			float x = static_cast < float > ( spot.place [ 0 ] - origin [ 0 ] );

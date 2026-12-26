@@ -139,7 +139,7 @@ bool graphics::sheets_look ( mesh_drawer& drawer, const mesh_item& item, bool ca
 
 bool graphics::sheets_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only ) {
 
-	return item.sheet.get ( ) && !item.sheet.get ( )->corners.empty ( ) && !meshes_carded ( drawer, item, casters_only ) && materials_blend ( drawer, item ) == MESH_BLEND_OPAQUE && ( !casters_only || item.casts );
+	return item.sheet.get ( ) && !item.sheet.get ( )->corners.empty ( ) && !meshes_carded ( drawer, item, casters_only ) && materials_blend ( drawer, item ) == MESH_BLEND_OPAQUE && ( !casters_only || stays_casts ( drawer, item ) );
 
 }
 

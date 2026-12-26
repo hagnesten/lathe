@@ -252,6 +252,9 @@ float graphics::shelves_reach ( const mesh_drawer& drawer, const mesh_item& item
 
 	const float low [ 3 ] = { -0.5f, -0.5f, -0.5f };
 	const float high [ 3 ] = { 0.5f, 0.5f, 0.5f };
+	if ( item.sheet.get ( ) )
+		return repeats_reach ( item.sheet.get ( )->low, item.sheet.get ( )->high, item.model, middle );
+
 	int32_t slot = item.file.empty ( ) ? -1 : meshes_file_find ( drawer, item.file );
 
 	if ( slot < 0 )
@@ -278,11 +281,11 @@ bool graphics::shelves_ready ( mesh_drawer& drawer ) {
 	desc.width = shelf.size;
 	desc.height = shelf.size;
 	desc.pixels = gpu::format::R32_FLOAT;
-	desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
+	desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_SOURCE | GPU_TEXTURE_COPY_TARGET;
 	desc.name = "lamp shadow";
 	shelf.color = gpu::texture_make ( drawer.on, desc );
 	desc.pixels = gpu::format::D32_FLOAT;
-	desc.uses = GPU_TEXTURE_DEPTH_TARGET;
+	desc.uses = GPU_TEXTURE_DEPTH_TARGET | GPU_TEXTURE_COPY_SOURCE | GPU_TEXTURE_COPY_TARGET;
 	desc.name = "lamp shadow depth";
 	shelf.depth = gpu::texture_make ( drawer.on, desc );
 
@@ -292,93 +295,6 @@ bool graphics::shelves_ready ( mesh_drawer& drawer ) {
 	shelf.made = shelf.size;
 
 	return true;
-
-}
-
-void graphics::shelves_casters ( mesh_drawer& drawer, const mesh_light& light, const mesh_item* items, int32_t count ) {
-
-	uint64_t blowing = wind_key ( drawer.wind );
-
-	drawer.shelf.casters.clear ( );
-
-	for ( int32_t i = 0; i < count; i++ ) {
-
-		const mesh_item& item = items [ i ];
-
-		if ( !item.casts || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE )
-			continue;
-
-		const material_slot* look = materials_find ( drawer, item.material );
-		float sway = look ? wind_reach ( drawer.wind, *look ) : 0.0f;
-		shelf_caster made;
-		double place [ 3 ];
-
-		for ( int32_t c = 0; c < 3; c++ )
-			place [ c ] = stock::floor ( ( light.origin [ c ] + item.model [ 12 + c ] ) * MESH_LAMP_PLACE_STEPS + 0.5 );
-
-		made.layers = item.layers;
-		made.radius = shelves_reach ( drawer, item, made.middle ) + sway + shifting_reach ( drawer, item.material );
-		made.key = stock::hash_bytes ( place, sizeof ( place ), stock::hash_bytes ( item.model, 48, shadows_look_key ( item ) + shifting_key ( drawer, item ) + holes_item_key ( drawer, item ) + ( sway > 0.0f ? blowing : 0 ) ) );
-		drawer.shelf.casters.push ( made );
-
-	}
-
-}
-
-void graphics::shelves_standing ( const mesh_drawer& drawer, const mesh_light& light, const mesh_lamp& lamp, const solid_batch& standing, uint64_t* keys ) {
-
-	const lamp_tile* tiles = light.lamp_tiles.data ( ) + lamp.shadow_first;
-	solid_cut cuts [ SHELF_FACES ];
-	float sway = wind_reach_most ( drawer, standing );
-	uint64_t blowing = sway > 0.0f ? wind_key ( drawer.wind ) : 0;
-	double from [ 3 ];
-	stock::list < uint64_t > holes;
-
-	for ( const stock::name& material : standing.materials )
-		holes.push ( holes_key ( drawer, material ) );
-
-	for ( int32_t t = 0; t < lamp.shadow_tiles; t++ ) {
-
-		batches_cut ( tiles [ t ].matrix, lamp.position, 1.0f, cuts [ t ] );
-		keys [ t ] = 0;
-
-	}
-
-	for ( int32_t c = 0; c < 3; c++ )
-		from [ c ] = light.origin [ c ] + lamp.position [ c ];
-
-	for ( int32_t b = 0; b < standing.used; b++ ) {
-
-		const solid_block& block = standing.blocks [ b ];
-
-		for ( int32_t r = 0; r < block.spots.count ( ); r++ ) {
-
-			const solid_spot& spot = block.spots [ r ];
-			float reach = lamp.range + spot.radius + sway;
-			float middle [ 3 ];
-			float away = 0.0f;
-
-			for ( int32_t c = 0; c < 3; c++ ) {
-
-				float apart = static_cast < float > ( spot.place [ c ] - from [ c ] );
-
-				away += apart * apart;
-				middle [ c ] = lamp.position [ c ] + apart;
-
-			}
-
-			if ( away > reach * reach || ( block.looks [ r ].layers & lamp.casters ) == 0 )
-				continue;
-
-			const uint64_t kinds [ 2 ] = { static_cast < uint64_t > ( spot.shape ), static_cast < uint64_t > ( spot.material ) };
-			uint64_t key = stock::hash_bytes ( spot.place, 24, stock::hash_bytes ( block.looks [ r ].turn, 36, stock::hash_bytes ( kinds, sizeof ( kinds ), blowing + ( spot.material < holes.count ( ) ? holes [ spot.material ] : 0 ) ) ) );
-
-			for ( int32_t t = 0; t < lamp.shadow_tiles; t++ )
-				keys [ t ] += batches_seen ( cuts [ t ], middle, spot.radius + sway ) ? key : 0;
-
-		}
-
-	}
 
 }
 
@@ -398,15 +314,17 @@ bool graphics::shelves_draw ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 		return false;
 
 	holes_begin ( drawer, light );
-	shelves_casters ( drawer, light, items, count );
 
-	uint64_t standing_from = standing ? stock::hash_bytes ( &standing->change, 8, drawer.loads + holes_batch_key ( drawer, *standing ) + ( wind_reach_most ( drawer, *standing ) > 0.0f ? wind_key ( drawer.wind ) : 0 ) ) : 0;
+	uint64_t from = standing ? drawer.loads + holes_batch_key ( drawer, *standing ) : drawer.loads;
+	ground_state* ground = grounds_turn ( drawer, standing );
+	uint64_t blowing = wind_key ( drawer.wind );
 	shadow_tile tile;
 
 	tile.color = shelf.color;
 	tile.depth = shelf.depth;
 	tile.clear = MESH_LAMP_FAR_CLEAR;
 	tile.name = "lamp shadows";
+	tile.layer = stays_ready ( drawer, drawer.stays.lamps, shelf.size ) ? &drawer.stays.lamps : nullptr;
 
 	for ( const mesh_lamp& lamp : light.lamps ) {
 
@@ -414,49 +332,35 @@ bool graphics::shelves_draw ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 			continue;
 
 		float place [ 4 ] = { lamp.position [ 0 ], lamp.position [ 1 ], lamp.position [ 2 ], 1.0f / stock::max ( lamp.range, MESH_LAMP_NEAR ) };
-		uint64_t standing_keys [ SHELF_FACES ] = { };
-		uint64_t shaped [ SHELF_FACES ];
-		bool known = true;
-
-		for ( int32_t t = 0; t < lamp.shadow_tiles; t++ ) {
-
-			shaped [ t ] = stock::hash_bytes ( &light.sees, 4, stock::hash_bytes ( &lamp.casters, 4, shadows_lamp_key ( light, lamp, t ) ) );
-			known = known && shelf.spots [ shelf.taken [ lamp.shadow_first + t ] ].standing_from == ( shaped [ t ] ^ standing_from );
-
-		}
-
-		if ( standing && !known )
-			shelves_standing ( drawer, light, lamp, *standing, standing_keys );
 
 		for ( int32_t t = 0; t < lamp.shadow_tiles; t++ ) {
 
 			shelf_spot& spot = shelf.spots [ shelf.taken [ lamp.shadow_first + t ] ];
 			const float* matrix = light.lamp_tiles [ lamp.shadow_first + t ].matrix;
 			solid_cut cut;
-			uint64_t moving = 0;
-
-			if ( !known ) {
-
-				spot.standing = standing_keys [ t ];
-				spot.standing_from = shaped [ t ] ^ standing_from;
-
-			}
 
 			if ( !reaching_face ( drawer, lamp, t, spot.size ) )
 				continue;
 
 			batches_cut ( matrix, lamp.position, 1.0f, cut );
 
-			for ( const shelf_caster& one : shelf.casters )
-				moving += ( one.layers & lamp.casters ) != 0 && batches_seen ( cut, one.middle, one.radius ) ? one.key : 0;
+			stay_sum sum = stays_sort ( drawer, cut, lamp.casters, 0.0f );
+			uint64_t shaped = stock::hash_bytes ( &light.sees, 4, stock::hash_bytes ( &lamp.casters, 4, shadows_lamp_key ( light, lamp, t ) ) );
+			const uint64_t parts [ 3 ] = { shaped, from, ground ? grounds_touched ( *ground, cut, light.origin, spot.drawn ) ^ ground->looks : 0 };
 
-			const uint64_t parts [ 4 ] = { shaped [ t ], spot.standing, moving, static_cast < uint64_t > ( drawer.loads ) };
+			if ( ground )
+				grounds_moving ( *ground, cut, light.origin, lamp.casters, 0.0f, blowing, sum );
+
+			uint64_t whole = sum.still + sum.moving;
 
 			tile.left = spot.left;
 			tile.top = spot.top;
 			tile.size = spot.size;
 			tile.casters = lamp.casters;
-			tile.key = stock::hash_bytes ( parts, sizeof ( parts ) );
+			tile.still = stock::hash_bytes ( &sum.still, 8, stock::hash_bytes ( parts, sizeof ( parts ) ) );
+			tile.key = stock::hash_bytes ( &whole, 8, stock::hash_bytes ( parts, sizeof ( parts ) ) );
+			tile.movers = sum.movers;
+			tile.ground = ground;
 			reaching_lamp ( drawer, lamp, spot.size );
 
 			if ( !shadows_tile ( drawer, list, tile, matrix, place, light.origin, light.sees, standing, items, count, spot.drawn ) )

@@ -2074,6 +2074,9 @@
     <Filter Include="src\graphics\graph">
       <UniqueIdentifier>{DC5F9D49-85B8-53BD-5205-4DAC6FCB6182}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\grounds">
+      <UniqueIdentifier>{49CA9AB9-F03C-160B-E262-2C453D4A83C8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\hazes">
       <UniqueIdentifier>{047DCB7F-939D-E2F3-BA2F-D5D7F6A7F45C}</UniqueIdentifier>
     </Filter>
@@ -2304,6 +2307,9 @@
     </Filter>
     <Filter Include="src\graphics\standing">
       <UniqueIdentifier>{C4E1DDD7-5FEF-D5BD-454C-A8B837EF65FB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\stays">
+      <UniqueIdentifier>{2F15571C-A057-20D5-876E-A4DF10704181}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\steadying">
       <UniqueIdentifier>{CD9E9CB6-111C-0AC0-B3B6-601D19FABC5B}</UniqueIdentifier>
@@ -8880,6 +8886,9 @@
     <ClCompile Include="src\graphics\graph\graph.cpp">
       <Filter>src\graphics\graph</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\grounds\grounds.cpp">
+      <Filter>src\graphics\grounds</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\hazes\hazes.cpp">
       <Filter>src\graphics\hazes</Filter>
     </ClCompile>
@@ -9107,6 +9116,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\standing\standing.cpp">
       <Filter>src\graphics\standing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\stays\stays.cpp">
+      <Filter>src\graphics\stays</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\steadying\steadying.cpp">
       <Filter>src\graphics\steadying</Filter>
@@ -15281,6 +15293,9 @@
     <ClInclude Include="src\graphics\graph\graph.h">
       <Filter>src\graphics\graph</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\grounds\grounds.h">
+      <Filter>src\graphics\grounds</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\hazes\hazes.h">
       <Filter>src\graphics\hazes</Filter>
     </ClInclude>
@@ -15508,6 +15523,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\standing\standing.h">
       <Filter>src\graphics\standing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\stays\stays.h">
+      <Filter>src\graphics\stays</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\steadying\steadying.h">
       <Filter>src\graphics\steadying</Filter>

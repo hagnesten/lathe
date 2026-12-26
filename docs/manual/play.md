@@ -550,7 +550,7 @@ The sun casts shadows while its `shadows` is on and its intensity is above zero.
 
 The defaults reach 10, 30, 90 and 270 meters, with 2 cm to a texel in the innermost ring and 53 cm in the outermost. For a small room, a shorter `shadow_reach` makes every shadow sharper.
 
-A ring is drawn again only when something that casts changes or the camera has gone 32 of the ring's texels from where it was drawn, 65 cm in the innermost ring and 17 meters in the outermost, so still scenery costs its shadows once.
+A ring is drawn again only when something that casts [changes inside it](#shadows-that-stand-still) or the camera has gone 32 of the ring's texels from where it was drawn, 65 cm in the innermost ring and 17 meters in the outermost, so still scenery costs its shadows once.
 
 ![A colonnade in low sun with the sun's shadow settings in the inspector: shadows run sharp from the nearest column and carry on down both rows](../media/shadow-rings.png)
 
@@ -589,6 +589,14 @@ Lighting a pixel costs the most, so Lathe finds out first what each pixel shows.
 - Corners are placed exactly instead of on the fine grid a graphics card rounds them to, so a few pixels, mostly at the edges of shadows, come out slightly different.
 
 Both are in the [project settings](simulation.md). The [profiler](profiler.md) counts the tiles that were lit by triangle.
+
+### Shadows that stand still
+
+One falling crate would make every wall and tree around it cast its shadow again in each frame. Lathe keeps a copy of each shadow picture with only the things that stand still in it, for the rings of the sun and for the shadow pictures of lamps. While something moves there, the copy is put back and only what moves is drawn over it. A ring or lamp that nothing moving reaches is not touched at all.
+
+A thing counts as still once it has not moved, turned or changed its look for eight frames. When it starts to move, or comes to rest, the copies it reaches are made again and all others stay. Plants that sway in the wind count as moving where the sway is wider than a texel of the picture. When the camera moves far enough for a ring to slide, that ring is drawn whole.
+
+The copies take as much memory on the graphics card as the shadow pictures themselves: 32 MB for the sun with rings of 1024. They are made only once a scene has both still and moving things that cast. `shadow_keeping 0` in the [project settings](simulation.md) turns them off. The picture is the same either way, apart from single pixels at a shadow's edge while the camera moves. The statistics of the Game view and the [profiler](profiler.md) show how many shadow pictures were drawn, and in how many of them only the moving things.
 
 ### Materials from one table
 

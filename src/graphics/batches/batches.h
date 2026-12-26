@@ -71,6 +71,8 @@ namespace graphics {
 
 	};
 
+	struct ground_part;
+
 	struct solid_cut {
 
 		float planes [ BATCH_PLANES ] [ 4 ] = { };
@@ -83,6 +85,7 @@ namespace graphics {
 		const shroud* hides = nullptr;
 		const solid_beyond* beyond = nullptr;
 		const stock::list < bool >* only = nullptr;
+		const ground_part* part = nullptr;
 
 	};
 

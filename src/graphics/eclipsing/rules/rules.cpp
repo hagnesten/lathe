@@ -8,7 +8,8 @@ constinit const graphics::cull_row graphics::cull_rows [ static_cast < int32_t >
 	{ "lamp_fading", "Fade far lamps", "Fade out lamps whose whole reach is a few pixels wide" },
 	{ "depth_first", "Draw depth first", "Find what is seen before lighting it, where lamps make that pay" },
 	{ "triangle_ledger", "Shade by triangle", "Note which triangle each pixel shows and light it once" },
-	{ "shared_materials", "Share materials", "Draw things of many materials with one command" }
+	{ "shared_materials", "Share materials", "Draw things of many materials with one command" },
+	{ "shadow_keeping", "Keep still shadows", "Keep what stands still in shadow pictures and draw only what moves" }
 };
 
 bool graphics::cull_rules::wants ( cull_rule which ) const {

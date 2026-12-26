@@ -1952,6 +1952,7 @@ bool graphics::canvas_scene_shadows ( canvas& paint, gpu::commands list, scene_v
 	float high = static_cast < float > ( target.lit_height );
 	mesh_drawer& meshes = paint.meshes;
 
+	stays_casters ( meshes, view.light, view.items.data ( ), count, view.standing );
 	reaching_view ( meshes, view.view_projection, view.light.origin, canvas_scene_alone ( view ) );
 	reaching_lamps ( meshes, view.view_projection, view.eye, high, view.light, view.standing, items, count );
 
@@ -1959,6 +1960,8 @@ bool graphics::canvas_scene_shadows ( canvas& paint, gpu::commands list, scene_v
 
 	meshes.eclipse.left [ static_cast < int32_t > ( tools::profile_left::CASTERS ) ] += meshes.reaching.told [ 0 ];
 	meshes.eclipse.left [ static_cast < int32_t > ( tools::profile_left::CASTERS_LEFT ) ] += meshes.reaching.told [ 1 ];
+	meshes.eclipse.left [ static_cast < int32_t > ( tools::profile_left::SHADOWS ) ] += meshes.stays.told [ 0 ];
+	meshes.eclipse.left [ static_cast < int32_t > ( tools::profile_left::SHADOWS_KEPT ) ] += meshes.stays.told [ 1 ];
 	reaching_end ( meshes );
 
 	return fine && surrounds_draw ( meshes, list, view );

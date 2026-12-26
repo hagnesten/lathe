@@ -44,6 +44,8 @@
 #include "graphics/repeats/repeats.h"
 #include "graphics/shelves/shelves.h"
 #include "graphics/reveals/reveals.h"
+#include "graphics/grounds/grounds.h"
+#include "graphics/stays/stays.h"
 #include "graphics/switching/switching.h"
 #include "graphics/materials/materials.h"
 #include "graphics/palettes/palettes.h"
@@ -226,6 +228,7 @@ namespace graphics {
 		stock::name laid_from;
 		bool laid = false;
 		bool own_finish = false;
+		int32_t caster = -1;
 
 	};
 
@@ -562,6 +565,8 @@ namespace graphics {
 		int32_t ring_size = 0;
 		shadow_kept ring_keys [ MESH_RINGS ];
 		reach_state reaching;
+		stay_state stays;
+		ground_state grounds [ GROUNDS_KEPT ];
 		int32_t shadow_draws = 0;
 		uint64_t loads = 0;
 		ration_state rations;

@@ -31,6 +31,7 @@ The tick rate is how many ticks run each second, from 1 to 1000; 60 by default. 
 | `depth_first` | on | Find what is seen [before lighting it](play.md#lighting-only-what-is-seen), where lamps make that pay |
 | `triangle_ledger` | off | Note which triangle each pixel shows and [light it once](play.md#lighting-only-what-is-seen) |
 | `shared_materials` | on | Draw things of many materials [with one command](play.md#materials-from-one-table) |
+| `shadow_keeping` | on | Keep what stands still in shadow pictures and draw [only what moves](play.md#shadows-that-stand-still) |
 | `keep` | 10 | Seconds an asset stays loaded after the game drops it ([loading ahead](scripting.md#loading-files-ahead)), from 0 to 86400 |
 
 Change them on the Project page of the Settings view (`settings_show page=project`), or with `project_set field=tick_rate value=128` from the console, `lathe do` or MCP. They are kept in the project file as one line, written only when something differs from the defaults:

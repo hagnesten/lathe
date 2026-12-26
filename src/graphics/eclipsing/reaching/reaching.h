@@ -26,6 +26,11 @@ namespace graphics {
 		uint64_t part = 0;
 		uint64_t asked = 0;
 		uint64_t view = 0;
+		uint64_t still = 0;
+		uint64_t still_asked = 0;
+		uint64_t batch = 0;
+		uint64_t seen = 0;
+		uint64_t touched = 0;
 
 	};
 

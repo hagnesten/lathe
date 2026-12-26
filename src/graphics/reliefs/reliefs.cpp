@@ -483,7 +483,7 @@ bool graphics::reliefs_pick ( mesh_drawer& drawer, const mesh_item* items, int32
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
-		bool wanted = casters_only ? items [ i ].casts && reliefs_deep ( drawer, items [ i ] ) : reliefs_item ( items [ i ] ) && !meshes_carded ( drawer, items [ i ], false );
+		bool wanted = casters_only ? stays_casts ( drawer, items [ i ] ) && reliefs_deep ( drawer, items [ i ] ) : reliefs_item ( items [ i ] ) && !meshes_carded ( drawer, items [ i ], false );
 
 		if ( wanted && meshes_picture_found ( drawer, items [ i ].picture ).value )
 			picked.push ( i );

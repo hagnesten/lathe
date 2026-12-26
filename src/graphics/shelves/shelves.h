@@ -41,18 +41,7 @@ namespace graphics {
 		int32_t top = 0;
 		int32_t size = 0;
 		uint64_t used = 0;
-		uint64_t standing_from = 0;
-		uint64_t standing = 0;
 		shadow_kept drawn;
-
-	};
-
-	struct shelf_caster {
-
-		float middle [ 3 ] = { };
-		float radius = 0.0f;
-		uint32_t layers = 0;
-		uint64_t key = 0;
 
 	};
 
@@ -67,7 +56,6 @@ namespace graphics {
 		stock::list < int32_t > cells;
 		stock::lookup owners;
 		stock::list < int32_t > taken;
-		stock::list < shelf_caster > casters;
 		uint64_t pass = 0;
 
 	};
@@ -89,10 +77,6 @@ namespace graphics {
 	float shelves_reach ( const mesh_drawer& drawer, const mesh_item& item, float* middle );
 
 	bool shelves_ready ( mesh_drawer& drawer );
-
-	void shelves_casters ( mesh_drawer& drawer, const mesh_light& light, const mesh_item* items, int32_t count );
-
-	void shelves_standing ( const mesh_drawer& drawer, const mesh_light& light, const mesh_lamp& lamp, const solid_batch& standing, uint64_t* keys );
 
 	bool shelves_draw ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const float* view_projection, const float* eye, float pixels_high, const solid_batch* standing, const mesh_item* items, int32_t count );
 

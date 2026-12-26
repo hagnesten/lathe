@@ -676,6 +676,7 @@ SOURCES = \
 	src/graphics/grading/grading.cpp \
 	src/graphics/graining/graining.cpp \
 	src/graphics/graph/graph.cpp \
+	src/graphics/grounds/grounds.cpp \
 	src/graphics/hazes/hazes.cpp \
 	src/graphics/herding/herding.cpp \
 	src/graphics/holding/holding.cpp \
@@ -752,6 +753,7 @@ SOURCES = \
 	src/graphics/spreading/spreading.cpp \
 	src/graphics/sprites/sprites.cpp \
 	src/graphics/standing/standing.cpp \
+	src/graphics/stays/stays.cpp \
 	src/graphics/steadying/steadying.cpp \
 	src/graphics/stencils/stencils.cpp \
 	src/graphics/stills/developing/developing.cpp \
@@ -2839,6 +2841,7 @@ HEADERS = \
 	src/graphics/grading/grading.h \
 	src/graphics/graining/graining.h \
 	src/graphics/graph/graph.h \
+	src/graphics/grounds/grounds.h \
 	src/graphics/hazes/hazes.h \
 	src/graphics/herding/herding.h \
 	src/graphics/holding/holding.h \
@@ -2915,6 +2918,7 @@ HEADERS = \
 	src/graphics/spreading/spreading.h \
 	src/graphics/sprites/sprites.h \
 	src/graphics/standing/standing.h \
+	src/graphics/stays/stays.h \
 	src/graphics/steadying/steadying.h \
 	src/graphics/stencils/stencils.h \
 	src/graphics/stills/developing/developing.h \

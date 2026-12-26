@@ -100,8 +100,6 @@ namespace graphics {
 
 	uint64_t wind_key ( const wind_state& wind, double height = 0.0 );
 
-	uint64_t wind_shadow_key ( const mesh_drawer& drawer, const solid_batch* standing, const mesh_item* items, int32_t count, float texel );
-
 	bool wind_place ( const mesh_drawer& drawer, const mesh_item& item, float low, float high, mesh_instance& into );
 
 }

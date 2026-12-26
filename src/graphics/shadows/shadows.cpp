@@ -214,11 +214,11 @@ bool graphics::shadows_resize ( mesh_drawer& drawer, int32_t ring_size ) {
 	desc.width = ring_size * 2;
 	desc.height = ring_size * 2;
 	desc.pixels = gpu::format::R32_FLOAT;
-	desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
+	desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_SOURCE | GPU_TEXTURE_COPY_TARGET;
 	desc.name = "sun shadow";
 	drawer.shadow_color = gpu::texture_make ( drawer.on, desc );
 	desc.pixels = gpu::format::D32_FLOAT;
-	desc.uses = GPU_TEXTURE_DEPTH_TARGET;
+	desc.uses = GPU_TEXTURE_DEPTH_TARGET | GPU_TEXTURE_COPY_SOURCE | GPU_TEXTURE_COPY_TARGET;
 	desc.name = "sun shadow depth";
 	drawer.shadow_depth = gpu::texture_make ( drawer.on, desc );
 
@@ -298,27 +298,6 @@ uint64_t graphics::shadows_look_key ( const mesh_item& item ) {
 
 }
 
-uint64_t graphics::shadows_key ( const mesh_drawer& drawer, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
-
-	uint64_t key = stock::hash_of ( standing ? standing->change + ( standing->materials.count ( ) > 1 ? drawer.loads : 0 ) + holes_batch_key ( drawer, *standing ) + ~light.sees : 0 );
-	bool any = false;
-
-	for ( int32_t i = 0; i < count; i++ ) {
-
-		const mesh_item& item = items [ i ];
-
-		if ( !item.casts || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE )
-			continue;
-
-		key = stock::hash_bytes ( item.model, 64, shadows_look_key ( item ) + shifting_key ( drawer, item ) + holes_item_key ( drawer, item ) + key );
-		any = true;
-
-	}
-
-	return any ? stock::hash_bytes ( light.origin, sizeof ( light.origin ), key + drawer.loads ) : key;
-
-}
-
 bool graphics::shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
 	tools::mark_scope marked ( "sun shadow", tools::mark_group::PASS );
@@ -334,7 +313,12 @@ bool graphics::shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 	if ( !shadows_resize ( drawer, light.ring_size ) )
 		return false;
 
-	uint64_t casters = shadows_key ( drawer, light, standing, items, count );
+	bool any = !drawer.stays.casters.empty ( );
+	uint64_t casters = standing ? standing->serial + ( standing->materials.count ( ) > 1 || any ? drawer.loads : 0 ) + holes_batch_key ( drawer, *standing ) + ~light.sees : drawer.loads;
+	bool keeps = stays_ready ( drawer, drawer.stays.rings, light.ring_size * 2 );
+	const float nowhere [ 3 ] = { };
+	ground_state* ground = grounds_turn ( drawer, standing );
+	uint64_t blowing = wind_key ( drawer.wind );
 	shadow_tile tile;
 
 	tile.color = drawer.shadow_color;
@@ -347,9 +331,27 @@ bool graphics::shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 
 		tile.left = ( c & 1 ) * light.ring_size;
 		tile.top = ( c >> 1 ) * light.ring_size;
-		uint64_t moving = wind_shadow_key ( drawer, standing, items, count, shadows_ring_span ( light, c ) * 2.0f / static_cast < float > ( light.ring_size ) );
 
-		tile.key = stock::hash_bytes ( &casters, 8, stock::hash_bytes ( &tile.casters, 4, shadows_matrix ( light, c, light.shadow_matrices [ c ] ) ^ moving ) );
+		float texel = shadows_ring_span ( light, c ) * 2.0f / static_cast < float > ( light.ring_size );
+		uint64_t place = shadows_matrix ( light, c, light.shadow_matrices [ c ] );
+		solid_cut cut;
+
+		batches_cut ( light.shadow_matrices [ c ], nowhere, 1.0f, cut );
+
+		stay_sum sum = stays_sort ( drawer, cut, light.sun_casters, texel );
+		const uint64_t parts [ 4 ] = { casters, static_cast < uint64_t > ( tile.casters ), place, ground ? grounds_touched ( *ground, cut, light.origin, drawer.ring_keys [ c ] ) ^ ground->looks : 0 };
+
+		if ( ground )
+			grounds_moving ( *ground, cut, light.origin, light.sun_casters, texel, blowing, sum );
+
+		uint64_t whole = sum.still + sum.moving;
+
+		tile.still = stock::hash_bytes ( &sum.still, 8, stock::hash_bytes ( parts, sizeof ( parts ) ) );
+		tile.key = stock::hash_bytes ( &whole, 8, stock::hash_bytes ( parts, sizeof ( parts ) ) );
+		tile.movers = sum.movers;
+		tile.texel = texel;
+		tile.ground = ground;
+		tile.layer = keeps ? &drawer.stays.rings : nullptr;
 		reaching_sun ( drawer, light, c );
 
 		if ( !shadows_tile ( drawer, list, tile, light.shadow_matrices [ c ], nullptr, light.origin, light.sees, standing, items, count, drawer.ring_keys [ c ] ) )
@@ -363,17 +365,16 @@ bool graphics::shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 
 }
 
-bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const shadow_tile& tile, const float* matrix, const float* eye, const double* origin, uint32_t sees, const solid_batch* standing, const mesh_item* items, int32_t count, shadow_kept& held ) {
-
-	if ( reaching_fresh ( drawer, held, tile.key ) )
-		return true;
+gpu::pass_desc graphics::shadows_target ( const mesh_drawer& drawer, const shadow_tile& tile, bool loads ) {
 
 	gpu::pass_desc pass;
 
 	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, tile.color );
+	pass.colors [ 0 ].load = loads ? gpu::load_choice::LOAD : gpu::load_choice::CLEAR;
 	pass.colors [ 0 ].clear.real [ 0 ] = tile.clear;
 	pass.color_count = 1;
 	pass.depth.target = gpu::texture_view ( drawer.on, tile.depth );
+	pass.depth.load = pass.colors [ 0 ].load;
 	pass.depth.clear.depth = 0.0f;
 	pass.left = tile.left;
 	pass.top = tile.top;
@@ -381,13 +382,69 @@ bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const sha
 	pass.height = tile.size;
 	pass.name = tile.name;
 
-	if ( !gpu::pass_begin ( list, pass ) )
-		return false;
+	return pass;
 
-	bool fine = shadows_casters ( drawer, list, matrix, eye, static_cast < float > ( tile.size ), tile.casters, origin, sees, standing, items, count );
+}
 
-	gpu::pass_end ( list );
-	drawer.shadow_draws++;
+bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const shadow_tile& tile, const float* matrix, const float* eye, const double* origin, uint32_t sees, const solid_batch* standing, const mesh_item* items, int32_t count, shadow_kept& held ) {
+
+	if ( reaching_fresh ( drawer, held, tile.key ) )
+		return true;
+
+	stay_state& stays = drawer.stays;
+	const solid_beyond* beyond = drawer.repeats.cut.beyond;
+	bool keeps = stays_wanted ( tile, held );
+	bool fine = true;
+	ground_part part;
+
+	part.of = tile.ground;
+	part.texel = tile.texel;
+	held.still_asked = tile.still;
+	stays.told [ 0 ]++;
+
+	if ( keeps && held.still == tile.still ) {
+
+		fine = stays_copy ( list, tile, true );
+		stays.told [ 1 ]++;
+
+	} else if ( keeps ) {
+
+		held.still = 0;
+		stays.part = stay_part::STILL;
+		drawer.repeats.cut.beyond = nullptr;
+		fine = gpu::pass_begin ( list, shadows_target ( drawer, tile, false ) );
+
+		if ( fine ) {
+
+			fine = shadows_casters ( drawer, list, matrix, eye, static_cast < float > ( tile.size ), tile.casters, origin, sees, standing, tile.ground ? &part : nullptr, items, count );
+			gpu::pass_end ( list );
+			drawer.shadow_draws++;
+
+		}
+
+		fine = fine && stays_copy ( list, tile, false );
+		held.still = fine ? tile.still : 0;
+		drawer.repeats.cut.beyond = beyond;
+
+	}
+
+	if ( fine && ( !keeps || tile.movers > 0 ) ) {
+
+		stays.part = keeps ? stay_part::MOVING : stay_part::WHOLE;
+		part.moving = true;
+		fine = gpu::pass_begin ( list, shadows_target ( drawer, tile, keeps ) );
+
+		if ( fine ) {
+
+			fine = shadows_casters ( drawer, list, matrix, eye, static_cast < float > ( tile.size ), tile.casters, origin, sees, standing, keeps && tile.ground ? &part : nullptr, items, count );
+			gpu::pass_end ( list );
+			drawer.shadow_draws++;
+
+		}
+
+	}
+
+	stays.part = stay_part::WHOLE;
 
 	if ( fine )
 		reaching_told ( drawer, held, tile.key );
@@ -398,7 +455,7 @@ bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const sha
 
 }
 
-bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, uint32_t casters, const double* origin, uint32_t sees, const solid_batch* standing, const mesh_item* items, int32_t count ) {
+bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, uint32_t casters, const double* origin, uint32_t sees, const solid_batch* standing, const ground_part* part, const mesh_item* items, int32_t count ) {
 
 	float data [ MESH_SHADOW_DRAW_DATA / 4 ] = { };
 	gpu::bind_set plain = meshes_plain_set ( drawer, true );
@@ -438,6 +495,7 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 		kept.pixels_high = pixels_high;
 		kept.shadow = true;
 		kept.beyond = drawer.repeats.cut.beyond;
+		kept.part = part;
 		fine = standing_draw ( drawer.standing, list, kept, data );
 
 	}

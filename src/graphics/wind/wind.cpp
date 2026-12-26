@@ -206,22 +206,6 @@ uint64_t graphics::wind_key ( const wind_state& wind, double height ) {
 
 }
 
-uint64_t graphics::wind_shadow_key ( const mesh_drawer& drawer, const solid_batch* standing, const mesh_item* items, int32_t count, float texel ) {
-
-	float most = standing ? wind_reach_most ( drawer, *standing ) : 0.0f;
-
-	for ( int32_t i = 0; i < count; i++ ) {
-
-		const material_slot* look = items [ i ].casts ? materials_find ( drawer, items [ i ].material ) : nullptr;
-
-		most = look ? stock::max ( most, wind_reach ( drawer.wind, *look ) ) : most;
-
-	}
-
-	return most > texel ? wind_key ( drawer.wind ) : 0;
-
-}
-
 bool graphics::wind_place ( const mesh_drawer& drawer, const mesh_item& item, float low, float high, mesh_instance& into ) {
 
 	const material_slot* look = materials_find ( drawer, item.material );

@@ -1097,7 +1097,7 @@ void graphics::meshes_light_head ( const mesh_light& light, float* out ) {
 
 bool graphics::meshes_solid_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only ) {
 
-	return ( !casters_only || item.casts ) && item.file.empty ( ) && !item.sheet.get ( ) && !meshes_apart ( item ) && !meshes_carded ( drawer, item, casters_only ) && item.blend == MESH_BLEND_OPAQUE;
+	return ( !casters_only || stays_casts ( drawer, item ) ) && item.file.empty ( ) && !item.sheet.get ( ) && !meshes_apart ( item ) && !meshes_carded ( drawer, item, casters_only ) && item.blend == MESH_BLEND_OPAQUE;
 
 }
 
@@ -1545,7 +1545,7 @@ bool graphics::meshes_paint ( mesh_drawer& drawer, gpu::commands list, const mes
 
 bool graphics::meshes_picture_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only ) {
 
-	return item.file.empty ( ) && !item.sheet.get ( ) && meshes_apart ( item ) && !meshes_carded ( drawer, item, casters_only ) && materials_blend ( drawer, item ) == MESH_BLEND_OPAQUE && ( casters_only ? item.casts && !reliefs_deep ( drawer, item ) : !reliefs_item ( item ) );
+	return item.file.empty ( ) && !item.sheet.get ( ) && meshes_apart ( item ) && !meshes_carded ( drawer, item, casters_only ) && materials_blend ( drawer, item ) == MESH_BLEND_OPAQUE && ( casters_only ? stays_casts ( drawer, item ) && !reliefs_deep ( drawer, item ) : !reliefs_item ( item ) );
 
 }
 
@@ -1944,7 +1944,7 @@ bool graphics::meshes_file_here ( const mesh_drawer& drawer, const mesh_item& it
 
 	slot = -1;
 
-	if ( !item.file.empty ( ) && !item.sheet.get ( ) && !meshes_carded ( drawer, item, casters_only ) && ( !casters_only || item.casts ) && materials_blend ( drawer, item ) == blend )
+	if ( !item.file.empty ( ) && !item.sheet.get ( ) && !meshes_carded ( drawer, item, casters_only ) && ( !casters_only || stays_casts ( drawer, item ) ) && materials_blend ( drawer, item ) == blend )
 		slot = meshes_file_find ( drawer, item.file );
 
 	return slot >= 0;
@@ -3237,6 +3237,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::texture_destroy ( drawer.on, drawer.shadow_color );
 	gpu::texture_destroy ( drawer.on, drawer.shadow_depth );
 	shelves_drop ( drawer );
+	stays_end ( drawer );
 	gpu::sampler_destroy ( drawer.on, drawer.shadow_filter );
 
 	for ( mesh_model_slot& one : drawer.files ) {

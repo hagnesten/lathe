@@ -63,6 +63,8 @@ namespace tools {
 		PICTURES_LEFT,
 		MODELS,
 		MODELS_LEFT,
+		SHADOWS,
+		SHADOWS_KEPT,
 		COUNT
 
 	};

@@ -2460,6 +2460,10 @@
       <lathe_part>src/graphics/encoding/encoding.cpp</lathe_part>
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\grounds\grounds.cpp">
+      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\hazes\hazes.cpp">
       <lathe_part>src/graphics/encoding/encoding.cpp</lathe_part>
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
@@ -2763,6 +2767,10 @@
     <ClCompile Include="src\graphics\standing\standing.cpp">
       <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
       <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\graphics\stays\stays.cpp">
+      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\steadying\steadying.cpp">
       <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
@@ -9011,6 +9019,7 @@
     <ClInclude Include="src\graphics\grading\grading.h" />
     <ClInclude Include="src\graphics\graining\graining.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
+    <ClInclude Include="src\graphics\grounds\grounds.h" />
     <ClInclude Include="src\graphics\hazes\hazes.h" />
     <ClInclude Include="src\graphics\herding\herding.h" />
     <ClInclude Include="src\graphics\holding\holding.h" />
@@ -9087,6 +9096,7 @@
     <ClInclude Include="src\graphics\spreading\spreading.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
     <ClInclude Include="src\graphics\standing\standing.h" />
+    <ClInclude Include="src\graphics\stays\stays.h" />
     <ClInclude Include="src\graphics\steadying\steadying.h" />
     <ClInclude Include="src\graphics\stencils\stencils.h" />
     <ClInclude Include="src\graphics\stills\developing\developing.h" />
