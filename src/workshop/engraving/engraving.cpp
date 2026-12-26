@@ -100,17 +100,9 @@ void workshop::engraving_heights ( const stock::list < engraved_edge >& edges, s
 
 void workshop::engraving_spans ( const stock::list < engraved_edge >& edges, stock::list < engraved_line >& lines ) {
 
-	struct crossing {
-
-		double low = 0.0;
-		double high = 0.0;
-		int32_t way = 0;
-
-	};
-
 	for ( int32_t k = 0; k + 1 < lines.count ( ); k++ ) {
 
-		stock::list < crossing > found;
+		stock::list < engraved_crossing > found;
 		double low = lines [ k ].y;
 		double high = lines [ k + 1 ].y;
 		int32_t wound = 0;
@@ -118,15 +110,15 @@ void workshop::engraving_spans ( const stock::list < engraved_edge >& edges, sto
 
 		for ( const engraved_edge& one : edges )
 			if ( one.low_y <= low && one.high_y >= high )
-				found.push ( crossing { engraving_across ( one, low ), engraving_across ( one, high ), one.way } );
+				found.push ( engraved_crossing { engraving_across ( one, low ), engraving_across ( one, high ), one.way } );
 
-		stock::sort_stable ( found, [ ] ( const crossing& a, const crossing& b ) {
+		stock::sort_stable ( found, [ ] ( const engraved_crossing& a, const engraved_crossing& b ) {
 
 			return a.low + a.high < b.low + b.high;
 
 		} );
 
-		for ( const crossing& one : found ) {
+		for ( const engraved_crossing& one : found ) {
 
 			int32_t before = wound;
 

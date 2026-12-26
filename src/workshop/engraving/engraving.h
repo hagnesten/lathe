@@ -31,6 +31,14 @@ namespace workshop {
 
 	};
 
+	struct engraved_crossing {
+
+		double low = 0.0;
+		double high = 0.0;
+		int32_t way = 0;
+
+	};
+
 	struct engraved_line {
 
 		double y = 0.0;
