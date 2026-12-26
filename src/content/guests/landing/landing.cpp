@@ -4,7 +4,6 @@
 #include "models/lands/measures/measures.h"
 #include "models/lands/plans/plans.h"
 #include "stock/codecs/hashing/hashing.h"
-#include "stock/codecs/hex/hex.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/math/scalar/scalar.h"
@@ -119,7 +118,7 @@ bool content::landing_ground ( guest_land& in, stock::text& why ) {
 	stock::list < uint8_t > clear;
 	stock::list < float > heights;
 
-	if ( map < 0 || !landing_bytes ( in.held, sheets_child ( in.held, map, "m_Heights" ), bytes ) ) {
+	if ( map < 0 || !casting_bytes ( in.held, sheets_child ( in.held, map, "m_Heights" ), bytes ) ) {
 
 		why = stock::text ( "it holds no heights" );
 
@@ -176,7 +175,7 @@ void content::landing_holes ( guest_land& in, stock::list < uint8_t >& clear ) {
 	int32_t cells = in.side - 1;
 	bool any = false;
 
-	if ( in.side > LANDING_DOUBLE_MOST || !landing_bytes ( in.held, sheets_under ( in.held, in.root, "m_Heightmap", "m_Holes" ), whole ) || whole.count ( ) != cells * cells ) {
+	if ( in.side > LANDING_DOUBLE_MOST || !casting_bytes ( in.held, sheets_under ( in.held, in.root, "m_Heightmap", "m_Holes" ), whole ) || whole.count ( ) != cells * cells ) {
 
 		if ( whole.find ( 0 ) >= 0 )
 			turning_left ( in.turn.tally, stock::text ( "holes of a terrain with more than 2049 heights a side" ) );
@@ -333,7 +332,7 @@ bool content::landing_pixels ( const guest_land& in, int64_t id, image::picture&
 		if ( data < 0 )
 			data = sheets_child ( in.held, root, "image data" );
 
-		if ( wide < 1 || high < 1 || wide > LANDING_SIDE_MOST || high > LANDING_SIDE_MOST || ( form != LANDING_RGBA && form != LANDING_ARGB ) || !landing_bytes ( in.held, data, bytes ) || bytes.count ( ) < wide * high * LANDING_CHANNELS || !out.create ( static_cast < int32_t > ( wide ), static_cast < int32_t > ( high ), image::layout::RGBA8 ) )
+		if ( wide < 1 || high < 1 || wide > LANDING_SIDE_MOST || high > LANDING_SIDE_MOST || ( form != LANDING_RGBA && form != LANDING_ARGB ) || !casting_bytes ( in.held, data, bytes ) || bytes.count ( ) < wide * high * LANDING_CHANNELS || !out.create ( static_cast < int32_t > ( wide ), static_cast < int32_t > ( high ), image::layout::RGBA8 ) )
 			return false;
 
 		for ( int32_t y = 0; y < out.height; y++ ) {
@@ -641,13 +640,5 @@ void content::landing_side ( guest_land& in, const char* ending, const uint8_t* 
 double content::landing_axis ( const sheet& held, int32_t node, const char* name, const char* axis, double otherwise ) {
 
 	return sheets_real ( held, sheets_under ( held, node, name, axis ), otherwise );
-
-}
-
-bool content::landing_bytes ( const sheet& held, int32_t node, stock::list < uint8_t >& out ) {
-
-	out.clear ( );
-
-	return node >= 0 && held.nodes [ node ].kind == sheet_kind::TEXT && held.nodes [ node ].text_size > 0 && stock::hex_read ( held.letters.data ( ) + held.nodes [ node ].text, held.nodes [ node ].text_size, out );
 
 }

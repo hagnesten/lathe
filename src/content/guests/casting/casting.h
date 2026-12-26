@@ -95,6 +95,7 @@ namespace content {
 		stock::list < guest_shape > shapes;
 		stock::list < stock::text > looks;
 		stock::list < guest_dress > coats;
+		stock::text file;
 		bool fine = false;
 		bool single = false;
 		stock::transform root;
@@ -134,12 +135,21 @@ namespace content {
 
 	};
 
+	struct guest_mold {
+
+		int32_t file = CENSUS_NONE;
+		stock::text to;
+		stock::list < uint8_t > bytes;
+
+	};
+
 	struct guest_company {
 
 		guest_census census;
 		stock::list < guest_act > acts;
 		stock::group < int32_t > puppets;
 		stock::group < int32_t > lands;
+		stock::list < guest_mold > molds;
 		stock::table < int32_t, int32_t > cast_at;
 		stock::table < stock::text, int32_t > sheet_at;
 		stock::table < int32_t, guest_model > models;
@@ -210,6 +220,8 @@ namespace content {
 	int64_t casting_whole ( const guest_part& part, const char* first, const char* second, int64_t otherwise );
 
 	stock::text casting_text ( const guest_part& part, const char* first );
+
+	bool casting_bytes ( const sheet& held, int32_t node, stock::list < uint8_t >& out );
 
 	guest_link casting_points ( const guest_cast& in, const guest_part& part, const char* first );
 

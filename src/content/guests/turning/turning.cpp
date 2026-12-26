@@ -5,6 +5,7 @@
 #include "content/guests/fitting/fitting.h"
 #include "content/guests/landing/landing.h"
 #include "content/guests/leveling/leveling.h"
+#include "content/guests/molding/molding.h"
 #include "content/guests/paving/paving.h"
 #include "content/guests/puppeting/puppeting.h"
 #include "content/guests/sparking/sparking.h"
@@ -173,21 +174,21 @@ bool content::turning_lend ( guest_turn& turn, int32_t stand, const guest_link& 
 
 bool content::turning_skin ( guest_turn& turn, int32_t stand, const guest_part& part ) {
 
-	guest_link mesh = casting_points ( turn.cast, part, "m_Mesh" );
-	const int32_t* file = turn.company.census.known.find ( mesh.id );
+	guest_link mesh;
+	int32_t file = molding_file ( turn.company, turn.cast, part, mesh );
 	int32_t led = stand;
 	int32_t under = turn.stands [ stand ].above >= 0 ? turn.stands [ stand ].above : stand;
 	stock::list < guest_link > looks;
 	stock::list < guest_dress > coats;
 
-	if ( !file || turn.company.census.files [ *file ].asset != asset_kind::MODEL ) {
+	if ( file < 0 || turn.company.census.files [ file ].asset != asset_kind::MODEL ) {
 
-		turning_left ( turn.tally, stock::text ( "meshes kept outside a model file" ) );
+		turning_left ( turn.tally, stock::text ( molding_holds ( turn.company, file, mesh.file ) ? "bones of meshes kept outside a model file; the meshes stand still" : "meshes that are not in the project" ) );
 		return false;
 
 	}
 
-	const guest_model& look = casting_model_look ( turn.company, *file );
+	const guest_model& look = casting_model_look ( turn.company, file );
 	int32_t shape = casting_shape ( look, mesh.file );
 
 	if ( !look.fine ) {
@@ -208,7 +209,7 @@ bool content::turning_skin ( guest_turn& turn, int32_t stand, const guest_part& 
 
 	for ( guest_skin& one : turn.skins ) {
 
-		if ( one.file != *file || one.led != led || ( led < 0 && one.under != under ) )
+		if ( one.file != file || one.led != led || ( led < 0 && one.under != under ) )
 			continue;
 
 		for ( const guest_dress& coat : coats )
@@ -222,7 +223,7 @@ bool content::turning_skin ( guest_turn& turn, int32_t stand, const guest_part& 
 
 	guest_skin& made = turn.skins.emplace ( );
 
-	made.file = *file;
+	made.file = file;
 	made.led = led;
 	made.under = under;
 	made.machine = led < 0 ? guest_link ( ) : casting_points ( turn.cast, *turning_lead ( turn, led ), CASTING_MACHINE );
@@ -445,6 +446,8 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 			filter = &part;
 		else if ( part.type == 23 )
 			drawn = on ? &part : nullptr;
+		else if ( part.type == TURNING_SKIN && on )
+			turning_still ( turn, key, name, part );
 		else if ( part.type == 108 && on )
 			turning_light ( turn, part, key );
 		else if ( part.type == 20 && on )
@@ -467,15 +470,25 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 	if ( !filter || !drawn )
 		return;
 
-	guest_link mesh = casting_points ( turn.cast, *filter, "m_Mesh" );
-	const int32_t* file = turn.company.census.known.find ( mesh.id );
+	guest_link mesh;
+	int32_t file = molding_file ( turn.company, turn.cast, *filter, mesh );
 
 	if ( mesh.id == guest_id { 0ull, TURNING_BUILT_IN } )
 		turning_solid ( turn, key, name, mesh.file, *drawn );
-	else if ( file && turn.company.census.files [ *file ].asset == asset_kind::MODEL )
-		turning_mesh ( turn, key, name, *file, mesh.file, *drawn );
+	else if ( molding_holds ( turn.company, file, mesh.file ) )
+		turning_mesh ( turn, key, name, file, mesh.file, *drawn );
 	else
-		turning_left ( turn.tally, stock::text ( "meshes kept outside a model file" ) );
+		turning_left ( turn.tally, stock::text ( "meshes that are not in the project" ) );
+
+}
+
+void content::turning_still ( guest_turn& turn, uint64_t key, const stock::text& name, const guest_part& part ) {
+
+	guest_link mesh;
+	int32_t file = molding_file ( turn.company, turn.cast, part, mesh );
+
+	if ( file >= 0 && turn.company.census.files [ file ].asset != asset_kind::MODEL && molding_holds ( turn.company, file, mesh.file ) )
+		turning_mesh ( turn, key, name, file, mesh.file, part );
 
 }
 
@@ -571,7 +584,7 @@ stock::text content::turning_picked ( guest_turn& turn, int32_t file, const stoc
 	if ( all || pick.meshes.count ( ) > PICKING_NAMES_MOST )
 		pick.meshes.clear ( );
 
-	return models::picking_write ( stock::writer ( ).add ( turn.prefix ).add ( turn.company.census.files [ file ].relative ).take ( ), pick );
+	return models::picking_write ( stock::writer ( ).add ( turn.prefix ).add ( look.file ).take ( ), pick );
 
 }
 
@@ -760,11 +773,12 @@ void content::turning_solids ( guest_turn& turn, const guest_stand& stand, uint6
 
 		}
 
-		guest_link mesh = turning_collider_mesh ( turn, stand, part );
+		guest_link mesh;
+		int32_t file = turning_collider_mesh ( turn, stand, part, mesh );
 
 		if ( part.type == 64 && !( mesh.id == guest_id { 0ull, TURNING_BUILT_IN } ) ) {
 
-			turning_collider_model ( turn, mesh, part, key, name, body || moved );
+			turning_collider_model ( turn, file, mesh, part, key, name, body || moved );
 			continue;
 
 		}
@@ -787,30 +801,28 @@ bool content::turning_is_collider ( const guest_part& part ) {
 
 }
 
-content::guest_link content::turning_collider_mesh ( const guest_turn& turn, const guest_stand& stand, const guest_part& part ) {
+int32_t content::turning_collider_mesh ( const guest_turn& turn, const guest_stand& stand, const guest_part& part, guest_link& mesh ) {
 
-	guest_link mesh = casting_points ( turn.cast, part, "m_Mesh" );
+	int32_t file = molding_file ( turn.company, turn.cast, part, mesh );
 
 	for ( int32_t at : stand.others )
 		if ( mesh.file == 0 && turn.cast.parts [ at ].type == 33 )
-			mesh = casting_points ( turn.cast, turn.cast.parts [ at ], "m_Mesh" );
+			file = molding_file ( turn.company, turn.cast, turn.cast.parts [ at ], mesh );
 
-	return mesh;
+	return file;
 
 }
 
-bool content::turning_collider_model ( guest_turn& turn, const guest_link& mesh, const guest_part& part, uint64_t key, const stock::text& name, bool part_of ) {
+bool content::turning_collider_model ( guest_turn& turn, int32_t file, const guest_link& mesh, const guest_part& part, uint64_t key, const stock::text& name, bool part_of ) {
 
-	const int32_t* file = turn.company.census.known.find ( mesh.id );
+	if ( !molding_holds ( turn.company, file, mesh.file ) ) {
 
-	if ( !file || turn.company.census.files [ *file ].asset != asset_kind::MODEL ) {
-
-		turning_left ( turn.tally, stock::text ( "colliders in the shape of a mesh kept outside a model file" ) );
+		turning_left ( turn.tally, stock::text ( "colliders in the shape of a mesh that is not in the project" ) );
 		return false;
 
 	}
 
-	const guest_model& look = casting_model_look ( turn.company, *file );
+	const guest_model& look = casting_model_look ( turn.company, file );
 	uint64_t to = turn.shown_key;
 	int32_t shape = casting_shape ( look, mesh.file );
 	stock::list < int32_t > shapes;
@@ -823,7 +835,7 @@ bool content::turning_collider_model ( guest_turn& turn, const guest_link& mesh,
 
 	}
 
-	if ( turn.shown_file == *file && turn.shown_shape == shape )
+	if ( turn.shown_file == file && turn.shown_shape == shape )
 		turn.shown_file = CENSUS_NONE;
 	else
 		to = turning_frame ( turn, key, turning_key ( turn, part.id, 4 ), stock::writer ( ).add ( name ).add ( " collider" ).take ( ), stock::writer ( ).add ( name ).add ( " collider mesh" ).take ( ), look.shapes [ shape ].place );
@@ -831,7 +843,7 @@ bool content::turning_collider_model ( guest_turn& turn, const guest_link& mesh,
 	shapes.push ( shape );
 
 	turning_number ( turn, to, "collider_3d.shape", casting_whole ( part, "m_Convex", nullptr, 0 ) != 0 ? 6.0 : 5.0 );
-	turning_words ( turn, to, "collider_3d.model", turning_picked ( turn, *file, shapes, worn ) );
+	turning_words ( turn, to, "collider_3d.model", turning_picked ( turn, file, shapes, worn ) );
 	turning_collider_ends ( turn, part, to, part_of );
 
 	return true;
@@ -855,7 +867,10 @@ bool content::turning_collider ( guest_turn& turn, const guest_stand& stand, con
 
 	if ( part.type == 64 ) {
 
-		guest_link mesh = turning_collider_mesh ( turn, stand, part );
+		guest_link mesh;
+
+		turning_collider_mesh ( turn, stand, part, mesh );
+
 		bool flat = mesh.file == TURNING_PLANE || mesh.file == TURNING_CARD;
 
 		if ( !flat && mesh.file != TURNING_CUBE && mesh.file != TURNING_BALL && mesh.file != TURNING_CYLINDER && mesh.file != TURNING_CAPSULE ) {

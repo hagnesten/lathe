@@ -98,6 +98,4 @@ namespace content {
 
 	double landing_axis ( const sheet& held, int32_t node, const char* name, const char* axis, double otherwise );
 
-	bool landing_bytes ( const sheet& held, int32_t node, stock::list < uint8_t >& out );
-
 }

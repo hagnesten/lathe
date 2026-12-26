@@ -130,6 +130,8 @@ namespace content {
 
 	void turning_shown ( guest_turn& turn, const guest_stand& stand, uint64_t key, const stock::text& name );
 
+	void turning_still ( guest_turn& turn, uint64_t key, const stock::text& name, const guest_part& part );
+
 	void turning_solid ( guest_turn& turn, uint64_t key, const stock::text& name, int64_t mesh, const guest_part& drawn );
 
 	void turning_mesh ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, int64_t mesh, const guest_part& drawn );
@@ -154,11 +156,11 @@ namespace content {
 
 	bool turning_is_collider ( const guest_part& part );
 
-	guest_link turning_collider_mesh ( const guest_turn& turn, const guest_stand& stand, const guest_part& part );
+	int32_t turning_collider_mesh ( const guest_turn& turn, const guest_stand& stand, const guest_part& part, guest_link& mesh );
 
 	bool turning_collider ( guest_turn& turn, const guest_stand& stand, const guest_part& part, uint64_t key, bool part_of );
 
-	bool turning_collider_model ( guest_turn& turn, const guest_link& mesh, const guest_part& part, uint64_t key, const stock::text& name, bool part_of );
+	bool turning_collider_model ( guest_turn& turn, int32_t file, const guest_link& mesh, const guest_part& part, uint64_t key, const stock::text& name, bool part_of );
 
 	void turning_collider_ends ( guest_turn& turn, const guest_part& part, uint64_t key, bool part_of );
 

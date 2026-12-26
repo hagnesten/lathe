@@ -423,6 +423,7 @@ SOURCES = \
 	src/content/guests/landing/landing.cpp \
 	src/content/guests/leveling/leveling.cpp \
 	src/content/guests/miming/miming.cpp \
+	src/content/guests/molding/molding.cpp \
 	src/content/guests/paving/paving.cpp \
 	src/content/guests/puppeting/puppeting.cpp \
 	src/content/guests/sheets/sheets.cpp \
@@ -2538,6 +2539,7 @@ HEADERS = \
 	src/content/guests/landing/landing.h \
 	src/content/guests/leveling/leveling.h \
 	src/content/guests/miming/miming.h \
+	src/content/guests/molding/molding.h \
 	src/content/guests/paving/paving.h \
 	src/content/guests/puppeting/puppeting.h \
 	src/content/guests/sheets/sheets.h \

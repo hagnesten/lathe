@@ -420,7 +420,8 @@ void models::glb_targets ( glb_file& file, const model_part& part, const stock::
 
 			for ( int32_t i = 0; i < morph.count; i++ ) {
 
-				int32_t place = morph.first_vertex + i < places.count ( ) ? places [ morph.first_vertex + i ] : -1;
+				int32_t vertex = model_morph_vertex ( morph, i );
+				int32_t place = vertex >= 0 && vertex < places.count ( ) ? places [ vertex ] : -1;
 
 				if ( place < 0 )
 					continue;
@@ -433,7 +434,7 @@ void models::glb_targets ( glb_file& file, const model_part& part, const stock::
 
 				if ( !morph.bound ) {
 
-					const float* normal = from.vertices [ morph.first_vertex + i ].normal;
+					const float* normal = from.vertices [ vertex ].normal;
 
 					move = straight * move;
 					bend = model_bend ( turning, { normal [ 0 ], normal [ 1 ], normal [ 2 ] }, bend );

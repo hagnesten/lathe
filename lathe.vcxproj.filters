@@ -1186,6 +1186,9 @@
     <Filter Include="src\content\guests\miming">
       <UniqueIdentifier>{233DD115-574C-FBD3-6EFB-1C9C430641A8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\guests\molding">
+      <UniqueIdentifier>{086564E0-00F8-5B7A-9C7A-73EFF18D2123}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\guests\paving">
       <UniqueIdentifier>{E04EC7E1-BC40-1DC1-20DD-A3D496B15B79}</UniqueIdentifier>
     </Filter>
@@ -8025,6 +8028,9 @@
     <ClCompile Include="src\content\guests\miming\miming.cpp">
       <Filter>src\content\guests\miming</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\guests\molding\molding.cpp">
+      <Filter>src\content\guests\molding</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\guests\paving\paving.cpp">
       <Filter>src\content\guests\paving</Filter>
     </ClCompile>
@@ -14281,6 +14287,9 @@
     </ClInclude>
     <ClInclude Include="src\content\guests\miming\miming.h">
       <Filter>src\content\guests\miming</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\guests\molding\molding.h">
+      <Filter>src\content\guests\molding</Filter>
     </ClInclude>
     <ClInclude Include="src\content\guests\paving\paving.h">
       <Filter>src\content\guests\paving</Filter>

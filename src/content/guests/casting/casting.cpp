@@ -1,8 +1,10 @@
 #include "content/guests/casting/casting.h"
+#include "content/guests/molding/molding.h"
 #include "content/guests/unsealing/unsealing.h"
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
 #include "stock/codecs/hashing/hashing.h"
+#include "stock/codecs/hex/hex.h"
 #include "stock/codecs/xxhash/xxhash.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
@@ -192,6 +194,16 @@ const content::guest_model& content::casting_model_look ( guest_company& company
 	stock::text why;
 	int32_t roots = 0;
 
+	if ( company.census.files [ file ].asset != asset_kind::MODEL ) {
+
+		molding_look ( company, file, made );
+		company.models.set ( file, made );
+
+		return *company.models.find ( file );
+
+	}
+
+	made.file = company.census.files [ file ].relative;
 	made.fine = models::model_load ( company.census.files [ file ].path, held, why );
 
 	for ( const models::model_node& node : held.nodes ) {
@@ -706,5 +718,13 @@ content::guest_link content::casting_points ( const guest_cast& in, const guest_
 		made.file = casting_same ( in, casting_masked ( made.file, part.mask ) );
 
 	return made;
+
+}
+
+bool content::casting_bytes ( const sheet& held, int32_t node, stock::list < uint8_t >& out ) {
+
+	out.clear ( );
+
+	return node >= 0 && held.nodes [ node ].kind == sheet_kind::TEXT && held.nodes [ node ].text_size > 0 && stock::hex_read ( held.letters.data ( ) + held.nodes [ node ].text, held.nodes [ node ].text_size, out );
 
 }

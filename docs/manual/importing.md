@@ -668,6 +668,7 @@ A `.unitypackage`, as Unity exports one, comes over the same way, into a folder 
 | Materials, `.mat` | `.material` files with the color, picture, bumps, metal, roughness, shade, glow, tiling, cut-out and see-through settings of Unity's Standard, URP Lit and unlit shaders |
 | Cube, sphere, capsule, cylinder, plane and quad | `mesh_3d`, wearing their material through `material_3d` |
 | A model, or a single mesh of one | `model_3d`, on an entity under the object that turns it from Unity's axes to Lathe's. A mesh of a model with several is named behind the path, `ship.fbx?mesh=Hull`. One material for all goes into `material_3d`, different ones into `materials_3d`, [below](#materials-of-models) |
+| Meshes kept in `.asset` files, scenes and prefabs, as tools for modeling inside Unity leave them | A `.glb` model beside the file, `Rock_meshes.glb`, with its meshes, surfaces, vertex colors and shapes to blend, also from a compressed mesh. Its bones are left out, so a character kept this way stands still |
 | Animated characters | `skeleton_3d` and `animator_3d` on the model. A character that was taken apart into skinned meshes is shown as its whole model again |
 | Animator controllers, `.controller` | `.machine` files with the same parameters, layers, states, blend trees and transitions |
 | Override controllers, `.overrideController` | `.machine` files that name the machine they start from and the clips they swap |

@@ -133,6 +133,17 @@ void content::bringing_plan ( guest_company& company, const stock::text& into, c
 
 	}
 
+	for ( const guest_mold& one : company.molds ) {
+
+		guest_step& made = out.emplace ( );
+
+		made.file = one.file;
+		made.to = stock::path_join ( into, one.to );
+		made.kind = asset_kind::MODEL;
+		made.made = one.bytes;
+
+	}
+
 	stock::list < guest_play > plays;
 
 	acting_plan ( company, prefix, tally, plays );
@@ -242,6 +253,9 @@ void content::bringing_list ( const guest_company& company, const guest_tally& t
 
 	for ( const guest_file& one : company.census.files )
 		others += one.kind == guest_kind::OTHER ? 1 : 0;
+
+	for ( const guest_mold& one : company.molds )
+		others -= company.census.files [ one.file ].kind == guest_kind::OTHER ? 1 : 0;
 
 	to.add ( company.census.name ).add ( ", from Unity " ).add ( company.census.version.empty ( ) ? stock::text ( "of an unknown version" ) : company.census.version ).add ( "\n\n" );
 	to.number ( scenes ).add ( scenes == 1 ? " scene or prefab, " : " scenes and prefabs, " ).number ( tally.entities ).add ( " entities in the scenes.\n" );
