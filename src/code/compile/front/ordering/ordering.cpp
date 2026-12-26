@@ -3,6 +3,8 @@
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/deduction/deduction.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/front/outside/outside.h"
+#include "code/compile/front/reader/reader.h"
 
 bool code::ordering_pattern ( translation& t, int32_t template_index, function_pattern& out ) {
 
@@ -25,6 +27,19 @@ int32_t code::ordering_parameter ( const translation& t, const function_pattern&
 
 }
 
+bool code::ordering_leaves ( const translation& t, int32_t template_index, const stock::list < uint8_t >& known ) {
+
+	const template_entry& one = t.templates [ template_index ];
+	stock::list < template_parameter > unknown;
+
+	for ( int32_t i = 0; i < one.parameters.count ( ); i++ )
+		if ( !known [ i ] && !one.parameters [ i ].pack )
+			unknown.push ( one.parameters [ i ] );
+
+	return one.parameters_first >= 0 && outside_mentions ( t, unknown, one.parameters_first, read_close_of ( t, one.parameters_first ) );
+
+}
+
 bool code::ordering_takes ( translation& t, int32_t template_index, const function_pattern& wide, const function_pattern& narrow, int32_t count ) {
 
 	stock::list < template_argument > bound;
@@ -32,6 +47,8 @@ bool code::ordering_takes ( translation& t, int32_t template_index, const functi
 
 	bound.resize ( t.templates [ template_index ].parameters.count ( ) );
 	known.fill ( t.templates [ template_index ].parameters.count ( ), 0 );
+
+	bool vague = false;
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
@@ -72,9 +89,11 @@ bool code::ordering_takes ( translation& t, int32_t template_index, const functi
 		if ( !taken )
 			return false;
 
+		vague = vague || deduction_vague ( t, pattern );
+
 	}
 
-	return true;
+	return !vague || !ordering_leaves ( t, template_index, known );
 
 }
 

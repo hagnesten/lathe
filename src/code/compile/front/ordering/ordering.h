@@ -15,6 +15,8 @@ namespace code {
 
 	int32_t ordering_parameter ( const translation& t, const function_pattern& from, int32_t index );
 
+	bool ordering_leaves ( const translation& t, int32_t template_index, const stock::list < uint8_t >& known );
+
 	bool ordering_takes ( translation& t, int32_t template_index, const function_pattern& wide, const function_pattern& narrow, int32_t count );
 
 	int32_t ordering_functions ( translation& t, int32_t a, int32_t b, int32_t count );

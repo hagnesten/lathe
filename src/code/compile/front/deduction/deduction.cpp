@@ -754,6 +754,32 @@ int32_t code::deduction_function ( translation& t, int32_t template_index, const
 
 }
 
+int32_t code::deduction_by_type ( translation& t, int32_t template_index, const template_argument* explicit_arguments, int32_t explicit_count, const operand* arguments, int32_t count, int32_t function_type, int32_t place ) {
+
+	stock::list < template_argument > bound;
+	stock::list < uint8_t > known;
+	int32_t failures = t.quiet_failures;
+	int32_t type = 0;
+	int32_t pack_position = -1;
+	int32_t made = -1;
+
+	t.quiet++;
+
+	bool fine = deduction_match ( t, template_index, explicit_arguments, explicit_count, arguments, count, bound, known ) && deduction_function_pattern ( t, template_index, bound.data ( ), known.data ( ), type, pack_position );
+
+	fine = fine && deduction_type ( t, types_at ( t.types, type ).base, types_at ( t.types, function_type ).base, bound, known ) && deduction_defaults ( t, template_index, bound, known );
+
+	if ( fine && concepts_template_holds ( t, template_index, bound.data ( ), bound.count ( ), place ) )
+		made = instances_function ( t, template_index, bound.data ( ), bound.count ( ), place );
+
+	t.quiet--;
+	fine = t.quiet_failures == failures;
+	t.quiet_failures = failures;
+
+	return fine ? made : -1;
+
+}
+
 int32_t code::deduction_conversion ( translation& t, int32_t template_index, int32_t target ) {
 
 	stock::list < template_argument > bound;

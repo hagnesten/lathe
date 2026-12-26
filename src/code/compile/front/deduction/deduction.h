@@ -46,6 +46,8 @@ namespace code {
 
 	bool deduction_function_pattern ( translation& t, int32_t template_index, const template_argument* known, const uint8_t* is_known, int32_t& type, int32_t& pack_position, int32_t* needed = nullptr );
 
+	int32_t deduction_by_type ( translation& t, int32_t template_index, const template_argument* explicit_arguments, int32_t explicit_count, const operand* arguments, int32_t count, int32_t function_type, int32_t place );
+
 	int32_t deduction_conversion ( translation& t, int32_t template_index, int32_t target );
 
 	bool deduction_defaults ( translation& t, int32_t template_index, stock::list < template_argument >& bound, stock::list < uint8_t >& known );

@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/templated/templated.h"
+#include "code/compile/front/deduction/deduction.h"
 #include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/concepts/concepts.h"
@@ -652,6 +653,9 @@ int32_t code::templated_matching ( translation& t, const declarator& named ) {
 			continue;
 
 		int32_t made = overloads_from_template ( t, one.entity, callee, arguments.data ( ), arguments.count ( ), named.place );
+
+		if ( made < 0 )
+			made = deduction_by_type ( t, one.entity, named.arguments.data ( ), callee.explicit_count, arguments.data ( ), arguments.count ( ), named.type, named.place );
 
 		if ( made >= 0 && t.functions [ made ].type == named.type && ( t.functions [ made ].flags & FUNCTION_OBJECT ) == named.object_flags )
 			return made;

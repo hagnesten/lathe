@@ -1,4 +1,5 @@
 #include "code/compile/front/calls/calls.h"
+#include "code/compile/front/deduction/deduction.h"
 #include "code/compile/front/plain_c/extras/extras.h"
 #include "code/compile/front/hidden_offsets/hidden_offsets.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
@@ -1342,6 +1343,9 @@ int32_t code::calls_named ( translation& t, const operand& overloads, int32_t sy
 		calls_parameters ( t, function_type, arguments );
 
 	int32_t made = overloads_from_template ( t, entity, overloads, arguments.data ( ), arguments.count ( ), t.at );
+
+	if ( made < 0 && function_type != 0 )
+		made = deduction_by_type ( t, entity, overloads.explicit_count > 0 ? t.types.arguments.data ( ) + overloads.explicit_first : nullptr, overloads.explicit_count, arguments.data ( ), arguments.count ( ), function_type, t.at );
 
 	return made >= 0 && calls_is_member ( t, made ) && !overloads.through ? -1 : made;
 
