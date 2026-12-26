@@ -323,6 +323,14 @@ bool workshop::deciding_fill ( const action_values& given, play::mind_node& into
 	if ( given.has ( "score" ) )
 		into.score = stock::text ( given.get ( "score" ) );
 
+	if ( into.score.empty ( ) && ( machining_given ( given, "from" ) || machining_given ( given, "to" ) || machining_given ( given, "curve" ) || machining_given ( given, "also" ) ) ) {
+
+		out.message = stock::text ( "give it a fact to be scored by first, as score" );
+
+		return false;
+
+	}
+
 	return true;
 
 }

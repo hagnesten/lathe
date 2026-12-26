@@ -1,4 +1,5 @@
 #include "workshop/measuring/measuring.h"
+#include "workshop/landscaping/landscaping.h"
 #include "workshop/aiming/aiming.h"
 #include "workshop/hiding/hiding.h"
 #include "workshop/naming/naming.h"
@@ -150,6 +151,9 @@ bool workshop::measuring_tool ( action_context& at, const action_values& given, 
 
 	if ( held && at.cells )
 		at.cells->held = false;
+
+	if ( held && at.grounds )
+		at.grounds->held = false;
 
 	out.message = stock::text ( held ? "click where to measure from" : "put the measure tool down" );
 

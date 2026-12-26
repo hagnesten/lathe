@@ -225,6 +225,7 @@ bool workshop::tooling_load ( const stock::text& path, tool_bar& out, stock::tex
 
 	}
 
+	made.settled = true;
 	out = stock::move ( made );
 
 	return true;

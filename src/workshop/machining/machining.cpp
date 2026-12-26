@@ -9,6 +9,8 @@
 #include "world/lines/lines.h"
 #include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -349,6 +351,8 @@ void workshop::machining_register ( action_registry& registry ) {
 bool workshop::machining_write ( const stock::text& path, const stock::text& text, stock::text& why ) {
 
 	stock::text full = animation::shelf_full ( path.get ( ) );
+
+	os::folder_ready ( stock::path_parent ( full ) );
 
 	if ( os::file_replace ( full, text.get ( ), text.size ( ) ) != os::file_error::NONE ) {
 

@@ -446,6 +446,8 @@ stock::text workshop::patterning_bare ( uint64_t id ) {
 
 void workshop::patterning_record ( document& doc, const pattern_snapshot& before ) {
 
+	doc.follows = true;
+
 	pattern_snapshot now;
 	stock::table < uint64_t, int32_t > old;
 	stock::table < uint64_t, int32_t > fresh;

@@ -1,6 +1,7 @@
 #include "workshop/landscaping/landscaping.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/journal/journal.h"
+#include "workshop/making/making.h"
 #include "workshop/naming/naming.h"
 #include "workshop/measuring/measuring.h"
 #include "workshop/rigging/rigging.h"
@@ -267,6 +268,9 @@ bool workshop::landscaping_make ( action_context& at, const action_values& given
 
 	}
 
+	if ( !making_inside ( path.get ( ), out.message ) )
+		return false;
+
 	stock::text stem = path.part ( 0, path.size ( ) - 4 );
 
 	files [ 0 ] = path;
@@ -364,7 +368,7 @@ bool workshop::landscaping_make ( action_context& at, const action_values& given
 bool workshop::landscaping_brush ( action_context& at, const action_values& given, action_result& out ) {
 
 	ground_brush& brush = *at.grounds;
-	world::entity one = at.selection.empty ( ) ? world::entity ( ) : journal_entity ( *at.doc, at.selection [ 0 ] );
+	world::entity one = at.selection.empty ( ) ? world::entity ( ) : journal_entity ( *at.doc, at.selection.back ( ) );
 	const char* mode = given.get ( "mode" );
 	const char* radius = given.get ( "radius" );
 	const char* strength = given.get ( "strength" );

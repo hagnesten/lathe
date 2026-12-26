@@ -25,6 +25,7 @@ namespace workshop {
 
 		stock::text name;
 		stock::list < tool_button > buttons;
+		bool settled = false;
 
 	};
 

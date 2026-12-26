@@ -1,4 +1,5 @@
 #include "workshop/modding/modding.h"
+#include "workshop/browsing/browsing.h"
 #include "workshop/project/project.h"
 #include "ship/mods/mods.h"
 #include "content/packs/listing/listing.h"
@@ -33,6 +34,22 @@ bool workshop::modding_make ( action_context& at, const action_values& given, ac
 	stock::text to = stock::text ( given.get ( "out" ) );
 	ship::mod_about about;
 	int32_t files = 0;
+
+	stock::text root = browsing_root ( *at.game );
+
+	if ( folder.empty ( ) || folder == "." ) {
+
+		out.message = stock::text ( "name the folder with the mod's files" );
+
+		return false;
+
+	}
+
+	if ( !stock::path_is_absolute ( folder ) )
+		folder = stock::path_join ( root, folder );
+
+	if ( !to.empty ( ) && !stock::path_is_absolute ( to ) )
+		to = stock::path_join ( root, to );
 
 	about.title = stock::text ( given.get ( "title" ) );
 	about.author = stock::text ( given.get ( "author" ) );

@@ -1,6 +1,7 @@
 #include "workshop/drafting/drafting.h"
 #include "workshop/journal/journal.h"
 #include "workshop/machining/machining.h"
+#include "workshop/making/making.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "os/files/files/files.h"
 #include "stock/strings/writer/writer.h"
@@ -54,6 +55,9 @@ bool workshop::drafting_store ( action_context& at, const stock::text& path, con
 }
 
 bool workshop::drafting_free ( const draft_kind& kind, const char* path, action_result& out ) {
+
+	if ( path [ 0 ] && !making_inside ( path, out.message ) )
+		return false;
 
 	if ( path [ 0 ] && !os::file_exists ( animation::shelf_full ( path ) ) )
 		return true;

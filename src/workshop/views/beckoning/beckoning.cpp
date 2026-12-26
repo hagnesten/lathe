@@ -95,6 +95,9 @@ void workshop::views_beckoning ( shell& made ) {
 
 		shell_act ( made, action_line ( "scene_open" ).text ( "path", line ) );
 
+		if ( made.status_wrong )
+			link = lead_state ( );
+
 	}
 
 }

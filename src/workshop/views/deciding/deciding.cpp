@@ -233,7 +233,7 @@ void workshop::views_deciding_steps ( shell& made, const play::decided_file& fil
 
 		}
 
-		if ( gui::tree_row ( ui, words.get ( ), views_deciding_glyph ( one.kind ), one.depth, one.end > i + 1 ? TREE_OPEN : TREE_LEAF, i == made.deciding.step, i ) != TREE_NONE )
+		if ( gui::tree_row ( ui, words.get ( ), views_deciding_glyph ( one.kind ), one.depth, one.end > i + 1 ? TREE_OPEN : TREE_LEAF, i == made.deciding.step, i ) == TREE_PICKED )
 			made.deciding.step = i;
 
 		ui.nodes [ row ].tip = stock::text ( play::minds_kind_name ( one.kind ) );
@@ -331,7 +331,8 @@ void workshop::views_deciding_step ( shell& made, const play::mind_tree& of, sto
 	const char* labels [ 9 ] = { "Value", "Seconds", "Spread", "Limit", "Rest", "Scores 0 at", "Scores 1 at", "Keep", "Chance" };
 	const char* names [ 9 ] = { "value", "seconds", "spread", "limit", "rest", "from", "to", "keep", "chance" };
 	const float values [ 9 ] = { one.value, one.seconds, one.spread, one.limit, one.rest, one.from, one.to, one.keep, one.chance };
-	const bool used [ 9 ] = { one.kind == play::mind_kind::SET, one.kind == play::mind_kind::WAIT, one.kind == play::mind_kind::WAIT, true, true, above == play::mind_kind::BEST, above == play::mind_kind::BEST, one.kind == play::mind_kind::BEST, above == play::mind_kind::ANY };
+	stock::list < stock::text > scored;
+	const bool used [ 9 ] = { one.kind == play::mind_kind::SET, one.kind == play::mind_kind::WAIT, one.kind == play::mind_kind::WAIT, true, true, above == play::mind_kind::BEST && !one.score.empty ( ), above == play::mind_kind::BEST && !one.score.empty ( ), one.kind == play::mind_kind::BEST, above == play::mind_kind::ANY };
 	stock::writer line = views_deciding_line ( made, "mind_step_set" );
 	stock::writer weigh = views_deciding_line ( made, "mind_step_weigh" );
 	stock::list < stock::text > kinds;
@@ -388,10 +389,15 @@ void workshop::views_deciding_step ( shell& made, const play::mind_tree& of, sto
 	if ( one.kind == play::mind_kind::SET && views_deciding_choice ( made, "Fact", one.word.get ( ), facts, MINDS_STEP_INDEX + 4, picked ) )
 		wanted = line.add ( " word=" ).add ( actions_quoted ( facts [ picked ] ) ).take ( );
 
-	if ( above == play::mind_kind::BEST && views_deciding_choice ( made, "Scored by", one.score.empty ( ) ? "none" : one.score.get ( ), facts, MINDS_STEP_INDEX + 5, picked ) )
-		wanted = weigh.add ( " score=" ).add ( actions_quoted ( facts [ picked ] ) ).take ( );
+	scored.push ( stock::text ( "none" ) );
 
-	if ( above == play::mind_kind::BEST ) {
+	for ( const stock::text& fact : facts )
+		scored.push ( fact );
+
+	if ( above == play::mind_kind::BEST && views_deciding_choice ( made, "Scored by", one.score.empty ( ) ? "none" : one.score.get ( ), scored, MINDS_STEP_INDEX + 5, picked ) )
+		wanted = weigh.add ( " score=" ).add ( actions_quoted ( picked ? scored [ picked ] : stock::text ( ) ) ).take ( );
+
+	if ( above == play::mind_kind::BEST && !one.score.empty ( ) ) {
 
 		stock::list < stock::text > curves;
 		stock::text also;

@@ -270,6 +270,8 @@ int32_t workshop::enacting_place ( const action_values& given, int32_t count ) {
 
 bool workshop::enacting_fill ( const action_values& given, play::deed& into, action_result& out ) {
 
+	play::deed_start was = into.start;
+
 	if ( machining_given ( given, "when" ) && !play::deeds_start_find ( given.get ( "when" ), into.start ) ) {
 
 		out.message = stock::writer ( ).add ( "nothing starts at " ).add ( given.get ( "when" ) ).add ( "; a deed starts at start, every, press, touch, leave, hear or become" ).take ( );
@@ -277,6 +279,9 @@ bool workshop::enacting_fill ( const action_values& given, play::deed& into, act
 		return false;
 
 	}
+
+	if ( into.start != was )
+		into.word = stock::text ( );
 
 	into.seconds = static_cast < float > ( rigging_number ( given, "seconds", static_cast < double > ( into.seconds ) ) );
 

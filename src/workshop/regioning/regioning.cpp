@@ -242,7 +242,14 @@ bool workshop::regioning_leave ( action_context& at, const region_part& part, st
 
 	document& doc = *at.doc;
 	stock::text full = stock::path_join ( browsing_root ( *at.game ), part.path );
+	uint32_t active = doc.active;
+
+	doc.active = doc.scene;
+
 	uint64_t id = journal_create ( doc );
+
+	doc.active = active;
+
 	stock::writer place;
 	stock::writer wide;
 	stock::lines_writer name;
@@ -278,6 +285,7 @@ bool workshop::regioning_store ( action_context& at, stock::list < region_part >
 		fine = regioning_pack ( at, parts [ i ], why );
 
 	patterning_record ( *at.doc, before );
+	at.doc->follows = false;
 
 	for ( int32_t i = 0; fine && i < parts.count ( ); i++ )
 		fine = regioning_leave ( at, parts [ i ], why );

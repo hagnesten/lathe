@@ -87,8 +87,10 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.pins = &made.pins;
 	at.bar = &made.bar;
 
-	if ( made.bar.buttons.empty ( ) && made.bar.name.empty ( ) )
+	if ( !made.bar.settled && made.bar.buttons.empty ( ) && made.bar.name.empty ( ) )
 		tooling_standard ( made.bar );
+
+	made.bar.settled = true;
 
 	at.brush = &made.scene.brush;
 	at.weights = &made.scene.weights;

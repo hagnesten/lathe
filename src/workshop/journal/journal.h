@@ -70,6 +70,7 @@ namespace workshop {
 		int32_t at = 0;
 		int32_t saved = 0;
 		bool open = false;
+		bool follows = false;
 		journal_step pending;
 		stock::text problem;
 		bool shared = false;

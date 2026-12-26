@@ -107,7 +107,7 @@ Players can change a shipped game with mods. A mod is one `.billet` file with fi
 `lathe mod <folder> --title "Snow"` makes one, with `--author`, `--version`, `--about` and `--game "Kite"`, which keeps it out of other games. `--out` names the file; without it the mod lies beside the folder. Whoever makes the mod needs Lathe but not the game's project. In the editor, `mod_make folder=C:/snow title=Snow` does the same for the open project. Instead of the options the folder can hold a file `mod.about`:
 
 ```
-mod 1
+lathe mod 1
 title "Snow"
 author "Robin"
 version "1.2"

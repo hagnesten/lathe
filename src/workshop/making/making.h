@@ -54,6 +54,8 @@ namespace workshop {
 
 	bool making_sprite ( action_context& at, const action_values& given, action_result& out );
 
+	bool making_inside ( const char* path, stock::text& why );
+
 	bool making_relative ( const stock::text& root, const stock::text& path, stock::text& out );
 
 	bool making_file ( action_context& at, const char* path, const char* ending, const char* letters, stock::text& relative, stock::text& full, action_result& out );

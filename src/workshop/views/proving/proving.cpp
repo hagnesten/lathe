@@ -221,7 +221,9 @@ void workshop::views_proving_rows ( shell& made ) {
 		bool open = path == sheet.path;
 		int32_t row = ui.nodes.count ( );
 
-		if ( gui::tree_row ( ui, stock::path_stem ( path ).get ( ), !proof ? gui::glyph::FLAG : proof->fine ? gui::glyph::CHECK : gui::glyph::REMOVE, 0, open ? TREE_OPEN : TREE_CLOSED, open && sheet.step == PROVING_WHOLE, i * TRIALS_ROWS_EACH ) != TREE_NONE ) {
+		int32_t picked = gui::tree_row ( ui, stock::path_stem ( path ).get ( ), !proof ? gui::glyph::FLAG : proof->fine ? gui::glyph::CHECK : gui::glyph::REMOVE, 0, open ? TREE_OPEN : TREE_CLOSED, open && sheet.step == PROVING_WHOLE, i * TRIALS_ROWS_EACH );
+
+		if ( picked == TREE_PICKED || ( picked == TREE_FOLDED && ui.focus == 0 ) ) {
 
 			sheet.path = path;
 			sheet.step = PROVING_WHOLE;

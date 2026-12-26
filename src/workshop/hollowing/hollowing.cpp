@@ -315,7 +315,7 @@ bool workshop::hollowing_store ( action_context& at, uint64_t id, const play::ca
 bool workshop::hollowing_brush ( action_context& at, const action_values& given, action_result& out ) {
 
 	cell_brush& brush = *at.cells;
-	world::entity one = at.selection.empty ( ) ? world::entity ( ) : journal_entity ( *at.doc, at.selection [ 0 ] );
+	world::entity one = at.selection.empty ( ) ? world::entity ( ) : journal_entity ( *at.doc, at.selection.back ( ) );
 	const char* mode = given.get ( "mode" );
 	const char* shape = given.get ( "shape" );
 	const char* radius = given.get ( "radius" );

@@ -17,6 +17,7 @@ void ship::mods_about_write ( const mod_about& about, stock::writer& out ) {
 	const stock::text* values [ 5 ] = { &about.title, &about.author, &about.version, &about.about, &about.game };
 	stock::lines_writer to;
 
+	stock::lines_word ( to, "lathe" );
 	stock::lines_word ( to, "mod" );
 	stock::lines_integer ( to, MODS_VERSION );
 	stock::lines_end ( to );
@@ -185,6 +186,7 @@ bool ship::mods_keep ( const stock::text& settings, const stock::list < game_mod
 
 	stock::lines_writer to;
 
+	stock::lines_word ( to, "lathe" );
 	stock::lines_word ( to, "mods" );
 	stock::lines_integer ( to, MODS_VERSION );
 	stock::lines_end ( to );

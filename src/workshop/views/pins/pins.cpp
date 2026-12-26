@@ -69,7 +69,7 @@ void workshop::views_pins ( shell& made, const world::world& in, world::entity o
 			const world::type_record& record = in.types.types [ types [ i ] ];
 			const uint8_t* cell = world::world_read ( in, one, types [ i ] );
 
-			gui::column ( ui, record.name.get ( ), INSPECTOR_ROW_GAP );
+			gui::column ( ui, record.name.get ( ), INSPECTOR_ROW_GAP, 0.0f, i );
 
 			if ( cell )
 				views_inspector_field ( made, in, one, types [ i ], record.fields [ fields [ i ] ], cell, keying, pending );

@@ -38,6 +38,7 @@ void workshop::journal_begin ( document& doc, const char* title, const char* act
 	doc.pending.title = stock::text ( title ? title : "" );
 	doc.pending.actor = stock::text ( actor ? actor : "" );
 	doc.raised.clear ( );
+	doc.follows = false;
 	doc.open = true;
 
 }
@@ -717,7 +718,7 @@ bool workshop::journal_rebase ( document& doc, journal_step& step, bool careful 
 		if ( op.after == op.before || !journal_allowed ( doc, op ) )
 			continue;
 
-		if ( !op.write && op.type.empty ( ) && op.after.empty ( ) )
+		if ( !doc.follows && !op.write && op.type.empty ( ) && op.after.empty ( ) )
 			journal_unlink ( doc, journal_entity ( doc, op.id ), kept );
 
 		if ( !journal_apply ( doc, op, true ) ) {

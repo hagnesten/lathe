@@ -271,7 +271,7 @@ void workshop::views_enacting_rows ( shell& made, const play::deed_book& of ) {
 
 		}
 
-		if ( gui::tree_row ( ui, words.get ( ), views_enacting_glyph ( one.start ), 0, one.steps.empty ( ) ? TREE_LEAF : TREE_OPEN, i == sheet.deed && sheet.step == ENACTING_WHOLE, i * DEEDS_ROWS_EACH ) != TREE_NONE ) {
+		if ( gui::tree_row ( ui, words.get ( ), views_enacting_glyph ( one.start ), 0, one.steps.empty ( ) ? TREE_LEAF : TREE_OPEN, i == sheet.deed && sheet.step == ENACTING_WHOLE, i * DEEDS_ROWS_EACH ) == TREE_PICKED ) {
 
 			sheet.deed = i;
 			sheet.step = ENACTING_WHOLE;

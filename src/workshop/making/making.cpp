@@ -314,6 +314,19 @@ bool workshop::making_sprite ( action_context& at, const action_values& given, a
 
 }
 
+bool workshop::making_inside ( const char* path, stock::text& why ) {
+
+	stock::text plain = stock::path_normalize ( stock::text ( path ) );
+
+	if ( !stock::path_is_absolute ( plain ) && !( plain == ".." ) && !plain.starts ( "../" ) && plain.find ( "\\" ) < 0 )
+		return true;
+
+	why = stock::writer ( ).add ( path ).add ( " is outside the game's folder" ).take ( );
+
+	return false;
+
+}
+
 bool workshop::making_relative ( const stock::text& root, const stock::text& path, stock::text& out ) {
 
 	stock::text base = stock::path_normalize ( root );
