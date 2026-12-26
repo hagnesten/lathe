@@ -261,6 +261,21 @@ void workshop::views_machine_swaps ( shell& made, const animation::machine& show
 
 }
 
+stock::text workshop::views_machine_clip ( const animation::machine& shown, int32_t layer ) {
+
+	for ( const animation::machine_state& state : shown.layers [ layer ].states )
+		if ( !state.points.empty ( ) )
+			return state.points [ 0 ].clip;
+
+	for ( const animation::machine_layer& other : shown.layers )
+		for ( const animation::machine_state& state : other.states )
+			if ( !state.points.empty ( ) )
+				return state.points [ 0 ].clip;
+
+	return stock::text ( );
+
+}
+
 stock::text workshop::views_machine_target ( const shell& made, const animation::machine& shown ) {
 
 	stock::writer out;
@@ -331,7 +346,7 @@ void workshop::views_machine_bar ( shell& made, const animation::machine* shown,
 
 	const animation::machine_layer& layer = shown->layers [ sheet.layer ];
 	stock::text path = actions_quoted ( sheet.path );
-	stock::text clip = actions_quoted ( layer.states [ 0 ].points [ 0 ].clip );
+	stock::text clip = actions_quoted ( views_machine_clip ( *shown, sheet.layer ) );
 	stock::list < stock::text > names;
 	const stock::text& lender = views_machine_lender ( made, *shown );
 	bool own = shown->from.empty ( );
@@ -502,6 +517,9 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 
 		}
 
+		if ( state.points.empty ( ) )
+			clips.add ( sheet.layer > 0 ? "Plays nothing, the layers below show" : "Plays nothing, the model is at rest" );
+
 		if ( state.x >= 0 && state.x < shown.parameters.count ( ) )
 			clips.add ( " by " ).add ( shown.parameters [ state.x ].name );
 
@@ -544,6 +562,9 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 			sheet.state = -1;
 
 		}
+
+		if ( !held && sheet.layer > 0 && !state.points.empty ( ) && gui::button ( ui, "Play nothing" ) )
+			wanted = stock::writer ( ).add ( views_machine_state_line ( made, shown, "machine_state_set", state.name ) ).add ( " empty=true" ).take ( );
 
 		gui::end ( ui );
 
@@ -776,7 +797,7 @@ void workshop::views_machine_draw ( void* given, graphics::canvas& paint, float 
 			if ( s == layer.start )
 				graphics::canvas_rectangle ( paint, left + 1.0f, top + 1.0f, MACHINE_MARK, MACHINE_BOX_HEIGHT - 2.0f, accent );
 
-			clips.add ( state.points [ 0 ].clip );
+			clips.add ( state.points.empty ( ) ? stock::text ( "nothing" ) : state.points [ 0 ].clip );
 
 			if ( state.points.count ( ) > 1 )
 				clips.add ( state.picks ? " or " : " and " ).number ( state.points.count ( ) - 1 ).add ( " more" );

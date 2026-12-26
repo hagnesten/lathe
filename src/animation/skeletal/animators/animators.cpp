@@ -253,6 +253,9 @@ float animation::animators_length ( const shelf_model& model, const machine& mad
 	float total = 0.0f;
 	float held = 0.0f;
 
+	if ( state.points.empty ( ) )
+		return ANIMATORS_EMPTY_LENGTH;
+
 	if ( marks_wanted ( made, state ) )
 		return animators_seconds ( model, made, state, weights, 1.0f );
 
@@ -655,7 +658,7 @@ void animation::animators_step_machine ( const shelf_model& model, const machine
 
 		}
 
-		if ( input.playing && length > ANIMATORS_SHORTEST && animators_layer_weight ( made, layer, input ) > 0.0f ) {
+		if ( input.playing && !layer.states [ now.state ].points.empty ( ) && length > ANIMATORS_SHORTEST && animators_layer_weight ( made, layer, input ) > 0.0f ) {
 
 			const machine_state& state = layer.states [ now.state ];
 			int32_t strongest = 0;
@@ -713,14 +716,33 @@ void animation::animators_layer_pose ( const shelf_model& model, const machine& 
 
 	const machine_layer& of = made.layers [ layer ];
 	const animator_layer& now = run.layers [ layer ];
+	bool over = layer > 0 && made.result < 0;
+
+	if ( over && now.previous >= 0 && of.states [ now.state ].points.empty ( ) ) {
+
+		animators_state_pose ( model, made, of, now.previous, now.previous_choice, input, now.previous_phase, scratch, out );
+
+		return;
+
+	}
 
 	animators_state_pose ( model, made, of, now.state, now.choice, input, now.phase, scratch, out );
 
-	if ( now.previous < 0 )
+	if ( now.previous < 0 || ( over && of.states [ now.previous ].points.empty ( ) ) )
 		return;
 
 	animators_state_pose ( model, made, of, now.previous, now.previous_choice, input, now.previous_phase, scratch, scratch.fading );
 	poses_blend ( out, scratch.fading, 1.0f - animators_share ( now ), nullptr );
+
+}
+
+float animation::animators_layer_cover ( const machine_layer& layer, const animator_layer& run ) {
+
+	float share = animators_share ( run );
+	float now = layer.states [ run.state ].points.empty ( ) ? 0.0f : 1.0f;
+	float before = run.previous >= 0 && layer.states [ run.previous ].points.empty ( ) ? 0.0f : 1.0f;
+
+	return run.previous >= 0 ? before + ( now - before ) * share : now;
 
 }
 
@@ -732,7 +754,7 @@ void animation::animators_pose_machine ( const shelf_model& model, const machine
 	for ( int32_t l = 0; l < made.layers.count ( ) && made.result < 0; l++ ) {
 
 		const machine_layer& layer = made.layers [ l ];
-		float weight = animators_layer_weight ( made, layer, input );
+		float weight = animators_layer_weight ( made, layer, input ) * animators_layer_cover ( layer, run.layers [ l ] );
 
 		if ( l > 0 && weight <= 0.0f )
 			continue;

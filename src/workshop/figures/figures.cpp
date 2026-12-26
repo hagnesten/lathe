@@ -1265,7 +1265,7 @@ bool workshop::figures_preview_pose ( const animation::shelf_model& model, const
 	animation::animator_input input;
 
 	animation::animators_state_pose ( model, kept->made, base, base.start, MACHINES_NONE, input, 0.0f, scratch, out );
-	animation::animators_lay ( model, layer, 1.0f, scratch, out );
+	animation::animators_lay ( model, layer, state->points.empty ( ) ? 0.0f : 1.0f, scratch, out );
 
 	return true;
 

@@ -35,6 +35,7 @@ void workshop::machining_register ( action_registry& registry ) {
 				layer,
 				{ .name = "name", .tip = "The new state's name", .required = true },
 				{ .name = "clip", .tip = "The clip it plays; its name when left out" },
+				{ .name = "empty", .kind = argument_kind::TRUTH, .tip = "Whether it plays nothing, so that a layer over others lets them show while it is in it", .fallback = "false" },
 				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across the graph its box sits; the next free spot in rows of four when left out" },
 				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where down the graph its box sits; the next free spot in rows of four when left out" }
 			}
@@ -52,6 +53,7 @@ void workshop::machining_register ( action_registry& registry ) {
 				state,
 				{ .name = "name", .tip = "A new name; kept when left out" },
 				{ .name = "clip", .tip = "A clip it plays alone from now on, dropping its blend points; kept when left out" },
+				{ .name = "empty", .kind = argument_kind::TRUTH, .tip = "Drops its clips, so that a layer over others lets them show while it is in it; give it a clip to undo that" },
 				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across the graph its box sits; kept when left out" },
 				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where down the graph its box sits; kept when left out" },
 				{ .name = "speed", .kind = argument_kind::NUMBER, .tip = "How fast it plays, 1 as the clips were made; kept when left out" },
@@ -697,7 +699,10 @@ bool workshop::machining_state_add ( action_context& at, const action_values& gi
 
 	state.name = stock::text ( name );
 	point.clip = stock::text ( clip [ 0 ] ? clip : name );
-	state.points.push ( point );
+
+	if ( !stock::equal ( given.get ( "empty" ), "true" ) )
+		state.points.push ( point );
+
 	animation::machines_place ( state, layer.states.count ( ) );
 	state.place [ 0 ] = static_cast < float > ( rigging_number ( given, "x", static_cast < double > ( state.place [ 0 ] ) ) );
 	state.place [ 1 ] = static_cast < float > ( rigging_number ( given, "y", static_cast < double > ( state.place [ 1 ] ) ) );
@@ -744,6 +749,15 @@ bool workshop::machining_state_set ( action_context& at, const action_values& gi
 		state.picks = false;
 		state.points.clear ( );
 		state.points.push ( point );
+
+	}
+
+	if ( stock::equal ( given.get ( "empty" ), "true" ) ) {
+
+		state.picks = false;
+		state.points.clear ( );
+		state.x = MACHINES_NONE;
+		state.y = MACHINES_NONE;
 
 	}
 

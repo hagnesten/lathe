@@ -69,6 +69,8 @@ namespace workshop {
 
 	void views_machine_swaps ( shell& made, const animation::machine& shown, float width, stock::text& wanted );
 
+	stock::text views_machine_clip ( const animation::machine& shown, int32_t layer );
+
 	stock::text views_machine_target ( const shell& made, const animation::machine& shown );
 
 	stock::text views_machine_state_line ( const shell& made, const animation::machine& shown, const char* action, const stock::text& state );

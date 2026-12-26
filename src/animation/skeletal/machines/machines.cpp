@@ -375,9 +375,11 @@ bool animation::machines_read_state ( const stock::json_document& json, int32_t 
 
 	}
 
-	if ( out.points.empty ( ) ) {
+	bool empty = stock::json_truth_of ( json, stock::json_member ( json, node, "empty" ), false );
 
-		why = stock::text ( stock::writer ( ).add ( "state " ).add ( out.name ).add ( " plays no clip" ).get ( ) );
+	if ( empty != out.points.empty ( ) || ( empty && ( out.picks || across || ahead ) ) ) {
+
+		why = stock::writer ( ).add ( "state " ).add ( out.name ).add ( empty ? " is empty, so it takes no clip, points, choices, x or y" : " plays no clip" ).take ( );
 
 		return false;
 
@@ -503,6 +505,14 @@ bool animation::machines_check ( const machine& made, stock::text& why ) {
 			if ( state.picks && ( state.x >= 0 || state.y >= 0 ) ) {
 
 				why = stock::writer ( ).add ( "state " ).add ( state.name ).add ( " chooses its clip, so it cannot blend them by a parameter" ).take ( );
+
+				return false;
+
+			}
+
+			if ( state.points.empty ( ) && ( state.picks || state.x >= 0 || state.y >= 0 ) ) {
+
+				why = stock::writer ( ).add ( "state " ).add ( state.name ).add ( " is empty, so there are no clips to choose or spread" ).take ( );
 
 				return false;
 
@@ -826,7 +836,12 @@ void animation::machines_write_state ( stock::json_writer& to, const machine& fr
 	stock::json_key ( to, "name" );
 	stock::json_write_text ( to, state.name.get ( ) );
 
-	if ( !state.picks && state.points.count ( ) == 1 && state.x < 0 && state.y < 0 && state.points [ 0 ].speed == 1.0f ) {
+	if ( state.points.empty ( ) ) {
+
+		stock::json_key ( to, "empty" );
+		stock::json_write_truth ( to, true );
+
+	} else if ( !state.picks && state.points.count ( ) == 1 && state.x < 0 && state.y < 0 && state.points [ 0 ].speed == 1.0f ) {
 
 		stock::json_key ( to, "clip" );
 		stock::json_write_text ( to, state.points [ 0 ].clip.get ( ) );

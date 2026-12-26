@@ -16,6 +16,7 @@
 #define ANIMATORS_STATE_BITS 0xffff
 #define ANIMATORS_HEARD_MOST 64
 #define ANIMATORS_SHORTEST 0.0001f
+#define ANIMATORS_EMPTY_LENGTH 1.0f
 
 namespace animation {
 
@@ -157,6 +158,8 @@ namespace animation {
 	const stock::list < float >* animators_mask_of ( const shelf_model& model, const stock::list < stock::text >& mask, animator_scratch& scratch );
 
 	void animators_layer_pose ( const shelf_model& model, const machine& made, int32_t layer, const animator_input& input, const animator_run& run, animator_scratch& scratch, pose& out );
+
+	float animators_layer_cover ( const machine_layer& layer, const animator_layer& run );
 
 	void animators_lay ( const shelf_model& model, const machine_layer& layer, float weight, animator_scratch& scratch, pose& out );
 

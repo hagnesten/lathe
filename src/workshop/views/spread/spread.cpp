@@ -273,7 +273,7 @@ void workshop::views_spread_bar ( shell& made, const animation::machine& shown, 
 	views_spread_probe ( made, shown, state, probe );
 
 	if ( views_space_tool_button ( made, "Add a clip at the probe", "machine_point_add", gui::glyph::ADD, false ) )
-		wanted = stock::writer ( ).add ( views_machine_state_line ( made, shown, "machine_point_add", state.name ) ).add ( " clip=" ).add ( actions_quoted ( state.points [ stock::clamp ( sheet.point, 0, state.points.count ( ) - 1 ) ].clip ) ).add ( " x=" ).real ( probe [ 0 ] ).add ( " y=" ).real ( probe [ 1 ] ).take ( );
+		wanted = stock::writer ( ).add ( views_machine_state_line ( made, shown, "machine_point_add", state.name ) ).add ( " clip=" ).add ( actions_quoted ( state.points.empty ( ) ? views_machine_clip ( shown, sheet.layer ) : state.points [ stock::clamp ( sheet.point, 0, state.points.count ( ) - 1 ) ].clip ) ).add ( " x=" ).real ( probe [ 0 ] ).add ( " y=" ).real ( probe [ 1 ] ).take ( );
 
 	if ( character && views_space_tool_button ( made, playing ? "Pause" : "Play", "animation_preview_3d", playing ? gui::glyph::PAUSE : gui::glyph::PLAY, playing ) )
 		wanted = views_spread_preview ( made, shown, state, character, !playing );
