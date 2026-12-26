@@ -411,6 +411,100 @@ void graphics::skinning_boxes ( const models::model& data, const stock::list < i
 
 }
 
+void graphics::skinning_box_take ( skin_box& box, const float* at ) {
+
+	for ( int32_t a = 0; a < 3; a++ ) {
+
+		box.low [ a ] = box.any ? stock::min ( box.low [ a ], at [ a ] ) : at [ a ];
+		box.high [ a ] = box.any ? stock::max ( box.high [ a ], at [ a ] ) : at [ a ];
+
+	}
+
+	box.any = true;
+
+}
+
+void graphics::skinning_reaches ( const models::model& data, const stock::list < int32_t >& firsts, int32_t joints, stock::list < skin_box >& out ) {
+
+	out.clear ( );
+	out.resize ( joints );
+
+	for ( const models::model_bind& one : data.binds ) {
+
+		float whole = 0.0f;
+
+		if ( one.skin < 0 || one.skin >= firsts.count ( ) )
+			continue;
+
+		for ( int32_t a = 0; a < MODEL_INFLUENCES; a++ ) {
+
+			int32_t joint = firsts [ one.skin ] + stock::max ( one.joints [ a ], 0 );
+
+			whole += one.weights [ a ];
+
+			if ( one.weights [ a ] != 0.0f && ( joint >= joints || one.weights [ a ] < 0.0f ) )
+				whole = -1000.0f;
+			else if ( one.weights [ a ] > 0.0f )
+				skinning_box_take ( out [ joint ], one.position );
+
+		}
+
+		if ( stock::abs ( whole - 1.0f ) > SKINNING_WHOLE ) {
+
+			out.clear ( );
+
+			return;
+
+		}
+
+	}
+
+}
+
+bool graphics::skinning_ball ( const stock::list < skin_box >& reaches, const stock::list < stock::matrix4 >& joints, const float* model, float* middle, float& radius ) {
+
+	stock::matrix4 whole;
+	skin_box around;
+	float wide = 0.0f;
+	float away = 0.0f;
+
+	stock::bytes_copy ( &whole, model, 64 );
+
+	for ( int32_t j = 0; j < reaches.count ( ); j++ ) {
+
+		if ( !reaches [ j ].any )
+			continue;
+
+		if ( j >= joints.count ( ) )
+			return false;
+
+		stock::matrix4 moved = whole * joints [ j ];
+
+		for ( int32_t c = 0; c < 8; c++ ) {
+
+			stock::vector4 at = moved * stock::vector4 { c & 1 ? reaches [ j ].high [ 0 ] : reaches [ j ].low [ 0 ], c & 2 ? reaches [ j ].high [ 1 ] : reaches [ j ].low [ 1 ], c & 4 ? reaches [ j ].high [ 2 ] : reaches [ j ].low [ 2 ], 1.0f };
+
+			skinning_box_take ( around, &at.x );
+
+		}
+
+	}
+
+	for ( int32_t a = 0; a < 3; a++ ) {
+
+		middle [ a ] = ( around.low [ a ] + around.high [ a ] ) * 0.5f;
+		wide += ( around.high [ a ] - around.low [ a ] ) * ( around.high [ a ] - around.low [ a ] );
+		away += ( middle [ a ] - model [ 12 + a ] ) * ( middle [ a ] - model [ 12 + a ] );
+
+	}
+
+	radius = stock::sqrt ( wide ) * 0.5f;
+	radius += ( radius + stock::sqrt ( away ) ) * SKINNING_WHOLE;
+
+	return around.any;
+
+}
+
 void graphics::skinning_file_fill ( skin_state& state, skin_file& made, const models::model& data ) {
 
 	made.skinned = !data.binds.empty ( ) && !data.skins.empty ( );
@@ -429,6 +523,7 @@ void graphics::skinning_file_fill ( skin_state& state, skin_file& made, const mo
 	}
 
 	skinning_boxes ( data, made.firsts, made.joint_count, made.boxes );
+	skinning_reaches ( data, made.firsts, made.joint_count, made.reaches );
 
 	gpu::buffer_desc bound;
 	gpu::buffer_desc bones;

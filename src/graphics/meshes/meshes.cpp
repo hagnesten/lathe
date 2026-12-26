@@ -2144,6 +2144,32 @@ bool graphics::meshes_item_points ( mesh_drawer& drawer, int32_t slot, const mes
 
 }
 
+bool graphics::meshes_body_unseen ( const mesh_drawer& drawer, const mesh_model_slot& file, const mesh_item& item, const stock::list < stock::matrix4 >& deltas ) {
+
+	const material_slot* look = materials_find ( drawer, item.material );
+	stock::list < stock::matrix4 > joints;
+	stock::list < float > weights;
+	float middle [ 3 ] = { };
+	float radius = 0.0f;
+
+	if ( file.skinning.reaches.empty ( ) || ( look && look->sway + look->flutter > 0.0f ) )
+		return false;
+
+	if ( !file.skinning.morphs.empty ( ) ) {
+
+		meshes_file_weights ( file, item, weights );
+
+		if ( skinning_weighted ( file.skinning, weights, file.weight_firsts ) )
+			return false;
+
+	}
+
+	skinning_joints ( file.skins, file.nodes, deltas, joints );
+
+	return skinning_ball ( file.skinning.reaches, joints, item.model, middle, radius ) && !batches_seen ( drawer.repeats.cut, middle, radius );
+
+}
+
 bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, const float* constants, int32_t constants_size, gpu::bind_set lamps, const mesh_item* items, int32_t count, bool casters_only, int32_t blend ) {
 
 	int32_t wanted = 0;
@@ -2187,6 +2213,14 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 		int64_t points_at = 0;
 
 		meshes_file_pose ( file, items [ i ], deltas );
+
+		if ( !casters_only && meshes_body_unseen ( drawer, file, items [ i ], deltas ) ) {
+
+			drawer.repeats.hidden++;
+
+			continue;
+
+		}
 
 		int32_t first = skinning_rows ( drawer.skinned, slot, meshes_pose_key ( items [ i ] ), file.skinning, file.skins, file.nodes, deltas );
 		gpu::bind_set joints = skinning_set ( drawer.skinned );

@@ -21,6 +21,7 @@
 #define SKINNING_MESH_DRAW_DATA 128
 #define SKINNING_SHADOW_DRAW_DATA 96
 #define SKINNING_FLAT 0.000001f
+#define SKINNING_WHOLE 0.005f
 
 namespace graphics {
 
@@ -41,6 +42,7 @@ namespace graphics {
 		gpu::buffer bound;
 		gpu::buffer bones;
 		stock::list < skin_box > boxes;
+		stock::list < skin_box > reaches;
 		stock::list < int32_t > firsts;
 		int32_t joint_count = 0;
 		stock::list < models::model_morph > morphs;
@@ -112,6 +114,12 @@ namespace graphics {
 	void skinning_frame ( skin_state& state );
 
 	int32_t skinning_rows ( skin_state& state, int32_t slot, uint64_t key, const skin_file& file, const stock::list < models::model_skin >& skins, const stock::list < models::model_node >& nodes, const stock::list < stock::matrix4 >& deltas );
+
+	void skinning_box_take ( skin_box& box, const float* at );
+
+	void skinning_reaches ( const models::model& data, const stock::list < int32_t >& firsts, int32_t joints, stock::list < skin_box >& out );
+
+	bool skinning_ball ( const stock::list < skin_box >& reaches, const stock::list < stock::matrix4 >& joints, const float* model, float* middle, float& radius );
 
 	void skinning_joints ( const stock::list < models::model_skin >& skins, const stock::list < models::model_node >& nodes, const stock::list < stock::matrix4 >& deltas, stock::list < stock::matrix4 >& out );
 
