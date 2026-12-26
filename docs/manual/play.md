@@ -318,7 +318,7 @@ A system that takes a `lathe::tiles` can read any map: `tile_at` gives the tile 
 
 ### Lights in 2D
 
-![Ledge at night: a dim blue global light over the level, and warm, blue, orange and green lamps lighting the tiles and the hero](../media/lights-2d.png)
+![Ledge at night: a dim blue global light over the level, a lamp near the hero that warms the ground below it, and a bright blue lamp around a coin above a brick platform](../media/lights-2d.png)
 
 A `light_2d` lights everything the engine draws in 2D: shapes, sprites and tile maps. With no `light_2d` and no [`flood_2d`](#flood-light) in the world nothing changes, so an unlit game looks as it always did; as soon as there is one, the view is lit.
 
