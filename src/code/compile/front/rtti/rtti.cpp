@@ -626,6 +626,22 @@ code::operand code::rtti_typeid ( translation& t ) {
 
 		}
 
+		if ( value.kind == operand_kind::OVERLOADS && value.symbol >= 0 ) {
+
+			value = calls_only ( t, value );
+
+			if ( expressions_is_bad ( value ) || value.kind == operand_kind::OVERLOADS ) {
+
+				t.in_angle = angle;
+
+				return expressions_bad ( );
+
+			}
+
+			value.type = types_at ( t.types, value.type ).base;
+
+		}
+
 		type = types_unqualified ( t.types, types_referred ( t.types, value.type ) );
 
 		if ( types_is_record ( t.types, type ) && rtti_polymorphic ( t, types_at ( t.types, type ).entity ) && value.kind == operand_kind::ADDRESS && lower_live ( t ) ) {
