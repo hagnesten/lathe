@@ -1,5 +1,6 @@
 #pragma once
 
+#include "world/layouts/drawing/drawing.h"
 #include "world/layouts/placing/placing.h"
 
 namespace world {
@@ -74,6 +75,56 @@ namespace world {
 		ROWS_FIELD ( lathe::overhead_3d, size, .least = 1.0, .tip = "How wide and how deep the area is, with this entity in its middle" ),
 		ROWS_FIELD ( lathe::overhead_3d, height, .least = 0.1, .tip = "How far below this entity it still sees; what is above the entity is left out, so each floor can have a picture" ),
 		ROWS_FIELD ( lathe::overhead_3d, pixels, .least = 16.0, .most = 4096.0, .tip = "How many pixels the longer side of the picture has" )
+
+	};
+
+	template < >
+	inline constexpr const char* rows_words < lathe::rows_kind > [ ] = { "line", "grid", "ring", "path" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::rows_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::rows_3d, file, .asset = TYPES_ASSET_MODEL, .tip = "The model that is repeated; empty takes the plain shape" ),
+		ROWS_FIELD ( lathe::rows_3d, along, .tip = "The entity whose path_3d the copies follow in the path kind; none takes the path on this entity" ),
+		ROWS_FIELD ( lathe::rows_3d, kind, .names = rows_names < lathe::rows_kind > ( ), .tip = "How the copies stand: in a line, a grid, a ring or along a path" ),
+		ROWS_FIELD ( lathe::rows_3d, count, .least = 0.0, .most = 8192.0, .tip = "How many copies a line, ring or path has" ),
+		ROWS_FIELD ( lathe::rows_3d, across, .least = 1.0, .most = 1024.0, .tip = "How many copies a grid has across, up and deep; at most 8192 in all" ),
+		ROWS_FIELD ( lathe::rows_3d, shape, .names = rows_names < lathe::mesh_3d_shape > ( ), .tip = "The plain shape that is repeated when there is no file" ),
+		ROWS_FIELD ( lathe::rows_3d, step, .tip = "From one copy of a line to the next, and the room between the copies of a grid" ),
+		ROWS_FIELD ( lathe::rows_3d, turn_step, .tip = "How far each copy is turned beyond the one before it, in degrees about x, y and z" ),
+		ROWS_FIELD ( lathe::rows_3d, grow, .least = 0.01, .tip = "How large each copy is beside the one before it; 1 keeps them the same" ),
+		ROWS_FIELD ( lathe::rows_3d, radius, .least = 0.0, .tip = "How far the copies of a ring stand from the entity" ),
+		ROWS_FIELD ( lathe::rows_3d, arc, .least = -360.0, .most = 360.0, .tip = "How much of a full ring they fill, in degrees" ),
+		ROWS_FIELD ( lathe::rows_3d, mess, .tip = "How far each copy is moved at random at most" ),
+		ROWS_FIELD ( lathe::rows_3d, mess_turn, .tip = "How far each copy is turned at random at most, in degrees" ),
+		ROWS_FIELD ( lathe::rows_3d, mess_size, .least = 0.0, .most = 1.0, .tip = "How much larger or smaller each copy is at random at most" ),
+		ROWS_FIELD ( lathe::rows_3d, seed, .tip = "Another number places the random part another way" ),
+		ROWS_FIELD ( lathe::rows_3d, color, .color = true, .tip = "The color of the first copy" ),
+		ROWS_FIELD ( lathe::rows_3d, color_end, .color = true, .tip = "The color of the last copy; the ones between are mixed" ),
+		ROWS_FIELD ( lathe::rows_3d, middle, .tip = "Lines and grids have the entity in their middle instead of at their first copy" ),
+		ROWS_FIELD ( lathe::rows_3d, face, .tip = "The copies of a ring look outward and those along a path look along it" ),
+		ROWS_FIELD ( lathe::rows_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr const char* rows_words < lathe::push_shape > [ ] = { "ball", "box", "all" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::push_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::push_3d, only, .tip = "The one entity with rows_3d it acts on; none acts on every one it reaches" ),
+		ROWS_FIELD ( lathe::push_3d, shape, .names = rows_names < lathe::push_shape > ( ), .tip = "Where it acts: inside a ball, inside a box or everywhere" ),
+		ROWS_FIELD ( lathe::push_3d, size, .least = 0.01, .tip = "How wide, tall and deep the ball or box is, turned and sized with the entity" ),
+		ROWS_FIELD ( lathe::push_3d, soft, .least = 0.0, .most = 1.0, .tip = "How much of the way to its middle it fades in; 0 acts in full up to its edge" ),
+		ROWS_FIELD ( lathe::push_3d, wave, .least = 0.0, .tip = "How many waves for each meter along its x it acts in; 0 acts evenly" ),
+		ROWS_FIELD ( lathe::push_3d, speed, .tip = "How many waves pass each second" ),
+		ROWS_FIELD ( lathe::push_3d, mess, .least = 0.0, .most = 1.0, .tip = "How much its strength differs from copy to copy" ),
+		ROWS_FIELD ( lathe::push_3d, move, .tip = "How far it moves the copies, in its own directions" ),
+		ROWS_FIELD ( lathe::push_3d, away, .tip = "How far it moves them away from its middle; below 0 pulls them in" ),
+		ROWS_FIELD ( lathe::push_3d, turn, .tip = "How far it turns them, in degrees about its x, y and z" ),
+		ROWS_FIELD ( lathe::push_3d, grow, .least = 0.0, .tip = "How large it makes them; 1 leaves their size, 0 hides them" ),
+		ROWS_FIELD ( lathe::push_3d, tint, .color = true, .tip = "The color it gives them; the last number says how much of it" )
 
 	};
 

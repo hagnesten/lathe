@@ -753,6 +753,14 @@ With `ground` on, everything lies on the [terrain](#terrain), whatever height th
 
 Roads, rivers and bent models are written as models into the `built` folder of the game, one for each path. So they draw, collide, take baked light, count for navigation and ship as any model does, and nothing is computed when the game starts. Commit the folder with the rest. Undo brings back the model too. A file whose path was deleted stays, and can be removed in the Content view.
 
+### Rows of copies
+
+**Entity > World > Rows of copies** (`rows_make`) makes an entity with `rows_3d`, which draws up to 8,192 copies of a model or plain shape: in a line, a grid, a ring or along a `path_3d`. Each copy can be turned and sized a little beyond the one before it, moved, turned and sized at random, and colored from one color at the first to another at the last. A `material_3d` on the entity dresses them all. Game code changes the fields like any others, so a ring can open or a grid grow while the game plays.
+
+**Push on rows** (`push_make`) makes a `push_3d`, a ball or box that moves, turns, sizes and tints the copies inside it and fades toward its edge. Move it, and the copies it reaches follow; its outline shows in the scene view while it is selected. `wave` lets it act in waves that travel along its x, and `mess` makes each copy answer differently. Several pushes add up. `only` keeps one to a single entity with rows.
+
+The copies are drawn and nothing else: nothing collides with them, baked light leaves them out and they leave no streaks of motion. **Turn rows into entities** (`rows_break`) puts an entity in place of each copy, up to 1,000, as they stand without the pushes. From there each can be moved, made solid or deleted alone.
+
 ### Overhead pictures
 
 An overhead picture is the level seen from straight above, for a map in the game. **Entity > World > New overhead picture** (`overhead_make`) adds an area over the whole level, or over what is selected, and **Draw overhead pictures** (`overhead_draw`) draws every such area of the scene into its file, as the level looks at that moment. Draw again after changing the level; the areas keep their place.

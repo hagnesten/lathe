@@ -1482,6 +1482,7 @@ SOURCES = \
 	src/play/rope_looks/rope_looks.cpp \
 	src/play/roping/roping.cpp \
 	src/play/roving/roving.cpp \
+	src/play/rowing/rowing.cpp \
 	src/play/saving/saving.cpp \
 	src/play/screening/screening.cpp \
 	src/play/sculpting/sculpting.cpp \
@@ -2013,6 +2014,7 @@ SOURCES = \
 	src/workshop/querying/querying.cpp \
 	src/workshop/raising/raising.cpp \
 	src/workshop/ramping/ramping.cpp \
+	src/workshop/ranking/ranking.cpp \
 	src/workshop/recalling/recalling.cpp \
 	src/workshop/recovering/recovering.cpp \
 	src/workshop/reels/reels.cpp \
@@ -3750,6 +3752,7 @@ HEADERS = \
 	src/play/rope_looks/rope_looks.h \
 	src/play/roping/roping.h \
 	src/play/roving/roving.h \
+	src/play/rowing/rowing.h \
 	src/play/saving/saving.h \
 	src/play/screening/screening.h \
 	src/play/sculpting/sculpting.h \
@@ -4299,6 +4302,7 @@ HEADERS = \
 	src/workshop/querying/querying.h \
 	src/workshop/raising/raising.h \
 	src/workshop/ramping/ramping.h \
+	src/workshop/ranking/ranking.h \
 	src/workshop/recalling/recalling.h \
 	src/workshop/recovering/recovering.h \
 	src/workshop/reels/reels.h \

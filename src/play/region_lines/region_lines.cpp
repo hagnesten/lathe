@@ -2,6 +2,7 @@
 #include "play/drawing/drawing.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/trigonometry/trigonometry.h"
 #include "world/cells/cells.h"
 
 void play::region_lines_box ( stock::vector3d middle, stock::vector3d half, bool flat, stock::list < stock::vector3d >& out ) {
@@ -46,6 +47,52 @@ bool play::overhead_lines ( const world::world& in, world::entity one, stock::li
 	for ( stock::vector3d& point : out ) {
 
 		stock::vector3 turned = stock::rotate ( placed.rotation, stock::rough ( point ) );
+
+		point = { placed.position.x + turned.x, placed.position.y + turned.y, placed.position.z + turned.z };
+
+	}
+
+	return true;
+
+}
+
+bool play::push_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out ) {
+
+	lathe::push_3d what;
+
+	out.clear ( );
+
+	if ( !world::cells_read ( in, one, in.types.push_3d, what ) || what.shape == lathe::PUSH_ALL )
+		return false;
+
+	world::placed_transform placed = drawing_place ( in, one );
+	stock::vector3 half = { what.size.x * 0.5f, what.size.y * 0.5f, what.size.z * 0.5f };
+
+	if ( what.shape == lathe::PUSH_BOX ) {
+
+		region_lines_box ( { 0.0, 0.0, 0.0 }, { half.x, half.y, half.z }, false, out );
+
+	} else {
+
+		for ( int32_t ring = 0; ring < 3; ring++ ) {
+
+			for ( int32_t i = 0; i < PUSH_LINES_RING * 2; i++ ) {
+
+				float angle = static_cast < float > ( ( i + 1 ) / 2 ) * 6.2831853f / static_cast < float > ( PUSH_LINES_RING );
+				float side = stock::cos ( angle );
+				float other = stock::sin ( angle );
+
+				out.push ( { ( ring == 0 ? 0.0f : side ) * half.x, ( ring == 0 ? side : ring == 1 ? 0.0f : other ) * half.y, ( ring == 2 ? 0.0f : other ) * half.z } );
+
+			}
+
+		}
+
+	}
+
+	for ( stock::vector3d& point : out ) {
+
+		stock::vector3 turned = stock::rotate ( placed.rotation, stock::rough ( point ) * placed.scale );
 
 		point = { placed.position.x + turned.x, placed.position.y + turned.y, placed.position.z + turned.z };
 

@@ -510,6 +510,8 @@ namespace world {
 		int32_t blockout_3d = TYPES_NONE;
 		int32_t text_3d = TYPES_NONE;
 		int32_t overhead_3d = TYPES_NONE;
+		int32_t rows_3d = TYPES_NONE;
+		int32_t push_3d = TYPES_NONE;
 		int32_t block_3d = TYPES_NONE;
 		int32_t still = TYPES_NONE;
 		int32_t scene_region = TYPES_NONE;

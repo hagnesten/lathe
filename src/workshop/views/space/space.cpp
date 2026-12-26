@@ -16,6 +16,7 @@
 #include "play/pour_looks/pour_looks.h"
 #include "play/rope_looks/rope_looks.h"
 #include "play/region_lines/region_lines.h"
+#include "play/rowing/rowing.h"
 #include "play/zone_lines/zone_lines.h"
 #include "play/reach_lines/reach_lines.h"
 #include "play/enclosure_lines/enclosure_lines.h"
@@ -223,6 +224,7 @@ void workshop::views_space_collider ( world::world& in, world::entity one, const
 	draw ( play::reach_lines ( in, one, false, outline ), acting );
 	draw ( play::region_lines ( in, one, false, outline ), acting );
 	draw ( play::overhead_lines ( in, one, outline ), acting );
+	draw ( play::push_lines ( in, one, outline ), acting );
 	draw ( play::enclosure_lines ( in, one, false, outline ), acting );
 	draw ( play::surface_lines ( in, one, false, outline ), acting );
 	draw ( play::rope_looks_lines ( in, one, false, outline ), solid );
@@ -1006,6 +1008,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::break_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::carve_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::ground_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
+		play::rowing_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::decals_gather ( open, origin, LATHE_LAYERS_ALL, view.decals );
 		play::splats_gather ( open, origin, LATHE_LAYERS_ALL, view.splats );
 		play::livening_gather ( open, view.living );

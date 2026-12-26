@@ -34,6 +34,7 @@
 #include "play/singling/singling.h"
 #include "play/sloshing/sloshing.h"
 #include "play/solids/solids.h"
+#include "play/rowing/rowing.h"
 #include "play/still_models/still_models.h"
 #include "play/animating/animating.h"
 #include "play/characters/characters.h"
@@ -1450,6 +1451,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	break_looks_gather ( in, eye.place, eye.sees, out.items );
 	carve_looks_gather ( in, eye.place, eye.sees, out.items );
 	ground_looks_gather ( in, eye.place, eye.sees, out.items );
+	rowing_gather ( in, eye.place, eye.sees, out.items );
 	singling_gather ( in, eye.place, eye.sees, out.items );
 	watering_gather ( in, eye.place, eye.sees, game, out );
 	decals_gather ( in, eye.place, eye.sees, out.decals );

@@ -15,6 +15,7 @@
 #include "workshop/scattering/scattering.h"
 #include "workshop/blocking/blocking.h"
 #include "workshop/lettering/lettering.h"
+#include "workshop/ranking/ranking.h"
 #include "workshop/auditing/auditing.h"
 #include "workshop/overseeing/overseeing.h"
 #include "workshop/stepping/stepping.h"
@@ -1132,6 +1133,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	paving_register ( registry );
 	blocking_register ( registry );
 	lettering_register ( registry );
+	ranking_register ( registry );
 	auditing_register ( registry );
 	overseeing_register ( registry );
 	plugging_register ( registry );

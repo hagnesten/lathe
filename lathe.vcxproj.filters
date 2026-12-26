@@ -4714,6 +4714,9 @@
     <Filter Include="src\play\roving">
       <UniqueIdentifier>{F2541589-96D9-8BF5-594E-5864C611ECA1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\rowing">
+      <UniqueIdentifier>{26C9B779-BACE-1B63-7F5A-A433AE9F4B1E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\saving">
       <UniqueIdentifier>{A4DFE3F7-E1D6-ACB2-3FAC-53CA9D0B47BF}</UniqueIdentifier>
     </Filter>
@@ -6504,6 +6507,9 @@
     </Filter>
     <Filter Include="src\workshop\ramping">
       <UniqueIdentifier>{444D3AF8-C1C2-8406-33F6-4BBCC4752348}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\ranking">
+      <UniqueIdentifier>{3307A42B-CE92-487F-01F5-3DA3EF8A3EA1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\recalling">
       <UniqueIdentifier>{517E3BD8-4A21-F08F-48FC-BBB3587AB26C}</UniqueIdentifier>
@@ -11475,6 +11481,9 @@
     <ClCompile Include="src\play\roving\roving.cpp">
       <Filter>src\play\roving</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\rowing\rowing.cpp">
+      <Filter>src\play\rowing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\saving\saving.cpp">
       <Filter>src\play\saving</Filter>
     </ClCompile>
@@ -13067,6 +13076,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\ramping\ramping.cpp">
       <Filter>src\workshop\ramping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\ranking\ranking.cpp">
+      <Filter>src\workshop\ranking</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\recalling\recalling.cpp">
       <Filter>src\workshop\recalling</Filter>
@@ -18233,6 +18245,9 @@
     <ClInclude Include="src\play\roving\roving.h">
       <Filter>src\play\roving</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\rowing\rowing.h">
+      <Filter>src\play\rowing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\saving\saving.h">
       <Filter>src\play\saving</Filter>
     </ClInclude>
@@ -19879,6 +19894,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\ramping\ramping.h">
       <Filter>src\workshop\ramping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\ranking\ranking.h">
+      <Filter>src\workshop\ranking</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\recalling\recalling.h">
       <Filter>src\workshop\recalling</Filter>

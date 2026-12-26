@@ -147,6 +147,65 @@ namespace lathe {
 
 	}
 
+	enum rows_kind : uint32_t {
+
+		ROWS_LINE,
+		ROWS_GRID,
+		ROWS_RING,
+		ROWS_PATH
+
+	};
+
+	struct rows_3d {
+
+		text file;
+		entity along;
+		uint32_t kind = ROWS_LINE;
+		uint32_t count = 10;
+		uint32_t across [ 3 ] = { 5, 1, 5 };
+		uint32_t shape = MESH_3D_CUBE;
+		vector3 step = { 1.5f, 1.5f, 1.5f };
+		vector3 turn_step;
+		float grow = 1.0f;
+		float radius = 5.0f;
+		float arc = 360.0f;
+		vector3 mess;
+		vector3 mess_turn;
+		float mess_size = 0.0f;
+		uint32_t seed = 1;
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		vector4 color_end = { 1.0f, 1.0f, 1.0f, 1.0f };
+		bool middle = true;
+		bool face = true;
+		bool spare [ 2 ] = { };
+
+	};
+
+	enum push_shape : uint32_t {
+
+		PUSH_BALL,
+		PUSH_BOX,
+		PUSH_ALL
+
+	};
+
+	struct push_3d {
+
+		entity only;
+		uint32_t shape = PUSH_BALL;
+		vector3 size = { 6.0f, 6.0f, 6.0f };
+		float soft = 1.0f;
+		float wave = 0.0f;
+		float speed = 1.0f;
+		float mess = 0.0f;
+		vector3 move = { 0.0f, 1.0f, 0.0f };
+		float away = 0.0f;
+		vector3 turn;
+		float grow = 1.0f;
+		vector4 tint = { 1.0f, 1.0f, 1.0f, 0.0f };
+
+	};
+
 	struct blockout_3d {
 
 		text material;

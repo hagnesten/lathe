@@ -980,6 +980,72 @@ bool overhead_holds ( const overhead_3d& map, const position& place, const rotat
 
 Whether a place is inside the area, for picking the floor someone is on
 
+### rows_kind
+
+How the copies of a `rows_3d` stand
+
+| Value | What it does |
+| --- | --- |
+| `ROWS_LINE` |  |
+| `ROWS_GRID` |  |
+| `ROWS_RING` |  |
+| `ROWS_PATH` |  |
+
+### rows_3d
+
+Draws many copies of a model or plain shape in a line, a grid, a ring or along a path. A `material_3d` on the entity dresses them. They are only drawn: nothing collides with them
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `file` | `text` |  | The model that is repeated; empty takes the plain shape |
+| `along` | `entity` |  | The entity whose path_3d the copies follow in the path kind; none takes the path on this entity |
+| `kind` | `uint32_t` | `ROWS_LINE` | How the copies stand: in a line, a grid, a ring or along a path |
+| `count` | `uint32_t` | `10` | How many copies a line, ring or path has (0.0 to 8192.0) |
+| `across` | `uint32_t [ 3 ]` | `{ 5 , 1 , 5 }` | How many copies a grid has across, up and deep; at most 8192 in all (1.0 to 1024.0) |
+| `shape` | `uint32_t` | `MESH_3D_CUBE` | The plain shape that is repeated when there is no file |
+| `step` | `vector3` | `{ 1.5f , 1.5f , 1.5f }` | From one copy of a line to the next, and the room between the copies of a grid |
+| `turn_step` | `vector3` |  | How far each copy is turned beyond the one before it, in degrees about x, y and z |
+| `grow` | `float` | `1.0f` | How large each copy is beside the one before it; 1 keeps them the same |
+| `radius` | `float` | `5.0f` | How far the copies of a ring stand from the entity |
+| `arc` | `float` | `360.0f` | How much of a full ring they fill, in degrees (-360.0 to 360.0) |
+| `mess` | `vector3` |  | How far each copy is moved at random at most |
+| `mess_turn` | `vector3` |  | How far each copy is turned at random at most, in degrees |
+| `mess_size` | `float` | `0.0f` | How much larger or smaller each copy is at random at most (0.0 to 1.0) |
+| `seed` | `uint32_t` | `1` | Another number places the random part another way |
+| `color` | `vector4` | `{ 1.0f , 1.0f , 1.0f , 1.0f }` | The color of the first copy |
+| `color_end` | `vector4` | `{ 1.0f , 1.0f , 1.0f , 1.0f }` | The color of the last copy; the ones between are mixed |
+| `middle` | `bool` | `true` | Lines and grids have the entity in their middle instead of at their first copy |
+| `face` | `bool` | `true` | The copies of a ring look outward and those along a path look along it |
+
+### push_shape
+
+Where a `push_3d` acts
+
+| Value | What it does |
+| --- | --- |
+| `PUSH_BALL` |  |
+| `PUSH_BOX` |  |
+| `PUSH_ALL` |  |
+
+### push_3d
+
+Moves, turns, sizes and tints the copies of `rows_3d` that it reaches, wherever it is at that moment
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `only` | `entity` |  | The one entity with rows_3d it acts on; none acts on every one it reaches |
+| `shape` | `uint32_t` | `PUSH_BALL` | Where it acts: inside a ball, inside a box or everywhere |
+| `size` | `vector3` | `{ 6.0f , 6.0f , 6.0f }` | How wide, tall and deep the ball or box is, turned and sized with the entity |
+| `soft` | `float` | `1.0f` | How much of the way to its middle it fades in; 0 acts in full up to its edge (0.0 to 1.0) |
+| `wave` | `float` | `0.0f` | How many waves for each meter along its x it acts in; 0 acts evenly |
+| `speed` | `float` | `1.0f` | How many waves pass each second |
+| `mess` | `float` | `0.0f` | How much its strength differs from copy to copy (0.0 to 1.0) |
+| `move` | `vector3` | `{ 0.0f , 1.0f , 0.0f }` | How far it moves the copies, in its own directions |
+| `away` | `float` | `0.0f` | How far it moves them away from its middle; below 0 pulls them in |
+| `turn` | `vector3` |  | How far it turns them, in degrees about its x, y and z |
+| `grow` | `float` | `1.0f` | How large it makes them; 1 leaves their size, 0 hides them |
+| `tint` | `vector4` | `{ 1.0f , 1.0f , 1.0f , 0.0f }` | The color it gives them; the last number says how much of it |
+
 ### blockout_3d
 
 Makes one solid model of the blocks below it, for trying out a level
