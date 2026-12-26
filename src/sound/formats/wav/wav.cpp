@@ -1,4 +1,5 @@
 #include "sound/formats/wav/wav.h"
+#include "sound/formats/mp3/reading/reading.h"
 #include "sound/formats/packed/packed.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/essentials/basics/basics.h"
@@ -9,10 +10,13 @@ sound::wav_status sound::wav_read ( const uint8_t* bytes, int64_t size, clip& ou
 	out.clear ( );
 	facts = wav_facts ( );
 
-	if ( !bytes || size < 12 || stock::read_le32 ( bytes ) != 0x46464952u || stock::read_le32 ( bytes + 8 ) != 0x45564157u )
+	if ( !wav_is ( bytes, size ) )
 		return wav_status::NOT_WAVE;
 
-	int64_t end = stock::min ( size, static_cast < int64_t > ( stock::read_le32 ( bytes + 4 ) ) + 8 );
+	uint32_t told = stock::read_le32 ( bytes + 4 );
+	bool open = told < WAV_SIZE_LEAST || told == WAV_SIZE_UNKNOWN;
+	int64_t end = open ? size : stock::min ( size, static_cast < int64_t > ( told ) + 8 );
+	int64_t large = -1;
 	int64_t at = 12;
 	wav_format format;
 	bool have_format = false;
@@ -52,12 +56,32 @@ sound::wav_status sound::wav_read ( const uint8_t* bytes, int64_t size, clip& ou
 			data = bytes + body;
 			data_size = static_cast < int64_t > ( chunk );
 
+			if ( chunk == WAV_SIZE_UNKNOWN && large >= 0 )
+				data_size = large;
+
+			if ( open && chunk == 0 )
+				data_size = room;
+
 			if ( data_size > room ) {
 
 				data_size = room;
 				facts.cut = true;
 
 			}
+
+			if ( chunk == WAV_SIZE_UNKNOWN || chunk == 0 ) {
+
+				at = body + data_size + ( data_size & 1 );
+
+				continue;
+
+			}
+
+		} else if ( name == 0x34367364u && chunk >= 24 && chunk <= room ) {
+
+			uint64_t whole = stock::read_le64 ( bytes + body + 8 );
+
+			large = whole > 0 && whole < static_cast < uint64_t > ( size ) ? static_cast < int64_t > ( whole ) : size;
 
 		} else if ( name == 0x74636166u && chunk >= 4 && chunk <= room ) {
 
@@ -76,6 +100,24 @@ sound::wav_status sound::wav_read ( const uint8_t* bytes, int64_t size, clip& ou
 
 	if ( !have_format || !data )
 		return wav_status::DAMAGED;
+
+	if ( format.code == WAV_FORMAT_MP3 ) {
+
+		stock::text why;
+
+		if ( !mp3_read ( data, data_size, out, why ) )
+			return wav_status::DAMAGED;
+
+		if ( loop )
+			wav_read_loop ( loop, loop_size, out );
+
+		facts.channels = out.channels;
+		facts.sample_rate = out.sample_rate;
+		facts.frames = out.frames;
+
+		return wav_status::OK;
+
+	}
 
 	int64_t frames = data_size / format.block * format.block_frames;
 
@@ -109,6 +151,17 @@ sound::wav_status sound::wav_read ( const uint8_t* bytes, int64_t size, clip& ou
 
 }
 
+bool sound::wav_is ( const uint8_t* bytes, int64_t size ) {
+
+	if ( !bytes || size < 12 || stock::read_le32 ( bytes + 8 ) != 0x45564157u )
+		return false;
+
+	uint32_t name = stock::read_le32 ( bytes );
+
+	return name == 0x46464952u || name == 0x34364652u || name == 0x34365742u;
+
+}
+
 sound::wav_status sound::wav_read_format ( const uint8_t* at, uint32_t size, wav_format& format ) {
 
 	if ( size < 16 )
@@ -136,6 +189,12 @@ sound::wav_status sound::wav_read_format ( const uint8_t* at, uint32_t size, wav
 
 	if ( format.code == WAV_FORMAT_MICROSOFT || format.code == WAV_FORMAT_IMA )
 		return wav_read_packing ( at, size, format );
+
+	if ( format.code == WAV_FORMAT_MP3 )
+		return wav_status::OK;
+
+	if ( format.code == WAV_FORMAT_PCM && format.bits > 8 && format.bits < 32 )
+		format.bits = ( format.bits + 7 ) / 8 * 8;
 
 	bool companded = format.code == WAV_FORMAT_A_LAW || format.code == WAV_FORMAT_MU_LAW;
 

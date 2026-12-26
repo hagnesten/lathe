@@ -355,6 +355,10 @@ Double click an Aseprite, GIF, moving WebP, moving KTX2 or sprite sheet file in 
 | `flipbook_clip id=@id [clip=tag]` | Sets the entity's flipbook to another clip of the file its sprite shows, from its start. One step |
 | `sheet_clips path=file` | Lists the file's clips, a line each with the first cell, the count, the rate and `loop` or `once`, and its slices with their rectangles |
 
+## Sound files
+
+[play.md](play.md#sound-files) lists every kind of sound file and what is read of it. A `.wav` is found by what it holds, so these work without a conversion: recordings cut off while they were written, whose header has no size; RF64 and BW64 files from field recorders and film programs; 12 and 20-bit samples; and MP3 in a WAV file.
+
 ## Sprite sheets
 
 A packed picture with a file beside it that tells where each frame lies becomes an animated sprite the same way: double click that file, or run `entity_create_sheet path=art/hero.json`. The file may be anywhere in the folder of its picture or below it. These kinds are read:

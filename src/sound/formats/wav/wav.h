@@ -10,7 +10,10 @@
 #define WAV_FORMAT_A_LAW 6u
 #define WAV_FORMAT_MU_LAW 7u
 #define WAV_FORMAT_IMA 17u
+#define WAV_FORMAT_MP3 85u
 #define WAV_FORMAT_EXTENSIBLE 0xFFFEu
+#define WAV_SIZE_UNKNOWN 0xFFFFFFFFu
+#define WAV_SIZE_LEAST 28u
 #define WAV_FRAMES_MOST 0x7FFFFFFF
 #define WAV_LOOP_SIZE 68
 
@@ -58,6 +61,8 @@ namespace sound {
 	};
 
 	wav_status wav_read ( const uint8_t* bytes, int64_t size, clip& out, wav_facts& facts );
+
+	bool wav_is ( const uint8_t* bytes, int64_t size );
 
 	wav_status wav_read_format ( const uint8_t* at, uint32_t size, wav_format& format );
 
