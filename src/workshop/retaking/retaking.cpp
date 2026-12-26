@@ -27,7 +27,7 @@ void workshop::retaking_register ( action_registry& registry ) {
 		.name = "entity_import_again",
 		.title = "Import again",
 		.description = "Takes what changed in the tile map or layered art an entity was made from into the entities it made, and keeps what was changed here: places, names, colors, components, painted tiles, added and deleted entities. It is one step.",
-		.menu = "Entity/Import again",
+		.menu = "Entity/2D tools/Import again",
 		.keywords = "reimport update refresh tiled ldtk map photoshop psd layers changed merge",
 		.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 		.run = retaking_again,

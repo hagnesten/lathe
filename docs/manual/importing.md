@@ -514,7 +514,7 @@ Double click a `.tmx`, `.tmj` or `.ldtk` file in the Content view to run it.
 
 ### Maps and layered art that changed
 
-When the map or the Photoshop file has changed, copy the new one over the old one in the game's folder, pick the entity it made or any under it and use Entity > Import again, or run `entity_import_again [id=@entity] [clash=keep]`. What changed in the file comes in and what you changed in the scene stays:
+When the map or the Photoshop file has changed, copy the new one over the old one in the game's folder, pick the entity it made or any under it and use Entity > 2D tools > Import again, or run `entity_import_again [id=@entity] [clash=keep]`. What changed in the file comes in and what you changed in the scene stays:
 
 | What | How it is joined |
 | --- | --- |
