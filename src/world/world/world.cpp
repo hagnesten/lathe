@@ -437,7 +437,7 @@ int32_t world::world_count ( const world& in ) {
 
 bool world::world_shown ( const world& in, entity one ) {
 
-	return !in.shown || in.shown ( in.shown_given, in, one );
+	return ( in.types.unseen < 0 || !world_has ( in, one, in.types.unseen ) ) && ( !in.shown || in.shown ( in.shown_given, in, one ) );
 
 }
 

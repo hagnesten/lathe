@@ -12,6 +12,7 @@
 #include "navigation.h"
 #include "bags.h"
 #include "cameras.h"
+#include "cutscenes.h"
 #include "powers.h"
 #include "quests.h"
 #include "talks.h"

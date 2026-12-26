@@ -1,6 +1,7 @@
 #include "play/session/session.h"
 #include "play/powering/powering.h"
 #include "play/questing/questing.h"
+#include "play/staging/staging.h"
 #include "play/sensing/sensing.h"
 #include "play/altering/altering.h"
 #include "play/deciding/deciding.h"
@@ -154,6 +155,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.teller = &state.telling;
 	state.host.output.report = telling_hear;
 	hearing_add ( state.plan, &state.hearing );
+	staging_add ( state.plan, &state.hearing );
 	screening_add ( state.plan, &state.films );
 	state.host.output.lineup = &state.lineup;
 	state.host.output.films = &state.films;
@@ -1074,6 +1076,7 @@ void play::play_systems_known ( const world::world& in, const world::schedule* a
 
 	drawing_add ( out, nullptr );
 	hearing_add ( out, nullptr );
+	staging_add ( out, nullptr );
 	screening_add ( out, nullptr );
 	bodies_add ( out, &in.types );
 	moving_add ( out, &in.types );

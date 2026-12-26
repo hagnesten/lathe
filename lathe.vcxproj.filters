@@ -4813,6 +4813,9 @@
     <Filter Include="src\play\splats">
       <UniqueIdentifier>{0C1F00B8-0418-0C56-9149-1030AD009276}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\staging">
+      <UniqueIdentifier>{36093D31-43C6-F0E9-E2A7-46E2BAD97653}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\stances">
       <UniqueIdentifier>{F447C361-3D7A-C644-6015-C9FF088E2FD3}</UniqueIdentifier>
     </Filter>
@@ -11577,6 +11580,9 @@
     <ClCompile Include="src\play\splats\splats.cpp">
       <Filter>src\play\splats</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\staging\staging.cpp">
+      <Filter>src\play\staging</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\stances\stances.cpp">
       <Filter>src\play\stances</Filter>
     </ClCompile>
@@ -13860,6 +13866,9 @@
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\controls.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\cutscenes.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\desk.h">
@@ -18340,6 +18349,9 @@
     </ClInclude>
     <ClInclude Include="src\play\splats\splats.h">
       <Filter>src\play\splats</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\staging\staging.h">
+      <Filter>src\play\staging</Filter>
     </ClInclude>
     <ClInclude Include="src\play\stances\stances.h">
       <Filter>src\play\stances</Filter>

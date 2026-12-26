@@ -101,6 +101,13 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::unseen > [ ] = {
+
+		ROWS_FIELD ( lathe::unseen, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::still > [ ] = {
 
 		ROWS_FIELD ( lathe::still, light, .tip = "Bake light gives its mesh or model baked light" ),

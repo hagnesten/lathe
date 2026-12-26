@@ -1514,6 +1514,7 @@ SOURCES = \
 	src/play/spatial/walls/walls.cpp \
 	src/play/speakers/speakers.cpp \
 	src/play/splats/splats.cpp \
+	src/play/staging/staging.cpp \
 	src/play/stances/stances.cpp \
 	src/play/standing/standing.cpp \
 	src/play/staying/staying.cpp \
@@ -2277,6 +2278,7 @@ HEADERS = \
 	sdk/lathe/chance.h \
 	sdk/lathe/checking.h \
 	sdk/lathe/controls.h \
+	sdk/lathe/cutscenes.h \
 	sdk/lathe/desk.h \
 	sdk/lathe/devices.h \
 	sdk/lathe/drawing.h \
@@ -3784,6 +3786,7 @@ HEADERS = \
 	src/play/spatial/walls/walls.h \
 	src/play/speakers/speakers.h \
 	src/play/splats/splats.h \
+	src/play/staging/staging.h \
 	src/play/stances/stances.h \
 	src/play/standing/standing.h \
 	src/play/staying/staying.h \

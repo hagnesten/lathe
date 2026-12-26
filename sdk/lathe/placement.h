@@ -66,6 +66,12 @@ namespace lathe {
 
 	struct stays { };
 
+	struct unseen {
+
+		bool spare [ 4 ] = { };
+
+	};
+
 	struct still {
 
 		bool light = true;

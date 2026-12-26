@@ -14,6 +14,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [chance.h](#chanceh)
 - [checking.h](#checkingh)
 - [controls.h](#controlsh)
+- [cutscenes.h](#cutscenesh)
 - [desk.h](#deskh)
 - [devices.h](#devicesh)
 - [drawing.h](#drawingh)
@@ -986,10 +987,10 @@ How the copies of a `rows_3d` stand
 
 | Value | What it does |
 | --- | --- |
-| `ROWS_LINE` |  |
-| `ROWS_GRID` |  |
-| `ROWS_RING` |  |
-| `ROWS_PATH` |  |
+| `ROWS_LINE` | One after another, `step` apart |
+| `ROWS_GRID` | `across` of them on each side, `step` apart |
+| `ROWS_RING` | Around the entity, `radius` away |
+| `ROWS_PATH` | Along a `path_3d`, evenly spread |
 
 ### rows_3d
 
@@ -1023,9 +1024,9 @@ Where a `push_3d` acts
 
 | Value | What it does |
 | --- | --- |
-| `PUSH_BALL` |  |
-| `PUSH_BOX` |  |
-| `PUSH_ALL` |  |
+| `PUSH_BALL` | Inside a ball, or an egg when its sides differ |
+| `PUSH_BOX` | Inside a box |
+| `PUSH_ALL` | Everywhere |
 
 ### push_3d
 
@@ -1249,6 +1250,67 @@ A parameter of any system: marks moments worth watching again
 | Method | What it does |
 | --- | --- |
 | `void mark ( const char* name, float before, float after )` | Marks this moment by name, with how many seconds to keep before and after it |
+
+## cutscenes.h
+
+### cut_kind
+
+What a `cut_part` does
+
+| Value | What it does |
+| --- | --- |
+| `CUT_CAMERA` | Makes the camera `target` the live one |
+| `CUT_SOUND` | Plays `file`, from the `sound_3d` of `target` when it has one |
+| `CUT_WORDS` | Shows `words` as a subtitle |
+| `CUT_MOTION` | Plays the motion `words` on the 3D model `target` |
+| `CUT_CLIP` | Plays the clip `with` on the `animator_2d` of `target`, which can move any number of any component |
+| `CUT_SHOW` | Shows `target` and what is under it |
+| `CUT_HIDE` | Hides `target` and what is under it |
+| `CUT_SEND` | Sends `words` with `value`, for deeds and code |
+| `CUT_SCENE` | Plays the cutscene `target` inside this one |
+
+### cutscene
+
+Plays its parts, the entities with a `cut_part` directly under it, on one timeline
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `length` | `float` | `10.0f` | How long it lasts, in seconds |
+| `rate` | `float` | `30.0f` | The frames a second its parts snap to in the editor (1.0 to 240.0) |
+| `time` | `float` | `0.0f` | Where it is, in seconds |
+| `speed` | `float` | `1.0f` | How fast it plays; 1 is normal |
+| `playing` | `bool` | `false` | Plays; the game sets it, or it starts with the scene when it is on here |
+| `loop` | `bool` | `false` | Starts over at its end |
+| `driven` | `bool` | `false` | Whether another cutscene plays it; the engine keeps it |
+| `seen` | `float` | `- 1.0f` | How far it has been played; the engine keeps it |
+
+| Method | What it does |
+| --- | --- |
+| `void play ( float from )` | Starts it, at a time in seconds |
+| `void skip ( )` | Goes to its end: words are still sent and clips reach their last values, but sounds and subtitles on the way are left out |
+
+### cut_part
+
+One stretch of a `cutscene`: a camera, a sound, a subtitle, a motion and more
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `target` | `entity` |  | The entity it acts on: the camera that is live, the one that moves, shows, hides or sounds, or the cutscene inside this one |
+| `with` | `entity` |  | The clip_2d entity the target's animator plays, for the clip kind |
+| `file` | `text` |  | The sound that plays, for the sound kind |
+| `words` | `text` |  | The subtitle or its key, the name of the motion inside the target's model, or the word that is sent |
+| `speaker` | `text` |  | Who says the subtitle |
+| `kind` | `uint32_t` | `CUT_CAMERA` | What it does |
+| `lane` | `int32_t` | `0` | The line it stands on; of two cameras at once the one on the higher line is live (0.0 to 63.0) |
+| `start` | `float` | `0.0f` | When it begins, in seconds |
+| `length` | `float` | `2.0f` | How long it lasts, in seconds |
+| `ease` | `float` | `0.0f` | Seconds the view takes to move to this camera, or a motion to fade in; 0 cuts |
+| `from` | `float` | `0.0f` | Where in the motion, clip or cutscene it starts, in seconds |
+| `value` | `float` | `1.0f` | How loud the sound is, or the number sent with the word |
+| `speed` | `float` | `1.0f` | How fast the sound, motion, clip or cutscene plays |
+| `loop` | `bool` | `false` | The motion starts over when it is shorter than the part |
+| `active` | `bool` | `false` | Whether it is acting; the engine keeps it |
+| `held` | `int32_t` | `0` | What it puts back at its end; the engine keeps it |
 
 ## desk.h
 
@@ -5681,6 +5743,10 @@ The tag of every entity that is off, itself or through one above it
 ### stays
 
 The tag of an entity that is kept when another scene opens
+
+### unseen
+
+Takes what the entity draws out of every view while it is there. Add it and remove it to hide and show
 
 ### still
 

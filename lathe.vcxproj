@@ -5700,6 +5700,10 @@
       <lathe_part>src/play/session/session.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\play\staging\staging.cpp">
+      <lathe_part>src/play/session/session.cpp</lathe_part>
+      <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\play\stances\stances.cpp">
       <lathe_part>src/play/session/session.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
@@ -8710,6 +8714,7 @@
     <ClInclude Include="sdk\lathe\chance.h" />
     <ClInclude Include="sdk\lathe\checking.h" />
     <ClInclude Include="sdk\lathe\controls.h" />
+    <ClInclude Include="sdk\lathe\cutscenes.h" />
     <ClInclude Include="sdk\lathe\desk.h" />
     <ClInclude Include="sdk\lathe\devices.h" />
     <ClInclude Include="sdk\lathe\drawing.h" />
@@ -10203,6 +10208,7 @@
     <ClInclude Include="src\play\spatial\walls\walls.h" />
     <ClInclude Include="src\play\speakers\speakers.h" />
     <ClInclude Include="src\play\splats\splats.h" />
+    <ClInclude Include="src\play\staging\staging.h" />
     <ClInclude Include="src\play\stances\stances.h" />
     <ClInclude Include="src\play\standing\standing.h" />
     <ClInclude Include="src\play\staying\staying.h" />
