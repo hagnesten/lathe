@@ -11,6 +11,13 @@ namespace os {
 
 	};
 
+	enum class processor_kind : int32_t {
+
+		X64,
+		ARM64
+
+	};
+
 	struct machine_facts {
 
 		system_kind system = system_kind::WINDOWS;
@@ -23,6 +30,8 @@ namespace os {
 	system_kind system_now ( );
 
 	const char* system_name ( system_kind kind );
+
+	processor_kind processor_now ( );
 
 	machine_facts machine_read ( );
 

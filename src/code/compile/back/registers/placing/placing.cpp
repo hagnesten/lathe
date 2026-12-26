@@ -47,17 +47,18 @@ int32_t code::placing_choose ( const register_state& s, const register_wish& wis
 	const machine_rules& rules = s.into->rules;
 	bool is_float = s.into->classes [ wish.value ] != 0;
 	const int32_t* pool = is_float ? rules.float_pool : rules.integer_pool;
-	int32_t size = is_float ? MACHINE_FLOAT_POOL : MACHINE_INTEGER_POOL;
+	int32_t size = is_float ? rules.float_pool_count : rules.integer_pool_count;
 	int32_t unsaved = -1;
+	uint64_t held = s.into->classes [ wish.value ] == MACHINE_LANES ? rules.halved : 0;
 
-	if ( wish.hint >= 0 && wish.hint != MACHINE_RSP && machine_is_float_register ( wish.hint ) == is_float && placing_free ( s, wish.value, wish.hint ) )
+	if ( wish.hint >= 0 && ( rules.pooled & ~held & ( 1ull << wish.hint ) ) != 0 && ( wish.hint >= rules.first_float ) == is_float && placing_free ( s, wish.value, wish.hint ) )
 		return wish.hint;
 
 	for ( int32_t i = 0; i < size; i++ ) {
 
-		bool costs = ( rules.saved & ~s.into->saved & ( 1u << pool [ i ] ) ) != 0;
+		bool costs = ( rules.saved & ~s.into->saved & ( 1ull << pool [ i ] ) ) != 0;
 
-		if ( ( costs && unsaved >= 0 ) || !placing_free ( s, wish.value, pool [ i ] ) )
+		if ( ( costs && unsaved >= 0 ) || ( held & ( 1ull << pool [ i ] ) ) != 0 || !placing_free ( s, wish.value, pool [ i ] ) )
 			continue;
 
 		if ( !costs )
@@ -78,8 +79,8 @@ void code::placing_take ( register_state& s, int32_t value, int32_t reg ) {
 
 	s.places [ value ] = reg;
 
-	if ( s.into->rules.saved & ( 1u << reg ) )
-		s.into->saved |= 1u << reg;
+	if ( s.into->rules.saved & ( 1ull << reg ) )
+		s.into->saved |= 1ull << reg;
 
 }
 

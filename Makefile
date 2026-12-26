@@ -131,7 +131,6 @@ SOURCES = \
 	src/code/build/workspaces/workspaces.cpp \
 	src/code/compile/back/arranging/arranging.cpp \
 	src/code/compile/back/assemble/assemble.cpp \
-	src/code/compile/back/dividing/dividing.cpp \
 	src/code/compile/back/encode/encode.cpp \
 	src/code/compile/back/generate/generate.cpp \
 	src/code/compile/back/guards/guards.cpp \
@@ -146,6 +145,13 @@ SOURCES = \
 	src/code/compile/back/registers/ranges/ranges.cpp \
 	src/code/compile/back/registers/rounds/rounds.cpp \
 	src/code/compile/back/select/select.cpp \
+	src/code/compile/back/x64/x64_assemble/x64_assemble.cpp \
+	src/code/compile/back/x64/x64_dividing/x64_dividing.cpp \
+	src/code/compile/back/x64/x64_encode/x64_encode.cpp \
+	src/code/compile/back/x64/x64_listing/x64_listing.cpp \
+	src/code/compile/back/x64/x64_pieces/x64_pieces.cpp \
+	src/code/compile/back/x64/x64_rules/x64_rules.cpp \
+	src/code/compile/back/x64/x64_select/x64_select.cpp \
 	src/code/compile/command/command.cpp \
 	src/code/compile/debug/codeview/codeview.cpp \
 	src/code/compile/debug/dwarf/dwarf.cpp \
@@ -2126,7 +2132,6 @@ HEADERS = \
 	src/code/build/workspaces/workspaces.h \
 	src/code/compile/back/arranging/arranging.h \
 	src/code/compile/back/assemble/assemble.h \
-	src/code/compile/back/dividing/dividing.h \
 	src/code/compile/back/encode/encode.h \
 	src/code/compile/back/generate/generate.h \
 	src/code/compile/back/guards/guards.h \
@@ -2141,6 +2146,13 @@ HEADERS = \
 	src/code/compile/back/registers/ranges/ranges.h \
 	src/code/compile/back/registers/rounds/rounds.h \
 	src/code/compile/back/select/select.h \
+	src/code/compile/back/x64/x64_assemble/x64_assemble.h \
+	src/code/compile/back/x64/x64_dividing/x64_dividing.h \
+	src/code/compile/back/x64/x64_encode/x64_encode.h \
+	src/code/compile/back/x64/x64_listing/x64_listing.h \
+	src/code/compile/back/x64/x64_pieces/x64_pieces.h \
+	src/code/compile/back/x64/x64_rules/x64_rules.h \
+	src/code/compile/back/x64/x64_select/x64_select.h \
 	src/code/compile/command/command.h \
 	src/code/compile/debug/codeview/codeview.h \
 	src/code/compile/debug/dwarf/dwarf.h \

@@ -60,8 +60,6 @@ namespace code {
 
 	int32_t pieces_around ( const register_state& s, int32_t loop, int32_t block );
 
-	bool pieces_can_remake ( const machine_instruction& one );
-
 	bool pieces_same_maker ( const machine_instruction& a, const machine_instruction& b );
 
 	void pieces_slots ( register_state& s, register_split& p );
@@ -88,21 +86,7 @@ namespace code {
 
 	bool pieces_writes ( const machine_instruction& one, int32_t reg );
 
-	bool pieces_reads_memory ( machine_op op );
-
-	bool pieces_is_sum ( machine_op op );
-
-	bool pieces_fold ( const register_state& s, const register_plan& plan, machine_instruction& one, bool reads, bool writes );
-
-	bool pieces_fold_maker ( const register_plan& plan, machine_instruction& one );
-
 	uint8_t pieces_size ( const register_state& s, const register_plan& plan );
-
-	machine_op pieces_move ( const register_state& s, const register_plan& plan );
-
-	machine_instruction pieces_load ( const register_state& s, const register_plan& plan, int32_t to, int32_t place );
-
-	machine_instruction pieces_store ( const register_state& s, const register_plan& plan, int32_t from, int32_t place );
 
 	void pieces_enter ( register_state& s, const register_plan& plan );
 

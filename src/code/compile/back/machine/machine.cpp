@@ -1,21 +1,93 @@
 #include "code/compile/back/machine/machine.h"
+#include "code/compile/back/x64/x64_rules/x64_rules.h"
 
-code::machine_rules code::machine_rules_of ( os::system_kind system ) {
+constinit const code::machine_trait code::machine_traits [ MACHINE_OP_COUNT ] = {
 
-	const int32_t xmm = MACHINE_XMM0;
+	{ "nop", 0 },
+	{ "mov", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "movzx", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "movsx", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "lea", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "add", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "sub", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "and", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "or", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "xor", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A | MACHINE_CLEARS },
+	{ "cmp", MACHINE_TAKES_A | MACHINE_TAKES_B },
+	{ "test", MACHINE_TAKES_A | MACHINE_TAKES_B },
+	{ "imul", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "imul3", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "neg", MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "not", MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "shl", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "shr", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "sar", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "extend_ax", MACHINE_GIVES_A },
+	{ "idiv", MACHINE_TAKES_A },
+	{ "div", MACHINE_TAKES_A },
+	{ "setcc", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "cmov", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "jcc", MACHINE_TAKES_A },
+	{ "jmp", 0 },
+	{ "call", MACHINE_TAKES_A },
+	{ "ret", 0 },
+	{ "push", 0 },
+	{ "pop", 0 },
+	{ "movss", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "movsd", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "movaps", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "addss", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "subss", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "mulss", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "divss", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "sqrtss", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "addsd", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "subsd", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "mulsd", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "divsd", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "sqrtsd", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "minss", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "maxss", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "minsd", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "maxsd", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "ucomiss", MACHINE_TAKES_A | MACHINE_TAKES_B },
+	{ "ucomisd", MACHINE_TAKES_A | MACHINE_TAKES_B },
+	{ "cvtsi2ss", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "cvtsi2sd", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "cvttss2si", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "cvttsd2si", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "cvtss2sd", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "cvtsd2ss", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "xorps", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A | MACHINE_CLEARS },
+	{ "andps", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "movd", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "ud2", 0 },
+	{ "copy", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "rep_movsb", 0 },
+	{ "rep_stosb", 0 },
+	{ "probe", 0 },
+	{ "raw", 0 },
+	{ "cmpxchg", MACHINE_TAKES_A | MACHINE_TAKES_B },
+	{ "xadd", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "xchg", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "pause", 0 },
+	{ "mfence", 0 },
+	{ "gs_load", MACHINE_GIVES_A },
+	{ "fs_load", MACHINE_GIVES_A },
+	{ "add_secrel", MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "mul_wide", MACHINE_TAKES_A },
+	{ "imul_wide", MACHINE_TAKES_A },
+	{ "bsr", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "bsf", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "bswap", MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "movups", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "lanes", MACHINE_TAKES_B | MACHINE_GIVES_A }
 
-	if ( system == os::system_kind::LINUX )
-		return {
-			{ MACHINE_RDI, MACHINE_RSI, MACHINE_RDX, MACHINE_RCX, MACHINE_R8, MACHINE_R9 }, 6, 8, false, 0, 0xFFFF0FC7u, 0x0000F028u,
-			{ MACHINE_RAX, MACHINE_RCX, MACHINE_RDX, MACHINE_RSI, MACHINE_RDI, MACHINE_R8, MACHINE_R9, MACHINE_R10, MACHINE_R11, MACHINE_RBX, MACHINE_RBP, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 },
-			{ xmm, xmm + 1, xmm + 2, xmm + 3, xmm + 4, xmm + 5, xmm + 6, xmm + 7, xmm + 8, xmm + 9, xmm + 10, xmm + 11, xmm + 12, xmm + 13, xmm + 14, xmm + 15 }
-		};
+};
 
-	return {
-		{ MACHINE_RCX, MACHINE_RDX, MACHINE_R8, MACHINE_R9 }, 4, 4, true, 32, 0x003F0F07u, 0xFFC0F0E8u,
-		{ MACHINE_RAX, MACHINE_RCX, MACHINE_RDX, MACHINE_R8, MACHINE_R9, MACHINE_R10, MACHINE_R11, MACHINE_RBX, MACHINE_RSI, MACHINE_RDI, MACHINE_RBP, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 },
-		{ xmm, xmm + 1, xmm + 2, xmm + 3, xmm + 4, xmm + 5, xmm + 6, xmm + 7, xmm + 8, xmm + 9, xmm + 10, xmm + 11, xmm + 12, xmm + 13, xmm + 14, xmm + 15 }
-	};
+code::machine_rules code::machine_rules_of ( os::system_kind system, os::processor_kind ) {
+
+	return x64_rules_of ( system );
 
 }
 
@@ -38,7 +110,7 @@ int32_t code::machine_next_place ( const machine_rules& rules, machine_places& u
 	else
 		used.integers++;
 
-	return is_float ? MACHINE_XMM0 + taken : rules.integers [ taken ];
+	return is_float ? rules.first_float + taken : rules.integers [ taken ];
 
 }
 
@@ -202,9 +274,8 @@ uint8_t code::machine_negate ( uint8_t condition ) {
 
 const char* code::machine_op_name ( machine_op op ) {
 
-	const char* names [ MACHINE_OP_COUNT ] = { "nop", "mov", "movzx", "movsx", "lea", "add", "sub", "and", "or", "xor", "cmp", "test", "imul", "imul3", "neg", "not", "shl", "shr", "sar", "extend_ax", "idiv", "div", "setcc", "cmov", "jcc", "jmp", "call", "ret", "push", "pop", "movss", "movsd", "movaps", "addss", "subss", "mulss", "divss", "sqrtss", "addsd", "subsd", "mulsd", "divsd", "sqrtsd", "minss", "maxss", "minsd", "maxsd", "ucomiss", "ucomisd", "cvtsi2ss", "cvtsi2sd", "cvttss2si", "cvttsd2si", "cvtss2sd", "cvtsd2ss", "xorps", "andps", "movd", "ud2", "copy", "rep_movsb", "rep_stosb", "probe", "raw", "cmpxchg", "xadd", "xchg", "pause", "mfence", "gs_load", "fs_load", "add_secrel", "mul_wide", "imul_wide", "bsr", "bsf", "bswap", "movups", "lanes" };
 	int32_t index = static_cast < int32_t > ( op );
 
-	return index >= 0 && index < MACHINE_OP_COUNT ? names [ index ] : "?";
+	return index >= 0 && index < MACHINE_OP_COUNT ? machine_traits [ index ].name : "?";
 
 }

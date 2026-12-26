@@ -280,10 +280,6 @@
       <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
     </ClCompile>
-    <ClCompile Include="src\code\compile\back\dividing\dividing.cpp">
-      <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
-    </ClCompile>
     <ClCompile Include="src\code\compile\back\encode\encode.cpp">
       <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
@@ -337,6 +333,34 @@
       <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\back\select\select.cpp">
+      <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_assemble\x64_assemble.cpp">
+      <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_dividing\x64_dividing.cpp">
+      <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_encode\x64_encode.cpp">
+      <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_listing\x64_listing.cpp">
+      <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_pieces\x64_pieces.cpp">
+      <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_rules\x64_rules.cpp">
+      <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_select\x64_select.cpp">
       <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
     </ClCompile>
@@ -7851,7 +7875,6 @@
     <ClInclude Include="src\code\build\workspaces\workspaces.h" />
     <ClInclude Include="src\code\compile\back\arranging\arranging.h" />
     <ClInclude Include="src\code\compile\back\assemble\assemble.h" />
-    <ClInclude Include="src\code\compile\back\dividing\dividing.h" />
     <ClInclude Include="src\code\compile\back\encode\encode.h" />
     <ClInclude Include="src\code\compile\back\generate\generate.h" />
     <ClInclude Include="src\code\compile\back\guards\guards.h" />
@@ -7866,6 +7889,13 @@
     <ClInclude Include="src\code\compile\back\registers\ranges\ranges.h" />
     <ClInclude Include="src\code\compile\back\registers\rounds\rounds.h" />
     <ClInclude Include="src\code\compile\back\select\select.h" />
+    <ClInclude Include="src\code\compile\back\x64\x64_assemble\x64_assemble.h" />
+    <ClInclude Include="src\code\compile\back\x64\x64_dividing\x64_dividing.h" />
+    <ClInclude Include="src\code\compile\back\x64\x64_encode\x64_encode.h" />
+    <ClInclude Include="src\code\compile\back\x64\x64_listing\x64_listing.h" />
+    <ClInclude Include="src\code\compile\back\x64\x64_pieces\x64_pieces.h" />
+    <ClInclude Include="src\code\compile\back\x64\x64_rules\x64_rules.h" />
+    <ClInclude Include="src\code\compile\back\x64\x64_select\x64_select.h" />
     <ClInclude Include="src\code\compile\command\command.h" />
     <ClInclude Include="src\code\compile\debug\codeview\codeview.h" />
     <ClInclude Include="src\code\compile\debug\dwarf\dwarf.h" />

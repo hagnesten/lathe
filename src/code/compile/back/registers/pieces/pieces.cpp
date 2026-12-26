@@ -1,4 +1,5 @@
 #include "code/compile/back/registers/pieces/pieces.h"
+#include "code/compile/back/x64/x64_pieces/x64_pieces.h"
 
 void code::pieces_run ( register_state& s, bool by_use ) {
 
@@ -141,26 +142,10 @@ void code::pieces_study_write ( register_plan& plan, const machine_instruction& 
 
 	bool first = plan.maker.op == machine_op::NOP;
 
-	plan.makers_differ = plan.makers_differ || !pieces_can_remake ( one ) || !( first || pieces_same_maker ( plan.maker, one ) );
+	plan.makers_differ = plan.makers_differ || !x64_pieces_can_remake ( one ) || !( first || pieces_same_maker ( plan.maker, one ) );
 
 	if ( first )
 		plan.maker = one;
-
-}
-
-bool code::pieces_can_remake ( const machine_instruction& one ) {
-
-	switch ( one.op ) {
-
-		case machine_op::MOV: return one.b.kind == machine_kind::IMMEDIATE;
-		case machine_op::XOR:
-		case machine_op::XORPS: return one.b.kind == machine_kind::REGISTER && one.a.reg == one.b.reg;
-		case machine_op::LEA: return ( one.b.reg < 0 || one.b.reg == MACHINE_RSP ) && one.b.index < 0;
-		case machine_op::MOVSS:
-		case machine_op::MOVSD: return one.steady;
-		default: return false;
-
-	}
 
 }
 
@@ -221,7 +206,7 @@ bool code::pieces_is_own ( const register_plan& plan, const machine_instruction&
 	if ( plan.remade )
 		return pieces_writes ( one, reg );
 
-	if ( plan.traits.part == register_part::WHOLE || ( one.op != machine_op::MOV && one.op != machine_op::MOVSD && one.op != machine_op::MOVUPS ) )
+	if ( plan.traits.part == register_part::WHOLE || !x64_pieces_moves ( one.op ) )
 		return false;
 
 	bool loads = one.a.kind == machine_kind::REGISTER;
@@ -364,14 +349,14 @@ void code::pieces_touch ( register_state& s, register_split& p, register_plan& p
 		plan.piece = pieces_new ( s, plan, register_part::BLOCK, -1, outside );
 
 		if ( reads )
-			p.code.push ( pieces_load ( s, plan, plan.piece, one.place ) );
+			p.code.push ( x64_pieces_load ( s, plan, plan.piece, one.place ) );
 
 	}
 
 	accesses_rename ( one, reg, plan.piece );
 
 	if ( writes && plan.writes_left == 0 && outside )
-		p.after.push ( pieces_store ( s, plan, plan.piece, one.place ) );
+		p.after.push ( x64_pieces_store ( s, plan, plan.piece, one.place ) );
 
 }
 
@@ -403,7 +388,7 @@ void code::pieces_touch_loop ( register_state& s, register_split& p, register_pl
 	plan.loops [ found ].writes = plan.loops [ found ].writes || writes;
 
 	if ( writes && plan.loops [ found ].stores && !plan.loops [ found ].leaves && !overwritten )
-		p.after.push ( pieces_store ( s, plan, plan.loops [ found ].value, one.place ) );
+		p.after.push ( x64_pieces_store ( s, plan, plan.loops [ found ].value, one.place ) );
 
 }
 
@@ -413,7 +398,7 @@ void code::pieces_touch_use ( register_state& s, register_split& p, register_pla
 	bool ends = one.op == machine_op::CALL || one.clobbers != 0 || !next || !pieces_touches ( *next, reg ) || pieces_is_own ( plan, *next );
 	bool begun = plan.piece >= 0 && plan.touched_at == at - 1;
 
-	if ( !begun && ends && pieces_fold ( s, plan, one, reads, writes ) )
+	if ( !begun && ends && x64_pieces_fold ( s, plan, one, reads, writes ) )
 		return;
 
 	if ( !begun ) {
@@ -421,7 +406,7 @@ void code::pieces_touch_use ( register_state& s, register_split& p, register_pla
 		plan.piece = pieces_new ( s, plan, register_part::USE, -1, false );
 
 		if ( reads )
-			p.code.push ( pieces_load ( s, plan, plan.piece, one.place ) );
+			p.code.push ( x64_pieces_load ( s, plan, plan.piece, one.place ) );
 
 	}
 
@@ -429,7 +414,7 @@ void code::pieces_touch_use ( register_state& s, register_split& p, register_pla
 	plan.touched_at = ends ? PIECES_UNKNOWN : at;
 
 	if ( writes && ( ends || !pieces_writes ( *next, reg ) ) && ( plan.touches_left > 0 || plan.traits.kept || ranges_live ( s, s.leaving, plan.block, plan.value ) ) )
-		p.after.push ( pieces_store ( s, plan, plan.piece, one.place ) );
+		p.after.push ( x64_pieces_store ( s, plan, plan.piece, one.place ) );
 
 }
 
@@ -447,196 +432,9 @@ int32_t code::pieces_new ( register_state& s, const register_plan& plan, registe
 
 }
 
-bool code::pieces_reads_memory ( machine_op op ) {
-
-	switch ( op ) {
-
-		case machine_op::MOVZX:
-		case machine_op::MOVSX:
-		case machine_op::IMUL:
-		case machine_op::IMUL3:
-		case machine_op::CMOV:
-		case machine_op::BSR:
-		case machine_op::BSF:
-		case machine_op::CMP:
-		case machine_op::ADDSS:
-		case machine_op::SUBSS:
-		case machine_op::MULSS:
-		case machine_op::DIVSS:
-		case machine_op::SQRTSS:
-		case machine_op::ADDSD:
-		case machine_op::SUBSD:
-		case machine_op::MULSD:
-		case machine_op::DIVSD:
-		case machine_op::SQRTSD:
-		case machine_op::MINSS:
-		case machine_op::MAXSS:
-		case machine_op::MINSD:
-		case machine_op::MAXSD:
-		case machine_op::UCOMISS:
-		case machine_op::UCOMISD:
-		case machine_op::CVTSI2SS:
-		case machine_op::CVTSI2SD:
-		case machine_op::CVTTSS2SI:
-		case machine_op::CVTTSD2SI:
-		case machine_op::CVTSS2SD:
-		case machine_op::CVTSD2SS: return true;
-		default: return pieces_is_sum ( op );
-
-	}
-
-}
-
-bool code::pieces_is_sum ( machine_op op ) {
-
-	return op == machine_op::ADD || op == machine_op::SUB || op == machine_op::AND || op == machine_op::OR || op == machine_op::XOR;
-
-}
-
-bool code::pieces_fold ( const register_state& s, const register_plan& plan, machine_instruction& one, bool reads, bool writes ) {
-
-	int32_t reg = plan.value + MACHINE_FIRST_VIRTUAL;
-	bool first = one.a.kind == machine_kind::REGISTER && one.a.reg == reg;
-	bool second = one.b.kind == machine_kind::REGISTER && one.b.reg == reg;
-
-	if ( accesses_is_copy ( one ) ) {
-
-		one = second ? pieces_load ( s, plan, one.a.reg, one.place ) : pieces_store ( s, plan, one.b.reg, one.place );
-
-		return true;
-
-	}
-
-	if ( plan.remade )
-		return second && !first && one.a.kind == machine_kind::REGISTER && pieces_fold_maker ( plan, one );
-
-	if ( first && second && one.op == machine_op::TEST ) {
-
-		one.op = machine_op::CMP;
-		one.a = machine_slot_memory ( plan.traits.slot, 0, one.size );
-		one.b = machine_immediate ( 0, one.size );
-
-		return true;
-
-	}
-
-	if ( first == second )
-		return false;
-
-	if ( second && one.a.kind == machine_kind::REGISTER && pieces_reads_memory ( one.op ) ) {
-
-		one.b = machine_slot_memory ( plan.traits.slot, 0, one.b.size );
-
-		return true;
-
-	}
-
-	if ( second && one.op == machine_op::LANES && one.target == PAIRING_SECOND && one.condition == PAIRING_SECOND_LANES && one.size == 4 ) {
-
-		one.op = machine_op::MOVSS;
-		one.b = machine_slot_memory ( plan.traits.slot, 4, 4 );
-
-		return true;
-
-	}
-
-	if ( first && one.b.kind != machine_kind::MEMORY && ( ( one.op == machine_op::CMP && reads ) || ( pieces_is_sum ( one.op ) && writes ) ) ) {
-
-		one.a = machine_slot_memory ( plan.traits.slot, 0, one.size );
-
-		return true;
-
-	}
-
-	return false;
-
-}
-
-bool code::pieces_fold_maker ( const register_plan& plan, machine_instruction& one ) {
-
-	const machine_instruction& maker = plan.maker;
-
-	if ( maker.steady && pieces_reads_memory ( one.op ) ) {
-
-		one.b = maker.b;
-
-		return true;
-
-	}
-
-	if ( maker.op != machine_op::MOV || !( pieces_is_sum ( one.op ) || one.op == machine_op::CMP ) )
-		return false;
-
-	int64_t number = one.size == 8 ? maker.b.value : static_cast < int32_t > ( maker.b.value );
-
-	if ( one.size < 4 || !machine_fits_32 ( number ) )
-		return false;
-
-	one.b = machine_immediate ( number, one.size );
-
-	return true;
-
-}
-
 uint8_t code::pieces_size ( const register_state& s, const register_plan& plan ) {
 
 	return s.into->classes [ plan.value ] == MACHINE_LANES ? 16 : 8;
-
-}
-
-code::machine_op code::pieces_move ( const register_state& s, const register_plan& plan ) {
-
-	uint8_t kind = s.into->classes [ plan.value ];
-
-	return kind == MACHINE_LANES ? machine_op::MOVUPS : kind == MACHINE_SCALAR ? machine_op::MOVSD : machine_op::MOV;
-
-}
-
-code::machine_instruction code::pieces_load ( const register_state& s, const register_plan& plan, int32_t to, int32_t place ) {
-
-	machine_instruction made;
-
-	if ( plan.remade ) {
-
-		made = plan.maker;
-
-		if ( made.op == machine_op::XOR ) {
-
-			made.op = machine_op::MOV;
-			made.b = machine_immediate ( 0, 4 );
-
-		} else if ( made.op == machine_op::XORPS ) {
-
-			made.b.reg = to;
-
-		}
-
-		made.a.reg = to;
-
-	} else {
-
-		made.op = pieces_move ( s, plan );
-		made.a = machine_register ( to, pieces_size ( s, plan ) );
-		made.b = machine_slot_memory ( plan.traits.slot, 0, made.a.size );
-
-	}
-
-	made.place = place;
-
-	return made;
-
-}
-
-code::machine_instruction code::pieces_store ( const register_state& s, const register_plan& plan, int32_t from, int32_t place ) {
-
-	machine_instruction made;
-
-	made.op = pieces_move ( s, plan );
-	made.a = machine_slot_memory ( plan.traits.slot, 0, pieces_size ( s, plan ) );
-	made.b = machine_register ( from, made.a.size );
-	made.place = place;
-
-	return made;
 
 }
 
@@ -660,7 +458,7 @@ void code::pieces_enter ( register_state& s, const register_plan& plan ) {
 			while ( at < code.count ( ) && code [ at ].op != machine_op::JCC && code [ at ].op != machine_op::JMP )
 				at++;
 
-			code.insert ( at, pieces_load ( s, plan, piece.value, at > 0 ? code [ at - 1 ].place : -1 ) );
+			code.insert ( at, x64_pieces_load ( s, plan, piece.value, at > 0 ? code [ at - 1 ].place : -1 ) );
 
 		}
 
@@ -693,7 +491,7 @@ void code::pieces_leave ( register_state& s, const register_split& p, const regi
 			stock::list < machine_instruction >& code = s.into->blocks [ exits [ i ] ].code;
 
 			if ( exits.find ( exits [ i ] ) == i && ( plan.traits.kept || ranges_live ( s, s.entering, exits [ i ], plan.value ) ) )
-				code.insert ( 0, pieces_store ( s, plan, piece.value, code [ 0 ].place ) );
+				code.insert ( 0, x64_pieces_store ( s, plan, piece.value, code [ 0 ].place ) );
 
 		}
 

@@ -212,13 +212,10 @@
       <UniqueIdentifier>{928B75A5-4A61-E4F6-78A1-1818DFF957EF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\assemble">
-      <UniqueIdentifier>{76B34F5E-802E-57DA-C3C6-7F83B0FB3F55}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\code\compile\back\dividing">
-      <UniqueIdentifier>{BD46576D-E80F-CB91-3A69-D83BCFBD5987}</UniqueIdentifier>
+      <UniqueIdentifier>{8A280B31-5161-566E-A05F-30324A57F537}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\encode">
-      <UniqueIdentifier>{81F57F51-9B6E-868D-865C-B9D8193D0DE4}</UniqueIdentifier>
+      <UniqueIdentifier>{8D909F2F-E895-5D06-BA48-11D1A295EDD0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\generate">
       <UniqueIdentifier>{DD8D19B1-8D93-7623-398E-FC404761804A}</UniqueIdentifier>
@@ -230,7 +227,7 @@
       <UniqueIdentifier>{8B99D8A8-A810-7E19-19DC-D34619FAD998}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\listing">
-      <UniqueIdentifier>{4EF4AB75-A901-FB90-748F-0C49F4ACE534}</UniqueIdentifier>
+      <UniqueIdentifier>{B1631A57-B62A-5C72-BD33-3C30F28E559B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\machine">
       <UniqueIdentifier>{53E5EBCC-9A20-3F84-FFA2-FE74C703763B}</UniqueIdentifier>
@@ -260,7 +257,31 @@
       <UniqueIdentifier>{C26C73B2-6869-2D22-FE9A-B59A09F1EFFD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\select">
-      <UniqueIdentifier>{24EA3663-0998-9EC4-FA5E-633162F9E585}</UniqueIdentifier>
+      <UniqueIdentifier>{1410C813-B97E-5E91-9289-FD2AD7EA4818}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\x64">
+      <UniqueIdentifier>{2C2D0137-765E-5ECB-A3A6-F603AE15F8F7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\x64\x64_assemble">
+      <UniqueIdentifier>{28BE26DF-FFBD-54C6-BEA1-4BF024D69B06}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\x64\x64_dividing">
+      <UniqueIdentifier>{F128D0EC-C77B-5197-903D-F6E2E9106CF4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\x64\x64_encode">
+      <UniqueIdentifier>{FECAE865-8215-5E5A-A335-C7F1B2A288DF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\x64\x64_listing">
+      <UniqueIdentifier>{68F9C209-0E05-5EDA-A237-28B7AE1AC003}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\x64\x64_pieces">
+      <UniqueIdentifier>{DF1DC096-7584-5DEF-9556-DED25DD6854B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\x64\x64_rules">
+      <UniqueIdentifier>{A719E82A-684A-5553-B871-0E0FE8FAD253}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\x64\x64_select">
+      <UniqueIdentifier>{568353EB-3F88-5E3B-8261-B107B030DBF6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\command">
       <UniqueIdentifier>{EC79A590-03C0-D7C9-5453-2B71CADCACCA}</UniqueIdentifier>
@@ -6765,9 +6786,6 @@
     <ClCompile Include="src\code\compile\back\assemble\assemble.cpp">
       <Filter>src\code\compile\back\assemble</Filter>
     </ClCompile>
-    <ClCompile Include="src\code\compile\back\dividing\dividing.cpp">
-      <Filter>src\code\compile\back\dividing</Filter>
-    </ClCompile>
     <ClCompile Include="src\code\compile\back\encode\encode.cpp">
       <Filter>src\code\compile\back\encode</Filter>
     </ClCompile>
@@ -6809,6 +6827,27 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\back\select\select.cpp">
       <Filter>src\code\compile\back\select</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_assemble\x64_assemble.cpp">
+      <Filter>src\code\compile\back\x64\x64_assemble</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_dividing\x64_dividing.cpp">
+      <Filter>src\code\compile\back\x64\x64_dividing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_encode\x64_encode.cpp">
+      <Filter>src\code\compile\back\x64\x64_encode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_listing\x64_listing.cpp">
+      <Filter>src\code\compile\back\x64\x64_listing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_pieces\x64_pieces.cpp">
+      <Filter>src\code\compile\back\x64\x64_pieces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_rules\x64_rules.cpp">
+      <Filter>src\code\compile\back\x64\x64_rules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_select\x64_select.cpp">
+      <Filter>src\code\compile\back\x64\x64_select</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\command\command.cpp">
       <Filter>src\code\compile\command</Filter>
@@ -12662,9 +12701,6 @@
     <ClInclude Include="src\code\compile\back\assemble\assemble.h">
       <Filter>src\code\compile\back\assemble</Filter>
     </ClInclude>
-    <ClInclude Include="src\code\compile\back\dividing\dividing.h">
-      <Filter>src\code\compile\back\dividing</Filter>
-    </ClInclude>
     <ClInclude Include="src\code\compile\back\encode\encode.h">
       <Filter>src\code\compile\back\encode</Filter>
     </ClInclude>
@@ -12706,6 +12742,27 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\back\select\select.h">
       <Filter>src\code\compile\back\select</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\x64\x64_assemble\x64_assemble.h">
+      <Filter>src\code\compile\back\x64\x64_assemble</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\x64\x64_dividing\x64_dividing.h">
+      <Filter>src\code\compile\back\x64\x64_dividing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\x64\x64_encode\x64_encode.h">
+      <Filter>src\code\compile\back\x64\x64_encode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\x64\x64_listing\x64_listing.h">
+      <Filter>src\code\compile\back\x64\x64_listing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\x64\x64_pieces\x64_pieces.h">
+      <Filter>src\code\compile\back\x64\x64_pieces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\x64\x64_rules\x64_rules.h">
+      <Filter>src\code\compile\back\x64\x64_rules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\x64\x64_select\x64_select.h">
+      <Filter>src\code\compile\back\x64\x64_select</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\command\command.h">
       <Filter>src\code\compile\command</Filter>

@@ -168,7 +168,7 @@ bool code::assembly_clobber ( translation& t, assembly_parts& out ) {
 		return true;
 
 	uint8_t width = 0;
-	int32_t reg = name.empty ( ) ? -1 : listing_register ( name, width );
+	int32_t reg = name.empty ( ) ? -1 : listing_register ( t.module.processor, name, width );
 
 	if ( reg < 0 || reg == MACHINE_RSP ) {
 
@@ -181,7 +181,7 @@ bool code::assembly_clobber ( translation& t, assembly_parts& out ) {
 
 	}
 
-	out.clobbers |= 1u << reg;
+	out.clobbers |= 1ull << reg;
 
 	return true;
 
@@ -348,11 +348,11 @@ bool code::assembly_check ( translation& t, const assembly_parts& parts, assembl
 bool code::assembly_assign ( assembly_parts& parts ) {
 
 	const int32_t pool [ ASSEMBLY_POOL_COUNT ] = { MACHINE_RAX, MACHINE_RCX, MACHINE_RDX, MACHINE_R8, MACHINE_R9, MACHINE_RSI, MACHINE_RDI, MACHINE_RBX, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 };
-	uint32_t taken = parts.clobbers;
+	uint64_t taken = parts.clobbers;
 
 	for ( const assembly_operand& one : parts.operands )
 		if ( one.reg >= 0 )
-			taken |= 1u << one.reg;
+			taken |= 1ull << one.reg;
 
 	for ( assembly_operand& one : parts.operands ) {
 
@@ -363,13 +363,13 @@ bool code::assembly_assign ( assembly_parts& parts ) {
 			continue;
 
 		for ( int32_t i = 0; i < ASSEMBLY_POOL_COUNT && one.reg < 0; i++ )
-			if ( ( taken & ( 1u << pool [ i ] ) ) == 0 )
+			if ( ( taken & ( 1ull << pool [ i ] ) ) == 0 )
 				one.reg = pool [ i ];
 
 		if ( one.reg < 0 )
 			return false;
 
-		taken |= 1u << one.reg;
+		taken |= 1ull << one.reg;
 
 	}
 

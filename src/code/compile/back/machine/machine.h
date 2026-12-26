@@ -24,10 +24,14 @@
 #define MACHINE_XMM6 22
 #define MACHINE_XMM15 31
 #define MACHINE_STACK_ALIGN 16
-#define MACHINE_FIRST_VIRTUAL 32
-#define MACHINE_INTEGER_POOL 15
-#define MACHINE_FLOAT_POOL 16
-#define MACHINE_MOST_INTEGERS 6
+#define MACHINE_FIRST_VIRTUAL 64
+#define MACHINE_INTEGER_POOL 26
+#define MACHINE_FLOAT_POOL 32
+#define MACHINE_MOST_INTEGERS 8
+#define MACHINE_TAKES_A 0x01
+#define MACHINE_GIVES_A 0x02
+#define MACHINE_TAKES_B 0x04
+#define MACHINE_CLEARS 0x08
 #define MACHINE_CC_O 0
 #define MACHINE_CC_NO 1
 #define MACHINE_CC_B 2
@@ -147,6 +151,15 @@ namespace code {
 
 	};
 
+	struct machine_trait {
+
+		const char* name = "";
+		uint16_t roles = 0;
+
+	};
+
+	extern const machine_trait machine_traits [ MACHINE_OP_COUNT ];
+
 	struct machine_operand {
 
 		machine_kind kind = machine_kind::NONE;
@@ -172,8 +185,8 @@ namespace code {
 		int32_t unwind = -1;
 		int32_t pad = -1;
 		int32_t place = -1;
-		uint32_t clobbers = 0;
-		uint32_t reads = 0;
+		uint64_t clobbers = 0;
+		uint64_t reads = 0;
 		bool steady = false;
 
 	};
@@ -201,14 +214,22 @@ namespace code {
 		int32_t float_count;
 		bool by_position;
 		int32_t shadow;
-		uint32_t volatiles;
-		uint32_t saved;
+		uint64_t volatiles;
+		uint64_t saved;
+		int32_t integer_pool_count;
 		int32_t integer_pool [ MACHINE_INTEGER_POOL ];
+		int32_t float_pool_count;
 		int32_t float_pool [ MACHINE_FLOAT_POOL ];
+		os::processor_kind processor;
+		int32_t stack;
+		int32_t frame;
+		int32_t first_float;
+		uint64_t pooled;
+		uint64_t halved;
 
 	};
 
-	machine_rules machine_rules_of ( os::system_kind system );
+	machine_rules machine_rules_of ( os::system_kind system, os::processor_kind processor = os::processor_kind::X64 );
 
 	struct machine_places {
 
@@ -230,7 +251,7 @@ namespace code {
 		bool calls = false;
 		int32_t parameters = 0;
 		int32_t place = -1;
-		uint32_t saved = 0;
+		uint64_t saved = 0;
 		bool guarded = false;
 		bool saves_all = false;
 		int32_t cookie_slot = -1;

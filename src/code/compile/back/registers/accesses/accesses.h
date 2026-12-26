@@ -2,7 +2,7 @@
 
 #include "code/compile/back/machine/machine.h"
 
-#define ACCESSES_MOST 48
+#define ACCESSES_MOST 64
 
 namespace code {
 

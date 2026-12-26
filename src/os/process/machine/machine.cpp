@@ -10,6 +10,16 @@ const char* os::system_name ( system_kind kind ) {
 
 }
 
+os::processor_kind os::processor_now ( ) {
+
+#if defined ( __aarch64__ )
+	return processor_kind::ARM64;
+#else
+	return processor_kind::X64;
+#endif
+
+}
+
 os::machine_facts os::machine_read ( ) {
 
 	machine_facts facts;

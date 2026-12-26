@@ -33,7 +33,7 @@ namespace code {
 
 		stock::text letters;
 		stock::list < assembly_operand > operands;
-		uint32_t clobbers = 0;
+		uint64_t clobbers = 0;
 		bool bound = false;
 
 	};

@@ -64,26 +64,8 @@ namespace code {
 
 	};
 
-	int32_t encode_number ( int32_t reg );
-
 	void encode_byte ( encode_output& out, uint8_t value );
 
 	void encode_value ( encode_output& out, int64_t value, int32_t size );
-
-	bool encode_rex ( encode_output& out, bool wide, int32_t reg_field, const machine_operand& rm, bool byte_operands );
-
-	bool encode_rm ( encode_output& out, int32_t reg_field, const machine_operand& rm, int32_t trailing );
-
-	bool encode_form ( encode_output& out, uint8_t prefix, bool wide, const uint8_t* opcode, int32_t opcode_size, int32_t reg_field, const machine_operand& rm, bool byte_operands, int32_t trailing );
-
-	bool encode_alu ( encode_output& out, int32_t group, const machine_instruction& one );
-
-	bool encode_move ( encode_output& out, const machine_instruction& one );
-
-	bool encode_sse ( encode_output& out, uint8_t prefix, uint8_t opcode, bool wide, const machine_operand& reg, const machine_operand& rm );
-
-	bool encode_lanes ( encode_output& out, const machine_instruction& one );
-
-	bool encode_one ( encode_output& out, const machine_instruction& one, bool short_jump );
 
 }

@@ -266,8 +266,8 @@ void code::ranges_trace ( register_state& s ) {
 				ranges_add ( s, reg, at + 1, stock::max ( open [ reg ], at + 1 ) );
 				open [ reg ] = -1;
 
-				if ( !machine_is_virtual ( reg ) && ( f.rules.saved & ( 1u << reg ) ) )
-					f.saved |= 1u << reg;
+				if ( !machine_is_virtual ( reg ) && ( f.rules.saved & ( 1ull << reg ) ) )
+					f.saved |= 1ull << reg;
 
 			}
 
@@ -305,7 +305,7 @@ void code::ranges_trace ( register_state& s ) {
 	}
 
 	if ( f.based )
-		ranges_mark ( &s.taken [ MACHINE_RBP * s.stretch ], 0, s.stretch * 64 - 1 );
+		ranges_mark ( &s.taken [ f.rules.frame * s.stretch ], 0, s.stretch * 64 - 1 );
 
 }
 

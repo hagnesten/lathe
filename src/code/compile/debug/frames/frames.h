@@ -55,6 +55,4 @@ namespace code {
 
 	void frames_end ( coff_section& into, int32_t start );
 
-	int32_t frames_register ( int32_t reg );
-
 }

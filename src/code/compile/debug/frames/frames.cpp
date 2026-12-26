@@ -1,15 +1,7 @@
 #include "code/compile/debug/frames/frames.h"
 #include "code/compile/debug/dwarf/dwarf.h"
 #include "code/compile/link/objects/objects.h"
-
-int32_t code::frames_register ( int32_t reg ) {
-
-	const int32_t order [ 8 ] = { 0, 2, 1, 3, 7, 6, 4, 5 };
-	int32_t number = encode_number ( reg );
-
-	return number < 8 ? order [ number ] : number;
-
-}
+#include "code/compile/back/x64/x64_rules/x64_rules.h"
 
 int32_t code::frames_code ( const frames_writing& w, int32_t symbol ) {
 
@@ -73,7 +65,7 @@ void code::frames_moves ( const stock::list < encoded_move >& moves, stock::list
 
 			based = true;
 			out.push ( FRAMES_MEASURE_FROM );
-			out.push ( static_cast < uint8_t > ( frames_register ( move.reg ) ) );
+			out.push ( static_cast < uint8_t > ( x64_rules_note_register ( move.reg ) ) );
 
 			continue;
 
@@ -95,13 +87,13 @@ void code::frames_moves ( const stock::list < encoded_move >& moves, stock::list
 
 		if ( move.move == frame_move::PUSHED ) {
 
-			out.push ( static_cast < uint8_t > ( FRAMES_SAVED | frames_register ( move.reg ) ) );
+			out.push ( static_cast < uint8_t > ( FRAMES_SAVED | x64_rules_note_register ( move.reg ) ) );
 			coff_push_natural ( out, static_cast < uint64_t > ( move.depth / 8 ) );
 
 		}
 
 		if ( move.move == frame_move::POPPED )
-			out.push ( static_cast < uint8_t > ( FRAMES_RESTORED | frames_register ( move.reg ) ) );
+			out.push ( static_cast < uint8_t > ( FRAMES_RESTORED | x64_rules_note_register ( move.reg ) ) );
 
 	}
 

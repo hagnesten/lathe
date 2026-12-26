@@ -200,7 +200,7 @@ namespace code {
 		stock::list < int32_t > inputs;
 		stock::list < int32_t > outputs;
 		stock::list < ir_type > stored;
-		uint32_t clobbers = 0;
+		uint64_t clobbers = 0;
 
 	};
 
@@ -322,6 +322,7 @@ namespace code {
 	struct ir_module {
 
 		os::system_kind system = os::system_kind::WINDOWS;
+		os::processor_kind processor = os::processor_kind::X64;
 		bool debug = false;
 		bool in_memory = false;
 		bool optimize = false;
