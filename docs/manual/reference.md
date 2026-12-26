@@ -931,6 +931,15 @@ Puts an entity into the group of a `gather_2d`
 | `group` | `uint32_t` | `0` | The number of the group it belongs to |
 | `size` | `vector2` | `{ 1.0f , 1.0f }` | The width and height kept in view around it, multiplied by the entity's scale |
 
+### parallax_2d
+
+Makes an entity and all under it pass the camera slower or faster than the scene, for backdrops
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `share` | `vector2` | `{ 0.5f , 0.5f }` | How fast it passes the camera across and up: 1 as the scene does, 0.5 half as fast, 0 not at all, above 1 faster, as what is close |
+| `from` | `vector2` |  | The point, from the entity, at which the camera sees it where it was placed |
+
 ### shot
 
 Which of several cameras shows, and how it takes over

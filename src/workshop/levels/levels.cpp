@@ -4,6 +4,7 @@
 #include "workshop/gridding/gridding.h"
 #include "workshop/making/making.h"
 #include "workshop/sheets/sheets.h"
+#include "workshop/tileprops/tileprops.h"
 #include "workshop/tilerules/tilerules.h"
 #include "workshop/journal/journal.h"
 #include "maps/loading/loading.h"
@@ -362,6 +363,7 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 		tint.real ( static_cast < double > ( layer.tint [ 0 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 1 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 2 ] ) ).letter ( ' ' ).real ( layer.visible ? layer.opacity * layer.tint [ 3 ] : 0.0 );
 		made.text ( "name.value", named.empty ( ) ? stock::text ( "Tiles" ) : named );
 		made.place ( "position.value", ( layer.offset_x + laid.x + aside ) / run.pixels, -( layer.offset_y + laid.y ) / run.pixels, z );
+		tileprops_parallax ( run, layer, layer.offset_x + laid.x + aside, layer.offset_y + laid.y, made );
 		made.number ( "tile_map_2d.width", laid.width ).number ( "tile_map_2d.height", laid.height );
 		made.pair ( "tile_map_2d.cell", laid.cell [ 0 ] / run.pixels, laid.cell [ 1 ] / run.pixels );
 
@@ -402,7 +404,9 @@ bool workshop::levels_props ( levels_run& run, const maps::map_layer& layer, int
 	int32_t inside = 0;
 	entity_filler made ( doc, id );
 
-	made.text ( "name.value", layer.name.empty ( ) ? sheet.name : layer.name ).place ( "position.value", layer.offset_x / run.pixels, -layer.offset_y / run.pixels, z ).under ( holder, order++ );
+	made.text ( "name.value", layer.name.empty ( ) ? sheet.name : layer.name ).place ( "position.value", layer.offset_x / run.pixels, -layer.offset_y / run.pixels, z );
+	tileprops_parallax ( run, layer, layer.offset_x, layer.offset_y, made );
+	made.under ( holder, order++ );
 
 	bool fine = made.fine;
 
@@ -425,7 +429,7 @@ bool workshop::levels_props ( levels_run& run, const maps::map_layer& layer, int
 
 		}
 
-		fine = levels_prop ( run, layer, cell, *shown, picture, id, inside++ );
+		fine = levels_prop ( run, layer, cell, set, *shown, picture, id, inside++ );
 
 	}
 
@@ -436,7 +440,7 @@ bool workshop::levels_props ( levels_run& run, const maps::map_layer& layer, int
 
 }
 
-bool workshop::levels_prop ( levels_run& run, const maps::map_layer& layer, int32_t cell, const maps::map_tile_picture& shown, const stock::text& picture, uint64_t holder, int32_t order ) {
+bool workshop::levels_prop ( levels_run& run, const maps::map_layer& layer, int32_t cell, int32_t set, const maps::map_tile_picture& shown, const stock::text& picture, uint64_t holder, int32_t order ) {
 
 	document& doc = *run.at->doc;
 	uint32_t gid = layer.cells [ cell ];
@@ -466,8 +470,9 @@ bool workshop::levels_prop ( levels_run& run, const maps::map_layer& layer, int3
 		made.real ( "rotation_2d.angle", -90.0 * stock::radians_per_degree );
 
 	run.sprites++;
+	tileprops_moves ( run, set, gid, made );
 
-	return made.under ( holder, order ).fine;
+	return made.under ( holder, order ).fine && tileprops_shapes ( run, set, gid, turned ? down : across, turned ? !across : down, made );
 
 }
 
@@ -528,6 +533,7 @@ bool workshop::levels_image ( levels_run& run, const maps::map_layer& layer, uin
 	tint.add ( "1 1 1 " ).real ( layer.visible ? layer.opacity : 0.0 );
 	made.text ( "name.value", layer.name.empty ( ) ? stock::text ( "Image" ) : layer.name );
 	made.place ( "position.value", layer.offset_x / run.pixels + wide * 0.5, -layer.offset_y / run.pixels - high * 0.5, z );
+	tileprops_parallax ( run, layer, layer.offset_x + read.width * 0.5, layer.offset_y + read.height * 0.5, made );
 	made.text ( "sprite_2d.picture", relative ).pair ( "sprite_2d.size", wide, high ).set ( "sprite_2d.color", tint.get ( ) );
 	made.under ( holder, order++ );
 
@@ -602,6 +608,7 @@ bool workshop::levels_object ( levels_run& run, const maps::map_object& given, u
 		made.text ( "sprite_2d.picture", picture ).pair ( "sprite_2d.size", object.width / run.pixels, object.height / run.pixels );
 		made.set ( "sprite_2d.color", object.visible ? "1 1 1 1" : "1 1 1 0" );
 		made.truth ( "sprite_2d.flip_x", ( object.gid & MAP_FLIP_X ) != 0 ).truth ( "sprite_2d.flip_y", ( object.gid & MAP_FLIP_Y ) != 0 );
+		tileprops_moves ( run, set, object.gid, made );
 
 	} else if ( made.fine && set >= 0 && levels_picture ( run, map.tilesets [ set ], picture ) ) {
 
@@ -649,6 +656,7 @@ bool workshop::levels_layer ( levels_run& run, int32_t index, uint64_t holder, d
 
 	made.text ( "name.value", named );
 	made.place ( "position.value", layer.offset_x / run.pixels, -layer.offset_y / run.pixels, layer.kind == maps::map_layer_kind::GROUP ? 0.0 : z );
+	tileprops_parallax ( run, layer, layer.offset_x, layer.offset_y, made );
 
 	if ( !made.under ( holder, order++ ).fine )
 		return false;
@@ -706,6 +714,7 @@ bool workshop::levels_create ( action_context& at, const action_values& given, a
 
 	place.add ( x && x [ 0 ] ? x : "0" ).letter ( ' ' ).add ( y && y [ 0 ] ? y : "0" ).add ( " 0" );
 	run.ids.fill ( map.layers.count ( ), 0 );
+	run.top = top;
 
 	bool fine = entity_filler ( doc, top ).text ( "name.value", stock::path_stem ( relative ) ).set ( "position.value", place.get ( ) ).fine;
 

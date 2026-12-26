@@ -1420,6 +1420,7 @@ SOURCES = \
 	src/play/shelf/shelf.cpp \
 	src/play/silvering/silvering.cpp \
 	src/play/singling/singling.cpp \
+	src/play/sliding/sliding.cpp \
 	src/play/sloshing/sloshing.cpp \
 	src/play/slots/slots.cpp \
 	src/play/solids/solids.cpp \
@@ -1955,6 +1956,7 @@ SOURCES = \
 	src/workshop/templating/templating.cpp \
 	src/workshop/thinning/thinning.cpp \
 	src/workshop/tileplaces/tileplaces.cpp \
+	src/workshop/tileprops/tileprops.cpp \
 	src/workshop/tilerules/tilerules.cpp \
 	src/workshop/tiles/tiles.cpp \
 	src/workshop/tilesheets/tilesheets.cpp \
@@ -3536,6 +3538,7 @@ HEADERS = \
 	src/play/shelf/shelf.h \
 	src/play/silvering/silvering.h \
 	src/play/singling/singling.h \
+	src/play/sliding/sliding.h \
 	src/play/sloshing/sloshing.h \
 	src/play/slots/slots.h \
 	src/play/solids/solids.h \
@@ -4089,6 +4092,7 @@ HEADERS = \
 	src/workshop/templating/templating.h \
 	src/workshop/thinning/thinning.h \
 	src/workshop/tileplaces/tileplaces.h \
+	src/workshop/tileprops/tileprops.h \
 	src/workshop/tilerules/tilerules.h \
 	src/workshop/tiles/tiles.h \
 	src/workshop/tilesheets/tilesheets.h \

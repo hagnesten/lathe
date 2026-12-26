@@ -69,6 +69,13 @@ namespace lathe {
 
 	};
 
+	struct parallax_2d {
+
+		vector2 share = { 0.5f, 0.5f };
+		vector2 from;
+
+	};
+
 	struct shot {
 
 		int32_t rank = 0;

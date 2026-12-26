@@ -112,6 +112,7 @@ namespace play {
 		bool tiles = false;
 		bool grains = false;
 		bool ribbon = false;
+		double slid [ 2 ] = { };
 
 	};
 

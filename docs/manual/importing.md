@@ -509,6 +509,7 @@ Double click a `.tmx`, `.tmj` or `.ldtk` file in the Content view to run it.
 | Templates | Objects made from a template get what they do not say themselves from its `.tx` or `.tj` file. A tileset only a template uses is added to the map's |
 | Image layers | The picture, placed at the layer's offset |
 | Groups | Groups at any depth, their offsets carried by their entity |
+| Parallax | The parallax factors of layers and groups and the map's parallax origin |
 | Properties | Every property of the map, layers and objects, class properties flattened to `name.member` |
 
 ### LDtk
@@ -530,6 +531,9 @@ Double click a `.tmx`, `.tmj` or `.ldtk` file in the Content view to run it.
 | A tileset's collision shapes and animations | A [tile rules](play.md#tile-rules) file beside the tileset, `ground.tiles` for `ground.tsx` or `level-ground.tiles` for a tileset inside `level.tmx`, which the tile maps use. A layer that shows a tile with a shape is `solid`, and tiles without a shape do not collide. A tile has one shape of up to 8 corners inside its cell, so several shapes on one tile, hollow ones and those with more corners become one simple outline around them, which the message says; points, lines and text do not collide. A rules file that is there already and says something else is kept as it is and named in the message: delete it to have it made again |
 | An LDtk int grid | A `tile_map_2d` with no picture whose cells hold the values, for collisions (switch `solid` on) or for game code to read |
 | Tiles with a picture each | An entity for the layer, and under it a `sprite_2d` for each tile, as large as its picture and standing on its cell's bottom left as in Tiled, turned and flipped as flagged. Up to 4,096 in a map; tiles cut from a part of their picture are left out and counted |
+| The shapes of a tile with a picture | A `collider_2d` on its sprite: a box for an upright rectangle, and an `outline_2d` for polygons, turned rectangles and ellipses, up to 32 corners each. Every further shape is an entity `Shape 2` under the sprite |
+| The animation of a tile with a picture | One [clip](animation.md#clips) for the tile under the map's entity, which changes the sprite's picture with each step's own time, and an `animator_2d` on every sprite that plays it, tile objects too |
+| The parallax of a layer or group | A [`parallax_2d`](play.md#backdrops) on its entity |
 | An image layer | A `sprite_2d` of its picture, its top left at the layer's place |
 | A group, an object layer or an LDtk level | An entity at its offset or world place holding what is in it |
 | An object or an LDtk entity | An entity at the middle of its shape, turned as the map turns it, with an `object_2d`; a tile object, or an LDtk entity with a tile, also gets a `sprite_2d` of its tile, mirrored as flagged. On an isometric map objects slant with the cells: a rectangle becomes a polygon of its four corners |
@@ -548,7 +552,7 @@ Layers are drawn in the map's order: each sits a hundredth of a unit nearer than
 
 A property whose name is a component field, such as `tile_map_2d.solid` on a tile layer, `rigid_body_2d.kind` on an object or `enemy.health` for a component of the game's own, sets that field on the entity it lands on, and an object whose class names a component gets that component. Colors written as `#AARRGGBB` fill a color field. The message counts the properties that named a field but could not set it.
 
-Tiles from a collection-of-images tileset, tiles whose tileset picture lies outside the game's folder, and tilesets more than 256 tiles across or down are left out and named in the message. The parallax of a layer, and the shapes and animations of tiles that have a picture each, are not kept.
+Tiles from a collection-of-images tileset, tiles whose tileset picture lies outside the game's folder, and tilesets more than 256 tiles across or down are left out and named in the message. The parallax of LDtk layers is not kept.
 
 ### Files beside a map
 

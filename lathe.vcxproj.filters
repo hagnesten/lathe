@@ -4522,6 +4522,9 @@
     <Filter Include="src\play\singling">
       <UniqueIdentifier>{3DDE8F65-19EB-D704-F5E9-10288F166256}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\sliding">
+      <UniqueIdentifier>{FE2BEFDA-5CFB-561D-B048-90058DF1B8A1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\sloshing">
       <UniqueIdentifier>{D955B133-5EED-CDE2-3278-F95574967C81}</UniqueIdentifier>
     </Filter>
@@ -6327,6 +6330,9 @@
     </Filter>
     <Filter Include="src\workshop\tileplaces">
       <UniqueIdentifier>{1398A98A-A1AF-68E6-EED6-FEF28EBA5234}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\tileprops">
+      <UniqueIdentifier>{88188EF4-FBE4-5BBA-B6F2-9DEE930D71C8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\tilerules">
       <UniqueIdentifier>{7E6FDB11-0AAE-6DF9-986B-7AB689D17819}</UniqueIdentifier>
@@ -10866,6 +10872,9 @@
     <ClCompile Include="src\play\singling\singling.cpp">
       <Filter>src\play\singling</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\sliding\sliding.cpp">
+      <Filter>src\play\sliding</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\sloshing\sloshing.cpp">
       <Filter>src\play\sloshing</Filter>
     </ClCompile>
@@ -12470,6 +12479,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\tileplaces\tileplaces.cpp">
       <Filter>src\workshop\tileplaces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\tileprops\tileprops.cpp">
+      <Filter>src\workshop\tileprops</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\tilerules\tilerules.cpp">
       <Filter>src\workshop\tilerules</Filter>
@@ -17168,6 +17180,9 @@
     <ClInclude Include="src\play\singling\singling.h">
       <Filter>src\play\singling</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\sliding\sliding.h">
+      <Filter>src\play\sliding</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\sloshing\sloshing.h">
       <Filter>src\play\sloshing</Filter>
     </ClInclude>
@@ -18826,6 +18841,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\tileplaces\tileplaces.h">
       <Filter>src\workshop\tileplaces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\tileprops\tileprops.h">
+      <Filter>src\workshop\tileprops</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\tilerules\tilerules.h">
       <Filter>src\workshop\tilerules</Filter>

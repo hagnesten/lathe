@@ -54,6 +54,14 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::parallax_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::parallax_2d, share, .tip = "How fast it passes the camera across and up: 1 as the scene does, 0.5 half as fast, 0 not at all, above 1 faster, as what is close" ),
+		ROWS_FIELD ( lathe::parallax_2d, from, .tip = "The point, from the entity, at which the camera sees it where it was placed" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::shot > [ ] = {
 
 		ROWS_FIELD ( lathe::shot, rank, .tip = "The camera with the highest rank shows" ),

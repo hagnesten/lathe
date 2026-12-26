@@ -401,6 +401,8 @@ bool maps::tmj_layers ( const stock::json_document& json, int32_t list, int32_t 
 		made.cell_height = out.tile_height;
 		made.offset_x = tmj_real ( json, node, "offsetx", 0.0 );
 		made.offset_y = tmj_real ( json, node, "offsety", 0.0 );
+		made.parallax_x = tmj_real ( json, node, "parallaxx", 1.0 );
+		made.parallax_y = tmj_real ( json, node, "parallaxy", 1.0 );
 		made.opacity = stock::clamp ( tmj_real ( json, node, "opacity", 1.0 ), 0.0, 1.0 );
 		made.visible = tmj_truth ( json, node, "visible", true );
 		tmx_color ( tmj_text ( json, node, "tintcolor" ), made.tint );
@@ -497,6 +499,8 @@ bool maps::tmj_read ( const char* letters, int32_t size, map_document& out, stoc
 	out.hex_side = static_cast < int32_t > ( tmj_whole ( json, 0, "hexsidelength", 0, 0, 1 << 20 ) );
 	out.stagger_columns = axis && stock::equal ( axis, "x" );
 	out.stagger_even = index && stock::equal ( index, "even" );
+	out.origin_x = tmj_real ( json, 0, "parallaxoriginx", 0.0 );
+	out.origin_y = tmj_real ( json, 0, "parallaxoriginy", 0.0 );
 	out.infinite = tmj_truth ( json, 0, "infinite", false );
 
 	if ( !tiled_document_fine ( out, why ) )

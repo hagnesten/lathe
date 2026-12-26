@@ -5324,6 +5324,10 @@
       <lathe_part>src/play/roping/roping.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\play\sliding\sliding.cpp">
+      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\play\sloshing\sloshing.cpp">
       <lathe_part>src/play/roping/roping.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
@@ -7464,6 +7468,10 @@
       <lathe_part>src/workshop/stowing/stowing.cpp</lathe_part>
       <lathe_quick_part>src/workshop/scripting/scripting.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\tileprops\tileprops.cpp">
+      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/scripting/scripting.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\tilerules\tilerules.cpp">
       <lathe_part>src/workshop/stowing/stowing.cpp</lathe_part>
       <lathe_quick_part>src/workshop/scripting/scripting.cpp</lathe_quick_part>
@@ -9538,6 +9546,7 @@
     <ClInclude Include="src\play\shelf\shelf.h" />
     <ClInclude Include="src\play\silvering\silvering.h" />
     <ClInclude Include="src\play\singling\singling.h" />
+    <ClInclude Include="src\play\sliding\sliding.h" />
     <ClInclude Include="src\play\sloshing\sloshing.h" />
     <ClInclude Include="src\play\slots\slots.h" />
     <ClInclude Include="src\play\solids\solids.h" />
@@ -10091,6 +10100,7 @@
     <ClInclude Include="src\workshop\templating\templating.h" />
     <ClInclude Include="src\workshop\thinning\thinning.h" />
     <ClInclude Include="src\workshop\tileplaces\tileplaces.h" />
+    <ClInclude Include="src\workshop\tileprops\tileprops.h" />
     <ClInclude Include="src\workshop\tilerules\tilerules.h" />
     <ClInclude Include="src\workshop\tiles\tiles.h" />
     <ClInclude Include="src\workshop\tilesheets\tilesheets.h" />

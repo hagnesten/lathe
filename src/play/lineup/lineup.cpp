@@ -70,6 +70,8 @@ void play::lineup_update ( lineup_state& state, world::world& in, const drawing_
 
 	}
 
+	sliding_update ( state.slides, in, frame.x, frame.y, since );
+
 	for ( int32_t t = 0; t < in.tables.count ( ); t++ )
 		lineup_table_update ( state, in, t, held_moved );
 
@@ -168,14 +170,15 @@ void play::lineup_table_update ( lineup_state& state, world::world& in, int32_t 
 
 		bool blends = in.smooth && ( in.smooth->edition != in.edition || touched ( in.smooth->tick ) );
 
-		if ( !regrouped && !blends && !kept.blending && !( mine.held && held_moved ) && !touched ( state.tick ) )
+		if ( !regrouped && !blends && !kept.blending && !( mine.held && held_moved ) && !state.slides.anew && !( kept.sliding && state.slides.moved ) && !touched ( state.tick ) )
 			continue;
 
-		bool moved = !regrouped && !( in.smooth && in.smooth->edition != in.edition ) && lineup_only_moved ( in, rows, mine, c, in.smooth ? stock::min ( state.tick, in.smooth->tick ) : state.tick );
+		bool moved = !regrouped && !state.slides.anew && !kept.sliding && !( in.smooth && in.smooth->edition != in.edition ) && lineup_only_moved ( in, rows, mine, c, in.smooth ? stock::min ( state.tick, in.smooth->tick ) : state.tick );
 		bool settled = !kept.turning;
 
 		kept.blending = blends;
 		kept.turning = blends && !moved;
+		kept.sliding = kept.sliding && moved;
 
 		if ( moved && settled ) {
 
@@ -319,6 +322,15 @@ void play::lineup_row ( lineup_state& state, const world::world& in, int32_t kin
 	lineup_item& item = made.item;
 
 	item.drawn = drawing_item_of ( in, one );
+
+	if ( state.slides.count > 0 && sliding_of ( in, one, state.slides.x, state.slides.y, item.drawn.slid ) ) {
+
+		item.drawn.placed.position.x += item.drawn.slid [ 0 ];
+		item.drawn.placed.position.y += item.drawn.slid [ 1 ];
+		state.tables [ table ].chunks [ chunk ].sliding = true;
+
+	}
+
 	item.drawn.tiles = kind == LINEUP_TILES;
 	item.drawn.sprite = kind == LINEUP_SPRITE;
 	item.drawn.grains = kind == LINEUP_GRAINS;

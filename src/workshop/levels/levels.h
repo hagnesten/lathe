@@ -14,6 +14,13 @@
 
 namespace workshop {
 
+	struct levels_clip {
+
+		uint32_t gid = 0;
+		uint64_t id = 0;
+
+	};
+
 	struct levels_run {
 
 		action_context* at = nullptr;
@@ -22,6 +29,8 @@ namespace workshop {
 		stock::text path;
 		double pixels = 16.0;
 		stock::list < uint64_t > ids;
+		stock::list < levels_clip > clips;
+		uint64_t top = 0;
 		int32_t tile_maps = 0;
 		int32_t objects = 0;
 		int32_t pictures = 0;
@@ -50,7 +59,7 @@ namespace workshop {
 
 	bool levels_props ( levels_run& run, const maps::map_layer& layer, int32_t set, uint64_t holder, double z, int32_t& order );
 
-	bool levels_prop ( levels_run& run, const maps::map_layer& layer, int32_t cell, const maps::map_tile_picture& shown, const stock::text& picture, uint64_t holder, int32_t order );
+	bool levels_prop ( levels_run& run, const maps::map_layer& layer, int32_t cell, int32_t set, const maps::map_tile_picture& shown, const stock::text& picture, uint64_t holder, int32_t order );
 
 	bool levels_ints ( levels_run& run, const maps::map_layer& layer, uint64_t holder, double z, int32_t& order );
 

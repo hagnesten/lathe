@@ -241,6 +241,17 @@ A `gathered_2d` has the `group` it belongs to and a `size` (1, 1), the box kept 
 
 ![Three marbles roll down a hill at different speeds while the view widens to keep all of them in sight](../media/group.png)
 
+#### Backdrops
+
+A `parallax_2d` makes an entity, and everything under it, pass the camera slower or faster than the scene does, so hills far away hardly move while the ground runs by:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `share` | 0.5, 0.5 | how fast it passes, across and up: 1 as the scene does, 0.5 half as fast, 0 not at all, so it stands still on the screen as a sky does, and above 1 faster, as leaves close to the camera do |
+| `from` | 0, 0 | the point, from the entity and in units, at which the camera sees the entity where it was placed |
+
+One inside another multiplies: hills at 0.5 in a group at 0.5 pass at 0.25. Only the picture is shifted (`src/play/sliding`), for each camera on its own: the entity keeps its `position`, and colliders, 2D lights and the shadows sprites cast stay at that place. The scene view shows everything where it was placed.
+
 ### Several cameras
 
 With several cameras in a scene, 2D or 3D, a `shot` beside each says which one shows: the one with the highest `rank`, and of equals the one with the smallest stable id. A camera with no `shot` has rank 0. When another camera comes first, because its rank was raised, or the one before it lost its rank or was destroyed, the view blends to it over the new one's `ease` seconds (1); an `ease` of 0 cuts, and so does a change to or from a camera with no `shot`. The place, the turn, the lens, the background and the numbers of a `post_3d` blend, and a 2D `height` by equal steps of zoom; `pixels` and the tone curve are the new camera's at once. Both cameras keep moving during a blend, and a blend that is interrupted starts from what is on screen. A cutscene is a camera of its own with a higher rank for as long as it runs:

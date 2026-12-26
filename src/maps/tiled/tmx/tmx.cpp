@@ -416,6 +416,8 @@ void maps::tmx_layer_common ( const stock::xml_document& xml, int32_t node, map_
 	made.name = stock::text ( name ? name : "" );
 	made.offset_x = tmx_real ( xml, node, "offsetx", 0.0 );
 	made.offset_y = tmx_real ( xml, node, "offsety", 0.0 );
+	made.parallax_x = tmx_real ( xml, node, "parallaxx", 1.0 );
+	made.parallax_y = tmx_real ( xml, node, "parallaxy", 1.0 );
 	made.opacity = stock::clamp ( tmx_real ( xml, node, "opacity", 1.0 ), 0.0, 1.0 );
 	made.visible = !visible || !stock::equal ( visible, "0" );
 	tmx_color ( tmx_text ( xml, node, "tintcolor" ), made.tint );
@@ -533,6 +535,8 @@ bool maps::tmx_read ( const char* letters, int32_t size, map_document& out, stoc
 	out.hex_side = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, 0, "hexsidelength", 0 ), 0, 1 << 20 ) );
 	out.stagger_columns = axis && stock::equal ( axis, "x" );
 	out.stagger_even = index && stock::equal ( index, "even" );
+	out.origin_x = tmx_real ( xml, 0, "parallaxoriginx", 0.0 );
+	out.origin_y = tmx_real ( xml, 0, "parallaxoriginy", 0.0 );
 	out.infinite = infinite && stock::equal ( infinite, "1" );
 
 	if ( !tiled_document_fine ( out, why ) )

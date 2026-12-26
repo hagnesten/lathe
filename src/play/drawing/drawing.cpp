@@ -377,6 +377,10 @@ void play::drawing_flat_item ( world::world& in, const code::module_output& outp
 
 	const drawing_item& item = kept.items [ i ].drawn;
 	code::module_mesh bent;
+	drawing_frame slid = frame;
+
+	slid.x -= item.slid [ 0 ];
+	slid.y -= item.slid [ 1 ];
 
 	switch ( lineup_way_of ( kept.items [ i ] ) ) {
 
@@ -438,7 +442,7 @@ void play::drawing_flat_item ( world::world& in, const code::module_output& outp
 
 		default:
 
-			if ( output.mesh && drawing_skin ( in, item.one, frame, kept.bent_points, kept.bent_corners, bent ) )
+			if ( output.mesh && drawing_skin ( in, item.one, slid, kept.bent_points, kept.bent_corners, bent ) )
 				output.mesh ( output.given, bent );
 			else
 				drawing_pictures ( in, output, kept, frame, i, 1 );

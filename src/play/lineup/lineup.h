@@ -9,6 +9,7 @@
 #include "graphics/sheaves/sheaves.h"
 #include "models/materials/materials.h"
 #include "play/drawing/drawing.h"
+#include "play/sliding/sliding.h"
 #include "play/stenciling/stenciling.h"
 
 #define LINEUP_KINDS 5
@@ -59,6 +60,7 @@ namespace play {
 		stock::list < int32_t > items [ LINEUP_KINDS ];
 		bool blending = false;
 		bool turning = false;
+		bool sliding = false;
 
 	};
 
@@ -132,6 +134,7 @@ namespace play {
 		bool coats = false;
 		stock::list < models::material_shared > shared;
 		bool held_blending = false;
+		sliding_state slides;
 		lineup_work work;
 		stock::list < code::module_picture > cells;
 		stock::list < float > bent_points;

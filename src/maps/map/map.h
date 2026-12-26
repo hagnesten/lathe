@@ -160,6 +160,8 @@ namespace maps {
 		double offset_x = 0.0;
 		double offset_y = 0.0;
 		double opacity = 1.0;
+		double parallax_x = 1.0;
+		double parallax_y = 1.0;
 		bool visible = true;
 		float tint [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 		stock::list < uint32_t > cells;
@@ -193,6 +195,8 @@ namespace maps {
 		bool stagger_columns = false;
 		bool stagger_even = false;
 		bool infinite = false;
+		double origin_x = 0.0;
+		double origin_y = 0.0;
 		stock::list < map_tileset > tilesets;
 		stock::list < map_layer > layers;
 		stock::list < map_level > levels;

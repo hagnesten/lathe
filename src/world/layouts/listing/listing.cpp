@@ -240,6 +240,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::room_2d, room_2d ),
 	ROWS_TYPE ( lathe::gather_2d, gather_2d ),
 	ROWS_TYPE ( lathe::gathered_2d, gathered_2d ),
+	ROWS_TYPE ( lathe::parallax_2d, parallax_2d ),
 	ROWS_TYPE ( lathe::shot, shot ),
 	ROWS_TYPE ( lathe::parting, parting ),
 	ROWS_TYPE ( lathe::shake, shake ),
