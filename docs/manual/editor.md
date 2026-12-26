@@ -971,7 +971,7 @@ File > New scene, or Ctrl+N, shows the New scene panel over the editor (`src/wor
 
 Any entity can carry a note for the people who make the game: what is missing here, who works on it, what a trigger is for. Entity > Write note, or `note_write`, puts one on the selected entity. A note that marks a place and no entity comes from Entity > 3D object > Note, or 2D object > Note.
 
-A note is a `scene_note` component, so its `words` and `color` are changed in the Inspector, and undone, copied and saved as everything else. The scene view, in 2D and 3D, shows it as a small mark in its color with its words (`src/workshop/views/notes`). Words past 40 letters are cut short until the entity is selected. Where marks would cover each other, the nearest shows its words and the others only a dot. A click on a mark selects its entity, and a drag moves it. Marks of hidden or turned off entities are not shown.
+A note is a `scene_note` component, so its `words` and `color` are changed in the Inspector, and undone, copied and saved as everything else. The scene view, in 2D and 3D, shows it as a small mark in its color with its words (`src/workshop/views/notes`). Words past 40 letters are cut short until the entity is selected. Where marks would cover each other, the nearest shows its words and the others only a dot. A click on a mark selects its entity, and a drag moves it. Entities hidden in the Hierarchy hide their marks too; turned off ones keep them.
 
 Window > Notes lists every note of the open scenes with its color, its words and its entity. A click selects the entity and moves the scene view to it. The search finds words and names, the plus writes a note on the selected entity, and the eye hides the marks in the scene view.
 
