@@ -83,6 +83,8 @@ namespace image {
 
 	bool decoding_numbers ( const char* letters, int32_t* out, int32_t most, int32_t& count );
 
+	bool decoding_rect ( const picture& from, const char* value, picture& out, stock::text& why );
+
 	bool decoding_grid ( const picture& from, const char* value, picture& out, stock::text& why );
 
 }

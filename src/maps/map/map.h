@@ -71,6 +71,8 @@ namespace maps {
 
 		int64_t id = 0;
 		stock::text image;
+		int32_t left = 0;
+		int32_t top = 0;
 		int32_t width = 0;
 		int32_t height = 0;
 		bool cut = false;
@@ -167,7 +169,20 @@ namespace maps {
 		stock::list < uint32_t > cells;
 		stock::list < map_object > objects;
 		stock::text image;
+		map_tile_picture shown;
+		double wide = 0.0;
+		double high = 0.0;
 		stock::list < map_property > properties;
+
+	};
+
+	struct map_depth {
+
+		int64_t uid = 0;
+		double parallax_x = 1.0;
+		double parallax_y = 1.0;
+		double pivot_x = 0.0;
+		double pivot_y = 0.0;
 
 	};
 
@@ -197,7 +212,10 @@ namespace maps {
 		bool infinite = false;
 		double origin_x = 0.0;
 		double origin_y = 0.0;
+		int64_t left_out = 0;
+		bool shrinks = false;
 		stock::list < map_tileset > tilesets;
+		stock::list < map_depth > depths;
 		stock::list < map_layer > layers;
 		stock::list < map_level > levels;
 		stock::list < map_property > properties;

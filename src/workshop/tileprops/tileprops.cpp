@@ -10,9 +10,24 @@
 #include "workshop/making/making.h"
 #include "workshop/tilerules/tilerules.h"
 
+bool workshop::tileprops_picture ( const levels_run& run, const maps::map_tile_picture& shown, stock::text& out ) {
+
+	if ( !making_relative ( run.root, shown.image, out ) )
+		return false;
+
+	if ( shown.cut )
+		out = stock::writer ( ).add ( out ).add ( "#rect=" ).number ( shown.left ).letter ( ',' ).number ( shown.top ).letter ( ',' ).number ( shown.width ).letter ( ',' ).number ( shown.height ).take ( );
+
+	return true;
+
+}
+
 void workshop::tileprops_parallax ( const levels_run& run, const maps::map_layer& layer, double x, double y, entity_filler& made ) {
 
 	const maps::map_document& map = *run.document;
+	const maps::map_level* level = map.format == "ldtk" && layer.level >= 0 && layer.level < map.levels.count ( ) ? &map.levels [ layer.level ] : nullptr;
+	double middle_x = level ? level->width * 0.5 : map.origin_x;
+	double middle_y = level ? level->height * 0.5 : map.origin_y;
 
 	if ( layer.parallax_x == 1.0 && layer.parallax_y == 1.0 )
 		return;
@@ -24,7 +39,7 @@ void workshop::tileprops_parallax ( const levels_run& run, const maps::map_layer
 
 	}
 
-	made.pair ( "parallax_2d.share", layer.parallax_x, layer.parallax_y ).pair ( "parallax_2d.from", ( map.origin_x - x ) / run.pixels, ( y - map.origin_y ) / run.pixels );
+	made.pair ( "parallax_2d.share", layer.parallax_x, layer.parallax_y ).pair ( "parallax_2d.from", ( middle_x - x ) / run.pixels, ( y - middle_y ) / run.pixels );
 
 }
 
@@ -57,7 +72,7 @@ uint64_t workshop::tileprops_clip ( levels_run& run, int32_t set, uint32_t gid )
 		if ( step.time <= 0 )
 			continue;
 
-		if ( !shown || shown->cut || !making_relative ( run.root, shown->image, picture ) ) {
+		if ( !shown || !tileprops_picture ( run, *shown, picture ) ) {
 
 			levels_note ( run, stock::writer ( ).add ( "a moving tile of " ).add ( map.tilesets [ set ].name ).add ( " stands still, because one of its pictures cannot be used" ).take ( ) );
 			run.clips.push ( { plain, 0 } );

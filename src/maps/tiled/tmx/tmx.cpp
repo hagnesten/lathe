@@ -231,7 +231,7 @@ bool maps::tmx_tileset ( const stock::xml_document& xml, int32_t node, map_tiles
 			one.width = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, shown, "width", 0 ), 0, 1 << 20 ) );
 			one.height = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, shown, "height", 0 ), 0, 1 << 20 ) );
 
-			if ( !tiled_picture_add ( out, one, tmx_whole ( xml, tile, "width", 0 ), tmx_whole ( xml, tile, "height", 0 ), why ) )
+			if ( !tiled_picture_add ( out, one, tmx_whole ( xml, tile, "x", 0 ), tmx_whole ( xml, tile, "y", 0 ), tmx_whole ( xml, tile, "width", 0 ), tmx_whole ( xml, tile, "height", 0 ), why ) )
 				return false;
 
 		}

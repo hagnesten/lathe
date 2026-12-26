@@ -10,6 +10,8 @@
 
 namespace workshop {
 
+	bool tileprops_picture ( const levels_run& run, const maps::map_tile_picture& shown, stock::text& out );
+
 	void tileprops_parallax ( const levels_run& run, const maps::map_layer& layer, double x, double y, entity_filler& made );
 
 	uint64_t tileprops_clip ( levels_run& run, int32_t set, uint32_t gid );

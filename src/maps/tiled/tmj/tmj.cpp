@@ -187,7 +187,7 @@ bool maps::tmj_tileset ( const stock::json_document& json, int32_t node, map_til
 		one.width = static_cast < int32_t > ( tmj_whole ( json, tile, "imagewidth", 0, 0, 1 << 20 ) );
 		one.height = static_cast < int32_t > ( tmj_whole ( json, tile, "imageheight", 0, 0, 1 << 20 ) );
 
-		if ( !tiled_picture_add ( out, one, tmj_whole ( json, tile, "width", 0, 0, 1 << 20 ), tmj_whole ( json, tile, "height", 0, 0, 1 << 20 ), why ) )
+		if ( !tiled_picture_add ( out, one, tmj_whole ( json, tile, "x", 0, 0, 1 << 20 ), tmj_whole ( json, tile, "y", 0, 0, 1 << 20 ), tmj_whole ( json, tile, "width", 0, 0, 1 << 20 ), tmj_whole ( json, tile, "height", 0, 0, 1 << 20 ), why ) )
 			return false;
 
 	}

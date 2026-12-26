@@ -373,6 +373,7 @@ A picture path can end in a part after `#`, read whenever the picture is loaded:
 | `hero.png#frames=hero.json` | The frames a [sprite sheet file](#sprite-sheets) cuts from the picture, laid out as a sheet; `#frames=hero.json,stand` gives the one named `stand` alone |
 | `props.png#frames=props.cels,crate` | One cell of a [cel sheet](play.md#cutting-a-sheet-into-cells), by its name, or by its number when it has none |
 | `tiles.png#grid=16,16,1,2` | Any picture's tiles of 16 by 16 with a margin of 1 and 2 pixels between them, packed tightly into a grid, so a sheet with gaps works as a `sprite_2d` or `tile_map_2d` sheet |
+| `sheet.png#rect=50,10,32,32` | The rectangle 32 by 32 pixels large whose top left lies 50 from the left and 10 from the top |
 | `ground.aseprite#tiles=16,16` | The layers of an Aseprite or Photoshop file as one [tile sheet](#tile-sheets-from-layered-art) of 16 by 16 tiles |
 | `ground.aseprite#tiles=Walls` | The Aseprite tileset named `Walls` as a tile sheet, 16 tiles across |
 
@@ -517,8 +518,9 @@ Double click a `.tmx`, `.tmj` or `.ldtk` file in the Content view to run it.
 | Part | Read |
 | --- | --- |
 | Project | Tileset definitions with their pictures, grids, spacing and padding; every level, in one file or saved in level files of their own beside the project; levels of a multi-world project |
-| Levels | Name, place in the world and fields |
-| Tiles layers | Tiles with their flips; a tile stacked on another goes to a second layer named `Deco 2`, up to eight deep |
+| Levels | Name, place in the world, fields, background color and background picture with its crop and scale |
+| Tiles layers | Tiles with their flips and opacity, at their own size when it is not the layer's grid; a tile stacked on another, off the grid or fainter than the rest goes to a second layer named `Deco 2`, up to 24 |
+| Parallax | The parallax factors of a layer, about the middle of its level |
 | Auto layers | Their tiles, laid the same way |
 | Int grids | The values, cell by cell, and the auto layer tiles drawn from them |
 | Entity layers | Each entity placed from its pivot, with its size, its tile, its `iid` and its fields as properties |
@@ -530,7 +532,7 @@ Double click a `.tmx`, `.tmj` or `.ldtk` file in the Content view to run it.
 | A tile layer | A `tile_map_2d` for each tileset the layer draws from (named `Ground (props)` when there is more than one), its `cell` the map's tile size in units and its cells laid from the bottom row up, so the map looks as it did. An isometric layer has the `diamond` grid. So does a staggered one: Lathe's diamonds run slantwise, so its map is a larger diamond around the staggered rows with empty corners. That makes it about as many cells a side as the layer has columns plus half its rows, up to 4,096. Such a map looks right but is painted on slanting rows afterward. A layer of a hexagonal map has `hex_rows` or `hex_columns`, with an empty row or column more where Tiled moves the other half of them over ([play.md](play.md#diamond-and-hexagon-grids)). Tiles of another size than the map's cells keep it through `art`. Each tile keeps its flips; one turned by a sixth on a hexagonal map is laid unturned. A tileset whose picture has a margin or spacing is shown through a `#grid=` part ([above](#parts-of-a-picture)). A hidden layer is kept with its color's alpha at 0 |
 | A tileset's collision shapes and animations | A [tile rules](play.md#tile-rules) file beside the tileset, `ground.tiles` for `ground.tsx` or `level-ground.tiles` for a tileset inside `level.tmx`, which the tile maps use. A layer that shows a tile with a shape is `solid`, and tiles without a shape do not collide. A tile has one shape of up to 8 corners inside its cell, so several shapes on one tile, hollow ones and those with more corners become one simple outline around them, which the message says; points, lines and text do not collide. A rules file that is there already and says something else is kept as it is and named in the message: delete it to have it made again |
 | An LDtk int grid | A `tile_map_2d` with no picture whose cells hold the values, for collisions (switch `solid` on) or for game code to read |
-| Tiles with a picture each | An entity for the layer, and under it a `sprite_2d` for each tile, as large as its picture and standing on its cell's bottom left as in Tiled, turned and flipped as flagged. Up to 4,096 in a map; tiles cut from a part of their picture are left out and counted |
+| Tiles with a picture each | An entity for the layer, and under it a `sprite_2d` for each tile, as large as its picture and standing on its cell's bottom left as in Tiled, turned and flipped as flagged. A tile that is a part of its picture shows it through a `#rect=` part ([above](#parts-of-a-picture)). Up to 4,096 in a map |
 | The shapes of a tile with a picture | A `collider_2d` on its sprite: a box for an upright rectangle, and an `outline_2d` for polygons, turned rectangles and ellipses, up to 32 corners each. Every further shape is an entity `Shape 2` under the sprite |
 | The animation of a tile with a picture | One [clip](animation.md#clips) for the tile under the map's entity, which changes the sprite's picture with each step's own time, and an `animator_2d` on every sprite that plays it, tile objects too |
 | The parallax of a layer or group | A [`parallax_2d`](play.md#backdrops) on its entity |
@@ -552,7 +554,7 @@ Layers are drawn in the map's order: each sits a hundredth of a unit nearer than
 
 A property whose name is a component field, such as `tile_map_2d.solid` on a tile layer, `rigid_body_2d.kind` on an object or `enemy.health` for a component of the game's own, sets that field on the entity it lands on, and an object whose class names a component gets that component. Colors written as `#AARRGGBB` fill a color field. The message counts the properties that named a field but could not set it.
 
-Tiles from a collection-of-images tileset, tiles whose tileset picture lies outside the game's folder, and tilesets more than 256 tiles across or down are left out and named in the message. The parallax of LDtk layers is not kept.
+Tiles whose tileset picture lies outside the game's folder, and tilesets more than 256 tiles across or down are left out and named in the message. LDtk also shrinks a layer by its parallax when `Parallax scaling` is on; Lathe keeps its full size, which the message says. A tile's opacity makes a layer of its own, so a map with many opacities in one layer runs out of the 24, and the tiles past them are counted in the message.
 
 ### Files beside a map
 

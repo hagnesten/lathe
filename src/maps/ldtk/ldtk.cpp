@@ -2,6 +2,7 @@
 #include "maps/tiled/tmj/tmj.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 
 int32_t maps::ldtk_tileset_uid ( const map_document& document, int64_t uid ) {
@@ -30,7 +31,7 @@ void maps::ldtk_fields ( const stock::json_document& json, int32_t list, stock::
 
 }
 
-bool maps::ldtk_tiles ( const stock::json_document& json, int32_t list, const map_layer& base, int32_t tileset, map_document& out, stock::text& why ) {
+bool maps::ldtk_tiles ( const stock::json_document& json, int32_t list, const map_layer& base, int32_t tileset, const map_depth& depth, map_document& out, stock::text& why ) {
 
 	if ( stock::json_kind_of ( json, list ) != stock::json_kind::LIST || json.nodes [ list ].count == 0 )
 		return true;
@@ -45,40 +46,64 @@ bool maps::ldtk_tiles ( const stock::json_document& json, int32_t list, const ma
 
 	const map_tileset& set = out.tilesets [ tileset ];
 	stock::list < map_layer > stacked;
+	stock::list < int32_t > heights;
 	int32_t grid = stock::max ( 1, base.cell_width );
+	double around_x = ( grid - set.tile_width ) * depth.pivot_x;
+	double around_y = ( grid - set.tile_height ) * depth.pivot_y;
+
+	if ( base.width <= 0 || base.height <= 0 )
+		return true;
+
+	heights.fill ( base.width * base.height, 0 );
 
 	for ( int32_t one = json.nodes [ list ].first; one != JSON_NO_NODE; one = json.nodes [ one ].next ) {
 
 		int32_t place = stock::json_member ( json, one, "px" );
 		int64_t tile = tmj_whole ( json, one, "t", -1, -1, 1ll << 30 );
 		int64_t flips = tmj_whole ( json, one, "f", 0, 0, 3 );
+		double faint = stock::clamp ( tmj_real ( json, one, "a", 1.0 ), 0.0, 1.0 );
 
 		if ( stock::json_kind_of ( json, place ) != stock::json_kind::LIST || json.nodes [ place ].count < 2 || tile < 0 || tile >= stock::max ( 1, set.count ) )
 			continue;
 
-		double px = stock::json_number_of ( json, stock::json_item ( json, place, 0 ), -1.0 );
-		double py = stock::json_number_of ( json, stock::json_item ( json, place, 1 ), -1.0 );
-		int64_t cx = static_cast < int64_t > ( stock::floor ( px / grid ) );
-		int64_t cy = static_cast < int64_t > ( stock::floor ( py / grid ) );
+		double px = stock::json_number_of ( json, stock::json_item ( json, place, 0 ), LDTK_FAR );
+		double py = stock::json_number_of ( json, stock::json_item ( json, place, 1 ), LDTK_FAR );
+		double reach = static_cast < double > ( stock::max ( grid, stock::max ( set.tile_width, set.tile_height ) ) );
 
-		if ( !( px >= 0.0 ) || !( py >= 0.0 ) || cx >= base.width || cy >= base.height )
+		if ( !( px >= -reach && py >= -reach && px < static_cast < double > ( base.width ) * grid + reach && py < static_cast < double > ( base.height ) * grid + reach ) )
 			continue;
 
+		int32_t cx = stock::clamp ( static_cast < int32_t > ( stock::floor ( px / grid ) ), 0, base.width - 1 );
+		int32_t cy = stock::clamp ( static_cast < int32_t > ( stock::floor ( py / grid ) ), 0, base.height - 1 );
+		bool even = px == static_cast < double > ( cx ) * grid && py == static_cast < double > ( cy ) * grid;
+		double aside = px - static_cast < double > ( cx ) * grid + ( even ? around_x : 0.0 );
+		double below = py - static_cast < double > ( cy ) * grid + ( even ? around_y : 0.0 ) + set.tile_height - grid;
 		uint32_t gid = static_cast < uint32_t > ( set.first + tile ) | ( ( flips & 1 ) != 0 ? MAP_FLIP_X : 0u ) | ( ( flips & 2 ) != 0 ? MAP_FLIP_Y : 0u );
-		int32_t cell = static_cast < int32_t > ( cy * base.width + cx );
-		int32_t into = 0;
+		int32_t cell = cy * base.width + cx;
+		int32_t into = heights [ cell ];
 
-		while ( into < stacked.count ( ) && stacked [ into ].cells [ cell ] != 0 )
+		while ( into < stacked.count ( ) && !( stacked [ into ].offset_x == base.offset_x + aside && stacked [ into ].offset_y == base.offset_y + below && stacked [ into ].opacity == base.opacity * faint ) )
 			into++;
 
-		if ( into == stacked.count ( ) ) {
+		if ( into >= LDTK_STACKED_MOST )
+			into = heights [ cell ];
 
-			if ( stacked.count ( ) >= LDTK_STACKED_MOST )
-				continue;
+		if ( into >= LDTK_STACKED_MOST || ( into == stacked.count ( ) && static_cast < int64_t > ( into + 1 ) * base.width * base.height > MAP_CELLS_MOST ) ) {
+
+			out.left_out++;
+
+			continue;
+
+		}
+
+		if ( into == stacked.count ( ) ) {
 
 			map_layer made = base;
 
 			made.kind = map_layer_kind::TILES;
+			made.offset_x += aside;
+			made.offset_y += below;
+			made.opacity *= faint;
 			made.cells.fill ( base.width * base.height, 0 );
 
 			if ( into > 0 )
@@ -89,6 +114,7 @@ bool maps::ldtk_tiles ( const stock::json_document& json, int32_t list, const ma
 		}
 
 		stacked [ into ].cells [ cell ] = gid;
+		heights [ cell ] = into + 1;
 
 	}
 
@@ -204,6 +230,16 @@ bool maps::ldtk_layer ( const stock::json_document& json, int32_t node, int32_t 
 	base.opacity = stock::clamp ( tmj_real ( json, node, "__opacity", 1.0 ), 0.0, 1.0 );
 	base.visible = tmj_truth ( json, node, "visible", true );
 
+	int64_t uid = tmj_whole ( json, node, "layerDefUid", -1, -1, 1ll << 40 );
+	map_depth depth;
+
+	for ( const map_depth& one : out.depths )
+		if ( one.uid == uid )
+			depth = one;
+
+	base.parallax_x = depth.parallax_x;
+	base.parallax_y = depth.parallax_y;
+
 	if ( !map_cells_fit ( base.width, base.height, why ) )
 		return false;
 
@@ -277,19 +313,109 @@ bool maps::ldtk_layer ( const stock::json_document& json, int32_t node, int32_t 
 
 		out.layers.push ( stock::move ( ints ) );
 
-		return ldtk_tiles ( json, stock::json_member ( json, node, "autoLayerTiles" ), base, tileset, out, why );
+		return ldtk_tiles ( json, stock::json_member ( json, node, "autoLayerTiles" ), base, tileset, depth, out, why );
 
 	}
 
 	if ( stock::equal ( kind, "AutoLayer" ) )
-		return ldtk_tiles ( json, stock::json_member ( json, node, "autoLayerTiles" ), base, tileset, out, why );
+		return ldtk_tiles ( json, stock::json_member ( json, node, "autoLayerTiles" ), base, tileset, depth, out, why );
 
 	if ( stock::equal ( kind, "Tiles" ) )
-		return ldtk_tiles ( json, stock::json_member ( json, node, "gridTiles" ), base, tileset, out, why );
+		return ldtk_tiles ( json, stock::json_member ( json, node, "gridTiles" ), base, tileset, depth, out, why );
 
 	why = stock::text ( stock::writer ( ).add ( "layer " ).add ( base.name ).add ( " is of an unknown type " ).add ( kind ).get ( ) );
 
 	return false;
+
+}
+
+bool maps::ldtk_backdrop ( const stock::json_document& json, int32_t node, int32_t level, map_document& out, stock::text& why ) {
+
+	const char* image = tmj_text ( json, node, "bgRelPath" );
+	const char* color = tmj_text ( json, node, "__bgColor" );
+	int32_t laid = stock::json_member ( json, node, "__bgPos" );
+	int32_t place = stock::json_member ( json, laid, "topLeftPx" );
+	int32_t scale = stock::json_member ( json, laid, "scale" );
+	int32_t crop = stock::json_member ( json, laid, "cropRect" );
+	const map_level& in = out.levels [ level ];
+	map_layer made;
+	uint64_t rgb = 0;
+
+	if ( out.layers.count ( ) + 2 > MAP_LAYERS_MOST )
+		return map_most ( "the map has", MAP_LAYERS_MOST, "layers", why );
+
+	made.kind = map_layer_kind::IMAGE;
+	made.level = level;
+
+	if ( color && color [ 0 ] == '#' && stock::length ( color ) == 7 && stock::scan_hex_digits ( color + 1, 6, 0xFFFFFFu, rgb ).fine && in.width > 0 && in.height > 0 ) {
+
+		map_layer plain = made;
+
+		plain.name = stock::text ( "Background color" );
+		plain.wide = in.width;
+		plain.high = in.height;
+
+		for ( int32_t k = 0; k < 3; k++ )
+			plain.tint [ k ] = static_cast < float > ( rgb >> ( 16 - k * 8 ) & 255u ) / 255.0f;
+
+		out.layers.push ( stock::move ( plain ) );
+
+	}
+
+	if ( !image || !image [ 0 ] || stock::json_kind_of ( json, crop ) != stock::json_kind::LIST || json.nodes [ crop ].count < 4 )
+		return true;
+
+	double cut [ 4 ] = { };
+	double least [ 2 ] = { };
+
+	for ( int32_t k = 0; k < 4; k++ )
+		cut [ k ] = stock::clamp ( stock::json_number_of ( json, stock::json_item ( json, crop, k ), 0.0 ), 0.0, 1048576.0 );
+
+	made.name = stock::text ( "Background" );
+	made.image = stock::text ( image );
+	made.shown.cut = true;
+
+	for ( int32_t k = 0; k < 2; k++ ) {
+
+		double size = stock::clamp ( stock::json_number_of ( json, stock::json_item ( json, scale, k ), 1.0 ), 0.0001, 10000.0 );
+		int32_t from = static_cast < int32_t > ( stock::floor ( cut [ k ] + 0.5 ) );
+		int32_t whole = static_cast < int32_t > ( stock::floor ( cut [ k + 2 ] + 0.5 ) );
+
+		least [ k ] = stock::clamp ( stock::json_number_of ( json, stock::json_item ( json, place, k ), 0.0 ), -1.0e9, 1.0e9 );
+		( k == 0 ? made.shown.left : made.shown.top ) = from;
+		( k == 0 ? made.shown.width : made.shown.height ) = whole;
+		( k == 0 ? made.wide : made.high ) = cut [ k + 2 ] * size;
+
+	}
+
+	made.offset_x = least [ 0 ];
+	made.offset_y = least [ 1 ];
+
+	if ( made.shown.width > 0 && made.shown.height > 0 )
+		out.layers.push ( stock::move ( made ) );
+
+	return true;
+
+}
+
+void maps::ldtk_depths ( const stock::json_document& json, int32_t list, map_document& out ) {
+
+	if ( stock::json_kind_of ( json, list ) != stock::json_kind::LIST )
+		return;
+
+	for ( int32_t node = json.nodes [ list ].first; node != JSON_NO_NODE && out.depths.count ( ) < MAP_LAYERS_MOST; node = json.nodes [ node ].next ) {
+
+		map_depth made;
+
+		made.uid = tmj_whole ( json, node, "uid", -1, -1, 1ll << 40 );
+		made.parallax_x = 1.0 - stock::clamp ( tmj_real ( json, node, "parallaxFactorX", 0.0 ), -1.0, 1.0 );
+		made.parallax_y = 1.0 - stock::clamp ( tmj_real ( json, node, "parallaxFactorY", 0.0 ), -1.0, 1.0 );
+		made.pivot_x = stock::clamp ( tmj_real ( json, node, "tilePivotX", 0.0 ), 0.0, 1.0 );
+		made.pivot_y = stock::clamp ( tmj_real ( json, node, "tilePivotY", 0.0 ), 0.0, 1.0 );
+		out.shrinks = out.shrinks || ( made.parallax_x != 1.0 && tmj_truth ( json, node, "parallaxScaling", true ) );
+		out.depths.push ( made );
+
+	}
 
 }
 
@@ -299,6 +425,9 @@ bool maps::ldtk_level ( const stock::json_document& json, int32_t node, int32_t 
 
 	if ( stock::json_kind_of ( json, list ) != stock::json_kind::LIST )
 		return true;
+
+	if ( !ldtk_backdrop ( json, node, index, out, why ) )
+		return false;
 
 	for ( int32_t at = json.nodes [ list ].count - 1; at >= 0; at-- )
 		if ( !ldtk_layer ( json, stock::json_item ( json, list, at ), index, out, why ) )
@@ -379,6 +508,8 @@ bool maps::ldtk_read ( const char* letters, int32_t size, map_document& out, sto
 
 	out.tile_width = static_cast < int32_t > ( tmj_whole ( json, 0, "defaultGridSize", 16, 1, 1 << 20 ) );
 	out.tile_height = out.tile_width;
+
+	ldtk_depths ( json, stock::json_member ( json, defs, "layers" ), out );
 
 	int32_t sets = stock::json_member ( json, defs, "tilesets" );
 	int64_t next = 1;

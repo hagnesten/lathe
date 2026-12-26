@@ -91,7 +91,7 @@ bool image::decoding_moves ( const uint8_t* bytes, int64_t size ) {
 bool image::decoding_split ( const stock::text& path, stock::text& file, stock::text& part ) {
 
 	int32_t mark = path.find_last ( DECODING_MARK );
-	const char* keys [ 5 ] = { "layer=", "slice=", "grid=", "frames=", "tiles=" };
+	const char* keys [ 6 ] = { "layer=", "slice=", "grid=", "frames=", "tiles=", "rect=" };
 
 	file = path;
 	part = stock::text ( );
@@ -139,9 +139,9 @@ bool image::decoding_part_read ( const char* part, decoding_part& out, stock::te
 	out.key = whole.part ( 0, equals );
 	out.value = whole.part ( equals + 1, whole.size ( ) - equals - 1 );
 
-	if ( !( out.key == "layer" ) && !( out.key == "slice" ) && !( out.key == "grid" ) && !( out.key == "frames" ) && !( out.key == "tiles" ) ) {
+	if ( !( out.key == "layer" ) && !( out.key == "slice" ) && !( out.key == "grid" ) && !( out.key == "frames" ) && !( out.key == "tiles" ) && !( out.key == "rect" ) ) {
 
-		why = stock::writer ( ).add ( "a picture part is layer=, slice=, grid=, frames= or tiles=, not " ).add ( out.key ).letter ( '=' ).take ( );
+		why = stock::writer ( ).add ( "a picture part is layer=, slice=, grid=, frames=, tiles= or rect=, not " ).add ( out.key ).letter ( '=' ).take ( );
 
 		return false;
 
@@ -279,7 +279,7 @@ bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part
 
 	}
 
-	if ( !fine || ( !( asked.key == "grid" ) && !( asked.key == "frames" ) ) )
+	if ( !fine || ( !( asked.key == "grid" ) && !( asked.key == "frames" ) && !( asked.key == "rect" ) ) )
 		return fine;
 
 	picture loose;
@@ -291,6 +291,9 @@ bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part
 		return false;
 
 	}
+
+	if ( asked.key == "rect" )
+		return decoding_rect ( loose, asked.value.get ( ), out, why );
 
 	return asked.key == "grid" ? decoding_grid ( loose, asked.value.get ( ), out, why ) : decoding_atlas ( loose, asked.value.get ( ), held, out, why );
 
@@ -506,6 +509,39 @@ bool image::decoding_numbers ( const char* letters, int32_t* out, int32_t most, 
 	}
 
 	return count > 0;
+
+}
+
+bool image::decoding_rect ( const picture& from, const char* value, picture& out, stock::text& why ) {
+
+	int32_t numbers [ 4 ] = { 0, 0, 0, 0 };
+	int32_t count = 0;
+
+	if ( !decoding_numbers ( value, numbers, 4, count ) || count != 4 ) {
+
+		why = stock::text ( "a rectangle is written as rect=left,top,width,height" );
+
+		return false;
+
+	}
+
+	int32_t left = numbers [ 0 ];
+	int32_t top = numbers [ 1 ];
+	int32_t wide = numbers [ 2 ];
+	int32_t high = numbers [ 3 ];
+
+	if ( left < 0 || top < 0 || wide <= 0 || high <= 0 || left > from.width || top > from.height || wide > from.width - left || high > from.height - top || !out.create ( wide, high, layout::RGBA8 ) ) {
+
+		why = stock::writer ( ).add ( "the rectangle " ).add ( value ).add ( " does not lie inside the " ).number ( from.width ).letter ( 'x' ).number ( from.height ).add ( " picture" ).take ( );
+
+		return false;
+
+	}
+
+	for ( int32_t line = 0; line < high; line++ )
+		stock::bytes_copy ( out.row ( line ), from.row ( top + line ) + left * 4, static_cast < int64_t > ( wide ) * 4 );
+
+	return true;
 
 }
 

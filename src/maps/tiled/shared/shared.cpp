@@ -84,12 +84,22 @@ bool maps::tiled_tileset_fine ( map_tileset& made, stock::text& why ) {
 
 }
 
-bool maps::tiled_picture_add ( map_tileset& made, map_tile_picture& one, int64_t wide, int64_t high, stock::text& why ) {
+bool maps::tiled_picture_add ( map_tileset& made, map_tile_picture& one, int64_t left, int64_t top, int64_t wide, int64_t high, stock::text& why ) {
 
 	if ( made.pictures.count ( ) >= MAP_PICTURES_MOST )
 		return map_most ( "a tileset has", MAP_PICTURES_MOST, "pictures", why );
 
-	one.cut = ( wide > 0 && wide != one.width ) || ( high > 0 && high != one.height );
+	one.cut = left > 0 || top > 0 || ( wide > 0 && wide != one.width ) || ( high > 0 && high != one.height );
+
+	if ( one.cut ) {
+
+		one.left = static_cast < int32_t > ( stock::clamp < int64_t > ( left, 0, 1 << 20 ) );
+		one.top = static_cast < int32_t > ( stock::clamp < int64_t > ( top, 0, 1 << 20 ) );
+		one.width = static_cast < int32_t > ( stock::clamp < int64_t > ( wide > 0 ? wide : one.width - one.left, 0, 1 << 20 ) );
+		one.height = static_cast < int32_t > ( stock::clamp < int64_t > ( high > 0 ? high : one.height - one.top, 0, 1 << 20 ) );
+
+	}
+
 	made.pictures.push ( stock::move ( one ) );
 
 	return true;

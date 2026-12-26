@@ -241,8 +241,6 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 	int32_t wide = layer.width;
 	int32_t high = layer.height;
 	double cell_x = layer.cell_width > 0 ? layer.cell_width : map.tile_width;
-	double cell_y = layer.cell_height > 0 ? layer.cell_height : map.tile_height;
-	bool tiled = !( map.format == "ldtk" );
 	gridding_layout laid = gridding_of ( map, layer );
 
 	if ( laid.width > MAP_SIDE_MOST || laid.height > MAP_SIDE_MOST ) {
@@ -302,10 +300,7 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 
 		}
 
-		if ( sheet && !tiled && ( sheet->tile_width != static_cast < int32_t > ( cell_x ) || sheet->tile_height != static_cast < int32_t > ( cell_y ) ) )
-			levels_note ( run, stock::writer ( ).add ( "tileset " ).add ( sheet->name ).add ( "'s tiles are drawn at the map's cell size" ).take ( ) );
-
-		bool sized = sheet && tiled && ( sheet->tile_width != laid.cell [ 0 ] || sheet->tile_height != laid.cell [ 1 ] );
+		bool sized = sheet && ( sheet->tile_width != laid.cell [ 0 ] || sheet->tile_height != laid.cell [ 1 ] );
 		double aside = sized ? ( sheet->tile_width - cell_x ) * 0.5 : 0.0;
 		int64_t count = static_cast < int64_t > ( laid.width ) * laid.height;
 		stock::list < uint8_t > bytes;
@@ -420,10 +415,10 @@ bool workshop::levels_props ( levels_run& run, const maps::map_layer& layer, int
 		const maps::map_tile_picture* shown = maps::map_tile_picture_of ( map, set, gid );
 		stock::text picture;
 
-		if ( run.sprites >= LEVELS_SPRITES_MOST || !shown || shown->cut || shown->width <= 0 || shown->height <= 0 || !making_relative ( run.root, shown->image, picture ) ) {
+		if ( run.sprites >= LEVELS_SPRITES_MOST || !shown || shown->width <= 0 || shown->height <= 0 || !tileprops_picture ( run, *shown, picture ) ) {
 
 			run.skipped++;
-			levels_note ( run, stock::writer ( ).add ( "tileset " ).add ( sheet.name ).add ( run.sprites >= LEVELS_SPRITES_MOST ? " would take more sprites than a map may have" : " has a tile whose picture is outside the game's folder, cut from a larger one or without a size" ).take ( ) );
+			levels_note ( run, stock::writer ( ).add ( "tileset " ).add ( sheet.name ).add ( run.sprites >= LEVELS_SPRITES_MOST ? " would take more sprites than a map may have" : " has a tile whose picture is outside the game's folder or without a size" ).take ( ) );
 
 			continue;
 
@@ -462,7 +457,7 @@ bool workshop::levels_prop ( levels_run& run, const maps::map_layer& layer, int3
 	if ( hexagons && ( gid & ( MAP_FLIP_DIAGONAL | MAP_FLIP_HEX ) ) != 0 )
 		levels_note ( run, stock::text ( LEVELS_UNTURNED ) );
 
-	made.text ( "name.value", stock::path_stem ( picture ) ).place ( "position.value", ( left + wide * 0.5 ) / run.pixels, ( high * 0.5 - bottom ) / run.pixels, 0.0 );
+	made.text ( "name.value", stock::path_stem ( shown.image ) ).place ( "position.value", ( left + wide * 0.5 ) / run.pixels, ( high * 0.5 - bottom ) / run.pixels, 0.0 );
 	made.text ( "sprite_2d.picture", picture ).pair ( "sprite_2d.size", shown.width / run.pixels, shown.height / run.pixels ).set ( "sprite_2d.color", tint.get ( ) );
 	made.truth ( "sprite_2d.flip_x", turned ? down : across ).truth ( "sprite_2d.flip_y", turned ? !across : down );
 
@@ -512,29 +507,55 @@ bool workshop::levels_image ( levels_run& run, const maps::map_layer& layer, uin
 	stock::list < uint8_t > bytes;
 	image::picture read;
 	stock::text why;
+	double wide = 0.0;
+	double high = 0.0;
 
-	if ( layer.image.empty ( ) )
+	if ( layer.image.empty ( ) && !( layer.wide > 0.0 && layer.high > 0.0 ) )
 		return true;
 
-	if ( !making_relative ( run.root, layer.image, relative ) || os::file_load ( layer.image, bytes ) != os::file_error::NONE || !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, read, why ) ) {
+	if ( layer.wide > 0.0 && layer.high > 0.0 ) {
+
+		maps::map_tile_picture shown = layer.shown;
+
+		shown.image = layer.image;
+		wide = layer.wide / run.pixels;
+		high = layer.high / run.pixels;
+
+		if ( !layer.image.empty ( ) && !tileprops_picture ( run, shown, relative ) ) {
+
+			levels_note ( run, stock::writer ( ).add ( "the picture of layer " ).add ( layer.name ).add ( " is outside the game's folder; import it too" ).take ( ) );
+
+			return true;
+
+		}
+
+	} else if ( !making_relative ( run.root, layer.image, relative ) || os::file_load ( layer.image, bytes ) != os::file_error::NONE || !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, read, why ) ) {
 
 		levels_note ( run, stock::writer ( ).add ( "image layer " ).add ( layer.name ).add ( "'s picture is outside the game's folder or cannot be read" ).take ( ) );
 
 		return true;
 
+	} else {
+
+		wide = read.width / run.pixels;
+		high = read.height / run.pixels;
+
 	}
 
 	uint64_t id = journal_create ( doc );
-	double wide = read.width / run.pixels;
-	double high = read.height / run.pixels;
 	stock::writer tint;
 	entity_filler made ( doc, id );
 
-	tint.add ( "1 1 1 " ).real ( layer.visible ? layer.opacity : 0.0 );
+	tint.real ( static_cast < double > ( layer.tint [ 0 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 1 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 2 ] ) ).letter ( ' ' ).real ( layer.visible ? layer.opacity * layer.tint [ 3 ] : 0.0 );
 	made.text ( "name.value", layer.name.empty ( ) ? stock::text ( "Image" ) : layer.name );
 	made.place ( "position.value", layer.offset_x / run.pixels + wide * 0.5, -layer.offset_y / run.pixels - high * 0.5, z );
-	tileprops_parallax ( run, layer, layer.offset_x + read.width * 0.5, layer.offset_y + read.height * 0.5, made );
-	made.text ( "sprite_2d.picture", relative ).pair ( "sprite_2d.size", wide, high ).set ( "sprite_2d.color", tint.get ( ) );
+	tileprops_parallax ( run, layer, layer.offset_x + wide * run.pixels * 0.5, layer.offset_y + high * run.pixels * 0.5, made );
+
+	if ( layer.image.empty ( ) )
+		made.pair ( "scale_2d.value", wide, high ).set ( "shape_2d.color", tint.get ( ) );
+	else
+		made.text ( "sprite_2d.picture", relative ).pair ( "sprite_2d.size", wide, high ).set ( "sprite_2d.color", tint.get ( ) );
+
 	made.under ( holder, order++ );
 
 	if ( !made.fine )
@@ -603,7 +624,7 @@ bool workshop::levels_object ( levels_run& run, const maps::map_object& given, u
 	const maps::map_tile_picture* own = set >= 0 ? maps::map_tile_picture_of ( map, set, object.gid ) : nullptr;
 	stock::text picture;
 
-	if ( made.fine && own && !own->cut && making_relative ( run.root, own->image, picture ) ) {
+	if ( made.fine && own && tileprops_picture ( run, *own, picture ) ) {
 
 		made.text ( "sprite_2d.picture", picture ).pair ( "sprite_2d.size", object.width / run.pixels, object.height / run.pixels );
 		made.set ( "sprite_2d.color", object.visible ? "1 1 1 1" : "1 1 1 0" );
@@ -781,6 +802,12 @@ bool workshop::levels_create ( action_context& at, const action_values& given, a
 
 	if ( run.skipped > 0 )
 		said.add ( "; " ).number ( run.skipped ).add ( run.skipped == 1 ? " tile left out" : " tiles left out" );
+
+	if ( map.left_out > 0 )
+		said.add ( "; " ).number ( map.left_out ).add ( map.left_out == 1 ? " tile of a stack left out" : " tiles of stacks left out" );
+
+	if ( map.shrinks )
+		said.add ( "; layers that shrink with their parallax keep their full size" );
 
 	if ( run.unapplied > 0 )
 		said.add ( "; " ).number ( run.unapplied ).add ( run.unapplied == 1 ? " property naming a field could not be set" : " properties naming fields could not be set" );
