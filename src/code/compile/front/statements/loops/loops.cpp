@@ -88,7 +88,7 @@ void code::statements_while ( translation& t ) {
 
 	bool discard = t.discard;
 
-	t.discard = discard || known == 0;
+	t.discard = discard || ( known == 0 && !statements_entered ( t ) );
 	lower_enter ( t, body );
 	statements_loop_body_at ( t, exit, head, cleanup_depth ( t ), before );
 
@@ -272,7 +272,7 @@ void code::statements_for ( translation& t ) {
 
 	bool discard = t.discard;
 
-	t.discard = discard || known == 0;
+	t.discard = discard || ( known == 0 && !statements_entered ( t ) );
 	lower_enter ( t, body );
 	statements_loop_body ( t, exit, step );
 	lower_jump ( t, step );

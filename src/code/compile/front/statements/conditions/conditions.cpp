@@ -213,6 +213,36 @@ void code::statements_pass ( translation& t ) {
 
 }
 
+bool code::statements_entered ( translation& t ) {
+
+	int32_t place = t.at;
+
+	statements_pass ( t );
+
+	if ( read_take ( t, KEYWORD_ELSE ) )
+		statements_pass ( t );
+
+	int32_t count = t.at - place;
+	bool starts = true;
+
+	t.at = place;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const piece one = read_peek ( t, i );
+		bool name = one.kind == token_kind::NAME;
+
+		if ( name && ( one.name == KEYWORD_CASE || one.name == KEYWORD_DEFAULT || ( starts && read_mark ( t, ":", i + 1 ) ) ) )
+			return true;
+
+		starts = name ? one.name == KEYWORD_ELSE || one.name == KEYWORD_DO : piece_mark ( one, "{" ) || piece_mark ( one, "}" ) || piece_mark ( one, ";" ) || piece_mark ( one, ")" ) || piece_mark ( one, ":" );
+
+	}
+
+	return false;
+
+}
+
 void code::statements_unchosen ( translation& t ) {
 
 	if ( statements_templated ( t ) ) {
@@ -258,6 +288,13 @@ void code::statements_if ( translation& t ) {
 		t.current = saved;
 
 		return;
+
+	}
+
+	if ( known >= 0 && !constant && !t.discard && statements_entered ( t ) ) {
+
+		value = lower_constant ( t, ir_type::B, known );
+		known = -1;
 
 	}
 

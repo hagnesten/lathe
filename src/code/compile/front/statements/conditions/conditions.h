@@ -18,6 +18,8 @@ namespace code {
 
 	void statements_pass ( translation& t );
 
+	bool statements_entered ( translation& t );
+
 	void statements_unchosen ( translation& t );
 
 	void statements_if ( translation& t );
