@@ -26,7 +26,7 @@ void code::predefined_write_c ( const char* language, os::system_kind system, bo
 	out.add ( "#define __STDC_VERSION__ " ).add ( language ).letter ( '\n' );
 
 	if ( system == os::system_kind::LINUX )
-		out.add ( "#define __STDC__ 1\n" ).add ( strict ? "#define __STRICT_ANSI__ 1\n" : "#define linux 1\n#define unix 1\n" );
+		out.add ( "#define __STDC__ 1\n#define __GNUC_STDC_INLINE__ 1\n" ).add ( strict ? "#define __STRICT_ANSI__ 1\n" : "#define linux 1\n#define unix 1\n" );
 	else
 		out.add ( "#define __STDC_NO_COMPLEX__ 1\n#define __STDC_NO_THREADS__ 1\n" );
 
@@ -37,7 +37,7 @@ void code::predefined_write_cpp ( const char* language, os::system_kind system, 
 	bool by_26 = stock::text ( language ) == LANGUAGE_CPP_26;
 
 	out.add ( "#define __cplusplus " ).add ( language ).add ( "\n#define __STDCPP_DEFAULT_NEW_ALIGNMENT__ 16ull\n#define __STDCPP_THREADS__ 1\n#define __GXX_RTTI 1\n#define __GXX_WEAK__ 1\n" );
-	out.add ( system == os::system_kind::LINUX ? "#define __STRICT_ANSI__ 1\n#define __GXX_EXPERIMENTAL_CXX0X__ 1\n#define _GNU_SOURCE 1\n" : "#define _CPPRTTI 1\n#define _NATIVE_WCHAR_T_DEFINED 1\n#define _WCHAR_T_DEFINED 1\n" );
+	out.add ( system == os::system_kind::LINUX ? "#define __STDC__ 1\n#define __GNUG__ 4\n#define __GNUC_GNU_INLINE__ 1\n#define __STRICT_ANSI__ 1\n#define __GXX_EXPERIMENTAL_CXX0X__ 1\n#define _GNU_SOURCE 1\n" : "#define _CPPRTTI 1\n#define _NATIVE_WCHAR_T_DEFINED 1\n#define _WCHAR_T_DEFINED 1\n" );
 	out.add ( predefined_by_20 ( ) );
 
 	if ( by_26 || stock::text ( language ) == LANGUAGE_CPP_23 )
@@ -324,7 +324,11 @@ const char* code::predefined_for ( os::system_kind system, os::processor_kind pr
 			"#define __ARM_ARCH_ISA_A64 1\n"
 			"#define __ARM_ARCH_PROFILE 'A'\n"
 			"#define __ARM_FEATURE_CLZ 1\n"
+			"#define __ARM_FEATURE_DIRECTED_ROUNDING 1\n"
 			"#define __ARM_FEATURE_DIV 1\n"
+			"#define __ARM_FEATURE_FMA 1\n"
+			"#define __ARM_FEATURE_LDREX 0xF\n"
+			"#define __ARM_FEATURE_NUMERIC_MAXMIN 1\n"
 			"#define __ARM_FEATURE_IDIV 1\n"
 			"#define __ARM_FEATURE_UNALIGNED 1\n"
 			"#define __ARM_FP 0xE\n"
@@ -340,6 +344,10 @@ const char* code::predefined_for ( os::system_kind system, os::processor_kind pr
 		"#define __x86_64 1\n"
 		"#define __amd64__ 1\n"
 		"#define __amd64 1\n"
+		"#define __k8 1\n"
+		"#define __k8__ 1\n"
+		"#define __code_model_small__ 1\n"
+		"#define __FXSR__ 1\n"
 		"#define __SSE__ 1\n"
 		"#define __SSE2__ 1\n"
 		"#define __SSE_MATH__ 1\n"
@@ -377,6 +385,20 @@ const char* code::predefined_on ( os::system_kind system ) {
 			"#define __GNUC_MINOR__ 2\n"
 			"#define __GNUC_PATCHLEVEL__ 1\n"
 			"#define __unix__ 1\n"
+			"#define __VERSION__ \"Lathe\"\n"
+			"#define __GXX_ABI_VERSION 1002\n"
+			"#define __FINITE_MATH_ONLY__ 0\n"
+			"#define __WINT_UNSIGNED__ 1\n"
+			"#define __INT8_C_SUFFIX__\n"
+			"#define __INT16_C_SUFFIX__\n"
+			"#define __INT32_C_SUFFIX__\n"
+			"#define __INT64_C_SUFFIX__ L\n"
+			"#define __INTMAX_C_SUFFIX__ L\n"
+			"#define __UINT8_C_SUFFIX__\n"
+			"#define __UINT16_C_SUFFIX__\n"
+			"#define __UINT32_C_SUFFIX__ U\n"
+			"#define __UINT64_C_SUFFIX__ UL\n"
+			"#define __UINTMAX_C_SUFFIX__ UL\n"
 			"#define __unix 1\n"
 			"#define __ELF__ 1\n"
 			"#define __LP64__ 1\n"
