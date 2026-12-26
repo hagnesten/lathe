@@ -524,7 +524,7 @@ A part that hangs together only through what was cut away becomes a piece of its
 
 ![The game view paused: a brick wall with two windows and a ragged hole, the top of a concrete pillar toppling off its stump, and a wooden beam cut in two](../media/voxels.png)
 
-A `voxels_3d` is a block of small cubes, the cells. A breakable thing breaks along cuts made beforehand; a volume can be cut anywhere, again and again, and filled again, while the game runs. Use it for walls that bullets eat into, tunnels a player digs and ground that craters. **Entity > Voxel volume** (`voxels_add size="4 3 0.5" cell=0.1 kind=brick`) makes one with a collider; `moving=true` gives it a body.
+A `voxels_3d` is a block of small cubes, the cells. A breakable thing breaks along cuts made beforehand; a volume can be cut anywhere, again and again, and filled again, while the game runs. Use it for walls that bullets eat into, tunnels a player digs and ground that craters. **Entity > World > Voxel volume** (`voxels_add size="4 3 0.5" cell=0.1 kind=brick`) makes one with a collider; `moving=true` gives it a body.
 
 | Field | Default | Meaning |
 | --- | --- | --- |

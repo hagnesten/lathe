@@ -700,7 +700,7 @@ Presets live in the project's `presets` folder, one `.presets` text file a compo
 
 ### Terrain
 
-**Entity > Terrain** (`terrain_make`) makes ground that is shaped by hand. It writes a picture of heights, `terrain/ground.png`, and beside it a picture that says where each material lies and five materials: one for the ground, and grass, earth, rock and snow for it to be made of. The entity draws the ground and is solid at once. `width` and `height` are its size in meters, `points` how many heights there are along a side, and `hills` above 0 starts it with hills. Undo takes the files away again.
+**Entity > World > Terrain** (`terrain_make`) makes ground that is shaped by hand. It writes a picture of heights, `terrain/ground.png`, and beside it a picture that says where each material lies and five materials: one for the ground, and grass, earth, rock and snow for it to be made of. The entity draws the ground and is solid at once. `width` and `height` are its size in meters, `points` how many heights there are along a side, and `hills` above 0 starts it with hills. Undo takes the files away again.
 
 While ground is selected, the 3D scene view shows its brushes. A ring that follows the ground shows how far the brush reaches. Click a brush to take it up, and click it again or press Escape to put it down.
 
@@ -1082,8 +1082,8 @@ Scenes have to open on their own, so an entity cannot be moved under a parent in
 
 A large level loads in parts when it is made of scene regions: boxes that each name a scene, which opens while the game plays when the player comes near and closes behind them ([scripting.md](scripting.md#scenes-that-open-by-distance)). Nothing has to be built that way from the start (`src/workshop/regioning`):
 
-- Select what belongs together, such as a house with everything in it, and pick Entity, Scene region, Move into a region. The entities move into a scene file of their own in the `regions` folder, with their ids, and a region of their size stands in their place. An entity goes with everything under it, so select the top one.
-- Mark what never moves as [still](#still-and-moving-entities) and pick Entity, Scene region, Cut into regions. With nothing selected, everything still is sorted into a square grid, one scene for each cell that has something in it. With a selection, that is cut instead.
+- Select what belongs together, such as a house with everything in it, and pick Entity, World, Move into a region. The entities move into a scene file of their own in the `regions` folder, with their ids, and a region of their size stands in their place. An entity goes with everything under it, so select the top one.
+- Mark what never moves as [still](#still-and-moving-entities) and pick Entity, World, Cut into regions. With nothing selected, everything still is sorted into a square grid, one scene for each cell that has something in it. With a selection, that is cut instead.
 
 Both are one step to undo. A scene cannot point into another, so an entity that points at one that stays, or is pointed at by it, cannot move alone: Move into a region says which field stands in the way, and Cut into regions leaves both where they are.
 

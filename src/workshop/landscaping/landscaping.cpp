@@ -35,7 +35,7 @@ void workshop::landscaping_register ( action_registry& registry ) {
 			.name = "terrain_make",
 			.title = "Create terrain",
 			.description = "Makes ground that can be shaped with brushes: a picture of heights, a picture that says where each of three materials lies, the materials, and an entity that draws the ground and is solid. It is flat unless hills is above 0. It is selected and is one step.",
-			.menu = "Entity/Terrain",
+			.menu = "Entity/World/Terrain",
 			.keywords = "terrain landscape ground hills mountains heightmap sculpt world land",
 			.needs = editing,
 			.run = landscaping_make,

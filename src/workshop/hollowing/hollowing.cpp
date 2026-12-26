@@ -32,7 +32,7 @@ void workshop::hollowing_register ( action_registry& registry ) {
 			.name = "voxels_add",
 			.title = "Add voxel volume",
 			.description = "Makes a block of small cells that can be cut, filled and shot to pieces while the game runs. What a cut leaves without support falls. It is one step.",
-			.menu = "Entity/Voxel volume",
+			.menu = "Entity/World/Voxel volume",
 			.keywords = "physics voxel volume cells destruction destroy cut carve dig tunnel hole wall brick concrete minecraft",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = hollowing_add,

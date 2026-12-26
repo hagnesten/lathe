@@ -3,6 +3,15 @@
 
 constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 
+	{ "World", gui::glyph::GLOBE },
+	{ "Camera", gui::glyph::CAMERA },
+	{ "Trials", gui::glyph::PLAY },
+	{ "Logic", gui::glyph::BRANCH },
+	{ "Create trial", gui::glyph::ADD },
+	{ "Mind", gui::glyph::BRANCH },
+	{ "Deeds", gui::glyph::BRANCH },
+	{ "Terrain", gui::glyph::BRUSH },
+	{ "Terrain brush", gui::glyph::BRUSH },
 	{ "Tools", gui::glyph::HAMMER },
 	{ "Brushes", gui::glyph::BRUSH },
 	{ "Keys", gui::glyph::CURVE },
