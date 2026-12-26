@@ -165,7 +165,11 @@ void content::bringing_sides ( int32_t file, const stock::text& into, guest_tall
 		made.file = file;
 		made.to = stock::path_join ( into, one.to );
 		made.kind = kinds_of ( one.to );
-		bringing_keep ( one.letters.get ( ), one.letters.size ( ), made.made );
+
+		if ( one.bytes.empty ( ) )
+			bringing_keep ( one.letters.get ( ), one.letters.size ( ), made.made );
+		else
+			made.made = one.bytes;
 
 	}
 

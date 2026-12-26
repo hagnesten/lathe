@@ -714,6 +714,17 @@ A Unity tile map takes each of its tiles from any picture, a Lathe map all of th
 - Shapes and moving tiles are written to a [tile rules](play.md#tile-rules) file beside the scene, such as `Harbor-tiles1.tiles`.
 - Only the upper of two tiles in one cell comes over, and rule tiles and brushes come as the tiles they laid.
 
+### Terrain of Unity
+
+A terrain comes in as a [`.land` file](#ground-from-heights) with its heights as a 16-bit picture beside it. Its entity holds `Ground`, with the heights for physics where the terrain had its collider, and one entity for each tile of 128 squares.
+
+- Holes stay exactly the squares they were; for this the picture is written twice as fine. A terrain with more than 2,049 heights a side comes in without its holes.
+- Of the painted layers the four that cover most come over, each with its picture, bumps, tint, tile size and shine, as a material with [layers](materials.md#layers) and a picture of where they lie. `porting.txt` counts the others.
+- Painted trees become entities under `Trees`, each with all its prefab holds, up to 2,000 a terrain.
+- Neighboring terrains stay terrains of their own, and a terrain keeps standing straight as it does in Unity. Mask pictures of layers and grass are left out.
+
+These were tried with terrain files made for the purpose, not with one Unity saved.
+
 ### Joints
 
 Unity puts a wheel joint on the car, Lathe draws its axis from the body that carries the wheel. The import turns the two around, so the joint stays on the car and names the wheel as its `body`. Left out and counted in `porting.txt` are the springs of hinges, the drives of configurable joints, and joints to a body that is not in the scene. A 2D distance joint that only pulls holds its length as well.
@@ -748,7 +759,7 @@ Unity's z points into the screen and Lathe's points out of it, so z changes its 
 
 The project may keep its files as text or in Unity's binary form, whatever Edit, Project Settings, Editor, Asset Serialization says; both give the same scenes. Binary files are read from Unity 5.5 on, by the list of fields each one carries. Files out of a built game carry no such list and are refused. The binary form is tested with files our own tests write, which a second, independent reader understands the same way.
 
-`porting.txt` in the new folder lists what a person has to do: every script with the names of its values and the objects it sits on, and how many things of each kind were left out of the scenes and the materials. Left out are Unity's interface, terrain, what the section on animators names, bursts of particles, triggers beside the solid colliders of a moving body, and the height, detail and specular pictures of materials.
+`porting.txt` in the new folder lists what a person has to do: every script with the names of its values and the objects it sits on, and how many things of each kind were left out of the scenes and the materials. Left out are Unity's interface, grass and small things painted on terrain, what the section on animators names, bursts of particles, triggers beside the solid colliders of a moving body, and the height, detail and specular pictures of materials.
 
 The Unity import is tested only with projects our own tests write; none that Unity saved was available to check against.
 

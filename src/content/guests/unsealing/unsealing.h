@@ -120,7 +120,7 @@ namespace content {
 
 	void unsealing_text ( seal_reader& reader, int32_t into, const char* letters, int32_t size );
 
-	void unsealing_hex ( seal_reader& reader, int32_t into, int64_t count );
+	void unsealing_hex ( seal_reader& reader, int32_t into, int64_t count, int32_t step );
 
 	int32_t unsealing_named ( seal_reader& reader, int32_t into, const char* name );
 

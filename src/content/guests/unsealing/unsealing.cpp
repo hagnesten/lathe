@@ -421,15 +421,19 @@ bool content::unsealing_list ( seal_reader& reader, int32_t field, int32_t into 
 		return unsealing_fail ( reader, "it is damaged" );
 
 	const seal_field& one = reader.fields [ data ];
+	bool whole = data + 1 == one.end && ( one.size == 1 || ( ( one.kind == seal_kind::WHOLE || one.kind == seal_kind::NATURAL ) && ( one.size == 2 || one.size == 4 || one.size == 8 ) ) );
 
-	if ( words || ( one.size == 1 && data + 1 == one.end ) ) {
+	if ( words || whole ) {
+
+		if ( !words && count > ( reader.size - reader.at ) / one.size )
+			return unsealing_fail ( reader, "it is damaged" );
 
 		if ( words )
 			unsealing_text ( reader, into, reinterpret_cast < const char* > ( reader.bytes ) + reader.at, static_cast < int32_t > ( count ) );
 		else
-			unsealing_hex ( reader, into, count );
+			unsealing_hex ( reader, into, count * one.size, one.size );
 
-		reader.at += count;
+		reader.at += words ? count : count * one.size;
 
 		return !reader.wrong;
 
@@ -600,7 +604,7 @@ void content::unsealing_text ( seal_reader& reader, int32_t into, const char* le
 
 }
 
-void content::unsealing_hex ( seal_reader& reader, int32_t into, int64_t count ) {
+void content::unsealing_hex ( seal_reader& reader, int32_t into, int64_t count, int32_t step ) {
 
 	const char* digits = "0123456789abcdef";
 	int32_t at = reader.out.letters.count ( );
@@ -618,7 +622,7 @@ void content::unsealing_hex ( seal_reader& reader, int32_t into, int64_t count )
 
 	for ( int64_t i = 0; i < count; i++ ) {
 
-		uint8_t one = reader.bytes [ reader.at + i ];
+		uint8_t one = reader.bytes [ reader.at + ( reader.turned ? i / step * step + step - 1 - i % step : i ) ];
 
 		reader.out.letters [ at + static_cast < int32_t > ( i * 2 ) ] = digits [ one >> 4 ];
 		reader.out.letters [ at + static_cast < int32_t > ( i * 2 + 1 ) ] = digits [ one & 15 ];

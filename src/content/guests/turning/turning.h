@@ -40,6 +40,7 @@ namespace content {
 		stock::text from;
 		stock::text to;
 		stock::text letters;
+		stock::list < uint8_t > bytes;
 
 	};
 

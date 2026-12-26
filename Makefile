@@ -420,6 +420,7 @@ SOURCES = \
 	src/content/guests/crates/crates.cpp \
 	src/content/guests/directing/directing.cpp \
 	src/content/guests/fitting/fitting.cpp \
+	src/content/guests/landing/landing.cpp \
 	src/content/guests/leveling/leveling.cpp \
 	src/content/guests/miming/miming.cpp \
 	src/content/guests/paving/paving.cpp \
@@ -2534,6 +2535,7 @@ HEADERS = \
 	src/content/guests/crates/crates.h \
 	src/content/guests/directing/directing.h \
 	src/content/guests/fitting/fitting.h \
+	src/content/guests/landing/landing.h \
 	src/content/guests/leveling/leveling.h \
 	src/content/guests/miming/miming.h \
 	src/content/guests/paving/paving.h \
