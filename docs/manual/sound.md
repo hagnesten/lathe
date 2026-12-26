@@ -270,7 +270,7 @@ Numbers, decimals and percent signs are read as words, commas and full stops mak
 
 ## Music
 
-`music` plays a sound file of any [kind](play.md#sound-files) over and over, by its path in the game's folder: `out.music ( "music/calm.ogg", 2.0f, "music" )`. A WAV or Ogg Vorbis file is read as it plays, out of the game's pack in a shipped game, and never held whole in memory. A FLAC or MP3 file is held as it is on disk and unpacked as it plays; AIFF, Opus and FLAC in Ogg pages are unpacked whole. A track keeps about a second and a half ready, filled by a thread of its own, so it plays on while a level loads. A WAV file with loop points repeats between them; any other repeats from its start, without a gap.
+`music` plays a sound file of any [kind](play.md#sound-files) over and over, by its path in the game's folder: `out.music ( "music/calm.ogg", 2.0f, "music" )`. A WAV, Ogg Vorbis or Opus file is read as it plays, out of the game's pack in a shipped game, and never held whole in memory. A FLAC or MP3 file is held as it is on disk and unpacked as it plays; AIFF, AAC and FLAC in Ogg pages are unpacked whole. A track keeps about a second and a half ready, filled by a thread of its own, so it plays on while a level loads. A WAV, Ogg Vorbis or Opus file with loop points repeats between them; any other repeats from its start, without a gap.
 
 When other music is playing, the two crossfade over `seconds` at even power, so the loudness does not dip in the middle. Asking for the music that is already playing leaves it running and only sets its volume and bus. `music_end` fades out what is playing.
 

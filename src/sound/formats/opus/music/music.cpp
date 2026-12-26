@@ -1,6 +1,7 @@
 #include "sound/formats/opus/music/music.h"
 #include "sound/formats/vorbis/transform/transform.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/essentials/bits/bits.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -39,6 +40,12 @@ void sound::opus_music_open ( opus_music_plans& to ) {
 
 }
 
+float sound::opus_music_mean ( int32_t band ) {
+
+	return static_cast < float > ( opus_level_means [ band ] ) / 16.0f;
+
+}
+
 void sound::opus_music_forget ( opus_music& of ) {
 
 	opus_music made;
@@ -63,7 +70,13 @@ void sound::opus_music_forget ( opus_music& of ) {
 
 }
 
-void sound::opus_music_coarse ( opus_music& of, opus_range& from, bool alone, int32_t scale ) {
+const int8_t* sound::opus_music_row ( int32_t scale, bool brief ) {
+
+	return opus_change_rows [ scale ] + ( brief ? 4 : 0 );
+
+}
+
+void sound::opus_music_coarse ( opus_music& of, opus_range& from, bool alone, int32_t scale, const float ( *wanted ) [ OPUS_BANDS ] ) {
 
 	const uint8_t* odds = opus_level_odds [ scale ] [ alone ? 1 : 0 ];
 	float lean = alone ? 0.0f : opus_level_leans [ scale ];
@@ -76,26 +89,27 @@ void sound::opus_music_coarse ( opus_music& of, opus_range& from, bool alone, in
 
 			int32_t left = from.size * 8 - opus_range_used ( from );
 			int32_t at = 2 * stock::min ( i, 20 );
-			int32_t step = -1;
+			float before = lean * stock::max ( of.levels [ c ] [ i ], -9.0f ) + sums [ c ];
+			int32_t step = wanted ? stock::round_to_int32 ( wanted [ c ] [ i ] - before ) : 0;
 
 			if ( left >= 15 ) {
 
-				step = opus_range_steep ( from, static_cast < uint32_t > ( odds [ at ] ) << 7, odds [ at + 1 ] << 6 );
+				step = opus_range_steep ( from, static_cast < uint32_t > ( odds [ at ] ) << 7, odds [ at + 1 ] << 6, step );
 
 			} else if ( left >= 2 ) {
 
-				step = opus_range_pick ( from, opus_level_small, 2 );
+				step = opus_range_pick ( from, opus_level_small, 2, step < 0 ? 1 : step > 0 ? 2 : 0 );
 				step = ( step >> 1 ) ^ -( step & 1 );
 
-			} else if ( left >= 1 ) {
+			} else {
 
-				step = opus_range_rare ( from, 1 ) ? -1 : 0;
+				step = left < 1 || opus_range_rare ( from, 1, step < 0 ) ? -1 : 0;
 
 			}
 
 			float value = static_cast < float > ( step );
 
-			of.levels [ c ] [ i ] = lean * stock::max ( of.levels [ c ] [ i ], -9.0f ) + sums [ c ] + value;
+			of.levels [ c ] [ i ] = before + value;
 			sums [ c ] += value - fade * value;
 
 		}
@@ -104,20 +118,26 @@ void sound::opus_music_coarse ( opus_music& of, opus_range& from, bool alone, in
 
 }
 
-void sound::opus_music_fine ( opus_music& of, opus_range& from, const opus_shares& shares ) {
+void sound::opus_music_fine ( opus_music& of, opus_range& from, const opus_shares& shares, const float ( *wanted ) [ OPUS_BANDS ] ) {
 
 	for ( int32_t i = of.first; i < of.end; i++ ) {
 
 		int32_t bits = shares.fine [ i ];
 
-		for ( int32_t c = 0; bits > 0 && c < of.channels; c++ )
-			of.levels [ c ] [ i ] += ( static_cast < float > ( opus_range_bits ( from, bits ) ) + 0.5f ) / static_cast < float > ( 1 << bits ) - 0.5f;
+		for ( int32_t c = 0; bits > 0 && c < of.channels; c++ ) {
+
+			float& level = of.levels [ c ] [ i ];
+			int32_t step = wanted ? stock::clamp ( stock::floor_to_int32 ( ( wanted [ c ] [ i ] - level + 0.5f ) * static_cast < float > ( 1 << bits ) ), 0, ( 1 << bits ) - 1 ) : 0;
+
+			level += ( static_cast < float > ( opus_range_bits ( from, bits, static_cast < uint32_t > ( step ) ) ) + 0.5f ) / static_cast < float > ( 1 << bits ) - 0.5f;
+
+		}
 
 	}
 
 }
 
-void sound::opus_music_late ( opus_music& of, opus_range& from, const opus_shares& shares, int32_t left ) {
+void sound::opus_music_late ( opus_music& of, opus_range& from, const opus_shares& shares, int32_t left, const float ( *wanted ) [ OPUS_BANDS ] ) {
 
 	for ( int32_t turn = 0; turn < 2; turn++ ) {
 
@@ -128,7 +148,9 @@ void sound::opus_music_late ( opus_music& of, opus_range& from, const opus_share
 
 			for ( int32_t c = 0; c < of.channels; c++ ) {
 
-				of.levels [ c ] [ i ] += ( static_cast < float > ( opus_range_bits ( from, 1 ) ) - 0.5f ) / static_cast < float > ( 2 << shares.fine [ i ] );
+				float& level = of.levels [ c ] [ i ];
+
+				level += ( static_cast < float > ( opus_range_bits ( from, 1, wanted && wanted [ c ] [ i ] >= level ? 1 : 0 ) ) - 0.5f ) / static_cast < float > ( 2 << shares.fine [ i ] );
 				left--;
 
 			}
@@ -139,7 +161,7 @@ void sound::opus_music_late ( opus_music& of, opus_range& from, const opus_share
 
 }
 
-void sound::opus_music_changes ( const opus_music& of, opus_range& from, bool brief, int32_t scale, int32_t* changes ) {
+void sound::opus_music_changes ( const opus_music& of, opus_range& from, bool brief, int32_t scale, int32_t* changes, bool second ) {
 
 	int32_t bits = brief ? 2 : 4;
 	int32_t used = opus_range_used ( from );
@@ -147,13 +169,13 @@ void sound::opus_music_changes ( const opus_music& of, opus_range& from, bool br
 	int32_t total = from.size * 8 - ( chosen ? 1 : 0 );
 	int32_t now = 0;
 	int32_t any = 0;
-	const int8_t* row = opus_change_rows [ scale ] + ( brief ? 4 : 0 );
+	const int8_t* row = opus_music_row ( scale, brief );
 
 	for ( int32_t i = of.first; i < of.end; i++ ) {
 
 		if ( used + bits <= total ) {
 
-			now ^= opus_range_rare ( from, bits ) ? 1 : 0;
+			now ^= opus_range_rare ( from, bits, changes [ i ] != now ) ? 1 : 0;
 			used = opus_range_used ( from );
 			any |= now;
 
@@ -164,11 +186,66 @@ void sound::opus_music_changes ( const opus_music& of, opus_range& from, bool br
 
 	}
 
-	if ( chosen && row [ any ] != row [ 2 + any ] && opus_range_rare ( from, 1 ) )
+	if ( chosen && row [ any ] != row [ 2 + any ] && opus_range_rare ( from, 1, second ) )
 		row += 2;
 
 	for ( int32_t i = of.first; i < of.end; i++ )
 		changes [ i ] = row [ changes [ i ] ];
+
+}
+
+void sound::opus_music_tune ( opus_range& from, opus_comb& comb ) {
+
+	opus_comb wanted = comb;
+	int32_t total = from.size * 8;
+
+	comb = opus_comb ( );
+
+	if ( opus_range_used ( from ) + 16 > total || !opus_range_rare ( from, 1, wanted.gain > 0.0f ) )
+		return;
+
+	uint32_t place = static_cast < uint32_t > ( wanted.period + 1 );
+	int32_t octave = static_cast < int32_t > ( opus_range_even ( from, 6, static_cast < uint32_t > ( stock::bit_width ( place ) - 5 ) ) );
+
+	comb.period = stock::max ( ( 16 << octave ) + static_cast < int32_t > ( opus_range_bits ( from, 4 + octave, place - ( 16u << octave ) ) ) - 1, OPUS_MUSIC_LEAST );
+	comb.gain = OPUS_MUSIC_GAIN * static_cast < float > ( opus_range_bits ( from, 3, static_cast < uint32_t > ( stock::max ( stock::round_to_int32 ( wanted.gain / OPUS_MUSIC_GAIN ), 1 ) - 1 ) ) + 1 );
+
+	if ( opus_range_used ( from ) + 2 <= total )
+		comb.shape = opus_range_pick ( from, opus_level_small, 2, wanted.shape );
+
+}
+
+sound::opus_spread sound::opus_music_spread ( opus_range& from, opus_spread wanted ) {
+
+	return opus_range_used ( from ) + 4 <= from.size * 8 ? static_cast < opus_spread > ( opus_range_pick ( from, opus_spread_odds, 5, static_cast < int32_t > ( wanted ) ) ) : opus_spread::NORMAL;
+
+}
+
+int32_t sound::opus_music_trim ( const opus_music& of, opus_range& from, opus_shares& shares, int32_t scale, const int32_t* boosts, int32_t trim ) {
+
+	int32_t eighths = from.size << 6;
+	int32_t rare = 6;
+
+	for ( int32_t i = of.first; i < of.end; i++ ) {
+
+		int32_t wide = of.channels * ( opus_edge ( i + 1 ) - opus_edge ( i ) ) << scale;
+		int32_t step = stock::min ( wide << 3, stock::max ( 48, wide ) );
+		int32_t bits = rare;
+
+		while ( opus_range_eighths ( from ) + ( bits << 3 ) < eighths && shares.extra [ i ] < shares.most [ i ] && opus_range_rare ( from, bits, boosts && shares.extra [ i ] < boosts [ i ] ) ) {
+
+			shares.extra [ i ] += step;
+			eighths -= step;
+			bits = 1;
+
+		}
+
+		if ( shares.extra [ i ] > 0 )
+			rare = stock::max ( rare - 1, 2 );
+
+	}
+
+	return opus_range_eighths ( from ) + 48 <= eighths ? opus_range_pick ( from, opus_trim_odds, 7, trim ) : 5;
 
 }
 
@@ -222,7 +299,7 @@ void sound::opus_music_fill ( const opus_music& of, float ( *values ) [ OPUS_FRA
 
 }
 
-void sound::opus_music_comb ( const opus_music_plans& plans, float* values, int32_t count, const opus_comb& from, const opus_comb& to ) {
+void sound::opus_music_comb ( const opus_music_plans& plans, float* values, const float* past, int32_t count, const opus_comb& from, const opus_comb& to, float sign ) {
 
 	const float* shapes [ 2 ] = { opus_comb_shapes [ from.shape ], opus_comb_shapes [ to.shape ] };
 	const opus_comb* combs [ 2 ] = { &from, &to };
@@ -233,12 +310,12 @@ void sound::opus_music_comb ( const opus_music_plans& plans, float* values, int3
 	for ( int32_t i = 0; i < count; i++ ) {
 
 		float slope = i < OPUS_OVERLAP ? plans.slope [ i ] * plans.slope [ i ] : 1.0f;
-		float weights [ 2 ] = { ( 1.0f - slope ) * from.gain, slope * to.gain };
+		float weights [ 2 ] = { sign * ( 1.0f - slope ) * from.gain, sign * slope * to.gain };
 		float sum = values [ i ];
 
 		for ( int32_t k = 0; k < 2; k++ ) {
 
-			const float* back = values + i - combs [ k ]->period;
+			const float* back = past + i - combs [ k ]->period;
 
 			if ( weights [ k ] != 0.0f )
 				sum += weights [ k ] * ( shapes [ k ] [ 0 ] * back [ 0 ] + shapes [ k ] [ 1 ] * ( back [ -1 ] + back [ 1 ] ) + shapes [ k ] [ 2 ] * ( back [ -2 ] + back [ 2 ] ) );
@@ -262,7 +339,7 @@ void sound::opus_music_sound ( opus_music& of, opus_music_plans& plans, float ( 
 
 		for ( int32_t i = of.first; i < of.end; i++ ) {
 
-			float gain = stock::exp2 ( stock::min ( of.levels [ c ] [ i ] + static_cast < float > ( opus_level_means [ i ] ) / 16.0f, OPUS_MUSIC_LOUDEST ) );
+			float gain = stock::exp2 ( stock::min ( of.levels [ c ] [ i ] + opus_music_mean ( i ), OPUS_MUSIC_LOUDEST ) );
 
 			for ( int32_t k = opus_edge ( i ) << scale; k < opus_edge ( i + 1 ) << scale; k++ )
 				bins [ c ] [ k ] = values [ c ] [ k ] * gain;
@@ -290,16 +367,16 @@ void sound::opus_music_sound ( opus_music& of, opus_music_plans& plans, float ( 
 
 		stock::bytes_copy ( of.tails [ c ], made + count, sizeof ( of.tails [ c ] ) );
 		stock::bytes_copy ( to, made, count * 4 );
-		opus_music_comb ( plans, to, 120, of.last_comb, of.comb );
+		opus_music_comb ( plans, to, to, 120, of.last_comb, of.comb, 1.0f );
 
 		if ( scale > 0 )
-			opus_music_comb ( plans, to + 120, count - 120, of.comb, comb );
+			opus_music_comb ( plans, to + 120, to + 120, count - 120, of.comb, comb, 1.0f );
 
 		for ( int32_t i = 0; i < count; i++ ) {
 
 			float value = to [ i ] + dull;
 
-			dull = value * 0.85000610f;
+			dull = value * OPUS_MUSIC_EMPHASIS;
 			out [ c ] [ i ] = value / 32768.0f;
 
 		}
@@ -370,17 +447,8 @@ void sound::opus_music_read ( opus_music& of, opus_music_plans& plans, opus_rang
 	if ( silent )
 		from.total += total - opus_range_used ( from );
 
-	if ( of.first == 0 && opus_range_used ( from ) + 16 <= total && opus_range_rare ( from, 1 ) ) {
-
-		int32_t octave = static_cast < int32_t > ( opus_range_even ( from, 6 ) );
-
-		comb.period = stock::max ( ( 16 << octave ) + static_cast < int32_t > ( opus_range_bits ( from, 4 + octave ) ) - 1, OPUS_MUSIC_LEAST );
-		comb.gain = 0.09375f * static_cast < float > ( opus_range_bits ( from, 3 ) + 1 );
-
-		if ( opus_range_used ( from ) + 2 <= total )
-			comb.shape = opus_range_pick ( from, opus_level_small, 2 );
-
-	}
+	if ( of.first == 0 )
+		opus_music_tune ( from, comb );
 
 	bool brief = scale > 0 && opus_range_used ( from ) + 3 <= total && opus_range_rare ( from, 3 );
 	bool alone = opus_range_used ( from ) + 3 <= total && opus_range_rare ( from, 3 );
@@ -388,32 +456,11 @@ void sound::opus_music_read ( opus_music& of, opus_music_plans& plans, opus_rang
 	opus_music_coarse ( of, from, alone, scale );
 	opus_music_changes ( of, from, brief, scale, changes );
 
-	opus_spread spread = opus_range_used ( from ) + 4 <= total ? static_cast < opus_spread > ( opus_range_pick ( from, opus_spread_odds, 5 ) ) : opus_spread::NORMAL;
-	int32_t eighths = total << 3;
-	int32_t rare = 6;
+	opus_spread spread = opus_music_spread ( from );
 
 	opus_shares_most ( shares, scale, of.channels );
 
-	for ( int32_t i = of.first; i < of.end; i++ ) {
-
-		int32_t wide = of.channels * ( opus_edge ( i + 1 ) - opus_edge ( i ) ) << scale;
-		int32_t step = stock::min ( wide << 3, stock::max ( 48, wide ) );
-		int32_t bits = rare;
-
-		while ( opus_range_eighths ( from ) + ( bits << 3 ) < eighths && shares.extra [ i ] < shares.most [ i ] && opus_range_rare ( from, bits ) ) {
-
-			shares.extra [ i ] += step;
-			eighths -= step;
-			bits = 1;
-
-		}
-
-		if ( shares.extra [ i ] > 0 )
-			rare = stock::max ( rare - 1, 2 );
-
-	}
-
-	int32_t trim = opus_range_eighths ( from ) + 48 <= eighths ? opus_range_pick ( from, opus_trim_odds, 7 ) : 5;
+	int32_t trim = opus_music_trim ( of, from, shares, scale );
 	int32_t left = ( total << 3 ) - opus_range_eighths ( from ) - 1;
 	int32_t kept = brief && scale >= 2 && left >= ( scale + 2 ) << 3 ? 8 : 0;
 

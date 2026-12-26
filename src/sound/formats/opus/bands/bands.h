@@ -8,6 +8,7 @@
 #define OPUS_FOLD_MOST 800
 #define OPUS_PULSES_MOST 130
 #define OPUS_FRAME_MOST 960
+#define OPUS_BAND_LEAST 1.0e-15f
 
 namespace sound {
 
@@ -54,23 +55,29 @@ namespace sound {
 
 	uint32_t opus_band_row ( int32_t count, int32_t pulses, uint32_t* row );
 
-	void opus_band_pulses ( opus_range& from, int32_t count, int32_t pulses, int32_t* out );
+	void opus_band_pulses ( opus_range& from, int32_t count, int32_t pulses, int32_t* values );
+
+	void opus_band_search ( const float* values, int32_t count, int32_t pulses, int32_t* out );
 
 	void opus_band_turn ( float* values, int32_t count, int32_t step, float c, float s );
 
-	void opus_band_smear ( float* values, int32_t count, int32_t blocks, int32_t pulses, opus_spread spread );
+	void opus_band_smear ( float* values, int32_t count, int32_t blocks, int32_t pulses, opus_spread spread, bool back );
 
 	void opus_band_pairs ( float* values, int32_t count, int32_t step );
 
 	void opus_band_deal ( opus_band_work& of, float* values, int32_t count, int32_t blocks, bool ordered, bool back );
 
-	opus_band_angle opus_band_meet ( opus_band_work& of, int32_t count, int32_t bits, int32_t scale, int32_t blocks, bool stereo );
+	int32_t opus_band_tilt ( const float* first, const float* second, int32_t count );
+
+	opus_band_angle opus_band_meet ( opus_band_work& of, int32_t count, int32_t bits, int32_t scale, int32_t blocks, bool stereo, int32_t tilt );
 
 	uint32_t opus_band_leaf ( opus_band_work& of, float* to, int32_t count, int32_t bits, int32_t blocks, const float* fold, int32_t scale, float gain, uint32_t filled );
 
 	uint32_t opus_band_part ( opus_band_work& of, float* to, int32_t count, int32_t bits, int32_t blocks, const float* fold, int32_t scale, float gain, uint32_t filled );
 
 	uint32_t opus_band_single ( opus_band_work& of, float* to, int32_t count, int32_t bits, int32_t blocks, int32_t change, const float* fold, int32_t scale, float* keep, float gain, uint32_t filled );
+
+	int32_t opus_band_couple ( float* left, float* right, int32_t count, bool sides );
 
 	uint32_t opus_band_both ( opus_band_work& of, float* mid, float* side, int32_t count, int32_t bits, int32_t blocks, int32_t change, const float* fold, int32_t scale, float* keep, uint32_t filled );
 

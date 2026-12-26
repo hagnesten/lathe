@@ -26,8 +26,8 @@ A picture, sound, model or font picked in the Content view shows its import sett
 | Sound | `rate` | `full`, `8000` to `48000` | Lowers the sample rate |
 | Sound | `level` | `no`, `yes` | Raises or lowers the sound so its loudest sample is 1 dB below the top |
 | Sound | `loop` | `file`, `none`, `whole` | Keeps the loop the file has, leaves it out, or loops all of it |
-| Sound | `keep` | `exact`, `packed`, `vorbis` | How the sound is kept: every 16-bit sample, ADPCM at 4 bits a sample, or Vorbis |
-| Sound | `quality` | `middle`, `low`, `high`, `highest` | How close to the original Vorbis stays. In stereo, about 160, 100, 200 and 240 kbit a second |
+| Sound | `keep` | `exact`, `packed`, `vorbis`, `opus` | How the sound is kept: every 16-bit sample, ADPCM at 4 bits a sample, Vorbis or Opus |
+| Sound | `quality` | `middle`, `low`, `high`, `highest` | How close to the original Vorbis or Opus stays. In stereo, about 160, 100, 200 and 240 kbit a second as Vorbis, and 96, 64, 128 and 192 as Opus |
 | Model | `scale` | `1`, `0.001` to `1000` | Times the size in the file, for files made in millimeters, inches or feet |
 | Model | `up` | `file`, `x`, `z` | The axis that points up in the file. It is turned to Y |
 | Model | `origin` | `file`, `center`, `base` | Puts the model's zero where the file has it, in its middle, or in the middle of its base |
@@ -44,7 +44,7 @@ A picture, sound, model or font picked in the Content view shows its import sett
 
 ![A vault of blocks painted with pictures of 16 by 16 pixels, every pixel with hard edges, beside the import settings of the chest's picture](../media/pixel-pictures.png)
 
-`exact` suits short sounds. `packed` takes a quarter of the space and very little work to play, with a faint hiss that follows loud sounds. `vorbis` is the smallest and suits music and speech. Music streams from the file in all three, and a loop stays on its exact samples. A file with no setting is used as it is, so an Ogg Vorbis, Opus, MP3 or FLAC file needs none of this; packing an Ogg Vorbis, Opus or MP3 file again loses a little more.
+`exact` suits short sounds. `packed` takes a quarter of the space and very little work to play, with a faint hiss that follows loud sounds. `vorbis` and `opus` are the smallest and suit music and speech. They come out about as large as each other for the same sound. By measurement `opus` keeps speech, drums and claps closer and `vorbis` long plucked and ringing notes. `opus` is always played at 48,000 samples a second, and spends more on busy sounds than on simple ones: plain speech can take half the numbers above and dense music half as much again. Music streams from the file in all four, and a loop stays on its exact samples. A file with no setting is used as it is, so an Ogg Vorbis, Opus, MP3 or FLAC file needs none of this; packing an Ogg Vorbis, Opus or MP3 file again loses a little more.
 
 Aseprite, GIF, Photoshop, and moving WebP and KTX2 files are used as they are.
 
@@ -468,7 +468,7 @@ The first row of each lies toward -z, as in a picture. Ground a program wrote wi
 
 [play.md](play.md#sound-files) lists every kind of sound file and what is read of it. A `.wav` is found by what it holds, so these work without a conversion: recordings cut off while they were written, whose header has no size; RF64 and BW64 files from field recorders and film programs; 12 and 20-bit samples; and MP3 in a WAV file.
 
-[Opus](play.md#opus) sounds, the kind most voice recorders and web players save now, are read as they are from `.opus` files. Set `keep` to `vorbis` for a long one, so that it streams from the file instead of being unpacked whole.
+[Opus](play.md#opus) sounds, the kind most voice recorders and web players save now, are read as they are from `.opus` files. A long one streams from the file as music. Set `keep` to `opus` to make one from any other sound.
 
 ## Tables
 

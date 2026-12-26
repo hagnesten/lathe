@@ -7,7 +7,6 @@ bool sound::ogg_feed_open ( ogg_feed& feed, const supply& from, stock::text& why
 
 	uint8_t mark [ 4 ] = { };
 	int64_t got = 0;
-	int64_t granule = -1;
 
 	feed = ogg_feed ( );
 
@@ -19,15 +18,14 @@ bool sound::ogg_feed_open ( ogg_feed& feed, const supply& from, stock::text& why
 
 	}
 
-	while ( feed.packets.count ( ) < OGG_FEED_HEADS ) {
+	if ( ogg_feed_heads ( feed, from, 1 ) && feed.packets [ 0 ].size >= 8 && stock::bytes_equal ( feed.bytes.data ( ) + feed.packets [ 0 ].from, "OpusHead", 8 ) )
+		return ogg_feed_open_opus ( feed, from, why );
 
-		if ( !ogg_feed_take ( feed, from, granule ) ) {
+	if ( !ogg_feed_heads ( feed, from, OGG_FEED_HEADS ) ) {
 
-			why = stock::text ( "the Ogg file has fewer than the three Vorbis headers" );
+		why = stock::text ( "the Ogg file has fewer than the three Vorbis headers" );
 
-			return false;
-
-		}
+		return false;
 
 	}
 
@@ -42,6 +40,79 @@ bool sound::ogg_feed_open ( ogg_feed& feed, const supply& from, stock::text& why
 	ogg_feed_tail ( feed, from );
 
 	return true;
+
+}
+
+bool sound::ogg_feed_heads ( ogg_feed& feed, const supply& from, int32_t count ) {
+
+	int64_t granule = -1;
+
+	while ( feed.packets.count ( ) < count )
+		if ( !ogg_feed_take ( feed, from, granule ) )
+			return false;
+
+	return true;
+
+}
+
+bool sound::ogg_feed_open_opus ( ogg_feed& feed, const supply& from, stock::text& why ) {
+
+	vorbis_setup& facts = feed.decoder.setup;
+	int64_t granule = -1;
+
+	if ( !opus_start ( feed.reading, feed.bytes.data ( ) + feed.packets [ 0 ].from, feed.packets [ 0 ].size, why ) )
+		return false;
+
+	why = stock::text ( "the Opus stream holds no sound" );
+
+	if ( !ogg_feed_heads ( feed, from, OGG_FEED_OPUS_HEADS ) )
+		return false;
+
+	const ogg_packet& tags = feed.packets [ 1 ];
+
+	if ( tags.size >= 8 && stock::bytes_equal ( feed.bytes.data ( ) + tags.from, "OpusTags", 8 ) )
+		setup_loops ( feed.bytes.data ( ) + tags.from, tags.size, 8, facts );
+
+	feed.opus = true;
+	feed.serial = feed.pager.serial;
+	feed.next = OGG_FEED_OPUS_HEADS;
+	facts.channels = feed.reading.layout.channels;
+	facts.sample_rate = OPUS_RATE;
+	ogg_feed_tail ( feed, from );
+
+	while ( granule < 0 && ogg_feed_take ( feed, from, granule ) )
+		while ( feed.next < feed.packets.count ( ) )
+			ogg_feed_decode ( feed );
+
+	if ( granule < 0 || feed.reading.frames == 0 )
+		return false;
+
+	feed.origin = stock::max < int64_t > ( granule - feed.reading.frames, 0 ) + feed.reading.layout.skip;
+	feed.total = feed.total < 0 ? -1 : stock::max < int64_t > ( feed.total - feed.origin, 0 );
+	ogg_feed_seek ( feed, from, 0 );
+	why = stock::text ( );
+
+	return true;
+
+}
+
+stock::list < stock::list < float > >& sound::ogg_feed_planes ( ogg_feed& feed ) {
+
+	return feed.opus ? feed.reading.planes : feed.decoder.planes;
+
+}
+
+int32_t sound::ogg_feed_ready ( ogg_feed& feed ) {
+
+	const stock::list < stock::list < float > >& planes = ogg_feed_planes ( feed );
+
+	return planes.empty ( ) ? 0 : planes [ 0 ].count ( ) - feed.pending;
+
+}
+
+int64_t sound::ogg_feed_decoded ( const ogg_feed& feed ) {
+
+	return feed.opus ? feed.reading.frames : feed.decoder.frames;
 
 }
 
@@ -155,7 +226,10 @@ void sound::ogg_feed_decode ( ogg_feed& feed ) {
 
 	}
 
-	decoding_packet ( feed.decoder, feed.bytes.data ( ) + one.from, one.size );
+	if ( feed.opus )
+		opus_next ( feed.reading, feed.bytes.data ( ) + one.from, one.size );
+	else
+		decoding_packet ( feed.decoder, feed.bytes.data ( ) + one.from, one.size );
 
 }
 
@@ -163,7 +237,7 @@ bool sound::ogg_feed_more ( ogg_feed& feed, const supply& from ) {
 
 	int64_t granule = -1;
 
-	while ( feed.decoder.planes.empty ( ) || feed.decoder.planes [ 0 ].count ( ) <= feed.pending ) {
+	while ( ogg_feed_ready ( feed ) <= 0 ) {
 
 		ogg_feed_drop ( feed );
 
@@ -195,6 +269,7 @@ int32_t sound::ogg_feed_read ( ogg_feed& feed, const supply& from, float* const*
 
 	int32_t done = 0;
 	int32_t channels = feed.decoder.setup.channels;
+	bool mixed = feed.opus && feed.reading.layout.family != 1;
 
 	while ( done < count ) {
 
@@ -204,7 +279,7 @@ int32_t sound::ogg_feed_read ( ogg_feed& feed, const supply& from, float* const*
 		if ( !ogg_feed_more ( feed, from ) )
 			break;
 
-		int32_t ready = feed.decoder.planes [ 0 ].count ( ) - feed.pending;
+		int32_t ready = ogg_feed_ready ( feed );
 
 		if ( feed.skip > 0 ) {
 
@@ -226,7 +301,7 @@ int32_t sound::ogg_feed_read ( ogg_feed& feed, const supply& from, float* const*
 		int32_t taken = static_cast < int32_t > ( wanted );
 
 		for ( int32_t c = 0; c < channels; c++ )
-			stock::bytes_copy ( planes [ setup_channel ( channels, c ) ] + done, feed.decoder.planes [ c ].data ( ) + feed.pending, static_cast < int64_t > ( taken ) * static_cast < int64_t > ( sizeof ( float ) ) );
+			stock::bytes_copy ( planes [ mixed ? c : setup_channel ( channels, c ) ] + done, ogg_feed_planes ( feed ) [ c ].data ( ) + feed.pending, static_cast < int64_t > ( taken ) * static_cast < int64_t > ( sizeof ( float ) ) );
 
 		feed.pending += taken;
 		feed.produced += taken;
@@ -252,11 +327,12 @@ void sound::ogg_feed_rewind ( ogg_feed& feed, int64_t page_at ) {
 	feed.bytes.clear ( );
 	feed.packets.clear ( );
 	feed.next = 0;
-	feed.heads = page_at > 0 ? 0 : OGG_FEED_HEADS;
+	feed.heads = page_at > 0 ? 0 : feed.opus ? OGG_FEED_OPUS_HEADS : OGG_FEED_HEADS;
 	decoding_restart ( feed.decoder );
+	opus_restart ( feed.reading );
 	feed.pending = 0;
 	feed.skip = 0;
-	feed.produced = 0;
+	feed.produced = -feed.reading.layout.skip;
 	feed.done = false;
 	feed.file_at = page_at;
 
@@ -264,7 +340,7 @@ void sound::ogg_feed_rewind ( ogg_feed& feed, int64_t page_at ) {
 
 void sound::ogg_feed_seek ( ogg_feed& feed, const supply& from, int64_t wanted ) {
 
-	int64_t limit = wanted;
+	int64_t limit = wanted + feed.origin - ( feed.opus ? OGG_FEED_OPUS_LEAD : 0 );
 
 	for ( int32_t tries = 0; wanted > 0 && limit >= 0 && tries < OGG_FEED_TRIES; tries++ ) {
 
@@ -287,7 +363,7 @@ void sound::ogg_feed_seek ( ogg_feed& feed, const supply& from, int64_t wanted )
 			if ( first < 0 && granule >= 0 )
 				first = granule;
 
-			if ( granule >= 0 && feed.decoder.frames > 0 ) {
+			if ( granule >= 0 && ogg_feed_decoded ( feed ) > 0 ) {
 
 				placed = !feed.pager.ended;
 
@@ -299,7 +375,7 @@ void sound::ogg_feed_seek ( ogg_feed& feed, const supply& from, int64_t wanted )
 
 		}
 
-		int64_t start = placed ? granule - feed.decoder.frames : -1;
+		int64_t start = placed ? granule - ogg_feed_decoded ( feed ) - feed.origin : -1;
 
 		if ( placed && start >= 0 && start <= wanted ) {
 
@@ -315,7 +391,7 @@ void sound::ogg_feed_seek ( ogg_feed& feed, const supply& from, int64_t wanted )
 	}
 
 	ogg_feed_rewind ( feed, 0 );
-	feed.skip = wanted;
+	feed.skip = wanted - feed.produced;
 
 }
 
@@ -348,7 +424,7 @@ int64_t sound::ogg_feed_find ( ogg_feed& feed, const supply& from, int64_t frame
 
 		if ( found && granule <= frame ) {
 
-			best = page_at;
+			best = granule > 0 ? page_at : best;
 			low = page_at;
 
 		} else {
@@ -369,7 +445,7 @@ int64_t sound::ogg_feed_find ( ogg_feed& feed, const supply& from, int64_t frame
 		if ( granule > frame )
 			break;
 
-		best = page_at;
+		best = granule > 0 ? page_at : best;
 
 	}
 
@@ -431,10 +507,10 @@ void sound::ogg_feed_compact ( ogg_feed& feed ) {
 
 void sound::ogg_feed_drop ( ogg_feed& feed ) {
 
-	if ( feed.decoder.planes.empty ( ) || feed.pending < feed.decoder.planes [ 0 ].count ( ) )
+	if ( ogg_feed_ready ( feed ) > 0 )
 		return;
 
-	for ( stock::list < float >& plane : feed.decoder.planes )
+	for ( stock::list < float >& plane : ogg_feed_planes ( feed ) )
 		plane.clear ( );
 
 	feed.pending = 0;

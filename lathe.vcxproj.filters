@@ -3032,7 +3032,7 @@
       <UniqueIdentifier>{A693A659-C705-30D3-88FA-673FA5666EC9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\fbx\hiding">
-      <UniqueIdentifier>{3BEA9AB5-9133-5530-A48D-7AC86487E590}</UniqueIdentifier>
+      <UniqueIdentifier>{46B75F52-3EEF-D237-6B6E-8BBA754AC278}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\fbx\layers">
       <UniqueIdentifier>{7A80907D-A02E-248D-D980-DB5B2745CA4C}</UniqueIdentifier>
@@ -3068,13 +3068,13 @@
       <UniqueIdentifier>{0A844195-F0FA-1F67-5F73-11A2B4D76DD4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\fbx\spreading">
-      <UniqueIdentifier>{7DFB4E4E-24E0-56A8-BDB1-37055DDD1EC5}</UniqueIdentifier>
+      <UniqueIdentifier>{3E985061-B635-8DD9-DDA5-C8FE28837020}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\fbx\surfaces">
       <UniqueIdentifier>{CE193141-B345-8BF6-DCE4-FA309824391D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\fbx\trims">
-      <UniqueIdentifier>{95E0BC25-FE2F-5F32-B3B6-B82DB5145E8A}</UniqueIdentifier>
+      <UniqueIdentifier>{AF90F339-5072-1E1E-19B4-28B32F217980}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\fbx\writing">
       <UniqueIdentifier>{3B0E576B-1EC8-28F6-4C2F-478D2CCFFDE1}</UniqueIdentifier>
@@ -5164,6 +5164,12 @@
     <Filter Include="src\sound\formats\opus\bands">
       <UniqueIdentifier>{D821A476-211E-7B44-8735-9B304DE3B205}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\formats\opus\judging">
+      <UniqueIdentifier>{A6F153A0-5BD3-E675-BA92-786928D15EF4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\opus\making">
+      <UniqueIdentifier>{9908E0EB-3F54-5AAF-3B45-2927603C9C4A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\formats\opus\music">
       <UniqueIdentifier>{66BC0573-F359-F44F-8D90-73D9A9228ABA}</UniqueIdentifier>
     </Filter>
@@ -5193,6 +5199,9 @@
     </Filter>
     <Filter Include="src\sound\formats\opus\upsampling">
       <UniqueIdentifier>{2D5DD555-24DC-8A10-1299-C1F1960CF210}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\opus\writing">
+      <UniqueIdentifier>{01CD1B01-3E6E-87B8-3FE7-478ECDFC05E4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\packed">
       <UniqueIdentifier>{1C07F363-373D-00AA-4EF0-83448B351C6E}</UniqueIdentifier>
@@ -11556,6 +11565,12 @@
     <ClCompile Include="src\sound\formats\opus\bands\bands.cpp">
       <Filter>src\sound\formats\opus\bands</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\judging\judging.cpp">
+      <Filter>src\sound\formats\opus\judging</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\making\making.cpp">
+      <Filter>src\sound\formats\opus\making</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\formats\opus\music\music.cpp">
       <Filter>src\sound\formats\opus\music</Filter>
     </ClCompile>
@@ -11585,6 +11600,9 @@
     </ClCompile>
     <ClCompile Include="src\sound\formats\opus\upsampling\upsampling.cpp">
       <Filter>src\sound\formats\opus\upsampling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\writing\writing.cpp">
+      <Filter>src\sound\formats\opus\writing</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\formats\packed\packed.cpp">
       <Filter>src\sound\formats\packed</Filter>
@@ -17987,6 +18005,12 @@
     <ClInclude Include="src\sound\formats\opus\bands\bands.h">
       <Filter>src\sound\formats\opus\bands</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\judging\judging.h">
+      <Filter>src\sound\formats\opus\judging</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\making\making.h">
+      <Filter>src\sound\formats\opus\making</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\formats\opus\music\music.h">
       <Filter>src\sound\formats\opus\music</Filter>
     </ClInclude>
@@ -18016,6 +18040,9 @@
     </ClInclude>
     <ClInclude Include="src\sound\formats\opus\upsampling\upsampling.h">
       <Filter>src\sound\formats\opus\upsampling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\writing\writing.h">
+      <Filter>src\sound\formats\opus\writing</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\formats\packed\packed.h">
       <Filter>src\sound\formats\packed</Filter>

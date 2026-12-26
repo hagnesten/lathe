@@ -96,12 +96,11 @@ void sound::opus_turning_circle ( opus_turning& of ) {
 
 }
 
-void sound::opus_turning_back ( opus_turning& of, const float* from, int32_t step, const float* slope, float* out ) {
+void sound::opus_turning_flat ( opus_turning& of, const float* from, int32_t step, float* flat ) {
 
 	int32_t half = of.half;
 	int32_t quarter = half / 2;
 	float* work = of.work.data ( );
-	float flat [ 960 ] = { };
 
 	for ( int32_t i = 0; i < quarter; i++ ) {
 
@@ -122,18 +121,58 @@ void sound::opus_turning_back ( opus_turning& of, const float* from, int32_t ste
 
 	}
 
-	for ( int32_t i = 0; i < half + OPUS_OVERLAP; i++ ) {
+}
 
-		int32_t at = i + half - OPUS_OVERLAP / 2;
-		float value = at < half ? flat [ at ] : -flat [ 2 * half - 1 - at < 0 ? at - 2 * half : 2 * half - 1 - at ];
+float sound::opus_turning_weight ( int32_t half, int32_t i, const float* slope, int32_t& at ) {
 
-		if ( i < OPUS_OVERLAP )
-			value *= slope [ i ];
-		else if ( i >= half )
-			value *= slope [ half + OPUS_OVERLAP - 1 - i ];
+	float weight = i < OPUS_OVERLAP ? slope [ i ] : i >= half ? slope [ half + OPUS_OVERLAP - 1 - i ] : 1.0f;
 
-		out [ i ] += value;
+	at = i + half - OPUS_OVERLAP / 2;
+
+	if ( at < half )
+		return weight;
+
+	at = at < 2 * half ? 2 * half - 1 - at : at - 2 * half;
+
+	return -weight;
+
+}
+
+void sound::opus_turning_back ( opus_turning& of, const float* from, int32_t step, const float* slope, float* out ) {
+
+	float flat [ OPUS_TURNING_MOST ] = { };
+	int32_t at = 0;
+
+	opus_turning_flat ( of, from, step, flat );
+
+	for ( int32_t i = 0; i < of.half + OPUS_OVERLAP; i++ ) {
+
+		float weight = opus_turning_weight ( of.half, i, slope, at );
+
+		out [ i ] += flat [ at ] * weight;
 
 	}
+
+}
+
+void sound::opus_turning_forth ( opus_turning& of, const float* from, int32_t step, const float* slope, float* out ) {
+
+	float flat [ OPUS_TURNING_MOST ] = { };
+	float turned [ OPUS_TURNING_MOST ] = { };
+	float scale = 2.0f / static_cast < float > ( of.half );
+	int32_t at = 0;
+
+	for ( int32_t i = 0; i < of.half + OPUS_OVERLAP; i++ ) {
+
+		float weight = opus_turning_weight ( of.half, i, slope, at );
+
+		flat [ at ] += from [ i ] * weight;
+
+	}
+
+	opus_turning_flat ( of, flat, 1, turned );
+
+	for ( int32_t i = 0; i < of.half; i++ )
+		out [ i * step ] = turned [ i ] * scale;
 
 }

@@ -239,7 +239,9 @@ void sound::opus_shares_make ( opus_shares& to, opus_range& from, int32_t first,
 
 		if ( bits >= stock::max ( least [ i ], whole + 8 ) ) {
 
-			if ( opus_range_rare ( from, 1 ) )
+			int32_t enough = ( i < to.kept ? 7 : 9 ) * channels * ( opus_edges [ i + 1 ] - opus_edges [ i ] ) << scale << 3 >> 4;
+
+			if ( opus_range_rare ( from, 1, bits > enough ) )
 				break;
 
 			sum += 8;
@@ -254,7 +256,7 @@ void sound::opus_shares_make ( opus_shares& to, opus_range& from, int32_t first,
 
 	}
 
-	to.shared = share_bits > 0 ? first + static_cast < int32_t > ( opus_range_even ( from, static_cast < uint32_t > ( to.coded + 1 - first ) ) ) : 0;
+	to.shared = share_bits > 0 ? first + static_cast < int32_t > ( opus_range_even ( from, static_cast < uint32_t > ( to.coded + 1 - first ), static_cast < uint32_t > ( stock::clamp ( to.shared, first, to.coded ) - first ) ) ) : 0;
 
 	if ( to.shared <= first ) {
 
@@ -263,7 +265,7 @@ void sound::opus_shares_make ( opus_shares& to, opus_range& from, int32_t first,
 
 	}
 
-	to.apart = apart_bits > 0 && opus_range_rare ( from, 1 );
+	to.apart = apart_bits > 0 && opus_range_rare ( from, 1, to.apart );
 
 	int32_t reach = opus_edges [ to.coded ] - opus_edges [ first ];
 	int32_t each = ( total - sum ) / reach;

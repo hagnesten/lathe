@@ -91,6 +91,11 @@ void sound::opus_restart ( opus_reading& to ) {
 	for ( int32_t i = 0; i < to.decoders.count ( ); i++ )
 		opus_decoder_open ( to.decoders [ i ], i < to.layout.pairs ? 2 : 1 );
 
+	for ( stock::list < float >& plane : to.planes )
+		plane.clear ( );
+
+	to.frames = 0;
+
 }
 
 bool sound::opus_start ( opus_reading& to, const uint8_t* head, int64_t size, stock::text& why ) {

@@ -19,6 +19,7 @@ namespace sound {
 		int32_t coded = 0;
 		int32_t shared = 0;
 		bool apart = false;
+		int32_t kept = 0;
 
 	};
 

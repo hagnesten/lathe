@@ -3621,7 +3621,7 @@
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\hiding\hiding.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\layers\layers.cpp">
@@ -3669,7 +3669,7 @@
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\spreading\spreading.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\surfaces\surfaces.cpp">
@@ -3677,7 +3677,7 @@
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\trims\trims.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\writing\writing.cpp">
@@ -6092,6 +6092,14 @@
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
       <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\judging\judging.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\making\making.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\sound\formats\opus\music\music.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
       <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
@@ -6129,6 +6137,10 @@
       <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\opus\upsampling\upsampling.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\writing\writing.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
       <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
@@ -6366,35 +6378,35 @@
     </ClCompile>
     <ClCompile Include="src\sound\tracked\it_file\it_file.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/tracked/it_file/it_file.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\letters\letters.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/tracked/it_file/it_file.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\mod_file\mod_file.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/tracked/it_file/it_file.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\module\module.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/tracked/it_file/it_file.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\player\player.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/tracked/it_file/it_file.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\s3m_file\s3m_file.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/tracked/it_file/it_file.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\voices\voices.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/tracked/it_file/it_file.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\xm_file\xm_file.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/tracked/it_file/it_file.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
@@ -9884,6 +9896,8 @@
     <ClInclude Include="src\sound\formats\mp3\synthesis\synthesis.h" />
     <ClInclude Include="src\sound\formats\ogg\ogg.h" />
     <ClInclude Include="src\sound\formats\opus\bands\bands.h" />
+    <ClInclude Include="src\sound\formats\opus\judging\judging.h" />
+    <ClInclude Include="src\sound\formats\opus\making\making.h" />
     <ClInclude Include="src\sound\formats\opus\music\music.h" />
     <ClInclude Include="src\sound\formats\opus\packets\packets.h" />
     <ClInclude Include="src\sound\formats\opus\ranging\ranging.h" />
@@ -9894,6 +9908,7 @@
     <ClInclude Include="src\sound\formats\opus\speech\speech.h" />
     <ClInclude Include="src\sound\formats\opus\turning\turning.h" />
     <ClInclude Include="src\sound\formats\opus\upsampling\upsampling.h" />
+    <ClInclude Include="src\sound\formats\opus\writing\writing.h" />
     <ClInclude Include="src\sound\formats\packed\packed.h" />
     <ClInclude Include="src\sound\formats\packing\packing.h" />
     <ClInclude Include="src\sound\formats\pressed\pressed.h" />

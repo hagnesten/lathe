@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/threading/atomic/atomic.h"
+#include "sound/sources/clip/clip.h"
 
 #define RESAMPLER_TAPS 32
 #define RESAMPLER_BEFORE 15
@@ -13,6 +14,7 @@
 #define RESAMPLER_KAISER_BETA 8.0
 #define RESAMPLER_CUBIC_BEFORE 1
 #define RESAMPLER_CUBIC_AFTER 2
+#define RESAMPLER_FRAMES_MOST 0x20000000
 #define RESAMPLER_UNIT 4294967296ull
 
 namespace sound {
@@ -55,5 +57,7 @@ namespace sound {
 	void resample_cubic ( const float* const* inputs, float* const* outputs, int32_t channels, int32_t frames, uint64_t position, uint64_t step );
 
 	void resample ( resample_quality quality, const float* const* inputs, float* const* outputs, int32_t channels, int32_t frames, uint64_t position, uint64_t step );
+
+	bool resample_clip ( const clip& from, int32_t rate, clip& to );
 
 }

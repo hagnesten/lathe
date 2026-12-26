@@ -2,6 +2,8 @@
 #include "sound/mixing/levels/levels.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
+#include "stock/containers/list/list.h"
+#include "stock/memory/bytes/bytes.h"
 
 constinit sound::resampler_bank sound::resampler_shared;
 
@@ -199,5 +201,34 @@ void sound::resample ( resample_quality quality, const float* const* inputs, flo
 		resample_sinc ( inputs, outputs, channels, frames, position, step );
 	else
 		resample_cubic ( inputs, outputs, channels, frames, position, step );
+
+}
+
+bool sound::resample_clip ( const clip& from, int32_t rate, clip& to ) {
+
+	int64_t before = from.sample_rate;
+	int64_t frames = ( static_cast < int64_t > ( from.frames ) * rate + before - 1 ) / before;
+	uint64_t step = resampler_step ( from.sample_rate, rate, 1.0 );
+	stock::list < float > room;
+
+	if ( frames > RESAMPLER_FRAMES_MOST || !to.make ( from.channels, rate, static_cast < int32_t > ( frames ) ) )
+		return false;
+
+	resampler_prepare ( );
+	room.resize ( RESAMPLER_BEFORE + from.frames + RESAMPLER_TAPS );
+
+	for ( int32_t c = 0; c < from.channels; c++ ) {
+
+		const float* input = room.data ( ) + RESAMPLER_BEFORE;
+		float* output = to.plane ( c );
+
+		stock::bytes_copy ( room.data ( ) + RESAMPLER_BEFORE, from.plane ( c ), static_cast < int64_t > ( from.frames ) * 4 );
+		resample_sinc ( &input, &output, 1, to.frames, 0, step );
+
+	}
+
+	to.set_loop ( static_cast < int32_t > ( from.loop_start * static_cast < int64_t > ( rate ) / before ), static_cast < int32_t > ( from.loop_end * static_cast < int64_t > ( rate ) / before ) );
+
+	return true;
 
 }
