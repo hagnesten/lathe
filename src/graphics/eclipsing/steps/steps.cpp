@@ -1,6 +1,7 @@
 #include "graphics/eclipsing/steps/steps.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/strings/writer/writer.h"
 
@@ -46,6 +47,9 @@ void graphics::steps_end ( eclipse_step& step ) {
 
 	if ( gpu::device_valid ( step.on ) ) {
 
+		for ( const step_set& one : step.sets )
+			gpu::bind_set_destroy ( step.on, one.set );
+
 		gpu::pipeline_destroy ( step.on, step.pipeline );
 		gpu::shader_destroy ( step.on, step.code );
 
@@ -58,7 +62,61 @@ void graphics::steps_end ( eclipse_step& step ) {
 
 }
 
-bool graphics::steps_bind ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs, gpu::bind_set& set ) {
+gpu::bind_set graphics::steps_set ( eclipse_step& step, const gpu::bind_item* items ) {
+
+	uint64_t names [ ECLIPSE_SLOTS ] [ 4 ] = { };
+	gpu::bind_set found;
+
+	for ( int32_t i = 0; i < step.count; i++ ) {
+
+		names [ i ] [ 0 ] = items [ i ].data.value;
+		names [ i ] [ 1 ] = items [ i ].picture.value;
+		names [ i ] [ 2 ] = static_cast < uint64_t > ( items [ i ].offset );
+		names [ i ] [ 3 ] = static_cast < uint64_t > ( items [ i ].size );
+
+	}
+
+	uint64_t key = stock::hash_bytes ( names, sizeof ( names ) );
+
+	step.turns++;
+
+	for ( int32_t i = step.sets.count ( ) - 1; i >= 0; i-- ) {
+
+		step_set& one = step.sets [ i ];
+
+		if ( one.key == key ) {
+
+			one.used = step.turns;
+			found = one.set;
+
+		} else if ( step.turns - one.used > STEPS_KEPT ) {
+
+			gpu::bind_set_destroy ( step.on, one.set );
+			step.sets.remove ( i );
+
+		}
+
+	}
+
+	if ( found.value )
+		return found;
+
+	found = gpu::bind_set_make ( step.on, step.layouts [ 1 ], items, step.count );
+
+	if ( !found.value )
+		return found;
+
+	step_set& made = step.sets.push ( step_set ( ) );
+
+	made.key = key;
+	made.used = step.turns;
+	made.set = found;
+
+	return found;
+
+}
+
+bool graphics::steps_bind ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs ) {
 
 	gpu::bind_item items [ ECLIPSE_SLOTS ];
 
@@ -85,7 +143,7 @@ bool graphics::steps_bind ( eclipse_step& step, gpu::commands list, const eclips
 
 	}
 
-	set = gpu::bind_set_make ( step.on, step.layouts [ 1 ], items, step.count );
+	gpu::bind_set set = steps_set ( step, items );
 
 	return set.value && gpu::pipeline_set ( list, step.pipeline ) && gpu::draw_data ( list, knobs, step.knob_bytes ) && gpu::bind_set_use ( list, 1, set );
 
@@ -93,23 +151,13 @@ bool graphics::steps_bind ( eclipse_step& step, gpu::commands list, const eclips
 
 bool graphics::steps_run ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs, int32_t across, int32_t down ) {
 
-	gpu::bind_set set;
-	bool fine = steps_bind ( step, list, bound, knobs, set ) && gpu::dispatch ( list, across, down, 1 );
-
-	gpu::bind_set_destroy ( step.on, set );
-
-	return fine;
+	return steps_bind ( step, list, bound, knobs ) && gpu::dispatch ( list, across, down, 1 );
 
 }
 
 bool graphics::steps_run_from ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs, gpu::buffer groups, int64_t at ) {
 
-	gpu::bind_set set;
-	bool fine = steps_bind ( step, list, bound, knobs, set ) && gpu::dispatch_indirect ( list, groups, at );
-
-	gpu::bind_set_destroy ( step.on, set );
-
-	return fine;
+	return steps_bind ( step, list, bound, knobs ) && gpu::dispatch_indirect ( list, groups, at );
 
 }
 

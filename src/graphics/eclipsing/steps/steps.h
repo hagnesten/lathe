@@ -2,13 +2,23 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
+#include "stock/containers/list/list.h"
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/resources/resources.h"
 #include "gpu/device/device.h"
 
 #define ECLIPSE_SLOTS 10
+#define STEPS_KEPT 96
 
 namespace graphics {
+
+	struct step_set {
+
+		uint64_t key = 0;
+		uint64_t used = 0;
+		gpu::bind_set set;
+
+	};
 
 	struct eclipse_step {
 
@@ -19,6 +29,8 @@ namespace graphics {
 		int32_t slots [ ECLIPSE_SLOTS ] = { };
 		int32_t count = 0;
 		int32_t knob_bytes = 0;
+		stock::list < step_set > sets;
+		uint64_t turns = 0;
 
 	};
 
@@ -39,7 +51,9 @@ namespace graphics {
 
 	bool steps_run_from ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs, gpu::buffer groups, int64_t at );
 
-	bool steps_bind ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs, gpu::bind_set& set );
+	gpu::bind_set steps_set ( eclipse_step& step, const gpu::bind_item* items );
+
+	bool steps_bind ( eclipse_step& step, gpu::commands list, const eclipse_bound* bound, const void* knobs );
 
 	int32_t steps_groups ( int64_t things, int32_t each );
 
