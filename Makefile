@@ -1553,6 +1553,7 @@ SOURCES = \
 	src/program/hailing/hailing.cpp \
 	src/program/handling/handling.cpp \
 	src/program/measure/measure.cpp \
+	src/program/modding/modding.cpp \
 	src/program/outposts/outposts.cpp \
 	src/program/page/page.cpp \
 	src/program/paging/paging.cpp \
@@ -1605,6 +1606,7 @@ SOURCES = \
 	src/ship/inlaying/inlaying.cpp \
 	src/ship/manifest/manifest.cpp \
 	src/ship/meter/meter.cpp \
+	src/ship/mods/mods.cpp \
 	src/ship/player/player.cpp \
 	src/ship/prompting/prompting.cpp \
 	src/ship/stamping/stamping.cpp \
@@ -1945,6 +1947,7 @@ SOURCES = \
 	src/workshop/menus/menus.cpp \
 	src/workshop/merging/merging.cpp \
 	src/workshop/mixing/mixing.cpp \
+	src/workshop/modding/modding.cpp \
 	src/workshop/molding/molding.cpp \
 	src/workshop/motioning/motioning.cpp \
 	src/workshop/motoring/motoring.cpp \
@@ -3759,6 +3762,7 @@ HEADERS = \
 	src/program/hailing/hailing.h \
 	src/program/handling/handling.h \
 	src/program/measure/measure.h \
+	src/program/modding/modding.h \
 	src/program/outposts/outposts.h \
 	src/program/page/page.h \
 	src/program/paging/paging.h \
@@ -3813,6 +3817,7 @@ HEADERS = \
 	src/ship/inlaying/inlaying.h \
 	src/ship/manifest/manifest.h \
 	src/ship/meter/meter.h \
+	src/ship/mods/mods.h \
 	src/ship/player/player.h \
 	src/ship/prompting/prompting.h \
 	src/ship/stamping/stamping.h \
@@ -4167,6 +4172,7 @@ HEADERS = \
 	src/workshop/menus/menus.h \
 	src/workshop/merging/merging.h \
 	src/workshop/mixing/mixing.h \
+	src/workshop/modding/modding.h \
 	src/workshop/molding/molding.h \
 	src/workshop/motioning/motioning.h \
 	src/workshop/motoring/motoring.h \

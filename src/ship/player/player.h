@@ -18,6 +18,7 @@
 #include "play/delays/delays.h"
 #include "content/fetching/downloads/downloads.h"
 #include "content/packs/listing/listing.h"
+#include "ship/mods/mods.h"
 #include "ship/manifest/manifest.h"
 #include "ship/prompting/prompting.h"
 
@@ -61,6 +62,8 @@ namespace ship {
 		play::log_file log;
 		prompting_state prompt;
 		play::mishap_state mishaps;
+		bool modded = false;
+		stock::list < game_mod > mods;
 
 		player_state ( ) = default;
 

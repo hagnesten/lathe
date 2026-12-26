@@ -5856,6 +5856,10 @@
       <lathe_part>src/program/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\program\modding\modding.cpp">
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\program\outposts\outposts.cpp">
       <lathe_part>src/program/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
@@ -6061,6 +6065,10 @@
       <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ship\meter\meter.cpp">
+      <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\ship\mods\mods.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
       <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
@@ -7421,6 +7429,10 @@
       <lathe_quick_part>src/workshop/livery/livery.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\mixing\mixing.cpp">
+      <lathe_part>src/workshop/livery/livery.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/livery/livery.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\workshop\modding\modding.cpp">
       <lathe_part>src/workshop/livery/livery.cpp</lathe_part>
       <lathe_quick_part>src/workshop/livery/livery.cpp</lathe_quick_part>
     </ClCompile>
@@ -10016,6 +10028,7 @@
     <ClInclude Include="src\program\hailing\hailing.h" />
     <ClInclude Include="src\program\handling\handling.h" />
     <ClInclude Include="src\program\measure\measure.h" />
+    <ClInclude Include="src\program\modding\modding.h" />
     <ClInclude Include="src\program\outposts\outposts.h" />
     <ClInclude Include="src\program\page\page.h" />
     <ClInclude Include="src\program\paging\paging.h" />
@@ -10070,6 +10083,7 @@
     <ClInclude Include="src\ship\inlaying\inlaying.h" />
     <ClInclude Include="src\ship\manifest\manifest.h" />
     <ClInclude Include="src\ship\meter\meter.h" />
+    <ClInclude Include="src\ship\mods\mods.h" />
     <ClInclude Include="src\ship\player\player.h" />
     <ClInclude Include="src\ship\prompting\prompting.h" />
     <ClInclude Include="src\ship\stamping\stamping.h" />
@@ -10424,6 +10438,7 @@
     <ClInclude Include="src\workshop\menus\menus.h" />
     <ClInclude Include="src\workshop\merging\merging.h" />
     <ClInclude Include="src\workshop\mixing\mixing.h" />
+    <ClInclude Include="src\workshop\modding\modding.h" />
     <ClInclude Include="src\workshop\molding\molding.h" />
     <ClInclude Include="src\workshop\motioning\motioning.h" />
     <ClInclude Include="src\workshop\motoring\motoring.h" />

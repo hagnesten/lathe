@@ -7,6 +7,7 @@
 #include "program/paging/paging.h"
 #include "program/recounting/recounting.h"
 #include "program/version/version.h"
+#include "program/modding/modding.h"
 #include "graphics/offscreen/offscreen.h"
 #include "graphics/showing/showing.h"
 #include "os/window/window/window.h"
@@ -61,13 +62,23 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 	input::scripted_presses script;
 	int32_t result = 1;
 
+	state->modded = !option_given ( arguments, "--no-mods" );
+
 	if ( follow && !tailing_start ( tail, stock::text ( follow ), game, why ) ) {
 
 		out.add ( "cannot follow " ).add ( follow ).add ( ": " ).add ( why ).letter ( '\n' );
 
+	} else if ( modding_asked ( arguments ) ) {
+
+		result = modding_switch ( game, arguments, out );
+
 	} else if ( !ship::player_open ( *state, game, why ) ) {
 
 		out.add ( "the game cannot start: " ).add ( why ).letter ( '\n' );
+
+		for ( const ship::game_mod& one : state->mods )
+			if ( one.used )
+				out.add ( "it was started with the mod " ).add ( one.name ).add ( "; --no-mods starts it without\n" );
 
 	} else if ( const char* log = option_value ( arguments, "--log" ); log && !state->game.server && !option_given ( arguments, "--serve" ) && !play::logging_open ( state->log, stock::text ( log ), why ) ) {
 
@@ -123,6 +134,7 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 		} else {
 
 			running_mishaps ( *state, arguments );
+			running_mods ( *state );
 			result = dedicated_serve ( arguments, state->game.name, state->online.going );
 
 		}
@@ -134,6 +146,7 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 		running_prompt ( *state, arguments );
 
 		running_mishaps ( *state, arguments );
+		running_mods ( *state );
 
 		stock::text self;
 		stock::text choice;
@@ -183,6 +196,17 @@ void program::running_saves ( ship::player_state& state, const stock::list < sto
 			state.play.photos.folder = stock::path_join ( settings, PHOTOS_FOLDER );
 
 	}
+
+}
+
+void program::running_mods ( ship::player_state& state ) {
+
+	if ( !state.play.in )
+		return;
+
+	for ( const ship::game_mod& one : state.mods )
+		if ( !one.trouble.empty ( ) )
+			play::telling_warn ( state.play.telling, *state.play.in, stock::writer ( ).add ( "the mod " ).add ( one.name ).add ( " is left out: " ).add ( one.trouble ).take ( ) );
 
 }
 

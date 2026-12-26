@@ -62,6 +62,18 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	if ( !player_mount ( state.folder, stock::path_stem ( path ), why ) || !player_extra ( state.folder, why ) )
 		return false;
 
+	if ( state.modded ) {
+
+		stock::text settings;
+
+		if ( os::folder_settings ( state.game.name.get ( ), settings ) != os::file_error::NONE )
+			settings = stock::text ( );
+
+		mods_look ( state.folder, settings, state.game.name, state.mods );
+		mods_mount ( state.folder, state.mods );
+
+	}
+
 	graphics::boards_open ( stock::path_join ( state.folder, PACKS_SHIPPED ) );
 
 	if ( !code::load_in_place ( stock::path_join ( state.folder, state.game.module ), state.module, why ) )

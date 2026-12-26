@@ -100,6 +100,32 @@ The Checks list warns when a file outside a part uses one inside it ([importing.
 
 Billets in a folder named `extra` beside the game are read after the game's own, in the order of their names. They add files or stand in for the game's.
 
+### Mods
+
+Players can change a shipped game with mods. A mod is one `.billet` file with files laid out like the game's own folder: a file with the path of one of the game's stands in for it, and the others are added. It can hold scenes, patterns, pictures, models, sounds, tables, deeds and minds, but no code, so a mod cannot run a program on the player's PC.
+
+`lathe mod <folder> --title "Snow"` makes one, with `--author`, `--version`, `--about` and `--game "Kite"`, which keeps it out of other games. `--out` names the file; without it the mod lies beside the folder. Whoever makes the mod needs Lathe but not the game's project. In the editor, `mod_make folder=C:/snow title=Snow` does the same for the open project. Instead of the options the folder can hold a file `mod.about`:
+
+```
+mod 1
+title "Snow"
+author "Robin"
+version "1.2"
+about "Covers every level in snow"
+game "Kite"
+```
+
+A mod goes into the `mods` folder beside the game or in the player's settings folder (`%APPDATA%\Kite\mods`), and is on from the next start. Mods are read after the game's own packs and extra content, by name; when two change the same file, the later one counts. The order and what is off are kept in `mods.list` in the settings folder.
+
+| Command | Does |
+| --- | --- |
+| `Kite.exe --mods` | Lists the mods, in their order, and why one is left out |
+| `Kite.exe --mod-off snow` or `--mod-on snow` | Turns one off or on, by the name of its file |
+| `Kite.exe --mod-last snow` | Moves one to the end, so it counts over the others |
+| `Kite.exe --no-mods` | Plays without any this time |
+
+A mod that is damaged or made for another game is left out, and the game's log says so. A mod can still break a game, with a scene that cannot be read for example; the message then names the mods that were on. In an online game every player and the server need the same mods. A ship is always checked without mods.
+
 ## The game file
 
 ```

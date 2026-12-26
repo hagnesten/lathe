@@ -4936,6 +4936,9 @@
     <Filter Include="src\program\measure">
       <UniqueIdentifier>{D49AE8E1-31EC-3725-A03F-FE2D03B5836F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\modding">
+      <UniqueIdentifier>{BD1F0E76-FA65-9F14-E363-22FBFD0D1F25}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\outposts">
       <UniqueIdentifier>{9861204A-5CDB-2AFA-6620-8DD35CD657A7}</UniqueIdentifier>
     </Filter>
@@ -5109,6 +5112,9 @@
     </Filter>
     <Filter Include="src\ship\meter">
       <UniqueIdentifier>{CE4BA473-ACC6-9E4F-64EC-E1DEC7446D9B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ship\mods">
+      <UniqueIdentifier>{9A85E931-09F3-21E1-BAE3-22BA743D017D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ship\player">
       <UniqueIdentifier>{BBF2B2CF-B221-F446-5E49-10FF8A106D03}</UniqueIdentifier>
@@ -6297,6 +6303,9 @@
     </Filter>
     <Filter Include="src\workshop\mixing">
       <UniqueIdentifier>{528F007F-2412-8929-6FEC-0BE0CBE835D0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\modding">
+      <UniqueIdentifier>{E7ECAE6F-4EFD-4224-DBF5-3D1354B8B518}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\molding">
       <UniqueIdentifier>{9BDC5B25-E9EC-313E-C064-E9244694C57E}</UniqueIdentifier>
@@ -11526,6 +11535,9 @@
     <ClCompile Include="src\program\measure\measure.cpp">
       <Filter>src\program\measure</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\modding\modding.cpp">
+      <Filter>src\program\modding</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\outposts\outposts.cpp">
       <Filter>src\program\outposts</Filter>
     </ClCompile>
@@ -11681,6 +11693,9 @@
     </ClCompile>
     <ClCompile Include="src\ship\meter\meter.cpp">
       <Filter>src\ship\meter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ship\mods\mods.cpp">
+      <Filter>src\ship\mods</Filter>
     </ClCompile>
     <ClCompile Include="src\ship\player\player.cpp">
       <Filter>src\ship\player</Filter>
@@ -12701,6 +12716,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\mixing\mixing.cpp">
       <Filter>src\workshop\mixing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\modding\modding.cpp">
+      <Filter>src\workshop\modding</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\molding\molding.cpp">
       <Filter>src\workshop\molding</Filter>
@@ -18098,6 +18116,9 @@
     <ClInclude Include="src\program\measure\measure.h">
       <Filter>src\program\measure</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\modding\modding.h">
+      <Filter>src\program\modding</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\outposts\outposts.h">
       <Filter>src\program\outposts</Filter>
     </ClInclude>
@@ -18259,6 +18280,9 @@
     </ClInclude>
     <ClInclude Include="src\ship\meter\meter.h">
       <Filter>src\ship\meter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ship\mods\mods.h">
+      <Filter>src\ship\mods</Filter>
     </ClInclude>
     <ClInclude Include="src\ship\player\player.h">
       <Filter>src\ship\player</Filter>
@@ -19321,6 +19345,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\mixing\mixing.h">
       <Filter>src\workshop\mixing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\modding\modding.h">
+      <Filter>src\workshop\modding</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\molding\molding.h">
       <Filter>src\workshop\molding</Filter>
