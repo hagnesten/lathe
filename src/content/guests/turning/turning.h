@@ -81,6 +81,7 @@ namespace content {
 		int32_t shown_file = CENSUS_NONE;
 		uint64_t shown_key = 0;
 		int64_t order = 0;
+		stock::group < int64_t > hidden;
 		bool flat = false;
 		bool mirrored = false;
 		stock::list < guest_stand > stands;
@@ -102,6 +103,8 @@ namespace content {
 	bool turning_skin ( guest_turn& turn, int32_t stand, const guest_part& part );
 
 	void turning_act ( guest_turn& turn, uint64_t key, int32_t model, const guest_link& machine );
+
+	bool turning_stands ( const guest_turn& turn, int64_t object );
 
 	void turning_sort ( guest_turn& turn, stock::list < int32_t >& list );
 

@@ -1165,11 +1165,17 @@
     <Filter Include="src\content\guests\coating">
       <UniqueIdentifier>{4388A9B0-D2AB-6D8F-0080-4251022B9FFB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\guests\coupling">
+      <UniqueIdentifier>{1412AB02-6210-5B65-8A90-6105F533BBFA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\guests\crates">
       <UniqueIdentifier>{B3A47FD0-D1FA-8629-85C6-92D442DB0B30}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\content\guests\directing">
       <UniqueIdentifier>{3584FAE8-D81A-765C-6F45-321C6255ECFD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\guests\fitting">
+      <UniqueIdentifier>{70B12116-3429-54F3-AC69-242EB4C2404A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\content\guests\leveling">
       <UniqueIdentifier>{CA10EFCB-9752-5041-A1C2-4B75F9D2905F}</UniqueIdentifier>
@@ -7965,11 +7971,17 @@
     <ClCompile Include="src\content\guests\coating\coating.cpp">
       <Filter>src\content\guests\coating</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\guests\coupling\coupling.cpp">
+      <Filter>src\content\guests\coupling</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\guests\crates\crates.cpp">
       <Filter>src\content\guests\crates</Filter>
     </ClCompile>
     <ClCompile Include="src\content\guests\directing\directing.cpp">
       <Filter>src\content\guests\directing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\guests\fitting\fitting.cpp">
+      <Filter>src\content\guests\fitting</Filter>
     </ClCompile>
     <ClCompile Include="src\content\guests\leveling\leveling.cpp">
       <Filter>src\content\guests\leveling</Filter>
@@ -14186,11 +14198,17 @@
     <ClInclude Include="src\content\guests\coating\coating.h">
       <Filter>src\content\guests\coating</Filter>
     </ClInclude>
+    <ClInclude Include="src\content\guests\coupling\coupling.h">
+      <Filter>src\content\guests\coupling</Filter>
+    </ClInclude>
     <ClInclude Include="src\content\guests\crates\crates.h">
       <Filter>src\content\guests\crates</Filter>
     </ClInclude>
     <ClInclude Include="src\content\guests\directing\directing.h">
       <Filter>src\content\guests\directing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\guests\fitting\fitting.h">
+      <Filter>src\content\guests\fitting</Filter>
     </ClInclude>
     <ClInclude Include="src\content\guests\leveling\leveling.h">
       <Filter>src\content\guests\leveling</Filter>

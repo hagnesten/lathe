@@ -642,6 +642,11 @@ A `.unitypackage`, as Unity exports one, comes over the same way, into a folder 
 | Cameras | `camera_3d`. One without perspective keeps the height it shows |
 | Particle systems | `particles_3d`, on an entity under the object |
 | Rigid bodies and colliders | `rigid_body_3d`, `collider_3d`. A mesh collider takes the shape of its model, and further colliders of one body become parts of it |
+| Joints, in 3D and 2D | `joint_3d` with `joint_axes_3d`, `joint_2d`, with their motors, limits, springs and the force that breaks them. Further joints of one object stand on entities of their own under it |
+| Character controllers and navigation agents | `walker` and `nav_agent_3d` |
+| Trails and lines | `trail_3d` and `line_3d`, in the first color of a line and its width at the start |
+| Levels of detail, `LODGroup` | The nearest level alone; Lathe makes its own simpler models |
+| Fog and sky of the scene | `fog_3d` and `sky_3d` on entities of their own, with the panorama of the sky's material |
 
 ![A small harbor scene written in Unity's file format, brought into Lathe and playing, with the keeper waving through the arms layer of the animator](../media/unity-project.png)
 
@@ -653,6 +658,12 @@ A scene or prefab that holds more 2D parts than 3D ones and no camera with persp
 - Objects mirrored by a negative scale or by half a turn around Y are mirrored with everything under them.
 - Sorting layers come first and orders second, as in Unity: a sprite one sorting layer up gets a `layer` higher by 65,536.
 - An outline holds 32 points; one with more loses those that change it least. Holes in an outline are filled, a capsule that lies on its side becomes a box, and an edge collider holds on one side only: above, or inside when it is closed. `porting.txt` counts them.
+
+### Joints
+
+Unity puts a wheel joint on the car, Lathe draws its axis from the body that carries the wheel. The import turns the two around, so the joint stays on the car and names the wheel as its `body`. Left out and counted in `porting.txt` are the springs of hinges, the drives of configurable joints, and joints to a body that is not in the scene. A 2D distance joint that only pulls holds its length as well.
+
+A `walker` stands on its entity's place. A character controller whose capsule does not start there is counted, so that what is under it can be moved up.
 
 ### Animators
 

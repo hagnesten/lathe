@@ -1,6 +1,8 @@
 #include "content/guests/turning/turning.h"
 #include "content/guests/acting/acting.h"
 #include "content/guests/coating/coating.h"
+#include "content/guests/coupling/coupling.h"
+#include "content/guests/fitting/fitting.h"
 #include "content/guests/leveling/leveling.h"
 #include "content/guests/sparking/sparking.h"
 #include "content/guests/stamping/stamping.h"
@@ -32,6 +34,8 @@ bool content::turning_scene ( guest_company& company, int32_t file, const stock:
 
 	for ( int32_t i = 0; i < roots.count ( ); i++ )
 		turning_stand ( turn, roots [ i ], 0, i, false );
+
+	fitting_scene ( turn, roots.count ( ) );
 
 	return true;
 
@@ -96,6 +100,7 @@ void content::turning_gather ( guest_turn& turn, stock::list < int32_t >& roots 
 	for ( guest_stand& one : turn.stands )
 		turning_sort ( turn, one.kids );
 
+	fitting_hide ( turn );
 	turning_leads ( turn );
 
 }
@@ -118,7 +123,7 @@ void content::turning_leads ( guest_turn& turn ) {
 
 	for ( int32_t i = 0; i < turn.stands.count ( ); i++ )
 		for ( int32_t at : turn.stands [ i ].others )
-			if ( turn.cast.parts [ at ].type == TURNING_SKIN && casting_whole ( turn.cast.parts [ at ], "m_Enabled", nullptr, 1 ) != 0 && turning_skin ( turn, i, turn.cast.parts [ at ] ) && turn.skins.back ( ).led >= 0 )
+			if ( turn.cast.parts [ at ].type == TURNING_SKIN && !turn.hidden.has ( turn.cast.parts [ at ].id ) && casting_whole ( turn.cast.parts [ at ], "m_Enabled", nullptr, 1 ) != 0 && turning_skin ( turn, i, turn.cast.parts [ at ] ) && turn.skins.back ( ).led >= 0 )
 				used [ turn.skins.back ( ).led ] = true;
 
 	for ( int32_t i = 0; i < turn.stands.count ( ); i++ ) {
@@ -243,6 +248,29 @@ void content::turning_act ( guest_turn& turn, uint64_t key, int32_t model, const
 
 }
 
+bool content::turning_stands ( const guest_turn& turn, int64_t object ) {
+
+	const int32_t* found = turn.stand_at.find ( object );
+	int32_t at = found ? *found : CENSUS_NONE;
+
+	for ( int32_t i = 0; i < TURNING_DEEPEST && at >= 0; i++ ) {
+
+		const guest_stand& one = turn.stands [ at ];
+
+		if ( one.place < 0 || turn.cast.parts [ one.place ].type == CASTING_RECTANGLE )
+			return false;
+
+		if ( one.above < 0 )
+			return turn.cast.parts [ one.place ].father == 0;
+
+		at = one.above;
+
+	}
+
+	return false;
+
+}
+
 void content::turning_sort ( guest_turn& turn, stock::list < int32_t >& list ) {
 
 	stock::sort_stable ( list, [ & ] ( int32_t a, int32_t b ) {
@@ -309,6 +337,7 @@ void content::turning_stand ( guest_turn& turn, int32_t stand, uint64_t above, i
 	turning_shown ( turn, one, key, name );
 	turning_solids ( turn, one, key, name, body, moved );
 	leveling_solids ( turn, one, key, moved );
+	coupling_put ( turn, one, key );
 
 	if ( turn.depth >= TURNING_DEEPEST ) {
 
@@ -394,7 +423,7 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 	for ( int32_t at : stand.others ) {
 
 		const guest_part& part = turn.cast.parts [ at ];
-		bool on = casting_whole ( part, "m_Enabled", nullptr, 1 ) != 0;
+		bool on = casting_whole ( part, "m_Enabled", nullptr, 1 ) != 0 && !turn.hidden.has ( part.id );
 
 		if ( part.type == 33 )
 			filter = &part;
@@ -410,6 +439,8 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 			stamping_put ( turn, part, key );
 		else if ( part.type == 114 )
 			turning_script ( turn, part, name );
+		else if ( fitting_put ( turn, part, key, name ) || coupling_kind ( part ) != guest_joint::NONE )
+			continue;
 		else if ( part.type == SPARKING_KIND )
 			sparking_put ( turn, stand, part, key, name );
 		else if ( part.type != 54 && part.type != 81 && part.type != SPARKING_DRAWN && part.type != TURNING_LEAD && part.type != TURNING_SKIN && part.type != STAMPING_KIND && part.type != LEVELING_GROUP && !leveling_known ( part ) && !turning_is_collider ( part ) && part.from )

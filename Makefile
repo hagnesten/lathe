@@ -416,8 +416,10 @@ SOURCES = \
 	src/content/guests/casting/casting.cpp \
 	src/content/guests/census/census.cpp \
 	src/content/guests/coating/coating.cpp \
+	src/content/guests/coupling/coupling.cpp \
 	src/content/guests/crates/crates.cpp \
 	src/content/guests/directing/directing.cpp \
+	src/content/guests/fitting/fitting.cpp \
 	src/content/guests/leveling/leveling.cpp \
 	src/content/guests/miming/miming.cpp \
 	src/content/guests/sheets/sheets.cpp \
@@ -2519,8 +2521,10 @@ HEADERS = \
 	src/content/guests/casting/casting.h \
 	src/content/guests/census/census.h \
 	src/content/guests/coating/coating.h \
+	src/content/guests/coupling/coupling.h \
 	src/content/guests/crates/crates.h \
 	src/content/guests/directing/directing.h \
+	src/content/guests/fitting/fitting.h \
 	src/content/guests/leveling/leveling.h \
 	src/content/guests/miming/miming.h \
 	src/content/guests/sheets/sheets.h \
