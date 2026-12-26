@@ -52,7 +52,9 @@ A variable font holds many weights, widths or slants in one file, and a collecti
 
 Two weights of one file in one game are two copies of the file, each with its own `style`. A style the font does not have is named under Damaged files in the [file checks](#checks), with the ones it does have, and the font's standard style is used.
 
-TrueType outlines vary. A variable font with PostScript outlines (CFF2), a font whose letters are pictures (most emoji fonts), a web font (WOFF, WOFF2) and a Type 1 font are not read, and Lathe says which it is. The places of loose accents and changes of letter forms at heavy weights are those of the standard style.
+TrueType outlines vary. A variable font with PostScript outlines (CFF2), a font whose letters are pictures (most emoji fonts) and a Type 1 font are not read, and Lathe says which it is. The places of loose accents and changes of letter forms at heavy weights are those of the standard style.
+
+Web fonts (`.woff`, `.woff2`) are used like the fonts they were packed from, `style` and `letters` included: Lathe unpacks them as they load (`src/fonts/web`, `src/stock/codecs/brotli`), and a shipped game holds the unpacked font.
 
 ### Fonts for the game's languages
 

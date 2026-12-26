@@ -2016,6 +2016,14 @@
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
       <lathe_quick_part>src/fonts/file/cff/cff.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\fonts\web\glyphs\glyphs.cpp">
+      <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
+      <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\fonts\web\opening\opening.cpp">
+      <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
+      <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\fonts\writing\builder\builder.cpp">
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
       <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
@@ -6244,6 +6252,14 @@
       <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
       <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\stock\codecs\brotli\unpacking\unpacking.cpp">
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
+      <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\brotli\words\words.cpp">
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
+      <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\stock\codecs\crc\crc.cpp">
       <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
       <lathe_quick_part>src/stock/codecs/adler/adler.cpp</lathe_quick_part>
@@ -8492,6 +8508,8 @@
     <ClInclude Include="src\fonts\text\reordering\reordering.h" />
     <ClInclude Include="src\fonts\text\shaping\shaping.h" />
     <ClInclude Include="src\fonts\text\spares\spares.h" />
+    <ClInclude Include="src\fonts\web\glyphs\glyphs.h" />
+    <ClInclude Include="src\fonts\web\opening\opening.h" />
     <ClInclude Include="src\fonts\writing\builder\builder.h" />
     <ClInclude Include="src\fonts\writing\styling\styling.h" />
     <ClInclude Include="src\fonts\writing\trimming\trimming.h" />
@@ -9579,6 +9597,8 @@
     <ClInclude Include="src\stock\ciphers\signing\signing.h" />
     <ClInclude Include="src\stock\codecs\adler\adler.h" />
     <ClInclude Include="src\stock\codecs\base64\base64.h" />
+    <ClInclude Include="src\stock\codecs\brotli\unpacking\unpacking.h" />
+    <ClInclude Include="src\stock\codecs\brotli\words\words.h" />
     <ClInclude Include="src\stock\codecs\crc\crc.h" />
     <ClInclude Include="src\stock\codecs\deflate\deflate.h" />
     <ClInclude Include="src\stock\codecs\hashing\hashing.h" />

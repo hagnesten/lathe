@@ -565,6 +565,8 @@ SOURCES = \
 	src/fonts/text/reordering/reordering.cpp \
 	src/fonts/text/shaping/shaping.cpp \
 	src/fonts/text/spares/spares.cpp \
+	src/fonts/web/glyphs/glyphs.cpp \
+	src/fonts/web/opening/opening.cpp \
 	src/fonts/writing/builder/builder.cpp \
 	src/fonts/writing/styling/styling.cpp \
 	src/fonts/writing/trimming/trimming.cpp \
@@ -1650,6 +1652,8 @@ SOURCES = \
 	src/stock/ciphers/signing/signing.cpp \
 	src/stock/codecs/adler/adler.cpp \
 	src/stock/codecs/base64/base64.cpp \
+	src/stock/codecs/brotli/unpacking/unpacking.cpp \
+	src/stock/codecs/brotli/words/words.cpp \
 	src/stock/codecs/crc/crc.cpp \
 	src/stock/codecs/deflate/deflate.cpp \
 	src/stock/codecs/hashing/hashing.cpp \
@@ -2620,6 +2624,8 @@ HEADERS = \
 	src/fonts/text/reordering/reordering.h \
 	src/fonts/text/shaping/shaping.h \
 	src/fonts/text/spares/spares.h \
+	src/fonts/web/glyphs/glyphs.h \
+	src/fonts/web/opening/opening.h \
 	src/fonts/writing/builder/builder.h \
 	src/fonts/writing/styling/styling.h \
 	src/fonts/writing/trimming/trimming.h \
@@ -3721,6 +3727,8 @@ HEADERS = \
 	src/stock/ciphers/signing/signing.h \
 	src/stock/codecs/adler/adler.h \
 	src/stock/codecs/base64/base64.h \
+	src/stock/codecs/brotli/unpacking/unpacking.h \
+	src/stock/codecs/brotli/words/words.h \
 	src/stock/codecs/crc/crc.h \
 	src/stock/codecs/deflate/deflate.h \
 	src/stock/codecs/hashing/hashing.h \

@@ -182,7 +182,7 @@ class title
 | Line | Sets |
 | --- | --- |
 | `screen`, `match`, `safe`, `insets` | The screen fit ([Scaling and the safe area](#scaling-and-the-safe-area)) |
-| `font name "path"` | A TrueType or OpenType font from the game's folder, up to 8 |
+| `font name "path"` | A TrueType, OpenType or web font (`.ttf`, `.otf`, `.ttc`, `.woff`, `.woff2`) from the game's folder, up to 8 |
 | `tone name color` | One of the shared tones: `background`, `panel`, `raised`, `border`, `text`, `text_dim`, `accent`, `accent_text`, `control`, `control_hover`, `control_press`, `accent_soft`, `warning`, `danger` |
 | `size name number` | `text` (the text size), `control` (a control's height), `radius`, `space`, `space_small`, `space_large` |
 | `wrap`, `navigate`, `confirm`, `back`, `push`, `repeat`, `step`, `blocks` | Focus and screens ([Focus, keyboard and gamepad](#focus-keyboard-and-gamepad), [Screens](#screens)) |

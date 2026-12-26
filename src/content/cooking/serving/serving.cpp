@@ -4,6 +4,7 @@
 #include "content/cooking/sounds/sounds.h"
 #include "content/following/following.h"
 #include "content/teaching/teaching.h"
+#include "fonts/web/opening/opening.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
@@ -264,10 +265,12 @@ bool content::serving_changes ( const stock::text& path ) {
 
 	stock::list < settled_setting > settled;
 
-	if ( borrowing_of ( path ) )
+	stock::text ending = stock::path_extension ( path );
+
+	if ( borrowing_of ( path ) || stock::equal_folded ( ending.get ( ), "woff" ) || stock::equal_folded ( ending.get ( ), "woff2" ) )
 		return true;
 
-	return kinds_built ( stock::path_extension ( path ) ) == asset_kind::NONE ? teaching_kind ( stock::path_extension ( path ) ) != asset_kind::NONE : serving_cooks ( kinds_of ( path ) ) && serving_settled ( path, settled );
+	return kinds_built ( ending ) == asset_kind::NONE ? teaching_kind ( ending ) != asset_kind::NONE : serving_cooks ( kinds_of ( path ) ) && serving_settled ( path, settled );
 
 }
 
@@ -409,6 +412,9 @@ os::file_error content::serving_load ( const stock::text& path, stock::list < ui
 		return os::file_error::FAILED;
 
 	}
+
+	if ( loaded == os::file_error::NONE && kind == asset_kind::FONT )
+		fonts::web_settle ( out );
 
 	if ( loaded != os::file_error::NONE || !serving_cooks ( kind ) || ( kind == asset_kind::PICTURE && !pictures_fit ( out.data ( ), out.count ( ) ) ) )
 		return loaded;

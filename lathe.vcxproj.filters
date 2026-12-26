@@ -1699,6 +1699,15 @@
     <Filter Include="src\fonts\text\spares">
       <UniqueIdentifier>{5ED5A936-31CF-2804-8FC7-ACB41CADA08E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fonts\web">
+      <UniqueIdentifier>{271CD991-EE2C-5EE7-BDB3-58C0073E5CB3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\web\glyphs">
+      <UniqueIdentifier>{282E8A68-6294-54F5-857B-DA011BA126EF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\web\opening">
+      <UniqueIdentifier>{DC5EAFD6-6DE3-5812-9548-1B7AECEEB38E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fonts\writing">
       <UniqueIdentifier>{6B7915C7-A262-44D2-49D3-68BD3C89ADA1}</UniqueIdentifier>
     </Filter>
@@ -5317,6 +5326,15 @@
     <Filter Include="src\stock\codecs\base64">
       <UniqueIdentifier>{4A866C3F-9BDA-B78B-472A-6637C3877360}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\codecs\brotli">
+      <UniqueIdentifier>{3F8E9CC7-5240-592D-8C0C-5386E297966D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\brotli\unpacking">
+      <UniqueIdentifier>{FA364347-18A7-5943-983F-76EE4A6C8F66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\brotli\words">
+      <UniqueIdentifier>{34BACFDE-C585-5192-9FA7-BC419FFEE215}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\codecs\crc">
       <UniqueIdentifier>{B96EB581-DD20-E4C4-403E-A0DE38B78C9B}</UniqueIdentifier>
     </Filter>
@@ -8231,6 +8249,12 @@
     </ClCompile>
     <ClCompile Include="src\fonts\text\spares\spares.cpp">
       <Filter>src\fonts\text\spares</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\web\glyphs\glyphs.cpp">
+      <Filter>src\fonts\web\glyphs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\web\opening\opening.cpp">
+      <Filter>src\fonts\web\opening</Filter>
     </ClCompile>
     <ClCompile Include="src\fonts\writing\builder\builder.cpp">
       <Filter>src\fonts\writing\builder</Filter>
@@ -11403,6 +11427,12 @@
     <ClCompile Include="src\stock\codecs\base64\base64.cpp">
       <Filter>src\stock\codecs\base64</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\codecs\brotli\unpacking\unpacking.cpp">
+      <Filter>src\stock\codecs\brotli\unpacking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\brotli\words\words.cpp">
+      <Filter>src\stock\codecs\brotli\words</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\codecs\crc\crc.cpp">
       <Filter>src\stock\codecs\crc</Filter>
     </ClCompile>
@@ -14308,6 +14338,12 @@
     </ClInclude>
     <ClInclude Include="src\fonts\text\spares\spares.h">
       <Filter>src\fonts\text\spares</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\web\glyphs\glyphs.h">
+      <Filter>src\fonts\web\glyphs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\web\opening\opening.h">
+      <Filter>src\fonts\web\opening</Filter>
     </ClInclude>
     <ClInclude Include="src\fonts\writing\builder\builder.h">
       <Filter>src\fonts\writing\builder</Filter>
@@ -17569,6 +17605,12 @@
     </ClInclude>
     <ClInclude Include="src\stock\codecs\base64\base64.h">
       <Filter>src\stock\codecs\base64</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\brotli\unpacking\unpacking.h">
+      <Filter>src\stock\codecs\brotli\unpacking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\brotli\words\words.h">
+      <Filter>src\stock\codecs\brotli\words</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\codecs\crc\crc.h">
       <Filter>src\stock\codecs\crc</Filter>

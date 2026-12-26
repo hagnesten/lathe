@@ -5,6 +5,7 @@
 #include "workshop/querying/querying.h"
 #include "workshop/rigging/rigging.h"
 #include "content/kinds/kinds.h"
+#include "fonts/web/opening/opening.h"
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
 #include "stock/essentials/basics/basics.h"
@@ -102,7 +103,12 @@ void workshop::looking_look ( looking_sheet& sheet, const project* game ) {
 	if ( !found || !sheet.letters )
 		return;
 
-	if ( os::file_load ( full, sheet.font.bytes ) != os::file_error::NONE )
+	bool loaded = os::file_load ( full, sheet.font.bytes ) == os::file_error::NONE;
+
+	if ( loaded )
+		fonts::web_settle ( sheet.font.bytes );
+
+	if ( !loaded )
 		sheet.problem = stock::text ( "The file cannot be read" );
 	else if ( const char* problem = fonts::face_problem ( fonts::view { sheet.font.bytes.data ( ), sheet.font.bytes.count ( ) } ) )
 		sheet.problem = stock::writer ( ).add ( "The font does not open: " ).add ( problem ).take ( );

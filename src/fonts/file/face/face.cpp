@@ -183,7 +183,7 @@ const char* fonts::face_problem ( const view& file ) {
 	face opened;
 
 	if ( file.u32 ( 0 ) == tag ( "wOFF" ) || file.u32 ( 0 ) == tag ( "wOF2" ) )
-		return "it is a web font (WOFF); Lathe reads the TTF or OTF it was made from";
+		return "the web font is damaged or cut short";
 
 	if ( file.u32 ( 0 ) == tag ( "typ1" ) || file.u32 ( 0 ) == 0x25215053u || file.u16 ( 0 ) == 0x8001 )
 		return "it is a PostScript Type 1 font; Lathe reads TTF, OTF, TTC and OTC";

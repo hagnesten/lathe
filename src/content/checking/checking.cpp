@@ -6,6 +6,7 @@
 #include "content/teaching/teaching.h"
 #include "films/files/reading/reading.h"
 #include "fonts/file/face/face.h"
+#include "fonts/web/opening/opening.h"
 #include "fonts/writing/styling/styling.h"
 #include "gui/game/sheet/sheet.h"
 #include "image/decoding/decoding.h"
@@ -529,6 +530,9 @@ void content::checking_read ( const link_file& one, check_file& out ) {
 
 	if ( !serving_turn ( one.path, bytes, out.why ) )
 		return;
+
+	if ( one.kind == asset_kind::FONT )
+		fonts::web_settle ( bytes );
 
 	out.fine = checking_opens ( one.path, one.kind, bytes, out.why );
 
