@@ -16,6 +16,8 @@ namespace graphics {
 
 	bool skies_air ( mesh_drawer& drawer, gpu::commands list, const mesh_light& light );
 
+	gpu::texture skies_beneath ( const mesh_drawer& drawer );
+
 	gpu::texture skies_texture ( const mesh_drawer& drawer );
 
 	gpu::bind_set skies_set ( mesh_drawer& drawer );

@@ -56,7 +56,7 @@ namespace graphics {
 
 	void air_brush_end ( gpu::device on, const air_brush& which );
 
-	void air_rough_knobs ( int32_t level, float* out );
+	void air_rough_knobs ( int32_t level, int32_t wide, float* out );
 
 	bool air_begin ( air_painter& painter, gpu::device on );
 

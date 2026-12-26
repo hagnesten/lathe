@@ -127,6 +127,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] buffer < uint > mesh_baked_corners;\n"
 	"[pass] texture2d_array mesh_baked;\n"
 	"[pass] texture2d_array mesh_silvers;\n"
+	"[pass] texture2d mesh_sky_even;\n"
 	"\n"
 	"struct mesh_to_pixel {\n"
 	"\tfloat4 position : position;\n"
@@ -220,8 +221,14 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn middle + ( mesh_lamps [ 21u ].rgb - middle ) * share.x + ( mesh_lamps [ 23u ].rgb - middle ) * share.y;\n"
 	"}\n"
 	"\n"
+	"float2 mesh_panorama_at ( float3 toward ) {\n"
+	"\treturn float2 ( atan2 ( toward.x, -toward.z ) * 0.15915494 + 0.5, acos ( clamp ( toward.y, -1.0, 1.0 ) ) * 0.31830989 );\n"
+	"}\n"
+	"\n"
 	"float3 mesh_sky_lit ( float3 n ) {\n"
 	"\tfloat strength = mesh_lamps [ 21u ].w;\n"
+	"\tif ( mesh_lamps [ 22u ].w > 1.5 )\n"
+	"\t\treturn sample_level ( mesh_sky_even, mesh_sky_filter, mesh_panorama_at ( n ), 0 ).rgb * strength;\n"
 	"\tif ( mesh_lamps [ 33u ].w > 0 ) {\n"
 	"\t\tfloat3 at = mesh_sky_turned ( n );\n"
 	"\t\tfloat3 heard = mesh_lamps [ 24u ].rgb * 0.282095;\n"
@@ -233,10 +240,6 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tif ( mesh_lamps [ 22u ].w > 0.5 )\n"
 	"\t\treturn mesh_sky_between ( mesh_answer ( sign ( n.y ) * sqrt ( abs ( n.y ) ) * 0.5 + 0.5, 33.0 ).ba ) * strength;\n"
 	"\treturn mesh_camera.ambient.rgb * ( 0.8 + 0.2 * n.y );\n"
-	"}\n"
-	"\n"
-	"float2 mesh_panorama_at ( float3 toward ) {\n"
-	"\treturn float2 ( atan2 ( toward.x, -toward.z ) * 0.15915494 + 0.5, acos ( clamp ( toward.y, -1.0, 1.0 ) ) * 0.31830989 );\n"
 	"}\n"
 	"\n"
 	"float3 mesh_sky_seen ( float3 toward, float rough ) {\n"
@@ -2739,7 +2742,7 @@ void graphics::meshes_pass_items ( mesh_drawer& drawer, int64_t offset, gpu::tex
 	items [ 5 ].slot = drawer.sky_filter_binding;
 	items [ 5 ].filter = drawer.sky_filter;
 	items [ 6 ].slot = drawer.sky_rough_binding;
-	items [ 6 ].picture = gpu::texture_view ( drawer.on, drawer.airy ? drawer.air.rough : drawer.sky_rough.value ? drawer.sky_rough : drawer.white );
+	items [ 6 ].picture = gpu::texture_view ( drawer.on, drawer.overcasts ? drawer.overcast.rough : drawer.airy ? drawer.air.rough : drawer.sky_rough.value ? drawer.sky_rough : drawer.white );
 	items [ 7 ].slot = drawer.response_binding;
 	items [ 7 ].picture = gpu::texture_view ( drawer.on, drawer.response );
 	items [ 8 ].slot = drawer.behind_binding;
@@ -2776,6 +2779,8 @@ void graphics::meshes_pass_items ( mesh_drawer& drawer, int64_t offset, gpu::tex
 	items [ 23 ].picture = gpu::texture_view ( drawer.on, drawer.baked.picture.value ? drawer.baked.picture : drawer.no_surrounds );
 	items [ 24 ].slot = drawer.silvers_binding;
 	items [ 24 ].picture = gpu::texture_view ( drawer.on, drawer.silvers && !drawer.silvers->looks.empty ( ) ? drawer.silvers->picture : drawer.no_surrounds );
+	items [ 25 ].slot = drawer.sky_even_binding;
+	items [ 25 ].picture = gpu::texture_view ( drawer.on, drawer.overcasts ? drawer.overcast.even : drawer.white );
 
 }
 
@@ -2783,6 +2788,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 
 	uint32_t buffer = drawer.lamp_memory.buffer.value;
 	gpu::texture sky = skies_texture ( drawer );
+	gpu::texture beneath = skies_beneath ( drawer );
 	gpu::texture deep = drawer.nearby ? drawer.nearby->deep : drawer.white;
 	gpu::texture before = drawer.mirror.before ? drawer.mirror.before->light.picture : drawer.white;
 	uint32_t silvers = drawer.silvers && !drawer.silvers->looks.empty ( ) ? drawer.silvers->picture.value : 0;
@@ -2794,7 +2800,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	bool stale = false;
 
 	for ( const mesh_lamp_set& one : drawer.lamp_sets )
-		stale = stale || ( one.buffer != buffer && one.buffer != drawer.lamp_memory.resting.value ) || one.sky != sky.value;
+		stale = stale || ( one.buffer != buffer && one.buffer != drawer.lamp_memory.resting.value ) || ( one.sky != beneath.value && one.sky != drawer.overcast.panorama.value );
 
 	if ( stale || drawer.lamp_sets.count ( ) >= MESH_LAMP_SETS_MOST )
 		meshes_lamp_sets_drop ( drawer );
@@ -2931,6 +2937,7 @@ bool graphics::meshes_program_begin ( mesh_drawer& drawer ) {
 	drawer.baked.points_binding = shaders_binding ( vertex_code.reflect, "mesh_baked_corners" );
 	drawer.baked.picture_binding = shaders_binding ( pixel_code.reflect, "mesh_baked" );
 	drawer.silvers_binding = shaders_binding ( pixel_code.reflect, "mesh_silvers" );
+	drawer.sky_even_binding = shaders_binding ( pixel_code.reflect, "mesh_sky_even" );
 	drawer.material_bindings [ 0 ] = shaders_binding ( pixel_code.reflect, "mesh_picture" );
 	drawer.material_bindings [ 1 ] = shaders_binding ( pixel_code.reflect, "mesh_bumps" );
 	drawer.material_bindings [ 2 ] = shaders_binding ( pixel_code.reflect, "mesh_finish" );
@@ -3251,6 +3258,10 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::bind_set_destroy ( drawer.on, drawer.panorama_set );
 	gpu::texture_destroy ( drawer.on, drawer.sky_picture );
 	gpu::texture_destroy ( drawer.on, drawer.sky_rough );
+
+	if ( gpu::device_valid ( drawer.overcast.on ) )
+		overcast_end ( drawer.overcast );
+
 	air_end ( drawer.air );
 	surrounds_end ( drawer.surrounds );
 	gpu::texture_destroy ( drawer.on, drawer.no_surrounds );
@@ -3474,7 +3485,14 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 
 	meshes_light_head ( light, head );
 
-	if ( skies_ready ( drawer, light ) ) {
+	if ( drawer.overcasts ) {
+
+		head [ MESH_LIGHT_PANORAMA * 4 ] = 1.0f;
+		head [ MESH_LIGHT_PANORAMA * 4 + 2 ] = static_cast < float > ( OVERCAST_WIDE ) / stock::pi_float;
+		head [ MESH_LIGHT_PANORAMA * 4 + 3 ] = 1.0f;
+		head [ ( MESH_LIGHT_SKY + 1 ) * 4 + 3 ] = 2.0f;
+
+	} else if ( skies_ready ( drawer, light ) ) {
 
 		const float* lit = light.air.on ? drawer.air.lit : drawer.sky_sh;
 		float turn = light.sky_turn * stock::pi_float / 180.0f;

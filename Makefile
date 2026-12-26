@@ -703,6 +703,7 @@ SOURCES = \
 	src/graphics/nights/nights.cpp \
 	src/graphics/notes/notes.cpp \
 	src/graphics/offscreen/offscreen.cpp \
+	src/graphics/overcast/overcast.cpp \
 	src/graphics/overlaps/overlaps.cpp \
 	src/graphics/packing/packing.cpp \
 	src/graphics/packs/packs.cpp \
@@ -2877,6 +2878,7 @@ HEADERS = \
 	src/graphics/nights/nights.h \
 	src/graphics/notes/notes.h \
 	src/graphics/offscreen/offscreen.h \
+	src/graphics/overcast/overcast.h \
 	src/graphics/overlaps/overlaps.h \
 	src/graphics/packing/packing.h \
 	src/graphics/packs/packs.h \

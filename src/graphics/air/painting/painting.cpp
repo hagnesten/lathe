@@ -343,12 +343,12 @@ void graphics::air_lit_make ( const air_tables& from, const air_look& look, cons
 
 }
 
-void graphics::air_rough_knobs ( int32_t level, float* out ) {
+void graphics::air_rough_knobs ( int32_t level, int32_t wide, float* out ) {
 
 	float rough = stock::exp2 ( static_cast < float > ( level - AIR_ROUGH_LEVELS + 1 ) * 0.5f );
 
 	out [ 0 ] = rough * rough;
-	out [ 1 ] = static_cast < float > ( AIR_PANORAMA_WIDE * AIR_PANORAMA_WIDE / 2 ) / ( 4.0f * stock::pi_float );
+	out [ 1 ] = static_cast < float > ( wide * wide / 2 ) / ( 4.0f * stock::pi_float );
 
 }
 
@@ -409,7 +409,7 @@ bool graphics::air_paint ( air_painter& painter, gpu::commands list, const air_l
 
 	for ( int32_t i = 0; fine && i < AIR_ROUGH_LEVELS; i++ ) {
 
-		air_rough_knobs ( i, knobs );
+		air_rough_knobs ( i, AIR_PANORAMA_WIDE, knobs );
 		fine = air_brush_draw ( painter.brushes [ 2 ], list, painter.roughs [ i ], AIR_ROUGH_WIDE >> i, painter.sources [ AIR_PANORAMA_MIPS ], knobs );
 
 	}

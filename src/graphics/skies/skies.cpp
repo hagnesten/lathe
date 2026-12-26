@@ -204,15 +204,21 @@ bool graphics::skies_air ( mesh_drawer& drawer, gpu::commands list, const mesh_l
 
 }
 
-gpu::texture graphics::skies_texture ( const mesh_drawer& drawer ) {
+gpu::texture graphics::skies_beneath ( const mesh_drawer& drawer ) {
 
 	return drawer.airy ? drawer.air.panorama : drawer.sky_picture.value ? drawer.sky_picture : drawer.white;
 
 }
 
+gpu::texture graphics::skies_texture ( const mesh_drawer& drawer ) {
+
+	return drawer.overcasts ? drawer.overcast.panorama : skies_beneath ( drawer );
+
+}
+
 gpu::bind_set graphics::skies_set ( mesh_drawer& drawer ) {
 
-	gpu::texture picture = drawer.airy ? drawer.air.atlas : skies_texture ( drawer );
+	gpu::texture picture = drawer.airy ? drawer.air.atlas : skies_beneath ( drawer );
 
 	if ( drawer.panorama_set.value && drawer.panorama_texture == picture.value )
 		return drawer.panorama_set;

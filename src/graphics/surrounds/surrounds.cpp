@@ -581,7 +581,7 @@ bool graphics::surrounds_paint ( surround_shelf& shelf, gpu::commands list, cons
 
 	for ( int32_t i = 0; fine && i < SURROUNDS_ROUGHS; i++ ) {
 
-		air_rough_knobs ( i, knobs );
+		air_rough_knobs ( i, AIR_PANORAMA_WIDE, knobs );
 		fine = air_brush_draw ( shelf.brushes [ 2 ], list, slot.roughs [ i ], AIR_ROUGH_WIDE >> i, slot.spread, knobs );
 
 	}

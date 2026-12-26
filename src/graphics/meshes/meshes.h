@@ -14,6 +14,7 @@
 #include "graphics/notes/notes.h"
 #include "graphics/behind/behind.h"
 #include "graphics/creases/creases.h"
+#include "graphics/overcast/overcast.h"
 #include "graphics/decals/decals.h"
 #include "graphics/clouds/clouds.h"
 #include "graphics/details/details.h"
@@ -107,7 +108,7 @@
 #define MESH_SKY_BRIGHTEST 60000.0f
 #define MESH_SH_TERMS 9
 #define MESH_LAMP_SETS_MOST 32
-#define MESH_PASS_ITEMS 25
+#define MESH_PASS_ITEMS 26
 #define MESH_RINGS 12
 #define MESH_RINGS_NEAR 4
 #define MESH_RINGS_ACROSS 4
@@ -559,10 +560,13 @@ namespace graphics {
 		int32_t surrounds_binding = 0;
 		const silver_picture* silvers = nullptr;
 		int32_t silvers_binding = 0;
+		int32_t sky_even_binding = 0;
 		ribbon_drawer ribbons;
 		splat_state* splats = nullptr;
 		splat_scene laid;
 		bool airy = false;
+		overcast_sky overcast;
+		bool overcasts = false;
 		bool carding = false;
 		gpu::texture response;
 		int32_t sky_wide = 0;

@@ -1343,7 +1343,8 @@ namespace lathe {
 		float shadow = 1.0f;
 		uint32_t steps = 64;
 		bool over = true;
-		bool spare [ 7 ] = { };
+		bool mirrored = true;
+		bool spare [ 6 ] = { };
 
 	};
 

@@ -2336,6 +2336,7 @@ Clouds in the sky
 | `shadow` | `float` | `1.0f` | How far they keep the sun from what is below them (0.0 to 1.0) |
 | `steps` | `uint32_t` | `64` | In how many steps each line of sight is looked through; more is smoother and slower (8.0 to 256.0) |
 | `over` | `bool` | `true` | Clouds also hide solid things inside and behind them, for mountains and flying; off is faster |
+| `mirrored` | `bool` | `true` | Shiny things mirror the clouds, and the sky lights the scene through them |
 
 ### water_3d
 

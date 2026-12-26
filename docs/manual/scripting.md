@@ -132,7 +132,7 @@ Movement and weapons ask `contender.alive` before they act. Online, the rules ru
 | `decal_3d` | A picture or material laid over the surfaces inside a box: `picture`, `color`, `size`, `metal`, `rough`, `turn`, `soft`, `order`; see [play.md](play.md#decals) |
 | `splats_3d` | A scan drawn as Gaussian splats or as points: `file`, `color`, `size`, `dot`, `brightness`, `bands`; see [play.md](play.md#splats-and-point-clouds) |
 | `fog_3d` | Fog over a 3D scene: `color`, `density`, `halves`, `start`, `most`, `sun`, `focus`, `haze`, `haze_spread`; see [play.md](play.md#fog) |
-| `cloud_3d` | Clouds in the sky: `color`, `cover`, `uneven`, `density`, `ragged`, `height`, `thick`, `size`, `reach`, `wind`, `shadow`, `steps`, `over`; see [play.md](play.md#clouds) |
+| `cloud_3d` | Clouds in the sky: `color`, `cover`, `uneven`, `density`, `ragged`, `height`, `thick`, `size`, `reach`, `wind`, `shadow`, `steps`, `over`, `mirrored`; see [play.md](play.md#clouds) |
 | `water_3d` | Open water with waves: `color`, `clear`, `size`, `height`, `length`, `direction`, `spread`, `steep`, `ripples`, `foam`, `shore`, `speed`, `seed`; `water_height` tells how high it stands; see [play.md](play.md#open-water) |
 | `beam_3d` | Lights that show in the fog: `sun`, `lamps`, `forward`, `reach`, `steps`; see [play.md](play.md#light-in-fog) |
 | `light_layers` | Names for the sixteen light layers: `layer_1` to `layer_16`; see [play.md](play.md#lamps) |

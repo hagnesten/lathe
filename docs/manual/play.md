@@ -907,8 +907,11 @@ Add a `cloud_3d` to any entity, or choose Entity, 3D object, Sky and weather, Cl
 | `shadow` | 1 | how far they keep the sun from what is below them |
 | `steps` | 64 | in how many steps each line of sight is looked through, 8 to 256; more is smoother and slower |
 | `over` | true | whether they also hide solid things inside and behind them, which draws the solid things once more; off is faster when nothing comes near them |
+| `mirrored` | true | whether shiny things mirror them and the sky lights the scene through them |
 
-The layer bends with a round Earth, so clouds sink to the horizon. The camera may fly through it and above it. Light that bounces on inside a cloud is estimated, not traced. The clouds follow the play clock, the same tick always has the same sky, and a `fog_3d` covers them at their distance. They are worked out at half the picture's size. See-through things count as being where the solid thing behind them is. Their shadows drift over the ground and cut the shafts of a `beam_3d`, reach out to six times `size` around the camera, and are gone when the sun is within 3 degrees of the horizon. The sky that shiny things mirror and that lights the scene stays the clear one. Flat cameras show none.
+The layer bends with a round Earth, so clouds sink to the horizon. The camera may fly through it and above it. Light that bounces on inside a cloud is estimated, not traced. The clouds follow the play clock, the same tick always has the same sky, and a `fog_3d` covers them at their distance. They are worked out at half the picture's size. See-through things count as being where the solid thing behind them is. Their shadows drift over the ground and cut the shafts of a `beam_3d`, reach out to six times `size` around the camera, and are gone when the sun is within 3 degrees of the horizon. Flat cameras show none.
+
+With `mirrored` the sky around the camera is drawn with its clouds into a picture of 512 by 256 points, and from it come the sky in mirrors, metal and water and the light in the shade: gray under a closed cover, brighter and whiter under broken clouds. It is seen from the camera, so a mirror far away shows the clouds above the camera, and it holds no fog. The picture is drawn again only after the clouds, the camera, the sun or the sky have moved or changed enough to see it. The profiler calls that `sky with clouds`. Without a `sky_3d` there is none.
 
 ### Fog
 

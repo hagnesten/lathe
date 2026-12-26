@@ -395,6 +395,8 @@ namespace graphics {
 
 	bool canvas_clouds_start ( canvas& paint );
 
+	bool canvas_scene_overcast ( canvas& paint, gpu::commands list, scene_view& view );
+
 	bool canvas_scene_clouds ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
 
 	bool canvas_scene_veil ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );

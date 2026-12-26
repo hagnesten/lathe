@@ -46,6 +46,7 @@ namespace graphics {
 		float shadow = 1.0f;
 		int32_t steps = 64;
 		bool over = true;
+		bool mirrored = true;
 
 	};
 
@@ -66,12 +67,14 @@ namespace graphics {
 		gpu::shader vertex;
 		gpu::shader march;
 		gpu::shader shade;
+		gpu::shader round;
 		gpu::shader lay_vertex;
 		gpu::shader lay;
 		gpu::bind_layout march_layouts [ 4 ];
 		gpu::bind_layout lay_layouts [ 4 ];
 		gpu::pipeline march_pipeline;
 		gpu::pipeline shade_pipeline;
+		gpu::pipeline round_pipeline;
 		sampled_pipeline lay_pipeline;
 		gpu::texture puffs;
 		gpu::texture shaded;
@@ -107,7 +110,13 @@ namespace graphics {
 
 	void clouds_write ( const cloud_layer& layer, const cloud_shadow& shadow, int32_t width, int32_t height, float* into );
 
-	bool clouds_pass ( cloud_drawer& drawer, gpu::commands list, const gpu::texture* into, int32_t count, int32_t width, int32_t height, gpu::pipeline by, gpu::bind_set lit, const float* constants, const char* name );
+	bool clouds_pass ( cloud_drawer& drawer, gpu::commands list, const gpu::view* into, int32_t count, int32_t width, int32_t height, gpu::pipeline by, gpu::bind_set lit, const float* constants, const char* name );
+
+	bool clouds_fill ( cloud_drawer& drawer, gpu::commands list );
+
+	gpu::bind_set clouds_lit ( mesh_drawer& meshes, const scene_view& view, const cloud_shadow& shadow, const float* view_projection, int32_t width, int32_t height, float* constants );
+
+	bool clouds_round ( cloud_drawer& drawer, mesh_drawer& meshes, gpu::commands list, const scene_view& view, gpu::view into, int32_t width );
 
 	bool clouds_draw ( cloud_drawer& drawer, mesh_drawer& meshes, gpu::commands list, const scene_view& view, const float* view_projection, int32_t width, int32_t height, cloud_picture& into );
 
