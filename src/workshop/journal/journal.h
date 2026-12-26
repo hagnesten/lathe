@@ -13,6 +13,10 @@ namespace workshop {
 
 	typedef bool ( *journal_writer ) ( const stock::text& path, const stock::text& text, stock::text& why );
 
+	struct document;
+
+	typedef void ( *journal_raiser ) ( void* self, document& doc );
+
 	struct journal_op {
 
 		uint64_t id = 0;
@@ -68,6 +72,11 @@ namespace workshop {
 		stock::text problem;
 		bool shared = false;
 		stock::list < journal_step > sent;
+		journal_raiser raise = nullptr;
+		void* raise_for = nullptr;
+		stock::list < uint64_t > raised;
+		stock::list < uint64_t > reuse;
+		stock::text trouble;
 
 	};
 

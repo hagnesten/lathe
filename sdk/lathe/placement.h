@@ -66,6 +66,12 @@ namespace lathe {
 
 	struct stays { };
 
+	struct built {
+
+		entity by;
+
+	};
+
 	struct placed {
 
 		vector3d position;

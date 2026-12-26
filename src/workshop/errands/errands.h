@@ -16,6 +16,7 @@ namespace workshop {
 		stock::writer said;
 		stock::text refusal;
 		bool refused = false;
+		uint64_t owner = 0;
 
 		errand_visit ( ) = default;
 
@@ -36,6 +37,10 @@ namespace workshop {
 	stock::text errands_command ( const world::world& in, const char* command, const lathe::report_value* given, int32_t count );
 
 	stock::text errands_value ( const world::world& in, const lathe::report_value& one );
+
+	void errands_calls ( lathe::desk_calls& out );
+
+	uint64_t errands_desk_owner ( void* self );
 
 	bool errands_desk_run ( void* self, const char* command, const lathe::report_value* given, int32_t count );
 

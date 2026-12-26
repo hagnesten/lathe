@@ -206,7 +206,7 @@ void game::collect ( lathe::query < const lathe::position&, const coin& > coins,
 }
 ```
 
-There are four levels: `detail`, `note`, `warning` and `fault`. Each `{}` takes the next value: a number, a truth value, words, a text field, a vector or an entity, which is written by its name when it has one. A value with no `{}` follows the words, and `{{` and `}}` write a brace.
+There are four levels: `detail`, `note`, `warning` and `fault`. Each `{}` takes the next value: a number, a truth value, words, a text field, a vector, a color, a rotation or an entity, which is written by its name when it has one. A value with no `{}` follows the words, and `{{` and `}}` write a brace.
 
 ### Checks
 

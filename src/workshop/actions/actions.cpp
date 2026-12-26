@@ -34,6 +34,7 @@
 #include "workshop/introducing/introducing.h"
 #include "workshop/retaining/retaining.h"
 #include "workshop/parting/parting.h"
+#include "workshop/raising/raising.h"
 #include "workshop/ruling/ruling.h"
 #include "workshop/tuning/tuning.h"
 #include "workshop/weighing/weighing.h"
@@ -603,6 +604,11 @@ workshop::action_result workshop::actions_run ( const action_registry& registry,
 		else
 			journal_cancel ( *at.doc );
 
+		if ( !at.doc->trouble.empty ( ) )
+			result.message = stock::writer ( ).add ( result.message ).add ( result.message.empty ( ) ? "" : "; " ).add ( at.doc->trouble ).take ( );
+
+		at.doc->trouble = stock::text ( );
+
 	}
 
 	if ( !result.fine && result.message.empty ( ) && at.doc )
@@ -1096,6 +1102,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	planting_register ( registry );
 	swatches_register ( registry );
 	graphing_register ( registry );
+	raising_register ( registry );
 
 }
 
@@ -1116,7 +1123,9 @@ bool workshop::actions_entity_create ( action_context& at, const action_values& 
 
 bool workshop::actions_entity_destroy ( action_context& at, const action_values& given, action_result& out ) {
 
-	if ( !journal_destroy ( *at.doc, actions_id ( given.get ( "id" ) ) ) )
+	uint64_t id = actions_id ( given.get ( "id" ) );
+
+	if ( !raising_clear ( *at.doc, id ) || !journal_destroy ( *at.doc, id ) )
 		return false;
 
 	out.message = stock::text ( "destroyed" );

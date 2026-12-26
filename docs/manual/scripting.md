@@ -682,7 +682,7 @@ void ring_of_posts ( lathe::desk& at, int32_t count = 8, float radius = 3.0f, co
 
 ![The game's own Level menu open over a sundial, with the ring of posts it placed around it](../media/game-actions.png)
 
-`run` takes any [action of the editor](editor.md#actions), written as in the Console, with a value for each `{}`. Text is quoted for you and a vector is written as its numbers. It is false when the command was refused. `answer ( )` is what the command gave back, such as the id of the new entity, or the reason it was refused; it can be kept until the action is done. `selected` goes through what was selected when the action began, even when a command selects something else.
+`run` takes any [action of the editor](editor.md#actions), written as in the Console, with a value for each `{}`. Text is quoted for you, and a vector, a color or a rotation is written as its numbers. It is false when the command was refused. `answer ( )` is what the command gave back, such as the id of the new entity, or the reason it was refused; it can be kept until the action is done. `selected` goes through what was selected when the action began, even when a command selects something else.
 
 Everything the action changes in the scene is one undo step under its title. `refuse` stops it with a reason and takes all of it back. `say` is what people read when it is done.
 
@@ -698,6 +698,57 @@ The parameters after the desk are the action's arguments: `float`, `double`, `in
 Its name is the function's with its namespace in front, in lowercase: `level::ringOfPosts` is `level_ring_of_posts` in the Console and `lathe_level_ring_of_posts` over MCP. A name the editor already has is left out, and the editor says so.
 
 An action works on the open scene and has no world of its own to query. While it runs it cannot open another scene or build the game's code. Actions are part of the editor only; a shipped game never runs them.
+
+## Objects your code builds in the editor
+
+A builder makes objects from a component while you edit: a fence from its length, stairs from their height, a street from its number of houses. The component is in a header, as always:
+
+```cpp
+struct [[lathe::component]] fence {
+
+	int32_t posts = 6;
+	float gap = 1.5f;
+
+};
+```
+
+The builder is a function with the `builder` attribute that takes the desk and the component:
+
+```cpp
+[[lathe::builder ( "Fence", tip ( "Posts in a row" ) )]]
+void build_fence ( lathe::desk& at, const fence& what ) {
+
+	if ( what.posts > 200 )
+		return at.refuse ( "a fence has at most 200 posts" );
+
+	for ( int32_t post = 0; post < what.posts; post++ ) {
+
+		lathe::vector3 place = { what.gap * post, 0.5f, 0.0f };
+
+		if ( !at.run ( "entity_create_3d kind=cylinder parent=@{}", at.owner ( ) ) )
+			return at.refuse ( "{}", at.answer ( ) );
+
+		at.run ( "field_set id={} field=position.value values={}", at.answer ( ), place );
+
+	}
+
+}
+```
+
+![A winding staircase of 24 steps in the scene view, listed under its entity, and the component it is built from in the inspector](../media/builders.png)
+
+Add `fence` to an entity and the posts are there. Change `posts` in the inspector, by a drag, in the Console or over MCP, and the old posts make way for new ones in the same undo step. Take the component off, or destroy the entity, and they go too.
+
+`owner ( )` is the id of the entity it builds for. What a builder makes without a parent is put under that entity, so positions count from there. `run`, `answer` and `refuse` work as in an [action](#actions-of-your-own). When a builder refuses, the objects from before stay and the editor says why.
+
+A builder may take several components, `const fence& what, const paint& color`. It then runs for entities that have all of them, and again when any of them changes. Builders may build things that other builders build from, up to eight deep.
+
+| Action | Does |
+| --- | --- |
+| `builders_run [id=@id]` | Builds again for one entity, or without `id` for all of them. Use it after changing a builder's code, which leaves the scene as it is |
+| `builders_release [id=@id]` | Turns what was built into ordinary objects and takes the component it was built from off the entity. Without `id`, for the selected entities |
+
+Both are in the Entity menu under Built objects. The objects are saved in the scene like any other, each with a `built` component that names its entity, so a shipped game has them without running the builder. Keep changes in the component: what you change by hand on a built object, and links to it from elsewhere, last until it is built again. An object of your own that you put under a built one is kept and moves to the entity.
 
 ## Placing patterns while the game runs
 

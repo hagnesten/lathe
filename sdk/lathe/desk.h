@@ -38,6 +38,7 @@ namespace lathe {
 		uint64_t ( *selected ) ( void* self, int32_t index ) = nullptr;
 		void ( *say ) ( void* self, const char* words, const report_value* given, int32_t count ) = nullptr;
 		void ( *refuse ) ( void* self, const char* words, const report_value* given, int32_t count ) = nullptr;
+		uint64_t ( *owner ) ( void* self ) = nullptr;
 
 	};
 
@@ -73,6 +74,12 @@ namespace lathe {
 
 		}
 
+		uint64_t owner ( ) const {
+
+			return calls->owner ( self );
+
+		}
+
 		template < typename... kinds >
 		void say ( const char* words, const kinds&... given ) {
 
@@ -103,6 +110,9 @@ namespace lathe {
 		const errand_input* inputs = nullptr;
 		int32_t input_count = 0;
 		void ( *run ) ( desk& at, const errand_value* given ) = nullptr;
+		const char* const* parts = nullptr;
+		int32_t part_count = 0;
+		void ( *build ) ( desk& at, const void* const* parts ) = nullptr;
 
 	};
 

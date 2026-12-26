@@ -87,6 +87,13 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::built > [ ] = {
+
+		ROWS_FIELD ( lathe::built, by, .tip = "The entity whose components this was built from; it is made anew when they change" )
+
+	};
+
+	template < >
 	inline constexpr const char* rows_words < lathe::follow_turn > [ ] = { "keep", "copy", "face" };
 
 	template < >

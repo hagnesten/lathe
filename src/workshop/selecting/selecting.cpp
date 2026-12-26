@@ -1,6 +1,7 @@
 #include "workshop/selecting/selecting.h"
 #include "workshop/naming/naming.h"
 #include "workshop/resting/resting.h"
+#include "workshop/raising/raising.h"
 #include "play/drawing/drawing.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/links/transforms/transforms.h"
@@ -413,6 +414,10 @@ bool workshop::selecting_destroy ( action_context& at, const action_values& give
 	world::world& in = *at.doc->in;
 	stock::list < uint64_t > left = at.selection;
 	const world::entity* children = nullptr;
+
+	for ( uint64_t id : left )
+		if ( !raising_clear ( *at.doc, id ) )
+			return false;
 
 	for ( uint64_t id : left ) {
 

@@ -6824,112 +6824,116 @@
       <lathe_part>src/workshop/mixing/mixing.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\raising\raising.cpp">
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\ramping\ramping.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\recovering\recovering.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\reels\reels.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\referencing\referencing.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\rehearsing\rehearsing.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\remarks\remarks.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\resting\resting.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\retaining\retaining.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\retracing\retracing.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\revealing\revealing.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\revising\revising.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\revisiting\revisiting.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\rigging\rigging.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\roaming\roaming.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\roving\roving.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\rows\rows.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\ruling\ruling.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\scening\scening.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\scripting\scripting.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\selecting\selecting.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\sensing\sensing.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\shaping\shaping.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\sharing\orders\orders.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\sharing\session\session.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\sharing\words\words.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\sheets\sheets.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\shell\shell.cpp">
-      <lathe_part>src/workshop/ramping/ramping.cpp</lathe_part>
+      <lathe_part>src/workshop/raising/raising.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mixing/mixing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\shelving\shelving.cpp">
@@ -9455,6 +9459,7 @@
     <ClInclude Include="src\workshop\profiling\profiling.h" />
     <ClInclude Include="src\workshop\project\project.h" />
     <ClInclude Include="src\workshop\querying\querying.h" />
+    <ClInclude Include="src\workshop\raising\raising.h" />
     <ClInclude Include="src\workshop\ramping\ramping.h" />
     <ClInclude Include="src\workshop\recovering\recovering.h" />
     <ClInclude Include="src\workshop\reels\reels.h" />

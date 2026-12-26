@@ -717,6 +717,7 @@ The first parameter of an action of your own: runs the editor's commands and ans
 | `const char* answer ( )` | What the last command gave back, such as the id of a new entity, or why it was refused |
 | `int32_t selected_count ( )` | How many entities were selected when the action began |
 | `uint64_t selected ( int32_t index )` | The id of a selected entity, by its place in the selection; 0 when there is none |
+| `uint64_t owner ( )` | For a builder: the id of the entity it builds for; 0 in an action |
 | `void say ( const char* words, const kinds&  )` | Adds to the answer people see when the action is done, with a value for each `{}` |
 | `void refuse ( const char* words, const kinds&  )` | Stops the action with a reason; everything it changed is taken back |
 
@@ -4627,6 +4628,14 @@ The tag of every entity that is off, itself or through one above it
 ### stays
 
 The tag of an entity that is kept when another scene opens
+
+### built
+
+On an entity that a builder made: which entity it was built for
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `by` | `entity` |  | The entity whose components this was built from; it is made anew when they change |
 
 ### placed
 

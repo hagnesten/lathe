@@ -8,6 +8,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
 #include "workshop/retaining/retaining.h"
+#include "workshop/raising/raising.h"
 #include "workshop/scening/scening.h"
 #include "world/lines/lines.h"
 #include "play/session/session.h"
@@ -35,6 +36,7 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 
 	state.at.actor = stock::text ( actor ? actor : "" );
 	state.at.registry = &state.registry;
+	workshop::raising_attach ( state.at, state.doc );
 
 	code::live_start ( *state.live, *state.game, state.plan );
 	state.live->host.output.lineup = &state.lineup;

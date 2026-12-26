@@ -2412,6 +2412,14 @@ void workshop::shell_act_later ( shell& made ) {
 	for ( const stock::text& line : lines )
 		shell_act ( made, line.get ( ) );
 
+	if ( made.doc && !made.doc->trouble.empty ( ) ) {
+
+		shell_say ( made, made.doc->trouble.get ( ) );
+		made.status_wrong = true;
+		made.doc->trouble = stock::text ( );
+
+	}
+
 }
 
 void workshop::shell_dropped ( shell& made, const stock::list < stock::text >& files ) {

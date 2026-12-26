@@ -39,7 +39,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 	int32_t errors = report.errors;
 	const char* struct_words [ 10 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row", "was", "version", "typed" };
 	const char* field_words [ 10 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was", "object", "translated", "typed" };
-	const char* function_words [ 5 ] = { "system", "importer", "check", "upgrade", "action" };
+	const char* function_words [ 6 ] = { "system", "importer", "check", "upgrade", "action", "builder" };
 	const char* system_words [ 14 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap", "before", "after", "parallel", "ahead", "always", "scene" };
 	stock::list < stock::text > enums;
 	stock::list < model_kind > enum_kinds;
@@ -638,8 +638,10 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					model_read_upgrade ( one, attribute, *source.unit, out, report );
 				else if ( attribute.name == "action" )
 					model_read_errand ( one, attribute, *source.unit, out, report );
+				else if ( attribute.name == "builder" )
+					model_read_builder ( one, attribute, *source.unit, out, report );
 				else
-					unknown ( one, attribute, function_words, 5 );
+					unknown ( one, attribute, function_words, 6 );
 
 			}
 
@@ -1288,7 +1290,74 @@ void code::model_read_errand ( const declaration& one, const declared_attribute&
 
 }
 
-void code::model_read_importer ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report ) {
+void code::model_read_builder ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report ) {
+
+	model_errand made;
+	stock::writer full;
+
+	auto fail = [ & ] ( const stock::text& first, const char* what ) {
+
+		report.add ( problem_level::ERROR, one.file.get ( ), marked.line, marked.column, stock::writer ( ).add ( first ).add ( what ) );
+
+	};
+
+	full.add ( "::" );
+
+	if ( !one.space.empty ( ) )
+		full.add ( one.space ).add ( "::" );
+
+	made.name = one.name;
+	made.space = one.space;
+	made.function = full.add ( one.name ).take ( );
+
+	for ( const declared_argument& argument : marked.arguments ) {
+
+		if ( argument.values.empty ( ) && made.title.empty ( ) && argument.name != "tip" )
+			made.title = argument.name;
+		else if ( argument.name == "tip" && argument.values.count ( ) == 1 && !argument.values [ 0 ].empty ( ) )
+			made.tip = argument.values [ 0 ];
+		else
+			fail ( argument.name, " is not a part of a builder; it takes its title and tip ( \"...\" )" );
+
+	}
+
+	if ( made.title.empty ( ) )
+		fail ( made.name, " needs the title people see, as in lathe::builder ( \"Fence\" )" );
+
+	for ( int32_t i = 0; i < one.parameters.count ( ); i++ ) {
+
+		const type_ref& kind = unit.types [ one.parameters [ i ].type ];
+
+		if ( i == 0 ) {
+
+			if ( kind.name != "lathe::desk" || !kind.is_reference || kind.is_const )
+				fail ( made.name, " is a builder, so its first parameter is lathe::desk& at" );
+
+			continue;
+
+		}
+
+		int32_t type = kind.is_reference && kind.is_const ? model_find_type ( out, kind.name, one.space ) : MODEL_NONE;
+
+		if ( type == MODEL_NONE || out.types [ type ].role != model_role::COMPONENT )
+			fail ( one.parameters [ i ].name.empty ( ) ? made.name : one.parameters [ i ].name, " is not a component to build from; a builder takes components as const references, such as const fence& what" );
+		else
+			made.parts.push ( type );
+
+	}
+
+	if ( one.parameters.count ( ) < 2 )
+		fail ( made.name, " is a builder, so it takes lathe::desk& at and the component it builds from, such as const fence& what" );
+
+	for ( const model_errand& other : out.errands )
+		if ( other.function == made.function )
+			fail ( made.name, " is an action or a builder twice; two of them cannot share a name" );
+
+	out.errands.push ( stock::move ( made ) );
+
+}
+
+void code::model_read_importer ( const declaration& one,const declared_attribute& marked, const declared_unit& unit, model& out, problems& report ) {
 
 	const char* kinds [ ] = { "picture", "model", "sound", "data" };
 	model_importer made;

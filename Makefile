@@ -1794,6 +1794,7 @@ SOURCES = \
 	src/workshop/profiling/profiling.cpp \
 	src/workshop/project/project.cpp \
 	src/workshop/querying/querying.cpp \
+	src/workshop/raising/raising.cpp \
 	src/workshop/ramping/ramping.cpp \
 	src/workshop/recovering/recovering.cpp \
 	src/workshop/reels/reels.cpp \
@@ -3808,6 +3809,7 @@ HEADERS = \
 	src/workshop/profiling/profiling.h \
 	src/workshop/project/project.h \
 	src/workshop/querying/querying.h \
+	src/workshop/raising/raising.h \
 	src/workshop/ramping/ramping.h \
 	src/workshop/recovering/recovering.h \
 	src/workshop/reels/reels.h \

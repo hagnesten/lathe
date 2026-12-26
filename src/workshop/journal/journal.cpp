@@ -3,6 +3,8 @@
 #include "animation/skeletal/shelf/shelf.h"
 #include "os/files/files/files.h"
 #include "world/records/records.h"
+#include "world/cells/cells.h"
+#include "world/layouts/own/own.h"
 #include "world/patterns/patterns.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -13,7 +15,12 @@
 
 void workshop::journal_open ( document& doc, const char* name, world::world& in, world::scene_set& set, uint32_t scene ) {
 
+	journal_raiser raise = doc.raise;
+	void* raise_for = doc.raise_for;
+
 	doc = document ( );
+	doc.raise = raise;
+	doc.raise_for = raise_for;
 	doc.name = stock::text ( name ? name : "" );
 	doc.in = &in;
 	doc.set = &set;
@@ -29,6 +36,7 @@ void workshop::journal_begin ( document& doc, const char* title, const char* act
 	doc.pending = journal_step ( );
 	doc.pending.title = stock::text ( title ? title : "" );
 	doc.pending.actor = stock::text ( actor ? actor : "" );
+	doc.raised.clear ( );
 	doc.open = true;
 
 }
@@ -37,6 +45,9 @@ bool workshop::journal_end ( document& doc ) {
 
 	if ( !doc.open )
 		return false;
+
+	if ( doc.raise && !doc.pending.ops.empty ( ) )
+		doc.raise ( doc.raise_for, doc );
 
 	doc.open = false;
 	journal_merge ( doc.pending );
@@ -173,6 +184,19 @@ bool workshop::journal_order ( document& doc, uint64_t id, int32_t order ) {
 uint64_t workshop::journal_create ( document& doc ) {
 
 	world::entity made = world::scenes_create ( *doc.in, *doc.set, journal_into ( doc ) );
+	bool again = false;
+
+	while ( !doc.reuse.empty ( ) && !again ) {
+
+		uint64_t known = doc.reuse.back ( );
+
+		doc.reuse.pop ( );
+
+		if ( !journal_entity ( doc, known ).valid ( ) )
+			again = world::cells_put ( *doc.in, made, doc.in->types.scene_entry, world::own_scene_entry { known, journal_into ( doc ) } );
+
+	}
+
 	uint64_t id = world::scene_key ( *doc.in, made );
 
 	journal_record ( doc, id, TYPES_NONE, stock::text ( ), "Create entity" );

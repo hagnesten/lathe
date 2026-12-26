@@ -39,7 +39,7 @@ bool workshop::errands_follow ( action_registry& registry, stock::text& trouble 
 		const code::errand* one = code::errands_at ( i );
 		action_definition made;
 
-		if ( code::errands_find ( one->name ) != one )
+		if ( !one->run || code::errands_find ( one->name ) != one )
 			continue;
 
 		errands_define ( *one, made );
@@ -160,12 +160,7 @@ bool workshop::errands_run ( action_context& at, const action_values& given, act
 
 	lathe::desk_calls calls;
 
-	calls.run = errands_desk_run;
-	calls.answer = errands_desk_answer;
-	calls.selected_count = errands_desk_count;
-	calls.selected = errands_desk_selected;
-	calls.say = errands_desk_say;
-	calls.refuse = errands_desk_refuse;
+	errands_calls ( calls );
 
 	errand_visit visit;
 	lathe::desk desk;
@@ -245,6 +240,24 @@ stock::text workshop::errands_command ( const world::world& in, const char* comm
 	}
 
 	return out.take ( );
+
+}
+
+void workshop::errands_calls ( lathe::desk_calls& out ) {
+
+	out.run = errands_desk_run;
+	out.answer = errands_desk_answer;
+	out.selected_count = errands_desk_count;
+	out.selected = errands_desk_selected;
+	out.say = errands_desk_say;
+	out.refuse = errands_desk_refuse;
+	out.owner = errands_desk_owner;
+
+}
+
+uint64_t workshop::errands_desk_owner ( void* self ) {
+
+	return static_cast < errand_visit* > ( self )->owner;
 
 }
 

@@ -5,7 +5,9 @@ constinit code::errand_shelf code::errands_now;
 
 bool code::errands_add ( const lathe::errand_info& info, const void* owner ) {
 
-	if ( !info.name || !info.name [ 0 ] || !info.title || !info.run || info.input_count < 0 || ( info.input_count > 0 && !info.inputs ) )
+	bool builds = info.build && info.parts && info.part_count > 0;
+
+	if ( !info.name || !info.name [ 0 ] || !info.title || !( info.run || builds ) || info.input_count < 0 || ( info.input_count > 0 && !info.inputs ) )
 		return false;
 
 	if ( !errands_now.list )
@@ -22,8 +24,12 @@ bool code::errands_add ( const lathe::errand_info& info, const void* owner ) {
 	made.tip = stock::text ( info.tip ? info.tip : "" );
 	made.menu = stock::text ( info.menu ? info.menu : "" );
 	made.keys = stock::text ( info.keys ? info.keys : "" );
-	made.run = info.run;
+	made.run = builds ? nullptr : info.run;
+	made.build = builds ? info.build : nullptr;
 	made.owner = owner;
+
+	for ( int32_t i = 0; builds && i < info.part_count; i++ )
+		made.parts.push ( stock::text ( info.parts [ i ] ? info.parts [ i ] : "" ) );
 
 	for ( int32_t i = 0; i < info.input_count; i++ ) {
 

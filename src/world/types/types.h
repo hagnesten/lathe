@@ -459,6 +459,7 @@ namespace world {
 		int32_t switched_off = TYPES_NONE;
 		int32_t resting = TYPES_NONE;
 		int32_t stays = TYPES_NONE;
+		int32_t built = TYPES_NONE;
 		int32_t cursor = TYPES_NONE;
 		int32_t follow_2d = TYPES_NONE;
 		int32_t room_2d = TYPES_NONE;

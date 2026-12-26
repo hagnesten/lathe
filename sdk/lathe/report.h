@@ -52,7 +52,7 @@ namespace lathe {
 		const char* words = nullptr;
 		text kept;
 		entity which;
-		double place [ 3 ] = { 0.0, 0.0, 0.0 };
+		double place [ 4 ] = { 0.0, 0.0, 0.0, 0.0 };
 
 		report_value ( ) = default;
 
@@ -109,6 +109,14 @@ namespace lathe {
 		}
 
 		report_value ( const vector3d& value ) : kind ( report_kind::PLACE ), count ( 3 ), place { value.x, value.y, value.z } {
+
+		}
+
+		report_value ( const vector4& value ) : kind ( report_kind::PLACE ), count ( 4 ), place { static_cast < double > ( value.x ), static_cast < double > ( value.y ), static_cast < double > ( value.z ), static_cast < double > ( value.w ) } {
+
+		}
+
+		report_value ( const quaternion& value ) : kind ( report_kind::PLACE ), count ( 4 ), place { static_cast < double > ( value.x ), static_cast < double > ( value.y ), static_cast < double > ( value.z ), static_cast < double > ( value.w ) } {
 
 		}
 

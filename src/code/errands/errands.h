@@ -24,7 +24,9 @@ namespace code {
 		stock::text menu;
 		stock::text keys;
 		stock::list < errand_ask > asks;
+		stock::list < stock::text > parts;
 		void ( *run ) ( lathe::desk& at, const lathe::errand_value* given ) = nullptr;
+		void ( *build ) ( lathe::desk& at, const void* const* parts ) = nullptr;
 		const void* owner = nullptr;
 
 	};
