@@ -4864,6 +4864,9 @@
     <Filter Include="src\play\wearing">
       <UniqueIdentifier>{A80807AF-43C4-97BB-80F9-2D09C55158F9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\winging">
+      <UniqueIdentifier>{161E25E3-E6AA-AE83-1243-6F8F4435DA34}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\wiring">
       <UniqueIdentifier>{76F087C3-0B6A-90C7-213A-A6497F834D31}</UniqueIdentifier>
     </Filter>
@@ -11469,6 +11472,9 @@
     <ClCompile Include="src\play\wearing\wearing.cpp">
       <Filter>src\play\wearing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\winging\winging.cpp">
+      <Filter>src\play\winging</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\wiring\wiring.cpp">
       <Filter>src\play\wiring</Filter>
     </ClCompile>
@@ -18046,6 +18052,9 @@
     </ClInclude>
     <ClInclude Include="src\play\wearing\wearing.h">
       <Filter>src\play\wearing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\winging\winging.h">
+      <Filter>src\play\winging</Filter>
     </ClInclude>
     <ClInclude Include="src\play\wiring\wiring.h">
       <Filter>src\play\wiring</Filter>

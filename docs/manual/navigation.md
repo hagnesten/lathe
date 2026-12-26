@@ -48,13 +48,17 @@ An entity with a `nav_agent_3d` walks a navigation mesh. Its `position` is where
 | `radius`, `height` | 0.4, 2 | the agent's size, for keeping agents apart |
 | `stopping` | 0.1 | how far short of the target it stops |
 | `lift` | 0 | how far above its feet the entity's position is, such as half the height of a model standing on its middle |
+| `ahead` | 0 | how many seconds ahead it looks to walk around other agents, up to 5; 0 only keeps them apart |
+| `room` | 0.1 | the room it leaves between itself and agents it walks around |
 | `state` | idle | idle, moving, arrived or blocked |
 | `mesh` | none | the `nav_mesh_3d` entity to walk; none walks the first one, by scene id |
 | `corner`, `velocity`, `planned`, `path` | | written by the engine: the corner it walks to next, how it moved on the last tick, the target its path was planned for, and the path's corners |
 
 Game code sets `target` and `going`; the engine does the rest. On the first tick after `target` changes, after the mesh is rebuilt, or after an idle agent is sent off, the agent plans a path: an A* search over the polygons, weighing each by the cost of its area, then pulled tight through the openings between polygons so it hugs corners instead of zigzagging through their middles. A target off the mesh is taken to the nearest point of the mesh within 4 meters across and `agent_height` up or down; with none, or with no way there, the agent is `blocked` and stays where it is. A moving agent speeds up and slows down by `acceleration`, never faster than `speed`, follows the ground's height, and is `arrived` when it stands `stopping` meters short of the end.
 
-Agents that overlap are pushed apart, the one walking giving way to the one standing, and two walking into each other both step to their right. Agents sent to the same place settle around it and count as arrived rather than pushing at each other. This is simple separation; agents do not yet look ahead to steer around each other.
+Agents that overlap are pushed apart, the one walking giving way to the one standing, and two walking into each other both step to their right. Agents sent to the same place settle around it and count as arrived rather than pushing at each other.
+
+With `ahead` at 1 or 2 seconds an agent also sees who it is about to meet and steps aside early, so crowds pass through each other without bumping. Two that both look ahead share the way around, one that meets somebody standing or not looking takes all of it, and two that come straight at each other both keep right. An agent only looks at those near enough to matter, so large crowds can use it; agents of a group standing at their shared goal are not walked around.
 
 An agent under a parent keeps its `position` in the parent's frame. Agents are not physics bodies: give an agent no `rigid_body_3d`.
 
@@ -85,6 +89,29 @@ void game::patrol ( lathe::query < lathe::nav_agent_3d&, guard& > guards ) {
 
 }
 ```
+
+## Flying
+
+An entity with a `nav_flyer_3d` flies to a target through the air, for birds, drones, ghosts and fish. It needs no navigation mesh and nothing baked: it asks physics about the colliders between it and the target, so doors that open and walls that fall count at once.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `target` | 0 0 0 | where to go, in world space |
+| `going` | off | on flies to the target; off slows to a stop |
+| `face` | on | turns the entity about y the way it flies |
+| `speed` | 6 | meters a second at most |
+| `acceleration` | 12 | meters a second per second, also when turning; 0 turns and stops at once |
+| `radius` | 0.4 | the room it needs around it |
+| `stopping` | 0.1 | how far short of the target it stops |
+| `cell` | 1 | how far apart the points are that it looks for a way through. Smaller finds narrower gaps and costs more |
+| `reach` | 20 | how far out of the straight way it looks for one |
+| `layers` | all | the collider layers it flies around |
+| `state` | idle | idle, moving, arrived or blocked |
+| `corner`, `wait`, `velocity`, `planned`, `path` | | written by the engine |
+
+With nothing in between it flies straight. Otherwise it searches the air in steps of `cell`, checks every step with a ball of its `radius`, and pulls the way it finds tight. Four times a second it looks whether the way to the next corner is still free and plans again when it is not. When there is no way, or none within 6,000 looks, it is `blocked` and tries again each second. At most four flyers plan on one tick, by scene id; the others wait their turn.
+
+It slows down for corners, slides along what it touches, and flyers push each other apart when they come within half again their radii. Like agents, a flyer has no `rigid_body_3d` of its own. Its path shows in yellow when it is selected while the game plays. [Minds](minds.md) send flyers with the same steps as agents.
 
 ## Areas and links
 

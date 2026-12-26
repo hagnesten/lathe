@@ -39,12 +39,37 @@ namespace world {
 		ROWS_FIELD ( lathe::nav_agent_3d, height, .tip = "The agent's height, for keeping agents apart" ),
 		ROWS_FIELD ( lathe::nav_agent_3d, stopping, .tip = "How far short of the target it stops, in meters" ),
 		ROWS_FIELD ( lathe::nav_agent_3d, lift, .tip = "How far above its feet the entity's position is, in meters" ),
+		ROWS_FIELD ( lathe::nav_agent_3d, ahead, .tip = "How many seconds ahead it looks to walk around other agents; 0 only keeps them apart" ),
+		ROWS_FIELD ( lathe::nav_agent_3d, room, .tip = "The room it leaves between itself and agents it walks around, in meters" ),
 		ROWS_FIELD ( lathe::nav_agent_3d, state, .names = rows_names < lathe::nav_agent_3d_state > ( ) ),
 		ROWS_FIELD ( lathe::nav_agent_3d, corner ),
 		ROWS_FIELD ( lathe::nav_agent_3d, velocity ),
 		ROWS_FIELD ( lathe::nav_agent_3d, planned ),
 		ROWS_FIELD ( lathe::nav_agent_3d, mesh, .tip = "The navigation mesh to walk; none walks the first one" ),
 		ROWS_FIELD ( lathe::nav_agent_3d, path )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::nav_flyer_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::nav_flyer_3d, target, .tip = "Where to go, in world space" ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, going, .tip = "On flies to the target, off slows to a stop" ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, face, .tip = "Turns the entity the way it flies" ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, speed, .tip = "Meters a second at most" ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, acceleration, .tip = "Meters a second per second; 0 turns and stops at once" ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, radius, .tip = "The room it needs around it, in meters" ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, stopping, .tip = "How far short of the target it stops, in meters" ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, cell, .tip = "How far apart the points are that it looks for a way through, in meters" ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, reach, .tip = "How far out of the straight way it looks for one, in meters" ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, layers, .tip = "The collider layers it flies around" ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, state, .names = rows_names < lathe::nav_agent_3d_state > ( ) ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, corner ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, wait ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, velocity ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, planned ),
+		ROWS_FIELD ( lathe::nav_flyer_3d, path )
 
 	};
 

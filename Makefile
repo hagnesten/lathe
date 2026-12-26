@@ -1531,6 +1531,7 @@ SOURCES = \
 	src/play/watching/watching.cpp \
 	src/play/watering/watering.cpp \
 	src/play/wearing/wearing.cpp \
+	src/play/winging/winging.cpp \
 	src/play/wiring/wiring.cpp \
 	src/play/zone_lines/zone_lines.cpp \
 	src/play/zones/zones.cpp \
@@ -3739,6 +3740,7 @@ HEADERS = \
 	src/play/watching/watching.h \
 	src/play/watering/watering.h \
 	src/play/wearing/wearing.h \
+	src/play/winging/winging.h \
 	src/play/wiring/wiring.h \
 	src/play/zone_lines/zone_lines.h \
 	src/play/zones/zones.h \

@@ -1026,7 +1026,7 @@ Walls, floors and houses never move, and much can be made ready for them once in
 
 Drawing goes by the mark too: a still entity below another is not laid out again when something elsewhere moves.
 
-The mark is a promise and holds nothing in place. An entity that has, or is under one that has, a dynamic or kinematic body, a `walker`, a `thrown`, a `vehicle`, a `follow` or a navigation agent moves, so the action leaves it out and says how many it left. If a `still` is on such an entity all the same, the Inspector says under it what moves it. When a still entity is somewhere else than it was after its first tick, whatever moved it, the game's log warns once, with the entity's name and what moved it if that is known. The picture stays right even then, but its baked light is gone until the next bake. Moving a still entity in the editor while the game is stopped is fine; bake again afterwards.
+The mark is a promise and holds nothing in place. An entity that has, or is under one that has, a dynamic or kinematic body, a `walker`, a `thrown`, a `vehicle`, a `follow` or a navigation agent or flyer moves, so the action leaves it out and says how many it left. If a `still` is on such an entity all the same, the Inspector says under it what moves it. When a still entity is somewhere else than it was after its first tick, whatever moved it, the game's log warns once, with the entity's name and what moved it if that is known. The picture stays right even then, but its baked light is gone until the next bake. Moving a still entity in the editor while the game is stopped is fine; bake again afterwards.
 
 | Action | Does |
 | --- | --- |

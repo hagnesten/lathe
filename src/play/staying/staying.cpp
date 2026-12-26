@@ -53,7 +53,7 @@ void play::staying_above ( const world::world& in, const world::table& rows, int
 bool play::staying_moves ( const world::world& in, world::entity one, int32_t& type ) {
 
 	const int32_t bodies [ 2 ] = { in.types.rigid_body_3d, in.types.rigid_body_2d };
-	const int32_t movers [ 6 ] = { in.types.walker, in.types.thrown, in.types.nav_agent_3d, in.types.nav_agent_2d, in.types.follow, in.types.vehicle };
+	const int32_t movers [ 7 ] = { in.types.walker, in.types.thrown, in.types.nav_agent_3d, in.types.nav_agent_2d, in.types.nav_flyer_3d, in.types.follow, in.types.vehicle };
 
 	for ( int32_t body : bodies ) {
 

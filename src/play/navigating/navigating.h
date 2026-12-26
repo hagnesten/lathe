@@ -21,6 +21,8 @@
 #define NAVIGATING_AREA_FIRST 2
 #define NAVIGATING_CROWD_SLACK 0.05f
 #define NAVIGATING_SIDESTEP 0.25f
+#define NAVIGATING_AHEAD_MOST 5.0f
+#define NAVIGATING_AHEAD_PACE 0.6f
 #define NAVIGATING_APART 0.0001f
 #define NAVIGATING_PATH_MOST 4096
 #define NAVIGATING_SOLID_COLLIDER 1u
@@ -118,6 +120,10 @@ namespace play {
 	void navigating_brake ( const navigation::mesh_view& view, navigating_walker& walker, float step );
 
 	void navigating_separate ( const stock::list < navigating_mesh >& meshes, stock::list < navigating_walker >& walkers );
+
+	void navigating_ahead ( const stock::list < navigating_mesh >& meshes, stock::list < navigating_walker >& walkers, float step );
+
+	void navigating_dodge ( navigating_walker& walker, const navigating_walker& other, float step );
 
 	stock::vector3 navigating_right ( lathe::vector3 velocity );
 

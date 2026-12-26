@@ -475,6 +475,22 @@ void play::deciding_go ( world::world& in, world::entity one, const lathe::mind&
 
 	}
 
+	if ( lathe::nav_flyer_3d* flyer = world::cells_edit < lathe::nav_flyer_3d > ( in, one, in.types.nav_flyer_3d ) ) {
+
+		float x = aim.x - flyer->target.x;
+		float y = aim.y - flyer->target.y;
+		float z = aim.z - flyer->target.z;
+
+		if ( going && ( fresh || x * x + y * y + z * z > DECIDING_MOVED * DECIDING_MOVED ) )
+			flyer->target = aim;
+
+		if ( fresh )
+			flyer->state = lathe::NAV_AGENT_IDLE;
+
+		flyer->going = going;
+
+	}
+
 	if ( flat ) {
 
 		float x = aim.x - flat->target.x;
@@ -496,12 +512,15 @@ uint32_t play::deciding_went ( const world::world& in, world::entity one ) {
 
 	lathe::nav_agent_3d agent;
 	lathe::nav_agent_2d flat;
+	lathe::nav_flyer_3d flyer;
 	uint32_t state = lathe::NAV_AGENT_BLOCKED;
 
 	if ( world::cells_read ( in, one, in.types.nav_agent_3d, agent ) )
 		state = agent.state;
 	else if ( world::cells_read ( in, one, in.types.nav_agent_2d, flat ) )
 		state = flat.state;
+	else if ( world::cells_read ( in, one, in.types.nav_flyer_3d, flyer ) )
+		state = flyer.state;
 
 	return state == lathe::NAV_AGENT_ARRIVED ? lathe::MIND_DONE : state == lathe::NAV_AGENT_BLOCKED ? lathe::MIND_FAILED : lathe::MIND_RUNNING;
 

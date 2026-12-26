@@ -49,11 +49,35 @@ namespace lathe {
 		float height = 2.0f;
 		float stopping = 0.1f;
 		float lift = 0.0f;
+		float ahead = 0.0f;
+		float room = 0.1f;
 		uint32_t state = NAV_AGENT_IDLE;
 		int32_t corner = 0;
 		vector3 velocity;
 		vector3 planned;
 		entity mesh;
+		buffer < vector3 > path;
+
+	};
+
+	struct nav_flyer_3d {
+
+		vector3 target;
+		bool going = false;
+		bool face = true;
+		bool spare [ 2 ] = { };
+		float speed = 6.0f;
+		float acceleration = 12.0f;
+		float radius = 0.4f;
+		float stopping = 0.1f;
+		float cell = 1.0f;
+		float reach = 20.0f;
+		uint32_t layers = 0xFFFFFFFFu;
+		uint32_t state = NAV_AGENT_IDLE;
+		int32_t corner = 0;
+		float wait = 0.0f;
+		vector3 velocity;
+		vector3 planned;
 		buffer < vector3 > path;
 
 	};

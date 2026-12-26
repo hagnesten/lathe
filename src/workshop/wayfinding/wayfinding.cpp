@@ -1,5 +1,7 @@
 #include "workshop/wayfinding/wayfinding.h"
 #include "workshop/journal/journal.h"
+#include "play/winging/winging.h"
+#include "world/cells/cells.h"
 #include "play/navigating/navigating.h"
 #include "play/drawing/drawing.h"
 #include "navigation/meshes/queries/queries.h"
@@ -175,6 +177,23 @@ void workshop::wayfinding_overlay ( const world::world& in, world::entity chosen
 
 	if ( in.types.nav_agent_3d >= 0 && world::world_has ( in, chosen, in.types.nav_agent_3d ) )
 		wayfinding_path ( in, chosen, eye, over );
+
+	stock::list < stock::vector3 > flown;
+	lathe::nav_flyer_3d flyer;
+
+	if ( play::winging_path ( in, chosen, flown ) && world::cells_read ( in, chosen, in.types.nav_flyer_3d, flyer ) && flyer.going ) {
+
+		const float color [ 4 ] = { 1.0f, 0.82f, 0.3f, 0.95f };
+		stock::vector3 last = stock::rough ( play::drawing_place ( in, chosen ).position );
+
+		for ( int32_t i = stock::max ( flyer.corner, 0 ); i < flown.count ( ); i++ ) {
+
+			wayfinding_segment ( over, eye, last, flown [ i ], 0.0f, color );
+			last = flown [ i ];
+
+		}
+
+	}
 
 	if ( in.types.nav_mesh_3d < 0 || !world::world_has ( in, chosen, in.types.nav_mesh_3d ) || !play::navigating_view ( in, chosen, view ) )
 		return;

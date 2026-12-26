@@ -5768,6 +5768,10 @@
       <lathe_part>src/play/taking/taking.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\play\winging\winging.cpp">
+      <lathe_part>src/play/taking/taking.cpp</lathe_part>
+      <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\play\wiring\wiring.cpp">
       <lathe_part>src/play/taking/taking.cpp</lathe_part>
       <lathe_quick_part>src/play/storing/storing.cpp</lathe_quick_part>
@@ -10005,6 +10009,7 @@
     <ClInclude Include="src\play\watching\watching.h" />
     <ClInclude Include="src\play\watering\watering.h" />
     <ClInclude Include="src\play\wearing\wearing.h" />
+    <ClInclude Include="src\play\winging\winging.h" />
     <ClInclude Include="src\play\wiring\wiring.h" />
     <ClInclude Include="src\play\zone_lines\zone_lines.h" />
     <ClInclude Include="src\play\zones\zones.h" />

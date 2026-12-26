@@ -22,6 +22,7 @@
 #include "play/ground_looks/ground_looks.h"
 #include "play/laying/laying.h"
 #include "play/navigating/navigating.h"
+#include "play/winging/winging.h"
 #include "play/recording/recording.h"
 #include "play/saving/saving.h"
 #include "play/casting/casting.h"
@@ -73,6 +74,7 @@ void play::play_systems ( world::schedule& plan, code::module_output& output, co
 	deciding_add ( plan );
 	enacting_add ( plan );
 	navigating_add ( plan, &types );
+	winging_add ( plan, &types );
 	tilewalking_add ( plan, &types );
 	output.parts = hitting_parts;
 	output.probe = probing_run;
@@ -1055,6 +1057,7 @@ void play::play_systems_known ( const world::world& in, const world::schedule* a
 	deciding_add ( out );
 	enacting_add ( out );
 	navigating_add ( out, &in.types );
+	winging_add ( out, &in.types );
 	tilewalking_add ( out, &in.types );
 
 	for ( int32_t i = out.systems.count ( ) - 1; i > 0; i-- ) {

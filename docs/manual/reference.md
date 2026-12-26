@@ -3258,11 +3258,36 @@ Walks to a target over a `nav_mesh_3d`, around what is in the way
 | `height` | `float` | `2.0f` | The agent's height, for keeping agents apart |
 | `stopping` | `float` | `0.1f` | How far short of the target it stops, in meters |
 | `lift` | `float` | `0.0f` | How far above its feet the entity's position is, in meters |
+| `ahead` | `float` | `0.0f` | How many seconds ahead it looks to walk around other agents; 0 only keeps them apart |
+| `room` | `float` | `0.1f` | The room it leaves between itself and agents it walks around, in meters |
 | `state` | `uint32_t` | `NAV_AGENT_IDLE` | How far it has come, one of `nav_agent_3d_state` |
 | `corner` | `int32_t` | `0` | Which corner of its path it walks to next |
 | `velocity` | `vector3` |  | How it moved on the last tick |
 | `planned` | `vector3` |  | The target its path was planned for |
 | `mesh` | `entity` |  | The navigation mesh to walk; none walks the first one |
+| `path` | `buffer < vector3 >` |  | The corners of its path |
+
+### nav_flyer_3d
+
+Flies to a target through the air, around the colliders in the way
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `target` | `vector3` |  | Where to go, in world space |
+| `going` | `bool` | `false` | On flies to the target, off slows to a stop |
+| `face` | `bool` | `true` | Turns the entity the way it flies |
+| `speed` | `float` | `6.0f` | Meters a second at most |
+| `acceleration` | `float` | `12.0f` | Meters a second per second; 0 turns and stops at once |
+| `radius` | `float` | `0.4f` | The room it needs around it, in meters |
+| `stopping` | `float` | `0.1f` | How far short of the target it stops, in meters |
+| `cell` | `float` | `1.0f` | How far apart the points are that it looks for a way through, in meters |
+| `reach` | `float` | `20.0f` | How far out of the straight way it looks for one, in meters |
+| `layers` | `uint32_t` | `0xFFFFFFFFu` | The collider layers it flies around |
+| `state` | `uint32_t` | `NAV_AGENT_IDLE` | How far it has come, one of `nav_agent_3d_state` |
+| `corner` | `int32_t` | `0` | Which corner of its path it flies to next |
+| `wait` | `float` | `0.0f` | Seconds until it looks at its path again |
+| `velocity` | `vector3` |  | How it moved on the last tick |
+| `planned` | `vector3` |  | The target its path was planned for |
 | `path` | `buffer < vector3 >` |  | The corners of its path |
 
 ### nav_agent_2d

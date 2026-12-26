@@ -878,6 +878,147 @@ void play::navigating_separate ( const stock::list < navigating_mesh >& meshes, 
 
 }
 
+void play::navigating_ahead ( const stock::list < navigating_mesh >& meshes, stock::list < navigating_walker >& walkers, float step ) {
+
+	stock::list < uint64_t > keys;
+	stock::list < int32_t > order;
+	float widest = 0.0f;
+	float fastest = 0.0f;
+	float farthest = 0.0f;
+
+	for ( const navigating_walker& one : walkers ) {
+
+		if ( !one.placed || one.mesh < 0 )
+			continue;
+
+		const lathe::vector3& moving = one.agent.velocity;
+
+		widest = stock::max ( widest, one.agent.radius + stock::max ( one.agent.room, 0.0f ) );
+		fastest = stock::max ( fastest, stock::sqrt ( moving.x * moving.x + moving.z * moving.z ) );
+		farthest = stock::max ( farthest, one.agent.ahead );
+
+	}
+
+	if ( !( farthest > 0.0f ) || !( fastest > 0.0f ) )
+		return;
+
+	float cell = widest * 2.0f + fastest * 2.0f * stock::min ( farthest, NAVIGATING_AHEAD_MOST );
+
+	if ( !stock::is_finite ( cell ) || !( cell > 0.0f ) )
+		return;
+
+	auto place = [ & ] ( float at ) {
+
+		return static_cast < int64_t > ( stock::floor ( stock::clamp ( at / cell, -4000000.0f, 4000000.0f ) ) ) + 4194304;
+
+	};
+
+	auto key = [ & ] ( int32_t mesh, int64_t z, int64_t x ) {
+
+		return ( static_cast < uint64_t > ( mesh & 0xFFFF ) << 48 ) | ( static_cast < uint64_t > ( z ) << 24 ) | static_cast < uint64_t > ( x );
+
+	};
+
+	for ( int32_t i = 0; i < walkers.count ( ); i++ ) {
+
+		if ( !walkers [ i ].placed || walkers [ i ].mesh < 0 )
+			continue;
+
+		keys.push ( key ( walkers [ i ].mesh, place ( walkers [ i ].at.z ), place ( walkers [ i ].at.x ) ) );
+		order.push ( i );
+
+	}
+
+	stock::sort_by_keys ( keys, order );
+
+	for ( int32_t i = 0; i < order.count ( ); i++ )
+		keys [ i ] = key ( walkers [ order [ i ] ].mesh, place ( walkers [ order [ i ] ].at.z ), place ( walkers [ order [ i ] ].at.x ) );
+
+	for ( navigating_walker& one : walkers ) {
+
+		int32_t count = navigating_corners ( one );
+
+		if ( !one.placed || one.mesh < 0 || !( one.agent.ahead > 0.0f ) || one.agent.state != lathe::NAV_AGENT_MOVING || one.agent.corner >= count )
+			continue;
+
+		if ( one.agent.corner > 0 && navigating_jump ( meshes [ one.mesh ].view, navigating_corner ( one, one.agent.corner - 1 ), navigating_corner ( one, one.agent.corner ) ) )
+			continue;
+
+		int64_t x = place ( one.at.x );
+		int64_t z = place ( one.at.z );
+
+		for ( int64_t row = z - 1; row <= z + 1; row++ ) {
+
+			uint64_t last = key ( one.mesh, row, x + 1 );
+			uint64_t first = key ( one.mesh, row, x - 1 );
+			int32_t low = 0;
+			int32_t high = keys.count ( );
+
+			while ( low < high ) {
+
+				int32_t middle = ( low + high ) / 2;
+
+				if ( keys [ middle ] < first )
+					low = middle + 1;
+				else
+					high = middle;
+
+			}
+
+			for ( int32_t i = low; i < keys.count ( ) && keys [ i ] <= last; i++ )
+				if ( &walkers [ order [ i ] ] != &one )
+					navigating_dodge ( one, walkers [ order [ i ] ], step );
+
+		}
+
+		float size = stock::length ( one.push );
+		float most = stock::max ( one.agent.speed, 0.0f ) * NAVIGATING_AHEAD_PACE * step;
+
+		if ( size > most )
+			one.push = one.push * ( most / size );
+
+	}
+
+}
+
+void play::navigating_dodge ( navigating_walker& walker, const navigating_walker& other, float step ) {
+
+	const lathe::vector3& mine = walker.agent.velocity;
+	const lathe::vector3& theirs = other.agent.velocity;
+	float px = other.at.x - walker.at.x;
+	float pz = other.at.z - walker.at.z;
+	float vx = mine.x - theirs.x;
+	float vz = mine.z - theirs.z;
+	float pace = vx * vx + vz * vz;
+	float own = mine.x * mine.x + mine.z * mine.z;
+	float room = stock::max ( walker.agent.radius, 0.0f ) + stock::max ( other.agent.radius, 0.0f ) + stock::max ( walker.agent.room, 0.0f );
+	bool moves = other.agent.state == lathe::NAV_AGENT_MOVING;
+	bool shared = stock::bytes_equal ( &walker.agent.target, &other.agent.target, sizeof ( walker.agent.target ) );
+
+	if ( !( pace > NAVIGATING_APART ) || !( own > NAVIGATING_APART ) || stock::abs ( other.at.y - walker.at.y ) >= stock::max ( walker.agent.height, other.agent.height ) || ( shared && !moves ) )
+		return;
+
+	float when = ( px * vx + pz * vz ) / pace;
+
+	if ( !( when > 0.0f ) || when > stock::min ( walker.agent.ahead, NAVIGATING_AHEAD_MOST ) )
+		return;
+
+	float cx = px - vx * when;
+	float cz = pz - vz * when;
+	float near = stock::sqrt ( cx * cx + cz * cz );
+
+	if ( !( near < room ) )
+		return;
+
+	stock::vector3 right = navigating_right ( mine );
+	float side = cx * right.x + cz * right.z;
+	float turn = side > room * 0.1f ? -1.0f : 1.0f;
+	float share = moves && other.agent.ahead > 0.0f ? 0.5f : 1.0f;
+
+	walker.push = walker.push + right * ( turn * share * ( room - near ) * step / stock::max ( when, step * 4.0f ) );
+
+}
+
 stock::vector3 play::navigating_right ( lathe::vector3 velocity ) {
 
 	float size = stock::sqrt ( velocity.x * velocity.x + velocity.z * velocity.z );
@@ -982,6 +1123,7 @@ void play::navigating_agents ( world::world& in, float step, const stock::list <
 
 	}
 
+	navigating_ahead ( meshes, walkers, step );
 	navigating_separate ( meshes, walkers );
 
 	for ( navigating_walker& walker : walkers )
