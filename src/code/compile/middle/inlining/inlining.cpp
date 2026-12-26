@@ -325,7 +325,7 @@ void code::inlining_leave ( inlining_copy& c, int32_t call, int32_t after ) {
 
 		}
 
-		if ( c.call.flags & IR_WIDE ) {
+		if ( ( c.call.flags & IR_WIDE ) && value >= 0 ) {
 
 			ir_instruction copy;
 

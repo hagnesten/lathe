@@ -530,7 +530,7 @@ void code::ir_return ( ir_function& into, int32_t value ) {
 
 	int32_t made = ir_add ( into, ir_op::RETURN, ir_type::NONE, value );
 
-	into.values [ made ].flags = into.returning;
+	into.values [ made ].flags = value >= 0 ? into.returning : static_cast < uint16_t > ( into.returning & ~IR_WIDE );
 
 }
 
