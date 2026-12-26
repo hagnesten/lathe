@@ -142,6 +142,7 @@ constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 	{ "Run script file", gui::glyph::CONSOLE },
 	{ "Run script", gui::glyph::PLAY },
 	{ "Import files", gui::glyph::BRING },
+	{ "Import again", gui::glyph::MERGE },
 	{ "Scan content", gui::glyph::SCAN },
 	{ "Put files in the vault", gui::glyph::VAULT },
 	{ "Get files from the vault", gui::glyph::UNPACK },
