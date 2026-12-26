@@ -16,7 +16,7 @@
 
 namespace code {
 
-	bool arm_passing_alike ( translation& t, int32_t type, ir_type& base, int32_t& count );
+	bool arm_passing_alike ( translation& t, int32_t type, ir_type& base, bool& lanes, int32_t& count );
 
 	int32_t arm_passing_natural_align ( translation& t, int32_t type );
 

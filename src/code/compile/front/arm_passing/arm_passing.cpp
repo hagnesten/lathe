@@ -7,7 +7,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
 
-bool code::arm_passing_alike ( translation& t, int32_t type, ir_type& base, int32_t& count ) {
+bool code::arm_passing_alike ( translation& t, int32_t type, ir_type& base, bool& lanes, int32_t& count ) {
 
 	const type_entry one = types_at ( t.types, type );
 	int32_t made = 0;
@@ -16,7 +16,7 @@ bool code::arm_passing_alike ( translation& t, int32_t type, ir_type& base, int3
 
 	if ( one.kind == type_kind::ARRAY ) {
 
-		if ( one.length <= 0 || !arm_passing_alike ( t, one.base, base, made ) )
+		if ( one.length <= 0 || !arm_passing_alike ( t, one.base, base, lanes, made ) )
 			return false;
 
 		count = one.length > ARM_PASSING_MOST_ALIKE ? ARM_PASSING_MOST_ALIKE + 1 : made * static_cast < int32_t > ( one.length );
@@ -29,10 +29,13 @@ bool code::arm_passing_alike ( translation& t, int32_t type, ir_type& base, int3
 
 		ir_type given = lower_type ( t, type );
 
-		if ( ( !ir_is_float ( given ) && given != ir_type::V128 ) || ( base != ir_type::NONE && base != given ) )
+		bool packed = one.kind == type_kind::VECTOR;
+
+		if ( ( !ir_is_float ( given ) && given != ir_type::V128 ) || ( base != ir_type::NONE && ( base != given || lanes != packed ) ) )
 			return false;
 
 		base = given;
+		lanes = packed;
 		count = 1;
 
 		return true;
@@ -46,7 +49,7 @@ bool code::arm_passing_alike ( translation& t, int32_t type, ir_type& base, int3
 		if ( scopes_empty ( t, index ) )
 			continue;
 
-		if ( !arm_passing_alike ( t, t.records [ index ].type, base, made ) )
+		if ( !arm_passing_alike ( t, t.records [ index ].type, base, lanes, made ) )
 			return false;
 
 		count += made;
@@ -70,7 +73,7 @@ bool code::arm_passing_alike ( translation& t, int32_t type, ir_type& base, int3
 		if ( types_is_record ( t.types, held ) && scopes_empty ( t, types_at ( t.types, held ).entity ) )
 			continue;
 
-		if ( !arm_passing_alike ( t, inner.type, base, made ) )
+		if ( !arm_passing_alike ( t, inner.type, base, lanes, made ) )
 			return false;
 
 		count = holder.is_union ? ( made > count ? made : count ) : count + made;
@@ -112,6 +115,7 @@ code::passed_shape code::arm_passing_shape ( translation& t, int32_t type ) {
 
 	passed_shape made;
 	ir_type base = ir_type::NONE;
+	bool lanes = false;
 
 	instances_finish ( t, type );
 	made.addressed = passing_by_address ( t, type );
@@ -157,7 +161,7 @@ code::passed_shape code::arm_passing_shape ( translation& t, int32_t type ) {
 
 	}
 
-	if ( ( t.module.system == os::system_kind::LINUX || arm_passing_permitted ( t, type ) ) && arm_passing_alike ( t, type, base, made.count ) ) {
+	if ( ( t.module.system == os::system_kind::LINUX || arm_passing_permitted ( t, type ) ) && arm_passing_alike ( t, type, base, lanes, made.count ) ) {
 
 		for ( int32_t i = 0; i < made.count; i++ ) {
 

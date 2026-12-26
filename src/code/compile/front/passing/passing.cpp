@@ -105,7 +105,7 @@ bool code::passing_classify ( translation& t, int32_t type, int64_t offset, pass
 	if ( offset % scopes_align ( t, type ) != 0 )
 		return false;
 
-	if ( one.kind == type_kind::VECTOR ) {
+	if ( lower_type ( t, type ) == ir_type::V128 ) {
 
 		classes [ 0 ] = classes [ 0 ] > passed_class::FLOATS ? classes [ 0 ] : passed_class::FLOATS;
 		classes [ 1 ] = classes [ 1 ] > passed_class::CARRIED ? classes [ 1 ] : passed_class::CARRIED;
@@ -116,7 +116,7 @@ bool code::passing_classify ( translation& t, int32_t type, int64_t offset, pass
 
 	if ( one.kind != type_kind::RECORD ) {
 
-		passed_class made = types_is_floating ( t.types, type ) ? passed_class::FLOATS : passed_class::INTEGERS;
+		passed_class made = types_is_floating ( t.types, type ) || one.kind == type_kind::VECTOR ? passed_class::FLOATS : passed_class::INTEGERS;
 		int64_t last = offset + scopes_size ( t, type ) - 1;
 
 		for ( int64_t i = offset / PASSING_WORD; i <= last / PASSING_WORD; i++ )

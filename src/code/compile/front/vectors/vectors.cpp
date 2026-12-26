@@ -30,11 +30,11 @@ int32_t code::vectors_of ( translation& t, int32_t element, int32_t bytes, int32
 
 	}
 
-	if ( bytes != VECTORS_BYTES && !( bytes == ARM_VECTORS_HALF && arm_vectors_are ( t ) ) ) {
+	if ( bytes != VECTORS_BYTES && bytes != VECTORS_HALF ) {
 
 		stock::writer message;
 
-		message.add ( "vectors have " ).number ( VECTORS_BYTES ).add ( " bytes here, and this one asks for " ).number ( bytes );
+		message.add ( "vectors have " ).number ( VECTORS_HALF ).add ( " or " ).number ( VECTORS_BYTES ).add ( " bytes, and this one asks for " ).number ( bytes );
 		read_problem ( t, place, message );
 
 		return element;
@@ -98,13 +98,49 @@ bool code::vectors_is ( const translation& t, int32_t type ) {
 
 bool code::vectors_match ( translation& t, int32_t from, int32_t to, bool cast ) {
 
-	if ( !vectors_is ( t, from ) || !vectors_is ( t, to ) )
+	if ( !vectors_is ( t, from ) || !vectors_is ( t, to ) || types_builtin_size ( t.types, from ) != types_builtin_size ( t.types, to ) )
 		return false;
 
 	int32_t source = types_at ( t.types, from ).base;
 	int32_t target = types_at ( t.types, to ).base;
 
 	return cast || source == target || ( types_is_integer ( t.types, source ) && types_is_integer ( t.types, target ) );
+
+}
+
+bool code::vectors_as_whole ( translation& t, int32_t from, int32_t to ) {
+
+	int32_t other = vectors_is ( t, from ) ? to : vectors_is ( t, to ) ? from : 0;
+
+	if ( other == 0 || !types_is_integer ( t.types, other ) || types_kind ( t.types, other ) == type_kind::SIZED )
+		return false;
+
+	return types_builtin_size ( t.types, from ) == types_builtin_size ( t.types, to );
+
+}
+
+code::operand code::vectors_retyped ( translation& t, const operand& value, int32_t type ) {
+
+	operand held = convert_address ( t, value );
+
+	if ( expressions_is_bad ( held ) )
+		return held;
+
+	return vectors_made ( type, lower_load ( t, lower_type ( t, type ), held.value ) );
+
+}
+
+int32_t code::vectors_widened ( translation& t, const operand& value ) {
+
+	int32_t held = convert_materialize ( t, value );
+
+	return types_builtin_size ( t.types, value.type ) == VECTORS_HALF ? lanes_widen ( t, ir_type::F64, held ) : held;
+
+}
+
+int32_t code::vectors_narrowed ( translation& t, int32_t type, int32_t value ) {
+
+	return types_builtin_size ( t.types, type ) == VECTORS_HALF ? lower_add ( t, ir_op::BITS, ir_type::F64, value ) : value;
 
 }
 
@@ -213,7 +249,7 @@ code::operand code::vectors_spread ( translation& t, const operand& value, int32
 	if ( arm_vectors_are ( t ) )
 		return vectors_made ( type, arm_vectors_spread ( t, type, lower_type ( t, lane.type ), given ) );
 
-	return vectors_made ( type, lanes_spread ( t, lower_type ( t, lane.type ), given ) );
+	return vectors_made ( type, vectors_narrowed ( t, type, lanes_spread ( t, lower_type ( t, lane.type ), given ) ) );
 
 }
 
@@ -302,14 +338,14 @@ code::operand code::vectors_binary ( translation& t, uint32_t mark, const operan
 	if ( step.form == 0 )
 		return vectors_by_lane ( t, mark, left, right, compare, place );
 
-	int32_t a = convert_materialize ( t, left );
-	int32_t b = convert_materialize ( t, right );
+	int32_t a = vectors_widened ( t, left );
+	int32_t b = vectors_widened ( t, right );
 	int32_t made = lanes_make ( t, ir_type::V128, step.form, step.byte, step.swapped ? b : a, step.swapped ? a : b );
 
 	if ( step.inverted )
 		made = lanes_make ( t, ir_type::V128, VECTORS_FLIP, 0, made, vectors_ones ( t ) );
 
-	return vectors_made ( compare ? vectors_mask ( t, left.type ) : left.type, made );
+	return vectors_made ( compare ? vectors_mask ( t, left.type ) : left.type, vectors_narrowed ( t, left.type, made ) );
 
 }
 
@@ -341,9 +377,9 @@ code::operand code::vectors_unary ( translation& t, uint32_t mark, const operand
 	if ( mark == mark_of ( "-" ) && !floating )
 		return vectors_binary ( t, mark, zero, value, false, place );
 
-	int32_t flips = floating ? vectors_spread ( t, convert_real ( element, -0.0 ), value.type, place ).value : vectors_ones ( t );
+	int32_t flips = floating ? vectors_widened ( t, vectors_spread ( t, convert_real ( element, -0.0 ), value.type, place ) ) : vectors_ones ( t );
 
-	return vectors_made ( value.type, lanes_make ( t, ir_type::V128, VECTORS_FLIP, 0, convert_materialize ( t, value ), flips ) );
+	return vectors_made ( value.type, vectors_narrowed ( t, value.type, lanes_make ( t, ir_type::V128, VECTORS_FLIP, 0, vectors_widened ( t, value ), flips ) ) );
 
 }
 
@@ -426,7 +462,7 @@ code::operand code::vectors_supplied ( translation& t, supplied_kind kind, int32
 
 	int32_t form = vectors_prefix ( t, types_at ( t.types, type ).base ) | VECTORS_ROOT;
 
-	return vectors_made ( type, lanes_make ( t, ir_type::V128, form, 0, convert_materialize ( t, value ), -1 ) );
+	return vectors_made ( type, vectors_narrowed ( t, type, lanes_make ( t, ir_type::V128, form, 0, vectors_widened ( t, value ), -1 ) ) );
 
 }
 

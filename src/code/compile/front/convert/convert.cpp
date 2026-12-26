@@ -767,6 +767,9 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 	}
 
+	if ( cast && vectors_as_whole ( t, source, target ) )
+		return vectors_retyped ( t, from, target );
+
 	if ( to_kind == type_kind::VOID && cast ) {
 
 		operand made;

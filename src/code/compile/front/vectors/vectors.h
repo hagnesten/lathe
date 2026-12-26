@@ -4,6 +4,7 @@
 #include "code/compile/front/unit/unit.h"
 
 #define VECTORS_BYTES 16
+#define VECTORS_HALF 8
 #define VECTORS_MOST_LANES 16
 #define VECTORS_EQUAL_LONGS ( IR_LANES_66 | IR_LANES_BOTH | 0x76 )
 #define VECTORS_FLIP ( IR_LANES_66 | IR_LANES_BOTH | 0xEF )
@@ -34,6 +35,14 @@ namespace code {
 	bool vectors_is ( const translation& t, int32_t type );
 
 	bool vectors_match ( translation& t, int32_t from, int32_t to, bool cast );
+
+	bool vectors_as_whole ( translation& t, int32_t from, int32_t to );
+
+	operand vectors_retyped ( translation& t, const operand& value, int32_t type );
+
+	int32_t vectors_widened ( translation& t, const operand& value );
+
+	int32_t vectors_narrowed ( translation& t, int32_t type, int32_t value );
 
 	int32_t vectors_prefix ( const translation& t, int32_t element );
 
