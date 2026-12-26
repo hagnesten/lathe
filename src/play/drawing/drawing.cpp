@@ -1529,6 +1529,8 @@ void play::drawing_particles_gather ( world::world& in, const stock::vector3d& o
 	double now = drawing_seconds ( in, fallback );
 	world::query_walk walk;
 	world::query_chunk chunk;
+	graphics::wind_state air;
+	bool felt = false;
 
 	while ( world::query_each ( in, in.types.particles_3d, walk, chunk ) ) {
 
@@ -1555,6 +1557,13 @@ void play::drawing_particles_gather ( world::world& in, const stock::vector3d& o
 			made.key = world::scene_key ( in, one );
 			made.placed = drawing_place ( in, one );
 			made.smear = smear;
+			made.wind = stock::max ( particles.wind, 0.0f );
+
+			if ( made.wind > 0.0f && !felt )
+				drawing_wind_read ( in, origin, air );
+
+			felt = felt || made.wind > 0.0f;
+			made.air = air;
 			drawing_emitter_spawn ( made, origin, forward, now, out );
 
 		}
@@ -1606,6 +1615,12 @@ void play::drawing_smear_card ( const stock::vector3& went, const stock::vector3
 
 }
 
+float play::drawing_carried ( float age ) {
+
+	return age - ( 1.0f - stock::exp ( -age * DRAWING_WIND_TAKES ) ) / DRAWING_WIND_TAKES;
+
+}
+
 void play::drawing_emitter_spawn ( const drawing_emitter& made, const stock::vector3d& origin, const stock::vector3& forward, double now, stock::list < graphics::mesh_item >& out ) {
 
 	float rate = stock::min ( made.numbers [ 2 ], DRAWING_PARTICLE_RATE_MOST );
@@ -1645,6 +1660,19 @@ void play::drawing_emitter_spawn ( const drawing_emitter& made, const stock::vec
 
 		spot.position = { made.placed.position.x + static_cast < double > ( heading.x * pace * age ), made.placed.position.y + static_cast < double > ( heading.y * pace * age - 0.5f * made.numbers [ 6 ] * age * age ), made.placed.position.z + static_cast < double > ( heading.z * pace * age ) };
 
+		float air [ 2 ] = { };
+
+		if ( made.wind > 0.0f ) {
+
+			const double at [ 3 ] = { spot.position.x, spot.position.y, spot.position.z };
+			float carried = made.wind * drawing_carried ( age );
+
+			graphics::wind_air ( made.air, at, air );
+			spot.position.x += static_cast < double > ( air [ 0 ] * carried );
+			spot.position.z += static_cast < double > ( air [ 1 ] * carried );
+
+		}
+
 		float tint [ 4 ] = { };
 
 		world::ramp_sample ( made.over_life, share, tint );
@@ -1683,7 +1711,11 @@ void play::drawing_emitter_spawn ( const drawing_emitter& made, const stock::vec
 			stock::vector3 went = heading * ( pace * ( age - young ) );
 			float depth = item.model [ 12 ] * forward.x + item.model [ 13 ] * forward.y + item.model [ 14 ] * forward.z;
 
+			float carried = made.wind * ( drawing_carried ( age ) - drawing_carried ( young ) );
+
+			went.x += air [ 0 ] * carried;
 			went.y -= 0.5f * made.numbers [ 6 ] * ( age * age - young * young );
+			went.z += air [ 1 ] * carried;
 			drawing_smear_card ( went, forward, depth, size, made.smear, item );
 
 		}
@@ -2048,6 +2080,7 @@ void play::drawing_wind_read ( world::world& in, stock::vector3d eye, graphics::
 				near.reach = wind.reach;
 				near.outward = stock::clamp ( wind.outward, 0.0f, 1.0f );
 				near.strength = strength;
+				near.speed = stock::max ( wind.speed, 0.0f );
 				stock::bytes_copy ( near.toward, ways, sizeof ( ways ) );
 				graphics::wind_near_add ( out, near, from );
 
@@ -2055,6 +2088,7 @@ void play::drawing_wind_read ( world::world& in, stock::vector3d eye, graphics::
 
 				stock::bytes_copy ( out.toward, ways, sizeof ( ways ) );
 				out.strength = strength;
+				out.speed = stock::max ( wind.speed, 0.0f );
 				everywhere = true;
 
 			}

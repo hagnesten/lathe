@@ -56,6 +56,7 @@ namespace graphics {
 		float toward [ 2 ] = { };
 		float outward = 0.0f;
 		float strength = 0.0f;
+		float speed = 0.0f;
 
 	};
 
@@ -64,6 +65,7 @@ namespace graphics {
 		float toward [ 2 ] = { };
 		float strength = 0.0f;
 		float gusts = 0.0f;
+		float speed = 0.0f;
 		double turns = 0.0;
 		wind_blower near [ WIND_NEAR_MOST ];
 		int32_t near_count = 0;
@@ -84,7 +86,11 @@ namespace graphics {
 
 	void wind_near_add ( wind_state& wind, const wind_blower& one, const double* eye );
 
+	void wind_blow ( const wind_blower& one, const double* at, float times, float* into );
+
 	void wind_near_at ( const wind_state& wind, const double* foot, float* out );
+
+	void wind_air ( const wind_state& wind, const double* at, float* out );
 
 	void wind_values_of ( const wind_state& wind, float sway, float flutter, wind_values& out, double height = 0.0 );
 

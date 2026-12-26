@@ -17,6 +17,7 @@
 #define DRAWING_SLANTED 16
 #define DRAWING_PICTURES_MOST 8
 #define DRAWING_PARTICLE_RATE_MOST 1000000.0f
+#define DRAWING_WIND_TAKES 2.0f
 #define DRAWING_EYE_MIXED 17
 
 namespace play {
@@ -84,6 +85,8 @@ namespace play {
 		world::placed_transform placed;
 		world::ramp over_life;
 		drawing_smear smear;
+		float wind = 0.0f;
+		graphics::wind_state air;
 
 	};
 
@@ -246,6 +249,8 @@ namespace play {
 	void drawing_grading_read ( const world::world& in, const lathe::grading_3d& from, graphics::grading_settings& out );
 
 	void drawing_shared_gather ( world::world& in, stock::list < models::material_shared >& out );
+
+	float drawing_carried ( float age );
 
 	void drawing_wind_read ( world::world& in, stock::vector3d eye, graphics::wind_state& out );
 

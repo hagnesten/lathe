@@ -5,6 +5,7 @@
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
+#include "world/cells/cells.h"
 
 void play::zoning_run ( world::world& in, shared_space& of, float step ) {
 
@@ -49,6 +50,59 @@ void play::zoning_run ( world::world& in, shared_space& of, float step ) {
 
 	bytes.add ( reinterpret_cast < const uint8_t* > ( now.data ( ) ), now.count ( ) * static_cast < int32_t > ( sizeof ( zoning_record ) ) );
 	bodies_save ( in, slot, bytes );
+
+	if ( !of.flat )
+		zoning_winds ( in, of );
+
+}
+
+void play::zoning_winds ( const world::world& in, shared_space& of ) {
+
+	stock::list < world::entity > found;
+	bool everywhere = false;
+
+	moving_gather ( in, in.types.wind_3d, found );
+
+	for ( world::entity one : found ) {
+
+		lathe::wind_3d wind;
+		physics::zone made;
+		world::placed_transform placed = enclosing_place ( in, one );
+
+		world::cells_read ( in, one, in.types.wind_3d, wind );
+
+		if ( wind.reach <= 0.0f && everywhere )
+			continue;
+
+		everywhere = everywhere || wind.reach <= 0.0f;
+
+		stock::vector3 toward = stock::rotate ( stock::normalize ( placed.rotation ), { 0.0f, 0.0f, -1.0f } );
+		float speed = stock::clamp ( wind.strength, 0.0f, 10.0f ) * stock::max ( wind.speed, 0.0f );
+		float level = stock::sqrt ( toward.x * toward.x + toward.z * toward.z );
+
+		if ( !( speed > 0.0f ) || ( level <= ZONING_NEAREST && wind.reach <= 0.0f ) )
+			continue;
+
+		made.frame = enclosing_find ( of, enclosing_of ( in, one ) );
+		made.place.position = physics::frames_split ( placed.position, made.block );
+		made.flow = level > ZONING_NEAREST ? stock::vector3 { toward.x * speed / level, 0.0f, toward.z * speed / level } : stock::vector3 { 0.0f, 0.0f, -speed };
+		made.gust = stock::clamp ( wind.gusts, 0.0f, 1.0f );
+		made.reach = stock::max ( wind.reach, 0.0f );
+		made.outward = made.reach > 0.0f ? stock::clamp ( wind.outward, 0.0f, 1.0f ) : 0.0f;
+
+		if ( made.reach <= 0.0f ) {
+
+			made.place.position = { };
+			made.block = { };
+
+		}
+
+		const float marks [ 12 ] = { made.flow.x, made.flow.y, made.flow.z, made.gust, made.reach, made.outward, made.place.position.x, made.place.position.y, made.place.position.z, made.block.x, made.block.y, made.block.z };
+
+		of.zones.push ( made );
+		of.zone_marks.push ( stock::hash_bytes ( marks, sizeof ( marks ) ) );
+
+	}
 
 }
 

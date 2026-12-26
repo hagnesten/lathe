@@ -302,7 +302,8 @@ namespace world {
 		ROWS_FIELD ( lathe::wind_3d, gusts, .least = 0.0, .most = 1.0, .tip = "How much the wind rises and falls as gusts pass over" ),
 		ROWS_FIELD ( lathe::wind_3d, pace, .least = 0.0, .most = 10.0, .tip = "How many gusts pass in a second" ),
 		ROWS_FIELD ( lathe::wind_3d, reach, .least = 0.0, .most = 100000.0, .tip = "How far from its entity it blows, in meters, strongest in the middle; 0 blows everywhere" ),
-		ROWS_FIELD ( lathe::wind_3d, outward, .least = 0.0, .most = 1.0, .tip = "With a reach: 1 blows away from the entity on every side, as under a helicopter, and 0 where it faces" )
+		ROWS_FIELD ( lathe::wind_3d, outward, .least = 0.0, .most = 1.0, .tip = "With a reach: 1 blows away from the entity on every side, as under a helicopter, and 0 where it faces" ),
+		ROWS_FIELD ( lathe::wind_3d, speed, .least = 0.0, .most = 100.0, .tip = "How fast air of strength 1 blows on cloth, hair and particles, in meters a second; 0 leaves them alone" )
 
 	};
 
@@ -783,7 +784,7 @@ namespace world {
 		ROWS_FIELD ( lathe::particles_3d, playing ),
 		ROWS_FIELD ( lathe::particles_3d, padding, .spare = true ),
 		ROWS_FIELD ( lathe::particles_3d, color_over_life, .tip = "Multiplies the color from birth, at the left, to death, at the right" ),
-		ROWS_FIELD ( lathe::particles_3d, spare, .spare = true )
+		ROWS_FIELD ( lathe::particles_3d, wind, .least = 0.0, .most = 4.0, .tip = "How much of the scene's wind carries them: 1 for smoke and dust, 0 for none" )
 
 	};
 

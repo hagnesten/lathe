@@ -159,10 +159,13 @@ sway 0.35
 | `pace` | 0.3 | how many gusts pass in a second |
 | `reach` | 0 | how many meters from its entity it blows, easing off toward the edge; 0 blows over the whole scene |
 | `outward` | 0 | with a reach, how much of it blows away from the entity on every side instead of where it faces: 1 for the air under a helicopter, 0 for a fan |
+| `speed` | 4 | how many meters a second air of strength 1 moves [cloth](physics.md#cloth), [hair](physics.md#hair) and [particles](play.md#particles) with a `wind` of their own; 0 leaves them alone |
 
 Of several winds without a `reach`, the one with the smallest stable id is used. Winds with one add to it, each around its own entity, so a fan, a vent or a landing helicopter moves only what is near it. The four nearest to each camera count. Gusts and their pace come from the wind over the whole scene, or without one from the first of the others.
 
-![A drone hovering over a round landing pad in a field of tall grass, which its air presses away on every side](../media/wind-near.png)
+The same wind blows every cloth and head of hair in the scene, at 4 meters a second unless you change `speed`. To sway grass and leave cloth hanging still, set `speed` to 0.
+
+![A drone hovering over a round landing pad in a field of tall grass, its air pressing the grass away on every side, carrying off orange smoke and holding out a red flag](../media/wind-near.png)
 
 The time is the game's own, so the wind stands still while the game does; the Material view always shows a light wind.
 

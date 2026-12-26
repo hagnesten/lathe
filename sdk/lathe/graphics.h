@@ -968,7 +968,7 @@ namespace lathe {
 		bool playing = true;
 		bool padding [ 3 ] = { };
 		gradient color_over_life;
-		uint32_t spare = 0;
+		float wind = 0.0f;
 
 	};
 
@@ -1222,6 +1222,7 @@ namespace lathe {
 		float pace = 0.3f;
 		float reach = 0.0f;
 		float outward = 0.0f;
+		float speed = 4.0f;
 
 	};
 

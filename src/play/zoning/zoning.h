@@ -23,6 +23,8 @@ namespace play {
 
 	void zoning_run ( world::world& in, shared_space& of, float step );
 
+	void zoning_winds ( const world::world& in, shared_space& of );
+
 	void zoning_settings ( const world::world& in, world::entity one, bool flat, physics::zone& out );
 
 	bool zoning_read ( const world::world& in, const shared_space& of, world::entity one, physics::zone& out );

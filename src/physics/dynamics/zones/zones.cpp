@@ -8,6 +8,9 @@ physics::bounds physics::zones_box ( const space& in, const zone& of ) {
 	if ( of.body != SPACE_NONE )
 		return in.bodies [ of.body ].box;
 
+	if ( of.reach > 0.0f )
+		return bounds_shifted ( bounds_grow ( bounds_add ( bounds ( ), of.place.position ), of.reach ), of.block );
+
 	bounds all;
 
 	stock::swap ( all.least, all.most );

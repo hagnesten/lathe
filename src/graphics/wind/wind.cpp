@@ -99,29 +99,41 @@ void graphics::wind_near_add ( wind_state& wind, const wind_blower& one, const d
 
 }
 
+void graphics::wind_blow ( const wind_blower& one, const double* at, float times, float* into ) {
+
+	float away [ 3 ];
+
+	for ( int32_t c = 0; c < 3; c++ )
+		away [ c ] = static_cast < float > ( at [ c ] - one.place [ c ] );
+
+	float level = stock::sqrt ( away [ 0 ] * away [ 0 ] + away [ 2 ] * away [ 2 ] );
+	float gone = ( level * level + away [ 1 ] * away [ 1 ] ) / ( one.reach * one.reach );
+	float share = stock::clamp ( 1.0f - gone, 0.0f, 1.0f );
+	float along = one.strength * times * ( 1.0f - one.outward );
+	float out_by = one.strength * times * one.outward / stock::max ( level, WIND_NEAR_CALM * one.reach );
+
+	into [ 0 ] += ( one.toward [ 0 ] * along + away [ 0 ] * out_by ) * share * share;
+	into [ 1 ] += ( one.toward [ 1 ] * along + away [ 2 ] * out_by ) * share * share;
+
+}
+
 void graphics::wind_near_at ( const wind_state& wind, const double* foot, float* out ) {
 
 	out [ 0 ] = 0.0f;
 	out [ 1 ] = 0.0f;
 
-	for ( int32_t i = 0; i < wind.near_count; i++ ) {
+	for ( int32_t i = 0; i < wind.near_count; i++ )
+		wind_blow ( wind.near [ i ], foot, 1.0f, out );
 
-		const wind_blower& one = wind.near [ i ];
-		float away [ 3 ];
+}
 
-		for ( int32_t c = 0; c < 3; c++ )
-			away [ c ] = static_cast < float > ( foot [ c ] - one.place [ c ] );
+void graphics::wind_air ( const wind_state& wind, const double* at, float* out ) {
 
-		float level = stock::sqrt ( away [ 0 ] * away [ 0 ] + away [ 2 ] * away [ 2 ] );
-		float gone = ( level * level + away [ 1 ] * away [ 1 ] ) / ( one.reach * one.reach );
-		float share = stock::clamp ( 1.0f - gone, 0.0f, 1.0f );
-		float along = one.strength * ( 1.0f - one.outward );
-		float out_by = one.strength * one.outward / stock::max ( level, WIND_NEAR_CALM * one.reach );
+	out [ 0 ] = wind.toward [ 0 ] * wind.strength * wind.speed;
+	out [ 1 ] = wind.toward [ 1 ] * wind.strength * wind.speed;
 
-		out [ 0 ] += ( one.toward [ 0 ] * along + away [ 0 ] * out_by ) * share * share;
-		out [ 1 ] += ( one.toward [ 1 ] * along + away [ 2 ] * out_by ) * share * share;
-
-	}
+	for ( int32_t i = 0; i < wind.near_count; i++ )
+		wind_blow ( wind.near [ i ], at, wind.near [ i ].speed, out );
 
 }
 

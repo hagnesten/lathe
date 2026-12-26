@@ -266,7 +266,7 @@ A `cloth_3d` turns its entity into cloth: a flat sheet, or a model cut from the 
 
 A `soft_pin_3d` holds cloth with an entity of its own: a hook, a hand, or the bone of a character for a cape. It takes every point within its `radius` when it appears, and always the nearest one, and carries them along from then on. It holds what `held` names, or the nearest cloth above it in the hierarchy. Destroying the pin lets go.
 
-Wind is a [force zone](#force-zones) with a `flow`: `zone_add kind=wind` adds one that blows everywhere, and one with a collider blows only inside it. `gust` makes it swell and turn as it passes, so flags flutter. A flow needs no `drag` to blow on cloth. Pushes and pulls act on cloth as on one body, and in water it sinks slowly and drifts with the current.
+The [`wind_3d`](materials.md#wind) that sways the grass of a scene also blows its cloth and hair, at its `strength` times its `speed`: 4 meters a second for a new one. Set its `speed` to 0 to leave cloth and hair hanging still while the grass sways, or the cloth's `air` to 0 to keep one sheet out of it. A scene without a `wind_3d` or a zone has still air. For wind on cloth alone, or in a part of the scene with a shape of its own, use a [force zone](#force-zones) with a `flow`: `zone_add kind=wind` adds one that blows everywhere, and one with a collider blows only inside it. `gust` makes it swell and turn as it passes, so flags flutter. A flow needs no `drag` to blow on cloth. Pushes and pulls act on cloth as on one body, and in water it sinks slowly and drifts with the current.
 
 Cloth that is pulled harder than its `strength` parts where the strain is greatest, at up to eight points a tick, and a tear runs on while the pull lasts.
 

@@ -47,6 +47,23 @@ stock::vector3 physics::blowing_wind ( const zone& from, stock::vector3 flow, st
 
 }
 
+stock::vector3 physics::blowing_around ( const zone& from, stock::vector3 flow, stock::vector3 at, double time ) {
+
+	stock::vector3 wind = blowing_wind ( from, flow, at, time );
+
+	if ( !( from.reach > 0.0f ) )
+		return wind;
+
+	stock::vector3 away = at - from.place.position;
+	float share = stock::clamp ( 1.0f - stock::length_squared ( away ) / ( from.reach * from.reach ), 0.0f, 1.0f );
+	stock::vector3 level = { away.x, 0.0f, away.z };
+
+	level = level * ( stock::length ( flow ) / stock::max ( stock::length ( level ), BLOWING_CALM * from.reach ) );
+
+	return ( wind + ( level - flow ) * from.outward ) * ( share * share );
+
+}
+
 float physics::blowing_wave ( stock::vector3 flow, float speed, stock::vector3 at, double gone, float length ) {
 
 	double passed = stock::fraction ( gone / static_cast < double > ( length ) );
@@ -129,7 +146,7 @@ void physics::blowing_pull ( const space& in, const soft_form& form, const soft_
 		stock::vector3 at = blowing_middle ( form, i, of.points );
 
 		if ( blowing_inside ( in, from, at ) )
-			run.airs [ i ].wind = run.airs [ i ].wind + blowing_wind ( from, flow, at, rule.time );
+			run.airs [ i ].wind = run.airs [ i ].wind + blowing_around ( from, flow, at, rule.time );
 
 	}
 

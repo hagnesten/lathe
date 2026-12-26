@@ -611,6 +611,7 @@ A `particles_3d` makes its entity an emitter of small glowing or see-through car
 | `spread` | 25 | degrees around the entity's +Y they leave within; 180 sends them every way |
 | `gravity` | 1 | meters a second squared pulling them down; below zero they rise |
 | `blend` | add | `add` adds each particle's light to what is behind it, for fire, sparks and magic, lit by nothing but itself; `alpha` lays it over what is behind, lit by the scene, for smoke and dust |
+| `wind` | 0 | how much of the scene's [wind](materials.md#wind) carries them: 1 for smoke, dust and snow, which take on the speed of the air within about a second, 0 for sparks that ignore it |
 | `most` | 500 | at most this many alive, the oldest dropped first (4096 at the very most) |
 | `playing` | on | off shows none |
 | `color_over_life` | no keys | a gradient the color from `start` and `end` is multiplied by, read from its left end at birth to its right end at death, for fire that turns from yellow through red to smoke; with no keys it is white and changes nothing ([editing gradients](editor.md#editing-gradients)) |

@@ -37,6 +37,8 @@ namespace physics {
 		float smash = 0.0f;
 		float drag = 0.0f;
 		float turn_drag = 0.0f;
+		float reach = 0.0f;
+		float outward = 0.0f;
 
 	};
 

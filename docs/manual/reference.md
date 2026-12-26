@@ -1927,6 +1927,7 @@ Plays a particle effect
 | `most` | `uint32_t` | `500` | The most alive at once; the oldest go first (0.0 to 4096.0) |
 | `playing` | `bool` | `true` | Whether it gives off new particles |
 | `color_over_life` | `gradient` |  | Multiplies the color from birth, at the left, to death, at the right |
+| `wind` | `float` | `0.0f` | How much of the scene's wind carries them: 1 for smoke and dust, 0 for none (0.0 to 4.0) |
 
 ### film
 
@@ -2195,6 +2196,7 @@ The wind that moves materials that sway
 | `pace` | `float` | `0.3f` | How many gusts pass in a second (0.0 to 10.0) |
 | `reach` | `float` | `0.0f` | How far from its entity it blows, in meters, strongest in the middle; 0 blows everywhere (0.0 to 100000.0) |
 | `outward` | `float` | `0.0f` | With a reach: 1 blows away from the entity on every side, as under a helicopter, and 0 where it faces (0.0 to 1.0) |
+| `speed` | `float` | `4.0f` | How fast air of strength 1 blows on cloth, hair and particles, in meters a second; 0 leaves them alone (0.0 to 100.0) |
 
 ### decal_3d
 
