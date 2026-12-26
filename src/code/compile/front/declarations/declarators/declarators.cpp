@@ -311,6 +311,8 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 
 		} else {
 
+			named.declares = true;
+
 			if ( !qualify_parse ( t, named, false ) ) {
 
 				read_leave ( t );

@@ -18,6 +18,7 @@ namespace code {
 		int64_t value = 0;
 		int32_t pack_element = -1;
 		int32_t object = -1;
+		bool declares = false;
 
 	};
 

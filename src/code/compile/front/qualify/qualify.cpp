@@ -347,7 +347,9 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 		int32_t inside = scope >= 0 ? -1 : scopes_record_of ( t, t.current );
 
-		found = implied_assign ( t, inside >= 0 ? t.records [ inside ].members : scope, name, found );
+		if ( !out.declares )
+			found = implied_assign ( t, inside >= 0 ? t.records [ inside ].members : scope, name, found );
+
 		out.name = name;
 		out.place = place;
 		out.scope = scope;
