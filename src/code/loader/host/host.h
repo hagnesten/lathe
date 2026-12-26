@@ -149,6 +149,8 @@ namespace code {
 		const char* ( *ui_say ) ( void* stage, const char* key, const lathe::ui_argument* given, int32_t given_count, bool counted, int64_t amount ) = nullptr;
 		const char* ( *ui_language ) ( void* stage, const char* code ) = nullptr;
 		const char* ( *ui_case ) ( void* stage, const char* words, bool capitals ) = nullptr;
+		const char* ( *ui_prompt ) ( void* stage, const char* action, int32_t* device ) = nullptr;
+		bool ( *ui_find ) ( world::world& in, const lathe::ui_spot_ask& ask, lathe::ui_spot& out ) = nullptr;
 		int32_t ( *ui_order ) ( void* stage, const char* a, const char* b ) = nullptr;
 		void ( *sound_ask ) ( void* listener, const lathe::sound_request& one ) = nullptr;
 		void* party = nullptr;
@@ -454,6 +456,10 @@ namespace code {
 	const char* module_ui_language ( lathe::context* at, const char* wanted );
 
 	const char* module_ui_case ( lathe::context* at, const char* words, bool capitals );
+
+	const char* module_ui_prompt ( lathe::context* at, const char* action, int32_t* device );
+
+	bool module_ui_find ( lathe::context* at, const lathe::ui_spot_ask* ask, lathe::ui_spot* out );
 
 	int32_t module_ui_order ( lathe::context* at, const char* a, const char* b );
 

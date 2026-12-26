@@ -50,6 +50,26 @@ bool input::remapping_keeps ( const remap_desk& desk, const device_frame& now ) 
 
 }
 
+void input::remapping_used ( remap_desk& desk, const device_change& one, const device_frame& now ) {
+
+	binding pressed;
+
+	if ( one.kind == change_kind::GESTURE || one.kind == change_kind::GESTURE_AXIS || one.kind == change_kind::SCREEN_PRESS || one.kind == change_kind::SCREEN_AXIS || one.kind == change_kind::DRAG )
+		desk.used = remap_device::TOUCH;
+
+	if ( one.kind == change_kind::MOTION && desk.used == remap_device::PAD && stock::abs ( one.dx ) + stock::abs ( one.dy ) >= REMAPPING_MOVED )
+		desk.used = remap_device::KEYS;
+
+	if ( !remapping_pressed ( one, pressed ) )
+		return;
+
+	desk.used = remapping_on_pad ( pressed ) ? remap_device::PAD : remap_device::KEYS;
+
+	if ( remapping_on_pad ( pressed ) )
+		desk.family = now.families [ one.pad ];
+
+}
+
 void input::remapping_listen ( remap_desk& desk, const device_frame& now ) {
 
 	int64_t newest = desk.since;
@@ -70,6 +90,7 @@ void input::remapping_listen ( remap_desk& desk, const device_frame& now ) {
 			continue;
 
 		newest = stock::max ( newest, one.time );
+		remapping_used ( desk, one, now );
 
 		if ( !remapping_waits ( desk ) || !remapping_pressed ( one, pressed ) )
 			continue;

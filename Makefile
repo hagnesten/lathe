@@ -789,9 +789,12 @@ SOURCES = \
 	src/graphics/wind/wind.cpp \
 	src/gui/audit/audit.cpp \
 	src/gui/game/controls/controls.cpp \
+	src/gui/game/floats/floats.cpp \
 	src/gui/game/focus/focus.cpp \
 	src/gui/game/lengthy/lengthy.cpp \
+	src/gui/game/lugging/lugging.cpp \
 	src/gui/game/narrating/narrating.cpp \
+	src/gui/game/prompting/prompting.cpp \
 	src/gui/game/sheet/sheet.cpp \
 	src/gui/game/stage/stage.cpp \
 	src/gui/game/subtitles/subtitles.cpp \
@@ -1453,6 +1456,7 @@ SOURCES = \
 	src/play/photometry/photometry.cpp \
 	src/play/photos/photos.cpp \
 	src/play/picture/picture.cpp \
+	src/play/pinpointing/pinpointing.cpp \
 	src/play/pixeling/pixeling.cpp \
 	src/play/plotting/plotting.cpp \
 	src/play/posture/posture.cpp \
@@ -3023,9 +3027,12 @@ HEADERS = \
 	src/graphics/wind/wind.h \
 	src/gui/audit/audit.h \
 	src/gui/game/controls/controls.h \
+	src/gui/game/floats/floats.h \
 	src/gui/game/focus/focus.h \
 	src/gui/game/lengthy/lengthy.h \
+	src/gui/game/lugging/lugging.h \
 	src/gui/game/narrating/narrating.h \
+	src/gui/game/prompting/prompting.h \
 	src/gui/game/sheet/sheet.h \
 	src/gui/game/stage/stage.h \
 	src/gui/game/subtitles/subtitles.h \
@@ -3695,6 +3702,7 @@ HEADERS = \
 	src/play/photometry/photometry.h \
 	src/play/photos/photos.h \
 	src/play/picture/picture.h \
+	src/play/pinpointing/pinpointing.h \
 	src/play/pixeling/pixeling.h \
 	src/play/plotting/plotting.h \
 	src/play/posture/posture.h \

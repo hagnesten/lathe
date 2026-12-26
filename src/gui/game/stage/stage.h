@@ -99,6 +99,35 @@ namespace gui {
 
 	};
 
+	struct stage_float {
+
+		int32_t node = NODES_NONE;
+		bool under = false;
+
+	};
+
+	struct stage_held {
+
+		uint64_t id = 0;
+		stock::text group;
+		int32_t value = 0;
+		float x = 0.0f;
+		float y = 0.0f;
+		bool moving = false;
+		bool steered = false;
+		bool dropping = false;
+		bool taken = false;
+		uint64_t frame = 0;
+
+	};
+
+	struct stage_picture {
+
+		stock::text path;
+		bool found = false;
+
+	};
+
 	struct stage {
 		context ui;
 		theme look = style_game ( );
@@ -165,6 +194,12 @@ namespace gui {
 		stock::list < stock::text > captioned;
 		stage_wish wish;
 		stock::list < stage_long > lengthy;
+		stock::list < stage_float > floats;
+		stock::list < stage_picture > prompted;
+		stage_held held;
+		uint64_t tip_id = 0;
+		double tip_since = 0.0;
+		bool tip_seen = false;
 
 	};
 

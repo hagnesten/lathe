@@ -14,6 +14,7 @@
 #include "play/moving/moving.h"
 #include "play/probing/probing.h"
 #include "play/wayasking/wayasking.h"
+#include "play/pinpointing/pinpointing.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
 #include "play/camerawork/pursuing/pursuing.h"
@@ -91,6 +92,7 @@ void play::play_systems ( world::schedule& plan, code::module_output& output, co
 	output.probe = probing_run;
 	output.probe_many = probing_many;
 	output.ways = wayasking_ways;
+	output.ui_find = pinpointing_spot;
 	output.tile_at = laying_tile_at;
 	output.tile_cell = laying_tile_cell;
 	output.tile_middle = laying_tile_middle;

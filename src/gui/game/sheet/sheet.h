@@ -34,6 +34,7 @@ namespace gui {
 		stock::text confirm = stock::text ( "ui_confirm" );
 		stock::text back = stock::text ( "ui_back" );
 		stock::text blocks = stock::text ( "game" );
+		stock::text prompts;
 		float push = 0.5f;
 		float delay = 0.4f;
 		float every = 0.12f;

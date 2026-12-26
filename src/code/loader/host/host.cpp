@@ -87,6 +87,8 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.ui_language = module_ui_language;
 	host.calls.ui_case = module_ui_case;
 	host.calls.ui_order = module_ui_order;
+	host.calls.ui_prompt = module_ui_prompt;
+	host.calls.ui_find = module_ui_find;
 	host.calls.sound_ask = module_sound_ask;
 	host.calls.random_start = module_random_start;
 	host.calls.online_ask = module_online_ask;
@@ -1817,6 +1819,26 @@ const char* code::module_ui_case ( lathe::context* at, const char* words, bool c
 		return "";
 
 	return output && output->ui_case ? output->ui_case ( output->stage, words, capitals ) : words;
+
+}
+
+const char* code::module_ui_prompt ( lathe::context* at, const char* action, int32_t* device ) {
+
+	module_output* output = module_output_of ( at );
+
+	if ( device )
+		*device = 0;
+
+	return output && output->ui_prompt ? output->ui_prompt ( output->stage, action, device ) : "";
+
+}
+
+bool code::module_ui_find ( lathe::context* at, const lathe::ui_spot_ask* ask, lathe::ui_spot* out ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	module_output* output = module_output_of ( at );
+
+	return ask && out && bridge && bridge->system && bridge->system->in && output && output->ui_find && output->ui_find ( *bridge->system->in, *ask, *out );
 
 }
 

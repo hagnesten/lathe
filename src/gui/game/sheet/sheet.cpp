@@ -393,8 +393,8 @@ bool gui::sheet_steer_line ( const stock::lines_document& document, int32_t line
 
 	const char* first = sheet_word ( document, line, 0 );
 	int32_t count = stock::lines_tokens ( document, line );
-	const char* names [ 4 ] = { "navigate", "confirm", "back", "blocks" };
-	stock::text* places [ 4 ] = { &out.navigate, &out.confirm, &out.back, &out.blocks };
+	const char* names [ 5 ] = { "navigate", "confirm", "back", "blocks", "prompts" };
+	stock::text* places [ 5 ] = { &out.navigate, &out.confirm, &out.back, &out.blocks, &out.prompts };
 
 	known = true;
 
@@ -414,7 +414,7 @@ bool gui::sheet_steer_line ( const stock::lines_document& document, int32_t line
 
 	}
 
-	for ( int32_t i = 0; i < 4; i++ ) {
+	for ( int32_t i = 0; i < 5; i++ ) {
 
 		if ( !stock::equal ( first, names [ i ] ) )
 			continue;
@@ -423,7 +423,7 @@ bool gui::sheet_steer_line ( const stock::lines_document& document, int32_t line
 
 		if ( !name || count != 2 ) {
 
-			problem = stock::text ( stock::writer ( ).add ( first ).add ( i == 3 ? " takes the name of an action context" : " takes the name of an action" ).get ( ) );
+			problem = stock::text ( stock::writer ( ).add ( first ).add ( i == 4 ? " takes a folder of pictures" : i == 3 ? " takes the name of an action context" : " takes the name of an action" ).get ( ) );
 
 			return false;
 

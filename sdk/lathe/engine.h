@@ -131,6 +131,9 @@ namespace lathe {
 		int32_t ( *rows_any ) ( context* at, uint32_t key, int32_t* type, const char** table ) = nullptr;
 		bool ( *rows_read ) ( context* at, int32_t type, int32_t index, const char* field, row_value* out ) = nullptr;
 
+		const char* ( *ui_prompt ) ( context* at, const char* action, int32_t* device ) = nullptr;
+		bool ( *ui_find ) ( context* at, const ui_spot_ask* ask, ui_spot* out ) = nullptr;
+
 	};
 
 }

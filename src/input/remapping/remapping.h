@@ -3,6 +3,7 @@
 #include "input/actions/actions.h"
 #include "input/maps/maps.h"
 
+#define REMAPPING_MOVED 4.0f
 #define REMAPPING_PUSHED 0.5f
 #define REMAPPING_NEVER -1ll
 
@@ -26,6 +27,14 @@ namespace input {
 
 	};
 
+	enum class remap_device : int32_t {
+
+		KEYS,
+		PAD,
+		TOUCH
+
+	};
+
 	struct remap_desk {
 
 		action_map* map = nullptr;
@@ -34,6 +43,7 @@ namespace input {
 		remap_slot taken;
 		binding caught;
 		os::pad_family family = os::pad_family::GENERIC;
+		remap_device used = remap_device::KEYS;
 		int64_t since = 0;
 		int64_t kept = REMAPPING_NEVER;
 		bool heard = false;
@@ -55,6 +65,8 @@ namespace input {
 	bool remapping_busy ( const remap_desk& desk );
 
 	bool remapping_keeps ( const remap_desk& desk, const device_frame& now );
+
+	void remapping_used ( remap_desk& desk, const device_change& one, const device_frame& now );
 
 	void remapping_listen ( remap_desk& desk, const device_frame& now );
 

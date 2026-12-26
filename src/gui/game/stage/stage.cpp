@@ -1,5 +1,8 @@
 #include "gui/game/stage/stage.h"
 #include "gui/game/lengthy/lengthy.h"
+#include "gui/game/floats/floats.h"
+#include "gui/game/lugging/lugging.h"
+#include "gui/game/prompting/prompting.h"
 #include "gui/game/controls/controls.h"
 #include "gui/game/subtitles/subtitles.h"
 #include "gui/game/touches/touches.h"
@@ -127,6 +130,7 @@ void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float
 	on.trace_open.clear ( );
 	on.touchables.clear ( );
 	on.lengthy.clear ( );
+	on.floats.clear ( );
 	on.scale = stage_scale ( on.fit, width, height );
 	on.words = on.words_next;
 	on.scaled = stage_scaled ( on.look, on.scale, on.words );
@@ -152,6 +156,7 @@ void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float
 	if ( on.steering )
 		on.ui.pointer.inside = false;
 
+	lugging_begin ( on );
 	on.pointer.wheel = 0.0f;
 	on.pointer.twice = false;
 	on.pointer.middle = false;
@@ -167,7 +172,9 @@ void gui::stage_end ( stage& on ) {
 
 	controls_end ( on );
 	subtitles_add ( on );
+	floats_end ( on );
 	nodes_end ( on.ui );
+	lugging_end ( on );
 	on.building = false;
 	on.disabled = false;
 	on.steer = stage_steer ( );
@@ -202,6 +209,12 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 
 	if ( item.kind == lathe::ui_kind::CONTROLS )
 		return controls_list ( on, item );
+
+	if ( item.kind == lathe::ui_kind::DRAG )
+		return lugging_source ( on, item, key, out );
+
+	if ( item.kind == lathe::ui_kind::DROP )
+		return lugging_target ( on, key, out );
 
 	bool live = stage_live ( on );
 
@@ -271,6 +284,7 @@ bool gui::stage_close ( stage& on ) {
 	lengthy_close ( on );
 	on.last = on.ui.open.back ( );
 	nodes_pop ( on.ui );
+	floats_close ( on, on.last );
 
 	if ( on.traced && !on.trace_open.empty ( ) )
 		on.trace_open.pop ( );
@@ -326,6 +340,22 @@ int32_t gui::stage_make ( stage& on, const lathe::ui_item& item, const char* key
 	} else if ( item.kind == lathe::ui_kind::LIST ) {
 
 		at = lengthy_begin ( on, item, key, out );
+
+	} else if ( item.kind == lathe::ui_kind::TIP ) {
+
+		at = floats_tip ( on, key );
+
+	} else if ( item.kind == lathe::ui_kind::MARKER ) {
+
+		at = floats_marker ( on, item, key, out );
+
+	} else if ( item.kind == lathe::ui_kind::DRAGGED ) {
+
+		at = lugging_shown ( on, item, key, out );
+
+	} else if ( item.kind == lathe::ui_kind::PROMPT ) {
+
+		at = prompting_make ( on, item, key );
 
 	} else if ( item.kind == lathe::ui_kind::SPACE ) {
 
@@ -441,10 +471,10 @@ void gui::stage_note ( stage& on, const lathe::ui_item& item, const char* key, i
 
 const char* gui::stage_kind_class ( lathe::ui_kind kind ) {
 
-	const char* names [ 20 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress", "screen", "button", nullptr, "thumb_stick", "thumb_button", "scroller" };
+	const char* names [ 26 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress", "screen", "button", nullptr, "thumb_stick", "thumb_button", "scroller", "tip", nullptr, nullptr, "dragged", "marker", nullptr };
 	int32_t at = static_cast < int32_t > ( kind );
 
-	return at >= 0 && at < 20 ? names [ at ] : nullptr;
+	return at >= 0 && at < 26 ? names [ at ] : nullptr;
 
 }
 
@@ -746,6 +776,13 @@ void gui::stage_navigate ( stage& on ) {
 
 	if ( moved && !asked )
 		on.steering = false;
+
+	if ( steer.back && lugging_back ( on ) ) {
+
+		steer.back = false;
+		on.backed = false;
+
+	}
 
 	if ( steer.back && !on.screens.empty ( ) )
 		stage_pop ( on );

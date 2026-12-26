@@ -40,6 +40,10 @@ The generator refuses `lathe::ui` in a tick phase. The interface reads the world
 | `scroller ( key )` | A column that scrolls with the wheel and clips its children | |
 | `list ( key, count, row_height, first, last )` | A list of any length ([Long lists](#long-lists)) | `true`, with the rows to add in `first` and `last` |
 | `tiles ( key, count, across, cell_height, first, last )` | The same with cells side by side | |
+| `tip ( words )`, `tip_panel ( )` | A tip beside the widget before it ([Tips](#tips)) | `true` while it shows |
+| `drag ( group, value )`, `drop ( group, value )`, `dragged ( group, value )` | Dragging things ([Drag and drop](#drag-and-drop)) | |
+| `marker ( key, entity, lift )` | A holder above something in the world ([Markers](#markers)) | `true` when it is in view |
+| `prompt ( action )` | The key or button of an action ([Prompts](#prompts)) | `false` when it has none |
 | `end ( )` | Closes the last container | |
 | `space ( weight )` | Empty room that takes a share of what is left | |
 | `label ( words )` | Text | |
@@ -81,6 +85,80 @@ screen.end ( );
 ```
 
 Give each row its number as its index, so it keeps its state while it scrolls, and make it exactly as high as the list was told. `tiles` does the same with cells side by side, for a bag of hundreds of things; they share the width. Both take the look of a `scroller` and scroll with the wheel, and with keys and the pad: moving to a widget that is out of sight scrolls it into sight, in every kind of scroller.
+
+### Tips
+
+`tip ( "Sells for half" )` right after a widget shows those words beside it once the pointer has rested on it for 0.4 seconds, or the focus when keys or a pad steer. It works after `end` as well, for a whole panel; where one tip lies inside another the inner one shows. `tip_panel` opens one that holds anything:
+
+```
+if ( screen.tip_panel ( ) ) {
+
+	screen.label ( item.title );
+	screen.style ( "title" );
+	screen.label ( item.words, 0, "words" );
+	screen.end ( );
+
+}
+```
+
+A tip keeps inside the safe area and goes above the widget when there is no room below. The class `tip` dresses it.
+
+### Drag and drop
+
+`drag` makes the widget before it something to pick up, and `drop` makes it a place to let go. The group is a word of your own, so that a sword cannot be dropped on a slot for potions, and the value is a number of your own, such as the slot it came from:
+
+```
+for ( int32_t i = 0; i < 20; i++ ) {
+
+	int32_t from = -1;
+
+	screen.panel ( "slot", i );
+	screen.picture ( icon ( i ), 48.0f, 48.0f );
+	screen.end ( );
+	screen.drag ( "item", i );
+
+	if ( screen.drop ( "item", from ) )
+		swap ( from, i );
+
+}
+
+int32_t held = -1;
+
+if ( screen.dragged ( "item", held ) ) {
+
+	screen.picture ( icon ( held ), 48.0f, 48.0f );
+	screen.end ( );
+
+}
+```
+
+Dragging starts once the pointer has moved a few pixels with the button down, so a button can be clicked and dragged. `dragged` draws what is carried at the pointer, above everything else; without it only the place below the pointer is outlined. With keys or a pad, `confirm` picks up the focused thing, moving the focus carries it, `confirm` lets it go and `back` puts it back. A button that can be dragged is clicked by the same `confirm`. As with every widget, what follows from a drop reaches the game's rules through `press` or a command, not by writing to the world here.
+
+### Markers
+
+`marker` opens a holder whose bottom middle stays on an entity, so a name, a health bar or a quest mark follows it. `lift` is added to its place in meters. The holder says `false`, and needs no `end`, while the entity is out of view:
+
+```
+if ( screen.marker ( "name", who, { 0.0f, 2.2f, 0.0f }, false, index ) ) {
+
+	screen.label ( title );
+	screen.progress ( "health", health );
+	screen.end ( );
+
+}
+```
+
+With `edge` on, a marker for something out of view waits at the edge of the safe area in its direction, also for things behind the camera, and `outside` says so. It follows the drawn place between ticks, so it does not shake. Markers lie below the rest of the interface. Several ones of the same key need their own index.
+
+`find ( entity, lift, spot )` and `find ( place, spot )` say where something is on the screen, whether it is in view and how far away, to fade or shrink a marker with the distance. They use the live camera, of 3D when there is one and else of 2D. For split screens, give the camera of the player. Walls do not hide a marker: ask a ray on the tick where that matters.
+
+### Prompts
+
+`prompt ( "use" )` shows the key or button that does something, for the device the player touched last: `E` on the keyboard, `X` on an Xbox pad, `Square` on a DualSense. It follows changed controls and switches the moment the player picks up the pad or moves the mouse. An action of several keys shows them all, a stick shows once. It adds nothing and says `false` while the player uses the touch screen, or for an action without a key.
+
+`prompt_words ( "use" )` gives the same as words, for a sentence: `screen.say ( "hint.open", { screen.prompt_words ( "use" ) } )`. `device ( )` says which device it is.
+
+The class `prompt` dresses the box around each key. To show pictures, name a folder in the style sheet with `prompts icons/prompts`. The interface looks there for `keys/e.png`, `keys/space.png`, `keys/mouse_left.png`, `xbox/south.png`, `playstation/south.png` or `nintendo/south.png`, and so on with the names of the [action file](input.md#the-action-file) in small letters, `_` for a space and `left_stick_move` for a whole stick; a sign such as `-` is `code_45`. Where there is no picture the words show.
 
 ## Layout
 
@@ -211,6 +289,7 @@ class title
 | `font name "path"` | A TrueType, OpenType or web font (`.ttf`, `.otf`, `.ttc`, `.woff`, `.woff2`) from the game's folder, up to 8 |
 | `tone name color` | One of the shared tones: `background`, `panel`, `raised`, `border`, `text`, `text_dim`, `accent`, `accent_text`, `control`, `control_hover`, `control_press`, `accent_soft`, `warning`, `danger` |
 | `size name number` | `text` (the text size), `control` (a control's height), `radius`, `space`, `space_small`, `space_large` |
+| `prompts folder` | Pictures of keys and buttons ([Prompts](#prompts)) |
 | `wrap`, `navigate`, `confirm`, `back`, `push`, `repeat`, `step`, `blocks` | Focus and screens ([Focus, keyboard and gamepad](#focus-keyboard-and-gamepad), [Screens](#screens)) |
 | `class name` | Starts a class; the lines after it belong to it |
 
@@ -223,7 +302,7 @@ A color is a tone's name or three or four numbers from 0 to 1 (red, green, blue 
 | `radius`, `padding`, `text`, `width`, `height`, `gap` | Sizes, in reference units like everything else |
 | `font name` | A font declared above |
 
-A class named after a widget dresses every widget of that kind: `panel`, `row`, `column`, `grid`, `scroller`, `label`, `button`, `check` (the box), `slider`, `field`, `picture`, `progress`, `thumb_stick` with its `knob` and `thumb_button`. `style ( "title" )` dresses the item just added with any class. A widget no class dresses keeps the default look.
+A class named after a widget dresses every widget of that kind: `panel`, `row`, `column`, `grid`, `scroller`, `label`, `button`, `check` (the box), `slider`, `field`, `picture`, `progress`, `thumb_stick` with its `knob`, `thumb_button`, `tip`, `dragged`, `marker` and `prompt`. `style ( "title" )` dresses the item just added with any class. A widget no class dresses keeps the default look.
 
 Hover and press blend in over a few hundredths of a second, as in the editor; focused and disabled replace the colors outright. `enabled ( false )` disables every item added after it until `enabled ( true )`: they draw in their disabled look and take no clicks, and the frame ends with everything enabled again.
 

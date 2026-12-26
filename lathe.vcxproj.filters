@@ -2428,14 +2428,23 @@
     <Filter Include="src\gui\game\controls">
       <UniqueIdentifier>{08E73E7B-8735-65E8-137E-6EBF32F9ADD7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\game\floats">
+      <UniqueIdentifier>{75C99FBB-468F-BBB6-981B-08B6967F6343}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\game\focus">
       <UniqueIdentifier>{1615DE9A-7407-4070-9B80-F7A571C682E1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gui\game\lengthy">
       <UniqueIdentifier>{0A28AB22-281C-5E28-5FD6-18E9D9E59063}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\game\lugging">
+      <UniqueIdentifier>{98A5727B-CE03-5A70-BDA5-D97F4EB41CB7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\game\narrating">
       <UniqueIdentifier>{3FDB9FF4-24AD-7E77-DD27-187C9C2FFBA6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\game\prompting">
+      <UniqueIdentifier>{ACED24AB-4D7A-C4AE-61B1-1940A36DD02F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gui\game\sheet">
       <UniqueIdentifier>{B9C42406-2448-20BB-12B0-5B43F22F3337}</UniqueIdentifier>
@@ -4626,6 +4635,9 @@
     </Filter>
     <Filter Include="src\play\picture">
       <UniqueIdentifier>{CC2052C9-0F2A-4DD8-9CFA-D5ACA6482439}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\pinpointing">
+      <UniqueIdentifier>{9F6C8B37-E3F6-4F6E-A094-D8C2FF2669D6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\pixeling">
       <UniqueIdentifier>{2B9DF9A6-3390-C01F-070D-6B787966CB7B}</UniqueIdentifier>
@@ -9402,14 +9414,23 @@
     <ClCompile Include="src\gui\game\controls\controls.cpp">
       <Filter>src\gui\game\controls</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\game\floats\floats.cpp">
+      <Filter>src\gui\game\floats</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\game\focus\focus.cpp">
       <Filter>src\gui\game\focus</Filter>
     </ClCompile>
     <ClCompile Include="src\gui\game\lengthy\lengthy.cpp">
       <Filter>src\gui\game\lengthy</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\game\lugging\lugging.cpp">
+      <Filter>src\gui\game\lugging</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\game\narrating\narrating.cpp">
       <Filter>src\gui\game\narrating</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\game\prompting\prompting.cpp">
+      <Filter>src\gui\game\prompting</Filter>
     </ClCompile>
     <ClCompile Include="src\gui\game\sheet\sheet.cpp">
       <Filter>src\gui\game\sheet</Filter>
@@ -11309,6 +11330,9 @@
     </ClCompile>
     <ClCompile Include="src\play\picture\picture.cpp">
       <Filter>src\play\picture</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\pinpointing\pinpointing.cpp">
+      <Filter>src\play\pinpointing</Filter>
     </ClCompile>
     <ClCompile Include="src\play\pixeling\pixeling.cpp">
       <Filter>src\play\pixeling</Filter>
@@ -16016,14 +16040,23 @@
     <ClInclude Include="src\gui\game\controls\controls.h">
       <Filter>src\gui\game\controls</Filter>
     </ClInclude>
+    <ClInclude Include="src\gui\game\floats\floats.h">
+      <Filter>src\gui\game\floats</Filter>
+    </ClInclude>
     <ClInclude Include="src\gui\game\focus\focus.h">
       <Filter>src\gui\game\focus</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\game\lengthy\lengthy.h">
       <Filter>src\gui\game\lengthy</Filter>
     </ClInclude>
+    <ClInclude Include="src\gui\game\lugging\lugging.h">
+      <Filter>src\gui\game\lugging</Filter>
+    </ClInclude>
     <ClInclude Include="src\gui\game\narrating\narrating.h">
       <Filter>src\gui\game\narrating</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\game\prompting\prompting.h">
+      <Filter>src\gui\game\prompting</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\game\sheet\sheet.h">
       <Filter>src\gui\game\sheet</Filter>
@@ -17989,6 +18022,9 @@
     </ClInclude>
     <ClInclude Include="src\play\picture\picture.h">
       <Filter>src\play\picture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\pinpointing\pinpointing.h">
+      <Filter>src\play\pinpointing</Filter>
     </ClInclude>
     <ClInclude Include="src\play\pixeling\pixeling.h">
       <Filter>src\play\pixeling</Filter>

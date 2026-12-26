@@ -25,7 +25,13 @@ namespace lathe {
 		CONTROLS,
 		THUMB_STICK,
 		THUMB_BUTTON,
-		LIST
+		LIST,
+		TIP,
+		DRAG,
+		DROP,
+		DRAGGED,
+		MARKER,
+		PROMPT
 
 	};
 
@@ -144,6 +150,31 @@ namespace lathe {
 		ui_argument ( const char* value ) : words ( value ) {
 
 		}
+
+	};
+
+	enum class ui_device : int32_t {
+
+		KEYS,
+		PAD,
+		TOUCH
+
+	};
+
+	struct ui_spot_ask {
+
+		entity of;
+		entity camera;
+		vector3d place;
+
+	};
+
+	struct ui_spot {
+
+		vector2 at;
+		float distance = 0.0f;
+		bool seen = false;
+		bool spare [ 3 ] = { };
 
 	};
 

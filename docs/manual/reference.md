@@ -3184,6 +3184,16 @@ A parameter of a system that draws: menus and other interface. Call it each fram
 | `void column ( const char* key, int32_t index )` | Opens a column. `end` closes it |
 | `void grid ( const char* key, float cell_width, float cell_height, int32_t index )` | Opens a grid of cells of one size that wrap to the width |
 | `void scroller ( const char* key, int32_t index )` | Opens a column that scrolls and cuts off what does not fit |
+| `bool tip ( const char* words )` | Shows words beside the widget added last once the pointer or the focus rests on it |
+| `bool tip_panel ( const char* key )` | Opens a tip that holds any widgets; close it with `end` when this says true |
+| `bool drag ( const char* group, int32_t value )` | Lets the widget added last be dragged, with a value of the game's; true while it is |
+| `bool drop ( const char* group, int32_t& value, bool* over )` | Lets the widget added last take what is dragged in that group; true once, with its value, when it is let go there |
+| `bool dragged ( const char* group, int32_t& value )` | Opens a holder at the pointer while something of that group is dragged; close it with `end` when this says true |
+| `bool find ( entity of, vector3 lift, ui_spot& out, entity camera )`<br>`bool find ( vector3d place, ui_spot& out, entity camera )` | Where a place or an entity is on the screen |
+| `bool marker ( const char* key, const ui_spot& spot, bool edge, int32_t index, bool* outside )`<br>`bool marker ( const char* key, entity of, vector3 lift, bool edge, int32_t index, bool* outside )` | Opens a holder that stays above an entity or a place in the world; close it with `end` when this says true |
+| `bool prompt ( const char* action, float size, int32_t index )` | Shows the key or button of an action, for the device in use |
+| `const char* prompt_words ( const char* action )` | The name of the key or button of an action, for the device in use |
+| `ui_device device ( )` | The device the player used last |
 | `bool list ( const char* key, int32_t count, float row_height, int32_t& first, int32_t& last, int32_t index )` | Opens a list that may hold very many rows of one height, and says which of them to add: `first` up to, not including, `last`. Close it with `end` |
 | `bool tiles ( const char* key, int32_t count, int32_t across, float cell_height, int32_t& first, int32_t& last, int32_t index )` | The same with `across` cells side by side |
 | `void end ( )` | Closes the container opened last |
@@ -6355,6 +6365,26 @@ A number or words to put into a text of `ui.say`. Plain numbers and strings turn
 | `number` | `double` | `0.0` | The number |
 | `words` | `const char*` | `nullptr` | The words, when it is not a number |
 | `whole` | `bool` | `false` | Whether the number has no fraction |
+
+### ui_device
+
+What the player used last
+
+| Value | What it does |
+| --- | --- |
+| `KEYS` | Keyboard and mouse |
+| `PAD` | A gamepad |
+| `TOUCH` | The screen |
+
+### ui_spot
+
+Where something is on the screen
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `at` | `vector2` |  | From 0, 0 at the top left to 1, 1 at the bottom right; outside of it when it is out of view |
+| `distance` | `float` | `0.0f` | Meters from the camera; 0 in 2D |
+| `seen` | `bool` | `false` | Whether it is in view |
 
 ## vectors.h
 

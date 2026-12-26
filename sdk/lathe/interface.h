@@ -67,6 +67,166 @@ namespace lathe {
 
 		}
 
+		bool tip ( const char* words ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::TIP;
+			made.key = "tip";
+
+			if ( !add ( made ) )
+				return false;
+
+			label ( words, 0, "words" );
+			end ( );
+
+			return true;
+
+		}
+
+		bool tip_panel ( const char* key = "tip" ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::TIP;
+			made.key = key;
+
+			return add ( made );
+
+		}
+
+		bool drag ( const char* group, int32_t value ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::DRAG;
+			made.key = group;
+			made.index = value;
+
+			return add ( made );
+
+		}
+
+		bool drop ( const char* group, int32_t& value, bool* over = nullptr ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::DROP;
+			made.key = group;
+
+			bool dropped = add ( made, &got );
+
+			if ( over )
+				*over = got.hovered;
+
+			if ( dropped )
+				value = got.first;
+
+			return dropped;
+
+		}
+
+		bool dragged ( const char* group, int32_t& value ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::DRAGGED;
+			made.key = group;
+
+			bool shown = add ( made, &got );
+
+			if ( shown )
+				value = got.first;
+
+			return shown;
+
+		}
+
+		bool find ( entity of, vector3 lift, ui_spot& out, entity camera = entity ( ) ) const {
+
+			ui_spot_ask ask;
+
+			ask.of = of;
+			ask.camera = camera;
+			ask.place = { static_cast < double > ( lift.x ), static_cast < double > ( lift.y ), static_cast < double > ( lift.z ) };
+
+			return of.valid ( ) && at->calls->ui_find && at->calls->ui_find ( at, &ask, &out );
+
+		}
+
+		bool find ( vector3d place, ui_spot& out, entity camera = entity ( ) ) const {
+
+			ui_spot_ask ask;
+
+			ask.camera = camera;
+			ask.place = place;
+
+			return at->calls->ui_find && at->calls->ui_find ( at, &ask, &out );
+
+		}
+
+		bool marker ( const char* key, const ui_spot& spot, bool edge = false, int32_t index = 0, bool* outside = nullptr ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::MARKER;
+			made.key = key;
+			made.index = index;
+			made.width = spot.at.x;
+			made.height = spot.at.y;
+			made.value = edge ? 1.0f : 0.0f;
+
+			if ( ( !edge && !spot.seen ) || !add ( made, &got ) )
+				return false;
+
+			if ( outside )
+				*outside = got.value != 0.0f;
+
+			return true;
+
+		}
+
+		bool marker ( const char* key, entity of, vector3 lift = vector3 ( ), bool edge = false, int32_t index = 0, bool* outside = nullptr ) const {
+
+			ui_spot spot;
+
+			return find ( of, lift, spot ) && marker ( key, spot, edge, index, outside );
+
+		}
+
+		bool prompt ( const char* action, float size = 0.0f, int32_t index = 0 ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::PROMPT;
+			made.key = action;
+			made.index = index;
+			made.width = size;
+
+			return add ( made );
+
+		}
+
+		const char* prompt_words ( const char* action ) const {
+
+			return at->calls->ui_prompt ? at->calls->ui_prompt ( at, action, nullptr ) : "";
+
+		}
+
+		ui_device device ( ) const {
+
+			int32_t used = 0;
+
+			if ( at->calls->ui_prompt )
+				at->calls->ui_prompt ( at, nullptr, &used );
+
+			return static_cast < ui_device > ( used );
+
+		}
+
 		bool list ( const char* key, int32_t count, float row_height, int32_t& first, int32_t& last, int32_t index = 0 ) const {
 
 			return tiles ( key, count, 0, row_height, first, last, index );

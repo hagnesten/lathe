@@ -156,6 +156,8 @@ bool play::interface_style_poll ( gui::stage& on, int64_t now ) {
 
 bool play::interface_style_read ( gui::stage& on ) {
 
+	on.prompted.clear ( );
+
 	stock::list < uint8_t > bytes;
 	gui::sheet made;
 	gui::stage_font loaded [ SHEET_FONTS_MOST ];

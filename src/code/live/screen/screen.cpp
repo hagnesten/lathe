@@ -1,5 +1,6 @@
 #include "code/live/screen/screen.h"
 #include "fonts/text/layout/layout.h"
+#include "gui/game/prompting/prompting.h"
 #include "stock/math/scalar/scalar.h"
 
 void code::screen_output ( live_screen& screen, module_output& out ) {
@@ -32,6 +33,7 @@ void code::screen_output ( live_screen& screen, module_output& out ) {
 	out.ui_say = screen.stage ? gui::stage_output_say : nullptr;
 	out.ui_language = screen.stage ? gui::stage_output_language : nullptr;
 	out.ui_case = screen.stage ? gui::stage_output_case : nullptr;
+	out.ui_prompt = screen.stage ? gui::prompting_output : nullptr;
 	out.ui_order = screen.stage ? gui::stage_output_order : nullptr;
 
 }

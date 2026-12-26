@@ -2912,6 +2912,10 @@
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
       <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\gui\game\floats\floats.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\gui\game\focus\focus.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
       <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
@@ -2920,7 +2924,15 @@
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
       <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\gui\game\lugging\lugging.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\gui\game\narrating\narrating.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\gui\game\prompting\prompting.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
       <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
     </ClCompile>
@@ -2993,111 +3005,111 @@
       <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\layout\layout.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\logos\logos.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\nodes\nodes.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\paint\paint.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\skins\skins.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\strokes\strokes.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\style\style.cpp">
-      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\boxes\boxes.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\button\button.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\check\check.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\field\field.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\floating\floating.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\fold\fold.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\grip\grip.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\icon\icon.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\keys\keys.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\label\label.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\menu\menu.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\number\number.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\progress\progress.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\scroller\scroller.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\selectable\selectable.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\slider\slider.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\tab\tab.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\tile\tile.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\tree\tree.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\viewport\viewport.cpp">
-      <lathe_part>src/gui/widgets/boxes/boxes.cpp</lathe_part>
+      <lathe_part>src/gui/layout/layout.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\apng\apng.cpp">
@@ -5453,6 +5465,10 @@
       <lathe_quick_part>src/play/filtering/filtering.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\picture\picture.cpp">
+      <lathe_part>src/play/minds/minds.cpp</lathe_part>
+      <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\play\pinpointing\pinpointing.cpp">
       <lathe_part>src/play/minds/minds.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
@@ -9375,9 +9391,12 @@
     <ClInclude Include="src\graphics\wind\wind.h" />
     <ClInclude Include="src\gui\audit\audit.h" />
     <ClInclude Include="src\gui\game\controls\controls.h" />
+    <ClInclude Include="src\gui\game\floats\floats.h" />
     <ClInclude Include="src\gui\game\focus\focus.h" />
     <ClInclude Include="src\gui\game\lengthy\lengthy.h" />
+    <ClInclude Include="src\gui\game\lugging\lugging.h" />
     <ClInclude Include="src\gui\game\narrating\narrating.h" />
+    <ClInclude Include="src\gui\game\prompting\prompting.h" />
     <ClInclude Include="src\gui\game\sheet\sheet.h" />
     <ClInclude Include="src\gui\game\stage\stage.h" />
     <ClInclude Include="src\gui\game\subtitles\subtitles.h" />
@@ -10033,6 +10052,7 @@
     <ClInclude Include="src\play\photometry\photometry.h" />
     <ClInclude Include="src\play\photos\photos.h" />
     <ClInclude Include="src\play\picture\picture.h" />
+    <ClInclude Include="src\play\pinpointing\pinpointing.h" />
     <ClInclude Include="src\play\pixeling\pixeling.h" />
     <ClInclude Include="src\play\plotting\plotting.h" />
     <ClInclude Include="src\play\posture\posture.h" />
