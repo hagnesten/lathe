@@ -69,6 +69,23 @@ bool models::surveys_find ( const stock::text& path, stock::shared < land_survey
 
 }
 
+void models::surveys_close ( ) {
+
+	stock::shared < land_survey >* old = nullptr;
+
+	{
+
+		stock::spin_hold held ( surveys_now.guard );
+
+		old = surveys_now.kept;
+		surveys_now.kept = nullptr;
+
+	}
+
+	stock::destroy ( old );
+
+}
+
 bool models::surveys_read ( const stock::text& path, land_survey& out, stock::text& why ) {
 
 	stock::list < uint8_t > bytes;

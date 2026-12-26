@@ -36,6 +36,8 @@ namespace models {
 
 	bool surveys_find ( const stock::text& path, stock::shared < land_survey >& out, stock::text& why );
 
+	void surveys_close ( );
+
 	bool surveys_read ( const stock::text& path, land_survey& out, stock::text& why );
 
 	bool surveys_decode ( const stock::text& path, const stock::list < uint8_t >& bytes, land_survey& out, stock::text& why );

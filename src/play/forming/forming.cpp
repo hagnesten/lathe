@@ -643,6 +643,8 @@ void play::forming_forget ( const char* path ) {
 
 void play::forming_close ( ) {
 
+	models::surveys_close ( );
+
 	stock::spin_hold held ( forming_now.guard );
 
 	if ( forming_now.open )
