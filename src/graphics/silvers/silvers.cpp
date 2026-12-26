@@ -250,10 +250,12 @@ bool graphics::silvers_pass ( canvas& paint, gpu::commands list, const scene_vie
 	gpu::viewport_set ( list, 0.0f, 0.0f, wide, high );
 	gpu::scissor_set ( list, left, top, right - left, bottom - top );
 	paint.meshes.decals = &view.decals;
+	paint.meshes.laid = { &view.splats, nullptr, wide, high };
 
 	bool fine = meshes_draw ( paint.meshes, list, look.view_projection, look.eye, static_cast < float > ( target.lit_height ), view.light, view.standing, view.items.data ( ), view.items.count ( ) );
 
 	paint.meshes.decals = nullptr;
+	paint.meshes.laid = splat_scene ( );
 	gpu::pass_end ( list );
 
 	return fine && ( target.samples == 1 || resolving_draw ( paint.resolving, list, target.drawn_set, target.light, target.width, target.height, target.samples, stock::exp2 ( view.post.exposure ) ) );

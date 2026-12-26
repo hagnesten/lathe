@@ -28,12 +28,13 @@
 #define TYPES_ASSET_CELS 19
 #define TYPES_ASSET_FILM 20
 #define TYPES_ASSET_CELLS 21
-#define TYPES_ASSET_CODE 22
-#define TYPES_ASSET_KINDS 23
-#define TYPES_ASSET_SHADE 23
-#define TYPES_ASSET_SHINE 24
-#define TYPES_ASSET_BAKED 25
-#define TYPES_ASSET_LAST 25
+#define TYPES_ASSET_SPLATS 22
+#define TYPES_ASSET_CODE 23
+#define TYPES_ASSET_KINDS 24
+#define TYPES_ASSET_SHADE 24
+#define TYPES_ASSET_SHINE 25
+#define TYPES_ASSET_BAKED 26
+#define TYPES_ASSET_LAST 26
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
 #define TYPES_VERSION_MOST 1000000000
@@ -307,6 +308,7 @@ namespace world {
 		int32_t surround_3d = TYPES_NONE;
 		int32_t flat_mirror_3d = TYPES_NONE;
 		int32_t decal_3d = TYPES_NONE;
+		int32_t splats_3d = TYPES_NONE;
 		int32_t lit_3d = TYPES_NONE;
 		int32_t order_3d = TYPES_NONE;
 		int32_t mark_3d = TYPES_NONE;

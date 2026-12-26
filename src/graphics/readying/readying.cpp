@@ -3,6 +3,7 @@
 #include "graphics/meshes/meshes.h"
 #include "graphics/priming/priming.h"
 #include "graphics/reliefs/reliefs.h"
+#include "graphics/splats/laying/laying.h"
 
 void graphics::ready_work::operator ( ) ( const jobs::piece& part ) const {
 
@@ -117,6 +118,9 @@ void graphics::readying_pipelines ( mesh_drawer& drawer, const models::material&
 
 	if ( wish.decals )
 		sampling_take ( drawer.on, decals_look ( drawer, paint ).own, drawer.samples );
+
+	if ( wish.splats )
+		laying_prepare ( drawer );
 
 }
 

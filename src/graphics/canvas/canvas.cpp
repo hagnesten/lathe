@@ -23,6 +23,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.standing = nullptr;
 	view.items.clear ( );
 	view.decals.clear ( );
+	view.splats.clear ( );
 	view.ribbons.clear ( );
 	view.shaped.clear ( );
 	view.cords.clear ( );
@@ -1628,6 +1629,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		}
 
+		for ( const splat_item& one : paint.scenes [ s ].view.splats )
+			stowing_ask ( paint.meshes, one.file );
+
 		paint.scenes [ s ].view.deep_filters = filters_ready ( paint.meshes, paint.post, paint.filters, paint.scenes [ s ].view.filters, paint.scenes [ s ].view.mark_filters );
 		meshes_picture_file ( paint.meshes, paint.scenes [ s ].view.post.dirt );
 		meshes_picture_file ( paint.meshes, paint.scenes [ s ].view.post.bloom_shape );
@@ -1653,7 +1657,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 			if ( !skies_load ( paint.meshes, list, paint.scenes [ s ].view.light.sky_picture ) )
 				notes_say ( paint.meshes.said, paint.meshes.sky_problem );
 
-	fine = fine && lampshades_load ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && showing_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
+	fine = fine && lampshades_load ( paint.meshes, list ) && stowing_upload ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && showing_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
 
 	still_order* still = paint.still;
 
@@ -2114,6 +2118,9 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	if ( !mixed && target.mixing.width > 0 )
 		mixing_drop ( paint.mixing, target.mixing );
 
+	if ( view.splats.empty ( ) && target.veil.width > 0 )
+		veils_drop ( paint.on, target.veil );
+
 	pass.colors [ 0 ].target = gpu::texture_view ( paint.on, target.samples > 1 ? target.drawn : target.light );
 
 	for ( int32_t c = 0; !over && c < 4; c++ )
@@ -2148,6 +2155,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.nearby = over || target.creases.width == 0 ? nullptr : &target.creases;
 	paint.meshes.spread = over ? gpu::texture ( ) : target.spread.change;
 	paint.meshes.decals = over ? nullptr : &view.decals;
+	paint.meshes.laid = splat_scene ( );
 	paint.meshes.clouds = &paint.clouds;
 	paint.meshes.clouded = over || target.clouded.width == 0 ? nullptr : &target.clouded;
 	paint.meshes.ribbons.points = over ? nullptr : &view.ribbons;
@@ -2177,6 +2185,9 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 
 	}
 
+	if ( !over )
+		paint.meshes.laid = { &view.splats, &target.veil, static_cast < float > ( target.width ), static_cast < float > ( target.height ) };
+
 	fine = fine && meshes_bodies_draw ( paint.meshes, list, view_projection, view.eye, high, light, over ? nullptr : view.standing, items.data ( ), items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, view_projection, lines.data ( ), lines.count ( ) );
 
 	paint.meshes.carding = false;
@@ -2185,6 +2196,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.nearby = nullptr;
 	paint.meshes.spread = gpu::texture ( );
 	paint.meshes.decals = nullptr;
+	paint.meshes.laid = splat_scene ( );
 	paint.meshes.clouded = nullptr;
 	paint.meshes.ribbons.points = nullptr;
 	paint.meshes.mirror.before = nullptr;
@@ -2829,6 +2841,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	post_chain_drop ( paint.post, target.chain );
 	behind_drop ( paint.behind, target.behind );
 	mixing_drop ( paint.mixing, target.mixing );
+	veils_drop ( paint.on, target.veil );
 	creases_drop ( paint.creases, target.creases );
 	meeting_drop ( paint.meeting, target.met );
 	settling_drop ( paint.settling, target.settled );

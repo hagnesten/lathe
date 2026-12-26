@@ -73,6 +73,7 @@ namespace graphics {
 		stock::list < streak_mover > movers;
 		stock::list < filter_item > filters;
 		stock::list < living_item > living;
+		stock::list < splat_item > splats;
 		bool deep_filters = false;
 		bool mark_filters = false;
 		int32_t first_marked = 0;
@@ -134,6 +135,7 @@ namespace graphics {
 		gpu::texture drawn;
 		behind_picture behind;
 		mixing_picture mixing;
+		veil_picture veil;
 		crease_picture creases;
 		gpu::texture gloss;
 		meeting_picture met;

@@ -13,6 +13,7 @@
 #include "maps/loading/loading.h"
 #include "models/gathering/gathering.h"
 #include "models/loading/loading.h"
+#include "models/splats/opening/opening.h"
 #include "os/files/files/files.h"
 #include "sound/formats/reading/reading.h"
 #include "sound/songs/notes/notes.h"
@@ -421,6 +422,7 @@ bool content::checking_opens ( const stock::text& path, asset_kind kind, const s
 	image::picture picture;
 	fonts::face face;
 	models::model model;
+	models::splat_cloud cloud;
 	maps::map_document map;
 	grid table;
 	sound::caption_file captions;
@@ -437,7 +439,10 @@ bool content::checking_opens ( const stock::text& path, asset_kind kind, const s
 			return checking_plays ( path, bytes, why );
 
 		case asset_kind::MODEL:
-			return models::loading_parse ( path, model, why );
+			return models::splats_is ( path ) ? models::splats_read ( bytes.data ( ), bytes.count ( ), stock::path_extension ( path ), cloud, why ) : models::loading_parse ( path, model, why );
+
+		case asset_kind::SPLATS:
+			return models::splats_read ( bytes.data ( ), bytes.count ( ), stock::path_extension ( path ), cloud, why );
 
 		case asset_kind::MAP:
 			return maps::map_load ( path, map, why );
@@ -488,7 +493,7 @@ void content::checking_read ( const link_file& one, check_file& out ) {
 	if ( one.kind == asset_kind::PICTURE && !mounting_fits ( one.path, DECODING_FILE_MOST, "a picture", out.why ) )
 		return;
 
-	if ( one.kind == asset_kind::MODEL && !mounting_fits ( one.path, GATHER_FILE_MOST, "a model", out.why ) )
+	if ( ( one.kind == asset_kind::MODEL || one.kind == asset_kind::SPLATS ) && !mounting_fits ( one.path, GATHER_FILE_MOST, "a model", out.why ) )
 		return;
 
 	if ( os::file_load ( one.path, bytes ) != os::file_error::NONE ) {

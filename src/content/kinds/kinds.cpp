@@ -19,7 +19,8 @@ const content::kind_ending content::kinds_endings [ KINDS_ENDINGS ] = {
 	{ "cube", asset_kind::GRADE },
 	{ "machine", asset_kind::MACHINE }, { "ragdoll", asset_kind::RAGDOLL }, { "rig", asset_kind::RIG }, { "rove", asset_kind::ROVE }, { "stances", asset_kind::STANCES }, { "material", asset_kind::MATERIAL }, { "ies", asset_kind::PROFILE },
 	{ "take", asset_kind::TAKE }, { "film", asset_kind::FILM }, { "y4m", asset_kind::FILM }, { "webm", asset_kind::FILM }, { "mkv", asset_kind::FILM }, { "mp4", asset_kind::FILM }, { "m4v", asset_kind::FILM }, { "mov", asset_kind::FILM }, { "ivf", asset_kind::FILM },
-	{ "tiles", asset_kind::TILES }, { "grains", asset_kind::GRAINS }, { "cels", asset_kind::CELS }, { "cells", asset_kind::CELLS }
+	{ "tiles", asset_kind::TILES }, { "grains", asset_kind::GRAINS }, { "cels", asset_kind::CELS }, { "cells", asset_kind::CELLS },
+	{ "spz", asset_kind::SPLATS }, { "sog", asset_kind::SPLATS }, { "las", asset_kind::SPLATS }, { "xyz", asset_kind::SPLATS }, { "pts", asset_kind::SPLATS }
 
 };
 
@@ -88,7 +89,7 @@ stock::text content::kinds_patterns_of ( asset_kind kind, asset_kind other ) {
 
 const char* content::kinds_name ( asset_kind kind ) {
 
-	const char* names [ KINDS_COUNT ] = { "none", "picture", "model", "sound", "font", "map", "grade", "machine", "ragdoll", "rig", "rove", "stances", "material", "profile", "take", "table", "data", "tiles", "grains", "cels", "film", "cells" };
+	const char* names [ KINDS_COUNT ] = { "none", "picture", "model", "sound", "font", "map", "grade", "machine", "ragdoll", "rig", "rove", "stances", "material", "profile", "take", "table", "data", "tiles", "grains", "cels", "film", "cells", "splats" };
 	int32_t at = static_cast < int32_t > ( kind );
 
 	return at >= 0 && at < KINDS_COUNT ? names [ at ] : "none";

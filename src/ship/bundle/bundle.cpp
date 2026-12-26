@@ -8,6 +8,7 @@
 #include "code/build/driver/driver.h"
 #include "models/loading/loading.h"
 #include "models/outfits/wearing/wearing.h"
+#include "models/splats/opening/opening.h"
 #include "models/trees/recipes/recipes.h"
 #include "animation/skeletal/carrying/carrying.h"
 #include "graphics/boards/boards.h"
@@ -505,7 +506,7 @@ bool ship::ship_model ( const ship_request& asked, const stock::text& relative, 
 	stock::text key = content::billet_key ( stock::path_normalize ( relative ) );
 	stock::text folder = stock::path_join ( asked.build, BUNDLE_MODELS );
 
-	if ( asked.build.empty ( ) || !models::model_load ( stock::path_join ( asked.content, relative ), shape, why ) || !models::stored_write ( shape, bytes ) )
+	if ( asked.build.empty ( ) || models::splats_is ( stock::path_join ( asked.content, relative ) ) || !models::model_load ( stock::path_join ( asked.content, relative ), shape, why ) || !models::stored_write ( shape, bytes ) )
 		return false;
 
 	stock::text made = stock::path_join ( folder, stock::writer ( ).hex ( stock::hash_bytes ( key.get ( ), key.size ( ) ), 16 ).add ( ".stored" ).take ( ) );

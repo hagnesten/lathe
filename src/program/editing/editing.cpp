@@ -1535,10 +1535,37 @@ void program::editing_paint ( workshop::shell& made, graphics::canvas& paint ) {
 
 	animation::shelf_root ( paint.content_root );
 	play::keeping_frame ( );
+	editing_scans ( made, paint );
 
 	graphics::canvas_transform_push ( paint, scale );
 	gui::paint_all ( made.ui, paint );
 	graphics::canvas_transform_pop ( paint );
+
+}
+
+void program::editing_scans ( workshop::shell& made, graphics::canvas& paint ) {
+
+	if ( !paint.meshes.splats )
+		return;
+
+	os::lock_hold held ( paint.meshes.splats->guard );
+
+	for ( const graphics::splat_file* one : paint.meshes.splats->files ) {
+
+		int32_t at = 0;
+
+		if ( one->step != graphics::splat_step::SENT )
+			continue;
+
+		while ( at < made.scans.count ( ) && !( made.scans [ at ].file == one->path ) )
+			at++;
+
+		if ( at == made.scans.count ( ) )
+			made.scans.push ( workshop::scan_seen ( ) );
+
+		made.scans [ at ] = { one->path, one->cloud.low, one->cloud.high, one->count };
+
+	}
 
 }
 

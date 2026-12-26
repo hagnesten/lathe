@@ -725,6 +725,15 @@ namespace workshop {
 
 	};
 
+	struct scan_seen {
+
+		stock::name file;
+		stock::vector3 low;
+		stock::vector3 high;
+		int64_t count = 0;
+
+	};
+
 	struct shell : shell_project {
 
 		const action_registry* registry = nullptr;
@@ -770,6 +779,7 @@ namespace workshop {
 		rehearsal rehearsals [ REHEARSALS ];
 		handle_choice handles;
 		latch_shelf latches;
+		stock::list < scan_seen > scans;
 		dock_layout layout;
 		dock_past layout_past;
 		dock_drag dragging;

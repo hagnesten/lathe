@@ -10,6 +10,7 @@
 #include "play/quality/quality.h"
 #include "play/zones/zones.h"
 #include "play/decals/decals.h"
+#include "play/splats/splats.h"
 #include "play/filtering/filtering.h"
 #include "play/livening/livening.h"
 #include "play/flaring/flaring.h"
@@ -1424,6 +1425,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	carve_looks_gather ( in, eye.place, eye.sees, out.items );
 	singling_gather ( in, eye.place, eye.sees, out.items );
 	decals_gather ( in, eye.place, eye.sees, out.decals );
+	splats_gather ( in, eye.place, eye.sees, out.splats );
 	filtering_gather ( in, eye, out.filters );
 	livening_gather ( in, out.living );
 	flaring_gather ( in, eye, out.flares, out.flare );

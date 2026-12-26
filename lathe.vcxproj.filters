@@ -2032,6 +2032,24 @@
     <Filter Include="src\graphics\solids">
       <UniqueIdentifier>{EB26CAED-0D23-3834-6DB0-23E91A91F1E0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\splats">
+      <UniqueIdentifier>{64D0FC44-AE71-DC5E-3811-2B2CE69BED21}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\splats\laying">
+      <UniqueIdentifier>{A5CA8320-4C2D-FC43-BB27-C808EF0E63AA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\splats\ordering">
+      <UniqueIdentifier>{580B479E-7119-894F-69C8-B905EAE04EB0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\splats\sketching">
+      <UniqueIdentifier>{F2FD2CD9-33AA-6C3D-6520-7F52ED27BAFE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\splats\stowing">
+      <UniqueIdentifier>{091EA13B-27B4-E669-C765-86DAF27B3413}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\splats\veils">
+      <UniqueIdentifier>{3A39F5D2-905A-5F6A-9614-5B9C1427DFE5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\spreading">
       <UniqueIdentifier>{DF52A8A6-97F8-BD2D-0E77-0A9C0483D6F7}</UniqueIdentifier>
     </Filter>
@@ -2919,6 +2937,30 @@
     </Filter>
     <Filter Include="src\models\shelling">
       <UniqueIdentifier>{AE22BC9D-7611-28FE-FD83-15FD2791D678}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\splats">
+      <UniqueIdentifier>{13DAA5BA-390F-0A82-F776-A62D479FACDD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\splats\cloud">
+      <UniqueIdentifier>{1DCD4E94-6C33-C644-1146-72F506CB993B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\splats\listed">
+      <UniqueIdentifier>{62E9C82A-66E2-CD4E-B121-2588CBAFB098}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\splats\opening">
+      <UniqueIdentifier>{4284953B-E19E-910A-E24F-B5ACCAAFD9FB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\splats\plied">
+      <UniqueIdentifier>{ECDC76E6-5BF2-4105-AF49-6A0AFA135149}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\splats\sogged">
+      <UniqueIdentifier>{458BAC0C-E6D4-E814-EF55-68634F98B897}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\splats\spz">
+      <UniqueIdentifier>{EEFE672F-6E5B-9BFB-2926-05AD965A3741}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\splats\surveyed">
+      <UniqueIdentifier>{5C8C9DEF-E027-551B-EC7D-DC9CE155A806}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\step">
       <UniqueIdentifier>{86ACE1C8-C803-7578-EDEA-8793B3BC225D}</UniqueIdentifier>
@@ -4264,6 +4306,9 @@
     <Filter Include="src\play\speakers">
       <UniqueIdentifier>{4CE4F996-9F8C-6CB4-675C-06EBC3E59497}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\splats">
+      <UniqueIdentifier>{0C1F00B8-0418-0C56-9149-1030AD009276}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\stances">
       <UniqueIdentifier>{F447C361-3D7A-C644-6015-C9FF088E2FD3}</UniqueIdentifier>
     </Filter>
@@ -5220,6 +5265,9 @@
     </Filter>
     <Filter Include="src\stock\formats\xml">
       <UniqueIdentifier>{4D6B6DD7-2E07-0729-F3AB-326D6575B705}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\formats\zip">
+      <UniqueIdentifier>{1128BBCB-CE2D-9869-5FC4-BB9676132FDC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\math">
       <UniqueIdentifier>{BDE2A647-B62B-210D-DDDA-7DED1D421798}</UniqueIdentifier>
@@ -8265,6 +8313,21 @@
     <ClCompile Include="src\graphics\solids\solids.cpp">
       <Filter>src\graphics\solids</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\splats\laying\laying.cpp">
+      <Filter>src\graphics\splats\laying</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\splats\ordering\ordering.cpp">
+      <Filter>src\graphics\splats\ordering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\splats\sketching\sketching.cpp">
+      <Filter>src\graphics\splats\sketching</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\splats\stowing\stowing.cpp">
+      <Filter>src\graphics\splats\stowing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\splats\veils\veils.cpp">
+      <Filter>src\graphics\splats\veils</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\spreading\spreading.cpp">
       <Filter>src\graphics\spreading</Filter>
     </ClCompile>
@@ -9053,6 +9116,27 @@
     </ClCompile>
     <ClCompile Include="src\models\shelling\shelling.cpp">
       <Filter>src\models\shelling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\cloud\cloud.cpp">
+      <Filter>src\models\splats\cloud</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\listed\listed.cpp">
+      <Filter>src\models\splats\listed</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\opening\opening.cpp">
+      <Filter>src\models\splats\opening</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\plied\plied.cpp">
+      <Filter>src\models\splats\plied</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\sogged\sogged.cpp">
+      <Filter>src\models\splats\sogged</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\spz\spz.cpp">
+      <Filter>src\models\splats\spz</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\surveyed\surveyed.cpp">
+      <Filter>src\models\splats\surveyed</Filter>
     </ClCompile>
     <ClCompile Include="src\models\step\step.cpp">
       <Filter>src\models\step</Filter>
@@ -10200,6 +10284,9 @@
     <ClCompile Include="src\play\speakers\speakers.cpp">
       <Filter>src\play\speakers</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\splats\splats.cpp">
+      <Filter>src\play\splats</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\stances\stances.cpp">
       <Filter>src\play\stances</Filter>
     </ClCompile>
@@ -11006,6 +11093,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\formats\xml\xml.cpp">
       <Filter>src\stock\formats\xml</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\formats\zip\zip.cpp">
+      <Filter>src\stock\formats\zip</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\math\exponential\exponential.cpp">
       <Filter>src\stock\math\exponential</Filter>
@@ -14102,6 +14192,21 @@
     <ClInclude Include="src\graphics\solids\solids.h">
       <Filter>src\graphics\solids</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\splats\laying\laying.h">
+      <Filter>src\graphics\splats\laying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\splats\ordering\ordering.h">
+      <Filter>src\graphics\splats\ordering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\splats\sketching\sketching.h">
+      <Filter>src\graphics\splats\sketching</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\splats\stowing\stowing.h">
+      <Filter>src\graphics\splats\stowing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\splats\veils\veils.h">
+      <Filter>src\graphics\splats\veils</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\spreading\spreading.h">
       <Filter>src\graphics\spreading</Filter>
     </ClInclude>
@@ -14896,6 +15001,27 @@
     </ClInclude>
     <ClInclude Include="src\models\shelling\shelling.h">
       <Filter>src\models\shelling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\splats\cloud\cloud.h">
+      <Filter>src\models\splats\cloud</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\splats\listed\listed.h">
+      <Filter>src\models\splats\listed</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\splats\opening\opening.h">
+      <Filter>src\models\splats\opening</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\splats\plied\plied.h">
+      <Filter>src\models\splats\plied</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\splats\sogged\sogged.h">
+      <Filter>src\models\splats\sogged</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\splats\spz\spz.h">
+      <Filter>src\models\splats\spz</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\splats\surveyed\surveyed.h">
+      <Filter>src\models\splats\surveyed</Filter>
     </ClInclude>
     <ClInclude Include="src\models\step\step.h">
       <Filter>src\models\step</Filter>
@@ -16103,6 +16229,9 @@
     <ClInclude Include="src\play\speakers\speakers.h">
       <Filter>src\play\speakers</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\splats\splats.h">
+      <Filter>src\play\splats</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\stances\stances.h">
       <Filter>src\play\stances</Filter>
     </ClInclude>
@@ -16951,6 +17080,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\formats\xml\xml.h">
       <Filter>src\stock\formats\xml</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\formats\zip\zip.h">
+      <Filter>src\stock\formats\zip</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\math\double_double\double_double.h">
       <Filter>src\stock\math\double_double</Filter>

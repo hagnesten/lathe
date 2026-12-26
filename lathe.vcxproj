@@ -2432,6 +2432,26 @@
       <lathe_part>src/graphics/solids/solids.cpp</lathe_part>
       <lathe_quick_part>src/graphics/solids/solids.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\splats\laying\laying.cpp">
+      <lathe_part>src/graphics/solids/solids.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/solids/solids.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\graphics\splats\ordering\ordering.cpp">
+      <lathe_part>src/graphics/solids/solids.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/solids/solids.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\graphics\splats\sketching\sketching.cpp">
+      <lathe_part>src/graphics/solids/solids.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/solids/solids.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\graphics\splats\stowing\stowing.cpp">
+      <lathe_part>src/graphics/solids/solids.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/solids/solids.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\graphics\splats\veils\veils.cpp">
+      <lathe_part>src/graphics/solids/solids.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/solids/solids.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\spreading\spreading.cpp">
       <lathe_part>src/graphics/solids/solids.cpp</lathe_part>
       <lathe_quick_part>src/graphics/solids/solids.cpp</lathe_quick_part>
@@ -3484,6 +3504,34 @@
       <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\models\splats\cloud\cloud.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\listed\listed.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\opening\opening.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\plied\plied.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\sogged\sogged.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\spz\spz.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\surveyed\surveyed.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\models\step\step.cpp">
       <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
@@ -3517,116 +3565,116 @@
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\trees\coloring\coloring.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\trees\covering\covering.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\trees\growing\growing.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\trees\recipes\recipes.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\unfolding\unfolding.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\unpacking\unpacking.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\crate\crate.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\crating\crating.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\curves\curves.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\layer\layer.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\lettering\lettering.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\looks\looks.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\motion\motion.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\package\package.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\patches\patches.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\reading\reading.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\scene\scene.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\shapes\shapes.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\stage\stage.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\writing\writing.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\written\written.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\volumes\chunks\chunks.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\volumes\grids\grids.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\volumes\surfacing\surfacing.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\wires\files\files.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/wires/files/files.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\wires\formulas\formulas.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/wires/files/files.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\wires\kinds\kinds.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/wires/files/files.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\wires\weaving\weaving.cpp">
-      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
-      <lathe_quick_part>src/models/wires/files/files.cpp</lathe_quick_part>
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\navigation\building\heights\heights.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
@@ -5012,6 +5060,10 @@
       <lathe_part>src/play/roping/roping.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\play\splats\splats.cpp">
+      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\play\stances\stances.cpp">
       <lathe_part>src/play/roping/roping.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
@@ -6085,6 +6137,10 @@
       <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\formats\xml\xml.cpp">
+      <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
+      <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\stock\formats\zip\zip.cpp">
       <lathe_part>src/stock/codecs/adler/adler.cpp</lathe_part>
       <lathe_quick_part>src/stock/calendar/dates/dates.cpp</lathe_quick_part>
     </ClCompile>
@@ -8261,6 +8317,11 @@
     <ClInclude Include="src\graphics\softening\softening.h" />
     <ClInclude Include="src\graphics\softness\softness.h" />
     <ClInclude Include="src\graphics\solids\solids.h" />
+    <ClInclude Include="src\graphics\splats\laying\laying.h" />
+    <ClInclude Include="src\graphics\splats\ordering\ordering.h" />
+    <ClInclude Include="src\graphics\splats\sketching\sketching.h" />
+    <ClInclude Include="src\graphics\splats\stowing\stowing.h" />
+    <ClInclude Include="src\graphics\splats\veils\veils.h" />
     <ClInclude Include="src\graphics\spreading\spreading.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
     <ClInclude Include="src\graphics\standing\standing.h" />
@@ -8526,6 +8587,13 @@
     <ClInclude Include="src\models\records\records.h" />
     <ClInclude Include="src\models\rounding\rounding.h" />
     <ClInclude Include="src\models\shelling\shelling.h" />
+    <ClInclude Include="src\models\splats\cloud\cloud.h" />
+    <ClInclude Include="src\models\splats\listed\listed.h" />
+    <ClInclude Include="src\models\splats\opening\opening.h" />
+    <ClInclude Include="src\models\splats\plied\plied.h" />
+    <ClInclude Include="src\models\splats\sogged\sogged.h" />
+    <ClInclude Include="src\models\splats\spz\spz.h" />
+    <ClInclude Include="src\models\splats\surveyed\surveyed.h" />
     <ClInclude Include="src\models\step\step.h" />
     <ClInclude Include="src\models\stl\stl.h" />
     <ClInclude Include="src\models\stored\stored.h" />
@@ -8928,6 +8996,7 @@
     <ClInclude Include="src\play\spatial\routes\routes.h" />
     <ClInclude Include="src\play\spatial\walls\walls.h" />
     <ClInclude Include="src\play\speakers\speakers.h" />
+    <ClInclude Include="src\play\splats\splats.h" />
     <ClInclude Include="src\play\stances\stances.h" />
     <ClInclude Include="src\play\stenciling\stenciling.h" />
     <ClInclude Include="src\play\stepping\stepping.h" />
@@ -9211,6 +9280,7 @@
     <ClInclude Include="src\stock\formats\lines\lines.h" />
     <ClInclude Include="src\stock\formats\scanning\scanning.h" />
     <ClInclude Include="src\stock\formats\xml\xml.h" />
+    <ClInclude Include="src\stock\formats\zip\zip.h" />
     <ClInclude Include="src\stock\math\double_double\double_double.h" />
     <ClInclude Include="src\stock\math\exponential\exponential.h" />
     <ClInclude Include="src\stock\math\fixed\fixed.h" />

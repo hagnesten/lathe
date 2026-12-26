@@ -45,6 +45,7 @@
 #include "play/livening/livening.h"
 #include "play/heavens/heavens.h"
 #include "play/decals/decals.h"
+#include "play/splats/splats.h"
 #include "play/drawing/drawing.h"
 #include "play/charting/charting.h"
 #include "play/singling/singling.h"
@@ -87,7 +88,7 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) ) || ( in.types.voxels_3d >= 0 && world::world_has ( in, one, in.types.voxels_3d ) );
 
-	const int32_t kinds [ 20 ] = { in.types.line_3d, in.types.flat_mirror_3d, in.types.camera_3d, in.types.light_3d, in.types.wind_3d, in.types.fog_3d, in.types.mist_3d, in.types.surround_3d, in.types.cloud_3d, in.types.decal_3d, in.types.zone_3d, in.types.collider_3d, in.types.joint_3d, in.types.rope_3d, in.types.soft_pin_3d, in.types.drops_3d, in.types.liquid_spout_3d, in.types.liquid_meter_3d, in.types.vehicle_wheel, in.types.force_zone_3d };
+	const int32_t kinds [ 21 ] = { in.types.line_3d, in.types.splats_3d, in.types.flat_mirror_3d, in.types.camera_3d, in.types.light_3d, in.types.wind_3d, in.types.fog_3d, in.types.mist_3d, in.types.surround_3d, in.types.cloud_3d, in.types.decal_3d, in.types.zone_3d, in.types.collider_3d, in.types.joint_3d, in.types.rope_3d, in.types.soft_pin_3d, in.types.drops_3d, in.types.liquid_spout_3d, in.types.liquid_meter_3d, in.types.vehicle_wheel, in.types.force_zone_3d };
 
 	for ( int32_t kind : kinds )
 		if ( world::world_has ( in, one, kind ) )
@@ -99,9 +100,39 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 }
 
+const workshop::scan_seen* workshop::views_space_scan ( const shell& made, const world::world& in, world::entity one ) {
+
+	lathe::splats_3d splats;
+
+	if ( !world::cells_read ( in, one, in.types.splats_3d, splats ) )
+		return nullptr;
+
+	stock::name file ( world::cells_text ( in, splats.file ) );
+
+	for ( const scan_seen& seen : made.scans )
+		if ( seen.file == file )
+			return &seen;
+
+	return nullptr;
+
+}
+
 world::placed_transform workshop::views_space_body ( shell& made, const world::world& in, world::entity one ) {
 
 	world::placed_transform placed = play::drawing_place ( in, one );
+	const scan_seen* scan = views_space_scan ( made, in, one );
+
+	if ( scan ) {
+
+		double center [ 3 ] = { };
+
+		latching_place ( placed, ( scan->low + scan->high ) * 0.5f, center );
+		placed.position = { center [ 0 ], center [ 1 ], center [ 2 ] };
+		placed.scale = placed.scale * ( scan->high - scan->low );
+
+		return placed;
+
+	}
 
 	if ( views_hollowing_box ( in, one, placed ) || figures_box ( in, one, placed ) || !world::world_has ( in, one, in.types.model_3d ) )
 		return placed;
@@ -288,6 +319,8 @@ bool workshop::views_space_hit_box ( const world::placed_transform& placed, floa
 uint64_t workshop::views_space_pick ( shell& made, const world::world& in, const double* from, const float* toward, float& distance ) {
 
 	uint64_t best = 0;
+	uint64_t scan_best = 0;
+	float scan_distance = SPACE_HIT_FAR;
 
 	distance = SPACE_HIT_FAR;
 
@@ -315,12 +348,33 @@ uint64_t workshop::views_space_pick ( shell& made, const world::world& in, const
 		if ( still && latching_mesh ( made.latches, in, one ) && !views_space_hit_faces ( made, in, one, from, toward, hit ) )
 			continue;
 
+		if ( views_space_scan ( made, in, one ) ) {
+
+			if ( hit < scan_distance ) {
+
+				scan_distance = hit;
+				scan_best = world::scene_key ( in, one );
+
+			}
+
+			continue;
+
+		}
+
 		if ( hit < distance ) {
 
 			distance = hit;
 			best = world::scene_key ( in, one );
 
 		}
+
+	}
+
+	if ( best == 0 && scan_best != 0 ) {
+
+		distance = scan_distance;
+
+		return scan_best;
 
 	}
 
@@ -738,7 +792,7 @@ void workshop::views_space_frame ( shell& made ) {
 		world::entity one = world::entities_at ( in->entities, static_cast < uint32_t > ( index ) );
 		bool solid = false;
 
-		if ( !one.valid ( ) || !journal_holds ( *made.doc, world::scene_of ( *in, one ) ) || !views_space_counts ( *in, one, solid ) || !solid )
+		if ( !one.valid ( ) || !journal_holds ( *made.doc, world::scene_of ( *in, one ) ) || !views_space_counts ( *in, one, solid ) || !( solid || views_space_scan ( made, *in, one ) ) )
 			continue;
 
 		uint32_t shape = 0;
@@ -854,6 +908,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::break_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::carve_looks_gather ( open, origin, LATHE_LAYERS_ALL, view.items );
 		play::decals_gather ( open, origin, LATHE_LAYERS_ALL, view.decals );
+		play::splats_gather ( open, origin, LATHE_LAYERS_ALL, view.splats );
 		play::livening_gather ( open, view.living );
 		play::drawing_sprites_gather ( open, origin, ahead, LATHE_LAYERS_ALL, view.items );
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, LATHE_LAYERS_ALL, view.items );
@@ -898,7 +953,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 			world::placed_transform placed = play::drawing_place ( *in, chosen );
 
 			if ( solid || !outlined )
-				views_space_box ( views_space_body ( made, *in, chosen ), solid ? 0.0f : SPACE_GIZMO * 2.0f, eye, accent, view.lines );
+				views_space_box ( views_space_body ( made, *in, chosen ), solid || views_space_scan ( made, *in, chosen ) ? 0.0f : SPACE_GIZMO * 2.0f, eye, accent, view.lines );
 
 			views_hollowing_draw ( made, *in, eye, accent, view.over_lines );
 

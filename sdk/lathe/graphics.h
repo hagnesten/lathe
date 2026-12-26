@@ -1166,6 +1166,17 @@ namespace lathe {
 
 	};
 
+	struct splats_3d {
+
+		text file;
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float size = 1.0f;
+		float dot = 0.0f;
+		float brightness = 1.0f;
+		int32_t bands = 3;
+
+	};
+
 	struct fog_3d {
 
 		vector4 color = { 0.7f, 0.76f, 0.82f, 1.0f };

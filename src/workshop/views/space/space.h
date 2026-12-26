@@ -58,6 +58,8 @@ namespace workshop {
 
 	bool views_space_counts ( const world::world& in, world::entity one, bool& solid );
 
+	const scan_seen* views_space_scan ( const shell& made, const world::world& in, world::entity one );
+
 	world::placed_transform views_space_body ( shell& made, const world::world& in, world::entity one );
 
 	bool views_space_hit_faces ( shell& made, const world::world& in, world::entity one, const double* from, const float* toward, float& distance );

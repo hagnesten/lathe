@@ -47,6 +47,7 @@
 #include "graphics/packs/packs.h"
 #include "graphics/priming/priming.h"
 #include "graphics/wind/wind.h"
+#include "graphics/splats/stowing/stowing.h"
 #include "stock/containers/lookup/lookup.h"
 #include "graphics/sheets/sheets.h"
 #include "stock/containers/shared/shared.h"
@@ -520,6 +521,8 @@ namespace graphics {
 		const silver_picture* silvers = nullptr;
 		int32_t silvers_binding = 0;
 		ribbon_drawer ribbons;
+		splat_state* splats = nullptr;
+		splat_scene laid;
 		bool airy = false;
 		bool carding = false;
 		gpu::texture response;

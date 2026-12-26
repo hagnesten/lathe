@@ -313,6 +313,18 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::splats_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::splats_3d, file, .asset = TYPES_ASSET_SPLATS, .tip = "The scan it shows: Gaussian splats or a cloud of points" ),
+		ROWS_FIELD ( lathe::splats_3d, color, .color = true, .tip = "Multiplies the colors of the file; the fourth number fades splats, points stay solid" ),
+		ROWS_FIELD ( lathe::splats_3d, size, .least = 0.0, .most = 10.0, .tip = "Times the size of every splat or point, without moving them apart" ),
+		ROWS_FIELD ( lathe::splats_3d, dot, .least = 0.0, .tip = "How wide one point is, in meters; 0 fits the gaps between the points of the file. Splats have their own sizes" ),
+		ROWS_FIELD ( lathe::splats_3d, brightness, .least = 0.0, .most = 10.0, .tip = "Times how bright it is; a scan already holds its light, so lamps do not change it" ),
+		ROWS_FIELD ( lathe::splats_3d, bands, .least = 0.0, .most = 3.0, .tip = "How finely the colors of splats change as you walk around them; 0 keeps them the same from everywhere" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::fog_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::fog_3d, color, .color = true, .tip = "What far things fade into" ),

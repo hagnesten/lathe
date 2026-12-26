@@ -669,6 +669,11 @@ SOURCES = \
 	src/graphics/softening/softening.cpp \
 	src/graphics/softness/softness.cpp \
 	src/graphics/solids/solids.cpp \
+	src/graphics/splats/laying/laying.cpp \
+	src/graphics/splats/ordering/ordering.cpp \
+	src/graphics/splats/sketching/sketching.cpp \
+	src/graphics/splats/stowing/stowing.cpp \
+	src/graphics/splats/veils/veils.cpp \
 	src/graphics/spreading/spreading.cpp \
 	src/graphics/sprites/sprites.cpp \
 	src/graphics/standing/standing.cpp \
@@ -932,6 +937,13 @@ SOURCES = \
 	src/models/records/records.cpp \
 	src/models/rounding/rounding.cpp \
 	src/models/shelling/shelling.cpp \
+	src/models/splats/cloud/cloud.cpp \
+	src/models/splats/listed/listed.cpp \
+	src/models/splats/opening/opening.cpp \
+	src/models/splats/plied/plied.cpp \
+	src/models/splats/sogged/sogged.cpp \
+	src/models/splats/spz/spz.cpp \
+	src/models/splats/surveyed/surveyed.cpp \
 	src/models/step/step.cpp \
 	src/models/stl/stl.cpp \
 	src/models/stored/stored.cpp \
@@ -1341,6 +1353,7 @@ SOURCES = \
 	src/play/spatial/routes/routes.cpp \
 	src/play/spatial/walls/walls.cpp \
 	src/play/speakers/speakers.cpp \
+	src/play/splats/splats.cpp \
 	src/play/stances/stances.cpp \
 	src/play/stenciling/stenciling.cpp \
 	src/play/stepping/stepping.cpp \
@@ -1610,6 +1623,7 @@ SOURCES = \
 	src/stock/formats/lines/lines.cpp \
 	src/stock/formats/scanning/scanning.cpp \
 	src/stock/formats/xml/xml.cpp \
+	src/stock/formats/zip/zip.cpp \
 	src/stock/math/exponential/exponential.cpp \
 	src/stock/math/fixed/fixed.cpp \
 	src/stock/math/half/half.cpp \
@@ -2643,6 +2657,11 @@ HEADERS = \
 	src/graphics/softening/softening.h \
 	src/graphics/softness/softness.h \
 	src/graphics/solids/solids.h \
+	src/graphics/splats/laying/laying.h \
+	src/graphics/splats/ordering/ordering.h \
+	src/graphics/splats/sketching/sketching.h \
+	src/graphics/splats/stowing/stowing.h \
+	src/graphics/splats/veils/veils.h \
 	src/graphics/spreading/spreading.h \
 	src/graphics/sprites/sprites.h \
 	src/graphics/standing/standing.h \
@@ -2908,6 +2927,13 @@ HEADERS = \
 	src/models/records/records.h \
 	src/models/rounding/rounding.h \
 	src/models/shelling/shelling.h \
+	src/models/splats/cloud/cloud.h \
+	src/models/splats/listed/listed.h \
+	src/models/splats/opening/opening.h \
+	src/models/splats/plied/plied.h \
+	src/models/splats/sogged/sogged.h \
+	src/models/splats/spz/spz.h \
+	src/models/splats/surveyed/surveyed.h \
 	src/models/step/step.h \
 	src/models/stl/stl.h \
 	src/models/stored/stored.h \
@@ -3323,6 +3349,7 @@ HEADERS = \
 	src/play/spatial/routes/routes.h \
 	src/play/spatial/walls/walls.h \
 	src/play/speakers/speakers.h \
+	src/play/splats/splats.h \
 	src/play/stances/stances.h \
 	src/play/stenciling/stenciling.h \
 	src/play/stepping/stepping.h \
@@ -3606,6 +3633,7 @@ HEADERS = \
 	src/stock/formats/lines/lines.h \
 	src/stock/formats/scanning/scanning.h \
 	src/stock/formats/xml/xml.h \
+	src/stock/formats/zip/zip.h \
 	src/stock/math/double_double/double_double.h \
 	src/stock/math/exponential/exponential.h \
 	src/stock/math/fixed/fixed.h \

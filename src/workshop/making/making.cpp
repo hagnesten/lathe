@@ -6,6 +6,7 @@
 #include "workshop/sheets/sheets.h"
 #include "models/fixtures/fixtures.h"
 #include "models/loading/loading.h"
+#include "models/splats/opening/opening.h"
 #include "os/files/files/files.h"
 #include "image/decoding/decoding.h"
 #include "sdk/lathe/lathe.h"
@@ -22,24 +23,24 @@ void workshop::making_register ( action_registry& registry ) {
 		{
 			.name = "entity_create_3d",
 			.title = "Create 3D object",
-			.description = "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a sun that follows a date and an hour with the moon and stars after it, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, a sky of real air that follows the sun, an upright sprite card, a light wind for materials that sway, fog, mist in one place, clouds in the sky, a room that is mirrored in and lights what is inside it, an upright mirror, a cable that hangs between two points under it, a decal lying on the ground, or a zone that changes how cameras inside it look. It is selected and is one step.",
+			.description = "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a sun that follows a date and an hour with the moon and stars after it, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, a sky of real air that follows the sun, an upright sprite card, a light wind for materials that sway, fog, mist in one place, clouds in the sky, a room that is mirrored in and lights what is inside it, an upright mirror, a cable that hangs between two points under it, a decal lying on the ground, a scan of splats or points, or a zone that changes how cameras inside it look. It is selected and is one step.",
 			.menu = "Entity/3D object",
-			.keywords = "cube sphere plane cylinder cone capsule pill torus ring donut card leaf grass camera light sun point spot area lamp bulb torch panel softbox window sky skybox air atmosphere sunset dusk day night moon stars time hour date sprite card billboard wind breeze fog mist cloud clouds overcast weather surround mirror reflection probe room bounce interior cable line wire pipe hose tube decal mark stain poster zone volume post look mesh solid primitive add new",
+			.keywords = "cube sphere plane cylinder cone capsule pill torus ring donut card leaf grass camera light sun point spot area lamp bulb torch panel softbox window sky skybox air atmosphere sunset dusk day night moon stars time hour date sprite card billboard wind breeze fog mist cloud clouds overcast weather surround mirror reflection probe room bounce interior cable line wire pipe hose tube decal mark stain poster scan splat gaussian point cloud lidar zone volume post look mesh solid primitive add new",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = making_object,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a solid, a 3D camera, a sun (light), a sun with a date and an hour (day), a point light, a spot light, an area light, a sky, a sky of real air (open_air), a sprite card, the wind, fog, mist in one place, clouds, a room that lights and mirrors (surround), a flat mirror, a cable, a decal or a zone of its own look", .required = true, .choices = "cube sphere plane cylinder cone capsule torus card camera light day point_light spot_light area_light sky open_air sprite wind fog mist clouds surround mirror cable decal zone" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a solid, a 3D camera, a sun (light), a sun with a date and an hour (day), a point light, a spot light, an area light, a sky, a sky of real air (open_air), a sprite card, the wind, fog, mist in one place, clouds, a room that lights and mirrors (surround), a flat mirror, a cable, a decal, a scan (Gaussian splats or points, from a file picked afterwards) or a zone of its own look", .required = true, .choices = "cube sphere plane cylinder cone capsule torus card camera light day point_light spot_light area_light sky open_air sprite wind fog mist clouds surround mirror cable decal scan zone" },
 				parent
 			}
 		},
 		{
 			.name = "entity_create_model",
 			.title = "Create from model",
-			.description = "Makes an entity named after a model file that draws the model where it stands, its parts in their materials' colors, with the file's cameras and lights as entities under it. It is selected and is one step.",
-			.keywords = "model mesh gltf glb obj fbx import place add",
+			.description = "Makes an entity named after a model file that draws the model where it stands, its parts in their materials' colors, with the file's cameras and lights as entities under it. A scan becomes an entity that draws its splats or points. It is selected and is one step.",
+			.keywords = "model mesh gltf glb obj fbx import place add scan splat point cloud",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = making_model,
-			.arguments = { { .name = "path", .tip = "A .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .step, .stp, .ifc, .iges, .igs, .stl, .ply, .abc, .vdb, .usd, .usda, .usdc, .usdz, .blend or .kiln file in the game's folder, relative to it", .required = true }, parent }
+			.arguments = { { .name = "path", .tip = "A .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .step, .stp, .ifc, .iges, .igs, .stl, .ply, .abc, .vdb, .usd, .usda, .usdc, .usdz, .blend, .kiln, .spz, .sog, .las, .xyz or .pts file in the game's folder, relative to it", .required = true }, parent }
 		},
 		{
 			.name = "entity_create_sprite",
@@ -162,6 +163,7 @@ workshop::making_starter workshop::making_solid_starter ( const char* kind ) {
 		},
 		{ "cable", "\"Cable\"", { { "position.value", "0 2 0" }, { "line_3d.color", "0.16 0.16 0.17 1" }, { "line_3d.sag", "0.4" } } },
 		{ "decal", "\"Decal\"", { { "position.value", "0 0 0" }, { "rotation.value", "-0.7071068 0 0 0.7071068" }, { "decal_3d.color", "0.25 0.26 0.28 1" } } },
+		{ "scan", "\"Scan\"", { { "position.value", "0 0 0" }, { "splats_3d.size", "1" } } },
 		{ "day", "\"Day and night\"", { { "position.value", "0 6 0" }, { "light_3d.kind", "sun" }, { "day_3d.hour", "9" } } },
 		{ "open_air", "\"Open air\"", { { "sky_3d.light", "1" }, { "sky_3d.sun_size", "0.53" }, { "atmosphere_3d.haze", "1" } } },
 		{ "zone", "\"Zone\"", { { "position.value", "0 2 0" }, { "zone_3d.shape", "box" }, { "grading_3d.temperature", "8000" } } }
@@ -379,6 +381,9 @@ bool workshop::making_model ( action_context& at, const action_values& given, ac
 
 	}
 
+	if ( models::splats_is ( stock::path_join ( root, relative ) ) )
+		return making_scan ( at, root, relative, parent, out );
+
 	if ( !models::model_load ( stock::path_join ( root, relative ), shape, why ) ) {
 
 		out.message = stock::text ( stock::writer ( ).add ( "the model cannot be read: " ).add ( why ).get ( ) );
@@ -415,6 +420,35 @@ bool workshop::making_model ( action_context& at, const action_values& given, ac
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 	out.message = said.take ( );
+
+	return true;
+
+}
+
+bool workshop::making_scan ( action_context& at, const stock::text& root, const stock::text& relative, uint64_t parent, action_result& out ) {
+
+	models::splat_cloud cloud;
+	stock::text why;
+
+	if ( !models::splats_load ( stock::path_join ( root, relative ), cloud, why ) ) {
+
+		out.message = stock::writer ( ).add ( "the scan cannot be read: " ).add ( why ).take ( );
+
+		return false;
+
+	}
+
+	uint64_t id = journal_create ( *at.doc );
+	bool fine = entity_filler ( *at.doc, id ).text ( "name.value", stock::path_stem ( relative ) ).set ( "position.value", "0 0 0" ).text ( "splats_3d.file", relative ).fine;
+
+	if ( fine && parent )
+		fine = journal_move ( *at.doc, id, parent, 0 );
+
+	if ( !fine )
+		return false;
+
+	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
+	out.message = stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " from " ).add ( relative ).add ( ", " ).add ( models::cloud_words ( cloud ) ).take ( );
 
 	return true;
 

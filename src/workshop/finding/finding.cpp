@@ -207,6 +207,9 @@ void workshop::finding_search_for ( const world::world* in, uint32_t scene, cons
 		if ( target.asset == TYPES_ASSET_BAKED && file.ends ( ".baked" ) )
 			kind = TYPES_ASSET_BAKED;
 
+		if ( target.asset == TYPES_ASSET_SPLATS && stock::equal_folded ( stock::path_extension ( file ).get ( ), "ply" ) )
+			kind = TYPES_ASSET_SPLATS;
+
 		bool takes = target.asset == TYPES_ASSET_NONE || kind == target.asset || ( target.asset == TYPES_ASSET_SHADE && ( kind == TYPES_ASSET_PICTURE || kind == TYPES_ASSET_PROFILE ) );
 
 		if ( kind == TYPES_ASSET_NONE || !takes || !stock::contains_folded ( file.get ( ), typed ) )

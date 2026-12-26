@@ -132,6 +132,9 @@ bool workshop::placing_make ( action_context& at, const action_values& given, ac
 	const char* parent = given.get ( "parent" ) ? given.get ( "parent" ) : "none";
 	action_values passed;
 
+	if ( kind == content::asset_kind::SPLATS )
+		kind = content::asset_kind::MODEL;
+
 	if ( path.ends ( PATTERNS_EXTENSION ) )
 		return patterning_place ( at, given, out );
 

@@ -68,6 +68,7 @@ workshop::listing_kind workshop::listing_kind_of ( const stock::text& name, bool
 			return listing_kind::PICTURE;
 
 		case content::asset_kind::MODEL:
+		case content::asset_kind::SPLATS:
 			return listing_kind::MODEL;
 
 		case content::asset_kind::SOUND:

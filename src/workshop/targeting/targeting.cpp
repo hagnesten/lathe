@@ -9,9 +9,11 @@ static_assert ( TYPES_ASSET_FILM == static_cast < int32_t > ( content::asset_kin
 
 static_assert ( TYPES_ASSET_FILM == static_cast < int32_t > ( content::asset_kind::FILM ), "a field's film is a film" );
 
+static_assert ( TYPES_ASSET_SPLATS == static_cast < int32_t > ( content::asset_kind::SPLATS ), "a field's scan is a scan" );
+
 const char* workshop::targeting_asset_name ( int32_t asset ) {
 
-	const char* names [ TYPES_ASSET_LAST + 1 ] = { "file", "picture", "model", "sound", "font", "map", "color table", "machine", "ragdoll", "rig", "rove", "stances", "material", "light profile", "take", "data table", "data", "tile rules file", "grains file", "cel sheet", "film", "file", "shader file", "picture or light profile", "light code file", "baked light file" };
+	const char* names [ TYPES_ASSET_LAST + 1 ] = { "file", "picture", "model", "sound", "font", "map", "color table", "machine", "ragdoll", "rig", "rove", "stances", "material", "light profile", "take", "data table", "data", "tile rules file", "grains file", "cel sheet", "film", "file", "scan", "shader file", "picture or light profile", "light code file", "baked light file" };
 
 	return asset >= 0 && asset <= TYPES_ASSET_LAST ? names [ asset ] : names [ 0 ];
 

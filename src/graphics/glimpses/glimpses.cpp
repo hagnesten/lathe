@@ -5,10 +5,12 @@
 #include "graphics/dioramas/dioramas.h"
 #include "graphics/glazes/glazes.h"
 #include "graphics/packs/packs.h"
+#include "graphics/splats/sketching/sketching.h"
 #include "image/resize/resize.h"
 #include "image/transfer/transfer.h"
 #include "models/loading/loading.h"
 #include "models/materials/materials.h"
+#include "models/splats/opening/opening.h"
 #include "os/files/files/files.h"
 #include "sound/formats/reading/reading.h"
 #include "sound/songs/notes/notes.h"
@@ -28,7 +30,7 @@ bool graphics::glimpses_takes ( const stock::text& path ) {
 	if ( kind == content::asset_kind::SOUND )
 		return !sound::tone_known ( path ) && !sound::sets_known ( path ) && !sound::notes_known ( path ) && !sound::tracked_known ( path );
 
-	return kind == content::asset_kind::MODEL || kind == content::asset_kind::FONT || models::material_is ( path ) || dioramas_is ( path );
+	return kind == content::asset_kind::MODEL || kind == content::asset_kind::SPLATS || kind == content::asset_kind::FONT || models::material_is ( path ) || dioramas_is ( path );
 
 }
 
@@ -57,6 +59,13 @@ bool graphics::glimpses_make ( const stock::text& path, int32_t side, image::pic
 	} else if ( dioramas_is ( path ) ) {
 
 		if ( dioramas_read ( path, made, view, why ) && glimpses_model ( made, side, out, view ) )
+			return true;
+
+	} else if ( models::splats_is ( path ) ) {
+
+		models::splat_cloud cloud;
+
+		if ( models::splats_load ( path, cloud, why ) && sketching_draw ( cloud, side, out ) )
 			return true;
 
 	} else if ( models::material_is ( path ) && glazes_draw ( path, side, out, uses ) ) {

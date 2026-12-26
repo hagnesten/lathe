@@ -44,6 +44,8 @@ namespace workshop {
 
 	bool making_model ( action_context& at, const action_values& given, action_result& out );
 
+	bool making_scan ( action_context& at, const stock::text& root, const stock::text& relative, uint64_t parent, action_result& out );
+
 	uint64_t making_fixture ( action_context& at, const models::model& shape, int32_t node, stock::vector3 ahead, stock::vector3 up, const char* fallback, uint64_t parent );
 
 	bool making_camera ( action_context& at, const models::model& shape, const models::model_camera& camera, uint64_t parent );

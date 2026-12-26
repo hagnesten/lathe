@@ -21,6 +21,7 @@ namespace graphics {
 		stock::list < stock::text > filters;
 		bool liquids = false;
 		bool decals = false;
+		bool splats = false;
 		bool mixed = false;
 		bool surfaces = false;
 		bool traced = false;
