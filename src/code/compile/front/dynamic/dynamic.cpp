@@ -11,6 +11,7 @@
 #include "code/compile/front/covariant/covariant.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/system_layout/thunks/thunks.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/declarations/callables/callables.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
@@ -1368,13 +1369,29 @@ void code::dynamic_forward ( translation& t, int32_t function_index ) {
 	t.discard = false;
 	t.pattern = false;
 	t.functions [ function_index ].emitted = true;
+
+	const function made = t.functions [ function_index ];
+	bool through = made.made == function_made::VIRTUAL_ENTRY;
+	moved_call move;
+
+	move.offset = through ? 0 : -made.adjust;
+	move.from = through ? made.adjust : 0;
+
+	if ( made.hidden.before == 0 && thunks_passes_on ( t, function_index, move, through ) ) {
+
+		t.emit = previous;
+		templates_restore ( t, before );
+
+		return;
+
+	}
+
 	statements_begin ( t, function_index, -1 );
 
 	int32_t self = t.emissions [ t.emit ].this_value;
-	const function made = t.functions [ function_index ];
 	int32_t callee = -1;
 
-	if ( made.made == function_made::VIRTUAL_ENTRY )
+	if ( through )
 		callee = lower_load ( t, ir_type::I64, lower_offset ( t, lower_load ( t, ir_type::I64, self ), made.adjust ) );
 	else
 		self = lower_offset ( t, hidden_offsets_moved ( t, self, made.hidden ), -made.adjust );

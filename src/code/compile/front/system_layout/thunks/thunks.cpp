@@ -2,6 +2,9 @@
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/passing/passing.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/statements/assembly/assembly.h"
 #include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/system_layout/images/images.h"
 #include "code/compile/front/system_names/linked/linked.h"
@@ -79,6 +82,58 @@ int32_t code::thunks_result ( translation& t, int32_t result, bool may_be_null, 
 
 }
 
+bool code::thunks_passes_on ( translation& t, int32_t function_index, const moved_call& move, bool through ) {
+
+	const function made = t.functions [ function_index ];
+	bool arm = t.module.processor == os::processor_kind::ARM64;
+	bool placed = t.module.system == os::system_kind::LINUX && !arm && passing_in_memory ( t, types_at ( t.types, made.type ).base, true );
+	const char* self = arm ? "x0" : t.module.system == os::system_kind::WINDOWS ? "%rcx" : placed ? "%rsi" : "%rdi";
+	stock::list < listing_binding > none;
+	assembly_parts parts;
+	encode_output out;
+	stock::writer text;
+	stock::writer why;
+
+	if ( !types_at ( t.types, made.type ).variadic || move.back != 0 || move.back_from != 0 )
+		return false;
+
+	if ( move.offset != 0 && arm )
+		text.add ( "mov x16, #" ).number ( move.offset ).add ( "; add x0, x0, x16; " );
+	else if ( move.offset != 0 )
+		text.add ( "addq $" ).number ( move.offset ).add ( ", " ).add ( self ).add ( "; " );
+
+	if ( ( move.from != 0 || through ) && arm )
+		text.add ( "ldr x16, [x0]; mov x17, #" ).number ( move.from ).add ( "; ldr x16, [x16, x17]; " );
+	else if ( move.from != 0 || through )
+		text.add ( "movq (" ).add ( self ).add ( "), %r11; movq " ).number ( move.from ).add ( "(%r11), %r11; " );
+
+	if ( through )
+		text.add ( arm ? "br x16" : "jmp *%r11" );
+	else if ( move.from != 0 && arm )
+		text.add ( "add x0, x0, x16; " );
+	else if ( move.from != 0 )
+		text.add ( "addq %r11, " ).add ( self ).add ( "; " );
+
+	if ( !through )
+		text.add ( arm ? "b " : "jmp " ).add ( THUNKS_TARGET );
+
+	t.functions [ function_index ].flags |= FUNCTION_NAKED;
+	statements_begin ( t, function_index, -1 );
+
+	if ( !listing_assemble ( t.module, text.take ( ), none, false, out, why ) )
+		read_problem ( t, made.place, why );
+
+	for ( encode_fixup& one : out.fixups )
+		one.symbol = calls_symbol ( t, made.target );
+
+	assembly_lower ( t, parts, out );
+	lower_add ( t, ir_op::TRAP, ir_type::NONE );
+	statements_end ( t );
+
+	return true;
+
+}
+
 void code::thunks_emit ( translation& t, int32_t function_index ) {
 
 	replay_state before;
@@ -88,6 +143,16 @@ void code::thunks_emit ( translation& t, int32_t function_index ) {
 	t.discard = false;
 	t.pattern = false;
 	t.functions [ function_index ].emitted = true;
+
+	if ( thunks_passes_on ( t, function_index, t.functions [ function_index ].move, false ) ) {
+
+		t.emit = previous;
+		templates_restore ( t, before );
+
+		return;
+
+	}
+
 	statements_begin ( t, function_index, -1 );
 
 	const function made = t.functions [ function_index ];
