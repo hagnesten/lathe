@@ -614,7 +614,7 @@
       <UniqueIdentifier>{FA7784B6-EDC8-56F8-B0ED-73F3245D062B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\long_doubles">
-      <UniqueIdentifier>{9BA40214-4525-5557-821D-1D5C33E6A49B}</UniqueIdentifier>
+      <UniqueIdentifier>{BA91C6D9-B61B-9EF7-C930-B7C8EC8ECA78}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\lower">
       <UniqueIdentifier>{B3EF9A46-0DC1-14DB-48AA-DE1685D81A9D}</UniqueIdentifier>
@@ -971,10 +971,10 @@
       <UniqueIdentifier>{79BE9F27-3A59-AAE1-659C-C66795C38D92}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\middle\long_reals">
-      <UniqueIdentifier>{DDE4150A-E6E2-5F12-8498-52D5D4C8AC57}</UniqueIdentifier>
+      <UniqueIdentifier>{9039DBA1-096B-00C1-8CAD-FD7505B071AD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\middle\long_split">
-      <UniqueIdentifier>{02676AB3-303C-5F10-8516-B8F7371DBF66}</UniqueIdentifier>
+      <UniqueIdentifier>{3EB620D4-D74C-3DE2-F3A2-C73E1AEED577}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\middle\optimize">
       <UniqueIdentifier>{8405F63E-5CED-F76D-5646-AB331169C587}</UniqueIdentifier>
