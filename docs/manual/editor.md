@@ -880,7 +880,7 @@ WASD, the arrow keys and the left stick move. On foot, Space or the pad's south 
 
 ![The third person starter in play, with the camera behind the character](../media/starter-third-person.png)
 
-![The driving starter in play, the car turned across the road by its hand brake](../media/starter-driving.png)
+![The driving starter in play, the car in the air after the ramp](../media/starter-driving.png)
 
 ![The 2D platformer starter in play](../media/starter-platformer.png)
 
@@ -1425,7 +1425,7 @@ The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/worksh
 | --- | --- |
 | `play_start [paused=true]` | Copies the scene into a play world with the game's code, or starts a server and its players when the project plays [more than one](networking.md#playing-over-the-network-in-the-editor). The editor's window runs it at the project's tick rate unless paused; without a window, ticks run only when stepped |
 | `play_step [ticks=N]` | Runs N ticks, 1 to 36,000, and returns the world's hash |
-| `play_hold action=name [ticks=N] [x=1] [y=0]` | Holds one of the game's actions for the coming N ticks, as if a player pressed it; `x` and `y` aim a stick. A held button is pressed on its first tick. Needs an action file: the project's, or the editor's `--actions` |
+| `play_hold action=name [ticks=N] [x=1] [y=0]` | Holds one of the game's actions for the coming N ticks, as if a player pressed it; `x` and `y` aim a stick, whose `y` counts down the screen, so up is -1. A held button is pressed on its first tick. Needs an action file: the project's, or the editor's `--actions` |
 | `play_rewind tick=N` | Takes the game back to tick N, or forward again within what it has played, and pauses there; returns the world's hash |
 | `play_picture [out=file.png] [width=1280] [height=720] [samples=0] [bounces=8]` | Draws the game as it is, the engine's shapes and the game's own drawing, with the reference renderer: no window and no GPU needed. With `samples` it follows the light of the 3D scene from surface to surface ([play.md](play.md#stills)). Without `out` it is saved as the next number in the game's `pictures` folder. An MCP client gets the picture in the answer, and a file only when it names one |
 | `play_set field=type.field values=... id=@id part=n` | Sets a field in the running game, on the selection when `id` is left out; `part` sets one number of it. See [Changing values while it plays](#changing-values-while-it-plays) |
