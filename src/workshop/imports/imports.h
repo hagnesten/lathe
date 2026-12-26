@@ -14,6 +14,8 @@ namespace workshop {
 
 	bool imports_files ( action_context& at, const action_values& given, action_result& out );
 
+	bool imports_again ( action_context& at, const action_values& given, action_result& out );
+
 	bool imports_scan ( action_context& at, const action_values& given, action_result& out );
 
 	bool imports_ask ( action_context& at, const action_values& given, action_result& out );

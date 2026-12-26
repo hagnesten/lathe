@@ -89,6 +89,8 @@ namespace content {
 
 	void importing_one ( import_plan& plan, const stock::text& from, const stock::text& folder, int32_t depth );
 
+	void importing_sides ( const stock::text& from, stock::list < stock::text >& out );
+
 	void importing_beside ( import_plan& plan, const stock::text& from, const stock::text& to );
 
 	bool importing_same ( const stock::text& one, const stock::text& two );

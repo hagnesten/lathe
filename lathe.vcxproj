@@ -1480,6 +1480,10 @@
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
       <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\content\origins\origins.cpp">
+      <lathe_part>src/content/holding/holding.cpp</lathe_part>
+      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\content\packs\listing\listing.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
       <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
@@ -8565,6 +8569,7 @@
     <ClInclude Include="src\content\kinds\kinds.h" />
     <ClInclude Include="src\content\links\links.h" />
     <ClInclude Include="src\content\naming\naming.h" />
+    <ClInclude Include="src\content\origins\origins.h" />
     <ClInclude Include="src\content\packs\listing\listing.h" />
     <ClInclude Include="src\content\packs\mounting\mounting.h" />
     <ClInclude Include="src\content\packs\ranging\ranging.h" />

@@ -3,12 +3,14 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/labeling/labeling.h"
 #include "workshop/listing/listing.h"
+#include "workshop/making/making.h"
 #include "workshop/parcels/parcels.h"
 #include "workshop/querying/querying.h"
 #include "content/guests/bringing/bringing.h"
 #include "content/guests/crates/crates.h"
 #include "content/sheens/sheens.h"
 #include "content/importing/importing.h"
+#include "content/origins/origins.h"
 #include "content/database/database.h"
 #include "content/naming/naming.h"
 #include "world/assets/assets.h"
@@ -32,6 +34,20 @@ void workshop::imports_register ( action_registry& registry ) {
 				{ .name = "folder", .tip = "A folder inside the game's folder, named from it (art/heroes) or in full; the folder the Content view shows when left out, else the game's folder" },
 				{ .name = "clash", .kind = argument_kind::CHOICE, .tip = "What to do when a .parcel, a Unity project, a .unitypackage or a MaterialX file holds a file that differs from the game's own at the same place: stop and bring nothing, keep the game's, or take the other and put the game's in .lathe/replaced", .fallback = "stop", .choices = "stop keep take" },
 				{ .name = "code", .kind = argument_kind::TRUTH, .tip = "Brings the code and programs a .parcel holds too; the editor builds and runs the game's code, so say yes only to a parcel you trust", .fallback = "false" }
+			}
+		},
+		{
+			.name = "content_again",
+			.title = "Import again",
+			.description = "Takes the files the game's files were imported from once more where they changed, in place: the id, the import settings and every use stay. A file changed in the game too is left alone unless clash says what to do. A file a project, a .unitypackage, a .parcel or a MaterialX file brought has that imported again.",
+			.menu = "Game/Content/Import again",
+			.keywords = "reimport update refresh source changed import",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = imports_again,
+			.arguments = {
+				{ .name = "files", .tip = "The game's files, named from its folder or in full, split by |; every file whose source changed when left out" },
+				{ .name = "clash", .kind = argument_kind::CHOICE, .tip = "What to do with a file changed in the game too: stop and leave it, keep the game's from now on, or take the new one and put the game's in .lathe/replaced", .fallback = "stop", .choices = "stop keep take" }
 			}
 		},
 		{
@@ -145,6 +161,64 @@ bool workshop::imports_files ( action_context& at, const action_values& given, a
 		return false;
 
 	return imports_report ( done, folder, site.root, out );
+
+}
+
+bool workshop::imports_again ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::list < stock::text > files;
+	stock::list < content::import_result > done;
+	content::import_site site;
+	rejoining_shapes shapes;
+
+	imports_split ( given.get ( "files" ), files );
+
+	if ( at.intake )
+		at.intake->worker.join ( );
+
+	if ( !parcels_answer ( given.get ( "clash" ), site.clash ) ) {
+
+		out.message = stock::text ( "clash is stop, keep or take" );
+
+		return false;
+
+	}
+
+	site.root = browsing_root ( *at.game );
+	site.base = at.intake ? &at.intake->base : nullptr;
+
+	for ( stock::text& one : files ) {
+
+		stock::text relative;
+
+		if ( !making_relative ( site.root, one, relative ) || !os::file_exists ( stock::path_join ( site.root, relative ) ) ) {
+
+			out.message = stock::writer ( ).add ( one ).add ( " is not a file in the game's folder" ).take ( );
+
+			return false;
+
+		}
+
+		one = stock::path_join ( site.root, relative );
+
+	}
+
+	if ( at.doc && at.doc->in )
+		shapes.types = at.doc->in->types;
+
+	site.plain = at.doc && at.doc->in ? rejoining_plain : nullptr;
+	site.plain_given = &shapes;
+	content::origins_again ( files, done, site );
+
+	if ( done.empty ( ) ) {
+
+		out.message = stock::text ( "nothing that was imported has changed" );
+
+		return true;
+
+	}
+
+	return imports_report ( done, site.root, site.root, out );
 
 }
 

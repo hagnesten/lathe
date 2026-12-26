@@ -149,6 +149,20 @@ The Output view's **Imports** lists what each file with settings took: made, fro
 
 ![The Output view on Imports: eight pictures, three of them made, four from the cache and one failed because its file ends too early, each with its time and its sizes](../media/imports.png)
 
+## Importing changed files again
+
+When the picture, model or sound you imported has changed where it came from, right-click the game's file in the Content view and choose Import again, or run `content_again [files=paths] [clash=stop]`. The new one takes the old one's place: its id, its import settings and every use in scenes stay, and nothing named `hero 2.png` appears. Game > Content > Import again looks at every file that was imported and takes those whose source changed.
+
+| Case | What happens |
+| --- | --- |
+| The file was moved or renamed in the game | It is found by its id and updated where it is now |
+| A model or a map names other files | Its material file, pictures and tilesets are brought up to date with it, and new ones it names now come in |
+| The file was changed in the game too | It is left alone and named. `clash=keep` keeps it and does not ask again until the source changes once more. `clash=take` takes the new one and puts yours in `.lathe/replaced` |
+| The file came with a Unity project, a `.unitypackage`, a `.parcel` or a MaterialX file | That is imported again as a whole, joined as [Importing a project again](#importing-a-project-again) says |
+| The source is gone, or is not known on this PC | A message says so and nothing is changed |
+
+Where each file came from is kept in `.lathe/brought/origins` on your PC, never in the `.asset` file, so no path of yours reaches the game or your team. Files imported before Lathe remembered are not known; put the new file over the old one in the game's folder instead, which works just as well. New files that appear in a folder you imported are not picked up by this; import them once.
+
 ## Large files outside version control
 
 Git slows down when it holds every version of every large file. A vault keeps such files in a folder of its own, a shared one or a disk of yours, under a name made from what they hold. Set it on the Project page of the settings (**Vault**), or with `project_set field=vault value=//server/kite-vault`. Lathe never deletes anything in it.

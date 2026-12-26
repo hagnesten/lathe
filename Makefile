@@ -431,6 +431,7 @@ SOURCES = \
 	src/content/kinds/kinds.cpp \
 	src/content/links/links.cpp \
 	src/content/naming/naming.cpp \
+	src/content/origins/origins.cpp \
 	src/content/packs/listing/listing.cpp \
 	src/content/packs/mounting/mounting.cpp \
 	src/content/packs/ranging/ranging.cpp \
@@ -2531,6 +2532,7 @@ HEADERS = \
 	src/content/kinds/kinds.h \
 	src/content/links/links.h \
 	src/content/naming/naming.h \
+	src/content/origins/origins.h \
 	src/content/packs/listing/listing.h \
 	src/content/packs/mounting/mounting.h \
 	src/content/packs/ranging/ranging.h \

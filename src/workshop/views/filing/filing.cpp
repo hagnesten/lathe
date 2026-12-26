@@ -52,6 +52,7 @@ void workshop::views_filing_menu ( shell& made ) {
 		{ filing_act::NEW_FOLDER, "New folder", "", gui::glyph::FOLDER },
 		{ filing_act::RENAME, "Rename", "F2", gui::glyph::RENAME, true },
 		{ filing_act::DUPLICATE, "Duplicate", "Ctrl+D", gui::glyph::BLANK },
+		{ filing_act::AGAIN, "Import again", "", gui::glyph::BLANK },
 		{ filing_act::REMOVE, "Delete", "Delete", gui::glyph::BLANK },
 		{ filing_act::RESTORE, "Restore deleted file", "", gui::glyph::BLANK },
 		{ filing_act::SHOW, "Show its folder", "", gui::glyph::BLANK, true }
@@ -140,7 +141,7 @@ bool workshop::views_filing_ready ( const shell& made, filing_act act ) {
 	if ( act == filing_act::OPEN )
 		return menu.folder || !views_content_opener ( made, menu.path ).empty ( );
 
-	if ( act == filing_act::DUPLICATE )
+	if ( act == filing_act::DUPLICATE || act == filing_act::AGAIN )
 		return !menu.folder;
 
 	return !made.play.playing && ( act == filing_act::RESTORE || !root );
@@ -188,6 +189,8 @@ void workshop::views_filing_run ( shell& made, filing_act act ) {
 		shell_act ( made, action_line ( "content_show" ).text ( "folder", act == filing_act::OPEN ? path : into ) );
 	else if ( act == filing_act::DUPLICATE )
 		shell_act ( made, action_line ( "content_duplicate" ).text ( "path", path ) );
+	else if ( act == filing_act::AGAIN )
+		shell_act ( made, action_line ( "content_again" ).text ( "files", path ) );
 	else if ( act == filing_act::REMOVE )
 		shell_act ( made, action_line ( "content_delete" ).text ( "path", path ) );
 	else if ( act == filing_act::RESTORE )

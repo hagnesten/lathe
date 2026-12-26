@@ -229,7 +229,7 @@ Files come into the game in three ways, all through the `content_import` action:
 - Click Import in the Content view's bar, or Game > Import. The system's file dialog picks the files, and they go the same way. Linux has no file dialog yet: drag the files in, or use the action.
 - Run `content_import files="C:/Downloads/rock.png|C:/Downloads/trees" folder=art` from the console, `lathe do` or MCP. The paths are split by `|`.
 
-A folder comes in whole with its subfolders, leaving out names that start with a dot. A name already taken gets a number (`hero 2.png`). A file already in the folder is not copied again. A model picked by itself brings the files it names that lie in its folder or below, such as its `.bin`, its `.mtl` and its pictures; when a different file has one of those names in the game already, the list says so and the model uses the one that is there. A folder is never imported into itself. Files Lathe has no reader for, like `notes.txt`, are copied as they are.
+A folder comes in whole with its subfolders, leaving out names that start with a dot. A name already taken gets a number (`hero 2.png`); to update a file you imported before, use [Import again](importing.md#importing-changed-files-again) instead. A file already in the folder is not copied again. A model picked by itself brings the files it names that lie in its folder or below, such as its `.bin`, its `.mtl` and its pictures; when a different file has one of those names in the game already, the list says so and the model uses the one that is there. A folder is never imported into itself. Files Lathe has no reader for, like `notes.txt`, are copied as they are.
 
 Every picture (PNG, JPEG, WebP, GIF, TGA, BMP, HDR, EXR, DDS, KTX2, TIFF, IFF, PCX, PICT, and Aseprite and Photoshop as [importing.md](importing.md) tells), model (glTF, GLB, FBX, OBJ, COLLADA's DAE, 3DS, DXF, STEP, IFC, IGES, STL, PLY, USD), sound (WAV, AIFF, FLAC, MP3, Ogg Vorbis, Opus, and MOD, S3M, XM and IT songs), font (TTF, OTF, TTC, OTC) and map (Tiled's TMX, TMJ, TSX, TSJ, TX and TJ, LDtk's LDTK and LDTKL) gets an asset file beside it, with `.asset` added to its name:
 
@@ -268,6 +268,7 @@ Importing and scanning have these actions:
 | Action | Does |
 | --- | --- |
 | `content_import files=paths [folder=path] [clash=stop] [code=false]` | Copies files and folders into a folder of the game, the one the Content view shows when left out, else the game's folder, and writes their asset files. The value has a line for each file brought in: its new path, its kind and its id, separated by tabs. A file that is missing or cannot be copied is named in the message. For `clash` and `code` see [below](#moving-files-to-another-project). Needs an open project |
+| `content_again [files=paths] [clash=stop]` | Takes the files the game's files were imported from once more, in place, with their ids and settings kept; every one whose source changed when `files` is left out ([importing.md](importing.md#importing-changed-files-again)) |
 | `content_scan` | Scans the game's folder as above. The message counts the assets and what it changed; the value has a line for each asset with its id, kind and path from the game's folder. Needs an open project |
 | `content_import_pick` | Opens the system's file dialog to pick files to import. Needs the editor's window |
 

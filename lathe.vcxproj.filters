@@ -1210,6 +1210,9 @@
     <Filter Include="src\content\naming">
       <UniqueIdentifier>{C4635D69-D4AF-6546-87CC-81E2EA68E138}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\origins">
+      <UniqueIdentifier>{02829EA8-0F47-5189-9A5B-44262B462C15}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\packs">
       <UniqueIdentifier>{C79D1A3B-23E4-4ED9-B454-315F991AE2EF}</UniqueIdentifier>
     </Filter>
@@ -8001,6 +8004,9 @@
     <ClCompile Include="src\content\naming\naming.cpp">
       <Filter>src\content\naming</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\origins\origins.cpp">
+      <Filter>src\content\origins</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\packs\listing\listing.cpp">
       <Filter>src\content\packs\listing</Filter>
     </ClCompile>
@@ -14212,6 +14218,9 @@
     </ClInclude>
     <ClInclude Include="src\content\naming\naming.h">
       <Filter>src\content\naming</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\origins\origins.h">
+      <Filter>src\content\origins</Filter>
     </ClInclude>
     <ClInclude Include="src\content\packs\listing\listing.h">
       <Filter>src\content\packs\listing</Filter>

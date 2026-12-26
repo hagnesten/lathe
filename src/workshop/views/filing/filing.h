@@ -21,6 +21,7 @@ namespace workshop {
 		NEW_FOLDER,
 		RENAME,
 		DUPLICATE,
+		AGAIN,
 		REMOVE,
 		RESTORE,
 		SHOW

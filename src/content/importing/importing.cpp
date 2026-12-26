@@ -1,6 +1,7 @@
 #include "content/importing/importing.h"
 #include "content/guests/bringing/bringing.h"
 #include "content/guests/crates/crates.h"
+#include "content/origins/origins.h"
 #include "content/parcels/parcels.h"
 #include "content/sheens/sheens.h"
 #include "content/sidecars/sidecars.h"
@@ -81,6 +82,9 @@ int32_t content::importing_files ( const stock::list < stock::text >& files, con
 
 	for ( const stock::text& one : crates )
 		crates_bring ( one, into, *site, out, seen );
+
+	if ( site )
+		origins_keep ( site->root, into, out );
 
 	for ( const import_result& one : out )
 		if ( one.fine && !one.folder )
@@ -177,14 +181,20 @@ void content::importing_one ( import_plan& plan, const stock::text& from, const 
 
 }
 
+void content::importing_sides ( const stock::text& from, stock::list < stock::text >& out ) {
+
+	if ( kinds_of ( from ) == asset_kind::MODEL )
+		models::loading_side_files ( from, out );
+	else
+		maps::loading_side_files ( from, out );
+
+}
+
 void content::importing_beside ( import_plan& plan, const stock::text& from, const stock::text& to ) {
 
 	stock::list < stock::text > beside;
 
-	if ( kinds_of ( from ) == asset_kind::MODEL )
-		models::loading_side_files ( from, beside );
-	else
-		maps::loading_side_files ( from, beside );
+	importing_sides ( from, beside );
 
 	for ( const stock::text& one : beside ) {
 
