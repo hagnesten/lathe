@@ -1311,7 +1311,7 @@ A level only takes away: each camera keeps its own settings, and the size multip
 
 `Materials` is what a graph's [`quality` node](materials.md#material-graphs) and `at.quality` in [code](materials.md#painted-by-code) choose by, so a material can leave out its dearest pictures and patterns on a slower machine.
 
-`Slanted pictures` is how many times a material's picture may be read along its length where the camera sees it at a slant, such as a road that runs into the distance. Read once, it blurs a few steps ahead, for the only smaller copy that does not flicker is too coarse; with 16 reads its lines stay clear to the end. It is 1, 2, 4, 8 or 16, and only surfaces that lean away take more than one.
+`Slanted pictures` is how many times a material's picture may be read along its length where the camera sees it at a slant, such as a road that runs into the distance. Read once, it blurs a few steps ahead, for the only smaller copy that does not flicker is too coarse; with 16 reads its lines stay clear to the end. It is 1, 2, 4, 8 or 16, and only surfaces that lean away take more than one. On a computer without a graphics card, pictures that keep their pixels are read once, because its driver would blur them.
 
 ![A courtyard between columns whose tiled floor stays clear all the way to the door, with a quality level of its own in the Inspector](../media/slanted-pictures.png)
 

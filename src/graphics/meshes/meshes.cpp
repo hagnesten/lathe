@@ -2885,6 +2885,7 @@ bool graphics::meshes_pictures_begin ( mesh_drawer& drawer ) {
 	drawer.response = gpu::texture_make ( drawer.on, blank );
 	bool filters = true;
 	int32_t levels = gpu::device_features ( drawer.on ).anisotropy ? MESH_SLANTS : 1;
+	bool sharp = gpu::device_adapter ( drawer.on ).kind != gpu::adapter_kind::PROCESSOR;
 
 	for ( int32_t s = 0; s < levels; s++ ) {
 
@@ -2896,6 +2897,7 @@ bool graphics::meshes_pictures_begin ( mesh_drawer& drawer ) {
 		smooth.v = gpu::address::CLAMP;
 		drawer.slant_clamps [ s ] = gpu::sampler_make ( drawer.on, smooth );
 		smooth.larger = gpu::filter::NEAREST;
+		smooth.anisotropy = sharp ? smooth.anisotropy : 1.0f;
 		drawer.whole_clamps [ s ] = gpu::sampler_make ( drawer.on, smooth );
 		smooth.u = gpu::address::REPEAT;
 		smooth.v = gpu::address::REPEAT;
