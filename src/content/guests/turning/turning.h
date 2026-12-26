@@ -21,6 +21,7 @@
 #define TURNING_PLANE 10209
 #define TURNING_CARD 10210
 #define TURNING_LEAD 95
+#define TURNING_EAR 81
 #define TURNING_SKIN 137
 #define TURNING_BUILT_IN 0xE000000000000000ull
 
@@ -97,6 +98,8 @@ namespace content {
 		int64_t order = 0;
 		stock::group < int64_t > hidden;
 		bool flat = false;
+		bool shaded = false;
+		bool shadeless = false;
 		bool mirrored = false;
 		stock::list < guest_stand > stands;
 		stock::list < guest_skin > skins;

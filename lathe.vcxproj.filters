@@ -1177,6 +1177,9 @@
     <Filter Include="src\content\guests\fitting">
       <UniqueIdentifier>{3CAB0897-191C-51CB-D600-33172E6FDC8E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\guests\gleaming">
+      <UniqueIdentifier>{0227F31C-AFFA-5060-A036-7B715F43E14C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\guests\landing">
       <UniqueIdentifier>{35CE2C3B-8F0F-5CA3-8EA1-7ED780A3C700}</UniqueIdentifier>
     </Filter>
@@ -8019,6 +8022,9 @@
     <ClCompile Include="src\content\guests\fitting\fitting.cpp">
       <Filter>src\content\guests\fitting</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\guests\gleaming\gleaming.cpp">
+      <Filter>src\content\guests\gleaming</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\guests\landing\landing.cpp">
       <Filter>src\content\guests\landing</Filter>
     </ClCompile>
@@ -14278,6 +14284,9 @@
     </ClInclude>
     <ClInclude Include="src\content\guests\fitting\fitting.h">
       <Filter>src\content\guests\fitting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\guests\gleaming\gleaming.h">
+      <Filter>src\content\guests\gleaming</Filter>
     </ClInclude>
     <ClInclude Include="src\content\guests\landing\landing.h">
       <Filter>src\content\guests\landing</Filter>

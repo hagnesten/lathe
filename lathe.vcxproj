@@ -1436,6 +1436,10 @@
       <lathe_part>src/content/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\content\guests\gleaming\gleaming.cpp">
+      <lathe_part>src/content/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\content\guests\landing\landing.cpp">
       <lathe_part>src/content/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
@@ -8618,6 +8622,7 @@
     <ClInclude Include="src\content\guests\crates\crates.h" />
     <ClInclude Include="src\content\guests\directing\directing.h" />
     <ClInclude Include="src\content\guests\fitting\fitting.h" />
+    <ClInclude Include="src\content\guests\gleaming\gleaming.h" />
     <ClInclude Include="src\content\guests\landing\landing.h" />
     <ClInclude Include="src\content\guests\leveling\leveling.h" />
     <ClInclude Include="src\content\guests\miming\miming.h" />

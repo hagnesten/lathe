@@ -1,4 +1,5 @@
 #include "content/guests/leveling/leveling.h"
+#include "content/guests/gleaming/gleaming.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
@@ -149,8 +150,12 @@ void content::leveling_solids ( guest_turn& turn, const guest_stand& stand, uint
 
 		}
 
-		if ( taken )
+		if ( taken ) {
+
 			turning_entity ( turn, to, stock::text ( "Collider" ), key, 0 );
+			gleaming_rest ( turn, to );
+
+		}
 
 		leveling_solid ( turn, part, to, taken ? body || moved : moved && !body );
 		taken = true;
@@ -242,8 +247,12 @@ void content::leveling_outlines ( guest_turn& turn, const guest_part& part, uint
 
 		}
 
-		if ( taken )
+		if ( taken ) {
+
 			turning_entity ( turn, to, stock::text ( "Collider" ), key, 0 );
+			gleaming_rest ( turn, to );
+
+		}
 
 		turning_field ( turn, to, "outline_2d.points" );
 

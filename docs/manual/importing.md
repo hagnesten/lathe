@@ -674,7 +674,8 @@ A `.unitypackage`, as Unity exports one, comes over the same way, into a folder 
 | Override controllers, `.overrideController` | `.machine` files that name the machine they start from and the clips they swap |
 | Clips cut out of a model, and clips drawn in Unity, `.anim` | Clips in the `.motions` file beside the character's model |
 | Animators and clips on anything that is not a model: sprites, doors, lamps | `animator_2d` with a `clip_2d` for each clip under the object, [below](#animators) |
-| Lights, sound sources, sprites in a 3D scene | `light_3d`, `sound_3d`, `sprite_3d` |
+| Lights, sound sources, listeners, sprites in a 3D scene | `light_3d`, `sound_3d`, `listener_3d`, `sprite_3d` |
+| 2D lights and shadow casters of the Universal Render Pipeline | `light_2d` and `shadow_2d`, [below](#2d-lights) |
 | Sprites, sorting layers and orders, sorting groups in a 2D scene | `sprite_2d`, `stretch_2d` for sliced and tiled ones, `order_2d` |
 | Tile maps on square, isometric and hexagonal grids | `tile_map_2d`, with turned and tinted tiles, moving tiles and their collisions, [below](#tile-maps-of-unity) |
 | 2D bodies, 2D colliders and one-way platforms | `rigid_body_2d`, `collider_2d`, `outline_2d`, `one_way_2d` |
@@ -704,6 +705,17 @@ A scene or prefab that holds more 2D parts than 3D ones and no camera with persp
 - Objects mirrored by a negative scale or by half a turn around Y are mirrored with everything under them.
 - Sorting layers come first and orders second, as in Unity: a sprite one sorting layer up gets a `layer` higher by 65,536.
 - An outline holds 32 points; one with more loses those that change it least. Holes in an outline are filled, a capsule that lies on its side becomes a box, and an edge collider holds on one side only: above, or inside when it is closed. `porting.txt` counts them.
+
+### 2D lights
+
+![Lights of a scene in Unity's format in Lathe: a lamp with a full core and two boxes that cast shadows, a cone, a bent pool of light, a five-sided one, a window's picture and a mirrored triangle](../media/unity-lights.png)
+
+A `Light 2D` becomes a `light_2d` with its color, strength and shadows. A global light stays one, a spot light with less than a full circle becomes a cone.
+
+- A light with an inner radius, a freeform light and a light with sides get a picture of their shape, drawn when the project is imported and kept beside the scene, such as `Harbor-light1.png`. Its edge falls off along Lathe's smooth curve; Unity's falloff strength is not read.
+- A light in the shape of a sprite takes that sprite as its `picture`. One that is not square is stretched to a square.
+- In Unity only a `Shadow Caster 2D` casts shadows, in Lathe every collider does. So where a scene has a light with shadows, colliders without a caster get a `shadow_2d` that casts none, and a sprite with one casts its own outline instead of the shape drawn in Unity.
+- A light shines on every layer, also where Unity keeps it to some sorting layers.
 
 ### Tile maps of Unity
 

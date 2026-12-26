@@ -3,6 +3,7 @@
 #include "content/guests/coating/coating.h"
 #include "content/guests/coupling/coupling.h"
 #include "content/guests/fitting/fitting.h"
+#include "content/guests/gleaming/gleaming.h"
 #include "content/guests/landing/landing.h"
 #include "content/guests/leveling/leveling.h"
 #include "content/guests/molding/molding.h"
@@ -35,6 +36,7 @@ bool content::turning_scene ( guest_company& company, int32_t file, const stock:
 	stock::list < int32_t > roots;
 
 	turn.flat = leveling_flat ( cast );
+	turn.shaded = turn.flat && gleaming_shadowed ( cast );
 	turning_gather ( turn, roots );
 	out.out.add ( "lathe scene 1\n" );
 
@@ -351,6 +353,7 @@ void content::turning_stand ( guest_turn& turn, int32_t stand, uint64_t above, i
 
 	turning_shown ( turn, one, key, name );
 	turning_solids ( turn, one, key, name, body, moved );
+	gleaming_shade ( turn, one, key );
 	leveling_solids ( turn, one, key, moved );
 	coupling_put ( turn, one, key );
 	paving_put ( turn, one, key );
@@ -454,15 +457,19 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 			turning_camera ( turn, part, key );
 		else if ( part.type == 82 && on )
 			turning_sound ( turn, part, key );
+		else if ( part.type == TURNING_EAR && on )
+			turning_truth ( turn, key, "listener_3d.active", true );
 		else if ( part.type == STAMPING_KIND && on )
 			stamping_put ( turn, part, key );
+		else if ( gleaming_put ( turn, part, key ) )
+			continue;
 		else if ( part.type == 114 )
 			turning_script ( turn, part, name );
 		else if ( fitting_put ( turn, part, key, name ) || coupling_kind ( part ) != guest_joint::NONE || paving_known ( part ) || landing_known ( part ) )
 			continue;
 		else if ( part.type == SPARKING_KIND )
 			sparking_put ( turn, stand, part, key, name );
-		else if ( part.type != 54 && part.type != 81 && part.type != SPARKING_DRAWN && part.type != TURNING_LEAD && part.type != PUPPETING_OLD && part.type != TURNING_SKIN && part.type != STAMPING_KIND && part.type != LEVELING_GROUP && !leveling_known ( part ) && !turning_is_collider ( part ) && part.from )
+		else if ( part.type != 54 && part.type != TURNING_EAR && part.type != SPARKING_DRAWN && part.type != TURNING_LEAD && part.type != PUPPETING_OLD && part.type != TURNING_SKIN && part.type != STAMPING_KIND && part.type != LEVELING_GROUP && !leveling_known ( part ) && !turning_is_collider ( part ) && part.from )
 			turning_left ( turn.tally, sheets_key ( *part.from, part.node ) );
 
 	}

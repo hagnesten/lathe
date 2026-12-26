@@ -1,4 +1,5 @@
 #include "content/guests/paving/paving.h"
+#include "content/guests/gleaming/gleaming.h"
 #include "content/guests/stamping/stamping.h"
 #include "stock/codecs/hex/hex.h"
 #include "stock/containers/sorting/sorting.h"
@@ -795,6 +796,7 @@ void content::paving_lay ( guest_paving& in, int32_t layer, bool together ) {
 	if ( together ) {
 
 		turning_truth ( in.turn, key, "tile_map_2d.solid", true );
+		gleaming_rest ( in.turn, key );
 		turning_truth ( in.turn, key, "tile_map_2d.joined", true );
 
 	}
@@ -817,6 +819,7 @@ void content::paving_solid ( guest_paving& in ) {
 	turning_entity ( in.turn, key, stock::text ( "Walls" ), in.key, in.children++ );
 	paving_map ( in, key, from, size, aside );
 	turning_truth ( in.turn, key, "tile_map_2d.solid", true );
+	gleaming_rest ( in.turn, key );
 	turning_truth ( in.turn, key, "tile_map_2d.joined", true );
 	paving_rules ( in, key, CENSUS_NONE, true );
 	paving_buffer ( in, key, CENSUS_NONE, from, size );
