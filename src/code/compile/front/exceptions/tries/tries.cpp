@@ -127,13 +127,22 @@ void code::tries_catch ( translation& t, int32_t index, int32_t after, bool pass
 		held.scope = t.current;
 		lower_enter ( t, made.block );
 
-		int32_t object = support_call ( t, SUPPORT_CATCH, held.address, pads_slot ( t ) );
+		bool copies = linux && types_is_record ( t.types, type ) && initialize_copy_nontrivial ( t, type );
+		int32_t object = support_call ( t, copies ? SUPPORT_CATCH_HELD : SUPPORT_CATCH, held.address, pads_slot ( t ) );
 
 		if ( linux && types_is_pointer ( t.types, types_referred ( t.types, type ) ) )
 			object = tries_pointer ( t, type, object );
 
 		t.emissions [ t.emit ].cleanups.push ( held );
+
+		bool unwinding = t.emissions [ t.emit ].unwinding;
+
+		t.emissions [ t.emit ].unwinding = unwinding || copies;
 		tries_name ( t, named.name, type, object, place );
+		t.emissions [ t.emit ].unwinding = unwinding;
+
+		if ( copies )
+			support_call ( t, SUPPORT_CATCH, held.address, pads_slot ( t ) );
 
 	} else {
 
@@ -193,8 +202,11 @@ void code::tries_name ( translation& t, int32_t name, int32_t type, int32_t obje
 
 	operand value;
 
-	if ( name < 0 )
+	if ( name < 0 && !( types_is_record ( t.types, type ) && ( initialize_copy_nontrivial ( t, type ) || cleanup_needed ( t, type ) ) ) )
 		return;
+
+	if ( name < 0 )
+		name = names_intern ( t.names, "(caught)" );
 
 	value.kind = operand_kind::ADDRESS;
 	value.lvalue = true;

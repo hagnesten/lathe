@@ -318,6 +318,7 @@ constinit const code::support_outside code::support_outside_names [ SUPPORT_OUTS
 
 	{ SUPPORT_CATCH, "__cxa_begin_catch", true },
 	{ SUPPORT_CATCH_END, "__cxa_end_catch", false },
+	{ SUPPORT_CATCH_HELD, "__cxa_get_exception_ptr", true },
 	{ SUPPORT_RESUME, "_Unwind_Resume", true },
 	{ SUPPORT_THROW, "__cxa_rethrow", false },
 	{ SUPPORT_BAD_CAST, "__cxa_bad_cast", false },

@@ -7,6 +7,7 @@
 #define SUPPORT_GUARD "guard"
 #define SUPPORT_CATCH "caught"
 #define SUPPORT_CATCH_END "caught_end"
+#define SUPPORT_CATCH_HELD "caught_held"
 #define SUPPORT_RESUME "resume"
 #define SUPPORT_THROW "raise"
 #define SUPPORT_BAD_CAST "bad_cast"
@@ -26,7 +27,7 @@
 #define SUPPORT_ARRIVED_SIZE 16
 #define SUPPORT_ARRIVED_CHOICE 8
 #define SUPPORT_THROWN_HEADER 32
-#define SUPPORT_OUTSIDE_COUNT 7
+#define SUPPORT_OUTSIDE_COUNT 8
 
 namespace code {
 
