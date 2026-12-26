@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="24" viewBox="0 0 120 24" role="img" aria-label="Written in: C++">
+<clipPath id="r"><rect width="120" height="24" rx="4"/></clipPath>
+<g clip-path="url(#r)"><path fill="#2a2d32" d="M0 0h75v24H0z"/><path fill="#d4d7dc" d="M75 0h45v24H75z"/></g>
+<text x="37.5" y="16.2" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" fill="#d4d7dc">Written in</text>
+<text x="97.5" y="16.2" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" fill="#17191c" font-weight="600">C++</text>
+</svg>

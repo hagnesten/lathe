@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126" height="24" viewBox="0 0 126 24" role="img" aria-label="Graphics: Vulkan">
+<clipPath id="r"><rect width="126" height="24" rx="4"/></clipPath>
+<g clip-path="url(#r)"><path fill="#2a2d32" d="M0 0h68v24H0z"/><path fill="#d4d7dc" d="M68 0h58v24H68z"/></g>
+<text x="34.0" y="16.2" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" fill="#d4d7dc">Graphics</text>
+<text x="97.0" y="16.2" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" fill="#17191c" font-weight="600">Vulkan</text>
+</svg>
