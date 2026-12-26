@@ -10,6 +10,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/outside/outside.h"
+#include "code/compile/front/possible/possible.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -327,14 +328,26 @@ void code::declarations_inherit_default ( translation& t, int32_t record_index )
 	int32_t name = names_intern ( t.names, DECLARATIONS_CONSTRUCTOR );
 	int32_t members = t.records [ record_index ].members;
 
+	const stock::list < int32_t > bases = t.records [ record_index ].bases;
+	bool own = false;
+
 	for ( int32_t walk = scopes_head ( t, members, name ); walk >= 0; walk = t.symbols [ walk ].next ) {
 
 		const symbol& one = t.symbols [ walk ];
 
-		if ( ( one.kind == symbol_kind::FUNCTION ? t.functions [ one.entity ].record : t.templates [ one.entity ].record ) == record_index )
+		if ( ( one.kind == symbol_kind::FUNCTION ? t.functions [ one.entity ].record : t.templates [ one.entity ].record ) != record_index )
+			continue;
+
+		if ( one.kind == symbol_kind::FUNCTION && ( types_at ( t.types, t.functions [ one.entity ].type ).count == 0 || ( !t.functions [ one.entity ].defaults_first.empty ( ) && t.functions [ one.entity ].defaults_first [ 0 ] >= 0 ) ) )
 			return;
 
+		own = true;
+
 	}
+
+	for ( int32_t i = 0; i < bases.count ( ) && own; i++ )
+		if ( !possible_default ( t, t.records [ bases [ i ] ].type, t.at ).holds )
+			return;
 
 	int32_t index = t.functions.count ( );
 	function& made = t.functions.emplace ( );
