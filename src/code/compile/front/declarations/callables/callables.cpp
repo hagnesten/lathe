@@ -177,7 +177,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( specializing && linkage_internal_arguments ( t, named.arguments.data ( ), named.arguments.count ( ) ) )
 		flags |= FUNCTION_INTERNAL;
 
-	if ( ( given.is_static || ( named.object_flags & FUNCTION_SELF ) || dynamic_is_allocation ( t, named.name ) ) && record >= 0 )
+	if ( ( given.is_static || ( specializing && t.templates [ named.template_index ].is_static ) || ( named.object_flags & FUNCTION_SELF ) || dynamic_is_allocation ( t, named.name ) ) && record >= 0 )
 		flags |= FUNCTION_STATIC;
 
 	if ( named.no_throw )
@@ -399,7 +399,20 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 		} else if ( read_take ( t, KEYWORD_DEFAULT ) ) {
 
+			bool earlier = ( t.functions [ index ].flags & FUNCTION_DEFAULTED ) != 0;
+
 			t.functions [ index ].flags |= FUNCTION_DEFAULTED;
+
+			if ( comparisons_mark ( t, index ) == 0 && named.scope >= 0 && !earlier && t.functions [ index ].record >= 0 ) {
+
+				t.functions [ index ].flags = ( t.functions [ index ].flags & ~FUNCTION_DEFAULTED ) | FUNCTION_DEFINED;
+				t.functions [ index ].completed = true;
+				t.functions [ index ].place = named.place;
+
+				if ( ( t.functions [ index ].flags & FUNCTION_INLINE ) == 0 && !t.pattern )
+					calls_request ( t, index, named.place );
+
+			}
 
 			if ( comparisons_mark ( t, index ) != 0 ) {
 

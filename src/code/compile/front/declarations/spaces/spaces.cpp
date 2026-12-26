@@ -387,7 +387,10 @@ bool code::declarations_using_one ( translation& t, int32_t holder ) {
 
 	}
 
-	for ( int32_t walk = named.symbol; walk >= 0; walk = attached_next ( t, walk ) ) {
+	int32_t hiding = t.symbols [ named.symbol ].scope;
+	int32_t hidden = named.kind == symbol_kind::FUNCTION || named.kind == symbol_kind::VARIABLE ? scopes_head ( t, hiding, named.name ) : -1;
+
+	for ( int32_t walk = hidden >= 0 && t.symbols [ hidden ].kind == symbol_kind::TYPE && !attached_hidden ( t, hidden ) ? hidden : named.symbol; walk >= 0; walk = attached_next ( t, walk ) ) {
 
 		symbol copied = t.symbols [ walk ];
 

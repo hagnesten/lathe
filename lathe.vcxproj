@@ -592,6 +592,10 @@
       <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\defaulted\defaulted.cpp">
+      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\dynamic\dynamic.cpp">
       <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
@@ -724,6 +728,10 @@
       <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\implied\implied.cpp">
+      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\imports\imports.cpp">
       <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
@@ -855,6 +863,10 @@
     <ClCompile Include="src\code\compile\front\qualify\qualify.cpp">
       <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\reached\reached.cpp">
+      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\reader\reader.cpp">
       <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
@@ -8217,6 +8229,7 @@
     <ClInclude Include="src\code\compile\front\declarations\templated\templated.h" />
     <ClInclude Include="src\code\compile\front\declarations\units\units.h" />
     <ClInclude Include="src\code\compile\front\deduction\deduction.h" />
+    <ClInclude Include="src\code\compile\front\defaulted\defaulted.h" />
     <ClInclude Include="src\code\compile\front\dynamic\dynamic.h" />
     <ClInclude Include="src\code\compile\front\entities\entities.h" />
     <ClInclude Include="src\code\compile\front\exceptions\guards\guards.h" />
@@ -8251,6 +8264,7 @@
     <ClInclude Include="src\code\compile\front\hidden_offsets\hidden_offsets.h" />
     <ClInclude Include="src\code\compile\front\identity\identity.h" />
     <ClInclude Include="src\code\compile\front\immediate\immediate.h" />
+    <ClInclude Include="src\code\compile\front\implied\implied.h" />
     <ClInclude Include="src\code\compile\front\imports\imports.h" />
     <ClInclude Include="src\code\compile\front\initialize\initialize.h" />
     <ClInclude Include="src\code\compile\front\instances\instances.h" />
@@ -8284,6 +8298,7 @@
     <ClInclude Include="src\code\compile\front\pragmas\pragmas.h" />
     <ClInclude Include="src\code\compile\front\predefined\predefined.h" />
     <ClInclude Include="src\code\compile\front\qualify\qualify.h" />
+    <ClInclude Include="src\code\compile\front\reached\reached.h" />
     <ClInclude Include="src\code\compile\front\reader\reader.h" />
     <ClInclude Include="src\code\compile\front\rtti\rtti.h" />
     <ClInclude Include="src\code\compile\front\scopes\scopes.h" />

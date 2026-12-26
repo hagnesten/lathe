@@ -537,6 +537,8 @@ void code::templated_declare ( translation& t, int32_t index, const specifiers& 
 
 	int32_t holder = t.templates [ index ].record;
 
+	t.templates [ index ].is_static = given.is_static && holder >= 0;
+
 	if ( named.special == FUNCTION_CONVERSION && named.scope < 0 )
 		t.records [ holder ].conversion_templates.push ( index );
 

@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/access/access.h"
+#include "code/compile/front/implied/implied.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -55,8 +56,19 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 
 	int32_t record_type = types_unqualified ( t.types, base.type );
 
-	if ( read_mark ( t, "~" ) && types_is_scalar ( t.types, record_type ) )
-		return expressions_scalar_destructor ( t, record_type, place );
+	if ( types_is_scalar ( t.types, record_type ) ) {
+
+		int32_t before = t.at;
+
+		if ( !read_mark ( t, "~" ) && read_peek ( t ).kind == token_kind::NAME && read_mark ( t, "::", 1 ) && read_mark ( t, "~", 2 ) )
+			t.at += 2;
+
+		if ( read_mark ( t, "~" ) )
+			return expressions_scalar_destructor ( t, record_type, place );
+
+		t.at = before;
+
+	}
 
 	if ( !types_is_record ( t.types, record_type ) || base.kind != operand_kind::ADDRESS ) {
 
@@ -138,7 +150,7 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 	if ( name < 0 )
 		return expressions_bad ( );
 
-	int32_t found = direct ? named.symbol : scopes_find_here ( t, t.records [ record_index ].members, name );
+	int32_t found = direct ? named.symbol : implied_assign ( t, t.records [ record_index ].members, name, scopes_find_here ( t, t.records [ record_index ].members, name ) );
 
 	if ( found < 0 ) {
 

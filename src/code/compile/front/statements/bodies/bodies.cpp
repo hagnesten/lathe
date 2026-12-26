@@ -18,6 +18,7 @@
 #include "code/compile/front/coroutines/finding/finding.h"
 #include "code/compile/front/coroutines/starting/starting.h"
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/defaulted/defaulted.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/exceptions/guards/guards.h"
 #include "code/compile/front/exceptions/pads/pads.h"
@@ -146,7 +147,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 		int32_t parameter_type = one.parameter_types.empty ( ) ? t.types.lists [ type.first + i ] : one.parameter_types [ i ];
 		bool in_pack = declarations_in_pack ( one.packs, i );
 		bool destroyed = !linux && one.made == function_made::WRITTEN && cleanup_needed ( t, parameter_type );
-		bool named = name >= 0 || destroyed || in_pack || closure_self || written >= 0 || comparisons_mark ( t, function_index ) != 0;
+		bool named = name >= 0 || destroyed || in_pack || closure_self || written >= 0 || comparisons_mark ( t, function_index ) != 0 || defaulted_has_body ( t, function_index );
 		int32_t value = passing_take ( t, passing_shape ( t, t.types.lists [ type.first + i ] ), named || one.made != function_made::WRITTEN );
 
 		t.emissions [ index ].arrived.push ( value );
@@ -331,7 +332,7 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 
 	int32_t attempt = ( t.functions [ function_index ].flags & FUNCTION_TRY ) ? tries_open ( t, t.functions [ function_index ].body_first ) : -1;
 
-	if ( t.functions [ function_index ].flags & FUNCTION_CONSTRUCTOR )
+	if ( ( t.functions [ function_index ].flags & FUNCTION_CONSTRUCTOR ) != 0 && !defaulted_copies ( t, function_index ) )
 		statements_construct ( t, function_index );
 
 	if ( ( t.functions [ function_index ].flags & FUNCTION_DESTRUCTOR ) && t.functions [ function_index ].record >= 0 && !t.records [ t.functions [ function_index ].record ].is_union ) {
@@ -362,6 +363,11 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 
 		t.at = t.functions [ function_index ].place;
 		comparisons_write ( t, function_index );
+
+	} else if ( defaulted_has_body ( t, function_index ) ) {
+
+		t.at = t.functions [ function_index ].place;
+		defaulted_write ( t, function_index );
 
 	} else {
 

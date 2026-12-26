@@ -42,6 +42,8 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 			if ( !qualify_parse ( t, named, false ) )
 				return 0;
 
+			qualify_uncover ( t, named );
+
 			if ( named.kind != symbol_kind::TYPE || !types_is_record ( t.types, named.type ) ) {
 
 				read_problem ( t, place, "this does not name a class" );
@@ -76,7 +78,7 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 		bool declares = read_mark ( t, ";" ) && !given.is_friend;
 		int32_t tag = c_tag ( t, name );
-		int32_t found = declares ? scopes_visible ( t, scopes_head ( t, c_tag_home ( t ), tag ) ) : scopes_find ( t, t.current, tag );
+		int32_t found = declares ? scopes_tag_here ( t, c_tag_home ( t ), tag ) : scopes_tag ( t, t.current, tag );
 
 		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::RECORD ) {
 
@@ -108,7 +110,7 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 	if ( name >= 0 ) {
 
-		int32_t found = scopes_visible ( t, scopes_head ( t, holder, tag ) );
+		int32_t found = scopes_tag_here ( t, holder, tag );
 
 		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::RECORD ) {
 

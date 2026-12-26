@@ -259,6 +259,62 @@ void code::declarations_anonymous_local ( translation& t, int32_t type ) {
 
 }
 
+bool code::declarations_is_anonymous ( translation& t, const specifiers& given ) {
+
+	return given.defined_type && types_is_record ( t.types, given.type ) && t.records [ types_at ( t.types, types_unqualified ( t.types, given.type ) ).entity ].name < 0;
+
+}
+
+void code::declarations_anonymous_static ( translation& t, const specifiers& given, void ( *declare ) ( translation& t, const specifiers& given, declarator& named ) ) {
+
+	const record made = t.records [ types_at ( t.types, types_unqualified ( t.types, given.type ) ).entity ];
+	stock::list < int32_t > held = made.fields;
+	stock::writer whole;
+	declarator named;
+
+	held.add ( made.aliases.data ( ), made.aliases.count ( ) );
+
+	for ( int32_t index : held )
+		if ( whole.size ( ) == 0 && t.fields [ index ].name >= 0 )
+			whole.add ( names_letters ( t.names, t.fields [ index ].name ) ).add ( ".whole" );
+
+	if ( whole.size ( ) == 0 )
+		return;
+
+	named.name = names_intern ( t.names, whole.get ( ), whole.size ( ) );
+	named.type = given.type;
+	named.place = t.at;
+	declare ( t, given, named );
+
+	int32_t found = scopes_head ( t, t.current, named.name );
+
+	if ( found < 0 || t.symbols [ found ].kind != symbol_kind::VARIABLE )
+		return;
+
+	for ( int32_t index : held ) {
+
+		const field member = t.fields [ index ];
+		variable one = t.variables [ t.symbols [ found ].entity ];
+
+		if ( member.name < 0 )
+			continue;
+
+		one.name = member.name;
+		one.type = member.type;
+		one.place = member.place;
+		one.within = t.symbols [ found ].entity;
+		one.within_field = index;
+
+		int32_t declared = scopes_declare ( t, t.current, member.name, symbol_kind::VARIABLE );
+
+		t.symbols [ declared ].entity = t.variables.count ( );
+		t.symbols [ declared ].type = member.type;
+		t.variables.push ( one );
+
+	}
+
+}
+
 bool code::declarations_each ( translation& t, int32_t holder, bool ( *read_one ) ( translation& t, int32_t holder ) ) {
 
 	for ( ;; ) {

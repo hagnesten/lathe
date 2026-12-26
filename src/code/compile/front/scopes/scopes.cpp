@@ -145,7 +145,43 @@ int32_t code::scopes_visible ( const translation& t, int32_t symbol ) {
 	while ( symbol >= 0 && ( t.symbols [ symbol ].friend_of >= 0 || attached_hidden ( t, symbol ) ) )
 		symbol = t.symbols [ symbol ].next;
 
+	if ( symbol < 0 || t.c_year > 0 || t.symbols [ symbol ].kind != symbol_kind::TYPE )
+		return symbol;
+
+	for ( int32_t walk = t.symbols [ symbol ].next; walk >= 0; walk = t.symbols [ walk ].next )
+		if ( ( t.symbols [ walk ].kind == symbol_kind::FUNCTION || t.symbols [ walk ].kind == symbol_kind::VARIABLE || t.symbols [ walk ].kind == symbol_kind::FIELD ) && t.symbols [ walk ].friend_of < 0 && !attached_hidden ( t, walk ) )
+			return walk;
+
 	return symbol;
+
+}
+
+int32_t code::scopes_tag_here ( const translation& t, int32_t scope, int32_t name ) {
+
+	for ( int32_t walk = scopes_head ( t, scope, name ); walk >= 0; walk = t.symbols [ walk ].next )
+		if ( ( t.symbols [ walk ].kind == symbol_kind::TYPE || t.symbols [ walk ].kind == symbol_kind::TEMPLATE ) && t.symbols [ walk ].friend_of < 0 && !attached_hidden ( t, walk ) )
+			return walk;
+
+	return -1;
+
+}
+
+int32_t code::scopes_tag ( const translation& t, int32_t from, int32_t name ) {
+
+	for ( int32_t walk = from; walk >= 0; walk = t.scopes [ walk ].parent ) {
+
+		int32_t found = t.c_year > 0 && t.scopes [ walk ].kind == scope_kind::RECORD ? -1 : scopes_find_plain ( t, walk, name );
+		int32_t tag = found < 0 ? -1 : scopes_tag_here ( t, t.symbols [ found ].scope, name );
+
+		if ( tag >= 0 )
+			return tag;
+
+		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::PACK )
+			return found;
+
+	}
+
+	return -1;
 
 }
 
@@ -226,7 +262,10 @@ int32_t code::scopes_find_holder ( const translation& t, int32_t from, int32_t n
 
 	for ( int32_t walk = from; walk >= 0; walk = t.scopes [ walk ].parent ) {
 
-		for ( int32_t found = scopes_find_plain ( t, walk, name ); found >= 0; found = attached_next ( t, found ) ) {
+		int32_t first = scopes_find_plain ( t, walk, name );
+		int32_t hidden = first >= 0 && t.c_year == 0 ? scopes_tag_here ( t, t.symbols [ first ].scope, name ) : -1;
+
+		for ( int32_t found = first; found >= 0; found = attached_next ( t, found ) ) {
 
 			symbol_kind kind = t.symbols [ found ].kind;
 
@@ -234,6 +273,9 @@ int32_t code::scopes_find_holder ( const translation& t, int32_t from, int32_t n
 				return found;
 
 		}
+
+		if ( hidden >= 0 )
+			return hidden;
 
 	}
 

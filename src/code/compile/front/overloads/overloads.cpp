@@ -13,6 +13,7 @@
 #include "code/compile/front/lists/lists.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/ordering/ordering.h"
+#include "code/compile/front/reached/reached.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
@@ -564,6 +565,15 @@ bool code::overloads_object_in_list ( const translation& t, const symbol& one ) 
 
 }
 
+bool code::overloads_same_c ( const translation& t, int32_t one_index, int32_t other_index ) {
+
+	const function& one = t.functions [ one_index ];
+	const function& other = t.functions [ other_index ];
+
+	return ( one.flags & other.flags & FUNCTION_EXTERN_C ) != 0 && one.name == other.name && one.type == other.type;
+
+}
+
 void code::overloads_gather ( translation& t, const operand& callee, const operand* object, const operand* arguments, int32_t count, int32_t place, const stock::list < int32_t >& befriending, overload_set& into ) {
 
 	stock::list < operand > listed;
@@ -575,39 +585,43 @@ void code::overloads_gather ( translation& t, const operand& callee, const opera
 
 	}
 
-	for ( int32_t walk = callee.symbol; walk >= 0; walk = attached_next ( t, walk ) ) {
+	for ( int32_t head : reached_heads ( t, callee ) ) {
 
-		const symbol one = t.symbols [ walk ];
-		bool in_list = object != nullptr && overloads_object_in_list ( t, one );
-		const operand* values = in_list ? listed.data ( ) : arguments;
-		int32_t values_count = in_list ? listed.count ( ) : count;
-		overload_candidate made;
+		for ( int32_t walk = head; walk >= 0; walk = attached_next ( t, walk ) ) {
 
-		if ( one.friend_of >= 0 && !befriending.has ( one.friend_of ) )
-			continue;
+			const symbol one = t.symbols [ walk ];
+			bool in_list = object != nullptr && overloads_object_in_list ( t, one );
+			const operand* values = in_list ? listed.data ( ) : arguments;
+			int32_t values_count = in_list ? listed.count ( ) : count;
+			overload_candidate made;
 
-		if ( one.kind == symbol_kind::FUNCTION && callee.explicit_count < 0 )
-			made.function = one.entity;
-		else if ( one.kind == symbol_kind::TEMPLATE && t.templates [ one.entity ].is_function ) {
+			if ( one.friend_of >= 0 && !befriending.has ( one.friend_of ) )
+				continue;
 
-			made.template_index = one.entity;
-			made.function = overloads_from_template ( t, one.entity, callee, values, values_count, place );
+			if ( one.kind == symbol_kind::FUNCTION && callee.explicit_count < 0 )
+				made.function = one.entity;
+			else if ( one.kind == symbol_kind::TEMPLATE && t.templates [ one.entity ].is_function ) {
+
+				made.template_index = one.entity;
+				made.function = overloads_from_template ( t, one.entity, callee, values, values_count, place );
+
+			}
+
+			bool known = made.function < 0;
+
+			for ( const overload_candidate& other : into.candidates )
+				known = known || other.function == made.function || overloads_same_c ( t, other.function, made.function );
+
+			if ( known )
+				continue;
+
+			into.considered++;
+			made.has_object = object != nullptr && !in_list;
+
+			if ( overloads_viable ( t, made.function, in_list ? nullptr : object, values, values_count, made.fits ) )
+				into.candidates.push ( stock::move ( made ) );
 
 		}
-
-		bool known = made.function < 0;
-
-		for ( const overload_candidate& other : into.candidates )
-			known = known || other.function == made.function;
-
-		if ( known )
-			continue;
-
-		into.considered++;
-		made.has_object = object != nullptr && !in_list;
-
-		if ( overloads_viable ( t, made.function, in_list ? nullptr : object, values, values_count, made.fits ) )
-			into.candidates.push ( stock::move ( made ) );
 
 	}
 
@@ -686,6 +700,7 @@ void code::overloads_gather_associated ( translation& t, const operand& callee, 
 
 		operand found = callee;
 
+		found.seat = -1;
 		found.symbol = scopes_head ( t, space, callee.name );
 
 		if ( found.symbol >= 0 && attached_hidden ( t, found.symbol ) )
@@ -719,7 +734,13 @@ void code::overloads_gather_operator ( translation& t, uint32_t mark, const oper
 
 	}
 
-	callee.symbol = scopes_find ( t, scopes_enclosing_namespace ( t, t.current ), callee.name );
+	callee.seat = t.current;
+	callee.symbol = -1;
+
+	for ( int32_t walk = t.current; walk >= 0 && callee.symbol < 0; walk = t.scopes [ walk ].parent )
+		if ( t.scopes [ walk ].kind != scope_kind::RECORD )
+			callee.symbol = scopes_find_plain ( t, walk, callee.name );
+
 	overloads_gather ( t, callee, nullptr, given, count, place, { }, found );
 	overloads_gather_associated ( t, callee, given, count, place, found );
 	into.considered += found.considered;

@@ -25,6 +25,15 @@ code::operand code::expressions_cast ( translation& t, int32_t type, const opera
 
 	const type_entry target = types_at ( t.types, type );
 
+	if ( value.kind == operand_kind::OVERLOADS && how != EXPRESSIONS_STATIC && ( target.kind == type_kind::POINTER || target.kind == type_kind::MEMBER ) && calls_matching ( t, value, target.base ) < 0 ) {
+
+		const operand only = calls_only ( t, value );
+
+		if ( only.kind != operand_kind::OVERLOADS )
+			return expressions_cast ( t, type, only, place, how );
+
+	}
+
 	if ( how == EXPRESSIONS_STATIC && !expressions_static_holds ( t, value, type ) ) {
 
 		stock::writer message;
@@ -214,7 +223,7 @@ bool code::expressions_static_holds ( translation& t, const operand& value, int3
 		return false;
 
 	if ( target.kind == type_kind::MEMBER )
-		return held.base == target.base && convert_base_offset ( t, held.entity, target.entity, false, offset );
+		return convert_same_unqualified ( t, held.base, target.base ) && convert_base_offset ( t, held.entity, target.entity, false, offset );
 
 	return ( types_kind ( t.types, types_unqualified ( t.types, held.base ) ) == type_kind::VOID && ( types_kind ( t.types, target.base ) != type_kind::FUNCTION || t.module.system == os::system_kind::WINDOWS ) ) || convert_base_offset ( t, held.base, target.base, true, offset ) || convert_virtual_path ( t, types_unqualified ( t.types, target.base ), types_unqualified ( t.types, held.base ) );
 

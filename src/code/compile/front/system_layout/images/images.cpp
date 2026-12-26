@@ -168,6 +168,8 @@ bool code::images_define ( translation& t, int32_t record_index, int32_t symbol,
 
 void code::images_write ( translation& t, int32_t symbol, const table_group& group ) {
 
+	t.tabling++;
+
 	for ( int32_t i = 0; i < group.items.count ( ); i++ ) {
 
 		const table_item& item = group.items [ i ];
@@ -181,6 +183,8 @@ void code::images_write ( translation& t, int32_t symbol, const table_group& gro
 			images_aim ( t, symbol, at, images_target ( t, item ), 0 );
 
 	}
+
+	t.tabling--;
 
 }
 

@@ -178,6 +178,8 @@ namespace code {
 		int32_t starter = -1;
 		int32_t thread_start = -1;
 		int32_t thread_guard = -1;
+		int32_t within = -1;
+		int32_t within_field = -1;
 		bool thread_unsure = false;
 		int32_t scope = ENTITIES_GLOBAL_SCOPE;
 		int32_t instance = 0;
@@ -357,6 +359,7 @@ namespace code {
 		int32_t vtable = -1;
 		int32_t pointer_table = -1;
 		int32_t destroying = -1;
+		int32_t implied = -1;
 		int32_t deleting = -1;
 		int64_t size = 0;
 		int32_t align = 1;
@@ -476,6 +479,7 @@ namespace code {
 		bool requested = false;
 		bool emitted = false;
 		bool finished = false;
+		bool completed = false;
 		int32_t tags = -1;
 
 	};
@@ -544,6 +548,7 @@ namespace code {
 		int32_t place = 0;
 		int32_t definition = -1;
 		uint32_t object_flags = 0;
+		bool is_static = false;
 		bool has_body = false;
 		bool checks = false;
 		int32_t tags = -1;

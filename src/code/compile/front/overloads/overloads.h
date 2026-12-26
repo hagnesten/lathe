@@ -69,6 +69,8 @@ namespace code {
 
 	bool overloads_object_in_list ( const translation& t, const symbol& one );
 
+	bool overloads_same_c ( const translation& t, int32_t one_index, int32_t other_index );
+
 	void overloads_gather ( translation& t, const operand& callee, const operand* object, const operand* arguments, int32_t count, int32_t place, const stock::list < int32_t >& befriending, overload_set& into );
 
 	void overloads_space ( const translation& t, int32_t scope, stock::list < int32_t >& spaces );

@@ -17,6 +17,7 @@
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/passing/passing.h"
 #include "code/compile/front/plain_c/rules/rules.h"
+#include "code/compile/front/reached/reached.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lists/lists.h"
@@ -30,6 +31,7 @@
 #include "code/compile/front/expressions/primary/primary.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/defaulted/defaulted.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/constants/constants.h"
@@ -606,6 +608,8 @@ int32_t code::calls_vtable ( translation& t, int32_t record_index ) {
 	located.symbol = rtti_locator ( t, record_index, -1 );
 	t.module.symbols [ symbol ].relocations.push ( located );
 
+	t.tabling++;
+
 	for ( int32_t s = 0; s < slots.count ( ); s++ ) {
 
 		if ( t.functions [ slots [ s ] ].flags & FUNCTION_PURE )
@@ -618,6 +622,8 @@ int32_t code::calls_vtable ( translation& t, int32_t record_index ) {
 		t.module.symbols [ symbol ].relocations.push ( moved );
 
 	}
+
+	t.tabling--;
 
 	return symbol;
 
@@ -994,6 +1000,11 @@ code::operand code::calls_object ( translation& t, const operand& object, const 
 	int32_t record_index = types_at ( t.types, types_unqualified ( t.types, object.type ) ).entity;
 	int32_t found = scopes_find_here ( t, t.records [ record_index ].members, names_intern ( t.names, name ) );
 
+	int32_t surrogate = found < 0 && stock::equal ( name, "operator()" ) ? conversions_called ( t, record_index, arguments.count ( ) ) : -1;
+
+	if ( surrogate >= 0 )
+		return calls_invoke ( t, conversions_call ( t, object, surrogate, place ), arguments, place );
+
 	if ( found < 0 ) {
 
 		stock::writer message;
@@ -1270,7 +1281,7 @@ bool code::calls_has_body ( const translation& t, int32_t function_index ) {
 	if ( t.module.system == os::system_kind::LINUX && one.made == function_made::VIRTUAL_ENTRY )
 		return false;
 
-	return one.body_first >= 0 || one.made != function_made::WRITTEN || comparisons_mark ( t, function_index ) != 0;
+	return one.body_first >= 0 || one.made != function_made::WRITTEN || comparisons_mark ( t, function_index ) != 0 || defaulted_has_body ( t, function_index );
 
 }
 
@@ -1288,7 +1299,7 @@ void code::calls_ask ( translation& t, int32_t function_index, int32_t place ) {
 
 void code::calls_need ( translation& t, int32_t function_index, int32_t place ) {
 
-	bool evaluating = t.emit >= 0 && t.emissions [ t.emit ].trial && t.emissions [ t.emit ].closure_record < 0;
+	bool evaluating = t.tabling == 0 && t.emit >= 0 && t.emissions [ t.emit ].trial && t.emissions [ t.emit ].closure_record < 0;
 
 	if ( evaluating )
 		calls_ask ( t, function_index, place );
@@ -1375,12 +1386,16 @@ bool code::calls_fits ( translation& t, int32_t function_index, int32_t function
 
 int32_t code::calls_matching ( translation& t, const operand& overloads, int32_t function_type ) {
 
-	for ( int32_t walk = overloads.symbol; walk >= 0; walk = attached_next ( t, walk ) ) {
+	for ( int32_t head : reached_heads ( t, overloads ) ) {
 
-		int32_t made = calls_named ( t, overloads, walk, function_type );
+		for ( int32_t walk = head; walk >= 0; walk = attached_next ( t, walk ) ) {
 
-		if ( made >= 0 && calls_fits ( t, made, function_type ) )
-			return made;
+			int32_t made = calls_named ( t, overloads, walk, function_type );
+
+			if ( made >= 0 && calls_fits ( t, made, function_type ) )
+				return made;
+
+		}
 
 	}
 
@@ -1392,15 +1407,19 @@ code::operand code::calls_only ( translation& t, const operand& overloads ) {
 
 	int32_t only = -1;
 
-	for ( int32_t walk = overloads.symbol; walk >= 0; walk = attached_next ( t, walk ) ) {
+	for ( int32_t head : reached_heads ( t, overloads ) ) {
 
-		bool open = t.symbols [ walk ].kind == symbol_kind::TEMPLATE && overloads.explicit_count < 0;
-		int32_t made = open ? -1 : calls_named ( t, overloads, walk, 0 );
+		for ( int32_t walk = head; walk >= 0; walk = attached_next ( t, walk ) ) {
 
-		if ( open || ( made >= 0 && only >= 0 && made != only ) )
-			return overloads;
+			bool open = t.symbols [ walk ].kind == symbol_kind::TEMPLATE && overloads.explicit_count < 0;
+			int32_t made = open ? -1 : calls_named ( t, overloads, walk, 0 );
 
-		only = made >= 0 ? made : only;
+			if ( open || ( made >= 0 && only >= 0 && made != only ) )
+				return overloads;
+
+			only = made >= 0 ? made : only;
+
+		}
 
 	}
 

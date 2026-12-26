@@ -48,6 +48,7 @@ namespace code {
 		double real = 0.0;
 		int32_t global = -1;
 		int32_t symbol = -1;
+		int32_t seat = -1;
 		int32_t name = -1;
 		int32_t object = -1;
 		int32_t object_type = 0;
@@ -483,6 +484,7 @@ namespace code {
 		int32_t errors = 0;
 		int32_t quiet = 0;
 		bool ordering = false;
+		int32_t tabling = 0;
 		stock::list < trail_step > trail;
 		int32_t told_function = -1;
 		int32_t told_steps = 0;

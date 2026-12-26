@@ -12,6 +12,10 @@ namespace code {
 
 	void declarations_anonymous_local ( translation& t, int32_t type );
 
+	bool declarations_is_anonymous ( translation& t, const specifiers& given );
+
+	void declarations_anonymous_static ( translation& t, const specifiers& given, void ( *declare ) ( translation& t, const specifiers& given, declarator& named ) );
+
 	void declarations_twice ( translation& t, int32_t name, int32_t place );
 
 	bool declarations_unsure ( const translation& t, int32_t first, int32_t end );

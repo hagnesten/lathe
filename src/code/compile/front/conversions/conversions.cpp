@@ -158,6 +158,32 @@ int32_t code::conversions_find_reference ( translation& t, const operand& given,
 
 }
 
+int32_t code::conversions_called ( const translation& t, int32_t record_index, int32_t count ) {
+
+	for ( int32_t one : t.records [ record_index ].conversions ) {
+
+		int32_t made = types_referred ( t.types, types_at ( t.types, t.functions [ one ].type ).base );
+		const type_entry held = types_at ( t.types, made );
+		const type_entry shape = held.kind == type_kind::POINTER ? types_at ( t.types, held.base ) : held;
+
+		if ( shape.kind == type_kind::FUNCTION && ( shape.count == count || ( shape.variadic && shape.count < count ) ) && ( t.functions [ one ].flags & FUNCTION_EXPLICIT ) == 0 )
+			return one;
+
+	}
+
+	for ( int32_t base : t.records [ record_index ].bases ) {
+
+		int32_t found = conversions_called ( t, base, count );
+
+		if ( found >= 0 )
+			return found;
+
+	}
+
+	return -1;
+
+}
+
 code::operand code::conversions_call ( translation& t, const operand& given, int32_t function_index, int32_t place ) {
 
 	operand object = convert_address ( t, given );

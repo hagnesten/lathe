@@ -209,6 +209,7 @@ SOURCES = \
 	src/code/compile/front/declarations/templated/templated.cpp \
 	src/code/compile/front/declarations/units/units.cpp \
 	src/code/compile/front/deduction/deduction.cpp \
+	src/code/compile/front/defaulted/defaulted.cpp \
 	src/code/compile/front/dynamic/dynamic.cpp \
 	src/code/compile/front/exceptions/guards/guards.cpp \
 	src/code/compile/front/exceptions/pads/pads.cpp \
@@ -242,6 +243,7 @@ SOURCES = \
 	src/code/compile/front/hidden_offsets/hidden_offsets.cpp \
 	src/code/compile/front/identity/identity.cpp \
 	src/code/compile/front/immediate/immediate.cpp \
+	src/code/compile/front/implied/implied.cpp \
 	src/code/compile/front/imports/imports.cpp \
 	src/code/compile/front/initialize/initialize.cpp \
 	src/code/compile/front/instances/instances.cpp \
@@ -275,6 +277,7 @@ SOURCES = \
 	src/code/compile/front/pragmas/pragmas.cpp \
 	src/code/compile/front/predefined/predefined.cpp \
 	src/code/compile/front/qualify/qualify.cpp \
+	src/code/compile/front/reached/reached.cpp \
 	src/code/compile/front/reader/reader.cpp \
 	src/code/compile/front/rtti/rtti.cpp \
 	src/code/compile/front/scopes/scopes.cpp \
@@ -2276,6 +2279,7 @@ HEADERS = \
 	src/code/compile/front/declarations/templated/templated.h \
 	src/code/compile/front/declarations/units/units.h \
 	src/code/compile/front/deduction/deduction.h \
+	src/code/compile/front/defaulted/defaulted.h \
 	src/code/compile/front/dynamic/dynamic.h \
 	src/code/compile/front/entities/entities.h \
 	src/code/compile/front/exceptions/guards/guards.h \
@@ -2310,6 +2314,7 @@ HEADERS = \
 	src/code/compile/front/hidden_offsets/hidden_offsets.h \
 	src/code/compile/front/identity/identity.h \
 	src/code/compile/front/immediate/immediate.h \
+	src/code/compile/front/implied/implied.h \
 	src/code/compile/front/imports/imports.h \
 	src/code/compile/front/initialize/initialize.h \
 	src/code/compile/front/instances/instances.h \
@@ -2343,6 +2348,7 @@ HEADERS = \
 	src/code/compile/front/pragmas/pragmas.h \
 	src/code/compile/front/predefined/predefined.h \
 	src/code/compile/front/qualify/qualify.h \
+	src/code/compile/front/reached/reached.h \
 	src/code/compile/front/reader/reader.h \
 	src/code/compile/front/rtti/rtti.h \
 	src/code/compile/front/scopes/scopes.h \

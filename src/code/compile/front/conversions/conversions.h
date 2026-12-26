@@ -41,6 +41,8 @@ namespace code {
 
 	int32_t conversions_find_reference ( translation& t, const operand& given, int32_t reference );
 
+	int32_t conversions_called ( const translation& t, int32_t record_index, int32_t count );
+
 	operand conversions_call ( translation& t, const operand& given, int32_t function_index, int32_t place );
 
 	operand conversions_counted ( translation& t, const operand& given, int32_t place );

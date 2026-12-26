@@ -218,6 +218,9 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 			declarations_check_compound ( t, type_kind::REFERENCE, type, t.at - 1 );
 			type = types_reference ( t.types, type );
 
+			while ( read_take ( t, KEYWORD_RESTRICT ) )
+				continue;
+
 			continue;
 
 		}
@@ -226,6 +229,9 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 
 			declarations_check_compound ( t, type_kind::REFERENCE, type, t.at - 1 );
 			type = types_rvalue ( t.types, type );
+
+			while ( read_take ( t, KEYWORD_RESTRICT ) )
+				continue;
 
 			continue;
 

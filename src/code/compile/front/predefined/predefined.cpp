@@ -37,7 +37,7 @@ void code::predefined_write_cpp ( const char* language, os::system_kind system, 
 	bool by_26 = stock::text ( language ) == LANGUAGE_CPP_26;
 
 	out.add ( "#define __cplusplus " ).add ( language ).add ( "\n#define __STDCPP_DEFAULT_NEW_ALIGNMENT__ 16ull\n#define __STDCPP_THREADS__ 1\n#define __GXX_RTTI 1\n#define __GXX_WEAK__ 1\n" );
-	out.add ( system == os::system_kind::LINUX ? "#define __STDC__ 1\n#define __GNUG__ 4\n#define __GNUC_GNU_INLINE__ 1\n#define __STRICT_ANSI__ 1\n#define __GXX_EXPERIMENTAL_CXX0X__ 1\n#define _GNU_SOURCE 1\n" : "#define _CPPRTTI 1\n#define _NATIVE_WCHAR_T_DEFINED 1\n#define _WCHAR_T_DEFINED 1\n" );
+	out.add ( system == os::system_kind::LINUX ? "#define __STDC__ 1\n#define __GNUG__ 4\n#define __null 0L\n#define __GNUC_GNU_INLINE__ 1\n#define __STRICT_ANSI__ 1\n#define __GXX_EXPERIMENTAL_CXX0X__ 1\n#define _GNU_SOURCE 1\n" : "#define _CPPRTTI 1\n#define __null 0LL\n#define _NATIVE_WCHAR_T_DEFINED 1\n#define _WCHAR_T_DEFINED 1\n" );
 	out.add ( predefined_by_20 ( ) );
 
 	if ( by_26 || stock::text ( language ) == LANGUAGE_CPP_23 )

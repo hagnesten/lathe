@@ -31,6 +31,8 @@ namespace code {
 
 	bool qualify_with_arguments ( translation& t, resolved& out );
 
+	void qualify_uncover ( const translation& t, resolved& named );
+
 	bool qualify_parse ( translation& t, resolved& out, bool quiet );
 
 	int32_t qualify_injected ( const translation& t, int32_t found );

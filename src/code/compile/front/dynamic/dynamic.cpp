@@ -1237,6 +1237,8 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 	located.symbol = rtti_locator ( t, record_index, k );
 	t.module.symbols [ symbol ].relocations.push ( located );
 
+	t.tabling++;
+
 	for ( int32_t e = first; e < end; e++ ) {
 
 		int32_t aimed = entries [ e ];
@@ -1265,6 +1267,8 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 		t.module.symbols [ symbol ].relocations.push ( moved );
 
 	}
+
+	t.tabling--;
 
 	return symbol;
 

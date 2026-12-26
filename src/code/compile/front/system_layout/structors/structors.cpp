@@ -75,6 +75,7 @@ int32_t code::structors_add ( translation& t, int32_t record_index, int32_t targ
 	one.made = made;
 	one.target = target;
 	one.body_first = -1;
+	one.completed = false;
 	one.symbol = -1;
 	one.whole = -1;
 	one.part = -1;

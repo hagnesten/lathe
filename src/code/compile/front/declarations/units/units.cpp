@@ -251,6 +251,8 @@ void code::declarations_one ( translation& t, bool member ) {
 
 		if ( member && record_index >= 0 && given.defined_type && types_is_record ( t.types, given.type ) && t.records [ types_at ( t.types, types_unqualified ( t.types, given.type ) ).entity ].name < 0 )
 			declarations_anonymous ( t, record_index, given.type, start );
+		else if ( !member && t.scopes [ t.current ].kind == scope_kind::NAMESPACE && declarations_is_anonymous ( t, given ) && t.records [ types_at ( t.types, types_unqualified ( t.types, given.type ) ).entity ].is_union )
+			declarations_anonymous_static ( t, given, declarations_global );
 
 		t.at++;
 		read_leave ( t );

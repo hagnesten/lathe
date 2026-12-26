@@ -11,7 +11,7 @@
 bool code::bitfields_width ( translation& t, int32_t type, bool named, int32_t place, int32_t& width ) {
 
 	operand given;
-	int64_t most = types_kind ( t.types, type ) == type_kind::BOOL ? 1 : scopes_size ( t, type ) * 8;
+	int64_t most = types_kind ( t.types, type ) == type_kind::BOOL && t.c_year > 0 ? 1 : scopes_size ( t, type ) * 8;
 
 	if ( ( !types_is_integer ( t.types, type ) && types_kind ( t.types, type ) != type_kind::ENUM ) || most > 64 ) {
 

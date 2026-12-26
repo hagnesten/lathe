@@ -12,6 +12,7 @@
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/globals/globals.h"
+#include "code/compile/front/declarations/members/members.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/statements/locals/locals.h"
@@ -22,6 +23,15 @@
 #include "code/compile/front/threading/threading.h"
 
 void code::statics_local ( translation& t, const specifiers& given ) {
+
+	if ( read_mark ( t, ";" ) && declarations_is_anonymous ( t, given ) ) {
+
+		declarations_anonymous_static ( t, given, statics_one );
+		t.at++;
+
+		return;
+
+	}
 
 	for ( ;; ) {
 

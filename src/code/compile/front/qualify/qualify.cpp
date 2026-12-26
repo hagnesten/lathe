@@ -8,6 +8,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/suffixes/suffixes.h"
 #include "code/compile/front/templates/templates.h"
+#include "code/compile/front/implied/implied.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/declarations/special/special.h"
@@ -213,6 +214,19 @@ bool code::qualify_with_arguments ( translation& t, resolved& out ) {
 
 }
 
+void code::qualify_uncover ( const translation& t, resolved& named ) {
+
+	bool covered = named.kind == symbol_kind::FUNCTION || named.kind == symbol_kind::VARIABLE || named.kind == symbol_kind::FIELD;
+	int32_t hidden = covered && named.scope >= 0 ? scopes_tag_here ( t, named.scope, named.name ) : -1;
+
+	if ( hidden < 0 || t.symbols [ hidden ].kind != symbol_kind::TYPE )
+		return;
+
+	named.kind = symbol_kind::TYPE;
+	named.type = t.symbols [ hidden ].type;
+
+}
+
 bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 	int32_t start = t.at;
@@ -331,6 +345,9 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 		int32_t found = scope >= 0 ? scopes_find_here ( t, scope, name ) : read_mark ( t, "::" ) ? scopes_find_holder ( t, t.current, name ) : scopes_find ( t, t.current, name );
 
+		int32_t inside = scope >= 0 ? -1 : scopes_record_of ( t, t.current );
+
+		found = implied_assign ( t, inside >= 0 ? t.records [ inside ].members : scope, name, found );
 		out.name = name;
 		out.place = place;
 		out.scope = scope;

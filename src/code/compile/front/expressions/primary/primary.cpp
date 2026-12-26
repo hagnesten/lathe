@@ -321,6 +321,7 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 
 			made.kind = operand_kind::OVERLOADS;
 			made.symbol = found.symbol;
+			made.seat = found.qualified ? found.scope : t.current;
 			made.type = types_builtin ( type_kind::VOID );
 			made.condition = found.qualified;
 			made.name = found.qualified ? -1 : found.name;
@@ -477,6 +478,9 @@ code::operand code::expressions_variable_place ( translation& t, int32_t index, 
 	operand made;
 
 	made.place = place;
+
+	if ( one.within >= 0 )
+		return expressions_field ( t, expressions_variable_place ( t, one.within, place ), one.within_field, place );
 
 	if ( one.storage == storage_kind::GLOBAL ) {
 

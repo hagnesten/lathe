@@ -28,6 +28,8 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 		if ( !qualify_parse ( t, named, false ) )
 			return 0;
 
+		qualify_uncover ( t, named );
+
 		if ( named.kind != symbol_kind::TYPE || types_kind ( t.types, named.type ) != type_kind::ENUM ) {
 
 			read_problem ( t, place, "this does not name an enum" );
@@ -74,7 +76,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 	if ( name >= 0 && known < 0 ) {
 
-		int32_t found = defining || fixed || scoped ? scopes_visible ( t, scopes_head ( t, home, tag ) ) : scopes_find ( t, home, tag );
+		int32_t found = defining || fixed || scoped ? scopes_tag_here ( t, home, tag ) : scopes_tag ( t, home, tag );
 
 		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::ENUM )
 			known = types_at ( t.types, t.symbols [ found ].type ).entity;
