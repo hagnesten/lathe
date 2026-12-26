@@ -184,6 +184,18 @@ bool workshop::making_fields ( action_context& at, const making_starter& from, u
 
 }
 
+bool workshop::making_airy ( const char* kind ) {
+
+	const char* airy [ ] = { "day", "sky", "open_air", "wind", "fog", "mist", "clouds" };
+
+	for ( const char* one : airy )
+		if ( stock::equal ( kind, one ) )
+			return true;
+
+	return false;
+
+}
+
 bool workshop::making_flat ( action_context& at, const action_values& given, action_result& out ) {
 
 	making_starter from = making_flat_starter ( given.get ( "kind" ) );

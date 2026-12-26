@@ -125,7 +125,7 @@ Behind the glass shows the picture drawn so far, so it cannot show what lies out
 
 ![A meadow of grass cards and trees of leaf cards with a gust passing over it](../media/wind.png)
 
-Put a `wind_3d` on an entity, or make one with Entity, 3D object, wind, and turn it to where the wind should blow. Every material with one of these two then moves, on solids and models, in the picture and in its shadow:
+Put a `wind_3d` on an entity, or make one with Entity, 3D object, Sky and weather, Wind, and turn it to where the wind should blow. Every material with one of these two then moves, on solids and models, in the picture and in its shadow:
 
 | Part | Meaning |
 | --- | --- |

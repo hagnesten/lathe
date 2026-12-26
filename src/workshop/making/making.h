@@ -7,6 +7,7 @@
 #include "workshop/actions/actions.h"
 
 #define MAKING_FIELDS 8
+#define MAKING_AIRY_MENU "Sky and weather"
 
 namespace workshop {
 
@@ -30,6 +31,8 @@ namespace workshop {
 	void making_register ( action_registry& registry );
 
 	bool making_object ( action_context& at, const action_values& given, action_result& out );
+
+	bool making_airy ( const char* kind );
 
 	making_starter making_solid_starter ( const char* kind );
 

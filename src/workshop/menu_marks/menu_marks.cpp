@@ -75,6 +75,8 @@ constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 	{ "Follow from here", gui::glyph::FOLLOW },
 	{ "3D object", gui::glyph::BOX },
 	{ "2D object", gui::glyph::SPRITE },
+	{ "Sky and weather", gui::glyph::CLOUD },
+	{ "Mirror", gui::glyph::SPLIT },
 	{ "Destroy selected", gui::glyph::REMOVE },
 	{ "Group", gui::glyph::GROUP },
 	{ "Camera part", gui::glyph::CAMERA },

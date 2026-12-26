@@ -38,6 +38,7 @@
 #include "workshop/arranging/arranging.h"
 #include "workshop/shaping/shaping.h"
 #include "workshop/keying/keying.h"
+#include "workshop/making/making.h"
 #include "workshop/filming/filming.h"
 #include "workshop/vaults/vaults.h"
 #include "gui/widgets/field/field.h"
@@ -1537,6 +1538,9 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 				for ( int32_t i = 0; i < DOCK_VIEWS && choice->name == "view"; i++ )
 					if ( value == viewing_rows [ i ].key && viewing_rows [ i ].menu [ 0 ] )
 						entry.group = shell_menu_inside ( entry.group, stock::text ( viewing_rows [ i ].menu ) );
+
+				if ( one.run == making_object && making_airy ( value.get ( ) ) )
+					entry.group = shell_menu_inside ( entry.group, stock::text ( MAKING_AIRY_MENU ) );
 
 				entry.line = action_line ( line ).text ( choice->name.get ( ), value ).take ( );
 				entry.tip = one.description;

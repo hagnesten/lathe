@@ -731,7 +731,7 @@ How strongly a surface reflects, by angle and roughness, comes from a table work
 
 ![A wooded valley at noon under a deep blue sky that pales toward the horizon](../media/noon.png)
 
-Add an `atmosphere_3d` to the entity that has the `sky_3d`, or choose Entity, 3D object, open air, and the sky is worked out from the air the sunlight comes through instead of three colors: blue by day, red around a low sun, dark once it has set. Turn the sun light and the sky, the light it casts and what shiny things mirror all follow.
+Add an `atmosphere_3d` to the entity that has the `sky_3d`, or choose Entity, 3D object, Sky and weather, Open air, and the sky is worked out from the air the sunlight comes through instead of three colors: blue by day, red around a low sun, dark once it has set. Turn the sun light and the sky, the light it casts and what shiny things mirror all follow.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -751,7 +751,7 @@ The numbers are Earth's: air that thins by e every 8 kilometers and haze every 1
 
 ![The valley on the evening of March 3 under a full moon and stars](../media/night.png)
 
-Add a `day_3d` to the entity with the sun light, or choose Entity, 3D object, day and night, and the sun stands where it does at a date, an hour and a place on Earth, whatever way the entity is turned. At night the moon takes its place, and the stars turn about the pole. It works best with an [atmosphere](#atmosphere), whose sky follows; the three colors of a plain `sky_3d` stay as they are.
+Add a `day_3d` to the entity with the sun light, or choose Entity, 3D object, Sky and weather, Day, and the sun stands where it does at a date, an hour and a place on Earth, whatever way the entity is turned. At night the moon takes its place, and the stars turn about the pole. It works best with an [atmosphere](#atmosphere), whose sky follows; the three colors of a plain `sky_3d` stay as they are.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -771,7 +771,7 @@ The hour follows the play clock, so it stops with it, and the same tick always h
 
 ![Broken clouds with gray undersides over green islands, some in the sun and some in the clouds' shadow, with the clouds' fields in the Inspector](../media/clouds.png)
 
-Add a `cloud_3d` to any entity, or choose Entity, 3D object, clouds, and clouds with depth fill a layer of the sky. The sun lights them through one another and the sky lights them from around, so they have bright edges toward the sun, gray bottoms and red undersides at dusk. They need no picture. With several, the one with the smallest stable id is used.
+Add a `cloud_3d` to any entity, or choose Entity, 3D object, Sky and weather, Clouds, and clouds with depth fill a layer of the sky. The sun lights them through one another and the sky lights them from around, so they have bright edges toward the sun, gray bottoms and red undersides at dusk. They need no picture. With several, the one with the smallest stable id is used.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -795,7 +795,7 @@ The layer bends with a round Earth, so clouds sink to the horizon. The camera ma
 
 ![A wooded valley at sunrise filled with fog, thick around a church below and thinning up the hills, glowing around the sun](../media/fog.png)
 
-Add a `fog_3d` to an entity, or choose Entity, 3D object, fog, and far things fade into it. The fog is as thick as `density` says at the entity's height and thins above it, so raising the entity raises the fog. With several, the one with the smallest stable id is used.
+Add a `fog_3d` to an entity, or choose Entity, 3D object, Sky and weather, Fog, and far things fade into it. The fog is as thick as `density` says at the entity's height and thins above it, so raising the entity raises the fog. With several, the one with the smallest stable id is used.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -829,7 +829,7 @@ Add a `beam_3d` to any entity, usually the fog's, and the sun and the lamps ligh
 | `reach` | 80 | meters from the camera within which light shows |
 | `steps` | 32 | in how many steps each line of sight is looked through, 4 to 128; more is smoother and slower |
 
-A `mist_3d` is fog in one place: steam over a grate, a cloud of dust, a bank over a pond. Choose Entity, 3D object, mist. It fills a box or a ball that its entity places, turns and scales, and is lit by the sky, the sun and the lamps, with or without a `beam_3d` or a `fog_3d`.
+A `mist_3d` is fog in one place: steam over a grate, a cloud of dust, a bank over a pond. Choose Entity, 3D object, Sky and weather, Mist. It fills a box or a ball that its entity places, turns and scales, and is lit by the sky, the sun and the lamps, with or without a `beam_3d` or a `fog_3d`.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
