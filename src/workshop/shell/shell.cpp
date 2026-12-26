@@ -94,6 +94,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.roving = &made.roving;
 	at.person = &made.sharing_name;
 	at.deciding = &made.deciding;
+	at.enacting = &made.enacting;
 	at.rehearsals = made.rehearsals;
 	at.mixing = &made.mixing;
 	at.toning = &made.toning;

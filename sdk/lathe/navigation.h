@@ -211,4 +211,69 @@ namespace lathe {
 
 	};
 
+	struct deed_sent {
+
+		uint32_t word = 0;
+		float value = 0.0f;
+		entity from;
+
+	};
+
+	struct deeds {
+
+		text file;
+		bool running = true;
+		bool spare [ 3 ] = { };
+		uint32_t keys [ 16 ] = { };
+		float values [ 16 ] = { };
+		uint32_t unused = 0;
+		buffer < uint8_t > state;
+
+		int32_t find ( const char* value ) const {
+
+			uint32_t key = event_key ( value );
+
+			for ( int32_t i = 0; key != 0 && i < 16; i++ )
+				if ( keys [ i ] == key )
+					return i;
+
+			return -1;
+
+		}
+
+		bool has ( const char* value ) const {
+
+			return find ( value ) >= 0;
+
+		}
+
+		float get ( const char* value, float fallback = 0.0f ) const {
+
+			int32_t at = find ( value );
+
+			return at >= 0 ? values [ at ] : fallback;
+
+		}
+
+		bool set ( const char* value, float to ) {
+
+			uint32_t key = event_key ( value );
+			int32_t at = find ( value );
+
+			for ( int32_t i = 0; i < 16 && at < 0; i++ )
+				if ( keys [ i ] == 0 )
+					at = i;
+
+			if ( key == 0 || at < 0 )
+				return false;
+
+			keys [ at ] = key;
+			values [ at ] = to;
+
+			return true;
+
+		}
+
+	};
+
 }

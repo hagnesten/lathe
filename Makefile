@@ -1377,6 +1377,7 @@ SOURCES = \
 	src/play/crossing/crossing.cpp \
 	src/play/decals/decals.cpp \
 	src/play/deciding/deciding.cpp \
+	src/play/deeds/deeds.cpp \
 	src/play/delays/delays.cpp \
 	src/play/depths/depths.cpp \
 	src/play/doll_lines/doll_lines.cpp \
@@ -1384,6 +1385,7 @@ SOURCES = \
 	src/play/draping/draping.cpp \
 	src/play/drawing/drawing.cpp \
 	src/play/driving/driving.cpp \
+	src/play/enacting/enacting.cpp \
 	src/play/enclosing/enclosing.cpp \
 	src/play/enclosure_lines/enclosure_lines.cpp \
 	src/play/enrolling/enrolling.cpp \
@@ -1870,6 +1872,7 @@ SOURCES = \
 	src/workshop/echoing/echoing.cpp \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
+	src/workshop/enacting/enacting.cpp \
 	src/workshop/enlisting/enlisting.cpp \
 	src/workshop/equipping/equipping.cpp \
 	src/workshop/errands/errands.cpp \
@@ -2065,6 +2068,7 @@ SOURCES = \
 	src/workshop/views/dicing/dicing.cpp \
 	src/workshop/views/doll/doll.cpp \
 	src/workshop/views/driving/driving.cpp \
+	src/workshop/views/enacting/enacting.cpp \
 	src/workshop/views/errors/errors.cpp \
 	src/workshop/views/events/events.cpp \
 	src/workshop/views/faces/faces.cpp \
@@ -3571,6 +3575,7 @@ HEADERS = \
 	src/play/crossing/crossing.h \
 	src/play/decals/decals.h \
 	src/play/deciding/deciding.h \
+	src/play/deeds/deeds.h \
 	src/play/delays/delays.h \
 	src/play/depths/depths.h \
 	src/play/doll_lines/doll_lines.h \
@@ -3578,6 +3583,7 @@ HEADERS = \
 	src/play/draping/draping.h \
 	src/play/drawing/drawing.h \
 	src/play/driving/driving.h \
+	src/play/enacting/enacting.h \
 	src/play/enclosing/enclosing.h \
 	src/play/enclosure_lines/enclosure_lines.h \
 	src/play/enrolling/enrolling.h \
@@ -4081,6 +4087,7 @@ HEADERS = \
 	src/workshop/echoing/echoing.h \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
+	src/workshop/enacting/enacting.h \
 	src/workshop/enlisting/enlisting.h \
 	src/workshop/equipping/equipping.h \
 	src/workshop/errands/errands.h \
@@ -4277,6 +4284,7 @@ HEADERS = \
 	src/workshop/views/dicing/dicing.h \
 	src/workshop/views/doll/doll.h \
 	src/workshop/views/driving/driving.h \
+	src/workshop/views/enacting/enacting.h \
 	src/workshop/views/errors/errors.h \
 	src/workshop/views/events/events.h \
 	src/workshop/views/faces/faces.h \

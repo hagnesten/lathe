@@ -54,6 +54,7 @@ namespace workshop {
 
 	struct roving_sheet;
 	struct deciding_sheet;
+	struct enacting_sheet;
 
 	struct rehearsal;
 
@@ -185,6 +186,7 @@ namespace workshop {
 		wiring_sheet* wiring = nullptr;
 		roving_sheet* roving = nullptr;
 		deciding_sheet* deciding = nullptr;
+		enacting_sheet* enacting = nullptr;
 		rehearsal* rehearsals = nullptr;
 		mixing_sheet* mixing = nullptr;
 		toning_sheet* toning = nullptr;

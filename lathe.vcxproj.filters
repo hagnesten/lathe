@@ -4396,6 +4396,9 @@
     <Filter Include="src\play\deciding">
       <UniqueIdentifier>{6C1E2746-8834-A08E-17A1-11D9618F28AE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\deeds">
+      <UniqueIdentifier>{45FFEA42-4351-204C-621A-A5D138400B43}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\delays">
       <UniqueIdentifier>{841A0994-3D63-5B3E-FDC4-E1E05A7CBE93}</UniqueIdentifier>
     </Filter>
@@ -4416,6 +4419,9 @@
     </Filter>
     <Filter Include="src\play\driving">
       <UniqueIdentifier>{DB34E044-13D0-E12D-8CB4-704C811AD42B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\enacting">
+      <UniqueIdentifier>{96045D62-8D74-7D75-0DDA-745F0F120533}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\enclosing">
       <UniqueIdentifier>{A31F75CD-851A-A642-BA35-1EEBCF53E9D0}</UniqueIdentifier>
@@ -6073,6 +6079,9 @@
     <Filter Include="src\workshop\emblem">
       <UniqueIdentifier>{546F8905-1FAA-E622-3ED0-A749A582D033}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\enacting">
+      <UniqueIdentifier>{F0A60161-93E7-B533-2121-06175C866F64}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\enlisting">
       <UniqueIdentifier>{9B8BA9D1-CA74-24CE-8527-1BF9F5158D2E}</UniqueIdentifier>
     </Filter>
@@ -6666,6 +6675,9 @@
     </Filter>
     <Filter Include="src\workshop\views\driving">
       <UniqueIdentifier>{CFA050F6-4D45-6B36-817D-4AE8C5ACF63A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\enacting">
+      <UniqueIdentifier>{67318964-82BA-C4D2-BBA3-A3934C6B6D24}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\errors">
       <UniqueIdentifier>{3D405C2D-3D28-DB5A-F51B-6E0D09A7FF22}</UniqueIdentifier>
@@ -10965,6 +10977,9 @@
     <ClCompile Include="src\play\deciding\deciding.cpp">
       <Filter>src\play\deciding</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\deeds\deeds.cpp">
+      <Filter>src\play\deeds</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\delays\delays.cpp">
       <Filter>src\play\delays</Filter>
     </ClCompile>
@@ -10985,6 +11000,9 @@
     </ClCompile>
     <ClCompile Include="src\play\driving\driving.cpp">
       <Filter>src\play\driving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\enacting\enacting.cpp">
+      <Filter>src\play\enacting</Filter>
     </ClCompile>
     <ClCompile Include="src\play\enclosing\enclosing.cpp">
       <Filter>src\play\enclosing</Filter>
@@ -12444,6 +12462,9 @@
     <ClCompile Include="src\workshop\emblem\emblem.cpp">
       <Filter>src\workshop\emblem</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\enacting\enacting.cpp">
+      <Filter>src\workshop\enacting</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\enlisting\enlisting.cpp">
       <Filter>src\workshop\enlisting</Filter>
     </ClCompile>
@@ -13028,6 +13049,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\driving\driving.cpp">
       <Filter>src\workshop\views\driving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\enacting\enacting.cpp">
+      <Filter>src\workshop\views\enacting</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\errors\errors.cpp">
       <Filter>src\workshop\views\errors</Filter>
@@ -17501,6 +17525,9 @@
     <ClInclude Include="src\play\deciding\deciding.h">
       <Filter>src\play\deciding</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\deeds\deeds.h">
+      <Filter>src\play\deeds</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\delays\delays.h">
       <Filter>src\play\delays</Filter>
     </ClInclude>
@@ -17521,6 +17548,9 @@
     </ClInclude>
     <ClInclude Include="src\play\driving\driving.h">
       <Filter>src\play\driving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\enacting\enacting.h">
+      <Filter>src\play\enacting</Filter>
     </ClInclude>
     <ClInclude Include="src\play\enclosing\enclosing.h">
       <Filter>src\play\enclosing</Filter>
@@ -19031,6 +19061,9 @@
     <ClInclude Include="src\workshop\emblem\emblem.h">
       <Filter>src\workshop\emblem</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\enacting\enacting.h">
+      <Filter>src\workshop\enacting</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\enlisting\enlisting.h">
       <Filter>src\workshop\enlisting</Filter>
     </ClInclude>
@@ -19618,6 +19651,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\driving\driving.h">
       <Filter>src\workshop\views\driving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\enacting\enacting.h">
+      <Filter>src\workshop\views\enacting</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\errors\errors.h">
       <Filter>src\workshop\views\errors</Filter>

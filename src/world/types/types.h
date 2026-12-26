@@ -38,7 +38,8 @@
 #define TYPES_ASSET_SCENE 28
 #define TYPES_ASSET_GROUND 29
 #define TYPES_ASSET_MIND 30
-#define TYPES_ASSET_LAST 30
+#define TYPES_ASSET_DEEDS 31
+#define TYPES_ASSET_LAST 31
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
 #define TYPES_VERSION_MOST 1000000000
@@ -414,6 +415,8 @@ namespace world {
 		int32_t nav_mesh_3d = TYPES_NONE;
 		int32_t nav_agent_3d = TYPES_NONE;
 		int32_t mind = TYPES_NONE;
+		int32_t deeds = TYPES_NONE;
+		int32_t deed_sent = TYPES_NONE;
 		int32_t nav_agent_2d = TYPES_NONE;
 		int32_t nav_area_3d = TYPES_NONE;
 		int32_t nav_link_3d = TYPES_NONE;

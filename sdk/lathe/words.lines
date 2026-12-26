@@ -1402,6 +1402,21 @@ mind.done "Says that an act went well; the mind thinks again on the next tick"
 mind.failed "Says that an act did not work out; the mind thinks again on the next tick"
 mind.set "Sets a fact; false when all 16 are taken"
 mind.get "Reads a fact, or `fallback` when it was never set"
+deed_sent "A word sent by a deed or by game code; deeds that hear it start"
+deed_sent.word "The word, as `event_key` of it"
+deed_sent.value "A number sent along"
+deed_sent.from "Who sent it; the deed that hears it knows it as other"
+deeds "Runs the deeds of a file: when something happens, it does something, without code"
+deeds.file "The deeds file in the game's folder, such as `door.deeds`"
+deeds.running "Whether its deeds run; off stops them where they are"
+deeds.keys inner
+deeds.values inner
+deeds.unused inner
+deeds.state inner
+deeds.find "The place of a value among the sixteen, or -1"
+deeds.has "Whether it holds a value with that name"
+deeds.get "Reads a value, or `fallback` when there is none with that name"
+deeds.set "Changes a value, or adds it; false when all 16 are taken"
 mind_answer "How an act went"
 mind_answer.MIND_RUNNING "It still goes on"
 mind_answer.MIND_DONE "It went well"

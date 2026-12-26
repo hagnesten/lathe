@@ -3342,6 +3342,32 @@ Lets an entity decide what to do by the steps of a mind file, and hands the acts
 | `bool set ( const char* fact, float value )` | Sets a fact; false when all 16 are taken |
 | `float get ( const char* fact, float fallback )` | Reads a fact, or `fallback` when it was never set |
 
+### deed_sent
+
+A word sent by a deed or by game code; deeds that hear it start
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `word` | `uint32_t` | `0` | The word, as `event_key` of it |
+| `value` | `float` | `0.0f` | A number sent along |
+| `from` | `entity` |  | Who sent it; the deed that hears it knows it as other |
+
+### deeds
+
+Runs the deeds of a file: when something happens, it does something, without code
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `file` | `text` |  | The deeds file in the game's folder, such as door.deeds |
+| `running` | `bool` | `true` | On runs its deeds; off stops them where they are |
+
+| Method | What it does |
+| --- | --- |
+| `int32_t find ( const char* value )` | The place of a value among the sixteen, or -1 |
+| `bool has ( const char* value )` | Whether it holds a value with that name |
+| `float get ( const char* value, float fallback )` | Reads a value, or `fallback` when there is none with that name |
+| `bool set ( const char* value, float to )` | Changes a value, or adds it; false when all 16 are taken |
+
 ## network.h
 
 ### net_entity

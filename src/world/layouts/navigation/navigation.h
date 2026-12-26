@@ -108,4 +108,26 @@ namespace world {
 
 	};
 
+	template < >
+	inline constexpr field_row rows_fields < lathe::deeds > [ ] = {
+
+		ROWS_FIELD ( lathe::deeds, file, .asset = TYPES_ASSET_DEEDS, .tip = "The deeds file in the game's folder, such as door.deeds" ),
+		ROWS_FIELD ( lathe::deeds, running, .tip = "On runs its deeds; off stops them where they are" ),
+		ROWS_FIELD ( lathe::deeds, spare, .spare = true ),
+		ROWS_FIELD ( lathe::deeds, keys ),
+		ROWS_FIELD ( lathe::deeds, values ),
+		ROWS_FIELD ( lathe::deeds, unused, .spare = true ),
+		ROWS_FIELD ( lathe::deeds, state )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::deed_sent > [ ] = {
+
+		ROWS_FIELD ( lathe::deed_sent, word ),
+		ROWS_FIELD ( lathe::deed_sent, value ),
+		ROWS_FIELD ( lathe::deed_sent, from )
+
+	};
+
 }

@@ -1,6 +1,7 @@
 #include "play/session/session.h"
 #include "play/altering/altering.h"
 #include "play/deciding/deciding.h"
+#include "play/enacting/enacting.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
 #include "play/control/control.h"
@@ -70,6 +71,7 @@ void play::play_systems ( world::schedule& plan, code::module_output& output, co
 	shaking_add ( plan, &types );
 	kicking_add ( plan, &types );
 	deciding_add ( plan );
+	enacting_add ( plan );
 	navigating_add ( plan, &types );
 	tilewalking_add ( plan, &types );
 	output.parts = hitting_parts;
@@ -269,6 +271,7 @@ bool play::play_controls ( play_state& state, const char* text, int32_t size, st
 	if ( !input::maps_read ( text, size, read, why ) )
 		return false;
 
+	enacting_buttons ( read );
 	state.controls = stock::move ( read );
 	state.controlled = true;
 	input::remapping_start ( state.desk, state.controls );
@@ -452,6 +455,7 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 	tools::mark_scope ticking ( "tick", tools::mark_group::TICK );
 
 	perusing_sweep ( state.keeping.files );
+	enacting_ready ( state.controls );
 
 	uint8_t* step = world::resource_add ( *state.in, world::types_find ( state.in->types, "tick" ) );
 	uint8_t* place = world::resource_add ( *state.in, world::types_find ( state.in->types, "input" ) );
@@ -493,6 +497,7 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 
 	staying_check ( state.staying, state.telling, *state.in, state.ticks );
 	deciding_check ( state.telling, *state.in );
+	enacting_check ( state.telling, *state.in );
 	play_told ( state );
 
 	return true;
@@ -1048,6 +1053,7 @@ void play::play_systems_known ( const world::world& in, const world::schedule* a
 	moving_add ( out, &in.types );
 	following_add ( out );
 	deciding_add ( out );
+	enacting_add ( out );
 	navigating_add ( out, &in.types );
 	tilewalking_add ( out, &in.types );
 
@@ -1097,6 +1103,7 @@ void play::play_stop ( play_state& state ) {
 	casting_close ( );
 	cel_close ( );
 	deciding_close ( );
+	enacting_close ( );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );
 	jobs::crew_release ( state.crew );

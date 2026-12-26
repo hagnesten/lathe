@@ -55,6 +55,7 @@
 #include "workshop/wiring/wiring.h"
 #include "workshop/roving/roving.h"
 #include "workshop/deciding/deciding.h"
+#include "workshop/enacting/enacting.h"
 #include "workshop/orbits/orbits.h"
 #include "workshop/rehearsing/rehearsing.h"
 #include "workshop/rejoining/rejoining.h"
@@ -618,6 +619,7 @@ namespace workshop {
 		wiring_sheet wiring;
 		roving_sheet roving;
 		deciding_sheet deciding;
+		enacting_sheet enacting;
 		stock::list < uint64_t > shaped;
 		stock::text stance;
 		surfacing_sheet surfacing;
