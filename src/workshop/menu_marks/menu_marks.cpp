@@ -12,6 +12,8 @@ constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 	{ "Deeds", gui::glyph::BRANCH },
 	{ "Interface page", gui::glyph::LAYERS },
 	{ "Terrain", gui::glyph::BRUSH },
+	{ "Check the project", gui::glyph::SCAN },
+	{ "Checkup", gui::glyph::SCAN },
 	{ "New overhead picture", gui::glyph::GLOBE },
 	{ "Draw overhead pictures", gui::glyph::PICTURE },
 	{ "New 3D text", gui::glyph::LETTERS },

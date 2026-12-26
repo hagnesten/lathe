@@ -1866,6 +1866,7 @@ SOURCES = \
 	src/workshop/arranging/arranging.cpp \
 	src/workshop/arriving/arriving.cpp \
 	src/workshop/assisting/assisting.cpp \
+	src/workshop/auditing/auditing.cpp \
 	src/workshop/beckoning/beckoning.cpp \
 	src/workshop/bending/bending.cpp \
 	src/workshop/bindings/bindings.cpp \
@@ -2095,6 +2096,7 @@ SOURCES = \
 	src/workshop/views/aiming/aiming.cpp \
 	src/workshop/views/animation/animation.cpp \
 	src/workshop/views/assistant/assistant.cpp \
+	src/workshop/views/auditing/auditing.cpp \
 	src/workshop/views/beckoning/beckoning.cpp \
 	src/workshop/views/blocking/blocking.cpp \
 	src/workshop/views/body/body.cpp \
@@ -4148,6 +4150,7 @@ HEADERS = \
 	src/workshop/arranging/arranging.h \
 	src/workshop/arriving/arriving.h \
 	src/workshop/assisting/assisting.h \
+	src/workshop/auditing/auditing.h \
 	src/workshop/beckoning/beckoning.h \
 	src/workshop/bending/bending.h \
 	src/workshop/bindings/bindings.h \
@@ -4379,6 +4382,7 @@ HEADERS = \
 	src/workshop/views/aiming/aiming.h \
 	src/workshop/views/animation/animation.h \
 	src/workshop/views/assistant/assistant.h \
+	src/workshop/views/auditing/auditing.h \
 	src/workshop/views/beckoning/beckoning.h \
 	src/workshop/views/blocking/blocking.h \
 	src/workshop/views/body/body.h \

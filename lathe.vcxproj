@@ -7108,6 +7108,10 @@
       <lathe_part>src/workshop/acting/acting.cpp</lathe_part>
       <lathe_quick_part>src/workshop/acting/acting.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\auditing\auditing.cpp">
+      <lathe_part>src/workshop/acting/acting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/acting/acting.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\beckoning\beckoning.cpp">
       <lathe_part>src/workshop/acting/acting.cpp</lathe_part>
       <lathe_quick_part>src/workshop/acting/acting.cpp</lathe_quick_part>
@@ -8021,6 +8025,10 @@
       <lathe_quick_part>src/workshop/views/adding/adding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\assistant\assistant.cpp">
+      <lathe_part>src/workshop/views/adding/adding.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/views/adding/adding.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\auditing\auditing.cpp">
       <lathe_part>src/workshop/views/adding/adding.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/adding/adding.cpp</lathe_quick_part>
     </ClCompile>
@@ -10555,6 +10563,7 @@
     <ClInclude Include="src\workshop\arranging\arranging.h" />
     <ClInclude Include="src\workshop\arriving\arriving.h" />
     <ClInclude Include="src\workshop\assisting\assisting.h" />
+    <ClInclude Include="src\workshop\auditing\auditing.h" />
     <ClInclude Include="src\workshop\beckoning\beckoning.h" />
     <ClInclude Include="src\workshop\bending\bending.h" />
     <ClInclude Include="src\workshop\bindings\bindings.h" />
@@ -10786,6 +10795,7 @@
     <ClInclude Include="src\workshop\views\aiming\aiming.h" />
     <ClInclude Include="src\workshop\views\animation\animation.h" />
     <ClInclude Include="src\workshop\views\assistant\assistant.h" />
+    <ClInclude Include="src\workshop\views\auditing\auditing.h" />
     <ClInclude Include="src\workshop\views\beckoning\beckoning.h" />
     <ClInclude Include="src\workshop\views\blocking\blocking.h" />
     <ClInclude Include="src\workshop\views\body\body.h" />

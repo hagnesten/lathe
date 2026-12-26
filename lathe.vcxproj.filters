@@ -6058,6 +6058,9 @@
     <Filter Include="src\workshop\assisting">
       <UniqueIdentifier>{8F3BA647-5A8E-F15F-3B48-1B80FA61C435}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\auditing">
+      <UniqueIdentifier>{3F72E950-B85E-80CC-8213-013E06AB7871}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\beckoning">
       <UniqueIdentifier>{5BB03C12-AB98-542B-8B7B-405F2A8F603A}</UniqueIdentifier>
     </Filter>
@@ -6756,6 +6759,9 @@
     </Filter>
     <Filter Include="src\workshop\views\assistant">
       <UniqueIdentifier>{ADE4175B-BD4E-6759-18B5-CD9F93962487}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\auditing">
+      <UniqueIdentifier>{A8822919-BE24-8AC9-09A5-E91B1F598E13}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\beckoning">
       <UniqueIdentifier>{3492C765-ABA6-B0AB-66AA-0668AAD6BD10}</UniqueIdentifier>
@@ -12621,6 +12627,9 @@
     <ClCompile Include="src\workshop\assisting\assisting.cpp">
       <Filter>src\workshop\assisting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\auditing\auditing.cpp">
+      <Filter>src\workshop\auditing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\beckoning\beckoning.cpp">
       <Filter>src\workshop\beckoning</Filter>
     </ClCompile>
@@ -13307,6 +13316,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\assistant\assistant.cpp">
       <Filter>src\workshop\views\assistant</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\auditing\auditing.cpp">
+      <Filter>src\workshop\views\auditing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\beckoning\beckoning.cpp">
       <Filter>src\workshop\views\beckoning</Filter>
@@ -19421,6 +19433,9 @@
     <ClInclude Include="src\workshop\assisting\assisting.h">
       <Filter>src\workshop\assisting</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\auditing\auditing.h">
+      <Filter>src\workshop\auditing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\beckoning\beckoning.h">
       <Filter>src\workshop\beckoning</Filter>
     </ClInclude>
@@ -20113,6 +20128,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\assistant\assistant.h">
       <Filter>src\workshop\views\assistant</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\auditing\auditing.h">
+      <Filter>src\workshop\views\auditing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\beckoning\beckoning.h">
       <Filter>src\workshop\views\beckoning</Filter>

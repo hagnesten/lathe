@@ -1258,6 +1258,28 @@ The Code page shows a sample of code in the colors as they are. A click on a swa
 
 The Editor and Code pages are kept in `appearance.lines` and `programs.lines` in Lathe's settings folder and applies to every project. The Project page is the open project's `.lathe` file: a change is checked by reading the file back as a project before it is written, so a name that is not a plain file name, an empty scene, a window smaller than 64 pixels or a compiler other than clang or lathe is refused with the reason and the file is left alone. The scene, code folder and controls each have a Browse button for the system's file dialog (for the code folder, pick any file in it); paths are kept from the project's folder. A new scene, code folder or way to pack pictures is used the next time the project opens.
 
+### Checking the project
+
+**Game > Check the project** (`checkup`) looks through the open scene, the game's files and its code, and lists what is slow, risky or out of date in the Checkup view. A click on a line goes to it. The hammer on a line fixes that one, and the one in the bar fixes all that have a fix. Every fix is an ordinary action, so the changes to the scene and to code can be undone.
+
+| It finds | The fix |
+| --- | --- |
+| An entity marked still that something moves | Takes the mark off |
+| A falling body whose collider is a whole model | A shape wrapped around the model |
+| Particles with more than 20,000 at once | At most 20,000 |
+| A sun with shadow pictures above 4096 | 2048 |
+| More than 16 other lights with shadows | No shadows on those that reach least far |
+| The same model twice in one place, without children | Destroys the second |
+| A file that is named but missing | |
+| A `.png` larger than 4096 on a side without an import setting for its size | Imports it at 4096 |
+| `lathe::` with a name the SDK does not have | The nearest name it has, when one is near |
+| `while ( true )` or `for ( ;; )` with nothing in it that leaves | |
+| A `static` value that can change, which starts over when the code reloads | |
+
+The project remembers which version of the SDK it was last checked with, in its cache folder. After an engine update the view says that the engine has changed; run it again then. Read what a name would become before fixing it: the nearest name is a guess. Names used after `using namespace lathe` are not looked at.
+
+`checkup` prints the same list, one per line, with the action that fixes each after the last tab. `code_swap file=module/rules/rules.cpp line=12 from=old_name to=new_name` is the one that changes code.
+
 ### Saving before closing
 
 Closing a code file with changes, opening another project, or closing Lathe while code files have changes brings up Save changes? over the window, listing the files with changes. Save writes them and goes on; Don't save drops the changes and goes on; Cancel, or Esc, keeps everything open as it was. Enter is Save. The editor saves the scene as it changes, so a scene is listed only when that failed, with the reason, or when it has no file yet; Save then tries again, or makes `untitled.scene` in the game's folder.

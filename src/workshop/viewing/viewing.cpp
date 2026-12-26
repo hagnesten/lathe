@@ -24,6 +24,7 @@
 #include "workshop/views/mixer/mixer.h"
 #include "workshop/views/network/network.h"
 #include "workshop/views/notes/notes.h"
+#include "workshop/views/auditing/auditing.h"
 #include "workshop/views/order/order.h"
 #include "workshop/views/output/output.h"
 #include "workshop/views/panes/panes.h"
@@ -108,7 +109,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::DEEDS, "deeds", "Deeds", "Project", gui::glyph::BRANCH, view_home::BELOW, views_enacting },
 	{ dock_view::TRIALS, "trials", "Trials", "Project", gui::glyph::PLAY, view_home::BELOW, views_proving },
 	{ dock_view::WINDOWS, "windows", "Game Windows", "Project", gui::glyph::LIST, view_home::RIGHT, views_panes },
-	{ dock_view::PAGE, "page", "Page", "Project", gui::glyph::LAYERS, view_home::MIDDLE, views_paging }
+	{ dock_view::PAGE, "page", "Page", "Project", gui::glyph::LAYERS, view_home::MIDDLE, views_paging },
+	{ dock_view::CHECKUP, "checkup", "Checkup", "Project", gui::glyph::SCAN, view_home::BELOW, views_auditing }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {
