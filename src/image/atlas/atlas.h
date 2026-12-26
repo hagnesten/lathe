@@ -11,6 +11,9 @@
 #define ATLAS_CELS "lathe cels"
 #define ATLAS_CELS_MOST 4096
 #define ATLAS_DURATION 100
+#define ATLAS_PAGES_MOST 256
+#define ATLAS_PIVOT_MOST 16.0
+#define ATLAS_PIVOT_SLACK 0.0001
 #define ATLAS_DURATION_MOST 65535
 
 namespace image {
@@ -33,7 +36,8 @@ namespace image {
 		int32_t height = 0;
 		int32_t duration = ATLAS_DURATION;
 		int32_t page = 0;
-		bool turned = false;
+		int32_t turn = 0;
+		double pivot [ 2 ] = { 0.5, 0.5 };
 
 	};
 
@@ -44,6 +48,8 @@ namespace image {
 		stock::list < stock::text > more;
 		int32_t width = 0;
 		int32_t height = 0;
+		double base [ 2 ] = { 0.0, 0.0 };
+		bool pinned = false;
 		stock::list < atlas_frame > frames;
 		stock::list < aseprite_tag > tags;
 
@@ -56,6 +62,8 @@ namespace image {
 
 	};
 
+	bool atlas_ending ( const stock::text& path );
+
 	bool atlas_read ( const char* letters, int64_t size, atlas& out, stock::text& why );
 
 	bool atlas_cels_read ( const char* letters, int32_t size, atlas& out, stock::text& why );
@@ -66,6 +74,8 @@ namespace image {
 
 	bool atlas_join ( atlas& into, const atlas& from, stock::text& why );
 
+	bool atlas_settle ( atlas& out, stock::text& why );
+
 	void atlas_gather ( atlas& out );
 
 	bool atlas_fail ( const stock::text& name, const char* what, stock::text& why );
@@ -75,6 +85,8 @@ namespace image {
 	bool atlas_box_read ( const stock::json_document& json, int32_t object, atlas_box& out );
 
 	bool atlas_frame_read ( const stock::json_document& json, int32_t node, atlas_frame& out, stock::text& why );
+
+	bool atlas_region_read ( const stock::json_document& json, int32_t node, int32_t region, atlas_frame& out, stock::text& why );
 
 	bool atlas_tags_read ( const stock::json_document& json, int32_t tags, atlas& out, stock::text& why );
 

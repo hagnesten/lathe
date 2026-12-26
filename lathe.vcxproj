@@ -3044,6 +3044,10 @@
       <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
       <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\image\packed\packed.cpp">
+      <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
+      <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\image\palette\palette.cpp">
       <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
       <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
@@ -8688,6 +8692,7 @@
     <ClInclude Include="src\image\ktx\ktx.h" />
     <ClInclude Include="src\image\luminaire\luminaire.h" />
     <ClInclude Include="src\image\output\output.h" />
+    <ClInclude Include="src\image\packed\packed.h" />
     <ClInclude Include="src\image\palette\palette.h" />
     <ClInclude Include="src\image\pcx\pcx.h" />
     <ClInclude Include="src\image\pict\pict.h" />

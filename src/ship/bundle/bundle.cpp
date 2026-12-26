@@ -879,7 +879,7 @@ void ship::ship_sheet_files ( const stock::text& content, const stock::text& rel
 	image::atlas cuts;
 	stock::text why;
 
-	if ( !stock::equal_folded ( stock::path_extension ( relative ).get ( ), "json" ) || os::file_load ( stock::path_join ( content, relative ), bytes ) != os::file_error::NONE )
+	if ( !image::atlas_ending ( relative ) || os::file_load ( stock::path_join ( content, relative ), bytes ) != os::file_error::NONE )
 		return;
 
 	if ( !image::atlas_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), cuts, why ) )
@@ -907,9 +907,7 @@ bool ship::ship_inside ( const stock::text& relative ) {
 
 bool ship::ship_used ( const content::link_file& one ) {
 
-	stock::text ending = stock::path_extension ( one.path );
-
-	if ( stock::equal_folded ( ending.get ( ), "json" ) || stock::equal_folded ( ending.get ( ), "xml" ) )
+	if ( image::atlas_ending ( one.path ) )
 		return true;
 
 	return one.role == content::link_role::ASSET || one.role == content::link_role::PART || one.role == content::link_role::OTHER;

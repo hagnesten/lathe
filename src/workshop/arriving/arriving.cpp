@@ -4,6 +4,7 @@
 #include "content/kinds/kinds.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "content/settings/ruling/ruling.h"
+#include "image/atlas/atlas.h"
 #include "world/assets/assets.h"
 #include "workshop/views/output/output.h"
 #include "workshop/browsing/browsing.h"
@@ -79,7 +80,7 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 			rescan = true;
 
 		stock::text source = side ? content::sidecars_source ( path ) : path;
-		bool cuts = stock::equal_folded ( stock::path_extension ( path ).get ( ), "json" ) || stock::equal_folded ( stock::path_extension ( path ).get ( ), "xml" );
+		bool cuts = image::atlas_ending ( path );
 
 		if ( ( cuts || content::kinds_of ( source ) != content::asset_kind::NONE ) && ( side ? os::file_exists ( source ) : one.change != os::watch_change::REMOVED ) && changed.add ( source ) )
 			reload.push ( source );

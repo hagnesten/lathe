@@ -357,7 +357,16 @@ Double click an Aseprite, GIF, moving WebP, moving KTX2 or sprite sheet file in 
 
 ## Sprite sheets
 
-A packed picture with a `.json` file beside it, as Aseprite, TexturePacker and Free Texture Packer export them, becomes an animated sprite the same way: double click the `.json`, or run `entity_create_sheet path=art/hero.json`. The file may be anywhere in the folder of its picture or below it.
+A packed picture with a file beside it that tells where each frame lies becomes an animated sprite the same way: double click that file, or run `entity_create_sheet path=art/hero.json`. The file may be anywhere in the folder of its picture or below it. These kinds are read:
+
+| File | Written by |
+| --- | --- |
+| `.json` | Aseprite, TexturePacker and Free Texture Packer, as a hash or a list, for Phaser and PixiJS too |
+| `.plist` | TexturePacker, Zwoptex and others for Cocos2d, formats 0 to 3, as an XML property list. One in Apple's binary form is refused with a message that says so |
+| `.xml` | Adobe Animate and TexturePacker for Starling and Sparrow (`SubTexture`), and TexturePacker's generic XML (`sprite`), the latter without frames packed on their side |
+| `.atlas` | libGDX's packer and Spine, in the older and the newer way of writing, frames turned by 90, 180 or 270 degrees too |
+| `.tpsheet` | TexturePacker, both the one for Unity and the one for Godot |
+| `.paper2dsprites` | TexturePacker for Unreal |
 
 | Part | Read |
 | --- | --- |
@@ -365,11 +374,11 @@ A packed picture with a `.json` file beside it, as Aseprite, TexturePacker and F
 | Frames packed on their side | Stood up again |
 | Tags | Aseprite's, with direction and repeats |
 | Numbered names | Without tags, frames named `walk_1.png`, `walk_2.png` and so on make a clip named `walk`, played by number |
-| Several pictures | A sheet too large for one picture, either as one `.json` a picture that names the others or as one `.json` that lists them all. Open any of the files and the whole sheet comes in |
+| Several pictures | A sheet too large for one picture, either as one `.json` a picture that names the others or as one `.json` or `.atlas` that lists them all. Open any of the files and the whole sheet comes in |
 
 A clip may have frames on more than one picture. All the pictures ship with the game, and a change to any of them shows at once. A linked file that is missing is named in the message.
 
-Frames of different sizes share a cell as large as the largest, each in its middle. Pivots and slices are not used.
+Frames of different sizes share a cell. Without pivots the cell is as large as the largest and each frame sits in its middle. When the file gives its frames pivots, the frames are laid over each other by them, so feet stay on the ground while the arms reach out, and `entity_create_sheet` sets the sprite's `pivot` to that point. Unity's `.tpsheet` tells only trimmed frames, so its pivots are what puts them back in place. Borders, meshes and slices in these files are not used.
 
 ## Photoshop
 

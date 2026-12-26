@@ -8,6 +8,7 @@
 #include "content/settings/ruling/ruling.h"
 #include "content/settings/known/known.h"
 #include "content/sidecars/sidecars.h"
+#include "image/atlas/atlas.h"
 #include "play/enrolling/enrolling.h"
 #include "play/hearing/hearing.h"
 #include "os/process/console/console.h"
@@ -174,9 +175,9 @@ bool program::tailing_one ( const stock::text& folder, const stock::text& relati
 	stock::text full = stock::path_normalize ( stock::path_join ( folder, relative ) );
 	bool shelved = animation::shelf_refresh ( full.get ( ) );
 	bool read = play::perusing_forget ( played.play.keeping.files, full );
-	bool sheet = stock::equal_folded ( stock::path_extension ( full ).get ( ), "json" );
+	bool sheet = image::atlas_ending ( full );
 
-	if ( content::kinds_of ( full ) == content::asset_kind::NONE && !sheet && !stock::equal_folded ( stock::path_extension ( full ).get ( ), "xml" ) && !stock::equal_folded ( stock::path_extension ( full ).get ( ), "baked" ) )
+	if ( content::kinds_of ( full ) == content::asset_kind::NONE && !sheet && !stock::equal_folded ( stock::path_extension ( full ).get ( ), "baked" ) )
 		return shelved || read;
 
 	animation::shelf_forget ( full.get ( ) );

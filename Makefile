@@ -822,6 +822,7 @@ SOURCES = \
 	src/image/jpeg_writing/jpeg_writing.cpp \
 	src/image/ktx/ktx.cpp \
 	src/image/luminaire/luminaire.cpp \
+	src/image/packed/packed.cpp \
 	src/image/palette/palette.cpp \
 	src/image/pcx/pcx.cpp \
 	src/image/pict/pict.cpp \
@@ -2867,6 +2868,7 @@ HEADERS = \
 	src/image/ktx/ktx.h \
 	src/image/luminaire/luminaire.h \
 	src/image/output/output.h \
+	src/image/packed/packed.h \
 	src/image/palette/palette.h \
 	src/image/pcx/pcx.h \
 	src/image/pict/pict.h \

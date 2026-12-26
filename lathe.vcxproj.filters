@@ -2554,6 +2554,9 @@
     <Filter Include="src\image\output">
       <UniqueIdentifier>{004976AA-29D6-0651-5AC4-BEB0C09920D8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\packed">
+      <UniqueIdentifier>{8DC77181-29DE-57AD-BE35-2AFB1F8E67C5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\palette">
       <UniqueIdentifier>{EAF593FE-C441-C5D0-6E39-C3AD8DC1337A}</UniqueIdentifier>
     </Filter>
@@ -8949,6 +8952,9 @@
     <ClCompile Include="src\image\luminaire\luminaire.cpp">
       <Filter>src\image\luminaire</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\packed\packed.cpp">
+      <Filter>src\image\packed</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\palette\palette.cpp">
       <Filter>src\image\palette</Filter>
     </ClCompile>
@@ -14995,6 +15001,9 @@
     </ClInclude>
     <ClInclude Include="src\image\output\output.h">
       <Filter>src\image\output</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\packed\packed.h">
+      <Filter>src\image\packed</Filter>
     </ClInclude>
     <ClInclude Include="src\image\palette\palette.h">
       <Filter>src\image\palette</Filter>

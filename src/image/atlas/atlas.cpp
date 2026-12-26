@@ -1,12 +1,27 @@
 #include "image/atlas/atlas.h"
+#include "image/packed/packed.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/containers/table/table.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
+
+bool image::atlas_ending ( const stock::text& path ) {
+
+	const char* endings [ ] = { "json", "plist", "xml", "atlas", "tpsheet", "paper2dsprites" };
+	stock::text ending = stock::path_extension ( path );
+
+	for ( const char* one : endings )
+		if ( stock::equal_folded ( ending.get ( ), one ) )
+			return true;
+
+	return false;
+
+}
 
 bool image::atlas_read ( const char* letters, int64_t size, atlas& out, stock::text& why ) {
 
@@ -27,6 +42,29 @@ bool image::atlas_read ( const char* letters, int64_t size, atlas& out, stock::t
 	if ( size > mark && stock::bytes_equal ( letters, ATLAS_CELS, mark ) )
 		return atlas_cels_read ( letters, static_cast < int32_t > ( size ), out, why );
 
+	packed_kind packed = packed_kind_of ( letters, static_cast < int32_t > ( size ) );
+
+	if ( packed != packed_kind::NONE ) {
+
+		if ( !packed_read ( letters, static_cast < int32_t > ( size ), packed, out, why ) )
+			return false;
+
+		if ( out.frames.empty ( ) ) {
+
+			why = stock::text ( "the sprite sheet has no frames" );
+
+			return false;
+
+		}
+
+		out.image = out.pages [ 0 ];
+		atlas_gather ( out );
+		atlas_tags_named ( out );
+
+		return atlas_settle ( out, why );
+
+	}
+
 	if ( !stock::json_read ( letters, static_cast < int32_t > ( size ), json ) ) {
 
 		why = stock::writer ( ).add ( "line " ).number ( json.line ).add ( ": " ).add ( json.problem ).take ( );
@@ -40,9 +78,14 @@ bool image::atlas_read ( const char* letters, int64_t size, atlas& out, stock::t
 
 	if ( stock::json_kind_of ( json, textures ) == stock::json_kind::LIST ) {
 
-		for ( int32_t node = json.nodes [ textures ].first; node != JSON_NO_NODE; node = json.nodes [ node ].next )
-			if ( !atlas_page_read ( json, stock::json_member ( json, node, "frames" ), stock::json_text_of ( json, stock::json_member ( json, node, "image" ) ), out, why ) )
+		for ( int32_t node = json.nodes [ textures ].first; node != JSON_NO_NODE; node = json.nodes [ node ].next ) {
+
+			int32_t frames = stock::json_member ( json, node, "frames" );
+
+			if ( !atlas_page_read ( json, frames != JSON_NO_NODE ? frames : stock::json_member ( json, node, "sprites" ), stock::json_text_of ( json, stock::json_member ( json, node, "image" ) ), out, why ) )
 				return false;
+
+		}
 
 	} else if ( !atlas_page_read ( json, stock::json_member ( json, 0, "frames" ), stock::json_text_of ( json, stock::json_member ( json, meta, "image" ) ), out, why ) ) {
 
@@ -62,6 +105,9 @@ bool image::atlas_read ( const char* letters, int64_t size, atlas& out, stock::t
 		return false;
 
 	}
+
+	if ( !atlas_settle ( out, why ) )
+		return false;
 
 	int32_t tags = stock::json_member ( json, meta, "frameTags" );
 
@@ -193,8 +239,6 @@ bool image::atlas_page_read ( const stock::json_document& json, int32_t frames, 
 		if ( !atlas_frame_read ( json, node, frame, why ) )
 			return false;
 
-		out.width = stock::max ( out.width, frame.width );
-		out.height = stock::max ( out.height, frame.height );
 		out.frames.push ( stock::move ( frame ) );
 
 	}
@@ -247,11 +291,48 @@ bool image::atlas_join ( atlas& into, const atlas& from, stock::text& why ) {
 
 	}
 
-	into.width = stock::max ( into.width, from.width );
-	into.height = stock::max ( into.height, from.height );
 	into.tags.clear ( );
 	atlas_gather ( into );
 	atlas_tags_named ( into );
+
+	return atlas_settle ( into, why );
+
+}
+
+bool image::atlas_settle ( atlas& out, stock::text& why ) {
+
+	double after [ 2 ] = { 0.0, 0.0 };
+
+	out.width = 0;
+	out.height = 0;
+	out.base [ 0 ] = out.base [ 1 ] = 0.0;
+	out.pinned = false;
+
+	for ( const atlas_frame& one : out.frames ) {
+
+		int32_t sides [ 2 ] = { one.width, one.height };
+
+		out.width = stock::max ( out.width, one.width );
+		out.height = stock::max ( out.height, one.height );
+
+		for ( int32_t i = 0; i < 2; i++ ) {
+
+			if ( !( one.pivot [ i ] >= -ATLAS_PIVOT_MOST && one.pivot [ i ] <= ATLAS_PIVOT_MOST ) )
+				return atlas_fail ( one.name, "has a pivot too far from it", why );
+
+			out.pinned = out.pinned || one.pivot [ i ] != 0.5;
+			out.base [ i ] = stock::max ( out.base [ i ], one.pivot [ i ] * sides [ i ] );
+			after [ i ] = stock::max ( after [ i ], ( 1.0 - one.pivot [ i ] ) * sides [ i ] );
+
+		}
+
+	}
+
+	if ( !out.pinned )
+		return true;
+
+	out.width = static_cast < int32_t > ( stock::ceil ( out.base [ 0 ] + after [ 0 ] - ATLAS_PIVOT_SLACK ) );
+	out.height = static_cast < int32_t > ( stock::ceil ( out.base [ 1 ] + after [ 1 ] - ATLAS_PIVOT_SLACK ) );
 
 	return true;
 
@@ -315,13 +396,25 @@ bool image::atlas_box_read ( const stock::json_document& json, int32_t object, a
 
 bool image::atlas_frame_read ( const stock::json_document& json, int32_t node, atlas_frame& out, stock::text& why ) {
 
+	int32_t region = stock::json_member ( json, node, "region" );
 	int32_t source = stock::json_member ( json, node, "sourceSize" );
 	int32_t placed = stock::json_member ( json, node, "spriteSourceSize" );
+
+	int32_t pivot = stock::json_member ( json, node, "pivot" );
+
+	if ( region != JSON_NO_NODE )
+		return atlas_region_read ( json, node, region, out, why );
+
+	if ( pivot == JSON_NO_NODE )
+		pivot = stock::json_member ( json, node, "anchor" );
+
+	out.pivot [ 0 ] = stock::json_number_of ( json, stock::json_member ( json, pivot, "x" ), 0.5 );
+	out.pivot [ 1 ] = stock::json_number_of ( json, stock::json_member ( json, pivot, "y" ), 0.5 );
 
 	if ( !atlas_box_read ( json, stock::json_member ( json, node, "frame" ), out.from ) )
 		return atlas_fail ( out.name, "has no whole place and size in the picture", why );
 
-	out.turned = stock::json_truth_of ( json, stock::json_member ( json, node, "rotated" ), false );
+	out.turn = stock::json_truth_of ( json, stock::json_member ( json, node, "rotated" ), false ) ? 270 : 0;
 	out.duration = static_cast < int32_t > ( stock::clamp ( stock::json_integer_of ( json, stock::json_member ( json, node, "duration" ), ATLAS_DURATION ), static_cast < int64_t > ( 1 ), static_cast < int64_t > ( ATLAS_DURATION_MOST ) ) );
 	out.width = out.from.width;
 	out.height = out.from.height;
@@ -337,6 +430,25 @@ bool image::atlas_frame_read ( const stock::json_document& json, int32_t node, a
 
 	if ( out.width <= 0 || out.height <= 0 || out.to.x + out.to.width > out.width || out.to.y + out.to.height > out.height )
 		return atlas_fail ( out.name, "does not fit in its own source size", why );
+
+	return true;
+
+}
+
+bool image::atlas_region_read ( const stock::json_document& json, int32_t node, int32_t region, atlas_frame& out, stock::text& why ) {
+
+	int32_t margin = stock::json_member ( json, node, "margin" );
+	atlas_box around;
+
+	if ( !atlas_box_read ( json, region, out.from ) || out.from.width <= 0 || out.from.height <= 0 )
+		return atlas_fail ( out.name, "has no whole place and size in the picture", why );
+
+	if ( margin != JSON_NO_NODE && ( !atlas_box_read ( json, margin, around ) || around.x > around.width || around.y > around.height ) )
+		return atlas_fail ( out.name, "has a margin Lathe does not read", why );
+
+	out.to = { around.x, around.y, out.from.width, out.from.height };
+	out.width = out.from.width + around.width;
+	out.height = out.from.height + around.height;
 
 	return true;
 
@@ -467,8 +579,9 @@ bool image::atlas_cut ( const atlas_frame& frame, const picture* sheets, int32_t
 		return false;
 
 	const picture& sheet = sheets [ frame.page ];
-	int32_t wide = frame.turned ? frame.from.height : frame.from.width;
-	int32_t high = frame.turned ? frame.from.width : frame.from.height;
+	bool lying = frame.turn == 90 || frame.turn == 270;
+	int32_t wide = lying ? frame.from.height : frame.from.width;
+	int32_t high = lying ? frame.from.width : frame.from.height;
 
 	if ( frame.from.x + wide > sheet.width || frame.from.y + high > sheet.height )
 		return false;
@@ -476,10 +589,10 @@ bool image::atlas_cut ( const atlas_frame& frame, const picture* sheets, int32_t
 	for ( int32_t y = 0; y < frame.from.height; y++ )
 		for ( int32_t x = 0; x < frame.from.width; x++ ) {
 
-			int32_t column = frame.from.x + ( frame.turned ? wide - 1 - y : x );
-			int32_t row = frame.from.y + ( frame.turned ? x : y );
+			int32_t column = frame.turn == 0 ? x : frame.turn == 90 ? y : frame.turn == 180 ? wide - 1 - x : wide - 1 - y;
+			int32_t row = frame.turn == 0 ? y : frame.turn == 90 ? high - 1 - x : frame.turn == 180 ? high - 1 - y : x;
 
-			stock::bytes_copy ( out + ( static_cast < int64_t > ( y ) * frame.from.width + x ) * 4, sheet.row ( row ) + static_cast < int64_t > ( column ) * 4, 4 );
+			stock::bytes_copy ( out + ( static_cast < int64_t > ( y ) * frame.from.width + x ) * 4, sheet.row ( frame.from.y + row ) + static_cast < int64_t > ( frame.from.x + column ) * 4, 4 );
 
 		}
 
@@ -496,6 +609,8 @@ bool image::atlas_frames ( const atlas& from, const picture* sheets, int32_t cou
 	out.width = from.width;
 	out.height = from.height;
 	out.tags = from.tags;
+	out.pivot [ 0 ] = from.pinned && from.width > 0 ? from.base [ 0 ] / from.width : 0.5;
+	out.pivot [ 1 ] = from.pinned && from.height > 0 ? 1.0 - from.base [ 1 ] / from.height : 0.5;
 	layer.name = stock::text ( "Frames" );
 	layer.flags = ASEPRITE_LAYER_VISIBLE;
 	out.layers.push ( layer );
@@ -523,8 +638,8 @@ bool image::atlas_frames ( const atlas& from, const picture* sheets, int32_t cou
 		shown.first_cel = out.cels.count ( );
 		shown.cel_count = bytes > 0 ? 1 : 0;
 		cel.frame = out.frames.count ( );
-		cel.x = ( from.width - one.width ) / 2 + one.to.x;
-		cel.y = ( from.height - one.height ) / 2 + one.to.y;
+		cel.x = one.to.x + ( from.pinned ? static_cast < int32_t > ( stock::floor ( from.base [ 0 ] - one.pivot [ 0 ] * one.width + 0.5 + ATLAS_PIVOT_SLACK ) ) : ( from.width - one.width ) / 2 );
+		cel.y = one.to.y + ( from.pinned ? static_cast < int32_t > ( stock::floor ( from.base [ 1 ] - one.pivot [ 1 ] * one.height + 0.5 + ATLAS_PIVOT_SLACK ) ) : ( from.height - one.height ) / 2 );
 		cel.width = one.from.width;
 		cel.height = one.from.height;
 		cel.data.resize ( static_cast < int32_t > ( bytes ) );

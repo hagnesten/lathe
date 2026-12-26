@@ -15,6 +15,7 @@
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "graphics/glimpses/glimpses.h"
+#include "image/atlas/atlas.h"
 #include "gui/widgets/tile/tile.h"
 #include "gui/widgets/tree/tree.h"
 #include "gui/widgets/icon/icon.h"
@@ -362,7 +363,7 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 	if ( kind == listing_kind::MATERIAL )
 		return action_line ( "material_open" ).text ( "path", path ).take ( );
 
-	if ( path.ends ( ".ase" ) || path.ends ( ".aseprite" ) || path.ends ( ".gif" ) || path.ends ( ".json" ) )
+	if ( path.ends ( ".ase" ) || path.ends ( ".aseprite" ) || path.ends ( ".gif" ) || image::atlas_ending ( stock::text ( path ) ) )
 		return action_line ( "entity_create_sheet" ).text ( "path", path ).take ( );
 
 	if ( path.ends ( TONE_EXTENSION ) )
@@ -794,7 +795,7 @@ bool workshop::views_content_mark ( const stock::text& path, listing_kind kind, 
 
 		tint = source;
 
-	} else if ( kind == listing_kind::OTHER && ( path.ends ( ".md" ) || path.ends ( ".txt" ) || path.ends ( ".lines" ) || path.ends ( ".json" ) ) ) {
+	} else if ( kind == listing_kind::OTHER && ( path.ends ( ".md" ) || path.ends ( ".txt" ) || path.ends ( ".lines" ) || image::atlas_ending ( path ) ) ) {
 
 		shape = gui::glyph::TEXT_FILE;
 

@@ -178,6 +178,7 @@ namespace image {
 		int32_t colors = 0;
 		int32_t pixel_width = 1;
 		int32_t pixel_height = 1;
+		double pivot [ 2 ] = { 0.5, 0.5 };
 		stock::list < aseprite_frame > frames;
 		stock::list < aseprite_layer > layers;
 		stock::list < aseprite_cel > cels;

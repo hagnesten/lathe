@@ -18,14 +18,14 @@
 
 void workshop::sheets_register ( action_registry& registry ) {
 
-	const argument_row path = { .name = "path", .tip = "An Aseprite file, a GIF, a moving WebP or KTX2 file, or a sprite sheet's .json file in the game's folder, relative to it", .required = true };
+	const argument_row path = { .name = "path", .tip = "An Aseprite file, a GIF, a moving WebP or KTX2 file, or a sprite sheet's .json, .plist, .xml, .atlas, .tpsheet or .paper2dsprites file in the game's folder, relative to it", .required = true };
 	const argument_row clip = { .name = "clip", .tip = "The tag to play; every frame when left out" };
 	const action_row rows [ ] = {
 		{
 			.name = "entity_create_sheet",
 			.title = "Create animated sprite",
-			.description = "Makes a 2D entity named after an Aseprite, GIF or sprite sheet JSON file that shows its frames as a sprite sheet and plays one of its tags with a flipbook, at the tag's speed and direction. It is selected and is one step.",
-			.keywords = "aseprite ase gif json texturepacker atlas sprite sheet animation flipbook tag pixel art import place add",
+			.description = "Makes a 2D entity named after an Aseprite, GIF or sprite sheet file that shows its frames as a sprite sheet and plays one of its tags with a flipbook, at the tag's speed and direction. It is selected and is one step.",
+			.keywords = "aseprite ase gif json plist xml tpsheet paper2dsprites texturepacker cocos starling sparrow libgdx spine atlas sprite sheet animation flipbook tag pixel art import place add",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = sheets_create,
 			.arguments = {
@@ -49,7 +49,7 @@ void workshop::sheets_register ( action_registry& registry ) {
 		{
 			.name = "sheet_clips",
 			.title = "List clips",
-			.description = "Lists the clips and slices of an Aseprite, GIF or sprite sheet JSON file as Lathe lays it out: each clip's first cell, cell count, rate and whether it loops, and each slice's rectangle.",
+			.description = "Lists the clips and slices of an Aseprite, GIF or sprite sheet file as Lathe lays it out: each clip's first cell, cell count, rate and whether it loops, and each slice's rectangle.",
 			.keywords = "aseprite tags clips slices frames sheet list",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
@@ -135,7 +135,7 @@ bool workshop::sheets_load ( const stock::text& root, stock::text& relative, ima
 	stock::text named;
 	stock::text part;
 
-	if ( stock::equal_folded ( stock::path_extension ( relative ).get ( ), "json" ) && !image::decoding_split ( relative, named, part ) && !sheets_find_picture ( root, relative, why ) )
+	if ( image::atlas_ending ( relative ) && !image::decoding_split ( relative, named, part ) && !sheets_find_picture ( root, relative, why ) )
 		return false;
 
 	image::decoding_split ( relative, named, part );
@@ -302,6 +302,10 @@ bool workshop::sheets_create ( action_context& at, const action_values& given, a
 	made.text ( "name.value", name ).set ( "position.value", place.get ( ) );
 	made.text ( "sprite_2d.picture", relative ).set ( "sprite_2d.color", "1 1 1 1" );
 	made.pair ( "sprite_2d.size", static_cast < double > ( file.width ) / pixels, static_cast < double > ( file.height ) / pixels );
+
+	if ( file.pivot [ 0 ] != 0.5 || file.pivot [ 1 ] != 0.5 )
+		made.pair ( "sprite_2d.pivot", file.pivot [ 0 ], file.pivot [ 1 ] );
+
 	made.number ( "sprite_2d.columns", sheet.columns ).number ( "sprite_2d.rows", sheet.rows );
 
 	bool fine = made.fine && sheets_flipbook ( *at.doc, id, clip );
