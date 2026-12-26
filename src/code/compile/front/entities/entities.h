@@ -144,6 +144,7 @@ namespace code {
 		int32_t name = -1;
 		int32_t entity = -1;
 		stock::list < int32_t > used;
+		stock::list < int32_t > unsure;
 		bool inline_namespace = false;
 		bool internal = false;
 		int32_t tags = -1;

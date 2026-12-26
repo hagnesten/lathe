@@ -308,6 +308,24 @@ bool code::declarations_each ( translation& t, int32_t holder, bool ( *read_one 
 
 }
 
+bool code::declarations_unsure ( const translation& t, int32_t first, int32_t end ) {
+
+	for ( int32_t i = first; i < end; i++ ) {
+
+		if ( t.tokens [ i ].kind != token_kind::NAME || ( i > first && piece_mark ( t.tokens [ i - 1 ], "::" ) ) )
+			continue;
+
+		int32_t found = scopes_find ( t, t.current, t.tokens [ i ].name );
+
+		if ( found >= 0 && t.symbols [ found ].scope >= 0 && t.scopes [ t.symbols [ found ].scope ].kind == scope_kind::BINDINGS )
+			return true;
+
+	}
+
+	return false;
+
+}
+
 bool code::declarations_base ( translation& t, int32_t record_index ) {
 
 	bool is_virtual = false;
@@ -367,6 +385,9 @@ bool code::declarations_base ( translation& t, int32_t record_index ) {
 	t.records [ record_index ].base_virtual.push ( is_virtual ? 1 : 0 );
 	t.records [ record_index ].base_access.push ( access );
 	t.scopes [ t.records [ record_index ].members ].used.push ( t.records [ base ].members );
+
+	if ( declarations_unsure ( t, named, t.at ) )
+		t.scopes [ t.records [ record_index ].members ].unsure.push ( t.records [ base ].members );
 
 	return true;
 

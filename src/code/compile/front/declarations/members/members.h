@@ -14,6 +14,8 @@ namespace code {
 
 	void declarations_twice ( translation& t, int32_t name, int32_t place );
 
+	bool declarations_unsure ( const translation& t, int32_t first, int32_t end );
+
 	bool declarations_base ( translation& t, int32_t record_index );
 
 	bool declarations_each ( translation& t, int32_t holder, bool ( *read_one ) ( translation& t, int32_t holder ) );

@@ -192,11 +192,26 @@ int32_t code::scopes_find_here ( const translation& t, int32_t scope, int32_t na
 
 }
 
+int32_t code::scopes_find_plain ( const translation& t, int32_t scope, int32_t name ) {
+
+	if ( t.scopes [ scope ].unsure.empty ( ) || name < 0 )
+		return scopes_find_here ( t, scope, name );
+
+	int32_t found = scopes_visible ( t, scopes_head ( t, scope, name ) );
+
+	for ( int32_t i = 0; i < t.scopes [ scope ].used.count ( ) && found < 0; i++ )
+		if ( !t.scopes [ scope ].unsure.has ( t.scopes [ scope ].used [ i ] ) )
+			found = scopes_find_here ( t, t.scopes [ scope ].used [ i ], name );
+
+	return found;
+
+}
+
 int32_t code::scopes_find ( const translation& t, int32_t from, int32_t name ) {
 
 	for ( int32_t walk = from; walk >= 0; walk = t.scopes [ walk ].parent ) {
 
-		int32_t found = t.c_year > 0 && t.scopes [ walk ].kind == scope_kind::RECORD ? -1 : scopes_find_here ( t, walk, name );
+		int32_t found = t.c_year > 0 && t.scopes [ walk ].kind == scope_kind::RECORD ? -1 : scopes_find_plain ( t, walk, name );
 
 		if ( found >= 0 )
 			return found;
@@ -211,7 +226,7 @@ int32_t code::scopes_find_holder ( const translation& t, int32_t from, int32_t n
 
 	for ( int32_t walk = from; walk >= 0; walk = t.scopes [ walk ].parent ) {
 
-		for ( int32_t found = scopes_find_here ( t, walk, name ); found >= 0; found = attached_next ( t, found ) ) {
+		for ( int32_t found = scopes_find_plain ( t, walk, name ); found >= 0; found = attached_next ( t, found ) ) {
 
 			symbol_kind kind = t.symbols [ found ].kind;
 

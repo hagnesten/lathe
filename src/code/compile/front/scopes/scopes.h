@@ -25,6 +25,8 @@ namespace code {
 
 	int32_t scopes_find_used ( const translation& t, int32_t scope, int32_t name, int32_t depth );
 
+	int32_t scopes_find_plain ( const translation& t, int32_t scope, int32_t name );
+
 	int32_t scopes_find ( const translation& t, int32_t from, int32_t name );
 
 	int32_t scopes_find_holder ( const translation& t, int32_t from, int32_t name );
