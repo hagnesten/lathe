@@ -4,12 +4,14 @@
 #include "models/fbx/attributes/attributes.h"
 #include "models/fbx/binary/binary.h"
 #include "models/fbx/geometry/geometry.h"
+#include "models/fbx/hiding/hiding.h"
 #include "models/fbx/materials/materials.h"
 #include "models/fbx/motion/motion.h"
 #include "models/fbx/nodes/nodes.h"
 #include "models/fbx/older/older.h"
 #include "models/fbx/surfaces/surfaces.h"
 #include "content/packs/mounting/mounting.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -67,6 +69,22 @@ bool models::fbx_parse ( const uint8_t* bytes, int64_t size, fbx_document& out, 
 
 }
 
+bool models::fbx_within ( const model& made ) {
+
+	for ( const model_vertex& one : made.vertices )
+		for ( int32_t k = 0; k < 3; k++ )
+			if ( !stock::is_finite ( one.position [ k ] ) || !stock::is_finite ( one.normal [ k ] ) )
+				return false;
+
+	for ( const model_node& one : made.nodes )
+		for ( const stock::vector4& column : one.rest_world.columns )
+			if ( !stock::is_finite ( column.x ) || !stock::is_finite ( column.y ) || !stock::is_finite ( column.z ) )
+				return false;
+
+	return true;
+
+}
+
 bool models::fbx_read ( const uint8_t* bytes, int64_t size, const stock::text& folder, model& out, stock::text& why ) {
 
 	fbx_file file;
@@ -74,7 +92,7 @@ bool models::fbx_read ( const uint8_t* bytes, int64_t size, const stock::text& f
 	out = model ( );
 	file.folder = folder;
 
-	if ( !fbx_parse ( bytes, size, file.document, why ) || !fbx_surfaces ( file.document, why ) || !fbx_objects_read ( file, why ) || !fbx_nodes ( file, out, why ) || !fbx_meshes ( file, out, why ) || !fbx_clips ( file, out, why ) ) {
+	if ( !fbx_parse ( bytes, size, file.document, why ) || !fbx_objects_read ( file, why ) || !fbx_surfaces ( file, out, why ) || !fbx_nodes ( file, out, why ) || !fbx_hide ( file, out, why ) || !fbx_meshes ( file, out, why ) || !fbx_clips ( file, out, why ) ) {
 
 		out = model ( );
 
@@ -86,8 +104,22 @@ bool models::fbx_read ( const uint8_t* bytes, int64_t size, const stock::text& f
 
 	if ( out.indices.empty ( ) ) {
 
+		bool hides = false;
+
+		for ( uint8_t one : file.hidden )
+			hides = hides || one != 0;
+
+		why = !out.remark.empty ( ) ? out.remark : stock::text ( hides ? "the file has no meshes with faces that it does not hide" : "the file has no meshes with faces" );
 		out = model ( );
-		why = stock::text ( "the file has no meshes with faces" );
+
+		return false;
+
+	}
+
+	if ( !fbx_within ( out ) ) {
+
+		why = stock::text ( "it places a point or a node farther away than Lathe can count" );
+		out = model ( );
 
 		return false;
 

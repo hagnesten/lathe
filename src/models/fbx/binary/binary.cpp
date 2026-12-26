@@ -122,7 +122,7 @@ bool models::fbx_binary_value ( fbx_binary_run& run, int32_t element, int64_t& a
 	int64_t left = end - at - 1;
 	fbx_value one;
 
-	if ( kind == 'f' || kind == 'd' || kind == 'l' || kind == 'i' || kind == 'b' ) {
+	if ( kind == 'f' || kind == 'd' || kind == 'l' || kind == 'i' || kind == 'b' || kind == 'c' ) {
 
 		at++;
 
@@ -130,7 +130,7 @@ bool models::fbx_binary_value ( fbx_binary_run& run, int32_t element, int64_t& a
 
 	}
 
-	int64_t used = kind == 'C' ? 1 : kind == 'Y' ? 2 : kind == 'I' || kind == 'F' || kind == 'S' || kind == 'R' ? 4 : kind == 'L' || kind == 'D' ? 8 : -1;
+	int64_t used = kind == 'C' || kind == 'B' || kind == 'Z' ? 1 : kind == 'Y' ? 2 : kind == 'I' || kind == 'F' || kind == 'S' || kind == 'R' ? 4 : kind == 'L' || kind == 'D' ? 8 : -1;
 
 	if ( used < 0 )
 		return fbx_binary_fail ( at, "a value has a type Lathe does not know", why );
@@ -146,10 +146,10 @@ bool models::fbx_binary_value ( fbx_binary_run& run, int32_t element, int64_t& a
 		if ( !fbx_letters_add ( *run.out, here, 1, one.from ) )
 			return fbx_binary_fail ( at, "the file holds more text than Lathe takes", why );
 
-	} else if ( kind == 'C' ) {
+	} else if ( kind == 'C' || kind == 'B' || kind == 'Z' ) {
 
 		one.kind = fbx_kind::WHOLE;
-		one.whole = here [ 0 ];
+		one.whole = kind == 'Z' ? static_cast < int8_t > ( here [ 0 ] ) : here [ 0 ];
 
 	} else if ( kind == 'Y' ) {
 
@@ -208,7 +208,7 @@ bool models::fbx_binary_array ( fbx_binary_run& run, int32_t element, char kind,
 	int64_t count = stock::read_le32 ( run.bytes + at );
 	uint32_t encoding = stock::read_le32 ( run.bytes + at + 4 );
 	int64_t packed = stock::read_le32 ( run.bytes + at + 8 );
-	int64_t width = kind == 'd' || kind == 'l' ? 8 : kind == 'b' ? 1 : 4;
+	int64_t width = kind == 'd' || kind == 'l' ? 8 : kind == 'b' || kind == 'c' ? 1 : 4;
 	int64_t raw = count * width;
 	bool reals = kind == 'f' || kind == 'd';
 	fbx_document& out = *run.out;

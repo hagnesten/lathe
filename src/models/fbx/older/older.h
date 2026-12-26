@@ -8,6 +8,7 @@
 #include "models/fbx/objects/objects.h"
 
 #define FBX_OLDER_CUSTOM_RATE 14
+#define FBX_OLDER_TYPES 6
 
 namespace models {
 
@@ -16,6 +17,7 @@ namespace models {
 		stock::text name;
 		int64_t id = 0;
 		int64_t mesh = 0;
+		int64_t trim = 0;
 		int32_t element = -1;
 		int32_t picture = -1;
 		fbx_class kind = fbx_class::OTHER;

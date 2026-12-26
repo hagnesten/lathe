@@ -423,6 +423,8 @@ What Lathe reads of each kind of model is in [play.md](play.md#models-from-files
 | USD | `UsdPreviewSurface` and the plain inputs of MaterialX surfaces |
 | COLLADA, 3DS | the color, clearness, shine and glow; no metal |
 
+Trimmed surfaces of FBX files, such as a panel with round holes from Maya or Rhino, are cut along their edges and turned into triangles. What an FBX file asks for and Lathe leaves out is told in the import notes of the model.
+
 Separate pictures of roughness, metal and opacity are [joined](play.md#pictures-that-are-joined) as Lathe draws them. When a material looks wrong, give the part one of [your own](materials.md).
 
 ## Ground from heights

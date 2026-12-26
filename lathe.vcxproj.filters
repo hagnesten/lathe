@@ -3031,6 +3031,9 @@
     <Filter Include="src\models\fbx\geometry">
       <UniqueIdentifier>{A693A659-C705-30D3-88FA-673FA5666EC9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\fbx\hiding">
+      <UniqueIdentifier>{3BEA9AB5-9133-5530-A48D-7AC86487E590}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\fbx\layers">
       <UniqueIdentifier>{7A80907D-A02E-248D-D980-DB5B2745CA4C}</UniqueIdentifier>
     </Filter>
@@ -3064,8 +3067,14 @@
     <Filter Include="src\models\fbx\skins">
       <UniqueIdentifier>{0A844195-F0FA-1F67-5F73-11A2B4D76DD4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\fbx\spreading">
+      <UniqueIdentifier>{7DFB4E4E-24E0-56A8-BDB1-37055DDD1EC5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\fbx\surfaces">
       <UniqueIdentifier>{CE193141-B345-8BF6-DCE4-FA309824391D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\trims">
+      <UniqueIdentifier>{95E0BC25-FE2F-5F32-B3B6-B82DB5145E8A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\fbx\writing">
       <UniqueIdentifier>{3B0E576B-1EC8-28F6-4C2F-478D2CCFFDE1}</UniqueIdentifier>
@@ -9693,6 +9702,9 @@
     <ClCompile Include="src\models\fbx\geometry\geometry.cpp">
       <Filter>src\models\fbx\geometry</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\fbx\hiding\hiding.cpp">
+      <Filter>src\models\fbx\hiding</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\layers\layers.cpp">
       <Filter>src\models\fbx\layers</Filter>
     </ClCompile>
@@ -9726,8 +9738,14 @@
     <ClCompile Include="src\models\fbx\skins\skins.cpp">
       <Filter>src\models\fbx\skins</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\fbx\spreading\spreading.cpp">
+      <Filter>src\models\fbx\spreading</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\surfaces\surfaces.cpp">
       <Filter>src\models\fbx\surfaces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\trims\trims.cpp">
+      <Filter>src\models\fbx\trims</Filter>
     </ClCompile>
     <ClCompile Include="src\models\fbx\writing\writing.cpp">
       <Filter>src\models\fbx\writing</Filter>
@@ -16046,6 +16064,9 @@
     <ClInclude Include="src\models\fbx\geometry\geometry.h">
       <Filter>src\models\fbx\geometry</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\fbx\hiding\hiding.h">
+      <Filter>src\models\fbx\hiding</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\fbx\layers\layers.h">
       <Filter>src\models\fbx\layers</Filter>
     </ClInclude>
@@ -16079,8 +16100,14 @@
     <ClInclude Include="src\models\fbx\skins\skins.h">
       <Filter>src\models\fbx\skins</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\fbx\spreading\spreading.h">
+      <Filter>src\models\fbx\spreading</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\fbx\surfaces\surfaces.h">
       <Filter>src\models\fbx\surfaces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\trims\trims.h">
+      <Filter>src\models\fbx\trims</Filter>
     </ClInclude>
     <ClInclude Include="src\models\fbx\writing\writing.h">
       <Filter>src\models\fbx\writing</Filter>

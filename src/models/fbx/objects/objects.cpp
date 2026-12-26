@@ -44,40 +44,38 @@ bool models::fbx_objects_read ( fbx_file& file, stock::text& why ) {
 
 models::fbx_class models::fbx_class_of ( const fbx_document& from, int32_t element ) {
 
-	const fbx_value* kind = fbx_value_of ( from, element, 2 );
+	const fbx_naming names [ ] = {
+		{ "Model", nullptr, fbx_class::MODEL },
+		{ "Geometry", "Mesh", fbx_class::GEOMETRY },
+		{ "Geometry", "Shape", fbx_class::SHAPE },
+		{ "Geometry", "NurbsSurface", fbx_class::SURFACE },
+		{ "Geometry", "Nurb", fbx_class::SURFACE },
+		{ "Geometry", "TrimNurbsSurface", fbx_class::TRIM },
+		{ "Geometry", "Boundary", fbx_class::BOUNDARY },
+		{ "Geometry", "NurbsCurve", fbx_class::EDGE },
+		{ "NodeAttribute", "Light", fbx_class::LIGHT },
+		{ "Geometry", "Patch", fbx_class::PATCH },
+		{ "NodeAttribute", "Camera", fbx_class::CAMERA },
+		{ "NodeAttribute", "LodGroup", fbx_class::LEVELS },
+		{ "NodeAttribute", "LODGroup", fbx_class::LEVELS },
+		{ "LayeredTexture", nullptr, fbx_class::LAYERED },
+		{ "Material", nullptr, fbx_class::MATERIAL },
+		{ "Texture", nullptr, fbx_class::TEXTURE },
+		{ "Video", nullptr, fbx_class::VIDEO },
+		{ "Deformer", "Skin", fbx_class::SKIN },
+		{ "Deformer", "Cluster", fbx_class::CLUSTER },
+		{ "Deformer", "BlendShape", fbx_class::BLEND },
+		{ "Deformer", "BlendShapeChannel", fbx_class::CHANNEL },
+		{ "AnimationStack", nullptr, fbx_class::STACK },
+		{ "AnimationLayer", nullptr, fbx_class::LAYER },
+		{ "AnimationCurveNode", nullptr, fbx_class::CURVE_NODE },
+		{ "AnimationCurve", nullptr, fbx_class::CURVE }
+	};
+	const fbx_value* sort = fbx_value_of ( from, element, 2 );
 
-	if ( fbx_is ( from, element, "Model" ) )
-		return fbx_class::MODEL;
-
-	if ( fbx_is ( from, element, "Geometry" ) )
-		return fbx_value_is ( from, kind, "Mesh" ) ? fbx_class::GEOMETRY : fbx_value_is ( from, kind, "Shape" ) ? fbx_class::SHAPE : fbx_class::OTHER;
-
-	if ( fbx_is ( from, element, "NodeAttribute" ) )
-		return fbx_value_is ( from, kind, "Light" ) ? fbx_class::LIGHT : fbx_value_is ( from, kind, "Camera" ) ? fbx_class::CAMERA : fbx_class::OTHER;
-
-	if ( fbx_is ( from, element, "Material" ) )
-		return fbx_class::MATERIAL;
-
-	if ( fbx_is ( from, element, "Texture" ) )
-		return fbx_class::TEXTURE;
-
-	if ( fbx_is ( from, element, "Video" ) )
-		return fbx_class::VIDEO;
-
-	if ( fbx_is ( from, element, "Deformer" ) )
-		return fbx_value_is ( from, kind, "Skin" ) ? fbx_class::SKIN : fbx_value_is ( from, kind, "Cluster" ) ? fbx_class::CLUSTER : fbx_value_is ( from, kind, "BlendShape" ) ? fbx_class::BLEND : fbx_value_is ( from, kind, "BlendShapeChannel" ) ? fbx_class::CHANNEL : fbx_class::OTHER;
-
-	if ( fbx_is ( from, element, "AnimationStack" ) )
-		return fbx_class::STACK;
-
-	if ( fbx_is ( from, element, "AnimationLayer" ) )
-		return fbx_class::LAYER;
-
-	if ( fbx_is ( from, element, "AnimationCurveNode" ) )
-		return fbx_class::CURVE_NODE;
-
-	if ( fbx_is ( from, element, "AnimationCurve" ) )
-		return fbx_class::CURVE;
+	for ( const fbx_naming& one : names )
+		if ( fbx_is ( from, element, one.element ) && ( !one.sort || fbx_value_is ( from, sort, one.sort ) ) )
+			return one.kind;
 
 	return fbx_class::OTHER;
 

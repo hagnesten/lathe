@@ -9,6 +9,14 @@ int32_t models::fbx_skin_of ( const fbx_file& file, int32_t geometry ) {
 
 }
 
+bool models::fbx_skin_twists ( const fbx_file& file, int32_t skin_object ) {
+
+	const fbx_value* kind = fbx_value_of ( file.document, fbx_child ( file.document, file.objects [ skin_object ].element, "SkinningType" ), 0 );
+
+	return fbx_value_is ( file.document, kind, "DualQuaternion" ) || fbx_value_is ( file.document, kind, "Blend" );
+
+}
+
 bool models::fbx_skin_read ( fbx_file& file, int32_t skin_object, int32_t points, int32_t mesh_node, const stock::matrix4& shape, model& out, binding& made, stock::text& why ) {
 
 	const fbx_document& from = file.document;

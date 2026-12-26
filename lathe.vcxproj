@@ -3620,6 +3620,10 @@
       <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\models\fbx\hiding\hiding.cpp">
+      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\layers\layers.cpp">
       <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
@@ -3664,8 +3668,16 @@
       <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\models\fbx\spreading\spreading.cpp">
+      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\surfaces\surfaces.cpp">
       <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
+      <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\trims\trims.cpp">
+      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\writing\writing.cpp">
@@ -9231,6 +9243,7 @@
     <ClInclude Include="src\models\fbx\curves\curves.h" />
     <ClInclude Include="src\models\fbx\document\document.h" />
     <ClInclude Include="src\models\fbx\geometry\geometry.h" />
+    <ClInclude Include="src\models\fbx\hiding\hiding.h" />
     <ClInclude Include="src\models\fbx\layers\layers.h" />
     <ClInclude Include="src\models\fbx\materials\materials.h" />
     <ClInclude Include="src\models\fbx\modern\modern.h" />
@@ -9242,7 +9255,9 @@
     <ClInclude Include="src\models\fbx\reading\reading.h" />
     <ClInclude Include="src\models\fbx\records\records.h" />
     <ClInclude Include="src\models\fbx\skins\skins.h" />
+    <ClInclude Include="src\models\fbx\spreading\spreading.h" />
     <ClInclude Include="src\models\fbx\surfaces\surfaces.h" />
+    <ClInclude Include="src\models\fbx\trims\trims.h" />
     <ClInclude Include="src\models\fbx\writing\writing.h" />
     <ClInclude Include="src\models\finishing\finishing.h" />
     <ClInclude Include="src\models\fitting\fitting.h" />

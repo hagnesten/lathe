@@ -11,6 +11,8 @@ namespace models {
 
 	bool fbx_load ( const stock::text& path, model& out, stock::text& why );
 
+	bool fbx_within ( const model& made );
+
 	bool fbx_read ( const uint8_t* bytes, int64_t size, const stock::text& folder, model& out, stock::text& why );
 
 	bool fbx_parse ( const uint8_t* bytes, int64_t size, fbx_document& out, stock::text& why );

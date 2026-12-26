@@ -15,6 +15,8 @@
 #define FORM_PATCH_DEPTH 7
 #define FORM_PATCH_REACH 0.001
 #define FORM_PATCH_TRIM_REACH 0.0005
+#define FORM_PATCH_TRIM_SHARE 0.002
+#define FORM_PATCH_FINE_LOOPS 256
 #define FORM_PATCH_VOTES 5
 
 namespace models {
@@ -47,7 +49,9 @@ namespace models {
 
 	bool form_quilt_trim ( form_quilt& one, const form_trims& trims, stock::text& why );
 
-	bool form_quilt_curve ( const form_quilt& one, const form_curve& curve, double low, double high, stock::list < form_spot >& loop );
+	bool form_quilt_curve ( const form_quilt& one, const form_curve& curve, double low, double high, double fine, stock::list < form_spot >& loop );
+
+	void form_loop_settle ( const form_surface& surface, stock::list < form_spot >& loop );
 
 	bool form_quilt_mesh ( const form_quilt& one, form_mesh& out, stock::text& why );
 

@@ -323,8 +323,10 @@ bool models::form_surface_spline_faces ( const form_surface& one, const form_spo
 
 	form_point facing = form_cross ( out.along, out.across );
 	double strength = form_length ( facing );
+	double wide = stock::max ( form_length ( out.along ), form_length ( out.across ) );
+	double narrow = stock::min ( form_length ( out.along ), form_length ( out.across ) );
 
-	bool faces = strength > 1.0e-9 * form_length ( out.along ) * form_length ( out.across ) && strength > 0.0;
+	bool faces = narrow > wide * 1.0e-9 && strength > 1.0e-9 * wide * narrow;
 
 	out.normal = faces ? form_scaled ( facing, 1.0 / strength ) : form_point ( );
 

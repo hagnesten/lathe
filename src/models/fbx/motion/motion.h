@@ -46,11 +46,15 @@ namespace models {
 
 	int32_t fbx_track_find ( const fbx_file& file, int32_t holder, stock::list < fbx_track >& tracks, stock::list < int32_t >& track_of, int32_t& offset );
 
+	int32_t fbx_track_open ( const fbx_file& file, int32_t node, stock::list < fbx_track >& tracks, stock::list < int32_t >& track_of );
+
+	void fbx_times_join ( stock::list < int64_t >& times, const stock::list < int64_t >& more );
+
 	void fbx_track_sample ( const fbx_document& from, const stock::list < fbx_motion_layer >& layers, const fbx_track& track, int64_t time, double* out );
 
 	void fbx_track_times ( const fbx_document& from, const stock::list < fbx_motion_layer >& layers, const fbx_track& track, int64_t start, int64_t stop, double frames, stock::list < int64_t >& out );
 
-	void fbx_track_bake ( const fbx_file& file, const stock::list < fbx_motion_layer >& layers, const fbx_track& track, const stock::list < int64_t >& times, int64_t start, model_clip& clip );
+	void fbx_track_bake ( const fbx_file& file, const stock::list < fbx_motion_layer >& layers, const fbx_track& track, const fbx_track* above, int32_t parent, const stock::list < int64_t >& times, int64_t start, model_clip& clip );
 
 	bool fbx_channel_still ( const model_channel& channel, const float* rest, int32_t parts );
 

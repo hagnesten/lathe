@@ -136,7 +136,9 @@ void models::fbx_look_apply ( const fbx_look& look, model_part& part ) {
 
 int32_t models::fbx_texture_for ( const fbx_file& file, int32_t material, const char* slot ) {
 
-	return fbx_down_named ( file, material, fbx_class::TEXTURE, slot );
+	int32_t found = fbx_down_named ( file, material, fbx_class::TEXTURE, slot );
+
+	return found >= 0 ? found : fbx_down ( file, fbx_down_named ( file, material, fbx_class::LAYERED, slot ), fbx_class::TEXTURE );
 
 }
 

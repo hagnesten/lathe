@@ -8,6 +8,7 @@
 #define FORM_POLES_MOST 1048576
 #define FORM_WALK_DEPTH 12
 #define FORM_WALK_POINTS 65536
+#define FORM_WALK_PIECES 4096
 #define FORM_TURN_STEP 0.2617993877991494
 #define FORM_WHOLE_TURN 6.283185307179586
 #define FORM_SEARCH_STEPS 24
@@ -67,6 +68,8 @@ namespace models {
 	form_point form_curve_at ( const form_curve& one, double at );
 
 	double form_curve_find ( const form_curve& one, const form_point& point );
+
+	void form_curve_stops ( const form_curve& one, double first, double last, int32_t pieces, stock::list < double >& out );
 
 	void form_curve_walk ( const form_curve& one, double first, double last, double reach, stock::list < form_point >& out );
 

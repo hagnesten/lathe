@@ -18,7 +18,7 @@ void models::fbx_attributes ( const fbx_file& file, model& out ) {
 			int32_t holder = file.links [ up ].parent;
 			int32_t node = holder >= 0 && file.objects [ holder ].kind == fbx_class::MODEL ? file.objects [ holder ].node : -1;
 
-			if ( node < 0 || out.lamps.count ( ) + out.cameras.count ( ) >= MODEL_FIXTURES_MOST )
+			if ( node < 0 || file.hidden [ node ] || out.lamps.count ( ) + out.cameras.count ( ) >= MODEL_FIXTURES_MOST )
 				continue;
 
 			if ( file.objects [ o ].kind == fbx_class::LIGHT ) {
@@ -27,6 +27,7 @@ void models::fbx_attributes ( const fbx_file& file, model& out ) {
 
 				lamp.node = node;
 				fbx_light ( file, o, watts, lamp );
+				fbx_aim ( file, out, node, lamp.ahead, lamp.up );
 				out.lamps.push ( lamp );
 
 			} else if ( fbx_object_whole ( file, o, "CameraProjectionType", 0 ) == 0 ) {
@@ -35,6 +36,7 @@ void models::fbx_attributes ( const fbx_file& file, model& out ) {
 
 				camera.node = node;
 				fbx_camera ( file, o, camera );
+				fbx_aim ( file, out, node, camera.ahead, camera.up );
 				out.cameras.push ( camera );
 
 			}
@@ -42,6 +44,32 @@ void models::fbx_attributes ( const fbx_file& file, model& out ) {
 		}
 
 	}
+
+}
+
+void models::fbx_aim ( const fbx_file& file, const model& out, int32_t node, stock::vector3& ahead, stock::vector3& up ) {
+
+	int32_t target = fbx_down_named ( file, file.models [ node ], fbx_class::MODEL, "LookAtProperty" );
+	int32_t aimed = target >= 0 ? file.objects [ target ].node : -1;
+
+	if ( aimed < 0 )
+		return;
+
+	const stock::matrix4& own = out.nodes [ node ].rest_world;
+	const stock::matrix4& back = out.nodes [ node ].rest_inverse;
+	const stock::vector4& to = out.nodes [ aimed ].rest_world.columns [ 3 ];
+	stock::vector3 way = stock::vector3 { to.x, to.y, to.z } - stock::vector3 { own.columns [ 3 ].x, own.columns [ 3 ].y, own.columns [ 3 ].z };
+
+	if ( !( stock::length ( way ) > 0.0f ) || stock::dot ( stock::normalize ( way ), stock::normalize ( stock::transform_vector ( own, ahead ) ) ) > FBX_AIM_SAME )
+		return;
+
+	stock::vector3 across = stock::cross ( way, { 0.0f, 1.0f, 0.0f } );
+
+	if ( !( stock::length ( across ) > stock::length ( way ) * 0.001f ) )
+		across = stock::cross ( way, { 0.0f, 0.0f, -1.0f } );
+
+	ahead = stock::normalize ( stock::transform_vector ( back, way ) );
+	up = stock::normalize ( stock::transform_vector ( back, stock::cross ( across, way ) ) );
 
 }
 
@@ -112,12 +140,22 @@ void models::fbx_camera ( const fbx_file& file, int32_t object, model_camera& ma
 
 	}
 
+	if ( mode == 2 && film_width > 0.0 && film_height > 0.0 )
+		across = upward * film_width / film_height;
+
+	double aside = film_width > 0.0 ? fbx_object_real ( file, object, "FilmOffsetX", 0.0 ) / film_width * across : 0.0;
+	double above = film_height > 0.0 ? fbx_object_real ( file, object, "FilmOffsetY", 0.0 ) / film_height * upward : 0.0;
+
 	if ( fbx_object_whole ( file, object, "GateFit", 0 ) == FBX_GATE_HORIZONTAL && across > 0.0 && wide > 0.0 && high > 0.0 )
 		upward = across * high / wide;
 
 	if ( upward > 0.0 && stock::is_finite ( upward ) )
 		made.field = fixture_real ( 2.0 * stock::atan2 ( upward, 1.0 ) / stock::radians_per_degree, made.field );
 
+	double wideness = wide > 0.0 && high > 0.0 ? upward * wide / high : across;
+
+	made.shift [ 0 ] = wideness > 0.0 ? stock::clamp ( fixture_real ( aside / wideness, 0.0f ), -FBX_SHIFT_MOST, FBX_SHIFT_MOST ) : 0.0f;
+	made.shift [ 1 ] = upward > 0.0 ? stock::clamp ( fixture_real ( above / upward, 0.0f ), -FBX_SHIFT_MOST, FBX_SHIFT_MOST ) : 0.0f;
 	made.ahead = fbx_axis ( file, { 1.0f, 0.0f, 0.0f } );
 	made.up = fbx_axis ( file, { 0.0f, 1.0f, 0.0f } );
 	made.near = fixture_real ( fbx_object_real ( file, object, "NearPlane", made.near / unit ), 0.0f ) * unit;

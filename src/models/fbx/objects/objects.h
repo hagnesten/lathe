@@ -9,6 +9,9 @@
 
 #define FBX_TICKS_PER_SECOND 46186158000ll
 #define FBX_FRAMES_DEFAULT 30.0
+#define FBX_INHERIT_LATE 0
+#define FBX_INHERIT_ALL 1
+#define FBX_INHERIT_UNSIZED 2
 
 namespace models {
 
@@ -29,8 +32,23 @@ namespace models {
 		BLEND,
 		CHANNEL,
 		SHAPE,
+		SURFACE,
+		TRIM,
+		BOUNDARY,
+		EDGE,
 		LIGHT,
-		CAMERA
+		CAMERA,
+		LAYERED,
+		LEVELS,
+		PATCH
+
+	};
+
+	struct fbx_naming {
+
+		const char* element = nullptr;
+		const char* sort = nullptr;
+		fbx_class kind = fbx_class::OTHER;
 
 	};
 
@@ -74,6 +92,7 @@ namespace models {
 		double shape_turn [ 3 ] = { 0.0, 0.0, 0.0 };
 		double shape_size [ 3 ] = { 1.0, 1.0, 1.0 };
 		int32_t order = 0;
+		int32_t inherit = FBX_INHERIT_ALL;
 
 	};
 
@@ -96,12 +115,14 @@ namespace models {
 		stock::list < int32_t > models;
 		stock::list < fbx_placing > placings;
 		stock::list < stock::matrix4 > worlds;
+		stock::list < uint8_t > hidden;
 		stock::list < fbx_morph_channel > morphs;
 		stock::matrix4 turn;
 		stock::matrix4 turn_back;
 		double frames = FBX_FRAMES_DEFAULT;
 		double unit = 0.01;
 		stock::text folder;
+		int64_t work = 0;
 
 	};
 

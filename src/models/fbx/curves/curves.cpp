@@ -80,6 +80,57 @@ int32_t models::fbx_curve_flags ( const fbx_document& from, const fbx_curve& cur
 
 }
 
+double models::fbx_curve_datum ( const fbx_document& from, const fbx_curve& curve, int32_t key, int32_t part ) {
+
+	int32_t attr = key >= 0 && key < curve.attrs.count ( ) ? curve.attrs [ key ] : -1;
+	double value = attr >= 0 ? fbx_real_at ( from, curve.data, attr * 4 + part ) : 0.0;
+
+	return stock::is_finite ( value ) ? value : 0.0;
+
+}
+
+double models::fbx_curve_share ( const fbx_document& from, const fbx_curve& curve, int32_t key, bool left ) {
+
+	double value = fbx_curve_datum ( from, curve, key, 2 );
+	uint32_t bits = value >= 1.0 && value < 4294967296.0 ? static_cast < uint32_t > ( value ) : stock::float_bits ( static_cast < float > ( value ) );
+	uint32_t half = left ? bits >> 16 : bits & 0xffff;
+
+	if ( ( fbx_curve_flags ( from, curve, key ) & ( left ? FBX_KEY_HEAVY_LEFT : FBX_KEY_HEAVY_RIGHT ) ) == 0 )
+		return 1.0 / 3.0;
+
+	return stock::clamp ( static_cast < double > ( half ) / FBX_KEY_WEIGHT, 0.0001, 1.0 );
+
+}
+
+double models::fbx_curve_tension ( const fbx_document& from, const fbx_curve& curve, int32_t key, bool left ) {
+
+	double tension = fbx_curve_datum ( from, curve, key, 0 );
+	double skew = fbx_curve_datum ( from, curve, key, 1 );
+	double bias = fbx_curve_datum ( from, curve, key, 2 );
+	int32_t before = stock::max ( key - 1, 0 );
+	int32_t after = stock::min ( key + 1, curve.keys - 1 );
+	double value = fbx_real_at ( from, curve.values, key );
+	double early = value - fbx_real_at ( from, curve.values, before );
+	double late = fbx_real_at ( from, curve.values, after ) - value;
+	double span = static_cast < double > ( fbx_whole_at ( from, curve.times, after ) - fbx_whole_at ( from, curve.times, before ) ) / static_cast < double > ( FBX_TICKS_PER_SECOND );
+	double turned = left ? -skew : skew;
+	double slope = ( 1.0 - tension ) * ( ( 1.0 + bias ) * ( 1.0 + turned ) * early + ( 1.0 - bias ) * ( 1.0 - turned ) * late );
+
+	if ( before == key || after == key )
+		slope = ( 1.0 - tension ) * ( early + late );
+
+	return span > 0.0 && stock::is_finite ( slope ) ? slope / span : 0.0;
+
+}
+
+double models::fbx_curve_bend ( double near, double far, double part ) {
+
+	double back = 1.0 - part;
+
+	return 3.0 * back * back * part * near + 3.0 * back * part * part * far + part * part * part;
+
+}
+
 double models::fbx_curve_value ( const fbx_document& from, const fbx_curve& curve, int64_t time ) {
 
 	int32_t keys = curve.keys;
@@ -124,16 +175,33 @@ double models::fbx_curve_value ( const fbx_document& from, const fbx_curve& curv
 	if ( ( flags & FBX_KEY_CUBIC ) == 0 )
 		return before + ( after - before ) * s;
 
-	int32_t attr = curve.attrs [ low ];
 	double gap = static_cast < double > ( late - early ) / static_cast < double > ( FBX_TICKS_PER_SECOND );
-	double leaving = attr >= 0 ? fbx_real_at ( from, curve.data, attr * 4 ) : 0.0;
-	double arriving = attr >= 0 ? fbx_real_at ( from, curve.data, attr * 4 + 1 ) : 0.0;
-	double s2 = s * s;
-	double s3 = s2 * s;
+	bool eased = ( flags & FBX_KEY_TENSION ) != 0;
+	bool next_eased = ( fbx_curve_flags ( from, curve, high ) & ( FBX_KEY_CUBIC | FBX_KEY_TENSION ) ) == ( FBX_KEY_CUBIC | FBX_KEY_TENSION );
+	double leaving = eased ? fbx_curve_tension ( from, curve, low, false ) : fbx_curve_datum ( from, curve, low, 0 );
+	double arriving = next_eased || eased ? fbx_curve_tension ( from, curve, high, true ) : fbx_curve_datum ( from, curve, low, 1 );
+	double near = eased ? 1.0 / 3.0 : fbx_curve_share ( from, curve, low, false );
+	double far = eased ? 1.0 / 3.0 : fbx_curve_share ( from, curve, low, true );
 
-	leaving = stock::is_finite ( leaving ) ? leaving : 0.0;
-	arriving = stock::is_finite ( arriving ) ? arriving : 0.0;
+	if ( !eased && ( flags & ( FBX_KEY_HEAVY_LEFT | FBX_KEY_HEAVY_RIGHT ) ) != 0 ) {
 
-	return ( 2.0 * s3 - 3.0 * s2 + 1.0 ) * before + ( s3 - 2.0 * s2 + s ) * gap * leaving + ( -2.0 * s3 + 3.0 * s2 ) * after + ( s3 - s2 ) * gap * arriving;
+		double least = 0.0;
+		double most = 1.0;
+
+		for ( int32_t i = 0; i < FBX_KEY_HALVINGS; i++ ) {
+
+			double half = ( least + most ) * 0.5;
+
+			( fbx_curve_bend ( near, 1.0 - far, half ) < s ? least : most ) = half;
+
+		}
+
+		s = ( least + most ) * 0.5;
+
+	}
+
+	double back = 1.0 - s;
+
+	return back * back * back * before + 3.0 * back * back * s * ( before + leaving * gap * near ) + 3.0 * back * s * s * ( after - arriving * gap * far ) + s * s * s * after;
 
 }

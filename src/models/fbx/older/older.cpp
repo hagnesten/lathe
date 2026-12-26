@@ -305,18 +305,18 @@ bool models::fbx_older_stage ( const fbx_older_run& run, const stock::text& name
 
 void models::fbx_older_object_read ( fbx_older_run& run, int32_t element ) {
 
-	const char* const types [ 5 ] = { "Model", "Material", "Texture", "Video", "Deformer" };
-	const fbx_class kinds [ 5 ] = { fbx_class::MODEL, fbx_class::MATERIAL, fbx_class::TEXTURE, fbx_class::VIDEO, fbx_class::SKIN };
+	const char* const types [ FBX_OLDER_TYPES ] = { "Model", "Material", "Texture", "Video", "Deformer", "Geometry" };
+	const fbx_class kinds [ FBX_OLDER_TYPES ] = { fbx_class::MODEL, fbx_class::MATERIAL, fbx_class::TEXTURE, fbx_class::VIDEO, fbx_class::SKIN, fbx_class::GEOMETRY };
 	fbx_older_object made;
 	stock::text kind = fbx_text_of ( *run.in, element, 1 );
 	int32_t type = 0;
 
-	while ( type < 5 && !fbx_is ( *run.in, element, types [ type ] ) )
+	while ( type < FBX_OLDER_TYPES && !fbx_is ( *run.in, element, types [ type ] ) )
 		type++;
 
 	made.name = fbx_text_of ( *run.in, element, 0 );
 
-	if ( type == 5 || made.name.empty ( ) || run.places.has ( made.name ) || ( type == 0 && fbx_older_stage ( run, made.name ) ) )
+	if ( type == FBX_OLDER_TYPES || made.name.empty ( ) || run.places.has ( made.name ) || ( type == 0 && fbx_older_stage ( run, made.name ) ) )
 		return;
 
 	made.kind = kinds [ type ];
@@ -355,6 +355,13 @@ void models::fbx_older_model ( fbx_older_run& run, int32_t element, const stock:
 
 	}
 
+	if ( kind == "TrimNurbsSurface" ) {
+
+		fbx_older_make ( run, "Geometry", into.name, kind.get ( ), into.trim );
+		fbx_older_link ( run, into.trim, into.id, nullptr );
+
+	}
+
 	if ( !surface && fbx_child ( in, element, "Vertices" ) < 0 )
 		return;
 
@@ -364,7 +371,7 @@ void models::fbx_older_model ( fbx_older_run& run, int32_t element, const stock:
 		if ( at != properties && !fbx_is ( in, at, "Shape" ) )
 			fbx_older_copy ( run, at, mesh );
 
-	fbx_older_link ( run, into.mesh, into.id, nullptr );
+	fbx_older_link ( run, into.mesh, into.trim > 0 ? into.trim : into.id, nullptr );
 
 	for ( int32_t at = fbx_child ( in, element, "Shape" ); at >= 0 && !run.full && into.shapes.count ( ) <= MODEL_MORPHS_MOST; at = fbx_sibling ( in, at, "Shape" ) )
 		fbx_older_shape ( run, at, properties, blend, into );
@@ -443,7 +450,9 @@ void models::fbx_older_links ( fbx_older_run& run ) {
 		else if ( modeled && below.kind == fbx_class::TEXTURE )
 			run.found [ *parent ].pictures.push ( *child );
 		else if ( modeled && below.kind == fbx_class::SKIN )
-			fbx_older_link ( run, below.id, run.found [ *parent ].mesh, nullptr );
+			fbx_older_link ( run, below.id, run.found [ *parent ].trim > 0 ? run.found [ *parent ].trim : run.found [ *parent ].mesh, nullptr );
+		else if ( modeled && below.kind == fbx_class::GEOMETRY && run.found [ *parent ].trim > 0 )
+			fbx_older_link ( run, below.id, run.found [ *parent ].trim, nullptr );
 		else
 			fbx_older_link ( run, below.id, parent ? run.found [ *parent ].id : 0, named ? property.get ( ) : nullptr );
 

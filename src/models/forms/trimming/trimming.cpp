@@ -87,14 +87,27 @@ bool models::form_quilt_ready ( form_quilt& one, const stock::list < double >& p
 
 }
 
-bool models::form_quilt_curve ( const form_quilt& one, const form_curve& curve, double low, double high, stock::list < form_spot >& loop ) {
+bool models::form_quilt_curve ( const form_quilt& one, const form_curve& curve, double low, double high, double fine, stock::list < form_spot >& loop ) {
 
 	const form_surface& surface = one.surface;
 	stock::list < form_point > walked;
 	double first = 0.0;
 	double last = 0.0;
+	double reach = FORM_PATCH_TRIM_REACH;
+	form_spot least = { 1.0e300, 1.0e300 };
+	form_spot most = { -1.0e300, -1.0e300 };
 	if ( !form_curve_fine ( curve ) )
 		return false;
+
+	for ( const form_point& pole : curve.spline.poles ) {
+
+		least = { stock::min ( least.u, pole.x ), stock::min ( least.v, pole.y ) };
+		most = { stock::max ( most.u, pole.x ), stock::max ( most.v, pole.y ) };
+
+	}
+
+	if ( fine > 0.0 )
+		reach = stock::clamp ( stock::max ( most.u - least.u, most.v - least.v ) * fine, reach * 1.0e-3, reach );
 
 	form_curve_range ( curve, first, last );
 	if ( high > low ) {
@@ -104,15 +117,15 @@ bool models::form_quilt_curve ( const form_quilt& one, const form_curve& curve, 
 
 	}
 
-	form_curve_walk ( curve, first, last, FORM_PATCH_TRIM_REACH, walked );
+	form_curve_walk ( curve, first, last, reach, walked );
 	for ( const form_point& at : walked ) {
 
 		form_spot spot;
 		if ( !form_finite ( at ) )
 			return false;
 
-		spot.u = surface.lows [ 0 ] + stock::clamp ( at.x, 0.0, 1.0 ) * ( surface.highs [ 0 ] - surface.lows [ 0 ] );
-		spot.v = surface.lows [ 1 ] + stock::clamp ( at.y, 0.0, 1.0 ) * ( surface.highs [ 1 ] - surface.lows [ 1 ] );
+		spot.u = surface.lows [ 0 ] + ( surface.turns [ 0 ] > 0.0 ? at.x : stock::clamp ( at.x, 0.0, 1.0 ) ) * ( surface.highs [ 0 ] - surface.lows [ 0 ] );
+		spot.v = surface.lows [ 1 ] + ( surface.turns [ 1 ] > 0.0 ? at.y : stock::clamp ( at.y, 0.0, 1.0 ) ) * ( surface.highs [ 1 ] - surface.lows [ 1 ] );
 		if ( loop.empty ( ) || loop.back ( ).u != spot.u || loop.back ( ).v != spot.v )
 			loop.push ( spot );
 
@@ -168,7 +181,7 @@ bool models::form_quilt_trim ( form_quilt& one, const form_trims& trims, stock::
 			}
 
 			bool ranged = curve < trims.lows.count ( ) && curve < trims.highs.count ( );
-			if ( !form_quilt_curve ( one, made, ranged ? trims.lows [ curve ] : 0.0, ranged ? trims.highs [ curve ] : 0.0, loop ) )
+			if ( !form_quilt_curve ( one, made, ranged ? trims.lows [ curve ] : 0.0, ranged ? trims.highs [ curve ] : 0.0, trims.loops.count ( ) <= FORM_PATCH_FINE_LOOPS ? FORM_PATCH_TRIM_SHARE : 0.0, loop ) )
 				return false;
 
 			if ( total + loop.count ( ) > FORM_PATCH_SPOTS_MOST ) {
@@ -186,6 +199,7 @@ bool models::form_quilt_trim ( form_quilt& one, const form_trims& trims, stock::
 		while ( loop.count ( ) > 1 && loop.back ( ).u == loop [ 0 ].u && loop.back ( ).v == loop [ 0 ].v )
 			loop.pop ( );
 
+		form_loop_settle ( surface, loop );
 		total += loop.count ( );
 		if ( loop.count ( ) >= 3 && form_ring_area ( loop ) != 0.0 )
 			one.loops.push ( stock::move ( loop ) );
@@ -194,6 +208,28 @@ bool models::form_quilt_trim ( form_quilt& one, const form_trims& trims, stock::
 
 	why = stock::text ( );
 	return true;
+
+}
+
+void models::form_loop_settle ( const form_surface& surface, stock::list < form_spot >& loop ) {
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+
+		double low = 1.0e300;
+		double high = -1.0e300;
+		double turn = surface.turns [ side ];
+		for ( const form_spot& spot : loop ) {
+
+			low = stock::min ( low, side == 0 ? spot.u : spot.v );
+			high = stock::max ( high, side == 0 ? spot.u : spot.v );
+
+		}
+
+		double by = turn > 0.0 && !loop.empty ( ) ? stock::floor ( ( ( low + high ) * 0.5 - surface.lows [ side ] ) / turn ) * turn : 0.0;
+		for ( form_spot& spot : loop )
+			( side == 0 ? spot.u : spot.v ) -= by;
+
+	}
 
 }
 

@@ -1,46 +1,84 @@
 #include "models/fbx/surfaces/surfaces.h"
+#include "models/fbx/spreading/spreading.h"
+#include "models/fbx/trims/trims.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
-bool models::fbx_surfaces ( fbx_document& into, stock::text& why ) {
+bool models::fbx_surfaces ( fbx_file& file, model& out, stock::text& why ) {
 
-	int32_t objects = fbx_child ( into, 0, "Objects" );
+	stock::list < int32_t > made;
+	int32_t left = 0;
 
-	for ( int32_t at = fbx_child ( into, objects, "Geometry" ); at >= 0; at = fbx_sibling ( into, at, "Geometry" ) ) {
+	for ( int32_t o = 0; o < file.objects.count ( ); o++ ) {
 
-		if ( !fbx_value_is ( into, fbx_value_of ( into, at, 2 ), "NurbsSurface" ) || fbx_surface ( into, at, why ) )
+		bool trimmed = file.objects [ o ].kind == fbx_class::TRIM;
+		bool plain = file.objects [ o ].kind == fbx_class::SURFACE && ( fbx_up ( file, o, fbx_class::MODEL ) >= 0 || fbx_up ( file, o, fbx_class::TRIM ) < 0 );
+		bool cut = true;
+
+		if ( !trimmed && !plain )
 			continue;
 
-		why = stock::writer ( ).add ( "in the surface " ).add ( fbx_object_named ( into, at ) ).add ( ", " ).add ( why ).take ( );
+		if ( trimmed ? !fbx_trim ( file, o, cut, why ) : !fbx_surface ( file, o, why ) ) {
 
-		return false;
+			why = stock::writer ( ).add ( trimmed ? "in the trimmed surface " : "in the surface " ).add ( fbx_object_name ( file, o ) ).add ( ", " ).add ( why ).take ( );
+
+			return false;
+
+		}
+
+		if ( cut )
+			made.push ( o );
+		else
+			left++;
 
 	}
+
+	for ( int32_t o : made )
+		file.objects [ o ].kind = fbx_class::GEOMETRY;
+
+	if ( left > 0 )
+		out.remark = stock::writer ( ).number ( left ).add ( left == 1 ? " trimmed surface left out because its edges could not be followed" : " trimmed surfaces left out because their edges could not be followed" ).take ( );
 
 	return true;
 
 }
 
-bool models::fbx_surface ( fbx_document& into, int32_t geometry, stock::text& why ) {
+bool models::fbx_surface_open ( const fbx_document& from, int32_t element, fbx_surface_side* sides, fbx_value& points, stock::text& why ) {
 
-	fbx_surface_side sides [ 2 ];
-
-	if ( !fbx_surface_side_read ( into, geometry, 0, sides [ 0 ], why ) || !fbx_surface_side_read ( into, geometry, 1, sides [ 1 ], why ) )
+	if ( !fbx_surface_side_read ( from, element, 0, sides [ 0 ], why ) || !fbx_surface_side_read ( from, element, 1, sides [ 1 ], why ) )
 		return false;
 
-	const fbx_value* points = fbx_array_of ( into, geometry, "Points" );
+	const fbx_value* held = fbx_array_of ( from, element, "Points" );
 	int64_t needed = static_cast < int64_t > ( sides [ 0 ].held ) * sides [ 1 ].held * 4;
-	int32_t wide = sides [ 0 ].at.count ( );
-	int32_t tall = sides [ 1 ].at.count ( );
 
-	if ( fbx_array_count ( points ) != needed ) {
+	if ( fbx_array_count ( held ) == needed ) {
 
-		why = stock::writer ( ).number ( needed ).add ( " numbers place its points and the file has " ).number ( fbx_array_count ( points ) ).take ( );
+		points = *held;
 
-		return false;
+		return true;
 
 	}
+
+	why = stock::writer ( ).number ( needed ).add ( " numbers place its points and the file has " ).number ( fbx_array_count ( held ) ).take ( );
+
+	return false;
+
+}
+
+bool models::fbx_surface ( fbx_file& file, int32_t object, stock::text& why ) {
+
+	fbx_document& into = file.document;
+	int32_t geometry = file.objects [ object ].element;
+	fbx_surface_side sides [ 2 ];
+	fbx_net net;
+
+	if ( !fbx_surface_open ( into, geometry, sides, net.points, why ) )
+		return false;
+
+	int32_t wide = sides [ 0 ].at.count ( );
+	int32_t tall = sides [ 1 ].at.count ( );
+	double reach = 0.0;
 
 	if ( static_cast < int64_t > ( wide ) * tall * sides [ 0 ].order * sides [ 1 ].order > FBX_SURFACE_WORK_MOST ) {
 
@@ -50,50 +88,31 @@ bool models::fbx_surface ( fbx_document& into, int32_t geometry, stock::text& wh
 
 	}
 
-	fbx_value held = *points;
-	bool flips = fbx_whole_of ( into, fbx_child ( into, geometry, "FlipNormals" ), 0, 0 ) != 0;
-	stock::list < double > places;
-	stock::list < double > normals;
-	stock::list < double > uvs;
-	stock::list < int64_t > corners;
-	double reach = 0.0;
+	net.sides = sides;
+	net.flips = fbx_whole_of ( into, fbx_child ( into, geometry, "FlipNormals" ), 0, 0 ) != 0;
 
 	for ( int32_t y = 0; y < tall; y++ ) {
 
 		for ( int32_t x = 0; x < wide; x++ ) {
 
-			double u = sides [ 0 ].at [ x ];
-			double v = sides [ 1 ].at [ y ];
-			double inner_u = u + ( ( sides [ 0 ].first + sides [ 0 ].last ) * 0.5 - u ) * FBX_SURFACE_NUDGE;
-			double inner_v = v + ( ( sides [ 1 ].first + sides [ 1 ].last ) * 0.5 - v ) * FBX_SURFACE_NUDGE;
 			double normal [ 3 ] = { 0.0, 0.0, 0.0 };
 			fbx_surface_spot spot;
-			fbx_surface_spot near;
 
-			fbx_surface_at ( into, &held, sides, u, v, spot );
-
-			if ( !fbx_surface_normal ( spot, normal ) ) {
-
-				fbx_surface_at ( into, &held, sides, inner_u, inner_v, near );
-				fbx_surface_normal ( near, normal );
-
-			}
+			net.spots.push ( { sides [ 0 ].at [ x ], sides [ 1 ].at [ y ] } );
+			fbx_surface_faces ( into, net.points, sides, net.spots.back ( ), spot, normal );
 
 			for ( int32_t k = 0; k < 3; k++ ) {
 
-				places.push ( spot.place [ k ] );
-				normals.push ( flips ? -normal [ k ] : normal [ k ] );
+				net.places.push ( spot.place [ k ] );
+				net.normals.push ( net.flips ? -normal [ k ] : normal [ k ] );
 
 			}
-
-			uvs.push ( ( u - sides [ 0 ].first ) / ( sides [ 0 ].last - sides [ 0 ].first ) );
-			uvs.push ( ( v - sides [ 1 ].first ) / ( sides [ 1 ].last - sides [ 1 ].first ) );
 
 		}
 
 	}
 
-	for ( double one : places )
+	for ( double one : net.places )
 		reach = stock::max ( reach, stock::abs ( one ) );
 
 	for ( int32_t y = 0; y + 1 < tall; y++ ) {
@@ -106,11 +125,11 @@ bool models::fbx_surface ( fbx_document& into, int32_t geometry, stock::text& wh
 
 			for ( int32_t c = 0; c < 4; c++ ) {
 
-				int32_t here = square [ flips ? 3 - c : c ];
+				int32_t here = square [ net.flips ? 3 - c : c ];
 				bool twice = false;
 
 				for ( int32_t k = 0; k < count; k++ )
-					twice = twice || fbx_surface_meets ( places.data ( ) + here * 3, places.data ( ) + kept [ k ] * 3, reach );
+					twice = twice || fbx_surface_meets ( net.places.data ( ) + here * 3, net.places.data ( ) + kept [ k ] * 3, reach );
 
 				if ( !twice )
 					kept [ count++ ] = here;
@@ -118,37 +137,40 @@ bool models::fbx_surface ( fbx_document& into, int32_t geometry, stock::text& wh
 			}
 
 			for ( int32_t k = 0; count >= 3 && k < count; k++ )
-				corners.push ( k + 1 < count ? kept [ k ] : -1 - static_cast < int64_t > ( kept [ k ] ) );
+				net.corners.push ( k + 1 < count ? kept [ k ] : -1 - static_cast < int64_t > ( kept [ k ] ) );
 
 		}
 
 	}
 
-	fbx_value& kind = into.values [ into.elements [ geometry ].first_value + 2 ];
+	return fbx_spread ( file, object, net, why );
 
-	kind.count = 4;
+}
 
-	bool fine = fbx_letters_add ( into, "Mesh", 4, kind.from );
+void models::fbx_surface_faces ( const fbx_document& from, const fbx_value& points, const fbx_surface_side* sides, const form_spot& at, fbx_surface_spot& out, double* normal ) {
 
-	fine = fine && fbx_surface_list ( into, geometry, "Vertices", places, stock::list < int64_t > ( ) );
-	fine = fine && fbx_surface_list ( into, geometry, "PolygonVertexIndex", stock::list < double > ( ), corners );
-	fine = fine && fbx_surface_layer ( into, geometry, "LayerElementNormal", "Normals", normals );
-	fine = fine && fbx_surface_layer ( into, geometry, "LayerElementUV", "UV", uvs );
+	double u = at.u + ( ( sides [ 0 ].first + sides [ 0 ].last ) * 0.5 - at.u ) * FBX_SURFACE_NUDGE;
+	double v = at.v + ( ( sides [ 1 ].first + sides [ 1 ].last ) * 0.5 - at.v ) * FBX_SURFACE_NUDGE;
+	fbx_surface_spot near;
 
-	if ( !fine )
-		why = stock::text ( "it splits into more points than Lathe takes" );
+	fbx_surface_at ( from, &points, sides, at.u, at.v, out );
 
-	return fine;
+	if ( fbx_surface_normal ( out, normal ) )
+		return;
+
+	fbx_surface_at ( from, &points, sides, u, v, near );
+	fbx_surface_normal ( near, normal );
 
 }
 
 bool models::fbx_surface_side_read ( const fbx_document& from, int32_t geometry, int32_t which, fbx_surface_side& out, stock::text& why ) {
 
 	const fbx_value* knots = fbx_array_of ( from, geometry, which == 0 ? "KnotVectorU" : "KnotVectorV" );
-	int32_t orders = fbx_child ( from, geometry, "NurbsSurfaceOrder" );
+	const char* named = fbx_child ( from, geometry, "NurbsSurfaceOrder" ) >= 0 ? "NurbsSurfaceOrder" : "NurbOrder";
+	int32_t orders = fbx_child ( from, geometry, named );
 	int32_t sizes = fbx_child ( from, geometry, "Dimensions" );
 	int32_t steps = fbx_child ( from, geometry, "Step" );
-	const fbx_value* order_list = fbx_array_of ( from, geometry, "NurbsSurfaceOrder" );
+	const fbx_value* order_list = fbx_array_of ( from, geometry, named );
 	const fbx_value* size_list = fbx_array_of ( from, geometry, "Dimensions" );
 	const fbx_value* step_list = fbx_array_of ( from, geometry, "Step" );
 	int64_t order = order_list ? fbx_whole_at ( from, order_list, which ) : fbx_whole_of ( from, orders, which, 0 );
@@ -372,7 +394,7 @@ bool models::fbx_surface_list ( fbx_document& into, int32_t parent, const char* 
 
 }
 
-bool models::fbx_surface_layer ( fbx_document& into, int32_t geometry, const char* name, const char* data, const stock::list < double >& values ) {
+bool models::fbx_surface_layer ( fbx_document& into, int32_t geometry, const char* name, const char* data, const char* mapping, const stock::list < double >& reals, const stock::list < int64_t >& wholes ) {
 
 	int32_t layer = 0;
 	fbx_value first;
@@ -384,7 +406,7 @@ bool models::fbx_surface_layer ( fbx_document& into, int32_t geometry, const cha
 
 	fbx_value_add ( into, layer, first );
 
-	return fbx_surface_word ( into, layer, "MappingInformationType", "ByVertice" ) && fbx_surface_word ( into, layer, "ReferenceInformationType", "Direct" ) && fbx_surface_list ( into, layer, data, values, stock::list < int64_t > ( ) );
+	return fbx_surface_word ( into, layer, "MappingInformationType", mapping ) && fbx_surface_word ( into, layer, "ReferenceInformationType", "Direct" ) && fbx_surface_list ( into, layer, data, reals, wholes );
 
 }
 

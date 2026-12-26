@@ -27,24 +27,28 @@ bool models::fbx_nodes ( fbx_file& file, model& out, stock::text& why ) {
 
 		fbx_placing_read ( file, o, placing );
 
-		stock::matrix4 local = fbx_local ( placing, placing.move, placing.turn, placing.size );
-
 		file.objects [ o ].node = out.nodes.count ( );
 		made.name = fbx_object_name ( file, o );
-		made.matrix = fbx_to_lathe ( file, local );
-		made.rest = model_split ( made.matrix );
 		file.models.push ( o );
 		file.placings.push ( placing );
-		file.worlds.push ( local );
 		out.nodes.push ( made );
 
 	}
 
 	for ( int32_t n = 0; n < out.nodes.count ( ); n++ ) {
 
-		int32_t parent = fbx_up ( file, file.models [ n ], fbx_class::MODEL );
+		int32_t parent = fbx_above ( file, file.models [ n ] );
+		const fbx_placing& placing = file.placings [ n ];
+		stock::matrix4 local = fbx_local ( placing, placing.move, placing.turn, placing.size );
+		model_node& made = out.nodes [ n ];
 
-		out.nodes [ n ].parent = parent >= 0 ? file.objects [ parent ].node : -1;
+		if ( parent >= 0 )
+			local = fbx_inherited ( placing, local, file.placings [ parent ].size );
+
+		made.parent = parent;
+		made.matrix = fbx_to_lathe ( file, local );
+		made.rest = model_split ( made.matrix );
+		file.worlds.push ( local );
 
 	}
 
@@ -105,6 +109,10 @@ void models::fbx_placing_read ( const fbx_file& file, int32_t object, fbx_placin
 	fbx_object_vector ( file, object, "GeometricTranslation", out.shape_move, false );
 	fbx_object_vector ( file, object, "GeometricRotation", out.shape_turn, false );
 	fbx_object_vector ( file, object, "GeometricScaling", out.shape_size, false );
+
+	int64_t inherit = fbx_object_whole ( file, object, "InheritType", FBX_INHERIT_ALL );
+
+	out.inherit = inherit == FBX_INHERIT_LATE || inherit == FBX_INHERIT_UNSIZED ? static_cast < int32_t > ( inherit ) : FBX_INHERIT_ALL;
 
 	if ( fbx_object_whole ( file, object, "RotationActive", 0 ) == 0 )
 		return;
@@ -181,6 +189,46 @@ stock::matrix4 models::fbx_local ( const fbx_placing& placing, const double* mov
 	stock::matrix4 scaled = fbx_offset ( placing.size_offset, 1.0 ) * fbx_offset ( placing.size_pivot, 1.0 ) * sizing * fbx_offset ( placing.size_pivot, -1.0 );
 
 	return fbx_offset ( move, 1.0 ) * turning * scaled;
+
+}
+
+stock::matrix4 models::fbx_inherited ( const fbx_placing& placing, const stock::matrix4& local, const double* above ) {
+
+	stock::matrix4 made = local;
+	float size [ 3 ];
+
+	if ( placing.inherit == FBX_INHERIT_ALL )
+		return made;
+
+	for ( int32_t k = 0; k < 3; k++ )
+		size [ k ] = above [ k ] != 0.0 ? static_cast < float > ( above [ k ] ) : 1.0f;
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+
+		float grown = placing.inherit == FBX_INHERIT_LATE ? size [ c ] : 1.0f;
+
+		made.columns [ c ].x *= grown / size [ 0 ];
+		made.columns [ c ].y *= grown / size [ 1 ];
+		made.columns [ c ].z *= grown / size [ 2 ];
+
+	}
+
+	return made;
+
+}
+
+int32_t models::fbx_above ( const fbx_file& file, int32_t object ) {
+
+	for ( int32_t at = file.objects [ object ].first_up; at >= 0; at = file.links [ at ].next_up ) {
+
+		int32_t parent = file.links [ at ].parent;
+
+		if ( parent >= 0 && file.links [ at ].element < 0 && file.objects [ parent ].kind == fbx_class::MODEL )
+			return file.objects [ parent ].node;
+
+	}
+
+	return -1;
 
 }
 

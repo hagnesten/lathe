@@ -26,10 +26,13 @@ bool models::fbx_meshes ( fbx_file& file, model& out, stock::text& why ) {
 			if ( parent < 0 || file.objects [ parent ].kind != fbx_class::MODEL )
 				continue;
 
+			placed = true;
+
+			if ( file.hidden [ file.objects [ parent ].node ] )
+				continue;
+
 			if ( !fbx_mesh ( file, g, parent, out, why ) )
 				return false;
-
-			placed = true;
 
 		}
 
@@ -117,9 +120,8 @@ bool models::fbx_mesh ( fbx_file& file, int32_t geometry, int32_t model_object, 
 
 	bool skinned = skinning.skin >= 0;
 	stock::matrix4 world = node >= 0 ? file.worlds [ node ] : stock::matrix4 ( );
-	stock::matrix4 rest = node >= 0 ? out.nodes [ node ].rest_world : stock::matrix4 ( );
 	stock::matrix4 facing = file.turn * ( skinned ? skinning.bind : world * shape );
-	stock::matrix4 placed = skinned ? file.turn : rest * file.turn * shape;
+	stock::matrix4 placed = skinned ? file.turn : facing;
 
 	if ( stock::determinant ( facing ) < 0.0f ) {
 

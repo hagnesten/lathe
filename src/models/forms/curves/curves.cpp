@@ -277,8 +277,41 @@ double models::form_curve_find ( const form_curve& one, const form_point& point 
 
 }
 
+void models::form_curve_stops ( const form_curve& one, double first, double last, int32_t pieces, stock::list < double >& out ) {
+
+	const stock::list < double >& knots = one.spline.knots;
+	int32_t count = one.kind == form_curve_kind::SPLINE ? knots.count ( ) : 0;
+	double low = 0.0;
+	double high = 0.0;
+
+	form_curve_range ( one, low, high );
+	out.push ( first );
+
+	for ( int32_t i = 0; i < count && first >= low && first <= high && last >= low && last <= high && out.count ( ) <= FORM_WALK_PIECES; i++ ) {
+
+		double knot = knots [ last > first ? i : count - 1 - i ];
+
+		if ( ( knot - out.back ( ) ) * ( last - first ) > 0.0 && ( last - knot ) * ( last - first ) > 0.0 )
+			out.push ( knot );
+
+	}
+
+	if ( out.count ( ) == 1 || out.count ( ) > FORM_WALK_PIECES ) {
+
+		out.resize ( 1 );
+
+		for ( int32_t i = 1; i < pieces; i++ )
+			out.push ( first + ( last - first ) * i / pieces );
+
+	}
+
+	out.push ( last );
+
+}
+
 void models::form_curve_walk ( const form_curve& one, double first, double last, double reach, stock::list < form_point >& out ) {
 
+	stock::list < double > stops;
 	int32_t pieces = 1;
 
 	if ( one.kind == form_curve_kind::ELLIPSE )
@@ -286,7 +319,7 @@ void models::form_curve_walk ( const form_curve& one, double first, double last,
 	else if ( one.kind == form_curve_kind::CHAIN )
 		pieces = 0;
 	else if ( one.kind == form_curve_kind::SPLINE )
-		pieces = stock::clamp ( one.spline.poles.count ( ) - one.spline.degree, 2, 4096 );
+		pieces = stock::clamp ( one.spline.poles.count ( ) - one.spline.degree, 2, FORM_WALK_PIECES );
 	else if ( one.kind != form_curve_kind::LINE )
 		pieces = 8;
 
@@ -311,14 +344,14 @@ void models::form_curve_walk ( const form_curve& one, double first, double last,
 
 	}
 
-	for ( int32_t i = 0; i < pieces; i++ ) {
+	form_curve_stops ( one, first, last, pieces, stops );
 
-		double from = first + ( last - first ) * i / pieces;
-		double to = i + 1 == pieces ? last : first + ( last - first ) * ( i + 1 ) / pieces;
-		form_point b = form_curve_at ( one, to );
+	for ( int32_t i = 0; i + 1 < stops.count ( ); i++ ) {
+
+		form_point b = form_curve_at ( one, stops [ i + 1 ] );
 
 		if ( one.kind != form_curve_kind::LINE )
-			form_curve_split ( one, from, to, a, b, reach, 0, out );
+			form_curve_split ( one, stops [ i ], stops [ i + 1 ], a, b, reach, 0, out );
 
 		out.push ( b );
 		a = b;

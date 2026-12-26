@@ -40,7 +40,11 @@ int32_t models::fbx_track_find ( const fbx_file& file, int32_t holder, stock::li
 	if ( target < 0 )
 		return -1;
 
-	int32_t node = file.objects [ target ].node;
+	return fbx_track_open ( file, file.objects [ target ].node, tracks, track_of );
+
+}
+
+int32_t models::fbx_track_open ( const fbx_file& file, int32_t node, stock::list < fbx_track >& tracks, stock::list < int32_t >& track_of ) {
 
 	if ( track_of [ node ] >= 0 )
 		return track_of [ node ];
@@ -162,6 +166,15 @@ bool models::fbx_clip ( fbx_file& file, int32_t stack, model& out, stock::text& 
 		if ( !fbx_layer_read ( file, layers, i, tracks, track_of, shaped, range, why ) )
 			return false;
 
+	for ( int32_t node = 0; node < out.nodes.count ( ); node++ ) {
+
+		int32_t above = file.placings [ node ].inherit != FBX_INHERIT_ALL && out.nodes [ node ].parent >= 0 ? track_of [ out.nodes [ node ].parent ] : -1;
+
+		if ( above >= 0 )
+			fbx_track_open ( file, node, tracks, track_of );
+
+	}
+
 	for ( fbx_track& track : tracks ) {
 
 		track.layered = track.parts.count ( ) > 1;
@@ -204,8 +217,21 @@ bool models::fbx_clip ( fbx_file& file, int32_t stack, model& out, stock::text& 
 
 	for ( const fbx_track& track : tracks ) {
 
+		int32_t parent = file.placings [ track.node ].inherit != FBX_INHERIT_ALL ? out.nodes [ track.node ].parent : -1;
+		const fbx_track* above = parent >= 0 && track_of [ parent ] >= 0 ? &tracks [ track_of [ parent ] ] : nullptr;
+
 		fbx_track_times ( from, layers, track, start, stop, file.frames, times );
-		fbx_track_bake ( file, layers, track, times, start, clip );
+
+		if ( above ) {
+
+			stock::list < int64_t > more;
+
+			fbx_track_times ( from, layers, *above, start, stop, file.frames, more );
+			fbx_times_join ( times, more );
+
+		}
+
+		fbx_track_bake ( file, layers, track, above, parent, times, start, clip );
 
 	}
 
@@ -216,6 +242,26 @@ bool models::fbx_clip ( fbx_file& file, int32_t stack, model& out, stock::text& 
 	out.clips.push ( stock::move ( clip ) );
 
 	return true;
+
+}
+
+void models::fbx_times_join ( stock::list < int64_t >& times, const stock::list < int64_t >& more ) {
+
+	stock::list < int64_t > both;
+	int32_t a = 0;
+	int32_t b = 0;
+
+	while ( ( a < times.count ( ) || b < more.count ( ) ) && both.count ( ) < FBX_SAMPLES_MOST ) {
+
+		int64_t next = b >= more.count ( ) || ( a < times.count ( ) && times [ a ] <= more [ b ] ) ? times [ a ] : more [ b ];
+
+		both.push ( next );
+		a += a < times.count ( ) && times [ a ] == next ? 1 : 0;
+		b += b < more.count ( ) && more [ b ] == next ? 1 : 0;
+
+	}
+
+	times = stock::move ( both );
 
 }
 
@@ -324,27 +370,36 @@ void models::fbx_track_times ( const fbx_document& from, const stock::list < fbx
 
 }
 
-void models::fbx_track_bake ( const fbx_file& file, const stock::list < fbx_motion_layer >& layers, const fbx_track& track, const stock::list < int64_t >& times, int64_t start, model_clip& clip ) {
+void models::fbx_track_bake ( const fbx_file& file, const stock::list < fbx_motion_layer >& layers, const fbx_track& track, const fbx_track* above, int32_t parent, const stock::list < int64_t >& times, int64_t start, model_clip& clip ) {
 
 	const fbx_placing& placing = file.placings [ track.node ];
 	model_channel moves;
 	model_channel turns;
 	model_channel sizes;
 	stock::quaternion last;
+	double still [ 3 ] = { 1.0, 1.0, 1.0 };
+
+	for ( int32_t k = 0; k < 3 && parent >= 0; k++ )
+		still [ k ] = file.placings [ parent ].size [ k ];
 
 	moves.node = turns.node = sizes.node = track.node;
 	moves.path = MODEL_MOVE;
 	turns.path = MODEL_TURN;
 	sizes.path = MODEL_SIZE;
-	moves.blend = turns.blend = sizes.blend = track.stepped ? MODEL_STEP : MODEL_LINEAR;
+	moves.blend = turns.blend = sizes.blend = track.stepped && ( !above || above->stepped ) ? MODEL_STEP : MODEL_LINEAR;
 
 	for ( int32_t i = 0; i < times.count ( ); i++ ) {
 
 		double values [ FBX_COMPONENTS ] = { };
 
+		double over [ FBX_COMPONENTS ] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, still [ 0 ], still [ 1 ], still [ 2 ] };
+
 		fbx_track_sample ( file.document, layers, track, times [ i ], values );
 
-		stock::transform split = model_split ( fbx_to_lathe ( file, fbx_local ( placing, values, values + 3, values + 6 ) ) );
+		if ( above )
+			fbx_track_sample ( file.document, layers, *above, times [ i ], over );
+
+		stock::transform split = model_split ( fbx_to_lathe ( file, fbx_inherited ( placing, fbx_local ( placing, values, values + 3, values + 6 ), over + 6 ) ) );
 		float seconds = static_cast < float > ( static_cast < double > ( times [ i ] - start ) / static_cast < double > ( FBX_TICKS_PER_SECOND ) );
 
 		if ( i > 0 && stock::dot ( split.rotation, last ) < 0.0f )
@@ -367,7 +422,7 @@ void models::fbx_track_bake ( const fbx_file& file, const stock::list < fbx_moti
 
 	}
 
-	stock::transform rest = model_split ( fbx_to_lathe ( file, fbx_local ( placing, placing.move, placing.turn, placing.size ) ) );
+	stock::transform rest = model_split ( fbx_to_lathe ( file, fbx_inherited ( placing, fbx_local ( placing, placing.move, placing.turn, placing.size ), still ) ) );
 	float rest_move [ 3 ] = { rest.position.x, rest.position.y, rest.position.z };
 	float rest_turn [ 4 ] = { rest.rotation.x, rest.rotation.y, rest.rotation.z, rest.rotation.w };
 	float rest_size [ 3 ] = { rest.scale.x, rest.scale.y, rest.scale.z };

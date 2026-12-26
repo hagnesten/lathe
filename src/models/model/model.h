@@ -171,6 +171,7 @@ namespace models {
 		float field = 60.0f;
 		float near = 0.1f;
 		float far = 1000.0f;
+		float shift [ 2 ] = { 0.0f, 0.0f };
 
 	};
 

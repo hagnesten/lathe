@@ -400,6 +400,8 @@ void models::fbx_write_camera ( fbx_writing& to, const model_camera& camera, int
 	fbx_property_real ( out, "AspectHeight", "double", "Number", "", FBX_WRITE_HIGH );
 	fbx_property_real ( out, "FilmWidth", "double", "Number", "", film * shape );
 	fbx_property_real ( out, "FilmHeight", "double", "Number", "", film );
+	fbx_property_real ( out, "FilmOffsetX", "Number", "", "A", camera.shift [ 0 ] * film * shape );
+	fbx_property_real ( out, "FilmOffsetY", "Number", "", "A", camera.shift [ 1 ] * film );
 	fbx_property_real ( out, "FilmAspectRatio", "double", "Number", "", shape );
 	fbx_property_whole ( out, "ApertureMode", "enum", "", 2 );
 	fbx_property_real ( out, "FieldOfView", "FieldOfView", "", "A", camera.field );

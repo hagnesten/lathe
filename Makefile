@@ -966,6 +966,7 @@ SOURCES = \
 	src/models/fbx/curves/curves.cpp \
 	src/models/fbx/document/document.cpp \
 	src/models/fbx/geometry/geometry.cpp \
+	src/models/fbx/hiding/hiding.cpp \
 	src/models/fbx/layers/layers.cpp \
 	src/models/fbx/materials/materials.cpp \
 	src/models/fbx/modern/modern.cpp \
@@ -977,7 +978,9 @@ SOURCES = \
 	src/models/fbx/reading/reading.cpp \
 	src/models/fbx/records/records.cpp \
 	src/models/fbx/skins/skins.cpp \
+	src/models/fbx/spreading/spreading.cpp \
 	src/models/fbx/surfaces/surfaces.cpp \
+	src/models/fbx/trims/trims.cpp \
 	src/models/fbx/writing/writing.cpp \
 	src/models/finishing/finishing.cpp \
 	src/models/fitting/fitting.cpp \
@@ -3113,6 +3116,7 @@ HEADERS = \
 	src/models/fbx/curves/curves.h \
 	src/models/fbx/document/document.h \
 	src/models/fbx/geometry/geometry.h \
+	src/models/fbx/hiding/hiding.h \
 	src/models/fbx/layers/layers.h \
 	src/models/fbx/materials/materials.h \
 	src/models/fbx/modern/modern.h \
@@ -3124,7 +3128,9 @@ HEADERS = \
 	src/models/fbx/reading/reading.h \
 	src/models/fbx/records/records.h \
 	src/models/fbx/skins/skins.h \
+	src/models/fbx/spreading/spreading.h \
 	src/models/fbx/surfaces/surfaces.h \
+	src/models/fbx/trims/trims.h \
 	src/models/fbx/writing/writing.h \
 	src/models/finishing/finishing.h \
 	src/models/fitting/fitting.h \

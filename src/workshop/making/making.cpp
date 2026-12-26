@@ -480,7 +480,9 @@ bool workshop::making_camera ( action_context& at, const models::model& shape, c
 
 	uint64_t id = making_fixture ( at, shape, camera.node, camera.ahead, camera.up, "Camera", parent );
 
-	return id && entity_filler ( *at.doc, id ).real ( "camera_3d.field_y", camera.field ).real ( "camera_3d.near", camera.near ).real ( "camera_3d.far", camera.far ).fine;
+	stock::text shift = stock::writer ( ).real ( camera.shift [ 0 ] ).letter ( ' ' ).real ( camera.shift [ 1 ] ).take ( );
+
+	return id && entity_filler ( *at.doc, id ).real ( "camera_3d.field_y", camera.field ).real ( "camera_3d.near", camera.near ).real ( "camera_3d.far", camera.far ).set ( "camera_3d.shift", shift.get ( ) ).fine;
 
 }
 
