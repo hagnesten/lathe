@@ -462,6 +462,67 @@ void image::mip_spread ( stock::list < picture >& levels ) {
 
 }
 
+void image::mip_sharpen ( stock::list < picture >& levels ) {
+
+	for ( int32_t l = 1; l < levels.count ( ); l++ ) {
+
+		picture& level = levels [ l ];
+		int32_t channels = level.channels ( );
+		int32_t colors = channels - ( layout_has_alpha ( level.form ) ? 1 : 0 );
+		stock::list < float > held;
+
+		held.resize ( level.width * level.height * channels );
+
+		for ( int32_t i = 0; i < level.width * level.height; i++ ) {
+
+			float color [ 4 ] = { };
+
+			level.read ( i % level.width, i / level.width, color );
+
+			for ( int32_t c = 0; c < channels; c++ )
+				held [ i * channels + c ] = c < colors && level.srgb ? static_cast < float > ( srgb_to_linear ( static_cast < double > ( color [ c ] ) ) ) : color [ c ];
+
+		}
+
+		for ( int32_t y = 0; y < level.height; y++ ) {
+
+			for ( int32_t x = 0; x < level.width; x++ ) {
+
+				float color [ 4 ] = { };
+
+				for ( int32_t c = 0; c < channels; c++ ) {
+
+					float own = held [ ( y * level.width + x ) * channels + c ];
+					float around = 0.0f;
+
+					for ( int32_t n = 0; n < 9; n++ ) {
+
+						int32_t beside = ( stock::clamp ( x + n % 3 - 1, 0, level.width - 1 ) + stock::clamp ( y + n / 3 - 1, 0, level.height - 1 ) * level.width ) * channels + c;
+
+						around += held [ beside ] / 9.0f;
+
+					}
+
+					color [ c ] = own;
+
+					if ( c >= colors )
+						continue;
+
+					color [ c ] = stock::clamp ( own + ( own - around ) * MIP_SHARPNESS, 0.0f, 1.0f );
+					color [ c ] = level.srgb ? static_cast < float > ( linear_to_srgb ( static_cast < double > ( color [ c ] ) ) ) : color [ c ];
+
+				}
+
+				level.write ( x, y, color );
+
+			}
+
+		}
+
+	}
+
+}
+
 void image::mip_cover ( stock::list < picture >& levels, float cut ) {
 
 	int32_t edge = stock::clamp ( static_cast < int32_t > ( cut * 255.0f + 0.5f ), 1, 255 );

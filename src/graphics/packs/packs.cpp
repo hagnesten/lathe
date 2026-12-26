@@ -53,6 +53,8 @@ bool graphics::packs_open ( const stock::list < uint8_t >& source, bool shown, i
 	if ( !image::decoding_read ( source.data ( ), source.count ( ), nullptr, read, why ) || !( shown ? image::convert_for_file ( read, image::layout::RGBA8, out ) : image::convert ( read, image::layout::RGBA8, out ) ) )
 		return false;
 
+	out.mips = read.mips;
+
 	if ( shown )
 		return image::recode ( out, true );
 
@@ -64,8 +66,24 @@ bool graphics::packs_open ( const stock::list < uint8_t >& source, bool shown, i
 
 bool graphics::packs_levels ( const image::picture& plain, stock::list < image::picture >& out, float cut ) {
 
-	if ( plain.empty ( ) || plain.width > PACKS_SIDE_MOST || plain.height > PACKS_SIDE_MOST || !image::mip_chain ( plain, image::filter::BOX, out ) || out.empty ( ) )
+	out.clear ( );
+
+	if ( plain.empty ( ) || plain.width > PACKS_SIDE_MOST || plain.height > PACKS_SIDE_MOST )
 		return false;
+
+	if ( plain.mips == image::mip_way::NONE ) {
+
+		out.push ( plain );
+
+		return !out [ 0 ].empty ( );
+
+	}
+
+	if ( !image::mip_chain ( plain, image::filter::BOX, out ) || out.empty ( ) )
+		return false;
+
+	if ( plain.mips == image::mip_way::SHARP )
+		image::mip_sharpen ( out );
 
 	if ( plain.srgb )
 		image::mip_spread ( out );
@@ -176,7 +194,7 @@ bool graphics::packs_load ( const stock::text& folder, const stock::text& key, p
 	if ( head.mark != PACKS_MARK || head.version != PACKS_VERSION || head.kind < 0 || head.kind >= static_cast < int32_t > ( image::block_kind::COUNT ) || head.width < 1 || head.height < 1 || head.width > PACKS_SIDE_MOST || head.height > PACKS_SIDE_MOST )
 		return false;
 
-	if ( head.levels != image::mip_count ( head.width, head.height ) || packs_bytes ( head ) != file.count ( ) - PACKS_HEAD_BYTES )
+	if ( ( head.levels != 1 && head.levels != image::mip_count ( head.width, head.height ) ) || packs_bytes ( head ) != file.count ( ) - PACKS_HEAD_BYTES )
 		return false;
 
 	out.bytes.clear ( );

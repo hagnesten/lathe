@@ -100,6 +100,15 @@ namespace image {
 
 	}
 
+	enum class mip_way : int32_t {
+
+		EVEN,
+		SHARP,
+		NONE,
+		COUNT
+
+	};
+
 	struct picture {
 
 		uint8_t* pixels = nullptr;
@@ -108,6 +117,7 @@ namespace image {
 		layout form = layout::RGBA8;
 		bool srgb = true;
 		bool premultiplied = false;
+		mip_way mips = mip_way::EVEN;
 
 		picture ( ) = default;
 

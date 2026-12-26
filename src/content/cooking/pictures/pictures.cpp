@@ -24,6 +24,20 @@ bool content::pictures_cook ( const uint8_t* bytes, int64_t size, const stock::l
 	if ( !image::decoding_plain ( bytes, size, made, why ) )
 		return false;
 
+	for ( const settled_setting& one : settled ) {
+
+		stock::text name ( one.rule->name );
+
+		if ( name == "color" && one.value != "file" )
+			made.srgb = one.value == "srgb";
+
+		if ( name == "mips" )
+			made.mips = one.value == "sharp" ? image::mip_way::SHARP : one.value == "none" ? image::mip_way::NONE : image::mip_way::EVEN;
+
+	}
+
+	image::mip_way mips = made.mips;
+
 	why = stock::text ( "the picture is too large for its settings" );
 
 	for ( const settled_setting& one : settled ) {
@@ -49,6 +63,7 @@ bool content::pictures_cook ( const uint8_t* bytes, int64_t size, const stock::l
 	if ( made.bytes ( ) > COOKED_BYTES_MOST )
 		return false;
 
+	made.mips = mips;
 	why = stock::text ( );
 	image::pressed_write ( made, out );
 

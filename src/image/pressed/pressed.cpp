@@ -15,7 +15,7 @@ void image::pressed_write ( const picture& from, stock::list < uint8_t >& out ) 
 	stock::write_le64 ( out.data ( ), PRESSED_PICTURE_MARK );
 	stock::write_le32 ( out.data ( ) + 8, static_cast < uint32_t > ( from.width ) );
 	stock::write_le32 ( out.data ( ) + 12, static_cast < uint32_t > ( from.height ) );
-	stock::write_le32 ( out.data ( ) + 16, static_cast < uint32_t > ( from.form ) | ( from.srgb ? 0x100u : 0u ) | ( from.premultiplied ? 0x200u : 0u ) );
+	stock::write_le32 ( out.data ( ) + 16, static_cast < uint32_t > ( from.form ) | ( from.srgb ? 0x100u : 0u ) | ( from.premultiplied ? 0x200u : 0u ) | static_cast < uint32_t > ( from.mips ) << 10 );
 	stock::press_all ( from.pixels, from.bytes ( ), out );
 
 }
@@ -36,7 +36,7 @@ image::status image::pressed_read ( const uint8_t* bytes, int64_t size, picture&
 	uint32_t form = facts & 0xff;
 	stock::list < uint8_t > pixels;
 
-	if ( width == 0 || height == 0 || form >= static_cast < uint32_t > ( layout::COUNT ) || facts > 0x3ff )
+	if ( width == 0 || height == 0 || form >= static_cast < uint32_t > ( layout::COUNT ) || facts >> 10 >= static_cast < uint32_t > ( mip_way::COUNT ) )
 		return status::BAD_HEADER;
 
 	if ( width > PICTURE_MOST_SIDE || height > PICTURE_MOST_SIDE )
@@ -53,6 +53,7 @@ image::status image::pressed_read ( const uint8_t* bytes, int64_t size, picture&
 	stock::bytes_copy ( into.pixels, pixels.data ( ), wanted );
 	into.srgb = ( facts & 0x100 ) != 0;
 	into.premultiplied = ( facts & 0x200 ) != 0;
+	into.mips = static_cast < mip_way > ( facts >> 10 );
 
 	return status::OK;
 

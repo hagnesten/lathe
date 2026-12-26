@@ -4,6 +4,8 @@
 #include "stock/containers/list/list.h"
 #include "image/picture/picture.h"
 
+#define MIP_SHARPNESS 0.75f
+
 namespace image {
 
 	enum class filter : int32_t {
@@ -71,6 +73,8 @@ namespace image {
 	bool mip_chain ( const picture& from, filter how, stock::list < picture >& levels );
 
 	void mip_spread ( stock::list < picture >& levels );
+
+	void mip_sharpen ( stock::list < picture >& levels );
 
 	void mip_cover ( stock::list < picture >& levels, float cut );
 

@@ -18,6 +18,8 @@ A picture, sound, model or font picked in the Content view shows its import sett
 | Picture | `edges` | `no`, `yes` | Gives fully clear pixels the color of the nearest visible one, so no dark rim shows when the picture is drawn scaled |
 | Picture | `heights` | `no`, `1` to `64` | Makes a normal map of a gray picture of heights, for the `normals` of a sprite or the `bumps` of a material. The number is how many pixels white stands above black. 16-bit and floating-point heights keep their fine steps, and clear pixels are no cliff |
 | Picture | `green` | `no`, `yes` | Turns the green channel over, for normal maps made for the other direction |
+| Picture | `color` | `file`, `srgb`, `linear` | What the numbers in the file mean where they are shown as colors: sRGB, as in nearly every picture, or light itself, as some renderers write. `file` goes by what the file says. Bumps, finishes and other pictures of numbers are read as they are either way |
+| Picture | `mips` | `even`, `sharp`, `none` | How the smaller copies are made that materials and models show from farther away: averages, averages with their contrast raised again, for bricks, cloth and lettering that would blur, or no copies, for pixel art and pictures of codes |
 | Sound | `channels` | `all`, `one` | Mixes the channels into one |
 | Sound | `rate` | `full`, `8000` to `48000` | Lowers the sample rate |
 | Sound | `level` | `no`, `yes` | Raises or lowers the sound so its loudest sample is 1 dB below the top |
