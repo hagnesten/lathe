@@ -95,6 +95,18 @@ namespace lathe {
 
 		}
 
+		bool menu ( const char* key = "menu", bool open = false ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::MENU;
+			made.key = key;
+			made.value = open ? 1.0f : 0.0f;
+
+			return add ( made );
+
+		}
+
 		bool drag ( const char* group, int32_t value ) const {
 
 			ui_item made;

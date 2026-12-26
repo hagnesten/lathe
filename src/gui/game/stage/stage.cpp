@@ -126,6 +126,7 @@ void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float
 	controls_begin ( on );
 	stage_navigate ( on );
 	on.top_at = NODES_NONE;
+	on.menu_at = NODES_NONE;
 	on.said.clear ( );
 	on.traces.clear ( );
 	on.trace_open.clear ( );
@@ -154,7 +155,7 @@ void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float
 	safe.want_height = on.safe_box [ 3 ];
 	nodes_push ( on.ui, on.safe_at );
 
-	if ( on.steering )
+	if ( on.steering || on.swallowed )
 		on.ui.pointer.inside = false;
 
 	lugging_begin ( on );
@@ -264,6 +265,9 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 	if ( clicked && item.kind == lathe::ui_kind::CONTROL )
 		controls_click ( on, item, key );
 
+	if ( clicked && item.kind == lathe::ui_kind::BUTTON && floats_menu_inside ( on ) )
+		on.menu.closing = true;
+
 	out.clicked = clicked;
 	out.hovered = one.hovered;
 	out.pressed = one.pressed;
@@ -356,6 +360,10 @@ int32_t gui::stage_make ( stage& on, const lathe::ui_item& item, const char* key
 	} else if ( item.kind == lathe::ui_kind::TIP ) {
 
 		at = floats_tip ( on, key );
+
+	} else if ( item.kind == lathe::ui_kind::MENU ) {
+
+		at = floats_menu ( on, item, key );
 
 	} else if ( item.kind == lathe::ui_kind::MARKER ) {
 
@@ -451,6 +459,13 @@ void gui::stage_dress_item ( stage& on, lathe::ui_kind kind, int32_t at ) {
 
 		stage_dress ( on, at, which );
 
+		if ( kind == lathe::ui_kind::BUTTON && floats_menu_inside ( on ) ) {
+
+			on.ui.nodes [ at ].flat = true;
+			stage_dress ( on, at, skin_find ( on.styled.skins, "menu_item" ) );
+
+		}
+
 		if ( kind == lathe::ui_kind::RICH )
 			wording_dress ( on, at, which );
 
@@ -503,10 +518,10 @@ void gui::stage_note ( stage& on, const lathe::ui_item& item, const char* key, i
 
 const char* gui::stage_kind_class ( lathe::ui_kind kind ) {
 
-	const char* names [ 28 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress", "screen", "button", nullptr, "thumb_stick", "thumb_button", "scroller", "tip", nullptr, nullptr, "dragged", "marker", nullptr, "rich", "flow" };
+	const char* names [ 29 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress", "screen", "button", nullptr, "thumb_stick", "thumb_button", "scroller", "tip", nullptr, nullptr, "dragged", "marker", nullptr, "rich", "flow", "menu" };
 	int32_t at = static_cast < int32_t > ( kind );
 
-	return at >= 0 && at < 28 ? names [ at ] : nullptr;
+	return at >= 0 && at < 29 ? names [ at ] : nullptr;
 
 }
 
@@ -801,6 +816,8 @@ void gui::stage_navigate ( stage& on ) {
 
 	}
 
+	on.swallowed = floats_menu_begin ( on );
+
 	bool moved = on.pointer.inside && ( on.pointer.x != on.pointer_was [ 0 ] || on.pointer.y != on.pointer_was [ 1 ] || on.pointer.down != on.down_was );
 	bool asked = steer.dx != 0 || steer.dy != 0 || steer.order != 0 || steer.confirm;
 
@@ -826,7 +843,7 @@ void gui::stage_navigate ( stage& on ) {
 		return;
 
 	stock::list < focus_spot > spots;
-	int32_t from = on.top_at >= 0 && on.top_at < on.ui.nodes.count ( ) ? on.top_at : on.safe_at;
+	int32_t from = on.menu.id != 0 && on.menu_at >= 0 && on.menu_at < on.ui.nodes.count ( ) ? on.menu_at : on.top_at >= 0 && on.top_at < on.ui.nodes.count ( ) ? on.top_at : on.safe_at;
 
 	focus_gather ( on.ui.nodes, from, spots );
 

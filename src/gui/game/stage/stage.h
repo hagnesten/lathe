@@ -32,6 +32,7 @@ namespace gui {
 		int32_t order = 0;
 		bool confirm = false;
 		bool back = false;
+		bool menu = false;
 
 	};
 
@@ -128,6 +129,24 @@ namespace gui {
 
 	};
 
+	struct stage_menu {
+
+		uint64_t id = 0;
+		stock::text key;
+		uint64_t before = 0;
+		float x = 0.0f;
+		float y = 0.0f;
+		float width = 0.0f;
+		bool seen = false;
+		bool taken = false;
+		bool closing = false;
+		uint64_t pressed = 0;
+		double pressed_at = 0.0;
+		float pressed_x = 0.0f;
+		float pressed_y = 0.0f;
+
+	};
+
 	struct stage_link {
 
 		int32_t node = NODES_NONE;
@@ -211,6 +230,10 @@ namespace gui {
 		stock::text link;
 		stock::text plain_words;
 		stock::list < stage_link > links;
+		stage_menu menu;
+		int32_t menu_at = NODES_NONE;
+		bool right_was = false;
+		bool swallowed = false;
 
 	};
 

@@ -332,16 +332,16 @@ void play::presenting_one ( page_run& run, int32_t node, int32_t index ) {
 
 bool play::presenting_item ( page_run& run, int32_t node, int32_t index, lathe::ui_result& got ) {
 
-	const lathe::ui_kind kinds [ static_cast < int32_t > ( page_kind::COUNT ) ] = { lathe::ui_kind::COLUMN, lathe::ui_kind::ROW, lathe::ui_kind::PANEL, lathe::ui_kind::GRID, lathe::ui_kind::SCROLLER, lathe::ui_kind::LIST, lathe::ui_kind::SCREEN, lathe::ui_kind::MARKER, lathe::ui_kind::TIP, lathe::ui_kind::LABEL, lathe::ui_kind::BUTTON, lathe::ui_kind::CHECK, lathe::ui_kind::SLIDER, lathe::ui_kind::PICTURE, lathe::ui_kind::PROGRESS, lathe::ui_kind::PROMPT, lathe::ui_kind::SPACE, lathe::ui_kind::SPACE, lathe::ui_kind::RICH, lathe::ui_kind::FLOW };
+	const lathe::ui_kind kinds [ static_cast < int32_t > ( page_kind::COUNT ) ] = { lathe::ui_kind::COLUMN, lathe::ui_kind::ROW, lathe::ui_kind::PANEL, lathe::ui_kind::GRID, lathe::ui_kind::SCROLLER, lathe::ui_kind::LIST, lathe::ui_kind::SCREEN, lathe::ui_kind::MARKER, lathe::ui_kind::TIP, lathe::ui_kind::LABEL, lathe::ui_kind::BUTTON, lathe::ui_kind::CHECK, lathe::ui_kind::SLIDER, lathe::ui_kind::PICTURE, lathe::ui_kind::PROGRESS, lathe::ui_kind::PROMPT, lathe::ui_kind::SPACE, lathe::ui_kind::SPACE, lathe::ui_kind::RICH, lathe::ui_kind::FLOW, lathe::ui_kind::MENU };
 	const page_node& of = run.sheet->nodes [ node ];
 	stock::text key = of.name.empty ( ) ? stock::writer ( ).add ( pages_kind_name ( of.kind ) ).letter ( ' ' ).number ( node ).take ( ) : of.name;
 	stock::text words;
 	lathe::ui_item made;
 
-	if ( run.drafts && of.kind == page_kind::TIP && ( run.open < node || run.open >= of.end ) )
+	if ( run.drafts && ( of.kind == page_kind::TIP || of.kind == page_kind::MENU ) && ( run.open < node || run.open >= of.end ) )
 		return false;
 
-	made.kind = run.drafts && of.kind == page_kind::TIP ? lathe::ui_kind::PANEL : kinds [ static_cast < int32_t > ( of.kind ) ];
+	made.kind = run.drafts && ( of.kind == page_kind::TIP || of.kind == page_kind::MENU ) ? lathe::ui_kind::PANEL : kinds [ static_cast < int32_t > ( of.kind ) ];
 	made.key = key.get ( );
 	made.index = index;
 
@@ -438,7 +438,7 @@ bool play::presenting_item ( page_run& run, int32_t node, int32_t index, lathe::
 void play::presenting_shape ( page_run& run, const page_node& of ) {
 
 	gui::stage& stage = *run.stage;
-	bool floats = of.kind == page_kind::MARKER || of.kind == page_kind::TIP || of.kind == page_kind::SCREEN;
+	bool floats = of.kind == page_kind::MARKER || of.kind == page_kind::TIP || of.kind == page_kind::MENU || of.kind == page_kind::SCREEN;
 	bool holds = pages_holds ( of.kind );
 
 	auto set = [ & ] ( lathe::ui_property what, float a, float b = 0.0f, float c = 0.0f, float d = 0.0f ) {

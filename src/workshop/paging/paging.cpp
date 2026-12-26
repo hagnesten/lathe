@@ -67,7 +67,7 @@ void workshop::paging_register ( action_registry& registry ) {
 			.run = paging_add,
 			.arguments = {
 				path,
-				{ .name = "kind", .tip = "column, row, panel, grid, scroller, list, screen, marker, tip, label, button, check, slider, picture, progress, prompt, space, part, rich or flow", .required = true },
+				{ .name = "kind", .tip = "column, row, panel, grid, scroller, list, screen, marker, tip, label, button, check, slider, picture, progress, prompt, space, part, rich, flow or menu", .required = true },
 				into,
 				place,
 				{ .name = "words", .tip = "What a label, a button or a check says, or the action of a prompt" },

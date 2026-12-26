@@ -393,8 +393,8 @@ bool gui::sheet_steer_line ( const stock::lines_document& document, int32_t line
 
 	const char* first = sheet_word ( document, line, 0 );
 	int32_t count = stock::lines_tokens ( document, line );
-	const char* names [ 5 ] = { "navigate", "confirm", "back", "blocks", "prompts" };
-	stock::text* places [ 5 ] = { &out.navigate, &out.confirm, &out.back, &out.blocks, &out.prompts };
+	const char* names [ 6 ] = { "navigate", "confirm", "back", "blocks", "prompts", "menu" };
+	stock::text* places [ 6 ] = { &out.navigate, &out.confirm, &out.back, &out.blocks, &out.prompts, &out.menu };
 
 	known = true;
 
@@ -414,7 +414,7 @@ bool gui::sheet_steer_line ( const stock::lines_document& document, int32_t line
 
 	}
 
-	for ( int32_t i = 0; i < 5; i++ ) {
+	for ( int32_t i = 0; i < 6; i++ ) {
 
 		if ( !stock::equal ( first, names [ i ] ) )
 			continue;

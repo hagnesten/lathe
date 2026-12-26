@@ -38,6 +38,7 @@ namespace play {
 		PART,
 		RICH,
 		FLOW,
+		MENU,
 		COUNT
 
 	};

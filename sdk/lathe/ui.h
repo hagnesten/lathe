@@ -33,7 +33,8 @@ namespace lathe {
 		MARKER,
 		PROMPT,
 		RICH,
-		FLOW
+		FLOW,
+		MENU
 
 	};
 

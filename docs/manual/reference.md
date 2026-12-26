@@ -3327,6 +3327,7 @@ A parameter of a system that draws: menus and other interface. Call it each fram
 | `void scroller ( const char* key, int32_t index )` | Opens a column that scrolls and cuts off what does not fit |
 | `bool tip ( const char* words )` | Shows words beside the widget added last once the pointer or the focus rests on it |
 | `bool tip_panel ( const char* key )` | Opens a tip that holds any widgets; close it with `end` when this says true |
+| `bool menu ( const char* key, bool open )` | Opens a menu for the widget added last, on a right click, a long touch or the menu action, or at once with `open`; close it with `end` when this says true |
 | `bool drag ( const char* group, int32_t value )` | Lets the widget added last be dragged, with a value of the game's; true while it is |
 | `bool drop ( const char* group, int32_t& value, bool* over )` | Lets the widget added last take what is dragged in that group; true once, with its value, when it is let go there |
 | `bool dragged ( const char* group, int32_t& value )` | Opens a holder at the pointer while something of that group is dragged; close it with `end` when this says true |

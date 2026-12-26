@@ -161,6 +161,7 @@ gui::glyph workshop::views_paging_glyph ( play::page_kind kind ) {
 		case play::page_kind::PART: return gui::glyph::COPIES;
 		case play::page_kind::RICH: return gui::glyph::LETTERS;
 		case play::page_kind::FLOW: return gui::glyph::TILES;
+		case play::page_kind::MENU: return gui::glyph::POPOUT;
 		default: return gui::glyph::LAYERS;
 
 	}

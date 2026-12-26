@@ -295,6 +295,7 @@ void play::interface_steer ( gui::stage& on, const input::action_map& map, input
 	const input::action_value* move = input::actions_value ( map, player, settings.navigate.get ( ) );
 	const input::action_value* confirm = input::actions_value ( map, player, settings.confirm.get ( ) );
 	const input::action_value* back = input::actions_value ( map, player, settings.back.get ( ) );
+	const input::action_value* menu = input::actions_value ( map, player, settings.menu.get ( ) );
 	int32_t dx = 0;
 	int32_t dy = 0;
 
@@ -333,6 +334,7 @@ void play::interface_steer ( gui::stage& on, const input::action_map& map, input
 
 	on.steer.confirm = on.steer.confirm || ( confirm && confirm->pressed );
 	on.steer.back = on.steer.back || ( back && back->pressed );
+	on.steer.menu = on.steer.menu || ( menu && menu->pressed );
 
 }
 

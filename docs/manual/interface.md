@@ -40,6 +40,7 @@ The generator refuses `lathe::ui` in a tick phase. The interface reads the world
 | `scroller ( key )` | A column that scrolls with the wheel and clips its children | |
 | `list ( key, count, row_height, first, last )` | A list of any length ([Long lists](#long-lists)) | `true`, with the rows to add in `first` and `last` |
 | `tiles ( key, count, across, cell_height, first, last )` | The same with cells side by side | |
+| `menu ( key, open )` | A menu for the widget before it ([Menus](#menus)) | `true` while it is open |
 | `tip ( words )`, `tip_panel ( )` | A tip beside the widget before it ([Tips](#tips)) | `true` while it shows |
 | `drag ( group, value )`, `drop ( group, value )`, `dragged ( group, value )` | Dragging things ([Drag and drop](#drag-and-drop)) | |
 | `marker ( key, entity, lift )` | A holder above something in the world ([Markers](#markers)) | `true` when it is in view |
@@ -124,6 +125,30 @@ if ( screen.tip_panel ( ) ) {
 ```
 
 A tip keeps inside the safe area and goes above the widget when there is no room below. The class `tip` dresses it.
+
+### Menus
+
+`menu` right after a widget gives it a menu of its own. It opens at the pointer on a right click, under a finger held for half a second, or below the widget when it has the focus and the player presses the `menu` action:
+
+```
+screen.button ( item.title, i );
+
+if ( screen.menu ( ) ) {
+
+	if ( screen.button ( "Use" ) )
+		bag.use ( i );
+
+	if ( screen.button ( "Drop" ) )
+		bag.drop ( i );
+
+	screen.end ( );
+
+}
+```
+
+Like a tip it works after `end` for a whole panel, and where a widget with a menu lies in another one with a menu, the inner one opens. A click on a button inside closes it, and so do a click elsewhere, which does nothing else, and the `back` action; checks and sliders leave it open. While it is open, keys and the pad move inside it, and the focus goes back afterwards.
+
+For a list of choices, open it yourself: `screen.menu ( "sizes", screen.button ( "Window size" ) )` drops it below the button, at least as wide as the button, or above when there is no room. One menu is open at a time. The class `menu` dresses the holder and `menu_item` its buttons. In a page a `menu` holds what the widget before it offers.
 
 ### Drag and drop
 
@@ -223,7 +248,7 @@ A page is a `.page` file with a list of widgets. Each has a `kind`, and those th
 }
 ```
 
-The kinds are `column`, `row`, `panel`, `grid`, `scroller`, `list`, `screen`, `marker` and `tip`, which hold others, and `label`, `button`, `check`, `slider`, `picture`, `progress`, `prompt`, `space`, `part` and `rich`; `flow` holds others too. A page never writes to the world: a click presses an input action, so it works the same in a replay and in an online game.
+The kinds are `column`, `row`, `panel`, `grid`, `scroller`, `list`, `screen`, `marker` and `tip`, which hold others, and `label`, `button`, `check`, `slider`, `picture`, `progress`, `prompt`, `space`, `part` and `rich`; `flow` and `menu` hold others too. A page never writes to the world: a click presses an input action, so it works the same in a replay and in an online game.
 
 ### The Page view
 
@@ -432,7 +457,7 @@ class title
 | `tone name color` | One of the shared tones: `background`, `panel`, `raised`, `border`, `text`, `text_dim`, `accent`, `accent_text`, `control`, `control_hover`, `control_press`, `accent_soft`, `warning`, `danger` |
 | `size name number` | `text` (the text size), `control` (a control's height), `radius`, `space`, `space_small`, `space_large` |
 | `prompts folder` | Pictures of keys and buttons ([Prompts](#prompts)) |
-| `wrap`, `navigate`, `confirm`, `back`, `push`, `repeat`, `step`, `blocks` | Focus and screens ([Focus, keyboard and gamepad](#focus-keyboard-and-gamepad), [Screens](#screens)) |
+| `wrap`, `navigate`, `confirm`, `back`, `menu`, `push`, `repeat`, `step`, `blocks` | Focus and screens ([Focus, keyboard and gamepad](#focus-keyboard-and-gamepad), [Screens](#screens)) |
 | `class name` | Starts a class; the lines after it belong to it |
 
 A color is a tone's name or three or four numbers from 0 to 1 (red, green, blue and an alpha of 1 when left out). In a class:
@@ -444,7 +469,7 @@ A color is a tone's name or three or four numbers from 0 to 1 (red, green, blue 
 | `radius`, `padding`, `text`, `width`, `height`, `gap` | Sizes, in reference units like everything else |
 | `font name` | A font declared above |
 
-A class named after a widget dresses every widget of that kind: `panel`, `row`, `column`, `grid`, `scroller`, `label`, `button`, `check` (the box), `slider`, `field`, `picture`, `progress`, `thumb_stick` with its `knob`, `thumb_button`, `tip`, `dragged`, `marker`, `prompt`, `rich` and `flow`. `style ( "title" )` dresses the item just added with any class. A widget no class dresses keeps the default look.
+A class named after a widget dresses every widget of that kind: `panel`, `row`, `column`, `grid`, `scroller`, `label`, `button`, `check` (the box), `slider`, `field`, `picture`, `progress`, `thumb_stick` with its `knob`, `thumb_button`, `tip`, `dragged`, `marker`, `prompt`, `rich`, `flow` and `menu`. `style ( "title" )` dresses the item just added with any class. A widget no class dresses keeps the default look.
 
 Hover and press blend in over a few hundredths of a second, as in the editor; focused and disabled replace the colors outright. `enabled ( false )` disables every item added after it until `enabled ( true )`: they draw in their disabled look and take no clicks, and the frame ends with everything enabled again.
 
@@ -462,7 +487,8 @@ Buttons, checks, sliders, fields and controls take focus, so a whole interface w
 | Tab, Shift+Tab | The next or previous widget in the order the code adds them, wrapping the same way |
 | Enter, or the `confirm` action | Clicks a focused button, ticks a check, starts editing a field |
 | Left and right on a focused slider | Move it by `step` of its range instead of moving focus |
-| Escape, or the `back` action | Closes the top screen ([Screens](#screens)); `back ( )` reads true for that frame |
+| The `menu` action | Opens the menu of the focused widget ([Menus](#menus)) |
+| Escape, or the `back` action | Closes an open menu, else the top screen ([Screens](#screens)); `back ( )` reads true for that frame |
 
 The first press only shows focus, on the widget last focused or else the first one, so a stray press never clicks anything. The focused widget is drawn in its class's `focused` look, or with an accent ring when no class gives one. While keys or the pad steer, the mouse is kept from the widgets; moving or clicking it hands over to the pointer and the focus hides until the next press. While a field is being edited, keys go to the field: Enter commits it and Escape leaves it.
 
@@ -472,6 +498,7 @@ The pad works through the game's action file. The style sheet names the actions,
 navigate ui_move
 confirm ui_confirm
 back ui_back
+menu ui_menu
 push 0.5
 repeat 0.4 0.12
 step 0.1
@@ -484,10 +511,12 @@ wrap off
 action ui_move stick
 action ui_confirm button
 action ui_back button
+action ui_menu button
 bind ui_move buttons dpad_left dpad_right dpad_up dpad_down
 bind ui_move stick left_x left_y dead 0.3 flip_y
 bind ui_confirm pad south
 bind ui_back pad east
+bind ui_menu pad north
 ```
 
 ## Screens

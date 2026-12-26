@@ -8,11 +8,11 @@
 
 constinit play::page_hold play::pages_now;
 
-constexpr const char* pages_kinds [ ] = { "column", "row", "panel", "grid", "scroller", "list", "screen", "marker", "tip", "label", "button", "check", "slider", "picture", "progress", "prompt", "space", "part", "rich", "flow" };
+constexpr const char* pages_kinds [ ] = { "column", "row", "panel", "grid", "scroller", "list", "screen", "marker", "tip", "label", "button", "check", "slider", "picture", "progress", "prompt", "space", "part", "rich", "flow", "menu" };
 
 constexpr play::page_field pages_fields [ ] = {
 
-	{ .name = "name", .title = "Name", .tip = "What it is called in the outline and by game code", .sort = play::page_sort::WORDS, .kinds = 0xfffffu, .words = &play::page_node::name },
+	{ .name = "name", .title = "Name", .tip = "What it is called in the outline and by game code", .sort = play::page_sort::WORDS, .kinds = 0x1fffffu, .words = &play::page_node::name },
 	{ .name = "words", .title = "Words", .tip = "What it says; {health.now} puts a value in, and #menu.play takes a line of the string tables. Rich text takes [accent]styled words[/], [icon coin.png], [prompt jump] and [link shop]a link[/]", .sort = play::page_sort::WORDS, .kinds = 0x40e00u, .words = &play::page_node::words },
 	{ .name = "file", .title = "File", .tip = "The picture, or the page to place here; may hold values, as in icons/{$icon}.png", .sort = play::page_sort::FILE, .kinds = 0x22000u, .words = &play::page_node::file },
 	{ .name = "action", .title = "Action", .tip = "The input action whose key it shows", .sort = play::page_sort::WORDS, .kinds = 0x8000u, .words = &play::page_node::words },
@@ -23,20 +23,20 @@ constexpr play::page_field pages_fields [ ] = {
 	{ .name = "opens", .title = "Opens", .tip = "The screen a click opens", .sort = play::page_sort::WORDS, .kinds = 0x400u, .words = &play::page_node::opens },
 	{ .name = "closes", .title = "Closes", .tip = "On closes the top screen with a click", .sort = play::page_sort::SWITCH, .kinds = 0x400u, .on = &play::page_node::closes },
 	{ .name = "given", .title = "Given", .tip = "Values for the page placed here, as title=Bag; icon=bag", .sort = play::page_sort::WORDS, .kinds = 0x20000u, .words = &play::page_node::given },
-	{ .name = "about", .title = "About", .tip = "Whose values it shows: a field that holds an entity, such as party.leader", .sort = play::page_sort::WORDS, .kinds = 0xfffffu, .words = &play::page_node::about },
-	{ .name = "repeat", .title = "Repeat", .tip = "How many times it is there, as a number or a value, or every enemy for each entity with that component", .sort = play::page_sort::WORDS, .kinds = 0xfffffu, .words = &play::page_node::repeat },
-	{ .name = "shown", .title = "Shown when", .tip = "It is there only while this holds, such as health.now < 20", .sort = play::page_sort::WORDS, .kinds = 0xfffffu, .words = &play::page_node::shown },
-	{ .name = "enabled", .title = "Works when", .tip = "It can be used only while this holds", .sort = play::page_sort::WORDS, .kinds = 0xfffffu, .words = &play::page_node::enabled },
-	{ .name = "view", .title = "Screens", .tip = "Every screen, or only wide or tall ones", .sort = play::page_sort::CHOICE, .kinds = 0xfffffu, .choice = &play::page_node::view, .names = { "every", "wide", "tall" } },
+	{ .name = "about", .title = "About", .tip = "Whose values it shows: a field that holds an entity, such as party.leader", .sort = play::page_sort::WORDS, .kinds = 0x1fffffu, .words = &play::page_node::about },
+	{ .name = "repeat", .title = "Repeat", .tip = "How many times it is there, as a number or a value, or every enemy for each entity with that component", .sort = play::page_sort::WORDS, .kinds = 0x1fffffu, .words = &play::page_node::repeat },
+	{ .name = "shown", .title = "Shown when", .tip = "It is there only while this holds, such as health.now < 20", .sort = play::page_sort::WORDS, .kinds = 0x1fffffu, .words = &play::page_node::shown },
+	{ .name = "enabled", .title = "Works when", .tip = "It can be used only while this holds", .sort = play::page_sort::WORDS, .kinds = 0x1fffffu, .words = &play::page_node::enabled },
+	{ .name = "view", .title = "Screens", .tip = "Every screen, or only wide or tall ones", .sort = play::page_sort::CHOICE, .kinds = 0x1fffffu, .choice = &play::page_node::view, .names = { "every", "wide", "tall" } },
 	{ .name = "tip", .title = "Tip", .tip = "Words beside it while the pointer or the focus rests on it", .sort = play::page_sort::WORDS, .kinds = 0xcfe3fu, .words = &play::page_node::tip },
-	{ .name = "style", .title = "Style", .tip = "A class of the style sheet", .sort = play::page_sort::WORDS, .kinds = 0xeffffu, .words = &play::page_node::style },
+	{ .name = "style", .title = "Style", .tip = "A class of the style sheet", .sort = play::page_sort::WORDS, .kinds = 0x1effffu, .words = &play::page_node::style },
 	{ .name = "width", .title = "Width", .tip = "In reference units; 0 fits what it holds", .sort = play::page_sort::NUMBER, .kinds = 0xcfe3fu, .number = &play::page_node::width },
 	{ .name = "height", .title = "Height", .tip = "In reference units; 0 fits what it holds. For a list the height of one row", .sort = play::page_sort::NUMBER, .kinds = 0xcfe3fu, .number = &play::page_node::height },
 	{ .name = "grow", .title = "Grow", .tip = "Its share of the room that is left", .sort = play::page_sort::NUMBER, .kinds = 0xffe3fu, .number = &play::page_node::grow },
 	{ .name = "columns", .title = "Columns", .tip = "How many side by side; 0 fits as many as there is room for", .sort = play::page_sort::NUMBER, .kinds = 0x28u, .number = &play::page_node::columns },
-	{ .name = "gap", .title = "Gap", .tip = "Between what it holds; -1 leaves it to the style", .sort = play::page_sort::NUMBER, .kinds = 0x801ffu, .number = &play::page_node::gap },
-	{ .name = "padding", .title = "Padding", .tip = "Around what it holds; -1 leaves it to the style", .sort = play::page_sort::NUMBER, .kinds = 0x801ffu, .number = &play::page_node::padding },
-	{ .name = "align", .title = "Align", .tip = "Where what it holds lies across its direction", .sort = play::page_sort::CHOICE, .kinds = 0x801ffu, .choice = &play::page_node::align, .names = { "style", "start", "center", "end", "stretch" } },
+	{ .name = "gap", .title = "Gap", .tip = "Between what it holds; -1 leaves it to the style", .sort = play::page_sort::NUMBER, .kinds = 0x1801ffu, .number = &play::page_node::gap },
+	{ .name = "padding", .title = "Padding", .tip = "Around what it holds; -1 leaves it to the style", .sort = play::page_sort::NUMBER, .kinds = 0x1801ffu, .number = &play::page_node::padding },
+	{ .name = "align", .title = "Align", .tip = "Where what it holds lies across its direction", .sort = play::page_sort::CHOICE, .kinds = 0x1801ffu, .choice = &play::page_node::align, .names = { "style", "start", "center", "end", "stretch" } },
 	{ .name = "pinned", .title = "Pinned", .tip = "On pins it to a point of the holder instead of placing it in line", .sort = play::page_sort::SWITCH, .kinds = 0xcfe3fu, .on = &play::page_node::pinned },
 	{ .name = "at_x", .title = "Pin across", .tip = "0 is the left edge, 1 the right", .sort = play::page_sort::NUMBER, .kinds = 0xcfe3fu, .number = &play::page_node::at_x },
 	{ .name = "at_y", .title = "Pin down", .tip = "0 is the top edge, 1 the bottom", .sort = play::page_sort::NUMBER, .kinds = 0xcfe3fu, .number = &play::page_node::at_y },
@@ -77,7 +77,7 @@ bool play::pages_kind_find ( const char* name, page_kind& out ) {
 
 bool play::pages_holds ( page_kind kind ) {
 
-	return kind <= page_kind::TIP || kind == page_kind::FLOW;
+	return kind <= page_kind::TIP || kind == page_kind::FLOW || kind == page_kind::MENU;
 
 }
 
