@@ -6673,6 +6673,9 @@
     <Filter Include="src\workshop\surfacing">
       <UniqueIdentifier>{91C673C0-EFC7-8917-99D8-9940B2A0E80E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\surveying">
+      <UniqueIdentifier>{34B32B45-4F70-2BB2-54D4-C898FF320D96}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\swatches">
       <UniqueIdentifier>{3A767DED-E4BD-001C-59EA-5FBB3AC5A4EE}</UniqueIdentifier>
     </Filter>
@@ -13248,6 +13251,9 @@
     <ClCompile Include="src\workshop\surfacing\surfacing.cpp">
       <Filter>src\workshop\surfacing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\surveying\surveying.cpp">
+      <Filter>src\workshop\surveying</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\swatches\swatches.cpp">
       <Filter>src\workshop\swatches</Filter>
     </ClCompile>
@@ -13890,6 +13896,9 @@
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\drawing.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\earth.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\engine.h">
@@ -20077,6 +20086,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\surfacing\surfacing.h">
       <Filter>src\workshop\surfacing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\surveying\surveying.h">
+      <Filter>src\workshop\surveying</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\swatches\swatches.h">
       <Filter>src\workshop\swatches</Filter>

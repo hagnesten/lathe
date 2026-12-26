@@ -7916,6 +7916,10 @@
       <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\surveying\surveying.cpp">
+      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\swatches\swatches.cpp">
       <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
@@ -7989,39 +7993,39 @@
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\translating\translating.cpp">
-      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\trying\trying.cpp">
-      <lathe_part>src/workshop/stilling/stilling.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tuning\tuning.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\turning\turning.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\tutoring\tutoring.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\unseen\unseen.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\vaults\vaults.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\versioning\versioning.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\viewing\viewing.cpp">
-      <lathe_part>src/workshop/tuning/tuning.cpp</lathe_part>
+      <lathe_part>src/workshop/translating/translating.cpp</lathe_part>
       <lathe_quick_part>src/workshop/stilling/stilling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\adding\adding.cpp">
@@ -8726,6 +8730,7 @@
     <ClInclude Include="sdk\lathe\desk.h" />
     <ClInclude Include="sdk\lathe\devices.h" />
     <ClInclude Include="sdk\lathe\drawing.h" />
+    <ClInclude Include="sdk\lathe\earth.h" />
     <ClInclude Include="sdk\lathe\engine.h" />
     <ClInclude Include="sdk\lathe\graphics.h" />
     <ClInclude Include="sdk\lathe\importing.h" />
@@ -10788,6 +10793,7 @@
     <ClInclude Include="src\workshop\strolling\strolling.h" />
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />
     <ClInclude Include="src\workshop\surfacing\surfacing.h" />
+    <ClInclude Include="src\workshop\surveying\surveying.h" />
     <ClInclude Include="src\workshop\swatches\swatches.h" />
     <ClInclude Include="src\workshop\switching\switching.h" />
     <ClInclude Include="src\workshop\tagging\tagging.h" />

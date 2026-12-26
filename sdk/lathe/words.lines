@@ -1133,6 +1133,23 @@ scatter_3d.round "Covers a round area"
 scatter_3d.ground "Stands on the terrain only"
 scatter_3d.solid "Whether models are solid"
 stays "The tag of an entity that is kept when another scene opens"
+earth_place "Says which real place on Earth its entity stands at, so that the scene can be converted to latitude and longitude and back"
+earth_place.latitude "Degrees north of the equator"
+earth_place.longitude "Degrees east of Greenwich"
+earth_place.height "How high it is above the WGS 84 ellipsoid"
+earth_place.north "Degrees north lies to the left of negative z"
+earth_spot "A real place: latitude, longitude and height"
+earth_spot.latitude "Degrees north of the equator"
+earth_spot.longitude "Degrees east of Greenwich"
+earth_spot.height "How high it is above the WGS 84 ellipsoid"
+earth_to_scene "Where a real place is in the scene, from the `earth_place` and the position of its entity"
+earth_from_scene "The latitude, longitude and height of a position in the scene"
+earth_turn inner
+earth_axes inner
+earth_turn_of inner
+earth_angle inner
+earth_middle inner
+earth_axes_of inner
 unseen "Takes what the entity draws out of every view while it is there. Add it and remove it to hide and show"
 still "Says that an entity never moves; baked light, drawing and navigation go by it, and the log warns when it moves"
 still.light "Whether Bake light gives its mesh or model baked light"

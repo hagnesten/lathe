@@ -101,6 +101,17 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::earth_place > [ ] = {
+
+		ROWS_FIELD ( lathe::earth_place, latitude, .least = -90.0, .most = 90.0, .tip = "Degrees north of the equator where this entity stands; south is below 0" ),
+		ROWS_FIELD ( lathe::earth_place, longitude, .least = -180.0, .most = 180.0, .tip = "Degrees east of Greenwich where this entity stands; west is below 0" ),
+		ROWS_FIELD ( lathe::earth_place, height, .tip = "How high this entity stands above the WGS 84 ellipsoid that GPS uses, in units" ),
+		ROWS_FIELD ( lathe::earth_place, north, .least = -180.0, .most = 180.0, .tip = "Degrees north lies to the left of the scene's far side, negative z; 0 is straight ahead" ),
+		ROWS_FIELD ( lathe::earth_place, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::unseen > [ ] = {
 
 		ROWS_FIELD ( lathe::unseen, spare, .spare = true )

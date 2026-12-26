@@ -18,6 +18,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [desk.h](#deskh)
 - [devices.h](#devicesh)
 - [drawing.h](#drawingh)
+- [earth.h](#earthh)
 - [graphics.h](#graphicsh)
 - [importing.h](#importingh)
 - [input.h](#inputh)
@@ -1461,6 +1462,45 @@ A parameter of a drawing system: draws flat shapes and text over the picture, in
 | `float text ( const char* words, float size, float x, float y, align how, const float* color )` | Draws a line of text and gives its width |
 | `void push ( const float* affine )` | Moves, turns or scales everything drawn until `pop` |
 | `void pop ( )` | Ends the last `push` |
+
+## earth.h
+
+### earth_spot
+
+A real place: latitude, longitude and height
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `latitude` | `double` | `0.0` | Degrees north of the equator |
+| `longitude` | `double` | `0.0` | Degrees east of Greenwich |
+| `height` | `double` | `0.0` | How high it is above the WGS 84 ellipsoid |
+
+### earth_place
+
+Says which real place on Earth its entity stands at, so that the scene can be converted to latitude and longitude and back
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `latitude` | `double` | `0.0` | Degrees north of the equator where this entity stands; south is below 0 (-90.0 to 90.0) |
+| `longitude` | `double` | `0.0` | Degrees east of Greenwich where this entity stands; west is below 0 (-180.0 to 180.0) |
+| `height` | `double` | `0.0` | How high this entity stands above the WGS 84 ellipsoid that GPS uses, in units |
+| `north` | `float` | `0.0f` | Degrees north lies to the left of the scene's far side, negative z; 0 is straight ahead (-180.0 to 180.0) |
+
+### earth_to_scene
+
+```cpp
+vector3d earth_to_scene ( const earth_place& level, vector3d origin, const earth_spot& spot )
+```
+
+Where a real place is in the scene, from the `earth_place` and the position of its entity
+
+### earth_from_scene
+
+```cpp
+earth_spot earth_from_scene ( const earth_place& level, vector3d origin, vector3d place )
+```
+
+The latitude, longitude and height of a position in the scene
 
 ## graphics.h
 

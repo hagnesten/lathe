@@ -265,6 +265,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::resting, resting, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::stays, stays, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::still, still ),
+	ROWS_TYPE ( lathe::earth_place, earth_place ),
 	ROWS_TYPE ( lathe::unseen, unseen, .replicated = true ),
 	ROWS_TYPE ( lathe::cutscene, cutscene ),
 	ROWS_TYPE ( lathe::cut_part, cut_part ),

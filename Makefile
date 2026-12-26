@@ -2068,6 +2068,7 @@ SOURCES = \
 	src/workshop/strolling/strolling.cpp \
 	src/workshop/suggesting/suggesting.cpp \
 	src/workshop/surfacing/surfacing.cpp \
+	src/workshop/surveying/surveying.cpp \
 	src/workshop/swatches/swatches.cpp \
 	src/workshop/switching/switching.cpp \
 	src/workshop/tagging/tagging.cpp \
@@ -2284,6 +2285,7 @@ HEADERS = \
 	sdk/lathe/desk.h \
 	sdk/lathe/devices.h \
 	sdk/lathe/drawing.h \
+	sdk/lathe/earth.h \
 	sdk/lathe/engine.h \
 	sdk/lathe/graphics.h \
 	sdk/lathe/importing.h \
@@ -4360,6 +4362,7 @@ HEADERS = \
 	src/workshop/strolling/strolling.h \
 	src/workshop/suggesting/suggesting.h \
 	src/workshop/surfacing/surfacing.h \
+	src/workshop/surveying/surveying.h \
 	src/workshop/swatches/swatches.h \
 	src/workshop/switching/switching.h \
 	src/workshop/tagging/tagging.h \

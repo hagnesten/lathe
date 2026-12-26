@@ -25,7 +25,7 @@ A part can carry components of the game beside its `cut_part`. Its `active` is t
 
 ## The Cutscene view
 
-**Entity > World > New cutscene** makes one and shows it in the Cutscene view (**View > Animation > Cutscene**). The list on the left picks which cutscene of the scene is shown.
+**Entity > World > New cutscene** makes one and shows it in the Cutscene view (**Window > Animation > Cutscene**). The list on the left picks which cutscene of the scene is shown.
 
 - **Add part** adds a part at the playhead, on the first line with room, acting on the selected entity. What it does, plays and says is set in the inspector.
 - Drag a part along the line or to another line, and drag its ends to change when it begins and how long it lasts. It snaps to frames, the playhead and the ends of other parts; hold Shift to move it freely. Each drag is one step.

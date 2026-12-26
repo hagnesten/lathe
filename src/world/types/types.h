@@ -511,6 +511,7 @@ namespace world {
 		int32_t text_3d = TYPES_NONE;
 		int32_t overhead_3d = TYPES_NONE;
 		int32_t rows_3d = TYPES_NONE;
+		int32_t earth_place = TYPES_NONE;
 		int32_t unseen = TYPES_NONE;
 		int32_t cutscene = TYPES_NONE;
 		int32_t cut_part = TYPES_NONE;

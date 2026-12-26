@@ -121,3 +121,14 @@ void watch_player ( lathe::query < lathe::follow&, const turret& > guns, lathe::
 
 }
 ```
+
+## A real place on Earth
+
+`lathe::earth_place` says which latitude, longitude and height its entity stands at (`earth_set latitude= longitude= height=` makes one at the middle of the scene). East is x, up is y and north is negative z; `north` turns that. Positions in a scene are 64 bit, and the conversion follows the curve of the Earth, so a place far from the middle lies below it as it does outside.
+
+```
+lathe::vector3d tower = lathe::earth_to_scene ( level, level_position, { 48.858370, 2.294481, 35.0 } );
+lathe::earth_spot spot = lathe::earth_from_scene ( level, level_position, player_position );
+```
+
+The height is above the WGS 84 ellipsoid, the one GPS receivers use, and can be tens of meters away from the height above the sea on a map. In the editor `earth_move id= latitude= longitude= height=` puts an entity at a real place and `earth_where id=` tells where one is.

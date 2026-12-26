@@ -13,6 +13,7 @@
 #include "bags.h"
 #include "cameras.h"
 #include "cutscenes.h"
+#include "earth.h"
 #include "powers.h"
 #include "quests.h"
 #include "talks.h"
