@@ -45,7 +45,7 @@ Any number, word or color of the recipe can be changed this way, colors with com
 
 ## Levels of detail
 
-There are four levels. A lower one has fewer sides and rings on its wood, no twigs at the last, and fewer but larger leaf cards, so the crown keeps its outline and its color. Nothing picks a level by distance yet: name the one you want in the path, as in `trees/oak.tree?level=2`.
+There are four levels. A lower one has fewer sides and rings on its wood, no twigs at the last, and fewer but larger leaf cards, so the crown keeps its outline and its color. Trees far from the camera [lose triangles by themselves](play.md#detail-of-far-models), like every other model. To draw a tree coarser at every distance, name the level in its path, as in `trees/oak.tree?level=2`.
 
 ![An oak at its four levels of detail](../media/tree-levels.png)
 
