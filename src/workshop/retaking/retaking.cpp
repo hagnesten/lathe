@@ -1,5 +1,4 @@
 #include "workshop/retaking/retaking.h"
-#include "animation/skeletal/shelf/shelf.h"
 #include "content/cooking/cache/cache.h"
 #include "models/model/model.h"
 #include "os/files/files/files.h"
@@ -67,7 +66,7 @@ bool workshop::retaking_make ( action_context& at, const action_values& given, c
 	from.action = stock::text ( action );
 	from.path = stock::text ( given.get ( "path" ) );
 	from.pixels = stock::text ( pixels && pixels [ 0 ] ? pixels : "-" );
-	retaking_write ( retaking_file ( top ), stock::writer ( ).add ( retaking_head ( from ) ).add ( retaking_letters ( *at.doc, top ) ).take ( ), why );
+	retaking_write ( stock::path_join ( browsing_root ( *at.game ), retaking_file ( top ) ), stock::writer ( ).add ( retaking_head ( from ) ).add ( retaking_letters ( *at.doc, top ) ).take ( ), why );
 
 	return true;
 
@@ -81,14 +80,12 @@ stock::text workshop::retaking_file ( uint64_t top ) {
 
 bool workshop::retaking_write ( const stock::text& path, const stock::text& text, stock::text& why ) {
 
-	stock::text full = animation::shelf_full ( path.get ( ) );
+	content::cache_ignore ( stock::path_parent ( stock::path_parent ( path ) ) );
 
-	content::cache_ignore ( stock::path_parent ( stock::path_parent ( full ) ) );
-
-	if ( os::folder_ready ( stock::path_parent ( full ) ) && os::file_replace ( full, text.get ( ), text.size ( ), false ) == os::file_error::NONE )
+	if ( os::folder_ready ( stock::path_parent ( path ) ) && os::file_replace ( path, text.get ( ), text.size ( ), false ) == os::file_error::NONE )
 		return true;
 
-	why = stock::writer ( ).add ( "cannot write " ).add ( full ).take ( );
+	why = stock::writer ( ).add ( "cannot write " ).add ( path ).take ( );
 
 	return false;
 
@@ -232,7 +229,7 @@ bool workshop::retaking_again ( action_context& at, const action_values& given, 
 	if ( !adopting_merge ( doc, mine, joined, count, out.message ) )
 		return false;
 
-	if ( !( kept_now == whole ) && !journal_file ( doc, retaking_file ( top ).get ( ), whole, kept_now, retaking_write, "" ) ) {
+	if ( !( kept_now == whole ) && !journal_file ( doc, stock::path_join ( root, retaking_file ( top ) ).get ( ), whole, kept_now, retaking_write, "" ) ) {
 
 		out.message = doc.problem;
 
