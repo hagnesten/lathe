@@ -1,4 +1,5 @@
 #include "code/compile/front/vectors/vectors.h"
+#include "code/compile/front/arm_vectors/arm_vectors.h"
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -29,7 +30,7 @@ int32_t code::vectors_of ( translation& t, int32_t element, int32_t bytes, int32
 
 	}
 
-	if ( bytes != VECTORS_BYTES ) {
+	if ( bytes != VECTORS_BYTES && !( bytes == ARM_VECTORS_HALF && arm_vectors_are ( t ) ) ) {
 
 		stock::writer message;
 
@@ -57,7 +58,7 @@ int32_t code::vectors_aligned ( translation& t, int32_t type, int32_t align ) {
 	if ( shape.kind != type_kind::VECTOR || align == 0 )
 		return type;
 
-	shape.entity = align == VECTORS_BYTES ? -1 : align;
+	shape.entity = align == types_builtin_size ( t.types, type ) ? -1 : align;
 
 	return types_intern ( t.types, shape, nullptr, nullptr );
 
@@ -65,7 +66,7 @@ int32_t code::vectors_aligned ( translation& t, int32_t type, int32_t align ) {
 
 int32_t code::vectors_plain ( translation& t, int32_t type ) {
 
-	return vectors_aligned ( t, type, VECTORS_BYTES );
+	return vectors_is ( t, type ) ? vectors_aligned ( t, type, types_builtin_size ( t.types, type ) ) : type;
 
 }
 
@@ -209,6 +210,9 @@ code::operand code::vectors_spread ( translation& t, const operand& value, int32
 
 	int32_t given = convert_materialize ( t, lane );
 
+	if ( arm_vectors_are ( t ) )
+		return vectors_made ( type, arm_vectors_spread ( t, type, lower_type ( t, lane.type ), given ) );
+
 	return vectors_made ( type, lanes_spread ( t, lower_type ( t, lane.type ), given ) );
 
 }
@@ -273,6 +277,26 @@ code::operand code::vectors_binary ( translation& t, uint32_t mark, const operan
 
 	}
 
+	if ( arm_vectors_are ( t ) ) {
+
+		arm_vector_step way = compare ? arm_vectors_order ( t, mark, left.type ) : arm_vectors_arithmetic ( t, mark, left.type );
+		int32_t type = compare ? vectors_mask ( t, left.type ) : left.type;
+
+		if ( way.word == 0 )
+			return vectors_by_lane ( t, mark, left, right, compare, place );
+
+		int32_t first = convert_materialize ( t, left );
+		int32_t second = convert_materialize ( t, right );
+
+		if ( way.negated )
+			second = arm_vectors_unary ( t, mark_of ( "-" ), right.type, second );
+
+		int32_t whole = arm_vectors_make ( t, lower_type ( t, type ), way.word, way.swapped ? second : first, way.swapped ? first : second );
+
+		return vectors_made ( type, way.inverted ? arm_vectors_unary ( t, mark_of ( "~" ), type, whole ) : whole );
+
+	}
+
 	vector_step step = compare ? vectors_order_step ( t, mark, element ) : vectors_arithmetic_step ( t, mark, element );
 
 	if ( step.form == 0 )
@@ -306,10 +330,13 @@ code::operand code::vectors_unary ( translation& t, uint32_t mark, const operand
 
 	}
 
-	operand zero = vectors_made ( value.type, lower_constant ( t, ir_type::V128, 0 ) );
+	operand zero = vectors_made ( value.type, lower_constant ( t, lower_type ( t, value.type ), 0 ) );
 
 	if ( mark == mark_of ( "!" ) )
 		return vectors_binary ( t, mark_of ( "==" ), value, zero, true, place );
+
+	if ( arm_vectors_are ( t ) )
+		return vectors_made ( value.type, arm_vectors_unary ( t, mark, value.type, convert_materialize ( t, value ) ) );
 
 	if ( mark == mark_of ( "-" ) && !floating )
 		return vectors_binary ( t, mark, zero, value, false, place );
@@ -394,6 +421,9 @@ code::operand code::vectors_supplied ( translation& t, supplied_kind kind, int32
 	if ( converts )
 		return vectors_convert ( t, value, vectors_plain ( t, type ) );
 
+	if ( arm_vectors_are ( t ) )
+		return vectors_made ( type, types_at ( t.types, type ).length == 1 ? lower_add ( t, ir_op::FSQRT, ir_type::F64, convert_materialize ( t, value ) ) : arm_vectors_make ( t, lower_type ( t, type ), arm_vectors_sized ( t, type, ARM_VECTORS_ROOT ), convert_materialize ( t, value ), -1 ) );
+
 	int32_t form = vectors_prefix ( t, types_at ( t.types, type ).base ) | VECTORS_ROOT;
 
 	return vectors_made ( type, lanes_make ( t, ir_type::V128, form, 0, convert_materialize ( t, value ), -1 ) );
@@ -448,7 +478,8 @@ code::operand code::vectors_shuffle ( translation& t, int32_t place ) {
 int32_t code::vectors_shuffled ( translation& t, const operand& a, const operand& b, const int64_t* lanes ) {
 
 	int32_t count = static_cast < int32_t > ( types_at ( t.types, a.type ).length );
-	bool halves = count == 2 || count == 4;
+	bool whole = types_builtin_size ( t.types, a.type ) == VECTORS_BYTES;
+	bool halves = whole && ( count == 2 || count == 4 );
 	bool low = true;
 	bool high = true;
 	int32_t byte = 0;
@@ -465,7 +496,7 @@ int32_t code::vectors_shuffled ( translation& t, const operand& a, const operand
 
 	}
 
-	bool joins = count == 4 && ( low || high );
+	bool joins = whole && count == 4 && ( low || high );
 
 	if ( joins || halves ) {
 
@@ -483,7 +514,7 @@ int32_t code::vectors_shuffled ( translation& t, const operand& a, const operand
 	from [ 1 ] = convert_address ( t, b );
 
 	int32_t slot = lower_slot ( t, VECTORS_BYTES, VECTORS_BYTES );
-	int32_t size = VECTORS_BYTES / count;
+	int32_t size = types_builtin_size ( t.types, a.type ) / count;
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
@@ -495,7 +526,7 @@ int32_t code::vectors_shuffled ( translation& t, const operand& a, const operand
 
 	}
 
-	return lower_load ( t, ir_type::V128, slot );
+	return lower_load ( t, lower_type ( t, a.type ), slot );
 
 }
 
@@ -506,10 +537,12 @@ code::operand code::vectors_convert ( translation& t, const operand& value, int3
 	type_kind from_kind = types_kind ( t.types, from );
 	type_kind to_kind = types_kind ( t.types, to );
 
-	if ( from_kind == type_kind::INT && to_kind == type_kind::FLOAT )
+	bool full = types_builtin_size ( t.types, value.type ) == VECTORS_BYTES && types_builtin_size ( t.types, type ) == VECTORS_BYTES;
+
+	if ( full && from_kind == type_kind::INT && to_kind == type_kind::FLOAT )
 		return vectors_made ( type, lanes_make ( t, ir_type::V128, VECTORS_FLOATS_FROM_INTEGERS, 0, convert_materialize ( t, value ), -1 ) );
 
-	if ( from_kind == type_kind::FLOAT && to_kind == type_kind::INT )
+	if ( full && from_kind == type_kind::FLOAT && to_kind == type_kind::INT )
 		return vectors_made ( type, lanes_make ( t, ir_type::V128, VECTORS_INTEGERS_FROM_FLOATS, 0, convert_materialize ( t, value ), -1 ) );
 
 	operand whole = convert_address ( t, value );

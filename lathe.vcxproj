@@ -436,6 +436,10 @@
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\arm_vectors\arm_vectors.cpp">
+      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\attached\attached.cpp">
       <lathe_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
@@ -751,6 +755,18 @@
     <ClCompile Include="src\code\compile\front\narrowing\narrowing.cpp">
       <lathe_part>src/code/compile/front/guides/guides.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/guides/guides.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\neon\neon_calls\neon_calls.cpp">
+      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\neon\neon_memory\neon_memory.cpp">
+      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\neon\neon_rows\neon_rows.cpp">
+      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\ordering\ordering.cpp">
       <lathe_part>src/code/compile/front/guides/guides.cpp</lathe_part>
@@ -7974,6 +7990,7 @@
     <ClInclude Include="src\code\compile\front\abbreviated\abbreviated.h" />
     <ClInclude Include="src\code\compile\front\aggregates\aggregates.h" />
     <ClInclude Include="src\code\compile\front\arm_passing\arm_passing.h" />
+    <ClInclude Include="src\code\compile\front\arm_vectors\arm_vectors.h" />
     <ClInclude Include="src\code\compile\front\attached\attached.h" />
     <ClInclude Include="src\code\compile\front\bases\bases.h" />
     <ClInclude Include="src\code\compile\front\bitfields\bitfields.h" />
@@ -8054,6 +8071,9 @@
     <ClInclude Include="src\code\compile\front\modes\modes.h" />
     <ClInclude Include="src\code\compile\front\names\names.h" />
     <ClInclude Include="src\code\compile\front\narrowing\narrowing.h" />
+    <ClInclude Include="src\code\compile\front\neon\neon_calls\neon_calls.h" />
+    <ClInclude Include="src\code\compile\front\neon\neon_memory\neon_memory.h" />
+    <ClInclude Include="src\code\compile\front\neon\neon_rows\neon_rows.h" />
     <ClInclude Include="src\code\compile\front\ordering\ordering.h" />
     <ClInclude Include="src\code\compile\front\outside\outside.h" />
     <ClInclude Include="src\code\compile\front\overloads\overloads.h" />

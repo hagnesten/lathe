@@ -19,6 +19,7 @@
 #include "code/compile/front/permission/permission.h"
 #include "code/compile/front/plain_c/compounds/compounds.h"
 #include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/neon/neon_calls/neon_calls.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/rtti/rtti.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -270,6 +271,9 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 	switch ( found.kind ) {
 
 		case symbol_kind::NONE: {
+
+			if ( !found.qualified && read_mark ( t, "(" ) && neon_known ( t, found.name ) )
+				return neon_call ( t, found.name, found.place );
 
 			if ( !found.qualified && read_mark ( t, "(" ) ) {
 

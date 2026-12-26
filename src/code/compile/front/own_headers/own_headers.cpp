@@ -262,7 +262,73 @@ __lathe_bits ( ull, unsigned long long )
 #define cproj( __x ) __lathe_side ( __x, cproj )
 #undef creal
 #define creal( __x ) __lathe_side ( __x, creal )
-)", own_place::BEFORE_LINUX, 1999 }
+)", own_place::BEFORE_LINUX, 1999 },
+
+	{ OWN_HEADERS_FOLDER "/arm_neon.h", R"(#pragma once
+#include <stdint.h>
+typedef enum { __lathe_neon_on } __lathe_neon;
+typedef float float32_t;
+typedef double float64_t;
+typedef uint8_t poly8_t;
+typedef uint16_t poly16_t;
+typedef uint64_t poly64_t;
+typedef __uint128_t poly128_t;
+#define __lathe_neon_types( __element, __name, __half, __whole ) \
+	typedef __element __name##x##__half##_t __attribute__ ( ( __vector_size__ ( 8 ) ) ); \
+	typedef __element __name##x##__whole##_t __attribute__ ( ( __vector_size__ ( 16 ) ) ); \
+	typedef struct __name##x##__half##x2_t { __name##x##__half##_t val [ 2 ]; } __name##x##__half##x2_t; \
+	typedef struct __name##x##__half##x3_t { __name##x##__half##_t val [ 3 ]; } __name##x##__half##x3_t; \
+	typedef struct __name##x##__half##x4_t { __name##x##__half##_t val [ 4 ]; } __name##x##__half##x4_t; \
+	typedef struct __name##x##__whole##x2_t { __name##x##__whole##_t val [ 2 ]; } __name##x##__whole##x2_t; \
+	typedef struct __name##x##__whole##x3_t { __name##x##__whole##_t val [ 3 ]; } __name##x##__whole##x3_t; \
+	typedef struct __name##x##__whole##x4_t { __name##x##__whole##_t val [ 4 ]; } __name##x##__whole##x4_t;
+__lathe_neon_types ( int8_t, int8, 8, 16 )
+__lathe_neon_types ( uint8_t, uint8, 8, 16 )
+__lathe_neon_types ( int16_t, int16, 4, 8 )
+__lathe_neon_types ( uint16_t, uint16, 4, 8 )
+__lathe_neon_types ( int32_t, int32, 2, 4 )
+__lathe_neon_types ( uint32_t, uint32, 2, 4 )
+__lathe_neon_types ( int64_t, int64, 1, 2 )
+__lathe_neon_types ( uint64_t, uint64, 1, 2 )
+__lathe_neon_types ( float, float32, 2, 4 )
+__lathe_neon_types ( double, float64, 1, 2 )
+__lathe_neon_types ( uint8_t, poly8, 8, 16 )
+__lathe_neon_types ( uint16_t, poly16, 4, 8 )
+__lathe_neon_types ( uint64_t, poly64, 1, 2 )
+#undef __lathe_neon_types
+)", own_place::BEFORE_ARM, 0 },
+
+	{ OWN_HEADERS_FOLDER "/arm_acle.h", R"(#pragma once
+#include <stdint.h>
+static __inline__ uint32_t __crc32b ( uint32_t __a, uint8_t __b ) { uint32_t __r; __asm__ ( "crc32b %w0, %w1, %w2" : "=r" ( __r ) : "r" ( __a ), "r" ( __b ) ); return __r; }
+static __inline__ uint32_t __crc32cb ( uint32_t __a, uint8_t __b ) { uint32_t __r; __asm__ ( "crc32cb %w0, %w1, %w2" : "=r" ( __r ) : "r" ( __a ), "r" ( __b ) ); return __r; }
+static __inline__ uint32_t __crc32h ( uint32_t __a, uint16_t __b ) { uint32_t __r; __asm__ ( "crc32h %w0, %w1, %w2" : "=r" ( __r ) : "r" ( __a ), "r" ( __b ) ); return __r; }
+static __inline__ uint32_t __crc32ch ( uint32_t __a, uint16_t __b ) { uint32_t __r; __asm__ ( "crc32ch %w0, %w1, %w2" : "=r" ( __r ) : "r" ( __a ), "r" ( __b ) ); return __r; }
+static __inline__ uint32_t __crc32w ( uint32_t __a, uint32_t __b ) { uint32_t __r; __asm__ ( "crc32w %w0, %w1, %w2" : "=r" ( __r ) : "r" ( __a ), "r" ( __b ) ); return __r; }
+static __inline__ uint32_t __crc32cw ( uint32_t __a, uint32_t __b ) { uint32_t __r; __asm__ ( "crc32cw %w0, %w1, %w2" : "=r" ( __r ) : "r" ( __a ), "r" ( __b ) ); return __r; }
+static __inline__ uint32_t __crc32d ( uint32_t __a, uint64_t __b ) { uint32_t __r; __asm__ ( "crc32x %w0, %w1, %x2" : "=r" ( __r ) : "r" ( __a ), "r" ( __b ) ); return __r; }
+static __inline__ uint32_t __crc32cd ( uint32_t __a, uint64_t __b ) { uint32_t __r; __asm__ ( "crc32cx %w0, %w1, %x2" : "=r" ( __r ) : "r" ( __a ), "r" ( __b ) ); return __r; }
+#define __dmb( __n ) __asm__ volatile ( "dmb %0" : : "n" ( __n ) : "memory" )
+#define __dsb( __n ) __asm__ volatile ( "dsb %0" : : "n" ( __n ) : "memory" )
+#define __isb( __n ) __asm__ volatile ( "isb %0" : : "n" ( __n ) : "memory" )
+static __inline__ void __nop ( void ) { __asm__ volatile ( "nop" ); }
+static __inline__ void __yield ( void ) { __asm__ volatile ( "yield" ); }
+static __inline__ void __wfe ( void ) { __asm__ volatile ( "wfe" ); }
+static __inline__ void __wfi ( void ) { __asm__ volatile ( "wfi" ); }
+static __inline__ void __sev ( void ) { __asm__ volatile ( "sev" ); }
+static __inline__ void __sevl ( void ) { __asm__ volatile ( "sevl" ); }
+static __inline__ uint32_t __rev ( uint32_t __a ) { return __builtin_bswap32 ( __a ); }
+static __inline__ unsigned long __revl ( unsigned long __a ) { return __builtin_bswap64 ( __a ); }
+static __inline__ uint64_t __revll ( uint64_t __a ) { return __builtin_bswap64 ( __a ); }
+static __inline__ uint32_t __rev16 ( uint32_t __a ) { return ( __a & 0xFF00FFu ) << 8 | ( __a >> 8 & 0xFF00FFu ); }
+static __inline__ int16_t __revsh ( int16_t __a ) { return ( int16_t ) __builtin_bswap16 ( ( uint16_t ) __a ); }
+static __inline__ uint32_t __ror ( uint32_t __a, uint32_t __n ) { return __a >> ( __n & 31 ) | __a << ( -__n & 31 ); }
+static __inline__ uint64_t __rorll ( uint64_t __a, uint32_t __n ) { return __a >> ( __n & 63 ) | __a << ( -__n & 63 ); }
+static __inline__ uint32_t __rbit ( uint32_t __a ) { uint32_t __r; __asm__ ( "rbit %w0, %w1" : "=r" ( __r ) : "r" ( __a ) ); return __r; }
+static __inline__ uint64_t __rbitll ( uint64_t __a ) { uint64_t __r; __asm__ ( "rbit %x0, %x1" : "=r" ( __r ) : "r" ( __a ) ); return __r; }
+static __inline__ unsigned int __clz ( uint32_t __a ) { return __a ? __builtin_clz ( __a ) : 32; }
+static __inline__ unsigned int __clzll ( uint64_t __a ) { return __a ? __builtin_clzll ( __a ) : 64; }
+)", own_place::BEFORE_ARM, 0 }
 
 };
 
@@ -282,7 +348,7 @@ bool code::own_headers_find ( const expander& into, const stock::text& asked, bo
 	own_place place = behind ? own_place::BEHIND_SYSTEM : into.system == os::system_kind::LINUX ? own_place::BEFORE_LINUX : own_place::BEFORE_WINDOWS;
 
 	for ( const own_header& one : own_headers )
-		if ( one.place == place && into.c_year >= one.year && path == one.path )
+		if ( ( one.place == place || ( one.place == own_place::BEFORE_ARM && !behind && into.processor == os::processor_kind::ARM64 ) ) && into.c_year >= one.year && path == one.path )
 			found = path;
 
 	return !found.empty ( );

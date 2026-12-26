@@ -2,8 +2,12 @@
 
 #include "code/compile/back/arm64/arm_words/arm_words.h"
 
-#define ARM_LANE_WORDS_FORM_COUNT 205
+#define ARM_LANE_WORDS_FORM_COUNT 286
 #define ARM_LANE_WORDS_WHOLE 0x40000000u
+#define ARM_LANE_WORDS_LONE 0x50000000u
+#define ARM_LANE_WORDS_ANY 1
+#define ARM_LANE_WORDS_MIDDLE 2
+#define ARM_LANE_WORDS_LONG 3
 
 namespace code {
 
@@ -44,7 +48,13 @@ namespace code {
 		FIXED_TWO,
 		FIXED_THREE,
 		BLOCK,
-		BLOCK_SPREAD
+		BLOCK_SPREAD,
+		REAL_ACROSS,
+		REAL_ZERO,
+		DOT,
+		BY_LANE,
+		REAL_BY_LANE,
+		LONG_BY_LANE
 
 	};
 
@@ -69,6 +79,12 @@ namespace code {
 
 	uint32_t arm_lane_words_size ( const arm_words_operand& given );
 
+	uint32_t arm_lane_words_log ( uint8_t size );
+
+	bool arm_lane_words_lone ( const stock::list < arm_words_operand >& given, int32_t count );
+
+	bool arm_lane_words_takes ( uint32_t sizes, uint8_t size );
+
 	uint32_t arm_lane_words_type ( uint8_t size );
 
 	uint32_t arm_lane_words_spot ( const arm_words_operand& given );
@@ -88,6 +104,8 @@ namespace code {
 	bool arm_lane_words_number ( uint32_t word, const stock::list < arm_words_operand >& given, arm_words_made& out );
 
 	bool arm_lane_words_block ( const arm_lane_words_form& form, const stock::list < arm_words_operand >& given, arm_words_made& out );
+
+	bool arm_lane_words_by_lane ( const arm_lane_words_form& form, bool upper, const stock::list < arm_words_operand >& given, arm_words_made& out );
 
 	bool arm_lane_words_fill ( const arm_lane_words_form& form, bool upper, const stock::list < arm_words_operand >& given, arm_words_made& out );
 

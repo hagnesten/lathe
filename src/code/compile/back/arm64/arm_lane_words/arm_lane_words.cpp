@@ -3,16 +3,16 @@
 
 constinit const code::arm_lane_words_form code::arm_lane_words_forms [ ARM_LANE_WORDS_FORM_COUNT ] = {
 
-	{ "add", arm_lane_words_shape::SAME, 0x0E208400u },
-	{ "sub", arm_lane_words_shape::SAME, 0x2E208400u },
+	{ "add", arm_lane_words_shape::SAME, 0x0E208400u, ARM_LANE_WORDS_LONG },
+	{ "sub", arm_lane_words_shape::SAME, 0x2E208400u, ARM_LANE_WORDS_LONG },
 	{ "mul", arm_lane_words_shape::SAME, 0x0E209C00u },
 	{ "mla", arm_lane_words_shape::SAME, 0x0E209400u },
 	{ "mls", arm_lane_words_shape::SAME, 0x2E209400u },
 	{ "pmul", arm_lane_words_shape::SAME, 0x2E209C00u },
 	{ "addp", arm_lane_words_shape::SAME, 0x0E20BC00u },
-	{ "cmtst", arm_lane_words_shape::SAME, 0x0E208C00u },
-	{ "cmhi", arm_lane_words_shape::SAME, 0x2E203400u },
-	{ "cmhs", arm_lane_words_shape::SAME, 0x2E203C00u },
+	{ "cmtst", arm_lane_words_shape::SAME, 0x0E208C00u, ARM_LANE_WORDS_LONG },
+	{ "cmhi", arm_lane_words_shape::SAME, 0x2E203400u, ARM_LANE_WORDS_LONG },
+	{ "cmhs", arm_lane_words_shape::SAME, 0x2E203C00u, ARM_LANE_WORDS_LONG },
 	{ "cmeq", arm_lane_words_shape::SAME_OR_ZERO, 0x2E208C00u, 0x0E209800u },
 	{ "cmgt", arm_lane_words_shape::SAME_OR_ZERO, 0x0E203400u, 0x0E208800u },
 	{ "cmge", arm_lane_words_shape::SAME_OR_ZERO, 0x0E203C00u, 0x2E208800u },
@@ -30,22 +30,22 @@ constinit const code::arm_lane_words_form code::arm_lane_words_forms [ ARM_LANE_
 	{ "uabd", arm_lane_words_shape::SAME, 0x2E207400u },
 	{ "saba", arm_lane_words_shape::SAME, 0x0E207C00u },
 	{ "uaba", arm_lane_words_shape::SAME, 0x2E207C00u },
-	{ "sshl", arm_lane_words_shape::SAME, 0x0E204400u },
-	{ "ushl", arm_lane_words_shape::SAME, 0x2E204400u },
-	{ "srshl", arm_lane_words_shape::SAME, 0x0E205400u },
-	{ "urshl", arm_lane_words_shape::SAME, 0x2E205400u },
-	{ "sqadd", arm_lane_words_shape::SAME, 0x0E200C00u },
-	{ "uqadd", arm_lane_words_shape::SAME, 0x2E200C00u },
-	{ "sqsub", arm_lane_words_shape::SAME, 0x0E202C00u },
-	{ "uqsub", arm_lane_words_shape::SAME, 0x2E202C00u },
+	{ "sshl", arm_lane_words_shape::SAME, 0x0E204400u, ARM_LANE_WORDS_LONG },
+	{ "ushl", arm_lane_words_shape::SAME, 0x2E204400u, ARM_LANE_WORDS_LONG },
+	{ "srshl", arm_lane_words_shape::SAME, 0x0E205400u, ARM_LANE_WORDS_LONG },
+	{ "urshl", arm_lane_words_shape::SAME, 0x2E205400u, ARM_LANE_WORDS_LONG },
+	{ "sqadd", arm_lane_words_shape::SAME, 0x0E200C00u, ARM_LANE_WORDS_ANY },
+	{ "uqadd", arm_lane_words_shape::SAME, 0x2E200C00u, ARM_LANE_WORDS_ANY },
+	{ "sqsub", arm_lane_words_shape::SAME, 0x0E202C00u, ARM_LANE_WORDS_ANY },
+	{ "uqsub", arm_lane_words_shape::SAME, 0x2E202C00u, ARM_LANE_WORDS_ANY },
 	{ "shadd", arm_lane_words_shape::SAME, 0x0E200400u },
 	{ "uhadd", arm_lane_words_shape::SAME, 0x2E200400u },
 	{ "srhadd", arm_lane_words_shape::SAME, 0x0E201400u },
 	{ "urhadd", arm_lane_words_shape::SAME, 0x2E201400u },
 	{ "shsub", arm_lane_words_shape::SAME, 0x0E202400u },
 	{ "uhsub", arm_lane_words_shape::SAME, 0x2E202400u },
-	{ "sqdmulh", arm_lane_words_shape::SAME, 0x0E20B400u },
-	{ "sqrdmulh", arm_lane_words_shape::SAME, 0x2E20B400u },
+	{ "sqdmulh", arm_lane_words_shape::SAME, 0x0E20B400u, ARM_LANE_WORDS_MIDDLE },
+	{ "sqrdmulh", arm_lane_words_shape::SAME, 0x2E20B400u, ARM_LANE_WORDS_MIDDLE },
 	{ "and", arm_lane_words_shape::BITS, 0x0E201C00u },
 	{ "bic", arm_lane_words_shape::BITS, 0x0E601C00u },
 	{ "orr", arm_lane_words_shape::BITS, 0x0EA01C00u },
@@ -68,12 +68,12 @@ constinit const code::arm_lane_words_form code::arm_lane_words_forms [ ARM_LANE_
 	{ "faddp", arm_lane_words_shape::REAL, 0x2E20D400u },
 	{ "fmaxp", arm_lane_words_shape::REAL, 0x2E20F400u },
 	{ "fminp", arm_lane_words_shape::REAL, 0x2EA0F400u },
-	{ "fabd", arm_lane_words_shape::REAL, 0x2EA0D400u },
-	{ "fcmeq", arm_lane_words_shape::REAL, 0x0E20E400u },
-	{ "fcmge", arm_lane_words_shape::REAL, 0x2E20E400u },
-	{ "fcmgt", arm_lane_words_shape::REAL, 0x2EA0E400u },
-	{ "frecps", arm_lane_words_shape::REAL, 0x0E20FC00u },
-	{ "frsqrts", arm_lane_words_shape::REAL, 0x0EA0FC00u },
+	{ "fabd", arm_lane_words_shape::REAL, 0x2EA0D400u, ARM_LANE_WORDS_ANY },
+	{ "fcmeq", arm_lane_words_shape::REAL, 0x0E20E400u, ARM_LANE_WORDS_ANY },
+	{ "fcmge", arm_lane_words_shape::REAL, 0x2E20E400u, ARM_LANE_WORDS_ANY },
+	{ "fcmgt", arm_lane_words_shape::REAL, 0x2EA0E400u, ARM_LANE_WORDS_ANY },
+	{ "frecps", arm_lane_words_shape::REAL, 0x0E20FC00u, ARM_LANE_WORDS_ANY },
+	{ "frsqrts", arm_lane_words_shape::REAL, 0x0EA0FC00u, ARM_LANE_WORDS_ANY },
 	{ "zip1", arm_lane_words_shape::SAME, 0x0E003800u },
 	{ "zip2", arm_lane_words_shape::SAME, 0x0E007800u },
 	{ "uzp1", arm_lane_words_shape::SAME, 0x0E001800u },
@@ -100,9 +100,9 @@ constinit const code::arm_lane_words_form code::arm_lane_words_forms [ ARM_LANE_
 	{ "raddhn", arm_lane_words_shape::NARROW, 0x2E204000u },
 	{ "rsubhn", arm_lane_words_shape::NARROW, 0x2E206000u },
 	{ "xtn", arm_lane_words_shape::NARROW_ONE, 0x0E212800u },
-	{ "sqxtn", arm_lane_words_shape::NARROW_ONE, 0x0E214800u },
-	{ "uqxtn", arm_lane_words_shape::NARROW_ONE, 0x2E214800u },
-	{ "sqxtun", arm_lane_words_shape::NARROW_ONE, 0x2E212800u },
+	{ "sqxtn", arm_lane_words_shape::NARROW_ONE, 0x0E214800u, ARM_LANE_WORDS_ANY },
+	{ "uqxtn", arm_lane_words_shape::NARROW_ONE, 0x2E214800u, ARM_LANE_WORDS_ANY },
+	{ "sqxtun", arm_lane_words_shape::NARROW_ONE, 0x2E212800u, ARM_LANE_WORDS_ANY },
 	{ "rev64", arm_lane_words_shape::ONE, 0x0E200800u },
 	{ "rev32", arm_lane_words_shape::ONE, 0x2E200800u },
 	{ "rev16", arm_lane_words_shape::ONE, 0x0E201800u },
@@ -112,8 +112,8 @@ constinit const code::arm_lane_words_form code::arm_lane_words_forms [ ARM_LANE_
 	{ "rbit", arm_lane_words_shape::ONE_BITS, 0x2E605800u },
 	{ "cls", arm_lane_words_shape::ONE, 0x0E204800u },
 	{ "clz", arm_lane_words_shape::ONE, 0x2E204800u },
-	{ "abs", arm_lane_words_shape::ONE, 0x0E20B800u },
-	{ "neg", arm_lane_words_shape::ONE, 0x2E20B800u },
+	{ "abs", arm_lane_words_shape::ONE, 0x0E20B800u, ARM_LANE_WORDS_LONG },
+	{ "neg", arm_lane_words_shape::ONE, 0x2E20B800u, ARM_LANE_WORDS_LONG },
 	{ "saddlp", arm_lane_words_shape::ONE_WIDER, 0x0E202800u },
 	{ "uaddlp", arm_lane_words_shape::ONE_WIDER, 0x2E202800u },
 	{ "sadalp", arm_lane_words_shape::ONE_WIDER, 0x0E206800u },
@@ -135,8 +135,8 @@ constinit const code::arm_lane_words_form code::arm_lane_words_forms [ ARM_LANE_
 	{ "frinta", arm_lane_words_shape::REAL_ONE, 0x2E218800u, 0x1E264000u },
 	{ "frintx", arm_lane_words_shape::REAL_ONE, 0x2E219800u, 0x1E274000u },
 	{ "frinti", arm_lane_words_shape::REAL_ONE, 0x2EA19800u, 0x1E27C000u },
-	{ "frecpe", arm_lane_words_shape::REAL_ONE, 0x0EA1D800u },
-	{ "frsqrte", arm_lane_words_shape::REAL_ONE, 0x2EA1D800u },
+	{ "frecpe", arm_lane_words_shape::REAL_ONE, 0x0EA1D800u, ARM_LANE_WORDS_ANY },
+	{ "frsqrte", arm_lane_words_shape::REAL_ONE, 0x2EA1D800u, ARM_LANE_WORDS_ANY },
 	{ "fcvtns", arm_lane_words_shape::CONVERT, 0x0E21A800u, 0x1E200000u },
 	{ "fcvtnu", arm_lane_words_shape::CONVERT, 0x2E21A800u, 0x1E210000u },
 	{ "fcvtas", arm_lane_words_shape::CONVERT, 0x0E21C800u, 0x1E240000u },
@@ -207,7 +207,88 @@ constinit const code::arm_lane_words_form code::arm_lane_words_forms [ ARM_LANE_
 	{ "st2", arm_lane_words_shape::BLOCK, 0x0C000000u, 2 },
 	{ "st3", arm_lane_words_shape::BLOCK, 0x0C000000u, 3 },
 	{ "st4", arm_lane_words_shape::BLOCK, 0x0C000000u, 4 },
-	{ "ld1r", arm_lane_words_shape::BLOCK_SPREAD, 0x0D40C000u }
+	{ "ld1r", arm_lane_words_shape::BLOCK_SPREAD, 0x0D40C000u, 1 },
+	{ "sqshl", arm_lane_words_shape::SAME, 0x0E204C00u, ARM_LANE_WORDS_ANY },
+	{ "uqshl", arm_lane_words_shape::SAME, 0x2E204C00u, ARM_LANE_WORDS_ANY },
+	{ "sqrshl", arm_lane_words_shape::SAME, 0x0E205C00u, ARM_LANE_WORDS_ANY },
+	{ "uqrshl", arm_lane_words_shape::SAME, 0x2E205C00u, ARM_LANE_WORDS_ANY },
+	{ "sqrdmlah", arm_lane_words_shape::SAME, 0x2E008400u, ARM_LANE_WORDS_MIDDLE },
+	{ "sqrdmlsh", arm_lane_words_shape::SAME, 0x2E008C00u, ARM_LANE_WORDS_MIDDLE },
+	{ "facge", arm_lane_words_shape::REAL, 0x2E20EC00u, ARM_LANE_WORDS_ANY },
+	{ "facgt", arm_lane_words_shape::REAL, 0x2EA0EC00u, ARM_LANE_WORDS_ANY },
+	{ "fmulx", arm_lane_words_shape::REAL, 0x0E20DC00u, ARM_LANE_WORDS_ANY },
+	{ "fmaxnmp", arm_lane_words_shape::REAL, 0x2E20C400u },
+	{ "fminnmp", arm_lane_words_shape::REAL, 0x2EA0C400u },
+	{ "faddp", arm_lane_words_shape::REAL_ACROSS, 0x7E30D800u },
+	{ "fmaxp", arm_lane_words_shape::REAL_ACROSS, 0x7E30F800u },
+	{ "fminp", arm_lane_words_shape::REAL_ACROSS, 0x7EB0F800u },
+	{ "fmaxnmp", arm_lane_words_shape::REAL_ACROSS, 0x7E30C800u },
+	{ "fminnmp", arm_lane_words_shape::REAL_ACROSS, 0x7EB0C800u },
+	{ "fmaxv", arm_lane_words_shape::REAL_ACROSS, 0x2E30F800u },
+	{ "fminv", arm_lane_words_shape::REAL_ACROSS, 0x2EB0F800u },
+	{ "fmaxnmv", arm_lane_words_shape::REAL_ACROSS, 0x2E30C800u },
+	{ "fminnmv", arm_lane_words_shape::REAL_ACROSS, 0x2EB0C800u },
+	{ "frecpx", arm_lane_words_shape::REAL_ONE, 0x0EA1F800u, ARM_LANE_WORDS_ANY },
+	{ "fcmeq", arm_lane_words_shape::REAL_ZERO, 0x0EA0D800u },
+	{ "fcmgt", arm_lane_words_shape::REAL_ZERO, 0x0EA0C800u },
+	{ "fcmge", arm_lane_words_shape::REAL_ZERO, 0x2EA0C800u },
+	{ "fcmle", arm_lane_words_shape::REAL_ZERO, 0x2EA0D800u },
+	{ "fcmlt", arm_lane_words_shape::REAL_ZERO, 0x0EA0E800u },
+	{ "sqabs", arm_lane_words_shape::ONE, 0x0E207800u, ARM_LANE_WORDS_ANY },
+	{ "sqneg", arm_lane_words_shape::ONE, 0x2E207800u, ARM_LANE_WORDS_ANY },
+	{ "suqadd", arm_lane_words_shape::ONE, 0x0E203800u, ARM_LANE_WORDS_ANY },
+	{ "usqadd", arm_lane_words_shape::ONE, 0x2E203800u, ARM_LANE_WORDS_ANY },
+	{ "urecpe", arm_lane_words_shape::ONE_BITS, 0x0EA1C800u },
+	{ "ursqrte", arm_lane_words_shape::ONE_BITS, 0x2EA1C800u },
+	{ "fcvtxn", arm_lane_words_shape::REAL_NARROW, 0x2E216800u, ARM_LANE_WORDS_ANY },
+	{ "sqdmull", arm_lane_words_shape::LONG, 0x0E20D000u, ARM_LANE_WORDS_ANY },
+	{ "sqdmlal", arm_lane_words_shape::LONG, 0x0E209000u, ARM_LANE_WORDS_ANY },
+	{ "sqdmlsl", arm_lane_words_shape::LONG, 0x0E20B000u, ARM_LANE_WORDS_ANY },
+	{ "ssubw", arm_lane_words_shape::LONG, 0x0E203000u },
+	{ "usubw", arm_lane_words_shape::LONG, 0x2E203000u },
+	{ "sabal", arm_lane_words_shape::LONG, 0x0E205000u },
+	{ "uabal", arm_lane_words_shape::LONG, 0x2E205000u },
+	{ "sqshl", arm_lane_words_shape::SHIFT_LEFT, 0x0F007400u, ARM_LANE_WORDS_ANY },
+	{ "uqshl", arm_lane_words_shape::SHIFT_LEFT, 0x2F007400u, ARM_LANE_WORDS_ANY },
+	{ "sqshlu", arm_lane_words_shape::SHIFT_LEFT, 0x2F006400u, ARM_LANE_WORDS_ANY },
+	{ "srsra", arm_lane_words_shape::SHIFT_RIGHT, 0x0F003400u },
+	{ "ursra", arm_lane_words_shape::SHIFT_RIGHT, 0x2F003400u },
+	{ "sqshrn", arm_lane_words_shape::SHIFT_NARROW, 0x0F009400u, ARM_LANE_WORDS_ANY },
+	{ "uqshrn", arm_lane_words_shape::SHIFT_NARROW, 0x2F009400u, ARM_LANE_WORDS_ANY },
+	{ "sqrshrn", arm_lane_words_shape::SHIFT_NARROW, 0x0F009C00u, ARM_LANE_WORDS_ANY },
+	{ "uqrshrn", arm_lane_words_shape::SHIFT_NARROW, 0x2F009C00u, ARM_LANE_WORDS_ANY },
+	{ "sqshrun", arm_lane_words_shape::SHIFT_NARROW, 0x2F008400u, ARM_LANE_WORDS_ANY },
+	{ "sqrshrun", arm_lane_words_shape::SHIFT_NARROW, 0x2F008C00u, ARM_LANE_WORDS_ANY },
+	{ "scvtf", arm_lane_words_shape::SHIFT_RIGHT, 0x0F00E400u, ARM_LANE_WORDS_ANY },
+	{ "ucvtf", arm_lane_words_shape::SHIFT_RIGHT, 0x2F00E400u, ARM_LANE_WORDS_ANY },
+	{ "fcvtzs", arm_lane_words_shape::SHIFT_RIGHT, 0x0F00FC00u, ARM_LANE_WORDS_ANY },
+	{ "fcvtzu", arm_lane_words_shape::SHIFT_RIGHT, 0x2F00FC00u, ARM_LANE_WORDS_ANY },
+	{ "sdot", arm_lane_words_shape::DOT, 0x0E809400u },
+	{ "udot", arm_lane_words_shape::DOT, 0x2E809400u },
+	{ "usdot", arm_lane_words_shape::DOT, 0x0E809C00u },
+	{ "mul", arm_lane_words_shape::BY_LANE, 0x0F008000u },
+	{ "mla", arm_lane_words_shape::BY_LANE, 0x2F000000u },
+	{ "mls", arm_lane_words_shape::BY_LANE, 0x2F004000u },
+	{ "sqdmulh", arm_lane_words_shape::BY_LANE, 0x0F00C000u },
+	{ "sqrdmulh", arm_lane_words_shape::BY_LANE, 0x0F00D000u },
+	{ "sqrdmlah", arm_lane_words_shape::BY_LANE, 0x2F00D000u },
+	{ "sqrdmlsh", arm_lane_words_shape::BY_LANE, 0x2F00F000u },
+	{ "fmul", arm_lane_words_shape::REAL_BY_LANE, 0x0F009000u },
+	{ "fmla", arm_lane_words_shape::REAL_BY_LANE, 0x0F001000u },
+	{ "fmls", arm_lane_words_shape::REAL_BY_LANE, 0x0F005000u },
+	{ "fmulx", arm_lane_words_shape::REAL_BY_LANE, 0x2F009000u },
+	{ "smull", arm_lane_words_shape::LONG_BY_LANE, 0x0F00A000u },
+	{ "umull", arm_lane_words_shape::LONG_BY_LANE, 0x2F00A000u },
+	{ "smlal", arm_lane_words_shape::LONG_BY_LANE, 0x0F002000u },
+	{ "umlal", arm_lane_words_shape::LONG_BY_LANE, 0x2F002000u },
+	{ "smlsl", arm_lane_words_shape::LONG_BY_LANE, 0x0F006000u },
+	{ "umlsl", arm_lane_words_shape::LONG_BY_LANE, 0x2F006000u },
+	{ "sqdmull", arm_lane_words_shape::LONG_BY_LANE, 0x0F00B000u },
+	{ "sqdmlal", arm_lane_words_shape::LONG_BY_LANE, 0x0F003000u },
+	{ "sqdmlsl", arm_lane_words_shape::LONG_BY_LANE, 0x0F007000u },
+	{ "ld2r", arm_lane_words_shape::BLOCK_SPREAD, 0x0D40C000u, 2 },
+	{ "ld3r", arm_lane_words_shape::BLOCK_SPREAD, 0x0D40C000u, 3 },
+	{ "ld4r", arm_lane_words_shape::BLOCK_SPREAD, 0x0D40C000u, 4 }
 
 };
 
@@ -242,6 +323,31 @@ uint32_t code::arm_lane_words_whole ( const arm_words_operand& given ) {
 uint32_t code::arm_lane_words_size ( const arm_words_operand& given ) {
 
 	return static_cast < uint32_t > ( arm_encode_log ( given.lane_size ) ) << 22;
+
+}
+
+uint32_t code::arm_lane_words_log ( uint8_t size ) {
+
+	return static_cast < uint32_t > ( arm_encode_log ( size ) ) << 22;
+
+}
+
+bool code::arm_lane_words_lone ( const stock::list < arm_words_operand >& given, int32_t count ) {
+
+	if ( given.count ( ) != count )
+		return false;
+
+	for ( int32_t i = 0; i < count; i++ )
+		if ( !arm_lane_words_scalar ( given, i, 0 ) || given [ i ].size != given [ 0 ].size )
+			return false;
+
+	return true;
+
+}
+
+bool code::arm_lane_words_takes ( uint32_t sizes, uint8_t size ) {
+
+	return size < 16 && ( sizes == ARM_LANE_WORDS_ANY || ( sizes == ARM_LANE_WORDS_LONG && size == 8 ) || ( sizes == ARM_LANE_WORDS_MIDDLE && ( size == 2 || size == 4 ) ) );
 
 }
 
@@ -280,9 +386,12 @@ bool code::arm_lane_words_real ( const arm_lane_words_form& form, const stock::l
 			if ( !arm_lane_words_scalar ( given, i, given [ 0 ].size ) )
 				return false;
 
-		out.word = form.extra | arm_lane_words_type ( given [ 0 ].size ) | arm_lane_words_registers ( given );
+		if ( form.extra == ARM_LANE_WORDS_ANY )
+			out.word = form.word | ARM_LANE_WORDS_LONE | ( given [ 0 ].size == 8 ? ARM_ENCODE_DOUBLE : 0u ) | arm_lane_words_registers ( given );
+		else
+			out.word = form.extra | arm_lane_words_type ( given [ 0 ].size ) | arm_lane_words_registers ( given );
 
-		return form.extra != 0;
+		return form.extra != 0 && ( form.extra != ARM_LANE_WORDS_ANY || given [ 0 ].size >= 4 );
 
 	}
 
@@ -381,6 +490,19 @@ bool code::arm_lane_words_shift ( const arm_lane_words_form& form, bool upper, c
 	bool narrows = form.shape == arm_lane_words_shape::SHIFT_NARROW;
 	bool left = widens || form.shape == arm_lane_words_shape::SHIFT_LEFT;
 	bool bare = widens && given.count ( ) == 2;
+
+	if ( arm_lane_words_scalar ( given, 0, 0 ) && arm_lane_words_scalar ( given, 1, 0 ) && given.count ( ) == 3 && !widens ) {
+
+		int64_t held = given [ 0 ].size * 8;
+
+		if ( given [ 1 ].size != given [ 0 ].size * ( narrows ? 2 : 1 ) || ( form.extra != ARM_LANE_WORDS_ANY && held != 64 ) || !arm_words_number ( given, 2, left ? 0 : 1, left ? held - 1 : held ) )
+			return false;
+
+		out.word = form.word | ARM_LANE_WORDS_LONE | static_cast < uint32_t > ( left ? held + given [ 2 ].number : held * 2 - given [ 2 ].number ) << 16 | arm_words_field ( given [ 1 ], 5 ) | arm_words_field ( given [ 0 ], 0 );
+
+		return true;
+
+	}
 
 	if ( !arm_lane_words_lanes ( given, 0 ) || !arm_lane_words_lanes ( given, 1 ) || ( !bare && given.count ( ) != 3 ) )
 		return false;
@@ -533,10 +655,13 @@ bool code::arm_lane_words_block ( const arm_lane_words_form& form, const stock::
 	bool one_lane = list.lane >= 0;
 	int64_t moved = single || one_lane ? list.lane_size * list.count : list.size * list.count;
 
-	if ( at.mode == arm_words_mode::BEFORE || ( at.mode == arm_words_mode::PLAIN && ( at.number != 0 || at.index >= 0 ) ) || ( at.mode == arm_words_mode::AFTER && at.index < 0 && at.number != moved ) || ( ( single || one_lane ) && ( list.count != 1 || form.extra > 1 ) ) || ( form.extra > 1 && list.count != static_cast < int32_t > ( form.extra ) ) )
+	if ( at.mode == arm_words_mode::BEFORE || ( at.mode == arm_words_mode::PLAIN && ( at.number != 0 || at.index >= 0 ) ) || ( at.mode == arm_words_mode::AFTER && at.index < 0 && at.number != moved ) || ( ( single || one_lane || form.extra > 1 ) && list.count != static_cast < int32_t > ( form.extra ) ) )
 		return false;
 
 	out.word = form.word | arm_words_field ( at, 5 ) | arm_words_field ( list, 0 ) | ( at.mode == arm_words_mode::AFTER ? 0x00800000u | ( at.index >= 0 ? arm_encode_field ( at.index ) : 31u ) << 16 : 0u );
+
+	if ( one_lane || single )
+		out.word |= ( ( form.extra - 1 ) & 1u ) << 21 | ( ( form.extra - 1 ) >> 1 ) << 13;
 
 	if ( one_lane && !single ) {
 
@@ -558,6 +683,37 @@ bool code::arm_lane_words_block ( const arm_lane_words_form& form, const stock::
 
 }
 
+bool code::arm_lane_words_by_lane ( const arm_lane_words_form& form, bool upper, const stock::list < arm_words_operand >& given, arm_words_made& out ) {
+
+	bool longer = form.shape == arm_lane_words_shape::LONG_BY_LANE;
+	bool real = form.shape == arm_lane_words_shape::REAL_BY_LANE;
+
+	if ( given.count ( ) != 3 || given [ 2 ].kind != arm_words_kind::LANES || given [ 2 ].lane < 0 )
+		return false;
+
+	const arm_words_operand& by = given [ 2 ];
+	uint8_t size = by.lane_size;
+	bool lone = arm_lane_words_scalar ( given, 0, longer ? size * 2 : size ) && arm_lane_words_scalar ( given, 1, size );
+	uint32_t reg = arm_encode_field ( by.reg );
+	uint32_t lane = static_cast < uint32_t > ( by.lane );
+
+	if ( real ? size != 4 && size != 8 : size != 2 && size != 4 )
+		return false;
+
+	if ( !lone && ( !arm_lane_words_lanes ( given, 0 ) || !arm_lane_words_lanes ( given, 1 ) || given [ 1 ].lane_size != size || given [ 0 ].lane_size != ( longer ? size * 2 : size ) || ( longer ? ( given [ 1 ].size == 16 ) != upper : given [ 0 ].size != given [ 1 ].size ) ) )
+		return false;
+
+	if ( size == 2 && reg > 15 )
+		return false;
+
+	uint32_t place = size == 2 ? ( lane >> 2 ) << 11 | ( lane >> 1 & 1u ) << 21 | ( lane & 1u ) << 20 : size == 4 ? ( lane >> 1 ) << 11 | ( lane & 1u ) << 21 : lane << 11;
+
+	out.word = form.word | arm_lane_words_log ( size ) | place | reg << 16 | ( lone ? ARM_LANE_WORDS_LONE : arm_lane_words_whole ( given [ 1 ] ) ) | arm_words_field ( given [ 0 ], 0 ) | arm_words_field ( given [ 1 ], 5 );
+
+	return true;
+
+}
+
 bool code::arm_lane_words_fill ( const arm_lane_words_form& form, bool upper, const stock::list < arm_words_operand >& given, arm_words_made& out ) {
 
 	int32_t count = given.count ( );
@@ -574,11 +730,11 @@ bool code::arm_lane_words_fill ( const arm_lane_words_form& form, bool upper, co
 
 			}
 
-			if ( count == 3 && arm_lane_words_scalar ( given, 0, 8 ) && arm_lane_words_scalar ( given, 1, 8 ) && arm_lane_words_scalar ( given, 2, 8 ) ) {
+			if ( arm_lane_words_lone ( given, 3 ) ) {
 
-				out.word = form.word | 0x50C00000u | arm_lane_words_registers ( given );
+				out.word = form.word | ARM_LANE_WORDS_LONE | arm_lane_words_log ( given [ 0 ].size ) | arm_lane_words_registers ( given );
 
-				return ( form.word & 0x00200000u ) != 0;
+				return arm_lane_words_takes ( form.extra, given [ 0 ].size );
 
 			}
 
@@ -593,6 +749,14 @@ bool code::arm_lane_words_fill ( const arm_lane_words_form& form, bool upper, co
 		case arm_lane_words_shape::SAME_ZERO: {
 
 			bool zero = count == 3 && given [ 2 ].kind == arm_words_kind::NUMBER;
+
+			if ( count == 3 && arm_lane_words_scalar ( given, 0, 8 ) && arm_lane_words_scalar ( given, 1, 8 ) && ( zero ? given [ 2 ].number == 0 : form.word != 0 && arm_lane_words_scalar ( given, 2, 8 ) ) ) {
+
+				out.word = ( zero ? form.extra : form.word ) | ARM_LANE_WORDS_LONE | 0x00C00000u | arm_lane_words_registers ( given );
+
+				return true;
+
+			}
 
 			if ( count != 3 || !arm_lane_words_alike ( given, 0, zero ? 1 : 2 ) || ( zero && given [ 2 ].number != 0 ) || ( !zero && form.word == 0 ) )
 				return false;
@@ -614,6 +778,14 @@ bool code::arm_lane_words_fill ( const arm_lane_words_form& form, bool upper, co
 
 		case arm_lane_words_shape::LONG:
 
+			if ( form.extra == ARM_LANE_WORDS_ANY && arm_lane_words_scalar ( given, 0, 0 ) && count == 3 && given [ 1 ].size >= 2 && arm_lane_words_scalar ( given, 1, given [ 0 ].size / 2 ) && arm_lane_words_scalar ( given, 2, given [ 1 ].size ) ) {
+
+				out.word = form.word | ARM_LANE_WORDS_LONE | arm_lane_words_log ( given [ 1 ].size ) | arm_lane_words_registers ( given );
+
+				return true;
+
+			}
+
 			if ( count != 3 || !arm_lane_words_lanes ( given, 0 ) || !arm_lane_words_lanes ( given, 1 ) || !arm_lane_words_lanes ( given, 2 ) || given [ 0 ].lane_size != given [ 2 ].lane_size * 2 || ( given [ 2 ].size == 16 ) != upper )
 				return false;
 
@@ -624,6 +796,14 @@ bool code::arm_lane_words_fill ( const arm_lane_words_form& form, bool upper, co
 		case arm_lane_words_shape::NARROW:
 		case arm_lane_words_shape::NARROW_ONE:
 
+			if ( form.extra == ARM_LANE_WORDS_ANY && count == 2 && arm_lane_words_scalar ( given, 0, 0 ) && arm_lane_words_scalar ( given, 1, given [ 0 ].size * 2 ) ) {
+
+				out.word = form.word | ARM_LANE_WORDS_LONE | arm_lane_words_log ( given [ 0 ].size ) | arm_lane_words_registers ( given );
+
+				return true;
+
+			}
+
 			if ( count != ( form.shape == arm_lane_words_shape::NARROW ? 3 : 2 ) || !arm_lane_words_lanes ( given, 0 ) || !arm_lane_words_alike ( given, 1, count - 1 ) || given [ 1 ].lane_size != given [ 0 ].lane_size * 2 || ( given [ 0 ].size == 16 ) != upper )
 				return false;
 
@@ -633,6 +813,14 @@ bool code::arm_lane_words_fill ( const arm_lane_words_form& form, bool upper, co
 
 		case arm_lane_words_shape::ONE:
 		case arm_lane_words_shape::ONE_BITS:
+
+			if ( form.shape == arm_lane_words_shape::ONE && arm_lane_words_lone ( given, 2 ) ) {
+
+				out.word = form.word | ARM_LANE_WORDS_LONE | arm_lane_words_log ( given [ 0 ].size ) | arm_lane_words_registers ( given );
+
+				return arm_lane_words_takes ( form.extra, given [ 0 ].size );
+
+			}
 
 			if ( count != 2 || !arm_lane_words_alike ( given, 0, 1 ) )
 				return false;
@@ -677,6 +865,14 @@ bool code::arm_lane_words_fill ( const arm_lane_words_form& form, bool upper, co
 
 			int32_t small = form.shape == arm_lane_words_shape::REAL_NARROW ? 0 : 1;
 
+			if ( form.extra == ARM_LANE_WORDS_ANY && count == 2 && arm_lane_words_scalar ( given, 0, 4 ) && arm_lane_words_scalar ( given, 1, 8 ) ) {
+
+				out.word = form.word | ARM_LANE_WORDS_LONE | ARM_ENCODE_DOUBLE | arm_lane_words_registers ( given );
+
+				return true;
+
+			}
+
 			if ( count != 2 || !arm_lane_words_lanes ( given, 0 ) || !arm_lane_words_lanes ( given, 1 ) || given [ 1 - small ].lane_size != given [ small ].lane_size * 2 || ( given [ small ].size == 16 ) != upper )
 				return false;
 
@@ -685,6 +881,50 @@ bool code::arm_lane_words_fill ( const arm_lane_words_form& form, bool upper, co
 			return true;
 
 		}
+
+		case arm_lane_words_shape::REAL_ACROSS:
+
+			if ( count != 2 || !arm_lane_words_lanes ( given, 1 ) || !arm_lane_words_scalar ( given, 0, given [ 1 ].lane_size ) || given [ 0 ].size < 4 )
+				return false;
+
+			out.word = form.word | ( given [ 0 ].size == 8 ? ARM_ENCODE_DOUBLE : 0u ) | arm_lane_words_registers ( given );
+
+			if ( ( form.word & ARM_LANE_WORDS_LONE ) != ARM_LANE_WORDS_LONE ) {
+
+				out.word |= ARM_LANE_WORDS_WHOLE;
+
+				return given [ 1 ].size == 16 && given [ 0 ].size == 4;
+
+			}
+
+			return given [ 1 ].size == given [ 0 ].size * 2;
+
+		case arm_lane_words_shape::REAL_ZERO: {
+
+			bool lone = count == 3 && arm_lane_words_scalar ( given, 0, 0 ) && arm_lane_words_scalar ( given, 1, given [ 0 ].size );
+			uint8_t size = lone ? given [ 0 ].size : given [ 0 ].lane_size;
+
+			if ( count != 3 || ( !lone && !arm_lane_words_alike ( given, 0, 1 ) ) || size < 4 || size > 8 || !( ( given [ 2 ].kind == arm_words_kind::REAL && given [ 2 ].real == 0 ) || ( given [ 2 ].kind == arm_words_kind::NUMBER && given [ 2 ].number == 0 ) ) )
+				return false;
+
+			out.word = form.word | ( lone ? ARM_LANE_WORDS_LONE : arm_lane_words_whole ( given [ 0 ] ) ) | ( size == 8 ? ARM_ENCODE_DOUBLE : 0u ) | arm_words_field ( given [ 0 ], 0 ) | arm_words_field ( given [ 1 ], 5 );
+
+			return true;
+
+		}
+
+		case arm_lane_words_shape::DOT:
+
+			if ( count != 3 || !arm_lane_words_lanes ( given, 0 ) || given [ 0 ].lane_size != 4 || !arm_lane_words_alike ( given, 1, 2 ) || given [ 1 ].lane_size != 1 || given [ 1 ].size != given [ 0 ].size )
+				return false;
+
+			out.word = form.word | arm_lane_words_whole ( given [ 0 ] ) | arm_lane_words_registers ( given );
+
+			return true;
+
+		case arm_lane_words_shape::BY_LANE:
+		case arm_lane_words_shape::REAL_BY_LANE:
+		case arm_lane_words_shape::LONG_BY_LANE: return arm_lane_words_by_lane ( form, upper, given, out );
 
 		case arm_lane_words_shape::REAL_COMPARE: {
 

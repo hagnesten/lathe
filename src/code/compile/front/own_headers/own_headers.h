@@ -3,7 +3,7 @@
 #include "code/compile/front/expand/expand.h"
 
 #define OWN_HEADERS_FOLDER "<lathe>"
-#define OWN_HEADERS_COUNT 9
+#define OWN_HEADERS_COUNT 11
 
 namespace code {
 
@@ -11,7 +11,8 @@ namespace code {
 
 		BEHIND_SYSTEM,
 		BEFORE_WINDOWS,
-		BEFORE_LINUX
+		BEFORE_LINUX,
+		BEFORE_ARM
 
 	};
 

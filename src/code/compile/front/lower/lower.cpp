@@ -142,7 +142,7 @@ code::ir_type code::lower_type ( const translation& t, int32_t type ) {
 
 		case type_kind::VECTOR:
 
-			return ir_type::V128;
+			return types_builtin_size ( t.types, type ) == 8 ? ir_type::F64 : ir_type::V128;
 
 		case type_kind::FLOAT:
 

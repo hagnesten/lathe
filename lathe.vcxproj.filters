@@ -346,6 +346,9 @@
     <Filter Include="src\code\compile\front\arm_passing">
       <UniqueIdentifier>{08E3A696-20D5-5CAF-858A-E3063C69B8E0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\arm_vectors">
+      <UniqueIdentifier>{03CA6BB6-4A78-50CF-B3C4-D7AB32BF041B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\attached">
       <UniqueIdentifier>{AABA9ED6-A156-651C-9E14-69CDA47194E0}</UniqueIdentifier>
     </Filter>
@@ -600,6 +603,18 @@
     </Filter>
     <Filter Include="src\code\compile\front\narrowing">
       <UniqueIdentifier>{FDFA7FB3-D22C-D084-F56F-B3E3609DA9EF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\neon">
+      <UniqueIdentifier>{2FC60D2A-2B90-5C06-92BD-4EC812321EE5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\neon\neon_calls">
+      <UniqueIdentifier>{BD6EADBF-D73B-5E08-8DE1-DBA81B607588}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\neon\neon_memory">
+      <UniqueIdentifier>{5EF773E9-05EC-58DE-9783-B120EF9E54A7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\neon\neon_rows">
+      <UniqueIdentifier>{8587947A-DFDA-53BA-81BA-51C2133F2FA4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\ordering">
       <UniqueIdentifier>{A749948D-E924-FC1A-839F-324579012AAC}</UniqueIdentifier>
@@ -6957,6 +6972,9 @@
     <ClCompile Include="src\code\compile\front\arm_passing\arm_passing.cpp">
       <Filter>src\code\compile\front\arm_passing</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\arm_vectors\arm_vectors.cpp">
+      <Filter>src\code\compile\front\arm_vectors</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\attached\attached.cpp">
       <Filter>src\code\compile\front\attached</Filter>
     </ClCompile>
@@ -7193,6 +7211,15 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\narrowing\narrowing.cpp">
       <Filter>src\code\compile\front\narrowing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\neon\neon_calls\neon_calls.cpp">
+      <Filter>src\code\compile\front\neon\neon_calls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\neon\neon_memory\neon_memory.cpp">
+      <Filter>src\code\compile\front\neon\neon_memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\neon\neon_rows\neon_rows.cpp">
+      <Filter>src\code\compile\front\neon\neon_rows</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\ordering\ordering.cpp">
       <Filter>src\code\compile\front\ordering</Filter>
@@ -12917,6 +12944,9 @@
     <ClInclude Include="src\code\compile\front\arm_passing\arm_passing.h">
       <Filter>src\code\compile\front\arm_passing</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\arm_vectors\arm_vectors.h">
+      <Filter>src\code\compile\front\arm_vectors</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\attached\attached.h">
       <Filter>src\code\compile\front\attached</Filter>
     </ClInclude>
@@ -13156,6 +13186,15 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\narrowing\narrowing.h">
       <Filter>src\code\compile\front\narrowing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\neon\neon_calls\neon_calls.h">
+      <Filter>src\code\compile\front\neon\neon_calls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\neon\neon_memory\neon_memory.h">
+      <Filter>src\code\compile\front\neon\neon_memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\neon\neon_rows\neon_rows.h">
+      <Filter>src\code\compile\front\neon\neon_rows</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\ordering\ordering.h">
       <Filter>src\code\compile\front\ordering</Filter>

@@ -170,6 +170,7 @@ SOURCES = \
 	src/code/compile/front/abbreviated/abbreviated.cpp \
 	src/code/compile/front/aggregates/aggregates.cpp \
 	src/code/compile/front/arm_passing/arm_passing.cpp \
+	src/code/compile/front/arm_vectors/arm_vectors.cpp \
 	src/code/compile/front/attached/attached.cpp \
 	src/code/compile/front/bases/bases.cpp \
 	src/code/compile/front/bitfields/bitfields.cpp \
@@ -249,6 +250,9 @@ SOURCES = \
 	src/code/compile/front/modes/modes.cpp \
 	src/code/compile/front/names/names.cpp \
 	src/code/compile/front/narrowing/narrowing.cpp \
+	src/code/compile/front/neon/neon_calls/neon_calls.cpp \
+	src/code/compile/front/neon/neon_memory/neon_memory.cpp \
+	src/code/compile/front/neon/neon_rows/neon_rows.cpp \
 	src/code/compile/front/ordering/ordering.cpp \
 	src/code/compile/front/outside/outside.cpp \
 	src/code/compile/front/overloads/overloads.cpp \
@@ -2186,6 +2190,7 @@ HEADERS = \
 	src/code/compile/front/abbreviated/abbreviated.h \
 	src/code/compile/front/aggregates/aggregates.h \
 	src/code/compile/front/arm_passing/arm_passing.h \
+	src/code/compile/front/arm_vectors/arm_vectors.h \
 	src/code/compile/front/attached/attached.h \
 	src/code/compile/front/bases/bases.h \
 	src/code/compile/front/bitfields/bitfields.h \
@@ -2266,6 +2271,9 @@ HEADERS = \
 	src/code/compile/front/modes/modes.h \
 	src/code/compile/front/names/names.h \
 	src/code/compile/front/narrowing/narrowing.h \
+	src/code/compile/front/neon/neon_calls/neon_calls.h \
+	src/code/compile/front/neon/neon_memory/neon_memory.h \
+	src/code/compile/front/neon/neon_rows/neon_rows.h \
 	src/code/compile/front/ordering/ordering.h \
 	src/code/compile/front/outside/outside.h \
 	src/code/compile/front/overloads/overloads.h \
