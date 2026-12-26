@@ -1,4 +1,5 @@
 #include "code/compile/front/own_headers/own_headers.h"
+#include "code/compile/front/lane_headers/lane_headers.h"
 
 const code::own_header code::own_headers [ OWN_HEADERS_COUNT ] = {
 
@@ -326,7 +327,21 @@ static __inline__ uint32_t __rbit ( uint32_t __a ) { uint32_t __r; __asm__ ( "rb
 static __inline__ uint64_t __rbitll ( uint64_t __a ) { uint64_t __r; __asm__ ( "rbit %x0, %x1" : "=r" ( __r ) : "r" ( __a ) ); return __r; }
 static __inline__ unsigned int __clz ( uint32_t __a ) { return __a ? __builtin_clz ( __a ) : 32; }
 static __inline__ unsigned int __clzll ( uint64_t __a ) { return __a ? __builtin_clzll ( __a ) : 64; }
-)", own_place::BEFORE_ARM, 0 }
+)", own_place::BEFORE_ARM, 0 },
+
+	{ OWN_HEADERS_FOLDER "/mmintrin.h", lane_headers_mmintrin, own_place::BEFORE_X64_LINUX, 0 },
+	{ OWN_HEADERS_FOLDER "/xmmintrin.h", lane_headers_xmmintrin, own_place::BEFORE_X64_LINUX, 0 },
+	{ OWN_HEADERS_FOLDER "/emmintrin.h", lane_headers_emmintrin, own_place::BEFORE_X64_LINUX, 0 },
+	{ OWN_HEADERS_FOLDER "/pmmintrin.h", lane_headers_pmmintrin, own_place::BEFORE_X64_LINUX, 0 },
+	{ OWN_HEADERS_FOLDER "/tmmintrin.h", lane_headers_tmmintrin, own_place::BEFORE_X64_LINUX, 0 },
+	{ OWN_HEADERS_FOLDER "/popcntintrin.h", lane_headers_popcntintrin, own_place::BEFORE_X64_LINUX, 0 },
+	{ OWN_HEADERS_FOLDER "/smmintrin.h", lane_headers_smmintrin, own_place::BEFORE_X64_LINUX, 0 },
+	{ OWN_HEADERS_FOLDER "/nmmintrin.h", lane_headers_nmmintrin, own_place::BEFORE_X64_LINUX, 0 },
+	{ OWN_HEADERS_FOLDER "/wmmintrin.h", lane_headers_wmmintrin, own_place::BEFORE_X64_LINUX, 0 },
+	{ OWN_HEADERS_FOLDER "/ia32intrin.h", lane_headers_ia32intrin, own_place::BEFORE_X64_LINUX, 0 },
+	{ OWN_HEADERS_FOLDER "/x86gprintrin.h", lane_headers_x86gprintrin, own_place::BEFORE_X64_LINUX, 0 },
+	{ OWN_HEADERS_FOLDER "/immintrin.h", lane_headers_immintrin, own_place::BEFORE_X64_LINUX, 0 },
+	{ OWN_HEADERS_FOLDER "/x86intrin.h", lane_headers_x86intrin, own_place::BEFORE_X64_LINUX, 0 }
 
 };
 
@@ -343,10 +358,11 @@ const char* code::own_headers_text ( const stock::text& path ) {
 bool code::own_headers_find ( const expander& into, const stock::text& asked, bool behind, stock::text& found ) {
 
 	stock::text path = stock::writer ( ).add ( OWN_HEADERS_FOLDER ).letter ( '/' ).add ( asked ).take ( );
+	bool arm = into.processor == os::processor_kind::ARM64;
 	own_place place = behind ? own_place::BEHIND_SYSTEM : into.system == os::system_kind::LINUX ? own_place::BEFORE_LINUX : own_place::BEFORE_WINDOWS;
 
 	for ( const own_header& one : own_headers )
-		if ( ( one.place == place || ( one.place == own_place::BEFORE_ARM && !behind && into.processor == os::processor_kind::ARM64 ) ) && into.c_year >= one.year && path == one.path )
+		if ( ( one.place == place || ( one.place == own_place::BEFORE_ARM && !behind && arm ) || ( one.place == own_place::BEFORE_X64_LINUX && place == own_place::BEFORE_LINUX && !arm ) ) && into.c_year >= one.year && path == one.path )
 			found = path;
 
 	return !found.empty ( );

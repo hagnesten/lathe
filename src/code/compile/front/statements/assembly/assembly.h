@@ -6,6 +6,7 @@
 
 #define ASSEMBLY_POOL_COUNT 12
 #define ASSEMBLY_LANE_COUNT 32
+#define ASSEMBLY_WIDE_SIZE 32
 
 namespace code {
 
@@ -26,6 +27,8 @@ namespace code {
 		int32_t size = 0;
 		int32_t reg = -1;
 		int32_t same = -1;
+		int32_t room = -1;
+		bool wide = false;
 		bool lanes = false;
 		bool stores = false;
 		bool loads = false;
@@ -62,6 +65,8 @@ namespace code {
 	bool assembly_assign ( os::processor_kind processor, assembly_parts& parts );
 
 	int32_t assembly_pick ( os::processor_kind processor, bool lanes, uint64_t taken );
+
+	void assembly_move_wide ( const assembly_operand& one, bool stores, encode_output& out );
 
 	void assembly_lower ( translation& t, const assembly_parts& parts, const encode_output& made );
 

@@ -6,6 +6,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/vectors/vectors.h"
+#include "code/compile/back/x64/x64_packed/x64_packed.h"
 
 void code::assembly_statement ( translation& t ) {
 
@@ -59,7 +60,7 @@ void code::assembly_statement ( translation& t ) {
 
 		switch ( one.kind ) {
 
-			case assembly_kind::REGISTER: bound.operand = machine_register ( one.reg, static_cast < uint8_t > ( t.module.processor != os::processor_kind::ARM64 && one.reg >= MACHINE_XMM0 ? VECTORS_BYTES : one.size ) ); break;
+			case assembly_kind::REGISTER: bound.operand = machine_register ( one.reg, static_cast < uint8_t > ( t.module.processor != os::processor_kind::ARM64 && one.reg >= MACHINE_XMM0 ? ( one.wide ? ASSEMBLY_WIDE_SIZE : VECTORS_BYTES ) : one.size ) ); break;
 			case assembly_kind::MEMORY: bound.operand = machine_memory ( one.reg, 0, 0 ); break;
 			case assembly_kind::VALUE: bound.operand = machine_immediate ( one.value.number, 0 ); break;
 
@@ -380,15 +381,18 @@ bool code::assembly_check ( translation& t, const assembly_parts& parts, assembl
 	if ( one.kind != assembly_kind::REGISTER )
 		return true;
 
+	bool in_lanes = one.lanes || ( one.same >= 0 && one.same < parts.operands.count ( ) && parts.operands [ one.same ].lanes );
+
+	one.wide = in_lanes && t.module.processor != os::processor_kind::ARM64 && types_is_record ( t.types, one.value.type ) && scopes_size ( t, one.value.type ) == ASSEMBLY_WIDE_SIZE;
+
 	if ( !one.stores )
-		one.value = convert_value ( t, one.value );
+		one.value = one.wide ? convert_address ( t, one.value ) : convert_value ( t, one.value );
 
 	one.size = static_cast < int32_t > ( scopes_size ( t, one.value.type ) );
 
-	bool in_lanes = one.lanes || ( one.same >= 0 && one.same < parts.operands.count ( ) && parts.operands [ one.same ].lanes );
 	bool vector = in_lanes && vectors_is ( t, one.value.type );
 
-	if ( !vector && ( !types_is_scalar ( t.types, one.value.type ) || ( types_is_floating ( t.types, one.value.type ) && !in_lanes ) || one.size > 8 ) ) {
+	if ( !vector && !one.wide && ( !types_is_scalar ( t.types, one.value.type ) || ( types_is_floating ( t.types, one.value.type ) && !in_lanes ) || one.size > 8 ) ) {
 
 		stock::writer message;
 
@@ -474,9 +478,29 @@ bool code::assembly_assign ( os::processor_kind processor, assembly_parts& parts
 
 		taken |= 1ull << one.reg;
 
+		if ( !one.wide )
+			continue;
+
+		one.room = assembly_pick ( processor, false, taken );
+
+		if ( one.room < 0 )
+			return false;
+
+		taken |= 1ull << one.room;
+
 	}
 
 	return true;
+
+}
+
+void code::assembly_move_wide ( const assembly_operand& one, bool stores, encode_output& out ) {
+
+	stock::list < machine_operand > given;
+
+	given.push ( machine_register ( one.reg, ASSEMBLY_WIDE_SIZE ) );
+	given.insert ( stores ? 1 : 0, machine_memory ( one.room, 0, 0 ) );
+	x64_packed_encode ( "vmovups", given, out );
 
 }
 
@@ -486,14 +510,28 @@ void code::assembly_lower ( translation& t, const assembly_parts& parts, const e
 	stock::list < int32_t > targets;
 	ir_listing listing;
 
-	listing.bytes = made.bytes;
+	encode_output whole;
+
+	for ( const assembly_operand& one : parts.operands )
+		if ( one.wide && one.loads )
+			assembly_move_wide ( one, false, whole );
+
+	int32_t moved_by = whole.bytes.count ( );
+
+	whole.bytes.add ( made.bytes.data ( ), made.bytes.count ( ) );
+
+	for ( const assembly_operand& one : parts.operands )
+		if ( one.wide && one.stores )
+			assembly_move_wide ( one, true, whole );
+
+	listing.bytes = whole.bytes;
 	listing.clobbers = parts.clobbers;
 
 	for ( const encode_fixup& one : made.fixups ) {
 
 		ir_relocation& moved = listing.relocations.emplace ( );
 
-		moved.offset = one.offset;
+		moved.offset = one.offset + moved_by;
 		moved.symbol = one.symbol;
 		moved.addend = one.addend;
 		moved.kind = one.kind;
@@ -506,6 +544,16 @@ void code::assembly_lower ( translation& t, const assembly_parts& parts, const e
 
 		if ( one.kind == assembly_kind::VALUE )
 			continue;
+
+		if ( one.wide ) {
+
+			values.push ( one.value.value );
+			listing.inputs.push ( one.room );
+			listing.clobbers |= 1ull << one.reg;
+
+			continue;
+
+		}
 
 		if ( memory || one.loads ) {
 

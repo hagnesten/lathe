@@ -409,8 +409,8 @@
       <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\back\x64\x64_packed\x64_packed.cpp">
-      <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\back\x64\x64_pieces\x64_pieces.cpp">
       <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
@@ -429,19 +429,19 @@
       <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\debug\codeview\codeview.cpp">
-      <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
+      <lathe_part>src/code/compile/debug/codeview/codeview.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\debug\dwarf\dwarf.cpp">
-      <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
+      <lathe_part>src/code/compile/debug/codeview/codeview.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\debug\facts\facts.cpp">
-      <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
+      <lathe_part>src/code/compile/debug/codeview/codeview.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\debug\frames\frames.cpp">
-      <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
+      <lathe_part>src/code/compile/debug/codeview/codeview.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\abbreviated\abbreviated.cpp">
@@ -597,8 +597,8 @@
       <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\defaulted\defaulted.cpp">
-      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\dynamic\dynamic.cpp">
       <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
@@ -629,424 +629,428 @@
       <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\access\access.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\arithmetic\arithmetic.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\atomic_objects\atomic_objects.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\atomics\atomics.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\builtins\builtins.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\casts\casts.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\checked\checked.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\conditional\conditional.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\lambdas\lambdas.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\packs\packs.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\parse\parse.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\places\places.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\primary\primary.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\reals\reals.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\rest\rest.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\rooms\rooms.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\type_of\type_of.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\unary\unary.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\values\values.cpp">
-      <lathe_part>src/code/compile/front/covariant/covariant.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\fixed\names\names.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\fixed\values\values.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\fixed_calls\fixed_calls.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\guides\guides.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\hidden_offsets\hidden_offsets.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/expressions/access/access.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\identity\identity.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\immediate\immediate.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\implied\implied.cpp">
-      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\imports\imports.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\initialize\initialize.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\instances\instances.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\lane_headers\lane_headers.cpp">
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\lanes\lanes.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\linkage\linkage.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\lists\lists.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\literals\literals.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\lower\lower.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\mangle\mangle.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\member_pointers\member_pointers.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\modes\modes.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\names\names.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\narrowing\narrowing.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\neon\neon_calls\neon_calls.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\neon\neon_memory\neon_memory.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\neon\neon_rows\neon_rows.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\ordering\ordering.cpp">
-      <lathe_part>src/code/compile/front/fixed/names/names.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\outside\outside.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\overloads\overloads.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\own_headers\own_headers.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/identity/identity.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/expressions/access/access.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\padding\padding.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\passing\passing.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\permission\permission.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\plain_c\atomic_values\atomic_values.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\plain_c\compounds\compounds.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\plain_c\counted\counted.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\plain_c\extras\extras.cpp">
-      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\plain_c\filling\filling.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\plain_c\rules\rules.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\possible\possible.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\pragmas\pragmas.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\predefined\predefined.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\qualify\qualify.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\reached\reached.cpp">
-      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\reader\reader.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\rtti\rtti.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\scopes\scopes.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\signatures\signatures.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\sized_integers\sized_integers.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\starting\starting.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\assembly\assembly.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\bindings\bindings.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\blocks\blocks.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\bodies\bodies.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\computed\computed.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\conditions\conditions.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\construction\construction.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\jumps\jumps.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\locals\locals.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\loops\loops.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\nesting\nesting.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\valued\valued.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statics\statics.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\suffixes\suffixes.cpp">
-      <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
+      <lathe_part>src/code/compile/front/padding/padding.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\supplied\supplied.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_layout\images\images.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_layout\overriding\overriding.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_layout\placing\placing.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_layout\shared\shared.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_layout\structors\structors.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_layout\tables\tables.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_layout\thunks\thunks.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_names\entities\entities.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_names\linked\linked.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_names\ranks\ranks.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_names\shapes\shapes.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_names\tree\tree.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_rtti\system_rtti.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\templates\templates.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/padding/padding.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\threading\threading.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/threading/threading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\throws\throws.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/threading/threading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\trail\trail.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/threading/threading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\traits\traits.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/threading/threading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\translate\translate.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/threading/threading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\types\types.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/threading/threading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\vectors\vectors.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/threading/threading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\wide\wide_calls\wide_calls.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/threading/threading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\wide\wide_table\wide_table.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
-      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+      <lathe_quick_part>src/code/compile/front/threading/threading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\link\archives\archives.cpp">
       <lathe_part>src/code/compile/link/archives/archives.cpp</lathe_part>
@@ -8273,6 +8277,7 @@
     <ClInclude Include="src\code\compile\front\imports\imports.h" />
     <ClInclude Include="src\code\compile\front\initialize\initialize.h" />
     <ClInclude Include="src\code\compile\front\instances\instances.h" />
+    <ClInclude Include="src\code\compile\front\lane_headers\lane_headers.h" />
     <ClInclude Include="src\code\compile\front\lanes\lanes.h" />
     <ClInclude Include="src\code\compile\front\linkage\linkage.h" />
     <ClInclude Include="src\code\compile\front\lists\lists.h" />

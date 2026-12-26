@@ -117,6 +117,21 @@ void code::command_words ( const char* letters, int32_t size, stock::list < stoc
 
 }
 
+constinit const code::command_feature_name code::command_features [ COMMAND_FEATURE_COUNT ] = {
+
+	{ "sse", "__SSE__" }, { "sse2", "__SSE2__" }, { "fxsr", "__FXSR__" }, { "cx16", "__GCC_HAVE_SYNC_COMPARE_AND_SWAP_16" },
+	{ "sse3", "__SSE3__" }, { "ssse3", "__SSSE3__", "sse3" }, { "sse4.1", "__SSE4_1__", "ssse3" }, { "sse4.2", "__SSE4_2__", "sse4.1" }, { "sse4.2", "__CRC32__" },
+	{ "sse4", "__SSE4_1__", "sse4.2" }, { "popcnt", "__POPCNT__" }, { "sse4.2", "__POPCNT__" }, { "crc32", "__CRC32__" },
+	{ "avx", "__AVX__", "sse4.2" }, { "xsave", "__XSAVE__" }, { "avx2", "__AVX2__", "avx" }, { "fma", "__FMA__", "avx" }, { "f16c", "__F16C__", "avx" },
+	{ "aes", "__AES__" }, { "pclmul", "__PCLMUL__" }, { "sha", "__SHA__" }, { "bmi", "__BMI__" }, { "bmi2", "__BMI2__" }, { "lzcnt", "__LZCNT__" },
+	{ "movbe", "__MOVBE__" }, { "adx", "__ADX__" }, { "rdrnd", "__RDRND__" }, { "rdseed", "__RDSEED__" }, { "fsgsbase", "__FSGSBASE__" }, { "prfchw", "__PRFCHW__" },
+	{ "x86-64-v2", "__LAHF_SAHF__", "sse4.2" }, { "x86-64-v2", "__GCC_HAVE_SYNC_COMPARE_AND_SWAP_16" },
+	{ "x86-64-v3", "__LZCNT__", "x86-64-v2" }, { "x86-64-v3", "__BMI__", "bmi2" }, { "x86-64-v3", "__MOVBE__", "avx2" }, { "x86-64-v3", "__FMA__", "f16c" },
+	{ "nehalem", "__LAHF_SAHF__", "x86-64-v2" }, { "haswell", "__FSGSBASE__", "x86-64-v3" }, { "haswell", "__RDRND__", "aes" }, { "haswell", "__PCLMUL__" },
+	{ "skylake", "__ADX__", "haswell" }, { "skylake", "__RDSEED__" }
+
+};
+
 bool code::command_stack ( const stock::text& value, uint64_t& out ) {
 
 	stock::scanned read = stock::scan_natural ( value.get ( ), value.size ( ), out );
@@ -166,14 +181,60 @@ bool code::command_ignores ( const stock::text& option ) {
 
 	const char* const known [ ] = {
 		"-pipe", "-pedantic", "-pthread", "-m64", "-fPIC", "-fpic", "-fPIE", "-fpie", "-fno-strict-aliasing", "-fwrapv", "-fno-math-errno", "-ffp-contract=off", "-fno-fast-math",
-		"-fno-omit-frame-pointer", "-fno-common", "-fvisibility=default", "-fcolor-diagnostics", "-fno-color-diagnostics"
+		"-fno-omit-frame-pointer", "-fomit-frame-pointer", "-fno-common", "-fvisibility=default", "-fcolor-diagnostics", "-fno-color-diagnostics", "-ffunction-sections", "-fdata-sections",
+		"-fno-stack-protector", "-fno-plt", "-fasynchronous-unwind-tables", "-fno-asynchronous-unwind-tables", "-funwind-tables", "-funroll-loops", "-fno-unroll-loops", "-ftree-vectorize",
+		"-fno-tree-vectorize", "-ftree-slp-vectorize", "-fno-builtin", "-fno-inline", "-finline-functions", "-fno-semantic-interposition", "-fno-threadsafe-statics", "-ffast-math", "-fno-trapping-math",
+		"-static-libgcc", "-static-libstdc++", "-pie", "-no-pie", "-fno-pie", "-fno-pic", "-fno-lto"
 	};
+
+	if ( option.starts ( "-mtune=" ) || option.starts ( "-fdiagnostics-" ) || option.starts ( "-fmessage-length=" ) || option.starts ( "-ftemplate-depth=" ) )
+		return true;
 
 	for ( const char* one : known )
 		if ( option == one )
 			return true;
 
 	return option.starts ( "-W" ) && !option.starts ( "-Wl," ) && !option.starts ( "-Wa," ) && !option.starts ( "-Wp," );
+
+}
+
+bool code::command_feature ( command_options& out, const stock::text& name, bool wanted ) {
+
+	bool known = false;
+
+	for ( const command_feature_name& one : command_features ) {
+
+		if ( name != one.name )
+			continue;
+
+		known = true;
+		command_define ( out, one.macro, wanted );
+
+		if ( wanted && one.needs [ 0 ] != 0 )
+			command_feature ( out, one.needs, true );
+
+	}
+
+	for ( const command_feature_name& one : command_features )
+		if ( !wanted && known && name == one.needs )
+			command_feature ( out, one.name, false );
+
+	return known;
+
+}
+
+bool code::command_processor ( const stock::text& option, command_options& out ) {
+
+	if ( option.starts ( "-march=armv8" ) )
+		return true;
+
+	if ( option.starts ( "-march=" ) )
+		return option == "-march=x86-64" || command_feature ( out, option.part ( 7, option.size ( ) - 7 ), true );
+
+	bool against = option.starts ( "-mno-" );
+	int32_t start = against ? 5 : 2;
+
+	return option.starts ( "-m" ) && !option.starts ( "-mx86" ) && command_feature ( out, option.part ( start, option.size ( ) - start ), !against );
 
 }
 
@@ -410,7 +471,7 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 		}
 
-		if ( one == "-O" || one == "-Og" || one == "-Os" || one == "-Oz" ) {
+		if ( one == "-O" || one == "-Og" || one == "-Os" || one == "-Oz" || one == "-Ofast" ) {
 
 			out.level = one == "-O" || one == "-Og" ? 1 : 2;
 
@@ -422,7 +483,7 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 			out.compile_only = true;
 
-		} else if ( one == "-g" || one == "-g1" || one == "-g2" || one == "-g3" || one == "-ggdb" || one == "-g0" ) {
+		} else if ( one == "-g" || one == "-g1" || one == "-g2" || one == "-g3" || one == "-ggdb" || one == "-g0" || one.starts ( "-gdwarf" ) ) {
 
 			out.debug = one != "-g0";
 
@@ -462,7 +523,7 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 			out.windows = true;
 
-		} else if ( command_depends ( one, out ) || command_ignores ( one ) ) {
+		} else if ( command_depends ( one, out ) || command_ignores ( one ) || command_processor ( one, out ) ) {
 
 			continue;
 

@@ -224,10 +224,10 @@
       <UniqueIdentifier>{79791238-2AF8-6B31-A411-A89799449BA2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\arm64\arm_fields">
-      <UniqueIdentifier>{9D7C4DF6-B75C-5DA8-80B1-CBD6F4F63A24}</UniqueIdentifier>
+      <UniqueIdentifier>{844DEC4D-C277-8A16-A358-3F9152659181}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\arm64\arm_known">
-      <UniqueIdentifier>{F4DEE92F-37DC-5837-9538-A4157B625899}</UniqueIdentifier>
+      <UniqueIdentifier>{708E779A-A003-50D0-51B5-30033CB229EA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\arm64\arm_lane_words">
       <UniqueIdentifier>{ACB80822-9FE1-95AF-50FD-B43F28E54AB4}</UniqueIdentifier>
@@ -320,7 +320,7 @@
       <UniqueIdentifier>{BF10EF2E-97D3-0B05-4766-9B8CD43F3DEC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\x64\x64_packed">
-      <UniqueIdentifier>{8B26DD4B-2A60-5891-B966-AAB4581E4B6F}</UniqueIdentifier>
+      <UniqueIdentifier>{03616A11-F475-FFD9-2081-014BA30C11B3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\x64\x64_pieces">
       <UniqueIdentifier>{9337D13D-0176-91FB-9AEB-3F0CB05AA302}</UniqueIdentifier>
@@ -473,7 +473,7 @@
       <UniqueIdentifier>{D8ED0AF3-FFE0-7848-798B-6F85A6243086}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\defaulted">
-      <UniqueIdentifier>{51C8C260-8D09-522C-AACF-8F607206046E}</UniqueIdentifier>
+      <UniqueIdentifier>{E0FC3F2B-1618-AAEA-B226-1EDD9AB6B8C5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\dynamic">
       <UniqueIdentifier>{858A557D-4A57-BDA3-9765-636EB5A5876D}</UniqueIdentifier>
@@ -587,7 +587,7 @@
       <UniqueIdentifier>{3346D9D8-4D9D-0077-885E-20D19EA5F0C0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\implied">
-      <UniqueIdentifier>{B8F41687-6698-5A2F-BE76-3905A69DA6EB}</UniqueIdentifier>
+      <UniqueIdentifier>{1B39DA89-C4E0-BAF3-BEE7-FBE555EE270A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\imports">
       <UniqueIdentifier>{C459A2B9-569E-90C2-233B-5F3CE64ACFD6}</UniqueIdentifier>
@@ -597,6 +597,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\instances">
       <UniqueIdentifier>{A8AB7130-F9F6-2049-DF3B-89B6B755457A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\lane_headers">
+      <UniqueIdentifier>{064D17EB-A165-C6CB-AD7E-FCC3CE10D36F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\lanes">
       <UniqueIdentifier>{55AB379F-4F4E-F425-8DA1-2FCF9EBC8806}</UniqueIdentifier>
@@ -674,7 +677,7 @@
       <UniqueIdentifier>{3E1E0179-B2F9-66FC-FE84-00E479414455}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\plain_c\extras">
-      <UniqueIdentifier>{A36F2A4C-6D12-5EAC-97BB-432DEF965E44}</UniqueIdentifier>
+      <UniqueIdentifier>{8DE3A9C0-9222-151D-1A78-4CF3837124B2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\plain_c\filling">
       <UniqueIdentifier>{F0E1183C-AF22-2572-EBA5-49F77E77F499}</UniqueIdentifier>
@@ -695,7 +698,7 @@
       <UniqueIdentifier>{C7DADEE3-08B4-E9BA-2AE1-2AD80E61505C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\reached">
-      <UniqueIdentifier>{C824A302-6297-55CF-82C7-8963FA8C5063}</UniqueIdentifier>
+      <UniqueIdentifier>{1B4F84F2-C0B3-F11F-729F-030E81098A3D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\reader">
       <UniqueIdentifier>{BE24B4AE-74FC-FF03-DB21-1D86FEC76AC4}</UniqueIdentifier>
@@ -812,7 +815,7 @@
       <UniqueIdentifier>{AB522B9A-3C21-3BF5-C0E3-3478D16A82A7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\threading">
-      <UniqueIdentifier>{14121F11-F2DB-5FEA-B562-430FC6FC593D}</UniqueIdentifier>
+      <UniqueIdentifier>{05CDA72A-421E-831A-0684-990F9F6614E2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\throws">
       <UniqueIdentifier>{5CCEA24F-616C-D9BE-A4BF-0243451A1D26}</UniqueIdentifier>
@@ -7368,6 +7371,9 @@
     <ClCompile Include="src\code\compile\front\instances\instances.cpp">
       <Filter>src\code\compile\front\instances</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\lane_headers\lane_headers.cpp">
+      <Filter>src\code\compile\front\lane_headers</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\lanes\lanes.cpp">
       <Filter>src\code\compile\front\lanes</Filter>
     </ClCompile>
@@ -13495,6 +13501,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\instances\instances.h">
       <Filter>src\code\compile\front\instances</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\lane_headers\lane_headers.h">
+      <Filter>src\code\compile\front\lane_headers</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\lanes\lanes.h">
       <Filter>src\code\compile\front\lanes</Filter>

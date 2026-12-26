@@ -15,6 +15,7 @@
 #define COMMAND_TARGET_ARM_LINUX "aarch64-linux-gnu"
 #define COMMAND_STACK 1048576
 #define COMMAND_MOST_JOBS 64
+#define COMMAND_FEATURE_COUNT 42
 
 namespace code {
 
@@ -33,6 +34,16 @@ namespace code {
 		REFUSE
 
 	};
+
+	struct command_feature_name {
+
+		const char* name = "";
+		const char* macro = "";
+		const char* needs = "";
+
+	};
+
+	extern const command_feature_name command_features [ COMMAND_FEATURE_COUNT ];
 
 	struct command_options {
 
@@ -98,6 +109,10 @@ namespace code {
 	bool command_jobs ( const stock::text& value, int32_t& out );
 
 	bool command_ignores ( const stock::text& option );
+
+	bool command_feature ( command_options& out, const stock::text& name, bool wanted );
+
+	bool command_processor ( const stock::text& option, command_options& out );
 
 	bool command_depends ( const stock::text& option, command_options& out );
 

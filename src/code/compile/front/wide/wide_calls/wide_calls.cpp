@@ -334,13 +334,29 @@ int32_t code::wide_element ( translation& t, const wide_function& called, const 
 code::operand code::wide_call ( translation& t, const wide_function& called, int32_t function_type, const stock::list < operand >& arguments, int32_t place ) {
 
 	const type_entry type = types_at ( t.types, function_type );
+	bool packed = lower_type ( t, type.base ) == ir_type::V128;
 	bool record = types_is_record ( t.types, type.base );
 	bool nothing = types_kind ( t.types, type.base ) == type_kind::VOID;
 	stock::list < int32_t > given;
 	operand made;
 
-	for ( int32_t i = 0; i < type.count; i++ )
-		given.push ( calls_pass ( t, arguments [ i ], t.types.lists [ type.first + i ], place ) );
+	for ( int32_t i = 0; i < type.count; i++ ) {
+
+		int32_t taken = t.types.lists [ type.first + i ];
+		int32_t value = calls_pass ( t, arguments [ i ], taken, place );
+
+		if ( lower_type ( t, taken ) == ir_type::V128 && lower_live ( t ) ) {
+
+			int32_t held = lower_slot ( t, WIDE_SIZE / 2, WIDE_SIZE / 2 );
+
+			lower_store ( t, held, value );
+			value = held;
+
+		}
+
+		given.push ( value );
+
+	}
 
 	made.place = place;
 	made.type = types_unqualified ( t.types, type.base );
@@ -350,7 +366,7 @@ code::operand code::wide_call ( translation& t, const wide_function& called, int
 	if ( !lower_live ( t ) || called.way == wide_way::NOTHING )
 		return made;
 
-	int32_t slot = nothing || called.way == wide_way::TAKEN ? -1 : lower_slot ( t, record ? scopes_size ( t, type.base ) : 8, record ? WIDE_SIZE : 8 );
+	int32_t slot = nothing || called.way == wide_way::TAKEN ? -1 : lower_slot ( t, record || packed ? scopes_size ( t, type.base ) : 8, record || packed ? WIDE_SIZE : 8 );
 
 	if ( called.way == wide_way::TAKEN || called.way == wide_way::PUT )
 		made.value = wide_element ( t, called, type, given, slot, place );

@@ -248,6 +248,7 @@ SOURCES = \
 	src/code/compile/front/imports/imports.cpp \
 	src/code/compile/front/initialize/initialize.cpp \
 	src/code/compile/front/instances/instances.cpp \
+	src/code/compile/front/lane_headers/lane_headers.cpp \
 	src/code/compile/front/lanes/lanes.cpp \
 	src/code/compile/front/linkage/linkage.cpp \
 	src/code/compile/front/lists/lists.cpp \
@@ -2320,6 +2321,7 @@ HEADERS = \
 	src/code/compile/front/imports/imports.h \
 	src/code/compile/front/initialize/initialize.h \
 	src/code/compile/front/instances/instances.h \
+	src/code/compile/front/lane_headers/lane_headers.h \
 	src/code/compile/front/lanes/lanes.h \
 	src/code/compile/front/linkage/linkage.h \
 	src/code/compile/front/lists/lists.h \
