@@ -223,6 +223,9 @@ bool code::concepts_one ( translation& t, int32_t end ) {
 
 	}
 
+	int32_t outside = t.atom_end;
+
+	t.atom_end = end;
 	t.quiet++;
 
 	operand value = constraints_chooses ( t, end ) ? expressions_assignment ( t ) : expressions_binary ( t, CONSTANTS_ATOM_LEVEL );
@@ -231,6 +234,7 @@ bool code::concepts_one ( translation& t, int32_t end ) {
 		constants_value ( t, start, true, value );
 
 	t.quiet--;
+	t.atom_end = outside;
 	holds = t.quiet_failures == failures && value.kind == operand_kind::CONSTANT && value.number != 0 && t.at == end;
 	t.quiet_failures = failures;
 	t.at = end;

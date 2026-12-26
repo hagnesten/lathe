@@ -19,6 +19,7 @@
 #include "code/compile/front/plain_c/rules/rules.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/lists/lists.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/exceptions/pads/pads.h"
 #include "code/compile/front/convert/convert.h"
@@ -150,6 +151,11 @@ code::operand code::calls_default ( translation& t, int32_t function_index, int3
 code::operand code::calls_braced ( translation& t, const operand& value, int32_t type, int32_t place ) {
 
 	int32_t plain = types_unqualified ( t.types, type );
+	const type_entry shape = types_at ( t.types, plain );
+	stock::list < operand > values;
+
+	if ( shape.kind == type_kind::ARRAY && shape.length < 0 && lists_values ( t, value, values ) )
+		plain = types_array ( t.types, shape.base, values.count ( ) );
 
 	if ( !scopes_complete ( t, plain, place ) )
 		return expressions_bad ( );
@@ -165,7 +171,7 @@ code::operand code::calls_braced ( translation& t, const operand& value, int32_t
 	t.at = back;
 	cleanup_temporary ( t, at.address, plain );
 	made.kind = operand_kind::ADDRESS;
-	made.type = plain;
+	made.type = shape.kind == type_kind::ARRAY ? types_unqualified ( t.types, type ) : plain;
 	made.value = at.address;
 	made.fresh = true;
 	made.place = place;
@@ -448,7 +454,6 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	if ( unmade ) {
 
 		made.kind = operand_kind::ADDRESS;
-		made.type = types_unqualified ( t.types, result );
 		made.fresh = true;
 
 		return made;
@@ -498,7 +503,6 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	if ( memory ) {
 
 		made.kind = operand_kind::ADDRESS;
-		made.type = types_unqualified ( t.types, result );
 		made.value = sret;
 		made.fresh = true;
 		cleanup_temporary ( t, made.value, made.type );
@@ -510,7 +514,6 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	if ( types_is_record ( t.types, result ) ) {
 
 		made.kind = operand_kind::ADDRESS;
-		made.type = types_unqualified ( t.types, result );
 		made.value = passing_keep ( t, result, called );
 		made.fresh = true;
 		cleanup_temporary ( t, made.value, made.type );

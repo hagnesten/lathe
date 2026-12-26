@@ -43,6 +43,8 @@ namespace code {
 
 	operand conversions_call ( translation& t, const operand& given, int32_t function_index, int32_t place );
 
+	operand conversions_counted ( translation& t, const operand& given, int32_t place );
+
 	operand conversions_refer ( translation& t, const operand& given, int32_t reference, int32_t place );
 
 }

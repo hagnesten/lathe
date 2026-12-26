@@ -29,6 +29,7 @@ namespace code {
 		bool deleted = false;
 		bool defaulted = false;
 		bool closure = false;
+		bool is_consteval = false;
 		bool changes = false;
 		bool is_static = false;
 		bool has_body = false;

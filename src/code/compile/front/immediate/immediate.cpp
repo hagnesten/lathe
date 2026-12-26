@@ -69,6 +69,14 @@ bool code::immediate_refused ( translation& t, int32_t function_index, const sto
 
 }
 
+bool code::immediate_closure ( const translation& t, int32_t function_index ) {
+
+	int32_t record_index = t.functions [ function_index ].record;
+
+	return record_index >= 0 && t.records [ record_index ].is_lambda && scopes_empty ( t, record_index );
+
+}
+
 bool code::immediate_applies ( const translation& t, int32_t function_index, const stock::list < operand >& arguments ) {
 
 	uint32_t flags = t.functions [ function_index ].flags;
@@ -79,7 +87,7 @@ bool code::immediate_applies ( const translation& t, int32_t function_index, con
 	if ( t.functions [ t.emissions [ t.emit ].function ].flags & FUNCTION_CONSTEVAL )
 		return false;
 
-	if ( calls_is_member ( t, function_index ) && ( flags & FUNCTION_CONSTRUCTOR ) == 0 )
+	if ( calls_is_member ( t, function_index ) && ( flags & FUNCTION_CONSTRUCTOR ) == 0 && !immediate_closure ( t, function_index ) )
 		return false;
 
 	for ( const operand& one : arguments )
@@ -128,7 +136,7 @@ code::operand code::immediate_call ( translation& t, int32_t function_index, int
 		if ( one.kind == operand_kind::ADDRESS )
 			one.value = lower_offset ( t, lower_symbol ( t, one.global ), one.number );
 
-	operand value = calls_function ( t, function_index, constructor ? trial.address : -1, object_type, arguments, place );
+	operand value = calls_function ( t, function_index, constructor ? trial.address : calls_is_member ( t, function_index ) ? lower_slot ( t, 1, 1 ) : -1, object_type, arguments, place );
 	int32_t type = constructor ? object_type : value.type;
 	bool nothing = types_kind ( t.types, type ) == type_kind::VOID;
 

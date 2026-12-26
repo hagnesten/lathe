@@ -245,8 +245,11 @@ code::argument_fit code::overloads_braced_fit ( translation& t, const operand& g
 
 	stock::list < operand > values;
 
-	if ( !lists_values ( t, given, values ) || values.count ( ) > ( shape.kind == type_kind::ARRAY ? shape.length : element != 0 ? values.count ( ) : 1 ) )
+	if ( !lists_values ( t, given, values ) || values.count ( ) > ( shape.kind == type_kind::ARRAY && shape.length >= 0 ? shape.length : element != 0 ? values.count ( ) : 1 ) )
 		return made;
+
+	if ( shape.kind == type_kind::ARRAY )
+		made.counted = shape.length < 0 ? values.count ( ) * 2 + 1 : shape.length * 2;
 
 	made.rank = CONVERT_EXACT;
 
@@ -340,6 +343,9 @@ int32_t code::overloads_compare_fits ( translation& t, const argument_fit& a, co
 
 	if ( a.rank == CONVERT_REST )
 		return 0;
+
+	if ( a.counted >= 0 && b.counted >= 0 && a.counted != b.counted && types_at ( t.types, a.reached ).base == types_at ( t.types, b.reached ).base )
+		return a.counted < b.counted ? 1 : -1;
 
 	if ( a.rank == CONVERT_USER ) {
 

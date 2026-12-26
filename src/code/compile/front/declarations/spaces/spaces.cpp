@@ -14,6 +14,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/front/vectors/vectors.h"
 
 void code::declarations_namespace ( translation& t ) {
 
@@ -208,11 +209,12 @@ void code::declarations_using ( translation& t ) {
 
 	int32_t alias = t.at;
 	int32_t name = read_peek ( t ).name;
+	attribute_set marks;
 
 	if ( read_peek ( t ).kind == token_kind::NAME ) {
 
 		t.at++;
-		read_skip_attributes ( t );
+		marks = read_attributes ( t );
 
 	}
 
@@ -224,7 +226,8 @@ void code::declarations_using ( translation& t ) {
 
 			int32_t made = scopes_declare ( t, t.current, name, symbol_kind::TYPE );
 
-			t.symbols [ made ].type = type;
+			t.symbols [ made ].type = marks.vector != 0 ? vectors_of ( t, type, marks.vector, alias ) : type;
+			t.symbols [ made ].align = marks.align;
 
 		}
 

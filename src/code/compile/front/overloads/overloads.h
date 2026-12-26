@@ -19,6 +19,7 @@ namespace code {
 		bool from_pointer = false;
 		bool ignored = false;
 		bool list = false;
+		int64_t counted = -1;
 
 	};
 

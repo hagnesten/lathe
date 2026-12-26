@@ -36,7 +36,7 @@ code::operand code::expressions_postfix ( translation& t, operand base ) {
 
 	for ( ;; ) {
 
-		if ( expressions_is_bad ( base ) || !read_step ( t ) )
+		if ( expressions_is_bad ( base ) || t.at == t.atom_end || !read_step ( t ) )
 			return base;
 
 		int32_t place = t.at;
@@ -528,6 +528,17 @@ code::operand code::expressions_variable_place ( translation& t, int32_t index, 
 			made.kind = operand_kind::ADDRESS;
 			made.lvalue = true;
 			made.type = types_referred ( t.types, one.type );
+
+			return made;
+
+		}
+
+		if ( ( t.emit < 0 || t.emissions [ t.emit ].closure_record < 0 ) && !one.reference && types_is_record ( t.types, one.type ) && scopes_empty ( t, types_at ( t.types, types_unqualified ( t.types, one.type ) ).entity ) ) {
+
+			made.kind = operand_kind::ADDRESS;
+			made.lvalue = true;
+			made.type = one.type;
+			made.value = lower_slot ( t, 1, 1 );
 
 			return made;
 

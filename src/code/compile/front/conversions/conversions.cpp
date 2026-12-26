@@ -176,6 +176,39 @@ code::operand code::conversions_call ( translation& t, const operand& given, int
 
 }
 
+code::operand code::conversions_counted ( translation& t, const operand& given, int32_t place ) {
+
+	stock::list < int32_t > classes;
+	int32_t found = -1;
+
+	instances_finish ( t, given.type );
+	classes.push ( types_at ( t.types, types_unqualified ( t.types, given.type ) ).entity );
+
+	for ( int32_t i = 0; i < classes.count ( ); i++ ) {
+
+		const stock::list < int32_t >& known = t.records [ classes [ i ] ].conversions;
+
+		for ( int32_t one : known ) {
+
+			int32_t type = types_referred ( t.types, types_at ( t.types, t.functions [ one ].type ).base );
+			bool counts = types_is_integer ( t.types, type ) || types_kind ( t.types, type ) == type_kind::ENUM;
+
+			if ( found < 0 && counts && ( t.functions [ one ].flags & FUNCTION_EXPLICIT ) == 0 && overloads_object_fit ( t, given, one ).rank != CONVERT_NONE )
+				found = one;
+
+		}
+
+		if ( found >= 0 )
+			break;
+
+		classes.add ( t.records [ classes [ i ] ].bases.data ( ), t.records [ classes [ i ] ].bases.count ( ) );
+
+	}
+
+	return found < 0 ? given : conversions_call ( t, given, found, place );
+
+}
+
 code::operand code::conversions_refer ( translation& t, const operand& given, int32_t reference, int32_t place ) {
 
 	int32_t referred = types_referred ( t.types, reference );

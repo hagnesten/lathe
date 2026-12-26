@@ -524,7 +524,7 @@ code::operand code::expressions_unary ( translation& t ) {
 
 			}
 
-			if ( type != 0 && read_mark ( t, ")" ) && !read_mark ( t, "{", 1 ) ) {
+			if ( type != 0 && types_kind ( t.types, type ) != type_kind::FUNCTION && read_mark ( t, ")" ) && !read_mark ( t, "{", 1 ) ) {
 
 				t.at++;
 

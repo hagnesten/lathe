@@ -493,6 +493,7 @@ namespace code {
 		bool part_next = false;
 		bool unset_next = false;
 		int32_t flag_next = -1;
+		int32_t atom_end = -1;
 		bool in_angle = false;
 		bool pattern = false;
 		bool dynamic_declared = false;

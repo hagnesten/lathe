@@ -147,7 +147,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.is_constexpr || ( marks.flags & READ_ALLOCATOR ) )
 		flags |= FUNCTION_CONSTEXPR;
 
-	if ( given.is_consteval )
+	if ( given.is_consteval || named.is_consteval )
 		flags |= FUNCTION_CONSTEVAL;
 
 	if ( given.is_extern_c )

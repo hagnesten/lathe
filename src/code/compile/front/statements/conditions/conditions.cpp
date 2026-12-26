@@ -1,4 +1,5 @@
 #include "code/compile/front/statements/conditions/conditions.h"
+#include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/constants/constants.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/specifiers/specifiers.h"
@@ -375,8 +376,9 @@ void code::statements_switch ( translation& t ) {
 
 	int32_t saved = t.current;
 	int32_t mark = cleanup_mark ( t );
-	operand given = convert_value ( t, statements_condition_value ( t, true, false ) );
+	operand given = statements_condition_value ( t, true, false );
 
+	given = convert_value ( t, types_is_record ( t.types, given.type ) ? conversions_counted ( t, given, place ) : given );
 	cleanup_flush ( t, mark, place );
 	read_expect ( t, ")" );
 

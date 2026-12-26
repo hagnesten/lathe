@@ -320,6 +320,14 @@ void code::construction_apply ( translation& t, const init_place& at, int32_t ty
 	if ( !construction_arguments ( t, type, given, arguments ) )
 		return;
 
+	if ( given.record >= 0 && arguments.count ( ) == 1 && arguments [ 0 ].fresh && at.symbol < 0 && convert_same_unqualified ( t, arguments [ 0 ].type, type ) && scopes_copy_size ( t, type ) != scopes_size ( t, type ) && !initialize_copy_nontrivial ( t, type ) ) {
+
+		lower_copy ( t, initialize_address ( t, at ), arguments [ 0 ].value, scopes_copy_size ( t, type ) );
+
+		return;
+
+	}
+
 	if ( initialize_constructors ( t, type ) >= 0 )
 		initialize_construct ( t, initialize_address ( t, at ), type, arguments, false, given.place );
 	else

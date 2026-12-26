@@ -544,6 +544,7 @@ void code::declarations_after_parameters ( translation& t, declarator& out ) {
 
 		} else if ( out.closure && ( read_is ( t, KEYWORD_CONSTEXPR ) || read_is ( t, KEYWORD_CONSTEVAL ) ) ) {
 
+			out.is_consteval = out.is_consteval || read_is ( t, KEYWORD_CONSTEVAL );
 			t.at++;
 
 		} else {
