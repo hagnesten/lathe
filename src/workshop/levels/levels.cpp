@@ -4,6 +4,7 @@
 #include "workshop/gridding/gridding.h"
 #include "workshop/making/making.h"
 #include "workshop/sheets/sheets.h"
+#include "workshop/tilerules/tilerules.h"
 #include "workshop/journal/journal.h"
 #include "maps/loading/loading.h"
 #include "maps/tiled/tmx/tmx.h"
@@ -70,6 +71,62 @@ bool workshop::levels_picture ( levels_run& run, const maps::map_tileset& set, s
 	bool loose = set.margin != 0 || set.spacing != 0 || ( set.image_width > 0 && set.image_width != set.columns * set.tile_width ) || ( set.image_height > 0 && set.image_height != rows * set.tile_height );
 
 	out = loose ? stock::writer ( ).add ( relative ).add ( "#grid=" ).number ( set.tile_width ).letter ( ',' ).number ( set.tile_height ).letter ( ',' ).number ( set.margin ).letter ( ',' ).number ( set.spacing ).take ( ) : relative;
+
+	return true;
+
+}
+
+bool workshop::levels_rules ( levels_run& run, const maps::map_tileset& set, const gridding_layout& laid, double aside, stock::text& out ) {
+
+	play::tilework_rules rules;
+	stock::lines_writer lines;
+	stock::list < uint8_t > before;
+	stock::text from = set.file.empty ( ) ? run.path : set.file;
+	stock::writer name;
+	bool rough = false;
+
+	if ( !tilerules_make ( set, laid.cell, aside, rules, rough ) )
+		return false;
+
+	name.add ( stock::path_stem ( from ) );
+
+	if ( set.file.empty ( ) )
+		name.letter ( '-' ).add ( tilerules_name ( set.name ) );
+
+	stock::text full = stock::path_join ( stock::path_parent ( from ), name.add ( ".tiles" ).take ( ) );
+
+	if ( !making_relative ( run.root, full, out ) ) {
+
+		levels_note ( run, stock::writer ( ).add ( "tileset " ).add ( set.name ).add ( " is outside the game's folder, so the shapes and animations of its tiles are left out" ).take ( ) );
+
+		return false;
+
+	}
+
+	play::tilework_write ( rules, lines );
+
+	stock::text made ( lines.out.get ( ), lines.out.size ( ) );
+
+	if ( os::file_exists ( full ) && os::file_load ( full, before ) == os::file_error::NONE && !( stock::text ( reinterpret_cast < const char* > ( before.data ( ) ), before.count ( ) ) == made ) ) {
+
+		levels_note ( run, stock::writer ( ).add ( out ).add ( " was there already and is used as it is" ).take ( ) );
+
+		return true;
+
+	}
+
+	if ( before.empty ( ) && os::file_replace ( full, made.get ( ), made.size ( ) ) != os::file_error::NONE ) {
+
+		levels_note ( run, stock::writer ( ).add ( "cannot write " ).add ( out ).take ( ) );
+
+		return false;
+
+	}
+
+	if ( rough )
+		levels_note ( run, stock::writer ( ).add ( "some tiles of " ).add ( set.name ).add ( " collide as one simple outline around their shapes" ).take ( ) );
+
+	play::tilework_forget ( full );
 
 	return true;
 
@@ -186,6 +243,15 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 	double cell_y = layer.cell_height > 0 ? layer.cell_height : map.tile_height;
 	bool tiled = !( map.format == "ldtk" );
 	gridding_layout laid = gridding_of ( map, layer );
+
+	if ( laid.width > MAP_SIDE_MOST || laid.height > MAP_SIDE_MOST ) {
+
+		levels_note ( run, stock::writer ( ).add ( "layer " ).add ( layer.name ).add ( " takes more than " ).number ( MAP_SIDE_MOST ).add ( " cells a side once its rows are laid as diamonds" ).take ( ) );
+
+		return true;
+
+	}
+
 	bool hexagons = laid.grid == lathe::GRID_2D_HEX_ROWS || laid.grid == lathe::GRID_2D_HEX_COLUMNS;
 
 	for ( uint32_t gid : layer.cells ) {
@@ -310,8 +376,14 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 		if ( sheet )
 			made.text ( "tile_map_2d.picture", picture ).number ( "tile_map_2d.columns", columns ).number ( "tile_map_2d.rows", rows );
 
+		stock::text rules;
+
+		if ( sheet && levels_rules ( run, *sheet, laid, aside, rules ) )
+			made.text ( "tile_map_2d.rules", rules ).truth ( "tile_map_2d.solid", tilerules_solid ( *sheet, layer.cells ) );
+
 		if ( !made.under ( holder, order++ ).fine )
 			return false;
+
 		levels_properties ( run, id, layer.properties );
 		run.tile_maps++;
 
@@ -612,7 +684,9 @@ bool workshop::levels_create ( action_context& at, const action_values& given, a
 
 	}
 
-	if ( !maps::map_load ( stock::path_join ( run.root, relative ), map, why ) ) {
+	run.path = stock::path_join ( run.root, relative );
+
+	if ( !maps::map_load ( run.path, map, why ) ) {
 
 		out.message = stock::writer ( ).add ( "the map cannot be read: " ).add ( why ).take ( );
 

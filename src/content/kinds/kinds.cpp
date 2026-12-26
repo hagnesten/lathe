@@ -14,7 +14,7 @@ const content::kind_ending content::kinds_endings [ KINDS_ENDINGS ] = {
 	{ "wav", asset_kind::SOUND }, { "ogg", asset_kind::SOUND }, { "oga", asset_kind::SOUND }, { "flac", asset_kind::SOUND }, { "mp3", asset_kind::SOUND }, { "aif", asset_kind::SOUND }, { "aiff", asset_kind::SOUND }, { "aifc", asset_kind::SOUND }, { "sounds", asset_kind::SOUND }, { "tone", asset_kind::SOUND }, { "mid", asset_kind::SOUND }, { "midi", asset_kind::SOUND },
 	{ "mod", asset_kind::SOUND }, { "s3m", asset_kind::SOUND }, { "xm", asset_kind::SOUND }, { "it", asset_kind::SOUND },
 	{ "ttf", asset_kind::FONT }, { "otf", asset_kind::FONT }, { "ttc", asset_kind::FONT },
-	{ "tmx", asset_kind::MAP }, { "tmj", asset_kind::MAP }, { "tsx", asset_kind::MAP }, { "tsj", asset_kind::MAP }, { "ldtk", asset_kind::MAP }, { "ldtkl", asset_kind::MAP },
+	{ "tmx", asset_kind::MAP }, { "tmj", asset_kind::MAP }, { "tsx", asset_kind::MAP }, { "tsj", asset_kind::MAP }, { "tx", asset_kind::MAP }, { "tj", asset_kind::MAP }, { "ldtk", asset_kind::MAP }, { "ldtkl", asset_kind::MAP },
 	{ "csv", asset_kind::TABLE }, { "tsv", asset_kind::TABLE },
 	{ "cube", asset_kind::GRADE },
 	{ "machine", asset_kind::MACHINE }, { "ragdoll", asset_kind::RAGDOLL }, { "rig", asset_kind::RIG }, { "rove", asset_kind::ROVE }, { "stances", asset_kind::STANCES }, { "material", asset_kind::MATERIAL }, { "ies", asset_kind::PROFILE },

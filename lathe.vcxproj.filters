@@ -6133,6 +6133,9 @@
     <Filter Include="src\workshop\tileplaces">
       <UniqueIdentifier>{1398A98A-A1AF-68E6-EED6-FEF28EBA5234}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\tilerules">
+      <UniqueIdentifier>{51DB0D80-6030-50F7-B208-C8DF72B7A89E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\tiles">
       <UniqueIdentifier>{01C094F5-3CB0-88B7-4DFC-183AE487FD50}</UniqueIdentifier>
     </Filter>
@@ -12083,6 +12086,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\tileplaces\tileplaces.cpp">
       <Filter>src\workshop\tileplaces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\tilerules\tilerules.cpp">
+      <Filter>src\workshop\tilerules</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\tiles\tiles.cpp">
       <Filter>src\workshop\tiles</Filter>
@@ -18247,6 +18253,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\tileplaces\tileplaces.h">
       <Filter>src\workshop\tileplaces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\tilerules\tilerules.h">
+      <Filter>src\workshop\tilerules</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\tiles\tiles.h">
       <Filter>src\workshop\tiles</Filter>

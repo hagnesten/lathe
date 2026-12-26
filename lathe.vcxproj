@@ -7220,6 +7220,10 @@
       <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
       <lathe_quick_part>src/workshop/scripting/scripting.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\tilerules\tilerules.cpp">
+      <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/scripting/scripting.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\tiles\tiles.cpp">
       <lathe_part>src/workshop/switching/switching.cpp</lathe_part>
       <lathe_quick_part>src/workshop/scripting/scripting.cpp</lathe_quick_part>
@@ -9774,6 +9778,7 @@
     <ClInclude Include="src\workshop\templating\templating.h" />
     <ClInclude Include="src\workshop\thinning\thinning.h" />
     <ClInclude Include="src\workshop\tileplaces\tileplaces.h" />
+    <ClInclude Include="src\workshop\tilerules\tilerules.h" />
     <ClInclude Include="src\workshop\tiles\tiles.h" />
     <ClInclude Include="src\workshop\tilesheets\tilesheets.h" />
     <ClInclude Include="src\workshop\toning\toning.h" />

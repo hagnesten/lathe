@@ -432,7 +432,7 @@ A sprite draws its layer blended normally; the message counts the layers whose b
 
 ## Tile maps from Tiled and LDtk
 
-Tiled maps (`.tmx` in XML, `.tmj` in JSON), Tiled tilesets (`.tsx`, `.tsj`) and LDtk projects (`.ldtk`, with their level files, `.ldtkl`) are maps to the content database. A map is not loaded while a game plays: `entity_create_map` reads it once and lays it out in the scene as entities that the game draws and collides with like any others, so the map's layers become ordinary `tile_map_2d`s, sprites and entities that can be painted, moved and saved, and every change is undone in one step.
+Tiled maps (`.tmx` in XML, `.tmj` in JSON), Tiled tilesets (`.tsx`, `.tsj`) and object templates (`.tx`, `.tj`) and LDtk projects (`.ldtk`, with their level files, `.ldtkl`) are maps to the content database. A map is not loaded while a game plays: `entity_create_map` reads it once and lays it out in the scene as entities that the game draws and collides with like any others, so the map's layers become ordinary `tile_map_2d`s, sprites and entities that can be painted, moved and saved, and every change is undone in one step.
 
 | Action | Does |
 | --- | --- |
@@ -444,10 +444,12 @@ Double click a `.tmx`, `.tmj` or `.ldtk` file in the Content view to run it.
 
 | Part | Read |
 | --- | --- |
-| Map | Orthogonal, isometric and hexagonal maps, finite and infinite; staggered maps are refused, as Lathe has no grid of diamonds in straight rows |
+| Map | Orthogonal, isometric, staggered and hexagonal maps, finite and infinite |
 | Tilesets | Embedded and external (`.tsx`, `.tsj`), with their pictures, tile size, columns, count, margin and spacing; first gids as the map gives them; collections, where each tile has a picture of its own |
+| Tiles | Their class (or the older type), properties, collision shapes and animations, for tiles cut from one picture |
 | Tile layers | CSV, base64, base64 compressed with zlib, gzip or Zstandard, and the old one-element-per-tile XML; the chunks of infinite maps, laid together from the leftmost and topmost chunk; the horizontal, vertical and diagonal flip flags of each tile |
-| Object layers | Rectangles, ellipses, points, polygons, polylines, text and tile objects, with name, class (or the older type), place, size, rotation and visibility |
+| Object layers | Rectangles, ellipses, points, polygons, polylines, text and tile objects, with name, class (or the older type), place, size, rotation and visibility. A tile object takes its tile's class when it has none, and those of the tile's properties it does not set |
+| Templates | Objects made from a template get what they do not say themselves from its `.tx` or `.tj` file. A tileset only a template uses is added to the map's |
 | Image layers | The picture, placed at the layer's offset |
 | Groups | Groups at any depth, their offsets carried by their entity |
 | Properties | Every property of the map, layers and objects, class properties flattened to `name.member` |
@@ -467,7 +469,8 @@ Double click a `.tmx`, `.tmj` or `.ldtk` file in the Content view to run it.
 
 | In the map | In the scene |
 | --- | --- |
-| A tile layer | A `tile_map_2d` for each tileset the layer draws from (named `Ground (props)` when there is more than one), its `cell` the map's tile size in units and its cells laid from the bottom row up, so the map looks as it did. An isometric layer has the `diamond` grid and a hexagonal one `hex_rows` or `hex_columns`, with an empty row or column more where Tiled moves the other half of them over ([play.md](play.md#diamond-and-hexagon-grids)). Tiles of another size than the map's cells keep it through `art`. Each tile keeps its flips; one turned by a sixth on a hexagonal map is laid unturned. A tileset whose picture has a margin or spacing is shown through a `#grid=` part ([above](#parts-of-a-picture)). A hidden layer is kept with its color's alpha at 0 |
+| A tile layer | A `tile_map_2d` for each tileset the layer draws from (named `Ground (props)` when there is more than one), its `cell` the map's tile size in units and its cells laid from the bottom row up, so the map looks as it did. An isometric layer has the `diamond` grid. So does a staggered one: Lathe's diamonds run slantwise, so its map is a larger diamond around the staggered rows with empty corners. That makes it about as many cells a side as the layer has columns plus half its rows, up to 4,096. Such a map looks right but is painted on slanting rows afterward. A layer of a hexagonal map has `hex_rows` or `hex_columns`, with an empty row or column more where Tiled moves the other half of them over ([play.md](play.md#diamond-and-hexagon-grids)). Tiles of another size than the map's cells keep it through `art`. Each tile keeps its flips; one turned by a sixth on a hexagonal map is laid unturned. A tileset whose picture has a margin or spacing is shown through a `#grid=` part ([above](#parts-of-a-picture)). A hidden layer is kept with its color's alpha at 0 |
+| A tileset's collision shapes and animations | A [tile rules](play.md#tile-rules) file beside the tileset, `ground.tiles` for `ground.tsx` or `level-ground.tiles` for a tileset inside `level.tmx`, which the tile maps use. A layer that shows a tile with a shape is `solid`, and tiles without a shape do not collide. A tile has one shape of up to 8 corners inside its cell, so several shapes on one tile, hollow ones and those with more corners become one simple outline around them, which the message says; points, lines and text do not collide. A rules file that is there already and says something else is kept as it is and named in the message: delete it to have it made again |
 | An LDtk int grid | A `tile_map_2d` with no picture whose cells hold the values, for collisions (switch `solid` on) or for game code to read |
 | Tiles with a picture each | An entity for the layer, and under it a `sprite_2d` for each tile, as large as its picture and standing on its cell's bottom left as in Tiled, turned and flipped as flagged. Up to 4,096 in a map; tiles cut from a part of their picture are left out and counted |
 | An image layer | A `sprite_2d` of its picture, its top left at the layer's place |
@@ -488,11 +491,11 @@ Layers are drawn in the map's order: each sits a hundredth of a unit nearer than
 
 A property whose name is a component field, such as `tile_map_2d.solid` on a tile layer, `rigid_body_2d.kind` on an object or `enemy.health` for a component of the game's own, sets that field on the entity it lands on, and an object whose class names a component gets that component. Colors written as `#AARRGGBB` fill a color field. The message counts the properties that named a field but could not set it.
 
-Tiles from a collection-of-images tileset, tiles whose tileset picture lies outside the game's folder, and tilesets more than 256 tiles across or down are left out and named in the message.
+Tiles from a collection-of-images tileset, tiles whose tileset picture lies outside the game's folder, and tilesets more than 256 tiles across or down are left out and named in the message. The parallax of a layer, and the shapes and animations of tiles that have a picture each, are not kept.
 
 ### Files beside a map
 
-Importing a map file on its own brings the files it names with it when they lie in its folder or below: external tilesets, tileset pictures, image layer pictures and LDtk level files, each with its asset file. When a map names a file that is not where it says, Lathe looks for a file of that name beside the map, so files dragged in together are found. Shipping copies the tileset pictures the tile maps show; a map file that a component of the game names, for game code that reads maps itself, ships with the files beside it.
+Importing a map file on its own brings the files it names with it when they lie in its folder or below: external tilesets, object templates, tileset pictures, image layer pictures and LDtk level files, each with its asset file. When a map names a file that is not where it says, Lathe looks for a file of that name beside the map, so files dragged in together are found. Shipping copies the tileset pictures the tile maps show; a map file that a component of the game names, for game code that reads maps itself, ships with the files beside it.
 
 ## MaterialX
 

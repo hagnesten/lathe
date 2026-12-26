@@ -1894,6 +1894,7 @@ SOURCES = \
 	src/workshop/templating/templating.cpp \
 	src/workshop/thinning/thinning.cpp \
 	src/workshop/tileplaces/tileplaces.cpp \
+	src/workshop/tilerules/tilerules.cpp \
 	src/workshop/tiles/tiles.cpp \
 	src/workshop/tilesheets/tilesheets.cpp \
 	src/workshop/toning/toning.cpp \
@@ -3964,6 +3965,7 @@ HEADERS = \
 	src/workshop/templating/templating.h \
 	src/workshop/thinning/thinning.h \
 	src/workshop/tileplaces/tileplaces.h \
+	src/workshop/tilerules/tilerules.h \
 	src/workshop/tiles/tiles.h \
 	src/workshop/tilesheets/tilesheets.h \
 	src/workshop/toning/toning.h \

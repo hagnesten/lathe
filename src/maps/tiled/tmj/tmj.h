@@ -20,6 +20,8 @@ namespace maps {
 
 	void tmj_properties ( const stock::json_document& json, int32_t node, stock::list < map_property >& out );
 
+	bool tmj_tiles ( const stock::json_document& json, int32_t node, map_tileset& out, stock::text& why );
+
 	bool tmj_tileset ( const stock::json_document& json, int32_t node, map_tileset& out, stock::text& why );
 
 	bool tmj_cells ( const stock::json_document& json, int32_t layer, int32_t node, int64_t count, stock::list < uint32_t >& out, stock::text& why );
@@ -33,6 +35,8 @@ namespace maps {
 	bool tmj_layers ( const stock::json_document& json, int32_t list, int32_t parent, int32_t depth, map_document& out, stock::text& why );
 
 	bool tmj_read ( const char* letters, int32_t size, map_document& out, stock::text& why );
+
+	bool tj_read ( const char* letters, int32_t size, map_object& out, map_tileset& set, stock::text& why );
 
 	bool tsj_read ( const char* letters, int32_t size, map_tileset& out, stock::text& why );
 

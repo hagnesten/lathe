@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "maps/map/map.h"
 #include "workshop/actions/actions.h"
+#include "workshop/gridding/gridding.h"
 
 #define LEVELS_DEPTH_STEP 0.01
 #define LEVELS_NOTES_MOST 4
@@ -18,6 +19,7 @@ namespace workshop {
 		action_context* at = nullptr;
 		const maps::map_document* document = nullptr;
 		stock::text root;
+		stock::text path;
 		double pixels = 16.0;
 		stock::list < uint64_t > ids;
 		int32_t tile_maps = 0;
@@ -35,6 +37,8 @@ namespace workshop {
 	void levels_note ( levels_run& run, const stock::text& note );
 
 	bool levels_picture ( levels_run& run, const maps::map_tileset& set, stock::text& out );
+
+	bool levels_rules ( levels_run& run, const maps::map_tileset& set, const gridding_layout& laid, double aside, stock::text& out );
 
 	bool levels_value ( const world::world& in, int32_t type, const char* field, const maps::map_property& given, stock::text& out );
 

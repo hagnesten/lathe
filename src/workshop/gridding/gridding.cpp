@@ -25,6 +25,16 @@ workshop::gridding_layout workshop::gridding_of ( const maps::map_document& map,
 		made.x = ( static_cast < double > ( layer.x ) + layer.width - layer.y - layer.height + map.height ) * wide * 0.5;
 		made.y = ( static_cast < double > ( layer.x ) + layer.width + layer.y + layer.height ) * high * 0.5;
 
+	} else if ( map.orientation == "staggered" ) {
+
+		made.grid = lathe::GRID_2D_DIAMOND;
+		made.leaning = true;
+		made.columns = map.stagger_columns;
+		made.shifts = shifts;
+		made.first [ 0 ] = layer.x;
+		made.first [ 1 ] = layer.y;
+		gridding_leaned ( made );
+
 	} else if ( map.orientation == "hexagonal" && !map.stagger_columns ) {
 
 		double step = ( high + map.hex_side ) * 0.5;
@@ -52,7 +62,72 @@ workshop::gridding_layout workshop::gridding_of ( const maps::map_document& map,
 
 }
 
+void workshop::gridding_lean ( const gridding_layout& from, int32_t column, int32_t row, int32_t& across, int32_t& down ) {
+
+	int32_t c = from.first [ 0 ] + column;
+	int32_t r = from.first [ 1 ] + row;
+	int32_t even = from.shifts ? 0 : 1;
+	int32_t shifted = ( ( from.columns ? c : r ) & 1 ) == from.shifts ? 1 : 0;
+	int32_t aside = from.columns ? c + even : 2 * c + shifted;
+	int32_t below = from.columns ? 2 * r + shifted : r + even;
+
+	across = ( below + aside ) >> 1;
+	down = ( below - aside ) >> 1;
+
+}
+
+void workshop::gridding_leaned ( gridding_layout& made ) {
+
+	int32_t wide = made.width;
+	int32_t high = made.height;
+	int32_t low [ 2 ] = { 0, 0 };
+	int32_t most [ 2 ] = { 0, 0 };
+	bool begun = false;
+
+	for ( int32_t row = 0; row < high; row++ ) {
+
+		for ( int32_t column = 0; column < wide; column++ ) {
+
+			int32_t place [ 2 ] = { };
+
+			gridding_lean ( made, column, row, place [ 0 ], place [ 1 ] );
+
+			for ( int32_t i = 0; i < 2; i++ ) {
+
+				low [ i ] = begun ? stock::min ( low [ i ], place [ i ] ) : place [ i ];
+				most [ i ] = begun ? stock::max ( most [ i ], place [ i ] ) : place [ i ];
+
+			}
+
+			begun = true;
+
+		}
+
+	}
+
+	int32_t even = made.shifts ? 0 : 1;
+
+	made.from [ 0 ] = low [ 0 ];
+	made.from [ 1 ] = low [ 1 ];
+	made.width = most [ 1 ] - low [ 1 ] + 1;
+	made.height = most [ 0 ] - low [ 0 ] + 1;
+	made.x = ( most [ 0 ] - most [ 1 ] - ( made.columns ? even : 0 ) + 1 ) * made.cell [ 0 ] * 0.5;
+	made.y = ( most [ 0 ] + most [ 1 ] - ( made.columns ? 0 : even ) + 2 ) * made.cell [ 1 ] * 0.5;
+
+}
+
 int64_t workshop::gridding_at ( const gridding_layout& from, int32_t column, int32_t row ) {
+
+	if ( from.leaning ) {
+
+		int32_t across = 0;
+		int32_t down = 0;
+
+		gridding_lean ( from, column, row, across, down );
+
+		return static_cast < int64_t > ( from.height - 1 - ( across - from.from [ 0 ] ) ) * from.width + from.width - 1 - ( down - from.from [ 1 ] );
+
+	}
 
 	if ( from.grid == lathe::GRID_2D_DIAMOND )
 		return static_cast < int64_t > ( from.height - 1 - column ) * from.width + from.width - 1 - row;
@@ -77,12 +152,16 @@ void workshop::gridding_corner ( const maps::map_document& map, const maps::map_
 		left = ( static_cast < double > ( across ) - down + map.height - 1 ) * wide * 0.5;
 		bottom = ( static_cast < double > ( across ) + down + 2 ) * high * 0.5;
 
-	} else if ( map.orientation == "hexagonal" && !map.stagger_columns ) {
+	} else if ( !( map.orientation == "hexagonal" ) && !( map.orientation == "staggered" ) ) {
+
+		return;
+
+	} else if ( !map.stagger_columns ) {
 
 		left += ( down & 1 ) == shifts ? wide * 0.5 : 0.0;
 		bottom = down * ( high + map.hex_side ) * 0.5 + high;
 
-	} else if ( map.orientation == "hexagonal" ) {
+	} else {
 
 		left = across * ( wide + map.hex_side ) * 0.5;
 		bottom += ( across & 1 ) == shifts ? high * 0.5 : 0.0;

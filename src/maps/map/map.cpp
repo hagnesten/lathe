@@ -56,6 +56,34 @@ const maps::map_tile_picture* maps::map_tile_picture_of ( const map_document& do
 
 }
 
+const maps::map_tile* maps::map_tile_of ( const map_document& document, uint32_t gid ) {
+
+	int32_t set = map_tileset_of ( document, gid );
+
+	if ( set < 0 )
+		return nullptr;
+
+	int64_t id = static_cast < int64_t > ( gid & MAP_GID_MASK ) - document.tilesets [ set ].first;
+
+	const stock::list < map_tile >& tiles = document.tilesets [ set ].tiles;
+	int32_t low = 0;
+	int32_t high = tiles.count ( );
+
+	while ( low < high ) {
+
+		int32_t middle = ( low + high ) / 2;
+
+		if ( tiles [ middle ].id < id )
+			low = middle + 1;
+		else
+			high = middle;
+
+	}
+
+	return low < tiles.count ( ) && tiles [ low ].id == id ? &tiles [ low ] : nullptr;
+
+}
+
 bool maps::map_cells_fit ( int64_t width, int64_t height, stock::text& why ) {
 
 	if ( width < 0 || height < 0 || width > MAP_SIDE_MOST || height > MAP_SIDE_MOST || width * height > MAP_CELLS_MOST ) {

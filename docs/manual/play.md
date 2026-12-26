@@ -340,6 +340,7 @@ For characters that find their own way through a map, see [Tile maps](navigation
 | `fit 5 "111" "1.1" "111" weight 3` | Tile 5 of the blend above, and the neighbors it needs: three texts for the row above, the cells beside it and the row below. `1` is the same blend, `0` is anything else and `.` is either, and the cell itself is written `.`. The first fit that matches is used; when several have the same neighbors, each cell takes one of them, more often the greater its `weight`, and always the same one in the same place |
 | `join 4 14` | Tiles that count as the blend above for their neighbors but stay as painted |
 | `run 9 12 rate 6` | Wherever tile 9 is painted, tiles 9 to 12 are shown in turn, 6 a second, on the game's clock |
+| `turn 5 rate 10 5 5 7 8` | Wherever tile 5 is painted, the tiles after the rate are shown in turn, 10 a second: any tiles, in any order, and one written twice stays twice as long |
 | `tile 3 open` | Tile 3 does not collide on a `solid` map |
 | `tile 4 shape 0 0 1 0 1 1` | Tile 4 collides as this shape: 3 to 8 corners in order around it, bending one way, each an x and a y from 0, 0 at the bottom left of the cell to 1, 1 at the top right. It turns and flips with the tile |
 | `place 7 "patterns/chest.pattern"` | Wherever tile 7 is painted, a copy of that pattern stands when the game plays, [below](#tiles-that-place-patterns) |

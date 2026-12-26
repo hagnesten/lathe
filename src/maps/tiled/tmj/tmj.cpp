@@ -106,6 +106,54 @@ void maps::tmj_properties ( const stock::json_document& json, int32_t node, stoc
 
 }
 
+bool maps::tmj_tiles ( const stock::json_document& json, int32_t node, map_tileset& out, stock::text& why ) {
+
+	for ( int32_t tile = stock::json_kind_of ( json, node ) == stock::json_kind::LIST ? json.nodes [ node ].first : JSON_NO_NODE; tile != JSON_NO_NODE; tile = json.nodes [ tile ].next ) {
+
+		const char* kind = tmj_text ( json, tile, "class" );
+		int32_t shapes = stock::json_member ( json, stock::json_member ( json, tile, "objectgroup" ), "objects" );
+		int32_t moving = stock::json_member ( json, tile, "animation" );
+		map_tile made;
+
+		if ( !kind || !kind [ 0 ] )
+			kind = tmj_text ( json, tile, "type" );
+
+		made.id = tmj_whole ( json, tile, "id", 0, 0, 1 << 28 );
+		made.kind = stock::text ( kind ? kind : "" );
+		tmj_properties ( json, tile, made.properties );
+
+		for ( int32_t one = stock::json_kind_of ( json, shapes ) == stock::json_kind::LIST ? json.nodes [ shapes ].first : JSON_NO_NODE; one != JSON_NO_NODE; one = json.nodes [ one ].next ) {
+
+			map_object shape;
+
+			if ( made.shapes.count ( ) >= MAP_SHAPES_MOST )
+				return map_most ( "a tile has", MAP_SHAPES_MOST, "shapes", why );
+
+			if ( !tmj_object ( json, one, shape, why ) )
+				return false;
+
+			made.shapes.push ( stock::move ( shape ) );
+
+		}
+
+		for ( int32_t one = stock::json_kind_of ( json, moving ) == stock::json_kind::LIST ? json.nodes [ moving ].first : JSON_NO_NODE; one != JSON_NO_NODE; one = json.nodes [ one ].next ) {
+
+			if ( made.steps.count ( ) >= MAP_STEPS_MOST )
+				return map_most ( "a tile's animation has", MAP_STEPS_MOST, "frames", why );
+
+			made.steps.push ( { tmj_whole ( json, one, "tileid", 0, 0, 1 << 28 ), static_cast < int32_t > ( tmj_whole ( json, one, "duration", 100, 1, 1 << 20 ) ) } );
+
+		}
+
+		if ( !tiled_tile_add ( out, made, why ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
 bool maps::tmj_tileset ( const stock::json_document& json, int32_t node, map_tileset& out, stock::text& why ) {
 
 	const char* name = tmj_text ( json, node, "name" );
@@ -144,7 +192,7 @@ bool maps::tmj_tileset ( const stock::json_document& json, int32_t node, map_til
 
 	}
 
-	return tiled_tileset_fine ( out, why );
+	return tmj_tiles ( json, tiles, out, why ) && tiled_tileset_fine ( out, why );
 
 }
 
@@ -263,6 +311,9 @@ bool maps::tmj_object ( const stock::json_document& json, int32_t node, map_obje
 	int32_t polygon = stock::json_member ( json, node, "polygon" );
 	int32_t polyline = stock::json_member ( json, node, "polyline" );
 	int32_t text = stock::json_member ( json, node, "text" );
+	const char* model = tmj_text ( json, node, "template" );
+	const char* told [ 5 ] = { "width", "height", "rotation", "gid", "visible" };
+	const uint32_t bits [ 5 ] = { MAP_GIVEN_WIDTH, MAP_GIVEN_HEIGHT, MAP_GIVEN_ROTATION, MAP_GIVEN_GID, MAP_GIVEN_VISIBLE };
 
 	if ( !kind || !kind [ 0 ] )
 		kind = tmj_text ( json, node, "type" );
@@ -277,6 +328,12 @@ bool maps::tmj_object ( const stock::json_document& json, int32_t node, map_obje
 	out.rotation = tmj_real ( json, node, "rotation", 0.0 );
 	out.gid = static_cast < uint32_t > ( tmj_whole ( json, node, "gid", 0, 0, 0xFFFFFFFFll ) );
 	out.visible = tmj_truth ( json, node, "visible", true );
+	out.model = stock::text ( model ? model : "" );
+	out.given = ( name ? MAP_GIVEN_NAME : 0u ) | ( kind ? MAP_GIVEN_KIND : 0u );
+
+	for ( int32_t i = 0; i < 5; i++ )
+		out.given |= stock::json_member ( json, node, told [ i ] ) != JSON_NO_NODE ? bits [ i ] : 0u;
+
 	tmj_properties ( json, node, out.properties );
 
 	if ( out.gid != 0 )
@@ -310,6 +367,9 @@ bool maps::tmj_object ( const stock::json_document& json, int32_t node, map_obje
 		out.words = stock::text ( words ? words : "" );
 
 	}
+
+	if ( out.shape != map_shape::RECTANGLE && out.shape != map_shape::TILE )
+		out.given |= MAP_GIVEN_SHAPE;
 
 	return tiled_object_fine ( out, why );
 
@@ -466,6 +526,32 @@ bool maps::tmj_read ( const char* letters, int32_t size, map_document& out, stoc
 	}
 
 	return tmj_layers ( json, stock::json_member ( json, 0, "layers" ), -1, 0, out, why );
+
+}
+
+bool maps::tj_read ( const char* letters, int32_t size, map_object& out, map_tileset& set, stock::text& why ) {
+
+	stock::json_document json;
+
+	if ( !stock::json_read ( letters, size, json ) ) {
+
+		why = stock::text ( stock::writer ( ).add ( "the template's JSON is damaged at line " ).number ( json.line ).add ( ": " ).add ( json.problem ).get ( ) );
+
+		return false;
+
+	}
+
+	int32_t object = stock::json_member ( json, 0, "object" );
+	int32_t from = stock::json_member ( json, 0, "tileset" );
+	const char* source = tmj_text ( json, from, "source" );
+
+	if ( stock::json_kind_of ( json, object ) != stock::json_kind::OBJECT )
+		return map_fail ( "the file is not a Tiled template with an object in it", why );
+
+	set.source = stock::text ( source ? source : "" );
+	set.first = tmj_whole ( json, from, "firstgid", 1, 1, 1ll << 40 );
+
+	return tmj_object ( json, object, out, why );
 
 }
 

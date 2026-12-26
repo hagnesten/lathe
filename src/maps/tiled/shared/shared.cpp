@@ -77,6 +77,7 @@ bool maps::tiled_tileset_fine ( map_tileset& made, stock::text& why ) {
 	}
 
 	stock::sort_stable ( made.pictures, [ ] ( const map_tile_picture& a, const map_tile_picture& b ) { return a.id < b.id; } );
+	stock::sort_stable ( made.tiles, [ ] ( const map_tile& a, const map_tile& b ) { return a.id < b.id; } );
 	map_tileset_grid ( made );
 
 	return true;
@@ -92,6 +93,68 @@ bool maps::tiled_picture_add ( map_tileset& made, map_tile_picture& one, int64_t
 	made.pictures.push ( stock::move ( one ) );
 
 	return true;
+
+}
+
+bool maps::tiled_tile_add ( map_tileset& made, map_tile& one, stock::text& why ) {
+
+	if ( one.kind.empty ( ) && one.properties.empty ( ) && one.shapes.empty ( ) && one.steps.empty ( ) )
+		return true;
+
+	if ( made.tiles.count ( ) >= MAP_TILES_MOST )
+		return map_most ( "a tileset tells of", MAP_TILES_MOST, "tiles", why );
+
+	made.tiles.push ( stock::move ( one ) );
+
+	return true;
+
+}
+
+void maps::tiled_properties_under ( const stock::list < map_property >& from, stock::list < map_property >& into ) {
+
+	stock::list < map_property > made;
+
+	for ( const map_property& one : from )
+		if ( !map_property_find ( into, one.name.get ( ) ) )
+			made.push ( one );
+
+	for ( map_property& one : into )
+		made.push ( stock::move ( one ) );
+
+	into = stock::move ( made );
+
+}
+
+void maps::tiled_object_under ( const map_object& from, map_object& into ) {
+
+	if ( !( into.given & MAP_GIVEN_NAME ) )
+		into.name = from.name;
+
+	if ( !( into.given & MAP_GIVEN_KIND ) )
+		into.kind = from.kind;
+
+	if ( !( into.given & MAP_GIVEN_WIDTH ) )
+		into.width = from.width;
+
+	if ( !( into.given & MAP_GIVEN_HEIGHT ) )
+		into.height = from.height;
+
+	if ( !( into.given & MAP_GIVEN_ROTATION ) )
+		into.rotation = from.rotation;
+
+	if ( !( into.given & MAP_GIVEN_VISIBLE ) )
+		into.visible = from.visible;
+
+	if ( !( into.given & ( MAP_GIVEN_GID | MAP_GIVEN_SHAPE ) ) ) {
+
+		into.gid = from.gid;
+		into.shape = from.shape;
+		into.points = from.points;
+		into.words = from.words;
+
+	}
+
+	tiled_properties_under ( from.properties, into.properties );
 
 }
 
@@ -111,13 +174,16 @@ bool maps::tiled_document_fine ( map_document& made, stock::text& why ) {
 
 	map_level level;
 
-	if ( !( made.orientation == "orthogonal" ) && !( made.orientation == "isometric" ) && !( made.orientation == "hexagonal" ) ) {
+	if ( !( made.orientation == "orthogonal" ) && !( made.orientation == "isometric" ) && !( made.orientation == "hexagonal" ) && !( made.orientation == "staggered" ) ) {
 
-		why = stock::writer ( ).add ( "the map is " ).add ( made.orientation ).add ( "; Lathe reads orthogonal, isometric and hexagonal maps" ).take ( );
+		why = stock::writer ( ).add ( "the map is " ).add ( made.orientation ).add ( "; Lathe reads orthogonal, isometric, staggered and hexagonal maps" ).take ( );
 
 		return false;
 
 	}
+
+	if ( !( made.orientation == "hexagonal" ) )
+		made.hex_side = 0;
 
 	if ( made.tile_width <= 0 || made.tile_height <= 0 )
 		return map_fail ( "the map has no tile size", why );

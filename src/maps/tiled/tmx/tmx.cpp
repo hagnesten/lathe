@@ -143,6 +143,54 @@ bool maps::tmx_points ( const char* letters, stock::list < map_point >& out ) {
 
 }
 
+bool maps::tmx_tiles ( const stock::xml_document& xml, int32_t node, map_tileset& out, stock::text& why ) {
+
+	for ( int32_t tile = stock::xml_child ( xml, node, "tile" ); tile >= 0; tile = stock::xml_next_named ( xml, tile ) ) {
+
+		const char* kind = tmx_text ( xml, tile, "class" );
+		int32_t shapes = stock::xml_child ( xml, tile, "objectgroup" );
+		int32_t moving = stock::xml_child ( xml, tile, "animation" );
+		map_tile made;
+
+		if ( !kind || !kind [ 0 ] )
+			kind = tmx_text ( xml, tile, "type" );
+
+		made.id = tmx_whole ( xml, tile, "id", 0 );
+		made.kind = stock::text ( kind ? kind : "" );
+		tmx_properties ( xml, tile, nullptr, 0, made.properties );
+
+		for ( int32_t one = shapes >= 0 ? stock::xml_child ( xml, shapes, "object" ) : -1; one >= 0; one = stock::xml_next_named ( xml, one ) ) {
+
+			map_object shape;
+
+			if ( made.shapes.count ( ) >= MAP_SHAPES_MOST )
+				return map_most ( "a tile has", MAP_SHAPES_MOST, "shapes", why );
+
+			if ( !tmx_object ( xml, one, shape, why ) )
+				return false;
+
+			made.shapes.push ( stock::move ( shape ) );
+
+		}
+
+		for ( int32_t one = moving >= 0 ? stock::xml_child ( xml, moving, "frame" ) : -1; one >= 0; one = stock::xml_next_named ( xml, one ) ) {
+
+			if ( made.steps.count ( ) >= MAP_STEPS_MOST )
+				return map_most ( "a tile's animation has", MAP_STEPS_MOST, "frames", why );
+
+			made.steps.push ( { tmx_whole ( xml, one, "tileid", 0 ), static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, one, "duration", 100 ), 1, 1 << 20 ) ) } );
+
+		}
+
+		if ( !tiled_tile_add ( out, made, why ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
 bool maps::tmx_tileset ( const stock::xml_document& xml, int32_t node, map_tileset& out, stock::text& why ) {
 
 	const char* name = tmx_text ( xml, node, "name" );
@@ -190,7 +238,7 @@ bool maps::tmx_tileset ( const stock::xml_document& xml, int32_t node, map_tiles
 
 	}
 
-	return tiled_tileset_fine ( out, why );
+	return tmx_tiles ( xml, node, out, why ) && tiled_tileset_fine ( out, why );
 
 }
 
@@ -299,6 +347,7 @@ bool maps::tmx_object ( const stock::xml_document& xml, int32_t node, map_object
 	const char* name = tmx_text ( xml, node, "name" );
 	const char* kind = tmx_text ( xml, node, "class" );
 	const char* visible = tmx_text ( xml, node, "visible" );
+	const char* model = tmx_text ( xml, node, "template" );
 
 	if ( !kind || !kind [ 0 ] )
 		kind = tmx_text ( xml, node, "type" );
@@ -313,6 +362,8 @@ bool maps::tmx_object ( const stock::xml_document& xml, int32_t node, map_object
 	out.rotation = tmx_real ( xml, node, "rotation", 0.0 );
 	out.gid = static_cast < uint32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, node, "gid", 0 ), 0, 0xFFFFFFFFll ) );
 	out.visible = !visible || !stock::equal ( visible, "0" );
+	out.model = stock::text ( model ? model : "" );
+	out.given = ( name ? MAP_GIVEN_NAME : 0u ) | ( kind ? MAP_GIVEN_KIND : 0u ) | ( tmx_text ( xml, node, "width" ) ? MAP_GIVEN_WIDTH : 0u ) | ( tmx_text ( xml, node, "height" ) ? MAP_GIVEN_HEIGHT : 0u ) | ( tmx_text ( xml, node, "rotation" ) ? MAP_GIVEN_ROTATION : 0u ) | ( tmx_text ( xml, node, "gid" ) ? MAP_GIVEN_GID : 0u ) | ( visible ? MAP_GIVEN_VISIBLE : 0u );
 	tmx_properties ( xml, node, nullptr, 0, out.properties );
 
 	if ( out.gid != 0 )
@@ -349,6 +400,9 @@ bool maps::tmx_object ( const stock::xml_document& xml, int32_t node, map_object
 		out.words = stock::text ( words.get ( ), words.size ( ) );
 
 	}
+
+	if ( out.shape != map_shape::RECTANGLE && out.shape != map_shape::TILE )
+		out.given |= MAP_GIVEN_SHAPE;
 
 	return tiled_object_fine ( out, why );
 
@@ -506,6 +560,33 @@ bool maps::tmx_read ( const char* letters, int32_t size, map_document& out, stoc
 	}
 
 	return tmx_layers ( xml, 0, -1, 0, out, why );
+
+}
+
+bool maps::tx_read ( const char* letters, int32_t size, map_object& out, map_tileset& set, stock::text& why ) {
+
+	stock::xml_document xml;
+
+	if ( !stock::xml_read ( letters, size, xml ) || xml.nodes.empty ( ) ) {
+
+		why = stock::text ( stock::writer ( ).add ( "the template's XML is damaged at line " ).number ( xml.line ).add ( ": " ).add ( xml.problem ).get ( ) );
+
+		return false;
+
+	}
+
+	int32_t object = stock::xml_child ( xml, 0, "object" );
+	int32_t from = stock::xml_child ( xml, 0, "tileset" );
+
+	if ( !stock::equal ( stock::xml_name_of ( xml, 0 ), "template" ) || object < 0 )
+		return map_fail ( "the file is not a Tiled template with an object in it", why );
+
+	const char* source = from >= 0 ? tmx_text ( xml, from, "source" ) : nullptr;
+
+	set.source = stock::text ( source ? source : "" );
+	set.first = from >= 0 ? tmx_whole ( xml, from, "firstgid", 1 ) : 1;
+
+	return tmx_object ( xml, object, out, why );
 
 }
 

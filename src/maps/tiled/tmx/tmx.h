@@ -22,6 +22,8 @@ namespace maps {
 
 	bool tmx_points ( const char* letters, stock::list < map_point >& out );
 
+	bool tmx_tiles ( const stock::xml_document& xml, int32_t node, map_tileset& out, stock::text& why );
+
 	bool tmx_tileset ( const stock::xml_document& xml, int32_t node, map_tileset& out, stock::text& why );
 
 	bool tmx_cells ( const stock::xml_document& xml, int32_t node, int64_t count, stock::list < uint32_t >& out, stock::text& why );
@@ -35,6 +37,8 @@ namespace maps {
 	bool tmx_layers ( const stock::xml_document& xml, int32_t node, int32_t parent, int32_t depth, map_document& out, stock::text& why );
 
 	bool tmx_read ( const char* letters, int32_t size, map_document& out, stock::text& why );
+
+	bool tx_read ( const char* letters, int32_t size, map_object& out, map_tileset& set, stock::text& why );
 
 	bool tsx_read ( const char* letters, int32_t size, map_tileset& out, stock::text& why );
 

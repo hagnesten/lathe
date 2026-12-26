@@ -13,6 +13,7 @@
 #define TILEWORK_ACROSS_MOST 3
 #define TILEWORK_CORNERS_MOST 8
 #define TILEWORK_RATE_MOST 1000.0
+#define TILEWORK_STEPS_MOST 4096
 #define TILEWORK_STAMP_SIDE 64
 
 namespace play {
@@ -22,6 +23,7 @@ namespace play {
 		uint32_t first = 1;
 		uint32_t last = 1;
 		float rate = 8.0f;
+		stock::list < uint32_t > steps;
 
 	};
 
@@ -127,6 +129,8 @@ namespace play {
 	const char* tilework_tile_line ( const stock::lines_document& read, int32_t line, tilework_rules& out );
 
 	const char* tilework_run_line ( const stock::lines_document& read, int32_t line, tilework_rules& out );
+
+	const char* tilework_turn_line ( const stock::lines_document& read, int32_t line, tilework_rules& out );
 
 	const char* tilework_blend_line ( const stock::lines_document& read, int32_t line, tilework_rules& out );
 

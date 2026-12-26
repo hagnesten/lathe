@@ -129,6 +129,9 @@ const char* play::tilework_line ( const stock::lines_document& read, int32_t lin
 	if ( stock::lines_word_is ( read, line, 0, "run" ) )
 		return tilework_run_line ( read, line, out );
 
+	if ( stock::lines_word_is ( read, line, 0, "turn" ) )
+		return tilework_turn_line ( read, line, out );
+
 	if ( stock::lines_word_is ( read, line, 0, "blend" ) )
 		return tilework_blend_line ( read, line, out );
 
@@ -144,7 +147,7 @@ const char* play::tilework_line ( const stock::lines_document& read, int32_t lin
 	if ( stock::lines_word_is ( read, line, 0, "place" ) )
 		return tilework_place_line ( read, line, out );
 
-	return "a line starts with tile, run, blend, fit, join, stamp or place";
+	return "a line starts with tile, run, turn, blend, fit, join, stamp or place";
 
 }
 
@@ -235,6 +238,38 @@ const char* play::tilework_run_line ( const stock::lines_document& read, int32_t
 
 	tilework_at ( out, static_cast < uint32_t > ( first ) ).run = out.runs.count ( );
 	out.runs.push ( { static_cast < uint32_t > ( first ), static_cast < uint32_t > ( last ), static_cast < float > ( rate->number ) } );
+
+	return nullptr;
+
+}
+
+const char* play::tilework_turn_line ( const stock::lines_document& read, int32_t line, tilework_rules& out ) {
+
+	const char* form = "a turn is a tile, a rate above 0 and up to 1000 and the tiles it shows one after another, as turn 5 rate 6 8 9 10 9";
+	int32_t count = stock::lines_tokens ( read, line ) - 4;
+	int64_t tile = 0;
+	const stock::lines_token* rate = stock::lines_token_at ( read, line, 3 );
+	tilework_run made;
+
+	if ( count < 1 || count > TILEWORK_STEPS_MOST || !stock::lines_whole ( read, line, 1, 1, TILEWORK_TILE_MOST, tile ) || !stock::lines_word_is ( read, line, 2, "rate" ) || rate->kind != stock::lines_kind::NUMBER || !( rate->number > 0.0 && rate->number <= TILEWORK_RATE_MOST ) )
+		return form;
+
+	made.first = made.last = static_cast < uint32_t > ( tile );
+	made.rate = static_cast < float > ( rate->number );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		int64_t step = 0;
+
+		if ( !stock::lines_whole ( read, line, 4 + i, 1, TILEWORK_TILE_MOST, step ) )
+			return form;
+
+		made.steps.push ( static_cast < uint32_t > ( step ) );
+
+	}
+
+	tilework_at ( out, made.first ).run = out.runs.count ( );
+	out.runs.push ( stock::move ( made ) );
 
 	return nullptr;
 
@@ -480,11 +515,18 @@ void play::tilework_write ( const tilework_rules& rules, stock::lines_writer& ou
 
 	for ( const tilework_run& run : rules.runs ) {
 
-		stock::lines_word ( out, "run" );
+		stock::lines_word ( out, run.steps.empty ( ) ? "run" : "turn" );
 		stock::lines_integer ( out, run.first );
-		stock::lines_integer ( out, run.last );
+
+		if ( run.steps.empty ( ) )
+			stock::lines_integer ( out, run.last );
+
 		stock::lines_word ( out, "rate" );
 		stock::lines_number ( out, run.rate );
+
+		for ( uint32_t step : run.steps )
+			stock::lines_integer ( out, step );
+
 		stock::lines_end ( out );
 
 	}
@@ -574,6 +616,9 @@ uint32_t play::tilework_shown ( const tilework_rules& rules, uint32_t tile, doub
 
 	const tilework_run& run = rules.runs [ index ];
 	int64_t step = static_cast < int64_t > ( stock::floor ( seconds * static_cast < double > ( run.rate ) ) );
+
+	if ( !run.steps.empty ( ) )
+		return run.steps [ static_cast < int32_t > ( step % run.steps.count ( ) ) ];
 
 	return run.first + static_cast < uint32_t > ( step % ( run.last - run.first + 1 ) );
 
