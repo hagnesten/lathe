@@ -246,6 +246,8 @@ bool graphics::bodies_groups ( mesh_drawer& drawer, const mesh_item* items, int3
 
 	}
 
+	outfits_gather ( drawer, items, state.groups );
+
 	stock::list < float > weights;
 	int32_t reached = -1;
 	float reach = 0.0f;
@@ -287,6 +289,10 @@ bool graphics::bodies_groups ( mesh_drawer& drawer, const mesh_item* items, int3
 		state.order [ at ].row = static_cast < uint32_t > ( at );
 		state.order [ at ].family = static_cast < uint32_t > ( one.group ) | ( wall ? SIFT_WALL : 0u );
 		state.made [ at ] = one.made;
+
+		if ( drawer.eclipse.outfits.looks [ one.group ] >= 0 )
+			state.made [ at ].fill [ 0 ] = static_cast < float > ( drawer.eclipse.outfits.looks [ one.group ] );
+
 		state.walls [ one.group ] = state.walls [ one.group ] || wall;
 		state.walled = state.walled || wall;
 
@@ -506,16 +512,34 @@ bool graphics::bodies_deepen ( mesh_drawer& drawer, gpu::commands list, const si
 	gpu::pipeline deep = sampling_take ( drawer.on, state.deep, from.samples );
 	bool fine = deep.value && gpu::pipeline_set ( list, deep ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 2, meshes_plain_set ( drawer, false ) ) && gpu::vertices_set ( list, 1, state.placed, at * from.rows * MESH_INSTANCE_BYTES );
 
-	for ( int32_t g = 0; fine && g < state.table.packed; g++ ) {
+	for ( int32_t g = 0, end = 0; fine && g < state.table.packed; g = end ) {
+
+		end = g + 1;
 
 		if ( !state.walls [ g ] )
 			continue;
 
 		const repeat_draw& first = state.groups.draws [ state.groups.groups [ g ].first ];
 
-		fine = gpu::vertices_set ( list, 0, first.points, first.points_at ) && gpu::indices_set ( list, first.slot < 0 ? drawer.indices : drawer.files [ first.slot ].indices, 0, true ) && gpu::draw_indirect ( list, from.args, ( at * from.draws + g ) * SIFT_ARGS_BYTES, 1, SIFT_ARGS_BYTES, true );
+		while ( end < state.table.packed && state.walls [ end ] && outfits_beside ( first, state.groups.draws [ state.groups.groups [ end ].first ] ) )
+			end++;
+
+		fine = gpu::vertices_set ( list, 0, first.points, first.points_at ) && gpu::indices_set ( list, first.slot < 0 ? drawer.indices : drawer.files [ first.slot ].indices, 0, true ) && bodies_run ( drawer, list, from, part, g, end - g );
 
 	}
+
+	return fine;
+
+}
+
+bool graphics::bodies_run ( const mesh_drawer& drawer, gpu::commands list, const sift_view& from, sift_part part, int32_t first, int32_t count ) {
+
+	bool many = gpu::device_features ( drawer.on ).multi_draw_indirect;
+	int64_t at = static_cast < int64_t > ( part ) * from.draws + first;
+	bool fine = true;
+
+	for ( int32_t d = 0; fine && d < ( many ? 1 : count ); d++ )
+		fine = gpu::draw_indirect ( list, from.args, ( at + d ) * SIFT_ARGS_BYTES, many ? count : 1, SIFT_ARGS_BYTES, true );
 
 	return fine;
 
@@ -525,6 +549,7 @@ bool graphics::bodies_draw ( mesh_drawer& drawer, gpu::commands list, const mesh
 
 	const body_state& state = drawer.eclipse.bodies;
 	const sift_view& from = drawer.eclipsed->moving;
+	const outfit_state& outfits = drawer.eclipse.outfits;
 	int32_t end = solids ? state.solids : state.table.packed;
 	int32_t start = solids ? 0 : state.solids;
 	int64_t at = static_cast < int64_t > ( sift_part::ALL );
@@ -534,14 +559,21 @@ bool graphics::bodies_draw ( mesh_drawer& drawer, gpu::commands list, const mesh
 
 	bool fine = gpu::vertices_set ( list, 1, state.placed, at * from.rows * MESH_INSTANCE_BYTES );
 
-	for ( int32_t g = start; fine && g < end; g++ ) {
+	for ( int32_t g = start, count = 0; fine && g < end; g += count ) {
 
 		const repeat_draw& first = state.groups.draws [ state.groups.groups [ g ].first ];
 
-		if ( !solids )
-			fine = meshes_part_paint ( drawer, list, items [ first.item ], first.thin ) && gpu::vertices_set ( list, 0, first.points, first.points_at ) && gpu::indices_set ( list, drawer.files [ first.slot ].indices, 0, true ) && gpu::bind_set_use ( list, 2, first.look );
+		count = solids ? end - start : outfits.runs [ g ];
 
-		fine = fine && gpu::draw_indirect ( list, from.args, ( at * from.draws + g ) * SIFT_ARGS_BYTES, 1, SIFT_ARGS_BYTES, true );
+		if ( count > 1 && !solids )
+			fine = outfits_use ( drawer, list );
+		else if ( !solids )
+			fine = meshes_part_paint ( drawer, list, items [ first.item ], first.thin ) && gpu::bind_set_use ( list, 2, first.look );
+
+		if ( !solids )
+			fine = fine && gpu::vertices_set ( list, 0, first.points, first.points_at ) && gpu::indices_set ( list, drawer.files [ first.slot ].indices, 0, true );
+
+		fine = fine && bodies_run ( drawer, list, from, sift_part::ALL, g, count );
 		drawer.draws++;
 
 	}

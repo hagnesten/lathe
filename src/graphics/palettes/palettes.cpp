@@ -325,7 +325,7 @@ int32_t graphics::palettes_merge ( mesh_drawer& drawer, const solid_batch& of ) 
 gpu::bind_set graphics::palettes_set ( mesh_drawer& drawer, const solid_batch& of ) {
 
 	palette_state& state = drawer.palettes;
-	palette_store* store = state.ready && !state.apart ? palettes_find ( state, of ) : nullptr;
+	palette_store* store = state.ready && !state.apart && drawer.rules.wants ( cull_rule::SHARED ) ? palettes_find ( state, of ) : nullptr;
 
 	if ( !store || store->count != of.materials.count ( ) || palettes_merge ( drawer, of ) < 2 )
 		return gpu::bind_set ( );

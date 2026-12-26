@@ -97,6 +97,8 @@ namespace graphics {
 
 	bool bodies_deepen ( mesh_drawer& drawer, gpu::commands list, const sift_view& from, const float* constants, sift_part part );
 
+	bool bodies_run ( const mesh_drawer& drawer, gpu::commands list, const sift_view& from, sift_part part, int32_t first, int32_t count );
+
 	bool bodies_draw ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, bool solids );
 
 	bool bodies_draw_one ( mesh_drawer& drawer, gpu::commands list, int32_t item, int32_t which, int32_t index_count, int32_t first_index, int32_t slot, gpu::buffer instances, int64_t offset, int32_t stride, int32_t written );

@@ -753,6 +753,8 @@ namespace graphics {
 
 	gpu::bind_set meshes_plain_set ( mesh_drawer& drawer, bool casters_only );
 
+	void meshes_part_pictures ( const mesh_drawer& drawer, const mesh_model_slot& file, const models::model_part& part, gpu::texture* out );
+
 	gpu::texture meshes_file_picture ( const mesh_model_slot& file, int32_t index, gpu::texture fallback );
 
 	void meshes_file_flesh ( mesh_drawer& drawer, mesh_model_slot& made );

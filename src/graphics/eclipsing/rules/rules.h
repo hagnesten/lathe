@@ -14,13 +14,14 @@ namespace graphics {
 		FADING,
 		DEPTH,
 		LEDGER,
+		SHARED,
 		COUNT
 
 	};
 
 	struct cull_rules {
 
-		bool off [ static_cast < int32_t > ( cull_rule::COUNT ) ] = { false, false, false, false, false, true };
+		bool off [ static_cast < int32_t > ( cull_rule::COUNT ) ] = { false, false, false, false, false, true, false };
 		int32_t pictures = 0;
 
 		bool wants ( cull_rule which ) const;

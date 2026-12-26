@@ -18,6 +18,7 @@ namespace graphics {
 
 		int32_t item = 0;
 		int32_t slot = 0;
+		int32_t part = 0;
 		int32_t paint = -1;
 		int32_t thin = -1;
 		gpu::buffer points;

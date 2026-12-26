@@ -25,7 +25,7 @@ bool graphics::eclipses_begin ( mesh_drawer& drawer ) {
 
 	}
 
-	return sifting_begin ( state.sifts, drawer.on, state.problem ) && pyramids_begin ( state.pyramids, drawer.on, state.problem ) && bodies_begin ( drawer, state.problem );
+	return sifting_begin ( state.sifts, drawer.on, state.problem ) && pyramids_begin ( state.pyramids, drawer.on, state.problem ) && bodies_begin ( drawer, state.problem ) && outfits_begin ( drawer, state.problem );
 
 }
 
@@ -43,6 +43,7 @@ void graphics::eclipses_end ( mesh_drawer& drawer ) {
 	sifting_end ( state.sifts );
 	pyramids_end ( state.pyramids );
 	bodies_end ( state.bodies );
+	outfits_end ( drawer.on, state.outfits );
 	ledgers_end ( drawer.on, state.ledgers );
 	state = eclipse_state ( );
 
@@ -236,7 +237,7 @@ bool graphics::eclipses_draw ( mesh_drawer& drawer, gpu::commands list, const ec
 	details_view ( order.matrix, order.pixels_high, drawer.detail.error, drawer.detail.fade, drawer.details );
 	meshes_constants ( order.matrix, order.eye, *order.light, constants );
 
-	bool fine = meshes_samples ( drawer, order.samples ) && eclipses_stand ( drawer, list, order, into, kept ) && bodies_gather ( drawer, order.items, order.count );
+	bool fine = meshes_samples ( drawer, order.samples ) && eclipses_stand ( drawer, list, order, into, kept ) && bodies_gather ( drawer, order.items, order.count ) && outfits_send ( drawer, list );
 
 	drawer.carding = false;
 	into.moving.rows = state.bodies.table.rows;

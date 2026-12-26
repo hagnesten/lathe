@@ -1950,6 +1950,16 @@ bool graphics::meshes_file_here ( const mesh_drawer& drawer, const mesh_item& it
 
 }
 
+void graphics::meshes_part_pictures ( const mesh_drawer& drawer, const mesh_model_slot& file, const models::model_part& part, gpu::texture* out ) {
+
+	out [ 0 ] = meshes_file_picture ( file, part.image, drawer.white );
+	out [ 1 ] = meshes_file_picture ( file, part.bumps, drawer.flat );
+	out [ 2 ] = meshes_file_picture ( file, part.finish, drawer.white );
+	out [ 3 ] = meshes_file_picture ( file, part.glow_image, drawer.white );
+	out [ 4 ] = meshes_file_picture ( file, part.shade_image, drawer.white );
+
+}
+
 bool graphics::meshes_part_look ( mesh_drawer& drawer, const mesh_model_slot& file, const models::model_part& part, const mesh_item& item, bool casters_only, mesh_part_look& out ) {
 
 	const material_slot* look = materials_find ( drawer, item.material );
@@ -1987,14 +1997,9 @@ bool graphics::meshes_part_look ( mesh_drawer& drawer, const mesh_model_slot& fi
 
 	}
 
-	const gpu::texture pictures [ MESH_MATERIAL_PICTURES ] = {
-		meshes_file_picture ( file, part.image, drawer.white ),
-		meshes_file_picture ( file, part.bumps, drawer.flat ),
-		meshes_file_picture ( file, part.finish, drawer.white ),
-		meshes_file_picture ( file, part.glow_image, drawer.white ),
-		meshes_file_picture ( file, part.shade_image, drawer.white )
-	};
+	gpu::texture pictures [ MESH_MATERIAL_PICTURES ];
 
+	meshes_part_pictures ( drawer, file, part, pictures );
 	out.thin = part.thin && !item.liquid && materials_blend ( drawer, item ) == MESH_BLEND_OPAQUE ? meshes_thin ( drawer ) : -1;
 	out.set = meshes_material_set ( drawer, pictures, out.thin < 0 ? drawer.plain_values : part.cards ? drawer.card_values : drawer.thin_values, drawer.picture_filter, out.thin );
 

@@ -145,6 +145,7 @@ bool graphics::repeats_gather ( mesh_drawer& drawer, const mesh_item* items, int
 		if ( !meshes_part_look ( drawer, file, part, item, casters_only, look ) )
 			return false;
 
+		made.part = static_cast < int32_t > ( &part - file.parts.data ( ) );
 		made.look = look.set;
 		made.thin = look.thin;
 		made.painted = look.painted;

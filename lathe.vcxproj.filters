@@ -1996,6 +1996,9 @@
     <Filter Include="src\graphics\eclipsing\ledgers">
       <UniqueIdentifier>{DFA0D5D3-2F72-D6C8-F776-26F61D886798}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\eclipsing\outfits">
+      <UniqueIdentifier>{129005C2-1863-5082-316A-05D626EA4BA5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\eclipsing\outlines">
       <UniqueIdentifier>{CECB7359-4502-7124-BD37-80A0815023FD}</UniqueIdentifier>
     </Filter>
@@ -8796,6 +8799,9 @@
     <ClCompile Include="src\graphics\eclipsing\ledgers\ledgers.cpp">
       <Filter>src\graphics\eclipsing\ledgers</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\eclipsing\outfits\outfits.cpp">
+      <Filter>src\graphics\eclipsing\outfits</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\outlines\outlines.cpp">
       <Filter>src\graphics\eclipsing\outlines</Filter>
     </ClCompile>
@@ -15190,6 +15196,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\eclipsing\ledgers\ledgers.h">
       <Filter>src\graphics\eclipsing\ledgers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\eclipsing\outfits\outfits.h">
+      <Filter>src\graphics\eclipsing\outfits</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\eclipsing\outlines\outlines.h">
       <Filter>src\graphics\eclipsing\outlines</Filter>

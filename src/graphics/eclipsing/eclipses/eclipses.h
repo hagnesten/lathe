@@ -10,6 +10,7 @@
 #include "graphics/standing/standing.h"
 #include "graphics/eclipsing/bodies/bodies.h"
 #include "graphics/eclipsing/ledgers/ledgers.h"
+#include "graphics/eclipsing/outfits/outfits.h"
 #include "graphics/eclipsing/pyramids/pyramids.h"
 #include "graphics/eclipsing/rules/rules.h"
 #include "graphics/eclipsing/sifting/sifting.h"
@@ -32,6 +33,7 @@ namespace graphics {
 		sift_state sifts;
 		pyramid_state pyramids;
 		body_state bodies;
+		outfit_state outfits;
 		ledger_state ledgers;
 		sampled_pipeline plain;
 		sampled_pipeline shared;
