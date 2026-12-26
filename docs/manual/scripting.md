@@ -224,6 +224,7 @@ Movement and weapons ask `contender.alive` before they act. Online, the rules ru
 | `assets` | A parameter of any system: `find ( path )` gives the `asset` of a file, and one that is not valid when the game does not have it; `path ( asset )` gives the path back. A part of a picture (`"hero.png#grid=16x16"`) is found when a scene uses it. `load`, `drop`, `state`, `ready` and `left` load files before they are needed ([below](#loading-files-ahead)) |
 | `parts` | A parameter of any system, for a game that [ships in parts](ship.md#parts): `fetch ( name )` gets a part from the web and may be called every frame, `state ( name )` says whether it is `ABSENT`, `COMING`, `READY` or `FAILED`, and `ready ( name )` whether it is there. `share ( name )` goes from 0 to 1, `got ( name )` and `size ( name )` are in bytes. `stop ( name )` stops a download, which keeps what it has, and lets a failed one be tried again. A server and the editor have every part from the start. |
 | `rows < type >` | A parameter of any system: the rows of a data table, read from a file of the game ([below](#data-tables)) |
+| `tables` | A parameter of any system: finds a row by its key in any data table ([below](#data-tables)) |
 | `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes. `find ( entity )` gets one entity's row |
 | `commands` | Deferred changes: `create < types... > ( )`, `place ( pattern )`, `destroy`, `add`, `remove`, `set`, `attach`, `detach`, `turn_off`, `turn_on`, `tag`, `untag`, and `fill ( which, component, component.list, values, count )` for a component's list; `read ( list )` gives a list's values; see [placing patterns](#placing-patterns-while-the-game-runs) and [world.md](world.md) |
 | `family`, `family_facts`, `placed` | A parameter of any system: the `parent`, `children` and `top` of an entity, and `where` it is in the world; see [world.md](world.md#parents-and-children) |
@@ -534,6 +535,33 @@ name,climb,damage,reach
 rifle,0:0 0.3:0.8 1:1,0:36 0.5:30 1:12,60
 pistol,0:0.4 1:0.4,0:24 1:8,25
 ```
+
+A bag, a pickup or a quest keeps only the number of a key, and swords, potions and keys may each have a table of their own. `lathe::tables` finds the row in whichever table has it:
+
+```cpp
+void game::weigh ( lathe::query < hero&, const lathe::bag& > heroes, lathe::tables all ) {
+
+	for ( auto [ who, bag ] : heroes ) {
+
+		who.load = 0.0f;
+
+		for ( const lathe::bag_slot& slot : bag.slots ) {
+
+			lathe::table_row kind = all.find ( slot.what );
+
+			who.load += float ( kind.number ( "weight" ) ) * float ( slot.count );
+
+			if ( const weapon* blade = kind.as < weapon > ( ) )
+				who.armed = who.armed || blade->damage > 0.0f;
+
+		}
+
+	}
+
+}
+```
+
+`number`, `words` and `file` read a field by its name, `offset.y` and `shots.0` included, and give the fallback when the table has no such field; `has` asks for one. `words` of a choice is its name. `as` gives the row itself when it is of that type, and `table` the name of its struct. When two tables have the same key, the one whose struct comes first by name counts, so keep the keys of things that go into one bag apart. Reading by name is slower than a field of the struct: fine for the slots of a bag, not for thousands of rows a frame.
 
 Rows are read when the project opens and cannot be changed by the game. Saving the file while the game runs gives it the new rows on the next frame; when the file has a mistake, the rows from before stay. The rows are not part of the world, so a recording or a networked game has to run with the same files. Shipping packs the table and every file it names.
 

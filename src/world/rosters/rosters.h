@@ -6,6 +6,7 @@
 #include "stock/strings/text/text.h"
 #include "stock/threading/atomic/atomic.h"
 #include "world/world/world.h"
+#include "sdk/lathe/lathe.h"
 
 namespace world {
 
@@ -21,6 +22,7 @@ namespace world {
 		int32_t count = 0;
 		stock::list < stock::text > keys;
 		stock::table < stock::text, int32_t > places;
+		stock::table < uint32_t, int32_t > marks;
 		stock::list < char > letters;
 
 		roster ( ) = default;
@@ -46,6 +48,12 @@ namespace world {
 	const roster* rosters_at ( const world& in, int32_t type );
 
 	int32_t rosters_find ( const roster& of, const char* key );
+
+	void rosters_mark ( roster& of );
+
+	int32_t rosters_marked ( const world& in, uint32_t key, int32_t& type );
+
+	bool rosters_read ( const world& in, int32_t type, int32_t index, const stock::text& path, lathe::row_value& out );
 
 	int32_t rosters_held ( const roster& of, const stock::text& path );
 

@@ -579,6 +579,98 @@ namespace lathe {
 
 	};
 
+	struct table_row {
+
+		context* at = nullptr;
+		int32_t kind = -1;
+		int32_t index = -1;
+		const char* table = "";
+
+		explicit operator bool ( ) const {
+
+			return index >= 0;
+
+		}
+
+		const char* key ( ) const {
+
+			return index >= 0 ? at->calls->rows_key ( at, kind, index ) : "";
+
+		}
+
+		template < typename type >
+		const type* as ( ) const {
+
+			int32_t found = 0;
+
+			if ( index < 0 || kind != id_of < type > ( ) )
+				return nullptr;
+
+			const type* first = static_cast < const type* > ( at->calls->rows_look ( at, kind, &found ) );
+
+			return first && index < found ? first + index : nullptr;
+
+		}
+
+		bool has ( const char* field ) const {
+
+			row_value found;
+
+			return index >= 0 && at->calls->rows_read ( at, kind, index, field, &found );
+
+		}
+
+		double number ( const char* field, double fallback = 0.0 ) const {
+
+			row_value found;
+
+			return index >= 0 && at->calls->rows_read ( at, kind, index, field, &found ) ? found.number : fallback;
+
+		}
+
+		const char* words ( const char* field, const char* fallback = "" ) const {
+
+			row_value found;
+
+			return index >= 0 && at->calls->rows_read ( at, kind, index, field, &found ) ? found.words : fallback;
+
+		}
+
+		asset file ( const char* field ) const {
+
+			row_value found;
+
+			return index >= 0 && at->calls->rows_read ( at, kind, index, field, &found ) ? found.file : asset ( );
+
+		}
+
+	};
+
+	struct tables {
+
+		context* at = nullptr;
+
+		table_row find ( uint32_t key ) const {
+
+			table_row out;
+
+			out.at = at;
+
+			if ( key != 0 && at->calls->rows_any )
+				out.index = at->calls->rows_any ( at, key, &out.kind, &out.table );
+
+			return out;
+
+		}
+
+		table_row find ( const char* key ) const {
+
+			return find ( key && key [ 0 ] ? event_key ( key ) : 0u );
+
+		}
+
+	};
+
 	template < typename type >
 	struct emit {
 

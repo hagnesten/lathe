@@ -377,6 +377,10 @@ namespace code {
 
 	const char* module_rows_key ( lathe::context* at, int32_t type, int32_t index );
 
+	int32_t module_rows_any ( lathe::context* at, uint32_t key, int32_t* type, const char** table );
+
+	bool module_rows_read ( lathe::context* at, int32_t type, int32_t index, const char* field, lathe::row_value* out );
+
 	int32_t module_rows_held ( lathe::context* at, int32_t type, uint64_t file );
 
 	void module_sound_ask ( lathe::context* at, const lathe::sound_request* request );

@@ -550,6 +550,16 @@ bool map_before ( const asset& a, const asset& b )
 
 Whether one key comes before another in a `map`. Write one for your own type to use it as a key
 
+### row_value
+
+What one field of a row holds
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `number` | `double` | `0.0` | Its number |
+| `words` | `const char*` | `""` | Its words, or the name of its choice |
+| `file` | `asset` |  | Its file |
+
 ## awards.h
 
 ### award
@@ -6530,6 +6540,31 @@ A parameter of any system: the rows of a data table, read from a file of the gam
 | `int32_t count ( )` | How many rows it has |
 | `const type* find ( const char* key )`<br>`const type* find ( asset file )` | The row with this key, or the object in this file; none when it is not there |
 | `const char* key ( const type* one )` | The key of a row |
+
+### table_row
+
+A row of some table; no when there is none
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `table` | `const char*` | `""` | The name of the struct its table is read into |
+
+| Method | What it does |
+| --- | --- |
+| `const char* key ( )` | Its key |
+| `const type* as ( )` | The row itself when it is of this type, else none |
+| `bool has ( const char* field )` | Whether it has a field with this name |
+| `double number ( const char* field, double fallback )` | The number in a field, or `fallback`; `offset.y` and `shots.0` reach inside |
+| `const char* words ( const char* field, const char* fallback )` | The words in a field, or the name of a choice |
+| `asset file ( const char* field )` | The file in a field |
+
+### tables
+
+A parameter of any system: finds a row in any data table by its key, for code that does not know which table it is in
+
+| Method | What it does |
+| --- | --- |
+| `table_row find ( uint32_t key )`<br>`table_row find ( const char* key )` | The row with this key, or with the number a bag or a quest keeps of it; the first table of the game that has it |
 
 ### emit
 

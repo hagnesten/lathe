@@ -1,4 +1,5 @@
 #include "world/rosters/rosters.h"
+#include "world/binary/binary.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -129,5 +130,138 @@ int32_t world::rosters_held ( const roster& of, const stock::text& path ) {
 		return -1;
 
 	return rosters_find ( of, path.part ( of.path.size ( ), path.size ( ) - around ).get ( ) );
+
+}
+
+void world::rosters_mark ( roster& of ) {
+
+	of.marks.clear ( );
+
+	for ( int32_t i = 0; i < of.keys.count ( ); i++ ) {
+
+		uint32_t key = lathe::event_key ( of.keys [ i ].get ( ) );
+
+		if ( !of.marks.find ( key ) )
+			of.marks.set ( key, i );
+
+	}
+
+}
+
+int32_t world::rosters_marked ( const world& in, uint32_t key, int32_t& type ) {
+
+	int32_t best = -1;
+	int32_t index = -1;
+
+	for ( int32_t i = 0; i < in.roster_places.count ( ); i++ ) {
+
+		int32_t place = in.roster_places [ i ];
+
+		if ( place < 0 || ( best >= 0 && !( in.rosters [ place ]->type < in.rosters [ best ]->type ) ) )
+			continue;
+
+		const int32_t* found = in.rosters [ place ]->marks.find ( key );
+
+		if ( !found )
+			continue;
+
+		best = place;
+		index = *found;
+		type = i;
+
+	}
+
+	return index;
+
+}
+
+bool world::rosters_read ( const world& in, int32_t type, int32_t index, const stock::text& path, lathe::row_value& out ) {
+
+	const roster* found = rosters_at ( in, type );
+
+	if ( !found || index < 0 || index >= found->count )
+		return false;
+
+	const uint8_t* at = found->first + static_cast < int64_t > ( index ) * found->size;
+	const type_record* record = &in.types.types [ type ];
+	const field_record* field = nullptr;
+	bool many = false;
+	int32_t from = 0;
+
+	while ( from <= path.size ( ) ) {
+
+		int32_t end = from;
+		int32_t place = 0;
+
+		while ( end < path.size ( ) && path.get ( ) [ end ] != '.' )
+			end++;
+
+		stock::text part = path.part ( from, end - from );
+
+		from = end + 1;
+
+		if ( many ) {
+
+			for ( int32_t i = 0; i < part.size ( ); i++ )
+				place = part.get ( ) [ i ] >= '0' && part.get ( ) [ i ] <= '9' && place < 100000 ? place * 10 + ( part.get ( ) [ i ] - '0' ) : field->count;
+
+			if ( part.empty ( ) || place >= field->count )
+				return false;
+
+			at += static_cast < int64_t > ( place ) * ( field->kind == field_kind::RECORD ? in.types.types [ field->record ].size : field_size ( field->kind ) );
+			record = field->kind == field_kind::RECORD ? &in.types.types [ field->record ] : nullptr;
+			many = false;
+
+			continue;
+
+		}
+
+		if ( !record )
+			return false;
+
+		field = nullptr;
+
+		for ( const field_record& one : record->fields )
+			field = one.name == part ? &one : field;
+
+		if ( !field )
+			return false;
+
+		at += field->offset;
+		many = field->count > 1;
+		record = !many && field->kind == field_kind::RECORD ? &in.types.types [ field->record ] : nullptr;
+
+	}
+
+	if ( !field || many || field->kind == field_kind::RECORD )
+		return false;
+
+	out = lathe::row_value ( );
+
+	if ( field->kind == field_kind::LABEL ) {
+
+		const char* words = nullptr;
+
+		stock::bytes_copy ( &words, at, sizeof ( words ) );
+		out.words = words ? words : "";
+
+		return true;
+
+	}
+
+	if ( field->kind == field_kind::ASSET ) {
+
+		stock::bytes_copy ( &out.file.key, at, 8 );
+
+		return true;
+
+	}
+
+	out.number = binary_number ( at, field->kind );
+
+	if ( out.number >= 0.0 && out.number < static_cast < double > ( field->names.count ( ) ) )
+		out.words = field->names [ static_cast < int32_t > ( out.number ) ].get ( );
+
+	return true;
 
 }

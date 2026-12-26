@@ -117,4 +117,12 @@ namespace lathe {
 
 	};
 
+	struct row_value {
+
+		double number = 0.0;
+		const char* words = "";
+		asset file;
+
+	};
+
 }

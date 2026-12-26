@@ -128,6 +128,8 @@ namespace lathe {
 		bool ( *tile_middle ) ( context* at, const entity* map, int32_t x, int32_t y, float* point ) = nullptr;
 		int32_t ( *chunk_find ) ( context* at, int32_t query, entity which, chunk_view* out ) = nullptr;
 		void ( *ways_ask ) ( context* at, const way_ask* list, int32_t count, way_found* out, vector3* corners, int32_t most ) = nullptr;
+		int32_t ( *rows_any ) ( context* at, uint32_t key, int32_t* type, const char** table ) = nullptr;
+		bool ( *rows_read ) ( context* at, int32_t type, int32_t index, const char* field, row_value* out ) = nullptr;
 
 	};
 

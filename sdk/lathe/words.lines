@@ -244,6 +244,24 @@ lost.at inner
 lost.queue inner
 lost.begin inner
 lost.end inner
+tables "A parameter of any system: finds a row in any data table by its key, for code that does not know which table it is in"
+tables.at inner
+tables.find "The row with this key, or with the number a bag or a quest keeps of it; the first table of the game that has it"
+table_row "A row of some table; no when there is none"
+table_row.at inner
+table_row.kind inner
+table_row.index inner
+table_row.table "The name of the struct its table is read into"
+table_row.key "Its key"
+table_row.as "The row itself when it is of this type, else none"
+table_row.has "Whether it has a field with this name"
+table_row.number "The number in a field, or `fallback`; `offset.y` and `shots.0` reach inside"
+table_row.words "The words in a field, or the name of a choice"
+table_row.file "The file in a field"
+row_value "What one field of a row holds"
+row_value.number "Its number"
+row_value.words "Its words, or the name of its choice"
+row_value.file "Its file"
 rows "A parameter of any system: the rows of a data table, read from a file of the game"
 rows.at inner
 rows.count "How many rows it has"

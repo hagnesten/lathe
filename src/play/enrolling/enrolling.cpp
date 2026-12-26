@@ -30,6 +30,7 @@ bool play::enrolling_load ( world::world& into, const stock::text& root, const s
 			made = enrolling_make ( into, type, read, notes );
 
 		if ( made )
+			world::rosters_mark ( *made );
 			world::rosters_put ( into, made );
 
 		fine = fine && made;

@@ -117,6 +117,8 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.rows_find = module_rows_find;
 	host.calls.rows_key = module_rows_key;
 	host.calls.rows_held = module_rows_held;
+	host.calls.rows_any = module_rows_any;
+	host.calls.rows_read = module_rows_read;
 	host.calls.importer_add = module_importer_add;
 	host.calls.check_add = module_check_add;
 	host.calls.errand_add = module_errand_add;
@@ -1635,6 +1637,31 @@ const char* code::module_rows_key ( lathe::context* at, int32_t type, int32_t in
 	const world::roster* found = bridge && bridge->system && bridge->system->in ? world::rosters_at ( *bridge->system->in, type ) : nullptr;
 
 	return found && index >= 0 && index < found->keys.count ( ) ? found->keys [ index ].get ( ) : "";
+
+}
+
+int32_t code::module_rows_any ( lathe::context* at, uint32_t key, int32_t* type, const char** table ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	const world::world* in = bridge && bridge->system ? bridge->system->in : nullptr;
+
+	if ( !in || !type || !table )
+		return -1;
+
+	int32_t index = world::rosters_marked ( *in, key, *type );
+
+	*table = index >= 0 ? world::rosters_at ( *in, *type )->type.get ( ) : "";
+
+	return index;
+
+}
+
+bool code::module_rows_read ( lathe::context* at, int32_t type, int32_t index, const char* field, lathe::row_value* out ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	const world::world* in = bridge && bridge->system ? bridge->system->in : nullptr;
+
+	return in && field && out && world::rosters_read ( *in, type, index, stock::text ( field ), *out );
 
 }
 
