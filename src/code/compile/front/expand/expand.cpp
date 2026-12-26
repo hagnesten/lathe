@@ -1996,6 +1996,9 @@ void code::expand_pragma ( expander& into, const piece& at, const piece* words, 
 	if ( piece_is ( words [ 0 ], "once" ) && !into.levels.empty ( ) )
 		into.files [ into.levels.back ( ).file ].once = true;
 
+	if ( piece_is ( words [ 0 ], "push_macro" ) || piece_is ( words [ 0 ], "pop_macro" ) )
+		expand_pragma_macro ( into, words, count );
+
 	bool packs = piece_is ( words [ 0 ], "pack" );
 	bool layers = packs || piece_is ( words [ 0 ], "vtordisp" );
 
@@ -2010,6 +2013,49 @@ void code::expand_pragma ( expander& into, const piece& at, const piece* words, 
 		pragmas_layers ( into, at, said.data ( ), said.count ( ), packs );
 	else
 		expand_pragma_comment ( into, said.data ( ), said.count ( ) );
+
+}
+
+void code::expand_pragma_macro ( expander& into, const piece* words, int32_t count ) {
+
+	stock::text letters;
+
+	if ( count < 4 || words [ 2 ].kind != token_kind::STRING || !string_value ( words [ 2 ].letters, words [ 2 ].size, letters ) )
+		return;
+
+	int32_t name = names_intern ( *into.names, letters.get ( ), letters.size ( ) );
+
+	if ( piece_is ( words [ 0 ], "push_macro" ) ) {
+
+		expand_pushed& kept = into.pushed.emplace ( );
+
+		kept.name = name;
+		kept.macro = expand_find ( into, name );
+
+		return;
+
+	}
+
+	for ( int32_t i = into.pushed.count ( ) - 1; i >= 0; i-- ) {
+
+		if ( into.pushed [ i ].name != name )
+			continue;
+
+		int32_t before = into.pushed [ i ].macro;
+
+		while ( into.macro_of.count ( ) <= name )
+			into.macro_of.push ( -1 );
+
+		into.macro_of [ name ] = before;
+
+		if ( before >= 0 )
+			into.macros [ before ].removed = false;
+
+		into.pushed.remove ( i );
+
+		return;
+
+	}
 
 }
 

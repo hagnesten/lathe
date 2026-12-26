@@ -90,6 +90,13 @@ namespace code {
 
 	};
 
+	struct expand_pushed {
+
+		int32_t name = -1;
+		int32_t macro = -1;
+
+	};
+
 	struct expand_level {
 
 		int32_t file = 0;
@@ -174,6 +181,7 @@ namespace code {
 		stock::list < expand_file > files;
 		stock::list < expand_macro > macros;
 		stock::list < int32_t > macro_of;
+		stock::list < expand_pushed > pushed;
 		stock::list < piece > bodies;
 		stock::list < expand_level > levels;
 		stock::list < source_branch > branches;
@@ -241,6 +249,8 @@ namespace code {
 	void expand_conditional ( expander& into, const piece& name, stock::list < piece >& line, bool skipping );
 
 	void expand_pragma ( expander& into, const piece& at, const piece* words, int32_t count );
+
+	void expand_pragma_macro ( expander& into, const piece* words, int32_t count );
 
 	void expand_pragma_comment ( expander& into, const piece* words, int32_t count );
 
