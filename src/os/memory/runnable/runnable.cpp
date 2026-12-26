@@ -39,6 +39,28 @@ bool os::runnable_seal ( void* at, int64_t size ) {
 
 bool os::runnable_seal ( void* at, int64_t size ) {
 
+#if defined ( __aarch64__ )
+
+	uint64_t kinds = 0;
+
+	__asm__ ( "mrs %0, ctr_el0" : "=r" ( kinds ) );
+
+	int64_t data = 4ll << ( kinds >> 16 & 15 );
+	int64_t code = 4ll << ( kinds & 15 );
+	uint8_t* first = static_cast < uint8_t* > ( at );
+
+	for ( int64_t i = 0; at && i < size; i += data )
+		__asm__ volatile ( "dc cvau, %0" : : "r" ( first + i ) : "memory" );
+
+	__asm__ volatile ( "dsb ish" : : : "memory" );
+
+	for ( int64_t i = 0; at && i < size; i += code )
+		__asm__ volatile ( "ic ivau, %0" : : "r" ( first + i ) : "memory" );
+
+	__asm__ volatile ( "dsb ish\n\tisb" : : : "memory" );
+
+#endif
+
 	return at && !linux_failed ( linux_call ( LINUX_CALL_MPROTECT, at, size, LINUX_PROT_READ | LINUX_PROT_EXEC ) );
 
 }

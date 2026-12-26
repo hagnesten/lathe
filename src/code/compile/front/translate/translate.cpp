@@ -1,4 +1,5 @@
 #include "code/compile/front/translate/translate.h"
+#include "code/compile/front/arm_system/arm_system.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/closures/closures.h"
@@ -41,6 +42,9 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 
 	if ( settings.system == os::system_kind::WINDOWS )
 		out.openings.push ( settings.processor == os::processor_kind::ARM64 ? support_arm_frames : support_frames );
+
+	if ( settings.system == os::system_kind::WINDOWS && settings.processor == os::processor_kind::ARM64 )
+		out.openings.push ( arm_system_text );
 
 	if ( settings.exceptions ) {
 		out.defines.push ( stock::text ( "__cpp_exceptions=199711L" ) );

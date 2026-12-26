@@ -349,6 +349,9 @@
     <Filter Include="src\code\compile\front\arm_passing">
       <UniqueIdentifier>{08E3A696-20D5-5CAF-858A-E3063C69B8E0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\arm_system">
+      <UniqueIdentifier>{4E04916D-7158-5510-A3E6-C25537596E5B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\arm_vectors">
       <UniqueIdentifier>{03CA6BB6-4A78-50CF-B3C4-D7AB32BF041B}</UniqueIdentifier>
     </Filter>
@@ -6978,6 +6981,9 @@
     <ClCompile Include="src\code\compile\front\arm_passing\arm_passing.cpp">
       <Filter>src\code\compile\front\arm_passing</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\arm_system\arm_system.cpp">
+      <Filter>src\code\compile\front\arm_system</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\arm_vectors\arm_vectors.cpp">
       <Filter>src\code\compile\front\arm_vectors</Filter>
     </ClCompile>
@@ -12952,6 +12958,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\arm_passing\arm_passing.h">
       <Filter>src\code\compile\front\arm_passing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\arm_system\arm_system.h">
+      <Filter>src\code\compile\front\arm_system</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\arm_vectors\arm_vectors.h">
       <Filter>src\code\compile\front\arm_vectors</Filter>

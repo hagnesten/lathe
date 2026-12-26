@@ -2,6 +2,7 @@
 #include "code/compile/link/image/image.h"
 #include "code/compile/link/layout/layout.h"
 #include "code/compile/link/pdb/container/container.h"
+#include "code/compile/link/reaches/reaches.h"
 #include "os/files/folders/folders.h"
 #include "stock/codecs/sha/sha.h"
 #include "stock/containers/sorting/sorting.h"
@@ -299,7 +300,7 @@ void code::database_program ( pdb_writing& w, stock::list < uint8_t >& out ) {
 	coff_push32 ( out, 22 );
 	coff_push32 ( out, static_cast < uint32_t > ( parts [ 4 ].count ( ) ) );
 	coff_push16 ( out, 0 );
-	coff_push16 ( out, COFF_MACHINE_AMD64 );
+	coff_push16 ( out, reaches_machine_of ( w.s->options.processor ) );
 	coff_push32 ( out, 0 );
 
 	for ( const stock::list < uint8_t >& part : parts )

@@ -171,6 +171,7 @@ SOURCES = \
 	src/code/compile/front/abbreviated/abbreviated.cpp \
 	src/code/compile/front/aggregates/aggregates.cpp \
 	src/code/compile/front/arm_passing/arm_passing.cpp \
+	src/code/compile/front/arm_system/arm_system.cpp \
 	src/code/compile/front/arm_vectors/arm_vectors.cpp \
 	src/code/compile/front/attached/attached.cpp \
 	src/code/compile/front/bases/bases.cpp \
@@ -2192,6 +2193,7 @@ HEADERS = \
 	src/code/compile/front/abbreviated/abbreviated.h \
 	src/code/compile/front/aggregates/aggregates.h \
 	src/code/compile/front/arm_passing/arm_passing.h \
+	src/code/compile/front/arm_system/arm_system.h \
 	src/code/compile/front/arm_vectors/arm_vectors.h \
 	src/code/compile/front/attached/attached.h \
 	src/code/compile/front/bases/bases.h \

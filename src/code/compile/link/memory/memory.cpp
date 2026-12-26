@@ -1,4 +1,5 @@
 #include "code/compile/link/memory/memory.h"
+#include "code/compile/link/arm64/arm_reaches/arm_reaches.h"
 #include "os/memory/runnable/runnable.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/text/text.h"
@@ -143,6 +144,17 @@ bool code::memory_load ( const ir_module& module, const generated_unit& code, co
 			continue;
 
 		uint8_t* thunk = base + thunks [ s ];
+
+		if ( module.processor == os::processor_kind::ARM64 ) {
+
+			coff_put32 ( thunk, MEMORY_ARM_LOAD );
+			coff_put32 ( thunk + 4, MEMORY_ARM_JUMP );
+			stock::bytes_copy ( thunk + 8, &outside [ s ], 8 );
+
+			continue;
+
+		}
+
 		const uint8_t jump [ 6 ] = { 0xFF, 0x25, 0x00, 0x00, 0x00, 0x00 };
 
 		stock::bytes_copy ( thunk, jump, 6 );
@@ -220,6 +232,23 @@ bool code::memory_load ( const ir_module& module, const generated_unit& code, co
 			if ( target == 0 ) {
 
 				why.add ( "nothing provides " ).add ( module.symbols [ moved.symbol ].name );
+				memory_unload ( out );
+
+				return false;
+
+			}
+
+			if ( module.processor == os::processor_kind::ARM64 ) {
+
+				link_state still;
+				coff_relocation made;
+
+				arm_reaches_from_code ( moved, made );
+
+				if ( arm_reaches_apply ( still, made, place, reinterpret_cast < int64_t > ( place ), target, false ) == layout_reach::DONE )
+					continue;
+
+				why.add ( "a reference to " ).add ( module.symbols [ moved.symbol ].name ).add ( " is too far for its instruction" );
 				memory_unload ( out );
 
 				return false;

@@ -26,6 +26,8 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/back/arm64/arm_encode/arm_encode.h"
+#include "code/compile/back/assemble/assemble.h"
 #include "code/compile/back/machine/machine.h"
 #include "code/compile/middle/optimize/optimize.h"
 #include "code/compile/front/vectors/vectors.h"
@@ -155,9 +157,19 @@ code::operand code::expressions_fast_fail ( translation& t, int32_t place ) {
 		ir_listing stop;
 		stock::list < int32_t > values;
 
-		stop.bytes.push ( 0xCD );
-		stop.bytes.push ( 0x29 );
-		stop.inputs.push ( MACHINE_RCX );
+		if ( t.module.processor == os::processor_kind::ARM64 ) {
+
+			assemble_push32 ( stop.bytes, ARM_FAST_FAIL );
+			stop.inputs.push ( ARM_X0 );
+
+		} else {
+
+			stop.bytes.push ( 0xCD );
+			stop.bytes.push ( 0x29 );
+			stop.inputs.push ( MACHINE_RCX );
+
+		}
+
 		values.push ( convert_materialize ( t, given ) );
 		ir_list ( *lower_function ( t ), stock::move ( stop ), values );
 

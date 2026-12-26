@@ -440,6 +440,10 @@
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\arm_system\arm_system.cpp">
+      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\arm_vectors\arm_vectors.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
@@ -7995,6 +7999,7 @@
     <ClInclude Include="src\code\compile\front\abbreviated\abbreviated.h" />
     <ClInclude Include="src\code\compile\front\aggregates\aggregates.h" />
     <ClInclude Include="src\code\compile\front\arm_passing\arm_passing.h" />
+    <ClInclude Include="src\code\compile\front\arm_system\arm_system.h" />
     <ClInclude Include="src\code\compile\front\arm_vectors\arm_vectors.h" />
     <ClInclude Include="src\code\compile\front\attached\attached.h" />
     <ClInclude Include="src\code\compile\front\bases\bases.h" />
