@@ -419,6 +419,30 @@ bool code::aggregates_record ( translation& t, const init_place& at, int32_t rec
 	if ( more && !traits_aggregate ( t, record_index ) )
 		return aggregates_copy ( t, at, made.type, from, place );
 
+	if ( more && braced && !read_mark ( t, "{" ) && !read_mark ( t, "." ) ) {
+
+		int32_t start = t.at;
+
+		if ( !aggregates_read ( t, from ) )
+			return false;
+
+		if ( from.values.count ( ) == 1 && read_mark ( t, "}" ) ) {
+
+			const operand& only = from.values [ 0 ];
+			int64_t offset = 0;
+
+			if ( types_is_record ( t.types, only.type ) && ( convert_same_unqualified ( t, only.type, made.type ) || convert_base_offset ( t, only.type, made.type, false, offset ) ) ) {
+
+				initialize_from ( t, at, made.type, only, start );
+
+				return true;
+
+			}
+
+		}
+
+	}
+
 	if ( !plain ) {
 
 		initialize_zero ( t, at, made.type, made.size );
