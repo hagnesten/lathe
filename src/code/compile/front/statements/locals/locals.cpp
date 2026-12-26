@@ -1,5 +1,6 @@
 #include "code/compile/front/statements/locals/locals.h"
 #include "code/compile/back/listing/listing.h"
+#include "code/compile/front/plain_c/extras/extras.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/callables/callables.h"
 #include "code/compile/front/declarations/globals/globals.h"
@@ -291,6 +292,9 @@ void code::statements_declaration ( translation& t ) {
 			attribute_set marks = given.marks;
 
 			read_join ( marks, named.marks );
+
+			if ( marks.cleanup >= 0 )
+				extras_cleanup ( t, made, marks.cleanup, named.place );
 
 			if ( !named.label.empty ( ) )
 				statements_register ( t, made, named );

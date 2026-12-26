@@ -153,6 +153,17 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 	}
 
+	auto weaken = [ & ] ( int32_t s, int32_t under ) {
+
+		const ir_symbol& one = module.symbols [ s ];
+
+		mine [ s ] = coff_add_symbol ( out, one.name, COFF_UNDEFINED, 0, COFF_STORAGE_WEAK_EXTERNAL );
+		out.symbols [ mine [ s ] ].type = one.kind == ir_symbol_kind::FUNCTION ? COFF_TYPE_FUNCTION : 0;
+		out.symbols [ mine [ s ] ].fallback = under;
+		out.symbols [ mine [ s ] ].search = COFF_WEAK_LIBRARY;
+
+	};
+
 	for ( int32_t s = 0; s < module.symbols.count ( ); s++ ) {
 
 		const ir_symbol& one = module.symbols [ s ];
@@ -167,7 +178,7 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 		bool zeroed = one.kind == ir_symbol_kind::ZEROED && one.section.empty ( );
 		const char* name = !one.section.empty ( ) ? one.section.get ( ) : function ? ".text$mn" : one.kind == ir_symbol_kind::READ_ONLY ? ".rdata" : one.kind == ir_symbol_kind::ZEROED ? ".bss" : one.kind == ir_symbol_kind::THREAD ? ".tls$" : ".data";
 		uint32_t flags = function ? COFF_CODE | COFF_EXECUTE | COFF_READ : one.kind == ir_symbol_kind::READ_ONLY ? COFF_INITIALIZED | COFF_READ : zeroed ? COFF_UNINITIALIZED | COFF_READ | COFF_WRITE : COFF_INITIALIZED | COFF_READ | COFF_WRITE;
-		int32_t align = function ? 16 : one.align > 0 ? one.align : 1;
+		int32_t align = function ? stock::max ( 16, one.align ) : one.align > 0 ? one.align : 1;
 		int32_t section = coff_add_section ( out, name, flags | ( comdat ? COFF_LINK_COMDAT : 0u ), align );
 		coff_section& made = out.sections [ section - 1 ];
 
@@ -195,12 +206,32 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 		}
 
 		objects_section_symbol ( out, section );
-		mine [ s ] = coff_add_symbol ( out, one.name, section, function ? 0 : static_cast < uint32_t > ( one.head ), one.local ? COFF_STORAGE_STATIC : COFF_STORAGE_EXTERNAL );
+		mine [ s ] = coff_add_symbol ( out, one.name, section, function ? 0 : static_cast < uint32_t > ( one.head ), one.local || one.weak ? COFF_STORAGE_STATIC : COFF_STORAGE_EXTERNAL );
 		out.symbols [ mine [ s ] ].type = function ? COFF_TYPE_FUNCTION : 0;
 		section_of [ s ] = section;
 
+		if ( one.weak )
+			weaken ( s, mine [ s ] );
+
 		if ( !one.second_name.empty ( ) )
 			out.symbols [ coff_add_symbol ( out, one.second_name, section, 0, COFF_STORAGE_EXTERNAL ) ].type = COFF_TYPE_FUNCTION;
+
+	}
+
+	for ( int32_t s = 0; s < module.symbols.count ( ); s++ ) {
+
+		const ir_symbol& one = module.symbols [ s ];
+
+		if ( mine [ s ] >= 0 || one.alias < 0 || section_of [ one.alias ] < 0 )
+			continue;
+
+		const ir_symbol& target = module.symbols [ one.alias ];
+
+		mine [ s ] = coff_add_symbol ( out, one.name, section_of [ one.alias ], target.kind == ir_symbol_kind::FUNCTION ? 0 : static_cast < uint32_t > ( target.head ), one.local || one.weak ? COFF_STORAGE_STATIC : COFF_STORAGE_EXTERNAL );
+		out.symbols [ mine [ s ] ].type = target.kind == ir_symbol_kind::FUNCTION ? COFF_TYPE_FUNCTION : 0;
+
+		if ( one.weak )
+			weaken ( s, mine [ s ] );
 
 	}
 
@@ -218,6 +249,14 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 			const ir_symbol& one = module.symbols [ s ];
 			bool weak = replaceable ( s );
+
+			if ( one.weak ) {
+
+				weaken ( s, coff_add_symbol ( out, "nothing", COFF_ABSOLUTE, 0, COFF_STORAGE_STATIC ) );
+
+				return mine [ s ];
+
+			}
 
 			mine [ s ] = coff_add_symbol ( out, one.name, COFF_UNDEFINED, 0, weak ? COFF_STORAGE_WEAK_EXTERNAL : COFF_STORAGE_EXTERNAL );
 			out.symbols [ mine [ s ] ].type = one.kind == ir_symbol_kind::FUNCTION ? COFF_TYPE_FUNCTION : 0;
@@ -283,6 +322,10 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 		}
 
 	}
+
+	for ( int32_t s = 0; s < module.symbols.count ( ); s++ )
+		if ( module.symbols [ s ].weak && section_of [ s ] > 0 )
+			mine [ s ] = out.symbols [ mine [ s ] ].fallback;
 
 	for ( int32_t s = 0; s < module.symbols.count ( ); s++ ) {
 

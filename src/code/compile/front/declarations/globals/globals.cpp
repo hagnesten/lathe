@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/globals/globals.h"
+#include "code/compile/front/plain_c/extras/extras.h"
 #include "code/compile/front/attached/attached.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
@@ -166,6 +167,9 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 	int32_t scope = named.scope >= 0 ? named.scope : t.current;
 	int32_t type = guides_ahead ( t, named.type, named.place );
 	type_kind kind = types_kind ( t.types, type );
+	attribute_set marks = given.marks;
+
+	read_join ( marks, named.marks );
 
 	if ( type == 0 ) {
 
@@ -278,9 +282,9 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		made.storage = storage_kind::GLOBAL;
 		made.scope = scope;
 		made.place = named.place;
-		made.tags = given.marks.tags;
+		made.tags = marks.tags;
 		made.extern_c = given.is_extern_c && !internal;
-		made.imported = ( ( given.marks.flags & READ_IMPORT ) != 0 || ( scopes_record_of ( t, scope ) >= 0 && t.records [ scopes_record_of ( t, scope ) ].imported ) ) && !defining;
+		made.imported = ( ( marks.flags & READ_IMPORT ) != 0 || ( scopes_record_of ( t, scope ) >= 0 && t.records [ scopes_record_of ( t, scope ) ].imported ) ) && !defining;
 		made.access = given.is_member && scopes_record_of ( t, scope ) >= 0 ? t.records [ scopes_record_of ( t, scope ) ].access : ENTITIES_PUBLIC;
 
 		stock::writer spelled;
@@ -356,14 +360,16 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	}
 
-	if ( given.marks.flags & READ_EXPORT )
+	if ( marks.flags & READ_EXPORT )
 		t.module.symbols [ t.variables [ index ].symbol ].exported = true;
 
-	if ( ( given.marks.flags & READ_ANY_COPY ) || ( given.is_inline && !t.module.symbols [ t.variables [ index ].symbol ].local ) )
+	if ( ( marks.flags & READ_ANY_COPY ) || ( given.is_inline && !t.module.symbols [ t.variables [ index ].symbol ].local ) )
 		t.module.symbols [ t.variables [ index ].symbol ].shared = true;
 
-	if ( given.marks.flags & ( READ_ANY_COPY | READ_USED ) )
+	if ( marks.flags & ( READ_ANY_COPY | READ_USED ) )
 		t.module.symbols [ t.variables [ index ].symbol ].kept = true;
+
+	extras_symbol ( t, t.variables [ index ].symbol, marks, named.place );
 
 	if ( !defining )
 		return;
@@ -396,7 +402,8 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 	if ( named.scope >= 0 )
 		t.current = declarations_inside ( t, named.scope );
 
-	declarations_learn ( t, index, given.is_constexpr );
+	if ( !marks.weak )
+		declarations_learn ( t, index, given.is_constexpr );
 
 	bool starts = t.starts_globals && t.c_year == 0 && !given.is_constexpr && !given.is_constinit && !given.is_thread_local;
 

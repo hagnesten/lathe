@@ -1,4 +1,5 @@
 #include "code/compile/front/calls/calls.h"
+#include "code/compile/front/plain_c/extras/extras.h"
 #include "code/compile/front/hidden_offsets/hidden_offsets.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/complex_values/complex_values.h"
@@ -1171,6 +1172,9 @@ bool code::calls_settle ( translation& t, int32_t function_index, int32_t place 
 
 int32_t code::calls_imported ( translation& t, int32_t symbol ) {
 
+	if ( t.module.symbols [ symbol ].weak )
+		return lower_load ( t, ir_type::I64, lower_symbol ( t, extras_slot ( t, symbol ) ) );
+
 	stock::writer name;
 
 	name.add ( "__imp_" ).add ( t.module.symbols [ symbol ].name );
@@ -1406,8 +1410,8 @@ code::operand code::calls_pointer ( translation& t, int32_t function_index ) {
 	if ( calls_is_member ( t, function_index ) )
 		return member_pointers_function ( t, function_index, t.at );
 
-	bool imported = ( t.functions [ function_index ].flags & FUNCTION_IMPORT ) != 0 && lower_live ( t );
 	int32_t symbol = calls_symbol ( t, function_index );
+	bool imported = ( ( t.functions [ function_index ].flags & FUNCTION_IMPORT ) != 0 || extras_may_lack ( t, symbol ) ) && lower_live ( t );
 	operand made;
 
 	made.kind = imported ? operand_kind::VALUE : operand_kind::CONSTANT;

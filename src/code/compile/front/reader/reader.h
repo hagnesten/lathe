@@ -16,6 +16,7 @@
 #define READ_LANES 0x800
 #define READ_ATTRIBUTE_COUNT 11
 #define READ_MOST_ALIGN 8192
+#define READ_LAST_ORDER 65535
 
 namespace code {
 
@@ -36,6 +37,11 @@ namespace code {
 		int32_t mode = -1;
 		int32_t tags = -1;
 		stock::text section;
+		stock::text alias;
+		int32_t starts = -1;
+		int32_t ends = -1;
+		int32_t cleanup = -1;
+		bool weak = false;
 
 	};
 
@@ -92,6 +98,8 @@ namespace code {
 	attribute_set read_skip_attributes ( translation& t );
 
 	void read_attribute_list ( translation& t, attribute_set& out );
+
+	int32_t read_order ( translation& t );
 
 	int32_t read_vector_size ( translation& t );
 

@@ -494,7 +494,7 @@ void code::declarations_after_parameters ( translation& t, declarator& out ) {
 
 	for ( ;; ) {
 
-		read_skip_attributes ( t );
+		read_join ( out.marks, read_attributes ( t ) );
 
 		if ( declarations_label ( t, out ) )
 			continue;

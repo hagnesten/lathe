@@ -441,6 +441,9 @@ code::elf_header code::elf_object_header_of ( const coff_section& one, uint16_t 
 		if ( one.name == known.linked && !stock::equal ( known.written, moved ? ELF_OBJECT_PLAIN : ELF_OBJECT_SEALED ) )
 			made.name = stock::text ( known.written );
 
+	if ( one.name.starts ( ".CRT$XCC" ) )
+		made.name = stock::writer ( ).add ( ".init_array" ).add ( one.name.part ( 8, one.name.size ( ) - 8 ) ).take ( );
+
 	if ( made.name == ELF_OBJECT_DIRECTIVES )
 		made.flags = ELF_OBJECT_LEFT_OUT;
 	else if ( coff_is_note ( one ) )
@@ -622,13 +625,16 @@ void code::elf_object_write_sections ( elf_writing& w ) {
 code::elf_symbol_entry code::elf_object_entry_of ( const elf_writing& w, int32_t symbol ) {
 
 	const coff_object& from = *w.from;
-	const coff_symbol& one = from.symbols [ symbol ];
+	const coff_symbol& given = from.symbols [ symbol ];
+	bool missing = given.fallback >= 0 && from.symbols [ given.fallback ].section == COFF_ABSOLUTE;
+	bool weak = missing || ( given.fallback >= 0 && from.symbols [ given.fallback ].name == given.name );
+	const coff_symbol& one = weak && !missing ? from.symbols [ given.fallback ] : given;
 	const coff_section* owner = one.section > 0 ? &from.sections [ one.section - 1 ] : nullptr;
 	bool shared = owner && ( owner->flags & COFF_LINK_COMDAT );
 	elf_symbol_entry made;
 
 	made.name = one.definition ? stock::text ( ) : one.name;
-	made.bind = !coff_is_global ( one ) ? ELF_OBJECT_LOCAL : shared ? ELF_OBJECT_WEAK : ELF_OBJECT_GLOBAL;
+	made.bind = weak ? ELF_OBJECT_WEAK : !coff_is_global ( one ) ? ELF_OBJECT_LOCAL : shared ? ELF_OBJECT_WEAK : ELF_OBJECT_GLOBAL;
 	made.section = owner ? w.number_of [ one.section - 1 ] : one.section == COFF_ABSOLUTE ? -ELF_OBJECT_NO_VALUE : one.value > 0 ? -ELF_OBJECT_COMMON : 0;
 	made.value = made.section == -ELF_OBJECT_COMMON ? 16 : one.value;
 	made.size = one.definition ? 0 : owner ? static_cast < uint64_t > ( owner->size - one.value ) : one.value;

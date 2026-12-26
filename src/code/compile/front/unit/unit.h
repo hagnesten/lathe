@@ -90,7 +90,8 @@ namespace code {
 		CAUGHT,
 		UNTHROWN,
 		FINALLY,
-		FINISHING
+		FINISHING,
+		ASKED
 
 	};
 
@@ -100,6 +101,14 @@ namespace code {
 		int32_t root = -1;
 		int64_t offset = 0;
 		int32_t value = -1;
+
+	};
+
+	struct symbol_alias {
+
+		int32_t symbol = -1;
+		stock::text name;
+		int32_t place = 0;
 
 	};
 
@@ -517,6 +526,7 @@ namespace code {
 		stock::list < int32_t > starters;
 		stock::list < token_span > loose;
 		stock::list < open_variable > open_variables;
+		stock::list < symbol_alias > aliases;
 		stock::list < counted_length > counted_lengths;
 		int32_t strings = 0;
 		int32_t lambdas = 0;

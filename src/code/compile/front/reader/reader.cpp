@@ -420,6 +420,22 @@ void code::read_attribute_list ( translation& t, attribute_set& out ) {
 
 		else if ( given && name == "mode" )
 			out.mode = read_peek ( t, 1 ).name;
+
+		else if ( given && name == "alias" && read_peek ( t, 1 ).kind == token_kind::STRING )
+			string_value ( read_peek ( t, 1 ).letters, read_peek ( t, 1 ).size, out.alias );
+
+		else if ( given && name == "cleanup" )
+			out.cleanup = t.at + 1;
+
+		else if ( name == "weak" )
+			out.weak = true;
+
+		else if ( name == "constructor" )
+			out.starts = given ? read_order ( t ) : READ_LAST_ORDER;
+
+		else if ( name == "destructor" )
+			out.ends = given ? read_order ( t ) : READ_LAST_ORDER;
+
 		else if ( name == "abi_tag" )
 			out.tags = read_tags ( t );
 
@@ -429,6 +445,17 @@ void code::read_attribute_list ( translation& t, attribute_set& out ) {
 	}
 
 	t.at = close + 1;
+
+}
+
+int32_t code::read_order ( translation& t ) {
+
+	int32_t place = t.at;
+	int32_t order = read_vector_size ( t );
+
+	t.at = place;
+
+	return order;
 
 }
 
@@ -551,6 +578,16 @@ void code::read_join ( attribute_set& into, const attribute_set& from ) {
 
 	if ( !from.section.empty ( ) )
 		into.section = from.section;
+
+	if ( !from.alias.empty ( ) )
+		into.alias = from.alias;
+
+	if ( from.cleanup >= 0 )
+		into.cleanup = from.cleanup;
+
+	into.starts = stock::max ( into.starts, from.starts );
+	into.ends = stock::max ( into.ends, from.ends );
+	into.weak = into.weak || from.weak;
 
 }
 

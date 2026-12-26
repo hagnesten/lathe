@@ -43,6 +43,7 @@
 #define IR_LANES_BYTE_AT 32
 #define IR_LANES_KEPT ( 1ll << 61 )
 #define IR_LANES_DIRECT ( 1ll << 62 )
+#define IR_RETURN_PLACE -4096
 
 namespace code {
 
@@ -313,6 +314,8 @@ namespace code {
 		bool shared = false;
 		bool firm = false;
 		bool kept = false;
+		bool weak = false;
+		int32_t alias = -1;
 		int32_t fallback = -1;
 		int32_t follows = -1;
 		int32_t function = -1;

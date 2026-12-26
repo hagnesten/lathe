@@ -266,6 +266,7 @@ SOURCES = \
 	src/code/compile/front/plain_c/atomic_values/atomic_values.cpp \
 	src/code/compile/front/plain_c/compounds/compounds.cpp \
 	src/code/compile/front/plain_c/counted/counted.cpp \
+	src/code/compile/front/plain_c/extras/extras.cpp \
 	src/code/compile/front/plain_c/filling/filling.cpp \
 	src/code/compile/front/plain_c/rules/rules.cpp \
 	src/code/compile/front/possible/possible.cpp \
@@ -2330,6 +2331,7 @@ HEADERS = \
 	src/code/compile/front/plain_c/atomic_values/atomic_values.h \
 	src/code/compile/front/plain_c/compounds/compounds.h \
 	src/code/compile/front/plain_c/counted/counted.h \
+	src/code/compile/front/plain_c/extras/extras.h \
 	src/code/compile/front/plain_c/filling/filling.h \
 	src/code/compile/front/plain_c/rules/rules.h \
 	src/code/compile/front/possible/possible.h \

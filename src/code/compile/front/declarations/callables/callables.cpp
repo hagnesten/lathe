@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/callables/callables.h"
+#include "code/compile/front/plain_c/extras/extras.h"
 #include "code/compile/front/attached/attached.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/comparisons/comparisons.h"
@@ -92,11 +93,14 @@ bool code::declarations_copies_own ( translation& t, int32_t record, const decla
 
 int32_t code::declarations_function ( translation& t, const specifiers& given, declarator& named, int32_t record_index ) {
 
+	attribute_set marks = given.marks;
 	int32_t scope = t.current;
 	int32_t record = record_index;
 	int32_t context = t.current;
 	bool instantiating = t.instantiating >= 0;
 	uint8_t qualifiers = types_at ( t.types, named.type ).qualifiers;
+
+	read_join ( marks, named.marks );
 
 	if ( qualifiers != 0 ) {
 
@@ -137,10 +141,10 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	uint32_t flags = 0;
 
-	if ( given.is_inline || given.is_constexpr || ( given.marks.flags & READ_INLINE ) || ( record >= 0 && scopes_templated ( t, record ) ) )
+	if ( given.is_inline || given.is_constexpr || ( marks.flags & READ_INLINE ) || ( record >= 0 && scopes_templated ( t, record ) ) )
 		flags |= FUNCTION_INLINE;
 
-	if ( given.is_constexpr || ( given.marks.flags & READ_ALLOCATOR ) )
+	if ( given.is_constexpr || ( marks.flags & READ_ALLOCATOR ) )
 		flags |= FUNCTION_CONSTEXPR;
 
 	if ( given.is_consteval )
@@ -149,19 +153,19 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.is_extern_c )
 		flags |= FUNCTION_EXTERN_C;
 
-	if ( given.marks.flags & READ_EXPORT )
+	if ( marks.flags & READ_EXPORT )
 		flags |= FUNCTION_EXPORT;
 
-	if ( given.marks.flags & READ_IMPORT )
+	if ( marks.flags & READ_IMPORT )
 		flags |= FUNCTION_IMPORT;
 
-	if ( ( given.marks.flags & READ_USED ) || ( t.c_year > 0 && given.is_inline && given.is_extern ) )
+	if ( ( marks.flags & READ_USED ) || ( t.c_year > 0 && given.is_inline && given.is_extern ) )
 		flags |= FUNCTION_USED;
 
-	if ( given.marks.flags & READ_NAKED )
+	if ( marks.flags & READ_NAKED )
 		flags |= FUNCTION_NAKED;
 
-	if ( given.marks.flags & READ_NO_BUILTIN )
+	if ( marks.flags & READ_NO_BUILTIN )
 		flags |= FUNCTION_NO_BUILTIN;
 
 	if ( ( given.is_static && record < 0 ) || ( !given.is_extern_c && ( linkage_internal_scope ( t, record >= 0 ? t.records [ record ].members : scope ) || linkage_internal_type ( t, named.type ) ) ) )
@@ -371,11 +375,11 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	}
 
-	if ( given.marks.flags & READ_NO_INLINE )
+	if ( marks.flags & READ_NO_INLINE )
 		t.functions [ index ].apart = true;
 
-	if ( given.marks.tags >= 0 )
-		t.functions [ index ].tags = given.marks.tags;
+	if ( marks.tags >= 0 )
+		t.functions [ index ].tags = marks.tags;
 
 	if ( instantiating )
 		t.instantiated = index;
@@ -418,6 +422,8 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	}
 
 	bool tried = named.tried || read_take ( t, KEYWORD_TRY );
+
+	extras_function ( t, index, marks );
 
 	if ( !read_mark ( t, "{" ) )
 		return index;
@@ -466,8 +472,8 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	else
 		made.context = named.scope >= 0 ? declarations_inside ( t, named.scope ) : made.context;
 
-	if ( !given.marks.section.empty ( ) )
-		made.section = given.marks.section;
+	if ( !marks.section.empty ( ) )
+		made.section = marks.section;
 
 	if ( specializing )
 		made.context = record >= 0 ? t.records [ record ].members : scope;

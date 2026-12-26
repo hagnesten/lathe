@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/units/units.h"
+#include "code/compile/front/plain_c/extras/extras.h"
 #include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/attached/attached.h"
 #include "code/compile/front/declarations/callables/callables.h"
@@ -37,6 +38,7 @@ void code::declarations_unit ( translation& t ) {
 	}
 
 	c_close_open ( t );
+	extras_close ( t );
 
 }
 

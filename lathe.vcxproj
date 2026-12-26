@@ -820,6 +820,10 @@
       <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\plain_c\extras\extras.cpp">
+      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\plain_c\filling\filling.cpp">
       <lathe_part>src/code/compile/front/outside/outside.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/fixed/names/names.cpp</lathe_quick_part>
@@ -8259,6 +8263,7 @@
     <ClInclude Include="src\code\compile\front\plain_c\atomic_values\atomic_values.h" />
     <ClInclude Include="src\code\compile\front\plain_c\compounds\compounds.h" />
     <ClInclude Include="src\code\compile\front\plain_c\counted\counted.h" />
+    <ClInclude Include="src\code\compile\front\plain_c\extras\extras.h" />
     <ClInclude Include="src\code\compile\front\plain_c\filling\filling.h" />
     <ClInclude Include="src\code\compile\front\plain_c\rules\rules.h" />
     <ClInclude Include="src\code\compile\front\possible\possible.h" />

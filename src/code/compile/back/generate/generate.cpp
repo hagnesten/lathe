@@ -180,6 +180,7 @@ bool code::generate_unit ( ir_module& module, generated_unit& out, stock::writer
 
 		generate_reach ( module.symbols [ symbol ].fallback, reached, seen );
 		generate_reach ( module.symbols [ symbol ].follows, reached, seen );
+		generate_reach ( module.symbols [ symbol ].alias, reached, seen );
 
 		for ( const ir_relocation& moved : module.symbols [ symbol ].relocations )
 			generate_reach ( moved.symbol, reached, seen );

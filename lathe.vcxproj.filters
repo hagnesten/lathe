@@ -658,6 +658,9 @@
     <Filter Include="src\code\compile\front\plain_c\counted">
       <UniqueIdentifier>{3E1E0179-B2F9-66FC-FE84-00E479414455}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\plain_c\extras">
+      <UniqueIdentifier>{A36F2A4C-6D12-5EAC-97BB-432DEF965E44}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\plain_c\filling">
       <UniqueIdentifier>{F0E1183C-AF22-2572-EBA5-49F77E77F499}</UniqueIdentifier>
     </Filter>
@@ -7398,6 +7401,9 @@
     <ClCompile Include="src\code\compile\front\plain_c\counted\counted.cpp">
       <Filter>src\code\compile\front\plain_c\counted</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\plain_c\extras\extras.cpp">
+      <Filter>src\code\compile\front\plain_c\extras</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\plain_c\filling\filling.cpp">
       <Filter>src\code\compile\front\plain_c\filling</Filter>
     </ClCompile>
@@ -13501,6 +13507,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\plain_c\counted\counted.h">
       <Filter>src\code\compile\front\plain_c\counted</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\plain_c\extras\extras.h">
+      <Filter>src\code\compile\front\plain_c\extras</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\plain_c\filling\filling.h">
       <Filter>src\code\compile\front\plain_c\filling</Filter>

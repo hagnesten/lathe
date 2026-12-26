@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/primary/primary.h"
+#include "code/compile/front/plain_c/extras/extras.h"
 #include "code/compile/front/captures/captures.h"
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 #include "code/compile/front/expressions/access/access.h"
@@ -478,7 +479,7 @@ code::operand code::expressions_variable_place ( translation& t, int32_t index, 
 
 		}
 
-		if ( one.imported ) {
+		if ( one.imported || ( extras_may_lack ( t, one.symbol ) && lower_live ( t ) ) ) {
 
 			made.value = calls_imported ( t, one.symbol );
 
