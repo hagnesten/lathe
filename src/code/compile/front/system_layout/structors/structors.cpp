@@ -178,12 +178,19 @@ void code::structors_emit ( translation& t, int32_t function_index ) {
 
 	} else if ( one.made == function_made::DESTROY_WHOLE ) {
 
+		cleanup_hold_vbases ( t, self, one.record );
 		cleanup_destroy_part ( t, self, owner.type, one.place );
-		cleanup_vbases ( t, self, one.record, one.place );
+		cleanup_vbases ( t, self, one.record, 0, one.place );
+
+	} else if ( dynamic_destroying ( t, one.record ) >= 0 ) {
+
+		dynamic_destroy_itself ( t, one.record, self, one.place );
 
 	} else {
 
+		dynamic_hold_release ( t, owner.type, { one.record, self, lower_constant ( t, ir_type::I64, owner.size ), owner.align } );
 		cleanup_destroy ( t, self, owner.type, one.place );
+		cleanup_next ( t, 0 );
 		dynamic_release_from ( t, one.record, false, false, self, lower_constant ( t, ir_type::I64, owner.size ), owner.align, true, one.place );
 
 	}

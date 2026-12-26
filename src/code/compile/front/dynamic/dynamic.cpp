@@ -129,9 +129,25 @@ code::operand code::dynamic_value ( int32_t type, int32_t value ) {
 
 }
 
+bool code::dynamic_counts_array ( translation& t, int32_t type ) {
+
+	int32_t plain = types_unqualified ( t.types, type );
+
+	while ( types_kind ( t.types, plain ) == type_kind::ARRAY )
+		plain = types_unqualified ( t.types, types_at ( t.types, plain ).base );
+
+	if ( types_kind ( t.types, plain ) != type_kind::RECORD )
+		return false;
+
+	int32_t found = scopes_find_here ( t, t.records [ types_at ( t.types, plain ).entity ].members, dynamic_name ( t, false, true ) );
+
+	return found >= 0 && dynamic_usual ( t, found, false, 0 ) < 0 && dynamic_usual ( t, found, true, 0 ) >= 0;
+
+}
+
 int64_t code::dynamic_cookie ( translation& t, int32_t type ) {
 
-	if ( !cleanup_needed ( t, type ) )
+	if ( !cleanup_needed ( t, type ) && !dynamic_counts_array ( t, type ) )
 		return 0;
 
 	int64_t align = scopes_align ( t, type );
@@ -527,7 +543,14 @@ void code::dynamic_destroy_each ( translation& t, int32_t object, int32_t elemen
 	int32_t index = lower_add ( t, ir_op::SUB, ir_type::I64, lower_load ( t, ir_type::I64, counter ), lower_constant ( t, ir_type::I64, 1 ) );
 
 	lower_store ( t, counter, index );
+
+	int32_t mark = cleanup_depth ( t );
+
+	if ( cleanup_careful ( t, element ) )
+		cleanup_hold_elements ( t, object, element, counter );
+
 	cleanup_destroy ( t, lower_add ( t, ir_op::ADD, ir_type::I64, object, lower_add ( t, ir_op::MUL, ir_type::I64, index, lower_constant ( t, ir_type::I64, size ) ) ), element, place );
+	cleanup_next ( t, mark );
 	lower_jump ( t, head );
 	lower_enter ( t, done );
 
@@ -827,6 +850,72 @@ int32_t code::dynamic_usual ( translation& t, int32_t found, bool sized, int32_t
 
 }
 
+void code::dynamic_hold_release ( translation& t, int32_t type, const memory_release& given ) {
+
+	if ( !lower_live ( t ) || !cleanup_careful ( t, type ) )
+		return;
+
+	cleanup_entry& entry = t.emissions [ t.emit ].cleanups.emplace ( );
+
+	entry.kind = cleanup_kind::MEMORY;
+	entry.scope = t.current;
+	entry.only_thrown = true;
+	entry.extra = t.emissions [ t.emit ].releases.count ( );
+	t.emissions [ t.emit ].releases.push ( given );
+
+}
+
+int32_t code::dynamic_destroying ( translation& t, int32_t record_index ) {
+
+	if ( record_index < 0 || t.std_scope < 0 )
+		return -1;
+
+	int32_t mark = scopes_find_here ( t, t.std_scope, names_intern ( t.names, "destroying_delete_t" ) );
+
+	if ( mark < 0 || t.symbols [ mark ].kind != symbol_kind::TYPE )
+		return -1;
+
+	for ( int32_t walk = scopes_find_here ( t, t.records [ record_index ].members, dynamic_name ( t, false, false ) ); walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		if ( t.symbols [ walk ].kind != symbol_kind::FUNCTION )
+			continue;
+
+		const type_entry type = types_at ( t.types, t.functions [ t.symbols [ walk ].entity ].type );
+
+		if ( type.count >= 2 && types_unqualified ( t.types, t.types.lists [ type.first + 1 ] ) == types_unqualified ( t.types, t.symbols [ mark ].type ) )
+			return t.symbols [ walk ].entity;
+
+	}
+
+	return -1;
+
+}
+
+void code::dynamic_destroy_itself ( translation& t, int32_t record_index, int32_t address, int32_t place ) {
+
+	int32_t chosen = dynamic_destroying ( t, record_index );
+	const type_entry type = types_at ( t.types, t.functions [ chosen ].type );
+	int32_t mark = types_unqualified ( t.types, t.types.lists [ type.first + 1 ] );
+	stock::list < operand > arguments;
+	operand& tag = ( arguments.push ( dynamic_value ( types_pointer ( t.types, t.records [ record_index ].type ), address ) ), arguments.emplace ( ) );
+
+	tag.kind = operand_kind::ADDRESS;
+	tag.type = mark;
+	tag.value = lower_slot ( t, 1, 1 );
+
+	for ( int32_t i = 2; i < type.count; i++ ) {
+
+		int32_t taken = t.types.lists [ type.first + i ];
+		bool align = taken == dynamic_align_type ( t );
+
+		arguments.push ( convert_constant ( align ? taken : types_size_type ( t.types ), align ? t.records [ record_index ].align : t.records [ record_index ].size ) );
+
+	}
+
+	calls_function ( t, chosen, -1, 0, arguments, place );
+
+}
+
 int32_t code::dynamic_trap ( translation& t ) {
 
 	const char* name = "(no operator delete)";
@@ -976,6 +1065,7 @@ code::operand code::dynamic_delete ( translation& t, bool global, int32_t place 
 	int32_t record_index = kind == type_kind::RECORD ? types_at ( t.types, pointee ).entity : -1;
 	int64_t size = scopes_size ( t, pointee );
 	int32_t align = scopes_align ( t, pointee );
+	int32_t mark = cleanup_depth ( t );
 	int32_t yes = lower_block ( t );
 	int32_t after = lower_block ( t );
 
@@ -992,7 +1082,9 @@ code::operand code::dynamic_delete ( translation& t, bool global, int32_t place 
 			int32_t total = lower_add ( t, ir_op::ADD, ir_type::I64, lower_add ( t, ir_op::MUL, ir_type::I64, count, lower_constant ( t, ir_type::I64, size ) ), lower_constant ( t, ir_type::I64, cookie ) );
 
 			throws_ended ( t, pointee );
+			dynamic_hold_release ( t, pointee, { record_index, lower_offset ( t, address, -cookie ), total, align, true, global } );
 			dynamic_destroy_each ( t, address, pointee, count, place );
+			cleanup_next ( t, mark );
 			dynamic_release ( t, record_index, true, global, lower_offset ( t, address, -cookie ), total, align, place );
 
 		} else {
@@ -1015,10 +1107,16 @@ code::operand code::dynamic_delete ( translation& t, bool global, int32_t place 
 			if ( global )
 				dynamic_release ( t, -1, false, true, whole, -1, align, place );
 
+		} else if ( !global && dynamic_destroying ( t, record_index ) >= 0 ) {
+
+			dynamic_destroy_itself ( t, record_index, address, place );
+
 		} else {
 
 			throws_ended ( t, pointee );
+			dynamic_hold_release ( t, pointee, { record_index, address, lower_constant ( t, ir_type::I64, size ), align, false, global } );
 			cleanup_destroy ( t, address, pointee, place );
+			cleanup_next ( t, mark );
 			dynamic_release ( t, record_index, false, global, address, lower_constant ( t, ir_type::I64, size ), align, place );
 
 		}
@@ -1360,6 +1458,27 @@ void code::dynamic_emit_deleting ( translation& t, int32_t function_index ) {
 	dynamic_free_if ( t, flags, record_index, true, start, total, align, place );
 	lower_return ( t, start );
 	lower_enter ( t, one );
+
+	if ( dynamic_destroying ( t, record_index ) >= 0 ) {
+
+		int32_t itself = lower_block ( t );
+		int32_t plain = lower_block ( t );
+
+		lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, lower_add ( t, ir_op::AND, ir_type::I32, flags, lower_constant ( t, ir_type::I32, DYNAMIC_DELETE_MEMORY ) ), lower_constant ( t, ir_type::I32, 0 ) ), itself, plain );
+		lower_enter ( t, itself );
+		dynamic_destroy_itself ( t, record_index, self, place );
+		lower_return ( t, self );
+		lower_enter ( t, plain );
+		cleanup_destroy ( t, self, type, place );
+		lower_return ( t, self );
+		statements_end ( t );
+		t.emit = previous;
+		templates_restore ( t, before );
+
+		return;
+
+	}
+
 	cleanup_destroy ( t, self, type, place );
 	dynamic_free_if ( t, flags, record_index, false, self, lower_constant ( t, ir_type::I64, size ), align, place );
 	lower_return ( t, self );

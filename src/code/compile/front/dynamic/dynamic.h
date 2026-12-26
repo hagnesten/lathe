@@ -23,6 +23,8 @@ namespace code {
 
 	operand dynamic_value ( int32_t type, int32_t value );
 
+	bool dynamic_counts_array ( translation& t, int32_t type );
+
 	int64_t dynamic_cookie ( translation& t, int32_t type );
 
 	bool dynamic_abstract ( const translation& t, int32_t record_index );
@@ -52,6 +54,12 @@ namespace code {
 	operand dynamic_delete ( translation& t, bool global, int32_t place );
 
 	int32_t dynamic_usual ( translation& t, int32_t found, bool sized, int32_t align_type );
+
+	void dynamic_hold_release ( translation& t, int32_t type, const memory_release& given );
+
+	int32_t dynamic_destroying ( translation& t, int32_t record_index );
+
+	void dynamic_destroy_itself ( translation& t, int32_t record_index, int32_t address, int32_t place );
 
 	int32_t dynamic_trap ( translation& t );
 

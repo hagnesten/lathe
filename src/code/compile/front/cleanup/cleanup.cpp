@@ -5,6 +5,7 @@
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/plain_c/extras/extras.h"
 #include "code/compile/front/permission/permission.h"
+#include "code/compile/front/possible/possible.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/exceptions/guards/guards.h"
@@ -65,12 +66,30 @@ void code::cleanup_fields ( translation& t, int32_t address, int32_t record_inde
 	if ( owner.is_union )
 		return;
 
+	int32_t mark = cleanup_depth ( t );
+
+	for ( int32_t i = 0; i < owner.bases.count ( ) && cleanup_careful ( t, owner.type ); i++ )
+		if ( !owner.base_virtual [ i ] ) {
+
+			shared_tables before = shared_enter ( t, record_index, owner.bases [ i ], address, owner.base_offsets [ i ] );
+
+			cleanup_hold ( t, lower_offset ( t, address, owner.base_offsets [ i ] ), t.records [ owner.bases [ i ] ].type, true, -1 );
+			shared_leave ( t, before );
+
+		}
+
+	for ( int32_t i = 0; i < owner.fields.count ( ) && cleanup_careful ( t, owner.type ); i++ )
+		cleanup_hold ( t, lower_offset ( t, address, t.fields [ owner.fields [ i ] ].offset ), t.fields [ owner.fields [ i ] ].type, false, -1 );
+
 	for ( int32_t i = owner.fields.count ( ) - 1; i >= 0; i-- ) {
 
 		const field member = t.fields [ owner.fields [ i ] ];
 
-		if ( cleanup_needed ( t, member.type ) )
-			cleanup_destroy ( t, lower_offset ( t, address, member.offset ), member.type, place );
+		if ( !cleanup_needed ( t, member.type ) )
+			continue;
+
+		cleanup_next ( t, mark );
+		cleanup_destroy ( t, lower_offset ( t, address, member.offset ), member.type, place );
 
 	}
 
@@ -78,6 +97,8 @@ void code::cleanup_fields ( translation& t, int32_t address, int32_t record_inde
 
 		if ( owner.base_virtual [ i ] || !cleanup_needed ( t, t.records [ owner.bases [ i ] ].type ) )
 			continue;
+
+		cleanup_next ( t, mark );
 
 		shared_tables before = shared_enter ( t, record_index, owner.bases [ i ], address, owner.base_offsets [ i ] );
 
@@ -114,14 +135,24 @@ void code::cleanup_destroy_as ( translation& t, int32_t address, int32_t type, b
 
 		if ( one.length <= CLEANUP_LOOP_ELEMENTS ) {
 
-			for ( int64_t i = one.length - 1; i >= 0; i-- )
+			int32_t mark = cleanup_depth ( t );
+
+			for ( int64_t i = 0; i < one.length && cleanup_careful ( t, one.base ); i++ )
+				cleanup_hold ( t, lower_offset ( t, address, i * size ), one.base, false, -1 );
+
+			for ( int64_t i = one.length - 1; i >= 0; i-- ) {
+
+				cleanup_next ( t, mark );
 				cleanup_destroy ( t, lower_offset ( t, address, i * size ), one.base, place );
+
+			}
 
 			return;
 
 		}
 
 		int32_t counter = lower_slot ( t, 8, 8 );
+		int32_t mark = cleanup_depth ( t );
 		int32_t head = lower_block ( t );
 		int32_t body = lower_block ( t );
 		int32_t done = lower_block ( t );
@@ -135,7 +166,12 @@ void code::cleanup_destroy_as ( translation& t, int32_t address, int32_t type, b
 		int32_t index = lower_add ( t, ir_op::SUB, ir_type::I64, lower_load ( t, ir_type::I64, counter ), lower_constant ( t, ir_type::I64, 1 ) );
 
 		lower_store ( t, counter, index );
+
+		if ( cleanup_careful ( t, one.base ) )
+			cleanup_hold_elements ( t, address, one.base, counter );
+
 		cleanup_destroy ( t, lower_add ( t, ir_op::ADD, ir_type::I64, address, lower_add ( t, ir_op::MUL, ir_type::I64, index, lower_constant ( t, ir_type::I64, size ) ) ), one.base, place );
+		cleanup_next ( t, mark );
 		lower_jump ( t, head );
 		lower_enter ( t, done );
 
@@ -149,6 +185,11 @@ void code::cleanup_destroy_as ( translation& t, int32_t address, int32_t type, b
 	int32_t destructor = t.records [ one.entity ].user_destructor ? cleanup_destructor ( t, one.entity ) : -1;
 
 	bool written = destructor >= 0 && ( t.functions [ destructor ].flags & FUNCTION_DEFAULTED ) == 0;
+	bool shares = !part && !( written && t.module.system == os::system_kind::LINUX );
+	int32_t mark = cleanup_depth ( t );
+
+	if ( shares )
+		cleanup_hold_vbases ( t, address, one.entity );
 
 	if ( written ) {
 
@@ -164,12 +205,45 @@ void code::cleanup_destroy_as ( translation& t, int32_t address, int32_t type, b
 
 	}
 
-	if ( !part && !( written && t.module.system == os::system_kind::LINUX ) )
-		cleanup_vbases ( t, address, one.entity, place );
+	if ( shares )
+		cleanup_vbases ( t, address, one.entity, mark, place );
 
 }
 
-void code::cleanup_vbases ( translation& t, int32_t address, int32_t record_index, int32_t place ) {
+bool code::cleanup_careful ( translation& t, int32_t type ) {
+
+	return t.emit >= 0 && t.exceptions && possible_destroy ( t, type ).throws;
+
+}
+
+void code::cleanup_next ( translation& t, int32_t mark ) {
+
+	if ( t.emit >= 0 && cleanup_depth ( t ) > mark )
+		t.emissions [ t.emit ].cleanups.cut ( cleanup_depth ( t ) - 1 );
+
+}
+
+void code::cleanup_hold_vbases ( translation& t, int32_t address, int32_t record_index ) {
+
+	if ( !lower_live ( t ) || t.records [ record_index ].vbases.empty ( ) || !cleanup_careful ( t, t.records [ record_index ].type ) )
+		return;
+
+	permission_view inside ( t, record_index );
+	const stock::list < int32_t > vbases = t.records [ record_index ].vbases;
+	const stock::list < int64_t > offsets = t.records [ record_index ].vbase_offsets;
+
+	for ( int32_t i = 0; i < vbases.count ( ); i++ ) {
+
+		shared_tables before = shared_enter ( t, record_index, vbases [ i ], address, offsets [ i ] );
+
+		cleanup_hold ( t, lower_offset ( t, address, offsets [ i ] ), t.records [ vbases [ i ] ].type, true, -1 );
+		shared_leave ( t, before );
+
+	}
+
+}
+
+void code::cleanup_vbases ( translation& t, int32_t address, int32_t record_index, int32_t mark, int32_t place ) {
 
 	permission_view inside ( t, record_index );
 	const stock::list < int32_t > vbases = t.records [ record_index ].vbases;
@@ -179,6 +253,8 @@ void code::cleanup_vbases ( translation& t, int32_t address, int32_t record_inde
 
 		if ( !cleanup_needed ( t, t.records [ vbases [ i ] ].type ) )
 			continue;
+
+		cleanup_next ( t, mark );
 
 		shared_tables before = shared_enter ( t, record_index, vbases [ i ], address, offsets [ i ] );
 
