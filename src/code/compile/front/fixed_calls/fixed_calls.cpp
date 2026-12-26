@@ -177,7 +177,7 @@ int32_t code::fixed_calls_lower ( translation& t, const supplied_function& calle
 			if ( !lower_live ( t ) )
 				return -1;
 
-			int32_t held = ir_incoming ( *lower_function ( t ), -8 );
+			int32_t held = ir_incoming ( *lower_function ( t ), t.module.processor == os::processor_kind::ARM64 ? IR_RETURN_PLACE : -8 );
 
 			return called.op == ir_op::LOAD ? lower_load ( t, result, held ) : held;
 
@@ -201,6 +201,16 @@ int32_t code::fixed_calls_lower ( translation& t, const supplied_function& calle
 			counted = lower_add ( t, ir_op::ADD, ir_type::I32, counted, lower_constant ( t, ir_type::I32, 1 ) );
 
 			return lower_add ( t, ir_op::SELECT, ir_type::I32, none, lower_constant ( t, ir_type::I32, 0 ), counted );
+
+		}
+
+		case supplied_kind::SIGN_BITS: {
+
+			int32_t sign = lower_add ( t, ir_op::SHR_S, last, values [ 0 ], lower_constant ( t, last, last == ir_type::I64 ? 63 : 31 ) );
+			int32_t changed = lower_add ( t, ir_op::SHL, last, lower_add ( t, ir_op::XOR, last, values [ 0 ], sign ), lower_constant ( t, last, 1 ) );
+			int32_t counted = lower_add ( t, called.op, last, lower_add ( t, ir_op::OR, last, changed, lower_constant ( t, last, 1 ) ) );
+
+			return last == ir_type::I64 ? lower_add ( t, ir_op::TRUNCATE, ir_type::I32, counted ) : counted;
 
 		}
 

@@ -16,6 +16,15 @@ int32_t code::expressions_atomic_load ( translation& t, ir_type width, int32_t a
 
 }
 
+int32_t code::expressions_atomic_changed ( translation& t, ir_op op, ir_type width, int32_t before, int32_t given ) {
+
+	if ( op != ir_op::NOT )
+		return lower_add ( t, op, width, before, given );
+
+	return lower_add ( t, ir_op::NOT, width, lower_add ( t, ir_op::AND, width, before, given ) );
+
+}
+
 int32_t code::expressions_atomic_change ( translation& t, ir_op op, ir_type width, int32_t address, int32_t given ) {
 
 	if ( op == ir_op::ADD )
@@ -36,7 +45,7 @@ int32_t code::expressions_atomic_change ( translation& t, ir_op op, ir_type widt
 	lower_enter ( t, again );
 
 	int32_t before = lower_phi ( t, width );
-	int32_t seen = lower_add ( t, ir_op::ATOMIC_CAS, width, address, before, lower_add ( t, op, width, before, given ) );
+	int32_t seen = lower_add ( t, ir_op::ATOMIC_CAS, width, address, before, expressions_atomic_changed ( t, op, width, before, given ) );
 
 	lower_phi_add ( t, before, start, first );
 	lower_phi_add ( t, before, again, seen );
@@ -194,7 +203,7 @@ code::operand code::expressions_atomic ( translation& t, const supplied_function
 			made.value = expressions_atomic_change ( t, called.op, width, address, given );
 
 			if ( called.kind == supplied_kind::ATOMIC_AFTER )
-				made.value = lower_add ( t, called.op, width, made.value, given );
+				made.value = expressions_atomic_changed ( t, called.op, width, made.value, given );
 
 			return made;
 

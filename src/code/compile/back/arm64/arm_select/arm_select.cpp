@@ -211,8 +211,14 @@ code::machine_operand code::arm_select_memory ( select_state& s, int32_t address
 	if ( one.op == ir_op::SLOT )
 		return machine_slot_memory ( s.slot_of [ address ], 0, size );
 
-	if ( one.op == ir_op::INCOMING )
+	if ( one.op == ir_op::INCOMING ) {
+
+		if ( one.number == IR_RETURN_PLACE )
+			s.into->calls = true;
+
 		return select_incoming ( one.number, size );
+
+	}
 
 	if ( one.op == ir_op::OUTGOING )
 		return machine_memory ( one.extra == 0 && s.into->takes_stack ? ARM_X29 : ARM_SP, one.number, size );

@@ -83,7 +83,7 @@ bool code::arm_assemble_resolve ( machine_operand& operand, const machine_functi
 	if ( operand.incoming != MACHINE_NOT_INCOMING ) {
 
 		operand.reg = frame.base;
-		operand.value += frame.size + frame.kept_size + operand.incoming;
+		operand.value += frame.size + ( operand.incoming == IR_RETURN_PLACE ? 8 : frame.kept_size + operand.incoming );
 		operand.incoming = MACHINE_NOT_INCOMING;
 
 	}

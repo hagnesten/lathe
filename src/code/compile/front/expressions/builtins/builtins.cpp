@@ -249,6 +249,8 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 		case supplied_kind::SAME_POINTER: return expressions_same_pointer ( t, place );
 		case supplied_kind::ASSUMED: return expressions_assumed ( t );
 		case supplied_kind::IGNORED: return expressions_ignored ( t );
+		case supplied_kind::PREFETCH: return expressions_prefetched ( t );
+		case supplied_kind::TYPE_CLASS: return expressions_type_class ( t );
 
 		case supplied_kind::EVALUATING:
 
@@ -675,6 +677,65 @@ code::operand code::expressions_ignored ( translation& t ) {
 	t.discard = discard;
 
 	return fine ? convert_constant ( types_builtin ( type_kind::INT ), 0 ) : expressions_bad ( );
+
+}
+
+code::operand code::expressions_prefetched ( translation& t ) {
+
+	operand made;
+
+	made.type = types_builtin ( type_kind::VOID );
+
+	do {
+
+		if ( expressions_is_bad ( expressions_assignment ( t ) ) )
+			return expressions_bad ( );
+
+	} while ( read_take_mark ( t, "," ) );
+
+	return made;
+
+}
+
+code::operand code::expressions_type_class ( translation& t ) {
+
+	bool discard = t.discard;
+
+	t.discard = true;
+
+	operand given = expressions_assignment ( t );
+
+	t.discard = discard;
+
+	if ( expressions_is_bad ( given ) )
+		return given;
+
+	int32_t type = types_unqualified ( t.types, types_referred ( t.types, given.type ) );
+	bool in_c = t.c_year > 0;
+	int32_t made = 1;
+
+	if ( given.kind == operand_kind::OVERLOADS )
+		return convert_constant ( types_builtin ( type_kind::INT ), 5 );
+
+	switch ( types_kind ( t.types, type ) ) {
+
+		case type_kind::VOID: made = 0; break;
+		case type_kind::ENUM: made = in_c ? 1 : 3; break;
+		case type_kind::BOOL: made = in_c ? 1 : 4; break;
+		case type_kind::POINTER:
+		case type_kind::ARRAY:
+		case type_kind::FUNCTION:
+		case type_kind::NULLPTR: made = 5; break;
+		case type_kind::MEMBER: made = types_kind ( t.types, types_at ( t.types, type ).base ) == type_kind::FUNCTION ? 12 : 7; break;
+		case type_kind::FLOAT:
+		case type_kind::DOUBLE:
+		case type_kind::LDOUBLE: made = 8; break;
+		case type_kind::RECORD: made = complex_part ( t, type ) != 0 ? 9 : t.records [ types_at ( t.types, type ).entity ].is_union ? 13 : 12; break;
+		default: break;
+
+	}
+
+	return convert_constant ( types_builtin ( type_kind::INT ), made );
 
 }
 

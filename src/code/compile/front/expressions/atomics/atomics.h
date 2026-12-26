@@ -9,6 +9,8 @@ namespace code {
 
 	int32_t expressions_atomic_load ( translation& t, ir_type width, int32_t address );
 
+	int32_t expressions_atomic_changed ( translation& t, ir_op op, ir_type width, int32_t before, int32_t given );
+
 	int32_t expressions_atomic_change ( translation& t, ir_op op, ir_type width, int32_t address, int32_t given );
 
 	int32_t expressions_atomic_compare ( translation& t, ir_type width, int32_t address, int32_t expected, int32_t wanted );

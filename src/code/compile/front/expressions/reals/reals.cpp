@@ -10,6 +10,20 @@ code::operand code::reals ( translation& t, const supplied_function& called, int
 	if ( called.kind == supplied_kind::REAL_CLASS )
 		return reals_class ( t, place );
 
+	if ( called.kind == supplied_kind::REAL_SIZE ) {
+
+		operand sized = convert_to ( t, expressions_assignment ( t ), types_builtin ( supplied_letter ( called.shape [ 0 ] ) ), place, false );
+
+		if ( expressions_is_bad ( sized ) )
+			return sized;
+
+		sized.value = reals_size ( t, lower_type ( t, sized.type ), convert_materialize ( t, sized ) );
+		sized.kind = operand_kind::VALUE;
+
+		return sized;
+
+	}
+
 	int32_t values [ 2 ] = { -1, -1 };
 	bool orders = called.kind == supplied_kind::REAL_ORDER;
 	int32_t type = reals_given ( t, orders ? 2 : 1, place, values );
@@ -21,11 +35,9 @@ code::operand code::reals ( translation& t, const supplied_function& called, int
 	operand made;
 
 	made.kind = operand_kind::VALUE;
-	made.type = called.kind == supplied_kind::REAL_SIZE ? type : types_builtin ( type_kind::INT );
+	made.type = types_builtin ( type_kind::INT );
 
-	if ( called.kind == supplied_kind::REAL_SIZE )
-		made.value = reals_size ( t, width, values [ 0 ] );
-	else if ( orders )
+	if ( orders )
 		made.value = lower_add ( t, ir_op::EXTEND_U, ir_type::I32, reals_order ( t, called.op, values [ 0 ], values [ 1 ] ) );
 	else
 		made.value = reals_test ( t, called.kind, width, values [ 0 ] );
