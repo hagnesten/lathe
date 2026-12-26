@@ -5,6 +5,7 @@
 #include "code/compile/front/expressions/lambdas/lambdas.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/outside/outside.h"
+#include "code/compile/front/statics/statics.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -394,10 +395,21 @@ int32_t code::instances_variable ( translation& t, int32_t template_index, const
 		t.symbols [ made ].type = type;
 		stock::lookup_set ( t.instances, static_cast < uint64_t > ( key ), made );
 
+		if ( given.is_thread_local )
+			t.module.symbols [ symbol ].kind = ir_symbol_kind::THREAD;
+
 		declarations_learn ( t, index, given.is_constexpr );
 
-		if ( scopes_complete ( t, type, named.place ) )
+		bool has_initializer = read_mark ( t, "=" ) || read_mark ( t, "{" ) || read_mark ( t, "(" );
+		bool starts = t.starts_globals && !given.is_constexpr && !given.is_constinit;
+
+		if ( scopes_complete ( t, type, named.place ) && starts )
+			statics_global ( t, index, type, has_initializer, named.place );
+		else if ( scopes_size ( t, type ) >= 0 )
 			initialize_global ( t, symbol, type, named.place );
+
+		if ( given.is_thread_local )
+			statics_make_thread ( t, symbol );
 
 	}
 

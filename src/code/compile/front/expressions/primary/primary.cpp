@@ -30,6 +30,7 @@
 #include "code/compile/front/suffixes/suffixes.h"
 #include "code/compile/front/supplied/supplied.h"
 #include "code/compile/front/traits/traits.h"
+#include "code/compile/front/threading/threading.h"
 #include "code/compile/front/types/types.h"
 
 code::operand code::expressions_postfix ( translation& t, operand base ) {
@@ -496,7 +497,17 @@ code::operand code::expressions_variable_place ( translation& t, int32_t index, 
 
 		if ( t.module.symbols [ one.symbol ].kind == ir_symbol_kind::THREAD ) {
 
+			if ( !t.discard && lower_live ( t ) )
+				threading_ready ( t, index );
+
 			made.value = lower_thread_address ( t, one.symbol, statics_thread_support ( t ) );
+
+			if ( types_is_reference ( t.types, one.type ) ) {
+
+				made.type = types_referred ( t.types, one.type );
+				made.value = lower_load ( t, ir_type::I64, made.value );
+
+			}
 
 			return made;
 

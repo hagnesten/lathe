@@ -258,8 +258,10 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 			}
 
+			bool thread = one.kind == ir_symbol_kind::THREAD && module.system == os::system_kind::LINUX;
+
 			mine [ s ] = coff_add_symbol ( out, one.name, COFF_UNDEFINED, 0, weak ? COFF_STORAGE_WEAK_EXTERNAL : COFF_STORAGE_EXTERNAL );
-			out.symbols [ mine [ s ] ].type = one.kind == ir_symbol_kind::FUNCTION ? COFF_TYPE_FUNCTION : 0;
+			out.symbols [ mine [ s ] ].type = one.kind == ir_symbol_kind::FUNCTION ? COFF_TYPE_FUNCTION : thread ? COFF_TYPE_THREAD : 0;
 
 			if ( weak ) {
 

@@ -308,6 +308,7 @@ SOURCES = \
 	src/code/compile/front/system_names/tree/tree.cpp \
 	src/code/compile/front/system_rtti/system_rtti.cpp \
 	src/code/compile/front/templates/templates.cpp \
+	src/code/compile/front/threading/threading.cpp \
 	src/code/compile/front/throws/throws.cpp \
 	src/code/compile/front/trail/trail.cpp \
 	src/code/compile/front/traits/traits.cpp \
@@ -2373,6 +2374,7 @@ HEADERS = \
 	src/code/compile/front/system_names/tree/tree.h \
 	src/code/compile/front/system_rtti/system_rtti.h \
 	src/code/compile/front/templates/templates.h \
+	src/code/compile/front/threading/threading.h \
 	src/code/compile/front/throws/throws.h \
 	src/code/compile/front/trail/trail.h \
 	src/code/compile/front/traits/traits.h \

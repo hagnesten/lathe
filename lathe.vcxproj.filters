@@ -793,6 +793,9 @@
     <Filter Include="src\code\compile\front\templates">
       <UniqueIdentifier>{AB522B9A-3C21-3BF5-C0E3-3478D16A82A7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\threading">
+      <UniqueIdentifier>{14121F11-F2DB-5FEA-B562-430FC6FC593D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\throws">
       <UniqueIdentifier>{5CCEA24F-616C-D9BE-A4BF-0243451A1D26}</UniqueIdentifier>
     </Filter>
@@ -7527,6 +7530,9 @@
     <ClCompile Include="src\code\compile\front\templates\templates.cpp">
       <Filter>src\code\compile\front\templates</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\threading\threading.cpp">
+      <Filter>src\code\compile\front\threading</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\throws\throws.cpp">
       <Filter>src\code\compile\front\throws</Filter>
     </ClCompile>
@@ -13633,6 +13639,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\templates\templates.h">
       <Filter>src\code\compile\front\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\threading\threading.h">
+      <Filter>src\code\compile\front\threading</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\throws\throws.h">
       <Filter>src\code\compile\front\throws</Filter>

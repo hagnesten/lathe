@@ -645,6 +645,8 @@ code::elf_symbol_entry code::elf_object_entry_of ( const elf_writing& w, int32_t
 		made.kind = ELF_OBJECT_FUNCTION;
 	else if ( owner )
 		made.kind = owner->name.starts ( ".tls" ) ? ELF_OBJECT_THREAD : ELF_OBJECT_DATA;
+	else if ( one.type == COFF_TYPE_THREAD )
+		made.kind = ELF_OBJECT_THREAD;
 
 	return made;
 

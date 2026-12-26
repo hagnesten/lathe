@@ -19,6 +19,7 @@
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/system_layout/images/images.h"
 #include "code/compile/front/system_names/linked/linked.h"
+#include "code/compile/front/threading/threading.h"
 
 void code::statics_local ( translation& t, const specifiers& given ) {
 
@@ -232,8 +233,21 @@ void code::statics_one ( translation& t, const specifiers& given, declarator& na
 
 		}
 
-		read_problem ( t, named.place, "a thread_local set at run time is not supported yet; give it a constant value" );
-		statics_skip_initializer ( t );
+		if ( t.c_year > 0 ) {
+
+			read_problem ( t, named.place, "a thread_local set at run time needs C++; give it a constant value" );
+			statics_skip_initializer ( t );
+
+			return;
+
+		}
+
+		stock::writer whole;
+
+		whole.add ( t.module.symbols [ symbol ].name );
+		statics_data ( t, whole, scopes_size ( t, type ), scopes_align ( t, type ), t.module.functions [ t.emissions [ t.emit ].ir ].symbol );
+		declarations_mark ( t, symbol, given, named );
+		threading_local ( t, index, type, has_initializer, named.place );
 
 		return;
 
@@ -265,11 +279,20 @@ int32_t code::statics_held ( translation& t, int32_t symbol, int32_t type ) {
 	stock::writer kept;
 
 	if ( t.module.system == os::system_kind::LINUX && !t.module.symbols [ symbol ].local )
-		kept.add ( "_ZGR" ).add ( name.starts ( "_Z" ) ? name.part ( 2, name.size ( ) - 2 ) : name ).letter ( '_' );
+		statics_special_name ( t, symbol, "_ZGR", kept );
 	else
 		kept.add ( name ).add ( "@value" );
 
-	return statics_data ( t, kept, scopes_size ( t, type ), scopes_align ( t, type ), symbol );
+	if ( t.module.system == os::system_kind::LINUX && !t.module.symbols [ symbol ].local )
+		kept.letter ( '_' );
+
+	bool threaded = threading_is ( t, symbol );
+	int32_t made = statics_data ( t, kept, scopes_size ( t, type ), scopes_align ( t, type ), symbol );
+
+	if ( threaded )
+		statics_make_thread ( t, made );
+
+	return made;
 
 }
 
@@ -294,7 +317,7 @@ void code::statics_refer ( translation& t, int32_t symbol, int32_t type, int32_t
 		int32_t holder = statics_held ( t, symbol, referred );
 		init_place at;
 
-		target = lower_symbol ( t, holder );
+		target = threading_address ( t, holder );
 		at.address = target;
 
 		if ( value.kind == operand_kind::BRACED ) {
@@ -326,7 +349,20 @@ void code::statics_refer ( translation& t, int32_t symbol, int32_t type, int32_t
 
 	}
 
-	lower_store ( t, lower_symbol ( t, symbol ), target );
+	lower_store ( t, threading_address ( t, symbol ), target );
+
+}
+
+void code::statics_special_name ( const translation& t, int32_t symbol, const char* prefix, stock::writer& out ) {
+
+	const stock::text& name = t.module.symbols [ symbol ].name;
+
+	out.add ( prefix );
+
+	if ( name.starts ( "_Z" ) )
+		out.add ( name.part ( 2, name.size ( ) - 2 ) );
+	else
+		out.number ( name.size ( ) ).add ( name );
 
 }
 
@@ -337,7 +373,7 @@ void code::statics_guard_name ( const translation& t, int32_t symbol, stock::wri
 	if ( t.module.system != os::system_kind::LINUX || t.module.symbols [ symbol ].local )
 		out.add ( name ).add ( "@guard" );
 	else
-		out.add ( "_ZGV" ).add ( name.starts ( "_Z" ) ? name.part ( 2, name.size ( ) - 2 ) : name );
+		statics_special_name ( t, symbol, "_ZGV", out );
 
 }
 
@@ -600,7 +636,7 @@ int32_t code::statics_destroyer ( translation& t, int32_t variable_index, int32_
 void code::statics_build ( translation& t, int32_t variable_index, int32_t symbol, int32_t type, bool has_initializer, int32_t place ) {
 
 	int32_t mark = cleanup_mark ( t );
-	int32_t address = lower_symbol ( t, symbol );
+	int32_t address = threading_address ( t, symbol );
 
 	if ( types_is_reference ( t.types, type ) ) {
 
@@ -630,6 +666,7 @@ bool code::statics_global ( translation& t, int32_t variable_index, int32_t type
 
 	int32_t symbol = t.variables [ variable_index ].symbol;
 	int32_t start = t.at;
+	bool threaded = threading_is ( t, symbol );
 
 	if ( !cleanup_needed ( t, type ) && statics_constant ( t, symbol, type, place ) )
 		return true;
@@ -641,6 +678,10 @@ bool code::statics_global ( translation& t, int32_t variable_index, int32_t type
 
 	name.add ( t.module.symbols [ symbol ].name );
 	statics_data ( t, name, scopes_size ( t, type ), scopes_align ( t, type ), symbol );
+
+	if ( threaded )
+		statics_make_thread ( t, symbol );
+
 	spelled.add ( name.get ( ), name.size ( ) ).add ( "@start" );
 	made.name = names_intern ( t.names, spelled.get ( ), spelled.size ( ) );
 	made.scope = t.current;
@@ -679,6 +720,9 @@ void code::statics_start ( translation& t, int32_t variable_index ) {
 
 	t.variables [ variable_index ].starter = -1;
 
+	if ( threading_is ( t, symbol ) )
+		return threading_start ( t, variable_index, starter );
+
 	if ( !t.module.symbols [ symbol ].shared && starting_takes ( t, starter ) )
 		return;
 
@@ -714,9 +758,11 @@ void code::statics_emit_starter ( translation& t, int32_t function_index ) {
 	statements_begin ( t, function_index, -1 );
 	t.at = one.body_first;
 
-	if ( t.module.system == os::system_kind::LINUX && t.module.symbols [ target.symbol ].shared ) {
+	bool threaded = threading_is ( t, target.symbol );
 
-		int32_t guard = lower_symbol ( t, statics_guard ( t, one.target, target.symbol, target.symbol ) );
+	if ( ( t.module.system == os::system_kind::LINUX || threaded ) && t.module.symbols [ target.symbol ].shared ) {
+
+		int32_t guard = threaded ? threading_address ( t, threading_variable_guard ( t, target.symbol ) ) : lower_symbol ( t, statics_guard ( t, one.target, target.symbol, target.symbol ) );
 		int32_t build = lower_block ( t );
 		int32_t done = lower_block ( t );
 
@@ -739,6 +785,10 @@ void code::statics_at_exit ( translation& t, int32_t variable_index, int32_t pla
 
 	const char* name = "atexit";
 	int32_t destroyer = statics_destroyer ( t, variable_index, place );
+
+	if ( threading_is ( t, t.variables [ variable_index ].symbol ) )
+		return threading_leave ( t, calls_symbol ( t, destroyer ) );
+
 	int32_t pointer = lower_symbol ( t, calls_symbol ( t, destroyer ) );
 	int32_t fallback = statics_nothing ( t );
 	int32_t symbol = ir_symbol_find ( t.module, name, stock::length ( name ) );
@@ -764,7 +814,7 @@ void code::statics_emit_destroyer ( translation& t, int32_t function_index ) {
 
 	const variable target = t.variables [ t.functions [ function_index ].target ];
 
-	cleanup_destroy ( t, lower_symbol ( t, target.symbol ), target.type, t.functions [ function_index ].place );
+	cleanup_destroy ( t, threading_address ( t, target.symbol ), target.type, t.functions [ function_index ].place );
 	statements_end ( t );
 	t.emit = previous;
 	templates_restore ( t, before );

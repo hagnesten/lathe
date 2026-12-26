@@ -525,6 +525,9 @@ namespace code {
 		int32_t exporting = 0;
 		int32_t starting = -1;
 		stock::list < int32_t > starters;
+		int32_t threading = -1;
+		stock::list < int32_t > thread_starters;
+		bool thread_leaves = false;
 		stock::list < token_span > loose;
 		stock::list < open_variable > open_variables;
 		stock::list < symbol_alias > aliases;

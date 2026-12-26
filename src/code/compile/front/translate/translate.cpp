@@ -13,6 +13,7 @@
 #include "code/compile/front/system_layout/images/images.h"
 #include "code/compile/front/system_layout/structors/structors.h"
 #include "code/compile/front/system_layout/thunks/thunks.h"
+#include "code/compile/front/threading/threading.h"
 #include "code/compile/front/exceptions/support/support.h"
 #include "code/compile/front/exceptions/thrown/thrown.h"
 
@@ -181,6 +182,7 @@ void code::translate_function ( translation& t, int32_t index ) {
 		case function_made::THROWN_DESTROY: thrown_emit ( t, index ); break;
 		case function_made::GLOBAL_START: statics_emit_starter ( t, index ); break;
 		case function_made::MODULE_START: starting_emit ( t, index ); break;
+		case function_made::THREAD_START: threading_emit ( t, index ); break;
 		case function_made::CLOSURE_ENTRY: closures_emit_entry ( t, index ); break;
 		case function_made::THUNK: linux ? thunks_emit ( t, index ) : dynamic_forward ( t, index ); break;
 		case function_made::VIRTUAL_ENTRY: member_pointers_emit_entry ( t, index ); break;

@@ -335,8 +335,12 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		t.module.symbols [ symbol ].local = internal;
 		t.module.symbols [ symbol ].shared = !internal && ( given.is_inline || ( given.is_member && ( !given.is_extern || scopes_templated ( t, scopes_record_of ( t, scope ) ) ) ) );
 
-		if ( given.is_thread_local )
+		if ( given.is_thread_local ) {
+
 			t.module.symbols [ symbol ].kind = ir_symbol_kind::THREAD;
+			t.variables [ index ].thread_unsure = t.c_year == 0 && !given.is_constinit;
+
+		}
 
 		t.module.symbols [ symbol ].file = t.tokens [ named.place ].file;
 		t.module.symbols [ symbol ].line = t.tokens [ named.place ].line;
@@ -405,14 +409,18 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 	if ( !marks.weak )
 		declarations_learn ( t, index, given.is_constexpr );
 
-	bool starts = t.starts_globals && t.c_year == 0 && !given.is_constexpr && !given.is_constinit && !given.is_thread_local;
+	bool starts = t.starts_globals && t.c_year == 0 && !given.is_constexpr && !given.is_constinit;
 
 	if ( scopes_complete ( t, type, named.place ) && ( starts ? statics_global ( t, index, type, has_initializer, named.place ) : initialize_global ( t, symbol, type, named.place ) ) )
 		declarations_mark ( t, symbol, given, named );
 
 	t.current = outside;
 
-	if ( given.is_thread_local )
+	if ( given.is_thread_local ) {
+
 		statics_make_thread ( t, symbol );
+		t.variables [ index ].thread_unsure = false;
+
+	}
 
 }

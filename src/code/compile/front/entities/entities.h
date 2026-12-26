@@ -97,6 +97,7 @@ namespace code {
 		THROWN_DESTROY,
 		GLOBAL_START,
 		MODULE_START,
+		THREAD_START,
 		THUNK,
 		VIRTUAL_ENTRY,
 		CLOSURE_POINTER,
@@ -175,6 +176,9 @@ namespace code {
 		bool imported = false;
 		bool identity = false;
 		int32_t starter = -1;
+		int32_t thread_start = -1;
+		int32_t thread_guard = -1;
+		bool thread_unsure = false;
 		int32_t scope = ENTITIES_GLOBAL_SCOPE;
 		int32_t instance = 0;
 		uint8_t access = ENTITIES_PUBLIC;

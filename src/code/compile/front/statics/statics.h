@@ -43,6 +43,8 @@ namespace code {
 
 	bool statics_constant ( translation& t, int32_t symbol, int32_t type, int32_t place );
 
+	void statics_special_name ( const translation& t, int32_t symbol, const char* prefix, stock::writer& out );
+
 	void statics_guard_name ( const translation& t, int32_t symbol, stock::writer& out );
 
 	int32_t statics_guard ( translation& t, int32_t variable_index, int32_t symbol, int32_t owner );

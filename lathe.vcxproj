@@ -988,6 +988,10 @@
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\threading\threading.cpp">
+      <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\throws\throws.cpp">
       <lathe_part>src/code/compile/front/supplied/supplied.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
@@ -8305,6 +8309,7 @@
     <ClInclude Include="src\code\compile\front\system_names\tree\tree.h" />
     <ClInclude Include="src\code\compile\front\system_rtti\system_rtti.h" />
     <ClInclude Include="src\code\compile\front\templates\templates.h" />
+    <ClInclude Include="src\code\compile\front\threading\threading.h" />
     <ClInclude Include="src\code\compile\front\throws\throws.h" />
     <ClInclude Include="src\code\compile\front\trail\trail.h" />
     <ClInclude Include="src\code\compile\front\traits\traits.h" />
