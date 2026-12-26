@@ -34,6 +34,7 @@
 #include "workshop/views/roving/roving.h"
 #include "workshop/views/deciding/deciding.h"
 #include "workshop/views/enacting/enacting.h"
+#include "workshop/views/paging/paging.h"
 #include "workshop/views/proving/proving.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/settings/settings.h"
@@ -106,7 +107,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::MIND, "mind", "Mind", "Project", gui::glyph::BRANCH, view_home::BELOW, views_deciding },
 	{ dock_view::DEEDS, "deeds", "Deeds", "Project", gui::glyph::BRANCH, view_home::BELOW, views_enacting },
 	{ dock_view::TRIALS, "trials", "Trials", "Project", gui::glyph::PLAY, view_home::BELOW, views_proving },
-	{ dock_view::WINDOWS, "windows", "Game Windows", "Project", gui::glyph::LIST, view_home::RIGHT, views_panes }
+	{ dock_view::WINDOWS, "windows", "Game Windows", "Project", gui::glyph::LIST, view_home::RIGHT, views_panes },
+	{ dock_view::PAGE, "page", "Page", "Project", gui::glyph::LAYERS, view_home::MIDDLE, views_paging }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

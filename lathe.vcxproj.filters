@@ -6409,6 +6409,9 @@
     <Filter Include="src\workshop\pacing">
       <UniqueIdentifier>{8DDE3109-39C8-D062-BC63-F8F3A398A162}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\paging">
+      <UniqueIdentifier>{04562320-17D0-798A-9077-9B1D41B0310D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\panels">
       <UniqueIdentifier>{9C1E732B-D8A2-5C9B-2C10-0BADF52451A7}</UniqueIdentifier>
     </Filter>
@@ -6924,6 +6927,9 @@
     </Filter>
     <Filter Include="src\workshop\views\output">
       <UniqueIdentifier>{393E4736-8602-2057-CEAB-FACBF53EDBF8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\paging">
+      <UniqueIdentifier>{72EF803B-03B5-749B-7389-0065475D272F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\palette">
       <UniqueIdentifier>{568C4817-A899-65CF-D55D-20A9A20BC42F}</UniqueIdentifier>
@@ -12912,6 +12918,9 @@
     <ClCompile Include="src\workshop\pacing\pacing.cpp">
       <Filter>src\workshop\pacing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\paging\paging.cpp">
+      <Filter>src\workshop\paging</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\panels\panels.cpp">
       <Filter>src\workshop\panels</Filter>
     </ClCompile>
@@ -13421,6 +13430,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\output\output.cpp">
       <Filter>src\workshop\views\output</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\paging\paging.cpp">
+      <Filter>src\workshop\views\paging</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\palette\palette.cpp">
       <Filter>src\workshop\views\palette</Filter>
@@ -19664,6 +19676,9 @@
     <ClInclude Include="src\workshop\pacing\pacing.h">
       <Filter>src\workshop\pacing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\paging\paging.h">
+      <Filter>src\workshop\paging</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\panels\panels.h">
       <Filter>src\workshop\panels</Filter>
     </ClInclude>
@@ -20173,6 +20188,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\output\output.h">
       <Filter>src\workshop\views\output</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\paging\paging.h">
+      <Filter>src\workshop\views\paging</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\palette\palette.h">
       <Filter>src\workshop\views\palette</Filter>

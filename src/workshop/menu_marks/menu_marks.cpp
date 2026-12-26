@@ -10,6 +10,7 @@ constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 	{ "Create trial", gui::glyph::ADD },
 	{ "Mind", gui::glyph::BRANCH },
 	{ "Deeds", gui::glyph::BRANCH },
+	{ "Interface page", gui::glyph::LAYERS },
 	{ "Terrain", gui::glyph::BRUSH },
 	{ "Terrain brush", gui::glyph::BRUSH },
 	{ "Tools", gui::glyph::HAMMER },

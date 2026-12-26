@@ -203,6 +203,20 @@ A page is a `.page` file with a list of widgets. Each has a `kind`, and those th
 
 The kinds are `column`, `row`, `panel`, `grid`, `scroller`, `list`, `screen`, `marker` and `tip`, which hold others, and `label`, `button`, `check`, `slider`, `picture`, `progress`, `prompt`, `space` and `part`. A page never writes to the world: a click presses an input action, so it works the same in a replay and in an online game.
 
+### The Page view
+
+Component > Logic > Interface page writes a page and gives it to the selected entity, and a double click on a page in Content opens it. The Page view (Window > Project > Page) then shows it: the page in the middle, laid out for a screen size of your choice, and beside it the list of its widgets and the fields of the selected one.
+
+- **Add widget** puts a new widget into the selected holder, or after the selected widget. **Put in** puts a holder around it.
+- Drag a widget into another holder or to another place in its own. A line shows where it will go. A pinned widget moves freely instead, away from its pin.
+- Drag the small square at its corner to size it.
+- **More screens** shows an upright phone and a tablet beside the chosen screen, and **Boxes** outlines every widget.
+- A double click on a part opens its page. `page_part` writes a widget to a page of its own and places it here as a part.
+
+The view draws with the game's own style sheet and string tables. Widgets that are hidden or switched off in the game are drawn all the same, so you can work on them. A value the open scene has is shown as it is; one it does not have shows in braces. Of several screens in a page it draws the one that holds the selection, and a tip shows while it or something in it is selected. The pointer does not use the widgets here: play the game or open the [Interface view](#the-interface-view) for that.
+
+Every change is a step to undo. The actions are `page_create`, `page_add`, `page_set`, `page_place`, `page_move`, `page_copy`, `page_wrap`, `page_part`, `page_remove`, `page_given`, `page_read` and `page_edit`.
+
 ### Values in a page
 
 Words take values in braces. `{health.now}` is the field `now` of the component `health`; a digit after a colon is the number of decimals. `value`, `least`, `most`, `repeat`, `shown` and `enabled` take a value without braces.

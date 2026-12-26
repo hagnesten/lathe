@@ -1981,6 +1981,7 @@ SOURCES = \
 	src/workshop/outfitting/outfitting.cpp \
 	src/workshop/overlaying/overlaying.cpp \
 	src/workshop/pacing/pacing.cpp \
+	src/workshop/paging/paging.cpp \
 	src/workshop/panels/panels.cpp \
 	src/workshop/paning/paning.cpp \
 	src/workshop/parcels/parcels.cpp \
@@ -2151,6 +2152,7 @@ SOURCES = \
 	src/workshop/views/order/order.cpp \
 	src/workshop/views/outfit/outfit.cpp \
 	src/workshop/views/output/output.cpp \
+	src/workshop/views/paging/paging.cpp \
 	src/workshop/views/palette/palette.cpp \
 	src/workshop/views/panes/panes.cpp \
 	src/workshop/views/parameters/parameters.cpp \
@@ -4247,6 +4249,7 @@ HEADERS = \
 	src/workshop/outfitting/outfitting.h \
 	src/workshop/overlaying/overlaying.h \
 	src/workshop/pacing/pacing.h \
+	src/workshop/paging/paging.h \
 	src/workshop/panels/panels.h \
 	src/workshop/paning/paning.h \
 	src/workshop/parcels/parcels.h \
@@ -4417,6 +4420,7 @@ HEADERS = \
 	src/workshop/views/order/order.h \
 	src/workshop/views/outfit/outfit.h \
 	src/workshop/views/output/output.h \
+	src/workshop/views/paging/paging.h \
 	src/workshop/views/palette/palette.h \
 	src/workshop/views/panes/panes.h \
 	src/workshop/views/parameters/parameters.h \

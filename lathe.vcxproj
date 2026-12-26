@@ -7568,6 +7568,10 @@
       <lathe_part>src/workshop/livery/livery.cpp</lathe_part>
       <lathe_quick_part>src/workshop/livery/livery.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\paging\paging.cpp">
+      <lathe_part>src/workshop/livery/livery.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/livery/livery.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\panels\panels.cpp">
       <lathe_part>src/workshop/livery/livery.cpp</lathe_part>
       <lathe_quick_part>src/workshop/livery/livery.cpp</lathe_quick_part>
@@ -8248,6 +8252,10 @@
       <lathe_part>src/workshop/views/lamps/lamps.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/items/items.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\paging\paging.cpp">
+      <lathe_part>src/workshop/views/lamps/lamps.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/views/items/items.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\palette\palette.cpp">
       <lathe_part>src/workshop/views/lamps/lamps.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/items/items.cpp</lathe_quick_part>
@@ -8342,91 +8350,91 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\sketches\sketches.cpp">
       <lathe_part>src/workshop/views/profiler/profiler.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/items/items.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\space\space.cpp">
       <lathe_part>src/workshop/views/profiler/profiler.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\spread\spread.cpp">
       <lathe_part>src/workshop/views/profiler/profiler.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\stances\stances.cpp">
       <lathe_part>src/workshop/views/profiler/profiler.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\start\start.cpp">
       <lathe_part>src/workshop/views/profiler/profiler.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\states\states.cpp">
       <lathe_part>src/workshop/views/profiler/profiler.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\stepping\stepping.cpp">
       <lathe_part>src/workshop/views/profiler/profiler.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\tabbing\tabbing.cpp">
       <lathe_part>src/workshop/views/profiler/profiler.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\table\table.cpp">
       <lathe_part>src/workshop/views/profiler/profiler.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\tilesheets\tilesheets.cpp">
       <lathe_part>src/workshop/views/profiler/profiler.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\tone\tone.cpp">
       <lathe_part>src/workshop/views/tone/tone.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\tree\tree.cpp">
       <lathe_part>src/workshop/views/tone/tone.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\trials\trials.cpp">
       <lathe_part>src/workshop/views/tone/tone.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\turned\turned.cpp">
       <lathe_part>src/workshop/views/tone/tone.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\tutorial\tutorial.cpp">
       <lathe_part>src/workshop/views/tone/tone.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\viewer\viewer.cpp">
       <lathe_part>src/workshop/views/tone/tone.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\wave\wave.cpp">
       <lathe_part>src/workshop/views/tone/tone.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\webbing\webbing.cpp">
       <lathe_part>src/workshop/views/tone/tone.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\weighing\weighing.cpp">
       <lathe_part>src/workshop/views/tone/tone.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\weights\weights.cpp">
       <lathe_part>src/workshop/views/tone/tone.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\wheels\wheels.cpp">
       <lathe_part>src/workshop/views/tone/tone.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\wiring\wiring.cpp">
       <lathe_part>src/workshop/views/tone/tone.cpp</lathe_part>
-      <lathe_quick_part>src/workshop/views/space/space.cpp</lathe_quick_part>
+      <lathe_quick_part>src/workshop/views/sketches/sketches.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp">
       <lathe_part>src/workshop/wayfinding/wayfinding.cpp</lathe_part>
@@ -10603,6 +10611,7 @@
     <ClInclude Include="src\workshop\outfitting\outfitting.h" />
     <ClInclude Include="src\workshop\overlaying\overlaying.h" />
     <ClInclude Include="src\workshop\pacing\pacing.h" />
+    <ClInclude Include="src\workshop\paging\paging.h" />
     <ClInclude Include="src\workshop\panels\panels.h" />
     <ClInclude Include="src\workshop\paning\paning.h" />
     <ClInclude Include="src\workshop\parcels\parcels.h" />
@@ -10773,6 +10782,7 @@
     <ClInclude Include="src\workshop\views\order\order.h" />
     <ClInclude Include="src\workshop\views\outfit\outfit.h" />
     <ClInclude Include="src\workshop\views\output\output.h" />
+    <ClInclude Include="src\workshop\views\paging\paging.h" />
     <ClInclude Include="src\workshop\views\palette\palette.h" />
     <ClInclude Include="src\workshop\views\panes\panes.h" />
     <ClInclude Include="src\workshop\views\parameters\parameters.h" />

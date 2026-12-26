@@ -213,7 +213,7 @@ void play::presenting_node ( page_run& run, int32_t node ) {
 
 		if ( type >= 0 )
 			characters_gather ( *run.in, type, all );
-		else
+		else if ( !run.drafts )
 			pages_say ( *run.file, stock::writer ( ).add ( "there is no component " ).add ( of.repeat.get ( ) + 6 ).take ( ) );
 
 		for ( int32_t i = 0; i < all.count ( ) && i < PRESENTING_REPEATS_MOST; i++ ) {
@@ -223,6 +223,9 @@ void play::presenting_node ( page_run& run, int32_t node ) {
 			presenting_each ( run, node, i );
 
 		}
+
+		if ( run.drafts && all.empty ( ) )
+			presenting_each ( run, node, 0 );
 
 	} else {
 
@@ -335,7 +338,10 @@ bool play::presenting_item ( page_run& run, int32_t node, int32_t index, lathe::
 	stock::text words;
 	lathe::ui_item made;
 
-	made.kind = kinds [ static_cast < int32_t > ( of.kind ) ];
+	if ( run.drafts && of.kind == page_kind::TIP && ( run.open < node || run.open >= of.end ) )
+		return false;
+
+	made.kind = run.drafts && of.kind == page_kind::TIP ? lathe::ui_kind::PANEL : kinds [ static_cast < int32_t > ( of.kind ) ];
 	made.key = key.get ( );
 	made.index = index;
 
@@ -405,6 +411,17 @@ bool play::presenting_item ( page_run& run, int32_t node, int32_t index, lathe::
 		made.value = of.edge ? 1.0f : 0.0f;
 
 	}
+
+	if ( gui::stage_add ( *run.stage, made, got ) )
+		return true;
+
+	if ( !run.drafts || of.kind != page_kind::PROMPT )
+		return false;
+
+	words = stock::writer ( ).letter ( '[' ).add ( of.words ).letter ( ']' ).take ( );
+	made.kind = lathe::ui_kind::LABEL;
+	made.key = key.get ( );
+	made.words = words.get ( );
 
 	return gui::stage_add ( *run.stage, made, got );
 
@@ -600,7 +617,12 @@ stock::text play::presenting_fill ( page_run& run, const stock::text& from ) {
 
 		if ( inside.starts ( "@" ) ) {
 
-			out.add ( gui::prompting_words ( *run.stage, inside.get ( ) + 1 ) );
+			stock::text prompt ( gui::prompting_words ( *run.stage, inside.get ( ) + 1 ) );
+
+			if ( prompt.empty ( ) && run.drafts )
+				out.letter ( '[' ).add ( inside.get ( ) + 1 ).letter ( ']' );
+			else
+				out.add ( prompt );
 
 			continue;
 

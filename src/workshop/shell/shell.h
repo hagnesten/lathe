@@ -62,6 +62,7 @@
 #include "workshop/roving/roving.h"
 #include "workshop/deciding/deciding.h"
 #include "workshop/enacting/enacting.h"
+#include "workshop/paging/paging.h"
 #include "workshop/proving/proving.h"
 #include "workshop/orbits/orbits.h"
 #include "workshop/rehearsing/rehearsing.h"
@@ -647,6 +648,7 @@ namespace workshop {
 		roving_sheet roving;
 		deciding_sheet deciding;
 		enacting_sheet enacting;
+		paging_sheet paging;
 		proving_sheet proving;
 		stock::list < uint64_t > shaped;
 		stock::text stance;

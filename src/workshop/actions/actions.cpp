@@ -134,6 +134,7 @@
 #include "workshop/roving/roving.h"
 #include "workshop/deciding/deciding.h"
 #include "workshop/enacting/enacting.h"
+#include "workshop/paging/paging.h"
 #include "workshop/proving/proving.h"
 #include "workshop/modding/modding.h"
 #include "workshop/items/items.h"
@@ -1137,6 +1138,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	roving_register ( registry );
 	deciding_register ( registry );
 	enacting_register ( registry );
+	paging_register ( registry );
 	proving_register ( registry );
 	modding_register ( registry );
 	rehearsing_register ( registry );
