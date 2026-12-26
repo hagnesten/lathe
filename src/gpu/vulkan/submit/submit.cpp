@@ -175,12 +175,27 @@ void gpu::vulkan_memory_fence ( vulkan_device_state& state, vulkan_command_buffe
 
 }
 
+int32_t gpu::vulkan_heed ( vulkan_device_state& state, int32_t result ) {
+
+	if ( result == VULKAN_ERROR_DEVICE_LOST )
+		state.opened->lost.store ( 1 );
+
+	return result;
+
+}
+
+bool gpu::vulkan_device_lost ( void* native ) {
+
+	return static_cast < vulkan_device_state* > ( native )->opened->lost.load ( ) != 0;
+
+}
+
 uint64_t gpu::vulkan_completed ( void* native ) {
 
 	vulkan_device_state& state = *static_cast < vulkan_device_state* > ( native );
 	uint64_t value = 0;
 
-	state.opened->calls.semaphore_value ( state.opened->calls.device, state.timeline, &value );
+	vulkan_heed ( state, state.opened->calls.semaphore_value ( state.opened->calls.device, state.timeline, &value ) );
 
 	return value;
 
@@ -198,7 +213,7 @@ bool gpu::vulkan_wait_for ( void* native, uint64_t value, int64_t timeout ) {
 	info.semaphores = &state.timeline;
 	info.values = &value;
 
-	return state.opened->calls.wait_semaphores ( state.opened->calls.device, &info, timeout < 0 ? ~0ull : static_cast < uint64_t > ( timeout ) ) == VULKAN_SUCCESS;
+	return vulkan_heed ( state, state.opened->calls.wait_semaphores ( state.opened->calls.device, &info, timeout < 0 ? ~0ull : static_cast < uint64_t > ( timeout ) ) ) == VULKAN_SUCCESS;
 
 }
 
@@ -206,7 +221,7 @@ void gpu::vulkan_wait_idle ( void* native ) {
 
 	vulkan_device_state& state = *static_cast < vulkan_device_state* > ( native );
 
-	state.opened->calls.device_wait ( state.opened->calls.device );
+	vulkan_heed ( state, state.opened->calls.device_wait ( state.opened->calls.device ) );
 
 }
 
@@ -284,7 +299,7 @@ uint64_t gpu::vulkan_commands_submit ( void* native, void* list ) {
 	submit.commands = &command;
 	submit.signal_count = 1;
 	submit.signals = &signal;
-	calls.queue_submit ( state.opened->queue, 1, &submit, nullptr );
+	vulkan_heed ( state, calls.queue_submit ( state.opened->queue, 1, &submit, nullptr ) );
 
 	return state.submitted;
 
@@ -301,7 +316,7 @@ uint64_t gpu::vulkan_signal ( void* native ) {
 	signal.stages = VULKAN_STAGE_ALL_COMMANDS;
 	submit.signal_count = 1;
 	submit.signals = &signal;
-	state.opened->calls.queue_submit ( state.opened->queue, 1, &submit, nullptr );
+	vulkan_heed ( state, state.opened->calls.queue_submit ( state.opened->queue, 1, &submit, nullptr ) );
 
 	return state.submitted;
 

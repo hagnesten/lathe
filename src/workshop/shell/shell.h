@@ -926,6 +926,7 @@ namespace workshop {
 		const fonts::face* code_font = nullptr;
 		stock::text code_clip;
 		bool window_closing = false;
+		bool graphics_again = false;
 		bool stats_shown = false;
 		int32_t frame_cap = 0;
 		int32_t game_shape = 0;

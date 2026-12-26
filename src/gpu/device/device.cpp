@@ -118,6 +118,14 @@ bool gpu::device_valid ( device which ) {
 
 }
 
+bool gpu::device_lost ( device which ) {
+
+	device_record* record = device_find ( which );
+
+	return record && record->calls->device_lost ( record->native );
+
+}
+
 gpu::device_record* gpu::device_find ( device which ) {
 
 	return devices_now.open && which.value != 0 && which.value == devices_now.generation ? devices_now.open : nullptr;

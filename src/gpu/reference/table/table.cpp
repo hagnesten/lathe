@@ -9,6 +9,7 @@ constinit const gpu::backend_calls gpu::reference_table = {
 	gpu::reference_open,
 	gpu::reference_close,
 	gpu::reference_wait_idle,
+	gpu::reference_device_lost,
 	gpu::reference_format_usable,
 	gpu::reference_memory_used,
 	gpu::reference_buffer_make,

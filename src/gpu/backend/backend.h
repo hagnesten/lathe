@@ -65,6 +65,7 @@ namespace gpu {
 		void* ( *open ) ( const device_options& options, adapter& chosen, limits& limit, features& feature, stock::text& reason ) = nullptr;
 		void ( *close ) ( void* native ) = nullptr;
 		void ( *wait_idle ) ( void* native ) = nullptr;
+		bool ( *device_lost ) ( void* native ) = nullptr;
 		bool ( *format_usable ) ( void* native, format which, uint32_t uses ) = nullptr;
 		void ( *memory_used ) ( void* native, memory_totals& into ) = nullptr;
 		void* ( *buffer_make ) ( void* native, const buffer_desc& desc, const char* name, uint8_t*& mapped ) = nullptr;

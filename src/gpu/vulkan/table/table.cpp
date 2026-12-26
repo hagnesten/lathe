@@ -18,6 +18,7 @@ constinit const gpu::backend_calls gpu::vulkan_table = {
 	gpu::vulkan_device_open,
 	gpu::vulkan_device_close,
 	gpu::vulkan_wait_idle,
+	gpu::vulkan_device_lost,
 	gpu::vulkan_format_usable,
 	gpu::vulkan_memory_used,
 	gpu::vulkan_buffer_make,

@@ -57,6 +57,7 @@ namespace gpu {
 		vulkan_memory_properties memory;
 		vulkan_pipeline_cache kept = nullptr;
 		stock::atomic < int32_t > found;
+		stock::atomic < int32_t > lost;
 		bool swapchain = false;
 		bool hdr_metadata = false;
 		bool rays = false;

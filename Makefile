@@ -1591,6 +1591,7 @@ SOURCES = \
 	src/program/proving/proving.cpp \
 	src/program/recording/recording.cpp \
 	src/program/recounting/recounting.cpp \
+	src/program/recovering/recovering.cpp \
 	src/program/reflecting/reflecting.cpp \
 	src/program/relaying/relaying.cpp \
 	src/program/reopening/reopening.cpp \
@@ -3875,6 +3876,7 @@ HEADERS = \
 	src/program/proving/proving.h \
 	src/program/recording/recording.h \
 	src/program/recounting/recounting.h \
+	src/program/recovering/recovering.h \
 	src/program/reflecting/reflecting.h \
 	src/program/relaying/relaying.h \
 	src/program/reopening/reopening.h \

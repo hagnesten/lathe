@@ -2325,8 +2325,8 @@
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\compiled\compiled.cpp">
-      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\cords\cords.cpp">
       <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
@@ -6008,6 +6008,10 @@
       <lathe_part>src/program/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\program\recovering\recovering.cpp">
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\program\reflecting\reflecting.cpp">
       <lathe_part>src/program/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
@@ -6085,8 +6089,8 @@
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\packed\packed.cpp">
-      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+      <lathe_part>src/shade/calls/calls.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\parser\parser.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
@@ -10327,6 +10331,7 @@
     <ClInclude Include="src\program\proving\proving.h" />
     <ClInclude Include="src\program\recording\recording.h" />
     <ClInclude Include="src\program\recounting\recounting.h" />
+    <ClInclude Include="src\program\recovering\recovering.h" />
     <ClInclude Include="src\program\reflecting\reflecting.h" />
     <ClInclude Include="src\program\relaying\relaying.h" />
     <ClInclude Include="src\program\reopening\reopening.h" />

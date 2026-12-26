@@ -97,4 +97,6 @@ namespace program {
 
 	int32_t running_window ( ship::player_state& state, int32_t frames, const input::scripted_presses* script, tailing_state& tail, bool fills, const stock::text& choice );
 
+	int32_t running_opened ( ship::player_state& state, int32_t frames, const input::scripted_presses* script, tailing_state& tail, bool& fills, const stock::text& choice, bool again );
+
 }

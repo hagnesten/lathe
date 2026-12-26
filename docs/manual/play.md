@@ -666,6 +666,16 @@ A picture always stays whole when its size on the screen is not known: in a mate
 
 What is drawn is never left out to meet the budget, so a crowd of models up close can take more. A camera that jumps can show a mirror or a shadow one level coarser for one picture. Models with bones or morph targets, that are see-through, sway or are lit by baked light stay whole, and so do parts without coarser levels. Models loaded while the budget was 0 are read again, one in each picture, when they are more than it allows. The statistics of the Game view and the [profiler](profiler.md) show how much was left out.
 
+### When the graphics card is full
+
+When the graphics card has no memory left, Lathe puts what does not fit into main memory, where the card reads it more slowly, if the driver allows it. From then on pictures of materials are held to three quarters of what they took, and to at least 64 MB, as if `picture_budget` said so. A picture that finds no room at all is read again at half its size, and again, until it fits, and stays at that size until the graphics are opened again. The log says how many MB the pictures are held to.
+
+### When the graphics card stops
+
+A driver can stop, by a fault of its own, an update or a card that ran too hot. Lathe then lets go of everything on the card and opens it again, for up to ten seconds until the driver answers. The editor keeps the scene, what is not saved, the steps to undo and a running game. A shipped game goes on where it was. The window closes and opens for that. When the card stops three times in a row within ten seconds of opening, the program ends and says so. `Window > Restart graphics` (`graphics_restart`) does the same by hand.
+
+Lathe needs a driver for Vulkan 1.3. Without one it says what is missing, in a message box on Windows and on the console elsewhere.
+
 ### Sprites in 3D
 
 A `sprite_3d` puts a picture in the 3D scene as a card, lit by the same sun, lamps and sky as everything else, hidden by what stands in front of it and casting shadows in its own shape.

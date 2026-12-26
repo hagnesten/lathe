@@ -230,6 +230,24 @@ bool os::dialog_pick_folder ( window* owner, const char* title, const stock::tex
 
 }
 
+void os::dialog_tell ( const stock::text& title, const stock::text& words ) {
+
+	void* library = LoadLibraryW ( L"user32.dll" );
+	int32_t ( __stdcall* show ) ( void*, const wchar_t*, const wchar_t*, uint32_t ) = library ? reinterpret_cast < int32_t ( __stdcall* ) ( void*, const wchar_t*, const wchar_t*, uint32_t ) > ( GetProcAddress ( library, "MessageBoxW" ) ) : nullptr;
+	stock::list < wchar_t > heading;
+	stock::list < wchar_t > body;
+
+	if ( !show )
+		return;
+
+	stock::widen ( title.get ( ), title.size ( ), heading );
+	heading.push ( 0 );
+	stock::widen ( words.get ( ), words.size ( ), body );
+	body.push ( 0 );
+	show ( nullptr, body.data ( ), heading.data ( ), WIN32_MESSAGE_ERROR | WIN32_MESSAGE_IN_FRONT );
+
+}
+
 #elif defined ( __linux__ )
 
 bool os::dialog_supported ( ) {
@@ -251,6 +269,13 @@ bool os::dialog_pick_folder ( window* owner, const char* title, const stock::tex
 	out = stock::text ( );
 
 	return false;
+
+}
+
+void os::dialog_tell ( const stock::text& title, const stock::text& words ) {
+
+	( void ) title;
+	( void ) words;
 
 }
 

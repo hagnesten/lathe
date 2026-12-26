@@ -22,6 +22,8 @@ namespace gpu {
 
 	void reference_wait_idle ( void* native );
 
+	bool reference_device_lost ( void* native );
+
 	bool reference_format_usable ( void* native, format which, uint32_t uses );
 
 	void reference_memory_used ( void* native, memory_totals& into );

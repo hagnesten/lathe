@@ -12,6 +12,7 @@
 #define ARRANGING_WINDOW_MINIMIZE 1
 #define ARRANGING_WINDOW_MAXIMIZE 2
 #define ARRANGING_WINDOW_CLOSE 3
+#define ARRANGING_WINDOW_AGAIN 4
 #define ARRANGING_THEME_SYSTEM 0
 #define ARRANGING_THEME_DARK 1
 #define ARRANGING_THEME_LIGHT 2
@@ -76,6 +77,8 @@ namespace workshop {
 	bool arranging_maximize ( action_context& at, const action_values& given, action_result& out );
 
 	bool arranging_quit ( action_context& at, const action_values& given, action_result& out );
+
+	bool arranging_again ( action_context& at, const action_values& given, action_result& out );
 
 	bool arranging_window ( action_context& at, int32_t wanted, const char* said, action_result& out );
 

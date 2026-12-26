@@ -8,6 +8,7 @@
 #include "program/recounting/recounting.h"
 #include "program/version/version.h"
 #include "program/modding/modding.h"
+#include "program/recovering/recovering.h"
 #include "graphics/offscreen/offscreen.h"
 #include "graphics/showing/showing.h"
 #include "os/window/window/window.h"
@@ -607,6 +608,25 @@ void program::running_picture ( running_turn& of, graphics::canvas& paint, int32
 
 int32_t program::running_window ( ship::player_state& state, int32_t frames, const input::scripted_presses* script, tailing_state& tail, bool fills, const stock::text& choice ) {
 
+	recovery_count count;
+	int32_t result = RECOVERING_AGAIN;
+
+	for ( bool again = false; result == RECOVERING_AGAIN; again = true ) {
+
+		count.opened = os::clock_now ( );
+		result = running_opened ( state, frames, script, tail, fills, choice, again );
+
+		if ( result == RECOVERING_AGAIN && !recovering_goes_on ( count, os::clock_now ( ) ) )
+			result = 1;
+
+	}
+
+	return result;
+
+}
+
+int32_t program::running_opened ( ship::player_state& state, int32_t frames, const input::scripted_presses* script, tailing_state& tail, bool& fills, const stock::text& choice, bool again ) {
+
 	stock::text why;
 	stock::text program;
 	stock::text kept_path;
@@ -616,14 +636,11 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 	if ( frames <= 0 && os::program_path ( program ) == os::file_error::NONE && gpu::keeping_path ( stock::text ( stock::path_stem ( program ) ).get ( ), kept_path ) && gpu::keeping_read ( kept_path, kept ) )
 		wanted.kept = &kept;
 
-	gpu::device on = gpu::device_open ( wanted, why );
+	gpu::device on = recovering_open ( wanted, again, why );
 
 	if ( !gpu::device_valid ( on ) ) {
 
-		stock::writer out;
-
-		out.add ( "no GPU device: " ).add ( why ).letter ( '\n' );
-		os::console_write ( out.get ( ), out.size ( ) );
+		recovering_missing ( stock::text ( state.game.name.empty ( ) ? "Lathe" : state.game.name.get ( ) ), why, frames <= 0 );
 
 		return 1;
 
@@ -646,7 +663,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 		state.play.aloud = true;
 		play::hearing_aloud ( state.play.hearing );
 
-		if ( !state.online.wish.asked )
+		if ( !again && !state.online.wish.asked )
 			play::prelude_start ( state.play.prelude, state.folder, state.game.intros );
 
 	}
@@ -694,6 +711,8 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 			dedicated_fail ( "the controls", why );
 
 	}
+
+	bool lost = false;
 
 	while ( !quit ) {
 
@@ -811,6 +830,11 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 		}
 
 		gpu::frame_end ( on );
+		lost = gpu::device_lost ( on );
+
+		if ( lost )
+			break;
+
 		play::photos_settle ( steered, true );
 		play::delays_picture ( state.presses, drawing_from, os::clock_now ( ) );
 		drawn++;
@@ -831,13 +855,14 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 
 	os::window_close ( shown );
 
-	if ( !kept_path.empty ( ) && gpu::pipelines_made ( on ) > gpu::pipelines_found ( on ) )
+	if ( !lost && !kept_path.empty ( ) && gpu::pipelines_made ( on ) > gpu::pipelines_found ( on ) )
 		gpu::keeping_write ( on, kept_path );
 
 	graphics::compiled_close ( );
 
 	gpu::device_close ( on );
+	fills = fullscreen;
 
-	return 0;
+	return lost ? RECOVERING_AGAIN : 0;
 
 }

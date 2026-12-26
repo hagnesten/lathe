@@ -223,6 +223,8 @@ namespace gpu {
 
 	bool device_valid ( device which );
 
+	bool device_lost ( device which );
+
 	device_record* device_find ( device which );
 
 	const adapter& device_adapter ( device which );

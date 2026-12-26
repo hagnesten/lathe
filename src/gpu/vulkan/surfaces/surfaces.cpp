@@ -543,7 +543,7 @@ int32_t gpu::vulkan_surface_acquire ( void* native, void* object, surface_images
 
 		uint32_t index = 0;
 		vulkan_semaphore signal = surface.acquired [ surface.turn ];
-		int32_t result = calls.acquire_image ( calls.device, surface.chain, ~0ull, signal, nullptr, &index );
+		int32_t result = vulkan_heed ( state, calls.acquire_image ( calls.device, surface.chain, ~0ull, signal, nullptr, &index ) );
 
 		if ( result == VULKAN_SUCCESS || result == VULKAN_SUBOPTIMAL ) {
 
@@ -561,7 +561,7 @@ int32_t gpu::vulkan_surface_acquire ( void* native, void* object, surface_images
 			submit.waits = &wait;
 			submit.signal_count = 1;
 			submit.signals = &done;
-			calls.queue_submit ( state.opened->queue, 1, &submit, nullptr );
+			vulkan_heed ( state, calls.queue_submit ( state.opened->queue, 1, &submit, nullptr ) );
 			state.gate = done.value;
 
 			return static_cast < int32_t > ( index );
@@ -643,7 +643,7 @@ void gpu::vulkan_surfaces_present ( void* native, void* const* objects, const in
 	submit.commands = &command;
 	submit.signal_count = static_cast < uint32_t > ( chained + 1 );
 	submit.signals = signals;
-	calls.queue_submit ( state.opened->queue, 1, &submit, nullptr );
+	vulkan_heed ( state, calls.queue_submit ( state.opened->queue, 1, &submit, nullptr ) );
 
 	if ( chained > 0 ) {
 
@@ -654,7 +654,7 @@ void gpu::vulkan_surfaces_present ( void* native, void* const* objects, const in
 		present.swapchain_count = static_cast < uint32_t > ( chained );
 		present.swapchains = chains;
 		present.image_indices = images;
-		calls.queue_present ( state.opened->queue, &present );
+		vulkan_heed ( state, calls.queue_present ( state.opened->queue, &present ) );
 
 	}
 

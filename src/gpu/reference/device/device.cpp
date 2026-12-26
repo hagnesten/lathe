@@ -129,6 +129,14 @@ void gpu::reference_wait_idle ( void* native ) {
 
 }
 
+bool gpu::reference_device_lost ( void* native ) {
+
+	( void ) native;
+
+	return false;
+
+}
+
 bool gpu::reference_format_usable ( void* native, format which, uint32_t uses ) {
 
 	( void ) native;

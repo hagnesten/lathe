@@ -290,6 +290,17 @@ void workshop::arranging_register ( action_registry& registry ) {
 			.run = arranging_maximize
 		},
 		{
+			.name = "graphics_restart",
+			.title = "Restart graphics",
+			.shape = gui::glyph::POWER,
+			.description = "Lets go of the graphics card and opens it again, as Lathe does by itself when the driver stops. The scene, what is not saved and a running game stay as they are.",
+			.menu = "Window/Restart graphics",
+			.keywords = "device lost driver crash reset card vulkan gpu reopen",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_again
+		},
+		{
 			.name = "window_close",
 			.title = "Exit",
 			.shape = gui::glyph::CLOSE_WINDOW,
@@ -376,6 +387,12 @@ bool workshop::arranging_maximize ( action_context& at, const action_values& giv
 bool workshop::arranging_quit ( action_context& at, const action_values& given, action_result& out ) {
 
 	return arranging_window ( at, ARRANGING_WINDOW_CLOSE, "closing", out );
+
+}
+
+bool workshop::arranging_again ( action_context& at, const action_values& given, action_result& out ) {
+
+	return arranging_window ( at, ARRANGING_WINDOW_AGAIN, "opening the graphics card again", out );
 
 }
 

@@ -14,6 +14,7 @@
 #include "program/preferring/preferring.h"
 #include "workshop/phrasing/phrasing.h"
 #include "program/recording/recording.h"
+#include "program/recovering/recovering.h"
 #include "gui/paint/paint.h"
 #include "graphics/offscreen/offscreen.h"
 #include "graphics/showing/showing.h"
@@ -604,6 +605,7 @@ void program::editing_chrome ( workshop::shell& made, os::window* shown, bool& q
 	if ( made.window_closing )
 		quit = true;
 
+	made.graphics_again = made.graphics_again || made.window_wanted == ARRANGING_WINDOW_AGAIN;
 	made.window_wanted = 0;
 	made.window_zoomed = shown->maximized;
 
@@ -1559,6 +1561,25 @@ bool program::editing_grab ( workshop::shell& made, gpu::device on, int32_t widt
 
 int32_t program::editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path, int32_t width, int32_t height, bool remembered ) {
 
+	recovery_count count;
+	int32_t result = RECOVERING_AGAIN;
+
+	for ( bool again = false; result == RECOVERING_AGAIN; again = true ) {
+
+		count.opened = os::clock_now ( );
+		result = editing_opened ( state, made, frames, feed_path, width, height, remembered, again );
+
+		if ( result == RECOVERING_AGAIN && !made.graphics_again && !recovering_goes_on ( count, os::clock_now ( ) ) )
+			result = 1;
+
+	}
+
+	return result;
+
+}
+
+int32_t program::editing_opened ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path, int32_t width, int32_t height, bool remembered, bool again ) {
+
 	stock::text why;
 	stock::text kept_path;
 	stock::list < uint8_t > kept;
@@ -1567,14 +1588,11 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	if ( frames <= 0 && gpu::keeping_path ( "Lathe", kept_path ) && gpu::keeping_read ( kept_path, kept ) )
 		wanted.kept = &kept;
 
-	gpu::device on = gpu::device_open ( wanted, why );
+	gpu::device on = recovering_open ( wanted, again, why );
 
 	if ( !gpu::device_valid ( on ) ) {
 
-		stock::writer out;
-
-		out.add ( "no GPU device: " ).add ( why ).letter ( '\n' );
-		os::console_write ( out.get ( ), out.size ( ) );
+		recovering_missing ( stock::text ( "Lathe" ), why, frames <= 0 );
 
 		return 1;
 
@@ -1657,7 +1675,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	if ( frames > 0 )
 		made.hdr_range = 0;
 
-	if ( frames <= 0 && os::folder_settings ( "Lathe", settings ) == os::file_error::NONE ) {
+	if ( !again && frames <= 0 && os::folder_settings ( "Lathe", settings ) == os::file_error::NONE ) {
 
 		made.assistant.file = stock::path_join ( settings, ASSISTING_FILE );
 		workshop::assisting_read ( made.assistant );
@@ -1696,7 +1714,12 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	if ( frames <= 0 && made.play.controlled )
 		os::pads_reading_start ( pads );
 
-	editing_recovery ( state, made );
+	if ( !again )
+		editing_recovery ( state, made );
+	else
+		workshop::shell_say ( made, made.graphics_again ? "opened the graphics card again" : "the graphics card stopped answering and was opened again" );
+
+	made.graphics_again = false;
 
 	if ( frames <= 0 )
 		editing_packs ( made, packs );
@@ -1736,6 +1759,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		quit = true;
 
 	}
+
+	bool lost = false;
 
 	while ( !quit ) {
 
@@ -2081,6 +2106,11 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( presenting )
 			tools::marks_end ( );
 
+		lost = gpu::device_lost ( on );
+
+		if ( lost || made.graphics_again )
+			break;
+
 		workshop::shell_act_later ( made );
 		play::photos_settle ( made.play, false );
 		play::delays_picture ( made.presses, drawing_from, os::clock_now ( ) );
@@ -2158,8 +2188,15 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 	}
 
-	workshop::assisting_end ( made.assistant, made.sharing, os::clock_now ( ) );
-	workshop::sharing_finish ( made.sharing );
+	bool reopens = lost || made.graphics_again;
+
+	if ( !reopens ) {
+
+		workshop::assisting_end ( made.assistant, made.sharing, os::clock_now ( ) );
+		workshop::sharing_finish ( made.sharing );
+
+	}
+
 	state.at.build = nullptr;
 	state.at.build_given = nullptr;
 	code::watch_stop ( watch );
@@ -2181,12 +2218,16 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	os::window_close ( shown );
 	play::mishaps_end ( mishaps );
 
-	if ( !kept_path.empty ( ) && gpu::pipelines_made ( on ) > gpu::pipelines_found ( on ) )
+	if ( !lost && !kept_path.empty ( ) && gpu::pipelines_made ( on ) > gpu::pipelines_found ( on ) )
 		gpu::keeping_write ( on, kept_path );
 
 	graphics::compiled_close ( );
 
 	gpu::device_close ( on );
+
+	if ( reopens )
+		return RECOVERING_AGAIN;
+
 	content::holding_stop ( );
 
 	return blind ? 1 : 0;

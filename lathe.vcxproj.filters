@@ -1970,7 +1970,7 @@
       <UniqueIdentifier>{774840FA-DA33-565B-6DE5-8D386C387AB4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\compiled">
-      <UniqueIdentifier>{E5105DAA-35DB-7554-097C-54969BA08667}</UniqueIdentifier>
+      <UniqueIdentifier>{F8BE38B1-6168-95AE-23A2-F85EE7D0437F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\cords">
       <UniqueIdentifier>{9FA5B11A-AEDA-DA00-06FE-35BE0EB585D3}</UniqueIdentifier>
@@ -5050,6 +5050,9 @@
     <Filter Include="src\program\recounting">
       <UniqueIdentifier>{A35851F9-9073-307C-67E0-B62DB0ECDB25}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\recovering">
+      <UniqueIdentifier>{999E8AF8-58C2-D90D-3519-19B1FE70303A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\reflecting">
       <UniqueIdentifier>{0262E771-CE50-EEB7-1AA3-75617AA548D4}</UniqueIdentifier>
     </Filter>
@@ -5114,7 +5117,7 @@
       <UniqueIdentifier>{CA602DBB-90F1-8FAA-ADBF-7B2EF158CD62}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\shade\packed">
-      <UniqueIdentifier>{AAA1C802-B0E8-E79F-BD21-0D61E4D5F0D9}</UniqueIdentifier>
+      <UniqueIdentifier>{9DCA4211-F1DA-E067-BA7A-400CF61F366B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\shade\parser">
       <UniqueIdentifier>{2904CD10-02A3-039E-B2C2-6DE564A48B4B}</UniqueIdentifier>
@@ -11840,6 +11843,9 @@
     </ClCompile>
     <ClCompile Include="src\program\recounting\recounting.cpp">
       <Filter>src\program\recounting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\recovering\recovering.cpp">
+      <Filter>src\program\recovering</Filter>
     </ClCompile>
     <ClCompile Include="src\program\reflecting\reflecting.cpp">
       <Filter>src\program\reflecting</Filter>
@@ -18646,6 +18652,9 @@
     </ClInclude>
     <ClInclude Include="src\program\recounting\recounting.h">
       <Filter>src\program\recounting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\recovering\recovering.h">
+      <Filter>src\program\recovering</Filter>
     </ClInclude>
     <ClInclude Include="src\program\reflecting\reflecting.h">
       <Filter>src\program\reflecting</Filter>

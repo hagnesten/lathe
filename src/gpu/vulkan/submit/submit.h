@@ -27,6 +27,10 @@ namespace gpu {
 
 	bool vulkan_wait_for ( void* native, uint64_t value, int64_t timeout );
 
+	int32_t vulkan_heed ( vulkan_device_state& state, int32_t result );
+
+	bool vulkan_device_lost ( void* native );
+
 	void vulkan_wait_idle ( void* native );
 
 	void vulkan_slot_reset ( void* native, int32_t slot );
