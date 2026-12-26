@@ -27,6 +27,8 @@
 #define TIFF_PALETTE 3
 #define TIFF_CMYK 5
 #define TIFF_YCBCR 6
+#define TIFF_LAB 8
+#define TIFF_LAB_PLAIN 9
 #define TIFF_UNSIGNED 1
 #define TIFF_SIGNED 2
 #define TIFF_FLOAT 3
@@ -87,6 +89,8 @@ namespace image {
 
 		bool faxed ( ) const;
 
+		bool lab ( ) const;
+
 	};
 
 	bool tiff_is ( const uint8_t* bytes, int64_t size );
@@ -118,6 +122,8 @@ namespace image {
 	void tiff_unspread ( const tiff_page& page, const uint8_t* chunk, int64_t y, float* out );
 
 	status tiff_jpeg ( const tiff_page& page, const uint8_t* from, int64_t size, picture& out );
+
+	void tiff_lab ( const tiff_page& page, const float* samples, float* out );
 
 	void tiff_colors ( const tiff_page& page, const float* samples, float* out );
 

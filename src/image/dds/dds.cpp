@@ -18,7 +18,7 @@ image::texel_form image::dds_numbered ( uint32_t number ) {
 		case 11: return texels_plain ( 4, 2 );
 		case 16: return texels_plain ( 2, 4 );
 		case 24: return texels_masks ( 4, 0x3ffu, 0xffc00u, 0x3ff00000u, 0xc0000000u );
-		case 28: case 29: return texels_plain ( 4, 1 );
+		case 27: case 28: case 29: return texels_plain ( 4, 1 );
 		case 34: return texels_halves ( 2 );
 		case 35: return texels_plain ( 2, 2 );
 		case 41: return texels_plain ( 1, 4 );
@@ -26,20 +26,20 @@ image::texel_form image::dds_numbered ( uint32_t number ) {
 		case 54: return texels_halves ( 1 );
 		case 56: return texels_plain ( 1, 2 );
 		case 61: return texels_plain ( 1, 1 );
-		case 71: case 72: return texels_blocks ( surface_kind::BC1 );
-		case 74: case 75: return texels_blocks ( surface_kind::BC2 );
-		case 77: case 78: return texels_blocks ( surface_kind::BC3 );
-		case 80: return texels_blocks ( surface_kind::BC4 );
+		case 70: case 71: case 72: return texels_blocks ( surface_kind::BC1 );
+		case 73: case 74: case 75: return texels_blocks ( surface_kind::BC2 );
+		case 76: case 77: case 78: return texels_blocks ( surface_kind::BC3 );
+		case 79: case 80: return texels_blocks ( surface_kind::BC4 );
 		case 81: return texels_blocks ( surface_kind::BC4_SIGNED );
-		case 83: return texels_blocks ( surface_kind::BC5 );
+		case 82: case 83: return texels_blocks ( surface_kind::BC5 );
 		case 84: return texels_blocks ( surface_kind::BC5_SIGNED );
 		case 85: return texels_masks ( 2, 0xf800u, 0x7e0u, 0x1fu, 0 );
 		case 86: return texels_masks ( 2, 0x7c00u, 0x3e0u, 0x1fu, 0x8000u );
-		case 87: case 91: return texels_plain ( 4, 1, true );
-		case 88: case 93: return texels_plain ( 4, 1, true, true );
-		case 95: return texels_blocks ( surface_kind::BC6 );
+		case 87: case 90: case 91: return texels_plain ( 4, 1, true );
+		case 88: case 92: case 93: return texels_plain ( 4, 1, true, true );
+		case 94: case 95: return texels_blocks ( surface_kind::BC6 );
 		case 96: return texels_blocks ( surface_kind::BC6_SIGNED );
-		case 98: case 99: return texels_blocks ( surface_kind::BC7 );
+		case 97: case 98: case 99: return texels_blocks ( surface_kind::BC7 );
 		case 115: return texels_masks ( 2, 0xf00u, 0xf0u, 0xfu, 0xf000u );
 		default: break;
 

@@ -73,6 +73,12 @@ int64_t image::tiff_page::chunk_bytes ( int64_t rows ) const {
 
 }
 
+bool image::tiff_page::lab ( ) const {
+
+	return look == TIFF_LAB || look == TIFF_LAB_PLAIN;
+
+}
+
 bool image::tiff_page::faxed ( ) const {
 
 	return packing == TIFF_FAX_ROWS || packing == TIFF_FAX_LINES || packing == TIFF_FAX_SHEET;
@@ -258,7 +264,7 @@ image::status image::tiff_check ( const tiff_page& page ) {
 
 	bool whole = page.bits == 1 || page.bits == 2 || page.bits == 4 || page.bits == 8 || page.bits == 16 || page.bits == 32;
 	bool real = page.bits == 16 || page.bits == 24 || page.bits == 32 || page.bits == 64;
-	int64_t least = page.look == TIFF_RGB || page.look == TIFF_YCBCR ? 3 : page.look == TIFF_CMYK ? 4 : 1;
+	int64_t least = page.look == TIFF_RGB || page.look == TIFF_YCBCR || page.lab ( ) ? 3 : page.look == TIFF_CMYK ? 4 : 1;
 
 	if ( page.across <= 0 || page.down <= 0 || page.samples <= 0 || page.chunk_wide <= 0 || page.chunk_high <= 0 )
 		return status::BAD_HEADER;
@@ -272,7 +278,10 @@ image::status image::tiff_check ( const tiff_page& page ) {
 	if ( !page.even || page.samples > TIFF_SAMPLES_MOST || page.kind < TIFF_UNSIGNED || page.kind > TIFF_FLOAT || ( page.kind == TIFF_FLOAT ? !real : !whole ) )
 		return status::UNSUPPORTED;
 
-	if ( ( page.look != TIFF_YCBCR && page.look != TIFF_CMYK && page.look > TIFF_PALETTE ) || page.samples < least )
+	if ( ( page.look != TIFF_YCBCR && page.look != TIFF_CMYK && !page.lab ( ) && page.look > TIFF_PALETTE ) || page.samples < least )
+		return status::UNSUPPORTED;
+
+	if ( page.lab ( ) && ( ( page.bits != 8 && page.bits != 16 ) || page.kind != TIFF_UNSIGNED || page.packing == TIFF_JPEG ) )
 		return status::UNSUPPORTED;
 
 	if ( page.look == TIFF_PALETTE && ( page.bits > 8 || page.colors.type != 3 || page.colors.count < 3ll << page.bits ) )
@@ -705,6 +714,27 @@ image::status image::tiff_jpeg ( const tiff_page& page, const uint8_t* from, int
 
 }
 
+void image::tiff_lab ( const tiff_page& page, const float* samples, float* out ) {
+
+	float linear [ 3 ];
+	float sides [ 2 ];
+	float most = page.bits == 8 ? 255.0f : 65535.0f / 256.0f;
+
+	for ( int32_t k = 0; k < 2; k++ ) {
+
+		float value = samples [ k + 1 ] * most;
+
+		sides [ k ] = page.look == TIFF_LAB_PLAIN ? value - 128.0f : value >= 128.0f ? value - 256.0f : value;
+
+	}
+
+	inks_lab ( samples [ 0 ] * 100.0f, sides [ 0 ], sides [ 1 ], linear );
+
+	for ( int32_t k = 0; k < 3; k++ )
+		out [ k ] = static_cast < float > ( linear_to_srgb ( static_cast < double > ( linear [ k ] ) ) );
+
+}
+
 void image::tiff_colors ( const tiff_page& page, const float* samples, float* out ) {
 
 	int64_t plain = page.look <= TIFF_BLACK_ZERO || page.look == TIFF_PALETTE ? 1 : page.look == TIFF_CMYK ? 4 : 3;
@@ -731,6 +761,10 @@ void image::tiff_colors ( const tiff_page& page, const float* samples, float* ou
 
 		for ( int32_t k = 0; k < 3; k++ )
 			out [ k ] = ( 1.0f - samples [ k ] ) * ( 1.0f - samples [ 3 ] );
+
+	} else if ( page.lab ( ) ) {
+
+		tiff_lab ( page, samples, out );
 
 	} else if ( page.look == TIFF_YCBCR ) {
 
