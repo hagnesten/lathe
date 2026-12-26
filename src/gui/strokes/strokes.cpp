@@ -475,7 +475,11 @@ constinit const gui::stroke gui::strokes_table [ STROKES_COUNT ] = {
 	{ glyph::POINTS, stroke_kind::DOT, { 2.0f, 13.0f, 0.95f } },
 	{ glyph::POINTS, stroke_kind::DOT, { 6.0f, 13.0f, 0.95f } },
 	{ glyph::POINTS, stroke_kind::DOT, { 10.0f, 13.0f, 0.95f } },
-	{ glyph::POINTS, stroke_kind::DOT, { 14.0f, 13.0f, 0.95f } }
+	{ glyph::POINTS, stroke_kind::DOT, { 14.0f, 13.0f, 0.95f } },
+	{ glyph::TABLE, stroke_kind::FRAME, { 1.5f, 2.5f, 13.0f, 11.0f, 1.0f } },
+	{ glyph::TABLE, stroke_kind::SOLID, { 1.5f, 2.5f, 13.0f, 3.5f, 1.0f } },
+	{ glyph::TABLE, stroke_kind::PATH, { 1.5f, 9.75f, 14.5f, 9.75f }, 2 },
+	{ glyph::TABLE, stroke_kind::PATH, { 6.0f, 6.0f, 6.0f, 13.5f }, 2 }
 
 };
 

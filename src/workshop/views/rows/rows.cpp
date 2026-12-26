@@ -11,6 +11,7 @@
 #include "gui/widgets/floating/floating.h"
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/label/label.h"
+#include "gui/widgets/number/number.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "play/enrolling/enrolling.h"
 #include "stock/math/scalar/scalar.h"
@@ -36,14 +37,14 @@ void workshop::views_rows ( shell& made, int32_t bar ) {
 
 		int32_t across = gui::scroller_across ( ui, "rows across" );
 		const gui::node* before = gui::nodes_before ( ui, ui.nodes [ across ].id );
-		float gap = made.look.space_small;
+		float gap = made.look.space;
 		float columns = static_cast < float > ( stock::max ( 1, sheet.file.columns.count ( ) ) );
-		float taken = ROWS_KEY_WIDTH + made.look.control_height + gap * ( columns + 1.0f ) + made.look.space;
+		float taken = ROWS_KEY_WIDTH + ROWS_ADD_WIDTH + gap * ( columns + 1.0f ) + made.look.space;
 		float cell = stock::clamp ( stock::floor ( ( ( before ? before->width : 0.0f ) - taken ) / columns ), ROWS_CELL_LEAST, ROWS_CELL_MOST );
 
 		gui::grow ( ui, across, 1.0f );
 
-		int32_t body = gui::column ( ui, "rows body", gap );
+		int32_t body = gui::column ( ui, "rows body" );
 
 		gui::size ( ui, body, taken + cell * columns, 0.0f );
 		views_rows_header ( made, type, cell, wanted );
@@ -96,7 +97,7 @@ void workshop::views_rows_bar ( shell& made, int32_t bar, const world::type_reco
 		said.number ( sheet.file.rows.count ( ) ).add ( sheet.file.rows.count ( ) == 1 ? " row" : " rows" );
 
 		if ( type )
-			said.add ( " of " ).add ( type->name );
+			said.add ( " of " ).add ( naming_label ( type->name.get ( ) ) );
 
 	}
 
@@ -112,10 +113,13 @@ void workshop::views_rows_header ( shell& made, const world::type_record* type, 
 
 	gui::context& ui = made.ui;
 	const content::grid& file = made.table_file.file;
-	int32_t header = gui::row ( ui, "rows header", made.look.space_small );
+	int32_t header = gui::row ( ui, "rows header", made.look.space );
 	stock::text typed;
 
 	gui::align ( ui, header, gui::node_align::CENTER );
+	ui.nodes [ header ].fill = gui::tone::RAISED;
+	ui.nodes [ header ].ruled = true;
+	ui.nodes [ header ].want_height = made.look.control_height;
 
 	for ( int32_t i = 0; i < file.columns.count ( ); i++ ) {
 
@@ -126,7 +130,8 @@ void workshop::views_rows_header ( shell& made, const world::type_record* type, 
 
 		gui::size ( ui, name, i == 0 ? ROWS_KEY_WIDTH : cell, 0.0f );
 		ui.nodes [ name ].cut_end = true;
-		ui.nodes [ name ].inset = made.look.space_small;
+		ui.nodes [ name ].inset = made.look.space;
+		gui::with_icon ( ui, name, views_rows_glyph ( file, i, i > 0 && views_rows_curved ( made, type, file.columns [ i ] ) ), known ? gui::tone::TEXT_DIM : gui::tone::WARNING );
 
 		if ( !known )
 			gui::tip ( ui, name, stock::writer ( ).add ( type->name ).add ( " has no field named " ).add ( file.columns [ i ] ).add ( ", so the game does not read this column" ).take ( ).get ( ) );
@@ -139,9 +144,39 @@ void workshop::views_rows_header ( shell& made, const world::type_record* type, 
 		wanted = views_rows_target ( made, "table_column_add" ).text ( "column", typed ).take ( );
 
 	gui::field_hint ( ui, field, "Add a column" );
-	gui::size ( ui, field, stock::max ( cell, ROWS_ADD_WIDTH ), made.look.control_height );
+	gui::size ( ui, field, ROWS_ADD_WIDTH, made.look.control_height );
+	gui::with_icon ( ui, field, gui::glyph::ADD, gui::tone::TEXT_DIM );
+	gui::flat ( ui, field );
 	ui.nodes [ field ].grow = 0.0f;
 	gui::end ( ui );
+
+}
+
+gui::glyph workshop::views_rows_glyph ( const content::grid& file, int32_t column, bool curved ) {
+
+	double number = 0.0;
+
+	if ( column == 0 )
+		return gui::glyph::PIN;
+
+	if ( curved )
+		return gui::glyph::CURVE;
+
+	for ( const content::grid_row& row : file.rows ) {
+
+		const stock::text& words = row.cells [ column ].words;
+
+		if ( words.empty ( ) )
+			continue;
+
+		if ( words == "true" || words == "false" )
+			return gui::glyph::CHECK;
+
+		return gui::number_read ( words, number ) ? gui::glyph::RULER : gui::glyph::LETTERS;
+
+	}
+
+	return gui::glyph::LETTERS;
 
 }
 
@@ -151,7 +186,7 @@ void workshop::views_rows_lines ( shell& made, const world::type_record* type, f
 	const rows_sheet& sheet = made.table_file;
 	stock::list < int32_t > fits;
 	stock::list < bool > curved;
-	int32_t list = gui::scroller ( ui, "rows lines", made.look.space_small );
+	int32_t list = gui::scroller ( ui, "rows lines" );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ list ].id );
 	float step = made.look.control_height + made.look.space_small;
 
@@ -176,13 +211,13 @@ void workshop::views_rows_lines ( shell& made, const world::type_record* type, f
 	int32_t last = stock::min ( fits.count ( ), first + static_cast < int32_t > ( ( before ? before->height : 0.0f ) / step ) + ROWS_AHEAD * 2 + 1 );
 
 	if ( first > 0 )
-		views_rows_gap ( made, "rows above", static_cast < float > ( first ) * step - made.look.space_small );
+		views_rows_gap ( made, "rows above", static_cast < float > ( first ) * step );
 
 	for ( int32_t i = first; i < last; i++ )
 		views_rows_line ( made, fits [ i ], curved, cell, wanted );
 
 	if ( last < fits.count ( ) )
-		views_rows_gap ( made, "rows below", static_cast < float > ( fits.count ( ) - last ) * step - made.look.space_small );
+		views_rows_gap ( made, "rows below", static_cast < float > ( fits.count ( ) - last ) * step );
 
 	if ( fits.empty ( ) )
 		gui::label ( ui, sheet.sought.empty ( ) ? "The table has no rows yet" : "Nothing matches", gui::tone::TEXT_DIM );
@@ -198,10 +233,11 @@ void workshop::views_rows_line ( shell& made, int32_t row, const stock::list < b
 	const content::grid& file = sheet.file;
 	const content::grid_row& shown = file.rows [ row ];
 	const stock::text& key = shown.cells [ 0 ].words;
-	int32_t line = gui::row ( ui, "rows line", made.look.space_small, 0.0f, row );
+	int32_t line = gui::row ( ui, "rows line", made.look.space, 0.0f, row );
 
 	gui::align ( ui, line, gui::node_align::CENTER );
-	gui::size ( ui, line, 0.0f, made.look.control_height );
+	gui::size ( ui, line, 0.0f, made.look.control_height + made.look.space_small );
+	ui.nodes [ line ].ruled = true;
 
 	for ( int32_t i = 0; i < file.columns.count ( ); i++ ) {
 
@@ -213,6 +249,7 @@ void workshop::views_rows_line ( shell& made, int32_t row, const stock::list < b
 		if ( one.kind == content::grid_kind::TRUTH || ( i > 0 && ( one.words == "true" || one.words == "false" ) ) ) {
 
 			gui::align ( ui, gui::row ( ui, "rows truth", 0.0f, 0.0f, i ), gui::node_align::CENTER );
+			gui::size ( ui, gui::space ( ui, "rows truth lead", 0.0f ), made.look.space_small, 0.0f );
 			changed = gui::check ( ui, "rows check", one.words == "true", i );
 			typed = stock::text ( one.words == "true" ? "false" : "true" );
 			gui::end ( ui );
@@ -233,6 +270,7 @@ void workshop::views_rows_line ( shell& made, int32_t row, const stock::list < b
 		} else {
 
 			changed = gui::field_kept ( gui::text_field ( ui, "rows cell", one.words.get ( ), typed, i ) ) && !( typed == one.words );
+			gui::flat ( ui, at );
 
 		}
 

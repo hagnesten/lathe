@@ -245,7 +245,8 @@ namespace gui {
 		TILES,
 		FRAMES,
 		ASPECT,
-		POINTS
+		POINTS,
+		TABLE
 
 	};
 

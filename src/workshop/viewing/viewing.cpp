@@ -63,7 +63,7 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::HISTORY, "history", "History", "Project", gui::glyph::UNDO, view_home::BELOW, views_history },
 	{ dock_view::SETTINGS, "settings", "Settings", "Project", gui::glyph::SETTINGS, view_home::MIDDLE, views_settings },
 	{ dock_view::ANIMATION, "animation", "Animation", "Animation", gui::glyph::REPLAY, view_home::BELOW, views_animation },
-	{ dock_view::TABLE, "table", "Table", "Project", gui::glyph::LIST, view_home::BELOW, views_table },
+	{ dock_view::TABLE, "table", "Table", "Project", gui::glyph::TABLE, view_home::BELOW, views_table },
 	{ dock_view::PROFILER, "profiler", "Profiler", "Debug", gui::glyph::CHART, view_home::BELOW, views_profiler },
 	{ dock_view::LAYERS, "layers", "Layers", "Art", gui::glyph::LAYERS, view_home::LEFT, views_layers },
 	{ dock_view::STATES, "states", "States", "Project", gui::glyph::SAVE, view_home::BELOW, views_states },

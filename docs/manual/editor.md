@@ -582,17 +582,17 @@ The view lists the tags of the project and of the game's code, a tag from code b
 
 ### The Table view
 
-![The Table view below the scene: the selected entities a row each, their positions in columns ready to edit](../media/table.png)
+![The Table view below the scene: a row for each entity with a 2D shape, its kind and color in columns ready to edit](../media/table.png)
 
-The Table view (`src/workshop/views/table`, `view_show view=table`) lays a component out as a table: a row for each entity and a column for each field. With several entities selected the rows are those; with one or none, every entity in the scene that has the component. Show picks which, from those the rows share, or a data table ([below](#data-tables)). Each cell is the field as written in scene files, typed over and set with Enter as one `field_set` step for that entity alone, or a box to check for true and false. A click on a row's name selects that entity when several are not selected already. Columns share the view's width, between 96 and 220 pixels each.
+The Table view (`src/workshop/views/table`, `view_show view=table`) lays a component out as a table: a row for each entity and a column for each field. With several entities selected the rows are those; with one or none, every entity in the scene that has the component. Show picks which, from those the rows share, or a data table ([below](#data-tables)). Each cell is the field as written in scene files, typed over and set with Enter as one `field_set` step for that entity alone, a list of names for a field that has them, or a box to check for true and false. A color shows a swatch beside its numbers. A click on a row's name selects that entity when several are not selected already. Columns share the view's width, between 96 and 220 pixels each.
 
 ### Data tables
 
 ![The Table view with weapons.csv open: a row each for its weapons, their title, damage and kind ready to type over](../media/data-table.png)
 
-![A table of curves: each cell draws its own, and the one picked is open beside the table with a new key on it](../media/curve-table.png)
+![A table of curves: each cell draws its own, and the rifle's climb is open beside the table](../media/curve-table.png)
 
-A double click on a `.csv` or `.tsv` file in the Content view, or the name of any table under Show, opens it in the Table view (`src/workshop/views/rows`). Show lists every table the game's code reads ([scripting.md](scripting.md#data-tables)). Each cell is typed over and set with Enter, true and false are boxes to check, a cell for a `lathe::curve` draws its curve and opens it beside the table with a click, to drag its keys, add one or type them, the plus adds a row, the minus takes one away and the field after the last column adds a column. A column the code has no field for is orange, and its tip says so. Search keeps the rows that hold what is typed. Every change is written to the file at once and can be undone, a running game takes it on the next frame, and a change made to the file in another program shows here. A `.json` or `.xml` file with comments in it is only shown, since writing it would lose them.
+A double click on a `.csv` or `.tsv` file in the Content view, or the name of any table under Show, opens it in the Table view (`src/workshop/views/rows`). Show lists every table the game's code reads ([scripting.md](scripting.md#data-tables)). Each cell is typed over and set with Enter, true and false are boxes to check, a cell for a `lathe::curve` draws its curve and opens it beside the table with a click, to drag its keys, add one or type them, the plus adds a row, the trash can takes one away and the field after the last column adds a column. The icon on a column's name says what it holds: the key, words, numbers, true and false, or a curve. A column the code has no field for is orange, and its tip says so. Search keeps the rows that hold what is typed. Every change is written to the file at once and can be undone, a running game takes it on the next frame, and a change made to the file in another program shows here. A `.json` or `.xml` file with comments in it is only shown, since writing it would lose them.
 
 | Action | Does |
 | --- | --- |

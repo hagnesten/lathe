@@ -12,7 +12,7 @@
 #define ROWS_FIND_WIDTH 200.0f
 #define ROWS_BAR_WIDE 560.0f
 #define ROWS_BEND_WIDTH 320.0f
-#define ROWS_ADD_WIDTH 112.0f
+#define ROWS_ADD_WIDTH 144.0f
 #define ROWS_AHEAD 4
 #define ROWS_NEW "new"
 
@@ -23,6 +23,8 @@ namespace workshop {
 	void views_rows_bar ( shell& made, int32_t bar, const world::type_record* type, stock::text& wanted );
 
 	void views_rows_header ( shell& made, const world::type_record* type, float cell, stock::text& wanted );
+
+	gui::glyph views_rows_glyph ( const content::grid& file, int32_t column, bool curved );
 
 	void views_rows_lines ( shell& made, const world::type_record* type, float cell, stock::text& wanted );
 

@@ -8,10 +8,15 @@
 #define TABLE_CELL_MOST 220.0f
 #define TABLE_ROWS_MOST 500
 #define TABLE_EDGE_GAPS 4
+#define TABLE_SHADE_BYTES 16
 
 namespace workshop {
 
 	void views_table_cell ( shell& made, const world::type_record& record, const world::field_record& field, int32_t index, uint64_t id, const uint8_t* data, stock::text& pending );
+
+	void views_table_names ( shell& made, const world::field_record& field, const char* place, int32_t index, uint64_t id, const stock::text& value, stock::text& pending );
+
+	bool views_table_shade ( const world::world& in, const world::field_record& field, const uint8_t* data, float* shade );
 
 	void views_table ( shell& made );
 

@@ -16,6 +16,8 @@
 #include "gui/widgets/floating/floating.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -85,18 +87,66 @@ void workshop::views_table_cell ( shell& made, const world::type_record& record,
 
 	} else if ( field.kind == world::field_kind::BOOLEAN && field.count == 1 ) {
 
-		gui::row ( ui, place.get ( ), 0.0f );
+		gui::align ( ui, gui::row ( ui, place.get ( ), 0.0f ), gui::node_align::CENTER );
+		gui::size ( ui, gui::space ( ui, "table truth lead", 0.0f ), made.look.space_small, 0.0f );
 
 		if ( gui::check ( ui, place.get ( ), value == "true", index ) )
 			pending = action_line ( "field_set" ).entity ( "id", id ).text ( "field", place.get ( ) ).text ( "values", value == "true" ? "false" : "true" ).take ( );
 
 		gui::end ( ui );
 
-	} else if ( gui::field_kept ( gui::text_field ( ui, place.get ( ), value.get ( ), typed, index ) ) && !( typed == value ) ) {
+	} else if ( !field.names.empty ( ) && field.count == 1 ) {
 
-		pending = action_line ( "field_set" ).entity ( "id", id ).text ( "field", place.get ( ) ).text ( "values", views_field_typed ( field, typed ) ).take ( );
+		views_table_names ( made, field, place.get ( ), index, id, value, pending );
+
+	} else {
+
+		int32_t at = ui.nodes.count ( );
+
+		if ( gui::field_kept ( gui::text_field ( ui, place.get ( ), value.get ( ), typed, index ) ) && !( typed == value ) )
+			pending = action_line ( "field_set" ).entity ( "id", id ).text ( "field", place.get ( ) ).text ( "values", views_field_typed ( field, typed ) ).take ( );
+
+		gui::flat ( ui, at );
 
 	}
+
+}
+
+void workshop::views_table_names ( shell& made, const world::field_record& field, const char* place, int32_t index, uint64_t id, const stock::text& value, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+	stock::list < stock::text > titles;
+	stock::text current = value;
+	int64_t held = -1;
+	int32_t picked = -1;
+	int32_t at = ui.nodes.count ( );
+
+	stock::scan_number ( value.get ( ), value.size ( ), held );
+
+	for ( const stock::text& one : field.names )
+		titles.push ( naming_label ( one.get ( ) ) );
+
+	if ( held >= 0 && held < titles.count ( ) )
+		current = titles [ static_cast < int32_t > ( held ) ];
+
+	if ( gui::choice ( ui, place, current.get ( ), titles, picked, index ) && picked != held )
+		pending = action_line ( "field_set" ).entity ( "id", id ).text ( "field", place ).text ( "values", stock::writer ( ).number ( picked ).take ( ) ).take ( );
+
+	gui::flat ( ui, at );
+
+}
+
+bool workshop::views_table_shade ( const world::world& in, const world::field_record& field, const uint8_t* data, float* shade ) {
+
+	bool numbers = field.kind == world::field_kind::FLOAT32 && field.count == 4;
+	bool record = field.kind == world::field_kind::RECORD && field.count == 1 && field.record >= 0 && in.types.types [ field.record ].size == TABLE_SHADE_BYTES;
+
+	if ( !field.color || ( !numbers && !record ) )
+		return false;
+
+	stock::bytes_copy ( shade, data + field.offset, TABLE_SHADE_BYTES );
+
+	return true;
 
 }
 
@@ -211,17 +261,21 @@ void workshop::views_table ( shell& made ) {
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
 	float room = before ? before->width - made.look.space * 2.0f - TABLE_NAME_WIDTH : 0.0f;
 	float cell = stock::clamp ( ( room - made.look.space * static_cast < float > ( record.fields.count ( ) + TABLE_EDGE_GAPS ) ) / static_cast < float > ( stock::max ( 1, record.fields.count ( ) ) ), TABLE_CELL_LEAST, TABLE_CELL_MOST );
+
+	gui::grow ( ui, gui::column ( ui, "table body" ), 1.0f );
+
 	int32_t header = gui::row ( ui, "table header", made.look.space );
 
 	gui::align ( ui, header, gui::node_align::CENTER );
 	ui.nodes [ header ].fill = gui::tone::RAISED;
-	ui.nodes [ header ].radius = made.look.radius;
+	ui.nodes [ header ].ruled = true;
 	ui.nodes [ header ].want_height = made.look.control_height;
 
 	int32_t title = gui::label ( ui, "Entity", gui::tone::TEXT_DIM );
 
 	ui.nodes [ title ].want_width = TABLE_NAME_WIDTH;
 	ui.nodes [ title ].inset = made.look.space;
+	gui::with_icon ( ui, title, gui::glyph::ENTITY, gui::tone::TEXT_DIM );
 
 	for ( int32_t f = 0; f < record.fields.count ( ); f++ ) {
 
@@ -233,9 +287,11 @@ void workshop::views_table ( shell& made ) {
 
 	}
 
+	gui::row ( ui, "table edge" );
+	gui::end ( ui );
 	gui::end ( ui );
 
-	int32_t list = gui::scroller ( ui, "table rows", made.look.space_small );
+	int32_t list = gui::scroller ( ui, "table rows" );
 
 	gui::grow ( ui, list, 1.0f );
 
@@ -254,6 +310,8 @@ void workshop::views_table ( shell& made ) {
 		int32_t name = ui.nodes.count ( );
 
 		gui::align ( ui, line, gui::node_align::CENTER );
+		ui.nodes [ line ].ruled = true;
+		ui.nodes [ line ].want_height = made.look.control_height + made.look.space_small;
 
 		if ( gui::selectable ( ui, naming_title ( in, one ).get ( ), choosing_has ( made, rows [ r ] ), r ) && made.chosen.count ( ) <= 1 )
 			choosing_only ( made, rows [ r ] );
@@ -264,18 +322,30 @@ void workshop::views_table ( shell& made ) {
 
 		for ( int32_t f = 0; f < record.fields.count ( ); f++ ) {
 
-			int32_t at = ui.nodes.count ( );
+			float shade [ 4 ] = { };
+			int32_t at = gui::row ( ui, "table cell", 0.0f, 0.0f, f );
+
+			gui::align ( ui, at, gui::node_align::CENTER );
+			ui.nodes [ at ].want_width = cell;
+
+			if ( views_table_shade ( in, record.fields [ f ], data, shade ) )
+				gui::swatch ( ui, "table swatch", shade, CHECK_SIZE + 4.0f );
+
+			int32_t held = ui.nodes.count ( );
 
 			views_table_cell ( made, record, record.fields [ f ], f, rows [ r ], data, pending );
-			ui.nodes [ at ].want_width = cell;
-			ui.nodes [ at ].grow = 0.0f;
+			gui::grow ( ui, held, 1.0f );
+			gui::end ( ui );
 
 		}
 
+		gui::row ( ui, "table edge" );
+		gui::end ( ui );
 		gui::end ( ui );
 
 	}
 
+	gui::end ( ui );
 	gui::end ( ui );
 	gui::end ( ui );
 
