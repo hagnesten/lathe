@@ -162,6 +162,9 @@ bool graphics::repeats_gather ( mesh_drawer& drawer, const mesh_item* items, int
 
 		int32_t picked = details_pick ( part, allowed, drawer.details.fade, picks );
 
+		if ( part.level_count > 0 )
+			trims_note ( drawer, slot, picks [ picked - 1 ].level );
+
 		for ( int32_t d = 0; d < picked; d++ ) {
 
 			made.made.lit [ 1 ] = static_cast < float > ( picks [ d ].level * 4 ) + picks [ d ].share;

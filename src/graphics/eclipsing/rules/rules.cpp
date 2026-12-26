@@ -23,7 +23,7 @@ bool graphics::rules_same ( const cull_rules& a, const cull_rules& b ) {
 		if ( a.off [ i ] != b.off [ i ] )
 			return false;
 
-	return a.pictures == b.pictures;
+	return a.pictures == b.pictures && a.models == b.models;
 
 }
 

@@ -1997,7 +1997,7 @@
       <UniqueIdentifier>{DFA0D5D3-2F72-D6C8-F776-26F61D886798}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\outfits">
-      <UniqueIdentifier>{129005C2-1863-5082-316A-05D626EA4BA5}</UniqueIdentifier>
+      <UniqueIdentifier>{F7621588-1922-63D4-7385-879D5BDB0E93}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\outlines">
       <UniqueIdentifier>{CECB7359-4502-7124-BD37-80A0815023FD}</UniqueIdentifier>
@@ -2376,6 +2376,9 @@
     </Filter>
     <Filter Include="src\graphics\traced\sources">
       <UniqueIdentifier>{522AFFD6-6F42-2C28-D1E4-00758028A7C9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\trims">
+      <UniqueIdentifier>{B4A5E3F8-F84F-7053-5A11-4BA0078DDCEE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\turning">
       <UniqueIdentifier>{F551E51C-12A3-9DDA-B915-E6D18DB34C92}</UniqueIdentifier>
@@ -9171,6 +9174,9 @@
     <ClCompile Include="src\graphics\traced\sources\sources.cpp">
       <Filter>src\graphics\traced\sources</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\trims\trims.cpp">
+      <Filter>src\graphics\trims</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\turning\turning.cpp">
       <Filter>src\graphics\turning</Filter>
     </ClCompile>
@@ -15568,6 +15574,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\traced\sources\sources.h">
       <Filter>src\graphics\traced\sources</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\trims\trims.h">
+      <Filter>src\graphics\trims</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\turning\turning.h">
       <Filter>src\graphics\turning</Filter>

@@ -1761,6 +1761,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	materials_gather ( paint.meshes );
 	materials_watch ( paint.meshes, paint.width, paint.height );
 	rations_begin ( paint.meshes );
+	trims_begin ( paint.meshes );
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ ) {
 
@@ -1771,6 +1772,11 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		for ( const decal_item& one : view.decals )
 			rations_raise ( paint.meshes, one.material, RATIONS_WHOLE );
+
+		detail_view seen;
+
+		details_view ( view.view_projection, static_cast < float > ( stock::max ( target.height, target.lit_height ) ), view.detail.error, view.detail.fade, seen );
+		trims_view ( paint.meshes, seen, view.eye, view.items.data ( ), view.items.count ( ) );
 
 	}
 
@@ -1798,7 +1804,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	rations_end ( paint.meshes );
 
-	fine = fine && lampshades_load ( paint.meshes, list ) && stowing_upload ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && showing_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && herding_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
+	fine = fine && lampshades_load ( paint.meshes, list ) && stowing_upload ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && trims_run ( paint.meshes, list ) && showing_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && herding_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
 
 	int64_t shifting = 0;
 

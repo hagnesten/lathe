@@ -53,6 +53,7 @@
 #include "graphics/overlaps/overlaps.h"
 #include "graphics/packs/packs.h"
 #include "graphics/priming/priming.h"
+#include "graphics/trims/trims.h"
 #include "graphics/wind/wind.h"
 #include "graphics/splats/stowing/stowing.h"
 #include "stock/containers/lookup/lookup.h"
@@ -234,6 +235,7 @@ namespace graphics {
 		float low [ 3 ] = { };
 		float high [ 3 ] = { };
 		float spread = RATIONS_WHOLE;
+		trim_file trim;
 		gpu::buffer points;
 		gpu::buffer indices;
 		stock::list < models::model_part > parts;

@@ -61,6 +61,8 @@ namespace tools {
 		TILES,
 		PICTURES,
 		PICTURES_LEFT,
+		MODELS,
+		MODELS_LEFT,
 		COUNT
 
 	};

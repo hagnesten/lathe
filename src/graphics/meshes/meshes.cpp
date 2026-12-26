@@ -1929,6 +1929,7 @@ bool graphics::meshes_files_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		one.uploaded = gpu::upload_to_buffer ( list, one.points, 0, points.data ( ), static_cast < int64_t > ( points.count ( ) ) * 4 ) && gpu::upload_to_buffer ( list, one.indices, 0, one.data.indices.data ( ), static_cast < int64_t > ( one.data.indices.count ( ) ) * 4 ) && skinning_file_upload ( drawer.skinned, one.skinning, list, one.data, points );
 		one.failed = !one.uploaded;
 		one.spread = one.data.vertices.empty ( ) ? RATIONS_WHOLE : rations_spread ( one.data.vertices [ 0 ].position, one.data.vertices [ 0 ].uv, sizeof ( one.data.vertices [ 0 ] ), one.data.indices.data ( ), one.data.indices.count ( ) );
+		trims_keep ( drawer, one, points );
 		one.data = models::model ( );
 		drawer.loads++;
 		fine = fine && one.uploaded;

@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 
 #define RULES_PICTURES_MOST 65536
+#define RULES_MODELS_MOST 65536
 
 namespace graphics {
 
@@ -23,6 +24,7 @@ namespace graphics {
 
 		bool off [ static_cast < int32_t > ( cull_rule::COUNT ) ] = { false, false, false, false, false, true, false };
 		int32_t pictures = 0;
+		int32_t models = 0;
 
 		bool wants ( cull_rule which ) const;
 

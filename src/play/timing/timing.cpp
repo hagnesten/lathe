@@ -122,6 +122,14 @@ bool play::timing_check ( const timing& with, stock::text& why ) {
 
 	}
 
+	if ( with.culling.models < 0 || with.culling.models > RULES_MODELS_MOST ) {
+
+		why = stock::text ( stock::writer ( ).add ( "the model budget goes from 0 to " ).number ( RULES_MODELS_MOST ).add ( " MB" ).get ( ) );
+
+		return false;
+
+	}
+
 	if ( with.stencils < 0 || with.stencils > STENCILING_LARGEST ) {
 
 		why = stock::text ( stock::writer ( ).add ( "a view draws from 0 to " ).number ( STENCILING_LARGEST ).add ( " stencils" ).get ( ) );
@@ -188,6 +196,13 @@ void play::timing_write ( const timing& with, stock::lines_writer& out ) {
 
 			stock::lines_word ( out, "picture_budget" );
 			stock::lines_integer ( out, with.culling.pictures );
+
+		}
+
+		if ( with.culling.models > 0 ) {
+
+			stock::lines_word ( out, "model_budget" );
+			stock::lines_integer ( out, with.culling.models );
 
 		}
 
@@ -475,6 +490,10 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 			out.culling.pictures = static_cast < int32_t > ( stock::clamp ( value->integer, static_cast < int64_t > ( -1 ), static_cast < int64_t > ( RULES_PICTURES_MOST + 1 ) ) );
 
+		} else if ( stock::lines_word_is ( document, line, at, "model_budget" ) && whole ) {
+
+			out.culling.models = static_cast < int32_t > ( stock::clamp ( value->integer, static_cast < int64_t > ( -1 ), static_cast < int64_t > ( RULES_MODELS_MOST + 1 ) ) );
+
 		} else if ( stock::lines_word_is ( document, line, at, "stencils" ) && whole ) {
 
 			out.stencils = static_cast < int32_t > ( stock::clamp ( value->integer, static_cast < int64_t > ( -1 ), static_cast < int64_t > ( STENCILING_LARGEST + 1 ) ) );
@@ -485,7 +504,7 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 		} else {
 
-			why = stock::text ( "simulation knows rate, catch_up, changes, seed, posed_joints, picture_budget and stencils as whole numbers, speed, smooth, sub_tick, by_sound, picture_pages, tight_sprites and the culling settings as 0 or 1, and keep in seconds" );
+			why = stock::text ( "simulation knows rate, catch_up, changes, seed, posed_joints, picture_budget, model_budget and stencils as whole numbers, speed, smooth, sub_tick, by_sound, picture_pages, tight_sprites and the culling settings as 0 or 1, and keep in seconds" );
 
 			return false;
 
@@ -499,7 +518,7 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 bool play::timing_field ( const stock::text& field ) {
 
-	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes" || field == "seed" || field == "posed_joints" || field == "picture_budget" || field == "stencils" || field == "picture_pages" || field == "tight_sprites" || field == "keep" || graphics::rules_find ( field.get ( ) ) >= 0;
+	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes" || field == "seed" || field == "posed_joints" || field == "picture_budget" || field == "model_budget" || field == "stencils" || field == "picture_pages" || field == "tight_sprites" || field == "keep" || graphics::rules_find ( field.get ( ) ) >= 0;
 
 }
 
@@ -586,13 +605,17 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 		changed.culling.pictures = static_cast < int32_t > ( stock::clamp ( whole, static_cast < int64_t > ( -1 ), static_cast < int64_t > ( RULES_PICTURES_MOST + 1 ) ) );
 
+	} else if ( field == "model_budget" ) {
+
+		changed.culling.models = static_cast < int32_t > ( stock::clamp ( whole, static_cast < int64_t > ( -1 ), static_cast < int64_t > ( RULES_MODELS_MOST + 1 ) ) );
+
 	} else if ( field == "stencils" ) {
 
 		changed.stencils = static_cast < int32_t > ( stock::clamp ( whole, static_cast < int64_t > ( -1 ), static_cast < int64_t > ( STENCILING_LARGEST + 1 ) ) );
 
 	} else {
 
-		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound, changes, seed, posed_joints, picture_budget, stencils, picture_pages, tight_sprites, keep and the culling settings" );
+		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound, changes, seed, posed_joints, picture_budget, model_budget, stencils, picture_pages, tight_sprites, keep and the culling settings" );
 
 		return false;
 

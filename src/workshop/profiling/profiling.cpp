@@ -765,6 +765,9 @@ void workshop::profiling_left ( const tools::profile_counts& counts, stock::writ
 	if ( left [ static_cast < int32_t > ( tools::profile_left::PICTURES ) ] > 0 )
 		out.add ( "left out " ).number ( left [ static_cast < int32_t > ( tools::profile_left::PICTURES_LEFT ) ] ).add ( " of " ).number ( left [ static_cast < int32_t > ( tools::profile_left::PICTURES ) ] ).add ( " bytes of pictures\n" );
 
+	if ( left [ static_cast < int32_t > ( tools::profile_left::MODELS ) ] > 0 )
+		out.add ( "left out " ).number ( left [ static_cast < int32_t > ( tools::profile_left::MODELS_LEFT ) ] ).add ( " of " ).number ( left [ static_cast < int32_t > ( tools::profile_left::MODELS ) ] ).add ( " bytes of models\n" );
+
 }
 
 void workshop::profiling_describe ( const profiling_state& state, const tools::profile_frame& frame, stock::writer& out ) {
