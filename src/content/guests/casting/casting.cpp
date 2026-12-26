@@ -1,6 +1,7 @@
 #include "content/guests/casting/casting.h"
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -14,6 +15,12 @@ content::guest_company::~guest_company ( ) {
 
 	for ( sheet* one : sheets )
 		stock::destroy ( one );
+
+}
+
+uint64_t content::hash_of ( const guest_link& link ) {
+
+	return stock::hash_of ( hash_of ( link.id ) ^ static_cast < uint64_t > ( link.file ) );
 
 }
 
@@ -229,21 +236,28 @@ const content::guest_model& content::casting_model_look ( guest_company& company
 
 }
 
-void content::casting_model_coats ( const stock::text& path, stock::list < guest_link >& out ) {
+bool content::casting_marks ( const stock::text& path, sheet& out ) {
 
 	const char* head = "--- !u!0 &1\n";
 	stock::list < uint8_t > bytes;
 	stock::list < char > letters;
 	stock::text why;
-	sheet held;
 
 	if ( os::file_load ( stock::writer ( ).add ( path ).add ( CENSUS_MARK ).take ( ), bytes ) != os::file_error::NONE || bytes.count ( ) > CENSUS_MARK_MOST )
-		return;
+		return false;
 
 	letters.add ( head, stock::length ( head ) );
 	letters.add ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
-	if ( !sheets_read ( letters.data ( ), letters.count ( ), held, why ) || held.pages.empty ( ) )
+	return sheets_read ( letters.data ( ), letters.count ( ), out, why ) && !out.pages.empty ( );
+
+}
+
+void content::casting_model_coats ( const stock::text& path, stock::list < guest_link >& out ) {
+
+	sheet held;
+
+	if ( !casting_marks ( path, held ) )
 		return;
 
 	for ( int32_t top = held.nodes [ held.pages [ 0 ].root ].first; top >= 0; top = held.nodes [ top ].next ) {
@@ -348,7 +362,7 @@ void content::casting_changes ( const sheet& from, int32_t list, int64_t instanc
 
 		if ( model ) {
 
-			bool object = made.path == "m_Name" || made.path == "m_IsActive";
+			bool object = made.path == "m_Name" || made.path == "m_IsActive" || made.path == CASTING_MACHINE;
 
 			if ( object || target == root )
 				out.same.set ( casting_masked ( target, instance ), casting_masked ( object ? 1 : 2, instance ) );

@@ -19,6 +19,8 @@
 #define TURNING_CAPSULE 10208
 #define TURNING_PLANE 10209
 #define TURNING_CARD 10210
+#define TURNING_LEAD 95
+#define TURNING_SKIN 137
 #define TURNING_BUILT_IN 0xE000000000000000ull
 
 namespace content {
@@ -46,9 +48,23 @@ namespace content {
 
 		int32_t object = CENSUS_NONE;
 		int32_t place = CENSUS_NONE;
+		int32_t above = CENSUS_NONE;
+		int32_t skin = CENSUS_NONE;
+		guest_link machine;
 		int64_t order = 0;
 		stock::list < int32_t > others;
 		stock::list < int32_t > kids;
+
+	};
+
+	struct guest_skin {
+
+		int32_t file = CENSUS_NONE;
+		int32_t led = CENSUS_NONE;
+		int32_t under = CENSUS_NONE;
+		int32_t next = CENSUS_NONE;
+		guest_link machine;
+		stock::list < guest_link > looks;
 
 	};
 
@@ -65,6 +81,7 @@ namespace content {
 		int32_t shown_file = CENSUS_NONE;
 		uint64_t shown_key = 0;
 		stock::list < guest_stand > stands;
+		stock::list < guest_skin > skins;
 		stock::table < int64_t, int32_t > stand_at;
 
 	};
@@ -72,6 +89,16 @@ namespace content {
 	bool turning_scene ( guest_company& company, int32_t file, const stock::text& prefix, guest_tally& tally, stock::lines_writer& out, stock::text& why );
 
 	void turning_gather ( guest_turn& turn, stock::list < int32_t >& roots );
+
+	void turning_leads ( guest_turn& turn );
+
+	const guest_part* turning_lead ( const guest_turn& turn, int32_t stand );
+
+	bool turning_lend ( guest_turn& turn, int32_t stand, const guest_link& machine, int32_t depth );
+
+	bool turning_skin ( guest_turn& turn, int32_t stand, const guest_part& part );
+
+	void turning_act ( guest_turn& turn, uint64_t key, int32_t model, const guest_link& machine );
 
 	void turning_sort ( guest_turn& turn, stock::list < int32_t >& list );
 
@@ -88,6 +115,8 @@ namespace content {
 	void turning_mesh ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const guest_part& drawn );
 
 	uint64_t turning_model ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const stock::transform& taken );
+
+	uint64_t turning_model_at ( guest_turn& turn, uint64_t key, uint64_t seed, const stock::text& name, int32_t file, const stock::transform& taken );
 
 	uint64_t turning_frame ( guest_turn& turn, uint64_t key, uint64_t seed, const stock::text& outside, const stock::text& inside, const stock::transform& taken );
 

@@ -32,7 +32,10 @@ namespace content {
 		PREFAB,
 		MATERIAL,
 		SURFACE,
-		SCRIPT
+		SCRIPT,
+		MACHINE,
+		CLIP,
+		MASK
 
 	};
 

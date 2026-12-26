@@ -15,6 +15,7 @@
 #define CASTING_RECTANGLE 224
 #define CASTING_INSTANCE 1001
 #define CASTING_COATS "m_Materials.Array.data["
+#define CASTING_MACHINE "m_Controller"
 
 namespace content {
 
@@ -74,9 +75,19 @@ namespace content {
 
 	};
 
+	struct guest_act {
+
+		int32_t model = CENSUS_NONE;
+		int32_t machine = CENSUS_NONE;
+
+		bool operator == ( const guest_act& other ) const = default;
+
+	};
+
 	struct guest_company {
 
 		guest_census census;
+		stock::list < guest_act > acts;
 		stock::table < int32_t, int32_t > cast_at;
 		stock::table < stock::text, int32_t > sheet_at;
 		stock::table < int32_t, guest_model > models;
@@ -87,6 +98,8 @@ namespace content {
 
 	};
 
+	uint64_t hash_of ( const guest_link& link );
+
 	const guest_cast& casting_of ( guest_company& company, int32_t file, int32_t depth );
 
 	bool casting_sheet ( guest_company& company, const guest_file& file, sheet*& out, stock::text& why );
@@ -96,6 +109,8 @@ namespace content {
 	void casting_model ( guest_company& company, int32_t file, guest_cast& out );
 
 	const guest_model& casting_model_look ( guest_company& company, int32_t file );
+
+	bool casting_marks ( const stock::text& path, sheet& out );
 
 	void casting_model_coats ( const stock::text& path, stock::list < guest_link >& out );
 

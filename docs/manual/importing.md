@@ -502,12 +502,32 @@ A `.unitypackage`, as Unity exports one, comes over the same way, into a folder 
 | Materials, `.mat` | `.material` files with the color, picture, bumps, metal, roughness, shade, glow, tiling, cut-out and see-through settings of Unity's Standard, URP Lit and unlit shaders |
 | Cube, sphere, capsule, cylinder, plane and quad | `mesh_3d`, wearing their material through `material_3d` |
 | A model, or a mesh that is alone in its model | `model_3d`, on an entity under the object that turns it from Unity's axes to Lathe's, with the material the object wears |
+| Animated characters | `skeleton_3d` and `animator_3d` on the model. A character that was taken apart into skinned meshes is shown as its whole model again |
+| Animator controllers, `.controller` | `.machine` files with the same parameters, layers, states, blend trees and transitions |
+| Override controllers, `.overrideController` | `.machine` files that name the machine they start from and the clips they swap |
+| Clips cut out of a model, and clips drawn in Unity, `.anim` | Clips in the `.motions` file beside the character's model |
 | Lights, sound sources, sprites | `light_3d`, `sound_3d`, `sprite_3d` |
 | Cameras | `camera_3d`. One without perspective keeps the height it shows |
 | Particle systems | `particles_3d`, on an entity under the object |
 | Rigid bodies and colliders | `rigid_body_3d`, `collider_3d`. A mesh collider takes the shape of its model, and further colliders of one body become parts of it |
 
-![A small harbor scene written in Unity's file format, brought into Lathe and playing](../media/unity-project.png)
+![A small harbor scene written in Unity's file format, brought into Lathe and playing, with the keeper waving through the arms layer of the animator](../media/unity-project.png)
+
+### Animators
+
+A controller becomes a state machine that opens in the State Machine view.
+
+- States inside a nested state machine come up beside the others, with the name of their machine in front. A way into a nested machine leads to the state it starts with, and a way out leads on from there, with the conditions of every step together.
+- A state without a clip plays nothing, so the layers below it show.
+- Unity's exit times and blend times that count in rounds of the clip become shares and seconds. Of a time past the first round of a looping clip, the part after the last whole round counts.
+- Masks become the joints they start from. A human mask is turned into the joints of the first character that plays the controller.
+- Events keep their name and their time, and `porting.txt` lists the scripts that listened for them.
+
+Clips keep the name they have in Unity. Where two models use the same name, the model's name goes in front. A clip of another model reaches a character in one of two ways: between two models set up as humans it is lent through both bodies, which writes a `.body` file for each, and between other models it is copied joint by joint, by name.
+
+Lathe's limits are 16 parameters and 8 layers for each controller, and 64 states and 256 transitions for each layer. What goes past them is left out and counted in `porting.txt`. So are clips made of Unity's muscles, curves for faces and other values, scripts on states, blend trees that give each clip its own weight or hold another tree, which play their first clip, animators that move something other than a model, and moving an object by the steps in its clip.
+
+![The arms layer of an animator controller as a state machine: a state that plays nothing and one that waves](../media/unity-machine.png)
 
 Unity keeps metal and smoothness in one picture and shade in another. Lathe reads all three from one finish picture, so the import mixes them into `<material>_finish.png` beside the material. Materials that would get the same picture share it. A material with a shader of the project's own keeps the values Lathe knows by name, and `porting.txt` names it.
 
@@ -515,7 +535,7 @@ Unity's z points into the screen and Lathe's points out of it, so z changes its 
 
 The project has to keep its files as text. If Unity saved them in its binary form, the import says so for each scene; set Edit, Project Settings, Editor, Asset Serialization to Force Text in Unity and save the project.
 
-`porting.txt` in the new folder lists what a person has to do: every script with the names of its values and the objects it sits on, and how many things of each kind were left out of the scenes and the materials. Left out are objects that are switched off, Unity's interface, terrain, animators, single meshes of a model that has several, different materials on a model that has several, bursts of particles, triggers beside the solid colliders of a moving body, and the height, detail and specular pictures of materials.
+`porting.txt` in the new folder lists what a person has to do: every script with the names of its values and the objects it sits on, and how many things of each kind were left out of the scenes and the materials. Left out are objects that are switched off, Unity's interface, terrain, what the section on animators names, single meshes of a model that has several, different materials on a model that has several, bursts of particles, triggers beside the solid colliders of a moving body, and the height, detail and specular pictures of materials.
 
 The Unity import is tested only with projects our own tests write; none that Unity saved was available to check against.
 

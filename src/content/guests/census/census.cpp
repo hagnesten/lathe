@@ -89,10 +89,10 @@ void content::census_walk ( guest_census& out, const stock::text& folder, const 
 content::guest_kind content::census_kind ( const stock::text& name, asset_kind& asset ) {
 
 	stock::text ending = stock::path_extension ( name );
-	const char* endings [ 6 ] = { "unity", "prefab", "mat", "physicMaterial", "physicsMaterial2D", "cs" };
-	const guest_kind kinds [ 6 ] = { guest_kind::SCENE, guest_kind::PREFAB, guest_kind::MATERIAL, guest_kind::SURFACE, guest_kind::SURFACE, guest_kind::SCRIPT };
+	const char* endings [ 10 ] = { "unity", "prefab", "mat", "physicMaterial", "physicsMaterial2D", "cs", "controller", "overrideController", "anim", "mask" };
+	const guest_kind kinds [ 10 ] = { guest_kind::SCENE, guest_kind::PREFAB, guest_kind::MATERIAL, guest_kind::SURFACE, guest_kind::SURFACE, guest_kind::SCRIPT, guest_kind::MACHINE, guest_kind::MACHINE, guest_kind::CLIP, guest_kind::MASK };
 
-	for ( int32_t i = 0; i < 6; i++ )
+	for ( int32_t i = 0; i < 10; i++ )
 		if ( stock::equal_folded ( ending.get ( ), endings [ i ] ) )
 			return kinds [ i ];
 

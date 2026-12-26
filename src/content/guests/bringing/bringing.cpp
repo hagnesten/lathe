@@ -1,4 +1,5 @@
 #include "content/guests/bringing/bringing.h"
+#include "content/guests/acting/acting.h"
 #include "jobs/loops/loops.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -125,6 +126,22 @@ void content::bringing_plan ( guest_company& company, const stock::text& into, c
 
 		bringing_keep ( letters.out.get ( ), letters.out.size ( ), made.made );
 		scenes++;
+
+	}
+
+	stock::list < guest_play > plays;
+
+	acting_plan ( company, prefix, tally, plays );
+
+	for ( const guest_play& one : plays ) {
+
+		guest_step& made = out.emplace ( );
+
+		made.file = one.file;
+		made.to = stock::path_join ( into, one.to );
+		made.kind = kinds_of ( one.to );
+		made.why = one.why;
+		bringing_keep ( one.letters.get ( ), one.letters.size ( ), made.made );
 
 	}
 

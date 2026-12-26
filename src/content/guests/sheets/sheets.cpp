@@ -3,6 +3,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/parsing/parsing.h"
+#include "stock/strings/utf/utf.h"
 #include "stock/strings/writer/writer.h"
 
 bool content::sheets_read ( const char* letters, int32_t size, sheet& out, stock::text& why ) {
@@ -673,7 +674,7 @@ int32_t content::sheets_count ( const sheet& in, int32_t node ) {
 
 stock::text content::sheets_text ( const sheet& in, int32_t node ) {
 
-	return node < 0 ? stock::text ( ) : stock::text ( in.letters.data ( ) + in.nodes [ node ].text, in.nodes [ node ].text_size );
+	return node < 0 ? stock::text ( ) : stock::utf8_mended ( in.letters.data ( ) + in.nodes [ node ].text, in.nodes [ node ].text_size );
 
 }
 

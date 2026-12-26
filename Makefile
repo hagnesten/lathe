@@ -370,11 +370,14 @@ SOURCES = \
 	src/content/fetching/web/web.cpp \
 	src/content/following/following.cpp \
 	src/content/grids/grids.cpp \
+	src/content/guests/acting/acting.cpp \
 	src/content/guests/bringing/bringing.cpp \
 	src/content/guests/casting/casting.cpp \
 	src/content/guests/census/census.cpp \
 	src/content/guests/coating/coating.cpp \
 	src/content/guests/crates/crates.cpp \
+	src/content/guests/directing/directing.cpp \
+	src/content/guests/miming/miming.cpp \
 	src/content/guests/sheets/sheets.cpp \
 	src/content/guests/sparking/sparking.cpp \
 	src/content/guests/turning/turning.cpp \
@@ -2325,11 +2328,14 @@ HEADERS = \
 	src/content/fetching/web/web.h \
 	src/content/following/following.h \
 	src/content/grids/grids.h \
+	src/content/guests/acting/acting.h \
 	src/content/guests/bringing/bringing.h \
 	src/content/guests/casting/casting.h \
 	src/content/guests/census/census.h \
 	src/content/guests/coating/coating.h \
 	src/content/guests/crates/crates.h \
+	src/content/guests/directing/directing.h \
+	src/content/guests/miming/miming.h \
 	src/content/guests/sheets/sheets.h \
 	src/content/guests/sparking/sparking.h \
 	src/content/guests/turning/turning.h \

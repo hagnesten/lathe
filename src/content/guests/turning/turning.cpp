@@ -1,4 +1,5 @@
 #include "content/guests/turning/turning.h"
+#include "content/guests/acting/acting.h"
 #include "content/guests/coating/coating.h"
 #include "content/guests/sparking/sparking.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -74,10 +75,16 @@ void content::turning_gather ( guest_turn& turn, stock::list < int32_t >& roots 
 
 		one.order = turning_order ( turn, place );
 
-		if ( above && *above != i )
+		if ( above && *above != i ) {
+
+			one.above = *above;
 			turn.stands [ *above ].kids.push ( i );
-		else if ( place.father == 0 )
+
+		} else if ( place.father == 0 ) {
+
 			roots.push ( i );
+
+		}
 
 	}
 
@@ -85,6 +92,151 @@ void content::turning_gather ( guest_turn& turn, stock::list < int32_t >& roots 
 
 	for ( guest_stand& one : turn.stands )
 		turning_sort ( turn, one.kids );
+
+	turning_leads ( turn );
+
+}
+
+void content::turning_leads ( guest_turn& turn ) {
+
+	for ( guest_stand& one : turn.stands ) {
+
+		const guest_part& object = turn.cast.parts [ one.object ];
+		const guest_change* change = object.model < 0 ? nullptr : casting_change ( object, CASTING_MACHINE, nullptr );
+
+		if ( change )
+			one.machine = change->link;
+
+	}
+
+	stock::list < bool > used;
+
+	used.fill ( turn.stands.count ( ), false );
+
+	for ( int32_t i = 0; i < turn.stands.count ( ); i++ )
+		for ( int32_t at : turn.stands [ i ].others )
+			if ( turn.cast.parts [ at ].type == TURNING_SKIN && casting_whole ( turn.cast.parts [ at ], "m_Enabled", nullptr, 1 ) != 0 && turning_skin ( turn, i, turn.cast.parts [ at ] ) && turn.skins.back ( ).led >= 0 )
+				used [ turn.skins.back ( ).led ] = true;
+
+	for ( int32_t i = 0; i < turn.stands.count ( ); i++ ) {
+
+		const guest_part* lead = turning_lead ( turn, i );
+		guest_link machine = lead ? casting_points ( turn.cast, *lead, CASTING_MACHINE ) : guest_link ( );
+
+		if ( machine.file != 0 && !turning_lend ( turn, i, machine, 0 ) && !used [ i ] )
+			turning_left ( turn.tally, stock::text ( "animators of something other than a model" ) );
+		else if ( machine.file != 0 && casting_whole ( *lead, "m_ApplyRootMotion", nullptr, 0 ) != 0 )
+			turning_left ( turn.tally, stock::text ( "animators that move their object by the clip's own steps" ) );
+
+	}
+
+}
+
+const content::guest_part* content::turning_lead ( const guest_turn& turn, int32_t stand ) {
+
+	for ( int32_t at : turn.stands [ stand ].others )
+		if ( turn.cast.parts [ at ].type == TURNING_LEAD && casting_whole ( turn.cast.parts [ at ], "m_Enabled", nullptr, 1 ) != 0 )
+			return &turn.cast.parts [ at ];
+
+	return nullptr;
+
+}
+
+bool content::turning_lend ( guest_turn& turn, int32_t stand, const guest_link& machine, int32_t depth ) {
+
+	guest_stand& one = turn.stands [ stand ];
+	bool found = turn.cast.parts [ one.object ].model >= 0;
+
+	if ( found && one.machine.file == 0 )
+		one.machine = machine;
+
+	for ( int32_t i = 0; depth < TURNING_DEEPEST && i < one.kids.count ( ); i++ )
+		if ( !turning_lead ( turn, one.kids [ i ] ) )
+			found = turning_lend ( turn, one.kids [ i ], machine, depth + 1 ) || found;
+
+	return found;
+
+}
+
+bool content::turning_skin ( guest_turn& turn, int32_t stand, const guest_part& part ) {
+
+	guest_link mesh = casting_points ( turn.cast, part, "m_Mesh" );
+	const int32_t* file = turn.company.census.known.find ( mesh.id );
+	int32_t led = stand;
+	int32_t under = turn.stands [ stand ].above >= 0 ? turn.stands [ stand ].above : stand;
+	stock::list < guest_link > looks;
+
+	if ( !file || turn.company.census.files [ *file ].asset != asset_kind::MODEL ) {
+
+		turning_left ( turn.tally, stock::text ( "meshes kept outside a model file" ) );
+		return false;
+
+	}
+
+	if ( !casting_model_look ( turn.company, *file ).fine ) {
+
+		turning_left ( turn.tally, stock::text ( "models Lathe cannot read" ) );
+		return false;
+
+	}
+
+	for ( int32_t i = 0; i < TURNING_DEEPEST && led >= 0 && !turning_lead ( turn, led ); i++ )
+		led = turn.stands [ led ].above;
+
+	if ( led >= 0 && !turning_lead ( turn, led ) )
+		led = CENSUS_NONE;
+
+	turning_looks ( turn, part, looks );
+
+	for ( guest_skin& one : turn.skins ) {
+
+		if ( one.file != *file || one.led != led || ( led < 0 && one.under != under ) )
+			continue;
+
+		one.looks.add ( looks.data ( ), looks.count ( ) );
+
+		return true;
+
+	}
+
+	guest_skin& made = turn.skins.emplace ( );
+
+	made.file = *file;
+	made.led = led;
+	made.under = under;
+	made.machine = led < 0 ? guest_link ( ) : casting_points ( turn.cast, *turning_lead ( turn, led ), CASTING_MACHINE );
+	made.looks = stock::move ( looks );
+	made.next = turn.stands [ under ].skin;
+	turn.stands [ under ].skin = turn.skins.count ( ) - 1;
+
+	return true;
+
+}
+
+void content::turning_act ( guest_turn& turn, uint64_t key, int32_t model, const guest_link& machine ) {
+
+	const int32_t* file = turn.company.census.known.find ( machine.id );
+	guest_act made;
+
+	if ( machine.file == 0 )
+		return;
+
+	if ( !file || turn.company.census.files [ *file ].kind != guest_kind::MACHINE ) {
+
+		turning_left ( turn.tally, stock::text ( "animator controllers that are not in the project" ) );
+		return;
+
+	}
+
+	made.model = model;
+	made.machine = *file;
+
+	if ( turn.company.acts.find ( made ) < 0 )
+		turn.company.acts.push ( made );
+
+	turning_field ( turn, key, "skeleton_3d" );
+	turn.out.out.letter ( '\n' );
+	turning_words ( turn, key, "animator_3d.machine", stock::writer ( ).add ( turn.prefix ).add ( acting_place ( turn.company, *file ) ).take ( ) );
 
 }
 
@@ -198,6 +350,19 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 				looks.push ( one.link );
 
 		turning_coat ( turn, made, looks.empty ( ) ? look.coats : looks, look.looks );
+		turning_act ( turn, made, object.model, stand.machine );
+
+	}
+
+	for ( int32_t at = stand.skin; at >= 0; at = turn.skins [ at ].next ) {
+
+		const guest_skin& skin = turn.skins [ at ];
+		const guest_model& look = casting_model_look ( turn.company, skin.file );
+		stock::text held = turn.skins.count ( ) > 1 && ( skin.next >= 0 || at != stand.skin ) ? stock::path_stem ( turn.company.census.files [ skin.file ].path ) : name;
+		uint64_t made = turning_model_at ( turn, key, turning_key ( turn, static_cast < int64_t > ( key ), 16 + at ), held, skin.file, look.single ? look.root : stock::transform ( ) );
+
+		turning_coat ( turn, made, skin.looks, look.looks );
+		turning_act ( turn, made, skin.file, skin.machine );
 
 	}
 
@@ -222,7 +387,7 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 			turning_script ( turn, part, name );
 		else if ( part.type == SPARKING_KIND )
 			sparking_put ( turn, stand, part, key, name );
-		else if ( part.type != 54 && part.type != 81 && part.type != SPARKING_DRAWN && !turning_is_collider ( part ) && part.from )
+		else if ( part.type != 54 && part.type != 81 && part.type != SPARKING_DRAWN && part.type != TURNING_LEAD && part.type != TURNING_SKIN && !turning_is_collider ( part ) && part.from )
 			turning_left ( turn.tally, sheets_key ( *part.from, part.node ) );
 
 	}
@@ -336,7 +501,13 @@ void content::turning_looks ( const guest_turn& turn, const guest_part& part, st
 
 uint64_t content::turning_model ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const stock::transform& taken ) {
 
-	uint64_t made = turning_frame ( turn, key, key, stock::writer ( ).add ( name ).add ( " model" ).take ( ), stock::writer ( ).add ( name ).add ( " mesh" ).take ( ), taken );
+	return turning_model_at ( turn, key, key, name, file, taken );
+
+}
+
+uint64_t content::turning_model_at ( guest_turn& turn, uint64_t key, uint64_t seed, const stock::text& name, int32_t file, const stock::transform& taken ) {
+
+	uint64_t made = turning_frame ( turn, key, seed, stock::writer ( ).add ( name ).add ( " model" ).take ( ), stock::writer ( ).add ( name ).add ( " mesh" ).take ( ), taken );
 
 	turning_words ( turn, made, "model_3d.path", stock::writer ( ).add ( turn.prefix ).add ( turn.company.census.files [ file ].relative ).take ( ) );
 

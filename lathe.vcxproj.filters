@@ -1012,6 +1012,9 @@
     <Filter Include="src\content\guests">
       <UniqueIdentifier>{9B0F0BC7-096F-52DA-4CF0-E475894DC6CF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\guests\acting">
+      <UniqueIdentifier>{6858EC62-D163-9F18-114D-549A665FFFEC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\guests\bringing">
       <UniqueIdentifier>{7163B327-F906-345B-1421-95F5FCDFDCB0}</UniqueIdentifier>
     </Filter>
@@ -1026,6 +1029,12 @@
     </Filter>
     <Filter Include="src\content\guests\crates">
       <UniqueIdentifier>{B3A47FD0-D1FA-8629-85C6-92D442DB0B30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\guests\directing">
+      <UniqueIdentifier>{3584FAE8-D81A-765C-6F45-321C6255ECFD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\guests\miming">
+      <UniqueIdentifier>{233DD115-574C-FBD3-6EFB-1C9C430641A8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\content\guests\sheets">
       <UniqueIdentifier>{B74A5FF9-CC52-2688-4159-5997C054E895}</UniqueIdentifier>
@@ -7353,6 +7362,9 @@
     <ClCompile Include="src\content\grids\grids.cpp">
       <Filter>src\content\grids</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\guests\acting\acting.cpp">
+      <Filter>src\content\guests\acting</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\guests\bringing\bringing.cpp">
       <Filter>src\content\guests\bringing</Filter>
     </ClCompile>
@@ -7367,6 +7379,12 @@
     </ClCompile>
     <ClCompile Include="src\content\guests\crates\crates.cpp">
       <Filter>src\content\guests\crates</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\guests\directing\directing.cpp">
+      <Filter>src\content\guests\directing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\guests\miming\miming.cpp">
+      <Filter>src\content\guests\miming</Filter>
     </ClCompile>
     <ClCompile Include="src\content\guests\sheets\sheets.cpp">
       <Filter>src\content\guests\sheets</Filter>
@@ -13133,6 +13151,9 @@
     <ClInclude Include="src\content\grids\grids.h">
       <Filter>src\content\grids</Filter>
     </ClInclude>
+    <ClInclude Include="src\content\guests\acting\acting.h">
+      <Filter>src\content\guests\acting</Filter>
+    </ClInclude>
     <ClInclude Include="src\content\guests\bringing\bringing.h">
       <Filter>src\content\guests\bringing</Filter>
     </ClInclude>
@@ -13147,6 +13168,12 @@
     </ClInclude>
     <ClInclude Include="src\content\guests\crates\crates.h">
       <Filter>src\content\guests\crates</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\guests\directing\directing.h">
+      <Filter>src\content\guests\directing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\guests\miming\miming.h">
+      <Filter>src\content\guests\miming</Filter>
     </ClInclude>
     <ClInclude Include="src\content\guests\sheets\sheets.h">
       <Filter>src\content\guests\sheets</Filter>
