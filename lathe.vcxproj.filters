@@ -3157,6 +3157,21 @@
     <Filter Include="src\models\splats\spz">
       <UniqueIdentifier>{EEFE672F-6E5B-9BFB-2926-05AD965A3741}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\splats\squeezed">
+      <UniqueIdentifier>{5E32773F-AC2A-580B-80D4-AA838CC34BB7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\splats\squeezed\chunks">
+      <UniqueIdentifier>{4C626CDA-63E7-5FDE-A889-BA2DE3CCE513}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\splats\squeezed\coding">
+      <UniqueIdentifier>{A9A82445-108B-54E9-9474-00EFF8F49A50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\splats\squeezed\newer">
+      <UniqueIdentifier>{5404537D-D66E-5E3E-84AA-6F0C8310B5C2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\splats\squeezed\older">
+      <UniqueIdentifier>{D7119C17-F94C-5F52-8A3E-04F65ECB90A1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\splats\surveyed">
       <UniqueIdentifier>{5C8C9DEF-E027-551B-EC7D-DC9CE155A806}</UniqueIdentifier>
     </Filter>
@@ -9648,6 +9663,18 @@
     <ClCompile Include="src\models\splats\spz\spz.cpp">
       <Filter>src\models\splats\spz</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\splats\squeezed\chunks\chunks.cpp">
+      <Filter>src\models\splats\squeezed\chunks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\squeezed\coding\coding.cpp">
+      <Filter>src\models\splats\squeezed\coding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\squeezed\newer\newer.cpp">
+      <Filter>src\models\splats\squeezed\newer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\squeezed\older\older.cpp">
+      <Filter>src\models\splats\squeezed\older</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\splats\surveyed\surveyed.cpp">
       <Filter>src\models\splats\surveyed</Filter>
     </ClCompile>
@@ -15841,6 +15868,18 @@
     </ClInclude>
     <ClInclude Include="src\models\splats\spz\spz.h">
       <Filter>src\models\splats\spz</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\splats\squeezed\chunks\chunks.h">
+      <Filter>src\models\splats\squeezed\chunks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\splats\squeezed\coding\coding.h">
+      <Filter>src\models\splats\squeezed\coding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\splats\squeezed\newer\newer.h">
+      <Filter>src\models\splats\squeezed\newer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\splats\squeezed\older\older.h">
+      <Filter>src\models\splats\squeezed\older</Filter>
     </ClInclude>
     <ClInclude Include="src\models\splats\surveyed\surveyed.h">
       <Filter>src\models\splats\surveyed</Filter>

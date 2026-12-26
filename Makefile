@@ -1003,6 +1003,10 @@ SOURCES = \
 	src/models/splats/plied/plied.cpp \
 	src/models/splats/sogged/sogged.cpp \
 	src/models/splats/spz/spz.cpp \
+	src/models/splats/squeezed/chunks/chunks.cpp \
+	src/models/splats/squeezed/coding/coding.cpp \
+	src/models/splats/squeezed/newer/newer.cpp \
+	src/models/splats/squeezed/older/older.cpp \
 	src/models/splats/surveyed/surveyed.cpp \
 	src/models/step/step.cpp \
 	src/models/stl/stl.cpp \
@@ -3097,6 +3101,10 @@ HEADERS = \
 	src/models/splats/plied/plied.h \
 	src/models/splats/sogged/sogged.h \
 	src/models/splats/spz/spz.h \
+	src/models/splats/squeezed/chunks/chunks.h \
+	src/models/splats/squeezed/coding/coding.h \
+	src/models/splats/squeezed/newer/newer.h \
+	src/models/splats/squeezed/older/older.h \
 	src/models/splats/surveyed/surveyed.h \
 	src/models/step/step.h \
 	src/models/stl/stl.h \

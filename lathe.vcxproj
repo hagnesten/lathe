@@ -3768,6 +3768,22 @@
       <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\models\splats\squeezed\chunks\chunks.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\squeezed\coding\coding.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\squeezed\newer\newer.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\splats\squeezed\older\older.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\models\splats\surveyed\surveyed.cpp">
       <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
@@ -9065,6 +9081,10 @@
     <ClInclude Include="src\models\splats\plied\plied.h" />
     <ClInclude Include="src\models\splats\sogged\sogged.h" />
     <ClInclude Include="src\models\splats\spz\spz.h" />
+    <ClInclude Include="src\models\splats\squeezed\chunks\chunks.h" />
+    <ClInclude Include="src\models\splats\squeezed\coding\coding.h" />
+    <ClInclude Include="src\models\splats\squeezed\newer\newer.h" />
+    <ClInclude Include="src\models\splats\squeezed\older\older.h" />
     <ClInclude Include="src\models\splats\surveyed\surveyed.h" />
     <ClInclude Include="src\models\step\step.h" />
     <ClInclude Include="src\models\stl\stl.h" />

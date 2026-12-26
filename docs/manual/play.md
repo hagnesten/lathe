@@ -1680,7 +1680,8 @@ A scan of a real place comes as Gaussian splats, soft colored ellipsoids that to
 | `.ply` | Gaussian splats as the training programs write them, and the packed form of them; points with or without colors, when the file has no faces |
 | `.spz` | Splats in versions 1 to 4, with the axes the file names |
 | `.sog` | Splats in versions 2 and 3, with their pictures inside |
-| `.las` | Points of versions 1.0 to 1.4 in all forms, with color, or gray by brightness. Points marked as withheld are left out. LAZ is refused; save it as LAS |
+| `.las` | Points of versions 1.0 to 1.4 in all forms, with color, or gray by brightness. Points marked as withheld are left out |
+| `.laz` | The same points squeezed by LASzip, in chunks of a set or a varying size (Cloud Optimized Point Clouds too), as LASzip 2 and later write them. Files of LASzip 1, from before 2011, are refused; save those as LAS |
 | `.xyz`, `.pts` | A point a line: x, y and z, then color from 0 to 1 or 0 to 255, parted by spaces, commas, semicolons or tabs |
 
 | Field | |

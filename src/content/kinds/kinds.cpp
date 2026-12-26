@@ -20,7 +20,7 @@ const content::kind_ending content::kinds_endings [ KINDS_ENDINGS ] = {
 	{ "machine", asset_kind::MACHINE }, { "ragdoll", asset_kind::RAGDOLL }, { "rig", asset_kind::RIG }, { "rove", asset_kind::ROVE }, { "stances", asset_kind::STANCES }, { "material", asset_kind::MATERIAL }, { "ies", asset_kind::PROFILE },
 	{ "take", asset_kind::TAKE }, { "film", asset_kind::FILM }, { "y4m", asset_kind::FILM }, { "webm", asset_kind::FILM }, { "mkv", asset_kind::FILM }, { "mp4", asset_kind::FILM }, { "m4v", asset_kind::FILM }, { "mov", asset_kind::FILM }, { "ivf", asset_kind::FILM },
 	{ "tiles", asset_kind::TILES }, { "grains", asset_kind::GRAINS }, { "cels", asset_kind::CELS }, { "cells", asset_kind::CELLS },
-	{ "spz", asset_kind::SPLATS }, { "sog", asset_kind::SPLATS }, { "las", asset_kind::SPLATS }, { "xyz", asset_kind::SPLATS }, { "pts", asset_kind::SPLATS }
+	{ "spz", asset_kind::SPLATS }, { "sog", asset_kind::SPLATS }, { "las", asset_kind::SPLATS }, { "laz", asset_kind::SPLATS }, { "xyz", asset_kind::SPLATS }, { "pts", asset_kind::SPLATS }
 
 };
 

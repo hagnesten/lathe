@@ -13,7 +13,7 @@
 bool models::splats_named ( const stock::text& path ) {
 
 	stock::text ending = stock::path_extension ( path );
-	const char* const endings [ 5 ] = { "spz", "sog", "las", "xyz", "pts" };
+	const char* const endings [ 6 ] = { "spz", "sog", "las", "laz", "xyz", "pts" };
 
 	for ( const char* one : endings )
 		if ( stock::equal_folded ( ending.get ( ), one ) )

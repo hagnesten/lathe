@@ -30,19 +30,12 @@ bool models::surveyed_head ( surveyed_reading& state, const uint8_t* bytes, int6
 	}
 
 	int64_t start = stock::read_le32 ( bytes + 96 );
-	int32_t form = bytes [ 104 ];
+	int32_t form = bytes [ 104 ] & ~SURVEYED_SQUEEZED;
+	bool squeezed = ( bytes [ 104 ] & SURVEYED_SQUEEZED ) != 0;
 	bool fine = bytes [ 24 ] == 1 && bytes [ 25 ] <= 4;
 
 	state.length = stock::read_le16 ( bytes + 105 );
 	state.count = stock::read_le32 ( bytes + 107 );
-
-	if ( form & SURVEYED_SQUEEZED ) {
-
-		why = stock::text ( "it is a squeezed LAZ file; save it as LAS" );
-
-		return false;
-
-	}
 
 	if ( fine && bytes [ 25 ] == 4 && size >= SURVEYED_HEAD_LONG && stock::read_le16 ( bytes + 94 ) >= SURVEYED_HEAD_LONG ) {
 
@@ -61,7 +54,7 @@ bool models::surveyed_head ( surveyed_reading& state, const uint8_t* bytes, int6
 
 	}
 
-	if ( state.count > ( size - start ) / state.length ) {
+	if ( !squeezed && state.count > ( size - start ) / state.length ) {
 
 		why = stock::writer ( ).add ( "the file ends before the last of its " ).number ( state.count ).add ( " points" ).take ( );
 
@@ -87,6 +80,34 @@ bool models::surveyed_head ( surveyed_reading& state, const uint8_t* bytes, int6
 
 	state.form = form;
 	state.points = bytes + start;
+
+	if ( !squeezed )
+		return true;
+
+	state.squeezed.bytes = bytes;
+	state.squeezed.size = size;
+	state.squeezed.start = start;
+
+	return surveyed_squeezed ( state, why );
+
+}
+
+bool models::surveyed_squeezed ( surveyed_reading& state, stock::text& why ) {
+
+	squeezed_cloud& from = state.squeezed;
+
+	from.count = state.count;
+	from.length = state.length;
+	from.step = stock::max < int64_t > ( ( state.count + CLOUD_DOTS_MOST - 1 ) / CLOUD_DOTS_MOST, 1 );
+
+	if ( !squeezed_open ( from, why ) )
+		return false;
+
+	state.points = from.dots.data ( );
+	state.count = from.dots.count ( ) / SQUEEZED_DOT;
+	state.skipped = from.count - state.count;
+	state.length = SQUEEZED_DOT;
+	state.form = surveyed_forms [ state.form ].color > 0 ? 2 : 0;
 
 	return true;
 
@@ -137,6 +158,8 @@ bool models::surveyed_read ( const uint8_t* bytes, int64_t size, splat_cloud& ou
 		return false;
 
 	surveyed_tones ( state );
+	out.told = state.skipped;
+	out.left_out = state.skipped;
 
 	int32_t color = surveyed_forms [ state.form ].color;
 	int64_t step = ( state.count + CLOUD_DOTS_MOST - 1 ) / CLOUD_DOTS_MOST;
