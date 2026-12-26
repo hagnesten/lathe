@@ -1006,6 +1006,42 @@ void options ( lathe::choices kept, options_page& page ) {
 
 A shipped game writes them to `choices.lines` in the user's own settings folder under the game's name, or in the folder given with `--saves`; it is a text file that can be read and edited. Playing in the editor uses `.lathe/choices.lines` in the game's folder.
 
+## Taking photos
+
+A frame system can take a `lathe::photos` parameter to take pictures of the game, for a photo mode, a share button or the picture beside a saved game:
+
+```cpp
+[[lathe::system ( frame )]]
+void camera_button ( lathe::photos camera, lathe::ui ui, photo_page& page ) {
+
+	if ( page.pressed )
+		camera.take ( );
+
+	if ( page.poster )
+		camera.take ( "poster", 7680, 4320 );
+
+	if ( camera.look ( ).drawing )
+		return;
+
+	page.show ( ui, camera.look ( ).file );
+
+}
+```
+
+| Call | What it does |
+| --- | --- |
+| `take ( name, width, height )` | Takes a photo of the next frame. Without a name the photos are numbered, `photo-1`, `photo-2` and so on; a name that was used before is written over. Without a size it is as large as the window |
+| `look ( )` | `file`, the last photo written; `problem`, why the last one could not be taken; `taken` and `waiting`, how many are written and still to come; and `drawing` |
+
+- `drawing` is true in the frame that is drawn for a photo. Leave the interface out in that frame, as above, and the photo shows only the game.
+- A photo as large as the window is a copy of the frame the player sees. It is read back when the graphics card is done with it and written on another thread, so play goes on.
+- One with a size of its own is drawn again at that size, 16 to 8,192 pixels a side, with everything loaded and settled first. The game stands still while it is drawn, a second or more for a large one.
+- On a high dynamic range screen every photo is drawn again, in the normal range.
+- `take` returns false when the name is not made of small letters, digits, `-` and `_`, when a size is out of range, and when 16 photos are waiting.
+- The files are PNG.
+
+A shipped game keeps its photos in `photos` in the user's own settings folder under the game's name, or in the folder given with `--photos`. Playing in the editor keeps them in `.lathe/photos` in the game's folder; there a photo without a size is 1920 by 1080.
+
 ## Types that change
 A component or resource can change after scenes were saved with it. What needs nothing, and what needs a word in the 
 code:

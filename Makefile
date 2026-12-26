@@ -701,6 +701,7 @@ SOURCES = \
 	src/graphics/skinning/skinning.cpp \
 	src/graphics/slices/slices.cpp \
 	src/graphics/slides/slides.cpp \
+	src/graphics/snapping/snapping.cpp \
 	src/graphics/softening/softening.cpp \
 	src/graphics/softness/softness.cpp \
 	src/graphics/solids/solids.cpp \
@@ -1359,6 +1360,7 @@ SOURCES = \
 	src/play/perusing/perusing.cpp \
 	src/play/phoning/phoning.cpp \
 	src/play/photometry/photometry.cpp \
+	src/play/photos/photos.cpp \
 	src/play/picture/picture.cpp \
 	src/play/pixeling/pixeling.cpp \
 	src/play/plotting/plotting.cpp \
@@ -2777,6 +2779,7 @@ HEADERS = \
 	src/graphics/skinning/skinning.h \
 	src/graphics/slices/slices.h \
 	src/graphics/slides/slides.h \
+	src/graphics/snapping/snapping.h \
 	src/graphics/softening/softening.h \
 	src/graphics/softness/softness.h \
 	src/graphics/solids/solids.h \
@@ -3443,6 +3446,7 @@ HEADERS = \
 	src/play/perusing/perusing.h \
 	src/play/phoning/phoning.h \
 	src/play/photometry/photometry.h \
+	src/play/photos/photos.h \
 	src/play/picture/picture.h \
 	src/play/pixeling/pixeling.h \
 	src/play/plotting/plotting.h \

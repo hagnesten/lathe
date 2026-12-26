@@ -4905,6 +4905,18 @@ One saved game, from `saves.look`
 | `written` | `int64_t` | `0` | When it was saved |
 | `size` | `int64_t` | `0` | Its size, in bytes |
 
+### photo_facts
+
+What is known of the photos of this session, from `photos.look`
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `file` | `const char*` | `""` | The last photo that was written, with its folder; empty before the first |
+| `problem` | `const char*` | `""` | Why the last photo could not be taken; empty when it was |
+| `waiting` | `int32_t` | `0` | How many photos are asked for and not written yet |
+| `taken` | `int32_t` | `0` | How many photos were written |
+| `drawing` | `bool` | `false` | Whether this frame is drawn for a photo, so a game can leave its interface out of it |
+
 ## sound.h
 
 ### sound_falloff
@@ -5176,6 +5188,15 @@ A parameter of a frame system: saves the whole game and goes back to it
 | `int32_t count ( )` | How many saved games there are |
 | `save_facts look ( int32_t number )` | What is known of a saved game, by its number from 0 |
 | `bool has ( const char* slot )` | Whether there is a save under this name |
+
+### photos
+
+A parameter of a frame system: takes pictures of the game and keeps them as PNG files
+
+| Method | What it does |
+| --- | --- |
+| `bool take ( const char* name, int32_t width, int32_t height )` | Takes a photo of the next frame under a name, or a number without one, as large as the window or as given |
+| `photo_facts look ( )` | What is known of the photos of this session |
 
 ### choices
 

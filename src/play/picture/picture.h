@@ -9,7 +9,7 @@
 #include "play/session/session.h"
 
 #define PICTURE_LEAST 16
-#define PICTURE_MOST 4096
+#define PICTURE_MOST 8192
 
 namespace play {
 

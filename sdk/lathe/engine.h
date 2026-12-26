@@ -100,6 +100,7 @@ namespace lathe {
 		bool ( *scene_ask ) ( context* at, scene_act act, const char* scene, int32_t a_tick, scene_state* state ) = nullptr;
 		bool ( *save_ask ) ( context* at, save_act act, const char* slot, const char* title, int32_t* number, save_facts* out ) = nullptr;
 		bool ( *choice_ask ) ( context* at, choice_act act, const char* name, double* number, const char** words ) = nullptr;
+		bool ( *photo_ask ) ( context* at, const photo_request* request, photo_facts* out ) = nullptr;
 
 		void ( *control_context ) ( context* at, const char* name, bool on ) = nullptr;
 		bool ( *control_read ) ( context* at, const char* action, int32_t player, control* out ) = nullptr;

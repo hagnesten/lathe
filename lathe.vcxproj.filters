@@ -2146,6 +2146,9 @@
     <Filter Include="src\graphics\slides">
       <UniqueIdentifier>{B1CF90B2-493E-3A2E-C596-0E2EF439A216}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\snapping">
+      <UniqueIdentifier>{56DADBBF-1BFC-AF38-8736-1E076A136658}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\softening">
       <UniqueIdentifier>{0EF2D7AC-4366-9586-A9BA-826E893BFD07}</UniqueIdentifier>
     </Filter>
@@ -4335,6 +4338,9 @@
     </Filter>
     <Filter Include="src\play\photometry">
       <UniqueIdentifier>{2471A46E-C63A-FC8C-B1F8-16BE0A58197D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\photos">
+      <UniqueIdentifier>{AE3475C9-3FD6-F6B0-FD94-8507C5B2F446}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\picture">
       <UniqueIdentifier>{CC2052C9-0F2A-4DD8-9CFA-D5ACA6482439}</UniqueIdentifier>
@@ -8694,6 +8700,9 @@
     <ClCompile Include="src\graphics\slides\slides.cpp">
       <Filter>src\graphics\slides</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\snapping\snapping.cpp">
+      <Filter>src\graphics\snapping</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\softening\softening.cpp">
       <Filter>src\graphics\softening</Filter>
     </ClCompile>
@@ -10583,6 +10592,9 @@
     </ClCompile>
     <ClCompile Include="src\play\photometry\photometry.cpp">
       <Filter>src\play\photometry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\photos\photos.cpp">
+      <Filter>src\play\photos</Filter>
     </ClCompile>
     <ClCompile Include="src\play\picture\picture.cpp">
       <Filter>src\play\picture</Filter>
@@ -14834,6 +14846,9 @@
     <ClInclude Include="src\graphics\slides\slides.h">
       <Filter>src\graphics\slides</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\snapping\snapping.h">
+      <Filter>src\graphics\snapping</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\softening\softening.h">
       <Filter>src\graphics\softening</Filter>
     </ClInclude>
@@ -16789,6 +16804,9 @@
     </ClInclude>
     <ClInclude Include="src\play\photometry\photometry.h">
       <Filter>src\play\photometry</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\photos\photos.h">
+      <Filter>src\play\photos</Filter>
     </ClInclude>
     <ClInclude Include="src\play\picture\picture.h">
       <Filter>src\play\picture</Filter>

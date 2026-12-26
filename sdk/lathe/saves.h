@@ -28,6 +28,24 @@ namespace lathe {
 
 	};
 
+	struct photo_request {
+
+		const char* name = "";
+		int32_t width = 0;
+		int32_t height = 0;
+
+	};
+
+	struct photo_facts {
+
+		const char* file = "";
+		const char* problem = "";
+		int32_t waiting = 0;
+		int32_t taken = 0;
+		bool drawing = false;
+
+	};
+
 	enum class choice_act : int32_t {
 
 		NUMBER,

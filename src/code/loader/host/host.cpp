@@ -96,6 +96,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.web_ask = module_web_ask;
 	host.calls.save_ask = module_save_ask;
 	host.calls.choice_ask = module_choice_ask;
+	host.calls.photo_ask = module_photo_ask;
 	host.calls.seat_ask = module_seat_ask;
 	host.calls.replay_mark = module_replay_mark;
 	host.calls.report_say = module_report_say;
@@ -1366,6 +1367,14 @@ bool code::module_choice_ask ( lathe::context* at, lathe::choice_act act, const 
 	module_output* output = module_output_of ( at );
 
 	return output && output->choice_ask && output->choice_ask ( output->desk, act, name, number, words );
+
+}
+
+bool code::module_photo_ask ( lathe::context* at, const lathe::photo_request* request, lathe::photo_facts* out ) {
+
+	module_output* output = module_output_of ( at );
+
+	return output && output->photo_ask && output->photo_ask ( output->desk, request, out );
 
 }
 

@@ -17,7 +17,7 @@ bool play::play_picture ( play_state& state, int32_t width, int32_t height, stoc
 
 	if ( width < PICTURE_LEAST || height < PICTURE_LEAST || width > PICTURE_MOST || height > PICTURE_MOST ) {
 
-		why = stock::text ( "a picture is 16 to 4096 pixels on each side" );
+		why = stock::text ( "a picture is 16 to 8192 pixels on each side" );
 
 		return false;
 

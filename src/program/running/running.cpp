@@ -151,9 +151,13 @@ void program::running_saves ( ship::player_state& state, const stock::list < sto
 
 	play::storing_state& saves = state.play.storing;
 	const char* named = option_value ( arguments, "--saves" );
+	const char* photos = option_value ( arguments, "--photos" );
 	stock::text settings;
 
 	saves.game = state.game.name;
+
+	if ( photos )
+		state.play.photos.folder = stock::text ( photos );
 
 	if ( named ) {
 
@@ -164,6 +168,9 @@ void program::running_saves ( ship::player_state& state, const stock::list < sto
 
 		saves.folder = stock::path_join ( settings, STORING_FOLDER );
 		state.play.minding.path = stock::path_join ( settings, MINDING_FILE );
+
+		if ( !photos )
+			state.play.photos.folder = stock::path_join ( settings, PHOTOS_FOLDER );
 
 	}
 
@@ -733,6 +740,11 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 
 			graphics::canvas_begin ( paint, width, height );
 			turn.telling = shown->telling;
+
+			if ( &steered != &state.play )
+				steered.photos.folder = state.play.photos.folder;
+
+			play::photos_begin ( steered.photos );
 			running_picture ( turn, paint, width, height, now );
 
 			if ( !ship::controls_keep ( state, controls ) )
@@ -740,11 +752,13 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 
 			graphics::canvas_upload ( paint, list );
 			graphics::showing_draw ( paint, list, image, nullptr, "game" );
-			gpu::commands_submit ( on, list );
+			play::photos_shown ( steered.photos, paint, list );
+			play::photos_sent ( steered.photos, gpu::commands_submit ( on, list ) );
 
 		}
 
 		gpu::frame_end ( on );
+		play::photos_settle ( steered, true );
 		play::delays_picture ( state.presses, drawing_from, os::clock_now ( ) );
 		drawn++;
 
@@ -755,6 +769,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 
 	os::pads_reading_stop ( pads );
 	gpu::wait_idle ( on );
+	play::photos_leave ( match::online_shown ( state.online ), on );
 	graphics::canvas_stop ( paint );
 	graphics::priming_stop ( priming );
 

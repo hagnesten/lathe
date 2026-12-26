@@ -85,6 +85,7 @@ namespace code {
 		WEB,
 		SAVES,
 		CHOICES,
+		PHOTOS,
 		REPLAY,
 		REPORT,
 		ASSETS,

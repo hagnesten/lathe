@@ -718,6 +718,17 @@ saves.count "How many saved games there are"
 saves.look "What is known of a saved game, by its number from 0"
 saves.has "Whether there is a save under this name"
 saves.ask inner
+photo_request inner
+photo_facts "What is known of the photos of this session, from `photos.look`"
+photo_facts.file "The last photo that was written, with its folder; empty before the first"
+photo_facts.problem "Why the last photo could not be taken; empty when it was"
+photo_facts.waiting "How many photos are asked for and not written yet"
+photo_facts.taken "How many photos were written"
+photo_facts.drawing "Whether this frame is drawn for a photo, so a game can leave its interface out of it"
+photos "A parameter of a frame system: takes pictures of the game and keeps them as PNG files"
+photos.at inner
+photos.take "Takes a photo of the next frame under a name, or a number without one, as large as the window or as given"
+photos.look "What is known of the photos of this session"
 choice_act inner
 choices "A parameter of a frame system: what this player chose, such as volume or mouse speed, kept between sessions and apart from saved games"
 choices.at inner

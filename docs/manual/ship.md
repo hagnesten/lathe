@@ -126,6 +126,7 @@ A Lathe program that finds a `.game` file with its own name beside it is that ga
 | `Kite.exe` | Plays the game |
 | `Kite.exe --windowed` or `--full-screen` | Starts it in a window or on the full screen this time |
 | `Kite.exe --saves <folder>` | Keeps the player's [saved games](scripting.md#saving-the-game) in that folder instead of the user's own |
+| `Kite.exe --photos <folder>` | Keeps the player's [photos](scripting.md#taking-photos) in that folder instead of the user's own |
 | `Kite.exe --check 60` | Runs 60 ticks without a window and prints the tick and the world hash |
 | `Kite.exe --check 400 --shot kite.png [--reference]` | Runs 400 ticks, then draws one frame at the game's window size into a PNG |
 | `Kite.exe --check 400 --shot kite_####.png --shots 180` | The same, then goes on for 180 pictures, one for every tick, so a trailer can be cut from them. The `#` marks become the number of the picture |

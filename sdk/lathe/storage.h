@@ -71,6 +71,31 @@ namespace lathe {
 
 	};
 
+	struct photos {
+
+		context* at = nullptr;
+
+		bool take ( const char* name = "", int32_t width = 0, int32_t height = 0 ) const {
+
+			const photo_request one = { name, width, height };
+
+			return at->calls->photo_ask && at->calls->photo_ask ( at, &one, nullptr );
+
+		}
+
+		photo_facts look ( ) const {
+
+			photo_facts out;
+
+			if ( at->calls->photo_ask )
+				at->calls->photo_ask ( at, nullptr, &out );
+
+			return out;
+
+		}
+
+	};
+
 	struct choices {
 
 		context* at = nullptr;

@@ -2051,6 +2051,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			tools::marks_end ( );
 
 		workshop::shell_act_later ( made );
+		play::photos_settle ( made.play, false );
 		play::delays_picture ( made.presses, drawing_from, os::clock_now ( ) );
 
 		if ( made.frame_cap > 0 && feed.empty ( ) ) {

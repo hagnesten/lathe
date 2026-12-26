@@ -562,6 +562,7 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 		return false;
 
 	at.play->minding.path = at.game ? stock::path_join ( browsing_root ( *at.game ), MINDING_TRIED ) : stock::text ( );
+	at.play->photos.folder = at.game ? stock::path_join ( browsing_root ( *at.game ), PHOTOS_TRIED ) : stock::text ( );
 
 	if ( online ) {
 
@@ -853,6 +854,7 @@ bool workshop::playing_picture ( action_context& at, const action_values& given,
 	if ( !playing_picture_write ( at, pixels, width, height, path, out ) )
 		return false;
 
+	play::photos_finish ( *at.play );
 	out.message = stock::text ( stock::writer ( ).add ( "drew tick " ).number ( at.play->ticks ).add ( ", " ).number ( width ).letter ( 'x' ).number ( height ).add ( still.problems.empty ( ) ? "" : "; " ).add ( still.problems.empty ( ) ? "" : still.problems [ 0 ].get ( ) ).get ( ) );
 	out.value = path;
 

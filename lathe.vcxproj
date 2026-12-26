@@ -2560,6 +2560,10 @@
       <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
       <lathe_quick_part>src/graphics/lensing/lensing.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\snapping\snapping.cpp">
+      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/lensing/lensing.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\softening\softening.cpp">
       <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
       <lathe_quick_part>src/graphics/lensing/lensing.cpp</lathe_quick_part>
@@ -5077,6 +5081,10 @@
       <lathe_quick_part>src/play/forming/forming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\photometry\photometry.cpp">
+      <lathe_part>src/play/mixing/mixing.cpp</lathe_part>
+      <lathe_quick_part>src/play/forming/forming.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\play\photos\photos.cpp">
       <lathe_part>src/play/mixing/mixing.cpp</lathe_part>
       <lathe_quick_part>src/play/forming/forming.cpp</lathe_quick_part>
     </ClCompile>
@@ -8697,6 +8705,7 @@
     <ClInclude Include="src\graphics\skinning\skinning.h" />
     <ClInclude Include="src\graphics\slices\slices.h" />
     <ClInclude Include="src\graphics\slides\slides.h" />
+    <ClInclude Include="src\graphics\snapping\snapping.h" />
     <ClInclude Include="src\graphics\softening\softening.h" />
     <ClInclude Include="src\graphics\softness\softness.h" />
     <ClInclude Include="src\graphics\solids\solids.h" />
@@ -9349,6 +9358,7 @@
     <ClInclude Include="src\play\perusing\perusing.h" />
     <ClInclude Include="src\play\phoning\phoning.h" />
     <ClInclude Include="src\play\photometry\photometry.h" />
+    <ClInclude Include="src\play\photos\photos.h" />
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\pixeling\pixeling.h" />
     <ClInclude Include="src\play\plotting\plotting.h" />

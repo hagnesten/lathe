@@ -150,6 +150,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.desk = &state;
 	state.host.output.web_ask = asking_hear;
 	state.host.output.save_ask = storing_hear;
+	state.host.output.photo_ask = photos_hear;
 	state.host.output.choice_ask = minding_hear;
 	state.host.output.control_context = gripping_context;
 	state.host.output.control_read = gripping_read;
@@ -1029,6 +1030,7 @@ void play::play_stop ( play_state& state ) {
 	hearing_stop ( state.hearing );
 	net::errands_drop ( state.asking.errands );
 	storing_forget ( state.storing );
+	photos_forget ( state.photos );
 	minding_forget ( state );
 	screening_stop ( state.films );
 	prelude_stop ( state.prelude );

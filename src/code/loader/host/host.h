@@ -160,6 +160,7 @@ namespace code {
 		bool ( *web_ask ) ( void* desk, lathe::web_act act, int32_t& number, const lathe::web_request* request, lathe::web_answer* out ) = nullptr;
 		bool ( *save_ask ) ( void* desk, lathe::save_act act, const char* slot, const char* title, int32_t& number, lathe::save_facts* out ) = nullptr;
 		bool ( *choice_ask ) ( void* desk, lathe::choice_act act, const char* name, double* number, const char** words ) = nullptr;
+		bool ( *photo_ask ) ( void* desk, const lathe::photo_request* request, lathe::photo_facts* out ) = nullptr;
 		void* recorder = nullptr;
 		void ( *mark ) ( void* recorder, const char* name, float before, float after ) = nullptr;
 		void* teller = nullptr;
@@ -361,6 +362,8 @@ namespace code {
 	bool module_save_ask ( lathe::context* at, lathe::save_act act, const char* slot, const char* title, int32_t* number, lathe::save_facts* out );
 
 	bool module_choice_ask ( lathe::context* at, lathe::choice_act act, const char* name, double* number, const char** words );
+
+	bool module_photo_ask ( lathe::context* at, const lathe::photo_request* request, lathe::photo_facts* out );
 
 	bool module_web_ask ( lathe::context* at, lathe::web_act act, int32_t* number, const lathe::web_request* request, lathe::web_answer* out );
 
