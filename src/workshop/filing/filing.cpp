@@ -258,7 +258,13 @@ bool workshop::filing_rename ( action_context& at, const action_values& given, a
 	bool folder = os::file_is_folder ( from );
 	stock::list < os::folder_entry > inside;
 
-	if ( from == open || ( folder && !open.empty ( ) && stock::path_holds ( from, open ) ) ) {
+	bool beside = false;
+
+	if ( at.doc )
+		for ( const scene_beside& one : at.doc->beside )
+			beside = beside || one.path == from || ( folder && stock::path_holds ( from, one.path ) );
+
+	if ( beside || from == open || ( folder && !open.empty ( ) && stock::path_holds ( from, open ) ) ) {
 
 		out.message = stock::text ( "the open scene cannot be renamed; open another one first" );
 

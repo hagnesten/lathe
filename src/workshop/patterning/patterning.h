@@ -113,6 +113,6 @@ namespace workshop {
 
 	void patterning_settle ( pattern_shelf& shelf );
 
-	void patterning_fresh ( document& doc, project& game, stock::list < world::pattern_file >& out );
+	void patterning_fresh ( document& doc, project& game, bool whole, stock::list < world::pattern_file >& out );
 
 }

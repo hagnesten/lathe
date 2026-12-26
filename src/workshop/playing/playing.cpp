@@ -542,7 +542,7 @@ void workshop::playing_freshen ( document& doc, project& game ) {
 	stock::list < world::pattern_file > fresh;
 
 	playing_stock ( doc, browsing_root ( game ) );
-	patterning_fresh ( doc, game, fresh );
+	patterning_fresh ( doc, game, false, fresh );
 
 	for ( const world::pattern_file& file : fresh )
 		play::stocking_offer ( *doc.in, file.name, file.letters );

@@ -775,6 +775,30 @@ The name is the file's place in the game's folder. A place, a place and a turn (
 
 Patterns are read when the game starts, and those of a part when the part arrives, so placing one opens no file. A name no pattern has places nothing and is reported in the log with the system that asked. Shipping packs every pattern in the game's folder and the files they name.
 
+## A scene inside a scene
+
+A scene [placed inside another](editor.md#a-scene-inside-a-scene) in the editor is part of it: its entities load with the outer scene, and every system finds them as it finds the rest. The entity above them has a `lathe::nested_scene`, whose `file` is the inner scene. Moving, turning, turning off or destroying that entity does it to the whole inner scene, and it can carry components of the game's own:
+
+```cpp
+struct [[lathe::component]] sinking {
+
+	float speed = 0.5f;
+
+};
+
+[[lathe::system ( tick )]]
+void sink ( lathe::query < const lathe::nested_scene, const sinking, lathe::position > rooms, const lathe::tick& now ) {
+
+	for ( auto [ room, how, at ] : rooms )
+		at.value.y -= how.speed * static_cast < float > ( now.step );
+
+}
+```
+
+- The inner scene does not count as open, so [code for one scene](#code-for-one-scene) does not run for it.
+- Its `scene_physics` does not count either; the outer scene's does.
+- `commands::place` takes patterns only. To bring in a scene while the game runs, use [`add_scene`](#opening-scenes-beside-each-other).
+
 ## Going to another scene
 
 `commands::open_scene` ends the open scene and opens another in its place, in the middle of a tick and in the same world:

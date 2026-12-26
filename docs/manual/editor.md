@@ -207,7 +207,7 @@ A picture, model, sound, font or map also keeps notes: a name, such as author, s
 
 ![Dragging a picture from the Content view onto the scene view, the carried file's name and where it will land beside the pointer](../media/placing.png)
 
-A picture, model, sound, film or [pattern](#patterns) can be dragged from the Content view's tiles onto the scene view or the hierarchy. While it is carried, its name follows the pointer with where it will go: over the scene view it lands at the point under the pointer, in 2D on the scene's plane; in 3D on the surface under the pointer, a table, a wall or another crate, else on the ground, or ten units out when the pointer is over neither. In 3D a model or pattern stands on that surface with its lowest part, the parts under it included; over the hierarchy it lands at the middle of the scene. Letting go anywhere else, or pressing Escape, places nothing. The drop runs `entity_place`, one step, and selects what it made:
+A picture, model, sound, film, [pattern](#patterns) or [scene](#a-scene-inside-a-scene) can be dragged from the Content view's tiles onto the scene view or the hierarchy. While it is carried, its name follows the pointer with where it will go: over the scene view it lands at the point under the pointer, in 2D on the scene's plane; in 3D on the surface under the pointer, a table, a wall or another crate, else on the ground, or ten units out when the pointer is over neither. In 3D a model or pattern stands on that surface with its lowest part, the parts under it included; over the hierarchy it lands at the middle of the scene. Letting go anywhere else, or pressing Escape, places nothing. The drop runs `entity_place`, one step, and selects what it made:
 
 | File | Becomes |
 | --- | --- |
@@ -216,6 +216,7 @@ A picture, model, sound, film or [pattern](#patterns) can be dragged from the Co
 | A model | A `model_3d` drawing it, as `entity_create_model` makes it |
 | A sound | A `sound_3d` playing it from that place |
 | A pattern | A copy of it, with everything under it |
+| A scene | A copy of all of it, under one entity that places it |
 | A film | A `film` playing it, with a `sprite_2d` in 2D or a `sprite_3d` card in 3D that shows it |
 
 Each is named after the file, and a pattern's copy after the pattern's entity. `entity_place path=... [x= y= z=] [space=2d|3d] [parent=@...] [rest="0 1 0"]` does the same from the console or an MCP client, `rest` being the way the surface at that place faces; the path is the file's place in the game's folder, or its whole path inside it. Anything else, or a file outside the game's folder, is refused. For shots, `--carry art/apple.png` shows a file carried over the middle of the scene view.
@@ -685,7 +686,7 @@ A copy follows its pattern and keeps what is changed on it. Any edit to a copy, 
 
 Each is one step that undo takes back, the file included. A copy knows its pattern by the id of the pattern's top entity, so the file can be renamed and moved. A `.pattern` file copied by hand has the same id and is refused with both names; make a variant instead. A variant is a pattern made from another: it follows the other's changes and keeps its own values.
 
-When a scene opens, its copies are brought up to their files in one "Update pattern copies" step, for a pattern changed in another scene or by version control. A scene whose copies already match gets no step.
+When a scene opens in the editor, its copies are brought up to their files in one "Update pattern copies" step, for a pattern changed in another scene or by version control. A scene whose copies already match gets no step. A file that is missing or does not read is named in the status line, and its copies stay as they are. Scenes that were not opened since are brought up to date too when the game goes to them while playing in the editor, and in the shipped game; their own files are left alone.
 
 | Action | Does |
 | --- | --- |
@@ -697,6 +698,23 @@ When a scene opens, its copies are brought up to their files in one "Update patt
 | `pattern_variant base=... path=...` | Makes a variant |
 | `pattern_unpack id=@...` | Unpacks the copy the entity is in |
 | `pattern_refresh` | Brings the scene's copies up to their files |
+
+### A scene inside a scene
+
+A whole scene can be placed inside another, any number of times: a room in a house, the house in a street. Right-click a `.scene` file in the Content view and pick "Place inside this scene", or drag the file [onto the scene view](#placing-files-in-the-scene). `entity_place path=scenes/room.scene` does the same, and so does `pattern_place`.
+
+The placed scene (`src/world/nesting`) stands under one new entity, named after the file, with a `nested_scene` component that tells which file it is. Move, turn and scale that entity to place the whole scene. It belongs to the scene around it and is never written into the inner scene's own file.
+
+Everything else works as with a [pattern](#patterns). Changes made in the inner scene's file reach every copy, a field changed on a copy keeps its value, and the Scene row in the Inspector reverts, applies and unpacks. Apply writes the copy's changes into the inner scene's file, in one step that undo takes back.
+
+- The cameras of the inner scene are off in the copy, so the scene around it keeps its view. They stay on in the inner scene's own file, and Apply leaves them on. Turn one on in the copy to use it.
+- Gravity that the inner scene sets for itself counts only when that scene is the one that is open. In the copy, the gravity of the scene around it holds.
+- Its lights, skies, fog and wind come along. Turn off or delete in the copy what the outer scene already has.
+- A scene cannot hold itself, also not through other scenes or patterns; the refusal says which file is in the way. Files that came to hold each other outside the editor are named when a scene that uses them opens, and their copies are left as they are.
+- A scene knows its inner scenes by their file, so rename and move them in the Content view, which changes every scene that uses them. A scene file copied by hand is a scene of its own.
+- Entities that link to each other in the inner scene link to each other in the copy.
+
+To edit scenes next to each other without placing one in the other, open them [beside each other](#several-scenes-at-once).
 
 ### 2D objects
 

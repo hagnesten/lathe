@@ -129,7 +129,7 @@ bool workshop::views_filing_ready ( const shell& made, filing_act act ) {
 		return !menu.folder && menu.path.ends ( ".scene" ) && made.doc && !made.play.playing && scening_find ( *made.doc, stock::path_normalize ( menu.path ) ) == SCENE_NONE;
 
 	if ( act == filing_act::PLACE )
-		return !menu.folder && menu.path.ends ( ".scene" ) && made.doc && !made.play.playing && scening_find ( *made.doc, stock::path_normalize ( menu.path ) ) != made.doc->active;
+		return !menu.folder && menu.path.ends ( ".scene" ) && made.doc && !made.play.playing && scening_find ( *made.doc, stock::path_normalize ( menu.path ) ) != journal_into ( *made.doc );
 
 	if ( act == filing_act::NEW_CODE )
 		return !made.at->game->module.empty ( );

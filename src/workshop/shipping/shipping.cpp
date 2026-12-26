@@ -141,7 +141,7 @@ bool workshop::shipping_game ( action_context& at, const action_values& given, a
 
 	const stock::text home = patterning_home ( at, at.doc->scene );
 
-	patterning_fresh ( *at.doc, *at.game, asked.fresh );
+	patterning_fresh ( *at.doc, *at.game, true, asked.fresh );
 
 	for ( const world::pattern_file& file : asked.fresh )
 		if ( file.name == home )

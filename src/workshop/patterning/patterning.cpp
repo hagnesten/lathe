@@ -1094,7 +1094,7 @@ bool workshop::patterning_refresh ( action_context& at, const action_values&, ac
 
 }
 
-void workshop::patterning_fresh ( document& doc, project& game, stock::list < world::pattern_file >& out ) {
+void workshop::patterning_fresh ( document& doc, project& game, bool whole, stock::list < world::pattern_file >& out ) {
 
 	action_context at;
 	pattern_shelf shelf;
@@ -1109,6 +1109,7 @@ void workshop::patterning_fresh ( document& doc, project& game, stock::list < wo
 	os::folder_walk ( root, entries );
 
 	const stock::text home = patterning_home ( at, doc.scene );
+	bool any = whole;
 
 	for ( const os::folder_entry& entry : entries ) {
 
@@ -1121,6 +1122,9 @@ void workshop::patterning_fresh ( document& doc, project& game, stock::list < wo
 		if ( entry.folder || ( !pattern && !entry.name.ends ( NESTING_EXTENSION ) ) || !making_relative ( root, entry.name, path ) )
 			continue;
 
+		if ( path == home && !whole )
+			continue;
+
 		if ( path == home ) {
 
 			world::scenes_save ( *doc.in, doc.scene, now );
@@ -1129,12 +1133,16 @@ void workshop::patterning_fresh ( document& doc, project& game, stock::list < wo
 		} else if ( os::file_load ( stock::path_join ( root, path ), bytes ) == os::file_error::NONE )
 			letters = stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
-		if ( ( pattern || letters.find ( PATTERNING_COPIED ) >= 0 ) && !patterning_read ( shelf, path, letters, why ) && shelf.library.entries.count ( ) > shelf.sources.count ( ) )
+		bool copied = letters.find ( PATTERNING_COPIED ) >= 0;
+
+		any = any || copied;
+
+		if ( ( pattern || copied ) && !patterning_read ( shelf, path, letters, why ) && shelf.library.entries.count ( ) > shelf.sources.count ( ) )
 			return;
 
 	}
 
-	if ( !patterning_scenes ( at, shelf, stock::text ( ), why ) )
+	if ( !any || !patterning_scenes ( at, shelf, stock::text ( ), why ) )
 		return;
 
 	world::nesting_follow ( *shelf.library.store );
