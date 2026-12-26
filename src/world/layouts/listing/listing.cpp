@@ -126,6 +126,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::nav_agent_3d, nav_agent_3d ),
 	ROWS_TYPE ( lathe::mind, mind ),
 	ROWS_TYPE ( lathe::deeds, deeds ),
+	ROWS_TYPE ( lathe::interface_page, interface_page ),
 	ROWS_TYPE ( lathe::deed_sent, deed_sent, .role = type_role::EVENT, .waits = true ),
 	ROWS_TYPE ( lathe::nav_agent_2d, nav_agent_2d ),
 	ROWS_TYPE ( lathe::nav_flyer_3d, nav_flyer_3d ),

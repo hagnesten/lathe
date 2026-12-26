@@ -737,6 +737,14 @@ ui_spot.at "From 0, 0 at the top left to 1, 1 at the bottom right; outside of it
 ui_spot.distance "Meters from the camera; 0 in 2D"
 ui_spot.seen "Whether it is in view"
 ui_spot_ask inner
+ui.page "Shows a page file with the values of an entity, and says which of its buttons was clicked"
+ui_page_ask inner
+ui_page_told inner
+interface_page "Shows a page of the interface while the game runs, without code"
+interface_page.file "The page in the game's folder, such as `hud.page`"
+interface_page.about "Whose values it shows; its own entity when empty"
+interface_page.order "Pages with a higher number lie above the others"
+interface_page.on "Whether it shows"
 ui.end "Closes the container opened last"
 ui.space "Empty room that takes a share of what is left"
 ui.label "Text"

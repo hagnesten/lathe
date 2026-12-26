@@ -3194,6 +3194,7 @@ A parameter of a system that draws: menus and other interface. Call it each fram
 | `bool prompt ( const char* action, float size, int32_t index )` | Shows the key or button of an action, for the device in use |
 | `const char* prompt_words ( const char* action )` | The name of the key or button of an action, for the device in use |
 | `ui_device device ( )` | The device the player used last |
+| `const char* page ( const char* file, entity about, int32_t* index, const char* given )` | Shows a page file with the values of an entity, and says which of its buttons was clicked |
 | `bool list ( const char* key, int32_t count, float row_height, int32_t& first, int32_t& last, int32_t index )` | Opens a list that may hold very many rows of one height, and says which of them to add: `first` up to, not including, `last`. Close it with `end` |
 | `bool tiles ( const char* key, int32_t count, int32_t across, float cell_height, int32_t& first, int32_t& last, int32_t index )` | The same with `across` cells side by side |
 | `void end ( )` | Closes the container opened last |
@@ -6385,6 +6386,17 @@ Where something is on the screen
 | `at` | `vector2` |  | From 0, 0 at the top left to 1, 1 at the bottom right; outside of it when it is out of view |
 | `distance` | `float` | `0.0f` | Meters from the camera; 0 in 2D |
 | `seen` | `bool` | `false` | Whether it is in view |
+
+### interface_page
+
+Shows a page of the interface while the game runs, without code
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `file` | `text` |  | The page in the game's folder, such as hud.page |
+| `about` | `entity` |  | Whose values it shows; its own entity when empty |
+| `order` | `int32_t` | `0` | Pages with a higher number lie above the others |
+| `on` | `bool` | `true` | On shows it |
 
 ## vectors.h
 

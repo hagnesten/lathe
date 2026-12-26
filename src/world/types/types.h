@@ -39,7 +39,8 @@
 #define TYPES_ASSET_GROUND 29
 #define TYPES_ASSET_MIND 30
 #define TYPES_ASSET_DEEDS 31
-#define TYPES_ASSET_LAST 31
+#define TYPES_ASSET_PAGE 32
+#define TYPES_ASSET_LAST 32
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
 #define TYPES_VERSION_MOST 1000000000
@@ -416,6 +417,7 @@ namespace world {
 		int32_t nav_agent_3d = TYPES_NONE;
 		int32_t mind = TYPES_NONE;
 		int32_t deeds = TYPES_NONE;
+		int32_t interface_page = TYPES_NONE;
 		int32_t deed_sent = TYPES_NONE;
 		int32_t nav_agent_2d = TYPES_NONE;
 		int32_t nav_flyer_3d = TYPES_NONE;

@@ -227,6 +227,25 @@ namespace lathe {
 
 		}
 
+		const char* page ( const char* file, entity about = entity ( ), int32_t* index = nullptr, const char* given = nullptr ) const {
+
+			ui_page_ask ask;
+			ui_page_told told;
+
+			ask.file = file;
+			ask.given = given;
+			ask.about = about;
+
+			if ( at->calls->ui_page )
+				at->calls->ui_page ( at, &ask, &told );
+
+			if ( index )
+				*index = told.index;
+
+			return told.clicked;
+
+		}
+
 		bool list ( const char* key, int32_t count, float row_height, int32_t& first, int32_t& last, int32_t index = 0 ) const {
 
 			return tiles ( key, count, 0, row_height, first, last, index );

@@ -4618,6 +4618,9 @@
     <Filter Include="src\play\pacing">
       <UniqueIdentifier>{6952A676-907E-A502-B91D-06E019A3C88F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\pages">
+      <UniqueIdentifier>{EF590AC4-FE1D-46EC-278D-37DC345F32B6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\passing">
       <UniqueIdentifier>{F03BBFDB-C0BE-C3E4-FC80-29C12E180222}</UniqueIdentifier>
     </Filter>
@@ -4659,6 +4662,9 @@
     </Filter>
     <Filter Include="src\play\prelude">
       <UniqueIdentifier>{334EDBB6-65A5-8FC4-CD0D-1857B7FF383A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\presenting">
+      <UniqueIdentifier>{37E2C972-FA85-4712-793A-6A41D6F622E2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\probing">
       <UniqueIdentifier>{A21064EB-6BA2-F093-6C5A-3C3B13359351}</UniqueIdentifier>
@@ -11313,6 +11319,9 @@
     <ClCompile Include="src\play\pacing\pacing.cpp">
       <Filter>src\play\pacing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\pages\pages.cpp">
+      <Filter>src\play\pages</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\passing\passing.cpp">
       <Filter>src\play\passing</Filter>
     </ClCompile>
@@ -11354,6 +11363,9 @@
     </ClCompile>
     <ClCompile Include="src\play\prelude\prelude.cpp">
       <Filter>src\play\prelude</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\presenting\presenting.cpp">
+      <Filter>src\play\presenting</Filter>
     </ClCompile>
     <ClCompile Include="src\play\probing\probing.cpp">
       <Filter>src\play\probing</Filter>
@@ -18005,6 +18017,9 @@
     <ClInclude Include="src\play\pacing\pacing.h">
       <Filter>src\play\pacing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\pages\pages.h">
+      <Filter>src\play\pages</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\passing\passing.h">
       <Filter>src\play\passing</Filter>
     </ClInclude>
@@ -18046,6 +18061,9 @@
     </ClInclude>
     <ClInclude Include="src\play\prelude\prelude.h">
       <Filter>src\play\prelude</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\presenting\presenting.h">
+      <Filter>src\play\presenting</Filter>
     </ClInclude>
     <ClInclude Include="src\play\probing\probing.h">
       <Filter>src\play\probing</Filter>

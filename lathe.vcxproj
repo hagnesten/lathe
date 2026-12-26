@@ -5444,6 +5444,10 @@
       <lathe_part>src/play/minds/minds.cpp</lathe_part>
       <lathe_quick_part>src/play/filtering/filtering.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\play\pages\pages.cpp">
+      <lathe_part>src/play/minds/minds.cpp</lathe_part>
+      <lathe_quick_part>src/play/filtering/filtering.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\play\passing\passing.cpp">
       <lathe_part>src/play/minds/minds.cpp</lathe_part>
       <lathe_quick_part>src/play/filtering/filtering.cpp</lathe_quick_part>
@@ -5493,219 +5497,223 @@
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\powering\powering.cpp">
-      <lathe_part>src/play/minds/minds.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\prelude\prelude.cpp">
-      <lathe_part>src/play/minds/minds.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
+      <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\play\presenting\presenting.cpp">
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\probing\probing.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\proving\proving.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\quality\quality.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\questing\questing.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\reach_lines\reach_lines.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\readout\readout.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\readying\readying.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\recording\recording.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\region_lines\region_lines.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\ribbons\ribbons.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\rope_looks\rope_looks.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\roping\roping.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\roving\roving.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\saving\saving.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\screening\screening.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sculpting\sculpting.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\seeking\seeking.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sensing\sensing.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\serving\serving.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\session\session.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/powering/powering.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\settling\settling.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\shadowing\shadowing.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\shaping\shaping.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sharing\sharing.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\shelf\shelf.cpp">
-      <lathe_part>src/play/probing/probing.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\silvering\silvering.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\singling\singling.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sketch_looks\sketch_looks.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sketches\sketches.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sliding\sliding.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sloshing\sloshing.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\slots\slots.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\solids\solids.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sound_log\sound_log.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\air\air.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\ambience\ambience.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\echoes\echoes.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\falloff\falloff.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\listeners\listeners.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\motion\motion.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\routes\routes.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\walls\walls.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\speakers\speakers.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\splats\splats.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\stances\stances.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\standing\standing.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\staying\staying.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\stenciling\stenciling.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\stepping\stepping.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\still_models\still_models.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\stocking\stocking.cpp">
-      <lathe_part>src/play/silvering/silvering.cpp</lathe_part>
+      <lathe_part>src/play/settling/settling.cpp</lathe_part>
       <lathe_quick_part>src/play/picture/picture.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\storing\storing.cpp">
@@ -10046,6 +10054,7 @@
     <ClInclude Include="src\play\outlining\outlining.h" />
     <ClInclude Include="src\play\overhearing\overhearing.h" />
     <ClInclude Include="src\play\pacing\pacing.h" />
+    <ClInclude Include="src\play\pages\pages.h" />
     <ClInclude Include="src\play\passing\passing.h" />
     <ClInclude Include="src\play\perusing\perusing.h" />
     <ClInclude Include="src\play\phoning\phoning.h" />
@@ -10060,6 +10069,7 @@
     <ClInclude Include="src\play\pouring\pouring.h" />
     <ClInclude Include="src\play\powering\powering.h" />
     <ClInclude Include="src\play\prelude\prelude.h" />
+    <ClInclude Include="src\play\presenting\presenting.h" />
     <ClInclude Include="src\play\probing\probing.h" />
     <ClInclude Include="src\play\proving\proving.h" />
     <ClInclude Include="src\play\quality\quality.h" />

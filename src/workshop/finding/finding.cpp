@@ -216,6 +216,9 @@ void workshop::finding_search_for ( const world::world* in, uint32_t scene, cons
 		if ( target.asset == TYPES_ASSET_DEEDS && file.ends ( ".deeds" ) )
 			kind = TYPES_ASSET_DEEDS;
 
+		if ( target.asset == TYPES_ASSET_PAGE && file.ends ( ".page" ) )
+			kind = TYPES_ASSET_PAGE;
+
 		if ( target.asset == TYPES_ASSET_SPLATS && stock::equal_folded ( stock::path_extension ( file ).get ( ), "ply" ) )
 			kind = TYPES_ASSET_SPLATS;
 

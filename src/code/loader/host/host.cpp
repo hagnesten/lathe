@@ -89,6 +89,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.ui_order = module_ui_order;
 	host.calls.ui_prompt = module_ui_prompt;
 	host.calls.ui_find = module_ui_find;
+	host.calls.ui_page = module_ui_page;
 	host.calls.sound_ask = module_sound_ask;
 	host.calls.random_start = module_random_start;
 	host.calls.online_ask = module_online_ask;
@@ -1839,6 +1840,21 @@ bool code::module_ui_find ( lathe::context* at, const lathe::ui_spot_ask* ask, l
 	module_output* output = module_output_of ( at );
 
 	return ask && out && bridge && bridge->system && bridge->system->in && output && output->ui_find && output->ui_find ( *bridge->system->in, *ask, *out );
+
+}
+
+void code::module_ui_page ( lathe::context* at, const lathe::ui_page_ask* ask, lathe::ui_page_told* out ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	module_output* output = module_output_of ( at );
+
+	if ( !ask || !out )
+		return;
+
+	*out = lathe::ui_page_told ( );
+
+	if ( bridge && bridge->system && bridge->system->in && output && output->stage && output->ui_page )
+		output->ui_page ( *output, *bridge->system->in, *ask, *out );
 
 }
 

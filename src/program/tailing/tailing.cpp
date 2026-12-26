@@ -11,6 +11,7 @@
 #include "image/atlas/atlas.h"
 #include "play/deciding/deciding.h"
 #include "play/enacting/enacting.h"
+#include "play/pages/pages.h"
 #include "play/enrolling/enrolling.h"
 #include "play/hearing/hearing.h"
 #include "os/process/console/console.h"
@@ -181,6 +182,7 @@ bool program::tailing_one ( const stock::text& folder, const stock::text& relati
 
 	play::deciding_forget ( full );
 	play::enacting_forget ( full );
+	play::pages_forget ( full );
 
 	if ( content::kinds_of ( full ) == content::asset_kind::NONE && !sheet && !stock::equal_folded ( stock::path_extension ( full ).get ( ), "baked" ) )
 		return shelved || read;

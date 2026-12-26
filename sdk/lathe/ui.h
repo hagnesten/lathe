@@ -178,6 +178,34 @@ namespace lathe {
 
 	};
 
+	struct ui_page_ask {
+
+		const char* file = nullptr;
+		const char* given = nullptr;
+		entity about;
+		int32_t index = 0;
+		int32_t spare = 0;
+
+	};
+
+	struct ui_page_told {
+
+		const char* clicked = "";
+		int32_t index = 0;
+		int32_t spare = 0;
+
+	};
+
+	struct interface_page {
+
+		text file;
+		entity about;
+		int32_t order = 0;
+		bool on = true;
+		bool spare [ 3 ] = { };
+
+	};
+
 	struct ui_result {
 
 		bool clicked = false;

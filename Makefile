@@ -1450,6 +1450,7 @@ SOURCES = \
 	src/play/outlining/outlining.cpp \
 	src/play/overhearing/overhearing.cpp \
 	src/play/pacing/pacing.cpp \
+	src/play/pages/pages.cpp \
 	src/play/passing/passing.cpp \
 	src/play/perusing/perusing.cpp \
 	src/play/phoning/phoning.cpp \
@@ -1464,6 +1465,7 @@ SOURCES = \
 	src/play/pouring/pouring.cpp \
 	src/play/powering/powering.cpp \
 	src/play/prelude/prelude.cpp \
+	src/play/presenting/presenting.cpp \
 	src/play/probing/probing.cpp \
 	src/play/proving/proving.cpp \
 	src/play/quality/quality.cpp \
@@ -3696,6 +3698,7 @@ HEADERS = \
 	src/play/outlining/outlining.h \
 	src/play/overhearing/overhearing.h \
 	src/play/pacing/pacing.h \
+	src/play/pages/pages.h \
 	src/play/passing/passing.h \
 	src/play/perusing/perusing.h \
 	src/play/phoning/phoning.h \
@@ -3710,6 +3713,7 @@ HEADERS = \
 	src/play/pouring/pouring.h \
 	src/play/powering/powering.h \
 	src/play/prelude/prelude.h \
+	src/play/presenting/presenting.h \
 	src/play/probing/probing.h \
 	src/play/proving/proving.h \
 	src/play/quality/quality.h \

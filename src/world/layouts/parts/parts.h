@@ -88,6 +88,17 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::interface_page > [ ] = {
+
+		ROWS_FIELD ( lathe::interface_page, file, .asset = TYPES_ASSET_PAGE, .tip = "The page in the game's folder, such as hud.page" ),
+		ROWS_FIELD ( lathe::interface_page, about, .tip = "Whose values it shows; its own entity when empty" ),
+		ROWS_FIELD ( lathe::interface_page, order, .tip = "Pages with a higher number lie above the others" ),
+		ROWS_FIELD ( lathe::interface_page, on, .tip = "On shows it" ),
+		ROWS_FIELD ( lathe::interface_page, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::pickup > [ ] = {
 
 		ROWS_FIELD ( lathe::pickup, item, .tip = "The name of the item, as the game's table of items has it" ),

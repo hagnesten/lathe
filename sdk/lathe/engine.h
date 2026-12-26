@@ -133,6 +133,7 @@ namespace lathe {
 
 		const char* ( *ui_prompt ) ( context* at, const char* action, int32_t* device ) = nullptr;
 		bool ( *ui_find ) ( context* at, const ui_spot_ask* ask, ui_spot* out ) = nullptr;
+		void ( *ui_page ) ( context* at, const ui_page_ask* ask, ui_page_told* out ) = nullptr;
 
 	};
 

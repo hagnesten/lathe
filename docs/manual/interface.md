@@ -160,6 +160,91 @@ With `edge` on, a marker for something out of view waits at the edge of the safe
 
 The class `prompt` dresses the box around each key. To show pictures, name a folder in the style sheet with `prompts icons/prompts`. The interface looks there for `keys/e.png`, `keys/space.png`, `keys/mouse_left.png`, `xbox/south.png`, `playstation/south.png` or `nintendo/south.png`, and so on with the names of the [action file](input.md#the-action-file) in small letters, `_` for a space and `left_stick_move` for a whole stick; a sign such as `-` is `code_45`. Where there is no picture the words show.
 
+## Pages
+
+A page is a file that describes a part of the interface, so a menu or a heads-up display needs no code and can be changed while the game runs. Put an `interface_page` on an entity and give it the file: the game then shows it every frame, with the values of that entity, or of the one in `about`. `order` says which page lies on top, and `on` shows or hides it.
+
+Code can show a page too, anywhere in what it builds. The call returns the name of the button that was clicked, or an empty text:
+
+```
+[[lathe::system ( frame )]]
+void bag_screen ( const bag_open& open, lathe::ui screen ) {
+
+	int32_t slot = 0;
+
+	if ( lathe::event_key ( screen.page ( "hud/bag.page", open.owner, &slot ) ) == lathe::event_key ( "use" ) )
+		screen.press ( "use_item" );
+
+}
+```
+
+A page is a `.page` file with a list of widgets. Each has a `kind`, and those that hold others list them in `holds`:
+
+```
+{
+	"page": [
+		{
+			"kind": "panel",
+			"pinned": true,
+			"at_y": 1,
+			"move_x": 24,
+			"move_y": -24,
+			"width": 240,
+			"holds": [
+				{ "kind": "label", "words": "Health {health.now:0} of {health.most:0}" },
+				{ "kind": "progress", "value": "health.now", "most": "health.most" },
+				{ "kind": "label", "words": "Low!", "style": "alarm", "shown": "health.now < 20" },
+				{ "kind": "button", "words": "Heal {@heal}", "press": "heal", "enabled": "potions.count > 0" }
+			]
+		}
+	]
+}
+```
+
+The kinds are `column`, `row`, `panel`, `grid`, `scroller`, `list`, `screen`, `marker` and `tip`, which hold others, and `label`, `button`, `check`, `slider`, `picture`, `progress`, `prompt`, `space` and `part`. A page never writes to the world: a click presses an input action, so it works the same in a replay and in an online game.
+
+### Values in a page
+
+Words take values in braces. `{health.now}` is the field `now` of the component `health`; a digit after a colon is the number of decimals. `value`, `least`, `most`, `repeat`, `shown` and `enabled` take a value without braces.
+
+| Written | Gives |
+| --- | --- |
+| `health.now` | A field of a component of the entity, or of a resource |
+| `bag.slots[2].count`, `bag.slots.count` | A place in a list, and how many places it has |
+| `party.leader.health.now` | A field of the entity that another field holds |
+| `item[bag.slots[$].item].name` | A field of a row of a data table, found by its id, its key or its number |
+| `choice.volume` | A setting of the player, kept with `lathe::choices` ([scripting.md](scripting.md)). A check or a slider with this `value` also changes it |
+| `$` | The number of this repeat, from 0 |
+| `$title` | A value given to a part |
+| `{@jump}` | In words only: the key or button of an action |
+| `'red'`, `12`, `true` | Itself |
+
+They can be put together with `+`, `-`, `*`, `/`, `>`, `<`, `>=`, `<=`, `==`, `!=`, `and`, `or`, `!` and parentheses. Each sign needs a space on both sides, except `!` in front of a value. Words that begin with `#` are looked up in the [string tables](#languages), and the braces in what they find are filled in the same way.
+
+A component that the entity does not have makes the value missing: words leave it out, and `shown` and `enabled` count it as false. `shown` with only the name of a component asks whether the entity has it. The log says once when a value could not be read.
+
+### Repeating
+
+`repeat` puts a widget there several times: `4`, `bag.slots.count`, or `every enemy` for each entity that has the component `enemy`, whose values it then shows. For a `list` it is the number of rows, and only those in sight are built ([Long lists](#long-lists)). A widget is there at most 1024 times outside a `list`.
+
+`about` changes whose values a widget and all it holds show, to an entity that a field holds.
+
+### Reusable parts
+
+A `part` places another page inside this one. `given` hands it values, which it reads with `$`:
+
+```
+{ "kind": "part", "file": "hud/slot.page", "repeat": "bag.slots.count", "given": "title=Slot {$}; count={bag.slots[$].count}" }
+```
+
+`given` at the top of a page holds the values it uses when nobody gives any, and those the designer shows. A change in the part shows in every page that places it. Parts can lie in each other 8 deep. The name of a click inside a named part is `part/button`.
+
+### Different screens
+
+`view` keeps a widget to `wide` screens or `tall` ones, such as a phone held upright. Sizes are reference units ([Scaling and the safe area](#scaling-and-the-safe-area)). `pinned` with `at_x` and `at_y` pins a widget to a point of its holder, `fill_x` and `fill_y` stretch it, and `bleed` lets it reach the edges of the screen.
+
+A page keeps the state of the game out of the file on purpose. It names fields instead of holding small programs, so it can be checked, shown in the designer without a running game, and never changes what the game does. Whatever needs more than that belongs in a system that writes a field for the page to show.
+
 ## Layout
 
 The interface fills the game's view inside its safe area. The top level is a column from the safe area's top left; children of a row or column are laid out one after another, and every node lands on whole pixels.

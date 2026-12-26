@@ -15,6 +15,7 @@
 #include "play/probing/probing.h"
 #include "play/wayasking/wayasking.h"
 #include "play/pinpointing/pinpointing.h"
+#include "play/presenting/presenting.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
 #include "play/camerawork/pursuing/pursuing.h"
@@ -93,6 +94,7 @@ void play::play_systems ( world::schedule& plan, code::module_output& output, co
 	output.probe_many = probing_many;
 	output.ways = wayasking_ways;
 	output.ui_find = pinpointing_spot;
+	output.ui_page = presenting_show;
 	output.tile_at = laying_tile_at;
 	output.tile_cell = laying_tile_cell;
 	output.tile_middle = laying_tile_middle;
@@ -514,6 +516,7 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 	staying_check ( state.staying, state.telling, *state.in, state.ticks );
 	deciding_check ( state.telling, *state.in );
 	enacting_check ( state.telling, *state.in );
+	presenting_check ( state.telling, *state.in );
 	play_told ( state );
 
 	return true;
@@ -982,6 +985,9 @@ void play::play_show ( world::world& in, world::schedule& plan, code::module_hos
 	if ( host.output.control_read == gripping_read )
 		gripping_shown ( *static_cast < play_state* > ( host.output.desk ) );
 
+	if ( screen.stage )
+		presenting_all ( host.output, in );
+
 	if ( screen.stage && host.output.control_read == gripping_read )
 		captioning_show ( static_cast < play_state* > ( host.output.desk )->hearing.captions, *screen.stage );
 
@@ -1126,6 +1132,7 @@ void play::play_stop ( play_state& state ) {
 	cel_close ( );
 	deciding_close ( );
 	enacting_close ( );
+	pages_close ( );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );
 	jobs::crew_release ( state.crew );
