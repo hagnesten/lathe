@@ -185,6 +185,8 @@ namespace gui {
 		keyboard_state keys;
 		bool fresh = false;
 		bool late = false;
+		bool right_fresh = false;
+		bool right_late = false;
 		bool building = false;
 		bool disabled = false;
 		int32_t last = NODES_NONE;

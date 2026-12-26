@@ -19,6 +19,18 @@ void play::interface_event ( gui::stage& on, const os::event& got ) {
 		pointer.y = static_cast < float > ( got.y );
 		pointer.inside = true;
 
+		if ( got.button == os::mouse_button::RIGHT && got.kind != os::event_kind::MOUSE_MOVED ) {
+
+			bool pressed = got.kind == os::event_kind::MOUSE_DOWN;
+
+			on.right_late = !pressed && on.right_fresh;
+			on.right_fresh = on.right_fresh || pressed;
+			pointer.right = pressed || on.right_late;
+
+			return;
+
+		}
+
 		if ( got.button != os::mouse_button::LEFT || got.kind == os::event_kind::MOUSE_MOVED )
 			return;
 
@@ -480,6 +492,12 @@ bool play::interface_strings_file ( const stock::text& name ) {
 void play::interface_settle ( gui::stage& on ) {
 
 	on.fresh = false;
+	on.right_fresh = false;
+
+	if ( on.right_late )
+		on.pointer.right = false;
+
+	on.right_late = false;
 
 	if ( !on.late )
 		return;
