@@ -1706,7 +1706,7 @@
       <UniqueIdentifier>{5912A505-66BA-EE0F-F238-54570B7B6CA6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fonts\writing\styling">
-      <UniqueIdentifier>{B0F5F728-8D5C-5EAD-9C0C-76FDB8EA8450}</UniqueIdentifier>
+      <UniqueIdentifier>{B03F2711-0197-EA96-9369-560FAFB65AC9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fonts\writing\trimming">
       <UniqueIdentifier>{A080743F-EC38-7EDD-6A37-006EFB0097B4}</UniqueIdentifier>
@@ -2558,7 +2558,7 @@
       <UniqueIdentifier>{004976AA-29D6-0651-5AC4-BEB0C09920D8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\packed">
-      <UniqueIdentifier>{8DC77181-29DE-57AD-BE35-2AFB1F8E67C5}</UniqueIdentifier>
+      <UniqueIdentifier>{936754CF-1C98-F8A0-0EF8-39017C56582E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\palette">
       <UniqueIdentifier>{EAF593FE-C441-C5D0-6E39-C3AD8DC1337A}</UniqueIdentifier>
@@ -2594,7 +2594,7 @@
       <UniqueIdentifier>{BEED3B27-DDA8-3313-4424-13A49B78DAE6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\psd\stacking">
-      <UniqueIdentifier>{0A54A7BD-FBF8-50C7-906F-10AFEAD054F7}</UniqueIdentifier>
+      <UniqueIdentifier>{1EB767D1-98B2-61B6-6D11-8D6F86FCDF76}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\quick_codes">
       <UniqueIdentifier>{1757CE79-8EEE-6DB0-1E1F-70DFB87E4637}</UniqueIdentifier>
@@ -2885,7 +2885,7 @@
       <UniqueIdentifier>{DCC2B0B5-BC68-18AB-2AAE-F9CA67744633}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\fbx\modern">
-      <UniqueIdentifier>{5E6458A6-5B75-5C5F-9D20-A57E56714B6E}</UniqueIdentifier>
+      <UniqueIdentifier>{880A439D-1E1F-5170-0A4D-5237A501FADD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\fbx\morphs">
       <UniqueIdentifier>{62606F50-F92F-2B3D-12D2-D18D86CD0479}</UniqueIdentifier>
@@ -3191,7 +3191,7 @@
       <UniqueIdentifier>{AE01C515-878F-D37F-A668-03D3B45619B7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\weaving">
-      <UniqueIdentifier>{15151A97-B40C-5A7B-9CF0-FAFC2839B4C3}</UniqueIdentifier>
+      <UniqueIdentifier>{AADC057E-C892-6766-1D1F-1F9931CA104B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\wires">
       <UniqueIdentifier>{4C02ADF4-E91F-D99A-8D1A-C37529933466}</UniqueIdentifier>
@@ -4934,40 +4934,40 @@
       <UniqueIdentifier>{51F6F2EE-8D4F-FE5A-D29B-88BC35675975}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\opus">
-      <UniqueIdentifier>{A020D58D-8D80-5BE6-A448-1E5BE8570279}</UniqueIdentifier>
+      <UniqueIdentifier>{04029220-8347-3461-643B-B388DF268815}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\opus\bands">
-      <UniqueIdentifier>{10DD4249-31CA-5973-B984-E5DC65E2CE06}</UniqueIdentifier>
+      <UniqueIdentifier>{D821A476-211E-7B44-8735-9B304DE3B205}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\opus\music">
-      <UniqueIdentifier>{C4AA654B-C13A-5A71-A924-FFB35880F86A}</UniqueIdentifier>
+      <UniqueIdentifier>{66BC0573-F359-F44F-8D90-73D9A9228ABA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\opus\packets">
-      <UniqueIdentifier>{CC61B1FD-DD0A-5D64-AD54-536FE3C3EE29}</UniqueIdentifier>
+      <UniqueIdentifier>{9224FB39-C474-710A-8B03-30A071C8C087}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\opus\ranging">
-      <UniqueIdentifier>{832503B3-4DDD-5852-B4C7-81310D5895EB}</UniqueIdentifier>
+      <UniqueIdentifier>{6E650DBA-F168-B3B0-B17D-E00087390D2C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\opus\reading">
-      <UniqueIdentifier>{04E4C64B-9F61-57F6-9FA8-0EE127F877C0}</UniqueIdentifier>
+      <UniqueIdentifier>{BE7A5364-120A-86C9-A191-1D225993FCF0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\opus\scaling">
-      <UniqueIdentifier>{400AB333-F588-5D15-BC7E-74594044F3C0}</UniqueIdentifier>
+      <UniqueIdentifier>{21D08DF8-C7A2-E336-63C3-F732D494D2B3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\opus\shaping">
-      <UniqueIdentifier>{C0CE2977-C500-53B1-AE8F-A33A9B8F3A43}</UniqueIdentifier>
+      <UniqueIdentifier>{9319AC35-4CC0-4EF0-1951-5BAF6003667F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\opus\shares">
-      <UniqueIdentifier>{5722FD52-240E-5176-8917-866C2694C3E0}</UniqueIdentifier>
+      <UniqueIdentifier>{429E1844-65B7-0964-6828-331A2F2FDDA5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\opus\speech">
-      <UniqueIdentifier>{1FB77FD9-0018-5259-8E27-3CDE8255D126}</UniqueIdentifier>
+      <UniqueIdentifier>{DD679F40-CC21-F083-61EC-F626CFF23079}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\opus\turning">
-      <UniqueIdentifier>{CDCFEBFE-55FB-5A84-A83C-EAE8DAF09637}</UniqueIdentifier>
+      <UniqueIdentifier>{42ACB762-95C2-8907-8580-D915DC153899}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\opus\upsampling">
-      <UniqueIdentifier>{33F05BFA-DC86-5C0A-B8A8-0875238E513E}</UniqueIdentifier>
+      <UniqueIdentifier>{2D5DD555-24DC-8A10-1299-C1F1960CF210}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\packed">
       <UniqueIdentifier>{1C07F363-373D-00AA-4EF0-83448B351C6E}</UniqueIdentifier>
@@ -6179,7 +6179,7 @@
       <UniqueIdentifier>{1398A98A-A1AF-68E6-EED6-FEF28EBA5234}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\tilerules">
-      <UniqueIdentifier>{51DB0D80-6030-50F7-B208-C8DF72B7A89E}</UniqueIdentifier>
+      <UniqueIdentifier>{7E6FDB11-0AAE-6DF9-986B-7AB689D17819}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\tiles">
       <UniqueIdentifier>{01C094F5-3CB0-88B7-4DFC-183AE487FD50}</UniqueIdentifier>

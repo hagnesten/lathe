@@ -3073,95 +3073,95 @@
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\picture\picture.cpp">
-      <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\png\png.cpp">
-      <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\pressed\pressed.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\psd\pixels\pixels.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\psd\reading\reading.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\psd\stacking\stacking.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\quick_codes\quick_codes.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\resize\resize.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\runs\runs.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\silhouette\silhouette.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\stripes\stripes.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\texels\texels.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\tga\tga.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\tiff\tiff.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\tilesheet\tilesheet.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\transfer\transfer.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\guessing\guessing.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\lossless\lossless.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\lossy\lossy.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\reading\reading.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\softening\softening.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\tables\tables.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\webp\transforms\transforms.cpp">
-      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_part>src/image/picture/picture.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ink\drawing\drawing.cpp">
@@ -3397,431 +3397,431 @@
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\attributes\attributes.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\binary\binary.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\curves\curves.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\document\document.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\geometry\geometry.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\layers\layers.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\materials\materials.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\modern\modern.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\morphs\morphs.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\motion\motion.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\nodes\nodes.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\objects\objects.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\older\older.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\reading\reading.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\records\records.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\skins\skins.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\surfaces\surfaces.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fbx\writing\writing.cpp">
-      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\finishing\finishing.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fitting\fitting.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\fixtures\fixtures.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\flesh\flesh.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\forms\carving\carving.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\forms\curves\curves.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\forms\facing\facing.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\forms\sewing\sewing.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\forms\space\space.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\forms\surfaces\surfaces.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\forms\trimming\trimming.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\forms\weaving\weaving.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\gathering\gathering.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\glb\glb.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\gltf\gltf.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\ifc\ifc.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\iges\iges.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\joining\joining.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\loading\loading.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\materials\materials.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\model\model.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\mtlx\arithmetic\arithmetic.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\mtlx\blends\blends.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\mtlx\colors\colors.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\mtlx\documents\documents.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\mtlx\networks\networks.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\mtlx\patterns\patterns.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\mtlx\picturing\picturing.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\mtlx\steps\steps.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\mtlx\surfaces\surfaces.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\obj\obj.cpp">
-      <lathe_part>src/models/finishing/finishing.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\outfits\joining\joining.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\outfits\listing\listing.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\outfits\paging\paging.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\outfits\wearing\wearing.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\packing\packing.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\painting\painting.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/glb/glb.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\patchwork\patchwork.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\ply\layout\layout.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\ply\reading\reading.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\polygons\polygons.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\records\records.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\rounding\rounding.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\shelling\shelling.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\splats\cloud\cloud.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\splats\listed\listed.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\splats\opening\opening.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\splats\plied\plied.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\splats\sogged\sogged.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\splats\spz\spz.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\splats\surveyed\surveyed.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\step\step.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\stl\stl.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\stored\stored.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\strands\strands.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\swatches\swatches.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\tangents\tangents.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\tds\tds.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\thinning\thinning.cpp">
-      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\trees\coloring\coloring.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\trees\covering\covering.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\trees\growing\growing.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\trees\recipes\recipes.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\unfolding\unfolding.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\unpacking\unpacking.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\crate\crate.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\crating\crating.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\curves\curves.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\layer\layer.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\lettering\lettering.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\looks\looks.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\motion\motion.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\package\package.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\patches\patches.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\reading\reading.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\scene\scene.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\shapes\shapes.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\stage\stage.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\writing\writing.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\usd\written\written.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\volumes\chunks\chunks.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\volumes\grids\grids.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\volumes\surfacing\surfacing.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\weaving\weaving.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\wires\files\files.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\wires\formulas\formulas.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\wires\kinds\kinds.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\wires\weaving\weaving.cpp">
-      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_part>src/models/usd/crate/crate.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\navigation\building\heights\heights.cpp">
@@ -5690,15 +5690,15 @@
     </ClCompile>
     <ClCompile Include="src\sound\analysis\loudness\loudness.cpp">
       <lathe_part>src/sound/analysis/loudness/loudness.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\analysis\onsets\onsets.cpp">
       <lathe_part>src/sound/analysis/loudness/loudness.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\analysis\tap\tap.cpp">
       <lathe_part>src/sound/analysis/loudness/loudness.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\blocks\block\block.cpp">
       <lathe_part>src/sound/analysis/loudness/loudness.cpp</lathe_part>
@@ -5706,7 +5706,7 @@
     </ClCompile>
     <ClCompile Include="src\sound\control\osc\osc.cpp">
       <lathe_part>src/sound/analysis/loudness/loudness.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\effects\bands\bands.cpp">
       <lathe_part>src/sound/analysis/loudness/loudness.cpp</lathe_part>
@@ -5762,147 +5762,147 @@
     </ClCompile>
     <ClCompile Include="src\sound\formats\aiff\aiff.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\bits\bits.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\flac\frames\frames.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\flac\reading\reading.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\mp3\codes\codes.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\mp3\frames\frames.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\mp3\reading\reading.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\mp3\spectrum\spectrum.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\mp3\synthesis\synthesis.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\ogg\ogg.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\opus\bands\bands.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\opus\music\music.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\opus\packets\packets.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\opus\ranging\ranging.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\opus\reading\reading.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\opus\scaling\scaling.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\opus\shaping\shaping.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\opus\shares\shares.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\opus\speech\speech.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\opus\turning\turning.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\opus\upsampling\upsampling.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\packed\packed.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\packing\packing.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\pressed\pressed.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\reading\reading.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\bits\bits.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\books\books.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\decoding\decoding.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\encoding\encoding.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\floors\floors.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\masking\masking.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\residues\residues.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\setup\setup.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\sink\sink.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\transform\transform.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\wav\wav.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\mixing\altering\altering.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
@@ -5954,43 +5954,43 @@
     </ClCompile>
     <ClCompile Include="src\sound\outputs\outlet\outlet.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\outputs\speakers\speakers.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\saying\mouth\mouth.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\saying\phones\phones.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\saying\pronouncing\pronouncing.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\saying\sentence\sentence.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\saying\spellings\spellings.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\songs\bank\bank.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\songs\notes\notes.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\songs\synth\synth.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\sources\captions\captions.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
@@ -6042,27 +6042,27 @@
     </ClCompile>
     <ClCompile Include="src\sound\spectrum\fourier\fourier.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\speech\bands\bands.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\speech\line\line.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\speech\listening\listening.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\speech\microphone\microphone.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\speech\talking\talking.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tones\mending\mending.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
@@ -6078,35 +6078,35 @@
     </ClCompile>
     <ClCompile Include="src\sound\tracked\it_file\it_file.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\letters\letters.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\mod_file\mod_file.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\module\module.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\player\player.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\s3m_file\s3m_file.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\voices\voices.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\xm_file\xm_file.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
