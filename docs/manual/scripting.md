@@ -787,7 +787,7 @@ struct [[lathe::component]] sinking {
 };
 
 [[lathe::system ( tick )]]
-void sink ( lathe::query < const lathe::nested_scene, const sinking, lathe::position > rooms, const lathe::tick& now ) {
+void sink ( lathe::query < const lathe::nested_scene&, const sinking&, lathe::position& > rooms, const lathe::tick& now ) {
 
 	for ( auto [ room, how, at ] : rooms )
 		at.value.y -= how.speed * static_cast < float > ( now.step );
