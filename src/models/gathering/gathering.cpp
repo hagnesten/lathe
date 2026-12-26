@@ -219,11 +219,41 @@ int32_t models::gather_image ( const stock::text& folder, const stock::text& fil
 
 }
 
+void models::gather_weave ( const gathered_look& look, const stock::text& folder, model& made, model_part& part ) {
+
+	if ( part.finish < 0 ) {
+
+		weave_thread rough { gather_image ( folder, look.rough_image.file, made ), look.rough_image.part, look.rough_image.over };
+		weave_thread metal { gather_image ( folder, look.metal_image.file, made ), look.metal_image.part, look.metal_image.over };
+
+		part.finish = weaving_finish ( made, rough, metal );
+
+		if ( part.finish >= 0 && rough.image >= 0 )
+			part.rough = 1.0f;
+
+		if ( part.finish >= 0 && metal.image >= 0 )
+			part.metal = 1.0f;
+
+	}
+
+	weave_thread clear { gather_image ( folder, look.clear_image.file, made ), look.clear_image.part, look.clear_image.over };
+	bool cuts = false;
+
+	if ( clear.image < 0 )
+		return;
+
+	part.image = weaving_cover ( made, part.image, clear, cuts );
+
+	if ( cuts && part.cutout <= 0.0f )
+		part.cutout = WEAVE_CUT;
+
+}
+
 void models::gather_sides ( const gathering& state, const stock::text& folder, stock::list < stock::text >& out ) {
 
 	for ( const gathered_look& one : state.looks ) {
 
-		const stock::text* maps [ 5 ] = { &one.image, &one.bumps, &one.glow_image, &one.finish, &one.shade_image };
+		const stock::text* maps [ ] = { &one.image, &one.bumps, &one.glow_image, &one.finish, &one.shade_image, &one.rough_image.file, &one.metal_image.file, &one.clear_image.file };
 
 		for ( const stock::text* map : maps ) {
 
@@ -371,6 +401,7 @@ bool models::gather_build ( gathering& state, const stock::text& folder, int32_t
 		part.shade_image = gather_image ( folder, look.shade_image, out );
 		part.shade_strength = look.shade_strength;
 		part.cutout = look.cutout;
+		gather_weave ( look, folder, out, part );
 		out.parts.push ( part );
 
 	}
@@ -417,6 +448,7 @@ bool models::gather_finish ( model& out, stock::text& why ) {
 
 	}
 
+	weaving_prune ( out );
 	model_bounds ( out );
 
 	return true;

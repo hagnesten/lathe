@@ -918,6 +918,7 @@ SOURCES = \
 	src/models/fbx/geometry/geometry.cpp \
 	src/models/fbx/layers/layers.cpp \
 	src/models/fbx/materials/materials.cpp \
+	src/models/fbx/modern/modern.cpp \
 	src/models/fbx/morphs/morphs.cpp \
 	src/models/fbx/motion/motion.cpp \
 	src/models/fbx/nodes/nodes.cpp \
@@ -1011,6 +1012,7 @@ SOURCES = \
 	src/models/volumes/chunks/chunks.cpp \
 	src/models/volumes/grids/grids.cpp \
 	src/models/volumes/surfacing/surfacing.cpp \
+	src/models/weaving/weaving.cpp \
 	src/models/wires/files/files.cpp \
 	src/models/wires/formulas/formulas.cpp \
 	src/models/wires/kinds/kinds.cpp \
@@ -2966,6 +2968,7 @@ HEADERS = \
 	src/models/fbx/geometry/geometry.h \
 	src/models/fbx/layers/layers.h \
 	src/models/fbx/materials/materials.h \
+	src/models/fbx/modern/modern.h \
 	src/models/fbx/morphs/morphs.h \
 	src/models/fbx/motion/motion.h \
 	src/models/fbx/nodes/nodes.h \
@@ -3059,6 +3062,7 @@ HEADERS = \
 	src/models/volumes/chunks/chunks.h \
 	src/models/volumes/grids/grids.h \
 	src/models/volumes/surfacing/surfacing.h \
+	src/models/weaving/weaving.h \
 	src/models/wires/files/files.h \
 	src/models/wires/formulas/formulas.h \
 	src/models/wires/kinds/kinds.h \

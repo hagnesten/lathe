@@ -364,6 +364,20 @@ Double click an Aseprite, GIF, moving WebP, moving KTX2 or sprite sheet file in 
 | `flipbook_clip id=@id [clip=tag]` | Sets the entity's flipbook to another clip of the file its sprite shows, from its start. One step |
 | `sheet_clips path=file` | Lists the file's clips, a line each with the first cell, the count, the rate and `loop` or `once`, and its slices with their rectangles |
 
+## Models
+
+What Lathe reads of each kind of model is in [play.md](play.md#models-from-files). Of materials:
+
+| File | Color, metal, roughness, glow and bumps from |
+| --- | --- |
+| glTF | its own material, the older specular and glossiness kind, and unlit ones |
+| FBX | Lambert and Phong; 3ds Max Physical and PBR; Maya Stingray PBS and Standard Surface; Arnold; what Blender writes |
+| OBJ | `.mtl` with `Pr`, `Pm`, `map_Pr`, `map_Pm` and `map_d` |
+| USD | `UsdPreviewSurface` and the plain inputs of MaterialX surfaces |
+| COLLADA, 3DS | the color, clearness, shine and glow; no metal |
+
+Separate pictures of roughness, metal and opacity are [joined](play.md#pictures-that-are-joined) as Lathe draws them. When a material looks wrong, give the part one of [your own](materials.md).
+
 ## Sound files
 
 [play.md](play.md#sound-files) lists every kind of sound file and what is read of it. A `.wav` is found by what it holds, so these work without a conversion: recordings cut off while they were written, whose header has no size; RF64 and BW64 files from field recorders and film programs; 12 and 20-bit samples; and MP3 in a WAV file.

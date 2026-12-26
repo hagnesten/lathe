@@ -1,4 +1,5 @@
 #include "models/fbx/reading/reading.h"
+#include "models/weaving/weaving.h"
 #include "models/fbx/ascii/ascii.h"
 #include "models/fbx/attributes/attributes.h"
 #include "models/fbx/binary/binary.h"
@@ -109,6 +110,7 @@ bool models::fbx_read ( const uint8_t* bytes, int64_t size, const stock::text& f
 
 	}
 
+	weaving_prune ( out );
 	model_bounds ( out );
 
 	return true;

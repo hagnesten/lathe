@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "models/model/model.h"
 #include "models/polygons/polygons.h"
+#include "models/weaving/weaving.h"
 
 #define GATHER_FILE_MOST 1073741824ll
 #define GATHER_INDEX_BITS 21
@@ -24,6 +25,14 @@ namespace models {
 
 	};
 
+	struct gathered_thread {
+
+		stock::text file;
+		weave_part part = weave_part::GRAY;
+		bool over = false;
+
+	};
+
 	struct gathered_look {
 
 		stock::text name;
@@ -37,6 +46,9 @@ namespace models {
 		stock::text glow_image;
 		stock::text finish;
 		stock::text shade_image;
+		gathered_thread rough_image;
+		gathered_thread metal_image;
+		gathered_thread clear_image;
 		float shade_strength = 1.0f;
 		float cutout = 0.0f;
 
@@ -77,6 +89,8 @@ namespace models {
 	bool gather_place ( const stock::text& folder, const stock::text& file, stock::text& name, stock::text& path );
 
 	int32_t gather_image ( const stock::text& folder, const stock::text& file, model& made );
+
+	void gather_weave ( const gathered_look& look, const stock::text& folder, model& made, model_part& part );
 
 	void gather_sides ( const gathering& state, const stock::text& folder, stock::list < stock::text >& out );
 

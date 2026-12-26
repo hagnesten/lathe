@@ -127,18 +127,33 @@ bool models::looks_output ( const usd_scene& in, const stage_prim& shader, const
 
 }
 
+models::weave_part models::looks_part ( const usd_scene& in, const stage_prim& shader, const char* const* names ) {
+
+	const char* const outputs [ 4 ] = { "outputs:r", "outputs:g", "outputs:b", "outputs:a" };
+
+	for ( int32_t k = 0; k < 4; k++ )
+		if ( looks_output ( in, shader, names, outputs [ k ] ) )
+			return static_cast < weave_part > ( k );
+
+	return weave_part::GRAY;
+
+}
+
 void models::looks_finish ( const usd_scene& in, const stage_prim& shader, gathered_look& out ) {
 
-	const char* const metals [ LOOKS_NAMES ] = { "inputs:metallic", nullptr, nullptr, nullptr };
-	const char* const roughs [ LOOKS_NAMES ] = { "inputs:roughness", nullptr, nullptr, nullptr };
+	const char* const metals [ LOOKS_NAMES ] = { "inputs:metallic", "inputs:metalness", "inputs:base_metalness", nullptr };
+	const char* const roughs [ LOOKS_NAMES ] = { "inputs:roughness", "inputs:specular_roughness", nullptr, nullptr };
+	const char* const clears [ LOOKS_NAMES ] = { "inputs:opacity", "inputs:geometry_opacity", nullptr, nullptr };
 	const char* const shades [ LOOKS_NAMES ] = { "inputs:occlusion", nullptr, nullptr, nullptr };
 	const char* const cuts [ LOOKS_NAMES ] = { "inputs:opacityThreshold", nullptr, nullptr, nullptr };
 	int32_t metal = -1;
 	int32_t rough = -1;
 	int32_t shade = -1;
+	int32_t clear = -1;
 	usd_value value;
 	stock::text metal_file = looks_picture ( in, shader, metals, metal );
 	stock::text rough_file = looks_picture ( in, shader, roughs, rough );
+	stock::text clear_file = looks_picture ( in, shader, clears, clear );
 	stock::text shade_file = looks_picture ( in, shader, shades, shade );
 
 	if ( looks_number ( in, shader, cuts, value ) && value.numbers.count ( ) == 1 )
@@ -156,7 +171,14 @@ void models::looks_finish ( const usd_scene& in, const stage_prim& shader, gathe
 		if ( stage_rest ( in.from, in.from.prims [ metal ], stock::text ( "inputs:scale" ), value ) && value.numbers.count ( ) == 4 )
 			out.metal = stock::clamp ( fixture_real ( value.numbers [ 2 ], 1.0f ), 0.0f, 1.0f );
 
+	} else {
+
+		out.rough_image = { rough_file, looks_part ( in, shader, roughs ), false };
+		out.metal_image = { metal_file, looks_part ( in, shader, metals ), false };
+
 	}
+
+	out.clear_image = { clear_file, looks_part ( in, shader, clears ), false };
 
 	if ( shade_file.empty ( ) || !looks_output ( in, shader, shades, "outputs:r" ) )
 		return;
@@ -367,6 +389,9 @@ int32_t models::looks_of ( usd_scene& in, int32_t prim, int32_t mesh, model& out
 	looks_image ( in, made.glow_image, out );
 	looks_image ( in, made.finish, out );
 	looks_image ( in, made.shade_image, out );
+	looks_image ( in, made.rough_image.file, out );
+	looks_image ( in, made.metal_image.file, out );
+	looks_image ( in, made.clear_image.file, out );
 	held.material = key;
 	in.looks.push ( held );
 	in.shape.looks.push ( stock::move ( made ) );

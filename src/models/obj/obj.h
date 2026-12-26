@@ -46,6 +46,8 @@ namespace models {
 
 	bool obj_library_read ( obj_reading& state, const char* letters, int64_t size );
 
+	weave_part obj_map_part ( const char* letters, const stock::list < obj_word >& words );
+
 	stock::text obj_map_file ( const char* letters, int32_t size, const stock::list < obj_word >& words );
 
 	void obj_side_files ( const stock::text& path, stock::list < stock::text >& out );

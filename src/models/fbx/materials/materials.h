@@ -21,6 +21,9 @@ namespace models {
 		int32_t image = -1;
 		int32_t bumps = -1;
 		int32_t glow_image = -1;
+		int32_t finish = -1;
+		int32_t shade_image = -1;
+		float cutout = 0.0f;
 
 	};
 

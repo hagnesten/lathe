@@ -3428,6 +3428,10 @@
       <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\models\fbx\modern\modern.cpp">
+      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\morphs\morphs.cpp">
       <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
@@ -3797,6 +3801,10 @@
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\volumes\surfacing\surfacing.cpp">
+      <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
+      <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\weaving\weaving.cpp">
       <lathe_part>src/models/trees/coloring/coloring.cpp</lathe_part>
       <lathe_quick_part>src/models/usd/crate/crate.cpp</lathe_quick_part>
     </ClCompile>
@@ -8796,6 +8804,7 @@
     <ClInclude Include="src\models\fbx\geometry\geometry.h" />
     <ClInclude Include="src\models\fbx\layers\layers.h" />
     <ClInclude Include="src\models\fbx\materials\materials.h" />
+    <ClInclude Include="src\models\fbx\modern\modern.h" />
     <ClInclude Include="src\models\fbx\morphs\morphs.h" />
     <ClInclude Include="src\models\fbx\motion\motion.h" />
     <ClInclude Include="src\models\fbx\nodes\nodes.h" />
@@ -8889,6 +8898,7 @@
     <ClInclude Include="src\models\volumes\chunks\chunks.h" />
     <ClInclude Include="src\models\volumes\grids\grids.h" />
     <ClInclude Include="src\models\volumes\surfacing\surfacing.h" />
+    <ClInclude Include="src\models\weaving\weaving.h" />
     <ClInclude Include="src\models\wires\files\files.h" />
     <ClInclude Include="src\models\wires\formulas\formulas.h" />
     <ClInclude Include="src\models\wires\kinds\kinds.h" />

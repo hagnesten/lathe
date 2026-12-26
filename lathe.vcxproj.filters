@@ -2884,6 +2884,9 @@
     <Filter Include="src\models\fbx\materials">
       <UniqueIdentifier>{DCC2B0B5-BC68-18AB-2AAE-F9CA67744633}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\fbx\modern">
+      <UniqueIdentifier>{5E6458A6-5B75-5C5F-9D20-A57E56714B6E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\fbx\morphs">
       <UniqueIdentifier>{62606F50-F92F-2B3D-12D2-D18D86CD0479}</UniqueIdentifier>
     </Filter>
@@ -3186,6 +3189,9 @@
     </Filter>
     <Filter Include="src\models\volumes\surfacing">
       <UniqueIdentifier>{AE01C515-878F-D37F-A668-03D3B45619B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\weaving">
+      <UniqueIdentifier>{15151A97-B40C-5A7B-9CF0-FAFC2839B4C3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\wires">
       <UniqueIdentifier>{4C02ADF4-E91F-D99A-8D1A-C37529933466}</UniqueIdentifier>
@@ -9246,6 +9252,9 @@
     <ClCompile Include="src\models\fbx\materials\materials.cpp">
       <Filter>src\models\fbx\materials</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\fbx\modern\modern.cpp">
+      <Filter>src\models\fbx\modern</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\morphs\morphs.cpp">
       <Filter>src\models\fbx\morphs</Filter>
     </ClCompile>
@@ -9524,6 +9533,9 @@
     </ClCompile>
     <ClCompile Include="src\models\volumes\surfacing\surfacing.cpp">
       <Filter>src\models\volumes\surfacing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\weaving\weaving.cpp">
+      <Filter>src\models\weaving</Filter>
     </ClCompile>
     <ClCompile Include="src\models\wires\files\files.cpp">
       <Filter>src\models\wires\files</Filter>
@@ -15302,6 +15314,9 @@
     <ClInclude Include="src\models\fbx\materials\materials.h">
       <Filter>src\models\fbx\materials</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\fbx\modern\modern.h">
+      <Filter>src\models\fbx\modern</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\fbx\morphs\morphs.h">
       <Filter>src\models\fbx\morphs</Filter>
     </ClInclude>
@@ -15580,6 +15595,9 @@
     </ClInclude>
     <ClInclude Include="src\models\volumes\surfacing\surfacing.h">
       <Filter>src\models\volumes\surfacing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\weaving\weaving.h">
+      <Filter>src\models\weaving</Filter>
     </ClInclude>
     <ClInclude Include="src\models\wires\files\files.h">
       <Filter>src\models\wires\files</Filter>

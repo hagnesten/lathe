@@ -15,6 +15,7 @@
 #define GLTF_FILLED_MOST 268435456ll
 #define GLTF_WOVEN_FACES_MOST 8388608
 #define GLTF_DEPTH_MOST 64
+#define GLTF_COPIES_MOST 65536
 #define GLTF_BYTE 5120
 #define GLTF_UNSIGNED_BYTE 5121
 #define GLTF_SHORT 5122
@@ -120,6 +121,8 @@ namespace models {
 
 	bool gltf_animations ( const gltf_file& file, model& out, stock::text& why );
 
+	bool gltf_places ( const gltf_file& file, int32_t node, const stock::matrix4& world, stock::list < stock::matrix4 >& out, stock::text& why );
+
 	bool gltf_tints ( const gltf_file& file, int32_t accessor, int32_t count, gltf_view& out, stock::text& why );
 
 	bool gltf_primitive ( const gltf_file& file, int32_t primitive, const stock::matrix4& world, int32_t skin, model& out, stock::text& why );
@@ -139,6 +142,12 @@ namespace models {
 	void gltf_lamps_measure ( model& out );
 
 	void gltf_material ( const gltf_file& file, int32_t material, int32_t set, model_part& part, model& made );
+
+	void gltf_gloss ( const gltf_file& file, int32_t gloss, int32_t material, int32_t set, model_part& part, model& made );
+
+	bool gltf_material_has ( const gltf_file& file, int32_t material, const char* extension );
+
+	void gltf_unlit ( model_part& part );
 
 	int32_t gltf_image ( const gltf_file& file, int32_t source, model& made );
 

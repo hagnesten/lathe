@@ -1,4 +1,6 @@
 #include "models/fbx/materials/materials.h"
+#include "models/fbx/attributes/attributes.h"
+#include "models/fbx/modern/modern.h"
 #include "content/packs/mounting/mounting.h"
 #include "stock/codecs/base64/base64.h"
 #include "stock/math/scalar/scalar.h"
@@ -46,7 +48,8 @@ void models::fbx_look_read ( fbx_file& file, int32_t material, model& made, fbx_
 
 	}
 
-	fbx_object_vector ( file, material, "EmissiveColor", glowing, false );
+	if ( !fbx_object_vector ( file, material, "EmissiveColor", glowing, true ) && !fbx_object_vector ( file, material, "Emissive", glowing, true ) )
+		fbx_object_vector ( file, material, "EmissiveColor", glowing, false );
 
 	double glow_factor = fbx_object_real ( file, material, "EmissiveFactor", 1.0 );
 
@@ -106,6 +109,8 @@ void models::fbx_look_read ( fbx_file& file, int32_t material, model& made, fbx_
 	if ( out.glow_image >= 0 )
 		out.glow [ 0 ] = out.glow [ 1 ] = out.glow [ 2 ] = static_cast < float > ( stock::max ( glow_factor, 0.0 ) );
 
+	fbx_modern_read ( file, material, fbx_in_watts ( file ), made, out );
+
 }
 
 void models::fbx_look_apply ( const fbx_look& look, model_part& part ) {
@@ -117,6 +122,9 @@ void models::fbx_look_apply ( const fbx_look& look, model_part& part ) {
 	part.image = look.image;
 	part.bumps = look.bumps;
 	part.glow_image = look.glow_image;
+	part.finish = look.finish;
+	part.shade_image = look.shade_image;
+	part.cutout = look.cutout;
 
 	for ( int32_t k = 0; k < 4; k++ )
 		part.color [ k ] = look.color [ k ];

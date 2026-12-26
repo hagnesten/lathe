@@ -198,6 +198,7 @@ void models::tds_look ( tds_reading& state, const tds_chunk& holder ) {
 
 	tds_chunk one;
 	gathered_look made;
+	bool own = false;
 
 	for ( int64_t at = holder.from; tds_next ( state, at, holder.end, one ); ) {
 
@@ -211,6 +212,8 @@ void models::tds_look ( tds_reading& state, const tds_chunk& holder ) {
 			made.rough = stock::max ( 1.0f - tds_part ( state, one, 0.5f ), 0.02f );
 		else if ( one.kind == TDS_LOOK_CLEAR )
 			made.color [ 3 ] = 1.0f - tds_part ( state, one, 0.0f );
+		else if ( one.kind == TDS_LOOK_LIGHTS_ITSELF && tds_color ( state, one, made.glow ) )
+			own = true;
 		else if ( one.kind == TDS_LOOK_LIGHTS_ITSELF || one.kind == TDS_LOOK_GLOW )
 			made.glow [ 0 ] = stock::max ( made.glow [ 0 ], one.kind == TDS_LOOK_GLOW ? tds_part ( state, one, 0.0f ) : 1.0f );
 		else if ( one.kind == TDS_LOOK_IMAGE )
@@ -222,7 +225,7 @@ void models::tds_look ( tds_reading& state, const tds_chunk& holder ) {
 
 	float light = made.glow [ 0 ];
 
-	for ( int32_t k = 0; k < 3; k++ )
+	for ( int32_t k = 0; k < 3 && ( !own || !made.glow_image.empty ( ) ); k++ )
 		made.glow [ k ] = made.glow_image.empty ( ) ? made.color [ k ] * light : 1.0f;
 
 	if ( !made.image.empty ( ) )

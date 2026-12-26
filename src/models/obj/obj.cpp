@@ -147,6 +147,19 @@ bool models::obj_corner_read ( const gathering& state, const char* letters, cons
 
 }
 
+models::weave_part models::obj_map_part ( const char* letters, const stock::list < obj_word >& words ) {
+
+	const char* const parts [ 4 ] = { "r", "g", "b", "m" };
+
+	for ( int32_t i = 1; i + 2 < words.count ( ); i++ )
+		for ( int32_t k = 0; k < 4 && obj_word_is ( letters, words [ i ], "-imfchan" ); k++ )
+			if ( obj_word_is ( letters, words [ i + 1 ], parts [ k ] ) )
+				return static_cast < weave_part > ( k );
+
+	return weave_part::GRAY;
+
+}
+
 stock::text models::obj_map_file ( const char* letters, int32_t size, const stock::list < obj_word >& words ) {
 
 	const char* single [ 10 ] = { "-blendu", "-blendv", "-bm", "-boost", "-cc", "-clamp", "-imfchan", "-texres", "-type", "-mm" };
@@ -259,6 +272,18 @@ bool models::obj_library_read ( obj_reading& state, const char* letters, int64_t
 		} else if ( obj_word_is ( line, words [ 0 ], "map_Kd" ) ) {
 
 			one.image = obj_map_file ( line, length, words );
+
+		} else if ( obj_word_is ( line, words [ 0 ], "map_Pr" ) ) {
+
+			one.rough_image = { obj_map_file ( line, length, words ), obj_map_part ( line, words ), false };
+
+		} else if ( obj_word_is ( line, words [ 0 ], "map_Pm" ) ) {
+
+			one.metal_image = { obj_map_file ( line, length, words ), obj_map_part ( line, words ), false };
+
+		} else if ( obj_word_is ( line, words [ 0 ], "map_d" ) ) {
+
+			one.clear_image = { obj_map_file ( line, length, words ), obj_map_part ( line, words ), false };
 
 		} else if ( obj_word_is ( line, words [ 0 ], "map_Ke" ) ) {
 

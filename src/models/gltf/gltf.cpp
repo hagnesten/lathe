@@ -1,4 +1,5 @@
 #include "models/gltf/gltf.h"
+#include "models/weaving/weaving.h"
 #include "models/fixtures/fixtures.h"
 #include "models/unpacking/unpacking.h"
 #include "content/packs/mounting/mounting.h"
@@ -170,6 +171,7 @@ bool models::gltf_read ( const uint8_t* bytes, int64_t size, const stock::text& 
 		return false;
 
 	gltf_lamps_measure ( out );
+	weaving_prune ( out );
 	model_bounds ( out );
 
 	return true;
@@ -573,7 +575,7 @@ int32_t models::gltf_packing ( const gltf_file& file, int32_t object ) {
 
 bool models::gltf_needs_met ( const gltf_file& file, stock::text& why ) {
 
-	const char* const met [ ] = { "KHR_lights_punctual", "KHR_mesh_quantization", "KHR_texture_transform", "EXT_meshopt_compression", "KHR_meshopt_compression", "KHR_draco_mesh_compression", "EXT_texture_webp", "MSFT_texture_dds", "KHR_texture_basisu" };
+	const char* const met [ ] = { "KHR_lights_punctual", "KHR_mesh_quantization", "KHR_texture_transform", "EXT_meshopt_compression", "KHR_meshopt_compression", "KHR_draco_mesh_compression", "EXT_texture_webp", "MSFT_texture_dds", "KHR_texture_basisu", "EXT_mesh_gpu_instancing" };
 	int32_t needs = stock::json_member ( file.json, 0, "extensionsRequired" );
 
 	for ( int32_t one = stock::json_item ( file.json, needs, 0 ); one >= 0; one = file.json.nodes [ one ].next ) {
@@ -1103,14 +1105,98 @@ bool models::gltf_mesh ( const gltf_file& file, int32_t mesh, int32_t node, int3
 	int32_t first_part = out.parts.count ( );
 	int32_t first_morph = out.morphs.count ( );
 
-	for ( int32_t i = 0; stock::json_item ( json, primitives, i ) >= 0; i++ )
-		if ( !gltf_primitive ( file, stock::json_item ( json, primitives, i ), world, skin, out, why ) )
-			return false;
+	stock::list < stock::matrix4 > places;
+
+	if ( !gltf_places ( file, node, world, places, why ) )
+		return false;
+
+	for ( int32_t i = 0; stock::json_item ( json, primitives, i ) >= 0; i++ ) {
+
+		for ( int32_t c = 0; c < places.count ( ); c++ ) {
+
+			int32_t before = out.parts.count ( );
+
+			if ( !gltf_primitive ( file, stock::json_item ( json, primitives, i ), places [ c ], skin, out, why ) )
+				return false;
+
+			if ( c == 0 || before == 0 || out.parts.count ( ) != before + 1 )
+				continue;
+
+			out.parts [ before - 1 ].index_count += out.parts [ before ].index_count;
+			out.parts.pop ( );
+
+		}
+
+	}
 
 	for ( int32_t p = first_part; p < out.parts.count ( ); p++ )
 		out.parts [ p ].node = node;
 
 	gltf_morph_weights ( file, mesh, node, first_morph, out );
+
+	return true;
+
+}
+
+bool models::gltf_places ( const gltf_file& file, int32_t node, const stock::matrix4& world, stock::list < stock::matrix4 >& out, stock::text& why ) {
+
+	const char* const names [ 3 ] = { "TRANSLATION", "ROTATION", "SCALE" };
+	const stock::json_document& json = file.json;
+	int32_t found = stock::json_item ( json, stock::json_member ( json, 0, "nodes" ), node );
+	int32_t many = stock::json_member ( json, stock::json_member ( json, found, "extensions" ), "EXT_mesh_gpu_instancing" );
+	int32_t attributes = stock::json_member ( json, many, "attributes" );
+	gltf_view views [ 3 ];
+	int32_t count = -1;
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		int32_t at = gltf_child ( json, attributes, names [ k ], -1 );
+
+		if ( at < 0 )
+			continue;
+
+		if ( !gltf_accessor ( file, at, views [ k ], why ) )
+			return false;
+
+		if ( views [ k ].components != ( k == 1 ? 4 : 3 ) || ( count >= 0 && views [ k ].count != count ) ) {
+
+			why = stock::text ( "the copies of a mesh do not each have a place, a turn and a size" );
+
+			return false;
+
+		}
+
+		count = views [ k ].count;
+
+	}
+
+	if ( count > GLTF_COPIES_MOST ) {
+
+		why = stock::writer ( ).add ( "a mesh stands in " ).number ( count ).add ( " places, more than the " ).number ( GLTF_COPIES_MOST ).add ( " Lathe takes" ).take ( );
+
+		return false;
+
+	}
+
+	if ( count < 0 )
+		out.push ( world );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		float values [ 3 ] [ 4 ] = { { 0.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 0.0f } };
+
+		for ( int32_t k = 0; k < 3; k++ )
+			for ( int32_t a = 0; views [ k ].data && a < views [ k ].components; a++ )
+				values [ k ] [ a ] = gltf_value ( views [ k ], i, a );
+
+		stock::transform place;
+
+		place.position = { values [ 0 ] [ 0 ], values [ 0 ] [ 1 ], values [ 0 ] [ 2 ] };
+		place.rotation = stock::normalize ( stock::quaternion { values [ 1 ] [ 0 ], values [ 1 ] [ 1 ], values [ 1 ] [ 2 ], values [ 1 ] [ 3 ] } );
+		place.scale = { values [ 2 ] [ 0 ], values [ 2 ] [ 1 ], values [ 2 ] [ 2 ] };
+		out.push ( world * stock::transform_matrix ( place ) );
+
+	}
 
 	return true;
 
@@ -1363,6 +1449,9 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 	part.index_count = out.indices.count ( ) - first_index;
 	part.skin = skin;
 	gltf_material ( file, material, unwrap.set, part, out );
+
+	if ( !has_tints && gltf_material_has ( file, material, "KHR_materials_unlit" ) )
+		gltf_unlit ( part );
 
 	if ( part.index_count > 0 )
 		out.parts.push ( part );
@@ -1681,7 +1770,8 @@ void models::gltf_unwrap_of ( const gltf_file& file, int32_t material, gltf_unwr
 	const stock::json_document& json = file.json;
 	int32_t found = material >= 0 ? stock::json_item ( json, stock::json_member ( json, 0, "materials" ), material ) : -1;
 	int32_t surface = stock::json_member ( json, found, "pbrMetallicRoughness" );
-	const int32_t uses [ ] = { stock::json_member ( json, surface, "baseColorTexture" ), stock::json_member ( json, found, "normalTexture" ), stock::json_member ( json, surface, "metallicRoughnessTexture" ), stock::json_member ( json, found, "emissiveTexture" ), stock::json_member ( json, found, "occlusionTexture" ) };
+	int32_t gloss = stock::json_member ( json, stock::json_member ( json, found, "extensions" ), "KHR_materials_pbrSpecularGlossiness" );
+	const int32_t uses [ ] = { stock::json_member ( json, gloss, "diffuseTexture" ), stock::json_member ( json, gloss, "specularGlossinessTexture" ), stock::json_member ( json, surface, "baseColorTexture" ), stock::json_member ( json, found, "normalTexture" ), stock::json_member ( json, surface, "metallicRoughnessTexture" ), stock::json_member ( json, found, "emissiveTexture" ), stock::json_member ( json, found, "occlusionTexture" ) };
 
 	for ( int32_t use : uses ) {
 
@@ -1787,6 +1877,61 @@ void models::gltf_material ( const gltf_file& file, int32_t material, int32_t se
 		part.shade_strength = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, shaded, "strength" ), 1.0 ) );
 
 	}
+
+	int32_t gloss = stock::json_member ( json, extensions, "KHR_materials_pbrSpecularGlossiness" );
+
+	if ( gloss >= 0 )
+		gltf_gloss ( file, gloss, material, set, part, made );
+
+}
+
+void models::gltf_gloss ( const gltf_file& file, int32_t gloss, int32_t material, int32_t set, model_part& part, model& made ) {
+
+	const stock::json_document& json = file.json;
+	int32_t diffuse = stock::json_member ( json, gloss, "diffuseFactor" );
+	int32_t specular = stock::json_member ( json, gloss, "specularFactor" );
+	int32_t diffuse_source = gltf_source ( file, stock::json_member ( json, gloss, "diffuseTexture" ), set );
+	int32_t gloss_source = gltf_source ( file, stock::json_member ( json, gloss, "specularGlossinessTexture" ), set );
+	weave_gloss from;
+
+	for ( int32_t i = 0; diffuse >= 0 && i < 4; i++ )
+		from.diffuse [ i ] = stock::clamp ( static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, diffuse, i ), 1.0 ) ), 0.0f, 1.0f );
+
+	for ( int32_t i = 0; specular >= 0 && i < 3; i++ )
+		from.specular [ i ] = stock::clamp ( static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, specular, i ), 1.0 ) ), 0.0f, 1.0f );
+
+	from.gloss = stock::clamp ( static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, gloss, "glossinessFactor" ), 1.0 ) ), 0.0f, 1.0f );
+	from.diffuse_image = diffuse_source >= 0 ? gltf_image ( file, diffuse_source, made ) : -1;
+	from.gloss_image = gloss_source >= 0 ? gltf_image ( file, gloss_source, made ) : -1;
+	part.image = -1;
+	part.finish = -1;
+	weaving_gloss ( made, from, stock::writer ( ).add ( part.material.empty ( ) ? "material" : part.material.get ( ) ).letter ( ' ' ).number ( material ).take ( ), part );
+
+}
+
+bool models::gltf_material_has ( const gltf_file& file, int32_t material, const char* extension ) {
+
+	int32_t found = material >= 0 ? stock::json_item ( file.json, stock::json_member ( file.json, 0, "materials" ), material ) : -1;
+
+	return stock::json_member ( file.json, stock::json_member ( file.json, found, "extensions" ), extension ) >= 0;
+
+}
+
+void models::gltf_unlit ( model_part& part ) {
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		part.glow [ i ] = part.color [ i ];
+		part.color [ i ] = 0.0f;
+
+	}
+
+	part.glow_image = part.image;
+	part.metal = 0.0f;
+	part.rough = 1.0f;
+	part.bumps = -1;
+	part.finish = -1;
+	part.shade_image = -1;
 
 }
 

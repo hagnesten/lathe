@@ -28,6 +28,8 @@ namespace models {
 
 	bool looks_output ( const usd_scene& in, const stage_prim& shader, const char* const* names, const char* output );
 
+	weave_part looks_part ( const usd_scene& in, const stage_prim& shader, const char* const* names );
+
 	void looks_finish ( const usd_scene& in, const stage_prim& shader, gathered_look& out );
 
 	stock::text looks_uv ( const usd_scene& in, const stage_prim& reader );
