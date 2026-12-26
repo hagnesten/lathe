@@ -260,8 +260,15 @@ void workshop::views_inspector_section ( shell& made, const world::world& in, wo
 
 		stock::text wrong = type == in.types.still ? staying_wrong ( in, one ) : stock::text ( );
 
-		if ( !wrong.empty ( ) )
+		if ( !wrong.empty ( ) ) {
+
+			int32_t told = gui::column ( ui, "still wrong" );
+
+			ui.nodes [ told ].inset = PAINT_ARROW + made.look.space_small;
 			gui::paragraph ( ui, wrong.get ( ), gui::tone::WARNING );
+			gui::end ( ui );
+
+		}
 
 		gui::end ( ui );
 
