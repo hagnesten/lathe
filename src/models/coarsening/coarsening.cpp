@@ -1,4 +1,6 @@
 #include "models/coarsening/coarsening.h"
+#include "jobs/crew/crew.h"
+#include "jobs/loops/loops.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
@@ -12,41 +14,82 @@ void models::coarsening_levels ( model& made ) {
 	for ( int32_t c = 0; c < 3; c++ )
 		size = stock::max ( size, made.high [ c ] - made.low [ c ] );
 
+	stock::list < coarse_mesh > works;
+	jobs::pool* crew = nullptr;
+
 	coarsening_weld ( made, welds );
+	works.resize ( made.parts.count ( ) );
 
-	for ( model_part& part : made.parts ) {
+	for ( int32_t p = 0; p < made.parts.count ( ); p++ ) {
 
-		coarse_mesh work;
-		int32_t before = part.index_count / 3;
-
-		if ( before <= COARSENING_TRIANGLES_LEAST )
+		if ( made.parts [ p ].index_count / 3 <= COARSENING_TRIANGLES_LEAST )
 			continue;
 
-		coarsening_begin ( made, part, welds, work );
-		work.size = size;
+		coarsening_begin ( made, made.parts [ p ], welds, works [ p ] );
+		works [ p ].size = size;
 
-		while ( part.level_count < MODEL_LEVELS_MOST && before > COARSENING_TRIANGLES_LEAST ) {
+	}
 
-			int32_t wanted = stock::max ( before / 2, COARSENING_TRIANGLES_LEAST );
+	if ( works.count ( ) > 1 )
+		crew = jobs::crew_hold ( );
 
-			while ( coarsening_pass ( work, wanted, size * COARSENING_ERROR_MOST ) ) { }
+	if ( crew ) {
 
-			int32_t left = work.indices.count ( ) / 3;
+		jobs::parallel_for ( *crew, works.count ( ), 1, [ & ] ( const jobs::piece& one ) {
 
-			if ( static_cast < float > ( left ) > static_cast < float > ( before ) * COARSENING_WORTH )
-				break;
+			int32_t p = static_cast < int32_t > ( one.begin );
 
-			model_level& level = part.levels [ part.level_count++ ];
+			coarsening_halve ( works [ p ], made.parts [ p ] );
 
-			level.first_index = made.indices.count ( );
-			level.index_count = left * 3;
-			level.error = coarsening_error ( work );
-			before = left;
+		} );
 
-			for ( int32_t corner : work.indices )
-				made.indices.push ( static_cast < uint32_t > ( work.vertices [ corner ] ) );
+		jobs::crew_release ( crew );
 
-		}
+	} else {
+
+		for ( int32_t p = 0; p < works.count ( ); p++ )
+			coarsening_halve ( works [ p ], made.parts [ p ] );
+
+	}
+
+	for ( int32_t p = 0; p < works.count ( ); p++ ) {
+
+		int32_t first = made.indices.count ( );
+
+		for ( int32_t l = 0; l < made.parts [ p ].level_count; l++ )
+			made.parts [ p ].levels [ l ].first_index += first;
+
+		for ( uint32_t vertex : works [ p ].drawn )
+			made.indices.push ( vertex );
+
+	}
+
+}
+
+void models::coarsening_halve ( coarse_mesh& work, model_part& part ) {
+
+	int32_t before = part.index_count / 3;
+
+	while ( work.whole && part.level_count < MODEL_LEVELS_MOST && before > COARSENING_TRIANGLES_LEAST ) {
+
+		int32_t wanted = stock::max ( before / 2, COARSENING_TRIANGLES_LEAST );
+
+		while ( coarsening_pass ( work, wanted, work.size * COARSENING_ERROR_MOST ) ) { }
+
+		int32_t left = work.indices.count ( ) / 3;
+
+		if ( static_cast < float > ( left ) > static_cast < float > ( before ) * COARSENING_WORTH )
+			break;
+
+		model_level& level = part.levels [ part.level_count++ ];
+
+		level.first_index = work.drawn.count ( );
+		level.index_count = left * 3;
+		level.error = coarsening_error ( work );
+		before = left;
+
+		for ( int32_t corner : work.indices )
+			work.drawn.push ( static_cast < uint32_t > ( work.vertices [ corner ] ) );
 
 	}
 
@@ -647,7 +690,6 @@ bool models::coarsening_pass ( coarse_mesh& made, int32_t wanted, float most ) {
 
 	stock::list < uint64_t > keys;
 	stock::list < int32_t > order;
-	stock::list < int32_t > toward;
 	int32_t left = made.indices.count ( ) / 3;
 	int32_t joined = 0;
 
@@ -656,39 +698,17 @@ bool models::coarsening_pass ( coarse_mesh& made, int32_t wanted, float most ) {
 
 	for ( int32_t p = 0; p < made.spots.count ( ); p++ ) {
 
-		double cheapest = 0.0;
-		int32_t best = COARSENING_NONE;
+		coarse_place& spot = made.spots [ p ];
 
-		made.spots [ p ].touched = false;
+		spot.touched = false;
 
-		for ( int32_t t = made.firsts [ p ]; t < made.firsts [ p + 1 ] && !made.spots [ p ].fixed; t++ ) {
+		if ( spot.stale )
+			coarsening_choose ( made, p );
 
-			for ( int32_t k = 0; k < 3; k++ ) {
-
-				int32_t to = made.places [ made.indices [ made.around [ t ] * 3 + k ] ];
-
-				if ( to == p || to == best )
-					continue;
-
-				double cost = coarsening_cost ( made, made.spots [ p ], made.spots [ to ] );
-
-				if ( ( best == COARSENING_NONE || cost < cheapest ) && coarsening_allowed ( made, p, to ) ) {
-
-					cheapest = cost;
-					best = to;
-
-				}
-
-			}
-
-		}
-
-		toward.push ( best );
-
-		if ( best == COARSENING_NONE )
+		if ( spot.toward == COARSENING_NONE )
 			continue;
 
-		keys.push ( stock::float_bits ( static_cast < float > ( cheapest ) ) );
+		keys.push ( stock::float_bits ( static_cast < float > ( spot.cheapest ) ) );
 		order.push ( p );
 
 	}
@@ -698,13 +718,16 @@ bool models::coarsening_pass ( coarse_mesh& made, int32_t wanted, float most ) {
 	for ( int32_t i = 0; i < order.count ( ) && left > wanted && ( joined == 0 || i < order.count ( ) / 3 + 1 ); i++ ) {
 
 		int32_t from = order [ i ];
-		int32_t to = toward [ from ];
+		int32_t to = made.spots [ from ].toward;
 		bool busy = made.spots [ from ].touched || made.spots [ to ].touched;
 
 		if ( busy )
 			continue;
 
-		float off = made.spots [ from ].off + coarsening_apart ( made, from, to );
+		if ( made.spots [ from ].apart < 0.0f )
+			made.spots [ from ].apart = coarsening_apart ( made, from, to );
+
+		float off = made.spots [ from ].off + made.spots [ from ].apart;
 
 		if ( off > most )
 			continue;
@@ -736,8 +759,58 @@ bool models::coarsening_pass ( coarse_mesh& made, int32_t wanted, float most ) {
 
 	made.indices.resize ( kept );
 	coarsening_around ( made );
+	coarsening_stale ( made );
 
 	return true;
+
+}
+
+void models::coarsening_choose ( coarse_mesh& made, int32_t place ) {
+
+	coarse_place& spot = made.spots [ place ];
+
+	spot.stale = false;
+	spot.toward = COARSENING_NONE;
+	spot.cheapest = 0.0;
+	spot.apart = -1.0f;
+
+	for ( int32_t t = made.firsts [ place ]; t < made.firsts [ place + 1 ] && !spot.fixed; t++ ) {
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			int32_t to = made.places [ made.indices [ made.around [ t ] * 3 + k ] ];
+
+			if ( to == place || to == spot.toward )
+				continue;
+
+			double cost = coarsening_cost ( made, spot, made.spots [ to ] );
+
+			if ( ( spot.toward == COARSENING_NONE || cost < spot.cheapest ) && coarsening_allowed ( made, place, to ) ) {
+
+				spot.cheapest = cost;
+				spot.toward = to;
+
+			}
+
+		}
+
+	}
+
+}
+
+void models::coarsening_stale ( coarse_mesh& made ) {
+
+	for ( int32_t p = 0; p < made.spots.count ( ); p++ ) {
+
+		coarse_place& spot = made.spots [ p ];
+
+		spot.stale = spot.stale || spot.touched;
+
+		for ( int32_t t = made.firsts [ p ]; t < made.firsts [ p + 1 ] && !spot.stale; t++ )
+			for ( int32_t k = 0; k < 3; k++ )
+				spot.stale = spot.stale || made.spots [ made.places [ made.indices [ made.around [ t ] * 3 + k ] ] ].touched;
+
+	}
 
 }
 

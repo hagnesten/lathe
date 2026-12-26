@@ -37,7 +37,11 @@ namespace models {
 		bool fixed = false;
 		bool border = false;
 		bool touched = false;
+		bool stale = true;
+		int32_t toward = COARSENING_NONE;
 		float off = 0.0f;
+		float apart = -1.0f;
+		double cheapest = 0.0;
 		double weight = 0.0;
 		double quadric [ COARSENING_QUADRIC ] = { };
 
@@ -53,12 +57,15 @@ namespace models {
 		stock::list < coarse_place > spots;
 		stock::list < int32_t > firsts;
 		stock::list < int32_t > around;
+		stock::list < uint32_t > drawn;
 
 	};
 
 	static_assert ( sizeof ( model_vertex ) == COARSENING_KEY * 4, "a point is compared as twelve floats and its tint" );
 
 	void coarsening_levels ( model& made );
+
+	void coarsening_halve ( coarse_mesh& work, model_part& part );
 
 	void coarsening_weld ( const model& made, coarse_welds& out );
 
@@ -97,6 +104,10 @@ namespace models {
 	stock::vector3 coarsening_nearest ( stock::vector3 at, stock::vector3 a, stock::vector3 b, stock::vector3 c );
 
 	bool coarsening_pass ( coarse_mesh& made, int32_t wanted, float most );
+
+	void coarsening_choose ( coarse_mesh& made, int32_t place );
+
+	void coarsening_stale ( coarse_mesh& made );
 
 	void coarsening_join ( coarse_mesh& made, int32_t from, int32_t to, float off );
 
