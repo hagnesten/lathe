@@ -568,6 +568,17 @@ Turn on `traced` on the sun and rays find what stands between each pixel and the
 
 ![A workshop at night lit by a tube, a paper lantern and a spot light, all traced: the tools, the ladder and the slats of the chair cast whole, clean shadows](../media/lamp-rays.png)
 
+### Lamps and shadows nobody sees
+
+Before shadows are drawn, Lathe looks at what they are for, with nothing to set up:
+
+- A lamp whose whole reach is out of view, or behind the 64 boxes that [hide things](#detail-of-far-models), takes no shadow picture and lights no pixel. The lamps that are left share the room for shadow pictures, so theirs can be finer.
+- A point light has six shadow pictures, one for each side. The sides that light nothing in view are not drawn.
+- When a shadow picture has to be drawn again because something in it moved, only what can throw a shadow into view is drawn into it: a tower behind the camera with the sun at its back is, one with the sun in front of it is not. A picture in which nothing moves is drawn whole once and kept, so turning the camera costs nothing.
+- A lamp whose reach is less than 3 pixels on the screen fades, and is gone at 1.5.
+
+Only the last one changes what the camera sees, by a few faint pixels. `shadow_culling`, `lamp_culling` and `lamp_fading` in the [project settings](simulation.md) turn them off. Of the others none works in a view with a `surround_3d` or a `flat_mirror_3d`, or where rays are traced, since those show what the camera does not. The [profiler](profiler.md) counts the casters and lamps that were left out.
+
 ### Sprites in 3D
 
 A `sprite_3d` puts a picture in the 3D scene as a card, lit by the same sun, lamps and sky as everything else, hidden by what stands in front of it and casting shadows in its own shape.

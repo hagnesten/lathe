@@ -92,6 +92,7 @@ namespace graphics {
 		float reach = 0.0f;
 		uint32_t sees = BATCH_LAYERS_ALL;
 		const shroud* hides = nullptr;
+		const solid_beyond* beyond = nullptr;
 		const stock::list < bool >* only = nullptr;
 		bool shadow = false;
 

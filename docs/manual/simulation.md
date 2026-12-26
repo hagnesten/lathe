@@ -23,6 +23,9 @@ The tick rate is how many ticks run each second, from 1 to 1000; 60 by default. 
 | `picture_pages` | on | Keep small pictures on [shared pages](play.md#how-it-is-drawn), so sprites draw in fewer calls |
 | `tight_sprites` | on | Leave the [clear parts around a sprite](play.md#how-it-is-drawn) undrawn |
 | `card_culling` | on | Let the graphics card leave out what is out of view, too small or [behind something](play.md#detail-of-far-models) |
+| `shadow_culling` | on | Leave out of shadow pictures [what throws no shadow into view](play.md#lamps-and-shadows-nobody-sees) |
+| `lamp_culling` | on | Leave out lamps that [reach nothing in view](play.md#lamps-and-shadows-nobody-sees) |
+| `lamp_fading` | on | Fade out lamps whose whole reach is [a few pixels wide](play.md#lamps-and-shadows-nobody-sees) |
 | `keep` | 10 | Seconds an asset stays loaded after the game drops it ([loading ahead](scripting.md#loading-files-ahead)), from 0 to 86400 |
 
 Change them on the Project page of the Settings view (`settings_show page=project`), or with `project_set field=tick_rate value=128` from the console, `lathe do` or MCP. They are kept in the project file as one line, written only when something differs from the defaults:

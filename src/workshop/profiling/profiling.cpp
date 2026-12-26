@@ -753,6 +753,12 @@ void workshop::profiling_left ( const tools::profile_counts& counts, stock::writ
 	if ( weighed > 0 )
 		out.add ( "left out of " ).number ( weighed ).add ( " things: " ).number ( left [ static_cast < int32_t > ( tools::profile_left::VIEW ) ] ).add ( " out of view, " ).number ( left [ static_cast < int32_t > ( tools::profile_left::SMALL ) ] ).add ( " too small, " ).number ( left [ static_cast < int32_t > ( tools::profile_left::BEHIND ) ] ).add ( " behind others, sparing " ).number ( left [ static_cast < int32_t > ( tools::profile_left::SPARED ) ] ).add ( " triangles\n" );
 
+	if ( left [ static_cast < int32_t > ( tools::profile_left::CASTERS ) ] > 0 )
+		out.add ( "left out " ).number ( left [ static_cast < int32_t > ( tools::profile_left::CASTERS_LEFT ) ] ).add ( " of " ).number ( left [ static_cast < int32_t > ( tools::profile_left::CASTERS ) ] ).add ( " shadow casters\n" );
+
+	if ( left [ static_cast < int32_t > ( tools::profile_left::LAMPS ) ] > 0 )
+		out.add ( "left out " ).number ( left [ static_cast < int32_t > ( tools::profile_left::LAMPS_LEFT ) ] ).add ( " of " ).number ( left [ static_cast < int32_t > ( tools::profile_left::LAMPS ) ] ).add ( " lamps\n" );
+
 }
 
 void workshop::profiling_describe ( const profiling_state& state, const tools::profile_frame& frame, stock::writer& out ) {

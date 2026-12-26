@@ -18,6 +18,7 @@
 #include "graphics/clouds/clouds.h"
 #include "graphics/details/details.h"
 #include "graphics/eclipsing/eclipses/eclipses.h"
+#include "graphics/eclipsing/reaching/reaching.h"
 #include "graphics/mirrors/mirrors.h"
 #include "graphics/traced/sources/sources.h"
 #include "graphics/mixing/mixing.h"
@@ -553,7 +554,8 @@ namespace graphics {
 		gpu::bind_set panorama_set;
 		uint32_t panorama_texture = 0;
 		int32_t ring_size = 0;
-		uint64_t ring_keys [ MESH_RINGS ] = { };
+		shadow_kept ring_keys [ MESH_RINGS ];
+		reach_state reaching;
 		int32_t shadow_draws = 0;
 		uint64_t loads = 0;
 		int64_t turn = 0;

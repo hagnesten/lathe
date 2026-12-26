@@ -222,8 +222,8 @@ bool graphics::shadows_resize ( mesh_drawer& drawer, int32_t ring_size ) {
 	desc.name = "sun shadow depth";
 	drawer.shadow_depth = gpu::texture_make ( drawer.on, desc );
 
-	for ( uint64_t& key : drawer.ring_keys )
-		key = 0;
+	for ( shadow_kept& key : drawer.ring_keys )
+		key = shadow_kept ( );
 
 	drawer.ring_size = drawer.shadow_color.value && drawer.shadow_depth.value ? ring_size : 0;
 
@@ -350,6 +350,7 @@ bool graphics::shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 		uint64_t moving = wind_shadow_key ( drawer, standing, items, count, shadows_ring_span ( light, c ) * 2.0f / static_cast < float > ( light.ring_size ) );
 
 		tile.key = stock::hash_bytes ( &casters, 8, stock::hash_bytes ( &tile.casters, 4, shadows_matrix ( light, c, light.shadow_matrices [ c ] ) ^ moving ) );
+		reaching_sun ( drawer, light, c );
 
 		if ( !shadows_tile ( drawer, list, tile, light.shadow_matrices [ c ], nullptr, light.origin, light.sees, standing, items, count, drawer.ring_keys [ c ] ) )
 			return false;
@@ -362,9 +363,9 @@ bool graphics::shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 
 }
 
-bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const shadow_tile& tile, const float* matrix, const float* eye, const double* origin, uint32_t sees, const solid_batch* standing, const mesh_item* items, int32_t count, uint64_t& held ) {
+bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const shadow_tile& tile, const float* matrix, const float* eye, const double* origin, uint32_t sees, const solid_batch* standing, const mesh_item* items, int32_t count, shadow_kept& held ) {
 
-	if ( held == tile.key )
+	if ( reaching_fresh ( drawer, held, tile.key ) )
 		return true;
 
 	gpu::pass_desc pass;
@@ -379,7 +380,6 @@ bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const sha
 	pass.width = tile.size;
 	pass.height = tile.size;
 	pass.name = tile.name;
-	held = 0;
 
 	if ( !gpu::pass_begin ( list, pass ) )
 		return false;
@@ -390,7 +390,9 @@ bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const sha
 	drawer.shadow_draws++;
 
 	if ( fine )
-		held = tile.key;
+		reaching_told ( drawer, held, tile.key );
+
+	drawer.repeats.cut.beyond = nullptr;
 
 	return fine;
 
@@ -435,6 +437,7 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 		kept.reach = wind_reach_most ( drawer, *standing );
 		kept.pixels_high = pixels_high;
 		kept.shadow = true;
+		kept.beyond = drawer.repeats.cut.beyond;
 		fine = standing_draw ( drawer.standing, list, kept, data );
 
 	}

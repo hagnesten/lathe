@@ -7,6 +7,9 @@ namespace graphics {
 	enum class cull_rule : int32_t {
 
 		CARD,
+		SHADOWS,
+		LAMPS,
+		FADING,
 		COUNT
 
 	};

@@ -1999,6 +1999,9 @@
     <Filter Include="src\graphics\eclipsing\pyramids">
       <UniqueIdentifier>{1604E018-F57D-014B-2BD8-D90BA3736831}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\eclipsing\reaching">
+      <UniqueIdentifier>{36125973-F033-64EE-4827-A6FD7E8D9BC0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\eclipsing\rules">
       <UniqueIdentifier>{45DD4921-1D82-7251-066D-6CD8724390A1}</UniqueIdentifier>
     </Filter>
@@ -8790,6 +8793,9 @@
     <ClCompile Include="src\graphics\eclipsing\pyramids\pyramids.cpp">
       <Filter>src\graphics\eclipsing\pyramids</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\eclipsing\reaching\reaching.cpp">
+      <Filter>src\graphics\eclipsing\reaching</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\rules\rules.cpp">
       <Filter>src\graphics\eclipsing\rules</Filter>
     </ClCompile>
@@ -15175,6 +15181,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\eclipsing\pyramids\pyramids.h">
       <Filter>src\graphics\eclipsing\pyramids</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\eclipsing\reaching\reaching.h">
+      <Filter>src\graphics\eclipsing\reaching</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\eclipsing\rules\rules.h">
       <Filter>src\graphics\eclipsing\rules</Filter>

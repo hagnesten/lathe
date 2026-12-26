@@ -63,6 +63,14 @@ namespace graphics {
 
 	};
 
+	struct solid_beyond {
+
+		float planes [ BATCH_PLANES ] [ 4 ] = { };
+		int32_t count = 0;
+		int64_t* told = nullptr;
+
+	};
+
 	struct solid_cut {
 
 		float planes [ BATCH_PLANES ] [ 4 ] = { };
@@ -73,6 +81,7 @@ namespace graphics {
 		float flatness [ SOLIDS_LEVELS ] = { };
 		uint32_t sees = BATCH_LAYERS_ALL;
 		const shroud* hides = nullptr;
+		const solid_beyond* beyond = nullptr;
 		const stock::list < bool >* only = nullptr;
 
 	};

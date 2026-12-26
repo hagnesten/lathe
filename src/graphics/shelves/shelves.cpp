@@ -442,6 +442,9 @@ bool graphics::shelves_draw ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 
 			}
 
+			if ( !reaching_face ( drawer, lamp, t, spot.size ) )
+				continue;
+
 			batches_cut ( matrix, lamp.position, 1.0f, cut );
 
 			for ( const shelf_caster& one : shelf.casters )
@@ -454,6 +457,7 @@ bool graphics::shelves_draw ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 			tile.size = spot.size;
 			tile.casters = lamp.casters;
 			tile.key = stock::hash_bytes ( parts, sizeof ( parts ) );
+			reaching_lamp ( drawer, lamp, spot.size );
 
 			if ( !shadows_tile ( drawer, list, tile, matrix, place, light.origin, light.sees, standing, items, count, spot.drawn ) )
 				return false;

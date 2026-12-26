@@ -133,6 +133,26 @@ bool graphics::batches_seen ( const solid_cut& cut, const float* middle, float r
 		if ( plane [ 0 ] * middle [ 0 ] + plane [ 1 ] * middle [ 1 ] + plane [ 2 ] * middle [ 2 ] + plane [ 3 ] < -radius )
 			return false;
 
+	if ( cut.beyond ) {
+
+		cut.beyond->told [ 0 ]++;
+
+		for ( int32_t p = 0; p < cut.beyond->count; p++ ) {
+
+			const float* plane = cut.beyond->planes [ p ];
+
+			if ( plane [ 0 ] * middle [ 0 ] + plane [ 1 ] * middle [ 1 ] + plane [ 2 ] * middle [ 2 ] + plane [ 3 ] < -radius ) {
+
+				cut.beyond->told [ 1 ]++;
+
+				return false;
+
+			}
+
+		}
+
+	}
+
 	return !cut.hides || !shrouding_hides ( *cut.hides, middle, radius );
 
 }

@@ -17,7 +17,26 @@ void workshop::overlaying_count ( stock::writer& out, double value ) {
 void workshop::overlaying_left ( const tools::summary_frames& seen, stock::list < stock::text >& out ) {
 
 	const char* const whys [ 3 ] = { " out of view, ", " too small, ", " behind" };
+	const char* const kinds [ 2 ] = { " casters", " lamps" };
 	stock::writer line;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		double whole = seen.left [ static_cast < int32_t > ( tools::profile_left::CASTERS ) + i * 2 ];
+
+		if ( whole <= 0.0 )
+			continue;
+
+		line.add ( line.empty ( ) ? "left out " : ", " );
+		overlaying_count ( line, seen.left [ static_cast < int32_t > ( tools::profile_left::CASTERS_LEFT ) + i * 2 ] );
+		line.add ( " of " );
+		overlaying_count ( line, whole );
+		line.add ( kinds [ i ] );
+
+	}
+
+	if ( !line.empty ( ) )
+		out.push ( line.take ( ) );
 
 	if ( seen.left [ static_cast < int32_t > ( tools::profile_left::WEIGHED ) ] <= 0.0 )
 		return;

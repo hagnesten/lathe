@@ -5,6 +5,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "gpu/drawing/drawing.h"
 #include "gpu/resources/resources.h"
+#include "graphics/eclipsing/reaching/reaching.h"
 
 #define SHELF_CELL 128
 #define SHELF_SMALL 2048
@@ -42,7 +43,7 @@ namespace graphics {
 		uint64_t used = 0;
 		uint64_t standing_from = 0;
 		uint64_t standing = 0;
-		uint64_t drawn = 0;
+		shadow_kept drawn;
 
 	};
 

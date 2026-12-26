@@ -36,7 +36,7 @@ namespace graphics {
 
 	uint64_t shadows_key ( const mesh_drawer& drawer, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
 
-	bool shadows_tile ( mesh_drawer& drawer, gpu::commands list, const shadow_tile& tile, const float* matrix, const float* eye, const double* origin, uint32_t sees, const solid_batch* standing, const mesh_item* items, int32_t count, uint64_t& held );
+	bool shadows_tile ( mesh_drawer& drawer, gpu::commands list, const shadow_tile& tile, const float* matrix, const float* eye, const double* origin, uint32_t sees, const solid_batch* standing, const mesh_item* items, int32_t count, shadow_kept& held );
 
 	bool shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
 

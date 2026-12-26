@@ -1911,12 +1911,35 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 }
 
+bool graphics::canvas_scene_alone ( const scene_view& view ) {
+
+	bool traced = view.post.mirror.rays > 0.0f || view.post.spill.strength * view.post.spill.rays > 0.0f || view.light.sun_traced;
+
+	for ( int32_t i = 0; !traced && i < view.light.lamps.count ( ); i++ )
+		traced = view.light.lamps [ i ].traced;
+
+	return !traced && view.surrounds.empty ( ) && view.silvers.empty ( ) && view.looks.empty ( );
+
+}
+
 bool graphics::canvas_scene_shadows ( canvas& paint, gpu::commands list, scene_view& view, const scene_target& target ) {
 
 	const mesh_item* items = view.items.data ( );
 	int32_t count = view.items.count ( );
 
-	return shadows_pass ( paint.meshes, list, view.light, view.standing, items, count ) && shelves_draw ( paint.meshes, list, view.light, view.view_projection, view.eye, static_cast < float > ( target.lit_height ), view.standing, items, count ) && surrounds_draw ( paint.meshes, list, view );
+	float high = static_cast < float > ( target.lit_height );
+	mesh_drawer& meshes = paint.meshes;
+
+	reaching_view ( meshes, view.view_projection, view.light.origin, canvas_scene_alone ( view ) );
+	reaching_lamps ( meshes, view.view_projection, view.eye, high, view.light, view.standing, items, count );
+
+	bool fine = shadows_pass ( meshes, list, view.light, view.standing, items, count ) && shelves_draw ( meshes, list, view.light, view.view_projection, view.eye, high, view.standing, items, count );
+
+	meshes.eclipse.left [ static_cast < int32_t > ( tools::profile_left::CASTERS ) ] += meshes.reaching.told [ 0 ];
+	meshes.eclipse.left [ static_cast < int32_t > ( tools::profile_left::CASTERS_LEFT ) ] += meshes.reaching.told [ 1 ];
+	reaching_end ( meshes );
+
+	return fine && surrounds_draw ( meshes, list, view );
 
 }
 
