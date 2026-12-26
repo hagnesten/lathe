@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "image/inks/inks.h"
+#include "image/jpeg_chances/jpeg_chances.h"
 #include "image/picture/picture.h"
 
 #define JPEG_PARTS_MOST 4
@@ -37,9 +38,13 @@ namespace image {
 		int32_t blocks_wide = 0;
 		int32_t blocks_high = 0;
 		int32_t previous = 0;
+		int32_t habit = 0;
+		int32_t stride = 0;
+		int32_t rows = 0;
 		bool stepped = false;
 		uint16_t steps [ 64 ] = { };
 		stock::list < uint8_t > plane;
+		stock::list < uint16_t > deep;
 		stock::list < int16_t > coefficients;
 
 	};
@@ -63,6 +68,10 @@ namespace image {
 		int32_t padding = 0;
 		bool ended = false;
 		bool progressive = false;
+		bool chanced = false;
+		bool exact = false;
+		int32_t precision = 8;
+		jpeg_chances chances;
 		int32_t end_run = 0;
 		jpeg_pass pass;
 		uint16_t tables [ JPEG_TABLES ] [ 64 ] = { };
@@ -113,6 +122,8 @@ namespace image {
 
 	int32_t jpeg_decode ( jpeg_reader& reader, const jpeg_huffman& table );
 
+	bool jpeg_unit_chanced ( jpeg_reader& reader, jpeg_part& part, int16_t* out );
+
 	bool jpeg_block_dc ( jpeg_reader& reader, jpeg_part& part, int16_t* out );
 
 	bool jpeg_block_ac ( jpeg_reader& reader, jpeg_part& part, int16_t* out );
@@ -127,9 +138,27 @@ namespace image {
 
 	void jpeg_inverse ( const int16_t* coefficients, const uint16_t* steps, uint8_t* out, int32_t stride );
 
+	void jpeg_inverse_deep ( const int16_t* coefficients, const uint16_t* steps, uint16_t* out, int32_t stride );
+
+	void jpeg_place ( const jpeg_reader& reader, jpeg_part& part, const int16_t* coefficients, int32_t block_x, int32_t block_y );
+
 	bool jpeg_restart ( jpeg_reader& reader );
 
+	int32_t jpeg_exact_step ( jpeg_reader& reader, jpeg_part& part );
+
+	int32_t jpeg_exact_guess ( const uint16_t* at, int32_t stride, int32_t x, bool top, int32_t way, int32_t middle );
+
+	bool jpeg_exact_scan ( jpeg_reader& reader, jpeg_part* const* chosen, int32_t count );
+
 	void jpeg_spread ( const jpeg_reader& reader, const jpeg_part& part, int32_t y, uint8_t* out );
+
+	void jpeg_spread_deep ( const jpeg_reader& reader, const jpeg_part& part, int32_t y, uint16_t* out );
+
+	void jpeg_flatten ( jpeg_reader& reader );
+
+	bool jpeg_luma ( const jpeg_reader& reader );
+
+	status jpeg_colors_deep ( const jpeg_reader& reader, picture& into );
 
 	status jpeg_colors ( jpeg_reader& reader, picture& into );
 

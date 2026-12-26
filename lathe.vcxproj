@@ -3036,6 +3036,10 @@
       <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
       <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\image\jpeg_chances\jpeg_chances.cpp">
+      <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
+      <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\image\jpeg_writing\jpeg_writing.cpp">
       <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
       <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
@@ -8749,6 +8753,7 @@
     <ClInclude Include="src\image\iff\iff.h" />
     <ClInclude Include="src\image\inks\inks.h" />
     <ClInclude Include="src\image\jpeg\jpeg.h" />
+    <ClInclude Include="src\image\jpeg_chances\jpeg_chances.h" />
     <ClInclude Include="src\image\jpeg_writing\jpeg_writing.h" />
     <ClInclude Include="src\image\ktx\ktx.h" />
     <ClInclude Include="src\image\luminaire\luminaire.h" />

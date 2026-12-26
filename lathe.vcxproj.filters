@@ -2545,6 +2545,9 @@
     <Filter Include="src\image\jpeg">
       <UniqueIdentifier>{A974D40C-09E1-3180-F2CA-6FF66290F250}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\jpeg_chances">
+      <UniqueIdentifier>{90C41AE4-F2D6-5CD5-80EB-CF7B3317FFAF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\jpeg_writing">
       <UniqueIdentifier>{F4B5D477-6A01-64B9-D8AC-BFEE7BC1DE1D}</UniqueIdentifier>
     </Filter>
@@ -8994,6 +8997,9 @@
     <ClCompile Include="src\image\jpeg\jpeg.cpp">
       <Filter>src\image\jpeg</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\jpeg_chances\jpeg_chances.cpp">
+      <Filter>src\image\jpeg_chances</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\jpeg_writing\jpeg_writing.cpp">
       <Filter>src\image\jpeg_writing</Filter>
     </ClCompile>
@@ -15085,6 +15091,9 @@
     </ClInclude>
     <ClInclude Include="src\image\jpeg\jpeg.h">
       <Filter>src\image\jpeg</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\jpeg_chances\jpeg_chances.h">
+      <Filter>src\image\jpeg_chances</Filter>
     </ClInclude>
     <ClInclude Include="src\image\jpeg_writing\jpeg_writing.h">
       <Filter>src\image\jpeg_writing</Filter>

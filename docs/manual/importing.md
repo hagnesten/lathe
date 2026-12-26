@@ -211,9 +211,9 @@ PNG, JPEG, TGA, BMP, GIF, WebP, Photoshop, OpenEXR, Radiance HDR, DDS and KTX2 f
 
 ## JPEG
 
-`.jpg` and `.jpeg` files are read in baseline and progressive form, in gray, YCbCr, RGB and four inks (CMYK and YCCK), with any chroma sampling and with restart markers. Chroma stored at a lower resolution is blended between its samples. A picture turned by the camera's orientation tag loads the way up it was taken.
+`.jpg` and `.jpeg` files are read in baseline and progressive form, packed by Huffman or arithmetic codes, in gray, YCbCr, RGB and four inks (CMYK and YCCK), with any chroma sampling and with restart markers. Chroma stored at a lower resolution is blended between its samples. A picture turned by the camera's orientation tag loads the way up it was taken.
 
-Arithmetic-coded, lossless and 12-bit files are refused, and so is a file that ends early, so a file still being saved does not replace the picture on screen.
+Files of 12 bits, and lossless ones (the kind of 1992, which scanners, cameras and medical programs write) of 2 to 16 bits, are read too; what holds more than 8 bits becomes a 16-bit picture. JPEG-LS and the hierarchical kind are refused. So is a file that ends early, so a file still being saved does not replace the picture on screen.
 
 ## GIF
 

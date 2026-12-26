@@ -820,6 +820,7 @@ SOURCES = \
 	src/image/iff/iff.cpp \
 	src/image/inks/inks.cpp \
 	src/image/jpeg/jpeg.cpp \
+	src/image/jpeg_chances/jpeg_chances.cpp \
 	src/image/jpeg_writing/jpeg_writing.cpp \
 	src/image/ktx/ktx.cpp \
 	src/image/luminaire/luminaire.cpp \
@@ -2880,6 +2881,7 @@ HEADERS = \
 	src/image/iff/iff.h \
 	src/image/inks/inks.h \
 	src/image/jpeg/jpeg.h \
+	src/image/jpeg_chances/jpeg_chances.h \
 	src/image/jpeg_writing/jpeg_writing.h \
 	src/image/ktx/ktx.h \
 	src/image/luminaire/luminaire.h \
