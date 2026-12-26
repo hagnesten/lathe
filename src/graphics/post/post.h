@@ -111,6 +111,7 @@ namespace graphics {
 		float strength = 0.0f;
 		float reach = 0.5f;
 		float bounce = 0.0f;
+		float rays_reach = 0.0f;
 
 	};
 

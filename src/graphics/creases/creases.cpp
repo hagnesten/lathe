@@ -73,6 +73,9 @@ constinit const char* const graphics::creases_shader_source =
 	"\tbool level = crease_knobs.size.z > 0.5;\n"
 	"\tfloat3 toward = level ? float3 ( 0.0, 0.0, 1.0 ) : normalize ( -here );\n"
 	"\tfloat reach = crease_knobs.view.z;\n"
+	"\tfloat2 rayed = load ( crease_rough, at, 0 ).xy;\n"
+	"\tif ( !lit && rayed.y >= 1.0 )\n"
+	"\t\treturn float4 ( pow ( rayed.x, crease_knobs.view.w ), 0.0, 0.0, 0.0 );\n"
 	"\tfloat around = reach * crease_knobs.size.y * 0.5 / ( crease_knobs.up.w * ( level ? 1.0 : -here.z ) );\n"
 	"\tif ( around < 1.0 )\n"
 	"\t\treturn float4 ( 1.0, 0.0, 0.0, 0.0 );\n"
@@ -117,7 +120,7 @@ constinit const char* const graphics::creases_shader_source =
 	"\t\t\topen += tall * crease_arc ( sign_of * acos ( clamp ( highest, -1.0, 1.0 ) ), lean, cos_lean );\n"
 	"\t\t}\n"
 	"\t}\n"
-	"\treturn float4 ( pow ( clamp ( open / max ( whole, 0.0001 ), 0.0, 1.0 ), crease_knobs.view.w ), light * ( crease_knobs.size.w / max ( whole, 0.0001 ) ) );\n"
+	"\treturn float4 ( pow ( lerp ( clamp ( open / max ( whole, 0.0001 ), 0.0, 1.0 ), rayed.x, rayed.y ), crease_knobs.view.w ), light * ( crease_knobs.size.w / max ( whole, 0.0001 ) ) );\n"
 	"}\n"
 	"\n"
 	"pixel float4 crease_trace ( crease_to_pixel from ) {\n"
@@ -322,7 +325,7 @@ bool graphics::creases_sets ( crease_drawer& drawer, gpu::texture before, crease
 	items [ 1 ].slot = drawer.facing_binding;
 	items [ 1 ].picture = gpu::texture_view ( drawer.on, of.facing );
 	items [ 2 ].slot = drawer.rough_binding;
-	items [ 2 ].picture = items [ 1 ].picture;
+	items [ 2 ].picture = gpu::texture_view ( drawer.on, of.rayed.value ? of.rayed : of.deep );
 	items [ 3 ].slot = drawer.before_binding;
 	items [ 3 ].picture = gpu::texture_view ( drawer.on, before );
 	items [ 4 ].slot = drawer.filter_binding;
@@ -331,6 +334,7 @@ bool graphics::creases_sets ( crease_drawer& drawer, gpu::texture before, crease
 	items [ 2 ].picture = gpu::texture_view ( drawer.on, of.rough );
 	of.smooth_set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 2 ], items, 5 );
 	of.before = before;
+	of.bound = of.rayed;
 
 	if ( of.lit ) {
 
@@ -514,7 +518,9 @@ bool graphics::creases_draw ( gpu::commands list, crease_drawer& drawer, crease_
 	crease_lens lens;
 	crease_knobs knobs;
 
-	if ( before && of.before.value != before->light.picture.value && !creases_sets ( drawer, before->light.picture, of ) )
+	gpu::texture last = before ? before->light.picture : of.facing;
+
+	if ( ( ( before && of.before.value != last.value ) || of.bound.value != of.rayed.value ) && !creases_sets ( drawer, last, of ) )
 		return false;
 
 	creases_lens ( view_projection, eye, lens );

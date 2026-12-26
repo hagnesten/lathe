@@ -95,6 +95,9 @@ void play::quality_eye ( const lathe::quality_3d& limits, drawing_eye& eye ) {
 	if ( !limits.creases )
 		eye.post.crease.strength = eye.post.crease.bounce = 0.0f;
 
+	if ( limits.rays <= 0.0f )
+		eye.post.crease.rays_reach = 0.0f;
+
 	if ( !limits.mirrors )
 		eye.post.mirror.strength = 0.0f;
 

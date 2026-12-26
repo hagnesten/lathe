@@ -117,6 +117,7 @@ void graphics::canvas_stop ( canvas& paint ) {
 		settling_end ( paint.settling );
 		relighting_end ( paint.relighting );
 		lamping_end ( paint.lamping );
+	creasing_end ( paint.creasing );
 
 	}
 
@@ -1857,9 +1858,9 @@ bool graphics::canvas_traced_start ( canvas& paint ) {
 	if ( gpu::device_valid ( paint.meeting.on ) )
 		return paint.meshes.met != nullptr;
 
-	if ( !meeting_begin ( paint.meeting, paint.meshes ) || !settling_begin ( paint.settling, paint.on ) || !relighting_begin ( paint.relighting, paint.on ) || !lamping_begin ( paint.lamping, paint.on ) ) {
+	if ( !meeting_begin ( paint.meeting, paint.meshes ) || !settling_begin ( paint.settling, paint.on ) || !relighting_begin ( paint.relighting, paint.on ) || !lamping_begin ( paint.lamping, paint.on ) || !creasing_begin ( paint.creasing, paint.on ) ) {
 
-		paint.problem = !paint.meeting.problem.empty ( ) ? paint.meeting.problem : !paint.settling.problem.empty ( ) ? paint.settling.problem : !paint.relighting.problem.empty ( ) ? paint.relighting.problem : paint.lamping.problem;
+		paint.problem = !paint.creasing.problem.empty ( ) ? paint.creasing.problem : !paint.meeting.problem.empty ( ) ? paint.meeting.problem : !paint.settling.problem.empty ( ) ? paint.settling.problem : !paint.relighting.problem.empty ( ) ? paint.relighting.problem : paint.lamping.problem;
 
 		return false;
 
@@ -1921,6 +1922,38 @@ bool graphics::canvas_relit_fit ( canvas& paint, bool wanted, const meeting_pict
 
 }
 
+bool graphics::canvas_creased_fit ( canvas& paint, bool wanted, scene_target& target ) {
+
+	if ( !wanted && target.creasing.width > 0 )
+		meeting_drop ( paint.meeting, target.creasing );
+
+	bool fine = !wanted || target.creasing.width > 0 || creasing_make ( paint.creasing, target.width, target.height, target.creasing );
+
+	target.creases.rayed = target.creasing.light;
+
+	return fine;
+
+}
+
+bool graphics::canvas_scene_gloss ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection, bool wanted ) {
+
+	if ( !wanted )
+		return true;
+
+	if ( !meshes_samples ( paint.meshes, 1 ) || !meeting_gloss_begin ( list, paint.meeting, target.creases, target.gloss ) )
+		return false;
+
+	paint.meshes.glossing = true;
+
+	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.lit_height ), view.light, view.standing, view.items.data ( ), view.items.count ( ) );
+
+	paint.meshes.glossing = false;
+	gpu::pass_end ( list );
+
+	return fine;
+
+}
+
 bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection ) {
 
 	const mirror_settings& mirror = view.post.mirror;
@@ -1934,7 +1967,13 @@ bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scen
 	for ( int32_t i = 0; able && !lamped && i < view.light.lamps.count ( ); i++ )
 		lamped = view.light.lamps [ i ].traced && view.light.lamps [ i ].shadows;
 
-	bool wanted = mirrored > 0.0f || spilled > 0.0f || sunned || lamped;
+	const crease_settings& crease = view.post.crease;
+	bool creased = able && crease.strength > 0.0f && crease.rays_reach > 0.0f;
+	bool glossy = mirrored > 0.0f || spilled > 0.0f || sunned || lamped;
+	bool wanted = glossy || creased;
+
+	if ( !canvas_creased_fit ( paint, creased && canvas_traced_start ( paint ), target ) )
+		return false;
 
 	if ( !canvas_lamps_fit ( paint, lamped && canvas_traced_start ( paint ), target ) || !canvas_rays_fit ( paint, target, sunned && canvas_traced_start ( paint ) ? 1.0f : 0.0f, target.sunning, target.sunned ) )
 		return false;
@@ -1942,26 +1981,24 @@ bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scen
 	if ( ( wanted && !canvas_traced_start ( paint ) ) || !canvas_rays_fit ( paint, target, mirrored, target.met, target.settled ) || !canvas_rays_fit ( paint, target, spilled, target.spilling, target.spilled ) || !canvas_relit_fit ( paint, mirrored > 0.0f && spilled > 0.0f, target.met, target.relit ) )
 		return false;
 
-	if ( !wanted ) {
+	if ( !glossy ) {
 
 		gpu::texture_destroy ( paint.on, target.gloss );
 		target.gloss = gpu::texture ( );
 
-		return true;
-
 	}
 
-	if ( !meshes_samples ( paint.meshes, 1 ) || !meeting_gloss_begin ( list, paint.meeting, target.creases, target.gloss ) )
+	if ( !wanted )
+		return true;
+
+	if ( !canvas_scene_gloss ( paint, list, view, target, view_projection, glossy ) )
 		return false;
 
-	paint.meshes.glossing = true;
-
-	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.lit_height ), view.light, view.standing, view.items.data ( ), view.items.count ( ) );
 	float reach = stock::max ( mirrored > 0.0f ? mirror.rays_reach : 0.0f, spilled > 0.0f ? spill.reach : 0.0f );
 
-	paint.meshes.glossing = false;
-	gpu::pass_end ( list );
-	fine = fine && ( reach <= 0.0f || around_gather ( paint.meshes, paint.around, list, view.eye, view.light.origin, reach, view.standing, view.items.data ( ), view.items.count ( ), view.light.sees ) );
+	reach = stock::max ( reach, creased ? crease.rays_reach : 0.0f );
+
+	bool fine = ( reach <= 0.0f || around_gather ( paint.meshes, paint.around, list, view.eye, view.light.origin, reach, view.standing, view.items.data ( ), view.items.count ( ), view.light.sees ) );
 
 	meeting_view from;
 
@@ -1979,6 +2016,9 @@ bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scen
 	from.camera = view.camera;
 	from.relighting = &paint.relighting;
 	from.relit = target.relit.width > 0 ? &target.relit : nullptr;
+
+	if ( fine && creased )
+		fine = creasing_draw ( paint.creasing, paint.around, list, from, crease, target.creasing );
 
 	if ( fine && mirrored > 0.0f )
 		fine = around_gather ( paint.meshes, paint.clear, list, view.eye, view.light.origin, mirror.rays_reach, view.standing, view.items.data ( ), view.items.count ( ), view.light.sees ) && meeting_draw ( paint.meeting, paint.meshes, paint.around, list, from, target.met ) && meeting_clear ( paint.meeting, paint.meshes, paint.around, paint.clear, paint.behind, list, from, target.met ) && settling_draw ( paint.settling, list, from, target.met, view.camera, target.settled );
@@ -2880,6 +2920,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	settling_drop ( paint.settling, target.sunned );
 	meeting_drop ( paint.meeting, target.lamping );
 	settling_drop ( paint.settling, target.lamped );
+	meeting_drop ( paint.meeting, target.creasing );
 	target.lamps = lamping_choice ( );
 	gpu::texture_destroy ( paint.on, target.gloss );
 	spreading_drop ( paint.on, target.spread );

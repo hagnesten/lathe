@@ -11,6 +11,8 @@
 #include "tools/profiler/marks/marks.h"
 
 constinit const char* const graphics::lamping_source =
+	"[pass] texture2d met_gloss;\n"
+	"[pass] image2d < rgba32ui > met_hits;\n"
 	"[pass] buffer < float4 > lamped_rows;\n"
 	"[pass] image2d < rgba16f > lamped_open;\n"
 	"\n"

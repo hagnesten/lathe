@@ -1183,6 +1183,7 @@ void play::drawing_look_read ( const world::world& in, world::entity one, drawin
 		out.post.crease.strength = stock::clamp ( creases.strength, 0.0f, 4.0f );
 		out.post.crease.reach = stock::clamp ( creases.reach, 0.01f, 100.0f );
 		out.post.crease.bounce = stock::clamp ( creases.bounce, 0.0f, 4.0f );
+		out.post.crease.rays_reach = stock::clamp ( creases.rays_reach, 0.0f, 1000.0f );
 
 	}
 

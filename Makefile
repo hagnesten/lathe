@@ -690,6 +690,7 @@ SOURCES = \
 	src/graphics/texels/texels.cpp \
 	src/graphics/traced/around/around.cpp \
 	src/graphics/traced/bending/bending.cpp \
+	src/graphics/traced/creasing/creasing.cpp \
 	src/graphics/traced/lamping/lamping.cpp \
 	src/graphics/traced/meeting/meeting.cpp \
 	src/graphics/traced/pools/pools.cpp \
@@ -2684,6 +2685,7 @@ HEADERS = \
 	src/graphics/texels/texels.h \
 	src/graphics/traced/around/around.h \
 	src/graphics/traced/bending/bending.h \
+	src/graphics/traced/creasing/creasing.h \
 	src/graphics/traced/lamping/lamping.h \
 	src/graphics/traced/meeting/meeting.h \
 	src/graphics/traced/pools/pools.h \

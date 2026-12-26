@@ -1317,8 +1317,13 @@ Sky light comes from all around, so it hardly reaches into a corner, under a led
 | `strength` | 1 | how much creases darken: 1 is the share of the sky they really lose, more exaggerates it, 0 is off; up to 4 |
 | `reach` | 0.5 | how far away things still take light from a point, in meters, 0.01 to 100. They take all they can up to half of it, less beyond, and nothing past it |
 | `bounce` | 0 | how much light lit and glowing things throw on what is near them: 1 is what they really throw, 0 is off; up to 4 |
+| `rays_reach` | 0 | how far from the camera rays find what darkens a crease, in meters, up to 1000; 0 sends none |
 
 Only the light of the sky darkens, never that of a lamp or the sun, which have shadows of their own.
+
+Without rays a crease knows only what the camera sees, so its dark goes when the thing that makes it leaves the picture or hides behind another. Set `rays_reach` to 40 or so and eight short rays from each pixel find what is really there, whether the camera sees it or not. Over the last fifth of that distance the rays fade into the creases drawn without them. This needs a graphics card that traces rays and a quality level whose `rays` is over 0; otherwise the creases stay as they are without it. `bounce` still takes its light from the picture.
+
+![A loading bay with doors, boxes, a bench and a cart that gets darker toward its back wall, under a canopy that the camera does not see](../media/creases-rays.png)
 
 `bounce` puts light back where a crease loses the sky's: a sunlit red wall tints the floor beside it, and a glowing sign lights the wall it hangs on. Give it a `reach` of 2 to 4 meters. It takes the light from the camera's last picture, so it follows a change over a few frames, and each thing passes on what it got. A side that the camera does not see throws nothing. `strength 0` keeps the bounced light without the darkening.
 

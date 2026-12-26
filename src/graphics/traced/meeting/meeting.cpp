@@ -24,8 +24,6 @@ constinit const char* const graphics::meeting_rays_source =
 	"[pass] ray_scene met_scene;\n"
 	"[pass] texture2d met_deep;\n"
 	"[pass] texture2d met_facing;\n"
-	"[pass] texture2d met_gloss;\n"
-	"[pass] image2d < rgba32ui > met_hits;\n"
 	"\n"
 	"float met_away ( float depth ) {\n"
 	"\tfloat4 by = met_knobs.deep_by;\n"
@@ -68,6 +66,8 @@ constinit const char* const graphics::meeting_rays_source =
 	"}\n";
 
 constinit const char* const graphics::meeting_trace_source =
+	"[pass] texture2d met_gloss;\n"
+	"[pass] image2d < rgba32ui > met_hits;\n"
 	"[pass] image2d < r32ui > met_ways;\n"
 	"[pass] buffer < float4 > met_rows;\n"
 	"\n"
@@ -160,6 +160,8 @@ constinit const char* const graphics::meeting_trace_source =
 	"}\n";
 
 constinit const char* const graphics::meeting_clear_source =
+	"[pass] texture2d met_gloss;\n"
+	"[pass] image2d < rgba32ui > met_hits;\n"
 	"[pass] texture2d < uint > met_ended;\n"
 	"[pass] texture2d < uint > met_ways;\n"
 	"[pass] buffer < float4 > met_rows;\n"

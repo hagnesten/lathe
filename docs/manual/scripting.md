@@ -113,7 +113,7 @@ Movement and weapons ask `contender.alive` before they act. Online, the rules ru
 | `exposure_3d` | Exposure of a 3D camera: `automatic`, `least`, `most`, `low_share`, `high_share`, `brighten`, `darken`, `shadows`, `highlights`, `dim`, `bright`, `span`; see [play.md](play.md#exposure) |
 | `grading_3d` | Color grading of a 3D camera: `temperature`, `tint`, `red`, `green`, `blue`, `lift`, `gamma`, `gain`, `dark`, `bright`, `balance`, `table`, `table_share`; see [play.md](play.md#color-grading) |
 | `hues_3d` | What becomes of each color of a 3D camera's picture: `red`, `yellow`, `green`, `cyan`, `blue`, `magenta`, each a turn, a strength and a brightness; see [play.md](play.md#color-by-color) |
-| `crease_3d` | How a 3D camera darkens corners and creases in the light of the sky, and lets lit things throw light on what is near: `strength`, `reach`, `bounce`; see [play.md](play.md#creases-and-contacts) |
+| `crease_3d` | How a 3D camera darkens corners and creases in the light of the sky, and lets lit things throw light on what is near: `strength`, `reach`, `bounce`, `rays_reach`; see [play.md](play.md#creases-and-contacts) |
 | `mirror_3d` | What smooth surfaces mirror for a 3D camera: `strength`, `reach`, `thick`, `rough`, and `rays`, `rays_reach`, `rays_rough`; see [play.md](play.md#reflections-of-the-scene) |
 | `spill_3d` | The light that lit things and the open sky throw on surfaces, for a 3D camera: `strength`, `rays`, `reach`; see [play.md](play.md#bounced-light) |
 | `focus_3d` | What a 3D camera is focused on: `target`, `distance`, `blur`, `most`, `blades`; see [play.md](play.md#focus) |

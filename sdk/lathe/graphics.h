@@ -385,7 +385,7 @@ namespace lathe {
 		float strength = 1.0f;
 		float reach = 0.5f;
 		float bounce = 0.0f;
-		uint32_t spare = 0;
+		float rays_reach = 0.0f;
 
 	};
 

@@ -69,6 +69,8 @@ namespace graphics {
 		int32_t width = 0;
 		int32_t height = 0;
 		gpu::texture before;
+		gpu::texture rayed;
+		gpu::texture bound;
 		bool lit = false;
 		bool traced = false;
 

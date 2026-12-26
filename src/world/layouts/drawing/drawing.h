@@ -593,7 +593,7 @@ namespace world {
 		ROWS_FIELD ( lathe::crease_3d, strength, .least = 0.0, .most = 4.0, .tip = "How much corners and creases darken in the light of the sky; 1 is what they really lose, 0 is off" ),
 		ROWS_FIELD ( lathe::crease_3d, reach, .least = 0.01, .most = 100.0, .tip = "How far away things still take light from a point, or throw it there, in meters" ),
 		ROWS_FIELD ( lathe::crease_3d, bounce, .least = 0.0, .most = 4.0, .tip = "How much light lit and glowing things throw on what is near them; 1 is what they really throw, 0 is off" ),
-		ROWS_FIELD ( lathe::crease_3d, spare, .spare = true )
+		ROWS_FIELD ( lathe::crease_3d, rays_reach, .least = 0.0, .most = 1000.0, .tip = "How far from the camera rays find what darkens a crease, also things it does not see, in meters; 0 sends none. Needs a graphics card that traces rays" )
 
 	};
 

@@ -1295,6 +1295,7 @@ Darkens corners and creases, and lets lit things light what is near
 | `strength` | `float` | `1.0f` | How much corners and creases darken in the light of the sky; 1 is what they really lose, 0 is off (0.0 to 4.0) |
 | `reach` | `float` | `0.5f` | How far away things still take light from a point, or throw it there, in meters (0.01 to 100.0) |
 | `bounce` | `float` | `0.0f` | How much light lit and glowing things throw on what is near them; 1 is what they really throw, 0 is off (0.0 to 4.0) |
+| `rays_reach` | `float` | `0.0f` | How far from the camera rays find what darkens a crease, also things it does not see, in meters; 0 sends none. Needs a graphics card that traces rays (0.0 to 1000.0) |
 
 ### mirror_3d
 
