@@ -14,6 +14,7 @@ constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 	{ "2D tools", gui::glyph::SHAPES },
 	{ "Animation", gui::glyph::FILM },
 	{ "Navigation", gui::glyph::NAVMESH },
+	{ "Camera", gui::glyph::CAMERA },
 	{ "Pattern", gui::glyph::COPIES },
 	{ "Built objects", gui::glyph::HAMMER },
 	{ "Build again", gui::glyph::REPLAY },
