@@ -156,7 +156,7 @@ void workshop::views_inspector_head ( shell& made, const world::world& in, world
 
 	}
 
-	int32_t name = gui::label ( ui, named.get ( ), world::world_has ( in, one, in.types.resting ) ? gui::tone::TEXT_DIM : gui::tone::TEXT );
+	int32_t name = gui::label_name ( ui, named.get ( ), world::world_has ( in, one, in.types.resting ) ? gui::tone::TEXT_DIM : gui::tone::TEXT );
 
 	gui::size ( ui, line, 0.0f, SHELL_TOOL_SIDE );
 	gui::align ( ui, line, gui::node_align::CENTER );
@@ -276,7 +276,7 @@ void workshop::views_inspector_section_head ( shell& made, const world::world& i
 	gui::align ( ui, header, gui::node_align::CENTER );
 	gui::icon ( ui, "fold", open ? gui::glyph::DOWN : gui::glyph::RIGHT, PAINT_ARROW, gui::tone::TEXT_DIM );
 
-	int32_t heading = gui::label ( ui, naming_label ( name.get ( ) ).get ( ) );
+	int32_t heading = gui::label_name ( ui, naming_label ( name.get ( ) ).get ( ) );
 
 	gui::tip ( ui, heading, name.get ( ) );
 	gui::grow ( ui, heading, 1.0f );
@@ -473,7 +473,7 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 
 	gui::align ( ui, row, gui::node_align::CENTER );
 
-	int32_t name = gui::label ( ui, views_field_label ( field ).get ( ), gui::tone::TEXT_DIM );
+	int32_t name = gui::label_name ( ui, views_field_label ( field ).get ( ), gui::tone::TEXT_DIM );
 
 	gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
 	gui::keep_start ( ui, name );

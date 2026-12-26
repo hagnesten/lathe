@@ -94,7 +94,7 @@ void workshop::views_singles_head ( shell& made, const world::type_record& recor
 
 	gui::end ( ui );
 
-	int32_t kind = gui::label ( ui, naming_label ( record.name.get ( ) ).get ( ), gui::tone::TEXT_DIM );
+	int32_t kind = gui::label_name ( ui, naming_label ( record.name.get ( ) ).get ( ), gui::tone::TEXT_DIM );
 
 	gui::keep_start ( ui, kind );
 	gui::tip ( ui, kind, record.name.get ( ) );

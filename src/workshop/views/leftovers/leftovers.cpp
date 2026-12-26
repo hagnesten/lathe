@@ -51,7 +51,7 @@ void workshop::views_leftovers ( shell& made, const world::world& in, world::ent
 
 		if ( !( line.type == group ) ) {
 
-			int32_t owner = gui::label ( ui, naming_label ( line.type.get ( ) ).get ( ) );
+			int32_t owner = gui::label_name ( ui, naming_label ( line.type.get ( ) ).get ( ) );
 
 			gui::size ( ui, owner, 0.0f, made.look.control_height );
 			gui::keep_start ( ui, owner );
@@ -69,7 +69,7 @@ void workshop::views_leftovers ( shell& made, const world::world& in, world::ent
 		gui::size ( ui, row, 0.0f, made.look.control_height );
 		gui::align ( ui, row, gui::node_align::CENTER );
 
-		int32_t name = gui::label ( ui, naming_label ( line.field.get ( ) ).get ( ), gui::tone::TEXT_DIM );
+		int32_t name = gui::label_name ( ui, naming_label ( line.field.get ( ) ).get ( ), gui::tone::TEXT_DIM );
 
 		gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
 		gui::keep_start ( ui, name );

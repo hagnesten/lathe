@@ -1475,7 +1475,7 @@ set
 
 ![The editor in German, with the Settings view open; the names in the hierarchy and the files stay as they were given](../media/editor-german.png)
 
-Settings > Editor > Language shows the editor's menus, buttons, labels and hints in another language. The choice is kept for the next start. Names of actions, their arguments, project files and your own names stay as they are, so scripts and agents work the same in every language.
+Settings > Editor > Language shows the editor's menus, buttons, labels and hints in another language. The choice is kept for the next start. Components and their fields keep the names they have in code. Names of actions, their arguments, project files and your own names stay as they are too, so scripts and agents work the same in every language.
 
 A language is a phrase file, named after its code. Lathe looks in the `languages` folder of its settings first, then among the ones it brings, so your own file goes first:
 

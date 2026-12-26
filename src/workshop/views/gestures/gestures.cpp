@@ -495,7 +495,7 @@ bool workshop::views_gestures_key ( shell& made, const world::world& in, world::
 
 	int32_t was = picked;
 	int32_t row = gui::row ( ui, field.name.get ( ), made.look.space );
-	int32_t name = gui::label ( ui, naming_label ( field.name.get ( ) ).get ( ), gui::tone::TEXT_DIM );
+	int32_t name = gui::label_name ( ui, naming_label ( field.name.get ( ) ).get ( ), gui::tone::TEXT_DIM );
 
 	gui::align ( ui, row, gui::node_align::CENTER );
 	gui::size ( ui, row, 0.0f, made.look.control_height );

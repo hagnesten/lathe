@@ -192,7 +192,7 @@ void workshop::views_items_head ( shell& made, const world::world& in, world::en
 	gui::align ( ui, name, gui::node_align::CENTER );
 	gui::icon ( ui, "fold", opened >= 0 && count > 0 ? gui::glyph::DOWN : gui::glyph::RIGHT, PAINT_ARROW, count > 0 ? gui::tone::TEXT_DIM : gui::tone::BORDER );
 
-	int32_t title = gui::label ( ui, naming_label ( field.name.get ( ) ).get ( ), gui::tone::TEXT_DIM );
+	int32_t title = gui::label_name ( ui, naming_label ( field.name.get ( ) ).get ( ), gui::tone::TEXT_DIM );
 
 	gui::grow ( ui, title, 1.0f );
 	gui::keep_start ( ui, title );
