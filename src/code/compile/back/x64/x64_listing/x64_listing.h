@@ -3,8 +3,8 @@
 #include "code/compile/back/listing/listing.h"
 #include "code/compile/back/x64/x64_encode/x64_encode.h"
 
-#define X64_LISTING_FORM_COUNT 54
-#define X64_LISTING_FIXED_COUNT 38
+#define X64_LISTING_FORM_COUNT 52
+#define X64_LISTING_FIXED_COUNT 102
 #define X64_LISTING_CONDITION_COUNT 30
 
 namespace code {
@@ -28,8 +28,7 @@ namespace code {
 		JUMP,
 		CALL,
 		PUSH,
-		POP,
-		VECTOR_MOVE
+		POP
 
 	};
 
@@ -47,7 +46,7 @@ namespace code {
 
 		const char* name = "";
 		uint8_t count = 0;
-		uint8_t bytes [ 3 ] = { };
+		uint8_t bytes [ 4 ] = { };
 
 	};
 

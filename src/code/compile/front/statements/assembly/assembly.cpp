@@ -59,7 +59,7 @@ void code::assembly_statement ( translation& t ) {
 
 		switch ( one.kind ) {
 
-			case assembly_kind::REGISTER: bound.operand = machine_register ( one.reg, static_cast < uint8_t > ( one.size ) ); break;
+			case assembly_kind::REGISTER: bound.operand = machine_register ( one.reg, static_cast < uint8_t > ( t.module.processor != os::processor_kind::ARM64 && one.reg >= MACHINE_XMM0 ? VECTORS_BYTES : one.size ) ); break;
 			case assembly_kind::MEMORY: bound.operand = machine_memory ( one.reg, 0, 0 ); break;
 			case assembly_kind::VALUE: bound.operand = machine_immediate ( one.value.number, 0 ); break;
 
@@ -270,9 +270,10 @@ bool code::assembly_constraint ( const stock::text& letters, bool constant, asse
 			case '=': marked = true; break;
 			case '+': marked = true; out.loads = true; break;
 			case 'a': case 'b': case 'c': case 'd': case 'S': case 'D': case 'r': case 'q': case 'R': reg = true; break;
-			case 'm': case 'o': memory = true; break;
-			case 'i': case 'n': case 'e': case 'I': case 'J': case 'K': case 'N': value = true; break;
-			case 'g': reg = true; value = true; break;
+			case 'x': case 'v': reg = true; out.lanes = true; break;
+			case 'm': case 'o': case 'V': memory = true; break;
+			case 'i': case 'n': case 'e': case 's': case 'I': case 'J': case 'K': case 'L': case 'M': case 'N': case 'O': case 'Z': value = true; break;
+			case 'g': case 'X': reg = true; value = true; break;
 
 			default:
 
@@ -419,8 +420,12 @@ int32_t code::assembly_pick ( os::processor_kind processor, bool lanes, uint64_t
 
 	if ( processor != os::processor_kind::ARM64 ) {
 
-		for ( int32_t reg : pool )
+		for ( int32_t reg = MACHINE_XMM0; reg <= MACHINE_XMM15 && lanes; reg++ )
 			if ( ( taken & ( 1ull << reg ) ) == 0 )
+				return reg;
+
+		for ( int32_t reg : pool )
+			if ( !lanes && ( taken & ( 1ull << reg ) ) == 0 )
 				return reg;
 
 		return -1;

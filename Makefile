@@ -163,6 +163,7 @@ SOURCES = \
 	src/code/compile/back/x64/x64_dividing/x64_dividing.cpp \
 	src/code/compile/back/x64/x64_encode/x64_encode.cpp \
 	src/code/compile/back/x64/x64_listing/x64_listing.cpp \
+	src/code/compile/back/x64/x64_packed/x64_packed.cpp \
 	src/code/compile/back/x64/x64_pieces/x64_pieces.cpp \
 	src/code/compile/back/x64/x64_rules/x64_rules.cpp \
 	src/code/compile/back/x64/x64_select/x64_select.cpp \
@@ -2233,6 +2234,7 @@ HEADERS = \
 	src/code/compile/back/x64/x64_dividing/x64_dividing.h \
 	src/code/compile/back/x64/x64_encode/x64_encode.h \
 	src/code/compile/back/x64/x64_listing/x64_listing.h \
+	src/code/compile/back/x64/x64_packed/x64_packed.h \
 	src/code/compile/back/x64/x64_pieces/x64_pieces.h \
 	src/code/compile/back/x64/x64_rules/x64_rules.h \
 	src/code/compile/back/x64/x64_select/x64_select.h \

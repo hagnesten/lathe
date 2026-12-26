@@ -386,9 +386,12 @@ void code::x64_select_listing ( select_state& s, const ir_instruction& one ) {
 
 	for ( int32_t i = 0; i < inputs; i++ ) {
 
-		uint8_t width = listing.inputs [ i ] >= MACHINE_XMM0 ? 16 : 8;
+		ir_type type = s.from->values [ s.from->operands [ one.first + i ] ].type;
+		bool lanes = machine_is_float_register ( listing.inputs [ i ] );
+		bool crosses = lanes && !select_float ( type );
+		uint8_t width = crosses ? ( select_size ( type ) == 8 ? 8 : 4 ) : lanes ? 16 : 8;
 
-		select_emit ( s, machine_op::COPY, width, machine_register ( listing.inputs [ i ], width ), machine_register ( given [ i ], width ) );
+		select_emit ( s, crosses ? machine_op::MOVD : machine_op::COPY, width, machine_register ( listing.inputs [ i ], width ), machine_register ( given [ i ], width ) );
 		reads |= 1ull << listing.inputs [ i ];
 
 	}
@@ -399,8 +402,14 @@ void code::x64_select_listing ( select_state& s, const ir_instruction& one ) {
 	made.reads = reads;
 	made.clobbers = listing.clobbers | writes;
 
-	for ( int32_t i = 0; i < targets.count ( ); i++ )
-		select_emit ( s, machine_op::MOV, targets [ i ].size, targets [ i ], machine_register ( listing.outputs [ i ], targets [ i ].size ) );
+	for ( int32_t i = 0; i < targets.count ( ); i++ ) {
+
+		uint8_t size = targets [ i ].size;
+		machine_op move = size == 16 ? machine_op::MOVUPS : size == 4 ? machine_op::MOVSS : machine_op::MOVSD;
+
+		select_emit ( s, machine_is_float_register ( listing.outputs [ i ] ) ? move : machine_op::MOV, size, targets [ i ], machine_register ( listing.outputs [ i ], size ) );
+
+	}
 
 }
 

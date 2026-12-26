@@ -1,4 +1,5 @@
 #include "code/compile/back/x64/x64_listing/x64_listing.h"
+#include "code/compile/back/x64/x64_packed/x64_packed.h"
 #include "stock/memory/bytes/bytes.h"
 
 constinit const code::x64_listing_form code::x64_listing_forms [ X64_LISTING_FORM_COUNT ] = {
@@ -54,9 +55,7 @@ constinit const code::x64_listing_form code::x64_listing_forms [ X64_LISTING_FOR
 	{ "pop", x64_listing_shape::POP },
 	{ "set", x64_listing_shape::CONDITIONAL_SET },
 	{ "cmov", x64_listing_shape::CONDITIONAL_MOVE },
-	{ "j", x64_listing_shape::CONDITIONAL_JUMP },
-	{ "movups", x64_listing_shape::VECTOR_MOVE, 0x10 },
-	{ "movaps", x64_listing_shape::VECTOR_MOVE, 0x28 }
+	{ "j", x64_listing_shape::CONDITIONAL_JUMP }
 
 };
 
@@ -99,7 +98,71 @@ constinit const code::x64_listing_fixed code::x64_listing_fixeds [ X64_LISTING_F
 	{ "stosb", 1, { 0xAA } },
 	{ "stosl", 1, { 0xAB } },
 	{ "stosq", 2, { 0x48, 0xAB } },
-	{ "scasb", 1, { 0xAE } }
+	{ "scasb", 1, { 0xAE } },
+	{ "scasl", 1, { 0xAF } },
+	{ "scasq", 2, { 0x48, 0xAF } },
+	{ "scasw", 2, { 0x66, 0xAF } },
+	{ "movsw", 2, { 0x66, 0xA5 } },
+	{ "stosw", 2, { 0x66, 0xAB } },
+	{ "cmpsb", 1, { 0xA6 } },
+	{ "cmpsw", 2, { 0x66, 0xA7 } },
+	{ "cmpsl", 1, { 0xA7 } },
+	{ "cmpsq", 2, { 0x48, 0xA7 } },
+	{ "lodsb", 1, { 0xAC } },
+	{ "lodsw", 2, { 0x66, 0xAD } },
+	{ "lodsl", 1, { 0xAD } },
+	{ "lodsq", 2, { 0x48, 0xAD } },
+	{ "cbtw", 2, { 0x66, 0x98 } },
+	{ "cwtd", 2, { 0x66, 0x99 } },
+	{ "cmc", 1, { 0xF5 } },
+	{ "lahf", 1, { 0x9F } },
+	{ "sahf", 1, { 0x9E } },
+	{ "xlatb", 1, { 0xD7 } },
+	{ "clts", 2, { 0x0F, 0x06 } },
+	{ "rdpmc", 2, { 0x0F, 0x33 } },
+	{ "rdmsr", 2, { 0x0F, 0x32 } },
+	{ "wrmsr", 2, { 0x0F, 0x30 } },
+	{ "invd", 2, { 0x0F, 0x08 } },
+	{ "wbinvd", 2, { 0x0F, 0x09 } },
+	{ "iretq", 2, { 0x48, 0xCF } },
+	{ "sysretq", 3, { 0x48, 0x0F, 0x07 } },
+	{ "xsetbv", 3, { 0x0F, 0x01, 0xD1 } },
+	{ "swapgs", 3, { 0x0F, 0x01, 0xF8 } },
+	{ "monitor", 3, { 0x0F, 0x01, 0xC8 } },
+	{ "mwait", 3, { 0x0F, 0x01, 0xC9 } },
+	{ "xend", 3, { 0x0F, 0x01, 0xD5 } },
+	{ "xtest", 3, { 0x0F, 0x01, 0xD6 } },
+	{ "emms", 2, { 0x0F, 0x77 } },
+	{ "vzeroupper", 3, { 0xC5, 0xF8, 0x77 } },
+	{ "vzeroall", 3, { 0xC5, 0xFC, 0x77 } },
+	{ "endbr64", 4, { 0xF3, 0x0F, 0x1E, 0xFA } },
+	{ "fwait", 1, { 0x9B } },
+	{ "fninit", 2, { 0xDB, 0xE3 } },
+	{ "fnclex", 2, { 0xDB, 0xE2 } },
+	{ "fnop", 2, { 0xD9, 0xD0 } },
+	{ "fchs", 2, { 0xD9, 0xE0 } },
+	{ "fabs", 2, { 0xD9, 0xE1 } },
+	{ "ftst", 2, { 0xD9, 0xE4 } },
+	{ "fxam", 2, { 0xD9, 0xE5 } },
+	{ "fld1", 2, { 0xD9, 0xE8 } },
+	{ "fldl2t", 2, { 0xD9, 0xE9 } },
+	{ "fldl2e", 2, { 0xD9, 0xEA } },
+	{ "fldpi", 2, { 0xD9, 0xEB } },
+	{ "fldlg2", 2, { 0xD9, 0xEC } },
+	{ "fldln2", 2, { 0xD9, 0xED } },
+	{ "fldz", 2, { 0xD9, 0xEE } },
+	{ "f2xm1", 2, { 0xD9, 0xF0 } },
+	{ "fyl2x", 2, { 0xD9, 0xF1 } },
+	{ "fptan", 2, { 0xD9, 0xF2 } },
+	{ "fpatan", 2, { 0xD9, 0xF3 } },
+	{ "fprem1", 2, { 0xD9, 0xF5 } },
+	{ "fprem", 2, { 0xD9, 0xF8 } },
+	{ "fsqrt", 2, { 0xD9, 0xFA } },
+	{ "fsincos", 2, { 0xD9, 0xFB } },
+	{ "frndint", 2, { 0xD9, 0xFC } },
+	{ "fscale", 2, { 0xD9, 0xFD } },
+	{ "fsin", 2, { 0xD9, 0xFE } },
+	{ "fcos", 2, { 0xD9, 0xFF } }
 
 };
 
@@ -183,11 +246,11 @@ int32_t code::x64_listing_register ( const stock::text& name, uint8_t& width ) {
 	int32_t number = 0;
 	int32_t at = 1;
 
-	for ( int32_t i = MACHINE_XMM0; i <= MACHINE_XMM15 && name.starts ( "xmm" ); i++ ) {
+	for ( int32_t i = MACHINE_XMM0; i <= MACHINE_XMM15 && name.size ( ) > 3 && name.part ( 1, 2 ) == "mm"; i++ ) {
 
-		width = 16;
+		width = first == 'x' ? 16 : first == 'y' ? 32 : 0;
 
-		if ( stock::writer ( ).add ( "xmm" ).number ( i - MACHINE_XMM0 ).take ( ) == name )
+		if ( width != 0 && stock::writer ( ).letter ( first ).add ( "mm" ).number ( i - MACHINE_XMM0 ).take ( ) == name )
 			return i;
 
 	}
@@ -321,6 +384,8 @@ bool code::x64_listing_bound ( x64_listing_state& s, machine_operand& out ) {
 		case 'w': out.size = 2; return !value;
 		case 'k': out.size = 4; return !value;
 		case 'q': out.size = 8; return !value;
+		case 'x': out.size = 16; return !value;
+		case 't': out.size = 32; return !value;
 		case 'c':
 		case 'P': return value;
 		default: return false;
@@ -399,10 +464,12 @@ bool code::x64_listing_memory ( x64_listing_state& s, machine_operand& out ) {
 
 		if ( s.at < s.end && *s.at == '%' ) {
 
-			if ( !x64_listing_operand ( s, reg ) || reg.kind != machine_kind::REGISTER || reg.size < 4 || reg.size > 8 || ( s.address != 0 && s.address != reg.size ) )
+			bool lanes = part == 1 && x64_listing_operand ( s, reg ) && reg.size > 8;
+
+			if ( ( part == 0 && !x64_listing_operand ( s, reg ) ) || reg.kind != machine_kind::REGISTER || reg.size < 4 || ( !lanes && ( reg.size > 8 || ( s.address != 0 && s.address != reg.size ) ) ) )
 				return false;
 
-			s.address = reg.size;
+			s.address = lanes ? s.address : reg.size;
 			( part == 0 ? out.reg : out.index ) = reg.reg;
 
 		} else if ( part == 1 ) {
@@ -553,7 +620,10 @@ bool code::x64_listing_statement ( x64_listing_state& s ) {
 
 	} else if ( !x64_listing_find_fixed ( word, line.made ) ) {
 
-		if ( !x64_listing_find_form ( word, form, size ) )
+		bool packed = x64_packed_known ( word );
+		bool plain = x64_listing_find_form ( word, form, size );
+
+		if ( !packed && !plain )
 			return false;
 
 		bool jumps = form.shape == x64_listing_shape::JUMP || form.shape == x64_listing_shape::CALL;
@@ -584,7 +654,7 @@ bool code::x64_listing_statement ( x64_listing_state& s ) {
 			if ( s.address == 4 )
 				encode_byte ( line.made, 0x67 );
 
-			if ( !x64_listing_encode ( form, size, given, line.made ) )
+			if ( !( packed && x64_packed_encode ( word, given, line.made ) ) && !( plain && x64_listing_encode ( form, size, given, line.made ) ) )
 				return false;
 
 		}
@@ -743,7 +813,7 @@ bool code::x64_listing_encode ( const x64_listing_form& form, uint8_t size, stoc
 	const machine_operand& from = given [ 0 ];
 	const machine_operand& to = given.back ( );
 
-	if ( ( size == 16 ) != ( form.shape == x64_listing_shape::VECTOR_MOVE ) )
+	if ( size > 8 )
 		return false;
 
 	bool single = given.count ( ) == 1 && from.kind != machine_kind::IMMEDIATE;
@@ -838,16 +908,6 @@ bool code::x64_listing_encode ( const x64_listing_form& form, uint8_t size, stoc
 			opcode [ 0 ] = 0xFF;
 
 			return single && size == 8 && x64_encode_form ( out, 0, false, opcode, 1, form.shape == x64_listing_shape::CALL ? 2 : 4, from, false, 0 );
-
-		case x64_listing_shape::VECTOR_MOVE: {
-
-			bool stores = to.kind == machine_kind::MEMORY;
-
-			opcode [ 1 ] = static_cast < uint8_t > ( form.opcode + ( stores ? 1 : 0 ) );
-
-			return pair && x64_encode_form ( out, 0, false, opcode, 2, x64_encode_number ( stores ? from.reg : to.reg ), stores ? to : from, false, 0 );
-
-		}
 
 		case x64_listing_shape::PUSH:
 		case x64_listing_shape::POP:

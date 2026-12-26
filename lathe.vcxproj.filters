@@ -319,6 +319,9 @@
     <Filter Include="src\code\compile\back\x64\x64_listing">
       <UniqueIdentifier>{BF10EF2E-97D3-0B05-4766-9B8CD43F3DEC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\back\x64\x64_packed">
+      <UniqueIdentifier>{8B26DD4B-2A60-5891-B966-AAB4581E4B6F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\back\x64\x64_pieces">
       <UniqueIdentifier>{9337D13D-0176-91FB-9AEB-3F0CB05AA302}</UniqueIdentifier>
     </Filter>
@@ -7110,6 +7113,9 @@
     <ClCompile Include="src\code\compile\back\x64\x64_listing\x64_listing.cpp">
       <Filter>src\code\compile\back\x64\x64_listing</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_packed\x64_packed.cpp">
+      <Filter>src\code\compile\back\x64\x64_packed</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\back\x64\x64_pieces\x64_pieces.cpp">
       <Filter>src\code\compile\back\x64\x64_pieces</Filter>
     </ClCompile>
@@ -13231,6 +13237,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\back\x64\x64_listing\x64_listing.h">
       <Filter>src\code\compile\back\x64\x64_listing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\x64\x64_packed\x64_packed.h">
+      <Filter>src\code\compile\back\x64\x64_packed</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\back\x64\x64_pieces\x64_pieces.h">
       <Filter>src\code\compile\back\x64\x64_pieces</Filter>

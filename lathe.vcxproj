@@ -408,6 +408,10 @@
       <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\code\compile\back\x64\x64_packed\x64_packed.cpp">
+      <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\code\compile\back\x64\x64_pieces\x64_pieces.cpp">
       <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
@@ -8183,6 +8187,7 @@
     <ClInclude Include="src\code\compile\back\x64\x64_dividing\x64_dividing.h" />
     <ClInclude Include="src\code\compile\back\x64\x64_encode\x64_encode.h" />
     <ClInclude Include="src\code\compile\back\x64\x64_listing\x64_listing.h" />
+    <ClInclude Include="src\code\compile\back\x64\x64_packed\x64_packed.h" />
     <ClInclude Include="src\code\compile\back\x64\x64_pieces\x64_pieces.h" />
     <ClInclude Include="src\code\compile\back\x64\x64_rules\x64_rules.h" />
     <ClInclude Include="src\code\compile\back\x64\x64_select\x64_select.h" />

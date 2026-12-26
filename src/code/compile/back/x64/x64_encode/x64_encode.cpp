@@ -81,7 +81,7 @@ bool code::x64_encode_rm ( encode_output& out, int32_t reg_field, const machine_
 	int32_t index = rm.index;
 	int64_t displacement = rm.value;
 
-	if ( index == MACHINE_RSP || base > 15 || index > 15 || !machine_fits_32 ( displacement ) )
+	if ( index == MACHINE_RSP || base > 15 || index > MACHINE_XMM15 || !machine_fits_32 ( displacement ) )
 		return false;
 
 	uint8_t scale = rm.scale == 8 ? 3 : rm.scale == 4 ? 2 : rm.scale == 2 ? 1 : 0;
