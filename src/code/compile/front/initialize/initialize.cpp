@@ -499,20 +499,25 @@ void code::initialize_copy_as ( translation& t, int32_t to, const operand& from,
 
 }
 
-void code::initialize_parts ( translation& t, int32_t record_index, stock::list < object_part >& parts ) {
+void code::initialize_parts ( translation& t, int32_t record_index, stock::list < object_part >& parts, bool empties ) {
 
 	parts.clear ( );
 
 	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ ) {
 
-		if ( t.records [ record_index ].base_virtual [ i ] || scopes_empty ( t, t.records [ record_index ].bases [ i ] ) )
+		int32_t base = t.records [ record_index ].bases [ i ];
+		int32_t type = t.records [ base ].type;
+		bool empty = scopes_empty ( t, base );
+
+		if ( t.records [ record_index ].base_virtual [ i ] || ( empty && !( empties && ( initialize_copy_nontrivial ( t, type ) || initialize_assign_nontrivial ( t, type ) || cleanup_needed ( t, type ) ) ) ) )
 			continue;
 
 		object_part& made = parts.emplace ( );
 
 		made.offset = t.records [ record_index ].base_offsets [ i ];
-		made.type = t.records [ t.records [ record_index ].bases [ i ] ].type;
-		made.base = t.records [ record_index ].bases [ i ];
+		made.type = type;
+		made.base = base;
+		made.empty = empty;
 
 	}
 
@@ -564,7 +569,7 @@ void code::initialize_copy_fields ( translation& t, int32_t to, const operand& s
 	init_place at;
 
 	at.address = to;
-	initialize_parts ( t, record_index, members );
+	initialize_parts ( t, record_index, members, true );
 
 	for ( int32_t i = 0; i < members.count ( ); i++ ) {
 
@@ -601,6 +606,10 @@ void code::initialize_copy_fields ( translation& t, int32_t to, const operand& s
 
 		initialize_hold ( t, initialize_at ( at, members [ i ].offset ), members [ i ].type, in_base );
 		shared_leave ( t, before );
+
+		if ( members [ i ].empty )
+			continue;
+
 		done = members [ i ].offset + ( in_base ? t.records [ members [ i ].base ].nv_size : scopes_size ( t, members [ i ].type ) );
 
 	}
@@ -718,11 +727,11 @@ void code::initialize_assign_members ( translation& t, const operand& target, co
 
 	}
 
-	initialize_parts ( t, record_index, members );
+	initialize_parts ( t, record_index, members, true );
 
 	for ( int32_t i = 0; i < members.count ( ); i++ ) {
 
-		if ( gaps && ( !initialize_assign_nontrivial ( t, members [ i ].type ) || members [ i ].offset + scopes_size ( t, members [ i ].type ) <= done ) )
+		if ( gaps && ( !initialize_assign_nontrivial ( t, members [ i ].type ) || ( !members [ i ].empty && members [ i ].offset + scopes_size ( t, members [ i ].type ) <= done ) ) )
 			continue;
 
 		if ( gaps && members [ i ].offset > done )
@@ -737,6 +746,10 @@ void code::initialize_assign_members ( translation& t, const operand& target, co
 		right.value = lower_offset ( t, source.value, members [ i ].offset );
 		t.part_of = members [ i ].base;
 		initialize_assign ( t, left, right, members [ i ].type, place );
+
+		if ( members [ i ].empty )
+			continue;
+
 		done = members [ i ].offset + scopes_size ( t, members [ i ].type );
 
 	}
