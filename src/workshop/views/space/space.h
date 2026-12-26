@@ -46,6 +46,8 @@ namespace workshop {
 
 	void views_space_frame ( shell& made );
 
+	bool views_space_spread ( shell& made, const world::world& in, world::entity under, double least [ 3 ], double most [ 3 ] );
+
 	void views_space_eye ( const scene_orbit& orbit, double* eye );
 
 	void views_space_matrix ( const scene_orbit& orbit, float aspect, float* view_projection );

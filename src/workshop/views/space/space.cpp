@@ -785,26 +785,48 @@ void workshop::views_space_frame ( shell& made ) {
 
 	double least [ 3 ] = { };
 	double most [ 3 ] = { };
+
+	if ( !views_space_spread ( made, *in, world::entity ( ), least, most ) )
+		return;
+
+	double size = 0.0;
+
+	for ( int32_t a = 0; a < 3; a++ ) {
+
+		made.scene.orbit.pivot [ a ] = ( least [ a ] + most [ a ] ) * 0.5;
+		size = stock::max ( size, most [ a ] - least [ a ] );
+
+	}
+
+	made.scene.orbit.distance = stock::clamp ( static_cast < float > ( size * 1.6 ), SPACE_NEAREST * 4.0f, SPACE_FARTHEST );
+
+}
+
+bool workshop::views_space_spread ( shell& made, const world::world& in, world::entity under, double least [ 3 ], double most [ 3 ] ) {
+
 	bool any = false;
 
-	for ( int32_t index = 0; index < in->entities.slots.count ( ); index++ ) {
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
 
-		world::entity one = world::entities_at ( in->entities, static_cast < uint32_t > ( index ) );
+		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 		bool solid = false;
 
-		if ( !one.valid ( ) || !journal_holds ( *made.doc, world::scene_of ( *in, one ) ) || !views_space_counts ( *in, one, solid ) || !( solid || views_space_scan ( made, *in, one ) ) )
+		if ( !one.valid ( ) || !journal_holds ( *made.doc, world::scene_of ( in, one ) ) || !views_space_counts ( in, one, solid ) || !( solid || views_space_scan ( made, in, one ) ) )
+			continue;
+
+		if ( under.valid ( ) && !world::hierarchy_descends ( in, one, under ) )
 			continue;
 
 		uint32_t shape = 0;
-		bool shaped = world::world_has ( *in, one, in->types.mesh_3d ) && !( in->types.model_3d >= 0 && world::world_has ( *in, one, in->types.model_3d ) );
+		bool shaped = world::world_has ( in, one, in.types.mesh_3d ) && !( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
 
 		if ( shaped )
-			stock::bytes_copy ( &shape, world::world_read ( *in, one, in->types.mesh_3d ), 4 );
+			stock::bytes_copy ( &shape, world::world_read ( in, one, in.types.mesh_3d ), 4 );
 
 		if ( shaped && shape == lathe::MESH_3D_PLANE )
 			continue;
 
-		world::placed_transform placed = views_space_body ( made, *in, one );
+		world::placed_transform placed = views_space_body ( made, in, one );
 		double reach = 0.5 * stock::max ( stock::max ( stock::abs ( placed.scale.x ), stock::abs ( placed.scale.y ) ), stock::abs ( placed.scale.z ) );
 		double at [ 3 ] = { placed.position.x, placed.position.y, placed.position.z };
 
@@ -822,19 +844,7 @@ void workshop::views_space_frame ( shell& made ) {
 
 	}
 
-	if ( !any )
-		return;
-
-	double size = 0.0;
-
-	for ( int32_t a = 0; a < 3; a++ ) {
-
-		made.scene.orbit.pivot [ a ] = ( least [ a ] + most [ a ] ) * 0.5;
-		size = stock::max ( size, most [ a ] - least [ a ] );
-
-	}
-
-	made.scene.orbit.distance = stock::clamp ( static_cast < float > ( size * 1.6 ), SPACE_NEAREST * 4.0f, SPACE_FARTHEST );
+	return any;
 
 }
 
@@ -1246,6 +1256,16 @@ void workshop::views_space_focus ( shell& made, const world::world& in ) {
 	world::placed_transform placed = views_space_body ( made, in, chosen );
 	float reach = stock::max ( stock::max ( stock::abs ( placed.scale.x ), stock::abs ( placed.scale.y ) ), stock::abs ( placed.scale.z ) );
 	physics::bounds box;
+	double least [ 3 ] = { };
+	double most [ 3 ] = { };
+	bool solid = false;
+
+	if ( made.doc && !world::world_has ( in, chosen, in.types.walker ) && !views_space_scan ( made, in, chosen ) && !( views_space_counts ( in, chosen, solid ) && solid ) && views_space_spread ( made, in, chosen, least, most ) ) {
+
+		placed.position = { ( least [ 0 ] + most [ 0 ] ) * 0.5, ( least [ 1 ] + most [ 1 ] ) * 0.5, ( least [ 2 ] + most [ 2 ] ) * 0.5 };
+		reach = static_cast < float > ( stock::max ( stock::max ( most [ 0 ] - least [ 0 ], most [ 1 ] - least [ 1 ] ), most [ 2 ] - least [ 2 ] ) );
+
+	}
 
 	if ( world::world_has ( in, chosen, in.types.collider_3d ) && play::bodies_extent ( in, chosen, play::drawing_place ( in, chosen ).scale, false, box ) )
 		reach = stock::max ( reach, stock::length ( box.most - box.least ) );

@@ -759,7 +759,7 @@ The 2D and 3D buttons at the top left of the scene view switch it between the fl
 | Alt and drag with the left button | Turns the view about the point it looks at |
 | Drag with the middle button | Moves the view and the point it looks at, across the screen |
 | Wheel | Moves the eye nearer or farther, by 15% a notch |
-| F, or Edit and Frame selected | Looks at the selected entity from a distance that fits its size, or frames the whole scene when nothing is selected (`view_frame`); in the 2D view it centers the selection |
+| F, or Edit and Frame selected | Looks at the selected entity from a distance that fits its size, or fits everything under it when it draws nothing itself. With nothing selected it frames the whole scene (`view_frame`); in the 2D view it centers the selection |
 | Click | Selects the nearest solid, camera or light under the pointer, by its box; a click on nothing clears the selection |
 | Drag an entity | Moves it along the ground at its own height, keeping where it was grabbed; one "Move entity" step. Ctrl snaps to half units |
 
