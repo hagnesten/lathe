@@ -2,6 +2,7 @@
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
 #include "stock/codecs/hashing/hashing.h"
+#include "stock/codecs/xxhash/xxhash.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -187,49 +188,27 @@ const content::guest_model& content::casting_model_look ( guest_company& company
 	guest_model made;
 	stock::text why;
 	int32_t roots = 0;
-	int32_t last = -1;
 
 	made.fine = models::model_load ( company.census.files [ file ].path, held, why );
 
-	for ( int32_t i = 0; i < held.nodes.count ( ); i++ ) {
+	for ( const models::model_node& node : held.nodes ) {
 
-		bool shown = false;
+		if ( node.parent >= 0 )
+			continue;
 
-		if ( held.nodes [ i ].parent < 0 ) {
-
-			roots++;
-			made.root = held.nodes [ i ].rest;
-
-		}
-
-		for ( const models::model_part& part : held.parts )
-			shown = shown || part.node == i;
-
-		made.meshes += shown ? 1 : 0;
-		last = shown ? i : last;
+		roots++;
+		made.root = node.rest;
 
 	}
 
 	made.single = roots == 1;
 
-	if ( last >= 0 )
-		made.mesh = models::model_split ( held.nodes [ last ].rest_world );
+	for ( const models::model_part& part : held.parts )
+		if ( made.looks.find ( part.material ) < 0 )
+			made.looks.push ( part.material );
 
-	if ( held.nodes.empty ( ) )
-		made.meshes = 1;
-
-	for ( int32_t i = 0; i < held.parts.count ( ); i++ ) {
-
-		bool known = false;
-
-		for ( int32_t k = 0; k < i && !known; k++ )
-			known = held.parts [ k ].material == held.parts [ i ].material;
-
-		made.looks += known ? 0 : 1;
-
-	}
-
-	casting_model_coats ( company.census.files [ file ].path, made.coats );
+	casting_model_shapes ( held, made );
+	casting_model_marks ( company.census, company.census.files [ file ], made );
 	company.models.set ( file, made );
 
 	return *company.models.find ( file );
@@ -253,22 +232,196 @@ bool content::casting_marks ( const stock::text& path, sheet& out ) {
 
 }
 
-void content::casting_model_coats ( const stock::text& path, stock::list < guest_link >& out ) {
+void content::casting_model_shapes ( const models::model& from, guest_model& out ) {
+
+	stock::table < stock::text, int32_t > before;
+
+	for ( int32_t i = 0; i < from.nodes.count ( ); i++ ) {
+
+		guest_shape made;
+
+		for ( const models::model_part& part : from.parts )
+			if ( part.node == i && made.looks.find ( part.material ) < 0 )
+				made.looks.push ( part.material );
+
+		if ( made.looks.empty ( ) )
+			continue;
+
+		const int32_t* seen = before.find ( from.nodes [ i ].name );
+		int32_t count = seen ? *seen : 0;
+
+		made.name = from.nodes [ i ].name;
+		made.place = models::model_split ( from.nodes [ i ].rest_world );
+		made.ids.push ( casting_hash ( "Mesh", made.name, count ) );
+		casting_shape_drawn ( from, i, made );
+		before.set ( made.name, count + 1 );
+		out.shapes.push ( stock::move ( made ) );
+
+	}
+
+	if ( out.shapes.empty ( ) && !from.parts.empty ( ) )
+		out.shapes.emplace ( ).looks = out.looks;
+
+}
+
+int64_t content::casting_hash ( const char* kind, const stock::text& name, int32_t before ) {
+
+	stock::text words = stock::writer ( ).add ( "Type:" ).add ( kind ).add ( "->" ).add ( name ).number ( before ).take ( );
+
+	return static_cast < int64_t > ( stock::xxhash_64 ( reinterpret_cast < const uint8_t* > ( words.get ( ) ), words.size ( ) ) );
+
+}
+
+void content::casting_shape_drawn ( const models::model& from, int32_t node, guest_shape& out ) {
+
+	const char* kinds [ 2 ] = { "MeshRenderer", "SkinnedMeshRenderer" };
+	stock::text path = from.nodes [ node ].name;
+
+	for ( int32_t up = from.nodes [ node ].parent, i = 0; up >= 0 && i < CASTING_DEEPEST; up = from.nodes [ up ].parent, i++ )
+		path = stock::writer ( ).add ( from.nodes [ up ].name ).letter ( '/' ).add ( path ).take ( );
+
+	const stock::text places [ 3 ] = { stock::writer ( ).add ( CASTING_TOP ).letter ( '/' ).add ( path ).take ( ), stock::writer ( ).add ( CASTING_TOP ).add ( "/root/" ).add ( path ).take ( ), stock::writer ( ).add ( CASTING_TOP ).add ( "/root" ).take ( ) };
+
+	for ( const char* kind : kinds )
+		for ( const stock::text& place : places )
+			out.drawn.push ( casting_hash ( kind, stock::writer ( ).add ( place ).letter ( '/' ).add ( kind ).take ( ), 0 ) );
+
+}
+
+void content::casting_model_marks ( const guest_census& census, const guest_file& file, guest_model& out ) {
 
 	sheet held;
 
-	if ( !casting_marks ( path, held ) )
+	if ( !casting_marks ( file.path, held ) )
 		return;
 
 	for ( int32_t top = held.nodes [ held.pages [ 0 ].root ].first; top >= 0; top = held.nodes [ top ].next ) {
 
-		int32_t list = sheets_child ( held, top, "externalObjects" );
+		int32_t named = sheets_child ( held, top, "internalIDToNameTable" );
+		int32_t older = sheets_child ( held, top, "fileIDToRecycleName" );
 
-		for ( int32_t at = list < 0 ? SHEETS_NONE : held.nodes [ list ].first; at >= 0; at = held.nodes [ at ].next )
-			if ( sheets_text ( held, sheets_under ( held, at, "first", "type" ) ).ends ( "Material" ) )
-				out.push ( casting_link ( held, sheets_child ( held, at, "second" ) ) );
+		for ( int32_t at = named < 0 ? SHEETS_NONE : held.nodes [ named ].first; at >= 0; at = held.nodes [ at ].next )
+			casting_shape_named ( sheets_text ( held, sheets_child ( held, at, "second" ) ), sheets_whole ( held, sheets_under ( held, at, "first", "43" ), 0 ), out );
+
+		for ( int32_t at = older < 0 ? SHEETS_NONE : held.nodes [ older ].first; at >= 0; at = held.nodes [ at ].next ) {
+
+			stock::text key = sheets_key ( held, at );
+			int64_t id = 0;
+
+			if ( stock::scan_number ( key.get ( ), key.size ( ), id ).fine )
+				casting_shape_named ( sheets_text ( held, at ), id, out );
+
+		}
+
+		casting_model_coats ( held, top, out );
+
+		if ( sheets_whole ( held, sheets_under ( held, top, "materials", "materialLocation" ), 1 ) == 0 )
+			casting_model_search ( census, file, out );
 
 	}
+
+}
+
+void content::casting_shape_named ( const stock::text& name, int64_t id, guest_model& out ) {
+
+	int64_t kind = id / CASTING_KIND_STEP;
+	bool drawn = kind == CASTING_DRAWN || kind == CASTING_SKINNED;
+
+	if ( id == 0 || ( id > 0 && id < CASTING_KIND_STEP * CASTING_KINDS && !drawn && kind != CASTING_MESH ) )
+		return;
+
+	for ( guest_shape& one : out.shapes ) {
+
+		if ( !( one.name == name ) && !( drawn && name == CASTING_TOP && out.shapes.count ( ) == 1 ) )
+			continue;
+
+		( drawn ? one.drawn : one.ids ).push ( id );
+
+		return;
+
+	}
+
+}
+
+void content::casting_model_coats ( const sheet& held, int32_t top, guest_model& out ) {
+
+	int32_t list = sheets_child ( held, top, "externalObjects" );
+
+	for ( int32_t at = list < 0 ? SHEETS_NONE : held.nodes [ list ].first; at >= 0; at = held.nodes [ at ].next )
+		if ( sheets_text ( held, sheets_under ( held, at, "first", "type" ) ).ends ( "Material" ) )
+			casting_dress ( out.coats, sheets_text ( held, sheets_under ( held, at, "first", "name" ) ), casting_link ( held, sheets_child ( held, at, "second" ) ) );
+
+}
+
+void content::casting_model_search ( const guest_census& census, const guest_file& file, guest_model& out ) {
+
+	stock::text folder = stock::path_parent ( file.relative );
+	stock::text stem = stock::path_stem ( file.relative );
+
+	for ( const stock::text& look : out.looks ) {
+
+		const guest_file* best = nullptr;
+		bool known = look.empty ( );
+
+		for ( const guest_dress& one : out.coats )
+			known = known || one.name == look;
+
+		for ( int32_t i = 0; i < census.files.count ( ) && !known; i++ ) {
+
+			const guest_file& one = census.files [ i ];
+
+			if ( one.kind != guest_kind::MATERIAL )
+				continue;
+
+			stock::text name = stock::path_stem ( one.relative );
+			bool fits = name == look || name == stock::writer ( ).add ( stem ).letter ( '-' ).add ( look ).take ( );
+
+			if ( fits && ( !best || ( one.relative.starts ( folder.get ( ) ) && !best->relative.starts ( folder.get ( ) ) ) ) )
+				best = &one;
+
+		}
+
+		if ( best )
+			casting_dress ( out.coats, look, guest_link { CASTING_COAT_FILE, best->id } );
+
+	}
+
+}
+
+int32_t content::casting_shape ( const guest_model& in, int64_t id ) {
+
+	for ( int32_t i = 0; i < in.shapes.count ( ); i++ )
+		if ( in.shapes.count ( ) == 1 || in.shapes [ i ].ids.find ( id ) >= 0 )
+			return i;
+
+	return CENSUS_NONE;
+
+}
+
+int32_t content::casting_shape_of ( const guest_model& in, int64_t drawn ) {
+
+	for ( int32_t i = 0; i < in.shapes.count ( ); i++ )
+		if ( in.shapes.count ( ) == 1 || in.shapes [ i ].drawn.find ( drawn ) >= 0 )
+			return i;
+
+	return CENSUS_NONE;
+
+}
+
+void content::casting_dress ( stock::list < guest_dress >& to, const stock::text& name, const guest_link& link ) {
+
+	for ( guest_dress& one : to ) {
+
+		if ( !( one.name == name ) )
+			continue;
+
+		one.link = link;
+
+		return;
+
+	}
+
+	to.push ( guest_dress { name, link } );
 
 }
 
@@ -359,6 +512,7 @@ void content::casting_changes ( const sheet& from, int32_t list, int64_t instanc
 		made.path = sheets_text ( from, sheets_child ( from, at, "propertyPath" ) );
 		made.value = sheets_text ( from, sheets_child ( from, at, "value" ) );
 		made.link = casting_link ( from, sheets_child ( from, at, "objectReference" ) );
+		made.target = target;
 
 		if ( model ) {
 

@@ -8,10 +8,12 @@
 #include "content/guests/puppeting/puppeting.h"
 #include "content/guests/sparking/sparking.h"
 #include "content/guests/stamping/stamping.h"
+#include "models/picking/picking.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/utf/utf.h"
 
@@ -175,6 +177,7 @@ bool content::turning_skin ( guest_turn& turn, int32_t stand, const guest_part& 
 	int32_t led = stand;
 	int32_t under = turn.stands [ stand ].above >= 0 ? turn.stands [ stand ].above : stand;
 	stock::list < guest_link > looks;
+	stock::list < guest_dress > coats;
 
 	if ( !file || turn.company.census.files [ *file ].asset != asset_kind::MODEL ) {
 
@@ -183,7 +186,10 @@ bool content::turning_skin ( guest_turn& turn, int32_t stand, const guest_part& 
 
 	}
 
-	if ( !casting_model_look ( turn.company, *file ).fine ) {
+	const guest_model& look = casting_model_look ( turn.company, *file );
+	int32_t shape = casting_shape ( look, mesh.file );
+
+	if ( !look.fine ) {
 
 		turning_left ( turn.tally, stock::text ( "models Lathe cannot read" ) );
 		return false;
@@ -197,13 +203,17 @@ bool content::turning_skin ( guest_turn& turn, int32_t stand, const guest_part& 
 		led = CENSUS_NONE;
 
 	turning_looks ( turn, part, looks );
+	turning_dress ( turn, look, shape, looks, coats );
 
 	for ( guest_skin& one : turn.skins ) {
 
 		if ( one.file != *file || one.led != led || ( led < 0 && one.under != under ) )
 			continue;
 
-		one.looks.add ( looks.data ( ), looks.count ( ) );
+		for ( const guest_dress& coat : coats )
+			casting_dress ( one.looks, coat.name, coat.link );
+
+		one.shapes.push ( shape );
 
 		return true;
 
@@ -215,7 +225,8 @@ bool content::turning_skin ( guest_turn& turn, int32_t stand, const guest_part& 
 	made.led = led;
 	made.under = under;
 	made.machine = led < 0 ? guest_link ( ) : casting_points ( turn.cast, *turning_lead ( turn, led ), CASTING_MACHINE );
-	made.looks = stock::move ( looks );
+	made.looks = stock::move ( coats );
+	made.shapes.push ( shape );
 	made.next = turn.stands [ under ].skin;
 	turn.stands [ under ].skin = turn.skins.count ( ) - 1;
 
@@ -400,14 +411,11 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 	if ( object.model >= 0 ) {
 
 		const guest_model& look = casting_model_look ( turn.company, object.model );
-		stock::list < guest_link > looks;
+		stock::list < guest_dress > coats = look.coats;
 		uint64_t made = turning_model ( turn, key, name, object.model, look.single ? look.root : stock::transform ( ) );
 
-		for ( const guest_change& one : object.changes )
-			if ( one.path.starts ( CASTING_COATS ) )
-				looks.push ( one.link );
-
-		turning_coat ( turn, made, looks.empty ( ) ? look.coats : looks, look.looks );
+		turning_changed ( turn, look, object, coats );
+		turning_coat ( turn, made, coats, look.looks );
 		turning_act ( turn, made, object.model, stand.machine );
 
 	}
@@ -417,9 +425,11 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 		const guest_skin& skin = turn.skins [ at ];
 		const guest_model& look = casting_model_look ( turn.company, skin.file );
 		stock::text held = turn.skins.count ( ) > 1 && ( skin.next >= 0 || at != stand.skin ) ? stock::path_stem ( turn.company.census.files [ skin.file ].path ) : name;
-		uint64_t made = turning_model_at ( turn, key, turning_key ( turn, static_cast < int64_t > ( key ), 16 + at ), held, skin.file, look.single ? look.root : stock::transform ( ) );
+		stock::list < stock::text > worn;
+		stock::text path = turning_picked ( turn, skin.file, skin.shapes, worn );
+		uint64_t made = turning_model_at ( turn, key, turning_key ( turn, static_cast < int64_t > ( key ), 16 + at ), held, path, look.single ? look.root : stock::transform ( ) );
 
-		turning_coat ( turn, made, skin.looks, look.looks );
+		turning_coat ( turn, made, skin.looks, worn );
 		turning_act ( turn, made, skin.file, skin.machine );
 
 	}
@@ -461,7 +471,7 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 	if ( mesh.id == guest_id { 0ull, TURNING_BUILT_IN } )
 		turning_solid ( turn, key, name, mesh.file, *drawn );
 	else if ( file && turn.company.census.files [ *file ].asset == asset_kind::MODEL )
-		turning_mesh ( turn, key, name, *file, *drawn );
+		turning_mesh ( turn, key, name, *file, mesh.file, *drawn );
 	else
 		turning_left ( turn.tally, stock::text ( "meshes kept outside a model file" ) );
 
@@ -493,51 +503,171 @@ void content::turning_solid ( guest_turn& turn, uint64_t key, const stock::text&
 
 	turning_number ( turn, to, "mesh_3d.shape", shape );
 	turning_looks ( turn, drawn, looks );
-	looks.cut ( stock::min ( looks.count ( ), 1 ) );
-	turning_coat ( turn, to, looks, 1 );
 
-}
-
-void content::turning_mesh ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const guest_part& drawn ) {
-
-	const guest_model& look = casting_model_look ( turn.company, file );
-	stock::list < guest_link > looks;
-
-	if ( !look.fine || look.meshes != 1 ) {
-
-		turning_left ( turn.tally, stock::text ( look.fine ? "single meshes out of a model with several" : "models Lathe cannot read" ) );
-		return;
-
-	}
-
-	turn.shown_key = turning_model ( turn, key, name, file, look.mesh );
-	turn.shown_file = file;
-	turning_looks ( turn, drawn, looks );
-	turning_coat ( turn, turn.shown_key, looks, look.looks );
-
-}
-
-void content::turning_coat ( guest_turn& turn, uint64_t key, const stock::list < guest_link >& looks, int32_t several ) {
-
-	bool same = true;
-
-	for ( const guest_link& one : looks )
-		same = same && one == looks [ 0 ];
-
-	if ( looks.empty ( ) )
-		return;
-
-	if ( several > 1 && !( same && looks.count ( ) >= several ) ) {
-
-		turning_left ( turn.tally, stock::text ( "materials of models that have several, which keep their own" ) );
-		return;
-
-	}
-
-	stock::text path = coating_path ( turn.company, looks [ 0 ], turn.prefix );
+	stock::text path = looks.empty ( ) ? stock::text ( ) : coating_path ( turn.company, looks [ 0 ], turn.prefix );
 
 	if ( !path.empty ( ) )
-		turning_words ( turn, key, "material_3d.file", path );
+		turning_words ( turn, to, "material_3d.file", path );
+
+}
+
+void content::turning_mesh ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, int64_t mesh, const guest_part& drawn ) {
+
+	const guest_model& look = casting_model_look ( turn.company, file );
+	int32_t shape = casting_shape ( look, mesh );
+	stock::list < guest_link > looks;
+	stock::list < guest_dress > coats;
+	stock::list < int32_t > shapes;
+	stock::list < stock::text > worn;
+
+	if ( !look.fine || shape < 0 ) {
+
+		turning_left ( turn.tally, stock::text ( look.fine ? "meshes that the model they are taken from does not have" : "models Lathe cannot read" ) );
+		return;
+
+	}
+
+	shapes.push ( shape );
+
+	stock::text path = turning_picked ( turn, file, shapes, worn );
+
+	turn.shown_key = turning_model_at ( turn, key, key, name, path, look.shapes [ shape ].place );
+	turn.shown_file = file;
+	turn.shown_shape = shape;
+	turning_looks ( turn, drawn, looks );
+	turning_dress ( turn, look, shape, looks, coats );
+	turning_coat ( turn, turn.shown_key, coats, worn );
+
+}
+
+stock::text content::turning_picked ( guest_turn& turn, int32_t file, const stock::list < int32_t >& shapes, stock::list < stock::text >& worn ) {
+
+	const guest_model& look = casting_model_look ( turn.company, file );
+	models::model_pick pick;
+	bool all = true;
+
+	worn.clear ( );
+
+	for ( int32_t i = 0; i < look.shapes.count ( ); i++ ) {
+
+		if ( shapes.find ( i ) < 0 && shapes.find ( CENSUS_NONE ) < 0 ) {
+
+			all = false;
+			continue;
+
+		}
+
+		if ( pick.meshes.find ( look.shapes [ i ].name ) < 0 )
+			pick.meshes.push ( look.shapes [ i ].name );
+
+		for ( const stock::text& one : look.shapes [ i ].looks )
+			if ( worn.find ( one ) < 0 )
+				worn.push ( one );
+
+	}
+
+	if ( all || pick.meshes.count ( ) > PICKING_NAMES_MOST )
+		pick.meshes.clear ( );
+
+	return models::picking_write ( stock::writer ( ).add ( turn.prefix ).add ( turn.company.census.files [ file ].relative ).take ( ), pick );
+
+}
+
+void content::turning_dress ( guest_turn& turn, const guest_model& look, int32_t shape, const stock::list < guest_link >& links, stock::list < guest_dress >& out ) {
+
+	if ( shape < 0 )
+		return;
+
+	const stock::list < stock::text >& names = look.shapes [ shape ].looks;
+
+	for ( int32_t i = 0; i < links.count ( ) && i < names.count ( ); i++ )
+		casting_dress ( out, names [ i ], links [ i ] );
+
+	if ( links.count ( ) > names.count ( ) )
+		turning_left ( turn.tally, stock::text ( "materials laid over a mesh a second time" ) );
+
+}
+
+void content::turning_changed ( guest_turn& turn, const guest_model& look, const guest_part& object, stock::list < guest_dress >& out ) {
+
+	const guest_change* first = nullptr;
+	int32_t count = 0;
+	int32_t lost = 0;
+	bool same = true;
+
+	for ( const guest_change& one : object.changes ) {
+
+		if ( !one.path.starts ( CASTING_COATS ) )
+			continue;
+
+		int32_t shape = casting_shape_of ( look, one.target );
+		int32_t start = stock::length ( CASTING_COATS );
+		int32_t at = 0;
+
+		first = first ? first : &one;
+		same = same && one.link == first->link;
+		count++;
+
+		if ( shape >= 0 && stock::scan_number ( one.path.get ( ) + start, one.path.size ( ) - start, at ).fine && at >= 0 && at < look.shapes [ shape ].looks.count ( ) )
+			casting_dress ( out, look.shapes [ shape ].looks [ at ], one.link );
+		else
+			lost++;
+
+	}
+
+	if ( lost > 0 && same && count >= look.looks.count ( ) )
+		for ( const stock::text& name : look.looks )
+			casting_dress ( out, name, first->link );
+	else if ( lost > 0 )
+		turning_left ( turn.tally, stock::text ( "materials of single meshes in a model, which keep the model's" ) );
+
+}
+
+void content::turning_coat ( guest_turn& turn, uint64_t key, const stock::list < guest_dress >& coats, const stock::list < stock::text >& worn ) {
+
+	stock::list < stock::text > names;
+	stock::list < stock::text > paths;
+	bool same = true;
+
+	for ( const guest_dress& one : coats ) {
+
+		stock::text path = worn.find ( one.name ) < 0 ? stock::text ( ) : coating_path ( turn.company, one.link, turn.prefix );
+
+		if ( path.empty ( ) )
+			continue;
+
+		names.push ( one.name );
+		paths.push ( path );
+		same = same && path == paths [ 0 ];
+
+	}
+
+	if ( paths.empty ( ) )
+		return;
+
+	if ( same && paths.count ( ) == worn.count ( ) ) {
+
+		turning_words ( turn, key, "material_3d.file", paths [ 0 ] );
+		return;
+
+	}
+
+	int32_t slot = 0;
+
+	for ( int32_t i = 0; i < paths.count ( ); i++ ) {
+
+		if ( names [ i ].empty ( ) || slot >= TURNING_SLOTS ) {
+
+			turning_left ( turn.tally, stock::text ( names [ i ].empty ( ) ? "materials for surfaces without a name in the model" : "materials past the eighth of one model, which keep the model's" ) );
+			continue;
+
+		}
+
+		slot++;
+		turning_words ( turn, key, stock::writer ( ).add ( "materials_3d.name_" ).number ( slot ).take ( ).get ( ), names [ i ] );
+		turning_words ( turn, key, stock::writer ( ).add ( "materials_3d.file_" ).number ( slot ).take ( ).get ( ), paths [ i ] );
+
+	}
 
 }
 
@@ -561,15 +691,15 @@ void content::turning_looks ( const guest_turn& turn, const guest_part& part, st
 
 uint64_t content::turning_model ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const stock::transform& taken ) {
 
-	return turning_model_at ( turn, key, key, name, file, taken );
+	return turning_model_at ( turn, key, key, name, stock::writer ( ).add ( turn.prefix ).add ( turn.company.census.files [ file ].relative ).take ( ), taken );
 
 }
 
-uint64_t content::turning_model_at ( guest_turn& turn, uint64_t key, uint64_t seed, const stock::text& name, int32_t file, const stock::transform& taken ) {
+uint64_t content::turning_model_at ( guest_turn& turn, uint64_t key, uint64_t seed, const stock::text& name, const stock::text& path, const stock::transform& taken ) {
 
 	uint64_t made = turning_frame ( turn, key, seed, stock::writer ( ).add ( name ).add ( " model" ).take ( ), stock::writer ( ).add ( name ).add ( " mesh" ).take ( ), taken );
 
-	turning_words ( turn, made, "model_3d.path", stock::writer ( ).add ( turn.prefix ).add ( turn.company.census.files [ file ].relative ).take ( ) );
+	turning_words ( turn, made, "model_3d.path", path );
 
 	return made;
 
@@ -680,21 +810,26 @@ bool content::turning_collider_model ( guest_turn& turn, const guest_link& mesh,
 
 	const guest_model& look = casting_model_look ( turn.company, *file );
 	uint64_t to = turn.shown_key;
+	int32_t shape = casting_shape ( look, mesh.file );
+	stock::list < int32_t > shapes;
+	stock::list < stock::text > worn;
 
-	if ( !look.fine || look.meshes != 1 ) {
+	if ( !look.fine || shape < 0 ) {
 
-		turning_left ( turn.tally, stock::text ( look.fine ? "colliders in the shape of one mesh out of a model with several" : "models Lathe cannot read" ) );
+		turning_left ( turn.tally, stock::text ( look.fine ? "colliders in the shape of a mesh the model does not have" : "models Lathe cannot read" ) );
 		return false;
 
 	}
 
-	if ( turn.shown_file == *file )
+	if ( turn.shown_file == *file && turn.shown_shape == shape )
 		turn.shown_file = CENSUS_NONE;
 	else
-		to = turning_frame ( turn, key, turning_key ( turn, part.id, 4 ), stock::writer ( ).add ( name ).add ( " collider" ).take ( ), stock::writer ( ).add ( name ).add ( " collider mesh" ).take ( ), look.mesh );
+		to = turning_frame ( turn, key, turning_key ( turn, part.id, 4 ), stock::writer ( ).add ( name ).add ( " collider" ).take ( ), stock::writer ( ).add ( name ).add ( " collider mesh" ).take ( ), look.shapes [ shape ].place );
+
+	shapes.push ( shape );
 
 	turning_number ( turn, to, "collider_3d.shape", casting_whole ( part, "m_Convex", nullptr, 0 ) != 0 ? 6.0 : 5.0 );
-	turning_words ( turn, to, "collider_3d.model", stock::writer ( ).add ( turn.prefix ).add ( turn.company.census.files [ *file ].relative ).take ( ) );
+	turning_words ( turn, to, "collider_3d.model", turning_picked ( turn, *file, shapes, worn ) );
 	turning_collider_ends ( turn, part, to, part_of );
 
 	return true;

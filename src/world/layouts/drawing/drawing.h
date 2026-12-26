@@ -263,6 +263,28 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::materials_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::materials_3d, name_1, .tip = "The name a material has in the model's file" ),
+		ROWS_FIELD ( lathe::materials_3d, file_1, .asset = TYPES_ASSET_MATERIAL, .tip = "What its surfaces wear; empty keeps the model's own" ),
+		ROWS_FIELD ( lathe::materials_3d, name_2, .tip = "The name a material has in the model's file" ),
+		ROWS_FIELD ( lathe::materials_3d, file_2, .asset = TYPES_ASSET_MATERIAL, .tip = "What its surfaces wear; empty keeps the model's own" ),
+		ROWS_FIELD ( lathe::materials_3d, name_3, .tip = "The name a material has in the model's file" ),
+		ROWS_FIELD ( lathe::materials_3d, file_3, .asset = TYPES_ASSET_MATERIAL, .tip = "What its surfaces wear; empty keeps the model's own" ),
+		ROWS_FIELD ( lathe::materials_3d, name_4, .tip = "The name a material has in the model's file" ),
+		ROWS_FIELD ( lathe::materials_3d, file_4, .asset = TYPES_ASSET_MATERIAL, .tip = "What its surfaces wear; empty keeps the model's own" ),
+		ROWS_FIELD ( lathe::materials_3d, name_5, .tip = "The name a material has in the model's file" ),
+		ROWS_FIELD ( lathe::materials_3d, file_5, .asset = TYPES_ASSET_MATERIAL, .tip = "What its surfaces wear; empty keeps the model's own" ),
+		ROWS_FIELD ( lathe::materials_3d, name_6, .tip = "The name a material has in the model's file" ),
+		ROWS_FIELD ( lathe::materials_3d, file_6, .asset = TYPES_ASSET_MATERIAL, .tip = "What its surfaces wear; empty keeps the model's own" ),
+		ROWS_FIELD ( lathe::materials_3d, name_7, .tip = "The name a material has in the model's file" ),
+		ROWS_FIELD ( lathe::materials_3d, file_7, .asset = TYPES_ASSET_MATERIAL, .tip = "What its surfaces wear; empty keeps the model's own" ),
+		ROWS_FIELD ( lathe::materials_3d, name_8, .tip = "The name a material has in the model's file" ),
+		ROWS_FIELD ( lathe::materials_3d, file_8, .asset = TYPES_ASSET_MATERIAL, .tip = "What its surfaces wear; empty keeps the model's own" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::liquid_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::liquid_3d, fill, .least = 0.0, .most = 1.0, .tip = "How much of the shape's height the liquid reaches" ),

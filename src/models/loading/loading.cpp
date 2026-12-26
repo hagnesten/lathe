@@ -10,6 +10,7 @@
 #include "models/gathering/gathering.h"
 #include "models/gltf/gltf.h"
 #include "models/obj/obj.h"
+#include "models/picking/picking.h"
 #include "models/ply/reading/reading.h"
 #include "models/stl/stl.h"
 #include "models/stored/stored.h"
@@ -32,7 +33,7 @@
 
 bool models::loading_known ( const stock::text& path ) {
 
-	stock::text ending = stock::path_extension ( path );
+	stock::text ending = stock::path_extension ( outfits_bare ( path ) );
 
 	return stock::equal_folded ( ending.get ( ), "gltf" ) || stock::equal_folded ( ending.get ( ), "glb" ) || stock::equal_folded ( ending.get ( ), "obj" ) || stock::equal_folded ( ending.get ( ), "fbx" ) || stock::equal_folded ( ending.get ( ), "dae" ) || stock::equal_folded ( ending.get ( ), "3ds" ) || stock::equal_folded ( ending.get ( ), "dxf" ) || stock::equal_folded ( ending.get ( ), "step" ) || stock::equal_folded ( ending.get ( ), "stp" ) || stock::equal_folded ( ending.get ( ), "ifc" ) || stock::equal_folded ( ending.get ( ), "iges" ) || stock::equal_folded ( ending.get ( ), "igs" ) || stock::equal_folded ( ending.get ( ), "stl" ) || stock::equal_folded ( ending.get ( ), "ply" ) || stock::equal_folded ( ending.get ( ), "abc" ) || stock::equal_folded ( ending.get ( ), "vdb" ) || usd_is ( ending ) || content::borrowing_of ( path ) || outfits_is ( path ) || trees_is ( path ) || ( content::kinds_built ( ending ) == content::asset_kind::NONE && content::teaching_kind ( ending ) == content::asset_kind::MODEL );
 
@@ -52,6 +53,9 @@ bool models::model_load ( const stock::text& path, model& out, stock::text& why 
 			return stored_read ( bytes.data ( ), bytes.count ( ), out, why );
 
 	}
+
+	if ( picking_is ( path ) )
+		return picking_load ( path, out, why );
 
 	if ( !loading_parse ( path, out, why ) )
 		return false;

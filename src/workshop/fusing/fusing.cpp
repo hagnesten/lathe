@@ -51,7 +51,7 @@ bool workshop::fusing_pieces ( action_context& at, stock::list < fuse_piece >& o
 		if ( !one.valid ( ) || !( world::world_has ( in, one, in.types.mesh_3d ) || world::world_has ( in, one, in.types.model_3d ) ) )
 			continue;
 
-		const int32_t moving [ 3 ] = { in.types.animation_3d, in.types.values_3d, in.types.finish_3d };
+		const int32_t moving [ 4 ] = { in.types.animation_3d, in.types.materials_3d, in.types.values_3d, in.types.finish_3d };
 
 		for ( int32_t type : moving ) {
 

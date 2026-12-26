@@ -1302,6 +1302,29 @@ The material a mesh or model wears
 | `file` | `text` |  | The .material file that says how the mesh or model looks |
 | `own` | `vector4` |  | Four numbers of this entity alone, for the code of its material to read |
 
+### materials_3d
+
+Materials for single surfaces of a model, by the names the surfaces have in its file
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `name_1` | `text` |  | The name a material has in the model's file |
+| `file_1` | `text` |  | What its surfaces wear; empty keeps the model's own |
+| `name_2` | `text` |  | The name a material has in the model's file |
+| `file_2` | `text` |  | What its surfaces wear; empty keeps the model's own |
+| `name_3` | `text` |  | The name a material has in the model's file |
+| `file_3` | `text` |  | What its surfaces wear; empty keeps the model's own |
+| `name_4` | `text` |  | The name a material has in the model's file |
+| `file_4` | `text` |  | What its surfaces wear; empty keeps the model's own |
+| `name_5` | `text` |  | The name a material has in the model's file |
+| `file_5` | `text` |  | What its surfaces wear; empty keeps the model's own |
+| `name_6` | `text` |  | The name a material has in the model's file |
+| `file_6` | `text` |  | What its surfaces wear; empty keeps the model's own |
+| `name_7` | `text` |  | The name a material has in the model's file |
+| `file_7` | `text` |  | What its surfaces wear; empty keeps the model's own |
+| `name_8` | `text` |  | The name a material has in the model's file |
+| `file_8` | `text` |  | What its surfaces wear; empty keeps the model's own |
+
 ### values_3d
 
 Up to four numbers or colors of an entity's material, changed for it alone

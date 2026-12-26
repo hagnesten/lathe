@@ -630,7 +630,7 @@ A `.unitypackage`, as Unity exports one, comes over the same way, into a folder 
 | Models, pictures, sounds and fonts of the kinds Lathe reads | Copied as they are |
 | Materials, `.mat` | `.material` files with the color, picture, bumps, metal, roughness, shade, glow, tiling, cut-out and see-through settings of Unity's Standard, URP Lit and unlit shaders |
 | Cube, sphere, capsule, cylinder, plane and quad | `mesh_3d`, wearing their material through `material_3d` |
-| A model, or a mesh that is alone in its model | `model_3d`, on an entity under the object that turns it from Unity's axes to Lathe's, with the material the object wears |
+| A model, or a single mesh of one | `model_3d`, on an entity under the object that turns it from Unity's axes to Lathe's. A mesh of a model with several is named behind the path, `ship.fbx?mesh=Hull`. One material for all goes into `material_3d`, different ones into `materials_3d`, [below](#materials-of-models) |
 | Animated characters | `skeleton_3d` and `animator_3d` on the model. A character that was taken apart into skinned meshes is shown as its whole model again |
 | Animator controllers, `.controller` | `.machine` files with the same parameters, layers, states, blend trees and transitions |
 | Override controllers, `.overrideController` | `.machine` files that name the machine they start from and the clips they swap |
@@ -651,6 +651,12 @@ A `.unitypackage`, as Unity exports one, comes over the same way, into a folder 
 | Fog and sky of the scene | `fog_3d` and `sky_3d` on entities of their own, with the panorama of the sky's material |
 
 ![A small harbor scene written in Unity's file format, brought into Lathe and playing, with the keeper waving through the arms layer of the animator](../media/unity-project.png)
+
+### Materials of models
+
+A Unity renderer lists its materials by number. Lathe names them: a [`materials_3d`](materials.md#several-materials-on-one-model) beside the model gives up to eight of the model's own materials, by name, a `.material` file each. The list comes from the materials given to the model in its import settings, then those changed on a model placed in a scene, then those of each renderer. A model set up to look for materials in the project finds the ones with its materials' names, first in its own folder.
+
+Two things differ. A material that two meshes of one model share cannot look different on each while the model is one entity; the last one named wins. A material past the eighth, or for a surface the model gives no name, keeps the model's own look, and `porting.txt` counts it. The order of the materials within one mesh is the order in which Lathe's reader meets them in the file, tried only with models our own tests write.
 
 ### 2D scenes
 
@@ -705,7 +711,7 @@ Unity's z points into the screen and Lathe's points out of it, so z changes its 
 
 The project has to keep its files as text. If Unity saved them in its binary form, the import says so for each scene; set Edit, Project Settings, Editor, Asset Serialization to Force Text in Unity and save the project.
 
-`porting.txt` in the new folder lists what a person has to do: every script with the names of its values and the objects it sits on, and how many things of each kind were left out of the scenes and the materials. Left out are Unity's interface, terrain, what the section on animators names, single meshes of a model that has several, different materials on a model that has several, bursts of particles, triggers beside the solid colliders of a moving body, and the height, detail and specular pictures of materials.
+`porting.txt` in the new folder lists what a person has to do: every script with the names of its values and the objects it sits on, and how many things of each kind were left out of the scenes and the materials. Left out are Unity's interface, terrain, what the section on animators names, bursts of particles, triggers beside the solid colliders of a moving body, and the height, detail and specular pictures of materials.
 
 The Unity import is tested only with projects our own tests write; none that Unity saved was available to check against.
 

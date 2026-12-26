@@ -33,6 +33,7 @@
 #include "films/files/reading/reading.h"
 #include "models/loading/loading.h"
 #include "models/outfits/joining/joining.h"
+#include "models/picking/picking.h"
 #include "models/trees/covering/covering.h"
 #include "content/holding/holding.h"
 #include "content/kinds/kinds.h"
@@ -1813,7 +1814,7 @@ int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path )
 		mesh_model_slot& one = drawer.files [ i ];
 		stock::text full = stock::path_normalize ( meshes_path ( drawer, stock::text ( one.path.get ( ) ) ) );
 
-		if ( !( full == wanted ) && !( models::flesh_path ( full ) == wanted ) && !models::outfits_rests_on ( full, wanted ) && !models::trees_rests_on ( full, wanted ) )
+		if ( !( full == wanted ) && !( models::flesh_path ( full ) == wanted ) && !models::outfits_rests_on ( full, wanted ) && !models::picking_rests_on ( full, wanted ) && !models::trees_rests_on ( full, wanted ) )
 			continue;
 
 		meshes_file_drop ( drawer, one );

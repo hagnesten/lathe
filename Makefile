@@ -1011,6 +1011,7 @@ SOURCES = \
 	src/models/packing/packing.cpp \
 	src/models/painting/painting.cpp \
 	src/models/patchwork/patchwork.cpp \
+	src/models/picking/picking.cpp \
 	src/models/ply/layout/layout.cpp \
 	src/models/ply/reading/reading.cpp \
 	src/models/polygons/polygons.cpp \
@@ -1333,6 +1334,7 @@ SOURCES = \
 	src/play/characters/characters.cpp \
 	src/play/charting/charting.cpp \
 	src/play/clouding/clouding.cpp \
+	src/play/coating/coating.cpp \
 	src/play/computers/computers.cpp \
 	src/play/conductor/conductor.cpp \
 	src/play/control/control.cpp \
@@ -3134,6 +3136,7 @@ HEADERS = \
 	src/models/packing/packing.h \
 	src/models/painting/painting.h \
 	src/models/patchwork/patchwork.h \
+	src/models/picking/picking.h \
 	src/models/ply/layout/layout.h \
 	src/models/ply/reading/reading.h \
 	src/models/polygons/polygons.h \
@@ -3462,6 +3465,7 @@ HEADERS = \
 	src/play/characters/characters.h \
 	src/play/charting/charting.h \
 	src/play/clouding/clouding.h \
+	src/play/coating/coating.h \
 	src/play/computers/computers.h \
 	src/play/conductor/conductor.h \
 	src/play/control/control.h \

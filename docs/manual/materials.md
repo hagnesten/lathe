@@ -6,6 +6,10 @@ A material says what a surface is made of: its color, how rough and how metallic
 
 Add a `material_3d` to an entity with a `mesh_3d` or a `model_3d` and set its `file`. The color of the entity's `mesh_3d` multiplies the material's; its `metal` and `rough` are not used then, and neither are the model's own materials.
 
+## Several materials on one model
+
+A `materials_3d` beside a `model_3d` gives single surfaces of the model their own `.material` files, also on a character that moves. `name_1` is the name a material has in the model's file and `file_1` what its surfaces wear instead, and so on up to 8. What is not named wears the `material_3d`, or without one the model's own material; a name with an empty file keeps the model's own beside a `material_3d`. `values_3d` changes only the material of `material_3d`. Each named material is a draw call of its own.
+
 ## The file
 
 ```

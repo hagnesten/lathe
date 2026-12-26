@@ -9,6 +9,7 @@
 #include "content/guests/casting/casting.h"
 
 #define TURNING_DEEPEST 256
+#define TURNING_SLOTS 8
 #define TURNING_ORDER_LATE 1000000ll
 #define TURNING_FLAT 0.02
 #define TURNING_WHOLE_MOST 16000000.0f
@@ -74,7 +75,8 @@ namespace content {
 		int32_t under = CENSUS_NONE;
 		int32_t next = CENSUS_NONE;
 		guest_link machine;
-		stock::list < guest_link > looks;
+		stock::list < guest_dress > looks;
+		stock::list < int32_t > shapes;
 
 	};
 
@@ -89,6 +91,7 @@ namespace content {
 		uint64_t salt = 0;
 		int32_t depth = 0;
 		int32_t shown_file = CENSUS_NONE;
+		int32_t shown_shape = CENSUS_NONE;
 		uint64_t shown_key = 0;
 		int64_t order = 0;
 		stock::group < int64_t > hidden;
@@ -128,15 +131,21 @@ namespace content {
 
 	void turning_solid ( guest_turn& turn, uint64_t key, const stock::text& name, int64_t mesh, const guest_part& drawn );
 
-	void turning_mesh ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const guest_part& drawn );
+	void turning_mesh ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, int64_t mesh, const guest_part& drawn );
+
+	stock::text turning_picked ( guest_turn& turn, int32_t file, const stock::list < int32_t >& shapes, stock::list < stock::text >& worn );
+
+	void turning_dress ( guest_turn& turn, const guest_model& look, int32_t shape, const stock::list < guest_link >& links, stock::list < guest_dress >& out );
+
+	void turning_changed ( guest_turn& turn, const guest_model& look, const guest_part& object, stock::list < guest_dress >& out );
 
 	uint64_t turning_model ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const stock::transform& taken );
 
-	uint64_t turning_model_at ( guest_turn& turn, uint64_t key, uint64_t seed, const stock::text& name, int32_t file, const stock::transform& taken );
+	uint64_t turning_model_at ( guest_turn& turn, uint64_t key, uint64_t seed, const stock::text& name, const stock::text& path, const stock::transform& taken );
 
 	uint64_t turning_frame ( guest_turn& turn, uint64_t key, uint64_t seed, const stock::text& outside, const stock::text& inside, const stock::transform& taken );
 
-	void turning_coat ( guest_turn& turn, uint64_t key, const stock::list < guest_link >& looks, int32_t several );
+	void turning_coat ( guest_turn& turn, uint64_t key, const stock::list < guest_dress >& coats, const stock::list < stock::text >& worn );
 
 	void turning_looks ( const guest_turn& turn, const guest_part& part, stock::list < guest_link >& out );
 

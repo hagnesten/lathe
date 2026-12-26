@@ -5,7 +5,7 @@
 
 bool play::still_models_table ( const world::world& in, const world::table& rows ) {
 
-	const int32_t moving [ 5 ] = { in.types.animation_3d, in.types.skeleton_3d, in.types.stepped_3d, in.types.morph_3d, in.types.liquid_3d };
+	const int32_t moving [ 6 ] = { in.types.animation_3d, in.types.materials_3d, in.types.skeleton_3d, in.types.stepped_3d, in.types.morph_3d, in.types.liquid_3d };
 
 	for ( int32_t type : moving )
 		if ( type >= 0 && world::table_column_of ( rows, type ) != TABLE_NO_COLUMN )

@@ -16,6 +16,7 @@
 #include "play/flaring/flaring.h"
 #include "play/hazing/hazing.h"
 #include "play/clouding/clouding.h"
+#include "play/coating/coating.h"
 #include "play/surrounding/surrounding.h"
 #include "play/silvering/silvering.h"
 #include "graphics/focusing/focusing.h"
@@ -1828,13 +1829,17 @@ void play::drawing_file_read ( world::world& in, world::entity one, const stock:
 	if ( stepping_split ( in, one, item, held ) ) {
 
 		morphs_drawn ( in, one, held );
-		out.push ( stock::move ( held ) );
+
+		if ( coating_split ( in, one, held, out ) )
+			out.push ( stock::move ( held ) );
 
 	}
 
 	morphs_drawn ( in, one, item );
 	sloshing_drawn ( in, one, item );
-	out.push ( stock::move ( item ) );
+
+	if ( coating_split ( in, one, item, out ) )
+		out.push ( stock::move ( item ) );
 
 }
 

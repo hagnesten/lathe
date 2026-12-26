@@ -391,6 +391,27 @@ namespace lathe {
 
 	};
 
+	struct materials_3d {
+
+		text name_1;
+		text file_1;
+		text name_2;
+		text file_2;
+		text name_3;
+		text file_3;
+		text name_4;
+		text file_4;
+		text name_5;
+		text file_5;
+		text name_6;
+		text file_6;
+		text name_7;
+		text file_7;
+		text name_8;
+		text file_8;
+
+	};
+
 	struct values_3d {
 
 		text name_1;

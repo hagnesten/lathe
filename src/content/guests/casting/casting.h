@@ -7,6 +7,7 @@
 #include "stock/strings/text/text.h"
 #include "content/guests/census/census.h"
 #include "content/guests/sheets/sheets.h"
+#include "models/model/model.h"
 
 #define CASTING_DEEPEST 32
 #define CASTING_PARTS_MOST 2000000
@@ -16,6 +17,13 @@
 #define CASTING_RECTANGLE 224
 #define CASTING_INSTANCE 1001
 #define CASTING_COATS "m_Materials.Array.data["
+#define CASTING_COAT_FILE 2100000
+#define CASTING_TOP "//RootNode"
+#define CASTING_KIND_STEP 100000
+#define CASTING_KINDS 1000
+#define CASTING_DRAWN 23
+#define CASTING_SKINNED 137
+#define CASTING_MESH 43
 #define CASTING_MACHINE "m_Controller"
 
 namespace content {
@@ -34,6 +42,7 @@ namespace content {
 		stock::text path;
 		stock::text value;
 		guest_link link;
+		int64_t target = 0;
 
 	};
 
@@ -64,15 +73,31 @@ namespace content {
 
 	};
 
+	struct guest_dress {
+
+		stock::text name;
+		guest_link link;
+
+	};
+
+	struct guest_shape {
+
+		stock::text name;
+		stock::transform place;
+		stock::list < stock::text > looks;
+		stock::list < int64_t > ids;
+		stock::list < int64_t > drawn;
+
+	};
+
 	struct guest_model {
 
-		int32_t meshes = 0;
-		int32_t looks = 0;
-		stock::list < guest_link > coats;
+		stock::list < guest_shape > shapes;
+		stock::list < stock::text > looks;
+		stock::list < guest_dress > coats;
 		bool fine = false;
 		bool single = false;
 		stock::transform root;
-		stock::transform mesh;
 
 	};
 
@@ -139,7 +164,25 @@ namespace content {
 
 	bool casting_marks ( const stock::text& path, sheet& out );
 
-	void casting_model_coats ( const stock::text& path, stock::list < guest_link >& out );
+	void casting_model_shapes ( const models::model& from, guest_model& out );
+
+	int64_t casting_hash ( const char* kind, const stock::text& name, int32_t before );
+
+	void casting_shape_drawn ( const models::model& from, int32_t node, guest_shape& out );
+
+	void casting_model_marks ( const guest_census& census, const guest_file& file, guest_model& out );
+
+	void casting_shape_named ( const stock::text& name, int64_t id, guest_model& out );
+
+	void casting_model_coats ( const sheet& held, int32_t top, guest_model& out );
+
+	void casting_model_search ( const guest_census& census, const guest_file& file, guest_model& out );
+
+	int32_t casting_shape ( const guest_model& in, int64_t id );
+
+	int32_t casting_shape_of ( const guest_model& in, int64_t drawn );
+
+	void casting_dress ( stock::list < guest_dress >& to, const stock::text& name, const guest_link& link );
 
 	void casting_instance ( guest_company& company, const sheet& from, const sheet_page& page, guest_cast& out, int32_t depth );
 
