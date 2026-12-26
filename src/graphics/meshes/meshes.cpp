@@ -826,14 +826,15 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tfloat4 edge = mesh_lamps [ k + 3u ];\n"
 	"\t\tfloat3 to_lamp = place.xyz - from.world;\n"
 	"\t\tfloat gap = length ( to_lamp );\n"
-	"\t\tif ( gap >= place.w || ( lit & uint ( edge.w ) ) == 0u )\n"
+	"\t\tuint about = uint ( edge.w );\n"
+	"\t\tif ( gap >= place.w || ( lit & about & 65535u ) == 0u || ( from.baked.z > 0.0 && ( about & 131072u ) != 0u ) )\n"
 	"\t\t\tcontinue;\n"
 	"\t\tfloat3 l = to_lamp / max ( gap, 0.0001 );\n"
 	"\t\tfloat reach = gap / place.w;\n"
 	"\t\tfloat window = clamp ( 1.0 - reach * reach * reach * reach, 0.0, 1.0 );\n"
 	"\t\tfloat fade = window * window;\n"
 	"\t\tif ( tint.w < 1.5 )\n"
-	"\t\t\tfade = edge.w > 65535.5 ? fade / max ( gap * gap, 0.0001 ) : fade / ( 1.0 + 8.0 * reach * reach );\n"
+	"\t\t\tfade = ( about & 65536u ) != 0u ? fade / max ( gap * gap, 0.0001 ) : fade / ( 1.0 + 8.0 * reach * reach );\n"
 	"\t\tfloat4 made_of = mesh_lamps [ k + 5u ];\n"
 	"\t\tif ( tint.w > 1.5 && made_of.z < 1.5 && dot ( to_lamp, aim.xyz ) >= 0.0 )\n"
 	"\t\t\tcontinue;\n"
@@ -3348,6 +3349,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 
 		meshes_lamp_write ( light.lamps [ i ], written );
 		lampshades_lamp ( drawer, light.lamps [ i ], written );
+		written [ 15 ] += showing_holds ( drawer.baked, light.lamps [ i ].baked ) ? MESH_LAMP_BAKED : 0.0f;
 
 		if ( light.lamps [ i ].shadow_tiles > 0 )
 			written [ 13 ] = static_cast < float > ( tiles_at / 16 + light.lamps [ i ].shadow_first * MESH_LAMP_TILE_ROWS );

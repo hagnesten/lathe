@@ -122,6 +122,7 @@
 #define MESH_LAMP_TILE_ROWS 5
 #define MESH_LAYERS_ALL 0xffffu
 #define MESH_LAMP_REAL 65536.0f
+#define MESH_LAMP_BAKED 131072.0f
 #define MESH_ITEM_ADDS 131072.0f
 #define MESH_ITEM_MARK 262144.0f
 #define MESH_MARKS_MOST 63
@@ -315,6 +316,7 @@ namespace graphics {
 		int32_t shadow_first = -1;
 		int32_t shadow_tiles = 0;
 		uint64_t key = 0;
+		uint64_t baked = 0;
 		float weight = 0.0f;
 		uint32_t layers = MESH_LAYERS_ALL;
 		uint32_t casters = MESH_LAYERS_ALL;

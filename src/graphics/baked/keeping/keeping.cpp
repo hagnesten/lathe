@@ -87,6 +87,11 @@ void graphics::keeping_body ( const baked_light& from, stock::pack_writer& out )
 	for ( uint32_t one : from.corners )
 		out.u32 ( one );
 
+	out.u32 ( static_cast < uint32_t > ( from.lamps.count ( ) ) );
+
+	for ( uint64_t one : from.lamps )
+		out.u64 ( one );
+
 	out.finish ( );
 
 }
@@ -170,7 +175,18 @@ bool graphics::keeping_parts ( stock::pack_reader& from, kept_light& out ) {
 
 	}
 
-	return keeping_numbers ( from, corners, out.corners );
+	if ( !keeping_numbers ( from, corners, out.corners ) )
+		return false;
+
+	uint32_t lamps = from.left_bytes ( ) > 0 ? from.u32 ( ) : 0;
+
+	if ( from.failed || static_cast < int64_t > ( lamps ) * 8 > from.left_bytes ( ) )
+		return false;
+
+	for ( uint32_t i = 0; i < lamps; i++ )
+		out.lamps.push ( from.u64 ( ) );
+
+	return !from.failed;
 
 }
 

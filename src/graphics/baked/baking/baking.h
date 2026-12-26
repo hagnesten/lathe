@@ -25,6 +25,7 @@
 #define BAKING_INSIDE_MOST 0.1f
 #define BAKING_FILLS 8
 #define BAKING_WHOLE 65535.0f
+#define BAKING_LAMP_RAYS 64
 
 namespace graphics {
 
@@ -36,6 +37,7 @@ namespace graphics {
 		stock::list < baked_shape > shapes;
 		stock::list < baked_item > items;
 		stock::list < uint32_t > corners;
+		stock::list < uint64_t > lamps;
 		stock::list < stock::vector3 > texels;
 
 	};
@@ -104,6 +106,8 @@ namespace graphics {
 		stock::list < bake_layout > layouts;
 		stock::list < bake_placed > placed;
 		stock::list < models::pack_rect > rects;
+		stock::list < float > steps;
+		stock::list < int32_t > lamps;
 		stock::list < bake_texel > texels;
 		stock::vector2 strengths [ PATHS_ACROSS * PATHS_ACROSS ];
 
@@ -154,6 +158,12 @@ namespace graphics {
 	void baking_spot ( const baking& work, const bake_texel& texel, path_place& out );
 
 	stock::vector3 baking_around ( stock::vector3 normal, stock::vector3 faces, stock::random_state& random );
+
+	void baking_lamps ( baking& work );
+
+	stock::vector3 baking_aside ( const baking& work, const path_place& spot, float step, stock::random_state& random );
+
+	void baking_lamp ( const baking& work, const mesh_lamp& lamp, const path_place& spot, stock::random_state& random, bake_texel& texel );
 
 	void baking_gather ( const baking& work, int64_t number, bake_texel& texel );
 

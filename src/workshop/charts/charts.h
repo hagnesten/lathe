@@ -46,6 +46,10 @@ namespace workshop {
 
 	stock::text charts_file ( const stock::text& root, const document& doc );
 
+	bool charts_can_hold ( const world::world& in, world::entity one );
+
+	int32_t charts_slot ( world::world& in, world::entity one, const stock::vector3d& origin, const graphics::mesh_light& light, const graphics::baked_light& made );
+
 	int32_t charts_slots ( document& doc, const stock::list < world::entity >& marked, const graphics::baked_light& made );
 
 }

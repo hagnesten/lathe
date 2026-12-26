@@ -40,6 +40,7 @@ namespace graphics {
 		gpu::buffer no_points;
 		gpu::buffer points;
 		gpu::texture picture;
+		stock::list < uint64_t > lamps;
 		float strength = 0.0f;
 		int32_t points_binding = -1;
 		int32_t picture_binding = -1;
@@ -65,6 +66,8 @@ namespace graphics {
 	void showing_drop ( mesh_drawer& drawer, shown_bake& one );
 
 	void showing_pick ( mesh_drawer& drawer, stock::name file, float strength );
+
+	bool showing_holds ( const showing_state& state, uint64_t lamp );
 
 	bool showing_rests_on ( const mesh_drawer& drawer, const shown_bake& one, const stock::text& full );
 

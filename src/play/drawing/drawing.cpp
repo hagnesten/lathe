@@ -1960,6 +1960,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 				found.traced = light.traced;
 				found.real = light.unit != lathe::LIGHT_3D_PLAIN;
 				found.shade = stock::name ( world::cells_text ( in, light.shade ) );
+				found.baked = charting_lamp ( in, one, found );
 				found.spread = light.unit != lathe::LIGHT_3D_LUMENS ? 0.0f : light.kind == lathe::LIGHT_3D_SPOT ? ( 2.0f - found.outer - found.inner ) * 0.25f : 1.0f;
 				photometry_light ( light, found, shown, found.color );
 				found.weight = stock::sqrt ( found.position [ 0 ] * found.position [ 0 ] + found.position [ 1 ] * found.position [ 1 ] + found.position [ 2 ] * found.position [ 2 ] ) - found.range;

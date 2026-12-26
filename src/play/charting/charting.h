@@ -15,6 +15,8 @@ namespace play {
 
 	void charting_drawn ( const world::world& in, world::entity one, graphics::mesh_item& item );
 
+	uint64_t charting_lamp ( const world::world& in, world::entity one, const graphics::mesh_lamp& lamp );
+
 	uint64_t charting_key ( const world::world& in, world::entity one, const graphics::mesh_item& item );
 
 }

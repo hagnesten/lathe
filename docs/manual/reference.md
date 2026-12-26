@@ -2378,7 +2378,7 @@ Light of a scene worked out ahead and kept in a file
 
 ### baked_3d
 
-Something that never moves and holds baked light
+Something that never moves and holds baked light, or a lamp whose own light is baked
 
 | Field | Type | Default | What it does |
 | --- | --- | --- | --- |

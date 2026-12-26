@@ -18,6 +18,7 @@ bool graphics::baking_make ( bake_order& order, jobs::pool& on, baked_light& out
 	work.scene.root = order.root;
 	scenes_begin ( work.scene, order.light, &lens.columns [ 0 ].x );
 	paths_strengths ( work.strengths );
+	baking_lamps ( work );
 
 	for ( int32_t i = 0; i < order.sources.count ( ); i++ )
 		baking_add ( work, i );
@@ -184,6 +185,7 @@ bool graphics::baking_lay ( baking& work ) {
 	for ( int32_t i = 0; i < BAKING_TRIES; i++, fine *= BAKING_SHRINK ) {
 
 		work.rects.clear ( );
+		work.steps.clear ( );
 
 		for ( bake_placed& one : work.placed ) {
 
@@ -197,6 +199,7 @@ bool graphics::baking_lay ( baking& work ) {
 
 				models::unfolding_rect ( piece, models::unfolding_wide ( piece, one.place ) * own, rect );
 				work.rects.push ( rect );
+				work.steps.push ( 1.0f / own );
 
 			}
 
@@ -420,6 +423,91 @@ void graphics::baking_gather ( const baking& work, int64_t number, bake_texel& t
 
 	texel.light = sum / count;
 	texel.unsure = stock::max ( static_cast < float > ( squares / static_cast < double > ( count ) ) - middle * middle, 0.0f ) / count;
+
+	for ( int32_t i : work.lamps )
+		baking_lamp ( work, order.light.lamps [ i ], spot, random, texel );
+
+}
+
+void graphics::baking_lamps ( baking& work ) {
+
+	const stock::list < mesh_lamp >& lamps = work.order->light.lamps;
+
+	for ( int32_t i = 0; i < lamps.count ( ); i++ ) {
+
+		const mesh_lamp& one = lamps [ i ];
+
+		if ( !one.baked || paths_most ( { one.color [ 0 ], one.color [ 1 ], one.color [ 2 ] } ) <= 0.0f )
+			continue;
+
+		work.lamps.push ( i );
+		work.out->lamps.push ( one.baked );
+
+	}
+
+}
+
+stock::vector3 graphics::baking_aside ( const baking& work, const path_place& spot, float step, stock::random_state& random ) {
+
+	stock::vector3 x;
+	stock::vector3 y;
+	path_light way;
+
+	paths_across ( spot.faces, x, y );
+
+	stock::vector3 off = ( x * ( stock::random_unit ( random ) - 0.5f ) + y * ( stock::random_unit ( random ) - 0.5f ) ) * step;
+
+	way.away = stock::length ( off );
+	way.casters = MESH_LAYERS_ALL;
+
+	if ( way.away <= PATHS_NUDGE )
+		return spot.at;
+
+	way.toward = off / way.away;
+
+	return paths_open ( work.scene, spot, way, random ) ? spot.at + off : spot.at;
+
+}
+
+void graphics::baking_lamp ( const baking& work, const mesh_lamp& lamp, const path_place& spot, stock::random_state& random, bake_texel& texel ) {
+
+	const still_surface& surface = work.scene.surfaces [ work.scene.triangles [ texel.triangle ].surface ];
+	stock::vector3 middle = { lamp.position [ 0 ], lamp.position [ 1 ], lamp.position [ 2 ] };
+	int32_t rays = stock::clamp ( work.order->samples, 1, BAKING_LAMP_RAYS );
+	stock::vector3 sum;
+	double squares = 0.0;
+
+	if ( ( surface.layers & lamp.layers ) == 0 || stock::length ( middle - spot.at ) >= lamp.range + work.steps [ texel.piece ] )
+		return;
+
+	for ( int32_t i = 0; i < rays; i++ ) {
+
+		path_place from = spot;
+		path_light one;
+
+		from.at = baking_aside ( work, spot, work.steps [ texel.piece ], random );
+
+		if ( !paths_lamp_point ( lamp, from.at, random, one ) )
+			continue;
+
+		float facing = stock::dot ( spot.normal, one.toward );
+
+		if ( facing <= 0.0f || stock::dot ( spot.faces, one.toward ) <= 0.0f || !paths_open ( work.scene, from, one, random ) )
+			continue;
+
+		stock::vector3 lit = one.color * facing;
+		float most = paths_most ( lit );
+
+		sum = sum + lit;
+		squares += static_cast < double > ( most ) * static_cast < double > ( most );
+
+	}
+
+	float count = static_cast < float > ( rays );
+	float even = paths_most ( sum / count );
+
+	texel.light = texel.light + sum / count;
+	texel.unsure += stock::max ( static_cast < float > ( squares / static_cast < double > ( count ) ) - even * even, 0.0f ) / count;
 
 }
 

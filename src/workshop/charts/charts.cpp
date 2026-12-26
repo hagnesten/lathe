@@ -32,7 +32,7 @@ void workshop::charts_register ( action_registry& registry ) {
 		{
 			.name = "light_bake_mark",
 			.title = "Hold baked light",
-			.description = "Gives each selected mesh and model a baked_3d, so it holds baked light and throws it on others. Use it on what never moves. It is one step.",
+			.description = "Gives each selected mesh, model and lamp a baked_3d. A mesh or model then holds baked light and throws it on others, and a lamp's own light and shadows are baked too. Use it on what never moves. It is one step.",
 			.menu = "Entity/Light/Hold baked light",
 			.keywords = "bake lightmap static mark baked light hold",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_SELECTION,
@@ -41,7 +41,7 @@ void workshop::charts_register ( action_registry& registry ) {
 		{
 			.name = "light_bake",
 			.title = "Bake light",
-			.description = "Works out the light that comes from the sky and from other things for everything that is still or has a baked_3d, and keeps it in the file of the scene's bake_3d. The sun's and the lamps' own light stay live. It is one step.",
+			.description = "Works out the light that comes from the sky and from other things for everything that is still or has a baked_3d, and keeps it in the file of the scene's bake_3d. The sun's own light stays live, and so does that of each lamp without a baked_3d. It is one step.",
 			.menu = "Entity/Light/Bake light",
 			.keywords = "bake lightmap light global bounce indirect static",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
@@ -111,7 +111,7 @@ bool workshop::charts_mark ( action_context& at, const action_values&, action_re
 
 		world::entity one = journal_entity ( *at.doc, id );
 
-		if ( !one.valid ( ) || world::world_has ( in, one, in.types.baked_3d ) || !( world::world_has ( in, one, in.types.mesh_3d ) || world::world_has ( in, one, in.types.model_3d ) ) )
+		if ( !one.valid ( ) || world::world_has ( in, one, in.types.baked_3d ) || !charts_can_hold ( in, one ) )
 			continue;
 
 		if ( !journal_add ( *at.doc, id, "baked_3d" ) )
@@ -123,7 +123,7 @@ bool workshop::charts_mark ( action_context& at, const action_values&, action_re
 
 	if ( marked == 0 ) {
 
-		out.message = stock::text ( "select meshes or models that do not hold baked light yet" );
+		out.message = stock::text ( "select meshes, models or lamps that do not hold baked light yet; the sun stays live" );
 
 		return false;
 
@@ -132,6 +132,17 @@ bool workshop::charts_mark ( action_context& at, const action_values&, action_re
 	out.message = stock::writer ( ).number ( marked ).add ( marked == 1 ? " thing holds" : " things hold" ).add ( " baked light once it is baked" ).take ( );
 
 	return true;
+
+}
+
+bool workshop::charts_can_hold ( const world::world& in, world::entity one ) {
+
+	lathe::light_3d light;
+
+	if ( world::world_has ( in, one, in.types.mesh_3d ) || world::world_has ( in, one, in.types.model_3d ) )
+		return true;
+
+	return world::cells_read ( in, one, in.types.light_3d, light ) && ( light.kind == lathe::LIGHT_3D_POINT || light.kind == lathe::LIGHT_3D_SPOT || light.kind == lathe::LIGHT_3D_AREA );
 
 }
 
@@ -218,21 +229,37 @@ stock::text workshop::charts_file ( const stock::text& root, const document& doc
 
 }
 
+int32_t workshop::charts_slot ( world::world& in, world::entity one, const stock::vector3d& origin, const graphics::mesh_light& light, const graphics::baked_light& made ) {
+
+	graphics::mesh_item item;
+	uint64_t key = charts_item ( in, one, origin, item ) ? play::charting_key ( in, one, item ) : 0;
+
+	for ( int32_t i = 0; key && i < made.items.count ( ); i++ )
+		if ( made.items [ i ].key == key )
+			return i;
+
+	for ( const graphics::mesh_lamp& lamp : light.lamps )
+		for ( int32_t i = 0; lamp.baked && lamp.key == world::scene_key ( in, one ) && i < made.lamps.count ( ); i++ )
+			if ( made.lamps [ i ] == lamp.baked )
+				return i;
+
+	return -1;
+
+}
+
 int32_t workshop::charts_slots ( document& doc, const stock::list < world::entity >& marked, const graphics::baked_light& made ) {
 
 	world::world& in = *doc.in;
 	stock::vector3d origin = play::drawing_place ( in, marked [ 0 ] ).position;
+	graphics::mesh_light light;
 	int32_t held = 0;
+
+	play::drawing_light ( in, origin, lathe::photo_3d ( ), light );
 
 	for ( world::entity one : marked ) {
 
-		graphics::mesh_item item;
 		lathe::baked_3d now;
-		int32_t slot = -1;
-		uint64_t key = charts_item ( in, one, origin, item ) ? play::charting_key ( in, one, item ) : 0;
-
-		for ( int32_t i = 0; key && slot < 0 && i < made.items.count ( ); i++ )
-			slot = made.items [ i ].key == key ? i : -1;
+		int32_t slot = charts_slot ( in, one, origin, light, made );
 
 		held += slot >= 0 ? 1 : 0;
 		world::cells_read ( in, one, in.types.baked_3d, now );

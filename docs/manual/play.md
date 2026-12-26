@@ -1407,7 +1407,7 @@ Light that is thrown from thing to thing can also be worked out once, in the edi
 ![A room with baked light: the sun on the floor lights the ceiling, the far wall and the stands, and the ball throws bright shapes above it](../media/baked-light.png)
 
 1. Entity > Light > Baked light (`light_bake_create`) makes an entity with a `bake_3d`. A scene needs one.
-2. Select what never moves and use Entity > Still or moving (`still_mark`), which marks it and everything under it as [still](editor.md#still-and-moving-entities). The bake gives each still mesh and model a `baked_3d`. Entity > Light > Hold baked light (`light_bake_mark`) gives the selected ones a `baked_3d` alone, without calling them still.
+2. Select what never moves and use Entity > Still or moving (`still_mark`), which marks it and everything under it as [still](editor.md#still-and-moving-entities). The bake gives each still mesh and model a `baked_3d`. Entity > Light > Hold baked light (`light_bake_mark`) gives the selected ones a `baked_3d` alone, without calling them still. Lamps are baked only when they hold a `baked_3d` themselves, so select them with the rest there; see [below](#lamps-that-are-baked).
 3. Entity > Light > Bake light (`light_bake`) works the light out in the background; the status bar says how far it is. Stop baking light (`light_bake_stop`) ends it and leaves everything as it was. When it is done the scene shows it, as one step that Undo takes back.
 
 | Field of `bake_3d` | Default | What it is |
@@ -1424,7 +1424,7 @@ Light that is thrown from thing to thing can also be worked out once, in the edi
 | `finer` | 1 | points beside the rest: 2 for a carved wall one stands close to, 0.25 for a far hill |
 | `slot` | -1 | its place in the file, set by the bake |
 
-What is kept is the light that comes from the open sky, from glowing things, and from surfaces that the sun and the lamps light. The light of the sun and of each lamp itself stays live, with its shadows, so a lamp can still flicker and people still cast shadows; what it throws on from the walls stays as it was baked. Where a thing has baked light, `spill_3d`, creases and rooms add none of their own to it. Things without it, such as people, are lit by those as before.
+What is kept is the light that comes from the open sky, from glowing things, and from surfaces that the sun and the lamps light. The light of the sun and of each lamp without a `baked_3d` stays live itself, with its shadows, so a lamp can still flicker and people still cast shadows; what it throws on from the walls stays as it was baked. Where a thing has baked light, `spill_3d`, creases and rooms add none of their own to it. Things without it, such as people, are lit by those as before.
 
 - Only things that are still or have a `baked_3d` throw light in the bake. Mark everything that is large or bright and never moves. Turn `light` off in the `still` of a thing too small to be worth its points.
 - See-through things, animated models and cloth hold none.
@@ -1432,6 +1432,17 @@ What is kept is the light that comes from the open sky, from glowing things, and
 - Models need no second set of picture coordinates: the bake lays every mesh and model out flat itself.
 - The file is written into the shipped game with the scene. While a game runs from its folder, a new bake is read as soon as it is written.
 - `lathe do level.scene light_bake --project game.lathe` bakes without a window, for a build machine.
+
+#### Lamps that are baked
+
+![An archive of bookcases under 72 baked ceiling lamps, with soft shadows between the books, and a globe in the middle that the lamps light live](../media/baked-lamps.png)
+
+A point, spot or area light with a `baked_3d` has its own light and shadows baked along with the rest. Things that hold baked light then take the lamp from the file and no longer work it out, so a hall with a hundred ceiling lamps costs what a hall with none does. Wide lamps get the soft shadows of their size.
+
+People, doors and everything else without baked light are lit by the lamp as before, and the fog too. What is given up is on the baked surfaces: moving things throw no shadow of that lamp on them, they show no shine from it, and small bumps are lit from the front. Keep the few lamps live that people walk under, that flicker, or that must shine in a wet floor.
+
+- The sun, and lamps with a light profile, a picture or code of their own, stay live.
+- A lamp that is moved, turned or made another kind after the bake is live again, on top of the light it left in the file. Another color, strength or range shows on baked things only after the next bake.
 
 The Scene view shows the baked light by itself, and how fine it is as squares of one point each ([editor.md](editor.md#in-3d)).
 

@@ -152,7 +152,7 @@ constinit const char* const graphics::hazes_source =
 	"\t\t\tfloat area = 4.0 * side.w * edge.x;\n"
 	"\t\t\tfade *= max ( ahead, 0.0 ) * area / ( 3.14159265 * gap * gap + area );\n"
 	"\t\t} else {\n"
-	"\t\t\tfade = edge.w > 65535.5 ? fade / ( gap * gap + wide * wide ) : fade / ( 1.0 + 8.0 * reach * reach );\n"
+	"\t\t\tfade = ( uint ( edge.w ) & 65536u ) != 0u ? fade / ( gap * gap + wide * wide ) : fade / ( 1.0 + 8.0 * reach * reach );\n"
 	"\t\t\tif ( tint.w > 0.5 )\n"
 	"\t\t\t\tfade *= smoothstep ( aim.w, edge.x, ahead );\n"
 	"\t\t}\n"

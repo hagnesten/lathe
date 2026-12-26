@@ -34,6 +34,7 @@ namespace graphics {
 		stock::list < baked_shape > shapes;
 		stock::list < baked_item > items;
 		stock::list < uint32_t > corners;
+		stock::list < uint64_t > lamps;
 		stock::list < uint8_t > texels;
 
 	};

@@ -138,7 +138,7 @@ Movement and weapons ask `contender.alive` before they act. Online, the rules ru
 | `surround_3d` | A room that lights and is mirrored by what is inside it: `size`, `soft`, `strength`, `light`, `bounces`, `live`, `picture`; see [play.md](play.md#rooms-that-light-and-mirror) |
 | `flat_mirror_3d` | A flat mirror, a polished floor or still water that shows the scene before it: `size`, `strength`, `away`, `thick`; see [play.md](play.md#flat-mirrors) |
 | `bake_3d` | Light worked out once in the editor and kept in a file: `file`, `texels`, `samples`, `bounces`, `widest`, `strength`; see [play.md](play.md#baked-light) |
-| `baked_3d` | Marks a thing that never moves and holds baked light: `finer`, `slot`; see [play.md](play.md#baked-light) |
+| `baked_3d` | Marks a thing that never moves and holds baked light, or a lamp whose own light is baked: `finer`, `slot`; see [play.md](play.md#baked-light) |
 | `liquid_3d` | A liquid held by a closed mesh or model: `fill`, `sway`, `pace`, `damping`, `top`; see [materials.md](materials.md#liquids) |
 | `finish_3d` | The paint, wear and stickers of one item: `paint`, `wear`, `seed`, `detail`, `sticker_1` to `sticker_4` and their places; see [materials.md](materials.md#finishes) |
 | `material_3d` | The material a mesh or model wears: `file`, a `.material` file in the game's folder, and `own`, four numbers for its code; see [materials.md](materials.md) |

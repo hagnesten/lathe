@@ -286,6 +286,7 @@ void graphics::showing_pick ( mesh_drawer& drawer, stock::name file, float stren
 
 	state.points = state.no_points;
 	state.picture = gpu::texture ( );
+	state.lamps.clear ( );
 	state.strength = 0.0f;
 
 	for ( const shown_bake& one : state.files ) {
@@ -295,9 +296,20 @@ void graphics::showing_pick ( mesh_drawer& drawer, stock::name file, float stren
 
 		state.points = one.points;
 		state.picture = one.picture;
+		state.lamps = one.light.lamps;
 		state.strength = strength;
 
 	}
+
+}
+
+bool graphics::showing_holds ( const showing_state& state, uint64_t lamp ) {
+
+	for ( uint64_t one : state.lamps )
+		if ( lamp && one == lamp )
+			return true;
+
+	return false;
 
 }
 

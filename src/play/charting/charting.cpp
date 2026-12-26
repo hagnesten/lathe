@@ -60,6 +60,18 @@ void play::charting_drawn ( const world::world& in, world::entity one, graphics:
 
 }
 
+uint64_t play::charting_lamp ( const world::world& in, world::entity one, const graphics::mesh_lamp& lamp ) {
+
+	if ( !world::world_has ( in, one, in.types.baked_3d ) || !lamp.shade.empty ( ) )
+		return 0;
+
+	world::placed_transform placed = world::transforms_world ( in, one );
+	uint64_t key = stock::hash_bytes ( &placed.position, 24, static_cast < uint64_t > ( lamp.kind ) );
+
+	return stock::hash_bytes ( &placed.rotation, 16, key );
+
+}
+
 uint64_t play::charting_key ( const world::world& in, world::entity one, const graphics::mesh_item& item ) {
 
 	world::placed_transform placed = world::transforms_world ( in, one );
