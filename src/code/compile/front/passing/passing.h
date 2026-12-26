@@ -45,7 +45,11 @@ namespace code {
 
 	bool passing_is_arm ( const translation& t );
 
-	passed_shape passing_result_place ( const translation& t );
+	bool passing_placed ( translation& t, int32_t result, bool member );
+
+	passed_shape passing_result_place ( translation& t, int32_t result, bool member );
+
+	bool passing_opens ( const passing_state& state );
 
 	bool passing_by_address ( translation& t, int32_t type );
 
@@ -79,6 +83,6 @@ namespace code {
 
 	void passing_finish ( translation& t, passing_call& call );
 
-	void passing_insert ( translation& t, int32_t at );
+	void passing_insert ( translation& t, int32_t at, bool placed );
 
 }

@@ -6,6 +6,8 @@
 
 #define REACHES_ELF_AMD64 62
 #define REACHES_ELF_ARM64 183
+#define REACHES_X64_ENTRY 12
+#define REACHES_ARM_ENTRY 8
 
 namespace code {
 

@@ -2,10 +2,12 @@
 
 #include "code/compile/back/assemble/assemble.h"
 #include "code/compile/back/arm64/arm_encode/arm_encode.h"
+#include "code/compile/back/arm64/arm_unwinding/arm_unwinding.h"
 
 #define ARM_ASSEMBLE_PAGE 4096
 #define ARM_ASSEMBLE_SINGLE_PROBES 3
 #define ARM_ASSEMBLE_MOST_KEPT 20
+#define ARM_ASSEMBLE_HOMES 64
 #define ARM_ASSEMBLE_PAIR_PUSH 0xA9800000u
 #define ARM_ASSEMBLE_PAIR_POP 0xA8C00000u
 #define ARM_ASSEMBLE_PAIR_STORE 0xA9000000u
@@ -25,6 +27,9 @@ namespace code {
 		int64_t outgoing = 0;
 		int32_t base = ARM_SP;
 		bool takes_stack = false;
+		bool coded = false;
+		stock::list < arm_unwinding_step > entry;
+		stock::list < arm_unwinding_step > leaving;
 
 	};
 
@@ -40,11 +45,19 @@ namespace code {
 
 	void arm_assemble_probe ( encode_output& out, int64_t size );
 
-	void arm_assemble_prologue ( encode_output& out, const arm_assemble_frame& frame );
+	bool arm_assemble_together ( const arm_assemble_frame& frame, int32_t first, int32_t second );
 
-	void arm_assemble_epilogue ( encode_output& out, const arm_assemble_frame& frame );
+	void arm_assemble_note ( const encode_output& out, int32_t before, const arm_unwinding_step& step, stock::list < arm_unwinding_step >& into );
 
-	bool arm_assemble_body ( machine_function& from, const arm_assemble_frame& frame, const stock::list < uint8_t >& short_jumps, encode_output& out, stock::list < int32_t >& block_offsets, stock::list < int32_t >& jump_fixups, stock::list < int32_t >& landing, stock::writer& why );
+	void arm_assemble_resize ( encode_output& out, int64_t size );
+
+	void arm_assemble_name_handler ( const ir_function& from, assembled_function& out );
+
+	void arm_assemble_prologue ( encode_output& out, arm_assemble_frame& frame );
+
+	void arm_assemble_epilogue ( encode_output& out, arm_assemble_frame& frame );
+
+	bool arm_assemble_body ( machine_function& from, arm_assemble_frame& frame, const stock::list < uint8_t >& short_jumps, encode_output& out, stock::list < int32_t >& block_offsets, stock::list < int32_t >& jump_fixups, stock::list < int32_t >& landing, stock::writer& why );
 
 	bool arm_assemble_aims ( uint8_t kind, int64_t distance );
 

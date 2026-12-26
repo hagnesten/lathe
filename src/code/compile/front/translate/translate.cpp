@@ -40,7 +40,7 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 	out.predefined = true;
 
 	if ( settings.system == os::system_kind::WINDOWS )
-		out.openings.push ( support_frames );
+		out.openings.push ( settings.processor == os::processor_kind::ARM64 ? support_arm_frames : support_frames );
 
 	if ( settings.exceptions ) {
 		out.defines.push ( stock::text ( "__cpp_exceptions=199711L" ) );

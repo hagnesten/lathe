@@ -239,6 +239,7 @@ namespace code {
 		int32_t first = -1;
 		int64_t stack = -1;
 		bool skipped = false;
+		int32_t kept = 4;
 
 	};
 
@@ -250,6 +251,7 @@ namespace code {
 		int32_t integers = 0;
 		int32_t floats = 0;
 		int64_t stack = 0;
+		bool open = false;
 
 	};
 

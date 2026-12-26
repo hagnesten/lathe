@@ -56,7 +56,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	ir_type returned = deduce ? ir_type::NONE : passing_result ( t, result, member );
 	bool guards = t.exceptions && guards_written ( t, function_index );
 	bool contains = t.exceptions && !guards && one.made != function_made::THUNK && !throws_function ( t, function_index );
-	uint16_t returning = deduce ? 0 : passing_result_flags ( t, result );
+	uint16_t returning = deduce || memory ? 0 : passing_result_flags ( t, result );
 	ir_function& made = t.module.functions [ ir ];
 
 	t.module.symbols [ symbol ].function = ir;
@@ -86,6 +86,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	here.deduce_result = deduce;
 	here.passed.system = t.module.system;
 	here.passed.processor = t.module.processor;
+	here.passed.open = type.variadic;
 	here.contains = contains;
 	here.has_guards = guards;
 	t.emit = index;
@@ -95,7 +96,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	bool tables = structors_takes_tables ( t, function_index );
 
 	if ( memory && linux )
-		t.emissions [ index ].sret = passing_take ( t, passing_result_place ( t ), true );
+		t.emissions [ index ].sret = passing_take ( t, passing_result_place ( t, result, member ), true );
 
 	if ( member ) {
 
@@ -125,7 +126,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 		t.emissions [ index ].most_derived = passing_take ( t, passing_flag ( ), true );
 
 	if ( memory && !linux )
-		t.emissions [ index ].sret = passing_take ( t, passed_shape ( ), true );
+		t.emissions [ index ].sret = passing_take ( t, passing_result_place ( t, result, member ), true );
 
 	int32_t scope = scopes_add ( t, scope_kind::PARAMETERS, one.context, -1, function_index );
 

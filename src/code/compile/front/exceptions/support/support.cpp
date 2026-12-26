@@ -87,6 +87,84 @@ namespace __lathe_thrown {
 }
 )";
 
+const char code::support_arm_frames [ ] = R"(
+namespace __lathe_thrown {
+
+	typedef unsigned long long address;
+
+	struct record { unsigned code; unsigned flags; record* next; void* at; unsigned count; address given [ 15 ]; };
+	struct landing { address stack; address back; int choice; int spare; record* thrown; char* object; char* pointer; void* frame; };
+	struct catching { address stack; record* thrown; void* before; void* before_context; void* frame; char* pointer; };
+	struct dispatch { address at; address image; const unsigned* entry; address frame; address target; char* context; void* handler; const int* data; void* history; };
+
+	extern "C" void RtlUnwindEx ( void* frame, void* target, void* record, void* result, void* context, void* history );
+
+	__attribute__ ( ( naked ) ) inline void enter ( const char* pad, char* context, landing* at, address room ) {
+		asm ( "str x30, [sp, #-16]!; mov x9, sp; str x9, [x2, #8]; sub x9, x9, x3; str x9, [x2]\n"
+			"ldp x19, x20, [x1, #160]; ldp x21, x22, [x1, #176]; ldp x23, x24, [x1, #192]; ldp x25, x26, [x1, #208]; ldp x27, x28, [x1, #224]; ldr x29, [x1, #240]\n"
+			"ldr d8, [x1, #400]; ldr d9, [x1, #416]; ldr d10, [x1, #432]; ldr d11, [x1, #448]; ldr d12, [x1, #464]; ldr d13, [x1, #480]; ldr d14, [x1, #496]; ldr d15, [x1, #512]\n"
+			"br x0" );
+	}
+
+	__attribute__ ( ( naked ) ) inline void clean ( const char* pad, char* context, landing* at, address room, void ( *enters ) ( const char*, char*, landing*, address ) ) {
+		asm ( "stp x29, x30, [sp, #-160]!\n"
+			"stp x19, x20, [sp, #16]; stp x21, x22, [sp, #32]; stp x23, x24, [sp, #48]; stp x25, x26, [sp, #64]; stp x27, x28, [sp, #80]\n"
+			"stp d8, d9, [sp, #96]; stp d10, d11, [sp, #112]; stp d12, d13, [sp, #128]; stp d14, d15, [sp, #144]\n"
+			"blr x4\n"
+			"ldp x19, x20, [sp, #16]; ldp x21, x22, [sp, #32]; ldp x23, x24, [sp, #48]; ldp x25, x26, [sp, #64]; ldp x27, x28, [sp, #80]\n"
+			"ldp d8, d9, [sp, #96]; ldp d10, d11, [sp, #112]; ldp d12, d13, [sp, #128]; ldp d14, d15, [sp, #144]\n"
+			"ldp x29, x30, [sp], #160; ret" );
+	}
+
+	__attribute__ ( ( naked ) ) inline void resume ( address back, address ) {
+		asm ( "mov sp, x0; ldr x30, [sp], #16; ret" );
+	}
+
+	struct guarding { address stack; address back; int choice; unsigned code; record* thrown; char* context; };
+
+	inline void visit ( const char* pad, char* frame, guarding* at, address room ) {
+		alignas ( 16 ) char context [ 912 ];
+		*( char** ) ( context + 240 ) = frame;
+		clean ( pad, context, ( landing* ) at, room, enter );
+	}
+
+	inline bool around ( const int* data, int index, int place ) {
+		const int* one = data + 4;
+		for ( int i = 0; i < data [ 3 ]; i++, one += 5 )
+			if ( one [ 2 ] == index && place >= one [ 0 ] && place < one [ 1 ] ) return true;
+		return false;
+	}
+
+	inline int guard ( record* thrown, char* frame, char* context, dispatch* from ) {
+		const int* data = from->data;
+		const int* one = data + 4;
+		const char* start = ( const char* ) from->image + *from->entry;
+		guarding& at = *( guarding* ) ( frame + data [ 0 ] );
+		int place = ( int ) ( from->at - ( address ) start ) - ( from->at != ( address ) thrown->at );
+		int target = thrown->flags & 0x20 ? ( int ) ( from->target - ( address ) start ) : -1;
+		for ( int i = 0; i < data [ 3 ]; i++, one += 5 ) {
+			if ( place < one [ 0 ] || place >= one [ 1 ] ) continue;
+			if ( thrown->flags & 0x66 ) {
+				if ( one [ 3 ] ) continue;
+				if ( around ( data, one [ 2 ], target ) ) return 1;
+				visit ( start + one [ 4 ], frame - data [ 2 ], &at, data [ 1 ] );
+			} else if ( one [ 3 ] ) {
+				at.thrown = thrown;
+				at.context = context;
+				at.code = thrown->code;
+				visit ( start + one [ 3 ], frame - data [ 2 ], &at, data [ 1 ] );
+				if ( at.choice < 0 ) return 0;
+				if ( at.choice == 0 ) continue;
+				alignas ( 16 ) char room [ 1232 ];
+				RtlUnwindEx ( frame, ( void* ) ( start + one [ 4 ] ), thrown, nullptr, room, from->history );
+			}
+		}
+		return 1;
+	}
+
+}
+)";
+
 const char code::support_text [ ] = R"(
 namespace __lathe_thrown {
 

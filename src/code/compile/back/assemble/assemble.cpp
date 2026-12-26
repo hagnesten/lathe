@@ -102,6 +102,9 @@ void code::assemble_relocate ( const machine_rules& rules, const encode_output& 
 
 void code::assemble_name_handler ( const ir_function& from, assembled_function& out ) {
 
-	x64_assemble_name_handler ( from, out );
+	if ( out.above > 0 )
+		arm_assemble_name_handler ( from, out );
+	else
+		x64_assemble_name_handler ( from, out );
 
 }

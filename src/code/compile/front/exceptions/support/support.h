@@ -40,6 +40,8 @@ namespace code {
 
 	extern const char support_frames [ ];
 
+	extern const char support_arm_frames [ ];
+
 	extern const char support_text [ ];
 
 	extern const support_outside support_outside_names [ SUPPORT_OUTSIDE_COUNT ];

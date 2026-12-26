@@ -9,6 +9,84 @@ bool code::arm_reaches_in_code ( uint16_t kind ) {
 
 }
 
+int64_t code::arm_reaches_written ( const uint8_t* at, uint16_t kind ) {
+
+	uint32_t word = coff_get32 ( at );
+	int64_t number = word >> 10 & 0xFFFu;
+
+	switch ( kind ) {
+
+		case COFF_ARM64_PAGE_REL21:
+		case COFF_ARM64_REL21: return static_cast < int32_t > ( ( word >> 5 & 0x7FFFFu ) << 13 | ( word >> 29 & 3u ) << 11 ) >> 11;
+		case COFF_ARM64_PAGE_ADD:
+		case COFF_ARM64_SECREL_LOW12: return number;
+		case COFF_ARM64_SECREL_HIGH12: return number << 12;
+		case COFF_ARM64_PAGE_LOAD:
+		case COFF_ARM64_SECREL_LOAD: return number << arm_reaches_load_size ( word );
+		default: return 0;
+
+	}
+
+}
+
+void code::arm_reaches_keep ( uint8_t* at, uint16_t kind, int64_t addend ) {
+
+	uint32_t low = static_cast < uint32_t > ( addend & 4095 );
+
+	switch ( kind ) {
+
+		case COFF_ARM64_PAGE_REL21:
+		case COFF_ARM64_REL21: return arm_reaches_put_page ( at, addend );
+		case COFF_ARM64_PAGE_ADD:
+		case COFF_ARM64_SECREL_LOW12: return arm_reaches_put ( at, 0x003FFC00u, low << 10 );
+		case COFF_ARM64_SECREL_HIGH12: return arm_reaches_put ( at, 0x003FFC00u, static_cast < uint32_t > ( addend >> 12 & 4095 ) << 10 );
+		case COFF_ARM64_PAGE_LOAD:
+		case COFF_ARM64_SECREL_LOAD: return arm_reaches_put ( at, 0x003FFC00u, low >> arm_reaches_load_size ( coff_get32 ( at ) ) << 10 );
+		default: return;
+
+	}
+
+}
+
+code::coff_object code::arm_reaches_settle ( const coff_object& from ) {
+
+	coff_object made = from;
+
+	for ( coff_section& one : made.sections ) {
+
+		for ( coff_relocation& moved : one.relocations ) {
+
+			if ( moved.addend == 0 )
+				continue;
+
+			bool branches = moved.kind == COFF_ARM64_BRANCH26 || moved.kind == COFF_ARM64_BRANCH19 || moved.kind == COFF_ARM64_BRANCH14;
+
+			if ( branches || moved.addend < 0 || moved.addend >= ARM_REACHES_MOST_WRITTEN ) {
+
+				const coff_symbol owner = made.symbols [ moved.symbol ];
+
+				if ( owner.section > 0 ) {
+
+					moved.symbol = coff_add_symbol ( made, "$place", owner.section, static_cast < uint32_t > ( owner.value + moved.addend ), COFF_STORAGE_STATIC );
+					moved.addend = 0;
+
+					continue;
+
+				}
+
+			}
+
+			arm_reaches_keep ( one.bytes.data ( ) + moved.offset, moved.kind, moved.addend );
+			moved.addend = 0;
+
+		}
+
+	}
+
+	return made;
+
+}
+
 uint16_t code::arm_reaches_kind_of ( uint32_t kind, bool note ) {
 
 	switch ( kind ) {

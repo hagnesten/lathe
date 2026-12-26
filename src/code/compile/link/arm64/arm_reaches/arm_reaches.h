@@ -41,6 +41,7 @@
 #define ARM_REACHES_ASKED_REST 0x106
 #define ARM_REACHES_APART 0x107
 #define ARM_REACHES_THUNK 16
+#define ARM_REACHES_MOST_WRITTEN 1048576
 #define ARM_REACHES_ADD 0x91000000u
 #define ARM_REACHES_HIGH_NUMBER 0xD2A00000u
 #define ARM_REACHES_LOW_NUMBER 0xF2800000u
@@ -48,6 +49,12 @@
 namespace code {
 
 	bool arm_reaches_in_code ( uint16_t kind );
+
+	int64_t arm_reaches_written ( const uint8_t* at, uint16_t kind );
+
+	void arm_reaches_keep ( uint8_t* at, uint16_t kind, int64_t addend );
+
+	coff_object arm_reaches_settle ( const coff_object& from );
 
 	uint16_t arm_reaches_kind_of ( uint32_t kind, bool note );
 

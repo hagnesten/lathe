@@ -138,6 +138,7 @@ SOURCES = \
 	src/code/compile/back/arm64/arm_pieces/arm_pieces.cpp \
 	src/code/compile/back/arm64/arm_rules/arm_rules.cpp \
 	src/code/compile/back/arm64/arm_select/arm_select.cpp \
+	src/code/compile/back/arm64/arm_unwinding/arm_unwinding.cpp \
 	src/code/compile/back/arm64/arm_words/arm_words.cpp \
 	src/code/compile/back/arranging/arranging.cpp \
 	src/code/compile/back/assemble/assemble.cpp \
@@ -2158,6 +2159,7 @@ HEADERS = \
 	src/code/compile/back/arm64/arm_pieces/arm_pieces.h \
 	src/code/compile/back/arm64/arm_rules/arm_rules.h \
 	src/code/compile/back/arm64/arm_select/arm_select.h \
+	src/code/compile/back/arm64/arm_unwinding/arm_unwinding.h \
 	src/code/compile/back/arm64/arm_words/arm_words.h \
 	src/code/compile/back/arranging/arranging.h \
 	src/code/compile/back/assemble/assemble.h \

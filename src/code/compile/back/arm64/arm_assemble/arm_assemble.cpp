@@ -9,10 +9,11 @@ void code::arm_assemble_layout ( machine_function& from, arm_assemble_frame& fra
 			clobbered |= one.op == machine_op::RAW ? one.clobbers : 0;
 
 	from.saved |= clobbered & ARM_RULES_SAVED;
-	frame.takes_stack = from.takes_stack;
-	frame.base = from.takes_stack ? ARM_X29 : ARM_SP;
+	frame.coded = from.coded;
+	frame.takes_stack = from.takes_stack || ( from.coded && from.based );
+	frame.base = frame.takes_stack ? ARM_X29 : ARM_SP;
 
-	if ( from.calls || from.takes_stack || from.based || from.saved != 0 || ( clobbered & ( 1ull << ARM_X30 | 1ull << ARM_X29 ) ) != 0 ) {
+	if ( from.calls || from.homed || from.takes_stack || from.based || from.saved != 0 || ( clobbered & ( 1ull << ARM_X30 | 1ull << ARM_X29 ) ) != 0 ) {
 
 		frame.kept [ frame.kept_count++ ] = ARM_X29;
 		frame.kept [ frame.kept_count++ ] = ARM_X30;
@@ -27,7 +28,7 @@ void code::arm_assemble_layout ( machine_function& from, arm_assemble_frame& fra
 		if ( from.saved & ( 1ull << reg ) )
 			frame.kept [ frame.kept_count++ ] = reg;
 
-	frame.kept_size = ( frame.kept_count * 8 + 15 ) / 16 * 16;
+	frame.kept_size = ( frame.kept_count * 8 + 15 ) / 16 * 16 + ( from.homed ? ARM_ASSEMBLE_HOMES : 0 );
 
 	int64_t offset = ( ( from.calls ? from.outgoing : 0 ) + 15 ) / 16 * 16;
 
@@ -156,28 +157,70 @@ void code::arm_assemble_probe ( encode_output& out, int64_t size ) {
 
 }
 
-void code::arm_assemble_prologue ( encode_output& out, const arm_assemble_frame& frame ) {
+bool code::arm_assemble_together ( const arm_assemble_frame& frame, int32_t first, int32_t second ) {
+
+	return second >= 0 && ( first >= ARM_V0 ) == ( second >= ARM_V0 ) && ( !frame.coded || second == first + 1 );
+
+}
+
+void code::arm_assemble_note ( const encode_output& out, int32_t before, const arm_unwinding_step& step, stock::list < arm_unwinding_step >& into ) {
+
+	for ( int32_t i = before + 4; i < out.bytes.count ( ); i += 4 )
+		into.push ( arm_unwinding_step ( ) );
+
+	into.push ( step );
+
+}
+
+void code::arm_assemble_resize ( encode_output& out, int64_t size ) {
+
+	int64_t most = size < 0 ? -size : size;
+
+	if ( most >= 16777216 || most % ARM_ASSEMBLE_PAGE == 0 || most < ARM_ASSEMBLE_PAGE ) {
+
+		arm_encode_sum ( out, ARM_SP, ARM_SP, size, ARM_X16 );
+
+		return;
+
+	}
+
+	arm_encode_sum ( out, ARM_X16, ARM_SP, size, ARM_X17 );
+	arm_encode_sum ( out, ARM_SP, ARM_X16, 0, ARM_X17 );
+
+}
+
+void code::arm_assemble_prologue ( encode_output& out, arm_assemble_frame& frame ) {
+
+	frame.entry.clear ( );
 
 	for ( int32_t i = 0; i < frame.kept_count; i += 2 ) {
 
 		int32_t first = frame.kept [ i ];
 		int32_t second = i + 1 < frame.kept_count ? frame.kept [ i + 1 ] : -1;
+		int32_t before = out.bytes.count ( );
 
 		if ( i == 0 ) {
 
 			arm_assemble_pair ( out, ARM_ASSEMBLE_PAIR_PUSH, first, second, -frame.kept_size );
+			arm_assemble_note ( out, before, arm_unwinding_saved ( first, second, frame.kept_size, true ), frame.entry );
 			out.moves.push ( { out.bytes.count ( ), frame_move::GROWN, -1, frame.kept_size } );
 
-		} else if ( second >= 0 && ( first >= ARM_V0 ) == ( second >= ARM_V0 ) ) {
+		} else if ( arm_assemble_together ( frame, first, second ) ) {
 
 			arm_assemble_pair ( out, ARM_ASSEMBLE_PAIR_STORE, first, second, i * 8 );
+			arm_assemble_note ( out, before, arm_unwinding_saved ( first, second, i * 8, false ), frame.entry );
 
 		} else {
 
 			arm_encode_memory ( out, ARM_STORE_NUMBER, ARM_STORE_NEAR, ARM_STORE_INDEXED, 8, first, machine_memory ( ARM_SP, i * 8, 8 ) );
+			arm_assemble_note ( out, before, arm_unwinding_saved ( first, -1, i * 8, false ), frame.entry );
 
-			if ( second >= 0 )
+			if ( second >= 0 ) {
+
 				arm_encode_memory ( out, ARM_STORE_NUMBER, ARM_STORE_NEAR, ARM_STORE_INDEXED, 8, second, machine_memory ( ARM_SP, i * 8 + 8, 8 ) );
+				frame.entry.push ( arm_unwinding_saved ( second, -1, i * 8 + 8, false ) );
+
+			}
 
 		}
 
@@ -188,25 +231,22 @@ void code::arm_assemble_prologue ( encode_output& out, const arm_assemble_frame&
 
 	}
 
-	if ( frame.kept_count > 0 && !frame.takes_stack )
+	if ( frame.kept_count > 0 && !frame.takes_stack ) {
+
 		arm_encode_sum ( out, ARM_X29, ARM_SP, 0, ARM_X16 );
+		frame.entry.push ( arm_unwinding_one ( ARM_UNWINDING_FRAME ) );
+
+	}
 
 	if ( frame.size > 0 ) {
+
+		int32_t before = out.bytes.count ( );
 
 		if ( frame.size >= ARM_ASSEMBLE_PAGE )
 			arm_assemble_probe ( out, frame.size );
 
-		if ( frame.size >= 16777216 || frame.size % ARM_ASSEMBLE_PAGE == 0 || frame.size < ARM_ASSEMBLE_PAGE ) {
-
-			arm_encode_sum ( out, ARM_SP, ARM_SP, -frame.size, ARM_X16 );
-
-		} else {
-
-			arm_encode_sum ( out, ARM_X16, ARM_SP, -frame.size, ARM_X17 );
-			arm_encode_sum ( out, ARM_SP, ARM_X16, 0, ARM_X17 );
-
-		}
-
+		arm_assemble_resize ( out, -frame.size );
+		arm_assemble_note ( out, before, arm_unwinding_grown ( frame.size ), frame.entry );
 		out.moves.push ( { out.bytes.count ( ), frame_move::GROWN, -1, frame.size + frame.kept_size } );
 
 	}
@@ -214,31 +254,33 @@ void code::arm_assemble_prologue ( encode_output& out, const arm_assemble_frame&
 	if ( frame.takes_stack ) {
 
 		arm_encode_sum ( out, ARM_X29, ARM_SP, 0, ARM_X16 );
+		frame.entry.push ( arm_unwinding_one ( ARM_UNWINDING_FRAME ) );
 		out.moves.push ( { out.bytes.count ( ), frame_move::BASED, ARM_X29 } );
 
 	}
 
 }
 
-void code::arm_assemble_epilogue ( encode_output& out, const arm_assemble_frame& frame ) {
+void code::arm_assemble_epilogue ( encode_output& out, arm_assemble_frame& frame ) {
 
-	if ( frame.takes_stack )
+	out.leaves.push ( out.bytes.count ( ) );
+	frame.leaving.clear ( );
+
+	if ( frame.takes_stack ) {
+
 		arm_encode_sum ( out, ARM_SP, ARM_X29, 0, ARM_X16 );
+		frame.leaving.push ( arm_unwinding_one ( ARM_UNWINDING_FRAME ) );
+
+	}
 
 	out.moves.push ( { out.bytes.count ( ), frame_move::LEAVING } );
 
 	if ( frame.size > 0 ) {
 
-		if ( frame.size >= 16777216 || frame.size % ARM_ASSEMBLE_PAGE == 0 || frame.size < ARM_ASSEMBLE_PAGE ) {
+		int32_t before = out.bytes.count ( );
 
-			arm_encode_sum ( out, ARM_SP, ARM_SP, frame.size, ARM_X16 );
-
-		} else {
-
-			arm_encode_sum ( out, ARM_X16, ARM_SP, frame.size, ARM_X17 );
-			arm_encode_sum ( out, ARM_SP, ARM_X16, 0, ARM_X17 );
-
-		}
+		arm_assemble_resize ( out, frame.size );
+		arm_assemble_note ( out, before, arm_unwinding_grown ( frame.size ), frame.leaving );
 
 	}
 
@@ -249,21 +291,29 @@ void code::arm_assemble_epilogue ( encode_output& out, const arm_assemble_frame&
 
 		int32_t first = frame.kept [ i ];
 		int32_t second = i + 1 < frame.kept_count ? frame.kept [ i + 1 ] : -1;
+		int32_t before = out.bytes.count ( );
 
 		if ( i == 0 ) {
 
 			arm_assemble_pair ( out, ARM_ASSEMBLE_PAIR_POP, first, second, frame.kept_size );
+			arm_assemble_note ( out, before, arm_unwinding_saved ( first, second, frame.kept_size, true ), frame.leaving );
 
-		} else if ( second >= 0 && ( first >= ARM_V0 ) == ( second >= ARM_V0 ) ) {
+		} else if ( arm_assemble_together ( frame, first, second ) ) {
 
 			arm_assemble_pair ( out, ARM_ASSEMBLE_PAIR_LOAD, first, second, i * 8 );
+			arm_assemble_note ( out, before, arm_unwinding_saved ( first, second, i * 8, false ), frame.leaving );
 
 		} else {
 
 			arm_encode_memory ( out, ARM_LOAD_NUMBER, ARM_LOAD_NEAR, ARM_LOAD_INDEXED, 8, first, machine_memory ( ARM_SP, i * 8, 8 ) );
+			arm_assemble_note ( out, before, arm_unwinding_saved ( first, -1, i * 8, false ), frame.leaving );
 
-			if ( second >= 0 )
+			if ( second >= 0 ) {
+
 				arm_encode_memory ( out, ARM_LOAD_NUMBER, ARM_LOAD_NEAR, ARM_LOAD_INDEXED, 8, second, machine_memory ( ARM_SP, i * 8 + 8, 8 ) );
+				frame.leaving.push ( arm_unwinding_saved ( second, -1, i * 8 + 8, false ) );
+
+			}
 
 		}
 
@@ -282,7 +332,15 @@ void code::arm_assemble_epilogue ( encode_output& out, const arm_assemble_frame&
 
 }
 
-bool code::arm_assemble_body ( machine_function& from, const arm_assemble_frame& frame, const stock::list < uint8_t >& short_jumps, encode_output& out, stock::list < int32_t >& block_offsets, stock::list < int32_t >& jump_fixups, stock::list < int32_t >& landing, stock::writer& why ) {
+void code::arm_assemble_name_handler ( const ir_function& from, assembled_function& out ) {
+
+	out.unwind [ 2 ] |= ARM_UNWINDING_HANDLER;
+	out.unwind_relocations.push ( { out.unwind.count ( ), from.handler } );
+	assemble_push32 ( out.unwind, 0 );
+
+}
+
+bool code::arm_assemble_body ( machine_function& from, arm_assemble_frame& frame, const stock::list < uint8_t >& short_jumps, encode_output& out, stock::list < int32_t >& block_offsets, stock::list < int32_t >& jump_fixups, stock::list < int32_t >& landing, stock::writer& why ) {
 
 	int32_t blocks = from.blocks.count ( );
 	stock::list < int32_t > next;
@@ -293,6 +351,7 @@ bool code::arm_assemble_body ( machine_function& from, const arm_assemble_frame&
 	out.fixups.clear ( );
 	out.places.clear ( );
 	out.moves.clear ( );
+	out.leaves.clear ( );
 	out.guards.clear ( );
 	block_offsets.fill ( blocks, 0 );
 	jump_fixups.clear ( );
@@ -518,7 +577,7 @@ bool code::arm_assemble_function ( machine_function& from, assembled_function& o
 
 	out.frame = frame.size;
 	out.landing.clear ( );
-	out.exception_offset = from.exception_slot >= 0 && from.exception_slot < from.slots.count ( ) ? from.slots [ from.exception_slot ].offset : -1;
+	out.exception_offset = from.exception_slot >= 0 && from.exception_slot < from.slots.count ( ) ? from.slots [ from.exception_slot ].offset - frame.size - frame.kept_size : -1;
 
 	for ( int32_t i = 0; i < landing.count ( ); i += 3 ) {
 
@@ -530,6 +589,20 @@ bool code::arm_assemble_function ( machine_function& from, assembled_function& o
 
 	out.outgoing = frame.outgoing;
 	out.based = frame.base == ARM_X29;
+
+	if ( from.coded ) {
+
+		out.above = frame.size + frame.kept_size;
+
+		if ( !arm_unwinding_write ( frame.entry, frame.leaving, encoded.leaves, out.bytes.count ( ), out.unwind ) ) {
+
+			why.add ( "its code is too long for unwind data" );
+
+			return false;
+
+		}
+
+	}
 
 	return true;
 

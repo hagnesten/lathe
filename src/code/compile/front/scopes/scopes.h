@@ -102,6 +102,8 @@ namespace code {
 
 	bool scopes_trivial_return ( const translation& t, int32_t type );
 
+	bool scopes_open_return ( const translation& t, int32_t type );
+
 	bool scopes_fixed ( const translation& t, int32_t type );
 
 	int32_t scopes_fixed_field ( const translation& t, int32_t type );

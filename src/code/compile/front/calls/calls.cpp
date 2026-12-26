@@ -197,7 +197,7 @@ void code::calls_pass_rest ( translation& t, passing_call& call, const operand& 
 
 	int32_t passed = passing_by_address ( t, value.type ) ? convert_address ( t, value ).value : convert_materialize ( t, value );
 
-	if ( floating && !open && t.module.system == os::system_kind::WINDOWS )
+	if ( floating && !open && t.module.system == os::system_kind::WINDOWS && !passing_is_arm ( t ) )
 		passing_give ( t, call, passed_shape ( ), lower_add ( t, ir_op::BITS, ir_type::I64, passed ) );
 	else
 		passing_give ( t, call, passing_shape ( t, value.type ), passed );
@@ -404,12 +404,13 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 
 	call.state.system = t.module.system;
 	call.state.processor = t.module.processor;
+	call.state.open = type.variadic;
 
 	if ( memory )
 		sret = lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) );
 
 	if ( memory && linux )
-		passing_give ( t, call, passing_result_place ( t ), sret );
+		passing_give ( t, call, passing_result_place ( t, result, member ), sret );
 
 	if ( member )
 		passing_give ( t, call, passed_shape ( ), this_value );
@@ -418,7 +419,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 		passing_give ( t, call, linux ? passed_shape ( ) : passing_flag ( ), hidden );
 
 	if ( memory && !linux )
-		passing_give ( t, call, passed_shape ( ), sret );
+		passing_give ( t, call, passing_result_place ( t, result, member ), sret );
 
 	int32_t depth = cleanup_depth ( t );
 
@@ -473,7 +474,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	if ( called >= 0 && ( linux ? type.variadic : open ) )
 		lower_function ( t )->values [ called ].flags |= IR_COUNTED;
 
-	if ( called >= 0 && memory && passing_is_arm ( t ) )
+	if ( called >= 0 && memory && passing_placed ( t, result, member ) )
 		lower_function ( t )->values [ called ].flags |= IR_PLACED;
 
 	if ( ( type.qualifiers & TYPES_NOEXCEPT ) == 0 )
@@ -536,7 +537,7 @@ int32_t code::calls_forward ( translation& t, int32_t callee, int32_t symbol, in
 	call.state.processor = t.module.processor;
 
 	if ( sret >= 0 && linux )
-		passing_give ( t, call, passing_result_place ( t ), sret );
+		passing_give ( t, call, passing_result_place ( t, type.base, true ), sret );
 
 	passing_give ( t, call, passed_shape ( ), self );
 
@@ -553,10 +554,10 @@ int32_t code::calls_forward ( translation& t, int32_t callee, int32_t symbol, in
 
 	int32_t called = lower_call ( t, passing_result ( t, type.base, true ), callee, symbol, call.values.data ( ), call.values.count ( ) );
 
-	if ( called >= 0 && sret >= 0 && passing_is_arm ( t ) )
+	if ( called >= 0 && sret >= 0 && passing_placed ( t, type.base, true ) )
 		lower_function ( t )->values [ called ].flags |= IR_PLACED;
 
-	if ( passing_result_flags ( t, type.base ) != 0 )
+	if ( !passing_in_memory ( t, type.base, true ) && passing_result_flags ( t, type.base ) != 0 )
 		return passing_keep ( t, type.base, called );
 
 	return passing_result ( t, type.base, true ) == ir_type::NONE ? -1 : called;

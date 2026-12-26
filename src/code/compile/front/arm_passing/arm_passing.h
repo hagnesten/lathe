@@ -22,6 +22,14 @@ namespace code {
 
 	passed_shape arm_passing_shape ( translation& t, int32_t type );
 
+	passed_shape arm_passing_open ( const passed_shape& given );
+
+	passed_shape arm_passing_open_value ( translation& t, const passed_shape& given, int32_t& value );
+
+	bool arm_passing_permitted ( translation& t, int32_t type );
+
+	int32_t arm_passing_rest_next ( translation& t, int32_t list, const passed_shape& shape );
+
 	uint16_t arm_passing_result_flags ( const passed_shape& shape );
 
 	passed_place arm_passing_place ( passing_state& state, const passed_shape& shape );

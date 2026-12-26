@@ -1,4 +1,5 @@
 #include "code/compile/link/coff/coff.h"
+#include "code/compile/link/arm64/arm_reaches/arm_reaches.h"
 #include "code/compile/link/reaches/reaches.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -406,6 +407,9 @@ bool code::coff_read ( const uint8_t* bytes, int64_t size, const char* path, cof
 			}
 
 			moved.symbol = raw_to_mine [ static_cast < int32_t > ( raw ) ];
+
+			if ( out.machine == COFF_MACHINE_ARM64 && arm_reaches_in_code ( moved.kind ) )
+				moved.addend = arm_reaches_written ( one.bytes.data ( ) + moved.offset, moved.kind );
 
 		}
 

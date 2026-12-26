@@ -47,15 +47,27 @@ int64_t code::passing_result_room ( const passed_shape& shape ) {
 
 bool code::passing_is_arm ( const translation& t ) {
 
-	return t.module.processor == os::processor_kind::ARM64 && t.module.system == os::system_kind::LINUX;
+	return t.module.processor == os::processor_kind::ARM64;
 
 }
 
-code::passed_shape code::passing_result_place ( const translation& t ) {
+bool code::passing_placed ( translation& t, int32_t result, bool member ) {
+
+	return passing_is_arm ( t ) && ( t.module.system == os::system_kind::LINUX || ( !member && scopes_open_return ( t, result ) ) );
+
+}
+
+bool code::passing_opens ( const passing_state& state ) {
+
+	return state.open && state.processor == os::processor_kind::ARM64 && state.system == os::system_kind::WINDOWS;
+
+}
+
+code::passed_shape code::passing_result_place ( translation& t, int32_t result, bool member ) {
 
 	passed_shape made;
 
-	if ( passing_is_arm ( t ) )
+	if ( passing_placed ( t, result, member ) )
 		made.kind = passed_kind::RESULT;
 
 	return made;
@@ -64,7 +76,7 @@ code::passed_shape code::passing_result_place ( const translation& t ) {
 
 bool code::passing_by_address ( translation& t, int32_t type ) {
 
-	return types_is_record ( t.types, type ) || lower_type ( t, type ) == ir_type::I128 || ( vectors_is ( t, type ) && t.module.system == os::system_kind::WINDOWS );
+	return types_is_record ( t.types, type ) || lower_type ( t, type ) == ir_type::I128 || ( vectors_is ( t, type ) && t.module.system == os::system_kind::WINDOWS && !passing_is_arm ( t ) );
 
 }
 
@@ -234,7 +246,7 @@ code::passed_shape code::passing_shape ( translation& t, int32_t type ) {
 
 bool code::passing_lanes ( const translation& t, int32_t type ) {
 
-	if ( t.module.system != os::system_kind::WINDOWS || !types_is_record ( t.types, type ) )
+	if ( t.module.system != os::system_kind::WINDOWS || passing_is_arm ( t ) || !types_is_record ( t.types, type ) )
 		return false;
 
 	const record& one = t.records [ types_at ( t.types, type ).entity ];
@@ -255,8 +267,11 @@ bool code::passing_in_memory ( translation& t, int32_t result, bool member ) {
 
 	}
 
+	if ( passing_is_arm ( t ) && types_is_record ( t.types, result ) )
+		return member || !scopes_open_return ( t, result ) || passing_shape ( t, result ).kind == passed_kind::ADDRESS;
+
 	if ( types_is_member ( t.types, result ) || sized_is ( t, result ) )
-		return lower_type ( t, result ) == ir_type::I128;
+		return !passing_is_arm ( t ) && lower_type ( t, result ) == ir_type::I128;
 
 	return types_is_record ( t.types, result ) && !passing_lanes ( t, result ) && ( member || !scopes_trivial_return ( t, result ) );
 
@@ -284,7 +299,7 @@ code::ir_type code::passing_result ( translation& t, int32_t result, bool member
 
 uint16_t code::passing_result_flags ( translation& t, int32_t result ) {
 
-	if ( t.module.system != os::system_kind::LINUX || !types_is_record ( t.types, result ) )
+	if ( ( t.module.system != os::system_kind::LINUX && !passing_is_arm ( t ) ) || !types_is_record ( t.types, result ) )
 		return 0;
 
 	passed_shape shape = passing_shape ( t, result );
@@ -358,7 +373,7 @@ int32_t code::passing_keep ( translation& t, int32_t result, int32_t called ) {
 
 code::passed_place code::passing_place ( passing_state& state, const passed_shape& shape ) {
 
-	if ( state.processor == os::processor_kind::ARM64 && state.system == os::system_kind::LINUX )
+	if ( state.processor == os::processor_kind::ARM64 )
 		return arm_passing_place ( state, shape );
 
 	passed_place made;
@@ -393,9 +408,11 @@ code::passed_place code::passing_place ( passing_state& state, const passed_shap
 
 }
 
-int32_t code::passing_take ( translation& t, const passed_shape& shape, bool used ) {
+int32_t code::passing_take ( translation& t, const passed_shape& given, bool used ) {
 
 	emission& here = t.emissions [ t.emit ];
+	const passed_shape shape = passing_opens ( here.passed ) ? arm_passing_open ( given ) : given;
+	ir_type word = given.addressed ? shape.words [ 0 ] : given.words [ 0 ];
 	ir_function& into = t.module.functions [ here.ir ];
 	passed_place place = passing_place ( here.passed, shape );
 	bool copied = shape.addressed && shape.kind != passed_kind::ADDRESS;
@@ -412,7 +429,7 @@ int32_t code::passing_take ( translation& t, const passed_shape& shape, bool use
 
 		int32_t address = ir_incoming ( into, place.stack );
 
-		return copied ? address : ir_load ( into, shape.words [ 0 ], address );
+		return copied && given.addressed ? address : ir_load ( into, word, address );
 
 	}
 
@@ -420,24 +437,37 @@ int32_t code::passing_take ( translation& t, const passed_shape& shape, bool use
 
 	for ( int32_t i = 0; place.first >= 0 && i < shape.count; i++ ) {
 
+		if ( i >= place.kept ) {
+
+			if ( used )
+				ir_store ( into, ir_offset ( into, slot, shape.places [ i ] ), ir_load ( into, shape.words [ i ], ir_incoming ( into, ( i - place.kept ) * PASSING_WORD ) ) );
+
+			continue;
+
+		}
+
 		into.parameters.push ( shape.words [ i ] );
 
 		int32_t value = ir_parameter ( into, place.first + i );
 
 		if ( !copied )
-			return value;
+			return shape.words [ 0 ] != word ? ir_add ( into, ir_op::BITS, word, value ) : value;
 
 		if ( used )
 			ir_store ( into, ir_offset ( into, slot, shape.places [ i ] ), value );
 
 	}
 
+	if ( slot >= 0 && !given.addressed )
+		return ir_load ( into, word, slot );
+
 	return slot;
 
 }
 
-void code::passing_give ( translation& t, passing_call& call, const passed_shape& shape, int32_t value ) {
+void code::passing_give ( translation& t, passing_call& call, const passed_shape& given, int32_t value ) {
 
+	const passed_shape shape = passing_opens ( call.state ) ? arm_passing_open_value ( t, given, value ) : given;
 	passed_place place = passing_place ( call.state, shape );
 	bool copied = shape.addressed && shape.kind != passed_kind::ADDRESS;
 
@@ -461,8 +491,10 @@ void code::passing_give ( translation& t, passing_call& call, const passed_shape
 		else if ( shape.widened != ir_op::NOP )
 			word = lower_add ( t, shape.widened, ir_type::I32, value );
 
-		if ( place.first >= 0 )
+		if ( place.first >= 0 && i < place.kept )
 			call.values.push ( word );
+		else if ( place.first >= 0 )
+			call.stacked.push ( { ( i - place.kept ) * PASSING_WORD, word, 0 } );
 		else
 			call.stacked.push ( { place.stack + ( copied ? shape.places [ i ] : 0 ), word, 0 } );
 
@@ -491,7 +523,7 @@ void code::passing_finish ( translation& t, passing_call& call ) {
 
 }
 
-void code::passing_insert ( translation& t, int32_t at ) {
+void code::passing_insert ( translation& t, int32_t at, bool placed ) {
 
 	emission& here = t.emissions [ t.emit ];
 	ir_function& into = t.module.functions [ here.ir ];
@@ -507,8 +539,16 @@ void code::passing_insert ( translation& t, int32_t at ) {
 	old_state.processor = here.passed.processor;
 	new_state.system = here.passed.system;
 	new_state.processor = here.passed.processor;
-	here.shapes.insert ( at, passing_result_place ( t ) );
-	into.returning |= passing_is_arm ( t ) ? IR_PLACED : 0;
+	old_state.open = here.passed.open;
+	new_state.open = here.passed.open;
+
+	passed_shape result;
+
+	if ( placed )
+		result.kind = passed_kind::RESULT;
+
+	here.shapes.insert ( at, result );
+	into.returning |= placed ? IR_PLACED : 0;
 	into.parameters.clear ( );
 
 	for ( int32_t i = 0; i < here.shapes.count ( ); i++ ) {

@@ -139,10 +139,10 @@ void code::statements_deduce_result ( translation& t, int32_t type ) {
 	ir_function& into = t.module.functions [ here.ir ];
 
 	into.result = passing_result ( t, type, member );
-	into.returning = passing_result_flags ( t, type );
+	into.returning = here.memory_result ? 0 : passing_result_flags ( t, type );
 
 	if ( here.memory_result )
-		passing_insert ( t, member && t.module.system == os::system_kind::WINDOWS ? 1 : 0 );
+		passing_insert ( t, member && t.module.system == os::system_kind::WINDOWS ? 1 : 0, passing_placed ( t, type, member ) );
 
 }
 

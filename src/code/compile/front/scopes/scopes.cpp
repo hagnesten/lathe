@@ -1437,8 +1437,18 @@ bool code::scopes_trivial_return ( const translation& t, int32_t type ) {
 
 	const record& made = t.records [ one.entity ];
 
-	if ( made.size != 1 && made.size != 2 && made.size != 4 && made.size != 8 )
-		return false;
+	return ( made.size == 1 || made.size == 2 || made.size == 4 || made.size == 8 ) && scopes_open_return ( t, type );
+
+}
+
+bool code::scopes_open_return ( const translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( one.kind != type_kind::RECORD )
+		return true;
+
+	const record& made = t.records [ one.entity ];
 
 	if ( made.provided_constructor || !made.bases.empty ( ) )
 		return false;

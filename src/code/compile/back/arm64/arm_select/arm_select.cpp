@@ -1449,7 +1449,7 @@ void code::arm_select_instruction ( select_state& s, int32_t value ) {
 
 		case ir_op::REST_ADDRESS:
 
-			select_emit ( s, machine_op::ARM_ADDRESS, 8, machine_register ( select_vreg ( s, value ), 8 ), machine_slot_memory ( s.rest_slot, 0, 8 ) );
+			select_emit ( s, machine_op::ARM_ADDRESS, 8, machine_register ( select_vreg ( s, value ), 8 ), s.into->homed ? select_incoming ( -ARM_SELECT_REST_INTEGERS, 8 ) : machine_slot_memory ( s.rest_slot, 0, 8 ) );
 
 			return;
 
@@ -1553,6 +1553,18 @@ void code::arm_select_arguments ( select_state& s ) {
 void code::arm_select_rest ( select_state& s, const machine_places& named ) {
 
 	const machine_rules& rules = s.into->rules;
+
+	if ( s.module->system == os::system_kind::WINDOWS ) {
+
+		s.into->homed = true;
+
+		for ( int32_t i = named.integers; i < rules.integer_count; i++ )
+			select_emit ( s, machine_op::ARM_STORE, 8, select_incoming ( 8 * i - ARM_SELECT_REST_INTEGERS, 8 ), machine_register ( i, 8 ) );
+
+		return;
+
+	}
+
 	machine_slot& area = s.into->slots.emplace ( );
 
 	area.size = ARM_SELECT_REST_INTEGERS + ARM_SELECT_REST_FLOATS;

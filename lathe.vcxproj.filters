@@ -238,6 +238,9 @@
     <Filter Include="src\code\compile\back\arm64\arm_select">
       <UniqueIdentifier>{3373526A-63A6-55D9-B817-591BA7A197E7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\back\arm64\arm_unwinding">
+      <UniqueIdentifier>{6F11E81F-18BC-5E30-9166-EA23CA755FFD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\back\arm64\arm_words">
       <UniqueIdentifier>{91C1FEA2-8B80-5978-B184-FA3BD572D6BF}</UniqueIdentifier>
     </Filter>
@@ -6876,6 +6879,9 @@
     <ClCompile Include="src\code\compile\back\arm64\arm_select\arm_select.cpp">
       <Filter>src\code\compile\back\arm64\arm_select</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_unwinding\arm_unwinding.cpp">
+      <Filter>src\code\compile\back\arm64\arm_unwinding</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\back\arm64\arm_words\arm_words.cpp">
       <Filter>src\code\compile\back\arm64\arm_words</Filter>
     </ClCompile>
@@ -12847,6 +12853,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\back\arm64\arm_select\arm_select.h">
       <Filter>src\code\compile\back\arm64\arm_select</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\arm64\arm_unwinding\arm_unwinding.h">
+      <Filter>src\code\compile\back\arm64\arm_unwinding</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\back\arm64\arm_words\arm_words.h">
       <Filter>src\code\compile\back\arm64\arm_words</Filter>

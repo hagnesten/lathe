@@ -61,6 +61,7 @@ namespace code {
 		stock::list < encoded_place > places;
 		stock::list < encoded_move > moves;
 		stock::list < encoded_guard > guards;
+		stock::list < int32_t > leaves;
 		stock::list < uint8_t > bytes;
 		stock::list < encode_fixup > fixups;
 

@@ -1,5 +1,6 @@
 #include "code/compile/link/inspect/inspect.h"
 #include "code/compile/link/coff/coff.h"
+#include "code/compile/link/reaches/reaches.h"
 #include "stock/memory/bytes/bytes.h"
 
 const uint8_t* code::inspect_at ( const inspect_image& image, const uint8_t* bytes, int64_t size, int64_t rva, int64_t amount ) {
@@ -254,7 +255,7 @@ bool code::inspect_read ( const uint8_t* bytes, int64_t size, inspect_image& out
 
 	}
 
-	out.functions = static_cast < int32_t > ( out.directories [ 7 ] / 12 );
+	out.functions = static_cast < int32_t > ( out.directories [ 7 ] / ( out.machine == COFF_MACHINE_ARM64 ? REACHES_ARM_ENTRY : REACHES_X64_ENTRY ) );
 
 	return true;
 

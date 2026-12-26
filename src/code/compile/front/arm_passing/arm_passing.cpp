@@ -1,5 +1,6 @@
 #include "code/compile/front/arm_passing/arm_passing.h"
 #include "code/compile/front/expressions/rest/rest.h"
+#include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/passing/passing.h"
@@ -156,7 +157,7 @@ code::passed_shape code::arm_passing_shape ( translation& t, int32_t type ) {
 
 	}
 
-	if ( arm_passing_alike ( t, type, base, made.count ) ) {
+	if ( ( t.module.system == os::system_kind::LINUX || arm_passing_permitted ( t, type ) ) && arm_passing_alike ( t, type, base, made.count ) ) {
 
 		for ( int32_t i = 0; i < made.count; i++ ) {
 
@@ -193,6 +194,99 @@ code::passed_shape code::arm_passing_shape ( translation& t, int32_t type ) {
 
 }
 
+bool code::arm_passing_permitted ( translation& t, int32_t type ) {
+
+	const type_entry one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::ARRAY )
+		return arm_passing_permitted ( t, one.base );
+
+	if ( one.kind != type_kind::RECORD )
+		return true;
+
+	const record holder = t.records [ one.entity ];
+
+	if ( scopes_empty ( t, one.entity ) || !scopes_plain ( t, type ) || initialize_needs_code ( t, type ) )
+		return false;
+
+	for ( int32_t index : holder.bases )
+		if ( !arm_passing_permitted ( t, t.records [ index ].type ) )
+			return false;
+
+	for ( int32_t index : holder.fields )
+		if ( !arm_passing_permitted ( t, t.fields [ index ].type ) )
+			return false;
+
+	return true;
+
+}
+
+code::passed_shape code::arm_passing_open ( const passed_shape& given ) {
+
+	bool whole = given.words [ 0 ] == ir_type::V128;
+
+	if ( given.kind != passed_kind::WORDS || ( !whole && !ir_is_float ( given.words [ 0 ] ) ) )
+		return given;
+
+	passed_shape made;
+
+	if ( !given.addressed && !whole ) {
+
+		made.words [ 0 ] = given.words [ 0 ] == ir_type::F32 ? ir_type::I32 : ir_type::I64;
+
+		return made;
+
+	}
+
+	made.addressed = true;
+	made.size = given.size;
+	made.align = given.align;
+
+	if ( given.size > PASSING_MOST_BYTES ) {
+
+		made.kind = passed_kind::ADDRESS;
+
+		return made;
+
+	}
+
+	made.count = given.size > PASSING_WORD ? 2 : 1;
+
+	for ( int32_t i = 0; i < made.count && given.addressed; i++ )
+		made.words [ i ] = passing_integer ( made.size - i * PASSING_WORD );
+
+	return made;
+
+}
+
+code::passed_shape code::arm_passing_open_value ( translation& t, const passed_shape& given, int32_t& value ) {
+
+	passed_shape made = arm_passing_open ( given );
+
+	if ( !given.addressed && given.words [ 0 ] == ir_type::V128 && given.kind == passed_kind::WORDS ) {
+
+		int32_t slot = lower_slot ( t, PASSING_MOST_BYTES, PASSING_STACK_ALIGN );
+
+		lower_store ( t, slot, value );
+		value = slot;
+
+	} else if ( !given.addressed && made.words [ 0 ] != given.words [ 0 ] ) {
+
+		value = lower_add ( t, ir_op::BITS, made.words [ 0 ], value );
+
+	} else if ( made.kind == passed_kind::ADDRESS && given.kind == passed_kind::WORDS ) {
+
+		int32_t slot = lower_slot ( t, given.size, PASSING_STACK_ALIGN );
+
+		lower_copy ( t, slot, value, given.size );
+		value = slot;
+
+	}
+
+	return made;
+
+}
+
 uint16_t code::arm_passing_result_flags ( const passed_shape& shape ) {
 
 	if ( !shape.addressed || shape.kind != passed_kind::WORDS || shape.count < 2 )
@@ -222,7 +316,7 @@ code::passed_place code::arm_passing_place ( passing_state& state, const passed_
 
 	}
 
-	bool floating = shape.kind == passed_kind::WORDS && ( ir_is_float ( shape.words [ 0 ] ) || shape.words [ 0 ] == ir_type::V128 );
+	bool floating = !passing_opens ( state ) && shape.kind == passed_kind::WORDS && ( ir_is_float ( shape.words [ 0 ] ) || shape.words [ 0 ] == ir_type::V128 );
 	int32_t& used = floating ? state.floats : state.integers;
 	int32_t most = floating ? ARM_PASSING_FLOATS : ARM_PASSING_INTEGERS;
 	int64_t align = shape.kind == passed_kind::ADDRESS ? PASSING_WORD : shape.align;
@@ -240,6 +334,18 @@ code::passed_place code::arm_passing_place ( passing_state& state, const passed_
 		made.first = state.parameters;
 		state.parameters += shape.count;
 		used += shape.count;
+
+		return made;
+
+	}
+
+	if ( passing_opens ( state ) && used < most ) {
+
+		made.first = state.parameters;
+		made.kept = most - used;
+		state.parameters += made.kept;
+		state.stack = ( shape.count - made.kept ) * PASSING_WORD;
+		used = most;
 
 		return made;
 
@@ -311,6 +417,23 @@ int32_t code::arm_passing_rest_here ( translation& t, int32_t list, const passed
 	lower_phi_add ( t, made, stacked, left );
 
 	return made;
+
+}
+
+int32_t code::arm_passing_rest_next ( translation& t, int32_t list, const passed_shape& shape ) {
+
+	const passed_shape open = arm_passing_open ( shape );
+	int32_t here = lower_load ( t, ir_type::I64, list );
+
+	if ( open.kind == passed_kind::NOTHING )
+		return lower_slot ( t, PASSING_WORD, shape.align );
+
+	if ( open.kind == passed_kind::WORDS && open.align > PASSING_WORD )
+		here = lower_add ( t, ir_op::AND, ir_type::I64, lower_offset ( t, here, PASSING_WORD ), lower_constant ( t, ir_type::I64, -PASSING_STACK_ALIGN ) );
+
+	lower_store ( t, list, lower_offset ( t, here, open.count * PASSING_WORD ) );
+
+	return open.kind == passed_kind::ADDRESS && shape.kind == passed_kind::WORDS ? lower_load ( t, ir_type::I64, here ) : here;
 
 }
 

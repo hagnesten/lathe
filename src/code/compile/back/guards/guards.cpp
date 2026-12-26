@@ -16,6 +16,9 @@ void code::guards_write ( const ir_function& from, assembled_function& out ) {
 	assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.exception_offset ) );
 	assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.outgoing ) );
 
+	if ( out.above > 0 )
+		assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.above ) );
+
 	int32_t counted = out.unwind.count ( );
 	int32_t count = 0;
 

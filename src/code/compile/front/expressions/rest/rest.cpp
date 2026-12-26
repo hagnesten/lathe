@@ -14,7 +14,7 @@ int32_t code::expressions_rest_list ( translation& t, int32_t place ) {
 	operand list = expressions_assignment ( t );
 	bool linux = t.module.system == os::system_kind::LINUX;
 
-	if ( passing_is_arm ( t ) && list.kind == operand_kind::ADDRESS && types_is_record ( t.types, list.type ) )
+	if ( linux && passing_is_arm ( t ) && list.kind == operand_kind::ADDRESS && types_is_record ( t.types, list.type ) )
 		return list.value;
 
 	if ( linux && list.kind == operand_kind::ADDRESS && types_kind ( t.types, list.type ) == type_kind::ARRAY )
@@ -61,6 +61,9 @@ code::operand code::expressions_rest_start ( translation& t, int32_t place ) {
 	ir_function* into = lower_function ( t );
 
 	if ( t.module.system == os::system_kind::WINDOWS ) {
+
+		if ( passing_is_arm ( t ) )
+			saved = lower_offset ( t, saved, t.emissions [ t.emit ].passed.integers * PASSING_WORD + t.emissions [ t.emit ].passed.stack );
 
 		lower_store ( t, list, saved );
 
@@ -112,6 +115,9 @@ code::operand code::expressions_rest_next ( translation& t, int32_t place ) {
 }
 
 int32_t code::expressions_rest_here ( translation& t, int32_t list, const passed_shape& shape ) {
+
+	if ( t.module.system == os::system_kind::WINDOWS && passing_is_arm ( t ) )
+		return arm_passing_rest_next ( t, list, shape );
 
 	if ( t.module.system == os::system_kind::WINDOWS ) {
 

@@ -33,6 +33,7 @@ namespace code {
 		int64_t frame = 0;
 		int64_t outgoing = 0;
 		int64_t exception_offset = -1;
+		int64_t above = 0;
 		int32_t handler = -1;
 		bool based = false;
 

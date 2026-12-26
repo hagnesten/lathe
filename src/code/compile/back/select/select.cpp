@@ -335,6 +335,7 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 
 	out.exception_slot = from.exception_slot >= 0 ? s.slot_of [ from.exception_slot ] : -1;
 	out.based = out.exception_slot >= 0 || out.takes_stack;
+	out.coded = arm && module.system == os::system_kind::WINDOWS;
 
 	stock::list < int32_t > order;
 

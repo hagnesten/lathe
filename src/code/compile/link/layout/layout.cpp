@@ -961,15 +961,17 @@ void code::layout_sort_exceptions ( link_state& s ) {
 		return;
 
 	stock::list < link_function_entry > entries;
-	int32_t count = out.bytes.count ( ) / 12;
+	bool arm = s.options.processor == os::processor_kind::ARM64;
+	int32_t size = arm ? REACHES_ARM_ENTRY : REACHES_X64_ENTRY;
+	int32_t count = out.bytes.count ( ) / size;
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
 		link_function_entry& one = entries.emplace ( );
 
-		one.begin = coff_get32 ( out.bytes.data ( ) + i * 12 );
-		one.end = coff_get32 ( out.bytes.data ( ) + i * 12 + 4 );
-		one.unwind = coff_get32 ( out.bytes.data ( ) + i * 12 + 8 );
+		one.begin = coff_get32 ( out.bytes.data ( ) + i * size );
+		one.end = coff_get32 ( out.bytes.data ( ) + i * size + 4 );
+		one.unwind = arm ? 0u : coff_get32 ( out.bytes.data ( ) + i * size + 8 );
 
 	}
 
@@ -981,14 +983,16 @@ void code::layout_sort_exceptions ( link_state& s ) {
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
-		coff_put32 ( out.bytes.data ( ) + i * 12, entries [ i ].begin );
-		coff_put32 ( out.bytes.data ( ) + i * 12 + 4, entries [ i ].end );
-		coff_put32 ( out.bytes.data ( ) + i * 12 + 8, entries [ i ].unwind );
+		coff_put32 ( out.bytes.data ( ) + i * size, entries [ i ].begin );
+		coff_put32 ( out.bytes.data ( ) + i * size + 4, entries [ i ].end );
+
+		if ( !arm )
+			coff_put32 ( out.bytes.data ( ) + i * size + 8, entries [ i ].unwind );
 
 	}
 
 	s.directories [ LINK_DIRECTORY_EXCEPTION * 2 ] = out.rva;
-	s.directories [ LINK_DIRECTORY_EXCEPTION * 2 + 1 ] = count * 12;
+	s.directories [ LINK_DIRECTORY_EXCEPTION * 2 + 1 ] = count * size;
 
 }
 

@@ -1,4 +1,5 @@
 #include "code/compile/link/objects/objects.h"
+#include "code/compile/link/arm64/arm_reaches/arm_reaches.h"
 #include "code/compile/link/elf_object/elf_object.h"
 #include "code/compile/link/reaches/reaches.h"
 #include "stock/memory/bytes/bytes.h"
@@ -23,6 +24,8 @@ void code::objects_write ( const coff_object& from, stock::list < uint8_t >& out
 
 	if ( from.system == os::system_kind::LINUX )
 		elf_object_write ( from, out );
+	else if ( from.machine == COFF_MACHINE_ARM64 )
+		coff_write ( arm_reaches_settle ( from ), out );
 	else
 		coff_write ( from, out );
 
@@ -70,9 +73,13 @@ void code::objects_unwind_sections ( coff_object& out, int32_t function_section,
 	int32_t pdata = coff_add_section ( out, ".pdata", COFF_INITIALIZED | COFF_READ | linked, 4 );
 	coff_section& entry = out.sections [ pdata - 1 ];
 
-	entry.bytes.fill ( 12, 0 );
-	entry.size = 12;
-	coff_put32 ( entry.bytes.data ( ) + 4, static_cast < uint32_t > ( code_size ) );
+	bool arm = out.machine == COFF_MACHINE_ARM64;
+
+	entry.size = arm ? REACHES_ARM_ENTRY : REACHES_X64_ENTRY;
+	entry.bytes.fill ( static_cast < int32_t > ( entry.size ), 0 );
+
+	if ( !arm )
+		coff_put32 ( entry.bytes.data ( ) + 4, static_cast < uint32_t > ( code_size ) );
 
 	if ( comdat ) {
 
@@ -92,11 +99,14 @@ void code::objects_unwind_sections ( coff_object& out, int32_t function_section,
 	end.offset = 4;
 	end.symbol = function_symbol;
 	end.kind = image;
-	info.offset = 8;
+	info.offset = arm ? 4 : 8;
 	info.symbol = xdata_symbol;
 	info.kind = image;
 	entry.relocations.push ( begin );
-	entry.relocations.push ( end );
+
+	if ( !arm )
+		entry.relocations.push ( end );
+
 	entry.relocations.push ( info );
 	objects_section_symbol ( out, pdata );
 

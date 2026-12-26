@@ -274,6 +274,8 @@ namespace code {
 		bool based = false;
 		bool takes_stack = false;
 		bool merges = false;
+		bool homed = false;
+		bool coded = false;
 		const ir_listing* listings = nullptr;
 
 	};
