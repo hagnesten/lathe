@@ -172,6 +172,8 @@ Movement and weapons ask `contender.alive` before they act. Online, the rules ru
 | `nav_mesh_3d`, `nav_agent_3d`, `nav_area_3d`, `nav_link_3d` | A navigation mesh the engine bakes from the scene (`agent_radius`, `agent_height`, `climb`, `slope`, `cell_size`, `tile_cells`, `from`, `layers`, and `baked`, a `buffer < uint8_t >`), an agent it walks there (`target`, `going`, `speed`, `acceleration`, `stopping`, `lift`, `state` `NAV_AGENT_IDLE`, `MOVING`, `ARRIVED` or `BLOCKED`, and `path`, a `buffer < vector3 >`), and the areas and links that change its routes; see [navigation.md](navigation.md) |
 | `collision_3d`, `collision_2d`, `physics_settings` | The events sent when colliders start and stop touching (`COLLISION_BEGIN`, `COLLISION_END`), and the resource holding gravity, substeps and the layer masks |
 | `still` | Says that an entity never moves; baked `light`, navigation `paths` and drawing go by it, and the log warns when it moves; see [editor.md](editor.md#still-and-moving-entities) |
+| `scene_region` | A box in the level whose `scene` opens when a visitor comes near and closes when all have left: `size`, `ahead`, `slack`, `pace`; see [below](#scenes-that-open-by-distance) |
+| `scene_visitor` | The tag of an entity that opens scene regions by where it is; without any, the cameras do |
 | `scene_note` | A note that the editor's scene view shows, `words` and `color`; it is not in the shipped game; see [editor.md](editor.md#notes-on-the-scene) |
 | `scene_physics` | Gravity of one scene: `gravity`, `gravity_2d`, `substeps`; see [physics.md](physics.md#settings-and-layers) |
 | `tick`, `input`, `input_event`, `stretch`, `stretches` | The built-in resources: the step in seconds, the tick number and the ticks a second the project runs at ([simulation.md](simulation.md)), and the sampled input with every change at its fraction of the tick; `stretches` walks a tick from one change to the next ([simulation.md](simulation.md#sub-tick-input)) |
@@ -993,7 +995,7 @@ void come_near ( lathe::query < const gate& > gates, lathe::commands make ) {
 - `look_scene` tells how far a scene is: `scene_state::SHUT`, `COMING` or `OPEN`.
 - `drop_scene` removes the scene's entities, also when it is still coming. Those with `stays` are kept, and so is anything from elsewhere that was put under one of them. What the game made while it ran belongs to no scene and is kept too, unless it hangs below an entity that goes.
 - An entity that is already in the world from another scene is not made a second time.
-- Up to 16 scenes can be open beside the first. `open_scene` closes all of them.
+- Up to 32 scenes can be open beside the first. `open_scene` closes all of them.
 
 `add_scene` returns false when the scene is open or coming already, and `drop_scene` when it is not, so both can be called every tick as above. Loading counts ticks and not seconds, so every run and replay gets the scene in the same tick. A saved game or a rewind from the middle of loading goes on from there.
 
@@ -1004,6 +1006,28 @@ While the game plays in the editor, the Hierarchy lists each open scene under it
 ![A market opened beside a plaza while the game plays](../media/scenes-beside.png)
 
 In an online game the server decides here as well: see [Changing the scene of an online game](networking.md#changing-the-scene-of-an-online-game).
+
+### Scenes that open by distance
+
+A `scene_region` does this without code. It is a box in the first scene that names another scene, and the engine opens that scene beside the first when somebody comes near and drops it when all have left:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `scene` | none | the scene file |
+| `size` | 64 64 64 | the box, in units. It stands straight in the world with the entity in its middle, whatever the entity's turn and scale. On an entity with `position_2d` only x and y count |
+| `ahead` | 32 | the scene opens when a visitor is this many units from the box |
+| `slack` | 16 | it closes when every visitor is this many units farther away than `ahead`, so walking along the edge does not open and close it again and again |
+| `pace` | 100 | how many entities are placed per tick; 0 places all of them at once |
+
+- Visitors are the entities with the tag `scene_visitor`. When there are none, every 2D and 3D camera is one. Give the tag to the player, so that a camera flying ahead or a map camera does not open anything.
+- One region begins to open per tick, the nearest first. With 32 scenes open, the rest wait.
+- The scene's entities stand where its file has them; the region's own place does not move them.
+- What happened in a scene is forgotten when it closes. Keep what must last in a resource, or give the entity `stays`.
+- A scene that the game opened with `add_scene` is not closed by a region. When a region's entity is destroyed or turned off, the scene it opened closes.
+- In an online game the server decides, by the visitors in its world, and every player goes along.
+- A scene that is missing or does not read is reported in the log once.
+
+The editor makes regions from a finished level: see [Scenes that open by distance](editor.md#scenes-that-open-by-distance).
 
 ### Code for one scene
 

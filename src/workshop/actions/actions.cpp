@@ -61,6 +61,7 @@
 #include "workshop/cels/cels.h"
 #include "workshop/dicing/dicing.h"
 #include "workshop/fronting/fronting.h"
+#include "workshop/regioning/regioning.h"
 #include "workshop/staying/staying.h"
 #include "workshop/stenciling/stenciling.h"
 #include "workshop/flattening/flattening.h"
@@ -1064,6 +1065,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	bookmarking_register ( registry );
 	noting_register ( registry );
 	staying_register ( registry );
+	regioning_register ( registry );
 	presetting_register ( registry );
 	ahead_register ( registry );
 	columning_register ( registry );

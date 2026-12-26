@@ -215,6 +215,7 @@ bool world::beside_open ( world& in, int32_t file, int32_t pace ) {
 	all.pace [ slot ] = stock::max ( 0, pace );
 	all.opened [ slot ] = ++all.changes;
 	all.mirrored &= ~( 1u << slot );
+	all.regions &= ~( 1u << slot );
 	cells_resource_put ( in, in.types.beside, all );
 
 	return true;
@@ -289,6 +290,7 @@ bool world::beside_shut ( world& in, uint64_t name, bool mirrored ) {
 		all.placed [ i ] = 0;
 		all.pace [ i ] = 0;
 		all.opened [ i ] = 0;
+		all.regions &= ~( 1u << i );
 		open = true;
 
 	}

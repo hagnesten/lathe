@@ -273,6 +273,18 @@ namespace lathe {
 
 	};
 
+	struct scene_region {
+
+		text scene;
+		vector3 size = { 64.0f, 64.0f, 64.0f };
+		float ahead = 32.0f;
+		float slack = 16.0f;
+		int32_t pace = 100;
+
+	};
+
+	struct scene_visitor { };
+
 	struct scene_note {
 
 		text words;

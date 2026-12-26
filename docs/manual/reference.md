@@ -1169,6 +1169,22 @@ On the entity that holds another scene placed in this one: which scene it is
 | --- | --- | --- | --- |
 | `file` | `text` |  | The scene whose entities stand below this one; they follow the changes made in its file |
 
+### scene_region
+
+A box in the level whose scene opens when a visitor comes near and closes when all have left
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `scene` | `text` |  | The scene that opens beside this one when a visitor comes near |
+| `size` | `vector3` | `{ 64.0f , 64.0f , 64.0f }` | The size of the box, in units; it stands straight in the world with this entity in its middle |
+| `ahead` | `float` | `32.0f` | The scene opens when a visitor is this many units from the box |
+| `slack` | `float` | `16.0f` | The scene closes when every visitor is this many units farther away than that |
+| `pace` | `int32_t` | `100` | Entities placed each tick while it opens; 0 places all of them at once |
+
+### scene_visitor
+
+The tag of an entity whose place opens and closes scene regions; without any, the cameras do
+
 ### scene_note
 
 A note on an entity for the people who make the game; the scene view shows it

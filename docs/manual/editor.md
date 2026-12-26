@@ -1024,6 +1024,24 @@ Scenes have to open on their own, so an entity cannot be moved under a parent in
 | `scene_active path=...` | Makes an open scene the one new entities go into |
 | `scene_beside_list` | Lists the open scenes, the main one first, one a line as path, `main` or `beside`, `active` and `changed` |
 
+### Scenes that open by distance
+
+A large level loads in parts when it is made of scene regions: boxes that each name a scene, which opens while the game plays when the player comes near and closes behind them ([scripting.md](scripting.md#scenes-that-open-by-distance)). Nothing has to be built that way from the start (`src/workshop/regioning`):
+
+- Select what belongs together, such as a house with everything in it, and pick Entity, Scene region, Move into a region. The entities move into a scene file of their own in the `regions` folder, with their ids, and a region of their size stands in their place. An entity goes with everything under it, so select the top one.
+- Mark what never moves as [still](#still-and-moving-entities) and pick Entity, Scene region, Cut into regions. With nothing selected, everything still is sorted into a square grid, one scene for each cell that has something in it. With a selection, that is cut instead.
+
+Both are one step to undo. A scene cannot point into another, so an entity that points at one that stays, or is pointed at by it, cannot move alone: Move into a region says which field stands in the way, and Cut into regions leaves both where they are.
+
+A selected region shows its box in the scene view, with a second box around it for how near a visitor has to be. Edit region's scene opens its scene [beside this one](#several-scenes-at-once), to see and edit it in its place. Close it again before playing to see it come and go, since a scene that is open in the editor is there from the start.
+
+| Action | Does |
+| --- | --- |
+| `region_make [id=@...] [path=regions/house.scene]` | Moves the entity, or the selected ones, into a region |
+| `region_cut [cell=100]` | Cuts the selected entities, or everything still, into regions of so many units |
+| `region_edit [id=@...]` | Opens the region's scene beside this one, or those of all regions |
+| `region_list` | Lists the regions, one a line as `@id`, scene, size, and `there` or `missing` |
+
 These need the editor's window; the recent ones also need its recent file. The editor window remembers each project it opens in `recent.lines` in Lathe's settings folder: the newest 30 and every pinned one, with when each was opened:
 
 ```

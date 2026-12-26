@@ -5,6 +5,7 @@
 #include "gui/paint/paint.h"
 #include "play/joint_lines/joint_lines.h"
 #include "play/rope_looks/rope_looks.h"
+#include "play/region_lines/region_lines.h"
 #include "play/zone_lines/zone_lines.h"
 #include "play/reach_lines/reach_lines.h"
 #include "play/enclosure_lines/enclosure_lines.h"
@@ -571,12 +572,12 @@ void workshop::views_scene_ropes ( const shell& made, const world::world& in, gr
 
 void workshop::views_scene_collider ( const shell& made, world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
 
-	const float colors [ 10 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.98f, 0.82f, 0.3f, 0.95f }, { 0.96f, 0.62f, 0.28f, 0.95f } };
+	const float colors [ 11 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.98f, 0.82f, 0.3f, 0.95f }, { 0.96f, 0.62f, 0.28f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f } };
 	stock::list < stock::vector3d > outline;
 
-	for ( int32_t pass = 0; pass < 10; pass++ ) {
+	for ( int32_t pass = 0; pass < 11; pass++ ) {
 
-		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::joint_lines ( in, one, true, outline ) : pass == 2 ? play::zone_lines ( in, one, true, outline ) : pass == 3 ? play::surface_lines ( in, one, true, outline ) : pass == 4 ? play::rope_looks_lines ( in, one, true, outline ) : pass == 5 ? play::moving_lines ( in, one, outline ) : pass == 6 ? play::enclosure_lines ( in, one, true, outline ) : pass == 7 ? play::reach_lines ( in, one, true, outline ) : pass == 8 ? play::tilewalking_lines ( in, one, outline ) : play::casting_lines ( in, one, outline ) ) )
+		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::joint_lines ( in, one, true, outline ) : pass == 2 ? play::zone_lines ( in, one, true, outline ) : pass == 3 ? play::surface_lines ( in, one, true, outline ) : pass == 4 ? play::rope_looks_lines ( in, one, true, outline ) : pass == 5 ? play::moving_lines ( in, one, outline ) : pass == 6 ? play::enclosure_lines ( in, one, true, outline ) : pass == 7 ? play::reach_lines ( in, one, true, outline ) : pass == 8 ? play::tilewalking_lines ( in, one, outline ) : pass == 9 ? play::casting_lines ( in, one, outline ) : play::region_lines ( in, one, true, outline ) ) )
 			continue;
 
 		for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {

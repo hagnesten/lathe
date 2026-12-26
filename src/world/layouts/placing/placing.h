@@ -109,6 +109,17 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::scene_region > [ ] = {
+
+		ROWS_FIELD ( lathe::scene_region, scene, .asset = TYPES_ASSET_SCENE, .tip = "The scene that opens beside this one when a visitor comes near" ),
+		ROWS_FIELD ( lathe::scene_region, size, .least = 0.0, .tip = "The size of the box, in units; it stands straight in the world with this entity in its middle" ),
+		ROWS_FIELD ( lathe::scene_region, ahead, .least = 0.0, .tip = "The scene opens when a visitor is this many units from the box" ),
+		ROWS_FIELD ( lathe::scene_region, slack, .least = 0.0, .tip = "The scene closes when every visitor is this many units farther away than that" ),
+		ROWS_FIELD ( lathe::scene_region, pace, .least = 0.0, .tip = "Entities placed each tick while it opens; 0 places all of them at once" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::scene_note > [ ] = {
 
 		ROWS_FIELD ( lathe::scene_note, words, .tip = "What the note says, for the people who make the game; it stays out of the shipped game" ),

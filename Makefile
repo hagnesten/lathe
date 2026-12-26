@@ -1451,6 +1451,7 @@ SOURCES = \
 	src/play/readout/readout.cpp \
 	src/play/readying/readying.cpp \
 	src/play/recording/recording.cpp \
+	src/play/region_lines/region_lines.cpp \
 	src/play/ribbons/ribbons.cpp \
 	src/play/rope_looks/rope_looks.cpp \
 	src/play/roping/roping.cpp \
@@ -1961,6 +1962,7 @@ SOURCES = \
 	src/workshop/recovering/recovering.cpp \
 	src/workshop/reels/reels.cpp \
 	src/workshop/referencing/referencing.cpp \
+	src/workshop/regioning/regioning.cpp \
 	src/workshop/rehearsing/rehearsing.cpp \
 	src/workshop/rejoining/rejoining.cpp \
 	src/workshop/remarks/remarks.cpp \
@@ -2174,6 +2176,7 @@ SOURCES = \
 	src/world/ramps/ramps.cpp \
 	src/world/records/records.cpp \
 	src/world/reels/reels.cpp \
+	src/world/regions/regions.cpp \
 	src/world/replays/replays.cpp \
 	src/world/resources/resources.cpp \
 	src/world/rosters/rosters.cpp \
@@ -3634,6 +3637,7 @@ HEADERS = \
 	src/play/readout/readout.h \
 	src/play/readying/readying.h \
 	src/play/recording/recording.h \
+	src/play/region_lines/region_lines.h \
 	src/play/ribbons/ribbons.h \
 	src/play/rope_looks/rope_looks.h \
 	src/play/roping/roping.h \
@@ -4162,6 +4166,7 @@ HEADERS = \
 	src/workshop/recovering/recovering.h \
 	src/workshop/reels/reels.h \
 	src/workshop/referencing/referencing.h \
+	src/workshop/regioning/regioning.h \
 	src/workshop/rehearsing/rehearsing.h \
 	src/workshop/rejoining/rejoining.h \
 	src/workshop/remarks/remarks.h \
@@ -4392,6 +4397,7 @@ HEADERS = \
 	src/world/ramps/ramps.h \
 	src/world/records/records.h \
 	src/world/reels/reels.h \
+	src/world/regions/regions.h \
 	src/world/replays/replays.h \
 	src/world/resources/resources.h \
 	src/world/rosters/rosters.h \

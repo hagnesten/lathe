@@ -4621,6 +4621,9 @@
     <Filter Include="src\play\recording">
       <UniqueIdentifier>{325BD0FB-1687-96AC-D352-2DC74409BB90}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\region_lines">
+      <UniqueIdentifier>{696622E6-62A2-623E-73F8-DCB13F015F97}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\ribbons">
       <UniqueIdentifier>{43837225-AFEA-BE3C-4618-C3E88D0C2F57}</UniqueIdentifier>
     </Filter>
@@ -6349,6 +6352,9 @@
     <Filter Include="src\workshop\referencing">
       <UniqueIdentifier>{C5D731C2-83DF-2AC0-E3C9-9FA67A7FF0DE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\regioning">
+      <UniqueIdentifier>{B5427D58-4F56-7F52-8CFB-FF41EB891AA6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\rehearsing">
       <UniqueIdentifier>{8BC3B975-C5BF-5697-9235-441A69FDF14E}</UniqueIdentifier>
     </Filter>
@@ -7053,6 +7059,9 @@
     </Filter>
     <Filter Include="src\world\reels">
       <UniqueIdentifier>{335E8D22-0C26-374D-5269-B49F74CE0785}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\regions">
+      <UniqueIdentifier>{09A6F4DB-DA04-8D52-4BAC-5EEA2E4EEF04}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\replays">
       <UniqueIdentifier>{07756132-98E3-137B-3E5B-59F50621B07A}</UniqueIdentifier>
@@ -11154,6 +11163,9 @@
     <ClCompile Include="src\play\recording\recording.cpp">
       <Filter>src\play\recording</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\region_lines\region_lines.cpp">
+      <Filter>src\play\region_lines</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\ribbons\ribbons.cpp">
       <Filter>src\play\ribbons</Filter>
     </ClCompile>
@@ -12684,6 +12696,9 @@
     <ClCompile Include="src\workshop\referencing\referencing.cpp">
       <Filter>src\workshop\referencing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\regioning\regioning.cpp">
+      <Filter>src\workshop\regioning</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\rehearsing\rehearsing.cpp">
       <Filter>src\workshop\rehearsing</Filter>
     </ClCompile>
@@ -13322,6 +13337,9 @@
     </ClCompile>
     <ClCompile Include="src\world\reels\reels.cpp">
       <Filter>src\world\reels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\regions\regions.cpp">
+      <Filter>src\world\regions</Filter>
     </ClCompile>
     <ClCompile Include="src\world\replays\replays.cpp">
       <Filter>src\world\replays</Filter>
@@ -17657,6 +17675,9 @@
     <ClInclude Include="src\play\recording\recording.h">
       <Filter>src\play\recording</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\region_lines\region_lines.h">
+      <Filter>src\play\region_lines</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\ribbons\ribbons.h">
       <Filter>src\play\ribbons</Filter>
     </ClInclude>
@@ -19241,6 +19262,9 @@
     <ClInclude Include="src\workshop\referencing\referencing.h">
       <Filter>src\workshop\referencing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\regioning\regioning.h">
+      <Filter>src\workshop\regioning</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\rehearsing\rehearsing.h">
       <Filter>src\workshop\rehearsing</Filter>
     </ClInclude>
@@ -19930,6 +19954,9 @@
     </ClInclude>
     <ClInclude Include="src\world\reels\reels.h">
       <Filter>src\world\reels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\regions\regions.h">
+      <Filter>src\world\regions</Filter>
     </ClInclude>
     <ClInclude Include="src\world\replays\replays.h">
       <Filter>src\world\replays</Filter>

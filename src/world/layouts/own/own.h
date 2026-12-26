@@ -4,7 +4,7 @@
 #include "sdk/lathe/lathe.h"
 #include "world/entities/entities.h"
 
-#define BESIDE_MOST 16
+#define BESIDE_MOST 32
 
 namespace world {
 
@@ -52,6 +52,8 @@ namespace world {
 		uint32_t opened [ BESIDE_MOST ] = { };
 		uint32_t changes = 0;
 		uint32_t mirrored = 0;
+		uint32_t regions = 0;
+		uint32_t spare = 0;
 
 	};
 

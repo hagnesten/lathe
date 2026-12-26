@@ -174,7 +174,9 @@ namespace world {
 		ROWS_FIELD ( own_beside, pace ),
 		ROWS_FIELD ( own_beside, opened ),
 		ROWS_FIELD ( own_beside, changes ),
-		ROWS_FIELD ( own_beside, mirrored )
+		ROWS_FIELD ( own_beside, mirrored ),
+		ROWS_FIELD ( own_beside, regions ),
+		ROWS_FIELD ( own_beside, spare, .spare = true )
 
 	};
 

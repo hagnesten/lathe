@@ -2,6 +2,7 @@
 #include "world/beside/beside.h"
 #include "world/cells/cells.h"
 #include "world/events/events.h"
+#include "world/regions/regions.h"
 #include "world/resources/resources.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -215,8 +216,12 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 
 	in.tick++;
 
-	if ( which == phase::BEFORE_TICK )
+	if ( which == phase::BEFORE_TICK ) {
+
+		regions_step ( in );
 		beside_step ( in );
+
+	}
 
 	if ( !phase_swaps ( which ) )
 		events_advance ( in, which == phase::TICK );

@@ -471,6 +471,8 @@ namespace world {
 		int32_t resting = TYPES_NONE;
 		int32_t stays = TYPES_NONE;
 		int32_t still = TYPES_NONE;
+		int32_t scene_region = TYPES_NONE;
+		int32_t scene_visitor = TYPES_NONE;
 		int32_t built = TYPES_NONE;
 		int32_t nested_scene = TYPES_NONE;
 		int32_t scene_note = TYPES_NONE;

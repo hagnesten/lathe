@@ -5448,160 +5448,164 @@
       <lathe_part>src/play/mixing/mixing.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\play\region_lines\region_lines.cpp">
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
+      <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\play\ribbons\ribbons.cpp">
-      <lathe_part>src/play/mixing/mixing.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\rope_looks\rope_looks.cpp">
-      <lathe_part>src/play/mixing/mixing.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\roping\roping.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\roving\roving.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\saving\saving.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\screening\screening.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\serving\serving.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\session\session.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\settling\settling.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\shadowing\shadowing.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\shaping\shaping.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sharing\sharing.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\shelf\shelf.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\silvering\silvering.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\singling\singling.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sketch_looks\sketch_looks.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sketches\sketches.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sliding\sliding.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sloshing\sloshing.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\slots\slots.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\solids\solids.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\sound_log\sound_log.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\air\air.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\ambience\ambience.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\echoes\echoes.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\falloff\falloff.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\listeners\listeners.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\motion\motion.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\routes\routes.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\spatial\walls\walls.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\speakers\speakers.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\splats\splats.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\stances\stances.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\standing\standing.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\staying\staying.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\stenciling\stenciling.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\stepping\stepping.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\still_models\still_models.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\stocking\stocking.cpp">
-      <lathe_part>src/play/roping/roping.cpp</lathe_part>
+      <lathe_part>src/play/region_lines/region_lines.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\storing\storing.cpp">
@@ -7488,6 +7492,10 @@
       <lathe_part>src/workshop/presetting/presetting.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mcp/mcp.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\regioning\regioning.cpp">
+      <lathe_part>src/workshop/presetting/presetting.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/mcp/mcp.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\rehearsing\rehearsing.cpp">
       <lathe_part>src/workshop/presetting/presetting.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mcp/mcp.cpp</lathe_quick_part>
@@ -8339,6 +8347,10 @@
     <ClCompile Include="src\world\reels\reels.cpp">
       <lathe_part>src/world/ahead/ahead.cpp</lathe_part>
       <lathe_quick_part>src/world/ahead/ahead.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\world\regions\regions.cpp">
+      <lathe_part>src/world/ahead/ahead.cpp</lathe_part>
+      <lathe_quick_part>src/world/beside/beside.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\world\replays\replays.cpp">
       <lathe_part>src/world/ahead/ahead.cpp</lathe_part>
@@ -9825,6 +9837,7 @@
     <ClInclude Include="src\play\readout\readout.h" />
     <ClInclude Include="src\play\readying\readying.h" />
     <ClInclude Include="src\play\recording\recording.h" />
+    <ClInclude Include="src\play\region_lines\region_lines.h" />
     <ClInclude Include="src\play\ribbons\ribbons.h" />
     <ClInclude Include="src\play\rope_looks\rope_looks.h" />
     <ClInclude Include="src\play\roping\roping.h" />
@@ -10353,6 +10366,7 @@
     <ClInclude Include="src\workshop\recovering\recovering.h" />
     <ClInclude Include="src\workshop\reels\reels.h" />
     <ClInclude Include="src\workshop\referencing\referencing.h" />
+    <ClInclude Include="src\workshop\regioning\regioning.h" />
     <ClInclude Include="src\workshop\rehearsing\rehearsing.h" />
     <ClInclude Include="src\workshop\rejoining\rejoining.h" />
     <ClInclude Include="src\workshop\remarks\remarks.h" />
@@ -10583,6 +10597,7 @@
     <ClInclude Include="src\world\ramps\ramps.h" />
     <ClInclude Include="src\world\records\records.h" />
     <ClInclude Include="src\world\reels\reels.h" />
+    <ClInclude Include="src\world\regions\regions.h" />
     <ClInclude Include="src\world\replays\replays.h" />
     <ClInclude Include="src\world\resources\resources.h" />
     <ClInclude Include="src\world\rosters\rosters.h" />

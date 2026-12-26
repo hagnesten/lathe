@@ -117,6 +117,7 @@ namespace world {
 		stock::list < pattern_file > scene_files;
 		stock::text scene_problem;
 		stock::list < scene_ready > scenes_ready;
+		stock::list < uint64_t > scenes_missed;
 		leftover_store leftovers;
 
 		world ( ) = default;

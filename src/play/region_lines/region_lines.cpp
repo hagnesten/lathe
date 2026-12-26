@@ -1,0 +1,56 @@
+#include "play/region_lines/region_lines.h"
+#include "play/drawing/drawing.h"
+#include "sdk/lathe/lathe.h"
+#include "stock/math/scalar/scalar.h"
+#include "world/cells/cells.h"
+
+void play::region_lines_box ( stock::vector3d middle, stock::vector3d half, bool flat, stock::list < stock::vector3d >& out ) {
+
+	for ( int32_t axis = 0; axis < ( flat ? 2 : 3 ); axis++ ) {
+
+		for ( int32_t corner = 0; corner < ( flat ? 2 : 4 ); corner++ ) {
+
+			double side [ 3 ] = { };
+			int32_t next = ( axis + 1 ) % ( flat ? 2 : 3 );
+			int32_t last = flat ? 2 : ( axis + 2 ) % 3;
+
+			side [ next ] = corner & 1 ? 1.0 : -1.0;
+			side [ last ] = flat ? 0.0 : corner & 2 ? 1.0 : -1.0;
+
+			for ( int32_t end = -1; end <= 1; end += 2 ) {
+
+				side [ axis ] = end;
+				out.push ( { middle.x + side [ 0 ] * half.x, middle.y + side [ 1 ] * half.y, middle.z + side [ 2 ] * half.z } );
+
+			}
+
+		}
+
+	}
+
+}
+
+bool play::region_lines ( const world::world& in, world::entity one, bool flat, stock::list < stock::vector3d >& out ) {
+
+	lathe::scene_region what;
+
+	out.clear ( );
+
+	if ( !world::cells_read ( in, one, in.types.scene_region, what ) || flat != world::world_has ( in, one, in.types.position_2d ) )
+		return false;
+
+	stock::vector3d middle = drawing_place ( in, one ).position;
+	stock::vector3d half = { what.size.x * 0.5, what.size.y * 0.5, what.size.z * 0.5 };
+	double ahead = stock::max ( 0.0f, what.ahead );
+
+	if ( flat )
+		middle.z = 0.0;
+
+	region_lines_box ( middle, half, flat, out );
+
+	if ( ahead > 0.0 )
+		region_lines_box ( middle, { half.x + ahead, half.y + ahead, half.z + ahead }, flat, out );
+
+	return true;
+
+}
