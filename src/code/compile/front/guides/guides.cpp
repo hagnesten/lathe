@@ -209,12 +209,19 @@ void code::guides_scan ( translation& t, int32_t class_template ) {
 		if ( read_is ( t, holder.name ) && read_mark ( t, "(", 1 ) ) {
 
 			int32_t at = t.at;
+			int32_t failures = t.quiet_failures;
 			stock::list < template_parameter > parameters = holder.parameters;
 
 			t.current = templates_bind_placeholders ( t, class_template, nullptr, nullptr );
 			t.at = heads;
+			t.quiet++;
 
-			if ( heads < 0 || templates_parameters ( t, parameters ) ) {
+			bool fine = heads < 0 || templates_parameters ( t, parameters );
+
+			t.quiet--;
+			t.quiet_failures = failures;
+
+			if ( fine ) {
 
 				t.current = holder.scope;
 				t.at = at;

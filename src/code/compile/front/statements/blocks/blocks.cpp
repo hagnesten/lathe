@@ -260,8 +260,13 @@ bool code::statements_wrapped_name ( const translation& t, int32_t open ) {
 	while ( piece_mark ( t.tokens [ at ], "*" ) || piece_mark ( t.tokens [ at ], "&" ) || piece_mark ( t.tokens [ at ], "&&" ) || ( t.tokens [ at ].kind == token_kind::NAME && ( t.tokens [ at ].name == KEYWORD_CONST || t.tokens [ at ].name == KEYWORD_VOLATILE || t.tokens [ at ].name == KEYWORD_ATOMIC ) ) )
 		at++;
 
-	if ( at == open + 1 )
-		return false;
+	if ( at == open + 1 ) {
+
+		const piece& past = t.tokens [ at + 2 ];
+
+		return t.tokens [ at ].kind == token_kind::NAME && t.tokens [ at ].name >= KEYWORD_FINAL && piece_mark ( t.tokens [ at + 1 ], ")" ) && ( piece_mark ( past, ";" ) || piece_mark ( past, "=" ) || piece_mark ( past, "[" ) );
+
+	}
 
 	if ( t.tokens [ at ].kind == token_kind::NAME )
 		at++;
@@ -299,20 +304,29 @@ bool code::statements_starts_declaration ( translation& t ) {
 	if ( one.kind != token_kind::NAME && !piece_mark ( one, "::" ) )
 		return false;
 
-	if ( one.kind == token_kind::NAME && one.name >= 0 && one.name < KEYWORD_FINAL )
-		return qualify_starts_type ( t );
+	bool dependent = read_is ( t, KEYWORD_TYPENAME );
 
-	if ( abbreviated_constrained ( t ) >= 0 )
+	if ( !dependent && one.kind == token_kind::NAME && one.name >= 0 && one.name < KEYWORD_FINAL ) {
+
+		bool opens = one.name == KEYWORD_STRUCT || one.name == KEYWORD_CLASS || one.name == KEYWORD_UNION || one.name == KEYWORD_ENUM;
+
+		return ( opens || !read_mark ( t, "{", 1 ) ) && qualify_starts_type ( t );
+
+	}
+
+	if ( !dependent && abbreviated_constrained ( t ) >= 0 )
 		return true;
 
 	int32_t start = t.at;
 	int32_t type = 0;
 
+	t.at += dependent ? 1 : 0;
+
 	if ( !qualify_type ( t, type ) ) {
 
 		t.at = start;
 
-		return false;
+		return dependent;
 
 	}
 
