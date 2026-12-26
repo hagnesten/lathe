@@ -121,7 +121,8 @@ void models::fbx_settings ( fbx_file& file ) {
 	if ( !( unit > 0.0 ) || !stock::is_finite ( unit ) || unit > 1.0e9 )
 		unit = 1.0;
 
-	file.turn = fbx_axes ( up, up_sign, front, front_sign, coord, coord_sign, unit / 100.0 );
+	file.unit = unit / 100.0;
+	file.turn = fbx_axes ( up, up_sign, front, front_sign, coord, coord_sign, file.unit );
 
 	if ( !stock::invert ( file.turn, file.turn_back ) )
 		file.turn_back = stock::matrix4 ( );

@@ -7,6 +7,8 @@
 
 bool models::fbx_clips ( fbx_file& file, model& out, stock::text& why ) {
 
+	out.unit = static_cast < float > ( file.unit );
+
 	for ( int32_t s = 0; s < file.objects.count ( ); s++ )
 		if ( file.objects [ s ].kind == fbx_class::STACK && !fbx_clip ( file, s, out, why ) )
 			return false;
@@ -195,6 +197,8 @@ bool models::fbx_clip ( fbx_file& file, int32_t stack, model& out, stock::text& 
 		stop = start;
 
 	clip.length = static_cast < float > ( static_cast < double > ( stop - start ) / static_cast < double > ( FBX_TICKS_PER_SECOND ) );
+	clip.start = static_cast < float > ( static_cast < double > ( start ) / static_cast < double > ( FBX_TICKS_PER_SECOND ) );
+	clip.rate = static_cast < float > ( file.frames );
 
 	stock::list < int64_t > times;
 

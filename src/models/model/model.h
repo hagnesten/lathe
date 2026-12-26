@@ -68,6 +68,8 @@ namespace models {
 
 		stock::text name;
 		float length = 0.0f;
+		float start = 0.0f;
+		float rate = 0.0f;
 		stock::list < model_channel > channels;
 
 	};
@@ -203,6 +205,7 @@ namespace models {
 		stock::list < int32_t > pieces;
 		float low [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float high [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		float unit = 1.0f;
 		stock::text remark;
 
 	};

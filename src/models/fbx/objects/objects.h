@@ -100,6 +100,7 @@ namespace models {
 		stock::matrix4 turn;
 		stock::matrix4 turn_back;
 		double frames = FBX_FRAMES_DEFAULT;
+		double unit = 0.01;
 		stock::text folder;
 
 	};
