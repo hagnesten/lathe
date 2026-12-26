@@ -1358,6 +1358,32 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 		}
 
 		stock::text full = meshes_path ( drawer, stock::text ( one.path.get ( ) ) );
+
+		if ( full.find ( "#" ) > 0 && !content::mounting_exists ( full ) ) {
+
+			picture_load cut;
+			image::picture whole;
+
+			drawer.loads++;
+			one.made = one.how;
+			meshes_picture_drop ( drawer, one.texture );
+
+			if ( pictures_load ( full, PICTURES_FULL_SIDE, cut.width, cut.height, cut.pixels, &one.problem ) && whole.create ( cut.width, cut.height, image::layout::RGBA8 ) && whole.bytes ( ) == cut.pixels.count ( ) ) {
+
+				stock::bytes_copy ( whole.pixels, cut.pixels.data ( ), whole.bytes ( ) );
+				whole.srgb = one.shown;
+				one.texture = meshes_picture_plain ( drawer, list, whole );
+
+			}
+
+			one.uploaded = one.texture.value != 0;
+			one.failed = !one.uploaded;
+			notes_say ( drawer.said, one.problem );
+
+			continue;
+
+		}
+
 		models::model_image read;
 		void* data = nullptr;
 		content::held_state held = content::holding_take ( full, data, drawer.patient );

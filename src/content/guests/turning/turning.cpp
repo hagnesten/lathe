@@ -1,7 +1,9 @@
 #include "content/guests/turning/turning.h"
 #include "content/guests/acting/acting.h"
 #include "content/guests/coating/coating.h"
+#include "content/guests/leveling/leveling.h"
 #include "content/guests/sparking/sparking.h"
+#include "content/guests/stamping/stamping.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/essentials/basics/basics.h"
@@ -24,6 +26,7 @@ bool content::turning_scene ( guest_company& company, int32_t file, const stock:
 	guest_turn turn = { company, cast, prefix, from.relative, tally, out, from.id == guest_id ( ) ? stock::hash_of ( from.relative ) : hash_of ( from.id ) };
 	stock::list < int32_t > roots;
 
+	turn.flat = leveling_flat ( cast );
 	turning_gather ( turn, roots );
 	out.out.add ( "lathe scene 1\n" );
 
@@ -272,9 +275,9 @@ void content::turning_stand ( guest_turn& turn, int32_t stand, uint64_t above, i
 	uint64_t key = turning_key ( turn, object.id, 0 );
 	stock::text name = casting_text ( object, "m_Name" );
 
-	if ( casting_whole ( object, "m_IsActive", nullptr, 1 ) == 0 || place.type == CASTING_RECTANGLE ) {
+	if ( place.type == CASTING_RECTANGLE ) {
 
-		turning_left ( turn.tally, stock::text ( place.type == CASTING_RECTANGLE ? "interface objects" : "objects that are switched off" ) );
+		turning_left ( turn.tally, stock::text ( "interface objects" ) );
 		return;
 
 	}
@@ -283,17 +286,37 @@ void content::turning_stand ( guest_turn& turn, int32_t stand, uint64_t above, i
 		name = stock::path_stem ( turn.company.census.files [ object.model ].path );
 
 	turning_entity ( turn, key, name, above, order );
-	turning_transform ( turn, key, turning_place ( turn, place ) );
 
-	bool body = turning_body ( turn, one, key );
+	bool mirrored = turn.mirrored;
+	int64_t ordered = turn.order;
+
+	if ( casting_whole ( object, "m_IsActive", nullptr, 1 ) == 0 ) {
+
+		turning_field ( turn, key, "switched_off" );
+		turn.out.out.letter ( '\n' );
+
+	}
+
+	if ( turn.flat )
+		turn.mirrored = turn.mirrored != leveling_place ( turn, place, key );
+	else
+		turning_transform ( turn, key, turning_place ( turn, place ) );
+
+	stamping_order ( turn, one, key );
+
+	bool body = turning_body ( turn, one, key ) || leveling_body ( turn, one, key );
 
 	turning_shown ( turn, one, key, name );
 	turning_solids ( turn, one, key, name, body, moved );
+	leveling_solids ( turn, one, key, moved );
 
 	if ( turn.depth >= TURNING_DEEPEST ) {
 
 		if ( !one.kids.empty ( ) )
 			turning_left ( turn.tally, stock::text ( "objects nested deeper than Lathe follows" ) );
+
+		turn.mirrored = mirrored;
+		turn.order = ordered;
 
 		return;
 
@@ -305,6 +328,8 @@ void content::turning_stand ( guest_turn& turn, int32_t stand, uint64_t above, i
 		turning_stand ( turn, one.kids [ i ], key, i, moved || body );
 
 	turn.depth--;
+	turn.mirrored = mirrored;
+	turn.order = ordered;
 
 }
 
@@ -381,13 +406,13 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 			turning_camera ( turn, part, key );
 		else if ( part.type == 82 && on )
 			turning_sound ( turn, part, key );
-		else if ( part.type == 212 && on )
-			turning_card ( turn, part, key );
+		else if ( part.type == STAMPING_KIND && on )
+			stamping_put ( turn, part, key );
 		else if ( part.type == 114 )
 			turning_script ( turn, part, name );
 		else if ( part.type == SPARKING_KIND )
 			sparking_put ( turn, stand, part, key, name );
-		else if ( part.type != 54 && part.type != 81 && part.type != SPARKING_DRAWN && part.type != TURNING_LEAD && part.type != TURNING_SKIN && !turning_is_collider ( part ) && part.from )
+		else if ( part.type != 54 && part.type != 81 && part.type != SPARKING_DRAWN && part.type != TURNING_LEAD && part.type != TURNING_SKIN && part.type != STAMPING_KIND && part.type != LEVELING_GROUP && !leveling_known ( part ) && !turning_is_collider ( part ) && part.from )
 			turning_left ( turn.tally, sheets_key ( *part.from, part.node ) );
 
 	}
@@ -769,6 +794,14 @@ void content::turning_camera ( guest_turn& turn, const guest_part& part, uint64_
 
 	const double back [ 4 ] = { casting_real ( part, "m_BackGroundColor", "r", 0.19 ), casting_real ( part, "m_BackGroundColor", "g", 0.3 ), casting_real ( part, "m_BackGroundColor", "b", 0.47 ), 1.0 };
 
+	if ( turn.flat ) {
+
+		leveling_camera ( turn, part, key );
+
+		return;
+
+	}
+
 	if ( casting_whole ( part, "orthographic", nullptr, 0 ) != 0 )
 		turning_number ( turn, key, "camera_3d.height", casting_real ( part, "orthographic size", nullptr, 5.0 ) * 2.0 );
 
@@ -797,27 +830,6 @@ void content::turning_sound ( guest_turn& turn, const guest_part& part, uint64_t
 	turning_number ( turn, key, "sound_3d.far", casting_real ( part, "MaxDistance", nullptr, 500.0 ) );
 	turning_truth ( turn, key, "sound_3d.loop", casting_whole ( part, "Loop", nullptr, 0 ) != 0 );
 	turning_truth ( turn, key, "sound_3d.playing", casting_whole ( part, "m_PlayOnAwake", nullptr, 1 ) != 0 );
-
-}
-
-void content::turning_card ( guest_turn& turn, const guest_part& part, uint64_t key ) {
-
-	const guest_file* picture = census_find ( turn.company.census, casting_points ( turn.cast, part, "m_Sprite" ).id );
-	const double color [ 4 ] = { casting_real ( part, "m_Color", "r", 1.0 ), casting_real ( part, "m_Color", "g", 1.0 ), casting_real ( part, "m_Color", "b", 1.0 ), casting_real ( part, "m_Color", "a", 1.0 ) };
-	const double size [ 2 ] = { casting_real ( part, "m_Size", "x", 1.0 ), casting_real ( part, "m_Size", "y", 1.0 ) };
-	const double pivot [ 2 ] = { 0.5, 0.5 };
-
-	if ( !picture || picture->asset != asset_kind::PICTURE ) {
-
-		turning_left ( turn.tally, stock::text ( "sprites without a picture" ) );
-		return;
-
-	}
-
-	turning_words ( turn, key, "sprite_3d.picture", stock::writer ( ).add ( turn.prefix ).add ( picture->relative ).take ( ) );
-	turning_numbers ( turn, key, "sprite_3d.color", color, 4 );
-	turning_numbers ( turn, key, "sprite_3d.size", size, 2 );
-	turning_numbers ( turn, key, "sprite_3d.pivot", pivot, 2 );
 
 }
 
@@ -972,6 +984,12 @@ void content::turning_value ( stock::writer& to, double value ) {
 void content::turning_number ( guest_turn& turn, uint64_t key, const char* field, double value ) {
 
 	turning_numbers ( turn, key, field, &value, 1 );
+
+}
+
+stock::text content::turning_name ( const char* kind, const char* field ) {
+
+	return stock::writer ( ).add ( kind ).letter ( '.' ).add ( field ).take ( );
 
 }
 

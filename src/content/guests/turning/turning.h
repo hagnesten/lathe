@@ -80,6 +80,9 @@ namespace content {
 		int32_t depth = 0;
 		int32_t shown_file = CENSUS_NONE;
 		uint64_t shown_key = 0;
+		int64_t order = 0;
+		bool flat = false;
+		bool mirrored = false;
 		stock::list < guest_stand > stands;
 		stock::list < guest_skin > skins;
 		stock::table < int64_t, int32_t > stand_at;
@@ -142,8 +145,6 @@ namespace content {
 
 	void turning_sound ( guest_turn& turn, const guest_part& part, uint64_t key );
 
-	void turning_card ( guest_turn& turn, const guest_part& part, uint64_t key );
-
 	void turning_script ( guest_turn& turn, const guest_part& part, const stock::text& name );
 
 	guest_link turning_material_link ( const guest_turn& turn, const guest_part& part );
@@ -161,6 +162,8 @@ namespace content {
 	void turning_value ( stock::writer& to, double value );
 
 	void turning_number ( guest_turn& turn, uint64_t key, const char* field, double value );
+
+	stock::text turning_name ( const char* kind, const char* field );
 
 	void turning_truth ( guest_turn& turn, uint64_t key, const char* field, bool value );
 

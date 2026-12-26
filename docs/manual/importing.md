@@ -635,12 +635,24 @@ A `.unitypackage`, as Unity exports one, comes over the same way, into a folder 
 | Animator controllers, `.controller` | `.machine` files with the same parameters, layers, states, blend trees and transitions |
 | Override controllers, `.overrideController` | `.machine` files that name the machine they start from and the clips they swap |
 | Clips cut out of a model, and clips drawn in Unity, `.anim` | Clips in the `.motions` file beside the character's model |
-| Lights, sound sources, sprites | `light_3d`, `sound_3d`, `sprite_3d` |
+| Lights, sound sources, sprites in a 3D scene | `light_3d`, `sound_3d`, `sprite_3d` |
+| Sprites, sorting layers and orders, sorting groups in a 2D scene | `sprite_2d`, `stretch_2d` for sliced and tiled ones, `order_2d` |
+| 2D bodies, 2D colliders and one-way platforms | `rigid_body_2d`, `collider_2d`, `outline_2d`, `one_way_2d` |
+| Objects that are switched off | The same, turned off with everything under them |
 | Cameras | `camera_3d`. One without perspective keeps the height it shows |
 | Particle systems | `particles_3d`, on an entity under the object |
 | Rigid bodies and colliders | `rigid_body_3d`, `collider_3d`. A mesh collider takes the shape of its model, and further colliders of one body become parts of it |
 
 ![A small harbor scene written in Unity's file format, brought into Lathe and playing, with the keeper waving through the arms layer of the animator](../media/unity-project.png)
+
+### 2D scenes
+
+A scene or prefab that holds more 2D parts than 3D ones and no camera with perspective becomes a 2D scene, with `camera_2d`, `rotation_2d` and `scale_2d`.
+
+- A sprite cut from a sheet names its place there, such as `art/sheet.png#rect=64,0,32,32`. Its size follows from its pixels per unit, its pivot and its point filter come from the sheet's `.meta` file, and one that is sliced or tiled keeps its edges.
+- Objects mirrored by a negative scale or by half a turn around Y are mirrored with everything under them.
+- Sorting layers come first and orders second, as in Unity: a sprite one sorting layer up gets a `layer` higher by 65,536.
+- An outline holds 32 points; one with more loses those that change it least. Holes in an outline are filled, a capsule that lies on its side becomes a box, and an edge collider holds on one side only: above, or inside when it is closed. `porting.txt` counts them.
 
 ### Animators
 
@@ -664,7 +676,7 @@ Unity's z points into the screen and Lathe's points out of it, so z changes its 
 
 The project has to keep its files as text. If Unity saved them in its binary form, the import says so for each scene; set Edit, Project Settings, Editor, Asset Serialization to Force Text in Unity and save the project.
 
-`porting.txt` in the new folder lists what a person has to do: every script with the names of its values and the objects it sits on, and how many things of each kind were left out of the scenes and the materials. Left out are objects that are switched off, Unity's interface, terrain, what the section on animators names, single meshes of a model that has several, different materials on a model that has several, bursts of particles, triggers beside the solid colliders of a moving body, and the height, detail and specular pictures of materials.
+`porting.txt` in the new folder lists what a person has to do: every script with the names of its values and the objects it sits on, and how many things of each kind were left out of the scenes and the materials. Left out are Unity's interface, terrain, what the section on animators names, single meshes of a model that has several, different materials on a model that has several, bursts of particles, triggers beside the solid colliders of a moving body, and the height, detail and specular pictures of materials.
 
 The Unity import is tested only with projects our own tests write; none that Unity saved was available to check against.
 

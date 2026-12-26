@@ -75,6 +75,29 @@ namespace content {
 
 	};
 
+	struct guest_stamp {
+
+		stock::text name;
+		int64_t id = 0;
+		int32_t from [ 2 ] = { };
+		int32_t size [ 2 ] = { };
+		double pivot [ 2 ] = { 0.5, 0.5 };
+		double border [ 4 ] = { };
+
+	};
+
+	struct guest_plate {
+
+		int32_t width = 0;
+		int32_t height = 0;
+		double pixels = 100.0;
+		bool fine = false;
+		bool smooth = true;
+		guest_stamp whole;
+		stock::list < guest_stamp > stamps;
+
+	};
+
 	struct guest_act {
 
 		int32_t model = CENSUS_NONE;
@@ -91,6 +114,7 @@ namespace content {
 		stock::table < int32_t, int32_t > cast_at;
 		stock::table < stock::text, int32_t > sheet_at;
 		stock::table < int32_t, guest_model > models;
+		stock::table < int32_t, guest_plate > plates;
 		stock::list < guest_cast* > casts;
 		stock::list < sheet* > sheets;
 

@@ -418,9 +418,11 @@ SOURCES = \
 	src/content/guests/coating/coating.cpp \
 	src/content/guests/crates/crates.cpp \
 	src/content/guests/directing/directing.cpp \
+	src/content/guests/leveling/leveling.cpp \
 	src/content/guests/miming/miming.cpp \
 	src/content/guests/sheets/sheets.cpp \
 	src/content/guests/sparking/sparking.cpp \
+	src/content/guests/stamping/stamping.cpp \
 	src/content/guests/turning/turning.cpp \
 	src/content/holding/holding.cpp \
 	src/content/ids/ids.cpp \
@@ -2519,9 +2521,11 @@ HEADERS = \
 	src/content/guests/coating/coating.h \
 	src/content/guests/crates/crates.h \
 	src/content/guests/directing/directing.h \
+	src/content/guests/leveling/leveling.h \
 	src/content/guests/miming/miming.h \
 	src/content/guests/sheets/sheets.h \
 	src/content/guests/sparking/sparking.h \
+	src/content/guests/stamping/stamping.h \
 	src/content/guests/turning/turning.h \
 	src/content/holding/holding.h \
 	src/content/ids/ids.h \

@@ -598,7 +598,6 @@ void content::directing_move ( guest_scene& scene, int32_t from_state, int64_t m
 	directing_targets ( scene, node, machine, { }, 0, aims );
 
 	const animation::machine_state* state = from_state >= 0 ? &scene.layer->states [ from_state ] : nullptr;
-	const int32_t* clip = nullptr;
 	float length = 1.0f;
 
 	for ( int32_t i = 0; state && !state->points.empty ( ) && i < scene.troupe.clips.count ( ); i++ )

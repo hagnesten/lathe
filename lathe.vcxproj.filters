@@ -1171,6 +1171,9 @@
     <Filter Include="src\content\guests\directing">
       <UniqueIdentifier>{3584FAE8-D81A-765C-6F45-321C6255ECFD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\guests\leveling">
+      <UniqueIdentifier>{CA10EFCB-9752-5041-A1C2-4B75F9D2905F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\guests\miming">
       <UniqueIdentifier>{233DD115-574C-FBD3-6EFB-1C9C430641A8}</UniqueIdentifier>
     </Filter>
@@ -1179,6 +1182,9 @@
     </Filter>
     <Filter Include="src\content\guests\sparking">
       <UniqueIdentifier>{102A9B94-8733-6847-853D-B505DDBB16C7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\guests\stamping">
+      <UniqueIdentifier>{FB129321-6E0D-56BE-B861-066C4544EA94}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\content\guests\turning">
       <UniqueIdentifier>{237C523C-7E15-C39A-C3C3-C0C2ECE53C29}</UniqueIdentifier>
@@ -7965,6 +7971,9 @@
     <ClCompile Include="src\content\guests\directing\directing.cpp">
       <Filter>src\content\guests\directing</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\guests\leveling\leveling.cpp">
+      <Filter>src\content\guests\leveling</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\guests\miming\miming.cpp">
       <Filter>src\content\guests\miming</Filter>
     </ClCompile>
@@ -7973,6 +7982,9 @@
     </ClCompile>
     <ClCompile Include="src\content\guests\sparking\sparking.cpp">
       <Filter>src\content\guests\sparking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\guests\stamping\stamping.cpp">
+      <Filter>src\content\guests\stamping</Filter>
     </ClCompile>
     <ClCompile Include="src\content\guests\turning\turning.cpp">
       <Filter>src\content\guests\turning</Filter>
@@ -14180,6 +14192,9 @@
     <ClInclude Include="src\content\guests\directing\directing.h">
       <Filter>src\content\guests\directing</Filter>
     </ClInclude>
+    <ClInclude Include="src\content\guests\leveling\leveling.h">
+      <Filter>src\content\guests\leveling</Filter>
+    </ClInclude>
     <ClInclude Include="src\content\guests\miming\miming.h">
       <Filter>src\content\guests\miming</Filter>
     </ClInclude>
@@ -14188,6 +14203,9 @@
     </ClInclude>
     <ClInclude Include="src\content\guests\sparking\sparking.h">
       <Filter>src\content\guests\sparking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\guests\stamping\stamping.h">
+      <Filter>src\content\guests\stamping</Filter>
     </ClInclude>
     <ClInclude Include="src\content\guests\turning\turning.h">
       <Filter>src\content\guests\turning</Filter>
