@@ -556,6 +556,13 @@ bool films::boxes_open ( box_reading& of, const sound::supply& from, track_set& 
 
 	for ( box_track& each : of.tracks ) {
 
+		if ( each.made.codec == track_codec::OPUS && each.scale > 0.0 && each.ahead > 0 && static_cast < double > ( each.ahead ) / each.scale < FILM_PACKETS_TIME_MOST ) {
+
+			each.made.delay = static_cast < int64_t > ( static_cast < double > ( each.ahead ) / each.scale * 1.0e9 );
+			each.ahead = 0;
+
+		}
+
 		boxes_samples ( each );
 		out.tracks.push ( each.made );
 		each.made.packets.clear ( );

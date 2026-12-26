@@ -3,6 +3,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "films/files/packets/packets.h"
+#include "sound/formats/opus/reading/reading.h"
 #include "sound/formats/vorbis/decoding/decoding.h"
 #include "sound/sources/supply/supply.h"
 
@@ -13,6 +14,8 @@
 #define VOICING_NEAR 48000
 #define VOICING_TICK 0.001
 #define VOICING_SETUPS 3
+#define VOICING_OPUS_BOX 11
+#define VOICING_OPUS_EARLY 0.08
 
 namespace films {
 
@@ -24,6 +27,7 @@ namespace films {
 		void ( *jump ) ( void* given, double time ) = nullptr;
 		void* given = nullptr;
 		sound::vorbis_decoder decoder;
+		sound::opus_reading opus;
 		int32_t channels = 0;
 		int32_t rate = 0;
 		int64_t frames = 0;
@@ -38,6 +42,10 @@ namespace films {
 	bool voicing_open ( voicing& to, const sound::supply& from, const track& of, double length, stock::text& why );
 
 	bool voicing_setups ( voicing& to, stock::text& why );
+
+	bool voicing_opus ( voicing& to, stock::text& why );
+
+	const stock::list < float >* voicing_planes ( voicing& of );
 
 	void voicing_head ( voicing& to );
 

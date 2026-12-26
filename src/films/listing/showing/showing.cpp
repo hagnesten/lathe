@@ -379,7 +379,7 @@ bool films::showing_hear ( showing& of, const stock::atomic < int32_t >* stop, s
 
 	if ( of.heard.codec == track_codec::OTHER || of.heard.sealed ) {
 
-		why = stock::text ( of.heard.sealed ? "it is locked" : "Lathe reads Vorbis and plain sound" );
+		why = stock::text ( of.heard.sealed ? "it is locked" : "Lathe reads Opus, Vorbis and plain sound" );
 		return false;
 
 	}

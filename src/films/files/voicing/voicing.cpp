@@ -15,11 +15,14 @@ bool films::voicing_open ( voicing& to, const sound::supply& from, const track& 
 	if ( of.codec == track_codec::VORBIS && !voicing_setups ( to, why ) )
 		return false;
 
+	if ( of.codec == track_codec::OPUS && !voicing_opus ( to, why ) )
+		return false;
+
 	bool whole = of.codec == track_codec::WHOLE && ( of.real ? of.bits == 32 : of.bits == 16 || of.bits == 24 || of.bits == 32 );
 
-	if ( of.codec != track_codec::VORBIS && !whole ) {
+	if ( of.codec != track_codec::VORBIS && of.codec != track_codec::OPUS && !whole ) {
 
-		why = stock::text ( "Lathe reads Vorbis and plain sound" );
+		why = stock::text ( "Lathe reads Opus, Vorbis and plain sound" );
 		return false;
 
 	}
@@ -83,6 +86,46 @@ bool films::voicing_setups ( voicing& to, stock::text& why ) {
 
 }
 
+bool films::voicing_opus ( voicing& to, stock::text& why ) {
+
+	const stock::list < uint8_t >& setup = to.of->setup;
+	stock::list < uint8_t > head = setup;
+
+	if ( setup.count ( ) >= VOICING_OPUS_BOX && setup [ 0 ] == 0 ) {
+
+		head.resize ( setup.count ( ) + 8 );
+		stock::bytes_copy ( head.data ( ), "OpusHead", 8 );
+		stock::bytes_copy ( head.data ( ) + 8, setup.data ( ), setup.count ( ) );
+		head [ 8 ] = 1;
+		stock::write_le16 ( head.data ( ) + 10, static_cast < uint16_t > ( stock::read_be16 ( setup.data ( ) + 2 ) ) );
+		stock::write_le32 ( head.data ( ) + 12, stock::read_be32 ( setup.data ( ) + 4 ) );
+		stock::write_le16 ( head.data ( ) + 16, static_cast < uint16_t > ( stock::read_be16 ( setup.data ( ) + 8 ) ) );
+
+	}
+
+	if ( !sound::opus_start ( to.opus, head.data ( ), head.count ( ), why ) )
+		return false;
+
+	to.channels = to.opus.layout.channels;
+	to.rate = OPUS_RATE;
+
+	return true;
+
+}
+
+const stock::list < float >* films::voicing_planes ( voicing& of ) {
+
+	stock::list < stock::list < float > >& planes = of.of->codec == track_codec::OPUS ? of.opus.planes : of.decoder.planes;
+
+	for ( stock::list < float >& plane : planes )
+		plane.clear ( );
+
+	bool fine = of.of->codec == track_codec::OPUS ? sound::opus_next ( of.opus, of.bytes.data ( ), of.bytes.count ( ) ) > 0 : sound::decoding_packet ( of.decoder, of.bytes.data ( ), of.bytes.count ( ) );
+
+	return fine && !planes.empty ( ) ? planes.data ( ) : nullptr;
+
+}
+
 void films::voicing_head ( voicing& to ) {
 
 	int32_t data = static_cast < int32_t > ( static_cast < uint32_t > ( to.frames * to.channels * 4 ) );
@@ -143,6 +186,15 @@ void films::voicing_seek ( voicing& of, int64_t frame ) {
 
 	}
 
+	if ( of.of->codec == track_codec::OPUS ) {
+
+		sound::opus_restart ( of.opus );
+
+		while ( low > 0 && packets [ low ].time > time - VOICING_OPUS_EARLY )
+			low--;
+
+	}
+
 	of.next = low;
 	of.at = -1;
 
@@ -163,14 +215,8 @@ bool films::voicing_step ( voicing& of ) {
 	if ( one.size > FILM_PACKETS_MOST || !packets_load ( *of.from, one.at, one.size, of.bytes ) )
 		return true;
 
-	if ( of.of->codec == track_codec::VORBIS )
-		for ( stock::list < float >& plane : of.decoder.planes )
-			plane.clear ( );
-
-	if ( of.of->codec == track_codec::VORBIS && !sound::decoding_packet ( of.decoder, of.bytes.data ( ), of.bytes.count ( ) ) )
-		return true;
-
-	int32_t count = of.of->codec == track_codec::WHOLE ? of.bytes.count ( ) / ( of.of->bits / 8 * of.channels ) : of.decoder.planes.empty ( ) ? 0 : of.decoder.planes [ 0 ].count ( );
+	const stock::list < float >* planes = of.of->codec == track_codec::WHOLE ? nullptr : voicing_planes ( of );
+	int32_t count = of.of->codec == track_codec::WHOLE ? of.bytes.count ( ) / ( of.of->bits / 8 * of.channels ) : planes ? planes [ 0 ].count ( ) : 0;
 
 	if ( count <= 0 )
 		return true;
@@ -224,8 +270,9 @@ bool films::voicing_step ( voicing& of ) {
 
 	for ( int32_t c = 0; c < of.channels; c++ ) {
 
-		const float* plane = of.decoder.planes [ c ].data ( );
-		float* to = of.ready.data ( ) + from + sound::setup_channel ( of.channels, c );
+		const float* plane = planes [ c ].data ( );
+		bool placed = of.of->codec == track_codec::VORBIS || of.opus.layout.family == 1;
+		float* to = of.ready.data ( ) + from + ( placed ? sound::setup_channel ( of.channels, c ) : c );
 
 		for ( int32_t i = 0; i < count; i++ )
 			to [ i * of.channels ] = plane [ i ];

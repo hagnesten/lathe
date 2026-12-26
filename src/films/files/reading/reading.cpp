@@ -171,7 +171,7 @@ bool films::reader_open_file ( reader& to, bool early, const stock::atomic < int
 bool films::reader_open_coded ( reader& to, bool early, stock::text& why ) {
 
 	jobs::pool on;
-	stock::text quiet ( "Lathe reads Vorbis and plain sound" );
+	stock::text quiet ( "Lathe reads Opus, Vorbis and plain sound" );
 
 	bool fine = on.start ( 1 ) && coded_open ( to.coded, to.file, on, early, to.shape, to.starts, to.length, why );
 
