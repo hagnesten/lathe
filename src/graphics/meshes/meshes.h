@@ -542,6 +542,7 @@ namespace graphics {
 		living_state living;
 		gpu::buffer points;
 		gpu::buffer indices;
+		gpu::buffer solid_corners;
 		bool filled = false;
 		solid_set solids;
 		instance_memory instances;

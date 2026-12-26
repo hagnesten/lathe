@@ -2640,6 +2640,10 @@
       <lathe_part>src/graphics/solids/solids.cpp</lathe_part>
       <lathe_quick_part>src/graphics/solids/solids.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\traced\blowing\blowing.cpp">
+      <lathe_part>src/graphics/solids/solids.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/solids/solids.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\traced\creasing\creasing.cpp">
       <lathe_part>src/graphics/solids/solids.cpp</lathe_part>
       <lathe_quick_part>src/graphics/solids/solids.cpp</lathe_quick_part>
@@ -8669,6 +8673,7 @@
     <ClInclude Include="src\graphics\texels\texels.h" />
     <ClInclude Include="src\graphics\traced\around\around.h" />
     <ClInclude Include="src\graphics\traced\bending\bending.h" />
+    <ClInclude Include="src\graphics\traced\blowing\blowing.h" />
     <ClInclude Include="src\graphics\traced\creasing\creasing.h" />
     <ClInclude Include="src\graphics\traced\lamping\lamping.h" />
     <ClInclude Include="src\graphics\traced\meeting\meeting.h" />

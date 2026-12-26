@@ -44,6 +44,8 @@ namespace graphics {
 
 		int32_t first_index = 0;
 		int32_t index_count = 0;
+		int32_t first_point = 0;
+		int32_t point_count = 0;
 
 	};
 
@@ -51,6 +53,7 @@ namespace graphics {
 
 		stock::list < solid_point > points;
 		stock::list < uint32_t > indices;
+		stock::list < uint32_t > corners;
 		solid_range ranges [ SOLIDS_LEVELS ] [ SOLIDS_COUNT ];
 
 	};

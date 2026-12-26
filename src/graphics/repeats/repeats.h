@@ -31,6 +31,8 @@ namespace graphics {
 		bool fronts = false;
 		bool pours = false;
 		bool whole = false;
+		bool blows = false;
+		bool left = false;
 		mesh_instance made;
 
 	};

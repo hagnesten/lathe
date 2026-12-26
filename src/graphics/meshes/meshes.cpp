@@ -2812,8 +2812,11 @@ bool graphics::meshes_solids_begin ( mesh_drawer& drawer ) {
 	indices.name = "solid indices";
 	drawer.points = gpu::buffer_make ( drawer.on, points );
 	drawer.indices = gpu::buffer_make ( drawer.on, indices );
+	indices.uses = GPU_BUFFER_COPY_TARGET | GPU_BUFFER_COPY_SOURCE;
+	indices.name = "corners of each solid";
+	drawer.solid_corners = gpu::buffer_make ( drawer.on, indices );
 
-	if ( !drawer.points.value || !drawer.indices.value ) {
+	if ( !drawer.points.value || !drawer.indices.value || !drawer.solid_corners.value ) {
 
 		drawer.problem = stock::text ( "the solid buffers could not be made" );
 
@@ -2988,6 +2991,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 	gpu::buffer_destroy ( drawer.on, drawer.points );
 	gpu::buffer_destroy ( drawer.on, drawer.indices );
+	gpu::buffer_destroy ( drawer.on, drawer.solid_corners );
 	instances_drop ( drawer.on, drawer.instances );
 	sheets_end ( drawer );
 	instances_drop ( drawer.on, drawer.lamp_memory );
@@ -3046,7 +3050,7 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 
 	cards.look.through [ 3 ] = -MESH_CARD_WHOLE;
 
-	bool fine = gpu::upload_to_buffer ( list, drawer.points, 0, drawer.solids.points.data ( ), static_cast < int64_t > ( drawer.solids.points.count ( ) ) * SOLIDS_POINT_BYTES ) && gpu::upload_to_buffer ( list, drawer.indices, 0, drawer.solids.indices.data ( ), static_cast < int64_t > ( drawer.solids.indices.count ( ) ) * 4 ) && materials_send ( drawer, list, &plain, MATERIALS_BUFFER_BYTES, drawer.plain_values ) && materials_send ( drawer, list, &thin, MATERIALS_BUFFER_BYTES, drawer.thin_values ) && materials_send ( drawer, list, &cards, MATERIALS_BUFFER_BYTES, drawer.card_values );
+	bool fine = gpu::upload_to_buffer ( list, drawer.points, 0, drawer.solids.points.data ( ), static_cast < int64_t > ( drawer.solids.points.count ( ) ) * SOLIDS_POINT_BYTES ) && gpu::upload_to_buffer ( list, drawer.indices, 0, drawer.solids.indices.data ( ), static_cast < int64_t > ( drawer.solids.indices.count ( ) ) * 4 ) && gpu::upload_to_buffer ( list, drawer.solid_corners, 0, drawer.solids.corners.data ( ), static_cast < int64_t > ( drawer.solids.corners.count ( ) ) * 4 ) && materials_send ( drawer, list, &plain, MATERIALS_BUFFER_BYTES, drawer.plain_values ) && materials_send ( drawer, list, &thin, MATERIALS_BUFFER_BYTES, drawer.thin_values ) && materials_send ( drawer, list, &cards, MATERIALS_BUFFER_BYTES, drawer.card_values );
 
 	drawer.filled = fine;
 

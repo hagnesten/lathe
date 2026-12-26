@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "gpu/drawing/drawing.h"
 #include "gpu/rays/rays.h"
+#include "graphics/traced/blowing/blowing.h"
 #include "graphics/traced/pools/pools.h"
 
 #define BENDING_BUFFERS 4
@@ -25,6 +26,8 @@ namespace graphics {
 		gpu::buffer bones;
 		gpu::buffer joints;
 		int32_t first_joint = 0;
+		bool blows = false;
+		blowing_knobs blown;
 
 	};
 
@@ -66,6 +69,7 @@ namespace graphics {
 		gpu::bind_layout layouts [ 4 ];
 		gpu::pipeline pipeline;
 		int32_t bindings [ BENDING_BUFFERS ] = { };
+		blowing_state blowing;
 		stock::list < bend_body > bodies;
 		stock::list < bend_corners > corners;
 		int64_t triangles = 0;

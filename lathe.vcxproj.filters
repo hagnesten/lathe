@@ -2215,6 +2215,9 @@
     <Filter Include="src\graphics\traced\bending">
       <UniqueIdentifier>{87D3CCEA-DBA4-23E2-C4F2-A17D24F1BEC9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\traced\blowing">
+      <UniqueIdentifier>{515648F3-48A8-4231-0FC2-F04064D96D9D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\traced\creasing">
       <UniqueIdentifier>{9D5244D0-3138-191A-3734-C7B69CB56C05}</UniqueIdentifier>
     </Filter>
@@ -8718,6 +8721,9 @@
     <ClCompile Include="src\graphics\traced\bending\bending.cpp">
       <Filter>src\graphics\traced\bending</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\traced\blowing\blowing.cpp">
+      <Filter>src\graphics\traced\blowing</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\traced\creasing\creasing.cpp">
       <Filter>src\graphics\traced\creasing</Filter>
     </ClCompile>
@@ -14821,6 +14827,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\traced\bending\bending.h">
       <Filter>src\graphics\traced\bending</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\traced\blowing\blowing.h">
+      <Filter>src\graphics\traced\blowing</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\traced\creasing\creasing.h">
       <Filter>src\graphics\traced\creasing</Filter>

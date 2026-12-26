@@ -162,6 +162,10 @@ With several, the one with the smallest stable id is used. The time is the game'
 
 For grass and leaves use a `mesh_3d` of shape 7, a card, with a cut-out picture. Thousands of them are drawn in a few calls. A mesh bends only where it has points: a card or a cube slants, a blade with a few rows of points curves. A shadow ring is drawn again for the wind only when the material can move further than one of its texels, so distant shadows cost nothing extra.
 
+![Feather flags and reeds leaning in the wind beside a still pool that mirrors them leaning the same way](../media/wind-rays.png)
+
+Where a graphics card traces rays, [mirrors](play.md#traced-reflections), thrown light and [traced shadows](play.md#shadows) meet swaying things where the wind has them. In each view the nearest 1,024 of them bend for rays, up to two million triangles in a frame. Farther ones stand still in mirrors and cast through the shadow pictures.
+
 ## Liquids
 
 ![A flask of wine, a glass of beer, a tank of water and a jar of honey, the ones just pushed leaning in their glass](../media/liquids.png)

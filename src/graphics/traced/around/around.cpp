@@ -2,7 +2,9 @@
 #include "graphics/liquids/liquids.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/wind/wind.h"
 #include "models/materials/materials.h"
+#include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "tools/profiler/marks/marks.h"
@@ -73,7 +75,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 
 		if ( !one.file.empty ( ) ) {
 
-			if ( meshes_file_here ( drawer, one, false, materials_blend ( drawer, one ), slot ) && around_near ( drawer.files [ slot ].low, drawer.files [ slot ].high, one.model, eye, reach ) && ( !repeats_gather ( drawer, items, i, slot, false ) || !around_bent ( drawer, state, list, one, slot ) ) )
+			if ( meshes_file_here ( drawer, one, false, materials_blend ( drawer, one ), slot ) && around_near ( drawer.files [ slot ].low, drawer.files [ slot ].high, one.model, eye, reach ) && ( !repeats_gather ( drawer, items, i, slot, false ) || !around_bent ( drawer, state, list, one, slot, eye ) ) )
 				return false;
 
 			continue;
@@ -87,6 +89,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 
 		around_solid ( drawer, one, made );
 		liquids_fill ( one, low, high, made.made );
+		wind_place ( drawer, one, -0.5f, one.shape == solid::PLANE ? -0.5f : 0.5f, made.made );
 		made.item = i;
 
 		if ( made.look.value )
@@ -103,20 +106,24 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 
 	}
 
+	around_winds ( drawer, state, eye, standing, items );
+
 	for ( repeat_draw& one : found.draws ) {
+
+		if ( one.left && state.casting ) {
+
+			state.lacking = true;
+
+			continue;
+
+		}
 
 		bool solid = one.slot < 0;
 		gpu::buffer points = solid ? drawer.points : drawer.files [ one.slot ].points;
 		gpu::buffer indices = solid ? drawer.indices : drawer.files [ one.slot ].indices;
+		stock::name material = around_material ( one, standing, items );
 		pool_find shape;
-		bool here = one.points.value != points.value ? around_shaped ( drawer, state, list, items [ one.item ], one, shape ) : pools_take ( state.pool, list, points, indices, one.first_index, one.index_count, shape );
-
-		stock::name material;
-
-		if ( one.item < -1 )
-			material = standing->materials [ -1 - one.item ];
-		else if ( one.item >= 0 )
-			material = items [ one.item ].material;
+		bool here = one.blows || one.points.value != points.value ? around_shaped ( drawer, state, list, one.item >= 0 ? &items [ one.item ] : nullptr, material, one, shape ) : pools_take ( state.pool, list, points, indices, one.first_index, one.index_count, shape );
 
 		if ( one.item >= 0 )
 			one.whole = materials_blend ( drawer, items [ one.item ] ) == MESH_BLEND_OPAQUE;
@@ -139,7 +146,68 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 
 }
 
-bool graphics::around_bent ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, int32_t slot ) {
+stock::name graphics::around_material ( const repeat_draw& of, const solid_batch* standing, const mesh_item* items ) {
+
+	if ( of.item >= 0 )
+		return items [ of.item ].material;
+
+	return of.item < -1 ? standing->materials [ -1 - of.item ] : stock::name ( );
+
+}
+
+bool graphics::around_sways ( const mesh_drawer& drawer, const material_slot* look, const mesh_instance& made, const float* eye, float& away ) {
+
+	float reach = look && made.model [ 7 ] > 0.0f ? wind_reach ( drawer.wind, *look ) : 0.0f;
+
+	away = 0.0f;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		away += ( made.model [ 12 + c ] - eye [ c ] ) * ( made.model [ 12 + c ] - eye [ c ] );
+
+	return reach > 0.0f && away <= reach * reach * AROUND_WIND_SEEN * AROUND_WIND_SEEN;
+
+}
+
+void graphics::around_winds ( mesh_drawer& drawer, around_state& state, const float* eye, const solid_batch* standing, const mesh_item* items ) {
+
+	stock::list < repeat_draw >& draws = drawer.repeats.draws;
+	int64_t triangles = state.bending.triangles;
+	int32_t blown = 0;
+
+	state.nearness.clear ( );
+	state.blown.clear ( );
+
+	for ( int32_t i = 0; i < draws.count ( ); i++ ) {
+
+		float away = 0.0f;
+
+		if ( !around_sways ( drawer, materials_find ( drawer, around_material ( draws [ i ], standing, items ) ), draws [ i ].made, eye, away ) )
+			continue;
+
+		uint32_t bits = 0;
+
+		stock::bytes_copy ( &bits, &away, 4 );
+		state.nearness.push ( bits );
+		state.blown.push ( i );
+
+	}
+
+	stock::sort_by_keys ( state.nearness, state.blown );
+
+	for ( int32_t i : state.blown ) {
+
+		repeat_draw& one = draws [ i ];
+
+		triangles += one.index_count / 3;
+		one.blows = blown < AROUND_BLOWN_MOST && triangles <= BENDING_TRIANGLES_A_FRAME;
+		one.left = !one.blows;
+		blown++;
+
+	}
+
+}
+
+bool graphics::around_bent ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, int32_t slot, const float* eye ) {
 
 	const mesh_model_slot& file = drawer.files [ slot ];
 	stock::list < stock::matrix4 > deltas;
@@ -158,6 +226,17 @@ bool graphics::around_bent ( mesh_drawer& drawer, around_state& state, gpu::comm
 	from.bones = file.skinning.bones;
 	from.first_joint = skinning_rows ( drawer.skinned, slot, meshes_pose_key ( item ), file.skinning, file.skins, file.nodes, deltas );
 	from.joints = drawer.skinned.rows.buffer;
+
+	const material_slot* worn = materials_find ( drawer, item.material );
+	mesh_instance placed = meshes_instance ( item );
+	float away = 0.0f;
+
+	if ( wind_place ( drawer, item, file.low [ 1 ], file.high [ 1 ], placed ) && around_sways ( drawer, worn, placed, eye, away ) && blowing_fill ( drawer.wind, worn->sway, worn->flutter, placed, from.blown ) ) {
+
+		from.blows = true;
+		from.key = skinning_hash ( from.key, &from.blown, BLOWING_BYTES );
+
+	}
 
 	if ( from.first_joint >= 0 && meshes_item_points ( drawer, slot, item, true, from.points, from.points_at ) )
 		body = bending_body ( state.bending, state.pool, list, from );
@@ -208,21 +287,51 @@ bool graphics::around_bent ( mesh_drawer& drawer, around_state& state, gpu::comm
 
 }
 
-bool graphics::around_shaped ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, const repeat_draw& of, pool_find& out ) {
+bool graphics::around_shaped ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item* item, stock::name material, const repeat_draw& of, pool_find& out ) {
 
-	const mesh_model_slot& file = drawer.files [ of.slot ];
+	const material_slot* worn = materials_find ( drawer, material );
 	stock::list < float > weights;
+	gpu::buffer indices = drawer.solid_corners;
 	bend_from from;
 
-	meshes_file_weights ( file, item, weights );
 	from.slot = of.slot;
-	from.key = skinning_hash ( 14695981039346656037ull, weights.data ( ), static_cast < int64_t > ( weights.count ( ) ) * 4 );
 	from.points = of.points;
 	from.points_at = of.points_at;
-	from.count = gpu::buffer_about ( drawer.on, file.points )->size / POOLS_POINT_BYTES;
+	from.key = 14695981039346656037ull;
+
+	if ( of.slot >= 0 ) {
+
+		const mesh_model_slot& file = drawer.files [ of.slot ];
+
+		meshes_file_weights ( file, *item, weights );
+		from.key = skinning_hash ( from.key, weights.data ( ), static_cast < int64_t > ( weights.count ( ) ) * 4 );
+		from.count = gpu::buffer_about ( drawer.on, file.points )->size / POOLS_POINT_BYTES;
+		indices = file.indices;
+
+	} else {
+
+		for ( const solid_range& one : drawer.solids.ranges [ 0 ] ) {
+
+			if ( one.first_index != of.first_index )
+				continue;
+
+			from.points_at = static_cast < int64_t > ( one.first_point ) * POOLS_POINT_BYTES;
+			from.count = one.point_count;
+			from.key = skinning_hash ( from.key, &one.first_point, 4 );
+
+		}
+
+	}
+
+	if ( of.blows && blowing_fill ( drawer.wind, worn->sway, worn->flutter, of.made, from.blown ) ) {
+
+		from.blows = true;
+		from.key = skinning_hash ( from.key, &from.blown, BLOWING_BYTES );
+
+	}
 
 	int32_t body = bending_body ( state.bending, state.pool, list, from );
-	bool here = body >= 0 && bending_shape ( state.bending, state.pool, list, body, file.indices, of.first_index, of.index_count, out );
+	bool here = body >= 0 && bending_shape ( state.bending, state.pool, list, body, indices, of.first_index, of.index_count, out );
 
 	state.lacking = state.lacking || ( state.casting && !here );
 
@@ -319,8 +428,7 @@ bool graphics::around_casts ( mesh_drawer& drawer, around_state& state, const me
 	if ( !item.casts || ( item.layers & state.casters ) == 0 || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE )
 		return false;
 
-	const material_slot* look = materials_find ( drawer, item.material );
-	bool lacks = item.round || item.liquid || ( look && ( look->sway > 0.0f || look->flutter > 0.0f ) ) || around_cuts ( drawer, item );
+	bool lacks = item.round || item.liquid || around_cuts ( drawer, item );
 
 	state.lacking = state.lacking || lacks;
 
@@ -466,6 +574,7 @@ void graphics::around_kept ( mesh_drawer& drawer, const float* eye, const double
 				item.material = from.materials [ spot.material ];
 
 			made.whole = materials_blend ( drawer, item ) == MESH_BLEND_OPAQUE;
+			wind_place ( drawer, item, -0.5f, item.shape == solid::PLANE ? -0.5f : 0.5f, made.made );
 
 			if ( clear ) {
 

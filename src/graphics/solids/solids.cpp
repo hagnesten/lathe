@@ -7,6 +7,7 @@ void graphics::solids_build ( solid_set& out ) {
 
 	out.points.clear ( );
 	out.indices.clear ( );
+	out.corners.clear ( );
 
 	void ( *makers [ SOLIDS_COUNT ] ) ( solid_set& ) = { solids_cube, nullptr, solids_plane, nullptr, nullptr, nullptr, nullptr, solids_card };
 	void ( *round_makers [ SOLIDS_COUNT ] ) ( solid_set&, int32_t ) = { nullptr, solids_sphere, nullptr, solids_cylinder, solids_cone, solids_capsule, solids_torus, nullptr };
@@ -27,6 +28,7 @@ void graphics::solids_build ( solid_set& out ) {
 			}
 
 			range.first_index = out.indices.count ( );
+			range.first_point = out.points.count ( );
 
 			if ( round )
 				round_makers [ i ] ( out, solids_segments ( level ) );
@@ -34,6 +36,10 @@ void graphics::solids_build ( solid_set& out ) {
 				makers [ i ] ( out );
 
 			range.index_count = out.indices.count ( ) - range.first_index;
+			range.point_count = out.points.count ( ) - range.first_point;
+
+			for ( int32_t c = range.first_index; c < out.indices.count ( ); c++ )
+				out.corners.push ( out.indices [ c ] - static_cast < uint32_t > ( range.first_point ) );
 
 		}
 

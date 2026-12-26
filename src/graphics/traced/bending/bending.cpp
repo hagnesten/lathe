@@ -80,7 +80,7 @@ bool graphics::bending_begin ( bending_state& state, gpu::device on ) {
 	desc.name = "bent points";
 	state.pipeline = gpu::pipeline_make ( on, desc );
 
-	return state.pipeline.value != 0;
+	return state.pipeline.value && blowing_begin ( state.blowing, on, state.problem );
 
 }
 
@@ -92,6 +92,7 @@ void graphics::bending_end ( bending_state& state, pool_state& pool ) {
 	for ( const bend_corners& one : state.corners )
 		pools_give ( pool.indices, one.at );
 
+	blowing_end ( state.blowing );
 	gpu::pipeline_destroy ( state.on, state.pipeline );
 	gpu::shader_destroy ( state.on, state.code );
 
@@ -179,7 +180,7 @@ int32_t graphics::bending_body ( bending_state& state, pool_state& pool, gpu::co
 
 	bend_body& body = state.bodies [ found ];
 
-	if ( !bending_run ( state, pool, list, from, body ) )
+	if ( !bending_run ( state, pool, list, from, body ) || ( from.blows && !blowing_run ( state.blowing, list, pool.points.data, body.points_at.first * POOLS_POINT_PAIRS, from.count, from.blown ) ) )
 		return -1;
 
 	body.key = from.key;

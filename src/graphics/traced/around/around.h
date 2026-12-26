@@ -20,12 +20,16 @@
 #define AROUND_FRONTS 1u
 #define AROUND_POURS 2u
 #define AROUND_WHOLE 4u
+#define AROUND_WIND_SEEN 400.0f
+#define AROUND_BLOWN_MOST 1024
 
 namespace graphics {
 
 	struct mesh_drawer;
 
 	struct mesh_item;
+
+	struct material_slot;
 
 	struct solid_batch;
 
@@ -67,6 +71,8 @@ namespace graphics {
 		stock::list < gpu::ray_item > items;
 		stock::list < around_row > rows;
 		stock::list < around_look > looks;
+		stock::list < uint64_t > nearness;
+		stock::list < int32_t > blown;
 
 	};
 
@@ -86,13 +92,19 @@ namespace graphics {
 
 	void around_solid ( mesh_drawer& drawer, const mesh_item& item, repeat_draw& out );
 
+	stock::name around_material ( const repeat_draw& of, const solid_batch* standing, const mesh_item* items );
+
+	bool around_sways ( const mesh_drawer& drawer, const material_slot* look, const mesh_instance& made, const float* eye, float& away );
+
+	void around_winds ( mesh_drawer& drawer, around_state& state, const float* eye, const solid_batch* standing, const mesh_item* items );
+
 	void around_kept ( mesh_drawer& drawer, const float* eye, const double* origin, float reach, const solid_batch& from, uint32_t layers, bool clear );
 
 	bool around_clear_looks ( mesh_drawer& drawer, const solid_batch& from );
 
-	bool around_bent ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, int32_t slot );
+	bool around_bent ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, int32_t slot, const float* eye );
 
-	bool around_shaped ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item& item, const repeat_draw& of, pool_find& out );
+	bool around_shaped ( mesh_drawer& drawer, around_state& state, gpu::commands list, const mesh_item* item, stock::name material, const repeat_draw& of, pool_find& out );
 
 	void around_put ( mesh_drawer& drawer, around_state& state, stock::name material, const repeat_draw& of, const pool_find& shape );
 
