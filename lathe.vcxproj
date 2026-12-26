@@ -3864,6 +3864,10 @@
       <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\models\tds_moves\tds_moves.cpp">
+      <lathe_part>src/models/outfits/joining/joining.cpp</lathe_part>
+      <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\models\thinning\thinning.cpp">
       <lathe_part>src/models/patchwork/patchwork.cpp</lathe_part>
       <lathe_quick_part>src/models/glb/glb.cpp</lathe_quick_part>
@@ -9161,6 +9165,7 @@
     <ClInclude Include="src\models\swatches\swatches.h" />
     <ClInclude Include="src\models\tangents\tangents.h" />
     <ClInclude Include="src\models\tds\tds.h" />
+    <ClInclude Include="src\models\tds_moves\tds_moves.h" />
     <ClInclude Include="src\models\thinning\thinning.h" />
     <ClInclude Include="src\models\trees\coloring\coloring.h" />
     <ClInclude Include="src\models\trees\covering\covering.h" />

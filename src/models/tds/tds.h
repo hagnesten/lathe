@@ -3,6 +3,8 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "stock/math/matrices/matrices.h"
+#include "stock/math/vectors/vectors.h"
 #include "models/gathering/gathering.h"
 
 #define TDS_HEAD 6
@@ -34,6 +36,15 @@
 #define TDS_LOOK_BUMPS 0xA230
 #define TDS_LOOK_GLOW_IMAGE 0xA33D
 #define TDS_IMAGE_FILE 0xA300
+#define TDS_MATRIX 0x4160
+#define TDS_LIGHT 0x4600
+#define TDS_LIGHT_SPOT 0x4610
+#define TDS_LIGHT_OFF 0x4620
+#define TDS_LIGHT_FADES 0x4625
+#define TDS_LIGHT_REACH 0x465A
+#define TDS_LIGHT_TIMES 0x465B
+#define TDS_CAMERA 0x4700
+#define TDS_MOVES 0xB000
 
 namespace models {
 
@@ -53,6 +64,51 @@ namespace models {
 		stock::list < int32_t > faces;
 		stock::list < int32_t > looks;
 		stock::list < uint32_t > smoothing;
+		stock::matrix4 matrix;
+		bool placed = false;
+
+	};
+
+	struct tds_key {
+
+		float time = 0.0f;
+		float tension = 0.0f;
+		float continuity = 0.0f;
+		float bias = 0.0f;
+		float value [ 4 ] = { };
+
+	};
+
+	struct tds_node {
+
+		int32_t kind = 0;
+		int32_t id = 0;
+		int32_t parent = 65535;
+		int32_t place = -1;
+		stock::text name;
+		stock::text instance;
+		stock::vector3 pivot;
+		stock::list < tds_key > moves;
+		stock::list < tds_key > turns;
+		stock::list < tds_key > sizes;
+		stock::list < tds_key > rolls;
+
+	};
+
+	struct tds_fixture {
+
+		stock::text name;
+		stock::vector3 place;
+		stock::vector3 aim;
+		float roll = 0.0f;
+		float lens = 43.456f;
+		float color [ 3 ] = { 1.0f, 1.0f, 1.0f };
+		float strength = 1.0f;
+		float range = 0.0f;
+		float cone = 45.0f;
+		float inner = 44.0f;
+		bool camera = false;
+		bool aimed = false;
 
 	};
 
@@ -62,6 +118,12 @@ namespace models {
 		stock::text folder;
 		gathering shape;
 		stock::list < tds_mesh > meshes;
+		stock::list < tds_fixture > fixtures;
+		stock::list < tds_node > nodes;
+		int32_t keys = 0;
+		float start = 0.0f;
+		float stop = 0.0f;
+		float first = 0.0f;
 
 	};
 
@@ -89,11 +151,21 @@ namespace models {
 
 	bool tds_object ( tds_reading& state, const tds_chunk& holder, stock::text& why );
 
+	void tds_light ( tds_reading& state, const tds_chunk& holder, const stock::text& name );
+
+	void tds_camera ( tds_reading& state, const tds_chunk& holder, const stock::text& name );
+
+	stock::vector3 tds_place ( const tds_reading& state, int64_t at, int64_t end );
+
+	void tds_matrix ( const tds_reading& state, const tds_chunk& holder, tds_mesh& out );
+
 	bool tds_mesh_read ( tds_reading& state, const tds_chunk& holder, tds_mesh& out, stock::text& why );
 
 	void tds_faces ( tds_reading& state, const tds_chunk& holder, tds_mesh& out );
 
 	void tds_normals ( const tds_mesh& mesh, stock::list < float >& out, stock::list < int32_t >& facing_of );
+
+	bool tds_shape ( tds_reading& state, const tds_mesh& mesh, int32_t node, const stock::matrix4& placed, model& out, stock::text& why );
 
 	bool tds_build ( tds_reading& state, model& out, stock::text& why );
 

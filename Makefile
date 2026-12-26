@@ -1027,6 +1027,7 @@ SOURCES = \
 	src/models/swatches/swatches.cpp \
 	src/models/tangents/tangents.cpp \
 	src/models/tds/tds.cpp \
+	src/models/tds_moves/tds_moves.cpp \
 	src/models/thinning/thinning.cpp \
 	src/models/trees/coloring/coloring.cpp \
 	src/models/trees/covering/covering.cpp \
@@ -3139,6 +3140,7 @@ HEADERS = \
 	src/models/swatches/swatches.h \
 	src/models/tangents/tangents.h \
 	src/models/tds/tds.h \
+	src/models/tds_moves/tds_moves.h \
 	src/models/thinning/thinning.h \
 	src/models/trees/coloring/coloring.h \
 	src/models/trees/covering/covering.h \

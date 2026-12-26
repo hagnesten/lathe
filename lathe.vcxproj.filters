@@ -3232,6 +3232,9 @@
     <Filter Include="src\models\tds">
       <UniqueIdentifier>{3012F8F1-06EA-BA66-13B7-194C1B450E18}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\tds_moves">
+      <UniqueIdentifier>{933597DF-250F-5B52-8D9C-5D72B49F4953}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\thinning">
       <UniqueIdentifier>{A6467D09-4C56-0AA0-EC6F-A11144BAFE77}</UniqueIdentifier>
     </Filter>
@@ -9777,6 +9780,9 @@
     <ClCompile Include="src\models\tds\tds.cpp">
       <Filter>src\models\tds</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\tds_moves\tds_moves.cpp">
+      <Filter>src\models\tds_moves</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\thinning\thinning.cpp">
       <Filter>src\models\thinning</Filter>
     </ClCompile>
@@ -16024,6 +16030,9 @@
     </ClInclude>
     <ClInclude Include="src\models\tds\tds.h">
       <Filter>src\models\tds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\tds_moves\tds_moves.h">
+      <Filter>src\models\tds_moves</Filter>
     </ClInclude>
     <ClInclude Include="src\models\thinning\thinning.h">
       <Filter>src\models\thinning</Filter>

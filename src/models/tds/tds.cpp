@@ -1,4 +1,5 @@
 #include "models/tds/tds.h"
+#include "models/tds_moves/tds_moves.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/math/scalar/scalar.h"
@@ -113,6 +114,9 @@ bool models::tds_parse ( tds_reading& state, int64_t size, stock::text& why ) {
 	for ( int64_t at = file.from; tds_next ( state, at, file.end, one ); ) {
 
 		tds_chunk held;
+
+		if ( one.kind == TDS_MOVES && state.nodes.empty ( ) )
+			tds_moves_read ( state, one );
 
 		if ( one.kind != TDS_SCENE )
 			continue;
@@ -249,6 +253,12 @@ bool models::tds_object ( tds_reading& state, const tds_chunk& holder, stock::te
 
 	while ( tds_next ( state, at, holder.end, one ) ) {
 
+		if ( one.kind == TDS_LIGHT )
+			tds_light ( state, one, made.name );
+
+		if ( one.kind == TDS_CAMERA )
+			tds_camera ( state, one, made.name );
+
 		if ( one.kind != TDS_MESH )
 			continue;
 
@@ -263,6 +273,92 @@ bool models::tds_object ( tds_reading& state, const tds_chunk& holder, stock::te
 	}
 
 	return true;
+
+}
+
+stock::vector3 models::tds_place ( const tds_reading& state, int64_t at, int64_t end ) {
+
+	return tds_turned ( { tds_real ( state, at, end ), tds_real ( state, at + 4, end ), tds_real ( state, at + 8, end ) } );
+
+}
+
+void models::tds_light ( tds_reading& state, const tds_chunk& holder, const stock::text& name ) {
+
+	tds_fixture made;
+	tds_chunk one;
+	tds_chunk parts = holder;
+	bool fades = false;
+
+	if ( holder.end - holder.from < 12 || state.fixtures.count ( ) >= MODEL_FIXTURES_MOST )
+		return;
+
+	made.name = name;
+	made.place = tds_place ( state, holder.from, holder.end );
+	parts.from += 12;
+	tds_color ( state, parts, made.color );
+
+	for ( int64_t at = parts.from; tds_next ( state, at, holder.end, one ); ) {
+
+		if ( one.kind == TDS_LIGHT_OFF )
+			return;
+
+		if ( one.kind == TDS_LIGHT_SPOT && one.end - one.from >= 20 ) {
+
+			made.aimed = true;
+			made.aim = tds_place ( state, one.from, one.end );
+			made.inner = tds_real ( state, one.from + 12, one.end );
+			made.cone = tds_real ( state, one.from + 16, one.end );
+
+		}
+
+		fades = fades || one.kind == TDS_LIGHT_FADES;
+
+		if ( one.kind == TDS_LIGHT_REACH )
+			made.range = tds_real ( state, one.from, one.end );
+
+		if ( one.kind == TDS_LIGHT_TIMES )
+			made.strength = tds_real ( state, one.from, one.end );
+
+	}
+
+	made.range = fades ? made.range : 0.0f;
+	state.fixtures.push ( stock::move ( made ) );
+
+}
+
+void models::tds_camera ( tds_reading& state, const tds_chunk& holder, const stock::text& name ) {
+
+	tds_fixture made;
+
+	if ( holder.end - holder.from < 32 || state.fixtures.count ( ) >= MODEL_FIXTURES_MOST )
+		return;
+
+	made.name = name;
+	made.camera = true;
+	made.aimed = true;
+	made.place = tds_place ( state, holder.from, holder.end );
+	made.aim = tds_place ( state, holder.from + 12, holder.end );
+	made.roll = tds_real ( state, holder.from + 24, holder.end );
+	made.lens = tds_real ( state, holder.from + 28, holder.end );
+	state.fixtures.push ( stock::move ( made ) );
+
+}
+
+void models::tds_matrix ( const tds_reading& state, const tds_chunk& holder, tds_mesh& out ) {
+
+	stock::vector3 columns [ 4 ];
+
+	if ( holder.end - holder.from < 48 )
+		return;
+
+	for ( int32_t c = 0; c < 4; c++ )
+		columns [ c ] = tds_place ( state, holder.from + c * 12, holder.end );
+
+	out.matrix.columns [ 0 ] = { columns [ 0 ].x, columns [ 0 ].y, columns [ 0 ].z, 0.0f };
+	out.matrix.columns [ 1 ] = { columns [ 2 ].x, columns [ 2 ].y, columns [ 2 ].z, 0.0f };
+	out.matrix.columns [ 2 ] = { -columns [ 1 ].x, -columns [ 1 ].y, -columns [ 1 ].z, 0.0f };
+	out.matrix.columns [ 3 ] = { columns [ 3 ].x, columns [ 3 ].y, columns [ 3 ].z, 1.0f };
+	out.placed = true;
 
 }
 
@@ -298,6 +394,10 @@ bool models::tds_mesh_read ( tds_reading& state, const tds_chunk& holder, tds_me
 		} else if ( one.kind == TDS_FACES ) {
 
 			tds_faces ( state, one, out );
+
+		} else if ( one.kind == TDS_MATRIX ) {
+
+			tds_matrix ( state, one, out );
 
 		}
 
@@ -441,50 +541,100 @@ void models::tds_normals ( const tds_mesh& mesh, stock::list < float >& out, sto
 
 }
 
-bool models::tds_build ( tds_reading& state, model& out, stock::text& why ) {
+bool models::tds_shape ( tds_reading& state, const tds_mesh& mesh, int32_t node, const stock::matrix4& placed, model& out, stock::text& why ) {
 
 	stock::list < int32_t > facing_of;
+	gathering& shape = state.shape;
+	int32_t faces = mesh.faces.count ( ) / 3;
+	int32_t base = out.vertices.count ( );
+	int32_t first_index = out.indices.count ( );
 
-	for ( const tds_mesh& mesh : state.meshes ) {
+	shape.positions = mesh.points;
+	shape.uvs = mesh.places;
+	tds_normals ( mesh, shape.normals, facing_of );
 
-		model_node node;
-		gathering& shape = state.shape;
-		int32_t faces = mesh.faces.count ( ) / 3;
+	for ( stock::list < gathered_corner >& group : shape.groups )
+		group.clear ( );
 
-		node.name = mesh.name;
-		shape.positions = mesh.points;
-		shape.uvs = mesh.places;
-		tds_normals ( mesh, shape.normals, facing_of );
+	for ( int32_t f = 0; f < faces; f++ ) {
 
-		for ( stock::list < gathered_corner >& group : shape.groups )
-			group.clear ( );
+		shape.look = mesh.looks [ f ];
+		shape.face.clear ( );
 
-		for ( int32_t f = 0; f < faces; f++ ) {
+		for ( int32_t k = 0; k < 3; k++ ) {
 
-			shape.look = mesh.looks [ f ];
-			shape.face.clear ( );
+			gathered_corner one;
 
-			for ( int32_t k = 0; k < 3; k++ ) {
-
-				gathered_corner one;
-
-				one.position = mesh.faces [ f * 3 + k ];
-				one.uv = mesh.places.empty ( ) ? -1 : one.position;
-				one.normal = facing_of [ f * 3 + k ];
-				shape.face.push ( one );
-
-			}
-
-			gather_face ( shape );
+			one.position = mesh.faces [ f * 3 + k ];
+			one.uv = mesh.places.empty ( ) ? -1 : one.position;
+			one.normal = facing_of [ f * 3 + k ];
+			shape.face.push ( one );
 
 		}
 
-		if ( !gather_build ( shape, state.folder, out.nodes.count ( ), -1, out, why ) )
+		gather_face ( shape );
+
+	}
+
+	if ( !gather_build ( shape, state.folder, node, -1, out, why ) )
+		return false;
+
+	if ( stock::determinant ( placed ) < 0.0f )
+		gather_turn_over ( out, first_index );
+
+	model_place ( out, base, placed );
+
+	return true;
+
+}
+
+bool models::tds_build ( tds_reading& state, model& out, stock::text& why ) {
+
+	tds_moves_build ( state, out );
+
+	for ( const tds_mesh& mesh : state.meshes ) {
+
+		bool put = false;
+
+		for ( const tds_node& node : state.nodes ) {
+
+			stock::matrix4 undo;
+
+			if ( node.kind != TDS_NODE_OBJECT || !( node.name == mesh.name ) || !tds_moves_undo ( node, mesh, undo ) )
+				continue;
+
+			if ( !tds_shape ( state, mesh, node.place, out.nodes [ node.place ].rest_world * undo, out, why ) )
+				return false;
+
+			put = true;
+
+		}
+
+		if ( put )
+			continue;
+
+		model_node node;
+
+		node.name = mesh.name;
+
+		if ( !tds_shape ( state, mesh, out.nodes.count ( ), stock::matrix4 ( ), out, why ) )
 			return false;
 
 		out.nodes.push ( stock::move ( node ) );
 
 	}
+
+	for ( tds_fixture& fixture : state.fixtures ) {
+
+		if ( fixture.range > 0.0f )
+			continue;
+
+		model_bounds ( out );
+		fixture.range = 2.0f * stock::length ( stock::vector3 { out.high [ 0 ] - out.low [ 0 ], out.high [ 1 ] - out.low [ 1 ], out.high [ 2 ] - out.low [ 2 ] } );
+
+	}
+
+	tds_moves_fixtures ( state, out );
 
 	return true;
 
