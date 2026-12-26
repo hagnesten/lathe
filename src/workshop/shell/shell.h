@@ -5,6 +5,7 @@
 #include "gui/nodes/nodes.h"
 #include "gui/languages/phrases/phrases.h"
 #include "workshop/actions/actions.h"
+#include "workshop/recalling/recalling.h"
 #include "workshop/ahead/ahead.h"
 #include "workshop/latching/latching.h"
 #include "workshop/calling/calling.h"
@@ -799,6 +800,7 @@ namespace workshop {
 		graphics::scene_keep space_kept;
 		rehearsal rehearsals [ REHEARSALS ];
 		handle_choice handles;
+		recall_state recall;
 		latch_shelf latches;
 		stock::list < scan_seen > scans;
 		dock_layout layout;

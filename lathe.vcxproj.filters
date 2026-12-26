@@ -6433,6 +6433,9 @@
     <Filter Include="src\workshop\ramping">
       <UniqueIdentifier>{444D3AF8-C1C2-8406-33F6-4BBCC4752348}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\recalling">
+      <UniqueIdentifier>{935BD82B-7F91-15BF-F013-960CF75D250D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\recovering">
       <UniqueIdentifier>{2B073FB1-AC65-E622-B823-A18417C6DE5D}</UniqueIdentifier>
     </Filter>
@@ -12881,6 +12884,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\ramping\ramping.cpp">
       <Filter>src\workshop\ramping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\recalling\recalling.cpp">
+      <Filter>src\workshop\recalling</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\recovering\recovering.cpp">
       <Filter>src\workshop\recovering</Filter>
@@ -19573,6 +19579,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\ramping\ramping.h">
       <Filter>src\workshop\ramping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\recalling\recalling.h">
+      <Filter>src\workshop\recalling</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\recovering\recovering.h">
       <Filter>src\workshop\recovering</Filter>

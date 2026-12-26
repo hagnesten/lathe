@@ -1989,6 +1989,7 @@ SOURCES = \
 	src/workshop/querying/querying.cpp \
 	src/workshop/raising/raising.cpp \
 	src/workshop/ramping/ramping.cpp \
+	src/workshop/recalling/recalling.cpp \
 	src/workshop/recovering/recovering.cpp \
 	src/workshop/reels/reels.cpp \
 	src/workshop/referencing/referencing.cpp \
@@ -4235,6 +4236,7 @@ HEADERS = \
 	src/workshop/querying/querying.h \
 	src/workshop/raising/raising.h \
 	src/workshop/ramping/ramping.h \
+	src/workshop/recalling/recalling.h \
 	src/workshop/recovering/recovering.h \
 	src/workshop/reels/reels.h \
 	src/workshop/referencing/referencing.h \

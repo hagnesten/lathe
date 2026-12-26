@@ -100,6 +100,8 @@ namespace workshop {
 
 	struct hiding_state;
 
+	struct recall_state;
+
 	struct measure_state;
 
 	struct shelving_state;
@@ -174,6 +176,7 @@ namespace workshop {
 		dock_past* layout_past = nullptr;
 		float* zoom = nullptr;
 		handle_choice* handles = nullptr;
+		recall_state* recall = nullptr;
 		tile_brush* brush = nullptr;
 		weight_brush* weights = nullptr;
 		mold_brush* molds = nullptr;

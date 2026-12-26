@@ -7600,6 +7600,7 @@
       <lathe_part>src/workshop/parcels/parcels.cpp</lathe_part>
       <lathe_quick_part>src/workshop/livery/livery.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\recalling\recalling.cpp" />
     <ClCompile Include="src\workshop\recovering\recovering.cpp">
       <lathe_part>src/workshop/parcels/parcels.cpp</lathe_part>
       <lathe_quick_part>src/workshop/livery/livery.cpp</lathe_quick_part>
@@ -10537,6 +10538,7 @@
     <ClInclude Include="src\workshop\querying\querying.h" />
     <ClInclude Include="src\workshop\raising\raising.h" />
     <ClInclude Include="src\workshop\ramping\ramping.h" />
+    <ClInclude Include="src\workshop\recalling\recalling.h" />
     <ClInclude Include="src\workshop\recovering\recovering.h" />
     <ClInclude Include="src\workshop\reels\reels.h" />
     <ClInclude Include="src\workshop\referencing\referencing.h" />

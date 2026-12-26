@@ -77,6 +77,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.layout_past = &made.layout_past;
 	at.zoom = &made.zoom;
 	at.handles = &made.handles;
+	at.recall = &made.recall;
 	at.brush = &made.scene.brush;
 	at.weights = &made.scene.weights;
 	at.molds = &made.scene.molds;
@@ -381,6 +382,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	}
 
 	choosing_settle ( made );
+	recalling_follow ( made.recall, made.doc, made.chosen, ui.frame );
 	made.rows_building.clear ( );
 	made.rows_panel = -1;
 	made.scene_drop.seen = false;
