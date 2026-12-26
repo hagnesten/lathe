@@ -1,6 +1,6 @@
 #include "code/compile/back/arm64/arm_assemble/arm_assemble.h"
 
-void code::arm_assemble_layout ( machine_function& from, arm_assemble_frame& frame ) {
+void code::arm_assemble_layout ( machine_function& from, int32_t cookie_symbol, arm_assemble_frame& frame ) {
 
 	uint64_t clobbered = 0;
 
@@ -41,6 +41,15 @@ void code::arm_assemble_layout ( machine_function& from, arm_assemble_frame& fra
 		offset = ( offset + align - 1 ) / align * align;
 		slot.offset = offset;
 		offset += slot.size > 0 ? slot.size : 1;
+
+	}
+
+	frame.cookie_symbol = from.guarded ? cookie_symbol : -1;
+
+	if ( frame.cookie_symbol >= 0 ) {
+
+		frame.cookie = static_cast < int32_t > ( ( offset + 7 ) / 8 * 8 );
+		offset = frame.cookie + 8;
 
 	}
 
@@ -169,6 +178,38 @@ void code::arm_assemble_note ( const encode_output& out, int32_t before, const a
 		into.push ( arm_unwinding_step ( ) );
 
 	into.push ( step );
+
+}
+
+void code::arm_assemble_cookie ( encode_output& out, const arm_assemble_frame& frame ) {
+
+	if ( frame.cookie < 0 )
+		return;
+
+	arm_encode_symbol ( out, ARM_ENCODE_PAGE, frame.cookie_symbol, 0 );
+	arm_encode_word ( out, ARM_ASSEMBLE_COOKIE_PAGE );
+	arm_encode_symbol ( out, ARM_ENCODE_PAGE_LOAD, frame.cookie_symbol, 0 );
+	arm_encode_word ( out, ARM_ASSEMBLE_COOKIE_LOAD );
+	arm_encode_word ( out, ARM_ASSEMBLE_COOKIE_MIX | frame.base << 5 );
+	arm_encode_memory ( out, ARM_STORE_NUMBER, ARM_STORE_NEAR, ARM_STORE_INDEXED, 8, ARM_X16, machine_memory ( frame.base, frame.cookie, 8 ) );
+
+}
+
+void code::arm_assemble_check ( encode_output& out, const arm_assemble_frame& frame ) {
+
+	if ( frame.cookie < 0 )
+		return;
+
+	arm_encode_memory ( out, ARM_LOAD_NUMBER, ARM_LOAD_NEAR, ARM_LOAD_INDEXED, 8, ARM_X17, machine_memory ( frame.base, frame.cookie, 8 ) );
+	arm_encode_symbol ( out, ARM_ENCODE_PAGE, frame.cookie_symbol, 0 );
+	arm_encode_word ( out, ARM_ASSEMBLE_COOKIE_PAGE );
+	arm_encode_symbol ( out, ARM_ENCODE_PAGE_LOAD, frame.cookie_symbol, 0 );
+	arm_encode_word ( out, ARM_ASSEMBLE_COOKIE_LOAD );
+	arm_encode_word ( out, ARM_ASSEMBLE_COOKIE_MIX | frame.base << 5 );
+	arm_encode_word ( out, ARM_ASSEMBLE_COOKIE_COMPARE );
+	arm_encode_word ( out, ARM_ASSEMBLE_COOKIE_SAME );
+	arm_encode_word ( out, ARM_ASSEMBLE_COOKIE_CODE );
+	arm_encode_word ( out, ARM_FAST_FAIL );
 
 }
 
@@ -368,6 +409,7 @@ bool code::arm_assemble_body ( machine_function& from, arm_assemble_frame& frame
 	}
 
 	arm_assemble_prologue ( out, frame );
+	arm_assemble_cookie ( out, frame );
 
 	for ( int32_t b = 0; b < blocks; b++ ) {
 
@@ -385,6 +427,7 @@ bool code::arm_assemble_body ( machine_function& from, arm_assemble_frame& frame
 				if ( out.bytes.count ( ) == last_guarded )
 					arm_encode_word ( out, ARM_NOTHING );
 
+				arm_assemble_check ( out, frame );
 				arm_assemble_epilogue ( out, frame );
 
 				continue;
@@ -502,7 +545,7 @@ void code::arm_assemble_relocate ( const encode_output& encoded, assembled_funct
 
 }
 
-bool code::arm_assemble_function ( machine_function& from, assembled_function& out, stock::writer& why ) {
+bool code::arm_assemble_function ( machine_function& from, int32_t cookie_symbol, assembled_function& out, stock::writer& why ) {
 
 	arm_assemble_frame frame;
 	stock::list < uint8_t > short_jumps;
@@ -512,7 +555,7 @@ bool code::arm_assemble_function ( machine_function& from, assembled_function& o
 	stock::list < int32_t > landing;
 	int32_t jumps = 0;
 
-	arm_assemble_layout ( from, frame );
+	arm_assemble_layout ( from, cookie_symbol, frame );
 
 	if ( frame.size > ASSEMBLE_MOST_FRAME ) {
 

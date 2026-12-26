@@ -87,7 +87,7 @@ void code::assemble_handler ( const ir_function& from, assembled_function& out )
 
 bool code::assemble_function ( machine_function& from, int32_t cookie_symbol, assembled_function& out, stock::writer& why ) {
 
-	return from.rules.processor == os::processor_kind::ARM64 ? arm_assemble_function ( from, out, why ) : x64_assemble_function ( from, cookie_symbol, out, why );
+	return from.rules.processor == os::processor_kind::ARM64 ? arm_assemble_function ( from, cookie_symbol, out, why ) : x64_assemble_function ( from, cookie_symbol, out, why );
 
 }
 
