@@ -14,6 +14,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
 #include "code/compile/front/vectors/vectors.h"
+#include "code/compile/middle/optimize/optimize.h"
 
 code::operand code::expressions_logical ( translation& t, bool is_and, const operand& left, int32_t least, int32_t place ) {
 
@@ -163,35 +164,9 @@ int64_t code::expressions_fold ( translation& t, ir_op op, int64_t a, int64_t b,
 
 double code::expressions_fold_real ( ir_op op, double a, double b, bool single ) {
 
-	if ( single ) {
+	double made = optimize_real_made ( op, a, b );
 
-		float x = static_cast < float > ( a );
-		float y = static_cast < float > ( b );
-		float r = 0.0f;
-
-		switch ( op ) {
-
-			case ir_op::FADD: r = x + y; break;
-			case ir_op::FSUB: r = x - y; break;
-			case ir_op::FMUL: r = x * y; break;
-			case ir_op::FDIV: r = x / y; break;
-			default: break;
-
-		}
-
-		return static_cast < double > ( r );
-
-	}
-
-	switch ( op ) {
-
-		case ir_op::FADD: return a + b;
-		case ir_op::FSUB: return a - b;
-		case ir_op::FMUL: return a * b;
-		case ir_op::FDIV: return a / b;
-		default: return 0.0;
-
-	}
+	return single && made == made ? static_cast < double > ( static_cast < float > ( made ) ) : made;
 
 }
 

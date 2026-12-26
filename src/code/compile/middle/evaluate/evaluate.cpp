@@ -359,9 +359,7 @@ bool code::evaluate_arithmetic ( evaluate_state& s, const ir_instruction& one, i
 
 		double x = optimize_real ( type, a.bits );
 		double y = optimize_real ( type, b.bits );
-		double made = one.op == ir_op::FADD ? x + y : one.op == ir_op::FSUB ? x - y : one.op == ir_op::FMUL ? x * y : x / y;
-
-		out.bits = optimize_bits ( type, made );
+		out.bits = optimize_bits ( type, optimize_real_made ( one.op, x, y ) );
 
 		return true;
 

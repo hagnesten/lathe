@@ -73,6 +73,14 @@ bool code::optimize_count ( ir_op op, ir_type type, int64_t given, int64_t& resu
 
 }
 
+double code::optimize_real_made ( ir_op op, double a, double b ) {
+
+	double made = op == ir_op::FADD ? a + b : op == ir_op::FSUB ? a - b : op == ir_op::FMUL ? a * b : a / b;
+
+	return made != made && a == a && b == b ? __builtin_nan ( "" ) : made;
+
+}
+
 double code::optimize_real ( ir_type type, int64_t bits ) {
 
 	if ( type == ir_type::F32 ) {
@@ -418,23 +426,7 @@ bool code::optimize_fold_one ( ir_function& into, int32_t value, int32_t& replac
 			if ( !ka || !kb )
 				return false;
 
-			if ( type == ir_type::F32 ) {
-
-				float x = static_cast < float > ( optimize_real ( type, a ) );
-				float y = static_cast < float > ( optimize_real ( type, b ) );
-				float r = one.op == ir_op::FADD ? x + y : one.op == ir_op::FSUB ? x - y : one.op == ir_op::FMUL ? x * y : x / y;
-
-				replacement = optimize_make_constant ( into, type, optimize_bits ( type, static_cast < double > ( r ) ) );
-
-				return true;
-
-			}
-
-			double x = optimize_real ( type, a );
-			double y = optimize_real ( type, b );
-			double r = one.op == ir_op::FADD ? x + y : one.op == ir_op::FSUB ? x - y : one.op == ir_op::FMUL ? x * y : x / y;
-
-			replacement = optimize_make_constant ( into, type, optimize_bits ( type, r ) );
+			replacement = optimize_make_constant ( into, type, optimize_bits ( type, optimize_real_made ( one.op, optimize_real ( type, a ), optimize_real ( type, b ) ) ) );
 
 			return true;
 

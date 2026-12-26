@@ -38,6 +38,8 @@ namespace code {
 
 	int64_t optimize_wrap ( ir_type type, int64_t number );
 
+	double optimize_real_made ( ir_op op, double a, double b );
+
 	double optimize_real ( ir_type type, int64_t bits );
 
 	int64_t optimize_bits ( ir_type type, double value );
