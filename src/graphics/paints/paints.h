@@ -45,6 +45,7 @@ namespace graphics {
 		int32_t binding = 0;
 		bool shown = true;
 		stock::text usual;
+		int32_t row_bytes = 0;
 
 	};
 

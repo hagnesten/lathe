@@ -1434,6 +1434,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	splats_gather ( in, eye.place, eye.sees, out.splats );
 	filtering_gather ( in, eye, out.filters );
 	livening_gather ( in, out.living );
+	livening_herds ( in, out.herds );
 	flaring_gather ( in, eye, out.flares, out.flare );
 	hazing_gather ( in, eye, static_cast < double > ( out.light.time ), out.haze );
 	clouding_gather ( in, eye, static_cast < double > ( out.light.time ), out.clouds );

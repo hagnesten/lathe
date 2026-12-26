@@ -114,6 +114,7 @@ namespace shade {
 		int32_t resources_made = 0;
 		stock::list < function* > calls_from;
 		stock::list < function* > calls_to;
+		bool guarded = false;
 
 	};
 

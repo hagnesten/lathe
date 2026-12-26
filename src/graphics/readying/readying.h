@@ -3,7 +3,9 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "graphics/herding/herding.h"
 #include "graphics/liquids/liquids.h"
+#include "graphics/living/living.h"
 #include "graphics/paints/paints.h"
 #include "jobs/loops/loops.h"
 #include "models/materials/materials.h"
@@ -19,6 +21,8 @@ namespace graphics {
 		stock::list < stock::text > shines;
 		stock::list < int32_t > samples;
 		stock::list < stock::text > filters;
+		stock::list < living_item > living;
+		stock::list < herd_item > herds;
 		bool liquids = false;
 		bool decals = false;
 		bool splats = false;

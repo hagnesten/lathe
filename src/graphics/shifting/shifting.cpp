@@ -1,4 +1,5 @@
 #include "graphics/shifting/shifting.h"
+#include "graphics/herding/herding.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/materials/materials.h"
 #include "graphics/notes/notes.h"
@@ -105,6 +106,7 @@ bool graphics::shifting_compile ( const stock::text& root, const stock::text& co
 	asked.entry = "shift_run";
 	asked.reader = shifting_read;
 	asked.reader_context = &out;
+	asked.guarded = true;
 
 	if ( shade::compile ( asked, out.made ) )
 		return paints_learn ( out );
@@ -414,6 +416,17 @@ gpu::bind_set graphics::shifting_look_set ( mesh_drawer& drawer, gpu::commands l
 	items [ 0 ].filter = drawer.picture_filter;
 
 	for ( const paint_picture& one : program.pictures ) {
+
+		if ( one.row_bytes > 0 ) {
+
+			items [ count ].slot = one.binding;
+			items [ count ].data = herding_found ( drawer, paints_picture ( from.look, one ), one.row_bytes );
+			items [ count ].size = herding_bytes ( drawer, items [ count ].data, one.row_bytes );
+			count++;
+
+			continue;
+
+		}
 
 		gpu::texture found = meshes_picture_found ( drawer, stock::name ( paints_picture ( from.look, one ) ), one.shown );
 

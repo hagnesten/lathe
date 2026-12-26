@@ -502,7 +502,7 @@ void workshop::views_material_knob_picture ( shell& made, const graphics::paint_
 	bool own = models::material_knob_find ( sheet.own, picture.name ) != nullptr;
 	stock::text line = views_material_knob_line ( made, picture.name );
 
-	views_material_named ( made, picture.name.get ( ), naming_label ( picture.name.get ( ) ).get ( ), "A picture the code reads", own ? gui::tone::TEXT : gui::tone::TEXT_DIM );
+	views_material_named ( made, picture.name.get ( ), naming_label ( picture.name.get ( ) ).get ( ), picture.row_bytes > 0 ? "A live_buffer the code reads, live: and its name" : "A picture the code reads", own ? gui::tone::TEXT : gui::tone::TEXT_DIM );
 	views_material_picture ( made, line, graphics::paints_picture ( sheet.laid, picture ), picture.name.get ( ), wanted );
 	views_material_undo ( made, own, "material_knob", line, wanted );
 	gui::end ( made.ui );

@@ -319,6 +319,7 @@ namespace world {
 		int32_t filter_3d = TYPES_NONE;
 		int32_t camera_picture = TYPES_NONE;
 		int32_t live_picture = TYPES_NONE;
+		int32_t live_buffer = TYPES_NONE;
 		int32_t flare_3d = TYPES_NONE;
 		int32_t finish_3d = TYPES_NONE;
 		int32_t bake_3d = TYPES_NONE;

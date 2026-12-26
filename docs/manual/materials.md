@@ -407,6 +407,72 @@ float4 live ( float4 before, live_place at ) {
 
 A live picture can also be drawn as a [graph](#material-graphs) instead of written. `graph_new path=graphs/mist.wires for=live` makes one with a `live` node, which says what the picture holds next, and shows it in the Material Graph view. The nodes for numbers, shapes, vectors and patterns all work in it, `own` gives the component's four numbers, and the Live picture group has what the picture held a step ago and where the pixel is. Values are fixed in the graph: a name does not make them settable, and the nodes that read picture files work in materials only.
 
+## Live buffers
+
+A `live_buffer` on any entity keeps rows of numbers that a compute shader of the game makes anew at each step, up to a million of them: the places of a swarm, the springs of a carpet of grass, the heights of a field. The code of materials reads them, both the code that [paints](#painted-by-code) and the code that [moves points](#moved-by-code).
+
+![Four thousand folded paper birds stream over a lake at dusk in one long ribbon: a live buffer steers each by its neighbors, and one model takes its places from the rows](../media/live-buffer.png)
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `name` | empty | what materials call it |
+| `file` | empty | the `.shade` file with its `live_row` and its `live` function |
+| `own` | 0 0 0 0 | four numbers the code reads |
+| `rows` | 1024 | how many rows it has, 1 to 1048576; a new count starts it over |
+| `rate` | 60 | steps a second; 0 makes it once and keeps it |
+| `given` | empty | four numbers a row that the game hands over, up to 65536 rows |
+
+The file says what a row holds, up to 256 bytes, and how the next one follows from the last. This one lets stalks lean away from what walks among them and spring back:
+
+```
+struct live_row {
+	float2 lean;
+	float2 speed;
+}
+
+live_row live ( live_row before, row_place at ) {
+	float2 mine = float2 ( float ( at.row % 64u ), float ( at.row / 64u ) ) * 0.25;
+	float2 push = float2 ( 0.0, 0.0 );
+	for ( uint i = 0u; i < given_count ( ); i++ ) {
+		float2 away = mine - given_at ( i ).xz;
+		push += away * exp ( -4.0 * dot ( away, away ) );
+	}
+	before.speed += ( push * 90.0 - before.lean * 40.0 - before.speed * 3.0 ) * at.step;
+	before.lean += before.speed * at.step;
+	return before;
+}
+```
+
+| `row_place` | Meaning |
+| --- | --- |
+| `row`, `rows` | which row this is, and how many there are |
+| `time`, `step` | seconds since the first step, and seconds from one step to the next |
+| `count` | how many steps came before; at 0 everything before is 0 |
+| `own` | the component's four numbers |
+
+`row_at ( i )` reads what any row was a step ago, and `given_at ( i )` what the game handed over, such as where the players stand. A system fills `given` like any other list of a component, and the next step reads it.
+
+A material's code names the buffer with the same `live_row`, best kept in a file that both import, and the material says which one it is:
+
+```
+import "code/stalks_row.shade";
+
+[material] buffer < live_row > stalks;
+
+float3 move ( moving_point from ) {
+	uint mine = uint ( from.own.x );
+	float2 lean = stalks [ mine ].lean * from.at.y * from.at.y;
+	return from.at + float3 ( lean.x, 0.0, lean.y );
+}
+```
+
+```
+moving "code/stalks_bend.shade"
+set stalks "live:meadow"
+```
+
+A row past the end reads the last one. A name that no buffer has, or a `live_row` of another size, reads zeros, and the Console names the second. A buffer counts as one of the eight pictures a material's code can have, and 2D materials have none. Everything else is as for live pictures: a slow frame makes up to 8 steps, up to 16 buffers work at once and only while a view shows their scene, and the rows stay on the graphics card, so the game's own code cannot read them back.
+
 ![A live picture as a graph: the place of a pixel and the time go into noise, and the noise is the picture's color](../media/live-graph.png)
 
 ## Material graphs

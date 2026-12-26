@@ -167,6 +167,12 @@ bool graphics::readying_make ( mesh_drawer& drawer, const ready_wish& wish ) {
 	if ( ( wish.reliefs && !reliefs_ready ( drawer ) ) || ( wish.trails && !ribbons_ready ( drawer ) ) )
 		return false;
 
+	for ( const living_item& one : wish.living )
+		living_take ( drawer, one, 0.0 );
+
+	for ( const herd_item& one : wish.herds )
+		herding_take ( drawer, one, 0.0 );
+
 	stock::list < int32_t > wanted = wish.samples;
 	int32_t before = drawer.samples;
 

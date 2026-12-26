@@ -80,6 +80,21 @@ uint32_t shade::emit_load_place ( emitter& out, const type* of, uint32_t pointer
 
 }
 
+uint32_t shade::emit_inside ( emitter& out, uint32_t buffer, uint32_t at, const type* of ) {
+
+	const type* natural = type_number ( out.state->types, scalar::UINT, 1 );
+	uint32_t type_id = emit_type_of ( out, natural, EMIT_PLAIN );
+	uint32_t count = emit_id ( out );
+
+	out.code.op ( 68u, type_id, count, buffer, 0 );
+
+	if ( of->of != scalar::UINT )
+		at = emit_operation ( out, 124u, type_id, at, 0 );
+
+	return emit_extended ( out, natural, 38u, at, emit_operation ( out, 130u, type_id, count, emit_natural ( out, 1u ) ), 0 );
+
+}
+
 uint32_t shade::emit_pointer_to ( emitter& out, node* of, uint32_t& storage ) {
 
 	switch ( of->kind ) {
@@ -121,6 +136,10 @@ uint32_t shade::emit_pointer_to ( emitter& out, node* of, uint32_t& storage ) {
 				return 0;
 
 			uint32_t at = emit_value ( out, of->second );
+
+			if ( out.state->guarded && of->where.file > 0 && of->first->of->kind == type_kind::BUFFER )
+				at = emit_inside ( out, base, at, of->second->of );
+
 			uint32_t pointee = emit_type_of ( out, of->of, emit_layout_of ( storage ) );
 			uint32_t made = emit_id ( out );
 

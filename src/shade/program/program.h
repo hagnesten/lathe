@@ -221,6 +221,7 @@ namespace shade {
 		import_reader reader = nullptr;
 		void* reader_context = nullptr;
 		const stock::list < stage_value >* previous = nullptr;
+		bool guarded = false;
 
 	};
 

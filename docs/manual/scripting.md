@@ -107,6 +107,7 @@ Movement and weapons ask `contender.alive` before they act. Online, the rules ru
 | `filter_3d` | A `.shade` file that changes the picture of a camera, of all of them or of those in a zone: `file`, `picture`, `own`, `share`, `order`, `stage` (`FILTER_3D_PICTURE`, `FILTER_3D_LIGHT`); see [play.md](play.md#your-own-filters) |
 | `camera_picture` | Draws what the camera on its entity sees into a picture for materials instead of on the screen: `name`, `width`, `height`; see [play.md](play.md#a-camera-in-a-picture) |
 | `live_picture` | A picture a compute shader of the game makes over from step to step, for materials: `name`, `file`, `own`, `width`, `height`, `rate`; see [materials.md](materials.md#live-pictures) |
+| `live_buffer` | Rows of numbers a compute shader of the game makes over from step to step, for the code of materials: `name`, `file`, `own`, `rows`, `rate`, `given`; see [materials.md](materials.md#live-buffers) |
 | `flare_3d` | Lens flares of the light beside it, or on a camera of everything bright: `strength`, `size`, `color`, `ghosts`, `spread`, `halo`, `streak`, `turn`, `fringe`, `near`, `threshold`; see [play.md](play.md#lens-flares) |
 | `order_3d` | Which see-through thing is drawn over which: `order`, higher over lower; see [play.md](play.md#particles) |
 | `mark_3d` | A `number` by which a camera's filter finds a mesh, model or sprite, even a hidden one; see [play.md](play.md#your-own-filters) |

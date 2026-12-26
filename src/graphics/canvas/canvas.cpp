@@ -31,6 +31,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.filters.clear ( );
 	view.flares.clear ( );
 	view.living.clear ( );
+	view.herds.clear ( );
 	view.into = stock::name ( );
 	view.flare = flare_screen ( );
 	view.moved_over = 0.0;
@@ -1666,6 +1667,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		for ( const living_item& one : paint.scenes [ s ].view.living )
 			living_take ( paint.meshes, one, static_cast < double > ( paint.scenes [ s ].view.light.time ) );
 
+		for ( const herd_item& one : paint.scenes [ s ].view.herds )
+			herding_take ( paint.meshes, one, static_cast < double > ( paint.scenes [ s ].view.light.time ) );
+
 		if ( paint.scenes [ s ].view.standing )
 			for ( stock::name path : paint.scenes [ s ].view.standing->materials )
 				materials_file ( paint.meshes, path );
@@ -1700,7 +1704,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	}
 
-	fine = fine && lampshades_load ( paint.meshes, list ) && stowing_upload ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && showing_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
+	fine = fine && lampshades_load ( paint.meshes, list ) && stowing_upload ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && showing_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && herding_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
 
 	int64_t shifting = 0;
 

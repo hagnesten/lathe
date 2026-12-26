@@ -929,6 +929,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::decals_gather ( open, origin, LATHE_LAYERS_ALL, view.decals );
 		play::splats_gather ( open, origin, LATHE_LAYERS_ALL, view.splats );
 		play::livening_gather ( open, view.living );
+		play::livening_herds ( open, view.herds );
 		play::drawing_sprites_gather ( open, origin, ahead, LATHE_LAYERS_ALL, view.items );
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, LATHE_LAYERS_ALL, view.items );
 		play::pixeling_gather ( open, origin, LATHE_LAYERS_ALL, view );

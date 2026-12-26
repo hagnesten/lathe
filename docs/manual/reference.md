@@ -1237,6 +1237,19 @@ A picture that a compute shader of the game keeps making over, for materials
 | `height` | `int32_t` | `256` | How many pixels it is high (8.0 to 4096.0) |
 | `rate` | `float` | `60.0f` | Steps a second; at 0 it is made once and kept (0.0 to 1000.0) |
 
+### live_buffer
+
+Rows of numbers that a compute shader of the game keeps making over, for the code of materials
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `name` | `text` |  | What materials call it: a buffer their code reads shows live:NAME |
+| `file` | `text` |  | The .shade file with its live_row and the live function that makes the next row out of the last |
+| `own` | `vector4` |  | Four numbers the code reads as at.own |
+| `rows` | `int32_t` | `1024` | How many rows it has; a new count starts it over (1.0 to 1048576.0) |
+| `rate` | `float` | `60.0f` | Steps a second; at 0 it is made once and kept (0.0 to 1000.0) |
+| `given` | `buffer < vector4 >` |  | What the game hands to the code, read with given_at |
+
 ### flare_3d
 
 Lens flares of a light, or of everything bright

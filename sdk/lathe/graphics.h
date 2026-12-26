@@ -336,6 +336,17 @@ namespace lathe {
 
 	};
 
+	struct live_buffer {
+
+		text name;
+		text file;
+		vector4 own;
+		int32_t rows = 1024;
+		float rate = 60.0f;
+		buffer < vector4 > given;
+
+	};
+
 	struct flare_3d {
 
 		float strength = 1.0f;

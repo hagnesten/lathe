@@ -100,6 +100,7 @@ bool shade::compile ( const request& from, result& into ) {
 	checker state;
 
 	checker_begin ( state, memory, report, &from.options );
+	state.guarded = from.guarded;
 	check_program ( state, tree );
 
 	function* entry = nullptr;

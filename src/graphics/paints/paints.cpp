@@ -1,4 +1,5 @@
 #include "graphics/paints/paints.h"
+#include "graphics/herding/herding.h"
 #include "graphics/holes/holes.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
@@ -185,11 +186,19 @@ bool graphics::paints_learn ( paint_program& into ) {
 		if ( one.name.starts ( "mesh_" ) )
 			continue;
 
-		if ( one.set != 2 || ( one.kind != shade::resource_kind::UNIFORM && ( one.kind != shade::resource_kind::TEXTURE || one.shape != shade::texture_shape::TWO_D ) ) ) {
+		if ( one.set != 2 || ( one.kind != shade::resource_kind::UNIFORM && one.kind != shade::resource_kind::BUFFER && ( one.kind != shade::resource_kind::TEXTURE || one.shape != shade::texture_shape::TWO_D ) ) ) {
 
-			into.problem = stock::writer ( ).add ( paints_named ( into.asked ) ).add ( ": " ).add ( one.name ).add ( " must be a [material] uniform or a [material] texture2d" ).take ( );
+			into.problem = stock::writer ( ).add ( paints_named ( into.asked ) ).add ( ": " ).add ( one.name ).add ( " must be a [material] uniform, a [material] texture2d or a [material] buffer" ).take ( );
 
 			return false;
+
+		}
+
+		if ( one.kind == shade::resource_kind::BUFFER ) {
+
+			into.pictures.push ( paint_picture { .name = one.name, .binding = one.binding, .shown = false, .row_bytes = one.size } );
+
+			continue;
 
 		}
 
@@ -233,7 +242,7 @@ bool graphics::paints_learn ( paint_program& into ) {
 	if ( into.pictures.count ( ) <= PAINTS_PICTURES_MOST )
 		return true;
 
-	into.problem = stock::writer ( ).add ( paints_named ( into.asked ) ).add ( ": it has more than " ).number ( PAINTS_PICTURES_MOST ).add ( " pictures" ).take ( );
+	into.problem = stock::writer ( ).add ( paints_named ( into.asked ) ).add ( ": it has more than " ).number ( PAINTS_PICTURES_MOST ).add ( " pictures and buffers" ).take ( );
 
 	return false;
 
@@ -263,6 +272,7 @@ const stock::text& graphics::paints_named ( const paint_ask& of ) {
 	return of.code.empty ( ) ? of.shading : of.code;
 
 }
+
 stock::text graphics::paints_source ( const paint_ask& ask, paint_use as, const char* met ) {
 
 	stock::writer source;
@@ -307,6 +317,7 @@ bool graphics::paints_compile ( const stock::text& root, const paint_ask& ask, p
 	asked.entry = as == paint_use::DECAL ? "decal_pixel" : as == paint_use::GLAZE ? "glaze_pixel" : "mesh_pixel";
 	asked.reader = paints_read;
 	asked.reader_context = &out;
+	asked.guarded = true;
 
 	bool fine = shade::compile ( asked, out.made );
 
@@ -342,6 +353,7 @@ bool graphics::paints_compile ( const stock::text& root, const paint_ask& ask, p
 	return false;
 
 }
+
 void graphics::paints_say ( paint_program& out, const stock::text& named, const stock::text& built_in ) {
 
 	const shade::error& first = out.made.errors [ 0 ];
@@ -620,6 +632,15 @@ gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, c
 	for ( int32_t p = 0; p < from.program.pictures.count ( ); p++ ) {
 
 		const paint_picture& one = from.program.pictures [ p ];
+
+		if ( one.row_bytes > 0 ) {
+
+			key [ MESH_MATERIAL_PICTURES + p ] = herding_found ( drawer, paints_picture ( look.look, one ), one.row_bytes ).value;
+
+			continue;
+
+		}
+
 		gpu::texture found = meshes_picture_found ( drawer, stock::name ( paints_picture ( look.look, one ) ), one.shown );
 
 		key [ MESH_MATERIAL_PICTURES + p ] = found.value ? found.value : drawer.white.value;
@@ -633,6 +654,19 @@ gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, c
 		return look.painted;
 
 	for ( int32_t p = 0; p < bound; p++ ) {
+
+		if ( p >= MESH_MATERIAL_PICTURES && p < over && from.program.pictures [ p - MESH_MATERIAL_PICTURES ].row_bytes > 0 ) {
+
+			gpu::buffer rows;
+
+			rows.value = key [ p ];
+			items [ count ].slot = from.program.pictures [ p - MESH_MATERIAL_PICTURES ].binding;
+			items [ count ].data = rows;
+			items [ count++ ].size = herding_bytes ( drawer, rows, from.program.pictures [ p - MESH_MATERIAL_PICTURES ].row_bytes );
+
+			continue;
+
+		}
 
 		gpu::texture one;
 

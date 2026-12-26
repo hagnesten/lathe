@@ -75,6 +75,7 @@ namespace graphics {
 		stock::list < filter_item > filters;
 		stock::list < living_item > living;
 		stock::list < splat_item > splats;
+		stock::list < herd_item > herds;
 		bool deep_filters = false;
 		bool mark_filters = false;
 		int32_t first_marked = 0;

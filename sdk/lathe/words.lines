@@ -1683,6 +1683,7 @@ filter_3d_stage.FILTER_3D_LIGHT "Before the light is brought into what a screen 
 filter_3d "A shader file of the game that changes a camera's picture"
 camera_picture "Draws what a camera sees into a picture for materials, as for a monitor or a mirror"
 live_picture "A picture that a compute shader of the game keeps making over, for materials"
+live_buffer "Rows of numbers that a compute shader of the game keeps making over, for the code of materials"
 flare_3d "Lens flares of a light, or of everything bright"
 mark_3d "A number by which a camera's filter finds a thing, even a hidden one"
 order_3d "Which see-through thing is drawn over which"

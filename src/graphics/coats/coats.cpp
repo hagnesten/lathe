@@ -192,8 +192,18 @@ bool graphics::coats_compile ( const stock::text& root, const stock::text& code,
 	asked.reader = paints_read;
 	asked.reader_context = &out;
 
-	if ( shade::compile ( asked, out.made ) )
-		return cut || paints_learn ( out );
+	if ( shade::compile ( asked, out.made ) ) {
+
+		if ( cut || !paints_learn ( out ) )
+			return cut;
+
+		for ( const paint_picture& one : out.pictures )
+			if ( one.row_bytes > 0 )
+				out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( one.name ).add ( " cannot be bound: a 2D material reads pictures, not buffers" ).take ( );
+
+		return out.problem.empty ( );
+
+	}
 
 	const shade::error& first = out.made.errors [ 0 ];
 

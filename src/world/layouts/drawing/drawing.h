@@ -393,6 +393,18 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::live_buffer > [ ] = {
+
+		ROWS_FIELD ( lathe::live_buffer, name, .tip = "What materials call it: a buffer their code reads shows live:NAME" ),
+		ROWS_FIELD ( lathe::live_buffer, file, .asset = TYPES_ASSET_CODE, .tip = "The .shade file with its live_row and the live function that makes the next row out of the last" ),
+		ROWS_FIELD ( lathe::live_buffer, own, .tip = "Four numbers the code reads as at.own" ),
+		ROWS_FIELD ( lathe::live_buffer, rows, .least = 1.0, .most = 1048576.0, .tip = "How many rows it has; a new count starts it over" ),
+		ROWS_FIELD ( lathe::live_buffer, rate, .least = 0.0, .most = 1000.0, .tip = "Steps a second; at 0 it is made once and kept" ),
+		ROWS_FIELD ( lathe::live_buffer, given, .tip = "What the game hands to the code, read with given_at" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::cloud_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::cloud_3d, color, .color = true, .tip = "What light becomes in the clouds" ),

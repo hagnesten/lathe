@@ -1960,6 +1960,9 @@
     <Filter Include="src\graphics\hazes">
       <UniqueIdentifier>{047DCB7F-939D-E2F3-BA2F-D5D7F6A7F45C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\herding">
+      <UniqueIdentifier>{F4D4686A-C7B9-DEEC-B36F-B1F8DCC29AEB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\holding">
       <UniqueIdentifier>{FA15F119-84C5-ACC3-6DC6-893B1DA69469}</UniqueIdentifier>
     </Filter>
@@ -8505,6 +8508,9 @@
     <ClCompile Include="src\graphics\hazes\hazes.cpp">
       <Filter>src\graphics\hazes</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\herding\herding.cpp">
+      <Filter>src\graphics\herding</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\holding\holding.cpp">
       <Filter>src\graphics\holding</Filter>
     </ClCompile>
@@ -14641,6 +14647,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\hazes\hazes.h">
       <Filter>src\graphics\hazes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\herding\herding.h">
+      <Filter>src\graphics\herding</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\holding\holding.h">
       <Filter>src\graphics\holding</Filter>

@@ -639,6 +639,7 @@ SOURCES = \
 	src/graphics/graining/graining.cpp \
 	src/graphics/graph/graph.cpp \
 	src/graphics/hazes/hazes.cpp \
+	src/graphics/herding/herding.cpp \
 	src/graphics/holding/holding.cpp \
 	src/graphics/holes/holes.cpp \
 	src/graphics/hulls/hulls.cpp \
@@ -2714,6 +2715,7 @@ HEADERS = \
 	src/graphics/graining/graining.h \
 	src/graphics/graph/graph.h \
 	src/graphics/hazes/hazes.h \
+	src/graphics/herding/herding.h \
 	src/graphics/holding/holding.h \
 	src/graphics/holes/holes.h \
 	src/graphics/hulls/hulls.h \

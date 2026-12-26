@@ -13,6 +13,8 @@ namespace shade {
 
 	uint32_t emit_value ( emitter& out, node* of );
 
+	uint32_t emit_inside ( emitter& out, uint32_t buffer, uint32_t at, const type* of );
+
 	uint32_t emit_pointer_to ( emitter& out, node* of, uint32_t& storage );
 
 	void emit_store_to ( emitter& out, node* target, uint32_t value );

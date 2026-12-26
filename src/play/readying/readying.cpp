@@ -1,4 +1,5 @@
 #include "play/readying/readying.h"
+#include "play/livening/livening.h"
 #include "play/quality/quality.h"
 #include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
@@ -113,6 +114,9 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 		}
 
 	}
+
+	livening_gather ( in, out.living );
+	livening_herds ( in, out.herds );
 
 	bool nearby = !out.filters.empty ( ) || readying_holds ( in, in.types.flare_3d ) || readying_holds ( in, in.types.beam_3d ) || readying_holds ( in, in.types.mist_3d ) || readying_holds ( in, in.types.cloud_3d ) || readying_holds ( in, in.types.crease_3d ) || readying_holds ( in, in.types.focus_3d ) || readying_holds ( in, in.types.motion_3d ) || readying_holds ( in, in.types.mirror_3d ) || readying_holds ( in, in.types.spill_3d ) || readying_holds ( in, in.types.decal_3d );
 
