@@ -1193,6 +1193,8 @@ A note on an entity for the people who make the game; the scene view shows it
 | --- | --- | --- | --- |
 | `words` | `text` |  | What the note says, for the people who make the game; it stays out of the shipped game |
 | `color` | `vector4` | `{ 1.0f , 0.78f , 0.24f , 1.0f }` | The color of its mark in the scene view and in the list of notes |
+| `author` | `text` |  | Who wrote it |
+| `done` | `bool` | `false` | What it says is taken care of; its mark is hidden in the scene view |
 
 ### post_3d
 

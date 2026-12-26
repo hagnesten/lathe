@@ -58,6 +58,8 @@ void workshop::views_notes ( shell& made ) {
 
 	gui::end ( ui );
 
+	views_notes_filter ( made, notes );
+
 	stock::text filter = ui.nodes [ search ].focused ? ui.editing : made.notes_search;
 	int32_t list = gui::scroller ( ui, "note rows", 0.0f );
 	int32_t shown = 0;
@@ -66,7 +68,10 @@ void workshop::views_notes ( shell& made ) {
 
 	for ( int32_t i = 0; i < notes.count ( ); i++ ) {
 
-		if ( !filter.empty ( ) && !stock::contains_folded ( notes [ i ].words.get ( ), filter.get ( ) ) && !stock::contains_folded ( naming_title ( *in, notes [ i ].one ).get ( ), filter.get ( ) ) )
+		if ( !noting_wanted ( notes [ i ], made.notes_which, made.notes_author ) )
+			continue;
+
+		if ( !filter.empty ( ) && !stock::contains_folded ( notes [ i ].author.get ( ), filter.get ( ) ) && !stock::contains_folded ( notes [ i ].words.get ( ), filter.get ( ) ) && !stock::contains_folded ( naming_title ( *in, notes [ i ].one ).get ( ), filter.get ( ) ) )
 			continue;
 
 		views_notes_row ( made, *in, notes [ i ], i, wanted );
@@ -77,13 +82,57 @@ void workshop::views_notes ( shell& made ) {
 	if ( notes.empty ( ) )
 		gui::label ( ui, "No entity has a note", gui::tone::TEXT_DIM );
 	else if ( shown == 0 )
-		gui::label ( ui, "No note matches the search", gui::tone::TEXT_DIM );
+		gui::label ( ui, filter.empty ( ) && made.notes_which == NOTING_OPEN && made.notes_author.empty ( ) ? "Every note is done" : "No note matches the search", gui::tone::TEXT_DIM );
 
 	gui::end ( ui );
 	gui::end ( ui );
 
 	if ( !wanted.empty ( ) )
 		shell_act ( made, wanted.get ( ) );
+
+}
+
+void workshop::views_notes_filter ( shell& made, const stock::list < scene_remark >& notes ) {
+
+	gui::context& ui = made.ui;
+	const char* names [ 3 ] = { "Open notes", "Done notes", "All notes" };
+	stock::list < stock::text > which;
+	stock::list < stock::text > authors;
+	int32_t picked = -1;
+	int32_t bar = gui::row ( ui, "notes filter", made.look.space_small );
+
+	gui::align ( ui, bar, gui::node_align::CENTER );
+	authors.push ( stock::text ( gui::phrases_say ( ui.phrases, "Everyone" ) ) );
+
+	for ( const char* name : names )
+		which.push ( stock::text ( gui::phrases_say ( ui.phrases, name ) ) );
+
+	for ( const scene_remark& note : notes )
+		if ( !note.author.empty ( ) && authors.find ( note.author ) < 0 )
+			authors.push ( note.author );
+
+	if ( !made.notes_author.empty ( ) && authors.find ( made.notes_author ) < 0 )
+		made.notes_author = stock::text ( );
+
+	int32_t first = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "notes which", names [ made.notes_which ], which, picked ) && picked < which.count ( ) )
+		made.notes_which = picked;
+
+	gui::grow ( ui, first, 1.0f );
+
+	if ( authors.count ( ) > 1 ) {
+
+		int32_t second = ui.nodes.count ( );
+
+		if ( gui::choice ( ui, "notes author", made.notes_author.empty ( ) ? "Everyone" : made.notes_author.get ( ), authors, picked ) && picked < authors.count ( ) )
+			made.notes_author = picked > 0 ? authors [ picked ] : stock::text ( );
+
+		gui::grow ( ui, second, 1.0f );
+
+	}
+
+	gui::end ( ui );
 
 }
 
@@ -100,13 +149,26 @@ void workshop::views_notes_row ( shell& made, const world::world& in, const scen
 	ui.nodes [ row ].radius = made.look.radius;
 	ui.nodes [ row ].fill = made.selected == note.id ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 	ui.nodes [ row ].want_height = made.look.control_height;
+
+	bool ticked = gui::check ( ui, "note done", note.done, index ) && !made.play.playing;
+
 	gui::swatch ( ui, "note color", note.color, NOTES_SWATCH, index );
 
-	int32_t words = gui::label_name ( ui, line.get ( ), gui::tone::TEXT );
+	int32_t words = gui::label_name ( ui, line.get ( ), note.done ? gui::tone::TEXT_DIM : gui::tone::TEXT );
 
 	gui::grow ( ui, words, 1.0f );
 	ui.nodes [ words ].cut_end = true;
 	ui.nodes [ words ].tip = note.words;
+
+	if ( !note.author.empty ( ) ) {
+
+		int32_t author = gui::label_name ( ui, note.author.get ( ), gui::tone::TEXT_DIM );
+
+		gui::size ( ui, author, NOTES_AUTHOR_WIDTH, 0.0f );
+		ui.nodes [ author ].cut_end = true;
+		ui.nodes [ author ].tip = note.author;
+
+	}
 
 	int32_t name = gui::label_name ( ui, title.get ( ), gui::tone::TEXT_DIM );
 
@@ -114,7 +176,9 @@ void workshop::views_notes_row ( shell& made, const world::world& in, const scen
 	ui.nodes [ name ].cut_end = true;
 	gui::end ( ui );
 
-	if ( clicked )
+	if ( ticked )
+		wanted = action_line ( "note_close" ).entity ( "id", note.id ).text ( "done", note.done ? "off" : "on" ).take ( );
+	else if ( clicked )
 		wanted = action_line ( "note_go" ).entity ( "id", note.id ).take ( );
 
 }
@@ -186,6 +250,9 @@ void workshop::views_notes_marks ( const shell& made, const world::world& in, fl
 	for ( const scene_remark& note : notes ) {
 
 		note_mark mark;
+
+		if ( note.done && note.id != made.selected )
+			continue;
 
 		if ( hiding_under ( made.hiding.hidden, in, note.one ) || hiding_tagged ( made.hiding.hidden_layers, in, note.one ) || !views_notes_place ( made, in, note.one, x, y, width, height, mark ) )
 			continue;

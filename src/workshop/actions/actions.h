@@ -164,6 +164,7 @@ namespace workshop {
 		bool playing = false;
 		bool sees_pictures = false;
 		stock::text actor;
+		const stock::text* person = nullptr;
 		project* game = nullptr;
 		play::play_state* play = nullptr;
 		const stock::list < code::module_entry >* modules = nullptr;

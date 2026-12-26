@@ -123,7 +123,10 @@ namespace world {
 	inline constexpr field_row rows_fields < lathe::scene_note > [ ] = {
 
 		ROWS_FIELD ( lathe::scene_note, words, .tip = "What the note says, for the people who make the game; it stays out of the shipped game" ),
-		ROWS_FIELD ( lathe::scene_note, color, .color = true, .tip = "The color of its mark in the scene view and in the list of notes" )
+		ROWS_FIELD ( lathe::scene_note, color, .color = true, .tip = "The color of its mark in the scene view and in the list of notes" ),
+		ROWS_FIELD ( lathe::scene_note, author, .tip = "Who wrote it" ),
+		ROWS_FIELD ( lathe::scene_note, done, .tip = "What it says is taken care of; its mark is hidden in the scene view" ),
+		ROWS_FIELD ( lathe::scene_note, spare, .spare = true )
 
 	};
 

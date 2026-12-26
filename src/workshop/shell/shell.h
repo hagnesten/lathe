@@ -686,6 +686,8 @@ namespace workshop {
 		stock::text settings_browse;
 		int32_t history_seen = -1;
 		stock::text notes_search;
+		stock::text notes_author;
+		int32_t notes_which = 0;
 		errors_view errors;
 		log_view logbook;
 		bool sketches_names_folded = false;

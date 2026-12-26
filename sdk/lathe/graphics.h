@@ -289,6 +289,9 @@ namespace lathe {
 
 		text words;
 		vector4 color = { 1.0f, 0.78f, 0.24f, 1.0f };
+		text author;
+		bool done = false;
+		bool spare [ 7 ] = { };
 
 	};
 

@@ -976,16 +976,17 @@ File > New scene, or Ctrl+N, shows the New scene panel over the editor (`src/wor
 
 Any entity can carry a note for the people who make the game: what is missing here, who works on it, what a trigger is for. Entity > Write note, or `note_write`, puts one on the selected entity. A note that marks a place and no entity comes from Entity > 3D object > Note, or 2D object > Note.
 
-A note is a `scene_note` component, so its `words` and `color` are changed in the Inspector, and undone, copied and saved as everything else. The scene view, in 2D and 3D, shows it as a small mark in its color with its words (`src/workshop/views/notes`). Words past 40 letters are cut short until the entity is selected. Where marks would cover each other, the nearest shows its words and the others only a dot. A click on a mark selects its entity, and a drag moves it. Entities hidden in the Hierarchy hide their marks too; turned off ones keep them.
+A note is a `scene_note` component, so its `words`, `color`, `author` and `done` are changed in the Inspector, and undone, copied and saved as everything else. The scene view, in 2D and 3D, shows it as a small mark in its color with its words (`src/workshop/views/notes`). Words past 40 letters are cut short until the entity is selected. Where marks would cover each other, the nearest shows its words and the others only a dot. A click on a mark selects its entity, and a drag moves it. Entities hidden in the Hierarchy hide their marks too; turned off ones keep them.
 
-Window > Notes lists every note of the open scenes with its color, its words and its entity. A click selects the entity and moves the scene view to it. The search finds words and names, the plus writes a note on the selected entity, and the eye hides the marks in the scene view.
+Window > Notes lists the notes of the open scenes with their color, words, author and entity. A click selects the entity and moves the scene view to it. The box at the left marks a note as done, which hides its mark in the scene view until the entity is selected. The list shows the open notes at first; the choices above it show the done ones or all, and those of one author. A new note takes the name you gave for [working together](sharing.md#working-together) as its author. The search finds words, authors and names, the plus writes a note on the selected entity, and the eye hides the marks in the scene view.
 
 Shipping leaves the notes out of the game, also those in other scenes and in patterns.
 
 | Action | Does |
 | --- | --- |
-| `note_write [id=@...] [words="..."] [color="1 0.4 0.3 1"]` | Puts a note on an entity, the selected one when left out, or changes the one it has |
-| `note_list` | Lists the notes: the entity's id, its name and the words, split by tabs |
+| `note_write [id=@...] [words="..."] [color="1 0.4 0.3 1"] [author="..."]` | Puts a note on an entity, the selected one when left out, or changes the one it has |
+| `note_close [id=@...] [done=on]` | Marks a note as done, or opens it again |
+| `note_list [which=open] [author="..."]` | Lists the notes: the entity's id, its name, open or done, the author and the words, split by tabs |
 | `note_go id=@...` | Selects the entity and moves the scene view to it |
 | `note_show [shown=on]` | Shows the marks in the scene view or hides them |
 

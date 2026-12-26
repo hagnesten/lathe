@@ -19,6 +19,7 @@
 #define NOTES_GAP 3.0f
 #define NOTES_RADIUS 4.0f
 #define NOTES_NAME_WIDTH 160.0f
+#define NOTES_AUTHOR_WIDTH 100.0f
 #define NOTES_SWATCH 12.0f
 
 namespace workshop {
@@ -43,6 +44,8 @@ namespace workshop {
 	};
 
 	void views_notes ( shell& made );
+
+	void views_notes_filter ( shell& made, const stock::list < scene_remark >& notes );
 
 	void views_notes_row ( shell& made, const world::world& in, const scene_remark& note, int32_t index, stock::text& wanted );
 
