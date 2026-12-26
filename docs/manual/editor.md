@@ -797,6 +797,7 @@ The list beside the tools (`scene_show`) shows one part of how the scene is draw
 | Overdraw | how many times each pixel is drawn, brighter for every surface that lies over it, hidden ones and the backs of solids too. Bright patches are slow to draw: thin out glass, smoke and leaves there |
 | Baked light | the [baked light](play.md#baked-light) by itself; purple is what has none |
 | Baked texels | the points of the baked light as squares, colored by how many a meter has; gray is what has none |
+| Hidden things | the lit picture with a box around everything the graphics card [left out](play.md#detail-of-far-models): red is behind something, blue too small to cover a point. Small scenes, which the card does not cull, show none |
 
 A key under the tools names the colors of the shadow rings, the lamps, the detail levels, the overdraw and the baked texels.
 

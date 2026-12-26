@@ -23,7 +23,8 @@ namespace graphics {
 		REVEAL_EDGES,
 		REVEAL_LAYERS,
 		REVEAL_BAKED,
-		REVEAL_TEXELS
+		REVEAL_TEXELS,
+		REVEAL_HIDDEN
 
 	};
 

@@ -24,7 +24,8 @@ constinit const workshop::revealing_row workshop::revealing_rows [ REVEALING_ROW
 	{ "edges", "Triangle edges", graphics::REVEAL_EDGES },
 	{ "layers", "Overdraw", graphics::REVEAL_LAYERS },
 	{ "baked", "Baked light", graphics::REVEAL_BAKED },
-	{ "texels", "Baked texels", graphics::REVEAL_TEXELS }
+	{ "texels", "Baked texels", graphics::REVEAL_TEXELS },
+	{ "hidden", "Hidden things", graphics::REVEAL_HIDDEN }
 };
 
 void workshop::revealing_register ( action_registry& registry ) {
@@ -39,8 +40,8 @@ void workshop::revealing_register ( action_registry& registry ) {
 			.name = "scene_show",
 			.title = "Show in the Scene view",
 			.shape = gui::glyph::EYE,
-			.description = "Draws the 3D Scene view as it is lit, or one part of how it is drawn: the light alone, a value of the materials, the facets of the meshes, which shadow ring or how many lamps reach each pixel, the detail level of each model, the edges of the triangles, how many times each pixel is drawn, the baked light by itself, or how fine it is.",
-			.keywords = "debug draw mode view normals roughness albedo light complexity cascades lod wireframe overdraw bake lightmap texel density",
+			.description = "Draws the 3D Scene view as it is lit, or one part of how it is drawn: the light alone, a value of the materials, the facets of the meshes, which shadow ring or how many lamps reach each pixel, the detail level of each model, the edges of the triangles, how many times each pixel is drawn, the baked light by itself, how fine it is, or the boxes of what is left out.",
+			.keywords = "debug draw mode view normals roughness albedo light complexity cascades lod wireframe overdraw bake lightmap texel density occlusion culling",
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,
 			.run = revealing_pick,
@@ -66,7 +67,8 @@ bool workshop::revealing_pick ( action_context& at, const action_values& given, 
 
 void workshop::revealing_view ( int32_t picked, graphics::scene_view& view ) {
 
-	view.light.output = revealing_rows [ picked ].output;
+	view.outlined = revealing_rows [ picked ].output == graphics::REVEAL_HIDDEN;
+	view.light.output = view.outlined ? MESH_OUTPUT_LIT : revealing_rows [ picked ].output;
 
 	if ( view.light.output > graphics::REVEAL_GRAY )
 		view.light.sky = false;
@@ -144,7 +146,7 @@ void workshop::revealing_key ( shell& made, float x, float y ) {
 	gui::context& ui = made.ui;
 	int32_t output = revealing_rows [ made.scene_part ].output;
 
-	if ( output < graphics::REVEAL_RINGS || output == graphics::REVEAL_EDGES || output == graphics::REVEAL_BAKED )
+	if ( output < graphics::REVEAL_RINGS || output == graphics::REVEAL_EDGES || output == graphics::REVEAL_BAKED || output == graphics::REVEAL_HIDDEN )
 		return;
 
 	int32_t bar = gui::overlay ( ui, "part key", x, y, 0.0f, 0.0f, gui::tone::RAISED );

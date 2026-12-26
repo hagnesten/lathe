@@ -1107,7 +1107,16 @@ Copies of one model that have the same material and level go to the graphics car
 
 What walls hide is left out too, with nothing to bake or mark. In each picture the 64 boxes that fill most of it count as walls, wherever they stand and however they move, and shapes, models and people wholly behind them are not drawn; their shadows still are. Always drawn are cloth, and models that sway in the wind, whose parts move without bones, whose morph targets are at work, or whose bone weights do not add up to one. A solid `mesh_3d` cube is such a box, and a model brings up to four that fit inside it, found when it loads. That needs a closed model: every edge shared by two triangles, no holes on the side nobody sees, and at most 20,000 triangles. For any other model, put a plain cube inside it. What is see-through, has holes, sways, is bent, or is painted by code or a graph hides nothing. Mirrors and shadows still show what the camera cannot see.
 
-Things below other entities are laid out for the graphics card again whenever anything in the scene moves, as the engine cannot know which ones that touches. Those marked as [still](editor.md#still-and-moving-entities) are kept apart and laid out again only when they or what they are under move, so mark the walls and props of a large level.
+That is how it works in a small scene, and on a graphics card that cannot draw from a list it made itself. From 256 things that stand still on, or 64 that move, the card does this work instead:
+
+1. What showed in the last picture and is solid is drawn as depth alone.
+2. That depth is shrunk step by step into a pyramid that knows, for any part of the picture, how far one can see there at most.
+3. Every thing is tested by the card: whether it is in view, whether it covers any point of a pixel at all, and whether it lies behind what the pyramid holds.
+4. Solid things that came into view are added to the depth, and what passed is drawn.
+
+So anything solid hides what is behind it, not only boxes: models with holes and open sides, large halls, and things that move. Cloth, people, models whose parts move, morph targets and wind are left out too, each with room for how far they can reach. Nothing appears a picture late, since what was hidden is tested again in the same picture. What is see-through, or cut out by its picture, hides nothing but can be hidden.
+
+The picture is the same either way. `card_culling 0` in the [project settings](simulation.md) goes back to the 64 boxes, and `hide` off in `detail_3d` still leaves out what is out of view. The [profiler](profiler.md) counts what was weighed and what was left out for each reason, and "Hidden things" in the list over the 3D [Scene view](editor.md) draws a box around everything left out: red for what is behind something, blue for what is too small to cover a point.
 
 Built-in shapes that stand still share draws even when their materials differ: all cubes of one level in the picture are one draw, whatever they wear. A material keeps a draw of its own when it is see-through, is painted by code or a graph, has layers, sets `coat`, `cloth`, `through`, `soft`, `stretch` or `glass`, or uses `edges clamp`. A graphics card without tables of pictures draws each material on its own, and the picture is the same.
 

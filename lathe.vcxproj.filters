@@ -1988,10 +1988,13 @@
       <UniqueIdentifier>{C5409C2D-38A2-8768-337A-BCAE744EC379}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\bodies">
-      <UniqueIdentifier>{703B48AE-6865-ABC0-7F57-5A2491529D59}</UniqueIdentifier>
+      <UniqueIdentifier>{47F2B588-945B-B652-892D-90C1F3E7F5E8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\eclipses">
       <UniqueIdentifier>{8EDC08F4-F9F8-D2C1-7F46-88B7FC65737D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\eclipsing\outlines">
+      <UniqueIdentifier>{CECB7359-4502-7124-BD37-80A0815023FD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\pyramids">
       <UniqueIdentifier>{1604E018-F57D-014B-2BD8-D90BA3736831}</UniqueIdentifier>
@@ -8781,6 +8784,9 @@
     <ClCompile Include="src\graphics\eclipsing\eclipses\eclipses.cpp">
       <Filter>src\graphics\eclipsing\eclipses</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\eclipsing\outlines\outlines.cpp">
+      <Filter>src\graphics\eclipsing\outlines</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\pyramids\pyramids.cpp">
       <Filter>src\graphics\eclipsing\pyramids</Filter>
     </ClCompile>
@@ -15163,6 +15169,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\eclipsing\eclipses\eclipses.h">
       <Filter>src\graphics\eclipsing\eclipses</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\eclipsing\outlines\outlines.h">
+      <Filter>src\graphics\eclipsing\outlines</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\eclipsing\pyramids\pyramids.h">
       <Filter>src\graphics\eclipsing\pyramids</Filter>

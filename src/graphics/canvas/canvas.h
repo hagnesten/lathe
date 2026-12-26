@@ -34,6 +34,7 @@
 #include "graphics/spreading/spreading.h"
 #include "graphics/marking/marking.h"
 #include "graphics/focusing/focusing.h"
+#include "graphics/eclipsing/outlines/outlines.h"
 #include "graphics/resolving/resolving.h"
 #include "graphics/exposure/exposure.h"
 #include "graphics/glows/glows.h"
@@ -79,6 +80,7 @@ namespace graphics {
 		stock::list < herd_item > herds;
 		bool deep_filters = false;
 		bool mark_filters = false;
+		bool outlined = false;
 		int32_t first_marked = 0;
 		stock::list < flare_item > flares;
 		flare_screen flare;
@@ -294,6 +296,7 @@ namespace graphics {
 		resolving_drawer resolving;
 		behind_drawer behind;
 		mixing_drawer mixing;
+		outline_state outlines;
 		crease_drawer creases;
 		around_state around;
 		around_state shading;

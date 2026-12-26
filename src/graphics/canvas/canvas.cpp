@@ -108,6 +108,8 @@ void graphics::canvas_stop ( canvas& paint ) {
 	if ( gpu::device_valid ( paint.mixing.on ) )
 		mixing_end ( paint.mixing );
 
+	outlines_end ( paint.outlines );
+
 	if ( gpu::device_valid ( paint.creases.on ) )
 		creases_end ( paint.creases );
 
@@ -2393,6 +2395,9 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 		paint.meshes.laid = { &view.splats, &target.veil, static_cast < float > ( target.width ), static_cast < float > ( target.height ) };
 
 	fine = fine && meshes_bodies_draw ( paint.meshes, list, view_projection, view.eye, high, light, over ? nullptr : view.standing, items.data ( ), items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, view_projection, lines.data ( ), lines.count ( ) );
+
+	if ( !over && view.outlined )
+		fine = fine && outlines_draw ( paint.outlines, paint.meshes, list, target.sifted, target.samples );
 
 	paint.meshes.carding = false;
 	paint.meshes.behind = nullptr;

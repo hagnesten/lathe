@@ -22,6 +22,7 @@ The tick rate is how many ticks run each second, from 1 to 1000; 60 by default. 
 | `stencils` | 16 | The most [stencils](play.md#stencils) one 2D view draws, from 0 to 256; past them the rest cut nothing and the log names them |
 | `picture_pages` | on | Keep small pictures on [shared pages](play.md#how-it-is-drawn), so sprites draw in fewer calls |
 | `tight_sprites` | on | Leave the [clear parts around a sprite](play.md#how-it-is-drawn) undrawn |
+| `card_culling` | on | Let the graphics card leave out what is out of view, too small or [behind something](play.md#detail-of-far-models) |
 | `keep` | 10 | Seconds an asset stays loaded after the game drops it ([loading ahead](scripting.md#loading-files-ahead)), from 0 to 86400 |
 
 Change them on the Project page of the Settings view (`settings_show page=project`), or with `project_set field=tick_rate value=128` from the console, `lathe do` or MCP. They are kept in the project file as one line, written only when something differs from the defaults:

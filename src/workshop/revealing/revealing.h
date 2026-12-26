@@ -6,7 +6,7 @@
 #include "workshop/actions/actions.h"
 #include "workshop/shell/shell.h"
 
-#define REVEALING_ROWS 16
+#define REVEALING_ROWS 17
 #define REVEALING_SWATCH 12.0f
 
 namespace workshop {
