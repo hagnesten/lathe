@@ -573,10 +573,17 @@ code::operand code::expressions_not_a_number ( translation& t, const supplied_fu
 	uint64_t payload = 0;
 	bool fine = given.kind == token_kind::STRING && string_value ( given.letters, given.size, digits );
 
-	for ( int32_t i = 0; fine && i < digits.size ( ); i++ ) {
+	bool leads = fine && digits.size ( ) > 1 && digits [ 0 ] == '0';
+	bool sixteen = leads && ( digits [ 1 ] | 32 ) == 'x';
+	uint64_t base = sixteen ? 16 : leads ? 8 : 10;
 
-		fine = digits [ i ] >= '0' && digits [ i ] <= '9';
-		payload = payload * 10 + static_cast < uint64_t > ( digits [ i ] - '0' );
+	for ( int32_t i = sixteen ? 2 : 0; fine && i < digits.size ( ); i++ ) {
+
+		int32_t letter = digits [ i ] | 32;
+		uint64_t digit = letter >= 'a' && letter <= 'f' ? static_cast < uint64_t > ( letter - 'a' + 10 ) : digits [ i ] >= '0' && digits [ i ] <= '9' ? static_cast < uint64_t > ( digits [ i ] - '0' ) : base;
+
+		fine = digit < base;
+		payload = payload * base + digit;
 
 	}
 

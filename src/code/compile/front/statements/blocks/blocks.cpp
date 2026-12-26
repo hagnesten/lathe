@@ -28,6 +28,8 @@ void code::statements_block ( translation& t ) {
 
 	t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
 
+	statements_block_labels ( t );
+
 	while ( !read_end ( t ) && !read_mark ( t, "}" ) ) {
 
 		int32_t before = t.at;
@@ -151,7 +153,7 @@ void code::statements_one ( translation& t ) {
 
 		} else {
 
-			statements_goto ( t, name, target );
+			statements_goto ( t, statements_label_name ( t, name ), target );
 			read_expect ( t, ";" );
 
 		}
@@ -203,14 +205,15 @@ void code::statements_one ( translation& t ) {
 
 	} else if ( one.kind == token_kind::NAME && one.name >= KEYWORD_FINAL && read_mark ( t, ":", 1 ) && !read_mark ( t, "::", 1 ) ) {
 
-		int32_t block = statements_label ( t, one.name, place, true );
+		int32_t label = statements_label_name ( t, one.name );
+		int32_t block = statements_label ( t, label, place, true );
 
 		t.at += 2;
 		lower_jump ( t, block );
 
 		for ( int32_t i = 0; t.emit >= 0 && i < t.emissions [ t.emit ].gotos.count ( ); i++ ) {
 
-			if ( t.emissions [ t.emit ].gotos [ i ].name != one.name )
+			if ( t.emissions [ t.emit ].gotos [ i ].name != label )
 				continue;
 
 			pending_goto waiting = t.emissions [ t.emit ].gotos [ i ];
@@ -226,7 +229,7 @@ void code::statements_one ( translation& t ) {
 
 		if ( t.emit >= 0 )
 			for ( label_entry& made : t.emissions [ t.emit ].labels )
-				if ( made.name == one.name )
+				if ( made.name == label )
 					made.live = t.emissions [ t.emit ].cleanups;
 
 	} else if ( statements_starts_declaration ( t ) ) {

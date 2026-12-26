@@ -195,6 +195,15 @@ namespace code {
 
 	};
 
+	struct block_label {
+
+		int32_t name = -1;
+		int32_t alias = -1;
+		int32_t first = 0;
+		int32_t end = 0;
+
+	};
+
 	struct pending_goto {
 
 		int32_t name = -1;
@@ -457,6 +466,7 @@ namespace code {
 		int32_t current = 0;
 		ir_module module;
 		stock::list < emission > emissions;
+		stock::list < block_label > block_labels;
 		int32_t emit = -1;
 		stock::list < int32_t > queue;
 		stock::list < int32_t > waiting_images;

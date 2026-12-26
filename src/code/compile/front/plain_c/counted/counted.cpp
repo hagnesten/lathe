@@ -82,16 +82,17 @@ void code::counted_settle ( translation& t, int32_t type ) {
 	if ( one.kind != type_kind::ARRAY && one.kind != type_kind::POINTER )
 		return;
 
+	if ( one.kind == type_kind::ARRAY && one.length <= TYPES_LENGTH_COUNTED ) {
+
+		int32_t index = static_cast < int32_t > ( TYPES_LENGTH_COUNTED - one.length );
+
+		t.at = t.counted_lengths [ index ].first;
+		counted_store ( t, index );
+		t.at = back;
+
+	}
+
 	counted_settle ( t, one.base );
-
-	if ( one.kind != type_kind::ARRAY || one.length > TYPES_LENGTH_COUNTED )
-		return;
-
-	int32_t index = static_cast < int32_t > ( TYPES_LENGTH_COUNTED - one.length );
-
-	t.at = t.counted_lengths [ index ].first;
-	counted_store ( t, index );
-	t.at = back;
 
 }
 

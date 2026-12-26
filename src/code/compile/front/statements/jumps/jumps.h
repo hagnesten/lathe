@@ -4,6 +4,10 @@
 
 namespace code {
 
+	void statements_block_labels ( translation& t );
+
+	int32_t statements_label_name ( const translation& t, int32_t name );
+
 	int32_t statements_label ( translation& t, int32_t name, int32_t place, bool defining );
 
 	void statements_goto ( translation& t, int32_t name, int32_t place );

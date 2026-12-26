@@ -3,6 +3,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/reader/reader.h"
+#include "code/compile/front/statements/jumps/jumps.h"
 #include "code/compile/front/types/types.h"
 
 code::operand code::computed_label ( translation& t ) {
@@ -18,7 +19,7 @@ code::operand code::computed_label ( translation& t ) {
 
 	}
 
-	return convert_constant ( types_pointer ( t.types, types_builtin ( type_kind::VOID ) ), name );
+	return convert_constant ( types_pointer ( t.types, types_builtin ( type_kind::VOID ) ), statements_label_name ( t, name ) );
 
 }
 

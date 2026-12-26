@@ -225,7 +225,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	declarations_show_packs ( t, scope, one.packs, pack_start );
 
 	for ( int32_t i = 0; t.c_year > 0 && i < one.parameter_types.count ( ); i++ )
-		counted_settle ( t, one.parameter_types [ i ] );
+		counted_settle ( t, i < one.spelled_types.count ( ) && counted_is ( t, one.spelled_types [ i ] ) ? one.spelled_types [ i ] : one.parameter_types [ i ] );
 
 	if ( closure_self ) {
 

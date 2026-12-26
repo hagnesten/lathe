@@ -748,7 +748,7 @@ int32_t code::declarations_take_parameter ( translation& t, int32_t type, declar
 	int32_t held = types_qualified ( t.types, taken, one.kind == type_kind::ARRAY || one.kind == type_kind::FUNCTION ? 0 : one.qualifiers );
 
 	out.parameter_types.push ( held );
-	out.spelled_types.push ( one.kind == type_kind::ARRAY ? types_array ( t.types, one.base, TYPES_LENGTH_OPEN ) : held );
+	out.spelled_types.push ( one.kind == type_kind::ARRAY ? types_array ( t.types, one.base, one.length <= TYPES_LENGTH_COUNTED ? one.length : TYPES_LENGTH_OPEN ) : held );
 
 	return taken;
 

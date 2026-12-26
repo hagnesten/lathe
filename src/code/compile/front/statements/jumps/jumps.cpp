@@ -43,6 +43,54 @@ int32_t code::statements_shared_depth ( const stock::list < cleanup_entry >& a, 
 
 }
 
+void code::statements_block_labels ( translation& t ) {
+
+	int32_t end = read_close_of ( t, t.at - 1 );
+
+	while ( piece_is ( read_peek ( t ), "__label__" ) ) {
+
+		do {
+
+			int32_t place = ++t.at;
+			int32_t name = read_name ( t );
+			stock::writer alias;
+
+			if ( name < 0 ) {
+
+				read_problem ( t, place, "__label__ needs the name of a label" );
+				read_skip_statement ( t );
+
+				return;
+
+			}
+
+			alias.add ( names_letters ( t.names, name ) ).letter ( '@' ).number ( place );
+
+			block_label& made = t.block_labels.emplace ( );
+
+			made.name = name;
+			made.alias = names_intern ( t.names, alias.get ( ), alias.size ( ) );
+			made.first = place;
+			made.end = end;
+
+		} while ( read_mark ( t, "," ) );
+
+		read_expect ( t, ";" );
+
+	}
+
+}
+
+int32_t code::statements_label_name ( const translation& t, int32_t name ) {
+
+	for ( int32_t i = t.block_labels.count ( ) - 1; i >= 0; i-- )
+		if ( t.block_labels [ i ].name == name && t.block_labels [ i ].first <= t.at && t.at < t.block_labels [ i ].end )
+			return t.block_labels [ i ].alias;
+
+	return name;
+
+}
+
 void code::statements_goto ( translation& t, int32_t name, int32_t place ) {
 
 	int32_t block = statements_label ( t, name, place, false );

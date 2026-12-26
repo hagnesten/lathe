@@ -8,6 +8,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/statements/blocks/blocks.h"
+#include "code/compile/front/statements/jumps/jumps.h"
 #include "code/compile/front/types/types.h"
 
 code::operand code::statements_valued ( translation& t ) {
@@ -31,6 +32,7 @@ code::operand code::statements_valued ( translation& t ) {
 	t.at += 2;
 	t.in_angle = false;
 	t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
+	statements_block_labels ( t );
 
 	while ( !read_end ( t ) && !read_mark ( t, "}" ) ) {
 
