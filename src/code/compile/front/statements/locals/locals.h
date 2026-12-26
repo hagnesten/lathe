@@ -8,6 +8,8 @@ namespace code {
 
 	void statements_declaration ( translation& t );
 
+	void statements_register ( translation& t, int32_t variable_index, const declarator& named );
+
 	void statements_elsewhere ( translation& t, const specifiers& given, declarator& named );
 
 	bool statements_guided ( translation& t, const declarator& named, int32_t& made );

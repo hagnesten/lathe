@@ -8,6 +8,7 @@ namespace code {
 
 		DONE,
 		TOO_FAR,
+		OUTSIDE,
 		UNKNOWN
 
 	};
@@ -50,6 +51,12 @@ namespace code {
 	void layout_sort_exceptions ( link_state& s );
 
 	void layout_base_relocations ( link_state& s );
+
+	int64_t layout_page ( const link_state& s );
+
+	int64_t layout_next ( const link_state& s, int64_t rva, int64_t file_at );
+
+	int32_t layout_import ( const link_state& s, int32_t input, int32_t symbol );
 
 	int64_t layout_align ( int64_t value, int64_t align );
 

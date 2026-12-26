@@ -2,6 +2,7 @@
 #include "code/compile/units/units.h"
 #include "code/compile/front/predefined/predefined.h"
 #include "code/compile/front/translate/translate.h"
+#include "code/compile/link/elf_shared/elf_shared.h"
 #include "code/compile/link/linker/linker.h"
 #include "code/compile/listing/depends/depends.h"
 #include "code/compile/listing/preprocessed/preprocessed.h"
@@ -745,6 +746,8 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 
 	if ( options.system == os::system_kind::WINDOWS )
 		system_library_folders ( options.processor, linking.library_folders );
+	else if ( options.processor == os::processor_kind::ARM64 )
+		system_linux_library_folders ( options.processor, linking.library_folders );
 
 	if ( options.system == os::system_kind::WINDOWS && options.debug ) {
 
@@ -754,10 +757,11 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 	}
 
 	coff_object start;
+	coff_object system_start;
 	coff_object runtime;
 
 	if ( linking.entry.empty ( ) )
-		fine = start_make ( linking, start, report ) && runtime_make ( linking, runtime, report );
+		fine = start_make ( linking, start, report ) && start_make_through ( linking, system_start, report ) && runtime_make ( linking, runtime, report );
 
 	for ( const stock::text& path : options.objects ) {
 
@@ -773,7 +777,7 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 
 		}
 
-		if ( archive_is ( bytes.data ( ), bytes.count ( ) ) ) {
+		if ( archive_is ( bytes.data ( ), bytes.count ( ) ) || elf_shared_is ( bytes.data ( ), bytes.count ( ) ) ) {
 
 			linking.libraries.push ( path );
 

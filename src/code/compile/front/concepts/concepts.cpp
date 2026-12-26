@@ -104,6 +104,9 @@ int32_t code::concepts_skip_constraint ( translation& t, int32_t from ) {
 
 			}
 
+			if ( at < t.token_count && one.kind == token_kind::NAME && piece_mark ( t.tokens [ at ], "(" ) && stock::starts ( names_letters ( t.names, one.name ), "__" ) )
+				at = read_close_of ( t, at ) + 1;
+
 		} else {
 
 			return at;

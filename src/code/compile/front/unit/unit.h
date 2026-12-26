@@ -216,7 +216,8 @@ namespace code {
 		WORDS,
 		ADDRESS,
 		STACK,
-		NOTHING
+		NOTHING,
+		RESULT
 
 	};
 
@@ -226,8 +227,8 @@ namespace code {
 		bool addressed = false;
 		ir_op widened = ir_op::NOP;
 		int32_t count = 1;
-		ir_type words [ 2 ] = { ir_type::I64, ir_type::I64 };
-		int32_t places [ 2 ] = { 0, 8 };
+		ir_type words [ 4 ] = { ir_type::I64, ir_type::I64, ir_type::I64, ir_type::I64 };
+		int32_t places [ 4 ] = { 0, 8, 16, 24 };
 		int32_t align = 8;
 		int64_t size = 8;
 
@@ -237,6 +238,7 @@ namespace code {
 
 		int32_t first = -1;
 		int64_t stack = -1;
+		bool skipped = false;
 
 	};
 

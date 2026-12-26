@@ -409,7 +409,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 		sret = lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) );
 
 	if ( memory && linux )
-		passing_give ( t, call, passed_shape ( ), sret );
+		passing_give ( t, call, passing_result_place ( t ), sret );
 
 	if ( member )
 		passing_give ( t, call, passed_shape ( ), this_value );
@@ -473,6 +473,9 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	if ( called >= 0 && ( linux ? type.variadic : open ) )
 		lower_function ( t )->values [ called ].flags |= IR_COUNTED;
 
+	if ( called >= 0 && memory && passing_is_arm ( t ) )
+		lower_function ( t )->values [ called ].flags |= IR_PLACED;
+
 	if ( ( type.qualifiers & TYPES_NOEXCEPT ) == 0 )
 		pads_guard ( t, called );
 
@@ -533,7 +536,7 @@ int32_t code::calls_forward ( translation& t, int32_t callee, int32_t symbol, in
 	call.state.processor = t.module.processor;
 
 	if ( sret >= 0 && linux )
-		passing_give ( t, call, passed_shape ( ), sret );
+		passing_give ( t, call, passing_result_place ( t ), sret );
 
 	passing_give ( t, call, passed_shape ( ), self );
 
@@ -549,6 +552,9 @@ int32_t code::calls_forward ( translation& t, int32_t callee, int32_t symbol, in
 	passing_finish ( t, call );
 
 	int32_t called = lower_call ( t, passing_result ( t, type.base, true ), callee, symbol, call.values.data ( ), call.values.count ( ) );
+
+	if ( called >= 0 && sret >= 0 && passing_is_arm ( t ) )
+		lower_function ( t )->values [ called ].flags |= IR_PLACED;
 
 	if ( passing_result_flags ( t, type.base ) != 0 )
 		return passing_keep ( t, type.base, called );

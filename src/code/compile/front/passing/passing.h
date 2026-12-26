@@ -43,6 +43,10 @@ namespace code {
 
 	int64_t passing_result_room ( const passed_shape& shape );
 
+	bool passing_is_arm ( const translation& t );
+
+	passed_shape passing_result_place ( const translation& t );
+
 	bool passing_by_address ( translation& t, int32_t type );
 
 	bool passing_copies_itself ( translation& t, int32_t type );

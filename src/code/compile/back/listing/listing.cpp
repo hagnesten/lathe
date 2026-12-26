@@ -5,7 +5,7 @@
 bool code::listing_assemble ( ir_module& module, const stock::text& letters, const stock::list < listing_binding >& bindings, bool bound, encode_output& out, stock::writer& why ) {
 
 	if ( module.processor == os::processor_kind::ARM64 )
-		return arm_listing_assemble ( module, letters, bindings, out, why );
+		return arm_listing_assemble ( module, letters, bindings, bound, out, why );
 
 	return x64_listing_assemble ( module, letters, bindings, bound, out, why );
 

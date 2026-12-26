@@ -238,3 +238,27 @@ void code::system_library_folders ( os::processor_kind processor, stock::list < 
 	system_add_folder ( stock::path_join ( stock::path_join ( libraries, "ucrt" ), folder ), out );
 
 }
+
+void code::system_linux_library_folders ( os::processor_kind processor, stock::list < stock::text >& out ) {
+
+	const stock::text triple = system_triple ( processor );
+	const stock::text crossed = system_linux_cross ( processor );
+	const stock::text compilers = stock::path_join ( stock::text ( crossed.empty ( ) ? "/usr/lib/gcc" : "/usr/lib/gcc-cross" ), triple );
+	stock::text version;
+
+	if ( system_newest_version ( compilers, version ) )
+		system_add_folder ( stock::path_join ( compilers, version ), out );
+
+	if ( !crossed.empty ( ) )
+		return system_add_folder ( stock::path_join ( crossed, "lib" ), out );
+
+	if ( processor != os::processor_now ( ) )
+		return;
+
+	system_add_folder ( stock::text ( "/usr/local/lib" ), out );
+	system_add_folder ( stock::path_join ( stock::text ( "/usr/lib" ), triple ), out );
+	system_add_folder ( stock::path_join ( stock::text ( "/lib" ), triple ), out );
+	system_add_folder ( stock::text ( "/usr/lib64" ), out );
+	system_add_folder ( stock::text ( "/usr/lib" ), out );
+
+}

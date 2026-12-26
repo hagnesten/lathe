@@ -147,7 +147,7 @@ bool code::elf_object_add_sections ( elf_reading& r ) {
 		bool zeroed = one.kind == ELF_OBJECT_ZEROED;
 		bool sealed = one.name.starts ( ELF_OBJECT_SEALED ) || starters;
 
-		if ( ( ( one.flags & ELF_OBJECT_LOADED ) == 0 && !directives && !note ) || one.name == COFF_FRAMES || one.name.starts ( ".note" ) )
+		if ( ( ( one.flags & ELF_OBJECT_LOADED ) == 0 && !directives && !note ) || ( one.name == COFF_FRAMES && r.out->machine != COFF_MACHINE_ARM64 ) || one.name.starts ( ".note" ) )
 			continue;
 
 		if ( one.kind != ELF_OBJECT_BYTES && one.kind != ELF_OBJECT_STARTERS && !zeroed ) {

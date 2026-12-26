@@ -239,7 +239,19 @@ bool code::arm_encode_memory ( encode_output& out, uint32_t plain, uint32_t near
 	int64_t offset = at.value;
 	int32_t base = at.reg;
 
-	if ( at.symbol >= 0 ) {
+	if ( at.symbol >= 0 && ( at.scale & ARM_ENCODE_SLOT ) != 0 ) {
+
+		arm_encode_slot ( out, ARM_X16, at.symbol );
+		base = ARM_X16;
+
+		if ( !arm_encode_reaches ( offset, size ) ) {
+
+			arm_encode_sum ( out, ARM_X16, ARM_X16, offset, ARM_X17 );
+			offset = 0;
+
+		}
+
+	} else if ( at.symbol >= 0 ) {
 
 		arm_encode_symbol ( out, ARM_ENCODE_PAGE, at.symbol, offset );
 		arm_encode_word ( out, ARM_PAGE | ARM_X16 );
@@ -300,7 +312,27 @@ bool code::arm_encode_memory ( encode_output& out, uint32_t plain, uint32_t near
 
 }
 
+void code::arm_encode_slot ( encode_output& out, int32_t to, int32_t symbol ) {
+
+	arm_encode_symbol ( out, ARM_ENCODE_SLOT_PAGE, symbol, 0 );
+	arm_encode_word ( out, ARM_PAGE | arm_encode_field ( to ) );
+	arm_encode_symbol ( out, ARM_ENCODE_SLOT_LOAD, symbol, 0 );
+	arm_encode_word ( out, arm_encode_access ( ARM_LOAD_NUMBER, 8, to, to ) );
+
+}
+
 bool code::arm_encode_address ( encode_output& out, int32_t to, const machine_operand& at ) {
+
+	if ( at.symbol >= 0 && ( at.scale & ARM_ENCODE_SLOT ) != 0 ) {
+
+		arm_encode_slot ( out, to, at.symbol );
+
+		if ( at.value != 0 )
+			arm_encode_sum ( out, to, to, at.value, ARM_X16 );
+
+		return at.index < 0;
+
+	}
 
 	if ( at.symbol >= 0 ) {
 

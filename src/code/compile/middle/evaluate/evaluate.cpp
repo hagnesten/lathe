@@ -205,6 +205,38 @@ bool code::evaluate_store ( evaluate_state& s, const evaluate_value& address, ir
 
 }
 
+void code::evaluate_leave ( evaluate_state& s, const evaluate_value& from, int64_t size ) {
+
+	s.returned.clear ( );
+
+	for ( int64_t at = 0; at < size; at += 8 ) {
+
+		evaluate_value here = from;
+
+		here.bits += at;
+		evaluate_load ( s, here, size - at < 8 ? ir_type::I32 : ir_type::I64, s.returned.emplace ( ) );
+
+	}
+
+}
+
+bool code::evaluate_arrive ( evaluate_state& s, const evaluate_value& to, int64_t size ) {
+
+	for ( int32_t i = 0; i < s.returned.count ( ); i++ ) {
+
+		evaluate_value here = to;
+
+		here.bits += i * 8;
+
+		if ( !evaluate_store ( s, here, size - i * 8 < 8 ? ir_type::I32 : ir_type::I64, s.returned [ i ] ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
 bool code::evaluate_copy ( evaluate_state& s, const evaluate_value& to, const evaluate_value& from, int64_t size, bool zero ) {
 
 	if ( !evaluate_reach ( s, to, size, true ) || ( !zero && !evaluate_reach ( s, from, size, false ) ) )
@@ -885,7 +917,11 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 					values [ v ] = made;
 					s.handed = -1;
 
-					if ( fine && ( one.flags & IR_WIDE ) ) {
+					if ( fine && ( one.flags & IR_PIECES ) ) {
+
+						fine = evaluate_arrive ( s, values [ one.c ], ir_returned_count ( one.flags ) * ir_returned_size ( one.flags ) );
+
+					} else if ( fine && ( one.flags & IR_WIDE ) ) {
 
 						evaluate_value upper = values [ one.c ];
 						evaluate_value high;
@@ -906,7 +942,11 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 
 					result = one.a >= 0 ? values [ one.a ] : evaluate_value ( );
 
-					if ( one.flags & IR_WIDE ) {
+					if ( one.flags & IR_PIECES ) {
+
+						evaluate_leave ( s, values [ one.a ], ir_returned_count ( one.flags ) * ir_returned_size ( one.flags ) );
+
+					} else if ( one.flags & IR_WIDE ) {
 
 						evaluate_value upper = values [ one.a ];
 						evaluate_value high;

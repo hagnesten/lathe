@@ -132,11 +132,13 @@ SOURCES = \
 	src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp \
 	src/code/compile/back/arm64/arm_dividing/arm_dividing.cpp \
 	src/code/compile/back/arm64/arm_encode/arm_encode.cpp \
+	src/code/compile/back/arm64/arm_lane_words/arm_lane_words.cpp \
 	src/code/compile/back/arm64/arm_lanes/arm_lanes.cpp \
 	src/code/compile/back/arm64/arm_listing/arm_listing.cpp \
 	src/code/compile/back/arm64/arm_pieces/arm_pieces.cpp \
 	src/code/compile/back/arm64/arm_rules/arm_rules.cpp \
 	src/code/compile/back/arm64/arm_select/arm_select.cpp \
+	src/code/compile/back/arm64/arm_words/arm_words.cpp \
 	src/code/compile/back/arranging/arranging.cpp \
 	src/code/compile/back/assemble/assemble.cpp \
 	src/code/compile/back/encode/encode.cpp \
@@ -167,6 +169,7 @@ SOURCES = \
 	src/code/compile/debug/frames/frames.cpp \
 	src/code/compile/front/abbreviated/abbreviated.cpp \
 	src/code/compile/front/aggregates/aggregates.cpp \
+	src/code/compile/front/arm_passing/arm_passing.cpp \
 	src/code/compile/front/attached/attached.cpp \
 	src/code/compile/front/bases/bases.cpp \
 	src/code/compile/front/bitfields/bitfields.cpp \
@@ -327,6 +330,7 @@ SOURCES = \
 	src/code/compile/link/pdb/types/types.cpp \
 	src/code/compile/link/reaches/reaches.cpp \
 	src/code/compile/link/system/system.cpp \
+	src/code/compile/link/unwinding/unwinding.cpp \
 	src/code/compile/link/x64/x64_reaches/x64_reaches.cpp \
 	src/code/compile/listing/depends/depends.cpp \
 	src/code/compile/listing/preprocessed/preprocessed.cpp \
@@ -2144,11 +2148,13 @@ HEADERS = \
 	src/code/compile/back/arm64/arm_assemble/arm_assemble.h \
 	src/code/compile/back/arm64/arm_dividing/arm_dividing.h \
 	src/code/compile/back/arm64/arm_encode/arm_encode.h \
+	src/code/compile/back/arm64/arm_lane_words/arm_lane_words.h \
 	src/code/compile/back/arm64/arm_lanes/arm_lanes.h \
 	src/code/compile/back/arm64/arm_listing/arm_listing.h \
 	src/code/compile/back/arm64/arm_pieces/arm_pieces.h \
 	src/code/compile/back/arm64/arm_rules/arm_rules.h \
 	src/code/compile/back/arm64/arm_select/arm_select.h \
+	src/code/compile/back/arm64/arm_words/arm_words.h \
 	src/code/compile/back/arranging/arranging.h \
 	src/code/compile/back/assemble/assemble.h \
 	src/code/compile/back/encode/encode.h \
@@ -2179,6 +2185,7 @@ HEADERS = \
 	src/code/compile/debug/frames/frames.h \
 	src/code/compile/front/abbreviated/abbreviated.h \
 	src/code/compile/front/aggregates/aggregates.h \
+	src/code/compile/front/arm_passing/arm_passing.h \
 	src/code/compile/front/attached/attached.h \
 	src/code/compile/front/bases/bases.h \
 	src/code/compile/front/bitfields/bitfields.h \
@@ -2341,6 +2348,7 @@ HEADERS = \
 	src/code/compile/link/pdb/types/types.h \
 	src/code/compile/link/reaches/reaches.h \
 	src/code/compile/link/system/system.h \
+	src/code/compile/link/unwinding/unwinding.h \
 	src/code/compile/link/x64/x64_reaches/x64_reaches.h \
 	src/code/compile/listing/depends/depends.h \
 	src/code/compile/listing/preprocessed/preprocessed.h \

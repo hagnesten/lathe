@@ -206,6 +206,8 @@ int32_t code::entity_record ( translation& t, name_tree& tree, int32_t record_in
 		entity_instance ( t, tree, node, one.template_index, t.types.arguments.data ( ) + one.arguments_first, one.arguments_count );
 	else if ( one.is_lambda )
 		entity_lambda ( t, tree, node, record_index );
+	else if ( t.module.processor == os::processor_kind::ARM64 && one.scope == ENTITIES_GLOBAL_SCOPE && names_is ( t.names, one.name, "__va_list" ) )
+		name_letters ( tree, node, "St9__va_list" );
 	else
 		entity_type ( t, tree, node, one.scope, rank_of ( t, one.scope, one.name, one.place, record_index ), one.tags );
 

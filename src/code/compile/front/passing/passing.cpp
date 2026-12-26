@@ -1,4 +1,5 @@
 #include "code/compile/front/passing/passing.h"
+#include "code/compile/front/arm_passing/arm_passing.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/initialize/initialize.h"
@@ -40,7 +41,24 @@ int64_t code::passing_held ( const passed_shape& shape ) {
 
 int64_t code::passing_result_room ( const passed_shape& shape ) {
 
-	return shape.kind == passed_kind::WORDS && shape.count > 1 ? PASSING_MOST_BYTES : passing_held ( shape );
+	return shape.kind == passed_kind::WORDS && shape.count > 1 && shape.size <= PASSING_MOST_BYTES ? PASSING_MOST_BYTES : passing_held ( shape );
+
+}
+
+bool code::passing_is_arm ( const translation& t ) {
+
+	return t.module.processor == os::processor_kind::ARM64 && t.module.system == os::system_kind::LINUX;
+
+}
+
+code::passed_shape code::passing_result_place ( const translation& t ) {
+
+	passed_shape made;
+
+	if ( passing_is_arm ( t ) )
+		made.kind = passed_kind::RESULT;
+
+	return made;
 
 }
 
@@ -159,6 +177,9 @@ void code::passing_words ( translation& t, int32_t type, passed_shape& out ) {
 
 code::passed_shape code::passing_shape ( translation& t, int32_t type ) {
 
+	if ( passing_is_arm ( t ) )
+		return arm_passing_shape ( t, type );
+
 	passed_shape made;
 	bool linux = t.module.system == os::system_kind::LINUX;
 
@@ -268,6 +289,9 @@ uint16_t code::passing_result_flags ( translation& t, int32_t result ) {
 
 	passed_shape shape = passing_shape ( t, result );
 
+	if ( passing_is_arm ( t ) )
+		return arm_passing_result_flags ( shape );
+
 	if ( shape.kind != passed_kind::WORDS || shape.count < 2 )
 		return 0;
 
@@ -334,6 +358,9 @@ int32_t code::passing_keep ( translation& t, int32_t result, int32_t called ) {
 
 code::passed_place code::passing_place ( passing_state& state, const passed_shape& shape ) {
 
+	if ( state.processor == os::processor_kind::ARM64 && state.system == os::system_kind::LINUX )
+		return arm_passing_place ( state, shape );
+
 	passed_place made;
 	int32_t floats = 0;
 
@@ -375,6 +402,12 @@ int32_t code::passing_take ( translation& t, const passed_shape& shape, bool use
 
 	here.shapes.push ( shape );
 
+	if ( shape.kind == passed_kind::RESULT )
+		into.returning |= IR_PLACED;
+
+	if ( place.skipped )
+		into.parameters.push ( ir_type::I64 );
+
 	if ( place.stack >= 0 ) {
 
 		int32_t address = ir_incoming ( into, place.stack );
@@ -415,6 +448,9 @@ void code::passing_give ( translation& t, passing_call& call, const passed_shape
 		return;
 
 	}
+
+	if ( place.skipped )
+		call.values.push ( lower_constant ( t, ir_type::I64, 0 ) );
 
 	for ( int32_t i = 0; i < shape.count; i++ ) {
 
@@ -471,13 +507,17 @@ void code::passing_insert ( translation& t, int32_t at ) {
 	old_state.processor = here.passed.processor;
 	new_state.system = here.passed.system;
 	new_state.processor = here.passed.processor;
-	here.shapes.insert ( at, passed_shape ( ) );
+	here.shapes.insert ( at, passing_result_place ( t ) );
+	into.returning |= passing_is_arm ( t ) ? IR_PLACED : 0;
 	into.parameters.clear ( );
 
 	for ( int32_t i = 0; i < here.shapes.count ( ); i++ ) {
 
 		const passed_shape& shape = here.shapes [ i ];
 		passed_place place = passing_place ( new_state, shape );
+
+		if ( place.skipped )
+			into.parameters.push ( ir_type::I64 );
 
 		for ( int32_t k = 0; place.first >= 0 && k < shape.count; k++ )
 			into.parameters.push ( shape.words [ k ] );

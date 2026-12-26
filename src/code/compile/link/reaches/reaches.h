@@ -17,6 +17,11 @@ namespace code {
 		uint16_t distance = 0;
 		uint16_t section = 0;
 		uint16_t section_relative = 0;
+		uint32_t moved = 0;
+		uint32_t filled = 0;
+		uint32_t filled_thread = 0;
+		uint32_t filled_address = 0;
+		const char* loader = "";
 
 	};
 

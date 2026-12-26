@@ -22,6 +22,7 @@ void code::assemble_listing ( encode_output& out, const ir_listing& listing ) {
 		made.offset = out.bytes.count ( ) + static_cast < int32_t > ( one.offset );
 		made.symbol = one.symbol;
 		made.addend = one.addend;
+		made.kind = one.kind;
 
 	}
 

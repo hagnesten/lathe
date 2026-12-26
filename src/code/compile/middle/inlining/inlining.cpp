@@ -147,7 +147,7 @@ bool code::inlining_fits ( const ir_module& module, const ir_function& into, int
 	if ( from.stage != ir_stage::READY || from.weight == INLINING_NEVER || into.values.count ( ) > INLINING_MOST_VALUES )
 		return false;
 
-	if ( one.count != from.parameters.count ( ) || ( one.type != ir_type::NONE && one.type != from.result ) || ( one.flags & IR_WIDE ) != ( from.returning & IR_WIDE ) )
+	if ( one.count != from.parameters.count ( ) || ( one.type != ir_type::NONE && one.type != from.result ) || ( one.flags & ( IR_WIDE | IR_PIECES ) ) != ( from.returning & ( IR_WIDE | IR_PIECES ) ) )
 		return false;
 
 	for ( int32_t i = 0; i < one.count; i++ )
@@ -332,7 +332,7 @@ void code::inlining_leave ( inlining_copy& c, int32_t call, int32_t after ) {
 			copy.op = ir_op::COPY_MEMORY;
 			copy.a = c.call.c;
 			copy.b = value;
-			copy.number = 16;
+			copy.number = ir_returned_count ( c.call.flags ) * ir_returned_size ( c.call.flags );
 			copy.block = block;
 			copy.place = into.values [ at ].place;
 			into.values [ at ] = copy;

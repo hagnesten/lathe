@@ -220,6 +220,9 @@
     <Filter Include="src\code\compile\back\arm64\arm_encode">
       <UniqueIdentifier>{89EF3B78-875C-5FCF-93B5-A46A20DC8832}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\back\arm64\arm_lane_words">
+      <UniqueIdentifier>{910B3FCB-E9C8-5E8C-B568-49FE46052D8C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\back\arm64\arm_lanes">
       <UniqueIdentifier>{9024C4E3-03C6-5DE7-AF23-3A64B7A2D42F}</UniqueIdentifier>
     </Filter>
@@ -234,6 +237,9 @@
     </Filter>
     <Filter Include="src\code\compile\back\arm64\arm_select">
       <UniqueIdentifier>{3373526A-63A6-55D9-B817-591BA7A197E7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\arm64\arm_words">
+      <UniqueIdentifier>{91C1FEA2-8B80-5978-B184-FA3BD572D6BF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\back\arranging">
       <UniqueIdentifier>{928B75A5-4A61-E4F6-78A1-1818DFF957EF}</UniqueIdentifier>
@@ -336,6 +342,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\aggregates">
       <UniqueIdentifier>{FC32AC1A-0411-BC9C-4F7F-01E6B97D15CC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\arm_passing">
+      <UniqueIdentifier>{08E3A696-20D5-5CAF-858A-E3063C69B8E0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\attached">
       <UniqueIdentifier>{AABA9ED6-A156-651C-9E14-69CDA47194E0}</UniqueIdentifier>
@@ -861,6 +870,9 @@
     </Filter>
     <Filter Include="src\code\compile\link\system">
       <UniqueIdentifier>{F2273444-3232-465D-9DDC-5E7F8E16763E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\link\unwinding">
+      <UniqueIdentifier>{231A7261-05DA-5EB5-BE51-685CB4A31294}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\link\x64">
       <UniqueIdentifier>{729600DB-60CB-5FD7-9E39-E17284EA7F5A}</UniqueIdentifier>
@@ -6831,6 +6843,9 @@
     <ClCompile Include="src\code\compile\back\arm64\arm_encode\arm_encode.cpp">
       <Filter>src\code\compile\back\arm64\arm_encode</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_lane_words\arm_lane_words.cpp">
+      <Filter>src\code\compile\back\arm64\arm_lane_words</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\back\arm64\arm_lanes\arm_lanes.cpp">
       <Filter>src\code\compile\back\arm64\arm_lanes</Filter>
     </ClCompile>
@@ -6845,6 +6860,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\back\arm64\arm_select\arm_select.cpp">
       <Filter>src\code\compile\back\arm64\arm_select</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_words\arm_words.cpp">
+      <Filter>src\code\compile\back\arm64\arm_words</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\back\arranging\arranging.cpp">
       <Filter>src\code\compile\back\arranging</Filter>
@@ -6935,6 +6953,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\aggregates\aggregates.cpp">
       <Filter>src\code\compile\front\aggregates</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\arm_passing\arm_passing.cpp">
+      <Filter>src\code\compile\front\arm_passing</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\attached\attached.cpp">
       <Filter>src\code\compile\front\attached</Filter>
@@ -7415,6 +7436,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\link\system\system.cpp">
       <Filter>src\code\compile\link\system</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\link\unwinding\unwinding.cpp">
+      <Filter>src\code\compile\link\unwinding</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\link\x64\x64_reaches\x64_reaches.cpp">
       <Filter>src\code\compile\link\x64\x64_reaches</Filter>
@@ -12779,6 +12803,9 @@
     <ClInclude Include="src\code\compile\back\arm64\arm_encode\arm_encode.h">
       <Filter>src\code\compile\back\arm64\arm_encode</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\back\arm64\arm_lane_words\arm_lane_words.h">
+      <Filter>src\code\compile\back\arm64\arm_lane_words</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\back\arm64\arm_lanes\arm_lanes.h">
       <Filter>src\code\compile\back\arm64\arm_lanes</Filter>
     </ClInclude>
@@ -12793,6 +12820,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\back\arm64\arm_select\arm_select.h">
       <Filter>src\code\compile\back\arm64\arm_select</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\arm64\arm_words\arm_words.h">
+      <Filter>src\code\compile\back\arm64\arm_words</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\back\arranging\arranging.h">
       <Filter>src\code\compile\back\arranging</Filter>
@@ -12883,6 +12913,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\aggregates\aggregates.h">
       <Filter>src\code\compile\front\aggregates</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\arm_passing\arm_passing.h">
+      <Filter>src\code\compile\front\arm_passing</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\attached\attached.h">
       <Filter>src\code\compile\front\attached</Filter>
@@ -13369,6 +13402,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\link\system\system.h">
       <Filter>src\code\compile\link\system</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\link\unwinding\unwinding.h">
+      <Filter>src\code\compile\link\unwinding</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\link\x64\x64_reaches\x64_reaches.h">
       <Filter>src\code\compile\link\x64\x64_reaches</Filter>

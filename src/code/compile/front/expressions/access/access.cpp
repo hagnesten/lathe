@@ -102,7 +102,13 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 
 		t.at++;
 
-		if ( read_name ( t ) < 0 || !read_expect ( t, "(" ) || !read_expect ( t, ")" ) )
+		if ( read_name ( t ) < 0 )
+			return expressions_bad ( );
+
+		if ( read_mark ( t, "<" ) )
+			t.at = read_angle_close ( t, t.at ) + 1;
+
+		if ( !read_expect ( t, "(" ) || !read_expect ( t, ")" ) )
 			return expressions_bad ( );
 
 		int32_t table = -1;

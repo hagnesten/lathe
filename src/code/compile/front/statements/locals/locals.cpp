@@ -1,4 +1,5 @@
 #include "code/compile/front/statements/locals/locals.h"
+#include "code/compile/back/listing/listing.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/callables/callables.h"
 #include "code/compile/front/declarations/globals/globals.h"
@@ -291,6 +292,9 @@ void code::statements_declaration ( translation& t ) {
 
 			read_join ( marks, named.marks );
 
+			if ( !named.label.empty ( ) )
+				statements_register ( t, made, named );
+
 			if ( marks.align > 0 || given.alias_align > 0 )
 				lower_align_slot ( t, t.variables [ made ].address, read_asked_align ( t, scopes_align_as ( t, t.variables [ made ].type, given.type, given.alias_align ), marks ) );
 
@@ -313,6 +317,18 @@ void code::statements_declaration ( translation& t ) {
 		return;
 
 	}
+
+}
+
+void code::statements_register ( translation& t, int32_t variable_index, const declarator& named ) {
+
+	uint8_t width = 0;
+	stock::text name = named.label.starts ( "%" ) ? named.label.part ( 1, named.label.size ( ) - 1 ) : named.label;
+
+	t.variables [ variable_index ].reg = name.empty ( ) ? -1 : listing_register ( t.module.processor, name, width );
+
+	if ( t.variables [ variable_index ].reg < 0 )
+		read_problem ( t, named.place, stock::writer ( ).add ( "there is no register " ).add ( named.label ) );
 
 }
 

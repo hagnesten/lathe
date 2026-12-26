@@ -21,6 +21,8 @@ namespace code {
 
 	void system_linux_include_folders ( os::processor_kind processor, bool in_c, stock::list < stock::text >& out );
 
+	void system_linux_library_folders ( os::processor_kind processor, stock::list < stock::text >& out );
+
 	void system_library_folders ( os::processor_kind processor, stock::list < stock::text >& out );
 
 	bool system_newest_version ( const stock::text& folder, stock::text& out );

@@ -95,7 +95,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	bool tables = structors_takes_tables ( t, function_index );
 
 	if ( memory && linux )
-		t.emissions [ index ].sret = passing_take ( t, passed_shape ( ), true );
+		t.emissions [ index ].sret = passing_take ( t, passing_result_place ( t ), true );
 
 	if ( member ) {
 

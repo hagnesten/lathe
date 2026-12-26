@@ -44,6 +44,7 @@ namespace code {
 		int64_t bytes = 0;
 		int32_t depth = 0;
 		int32_t handed = -1;
+		stock::list < evaluate_value > returned;
 		bool asked = false;
 		stock::writer why;
 
@@ -68,6 +69,10 @@ namespace code {
 	bool evaluate_load ( evaluate_state& s, const evaluate_value& address, ir_type type, evaluate_value& out );
 
 	bool evaluate_store ( evaluate_state& s, const evaluate_value& address, ir_type type, const evaluate_value& value );
+
+	void evaluate_leave ( evaluate_state& s, const evaluate_value& from, int64_t size );
+
+	bool evaluate_arrive ( evaluate_state& s, const evaluate_value& to, int64_t size );
 
 	bool evaluate_copy ( evaluate_state& s, const evaluate_value& to, const evaluate_value& from, int64_t size, bool zero );
 

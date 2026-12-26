@@ -1,10 +1,11 @@
 #include "code/compile/link/arm64/arm_reaches/arm_reaches.h"
 #include "code/compile/back/arm64/arm_encode/arm_encode.h"
 #include "code/compile/link/elf_image/elf_image.h"
+#include "code/compile/link/reaches/reaches.h"
 
 bool code::arm_reaches_in_code ( uint16_t kind ) {
 
-	return ( kind >= COFF_ARM64_BRANCH26 && kind <= COFF_ARM64_PAGE_LOAD ) || ( kind >= COFF_ARM64_SECREL_LOW12 && kind <= COFF_ARM64_SECREL_LOAD ) || kind == COFF_ARM64_BRANCH19 || kind == COFF_ARM64_BRANCH14 || kind >= ARM_REACHES_MOVE_HIGH;
+	return ( kind >= COFF_ARM64_BRANCH26 && kind <= COFF_ARM64_PAGE_LOAD ) || ( kind >= COFF_ARM64_SECREL_LOW12 && kind <= COFF_ARM64_SECREL_LOAD ) || kind == COFF_ARM64_BRANCH19 || kind == COFF_ARM64_BRANCH14 || kind >= ARM_REACHES_BY_SLOT_PAGE;
 
 }
 
@@ -17,15 +18,13 @@ uint16_t code::arm_reaches_kind_of ( uint32_t kind, bool note ) {
 		case ARM_REACHES_DISTANCE: return COFF_ARM64_REL32;
 		case ARM_REACHES_NEAR: return COFF_ARM64_REL21;
 		case ARM_REACHES_PAGE:
-		case ARM_REACHES_PAGE_UNCHECKED:
-		case ARM_REACHES_SLOT_PAGE: return COFF_ARM64_PAGE_REL21;
+		case ARM_REACHES_PAGE_UNCHECKED: return COFF_ARM64_PAGE_REL21;
 		case ARM_REACHES_PAGE_ADD: return COFF_ARM64_PAGE_ADD;
 		case ARM_REACHES_LOAD8:
 		case ARM_REACHES_LOAD16:
 		case ARM_REACHES_LOAD32:
 		case ARM_REACHES_LOAD64:
-		case ARM_REACHES_LOAD128:
-		case ARM_REACHES_SLOT_LOAD: return COFF_ARM64_PAGE_LOAD;
+		case ARM_REACHES_LOAD128: return COFF_ARM64_PAGE_LOAD;
 		case ARM_REACHES_BRANCH_TEST: return COFF_ARM64_BRANCH14;
 		case ARM_REACHES_BRANCH_SHORT: return COFF_ARM64_BRANCH19;
 		case ARM_REACHES_JUMP:
@@ -33,45 +32,15 @@ uint16_t code::arm_reaches_kind_of ( uint32_t kind, bool note ) {
 		case ARM_REACHES_THREAD_HIGH: return COFF_ARM64_SECREL_HIGH12;
 		case ARM_REACHES_THREAD_LOW:
 		case ARM_REACHES_THREAD_LOW_UNCHECKED: return COFF_ARM64_SECREL_LOW12;
-		default: return COFF_NOTHING;
-
-	}
-
-}
-
-bool code::arm_reaches_thread ( elf_reading&, uint8_t* at, uint32_t kind, uint16_t& out ) {
-
-	uint32_t word = coff_get32 ( at );
-
-	switch ( kind ) {
-
-		case ARM_REACHES_THREAD_SLOT_PAGE:
-		case ARM_REACHES_THREAD_ASKED_PAGE:
-
-			coff_put32 ( at, 0xD2A00000u | ( kind == ARM_REACHES_THREAD_ASKED_PAGE ? 0u : word & 31u ) );
-			out = ARM_REACHES_MOVE_HIGH;
-
-			return true;
-
-		case ARM_REACHES_THREAD_SLOT_LOAD:
-		case ARM_REACHES_THREAD_ASKED_LOAD:
-
-			coff_put32 ( at, 0xF2800000u | ( kind == ARM_REACHES_THREAD_ASKED_LOAD ? 0u : word & 31u ) );
-			out = ARM_REACHES_MOVE_LOW;
-
-			return true;
-
+		case ARM_REACHES_SLOT_PAGE: return ARM_REACHES_BY_SLOT_PAGE;
+		case ARM_REACHES_SLOT_LOAD: return ARM_REACHES_BY_SLOT_LOAD;
+		case ARM_REACHES_THREAD_SLOT_PAGE: return ARM_REACHES_BY_THREAD_PAGE;
+		case ARM_REACHES_THREAD_SLOT_LOAD: return ARM_REACHES_BY_THREAD_LOAD;
+		case ARM_REACHES_THREAD_ASKED_PAGE: return ARM_REACHES_ASKED_PAGE;
+		case ARM_REACHES_THREAD_ASKED_LOAD: return ARM_REACHES_ASKED_LOAD;
 		case ARM_REACHES_THREAD_ASKED_ADD:
-		case ARM_REACHES_THREAD_ASKED_CALL:
-
-			coff_put32 ( at, ARM_NOTHING );
-			out = COFF_NOTHING;
-
-			return true;
-
-		default:
-
-			return false;
+		case ARM_REACHES_THREAD_ASKED_CALL: return ARM_REACHES_ASKED_REST;
+		default: return COFF_NOTHING;
 
 	}
 
@@ -97,9 +66,6 @@ bool code::arm_reaches_read ( elf_reading& r, int32_t section, int64_t offset, u
 
 	uint8_t* at = bytes.data ( ) + offset;
 
-	if ( arm_reaches_thread ( r, at, kind, made ) && made == COFF_NOTHING )
-		return true;
-
 	if ( made == COFF_NOTHING ) {
 
 		r.why->add ( "relocation kind " ).number ( static_cast < int64_t > ( kind ) ).add ( " is not one this linker applies; build the object with -fPIE" );
@@ -111,9 +77,6 @@ bool code::arm_reaches_read ( elf_reading& r, int32_t section, int64_t offset, u
 	moved.offset = static_cast < uint32_t > ( offset );
 	moved.symbol = r.symbol_of [ static_cast < int32_t > ( symbol ) ];
 	moved.kind = made;
-
-	if ( kind == ARM_REACHES_SLOT_PAGE || kind == ARM_REACHES_SLOT_LOAD )
-		moved.symbol = elf_object_slot ( r, moved.symbol );
 
 	if ( kind == ARM_REACHES_ADDRESS )
 		coff_put64 ( at, static_cast < uint64_t > ( addend ) );
@@ -175,6 +138,10 @@ code::elf_object_reach code::arm_reaches_write ( const coff_object&, const coff_
 		case COFF_ARM64_BRANCH14: made.kind = ARM_REACHES_BRANCH_TEST; break;
 		case COFF_ARM64_SECREL_HIGH12: made.kind = ARM_REACHES_THREAD_HIGH; break;
 		case COFF_ARM64_SECREL_LOW12: made.kind = ARM_REACHES_THREAD_LOW_UNCHECKED; break;
+		case ARM_REACHES_BY_SLOT_PAGE: made.kind = ARM_REACHES_SLOT_PAGE; break;
+		case ARM_REACHES_BY_SLOT_LOAD: made.kind = ARM_REACHES_SLOT_LOAD; break;
+		case ARM_REACHES_BY_THREAD_PAGE: made.kind = ARM_REACHES_THREAD_SLOT_PAGE; break;
+		case ARM_REACHES_BY_THREAD_LOAD: made.kind = ARM_REACHES_THREAD_SLOT_LOAD; break;
 		default: made.kind = ARM_REACHES_ADDRESS32; break;
 
 	}
@@ -198,6 +165,10 @@ void code::arm_reaches_from_code ( const assembled_relocation& moved, coff_reloc
 		case ARM_ENCODE_THREAD_LOAD: made.kind = COFF_ARM64_SECREL_LOAD; break;
 		case ARM_ENCODE_BRANCH_SHORT: made.kind = COFF_ARM64_BRANCH19; break;
 		case ARM_ENCODE_BRANCH_TEST: made.kind = COFF_ARM64_BRANCH14; break;
+		case ARM_ENCODE_SLOT_PAGE: made.kind = ARM_REACHES_BY_SLOT_PAGE; break;
+		case ARM_ENCODE_SLOT_LOAD: made.kind = ARM_REACHES_BY_SLOT_LOAD; break;
+		case ARM_ENCODE_THREAD_PAGE: made.kind = ARM_REACHES_BY_THREAD_PAGE; break;
+		case ARM_ENCODE_THREAD_SLOT: made.kind = ARM_REACHES_BY_THREAD_LOAD; break;
 		case ARM_ENCODE_NEAR: made.kind = COFF_ARM64_REL21; break;
 		default: made.kind = COFF_ARM64_REL32; break;
 
@@ -265,6 +236,7 @@ code::layout_reach code::arm_reaches_apply ( link_state& s, const coff_relocatio
 
 			return arm_reaches_branch ( at, value - place, 14, 5 );
 
+		case ARM_REACHES_BY_SLOT_PAGE:
 		case COFF_ARM64_PAGE_REL21: {
 
 			if ( absolute && target + moved.addend == 0 ) {
@@ -289,6 +261,13 @@ code::layout_reach code::arm_reaches_apply ( link_state& s, const coff_relocatio
 
 			return value - place < -1048576 || value - place >= 1048576 ? layout_reach::TOO_FAR : layout_reach::DONE;
 
+		case ARM_REACHES_BY_SLOT_LOAD:
+
+			coff_put32 ( at, ARM_REACHES_ADD | ( coff_get32 ( at ) & 1023u ) );
+			arm_reaches_put ( at, 0x003FFC00u, static_cast < uint32_t > ( value & 4095 ) << 10 );
+
+			return layout_reach::DONE;
+
 		case COFF_ARM64_PAGE_ADD:
 
 			arm_reaches_put ( at, 0x003FFC00u, static_cast < uint32_t > ( value & 4095 ) << 10 );
@@ -308,16 +287,20 @@ code::layout_reach code::arm_reaches_apply ( link_state& s, const coff_relocatio
 		case COFF_ARM64_SECREL_HIGH12:
 		case COFF_ARM64_SECREL_LOW12:
 		case COFF_ARM64_SECREL_LOAD:
-		case ARM_REACHES_MOVE_HIGH:
-		case ARM_REACHES_MOVE_LOW: {
+		case ARM_REACHES_BY_THREAD_PAGE:
+		case ARM_REACHES_BY_THREAD_LOAD:
+		case ARM_REACHES_ASKED_PAGE:
+		case ARM_REACHES_ASKED_LOAD:
+		case ARM_REACHES_ASKED_REST: {
 
 			int32_t output = absolute ? -1 : layout_output_at ( s, target );
 			int64_t offset = moved.addend + ( s.options.system == os::system_kind::LINUX ? elf_image_thread_offset ( s, target ) : target - ( output >= 0 ? s.outputs [ output ].rva : 0 ) );
 			uint32_t field = static_cast < uint32_t > ( offset );
 
-			if ( moved.kind == ARM_REACHES_MOVE_HIGH || moved.kind == ARM_REACHES_MOVE_LOW )
-				arm_reaches_put ( at, 0x001FFFE0u, ( moved.kind == ARM_REACHES_MOVE_HIGH ? field >> 16 : field & 0xFFFFu ) << 5 );
-			else if ( moved.kind == COFF_ARM64_SECREL_LOAD )
+			if ( moved.kind >= ARM_REACHES_BY_THREAD_PAGE )
+				return arm_reaches_thread ( moved, at, field );
+
+			if ( moved.kind == COFF_ARM64_SECREL_LOAD )
 				arm_reaches_put ( at, 0x003FFC00u, ( field & 4095u ) >> arm_reaches_load_size ( coff_get32 ( at ) ) << 10 );
 			else
 				arm_reaches_put ( at, 0x003FFC00u, ( moved.kind == COFF_ARM64_SECREL_HIGH12 ? field >> 12 : field & 4095u ) << 10 );
@@ -329,6 +312,75 @@ code::layout_reach code::arm_reaches_apply ( link_state& s, const coff_relocatio
 		default:
 
 			return layout_reach::UNKNOWN;
+
+	}
+
+}
+
+code::layout_reach code::arm_reaches_thread ( const coff_relocation& moved, uint8_t* at, uint32_t field ) {
+
+	bool asked = moved.kind >= ARM_REACHES_ASKED_PAGE;
+	bool high = moved.kind == ARM_REACHES_BY_THREAD_PAGE || moved.kind == ARM_REACHES_ASKED_PAGE;
+	uint32_t reg = asked ? 0u : coff_get32 ( at ) & 31u;
+
+	if ( moved.kind == ARM_REACHES_ASKED_REST )
+		coff_put32 ( at, ARM_NOTHING );
+	else
+		coff_put32 ( at, ( high ? ARM_REACHES_HIGH_NUMBER | ( field >> 16 ) << 5 : ARM_REACHES_LOW_NUMBER | ( field & 0xFFFFu ) << 5 ) | reg );
+
+	return layout_reach::DONE;
+
+}
+
+code::layout_reach code::arm_reaches_import ( link_state& s, const coff_relocation& moved, uint8_t* at, int64_t place, int64_t target, int32_t import ) {
+
+	const link_import& one = s.imports [ import ];
+	int64_t slot = s.pieces [ s.made [ LINK_MADE_ADDRESSES ] ].rva + one.slot;
+	coff_relocation inner;
+
+	if ( moved.kind == COFF_ARM64_ADDR64 ) {
+
+		s.filled.push ( { place, static_cast < int64_t > ( coff_get64 ( at ) ), import } );
+		coff_put64 ( at, 0 );
+
+		return layout_reach::DONE;
+
+	}
+
+	switch ( moved.kind ) {
+
+		case ARM_REACHES_BY_SLOT_PAGE:
+		case ARM_REACHES_BY_THREAD_PAGE:
+		case ARM_REACHES_ASKED_PAGE:
+
+			inner.kind = COFF_ARM64_PAGE_REL21;
+			coff_put32 ( at, coff_get32 ( at ) & ( moved.kind == ARM_REACHES_ASKED_PAGE ? ~31u : ~0u ) );
+
+			return reaches_apply ( s, inner, at, place, slot, false );
+
+		case ARM_REACHES_BY_SLOT_LOAD:
+		case ARM_REACHES_BY_THREAD_LOAD:
+
+			inner.kind = COFF_ARM64_PAGE_LOAD;
+
+			return reaches_apply ( s, inner, at, place, slot, false );
+
+		case ARM_REACHES_ASKED_LOAD:
+
+			inner.kind = COFF_ARM64_PAGE_LOAD;
+			coff_put32 ( at, coff_get32 ( at ) & ~1023u );
+
+			return reaches_apply ( s, inner, at, place, slot, false );
+
+		case ARM_REACHES_ASKED_REST:
+
+			coff_put32 ( at, ARM_NOTHING );
+
+			return layout_reach::DONE;
+
+		default:
+
+			return one.code ? reaches_apply ( s, moved, at, place, target, false ) : layout_reach::OUTSIDE;
 
 	}
 

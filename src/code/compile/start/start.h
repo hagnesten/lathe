@@ -15,15 +15,21 @@ namespace code {
 
 	extern const char* const start_linux;
 
+	extern const char* const start_linux_arm;
+
 	extern const char* const start_shared;
 
 	extern const char* const start_program;
 
 	extern const char* const start_linux_program;
 
+	extern const char* const start_linux_through;
+
 	extern const char* const start_library;
 	extern const char* const start_linux_library;
 
 	bool start_make ( link_options& options, coff_object& out, problems& report );
+
+	bool start_make_through ( link_options& options, coff_object& out, problems& report );
 
 }

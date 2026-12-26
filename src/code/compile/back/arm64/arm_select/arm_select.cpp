@@ -222,6 +222,14 @@ code::machine_operand code::arm_select_memory ( select_state& s, int32_t address
 		machine_operand made = machine_symbol_memory ( static_cast < int32_t > ( one.number ), 0, size );
 		const ir_symbol& named = s.module->symbols [ made.symbol ];
 
+		if ( !named.defined && s.module->system == os::system_kind::LINUX ) {
+
+			made.scale = ARM_ENCODE_SLOT;
+
+			return made;
+
+		}
+
 		made.scale = named.defined && named.align < 16 ? static_cast < uint8_t > ( named.align > 0 ? named.align : 1 ) : named.defined ? 16 : 1;
 
 		return made;

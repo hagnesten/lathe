@@ -40,9 +40,14 @@ void code::scopes_start ( translation& t ) {
 
 int32_t code::scopes_rest_list ( translation& t ) {
 
-	const char* names [ 4 ] = { "gp_offset", "fp_offset", "overflow_arg_area", "reg_save_area" };
+	const char* x64_names [ 4 ] = { "gp_offset", "fp_offset", "overflow_arg_area", "reg_save_area" };
+	const char* arm_names [ 5 ] = { "__stack", "__gr_top", "__vr_top", "__gr_offs", "__vr_offs" };
+	const int32_t x64_offsets [ 4 ] = { 0, 4, 8, 16 };
+	const int32_t arm_offsets [ 5 ] = { 0, 8, 16, 24, 28 };
+	bool arm = t.module.processor == os::processor_kind::ARM64;
+	int32_t size = arm ? 32 : 24;
 	int32_t index = t.records.count ( );
-	int32_t name = names_intern ( t.names, "__va_list_tag" );
+	int32_t name = names_intern ( t.names, arm ? "__va_list" : "__va_list_tag" );
 	int32_t members = scopes_add ( t, scope_kind::RECORD, ENTITIES_GLOBAL_SCOPE, name, index );
 	int32_t type = types_record ( t.types, index );
 	record& made = t.records.emplace ( );
@@ -52,20 +57,22 @@ int32_t code::scopes_rest_list ( translation& t ) {
 	made.members = members;
 	made.type = type;
 	made.complete = true;
-	made.data_size = 24;
-	made.size = 24;
-	made.nv_size = 24;
+	made.data_size = size;
+	made.size = size;
+	made.nv_size = size;
 	made.align = 8;
 	made.nv_align = 8;
 
-	for ( int32_t i = 0; i < 4; i++ ) {
+	for ( int32_t i = 0; i < ( arm ? 5 : 4 ); i++ ) {
 
 		field& one = t.fields.emplace ( );
-		int32_t declared = scopes_declare ( t, members, names_intern ( t.names, names [ i ] ), symbol_kind::FIELD );
+		int32_t field_name = names_intern ( t.names, arm ? arm_names [ i ] : x64_names [ i ] );
+		int32_t declared = scopes_declare ( t, members, field_name, symbol_kind::FIELD );
+		bool counter = arm ? i > 2 : i < 2;
 
-		one.name = names_intern ( t.names, names [ i ] );
-		one.type = i < 2 ? types_builtin ( type_kind::UINT ) : types_pointer ( t.types, types_builtin ( type_kind::VOID ) );
-		one.offset = i < 2 ? i * 4 : i * 8 - 8;
+		one.name = field_name;
+		one.type = counter ? types_builtin ( arm ? type_kind::INT : type_kind::UINT ) : types_pointer ( t.types, types_builtin ( type_kind::VOID ) );
+		one.offset = arm ? arm_offsets [ i ] : x64_offsets [ i ];
 		one.record = index;
 		t.symbols [ declared ].entity = t.fields.count ( ) - 1;
 		t.symbols [ declared ].type = one.type;
@@ -73,7 +80,7 @@ int32_t code::scopes_rest_list ( translation& t ) {
 
 	}
 
-	return types_array ( t.types, type, 1 );
+	return arm ? type : types_array ( t.types, type, 1 );
 
 }
 

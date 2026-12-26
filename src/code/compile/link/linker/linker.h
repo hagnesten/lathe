@@ -13,6 +13,7 @@
 #define LINK_BASE_DLL 0x180000000ull
 #define LINK_BASE_EXECUTABLE 0x140000000ull
 #define LINK_SECTION_ALIGN 4096
+#define LINK_LARGE_PAGE 65536
 #define LINK_FILE_ALIGN 512
 #define LINK_COOKIE_DEFAULT 0x00002B992DDFA232ull
 #define LINK_COOKIE_SYMBOL "__security_cookie"
@@ -31,6 +32,8 @@
 #define LINK_START_LINUX "_start"
 #define LINK_SYSTEM_RUNTIME "libcmt"
 #define LINK_SYSTEM_OLD_NAMES "oldnames"
+#define LINK_SYSTEM_START "__libc_start_main"
+#define LINK_SCRIPT "/* GNU ld script"
 #define LINK_MOST_ERRORS 50
 #define LINK_MOST_WEAK_STEPS 32
 #define LINK_SUBSYSTEM_WINDOWS 2
@@ -52,7 +55,9 @@
 #define LINK_MADE_COOKIE 6
 #define LINK_MADE_COMMON 7
 #define LINK_MADE_NOTES 8
-#define LINK_MADE_COUNT 9
+#define LINK_MADE_FRAMES 9
+#define LINK_MADE_FRAMES_TABLE 10
+#define LINK_MADE_COUNT 11
 #define LINK_DIRECTORY_EXPORT 0
 #define LINK_DIRECTORY_IMPORT 1
 #define LINK_DIRECTORY_EXCEPTION 3
@@ -106,6 +111,7 @@ namespace code {
 		stock::text start_name;
 		stock::text end_name;
 		const coff_object* start = nullptr;
+		const coff_object* system_start = nullptr;
 		const coff_object* runtime = nullptr;
 
 	};
@@ -165,6 +171,7 @@ namespace code {
 		uint16_t hint = 0;
 		bool by_ordinal = false;
 		bool code = true;
+		bool thread = false;
 		int32_t library = -1;
 		int64_t slot = 0;
 		int64_t thunk = -1;
@@ -182,10 +189,41 @@ namespace code {
 
 	};
 
+	enum class link_shared_kind : uint8_t {
+
+		DATA,
+		CODE,
+		THREAD
+
+	};
+
 	struct link_shared {
 
 		stock::text name;
-		stock::table < stock::text, bool > names;
+		stock::table < stock::text, link_shared_kind > names;
+
+	};
+
+	struct link_frame {
+
+		int32_t input = -1;
+		int32_t section = -1;
+		int32_t covers = -1;
+		int32_t begins = -1;
+		int64_t shared_at = 0;
+		int64_t shared_to = 0;
+		int64_t at = 0;
+		int64_t size = 0;
+		int64_t to = 0;
+		bool first = false;
+
+	};
+
+	struct link_filled {
+
+		int64_t place = 0;
+		int64_t added = 0;
+		int32_t import = -1;
 
 	};
 
@@ -246,7 +284,10 @@ namespace code {
 		stock::list < link_piece > pieces;
 		link_output outputs [ LINK_OUT_COUNT ];
 		stock::list < int64_t > fixups;
-		int32_t made [ LINK_MADE_COUNT ] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+		stock::list < link_filled > filled;
+		stock::list < link_frame > frames;
+		stock::list < int64_t > unwound_by;
+		int32_t made [ LINK_MADE_COUNT ] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 		int64_t directories [ LINK_DIRECTORY_COUNT * 2 ] = { };
 		int64_t headers = 0;
 		int64_t image_size = 0;
@@ -269,6 +310,10 @@ namespace code {
 	bool link_add_object ( link_state& s, coff_object&& object, const stock::text& from );
 
 	bool link_add_file ( link_state& s, const stock::text& path );
+
+	bool link_is_arm_linux ( const link_state& s );
+
+	bool link_add_script ( link_state& s, const stock::list < uint8_t >& bytes, const stock::text& path );
 
 	bool link_add_archive ( link_state& s, stock::list < uint8_t >& bytes, const stock::text& path );
 
@@ -293,6 +338,10 @@ namespace code {
 	bool link_open_defaults ( link_state& s );
 
 	bool link_starts_globals ( const link_state& s );
+
+	bool link_shares ( const link_state& s, const stock::text& name );
+
+	void link_open_system ( link_state& s );
 
 	void link_choose_start ( link_state& s );
 

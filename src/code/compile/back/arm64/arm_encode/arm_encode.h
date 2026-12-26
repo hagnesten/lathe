@@ -13,10 +13,15 @@
 #define ARM_ENCODE_BRANCH_TEST 9
 #define ARM_ENCODE_NEAR 10
 #define ARM_ENCODE_THREAD_LOAD 11
+#define ARM_ENCODE_SLOT_PAGE 12
+#define ARM_ENCODE_SLOT_LOAD 13
+#define ARM_ENCODE_THREAD_PAGE 14
+#define ARM_ENCODE_THREAD_SLOT 15
 #define ARM_ENCODE_SWAP 0
 #define ARM_ENCODE_CHANGE 1
 #define ARM_ENCODE_COMPARE 2
 #define ARM_ENCODE_SCALE 0x1F
+#define ARM_ENCODE_SLOT 0x80
 #define ARM_ENCODE_SIGNED_INDEX 0x40
 #define ARM_ENCODE_UNSIGNED_INDEX 0x80
 #define ARM_ENCODE_WIDE 0x80000000u
@@ -156,6 +161,8 @@ namespace code {
 	bool arm_encode_reaches ( int64_t offset, uint8_t size );
 
 	bool arm_encode_memory ( encode_output& out, uint32_t plain, uint32_t near, uint32_t indexed, uint8_t size, int32_t reg, const machine_operand& at );
+
+	void arm_encode_slot ( encode_output& out, int32_t to, int32_t symbol );
 
 	bool arm_encode_address ( encode_output& out, int32_t to, const machine_operand& at );
 

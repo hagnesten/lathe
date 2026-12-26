@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/rest/rest.h"
+#include "code/compile/front/arm_passing/arm_passing.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
@@ -12,6 +13,9 @@ int32_t code::expressions_rest_list ( translation& t, int32_t place ) {
 
 	operand list = expressions_assignment ( t );
 	bool linux = t.module.system == os::system_kind::LINUX;
+
+	if ( passing_is_arm ( t ) && list.kind == operand_kind::ADDRESS && types_is_record ( t.types, list.type ) )
+		return list.value;
 
 	if ( linux && list.kind == operand_kind::ADDRESS && types_kind ( t.types, list.type ) == type_kind::ARRAY )
 		return list.value;
@@ -67,6 +71,14 @@ code::operand code::expressions_rest_start ( translation& t, int32_t place ) {
 	if ( !into )
 		return made;
 
+	if ( passing_is_arm ( t ) ) {
+
+		arm_passing_rest_start ( t, list, saved );
+
+		return made;
+
+	}
+
 	const passing_state named = t.emissions [ t.emit ].passed;
 
 	lower_store ( t, lower_offset ( t, list, REST_INTEGERS ), lower_constant ( t, ir_type::I32, named.integers * PASSING_WORD ) );
@@ -110,6 +122,9 @@ int32_t code::expressions_rest_here ( translation& t, int32_t list, const passed
 		return here;
 
 	}
+
+	if ( passing_is_arm ( t ) )
+		return arm_passing_rest_here ( t, list, shape );
 
 	if ( shape.kind == passed_kind::NOTHING )
 		return lower_slot ( t, PASSING_WORD, shape.align );
@@ -187,7 +202,7 @@ int32_t code::expressions_rest_taken ( translation& t, int32_t list, const passe
 
 int32_t code::expressions_rest_stacked ( translation& t, int32_t list, const passed_shape& shape ) {
 
-	int32_t place = lower_offset ( t, list, REST_STACKED );
+	int32_t place = lower_offset ( t, list, passing_is_arm ( t ) ? ARM_REST_STACKED : REST_STACKED );
 	int32_t here = lower_load ( t, ir_type::I64, place );
 
 	if ( shape.align > PASSING_WORD )
@@ -206,7 +221,7 @@ code::operand code::expressions_rest_copy ( translation& t, int32_t place ) {
 	operand made;
 
 	if ( t.module.system == os::system_kind::LINUX )
-		lower_copy ( t, to, from, REST_LIST );
+		lower_copy ( t, to, from, passing_is_arm ( t ) ? ARM_REST_LIST : REST_LIST );
 	else
 		lower_store ( t, to, lower_load ( t, ir_type::I64, from ) );
 

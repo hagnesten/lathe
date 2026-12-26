@@ -181,6 +181,7 @@ namespace code {
 		double real = 0.0;
 		bit_span bits;
 		int32_t tags = -1;
+		int32_t reg = -1;
 
 	};
 

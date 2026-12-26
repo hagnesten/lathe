@@ -32,9 +32,17 @@
 #define ARM_REACHES_THREAD_ASKED_LOAD 563u
 #define ARM_REACHES_THREAD_ASKED_ADD 564u
 #define ARM_REACHES_THREAD_ASKED_CALL 569u
-#define ARM_REACHES_MOVE_HIGH 0x100
-#define ARM_REACHES_MOVE_LOW 0x101
+#define ARM_REACHES_BY_SLOT_PAGE 0x100
+#define ARM_REACHES_BY_SLOT_LOAD 0x101
+#define ARM_REACHES_BY_THREAD_PAGE 0x102
+#define ARM_REACHES_BY_THREAD_LOAD 0x103
+#define ARM_REACHES_ASKED_PAGE 0x104
+#define ARM_REACHES_ASKED_LOAD 0x105
+#define ARM_REACHES_ASKED_REST 0x106
 #define ARM_REACHES_THUNK 16
+#define ARM_REACHES_ADD 0x91000000u
+#define ARM_REACHES_HIGH_NUMBER 0xD2A00000u
+#define ARM_REACHES_LOW_NUMBER 0xF2800000u
 
 namespace code {
 
@@ -43,8 +51,6 @@ namespace code {
 	uint16_t arm_reaches_kind_of ( uint32_t kind, bool note );
 
 	uint32_t arm_reaches_load_size ( uint32_t word );
-
-	bool arm_reaches_thread ( elf_reading& r, uint8_t* at, uint32_t kind, uint16_t& out );
 
 	bool arm_reaches_read ( elf_reading& r, int32_t section, int64_t offset, uint32_t symbol, uint32_t kind, int64_t addend );
 
@@ -59,6 +65,10 @@ namespace code {
 	layout_reach arm_reaches_branch ( uint8_t* at, int64_t distance, int32_t bits, int32_t shift );
 
 	layout_reach arm_reaches_apply ( link_state& s, const coff_relocation& moved, uint8_t* at, int64_t place, int64_t target, bool absolute );
+
+	layout_reach arm_reaches_thread ( const coff_relocation& moved, uint8_t* at, uint32_t field );
+
+	layout_reach arm_reaches_import ( link_state& s, const coff_relocation& moved, uint8_t* at, int64_t place, int64_t target, int32_t import );
 
 	void arm_reaches_thunk ( uint8_t* at, int64_t place, int64_t slot );
 

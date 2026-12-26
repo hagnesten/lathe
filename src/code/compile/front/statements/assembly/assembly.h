@@ -1,9 +1,11 @@
 #pragma once
 
+#include "code/compile/back/arm64/arm_encode/arm_encode.h"
 #include "code/compile/back/listing/listing.h"
 #include "code/compile/front/unit/unit.h"
 
 #define ASSEMBLY_POOL_COUNT 12
+#define ASSEMBLY_LANE_COUNT 32
 
 namespace code {
 
@@ -24,6 +26,7 @@ namespace code {
 		int32_t size = 0;
 		int32_t reg = -1;
 		int32_t same = -1;
+		bool lanes = false;
 		bool stores = false;
 		bool loads = false;
 
@@ -52,9 +55,13 @@ namespace code {
 
 	bool assembly_constraint ( const stock::text& letters, bool constant, assembly_operand& out );
 
+	bool assembly_arm_constraint ( const stock::text& letters, bool constant, int64_t number, assembly_operand& out );
+
 	bool assembly_check ( translation& t, const assembly_parts& parts, assembly_operand& one );
 
-	bool assembly_assign ( assembly_parts& parts );
+	bool assembly_assign ( os::processor_kind processor, assembly_parts& parts );
+
+	int32_t assembly_pick ( os::processor_kind processor, bool lanes, uint64_t taken );
 
 	void assembly_lower ( translation& t, const assembly_parts& parts, const encode_output& made );
 

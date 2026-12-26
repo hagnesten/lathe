@@ -1,6 +1,8 @@
 #include "code/compile/link/layout/layout.h"
+#include "code/compile/link/arm64/arm_reaches/arm_reaches.h"
 #include "code/compile/link/pdb/database/database.h"
 #include "code/compile/link/reaches/reaches.h"
+#include "code/compile/link/unwinding/unwinding.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
@@ -8,6 +10,20 @@
 int64_t code::layout_align ( int64_t value, int64_t align ) {
 
 	return align <= 1 ? value : ( value + align - 1 ) / align * align;
+
+}
+
+int64_t code::layout_page ( const link_state& s ) {
+
+	return link_is_arm_linux ( s ) ? LINK_LARGE_PAGE : LINK_SECTION_ALIGN;
+
+}
+
+int64_t code::layout_next ( const link_state& s, int64_t rva, int64_t file_at ) {
+
+	int64_t page = layout_page ( s );
+
+	return layout_align ( rva, page ) + file_at % page;
 
 }
 
@@ -123,6 +139,9 @@ void code::layout_live ( link_state& s ) {
 		if ( s.globals [ g ].wanted || s.globals [ g ].name == LINK_CONFIG_SYMBOL || s.globals [ g ].name == LINK_TLS_SYMBOL )
 			mark_global ( g );
 
+	for ( int64_t one : s.unwound_by )
+		mark ( static_cast < int32_t > ( one >> 32 ), static_cast < int32_t > ( one & 0xFFFFFFFF ) );
+
 	while ( !work.empty ( ) ) {
 
 		int64_t top = work.back ( );
@@ -229,6 +248,9 @@ void code::layout_pieces ( link_state& s ) {
 
 	if ( !s.exports.empty ( ) )
 		layout_export_sizes ( s );
+
+	if ( !s.frames.empty ( ) )
+		unwinding_sizes ( s );
 
 }
 
@@ -423,7 +445,8 @@ void code::layout_place ( link_state& s ) {
 
 	s.headers = layout_align ( 0x80 + 4 + 20 + 240 + present * 40, LINK_FILE_ALIGN );
 
-	int64_t rva = layout_align ( s.headers, LINK_SECTION_ALIGN );
+	int64_t file_at = LINK_SECTION_ALIGN;
+	int64_t rva = layout_next ( s, layout_align ( s.headers, LINK_SECTION_ALIGN ), s.options.system == os::system_kind::LINUX ? file_at : 0 );
 	int32_t number = 1;
 
 	for ( int32_t o = 0; o < LINK_OUT_RELOCATIONS; o++ ) {
@@ -475,7 +498,8 @@ void code::layout_place ( link_state& s ) {
 		out.number = number++;
 		out.bytes.clear ( );
 		out.bytes.fill ( static_cast < int32_t > ( filled ), o == LINK_OUT_TEXT ? 0xCC : 0 );
-		rva = layout_align ( rva + ( offset > 0 ? offset : 1 ), LINK_SECTION_ALIGN );
+		file_at = layout_align ( file_at + filled, LINK_SECTION_ALIGN );
+		rva = layout_next ( s, rva + ( offset > 0 ? offset : 1 ), file_at );
 
 	}
 
@@ -598,6 +622,28 @@ bool code::layout_global_address ( const link_state& s, int32_t global, int64_t&
 
 }
 
+int32_t code::layout_import ( const link_state& s, int32_t input, int32_t symbol ) {
+
+	int32_t g = s.inputs [ input ]->globals [ symbol ];
+
+	for ( int32_t step = 0; g >= 0 && step < LINK_MOST_WEAK_STEPS; step++ ) {
+
+		const link_global& one = s.globals [ g ];
+
+		if ( one.input >= 0 || one.name.starts ( "__imp_" ) )
+			return -1;
+
+		if ( one.import >= 0 || one.weak_input < 0 )
+			return one.import;
+
+		g = s.inputs [ one.weak_input ]->globals [ one.weak_symbol ];
+
+	}
+
+	return -1;
+
+}
+
 bool code::layout_address ( const link_state& s, int32_t input, int32_t symbol, int64_t& rva, bool& absolute, int32_t depth ) {
 
 	if ( depth > LINK_MOST_WEAK_STEPS )
@@ -674,10 +720,13 @@ bool code::layout_relocate ( link_state& s ) {
 
 			}
 
-			layout_reach reach = reaches_apply ( s, moved, at, place, target, absolute );
+			int32_t import = link_is_arm_linux ( s ) ? layout_import ( s, piece.input, moved.symbol ) : -1;
+			layout_reach reach = import >= 0 ? arm_reaches_import ( s, moved, at, place, target, import ) : reaches_apply ( s, moved, at, place, target, absolute );
 
 			if ( reach == layout_reach::TOO_FAR )
 				link_problem ( s, stock::writer ( ).add ( in.from ).add ( ": the reference to " ).add ( named.name ).add ( " in " ).add ( one.name ).add ( " does not fit its relocation" ) );
+			else if ( reach == layout_reach::OUTSIDE )
+				link_problem ( s, stock::writer ( ).add ( in.from ).add ( ": " ).add ( one.name ).add ( " reaches " ).add ( named.name ).add ( " of a shared library directly; build the object with -fPIE" ) );
 			else if ( reach == layout_reach::UNKNOWN )
 				link_problem ( s, stock::writer ( ).add ( in.from ).add ( ": section " ).add ( one.name ).add ( " uses relocation kind " ).number ( moved.kind ).add ( ", which this linker does not apply" ) );
 
@@ -1017,6 +1066,7 @@ bool code::layout_find_start ( link_state& s, const stock::text& name, int64_t& 
 
 bool code::layout_run ( link_state& s ) {
 
+	unwinding_find ( s );
 	layout_live ( s );
 	layout_pieces ( s );
 
@@ -1033,6 +1083,7 @@ bool code::layout_run ( link_state& s ) {
 	if ( !layout_relocate ( s ) )
 		return false;
 
+	unwinding_write ( s );
 	layout_write_imports ( s );
 	layout_write_exports ( s );
 	layout_write_config ( s );

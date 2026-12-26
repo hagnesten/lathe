@@ -760,6 +760,9 @@ bool code::declarations_pack_parameter ( translation& t, declarator& out, stock:
 	int32_t dots = declarations_pack_dots ( t, place, end );
 	pack_expansion packs;
 
+	if ( dots >= 0 && end - 1 > dots && piece_mark ( t.tokens [ end - 1 ], "..." ) )
+		end--;
+
 	if ( dots < 0 || !templates_expansion ( t, place, end, dots, packs ) || packs.placeholder )
 		return false;
 
@@ -851,7 +854,7 @@ void code::declarations_parameters ( translation& t, declarator& out, stock::lis
 			if ( read_failed ( t ) )
 				return;
 
-			if ( read_take_mark ( t, "," ) )
+			if ( read_take_mark ( t, "," ) || read_mark ( t, "..." ) )
 				continue;
 
 			read_expect ( t, ")" );
@@ -904,7 +907,7 @@ void code::declarations_parameters ( translation& t, declarator& out, stock::lis
 
 		}
 
-		if ( read_take_mark ( t, "," ) )
+		if ( read_take_mark ( t, "," ) || read_mark ( t, "..." ) )
 			continue;
 
 		read_expect ( t, ")" );

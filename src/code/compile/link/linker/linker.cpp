@@ -139,6 +139,17 @@ bool code::link_add_file ( link_state& s, const stock::text& path ) {
 	if ( archive_is ( bytes.data ( ), bytes.count ( ) ) )
 		return link_add_archive ( s, bytes, path );
 
+	if ( link_is_arm_linux ( s ) && stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ).starts ( LINK_SCRIPT ) )
+		return link_add_script ( s, bytes, path );
+
+	if ( s.options.system == os::system_kind::LINUX && elf_shared_is ( bytes.data ( ), bytes.count ( ) ) && coff_get16 ( bytes.data ( ) + 18 ) != reaches_elf_machine ( reaches_machine_of ( s.options.processor ) ) ) {
+
+		link_problem ( s, stock::writer ( ).add ( path ).add ( " is a library for another processor" ) );
+
+		return false;
+
+	}
+
 	if ( s.options.system == os::system_kind::LINUX && elf_shared_is ( bytes.data ( ), bytes.count ( ) ) )
 		return link_add_shared ( s, bytes, path );
 
@@ -154,6 +165,79 @@ bool code::link_add_file ( link_state& s, const stock::text& path ) {
 	}
 
 	return link_add_object ( s, stock::move ( object ), path );
+
+}
+
+bool code::link_is_arm_linux ( const link_state& s ) {
+
+	return s.options.system == os::system_kind::LINUX && s.options.processor == os::processor_kind::ARM64;
+
+}
+
+bool code::link_add_script ( link_state& s, const stock::list < uint8_t >& bytes, const stock::text& path ) {
+
+	int32_t at = 0;
+	bool fine = true;
+	bool files = false;
+
+	while ( at < bytes.count ( ) ) {
+
+		int32_t start = at;
+
+		if ( bytes [ at ] == '/' && at + 1 < bytes.count ( ) && bytes [ at + 1 ] == '*' ) {
+
+			while ( at + 1 < bytes.count ( ) && ( bytes [ at ] != '*' || bytes [ at + 1 ] != '/' || at < start + 2 ) )
+				at++;
+
+			at += 2;
+
+			continue;
+
+		}
+
+		if ( bytes [ at ] <= ' ' || bytes [ at ] == '(' || bytes [ at ] == ')' || bytes [ at ] == ',' ) {
+
+			files = files && bytes [ at ] != ')';
+			at++;
+
+			continue;
+
+		}
+
+		while ( at < bytes.count ( ) && bytes [ at ] > ' ' && bytes [ at ] != '(' && bytes [ at ] != ')' && bytes [ at ] != ',' )
+			at++;
+
+		stock::text word ( reinterpret_cast < const char* > ( bytes.data ( ) ) + start, at - start );
+		stock::text found;
+
+		if ( word == "GROUP" || word == "INPUT" || word == "AS_NEEDED" ) {
+
+			files = true;
+
+			continue;
+
+		}
+
+		if ( !files )
+			continue;
+
+		if ( word.starts ( "-l" ) )
+			word = word.part ( 2, word.size ( ) - 2 );
+
+		if ( !link_find_library ( s, word, found ) ) {
+
+			link_problem ( s, stock::writer ( ).add ( path ).add ( " asks for " ).add ( word ).add ( ", which is not there" ) );
+			fine = false;
+
+			continue;
+
+		}
+
+		fine = link_add_file ( s, found ) && fine;
+
+	}
+
+	return fine;
 
 }
 
@@ -197,6 +281,17 @@ bool code::link_add_shared ( link_state& s, const stock::list < uint8_t >& bytes
 
 	}
 
+	for ( const link_shared* one : s.shared ) {
+
+		if ( one->name != made->name )
+			continue;
+
+		stock::destroy ( made );
+
+		return true;
+
+	}
+
 	s.shared.push ( made );
 
 	return true;
@@ -209,12 +304,12 @@ void code::link_take_shared ( link_state& s, int32_t global ) {
 
 	for ( const link_shared* one : s.shared ) {
 
-		const bool* function = one->names.find ( name );
+		const link_shared_kind* kind = one->names.find ( name );
 
-		if ( !function )
+		if ( !kind )
 			continue;
 
-		if ( !*function ) {
+		if ( *kind != link_shared_kind::CODE && !link_is_arm_linux ( s ) ) {
 
 			link_problem ( s, stock::writer ( ).add ( name ).add ( " is data in " ).add ( one->name ).add ( "; only functions can be used from a shared library" ) );
 
@@ -227,7 +322,22 @@ void code::link_take_shared ( link_state& s, int32_t global ) {
 		entry.symbol = name;
 		entry.name = name;
 		entry.dll = one->name;
-		link_add_import ( s, entry );
+
+		if ( *kind == link_shared_kind::CODE ) {
+
+			link_add_import ( s, entry );
+
+			return;
+
+		}
+
+		entry.kind = ARCHIVES_IMPORT_DATA;
+
+		int32_t made = link_add_import ( s, entry );
+
+		s.imports [ made ].thread = *kind == link_shared_kind::THREAD;
+		s.globals [ global ].import = made;
+		s.globals [ global ].thunk = false;
 
 		return;
 
@@ -252,6 +362,32 @@ bool code::link_find_library ( link_state& s, const stock::text& name, stock::te
 
 	if ( stock::path_is_absolute ( wanted ) )
 		return false;
+
+	if ( link_is_arm_linux ( s ) && wanted.ends ( ".a" ) && stock::path_extension ( name ).empty ( ) ) {
+
+		stock::text loaded = stock::writer ( ).add ( "lib" ).add ( name ).add ( ".so" ).take ( );
+
+		for ( const stock::text& folder : s.options.library_folders ) {
+
+			for ( int32_t i = 0; i < 2; i++ ) {
+
+				stock::text joined = stock::path_join ( folder, i == 0 ? loaded : wanted );
+
+				if ( os::file_exists ( joined ) && !os::file_is_folder ( joined ) ) {
+
+					found = joined;
+
+					return true;
+
+				}
+
+			}
+
+		}
+
+		return false;
+
+	}
 
 	for ( const stock::text& folder : s.options.library_folders ) {
 
@@ -799,10 +935,50 @@ bool code::link_starts_globals ( const link_state& s ) {
 
 }
 
+bool code::link_shares ( const link_state& s, const stock::text& name ) {
+
+	for ( const link_shared* one : s.shared )
+		if ( one->names.has ( name ) )
+			return true;
+
+	return false;
+
+}
+
+void code::link_open_system ( link_state& s ) {
+
+	const char* names [ 5 ] = { "stdc++", "m", "gcc_s", "gcc", "c" };
+	const coff_object* runtime = s.options.runtime;
+
+	s.options.runtime = nullptr;
+	link_pull ( s );
+
+	if ( s.options.default_libraries && link_needs_system_runtime ( s ) ) {
+
+		for ( const char* name : names ) {
+
+			stock::text found;
+
+			if ( link_find_library ( s, stock::text ( name ), found ) )
+				link_add_file ( s, found );
+
+		}
+
+		link_pull ( s );
+
+	}
+
+	s.options.runtime = runtime;
+
+}
+
 void code::link_choose_start ( link_state& s ) {
 
 	bool library = s.options.kind == link_kind::DLL;
 	stock::text wanted ( s.options.system == os::system_kind::LINUX ? LINK_START_LINUX : library ? LINK_START_LIBRARY : s.options.subsystem == LINK_SUBSYSTEM_WINDOWS ? LINK_START_WINDOWS : LINK_START_CONSOLE );
+
+	if ( link_is_arm_linux ( s ) )
+		link_open_system ( s );
 
 	link_pull ( s );
 
@@ -830,7 +1006,8 @@ void code::link_choose_start ( link_state& s ) {
 	if ( library && !link_starts_globals ( s ) )
 		return;
 
-	coff_object own = *s.options.start;
+	bool through = s.options.system_start && link_shares ( s, stock::text ( LINK_SYSTEM_START ) );
+	coff_object own = through ? *s.options.system_start : *s.options.start;
 
 	s.options.entry = s.options.start_name;
 	s.options.end = s.options.end_name;
@@ -847,7 +1024,7 @@ bool code::link_needs_runtime ( const link_state& s ) {
 
 		const int32_t* known = coff_is_global ( one ) && one.section > 0 ? s.named.find ( one.name ) : nullptr;
 
-		if ( known && !link_defined ( s.globals [ *known ] ) && s.globals [ *known ].user >= 0 )
+		if ( known && !link_defined ( s.globals [ *known ] ) && s.globals [ *known ].user >= 0 && !link_shares ( s, one.name ) )
 			return true;
 
 	}
@@ -891,6 +1068,8 @@ bool code::link_needs_system_runtime ( const link_state& s ) {
 
 		for ( const link_known_import& entry : s.options.known )
 			known = known || entry.name == one.name;
+
+		known = known || link_shares ( s, one.name );
 
 		if ( !known )
 			return true;

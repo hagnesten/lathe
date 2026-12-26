@@ -2,6 +2,7 @@
 #include "code/compile/link/reaches/reaches.h"
 #include "code/compile/link/elf_sections/elf_sections.h"
 #include "code/compile/link/layout/layout.h"
+#include "code/compile/link/unwinding/unwinding.h"
 
 int64_t code::elf_image_thread_align ( const link_state& s ) {
 
@@ -17,6 +18,9 @@ int64_t code::elf_image_thread_align ( const link_state& s ) {
 int64_t code::elf_image_thread_offset ( const link_state& s, int64_t rva ) {
 
 	const link_output& threads = s.outputs [ LINK_OUT_TLS ];
+
+	if ( s.options.processor == os::processor_kind::ARM64 )
+		return rva - threads.rva + layout_align ( ELF_IMAGE_THREAD_HEAD, elf_image_thread_align ( s ) );
 
 	return rva - threads.rva - layout_align ( threads.virtual_size, elf_image_thread_align ( s ) );
 
@@ -65,7 +69,7 @@ int64_t code::elf_image_symbols ( link_state& s, stock::list < uint8_t >& names 
 	for ( const link_import& one : s.imports ) {
 
 		coff_push32 ( out, static_cast < uint32_t > ( names.count ( ) ) );
-		coff_push32 ( out, ELF_IMAGE_IMPORTED );
+		coff_push32 ( out, one.thread ? ELF_IMAGE_IMPORTED_THREAD : one.code ? ELF_IMAGE_IMPORTED : ELF_IMAGE_IMPORTED_DATA );
 		coff_push_zeros ( out, 16 );
 		names.add ( reinterpret_cast < const uint8_t* > ( one.name.get ( ) ), one.name.size ( ) + 1 );
 
@@ -122,12 +126,14 @@ code::elf_dynamic code::elf_image_dynamic ( link_state& s ) {
 
 	link_output& out = s.outputs [ LINK_OUT_RELOCATIONS ];
 	bool library = s.options.kind == link_kind::DLL;
+	const reaches_kinds& kinds = reaches_kinds_of ( reaches_machine_of ( s.options.processor ) );
+	int32_t loader_size = stock::length ( kinds.loader ) + 1;
 	stock::list < uint8_t > names;
 
 	out.flags |= COFF_WRITE;
 
 	if ( !library )
-		out.bytes.add ( reinterpret_cast < const uint8_t* > ( ELF_IMAGE_LOADER ), sizeof ( ELF_IMAGE_LOADER ) );
+		out.bytes.add ( reinterpret_cast < const uint8_t* > ( kinds.loader ), loader_size );
 
 	coff_push_zeros ( out.bytes, layout_align ( out.bytes.count ( ), 8 ) - out.bytes.count ( ) );
 
@@ -151,7 +157,7 @@ code::elf_dynamic code::elf_image_dynamic ( link_state& s ) {
 	for ( int64_t place : s.fixups ) {
 
 		coff_push64 ( out.bytes, static_cast < uint64_t > ( place ) );
-		coff_push64 ( out.bytes, ELF_IMAGE_RELATIVE );
+		coff_push64 ( out.bytes, kinds.moved );
 		coff_push64 ( out.bytes, coff_get64 ( layout_bytes_at ( s, place, 8 ) ) );
 
 	}
@@ -161,8 +167,16 @@ code::elf_dynamic code::elf_image_dynamic ( link_state& s ) {
 		uint64_t symbol = static_cast < uint64_t > ( 1 + s.exports.count ( ) + i );
 
 		coff_push64 ( out.bytes, static_cast < uint64_t > ( s.pieces [ s.made [ LINK_MADE_ADDRESSES ] ].rva + s.imports [ i ].slot ) );
-		coff_push64 ( out.bytes, symbol << 32 | ELF_IMAGE_FILLED_SLOT );
+		coff_push64 ( out.bytes, symbol << 32 | ( s.imports [ i ].thread ? kinds.filled_thread : kinds.filled ) );
 		coff_push64 ( out.bytes, 0 );
+
+	}
+
+	for ( const link_filled& one : s.filled ) {
+
+		coff_push64 ( out.bytes, static_cast < uint64_t > ( one.place ) );
+		coff_push64 ( out.bytes, static_cast < uint64_t > ( 1 + s.exports.count ( ) + one.import ) << 32 | kinds.filled_address );
+		coff_push64 ( out.bytes, static_cast < uint64_t > ( one.added ) );
 
 	}
 
@@ -193,9 +207,9 @@ code::elf_dynamic code::elf_image_dynamic ( link_state& s ) {
 	elf_image_tag ( out.bytes, ELF_IMAGE_TAG_FLAGS, library ? ELF_IMAGE_LIBRARY_NOW : ELF_IMAGE_PROGRAM_NOW );
 	elf_image_tag ( out.bytes, 0, 0 );
 	out.virtual_size = out.bytes.count ( );
-	s.image_size = layout_align ( out.rva + out.virtual_size, LINK_SECTION_ALIGN );
+	s.image_size = layout_align ( out.rva + out.virtual_size, layout_page ( s ) );
 
-	return { library ? 0 : static_cast < int64_t > ( sizeof ( ELF_IMAGE_LOADER ) ), names_at - out.rva, names.count ( ), start };
+	return { library ? 0 : static_cast < int64_t > ( loader_size ), names_at - out.rva, names.count ( ), start };
 
 }
 
@@ -213,6 +227,7 @@ void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 
 	headers.filled = LINK_SECTION_ALIGN;
 	headers.size = LINK_SECTION_ALIGN;
+	headers.align = layout_page ( s );
 	segments.push ( headers );
 
 	for ( const link_output& one : s.outputs ) {
@@ -227,6 +242,7 @@ void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 		made.rva = one.rva;
 		made.filled = one.bytes.count ( );
 		made.size = one.virtual_size;
+		made.align = layout_page ( s );
 		segments.push ( made );
 		present.push ( &one );
 
@@ -234,7 +250,7 @@ void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 
 			made.kind = ELF_IMAGE_SEALED;
 			made.rights = ELF_IMAGE_READ;
-			made.size = layout_align ( made.size, LINK_SECTION_ALIGN );
+			made.size = layout_align ( made.rva + made.size, layout_page ( s ) ) - made.rva;
 			segments.push ( made );
 
 		}
@@ -254,7 +270,7 @@ void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 
 			loader.kind = ELF_IMAGE_INTERPRETER;
 			loader.rights = ELF_IMAGE_READ;
-			loader.filled = sizeof ( ELF_IMAGE_LOADER );
+			loader.filled = linking.loader_size;
 			loader.size = loader.filled;
 			loader.align = 1;
 			segments.insert ( 0, loader );
@@ -279,6 +295,20 @@ void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 
 	elf_segment stack;
 	elf_segment table;
+
+	if ( s.made [ LINK_MADE_FRAMES_TABLE ] >= 0 ) {
+
+		const link_piece& frames = s.pieces [ s.made [ LINK_MADE_FRAMES_TABLE ] ];
+		elf_segment& made = segments.emplace ( );
+
+		made.kind = UNWINDING_SEGMENT;
+		made.rva = frames.rva;
+		made.file_at = elf_sections_file_at ( s, LINK_OUT_READ_ONLY ) + frames.rva - read_only.rva;
+		made.filled = frames.size;
+		made.size = frames.size;
+		made.align = 4;
+
+	}
 
 	stack.kind = ELF_IMAGE_STACK;
 	stack.rights = ELF_IMAGE_READ | ELF_IMAGE_WRITE;

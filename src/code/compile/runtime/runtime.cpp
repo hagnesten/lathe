@@ -120,8 +120,14 @@ extern "C" int __cxa_guard_acquire ( unsigned char* guard ) {
 				return 1;
 			__atomic_store_n ( guard + 1, 0, 3 );
 		}
+#ifdef __aarch64__
+		register long number __asm__ ( "x8" ) = 124;
+		register long result __asm__ ( "x0" ) = 0;
+		__asm__ volatile ( "svc #0" : "+r" ( result ) : "r" ( number ) : "memory", "cc" );
+#else
 		long result;
 		__asm__ volatile ( "syscall" : "=a" ( result ) : "a" ( 24l ) : "rcx", "r11", "memory" );
+#endif
 	}
 	return 0;
 }
