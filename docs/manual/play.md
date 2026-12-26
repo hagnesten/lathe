@@ -329,7 +329,7 @@ In a first-person game the hands and what they hold are close to the eye, so the
 
 Only the camera above it draws it, so on a split screen nobody sees another player's hands floating in the air. Give the others a whole body to see, on a [layer](#what-each-camera-draws) that this camera leaves out. The scene view shows the hands where they stand, without a lens of their own.
 
-Parts nearer to the eye than the camera's `near` are cut off, and `close` brings them nearer: with a `near` of 0.1 and a `close` of 0.35, everything within 29 cm of the eye is lost. Set `near` to about 0.03 for a game with hands. A camera without perspective draws them as any other model. Each part of a model made of several entities needs a `hands_3d` of its own; particles, trails and lights under the hands stay where they are.
+The camera's `near` counts for hands as for anything else: what stands nearer to the eye than that is cut off. `close` does not change where, because a camera with hands moves its own `near` in by the smallest `close` of them, and only while it has any. A camera without perspective draws them as any other model. Each part of a model made of several entities needs a `hands_3d` of its own; particles, trails and lights under the hands stay where they are.
 
 ### Split screen
 

@@ -42,6 +42,8 @@ namespace play {
 
 	void handing_gather ( world::world& in, const drawing_eye& eye, stock::list < graphics::mesh_item >& out );
 
+	float handing_near ( world::world& in, world::entity seer );
+
 	bool handing_seen ( const world::world& in, world::entity one, world::entity seer );
 
 	void handing_warp ( const lathe::hands_3d& of, const handing_pose& pose, float field_y, const stock::quaternion& turn, stock::vector3 at, float* model );

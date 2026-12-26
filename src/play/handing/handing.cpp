@@ -137,6 +137,29 @@ bool play::handing_seen ( const world::world& in, world::entity one, world::enti
 
 }
 
+float play::handing_near ( world::world& in, world::entity seer ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+	float least = 1.0f;
+
+	while ( in.types.hands_3d >= 0 && world::query_each ( in, in.types.hands_3d, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			lathe::hands_3d hands;
+
+			if ( world::cells_read ( in, chunk.ids [ r ], in.types.hands_3d, hands ) && handing_seen ( in, chunk.ids [ r ], seer ) )
+				least = stock::min ( least, stock::clamp ( hands.close, 0.01f, 1.0f ) );
+
+		}
+
+	}
+
+	return least;
+
+}
+
 void play::handing_warp ( const lathe::hands_3d& of, const handing_pose& pose, float field_y, const stock::quaternion& turn, stock::vector3 at, float* model ) {
 
 	const float close = stock::clamp ( of.close, 0.01f, 1.0f );

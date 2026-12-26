@@ -1283,6 +1283,9 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 	stock::bytes_copy ( out.part, &lens.view, 16 );
 	flatten_lens ( in, from.one, out.flat );
 
+	if ( out.flat <= 0.0f )
+		out.near *= handing_near ( in, from.one );
+
 	if ( out.flat > 0.0f || lens.shift.x != 0.0f || lens.shift.y != 0.0f )
 		out.post.lens.half_high = 0.0f;
 

@@ -5,7 +5,7 @@ constinit const workshop::starter_kit workshop::strolling_kit = {
 	.title = "First person",
 	.about = "Look around, walk, sprint, jump and crouch",
 	.mark = gui::glyph::EYE,
-	.members = 1ull << 3 | 1ull << 4,
+	.members = 1ull << 3 | 1ull << 4 | 1ull << 12 | 1ull << 13,
 	.player = 3,
 	.scene =
 		"lathe scene 1\n"
@@ -79,7 +79,27 @@ constinit const workshop::starter_kit workshop::strolling_kit = {
 		"@11 mesh_3d.shape 0\n"
 		"@11 mesh_3d.color 0.85 0.72 0.42 1.0\n"
 		"@11 collider_3d.shape 0\n"
-		"@11 rigid_body_3d.mass 20.0\n",
+		"@11 rigid_body_3d.mass 20.0\n"
+		"@12 entity\n"
+		"@12 name.value \"Right arm\"\n"
+		"@12 parent.entity @4\n"
+		"@12 position.value 0.26 -0.26 -0.46\n"
+		"@12 rotation.value -0.6111 0.0960 0.0750 0.7821\n"
+		"@12 scale.value 0.17 0.42 0.17\n"
+		"@12 mesh_3d.shape 5\n"
+		"@12 mesh_3d.color 0.86 0.64 0.5 1.0\n"
+		"@12 mesh_3d.rough 0.7\n"
+		"@12 hands_3d.field_y 50.0\n"
+		"@13 entity\n"
+		"@13 name.value \"Left arm\"\n"
+		"@13 parent.entity @4\n"
+		"@13 position.value -0.26 -0.26 -0.46\n"
+		"@13 rotation.value -0.6111 -0.0960 -0.0750 0.7821\n"
+		"@13 scale.value 0.17 0.42 0.17\n"
+		"@13 mesh_3d.shape 5\n"
+		"@13 mesh_3d.color 0.86 0.64 0.5 1.0\n"
+		"@13 mesh_3d.rough 0.7\n"
+		"@13 hands_3d.field_y 50.0\n",
 	.actions =
 		"lathe actions 1\n"
 		"action move stick move\n"

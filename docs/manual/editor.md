@@ -919,7 +919,7 @@ A starter (`src/workshop/starter`, `src/workshop/kits`) is a small game that pla
 
 | Starter | `lathe new` name | Plays |
 | --- | --- | --- |
-| First person | `first_person` | Look with the mouse or right stick, walk, sprint, jump and crouch. The view turns before every drawn picture, not once a tick, and the eyes sink and rise with a crouch |
+| First person | `first_person` | Look with the mouse or right stick, walk, sprint, jump and crouch. The view turns before every drawn picture, not once a tick, and the eyes sink and rise with a crouch. Two plain arms are drawn as [the player's own hands](play.md#a-players-own-hands); replace them with a model |
 | Third person | `third_person` | The same keys with the character in view. The body turns to where it walks, and the camera comes closer where a wall is behind it and moves back out when there is room |
 | Driving | `driving` | A car with springs, tires and gears on a yard with a ramp and crates. Forward and back drive and reverse, Space or the pad's south button is the hand brake, and R or north sets the car back on its wheels. The camera swings in behind it |
 | 2D platformer | `platformer` | Run, sprint, crouch and jump. A jump rises higher the longer the key is held, and the camera follows |
