@@ -860,7 +860,7 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 				if ( convert_virtual_path ( t, types_unqualified ( t.types, from_base ), types_unqualified ( t.types, to_base ) ) ) {
 
-					if ( made.kind == operand_kind::CONSTANT && made.number == 0 )
+					if ( made.kind == operand_kind::CONSTANT && made.number == 0 && made.global < 0 )
 						return made;
 
 					int32_t pointer = convert_materialize ( t, from );
@@ -872,7 +872,7 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 				}
 
-				if ( offset == 0 )
+				if ( offset == 0 || ( made.kind == operand_kind::CONSTANT && made.number == 0 && made.global < 0 ) )
 					return made;
 
 				if ( made.kind == operand_kind::CONSTANT ) {

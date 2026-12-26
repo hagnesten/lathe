@@ -9,6 +9,8 @@ namespace code {
 
 	operand expressions_member ( translation& t, const operand& object, bool arrow, int32_t place );
 
+	operand expressions_through ( translation& t, const operand& object, int32_t named, int32_t owner );
+
 	bool expressions_names_class ( const translation& t );
 
 	bool expressions_qualified_member ( translation& t, int32_t record_index, resolved& out );

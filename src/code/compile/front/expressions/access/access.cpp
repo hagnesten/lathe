@@ -157,6 +157,9 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 	if ( member.kind != symbol_kind::FUNCTION && member.kind != symbol_kind::TEMPLATE && !permission_symbol ( t, found, record_index, name_place ) )
 		return expressions_bad ( );
 
+	if ( direct && named.scope >= 0 )
+		base = expressions_through ( t, base, named.scope, member.scope );
+
 	if ( member.kind == symbol_kind::FIELD )
 		return expressions_field ( t, base, member.entity, name_place );
 
@@ -214,6 +217,38 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 	read_problem ( t, name_place, "this member is not a value" );
 
 	return expressions_bad ( );
+
+}
+
+code::operand code::expressions_through ( translation& t, const operand& object, int32_t named, int32_t owner ) {
+
+	int32_t whole = types_is_record ( t.types, object.type ) ? types_at ( t.types, types_unqualified ( t.types, object.type ) ).entity : -1;
+	int32_t part = t.scopes [ named ].kind == scope_kind::RECORD ? t.scopes [ named ].entity : -1;
+	int32_t held = owner >= 0 && t.scopes [ owner ].kind == scope_kind::RECORD ? t.scopes [ owner ].entity : -1;
+	int32_t vbases [ 3 ] = { -1, -1, -1 };
+	int64_t offsets [ 3 ] = { };
+
+	if ( whole < 0 || part < 0 || held < 0 || whole == part || whole == held || !scopes_base_path ( t, whole, held, vbases [ 0 ], offsets [ 0 ] ) || !scopes_base_path ( t, whole, part, vbases [ 1 ], offsets [ 1 ] ) )
+		return object;
+
+	if ( part != held && !scopes_base_path ( t, part, held, vbases [ 2 ], offsets [ 2 ] ) )
+		return object;
+
+	int64_t offset = vbases [ 2 ] >= 0 ? offsets [ 2 ] : offsets [ 1 ] + offsets [ 2 ];
+
+	if ( vbases [ 0 ] == ( vbases [ 2 ] >= 0 ? vbases [ 2 ] : vbases [ 1 ] ) && offsets [ 0 ] == offset )
+		return object;
+
+	operand made = object;
+
+	made.type = types_qualified ( t.types, t.records [ part ].type, types_qualifiers ( t.types, object.type ) );
+	made.value = lower_live ( t ) ? convert_base_address ( t, object.value, types_unqualified ( t.types, object.type ), t.records [ part ].type ) : object.value;
+	made.number = object.number + offsets [ 1 ];
+
+	if ( vbases [ 1 ] >= 0 )
+		made.global = -1;
+
+	return made;
 
 }
 

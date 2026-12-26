@@ -339,6 +339,18 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 					made.object = this_value;
 					made.object_type = record_type;
 
+					if ( found.qualified && found.scope >= 0 && lower_live ( t ) ) {
+
+						operand whole;
+
+						whole.type = record_type;
+						whole.value = this_value;
+						whole = expressions_through ( t, whole, found.scope, owner );
+						made.object = whole.value;
+						made.object_type = whole.type;
+
+					}
+
 				}
 
 			}
@@ -366,6 +378,10 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 				return self;
 
 			operand object = expressions_dereference ( t, self, found.place );
+
+			if ( found.qualified && found.scope >= 0 )
+				object = expressions_through ( t, object, found.scope, t.symbols [ found.symbol ].scope );
+
 			int32_t here = types_at ( t.types, types_unqualified ( t.types, object.type ) ).entity;
 			int32_t owner = t.fields [ t.symbols [ found.symbol ].entity ].record;
 

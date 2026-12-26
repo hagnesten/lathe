@@ -228,7 +228,7 @@ bool code::expressions_cast_binds ( translation& t, const operand& value, int32_
 	if ( ( how != EXPRESSIONS_STATIC && how != EXPRESSIONS_STYLE_C ) || value.kind == operand_kind::OVERLOADS || types_is_dependent ( t.types, value.type ) || types_is_dependent ( t.types, type ) )
 		return false;
 
-	if ( target.kind == type_kind::REFERENCE && types_qualifiers ( t.types, target.base ) != TYPES_CONST )
+	if ( target.kind == type_kind::REFERENCE && types_qualifiers ( t.types, target.base ) != TYPES_CONST && !types_is_record ( t.types, value.type ) )
 		return false;
 
 	if ( value.kind == operand_kind::ADDRESS && ( convert_same_unqualified ( t, value.type, target.base ) || convert_base_offset ( t, value.type, target.base, true, offset ) ) )
