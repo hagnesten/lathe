@@ -3,10 +3,40 @@
 #include "graphics/batches/batches.h"
 #include "graphics/materials/materials.h"
 #include "graphics/modeling/modeling.h"
+#include "graphics/notes/notes.h"
 #include "gpu/resources/resources.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
+
+int32_t graphics::rations_budget ( const mesh_drawer& drawer ) {
+
+	int32_t asked = drawer.rules.pictures;
+	int32_t squeezed = drawer.rations.squeezed;
+
+	return squeezed <= 0 ? asked : asked <= 0 ? squeezed : stock::min ( asked, squeezed );
+
+}
+
+void graphics::rations_squeeze ( mesh_drawer& drawer ) {
+
+	int32_t refused = gpu::memory_used ( drawer.on ).refused;
+	int64_t bytes = 0;
+
+	if ( refused == drawer.rations.refused )
+		return;
+
+	drawer.rations.refused = refused;
+
+	for ( const mesh_picture_slot& one : drawer.picture_files )
+		if ( one.uploaded && one.ration.levels > 0 )
+			bytes += rations_bytes ( one.ration, one.fewer );
+
+	drawer.rations.squeezed = stock::max ( static_cast < int32_t > ( bytes / RATIONS_MEGABYTE * 3 / 4 ), RATIONS_SQUEEZED_LEAST );
+	notes_say ( drawer.said, stock::writer ( ).add ( "the graphics card is out of memory; pictures of materials are held to " ).number ( drawer.rations.squeezed ).add ( " MB" ).take ( ) );
+
+}
 
 float graphics::rations_level ( const ration_ask& of ) {
 
@@ -258,7 +288,7 @@ float graphics::rations_across ( const ration_eye& eye, const float* model, cons
 
 void graphics::rations_begin ( mesh_drawer& drawer ) {
 
-	if ( drawer.rules.pictures <= 0 )
+	if ( rations_budget ( drawer ) <= 0 )
 		return;
 
 	if ( !drawer.rations.measured )
@@ -316,7 +346,7 @@ void graphics::rations_view ( mesh_drawer& drawer, const ration_eye& eye, const 
 	const float low [ 3 ] = { -0.5f, -0.5f, -0.5f };
 	const float high [ 3 ] = { 0.5f, 0.5f, 0.5f };
 
-	if ( drawer.rules.pictures <= 0 )
+	if ( rations_budget ( drawer ) <= 0 )
 		return;
 
 	for ( int32_t i = 0; i < count; i++ ) {
@@ -381,8 +411,9 @@ void graphics::rations_end ( mesh_drawer& drawer ) {
 	state.again = 0;
 	state.asking = RATIONS_WHOLE;
 	state.blur = 0.0f;
+	rations_squeeze ( drawer );
 
-	if ( drawer.rules.pictures <= 0 ) {
+	if ( rations_budget ( drawer ) <= 0 ) {
 
 		for ( mesh_picture_slot& one : drawer.picture_files )
 			one.ration.given = 0;
@@ -410,7 +441,7 @@ void graphics::rations_end ( mesh_drawer& drawer ) {
 
 	for ( mesh_picture_slot& one : drawer.picture_files ) {
 
-		one.ration.least = drawer.fewer [ static_cast < int32_t > ( one.group ) ];
+		one.ration.least = stock::max ( drawer.fewer [ static_cast < int32_t > ( one.group ) ], one.ration.tight );
 		one.ration.had = one.uploaded ? one.fewer : -1;
 		one.ration.used = one.used;
 
@@ -419,7 +450,7 @@ void graphics::rations_end ( mesh_drawer& drawer ) {
 
 	}
 
-	ration_total total = rations_share ( asks.data ( ), asks.count ( ), static_cast < int64_t > ( drawer.rules.pictures ) * RATIONS_MEGABYTE );
+	ration_total total = rations_share ( asks.data ( ), asks.count ( ), static_cast < int64_t > ( rations_budget ( drawer ) ) * RATIONS_MEGABYTE );
 	int32_t next = 0;
 
 	state.blur = total.blur;
@@ -435,7 +466,7 @@ void graphics::rations_end ( mesh_drawer& drawer ) {
 
 int32_t graphics::rations_wanted ( const mesh_drawer& drawer, const mesh_picture_slot& of ) {
 
-	return stock::max ( drawer.fewer [ static_cast < int32_t > ( of.group ) ], of.ration.given );
+	return stock::max ( stock::max ( drawer.fewer [ static_cast < int32_t > ( of.group ) ], of.ration.tight ), of.ration.given );
 
 }
 

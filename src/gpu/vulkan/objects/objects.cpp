@@ -171,6 +171,8 @@ void gpu::vulkan_memory_used ( void* native, memory_totals& into ) {
 		into.reserved [ static_cast < int32_t > ( block->kind ) ] += static_cast < int64_t > ( block->size );
 
 	into.blocks = state.blocks.count ( );
+	into.elsewhere = state.elsewhere;
+	into.refused = state.refused;
 
 }
 

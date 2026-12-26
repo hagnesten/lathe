@@ -198,6 +198,8 @@ namespace gpu {
 		int64_t bytes [ static_cast < int32_t > ( memory_kind::COUNT ) ] = { 0, 0, 0 };
 		int64_t reserved [ static_cast < int32_t > ( memory_kind::COUNT ) ] = { 0, 0, 0 };
 		int32_t blocks = 0;
+		int64_t elsewhere = 0;
+		int32_t refused = 0;
 
 	};
 

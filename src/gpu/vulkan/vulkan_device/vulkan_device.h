@@ -161,6 +161,8 @@ namespace gpu {
 		uint64_t submitted = 0;
 		vulkan_slot slots [ VULKAN_SLOTS ];
 		int64_t used [ static_cast < int32_t > ( memory_kind::COUNT ) ] = { 0, 0, 0 };
+		int64_t elsewhere = 0;
+		int32_t refused = 0;
 		stock::list < vulkan_descriptor_pool > pools;
 		stock::list < vulkan_texture_object* > unsettled;
 		uint64_t gate = 0;

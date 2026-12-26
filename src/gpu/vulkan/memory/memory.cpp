@@ -19,8 +19,8 @@ uint32_t gpu::vulkan_memory_type ( const vulkan_memory_properties& memory, uint3
 		bool cached = ( flags & VULKAN_MEMORY_HOST_CACHED ) != 0;
 		int32_t score = -1;
 
-		if ( kind == memory_kind::GPU && local )
-			score = visible ? 1 : 2;
+		if ( kind == memory_kind::GPU )
+			score = !local ? 0 : visible ? 1 : 2;
 		else if ( kind == memory_kind::UPLOAD && visible && coherent )
 			score = local ? 1 : 2;
 		else if ( kind == memory_kind::READBACK && visible )
@@ -169,57 +169,79 @@ gpu::vulkan_block* gpu::vulkan_block_open ( vulkan_device_state& state, uint32_t
 
 }
 
-bool gpu::vulkan_memory_take ( vulkan_device_state& state, const vulkan_memory_requirements& needs, memory_kind kind, bool images, vulkan_allocation& out ) {
+bool gpu::vulkan_memory_elsewhere ( const vulkan_device_state& state, const vulkan_block& block ) {
 
-	uint32_t type = vulkan_memory_type ( state.opened->memory, needs.memory_types, kind );
+	return block.kind == memory_kind::GPU && ( state.opened->memory.types [ block.type ].flags & VULKAN_MEMORY_DEVICE_LOCAL ) == 0;
 
-	if ( type == VULKAN_NO_TYPE )
-		return false;
+}
 
-	out = vulkan_allocation ( );
+bool gpu::vulkan_memory_from ( vulkan_device_state& state, uint32_t type, const vulkan_memory_requirements& needs, memory_kind kind, bool images, vulkan_allocation& out ) {
 
-	if ( needs.size >= VULKAN_DEDICATED_FROM ) {
-
-		vulkan_block* block = vulkan_block_open ( state, type, needs.size, kind, images, true );
-
-		if ( !block || !vulkan_block_carve ( *block, needs.size, 1, out.offset ) )
-			return false;
-
-		out.block = block;
-		out.size = needs.size;
-		state.used [ static_cast < int32_t > ( kind ) ] += static_cast < int64_t > ( needs.size );
-
-		return true;
-
-	}
+	vulkan_block* from = nullptr;
 
 	for ( vulkan_block* block : state.blocks ) {
 
-		if ( block->dedicated || block->type != type || block->kind != kind || block->images != images )
+		if ( needs.size >= VULKAN_DEDICATED_FROM || block->dedicated || block->type != type || block->kind != kind || block->images != images )
 			continue;
 
 		if ( vulkan_block_carve ( *block, needs.size, needs.alignment, out.offset ) ) {
 
-			out.block = block;
-			out.size = needs.size;
-			state.used [ static_cast < int32_t > ( kind ) ] += static_cast < int64_t > ( needs.size );
+			from = block;
 
-			return true;
+			break;
 
 		}
 
 	}
 
-	vulkan_block* fresh = vulkan_block_open ( state, type, VULKAN_BLOCK_SIZE, kind, images, false );
+	if ( !from && needs.size < VULKAN_DEDICATED_FROM ) {
 
-	if ( !fresh || !vulkan_block_carve ( *fresh, needs.size, needs.alignment, out.offset ) )
-		return false;
+		from = vulkan_block_open ( state, type, VULKAN_BLOCK_SIZE, kind, images, false );
 
-	out.block = fresh;
+		if ( from && !vulkan_block_carve ( *from, needs.size, needs.alignment, out.offset ) )
+			return false;
+
+	}
+
+	if ( !from ) {
+
+		from = vulkan_block_open ( state, type, needs.size, kind, images, true );
+
+		if ( !from || !vulkan_block_carve ( *from, needs.size, 1, out.offset ) )
+			return false;
+
+	}
+
+	out.block = from;
 	out.size = needs.size;
 	state.used [ static_cast < int32_t > ( kind ) ] += static_cast < int64_t > ( needs.size );
+	state.elsewhere += vulkan_memory_elsewhere ( state, *from ) ? static_cast < int64_t > ( needs.size ) : 0;
 
 	return true;
+
+}
+
+bool gpu::vulkan_memory_take ( vulkan_device_state& state, const vulkan_memory_requirements& needs, memory_kind kind, bool images, vulkan_allocation& out ) {
+
+	uint32_t allowed = needs.memory_types;
+	uint32_t type = vulkan_memory_type ( state.opened->memory, allowed, kind );
+	bool refused = false;
+
+	out = vulkan_allocation ( );
+
+	while ( type != VULKAN_NO_TYPE ) {
+
+		if ( vulkan_memory_from ( state, type, needs, kind, images, out ) )
+			return true;
+
+		state.refused += refused ? 0 : 1;
+		refused = true;
+		allowed &= ~( 1u << type );
+		type = vulkan_memory_type ( state.opened->memory, allowed, kind );
+
+	}
+
+	return false;
 
 }
 
@@ -231,6 +253,7 @@ void gpu::vulkan_memory_give ( vulkan_device_state& state, vulkan_allocation& gi
 		return;
 
 	state.used [ static_cast < int32_t > ( block->kind ) ] -= static_cast < int64_t > ( given.size );
+	state.elsewhere -= vulkan_memory_elsewhere ( state, *block ) ? static_cast < int64_t > ( given.size ) : 0;
 	vulkan_block_return ( *block, given.offset, given.size );
 	given = vulkan_allocation ( );
 

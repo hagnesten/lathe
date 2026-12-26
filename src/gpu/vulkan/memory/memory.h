@@ -13,6 +13,10 @@ namespace gpu {
 
 	vulkan_block* vulkan_block_open ( vulkan_device_state& state, uint32_t type, uint64_t size, memory_kind kind, bool images, bool dedicated );
 
+	bool vulkan_memory_elsewhere ( const vulkan_device_state& state, const vulkan_block& block );
+
+	bool vulkan_memory_from ( vulkan_device_state& state, uint32_t type, const vulkan_memory_requirements& needs, memory_kind kind, bool images, vulkan_allocation& out );
+
 	bool vulkan_memory_take ( vulkan_device_state& state, const vulkan_memory_requirements& needs, memory_kind kind, bool images, vulkan_allocation& out );
 
 	void vulkan_memory_give ( vulkan_device_state& state, vulkan_allocation& given );

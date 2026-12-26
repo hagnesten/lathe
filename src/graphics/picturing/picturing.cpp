@@ -330,7 +330,7 @@ bool graphics::picturing_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		one.whole = facts.whole;
 		one.group = facts.group;
 		one.fewer = rations_wanted ( drawer, one );
-		drawer.rations.asking = one.uploaded || drawer.rules.pictures <= 0 ? RATIONS_WHOLE : one.ration.across;
+		drawer.rations.asking = one.uploaded || rations_budget ( drawer ) <= 0 ? RATIONS_WHOLE : one.ration.across;
 		drawer.rations.sent = ration_ask ( );
 		one.texture = picturing_make ( drawer, list, read, one.shown, one.how, one.packing, one.fewer, ready ? &plain : nullptr );
 		drawer.rations.asking = RATIONS_WHOLE;
@@ -339,12 +339,13 @@ bool graphics::picturing_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		one.ration.height = drawer.rations.sent.height;
 		one.ration.levels = drawer.rations.sent.levels;
 		one.ration.given = stock::max ( one.ration.given, drawer.rations.sent.given );
-		one.fewer = stock::max ( one.fewer, drawer.rations.sent.given );
+		one.ration.tight = stock::max ( one.ration.tight, drawer.rations.sent.tight );
+		one.fewer = stock::max ( stock::max ( one.fewer, one.ration.tight ), drawer.rations.sent.given );
 		one.uploaded = one.texture.value != 0;
 		one.failed = !one.uploaded;
 
 		if ( one.failed )
-			one.problem = stock::text ( stock::writer ( ).add ( "the picture " ).add ( one.path.get ( ) ).add ( " is not a picture Lathe reads" ).get ( ) );
+			one.problem = stock::text ( stock::writer ( ).add ( "the picture " ).add ( one.path.get ( ) ).add ( one.ration.levels > 0 ? " does not fit on the graphics card" : " is not a picture Lathe reads" ).get ( ) );
 
 		notes_say ( drawer.said, one.problem );
 
@@ -436,14 +437,28 @@ gpu::texture graphics::picturing_send ( mesh_drawer& drawer, gpu::commands list,
 
 	int32_t first = picturing_fewer_levels ( width, height, levels.count ( ), stock::max ( fewer, told.given ) );
 
-	desc.width = gpu::texture_mip_size ( width, first );
-	desc.height = gpu::texture_mip_size ( height, first );
-	desc.mips = levels.count ( ) - first;
 	desc.pixels = pixels;
 	desc.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
 	desc.name = "model picture";
 
-	gpu::texture made = gpu::texture_make ( drawer.on, desc );
+	gpu::texture made;
+	bool more = true;
+
+	while ( more ) {
+
+		int32_t next = picturing_fewer_levels ( width, height, levels.count ( ), first + 1 );
+
+		desc.width = gpu::texture_mip_size ( width, first );
+		desc.height = gpu::texture_mip_size ( height, first );
+		desc.mips = levels.count ( ) - first;
+		made = gpu::texture_make ( drawer.on, desc );
+		more = !made.value && next > first;
+
+		if ( more )
+			told.tight = first = next;
+
+	}
+
 	bool sent = made.value != 0;
 
 	for ( int32_t level = first; sent && level < levels.count ( ); level++ )

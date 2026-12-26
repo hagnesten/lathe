@@ -17,6 +17,7 @@
 #define RATIONS_SPARE 1.5f
 #define RATIONS_A_FRAME 2
 #define RATIONS_MEGABYTE 1048576
+#define RATIONS_SQUEEZED_LEAST 64
 
 namespace graphics {
 
@@ -37,6 +38,7 @@ namespace graphics {
 		int32_t height = 0;
 		int32_t levels = 0;
 		int32_t least = 0;
+		int32_t tight = 0;
 		float across = RATIONS_WHOLE;
 		int32_t had = -1;
 		int64_t used = 0;
@@ -51,6 +53,8 @@ namespace graphics {
 		float asking = RATIONS_WHOLE;
 		float blur = 0.0f;
 		int32_t again = 0;
+		int32_t refused = 0;
+		int32_t squeezed = 0;
 		bool measured = false;
 
 	};
@@ -70,6 +74,10 @@ namespace graphics {
 		bool flat = false;
 
 	};
+
+	int32_t rations_budget ( const mesh_drawer& drawer );
+
+	void rations_squeeze ( mesh_drawer& drawer );
 
 	float rations_level ( const ration_ask& of );
 
