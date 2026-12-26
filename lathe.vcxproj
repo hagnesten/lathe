@@ -2992,6 +2992,10 @@
       <lathe_part>src/image/apng/apng.cpp</lathe_part>
       <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\image\basis_files\basis_files.cpp">
+      <lathe_part>src/image/apng/apng.cpp</lathe_part>
+      <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\image\blending\blending.cpp">
       <lathe_part>src/image/apng/apng.cpp</lathe_part>
       <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
@@ -3149,6 +3153,10 @@
       <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\image\ktx\ktx.cpp">
+      <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
+      <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\image\ktx_older\ktx_older.cpp">
       <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
       <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
     </ClCompile>
@@ -8905,6 +8913,7 @@
     <ClInclude Include="src\image\aseprite\sheet\sheet.h" />
     <ClInclude Include="src\image\atlas\atlas.h" />
     <ClInclude Include="src\image\basis\basis.h" />
+    <ClInclude Include="src\image\basis_files\basis_files.h" />
     <ClInclude Include="src\image\blending\blending.h" />
     <ClInclude Include="src\image\blocks\astc\ends\ends.h" />
     <ClInclude Include="src\image\blocks\astc\integers\integers.h" />
@@ -8946,6 +8955,7 @@
     <ClInclude Include="src\image\jpeg_chances\jpeg_chances.h" />
     <ClInclude Include="src\image\jpeg_writing\jpeg_writing.h" />
     <ClInclude Include="src\image\ktx\ktx.h" />
+    <ClInclude Include="src\image\ktx_older\ktx_older.h" />
     <ClInclude Include="src\image\luminaire\luminaire.h" />
     <ClInclude Include="src\image\output\output.h" />
     <ClInclude Include="src\image\packed\packed.h" />

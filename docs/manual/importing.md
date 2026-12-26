@@ -223,7 +223,7 @@ Under File checks in the project's settings each is off, says so, or stops a shi
 
 ## Common pictures
 
-PNG, JPEG, TGA, BMP, GIF, WebP, Photoshop, OpenEXR, Radiance HDR, DDS and KTX2 files work wherever a picture does, each read by Lathe's own code. EXR and HDR files hold linear light and are shown in the same colors as the others.
+PNG, JPEG, TGA, BMP, GIF, WebP, Photoshop, OpenEXR, Radiance HDR, DDS, KTX and Basis files work wherever a picture does, each read by Lathe's own code. EXR and HDR files hold linear light and are shown in the same colors as the others.
 
 ![Ten vases in the Game view, each from a file of another kind: PNG, JPEG, TGA, BMP and WebP above, EXR, HDR, GIF, PSD and DDS below, with the files in the Content view](../media/common-pictures.png)
 
@@ -292,7 +292,7 @@ A PICT file names its fonts and does not hold them, so words are drawn with a pl
 
 Four-ink pictures, JPEG and TIFF, take their colors from the ICC profile in the file, for paper that looks white on screen. Without a profile the inks are mixed plainly, so the colors are close but not exact. Profiles of RGB pictures are not used: their numbers are taken as sRGB.
 
-## DDS and KTX2
+## DDS, KTX and Basis
 
 `.dds` and `.ktx2` files hold textures already packed for a graphics card. They can be named anywhere a picture is.
 
@@ -303,7 +303,17 @@ Four-ink pictures, JPEG and TIFF, take their colors from the ICC profile in the 
 | Packing | Zstandard and zlib, in KTX2 |
 | Direction | A KTX2 file that says its first row is the bottom one is turned over |
 
-Only the full-size level is read; of an array, a cube or a volume, the first picture. BC5 and the two-channel EAC blocks hold normal maps, so their blue is worked out from red and green; so do Basis files marked as two channels. Version 1 KTX files, Basis's own `.basis` files and DDS files with a palette are not read.
+Only the full-size level is read; of an array, a cube or a volume, the first picture. BC5 and the two-channel EAC blocks hold normal maps, so their blue is worked out from red and green; so do Basis files marked as two channels. Textures packed as PVRTC, ATC or FXT1 are not read.
+
+Three older kinds work the same way:
+
+| File | Read |
+| --- | --- |
+| `.ktx`, version 1 | Plain pixels, 16-bit colors such as 5:6:5, gray with or without alpha, half and full floats, and BC, ETC1, ETC2, EAC and ASTC blocks, in either byte order |
+| `.basis`, Basis Universal's own | ETC1S and UASTC, with alpha; a video in one is a moving picture like a moving KTX2 file |
+| `.dds` with a palette | 16 and 256 colors, and 256 colors with a separate alpha |
+
+These three were tried only on files our own checks write (`src/image/ktx_older`, `src/image/basis_files`); none written by another program was available.
 
 A KTX2 file that holds an animation, an array whose file says how long its frames last (`KTXanimData`), is a moving picture in any of these forms, Basis Universal's video among them, where a frame stores only what changed. It becomes a sheet with one clip named `all`, as a GIF does: double click it in the Content view, or run `entity_create_sheet`. A `film` can play it too. The frames are unpacked when the picture loads, 4 bytes a pixel, so it saves room on disk but not in memory; up to 4096 frames and 512 MB of pixels are read. How often the file says to repeat is not used: a clip loops until its flipbook is told not to.
 

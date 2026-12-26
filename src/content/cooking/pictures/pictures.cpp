@@ -1,10 +1,8 @@
 #include "content/cooking/pictures/pictures.h"
 #include "image/convert/convert.h"
 #include "image/decoding/decoding.h"
-#include "image/ktx/ktx.h"
 #include "image/pressed/pressed.h"
 #include "image/resize/resize.h"
-#include "image/webp/reading/reading.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -13,7 +11,7 @@ bool content::pictures_fit ( const uint8_t* bytes, int64_t size ) {
 
 	image::decoding_kind kind = image::decoding_sniff ( bytes, size );
 
-	return kind != image::decoding_kind::ASEPRITE && kind != image::decoding_kind::GIF && kind != image::decoding_kind::PSD && kind != image::decoding_kind::SVG && !image::webp_moves ( bytes, size ) && !image::ktx_moves ( bytes, size );
+	return kind != image::decoding_kind::ASEPRITE && kind != image::decoding_kind::GIF && kind != image::decoding_kind::PSD && kind != image::decoding_kind::SVG && !image::decoding_moves ( bytes, size );
 
 }
 

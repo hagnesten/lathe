@@ -75,6 +75,10 @@ namespace image {
 
 	bool ktx_moves ( const uint8_t* data, int64_t size );
 
+	bool ktx_frames_start ( int32_t width, int32_t height, int64_t frames, aseprite_file& out, stock::text& why );
+
+	bool ktx_frames_add ( const picture& made, int64_t lasts, aseprite_file& out, stock::text& why );
+
 	bool ktx_frames ( const uint8_t* data, int64_t size, aseprite_file& out, stock::text& why );
 
 }

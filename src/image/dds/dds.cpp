@@ -101,6 +101,53 @@ image::texel_form image::dds_masked ( const uint8_t* format ) {
 
 }
 
+image::status image::dds_indexed ( const uint8_t* data, int64_t size, int32_t width, int32_t height, picture& into ) {
+
+	uint32_t flags = stock::read_le32 ( data + 80 );
+	int64_t bits = stock::read_le32 ( data + 88 );
+	bool small = ( flags & DDS_SIXTEEN ) != 0;
+	int64_t row = small ? ( static_cast < int64_t > ( width ) + 1 ) / 2 : bits == 16 ? static_cast < int64_t > ( width ) * 2 : width;
+	int64_t colors = small ? 16 : 256;
+	const uint8_t* pixels = data + DDS_HEADER + colors * 4;
+
+	if ( bits != ( small ? 4 : 8 ) && ( small || bits != 16 ) )
+		return status::UNSUPPORTED;
+
+	if ( !size_allowed ( width, height ) )
+		return status::TOO_LARGE;
+
+	if ( size < DDS_HEADER + colors * 4 + row * height )
+		return status::TRUNCATED;
+
+	bool alpha = ( flags & DDS_ALPHA ) != 0;
+
+	if ( !into.create ( width, height, alpha ? layout::RGBA8 : layout::RGB8 ) )
+		return status::NO_MEMORY;
+
+	for ( int32_t y = 0; y < height; y++ ) {
+
+		const uint8_t* from = pixels + row * y;
+		uint8_t* to = into.row ( y );
+
+		for ( int32_t x = 0; x < width; x++ ) {
+
+			int32_t place = small ? from [ x / 2 ] >> ( x % 2 * 4 ) & 15 : bits == 16 ? from [ x * 2 ] : from [ x ];
+			const uint8_t* color = data + DDS_HEADER + place * 4;
+
+			for ( int32_t i = 0; i < 3; i++ )
+				*to++ = color [ i ];
+
+			if ( alpha )
+				*to++ = bits == 16 ? from [ x * 2 + 1 ] : color [ 3 ];
+
+		}
+
+	}
+
+	return status::OK;
+
+}
+
 image::status image::dds_read ( const uint8_t* data, int64_t size, picture& into ) {
 
 	into.reset ( );
@@ -129,6 +176,9 @@ image::status image::dds_read ( const uint8_t* data, int64_t size, picture& into
 
 	if ( width > PICTURE_MOST_SIDE || height > PICTURE_MOST_SIDE )
 		return status::TOO_LARGE;
+
+	if ( !coded && ( stock::read_le32 ( data + 80 ) & ( DDS_INDEXED | DDS_SIXTEEN ) ) )
+		return dds_indexed ( data, size, static_cast < int32_t > ( width ), static_cast < int32_t > ( height ), into );
 
 	texel_form form = numbered ? dds_numbered ( stock::read_le32 ( data + 128 ) ) : coded ? dds_coded ( code ) : dds_masked ( data + 76 );
 	status read = texels_read ( data + head, size - head, form, static_cast < int32_t > ( width ), static_cast < int32_t > ( height ), into );

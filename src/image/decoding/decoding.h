@@ -27,6 +27,7 @@ namespace image {
 		WEBP,
 		DDS,
 		KTX,
+		BASIS,
 		PSD,
 		TIFF,
 		IFF,
@@ -49,6 +50,8 @@ namespace image {
 	};
 
 	decoding_kind decoding_sniff ( const uint8_t* bytes, int64_t size );
+
+	bool decoding_moves ( const uint8_t* bytes, int64_t size );
 
 	bool decoding_split ( const stock::text& path, stock::text& file, stock::text& part );
 

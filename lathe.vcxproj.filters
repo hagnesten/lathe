@@ -2503,6 +2503,9 @@
     <Filter Include="src\image\basis">
       <UniqueIdentifier>{DDB0A81A-EC60-A9AB-66D6-6FCAF25014CE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\basis_files">
+      <UniqueIdentifier>{FF959726-B860-5528-8B4F-31D747BA872E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\blending">
       <UniqueIdentifier>{1DF4217F-3F22-A155-D0CF-15449D17FEBB}</UniqueIdentifier>
     </Filter>
@@ -2634,6 +2637,9 @@
     </Filter>
     <Filter Include="src\image\ktx">
       <UniqueIdentifier>{0A623510-178C-BD5A-405A-02EA086BE6DE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\ktx_older">
+      <UniqueIdentifier>{AA607293-EC18-5DAB-9498-2A2EC51B8877}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\luminaire">
       <UniqueIdentifier>{8DBDCA2D-1364-3257-A454-5215A58D6D9C}</UniqueIdentifier>
@@ -9096,6 +9102,9 @@
     <ClCompile Include="src\image\basis\basis.cpp">
       <Filter>src\image\basis</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\basis_files\basis_files.cpp">
+      <Filter>src\image\basis_files</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\blending\blending.cpp">
       <Filter>src\image\blending</Filter>
     </ClCompile>
@@ -9215,6 +9224,9 @@
     </ClCompile>
     <ClCompile Include="src\image\ktx\ktx.cpp">
       <Filter>src\image\ktx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\ktx_older\ktx_older.cpp">
+      <Filter>src\image\ktx_older</Filter>
     </ClCompile>
     <ClCompile Include="src\image\luminaire\luminaire.cpp">
       <Filter>src\image\luminaire</Filter>
@@ -15311,6 +15323,9 @@
     <ClInclude Include="src\image\basis\basis.h">
       <Filter>src\image\basis</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\basis_files\basis_files.h">
+      <Filter>src\image\basis_files</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\blending\blending.h">
       <Filter>src\image\blending</Filter>
     </ClInclude>
@@ -15433,6 +15448,9 @@
     </ClInclude>
     <ClInclude Include="src\image\ktx\ktx.h">
       <Filter>src\image\ktx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\ktx_older\ktx_older.h">
+      <Filter>src\image\ktx_older</Filter>
     </ClInclude>
     <ClInclude Include="src\image\luminaire\luminaire.h">
       <Filter>src\image\luminaire</Filter>

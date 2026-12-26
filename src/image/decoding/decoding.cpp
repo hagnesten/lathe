@@ -1,6 +1,7 @@
 #include "image/decoding/decoding.h"
 #include "image/aseprite/reading/reading.h"
 #include "image/atlas/atlas.h"
+#include "image/basis_files/basis_files.h"
 #include "image/aseprite/sheet/sheet.h"
 #include "image/dds/dds.h"
 #include "image/exr/reading/reading.h"
@@ -8,6 +9,7 @@
 #include "image/hdr/hdr.h"
 #include "image/iff/iff.h"
 #include "image/ktx/ktx.h"
+#include "image/ktx_older/ktx_older.h"
 #include "image/webp/reading/reading.h"
 #include "image/pcx/pcx.h"
 #include "image/pict/pict.h"
@@ -61,8 +63,11 @@ image::decoding_kind image::decoding_sniff ( const uint8_t* bytes, int64_t size 
 	if ( dds_is ( bytes, size ) )
 		return decoding_kind::DDS;
 
-	if ( ktx_is ( bytes, size ) )
+	if ( ktx_is ( bytes, size ) || ktx_older_is ( bytes, size ) )
 		return decoding_kind::KTX;
+
+	if ( basis_files_is ( bytes, size ) )
+		return decoding_kind::BASIS;
 
 	if ( tiff_is ( bytes, size ) )
 		return decoding_kind::TIFF;
@@ -74,6 +79,12 @@ image::decoding_kind image::decoding_sniff ( const uint8_t* bytes, int64_t size 
 		return decoding_kind::SVG;
 
 	return decoding_kind::UNKNOWN;
+
+}
+
+bool image::decoding_moves ( const uint8_t* bytes, int64_t size ) {
+
+	return webp_moves ( bytes, size ) || ktx_moves ( bytes, size ) || basis_files_moves ( bytes, size );
 
 }
 
@@ -238,7 +249,7 @@ bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part
 
 	}
 
-	if ( kind == decoding_kind::ASEPRITE || kind == decoding_kind::GIF || webp_moves ( bytes, size ) || ktx_moves ( bytes, size ) ) {
+	if ( kind == decoding_kind::ASEPRITE || kind == decoding_kind::GIF || decoding_moves ( bytes, size ) ) {
 
 		fine = decoding_sheet ( bytes, size, asked, out, why );
 
@@ -406,6 +417,9 @@ bool image::decoding_frames ( const uint8_t* bytes, int64_t size, aseprite_file&
 	if ( ktx_is ( bytes, size ) )
 		return ktx_frames ( bytes, size, out, why );
 
+	if ( basis_files_is ( bytes, size ) )
+		return basis_files_frames ( bytes, size, out, why );
+
 	return aseprite_read ( bytes, size, out, why );
 
 }
@@ -449,7 +463,7 @@ bool image::decoding_sheet ( const uint8_t* bytes, int64_t size, const decoding_
 
 bool image::decoding_plain ( const uint8_t* bytes, int64_t size, picture& out, stock::text& why ) {
 
-	const decoding_reader readers [ ] = { png_read, jpeg_read, webp_read, hdr_read, exr_read, dds_read, ktx_read, pressed_read, bmp_read, tiff_read, iff_read, pcx_read, tga_read, pict_read };
+	const decoding_reader readers [ ] = { png_read, jpeg_read, webp_read, hdr_read, exr_read, dds_read, ktx_read, ktx_older_read, basis_files_read, pressed_read, bmp_read, tiff_read, iff_read, pcx_read, tga_read, pict_read };
 	status read = status::NOT_THIS_FORMAT;
 
 	if ( ink::svg_is ( bytes, size ) )

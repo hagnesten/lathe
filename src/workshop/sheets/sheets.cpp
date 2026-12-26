@@ -8,8 +8,6 @@
 #include "image/decoding/decoding.h"
 #include "os/files/files/files.h"
 #include "world/store/store.h"
-#include "image/ktx/ktx.h"
-#include "image/webp/reading/reading.h"
 #include "stock/formats/json/json.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
@@ -81,10 +79,10 @@ bool workshop::sheets_moves ( const stock::text& path ) {
 	stock::list < uint8_t > bytes;
 	stock::text why;
 
-	if ( !stock::equal_folded ( ending.get ( ), "webp" ) && !stock::equal_folded ( ending.get ( ), "ktx2" ) )
+	if ( !stock::equal_folded ( ending.get ( ), "webp" ) && !stock::equal_folded ( ending.get ( ), "ktx2" ) && !stock::equal_folded ( ending.get ( ), "basis" ) )
 		return false;
 
-	return sheets_bytes ( path, bytes, why ) && ( image::webp_moves ( bytes.data ( ), bytes.count ( ) ) || image::ktx_moves ( bytes.data ( ), bytes.count ( ) ) );
+	return sheets_bytes ( path, bytes, why ) && image::decoding_moves ( bytes.data ( ), bytes.count ( ) );
 
 }
 

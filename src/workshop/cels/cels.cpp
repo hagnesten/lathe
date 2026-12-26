@@ -543,7 +543,7 @@ bool workshop::cels_create ( action_context& at, const action_values& given, act
 	stock::text ending = stock::path_extension ( picture );
 	stock::text path = asked && asked [ 0 ] ? stock::text ( asked ) : stock::path_join ( stock::path_parent ( picture ), stock::writer ( ).add ( stock::path_stem ( picture ) ).add ( ".cels" ).take ( ) );
 
-	if ( ( stock::equal_folded ( ending.get ( ), "ase" ) || stock::equal_folded ( ending.get ( ), "aseprite" ) || stock::equal_folded ( ending.get ( ), "gif" ) || stock::equal_folded ( ending.get ( ), "webp" ) || stock::equal_folded ( ending.get ( ), "ktx2" ) ) && sheets_load ( browsing_root ( *at.game ), layered, file, sheet, why ) )
+	if ( ( stock::equal_folded ( ending.get ( ), "ase" ) || stock::equal_folded ( ending.get ( ), "aseprite" ) || stock::equal_folded ( ending.get ( ), "gif" ) || stock::equal_folded ( ending.get ( ), "webp" ) || stock::equal_folded ( ending.get ( ), "ktx2" ) || stock::equal_folded ( ending.get ( ), "basis" ) ) && sheets_load ( browsing_root ( *at.game ), layered, file, sheet, why ) )
 		cels_from_aseprite ( file, sheet, made );
 
 	if ( made.clips.empty ( ) ) {

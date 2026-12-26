@@ -298,10 +298,52 @@ bool image::ktx_moves ( const uint8_t* data, int64_t size ) {
 
 }
 
+bool image::ktx_frames_start ( int32_t width, int32_t height, int64_t frames, aseprite_file& out, stock::text& why ) {
+
+	aseprite_layer layer;
+
+	if ( width > ASEPRITE_SIDE_MOST || height > ASEPRITE_SIDE_MOST || static_cast < int64_t > ( width ) * height > ASEPRITE_PIXELS_MOST )
+		return aseprite_fail ( 0, "the pictures are larger than Lathe reads", why );
+
+	if ( frames > ASEPRITE_FRAMES_MOST || frames * width * height * 4 > ASEPRITE_BYTES_MOST )
+		return aseprite_fail ( 0, "the animation is longer than Lathe reads", why );
+
+	out.width = width;
+	out.height = height;
+	layer.name = stock::text ( "Frames" );
+	layer.flags = ASEPRITE_LAYER_VISIBLE;
+	out.layers.push ( layer );
+
+	return true;
+
+}
+
+bool image::ktx_frames_add ( const picture& made, int64_t lasts, aseprite_file& out, stock::text& why ) {
+
+	aseprite_cel cel;
+	aseprite_frame shown;
+	picture plain;
+
+	if ( !convert_for_file ( made, layout::RGBA8, plain ) )
+		return aseprite_fail ( 0, status_name ( status::NO_MEMORY ), why );
+
+	shown.duration = static_cast < int32_t > ( stock::clamp ( lasts, 1ll, static_cast < int64_t > ( KTX_FRAME_MOST ) ) );
+	shown.first_cel = out.cels.count ( );
+	shown.cel_count = 1;
+	cel.frame = out.frames.count ( );
+	cel.width = out.width;
+	cel.height = out.height;
+	cel.data.add ( plain.pixels, out.width * out.height * 4 );
+	out.cels.push ( stock::move ( cel ) );
+	out.frames.push ( shown );
+
+	return true;
+
+}
+
 bool image::ktx_frames ( const uint8_t* data, int64_t size, aseprite_file& out, stock::text& why ) {
 
 	ktx_opened opened;
-	aseprite_layer layer;
 	int64_t length = 0;
 	int64_t gone = 0;
 
@@ -319,43 +361,22 @@ bool image::ktx_frames ( const uint8_t* data, int64_t size, aseprite_file& out, 
 	if ( read != status::OK )
 		return aseprite_fail ( 0, status_name ( read ), why );
 
-	if ( opened.width > ASEPRITE_SIDE_MOST || opened.height > ASEPRITE_SIDE_MOST || static_cast < int64_t > ( opened.width ) * opened.height > ASEPRITE_PIXELS_MOST )
-		return aseprite_fail ( 0, "the pictures are larger than Lathe reads", why );
-
-	if ( frames > ASEPRITE_FRAMES_MOST || frames * opened.width * opened.height * 4 > ASEPRITE_BYTES_MOST )
-		return aseprite_fail ( 0, "the animation is longer than Lathe reads", why );
-
-	out.width = opened.width;
-	out.height = opened.height;
-	layer.name = stock::text ( "Frames" );
-	layer.flags = ASEPRITE_LAYER_VISIBLE;
-	out.layers.push ( layer );
+	if ( !ktx_frames_start ( opened.width, opened.height, frames, out, why ) )
+		return false;
 
 	for ( int32_t i = 0; i < frames; i++ ) {
 
 		int64_t until = second == 0 || every == 0 ? static_cast < int64_t > ( i + 1 ) * KTX_FRAME_USUAL : ( ( i + 1 ) * every * 1000 + second / 2 ) / second;
-		aseprite_cel cel;
-		aseprite_frame shown;
 		picture made;
-		picture plain;
 
 		read = ktx_layer ( opened, i, static_cast < int32_t > ( frames ), made );
 
 		if ( read != status::OK )
 			return aseprite_fail ( 0, status_name ( read ), why );
 
-		if ( !convert_for_file ( made, layout::RGBA8, plain ) )
-			return aseprite_fail ( 0, status_name ( status::NO_MEMORY ), why );
+		if ( !ktx_frames_add ( made, until - gone, out, why ) )
+			return false;
 
-		shown.duration = static_cast < int32_t > ( stock::clamp ( until - gone, 1ll, static_cast < int64_t > ( KTX_FRAME_MOST ) ) );
-		shown.first_cel = i;
-		shown.cel_count = 1;
-		cel.frame = i;
-		cel.width = out.width;
-		cel.height = out.height;
-		cel.data.add ( plain.pixels, out.width * out.height * 4 );
-		out.cels.push ( stock::move ( cel ) );
-		out.frames.push ( shown );
 		gone = until;
 
 	}

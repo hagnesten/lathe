@@ -809,6 +809,7 @@ SOURCES = \
 	src/image/aseprite/sheet/sheet.cpp \
 	src/image/atlas/atlas.cpp \
 	src/image/basis/basis.cpp \
+	src/image/basis_files/basis_files.cpp \
 	src/image/blending/blending.cpp \
 	src/image/blocks/astc/ends/ends.cpp \
 	src/image/blocks/astc/integers/integers.cpp \
@@ -849,6 +850,7 @@ SOURCES = \
 	src/image/jpeg_chances/jpeg_chances.cpp \
 	src/image/jpeg_writing/jpeg_writing.cpp \
 	src/image/ktx/ktx.cpp \
+	src/image/ktx_older/ktx_older.cpp \
 	src/image/luminaire/luminaire.cpp \
 	src/image/packed/packed.cpp \
 	src/image/palette/palette.cpp \
@@ -2910,6 +2912,7 @@ HEADERS = \
 	src/image/aseprite/sheet/sheet.h \
 	src/image/atlas/atlas.h \
 	src/image/basis/basis.h \
+	src/image/basis_files/basis_files.h \
 	src/image/blending/blending.h \
 	src/image/blocks/astc/ends/ends.h \
 	src/image/blocks/astc/integers/integers.h \
@@ -2951,6 +2954,7 @@ HEADERS = \
 	src/image/jpeg_chances/jpeg_chances.h \
 	src/image/jpeg_writing/jpeg_writing.h \
 	src/image/ktx/ktx.h \
+	src/image/ktx_older/ktx_older.h \
 	src/image/luminaire/luminaire.h \
 	src/image/output/output.h \
 	src/image/packed/packed.h \
