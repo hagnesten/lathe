@@ -222,6 +222,7 @@ bool graphics::around_bent ( mesh_drawer& drawer, around_state& state, gpu::comm
 	meshes_file_weights ( file, item, weights );
 	from.slot = slot;
 	from.key = skinning_hash ( skinning_hash ( 14695981039346656037ull, deltas.data ( ), static_cast < int64_t > ( deltas.count ( ) ) * 64 ), weights.data ( ), static_cast < int64_t > ( weights.count ( ) ) * 4 );
+	from.key += shifting_key ( drawer, item );
 	from.count = gpu::buffer_about ( drawer.on, file.skinning.bound )->size / POOLS_POINT_BYTES;
 	from.bones = file.skinning.bones;
 	from.first_joint = skinning_rows ( drawer.skinned, slot, meshes_pose_key ( item ), file.skinning, file.skins, file.nodes, deltas );
@@ -297,7 +298,7 @@ bool graphics::around_shaped ( mesh_drawer& drawer, around_state& state, gpu::co
 	from.slot = of.slot;
 	from.points = of.points;
 	from.points_at = of.points_at;
-	from.key = 14695981039346656037ull;
+	from.key = stock::hash_bytes ( &of.shifted, 8, 14695981039346656037ull );
 
 	if ( of.slot >= 0 ) {
 

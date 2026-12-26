@@ -316,8 +316,8 @@ void graphics::shelves_casters ( mesh_drawer& drawer, const mesh_light& light, c
 			place [ c ] = stock::floor ( ( light.origin [ c ] + item.model [ 12 + c ] ) * MESH_LAMP_PLACE_STEPS + 0.5 );
 
 		made.layers = item.layers;
-		made.radius = shelves_reach ( drawer, item, made.middle ) + sway;
-		made.key = stock::hash_bytes ( place, sizeof ( place ), stock::hash_bytes ( item.model, 48, shadows_look_key ( item ) + ( sway > 0.0f ? blowing : 0 ) ) );
+		made.radius = shelves_reach ( drawer, item, made.middle ) + sway + shifting_reach ( drawer, item.material );
+		made.key = stock::hash_bytes ( place, sizeof ( place ), stock::hash_bytes ( item.model, 48, shadows_look_key ( item ) + shifting_key ( drawer, item ) + ( sway > 0.0f ? blowing : 0 ) ) );
 		drawer.shelf.casters.push ( made );
 
 	}

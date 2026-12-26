@@ -13,6 +13,7 @@ namespace workshop {
 
 		stock::text root;
 		graphics::paint_ask paint;
+		stock::text moving;
 		models::wire_use use = models::wire_use::MATERIAL;
 
 	};

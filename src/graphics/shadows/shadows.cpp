@@ -293,7 +293,7 @@ uint64_t graphics::shadows_key ( const mesh_drawer& drawer, const mesh_light& li
 		if ( !item.casts || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE )
 			continue;
 
-		key = stock::hash_bytes ( item.model, 64, shadows_look_key ( item ) + key );
+		key = stock::hash_bytes ( item.model, 64, shadows_look_key ( item ) + shifting_key ( drawer, item ) + key );
 		any = true;
 
 	}

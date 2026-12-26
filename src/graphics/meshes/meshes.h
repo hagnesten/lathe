@@ -24,6 +24,7 @@
 #include "graphics/lamps/lamps.h"
 #include "graphics/lampshades/lampshades.h"
 #include "graphics/living/living.h"
+#include "graphics/shifting/shifting.h"
 #include "graphics/slides/slides.h"
 #include "graphics/pieces/pieces.h"
 #include "graphics/sights/sights.h"
@@ -550,6 +551,7 @@ namespace graphics {
 		uint64_t loads = 0;
 		int64_t turn = 0;
 		living_state living;
+		shift_state shifting;
 		gpu::buffer points;
 		gpu::buffer indices;
 		gpu::buffer solid_corners;

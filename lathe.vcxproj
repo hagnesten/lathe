@@ -2512,6 +2512,10 @@
       <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
       <lathe_quick_part>src/graphics/liquids/liquids.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\shifting\shifting.cpp">
+      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/liquids/liquids.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\shines\shines.cpp">
       <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
       <lathe_quick_part>src/graphics/liquids/liquids.cpp</lathe_quick_part>
@@ -8673,6 +8677,7 @@
     <ClInclude Include="src\graphics\sheaves\sheaves.h" />
     <ClInclude Include="src\graphics\sheets\sheets.h" />
     <ClInclude Include="src\graphics\shelves\shelves.h" />
+    <ClInclude Include="src\graphics\shifting\shifting.h" />
     <ClInclude Include="src\graphics\shines\shines.h" />
     <ClInclude Include="src\graphics\showing\showing.h" />
     <ClInclude Include="src\graphics\shrouding\shrouding.h" />

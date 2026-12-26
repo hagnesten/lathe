@@ -22,6 +22,7 @@ namespace graphics {
 		int32_t thin = -1;
 		gpu::buffer points;
 		int64_t points_at = 0;
+		uint64_t shifted = 0;
 		gpu::bind_set look;
 		int32_t first_index = 0;
 		int32_t index_count = 0;

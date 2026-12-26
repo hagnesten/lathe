@@ -1702,6 +1702,13 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	fine = fine && lampshades_load ( paint.meshes, list ) && stowing_upload ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && showing_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
 
+	int64_t shifting = 0;
+
+	for ( int32_t s = 0; s < paint.scene_count; s++ )
+		shifting += shifting_wanted ( paint.meshes, paint.scenes [ s ].view.items.data ( ), paint.scenes [ s ].view.items.count ( ) );
+
+	fine = fine && shifting_turn ( paint.meshes, shifting );
+
 	still_order* still = paint.still;
 
 	for ( int32_t s = 0; fine && s < paint.scene_count; s++ ) {
@@ -1726,7 +1733,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		paint.meshes.finer = stock::log2 ( static_cast < float > ( target.width ) / static_cast < float > ( target.lit_width ) );
 		texels_snap ( request.view.view_projection, light.origin, request.view.items, request.view.looks );
 
-		fine = materials_upload ( paint.meshes, list ) && skies_air ( paint.meshes, list, light ) && ( !request.view.standing || ( standing_send ( paint.meshes.standing, list, *request.view.standing ) && palettes_send ( paint.meshes, list, *request.view.standing ) ) ) && ( paint.still || canvas_scene_shadows ( paint, list, request.view, target ) );
+		fine = materials_upload ( paint.meshes, list ) && shifting_run ( paint.meshes, list, request.view.items.data ( ), request.view.items.count ( ), light.time ) && skies_air ( paint.meshes, list, light ) && ( !request.view.standing || ( standing_send ( paint.meshes.standing, list, *request.view.standing ) && palettes_send ( paint.meshes, list, *request.view.standing ) ) ) && ( paint.still || canvas_scene_shadows ( paint, list, request.view, target ) );
 
 		if ( fine && !request.view.looks.empty ( ) && ( !meshes_samples ( paint.meshes, 1 ) || !texels_pass ( paint.texels, paint.meshes, list, request.view.view_projection, request.view.eye, light, request.view.items, request.view.looks ) ) ) {
 

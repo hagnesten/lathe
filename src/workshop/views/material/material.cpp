@@ -32,6 +32,7 @@ constinit const workshop::material_group workshop::material_groups [ MATERIAL_VI
 	{ "Cloth", { "cloth", "cloth_rough" }, 2 },
 	{ "Light inside", { "through", "soft", "soft_depth", "soft_spread" }, 4 },
 	{ "Own answer to light", { "shading" }, 1 },
+	{ "Own motion", { "moving", "moving_reach" }, 2 },
 	{ "Stretched highlights", { "stretch", "stretch_turn" }, 2 },
 	{ "Hair", { "hair", "hair_lift" }, 2 },
 	{ "Eye", { "iris", "iris_deep" }, 2 },

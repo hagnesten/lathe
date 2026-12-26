@@ -15,7 +15,7 @@
 #define MATERIAL_WORN 7
 #define MATERIAL_LAYERS 3
 #define MATERIAL_CHOICES 3
-#define MATERIAL_FIELDS 51
+#define MATERIAL_FIELDS 53
 #define MATERIAL_KNOBS_MOST 64
 
 namespace models {
@@ -137,6 +137,8 @@ namespace models {
 		stock::text from;
 		stock::text code;
 		stock::text shading;
+		stock::text moving;
+		float moving_reach = 1.0f;
 		stock::list < material_knob > knobs;
 		stock::list < material_link > links;
 		stock::list < material > over;

@@ -62,6 +62,8 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `layers` | none | a picture whose red, green and blue say where each layer lies |
 | `layer_edge` | 0 | 0 follows the picture's soft edges, toward 1 cuts them sharp at half |
 | `shading` | none | a `.shade` file that says how the surface [answers light](#its-own-answer-to-light) |
+| `moving` | none | a `.shade` file that [moves the points](#moved-by-code) of a model |
+| `moving_reach` | 1 | how many meters that code may carry a point away from the model, 0 to 100 |
 
 Paths start at the game's folder. See-through and added surfaces are drawn after the solid ones, farthest first, and cast no shadow.
 
@@ -324,6 +326,42 @@ float3 respond ( surface made, surface_place at, light_ray ray ) {
 | `open` | how much of it arrives: 0 in shadow and on the side turned away, 1 in the open |
 
 `made` is the surface after its pictures, layers and code, and `at` its place, as for [code](#painted-by-code). The function also runs on the side turned away and in shadow, so a drawn shadow can keep a color; it runs for each light, so that color adds up too. It has values and pictures of its own like other code, set with `set`. Light from the sky, mirrors, glow and fog stay the engine's; a high `rough` keeps the sky's reflection out of a drawn look. A material can have both `code` or a graph and `shading`, and materials made from it inherit both.
+
+## Moved by code
+
+![Jellyfish pulsing over a sea floor, two rays gliding with bent wings and weed leaning in the current, each moved by a few lines of code](../media/deep.png)
+
+`moving "code/drift.shade"` names a function that says where each point of a model goes, for things that swim, breathe, ripple or grow without a skeleton:
+
+```
+[material] uniform drift { float strong; }
+
+float3 move ( moving_point from ) {
+	float turn = from.time * 0.8 + from.middle.x * 0.6;
+	return from.at + float3 ( sin ( turn - from.at.y ), 0.0, 0.0 ) * from.at.y * drift.strong;
+}
+```
+
+| `moving_point` | Meaning |
+| --- | --- |
+| `at` | where the point is in the model, in the model's own meters |
+| `normal` | which way the surface faces there |
+| `uv` | the point's place in the picture, before `tiling` and `offset` |
+| `middle` | where the entity is in the scene, so that neighbors can move apart in time |
+| `time` | the seconds the game has run |
+| `own` | the four numbers of the entity ([below](#numbers-of-one-entity)) |
+
+What it returns is the point's new place in the model; the entity's position, turn and scale come after. It has values and pictures of its own like other code, set with `set`. A picture is read with `sample_level ( name, mesh_picture_filter, from.uv, 0.0 )`, so a height picture can push a surface out.
+
+The points are moved once a frame, before anything is drawn, so the picture, shadows, mirrors and [traced rays](play.md#traced-reflections) all show the same shape. The way the surface faces is worked out again from the function itself, so light follows the new shape. A model with a skeleton or blend shapes is moved first and bent by its bones after.
+
+- It works on a `model_3d`. A `mesh_3d` has points only at its corners and stays as it is; `sway` and `flutter` move those.
+- A model bends only where it has points, and one moved by code keeps all of them however far away it is.
+- Set `moving_reach` to the farthest the code carries a point. Shadows use it to find things that reach into a light from outside.
+- Up to a million points and 64 files of code are moved in a frame. What does not fit is drawn still, and the Console says so.
+- Physics, clicks in the editor and [stills](play.md#stills) use the model as it is in its file.
+
+Saving the code changes the scene, and after a mistake the last code that worked goes on, as for [code](#painted-by-code).
 
 ## Live pictures
 

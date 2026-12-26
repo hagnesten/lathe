@@ -609,7 +609,7 @@ void workshop::graphing_load ( graphing_sheet& sheet, const project& game ) {
 	}
 
 	if ( coded )
-		compiling_ask ( sheet.bench, { browsing_root ( game ), graphics::paint_ask { sheet.path }, sheet.use } );
+		compiling_ask ( sheet.bench, { browsing_root ( game ), graphics::paint_ask { sheet.path }, stock::text ( ), sheet.use } );
 
 	sheet.stamp = graphing_stamp ( sheet );
 

@@ -457,13 +457,13 @@ void workshop::surfacing_load ( surfacing_sheet& sheet, const project& game ) {
 	if ( models::material_load ( browsing_root ( game ), sheet.path, sheet.laid, sheet.files, sheet.problem ) && os::file_load ( sheet.files [ 0 ], bytes ) == os::file_error::NONE )
 		models::material_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), sheet.own, sheet.problem );
 
-	bool coded = sheet.problem.empty ( ) && ( !sheet.laid.code.empty ( ) || !sheet.laid.shading.empty ( ) );
+	bool coded = sheet.problem.empty ( ) && ( !sheet.laid.code.empty ( ) || !sheet.laid.shading.empty ( ) || !sheet.laid.moving.empty ( ) );
 
 	if ( other || !coded )
 		sheet.paint = graphics::paint_program ( );
 
 	if ( coded )
-		compiling_ask ( sheet.bench, { browsing_root ( game ), graphics::paints_ask ( sheet.laid ) } );
+		compiling_ask ( sheet.bench, { browsing_root ( game ), graphics::paints_ask ( sheet.laid ), sheet.laid.moving } );
 
 	sheet.stamp = surfacing_stamp ( sheet );
 

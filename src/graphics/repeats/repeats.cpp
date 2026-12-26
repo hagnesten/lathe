@@ -38,7 +38,7 @@ bool graphics::repeats_out_of_view ( const mesh_drawer& drawer, const mesh_model
 
 	const material_slot* look = materials_find ( drawer, item.material );
 
-	if ( !item.pose.empty ( ) || item.animated || !file.skinning.morphs.empty ( ) || ( look && look->sway + look->flutter > 0.0f ) )
+	if ( !item.pose.empty ( ) || item.animated || !file.skinning.morphs.empty ( ) || ( look && ( look->shift >= 0 || look->sway + look->flutter > 0.0f ) ) )
 		return false;
 
 	float middle [ 3 ];
@@ -112,6 +112,7 @@ bool graphics::repeats_gather ( mesh_drawer& drawer, const mesh_item* items, int
 	made.item = at;
 	made.slot = slot;
 	made.paint = casters_only ? -1 : materials_paint ( drawer, item.material );
+	made.shifted = shifting_key ( drawer, item );
 	meshes_file_pose ( file, item, state.deltas );
 
 	if ( !meshes_item_points ( drawer, slot, item, false, made.points, made.points_at ) ) {
@@ -155,7 +156,7 @@ bool graphics::repeats_gather ( mesh_drawer& drawer, const mesh_item* items, int
 
 		float allowed = details_allowed ( drawer.details, made.made.model, file.low, file.high );
 
-		if ( wind_place ( drawer, item, file.low [ 1 ], file.high [ 1 ], made.made ) )
+		if ( wind_place ( drawer, item, file.low [ 1 ], file.high [ 1 ], made.made ) || made.shifted )
 			allowed = 0.0f;
 
 		int32_t picked = details_pick ( part, allowed, drawer.details.fade, picks );

@@ -1,6 +1,7 @@
 #include "workshop/compiling/compiling.h"
 #include "graphics/filters/filters.h"
 #include "graphics/living/living.h"
+#include "graphics/shifting/shifting.h"
 
 void workshop::compiling_make ( const compile_ask& ask, graphics::paint_program& out ) {
 
@@ -8,8 +9,18 @@ void workshop::compiling_make ( const compile_ask& ask, graphics::paint_program&
 		graphics::filters_compile ( ask.root, ask.paint.code, out );
 	else if ( ask.use == models::wire_use::LIVE )
 		graphics::living_compile ( ask.root, ask.paint.code, out );
-	else
+	else if ( ask.moving.empty ( ) || !graphics::paints_named ( ask.paint ).empty ( ) )
 		graphics::paints_compile ( ask.root, ask.paint, graphics::paint_use::MESH, out );
+	else
+		out = graphics::paint_program ( );
+
+	if ( ask.moving.empty ( ) )
+		return;
+
+	graphics::paint_program moving;
+
+	graphics::shifting_compile ( ask.root, ask.moving, moving );
+	graphics::shifting_add ( moving, out );
 
 }
 

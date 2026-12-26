@@ -176,7 +176,7 @@ void program::editing_material_browse ( const doing_state& state, workshop::shel
 	stock::text relative;
 	stock::writer line;
 	bool material = field == "path" || field == "from" || ( field.starts ( "layer" ) && field != "layers" );
-	bool shading = field == "shading";
+	bool shading = field == "shading" || field == "moving";
 	bool code = field == "code" || shading;
 	const char* title = material ? "Pick a material" : code ? "Pick the code" : "Pick a picture";
 	const char* kinds = material ? "Materials" : shading ? "Shader code" : code ? "Shader code and graphs" : "Pictures and films";

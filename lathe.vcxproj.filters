@@ -2110,6 +2110,9 @@
     <Filter Include="src\graphics\shelves">
       <UniqueIdentifier>{FFF9BAB9-EB48-0C9E-7EBA-06150A3D8B34}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\shifting">
+      <UniqueIdentifier>{F8E42DB6-836D-98B8-71FB-455B0234DD6B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\shines">
       <UniqueIdentifier>{26D4D44A-5FEA-3F83-781D-1100FCD1A229}</UniqueIdentifier>
     </Filter>
@@ -8649,6 +8652,9 @@
     <ClCompile Include="src\graphics\shelves\shelves.cpp">
       <Filter>src\graphics\shelves</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\shifting\shifting.cpp">
+      <Filter>src\graphics\shifting</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\shines\shines.cpp">
       <Filter>src\graphics\shines</Filter>
     </ClCompile>
@@ -14779,6 +14785,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\shelves\shelves.h">
       <Filter>src\graphics\shelves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\shifting\shifting.h">
+      <Filter>src\graphics\shifting</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\shines\shines.h">
       <Filter>src\graphics\shines</Filter>

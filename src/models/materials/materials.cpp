@@ -57,6 +57,8 @@ constinit const models::material_field models::material_fields [ MATERIAL_FIELDS
 	{ "vary_turn", material_kind::NUMBER, __builtin_offsetof ( material, vary_turn ), 1, 0.0f, 180.0f, "How many degrees the seed may turn the picture either way" },
 	{ "vary_place", material_kind::NUMBER, __builtin_offsetof ( material, vary_place ), 1, 0.0f, 1.0f, "How far the seed may slide the picture; 1 is anywhere" },
 	{ "shading", material_kind::SHADING, 0, 1, 0.0f, 0.0f, "A .shade file whose respond function says how it answers each light; empty is the engine's own" },
+	{ "moving", material_kind::SHADING, 1, 1, 0.0f, 0.0f, "A .shade file whose move function says where each point of a model goes; empty leaves them in place" },
+	{ "moving_reach", material_kind::NUMBER, __builtin_offsetof ( material, moving_reach ), 1, 0.0f, 100.0f, "How many meters the code moves a point at most, for the shadows" },
 	{ "flat_picture", material_kind::CHOICE, __builtin_offsetof ( material, flat_picture ), 1, 0.0f, 0.0f, "The picture a 2D entity that has one of its own shows: its own, or this material's", { "own", "material" } }
 
 };
@@ -138,13 +140,13 @@ bool models::material_linked ( const material& of ) {
 
 stock::text& models::material_path ( material& of, const material_field& field ) {
 
-	return field.kind == material_kind::SHADING ? of.shading : field.kind == material_kind::LAYER ? of.layers [ field.offset ] : of.pictures [ field.offset ];
+	return field.kind == material_kind::SHADING ? ( field.offset ? of.moving : of.shading ) : field.kind == material_kind::LAYER ? of.layers [ field.offset ] : of.pictures [ field.offset ];
 
 }
 
 const stock::text& models::material_path ( const material& of, const material_field& field ) {
 
-	return field.kind == material_kind::SHADING ? of.shading : field.kind == material_kind::LAYER ? of.layers [ field.offset ] : of.pictures [ field.offset ];
+	return field.kind == material_kind::SHADING ? ( field.offset ? of.moving : of.shading ) : field.kind == material_kind::LAYER ? of.layers [ field.offset ] : of.pictures [ field.offset ];
 
 }
 

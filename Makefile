@@ -689,6 +689,7 @@ SOURCES = \
 	src/graphics/sheaves/sheaves.cpp \
 	src/graphics/sheets/sheets.cpp \
 	src/graphics/shelves/shelves.cpp \
+	src/graphics/shifting/shifting.cpp \
 	src/graphics/shines/shines.cpp \
 	src/graphics/showing/showing.cpp \
 	src/graphics/shrouding/shrouding.cpp \
@@ -2762,6 +2763,7 @@ HEADERS = \
 	src/graphics/sheaves/sheaves.h \
 	src/graphics/sheets/sheets.h \
 	src/graphics/shelves/shelves.h \
+	src/graphics/shifting/shifting.h \
 	src/graphics/shines/shines.h \
 	src/graphics/showing/showing.h \
 	src/graphics/shrouding/shrouding.h \

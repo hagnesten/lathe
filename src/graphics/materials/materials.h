@@ -62,6 +62,7 @@ namespace graphics {
 		gpu::buffer values;
 		material_buffer told;
 		int32_t paint = -1;
+		int32_t shift = -1;
 		gpu::buffer paint_values;
 		int32_t paint_room = 0;
 		gpu::buffer over_values;

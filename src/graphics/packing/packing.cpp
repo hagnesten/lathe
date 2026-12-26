@@ -2,6 +2,7 @@
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/paints/paints.h"
+#include "graphics/shifting/shifting.h"
 #include "models/loading/loading.h"
 #include "content/packs/mounting/mounting.h"
 #include "image/decoding/decoding.h"
@@ -51,6 +52,15 @@ void graphics::packing_material ( pack_crew& crew, const stock::text& root, cons
 
 	if ( !look.code.empty ( ) || !look.shading.empty ( ) )
 		paints_compile ( root, paints_ask ( look ), paint_use::MESH, paint );
+
+	if ( !look.moving.empty ( ) ) {
+
+		paint_program moving;
+
+		shifting_compile ( root, look.moving, moving );
+		shifting_add ( moving, paint );
+
+	}
 
 	for ( const paint_picture& one : paint.pictures )
 		packing_picture ( crew, root, paints_picture ( look, one ), one.shown, look.packing, keys );

@@ -3,6 +3,7 @@
 #include "graphics/meshes/meshes.h"
 #include "graphics/pictures/pictures.h"
 #include "graphics/shadows/shadows.h"
+#include "graphics/shifting/shifting.h"
 #include "gpu/frames/frames.h"
 #include "gpu/formats/formats.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -153,6 +154,7 @@ void graphics::materials_fill ( mesh_drawer& drawer, material_slot& made ) {
 		made.pictures [ p ] = made.failed ? stock::name ( ) : stock::name ( made.look.pictures [ p ] );
 
 	made.paint = made.failed ? -1 : paints_file ( drawer, made.look );
+	made.shift = made.failed ? -1 : shifting_file ( drawer, made.look );
 
 }
 
@@ -226,6 +228,7 @@ void graphics::materials_wear ( mesh_drawer& drawer, material_slot& one, const m
 	one.version = ++drawer.look_changes;
 	one.gathered = false;
 	one.paint = paints_file ( drawer, look );
+	one.shift = shifting_file ( drawer, look );
 
 	for ( int32_t p = 0; p < MATERIAL_PICTURES; p++ )
 		one.pictures [ p ] = stock::name ( look.pictures [ p ] );
@@ -282,6 +285,8 @@ void graphics::materials_gather ( mesh_drawer& drawer ) {
 
 		if ( one.finish.wanted )
 			finishes_gather ( drawer, one );
+
+		shifting_gather ( drawer, one );
 
 		if ( one.paint < 0 )
 			continue;
@@ -588,7 +593,7 @@ bool graphics::materials_wall ( const mesh_drawer& drawer, stock::name path ) {
 
 	const material_slot* look = materials_find ( drawer, path );
 
-	return path.empty ( ) || ( look && look->paint < 0 && models::material_solid ( look->look ) && look->look.cutout <= 0.0f && look->sway + look->flutter <= 0.0f );
+	return path.empty ( ) || ( look && look->paint < 0 && models::material_solid ( look->look ) && look->look.cutout <= 0.0f && look->sway + look->flutter <= 0.0f && look->shift < 0 );
 
 }
 

@@ -1644,7 +1644,7 @@ void graphics::meshes_file_make ( mesh_drawer& drawer, mesh_model_slot& made ) {
 	gpu::buffer_desc indices;
 
 	points.size = static_cast < int64_t > ( made.data.vertices.count ( ) ) * SOLIDS_POINT_BYTES;
-	points.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_COPY_TARGET | GPU_BUFFER_COPY_SOURCE;
+	points.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_STORAGE | GPU_BUFFER_COPY_TARGET | GPU_BUFFER_COPY_SOURCE;
 	points.name = "model points";
 	indices.size = static_cast < int64_t > ( made.data.indices.count ( ) ) * 4;
 	indices.uses = GPU_BUFFER_INDEX | GPU_BUFFER_COPY_TARGET | GPU_BUFFER_COPY_SOURCE;
@@ -1714,7 +1714,7 @@ int32_t graphics::meshes_file_spare ( const mesh_drawer& drawer ) {
 int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path ) {
 
 	stock::text wanted = stock::path_normalize ( path );
-	int32_t done = materials_reload ( drawer, wanted ) + lampshades_reload ( drawer, wanted ) + living_reload ( drawer, wanted ) + showing_reload ( drawer, wanted ) + stowing_reload ( drawer, wanted );
+	int32_t done = materials_reload ( drawer, wanted ) + lampshades_reload ( drawer, wanted ) + living_reload ( drawer, wanted ) + shifting_reload ( drawer, wanted ) + showing_reload ( drawer, wanted ) + stowing_reload ( drawer, wanted );
 
 	for ( int32_t i = drawer.files.count ( ) - 1; i >= 0; i-- ) {
 
@@ -2140,19 +2140,23 @@ bool graphics::meshes_item_points ( mesh_drawer& drawer, int32_t slot, const mes
 	buffer = bound ? file.skinning.bound : file.points;
 	offset = 0;
 
-	if ( file.skinning.morphs.empty ( ) )
-		return true;
-
 	stock::list < float > weights;
 
-	meshes_file_weights ( file, item, weights );
+	if ( !file.skinning.morphs.empty ( ) )
+		meshes_file_weights ( file, item, weights );
 
-	if ( !skinning_weighted ( file.skinning, weights, file.weight_firsts ) )
-		return true;
+	if ( !file.skinning.morphs.empty ( ) && skinning_weighted ( file.skinning, weights, file.weight_firsts ) ) {
 
-	uint64_t key = skinning_hash ( meshes_pose_key ( item ), weights.data ( ), static_cast < int64_t > ( weights.count ( ) ) * 4 );
+		uint64_t key = skinning_hash ( meshes_pose_key ( item ), weights.data ( ), static_cast < int64_t > ( weights.count ( ) ) * 4 );
 
-	return skinning_points ( drawer.skinned, slot, key, file.skinning, weights, file.weight_firsts, bound, buffer, offset );
+		if ( !skinning_points ( drawer.skinned, slot, key, file.skinning, weights, file.weight_firsts, bound, buffer, offset ) )
+			return false;
+
+	}
+
+	shifting_find ( drawer, item, bound, buffer, offset );
+
+	return true;
 
 }
 
@@ -2164,7 +2168,7 @@ bool graphics::meshes_body_unseen ( const mesh_drawer& drawer, const mesh_model_
 	float middle [ 3 ] = { };
 	float radius = 0.0f;
 
-	if ( file.skinning.reaches.empty ( ) || ( look && look->sway + look->flutter > 0.0f ) )
+	if ( file.skinning.reaches.empty ( ) || ( look && ( look->shift >= 0 || look->sway + look->flutter > 0.0f ) ) )
 		return false;
 
 	if ( !file.skinning.morphs.empty ( ) ) {
@@ -2271,7 +2275,7 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 
 			float allowed = details_allowed ( drawer.details, placed.model, file.low, file.high );
 
-			if ( wind_place ( drawer, items [ i ], file.low [ 1 ], file.high [ 1 ], placed ) )
+			if ( wind_place ( drawer, items [ i ], file.low [ 1 ], file.high [ 1 ], placed ) || shifting_key ( drawer, items [ i ] ) != 0 )
 				allowed = 0.0f;
 
 			detail_pick picks [ 2 ];
@@ -3031,6 +3035,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	decals_end ( drawer );
 	paints_end ( drawer );
 	living_end ( drawer );
+	shifting_end ( drawer );
 	sampling_drop ( drawer.on, drawer.opaque );
 
 	for ( int32_t i = 0; i < 2; i++ ) {
