@@ -91,8 +91,14 @@ void play::navigating_step ( world::world& in, float step ) {
 
 	}
 
-	for ( navigating_mesh& one : meshes )
+	for ( navigating_mesh& one : meshes ) {
+
+		lathe::nav_mesh_3d desc;
+
 		one.usable = navigating_view ( in, one.one, one.view );
+		one.around = navigating_read_mesh ( in, one.one, desc ) && desc.around > 0.0f ? desc.around : 0.0f;
+
+	}
 
 	navigating_agents ( in, step, meshes );
 
@@ -512,11 +518,18 @@ bool play::navigating_build ( world::world& in, world::entity mesh, bool fresh )
 	navigation::mesh_view check;
 	bool valid = baked && navigation::mesh_view_bytes ( baked, size, check );
 
-	if ( !fresh && valid && desc.built == hash )
+	navigation::mesh_settings settings;
+	stock::list < navigation::tile_place > places;
+	bool near = stock::is_finite ( desc.around ) && desc.around > 0.0f;
+
+	navigating_settings ( desc, settings );
+
+	bool missing = near && navigating_around ( in, mesh, desc, settings, valid && !fresh ? &check : nullptr, places );
+
+	if ( !fresh && valid && desc.built == hash && !missing )
 		return false;
 
 	navigation::source_set sources;
-	navigation::mesh_settings settings;
 	navigation::mesh made;
 	navigation::tile_work work;
 	stock::list < uint8_t > bytes;
@@ -524,7 +537,6 @@ bool play::navigating_build ( world::world& in, world::entity mesh, bool fresh )
 	uint8_t kinds [ SOURCES_AREAS ];
 
 	navigating_sources ( in, inputs, sources, costs, kinds );
-	navigating_settings ( desc, settings );
 
 	if ( fresh || !valid || !navigation::mesh_unpack ( baked, size, made ) ) {
 
@@ -534,7 +546,7 @@ bool play::navigating_build ( world::world& in, world::entity mesh, bool fresh )
 	}
 
 	stock::bytes_copy ( made.kinds, kinds, SOURCES_AREAS );
-	navigation::tiles_update ( settings, costs, sources, made, work, &inputs.found );
+	navigation::tiles_update ( settings, costs, sources, made, work, &inputs.found, near ? &places : nullptr );
 	navigation::mesh_pack ( made, bytes );
 
 	bool same = valid && size == bytes.count ( ) && stock::bytes_equal ( baked, bytes.data ( ), size );
@@ -551,6 +563,172 @@ bool play::navigating_build ( world::world& in, world::entity mesh, bool fresh )
 	stock::bytes_copy ( cell + __builtin_offsetof ( lathe::nav_mesh_3d, baked ), &handle, 8 );
 
 	return !same;
+
+}
+
+int64_t play::navigating_tile ( double at, float width ) {
+
+	return static_cast < int64_t > ( stock::floor ( stock::clamp ( at / static_cast < double > ( width ), -1000000.0, 1000000.0 ) ) );
+
+}
+
+bool play::navigating_around ( world::world& in, world::entity mesh, const lathe::nav_mesh_3d& desc, const navigation::mesh_settings& settings, const navigation::mesh_view* now, stock::list < navigation::tile_place >& out ) {
+
+	const float width = navigation::mesh_tile_width ( settings );
+	const int64_t rings = stock::clamp ( stock::floor_to_int32 ( stock::min ( desc.around / width, 1000.0f ) ) + 1, 1, NAVIGATING_RINGS_MOST );
+	const int32_t most = stock::max ( desc.a_tick, 1 );
+	stock::list < world::entity > found;
+	stock::list < uint64_t > centers;
+	stock::list < uint64_t > near;
+	stock::list < uint64_t > kept;
+	uint32_t own = world::scene_of ( in, mesh );
+
+	auto key = [ ] ( int64_t x, int64_t z ) {
+
+		return static_cast < uint64_t > ( z + 0x7FFFFFFF ) << 32 | static_cast < uint64_t > ( x + 0x7FFFFFFF );
+
+	};
+
+	auto x_of = [ ] ( uint64_t from ) {
+
+		return static_cast < int64_t > ( from & 0xFFFFFFFFull ) - 0x7FFFFFFF;
+
+	};
+
+	auto z_of = [ ] ( uint64_t from ) {
+
+		return static_cast < int64_t > ( from >> 32 ) - 0x7FFFFFFF;
+
+	};
+
+	auto once = [ ] ( stock::list < uint64_t >& all ) {
+
+		stock::list < uint64_t > single;
+
+		stock::sort_stable ( all, [ ] ( uint64_t a, uint64_t b ) { return a < b; } );
+
+		for ( uint64_t one : all )
+			if ( single.empty ( ) || single.back ( ) != one )
+				single.push ( one );
+
+		all = stock::move ( single );
+
+	};
+
+	out.clear ( );
+	navigating_sorted ( in, in.types.nav_agent_3d, found );
+
+	for ( world::entity one : found ) {
+
+		lathe::nav_agent_3d agent;
+		uint32_t theirs = world::scene_of ( in, one );
+
+		if ( !world::cells_read ( in, one, in.types.nav_agent_3d, agent ) || ( own != SCENE_NONE && theirs != SCENE_NONE && own != theirs ) )
+			continue;
+
+		world::entity named = world::cells_link ( in, agent.mesh );
+
+		if ( named.valid ( ) && !( named == mesh ) )
+			continue;
+
+		world::placed_transform placed = drawing_place ( in, one );
+
+		if ( stock::is_finite ( placed.position.x ) && stock::is_finite ( placed.position.z ) )
+			centers.push ( key ( navigating_tile ( placed.position.x, width ), navigating_tile ( placed.position.z, width ) ) );
+
+	}
+
+	once ( centers );
+
+	auto away = [ & ] ( int64_t x, int64_t z ) {
+
+		int64_t least = 0x7FFFFFFF;
+
+		for ( uint64_t one : centers )
+			least = stock::min ( least, stock::max ( stock::abs ( x_of ( one ) - x ), stock::abs ( z_of ( one ) - z ) ) );
+
+		return least;
+
+	};
+
+	for ( uint64_t one : centers )
+		for ( int64_t z = -rings; z <= rings; z++ )
+			for ( int64_t x = -rings; x <= rings; x++ )
+				near.push ( key ( x_of ( one ) + x, z_of ( one ) + z ) );
+
+	once ( near );
+
+	bool missing = false;
+	int32_t made = 0;
+
+	for ( int64_t ring = 0; ring <= rings; ring++ ) {
+
+		for ( uint64_t one : near ) {
+
+			int32_t x = static_cast < int32_t > ( x_of ( one ) );
+			int32_t z = static_cast < int32_t > ( z_of ( one ) );
+
+			if ( ( now && navigation::mesh_find_range ( *now, x, z ) != MESH_NONE ) || away ( x, z ) != ring )
+				continue;
+
+			missing = true;
+
+			if ( now && ring > 0 && made >= most )
+				continue;
+
+			kept.push ( one );
+			made++;
+
+		}
+
+	}
+
+	for ( int32_t i = 0; now && i < now->range_count; i++ ) {
+
+		const navigation::mesh_range& one = now->ranges [ i ];
+
+		if ( centers.empty ( ) || away ( one.x, one.z ) <= rings + 1 )
+			kept.push ( key ( one.x, one.z ) );
+
+	}
+
+	once ( kept );
+
+	for ( uint64_t one : kept )
+		if ( out.count ( ) < TILES_MOST )
+			out.push ( { static_cast < int32_t > ( x_of ( one ) ), static_cast < int32_t > ( z_of ( one ) ) } );
+
+	return missing;
+
+}
+
+bool play::navigating_toward ( const navigation::mesh_view& view, navigation::route_search& search, const navigating_walker& walker, float around, navigation::path_result& out ) {
+
+	const float width = navigation::mesh_tile_width ( view.settings );
+	const stock::vector3 target = { walker.agent.target.x, walker.agent.target.y, walker.agent.target.z };
+	const stock::vector3 along = target - walker.at;
+	const float far = stock::length ( along );
+	const float most = stock::min ( around + width, far );
+	const stock::vector3 reach = { width * 0.5f, NAVIGATING_TOWARD_REACH, width * 0.5f };
+	bool more = false;
+
+	if ( !( far > 0.0f ) || navigation::mesh_find_range ( view, stock::floor_to_int32 ( target.x / width ), stock::floor_to_int32 ( target.z / width ) ) != MESH_NONE )
+		return false;
+
+	for ( int32_t i = NAVIGATING_TOWARD_TRIES; i > 0; i-- ) {
+
+		stock::vector3 aim = walker.at + along * ( most / far * static_cast < float > ( i ) / NAVIGATING_TOWARD_TRIES );
+		navigation::closest_hit hit;
+
+		if ( !navigation::queries_closest ( view, aim, reach, navigating_table ( walker ), hit ) || stock::length ( target - hit.point ) >= far )
+			continue;
+
+		if ( navigation::routes_find ( view, search, walker.at, hit.point, { NAVIGATING_REACH, view.settings.agent_height, NAVIGATING_REACH }, navigating_table ( walker ), out, more ) )
+			return true;
+
+	}
+
+	return false;
 
 }
 
@@ -678,7 +856,7 @@ bool play::navigating_onward ( const navigation::mesh_view& view, const navigati
 
 }
 
-void play::navigating_plan ( const navigation::mesh_view& view, navigation::route_search& search, navigating_walker& walker ) {
+void play::navigating_plan ( const navigation::mesh_view& view, navigation::route_search& search, navigating_walker& walker, float around ) {
 
 	navigation::path_result found;
 	const stock::vector3 reach = { NAVIGATING_REACH, view.settings.agent_height, NAVIGATING_REACH };
@@ -691,6 +869,13 @@ void play::navigating_plan ( const navigation::mesh_view& view, navigation::rout
 
 	bool more = false;
 	bool way = navigation::routes_find ( view, search, walker.at, target, reach, navigating_table ( walker ), found, more );
+
+	if ( !way && around > 0.0f ) {
+
+		way = navigating_toward ( view, search, walker, around, found );
+		more = true;
+
+	}
 
 	walker.agent.more = way && more;
 
@@ -845,7 +1030,7 @@ void play::navigating_walk ( const navigation::mesh_view& view, navigating_walke
 
 	auto arrive = [ & ] ( ) {
 
-		agent.state = lathe::NAV_AGENT_ARRIVED;
+		agent.state = agent.more ? lathe::NAV_AGENT_BLOCKED : lathe::NAV_AGENT_ARRIVED;
 		agent.velocity = lathe::vector3 ( );
 
 	};
@@ -1326,7 +1511,7 @@ void play::navigating_agents ( world::world& in, float step, const stock::list <
 		bool lost = agent.state == lathe::NAV_AGENT_MOVING && navigating_corners ( walker ) == 0;
 
 		if ( meshes [ walker.mesh ].rebuilt || agent.state == lathe::NAV_AGENT_IDLE || stale || lost || navigating_onward ( view, walker ) )
-			navigating_plan ( view, search, walker );
+			navigating_plan ( view, search, walker, meshes [ walker.mesh ].around );
 
 		if ( agent.state == lathe::NAV_AGENT_MOVING )
 			navigating_walk ( view, walker, step );

@@ -3432,6 +3432,8 @@ The ground that `nav_agent_3d` entities can walk on, built from the scene by its
 | `tile_cells` | `int32_t` | `64` | Cells across each square tile of the mesh (8.0 to 1024.0) |
 | `from` | `uint32_t` | `NAV_MESH_3D_SCENE` | The whole scene, only the entities under this one, or only those marked as still |
 | `layers` | `uint32_t` | `0xFFFFFFFFu` | A mask of the collider layers that count |
+| `around` | `float` | `0.0f` | Builds only the ground this near to agents, in meters; 0 builds all of it |
+| `a_tick` | `int32_t` | `4` | How many new tiles are built a tick at most with around; the tiles agents stand on are always built at once |
 
 ### nav_way
 

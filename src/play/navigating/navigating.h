@@ -11,6 +11,7 @@
 #include "navigation/meshes/mesh/mesh.h"
 #include "navigation/finding/paths/paths.h"
 #include "navigation/finding/routes/routes.h"
+#include "navigation/building/tiles/tiles.h"
 #include "sdk/lathe/lathe.h"
 
 #define NAVIGATING_SYSTEM "lathe_navigation"
@@ -20,6 +21,9 @@
 #define NAVIGATING_TURN_LEAST 0.05f
 #define NAVIGATING_JUMP_NEAR 0.02f
 #define NAVIGATING_FALL 19.62f
+#define NAVIGATING_RINGS_MOST 16
+#define NAVIGATING_TOWARD_TRIES 8
+#define NAVIGATING_TOWARD_REACH 1000.0f
 #define NAVIGATING_CLIMB_PACE 0.5f
 #define NAVIGATING_PLAN_AGAIN 0xFFFFFFFEu
 #define NAVIGATING_AREA_FIRST 2
@@ -60,6 +64,7 @@ namespace play {
 		navigation::mesh_view view;
 		bool usable = false;
 		bool rebuilt = false;
+		float around = 0.0f;
 
 	};
 
@@ -117,6 +122,12 @@ namespace play {
 
 	void navigating_sources ( const world::world& in, navigating_inputs& inputs, navigation::source_set& out, float* costs, uint8_t* kinds );
 
+	bool navigating_around ( world::world& in, world::entity mesh, const lathe::nav_mesh_3d& desc, const navigation::mesh_settings& settings, const navigation::mesh_view* now, stock::list < navigation::tile_place >& out );
+
+	int64_t navigating_tile ( double at, float width );
+
+	bool navigating_toward ( const navigation::mesh_view& view, navigation::route_search& search, const navigating_walker& walker, float around, navigation::path_result& out );
+
 	bool navigating_build ( world::world& in, world::entity mesh, bool fresh );
 
 	bool navigating_view ( const world::world& in, world::entity mesh, navigation::mesh_view& out );
@@ -133,7 +144,7 @@ namespace play {
 
 	bool navigating_place_on ( const navigation::mesh_view& view, navigating_walker& walker );
 
-	void navigating_plan ( const navigation::mesh_view& view, navigation::route_search& search, navigating_walker& walker );
+	void navigating_plan ( const navigation::mesh_view& view, navigation::route_search& search, navigating_walker& walker, float around = 0.0f );
 
 	bool navigating_onward ( const navigation::mesh_view& view, const navigating_walker& walker );
 

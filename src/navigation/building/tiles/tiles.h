@@ -40,6 +40,13 @@ namespace navigation {
 
 	};
 
+	struct tile_place {
+
+		int32_t x = 0;
+		int32_t z = 0;
+
+	};
+
 	struct tile_change {
 
 		int32_t rebuilt = 0;
@@ -65,7 +72,7 @@ namespace navigation {
 
 	void tiles_build_one ( const mesh_settings& settings, const source_set& sources, int32_t x, int32_t z, tile_work& work, mesh_tile& out );
 
-	tile_change tiles_update ( const mesh_settings& settings, const float* costs, const source_set& sources, mesh& inout, tile_work& work, const leap_set* leaps = nullptr );
+	tile_change tiles_update ( const mesh_settings& settings, const float* costs, const source_set& sources, mesh& inout, tile_work& work, const leap_set* leaps = nullptr, const stock::list < tile_place >* only = nullptr );
 
 	tile_change tiles_build_all ( const mesh_settings& settings, const float* costs, const source_set& sources, mesh& out, const leap_set* leaps = nullptr );
 

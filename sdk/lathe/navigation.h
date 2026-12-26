@@ -26,6 +26,8 @@ namespace lathe {
 		int32_t tile_cells = 64;
 		uint32_t from = NAV_MESH_3D_SCENE;
 		uint32_t layers = 0xFFFFFFFFu;
+		float around = 0.0f;
+		int32_t a_tick = 4;
 		uint64_t built = 0;
 		buffer < uint8_t > baked;
 

@@ -46,6 +46,8 @@ namespace world {
 		ROWS_FIELD ( lathe::nav_mesh_3d, tile_cells, .least = 8.0, .most = 1024.0, .tip = "Cells across each square tile of the mesh" ),
 		ROWS_FIELD ( lathe::nav_mesh_3d, from, .names = rows_names < lathe::nav_mesh_3d_from > ( ), .tip = "The whole scene, only the entities under this one, or only those marked as still" ),
 		ROWS_FIELD ( lathe::nav_mesh_3d, layers, .tip = "A mask of the collider layers that count" ),
+		ROWS_FIELD ( lathe::nav_mesh_3d, around, .least = 0.0, .tip = "Builds only the ground this near to agents, in meters; 0 builds all of it" ),
+		ROWS_FIELD ( lathe::nav_mesh_3d, a_tick, .least = 1.0, .tip = "How many new tiles are built a tick at most with around; the tiles agents stand on are always built at once" ),
 		ROWS_FIELD ( lathe::nav_mesh_3d, built ),
 		ROWS_FIELD ( lathe::nav_mesh_3d, baked )
 

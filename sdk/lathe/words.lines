@@ -1707,6 +1707,8 @@ nav_agent_3d_state.NAV_AGENT_MOVING "It is on its way"
 nav_agent_3d_state.NAV_AGENT_ARRIVED "It is there"
 nav_agent_3d_state.NAV_AGENT_BLOCKED "There is no way there"
 nav_mesh_3d "The ground that `nav_agent_3d` entities can walk on, built from the scene by itself"
+nav_mesh_3d.around "Builds only the ground this near to agents, in meters; 0 builds all of it"
+nav_mesh_3d.a_tick "How many new tiles are built a tick at most with `around`"
 nav_mesh_3d.built inner
 nav_mesh_3d.baked inner
 nav_agent_3d "Walks to a target over a `nav_mesh_3d`, around what is in the way"

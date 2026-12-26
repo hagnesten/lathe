@@ -18,6 +18,8 @@ An entity with a `nav_mesh_3d` holds one navigation mesh for one size of agent:
 | `tile_cells` | 64 | the mesh is built in square tiles this many cells across (8 to 1024) |
 | `from` | scene | scene builds from the whole scene; children only from the entity and the entities under it; still only from what is marked as [still](editor.md#still-and-moving-entities) |
 | `layers` | all | a mask of the collider layers that count |
+| `around` | 0 | builds only the ground this near to agents, in meters; 0 builds all of it. See [below](#ground-only-where-it-is-needed) |
+| `a_tick` | 4 | how many new tiles are built a tick at most with `around` |
 | `built`, `baked` | | written by the engine: a hash of what the mesh was built from, and the mesh itself |
 
 What the mesh is built from:
@@ -33,6 +35,12 @@ Dynamic and kinematic bodies are left out, so crates that are pushed around and 
 The build rasterizes the solids' triangles into columns of voxels, marks the tops that are walkable (gentle enough, with room above, and joined to their neighbors by steps no higher than `climb`), pulls the walkable area back from walls and drops by `agent_radius`, splits it into regions, traces their outlines, and cuts them into convex polygons of up to six sides linked to their neighbors. Each tile is built on its own with a border of extra cells, and the polygons along a tile's edge are joined to those of the next tile.
 
 The engine system `lathe_navigation` runs on each tick. It hashes the settings and everything the mesh is built from, their places, sizes and shapes included, and when the hash differs from `built` it builds again only the tiles that something changed in. Moving a wall rebuilds the tiles it left and the tiles it came to on the next tick; a scene that stands still costs only the hash. The baked mesh is kept in `baked`, a buffer in the world's store, so it is saved with the scene, snapshotted, rewound and replayed with everything else. A mesh baked in the editor is used as it is when the game starts, as long as the scene has not changed since.
+
+### Ground only where it is needed
+
+In a large or endless world, set `around` on the `nav_mesh_3d` to the meters of ground that agents need around them, such as 40. Only the tiles that near to an agent are built then, a few a tick (`a_tick`), and the tiles they stand on at once. Tiles that no agent is near to anymore are dropped a little later, so an agent that walks back and forth over a tile's edge builds nothing twice. The mesh is then not limited in size, and nothing has to be baked before the game starts.
+
+An agent whose target lies beyond that ground walks straight toward it as far as the ground reaches, and plans on as more is built. It knows only what is built: a wall longer than `around` can stop it, and it is `blocked` there. Lead agents with far targets along points of a road, or give the mesh more room. `around` reaches at most 16 tiles.
 
 ## Agents
 
@@ -176,7 +184,7 @@ void pick_door ( lathe::query < lathe::entity, guard&, const lathe::position& > 
 
 		for ( auto [ one, spot ] : doors ) {
 
-			float far = ways.length ( at.at, spot.at, who );
+			float far = ways.length ( at.value.single ( ), spot.value.single ( ), who );
 
 			if ( far >= 0.0f && far < best )
 				best = far;

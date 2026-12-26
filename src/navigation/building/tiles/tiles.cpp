@@ -202,7 +202,7 @@ bool navigation::tiles_same_jumps ( const stock::list < jump >& a, const stock::
 
 }
 
-navigation::tile_change navigation::tiles_update ( const mesh_settings& settings, const float* costs, const source_set& sources, mesh& inout, tile_work& work, const leap_set* leaps ) {
+navigation::tile_change navigation::tiles_update ( const mesh_settings& settings, const float* costs, const source_set& sources, mesh& inout, tile_work& work, const leap_set* leaps, const stock::list < tile_place >* only ) {
 
 	tile_change change;
 	mesh_settings settled = settings;
@@ -258,39 +258,43 @@ navigation::tile_change navigation::tiles_update ( const mesh_settings& settings
 	int32_t z_last = -1;
 
 	tiles_index ( sources, work.index );
-	tiles_extent ( settled, sources, x_first, z_first, x_last, z_last );
 
-	for ( int32_t z = z_first; z <= z_last; z++ ) {
+	if ( !only )
+		tiles_extent ( settled, sources, x_first, z_first, x_last, z_last );
 
-		for ( int32_t x = x_first; x <= x_last; x++ ) {
+	int32_t wide = x_last - x_first + 1;
+	int32_t places = only ? only->count ( ) : wide * ( z_last - z_first + 1 );
 
-			tiles_overlapping ( sources, work.index, tiles_area ( settled, x, z ), work.solids, work.volumes );
+	for ( int32_t i = 0; i < places; i++ ) {
 
-			if ( work.solids.empty ( ) )
-				continue;
+		int32_t x = only ? ( *only ) [ i ].x : x_first + i % wide;
+		int32_t z = only ? ( *only ) [ i ].z : z_first + i / wide;
 
-			uint64_t hash = tiles_hash ( settled, sources, work.solids, work.volumes, x, z );
-			int32_t old = mesh_find_tile ( inout, x, z );
+		tiles_overlapping ( sources, work.index, tiles_area ( settled, x, z ), work.solids, work.volumes );
 
-			if ( old != MESH_NONE && inout.tiles [ old ].hash == hash ) {
+		if ( work.solids.empty ( ) && !only )
+			continue;
 
-				stayed [ old ] = 1;
-				next.push ( stock::move ( inout.tiles [ old ] ) );
-				change.kept++;
+		uint64_t hash = tiles_hash ( settled, sources, work.solids, work.volumes, x, z );
+		int32_t old = mesh_find_tile ( inout, x, z );
 
-				continue;
+		if ( old != MESH_NONE && inout.tiles [ old ].hash == hash ) {
 
-			}
+			stayed [ old ] = 1;
+			next.push ( stock::move ( inout.tiles [ old ] ) );
+			change.kept++;
 
-			mesh_tile made;
-
-			tiles_build_one ( settled, sources, x, z, work, made );
-			made.hash = hash;
-			dirty.push ( { x, z } );
-			next.push ( stock::move ( made ) );
-			change.rebuilt++;
+			continue;
 
 		}
+
+		mesh_tile made;
+
+		tiles_build_one ( settled, sources, x, z, work, made );
+		made.hash = hash;
+		dirty.push ( { x, z } );
+		next.push ( stock::move ( made ) );
+		change.rebuilt++;
 
 	}
 
