@@ -465,6 +465,9 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 
 	}
 
+	if ( type == in.types.blockout_3d && field.name == "stamp" )
+		return;
+
 	if ( type == in.types.path_3d && ( field.name == "points" || field.name == "count" ) ) {
 
 		if ( field.name == "count" )

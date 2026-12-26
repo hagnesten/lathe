@@ -865,6 +865,39 @@ A line through points with a road, a river, a fence or a bent model along it
 | `solid` | `bool` | `true` | Things stand on it and run into it; water never is |
 | `upright` | `bool` | `true` | Pieces stand straight up on slopes |
 
+### block_shape
+
+The shape of a `block_3d`
+
+| Value | What it does |
+| --- | --- |
+| `BLOCK_BOX` | A box |
+| `BLOCK_RAMP` | A slope that rises along x |
+| `BLOCK_CYLINDER` | A round pillar |
+| `BLOCK_CONE` | A round pillar that ends in a point |
+| `BLOCK_STAIRS` | Steps that rise along x |
+
+### blockout_3d
+
+Makes one solid model of the blocks below it, for trying out a level
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `material` | `text` |  | The material of the blocks that name none |
+| `stamp` | `uint32_t` | `0` | What the blocks looked like when it was last built; the editor keeps it |
+| `solid` | `bool` | `true` | Things stand on it and run into it |
+
+### block_3d
+
+A shape that is added to the `blockout_3d` above it or cut out of it. The entity's scale is its size
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `shape` | `uint32_t` | `BLOCK_BOX` | A `block_shape` |
+| `sides` | `uint32_t` | `16` | How many sides a cylinder or cone has, and how many steps stairs have (3.0 to 32.0) |
+| `material` | `text` |  | The material of its faces, also of the walls it cuts; empty takes the blockout's |
+| `cut` | `bool` | `false` | Takes its shape out of the blocks before it instead of adding to them |
+
 ### path_parts
 
 ```cpp

@@ -504,6 +504,8 @@ namespace world {
 		int32_t resting = TYPES_NONE;
 		int32_t stays = TYPES_NONE;
 		int32_t path_3d = TYPES_NONE;
+		int32_t blockout_3d = TYPES_NONE;
+		int32_t block_3d = TYPES_NONE;
 		int32_t still = TYPES_NONE;
 		int32_t scene_region = TYPES_NONE;
 		int32_t scene_visitor = TYPES_NONE;

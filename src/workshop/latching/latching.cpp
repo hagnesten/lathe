@@ -20,6 +20,14 @@ void workshop::latching_root ( latch_shelf& shelf, const stock::text& root ) {
 
 }
 
+void workshop::latching_forget ( latch_shelf& shelf, const stock::text& path ) {
+
+	for ( int32_t i = shelf.models.count ( ) - 1; i >= 0; i-- )
+		if ( shelf.models [ i ].path == path || stock::path_join ( shelf.root, shelf.models [ i ].path ) == path )
+			shelf.models.remove ( i );
+
+}
+
 const workshop::latch_mesh* workshop::latching_mesh ( latch_shelf& shelf, const world::world& in, world::entity one ) {
 
 	if ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) ) {
@@ -32,7 +40,9 @@ const workshop::latch_mesh* workshop::latching_mesh ( latch_shelf& shelf, const 
 
 	}
 
-	if ( in.types.mesh_3d < 0 || !world::world_has ( in, one, in.types.mesh_3d ) )
+	bool block = in.types.block_3d >= 0 && world::world_has ( in, one, in.types.block_3d );
+
+	if ( !block && ( in.types.mesh_3d < 0 || !world::world_has ( in, one, in.types.mesh_3d ) ) )
 		return nullptr;
 
 	if ( shelf.solids.empty ( ) ) {
@@ -64,7 +74,8 @@ const workshop::latch_mesh* workshop::latching_mesh ( latch_shelf& shelf, const 
 
 	uint32_t shape = 0;
 
-	stock::bytes_copy ( &shape, world::world_read ( in, one, in.types.mesh_3d ), 4 );
+	if ( !block )
+		stock::bytes_copy ( &shape, world::world_read ( in, one, in.types.mesh_3d ), 4 );
 
 	return shape < static_cast < uint32_t > ( shelf.solids.count ( ) ) ? &shelf.solids [ static_cast < int32_t > ( shape ) ] : nullptr;
 

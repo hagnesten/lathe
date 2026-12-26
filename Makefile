@@ -1868,6 +1868,7 @@ SOURCES = \
 	src/workshop/bending/bending.cpp \
 	src/workshop/bindings/bindings.cpp \
 	src/workshop/blanks/blanks.cpp \
+	src/workshop/blocking/blocking.cpp \
 	src/workshop/bodies/bodies.cpp \
 	src/workshop/bookmarking/bookmarking.cpp \
 	src/workshop/browsing/browsing.cpp \
@@ -1964,6 +1965,7 @@ SOURCES = \
 	src/workshop/machining/machining.cpp \
 	src/workshop/makers/makers.cpp \
 	src/workshop/making/making.cpp \
+	src/workshop/masonry/masonry.cpp \
 	src/workshop/mcp/mcp.cpp \
 	src/workshop/measuring/measuring.cpp \
 	src/workshop/menu_marks/menu_marks.cpp \
@@ -2087,6 +2089,7 @@ SOURCES = \
 	src/workshop/views/animation/animation.cpp \
 	src/workshop/views/assistant/assistant.cpp \
 	src/workshop/views/beckoning/beckoning.cpp \
+	src/workshop/views/blocking/blocking.cpp \
 	src/workshop/views/body/body.cpp \
 	src/workshop/views/bones/bones.cpp \
 	src/workshop/views/cels/cels.cpp \
@@ -4139,6 +4142,7 @@ HEADERS = \
 	src/workshop/bending/bending.h \
 	src/workshop/bindings/bindings.h \
 	src/workshop/blanks/blanks.h \
+	src/workshop/blocking/blocking.h \
 	src/workshop/bodies/bodies.h \
 	src/workshop/bookmarking/bookmarking.h \
 	src/workshop/browsing/browsing.h \
@@ -4236,6 +4240,7 @@ HEADERS = \
 	src/workshop/machining/machining.h \
 	src/workshop/makers/makers.h \
 	src/workshop/making/making.h \
+	src/workshop/masonry/masonry.h \
 	src/workshop/mcp/mcp.h \
 	src/workshop/measuring/measuring.h \
 	src/workshop/menu_marks/menu_marks.h \
@@ -4360,6 +4365,7 @@ HEADERS = \
 	src/workshop/views/animation/animation.h \
 	src/workshop/views/assistant/assistant.h \
 	src/workshop/views/beckoning/beckoning.h \
+	src/workshop/views/blocking/blocking.h \
 	src/workshop/views/body/body.h \
 	src/workshop/views/bones/bones.h \
 	src/workshop/views/cels/cels.h \

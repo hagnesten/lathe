@@ -934,6 +934,7 @@ void program::editing_assets ( doing_state& state, workshop::shell& made, graphi
 	for ( const stock::text& one : reload ) {
 
 		animation::shelf_forget ( one.get ( ) );
+		workshop::latching_forget ( made.latches, one );
 		play::forming_forget ( one.get ( ) );
 		play::taking_forget ( one.get ( ) );
 		content::holding_again ( one );

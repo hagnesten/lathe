@@ -33,6 +33,7 @@
 #include "workshop/views/hollowing/hollowing.h"
 #include "workshop/views/landscaping/landscaping.h"
 #include "workshop/views/paving/paving.h"
+#include "workshop/views/blocking/blocking.h"
 #include "workshop/views/stepping/stepping.h"
 #include "workshop/views/physics/physics.h"
 #include "workshop/views/aiming/aiming.h"
@@ -96,7 +97,7 @@ bool workshop::views_space_wanted ( const world::world& in, uint32_t scene ) {
 
 bool workshop::views_space_counts ( const world::world& in, world::entity one, bool& solid ) {
 
-	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) ) || ( in.types.voxels_3d >= 0 && world::world_has ( in, one, in.types.voxels_3d ) ) || views_landscaping_shown ( in, one );
+	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) ) || ( in.types.voxels_3d >= 0 && world::world_has ( in, one, in.types.voxels_3d ) ) || ( in.types.block_3d >= 0 && world::world_has ( in, one, in.types.block_3d ) ) || views_landscaping_shown ( in, one );
 
 	const int32_t kinds [ 22 ] = { in.types.light_grid_3d, in.types.line_3d, in.types.splats_3d, in.types.flat_mirror_3d, in.types.camera_3d, in.types.light_3d, in.types.wind_3d, in.types.fog_3d, in.types.mist_3d, in.types.surround_3d, in.types.cloud_3d, in.types.decal_3d, in.types.zone_3d, in.types.collider_3d, in.types.joint_3d, in.types.rope_3d, in.types.soft_pin_3d, in.types.drops_3d, in.types.liquid_spout_3d, in.types.liquid_meter_3d, in.types.vehicle_wheel, in.types.force_zone_3d };
 
@@ -344,7 +345,7 @@ uint64_t workshop::views_space_pick ( shell& made, const world::world& in, const
 		bool solid = false;
 		float hit = 0.0f;
 
-		if ( !one.valid ( ) || !journal_holds ( *made.doc, world::scene_of ( in, one ) ) || !views_space_counts ( in, one, solid ) || !hiding_pickable ( made.hiding, in, one ) )
+		if ( !one.valid ( ) || !journal_holds ( *made.doc, world::scene_of ( in, one ) ) || views_blocking_made ( in, one ) || !views_space_counts ( in, one, solid ) || !hiding_pickable ( made.hiding, in, one ) )
 			continue;
 
 		if ( !views_space_hit_box ( views_space_body ( made, in, one ), solid ? 0.0f : SPACE_GIZMO * 2.0f, from, toward, hit ) || !views_hollowing_met ( in, one, from, toward, hit ) || !views_landscaping_met ( in, one, from, toward, hit ) )
@@ -1037,6 +1038,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 			views_hollowing_draw ( made, *in, eye, accent, view.over_lines );
 			views_landscaping_draw ( made, *in, eye, accent, view.over_lines );
 			views_paving_lines ( made, *in, eye, accent, view.over_lines );
+			views_blocking_lines ( made, *in, chosen, eye, view.over_lines );
 
 			if ( !made.play.playing && !fitting && !views_hollowing_scene ( made, *in ) && !views_landscaping_scene ( made, *in ) ) {
 

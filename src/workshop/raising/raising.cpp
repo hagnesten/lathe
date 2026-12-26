@@ -1,4 +1,5 @@
 #include "workshop/raising/raising.h"
+#include "workshop/blocking/blocking.h"
 #include "workshop/errands/errands.h"
 #include "workshop/scripting/scripting.h"
 #include "world/cells/cells.h"
@@ -53,6 +54,7 @@ void workshop::raising_step ( void* self, document& doc ) {
 		return;
 
 	raising_strays ( doc );
+	blocking_step ( doc );
 
 	for ( int32_t i = 0; i < doc.pending.ops.count ( ); i++ ) {
 

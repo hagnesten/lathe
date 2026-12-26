@@ -45,6 +45,8 @@ namespace workshop {
 
 	void latching_root ( latch_shelf& shelf, const stock::text& root );
 
+	void latching_forget ( latch_shelf& shelf, const stock::text& path );
+
 	const latch_mesh* latching_mesh ( latch_shelf& shelf, const world::world& in, world::entity one );
 
 	const latch_mesh* latching_model ( latch_shelf& shelf, const char* path );

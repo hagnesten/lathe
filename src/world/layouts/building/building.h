@@ -29,4 +29,28 @@ namespace world {
 
 	};
 
+	template < >
+	inline constexpr const char* rows_words < lathe::block_shape > [ ] = { "box", "ramp", "cylinder", "cone", "stairs" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::blockout_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::blockout_3d, material, .asset = TYPES_ASSET_MATERIAL, .tip = "The material of the blocks that name none" ),
+		ROWS_FIELD ( lathe::blockout_3d, stamp, .tip = "What the blocks looked like when it was last built; the editor keeps it" ),
+		ROWS_FIELD ( lathe::blockout_3d, solid, .tip = "Things stand on it and run into it" ),
+		ROWS_FIELD ( lathe::blockout_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::block_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::block_3d, shape, .names = rows_names < lathe::block_shape > ( ) ),
+		ROWS_FIELD ( lathe::block_3d, sides, .least = 3.0, .most = 32.0, .tip = "How many sides a cylinder or cone has, and how many steps stairs have" ),
+		ROWS_FIELD ( lathe::block_3d, material, .asset = TYPES_ASSET_MATERIAL, .tip = "The material of its faces, also of the walls it cuts; empty takes the blockout's" ),
+		ROWS_FIELD ( lathe::block_3d, cut, .tip = "Takes its shape out of the blocks before it instead of adding to them" ),
+		ROWS_FIELD ( lathe::block_3d, spare, .spare = true )
+
+	};
+
 }

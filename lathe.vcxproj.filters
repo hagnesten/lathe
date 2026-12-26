@@ -6064,6 +6064,9 @@
     <Filter Include="src\workshop\blanks">
       <UniqueIdentifier>{478D69F4-FEC8-760B-02A7-9860FD620B42}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\blocking">
+      <UniqueIdentifier>{42B6D1FF-786D-6EFC-D926-A0D26595DA3E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\bodies">
       <UniqueIdentifier>{50A09475-4F0E-93E0-763B-97BC671B096A}</UniqueIdentifier>
     </Filter>
@@ -6354,6 +6357,9 @@
     </Filter>
     <Filter Include="src\workshop\making">
       <UniqueIdentifier>{2E1D1A4D-1AAE-B4A6-363F-8BAA8A13BD3A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\masonry">
+      <UniqueIdentifier>{5214345B-84BF-5106-D9EC-22476D59641B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\mcp">
       <UniqueIdentifier>{00B71280-93F0-B4F1-4ECF-CCA1B8BFE14A}</UniqueIdentifier>
@@ -6732,6 +6738,9 @@
     </Filter>
     <Filter Include="src\workshop\views\beckoning">
       <UniqueIdentifier>{3492C765-ABA6-B0AB-66AA-0668AAD6BD10}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\blocking">
+      <UniqueIdentifier>{46B9EDDB-FABC-B641-3ACA-A0AAD8A4B47C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\body">
       <UniqueIdentifier>{2DA19C15-AE1A-2179-3633-E1FFADA2BC2E}</UniqueIdentifier>
@@ -12594,6 +12603,9 @@
     <ClCompile Include="src\workshop\blanks\blanks.cpp">
       <Filter>src\workshop\blanks</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\blocking\blocking.cpp">
+      <Filter>src\workshop\blocking</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\bodies\bodies.cpp">
       <Filter>src\workshop\bodies</Filter>
     </ClCompile>
@@ -12881,6 +12893,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\making\making.cpp">
       <Filter>src\workshop\making</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\masonry\masonry.cpp">
+      <Filter>src\workshop\masonry</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\mcp\mcp.cpp">
       <Filter>src\workshop\mcp</Filter>
@@ -13250,6 +13265,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\beckoning\beckoning.cpp">
       <Filter>src\workshop\views\beckoning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\blocking\blocking.cpp">
+      <Filter>src\workshop\views\blocking</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\body\body.cpp">
       <Filter>src\workshop\views\body</Filter>
@@ -19361,6 +19379,9 @@
     <ClInclude Include="src\workshop\blanks\blanks.h">
       <Filter>src\workshop\blanks</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\blocking\blocking.h">
+      <Filter>src\workshop\blocking</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\bodies\bodies.h">
       <Filter>src\workshop\bodies</Filter>
     </ClInclude>
@@ -19651,6 +19672,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\making\making.h">
       <Filter>src\workshop\making</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\masonry\masonry.h">
+      <Filter>src\workshop\masonry</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\mcp\mcp.h">
       <Filter>src\workshop\mcp</Filter>
@@ -20023,6 +20047,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\beckoning\beckoning.h">
       <Filter>src\workshop\views\beckoning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\blocking\blocking.h">
+      <Filter>src\workshop\views\blocking</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\body\body.h">
       <Filter>src\workshop\views\body</Filter>

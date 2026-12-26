@@ -39,6 +39,35 @@ namespace lathe {
 
 	};
 
+	enum block_shape : uint32_t {
+
+		BLOCK_BOX,
+		BLOCK_RAMP,
+		BLOCK_CYLINDER,
+		BLOCK_CONE,
+		BLOCK_STAIRS
+
+	};
+
+	struct blockout_3d {
+
+		text material;
+		uint32_t stamp = 0;
+		bool solid = true;
+		bool spare [ 3 ] = { };
+
+	};
+
+	struct block_3d {
+
+		uint32_t shape = BLOCK_BOX;
+		uint32_t sides = 16;
+		text material;
+		bool cut = false;
+		bool spare [ 7 ] = { };
+
+	};
+
 	inline int32_t path_parts ( const path_3d& path ) {
 
 		int32_t count = static_cast < int32_t > ( path.count < LATHE_PATH_POINTS ? path.count : LATHE_PATH_POINTS );

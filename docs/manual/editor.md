@@ -753,6 +753,24 @@ With `ground` on, everything lies on the [terrain](#terrain), whatever height th
 
 Roads, rivers and bent models are written as models into the `built` folder of the game, one for each path. So they draw, collide, take baked light, count for navigation and ship as any model does, and nothing is computed when the game starts. Commit the folder with the rest. Undo brings back the model too. A file whose path was deleted stays, and can be removed in the Content view.
 
+### Blockouts
+
+A blockout tries out a level with plain blocks before there is art. **Entity > World > New blockout** (`blockout_make`) makes one with a first box. **Entity > World > Add block** (`block_add shape=stairs`) adds a box, ramp, cylinder, cone or stairs on top of the selected block, and `block_add shape=box cut=true` takes one out, for doors, windows and tunnels.
+
+| To | Do |
+| --- | --- |
+| Move, turn or size a block | the tools of the scene view, as for any entity. The Sides tool pulls one side |
+| Turn a block into a hole or back | **Entity > World > Cut or fill with block**, or `cut` in the Inspector |
+| Give it a material | `material` of its `block_3d`. The walls that a cut leaves take the cut's material |
+| Change the look of all the rest | `material` of the `blockout_3d` |
+| Change the number of steps or round sides | `sides`, 3 to 32 |
+
+The blocks count from top to bottom as the Hierarchy lists them: a cut takes from the blocks above it, and a block below it fills in again. Drag them in the Hierarchy to change that. While a blockout or a block of it is selected, thin lines show the others, and red ones the cuts. A hidden block is left out.
+
+What stands in the scene is one solid model for each material, with only the outer faces, written into the `built` folder as with [paths](#paths). So a blockout draws, collides and ships like any model. It is built again when a block is moved, added, removed or changed. A blockout holds 256 blocks and 1024 pieces, where each step of stairs is a piece; a large level is better made of several, because only the one that changed is built.
+
+A texture lies on the faces in meters, and does not stretch when a block is sized. To replace a blockout with art, put the art beside it and delete it, or release it with **Entity > Built objects** to keep the plain model.
+
 ### Patterns
 
 ![Four copies of a crate's pattern, their icons blue in the hierarchy, one of them recolored with the mark beside its color that puts the pattern's back](../media/patterns.png)

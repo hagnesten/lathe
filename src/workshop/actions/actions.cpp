@@ -11,6 +11,7 @@
 #include "workshop/hollowing/hollowing.h"
 #include "workshop/landscaping/landscaping.h"
 #include "workshop/paving/paving.h"
+#include "workshop/blocking/blocking.h"
 #include "workshop/stepping/stepping.h"
 #include "workshop/stilling/stilling.h"
 #include "workshop/hairs/hairs.h"
@@ -1124,6 +1125,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	hollowing_register ( registry );
 	landscaping_register ( registry );
 	paving_register ( registry );
+	blocking_register ( registry );
 	stepping_register ( registry );
 	figures_register ( registry );
 	bodies_register ( registry );
