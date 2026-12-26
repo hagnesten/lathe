@@ -73,6 +73,7 @@ namespace graphics {
 		bool layered = false;
 		bool holed = false;
 		bool traced = false;
+		bool walked = false;
 
 	};
 

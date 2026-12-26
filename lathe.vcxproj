@@ -2868,6 +2868,14 @@
       <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
       <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\traced\sprouting\sprouting.cpp">
+      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\graphics\traced\walking\walking.cpp">
+      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\trims\trims.cpp">
       <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
       <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
@@ -9133,6 +9141,8 @@
     <ClInclude Include="src\graphics\traced\settling\settling.h" />
     <ClInclude Include="src\graphics\traced\sheeting\sheeting.h" />
     <ClInclude Include="src\graphics\traced\sources\sources.h" />
+    <ClInclude Include="src\graphics\traced\sprouting\sprouting.h" />
+    <ClInclude Include="src\graphics\traced\walking\walking.h" />
     <ClInclude Include="src\graphics\trims\trims.h" />
     <ClInclude Include="src\graphics\turning\turning.h" />
     <ClInclude Include="src\graphics\vision\vision.h" />

@@ -684,7 +684,7 @@ namespace world {
 	inline constexpr field_row rows_fields < lathe::spill_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::spill_3d, strength, .least = 0.0, .most = 4.0, .tip = "How much of the light that lit things and the open sky throw on a surface it takes; 1 is what they really throw, 0 is off" ),
-		ROWS_FIELD ( lathe::spill_3d, rays, .least = 0.0, .most = 1.0, .tip = "How finely rays look for that light: 1 from every pixel, 0.5 from every other, 0 sends none. Needs a graphics card that traces rays" ),
+		ROWS_FIELD ( lathe::spill_3d, rays, .least = 0.0, .most = 1.0, .tip = "How finely rays look for that light: 1 from every pixel, 0.5 from every other, 0 sends none. Works on every graphics card that runs compute steps" ),
 		ROWS_FIELD ( lathe::spill_3d, reach, .least = 1.0, .most = 100000.0, .tip = "Things farther from the camera than this are left out of what rays meet, in meters" ),
 		ROWS_FIELD ( lathe::spill_3d, spare, .spare = true )
 

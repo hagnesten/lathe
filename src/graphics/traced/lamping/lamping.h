@@ -49,7 +49,7 @@ namespace graphics {
 
 	};
 
-	bool lamping_begin ( lamping_drawer& drawer, gpu::device on );
+	bool lamping_begin ( lamping_drawer& drawer, gpu::device on, bool own );
 
 	void lamping_end ( lamping_drawer& drawer );
 

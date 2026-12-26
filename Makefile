@@ -778,6 +778,8 @@ SOURCES = \
 	src/graphics/traced/settling/settling.cpp \
 	src/graphics/traced/sheeting/sheeting.cpp \
 	src/graphics/traced/sources/sources.cpp \
+	src/graphics/traced/sprouting/sprouting.cpp \
+	src/graphics/traced/walking/walking.cpp \
 	src/graphics/trims/trims.cpp \
 	src/graphics/turning/turning.cpp \
 	src/graphics/vision/vision.cpp \
@@ -2946,6 +2948,8 @@ HEADERS = \
 	src/graphics/traced/settling/settling.h \
 	src/graphics/traced/sheeting/sheeting.h \
 	src/graphics/traced/sources/sources.h \
+	src/graphics/traced/sprouting/sprouting.h \
+	src/graphics/traced/walking/walking.h \
 	src/graphics/trims/trims.h \
 	src/graphics/turning/turning.h \
 	src/graphics/vision/vision.h \

@@ -1725,7 +1725,7 @@ values_3d "Up to four numbers or colors of an entity's material, changed for it 
 shared_value "A number or color that materials follow by its name"
 crease_3d "Darkens corners and creases, and lets lit things light what is near"
 mirror_3d "What smooth surfaces mirror"
-spill_3d "Lights surfaces by what lit things and the open sky throw at them, on cards that trace rays"
+spill_3d "Lights surfaces by what lit things and the open sky throw at them, found with rays"
 focus_3d "What a 3D camera is focused on, with the rest out of focus"
 motion_3d "Blurs what moves"
 detail_3d "How far off a model may be from its full shape when it is far away"

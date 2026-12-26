@@ -131,6 +131,7 @@ graphics::liquid_look& graphics::liquids_look ( mesh_drawer& drawer, int32_t pai
 	paint_program program;
 
 	ask.traced = drawer.met != nullptr;
+	ask.walked = drawer.walks;
 	liquids_drop ( drawer, made );
 	made.paint = paint;
 	made.version = version;

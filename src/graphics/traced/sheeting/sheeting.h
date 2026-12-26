@@ -52,7 +52,7 @@ namespace graphics {
 
 	void sheeting_keep ( sheeting_state& state, const pool_state& pool, uint64_t key );
 
-	void sheeting_clear ( sheeting_state& state, sheeting_body& which );
+	void sheeting_clear ( sheeting_state& state, pool_state& pool, sheeting_body& which );
 
 	int32_t sheeting_find ( const sheeting_state& state, const pool_state& pool, uint64_t key, int64_t points, int64_t corners );
 

@@ -14,6 +14,8 @@
 
 namespace graphics {
 
+	struct walk_state;
+
 	struct pool_hole {
 
 		int64_t first = 0;
@@ -57,6 +59,7 @@ namespace graphics {
 		stock::list < pool_block > blocks;
 		uint64_t frame = 0;
 		int64_t triangles = 0;
+		walk_state* walk = nullptr;
 
 	};
 

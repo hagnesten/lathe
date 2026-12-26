@@ -1,4 +1,5 @@
 #include "graphics/traced/bending/bending.h"
+#include "graphics/traced/walking/walking.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/frames/frames.h"
 #include "stock/memory/bytes/bytes.h"
@@ -133,7 +134,7 @@ void graphics::bending_turn ( bending_state& state, pool_state& pool ) {
 void graphics::bending_drop ( bending_state& state, pool_state& pool, bend_body& which ) {
 
 	for ( const bend_shape& one : which.shapes )
-		gpu::ray_mesh_destroy ( state.on, one.mesh );
+		walking_drop ( *pool.walk, one.mesh );
 
 	pools_give ( pool.points, which.points_at );
 
@@ -292,14 +293,14 @@ bool graphics::bending_shape ( bending_state& state, pool_state& pool, gpu::comm
 			desc.indices_offset = ( corners + first_index ) * 4;
 			desc.index_count = index_count;
 			desc.name = "bent mesh";
-			gpu::ray_mesh_destroy ( state.on, found->mesh );
-			found->mesh = gpu::ray_mesh_make ( state.on, desc );
+			walking_drop ( *pool.walk, found->mesh );
+			found->mesh = walking_make ( *pool.walk, desc );
 			found->points = pool.points.data.value;
 			found->indices = pool.indices.data.value;
 
 		}
 
-		if ( !found->mesh.value || !gpu::ray_mesh_build ( list, found->mesh ) )
+		if ( !found->mesh.value || !walking_build ( *pool.walk, list, found->mesh ) )
 			return false;
 
 		found->key = of.key;

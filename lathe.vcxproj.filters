@@ -2389,6 +2389,12 @@
     <Filter Include="src\graphics\traced\sources">
       <UniqueIdentifier>{522AFFD6-6F42-2C28-D1E4-00758028A7C9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\traced\sprouting">
+      <UniqueIdentifier>{7A1DB07E-179A-4619-DEB8-7EB8860D9E66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\traced\walking">
+      <UniqueIdentifier>{205B3CA5-FDAF-6214-7BD0-8C2F44A544B9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\trims">
       <UniqueIdentifier>{B4A5E3F8-F84F-7053-5A11-4BA0078DDCEE}</UniqueIdentifier>
     </Filter>
@@ -9201,6 +9207,12 @@
     <ClCompile Include="src\graphics\traced\sources\sources.cpp">
       <Filter>src\graphics\traced\sources</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\traced\sprouting\sprouting.cpp">
+      <Filter>src\graphics\traced\sprouting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\traced\walking\walking.cpp">
+      <Filter>src\graphics\traced\walking</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\trims\trims.cpp">
       <Filter>src\graphics\trims</Filter>
     </ClCompile>
@@ -15616,6 +15628,12 @@
     </ClInclude>
     <ClInclude Include="src\graphics\traced\sources\sources.h">
       <Filter>src\graphics\traced\sources</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\traced\sprouting\sprouting.h">
+      <Filter>src\graphics\traced\sprouting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\traced\walking\walking.h">
+      <Filter>src\graphics\traced\walking</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\trims\trims.h">
       <Filter>src\graphics\trims</Filter>

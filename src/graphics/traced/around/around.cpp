@@ -9,12 +9,13 @@
 #include "stock/memory/bytes/bytes.h"
 #include "tools/profiler/marks/marks.h"
 
-bool graphics::around_begin ( around_state& state, gpu::device on ) {
+bool graphics::around_begin ( around_state& state, gpu::device on, bool own ) {
 
 	pools_begin ( state.pool, on );
+	state.pool.walk = &state.walk;
 	sheeting_begin ( state.sheeting, on );
 
-	return bending_begin ( state.bending, on );
+	return walking_begin ( state.walk, on, own ) && bending_begin ( state.bending, on );
 
 }
 
@@ -24,6 +25,7 @@ void graphics::around_end ( around_state& state ) {
 	bending_end ( state.bending, state.pool );
 	sheeting_end ( state.sheeting, state.pool );
 	pools_end ( state.pool );
+	walking_end ( state.walk );
 	state = around_state ( );
 
 }
@@ -35,6 +37,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 	const float low [ 3 ] = { -0.5f, -0.5f, -0.5f };
 	const float high [ 3 ] = { 0.5f, 0.5f, 0.5f };
 
+	walking_turn ( state.walk );
 	pools_turn ( state.pool );
 	bending_turn ( state.bending, state.pool );
 	sheeting_turn ( state.sheeting, state.pool );
@@ -611,7 +614,7 @@ bool graphics::around_build ( around_state& state, gpu::commands list ) {
 	if ( ( !state.pool.points.data.value && !pools_grow ( state.pool, list, state.pool.points, 1 ) ) || ( !state.pool.indices.data.value && !pools_grow ( state.pool, list, state.pool.indices, 1 ) ) )
 		return false;
 
-	if ( !state.scene.value || state.room < count ) {
+	if ( !state.walk.used && ( !state.scene.value || state.room < count ) ) {
 
 		int32_t room = state.room > 0 ? state.room : AROUND_FIRST_ITEMS;
 
@@ -624,6 +627,6 @@ bool graphics::around_build ( around_state& state, gpu::commands list ) {
 
 	}
 
-	return gpu::ray_scene_build ( list, state.scene, state.items.data ( ), count );
+	return walking_scene ( state.walk, list, state.scene, state.items.data ( ), count );
 
 }

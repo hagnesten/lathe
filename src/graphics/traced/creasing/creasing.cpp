@@ -36,19 +36,19 @@ constinit const char* const graphics::creasing_source =
 	"\tuint spot = ( apart & 1u ) | ( ( thread.y & 1u ) << 1u ) | ( ( apart & 2u ) << 1u ) | ( ( thread.y & 2u ) << 2u );\n"
 	"\tfloat hidden = 0.0;\n"
 	"\tfor ( uint i = 0u; i < 8u; i++ ) {\n"
-	"\t\tuint4 hit = trace ( met_scene, start, 0.0, creased_way ( i, spot, flat ), size.z );\n"
+	"\t\tuint4 hit = met_meet ( start, 0.0, creased_way ( i, spot, flat ), size.z );\n"
 	"\t\tif ( hit.y != 4294967295u )\n"
 	"\t\t\thidden += clamp ( 2.0 - 2.0 * as_float ( hit.x ) / size.z, 0.0, 1.0 );\n"
 	"\t}\n"
 	"\tstore ( creased_open, at, float4 ( 1.0 - hidden * 0.125, share, 0.0, 0.0 ) );\n"
 	"}\n";
 
-bool graphics::creasing_begin ( creasing_drawer& drawer, gpu::device on ) {
+bool graphics::creasing_begin ( creasing_drawer& drawer, gpu::device on, bool own ) {
 
 	const char* names [ CREASING_ITEMS ] = { "met_scene", "met_deep", "met_facing", "creased_open" };
 	shade::result code;
 	gpu::pipeline_desc desc;
-	stock::text source = stock::writer ( ).add ( facings_source ).add ( meeting_rays_source ).add ( creasing_source ).take ( );
+	stock::text source = stock::writer ( ).add ( facings_source ).add ( walking_source ( own ) ).add ( meeting_rays_source ).add ( creasing_source ).take ( );
 
 	drawer.on = on;
 
@@ -121,7 +121,7 @@ bool graphics::creasing_draw ( creasing_drawer& drawer, const around_state& arou
 	knobs.eye [ 3 ] = settings.rays_reach;
 	knobs.size [ 2 ] = settings.reach;
 	items [ 0 ].slot = drawer.bindings [ 0 ];
-	items [ 0 ].rays = around.scene;
+	walking_bind ( around.walk, around.scene, items [ 0 ] );
 
 	for ( int32_t i = 0; i < CREASING_ITEMS - 1; i++ ) {
 

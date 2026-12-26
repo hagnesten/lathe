@@ -1481,7 +1481,11 @@ A sunlit wall lights the shaded one across from it, a red carpet tints a white c
 | `rays` | 0.5 | how finely rays look for it: 1 from every pixel, 0.5 from every other across and down; 0 sends none |
 | `reach` | 300 | things farther from the camera than this are left out, in meters |
 
-It needs a graphics card that traces rays. On others, and with `rays` at 0, [rooms](#rooms-that-light-and-mirror) and the `bounce` of a `crease_3d` stand in for it; the game looks the same otherwise. Where rays do the work, the creases and rooms no longer change matte light, so both can stay in the scene for the cards that need them.
+Nothing is baked, and every graphics card that runs compute steps can do it. Cards made to trace rays use what they have for it. On others Lathe sorts the triangles of each thing into boxes within boxes on the card, once for a still thing and each frame for one that bends, and its shaders walk through those boxes. Up to 512 shapes a frame are sorted or fitted anew, so in a scene that has just opened some things may join a few frames later. Walking takes longer than the hardware does, so on such cards start with `rays` at 0.5.
+
+Three [project settings](simulation.md) steer it: `own_rays` turns bounced light without the hardware on or off, `own_rays_all` lets [mirrors](#traced-reflections), creases and [traced shadows](#shadows) trace without it too, and `card_rays` turned off treats every card as if it had none, to see on your own card what others will.
+
+Where no rays are traced, and with `rays` at 0, [rooms](#rooms-that-light-and-mirror) and the `bounce` of a `crease_3d` stand in for it; the game looks the same otherwise. Where rays do the work, the creases and rooms no longer change matte light, so both can stay in the scene for the cards that need them.
 
 Light goes on bouncing: what a ray meets shows the light it had in the frame before when the camera saw it there. What the camera did not see gives back one bounce and its share of the sky. The light is gathered over up to 32 frames while nothing changes, and over fewer where it does, so a lamp that is switched on brightens the corners around it over the next frames and not at once.
 
@@ -1552,7 +1556,7 @@ People, doors and thrown things hold no baked light. A light grid gives them the
 - A scene can have up to 16 grids. Where two overlap, the smaller one counts, so a large rough grid can hold a fine one for a room that needs it.
 - The grid holds the light of the sky, of glowing things and what surfaces throw. The sun and the lamps light moving things live, with their shadows, those with a `baked_3d` too.
 - In its box a grid lights things in place of the sky and of a `surround_3d`; what they mirror still comes from those.
-- Where a camera has `spill_3d`, its light is taken in place of the grid's on cards that trace rays.
+- Where a camera has `spill_3d`, its light is taken in place of the grid's wherever rays are traced.
 - A grid that is moved or changed shows only after the next bake.
 
 The Scene view shows the baked light by itself, and how fine it is as squares of one point each ([editor.md](editor.md#in-3d)).

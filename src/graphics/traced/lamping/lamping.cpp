@@ -53,7 +53,7 @@ constinit const char* const graphics::lamping_source =
 	"\tfloat far = length ( toward );\n"
 	"\tif ( dot ( toward, flat ) <= 0.0 || far <= 0.05 )\n"
 	"\t\treturn clear;\n"
-	"\tuint4 hit = trace ( met_scene, start, 0.0, toward / far, far - 0.05 );\n"
+	"\tuint4 hit = met_meet ( start, 0.0, toward / far, far - 0.05 );\n"
 	"\tif ( hit.y == 4294967295u )\n"
 	"\t\treturn clear;\n"
 	"\tfloat met = as_float ( hit.x );\n"
@@ -84,12 +84,12 @@ constinit const char* const graphics::lamping_source =
 	"\tstore ( lamped_open, at, float4 ( first.x, second.x, third.x, 1.0 ) );\n"
 	"}\n";
 
-bool graphics::lamping_begin ( lamping_drawer& drawer, gpu::device on ) {
+bool graphics::lamping_begin ( lamping_drawer& drawer, gpu::device on, bool own ) {
 
 	const char* names [ LAMPING_ITEMS ] = { "met_scene", "met_deep", "met_facing", "met_gloss", "met_hits", "lamped_open", "lamped_rows" };
 	shade::result code;
 	gpu::pipeline_desc desc;
-	stock::text source = stock::writer ( ).add ( facings_source ).add ( meeting_rays_source ).add ( lamping_source ).take ( );
+	stock::text source = stock::writer ( ).add ( facings_source ).add ( walking_source ( own ) ).add ( meeting_rays_source ).add ( lamping_source ).take ( );
 
 	drawer.on = on;
 	drawer.memory.name = "traced lamps";
@@ -321,7 +321,7 @@ bool graphics::lamping_draw ( lamping_drawer& drawer, const around_state& around
 	stock::bytes_copy ( written, rows, LAMPING_BYTES );
 	meeting_knobs_fill ( view, into, knobs );
 	items [ 0 ].slot = drawer.bindings [ 0 ];
-	items [ 0 ].rays = around.scene;
+	walking_bind ( around.walk, around.scene, items [ 0 ] );
 
 	for ( int32_t i = 0; i < LAMPING_ITEMS - 2; i++ ) {
 

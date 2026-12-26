@@ -16,6 +16,7 @@
 #include "gpu/drawing/drawing.h"
 #include "gpu/formats/formats.h"
 #include "content/packs/mounting/mounting.h"
+#include "graphics/traced/walking/walking.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
@@ -323,7 +324,9 @@ bool graphics::paints_compile ( const stock::text& root, const paint_ask& ask, p
 
 	if ( fine && ask.traced && as != paint_use::DECAL ) {
 
-		source = paints_source ( ask, as, meeting_source );
+		stock::text met = stock::writer ( ).add ( walking_source ( ask.walked ) ).add ( meeting_source ).take ( );
+
+		source = paints_source ( ask, as, met.get ( ) );
 		asked.source = source.get ( );
 		asked.entry = "met_pixel";
 		fine = shade::compile ( asked, out.met );
@@ -434,6 +437,7 @@ int32_t graphics::paints_file ( mesh_drawer& drawer, const models::material& loo
 	paint_ask ask = paints_ask ( look );
 
 	ask.traced = drawer.met != nullptr;
+	ask.walked = drawer.walks;
 	paints_compile ( drawer.content_root, ask, paint_use::MESH, read );
 
 	return paints_add ( drawer, read );
@@ -536,6 +540,7 @@ int32_t graphics::paints_reload ( mesh_drawer& drawer, const stock::text& path )
 		paint_ask ask = one.program.asked;
 
 		ask.traced = drawer.met != nullptr;
+		ask.walked = drawer.walks;
 		paints_compile ( drawer.content_root, ask, paint_use::MESH, read );
 		paints_fill ( drawer, one, read );
 

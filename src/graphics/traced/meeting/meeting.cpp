@@ -21,7 +21,6 @@ constinit const char* const graphics::meeting_rays_source =
 	"\tfloat4 sun;\n"
 	"}\n"
 	"\n"
-	"[pass] ray_scene met_scene;\n"
 	"[pass] texture2d met_deep;\n"
 	"[pass] texture2d met_facing;\n"
 	"\n"
@@ -73,12 +72,12 @@ constinit const char* const graphics::meeting_trace_source =
 	"\n"
 	"uint4 met_whole ( float3 start, float3 way ) {\n"
 	"\tfloat near = 0.0;\n"
-	"\tuint4 hit = trace ( met_scene, start, near, way, met_knobs.eye.w );\n"
+	"\tuint4 hit = met_meet ( start, near, way, met_knobs.eye.w );\n"
 	"\tfor ( uint i = 0u; i < 24u && hit.y != 4294967295u; i++ ) {\n"
 	"\t\tif ( ( as_uint ( met_rows [ uint ( met_knobs.sun.y ) + hit.y * 14u + 11u ].w ) & 2u ) == 0u )\n"
 	"\t\t\tbreak;\n"
 	"\t\tnear = as_float ( hit.x ) * 1.00001 + 0.00005;\n"
-	"\t\thit = trace ( met_scene, start, near, way, met_knobs.eye.w );\n"
+	"\t\thit = met_meet ( start, near, way, met_knobs.eye.w );\n"
 	"\t}\n"
 	"\treturn hit;\n"
 	"}\n"
@@ -152,7 +151,7 @@ constinit const char* const graphics::meeting_trace_source =
 	"\tif ( !matte && met_knobs.sun.x > 0.5 )\n"
 	"\t\thit = met_whole ( start, way );\n"
 	"\telse\n"
-	"\t\thit = trace ( met_scene, start, 0.0, way, met_knobs.eye.w );\n"
+	"\t\thit = met_meet ( start, 0.0, way, met_knobs.eye.w );\n"
 	"\tif ( hit.y == 4294967295u )\n"
 	"\t\thit = uint4 ( as_uint ( start.x ), 4294967295u, as_uint ( start.y ), as_uint ( start.z ) );\n"
 	"\tstore ( met_hits, at, hit );\n"
@@ -207,7 +206,7 @@ constinit const char* const graphics::meeting_clear_source =
 	"\tfloat near = 0.0;\n"
 	"\tuint left = uint ( met_knobs.sun.x ) + 1u;\n"
 	"\tfor ( uint i = 0u; i < 24u && left > 0u && near < far; i++ ) {\n"
-	"\t\tuint4 next = trace ( met_scene, start, near, way, far );\n"
+	"\t\tuint4 next = met_meet ( start, near, way, far );\n"
 	"\t\tif ( next.y == 4294967295u )\n"
 	"\t\t\tbreak;\n"
 	"\t\tnear = as_float ( next.x ) * 1.00001 + 0.00005;\n"
@@ -256,10 +255,12 @@ bool graphics::meeting_begin ( meeting_drawer& drawer, const mesh_drawer& meshes
 
 	shade::result code [ 8 ];
 	stock::writer whole;
-	stock::text trace = stock::writer ( ).add ( facings_source ).add ( meeting_rays_source ).add ( meeting_trace_source ).take ( );
-	stock::text clear = stock::writer ( ).add ( facings_source ).add ( meeting_rays_source ).add ( meeting_clear_source ).take ( );
+	stock::text trace = stock::writer ( ).add ( facings_source ).add ( walking_source ( meshes.walks ) ).add ( meeting_rays_source ).add ( meeting_trace_source ).take ( );
+	stock::text clear = stock::writer ( ).add ( facings_source ).add ( walking_source ( meshes.walks ) ).add ( meeting_rays_source ).add ( meeting_clear_source ).take ( );
 
-	meshes_source ( whole, meeting_source );
+	stock::text met = stock::writer ( ).add ( walking_source ( meshes.walks ) ).add ( meeting_source ).take ( );
+
+	meshes_source ( whole, met.get ( ) );
 	drawer.on = meshes.on;
 
 	bool fine = shaders_compile ( trace.get ( ), "met_trace", code [ 0 ], drawer.problem ) && shaders_compile ( meeting_marks_source, "met_marks_vertex", code [ 1 ], drawer.problem ) && shaders_compile ( meeting_marks_source, "met_marks_pixel", code [ 2 ], drawer.problem );
@@ -573,7 +574,7 @@ bool graphics::meeting_clear_trace ( meeting_drawer& drawer, const mesh_drawer& 
 	for ( int32_t i = 0; i < 6; i++ )
 		items [ i + 1 ].picture = gpu::texture_view ( drawer.on, pictures [ i ] );
 
-	items [ 0 ].rays = clear.scene;
+	walking_bind ( clear.walk, clear.scene, items [ 0 ] );
 	items [ 7 ].data = meshes.lamp_memory.buffer;
 	items [ 7 ].offset = offset;
 	items [ 7 ].size = meshes.lamp_size;
@@ -709,7 +710,7 @@ bool graphics::meeting_trace ( meeting_drawer& drawer, const around_state& aroun
 	items [ 6 ].offset = rows ? rows->offset : 0;
 	items [ 6 ].size = rows ? rows->size : 0;
 	items [ 0 ].slot = drawer.trace_bindings [ 0 ];
-	items [ 0 ].rays = around.scene;
+	walking_bind ( around.walk, around.scene, items [ 0 ] );
 
 	for ( int32_t i = 0; i < 5; i++ ) {
 
@@ -846,7 +847,7 @@ gpu::bind_set graphics::meeting_set ( const meeting_drawer& drawer, mesh_drawer&
 	for ( int32_t i = 0; i < MEETING_OWN; i++ )
 		own [ i ].slot = drawer.own_bindings [ i ];
 
-	own [ 0 ].rays = around.scene;
+	walking_bind ( around.walk, around.scene, own [ 0 ] );
 	own [ 1 ].data = pool.points.data;
 	own [ 2 ].data = pool.indices.data;
 	own [ 3 ].picture = gpu::texture_view ( drawer.on, clear ? of.clear_hits : of.hits );

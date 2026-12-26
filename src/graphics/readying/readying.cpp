@@ -35,6 +35,7 @@ void graphics::readying_programs ( mesh_drawer& drawer, const stock::list < mode
 
 		made.asked = paints_ask ( look );
 		made.asked.traced = drawer.met != nullptr;
+		made.asked.walked = drawer.walks;
 		programs.push ( stock::move ( made ) );
 
 	}

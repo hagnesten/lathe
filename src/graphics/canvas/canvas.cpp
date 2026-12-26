@@ -113,18 +113,7 @@ void graphics::canvas_stop ( canvas& paint ) {
 	if ( gpu::device_valid ( paint.creases.on ) )
 		creases_end ( paint.creases );
 
-	if ( gpu::device_valid ( paint.meeting.on ) ) {
-
-		around_end ( paint.around );
-		around_end ( paint.shading );
-		around_end ( paint.clear );
-		meeting_end ( paint.meeting );
-		settling_end ( paint.settling );
-		relighting_end ( paint.relighting );
-		lamping_end ( paint.lamping );
-	creasing_end ( paint.creasing );
-
-	}
+	canvas_traced_end ( paint );
 
 	if ( gpu::device_valid ( paint.streaks.on ) )
 		streaks_end ( paint.streaks );
@@ -861,7 +850,7 @@ bool graphics::canvas_ready ( canvas& paint, const ready_wish& wish ) {
 	for ( const stock::text& file : wish.filters )
 		filters_file ( paint.meshes, paint.post, paint.filters, stock::name ( file.get ( ) ) );
 
-	if ( wish.traced && gpu::device_features ( paint.on ).ray_tracing )
+	if ( wish.traced && ( canvas_rays_given ( paint ) || paint.meshes.rules.wants ( cull_rule::OWN_RAYS ) ) )
 		fine = canvas_traced_start ( paint ) && fine;
 
 	if ( wish.clouds ) {
@@ -2009,12 +1998,41 @@ bool graphics::canvas_scene_moved ( canvas& paint, gpu::commands list, const sce
 
 }
 
+bool graphics::canvas_rays_given ( const canvas& paint ) {
+
+	return gpu::device_features ( paint.on ).ray_tracing && paint.meshes.rules.wants ( cull_rule::CARD_RAYS );
+
+}
+
+void graphics::canvas_traced_end ( canvas& paint ) {
+
+	if ( !gpu::device_valid ( paint.meeting.on ) )
+		return;
+
+	around_end ( paint.around );
+	around_end ( paint.shading );
+	around_end ( paint.clear );
+	meeting_end ( paint.meeting );
+	settling_end ( paint.settling );
+	relighting_end ( paint.relighting );
+	lamping_end ( paint.lamping );
+	creasing_end ( paint.creasing );
+	paint.meshes.met = nullptr;
+	paint.meshes.met_over = nullptr;
+
+}
+
 bool graphics::canvas_traced_start ( canvas& paint ) {
 
-	if ( gpu::device_valid ( paint.meeting.on ) )
+	bool own = !canvas_rays_given ( paint );
+
+	if ( gpu::device_valid ( paint.meeting.on ) && paint.meshes.walks == own )
 		return paint.meshes.met != nullptr;
 
-	if ( !meeting_begin ( paint.meeting, paint.meshes ) || !settling_begin ( paint.settling, paint.on ) || !relighting_begin ( paint.relighting, paint.on ) || !lamping_begin ( paint.lamping, paint.on ) || !creasing_begin ( paint.creasing, paint.on ) ) {
+	canvas_traced_end ( paint );
+	paint.meshes.walks = own;
+
+	if ( !meeting_begin ( paint.meeting, paint.meshes ) || !settling_begin ( paint.settling, paint.on ) || !relighting_begin ( paint.relighting, paint.on ) || !lamping_begin ( paint.lamping, paint.on, own ) || !creasing_begin ( paint.creasing, paint.on, own ) ) {
 
 		paint.problem = !paint.creasing.problem.empty ( ) ? paint.creasing.problem : !paint.meeting.problem.empty ( ) ? paint.meeting.problem : !paint.settling.problem.empty ( ) ? paint.settling.problem : !paint.relighting.problem.empty ( ) ? paint.relighting.problem : paint.lamping.problem;
 
@@ -2022,9 +2040,9 @@ bool graphics::canvas_traced_start ( canvas& paint ) {
 
 	}
 
-	if ( !around_begin ( paint.around, paint.on ) || !around_begin ( paint.shading, paint.on ) || !around_begin ( paint.clear, paint.on ) ) {
+	if ( !around_begin ( paint.around, paint.on, own ) || !around_begin ( paint.shading, paint.on, own ) || !around_begin ( paint.clear, paint.on, own ) ) {
 
-		paint.problem = !paint.around.bending.problem.empty ( ) ? paint.around.bending.problem : !paint.shading.bending.problem.empty ( ) ? paint.shading.bending.problem : paint.clear.bending.problem;
+		paint.problem = !paint.around.walk.problem.empty ( ) ? paint.around.walk.problem : !paint.around.bending.problem.empty ( ) ? paint.around.bending.problem : !paint.shading.bending.problem.empty ( ) ? paint.shading.bending.problem : paint.clear.bending.problem;
 
 		return false;
 
@@ -2114,9 +2132,12 @@ bool graphics::canvas_scene_rays ( canvas& paint, gpu::commands list, const scen
 
 	const mirror_settings& mirror = view.post.mirror;
 	const spill_settings& spill = view.post.spill;
-	bool able = view.light.output == MESH_OUTPUT_LIT && gpu::device_features ( paint.on ).ray_tracing;
+	bool lit = view.light.output == MESH_OUTPUT_LIT;
+	bool given = canvas_rays_given ( paint );
+	bool own = !given && paint.meshes.rules.wants ( cull_rule::OWN_RAYS );
+	bool able = lit && ( given || ( own && paint.meshes.rules.wants ( cull_rule::OWN_RAYS_ALL ) ) );
 	float mirrored = able && mirror.strength > 0.0f ? mirror.rays : 0.0f;
-	float spilled = able && spill.strength > 0.0f ? spill.rays : 0.0f;
+	float spilled = lit && ( given || own ) && spill.strength > 0.0f ? spill.rays : 0.0f;
 	bool sunned = able && view.light.sun_traced && view.light.sun_shadows;
 	bool lamped = false;
 

@@ -1,4 +1,6 @@
 #include "graphics/traced/pools/pools.h"
+#include "graphics/traced/walking/walking.h"
+#include "gpu/device/device.h"
 #include "gpu/frames/frames.h"
 
 void graphics::pools_begin ( pool_state& state, gpu::device on ) {
@@ -64,7 +66,7 @@ bool graphics::pools_take ( pool_state& state, gpu::commands list, gpu::buffer p
 
 	}
 
-	if ( state.triangles > 0 && state.triangles + index_count / 3 > POOLS_TRIANGLES_A_FRAME )
+	if ( ( state.triangles > 0 && state.triangles + index_count / 3 > POOLS_TRIANGLES_A_FRAME ) || walking_full ( *state.walk ) )
 		return false;
 
 	if ( !block ) {
@@ -103,11 +105,11 @@ bool graphics::pools_take ( pool_state& state, gpu::commands list, gpu::buffer p
 	desc.name = "mirrored mesh";
 	shape.first_index = first_index;
 	shape.index_count = index_count;
-	shape.mesh = gpu::ray_mesh_make ( state.on, desc );
+	shape.mesh = walking_make ( *state.walk, desc );
 
-	if ( !gpu::ray_mesh_build ( list, shape.mesh ) ) {
+	if ( !walking_build ( *state.walk, list, shape.mesh ) ) {
 
-		gpu::ray_mesh_destroy ( state.on, shape.mesh );
+		walking_drop ( *state.walk, shape.mesh );
 
 		return false;
 
@@ -189,6 +191,9 @@ bool graphics::pools_grow ( pool_state& state, gpu::commands list, pool_side& si
 	desc.uses = GPU_BUFFER_STORAGE | GPU_BUFFER_RAYS | GPU_BUFFER_COPY_TARGET | GPU_BUFFER_COPY_SOURCE;
 	desc.name = "mirrored shapes";
 
+	if ( desc.size > gpu::device_limits ( state.on ).storage_range_most )
+		return false;
+
 	gpu::buffer made = gpu::buffer_make ( state.on, desc );
 
 	if ( !made.value || ( side.room > 0 && !gpu::copy_buffer ( list, side.data, 0, made, 0, side.room * side.unit ) ) ) {
@@ -232,7 +237,7 @@ void graphics::pools_give ( pool_side& side, const pool_hole& back ) {
 void graphics::pools_drop ( pool_state& state, pool_block& which ) {
 
 	for ( const pool_shape& one : which.shapes )
-		gpu::ray_mesh_destroy ( state.on, one.mesh );
+		walking_drop ( *state.walk, one.mesh );
 
 	pools_give ( state.points, which.points_at );
 	pools_give ( state.indices, which.indices_at );

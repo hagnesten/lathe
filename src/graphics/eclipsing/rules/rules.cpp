@@ -10,7 +10,10 @@ constinit const graphics::cull_row graphics::cull_rows [ static_cast < int32_t >
 	{ "triangle_ledger", "Shade by triangle", "Note which triangle each pixel shows and light it once" },
 	{ "shared_materials", "Share materials", "Draw things of many materials with one command" },
 	{ "shadow_keeping", "Keep still shadows", "Keep what stands still in shadow pictures and draw only what moves" },
-	{ "flakes", "Draw flakes", "Draw models split into flakes part by part, each as finely as it shows" }
+	{ "flakes", "Draw flakes", "Draw models split into flakes part by part, each as finely as it shows" },
+	{ "own_rays", "Trace without hardware", "Let bounced light trace its rays in plain shaders on graphics cards that have nothing for it" },
+	{ "own_rays_all", "Trace all without hardware", "Let mirrors, creases and traced shadows do so too, which takes longer" },
+	{ "card_rays", "Use ray hardware", "Trace with what the graphics card has for it; off traces as if it had nothing, to compare" }
 };
 
 bool graphics::cull_rules::wants ( cull_rule which ) const {

@@ -1378,12 +1378,12 @@ What smooth surfaces mirror
 
 ### spill_3d
 
-Lights surfaces by what lit things and the open sky throw at them, on cards that trace rays
+Lights surfaces by what lit things and the open sky throw at them, found with rays
 
 | Field | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `strength` | `float` | `1.0f` | How much of the light that lit things and the open sky throw on a surface it takes; 1 is what they really throw, 0 is off (0.0 to 4.0) |
-| `rays` | `float` | `0.5f` | How finely rays look for that light: 1 from every pixel, 0.5 from every other, 0 sends none. Needs a graphics card that traces rays (0.0 to 1.0) |
+| `rays` | `float` | `0.5f` | How finely rays look for that light: 1 from every pixel, 0.5 from every other, 0 sends none. Works on every graphics card that runs compute steps (0.0 to 1.0) |
 | `reach` | `float` | `300.0f` | Things farther from the camera than this are left out of what rays meet, in meters (1.0 to 100000.0) |
 
 ### focus_3d

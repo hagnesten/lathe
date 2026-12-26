@@ -516,6 +516,10 @@ namespace graphics {
 
 	bool canvas_traced_start ( canvas& paint );
 
+	void canvas_traced_end ( canvas& paint );
+
+	bool canvas_rays_given ( const canvas& paint );
+
 	bool canvas_lamps_fit ( canvas& paint, bool wanted, scene_target& target );
 
 	bool canvas_creased_fit ( canvas& paint, bool wanted, scene_target& target );

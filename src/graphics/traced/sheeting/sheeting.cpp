@@ -1,4 +1,5 @@
 #include "graphics/traced/sheeting/sheeting.h"
+#include "graphics/traced/walking/walking.h"
 #include "gpu/frames/frames.h"
 
 void graphics::sheeting_begin ( sheeting_state& state, gpu::device on ) {
@@ -12,7 +13,7 @@ void graphics::sheeting_end ( sheeting_state& state, pool_state& pool ) {
 
 	for ( sheeting_body& one : state.bodies ) {
 
-		sheeting_clear ( state, one );
+		sheeting_clear ( state, pool, one );
 		pools_give ( pool.points, one.points_at );
 		pools_give ( pool.indices, one.indices_at );
 
@@ -34,7 +35,7 @@ void graphics::sheeting_turn ( sheeting_state& state, pool_state& pool ) {
 		if ( pool.frame - one.used <= POOLS_REST_FRAMES )
 			continue;
 
-		sheeting_clear ( state, one );
+		sheeting_clear ( state, pool, one );
 		pools_give ( pool.points, one.points_at );
 		pools_give ( pool.indices, one.indices_at );
 		state.bodies.remove_fast ( i );
@@ -51,10 +52,10 @@ void graphics::sheeting_keep ( sheeting_state& state, const pool_state& pool, ui
 
 }
 
-void graphics::sheeting_clear ( sheeting_state& state, sheeting_body& which ) {
+void graphics::sheeting_clear ( sheeting_state& state, pool_state& pool, sheeting_body& which ) {
 
 	for ( const sheeting_shape& one : which.shapes )
-		gpu::ray_mesh_destroy ( state.on, one.mesh );
+		walking_drop ( *pool.walk, one.mesh );
 
 	which.shapes.clear ( );
 
@@ -120,7 +121,7 @@ int32_t graphics::sheeting_body_of ( sheeting_state& state, pool_state& pool, gp
 	sheeting_body& body = state.bodies [ at ];
 
 	if ( body.points != points || body.corners != corners )
-		sheeting_clear ( state, body );
+		sheeting_clear ( state, pool, body );
 
 	for ( sheeting_shape& one : body.shapes )
 		one.built = false;
@@ -152,7 +153,7 @@ bool graphics::sheeting_take ( sheeting_state& state, pool_state& pool, gpu::com
 	sheeting_body& body = state.bodies [ at ];
 
 	if ( body.pool_points != pool.points.data.value || body.pool_indices != pool.indices.data.value )
-		sheeting_clear ( state, body );
+		sheeting_clear ( state, pool, body );
 
 	body.pool_points = pool.points.data.value;
 	body.pool_indices = pool.indices.data.value;
@@ -176,7 +177,7 @@ bool graphics::sheeting_take ( sheeting_state& state, pool_state& pool, gpu::com
 		desc.name = "mirrored sheet";
 		made.first_index = first_index;
 		made.index_count = index_count;
-		made.mesh = gpu::ray_mesh_make ( state.on, desc );
+		made.mesh = walking_make ( *pool.walk, desc );
 
 		if ( !made.mesh.value )
 			return false;
@@ -190,7 +191,7 @@ bool graphics::sheeting_take ( sheeting_state& state, pool_state& pool, gpu::com
 		if ( state.triangles > 0 && state.triangles + index_count / 3 > SHEETING_TRIANGLES_A_FRAME )
 			return false;
 
-		if ( !gpu::ray_mesh_build ( list, found->mesh ) )
+		if ( !walking_build ( *pool.walk, list, found->mesh ) )
 			return false;
 
 		found->built = true;

@@ -18,13 +18,16 @@ namespace graphics {
 		SHARED,
 		STAYS,
 		FLAKES,
+		OWN_RAYS,
+		OWN_RAYS_ALL,
+		CARD_RAYS,
 		COUNT
 
 	};
 
 	struct cull_rules {
 
-		bool off [ static_cast < int32_t > ( cull_rule::COUNT ) ] = { false, false, false, false, false, true, false, false, false };
+		bool off [ static_cast < int32_t > ( cull_rule::COUNT ) ] = { false, false, false, false, false, true, false, false, false, false, true, false };
 		int32_t pictures = 0;
 		int32_t models = 0;
 

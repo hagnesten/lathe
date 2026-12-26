@@ -25,7 +25,7 @@ namespace graphics {
 
 	};
 
-	bool creasing_begin ( creasing_drawer& drawer, gpu::device on );
+	bool creasing_begin ( creasing_drawer& drawer, gpu::device on, bool own );
 
 	void creasing_end ( creasing_drawer& drawer );
 

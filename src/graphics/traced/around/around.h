@@ -10,6 +10,7 @@
 #include "graphics/traced/bending/bending.h"
 #include "graphics/traced/pools/pools.h"
 #include "graphics/traced/sheeting/sheeting.h"
+#include "graphics/traced/walking/walking.h"
 
 #define AROUND_ROW_BYTES 224
 #define AROUND_LOOKS_MOST 254
@@ -58,6 +59,7 @@ namespace graphics {
 	struct around_state {
 
 		pool_state pool;
+		walk_state walk;
 		bending_state bending;
 		sheeting_state sheeting;
 		gpu::ray_scene scene;
@@ -76,7 +78,7 @@ namespace graphics {
 
 	};
 
-	bool around_begin ( around_state& state, gpu::device on );
+	bool around_begin ( around_state& state, gpu::device on, bool own );
 
 	void around_end ( around_state& state );
 
