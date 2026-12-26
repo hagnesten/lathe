@@ -3492,6 +3492,10 @@
       <lathe_part>src/match/feeding/feeding.cpp</lathe_part>
       <lathe_quick_part>src/ink/drawing/drawing.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\match\trials\trials.cpp">
+      <lathe_part>src/match/feeding/feeding.cpp</lathe_part>
+      <lathe_quick_part>src/ink/drawing/drawing.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\match\voices\voices.cpp">
       <lathe_part>src/match/feeding/feeding.cpp</lathe_part>
       <lathe_quick_part>src/ink/drawing/drawing.cpp</lathe_quick_part>
@@ -5580,10 +5584,6 @@
       <lathe_part>src/play/storing/storing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
-    <ClCompile Include="src\play\trials\trials.cpp">
-      <lathe_part>src/play/storing/storing.cpp</lathe_part>
-      <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
-    </ClCompile>
     <ClCompile Include="src\play\trimming\trimming.cpp">
       <lathe_part>src/play/storing/storing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
@@ -5597,39 +5597,39 @@
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\valuing\valuing.cpp">
-      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
+      <lathe_part>src/play/storing/storing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\vehicle_lines\vehicle_lines.cpp">
-      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
+      <lathe_part>src/play/storing/storing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\vehicles\vehicles.cpp">
-      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
+      <lathe_part>src/play/storing/storing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\watching\watching.cpp">
-      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
+      <lathe_part>src/play/storing/storing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\wearing\wearing.cpp">
-      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
+      <lathe_part>src/play/storing/storing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\wiring\wiring.cpp">
-      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
+      <lathe_part>src/play/wiring/wiring.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\zone_lines\zone_lines.cpp">
-      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
+      <lathe_part>src/play/wiring/wiring.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\zones\zones.cpp">
-      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
+      <lathe_part>src/play/wiring/wiring.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\zoning\zoning.cpp">
-      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
+      <lathe_part>src/play/wiring/wiring.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\asking\asking.cpp">
@@ -9195,6 +9195,7 @@
     <ClInclude Include="src\match\metering\metering.h" />
     <ClInclude Include="src\match\online\online.h" />
     <ClInclude Include="src\match\repeating\repeating.h" />
+    <ClInclude Include="src\match\trials\trials.h" />
     <ClInclude Include="src\match\voices\voices.h" />
     <ClInclude Include="src\models\alembic\archive\archive.h" />
     <ClInclude Include="src\models\alembic\older\older.h" />
@@ -9737,7 +9738,6 @@
     <ClInclude Include="src\play\timing\timing.h" />
     <ClInclude Include="src\play\tones\tones.h" />
     <ClInclude Include="src\play\trailing\trailing.h" />
-    <ClInclude Include="src\play\trials\trials.h" />
     <ClInclude Include="src\play\trimming\trimming.h" />
     <ClInclude Include="src\play\tying\tying.h" />
     <ClInclude Include="src\play\typing\typing.h" />

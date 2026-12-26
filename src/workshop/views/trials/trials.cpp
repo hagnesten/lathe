@@ -50,7 +50,7 @@ void workshop::views_trials ( shell& made ) {
 
 	for ( int32_t i = 0; i < made.testing.tests.count ( ); i++ ) {
 
-		const play::trial_result& one = made.testing.tests [ i ];
+		const match::trial_result& one = made.testing.tests [ i ];
 
 		if ( !views_trials_shows ( made, one, filter ) )
 			continue;
@@ -58,7 +58,7 @@ void workshop::views_trials ( shell& made ) {
 		views_trials_row ( made, one, i, started, opening );
 		shown++;
 
-		for ( const play::trial_fault& fault : one.faults )
+		for ( const match::trial_fault& fault : one.faults )
 			views_trials_fault ( made, fault, faults++, started, opening );
 
 	}
@@ -126,16 +126,16 @@ stock::text workshop::views_trials_bar ( shell& made ) {
 
 }
 
-bool workshop::views_trials_shows ( const shell& made, const play::trial_result& one, const stock::text& filter ) {
+bool workshop::views_trials_shows ( const shell& made, const match::trial_result& one, const stock::text& filter ) {
 
-	return ( !made.testing.only_failed || one.state == play::trial_state::FAILED ) && play::trials_named ( one, filter );
+	return ( !made.testing.only_failed || one.state == match::trial_state::FAILED ) && match::trials_named ( one, filter );
 
 }
 
-void workshop::views_trials_row ( shell& made, const play::trial_result& one, int32_t index, bool started, stock::text& opening ) {
+void workshop::views_trials_row ( shell& made, const match::trial_result& one, int32_t index, bool started, stock::text& opening ) {
 
 	gui::context& ui = made.ui;
-	bool ran = one.state == play::trial_state::PASSED || one.state == play::trial_state::FAILED;
+	bool ran = one.state == match::trial_state::PASSED || one.state == match::trial_state::FAILED;
 	int32_t row = gui::row ( ui, stock::writer ( ).add ( "trial " ).number ( index ).get ( ), made.look.space, made.look.space_small );
 	bool hovered = ui.nodes [ row ].hovered;
 	bool ready = made.at && !made.at->playing;
@@ -185,7 +185,7 @@ void workshop::views_trials_row ( shell& made, const play::trial_result& one, in
 
 }
 
-void workshop::views_trials_fault ( shell& made, const play::trial_fault& one, int32_t index, bool started, stock::text& opening ) {
+void workshop::views_trials_fault ( shell& made, const match::trial_fault& one, int32_t index, bool started, stock::text& opening ) {
 
 	gui::context& ui = made.ui;
 	int32_t row = gui::row ( ui, stock::writer ( ).add ( "trial fault " ).number ( index ).get ( ), made.look.space, made.look.space_small );
@@ -218,7 +218,7 @@ void workshop::views_trials_fault ( shell& made, const play::trial_fault& one, i
 
 }
 
-gui::glyph workshop::views_trials_glyph ( play::trial_state state ) {
+gui::glyph workshop::views_trials_glyph ( match::trial_state state ) {
 
 	const gui::glyph shapes [ 4 ] = { gui::glyph::CIRCLE, gui::glyph::REPLAY, gui::glyph::CHECK, gui::glyph::ERROR };
 
@@ -226,7 +226,7 @@ gui::glyph workshop::views_trials_glyph ( play::trial_state state ) {
 
 }
 
-gui::tone workshop::views_trials_tone ( play::trial_state state ) {
+gui::tone workshop::views_trials_tone ( match::trial_state state ) {
 
 	const gui::tone tones [ 4 ] = { gui::tone::TEXT_DIM, gui::tone::MARK, gui::tone::MARK, gui::tone::DANGER };
 

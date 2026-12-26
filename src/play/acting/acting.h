@@ -42,6 +42,7 @@ namespace play {
 
 		play_state* play = nullptr;
 		bool ( *tick ) ( void* given ) = nullptr;
+		void ( *view ) ( void* given, bool on ) = nullptr;
 		void* given = nullptr;
 		float width = ACTING_WIDTH;
 		float height = ACTING_HEIGHT;

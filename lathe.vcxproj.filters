@@ -2917,6 +2917,9 @@
     <Filter Include="src\match\repeating">
       <UniqueIdentifier>{8A5F60CD-FB6F-95DC-E157-563F2276A2B2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\match\trials">
+      <UniqueIdentifier>{4E7A7E0B-F26F-6DB0-22BF-20C40CE1E7F7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\match\voices">
       <UniqueIdentifier>{EA2281B2-A181-3691-BDB3-924E38A1F61A}</UniqueIdentifier>
     </Filter>
@@ -4719,9 +4722,6 @@
     </Filter>
     <Filter Include="src\play\trailing">
       <UniqueIdentifier>{921C2EB3-9AE1-15EB-01D7-5B8277E98978}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\play\trials">
-      <UniqueIdentifier>{877F68E7-B91C-D8A3-E54E-001F7E2C804D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\trimming">
       <UniqueIdentifier>{B6E2CF5D-3421-600E-2743-B644D55A177C}</UniqueIdentifier>
@@ -9594,6 +9594,9 @@
     <ClCompile Include="src\match\repeating\repeating.cpp">
       <Filter>src\match\repeating</Filter>
     </ClCompile>
+    <ClCompile Include="src\match\trials\trials.cpp">
+      <Filter>src\match\trials</Filter>
+    </ClCompile>
     <ClCompile Include="src\match\voices\voices.cpp">
       <Filter>src\match\voices</Filter>
     </ClCompile>
@@ -11159,9 +11162,6 @@
     </ClCompile>
     <ClCompile Include="src\play\trailing\trailing.cpp">
       <Filter>src\play\trailing</Filter>
-    </ClCompile>
-    <ClCompile Include="src\play\trials\trials.cpp">
-      <Filter>src\play\trials</Filter>
     </ClCompile>
     <ClCompile Include="src\play\trimming\trimming.cpp">
       <Filter>src\play\trimming</Filter>
@@ -15944,6 +15944,9 @@
     <ClInclude Include="src\match\repeating\repeating.h">
       <Filter>src\match\repeating</Filter>
     </ClInclude>
+    <ClInclude Include="src\match\trials\trials.h">
+      <Filter>src\match\trials</Filter>
+    </ClInclude>
     <ClInclude Include="src\match\voices\voices.h">
       <Filter>src\match\voices</Filter>
     </ClInclude>
@@ -17569,9 +17572,6 @@
     </ClInclude>
     <ClInclude Include="src\play\trailing\trailing.h">
       <Filter>src\play\trailing</Filter>
-    </ClInclude>
-    <ClInclude Include="src\play\trials\trials.h">
-      <Filter>src\play\trials</Filter>
     </ClInclude>
     <ClInclude Include="src\play\trimming\trimming.h">
       <Filter>src\play\trimming</Filter>

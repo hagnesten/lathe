@@ -4,14 +4,14 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "stock/strings/writer/writer.h"
-#include "play/trials/trials.h"
+#include "match/trials/trials.h"
 #include "workshop/actions/actions.h"
 
 namespace workshop {
 
 	struct testing_state {
 
-		stock::list < play::trial_result > tests;
+		stock::list < match::trial_result > tests;
 		stock::list < code::module_entry > modules;
 		stock::text problem;
 		stock::text search;
@@ -33,7 +33,7 @@ namespace workshop {
 
 	void testing_follow ( testing_state& state, const stock::list < code::module_entry >& modules );
 
-	bool testing_ready ( action_context& at, play::trial_wish& wish, stock::text& why );
+	bool testing_ready ( action_context& at, match::trial_wish& wish, stock::text& why );
 
 	bool testing_next ( action_context& at, testing_state& state );
 
@@ -41,9 +41,9 @@ namespace workshop {
 
 	stock::text testing_said ( const testing_sum& sum );
 
-	const char* testing_state_name ( play::trial_state state );
+	const char* testing_state_name ( match::trial_state state );
 
-	stock::text testing_place ( const play::trial_fault& one );
+	stock::text testing_place ( const match::trial_fault& one );
 
 	void testing_write ( const testing_state& state, const stock::text& wanted, stock::writer& out );
 

@@ -721,6 +721,36 @@ void options ( lathe::trial& at ) {
 
 These go through the same mouse, keys and focus as a real player, one frame and one tick for each step, so a widget that is missing, turned off, off the screen, under another screen or covered fails the test and says which it is. From the first of these calls on, the game's frame and draw systems run after every tick of the test; before it they do not run. Nothing is painted.
 
+### Tests of online games
+
+`serve` turns the test into a networked game: a server and as many players as asked for, 1 to 32, each with its own copy of the scene, all in one process. From then on `at` is the server, and `player ( 0 )`, `player ( 1 )` and so on give each player's own game, on which everything above works too:
+
+```cpp
+[[lathe::test ( "Players see each other run" )]]
+void run_online ( lathe::trial& at ) {
+
+	at.serve ( 2, { .delay = 40.0, .jitter = 5.0, .loss = 0.05 } );
+
+	lathe::trial one = at.player ( 0 );
+	lathe::trial two = at.player ( 1 );
+
+	one.hold ( "run", 1.0 );
+	at.pass ( 1.5 );
+	at.check ( distance_run ( at, 0 ) > 0.9, "the server has {}", distance_run ( at, 0 ) );
+	two.check ( distance_run ( two, 0 ) > 0.9, "the other player sees {}", distance_run ( two, 0 ) );
+	two.click ( "Ready" );
+
+}
+```
+
+- `serve` comes before the first tick, since the game starts anew on every side with the test's scene and what the test made so far. It returns once every player is in and has the server's world, a few ticks later.
+- `delay` and `jitter` are milliseconds each way and `loss` is from 0 to 1, for everyone; `seed` picks which packets are lost.
+- `step`, `pass` and `until` run everybody, whichever side they are called on. `tick` is the server's tick.
+- `hold`, `press` and `leave` are for players. `leave` ends that player's connection as if they had quit.
+- `all`, `resource`, `look` and `named` read the copy of that side. What a test changes in a player's copy stays there.
+- A failed check says whose it was: `player 1: the other player sees 0.2`.
+- The project's [settings for online games](networking.md) apply, including `together`.
+
 ### Running them
 
 The [Tests view](editor.md#the-tests-view) runs them, and so do `test_run` and, on a build server:

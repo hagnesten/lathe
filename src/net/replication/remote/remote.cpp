@@ -7,9 +7,9 @@
 
 void net::remote_add ( world::schedule& plan, remote_box* box ) {
 
-	const world::phase phases [ 4 ] = { world::phase::INPUT, world::phase::BEFORE_TICK, world::phase::TICK, world::phase::AFTER_TICK };
+	const world::phase phases [ 5 ] = { world::phase::INPUT, world::phase::BEFORE_TICK, world::phase::TICK, world::phase::AFTER_TICK, world::phase::DRAW };
 
-	for ( int32_t p = 0; p < 4; p++ ) {
+	for ( int32_t p = 0; p < 5; p++ ) {
 
 		stock::writer name;
 
@@ -47,7 +47,7 @@ void net::remote_capture ( world::system_context& context ) {
 
 		const net_event& kind = box->catalog->events [ e ];
 
-		if ( kind.guess >= 0 && box->flow == TYPES_FLOW_TO_SERVER )
+		if ( kind.guess >= 0 && box->flow == TYPES_FLOW_TO_SERVER && context.record->when != world::phase::DRAW )
 			guessing_note ( box->guesses, in, *box->catalog, e );
 
 		if ( kind.flow != box->flow )

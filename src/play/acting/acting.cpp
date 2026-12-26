@@ -44,7 +44,13 @@ void play::acting_show ( acting_hand& hand ) {
 
 	play_state& state = *hand.play;
 
-	play_show ( *state.in, state.plan, state.host, hand.screen, 0.0f, 0.0f, hand.width, hand.height, play_shown_time ( state ), &state.smooth );
+	if ( hand.view )
+		hand.view ( hand.given, true );
+
+	play_show ( *state.in, state.plan, state.host, hand.screen, 0.0f, 0.0f, hand.width, hand.height, play_shown_time ( state ), hand.view ? nullptr : &state.smooth );
+
+	if ( hand.view )
+		hand.view ( hand.given, false );
 
 }
 

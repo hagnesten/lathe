@@ -934,6 +934,7 @@ SOURCES = \
 	src/match/metering/metering.cpp \
 	src/match/online/online.cpp \
 	src/match/repeating/repeating.cpp \
+	src/match/trials/trials.cpp \
 	src/match/voices/voices.cpp \
 	src/models/alembic/archive/archive.cpp \
 	src/models/alembic/older/older.cpp \
@@ -1484,7 +1485,6 @@ SOURCES = \
 	src/play/timing/timing.cpp \
 	src/play/tones/tones.cpp \
 	src/play/trailing/trailing.cpp \
-	src/play/trials/trials.cpp \
 	src/play/trimming/trimming.cpp \
 	src/play/tying/tying.cpp \
 	src/play/typing/typing.cpp \
@@ -3080,6 +3080,7 @@ HEADERS = \
 	src/match/metering/metering.h \
 	src/match/online/online.h \
 	src/match/repeating/repeating.h \
+	src/match/trials/trials.h \
 	src/match/voices/voices.h \
 	src/models/alembic/archive/archive.h \
 	src/models/alembic/older/older.h \
@@ -3636,7 +3637,6 @@ HEADERS = \
 	src/play/timing/timing.h \
 	src/play/tones/tones.h \
 	src/play/trailing/trailing.h \
-	src/play/trials/trials.h \
 	src/play/trimming/trimming.h \
 	src/play/tying/tying.h \
 	src/play/typing/typing.h \

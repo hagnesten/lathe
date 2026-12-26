@@ -82,6 +82,17 @@ namespace lathe {
 
 	};
 
+	struct trial;
+
+	struct trial_line {
+
+		double delay = 0.0;
+		double jitter = 0.0;
+		double loss = 0.0;
+		uint64_t seed = 1;
+
+	};
+
 	struct trial_calls {
 
 		bool ( *step ) ( void* self, int64_t ticks ) = nullptr;
@@ -98,6 +109,9 @@ namespace lathe {
 		void ( *screen ) ( void* self, float width, float height ) = nullptr;
 		void ( *find ) ( void* self, const char* name, ui_kind kind, widget* out ) = nullptr;
 		bool ( *act ) ( void* self, const widget_act* wanted ) = nullptr;
+		bool ( *serve ) ( void* self, const report_spot* where, int32_t players, const trial_line* line ) = nullptr;
+		void ( *player ) ( void* self, int32_t player, trial* out ) = nullptr;
+		void ( *leave ) ( void* self ) = nullptr;
 
 	};
 
@@ -330,6 +344,28 @@ namespace lathe {
 		bool act ( const widget_act& wanted ) const {
 
 			return calls->act ( self, &wanted );
+
+		}
+
+		bool serve ( int32_t players, const trial_line& line = { }, const report_spot& from = "" ) const {
+
+			return calls->serve ( self, &from, players, &line );
+
+		}
+
+		trial player ( int32_t which ) const {
+
+			trial made = *this;
+
+			calls->player ( self, which, &made );
+
+			return made;
+
+		}
+
+		void leave ( ) const {
+
+			calls->leave ( self );
 
 		}
 

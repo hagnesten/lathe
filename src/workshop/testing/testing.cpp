@@ -76,12 +76,12 @@ void workshop::testing_follow ( testing_state& state, const stock::list < code::
 	state.modules = modules;
 	state.problem = stock::text ( );
 
-	if ( !play::trials_gather ( modules, state.tests, state.problem ) )
+	if ( !match::trials_gather ( modules, state.tests, state.problem ) )
 		state.tests.clear ( );
 
 }
 
-bool workshop::testing_ready ( action_context& at, play::trial_wish& wish, stock::text& why ) {
+bool workshop::testing_ready ( action_context& at, match::trial_wish& wish, stock::text& why ) {
 
 	playing_sounds ( at );
 	playing_freshen ( *at.doc, *at.game );
@@ -93,6 +93,7 @@ bool workshop::testing_ready ( action_context& at, play::trial_wish& wish, stock
 	wish.like = at.play;
 	wish.modules = at.modules;
 	wish.tags = at.game->tags;
+	wish.rules = at.game->online;
 	wish.width = static_cast < float > ( at.game->width );
 	wish.height = static_cast < float > ( at.game->height );
 	playing_dress ( at.play->stage, at.game );
@@ -103,24 +104,24 @@ bool workshop::testing_ready ( action_context& at, play::trial_wish& wish, stock
 
 bool workshop::testing_next ( action_context& at, testing_state& state ) {
 
-	for ( play::trial_result& one : state.tests ) {
+	for ( match::trial_result& one : state.tests ) {
 
-		if ( one.state != play::trial_state::WAITING )
+		if ( one.state != match::trial_state::WAITING )
 			continue;
 
-		play::trial_wish wish;
+		match::trial_wish wish;
 
 		if ( testing_ready ( at, wish, state.problem ) ) {
 
-			play::trials_run ( wish, one );
+			match::trials_run ( wish, one );
 
 			return true;
 
 		}
 
-		for ( play::trial_result& other : state.tests )
-			if ( other.state == play::trial_state::WAITING )
-				other.state = play::trial_state::FRESH;
+		for ( match::trial_result& other : state.tests )
+			if ( other.state == match::trial_state::WAITING )
+				other.state = match::trial_state::FRESH;
 
 	}
 
@@ -132,11 +133,11 @@ workshop::testing_sum workshop::testing_count ( const testing_state& state ) {
 
 	testing_sum sum;
 
-	for ( const play::trial_result& one : state.tests ) {
+	for ( const match::trial_result& one : state.tests ) {
 
-		sum.passed += one.state == play::trial_state::PASSED ? 1 : 0;
-		sum.failed += one.state == play::trial_state::FAILED ? 1 : 0;
-		sum.waiting += one.state == play::trial_state::WAITING ? 1 : 0;
+		sum.passed += one.state == match::trial_state::PASSED ? 1 : 0;
+		sum.failed += one.state == match::trial_state::FAILED ? 1 : 0;
+		sum.waiting += one.state == match::trial_state::WAITING ? 1 : 0;
 		sum.took += one.took;
 
 	}
@@ -151,7 +152,7 @@ stock::text workshop::testing_said ( const testing_sum& sum ) {
 
 }
 
-const char* workshop::testing_state_name ( play::trial_state state ) {
+const char* workshop::testing_state_name ( match::trial_state state ) {
 
 	const char* names [ 4 ] = { "not run", "waiting", "passed", "failed" };
 
@@ -159,7 +160,7 @@ const char* workshop::testing_state_name ( play::trial_state state ) {
 
 }
 
-stock::text workshop::testing_place ( const play::trial_fault& one ) {
+stock::text workshop::testing_place ( const match::trial_fault& one ) {
 
 	return stock::writer ( ).add ( one.file ).letter ( '(' ).number ( one.line ).letter ( ')' ).take ( );
 
@@ -167,20 +168,20 @@ stock::text workshop::testing_place ( const play::trial_fault& one ) {
 
 void workshop::testing_write ( const testing_state& state, const stock::text& wanted, stock::writer& out ) {
 
-	for ( const play::trial_result& one : state.tests ) {
+	for ( const match::trial_result& one : state.tests ) {
 
-		if ( !play::trials_named ( one, wanted ) )
+		if ( !match::trials_named ( one, wanted ) )
 			continue;
 
 		out.add ( testing_state_name ( one.state ) ).letter ( ' ' ).add ( one.of.name ).letter ( ' ' );
 		out.letter ( '"' ).add ( one.of.title ).letter ( '"' );
 
-		if ( one.state == play::trial_state::PASSED || one.state == play::trial_state::FAILED )
+		if ( one.state == match::trial_state::PASSED || one.state == match::trial_state::FAILED )
 			out.add ( ", " ).number ( one.ticks ).add ( one.ticks == 1 ? " tick in " : " ticks in " ).number ( one.took / 1000000 ).add ( " ms" );
 
 		out.letter ( '\n' );
 
-		for ( const play::trial_fault& fault : one.faults )
+		for ( const match::trial_fault& fault : one.faults )
 			out.add ( "  " ).add ( testing_place ( fault ) ).add ( ": " ).add ( fault.words ).add ( ", on tick " ).number ( fault.tick ).letter ( '\n' );
 
 	}
@@ -217,7 +218,7 @@ void workshop::testing_xml ( const testing_state& state, const char* suite, stoc
 	out.add ( "\" tests=\"" ).number ( state.tests.count ( ) ).add ( "\" failures=\"" ).number ( sum.failed );
 	out.add ( "\" skipped=\"" ).number ( left ).add ( "\" time=\"" ).real ( static_cast < double > ( sum.took / 1000000 ) / 1000.0 ).add ( "\">\n" );
 
-	for ( const play::trial_result& one : state.tests ) {
+	for ( const match::trial_result& one : state.tests ) {
 
 		out.add ( "  <testcase classname=\"" );
 		testing_escape ( one.of.name, out );
@@ -225,10 +226,10 @@ void workshop::testing_xml ( const testing_state& state, const char* suite, stoc
 		testing_escape ( one.of.title, out );
 		out.add ( "\" time=\"" ).real ( static_cast < double > ( one.took / 1000000 ) / 1000.0 ).add ( "\">\n" );
 
-		if ( one.state == play::trial_state::FRESH || one.state == play::trial_state::WAITING )
+		if ( one.state == match::trial_state::FRESH || one.state == match::trial_state::WAITING )
 			out.add ( "    <skipped/>\n" );
 
-		for ( const play::trial_fault& fault : one.faults ) {
+		for ( const match::trial_fault& fault : one.faults ) {
 
 			out.add ( "    <failure message=\"" );
 			testing_escape ( fault.words, out );
@@ -258,12 +259,12 @@ bool workshop::testing_run ( action_context& at, const action_values& given, act
 
 	for ( int32_t i = 0; i < state.tests.count ( ); i++ ) {
 
-		play::trial_result& one = state.tests [ i ];
+		match::trial_result& one = state.tests [ i ];
 
-		if ( !play::trials_named ( one, only ) || ( failed && one.state != play::trial_state::FAILED ) )
+		if ( !match::trials_named ( one, only ) || ( failed && one.state != match::trial_state::FAILED ) )
 			continue;
 
-		one.state = play::trial_state::WAITING;
+		one.state = match::trial_state::WAITING;
 		asked.push ( i );
 
 	}
@@ -309,12 +310,12 @@ bool workshop::testing_stop ( action_context& at, const action_values& given, ac
 
 	for ( int32_t i = 0; i < at.testing->tests.count ( ); i++ ) {
 
-		play::trial_result& one = at.testing->tests [ i ];
+		match::trial_result& one = at.testing->tests [ i ];
 
-		if ( one.state != play::trial_state::WAITING )
+		if ( one.state != match::trial_state::WAITING )
 			continue;
 
-		one.state = play::trial_state::FRESH;
+		one.state = match::trial_state::FRESH;
 		left++;
 
 	}

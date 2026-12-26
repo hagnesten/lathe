@@ -5306,6 +5306,17 @@ What a test found on the screen: true when there is such a widget
 | `bool says ( const char* wanted )` | Whether these are its words |
 | `bool holds ( const char* wanted )` | Whether this is its value: a field's text, `on` or `off` for a check, such as `75 percent` for a slider |
 
+### trial_line
+
+What the connection of the players in a test is like
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `delay` | `double` | `0.0` | Milliseconds a packet takes each way |
+| `jitter` | `double` | `0.0` | How many milliseconds that varies |
+| `loss` | `double` | `0.0` | The share of packets that get lost, from 0 to 1 |
+| `seed` | `uint64_t` | `1` | Picks which packets are lost and late |
+
 ### trial
 
 A test's world and what a test can do with it: let time pass, give input, change things and check them
@@ -5339,6 +5350,9 @@ A test's world and what a test can do with it: let time pass, give input, change
 | `bool steer ( float across, float down, const report_spot& from )` | Moves the focus to the next widget that way, as a pad does |
 | `bool confirm ( const report_spot& from )` | Presses the widget that has the focus |
 | `bool back ( const report_spot& from )` | Goes back, as a pad's back button does |
+| `bool serve ( int32_t players, const trial_line& line, const report_spot& from )` | Starts the game anew as a server with this many players, before the test's first tick; the test is then the server's side |
+| `trial player ( int32_t which )` | The side of one player, counted from 0, with everything a test can do |
+| `void leave ( )` | Ends this player's connection, as quitting does |
 
 ## ui.h
 

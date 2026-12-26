@@ -14,6 +14,8 @@ namespace workshop {
 
 	bool acting_tick ( void* given );
 
+	void acting_view ( void* given, bool on );
+
 	void acting_ready ( action_context& at, play::acting_hand& hand );
 
 	bool acting_done ( const action_context& at, const play::acting_hand& hand, bool fine, const char* did, const stock::text& name, action_result& out );

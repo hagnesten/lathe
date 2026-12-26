@@ -807,6 +807,8 @@ While a networked game plays and the profiler records, each frame keeps the netw
 
 ![A server and two players in the Profiler: the network lane of the picked frame under the main thread, the graphics card and the memory](../media/network-lane.png)
 
+To check online play again and again without looking, write [tests that start a server and players](scripting.md#tests-of-online-games).
+
 ### Reading a shot
 
 The Network view (`view_show view=network`, or `network_page page=hidden` for one of its pages: shots, guesses, events, hidden or connections) lists on its Shots page the newest 256 rays cast with `cast_3d_seen_by` for a player in the networked game being played:

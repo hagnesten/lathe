@@ -100,10 +100,23 @@ bool workshop::acting_tick ( void* given ) {
 
 }
 
+void workshop::acting_view ( void* given, bool on ) {
+
+	network_play& network = *static_cast < action_context* > ( given )->network;
+	net::client_side& session = network.guests [ network.steered ]->session;
+
+	if ( on )
+		net::client_side_view_begin ( session, 1.0 );
+	else
+		net::client_side_view_end ( session );
+
+}
+
 void workshop::acting_ready ( action_context& at, play::acting_hand& hand ) {
 
 	hand.play = &acting_shown ( at );
 	hand.tick = acting_tick;
+	hand.view = at.network && at.network->running ? acting_view : nullptr;
 	hand.given = &at;
 
 	if ( at.game ) {
