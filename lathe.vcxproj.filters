@@ -6388,6 +6388,9 @@
     <Filter Include="src\workshop\panels">
       <UniqueIdentifier>{9C1E732B-D8A2-5C9B-2C10-0BADF52451A7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\paning">
+      <UniqueIdentifier>{CCAE40A0-16A8-9B4D-A2B3-31C524FB1653}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\parcels">
       <UniqueIdentifier>{D8EB94E7-A857-6D58-0068-E543A5549880}</UniqueIdentifier>
     </Filter>
@@ -6897,6 +6900,9 @@
     </Filter>
     <Filter Include="src\workshop\views\palette">
       <UniqueIdentifier>{568C4817-A899-65CF-D55D-20A9A20BC42F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\panes">
+      <UniqueIdentifier>{64ECE2F4-F175-520C-DF73-3504D7BDE4CD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\parameters">
       <UniqueIdentifier>{087FE79F-D34D-E2A4-6BA6-8F9F764E3F27}</UniqueIdentifier>
@@ -12858,6 +12864,9 @@
     <ClCompile Include="src\workshop\panels\panels.cpp">
       <Filter>src\workshop\panels</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\paning\paning.cpp">
+      <Filter>src\workshop\paning</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\parcels\parcels.cpp">
       <Filter>src\workshop\parcels</Filter>
     </ClCompile>
@@ -13362,6 +13371,9 @@
     <ClCompile Include="src\workshop\views\palette\palette.cpp">
       <Filter>src\workshop\views\palette</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\panes\panes.cpp">
+      <Filter>src\workshop\views\panes</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\parameters\parameters.cpp">
       <Filter>src\workshop\views\parameters</Filter>
     </ClCompile>
@@ -13710,6 +13722,9 @@
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\online.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\panes.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\physics.h">
@@ -19571,6 +19586,9 @@
     <ClInclude Include="src\workshop\panels\panels.h">
       <Filter>src\workshop\panels</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\paning\paning.h">
+      <Filter>src\workshop\paning</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\parcels\parcels.h">
       <Filter>src\workshop\parcels</Filter>
     </ClInclude>
@@ -20074,6 +20092,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\palette\palette.h">
       <Filter>src\workshop\views\palette</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\panes\panes.h">
+      <Filter>src\workshop\views\panes</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\parameters\parameters.h">
       <Filter>src\workshop\views\parameters</Filter>

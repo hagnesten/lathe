@@ -260,6 +260,7 @@ namespace code {
 		stock::text keys;
 		stock::list < model_input > inputs;
 		stock::list < int32_t > parts;
+		bool shows = false;
 
 	};
 
@@ -301,6 +302,8 @@ namespace code {
 	void model_read_check ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
 
 	void model_read_errand ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
+
+	void model_read_pane ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
 
 	void model_read_builder ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
 

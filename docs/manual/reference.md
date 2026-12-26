@@ -27,6 +27,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [navigation.h](#navigationh)
 - [network.h](#networkh)
 - [online.h](#onlineh)
+- [panes.h](#panesh)
 - [physics.h](#physicsh)
 - [placement.h](#placementh)
 - [powers.h](#powersh)
@@ -4060,6 +4061,38 @@ A parameter of any system: hosts, joins, finds and leaves network games
 | `void talk ( bool on )` | Turns this player's voice on or off |
 | `void mute ( int32_t slot, bool on )` | Stops hearing a player, or hears them again |
 | `bool speaking ( int32_t slot )` | Whether a player is talking now |
+
+## panes.h
+
+### pane
+
+What a window of your own is drawn with: words, buttons and values, one under the other, asked for again in every frame
+
+| Method | What it does |
+| --- | --- |
+| `void words ( const char* said, const kinds&  )` | Writes a line, with a value for each `{}` |
+| `void heading ( const char* said, const kinds&  )` | Writes the title of a part |
+| `void quiet ( const char* said, const kinds&  )` | Writes a line that stands back |
+| `void warning ( const char* said, const kinds&  )` | Writes a line in the color of warnings |
+| `void fault ( const char* said, const kinds&  )` | Writes a line in the color of mistakes |
+| `bool button ( const char* title )` | Draws a button; yes in the frame it is pressed |
+| `bool check ( const char* title, bool& value )` | Draws a box to tick and changes the value with it; yes in the frame it changes |
+| `bool number ( const char* title, double& value, double least, double most )` | Draws a number to type or drag and changes the value with it; yes in the frame it changes |
+| `bool slider ( const char* title, double& value, double least, double most )` | Draws a slider between two numbers and changes the value with it; yes in the frame it changes |
+| `const char* text ( const char* title, const char* fallback )` | Draws a field to type in and gives what is in it. The editor keeps the words |
+| `int32_t choice ( const char* title, const char* , int32_t now )` | Draws a list to pick from and gives the place of the picked one |
+| `void begin_row ( )` | Puts what follows side by side, until `end_row` |
+| `void end_row ( )` | Ends a row |
+| `double& keep ( const char* key, double fallback )` | A number the editor keeps for this window under a name, for what people set in it |
+| `void run ( const char* command, const kinds&  )` | Runs a command of the editor once the frame is drawn, with a value for each `{}`. Each is an undo step |
+| `const char* answer ( )` | What the last command this window ran gave back |
+| `int32_t selected_count ( )` | How many entities are selected |
+| `uint64_t selected ( int32_t index )` | The id of a selected entity, by its place in the selection; 0 when there is none |
+| `int32_t find ( const char* component )` | Finds the entities that have a component, by its name, and says how many there are |
+| `uint64_t found ( int32_t index )` | The id of an entity of the last `find`, by its place |
+| `const char* name ( uint64_t id )` | The name of an entity as the hierarchy shows it |
+| `const char* read ( uint64_t id, const char* field )` | What a field of an entity holds, as `component.field`, written as in a scene file; empty when it has none |
+| `bool playing ( )` | Whether the game runs, so that entities and values are those of the running game |
 
 ## physics.h
 

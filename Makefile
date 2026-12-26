@@ -1974,6 +1974,7 @@ SOURCES = \
 	src/workshop/overlaying/overlaying.cpp \
 	src/workshop/pacing/pacing.cpp \
 	src/workshop/panels/panels.cpp \
+	src/workshop/paning/paning.cpp \
 	src/workshop/parcels/parcels.cpp \
 	src/workshop/parting/parting.cpp \
 	src/workshop/patterning/patterning.cpp \
@@ -2142,6 +2143,7 @@ SOURCES = \
 	src/workshop/views/outfit/outfit.cpp \
 	src/workshop/views/output/output.cpp \
 	src/workshop/views/palette/palette.cpp \
+	src/workshop/views/panes/panes.cpp \
 	src/workshop/views/parameters/parameters.cpp \
 	src/workshop/views/physics/physics.cpp \
 	src/workshop/views/picker/picker.cpp \
@@ -2260,6 +2262,7 @@ HEADERS = \
 	sdk/lathe/navigation.h \
 	sdk/lathe/network.h \
 	sdk/lathe/online.h \
+	sdk/lathe/panes.h \
 	sdk/lathe/physics.h \
 	sdk/lathe/placement.h \
 	sdk/lathe/powers.h \
@@ -4227,6 +4230,7 @@ HEADERS = \
 	src/workshop/overlaying/overlaying.h \
 	src/workshop/pacing/pacing.h \
 	src/workshop/panels/panels.h \
+	src/workshop/paning/paning.h \
 	src/workshop/parcels/parcels.h \
 	src/workshop/parting/parting.h \
 	src/workshop/patterning/patterning.h \
@@ -4395,6 +4399,7 @@ HEADERS = \
 	src/workshop/views/outfit/outfit.h \
 	src/workshop/views/output/output.h \
 	src/workshop/views/palette/palette.h \
+	src/workshop/views/panes/panes.h \
 	src/workshop/views/parameters/parameters.h \
 	src/workshop/views/physics/physics.h \
 	src/workshop/views/picker/picker.h \

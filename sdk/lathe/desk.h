@@ -100,6 +100,8 @@ namespace lathe {
 
 	};
 
+	struct pane;
+
 	struct errand_info {
 
 		const char* name = "";
@@ -113,6 +115,7 @@ namespace lathe {
 		const char* const* parts = nullptr;
 		int32_t part_count = 0;
 		void ( *build ) ( desk& at, const void* const* parts ) = nullptr;
+		void ( *show ) ( pane& at, const void* const* parts ) = nullptr;
 
 	};
 

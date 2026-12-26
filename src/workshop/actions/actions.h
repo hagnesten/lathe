@@ -102,6 +102,8 @@ namespace workshop {
 
 	struct recall_state;
 
+	struct pane_state;
+
 	struct lead_state;
 
 	struct pin_state;
@@ -183,6 +185,7 @@ namespace workshop {
 		float* zoom = nullptr;
 		handle_choice* handles = nullptr;
 		recall_state* recall = nullptr;
+		pane_state* panes = nullptr;
 		lead_state* leads = nullptr;
 		pin_state* pins = nullptr;
 		tool_bar* bar = nullptr;

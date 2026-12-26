@@ -3,6 +3,7 @@
 #include "workshop/toolbar/toolbar.h"
 #include "workshop/panels/panels.h"
 #include "workshop/locating/locating.h"
+#include "workshop/views/panes/panes.h"
 #include "workshop/views/pins/pins.h"
 #include "workshop/menus/menus.h"
 #include "workshop/viewing/viewing.h"
@@ -80,6 +81,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.zoom = &made.zoom;
 	at.handles = &made.handles;
 	at.recall = &made.recall;
+	at.panes = &made.panes;
 	at.leads = &made.leads;
 	at.pins = &made.pins;
 	at.bar = &made.bar;
@@ -445,6 +447,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	views_items_places ( made );
 	ui.keys = gui::keyboard_state ( );
 	shell_text_cursor ( made );
+	views_panes_settle ( made );
 
 }
 

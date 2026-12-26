@@ -30,6 +30,7 @@
 #include "workshop/singles/singles.h"
 #include "workshop/selecting/selecting.h"
 #include "workshop/recalling/recalling.h"
+#include "workshop/paning/paning.h"
 #include "workshop/beckoning/beckoning.h"
 #include "workshop/pinning/pinning.h"
 #include "workshop/tooling/tooling.h"
@@ -1021,6 +1022,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	singles_register ( registry );
 	selecting_register ( registry );
 	recalling_register ( registry );
+	paning_register ( registry );
 	beckoning_register ( registry );
 	pinning_register ( registry );
 	tooling_register ( registry );

@@ -26,6 +26,7 @@
 #include "workshop/views/notes/notes.h"
 #include "workshop/views/order/order.h"
 #include "workshop/views/output/output.h"
+#include "workshop/views/panes/panes.h"
 #include "workshop/views/physics/physics.h"
 #include "workshop/views/presets/presets.h"
 #include "workshop/views/profiler/profiler.h"
@@ -104,7 +105,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::SKETCHES, "sketches", "Sketches", "Debug", gui::glyph::OUTLINE, view_home::BELOW, views_sketches },
 	{ dock_view::MIND, "mind", "Mind", "Project", gui::glyph::BRANCH, view_home::BELOW, views_deciding },
 	{ dock_view::DEEDS, "deeds", "Deeds", "Project", gui::glyph::BRANCH, view_home::BELOW, views_enacting },
-	{ dock_view::TRIALS, "trials", "Trials", "Project", gui::glyph::PLAY, view_home::BELOW, views_proving }
+	{ dock_view::TRIALS, "trials", "Trials", "Project", gui::glyph::PLAY, view_home::BELOW, views_proving },
+	{ dock_view::WINDOWS, "windows", "Game Windows", "Project", gui::glyph::LIST, view_home::RIGHT, views_panes }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

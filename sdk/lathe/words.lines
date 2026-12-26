@@ -69,6 +69,35 @@ errand_kind inner
 errand_value inner
 errand_input inner
 errand_info inner
+pane_look inner
+pane_calls inner
+pane "What a window of your own is drawn with: words, buttons and values, one under the other, asked for again in every frame"
+pane.calls inner
+pane.self inner
+pane.words "Writes a line, with a value for each `{}`"
+pane.heading "Writes the title of a part"
+pane.quiet "Writes a line that stands back"
+pane.warning "Writes a line in the color of warnings"
+pane.fault "Writes a line in the color of mistakes"
+pane.write inner
+pane.button "Draws a button; yes in the frame it is pressed"
+pane.check "Draws a box to tick and changes the value with it; yes in the frame it changes"
+pane.number "Draws a number to type or drag and changes the value with it; yes in the frame it changes"
+pane.slider "Draws a slider between two numbers and changes the value with it; yes in the frame it changes"
+pane.text "Draws a field to type in and gives what is in it. The editor keeps the words"
+pane.choice "Draws a list to pick from and gives the place of the picked one"
+pane.begin_row "Puts what follows side by side, until `end_row`"
+pane.end_row "Ends a row"
+pane.keep "A number the editor keeps for this window under a name, for what people set in it"
+pane.run "Runs a command of the editor once the frame is drawn, with a value for each `{}`. Each is an undo step"
+pane.answer "What the last command this window ran gave back"
+pane.selected_count "How many entities are selected"
+pane.selected "The id of a selected entity, by its place in the selection; 0 when there is none"
+pane.find "Finds the entities that have a component, by its name, and says how many there are"
+pane.found "The id of an entity of the last `find`, by its place"
+pane.name "The name of an entity as the hierarchy shows it"
+pane.read "What a field of an entity holds, as `component.field`, written as in a scene file; empty when it has none"
+pane.playing "Whether the game runs, so that entities and values are those of the running game"
 desk_calls inner
 desk "The first parameter of an action of your own: runs the editor's commands and answers whoever asked"
 desk.calls inner

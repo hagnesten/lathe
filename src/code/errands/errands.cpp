@@ -7,7 +7,7 @@ bool code::errands_add ( const lathe::errand_info& info, const void* owner ) {
 
 	bool builds = info.build && info.parts && info.part_count > 0;
 
-	if ( !info.name || !info.name [ 0 ] || !info.title || !( info.run || builds ) || info.input_count < 0 || ( info.input_count > 0 && !info.inputs ) )
+	if ( !info.name || !info.name [ 0 ] || !info.title || !( info.run || builds || info.show ) || info.input_count < 0 || ( info.input_count > 0 && !info.inputs ) )
 		return false;
 
 	if ( !errands_now.list )
@@ -24,7 +24,8 @@ bool code::errands_add ( const lathe::errand_info& info, const void* owner ) {
 	made.tip = stock::text ( info.tip ? info.tip : "" );
 	made.menu = stock::text ( info.menu ? info.menu : "" );
 	made.keys = stock::text ( info.keys ? info.keys : "" );
-	made.run = builds ? nullptr : info.run;
+	made.run = builds || info.show ? nullptr : info.run;
+	made.show = info.show;
 	made.build = builds ? info.build : nullptr;
 	made.owner = owner;
 

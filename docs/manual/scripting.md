@@ -13,6 +13,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `input.h`, `network.h`, `saves.h`, `devices.h`, `ui.h`, `report.h`, `sketch.h` | The plain data that passes between a game and the engine |
 | `world.h` | Queries, commands and events |
 | `drawing.h`, `sketching.h`, `controls.h`, `sounds.h`, `rays.h`, `ways.h`, `attacks.h`, `chance.h`, `interface.h` | What systems ask for to draw, read input, play sounds, cast rays, roll numbers and lay out screens |
+| `desk.h`, `panes.h` | What actions, builders and windows of your own work with in the editor |
 | `keeping.h`, `loading.h`, `storage.h`, `awards.h`, `online.h`, `links.h`, `logging.h` | Tags and kept values, assets, saved games, matches, web requests and the console |
 | `registry.h`, `importing.h`, `engine.h` | How a module and the engine find each other |
 
@@ -930,6 +931,56 @@ A builder may take several components, `const fence& what, const paint& color`. 
 | `builders_release [id=@id]` | Turns what was built into ordinary objects and takes the component it was built from off the entity. Without `id`, for the selected entities |
 
 Both are in the Entity menu under Built objects. The objects are saved in the scene like any other, each with a `built` component that names its entity, so a shipped game has them without running the builder. Keep changes in the component: what you change by hand on a built object, and links to it from elsewhere, last until it is built again. An object of your own that you put under a built one is kept and moves to the entity.
+
+## Windows of your own in the editor
+
+A function with the `window` attribute draws a window for the people who make the game: a list of what is wrong with a level, a panel of buttons, numbers to try out.
+
+```cpp
+[[lathe::window ( "Level check", tip ( "What a level needs before it is played" ) )]]
+void level_check ( lathe::pane& at ) {
+
+	int32_t lamps = at.find ( "light_3d" );
+	double& most = at.keep ( "most", 40.0 );
+
+	at.heading ( "Lamps" );
+	at.slider ( "At most", most, 1.0, 100.0 );
+
+	if ( lamps > most )
+		at.warning ( "{} lamps are too many", lamps );
+
+	for ( int32_t i = 0; i < lamps; i++ ) {
+
+		uint64_t lamp = at.found ( i );
+
+		at.begin_row ( );
+
+		if ( at.button ( "Go to" ) )
+			at.run ( "selection_set ids=@{}", lamp );
+
+		at.words ( "{} at {}", at.name ( lamp ), at.read ( lamp, "position.value" ) );
+		at.end_row ( );
+
+	}
+
+}
+```
+
+Open it with Window, Project, Game Windows. A game with several picks between them at the top, and `window_show name=level_check` goes to one. The view docks, floats and is kept in workspaces like any other.
+
+The function runs again for every picture the editor draws while its window is open, so it says what to show now and keeps nothing itself. What people set goes in `keep`, a number under a name, or in `text`, whose words the editor keeps; both last until the editor closes. Keep it quick: what it does counts against the editor's own speed.
+
+`check`, `number` and `slider` change the value they are given. To show and change something in the scene, read it with `read` and write it with `run`:
+
+| Call | Does |
+| --- | --- |
+| `find`, `found` | Every entity that has a component, by the component's name |
+| `selected_count`, `selected` | What is selected |
+| `name`, `read` | An entity's name, and one of its fields as it stands in the scene file |
+| `run` | Any [action of the editor](editor.md#actions), after the picture is drawn. Each is an undo step of its own; for many changes in one step, run an [action of your own](#actions-of-your-own) |
+| `answer` | What the last of them gave back, one picture later |
+
+While the game plays, `find`, `name` and `read` look at the running game. A shipped game never runs windows.
 
 ## Placing patterns while the game runs
 

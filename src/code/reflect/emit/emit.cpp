@@ -654,7 +654,7 @@ void code::emit_errand_call ( const model& of, int32_t index, stock::writer& out
 	if ( !one.space.empty ( ) )
 		out.add ( "namespace " ).add ( one.space ).add ( " {\n\n" );
 
-	out.add ( "void " ).add ( one.name ).add ( " ( lathe::desk&" );
+	out.add ( "void " ).add ( one.name ).add ( one.shows ? " ( lathe::pane&" : " ( lathe::desk&" );
 
 	for ( const model_input& input : one.inputs )
 		out.add ( ", " ).add ( input.written );
@@ -667,9 +667,9 @@ void code::emit_errand_call ( const model& of, int32_t index, stock::writer& out
 	if ( !one.space.empty ( ) )
 		out.add ( "}\n\n" );
 
-	if ( !one.parts.empty ( ) ) {
+	if ( one.shows || !one.parts.empty ( ) ) {
 
-		out.add ( "void lathe_errand_" ).number ( index ).add ( " ( lathe::desk& at, const void* const* parts ) {\n\n\t" ).add ( one.function ).add ( " ( at" );
+		out.add ( "void lathe_errand_" ).number ( index ).add ( one.shows ? " ( lathe::pane& at, const void* const*" : " ( lathe::desk& at, const void* const*" ).add ( one.parts.empty ( ) ? "" : " parts" ).add ( " ) {\n\n\t" ).add ( one.function ).add ( " ( at" );
 
 		for ( int32_t i = 0; i < one.parts.count ( ); i++ )
 			out.add ( ", *static_cast < const ::" ).add ( of.types [ one.parts [ i ] ].name ).add ( "* > ( parts [ " ).number ( i ).add ( " ] )" );
@@ -752,7 +752,7 @@ void code::emit_errand ( const model& of, int32_t index, stock::writer& out ) {
 
 	}
 
-	out.add ( one.parts.empty ( ) ? "\t\tinfo.run = lathe_errand_" : "\t\tinfo.build = lathe_errand_" ).number ( index ).add ( ";\n" );
+	out.add ( one.shows ? "\t\tinfo.show = lathe_errand_" : one.parts.empty ( ) ? "\t\tinfo.run = lathe_errand_" : "\t\tinfo.build = lathe_errand_" ).number ( index ).add ( ";\n" );
 	out.add ( "\t\tfine = fine && calls->errand_add ( into, &info ) >= 0;\n\n\t}\n\n" );
 
 }
