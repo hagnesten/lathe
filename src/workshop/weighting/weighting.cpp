@@ -122,7 +122,7 @@ int32_t workshop::weighting_dab ( world::world& in, world::entity skin, world::e
 
 		vertices.clear ( );
 
-		for ( int32_t i = 0; i < animation::skins_vertex_count ( data.columns, data.rows ); i++ ) {
+		for ( int32_t i = 0; i < animation::skins_count ( data ); i++ ) {
 
 			animation::skin_vertex one;
 
@@ -136,10 +136,10 @@ int32_t workshop::weighting_dab ( world::world& in, world::entity skin, world::e
 
 	float signed_amount = mode == BRUSHES_WEIGHTS_REMOVE ? -amount : amount;
 
-	if ( !animation::weights_stroke ( vertices, mesh.points, data.columns, slot, x, y, static_cast < double > ( radius ), signed_amount, mode == BRUSHES_WEIGHTS_SMOOTH ) )
+	if ( !animation::weights_stroke ( vertices, mesh.points, data, slot, x, y, static_cast < double > ( radius ), signed_amount, mode == BRUSHES_WEIGHTS_SMOOTH ) )
 		return 0;
 
-	if ( !animation::skins_weights_write ( in, skin, data.columns, data.rows, vertices ) ) {
+	if ( !animation::skins_weights_keep ( in, skin, data, vertices ) ) {
 
 		why = stock::text ( "the weights could not be stored" );
 
@@ -170,6 +170,9 @@ bool workshop::weighting_brush ( action_context& at, const action_values& given,
 
 	if ( at.weights->held && at.molds )
 		at.molds->held = false;
+
+	if ( at.weights->held && at.webs )
+		at.webs->held = false;
 
 	out.message = stock::text ( at.weights->held ? stock::writer ( ).add ( "holding the weight brush to " ).add ( weighting_mode_name ( mode ) ).get ( ) : "back to selecting and moving" );
 
@@ -208,6 +211,9 @@ bool workshop::weighting_pick ( action_context& at, const action_values& given, 
 
 	if ( at.molds )
 		at.molds->held = false;
+
+	if ( at.webs )
+		at.webs->held = false;
 
 	out.message = stock::writer ( ).add ( "painting weights for " ).add ( naming_title ( *at.doc->in, bone ) ).take ( );
 

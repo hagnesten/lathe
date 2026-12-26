@@ -12,6 +12,15 @@ bool animation::molds_is ( const world::world& in, world::entity one ) {
 
 }
 
+int32_t animation::molds_points ( uint32_t columns, uint32_t rows ) {
+
+	if ( columns == 0 )
+		return rows >= 3 && rows <= WEBS_POINTS_MOST ? static_cast < int32_t > ( rows ) : 0;
+
+	return rows >= 1 && columns <= SKINS_GRID_MOST && rows <= SKINS_GRID_MOST ? skins_vertex_count ( columns, rows ) : 0;
+
+}
+
 bool animation::molds_decode ( const uint8_t* bytes, int32_t size, mold_data& data, stock::text& why ) {
 
 	int32_t shapes = data.shapes.count ( );
@@ -30,7 +39,7 @@ bool animation::molds_decode ( const uint8_t* bytes, int32_t size, mold_data& da
 	stock::bytes_copy ( &data.columns, bytes, 4 );
 	stock::bytes_copy ( &data.rows, bytes + 4, 4 );
 
-	if ( data.columns < 1 || data.rows < 1 || data.columns > SKINS_GRID_MOST || data.rows > SKINS_GRID_MOST || shapes > MOLDS_MOST ) {
+	if ( molds_points ( data.columns, data.rows ) == 0 || shapes > MOLDS_MOST ) {
 
 		why = stock::text ( shapes > MOLDS_MOST ? "a sprite has at most 64 shapes" : "the grid of a sprite's shapes is 1 to 64 cells each way" );
 
@@ -38,8 +47,16 @@ bool animation::molds_decode ( const uint8_t* bytes, int32_t size, mold_data& da
 
 	}
 
-	int32_t floats = skins_vertex_count ( data.columns, data.rows ) * 2;
+	int32_t floats = molds_points ( data.columns, data.rows ) * 2;
 	int32_t wanted = MOLDS_HEAD_BYTES + shapes * floats * 4;
+
+	if ( size != wanted && data.columns == 0 ) {
+
+		why = stock::writer ( ).add ( "the shapes hold " ).number ( size ).add ( " bytes, but " ).number ( shapes ).add ( " on a mesh of " ).natural ( data.rows ).add ( " points need " ).number ( wanted ).take ( );
+
+		return false;
+
+	}
 
 	if ( size != wanted ) {
 
@@ -149,16 +166,23 @@ bool animation::molds_write ( world::world& in, world::entity one, const mold_da
 
 void animation::molds_resample ( const float* from, uint32_t columns, uint32_t rows, uint32_t to_columns, uint32_t to_rows, stock::list < float >& out ) {
 
+	web at;
+
+	webs_grid ( to_columns, to_rows, at );
+	molds_sample ( from, columns, rows, at, out );
+
+}
+
+void animation::molds_sample ( const float* from, uint32_t columns, uint32_t rows, const web& at, stock::list < float >& out ) {
+
 	int32_t across = static_cast < int32_t > ( columns ) + 1;
-	int32_t wide = static_cast < int32_t > ( to_columns ) + 1;
-	int32_t count = skins_vertex_count ( to_columns, to_rows );
 
 	out.clear ( );
 
-	for ( int32_t i = 0; i < count; i++ ) {
+	for ( stock::vector2 point : at.points ) {
 
-		float x = static_cast < float > ( i % wide ) / static_cast < float > ( to_columns ) * static_cast < float > ( columns );
-		float y = static_cast < float > ( i / wide ) / static_cast < float > ( to_rows ) * static_cast < float > ( rows );
+		float x = point.x * static_cast < float > ( columns );
+		float y = point.y * static_cast < float > ( rows );
 		int32_t left = stock::min ( static_cast < int32_t > ( x ), static_cast < int32_t > ( columns ) - 1 );
 		int32_t low = stock::min ( static_cast < int32_t > ( y ), static_cast < int32_t > ( rows ) - 1 );
 		float right_share = x - static_cast < float > ( left );
@@ -173,7 +197,10 @@ void animation::molds_resample ( const float* from, uint32_t columns, uint32_t r
 
 }
 
-void animation::molds_fit ( mold_data& data, uint32_t columns, uint32_t rows ) {
+void animation::molds_fit ( mold_data& data, const skin_data& skin ) {
+
+	uint32_t columns = skin.own ? 0u : skin.columns;
+	uint32_t rows = skin.own ? static_cast < uint32_t > ( skin.mesh.points.count ( ) ) : skin.rows;
 
 	if ( data.columns == columns && data.rows == rows )
 		return;
@@ -182,13 +209,60 @@ void animation::molds_fit ( mold_data& data, uint32_t columns, uint32_t rows ) {
 
 		stock::list < float > made;
 
-		molds_resample ( shape.moves.data ( ), data.columns, data.rows, columns, rows, made );
+		if ( data.columns == 0 )
+			made.fill ( skins_count ( skin ) * 2, 0.0f );
+		else if ( skin.own )
+			molds_sample ( shape.moves.data ( ), data.columns, data.rows, skin.mesh, made );
+		else
+			molds_resample ( shape.moves.data ( ), data.columns, data.rows, columns, rows, made );
+
 		shape.moves = stock::move ( made );
 
 	}
 
 	data.columns = columns;
 	data.rows = rows;
+
+}
+
+void animation::molds_carry ( mold_data& data, const web& from, const skin_data& skin ) {
+
+	stock::list < web_side > sides;
+	stock::list < web_share > shares;
+	web to;
+
+	if ( data.columns != 0 || static_cast < int32_t > ( data.rows ) != from.points.count ( ) ) {
+
+		molds_fit ( data, skin );
+
+		return;
+
+	}
+
+	if ( skin.own )
+		to = skin.mesh;
+	else
+		webs_grid ( skin.columns, skin.rows, to );
+
+	webs_sides ( from, sides );
+
+	for ( stock::vector2 point : to.points )
+		webs_carry ( from, sides, point, shares.emplace ( ) );
+
+	for ( mold_shape& shape : data.shapes ) {
+
+		stock::list < float > made;
+
+		for ( const web_share& share : shares )
+			for ( int32_t c = 0; c < 2; c++ )
+				made.push ( shape.moves [ share.from [ 0 ] * 2 + c ] * share.part [ 0 ] + shape.moves [ share.from [ 1 ] * 2 + c ] * share.part [ 1 ] + shape.moves [ share.from [ 2 ] * 2 + c ] * share.part [ 2 ] );
+
+		shape.moves = stock::move ( made );
+
+	}
+
+	data.columns = skin.own ? 0u : skin.columns;
+	data.rows = skin.own ? static_cast < uint32_t > ( to.points.count ( ) ) : skin.rows;
 
 }
 
@@ -210,7 +284,7 @@ float animation::molds_weight ( const world::world& in, world::entity one, const
 
 }
 
-bool animation::molds_sum ( const world::world& in, world::entity one, uint32_t columns, uint32_t rows, stock::list < float >& out ) {
+bool animation::molds_sum ( const world::world& in, world::entity one, const skin_data& skin, stock::list < float >& out ) {
 
 	lathe::morph_2d held;
 	uint32_t grid [ 2 ] = { };
@@ -228,10 +302,11 @@ bool animation::molds_sum ( const world::world& in, world::entity one, uint32_t 
 
 	stock::bytes_copy ( grid, bytes, MOLDS_HEAD_BYTES );
 
-	if ( grid [ 0 ] < 1 || grid [ 1 ] < 1 || grid [ 0 ] > SKINS_GRID_MOST || grid [ 1 ] > SKINS_GRID_MOST )
+	int32_t floats = molds_points ( grid [ 0 ], grid [ 1 ] ) * 2;
+
+	if ( floats == 0 || ( grid [ 0 ] == 0 && ( !skin.own || floats != skins_count ( skin ) * 2 ) ) )
 		return false;
 
-	int32_t floats = skins_vertex_count ( grid [ 0 ], grid [ 1 ] ) * 2;
 	bool any = false;
 
 	for ( int32_t at = MOLDS_HEAD_BYTES; names && at + floats * 4 <= size; at += floats * 4 ) {
@@ -265,11 +340,15 @@ bool animation::molds_sum ( const world::world& in, world::entity one, uint32_t 
 
 	}
 
-	if ( any && ( grid [ 0 ] != columns || grid [ 1 ] != rows ) ) {
+	if ( any && grid [ 0 ] != 0 && ( skin.own || grid [ 0 ] != skin.columns || grid [ 1 ] != skin.rows ) ) {
 
 		stock::list < float > fitted;
 
-		molds_resample ( out.data ( ), grid [ 0 ], grid [ 1 ], columns, rows, fitted );
+		if ( skin.own )
+			molds_sample ( out.data ( ), grid [ 0 ], grid [ 1 ], skin.mesh, fitted );
+		else
+			molds_resample ( out.data ( ), grid [ 0 ], grid [ 1 ], skin.columns, skin.rows, fitted );
+
 		out = stock::move ( fitted );
 
 	}
@@ -329,39 +408,30 @@ void animation::molds_pull ( const world::world& in, world::entity one, const sk
 
 }
 
-void animation::molds_ease ( mold_data& data, int32_t which, const mold_grab& grab, float amount, bool smooth ) {
+void animation::molds_ease ( mold_data& data, const skin_data& skin, int32_t which, const mold_grab& grab, float amount, bool smooth ) {
 
-	const int32_t steps [ 4 ] [ 2 ] = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } };
 	mold_shape& shape = data.shapes [ which ];
 	stock::list < float > before = shape.moves;
-	int32_t columns = static_cast < int32_t > ( data.columns );
-	int32_t rows = static_cast < int32_t > ( data.rows );
+	stock::list < int32_t > near;
 
 	for ( int32_t i = 0; i < grab.points.count ( ); i++ ) {
 
 		int32_t point = grab.points [ i ];
-		int32_t column = point % ( columns + 1 );
-		int32_t row = point / ( columns + 1 );
 		float wanted [ 2 ] = { };
 		float share = stock::clamp ( amount * grab.shares [ i ], 0.0f, 1.0f );
-		int32_t near = 0;
 
-		for ( int32_t n = 0; smooth && n < 4; n++ ) {
+		if ( smooth )
+			skins_near ( skin, point, near );
 
-			int32_t c = column + steps [ n ] [ 0 ];
-			int32_t r = row + steps [ n ] [ 1 ];
+		for ( int32_t other : near ) {
 
-			if ( c < 0 || r < 0 || c > columns || r > rows )
-				continue;
-
-			wanted [ 0 ] += before [ ( r * ( columns + 1 ) + c ) * 2 ];
-			wanted [ 1 ] += before [ ( r * ( columns + 1 ) + c ) * 2 + 1 ];
-			near++;
+			wanted [ 0 ] += before [ other * 2 ];
+			wanted [ 1 ] += before [ other * 2 + 1 ];
 
 		}
 
 		for ( int32_t c = 0; c < 2; c++ )
-			shape.moves [ point * 2 + c ] = stock::lerp ( before [ point * 2 + c ], near > 0 ? wanted [ c ] / static_cast < float > ( near ) : 0.0f, share );
+			shape.moves [ point * 2 + c ] = stock::lerp ( before [ point * 2 + c ], near.empty ( ) ? 0.0f : wanted [ c ] / static_cast < float > ( near.count ( ) ), share );
 
 	}
 

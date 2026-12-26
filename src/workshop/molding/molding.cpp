@@ -242,12 +242,12 @@ int32_t workshop::molding_dab ( world::world& in, world::entity one, const moldi
 
 	const animation::mold_grab& held = touch.grab ? *touch.grab : grab;
 
-	animation::molds_fit ( data, skin.columns, skin.rows );
+	animation::molds_fit ( data, skin );
 
 	if ( touch.mode == BRUSHES_MOLD_PULL )
 		animation::molds_pull ( in, one, skin, data.shapes [ which ], held, weight, touch.across, touch.up );
 	else
-		animation::molds_ease ( data, which, held, touch.strength, touch.mode == BRUSHES_MOLD_SMOOTH );
+		animation::molds_ease ( data, skin, which, held, touch.strength, touch.mode == BRUSHES_MOLD_SMOOTH );
 
 	if ( animation::molds_write ( in, one, data ) )
 		return 1;
@@ -289,7 +289,7 @@ bool workshop::molding_add ( action_context& at, const action_values& given, act
 	if ( !animation::skins_read ( in, one, skin, out.message ) || !animation::molds_read ( in, one, data, out.message ) )
 		return false;
 
-	if ( fresh || ( !skin.weighted && skin.columns == 1 && skin.rows == 1 ) ) {
+	if ( fresh || ( !skin.own && !skin.weighted && skin.columns == 1 && skin.rows == 1 ) ) {
 
 		skin.columns = static_cast < uint32_t > ( rigging_number ( given, "columns", MOLDING_GRID ) );
 		skin.rows = static_cast < uint32_t > ( rigging_number ( given, "rows", MOLDING_GRID ) );
@@ -320,15 +320,18 @@ bool workshop::molding_add ( action_context& at, const action_values& given, act
 	}
 
 
-	animation::molds_fit ( data, skin.columns, skin.rows );
-	made.moves.fill ( animation::skins_vertex_count ( skin.columns, skin.rows ) * 2, 0.0f );
+	animation::molds_fit ( data, skin );
+	made.moves.fill ( animation::skins_count ( skin ) * 2, 0.0f );
 	out.value = made.name;
 	data.shapes.push ( stock::move ( made ) );
 
 	if ( !molding_keep ( at, id, data, "Add shape", out ) )
 		return false;
 
-	out.message = stock::writer ( ).add ( "added " ).add ( out.value ).add ( " to " ).add ( naming_title ( in, one ) ).add ( " with " ).natural ( skin.columns ).add ( " by " ).natural ( skin.rows ).add ( " cells" ).take ( );
+	if ( skin.own )
+		out.message = stock::writer ( ).add ( "added " ).add ( out.value ).add ( " to " ).add ( naming_title ( in, one ) ).add ( " with " ).number ( animation::skins_count ( skin ) ).add ( " points" ).take ( );
+	else
+		out.message = stock::writer ( ).add ( "added " ).add ( out.value ).add ( " to " ).add ( naming_title ( in, one ) ).add ( " with " ).natural ( skin.columns ).add ( " by " ).natural ( skin.rows ).add ( " cells" ).take ( );
 
 	return true;
 
@@ -464,8 +467,24 @@ float workshop::molding_reach ( const world::world& in, world::entity one ) {
 		return BRUSHES_MOLD_RADIUS;
 
 	int32_t above = ( static_cast < int32_t > ( mesh.columns ) + 1 ) * 2;
-	double across = stock::hypot ( mesh.points [ 2 ] - mesh.points [ 0 ], mesh.points [ 3 ] - mesh.points [ 1 ] );
-	double up = stock::hypot ( mesh.points [ above ] - mesh.points [ 0 ], mesh.points [ above + 1 ] - mesh.points [ 1 ] );
+	double across = 0.0;
+	double up = 0.0;
+
+	for ( int32_t i = 0; mesh.own && i < mesh.triangles.count ( ); i++ ) {
+
+		int32_t from = mesh.triangles [ i ] * 2;
+		int32_t to = mesh.triangles [ i / 3 * 3 + ( i + 1 ) % 3 ] * 2;
+
+		across += stock::hypot ( mesh.points [ to ] - mesh.points [ from ], mesh.points [ to + 1 ] - mesh.points [ from + 1 ] ) / static_cast < double > ( mesh.triangles.count ( ) );
+
+	}
+
+	if ( !mesh.own ) {
+
+		across = stock::hypot ( mesh.points [ 2 ] - mesh.points [ 0 ], mesh.points [ 3 ] - mesh.points [ 1 ] );
+		up = stock::hypot ( mesh.points [ above ] - mesh.points [ 0 ], mesh.points [ above + 1 ] - mesh.points [ 1 ] );
+
+	}
 
 	return stock::clamp ( static_cast < float > ( stock::round ( stock::max ( across, up ) * MOLDING_CELLS * 100.0 ) / 100.0 ), MOLDING_REACH_LEAST, MOLDING_REACH_MOST );
 
@@ -537,6 +556,9 @@ bool workshop::molding_brush ( action_context& at, const action_values& given, a
 
 	if ( at.weights )
 		at.weights->held = false;
+
+	if ( at.webs )
+		at.webs->held = false;
 
 	out.message = stock::writer ( ).add ( "holding the brush to " ).add ( molding_mode_name ( mode ) ).letter ( ' ' ).add ( shape ).take ( );
 

@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "animation/skins/skins.h"
 #include "workshop/actions/actions.h"
 
 #define RIGGING_BONES_MOST 8
@@ -26,6 +27,8 @@ namespace workshop {
 	bool rigging_weights_auto ( action_context& at, const action_values& given, action_result& out );
 
 	bool rigging_weights_make ( document& doc, uint64_t id, uint32_t columns, uint32_t rows, int64_t falloff, stock::text& why );
+
+	bool rigging_shapes_carry ( document& doc, uint64_t id, const animation::skin_data& had, stock::text& why );
 
 	bool rigging_rest ( action_context& at, const action_values& given, action_result& out );
 

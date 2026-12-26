@@ -1432,6 +1432,7 @@ skin_2d.weights "How much each bone moves each point"
 skin_2d.binds "Where each bone was when the picture was fastened to it"
 skin_2d.columns "How many columns of points the picture has"
 skin_2d.rows "How many rows of points the picture has"
+skin_2d.mesh "The picture's own points and triangles, drawn around it or placed by hand; the columns and rows are used while it is empty"
 morph_2d.shapes inner
 morph_2d.names inner
 morph_2d.keys inner

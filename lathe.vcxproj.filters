@@ -160,6 +160,9 @@
     <Filter Include="src\animation\skins">
       <UniqueIdentifier>{A5DDEA0F-5508-634C-5AC6-FF56EA531C2F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\webs">
+      <UniqueIdentifier>{AD7EB518-14CE-C1EA-A6A8-E0260BEC3156}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\weights">
       <UniqueIdentifier>{0DD0F57A-7164-6187-2A83-49424FA13E3B}</UniqueIdentifier>
     </Filter>
@@ -6478,6 +6481,9 @@
     <Filter Include="src\workshop\views\wave">
       <UniqueIdentifier>{88005C0B-4123-D69E-5FA6-CCC9A639F8A6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\webbing">
+      <UniqueIdentifier>{7926F4A7-5077-129A-36F2-4BDC41C51738}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\weighing">
       <UniqueIdentifier>{EE9F48B1-C7A6-D0F5-9DBC-2AD48EE3B44D}</UniqueIdentifier>
     </Filter>
@@ -6492,6 +6498,12 @@
     </Filter>
     <Filter Include="src\workshop\wayfinding">
       <UniqueIdentifier>{312B65F7-4B49-510E-123D-B00599AD315E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\webbing">
+      <UniqueIdentifier>{4DF14232-C0B9-AE7D-DA70-E2E150275911}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\webmaking">
+      <UniqueIdentifier>{C4504CB1-76C8-326A-442D-DCCDCBAD7180}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\weighing">
       <UniqueIdentifier>{8B63EB0C-6396-BB6B-72E2-D0DE2457271D}</UniqueIdentifier>
@@ -6818,6 +6830,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skins\skins.cpp">
       <Filter>src\animation\skins</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\webs\webs.cpp">
+      <Filter>src\animation\webs</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\weights\weights.cpp">
       <Filter>src\animation\weights</Filter>
@@ -12408,6 +12423,9 @@
     <ClCompile Include="src\workshop\views\wave\wave.cpp">
       <Filter>src\workshop\views\wave</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\webbing\webbing.cpp">
+      <Filter>src\workshop\views\webbing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\weighing\weighing.cpp">
       <Filter>src\workshop\views\weighing</Filter>
     </ClCompile>
@@ -12422,6 +12440,12 @@
     </ClCompile>
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp">
       <Filter>src\workshop\wayfinding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\webbing\webbing.cpp">
+      <Filter>src\workshop\webbing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\webmaking\webmaking.cpp">
+      <Filter>src\workshop\webmaking</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\weighing\weighing.cpp">
       <Filter>src\workshop\weighing</Filter>
@@ -12796,6 +12820,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skins\skins.h">
       <Filter>src\animation\skins</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\webs\webs.h">
+      <Filter>src\animation\webs</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\weights\weights.h">
       <Filter>src\animation\weights</Filter>
@@ -18554,6 +18581,9 @@
     <ClInclude Include="src\workshop\views\wave\wave.h">
       <Filter>src\workshop\views\wave</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\views\webbing\webbing.h">
+      <Filter>src\workshop\views\webbing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\weighing\weighing.h">
       <Filter>src\workshop\views\weighing</Filter>
     </ClInclude>
@@ -18568,6 +18598,12 @@
     </ClInclude>
     <ClInclude Include="src\workshop\wayfinding\wayfinding.h">
       <Filter>src\workshop\wayfinding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\webbing\webbing.h">
+      <Filter>src\workshop\webbing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\webmaking\webmaking.h">
+      <Filter>src\workshop\webmaking</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\weighing\weighing.h">
       <Filter>src\workshop\weighing</Filter>

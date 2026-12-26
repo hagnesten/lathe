@@ -5,6 +5,7 @@
 #include "workshop/naming/naming.h"
 #include "animation/bones/bones.h"
 #include "animation/channels/channels.h"
+#include "animation/molds/molds.h"
 #include "animation/skins/skins.h"
 #include "animation/weights/weights.h"
 #include "world/lines/lines.h"
@@ -47,7 +48,7 @@ void workshop::rigging_register ( action_registry& registry ) {
 			.arguments = {
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the sprite_2d, as @id", .required = true },
 				{ .name = "bones", .tip = "The bones it follows, 1 to 8, as @id separated by spaces", .required = true },
-				{ .name = "columns", .kind = argument_kind::WHOLE, .tip = "How many cells across the sprite's mesh is cut into, 1 to 64", .fallback = "1", .least = 1.0, .most = 64.0 },
+				{ .name = "columns", .kind = argument_kind::WHOLE, .tip = "How many cells across the sprite's mesh is cut into, 1 to 64; a mesh of its own is kept when left out", .fallback = "1", .least = 1.0, .most = 64.0 },
 				{ .name = "rows", .kind = argument_kind::WHOLE, .tip = "How many cells up the sprite's mesh is cut into, 1 to 64", .fallback = "1", .least = 1.0, .most = 64.0 },
 				falloff
 			}
@@ -215,16 +216,56 @@ bool workshop::rigging_weights_make ( document& doc, uint64_t id, uint32_t colum
 	world::entity one = journal_entity ( doc, id );
 	stock::list < animation::skin_vertex > weights;
 
-	if ( !animation::weights_auto ( in, one, columns, rows, static_cast < float > ( falloff ), weights, why ) )
+	animation::skin_data had;
+
+	if ( !animation::skins_read ( in, one, had, why ) || !animation::weights_auto ( in, one, columns, rows, static_cast < float > ( falloff ), weights, why ) )
 		return false;
 
-	if ( !animation::skins_weights_write ( in, one, columns, rows, weights ) ) {
+	bool kept = columns == 0 ? animation::skins_weights_keep ( in, one, had, weights ) : animation::skins_weights_write ( in, one, columns, rows, weights );
+
+	if ( !kept ) {
 
 		why = stock::text ( "the weights could not be stored" );
 
 		return false;
 
 	}
+
+	return true;
+
+}
+
+bool workshop::rigging_shapes_carry ( document& doc, uint64_t id, const animation::skin_data& had, stock::text& why ) {
+
+	world::world& in = *doc.in;
+	world::entity one = journal_entity ( doc, id );
+	animation::mold_data shapes;
+	animation::skin_data skin;
+	animation::web before;
+
+	if ( !animation::molds_is ( in, one ) )
+		return true;
+
+	if ( !animation::molds_read ( in, one, shapes, why ) || !animation::skins_read ( in, one, skin, why ) )
+		return false;
+
+	if ( shapes.shapes.empty ( ) || ( !had.own && !skin.own ) )
+		return true;
+
+	stock::text was = journal_capture ( in, one, in.types.morph_2d );
+
+	animation::skins_web ( in, one, had, before );
+	animation::molds_carry ( shapes, before, skin );
+
+	if ( !animation::molds_write ( in, one, shapes ) ) {
+
+		why = stock::text ( "the shapes could not be stored" );
+
+		return false;
+
+	}
+
+	journal_record ( doc, id, in.types.morph_2d, was, "Carry shapes" );
 
 	return true;
 
@@ -274,6 +315,18 @@ bool workshop::rigging_skin_bind ( action_context& at, const action_values& give
 
 	uint32_t columns = static_cast < uint32_t > ( rigging_number ( given, "columns", 1.0 ) );
 	uint32_t rows = static_cast < uint32_t > ( rigging_number ( given, "rows", 1.0 ) );
+	animation::skin_data had;
+
+	if ( animation::skins_is ( in, one ) )
+		animation::skins_read ( in, one, had, why );
+
+	if ( had.own && !given.has ( "columns" ) && !given.has ( "rows" ) ) {
+
+		columns = 0;
+		rows = 0;
+
+	}
+
 	stock::text before = journal_capture ( in, one, in.types.skin_2d );
 
 	if ( !animation::skins_bind ( in, one, bones, ids.count ( ), why ) || !rigging_weights_make ( *at.doc, id, columns, rows, static_cast < int64_t > ( rigging_number ( given, "falloff", RIGGING_FALLOFF ) ), why ) ) {
@@ -292,7 +345,14 @@ bool workshop::rigging_skin_bind ( action_context& at, const action_values& give
 	}
 
 	journal_record ( *at.doc, id, in.types.skin_2d, before, "Bind skin" );
-	out.message = stock::writer ( ).add ( "bound " ).add ( naming_title ( in, one ) ).add ( " to " ).number ( ids.count ( ) ).add ( ids.count ( ) == 1 ? " bone" : " bones" ).add ( " on a " ).natural ( columns ).add ( " by " ).natural ( rows ).add ( " mesh" ).take ( );
+
+	if ( columns != 0 && !rigging_shapes_carry ( *at.doc, id, had, out.message ) )
+		return false;
+
+	if ( columns == 0 )
+		out.message = stock::writer ( ).add ( "bound " ).add ( naming_title ( in, one ) ).add ( " to " ).number ( ids.count ( ) ).add ( ids.count ( ) == 1 ? " bone" : " bones" ).add ( " on its own mesh of " ).number ( animation::skins_count ( had ) ).add ( " points" ).take ( );
+	else
+		out.message = stock::writer ( ).add ( "bound " ).add ( naming_title ( in, one ) ).add ( " to " ).number ( ids.count ( ) ).add ( ids.count ( ) == 1 ? " bone" : " bones" ).add ( " on a " ).natural ( columns ).add ( " by " ).natural ( rows ).add ( " mesh" ).take ( );
 
 	return true;
 
@@ -330,8 +390,11 @@ bool workshop::rigging_weights_auto ( action_context& at, const action_values& g
 	lathe::skin_2d had;
 
 	world::cells_read ( in, one, in.types.skin_2d, had );
-	columns = columns ? columns : stock::clamp < uint32_t > ( had.columns, 1u, SKINS_GRID_MOST );
-	rows = rows ? rows : stock::clamp < uint32_t > ( had.rows, 1u, SKINS_GRID_MOST );
+
+	bool kept = data.own && columns == 0 && rows == 0;
+
+	columns = kept || columns ? columns : stock::clamp < uint32_t > ( had.columns, 1u, SKINS_GRID_MOST );
+	rows = kept || rows ? rows : stock::clamp < uint32_t > ( had.rows, 1u, SKINS_GRID_MOST );
 
 	stock::text before = journal_capture ( in, one, in.types.skin_2d );
 
@@ -347,7 +410,11 @@ bool workshop::rigging_weights_auto ( action_context& at, const action_values& g
 	}
 
 	journal_record ( *at.doc, id, in.types.skin_2d, before, "Automatic weights" );
-	out.message = stock::writer ( ).add ( "weighted " ).number ( animation::skins_vertex_count ( columns, rows ) ).add ( " points of " ).add ( naming_title ( in, one ) ).add ( " across " ).number ( count ).add ( count == 1 ? " bone" : " bones" ).take ( );
+
+	if ( !kept && !rigging_shapes_carry ( *at.doc, id, data, out.message ) )
+		return false;
+
+	out.message = stock::writer ( ).add ( "weighted " ).number ( kept ? animation::skins_count ( data ) : animation::skins_vertex_count ( columns, rows ) ).add ( " points of " ).add ( naming_title ( in, one ) ).add ( " across " ).number ( count ).add ( count == 1 ? " bone" : " bones" ).take ( );
 
 	return true;
 

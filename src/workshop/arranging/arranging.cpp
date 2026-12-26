@@ -428,6 +428,9 @@ bool workshop::arranging_tool_move ( action_context& at, const action_values& gi
 	if ( at.molds )
 		at.molds->held = false;
 
+	if ( at.webs )
+		at.webs->held = false;
+
 	if ( at.grains )
 		at.grains->held = false;
 

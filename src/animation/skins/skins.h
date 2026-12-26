@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "world/world/world.h"
 #include "animation/affine/affine.h"
+#include "animation/webs/webs.h"
 
 #define SKINS_BONES 8
 #define SKINS_INFLUENCES 4
@@ -37,7 +38,9 @@ namespace animation {
 		skin_bind binds [ SKINS_BONES ];
 		uint32_t columns = 1;
 		uint32_t rows = 1;
+		web mesh;
 		stock::list < skin_vertex > vertices;
+		bool own = false;
 		bool weighted = false;
 		bool bound = false;
 
@@ -50,6 +53,7 @@ namespace animation {
 		stock::list < int32_t > triangles;
 		uint32_t columns = 1;
 		uint32_t rows = 1;
+		bool own = false;
 
 	};
 
@@ -60,6 +64,14 @@ namespace animation {
 	bool skins_read ( const world::world& in, world::entity one, skin_data& out, stock::text& why );
 
 	int32_t skins_vertex_count ( uint32_t columns, uint32_t rows );
+
+	int32_t skins_count ( const skin_data& data );
+
+	void skins_place ( const skin_data& data, const float* size, const float* pivot, int32_t index, float& x, float& y, float& u, float& v );
+
+	void skins_near ( const skin_data& data, int32_t index, stock::list < int32_t >& out );
+
+	void skins_web ( const world::world& in, world::entity one, const skin_data& data, web& out );
 
 	void skins_local ( const float* size, const float* pivot, uint32_t columns, uint32_t rows, int32_t index, float& x, float& y, float& u, float& v );
 
@@ -75,9 +87,13 @@ namespace animation {
 
 	bool skins_weights_write ( world::world& in, world::entity one, uint32_t columns, uint32_t rows, const stock::list < skin_vertex >& vertices );
 
+	bool skins_weights_keep ( world::world& in, world::entity one, const skin_data& data, const stock::list < skin_vertex >& vertices );
+
+	bool skins_mesh_write ( world::world& in, world::entity one, const web& mesh, const stock::list < skin_vertex >& vertices );
+
 	void skins_weights_encode ( const stock::list < skin_vertex >& vertices, stock::list < uint8_t >& out );
 
-	bool skins_weights_decode ( const uint8_t* bytes, int32_t size, int32_t count, stock::list < skin_vertex >& out, stock::text& why );
+	bool skins_weights_decode ( const uint8_t* bytes, int32_t size, int32_t count, stock::list < skin_vertex >& out, stock::text& why, const char* on = "grid" );
 
 	int32_t skins_slot_of ( const skin_data& data, world::entity bone );
 

@@ -345,6 +345,7 @@ namespace workshop {
 		tile_brush brush;
 		weight_brush weights;
 		mold_brush molds;
+		web_brush webs;
 		grain_brush grains;
 		cell_brush cells;
 

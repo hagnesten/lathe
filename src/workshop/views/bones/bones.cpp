@@ -21,7 +21,7 @@ bool workshop::views_bones_art ( const shell& made, const world::world& in, worl
 
 bool workshop::views_bones_entity ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height, bool over ) {
 
-	bool skinned = ( animation::skins_held ( in, one ) || ( made.scene.molds.held && animation::skins_is ( in, one ) ) ) && in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d );
+	bool skinned = ( animation::skins_held ( in, one ) || ( ( made.scene.molds.held || made.scene.webs.held ) && animation::skins_is ( in, one ) ) ) && in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d );
 	bool bone = animation::bones_is ( in, one );
 
 	if ( !skinned && !bone )
@@ -198,26 +198,36 @@ void workshop::views_bones_outline ( const shell& made, const animation::skin_me
 	int32_t across = static_cast < int32_t > ( mesh.columns ) + 1;
 	int32_t up = static_cast < int32_t > ( mesh.rows ) + 1;
 	stock::list < int32_t > ring;
+	stock::list < animation::web_side > sides;
 
-	if ( mesh.points.count ( ) < across * up * 2 )
+	if ( mesh.own ) {
+
+		animation::web shape;
+
+		shape.corners = mesh.triangles;
+		animation::webs_sides ( shape, sides );
+
+	}
+
+	if ( !mesh.own && mesh.points.count ( ) < across * up * 2 )
 		return;
 
-	for ( int32_t c = 0; c < across - 1; c++ )
+	for ( int32_t c = 0; !mesh.own && c < across - 1; c++ )
 		ring.push ( c );
 
-	for ( int32_t r = 0; r < up - 1; r++ )
+	for ( int32_t r = 0; !mesh.own && r < up - 1; r++ )
 		ring.push ( r * across + across - 1 );
 
-	for ( int32_t c = across - 1; c > 0; c-- )
+	for ( int32_t c = across - 1; !mesh.own && c > 0; c-- )
 		ring.push ( ( up - 1 ) * across + c );
 
-	for ( int32_t r = up - 1; r > 0; r-- )
+	for ( int32_t r = up - 1; !mesh.own && r > 0; r-- )
 		ring.push ( r * across );
 
-	for ( int32_t i = 0; i < ring.count ( ); i++ ) {
+	for ( int32_t i = 0; i < stock::max ( ring.count ( ), sides.count ( ) ); i++ ) {
 
-		int32_t a = ring [ i ];
-		int32_t b = ring [ ( i + 1 ) % ring.count ( ) ];
+		int32_t a = mesh.own ? sides [ i ].from : ring [ i ];
+		int32_t b = mesh.own ? sides [ i ].to : ring [ ( i + 1 ) % ring.count ( ) ];
 		float ax = 0.0f;
 		float ay = 0.0f;
 		float bx = 0.0f;

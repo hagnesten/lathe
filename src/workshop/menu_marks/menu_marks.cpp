@@ -68,6 +68,8 @@ constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 	{ "Tile eraser", gui::glyph::ERASER },
 	{ "Tile fill", gui::glyph::BUCKET },
 	{ "Weight brush", gui::glyph::WEIGHT },
+	{ "Edit mesh", gui::glyph::PEN },
+	{ "Outline mesh", gui::glyph::OUTLINE },
 	{ "Record keys", gui::glyph::RECORD },
 	{ "Key", gui::glyph::KEYFRAME },
 	{ "Grid to selected", gui::glyph::TARGET },

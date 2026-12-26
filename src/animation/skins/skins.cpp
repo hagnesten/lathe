@@ -36,6 +36,76 @@ int32_t animation::skins_vertex_count ( uint32_t columns, uint32_t rows ) {
 
 }
 
+int32_t animation::skins_count ( const skin_data& data ) {
+
+	return data.own ? data.mesh.points.count ( ) : skins_vertex_count ( data.columns, data.rows );
+
+}
+
+void animation::skins_place ( const skin_data& data, const float* size, const float* pivot, int32_t index, float& x, float& y, float& u, float& v ) {
+
+	if ( !data.own ) {
+
+		skins_local ( size, pivot, data.columns, data.rows, index, x, y, u, v );
+
+		return;
+
+	}
+
+	u = data.mesh.points [ index ].x;
+	v = data.mesh.points [ index ].y;
+	x = ( u - pivot [ 0 ] ) * size [ 0 ];
+	y = ( v - pivot [ 1 ] ) * size [ 1 ];
+
+}
+
+void animation::skins_near ( const skin_data& data, int32_t index, stock::list < int32_t >& out ) {
+
+	if ( data.own ) {
+
+		webs_around ( data.mesh, index, out );
+
+		return;
+
+	}
+
+	int32_t across = static_cast < int32_t > ( data.columns ) + 1;
+
+	out.clear ( );
+
+	if ( index % across > 0 )
+		out.push ( index - 1 );
+
+	if ( index % across < across - 1 )
+		out.push ( index + 1 );
+
+	if ( index >= across )
+		out.push ( index - across );
+
+	if ( index / across < static_cast < int32_t > ( data.rows ) )
+		out.push ( index + across );
+
+}
+
+void animation::skins_web ( const world::world& in, world::entity one, const skin_data& data, web& out ) {
+
+	float size [ 2 ] = { };
+	float pivot [ 2 ] = { };
+
+	if ( data.own )
+		out = data.mesh;
+	else
+		webs_grid ( data.columns, data.rows, out );
+
+	skins_sprite ( in, one, size, pivot );
+
+	float wide = stock::abs ( size [ 0 ] );
+	float high = stock::abs ( size [ 1 ] );
+
+	out.stretch = wide > 0.0f && high > 0.0f && stock::is_finite ( wide / high ) ? wide / high : 1.0f;
+
+}
+
 bool animation::skins_read ( const world::world& in, world::entity one, skin_data& out, stock::text& why ) {
 
 	lathe::skin_2d held;
@@ -67,12 +137,24 @@ bool animation::skins_read ( const world::world& in, world::entity one, skin_dat
 
 	}
 
-	int32_t count = skins_vertex_count ( out.columns, out.rows );
+	world::store_handle mesh = world::cells_handle ( held.mesh );
+	int32_t mesh_size = world::store_size ( in.data, mesh );
+
+	if ( mesh_size > 0 ) {
+
+		if ( !webs_decode ( world::store_bytes ( in.data, mesh ), mesh_size, out.mesh, why ) )
+			return false;
+
+		out.own = true;
+
+	}
+
+	int32_t count = skins_count ( out );
 	int32_t weight_size = world::store_size ( in.data, weights );
 
 	if ( weight_size > 0 ) {
 
-		if ( !skins_weights_decode ( world::store_bytes ( in.data, weights ), weight_size, count, out.vertices, why ) )
+		if ( !skins_weights_decode ( world::store_bytes ( in.data, weights ), weight_size, count, out.vertices, why, out.own ? "mesh" : "grid" ) )
 			return false;
 
 		out.weighted = true;
@@ -127,13 +209,13 @@ bool animation::skins_read ( const world::world& in, world::entity one, skin_dat
 
 }
 
-bool animation::skins_weights_decode ( const uint8_t* bytes, int32_t size, int32_t count, stock::list < skin_vertex >& out, stock::text& why ) {
+bool animation::skins_weights_decode ( const uint8_t* bytes, int32_t size, int32_t count, stock::list < skin_vertex >& out, stock::text& why, const char* on ) {
 
 	out.clear ( );
 
 	if ( size != count * SKINS_VERTEX_BYTES ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the weights hold " ).number ( size ).add ( " bytes but the grid's " ).number ( count ).add ( " points need " ).number ( count * SKINS_VERTEX_BYTES ).get ( ) );
+		why = stock::text ( stock::writer ( ).add ( "the weights hold " ).number ( size ).add ( " bytes but the " ).add ( on ).add ( "'s " ).number ( count ).add ( " points need " ).number ( count * SKINS_VERTEX_BYTES ).get ( ) );
 
 		return false;
 
@@ -261,13 +343,14 @@ bool animation::skins_mesh ( const world::world& in, world::entity one, skin_mes
 	affine_2d now = affine_placed ( world::transforms_world ( in, one ) );
 	affine_2d places [ SKINS_BONES ];
 	int32_t first = -1;
-	int32_t count = skins_vertex_count ( data.columns, data.rows );
+	int32_t count = skins_count ( data );
 	stock::list < float > moves;
-	bool shaped = molds_sum ( in, one, data.columns, data.rows, moves );
+	bool shaped = molds_sum ( in, one, data, moves );
 
 	skins_sprite ( in, one, size, pivot );
 	out.columns = data.columns;
 	out.rows = data.rows;
+	out.own = data.own;
 
 	for ( int32_t s = 0; s < SKINS_BONES && data.bound; s++ ) {
 
@@ -291,7 +374,7 @@ bool animation::skins_mesh ( const world::world& in, world::entity one, skin_mes
 		double wy = 0.0;
 		double total = 0.0;
 
-		skins_local ( size, pivot, data.columns, data.rows, i, x, y, u, v );
+		skins_place ( data, size, pivot, i, x, y, u, v );
 		out.corners.push ( u );
 		out.corners.push ( v );
 
@@ -338,7 +421,10 @@ bool animation::skins_mesh ( const world::world& in, world::entity one, skin_mes
 
 	}
 
-	skins_triangles ( data.columns, data.rows, out.triangles );
+	if ( data.own )
+		out.triangles = data.mesh.corners;
+	else
+		skins_triangles ( data.columns, data.rows, out.triangles );
 
 	return true;
 
@@ -498,9 +584,48 @@ bool animation::skins_weights_write ( world::world& in, world::entity one, uint3
 	if ( !world::store_put ( in.data, handle, bytes.data ( ), bytes.count ( ) ) )
 		return false;
 
+	world::store_handle mesh = world::cells_handle ( held.mesh );
+
+	world::store_put ( in.data, mesh, nullptr, 0 );
 	world::cells_hold ( held.weights, handle );
+	world::cells_hold ( held.mesh, mesh );
 	held.columns = columns;
 	held.rows = rows;
+
+	return world::cells_write ( in, one, in.types.skin_2d, held );
+
+}
+
+bool animation::skins_weights_keep ( world::world& in, world::entity one, const skin_data& data, const stock::list < skin_vertex >& vertices ) {
+
+	return data.own ? skins_mesh_write ( in, one, data.mesh, vertices ) : skins_weights_write ( in, one, data.columns, data.rows, vertices );
+
+}
+
+bool animation::skins_mesh_write ( world::world& in, world::entity one, const web& mesh, const stock::list < skin_vertex >& vertices ) {
+
+	stock::list < uint8_t > bytes;
+	lathe::skin_2d held;
+	stock::text why;
+
+	if ( !world::cells_read ( in, one, in.types.skin_2d, held ) || !webs_whole ( mesh, why ) || ( !vertices.empty ( ) && vertices.count ( ) != mesh.points.count ( ) ) )
+		return false;
+
+	world::store_handle shape = world::cells_handle ( held.mesh );
+	world::store_handle weights = world::cells_handle ( held.weights );
+
+	webs_encode ( mesh, bytes );
+
+	if ( !world::store_put ( in.data, shape, bytes.data ( ), bytes.count ( ) ) )
+		return false;
+
+	skins_weights_encode ( vertices, bytes );
+
+	if ( !world::store_put ( in.data, weights, bytes.data ( ), bytes.count ( ) ) )
+		return false;
+
+	world::cells_hold ( held.mesh, shape );
+	world::cells_hold ( held.weights, weights );
 
 	return world::cells_write ( in, one, in.types.skin_2d, held );
 

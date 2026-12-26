@@ -44,7 +44,7 @@ void workshop::views_molding_draw ( shell& made, const world::world& in, graphic
 	int32_t which = animation::molds_find ( data, made.scene.molds.shape.get ( ) );
 	float most = 0.0f;
 
-	animation::molds_fit ( data, skin.columns, skin.rows );
+	animation::molds_fit ( data, skin );
 
 	for ( int32_t i = 0; which >= 0 && i < data.shapes [ which ].moves.count ( ); i++ )
 		most = stock::max ( most, stock::abs ( data.shapes [ which ].moves [ i ] ) );

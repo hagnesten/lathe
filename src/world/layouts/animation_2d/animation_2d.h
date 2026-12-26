@@ -24,7 +24,8 @@ namespace world {
 		ROWS_FIELD ( lathe::skin_2d, weights ),
 		ROWS_FIELD ( lathe::skin_2d, binds ),
 		ROWS_FIELD ( lathe::skin_2d, columns ),
-		ROWS_FIELD ( lathe::skin_2d, rows )
+		ROWS_FIELD ( lathe::skin_2d, rows ),
+		ROWS_FIELD ( lathe::skin_2d, mesh, .hidden = true )
 
 	};
 

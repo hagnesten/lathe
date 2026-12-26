@@ -47,18 +47,24 @@ namespace animation {
 
 	void molds_resample ( const float* from, uint32_t columns, uint32_t rows, uint32_t to_columns, uint32_t to_rows, stock::list < float >& out );
 
-	void molds_fit ( mold_data& data, uint32_t columns, uint32_t rows );
+	int32_t molds_points ( uint32_t columns, uint32_t rows );
+
+	void molds_sample ( const float* from, uint32_t columns, uint32_t rows, const web& at, stock::list < float >& out );
+
+	void molds_fit ( mold_data& data, const skin_data& skin );
+
+	void molds_carry ( mold_data& data, const web& from, const skin_data& skin );
 
 	int32_t molds_find ( const mold_data& data, const char* name );
 
 	float molds_weight ( const world::world& in, world::entity one, const char* name );
 
-	bool molds_sum ( const world::world& in, world::entity one, uint32_t columns, uint32_t rows, stock::list < float >& out );
+	bool molds_sum ( const world::world& in, world::entity one, const skin_data& skin, stock::list < float >& out );
 
 	bool molds_reach ( const stock::list < double >& points, double x, double y, double radius, mold_grab& out );
 
 	void molds_pull ( const world::world& in, world::entity one, const skin_data& skin, mold_shape& shape, const mold_grab& grab, float weight, double x, double y );
 
-	void molds_ease ( mold_data& data, int32_t which, const mold_grab& grab, float amount, bool smooth );
+	void molds_ease ( mold_data& data, const skin_data& skin, int32_t which, const mold_grab& grab, float amount, bool smooth );
 
 }

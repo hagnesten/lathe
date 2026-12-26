@@ -80,6 +80,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.brush = &made.scene.brush;
 	at.weights = &made.scene.weights;
 	at.molds = &made.scene.molds;
+	at.webs = &made.scene.webs;
 	at.grains = &made.scene.grains;
 	at.cells = &made.scene.cells;
 	at.animation = &made.animation;

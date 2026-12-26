@@ -117,6 +117,7 @@ SOURCES = \
 	src/animation/skeletal/variants/variants.cpp \
 	src/animation/skeletal/wiring/wiring.cpp \
 	src/animation/skins/skins.cpp \
+	src/animation/webs/webs.cpp \
 	src/animation/weights/weights.cpp \
 	src/code/build/analyzing/analyzing.cpp \
 	src/code/build/bringing/bringing.cpp \
@@ -2008,11 +2009,14 @@ SOURCES = \
 	src/workshop/views/tutorial/tutorial.cpp \
 	src/workshop/views/viewer/viewer.cpp \
 	src/workshop/views/wave/wave.cpp \
+	src/workshop/views/webbing/webbing.cpp \
 	src/workshop/views/weighing/weighing.cpp \
 	src/workshop/views/weights/weights.cpp \
 	src/workshop/views/wheels/wheels.cpp \
 	src/workshop/views/wiring/wiring.cpp \
 	src/workshop/wayfinding/wayfinding.cpp \
+	src/workshop/webbing/webbing.cpp \
+	src/workshop/webmaking/webmaking.cpp \
 	src/workshop/weighing/weighing.cpp \
 	src/workshop/weighting/weighting.cpp \
 	src/workshop/whitening/whitening.cpp \
@@ -2139,6 +2143,7 @@ HEADERS = \
 	src/animation/skeletal/variants/variants.h \
 	src/animation/skeletal/wiring/wiring.h \
 	src/animation/skins/skins.h \
+	src/animation/webs/webs.h \
 	src/animation/weights/weights.h \
 	src/code/build/analyzing/analyzing.h \
 	src/code/build/bringing/bringing.h \
@@ -4072,11 +4077,14 @@ HEADERS = \
 	src/workshop/views/tutorial/tutorial.h \
 	src/workshop/views/viewer/viewer.h \
 	src/workshop/views/wave/wave.h \
+	src/workshop/views/webbing/webbing.h \
 	src/workshop/views/weighing/weighing.h \
 	src/workshop/views/weights/weights.h \
 	src/workshop/views/wheels/wheels.h \
 	src/workshop/views/wiring/wiring.h \
 	src/workshop/wayfinding/wayfinding.h \
+	src/workshop/webbing/webbing.h \
+	src/workshop/webmaking/webmaking.h \
 	src/workshop/weighing/weighing.h \
 	src/workshop/weighting/weighting.h \
 	src/workshop/whitening/whitening.h \

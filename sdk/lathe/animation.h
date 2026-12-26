@@ -40,6 +40,7 @@ namespace lathe {
 		buffer < uint8_t > binds;
 		uint32_t columns = 1;
 		uint32_t rows = 1;
+		buffer < uint8_t > mesh;
 
 	};
 

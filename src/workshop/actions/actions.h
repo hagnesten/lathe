@@ -171,6 +171,7 @@ namespace workshop {
 		tile_brush* brush = nullptr;
 		weight_brush* weights = nullptr;
 		mold_brush* molds = nullptr;
+		web_brush* webs = nullptr;
 		grain_brush* grains = nullptr;
 		cell_brush* cells = nullptr;
 		animation_state* animation = nullptr;

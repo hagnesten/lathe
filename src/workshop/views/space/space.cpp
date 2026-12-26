@@ -32,6 +32,7 @@
 #include "workshop/views/palette/palette.h"
 #include "workshop/views/pouring/pouring.h"
 #include "workshop/views/molding/molding.h"
+#include "workshop/views/webbing/webbing.h"
 #include "workshop/views/weights/weights.h"
 #include "workshop/naming/naming.h"
 #include "workshop/resting/resting.h"
@@ -1999,6 +2000,7 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 		views_palette_tools ( made );
 		views_weights_tools ( made );
 		views_molding_tools ( made );
+		views_webbing_tools ( made );
 		views_pouring_tools ( made );
 
 	}

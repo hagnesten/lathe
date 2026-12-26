@@ -27,6 +27,7 @@ A `skin_2d` beside a `sprite_2d` bends the sprite with bones. The sprite's pictu
 | `weights` | empty | each point's bones and weights, below |
 | `binds` | empty | where each bone stood when the skin was bound, below |
 | `columns`, `rows` | 1, 1 | the grid, 1 to 64 cells each way |
+| `mesh` | empty | a mesh of the sprite's own that takes the grid's place, below |
 
 `weights` is kept in the scene as one buffer, 12 bytes for each point, row by row from the bottom left: four bytes naming the bone slots it leans on (255 for none), then four 16-bit weights. A point's weights add up to exactly 65,535, or are all zero, and then it leans on the first bone that is there. With no weights at all every point follows the first bone, which is how a sprite is bound whole to one bone.
 
@@ -42,6 +43,24 @@ A skin is checked before it is drawn. A grid outside 1 to 64, weights of the wro
 
 The engine's drawing system draws a skinned sprite as its triangles, through the same canvas as other sprites: each triangle carries its part of the picture (or of the sheet cell `frame` shows), with the sprite's color, `flip_x`, `flip_y` and `smooth`, sorted by the sprite's depth among the other shapes, sprites and tile maps and lit by 2D lights like them. On the graphics card the triangles go in one vertex buffer per frame, drawn in runs that share a picture, with square texels for crisp sprites and blended ones for smooth sprites.
 
+### A mesh of its own
+
+A grid spends points on empty corners and may have none where an arm bends. A sprite can have a mesh of its own instead, drawn around what its picture shows and changed point by point. It needs no bones: a sprite with only shapes ([Sprite shapes](#sprite-shapes)), or with neither, can have one, and the empty parts of its picture are then not drawn at all.
+
+![A character's sprite with a mesh drawn around it, its points shown in the 2D scene view](../media/sprite-mesh.png)
+
+`Outline mesh` traces what the shown cell of the sprite's sheet shows, leaves a little room around it and fills the inside with evenly spaced points. Parts that do not touch, such as the leaves of a branch, each get a shape of their own. Holes are filled over. Weights and shapes the sprite already has are carried to the new points.
+
+`Edit mesh` shows the points of the selected sprite in the 2D scene view:
+
+- **Drag a point** to move it over the picture. It stops where a triangle would turn over, and turns red there.
+- **Click between points** to add one, and keep the button down to place it. Inside the mesh it divides the triangle it lands in; outside, the nearest side grows out to it. A new point leans on the bones, and moves with the shapes, as the points around it do.
+- **Alt and a click** takes a point away and closes the triangles over it.
+
+A sprite with a grid gets a mesh of its own at the first change. The points can be changed while bones or shapes hold the sprite in a pose, so a joint can be corrected where it folds badly. Everything is one undo step a drag. The weight brush, the shape brush and `skin_weights_auto` work on such a mesh as on a grid. Asking `skin_bind` or `skin_weights_auto` for `columns` and `rows` goes back to a grid.
+
+`mesh` is kept in the scene as one buffer: two 16-bit counts, of points and of triangles, then two 32-bit floats for each point, across and up in the sprite's cell from 0 to 1 beginning at the bottom left, then three 16-bit point numbers for each triangle, counterclockwise. It holds at most 2,048 points and 4,096 triangles. `weights` and the shapes of a `morph_2d` then go by its points in order. A mesh of the wrong size, with a triangle that names a point it does not have or with a point that is not a number is refused with the reason.
+
 ## In the editor
 
 The scene view draws a bone as a narrow kite from its place to its tip with a dot at its joint, and a skinned sprite as its bent mesh with an outline. A click on a bone's body or inside a skinned mesh picks it. Dragging a picked bone by its body turns it to point at the pointer, one "Turn entity" step (Ctrl snaps to 15 degrees); dragging it near its joint moves it.
@@ -51,6 +70,12 @@ The scene view draws a bone as a narrow kite from its place to its tip with a do
 | `bone_create [parent=@id] [x=0] [y=0] [angle=0] [length=1] [name=Bone]` | Makes a bone at `x`, `y` in its parent, turned by `angle` radians, whose rest pose is where it starts. It is selected. One step. Entity and Bone in the menu |
 | `skin_bind id=@sprite bones="@a @b" [columns=1] [rows=1] [falloff=4]` | Binds a sprite to 1 to 8 bones at the pose they are in, cuts it into the grid and gives each point weights by its distance to each bone (below). One step |
 | `skin_weights_auto id=@sprite [columns] [rows] [falloff=4]` | Binds the skin again at the pose its bones are in and weighs every point again, on a new grid when one is given. One step |
+| `skin_outline [id=@sprite] [tolerance=2] [margin=1] [spacing]` | Draws the sprite's mesh around its picture. `tolerance` is how far, in pixels, it may stray from the picture's edge, `margin` the room it leaves and `spacing` how far apart its points are, an eighth of the picture's longer side when left out. One step. Component, Character and Outline mesh in the menu |
+| `skin_edit [shown=on\|off]` | Shows the mesh points of the selected sprite to be changed by hand, or puts them away. Needs the editor's window. Edit, Brushes and Edit mesh in the menu |
+| `skin_points [id=@sprite]` | Lists the points of the sprite's mesh: number, then where each is drawn now across and up |
+| `skin_point_add [id=@sprite] x y` | Adds a point where `x`, `y` in the world shows the sprite, and gives its number. One step |
+| `skin_point_move [id=@sprite] point x y` | Moves a point to `x`, `y` in the world. One step |
+| `skin_point_remove [id=@sprite] point` | Takes a point away. One step |
 | `bones_rest id=@entity` | Puts the bone, and every bone under it, back at rest. One step |
 
 Automatic weights come from distance: a point leans on each bone by one over its distance to the bone, from its place to its tip, to the power of `falloff`, and the four strongest are kept and scaled to add up to one. A higher `falloff` makes joints sharper. The weights are rounded to whole 16-bit parts so that they add up to exactly 65,535, the parts left over going to the bones that lost the most in rounding.
@@ -278,7 +303,7 @@ A character that already has bones is refused, and so is an entity with no sprit
 
 ## Sprite shapes
 
-A `morph_2d` beside a `sprite_2d` holds up to 64 named shapes of the sprite's own points: where each point goes when that shape shows whole. Every shape has a weight, 0 for not at all, and they add up, so a face can smile and wink at once. No bones are needed; a sprite that has them bends its shapes along with them. The points are the grid of the sprite's `skin_2d`, which `morph_add` gives it, 8 by 8 cells unless told otherwise. When the grid changes the shapes are fitted to the new one.
+A `morph_2d` beside a `sprite_2d` holds up to 64 named shapes of the sprite's own points: where each point goes when that shape shows whole. Every shape has a weight, 0 for not at all, and they add up, so a face can smile and wink at once. No bones are needed; a sprite that has them bends its shapes along with them. The points are the grid of the sprite's `skin_2d`, which `morph_add` gives it, 8 by 8 cells unless told otherwise, or [a mesh of its own](#a-mesh-of-its-own). When the grid or the mesh changes the shapes are fitted to the new one.
 
 In the inspector a Morph 2D lists the sprite's shapes, one a row: drag or type the weight, set it back to 0, take the brush up for that shape, or remove it. The plus above them adds one. While the brush is held the points are drawn as dots, from blue where the shape leaves them to red where it moves them most, and a drag in the 2D scene view pulls the points under the ring along, most at its middle. The number in the bar is the ring's radius in units; it starts at one and a half of the sprite's cells. Smooth evens them with their neighbors and Reset brings them back to rest. A shape at 0 is set to 1 when the brush is taken up for it, so the change can be seen. A drag is one step.
 

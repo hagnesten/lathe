@@ -8,6 +8,7 @@
 #include "workshop/views/wheels/wheels.h"
 #include "workshop/views/gradient/gradient.h"
 #include "workshop/views/molding/molding.h"
+#include "workshop/views/webbing/webbing.h"
 #include "workshop/views/hollowing/hollowing.h"
 #include "workshop/views/morphs/morphs.h"
 #include "workshop/views/outfit/outfit.h"
@@ -366,6 +367,15 @@ bool workshop::views_inspector_own_rows ( shell& made, const world::world& in, w
 
 	if ( type == in.types.wear_3d )
 		return true;
+
+	if ( type == in.types.skin_2d ) {
+
+		if ( field.name == "columns" )
+			views_webbing_rows ( made, in, one, pending );
+
+		return ( field.name == "columns" || field.name == "rows" ) && views_webbing_own ( in, one );
+
+	}
 
 	if ( type == in.types.morph_2d ) {
 

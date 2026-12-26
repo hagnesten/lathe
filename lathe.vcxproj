@@ -224,8 +224,12 @@
       <lathe_part>src/animation/skeletal/anatomy/anatomy.cpp</lathe_part>
       <lathe_quick_part>src/animation/clips/clips.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\animation\webs\webs.cpp">
+      <lathe_part>src/animation/webs/webs.cpp</lathe_part>
+      <lathe_quick_part>src/animation/affine/affine.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\animation\weights\weights.cpp">
-      <lathe_part>src/animation/weights/weights.cpp</lathe_part>
+      <lathe_part>src/animation/webs/webs.cpp</lathe_part>
       <lathe_quick_part>src/animation/affine/affine.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\build\analyzing\analyzing.cpp">
@@ -7676,6 +7680,10 @@
       <lathe_part>src/workshop/views/viewer/viewer.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\webbing\webbing.cpp">
+      <lathe_part>src/workshop/views/viewer/viewer.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\weighing\weighing.cpp">
       <lathe_part>src/workshop/views/viewer/viewer.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
@@ -7693,6 +7701,14 @@
       <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp">
+      <lathe_part>src/workshop/wayfinding/wayfinding.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/wayfinding/wayfinding.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\workshop\webbing\webbing.cpp">
+      <lathe_part>src/workshop/wayfinding/wayfinding.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/wayfinding/wayfinding.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\workshop\webmaking\webmaking.cpp">
       <lathe_part>src/workshop/wayfinding/wayfinding.cpp</lathe_part>
       <lathe_quick_part>src/workshop/wayfinding/wayfinding.cpp</lathe_quick_part>
     </ClCompile>
@@ -7945,6 +7961,7 @@
     <ClInclude Include="src\animation\skeletal\variants\variants.h" />
     <ClInclude Include="src\animation\skeletal\wiring\wiring.h" />
     <ClInclude Include="src\animation\skins\skins.h" />
+    <ClInclude Include="src\animation\webs\webs.h" />
     <ClInclude Include="src\animation\weights\weights.h" />
     <ClInclude Include="src\code\build\analyzing\analyzing.h" />
     <ClInclude Include="src\code\build\bringing\bringing.h" />
@@ -9864,11 +9881,14 @@
     <ClInclude Include="src\workshop\views\tutorial\tutorial.h" />
     <ClInclude Include="src\workshop\views\viewer\viewer.h" />
     <ClInclude Include="src\workshop\views\wave\wave.h" />
+    <ClInclude Include="src\workshop\views\webbing\webbing.h" />
     <ClInclude Include="src\workshop\views\weighing\weighing.h" />
     <ClInclude Include="src\workshop\views\weights\weights.h" />
     <ClInclude Include="src\workshop\views\wheels\wheels.h" />
     <ClInclude Include="src\workshop\views\wiring\wiring.h" />
     <ClInclude Include="src\workshop\wayfinding\wayfinding.h" />
+    <ClInclude Include="src\workshop\webbing\webbing.h" />
+    <ClInclude Include="src\workshop\webmaking\webmaking.h" />
     <ClInclude Include="src\workshop\weighing\weighing.h" />
     <ClInclude Include="src\workshop\weighting\weighting.h" />
     <ClInclude Include="src\workshop\whitening\whitening.h" />

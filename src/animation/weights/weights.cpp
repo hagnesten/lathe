@@ -94,12 +94,31 @@ float animation::weights_of ( const skin_vertex& one, int32_t slot ) {
 
 }
 
-void animation::weights_rest_points ( const world::world& in, world::entity one, uint32_t columns, uint32_t rows, stock::list < double >& out ) {
+void animation::weights_mix ( const stock::list < skin_vertex >& vertices, const web_share& share, skin_vertex& out ) {
+
+	float shared [ SKINS_BONES ] = { };
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		float theirs [ SKINS_BONES ] = { };
+
+		weights_unpack ( vertices [ share.from [ k ] ], theirs );
+
+		for ( int32_t s = 0; s < SKINS_BONES; s++ )
+			shared [ s ] += theirs [ s ] * share.part [ k ];
+
+	}
+
+	weights_pack ( shared, out );
+
+}
+
+void animation::weights_rest_points ( const world::world& in, world::entity one, const skin_data& data, stock::list < double >& out ) {
 
 	affine_2d place = affine_placed ( world::transforms_world ( in, one ) );
 	float size [ 2 ] = { };
 	float pivot [ 2 ] = { };
-	int32_t count = skins_vertex_count ( columns, rows );
+	int32_t count = skins_count ( data );
 
 	out.clear ( );
 	skins_sprite ( in, one, size, pivot );
@@ -113,7 +132,7 @@ void animation::weights_rest_points ( const world::world& in, world::entity one,
 		double wx = 0.0;
 		double wy = 0.0;
 
-		skins_local ( size, pivot, columns, rows, i, x, y, u, v );
+		skins_place ( data, size, pivot, i, x, y, u, v );
 		affine_point ( place, static_cast < double > ( x ), static_cast < double > ( y ), wx, wy );
 		out.push ( wx );
 		out.push ( wy );
@@ -134,11 +153,21 @@ bool animation::weights_auto ( world::world& in, world::entity one, uint32_t col
 	if ( !skins_read ( in, one, data, why ) )
 		return false;
 
-	if ( columns < 1 || rows < 1 || columns > SKINS_GRID_MOST || rows > SKINS_GRID_MOST ) {
+	bool grid = columns != 0 || rows != 0;
+
+	if ( grid && ( columns < 1 || rows < 1 || columns > SKINS_GRID_MOST || rows > SKINS_GRID_MOST ) ) {
 
 		why = stock::text ( "the grid is 1 to 64 cells each way" );
 
 		return false;
+
+	}
+
+	if ( grid ) {
+
+		data.own = false;
+		data.columns = columns;
+		data.rows = rows;
 
 	}
 
@@ -164,7 +193,7 @@ bool animation::weights_auto ( world::world& in, world::entity one, uint32_t col
 
 	}
 
-	weights_rest_points ( in, one, columns, rows, points );
+	weights_rest_points ( in, one, data, points );
 
 	float power = stock::clamp ( falloff, 1.0f, 16.0f );
 
@@ -221,53 +250,41 @@ void animation::weights_lean ( skin_vertex& one, int32_t slot, float amount ) {
 
 }
 
-void animation::weights_smooth ( stock::list < skin_vertex >& vertices, uint32_t columns, uint32_t rows, int32_t index, float amount ) {
+void animation::weights_smooth ( stock::list < skin_vertex >& vertices, const stock::list < int32_t >& near, int32_t index, float amount ) {
 
-	int32_t across = static_cast < int32_t > ( columns ) + 1;
-	int32_t column = index % across;
-	int32_t row = index / across;
-	const int32_t steps [ 4 ] [ 2 ] = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } };
 	float mine [ SKINS_BONES ] = { };
 	float shared [ SKINS_BONES ] = { };
-	int32_t near = 0;
 
 	weights_unpack ( vertices [ index ], mine );
 
-	for ( int32_t n = 0; n < 4; n++ ) {
+	for ( int32_t other : near ) {
 
-		int32_t c = column + steps [ n ] [ 0 ];
-		int32_t r = row + steps [ n ] [ 1 ];
 		float theirs [ SKINS_BONES ] = { };
 
-		if ( c < 0 || r < 0 || c > static_cast < int32_t > ( columns ) || r > static_cast < int32_t > ( rows ) )
-			continue;
-
-		weights_unpack ( vertices [ r * across + c ], theirs );
+		weights_unpack ( vertices [ other ], theirs );
 
 		for ( int32_t s = 0; s < SKINS_BONES; s++ )
 			shared [ s ] += theirs [ s ];
 
-		near++;
-
 	}
 
-	if ( near == 0 )
+	if ( near.empty ( ) )
 		return;
 
 	float blend = stock::clamp ( amount, 0.0f, 1.0f );
 
 	for ( int32_t s = 0; s < SKINS_BONES; s++ )
-		mine [ s ] += ( shared [ s ] / static_cast < float > ( near ) - mine [ s ] ) * blend;
+		mine [ s ] += ( shared [ s ] / static_cast < float > ( near.count ( ) ) - mine [ s ] ) * blend;
 
 	weights_pack ( mine, vertices [ index ] );
 
 }
 
-bool animation::weights_stroke ( stock::list < skin_vertex >& vertices, const stock::list < double >& points, uint32_t columns, int32_t slot, double x, double y, double radius, float amount, bool smooth ) {
+bool animation::weights_stroke ( stock::list < skin_vertex >& vertices, const stock::list < double >& points, const skin_data& data, int32_t slot, double x, double y, double radius, float amount, bool smooth ) {
 
 	bool changed = false;
-	int32_t count = stock::min ( vertices.count ( ), points.count ( ) / 2 );
-	uint32_t rows = columns > 0 ? static_cast < uint32_t > ( count / static_cast < int32_t > ( columns + 1 ) ) - 1u : 0u;
+	stock::list < int32_t > near_by;
+	int32_t count = stock::min ( stock::min ( vertices.count ( ), points.count ( ) / 2 ), skins_count ( data ) );
 
 	if ( !( radius > 0.0 ) || count == 0 )
 		return false;
@@ -286,7 +303,10 @@ bool animation::weights_stroke ( stock::list < skin_vertex >& vertices, const st
 		skin_vertex before = vertices [ i ];
 
 		if ( smooth )
-			weights_smooth ( vertices, columns, rows, i, strength < 0.0f ? -strength : strength );
+			skins_near ( data, i, near_by );
+
+		if ( smooth )
+			weights_smooth ( vertices, near_by, i, strength < 0.0f ? -strength : strength );
 		else
 			weights_lean ( vertices [ i ], slot, strength );
 

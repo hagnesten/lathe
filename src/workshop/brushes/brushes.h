@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "stock/math/positions/positions.h"
 #include "animation/molds/molds.h"
+#include "animation/skins/skins.h"
 #include "play/carving/carving.h"
 #include "play/tilework/tilework.h"
 #include "sdk/lathe/lathe.h"
@@ -57,6 +58,26 @@ namespace workshop {
 		uint64_t id = 0;
 		stock::text before;
 		animation::mold_grab grab;
+		double last_x = 0.0;
+		double last_y = 0.0;
+
+	};
+
+	struct web_brush {
+
+		bool held = false;
+		bool stroking = false;
+		bool blocked = false;
+		int32_t point = -1;
+		uint64_t id = 0;
+		stock::text skin_before;
+		stock::text shapes_before;
+		animation::skin_data from;
+		animation::mold_data shapes;
+		bool shaped = false;
+		bool added = false;
+		double from_x = 0.0;
+		double from_y = 0.0;
 		double last_x = 0.0;
 		double last_y = 0.0;
 
