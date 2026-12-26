@@ -6397,6 +6397,9 @@
     <Filter Include="src\workshop\picking">
       <UniqueIdentifier>{03ED7414-4FB0-8230-FF5C-DC916EC5A435}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\pinning">
+      <UniqueIdentifier>{186C71B3-3B8D-A28D-6083-FEDDFCB6C456}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\placeholding">
       <UniqueIdentifier>{8D4FC81C-1B94-C2B0-C0C0-869BE59DF6FF}</UniqueIdentifier>
     </Filter>
@@ -6897,6 +6900,9 @@
     </Filter>
     <Filter Include="src\workshop\views\picking">
       <UniqueIdentifier>{7456D363-A520-8E3D-E7AF-FE2E8E6ACA28}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\pins">
+      <UniqueIdentifier>{8B30923B-BAA9-5D64-2F39-103C51231205}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\pouring">
       <UniqueIdentifier>{B4AEF99A-7265-F0F9-58A9-CCFB62F22635}</UniqueIdentifier>
@@ -12852,6 +12858,9 @@
     <ClCompile Include="src\workshop\picking\picking.cpp">
       <Filter>src\workshop\picking</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\pinning\pinning.cpp">
+      <Filter>src\workshop\pinning</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\placeholding\placeholding.cpp">
       <Filter>src\workshop\placeholding</Filter>
     </ClCompile>
@@ -13346,6 +13355,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\picking\picking.cpp">
       <Filter>src\workshop\views\picking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\pins\pins.cpp">
+      <Filter>src\workshop\views\pins</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\pouring\pouring.cpp">
       <Filter>src\workshop\views\pouring</Filter>
@@ -19550,6 +19562,9 @@
     <ClInclude Include="src\workshop\picking\picking.h">
       <Filter>src\workshop\picking</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\pinning\pinning.h">
+      <Filter>src\workshop\pinning</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\placeholding\placeholding.h">
       <Filter>src\workshop\placeholding</Filter>
     </ClInclude>
@@ -20044,6 +20059,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\picking\picking.h">
       <Filter>src\workshop\views\picking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\pins\pins.h">
+      <Filter>src\workshop\views\pins</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\pouring\pouring.h">
       <Filter>src\workshop\views\pouring</Filter>

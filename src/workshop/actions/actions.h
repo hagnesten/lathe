@@ -102,6 +102,8 @@ namespace workshop {
 
 	struct recall_state;
 
+	struct pin_state;
+
 	struct tool_bar;
 
 	struct measure_state;
@@ -179,6 +181,7 @@ namespace workshop {
 		float* zoom = nullptr;
 		handle_choice* handles = nullptr;
 		recall_state* recall = nullptr;
+		pin_state* pins = nullptr;
 		tool_bar* bar = nullptr;
 		stock::text bars;
 		tile_brush* brush = nullptr;

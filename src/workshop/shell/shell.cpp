@@ -3,6 +3,7 @@
 #include "workshop/toolbar/toolbar.h"
 #include "workshop/panels/panels.h"
 #include "workshop/locating/locating.h"
+#include "workshop/views/pins/pins.h"
 #include "workshop/menus/menus.h"
 #include "workshop/viewing/viewing.h"
 #include "workshop/logbook/logbook.h"
@@ -78,6 +79,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.zoom = &made.zoom;
 	at.handles = &made.handles;
 	at.recall = &made.recall;
+	at.pins = &made.pins;
 	at.bar = &made.bar;
 
 	if ( made.bar.buttons.empty ( ) && made.bar.name.empty ( ) )
@@ -380,6 +382,9 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	if ( made.bar_menu.open && ( ui.keys.escape || ( ( started || ( ui.pointer.right && !ui.was_right ) ) && !gui::nodes_over_block ( ui ) ) ) )
 		made.bar_menu.open = false;
 
+	if ( made.pins.open && ( ui.keys.escape || ( ( started || ( ui.pointer.right && !ui.was_right ) ) && !gui::nodes_over_block ( ui ) ) ) )
+		made.pins.open = false;
+
 	if ( made.finder.open && made.finder.shown && ( ui.keys.escape || ( started && !gui::nodes_over_block ( ui ) ) ) ) {
 
 		made.finder.open = false;
@@ -416,6 +421,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_windows ( made );
 	shell_menu_drop ( made );
 	shell_context_menu ( made );
+	views_pins_menu ( made );
 	shell_tools_menu ( made );
 	shell_finder ( made );
 	views_adding ( made );

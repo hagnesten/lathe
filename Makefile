@@ -1977,6 +1977,7 @@ SOURCES = \
 	src/workshop/patterning/patterning.cpp \
 	src/workshop/phrasing/phrasing.cpp \
 	src/workshop/picking/picking.cpp \
+	src/workshop/pinning/pinning.cpp \
 	src/workshop/placeholding/placeholding.cpp \
 	src/workshop/placing/placing.cpp \
 	src/workshop/planting/planting.cpp \
@@ -2142,6 +2143,7 @@ SOURCES = \
 	src/workshop/views/physics/physics.cpp \
 	src/workshop/views/picker/picker.cpp \
 	src/workshop/views/picking/picking.cpp \
+	src/workshop/views/pins/pins.cpp \
 	src/workshop/views/pouring/pouring.cpp \
 	src/workshop/views/presets/presets.cpp \
 	src/workshop/views/profiler/profiler.cpp \
@@ -4225,6 +4227,7 @@ HEADERS = \
 	src/workshop/patterning/patterning.h \
 	src/workshop/phrasing/phrasing.h \
 	src/workshop/picking/picking.h \
+	src/workshop/pinning/pinning.h \
 	src/workshop/placeholding/placeholding.h \
 	src/workshop/placing/placing.h \
 	src/workshop/planting/planting.h \
@@ -4390,6 +4393,7 @@ HEADERS = \
 	src/workshop/views/physics/physics.h \
 	src/workshop/views/picker/picker.h \
 	src/workshop/views/picking/picking.h \
+	src/workshop/views/pins/pins.h \
 	src/workshop/views/pouring/pouring.h \
 	src/workshop/views/presets/presets.h \
 	src/workshop/views/profiler/profiler.h \

@@ -561,6 +561,12 @@ With several selected, the inspector edits them all. Its title says how many; it
 | `selection_component_add type=...` | Adds a component to every selected entity that lacks it, one step |
 | `selection_component_remove type=...` | Removes a component from every selected entity that has it, one step |
 
+### Pinning fields
+
+Right click a field in the inspector and pick Pin to the top. It then stands in a part named Pinned, above the components, whenever what is selected has it, and no longer in its component's part. A tip on its name says which component it is from. The same menu moves it up and down and unpins it. It works with several entities selected and while the game plays. Lists and the rows a component draws in a way of its own cannot be pinned.
+
+`field_pin field=light_3d.intensity [pin=on] [at=0]` does the same. The pinned fields are in `pins.lines` in Lathe's settings, for every project on this computer.
+
 ### Hiding and locking
 
 ![A tea stall with its brass pot hidden and one cup locked: closed eyes on the three Pot rows, a lock on the Cup row, and no pot in the 3D scene view](../media/hiding.png)

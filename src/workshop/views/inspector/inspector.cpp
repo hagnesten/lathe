@@ -1,5 +1,6 @@
 #include "workshop/staying/staying.h"
 #include "workshop/views/inspector/inspector.h"
+#include "workshop/views/pins/pins.h"
 #include "workshop/toolbar/toolbar.h"
 #include "workshop/views/items/items.h"
 #include "workshop/views/hierarchy/hierarchy.h"
@@ -103,6 +104,7 @@ void workshop::views_inspector ( shell& made ) {
 
 	gui::scroller ( ui, "fields", INSPECTOR_SECTION_GAP );
 	views_inspector_keying ( made, in, one, keying );
+	views_pins ( made, in, one, keying, pending );
 
 	for ( int32_t type = 0; type < in.types.types.count ( ); type++ )
 		if ( type != in.types.pattern_member && type != in.types.switched_off && world::scene_saved ( in, type ) && world::world_has ( in, one, type ) && ( !many || views_inspector_shared ( made, in, type ) ) )
@@ -256,7 +258,8 @@ void workshop::views_inspector_section ( shell& made, const world::world& in, wo
 		ui.nodes [ body ].inset = made.look.space - INSPECTOR_BODY_PADDING;
 
 		for ( int32_t i = 0; cell && i < record.fields.count ( ); i++ )
-			views_inspector_field ( made, in, one, type, record.fields [ i ], cell, keying, pending );
+			if ( !views_pins_holds ( made, record, record.fields [ i ] ) )
+				views_inspector_field ( made, in, one, type, record.fields [ i ], cell, keying, pending );
 
 		stock::text wrong = type == in.types.still ? staying_wrong ( in, one ) : stock::text ( );
 
@@ -508,12 +511,17 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 	gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
 	gui::keep_start ( ui, name );
 	ui.nodes [ name ].inset = PAINT_ARROW + made.look.space_small;
-	gui::tip ( ui, name, field.tip.get ( ) );
+	gui::tip ( ui, name, made.pins.drawing ? stock::writer ( ).add ( naming_label ( in.types.types [ type ].name.get ( ) ) ).add ( field.tip.empty ( ) ? "" : ": " ).add ( field.tip ).take ( ).get ( ) : field.tip.get ( ) );
 
 	inspector_value value;
 	bool live = views_inspector_live ( made, in, type );
 	int32_t slot = 0;
 	bool item = world::types_listed ( in.types, type, field.name, slot ) != nullptr;
+	int32_t pinned = -1;
+	int32_t pinned_field = -1;
+
+	if ( !item && pinning_known ( in, pinning_key ( in.types.types [ type ].name, field.name ), pinned, pinned_field ) )
+		views_pins_ask ( made, in.types.types [ type ], field, row );
 
 	if ( item ) {
 

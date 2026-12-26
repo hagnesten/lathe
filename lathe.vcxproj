@@ -7552,6 +7552,7 @@
       <lathe_part>src/workshop/parcels/parcels.cpp</lathe_part>
       <lathe_quick_part>src/workshop/livery/livery.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\pinning\pinning.cpp" />
     <ClCompile Include="src\workshop\placeholding\placeholding.cpp">
       <lathe_part>src/workshop/parcels/parcels.cpp</lathe_part>
       <lathe_quick_part>src/workshop/livery/livery.cpp</lathe_quick_part>
@@ -8206,6 +8207,7 @@
       <lathe_part>src/workshop/views/lamps/lamps.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/items/items.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\pins\pins.cpp" />
     <ClCompile Include="src\workshop\views\pouring\pouring.cpp">
       <lathe_part>src/workshop/views/lamps/lamps.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/items/items.cpp</lathe_quick_part>
@@ -10527,6 +10529,7 @@
     <ClInclude Include="src\workshop\patterning\patterning.h" />
     <ClInclude Include="src\workshop\phrasing\phrasing.h" />
     <ClInclude Include="src\workshop\picking\picking.h" />
+    <ClInclude Include="src\workshop\pinning\pinning.h" />
     <ClInclude Include="src\workshop\placeholding\placeholding.h" />
     <ClInclude Include="src\workshop\placing\placing.h" />
     <ClInclude Include="src\workshop\planting\planting.h" />
@@ -10692,6 +10695,7 @@
     <ClInclude Include="src\workshop\views\physics\physics.h" />
     <ClInclude Include="src\workshop\views\picker\picker.h" />
     <ClInclude Include="src\workshop\views\picking\picking.h" />
+    <ClInclude Include="src\workshop\views\pins\pins.h" />
     <ClInclude Include="src\workshop\views\pouring\pouring.h" />
     <ClInclude Include="src\workshop\views\presets\presets.h" />
     <ClInclude Include="src\workshop\views\profiler\profiler.h" />

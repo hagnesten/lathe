@@ -356,6 +356,9 @@ bool program::editing_arrange ( doing_state& state, workshop::shell& made, const
 	if ( window && workshop::tooling_folder ( state.at.bars ) && workshop::tooling_file ( state.at, TOOLING_LAST, last, why ) && os::file_exists ( last ) )
 		workshop::tooling_load ( last, made.bar, why );
 
+	if ( window && workshop::pinning_file ( made.pins.kept ) )
+		workshop::pinning_load ( made.pins );
+
 	if ( window && workshop::keying_file ( state.at.shortcuts ) )
 		workshop::keying_load ( state.registry, state.at.shortcuts );
 
