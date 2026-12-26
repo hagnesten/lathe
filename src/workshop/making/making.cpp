@@ -164,9 +164,9 @@ workshop::making_starter workshop::making_solid_starter ( const char* kind ) {
 		{ "cable", "\"Cable\"", { { "position.value", "0 2 0" }, { "line_3d.color", "0.16 0.16 0.17 1" }, { "line_3d.sag", "0.4" } } },
 		{ "decal", "\"Decal\"", { { "position.value", "0 0 0" }, { "rotation.value", "-0.7071068 0 0 0.7071068" }, { "decal_3d.color", "0.25 0.26 0.28 1" } } },
 		{ "scan", "\"Scan\"", { { "position.value", "0 0 0" }, { "splats_3d.size", "1" } } },
-		{ "day", "\"Day and night\"", { { "position.value", "0 6 0" }, { "light_3d.kind", "sun" }, { "day_3d.hour", "9" } } },
+		{ "day", "\"Day and night\"", { { "position.value", "0 6 0" }, { "light_3d.kind", "0" }, { "day_3d.hour", "9" } } },
 		{ "open_air", "\"Open air\"", { { "sky_3d.light", "1" }, { "sky_3d.sun_size", "0.53" }, { "atmosphere_3d.haze", "1" } } },
-		{ "zone", "\"Zone\"", { { "position.value", "0 2 0" }, { "zone_3d.shape", "box" }, { "grading_3d.temperature", "8000" } } }
+		{ "zone", "\"Zone\"", { { "position.value", "0 2 0" }, { "zone_3d.shape", "0" }, { "grading_3d.temperature", "8000" } } }
 	};
 
 	for ( const making_starter& one : starters )
