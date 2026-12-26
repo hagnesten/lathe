@@ -926,7 +926,9 @@ void play::play_show ( world::world& in, world::schedule& plan, code::module_hos
 
 		graphics::pictures_sharing ( paint->pictures, shelf->picture_pages );
 		graphics::pictures_cutting ( paint->pictures, shelf->tight_sprites );
-		paint->meshes.rules = shelf->culling;
+
+		if ( host.output.desk && static_cast < const play_state* > ( host.output.desk )->playing )
+			paint->meshes.rules = shelf->culling;
 
 	}
 
