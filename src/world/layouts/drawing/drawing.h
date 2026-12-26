@@ -546,7 +546,8 @@ namespace world {
 
 		ROWS_FIELD ( lathe::detail_3d, error, .least = 0.0, .most = 64.0, .tip = "Pixels the surface of a far model may be off before a finer level of it is drawn; 0 always draws every triangle" ),
 		ROWS_FIELD ( lathe::detail_3d, fade, .least = 0.0, .most = 1.0, .tip = "How long one level fades into the next, as a share of the distance; 0 switches at once" ),
-		ROWS_FIELD ( lathe::detail_3d, hide, .tip = "Leaves out what stands wholly behind solid boxes, which looks the same and takes less work" )
+		ROWS_FIELD ( lathe::detail_3d, hide, .tip = "Leaves out what stands wholly behind solid boxes, which looks the same and takes less work" ),
+		ROWS_FIELD ( lathe::detail_3d, spare, .spare = true )
 
 	};
 
