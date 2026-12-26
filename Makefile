@@ -843,6 +843,7 @@ SOURCES = \
 	src/image/blocks/surface/surface.cpp \
 	src/image/blocks/uastc/uastc.cpp \
 	src/image/bmp/bmp.cpp \
+	src/image/comparing/comparing.cpp \
 	src/image/convert/convert.cpp \
 	src/image/cube/cube.cpp \
 	src/image/dds/dds.cpp \
@@ -2987,6 +2988,7 @@ HEADERS = \
 	src/image/blocks/surface/surface.h \
 	src/image/blocks/uastc/uastc.h \
 	src/image/bmp/bmp.h \
+	src/image/comparing/comparing.h \
 	src/image/convert/convert.h \
 	src/image/cube/cube.h \
 	src/image/curves/curves.h \

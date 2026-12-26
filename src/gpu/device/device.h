@@ -237,6 +237,10 @@ namespace gpu {
 
 	const backend_calls* backend_table ( backend_kind backend );
 
+	device_registry device_aside ( );
+
+	void device_back ( const device_registry& kept );
+
 	device_record* device_only ( );
 
 	device device_now ( );

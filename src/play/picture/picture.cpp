@@ -5,7 +5,7 @@
 #include "image/png/png.h"
 #include "stock/memory/bytes/bytes.h"
 
-bool play::play_picture ( play_state& state, int32_t width, int32_t height, stock::list < uint8_t >& pixels, stock::text& why, graphics::still_order* still ) {
+bool play::play_picture ( play_state& state, int32_t width, int32_t height, stock::list < uint8_t >& pixels, stock::text& why, graphics::still_order* still, bool plain ) {
 
 	if ( !state.playing || !state.in ) {
 
@@ -47,16 +47,7 @@ bool play::play_picture ( play_state& state, int32_t width, int32_t height, stoc
 	job.height = static_cast < float > ( height );
 	job.still = still;
 
-	gpu::device on = gpu::device_now ( );
-	bool borrowed = gpu::device_valid ( on );
-
-	if ( !borrowed )
-		on = gpu::device_open ( options, why );
-
-	if ( !gpu::device_valid ( on ) )
-		return false;
-
-	if ( gpu::device_only ( )->in_frame ) {
+	if ( gpu::device_only ( ) && gpu::device_only ( )->in_frame ) {
 
 		why = stock::text ( "a picture cannot be drawn in the middle of a frame" );
 
@@ -64,13 +55,28 @@ bool play::play_picture ( play_state& state, int32_t width, int32_t height, stoc
 
 	}
 
-	bool drawn = graphics::offscreen_draw ( on, width, height, clear, picture_fill, &job, pixels, why, OFFSCREEN_SETTLED );
+	bool aside = plain && gpu::device_only ( ) && gpu::device_only ( )->backend != gpu::backend_kind::REFERENCE;
+	gpu::device_registry kept;
 
-	if ( still )
+	if ( aside )
+		kept = gpu::device_aside ( );
+
+	gpu::device on = gpu::device_now ( );
+	bool borrowed = gpu::device_valid ( on );
+
+	if ( !borrowed )
+		on = gpu::device_open ( options, why );
+
+	bool drawn = gpu::device_valid ( on ) && graphics::offscreen_draw ( on, width, height, clear, picture_fill, &job, pixels, why, OFFSCREEN_SETTLED );
+
+	if ( still && gpu::device_valid ( on ) )
 		graphics::developing_end ( *still, on );
 
 	if ( !borrowed )
 		gpu::device_close ( on );
+
+	if ( aside )
+		gpu::device_back ( kept );
 
 	return drawn;
 

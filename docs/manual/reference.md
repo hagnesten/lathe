@@ -5317,6 +5317,27 @@ What the connection of the players in a test is like
 | `loss` | `double` | `0.0` | The share of packets that get lost, from 0 to 1 |
 | `seed` | `uint64_t` | `1` | Picks which packets are lost and late |
 
+### picture_area
+
+A rectangle of a picture, in pixels
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `x` | `float` | `0.0f` | Its left edge |
+| `y` | `float` | `0.0f` | Its top edge |
+| `width` | `float` | `0.0f` | How wide it is |
+| `height` | `float` | `0.0f` | How high it is |
+
+### picture_rules
+
+How alike a test's picture and the kept one have to be
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `far` | `float` | `0.04f` | How far apart two pixels may look, where black and white are 1 apart |
+| `share` | `float` | `0.001f` | The share of pixels that may be further apart than that |
+| `leave` | `picture_area [ 8 ]` |  | Up to 8 rectangles that are not compared |
+
 ### trial
 
 A test's world and what a test can do with it: let time pass, give input, change things and check them
@@ -5350,6 +5371,7 @@ A test's world and what a test can do with it: let time pass, give input, change
 | `bool steer ( float across, float down, const report_spot& from )` | Moves the focus to the next widget that way, as a pad does |
 | `bool confirm ( const report_spot& from )` | Presses the widget that has the focus |
 | `bool back ( const report_spot& from )` | Goes back, as a pad's back button does |
+| `bool picture ( const report_spot& title, const picture_rules& rules )` | Draws the game and compares it with the picture kept under this name; fails the test when they look different |
 | `bool serve ( int32_t players, const trial_line& line, const report_spot& from )` | Starts the game anew as a server with this many players, before the test's first tick; the test is then the server's side |
 | `trial player ( int32_t which )` | The side of one player, counted from 0, with everything a test can do |
 | `void leave ( )` | Ends this player's connection, as quitting does |

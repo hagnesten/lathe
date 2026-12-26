@@ -1,10 +1,17 @@
 #include "match/trials/trials.h"
+#include "image/comparing/comparing.h"
+#include "image/png/png.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
 #include "os/time/clock/clock.h"
+#include "play/picture/picture.h"
 #include "play/interface/interface.h"
 #include "play/telling/telling.h"
 #include "play/timing/timing.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "world/assets/assets.h"
 #include "world/binary/binary.h"
@@ -88,6 +95,7 @@ void match::trials_run ( const trial_wish& wish, trial_result& out ) {
 	int64_t began = os::clock_now ( );
 
 	out.faults.clear ( );
+	out.pictures.clear ( );
 	out.ticks = 0;
 	visit.wish = &wish;
 	visit.out = &out;
@@ -373,6 +381,220 @@ void match::trials_leave ( void* self ) {
 
 }
 
+bool match::trials_picture ( void* self, const lathe::report_spot* title, const lathe::picture_rules* rules ) {
+
+	trial_side& side = *static_cast < trial_side* > ( self );
+	trial_result& out = *side.visit->out;
+	trial_picture made;
+	image::picture got;
+	stock::text why;
+
+	for ( trial_side* one : side.visit->sides )
+		trials_settle ( one );
+
+	made.title = stock::text ( title->words );
+	made.kept = trials_file ( TRIALS_KEPT, side, title->words, ".png" );
+	made.made = trials_file ( TRIALS_MADE, side, title->words, ".png" );
+	made.marked = trials_file ( TRIALS_MADE, side, title->words, ".difference.png" );
+
+	for ( const trial_picture& before : out.pictures )
+		if ( before.kept == made.kept )
+			why = stock::writer ( ).add ( "two pictures of the test are named " ).add ( title->words ).take ( );
+
+	bool drawn = why.empty ( ) && trials_drawn ( side, got, why );
+
+	made.fine = drawn && trials_compared ( side, got, *rules, made, why );
+
+	if ( drawn )
+		out.pictures.push ( made );
+
+	if ( made.fine )
+		return true;
+
+	int32_t before = out.faults.count ( );
+
+	trials_fail ( side, why, title->file, title->line );
+
+	if ( drawn && out.faults.count ( ) > before )
+		out.faults.back ( ).picture = out.pictures.count ( ) - 1;
+
+	return false;
+
+}
+
+bool match::trials_drawn ( trial_side& side, image::picture& out, stock::text& why ) {
+
+	stock::list < uint8_t > pixels;
+	int32_t width = static_cast < int32_t > ( side.hand.width );
+	int32_t height = static_cast < int32_t > ( side.hand.height );
+
+	if ( side.guest )
+		trials_view ( &side, true );
+
+	bool drawn = play::play_picture ( *side.play, width, height, pixels, why, nullptr, true );
+
+	if ( side.guest )
+		trials_view ( &side, false );
+
+	if ( !drawn )
+		return false;
+
+	if ( !out.create ( width, height, image::layout::RGBA8 ) || pixels.count ( ) < out.bytes ( ) ) {
+
+		why = stock::text ( "there is no memory for the picture" );
+
+		return false;
+
+	}
+
+	stock::bytes_copy ( out.pixels, pixels.data ( ), out.bytes ( ) );
+
+	return true;
+
+}
+
+bool match::trials_compared ( trial_side& side, const image::picture& got, const lathe::picture_rules& rules, trial_picture& into, stock::text& why ) {
+
+	const stock::text& root = side.visit->wish->root;
+	stock::list < uint8_t > bytes;
+	image::picture wanted;
+	image::picture marked;
+	image::comparing_rules by;
+	image::comparing_result found;
+
+	os::file_remove ( stock::path_join ( root, into.marked ) );
+
+	if ( !trials_stored ( root, into.made, got, why ) )
+		return false;
+
+	if ( os::file_load ( stock::path_join ( root, into.kept ), bytes ) != os::file_error::NONE ) {
+
+		into.fresh = true;
+		why = stock::writer ( ).add ( "no picture " ).add ( into.title ).add ( " is kept yet; look at the new one and accept it" ).take ( );
+
+		return false;
+
+	}
+
+	if ( image::png_read ( bytes.data ( ), bytes.count ( ), wanted ) != image::status::OK || wanted.form != image::layout::RGBA8 ) {
+
+		why = stock::writer ( ).add ( "the kept picture " ).add ( into.kept ).add ( " does not read" ).take ( );
+
+		return false;
+
+	}
+
+	if ( wanted.width != got.width || wanted.height != got.height ) {
+
+		why = stock::writer ( ).add ( "the picture " ).add ( into.title ).add ( " is " ).number ( got.width ).letter ( 'x' ).number ( got.height ).add ( " and the kept one " ).number ( wanted.width ).letter ( 'x' ).number ( wanted.height ).take ( );
+
+		return false;
+
+	}
+
+	by.far = rules.far;
+
+	for ( int32_t i = 0; i < COMPARING_AREAS_MOST; i++ )
+		by.leave [ i ] = { rules.leave [ i ].x, rules.leave [ i ].y, rules.leave [ i ].width, rules.leave [ i ].height };
+
+	if ( wanted.same ( got ) )
+		return true;
+
+	if ( !image::comparing_run ( wanted, got, by, found, &marked ) ) {
+
+		why = stock::text ( "there is no memory to compare the pictures" );
+
+		return false;
+
+	}
+
+	into.share = found.share;
+
+	if ( found.share <= rules.share )
+		return true;
+
+	if ( trials_stored ( root, into.marked, marked, why ) )
+		why = stock::writer ( ).add ( "the picture " ).add ( into.title ).add ( " differs in " ).real ( stock::round ( found.share * 10000.0 ) / 100.0 ).add ( "% of its pixels, most at " ).number ( found.x ).add ( ", " ).number ( found.y ).take ( );
+
+	return false;
+
+}
+
+bool match::trials_stored ( const stock::text& root, const stock::text& path, const image::picture& shot, stock::text& why ) {
+
+	stock::text whole = stock::path_join ( root, path );
+	stock::list < uint8_t > bytes;
+
+	os::folder_ready ( stock::path_parent ( whole ) );
+
+	if ( image::png_write ( shot, bytes ) && os::file_save ( whole, bytes ) == os::file_error::NONE )
+		return true;
+
+	why = stock::writer ( ).add ( "cannot write " ).add ( path ).take ( );
+
+	return false;
+
+}
+
+bool match::trials_accept ( const stock::text& root, trial_result& of, const stock::text& title, int32_t& accepted, stock::text& why ) {
+
+	for ( int32_t i = 0; i < of.pictures.count ( ); i++ ) {
+
+		trial_picture& one = of.pictures [ i ];
+
+		if ( one.fine || ( !title.empty ( ) && one.title != title ) )
+			continue;
+
+		stock::text kept = stock::path_join ( root, one.kept );
+
+		os::folder_ready ( stock::path_parent ( kept ) );
+
+		if ( os::file_copy ( stock::path_join ( root, one.made ), kept, true ) != os::file_error::NONE ) {
+
+			why = stock::writer ( ).add ( "cannot write " ).add ( one.kept ).take ( );
+
+			return false;
+
+		}
+
+		one.fine = true;
+		accepted++;
+
+		for ( int32_t f = of.faults.count ( ) - 1; f >= 0; f-- )
+			if ( of.faults [ f ].picture == i )
+				of.faults.remove ( f );
+
+	}
+
+	if ( of.state == trial_state::FAILED && of.faults.empty ( ) )
+		of.state = trial_state::PASSED;
+
+	return true;
+
+}
+
+stock::text match::trials_file ( const char* folder, const trial_side& side, const char* title, const char* ending ) {
+
+	stock::writer path;
+
+	path.add ( folder ).letter ( '/' ).add ( side.visit->out->of.name ).letter ( '/' );
+
+	for ( const char* at = title; *at; at++ ) {
+
+		char letter = *at >= 'A' && *at <= 'Z' ? static_cast < char > ( *at - 'A' + 'a' ) : *at;
+		bool plain = ( letter >= 'a' && letter <= 'z' ) || ( letter >= '0' && letter <= '9' ) || ( letter & 0x80 ) != 0;
+
+		path.letter ( plain ? letter : '_' );
+
+	}
+
+	if ( side.guest )
+		path.add ( "_player_" ).number ( side.visit->sides.find ( const_cast < trial_side* > ( &side ) ) - 1 );
+
+	return path.add ( ending ).take ( );
+
+}
+
 int64_t match::trials_now ( const trial_visit& visit ) {
 
 	return visit.served ? static_cast < int64_t > ( visit.served->server.tick ) : visit.play.ticks;
@@ -395,6 +617,7 @@ void match::trials_calls ( lathe::trial_calls& out ) {
 	out.screen = trials_screen;
 	out.find = trials_widget;
 	out.act = trials_act;
+	out.picture = trials_picture;
 	out.serve = trials_serve;
 	out.player = trials_player;
 	out.leave = trials_leave;

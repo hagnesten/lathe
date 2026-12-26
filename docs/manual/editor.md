@@ -1323,7 +1323,11 @@ A change is saved to the scene file after each frame that made one. With no scen
 
 The Tests view lists the [tests in the game's code](scripting.md#tests-that-play-the-game). It is not open at first; Window and Tests shows it. The buttons run all tests, run those that failed last time, and leave out those still waiting; a test under the mouse has a button that runs it alone. Tests run one after another between the editor's frames, so the window stays usable, and not while the game is playing. The search filters by title and name, and the count of failed tests shows only those when clicked.
 
-Each test shows whether it passed, how many ticks it ran and how long that took. What failed stands below it with its file, line and tick. A double click opens the code there. When the module's code changes, the results are cleared, because they were those of the old code.
+Each test shows whether it passed, how many ticks it ran and how long that took. What failed stands below it with its file, line and tick. A double click opens the code there. Under a test whose [picture](scripting.md#tests-of-pictures) changed are three buttons: the kept picture beside the new one in the File Viewer, where the two differ, and keep the new one.
+
+![A changed picture: the kept one and the new one side by side in the File Viewer, and the Tests view below](../media/test-pictures.png)
+
+When the module's code changes, the results are cleared, because they were those of the old code.
 
 | Action | What it does |
 | --- | --- |
@@ -1331,6 +1335,8 @@ Each test shows whether it passed, how many ticks it ran and how long that took.
 | `test_stop` | Leaves out the tests that have not started |
 | `test_list [only=name]` | Returns every test and its result |
 | `test_report path=file.xml` | Writes the last results as JUnit XML |
+| `test_picture only=name [picture=title] [difference=true]` | Shows a picture a test keeps beside the new one in the File Viewer, or where they differ; an assistant gets it back |
+| `test_accept [only=name] [picture=title]` | Keeps the new pictures of the tests that failed over them |
 
 ## The journal
 

@@ -57,6 +57,12 @@ namespace workshop {
 
 	bool testing_list ( action_context& at, const action_values& given, action_result& out );
 
+	bool testing_accept ( action_context& at, const action_values& given, action_result& out );
+
+	bool testing_picture ( action_context& at, const action_values& given, action_result& out );
+
+	const match::trial_picture* testing_pictured ( const testing_state& state, const stock::text& only, const stock::text& title );
+
 	bool testing_report ( action_context& at, const action_values& given, action_result& out );
 
 }

@@ -179,6 +179,22 @@ const gpu::backend_calls* gpu::backend_table ( backend_kind backend ) {
 
 }
 
+gpu::device_registry gpu::device_aside ( ) {
+
+	device_registry kept = devices_now;
+
+	devices_now.open = nullptr;
+
+	return kept;
+
+}
+
+void gpu::device_back ( const device_registry& kept ) {
+
+	devices_now = kept;
+
+}
+
 gpu::device_record* gpu::device_only ( ) {
 
 	return devices_now.open;

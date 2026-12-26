@@ -4,6 +4,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "code/loader/host/host.h"
+#include "image/picture/picture.h"
 #include "match/hosted/hosted.h"
 #include "match/joined/joined.h"
 #include "play/acting/acting.h"
@@ -13,6 +14,9 @@
 #include "world/schedule/schedule.h"
 
 #define TRIALS_FAULTS_MOST 20
+#define TRIALS_NONE -1
+#define TRIALS_KEPT "tests"
+#define TRIALS_MADE ".lathe/tests"
 #define TRIALS_PLAYERS_MOST 32
 #define TRIALS_CLOCK 1000000000ll
 #define TRIALS_JOIN_SECONDS 10.0
@@ -28,12 +32,25 @@ namespace match {
 
 	};
 
+	struct trial_picture {
+
+		stock::text title;
+		bool fine = false;
+		bool fresh = false;
+		double share = 0.0;
+		stock::text kept;
+		stock::text made;
+		stock::text marked;
+
+	};
+
 	struct trial_fault {
 
 		stock::text words;
 		stock::text file;
 		int32_t line = 0;
 		int64_t tick = 0;
+		int32_t picture = TRIALS_NONE;
 
 	};
 
@@ -42,6 +59,7 @@ namespace match {
 		code::module_trial of;
 		trial_state state = trial_state::FRESH;
 		stock::list < trial_fault > faults;
+		stock::list < trial_picture > pictures;
 		int64_t ticks = 0;
 		int64_t took = 0;
 
@@ -54,6 +72,7 @@ namespace match {
 		net::session_rules rules;
 		const stock::list < code::module_entry >* modules = nullptr;
 		stock::list < stock::text > tags;
+		stock::text root;
 		float width = ACTING_WIDTH;
 		float height = ACTING_HEIGHT;
 
@@ -131,6 +150,18 @@ namespace match {
 	void trials_player ( void* self, int32_t player, lathe::trial* out );
 
 	void trials_leave ( void* self );
+
+	bool trials_picture ( void* self, const lathe::report_spot* title, const lathe::picture_rules* rules );
+
+	bool trials_drawn ( trial_side& side, image::picture& out, stock::text& why );
+
+	bool trials_compared ( trial_side& side, const image::picture& got, const lathe::picture_rules& rules, trial_picture& into, stock::text& why );
+
+	bool trials_stored ( const stock::text& root, const stock::text& path, const image::picture& shot, stock::text& why );
+
+	bool trials_accept ( const stock::text& root, trial_result& of, const stock::text& title, int32_t& accepted, stock::text& why );
+
+	stock::text trials_file ( const char* folder, const trial_side& side, const char* title, const char* ending );
 
 	int64_t trials_now ( const trial_visit& visit );
 

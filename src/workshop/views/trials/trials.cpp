@@ -19,7 +19,7 @@ void workshop::views_trials ( shell& made ) {
 
 	stock::text filter = views_trials_bar ( made );
 	stock::text opening;
-	int32_t head = gui::row ( ui, "trials head", made.look.space, made.look.space_small );
+	int32_t head = gui::row ( ui, "trials head", made.look.space );
 
 	gui::size ( ui, gui::row ( ui, "icon room" ), TRIALS_ICON, 0.0f );
 	gui::end ( ui );
@@ -59,7 +59,7 @@ void workshop::views_trials ( shell& made ) {
 		shown++;
 
 		for ( const match::trial_fault& fault : one.faults )
-			views_trials_fault ( made, fault, faults++, started, opening );
+			views_trials_fault ( made, one, fault, faults++, started, opening );
 
 	}
 
@@ -136,7 +136,7 @@ void workshop::views_trials_row ( shell& made, const match::trial_result& one, i
 
 	gui::context& ui = made.ui;
 	bool ran = one.state == match::trial_state::PASSED || one.state == match::trial_state::FAILED;
-	int32_t row = gui::row ( ui, stock::writer ( ).add ( "trial " ).number ( index ).get ( ), made.look.space, made.look.space_small );
+	int32_t row = gui::row ( ui, stock::writer ( ).add ( "trial " ).number ( index ).get ( ), made.look.space );
 	bool hovered = ui.nodes [ row ].hovered;
 	bool ready = made.at && !made.at->playing;
 	stock::text run = action_line ( "test_run" ).text ( "only", one.of.name ).take ( );
@@ -185,10 +185,10 @@ void workshop::views_trials_row ( shell& made, const match::trial_result& one, i
 
 }
 
-void workshop::views_trials_fault ( shell& made, const match::trial_fault& one, int32_t index, bool started, stock::text& opening ) {
+void workshop::views_trials_fault ( shell& made, const match::trial_result& of, const match::trial_fault& one, int32_t index, bool started, stock::text& opening ) {
 
 	gui::context& ui = made.ui;
-	int32_t row = gui::row ( ui, stock::writer ( ).add ( "trial fault " ).number ( index ).get ( ), made.look.space, made.look.space_small );
+	int32_t row = gui::row ( ui, stock::writer ( ).add ( "trial fault " ).number ( index ).get ( ), made.look.space );
 	bool hovered = ui.nodes [ row ].hovered;
 
 	gui::align ( ui, row, gui::node_align::CENTER );
@@ -202,6 +202,24 @@ void workshop::views_trials_fault ( shell& made, const match::trial_fault& one, 
 	gui::grow ( ui, said, 1.0f );
 	ui.nodes [ said ].cut_end = true;
 	ui.nodes [ said ].tip = one.words;
+
+	if ( one.picture >= 0 && one.picture < of.pictures.count ( ) ) {
+
+		const match::trial_picture& shot = of.pictures [ one.picture ];
+		stock::text shows = action_line ( "test_picture" ).text ( "only", of.of.name ).text ( "picture", shot.title ).take ( );
+		stock::text marks = action_line ( "test_picture" ).text ( "only", of.of.name ).text ( "picture", shot.title ).truth ( "difference", true ).take ( );
+		stock::text keeps = action_line ( "test_accept" ).text ( "only", of.of.name ).text ( "picture", shot.title ).take ( );
+
+		if ( shell_icon_tool ( made, shot.fresh ? "Show the new picture" : "Show the kept picture beside the new one", shows.get ( ), gui::glyph::LAYERS, gui::tone::NONE, true ) )
+			opening = shows;
+
+		if ( shell_icon_tool ( made, "Show where the pictures differ", marks.get ( ), gui::glyph::SEARCH, gui::tone::NONE, !shot.fresh && shot.share > 0.0 ) )
+			opening = marks;
+
+		if ( shell_icon_tool ( made, "Keep the new picture", keeps.get ( ), gui::glyph::CHECK, gui::tone::NONE, true ) )
+			opening = keeps;
+
+	}
 
 	int32_t place = gui::label_name ( ui, stock::writer ( ).add ( stock::path_name ( one.file ) ).letter ( '(' ).number ( one.line ).letter ( ')' ).get ( ), gui::tone::TEXT_DIM );
 

@@ -18,7 +18,7 @@ namespace workshop {
 
 	void views_trials_row ( shell& made, const match::trial_result& one, int32_t index, bool started, stock::text& opening );
 
-	void views_trials_fault ( shell& made, const match::trial_fault& one, int32_t index, bool started, stock::text& opening );
+	void views_trials_fault ( shell& made, const match::trial_result& of, const match::trial_fault& one, int32_t index, bool started, stock::text& opening );
 
 	gui::glyph views_trials_glyph ( match::trial_state state );
 

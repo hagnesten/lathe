@@ -23,7 +23,7 @@ namespace play {
 
 	};
 
-	bool play_picture ( play_state& state, int32_t width, int32_t height, stock::list < uint8_t >& pixels, stock::text& why, graphics::still_order* still = nullptr );
+	bool play_picture ( play_state& state, int32_t width, int32_t height, stock::list < uint8_t >& pixels, stock::text& why, graphics::still_order* still = nullptr, bool plain = false );
 
 	bool picture_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 

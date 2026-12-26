@@ -15,7 +15,7 @@ int32_t program::trying_run ( const stock::list < stock::text >& arguments ) {
 
 	if ( !option_value ( arguments, "--project" ) ) {
 
-		out.add ( "usage: lathe test --project <file> [--only name] [--report file.xml]\n" );
+		out.add ( "usage: lathe test --project <file> [--only name] [--report file.xml] [--accept]\n" );
 		os::console_write ( out.get ( ), out.size ( ) );
 
 		return 2;
@@ -40,8 +40,23 @@ int32_t program::trying_run ( const stock::list < stock::text >& arguments ) {
 
 		workshop::action_result done = workshop::actions_command ( state.registry, state.at, workshop::action_line ( "test_run" ).text ( "only", only ? only : "" ).take ( ).get ( ) );
 
-		out.add ( done.value ).add ( done.message ).letter ( '\n' );
 		fine = done.fine;
+
+		if ( option_given ( arguments, "--accept" ) ) {
+
+			workshop::action_result kept = workshop::actions_command ( state.registry, state.at, workshop::action_line ( "test_accept" ).text ( "only", only ? only : "" ).take ( ).get ( ) );
+			workshop::testing_sum sum = workshop::testing_count ( tests );
+			stock::writer lines;
+
+			workshop::testing_write ( tests, stock::text ( only ? only : "" ), lines );
+			lines.add ( kept.message ).letter ( '\n' );
+			done.value = lines.take ( );
+			done.message = workshop::testing_said ( sum );
+			fine = sum.failed == 0 && sum.passed > 0;
+
+		}
+
+		out.add ( done.value ).add ( done.message ).letter ( '\n' );
 
 		if ( report ) {
 

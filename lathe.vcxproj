@@ -3128,6 +3128,10 @@
       <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
       <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\image\comparing\comparing.cpp">
+      <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
+      <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\image\convert\convert.cpp">
       <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
       <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
@@ -9102,6 +9106,7 @@
     <ClInclude Include="src\image\blocks\surface\surface.h" />
     <ClInclude Include="src\image\blocks\uastc\uastc.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
+    <ClInclude Include="src\image\comparing\comparing.h" />
     <ClInclude Include="src\image\convert\convert.h" />
     <ClInclude Include="src\image\cube\cube.h" />
     <ClInclude Include="src\image\curves\curves.h" />

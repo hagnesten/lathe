@@ -93,6 +93,23 @@ namespace lathe {
 
 	};
 
+	struct picture_area {
+
+		float x = 0.0f;
+		float y = 0.0f;
+		float width = 0.0f;
+		float height = 0.0f;
+
+	};
+
+	struct picture_rules {
+
+		float far = 0.04f;
+		float share = 0.001f;
+		picture_area leave [ 8 ];
+
+	};
+
 	struct trial_calls {
 
 		bool ( *step ) ( void* self, int64_t ticks ) = nullptr;
@@ -109,6 +126,7 @@ namespace lathe {
 		void ( *screen ) ( void* self, float width, float height ) = nullptr;
 		void ( *find ) ( void* self, const char* name, ui_kind kind, widget* out ) = nullptr;
 		bool ( *act ) ( void* self, const widget_act* wanted ) = nullptr;
+		bool ( *picture ) ( void* self, const report_spot* title, const picture_rules* rules ) = nullptr;
 		bool ( *serve ) ( void* self, const report_spot* where, int32_t players, const trial_line* line ) = nullptr;
 		void ( *player ) ( void* self, int32_t player, trial* out ) = nullptr;
 		void ( *leave ) ( void* self ) = nullptr;
@@ -344,6 +362,12 @@ namespace lathe {
 		bool act ( const widget_act& wanted ) const {
 
 			return calls->act ( self, &wanted );
+
+		}
+
+		bool picture ( const report_spot& title, const picture_rules& rules = { } ) const {
+
+			return calls->picture ( self, &title, &rules );
 
 		}
 

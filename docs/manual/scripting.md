@@ -751,12 +751,40 @@ void run_online ( lathe::trial& at ) {
 - A failed check says whose it was: `player 1: the other player sees 0.2`.
 - The project's [settings for online games](networking.md) apply, including `together`.
 
+### Tests of pictures
+
+`picture` draws the game as it stands and compares it with a picture kept in the project:
+
+```cpp
+[[lathe::test ( "The shop looks right", scene ( "project/Shop.scene" ) )]]
+void shop ( lathe::trial& at ) {
+
+	at.screen ( 640.0f, 360.0f );
+	at.pass ( 0.5 );
+	at.picture ( "open" );
+	at.picture ( "with a clock", { .far = 0.06f, .share = 0.002f, .leave = { { 560.0f, 8.0f, 72.0f, 24.0f } } } );
+
+}
+```
+
+| Rule | Start | Meaning |
+| --- | --- | --- |
+| `far` | 0.04 | how far apart two pixels may look, where black and white are 1 apart |
+| `share` | 0.001 | the share of pixels that may be further apart than that |
+| `leave` | none | up to 8 rectangles in pixels, `x`, `y`, `width` and `height`, that are not compared |
+
+- The kept pictures are `tests/<name in code>/<picture>.png` in the game's folder and belong in version control. What a test drew last is in `.lathe/tests`, beside a picture of the difference: gray where the two agree, orange to white where they do not.
+- The first run of a picture fails, because nothing is kept yet. Look at it and accept it, in the [Tests view](editor.md#the-tests-view), with `test_accept`, or with `lathe test --accept`.
+- Both pictures are blurred by about what an eye blurs, color more than light, before they are compared, in a space where equal distances look equally different. With the starting rules a few stray pixels pass, up to one in a thousand.
+- A test's pictures are always drawn on the processor, whatever the computer draws with, so another graphics card does not change them. A shot of 480 by 270 takes some 25 ms in a simple scene; a large 3D one takes seconds, so keep test pictures small with `screen`.
+- In an online test each player draws a picture of their own.
+
 ### Running them
 
 The [Tests view](editor.md#the-tests-view) runs them, and so do `test_run` and, on a build server:
 
 ```
-lathe test --project game/project/game.lathe [--only walks] [--report results.xml]
+lathe test --project game/project/game.lathe [--only walks] [--report results.xml] [--accept]
 ```
 
 It builds the module, runs the tests, prints each with what failed, and ends with 1 when any did. `--only` takes a part of a name or title. `--report` writes the results as JUnit XML. Shipping leaves tests out of the game's list, and a shipped game never runs them.

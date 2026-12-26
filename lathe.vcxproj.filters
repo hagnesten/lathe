@@ -2611,6 +2611,9 @@
     <Filter Include="src\image\bmp">
       <UniqueIdentifier>{78180CA8-1918-E3C0-292F-43B1B62826CD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\comparing">
+      <UniqueIdentifier>{D48BE1CC-AD48-D034-CC96-585903BF309C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\convert">
       <UniqueIdentifier>{3BF615CF-E2EC-6126-5E36-D25D4EA7B051}</UniqueIdentifier>
     </Filter>
@@ -9321,6 +9324,9 @@
     <ClCompile Include="src\image\bmp\bmp.cpp">
       <Filter>src\image\bmp</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\comparing\comparing.cpp">
+      <Filter>src\image\comparing</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\convert\convert.cpp">
       <Filter>src\image\convert</Filter>
     </ClCompile>
@@ -15664,6 +15670,9 @@
     </ClInclude>
     <ClInclude Include="src\image\bmp\bmp.h">
       <Filter>src\image\bmp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\comparing\comparing.h">
+      <Filter>src\image\comparing</Filter>
     </ClInclude>
     <ClInclude Include="src\image\convert\convert.h">
       <Filter>src\image\convert</Filter>

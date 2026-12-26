@@ -4,6 +4,7 @@
 #include "stock/strings/paths/paths.h"
 #include "workshop/bindings/bindings.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/calling/calling.h"
 #include "workshop/playing/playing.h"
 #include "workshop/project/project.h"
 
@@ -56,6 +57,35 @@ void workshop::testing_register ( action_registry& registry ) {
 			.journaled = false,
 			.run = testing_report,
 			.arguments = { { .name = "path", .tip = "The file to write, from the project's folder", .required = true } }
+		},
+		{
+			.name = "test_picture",
+			.title = "Show test picture",
+			.shape = gui::glyph::LAYERS,
+			.description = "Shows the picture a test keeps beside the one it drew last, in the File Viewer, or where they differ. An assistant gets the picture back.",
+			.keywords = "test picture screenshot difference compare golden reference",
+			.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = testing_picture,
+			.arguments = {
+				{ .name = "only", .tip = "The test's name", .required = true },
+				{ .name = "picture", .tip = "The picture's name in the test; the first that differs when left out" },
+				{ .name = "difference", .kind = argument_kind::TRUTH, .tip = "true for the picture of where the two differ", .fallback = "false" }
+			}
+		},
+		{
+			.name = "test_accept",
+			.title = "Accept test pictures",
+			.shape = gui::glyph::CHECK,
+			.description = "Keeps what tests drew last as the pictures to compare with from now on, for those that differ or have none kept.",
+			.keywords = "test picture screenshot approve update golden reference",
+			.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = testing_accept,
+			.arguments = {
+				{ .name = "only", .tip = "Only tests whose name or title has this in it" },
+				{ .name = "picture", .tip = "Only the picture of this name" }
+			}
 		}
 	};
 
@@ -94,6 +124,7 @@ bool workshop::testing_ready ( action_context& at, match::trial_wish& wish, stoc
 	wish.modules = at.modules;
 	wish.tags = at.game->tags;
 	wish.rules = at.game->online;
+	wish.root = browsing_root ( *at.game );
 	wish.width = static_cast < float > ( at.game->width );
 	wish.height = static_cast < float > ( at.game->height );
 	playing_dress ( at.play->stage, at.game );
@@ -337,6 +368,72 @@ bool workshop::testing_list ( action_context& at, const action_values& given, ac
 	out.message = state.problem.empty ( ) ? stock::writer ( ).number ( state.tests.count ( ) ).add ( state.tests.count ( ) == 1 ? " test" : " tests" ).take ( ) : state.problem;
 
 	return state.problem.empty ( );
+
+}
+
+const match::trial_picture* workshop::testing_pictured ( const testing_state& state, const stock::text& only, const stock::text& title ) {
+
+	const match::trial_picture* found = nullptr;
+
+	for ( const match::trial_result& one : state.tests )
+		for ( const match::trial_picture& shot : one.pictures )
+			if ( one.of.name == only && ( title.empty ( ) ? !found || ( found->fine && !shot.fine ) : shot.title == title ) )
+				found = &shot;
+
+	return found;
+
+}
+
+bool workshop::testing_picture ( action_context& at, const action_values& given, action_result& out ) {
+
+	const match::trial_picture* shot = testing_pictured ( *at.testing, stock::text ( given.get ( "only" ) ), stock::text ( given.get ( "picture" ) ? given.get ( "picture" ) : "" ) );
+	bool marked = stock::text ( given.get ( "difference" ) ) == "true";
+
+	if ( !shot || ( marked && !os::file_exists ( browsing_place ( *at.game, shot->marked ) ) ) ) {
+
+		out.message = stock::text ( !shot ? "the test has drawn no such picture; run it first" : "there is no picture of a difference" );
+
+		return false;
+
+	}
+
+	stock::text first = marked ? shot->marked : shot->fresh ? shot->made : shot->kept;
+	bool beside = !marked && !shot->fresh;
+
+	out.value = beside ? stock::writer ( ).add ( shot->kept ).letter ( '\n' ).add ( shot->made ).take ( ) : first;
+	out.message = stock::writer ( ).add ( shot->title ).add ( marked ? ": where it differs" : beside ? ": the kept picture and the new one" : ": the new picture; none is kept yet" ).take ( );
+
+	if ( at.layout && at.registry ) {
+
+		action_result shown = actions_command ( *at.registry, at, action_line ( "content_look" ).text ( "path", first ).take ( ).get ( ) );
+
+		if ( shown.fine && beside )
+			shown = actions_command ( *at.registry, at, action_line ( "content_compare" ).text ( "path", shot->made ).take ( ).get ( ) );
+
+		if ( !shown.fine )
+			out.message = shown.message;
+
+		return shown.fine;
+
+	}
+
+	return os::file_load ( browsing_place ( *at.game, beside ? shot->made : first ), out.picture ) == os::file_error::NONE;
+
+}
+
+bool workshop::testing_accept ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text only ( given.get ( "only" ) ? given.get ( "only" ) : "" );
+	stock::text title ( given.get ( "picture" ) ? given.get ( "picture" ) : "" );
+	int32_t accepted = 0;
+
+	for ( match::trial_result& one : at.testing->tests )
+		if ( match::trials_named ( one, only ) && !match::trials_accept ( browsing_root ( *at.game ), one, title, accepted, out.message ) )
+			return false;
+
+	out.message = accepted == 0 ? stock::text ( "no picture waits to be accepted" ) : stock::writer ( ).number ( accepted ).add ( accepted == 1 ? " picture is" : " pictures are" ).add ( " kept from now on" ).take ( );
+
+	return accepted > 0;
 
 }
 
