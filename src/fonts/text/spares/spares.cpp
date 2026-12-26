@@ -10,6 +10,33 @@ constinit const char* const fonts::spares_names [ SPARES_NAMES ] = {
 
 };
 
+constinit const fonts::spare_leaning fonts::spares_leanings [ SPARES_LEANINGS ] = {
+
+	{ "ja", "YuGothM.ttc" },
+	{ "ko", "malgun.ttf" },
+	{ "zh-CN", "msyh.ttc" }
+
+};
+
+void fonts::spares_lean ( spare_fonts& into, const char* language ) {
+
+	if ( into.leaning == language )
+		return;
+
+	into.leaning = stock::text ( language );
+	into.favored = -1;
+	stock::lookup_clear ( into.found );
+
+	if ( !into.listed )
+		spares_list ( into );
+
+	for ( const spare_leaning& one : spares_leanings )
+		for ( int32_t i = 0; i < into.fonts.count ( ) && stock::equal ( one.language, language ); i++ )
+			if ( stock::equal_folded ( stock::path_name ( into.fonts [ i ].path ).get ( ), one.name ) )
+				into.favored = i;
+
+}
+
 void fonts::spares_add ( spare_fonts& into, const stock::text& path ) {
 
 	if ( into.fonts.count ( ) >= SPARES_MOST )
@@ -102,6 +129,9 @@ int32_t fonts::spares_find ( const face& font, uint32_t code ) {
 		spares_list ( spares );
 
 	int32_t found = 0;
+
+	if ( spares.favored >= 0 && spares_open ( spares.fonts [ spares.favored ] ) && face_glyph ( spares.fonts [ spares.favored ].font, code ) != 0 )
+		found = spares.favored + 1;
 
 	for ( int32_t i = 0; i < spares.fonts.count ( ) && found == 0; i++ )
 		if ( spares_open ( spares.fonts [ i ] ) && face_glyph ( spares.fonts [ i ].font, code ) != 0 )

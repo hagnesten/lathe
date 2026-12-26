@@ -8,6 +8,7 @@
 #include "fonts/file/face/face.h"
 
 #define SPARES_NAMES 24
+#define SPARES_LEANINGS 3
 #define SPARES_MOST 8192
 #define SPARES_FACE_FIRST 0x4000u
 #define SPARES_WEIGHT_MOST 500
@@ -29,11 +30,24 @@ namespace fonts {
 
 		stock::list < spare_font > fonts;
 		stock::lookup found;
+		stock::text leaning;
+		int32_t favored = -1;
 		bool listed = false;
 
 	};
 
+	struct spare_leaning {
+
+		const char* language = nullptr;
+		const char* name = nullptr;
+
+	};
+
 	extern const char* const spares_names [ SPARES_NAMES ];
+
+	extern const spare_leaning spares_leanings [ SPARES_LEANINGS ];
+
+	void spares_lean ( spare_fonts& into, const char* language );
 
 	void spares_add ( spare_fonts& into, const stock::text& path );
 
