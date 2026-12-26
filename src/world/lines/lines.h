@@ -112,7 +112,7 @@ namespace world {
 
 	bool scene_apply ( world& into, uint32_t scene, const char* letters, int32_t size, stock::text& why );
 
-	bool scene_read_with ( world& into, const char* letters, int32_t size, uint32_t scene, bool existing, bool strict, stock::text& why );
+	bool scene_read_with ( world& into, const char* letters, int32_t size, uint32_t scene, bool existing, bool strict, stock::text& why, bool apart = false );
 
 	void scene_write_values ( const world& in, const type_record& record, const uint8_t* cell, stock::lines_writer& out );
 

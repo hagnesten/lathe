@@ -6,6 +6,8 @@
 #include "world/patterns/patterns.h"
 #include "workshop/actions/actions.h"
 
+#define PATTERNING_FOLLOWED "every copy already follows its file"
+
 namespace workshop {
 
 	struct pattern_source {

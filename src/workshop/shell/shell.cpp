@@ -896,7 +896,7 @@ void workshop::shell_patterns ( shell& made ) {
 
 	action_result done = actions_command ( *made.registry, *made.at, "pattern_refresh" );
 
-	if ( done.fine && made.doc->steps.empty ( ) )
+	if ( done.message == PATTERNING_FOLLOWED )
 		return;
 
 	shell_say ( made, done.message.get ( ) );

@@ -48,7 +48,7 @@ bool world::patterns_add ( pattern_library& library, const char* name, const cha
 
 	}
 
-	uint32_t scene = scenes_load ( *library.store, library.set, name, letters, size, why );
+	uint32_t scene = scenes_load ( *library.store, library.set, name, letters, size, why, stock::text ( name ).ends ( NESTING_EXTENSION ) );
 
 	if ( scene == SCENE_NONE )
 		return false;
@@ -937,13 +937,13 @@ bool world::patterns_update ( world& in, scene_set& set, pattern_library& librar
 
 	scenes_unload ( *library.store, library.set, entry->scene );
 
-	uint32_t scene = scenes_load ( *library.store, library.set, name, letters, size, why );
+	uint32_t scene = scenes_load ( *library.store, library.set, name, letters, size, why, stock::text ( name ).ends ( NESTING_EXTENSION ) );
 
 	if ( scene == SCENE_NONE ) {
 
 		stock::text ignored;
 
-		entry->scene = scenes_load ( *library.store, library.set, name, before.out.get ( ), before.out.size ( ), ignored );
+		entry->scene = scenes_load ( *library.store, library.set, name, before.out.get ( ), before.out.size ( ), ignored, entry->name.ends ( NESTING_EXTENSION ) );
 		nesting_crown ( *library.store, entry->scene, entry->name );
 
 		return false;

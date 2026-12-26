@@ -1075,17 +1075,12 @@ bool workshop::patterning_refresh ( action_context& at, const action_values&, ac
 	patterning_record ( doc, before );
 
 	stock::writer said;
-	stock::writer lines;
 
-	said.add ( doc.pending.ops.empty ( ) ? "every copy already follows its file" : "brought the copies up to their files" );
+	said.add ( doc.pending.ops.empty ( ) ? PATTERNING_FOLLOWED : "brought the copies up to their files" );
 
-	for ( const stock::text& trouble : troubles )
-		lines.add ( trouble ).letter ( '\n' );
+	for ( int32_t i = 0; i < troubles.count ( ); i++ )
+		said.add ( i ? "; " : ", but not all: " ).add ( troubles [ i ] );
 
-	if ( !troubles.empty ( ) )
-		said.add ( ", but not all: " ).add ( troubles [ 0 ] );
-
-	out.value = lines.take ( );
 	out.message = said.take ( );
 
 	return true;

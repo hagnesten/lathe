@@ -90,9 +90,7 @@ void workshop::journal_cancel ( document& doc ) {
 	if ( !doc.open )
 		return;
 
-	for ( int32_t i = doc.pending.ops.count ( ) - 1; i >= 0; i-- )
-		journal_apply ( doc, doc.pending.ops [ i ], false );
-
+	journal_apply_all ( doc, doc.pending.ops, false );
 	doc.pending = journal_step ( );
 	doc.open = false;
 
@@ -467,11 +465,7 @@ bool workshop::journal_undo ( document& doc ) {
 	if ( doc.open || doc.at <= 0 )
 		return false;
 
-	const journal_step& step = doc.steps [ doc.at - 1 ];
-
-	for ( int32_t i = step.ops.count ( ) - 1; i >= 0; i-- )
-		journal_apply ( doc, step.ops [ i ], false );
-
+	journal_apply_all ( doc, doc.steps [ doc.at - 1 ].ops, false );
 	doc.at--;
 
 	return true;
@@ -486,11 +480,7 @@ bool workshop::journal_redo ( document& doc ) {
 	if ( doc.open || doc.at >= doc.steps.count ( ) )
 		return false;
 
-	const journal_step& step = doc.steps [ doc.at ];
-
-	for ( const journal_op& op : step.ops )
-		journal_apply ( doc, op, true );
-
+	journal_apply_all ( doc, doc.steps [ doc.at ].ops, true );
 	doc.at++;
 
 	return true;
@@ -546,33 +536,103 @@ bool workshop::journal_apply ( document& doc, const journal_op& op, bool forward
 
 	}
 
-	if ( op.type.empty ( ) && one.valid ( ) ) {
+	if ( op.type.empty ( ) && one.valid ( ) )
+		journal_trim ( in, one, op.id, text );
 
-		for ( int32_t each = 0; each < in.types.types.count ( ); each++ ) {
+	uint32_t home = op.scene != SCENE_NONE && journal_holds ( doc, op.scene ) ? op.scene : journal_home ( doc, op.id );
 
-			if ( !world::scene_saved ( in, each ) || !world::world_has ( in, one, each ) )
-				continue;
+	return world::scene_apply ( in, home, text.get ( ), text.size ( ), why ) ? true : journal_fail ( doc, why.get ( ) );
 
-			stock::writer line;
+}
 
-			line.letter ( '@' ).natural ( op.id ).letter ( ' ' ).add ( in.types.types [ each ].name );
+void workshop::journal_trim ( world::world& in, world::entity one, uint64_t id, const stock::text& text ) {
 
-			if ( text.find ( line.get ( ) ) < 0 ) {
+	for ( int32_t type = 0; type < in.types.types.count ( ); type++ ) {
 
-				if ( each == in.types.parent && world::hierarchy_parent ( in, one ).valid ( ) )
-					world::hierarchy_unlist ( in, world::hierarchy_parent ( in, one ), one );
+		if ( !world::scene_saved ( in, type ) || !world::world_has ( in, one, type ) )
+			continue;
 
-				world::world_remove ( in, one, each );
+		stock::text line = stock::writer ( ).letter ( '@' ).natural ( id ).letter ( ' ' ).add ( in.types.types [ type ].name ).take ( );
 
-			}
+		if ( text.find ( stock::writer ( ).add ( line ).letter ( '.' ).take ( ).get ( ) ) >= 0 || text.find ( stock::writer ( ).add ( line ).letter ( '\n' ).take ( ).get ( ) ) >= 0 )
+			continue;
+
+		if ( type == in.types.parent && world::hierarchy_parent ( in, one ).valid ( ) )
+			world::hierarchy_unlist ( in, world::hierarchy_parent ( in, one ), one );
+
+		world::world_remove ( in, one, type );
+
+	}
+
+}
+
+void workshop::journal_apply_all ( document& doc, const stock::list < journal_op >& ops, bool forward ) {
+
+	stock::list < const journal_op* > run;
+	stock::group < uint64_t > ids;
+
+	for ( int32_t i = 0; i < ops.count ( ); i++ ) {
+
+		const journal_op& op = ops [ forward ? i : ops.count ( ) - 1 - i ];
+		bool whole = !op.write && op.type.empty ( ) && !( forward ? op.after : op.before ).empty ( );
+
+		if ( !whole || ids.has ( op.id ) || ( !run.empty ( ) && run [ 0 ]->scene != op.scene ) ) {
+
+			journal_apply_run ( doc, run, forward );
+			run.clear ( );
+			ids.clear ( );
+
+		}
+
+		if ( whole ) {
+
+			run.push ( &op );
+			ids.add ( op.id );
+
+		} else {
+
+			journal_apply ( doc, op, forward );
 
 		}
 
 	}
 
-	uint32_t home = op.scene != SCENE_NONE && journal_holds ( doc, op.scene ) ? op.scene : journal_home ( doc, op.id );
+	journal_apply_run ( doc, run, forward );
 
-	return world::scene_apply ( in, home, text.get ( ), text.size ( ), why ) ? true : journal_fail ( doc, why.get ( ) );
+}
+
+void workshop::journal_apply_run ( document& doc, const stock::list < const journal_op* >& run, bool forward ) {
+
+	world::world& in = *doc.in;
+	stock::table < uint64_t, world::entity > known;
+	stock::writer whole;
+	stock::text why;
+	bool together = run.count ( ) > 1 && run [ 0 ]->scene != SCENE_NONE && journal_holds ( doc, run [ 0 ]->scene );
+
+	if ( together )
+		world::scene_index ( in, known );
+
+	for ( const journal_op* op : run ) {
+
+		const stock::text& text = forward ? op->after : op->before;
+		const world::entity* one = known.find ( op->id );
+
+		if ( one ) {
+
+			world::leftovers_drop ( in, *one, nullptr );
+			journal_trim ( in, *one, op->id, text );
+
+		}
+
+		whole.add ( text );
+
+	}
+
+	if ( together && world::scene_apply ( in, run [ 0 ]->scene, whole.get ( ), whole.size ( ), why ) )
+		return;
+
+	for ( const journal_op* op : run )
+		journal_apply ( doc, *op, forward );
 
 }
 

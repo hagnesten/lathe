@@ -31,7 +31,7 @@ namespace world {
 
 	uint32_t scenes_open ( scene_set& set, const char* name );
 
-	uint32_t scenes_load ( world& into, scene_set& set, const char* name, const char* letters, int32_t size, stock::text& why );
+	uint32_t scenes_load ( world& into, scene_set& set, const char* name, const char* letters, int32_t size, stock::text& why, bool apart = false );
 
 	int32_t scenes_unload ( world& from, scene_set& set, uint32_t scene );
 

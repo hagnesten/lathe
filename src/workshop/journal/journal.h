@@ -120,6 +120,12 @@ namespace workshop {
 
 	bool journal_apply ( document& doc, const journal_op& op, bool forward );
 
+	void journal_trim ( world::world& in, world::entity one, uint64_t id, const stock::text& text );
+
+	void journal_apply_all ( document& doc, const stock::list < journal_op >& ops, bool forward );
+
+	void journal_apply_run ( document& doc, const stock::list < const journal_op* >& run, bool forward );
+
 	int32_t journal_turned ( const document& doc, bool forward );
 
 	bool journal_turn ( document& doc, bool forward );

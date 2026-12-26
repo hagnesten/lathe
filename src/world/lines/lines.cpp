@@ -627,7 +627,7 @@ void world::scene_write_entity ( const world& in, entity one, stock::lines_write
 
 }
 
-bool world::scene_read_with ( world& into, const char* letters, int32_t size, uint32_t scene, bool existing, bool strict, stock::text& why ) {
+bool world::scene_read_with ( world& into, const char* letters, int32_t size, uint32_t scene, bool existing, bool strict, stock::text& why, bool apart ) {
 
 	stock::lines_document document;
 
@@ -652,7 +652,7 @@ bool world::scene_read_with ( world& into, const char* letters, int32_t size, ui
 
 	if ( existing )
 		scene_index ( into, reader.ids );
-	else if ( scene != SCENE_NONE )
+	else if ( scene != SCENE_NONE && !apart )
 		scene_index ( into, reader.loaded );
 
 	if ( !stock::lines_heads ( document, "scene" ) || stock::lines_version ( document ) != SCENE_VERSION ) {
@@ -1070,7 +1070,7 @@ world::entity world::scene_entity ( scene_reader& reader, uint64_t id ) {
 
 	if ( known ) {
 
-		if ( reader.existing && !reader.touched.has ( *known ) )
+		if ( reader.existing && ( reader.touched.empty ( ) || reader.touched.back ( ) != *known ) && !reader.touched.has ( *known ) )
 			reader.touched.push ( *known );
 
 		return *known;

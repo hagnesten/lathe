@@ -24,11 +24,11 @@ uint32_t world::scenes_open ( scene_set& set, const char* name ) {
 
 }
 
-uint32_t world::scenes_load ( world& into, scene_set& set, const char* name, const char* letters, int32_t size, stock::text& why ) {
+uint32_t world::scenes_load ( world& into, scene_set& set, const char* name, const char* letters, int32_t size, stock::text& why, bool apart ) {
 
 	uint32_t number = scenes_open ( set, name );
 
-	if ( scene_read_scene ( into, letters, size, number, why ) )
+	if ( scene_read_with ( into, letters, size, number, false, false, why, apart ) )
 		return number;
 
 	scenes_unload ( into, set, number );
