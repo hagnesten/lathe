@@ -30,6 +30,7 @@ namespace graphics {
 		int32_t picked = MODEL_LEVELS_MOST;
 		int32_t calm = 0;
 		bool kept = false;
+		bool late = false;
 
 	};
 
@@ -44,6 +45,8 @@ namespace graphics {
 	bool trims_fits ( const models::model& data );
 
 	void trims_keep ( const mesh_drawer& drawer, mesh_model_slot& one, stock::list < float >& points );
+
+	void trims_again ( mesh_drawer& drawer );
 
 	void trims_begin ( mesh_drawer& drawer );
 

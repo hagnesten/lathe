@@ -1761,6 +1761,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	materials_gather ( paint.meshes );
 	materials_watch ( paint.meshes, paint.width, paint.height );
 	rations_begin ( paint.meshes );
+	trims_again ( paint.meshes );
 	trims_begin ( paint.meshes );
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ ) {

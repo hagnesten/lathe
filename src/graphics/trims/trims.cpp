@@ -25,6 +25,8 @@ void graphics::trims_keep ( const mesh_drawer& drawer, mesh_model_slot& one, sto
 	trim.whole = static_cast < int64_t > ( one.data.vertices.count ( ) ) * SOLIDS_POINT_BYTES + static_cast < int64_t > ( one.data.indices.count ( ) ) * 4;
 	trim.bytes = trim.whole;
 
+	trim.late = drawer.rules.models <= 0 && trims_fits ( one.data );
+
 	if ( drawer.rules.models <= 0 || !trims_fits ( one.data ) )
 		return;
 
@@ -32,6 +34,30 @@ void graphics::trims_keep ( const mesh_drawer& drawer, mesh_model_slot& one, sto
 	trim.indices = stock::move ( one.data.indices );
 	trim.parts = one.parts;
 	trim.kept = true;
+
+}
+
+void graphics::trims_again ( mesh_drawer& drawer ) {
+
+	int64_t whole = 0;
+
+	for ( const mesh_model_slot& one : drawer.files )
+		whole += one.uploaded ? one.trim.whole : 0;
+
+	if ( drawer.rules.models <= 0 || whole <= static_cast < int64_t > ( drawer.rules.models ) * RATIONS_MEGABYTE )
+		return;
+
+	for ( mesh_model_slot& one : drawer.files ) {
+
+		if ( !one.trim.late || !one.uploaded || one.passing )
+			continue;
+
+		one.trim.late = false;
+		meshes_reload ( drawer, meshes_path ( drawer, stock::text ( one.path.get ( ) ) ) );
+
+		return;
+
+	}
 
 }
 

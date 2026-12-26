@@ -606,7 +606,7 @@ A picture always stays whole when its size on the screen is not known: in a mate
 
 [Coarser levels](#detail-of-far-models) save triangles, but the whole model still takes its room on the graphics card. With `model_budget` in the [project settings](simulation.md) set to a number of MB, Lathe keeps a copy of the points and triangles of still models in main memory. When all models together need more than the budget, a level that has not been drawn for 60 pictures is taken off the card, with the points only it used. One level more than needed stays there, and finer ones are sent back when a camera comes closer, before the picture is drawn. While all models fit, all of them stay whole.
 
-What is drawn is never left out to meet the budget, so a crowd of models up close can take more. A camera that jumps can show a mirror or a shadow one level coarser for one picture. Models with bones or morph targets, that are see-through, sway or are lit by baked light stay whole, and so do parts without coarser levels. A model that was loaded while the budget was 0 stays whole until it is loaded again. The statistics of the Game view and the [profiler](profiler.md) show how much was left out.
+What is drawn is never left out to meet the budget, so a crowd of models up close can take more. A camera that jumps can show a mirror or a shadow one level coarser for one picture. Models with bones or morph targets, that are see-through, sway or are lit by baked light stay whole, and so do parts without coarser levels. Models loaded while the budget was 0 are read again, one in each picture, when they are more than it allows. The statistics of the Game view and the [profiler](profiler.md) show how much was left out.
 
 ### Sprites in 3D
 
