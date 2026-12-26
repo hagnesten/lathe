@@ -216,7 +216,7 @@ Window > Animation > Animation, or `view_show view=animation`, shows the Animati
 
 The bar holds, from the left: a list of the clips under the animated entity (or under the selected entity's), which runs `animation_edit`; New clip (a page), which runs `animation_clip_create` for the animated entity or the selected one; Play, Record and Key (a plus), which run `animation_play`, `animation_record` and `animation_key` on the selected entity; and the playhead's time with its frame and the clip's frames. While keys are picked it also offers Linear, Step and Bezier, which set their curves, and Delete keys; each is one step for every picked key. Curves (an S, at the right) shows the curve view through `animation_curves`. The rows scroll with the wheel when they do not fit.
 
-Below is the dopesheet. On the left is a row for each entity the clip moves, named after it, with a row under it for each of its channels, and Events at the bottom when the clip has any. On the right is the ruler, numbered in frames, and each key as a mark on its row: a diamond for a linear key, a square for a step and a dot for a bezier, in the accent tone when picked. An entity's row shows a mark wherever any of its channels has a key. The playhead runs down over everything, red while recording.
+Below is the dopesheet. On the left is a row for each entity the clip moves, named after it, with a row under it for each of its channels, and Events at the bottom when the clip has any. On the right is the ruler, numbered in frames, and each key as a mark on its row: a diamond for a linear key, a square for a step and a dot for a bezier, in the color of marks when picked. An entity's row shows a mark wherever any of its channels has a key. The playhead runs down over everything, red while recording.
 
 | Do | Does |
 | --- | --- |
@@ -299,7 +299,7 @@ A clip keys a weight by the shape's name: the channel is `morph_2d.Smile`, as `m
 
 ## Painting weights
 
-Pick a skinned sprite and choose Add weight, Remove weight or Smooth weights in the scene view's bar, or run `weights_brush`. While the brush is held the skin's points are drawn as dots colored by how much they lean on the picked bone, from blue for none through yellow to red for all of it, the picked bone is drawn thick in the accent tone, and a ring shows the brush's reach under the pointer. The list beside the buttons picks the bone, through `weights_pick`.
+Pick a skinned sprite and choose Add weight, Remove weight or Smooth weights in the scene view's bar, or run `weights_brush`. While the brush is held the skin's points are drawn as dots colored by how much they lean on the picked bone, from blue for none through yellow to red for all of it, the picked bone is drawn thick in the color of marks, and a ring shows the brush's reach under the pointer. The list beside the buttons picks the bone, through `weights_pick`.
 
 A drag paints: each frame it dabs every point within the reach, by the brush's strength times the square of how near the point is to the middle. Adding raises the point's weight on the bone and lowers its other weights in proportion, removing does the opposite, and smoothing moves its weights toward the mean of its neighbors in the grid. The four strongest weights are kept, rounded to add up to 65,535 again. The whole drag is one step, "Paint weights". The brush paints the skin where it is drawn now, so a posed character is painted where it stands.
 
@@ -1503,7 +1503,7 @@ These actions set a 3D character up; each runs from the Component menu, the cons
 
 The inspector lists the parameters of the character's machine under its `animator_3d`, one row each by name. A number typed or dragged there starts that character at a value of its own; its name is then bright, and the arrow beside it goes back to the machine's value. During play the rows show the values as they are.
 
-Selecting a character in the scene view draws its skeleton over the model: a line from each skinned joint to its parent, in the accent color, posed as the character is. The box around the skeleton, 10 cm wider on each side, is what a click picks and what Frame shows.
+Selecting a character in the scene view draws its skeleton over the model: a line from each skinned joint to its parent, in the color of marks, posed as the character is. The box around the skeleton, 10 cm wider on each side, is what a click picks and what Frame shows.
 
 When the selection is an animated character and no 2D clip is open, the Animation view shows its 3D clips: a ruler in seconds, a row for each joint the clip moves with a mark at each of its keys, and the playhead. For a state, each of its clips is a row, named with the share its spread gives it at the parameters' starting values, and its keys sit where they play in the state. The bar picks a clip or a state, plays it in place and puts the character back at rest. Clicking a row moves the playhead, and dragging along the ruler, or along a state's rows, poses the character in the scene view as it goes; letting go runs `animation_edit_3d` with the time. A clip's keys are [edited in place](#in-the-animation-view).
 

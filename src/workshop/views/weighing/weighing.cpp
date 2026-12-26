@@ -30,7 +30,7 @@ void workshop::views_weighing ( shell& made ) {
 	views_weighing_bar ( made, wide );
 
 	if ( !state.problem.empty ( ) )
-		gui::label ( ui, state.problem.get ( ), gui::tone::ACCENT );
+		gui::label ( ui, state.problem.get ( ), gui::tone::DANGER );
 
 	if ( state.now.made != 0 ) {
 

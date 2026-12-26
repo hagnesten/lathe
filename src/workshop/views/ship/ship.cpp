@@ -283,7 +283,7 @@ void workshop::views_ship_report ( shell& made ) {
 
 	} else {
 
-		views_ship_line ( made, "Failed", last.problem.get ( ), gui::tone::ACCENT, false, 10 );
+		views_ship_line ( made, "Failed", last.problem.get ( ), gui::tone::DANGER, false, 10 );
 
 		for ( int32_t i = 0; i < last.problems.items.count ( ) && i < SHIP_PROBLEMS_SHOWN; i++ ) {
 

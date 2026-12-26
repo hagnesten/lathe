@@ -34,7 +34,7 @@ void workshop::views_tutorial ( shell& made ) {
 		target.add ( "In the " ).add ( dock_view_title ( dock_view_find ( step.view.get ( ) ) ) ).add ( " view; goes on when " ).add ( waits ? waits->title : step.waits ).add ( " runs" );
 		gui::label ( ui, count.get ( ), gui::tone::TEXT_DIM );
 		gui::label ( ui, gui::floating_wrap ( ui, step.words, most ).get ( ), gui::tone::TEXT );
-		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( target.get ( ), target.size ( ) ), most ).get ( ), gui::tone::ACCENT );
+		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( target.get ( ), target.size ( ) ), most ).get ( ), gui::tone::MARK );
 
 		int32_t bar = gui::row ( ui, "tutorial bar", made.look.space );
 

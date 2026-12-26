@@ -79,7 +79,7 @@ A swatch whose color is partly see-through shows the color whole, with a bar alo
 
 ![A fire gradient on particles: yellow to red to clear smoke, the middle key picked with its row and its color picker open](../media/gradient.png)
 
-A gradient field (`src/workshop/views/gradient`), such as a particle's `color_over_life`, is a bar showing the gradient over a checkerboard, with a pin under it for each key, the picked one outlined in the accent tone:
+A gradient field (`src/workshop/views/gradient`), such as a particle's `color_over_life`, is a bar showing the gradient over a checkerboard, with a pin under it for each key, the picked one outlined in the color of marks:
 
 | Do | Does |
 | --- | --- |
@@ -94,7 +94,7 @@ Under the bar, the picked key's row shows which key it is, its swatch, which ope
 
 ![A sound's levels drawn as a curve in the Inspector, with the picked key's row under it](../media/curve.png)
 
-A curve field (`src/workshop/views/curve`), such as a sound's `levels`, is a graph of the curve through its keys, the picked key filled in the accent tone. It runs from 0 to 1 across, and from 0, or its lowest key when that is below, up to 1 or its highest key; a line marks zero when keys go below it. The heights stay as they are while a key is dragged. The curve passes each key and never swings past two neighbors, so keys that fall make a curve that falls.
+A curve field (`src/workshop/views/curve`), such as a sound's `levels`, is a graph of the curve through its keys, the picked key filled in the color of marks. It runs from 0 to 1 across, and from 0, or its lowest key when that is below, up to 1 or its highest key; a line marks zero when keys go below it. The heights stay as they are while a key is dragged. The curve passes each key and never swings past two neighbors, so keys that fall make a curve that falls.
 
 | Do this | To |
 | --- | --- |
@@ -455,7 +455,7 @@ Each action is registered with its own shortcut, and any can be changed. Window 
 
 | Do | Does |
 | --- | --- |
-| Click an action's keys | Picks the action, its title in the accent, and waits, showing "Press keys"; while it waits no shortcut runs |
+| Click an action's keys | Picks the action, its title in the color of marks, and waits, showing "Press keys"; while it waits no shortcut runs |
 | Press keys | With Ctrl, Shift and Alt held as wanted, runs `shortcut_set` with them; keys another action has are refused, the reason in the status bar |
 | Escape, or a click elsewhere | Stops waiting and leaves the keys as they were |
 | Click Find by keys, then press keys | Leaves only the action those keys run, or says that no action runs on them; Show all brings the others back |
@@ -484,9 +484,9 @@ A line naming an action that no longer exists, or keys another action has taken,
 
 ## The scene view
 
-![The scene view: three shapes on the grid, the selected circle outlined in the accent tone with its corner and turn handles](../media/scene-view.png)
+![The scene view: three shapes on the grid, the selected circle outlined in blue with its corner and turn handles](../media/scene-view.png)
 
-The scene view (`src/workshop/views/scene`) draws the scene in game units, x to the right and y up, on a grid whose lines step by fives as the view zooms, with the axes marked. Every entity of the scene is a box at its place, by the same world transform the game draws with ([play.md](play.md#shapes-and-cameras)): its `position`, `scale` (one unit when it has none) and `rotation_2d` combined with its parents'. A sprite's box is its picture's, by its `size` and `pivot`, and a ribbon's goes around its outline, so a click anywhere on the picture picks it and its handles stand on its corners. An entity with a `shape_2d` is filled in its color. Entities are drawn from the deepest to the nearest, as in the game. An entity without a position stands at its parent's place, or at the origin. The selected entity keeps its place among them, so a selected floor does not hide what stands on it, and its outline, handles and name are drawn over everything in the accent tone. The first time the view is shown it frames the whole scene.
+The scene view (`src/workshop/views/scene`) draws the scene in game units, x to the right and y up, on a grid whose lines step by fives as the view zooms, with the axes marked. Every entity of the scene is a box at its place, by the same world transform the game draws with ([play.md](play.md#shapes-and-cameras)): its `position`, `scale` (one unit when it has none) and `rotation_2d` combined with its parents'. A sprite's box is its picture's, by its `size` and `pivot`, and a ribbon's goes around its outline, so a click anywhere on the picture picks it and its handles stand on its corners. An entity with a `shape_2d` is filled in its color. Entities are drawn from the deepest to the nearest, as in the game. An entity without a position stands at its parent's place, or at the origin. The selected entity keeps its place among them, so a selected floor does not hide what stands on it, and its outline, handles and name are drawn over everything in the color of marks. The first time the view is shown it frames the whole scene.
 
 | Do | Does |
 | --- | --- |
@@ -507,7 +507,7 @@ While the game plays, the view shows the play world and nothing can be moved. Sp
 
 ### Selecting many
 
-![Two entities selected at once: both rows marked in the hierarchy and both outlined in the accent tone in the scene view](../media/selecting.png)
+![Two entities selected at once: both rows marked in the hierarchy and both outlined in blue in the scene view](../media/selecting.png)
 
 Several entities can be selected at once (`src/workshop/choosing`). The last one picked is the one the inspector and the handles show; every selected one is marked in the hierarchy and outlined in the scene view.
 
@@ -1307,9 +1307,9 @@ A state's name is 1 to 64 letters, digits, spaces, dashes and underscores (prese
 
 ## Tutorials
 
-![The Tutorial view under the scene on step 2 of Your first scene, the Hierarchy tab marked in the accent tone, with Skip step and Stop](../media/tutorial.png)
+![The Tutorial view under the scene on step 2 of Your first scene, the Hierarchy tab marked in blue, with Skip step and Stop](../media/tutorial.png)
 
-A tutorial walks through the editor a step at a time (`src/workshop/tutoring`). Each step names a view and an action: the view's tab is marked in the accent tone and brought forward, and the step goes on as soon as that action runs, from a button, a menu, a shortcut, a command or an MCP client alike. The Tutorial view (`view_show view=tutorial`, Window > Help > Start tutorial) shows the step, which view it is in and what it waits for, with Skip step and Stop, and lists the tutorials to start when none runs. One is built in, Your first scene (`first_scene`): make an entity, name it, give it a component, change a value and play.
+A tutorial walks through the editor a step at a time (`src/workshop/tutoring`). Each step names a view and an action: the view's tab is marked in the color of marks, blue unless a theme changes it, and brought forward, and the step goes on as soon as that action runs, from a button, a menu, a shortcut, a command or an MCP client alike. The Tutorial view (`view_show view=tutorial`, Window > Help > Start tutorial) shows the step, which view it is in and what it waits for, with Skip step and Stop, and lists the tutorials to start when none runs. One is built in, Your first scene (`first_scene`): make an entity, name it, give it a component, change a value and play.
 
 A project adds its own as `.tutorial` text files in its `tutorials` folder:
 

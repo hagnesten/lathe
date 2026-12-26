@@ -683,7 +683,7 @@ int32_t workshop::shell_group ( shell& made, int32_t group ) {
 
 		if ( made.tutoring.active && made.tutoring.at < made.tutoring.running.steps.count ( ) && dock_view_find ( made.tutoring.running.steps [ made.tutoring.at ].view.get ( ) ) == view ) {
 
-			ui.nodes [ at ].ink = gui::tone::ACCENT;
+			ui.nodes [ at ].ink = gui::tone::MARK;
 			ui.nodes [ at ].fill = gui::tone::ACCENT_SOFT;
 
 		}
