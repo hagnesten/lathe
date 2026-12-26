@@ -50,6 +50,14 @@ void workshop::overlaying_left ( const tools::summary_frames& seen, stock::list 
 
 	}
 
+	if ( seen.left [ static_cast < int32_t > ( tools::profile_left::PICTURES ) ] > 0.0 ) {
+
+		line.add ( "left out " ).number ( static_cast < int64_t > ( seen.left [ static_cast < int32_t > ( tools::profile_left::PICTURES_LEFT ) ] / 1048576.0 ) ).add ( " of " ).number ( static_cast < int64_t > ( seen.left [ static_cast < int32_t > ( tools::profile_left::PICTURES ) ] / 1048576.0 ) ).add ( " MB of pictures" );
+		out.push ( line.take ( ) );
+		line.clear ( );
+
+	}
+
 	if ( seen.left [ static_cast < int32_t > ( tools::profile_left::WEIGHED ) ] <= 0.0 )
 		return;
 

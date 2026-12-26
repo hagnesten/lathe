@@ -786,6 +786,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	stock::writer keep;
 	stock::writer seed;
 	stock::writer joints;
+	stock::writer budget;
 	stock::writer stencils;
 
 	if ( game.time.seed == TIMING_SEED_NEW )
@@ -794,6 +795,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 		seed.number ( game.time.seed );
 
 	joints.number ( game.time.posed_joints );
+	budget.number ( game.time.culling.pictures );
 	stencils.number ( game.time.stencils );
 	changes.number ( game.time.moments.most );
 	rate.number ( game.time.rate );
@@ -824,6 +826,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	views_settings_text ( made, "changes row", "Changes a tick", "Most input changes one tick keeps, 1 to 32", stock::text ( changes.get ( ) ), "changes", false, wanted );
 	views_settings_text ( made, "seed row", "Random seed", "A number, or new for another each start", stock::text ( seed.get ( ) ), "seed", false, wanted );
 	views_settings_text ( made, "posed joints row", "Posed joints", "Most joints posed a tick; 0 is no limit", stock::text ( joints.get ( ) ), "posed_joints", false, wanted );
+	views_settings_text ( made, "picture budget row", "Picture budget", "Most MB material pictures take; 0 is no limit", stock::text ( budget.get ( ) ), "picture_budget", false, wanted );
 	views_settings_text ( made, "stencils row", "Stencils", "Most stencils one 2D view draws, 0 to 256", stock::text ( stencils.get ( ) ), "stencils", false, wanted );
 	views_settings_row ( made, "picture pages row", "Shared pages", "Keep small pictures together for fewer draw calls" );
 

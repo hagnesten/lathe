@@ -20,6 +20,7 @@ The tick rate is how many ticks run each second, from 1 to 1000; 60 by default. 
 | `seed` | 1 | What [random numbers](#random-numbers) follow from: a whole number from 1, or `new` for another one at every start |
 | `posed_joints` | 0 | The most joints posed in a tick over all characters; far characters with a `pace_3d` wait longer to keep to it ([animation.md](animation.md#crowds-and-budgets)). 0 is no limit |
 | `stencils` | 16 | The most [stencils](play.md#stencils) one 2D view draws, from 0 to 256; past them the rest cut nothing and the log names them |
+| `picture_budget` | 0 | The most MB that pictures of materials take [on the graphics card](play.md#pictures-within-a-budget), from 0 to 65536. 0 is no limit |
 | `picture_pages` | on | Keep small pictures on [shared pages](play.md#how-it-is-drawn), so sprites draw in fewer calls |
 | `tight_sprites` | on | Leave the [clear parts around a sprite](play.md#how-it-is-drawn) undrawn |
 | `card_culling` | on | Let the graphics card leave out what is out of view, too small or [behind something](play.md#detail-of-far-models) |

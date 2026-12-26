@@ -39,6 +39,7 @@
 #include "graphics/batches/batches.h"
 #include "graphics/standing/standing.h"
 #include "graphics/skinning/skinning.h"
+#include "graphics/rations/rations.h"
 #include "graphics/reliefs/reliefs.h"
 #include "graphics/repeats/repeats.h"
 #include "graphics/shelves/shelves.h"
@@ -232,6 +233,7 @@ namespace graphics {
 		stock::name path;
 		float low [ 3 ] = { };
 		float high [ 3 ] = { };
+		float spread = RATIONS_WHOLE;
 		gpu::buffer points;
 		gpu::buffer indices;
 		stock::list < models::model_part > parts;
@@ -286,6 +288,8 @@ namespace graphics {
 		bool whole = false;
 		image::picture_group group = image::picture_group::WORLD;
 		int32_t fewer = 0;
+		ration_ask ration;
+		bool fixed = false;
 		picture_sight sight;
 
 	};
@@ -558,6 +562,7 @@ namespace graphics {
 		reach_state reaching;
 		int32_t shadow_draws = 0;
 		uint64_t loads = 0;
+		ration_state rations;
 		int64_t turn = 0;
 		living_state living;
 		herd_state herding;
@@ -772,7 +777,7 @@ namespace graphics {
 
 	void meshes_point_write ( const models::model_vertex& vertex, float* out );
 
-	int32_t meshes_picture_file ( mesh_drawer& drawer, stock::name path, bool shown = true, models::material_packing how = models::material_packing::PLAIN );
+	int32_t meshes_picture_file ( mesh_drawer& drawer, stock::name path, bool shown = true, models::material_packing how = models::material_packing::PLAIN, bool fixed = true );
 
 	bool meshes_picture_used ( const mesh_drawer& drawer, stock::name path );
 

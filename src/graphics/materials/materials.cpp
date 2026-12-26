@@ -281,7 +281,7 @@ void graphics::materials_gather ( mesh_drawer& drawer ) {
 		one.gathered = true;
 
 		for ( int32_t p = 0; p < MATERIAL_COVER; p++ )
-			meshes_picture_file ( drawer, one.pictures [ p ], materials_shows ( p ), one.look.packing );
+			meshes_picture_file ( drawer, one.pictures [ p ], materials_shows ( p ), one.look.packing, false );
 
 		if ( one.finish.wanted )
 			finishes_gather ( drawer, one );

@@ -712,6 +712,7 @@ SOURCES = \
 	src/graphics/priming/priming.cpp \
 	src/graphics/probing/probing.cpp \
 	src/graphics/puffs/puffs.cpp \
+	src/graphics/rations/rations.cpp \
 	src/graphics/readying/readying.cpp \
 	src/graphics/reflections/reflections.cpp \
 	src/graphics/reliefs/reliefs.cpp \
@@ -2872,6 +2873,7 @@ HEADERS = \
 	src/graphics/priming/priming.h \
 	src/graphics/probing/probing.h \
 	src/graphics/puffs/puffs.h \
+	src/graphics/rations/rations.h \
 	src/graphics/readying/readying.h \
 	src/graphics/reflections/reflections.h \
 	src/graphics/reliefs/reliefs.h \

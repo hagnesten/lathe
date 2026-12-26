@@ -59,6 +59,8 @@ namespace tools {
 		LAMPS,
 		LAMPS_LEFT,
 		TILES,
+		PICTURES,
+		PICTURES_LEFT,
 		COUNT
 
 	};

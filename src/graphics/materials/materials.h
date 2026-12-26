@@ -74,6 +74,7 @@ namespace graphics {
 		uint64_t version = 0;
 		uint64_t owned = 0;
 		uint64_t wind_key = 0;
+		float across = 0.0f;
 		float sway = 0.0f;
 		float flutter = 0.0f;
 		finish_look finish;

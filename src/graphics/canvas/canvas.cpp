@@ -1760,6 +1760,19 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	priming_step ( paint.meshes );
 	materials_gather ( paint.meshes );
 	materials_watch ( paint.meshes, paint.width, paint.height );
+	rations_begin ( paint.meshes );
+
+	for ( int32_t s = 0; s < paint.scene_count; s++ ) {
+
+		const scene_view& view = paint.scenes [ s ].view;
+		const scene_target& target = paint.targets [ paint.scenes [ s ].target ];
+
+		rations_view ( paint.meshes, rations_look ( view.view_projection, view.eye, static_cast < float > ( stock::max ( target.height, target.lit_height ) ) ), view.light.origin, view.standing, view.items.data ( ), view.items.count ( ) );
+
+		for ( const decal_item& one : view.decals )
+			rations_raise ( paint.meshes, one.material, RATIONS_WHOLE );
+
+	}
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ )
 		if ( paint.scenes [ s ].view.light.sky && !paint.scenes [ s ].view.light.air.on && !paint.scenes [ s ].view.light.sky_picture.empty ( ) )
@@ -1782,6 +1795,8 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		meshes_fewer ( paint.meshes, fewer );
 
 	}
+
+	rations_end ( paint.meshes );
 
 	fine = fine && lampshades_load ( paint.meshes, list ) && stowing_upload ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && showing_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && herding_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
 

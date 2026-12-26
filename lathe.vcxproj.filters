@@ -1994,7 +1994,7 @@
       <UniqueIdentifier>{8EDC08F4-F9F8-D2C1-7F46-88B7FC65737D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\ledgers">
-      <UniqueIdentifier>{0FEEC9C6-C7E1-2610-9948-DBCB4B28C09C}</UniqueIdentifier>
+      <UniqueIdentifier>{DFA0D5D3-2F72-D6C8-F776-26F61D886798}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\outlines">
       <UniqueIdentifier>{CECB7359-4502-7124-BD37-80A0815023FD}</UniqueIdentifier>
@@ -2181,6 +2181,9 @@
     </Filter>
     <Filter Include="src\graphics\puffs">
       <UniqueIdentifier>{C44F9199-251D-8CCF-B152-92D8E3D6940B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\rations">
+      <UniqueIdentifier>{41B78DB0-A8D2-36E8-C682-62DC7DB5C90F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\readying">
       <UniqueIdentifier>{3A8C38FB-94E5-7BE2-BA3D-0A4C7DFA3770}</UniqueIdentifier>
@@ -8979,6 +8982,9 @@
     <ClCompile Include="src\graphics\puffs\puffs.cpp">
       <Filter>src\graphics\puffs</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\rations\rations.cpp">
+      <Filter>src\graphics\rations</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\readying\readying.cpp">
       <Filter>src\graphics\readying</Filter>
     </ClCompile>
@@ -15370,6 +15376,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\puffs\puffs.h">
       <Filter>src\graphics\puffs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\rations\rations.h">
+      <Filter>src\graphics\rations</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\readying\readying.h">
       <Filter>src\graphics\readying</Filter>

@@ -1172,7 +1172,7 @@ stock::text graphics::meshes_path ( const mesh_drawer& drawer, const stock::text
 
 }
 
-int32_t graphics::meshes_picture_file ( mesh_drawer& drawer, stock::name path, bool shown, models::material_packing how ) {
+int32_t graphics::meshes_picture_file ( mesh_drawer& drawer, stock::name path, bool shown, models::material_packing how, bool fixed ) {
 
 	for ( int32_t i = 0; i < drawer.picture_files.count ( ); i++ ) {
 
@@ -1182,6 +1182,7 @@ int32_t graphics::meshes_picture_file ( mesh_drawer& drawer, stock::name path, b
 			continue;
 
 		one.how = stock::max ( one.how, how );
+		one.fixed = one.fixed || fixed;
 		one.used = drawer.turn;
 
 		return one.failed ? -1 : i;
@@ -1204,6 +1205,7 @@ int32_t graphics::meshes_picture_file ( mesh_drawer& drawer, stock::name path, b
 	made.path = path;
 	made.shown = shown;
 	made.how = how;
+	made.fixed = fixed;
 	made.used = drawer.turn;
 	drawer.picture_files.push ( stock::move ( made ) );
 
@@ -1338,7 +1340,7 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 		}
 
-		if ( one.failed || ( one.uploaded && ( one.live_version != 0 || ( one.made == one.how && one.fewer == drawer.fewer [ static_cast < int32_t > ( one.group ) ] ) ) ) )
+		if ( one.failed || ( one.uploaded && ( one.live_version != 0 || rations_settled ( drawer, one ) ) ) )
 			continue;
 
 		tools::mark_scope loading ( one.path.get ( ), tools::mark_group::LOAD );
@@ -1467,8 +1469,17 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 		plain.mips = facts.mips;
 		one.whole = facts.whole;
 		one.group = facts.group;
-		one.fewer = drawer.fewer [ static_cast < int32_t > ( one.group ) ];
+		one.fewer = rations_wanted ( drawer, one );
+		drawer.rations.asking = one.uploaded || drawer.rules.pictures <= 0 ? RATIONS_WHOLE : one.ration.across;
+		drawer.rations.sent = ration_ask ( );
 		one.texture = meshes_picture ( drawer, list, read, one.shown, one.how, one.packing, one.fewer, ready ? &plain : nullptr );
+		drawer.rations.asking = RATIONS_WHOLE;
+		one.ration.pixels = drawer.rations.sent.pixels;
+		one.ration.width = drawer.rations.sent.width;
+		one.ration.height = drawer.rations.sent.height;
+		one.ration.levels = drawer.rations.sent.levels;
+		one.ration.given = stock::max ( one.ration.given, drawer.rations.sent.given );
+		one.fewer = stock::max ( one.fewer, drawer.rations.sent.given );
 		one.uploaded = one.texture.value != 0;
 		one.failed = !one.uploaded;
 
@@ -1917,6 +1928,7 @@ bool graphics::meshes_files_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 		one.uploaded = gpu::upload_to_buffer ( list, one.points, 0, points.data ( ), static_cast < int64_t > ( points.count ( ) ) * 4 ) && gpu::upload_to_buffer ( list, one.indices, 0, one.data.indices.data ( ), static_cast < int64_t > ( one.data.indices.count ( ) ) * 4 ) && skinning_file_upload ( drawer.skinned, one.skinning, list, one.data, points );
 		one.failed = !one.uploaded;
+		one.spread = one.data.vertices.empty ( ) ? RATIONS_WHOLE : rations_spread ( one.data.vertices [ 0 ].position, one.data.vertices [ 0 ].uv, sizeof ( one.data.vertices [ 0 ] ), one.data.indices.data ( ), one.data.indices.count ( ) );
 		one.data = models::model ( );
 		drawer.loads++;
 		fine = fine && one.uploaded;
@@ -2566,7 +2578,16 @@ gpu::texture graphics::meshes_picture_packed ( mesh_drawer& drawer, gpu::command
 gpu::texture graphics::meshes_picture_send ( mesh_drawer& drawer, gpu::commands list, gpu::format pixels, int32_t width, int32_t height, const stock::list < const uint8_t* >& levels, int32_t fewer ) {
 
 	gpu::texture_desc desc;
-	int32_t first = meshes_fewer_levels ( width, height, levels.count ( ), fewer );
+	ration_ask& told = drawer.rations.sent;
+
+	told.pixels = pixels;
+	told.width = width;
+	told.height = height;
+	told.levels = levels.count ( );
+	told.across = drawer.rations.asking;
+	told.given = told.across < RATIONS_WHOLE ? rations_first ( told, drawer.rations.blur ) : 0;
+
+	int32_t first = meshes_fewer_levels ( width, height, levels.count ( ), stock::max ( fewer, told.given ) );
 
 	desc.width = gpu::texture_mip_size ( width, first );
 	desc.height = gpu::texture_mip_size ( height, first );

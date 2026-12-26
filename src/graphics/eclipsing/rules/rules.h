@@ -2,6 +2,8 @@
 
 #include "stock/essentials/integers/integers.h"
 
+#define RULES_PICTURES_MOST 65536
+
 namespace graphics {
 
 	enum class cull_rule : int32_t {
@@ -19,6 +21,7 @@ namespace graphics {
 	struct cull_rules {
 
 		bool off [ static_cast < int32_t > ( cull_rule::COUNT ) ] = { false, false, false, false, false, true };
+		int32_t pictures = 0;
 
 		bool wants ( cull_rule which ) const;
 
