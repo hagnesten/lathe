@@ -695,6 +695,19 @@ void stock::json_escape ( writer& out, const char* value, int32_t size ) {
 
 	for ( int32_t i = 0; i < size; i++ ) {
 
+		int32_t end = i;
+
+		while ( end < size && static_cast < uint8_t > ( value [ end ] ) >= 0x20 && value [ end ] != '"' && value [ end ] != '\\' )
+			end++;
+
+		if ( end > i )
+			out.add ( value + i, end - i );
+
+		if ( end >= size )
+			break;
+
+		i = end;
+
 		uint8_t letter = static_cast < uint8_t > ( value [ i ] );
 
 		switch ( letter ) {
@@ -709,10 +722,7 @@ void stock::json_escape ( writer& out, const char* value, int32_t size ) {
 
 			default:
 
-				if ( letter < 0x20 )
-					out.add ( "\\u00" ).letter ( digits [ letter >> 4 ] ).letter ( digits [ letter & 15 ] );
-				else
-					out.letter ( static_cast < char > ( letter ) );
+				out.add ( "\\u00" ).letter ( digits [ letter >> 4 ] ).letter ( digits [ letter & 15 ] );
 
 		}
 

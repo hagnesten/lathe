@@ -332,6 +332,12 @@ bool stock::lines_number_read ( lines_reader& reader, lines_token& token ) {
 
 }
 
+bool stock::lines_plain ( uint8_t letter ) {
+
+	return letter >= 0x20 && letter < 0x80 && letter != '"' && letter != '\\';
+
+}
+
 bool stock::lines_text_read ( lines_reader& reader, lines_token& token ) {
 
 	list < char >& letters = reader.into->letters;
@@ -366,6 +372,20 @@ bool stock::lines_text_read ( lines_reader& reader, lines_token& token ) {
 
 		if ( reader.at >= reader.size || reader.letters [ reader.at ] == '\n' || reader.letters [ reader.at ] == '\r' )
 			return lines_fail ( reader, "a text is never closed on its line" );
+
+		int32_t plain = reader.at;
+
+		while ( plain < reader.size && lines_plain ( static_cast < uint8_t > ( reader.letters [ plain ] ) ) )
+			plain++;
+
+		if ( plain > reader.at ) {
+
+			letters.add ( reader.letters + reader.at, plain - reader.at );
+			reader.at = plain;
+
+			continue;
+
+		}
 
 		uint8_t letter = static_cast < uint8_t > ( reader.letters [ reader.at ] );
 

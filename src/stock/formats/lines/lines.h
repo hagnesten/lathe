@@ -79,6 +79,8 @@ namespace stock {
 
 	bool lines_number_read ( lines_reader& reader, lines_token& token );
 
+	bool lines_plain ( uint8_t letter );
+
 	bool lines_text_read ( lines_reader& reader, lines_token& token );
 
 	int32_t lines_count ( const lines_document& document );
