@@ -1,4 +1,6 @@
 #include "code/compile/front/throws/throws.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/types/types.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -50,6 +52,9 @@ bool code::throws_function ( translation& t, int32_t function_index ) {
 	t.quiet++;
 	t.current = declarations_parameter_scope ( t, one.parameters_first );
 	t.at = one.noexcept_first + 1;
+
+	if ( one.record >= 0 )
+		t.said_this = types_pointer ( t.types, types_qualified ( t.types, t.records [ one.record ].type, scopes_object_qualifiers ( one.flags ) & ( TYPES_CONST | TYPES_VOLATILE ) ) );
 
 	bool known = expressions_truth ( t, holds ) && t.quiet_failures == failures;
 

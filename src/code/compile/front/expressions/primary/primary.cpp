@@ -608,7 +608,10 @@ code::operand code::expressions_variable_place ( translation& t, int32_t index, 
 bool code::expressions_current_this ( translation& t, int32_t place, int32_t& value, int32_t& type ) {
 
 	value = -1;
-	type = 0;
+	type = t.said_this;
+
+	if ( type != 0 )
+		return true;
 
 	if ( t.emit < 0 )
 		return false;

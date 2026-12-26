@@ -652,11 +652,18 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 				int32_t around = t.current;
 
+				int32_t said = t.said_this;
+				int32_t owner = record && !out.closure ? scopes_record_of ( t, out.scope >= 0 ? out.scope : t.current ) : -1;
+
+				if ( owner >= 0 )
+					t.said_this = types_pointer ( t.types, types_qualified ( t.types, t.records [ owner ].type, scopes_object_qualifiers ( out.object_flags ) & ( TYPES_CONST | TYPES_VOLATILE ) ) );
+
 				t.current = declarations_show_parameters ( t, holder );
 
 				int32_t trailing = declarations_type_id ( t );
 
 				t.current = around;
+				t.said_this = said;
 
 				if ( types_kind ( t.types, type ) != type_kind::AUTO )
 					read_problem ( t, t.at, "a trailing return type needs auto in front" );

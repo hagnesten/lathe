@@ -159,7 +159,7 @@ int32_t code::scopes_visible ( const translation& t, int32_t symbol ) {
 int32_t code::scopes_tag_here ( const translation& t, int32_t scope, int32_t name ) {
 
 	for ( int32_t walk = scopes_head ( t, scope, name ); walk >= 0; walk = t.symbols [ walk ].next )
-		if ( ( t.symbols [ walk ].kind == symbol_kind::TYPE || t.symbols [ walk ].kind == symbol_kind::TEMPLATE ) && t.symbols [ walk ].friend_of < 0 && !attached_hidden ( t, walk ) )
+		if ( ( t.symbols [ walk ].kind == symbol_kind::TYPE || ( t.symbols [ walk ].kind == symbol_kind::TEMPLATE && !t.templates [ t.symbols [ walk ].entity ].is_function ) ) && t.symbols [ walk ].friend_of < 0 && !attached_hidden ( t, walk ) )
 			return walk;
 
 	return -1;
@@ -268,6 +268,9 @@ int32_t code::scopes_find_holder ( const translation& t, int32_t from, int32_t n
 		for ( int32_t found = first; found >= 0; found = attached_next ( t, found ) ) {
 
 			symbol_kind kind = t.symbols [ found ].kind;
+
+			if ( kind == symbol_kind::TEMPLATE && t.templates [ t.symbols [ found ].entity ].is_function )
+				continue;
 
 			if ( kind == symbol_kind::NAMESPACE || kind == symbol_kind::TYPE || kind == symbol_kind::TEMPLATE || kind == symbol_kind::PACK )
 				return found;

@@ -31,6 +31,8 @@ void code::templates_save ( translation& t, replay_state& out ) {
 	out.current = t.current;
 	out.split_at = t.split_at;
 	out.extern_c = t.extern_c;
+	out.assumed_types = t.assumed_types;
+	out.said_this = t.said_this;
 	out.pattern = t.pattern;
 	out.in_angle = t.in_angle;
 	out.discard = t.discard;
@@ -42,6 +44,7 @@ void code::templates_save ( translation& t, replay_state& out ) {
 	t.previewing = false;
 	t.split_at = -1;
 	t.extern_c = 0;
+	t.said_this = 0;
 
 }
 
@@ -52,6 +55,8 @@ void code::templates_restore ( translation& t, replay_state& from ) {
 	t.current = from.current;
 	t.split_at = from.split_at;
 	t.extern_c = from.extern_c;
+	t.assumed_types = from.assumed_types;
+	t.said_this = from.said_this;
 	t.pattern = from.pattern;
 	t.in_angle = from.in_angle;
 	t.discard = from.discard;
@@ -459,6 +464,7 @@ bool code::templates_value_parameter ( translation& t, template_parameter& out )
 	out.value_type = declarations_parameter_type ( t, named.type );
 	out.name = named.name;
 	out.pack = named.pack_parameter;
+	out.type_end = out.name >= 0 && t.tokens [ t.at - 1 ].name == out.name ? t.at - 1 : t.at;
 
 	return true;
 
@@ -1213,6 +1219,9 @@ bool code::templates_same_constraints ( const translation& t, int32_t a, int32_t
 		if ( one.is_type != other.is_type || one.is_template != other.is_template || one.pack != other.pack || one.constraint != other.constraint )
 			return false;
 
+		if ( !one.is_type && !one.is_template && types_is_dependent ( t.types, one.value_type ) && types_is_dependent ( t.types, other.value_type ) && !templates_same_tokens ( t, a, b, one.type_first, one.type_end, other.type_first, other.type_end ) )
+			return false;
+
 		if ( !templates_same_tokens ( t, a, b, one.constraint_first, one.constraint_end, other.constraint_first, other.constraint_end ) )
 			return false;
 
@@ -1234,6 +1243,8 @@ code::token_span code::templates_signature ( const translation& t, int32_t index
 
 		if ( piece_mark ( one, "[" ) )
 			made.first = read_close_of ( t, made.first ) + 1;
+		else if ( one.kind == token_kind::NAME && one.name == KEYWORD_ATTRIBUTE && piece_mark ( t.tokens [ made.first + 1 ], "(" ) )
+			made.first = read_close_of ( t, made.first + 1 ) + 1;
 		else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_FRIEND || one.name == KEYWORD_CONSTEXPR || one.name == KEYWORD_INLINE || one.name == KEYWORD_STATIC || one.name == KEYWORD_EXTERN ) )
 			made.first++;
 		else

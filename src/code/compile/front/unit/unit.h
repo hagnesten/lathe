@@ -66,6 +66,8 @@ namespace code {
 		int32_t current = 0;
 		int32_t split_at = -1;
 		int32_t extern_c = 0;
+		int32_t assumed_types = 0;
+		int32_t said_this = 0;
 		lambda_owner owner;
 		bool pattern = false;
 		bool in_angle = false;
@@ -522,6 +524,7 @@ namespace code {
 		bool replaces_member = false;
 		int32_t instantiating = -1;
 		int32_t assumed_types = 0;
+		int32_t said_this = 0;
 		int32_t called_at = -1;
 		int32_t part_of = -1;
 		int32_t alias_type = 0;

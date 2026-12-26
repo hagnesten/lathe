@@ -28,12 +28,12 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 	int32_t name = -1;
 	attribute_set marks = read_skip_attributes ( t );
 
-	if ( read_peek ( t ).kind == token_kind::NAME && read_peek ( t ).name >= KEYWORD_FINAL ) {
+	if ( read_mark ( t, "::" ) || ( read_peek ( t ).kind == token_kind::NAME && read_peek ( t ).name >= KEYWORD_FINAL ) ) {
 
 		resolved named;
 		place = t.at;
 
-		if ( !read_mark ( t, "::", 1 ) && !read_mark ( t, "<", 1 ) ) {
+		if ( !read_mark ( t, "::" ) && !read_mark ( t, "::", 1 ) && !read_mark ( t, "<", 1 ) ) {
 
 			name = read_name ( t );
 
