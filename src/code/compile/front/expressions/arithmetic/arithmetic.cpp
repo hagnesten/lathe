@@ -352,6 +352,27 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 
 }
 
+void code::expressions_same_record ( translation& t, operand& left, operand& right, int32_t place ) {
+
+	if ( !types_is_pointer ( t.types, left.type ) || !types_is_pointer ( t.types, right.type ) )
+		return;
+
+	int32_t first = types_unqualified ( t.types, types_at ( t.types, left.type ).base );
+	int32_t second = types_unqualified ( t.types, types_at ( t.types, right.type ).base );
+
+	if ( first == second || !types_is_record ( t.types, first ) || !types_is_record ( t.types, second ) )
+		return;
+
+	int32_t to_first = types_pointer ( t.types, types_qualified ( t.types, first, TYPES_CONST | TYPES_VOLATILE ) );
+	int32_t to_second = types_pointer ( t.types, types_qualified ( t.types, second, TYPES_CONST | TYPES_VOLATILE ) );
+
+	if ( convert_standard_rank ( t, left, to_second ) != CONVERT_NONE )
+		left = convert_to ( t, left, to_second, place, false );
+	else if ( convert_standard_rank ( t, right, to_first ) != CONVERT_NONE )
+		right = convert_to ( t, right, to_first, place, false );
+
+}
+
 code::operand code::expressions_compare ( translation& t, uint32_t mark, const operand& given_left, const operand& given_right, int32_t place ) {
 
 	if ( vectors_is ( t, given_left.type ) || vectors_is ( t, given_right.type ) )
@@ -382,6 +403,7 @@ code::operand code::expressions_compare ( translation& t, uint32_t mark, const o
 		}
 
 		common = types_builtin ( type_kind::ULLONG );
+		expressions_same_record ( t, left, right, place );
 
 	} else {
 
