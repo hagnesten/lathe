@@ -1959,10 +1959,22 @@ A level made of tiles
 | `smooth` | `bool` | `false` | Whether its pixels are blended when enlarged |
 | `solid` | `bool` | `false` | Bodies collide with the painted tiles |
 | `joined` | `bool` | `false` | A solid map collides as one outline around its tiles, so bodies slide over the places where tiles meet |
+| `placed` | `bool` | `false` | Kept by the engine: the patterns its tiles place stand in the world |
 | `layer` | `uint32_t` | `0` | The physics layer of its solid tiles |
 | `rules` | `text` |  | A .tiles file that says how tiles blend, move and collide |
 | `art` | `vector2` |  | The size a tile's picture is drawn at, in units; 0, 0 is the size of a cell |
 | `grid` | `uint32_t` | `GRID_2D_SQUARE` | Square cells, diamonds seen from a corner, or hexagons in rows or in columns |
+
+### tile_object_2d
+
+On what a tile placed: the map and the cell it came from
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `map` | `entity` |  | The map |
+| `x` | `int32_t` | `0` | The cell of the map it came from, counted from the left |
+| `y` | `int32_t` | `0` | The row of that cell, counted from the bottom |
+| `tile` | `uint32_t` | `0` | The tile that placed it. It goes when the cell holds another tile |
 
 ### lay_2d
 

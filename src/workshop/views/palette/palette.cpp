@@ -29,20 +29,28 @@ world::entity workshop::views_palette_map ( const shell& made, const world::worl
 workshop::palette_layout workshop::views_palette_layout ( const shell& made, const play::tiling_map& map, float x, float y, float width, float height ) {
 
 	palette_layout made_layout;
-	int32_t cells = static_cast < int32_t > ( stock::min < uint32_t > ( map.columns * map.rows, PALETTE_SHOWN_MOST ) );
+	int32_t cells = static_cast < int32_t > ( map.columns * map.rows );
+	int32_t columns = static_cast < int32_t > ( map.columns );
 
 	if ( !map.picture || !map.picture [ 0 ] || cells <= 0 )
 		return made_layout;
 
+	bool whole = columns <= PALETTE_ACROSS_WIDE && PALETTE_PADDING * 2.0f + static_cast < float > ( columns ) * ( PALETTE_SWATCH + PALETTE_GAP ) <= width * PALETTE_WIDTH_SHARE;
+
 	made_layout.count = cells;
-	made_layout.across = stock::min ( static_cast < int32_t > ( map.columns ), PALETTE_ACROSS_MOST );
+	made_layout.across = whole ? columns : stock::min ( columns, PALETTE_ACROSS_MOST );
 
 	const play::tilework_rules* rules = play::tiling_rules ( map );
 
 	made_layout.stamps = rules ? stock::min ( rules->stamps.count ( ), PALETTE_STAMPS_MOST ) : 0;
 
-	int32_t down = views_palette_rows ( cells, made_layout.across ) + views_palette_rows ( made_layout.stamps, made_layout.across );
+	made_layout.rows = views_palette_rows ( cells, made_layout.across ) + views_palette_rows ( made_layout.stamps, made_layout.across );
 
+	int32_t room = static_cast < int32_t > ( height * PALETTE_HEIGHT_SHARE / ( PALETTE_SWATCH + PALETTE_GAP ) );
+	int32_t down = stock::min ( made_layout.rows, stock::max ( room, PALETTE_ROWS_LEAST ) );
+
+	made_layout.seen = down;
+	made_layout.first = stock::clamp ( made.scene.brush.sheet_row, 0, made_layout.rows - down );
 	made_layout.width = PALETTE_PADDING * 2.0f + static_cast < float > ( made_layout.across ) * PALETTE_SWATCH + static_cast < float > ( made_layout.across - 1 ) * PALETTE_GAP;
 	made_layout.height = PALETTE_PADDING * 2.0f + static_cast < float > ( down ) * PALETTE_SWATCH + static_cast < float > ( down - 1 ) * PALETTE_GAP + ( made_layout.stamps > 0 ? PALETTE_SPLIT : 0.0f );
 	made_layout.x = x + made.look.space;
@@ -59,13 +67,60 @@ int32_t workshop::views_palette_rows ( int32_t cells, int32_t across ) {
 
 }
 
+int32_t workshop::views_palette_row ( const palette_layout& layout, int32_t index ) {
+
+	return index < layout.count ? index / layout.across : views_palette_rows ( layout.count, layout.across ) + ( index - layout.count ) / layout.across;
+
+}
+
+bool workshop::views_palette_seen ( const palette_layout& layout, int32_t index ) {
+
+	int32_t row = views_palette_row ( layout, index );
+
+	return row >= layout.first && row < layout.first + layout.seen;
+
+}
+
 void workshop::views_palette_swatch ( const palette_layout& layout, int32_t index, float& sx, float& sy ) {
 
 	bool stamp = index >= layout.count;
+	int32_t column = ( stamp ? index - layout.count : index ) % layout.across;
 
-	index = stamp ? index - layout.count + views_palette_rows ( layout.count, layout.across ) * layout.across : index;
-	sx = layout.x + PALETTE_PADDING + static_cast < float > ( index % layout.across ) * ( PALETTE_SWATCH + PALETTE_GAP );
-	sy = layout.y + PALETTE_PADDING + static_cast < float > ( index / layout.across ) * ( PALETTE_SWATCH + PALETTE_GAP ) + ( stamp ? PALETTE_SPLIT : 0.0f );
+	sx = layout.x + PALETTE_PADDING + static_cast < float > ( column ) * ( PALETTE_SWATCH + PALETTE_GAP );
+	sy = layout.y + PALETTE_PADDING + static_cast < float > ( views_palette_row ( layout, index ) - layout.first ) * ( PALETTE_SWATCH + PALETTE_GAP ) + ( stamp ? PALETTE_SPLIT : 0.0f );
+
+}
+
+bool workshop::views_palette_wheel ( shell& made, float x, float y, float width, float height ) {
+
+	const world::world* in = shell_world ( made );
+	world::entity one = in ? views_palette_map ( made, *in ) : world::entity ( );
+	play::tiling_map map;
+
+	if ( !one.valid ( ) || !play::tiling_read ( *in, one, map ) )
+		return false;
+
+	palette_layout layout = views_palette_layout ( made, map, x, y, width, height );
+
+	if ( layout.rows <= layout.seen || !views_palette_inside ( layout, made.ui.pointer.x, made.ui.pointer.y ) )
+		return false;
+
+	made.scene.brush.sheet_row = stock::clamp ( layout.first - static_cast < int32_t > ( stock::round ( made.ui.pointer.wheel * PALETTE_WHEEL_ROWS ) ), 0, layout.rows - layout.seen );
+
+	return true;
+
+}
+
+void workshop::views_palette_thumb ( const shell& made, const palette_layout& layout, graphics::canvas& paint ) {
+
+	if ( layout.rows <= layout.seen )
+		return;
+
+	float room = layout.height - PALETTE_PADDING * 2.0f;
+	float tall = stock::round ( room * static_cast < float > ( layout.seen ) / static_cast < float > ( layout.rows ) );
+	float down = stock::round ( ( room - tall ) * static_cast < float > ( layout.first ) / static_cast < float > ( layout.rows - layout.seen ) );
+
+	graphics::canvas_rounded ( paint, layout.x + layout.width - PALETTE_PADDING * 0.5f - PALETTE_THUMB * 0.5f, layout.y + PALETTE_PADDING + down, PALETTE_THUMB, tall, PALETTE_THUMB * 0.5f, gui::style_color ( made.look, gui::tone::TEXT_DIM ) );
 
 }
 
@@ -75,6 +130,9 @@ int32_t workshop::views_palette_hit ( const palette_layout& layout, float px, fl
 
 		float sx = 0.0f;
 		float sy = 0.0f;
+
+		if ( !views_palette_seen ( layout, i ) )
+			continue;
 
 		views_palette_swatch ( layout, i, sx, sy );
 
@@ -139,11 +197,14 @@ void workshop::views_palette_draw ( shell& made, const world::world& in, graphic
 	stock::text path ( map.picture );
 	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 	int32_t hovered = on_palette ? views_palette_hit ( layout, px, py ) : -1;
+	const play::tilework_rules* rules = play::tiling_rules ( map );
 
 	graphics::canvas_rounded ( paint, layout.x, layout.y, layout.width, layout.height, made.look.radius, gui::style_color ( made.look, gui::tone::RAISED ) );
 	graphics::canvas_frame ( paint, layout.x, layout.y, layout.width, layout.height, made.look.radius, 1.0f, gui::style_color ( made.look, gui::tone::BORDER ) );
 
-	for ( int32_t i = 0; i < layout.count; i++ ) {
+	views_palette_thumb ( made, layout, paint );
+
+	for ( int32_t i = layout.first * layout.across; i < stock::min ( layout.count, ( layout.first + layout.seen ) * layout.across ); i++ ) {
 
 		float sx = 0.0f;
 		float sy = 0.0f;
@@ -156,6 +217,13 @@ void workshop::views_palette_draw ( shell& made, const world::world& in, graphic
 		center [ 0 ] = sx + PALETTE_SWATCH * 0.5f;
 		center [ 1 ] = sy + PALETTE_SWATCH * 0.5f;
 		graphics::canvas_game_picture ( paint, path, center, size, 0.0f, window, white, false, false, true );
+
+		if ( rules && play::tilework_object ( *rules, index + 1 ) ) {
+
+			graphics::canvas_rounded ( paint, sx + PALETTE_SWATCH - PALETTE_DOT - 2.0f, sy + 1.0f, PALETTE_DOT + 1.0f, PALETTE_DOT + 1.0f, ( PALETTE_DOT + 1.0f ) * 0.5f, gui::style_color ( made.look, gui::tone::RAISED ) );
+			graphics::canvas_rounded ( paint, sx + PALETTE_SWATCH - PALETTE_DOT - 1.5f, sy + 1.5f, PALETTE_DOT, PALETTE_DOT, PALETTE_DOT * 0.5f, gui::style_color ( made.look, gui::tone::TEXT ) );
+
+		}
 
 		int32_t from = made.scene.brush.sheet_from;
 		int32_t to = views_palette_end ( map, layout, from, hovered );
@@ -175,6 +243,9 @@ void workshop::views_palette_draw ( shell& made, const world::world& in, graphic
 		const play::tilework_stamp& stamp = play::tiling_rules ( map )->stamps [ i ];
 		float sx = 0.0f;
 		float sy = 0.0f;
+
+		if ( !views_palette_seen ( layout, layout.count + i ) )
+			continue;
 
 		views_palette_swatch ( layout, layout.count + i, sx, sy );
 

@@ -1006,12 +1006,22 @@ namespace lathe {
 		bool smooth = false;
 		bool solid = false;
 		bool joined = false;
-		bool spare [ 1 ] = { };
+		bool placed = false;
 		uint32_t layer = 0;
 		text rules;
 		vector2 art;
 		uint32_t grid = GRID_2D_SQUARE;
 		uint32_t spare_end = 0;
+
+	};
+
+	struct tile_object_2d {
+
+		entity map;
+		int32_t x = 0;
+		int32_t y = 0;
+		uint32_t tile = 0;
+		uint32_t spare = 0;
 
 	};
 

@@ -166,7 +166,7 @@ void play::flats_tiles ( const world::world& in, world::entity one, const world:
 
 			uint32_t tile = tiling_at ( map, x, y );
 
-			if ( tile == 0 || tile > kinds )
+			if ( tile == 0 || tile > kinds || tiling_stood_for ( map, rules, tile ) )
 				continue;
 
 			flat_card card;

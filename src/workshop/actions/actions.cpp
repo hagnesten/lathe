@@ -89,6 +89,8 @@
 #include "workshop/display/display.h"
 #include "workshop/stamps/stamps.h"
 #include "workshop/tiles/tiles.h"
+#include "workshop/tilesheets/tilesheets.h"
+#include "workshop/tileplaces/tileplaces.h"
 #include "workshop/lampwork/lampwork.h"
 #include "workshop/grains/grains.h"
 #include "workshop/sheets/sheets.h"
@@ -1068,6 +1070,8 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	tiles_register ( registry );
 	lampwork_register ( registry );
 	stamps_register ( registry );
+	tilesheets_register ( registry );
+	tileplaces_register ( registry );
 	grains_register ( registry );
 	sheets_register ( registry );
 	layers_register ( registry );

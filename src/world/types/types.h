@@ -397,6 +397,7 @@ namespace world {
 		int32_t peg_2d = TYPES_NONE;
 		int32_t tile_map_2d = TYPES_NONE;
 		int32_t lay_2d = TYPES_NONE;
+		int32_t tile_object_2d = TYPES_NONE;
 		int32_t light_2d = TYPES_NONE;
 		int32_t object_2d = TYPES_NONE;
 		int32_t nav_mesh_3d = TYPES_NONE;

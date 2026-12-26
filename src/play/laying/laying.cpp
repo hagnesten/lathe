@@ -1,10 +1,12 @@
 #include "play/laying/laying.h"
 #include "play/drawing/drawing.h"
+#include "play/standing/standing.h"
 #include "play/tiling/tiling.h"
 #include "world/events/events.h"
+#include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
 
-void play::laying_add ( world::schedule& plan, const world::type_registry* types ) {
+void play::laying_add ( world::schedule& plan, const world::type_registry* types, code::module_output* output ) {
 
 	if ( world::schedule_find ( plan, LAYING_SYSTEM ) >= 0 )
 		return;
@@ -15,7 +17,9 @@ void play::laying_add ( world::schedule& plan, const world::type_registry* types
 	made.when = world::phase::AFTER_TICK;
 	made.run = laying_tick;
 	made.module = -1;
+	made.given = output;
 	made.reads.push ( types->lay_2d );
+	made.reads.push ( types->tile_object_2d );
 	made.writes.push ( types->tile_map_2d );
 	world::schedule_add ( plan, made );
 	plan.built = false;
@@ -27,6 +31,7 @@ void play::laying_tick ( world::system_context& context ) {
 	world::world& in = *context.in;
 	int32_t count = 0;
 	const uint8_t* events = world::events_read ( in, in.types.lay_2d, count );
+	stock::list < standing_patch > patches;
 
 	for ( int32_t e = 0; e < count; e++ ) {
 
@@ -37,7 +42,22 @@ void play::laying_tick ( world::system_context& context ) {
 		stock::bytes_copy ( &map, &lay.map, 8 );
 		tiling_lay ( in, map, lay.x, lay.y, lay.width, lay.height, lay.tile );
 
+		tiling_map read;
+
+		if ( !tiling_read ( in, map, read ) || !read.placed )
+			continue;
+
+		standing_patch& made = patches.emplace ( );
+
+		made.map = map;
+		made.x = stock::max ( lay.x, 0 );
+		made.y = stock::max ( lay.y, 0 );
+		made.end_x = static_cast < int32_t > ( stock::min < int64_t > ( static_cast < int64_t > ( lay.x ) + lay.width, read.width ) );
+		made.end_y = static_cast < int32_t > ( stock::min < int64_t > ( static_cast < int64_t > ( lay.y ) + lay.height, read.height ) );
+
 	}
+
+	standing_run ( context, patches );
 
 }
 

@@ -516,8 +516,10 @@ bool play::drawing_lights_2d ( world::world& in, const drawing_frame& frame, lin
 	if ( !any )
 		return false;
 
+	shadowing_reach reach;
+
 	if ( shadowed )
-		shadowing_outlines ( in, frame, kept.outline, kept.casters );
+		shadowing_outlines ( in, frame, kept.outline, kept.casters, out.flood.strength <= 0.0f && shadowing_reached ( kept.lamps, frame, reach ) ? &reach : nullptr );
 
 	glowing_gather ( in, frame, kept );
 	out.lights = kept.lamps.data ( );

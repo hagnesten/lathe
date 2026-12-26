@@ -141,7 +141,39 @@ const char* play::tilework_line ( const stock::lines_document& read, int32_t lin
 	if ( stock::lines_word_is ( read, line, 0, "stamp" ) )
 		return tilework_stamp_line ( read, line, out );
 
-	return "a line starts with tile, run, blend, fit, join or stamp";
+	if ( stock::lines_word_is ( read, line, 0, "place" ) )
+		return tilework_place_line ( read, line, out );
+
+	return "a line starts with tile, run, blend, fit, join, stamp or place";
+
+}
+
+const char* play::tilework_place_line ( const stock::lines_document& read, int32_t line, tilework_rules& out ) {
+
+	int64_t tile = 0;
+	stock::text pattern;
+
+	if ( stock::lines_tokens ( read, line ) != 3 || !stock::lines_whole ( read, line, 1, 1, TILEWORK_TILE_MOST, tile ) || !stock::lines_words ( read, line, 2, pattern ) || !pattern.ends ( ".pattern" ) )
+		return "a place is a tile and the pattern put where it is painted, as place 7 \"patterns/chest.pattern\"";
+
+	tilework_tile& one = tilework_at ( out, static_cast < uint32_t > ( tile ) );
+
+	if ( one.object != TILEWORK_NONE )
+		return "a tile places one pattern";
+
+	one.open = true;
+	one.object = out.objects.count ( );
+	out.objects.push ( pattern );
+
+	return nullptr;
+
+}
+
+const stock::text* play::tilework_object ( const tilework_rules& rules, uint32_t tile ) {
+
+	int32_t object = tilework_of ( rules, tile ).object;
+
+	return object == TILEWORK_NONE ? nullptr : &rules.objects [ object ];
 
 }
 
@@ -410,7 +442,14 @@ void play::tilework_write ( const tilework_rules& rules, stock::lines_writer& ou
 
 		const tilework_tile& one = rules.tiles [ i ];
 
-		if ( one.open ) {
+		if ( one.object != TILEWORK_NONE ) {
+
+			stock::lines_word ( out, "place" );
+			stock::lines_integer ( out, i );
+			stock::lines_text ( out, rules.objects [ one.object ].get ( ) );
+			stock::lines_end ( out );
+
+		} else if ( one.open ) {
 
 			stock::lines_word ( out, "tile" );
 			stock::lines_integer ( out, i );

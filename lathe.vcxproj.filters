@@ -2512,6 +2512,9 @@
     <Filter Include="src\image\tiff">
       <UniqueIdentifier>{42FC99E6-8733-AD56-DB31-56278F85AB55}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\tilesheet">
+      <UniqueIdentifier>{E58D6C3C-7E87-2516-BE54-5B29C999FE14}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\transfer">
       <UniqueIdentifier>{D320C7D8-1474-EC62-63D5-617D5DA3458B}</UniqueIdentifier>
     </Filter>
@@ -4321,6 +4324,9 @@
     <Filter Include="src\play\stances">
       <UniqueIdentifier>{F447C361-3D7A-C644-6015-C9FF088E2FD3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\standing">
+      <UniqueIdentifier>{C5B64998-3E10-3A6D-1079-3D6F036DF675}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\stenciling">
       <UniqueIdentifier>{FF7D84DA-CB3C-72CD-91EC-9FD98228ECF5}</UniqueIdentifier>
     </Filter>
@@ -6016,8 +6022,14 @@
     <Filter Include="src\workshop\templating">
       <UniqueIdentifier>{0C7C0EE8-4F8C-68CC-B587-7A989C53BDD1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\tileplaces">
+      <UniqueIdentifier>{1398A98A-A1AF-68E6-EED6-FEF28EBA5234}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\tiles">
       <UniqueIdentifier>{01C094F5-3CB0-88B7-4DFC-183AE487FD50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\tilesheets">
+      <UniqueIdentifier>{FC16EF59-E9BD-D47E-58EA-27AD2D5476D8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\toning">
       <UniqueIdentifier>{3449892C-AFF4-4A23-4D4D-22D1360DA1CE}</UniqueIdentifier>
@@ -6345,6 +6357,9 @@
     </Filter>
     <Filter Include="src\workshop\views\table">
       <UniqueIdentifier>{46E2ECE1-AD17-5AED-ED2B-34CBC56B090A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\tilesheets">
+      <UniqueIdentifier>{443DF639-9881-8C41-43DE-5DD60375DC39}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\tone">
       <UniqueIdentifier>{7989F9BA-2828-D9D4-44EA-B88B97243122}</UniqueIdentifier>
@@ -8790,6 +8805,9 @@
     <ClCompile Include="src\image\tiff\tiff.cpp">
       <Filter>src\image\tiff</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\tilesheet\tilesheet.cpp">
+      <Filter>src\image\tilesheet</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\transfer\transfer.cpp">
       <Filter>src\image\transfer</Filter>
     </ClCompile>
@@ -10347,6 +10365,9 @@
     <ClCompile Include="src\play\stances\stances.cpp">
       <Filter>src\play\stances</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\standing\standing.cpp">
+      <Filter>src\play\standing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\stenciling\stenciling.cpp">
       <Filter>src\play\stenciling</Filter>
     </ClCompile>
@@ -11850,8 +11871,14 @@
     <ClCompile Include="src\workshop\templating\templating.cpp">
       <Filter>src\workshop\templating</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\tileplaces\tileplaces.cpp">
+      <Filter>src\workshop\tileplaces</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\tiles\tiles.cpp">
       <Filter>src\workshop\tiles</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\tilesheets\tilesheets.cpp">
+      <Filter>src\workshop\tilesheets</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\toning\toning.cpp">
       <Filter>src\workshop\toning</Filter>
@@ -12176,6 +12203,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\table\table.cpp">
       <Filter>src\workshop\views\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\tilesheets\tilesheets.cpp">
+      <Filter>src\workshop\views\tilesheets</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\tone\tone.cpp">
       <Filter>src\workshop\views\tone</Filter>
@@ -14723,6 +14753,9 @@
     <ClInclude Include="src\image\tiff\tiff.h">
       <Filter>src\image\tiff</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\tilesheet\tilesheet.h">
+      <Filter>src\image\tilesheet</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\transfer\transfer.h">
       <Filter>src\image\transfer</Filter>
     </ClInclude>
@@ -16340,6 +16373,9 @@
     <ClInclude Include="src\play\stances\stances.h">
       <Filter>src\play\stances</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\standing\standing.h">
+      <Filter>src\play\standing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\stenciling\stenciling.h">
       <Filter>src\play\stenciling</Filter>
     </ClInclude>
@@ -17897,8 +17933,14 @@
     <ClInclude Include="src\workshop\templating\templating.h">
       <Filter>src\workshop\templating</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\tileplaces\tileplaces.h">
+      <Filter>src\workshop\tileplaces</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\tiles\tiles.h">
       <Filter>src\workshop\tiles</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\tilesheets\tilesheets.h">
+      <Filter>src\workshop\tilesheets</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\toning\toning.h">
       <Filter>src\workshop\toning</Filter>
@@ -18223,6 +18265,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\table\table.h">
       <Filter>src\workshop\views\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\tilesheets\tilesheets.h">
+      <Filter>src\workshop\views\tilesheets</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\tone\tone.h">
       <Filter>src\workshop\views\tone</Filter>

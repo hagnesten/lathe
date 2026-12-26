@@ -812,6 +812,7 @@ SOURCES = \
 	src/image/texels/texels.cpp \
 	src/image/tga/tga.cpp \
 	src/image/tiff/tiff.cpp \
+	src/image/tilesheet/tilesheet.cpp \
 	src/image/transfer/transfer.cpp \
 	src/image/webp/guessing/guessing.cpp \
 	src/image/webp/lossless/lossless.cpp \
@@ -1359,6 +1360,7 @@ SOURCES = \
 	src/play/speakers/speakers.cpp \
 	src/play/splats/splats.cpp \
 	src/play/stances/stances.cpp \
+	src/play/standing/standing.cpp \
 	src/play/stenciling/stenciling.cpp \
 	src/play/stepping/stepping.cpp \
 	src/play/still_models/still_models.cpp \
@@ -1860,7 +1862,9 @@ SOURCES = \
 	src/workshop/takes/takes.cpp \
 	src/workshop/targeting/targeting.cpp \
 	src/workshop/templating/templating.cpp \
+	src/workshop/tileplaces/tileplaces.cpp \
 	src/workshop/tiles/tiles.cpp \
+	src/workshop/tilesheets/tilesheets.cpp \
 	src/workshop/toning/toning.cpp \
 	src/workshop/toolbar/toolbar.cpp \
 	src/workshop/trailing/trailing.cpp \
@@ -1969,6 +1973,7 @@ SOURCES = \
 	src/workshop/views/stepping/stepping.cpp \
 	src/workshop/views/tabbing/tabbing.cpp \
 	src/workshop/views/table/table.cpp \
+	src/workshop/views/tilesheets/tilesheets.cpp \
 	src/workshop/views/tone/tone.cpp \
 	src/workshop/views/tree/tree.cpp \
 	src/workshop/views/turned/turned.cpp \
@@ -2819,6 +2824,7 @@ HEADERS = \
 	src/image/texels/texels.h \
 	src/image/tga/tga.h \
 	src/image/tiff/tiff.h \
+	src/image/tilesheet/tilesheet.h \
 	src/image/transfer/transfer.h \
 	src/image/webp/guessing/guessing.h \
 	src/image/webp/lossless/lossless.h \
@@ -3371,6 +3377,7 @@ HEADERS = \
 	src/play/speakers/speakers.h \
 	src/play/splats/splats.h \
 	src/play/stances/stances.h \
+	src/play/standing/standing.h \
 	src/play/stenciling/stenciling.h \
 	src/play/stepping/stepping.h \
 	src/play/still_models/still_models.h \
@@ -3890,7 +3897,9 @@ HEADERS = \
 	src/workshop/takes/takes.h \
 	src/workshop/targeting/targeting.h \
 	src/workshop/templating/templating.h \
+	src/workshop/tileplaces/tileplaces.h \
 	src/workshop/tiles/tiles.h \
+	src/workshop/tilesheets/tilesheets.h \
 	src/workshop/toning/toning.h \
 	src/workshop/toolbar/toolbar.h \
 	src/workshop/trailing/trailing.h \
@@ -3999,6 +4008,7 @@ HEADERS = \
 	src/workshop/views/stepping/stepping.h \
 	src/workshop/views/tabbing/tabbing.h \
 	src/workshop/views/table/table.h \
+	src/workshop/views/tilesheets/tilesheets.h \
 	src/workshop/views/tone/tone.h \
 	src/workshop/views/tree/tree.h \
 	src/workshop/views/turned/turned.h \

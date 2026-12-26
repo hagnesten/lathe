@@ -30,6 +30,8 @@ namespace program {
 
 	void editing_tree_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 
+	void editing_tiles_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
+
 	void editing_graph_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 
 	void editing_profile_browse ( doing_state& state, workshop::shell& made, os::window* shown );

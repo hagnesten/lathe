@@ -17,6 +17,7 @@
 #include "workshop/turning/turning.h"
 #include "workshop/cels/cels.h"
 #include "workshop/dicing/dicing.h"
+#include "workshop/tilesheets/tilesheets.h"
 #include "workshop/charts/charts.h"
 #include "workshop/lampwork/lampwork.h"
 #include "workshop/previewing/previewing.h"
@@ -623,6 +624,7 @@ namespace workshop {
 		cels_view cels;
 		cels_seen celled;
 		dicing_view dicing;
+		tilesheet_cut sheet_cut;
 		lamp_check lampwork;
 		previewing_state previewing;
 		shelving_state shelving;

@@ -61,6 +61,7 @@ namespace play {
 		int32_t run = TILEWORK_NONE;
 		int32_t form = TILEWORK_NONE;
 		int32_t blend = TILEWORK_NONE;
+		int32_t object = TILEWORK_NONE;
 
 	};
 
@@ -82,6 +83,7 @@ namespace play {
 		stock::list < tilework_fit > fits;
 		stock::list < tilework_tile > tiles;
 		stock::list < tilework_stamp > stamps;
+		stock::list < stock::text > objects;
 
 	};
 
@@ -131,6 +133,10 @@ namespace play {
 	const char* tilework_fit_line ( const stock::lines_document& read, int32_t line, tilework_rules& out );
 
 	const char* tilework_join_line ( const stock::lines_document& read, int32_t line, tilework_rules& out );
+
+	const char* tilework_place_line ( const stock::lines_document& read, int32_t line, tilework_rules& out );
+
+	const stock::text* tilework_object ( const tilework_rules& rules, uint32_t tile );
 
 	const char* tilework_stamp_line ( const stock::lines_document& read, int32_t line, tilework_rules& out );
 

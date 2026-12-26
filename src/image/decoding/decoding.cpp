@@ -17,6 +17,7 @@
 #include "image/jpeg/jpeg.h"
 #include "image/tga/tga.h"
 #include "image/tiff/tiff.h"
+#include "image/tilesheet/tilesheet.h"
 #include "image/bmp/bmp.h"
 #include "image/convert/convert.h"
 #include "ink/svg/svg.h"
@@ -79,7 +80,7 @@ image::decoding_kind image::decoding_sniff ( const uint8_t* bytes, int64_t size 
 bool image::decoding_split ( const stock::text& path, stock::text& file, stock::text& part ) {
 
 	int32_t mark = path.find_last ( DECODING_MARK );
-	const char* keys [ 4 ] = { "layer=", "slice=", "grid=", "frames=" };
+	const char* keys [ 5 ] = { "layer=", "slice=", "grid=", "frames=", "tiles=" };
 
 	file = path;
 	part = stock::text ( );
@@ -127,9 +128,9 @@ bool image::decoding_part_read ( const char* part, decoding_part& out, stock::te
 	out.key = whole.part ( 0, equals );
 	out.value = whole.part ( equals + 1, whole.size ( ) - equals - 1 );
 
-	if ( !( out.key == "layer" ) && !( out.key == "slice" ) && !( out.key == "grid" ) && !( out.key == "frames" ) ) {
+	if ( !( out.key == "layer" ) && !( out.key == "slice" ) && !( out.key == "grid" ) && !( out.key == "frames" ) && !( out.key == "tiles" ) ) {
 
-		why = stock::writer ( ).add ( "a picture part is layer=, slice=, grid= or frames=, not " ).add ( out.key ).letter ( '=' ).take ( );
+		why = stock::writer ( ).add ( "a picture part is layer=, slice=, grid=, frames= or tiles=, not " ).add ( out.key ).letter ( '=' ).take ( );
 
 		return false;
 
@@ -223,6 +224,19 @@ bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part
 
 	decoding_kind kind = decoding_sniff ( bytes, size );
 	bool fine = false;
+
+	if ( asked.key == "tiles" ) {
+
+		tilesheet sheet;
+
+		if ( !tilesheet_read ( bytes, size, asked.value.get ( ), sheet, why ) )
+			return false;
+
+		out = stock::move ( sheet.pixels );
+
+		return true;
+
+	}
 
 	if ( kind == decoding_kind::ASEPRITE || kind == decoding_kind::GIF || webp_moves ( bytes, size ) || ktx_moves ( bytes, size ) ) {
 

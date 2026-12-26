@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "code/loader/host/host.h"
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
 
@@ -8,7 +9,7 @@
 
 namespace play {
 
-	void laying_add ( world::schedule& plan, const world::type_registry* types );
+	void laying_add ( world::schedule& plan, const world::type_registry* types, code::module_output* output = nullptr );
 
 	void laying_tick ( world::system_context& context );
 

@@ -103,6 +103,12 @@ void world::commands_attach ( command_list& into, entity child, entity parent, b
 
 }
 
+void world::commands_belong ( command_list& into, entity which, entity with ) {
+
+	commands_push ( into, command_kind::BELONG, which, TYPES_NONE ).other = with;
+
+}
+
 void world::commands_destroy ( command_list& into, entity which ) {
 
 	commands_push ( into, command_kind::DESTROY, which, TYPES_NONE );
@@ -318,6 +324,12 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 			case command_kind::DESTROY:
 
 				hierarchy_destroy_tree ( in, target );
+
+				break;
+
+			case command_kind::BELONG:
+
+				beside_mark ( in, target, beside_of ( in, commands_made ( created [ at.list ], one.other ) ) );
 
 				break;
 

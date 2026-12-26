@@ -183,7 +183,7 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 	made.scene.over = over;
 
-	if ( over && ui.pointer.wheel != 0.0f ) {
+	if ( over && ui.pointer.wheel != 0.0f && !views_palette_wheel ( made, x, y, width, height ) ) {
 
 		double wx = 0.0;
 		double wy = 0.0;

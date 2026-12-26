@@ -71,6 +71,7 @@ namespace workshop {
 		int32_t from_x = 0;
 		int32_t from_y = 0;
 		int32_t sheet_from = -1;
+		int32_t sheet_row = 0;
 		bool stroking = false;
 		uint64_t id = 0;
 		stock::text before;

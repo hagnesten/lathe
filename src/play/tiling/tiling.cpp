@@ -31,6 +31,7 @@ bool play::tiling_read ( const world::world& in, world::entity one, tiling_map& 
 	out.smooth = cell [ 56 ] != 0;
 	out.solid = cell [ 57 ] != 0;
 	out.joined = cell [ 58 ] != 0;
+	out.placed = cell [ 59 ] != 0;
 	stock::bytes_copy ( &out.layer, cell + 60, 4 );
 	stock::bytes_copy ( &rules, cell + 64, 8 );
 	stock::bytes_copy ( out.art, cell + 72, 8 );
@@ -564,6 +565,12 @@ play::tiling_range play::tiling_visible ( const tiling_map& map, double low_x, d
 
 }
 
+bool play::tiling_stood_for ( const tiling_map& map, const tilework_rules* rules, uint32_t tile ) {
+
+	return rules && map.placed && tilework_object ( *rules, tile );
+
+}
+
 void play::tiling_pictures ( const world::world& in, world::entity one, const world::placed_transform& placed, const drawing_frame& frame, stock::list < code::module_picture >& out ) {
 
 	tiling_map map;
@@ -643,7 +650,7 @@ void play::tiling_pictures ( const world::world& in, world::entity one, const wo
 
 			tiling_middle ( map, x, y, lx, ly );
 
-			if ( value == 0 || out.count ( ) >= TILING_DRAWN_MOST || lx < low_x || lx > high_x || ly < low_y || ly > high_y )
+			if ( value == 0 || tiling_stood_for ( map, rules, value ) || out.count ( ) >= TILING_DRAWN_MOST || lx < low_x || lx > high_x || ly < low_y || ly > high_y )
 				continue;
 
 			code::module_picture made;
@@ -683,30 +690,83 @@ void play::tiling_pictures ( const world::world& in, world::entity one, const wo
 
 }
 
-void play::tiling_solid_rects ( const tiling_map& map, const tilework_rules* rules, stock::list < tiling_rect >& out ) {
+void play::tiling_solid_rects ( const tiling_map& map, const tilework_rules* rules, stock::list < tiling_rect >& out, const tiling_range* within ) {
+
+	tiling_range all = tiling_stored ( map, within );
+	int32_t across = static_cast < int32_t > ( all.last_x - all.first_x );
+	int32_t down = static_cast < int32_t > ( all.last_y - all.first_y );
 
 	out.clear ( );
-
-	int32_t across = static_cast < int32_t > ( stock::min ( map.width, map.stored_width ) );
-	int32_t down = static_cast < int32_t > ( stock::min ( map.height, map.stored_height ) );
 
 	if ( !map.cells || across <= 0 || down <= 0 )
 		return;
 
 	stock::list < uint8_t > free;
+	stock::list < uint8_t > kinds;
 
 	free.fill ( across * down, 0 );
+	tiling_kinds ( rules, kinds );
 
-	for ( int32_t i = 0; i < free.count ( ); i++ ) {
+	for ( int32_t y = 0; y < down; y++ )
+		tiling_row_kinds ( map, kinds, static_cast < int32_t > ( all.first_x ), static_cast < int32_t > ( all.first_y ) + y, across, free.data ( ) + y * across );
 
-		uint32_t tile = tiling_at ( map, i % across, i / across );
-		tilework_tile kind = rules ? tilework_of ( *rules, tile ) : tilework_tile ( );
+	for ( uint8_t& kind : free )
+		kind = kind == TILING_WHOLE;
 
-		free [ i ] = tile != 0 && !kind.open && kind.form == TILEWORK_NONE;
+	tiling_cover ( free, across, down, !tiling_hex ( map ), out );
+
+	for ( tiling_rect& one : out ) {
+
+		one.x += static_cast < int32_t > ( all.first_x );
+		one.y += static_cast < int32_t > ( all.first_y );
 
 	}
 
-	tiling_cover ( free, across, down, !tiling_hex ( map ), out );
+}
+
+play::tiling_range play::tiling_stored ( const tiling_map& map, const tiling_range* within ) {
+
+	tiling_range made;
+
+	made.last_x = stock::min ( map.width, map.stored_width );
+	made.last_y = stock::min ( map.height, map.stored_height );
+
+	if ( within ) {
+
+		made.first_x = stock::max < int64_t > ( within->first_x, 0 );
+		made.first_y = stock::max < int64_t > ( within->first_y, 0 );
+		made.last_x = stock::min ( made.last_x, within->last_x );
+		made.last_y = stock::min ( made.last_y, within->last_y );
+
+	}
+
+	return made;
+
+}
+
+void play::tiling_kinds ( const tilework_rules* rules, stock::list < uint8_t >& out ) {
+
+	out.fill ( rules ? stock::max ( rules->tiles.count ( ), 1 ) : 1, TILING_WHOLE );
+	out [ 0 ] = TILING_NOTHING;
+
+	for ( int32_t i = 1; i < out.count ( ); i++ )
+		out [ i ] = rules->tiles [ i ].form != TILEWORK_NONE ? TILING_FORMED : rules->tiles [ i ].open ? TILING_NOTHING : TILING_WHOLE;
+
+}
+
+void play::tiling_row_kinds ( const tiling_map& map, const stock::list < uint8_t >& kinds, int32_t x, int32_t y, int32_t count, uint8_t* out ) {
+
+	const uint8_t* row = map.cells + ( static_cast < uint64_t > ( y ) * map.stored_width + static_cast < uint32_t > ( x ) ) * 2;
+	const uint8_t* known = kinds.data ( );
+	int32_t most = kinds.count ( );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		int32_t tile = row [ i * 2 ] | row [ i * 2 + 1 ] << 8;
+
+		out [ i ] = tile < most ? known [ tile ] : static_cast < uint8_t > ( TILING_WHOLE );
+
+	}
 
 }
 
@@ -791,21 +851,23 @@ void play::tiling_shapes ( const tiling_map& map, const stock::list < tiling_rec
 
 }
 
-void play::tiling_solids ( const tiling_map& map, stock::list < tiling_solid >& out ) {
+void play::tiling_solids ( const tiling_map& map, stock::list < tiling_solid >& out, const tiling_range* within ) {
 
 	const tilework_rules* rules = tiling_rules ( map );
 	stock::list < tiling_rect > rects;
 
 	out.clear ( );
-	tiling_solid_rects ( map, rules, rects );
+	tiling_solid_rects ( map, rules, rects, within );
 	tiling_shapes ( map, rects, out );
 
 	if ( !rules || rules->forms.empty ( ) || !map.cells )
 		return;
 
-	for ( int32_t y = 0; y < static_cast < int32_t > ( map.height ); y++ ) {
+	tiling_range all = tiling_stored ( map, within );
 
-		for ( int32_t x = 0; x < static_cast < int32_t > ( map.width ); x++ ) {
+	for ( int32_t y = static_cast < int32_t > ( all.first_y ); y < static_cast < int32_t > ( all.last_y ); y++ ) {
+
+		for ( int32_t x = static_cast < int32_t > ( all.first_x ); x < static_cast < int32_t > ( all.last_x ); x++ ) {
 
 			int32_t form = tilework_of ( *rules, tiling_at ( map, x, y ) ).form;
 

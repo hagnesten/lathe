@@ -10,7 +10,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 
-void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, stock::list < float >& points, stock::list < int32_t >& counts ) {
+void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, stock::list < float >& points, stock::list < int32_t >& counts, const shadowing_reach* reach ) {
 
 	points.clear ( );
 	counts.clear ( );
@@ -31,7 +31,7 @@ void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, st
 			if ( !framing_shown ( in, chunk.ids [ r ], frame.sees ) || shadowing_source ( in, chunk.ids [ r ] ) == lathe::SHADOW_2D_NONE )
 				continue;
 
-			shadowing_tiles ( in, chunk.ids [ r ], drawing_place ( in, chunk.ids [ r ] ), frame, points, counts );
+			shadowing_tiles ( in, chunk.ids [ r ], drawing_place ( in, chunk.ids [ r ] ), frame, points, counts, reach );
 			trimming_casters ( in, chunk.ids [ r ], frame, first_point, first_count, memory, points, counts );
 
 		}
@@ -99,16 +99,84 @@ uint32_t play::shadowing_source ( const world::world& in, world::entity one ) {
 
 }
 
-void play::shadowing_tiles ( const world::world& in, world::entity one, const world::placed_transform& placed, const drawing_frame& frame, stock::list < float >& points, stock::list < int32_t >& counts ) {
+void play::shadowing_tiles ( const world::world& in, world::entity one, const world::placed_transform& placed, const drawing_frame& frame, stock::list < float >& points, stock::list < int32_t >& counts, const shadowing_reach* reach ) {
 
 	stock::list < tiling_solid > solids;
+	tiling_range within;
 	tiling_map map;
 
 	if ( !tiling_read ( in, one, map ) || !map.solid )
 		return;
 
-	tiling_solids ( map, solids );
+	tiling_solids ( map, solids, reach && shadowing_range ( map, placed, *reach, within ) ? &within : nullptr );
 	shadowing_solids ( solids, placed, frame, points, counts );
+
+}
+
+bool play::shadowing_reached ( const stock::list < graphics::flat_light >& lamps, const drawing_frame& frame, shadowing_reach& out ) {
+
+	bool any = false;
+
+	if ( !( frame.scale > 0.0f ) )
+		return false;
+
+	for ( const graphics::flat_light& lamp : lamps ) {
+
+		if ( !lamp.shadows )
+			continue;
+
+		if ( lamp.kind == graphics::flat_light_kind::SUN )
+			return false;
+
+		float far = lamp.radius + lamp.soft + lamp.half [ 0 ] + lamp.half [ 1 ];
+
+		if ( lamp.center [ 0 ] + far < frame.left || lamp.center [ 0 ] - far > frame.left + frame.width || lamp.center [ 1 ] + far < frame.top || lamp.center [ 1 ] - far > frame.top + frame.height )
+			continue;
+
+		double x = frame.x + static_cast < double > ( ( lamp.center [ 0 ] - frame.left - frame.width * 0.5f ) / frame.scale );
+		double y = frame.y - static_cast < double > ( ( lamp.center [ 1 ] - frame.top - frame.height * 0.5f ) / frame.scale );
+		double wide = static_cast < double > ( far / frame.scale );
+
+		out.low_x = any ? stock::min ( out.low_x, x - wide ) : x - wide;
+		out.low_y = any ? stock::min ( out.low_y, y - wide ) : y - wide;
+		out.high_x = any ? stock::max ( out.high_x, x + wide ) : x + wide;
+		out.high_y = any ? stock::max ( out.high_y, y + wide ) : y + wide;
+		any = true;
+
+	}
+
+	return any;
+
+}
+
+bool play::shadowing_range ( const tiling_map& map, const world::placed_transform& placed, const shadowing_reach& reach, tiling_range& out ) {
+
+	double low_x = 0.0;
+	double low_y = 0.0;
+	double high_x = 0.0;
+	double high_y = 0.0;
+
+	if ( !( map.cell [ 0 ] > 0.0f ) || !( map.cell [ 1 ] > 0.0f ) )
+		return false;
+
+	for ( int32_t corner = 0; corner < 4; corner++ ) {
+
+		double x = 0.0;
+		double y = 0.0;
+
+		if ( !tiling_unplace ( placed, ( corner & 1 ) ? reach.high_x : reach.low_x, ( corner & 2 ) ? reach.high_y : reach.low_y, x, y ) )
+			return false;
+
+		low_x = corner == 0 ? x : stock::min ( low_x, x );
+		low_y = corner == 0 ? y : stock::min ( low_y, y );
+		high_x = corner == 0 ? x : stock::max ( high_x, x );
+		high_y = corner == 0 ? y : stock::max ( high_y, y );
+
+	}
+
+	out = tiling_visible ( map, low_x - map.cell [ 0 ], low_y - map.cell [ 1 ], high_x + map.cell [ 0 ], high_y + map.cell [ 1 ] );
+
+	return true;
 
 }
 

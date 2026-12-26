@@ -22,7 +22,8 @@ namespace world {
 		EMIT,
 		FORGET,
 		BESIDE,
-		SHUT
+		SHUT,
+		BELONG
 
 	};
 
@@ -83,6 +84,8 @@ namespace world {
 	void commands_shut ( command_list& into, uint64_t scene );
 
 	void commands_attach ( command_list& into, entity child, entity parent, bool stay );
+
+	void commands_belong ( command_list& into, entity which, entity with );
 
 	void commands_destroy ( command_list& into, entity which );
 

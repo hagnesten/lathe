@@ -200,6 +200,18 @@ void program::editing_material_browse ( const doing_state& state, workshop::shel
 
 }
 
+void program::editing_tiles_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	uint32_t tile = made.sheet_cut.browse;
+	stock::text relative;
+
+	made.sheet_cut.browse = 0;
+
+	if ( editing_pick_inside ( state, made, shown, "Pick a pattern", "Patterns", "*.pattern", relative ) )
+		workshop::shell_act ( made, workshop::action_line ( "tiles_place" ).entity ( "id", made.selected ).number ( "tile", tile ).text ( "pattern", relative ) );
+
+}
+
 void program::editing_tree_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
 
 	stock::text field = made.planting.browse;

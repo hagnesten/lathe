@@ -42,6 +42,7 @@ namespace world {
 		uint32_t shown_for = 0;
 		int32_t boxes = 0;
 		bool spare = false;
+		bool hidden = false;
 
 	};
 

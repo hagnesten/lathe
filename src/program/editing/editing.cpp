@@ -933,6 +933,9 @@ void program::editing_assets ( doing_state& state, workshop::shell& made, graphi
 		play::casting_forget ( one );
 		play::cel_forget ( one );
 
+		if ( made.doc && !made.play.playing )
+			workshop::tilesheets_follow ( *made.doc, root, one );
+
 		bool heard = play::hearing_reload ( made.play.playing ? made.play.hearing : made.trying.hearing, one );
 		bool shown = play::screening_reload ( made.play.films, one );
 		bool rows = editing_tables ( state, made, workshop::querying_relative ( root, one ) );
@@ -1802,6 +1805,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( !made.planting.browse.empty ( ) && feed.empty ( ) )
 			editing_tree_browse ( state, made, shown );
+
+		if ( made.sheet_cut.browse && feed.empty ( ) )
+			editing_tiles_browse ( state, made, shown );
 
 		if ( !made.graphing.browse.empty ( ) && feed.empty ( ) )
 			editing_graph_browse ( state, made, shown );

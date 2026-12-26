@@ -105,19 +105,98 @@ void play::tilerims_split ( const tilerims_side& side, const tilerims_point* nea
 
 }
 
+int32_t play::tilerims_beside ( const tiling_map& map, int32_t stride, int32_t out [ 4 ] [ TILEWORK_CORNERS_MOST ] ) {
+
+	stock::vector2 corners [ TILEWORK_CORNERS_MOST ];
+	int32_t count = tiling_outline ( map, 1, 1, corners );
+
+	for ( int32_t parity = 0; parity < 4; parity++ ) {
+
+		int32_t x = 2 + ( parity & 1 );
+		int32_t y = 2 + ( parity >> 1 );
+		double middle_x = 0.0;
+		double middle_y = 0.0;
+
+		tiling_middle ( map, x, y, middle_x, middle_y );
+
+		for ( int32_t i = 0; i < count; i++ ) {
+
+			double wanted_x = middle_x + corners [ i ].x + corners [ ( i + 1 ) % count ].x;
+			double wanted_y = middle_y + corners [ i ].y + corners [ ( i + 1 ) % count ].y;
+			double nearest = 0.0;
+			bool any = false;
+
+			for ( int32_t k = 0; k < 9; k++ ) {
+
+				int32_t beside_x = x;
+				int32_t beside_y = y;
+				double at_x = 0.0;
+				double at_y = 0.0;
+
+				if ( !tiling_neighbor ( map, k / 3, k % 3, beside_x, beside_y ) || ( beside_x == x && beside_y == y ) )
+					continue;
+
+				tiling_middle ( map, beside_x, beside_y, at_x, at_y );
+
+				double far = stock::abs ( at_x - wanted_x ) + stock::abs ( at_y - wanted_y );
+
+				if ( any && far >= nearest )
+					continue;
+
+				any = true;
+				nearest = far;
+				out [ parity ] [ i ] = ( beside_y - y ) * stride + beside_x - x;
+
+			}
+
+		}
+
+	}
+
+	return count;
+
+}
+
 void play::tilerims_sides ( const tiling_map& map, stock::list < tilerims_side >& out ) {
 
 	const tilework_rules* rules = tiling_rules ( map );
 	bool shaped = rules && !rules->forms.empty ( );
+	tiling_range all = tiling_stored ( map, nullptr );
+	int32_t across = static_cast < int32_t > ( all.last_x );
+	int32_t down = static_cast < int32_t > ( all.last_y );
+	int32_t stride = across + 2;
+	int32_t beside [ 4 ] [ TILEWORK_CORNERS_MOST ] = { };
+	int32_t whole = tilerims_beside ( map, stride, beside );
+	stock::list < uint8_t > kinds;
+	stock::list < uint8_t > cells;
 
-	for ( int32_t y = 0; y < static_cast < int32_t > ( map.height ); y++ ) {
+	tiling_kinds ( rules, kinds );
+	cells.fill ( stride * ( down + 2 ), TILING_NOTHING );
 
-		for ( int32_t x = 0; x < static_cast < int32_t > ( map.width ); x++ ) {
+	for ( int32_t y = 0; y < down; y++ )
+		tiling_row_kinds ( map, kinds, 0, y, across, cells.data ( ) + ( y + 1 ) * stride + 1 );
+
+	for ( int32_t y = 0; y < down; y++ ) {
+
+		for ( int32_t x = 0; x < across; x++ ) {
 
 			tilerims_point corners [ TILEWORK_CORNERS_MOST ];
 			tilerims_point near [ TILERIMS_NEAR_MOST ];
-			int32_t count = tilerims_cell ( map, rules, x, y, corners );
+			const uint8_t* kind = cells.data ( ) + ( y + 1 ) * stride + x + 1;
+			const int32_t* to = beside [ ( y & 1 ) * 2 + ( x & 1 ) ];
+			int32_t hidden = 0;
 			int32_t around = 0;
+
+			if ( *kind == TILING_NOTHING )
+				continue;
+
+			for ( int32_t i = 0; *kind == TILING_WHOLE && i < whole; i++ )
+				hidden |= kind [ to [ i ] ] == TILING_WHOLE ? 1 << i : 0;
+
+			if ( hidden == ( 1 << whole ) - 1 )
+				continue;
+
+			int32_t count = tilerims_cell ( map, rules, x, y, corners );
 
 			for ( int32_t i = 0; shaped && count > 0 && i < 9; i++ ) {
 
@@ -132,6 +211,9 @@ void play::tilerims_sides ( const tiling_map& map, stock::list < tilerims_side >
 			for ( int32_t i = 0; i < count; i++ ) {
 
 				tilerims_side side;
+
+				if ( hidden & 1 << i )
+					continue;
 
 				side.from = corners [ i ];
 				side.to = corners [ ( i + 1 ) % count ];

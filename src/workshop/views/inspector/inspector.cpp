@@ -20,6 +20,7 @@
 #include "animation/posing/posing.h"
 #include "workshop/views/parameters/parameters.h"
 #include "workshop/views/singles/singles.h"
+#include "workshop/views/tilesheets/tilesheets.h"
 #include "workshop/views/curve/curve.h"
 #include "workshop/views/cels/cels.h"
 #include "workshop/views/lamps/lamps.h"
@@ -412,6 +413,12 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 
 	if ( !views_field_wanted ( in.types.types [ type ], field, cell ) )
 		return;
+
+	if ( type == in.types.tile_map_2d && field.name == "columns" )
+		views_tilesheets_row ( made, in, one, pending );
+
+	if ( type == in.types.tile_map_2d && field.name == "art" )
+		views_tilesheets_places ( made, in, one, pending );
 
 	if ( type == in.types.heights_3d && field.name == "picture" ) {
 

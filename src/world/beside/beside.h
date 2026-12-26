@@ -32,6 +32,8 @@ namespace world {
 
 	void beside_belong ( world& in, entity made, uint64_t name );
 
+	void beside_mark ( world& in, entity made, uint32_t number );
+
 	bool beside_run ( const world& in, const query& of, uint32_t number, int32_t from, query_chunk& block );
 
 	pattern_library* beside_library ( world& in, uint64_t name );

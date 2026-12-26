@@ -305,6 +305,8 @@ A `tile_map_2d` lays its tiles out from the entity's place: tile 0, 0 has its bo
 
 With `solid` on, every painted tile collides in 2D physics ([physics.md](physics.md)) as part of a static body on the map's `layer`. The painted cells are merged into as few boxes as a row-by-row sweep finds, each run across a row grown down over the rows that repeat it, so a floor of any tiles is one box however long, and a body slides along it without catching on seams. Collision events name the map's entity. The scene view outlines the boxes in green when the map is selected.
 
+A map is at most 4096 cells on a side. Drawing one costs only what is in view, and so do the shadows of its tiles, except under a sun or a [`flood_2d`](#flood-light), which reach the whole map. Two things do grow with the map. Its cells take two bytes each in memory and four letters each in the scene file, so a full 4096 by 4096 map makes a scene of 67 MB. And when a tile of a solid map changes while the game plays, the collisions of that whole map are worked out again. For a large world, or one that is dug and built in play, lay several maps of 256 to 1024 cells side by side: then a change works out only the map it is in, and the maps can be split over scenes that are loaded near the player.
+
 #### Diamond and hexagon grids
 
 `grid` sets the shape of a map's cells. `cell` is always the width and height of one cell, from side to side.
@@ -340,9 +342,20 @@ For characters that find their own way through a map, see [Tile maps](navigation
 | `run 9 12 rate 6` | Wherever tile 9 is painted, tiles 9 to 12 are shown in turn, 6 a second, on the game's clock |
 | `tile 3 open` | Tile 3 does not collide on a `solid` map |
 | `tile 4 shape 0 0 1 0 1 1` | Tile 4 collides as this shape: 3 to 8 corners in order around it, bending one way, each an x and a y from 0, 0 at the bottom left of the cell to 1, 1 at the top right. It turns and flips with the tile |
+| `place 7 "patterns/chest.pattern"` | Wherever tile 7 is painted, a copy of that pattern stands when the game plays, [below](#tiles-that-place-patterns) |
 | `stamp "hut" 3 2 1 2 3 5 0 7` | A stamp for the [editor's brush](editor.md#stamps): its name, how many cells across and down, then its tiles row by row from the top, 0 for an empty cell. `odd` before the tiles marks one taken from an odd row or column of a hexagon map |
 
 Painting any tile of a blend lays the one that fits, and the cells around it change to match. A hexagon has two neighbors above, two beside and two below in `hex_rows`, so its fits read `"11" "11" "11"`; in `hex_columns` it has three above, counting the upper left and right, none beside and three below, `"111" "" "111"`. A file with a mistake is not used, and the palette says which line is wrong and why.
+
+#### Tiles that place patterns
+
+A tile can stand for a whole thing: a chest, a torch with its light, an enemy. Give the tile a [pattern](editor.md#patterns) in the Tile places row of the inspector, with `tiles_place id=@... tile=7 pattern=patterns/chest.pattern`, or with a `place` line in the rules file. Then paint it like any other tile. In the editor the map shows the tile's picture, and the palette marks such tiles with a dot. When the game starts, each painted cell gets a copy of the pattern at its middle, turned with the map, and the tile's own picture is no longer drawn. The tile does not collide, unless a `tile` line gives it a shape; the copy brings its own colliders.
+
+Each copy carries a `tile_object_2d` with the `map`, `x`, `y` and `tile` it came from. A copy belongs to the scene of its map and goes when that scene goes. When a `lay_2d` event changes the cell, the copy goes too, and a copy stands wherever the event lays a tile that places one. A copy the game takes away, such as a chest that was opened, stays away until its tile is laid again. In a network game the server places the copies and the players receive them as they do everything else. Up to 65,536 copies stand at a time, over all maps.
+
+![Painting a vault in the scene view: the chest tile picked in the palette, dots on the four tiles that place patterns, and the chest's pattern named in the inspector](../media/tile-patterns.png)
+
+![The same vault in the game: torches and crystals that give light, chests and pots that cast shadows, each a copy of its pattern](../media/tile-patterns-game.png)
 
 #### Tiles in game code
 

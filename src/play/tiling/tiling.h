@@ -16,6 +16,9 @@
 #define TILING_FLIP_X 1u
 #define TILING_FLIP_Y 2u
 #define TILING_FLIP_DIAGONAL 4u
+#define TILING_NOTHING 0
+#define TILING_WHOLE 1
+#define TILING_FORMED 2
 
 namespace play {
 
@@ -38,6 +41,7 @@ namespace play {
 		bool smooth = false;
 		bool solid = false;
 		bool joined = false;
+		bool placed = false;
 		uint32_t layer = 0;
 
 	};
@@ -108,9 +112,17 @@ namespace play {
 
 	tiling_range tiling_visible ( const tiling_map& map, double low_x, double low_y, double high_x, double high_y );
 
+	bool tiling_stood_for ( const tiling_map& map, const tilework_rules* rules, uint32_t tile );
+
 	void tiling_pictures ( const world::world& in, world::entity one, const world::placed_transform& placed, const drawing_frame& frame, stock::list < code::module_picture >& out );
 
-	void tiling_solid_rects ( const tiling_map& map, const tilework_rules* rules, stock::list < tiling_rect >& out );
+	void tiling_solid_rects ( const tiling_map& map, const tilework_rules* rules, stock::list < tiling_rect >& out, const tiling_range* within = nullptr );
+
+	tiling_range tiling_stored ( const tiling_map& map, const tiling_range* within );
+
+	void tiling_kinds ( const tilework_rules* rules, stock::list < uint8_t >& out );
+
+	void tiling_row_kinds ( const tiling_map& map, const stock::list < uint8_t >& kinds, int32_t x, int32_t y, int32_t count, uint8_t* out );
 
 	void tiling_cover ( stock::list < uint8_t >& free, int32_t across, int32_t down, bool joins, stock::list < tiling_rect >& out );
 
@@ -118,7 +130,7 @@ namespace play {
 
 	void tiling_drawn ( const tiling_map& map, stock::list < tiling_solid >& out );
 
-	void tiling_solids ( const tiling_map& map, stock::list < tiling_solid >& out );
+	void tiling_solids ( const tiling_map& map, stock::list < tiling_solid >& out, const tiling_range* within = nullptr );
 
 	int32_t tiling_form ( const tiling_map& map, const tilework_form& form, uint32_t flips, stock::vector2* out );
 

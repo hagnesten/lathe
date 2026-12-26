@@ -332,8 +332,18 @@ A picture path can end in a part after `#`, read whenever the picture is loaded:
 | `hero.png#frames=hero.json` | The frames a [sprite sheet file](#sprite-sheets) cuts from the picture, laid out as a sheet; `#frames=hero.json,stand` gives the one named `stand` alone |
 | `props.png#frames=props.cels,crate` | One cell of a [cel sheet](play.md#cutting-a-sheet-into-cells), by its name, or by its number when it has none |
 | `tiles.png#grid=16,16,1,2` | Any picture's tiles of 16 by 16 with a margin of 1 and 2 pixels between them, packed tightly into a grid, so a sheet with gaps works as a `sprite_2d` or `tile_map_2d` sheet |
+| `ground.aseprite#tiles=16,16` | The layers of an Aseprite or Photoshop file as one [tile sheet](#tile-sheets-from-layered-art) of 16 by 16 tiles |
+| `ground.aseprite#tiles=Walls` | The Aseprite tileset named `Walls` as a tile sheet, 16 tiles across |
 
 Shipping ships the file before the `#`, and the sprite sheet file with it.
+
+### Tile sheets from layered art
+
+Tiles are often drawn with one kind to a layer: grass on one, water on the next. `#tiles=16,16` cuts such an Aseprite or Photoshop file into tiles of 16 by 16 pixels and lays the layers under each other as one sheet, the lowest layer first. Hidden layers are cut too, and an Aseprite file gives its first frame. Because the lowest layer comes first, a new layer on top adds its tiles at the end, and maps that are already painted keep theirs.
+
+With `#tiles=` and the name of an Aseprite tileset, the sheet holds that tileset in its own order, without its empty first tile, so tile 1 in Aseprite is tile 1 of the map.
+
+In the inspector of a `tile_map_2d`, type the tile's width and height in the Tile pixels row and press Cut. That sets the picture, `columns` and `rows` in one step; `tiles_sheet id=@... width=16 height=16` does the same. `path=` picks another file, or a tileset as in `path=ground.aseprite#tiles=Walls`. For a flat picture such as a PNG it cuts the sheet as it lies, with `margin=` and `spacing=` for one with gaps. When the art is saved again with more layers or tiles, the open maps take the new number of columns and rows, as one step that Undo takes back. A sheet has up to 256 columns and 256 rows and is up to 16,384 pixels on a side.
 
 ### In the editor
 
@@ -385,6 +395,7 @@ When a file says its merged image is not real, or it was saved without one, Lath
 | `hero.psd#layer=Cape` | The layer named Cape, the size of its own rectangle, hidden or not |
 | `hero.psd#layer=Body` | A group: its visible layers drawn together and cut to where they lie |
 | `hero.psd#layer=@12` | The layer whose record is twelfth from the bottom, counting from 0, for names that repeat or hold a `#` |
+| `ground.psd#tiles=32,32` | Every layer cut into tiles of 32 by 32, as one [tile sheet](#tile-sheets-from-layered-art) |
 
 ### Characters from layered art
 

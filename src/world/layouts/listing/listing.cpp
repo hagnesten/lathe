@@ -228,6 +228,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::built, built ),
 	ROWS_TYPE ( lathe::cursor, cursor, .role = type_role::RESOURCE, .clock = type_clock::FRAME ),
 	ROWS_TYPE ( lathe::lay_2d, lay_2d, .role = type_role::EVENT ),
+	ROWS_TYPE ( lathe::tile_object_2d, tile_object_2d ),
 	ROWS_TYPE ( lathe::follow_2d, follow_2d ),
 	ROWS_TYPE ( lathe::room_2d, room_2d ),
 	ROWS_TYPE ( lathe::gather_2d, gather_2d ),

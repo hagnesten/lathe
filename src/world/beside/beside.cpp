@@ -63,10 +63,16 @@ uint32_t world::beside_of ( const world& in, entity one ) {
 
 void world::beside_belong ( world& in, entity made, uint64_t name ) {
 
-	stock::list < entity > open;
-	uint32_t number = beside_home ( in, name );
+	if ( name != 0 && beside_live ( in, name ) )
+		beside_mark ( in, made, beside_home ( in, name ) );
 
-	if ( name == 0 || !made.valid ( ) || !beside_live ( in, name ) )
+}
+
+void world::beside_mark ( world& in, entity made, uint32_t number ) {
+
+	stock::list < entity > open;
+
+	if ( number == 0 || !made.valid ( ) )
 		return;
 
 	open.push ( made );

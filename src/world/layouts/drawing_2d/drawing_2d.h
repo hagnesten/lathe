@@ -187,12 +187,23 @@ namespace world {
 		ROWS_FIELD ( lathe::tile_map_2d, smooth ),
 		ROWS_FIELD ( lathe::tile_map_2d, solid, .tip = "Bodies collide with the painted tiles" ),
 		ROWS_FIELD ( lathe::tile_map_2d, joined, .tip = "A solid map collides as one outline around its tiles, so bodies slide over the places where tiles meet" ),
-		ROWS_FIELD ( lathe::tile_map_2d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::tile_map_2d, placed, .tip = "Kept by the engine: the patterns its tiles place stand in the world", .hidden = true ),
 		ROWS_FIELD ( lathe::tile_map_2d, layer ),
 		ROWS_FIELD ( lathe::tile_map_2d, rules, .asset = TYPES_ASSET_TILES, .tip = "A .tiles file that says how tiles blend, move and collide" ),
 		ROWS_FIELD ( lathe::tile_map_2d, art, .tip = "The size a tile's picture is drawn at, in units; 0, 0 is the size of a cell" ),
 		ROWS_FIELD ( lathe::tile_map_2d, grid, .names = rows_names < lathe::grid_2d_kind > ( ), .tip = "Square cells, diamonds seen from a corner, or hexagons in rows or in columns" ),
 		ROWS_FIELD ( lathe::tile_map_2d, spare_end, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::tile_object_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::tile_object_2d, map ),
+		ROWS_FIELD ( lathe::tile_object_2d, x, .tip = "The cell of the map it came from, counted from the left" ),
+		ROWS_FIELD ( lathe::tile_object_2d, y, .tip = "The row of that cell, counted from the bottom" ),
+		ROWS_FIELD ( lathe::tile_object_2d, tile, .tip = "The tile that placed it. It goes when the cell holds another tile" ),
+		ROWS_FIELD ( lathe::tile_object_2d, spare, .spare = true )
 
 	};
 
