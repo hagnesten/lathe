@@ -190,13 +190,15 @@ void play::timing_write ( const timing& with, stock::lines_writer& out ) {
 
 		}
 
+		graphics::cull_rules plain;
+
 		for ( int32_t i = 0; i < static_cast < int32_t > ( graphics::cull_rule::COUNT ); i++ ) {
 
-			if ( !with.culling.off [ i ] )
+			if ( with.culling.off [ i ] == plain.off [ i ] )
 				continue;
 
 			stock::lines_word ( out, graphics::cull_rows [ i ].name );
-			stock::lines_integer ( out, 0 );
+			stock::lines_integer ( out, with.culling.off [ i ] ? 0 : 1 );
 
 		}
 

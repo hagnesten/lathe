@@ -43,6 +43,7 @@ void graphics::eclipses_end ( mesh_drawer& drawer ) {
 	sifting_end ( state.sifts );
 	pyramids_end ( state.pyramids );
 	bodies_end ( state.bodies );
+	ledgers_end ( drawer.on, state.ledgers );
 	state = eclipse_state ( );
 
 }
@@ -52,6 +53,7 @@ void graphics::eclipses_drop ( gpu::device on, eclipse_view& of ) {
 	sifting_drop ( on, of.still );
 	sifting_drop ( on, of.moving );
 	pyramids_drop ( on, of.pyramid );
+	ledgers_drop ( on, of.ledger );
 	of = eclipse_view ( );
 
 }
@@ -71,7 +73,7 @@ void graphics::eclipses_count ( eclipse_state& state, const sift_view& from ) {
 
 bool graphics::eclipses_wanted ( const mesh_drawer& drawer, const eclipse_order& order ) {
 
-	return drawer.rules.wants ( cull_rule::CARD ) && drawer.eclipse.problem.empty ( ) && ( order.standing ? order.standing->rooms : 0 ) + order.count * ECLIPSE_ITEM >= ECLIPSE_LEAST && sifting_usable ( drawer.on ) && reveals_way ( order.light->output ) == sampling_way::PLAIN;
+	return drawer.rules.wants ( cull_rule::CARD ) && drawer.eclipse.problem.empty ( ) && ( order.standing ? order.standing->rooms : 0 ) + order.count * ECLIPSE_ITEM >= ( drawer.rules.wants ( cull_rule::DEPTH ) && order.light->lamps.count ( ) >= ECLIPSE_LAMPS ? ECLIPSE_LEAST_LIT : ECLIPSE_LEAST ) && sifting_usable ( drawer.on ) && reveals_way ( order.light->output ) == sampling_way::PLAIN;
 
 }
 
@@ -217,6 +219,7 @@ bool graphics::eclipses_draw ( mesh_drawer& drawer, gpu::commands list, const ec
 
 	into.ready = false;
 	into.laid = false;
+	into.ledger.told = false;
 
 	if ( !eclipses_wanted ( drawer, order ) )
 		return true;
@@ -269,6 +272,12 @@ bool graphics::eclipses_draw ( mesh_drawer& drawer, gpu::commands list, const ec
 		return false;
 
 	fine = eclipses_sift ( drawer, list, order, into, kept, constants );
+
+	if ( fine && into.laid && kept.shared.value && ledgers_wanted ( drawer, *into.still.table ) )
+		fine = ledgers_fill ( drawer, list, into.still, kept, *standing_store_find ( drawer.standing, *order.standing ), constants, order.depth, order.width, order.height, order.samples, into.ledger );
+	else if ( into.ledger.width > 0 )
+		ledgers_drop ( drawer.on, into.ledger );
+
 	into.samples = order.samples;
 	into.key = eclipses_key ( order.matrix, order.eye, order.pixels_high, *order.light, order.standing, order.items, order.count, order.carding );
 	into.ready = fine;

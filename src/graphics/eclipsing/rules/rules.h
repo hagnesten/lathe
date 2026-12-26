@@ -10,13 +10,15 @@ namespace graphics {
 		SHADOWS,
 		LAMPS,
 		FADING,
+		DEPTH,
+		LEDGER,
 		COUNT
 
 	};
 
 	struct cull_rules {
 
-		bool off [ static_cast < int32_t > ( cull_rule::COUNT ) ] = { };
+		bool off [ static_cast < int32_t > ( cull_rule::COUNT ) ] = { false, false, false, false, false, true };
 
 		bool wants ( cull_rule which ) const;
 

@@ -2352,7 +2352,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	pass.depth.target = gpu::texture_view ( paint.on, target.depth );
 	pass.depth.clear.depth = 0.0f;
 
-	if ( !over && target.sifted.laid )
+	if ( !over && target.sifted.laid && ( target.sifted.ledger.told || paint.meshes.rules.wants ( cull_rule::DEPTH ) ) )
 		pass.depth.load = gpu::load_choice::LOAD;
 
 	if ( !over )

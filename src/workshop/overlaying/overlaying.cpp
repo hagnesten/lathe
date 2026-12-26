@@ -38,6 +38,18 @@ void workshop::overlaying_left ( const tools::summary_frames& seen, stock::list 
 	if ( !line.empty ( ) )
 		out.push ( line.take ( ) );
 
+	line.clear ( );
+
+	if ( seen.left [ static_cast < int32_t > ( tools::profile_left::TILES ) ] > 0.0 ) {
+
+		line.add ( "lit by triangle in " );
+		overlaying_count ( line, seen.left [ static_cast < int32_t > ( tools::profile_left::TILES ) ] );
+		line.add ( " tiles" );
+		out.push ( line.take ( ) );
+		line.clear ( );
+
+	}
+
 	if ( seen.left [ static_cast < int32_t > ( tools::profile_left::WEIGHED ) ] <= 0.0 )
 		return;
 

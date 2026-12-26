@@ -579,6 +579,17 @@ Before shadows are drawn, Lathe looks at what they are for, with nothing to set 
 
 Only the last one changes what the camera sees, by a few faint pixels. `shadow_culling`, `lamp_culling` and `lamp_fading` in the [project settings](simulation.md) turn them off. Of the others none works in a view with a `surround_3d` or a `flat_mirror_3d`, or where rays are traced, since those show what the camera does not. The [profiler](profiler.md) counts the casters and lamps that were left out.
 
+### Lighting only what is seen
+
+Lighting a pixel costs the most, so Lathe finds out first what each pixel shows. `depth_first` draws solid things as depth alone, and then lights only what lies at that depth. Where the graphics card [culls](#detail-of-far-models), that depth is there already and is used again. With 4 lamps or more in view, 8 things that stand still, or 2 that move, are enough to start it. With `depth_first 0` the depth still serves to hide things, but the picture is drawn without it.
+
+`triangle_ledger 1` goes further, for scenes with many small triangles. Lathe writes down for each pixel which triangle it shows, sorts the picture into tiles of 8 by 8 pixels by the triangles in them, and lights each triangle once in each tile. It covers built-in shapes that stand still, are solid and share their draws; everything else is drawn as before, on top. It needs a graphics card with tables of pictures. It is off by default, for two reasons:
+
+- It keeps 8 more bytes for each point of a pixel: 28 MB at 2560 by 1440 without `anti_aliasing`, and 8 times that with 8 points.
+- Corners are placed exactly instead of on the fine grid a graphics card rounds them to, so a few pixels, mostly at the edges of shadows, come out slightly different.
+
+Both are in the [project settings](simulation.md). The [profiler](profiler.md) counts the tiles that were lit by triangle.
+
 ### Sprites in 3D
 
 A `sprite_3d` puts a picture in the 3D scene as a card, lit by the same sun, lamps and sky as everything else, hidden by what stands in front of it and casting shadows in its own shape.

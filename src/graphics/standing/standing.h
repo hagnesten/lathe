@@ -17,6 +17,75 @@
 #define STANDING_MESH_DRAW_DATA 128
 #define STANDING_SHADOW_DRAW_DATA 128
 
+#define STANDING_POINT_CODE \
+	"struct standing_point {\n" \
+	"\tfloat3 position;\n" \
+	"\tfloat3 normal;\n" \
+	"\tfloat2 uv;\n" \
+	"\tfloat4 tangent;\n" \
+	"}\n" \
+	"\n" \
+	"[draw] buffer < float4 > standing_rows;\n" \
+	"\n"
+
+#define STANDING_CAMERA_CODE \
+	"[draw] uniform mesh_camera {\n" \
+	"\tfloat4x4 view_projection;\n" \
+	"\tfloat4 sun;\n" \
+	"\tfloat4 sun_color;\n" \
+	"\tfloat4 ambient;\n" \
+	"\tfloat4 eye;\n" \
+	"}\n" \
+	"\n" \
+	"struct mesh_to_pixel {\n" \
+	"\tfloat4 position : position;\n" \
+	"\tfloat3 normal;\n" \
+	"\tfloat3 world;\n" \
+	"\tfloat4 color;\n" \
+	"\tfloat2 uv;\n" \
+	"\tfloat4 finish;\n" \
+	"\tfloat4 tangent;\n" \
+	"\tfloat4 glow;\n" \
+	"\tfloat4 own;\n" \
+	"\tfloat4 fill;\n" \
+	"\tfloat4 top;\n" \
+	"\tfloat2 lit;\n" \
+	"\tfloat4 tint;\n" \
+	"\tfloat4 baked;\n" \
+	"}\n" \
+	"\n"
+
+#define STANDING_PLACED_CODE \
+	"mesh_to_pixel standing_placed ( standing_point point, uint row, float4 share ) {\n" \
+	"\tmesh_to_pixel out;\n" \
+	"\tuint at = row * 7u;\n" \
+	"\tfloat4 across = standing_rows [ at ];\n" \
+	"\tfloat4 up = standing_rows [ at + 1u ];\n" \
+	"\tfloat4 forward = standing_rows [ at + 2u ];\n" \
+	"\tfloat bumps = look_chosen ( forward.w );\n" \
+	"\tfloat3 origin = float3 ( mesh_camera.sun.w, mesh_camera.sun_color.w, mesh_camera.ambient.w );\n" \
+	"\tfloat3 place = ( standing_rows [ at + 3u ].xyz - origin ) + standing_rows [ at + 4u ].xyz;\n" \
+	"\tfloat3 world = across.xyz * point.position.x + up.xyz * point.position.y + forward.xyz * point.position.z + place;\n" \
+	"\tfloat3 side = cross ( up.xyz, forward.xyz );\n" \
+	"\tfloat3 turned = side * point.normal.x + cross ( forward.xyz, across.xyz ) * point.normal.y + cross ( across.xyz, up.xyz ) * point.normal.z;\n" \
+	"\tout.normal = dot ( side, across.xyz ) < 0 ? -turned : turned;\n" \
+	"\tout.world = wind_moved ( world, point.position, out.normal, up.xyz, float2 ( -0.5, standing_rows [ at + 4u ].w ), standing_rows [ at + 3u ].xz + standing_rows [ at + 4u ].xz );\n" \
+	"\tout.position = mesh_camera.view_projection * float4 ( out.world, 1 );\n" \
+	"\tout.color = standing_rows [ at + 5u ];\n" \
+	"\tout.uv = point.uv;\n" \
+	"\tout.finish = float4 ( across.w, up.w, bumps, 0 );\n" \
+	"\tout.tangent = float4 ( across.xyz * point.tangent.x + up.xyz * point.tangent.y + forward.xyz * point.tangent.z, dot ( side, across.xyz ) < 0 ? -point.tangent.w : point.tangent.w );\n" \
+	"\tout.glow = float4 ( 0, 0, 0, 0 );\n" \
+	"\tout.own = standing_rows [ at + 6u ];\n" \
+	"\tout.fill = float4 ( 0, 0, 0, 0 );\n" \
+	"\tout.top = float4 ( 0, 0, 0, 0 );\n" \
+	"\tout.lit = float2 ( standing_rows [ at + 3u ].w, 0.0 );\n" \
+	"\tout.tint = share;\n" \
+	"\tout.baked = float4 ( 0.0 );\n" \
+	"\treturn out;\n" \
+	"}\n" \
+	"\n"
+
 namespace graphics {
 
 	extern const char* const standing_mesh_source;

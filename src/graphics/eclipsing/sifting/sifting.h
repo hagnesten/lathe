@@ -277,6 +277,6 @@ namespace graphics {
 
 	void sifting_told ( gpu::device on, gpu::commands list, sift_view& into );
 
-	bool sifting_draw ( gpu::device on, gpu::commands list, const sift_view& from, const standing_view& view, const standing_store& store, const float* constants, sift_part part );
+	bool sifting_draw ( gpu::device on, gpu::commands list, const sift_view& from, const standing_view& view, const standing_store& store, const float* constants, sift_part part, bool noted = false );
 
 }

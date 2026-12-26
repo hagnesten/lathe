@@ -649,6 +649,7 @@ SOURCES = \
 	src/graphics/dioramas/dioramas.cpp \
 	src/graphics/eclipsing/bodies/bodies.cpp \
 	src/graphics/eclipsing/eclipses/eclipses.cpp \
+	src/graphics/eclipsing/ledgers/ledgers.cpp \
 	src/graphics/eclipsing/outlines/outlines.cpp \
 	src/graphics/eclipsing/pyramids/pyramids.cpp \
 	src/graphics/eclipsing/reaching/reaching.cpp \
@@ -2808,6 +2809,7 @@ HEADERS = \
 	src/graphics/dioramas/dioramas.h \
 	src/graphics/eclipsing/bodies/bodies.h \
 	src/graphics/eclipsing/eclipses/eclipses.h \
+	src/graphics/eclipsing/ledgers/ledgers.h \
 	src/graphics/eclipsing/outlines/outlines.h \
 	src/graphics/eclipsing/pyramids/pyramids.h \
 	src/graphics/eclipsing/reaching/reaching.h \

@@ -5,7 +5,9 @@ constinit const graphics::cull_row graphics::cull_rows [ static_cast < int32_t >
 	{ "card_culling", "Cull on the card", "Let the graphics card leave out what is out of view, too small or behind" },
 	{ "shadow_culling", "Cull shadow casters", "Leave out of shadow pictures what throws no shadow into view" },
 	{ "lamp_culling", "Cull lamps", "Leave out lamps that reach nothing in view" },
-	{ "lamp_fading", "Fade far lamps", "Fade out lamps whose whole reach is a few pixels wide" }
+	{ "lamp_fading", "Fade far lamps", "Fade out lamps whose whole reach is a few pixels wide" },
+	{ "depth_first", "Draw depth first", "Find what is seen before lighting it, where lamps make that pay" },
+	{ "triangle_ledger", "Shade by triangle", "Note which triangle each pixel shows and light it once" }
 };
 
 bool graphics::cull_rules::wants ( cull_rule which ) const {

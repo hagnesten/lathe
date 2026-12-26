@@ -759,6 +759,9 @@ void workshop::profiling_left ( const tools::profile_counts& counts, stock::writ
 	if ( left [ static_cast < int32_t > ( tools::profile_left::LAMPS ) ] > 0 )
 		out.add ( "left out " ).number ( left [ static_cast < int32_t > ( tools::profile_left::LAMPS_LEFT ) ] ).add ( " of " ).number ( left [ static_cast < int32_t > ( tools::profile_left::LAMPS ) ] ).add ( " lamps\n" );
 
+	if ( left [ static_cast < int32_t > ( tools::profile_left::TILES ) ] > 0 )
+		out.add ( "lit by triangle in " ).number ( left [ static_cast < int32_t > ( tools::profile_left::TILES ) ] ).add ( " tiles\n" );
+
 }
 
 void workshop::profiling_describe ( const profiling_state& state, const tools::profile_frame& frame, stock::writer& out ) {

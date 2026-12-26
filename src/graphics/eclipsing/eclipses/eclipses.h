@@ -9,12 +9,15 @@
 #include "graphics/sampling/sampling.h"
 #include "graphics/standing/standing.h"
 #include "graphics/eclipsing/bodies/bodies.h"
+#include "graphics/eclipsing/ledgers/ledgers.h"
 #include "graphics/eclipsing/pyramids/pyramids.h"
 #include "graphics/eclipsing/rules/rules.h"
 #include "graphics/eclipsing/sifting/sifting.h"
 
 #define ECLIPSE_LEAST 256
 #define ECLIPSE_ITEM 4
+#define ECLIPSE_LAMPS 4
+#define ECLIPSE_LEAST_LIT 8
 
 namespace graphics {
 
@@ -29,6 +32,7 @@ namespace graphics {
 		sift_state sifts;
 		pyramid_state pyramids;
 		body_state bodies;
+		ledger_state ledgers;
 		sampled_pipeline plain;
 		sampled_pipeline shared;
 		stock::list < gpu::pipeline > pipelines;
@@ -50,6 +54,7 @@ namespace graphics {
 		sift_view still;
 		sift_view moving;
 		pyramid_picture pyramid;
+		ledger_view ledger;
 		uint64_t key = 0;
 		int32_t samples = 0;
 		bool ready = false;

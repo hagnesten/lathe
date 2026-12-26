@@ -58,6 +58,7 @@ namespace tools {
 		CASTERS_LEFT,
 		LAMPS,
 		LAMPS_LEFT,
+		TILES,
 		COUNT
 
 	};

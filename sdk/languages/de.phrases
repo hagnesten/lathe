@@ -269,6 +269,8 @@ phrase "Cull on the card" "Auf der Grafikkarte aussortieren"
 phrase "Cull shadow casters" "Schattenwerfer aussortieren"
 phrase "Cull lamps" "Lampen aussortieren"
 phrase "Fade far lamps" "Ferne Lampen ausblenden"
+phrase "Draw depth first" "Tiefe zuerst zeichnen"
+phrase "Shade by triangle" "Nach Dreiecken beleuchten"
 phrase "Hidden things" "Verdeckte Dinge"
 phrase "Text on accent" "Text auf Akzent"
 

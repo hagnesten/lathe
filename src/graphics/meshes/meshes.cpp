@@ -3051,10 +3051,10 @@ bool graphics::meshes_solids_begin ( mesh_drawer& drawer ) {
 	gpu::buffer_desc indices;
 
 	points.size = static_cast < int64_t > ( drawer.solids.points.count ( ) ) * SOLIDS_POINT_BYTES;
-	points.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_COPY_TARGET | GPU_BUFFER_COPY_SOURCE;
+	points.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_STORAGE | GPU_BUFFER_COPY_TARGET | GPU_BUFFER_COPY_SOURCE;
 	points.name = "solid points";
 	indices.size = static_cast < int64_t > ( drawer.solids.indices.count ( ) ) * 4;
-	indices.uses = GPU_BUFFER_INDEX | GPU_BUFFER_COPY_TARGET | GPU_BUFFER_COPY_SOURCE;
+	indices.uses = GPU_BUFFER_INDEX | GPU_BUFFER_STORAGE | GPU_BUFFER_COPY_TARGET | GPU_BUFFER_COPY_SOURCE;
 	indices.name = "solid indices";
 	drawer.points = gpu::buffer_make ( drawer.on, points );
 	drawer.indices = gpu::buffer_make ( drawer.on, indices );
@@ -3534,7 +3534,13 @@ bool graphics::meshes_standing_draw ( mesh_drawer& drawer, gpu::commands list, c
 
 	}
 
-	return sifting_draw ( drawer.on, list, drawer.eclipsed->still, kept, store, constants, drawer.samples == drawer.eclipsed->samples ? sift_part::ALL : sift_part::NEARBY );
+	const ledger_view& ledger = drawer.eclipsed->ledger;
+	bool noted = ledger.told && !drawer.surfacing && !drawer.spreading && !drawer.marking && !drawer.glossing && drawer.meeting == meeting_kind::NONE && drawer.samples == ledger.samples;
+
+	if ( noted && !ledgers_draw ( drawer, list, ledger, kept, store, constants ) )
+		return false;
+
+	return sifting_draw ( drawer.on, list, drawer.eclipsed->still, kept, store, constants, drawer.samples == drawer.eclipsed->samples ? sift_part::ALL : sift_part::NEARBY, noted );
 
 }
 

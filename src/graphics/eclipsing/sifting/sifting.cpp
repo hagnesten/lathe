@@ -291,6 +291,12 @@ constinit const char* const graphics::sift_place_source =
 	"\tuint total = 0u;\n"
 	"\tfor ( uint i = 0u; i < sift_push.sizes.w; i++ ) {\n"
 	"\t\tsift_args [ sift_push.at.x + i * 5u + 4u ] = total;\n"
+	"\t\tif ( sift_push.part.x == 32u && sift_push.part.y == 0u ) {\n"
+	"\t\t\tuint into = ( sift_push.part.w * 4u + i ) * 5u;\n"
+	"\t\t\tfor ( uint k = 0u; k < 3u; k++ )\n"
+	"\t\t\t\tsift_args [ into + k ] = sift_args [ sift_push.at.x + i * 5u + k ];\n"
+	"\t\t\tsift_args [ into + 3u ] = total;\n"
+	"\t\t}\n"
 	"\t\ttotal += sift_args [ sift_push.at.x + i * 5u + 1u ];\n"
 	"\t}\n"
 	"}\n";
@@ -550,7 +556,7 @@ bool graphics::sifting_order ( sift_state& state, gpu::commands list, sift_table
 		if ( kind != 0 && static_cast < int32_t > ( kind - 1 ) < materials * SOLIDS_COUNT )
 			counts [ kind - 1 ]++;
 
-	for ( int32_t g = -1; g < materials; g++ ) {
+	for ( int32_t g = -2; g < materials; g++ ) {
 
 		if ( g >= 0 && ( merged [ g ] || !kept [ g ] ) )
 			continue;
@@ -573,7 +579,7 @@ bool graphics::sifting_order ( sift_state& state, gpu::commands list, sift_table
 				int32_t bucket = m * SOLIDS_COUNT + shape;
 				int32_t found = counts [ bucket ];
 
-				if ( found == 0 || ( g < 0 && !merged [ m ] ) )
+				if ( found == 0 || ( g < 0 && ( !merged [ m ] || walls [ m ] != ( g == -2 ) ) ) )
 					continue;
 
 				run.wall = run.wall || walls [ m ];
@@ -702,7 +708,7 @@ bool graphics::sifting_ready ( sift_state& state, sift_view& into, const sift_ta
 
 	bool fine = steps_room ( state.on, into.marks, into.marks_room, static_cast < int64_t > ( table.rows ) * 4, GPU_BUFFER_STORAGE, "culling marks" ) && steps_room ( state.on, into.sums, into.sums_room, static_cast < int64_t > ( cells + steps_groups ( cells, SIFT_GROUP ) + 1 + table.families.count ( ) ) * 16, GPU_BUFFER_STORAGE, "culling sums" );
 
-	fine = fine && steps_room ( state.on, into.args, into.args_room, static_cast < int64_t > ( table.draws ) * parts * SIFT_ARGS_BYTES, GPU_BUFFER_STORAGE | GPU_BUFFER_INDIRECT, "culling draws" ) && steps_room ( state.on, into.list, into.list_room, static_cast < int64_t > ( table.rows ) * parts * 4, GPU_BUFFER_STORAGE | GPU_BUFFER_VERTEX, "culling list" );
+	fine = fine && steps_room ( state.on, into.args, into.args_room, static_cast < int64_t > ( table.draws ) * ( parts + 1 ) * SIFT_ARGS_BYTES, GPU_BUFFER_STORAGE | GPU_BUFFER_INDIRECT, "culling draws" ) && steps_room ( state.on, into.list, into.list_room, static_cast < int64_t > ( table.rows ) * parts * 4, GPU_BUFFER_STORAGE | GPU_BUFFER_VERTEX, "culling list" );
 	fine = fine && steps_room ( state.on, into.shown, into.shown_room, static_cast < int64_t > ( rooms ) * 4, GPU_BUFFER_STORAGE, "culling memory" ) && steps_room ( state.on, into.counts, into.counts_room, SIFT_COUNTS * 4, GPU_BUFFER_STORAGE | GPU_BUFFER_COPY_TARGET | GPU_BUFFER_COPY_SOURCE, "culling counts" );
 
 	if ( !fine )
@@ -870,7 +876,7 @@ void graphics::sifting_told ( gpu::device on, gpu::commands list, sift_view& int
 
 }
 
-bool graphics::sifting_draw ( gpu::device on, gpu::commands list, const sift_view& from, const standing_view& view, const standing_store& store, const float* constants, sift_part part ) {
+bool graphics::sifting_draw ( gpu::device on, gpu::commands list, const sift_view& from, const standing_view& view, const standing_store& store, const float* constants, sift_part part, bool noted ) {
 
 	float data [ STANDING_MESH_DRAW_DATA / 4 ] = { };
 	int64_t at = static_cast < int64_t > ( part );
@@ -882,7 +888,7 @@ bool graphics::sifting_draw ( gpu::device on, gpu::commands list, const sift_vie
 
 	for ( const sift_run& run : from.table->runs ) {
 
-		if ( deep && !run.wall )
+		if ( ( deep && !run.wall ) || ( noted && run.material < 0 && run.wall ) )
 			continue;
 
 		gpu::pipeline pipeline = run.material < 0 ? view.shared_pipeline : ( *view.pipelines ) [ run.material ];
