@@ -178,6 +178,7 @@ namespace workshop {
 		web_brush* webs = nullptr;
 		grain_brush* grains = nullptr;
 		cell_brush* cells = nullptr;
+		ground_brush* grounds = nullptr;
 		animation_state* animation = nullptr;
 		profiling_state* profiling = nullptr;
 		machine_sheet* machine = nullptr;

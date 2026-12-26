@@ -9,6 +9,7 @@
 #include "workshop/gauging/gauging.h"
 #include "workshop/chopping/chopping.h"
 #include "workshop/hollowing/hollowing.h"
+#include "workshop/landscaping/landscaping.h"
 #include "workshop/stepping/stepping.h"
 #include "workshop/stilling/stilling.h"
 #include "workshop/hairs/hairs.h"
@@ -1106,6 +1107,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	gauging_register ( registry );
 	chopping_register ( registry );
 	hollowing_register ( registry );
+	landscaping_register ( registry );
 	stepping_register ( registry );
 	figures_register ( registry );
 	bodies_register ( registry );

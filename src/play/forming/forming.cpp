@@ -98,16 +98,53 @@ const play::forming_relief& play::forming_relief_of ( const char* path ) {
 	if ( !forming_now.open )
 		forming_now.open = stock::create < forming_shelf > ( stock::memory_tag::ASSETS );
 
-	for ( const forming_relief& one : forming_now.open->reliefs )
-		if ( one.full == full )
-			return one;
+	for ( const stock::shared < forming_relief >& one : forming_now.open->reliefs )
+		if ( one.get ( )->full == full )
+			return *one.get ( );
 
-	forming_relief& made = forming_now.open->reliefs.emplace ( );
+	forming_relief made;
 
 	made.full = full;
 	forming_relief_read ( made );
 
-	return made;
+	return *forming_now.open->reliefs.push ( stock::shared < forming_relief > ( stock::move ( made ), stock::memory_tag::ASSETS ) ).get ( );
+
+}
+
+stock::shared < play::forming_relief > play::forming_relief_share ( const char* path ) {
+
+	stock::spin_hold held ( forming_now.guard );
+	const forming_relief* wanted = &forming_relief_of ( path );
+
+	for ( const stock::shared < forming_relief >& one : forming_now.open->reliefs )
+		if ( one.get ( ) == wanted )
+			return one;
+
+	return stock::shared < forming_relief > ( );
+
+}
+
+void play::forming_relief_put ( const char* path, forming_relief&& made ) {
+
+	stock::spin_hold held ( forming_now.guard );
+
+	if ( !forming_now.open )
+		forming_now.open = stock::create < forming_shelf > ( stock::memory_tag::ASSETS );
+
+	stock::list < stock::shared < forming_relief > >& reliefs = forming_now.open->reliefs;
+	int32_t at = reliefs.count ( );
+
+	made.full = animation::shelf_path ( path );
+
+	for ( int32_t i = 0; i < reliefs.count ( ); i++ )
+		if ( reliefs [ i ].get ( )->full == made.full )
+			at = i;
+
+	if ( at == reliefs.count ( ) )
+		reliefs.emplace ( );
+
+	reliefs [ at ] = stock::shared < forming_relief > ( stock::move ( made ), stock::memory_tag::ASSETS );
+	forming_now.version.add ( 1 );
 
 }
 
@@ -128,6 +165,35 @@ void play::forming_relief_read ( forming_relief& made ) {
 	made.rows = read.get ( )->rows;
 	made.heights = read.get ( )->heights;
 	made.holes = read.get ( )->holes;
+
+	forming_relief_mark ( made );
+
+}
+
+void play::forming_relief_seal ( forming_relief& made, const stock::list < uint8_t >& clear ) {
+
+	int32_t side = made.columns + 1;
+	bool holed = false;
+
+	for ( uint8_t one : clear )
+		holed = holed || one != 0;
+
+	made.holes.clear ( );
+
+	for ( int32_t cell = 0; holed && cell < made.columns * made.rows; cell++ ) {
+
+		int32_t at = cell / made.columns * side + cell % made.columns;
+
+		made.holes.push ( clear [ at ] | clear [ at + 1 ] | clear [ at + side ] | clear [ at + side + 1 ] );
+
+	}
+
+	forming_relief_mark ( made );
+
+}
+
+void play::forming_relief_mark ( forming_relief& made ) {
+
 	made.hash = stock::hash_bytes ( &made.columns, 4 );
 	made.hash = stock::hash_bytes ( made.heights.data ( ), static_cast < int64_t > ( made.heights.count ( ) ) * 4, made.hash );
 	made.hash = stock::hash_bytes ( made.holes.data ( ), made.holes.count ( ), made.hash );
@@ -617,7 +683,7 @@ void play::forming_forget ( const char* path ) {
 
 	for ( int32_t i = 0; forming_now.open && i < forming_now.open->reliefs.count ( ); i++ ) {
 
-		if ( forming_now.open->reliefs [ i ].full != full )
+		if ( forming_now.open->reliefs [ i ].get ( )->full != full )
 			continue;
 
 		forming_now.open->reliefs.remove ( i );

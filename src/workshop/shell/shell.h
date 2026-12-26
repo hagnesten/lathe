@@ -351,6 +351,7 @@ namespace workshop {
 		web_brush webs;
 		grain_brush grains;
 		cell_brush cells;
+		ground_brush grounds;
 
 	};
 

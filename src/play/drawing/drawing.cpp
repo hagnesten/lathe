@@ -43,6 +43,7 @@
 #include "play/pixeling/pixeling.h"
 #include "play/break_looks/break_looks.h"
 #include "play/carve_looks/carve_looks.h"
+#include "play/ground_looks/ground_looks.h"
 #include "play/drape_looks/drape_looks.h"
 #include "play/pour_looks/pour_looks.h"
 #include "play/rope_looks/rope_looks.h"
@@ -1441,6 +1442,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	pour_looks_gather ( in, eye.place, eye.sees, out.items );
 	break_looks_gather ( in, eye.place, eye.sees, out.items );
 	carve_looks_gather ( in, eye.place, eye.sees, out.items );
+	ground_looks_gather ( in, eye.place, eye.sees, out.items );
 	singling_gather ( in, eye.place, eye.sees, out.items );
 	watering_gather ( in, eye.place, eye.sees, game, out );
 	decals_gather ( in, eye.place, eye.sees, out.decals );

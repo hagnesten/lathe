@@ -79,7 +79,14 @@ A triangle is solid from one side only: a body behind it passes through, so an o
 
 Each pixel is a corner of the ground, so a picture 257 pixels wide makes 256 squares, and one 16384 squares wide is the largest. Use a picture with 16 bits a dot, such as a PNG: with 8 bits there are only 256 heights, which shows as steps on high ground. Black lies at the entity's height, and the middle of the picture at its middle. One pixel that is at least half clear opens the squares around it.
 
-The ground is solid from above and is for static and kinematic bodies. It takes less memory than a `model` of the same shape, and things slide over its squares as over one surface. [Navigation](navigation.md) walks on it, and saving the picture again changes it at the next tick. It is not drawn by itself: show it with a `.land` file of the same picture and size, or with a model.
+The ground is solid from above and is for static and kinematic bodies. It takes less memory than a `model` of the same shape, and things slide over its squares as over one surface. [Navigation](navigation.md) walks on it, and saving the picture again changes it at the next tick. Turn `shown` on to draw it in the entity's material, or leave it off and show it with a `.land` file of the same picture and size, or with a model.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `shown` | off | draws the ground; far ground is drawn with fewer triangles, so a large one stays light |
+| `shadows` | on | the drawn ground throws shadows |
+
+[Terrain](editor.md#terrain) is made and shaped in the scene view.
 
 ## How it steps
 

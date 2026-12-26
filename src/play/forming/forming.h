@@ -148,7 +148,7 @@ namespace play {
 	struct forming_shelf {
 
 		stock::list < forming_model > models;
-		stock::list < forming_relief > reliefs;
+		stock::list < stock::shared < forming_relief > > reliefs;
 		stock::list < forming_form > forms;
 		stock::list < forming_cloth > cloths;
 		stock::list < forming_shards > shards;
@@ -178,7 +178,15 @@ namespace play {
 
 	const forming_relief& forming_relief_of ( const char* path );
 
+	stock::shared < forming_relief > forming_relief_share ( const char* path );
+
+	void forming_relief_put ( const char* path, forming_relief&& made );
+
 	void forming_relief_read ( forming_relief& made );
+
+	void forming_relief_seal ( forming_relief& made, const stock::list < uint8_t >& clear );
+
+	void forming_relief_mark ( forming_relief& made );
 
 	void forming_raise ( const forming_relief& from, forming_form& made );
 

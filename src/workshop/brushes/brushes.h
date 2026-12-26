@@ -6,6 +6,7 @@
 #include "animation/molds/molds.h"
 #include "animation/skins/skins.h"
 #include "play/carving/carving.h"
+#include "play/sculpting/sculpting.h"
 #include "play/tilework/tilework.h"
 #include "sdk/lathe/lathe.h"
 
@@ -29,6 +30,8 @@
 #define BRUSHES_CELLS_CUT 1
 #define BRUSHES_CELLS_PAINT 2
 #define BRUSHES_CELLS_RADIUS 0.5f
+#define BRUSHES_GROUND_RADIUS 8.0f
+#define BRUSHES_GROUND_STRENGTH 0.3f
 
 namespace workshop {
 
@@ -134,6 +137,28 @@ namespace workshop {
 		uint64_t seen_mark = 0;
 		play::carving_volume seen;
 		play::carving_volume made;
+
+	};
+
+	struct ground_brush {
+
+		bool held = false;
+		play::sculpt_mode mode = play::sculpt_mode::RAISE;
+		int32_t layer = 1;
+		float radius = BRUSHES_GROUND_RADIUS;
+		float strength = BRUSHES_GROUND_STRENGTH;
+		bool stroking = false;
+		uint64_t id = 0;
+		stock::text path;
+		stock::text before;
+		play::sculpt_ground ground;
+		play::sculpt_paint paint;
+		float level = 0.0f;
+		double last = 0.0;
+		double shown = 0.0;
+		int32_t changed = 0;
+		bool aimed = false;
+		stock::vector3d at;
 
 	};
 

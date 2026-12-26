@@ -372,6 +372,9 @@ bool workshop::hollowing_brush ( action_context& at, const action_values& given,
 	if ( at.measure )
 		at.measure->held = false;
 
+	if ( at.grounds )
+		at.grounds->held = false;
+
 	out.message = stock::writer ( ).add ( "holding the brush to " ).add ( hollowing_mode_name ( wanted ) ).add ( " cells; drag over the volume in the 3D scene view" ).take ( );
 
 	return true;

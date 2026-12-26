@@ -83,6 +83,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.webs = &made.scene.webs;
 	at.grains = &made.scene.grains;
 	at.cells = &made.scene.cells;
+	at.grounds = &made.scene.grounds;
 	at.animation = &made.animation;
 	at.profiling = &made.profiling;
 	at.gauging = &made.gauging;

@@ -672,6 +672,31 @@ A preset is a component's values kept under a name, to give other entities the s
 
 Presets live in the project's `presets` folder, one `.presets` text file a component (`::` in a component's name becomes `..` in the file's), holding each preset's field lines as scene files write them, so they read well in version control. Names follow the rules of state names.
 
+### Terrain
+
+**Entity > Terrain** (`terrain_make`) makes ground that is shaped by hand. It writes a picture of heights, `terrain/ground.png`, and beside it a picture that says where each material lies and five materials: one for the ground, and grass, earth, rock and snow for it to be made of. The entity draws the ground and is solid at once. `width` and `height` are its size in meters, `points` how many heights there are along a side, and `hills` above 0 starts it with hills. Undo takes the files away again.
+
+While ground is selected, the 3D scene view shows its brushes. A ring that follows the ground shows how far the brush reaches. Click a brush to take it up, and click it again or press Escape to put it down.
+
+| Brush | What it does |
+| --- | --- |
+| Raise ground, Lower ground | moves the ground up or down for as long as the button is held; Shift turns the two around |
+| Smooth ground | evens bumps out |
+| Flatten ground | brings the ground to the height where the drag began |
+| Cut holes, Fill holes | opens the ground, for a cave or a cellar, and closes it |
+| Paint ground | lays down one of the material's three layers, or takes them off to show the lowest one |
+
+The two numbers are the reach in meters and how fast the brush works. Each drag is one step to undo. To use other materials, change `layer1`, `layer2`, `layer3` or `from` in the ground's own material ([materials.md](materials.md#layers)).
+
+| Action | What it does |
+| --- | --- |
+| `terrain_make path=terrain/ground.png width=200 height=40 points=513 hills=0.5` | makes ground with hills |
+| `terrain_brush mode=paint layer=3 radius=12 strength=0.4` | takes up a brush |
+| `terrain_dab id=@12 mode=raise x=10 z=-4 radius=8 strength=0.5` | uses a brush once, without a window |
+| `terrain_hills id=@12 hills=0.5 apart=60 seed=4` | gives the whole ground new hills |
+
+Any `heights_3d` whose picture is a `.png` can be shaped, and a picture made elsewhere is written again with 16 bits a dot. Only ground whose material names a `.png` in `layers` can be painted. The drawn ground takes no part in light baking.
+
 ### Patterns
 
 ![Four copies of a crate's pattern, their icons blue in the hierarchy, one of them recolored with the mark beside its color that puts the pattern's back](../media/patterns.png)

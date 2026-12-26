@@ -85,7 +85,9 @@ namespace lathe {
 
 		text picture;
 		vector3 size = { 100.0f, 10.0f, 100.0f };
-		bool spare [ 4 ] = { };
+		bool shown = false;
+		bool shadows = true;
+		bool spare [ 2 ] = { };
 
 	};
 

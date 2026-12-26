@@ -3688,6 +3688,8 @@ Ground made from heights, for hills
 | --- | --- | --- | --- |
 | `picture` | `text` |  | A picture, or a height file such as .r16, .hgt or .asc. Black is the lowest ground, white the highest; the top of the picture is toward -z, and where it is clear there is a hole |
 | `size` | `vector3` | `{ 100.0f , 10.0f , 100.0f }` | How wide it is, how high white stands above black, and how deep it is, in meters |
+| `shown` | `bool` | `false` | Draws the ground, in the entity's material; off when a model shows it |
+| `shadows` | `bool` | `true` | The drawn ground throws shadows |
 
 ### rigid_body_2d
 

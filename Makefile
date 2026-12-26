@@ -1403,6 +1403,7 @@ SOURCES = \
 	src/play/glowing/glowing.cpp \
 	src/play/graining/graining.cpp \
 	src/play/gripping/gripping.cpp \
+	src/play/ground_looks/ground_looks.cpp \
 	src/play/hair_looks/hair_looks.cpp \
 	src/play/handling/handling.cpp \
 	src/play/hazing/hazing.cpp \
@@ -1460,6 +1461,7 @@ SOURCES = \
 	src/play/roving/roving.cpp \
 	src/play/saving/saving.cpp \
 	src/play/screening/screening.cpp \
+	src/play/sculpting/sculpting.cpp \
 	src/play/serving/serving.cpp \
 	src/play/session/session.cpp \
 	src/play/settling/settling.cpp \
@@ -1913,6 +1915,7 @@ SOURCES = \
 	src/workshop/kits/kits.cpp \
 	src/workshop/labeling/labeling.cpp \
 	src/workshop/lampwork/lampwork.cpp \
+	src/workshop/landscaping/landscaping.cpp \
 	src/workshop/latching/latching.cpp \
 	src/workshop/layering/layering.cpp \
 	src/workshop/layers/layers.cpp \
@@ -2086,6 +2089,7 @@ SOURCES = \
 	src/workshop/views/items/items.cpp \
 	src/workshop/views/joints/joints.cpp \
 	src/workshop/views/lamps/lamps.cpp \
+	src/workshop/views/landscaping/landscaping.cpp \
 	src/workshop/views/languages/languages.cpp \
 	src/workshop/views/layers/layers.cpp \
 	src/workshop/views/leaving/leaving.cpp \
@@ -3593,6 +3597,7 @@ HEADERS = \
 	src/play/glowing/glowing.h \
 	src/play/graining/graining.h \
 	src/play/gripping/gripping.h \
+	src/play/ground_looks/ground_looks.h \
 	src/play/hair_looks/hair_looks.h \
 	src/play/handling/handling.h \
 	src/play/hazing/hazing.h \
@@ -3650,6 +3655,7 @@ HEADERS = \
 	src/play/roving/roving.h \
 	src/play/saving/saving.h \
 	src/play/screening/screening.h \
+	src/play/sculpting/sculpting.h \
 	src/play/serving/serving.h \
 	src/play/session/session.h \
 	src/play/settling/settling.h \
@@ -4120,6 +4126,7 @@ HEADERS = \
 	src/workshop/kits/kits.h \
 	src/workshop/labeling/labeling.h \
 	src/workshop/lampwork/lampwork.h \
+	src/workshop/landscaping/landscaping.h \
 	src/workshop/latching/latching.h \
 	src/workshop/layering/layering.h \
 	src/workshop/layers/layers.h \
@@ -4294,6 +4301,7 @@ HEADERS = \
 	src/workshop/views/items/items.h \
 	src/workshop/views/joints/joints.h \
 	src/workshop/views/lamps/lamps.h \
+	src/workshop/views/landscaping/landscaping.h \
 	src/workshop/views/languages/languages.h \
 	src/workshop/views/layers/layers.h \
 	src/workshop/views/leaving/leaving.h \

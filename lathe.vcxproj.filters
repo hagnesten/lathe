@@ -4477,6 +4477,9 @@
     <Filter Include="src\play\gripping">
       <UniqueIdentifier>{158C75EA-01D0-0383-847A-AAE24459C986}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\ground_looks">
+      <UniqueIdentifier>{5EB45D43-B537-EC29-AEA0-F3C71558B29D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\hair_looks">
       <UniqueIdentifier>{5A2FE2F0-3B77-8C68-7C46-247A36253191}</UniqueIdentifier>
     </Filter>
@@ -4647,6 +4650,9 @@
     </Filter>
     <Filter Include="src\play\screening">
       <UniqueIdentifier>{BAD8C925-CFD3-12EA-74F9-B0EF56CE640F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\sculpting">
+      <UniqueIdentifier>{B81967C5-5E8F-6E69-4E89-76F2CDA3DD9D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\serving">
       <UniqueIdentifier>{D97D6AF8-2A9E-6E12-45BB-C3660112603C}</UniqueIdentifier>
@@ -6202,6 +6208,9 @@
     <Filter Include="src\workshop\lampwork">
       <UniqueIdentifier>{74DCE75B-3DC6-C482-0ACC-FB73E3A7D4DC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\landscaping">
+      <UniqueIdentifier>{10592C5D-366F-6190-2538-0D55C3BB0F44}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\latching">
       <UniqueIdentifier>{FD2902E7-88A8-BB9F-8E6F-080B1F04A8C8}</UniqueIdentifier>
     </Filter>
@@ -6729,6 +6738,9 @@
     </Filter>
     <Filter Include="src\workshop\views\lamps">
       <UniqueIdentifier>{6803C6A2-4269-F3B1-DC31-CF2FB833458F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\landscaping">
+      <UniqueIdentifier>{0FF3FF72-DD33-39A2-49BF-FBEF73307F0F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\languages">
       <UniqueIdentifier>{B7678F75-B514-06AD-38C2-0B59F3DA0F25}</UniqueIdentifier>
@@ -11031,6 +11043,9 @@
     <ClCompile Include="src\play\gripping\gripping.cpp">
       <Filter>src\play\gripping</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\ground_looks\ground_looks.cpp">
+      <Filter>src\play\ground_looks</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\hair_looks\hair_looks.cpp">
       <Filter>src\play\hair_looks</Filter>
     </ClCompile>
@@ -11201,6 +11216,9 @@
     </ClCompile>
     <ClCompile Include="src\play\screening\screening.cpp">
       <Filter>src\play\screening</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\sculpting\sculpting.cpp">
+      <Filter>src\play\sculpting</Filter>
     </ClCompile>
     <ClCompile Include="src\play\serving\serving.cpp">
       <Filter>src\play\serving</Filter>
@@ -12561,6 +12579,9 @@
     <ClCompile Include="src\workshop\lampwork\lampwork.cpp">
       <Filter>src\workshop\lampwork</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\landscaping\landscaping.cpp">
+      <Filter>src\workshop\landscaping</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\latching\latching.cpp">
       <Filter>src\workshop\latching</Filter>
     </ClCompile>
@@ -13079,6 +13100,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\lamps\lamps.cpp">
       <Filter>src\workshop\views\lamps</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\landscaping\landscaping.cpp">
+      <Filter>src\workshop\views\landscaping</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\languages\languages.cpp">
       <Filter>src\workshop\views\languages</Filter>
@@ -17555,6 +17579,9 @@
     <ClInclude Include="src\play\gripping\gripping.h">
       <Filter>src\play\gripping</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\ground_looks\ground_looks.h">
+      <Filter>src\play\ground_looks</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\hair_looks\hair_looks.h">
       <Filter>src\play\hair_looks</Filter>
     </ClInclude>
@@ -17725,6 +17752,9 @@
     </ClInclude>
     <ClInclude Include="src\play\screening\screening.h">
       <Filter>src\play\screening</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\sculpting\sculpting.h">
+      <Filter>src\play\sculpting</Filter>
     </ClInclude>
     <ClInclude Include="src\play\serving\serving.h">
       <Filter>src\play\serving</Filter>
@@ -19136,6 +19166,9 @@
     <ClInclude Include="src\workshop\lampwork\lampwork.h">
       <Filter>src\workshop\lampwork</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\landscaping\landscaping.h">
+      <Filter>src\workshop\landscaping</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\latching\latching.h">
       <Filter>src\workshop\latching</Filter>
     </ClInclude>
@@ -19657,6 +19690,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\lamps\lamps.h">
       <Filter>src\workshop\views\lamps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\landscaping\landscaping.h">
+      <Filter>src\workshop\views\landscaping</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\languages\languages.h">
       <Filter>src\workshop\views\languages</Filter>
