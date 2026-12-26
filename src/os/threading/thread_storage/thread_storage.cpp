@@ -62,6 +62,48 @@ void os::linux_tls_find ( ) {
 
 }
 
+#if defined ( __aarch64__ )
+
+int64_t os::linux_tls_above ( ) {
+
+	uint64_t align = linux_tls_now.align;
+
+	return static_cast < int64_t > ( ( ( LINUX_THREAD_HEAD + align - 1 ) & ~( align - 1 ) ) + linux_tls_now.size );
+
+}
+
+int64_t os::linux_tls_room ( ) {
+
+	uint64_t align = linux_tls_now.align > 16 ? linux_tls_now.align : 16;
+
+	return linux_tls_above ( ) + static_cast < int64_t > ( align ) + LINUX_THREAD_BLOCK;
+
+}
+
+uint8_t* os::linux_tls_place ( uint8_t* room ) {
+
+	uint64_t align = linux_tls_now.align > 16 ? linux_tls_now.align : 16;
+	uintptr_t pointer = ( reinterpret_cast < uintptr_t > ( room ) + align - 1 ) & ~static_cast < uintptr_t > ( align - 1 );
+	uint8_t* first = reinterpret_cast < uint8_t* > ( pointer );
+	int64_t above = linux_tls_above ( );
+
+	stock::bytes_zero ( first, above );
+
+	if ( linux_tls_now.image_size > 0 )
+		stock::bytes_copy ( first + above - linux_tls_now.size, linux_tls_now.image, static_cast < int64_t > ( linux_tls_now.image_size ) );
+
+	return first;
+
+}
+
+#else
+
+int64_t os::linux_tls_above ( ) {
+
+	return 0;
+
+}
+
 int64_t os::linux_tls_room ( ) {
 
 	uint64_t align = linux_tls_now.align;
@@ -91,6 +133,8 @@ uint8_t* os::linux_tls_place ( uint8_t* room ) {
 
 }
 
+#endif
+
 bool os::linux_tls_begin ( ) {
 
 	uint8_t* room = static_cast < uint8_t* > ( linux_map ( nullptr, linux_tls_room ( ), LINUX_PROT_READ | LINUX_PROT_WRITE, LINUX_MAP_PRIVATE | LINUX_MAP_ANONYMOUS, -1, 0 ) );
@@ -98,7 +142,17 @@ bool os::linux_tls_begin ( ) {
 	if ( !room )
 		return false;
 
+#if defined ( __aarch64__ )
+
+	__asm__ volatile ( "msr tpidr_el0, %0" : : "r" ( linux_tls_place ( room ) ) );
+
+	return true;
+
+#else
+
 	return !linux_failed ( linux_call ( LINUX_CALL_ARCH_PRCTL, LINUX_ARCH_SET_FS, linux_tls_place ( room ) ) );
+
+#endif
 
 }
 

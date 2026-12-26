@@ -4,8 +4,11 @@
 #include "stock/threading/atomic/atomic.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "os/linux/arm_calls/arm_calls.h"
 
 #if defined ( __linux__ )
+
+#if !defined ( __aarch64__ )
 
 #define LINUX_CALL_READ 0
 #define LINUX_CALL_WRITE 1
@@ -100,6 +103,8 @@
 #define LINUX_CALL_COPY_FILE_RANGE 326
 #define LINUX_CALL_PIDFD_OPEN 434
 
+#endif
+
 #define LINUX_EPERM 1
 #define LINUX_ENOENT 2
 #define LINUX_ESRCH 3
@@ -181,10 +186,15 @@
 #define LINUX_O_TRUNC 0x200
 #define LINUX_O_APPEND 0x400
 #define LINUX_O_NONBLOCK 0x800
+#define LINUX_O_CLOEXEC 0x80000
+
+#if !defined ( __aarch64__ )
+
 #define LINUX_O_DIRECT 0x4000
 #define LINUX_O_DIRECTORY 0x10000
 #define LINUX_O_NOFOLLOW 0x20000
-#define LINUX_O_CLOEXEC 0x80000
+
+#endif
 
 #define LINUX_F_GETFD 1
 #define LINUX_F_SETFD 2
@@ -257,6 +267,16 @@
 #define LINUX_POLL_ERROR 0x008
 #define LINUX_POLL_HANG_UP 0x010
 
+#if defined ( __aarch64__ )
+
+#define LINUX_VDSO_CLOCK "__kernel_clock_gettime"
+
+#else
+
+#define LINUX_VDSO_CLOCK "__vdso_clock_gettime"
+
+#endif
+
 #define LINUX_OPENER "/usr/bin/xdg-open"
 #define LINUX_PRELOADED "LATHE_PRELOADED"
 #define LINUX_PRELOAD "LD_PRELOAD"
@@ -276,6 +296,24 @@ namespace os {
 
 	struct linux_file_facts {
 
+#if defined ( __aarch64__ )
+		uint64_t device;
+		uint64_t node;
+		uint32_t mode;
+		uint32_t links;
+		uint32_t user;
+		uint32_t group;
+		uint64_t special;
+		uint64_t padding;
+		int64_t size;
+		int32_t block_size;
+		int32_t padding_more;
+		int64_t blocks;
+		linux_time accessed;
+		linux_time modified;
+		linux_time changed;
+		uint32_t unused [ 2 ];
+#else
 		uint64_t device;
 		uint64_t node;
 		uint64_t links;
@@ -291,6 +329,7 @@ namespace os {
 		linux_time modified;
 		linux_time changed;
 		int64_t unused [ 3 ];
+#endif
 
 	};
 
@@ -413,6 +452,21 @@ namespace os {
 
 		int64_t result = 0;
 
+#if defined ( __aarch64__ )
+		__asm__ volatile (
+			"mov x8, %1\n"
+			"mov x0, %2\n"
+			"mov x1, %3\n"
+			"mov x2, %4\n"
+			"mov x3, %5\n"
+			"mov x4, %6\n"
+			"mov x5, %7\n"
+			"svc #0\n"
+			"mov %0, x0\n"
+			: "=r" ( result )
+			: "r" ( number ), "r" ( a ), "r" ( b ), "r" ( c ), "r" ( d ), "r" ( e ), "r" ( f )
+			: "x0", "x1", "x2", "x3", "x4", "x5", "x8", "memory" );
+#else
 		__asm__ volatile (
 			"mov %5, %%r10\n"
 			"mov %6, %%r8\n"
@@ -421,6 +475,7 @@ namespace os {
 			: "=a" ( result )
 			: "a" ( number ), "D" ( a ), "S" ( b ), "d" ( c ), "r" ( d ), "r" ( e ), "r" ( f )
 			: "rcx", "r8", "r9", "r10", "r11", "memory" );
+#endif
 
 		return result;
 

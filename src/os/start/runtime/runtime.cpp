@@ -39,6 +39,18 @@ constinit os::linux_process os::linux_process_now;
 
 __attribute__ ( ( naked ) ) void _start ( ) {
 
+#if defined ( __aarch64__ )
+
+	__asm__ (
+		"mov x29, xzr\n"
+		"mov x30, xzr\n"
+		"mov x0, sp\n"
+		"bl linux_start\n"
+		"brk #1\n"
+	);
+
+#else
+
 	__asm__ (
 		"xor %ebp, %ebp\n"
 		"mov %rsp, %rdi\n"
@@ -46,6 +58,8 @@ __attribute__ ( ( naked ) ) void _start ( ) {
 		"call linux_start\n"
 		"ud2\n"
 	);
+
+#endif
 
 }
 
@@ -202,7 +216,11 @@ void os::linux_preload ( ) {
 
 bool os::linux_library_exists ( const char* name ) {
 
+#if defined ( __aarch64__ )
+	const char* folders [ ] = { "/usr/lib/aarch64-linux-gnu", "/lib/aarch64-linux-gnu", "/usr/lib64", "/lib64", "/usr/local/lib", "/usr/lib", "/lib" };
+#else
 	const char* folders [ ] = { "/usr/lib/x86_64-linux-gnu", "/lib/x86_64-linux-gnu", "/usr/lib64", "/lib64", "/usr/local/lib", "/usr/lib", "/lib" };
+#endif
 	char path [ LINUX_PATH_ROOM ];
 
 	for ( const char* folder : folders ) {
@@ -254,7 +272,7 @@ void os::linux_vdso_begin ( ) {
 	if ( !elf_loaded_symbols ( linux_process_now.vdso, table ) )
 		return;
 
-	linux_process_now.clock_read = reinterpret_cast < int32_t ( * ) ( int32_t, linux_time* ) > ( elf_symbol_address ( table, "__vdso_clock_gettime" ) );
+	linux_process_now.clock_read = reinterpret_cast < int32_t ( * ) ( int32_t, linux_time* ) > ( elf_symbol_address ( table, LINUX_VDSO_CLOCK ) );
 	linux_process_now.core_read = reinterpret_cast < int32_t ( * ) ( uint32_t*, uint32_t*, void* ) > ( elf_symbol_address ( table, "__vdso_getcpu" ) );
 
 }

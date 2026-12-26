@@ -11,8 +11,13 @@
 
 #if defined ( __linux__ )
 
+#if !defined ( __aarch64__ )
+
 #define LINUX_CALL_FADVISE 221
 #define LINUX_CALL_UTIMENSAT 280
+
+#endif
+
 #define LINUX_FADVISE_DONTNEED 4
 #define LINUX_FOLDER_BUFFER 32768
 #define LINUX_FILE_MODE 0666

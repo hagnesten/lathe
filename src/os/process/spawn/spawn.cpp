@@ -922,6 +922,28 @@ bool os::spawn_gone ( uint32_t id, int64_t nanoseconds ) {
 
 __attribute__ ( ( naked ) ) int64_t linux_spawn_clone ( uint64_t flags, void* stack_top, void* given ) {
 
+#if defined ( __aarch64__ )
+
+	__asm__ (
+		"and x1, x1, #-16\n"
+		"sub x1, x1, #16\n"
+		"str x2, [x1]\n"
+		"mov x2, xzr\n"
+		"mov x3, xzr\n"
+		"mov x4, xzr\n"
+		"mov x8, #220\n"
+		"svc #0\n"
+		"cbnz x0, 1f\n"
+		"mov x29, xzr\n"
+		"ldr x0, [sp]\n"
+		"bl linux_spawn_child\n"
+		"brk #1\n"
+		"1:\n"
+		"ret\n"
+	);
+
+#else
+
 	__asm__ (
 		"and $-16, %rsi\n"
 		"sub $16, %rsi\n"
@@ -940,6 +962,8 @@ __attribute__ ( ( naked ) ) int64_t linux_spawn_clone ( uint64_t flags, void* st
 		"1:\n"
 		"ret\n"
 	);
+
+#endif
 
 }
 

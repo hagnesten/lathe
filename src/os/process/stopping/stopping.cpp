@@ -39,7 +39,11 @@ extern "C" void stopping_heard ( int32_t ) {
 
 extern "C" __attribute__ ( ( naked ) ) void stopping_return ( ) {
 
+#if defined ( __aarch64__ )
+	__asm__ volatile ( "mov x8, #139\n\tsvc #0" );
+#else
 	__asm__ volatile ( "movl $15, %eax\n\tsyscall" );
+#endif
 
 }
 

@@ -36,6 +36,8 @@ The code lives in `src/code/compile`:
 | `front/conversions` | Which conversion function of a class is called, and what a reference binds to through one |
 | `front/permission` | Whether a member may be used where it is named: access, bases and friends |
 | `front/overloads`, `front/ordering` | Overload resolution, and which of two templates is the more special |
+| `front/arm_passing`, `front/arm_vectors`, `front/arm_system` | For ARM64: where each argument goes; the lane operations of vectors; the functions of MSVC that only exist there |
+| `front/neon` | The NEON functions, a table of their instructions and the code that writes them |
 | `front/supplied`, `front/builtin_types` | The table of built-in functions; types made by the compiler, from `__make_integer_seq` to `__remove_cvref` and `__typeof__` |
 | `front/fixed_calls`, `front/padding` | Built-in functions that take fixed types, from `__builtin_strlen` to `_InterlockedExchange`; zeroing the bytes of a class that hold no value |
 | `front/lanes` | The SSE and SSE2 functions, each as its instruction |
@@ -70,7 +72,9 @@ The code lives in `src/code/compile`:
 | `back/dividing` | Divides by constants with multiplications and shifts |
 | `back/registers` | Gives every value a register, and a stack slot where there are too few |
 | `back/arranging` | The order of the blocks, loops that test at their end, and no jump where the next block follows |
-| `back/encode`, `back/assemble` | x86-64 encoding, frames, prologues, epilogues and unwind codes |
+| `back/encode`, `back/assemble` | What the encoders of all processors share, and which one a function goes to |
+| `back/x64` | x86-64: choosing instructions, encoding, frames, prologues, epilogues, unwind codes and the assembler |
+| `back/arm64` | The same for ARM64, with tables of its instructions for `asm` and NEON |
 | `back/guards` | For Windows, the table that says which code each `__try` covers |
 | `back/landings` | For Linux, which calls of a function have a landing pad and what each one catches |
 | `front/statements/assembly`, `back/listing` | `asm` statements and the assembler for their text |
@@ -84,6 +88,7 @@ The code lives in `src/code/compile`:
 | `link/objects` | A unit's machine code and data as a COFF object: sections, symbols, relocations, COMDATs and unwind data |
 | `link/coff`, `link/archives` | Reading and writing COFF objects (regular and big), reading archives and short import entries |
 | `link/elf_object` | Reading and writing the objects of Linux |
+| `link/reaches`, `link/x64`, `link/arm64` | Relocations: what all processors share, and how each processor's instructions hold an address |
 | `link/elf_image`, `link/elf_sections` | The ELF file; its section headers and symbols for a debugger |
 | `link/notes` | Joining the DWARF sections of all objects |
 | `link/pdb` | The PDB file of a Windows image: `types` (one copy of each type), `modules` (each object's functions, variables and lines), `hashes` (looking names up), `container` (the file's blocks) and `database` (all of it together) |
@@ -99,7 +104,7 @@ The code lives in `src/code/compile`:
 ## lathe cc
 
 ```
-lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target x86_64-pc-windows-msvc|x86_64-linux-gnu]
+lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target x86_64-pc-windows-msvc|x86_64-linux-gnu|aarch64-linux-gnu|aarch64-pc-windows-msvc]
          [-I folder] [-D name[=value]] [-U name] [-E] [-MD] [-w] [--dll] [--export name] [--entry name] [--windows]
          [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23] [-x c|c++] [@file]
 ```
@@ -118,7 +123,7 @@ Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is 
 | `-O0` to `-O3` | `-O0`, the default, keeps every call and only runs SSA, folding, the identities and dead code. `-O1` to `-O3` are the same today: they also put small functions in place of their calls, keep the fields of small classes in registers and do repeated work once |
 | `-g` | Write debug information, in the objects and in the program: source lines, functions, variables and types. With `-O0` every variable stays in memory for as long as its block runs, so a debugger always finds it; from `-O1` on the code is the same as without `-g`, and a variable kept in a register is shown as optimized out |
 | `-fexceptions` | Take `throw` and `try`, and clean up when an exception passes; `-fno-exceptions` is the default. A Windows program gets the C runtime by itself, a Linux one libstdc++: link the objects with `clang`, `gcc` or `ld.lld`, as `lathe cc` does not link shared libraries yet |
-| `--target` | `x86_64-pc-windows-msvc` (also spelled `x86_64-windows`, `x86_64-windows-msvc`, `x86_64-pc-windows`) or `x86_64-linux-gnu` (`x86_64-linux`, `x86_64-pc-linux-gnu`, `x86_64-unknown-linux-gnu`); without it, the system Lathe runs on. Any other target is refused by name |
+| `--target` | `x86_64-pc-windows-msvc` (also spelled `x86_64-windows`, `x86_64-windows-msvc`, `x86_64-pc-windows`) or `x86_64-linux-gnu` (`x86_64-linux`, `x86_64-pc-linux-gnu`, `x86_64-unknown-linux-gnu`). With `aarch64` or `arm64` in place of `x86_64`, each of these names asks for ARM64. Without it, the system and processor Lathe runs on. Any other target is refused by name |
 | `-I`, `-D`, `-U` | Include folders, in order, and macros (`NAME` is 1, `NAME=value`) to define and to take back, as one argument or two. The headers of the newest Visual Studio tools (or of `VCToolsInstallDir`) and Windows SDK come after them. On Linux, for a Linux program, it is the newest libstdc++ in `/usr/include/c++` for C++, the headers of gcc or clang, `/usr/local/include`, `/usr/include/x86_64-linux-gnu` and `/usr/include` |
 | `-isystem folder` | An include folder searched after every `-I` |
 | `-include file` | Read this file before the source, as `#include "file"` on its first line would |
@@ -150,6 +155,8 @@ For Linux, from either system, with the `SOURCES` of the `Makefile` listed in `l
 lathe cc @linux.txt -I src -I . -D__stdcall= -O2 --target x86_64-linux -o lathe
 ```
 
+With `--target aarch64-linux` the same command makes Lathe for ARM64 Linux. That program compiles its own sources to the same bytes.
+
 Errors come back as `file:line:column: error: message`, the exit code is 0 when everything was written, 1 when compiling or linking failed and 2 for a wrong command line.
 
 ## Systems
@@ -169,20 +176,53 @@ Errors come back as `file:line:column: error: message`, the exit code is 0 when 
 
 Calls into and out of code built by clang agree on both systems. The names of C++ functions and variables, class layouts, virtual tables, constructors and destructors, type information, pointers to members and the guards of local statics are those of each system's compilers, so C++ classes can be shared with code from clang or GCC on Linux too. A virtual table for Linux is written once, beside the first virtual function that is neither pure nor inline, and beside every use when there is none. Two parts of a Linux name are Lathe's own, because they matter only inside one program: a `requires` clause, and the result of a function template whose type depends on an expression. The headers of a C library are not used there.
 
+### ARM64
+
+`--target aarch64-linux-gnu` and `--target aarch64-pc-windows-msvc` make code for 64-bit ARM processors, from any system Lathe runs on. A processor of ARMv8.0 is enough. Everything else on the command line stays the same:
+
+```
+lathe cc main.cpp -O2 -fexceptions --target aarch64-linux-gnu -o main
+```
+
+On an x86-64 Linux system the headers and libraries come from the cross packages (`/usr/aarch64-linux-gnu`, and the C++ headers and libraries of GCC in `/usr/lib/gcc-cross/aarch64-linux-gnu`); on an ARM64 one from the usual folders. For Windows the libraries come from the `arm64` folders of Visual Studio and the Windows SDK.
+
+| | Windows on ARM64 | Linux on ARM64 |
+| --- | --- | --- |
+| Plain `char`, `wchar_t` | Signed, 2 bytes unsigned | Unsigned, 4 bytes unsigned |
+| `long` | 4 bytes | 8 bytes |
+| Integer and float arguments | 8 of each kind, in `x0` to `x7` and `v0` to `v7` | The same |
+| Up to four `float`, `double` or vector fields of one type | Each in its own `v` register | The same |
+| Other classes | Up to 16 bytes in one or two `x` registers, larger ones by address | The same |
+| Larger results | Written where `x8` points; the result of a member function, or of a class with a constructor of its own, where `x0` or `x1` points | Written where `x8` points |
+| `__int128` | In two `x` registers | The same, starting at an even one |
+| Arguments after `...` | Every argument of such a function goes in `x` registers and then on the stack, `va_list` a pointer | Registers saved on entry, `va_list` a record of 32 bytes |
+| `x18` | Holds the thread's block and is never used | Never used |
+| Exceptions | A handler in `.xdata` | `.eh_frame` and `.gcc_except_table`, with the unwinder of `libgcc_s` |
+
+`long double` has 8 bytes. The system's C library for ARM64 Linux has 16-byte ones, so `printf ( "%Lf" )` and other functions that take a `long double` must not be called.
+
+When Lathe links a C++ program for ARM64 Linux, it opens `libstdc++`, `libm`, `libgcc_s`, `libgcc` and `libc` by itself where something needs them. Code pages are 64 KB apart, so programs run on kernels with pages of 4, 16 and 64 KB.
+
+`<arm_neon.h>` is Lathe's own. The compiler knows the functions by name and turns each into its instruction. Those for half-precision and `bfloat16` numbers are not there, and the types with `poly` in their name are the same as the unsigned ones, so a function cannot be overloaded on the two. In C++ names the NEON types are written like GNU vector types, not like the names clang gives them, so functions that take one cannot be shared by name with objects from clang. Constants among the arguments must be constants, as with clang.
+
+`asm` takes ARM64 assembler text, with the constraints `r w x i n m Q I J K L M N Z g`, the operand forms `%w0`, `%x0`, `%b0`, `%h0`, `%s0`, `%d0`, `%q0` and `%0.4s`, and `register` variables tied to a register.
+
+Atomic operations use the instructions every ARMv8.0 processor has (`ldaxr` and `stlxr`), not the single ones of ARMv8.1. A multiplication and an addition are never joined into one rounding unless the source asks with `fma`, so results equal those on x86-64.
+
 ## The linker
 
 `code::link_image ( objects, options, out, report )` links objects already in memory; `code::link_files` reads them from files. An object for one system is refused in an image for the other. Both search the libraries the options and the objects name.
 
 | Input | Accepted |
 | --- | --- |
-| Objects | x86-64 COFF, in the regular form and the big form (more than 65,279 sections); long section names in both `/123` and `//base64` spellings |
+| Objects | COFF for x86-64 and ARM64, in the regular form and the big form (more than 65,279 sections); long section names in both `/123` and `//base64` spellings |
 | Archives | With or without the symbol index; long member names; members that are objects or short import entries (by name, by ordinal, no prefix, undecorated, export-as) |
 | Symbols | External, static, weak externals with their fallbacks (searched or not), common symbols (sized by the largest), `__ImageBase`, and the zero-valued guard and hybrid symbols the system libraries name |
 | COMDATs | Every selection: no duplicates, any, same size, exact match, largest, and associative sections that follow their leader in and out of the image |
 | Relocations | `ADDR64`, `ADDR32`, `ADDR32NB`, `REL32` to `REL32_5`, `SECTION`, `SECREL`, `ABSOLUTE` |
 | Directives | `/EXPORT`, `/INCLUDE` (from archive members too), `/ALTERNATENAME`, `/DEFAULTLIB`, `/NODEFAULTLIB` in `.drectve` |
 
-The image is PE32+ for x86-64 with 4 KB sections and 512-byte file alignment, based at `0x180000000` for a DLL and `0x140000000` for an executable, relocatable and high-entropy, NX-compatible. Sections that nothing reaches from the exports, the entry and the `/INCLUDE`s are left out when they are COMDATs (`/OPT:REF` for COMDATs). Pieces are grouped by output section and ordered by their full name, so `$` groupings sort the way the PE rules say. The linker writes:
+The image is PE32+ for x86-64 or ARM64 with 4 KB sections and 512-byte file alignment, based at `0x180000000` for a DLL and `0x140000000` for an executable, relocatable and high-entropy, NX-compatible. Sections that nothing reaches from the exports, the entry and the `/INCLUDE`s are left out when they are COMDATs (`/OPT:REF` for COMDATs). Pieces are grouped by output section and ordered by their full name, so `$` groupings sort the way the PE rules say. The linker writes:
 
 | Part | How |
 | --- | --- |
@@ -210,7 +250,7 @@ The code is the same with and without `-g` from `-O1` on. Each source file is li
 
 ### Programs for Linux
 
-The same sections become an ELF file that the system's loader (`/lib64/ld-linux-x86-64.so.2`) can place anywhere:
+The same sections become an ELF file that the system's loader (`/lib64/ld-linux-x86-64.so.2`, or `/lib/ld-linux-aarch64.so.1` for ARM64) can place anywhere:
 
 | Part | How |
 | --- | --- |
@@ -220,13 +260,13 @@ The same sections become an ELF file that the system's loader (`/lib64/ld-linux-
 | Start | The program's own `_start`, or code Lathe adds: it runs the initializers of globals, calls `main` with the arguments and the environment, runs what `atexit` registered in reverse and ends the process |
 | Libraries | `--dll` makes a shared library: `__declspec ( dllexport )` functions and data are listed with a hash table to find them by. Globals start when it is loaded and end when it is let go. Export `extern "C"` functions to be found from code built by another compiler |
 
-Objects for Linux are x86-64 ELF files that Lathe's linker, `ld` and `lld` all read. Objects with C++ in them can be linked by `gcc` or `clang` with `-lstdc++`. When Lathe links, it adds its own `__dynamic_cast`, type information classes and guard functions if no archive on the command line has them. A program linked from objects has the same bytes as one made from its sources in one command.
+Objects for Linux are ELF files that Lathe's linker, `ld` and `lld` all read. Objects with C++ in them can be linked by `gcc` or `clang` with `-lstdc++`. When Lathe links, it adds its own `__dynamic_cast`, type information classes and guard functions if no archive on the command line has them. A program linked from objects has the same bytes as one made from its sources in one command.
 
 | In an object from another compiler | What the linker does |
 | --- | --- |
 | Section groups | One copy of each group is kept |
 | Weak definitions, weak references | A full definition wins over a weak one; a weak reference nothing defines is null |
-| `R_X86_64_64`, `PC32`, `PLT32` | Applied as they are |
+| `R_X86_64_64`, `PC32`, `PLT32`; for ARM64 `ABS64`, `PREL32`, `CALL26`, `JUMP26`, the page and low 12-bit ones | Applied as they are |
 | `GOTPCREL` and its short forms | The address goes through an 8-byte slot of its own |
 | `GOTTPOFF`, `TPOFF32` | The thread variable's offset is written into the instruction |
 | `.init_array` | Runs with the initializers of globals, numbered ones first |
@@ -279,7 +319,7 @@ Macro expansion follows the standard's rescanning rules: a macro is turned off w
 
 ### Predefined macros
 
-`__cplusplus` is `202002L` (in C there is `__STDC_VERSION__`, `201710L`, in its place) and `__STDCPP_DEFAULT_NEW_ALIGNMENT__` is 16. `__LATHE_CC__`, `_WIN32`, `_WIN64`, `_M_X64`, `_M_AMD64`, `__x86_64__`, `__SSE__` and `__SSE2__` are 1 or the usual values, and the `__INT8_TYPE__` to `__UINTPTR_TYPE__`, `__SIZEOF_*__`, `__*_MAX__` and byte-order macros match Windows on x86-64 (`long` is 4 bytes). For Windows the macros its headers and the C++ library ask for are defined too: `_MSC_VER` is 1944, `_MSC_FULL_VER` 194435207, `_MSC_EXTENSIONS` and `_MT` 1, `_INTEGRAL_MAX_BITS` 64, `_NATIVE_WCHAR_T_DEFINED` and `_WCHAR_T_DEFINED` 1. `__clang__` is not defined. For Linux `__GNUC__` is 4 and `__GNUC_MINOR__` 2, as clang says, and `_GNU_SOURCE` is defined, as libstdc++ needs. The limits, widths and `__FLT_*__`, `__DBL_*__` and `__LDBL_*__` macros are there on both systems (`long double` is a `double`), and the `__cpp_*` macros of the features the compiler has, those of C++23 and C++26 only with that `-std`. Command-line defines are `NAME` (as 1) or `NAME=value`.
+`__cplusplus` is `202002L` (in C there is `__STDC_VERSION__`, `201710L`, in its place) and `__STDCPP_DEFAULT_NEW_ALIGNMENT__` is 16. For ARM64 `__aarch64__`, `__ARM_NEON` and the other `__ARM_` macros of ARMv8.0 stand in for those of x86-64, and `_M_ARM64` for `_M_X64` on Windows. `__LATHE_CC__`, `_WIN32`, `_WIN64`, `_M_X64`, `_M_AMD64`, `__x86_64__`, `__SSE__` and `__SSE2__` are 1 or the usual values, and the `__INT8_TYPE__` to `__UINTPTR_TYPE__`, `__SIZEOF_*__`, `__*_MAX__` and byte-order macros match Windows on x86-64 (`long` is 4 bytes). For Windows the macros its headers and the C++ library ask for are defined too: `_MSC_VER` is 1944, `_MSC_FULL_VER` 194435207, `_MSC_EXTENSIONS` and `_MT` 1, `_INTEGRAL_MAX_BITS` 64, `_NATIVE_WCHAR_T_DEFINED` and `_WCHAR_T_DEFINED` 1. `__clang__` is not defined. For Linux `__GNUC__` is 4 and `__GNUC_MINOR__` 2, as clang says, and `_GNU_SOURCE` is defined, as libstdc++ needs. The limits, widths and `__FLT_*__`, `__DBL_*__` and `__LDBL_*__` macros are there on both systems (`long double` is a `double`), and the `__cpp_*` macros of the features the compiler has, those of C++23 and C++26 only with that `-std`. Command-line defines are `NAME` (as 1) or `NAME=value`.
 
 ### Limits
 
@@ -429,6 +469,12 @@ The frame keeps `rsp` 16-byte aligned at every call; a function that calls nothi
 A function with landing pads gets a language handler in its unwind information (the exception-handler flag, the handler's address after the unwind codes) followed by the handler's data: the frame offset of a slot the handler writes the exception to before it unwinds to a landing pad with `RtlUnwindEx`, and the address each such call returns to with the landing pad it leads to. The landing pad destroys what the function had built at that call, then goes to the handler the slot names or lets the unwinding continue. That slot is never promoted to a register, a value that lives into a landing pad stays in a saved register or on the stack across the call, as the system restores them when it unwinds, and the `phi`s a landing pad needs get copies of their own on the edge from each call. A `nop` parts such a call from the epilogue when nothing else does, because the system takes a return address at an epilogue for a function that is already leaving and skips its handler. `__fastfail ( code )` ends the process at once with `int 0x29` and the code in `ecx`, as MSVC's intrinsic does, and `__has_builtin` knows it.
 
 Every object for Linux carries `.eh_frame`: for each function, how to find its caller's frame and saved registers from any instruction, measured from `rsp`, or from `rbp` in a function that changes its stack. A function with landing pads also has a table in `.gcc_except_table`: every stretch of code with the landing pad an exception leads to there, or none, and for each landing pad the types it takes in order. The unwinder hands a landing pad the exception in `rax` and the number of the type in `rdx`; a short block per landing pad stores both in the slot the rest of the function reads them from. Lathe's own linker leaves these sections out of the programs it makes.
+
+### ARM64 code
+
+`back/arm64` takes the same IR after the same optimizations and shares the register allocator, the order of blocks and the choice of finished values. Its instructions differ where the processor does: addresses fold a scaled index or an offset, a constant takes up to four instructions or one logical form, comparisons with zero and single bits become `cbz` and `tbz`, chosen values `csel`, products with a sum `madd` or `msub`, and two loads or stores next to each other `ldp` and `stp`. An address in the program is a pair of `adrp` and `add`, or folds into the load.
+
+A frame starts with the kept registers, `x29` and `x30` first, and the locals lie below. Frames of 4 KB or more touch each page. On Windows each function with a frame gets `.xdata` codes for its prologue and epilogues and an entry of 8 bytes in `.pdata`; a function with landing pads has its handler after the codes, and its slot is measured from the stack pointer at entry. The stack cookie works as on x86-64, with `brk #0xF003` in place of `int 0x29` and the code in `x0`.
 
 ### What an object leaves out
 

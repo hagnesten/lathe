@@ -8,17 +8,32 @@
 #if defined ( __linux__ )
 
 #define ELF_ET_DYN 3u
-#define ELF_EM_X86_64 62u
-#define ELF_PF_X 1u
-#define ELF_PF_W 2u
-#define ELF_PF_R 4u
-#define ELF_MODULE_PAGE 4096ull
+#if defined ( __aarch64__ )
+
+#define ELF_EM_HERE 183u
+#define ELF_R_NONE 0u
+#define ELF_R_64 257u
+#define ELF_R_GLOB_DAT 1025u
+#define ELF_R_JUMP_SLOT 1026u
+#define ELF_R_RELATIVE 1027u
+#define ELF_R_IRELATIVE 1032u
+
+#else
+
+#define ELF_EM_HERE 62u
 #define ELF_R_NONE 0u
 #define ELF_R_64 1u
 #define ELF_R_GLOB_DAT 6u
 #define ELF_R_JUMP_SLOT 7u
 #define ELF_R_RELATIVE 8u
 #define ELF_R_IRELATIVE 37u
+
+#endif
+
+#define ELF_PF_X 1u
+#define ELF_PF_W 2u
+#define ELF_PF_R 4u
+#define ELF_MODULE_PAGE 4096ull
 
 #define ELF_PT_NULL 0u
 #define ELF_PT_LOAD 1u

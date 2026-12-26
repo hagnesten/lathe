@@ -3150,6 +3150,7 @@ HEADERS = \
 	src/os/files/reading/reading.h \
 	src/os/files/watching/watching.h \
 	src/os/linux/alsa/alsa.h \
+	src/os/linux/arm_calls/arm_calls.h \
 	src/os/linux/elf/elf.h \
 	src/os/linux/files/files.h \
 	src/os/linux/kernel/kernel.h \

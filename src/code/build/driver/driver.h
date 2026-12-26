@@ -8,6 +8,12 @@
 #include "code/reflect/model/model.h"
 #include "code/reflect/source/source.h"
 
+#if defined ( __aarch64__ )
+#define BUILD_LINUX_TARGET "--target=aarch64-unknown-linux-gnu"
+#else
+#define BUILD_LINUX_TARGET "--target=x86_64-unknown-linux-gnu"
+#endif
+
 #define BUILD_WAIT 300000000000ll
 #define BUILD_AT_ONCE 8
 #define BUILD_GENERATED ".generated.cpp"

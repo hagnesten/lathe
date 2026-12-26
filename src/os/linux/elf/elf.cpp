@@ -27,7 +27,7 @@ os::elf_module* os::elf_module_open ( const char* path, stock::text& why ) {
 
 	const elf_header* header = reinterpret_cast < const elf_header* > ( bytes.data ( ) );
 
-	if ( bytes.count ( ) < static_cast < int32_t > ( sizeof ( elf_header ) ) || bytes [ 0 ] != 0x7F || bytes [ 1 ] != 'E' || bytes [ 2 ] != 'L' || bytes [ 3 ] != 'F' || bytes [ 4 ] != 2 || header->type != ELF_ET_DYN || header->machine != ELF_EM_X86_64 ) {
+	if ( bytes.count ( ) < static_cast < int32_t > ( sizeof ( elf_header ) ) || bytes [ 0 ] != 0x7F || bytes [ 1 ] != 'E' || bytes [ 2 ] != 'L' || bytes [ 3 ] != 'F' || bytes [ 4 ] != 2 || header->type != ELF_ET_DYN || header->machine != ELF_EM_HERE ) {
 
 		why = stock::text ( "the file is not a 64-bit x86 ELF shared library" );
 

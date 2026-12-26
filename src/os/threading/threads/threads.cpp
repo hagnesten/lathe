@@ -217,6 +217,28 @@ constinit thread_local os::linux_thread_facts os::linux_thread_here;
 
 __attribute__ ( ( naked ) ) int64_t linux_thread_clone ( uint64_t flags, void* stack_top, int32_t* parent_id, int32_t* child_id, void* thread_pointer, void* given ) {
 
+#if defined ( __aarch64__ )
+
+	__asm__ (
+		"and x1, x1, #-16\n"
+		"sub x1, x1, #16\n"
+		"str x5, [x1]\n"
+		"mov x9, x3\n"
+		"mov x3, x4\n"
+		"mov x4, x9\n"
+		"mov x8, #220\n"
+		"svc #0\n"
+		"cbnz x0, 1f\n"
+		"mov x29, xzr\n"
+		"ldr x0, [sp]\n"
+		"bl linux_thread_main\n"
+		"brk #1\n"
+		"1:\n"
+		"ret\n"
+	);
+
+#else
+
 	__asm__ (
 		"and $-16, %rsi\n"
 		"sub $16, %rsi\n"
@@ -233,6 +255,8 @@ __attribute__ ( ( naked ) ) int64_t linux_thread_clone ( uint64_t flags, void* s
 		"1:\n"
 		"ret\n"
 	);
+
+#endif
 
 }
 
@@ -363,7 +387,7 @@ bool os::thread::start ( thread_entry entry, void* given, const thread_settings&
 
 	uint8_t* above = region + page + stack;
 	uint8_t* pointer = linux_tls_place ( above );
-	uintptr_t record_at = ( reinterpret_cast < uintptr_t > ( pointer ) + LINUX_THREAD_BLOCK * 2 - 1 ) & ~static_cast < uintptr_t > ( LINUX_THREAD_BLOCK - 1 );
+	uintptr_t record_at = ( reinterpret_cast < uintptr_t > ( pointer ) + static_cast < uintptr_t > ( linux_tls_above ( ) ) + LINUX_THREAD_BLOCK * 2 - 1 ) & ~static_cast < uintptr_t > ( LINUX_THREAD_BLOCK - 1 );
 	linux_thread* record = stock::construct < linux_thread > ( reinterpret_cast < void* > ( record_at ) );
 	uint64_t flags = LINUX_CLONE_VM | LINUX_CLONE_FS | LINUX_CLONE_FILES | LINUX_CLONE_SIGHAND | LINUX_CLONE_THREAD | LINUX_CLONE_SYSVSEM | LINUX_CLONE_SETTLS | LINUX_CLONE_PARENT_SETTID | LINUX_CLONE_CHILD_CLEARTID;
 

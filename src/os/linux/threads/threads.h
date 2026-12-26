@@ -25,6 +25,7 @@
 
 #define LINUX_THREAD_STACK 8388608ll
 #define LINUX_THREAD_BLOCK 64
+#define LINUX_THREAD_HEAD 16
 #define LINUX_THREAD_ATTRIBUTES 16
 #define LINUX_THREAD_NAME_KERNEL 15
 #define LINUX_NICE_STEP 5
@@ -115,6 +116,8 @@ namespace os {
 	void linux_tls_find ( );
 
 	int64_t linux_tls_room ( );
+
+	int64_t linux_tls_above ( );
 
 	uint8_t* linux_tls_place ( uint8_t* room );
 

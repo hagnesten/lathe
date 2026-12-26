@@ -354,7 +354,7 @@ bool code::build_generate ( const build_request& asked, build_result& out, stock
 void code::build_compile_arguments ( const build_request& asked, const build_unit& unit, stock::list < stock::text >& out ) {
 
 	const char* fixed [ 17 ] = { "--target=x86_64-pc-windows-msvc", "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-fno-stack-protector", "-mno-stack-arg-probe", "-ffp-contract=off", "-fno-math-errno", "-nostdinc", "-fno-color-diagnostics", "-fno-caret-diagnostics", "-Wall", "-Wno-unknown-attributes", "-Wno-unused-command-line-argument", "-DLATHE_MODULE=1" };
-	const char* elf [ 19 ] = { "--target=x86_64-unknown-linux-gnu", "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-fno-stack-protector", "-fPIC", "-fdeclspec", "-ffp-contract=off", "-fno-math-errno", "-nostdinc", "-fno-color-diagnostics", "-fno-caret-diagnostics", "-Wall", "-Wno-unknown-attributes", "-Wno-ignored-attributes", "-Wno-unused-command-line-argument", "-DLATHE_MODULE=1" };
+	const char* elf [ 19 ] = { BUILD_LINUX_TARGET, "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-fno-stack-protector", "-fPIC", "-fdeclspec", "-ffp-contract=off", "-fno-math-errno", "-nostdinc", "-fno-color-diagnostics", "-fno-caret-diagnostics", "-Wall", "-Wno-unknown-attributes", "-Wno-ignored-attributes", "-Wno-unused-command-line-argument", "-DLATHE_MODULE=1" };
 	bool windows = os::system_now ( ) == os::system_kind::WINDOWS;
 
 	out.clear ( );

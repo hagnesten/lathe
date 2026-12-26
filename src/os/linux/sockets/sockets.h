@@ -5,11 +5,16 @@
 
 #if defined ( __linux__ )
 
+#if !defined ( __aarch64__ )
+
 #define LINUX_CALL_SHUTDOWN 48
 #define LINUX_CALL_GETSOCKNAME 51
 #define LINUX_CALL_GETPEERNAME 52
 #define LINUX_CALL_SETSOCKOPT 54
 #define LINUX_CALL_GETSOCKOPT 55
+
+#endif
+
 #define LINUX_AF_INET 2
 #define LINUX_AF_INET6 10
 #define LINUX_IPPROTO_TCP 6
