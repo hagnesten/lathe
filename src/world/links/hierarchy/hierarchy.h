@@ -25,6 +25,8 @@ namespace world {
 
 	bool hierarchy_list ( world& in, entity parent, entity child, int32_t order );
 
+	void hierarchy_gather ( world& in, const stock::list < entity >& children );
+
 	bool hierarchy_set_parent ( world& in, entity child, entity parent, int32_t order );
 
 	void hierarchy_rest ( world& in, entity root );

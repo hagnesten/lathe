@@ -166,7 +166,7 @@ bool workshop::placing_make ( action_context& at, const action_values& given, ac
 
 	if ( kind != content::asset_kind::PICTURE && kind != content::asset_kind::SOUND ) {
 
-		out.message = stock::writer ( ).add ( "only pictures, models, sounds, films, patterns and scenes can be placed;" ).add ( stock::path_name ( relative ) ).add ( " is " ).add ( kind == content::asset_kind::NONE ? "not one of them" : content::kinds_name ( kind ) ).take ( );
+		out.message = stock::writer ( ).add ( "only pictures, models, sounds, films, patterns and scenes can be placed; " ).add ( stock::path_name ( relative ) ).add ( " is " ).add ( kind == content::asset_kind::NONE ? "not one of them" : content::kinds_name ( kind ) ).take ( );
 
 		return false;
 

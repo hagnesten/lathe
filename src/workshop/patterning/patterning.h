@@ -20,6 +20,9 @@ namespace workshop {
 
 		world::pattern_library library;
 		stock::list < pattern_source > sources;
+		stock::list < int32_t > order;
+		stock::list < uint64_t > looped;
+		stock::list < stock::text > missing;
 
 	};
 
@@ -39,6 +42,7 @@ namespace workshop {
 		stock::text path;
 		stock::list < stock::text > changed;
 		bool copy_changed = false;
+		bool scene = false;
 
 	};
 
@@ -56,7 +60,9 @@ namespace workshop {
 
 	bool patterning_fits ( action_context& at, const pattern_shelf& shelf, const stock::text& path, uint32_t into, stock::text& why );
 
-	void patterning_cameras ( const world::world& in, stock::list < uint64_t >& out );
+	stock::text patterning_home ( action_context& at, uint32_t scene );
+
+	stock::text patterning_circle ( const pattern_shelf& shelf, uint64_t key );
 
 	stock::text patterning_text ( const pattern_shelf& shelf, const char* name );
 

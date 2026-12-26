@@ -153,29 +153,11 @@ world::entity world::patterns_place ( world& into, scene_set& set, uint32_t scen
 	stock::list < entity > made;
 	stock::table < uint64_t, entity > links;
 
-	for ( int32_t index = 0; index < from.entities.slots.count ( ); index++ ) {
+	patterns_scene ( from, entry->scene, sources );
+	scenes_fill ( into, set, scene, sources.count ( ), made );
 
-		entity one = entities_at ( from.entities, static_cast < uint32_t > ( index ) );
-
-		if ( one.valid ( ) && scene_of ( from, one ) == entry->scene )
-			sources.push ( one );
-
-	}
-
-	stock::sort_stable ( sources, [ & ] ( entity a, entity b ) {
-
-		return scene_key ( from, a ) < scene_key ( from, b );
-
-	} );
-
-	for ( entity source : sources ) {
-
-		entity fresh = scenes_create ( into, set, scene );
-
-		links.set ( patterns_entity_key ( source ), fresh );
-		made.push ( fresh );
-
-	}
+	for ( int32_t i = 0; i < sources.count ( ); i++ )
+		links.set ( patterns_entity_key ( sources [ i ] ), made [ i ] );
 
 	const entity* placed_root = links.find ( patterns_entity_key ( root ) );
 	uint64_t instance = placed_root ? scene_key ( into, *placed_root ) : 0;
@@ -205,6 +187,10 @@ world::entity world::patterns_place ( world& into, scene_set& set, uint32_t scen
 	}
 
 	patterns_relink ( into, made );
+
+	for ( entity one : made )
+		if ( entry->name.ends ( NESTING_EXTENSION ) && nesting_films ( into, one ) )
+			nesting_dim ( into, one );
 
 	return placed_root ? *placed_root : entity ( );
 
@@ -409,9 +395,9 @@ void world::patterns_members ( const world& in, uint64_t pattern, uint64_t insta
 	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
 
 		entity one = entities_at ( in.entities, static_cast < uint32_t > ( index ) );
-		pattern_tag tag;
+		own_pattern_member member;
 
-		if ( one.valid ( ) && patterns_tag ( in, one, tag ) && tag.pattern == pattern && tag.instance == instance )
+		if ( one.valid ( ) && cells_read ( in, one, in.types.pattern_member, member ) && member.pattern == pattern && member.instance == instance )
 			out.push ( one );
 
 	}
@@ -420,15 +406,17 @@ void world::patterns_members ( const world& in, uint64_t pattern, uint64_t insta
 
 void world::patterns_instances ( const world& in, uint64_t pattern, stock::list < uint64_t >& out ) {
 
+	stock::group < uint64_t > known;
+
 	out.clear ( );
 
 	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
 
 		entity one = entities_at ( in.entities, static_cast < uint32_t > ( index ) );
-		pattern_tag tag;
+		own_pattern_member member;
 
-		if ( one.valid ( ) && patterns_tag ( in, one, tag ) && tag.pattern == pattern && !out.has ( tag.instance ) )
-			out.push ( tag.instance );
+		if ( one.valid ( ) && cells_read ( in, one, in.types.pattern_member, member ) && member.pattern == pattern && known.add ( member.instance ) )
+			out.push ( member.instance );
 
 	}
 
@@ -439,14 +427,124 @@ world::entity world::patterns_member_for ( const world& in, uint64_t pattern, ui
 	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
 
 		entity one = entities_at ( in.entities, static_cast < uint32_t > ( index ) );
-		pattern_tag tag;
+		own_pattern_member member;
 
-		if ( one.valid ( ) && patterns_tag ( in, one, tag ) && tag.pattern == pattern && tag.instance == instance && tag.source == source )
+		if ( one.valid ( ) && cells_read ( in, one, in.types.pattern_member, member ) && member.pattern == pattern && member.instance == instance && member.source == source )
 			return one;
 
 	}
 
 	return entity ( );
+
+}
+
+void world::patterns_scene ( const world& in, uint32_t scene, stock::list < entity >& out ) {
+
+	out.clear ( );
+
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		entity one = entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+
+		if ( one.valid ( ) && scene_of ( in, one ) == scene )
+			out.push ( one );
+
+	}
+
+	stock::sort_stable ( out, [ & ] ( entity a, entity b ) {
+
+		return scene_key ( in, a ) < scene_key ( in, b );
+
+	} );
+
+}
+
+void world::patterns_sources ( const world& from, const pattern_entry& entry, pattern_sources& out ) {
+
+	out.places.clear ( );
+	out.types.clear ( );
+	out.nested = entry.name.ends ( NESTING_EXTENSION );
+	patterns_scene ( from, entry.scene, out.order );
+
+	for ( entity source : out.order )
+		out.places.set ( scene_key ( from, source ), source );
+
+	for ( int32_t type = 0; type < from.types.types.count ( ); type++ )
+		if ( patterns_copied ( type, from ) )
+			out.types.push ( type );
+
+}
+
+void world::patterns_copies ( const world& in, uint64_t pattern, stock::list < pattern_copy >& out ) {
+
+	stock::table < uint64_t, int32_t > known;
+
+	out.clear ( );
+
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		entity one = entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+		own_pattern_member member;
+
+		if ( !one.valid ( ) || !cells_read ( in, one, in.types.pattern_member, member ) || member.pattern != pattern )
+			continue;
+
+		uint32_t scene = scene_of ( in, one );
+		uint64_t key = stock::hash_fold ( member.instance ^ HASH_FIRST, scene ^ HASH_SECOND );
+		const int32_t* found = known.find ( key );
+		int32_t at = found ? *found : out.count ( );
+
+		if ( !found ) {
+
+			pattern_copy made;
+
+			made.instance = member.instance;
+			made.scene = scene;
+			known.set ( key, at );
+			out.push ( stock::move ( made ) );
+
+		}
+
+		pattern_copy& copy = out [ at ];
+
+		copy.members.push ( one );
+		copy.sources.push ( member.source );
+
+		if ( !copy.places.has ( member.source ) )
+			copy.places.set ( member.source, one );
+
+		if ( scene_key ( in, one ) == member.instance )
+			copy.root = one;
+
+	}
+
+}
+
+void world::patterns_pairs ( const pattern_sources& sources, const pattern_copy& copy, bool back, stock::table < uint64_t, entity >& out ) {
+
+	out.clear ( );
+
+	for ( int32_t i = 0; i < copy.members.count ( ); i++ ) {
+
+		const entity* source = sources.places.find ( copy.sources [ i ] );
+
+		if ( !source )
+			continue;
+
+		if ( back )
+			out.set ( patterns_entity_key ( copy.members [ i ] ), *source );
+		else
+			out.set ( patterns_entity_key ( *source ), copy.members [ i ] );
+
+	}
+
+}
+
+bool world::patterns_partly ( const pattern_tag& tag, const stock::text& type ) {
+
+	stock::text wanted = stock::writer ( ).letter ( ' ' ).add ( type ).letter ( '.' ).take ( );
+
+	return !tag.overrides.empty ( ) && stock::writer ( ).letter ( ' ' ).add ( tag.overrides ).take ( ).find ( wanted.get ( ) ) >= 0;
 
 }
 
@@ -531,39 +629,46 @@ bool world::patterns_unmark ( pattern_tag& tag, const char* path ) {
 
 int32_t world::patterns_detect ( world& in, const pattern_library& library, uint64_t pattern ) {
 
-	const world& from = *library.store;
-	stock::list < uint64_t > instances;
+	const pattern_entry* entry = patterns_entry_key ( library, pattern );
+	stock::list < pattern_copy > copies;
+	pattern_sources sources;
 	int32_t marked = 0;
 
-	patterns_instances ( in, pattern, instances );
+	if ( !entry || !library.store )
+		return 0;
 
-	for ( uint64_t instance : instances ) {
+	const world& from = *library.store;
+
+	patterns_copies ( in, pattern, copies );
+
+	if ( copies.empty ( ) )
+		return 0;
+
+	patterns_sources ( from, *entry, sources );
+
+	for ( const pattern_copy& copy : copies ) {
 
 		stock::table < uint64_t, entity > links;
-		stock::list < entity > members;
 
-		patterns_links ( from, in, pattern, instance, links );
-		patterns_members ( in, pattern, instance, members );
+		patterns_pairs ( sources, copy, false, links );
 
-		for ( entity member : members ) {
+		for ( int32_t i = 0; i < copy.members.count ( ); i++ ) {
 
+			entity member = copy.members [ i ];
+			const entity* source = sources.places.find ( copy.sources [ i ] );
 			pattern_tag tag;
 
 			patterns_tag ( in, member, tag );
 
-			entity source = scenes_find ( from, tag.source );
 			int32_t before = tag.overrides.size ( );
 
-			if ( !source.valid ( ) )
+			if ( !source )
 				continue;
 
-			for ( int32_t type = 0; type < from.types.types.count ( ); type++ ) {
-
-				if ( !patterns_copied ( type, from ) )
-					continue;
+			for ( int32_t type : sources.types ) {
 
 				const type_record& record = from.types.types [ type ];
-				bool in_source = world_has ( from, source, type );
+				bool in_source = world_has ( from, *source, type );
 				bool in_member = world_has ( in, member, type );
 
 				if ( in_source != in_member ) {
@@ -577,7 +682,7 @@ int32_t world::patterns_detect ( world& in, const pattern_library& library, uint
 				if ( !in_source || patterns_overridden ( tag, record.name.get ( ) ) )
 					continue;
 
-				const uint8_t* a = world_read ( from, source, type );
+				const uint8_t* a = world_read ( from, *source, type );
 				const uint8_t* b = world_read ( in, member, type );
 
 				for ( const field_record& field : record.fields ) {
@@ -609,145 +714,188 @@ int32_t world::patterns_detect ( world& in, const pattern_library& library, uint
 
 }
 
-void world::patterns_sync ( world& in, scene_set& set, const pattern_library& library, uint64_t pattern ) {
+void world::patterns_sync ( world& in, scene_set&, const pattern_library& library, uint64_t pattern ) {
 
 	const pattern_entry* entry = patterns_entry_key ( library, pattern );
+	stock::list < pattern_copy > copies;
+	pattern_sources sources;
 
 	if ( !entry || !library.store )
 		return;
 
-	const world& from = *library.store;
-	stock::list < entity > sources;
-	stock::list < uint64_t > instances;
+	patterns_copies ( in, pattern, copies );
 
-	for ( int32_t index = 0; index < from.entities.slots.count ( ); index++ ) {
+	if ( copies.empty ( ) )
+		return;
 
-		entity one = entities_at ( from.entities, static_cast < uint32_t > ( index ) );
+	patterns_sources ( *library.store, *entry, sources );
 
-		if ( one.valid ( ) && scene_of ( from, one ) == entry->scene )
-			sources.push ( one );
+	for ( pattern_copy& copy : copies )
+		if ( copy.root.valid ( ) )
+			patterns_sync_copy ( in, *library.store, pattern, sources, copy );
+
+}
+
+void world::patterns_fill ( world& in, uint32_t among, const world& from, const stock::list < entity >& missing, const pattern_copy& copy, stock::list < entity >& out ) {
+
+	stock::group < uint64_t > ids;
+
+	if ( missing.empty ( ) )
+		return;
+
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		entity one = entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+
+		if ( one.valid ( ) && scene_within ( in, one, among ) )
+			ids.add ( scene_key ( in, one ) );
 
 	}
 
-	stock::sort_stable ( sources, [ & ] ( entity a, entity b ) {
+	for ( entity source : missing ) {
 
-		return scene_key ( from, a ) < scene_key ( from, b );
+		uint64_t id = stock::hash_fold ( copy.instance ^ HASH_FIRST, scene_key ( from, source ) ^ HASH_SECOND );
 
-	} );
+		while ( id == 0 || !ids.add ( id ) )
+			id = stock::hash_of ( id + 1 );
 
-	patterns_instances ( in, pattern, instances );
+		entity made = world_create ( in );
 
-	for ( uint64_t instance : instances ) {
+		cells_put ( in, made, in.types.scene_entry, own_scene_entry { id, copy.scene } );
+		out.push ( made );
 
-		stock::list < entity > members;
-		stock::list < entity > made;
-		entity root = scenes_find ( in, instance );
-		uint32_t scene = root.valid ( ) ? scene_of ( in, root ) : SCENE_NONE;
+	}
 
-		patterns_members ( in, pattern, instance, members );
+}
 
-		for ( entity member : members ) {
+void world::patterns_sync_copy ( world& in, const world& from, uint64_t pattern, const pattern_sources& sources, pattern_copy& copy ) {
 
-			pattern_tag tag;
+	stock::list < entity > missing;
+	stock::list < entity > made;
+	stock::list < entity > moved;
+	stock::table < uint64_t, entity > links;
 
-			patterns_tag ( in, member, tag );
+	for ( int32_t i = copy.members.count ( ) - 1; i >= 0; i-- ) {
 
-			if ( scenes_find ( from, tag.source ).valid ( ) )
-				continue;
+		entity member = copy.members [ i ];
 
-			if ( hierarchy_parent ( in, member ).valid ( ) )
-				hierarchy_unlist ( in, hierarchy_parent ( in, member ), member );
+		if ( sources.places.has ( copy.sources [ i ] ) )
+			continue;
 
-			world_destroy ( in, member );
+		if ( hierarchy_parent ( in, member ).valid ( ) )
+			hierarchy_unlist ( in, hierarchy_parent ( in, member ), member );
 
-		}
+		world_destroy ( in, member );
+		copy.members.remove ( i );
+		copy.sources.remove ( i );
 
-		for ( entity source : sources ) {
+	}
 
-			uint64_t id = scene_key ( from, source );
+	for ( entity source : sources.order )
+		if ( !copy.places.has ( scene_key ( from, source ) ) )
+			missing.push ( source );
 
-			if ( patterns_member_for ( in, pattern, instance, id ).valid ( ) )
-				continue;
+	patterns_fill ( in, &in == &from ? copy.scene : SCENE_EVERY, from, missing, copy, made );
 
-			entity fresh = scenes_create ( in, set, scene );
-			pattern_tag tag;
+	for ( int32_t i = 0; i < made.count ( ); i++ ) {
 
-			tag.pattern = pattern;
-			tag.source = id;
-			tag.instance = instance;
-			patterns_tag_set ( in, fresh, tag );
-			made.push ( fresh );
+		pattern_tag tag;
 
-		}
+		tag.pattern = pattern;
+		tag.source = scene_key ( from, missing [ i ] );
+		tag.instance = copy.instance;
+		patterns_tag_set ( in, made [ i ], tag );
+		copy.members.push ( made [ i ] );
+		copy.sources.push ( tag.source );
+		copy.places.set ( tag.source, made [ i ] );
 
-		stock::table < uint64_t, entity > links;
+	}
 
-		patterns_links ( from, in, pattern, instance, links );
+	patterns_pairs ( sources, copy, false, links );
 
-		for ( entity source : sources ) {
+	for ( entity source : sources.order ) {
 
-			entity member = patterns_member_for ( in, pattern, instance, scene_key ( from, source ) );
-			pattern_tag tag;
+		entity member = *copy.places.find ( scene_key ( from, source ) );
+		entity above = hierarchy_parent ( in, member );
+		int32_t order = hierarchy_order ( in, member );
+		bool rested = world_has ( in, member, in.types.switched_off );
+		bool filmed = nesting_films ( in, member );
+		pattern_tag tag;
 
-			if ( !member.valid ( ) || !patterns_tag ( in, member, tag ) )
-				continue;
+		patterns_tag ( in, member, tag );
 
-			for ( int32_t type = 0; type < from.types.types.count ( ); type++ ) {
+		for ( int32_t type : sources.types )
+			patterns_sync_type ( in, member, tag, from, source, type, links );
 
-				if ( !patterns_copied ( type, from ) )
-					continue;
+		entity under = hierarchy_parent ( in, member );
 
-				const type_record& record = from.types.types [ type ];
-				bool in_source = world_has ( from, source, type );
-				bool in_member = world_has ( in, member, type );
+		if ( under != above || ( under.valid ( ) && hierarchy_order ( in, member ) != order ) ) {
 
-				if ( patterns_overridden ( tag, record.name.get ( ) ) )
-					continue;
+			if ( above.valid ( ) )
+				hierarchy_unlist ( in, above, member );
 
-				if ( !in_source ) {
-
-					if ( in_member )
-						world_remove ( in, member, type );
-
-					continue;
-
-				}
-
-				if ( !in_member )
-					world_add ( in, member, type );
-
-				if ( type == in.types.parent && hierarchy_parent ( in, member ).valid ( ) )
-					hierarchy_unlist ( in, hierarchy_parent ( in, member ), member );
-
-				for ( const field_record& field : record.fields ) {
-
-					stock::writer path;
-
-					path.add ( record.name ).letter ( '.' ).add ( field.name );
-
-					if ( patterns_overridden ( tag, path.get ( ) ) )
-						continue;
-
-					type_record single;
-
-					single.fields.push ( field );
-
-					const uint8_t* a = world_read ( from, source, type );
-					uint8_t* b = world_write ( in, member, type );
-
-					if ( a && b )
-						patterns_copy ( from, a, in, b, single, links );
-
-				}
-
-			}
+			moved.push ( member );
 
 		}
 
-		stock::list < entity > everyone;
+		if ( sources.nested && !filmed && nesting_films ( in, member ) )
+			nesting_dim ( in, member );
+		else if ( rested != world_has ( in, member, in.types.switched_off ) || ( above.valid ( ) && !under.valid ( ) ) )
+			hierarchy_rest ( in, member );
 
-		patterns_members ( in, pattern, instance, everyone );
-		patterns_relink ( in, everyone );
+	}
+
+	patterns_relink ( in, moved );
+
+}
+
+void world::patterns_sync_type ( world& in, entity member, const pattern_tag& tag, const world& from, entity source, int32_t type, const stock::table < uint64_t, entity >& links ) {
+
+	const type_record& record = from.types.types [ type ];
+	bool in_source = world_has ( from, source, type );
+	bool in_member = world_has ( in, member, type );
+
+	if ( ( !in_source && !in_member ) || patterns_overridden ( tag, record.name.get ( ) ) )
+		return;
+
+	if ( !in_source ) {
+
+		world_remove ( in, member, type );
+
+		return;
+
+	}
+
+	if ( !in_member )
+		world_add ( in, member, type );
+
+	const uint8_t* a = world_read ( from, source, type );
+	uint8_t* b = world_write ( in, member, type );
+
+	if ( !a || !b )
+		return;
+
+	if ( !patterns_partly ( tag, record.name ) ) {
+
+		patterns_copy ( from, a, in, b, record, links );
+
+		return;
+
+	}
+
+	for ( const field_record& field : record.fields ) {
+
+		stock::writer path;
+
+		path.add ( record.name ).letter ( '.' ).add ( field.name );
+
+		if ( patterns_overridden ( tag, path.get ( ) ) )
+			continue;
+
+		type_record single;
+
+		single.fields.push ( field );
+		patterns_copy ( from, a, in, b, single, links );
 
 	}
 
@@ -796,12 +944,14 @@ bool world::patterns_update ( world& in, scene_set& set, pattern_library& librar
 		stock::text ignored;
 
 		entry->scene = scenes_load ( *library.store, library.set, name, before.out.get ( ), before.out.size ( ), ignored );
+		nesting_crown ( *library.store, entry->scene, entry->name );
 
 		return false;
 
 	}
 
 	entry->scene = scene;
+	nesting_crown ( *library.store, scene, entry->name );
 
 	for ( uint64_t one : chain )
 		patterns_sync ( *library.store, library.set, library, one );
@@ -840,13 +990,26 @@ bool world::patterns_revert ( world& in, const pattern_library& library, entity 
 	patterns_tag_set ( in, one, tag );
 
 	const world& from = *library.store;
-	entity source = scenes_find ( from, tag.source );
+	const pattern_entry* entry = patterns_entry_key ( library, tag.pattern );
+	stock::list < pattern_copy > copies;
+	pattern_sources sources;
+	entity source;
 	stock::table < uint64_t, entity > links;
 	stock::text only_type;
 	stock::text only_field;
 
-	if ( !source.valid ( ) )
+	if ( !entry )
 		return false;
+
+	patterns_sources ( from, *entry, sources );
+	patterns_copies ( in, tag.pattern, copies );
+
+	const entity* found = sources.places.find ( tag.source );
+
+	if ( !found )
+		return false;
+
+	source = *found;
 
 	if ( path ) {
 
@@ -858,7 +1021,9 @@ bool world::patterns_revert ( world& in, const pattern_library& library, entity 
 
 	}
 
-	patterns_links ( from, in, tag.pattern, tag.instance, links );
+	for ( const pattern_copy& copy : copies )
+		if ( copy.instance == tag.instance && copy.scene == scene_of ( in, one ) )
+			patterns_pairs ( sources, copy, false, links );
 
 	for ( int32_t type = 0; type < from.types.types.count ( ); type++ ) {
 
@@ -900,10 +1065,11 @@ bool world::patterns_revert ( world& in, const pattern_library& library, entity 
 
 	}
 
-	stock::list < entity > everyone;
+	stock::list < entity > moved;
 
-	patterns_members ( in, tag.pattern, tag.instance, everyone );
-	patterns_relink ( in, everyone );
+	moved.push ( one );
+	patterns_relink ( in, moved );
+	hierarchy_rest ( in, one );
 
 	return true;
 
@@ -947,63 +1113,85 @@ bool world::patterns_apply ( world& in, scene_set& set, pattern_library& library
 	}
 
 	world& to = *library.store;
-	stock::list < entity > members;
+	stock::list < pattern_copy > copies;
+	pattern_sources sources;
+	int32_t at = -1;
 
-	patterns_members ( in, key, tag.instance, members );
+	patterns_copies ( in, key, copies );
 
-	for ( entity member : members ) {
+	for ( int32_t i = 0; i < copies.count ( ); i++ )
+		if ( copies [ i ].instance == tag.instance && copies [ i ].scene == scene_of ( in, one ) )
+			at = i;
 
-		pattern_tag own;
+	if ( at < 0 || !copies [ at ].root.valid ( ) ) {
 
-		patterns_tag ( in, member, own );
+		why = stock::text ( "the copy's top entity is gone" );
 
-		if ( scenes_find ( to, own.source ).valid ( ) )
-			continue;
-
-		entity fresh = scenes_create ( to, library.set, scene );
-
-		own.source = scene_key ( to, fresh );
-		patterns_tag_set ( in, member, own );
+		return false;
 
 	}
 
-	for ( int32_t index = 0; index < to.entities.slots.count ( ); index++ ) {
+	pattern_copy& copy = copies [ at ];
 
-		entity source = entities_at ( to.entities, static_cast < uint32_t > ( index ) );
+	patterns_sources ( to, *entry, sources );
 
-		if ( !source.valid ( ) || scene_of ( to, source ) != scene )
+	for ( int32_t i = 0; i < copy.members.count ( ); i++ ) {
+
+		if ( sources.places.has ( copy.sources [ i ] ) )
 			continue;
 
-		if ( !patterns_member_for ( in, key, tag.instance, scene_key ( to, source ) ).valid ( ) )
-			world_destroy ( to, source );
+		entity fresh = scenes_create ( to, library.set, scene );
+		pattern_tag own;
+
+		patterns_tag ( in, copy.members [ i ], own );
+		own.source = scene_key ( to, fresh );
+		patterns_tag_set ( in, copy.members [ i ], own );
+		copy.sources [ i ] = own.source;
+		copy.places.set ( own.source, copy.members [ i ] );
+		sources.places.set ( own.source, fresh );
+
+	}
+
+	for ( entity source : sources.order ) {
+
+		if ( copy.places.has ( scene_key ( to, source ) ) )
+			continue;
+
+		if ( hierarchy_parent ( to, source ).valid ( ) )
+			hierarchy_unlist ( to, hierarchy_parent ( to, source ), source );
+
+		world_destroy ( to, source );
 
 	}
 
 	stock::table < uint64_t, entity > back;
 	stock::list < entity > changed;
 
-	patterns_links_back ( in, to, key, tag.instance, back );
+	patterns_pairs ( sources, copy, true, back );
 
-	for ( entity member : members ) {
+	for ( int32_t i = 0; i < copy.members.count ( ); i++ ) {
 
+		entity member = copy.members [ i ];
+		entity source = *sources.places.find ( copy.sources [ i ] );
+		bool dimmed = sources.nested && nesting_films ( in, member );
 		pattern_tag own;
 
-		patterns_tag ( in, member, own );
-
-		entity source = scenes_find ( to, own.source );
-
-		if ( !source.valid ( ) || nesting_crowned ( to, source, name ) )
+		if ( nesting_crowned ( to, source, name ) )
 			continue;
 
+		patterns_tag ( in, member, own );
 		changed.push ( source );
 
-		for ( int32_t type = 0; type < in.types.types.count ( ); type++ ) {
-
-			if ( !patterns_copied ( type, in ) )
-				continue;
+		for ( int32_t type : sources.types ) {
 
 			bool in_member = world_has ( in, member, type );
 			bool in_source = world_has ( to, source, type );
+
+			if ( dimmed && type == in.types.switched_off )
+				continue;
+
+			if ( type == to.types.parent && hierarchy_parent ( to, source ).valid ( ) )
+				hierarchy_unlist ( to, hierarchy_parent ( to, source ), source );
 
 			if ( !in_member ) {
 
@@ -1014,9 +1202,6 @@ bool world::patterns_apply ( world& in, scene_set& set, pattern_library& library
 
 			}
 
-			if ( type == to.types.parent && hierarchy_parent ( to, source ).valid ( ) )
-				hierarchy_unlist ( to, hierarchy_parent ( to, source ), source );
-
 			uint8_t* target = in_source ? world_write ( to, source, type ) : world_add ( to, source, type );
 			const uint8_t* from = world_read ( in, member, type );
 
@@ -1026,6 +1211,10 @@ bool world::patterns_apply ( world& in, scene_set& set, pattern_library& library
 		}
 
 		own.overrides = stock::text ( );
+
+		if ( dimmed )
+			patterns_mark ( own, in.types.types [ in.types.switched_off ].name.get ( ) );
+
 		patterns_tag_set ( in, member, own );
 
 	}
@@ -1445,28 +1634,117 @@ uint64_t world::patterns_entity_key ( entity one ) {
 
 void world::patterns_dependents ( const pattern_library& library, uint64_t changed, stock::list < uint64_t >& out ) {
 
+	stock::list < stock::list < int32_t > > uses;
+	stock::list < int32_t > order;
+	stock::list < bool > follows;
+
+	patterns_uses ( library, uses );
+	patterns_order ( uses, order );
+	follows.fill ( uses.count ( ), false );
+
+	for ( int32_t round = 0; round < uses.count ( ); round++ ) {
+
+		bool found = false;
+
+		for ( int32_t at : order ) {
+
+			for ( int32_t inner : uses [ at ] ) {
+
+				if ( follows [ at ] || !( library.entries [ inner ].key == changed || follows [ inner ] ) )
+					continue;
+
+				follows [ at ] = true;
+				found = true;
+
+			}
+
+		}
+
+		if ( !found )
+			break;
+
+	}
+
+	for ( int32_t at : order )
+		if ( follows [ at ] && library.entries [ at ].key != changed && !out.has ( library.entries [ at ].key ) )
+			out.push ( library.entries [ at ].key );
+
+}
+
+void world::patterns_uses ( const pattern_library& library, stock::list < stock::list < int32_t > >& out ) {
+
+	stock::table < uint64_t, int32_t > keys;
+	stock::table < uint32_t, int32_t > scenes;
+
+	out.clear ( );
+	out.resize ( library.entries.count ( ) );
+
 	if ( !library.store )
 		return;
 
 	const world& in = *library.store;
 
+	for ( int32_t i = 0; i < library.entries.count ( ); i++ ) {
+
+		keys.set ( library.entries [ i ].key, i );
+		scenes.set ( library.entries [ i ].scene, i );
+
+	}
+
 	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
 
 		entity one = entities_at ( in.entities, static_cast < uint32_t > ( index ) );
-		pattern_tag tag;
+		own_pattern_member member;
 
-		if ( !one.valid ( ) || !patterns_tag ( in, one, tag ) || tag.pattern != changed )
+		if ( !one.valid ( ) || !cells_read ( in, one, in.types.pattern_member, member ) )
 			continue;
 
-		uint32_t scene = scene_of ( in, one );
+		const int32_t* inner = keys.find ( member.pattern );
+		const int32_t* outer = scenes.find ( scene_of ( in, one ) );
 
-		for ( const pattern_entry& entry : library.entries ) {
+		if ( inner && outer && !out [ *outer ].has ( *inner ) )
+			out [ *outer ].push ( *inner );
 
-			if ( entry.scene != scene || out.has ( entry.key ) )
+	}
+
+}
+
+void world::patterns_order ( const stock::list < stock::list < int32_t > >& uses, stock::list < int32_t >& out ) {
+
+	stock::list < int32_t > next;
+	stock::list < int32_t > path;
+
+	out.clear ( );
+	next.fill ( uses.count ( ), -1 );
+
+	for ( int32_t i = 0; i < uses.count ( ); i++ ) {
+
+		if ( next [ i ] >= 0 )
+			continue;
+
+		path.push ( i );
+		next [ i ] = 0;
+
+		while ( !path.empty ( ) ) {
+
+			int32_t at = path.back ( );
+
+			if ( next [ at ] == uses [ at ].count ( ) ) {
+
+				out.push ( at );
+				path.pop ( );
+
 				continue;
 
-			out.push ( entry.key );
-			patterns_dependents ( library, entry.key, out );
+			}
+
+			int32_t inner = uses [ at ] [ next [ at ]++ ];
+
+			if ( next [ inner ] >= 0 )
+				continue;
+
+			next [ inner ] = 0;
+			path.push ( inner );
 
 		}
 
@@ -1474,22 +1752,27 @@ void world::patterns_dependents ( const pattern_library& library, uint64_t chang
 
 }
 
-void world::patterns_relink ( world& in, const stock::list < entity >& made ) {
+bool world::patterns_looped ( const stock::list < stock::list < int32_t > >& uses, int32_t which ) {
 
-	for ( entity child : made ) {
+	stock::list < int32_t > reached = uses [ which ];
 
-		if ( !entities_alive ( in.entities, child ) || !world_has ( in, child, in.types.parent ) )
-			continue;
+	for ( int32_t i = 0; i < reached.count ( ); i++ ) {
 
-		entity parent = hierarchy_parent ( in, child );
-		int32_t order = hierarchy_order ( in, child );
+		if ( reached [ i ] == which )
+			return true;
 
-		if ( !parent.valid ( ) )
-			continue;
-
-		hierarchy_unlist ( in, parent, child );
-		hierarchy_list ( in, parent, child, order );
+		for ( int32_t inner : uses [ reached [ i ] ] )
+			if ( !reached.has ( inner ) )
+				reached.push ( inner );
 
 	}
+
+	return false;
+
+}
+
+void world::patterns_relink ( world& in, const stock::list < entity >& made ) {
+
+	hierarchy_gather ( in, made );
 
 }

@@ -54,6 +54,26 @@ namespace world {
 
 	};
 
+	struct pattern_sources {
+
+		stock::list < entity > order;
+		stock::table < uint64_t, entity > places;
+		stock::list < int32_t > types;
+		bool nested = false;
+
+	};
+
+	struct pattern_copy {
+
+		uint64_t instance = 0;
+		uint32_t scene = 0;
+		entity root;
+		stock::list < entity > members;
+		stock::list < uint64_t > sources;
+		stock::table < uint64_t, entity > places;
+
+	};
+
 	void patterns_start ( pattern_library& library, const world& like, uint64_t seed );
 
 	void patterns_stop ( pattern_library& library );
@@ -94,6 +114,16 @@ namespace world {
 
 	entity patterns_member_for ( const world& in, uint64_t pattern, uint64_t instance, uint64_t source );
 
+	void patterns_scene ( const world& in, uint32_t scene, stock::list < entity >& out );
+
+	void patterns_sources ( const world& from, const pattern_entry& entry, pattern_sources& out );
+
+	void patterns_copies ( const world& in, uint64_t pattern, stock::list < pattern_copy >& out );
+
+	void patterns_pairs ( const pattern_sources& sources, const pattern_copy& copy, bool back, stock::table < uint64_t, entity >& out );
+
+	bool patterns_partly ( const pattern_tag& tag, const stock::text& type );
+
 	bool patterns_overridden ( const pattern_tag& tag, const char* path );
 
 	void patterns_mark ( pattern_tag& tag, const char* path );
@@ -103,6 +133,12 @@ namespace world {
 	int32_t patterns_detect ( world& in, const pattern_library& library, uint64_t pattern );
 
 	void patterns_sync ( world& in, scene_set& set, const pattern_library& library, uint64_t pattern );
+
+	void patterns_fill ( world& in, uint32_t among, const world& from, const stock::list < entity >& missing, const pattern_copy& copy, stock::list < entity >& out );
+
+	void patterns_sync_copy ( world& in, const world& from, uint64_t pattern, const pattern_sources& sources, pattern_copy& copy );
+
+	void patterns_sync_type ( world& in, entity member, const pattern_tag& tag, const world& from, entity source, int32_t type, const stock::table < uint64_t, entity >& links );
 
 	bool patterns_update ( world& in, scene_set& set, pattern_library& library, const char* name, const char* letters, int32_t size, stock::text& why );
 
@@ -129,6 +165,12 @@ namespace world {
 	uint64_t patterns_entity_key ( entity one );
 
 	void patterns_dependents ( const pattern_library& library, uint64_t changed, stock::list < uint64_t >& out );
+
+	void patterns_uses ( const pattern_library& library, stock::list < stock::list < int32_t > >& out );
+
+	void patterns_order ( const stock::list < stock::list < int32_t > >& uses, stock::list < int32_t >& out );
+
+	bool patterns_looped ( const stock::list < stock::list < int32_t > >& uses, int32_t which );
 
 	void patterns_relink ( world& in, const stock::list < entity >& made );
 

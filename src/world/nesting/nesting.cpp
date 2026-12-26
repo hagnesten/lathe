@@ -6,10 +6,22 @@
 #include "world/store/store.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
 
 uint64_t world::nesting_key ( const stock::text& path ) {
 
-	return stock::hash_of ( stock::hash_of ( path ) ) | 1;
+	stock::writer folded;
+
+	for ( int32_t i = 0; i < path.size ( ); i++ )
+		folded.letter ( stock::lower ( path [ i ] ) );
+
+	return stock::hash_of ( stock::hash_of ( folded.take ( ) ) ) | 1;
+
+}
+
+bool world::nesting_alike ( const stock::text& a, const stock::text& b ) {
+
+	return stock::equal_folded ( a.get ( ), b.get ( ) );
 
 }
 
@@ -77,7 +89,9 @@ bool world::nesting_crown ( world& in, uint32_t scene, const stock::text& path )
 	world_add ( in, crown, flat && !deep ? in.types.position_2d : in.types.position );
 
 	for ( int32_t i = 0; i < tops.count ( ); i++ )
-		hierarchy_set_parent ( in, tops [ i ], crown, i );
+		cells_put ( in, tops [ i ], in.types.parent, parent_link { crown, i, 0 } );
+
+	hierarchy_gather ( in, tops );
 
 	return true;
 
@@ -97,8 +111,19 @@ bool world::nesting_uncrown ( world& in, const stock::text& path ) {
 	for ( int32_t i = 0; i < count; i++ )
 		tops.push ( children [ i ] );
 
-	for ( entity top : tops )
-		hierarchy_set_parent ( in, top, entity ( ), 0 );
+	bool sorted = true;
+
+	for ( int32_t i = 1; i < tops.count ( ); i++ )
+		sorted = sorted && scene_before ( in, tops [ i - 1 ], tops [ i ] );
+
+	for ( int32_t i = 0; i < tops.count ( ); i++ ) {
+
+		hierarchy_set_parent ( in, tops [ i ], entity ( ), 0 );
+
+		if ( !sorted )
+			scene_set_order ( in, tops [ i ], i + 1 );
+
+	}
 
 	world_destroy ( in, crown );
 
@@ -112,6 +137,12 @@ bool world::nesting_crowned ( const world& in, entity one, const stock::text& pa
 
 }
 
+const world::pattern_entry* world::nesting_entry ( const pattern_library& library, const stock::text& path ) {
+
+	return path.ends ( NESTING_EXTENSION ) ? patterns_entry_key ( library, nesting_key ( path ) ) : patterns_entry ( library, path.get ( ) );
+
+}
+
 bool world::nesting_reaches ( const pattern_library& library, const stock::text& from, const stock::text& path ) {
 
 	stock::list < stock::text > reached;
@@ -120,10 +151,10 @@ bool world::nesting_reaches ( const pattern_library& library, const stock::text&
 
 	for ( int32_t i = 0; i < reached.count ( ); i++ ) {
 
-		if ( reached [ i ] == path )
+		if ( nesting_alike ( reached [ i ], path ) )
 			return true;
 
-		const pattern_entry* entry = patterns_entry ( library, reached [ i ].get ( ) );
+		const pattern_entry* entry = nesting_entry ( library, reached [ i ] );
 		stock::list < stock::text > inner;
 
 		if ( !entry || !library.store )
@@ -143,6 +174,7 @@ bool world::nesting_reaches ( const pattern_library& library, const stock::text&
 
 int32_t world::nesting_follow ( world& in ) {
 
+	stock::list < entity > crowns;
 	int32_t moved = 0;
 
 	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
@@ -150,25 +182,36 @@ int32_t world::nesting_follow ( world& in ) {
 		entity one = entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 		pattern_tag tag;
 
-		if ( !one.valid ( ) || !world_has ( in, one, in.types.nested_scene ) || !patterns_tag ( in, one, tag ) || tag.instance != scene_key ( in, one ) )
+		if ( !one.valid ( ) || !world_has ( in, one, in.types.nested_scene ) || !patterns_tag ( in, one, tag ) || tag.instance != scene_key ( in, one ) || tag.source != tag.pattern )
 			continue;
 
 		stock::text path = nesting_file ( in, one );
-		uint64_t was = tag.pattern;
-		uint64_t now = nesting_key ( path );
+
+		if ( path.ends ( NESTING_EXTENSION ) && nesting_key ( path ) != tag.pattern )
+			crowns.push ( one );
+
+	}
+
+	for ( entity crown : crowns ) {
+
 		stock::list < entity > members;
+		uint64_t now = nesting_key ( nesting_file ( in, crown ) );
+		pattern_tag top;
 
-		if ( path.empty ( ) || was == now || tag.source != was )
-			continue;
-
-		patterns_members ( in, was, tag.instance, members );
+		patterns_tag ( in, crown, top );
+		patterns_members ( in, top.pattern, top.instance, members );
 
 		for ( entity member : members ) {
+
+			pattern_tag tag;
+
+			if ( scene_of ( in, member ) != scene_of ( in, crown ) )
+				continue;
 
 			patterns_tag ( in, member, tag );
 			tag.pattern = now;
 
-			if ( tag.source == was )
+			if ( tag.source == top.pattern )
 				tag.source = now;
 
 			patterns_tag_set ( in, member, tag );
@@ -189,32 +232,35 @@ bool world::nesting_films ( const world& in, entity one ) {
 
 }
 
-void world::nesting_quiet ( world& in, uint64_t instance, const stock::list < uint64_t >& known ) {
+void world::nesting_dim ( world& in, entity camera ) {
 
-	pattern_tag top;
-	stock::list < entity > members;
+	pattern_tag tag;
 
-	if ( !patterns_tag ( in, scenes_find ( in, instance ), top ) )
-		return;
+	if ( patterns_tag ( in, camera, tag ) ) {
 
-	patterns_members ( in, top.pattern, instance, members );
-
-	for ( entity member : members ) {
-
-		pattern_tag tag;
-
-		if ( !nesting_films ( in, member ) || known.has ( scene_key ( in, member ) ) )
-			continue;
-
-		patterns_tag ( in, member, tag );
 		patterns_mark ( tag, in.types.types [ in.types.switched_off ].name.get ( ) );
-		patterns_tag_set ( in, member, tag );
-
-		if ( !world_has ( in, member, in.types.switched_off ) )
-			world_add ( in, member, in.types.switched_off );
-
-		hierarchy_rest ( in, member );
+		patterns_tag_set ( in, camera, tag );
 
 	}
+
+	if ( !world_has ( in, camera, in.types.switched_off ) )
+		world_add ( in, camera, in.types.switched_off );
+
+	hierarchy_rest ( in, camera );
+
+}
+
+bool world::nesting_under ( const world& in, entity one ) {
+
+	for ( int32_t steps = 0; one.valid ( ) && steps < in.entities.slots.count ( ); steps++ ) {
+
+		if ( world_has ( in, one, in.types.nested_scene ) )
+			return true;
+
+		one = hierarchy_parent ( in, one );
+
+	}
+
+	return false;
 
 }

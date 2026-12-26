@@ -41,6 +41,8 @@ namespace world {
 
 	entity scenes_create ( world& into, scene_set& set, uint32_t scene );
 
+	void scenes_fill ( world& into, scene_set& set, uint32_t scene, int32_t count, stock::list < entity >& out );
+
 	bool scenes_adopt ( world& in, scene_set& set, entity one, uint32_t scene );
 
 	entity scenes_find ( const world& in, uint64_t id );

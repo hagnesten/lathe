@@ -1,6 +1,8 @@
 #include "world/links/hierarchy/hierarchy.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/containers/list/list.h"
+#include "stock/containers/sorting/sorting.h"
+#include "stock/containers/table/table.h"
 
 world::entity world::world_link ( const world& in, entity stored ) {
 
@@ -139,6 +141,70 @@ bool world::hierarchy_list ( world& in, entity parent, entity child, int32_t ord
 	hierarchy_rest ( in, child );
 
 	return true;
+
+}
+
+void world::hierarchy_gather ( world& in, const stock::list < entity >& children ) {
+
+	stock::table < uint64_t, int32_t > known;
+	stock::list < entity > parents;
+	stock::list < stock::list < entity > > listed;
+	stock::group < uint64_t > joining;
+
+	for ( entity child : children ) {
+
+		entity parent = hierarchy_parent ( in, child );
+
+		if ( !parent.valid ( ) || !joining.add ( static_cast < uint64_t > ( child.index ) << 32 | child.generation ) )
+			continue;
+
+		uint64_t key = static_cast < uint64_t > ( parent.index ) << 32 | parent.generation;
+
+		if ( !known.has ( key ) ) {
+
+			known.set ( key, parents.count ( ) );
+			parents.push ( parent );
+			listed.push ( stock::list < entity > ( ) );
+
+		}
+
+		listed [ *known.find ( key ) ].push ( child );
+
+	}
+
+	for ( int32_t i = 0; i < parents.count ( ); i++ ) {
+
+		const entity* before = nullptr;
+		int32_t count = hierarchy_children ( in, parents [ i ], before );
+
+		for ( int32_t at = 0; at < count; at++ )
+			if ( entities_alive ( in.entities, before [ at ] ) && !joining.has ( static_cast < uint64_t > ( before [ at ].index ) << 32 | before [ at ].generation ) )
+				listed [ i ].push ( before [ at ] );
+
+		stock::sort_stable ( listed [ i ], [ & ] ( entity a, entity b ) {
+
+			int32_t first = hierarchy_order ( in, a );
+			int32_t second = hierarchy_order ( in, b );
+
+			return first != second ? first < second : a.index < b.index;
+
+		} );
+
+		uint8_t* cell = world_has ( in, parents [ i ], in.types.children ) ? world_write ( in, parents [ i ], in.types.children ) : world_add ( in, parents [ i ], in.types.children );
+		store_handle handle;
+
+		if ( !cell )
+			continue;
+
+		stock::bytes_copy ( &handle, cell, 8 );
+		store_put ( in.data, handle, reinterpret_cast < const uint8_t* > ( listed [ i ].data ( ) ), listed [ i ].count ( ) * 8 );
+		stock::bytes_copy ( cell, &handle, 8 );
+
+	}
+
+	for ( entity child : children )
+		if ( hierarchy_parent ( in, child ).valid ( ) )
+			hierarchy_rest ( in, child );
 
 }
 

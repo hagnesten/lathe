@@ -90,6 +90,31 @@ world::entity world::scenes_create ( world& into, scene_set& set, uint32_t scene
 
 }
 
+void world::scenes_fill ( world& into, scene_set& set, uint32_t scene, int32_t count, stock::list < entity >& out ) {
+
+	stock::table < uint64_t, entity > ids;
+
+	if ( count <= 0 )
+		return;
+
+	scene_index ( into, ids );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		entity made = world_create ( into );
+		uint64_t id = 0;
+
+		while ( id == 0 || ids.has ( id ) )
+			id = static_cast < uint64_t > ( stock::random_next ( set.ids ) ) << 32 | stock::random_next ( set.ids );
+
+		ids.set ( id, made );
+		cells_put ( into, made, into.types.scene_entry, own_scene_entry { id, scene } );
+		out.push ( made );
+
+	}
+
+}
+
 bool world::scenes_adopt ( world& in, scene_set& set, entity one, uint32_t scene ) {
 
 	if ( !entities_alive ( in.entities, one ) )
