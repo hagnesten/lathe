@@ -449,18 +449,23 @@ bool models::coarsening_allowed ( const coarse_mesh& made, int32_t from, int32_t
 
 	}
 
-	for ( int32_t r = 0; r < neighbors; r++ ) {
-
-		bool met = false;
-
-		for ( int32_t t = made.firsts [ to ]; t < made.firsts [ to + 1 ] && !met; t++ )
-			met = coarsening_side ( made, made.around [ t ], ring [ r ] ) >= 0;
-
-		common += met ? 1 : 0;
-
-	}
+	for ( int32_t r = 0; r < neighbors; r++ )
+		common += coarsening_meet ( made, ring [ r ], to ) ? 1 : 0;
 
 	return common == sharing && sharing == ( made.spots [ from ].border ? 1 : 2 );
+
+}
+
+bool models::coarsening_meet ( const coarse_mesh& made, int32_t a, int32_t b ) {
+
+	if ( made.firsts [ a + 1 ] - made.firsts [ a ] > made.firsts [ b + 1 ] - made.firsts [ b ] )
+		stock::swap ( a, b );
+
+	for ( int32_t t = made.firsts [ a ]; t < made.firsts [ a + 1 ]; t++ )
+		if ( coarsening_side ( made, made.around [ t ], b ) >= 0 )
+			return true;
+
+	return false;
 
 }
 
@@ -635,7 +640,46 @@ float models::coarsening_apart ( const coarse_mesh& made, int32_t from, int32_t 
 
 	}
 
+	if ( spot.border )
+		far = stock::max ( far, coarsening_rim ( made, from, to ) );
+
 	return covered ? far : stock::max ( far, coarsening_lost ( made, from, to ) );
+
+}
+
+float models::coarsening_rim ( const coarse_mesh& made, int32_t from, int32_t to ) {
+
+	stock::vector3 at = made.spots [ from ].at;
+	stock::vector3 end = made.spots [ to ].at;
+	float far = 0.0f;
+
+	for ( int32_t t = made.firsts [ from ]; t < made.firsts [ from + 1 ]; t++ ) {
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			int32_t place = made.places [ made.indices [ made.around [ t ] * 3 + k ] ];
+			int32_t sharing = 0;
+
+			if ( place == from || place == to )
+				continue;
+
+			for ( int32_t o = made.firsts [ from ]; o < made.firsts [ from + 1 ]; o++ )
+				sharing += coarsening_side ( made, made.around [ o ], place ) >= 0 ? 1 : 0;
+
+			if ( sharing != 1 )
+				continue;
+
+			stock::vector3 along = made.spots [ place ].at - end;
+			float long_square = stock::dot ( along, along );
+			float share = long_square > 0.0f ? stock::clamp ( stock::dot ( at - end, along ) / long_square, 0.0f, 1.0f ) : 0.0f;
+
+			far = stock::max ( far, stock::length ( end + along * share - at ) );
+
+		}
+
+	}
+
+	return far;
 
 }
 

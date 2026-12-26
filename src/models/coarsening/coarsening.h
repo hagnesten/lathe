@@ -89,6 +89,8 @@ namespace models {
 
 	bool coarsening_allowed ( const coarse_mesh& made, int32_t from, int32_t to );
 
+	bool coarsening_meet ( const coarse_mesh& made, int32_t a, int32_t b );
+
 	double coarsening_cost ( const coarse_mesh& made, const coarse_place& from, const coarse_place& to );
 
 	float coarsening_weight ( const model_bind& from, int32_t joint );
@@ -100,6 +102,8 @@ namespace models {
 	float coarsening_posed ( const coarse_mesh& made, int32_t vertex, const int32_t* corners, const float* shares, float wide );
 
 	float coarsening_apart ( const coarse_mesh& made, int32_t from, int32_t to );
+
+	float coarsening_rim ( const coarse_mesh& made, int32_t from, int32_t to );
 
 	float coarsening_lost ( const coarse_mesh& made, int32_t from, int32_t to );
 
