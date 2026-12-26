@@ -2130,6 +2130,19 @@ A picture laid over the surfaces inside a box
 | `soft` | `float` | `0.2f` | How gently it fades toward that angle and toward the ends of its depth (0.0 to 1.0) |
 | `order` | `int32_t` | `0` | Where decals overlap, the higher is on top |
 
+### splats_3d
+
+A scan drawn as Gaussian splats or as points
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `file` | `text` |  | The scan it shows: Gaussian splats or a cloud of points |
+| `color` | `vector4` | `{ 1.0f , 1.0f , 1.0f , 1.0f }` | Multiplies the colors of the file; the fourth number fades splats, points stay solid |
+| `size` | `float` | `1.0f` | Times the size of every splat or point, without moving them apart (0.0 to 10.0) |
+| `dot` | `float` | `0.0f` | How wide one point is, in meters; 0 fits the gaps between the points of the file. Splats have their own sizes |
+| `brightness` | `float` | `1.0f` | Times how bright it is; a scan already holds its light, so lamps do not change it (0.0 to 10.0) |
+| `bands` | `int32_t` | `3` | How finely the colors of splats change as you walk around them; 0 keeps them the same from everywhere (0.0 to 3.0) |
+
 ### fog_3d
 
 Fog over a 3D scene

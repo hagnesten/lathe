@@ -75,7 +75,7 @@ Every tool is a view in the same window. Views can be moved, resized and closed,
 | **Animation** | State machines, blending, inverse kinematics and ragdolls |
 | **Navigation** | Navigation meshes, and agents that find their way |
 | **Online play** | Dedicated servers, or hosting from inside the game<br>Client prediction and lag compensation<br>Input timed within the tick, so shots land where the player aimed<br>Tick rates from 1 to 1000 |
-| **Importing** | Photoshop, Aseprite, Tiled and LDtk<br>glTF, FBX, USD, Alembic and Blender files<br>Unity projects |
+| **Importing** | Photoshop, Aseprite, Tiled and LDtk<br>glTF, FBX, USD, Alembic and Blender files<br>Gaussian splats and point clouds<br>Unity projects |
 | **Accessibility** | Text in many languages, with Arabic, Hebrew and Indian scripts shaped correctly<br>Subtitles, captions, larger text and color vision filters<br>Screen readers on Windows, and a built-in voice that reads text aloud |
 | **Automation** | Every command works from the command line and from other programs over MCP |
 

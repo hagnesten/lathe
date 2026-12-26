@@ -1521,7 +1521,7 @@ An `.iges` or `.igs` file, the older exchange format of CAD programs, is read by
 
 An `.stl` file, binary or text, is read by `src/models/stl`: every solid is a node with its name, its faces are flat, and Z up becomes Y up. One unit is a meter; files for 3D printers are in millimeters, so set their Scale to 0.001 ([importing.md](importing.md)). The colors VisCAM and Magics keep with each triangle are used.
 
-A `.ply` file, as text or binary in either byte order, is read by `src/models/ply`: points with their normals, texture places and colors, faces of any number of corners with places or colors of their own, and triangle strips. A file with no normals is smooth; Smooth edges in its settings changes that. The picture a `TextureFile` comment names is used, and without one the colors are. Axes and units stay as they are, since the format does not say what they mean. A file of points and no faces is refused.
+A `.ply` file, as text or binary in either byte order, is read by `src/models/ply`: points with their normals, texture places and colors, faces of any number of corners with places or colors of their own, and triangle strips. A file with no normals is smooth; Smooth edges in its settings changes that. The picture a `TextureFile` comment names is used, and without one the colors are. Axes and units stay as they are, since the format does not say what they mean. A file of points and no faces, or of splats, is a [scan](#splats-and-point-clouds).
 
 An `.abc` file is Alembic, in which cloth, crowds and simulations are handed on with every frame worked out, and is read by `src/models/alembic`: objects with their moves, polygon and subdivision meshes with normals and texture places, and groups of faces, each of which becomes a material of its name for you to color, for one with the tints of an [outfit](animation.md#outfits). What moves becomes a clip named `Take` that starts at zero. A mesh whose points move plays through its frames as shapes, exactly at each frame and evenly in between, up to 256 of them; from a longer take, 256 spread evenly over it. A mesh whose faces change on the way stands still in its first frame. Hair, other curves and loose points become [tubes and small balls](#curves-and-loose-points) that move with the take; when points come and go, as in most sprays, they stand as in the first frame. NURBS patches become [smooth surfaces](#smooth-surfaces) and move with the take too. Both forms of the format are read: Ogawa, which programs write today, and the older HDF5 form, packed or not, which gives the same model. Cameras and lights are not read; Alembic keeps no colors or pictures.
 
@@ -1538,6 +1538,33 @@ To hand a model to another tool, press **glTF**, **FBX** or **USD** under its na
 The FBX file is binary version 7.4, in meters with Y up. FBX turns nodes by three angles, so turning and curved motion is written as 60 keys a second and other keys stay as they are. It has no place for a cutout, a shade picture or a picture of metal and roughness, and a picture's color can only be made lighter or darker, not tinted; glTF keeps all of these but is no use to a tool that reads only FBX.
 
 `lathe ship` and the Ship view pack every model a scene names, a `.gltf`'s buffer files, an `.obj`'s `.mtl` files and the maps they name, and the pictures an `.fbx` names but does not embed or a `.dae`, `.3ds` or `.ply` names, and every file a USD file is made of, into the shipped folder at the same paths, so the game finds them there.
+
+### Splats and point clouds
+
+A scan of a real place comes as Gaussian splats, soft colored ellipsoids that together look like a photograph from any side, or as a cloud of points from a laser scanner or a drone. A `splats_3d` draws either, where its entity stands, turned and scaled as it is. Double click the file in the Content view, drag it into the scene, or make a **Scan** in the Entity menu and pick its File.
+
+![A courtyard in the Game view: a blossoming tree of Gaussian splats from an SPZ file, a stone arch of points from a LAS file and a bowl of points from an XYZ file beside a solid block](../media/scans.png)
+
+| File | What is read |
+| --- | --- |
+| `.ply` | Gaussian splats as the training programs write them, and the packed form of them; points with or without colors, when the file has no faces |
+| `.spz` | Splats in versions 1 to 4, with the axes the file names |
+| `.sog` | Splats in versions 2 and 3, with their pictures inside |
+| `.las` | Points of versions 1.0 to 1.4 in all forms, with color, or gray by brightness. Points marked as withheld are left out. LAZ is refused; save it as LAS |
+| `.xyz`, `.pts` | A point a line: x, y and z, then color from 0 to 1 or 0 to 255, parted by spaces, commas, semicolons or tabs |
+
+| Field | |
+| --- | --- |
+| `file` | The scan |
+| `color` | Multiplies its colors; the fourth number fades splats, points stay solid |
+| `size` | Times the size of every splat or point, without moving them apart |
+| `dot` | How wide one point is, in meters. 0 fits the gaps between the points of the file |
+| `brightness` | Times how bright it is |
+| `bands` | How finely the colors of splats change as you walk around them, 0 to 3; 0 is the fastest |
+
+A scan holds the light it was taken in, so lamps do not change it, and it casts no shadow. Fog reaches it, solid things in front hide it, and it hides what is behind it. Splats are mixed from the back to the front in the colors as they are stored, which is how they were trained, and then laid over the scene. They are sorted again when the view turns; that and the reading of the file run beside the game, so a large scan appears a moment later and never stops a frame. See-through materials are drawn over splats, even those behind them.
+
+Splats in PLY and SOG files have Y down and are turned over. LAS, XYZ and PTS have Z up, which becomes Y up, and their middle and ground are brought to the entity, since they are often given in map coordinates of millions of meters. A file of more than 16,777,216 splats or points is thinned to that many. The files are shipped as they are. All of these were tested with files Lathe's own tests write from the published descriptions of the formats.
 
 ### Curves and loose points
 
