@@ -265,6 +265,9 @@ code::operand code::convert_value ( translation& t, const operand& from ) {
 	if ( types_qualifiers ( t.types, from.type ) & ( TYPES_VOLATILE | TYPES_ATOMIC ) )
 		lower_volatile ( t, made.value );
 
+	if ( types_qualifiers ( t.types, from.type ) & TYPES_ATOMIC )
+		lower_ordered ( t, made.value );
+
 	if ( from.bits.count > 0 )
 		made.value = bitfields_read ( t, made.value, made.type, from.bits );
 

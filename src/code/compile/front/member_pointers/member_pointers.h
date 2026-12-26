@@ -32,6 +32,8 @@ namespace code {
 
 	ir_type member_pointers_width ( const translation& t );
 
+	bool member_pointers_doubled ( const translation& t );
+
 	int64_t member_pointers_entry_word ( const translation& t, int32_t symbol );
 
 	int32_t member_pointers_aimed ( const translation& t, int32_t record_index, int64_t adjust, int64_t slot );
@@ -63,7 +65,7 @@ namespace code {
 	operand member_pointers_compare ( translation& t, bool equal, const operand& left, const operand& right, int32_t place );
 
 	operand member_pointers_apply ( translation& t, const operand& given, const operand& member, bool arrow, int32_t place );
-	int32_t member_pointers_called ( translation& t, int32_t object, int32_t first );
+	int32_t member_pointers_called ( translation& t, int32_t object, int32_t first, int32_t marked );
 
 	int32_t member_pointers_object ( translation& t, int32_t address, int32_t holder, const member_parts& parts );
 	operand member_pointers_call ( translation& t, const operand& bound, stock::list < operand >& arguments, int32_t place );

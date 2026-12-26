@@ -272,6 +272,24 @@ void code::lower_volatile ( translation& t, int32_t value ) {
 
 }
 
+void code::lower_ordered ( translation& t, int32_t value ) {
+
+	if ( value >= 0 && t.module.processor == os::processor_kind::ARM64 )
+		lower_function ( t )->values [ value ].flags |= IR_VOLATILE | IR_ORDERED;
+
+}
+
+void code::lower_store_ordered ( translation& t, int32_t address, int32_t value ) {
+
+	ir_function* into = lower_function ( t );
+
+	lower_store ( t, address, value );
+
+	if ( into && address >= 0 && value >= 0 )
+		lower_ordered ( t, into->values.count ( ) - 1 );
+
+}
+
 void code::lower_store ( translation& t, int32_t address, int32_t value ) {
 
 	ir_function* into = lower_function ( t );

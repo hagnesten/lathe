@@ -977,6 +977,30 @@ void code::link_choose_start ( link_state& s ) {
 	bool library = s.options.kind == link_kind::DLL;
 	stock::text wanted ( s.options.system == os::system_kind::LINUX ? LINK_START_LINUX : library ? LINK_START_LIBRARY : s.options.subsystem == LINK_SUBSYSTEM_WINDOWS ? LINK_START_WINDOWS : LINK_START_CONSOLE );
 
+	if ( link_is_arm_linux ( s ) && library ) {
+
+		const coff_object* runtime = s.options.runtime;
+
+		s.options.runtime = nullptr;
+		link_pull ( s );
+		s.options.runtime = runtime;
+
+		if ( link_starts_globals ( s ) || s.named.has ( LINK_AT_EXIT ) ) {
+
+			coff_object own = *s.options.start;
+
+			s.options.entry = s.options.start_name;
+			s.options.end = s.options.end_name;
+			link_add_object ( s, stock::move ( own ), s.options.start->path );
+
+		}
+
+		link_open_system ( s );
+
+		return;
+
+	}
+
 	if ( link_is_arm_linux ( s ) )
 		link_open_system ( s );
 

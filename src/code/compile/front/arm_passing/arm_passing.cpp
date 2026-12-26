@@ -131,7 +131,9 @@ code::passed_shape code::arm_passing_shape ( translation& t, int32_t type ) {
 	if ( !types_is_record ( t.types, type ) ) {
 
 		made.count = 2;
-		made.align = PASSING_STACK_ALIGN;
+
+		if ( types_kind ( t.types, type ) != type_kind::MEMBER )
+			made.align = PASSING_STACK_ALIGN;
 
 		return made;
 

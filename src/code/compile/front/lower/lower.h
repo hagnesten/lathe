@@ -40,6 +40,10 @@ namespace code {
 
 	void lower_volatile ( translation& t, int32_t value );
 
+	void lower_ordered ( translation& t, int32_t value );
+
+	void lower_store_ordered ( translation& t, int32_t address, int32_t value );
+
 	void lower_store ( translation& t, int32_t address, int32_t value );
 
 	void lower_copy ( translation& t, int32_t to, int32_t from, int64_t size );

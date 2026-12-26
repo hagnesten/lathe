@@ -378,7 +378,10 @@ void code::statics_guarded_called ( translation& t, int32_t variable_index, int3
 	int32_t build = lower_block ( t );
 	int32_t done = lower_block ( t );
 
-	lower_branch ( t, lower_add ( t, ir_op::EQ, ir_type::B, lower_load ( t, ir_type::I8, guard ), lower_constant ( t, ir_type::I8, 0 ) ), slow, done );
+	int32_t started = lower_load ( t, ir_type::I8, guard );
+
+	lower_ordered ( t, started );
+	lower_branch ( t, lower_add ( t, ir_op::EQ, ir_type::B, started, lower_constant ( t, ir_type::I8, 0 ) ), slow, done );
 	lower_enter ( t, slow );
 
 	int32_t mine = lower_call ( t, ir_type::I32, -1, images_outside ( t, STATICS_GUARD_TAKE, ir_symbol_kind::FUNCTION ), &guard, 1 );

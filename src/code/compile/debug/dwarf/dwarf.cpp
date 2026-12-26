@@ -318,7 +318,7 @@ void code::dwarf_variable ( dwarf_writing& w, const fact_variable& one ) {
 
 		stock::list < uint8_t > steps;
 
-		steps.push ( DWARF_FROM_STACK );
+		steps.push ( w.from_frame );
 		coff_push_signed ( steps, one.offset );
 
 		if ( one.indirect )
@@ -411,6 +411,9 @@ void code::dwarf_function ( dwarf_writing& w, int32_t index ) {
 	const fact_function& one = w.facts->functions [ index ];
 	int32_t size = w.code->functions [ one.generated ].code.bytes.count ( );
 	int32_t at = 0;
+
+	if ( w.out->machine == COFF_MACHINE_ARM64 )
+		w.from_frame = w.code->functions [ one.generated ].code.based ? DWARF_FROM_ARM_FRAME : DWARF_FROM_ARM_STACK;
 
 	dwarf_open ( w, DWARF_TAG_FUNCTION, true );
 

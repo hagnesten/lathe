@@ -696,7 +696,12 @@ void code::codeview_variable ( codeview_writing& w, const fact_variable& one, st
 
 		coff_push32 ( out, static_cast < uint32_t > ( one.offset ) );
 		coff_push32 ( out, type );
-		coff_push16 ( out, w.based ? CODEVIEW_BASE_REGISTER : CODEVIEW_STACK_REGISTER );
+
+		if ( w.out->machine == COFF_MACHINE_ARM64 )
+			coff_push16 ( out, w.based ? CODEVIEW_ARM_BASE_REGISTER : CODEVIEW_ARM_STACK_REGISTER );
+		else
+			coff_push16 ( out, w.based ? CODEVIEW_BASE_REGISTER : CODEVIEW_STACK_REGISTER );
+
 
 	} else {
 
@@ -893,7 +898,7 @@ void code::codeview_unit ( codeview_writing& w, int32_t section ) {
 	codeview_end ( out.bytes, start );
 	start = codeview_begin ( out.bytes, CODEVIEW_COMPILER );
 	coff_push32 ( out.bytes, CODEVIEW_LANGUAGE_CPP );
-	coff_push16 ( out.bytes, CODEVIEW_MACHINE_X64 );
+	coff_push16 ( out.bytes, w.out->machine == COFF_MACHINE_ARM64 ? CODEVIEW_MACHINE_ARM64 : CODEVIEW_MACHINE_X64 );
 
 	for ( int32_t part = 0; part < 8; part++ )
 		coff_push16 ( out.bytes, part % 4 == 0 ? 1 : 0 );

@@ -77,6 +77,8 @@
 #define DWARF_AT_ADDRESS 0x03
 #define DWARF_FOLLOW 0x06
 #define DWARF_FROM_STACK 0x77
+#define DWARF_FROM_ARM_FRAME 0x8D
+#define DWARF_FROM_ARM_STACK 0x8F
 
 #define DWARF_RANGES_HEADER 12
 #define DWARF_RANGE_END 0
@@ -131,6 +133,7 @@ namespace code {
 		int32_t shapes = 0;
 		int32_t lines = 0;
 		int32_t ranges = 0;
+		uint8_t from_frame = DWARF_FROM_STACK;
 		stock::list < stock::text > known;
 		stock::list < uint8_t > shape;
 		stock::list < uint8_t > values;

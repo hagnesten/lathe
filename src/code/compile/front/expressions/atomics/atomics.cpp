@@ -10,6 +10,7 @@ int32_t code::expressions_atomic_load ( translation& t, ir_type width, int32_t a
 	int32_t made = lower_load ( t, width, address );
 
 	lower_volatile ( t, made );
+	lower_ordered ( t, made );
 
 	return made;
 
@@ -164,7 +165,7 @@ code::operand code::expressions_atomic ( translation& t, const supplied_function
 			if ( strict )
 				lower_add ( t, ir_op::ATOMIC_SWAP, width, address, given );
 			else
-				lower_store ( t, address, given );
+				lower_store_ordered ( t, address, given );
 
 			made.kind = operand_kind::NONE;
 			made.type = types_builtin ( type_kind::VOID );

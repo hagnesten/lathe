@@ -32,6 +32,7 @@ uint16_t code::arm_reaches_kind_of ( uint32_t kind, bool note ) {
 		case ARM_REACHES_THREAD_HIGH: return COFF_ARM64_SECREL_HIGH12;
 		case ARM_REACHES_THREAD_LOW:
 		case ARM_REACHES_THREAD_LOW_UNCHECKED: return COFF_ARM64_SECREL_LOW12;
+		case ARM_REACHES_DISTANCE_WIDE: return ARM_REACHES_APART;
 		case ARM_REACHES_SLOT_PAGE: return ARM_REACHES_BY_SLOT_PAGE;
 		case ARM_REACHES_SLOT_LOAD: return ARM_REACHES_BY_SLOT_LOAD;
 		case ARM_REACHES_THREAD_SLOT_PAGE: return ARM_REACHES_BY_THREAD_PAGE;
@@ -138,6 +139,7 @@ code::elf_object_reach code::arm_reaches_write ( const coff_object&, const coff_
 		case COFF_ARM64_BRANCH14: made.kind = ARM_REACHES_BRANCH_TEST; break;
 		case COFF_ARM64_SECREL_HIGH12: made.kind = ARM_REACHES_THREAD_HIGH; break;
 		case COFF_ARM64_SECREL_LOW12: made.kind = ARM_REACHES_THREAD_LOW_UNCHECKED; break;
+		case ARM_REACHES_APART: made.kind = ARM_REACHES_DISTANCE_WIDE; break;
 		case ARM_REACHES_BY_SLOT_PAGE: made.kind = ARM_REACHES_SLOT_PAGE; break;
 		case ARM_REACHES_BY_SLOT_LOAD: made.kind = ARM_REACHES_SLOT_LOAD; break;
 		case ARM_REACHES_BY_THREAD_PAGE: made.kind = ARM_REACHES_THREAD_SLOT_PAGE; break;
@@ -255,6 +257,12 @@ code::layout_reach code::arm_reaches_apply ( link_state& s, const coff_relocatio
 
 		}
 
+		case ARM_REACHES_APART:
+
+			coff_put64 ( at, static_cast < uint64_t > ( value - place ) );
+
+			return layout_reach::DONE;
+
 		case COFF_ARM64_REL21:
 
 			arm_reaches_put_page ( at, value - place );
@@ -297,7 +305,7 @@ code::layout_reach code::arm_reaches_apply ( link_state& s, const coff_relocatio
 			int64_t offset = moved.addend + ( s.options.system == os::system_kind::LINUX ? elf_image_thread_offset ( s, target ) : target - ( output >= 0 ? s.outputs [ output ].rva : 0 ) );
 			uint32_t field = static_cast < uint32_t > ( offset );
 
-			if ( moved.kind >= ARM_REACHES_BY_THREAD_PAGE )
+			if ( moved.kind >= ARM_REACHES_BY_THREAD_PAGE && moved.kind <= ARM_REACHES_ASKED_REST )
 				return arm_reaches_thread ( moved, at, field );
 
 			if ( moved.kind == COFF_ARM64_SECREL_LOAD )

@@ -121,7 +121,7 @@ void code::atomic_objects_lower ( translation& t, const supplied_function& calle
 
 	if ( called.op == ir_op::STORE && !strict ) {
 
-		lower_store ( t, address, value );
+		lower_store_ordered ( t, address, value );
 
 		return;
 
@@ -166,7 +166,7 @@ code::operand code::atomic_objects_flag ( translation& t, const supplied_functio
 
 	if ( !sets && !strict ) {
 
-		lower_store ( t, address, value );
+		lower_store_ordered ( t, address, value );
 
 		return made;
 

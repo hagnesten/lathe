@@ -32,6 +32,7 @@
 #define LINK_START_LINUX "_start"
 #define LINK_SYSTEM_RUNTIME "libcmt"
 #define LINK_SYSTEM_OLD_NAMES "oldnames"
+#define LINK_AT_EXIT "atexit"
 #define LINK_SYSTEM_START "__libc_start_main"
 #define LINK_SCRIPT "/* GNU ld script"
 #define LINK_MOST_ERRORS 50

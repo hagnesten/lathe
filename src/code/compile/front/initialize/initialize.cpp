@@ -1359,6 +1359,7 @@ bool code::initialize_constant ( translation& t, const init_place& at, int32_t t
 	}
 
 	uint8_t* bytes = t.module.symbols [ at.symbol ].bytes.data ( ) + at.offset;
+	int64_t second = one.kind == type_kind::MEMBER && member_pointers_doubled ( t ) ? value.number * 2 : value.number;
 
 	if ( value.global >= 0 ) {
 
@@ -1371,7 +1372,7 @@ bool code::initialize_constant ( translation& t, const init_place& at, int32_t t
 		stock::bytes_zero ( bytes, size );
 
 		if ( size == 16 )
-			stock::bytes_copy ( bytes + 8, &value.number, 8 );
+			stock::bytes_copy ( bytes + 8, &second, 8 );
 
 		return true;
 
@@ -1387,7 +1388,7 @@ bool code::initialize_constant ( translation& t, const init_place& at, int32_t t
 
 	if ( one.kind == type_kind::MEMBER && size == 16 ) {
 
-		stock::bytes_copy ( bytes + 8, &value.number, 8 );
+		stock::bytes_copy ( bytes + 8, &second, 8 );
 
 		return true;
 
