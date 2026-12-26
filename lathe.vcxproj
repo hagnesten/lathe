@@ -3084,6 +3084,14 @@
       <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
       <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\image\exr\chroma\chroma.cpp">
+      <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
+      <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\image\exr\cosines\cosines.cpp">
+      <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
+      <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\image\exr\piz\piz.cpp">
       <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
       <lathe_quick_part>src/image/apng/apng.cpp</lathe_quick_part>
@@ -8909,6 +8917,8 @@
     <ClInclude Include="src\image\curves\curves.h" />
     <ClInclude Include="src\image\dds\dds.h" />
     <ClInclude Include="src\image\decoding\decoding.h" />
+    <ClInclude Include="src\image\exr\chroma\chroma.h" />
+    <ClInclude Include="src\image\exr\cosines\cosines.h" />
     <ClInclude Include="src\image\exr\piz\piz.h" />
     <ClInclude Include="src\image\exr\reading\reading.h" />
     <ClInclude Include="src\image\exr\unpacking\unpacking.h" />

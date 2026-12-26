@@ -1,11 +1,14 @@
 #include "image/exr/unpacking/unpacking.h"
+#include "image/exr/cosines/cosines.h"
 #include "image/exr/piz/piz.h"
 #include "stock/codecs/inflate/inflate.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
+#include "stock/math/exponential/exponential.h"
+#include "stock/math/half/half.h"
 #include "stock/memory/bytes/bytes.h"
 
-bool image::exr_unpack ( const exr_part& part, const exr_box& box, const uint8_t* from, int32_t size, int32_t whole, stock::list < uint8_t >& out ) {
+bool image::exr_unpack ( const exr_part& part, const exr_box& box, const uint8_t* from, int32_t size, int32_t whole, stock::list < uint16_t >& curve, stock::list < uint8_t >& out ) {
 
 	exr_packing packing = static_cast < exr_packing > ( part.packing );
 	stock::list < uint8_t > planes;
@@ -51,7 +54,18 @@ bool image::exr_unpack ( const exr_part& part, const exr_box& box, const uint8_t
 		case exr_packing::B44A:
 			planes.resize ( whole );
 
-			if ( !exr_unpack_blocks ( part, box, from, size, planes ) )
+			if ( !exr_unpack_blocks ( part, box, from, size, curve, planes ) )
+				return false;
+
+			exr_unpack_lines ( part, box, planes, out );
+
+			return true;
+
+		case exr_packing::DWAA:
+		case exr_packing::DWAB:
+			planes.resize ( whole );
+
+			if ( !dwa_unpack ( part, box, from, size, curve, planes ) )
 				return false;
 
 			exr_unpack_lines ( part, box, planes, out );
@@ -149,7 +163,7 @@ bool image::exr_unpack_differences ( const exr_part& part, const exr_box& box, c
 
 }
 
-bool image::exr_unpack_blocks ( const exr_part& part, const exr_box& box, const uint8_t* from, int32_t size, stock::list < uint8_t >& planes ) {
+bool image::exr_unpack_blocks ( const exr_part& part, const exr_box& box, const uint8_t* from, int32_t size, stock::list < uint16_t >& curve, stock::list < uint8_t >& planes ) {
 
 	int32_t at = 0;
 	uint8_t* target = planes.data ( );
@@ -161,7 +175,7 @@ bool image::exr_unpack_blocks ( const exr_part& part, const exr_box& box, const 
 		int32_t bytes = wide * high * exr_sample_bytes ( one.kind );
 
 		if ( one.logarithmic )
-			return false;
+			exr_unpack_logs ( curve );
 
 		if ( one.kind != exr_sample::HALF ) {
 
@@ -192,7 +206,7 @@ bool image::exr_unpack_blocks ( const exr_part& part, const exr_box& box, const 
 
 				for ( int32_t i = 0; i < 16; i++ )
 					if ( x + i % 4 < wide && y + i / 4 < high )
-						store16 ( target + ( static_cast < int64_t > ( y + i / 4 ) * wide + x + i % 4 ) * 2, block [ i ] );
+						store16 ( target + ( static_cast < int64_t > ( y + i / 4 ) * wide + x + i % 4 ) * 2, one.logarithmic ? curve [ block [ i ] ] : block [ i ] );
 
 			}
 
@@ -203,6 +217,18 @@ bool image::exr_unpack_blocks ( const exr_part& part, const exr_box& box, const 
 	}
 
 	return at == size;
+
+}
+
+void image::exr_unpack_logs ( stock::list < uint16_t >& curve ) {
+
+	if ( !curve.empty ( ) )
+		return;
+
+	curve.fill ( 65536, 0 );
+
+	for ( int32_t i = 1; i < 0x7C00; i++ )
+		curve [ i ] = stock::half_from_float ( EXR_B44_LOG * stock::log ( stock::half_to_float ( static_cast < uint16_t > ( i ) ) ) );
 
 }
 

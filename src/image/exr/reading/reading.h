@@ -16,6 +16,7 @@
 #define EXR_SPAN_MOST 0x20000000
 #define EXR_BLOCK_MOST 0x10000000ll
 #define EXR_PIXELS_A_BYTE 1024
+#define EXR_PIXELS_A_BYTE_WAVES 16384
 #define EXR_LEVELS_ONE 0
 #define EXR_LEVELS_SHRINKING 1
 #define EXR_LEVELS_BOTH_WAYS 2
@@ -39,7 +40,9 @@ namespace image {
 		PIZ,
 		PXR24,
 		B44,
-		B44A
+		B44A,
+		DWAA,
+		DWAB
 
 	};
 
@@ -75,6 +78,7 @@ namespace image {
 		bool tiled = false;
 		bool deep = false;
 		int32_t chunks = 0;
+		float primaries [ 8 ] = { 0.64f, 0.33f, 0.3f, 0.6f, 0.15f, 0.06f, 0.3127f, 0.329f };
 
 	};
 

@@ -832,6 +832,8 @@ SOURCES = \
 	src/image/cube/cube.cpp \
 	src/image/dds/dds.cpp \
 	src/image/decoding/decoding.cpp \
+	src/image/exr/chroma/chroma.cpp \
+	src/image/exr/cosines/cosines.cpp \
 	src/image/exr/piz/piz.cpp \
 	src/image/exr/reading/reading.cpp \
 	src/image/exr/unpacking/unpacking.cpp \
@@ -2929,6 +2931,8 @@ HEADERS = \
 	src/image/curves/curves.h \
 	src/image/dds/dds.h \
 	src/image/decoding/decoding.h \
+	src/image/exr/chroma/chroma.h \
+	src/image/exr/cosines/cosines.h \
 	src/image/exr/piz/piz.h \
 	src/image/exr/reading/reading.h \
 	src/image/exr/unpacking/unpacking.h \

@@ -255,11 +255,11 @@ Radiance `.hdr` and OpenEXR `.exr` files hold light rather than screen colors, a
 | --- | --- |
 | Storage | Scan lines and tiles, one part or several; the first part that is not deep |
 | Numbers | 16-bit half, 32-bit float and 32-bit whole numbers |
-| Packing | None, RLE, ZIPS, ZIP, PIZ, PXR24, B44 and B44A |
-| Channels | R, G, B and A, or Y and A. With none of these at the top level, the first layer that has them. Otherwise the first channel, as gray |
+| Packing | None, RLE, ZIPS, ZIP, PIZ, PXR24, B44 and B44A, DWAA and DWAB |
+| Channels | R, G, B and A, or Y and A. Y with RY and BY, color kept apart from luminance and often at half the size, becomes red, green and blue by the file's own primaries. With none of these at the top level, the first layer that has them. Otherwise the first channel, as gray |
 | Windows | The picture is the display window: a wider render is cut to it, and a smaller one is clear around its edges |
 
-Deep parts, DWA and HTJ2K packing, B44 channels marked logarithmic and color stored at a lower resolution than luminance are not read. Of a tiled file with smaller levels, the full size is read.
+Deep parts and the packings of 2025 and later, HTJ2K and ZSTD, are not read; save such a file with DWAA or ZIP. Of a tiled file with smaller levels, the full size is read.
 
 ## TIFF, IFF, PCX and PICT
 

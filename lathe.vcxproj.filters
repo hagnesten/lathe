@@ -2584,6 +2584,12 @@
     <Filter Include="src\image\exr">
       <UniqueIdentifier>{E560E686-0EDA-9EBB-71C5-101F88405BDE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\exr\chroma">
+      <UniqueIdentifier>{0FD48F92-B4C2-5173-98C2-765BBEA83D84}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\exr\cosines">
+      <UniqueIdentifier>{CEE34881-DC11-5E5F-A8C3-BC354DFA3F48}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\exr\piz">
       <UniqueIdentifier>{232DB766-30EF-8C05-1F1C-3D9AE8791B64}</UniqueIdentifier>
     </Filter>
@@ -9150,6 +9156,12 @@
     <ClCompile Include="src\image\decoding\decoding.cpp">
       <Filter>src\image\decoding</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\exr\chroma\chroma.cpp">
+      <Filter>src\image\exr\chroma</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\exr\cosines\cosines.cpp">
+      <Filter>src\image\exr\cosines</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\exr\piz\piz.cpp">
       <Filter>src\image\exr\piz</Filter>
     </ClCompile>
@@ -15352,6 +15364,12 @@
     </ClInclude>
     <ClInclude Include="src\image\decoding\decoding.h">
       <Filter>src\image\decoding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\exr\chroma\chroma.h">
+      <Filter>src\image\exr\chroma</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\exr\cosines\cosines.h">
+      <Filter>src\image\exr\cosines</Filter>
     </ClInclude>
     <ClInclude Include="src\image\exr\piz\piz.h">
       <Filter>src\image\exr\piz</Filter>

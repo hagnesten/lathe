@@ -1,8 +1,8 @@
 #include "image/exr/reading/reading.h"
+#include "image/exr/chroma/chroma.h"
 #include "image/exr/unpacking/unpacking.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
-#include "stock/math/half/half.h"
 
 bool image::exr_is ( const uint8_t* bytes, int64_t size ) {
 
@@ -150,6 +150,11 @@ image::status image::exr_header ( exr_reader& in, exr_part& out ) {
 
 			}
 
+		} else if ( name == "chromaticities" && size == 32 ) {
+
+			for ( int32_t i = 0; i < 8; i++ )
+				out.primaries [ i ] = load_float ( value + i * 4 );
+
 		} else if ( name == "chunkCount" ) {
 
 			fine = size == 4 && stock::read_le32 ( value ) <= in.size / 8;
@@ -242,7 +247,7 @@ bool image::exr_box_read ( const uint8_t* bytes, exr_box& out ) {
 
 int32_t image::exr_lines ( int32_t packing ) {
 
-	const int32_t lines [ EXR_PACKINGS ] = { 1, 1, 1, 16, 32, 16, 32, 32 };
+	const int32_t lines [ EXR_PACKINGS ] = { 1, 1, 1, 16, 32, 16, 32, 32, 32, 256 };
 
 	return lines [ packing ];
 
@@ -308,7 +313,7 @@ image::status image::exr_pixels ( exr_reader& in, int32_t which, int64_t table, 
 	if ( !size_allowed ( part.data.width, part.data.height ) || !size_allowed ( part.shown.width, part.shown.height ) )
 		return status::TOO_LARGE;
 
-	int64_t most = in.size * EXR_PIXELS_A_BYTE;
+	int64_t most = in.size * ( part.packing >= static_cast < int32_t > ( exr_packing::DWAA ) ? EXR_PIXELS_A_BYTE_WAVES : EXR_PIXELS_A_BYTE );
 	int64_t chunks = exr_chunk_count ( part );
 
 	if ( static_cast < int64_t > ( part.data.width ) * part.data.height > most || static_cast < int64_t > ( part.shown.width ) * part.shown.height > most || chunks > ( in.size - table ) / 8 )
@@ -319,10 +324,14 @@ image::status image::exr_pixels ( exr_reader& in, int32_t which, int64_t table, 
 	int32_t head = ( ( in.flags & EXR_PARTS ) != 0 ? 4 : 0 ) + ( part.tiled ? 16 : 4 );
 	picture work;
 	stock::list < uint8_t > lines;
+	stock::list < uint16_t > curve;
+	exr_chroma chroma;
 	bool full = part.data.x <= part.shown.x && part.data.y <= part.shown.y && part.data.x + part.data.width >= part.shown.x + part.shown.width && part.data.y + part.data.height >= part.shown.y + part.shown.height;
 
 	if ( shown == 0 )
 		return status::UNSUPPORTED;
+
+	bool colored = chroma_find ( part, chroma, chosen, shown );
 
 	if ( !work.create ( part.shown.width, part.shown.height, layout_make ( shown == 3 && !full ? 4 : shown, sample::FLOAT32 ) ) )
 		return status::NO_MEMORY;
@@ -360,20 +369,20 @@ image::status image::exr_pixels ( exr_reader& in, int32_t which, int64_t table, 
 		if ( whole > EXR_BLOCK_MOST )
 			return status::TOO_LARGE;
 
-		if ( packed == whole ) {
-
-			exr_place ( part, box, chosen, shown, chunk + head + 4, work );
-
-			continue;
-
-		}
-
-		if ( packed > whole || !exr_unpack ( part, box, chunk + head + 4, static_cast < int32_t > ( packed ), static_cast < int32_t > ( whole ), lines ) )
+		if ( packed > whole || ( packed < whole && !exr_unpack ( part, box, chunk + head + 4, static_cast < int32_t > ( packed ), static_cast < int32_t > ( whole ), curve, lines ) ) )
 			return status::BAD_DATA;
 
-		exr_place ( part, box, chosen, shown, lines.data ( ), work );
+		const uint8_t* samples = packed == whole ? chunk + head + 4 : lines.data ( );
+
+		exr_place ( part, box, chosen, shown, samples, work );
+
+		if ( colored )
+			chroma_place ( part, box, samples, chroma );
 
 	}
+
+	if ( colored )
+		chroma_settle ( part, chroma, work );
 
 	into = stock::move ( work );
 
@@ -499,7 +508,7 @@ void image::exr_place ( const exr_part& part, const exr_box& box, const int32_t*
 				if ( column < 0 || column >= into.width )
 					continue;
 
-				float value = one.kind == exr_sample::HALF ? stock::half_to_float ( stock::read_le16 ( sample ) ) : one.kind == exr_sample::FLOAT32 ? load_float ( sample ) : static_cast < float > ( stock::read_le32 ( sample ) );
+				float value = exr_value ( sample, one.kind );
 				uint8_t* pixel = into.row ( row ) + static_cast < int64_t > ( column ) * channels * 4;
 
 				store_float ( pixel + target * 4, value );
