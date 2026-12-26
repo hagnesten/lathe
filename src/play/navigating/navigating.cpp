@@ -552,17 +552,49 @@ bool play::navigating_view ( const world::world& in, world::entity mesh, navigat
 
 }
 
+bool play::navigating_fits ( const lathe::nav_agent_3d& agent, const navigation::mesh_settings& tried, const navigation::mesh_settings* best ) {
+
+	auto room = [ & ] ( const navigation::mesh_settings& of ) {
+
+		return of.agent_radius + NAVIGATING_SIZE_SLACK >= agent.radius && of.agent_height + NAVIGATING_SIZE_SLACK >= agent.height;
+
+	};
+
+	if ( !best )
+		return true;
+
+	if ( room ( tried ) != room ( *best ) )
+		return room ( tried );
+
+	if ( tried.agent_radius != best->agent_radius )
+		return ( tried.agent_radius < best->agent_radius ) == room ( tried );
+
+	return tried.agent_height != best->agent_height && ( tried.agent_height < best->agent_height ) == room ( tried );
+
+}
+
 int32_t play::navigating_mesh_of ( const lathe::nav_agent_3d& agent, const stock::list < navigating_mesh >& meshes ) {
 
 	world::entity named;
 
 	stock::bytes_copy ( &named, &agent.mesh, 8 );
 
-	for ( int32_t i = 0; i < meshes.count ( ); i++ )
-		if ( meshes [ i ].usable && ( named.valid ( ) ? meshes [ i ].one == named : true ) )
+	int32_t best = -1;
+
+	for ( int32_t i = 0; i < meshes.count ( ); i++ ) {
+
+		if ( !meshes [ i ].usable || ( named.valid ( ) && !( meshes [ i ].one == named ) ) )
+			continue;
+
+		if ( named.valid ( ) )
 			return i;
 
-	return -1;
+		if ( navigating_fits ( agent, meshes [ i ].view.settings, best >= 0 ? &meshes [ best ].view.settings : nullptr ) )
+			best = i;
+
+	}
+
+	return best;
 
 }
 

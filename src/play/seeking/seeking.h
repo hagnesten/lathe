@@ -49,7 +49,7 @@ namespace play {
 
 	void seeking_begin ( world::world& in, world::entity one, seeking_ground& out );
 
-	world::entity seeking_mesh ( world::world& in );
+	world::entity seeking_mesh ( world::world& in, const lathe::nav_agent_3d& agent );
 
 	void seeking_flood ( const tilewalking_ground& ground, int32_t from, stock::list < uint8_t >& out );
 

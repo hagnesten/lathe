@@ -45,14 +45,16 @@ An entity with a `nav_agent_3d` walks a navigation mesh. Its `position` is where
 | `face` | on | turns `rotation` about y to face the way it walks |
 | `speed` | 3.5 | meters a second at most |
 | `acceleration` | 8 | meters a second per second, speeding up and slowing down; 0 walks at full speed at once |
-| `radius`, `height` | 0.4, 2 | the agent's size, for keeping agents apart |
+| `radius`, `height` | 0.4, 2 | the agent's size, for keeping agents apart and for choosing its mesh |
 | `stopping` | 0.1 | how far short of the target it stops |
 | `lift` | 0 | how far above its feet the entity's position is, such as half the height of a model standing on its middle |
 | `ahead` | 0 | how many seconds ahead it looks to walk around other agents, up to 5; 0 only keeps them apart |
 | `room` | 0.1 | the room it leaves between itself and agents it walks around |
 | `state` | idle | idle, moving, arrived or blocked |
-| `mesh` | none | the `nav_mesh_3d` entity to walk; none walks the first one, by scene id |
+| `mesh` | none | the `nav_mesh_3d` entity to walk; none walks the one that suits its size |
 | `corner`, `velocity`, `planned`, `path` | | written by the engine: the corner it walks to next, how it moved on the last tick, the target its path was planned for, and the path's corners |
+
+For agents of several sizes, such as mice, people and ogres, give the scene a `nav_mesh_3d` for each size, all on entities of their own. An agent without a `mesh` takes the narrowest one that has room for its `radius` and `height`, so an ogre goes around by the gate where a mouse takes the hole. When none has room it takes the widest.
 
 Game code sets `target` and `going`; the engine does the rest. On the first tick after `target` changes, after the mesh is rebuilt, or after an idle agent is sent off, the agent plans a path: an A* search over the polygons, weighing each by the cost of its area, then pulled tight through the openings between polygons so it hugs corners instead of zigzagging through their middles. A target off the mesh is taken to the nearest point of the mesh within 4 meters across and `agent_height` up or down; with none, or with no way there, the agent is `blocked` and stays where it is. A moving agent speeds up and slows down by `acceleration`, never faster than `speed`, follows the ground's height, and is `arrived` when it stands `stopping` meters short of the end.
 

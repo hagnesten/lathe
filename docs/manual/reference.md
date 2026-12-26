@@ -3464,7 +3464,7 @@ Walks to a target over a `nav_mesh_3d`, around what is in the way
 | `corner` | `int32_t` | `0` | Which corner of its path it walks to next |
 | `velocity` | `vector3` |  | How it moved on the last tick |
 | `planned` | `vector3` |  | The target its path was planned for |
-| `mesh` | `entity` |  | The navigation mesh to walk; none walks the first one |
+| `mesh` | `entity` |  | The navigation mesh to walk; none walks the one made for its size |
 | `path` | `buffer < vector3 >` |  | The corners of its path |
 
 ### nav_flyer_3d

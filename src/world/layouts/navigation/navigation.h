@@ -48,7 +48,7 @@ namespace world {
 		ROWS_FIELD ( lathe::nav_agent_3d, corner ),
 		ROWS_FIELD ( lathe::nav_agent_3d, velocity ),
 		ROWS_FIELD ( lathe::nav_agent_3d, planned ),
-		ROWS_FIELD ( lathe::nav_agent_3d, mesh, .tip = "The navigation mesh to walk; none walks the first one" ),
+		ROWS_FIELD ( lathe::nav_agent_3d, mesh, .tip = "The navigation mesh to walk; none walks the one made for its size" ),
 		ROWS_FIELD ( lathe::nav_agent_3d, priced ),
 		ROWS_FIELD ( lathe::nav_agent_3d, unused ),
 		ROWS_FIELD ( lathe::nav_agent_3d, path )

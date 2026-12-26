@@ -23,6 +23,7 @@
 #define NAVIGATING_SIDESTEP 0.25f
 #define NAVIGATING_AHEAD_MOST 5.0f
 #define NAVIGATING_AHEAD_PACE 0.6f
+#define NAVIGATING_SIZE_SLACK 0.001f
 #define NAVIGATING_APART 0.0001f
 #define NAVIGATING_PATH_MOST 4096
 #define NAVIGATING_SOLID_COLLIDER 1u
@@ -113,6 +114,8 @@ namespace play {
 	bool navigating_view ( const world::world& in, world::entity mesh, navigation::mesh_view& out );
 
 	void navigating_agents ( world::world& in, float step, const stock::list < navigating_mesh >& meshes );
+
+	bool navigating_fits ( const lathe::nav_agent_3d& agent, const navigation::mesh_settings& tried, const navigation::mesh_settings* best );
 
 	int32_t navigating_mesh_of ( const lathe::nav_agent_3d& agent, const stock::list < navigating_mesh >& meshes );
 

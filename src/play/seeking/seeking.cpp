@@ -44,33 +44,26 @@ void play::seeking_step ( world::world& in, float step ) {
 
 }
 
-world::entity play::seeking_mesh ( world::world& in ) {
+world::entity play::seeking_mesh ( world::world& in, const lathe::nav_agent_3d& agent ) {
 
+	stock::list < world::entity > all;
+	navigation::mesh_settings held;
 	world::entity best;
-	world::query all;
-	world::query_walk walk;
-	world::query_chunk chunk;
-	uint64_t least = 0;
 
 	if ( in.types.nav_mesh_3d < 0 )
 		return best;
 
-	world::query_add ( all, in.types.nav_mesh_3d, world::query_access::READ );
+	navigating_sorted ( in, in.types.nav_mesh_3d, all );
 
-	while ( world::query_next ( in, all, walk, chunk ) ) {
+	for ( world::entity one : all ) {
 
-		for ( int32_t r = 0; r < chunk.count; r++ ) {
+		navigation::mesh_view tried;
 
-			uint64_t key = navigating_key ( in, chunk.ids [ r ] );
-			navigation::mesh_view tried;
+		if ( !navigating_view ( in, one, tried ) || !navigating_fits ( agent, tried.settings, best.valid ( ) ? &held : nullptr ) )
+			continue;
 
-			if ( ( best.valid ( ) && key >= least ) || !navigating_view ( in, chunk.ids [ r ], tried ) )
-				continue;
-
-			best = chunk.ids [ r ];
-			least = key;
-
-		}
+		best = one;
+		held = tried.settings;
 
 	}
 
@@ -110,7 +103,7 @@ void play::seeking_begin ( world::world& in, world::entity one, seeking_ground& 
 	navigation::closest_hit from;
 
 	out.kind = seeking_kind::NOWHERE;
-	mesh = mesh.valid ( ) ? mesh : seeking_mesh ( in );
+	mesh = mesh.valid ( ) ? mesh : seeking_mesh ( in, agent );
 	self.y -= agent.lift;
 
 	if ( !mesh.valid ( ) || !navigating_view ( in, mesh, out.view ) )
