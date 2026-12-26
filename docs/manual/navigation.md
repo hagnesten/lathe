@@ -16,7 +16,7 @@ An entity with a `nav_mesh_3d` holds one navigation mesh for one size of agent:
 | `slope` | 45 | the steepest ground, in degrees, that is walkable |
 | `cell_size` | 0.2 | the size of the voxels, in meters across; heights are measured in half of it. Smaller cells follow shapes more closely and take longer to build |
 | `tile_cells` | 64 | the mesh is built in square tiles this many cells across (8 to 1024) |
-| `from` | scene | scene builds from the whole scene; children only from the entity and the entities under it |
+| `from` | scene | scene builds from the whole scene; children only from the entity and the entities under it; still only from what is marked as [still](editor.md#still-and-moving-entities) |
 | `layers` | all | a mask of the collider layers that count |
 | `built`, `baked` | | written by the engine: a hash of what the mesh was built from, and the mesh itself |
 
@@ -24,6 +24,8 @@ What the mesh is built from:
 
 - every `collider_3d` with no rigid body or a static one, unless it is a sensor or its layer is not in `layers`;
 - every `mesh_3d` with neither a rigid body nor a collider, as the shape it shows (a plane as a flat floor, a card not at all), counted as layer 0;
+- with `from` at still, only those of them that have a `still`;
+- never an entity whose `still` has `paths` off, such as grass and small props;
 - never an entity with a `nav_agent_3d`, and never an entity of another scene.
 
 Dynamic and kinematic bodies are left out, so crates that are pushed around and platforms that move do not change the mesh.

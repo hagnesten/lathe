@@ -3075,6 +3075,7 @@ What a `nav_mesh_3d` is made from
 | --- | --- |
 | `NAV_MESH_3D_SCENE` | The whole scene |
 | `NAV_MESH_3D_CHILDREN` | Only the entities under it |
+| `NAV_MESH_3D_STILL` | Only the entities marked as still |
 
 ### nav_mesh_3d
 
@@ -3088,7 +3089,7 @@ The ground that `nav_agent_3d` entities can walk on, built from the scene by its
 | `slope` | `float` | `45.0f` | The steepest ground that is walkable, in degrees (0.0 to 89.0) |
 | `cell_size` | `float` | `0.2f` | The size of the voxels, in meters; smaller follows shapes more closely and builds slower (0.01 to 10.0) |
 | `tile_cells` | `int32_t` | `64` | Cells across each square tile of the mesh (8.0 to 1024.0) |
-| `from` | `uint32_t` | `NAV_MESH_3D_SCENE` | The whole scene, or only the entities under this one |
+| `from` | `uint32_t` | `NAV_MESH_3D_SCENE` | The whole scene, only the entities under this one, or only those marked as still |
 | `layers` | `uint32_t` | `0xFFFFFFFFu` | A mask of the collider layers that count |
 
 ### nav_agent_3d_state
@@ -4681,6 +4682,15 @@ The tag of every entity that is off, itself or through one above it
 ### stays
 
 The tag of an entity that is kept when another scene opens
+
+### still
+
+Says that an entity never moves; baked light, drawing and navigation go by it, and the log warns when it moves
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `light` | `bool` | `true` | Bake light gives its mesh or model baked light |
+| `paths` | `bool` | `true` | Navigation meshes count it |
 
 ### built
 

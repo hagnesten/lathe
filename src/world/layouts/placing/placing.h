@@ -101,6 +101,14 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::still > [ ] = {
+
+		ROWS_FIELD ( lathe::still, light, .tip = "Bake light gives its mesh or model baked light" ),
+		ROWS_FIELD ( lathe::still, paths, .tip = "Navigation meshes count it" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::scene_note > [ ] = {
 
 		ROWS_FIELD ( lathe::scene_note, words, .tip = "What the note says, for the people who make the game; it stays out of the shipped game" ),

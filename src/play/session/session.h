@@ -30,6 +30,7 @@
 #include "play/keeping/keeping.h"
 #include "play/lineup/lineup.h"
 #include "play/telling/telling.h"
+#include "play/staying/staying.h"
 #include "play/prelude/prelude.h"
 #include "play/timing/timing.h"
 #include "play/meeting/meeting.h"
@@ -114,6 +115,7 @@ namespace play {
 		storing_state storing;
 		minding_state minding;
 		telling_state telling;
+		staying_state staying;
 		screening_state films;
 		prelude_state prelude;
 		keeping_state keeping;

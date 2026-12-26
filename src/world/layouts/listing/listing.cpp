@@ -226,6 +226,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::switched_off, switched_off, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::resting, resting, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::stays, stays, .role = type_role::TAG ),
+	ROWS_TYPE ( lathe::still, still ),
 	ROWS_TYPE ( lathe::built, built ),
 	ROWS_TYPE ( lathe::nested_scene, nested_scene ),
 	ROWS_TYPE ( lathe::scene_note, scene_note ),
@@ -320,6 +321,7 @@ static_assert ( TYPES_SPRITE_FLAT == lathe::SPRITE_3D_FLAT, "the value of SPRITE
 static_assert ( TYPES_SPRITE_CAMERA == lathe::SPRITE_3D_CAMERA, "the value of SPRITE_3D_CAMERA" );
 static_assert ( TYPES_SPRITE_UPRIGHT == lathe::SPRITE_3D_UPRIGHT, "the value of SPRITE_3D_UPRIGHT" );
 static_assert ( TYPES_NAV_FROM_CHILDREN == lathe::NAV_MESH_3D_CHILDREN, "the value of NAV_MESH_3D_CHILDREN" );
+static_assert ( TYPES_NAV_FROM_STILL == lathe::NAV_MESH_3D_STILL, "the value of NAV_MESH_3D_STILL" );
 static_assert ( TYPES_IK_TWO_BONE == lathe::IK_2D_TWO_BONE, "the value of IK_2D_TWO_BONE" );
 static_assert ( TYPES_IK_CCD == lathe::IK_2D_CCD, "the value of IK_2D_CCD" );
 static_assert ( TYPES_NET_OFFLINE == lathe::NETWORK_OFFLINE, "the value of NETWORK_OFFLINE" );

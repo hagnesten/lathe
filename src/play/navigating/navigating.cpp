@@ -7,6 +7,7 @@
 #include "world/queries/queries.h"
 #include "world/resources/resources.h"
 #include "world/store/store.h"
+#include "world/cells/cells.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "navigation/building/tiles/tiles.h"
@@ -33,7 +34,7 @@ void play::navigating_add ( world::schedule& plan, const world::type_registry* t
 
 	if ( types ) {
 
-		const int32_t reads [ 4 ] = { types->mesh_3d, types->scene_entry, types->nav_area_3d, types->nav_link_3d };
+		const int32_t reads [ 5 ] = { types->mesh_3d, types->still, types->scene_entry, types->nav_area_3d, types->nav_link_3d };
 		const int32_t writes [ 4 ] = { types->position, types->rotation, types->nav_mesh_3d, types->nav_agent_3d };
 
 		sharing_reads ( *types, made.reads );
@@ -179,6 +180,17 @@ bool play::navigating_still ( const world::world& in, world::entity one ) {
 
 }
 
+bool play::navigating_counted ( const world::world& in, const lathe::nav_mesh_3d& desc, world::entity one ) {
+
+	lathe::still still;
+
+	if ( !world::cells_read ( in, one, in.types.still, still ) )
+		return desc.from != TYPES_NAV_FROM_STILL;
+
+	return still.paths;
+
+}
+
 bool play::navigating_wanted ( const world::world& in, world::entity mesh, const lathe::nav_mesh_3d& desc, world::entity one ) {
 
 	if ( in.types.nav_agent_3d >= 0 && world::world_has ( in, one, in.types.nav_agent_3d ) )
@@ -217,16 +229,21 @@ uint64_t play::navigating_gather ( world::world& in, world::entity mesh, const l
 	out.solids.clear ( );
 	out.areas.clear ( );
 	out.links.clear ( );
-	navigating_sorted ( in, in.types.collider_3d, found );
+	bool still = desc.from == TYPES_NAV_FROM_STILL;
+
+	navigating_sorted ( in, still ? in.types.still : in.types.collider_3d, found );
 
 	for ( world::entity one : found ) {
 
 		const uint8_t* collider = world::world_read ( in, one, in.types.collider_3d );
 		uint32_t layer = 0;
 
+		if ( !collider )
+			continue;
+
 		stock::bytes_copy ( &layer, collider + __builtin_offsetof ( lathe::collider_3d, layer ), 4 );
 
-		if ( collider [ __builtin_offsetof ( lathe::collider_3d, sensor ) ] != 0 || layer > 31 || ( ( desc.layers >> layer ) & 1u ) == 0 || !navigating_still ( in, one ) || !navigating_wanted ( in, mesh, desc, one ) )
+		if ( collider [ __builtin_offsetof ( lathe::collider_3d, sensor ) ] != 0 || layer > 31 || ( ( desc.layers >> layer ) & 1u ) == 0 || !navigating_still ( in, one ) || !navigating_counted ( in, desc, one ) || !navigating_wanted ( in, mesh, desc, one ) )
 			continue;
 
 		const uint32_t kind = NAVIGATING_SOLID_COLLIDER;
@@ -243,11 +260,11 @@ uint64_t play::navigating_gather ( world::world& in, world::entity mesh, const l
 
 	}
 
-	navigating_sorted ( in, in.types.mesh_3d, found );
+	navigating_sorted ( in, still ? in.types.still : in.types.mesh_3d, found );
 
 	for ( world::entity one : found ) {
 
-		if ( ( desc.layers & 1u ) == 0 || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || !navigating_still ( in, one ) || !navigating_wanted ( in, mesh, desc, one ) )
+		if ( ( desc.layers & 1u ) == 0 || !world::world_has ( in, one, in.types.mesh_3d ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || !navigating_still ( in, one ) || !navigating_counted ( in, desc, one ) || !navigating_wanted ( in, mesh, desc, one ) )
 			continue;
 
 		const uint32_t kind = NAVIGATING_SOLID_MESH;

@@ -4462,6 +4462,9 @@
     <Filter Include="src\play\standing">
       <UniqueIdentifier>{C5B64998-3E10-3A6D-1079-3D6F036DF675}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\staying">
+      <UniqueIdentifier>{AE6EE532-10AE-97C3-72E5-7C12D769D028}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\stenciling">
       <UniqueIdentifier>{FF7D84DA-CB3C-72CD-91EC-9FD98228ECF5}</UniqueIdentifier>
     </Filter>
@@ -6165,6 +6168,9 @@
     </Filter>
     <Filter Include="src\workshop\starter">
       <UniqueIdentifier>{4D662E34-40E2-C852-F745-439C78E91E3B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\staying">
+      <UniqueIdentifier>{80EE319C-1666-0546-69BC-1BA12AD9A880}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\stenciling">
       <UniqueIdentifier>{C842474A-B62B-6C44-51C0-383A9F01E689}</UniqueIdentifier>
@@ -10689,6 +10695,9 @@
     <ClCompile Include="src\play\standing\standing.cpp">
       <Filter>src\play\standing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\staying\staying.cpp">
+      <Filter>src\play\staying</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\stenciling\stenciling.cpp">
       <Filter>src\play\stenciling</Filter>
     </ClCompile>
@@ -12194,6 +12203,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\starter\starter.cpp">
       <Filter>src\workshop\starter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\staying\staying.cpp">
+      <Filter>src\workshop\staying</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\stenciling\stenciling.cpp">
       <Filter>src\workshop\stenciling</Filter>
@@ -16877,6 +16889,9 @@
     <ClInclude Include="src\play\standing\standing.h">
       <Filter>src\play\standing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\staying\staying.h">
+      <Filter>src\play\staying</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\stenciling\stenciling.h">
       <Filter>src\play\stenciling</Filter>
     </ClInclude>
@@ -18436,6 +18451,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\starter\starter.h">
       <Filter>src\workshop\starter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\staying\staying.h">
+      <Filter>src\workshop\staying</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\stenciling\stenciling.h">
       <Filter>src\workshop\stenciling</Filter>

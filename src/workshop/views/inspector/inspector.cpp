@@ -1,3 +1,4 @@
+#include "workshop/staying/staying.h"
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/toolbar/toolbar.h"
 #include "workshop/views/items/items.h"
@@ -256,6 +257,11 @@ void workshop::views_inspector_section ( shell& made, const world::world& in, wo
 
 		for ( int32_t i = 0; cell && i < record.fields.count ( ); i++ )
 			views_inspector_field ( made, in, one, type, record.fields [ i ], cell, keying, pending );
+
+		stock::text wrong = type == in.types.still ? staying_wrong ( in, one ) : stock::text ( );
+
+		if ( !wrong.empty ( ) )
+			gui::paragraph ( ui, wrong.get ( ), gui::tone::WARNING );
 
 		gui::end ( ui );
 

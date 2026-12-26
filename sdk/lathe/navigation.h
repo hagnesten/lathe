@@ -8,7 +8,8 @@ namespace lathe {
 	enum nav_mesh_3d_from : uint32_t {
 
 		NAV_MESH_3D_SCENE = 0,
-		NAV_MESH_3D_CHILDREN = 1
+		NAV_MESH_3D_CHILDREN = 1,
+		NAV_MESH_3D_STILL = 2
 
 	};
 

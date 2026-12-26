@@ -80,6 +80,7 @@
 #define TYPES_SPRITE_CAMERA 1u
 #define TYPES_SPRITE_UPRIGHT 2u
 #define TYPES_NAV_FROM_CHILDREN 1u
+#define TYPES_NAV_FROM_STILL 2u
 #define TYPES_IK_TWO_BONE 0u
 #define TYPES_IK_CCD 1u
 #define TYPES_ANIMATION_EVENT_2D_SIZE 24
@@ -462,6 +463,7 @@ namespace world {
 		int32_t switched_off = TYPES_NONE;
 		int32_t resting = TYPES_NONE;
 		int32_t stays = TYPES_NONE;
+		int32_t still = TYPES_NONE;
 		int32_t built = TYPES_NONE;
 		int32_t nested_scene = TYPES_NONE;
 		int32_t scene_note = TYPES_NONE;

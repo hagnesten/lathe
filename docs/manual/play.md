@@ -1093,6 +1093,8 @@ Copies of one model that have the same material and level go to the graphics car
 
 What walls hide is left out too, with nothing to bake or mark. In each picture the 64 boxes that fill most of it count as walls, wherever they stand and however they move, and shapes, models and people wholly behind them are not drawn; their shadows still are. Always drawn are cloth, and models that sway in the wind, whose parts move without bones, whose morph targets are at work, or whose bone weights do not add up to one. A solid `mesh_3d` cube is such a box, and a model brings up to four that fit inside it, found when it loads. That needs a closed model: every edge shared by two triangles, no holes on the side nobody sees, and at most 20,000 triangles. For any other model, put a plain cube inside it. What is see-through, has holes, sways, is bent, or is painted by code or a graph hides nothing. Mirrors and shadows still show what the camera cannot see.
 
+Things below other entities are laid out for the graphics card again whenever anything in the scene moves, as the engine cannot know which ones that touches. Those marked as [still](editor.md#still-and-moving-entities) are kept apart and laid out again only when they or what they are under move, so mark the walls and props of a large level.
+
 Built-in shapes that stand still share draws even when their materials differ: all cubes of one level in the picture are one draw, whatever they wear. A material keeps a draw of its own when it is see-through, is painted by code or a graph, has layers, sets `coat`, `cloth`, `through`, `soft`, `stretch` or `glass`, or uses `edges clamp`. A graphics card without tables of pictures draws each material on its own, and the picture is the same.
 
 ![A valley of 420 boulders of 32,000 triangles each, drawn whole up close and coarser with distance](../media/detail.png)
@@ -1381,7 +1383,7 @@ Light that is thrown from thing to thing can also be worked out once, in the edi
 ![A room with baked light: the sun on the floor lights the ceiling, the far wall and the stands, and the ball throws bright shapes above it](../media/baked-light.png)
 
 1. Entity > Light > Baked light (`light_bake_create`) makes an entity with a `bake_3d`. A scene needs one.
-2. Select the meshes and models that never move and use Entity > Light > Hold baked light (`light_bake_mark`), which gives each a `baked_3d`.
+2. Select what never moves and use Entity > Still or moving (`still_mark`), which marks it and everything under it as [still](editor.md#still-and-moving-entities). The bake gives each still mesh and model a `baked_3d`. Entity > Light > Hold baked light (`light_bake_mark`) gives the selected ones a `baked_3d` alone, without calling them still.
 3. Entity > Light > Bake light (`light_bake`) works the light out in the background; the status bar says how far it is. Stop baking light (`light_bake_stop`) ends it and leaves everything as it was. When it is done the scene shows it, as one step that Undo takes back.
 
 | Field of `bake_3d` | Default | What it is |
@@ -1400,7 +1402,7 @@ Light that is thrown from thing to thing can also be worked out once, in the edi
 
 What is kept is the light that comes from the open sky, from glowing things, and from surfaces that the sun and the lamps light. The light of the sun and of each lamp itself stays live, with its shadows, so a lamp can still flicker and people still cast shadows; what it throws on from the walls stays as it was baked. Where a thing has baked light, `spill_3d`, creases and rooms add none of their own to it. Things without it, such as people, are lit by those as before.
 
-- Only things with a `baked_3d` throw light in the bake. Give it to everything still that is large or bright.
+- Only things that are still or have a `baked_3d` throw light in the bake. Mark everything that is large or bright and never moves. Turn `light` off in the `still` of a thing too small to be worth its points.
 - See-through things, animated models and cloth hold none.
 - A thing that is moved, turned, scaled or given another shape after the bake is drawn without baked light until the next one. Another color keeps it.
 - Models need no second set of picture coordinates: the bake lays every mesh and model out flat itself.

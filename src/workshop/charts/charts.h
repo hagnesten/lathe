@@ -38,6 +38,8 @@ namespace workshop {
 
 	bool charts_item ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& out );
 
+	void charts_marked ( world::world& in, uint32_t scene, stock::list < world::entity >& out );
+
 	world::entity charts_find ( const document& doc );
 
 	void charts_order ( world::world& in, const stock::list < world::entity >& marked, const lathe::bake_3d& bake, graphics::bake_order& out );

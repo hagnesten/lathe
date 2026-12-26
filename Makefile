@@ -1400,6 +1400,7 @@ SOURCES = \
 	src/play/splats/splats.cpp \
 	src/play/stances/stances.cpp \
 	src/play/standing/standing.cpp \
+	src/play/staying/staying.cpp \
 	src/play/stenciling/stenciling.cpp \
 	src/play/stepping/stepping.cpp \
 	src/play/still_models/still_models.cpp \
@@ -1902,6 +1903,7 @@ SOURCES = \
 	src/workshop/stamps/stamps.cpp \
 	src/workshop/stances/stances.cpp \
 	src/workshop/starter/starter.cpp \
+	src/workshop/staying/staying.cpp \
 	src/workshop/stenciling/stenciling.cpp \
 	src/workshop/stepping/stepping.cpp \
 	src/workshop/stilling/stilling.cpp \
@@ -3478,6 +3480,7 @@ HEADERS = \
 	src/play/splats/splats.h \
 	src/play/stances/stances.h \
 	src/play/standing/standing.h \
+	src/play/staying/staying.h \
 	src/play/stenciling/stenciling.h \
 	src/play/stepping/stepping.h \
 	src/play/still_models/still_models.h \
@@ -3998,6 +4001,7 @@ HEADERS = \
 	src/workshop/stamps/stamps.h \
 	src/workshop/stances/stances.h \
 	src/workshop/starter/starter.h \
+	src/workshop/staying/staying.h \
 	src/workshop/stenciling/stenciling.h \
 	src/workshop/stepping/stepping.h \
 	src/workshop/stilling/stilling.h \

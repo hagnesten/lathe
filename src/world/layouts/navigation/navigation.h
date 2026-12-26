@@ -5,7 +5,7 @@
 namespace world {
 
 	template < >
-	inline constexpr const char* rows_words < lathe::nav_mesh_3d_from > [ ] = { "scene", "children" };
+	inline constexpr const char* rows_words < lathe::nav_mesh_3d_from > [ ] = { "scene", "children", "still" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::nav_agent_3d_state > [ ] = { "idle", "moving", "arrived", "blocked" };
@@ -19,7 +19,7 @@ namespace world {
 		ROWS_FIELD ( lathe::nav_mesh_3d, slope, .least = 0.0, .most = 89.0, .tip = "The steepest ground that is walkable, in degrees" ),
 		ROWS_FIELD ( lathe::nav_mesh_3d, cell_size, .least = 0.01, .most = 10.0, .tip = "The size of the voxels, in meters; smaller follows shapes more closely and builds slower" ),
 		ROWS_FIELD ( lathe::nav_mesh_3d, tile_cells, .least = 8.0, .most = 1024.0, .tip = "Cells across each square tile of the mesh" ),
-		ROWS_FIELD ( lathe::nav_mesh_3d, from, .names = rows_names < lathe::nav_mesh_3d_from > ( ), .tip = "The whole scene, or only the entities under this one" ),
+		ROWS_FIELD ( lathe::nav_mesh_3d, from, .names = rows_names < lathe::nav_mesh_3d_from > ( ), .tip = "The whole scene, only the entities under this one, or only those marked as still" ),
 		ROWS_FIELD ( lathe::nav_mesh_3d, layers, .tip = "A mask of the collider layers that count" ),
 		ROWS_FIELD ( lathe::nav_mesh_3d, built ),
 		ROWS_FIELD ( lathe::nav_mesh_3d, baked )

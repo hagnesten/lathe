@@ -66,6 +66,13 @@ namespace lathe {
 
 	struct stays { };
 
+	struct still {
+
+		bool light = true;
+		bool paths = true;
+
+	};
+
 	struct built {
 
 		entity by;

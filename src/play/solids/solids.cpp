@@ -2,6 +2,7 @@
 #include "play/framing/framing.h"
 #include "play/drawing/drawing.h"
 #include "play/singling/singling.h"
+#include "play/staying/staying.h"
 #include "world/cells/cells.h"
 #include "world/links/smoothing/smoothing.h"
 #include "sdk/lathe/lathe.h"
@@ -54,7 +55,12 @@ int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
 		if ( order != TABLE_NO_COLUMN )
 			stamp += place.edits [ order ];
 
-		if ( child ) {
+		if ( child && world::table_column_of ( rows, in.types.still ) != TABLE_NO_COLUMN ) {
+
+			solids_placed ( in, rows, place, stamp, recent );
+			staying_above ( in, rows, chunk.chunk, stamp, recent );
+
+		} else if ( child ) {
 
 			stamp += parents.stamp;
 			recent = parents.recent;

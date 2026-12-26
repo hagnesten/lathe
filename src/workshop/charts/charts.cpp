@@ -4,6 +4,7 @@
 #include "os/files/folders/folders.h"
 #include "play/charting/charting.h"
 #include "play/drawing/drawing.h"
+#include "play/staying/staying.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
@@ -40,7 +41,7 @@ void workshop::charts_register ( action_registry& registry ) {
 		{
 			.name = "light_bake",
 			.title = "Bake light",
-			.description = "Works out the light that comes from the sky and from other things for everything with a baked_3d, and keeps it in the file of the scene's bake_3d. The sun's and the lamps' own light stay live. It is one step.",
+			.description = "Works out the light that comes from the sky and from other things for everything that is still or has a baked_3d, and keeps it in the file of the scene's bake_3d. The sun's and the lamps' own light stay live. It is one step.",
 			.menu = "Entity/Light/Bake light",
 			.keywords = "bake lightmap light global bounce indirect static",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
@@ -152,6 +153,31 @@ bool workshop::charts_item ( world::world& in, world::entity one, const stock::v
 
 }
 
+void workshop::charts_marked ( world::world& in, uint32_t scene, stock::list < world::entity >& out ) {
+
+	stock::list < world::entity > resting;
+
+	echoing_points ( in, scene, in.types.baked_3d, out );
+	echoing_points ( in, scene, in.types.still, resting );
+
+	for ( world::entity one : resting ) {
+
+		play::staying_push push;
+		graphics::mesh_item item;
+		lathe::still still;
+
+		world::cells_read ( in, one, in.types.still, still );
+
+		if ( !still.light || world::world_has ( in, one, in.types.baked_3d ) || !( world::world_has ( in, one, in.types.mesh_3d ) || world::world_has ( in, one, in.types.model_3d ) ) )
+			continue;
+
+		if ( !play::staying_pushed ( in, one, push ) && charts_item ( in, one, play::drawing_place ( in, one ).position, item ) )
+			out.push ( one );
+
+	}
+
+}
+
 void workshop::charts_order ( world::world& in, const stock::list < world::entity >& marked, const lathe::bake_3d& bake, graphics::bake_order& out ) {
 
 	stock::vector3d origin = play::drawing_place ( in, marked [ 0 ] ).position;
@@ -211,6 +237,9 @@ int32_t workshop::charts_slots ( document& doc, const stock::list < world::entit
 		held += slot >= 0 ? 1 : 0;
 		world::cells_read ( in, one, in.types.baked_3d, now );
 
+		if ( !world::world_has ( in, one, in.types.baked_3d ) && ( slot < 0 || !journal_add ( doc, world::scene_key ( in, one ), "baked_3d" ) ) )
+			continue;
+
 		if ( now.slot == slot )
 			continue;
 
@@ -251,11 +280,11 @@ bool workshop::charts_bake ( action_context& at, const action_values&, action_re
 
 	}
 
-	echoing_points ( in, at.doc->scene, in.types.baked_3d, marked );
+	charts_marked ( in, at.doc->scene, marked );
 
 	if ( marked.empty ( ) ) {
 
-		out.message = stock::text ( "nothing holds baked light; select what never moves and use Entity, Light, Hold baked light" );
+		out.message = stock::text ( "nothing holds baked light; select what never moves and use Entity, Still or moving" );
 
 		return false;
 
@@ -341,7 +370,7 @@ bool workshop::charts_keep ( document& doc, charts_run& run, action_result& out 
 
 	world::entity kept = charts_find ( doc );
 
-	echoing_points ( in, doc.scene, in.types.baked_3d, marked );
+	charts_marked ( in, doc.scene, marked );
 
 	if ( doc.scene != run.scene || !( doc.name == run.name ) || !kept.valid ( ) || marked.empty ( ) ) {
 

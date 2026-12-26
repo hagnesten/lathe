@@ -984,6 +984,24 @@ Shipping leaves the notes out of the game, also those in other scenes and in pat
 | `note_go id=@...` | Selects the entity and moves the scene view to it |
 | `note_show [shown=on]` | Shows the marks in the scene view or hides them |
 
+### Still and moving entities
+
+Walls, floors and houses never move, and much can be made ready for them once instead of on every frame. Entity > Still or moving, or `still_mark`, says so: it gives the selected entities and everything under them a `still`. Used on entities that have it, it takes it off. Entities without a `still` may move.
+
+| Field of `still` | Default | What it does |
+| --- | --- | --- |
+| `light` | on | Bake light gives the entity's mesh or model [baked light](play.md#baked-light), without a `baked_3d` added by hand |
+| `paths` | on | Navigation meshes count it. A [navigation mesh](navigation.md) with `from` at still is built from nothing else; with `paths` off, every navigation mesh leaves it out |
+
+Drawing goes by the mark too: a still entity below another is not laid out again when something elsewhere moves.
+
+The mark is a promise and holds nothing in place. An entity that has, or is under one that has, a dynamic or kinematic body, a `walker`, a `thrown`, a `vehicle`, a `follow` or a navigation agent moves, so the action leaves it out and says how many it left. If a `still` is on such an entity all the same, the Inspector says under it what moves it. When a still entity is somewhere else than it was after its first tick, whatever moved it, the game's log warns once, with the entity's name and what moved it if that is known. The picture stays right even then, but its baked light is gone until the next bake. Moving a still entity in the editor while the game is stopped is fine; bake again afterwards.
+
+| Action | Does |
+| --- | --- |
+| `still_mark [id=@...] [still=on] [below=on]` | Marks an entity, or the selected ones, and what is under them as still, or takes the mark off |
+| `still_list` | Lists the still entities: the id, the name and what moves it anyway, split by tabs |
+
 ### Several scenes at once
 
 ![Two scenes open together: the Hierarchy shows a header for plaza.scene and one for evening-lights.scene, which is active, and a lantern of the second is selected in the scene view](../media/several-scenes.png)

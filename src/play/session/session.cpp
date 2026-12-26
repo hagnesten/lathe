@@ -226,6 +226,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.paused = false;
 	state.ticks = fresh ? 0 : step.number;
 	telling_clear ( state.telling );
+	staying_clear ( state.staying );
 	state.telling.told = state.ticks;
 	state.lost_changes = 0;
 	state.problem = stock::text ( );
@@ -483,6 +484,7 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 
 	}
 
+	staying_check ( state.staying, state.telling, *state.in, state.ticks );
 	telling_ran ( state.telling, *state.in );
 
 	return true;
@@ -553,6 +555,7 @@ void play::play_forget_after ( play_state& state, int64_t tick ) {
 	past.last = tick;
 	altering_forget ( past, past.first, tick );
 	telling_forget_after ( state.telling, tick );
+	staying_forget_after ( state.staying, tick );
 
 }
 
@@ -752,6 +755,7 @@ bool play::play_resume ( play_state& state, const stock::list < uint8_t >& saved
 	hearing_start ( state.hearing, state.aloud );
 	recording_end ( state );
 	telling_clear ( state.telling );
+	staying_clear ( state.staying );
 	state.tape = world::world_replay ( );
 	state.holds.clear ( );
 	state.stage.pressed.clear ( );

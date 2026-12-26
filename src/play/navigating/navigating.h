@@ -81,6 +81,8 @@ namespace play {
 
 	bool navigating_still ( const world::world& in, world::entity one );
 
+	bool navigating_counted ( const world::world& in, const lathe::nav_mesh_3d& desc, world::entity one );
+
 	bool navigating_wanted ( const world::world& in, world::entity mesh, const lathe::nav_mesh_3d& desc, world::entity one );
 
 	uint64_t navigating_hash_place ( const world::world& in, world::entity one, uint64_t hash );

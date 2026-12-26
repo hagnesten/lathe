@@ -1,6 +1,7 @@
 #include "play/still_models/still_models.h"
 #include "play/drawing/drawing.h"
 #include "play/framing/framing.h"
+#include "play/staying/staying.h"
 
 bool play::still_models_table ( const world::world& in, const world::table& rows ) {
 
@@ -73,6 +74,11 @@ const graphics::model_block& play::still_models_block ( world::world& in, const 
 	if ( world::table_column_of ( rows, in.types.parent ) == TABLE_NO_COLUMN ) {
 
 		solids_placed ( in, rows, place, stamp, recent );
+
+	} else if ( world::table_column_of ( rows, in.types.still ) != TABLE_NO_COLUMN ) {
+
+		solids_placed ( in, rows, place, stamp, recent );
+		staying_above ( in, rows, chunk.chunk, stamp, recent );
 
 	} else {
 
