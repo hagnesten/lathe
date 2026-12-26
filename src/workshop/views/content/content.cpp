@@ -393,7 +393,7 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 		if ( path.ends ( one [ 0 ] ) )
 			return action_line ( one [ 1 ] ).text ( "path", path ).take ( );
 
-	const char* written [ ] = { ".txt", ".md", ".mtl", ".cube", ".tsx", ".tsj", ".ldtkl", ".ragdoll", ".stances", ".xml", ".strings", ".style", ".lines", ".actions", ".game", ".ies", ".tiles", ".grains", ".cells" };
+	const char* written [ ] = { ".txt", ".md", ".mtl", ".cube", ".tsx", ".tsj", ".tx", ".tj", ".ldtkl", ".ragdoll", ".stances", ".xml", ".strings", ".style", ".lines", ".actions", ".game", ".ies", ".tiles", ".grains", ".cells" };
 
 	for ( const char* one : written )
 		if ( path.ends ( one ) )
