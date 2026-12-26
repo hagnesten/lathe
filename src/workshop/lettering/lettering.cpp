@@ -41,7 +41,7 @@ void workshop::lettering_register ( action_registry& registry ) {
 	builder.parts = parts;
 	builder.part_count = 1;
 	builder.build = lettering_build;
-	code::errands_add ( builder, "lathe" );
+	code::errands_add ( builder, &code::errands_now );
 
 }
 

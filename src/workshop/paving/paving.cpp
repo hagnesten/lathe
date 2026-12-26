@@ -82,7 +82,7 @@ void workshop::paving_register ( action_registry& registry ) {
 	builder.parts = parts;
 	builder.part_count = 2;
 	builder.build = paving_build;
-	code::errands_add ( builder, "lathe" );
+	code::errands_add ( builder, &code::errands_now );
 
 }
 
