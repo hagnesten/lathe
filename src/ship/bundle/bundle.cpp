@@ -162,8 +162,9 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	} else {
 
 		stock::text written = stock::path_join ( asked.out, game.scene );
+		stock::text plain = ship_unnoted ( asked.scene_text );
 
-		if ( os::file_replace ( written, asked.scene_text.get ( ), asked.scene_text.size ( ) ) != os::file_error::NONE )
+		if ( os::file_replace ( written, plain.get ( ), plain.size ( ) ) != os::file_error::NONE )
 			return ship_fail ( result, "cannot write ", written );
 
 		result.files.push ( written );
@@ -1276,23 +1277,52 @@ void ship::ship_stock ( const ship_request& asked, stock::list < stock::text >& 
 
 }
 
+stock::text ship::ship_unnoted ( const stock::text& scene ) {
+
+	stock::writer kept;
+	int32_t from = 0;
+
+	if ( scene.find ( BUNDLE_NOTE ) < 0 )
+		return scene;
+
+	while ( from < scene.size ( ) ) {
+
+		int32_t end = scene.find ( "\n", from );
+		int32_t next = end < 0 ? scene.size ( ) : end + 1;
+		stock::text line ( scene.get ( ) + from, next - from );
+		int32_t space = line.find ( " " );
+		int32_t past = space + 1 + stock::length ( BUNDLE_NOTE );
+		char after = past < line.size ( ) ? line.get ( ) [ past ] : '\n';
+
+		if ( !line.starts ( "@" ) || space < 0 || line.find ( BUNDLE_NOTE ) != space + 1 || ( after != '.' && after != ' ' && after != '\n' && after != '\r' ) )
+			kept.add ( line );
+
+		from = next;
+
+	}
+
+	return kept.take ( );
+
+}
+
 stock::text ship::ship_fresh ( const ship_request& asked, const stock::text& name, stock::text& letters ) {
 
 	stock::text folder = stock::path_join ( asked.build, BUNDLE_FRESH );
 	stock::text made = stock::path_join ( folder, stock::writer ( ).hex ( stock::hash_of ( name ), 16 ).add ( stock::path_name ( name ) ).take ( ) );
+	stock::text now = letters;
 
-	for ( const world::pattern_file& file : asked.fresh ) {
+	for ( const world::pattern_file& file : asked.fresh )
+		if ( file.name == name )
+			now = file.letters;
 
-		if ( !( file.name == name ) )
-			continue;
+	now = ship_unnoted ( now );
 
-		letters = file.letters;
+	if ( now == letters )
+		return stock::text ( );
 
-		return os::folder_ready ( folder ) && os::file_replace ( made, letters.get ( ), letters.size ( ) ) == os::file_error::NONE ? made : stock::text ( );
+	letters = now;
 
-	}
-
-	return stock::text ( );
+	return os::folder_ready ( folder ) && os::file_replace ( made, letters.get ( ), letters.size ( ) ) == os::file_error::NONE ? made : stock::text ( );
 
 }
 

@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "gui/nodes/nodes.h"
 
-#define MENU_MARKS 230
+#define MENU_MARKS 231
 
 namespace workshop {
 

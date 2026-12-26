@@ -965,6 +965,25 @@ File > New scene, or Ctrl+N, shows the New scene panel over the editor (`src/wor
 | `scene_templates` | Lists the templates, one a line as name, a tab and what it holds; it runs with nothing open, listing only the built-in ones |
 | `scene_new_pick` | Shows the panel, as File > New scene |
 
+### Notes on the scene
+
+![The 3D scene view with notes on a crate, a table and the ground, each a small mark with its words; the Notes view below lists them all](../media/scene-notes.png)
+
+Any entity can carry a note for the people who make the game: what is missing here, who works on it, what a trigger is for. Entity > Write note, or `note_write`, puts one on the selected entity. A note that marks a place and no entity comes from Entity > 3D object > Note, or 2D object > Note.
+
+A note is a `scene_note` component, so its `words` and `color` are changed in the Inspector, and undone, copied and saved as everything else. The scene view, in 2D and 3D, shows it as a small mark in its color with its words (`src/workshop/views/notes`). Words past 40 letters are cut short until the entity is selected. Where marks would cover each other, the nearest shows its words and the others only a dot. A click on a mark selects its entity, and a drag moves it. Marks of hidden or turned off entities are not shown.
+
+Window > Notes lists every note of the open scenes with its color, its words and its entity. A click selects the entity and moves the scene view to it. The search finds words and names, the plus writes a note on the selected entity, and the eye hides the marks in the scene view.
+
+Shipping leaves the notes out of the game, also those in other scenes and in patterns.
+
+| Action | Does |
+| --- | --- |
+| `note_write [id=@...] [words="..."] [color="1 0.4 0.3 1"]` | Puts a note on an entity, the selected one when left out, or changes the one it has |
+| `note_list` | Lists the notes: the entity's id, its name and the words, split by tabs |
+| `note_go id=@...` | Selects the entity and moves the scene view to it |
+| `note_show [shown=on]` | Shows the marks in the scene view or hides them |
+
 ### Several scenes at once
 
 ![Two scenes open together: the Hierarchy shows a header for plaza.scene and one for evening-lights.scene, which is active, and a lantern of the second is selected in the scene view](../media/several-scenes.png)

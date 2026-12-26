@@ -1842,6 +1842,7 @@ SOURCES = \
 	src/workshop/motoring/motoring.cpp \
 	src/workshop/naming/naming.cpp \
 	src/workshop/networking/networking.cpp \
+	src/workshop/noting/noting.cpp \
 	src/workshop/opening/opening.cpp \
 	src/workshop/ordering/ordering.cpp \
 	src/workshop/outfitting/outfitting.cpp \
@@ -1996,6 +1997,7 @@ SOURCES = \
 	src/workshop/views/motion/motion.cpp \
 	src/workshop/views/network/network.cpp \
 	src/workshop/views/new_scene/new_scene.cpp \
+	src/workshop/views/notes/notes.cpp \
 	src/workshop/views/order/order.cpp \
 	src/workshop/views/outfit/outfit.cpp \
 	src/workshop/views/output/output.cpp \
@@ -3935,6 +3937,7 @@ HEADERS = \
 	src/workshop/motoring/motoring.h \
 	src/workshop/naming/naming.h \
 	src/workshop/networking/networking.h \
+	src/workshop/noting/noting.h \
 	src/workshop/opening/opening.h \
 	src/workshop/orbits/orbits.h \
 	src/workshop/ordering/ordering.h \
@@ -4090,6 +4093,7 @@ HEADERS = \
 	src/workshop/views/motion/motion.h \
 	src/workshop/views/network/network.h \
 	src/workshop/views/new_scene/new_scene.h \
+	src/workshop/views/notes/notes.h \
 	src/workshop/views/order/order.h \
 	src/workshop/views/outfit/outfit.h \
 	src/workshop/views/output/output.h \

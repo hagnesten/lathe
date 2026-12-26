@@ -1,4 +1,5 @@
 #include "workshop/views/scene/scene.h"
+#include "workshop/views/notes/notes.h"
 #include "workshop/views/physics/physics.h"
 #include "gui/paint/paint.h"
 #include "play/joint_lines/joint_lines.h"
@@ -535,6 +536,7 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 	views_weights_draw ( made, *in, paint, x, y, width, height );
 	views_molding_draw ( made, *in, paint, x, y, width, height );
 	views_webbing_draw ( made, *in, paint, x, y, width, height );
+	views_notes_draw ( made, *in, paint, x, y, width, height );
 	views_measure_draw ( made, paint, x, y, width, height );
 
 	if ( made.profiling.overlay_scene )
@@ -1044,6 +1046,11 @@ void workshop::views_scene_to_world ( const scene_camera& camera, float x, float
 uint64_t workshop::views_scene_pick ( const shell& made, const world::world& in, float x, float y, float width, float height, float px, float py ) {
 
 	stock::list < play::drawing_item > items;
+
+	uint64_t noted = views_notes_pick ( made, in, x, y, width, height, px, py );
+
+	if ( noted )
+		return noted;
 
 	play::drawing_frame frame = views_scene_view_frame ( made, x, y, width, height );
 

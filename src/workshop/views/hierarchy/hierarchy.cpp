@@ -274,7 +274,7 @@ gui::glyph workshop::views_hierarchy_glyph ( const world::world& in, world::enti
 	}
 
 	if ( !look )
-		return gui::glyph::ENTITY;
+		return world::world_has ( in, one, in.types.scene_note ) ? gui::glyph::FLAG : gui::glyph::ENTITY;
 
 	stock::bytes_copy ( &kind, look, 4 );
 

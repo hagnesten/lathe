@@ -680,6 +680,7 @@ namespace workshop {
 		new_scene_view new_scene;
 		stock::text settings_browse;
 		int32_t history_seen = -1;
+		stock::text notes_search;
 		errors_view errors;
 		log_view logbook;
 		stock::list < stock::text > output_build;

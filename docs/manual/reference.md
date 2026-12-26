@@ -1157,6 +1157,15 @@ On the entity that holds another scene placed in this one: which scene it is
 | --- | --- | --- | --- |
 | `file` | `text` |  | The scene whose entities stand below this one; they follow the changes made in its file |
 
+### scene_note
+
+A note on an entity for the people who make the game; the scene view shows it
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `words` | `text` |  | What the note says, for the people who make the game; it stays out of the shipped game |
+| `color` | `vector4` | `{ 1.0f , 0.78f , 0.24f , 1.0f }` | The color of its mark in the scene view and in the list of notes |
+
 ### post_3d
 
 How a 3D camera's picture is finished: smooth edges, bloom and tone

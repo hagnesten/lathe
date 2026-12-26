@@ -101,6 +101,14 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::scene_note > [ ] = {
+
+		ROWS_FIELD ( lathe::scene_note, words, .tip = "What the note says, for the people who make the game; it stays out of the shipped game" ),
+		ROWS_FIELD ( lathe::scene_note, color, .color = true, .tip = "The color of its mark in the scene view and in the list of notes" )
+
+	};
+
+	template < >
 	inline constexpr const char* rows_words < lathe::follow_turn > [ ] = { "keep", "copy", "face" };
 
 	template < >

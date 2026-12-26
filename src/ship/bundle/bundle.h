@@ -22,6 +22,7 @@
 #define BUNDLE_MODEL_FIELD "model_3d.path"
 #define BUNDLE_MODELS "models"
 #define BUNDLE_FRESH "fresh"
+#define BUNDLE_NOTE "scene_note"
 #define BUNDLE_STRINGS "strings"
 #define BUNDLE_SERVER "-server"
 #define BUNDLE_LEVELS "levels"
@@ -159,6 +160,8 @@ namespace ship {
 	bool ship_pack_sums ( const ship_request& asked, game_manifest& game, ship_result& result );
 
 	bool ship_pack_part ( const ship_request& asked, const stock::text& part, stock::list < content::billet_source >& files, const content::billet*& below, stock::list < content::billet* >& opened, ship_result& result );
+
+	stock::text ship_unnoted ( const stock::text& scene );
 
 	stock::text ship_fresh ( const ship_request& asked, const stock::text& name, stock::text& letters );
 

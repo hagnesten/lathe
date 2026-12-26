@@ -266,6 +266,13 @@ namespace lathe {
 
 	};
 
+	struct scene_note {
+
+		text words;
+		vector4 color = { 1.0f, 0.78f, 0.24f, 1.0f };
+
+	};
+
 	struct post_3d {
 
 		float exposure = 0.0f;

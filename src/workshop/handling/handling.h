@@ -86,6 +86,7 @@ namespace workshop {
 		bool own = false;
 		bool snap = false;
 		bool cuts = true;
+		bool notes = true;
 		double move_step = HANDLING_MOVE_SNAP;
 		double turn_step = HANDLING_TURN_SNAP;
 		double size_step = HANDLING_SIZE_SNAP;

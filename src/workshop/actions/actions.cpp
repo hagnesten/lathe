@@ -3,6 +3,7 @@
 #include "workshop/logbook/logbook.h"
 #include "workshop/commanding/commanding.h"
 #include "workshop/playing/playing.h"
+#include "workshop/noting/noting.h"
 #include "workshop/networking/networking.h"
 #include "workshop/gauging/gauging.h"
 #include "workshop/chopping/chopping.h"
@@ -1053,6 +1054,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	shelving_register ( registry );
 	revisiting_register ( registry );
 	bookmarking_register ( registry );
+	noting_register ( registry );
 	presetting_register ( registry );
 	ahead_register ( registry );
 	columning_register ( registry );

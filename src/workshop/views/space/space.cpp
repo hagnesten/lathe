@@ -20,6 +20,7 @@
 #include "play/take_lines/take_lines.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/choosing/choosing.h"
+#include "workshop/views/notes/notes.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/grips/grips.h"
 #include "workshop/views/doll/doll.h"
@@ -1014,6 +1015,9 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 	if ( made.scene.handling.id && made.scene.handling.moved )
 		views_scene_tag ( made, paint, views_space_amount ( made.scene.handling ).get ( ), made.ui.pointer.x + SPACE_TAG_GAP, made.ui.pointer.y - SPACE_TAG_GAP, x + width );
 
+	if ( in )
+		views_notes_draw ( made, *in, paint, x, y, width, height );
+
 	views_measure_draw ( made, paint, x, y, width, height );
 	views_chopping_blade ( made, paint );
 
@@ -1853,7 +1857,8 @@ void workshop::views_space_move ( shell& made, const world::world& in, float x, 
 	if ( started && over && !ui.pointer.alt && made.scene.lifting.id == 0 && made.scene.handling.id == 0 ) {
 
 		float hit = 0.0f;
-		uint64_t picked = views_space_pick ( made, in, from, toward, hit );
+		uint64_t noted = views_notes_pick ( made, in, x, y, width, height, px, py );
+		uint64_t picked = noted ? noted : views_space_pick ( made, in, from, toward, hit );
 		world::entity one = picked ? world::scenes_find ( in, picked ) : world::entity ( );
 		double lx = 0.0;
 		double ly = 0.0;

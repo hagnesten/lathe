@@ -23,6 +23,7 @@
 #include "workshop/views/material/material.h"
 #include "workshop/views/mixer/mixer.h"
 #include "workshop/views/network/network.h"
+#include "workshop/views/notes/notes.h"
 #include "workshop/views/order/order.h"
 #include "workshop/views/output/output.h"
 #include "workshop/views/physics/physics.h"
@@ -92,7 +93,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::STEPS, "steps", "Soft Steps", "Debug", gui::glyph::BRUSH, view_home::BELOW, views_stepping },
 	{ dock_view::AHEAD, "ahead", "Loaded Ahead", "Debug", gui::glyph::CONTENT, view_home::BELOW, views_ahead },
 	{ dock_view::TREE, "tree", "Tree", "Art", gui::glyph::TREE, view_home::MIDDLE, views_tree },
-	{ dock_view::LANGUAGES, "languages", "Languages", "Project", gui::glyph::GLOBE, view_home::MIDDLE, views_languages }
+	{ dock_view::LANGUAGES, "languages", "Languages", "Project", gui::glyph::GLOBE, view_home::MIDDLE, views_languages },
+	{ dock_view::NOTES, "notes", "Notes", "Project", gui::glyph::FLAG, view_home::BELOW, views_notes }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

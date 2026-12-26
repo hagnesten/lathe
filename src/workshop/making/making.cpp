@@ -23,13 +23,13 @@ void workshop::making_register ( action_registry& registry ) {
 		{
 			.name = "entity_create_3d",
 			.title = "Create 3D object",
-			.description = "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a sun that follows a date and an hour with the moon and stars after it, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, a sky of real air that follows the sun, an upright sprite card, a light wind for materials that sway, fog, mist in one place, clouds in the sky, a room that is mirrored in and lights what is inside it, an upright mirror, a cable that hangs between two points under it, a decal lying on the ground, a scan of splats or points, a zone that changes how cameras inside it look, or gravity of the scene's own. It is selected and is one step.",
+			.description = "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a sun that follows a date and an hour with the moon and stars after it, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, a sky of real air that follows the sun, an upright sprite card, a light wind for materials that sway, fog, mist in one place, clouds in the sky, a room that is mirrored in and lights what is inside it, an upright mirror, a cable that hangs between two points under it, a decal lying on the ground, a scan of splats or points, a zone that changes how cameras inside it look, gravity of the scene's own, or a note that only the editor shows. It is selected and is one step.",
 			.menu = "Entity/3D object",
-			.keywords = "cube sphere plane cylinder cone capsule pill torus ring donut card leaf grass camera light sun point spot area lamp bulb torch panel softbox window sky skybox air atmosphere sunset dusk day night moon stars time hour date sprite card billboard wind breeze fog mist cloud clouds overcast weather surround mirror reflection probe room bounce interior cable line wire pipe hose tube decal mark stain poster scan splat gaussian point cloud lidar zone volume post look gravity physics settings mesh solid primitive add new",
+			.keywords = "cube sphere plane cylinder cone capsule pill torus ring donut card leaf grass camera light sun point spot area lamp bulb torch panel softbox window sky skybox air atmosphere sunset dusk day night moon stars time hour date sprite card billboard wind breeze fog mist cloud clouds overcast weather surround mirror reflection probe room bounce interior cable line wire pipe hose tube decal mark stain poster scan splat gaussian point cloud lidar zone volume post look gravity physics settings note comment remark mesh solid primitive add new",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = making_object,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a solid, a 3D camera, a sun (light), a sun with a date and an hour (day), a point light, a spot light, an area light, a sky, a sky of real air (open_air), a sprite card, the wind, fog, mist in one place, clouds, a room that lights and mirrors (surround), a flat mirror, a cable, a decal, a scan (Gaussian splats or points, from a file picked afterwards), a zone of its own look or the scene's own gravity", .required = true, .choices = "cube sphere plane cylinder cone capsule torus card camera light day point_light spot_light area_light sky open_air sprite wind fog mist clouds surround mirror cable decal scan zone gravity" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a solid, a 3D camera, a sun (light), a sun with a date and an hour (day), a point light, a spot light, an area light, a sky, a sky of real air (open_air), a sprite card, the wind, fog, mist in one place, clouds, a room that lights and mirrors (surround), a flat mirror, a cable, a decal, a scan (Gaussian splats or points, from a file picked afterwards), a zone of its own look, the scene's own gravity or a note for the people who make the game", .required = true, .choices = "cube sphere plane cylinder cone capsule torus card camera light day point_light spot_light area_light sky open_air sprite wind fog mist clouds surround mirror cable decal scan zone gravity note" },
 				parent
 			}
 		},
@@ -60,7 +60,7 @@ void workshop::making_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = making_flat,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a box or circle shape, a sprite, a tile map, a point, spot, area, sun or global light, a flood light that spreads what glows, a 2D camera, a room that holds the view or falling grains", .required = true, .choices = "box circle sprite tile_map light spot_light area_light sun global_light flood_light camera room grains" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a box or circle shape, a sprite, a tile map, a point, spot, area, sun or global light, a flood light that spreads what glows, a 2D camera, a room that holds the view, falling grains or a note for the people who make the game", .required = true, .choices = "box circle sprite tile_map light spot_light area_light sun global_light flood_light camera room grains note" },
 				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
 				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "0" },
 				{ .name = "picture", .tip = "For a sprite or a tile map, a picture in the game's folder, relative to it" },
@@ -88,7 +88,8 @@ workshop::making_starter workshop::making_flat_starter ( const char* kind ) {
 		{ "flood_light", "\"Flood light\"", { { "flood_2d.strength", "1" } } },
 		{ "grains", "\"Grains\"", { { "grains_2d.width", "256" } } },
 		{ "camera", "\"Camera\"", { { "camera_2d.height", "10" } } },
-		{ "room", "\"Room\"", { { "scale.value", "16 9 1" }, { "room_2d.ease", "0.5" } }, nullptr, "-100" }
+		{ "room", "\"Room\"", { { "scale.value", "16 9 1" }, { "room_2d.ease", "0.5" } }, nullptr, "-100" },
+		{ "note", "\"Note\"", { { "scene_note.words", "\"Note\"" } } }
 	};
 
 	for ( const making_starter& one : starters )
@@ -167,7 +168,8 @@ workshop::making_starter workshop::making_solid_starter ( const char* kind ) {
 		{ "day", "\"Day and night\"", { { "position.value", "0 6 0" }, { "light_3d.kind", "0" }, { "day_3d.hour", "9" } } },
 		{ "open_air", "\"Open air\"", { { "sky_3d.light", "1" }, { "sky_3d.sun_size", "0.53" }, { "atmosphere_3d.haze", "1" } } },
 		{ "zone", "\"Zone\"", { { "position.value", "0 2 0" }, { "zone_3d.shape", "0" }, { "grading_3d.temperature", "8000" } } },
-		{ "gravity", "\"Gravity\"", { { "scene_physics.gravity", "0 -9.81 0" } } }
+		{ "gravity", "\"Gravity\"", { { "scene_physics.gravity", "0 -9.81 0" } } },
+		{ "note", "\"Note\"", { { "position.value", "0 1 0" }, { "scene_note.words", "\"Note\"" } } }
 	};
 
 	for ( const making_starter& one : starters )

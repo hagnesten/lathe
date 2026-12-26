@@ -5980,6 +5980,9 @@
     <Filter Include="src\workshop\networking">
       <UniqueIdentifier>{79C90015-7DCF-AD76-0A94-AAA056B471CA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\noting">
+      <UniqueIdentifier>{7D9A8C8C-E8A5-632F-1F9D-8D739FD45461}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\opening">
       <UniqueIdentifier>{7E1C8D3A-7B2D-2038-B578-1EF0D48CBCA0}</UniqueIdentifier>
     </Filter>
@@ -6450,6 +6453,9 @@
     </Filter>
     <Filter Include="src\workshop\views\new_scene">
       <UniqueIdentifier>{46D666F4-3508-2867-4829-4A71AB8F3A4E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\notes">
+      <UniqueIdentifier>{0B5CC72F-02D3-3F3F-5786-36B2136FB5C3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\order">
       <UniqueIdentifier>{CDCCE63E-6A37-A110-B9D0-1B6AB4A07831}</UniqueIdentifier>
@@ -12009,6 +12015,9 @@
     <ClCompile Include="src\workshop\networking\networking.cpp">
       <Filter>src\workshop\networking</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\noting\noting.cpp">
+      <Filter>src\workshop\noting</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\opening\opening.cpp">
       <Filter>src\workshop\opening</Filter>
     </ClCompile>
@@ -12470,6 +12479,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\new_scene\new_scene.cpp">
       <Filter>src\workshop\views\new_scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\notes\notes.cpp">
+      <Filter>src\workshop\views\notes</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\order\order.cpp">
       <Filter>src\workshop\views\order</Filter>
@@ -18242,6 +18254,9 @@
     <ClInclude Include="src\workshop\networking\networking.h">
       <Filter>src\workshop\networking</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\noting\noting.h">
+      <Filter>src\workshop\noting</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\opening\opening.h">
       <Filter>src\workshop\opening</Filter>
     </ClInclude>
@@ -18706,6 +18721,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\new_scene\new_scene.h">
       <Filter>src\workshop\views\new_scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\notes\notes.h">
+      <Filter>src\workshop\views\notes</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\order\order.h">
       <Filter>src\workshop\views\order</Filter>
