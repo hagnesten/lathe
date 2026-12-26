@@ -124,6 +124,7 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 	machine.guarded = from.guarded && cookie_symbol >= 0;
 	machine.listings = from.listings.data ( );
 	machine.saves_all = !from.guards.empty ( );
+	machine.merges = optimize;
 
 	if ( !rounds_run ( machine, !optimize, why ) )
 		return false;

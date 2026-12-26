@@ -91,6 +91,45 @@ void code::arm_assemble_pair ( encode_output& out, uint32_t word, int32_t first,
 
 }
 
+bool code::arm_assemble_join ( encode_output& out ) {
+
+	int32_t at = out.bytes.count ( ) - 8;
+	uint32_t words [ 2 ];
+
+	stock::bytes_copy ( words, out.bytes.data ( ) + at, 8 );
+
+	uint32_t kind = words [ 0 ] & 0xFFC00000u;
+	uint32_t lanes = words [ 0 ] >> 26 & 1u;
+	uint32_t log = words [ 0 ] >> 30;
+	uint32_t opcode = words [ 0 ] >> 22 & 3u;
+	uint32_t base = words [ 0 ] >> 5 & 31u;
+	bool whole = lanes != 0 && log == 0 && opcode > 1;
+	bool loads = ( opcode & 1u ) != 0;
+
+	if ( kind != ( words [ 1 ] & 0xFFC00000u ) || ( words [ 0 ] & ARM_ASSEMBLE_NUMBERED ) != ARM_ASSEMBLE_NUMBERED_KIND || base != ( words [ 1 ] >> 5 & 31u ) || ( !whole && ( log < 2 || opcode > 1 ) ) )
+		return false;
+
+	int32_t places [ 2 ] = { static_cast < int32_t > ( words [ 0 ] >> 10 & 0xFFFu ), static_cast < int32_t > ( words [ 1 ] >> 10 & 0xFFFu ) };
+	int32_t low = places [ 0 ] < places [ 1 ] ? 0 : 1;
+	uint32_t first = words [ low ] & 31u;
+	uint32_t second = words [ 1 - low ] & 31u;
+
+	if ( places [ 1 - low ] != places [ low ] + 1 || places [ low ] > 63 || ( loads && ( first == second || ( lanes == 0 && ( words [ 0 ] & 31u ) == base ) ) ) )
+		return false;
+
+	uint32_t width = whole ? 0x80000000u : lanes != 0 ? ( log - 2 ) << 30 : ( log - 2 ) << 31;
+	uint32_t word = 0x29000000u | width | lanes << 26 | ( loads ? 0x00400000u : 0u ) | static_cast < uint32_t > ( places [ low ] ) << 15 | second << 10 | base << 5 | first;
+
+	out.bytes.resize ( at );
+	arm_encode_word ( out, word );
+
+	if ( !out.places.empty ( ) && out.places.back ( ).offset == at + 4 )
+		out.places.pop ( );
+
+	return true;
+
+}
+
 void code::arm_assemble_probe ( encode_output& out, int64_t size ) {
 
 	int64_t pages = size / ARM_ASSEMBLE_PAGE;
@@ -275,6 +314,8 @@ bool code::arm_assemble_body ( machine_function& from, const arm_assemble_frame&
 
 		block_offsets [ b ] = out.bytes.count ( );
 
+		int32_t joined = -1;
+
 		for ( const machine_instruction& given : from.blocks [ b ].code ) {
 
 			if ( given.place >= 0 && ( out.places.empty ( ) || out.places.back ( ).place != given.place ) )
@@ -315,6 +356,7 @@ bool code::arm_assemble_body ( machine_function& from, const arm_assemble_frame&
 			}
 
 			int32_t fixups_before = out.fixups.count ( );
+			int32_t before = out.bytes.count ( );
 
 			if ( !arm_encode_one ( out, one, short_jump ) ) {
 
@@ -323,6 +365,9 @@ bool code::arm_assemble_body ( machine_function& from, const arm_assemble_frame&
 				return false;
 
 			}
+
+			if ( from.merges && !one.steady && ( one.op == machine_op::ARM_LOAD || one.op == machine_op::ARM_STORE ) && fixups_before == out.fixups.count ( ) && out.bytes.count ( ) == before + 4 )
+				joined = joined == before - 4 && arm_assemble_join ( out ) ? -1 : before;
 
 			if ( one.unwind >= 0 ) {
 

@@ -10,6 +10,8 @@
 #define ARM_ASSEMBLE_PAIR_POP 0xA8C00000u
 #define ARM_ASSEMBLE_PAIR_STORE 0xA9000000u
 #define ARM_ASSEMBLE_PAIR_LOAD 0xA9400000u
+#define ARM_ASSEMBLE_NUMBERED 0x3B000000u
+#define ARM_ASSEMBLE_NUMBERED_KIND 0x39000000u
 #define ARM_ASSEMBLE_LANE_PAIR 0xC4000000u
 
 namespace code {
@@ -33,6 +35,8 @@ namespace code {
 	bool arm_assemble_resolve ( machine_operand& operand, const machine_function& from, const arm_assemble_frame& frame );
 
 	void arm_assemble_pair ( encode_output& out, uint32_t word, int32_t first, int32_t second, int64_t offset );
+
+	bool arm_assemble_join ( encode_output& out );
 
 	void arm_assemble_probe ( encode_output& out, int64_t size );
 

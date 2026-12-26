@@ -273,6 +273,7 @@ namespace code {
 		int32_t exception_slot = -1;
 		bool based = false;
 		bool takes_stack = false;
+		bool merges = false;
 		const ir_listing* listings = nullptr;
 
 	};

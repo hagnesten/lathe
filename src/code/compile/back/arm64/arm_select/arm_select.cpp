@@ -863,6 +863,7 @@ void code::arm_select_bits_of ( select_state& s, const ir_instruction& one, int3
 
 void code::arm_select_copy_memory ( select_state& s, const ir_instruction& one ) {
 
+	bool lasting = ( one.flags & IR_VOLATILE ) != 0;
 	int64_t size = one.number;
 	int64_t done = 0;
 
@@ -893,11 +894,20 @@ void code::arm_select_copy_memory ( select_state& s, const ir_instruction& one )
 
 		int64_t left = size - done;
 		uint8_t chunk = left >= 16 ? 16 : left >= 8 ? 8 : left >= 4 ? 4 : left >= 2 ? 2 : 1;
-		int32_t data = machine_new_register ( *s.into, chunk == 16 ? MACHINE_LANES : MACHINE_GENERAL );
+		int32_t parts = left >= 32 ? 2 : 1;
+		int32_t data [ 2 ];
 
-		select_emit ( s, machine_op::ARM_LOAD, chunk, machine_register ( data, chunk ), arm_select_moved ( s, from, done, chunk ) );
-		select_emit ( s, machine_op::ARM_STORE, chunk, arm_select_moved ( s, to, done, chunk ), machine_register ( data, chunk ) );
-		done += chunk;
+		for ( int32_t i = 0; i < parts; i++ ) {
+
+			data [ i ] = machine_new_register ( *s.into, chunk == 16 ? MACHINE_LANES : MACHINE_GENERAL );
+			select_emit ( s, machine_op::ARM_LOAD, chunk, machine_register ( data [ i ], chunk ), arm_select_moved ( s, from, done + i * chunk, chunk ) ).steady = lasting;
+
+		}
+
+		for ( int32_t i = 0; i < parts; i++ )
+			select_emit ( s, machine_op::ARM_STORE, chunk, arm_select_moved ( s, to, done + i * chunk, chunk ), machine_register ( data [ i ], chunk ) ).steady = lasting;
+
+		done += parts * chunk;
 
 	}
 
@@ -905,6 +915,7 @@ void code::arm_select_copy_memory ( select_state& s, const ir_instruction& one )
 
 void code::arm_select_zero_memory ( select_state& s, const ir_instruction& one ) {
 
+	bool lasting = ( one.flags & IR_VOLATILE ) != 0;
 	int64_t size = one.number;
 	int64_t done = 0;
 
@@ -942,7 +953,7 @@ void code::arm_select_zero_memory ( select_state& s, const ir_instruction& one )
 		int64_t left = size - done;
 		uint8_t chunk = left >= 16 ? 16 : left >= 8 ? 8 : left >= 4 ? 4 : left >= 2 ? 2 : 1;
 
-		select_emit ( s, machine_op::ARM_STORE, chunk, arm_select_moved ( s, to, done, chunk ), machine_register ( chunk == 16 ? zero : -1, chunk ) );
+		select_emit ( s, machine_op::ARM_STORE, chunk, arm_select_moved ( s, to, done, chunk ), machine_register ( chunk == 16 ? zero : -1, chunk ) ).steady = lasting;
 		done += chunk;
 
 	}
@@ -1162,7 +1173,7 @@ void code::arm_select_instruction ( select_state& s, int32_t value ) {
 			if ( ( one.flags & IR_ORDERED ) && !select_float ( one.type ) )
 				select_emit ( s, machine_op::ARM_LOAD_FIRST, size, machine_register ( made, size ), machine_memory ( arm_select_register ( s, one.a ), 0, size ) );
 			else
-				select_emit ( s, machine_op::ARM_LOAD, size, machine_register ( made, size ), arm_select_memory ( s, one.a, size ) );
+				select_emit ( s, machine_op::ARM_LOAD, size, machine_register ( made, size ), arm_select_memory ( s, one.a, size ) ).steady = ( one.flags & IR_VOLATILE ) != 0;
 
 			return;
 
@@ -1178,7 +1189,7 @@ void code::arm_select_instruction ( select_state& s, int32_t value ) {
 			if ( ( one.flags & IR_ORDERED ) && !select_float ( stored.type ) )
 				select_emit ( s, machine_op::ARM_STORE_LAST, stored_size, machine_memory ( arm_select_register ( s, one.a ), 0, stored_size ), machine_register ( source, stored_size ) );
 			else
-				select_emit ( s, machine_op::ARM_STORE, stored_size, arm_select_memory ( s, one.a, stored_size ), machine_register ( source, stored_size ) );
+				select_emit ( s, machine_op::ARM_STORE, stored_size, arm_select_memory ( s, one.a, stored_size ), machine_register ( source, stored_size ) ).steady = ( one.flags & IR_VOLATILE ) != 0;
 
 			return;
 
