@@ -162,6 +162,12 @@ const char* play::cel_frame_line ( const stock::lines_document& read, int32_t li
 	if ( stock::lines_word_is ( read, line, 2, "shape" ) )
 		return cel_shape_line ( read, line, into );
 
+	if ( stock::lines_word_is ( read, line, 2, "name" ) )
+		return cel_name_line ( read, line, static_cast < int32_t > ( frame ), out );
+
+	if ( stock::lines_word_is ( read, line, 2, "border" ) )
+		return cel_border_line ( read, line, static_cast < int32_t > ( frame ), out );
+
 	if ( stock::lines_word_is ( read, line, 2, "pivot" ) ) {
 
 		if ( count != 5 || !stock::lines_real ( read, line, 3, -8.0, 8.0, into.pivot.x ) || !stock::lines_real ( read, line, 4, -8.0, 8.0, into.pivot.y ) )
@@ -176,7 +182,7 @@ const char* play::cel_frame_line ( const stock::lines_document& read, int32_t li
 	cel_point made;
 
 	if ( !stock::lines_word_is ( read, line, 2, "point" ) || ( count != 6 && count != 7 ) || !cel_name ( read, line, 3, made.name ) || !stock::lines_real ( read, line, 4, -8.0, 8.0, made.at.x ) || !stock::lines_real ( read, line, 5, -8.0, 8.0, made.at.y ) || ( count == 7 && !stock::lines_real ( read, line, 6, -360.0, 360.0, made.turn ) ) )
-		return "a frame has a pivot, a shape, or a point with a name, an x, a y and maybe degrees";
+		return "a frame has a name, a pivot, a border, a shape, or a point with a name, an x, a y and maybe degrees";
 
 	if ( into.points.count ( ) >= CEL_POINTS_MOST )
 		return "a frame has at most 32 points";
@@ -188,6 +194,68 @@ const char* play::cel_frame_line ( const stock::lines_document& read, int32_t li
 	into.points.push ( made );
 
 	return nullptr;
+
+}
+
+const char* play::cel_name_line ( const stock::lines_document& read, int32_t line, int32_t frame, cel_sheet& out ) {
+
+	stock::text name;
+
+	if ( stock::lines_tokens ( read, line ) != 4 || !cel_name ( read, line, 3, name ) )
+		return "a frame's name is up to 63 letters";
+
+	uint32_t key = lathe::event_key ( name.get ( ) );
+
+	for ( int32_t i = 0; i < out.frames.count ( ); i++ )
+		if ( i != frame && out.frames [ i ].key == key )
+			return "two frames have the same name";
+
+	out.frames [ frame ].name = name;
+	out.frames [ frame ].key = key;
+
+	return nullptr;
+
+}
+
+const char* play::cel_border_line ( const stock::lines_document& read, int32_t line, int32_t frame, cel_sheet& out ) {
+
+	cel_cell cell = cel_cell_at ( out, frame );
+	stock::vector4 border;
+	float* sides [ 4 ] = { &border.x, &border.y, &border.z, &border.w };
+
+	if ( out.width == 0 )
+		return "the size of the picture comes before a border";
+
+	if ( stock::lines_tokens ( read, line ) != 7 )
+		return "a border is the pixels kept at the left, bottom, right and top";
+
+	for ( int32_t i = 0; i < 4; i++ )
+		if ( !stock::lines_real ( read, line, 3 + i, 0.0, CEL_PIXELS_MOST, *sides [ i ] ) )
+			return "a border is the pixels kept at the left, bottom, right and top";
+
+	if ( border.x + border.z > static_cast < float > ( cell.width ) || border.y + border.w > static_cast < float > ( cell.height ) )
+		return "a border fits inside its cell";
+
+	out.frames [ frame ].border = border;
+	out.frames [ frame ].bordered = true;
+
+	return nullptr;
+
+}
+
+play::cel_cell play::cel_cell_at ( const cel_sheet& from, int32_t frame ) {
+
+	if ( frame >= 0 && frame < from.cells.count ( ) )
+		return from.cells [ frame ];
+
+	cel_cell made;
+
+	made.width = stock::max ( from.width / from.columns, 1 );
+	made.height = stock::max ( from.height / from.rows, 1 );
+	made.x = frame % from.columns * made.width;
+	made.y = frame / from.columns * made.height;
+
+	return made;
 
 }
 
@@ -444,6 +512,16 @@ void play::cel_write ( const cel_sheet& from, stock::lines_writer& out ) {
 
 void play::cel_write_frame ( const cel_frame& from, int32_t frame, stock::lines_writer& out ) {
 
+	if ( !from.name.empty ( ) ) {
+
+		stock::lines_word ( out, "frame" );
+		stock::lines_integer ( out, frame );
+		stock::lines_word ( out, "name" );
+		stock::lines_text ( out, from.name.get ( ) );
+		stock::lines_end ( out );
+
+	}
+
 	if ( from.pivoted ) {
 
 		stock::lines_word ( out, "frame" );
@@ -451,6 +529,19 @@ void play::cel_write_frame ( const cel_frame& from, int32_t frame, stock::lines_
 		stock::lines_word ( out, "pivot" );
 		stock::lines_number ( out, from.pivot.x );
 		stock::lines_number ( out, from.pivot.y );
+		stock::lines_end ( out );
+
+	}
+
+	if ( from.bordered ) {
+
+		stock::lines_word ( out, "frame" );
+		stock::lines_integer ( out, frame );
+		stock::lines_word ( out, "border" );
+		stock::lines_number ( out, from.border.x );
+		stock::lines_number ( out, from.border.y );
+		stock::lines_number ( out, from.border.z );
+		stock::lines_number ( out, from.border.w );
 		stock::lines_end ( out );
 
 	}

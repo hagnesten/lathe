@@ -2,6 +2,7 @@
 #include "stock/containers/sorting/sorting.h"
 #include "stock/containers/table/table.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/formats/lines/lines.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/paths/paths.h"
@@ -20,6 +21,11 @@ bool image::atlas_read ( const char* letters, int64_t size, atlas& out, stock::t
 		return false;
 
 	}
+
+	int32_t mark = stock::length ( ATLAS_CELS );
+
+	if ( size > mark && stock::bytes_equal ( letters, ATLAS_CELS, mark ) )
+		return atlas_cels_read ( letters, static_cast < int32_t > ( size ), out, why );
 
 	if ( !stock::json_read ( letters, static_cast < int32_t > ( size ), json ) ) {
 
@@ -66,6 +72,96 @@ bool image::atlas_read ( const char* letters, int64_t size, atlas& out, stock::t
 		atlas_gather ( out );
 
 	atlas_tags_named ( out );
+
+	return true;
+
+}
+
+bool image::atlas_cels_read ( const char* letters, int32_t size, atlas& out, stock::text& why ) {
+
+	stock::lines_document read;
+	int64_t sheet [ 2 ] = { 1, 1 };
+	int64_t sides [ 2 ] = { };
+
+	if ( !stock::lines_read ( letters, size, read ) ) {
+
+		why = read.problem;
+
+		return false;
+
+	}
+
+	for ( int32_t line = 1; line < stock::lines_count ( read ); line++ ) {
+
+		int64_t box [ 4 ] = { };
+
+		if ( stock::lines_word_is ( read, line, 0, "sheet" ) && ( !stock::lines_whole ( read, line, 1, 1, 256, sheet [ 0 ] ) || !stock::lines_whole ( read, line, 2, 1, 256, sheet [ 1 ] ) ) )
+			return atlas_fail ( stock::text ( "sheet" ), "is not a number of cells across and down", why );
+
+		if ( stock::lines_word_is ( read, line, 0, "size" ) && ( !stock::lines_whole ( read, line, 1, 1, ASEPRITE_SIDE_MOST, sides [ 0 ] ) || !stock::lines_whole ( read, line, 2, 1, ASEPRITE_SIDE_MOST, sides [ 1 ] ) ) )
+			return atlas_fail ( stock::text ( "size" ), "is not a width and a height Lathe reads", why );
+
+		if ( !stock::lines_word_is ( read, line, 0, "cell" ) )
+			continue;
+
+		for ( int32_t i = 0; i < 4; i++ )
+			if ( !stock::lines_whole ( read, line, 1 + i, i < 2 ? 0 : 1, sides [ i & 1 ], box [ i ] ) )
+				return atlas_fail ( stock::text ( "cell" ), "is not a left, top, width and height inside the picture", why );
+
+		if ( out.frames.count ( ) >= ATLAS_CELS_MOST || box [ 0 ] + box [ 2 ] > sides [ 0 ] || box [ 1 ] + box [ 3 ] > sides [ 1 ] )
+			return atlas_fail ( stock::text ( "cell" ), "lies outside the picture or is one more than Lathe reads", why );
+
+		atlas_frame frame;
+
+		frame.from = { static_cast < int32_t > ( box [ 0 ] ), static_cast < int32_t > ( box [ 1 ] ), static_cast < int32_t > ( box [ 2 ] ), static_cast < int32_t > ( box [ 3 ] ) };
+		out.frames.push ( frame );
+
+	}
+
+	int64_t wide = sides [ 0 ] / sheet [ 0 ];
+	int64_t high = sides [ 1 ] / sheet [ 1 ];
+	int64_t cells = stock::min < int64_t > ( sheet [ 0 ] * sheet [ 1 ], ATLAS_CELS_MOST );
+
+	if ( out.frames.empty ( ) && ( wide < 1 || high < 1 ) ) {
+
+		why = stock::text ( "the cel sheet does not tell the size of its picture" );
+
+		return false;
+
+	}
+
+	for ( int64_t i = out.frames.empty ( ) ? 0 : cells; i < cells; i++ ) {
+
+		atlas_frame frame;
+
+		frame.from = { static_cast < int32_t > ( i % sheet [ 0 ] * wide ), static_cast < int32_t > ( i / sheet [ 0 ] * high ), static_cast < int32_t > ( wide ), static_cast < int32_t > ( high ) };
+		out.frames.push ( frame );
+
+	}
+
+	for ( int32_t i = 0; i < out.frames.count ( ); i++ ) {
+
+		atlas_frame& frame = out.frames [ i ];
+
+		frame.name = stock::writer ( ).number ( i ).take ( );
+		frame.to.width = frame.width = frame.from.width;
+		frame.to.height = frame.height = frame.from.height;
+		out.width = stock::max ( out.width, frame.width );
+		out.height = stock::max ( out.height, frame.height );
+
+	}
+
+	for ( int32_t line = 1; line < stock::lines_count ( read ); line++ ) {
+
+		int64_t at = 0;
+		stock::text name;
+
+		if ( stock::lines_word_is ( read, line, 0, "frame" ) && stock::lines_word_is ( read, line, 2, "name" ) && stock::lines_whole ( read, line, 1, 0, out.frames.count ( ) - 1, at ) && stock::lines_words ( read, line, 3, name ) )
+			out.frames [ static_cast < int32_t > ( at ) ].name = name;
+
+	}
+
+	out.pages.push ( stock::text ( ) );
 
 	return true;
 

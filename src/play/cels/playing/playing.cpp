@@ -26,7 +26,8 @@ void play::cel_tick ( world::world& in, float step ) {
 			world::cells_read ( in, one, in.types.cels_2d, held );
 
 			const cel_file* file = cel_find ( world::cells_text ( in, held.sheet ) );
-			const cel_clip* clip = file ? cel_clip_of ( file->made, held.clip, world::cells_text ( in, held.first ) ) : nullptr;
+			bool still = file && cel_cell_of ( file->made, held.cell, world::cells_text ( in, held.shows ) ) >= 0;
+			const cel_clip* clip = file && !still ? cel_clip_of ( file->made, held.clip, world::cells_text ( in, held.first ) ) : nullptr;
 
 			bool fades = held.blend > 0.0f;
 			bool plays = clip && held.playing && held.speed > 0.0f && step > 0.0f;
@@ -154,6 +155,20 @@ void play::cel_moments ( const cel_clip& clip, float from, float to, stock::list
 
 }
 
+void play::cel_show_all ( world::world& in ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	if ( in.types.cels_2d < 0 )
+		return;
+
+	while ( world::query_each ( in, in.types.cels_2d, walk, chunk ) )
+		for ( int32_t i = 0; i < chunk.count; i++ )
+			cel_show ( in, chunk.ids [ i ] );
+
+}
+
 bool play::cel_show ( world::world& in, world::entity one ) {
 
 	lathe::cels_2d held;
@@ -168,8 +183,16 @@ bool play::cel_show ( world::world& in, world::entity one ) {
 	if ( !file || !file->problem.empty ( ) )
 		return false;
 
+	int32_t cell = cel_cell_of ( file->made, held.cell, world::cells_text ( in, held.shows ) );
+	const cel_clip* clip = cell >= 0 ? nullptr : cel_clip_of ( file->made, held.clip, world::cells_text ( in, held.first ) );
+
 	before = shown;
-	cel_dress ( in, file->made, cel_clip_of ( file->made, held.clip, world::cells_text ( in, held.first ) ), cel_look_of ( file->made, held.look, world::cells_text ( in, held.wears ) ), held.time, shown );
+
+	if ( cell >= 0 )
+		shown.frame = static_cast < uint32_t > ( cell );
+
+	cel_dress ( in, file->made, clip, cel_look_of ( file->made, held.look, world::cells_text ( in, held.wears ) ), held.time, shown );
+	cel_edges ( in, one, file->made, before.size, shown );
 
 	cel_outline ( in, one, file->made, shown );
 
@@ -211,6 +234,36 @@ void play::cel_fit ( const cel_sheet& from, int32_t frame, lathe::sprite_2d& sho
 		shown.pivot = { pivot.x, pivot.y };
 
 	}
+
+}
+
+void play::cel_edges ( world::world& in, world::entity one, const cel_sheet& from, lathe::vector2 size, lathe::sprite_2d& shown ) {
+
+	lathe::stretch_2d edges;
+	lathe::vector2 natural = shown.size;
+	int32_t frame = static_cast < int32_t > ( shown.frame );
+
+	if ( !world::cells_read ( in, one, in.types.stretch_2d, edges ) )
+		return;
+
+	shown.size = size;
+
+	if ( frame >= from.frames.count ( ) || !from.frames [ frame ].bordered )
+		return;
+
+	cel_cell cell = cel_cell_at ( from, frame );
+	stock::vector4 border = from.frames [ frame ].border;
+	lathe::stretch_2d before = edges;
+	float wide = static_cast < float > ( cell.width );
+	float high = static_cast < float > ( cell.height );
+
+	edges.cut = { border.x / wide, border.y / high, border.z / wide, border.w / high };
+
+	if ( from.pixels > 0.0f )
+		edges.art = natural;
+
+	if ( !stock::bytes_equal ( &edges, &before, sizeof ( edges ) ) )
+		world::cells_write ( in, one, in.types.stretch_2d, edges );
 
 }
 

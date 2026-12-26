@@ -6,6 +6,7 @@
 #include "image/picture/picture.h"
 
 #define SILHOUETTE_SOLID 128
+#define SILHOUETTE_BOXES_MOST 16384
 
 namespace image {
 
@@ -26,6 +27,16 @@ namespace image {
 	};
 
 	void silhouette_label ( const picture& from, const silhouette_window& window, stock::list < int32_t >& labels, stock::list < silhouette_island >& islands );
+
+	bool silhouette_clear ( const picture& from, const silhouette_window& window );
+
+	bool silhouette_boxes ( const picture& from, int32_t apart, int32_t least, stock::list < silhouette_window >& out );
+
+	bool silhouette_meets ( const silhouette_window& a, const silhouette_window& b, int32_t apart );
+
+	void silhouette_gather ( stock::list < silhouette_window >& boxes, int32_t apart );
+
+	void silhouette_order ( stock::list < silhouette_window >& boxes );
 
 	bool silhouette_trace ( const picture& from, const silhouette_window& window, stock::list < stock::vector2 >& out );
 

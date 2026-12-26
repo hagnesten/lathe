@@ -25,6 +25,7 @@ namespace play {
 	struct cel_hold {
 
 		cel_shelf* open = nullptr;
+		int64_t forgotten = 0;
 		stock::spin guard;
 
 	};
@@ -40,5 +41,7 @@ namespace play {
 	const cel_clip* cel_clip_of ( const cel_sheet& from, uint32_t key, const char* name );
 
 	const cel_look* cel_look_of ( const cel_sheet& from, uint32_t key, const char* name );
+
+	int32_t cel_cell_of ( const cel_sheet& from, uint32_t key, const char* name );
 
 }

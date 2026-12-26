@@ -8,6 +8,8 @@
 #include "image/aseprite/reading/reading.h"
 
 #define ATLAS_LETTERS_MOST 67108864ll
+#define ATLAS_CELS "lathe cels"
+#define ATLAS_CELS_MOST 4096
 #define ATLAS_DURATION 100
 #define ATLAS_DURATION_MOST 65535
 
@@ -55,6 +57,8 @@ namespace image {
 	};
 
 	bool atlas_read ( const char* letters, int64_t size, atlas& out, stock::text& why );
+
+	bool atlas_cels_read ( const char* letters, int32_t size, atlas& out, stock::text& why );
 
 	bool atlas_page_read ( const stock::json_document& json, int32_t frames, const char* picture, atlas& out, stock::text& why );
 

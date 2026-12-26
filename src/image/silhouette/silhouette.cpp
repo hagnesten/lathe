@@ -1,4 +1,6 @@
 #include "image/silhouette/silhouette.h"
+#include "stock/containers/sorting/sorting.h"
+#include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 
 void image::silhouette_label ( const picture& from, const silhouette_window& window, stock::list < int32_t >& labels, stock::list < silhouette_island >& islands ) {
@@ -42,6 +44,170 @@ void image::silhouette_label ( const picture& from, const silhouette_window& win
 			islands.push ( { start, open.count ( ) } );
 
 	}
+
+}
+
+bool image::silhouette_clear ( const picture& from, const silhouette_window& window ) {
+
+	for ( int32_t y = window.y; y < window.y + window.height; y++ ) {
+
+		const uint8_t* row = from.row ( y );
+
+		for ( int32_t x = window.x; x < window.x + window.width; x++ )
+			if ( row [ x * 4 + 3 ] != 0 )
+				return false;
+
+	}
+
+	return true;
+
+}
+
+bool image::silhouette_boxes ( const picture& from, int32_t apart, int32_t least, stock::list < silhouette_window >& out ) {
+
+	stock::list < uint8_t > seen;
+	stock::list < int32_t > open;
+
+	out.clear ( );
+	seen.fill ( from.width * from.height, 0 );
+
+	for ( int32_t start = 0; start < seen.count ( ); start++ ) {
+
+		int32_t left = start % from.width;
+		int32_t right = left;
+		int32_t top = start / from.width;
+		int32_t bottom = top;
+
+		if ( seen [ start ] || from.row ( top ) [ left * 4 + 3 ] == 0 )
+			continue;
+
+		if ( out.count ( ) >= SILHOUETTE_BOXES_MOST )
+			return false;
+
+		seen [ start ] = 1;
+		open.clear ( );
+		open.push ( start );
+
+		while ( !open.empty ( ) ) {
+
+			int32_t x = open.back ( ) % from.width;
+			int32_t y = open.back ( ) / from.width;
+
+			open.pop ( );
+			left = stock::min ( left, x );
+			right = stock::max ( right, x );
+			top = stock::min ( top, y );
+			bottom = stock::max ( bottom, y );
+
+			for ( int32_t down = stock::max ( y - 1, 0 ); down <= stock::min ( y + 1, from.height - 1 ); down++ ) {
+
+				for ( int32_t across = stock::max ( x - 1, 0 ); across <= stock::min ( x + 1, from.width - 1 ); across++ ) {
+
+					int32_t place = down * from.width + across;
+
+					if ( seen [ place ] || from.row ( down ) [ across * 4 + 3 ] == 0 )
+						continue;
+
+					seen [ place ] = 1;
+					open.push ( place );
+
+				}
+
+			}
+
+		}
+
+		out.push ( { left, top, right - left + 1, bottom - top + 1 } );
+
+	}
+
+	silhouette_gather ( out, apart );
+
+	for ( int32_t i = out.count ( ) - 1; i >= 0; i-- )
+		if ( out [ i ].width < least && out [ i ].height < least )
+			out.remove ( i );
+
+	silhouette_order ( out );
+
+	return true;
+
+}
+
+bool image::silhouette_meets ( const silhouette_window& a, const silhouette_window& b, int32_t apart ) {
+
+	return a.x - ( b.x + b.width ) < apart && b.x - ( a.x + a.width ) < apart && a.y - ( b.y + b.height ) < apart && b.y - ( a.y + a.height ) < apart;
+
+}
+
+void image::silhouette_gather ( stock::list < silhouette_window >& boxes, int32_t apart ) {
+
+	stock::list < silhouette_window > kept;
+
+	for ( silhouette_window box : boxes ) {
+
+		bool grown = true;
+
+		while ( grown ) {
+
+			grown = false;
+
+			for ( int32_t i = kept.count ( ) - 1; i >= 0; i-- ) {
+
+				const silhouette_window other = kept [ i ];
+
+				if ( !silhouette_meets ( box, other, apart ) )
+					continue;
+
+				int32_t right = stock::max ( box.x + box.width, other.x + other.width );
+				int32_t bottom = stock::max ( box.y + box.height, other.y + other.height );
+
+				box.x = stock::min ( box.x, other.x );
+				box.y = stock::min ( box.y, other.y );
+				box.width = right - box.x;
+				box.height = bottom - box.y;
+				kept [ i ] = kept.back ( );
+				kept.pop ( );
+				grown = true;
+
+			}
+
+		}
+
+		kept.push ( box );
+
+	}
+
+	boxes = stock::move ( kept );
+
+}
+
+void image::silhouette_order ( stock::list < silhouette_window >& boxes ) {
+
+	stock::list < silhouette_window > line;
+	stock::list < silhouette_window > ordered;
+
+	stock::sort_stable ( boxes, [ ] ( const silhouette_window& a, const silhouette_window& b ) { return a.y != b.y ? a.y < b.y : a.x < b.x; } );
+
+	for ( int32_t from = 0; from < boxes.count ( ); ) {
+
+		int32_t to = from;
+		int32_t bottom = boxes [ from ].y + boxes [ from ].height;
+
+		line.clear ( );
+
+		for ( ; to < boxes.count ( ) && ( stock::min ( bottom, boxes [ to ].y + boxes [ to ].height ) - boxes [ to ].y ) * 2 >= stock::min ( boxes [ from ].height, boxes [ to ].height ); to++ )
+			line.push ( boxes [ to ] );
+
+		stock::sort_stable ( line, [ ] ( const silhouette_window& a, const silhouette_window& b ) { return a.x < b.x; } );
+
+		for ( const silhouette_window& one : line )
+			ordered.push ( one );
+
+		from = to;
+
+	}
+
+	boxes = stock::move ( ordered );
 
 }
 

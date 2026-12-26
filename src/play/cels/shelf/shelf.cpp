@@ -49,6 +49,7 @@ void play::cel_forget ( const stock::text& full ) {
 
 		stock::destroy ( cel_now.open->files [ i ] );
 		cel_now.open->files.remove_fast ( i );
+		cel_now.forgotten++;
 
 		return;
 
@@ -80,6 +81,21 @@ const play::cel_clip* play::cel_clip_of ( const cel_sheet& from, uint32_t key, c
 			return &clip;
 
 	return key == 0 && ( !name || !name [ 0 ] ) && !from.clips.empty ( ) ? &from.clips [ 0 ] : nullptr;
+
+}
+
+int32_t play::cel_cell_of ( const cel_sheet& from, uint32_t key, const char* name ) {
+
+	uint32_t wanted = key != 0 ? key : name && name [ 0 ] ? lathe::event_key ( name ) : 0;
+
+	if ( wanted == 0 || wanted == lathe::CELS_2D_CLIPS )
+		return CEL_NONE;
+
+	for ( int32_t i = 0; i < from.frames.count ( ); i++ )
+		if ( from.frames [ i ].key == wanted )
+			return i;
+
+	return CEL_NONE;
 
 }
 

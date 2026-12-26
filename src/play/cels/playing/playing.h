@@ -29,7 +29,11 @@ namespace play {
 
 	bool cel_show ( world::world& in, world::entity one );
 
+	void cel_show_all ( world::world& in );
+
 	void cel_dress ( world::world& in, const cel_sheet& from, const cel_clip* clip, const cel_look* look, float time, lathe::sprite_2d& shown );
+
+	void cel_edges ( world::world& in, world::entity one, const cel_sheet& from, lathe::vector2 size, lathe::sprite_2d& shown );
 
 	void cel_outline ( world::world& in, world::entity one, const cel_sheet& from, const lathe::sprite_2d& shown );
 

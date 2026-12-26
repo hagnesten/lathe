@@ -781,6 +781,12 @@ namespace lathe {
 
 	};
 
+	enum cels_2d_cell : uint32_t {
+
+		CELS_2D_CLIPS = 0xffffffffu
+
+	};
+
 	struct cels_2d {
 
 		text sheet;
@@ -791,14 +797,24 @@ namespace lathe {
 		float time = 0.0f;
 		float speed = 1.0f;
 		bool playing = true;
-		bool spare [ 7 ] = { };
+		bool spare [ 3 ] = { };
+		uint32_t cell = 0;
 		uint32_t leaving = 0;
 		float left = 0.0f;
 		float blend = 0.0f;
 		float passed = 0.0f;
+		text shows;
+
+		void show ( const char* name ) {
+
+			cell = event_key ( name );
+			blend = 0.0f;
+
+		}
 
 		void play ( const char* name, float over = 0.0f ) {
 
+			cell = CELS_2D_CLIPS;
 			leaving = clip;
 			left = time;
 			blend = over;
@@ -811,7 +827,7 @@ namespace lathe {
 
 		void keep ( const char* name, float over = 0.0f ) {
 
-			if ( clip != event_key ( name ) )
+			if ( !is ( name ) )
 				play ( name, over );
 
 		}
@@ -824,7 +840,7 @@ namespace lathe {
 
 		bool is ( const char* name ) const {
 
-			return clip == event_key ( name );
+			return clip == event_key ( name ) && ( cell == 0 || cell == CELS_2D_CLIPS );
 
 		}
 

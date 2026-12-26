@@ -48,7 +48,11 @@ namespace play {
 
 	struct cel_frame {
 
+		stock::text name;
+		uint32_t key = 0;
 		bool pivoted = false;
+		bool bordered = false;
+		stock::vector4 border;
 		stock::vector2 pivot = { 0.5f, 0.5f };
 		stock::list < cel_point > points;
 		stock::list < stock::vector2 > shape;
@@ -109,6 +113,12 @@ namespace play {
 	const char* cel_look_line ( const stock::lines_document& read, int32_t line, cel_sheet& out );
 
 	const char* cel_frame_line ( const stock::lines_document& read, int32_t line, cel_sheet& out );
+
+	const char* cel_name_line ( const stock::lines_document& read, int32_t line, int32_t frame, cel_sheet& out );
+
+	const char* cel_border_line ( const stock::lines_document& read, int32_t line, int32_t frame, cel_sheet& out );
+
+	cel_cell cel_cell_at ( const cel_sheet& from, int32_t frame );
 
 	const char* cel_shape_line ( const stock::lines_document& read, int32_t line, cel_frame& into );
 

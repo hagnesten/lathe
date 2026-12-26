@@ -142,10 +142,12 @@ namespace world {
 		ROWS_FIELD ( lathe::cels_2d, speed, .tip = "How fast it plays; 2 is twice as fast, 0 stands still" ),
 		ROWS_FIELD ( lathe::cels_2d, playing ),
 		ROWS_FIELD ( lathe::cels_2d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::cels_2d, cell, .tip = "The cell a script shows, as event_key of its name; 0 is the one below" ),
 		ROWS_FIELD ( lathe::cels_2d, leaving, .tip = "Kept by the engine: the clip that fades out" ),
 		ROWS_FIELD ( lathe::cels_2d, left, .tip = "Kept by the engine: seconds into the clip that fades out" ),
 		ROWS_FIELD ( lathe::cels_2d, blend, .tip = "Kept by the engine: seconds the fade from one clip to the next takes" ),
-		ROWS_FIELD ( lathe::cels_2d, passed, .tip = "Kept by the engine: seconds of the fade that are over" )
+		ROWS_FIELD ( lathe::cels_2d, passed, .tip = "Kept by the engine: seconds of the fade that are over" ),
+		ROWS_FIELD ( lathe::cels_2d, shows, .tip = "The one cell it shows, by its name, in place of a clip; empty plays the clip" )
 
 	};
 

@@ -1744,6 +1744,14 @@ Plays the cells of a sprite sheet one after another
 | `loop` | `bool` | `true` | Whether it starts over at its end |
 | `playing` | `bool` | `true` | Whether it plays |
 
+### cels_2d_cell
+
+What cels_2d.cell can hold besides a name
+
+| Value | What it does |
+| --- | --- |
+| `CELS_2D_CLIPS` | Plays clips and shows no single cell |
+
 ### cels_2d
 
 Plays the clips of a drawn sprite sheet, by their names
@@ -1758,13 +1766,16 @@ Plays the clips of a drawn sprite sheet, by their names
 | `time` | `float` | `0.0f` | Seconds into the clip |
 | `speed` | `float` | `1.0f` | How fast it plays; 2 is twice as fast, 0 stands still |
 | `playing` | `bool` | `true` | Whether it plays |
+| `cell` | `uint32_t` | `0` | The cell a script shows, as event_key of its name; 0 is the one below |
 | `leaving` | `uint32_t` | `0` | Kept by the engine: the clip that fades out |
 | `left` | `float` | `0.0f` | Kept by the engine: seconds into the clip that fades out |
 | `blend` | `float` | `0.0f` | Kept by the engine: seconds the fade from one clip to the next takes |
 | `passed` | `float` | `0.0f` | Kept by the engine: seconds of the fade that are over |
+| `shows` | `text` |  | The one cell it shows, by its name, in place of a clip; empty plays the clip |
 
 | Method | What it does |
 | --- | --- |
+| `void show ( const char* name )` | Shows one cell of the sheet, by its name, in place of a clip |
 | `void play ( const char* name, float over )` | Starts a clip from its beginning |
 | `void keep ( const char* name, float over )` | Plays a clip, and lets it go on when it plays already |
 | `void wear ( const char* name )` | Changes the look of the sprite, by its name |
