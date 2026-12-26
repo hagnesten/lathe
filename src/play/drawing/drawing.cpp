@@ -1,5 +1,6 @@
 #include "play/drawing/drawing.h"
 #include "play/framing/framing.h"
+#include "play/handing/handing.h"
 #include "play/airing/airing.h"
 #include "play/charting/charting.h"
 #include "play/heavens/heavens.h"
@@ -1286,6 +1287,7 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 		out.post.lens.half_high = 0.0f;
 
 	out.camera = from.key + 1;
+	out.seer = from.one;
 	out.sees = framing_sees ( in, from.one );
 
 }
@@ -1433,6 +1435,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	out.light.slanted = DRAWING_SLANTED;
 	out.standing = &kept.standing;
 	drawing_files_gather ( in, eye.place, eye.sees, kept.models, out.items );
+	handing_gather ( in, eye, out.items );
 	sloshing_gather ( in, eye.place, eye.sees, out.items );
 	trailing_gather ( in, eye.place, eye.sees, out.ribbons, out.items );
 	plotting_gather ( in, eye.place, eye.sees, game, out.shaped, out.items );
@@ -1466,7 +1469,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	if ( in.last && ( eye.post.motion.shutter > 0.0f || eye.post.anti_aliasing == POST_TEMPORAL ) && world::cells_resource ( in, in.types.tick, clock ) ) {
 
 		out.moved_over = eye.post.motion.shutter > 0.0f ? static_cast < double > ( eye.post.motion.shutter ) : clock.step;
-		drawing_movers_gather ( in, eye.place, out.moved_over, clock.step, out.movers );
+		drawing_movers_gather ( in, eye, out.moved_over, clock.step, out.movers );
 
 	}
 
@@ -1794,6 +1797,9 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 	while ( world::query_each ( in, in.types.model_3d, walk, chunk ) ) {
 
 		const world::table& rows = in.tables [ chunk.table_index ];
+
+		if ( handing_apart ( in, rows ) )
+			continue;
 
 		if ( world::table_column_of ( rows, in.types.pixel_3d ) != TABLE_NO_COLUMN && world::table_column_of ( rows, in.types.liquid_3d ) == TABLE_NO_COLUMN )
 			continue;
@@ -2150,7 +2156,7 @@ void play::drawing_focus_read ( const world::world& in, const lathe::focus_3d& f
 
 }
 
-void play::drawing_movers_gather ( world::world& in, const stock::vector3d& origin, double over, double step, stock::list < graphics::streak_mover >& out ) {
+void play::drawing_movers_gather ( world::world& in, const drawing_eye& eye, double over, double step, stock::list < graphics::streak_mover >& out ) {
 
 	const int32_t kinds [ 2 ] = { in.types.mesh_3d, in.types.model_3d };
 
@@ -2170,9 +2176,10 @@ void play::drawing_movers_gather ( world::world& in, const stock::vector3d& orig
 			bool held = world::table_column_of ( rows, in.types.parent ) != TABLE_NO_COLUMN;
 			bool twice = kind == in.types.mesh_3d && world::table_column_of ( rows, in.types.model_3d ) != TABLE_NO_COLUMN;
 
+			bool handed = handing_apart ( in, rows );
 			bool posed = in.types.skeleton_3d >= 0 && world::table_column_of ( rows, in.types.skeleton_3d ) != TABLE_NO_COLUMN;
 
-			if ( twice || ( !held && !posed && !world::transforms_touched ( in, rows, rows.chunks [ chunk.chunk ], in.last->tick ) ) )
+			if ( twice || ( !held && !posed && !handed && !world::transforms_touched ( in, rows, rows.chunks [ chunk.chunk ], in.last->tick ) ) )
 				continue;
 
 			for ( int32_t r = 0; r < chunk.count; r++ ) {
@@ -2190,7 +2197,7 @@ void play::drawing_movers_gather ( world::world& in, const stock::vector3d& orig
 
 				bool bent = posed && characters_pose_moved ( in, one, static_cast < float > ( back ), mover.pose, mover.pose_before );
 
-				if ( !bent && stock::bytes_equal ( &then, &now, sizeof ( now ) ) )
+				if ( !bent && !handed && stock::bytes_equal ( &then, &now, sizeof ( now ) ) )
 					continue;
 
 				world::placed_transform shown = drawing_place ( in, one );
@@ -2203,8 +2210,15 @@ void play::drawing_movers_gather ( world::world& in, const stock::vector3d& orig
 				if ( world::cells_read ( in, one, in.types.model_3d, model ) )
 					mover.file = stock::name ( world::cells_text ( in, model.path ) );
 
-				drawing_mover_place ( shown, origin, mover.model );
-				drawing_mover_place ( before, origin, mover.before );
+				if ( handed && !handing_seen ( in, one, eye.seer ) )
+					continue;
+
+				drawing_mover_place ( shown, eye.place, mover.model );
+				drawing_mover_place ( before, eye.place, mover.before );
+
+				if ( handed )
+					handing_mover ( in, one, eye, back, mover );
+
 				out.push ( mover );
 
 			}

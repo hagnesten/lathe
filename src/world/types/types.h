@@ -424,6 +424,8 @@ namespace world {
 		int32_t noticed = TYPES_NONE;
 		int32_t noise_made = TYPES_NONE;
 		int32_t sensed = TYPES_NONE;
+		int32_t camera_rig = TYPES_NONE;
+		int32_t hands_3d = TYPES_NONE;
 		int32_t bag_slot = TYPES_NONE;
 		int32_t bag = TYPES_NONE;
 		int32_t pickup = TYPES_NONE;

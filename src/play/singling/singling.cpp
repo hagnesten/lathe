@@ -1,4 +1,5 @@
 #include "play/singling/singling.h"
+#include "play/handing/handing.h"
 #include "play/drawing/drawing.h"
 #include "world/queries/queries.h"
 
@@ -40,7 +41,7 @@ void play::singling_gather ( world::world& in, const stock::vector3d& origin, ui
 
 		while ( world::query_each ( in, kinds [ k ], walk, chunk ) ) {
 
-			bool taken = false;
+			bool taken = handing_apart ( in, in.tables [ chunk.table_index ] );
 
 			for ( int32_t before = 0; before < k; before++ )
 				taken = taken || world::table_column_of ( in.tables [ chunk.table_index ], kinds [ before ] ) != TABLE_NO_COLUMN;

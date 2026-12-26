@@ -283,6 +283,54 @@ void bomb_lands ( lathe::query < const bomb, const lathe::position > bombs, lath
 }
 ```
 
+### Camera rigs
+
+A `camera_rig` beside a `camera_3d` moves the camera after a `target`, with no code but what turns it. The camera is best left without a parent. `way` says how it moves:
+
+| `way` | The camera |
+| --- | --- |
+| `orbit` | circles the target at `distance` meters (4), turned by `swing` and `tilt`: a third-person game, or a model on a table |
+| `trail` | does the same, but swings round behind the target by itself in about `trailing` seconds (0.8), for a car, a boat or a plane |
+| `watch` | stays where it is and turns to the target in about `turning` seconds (0.1), for a camera on a wall |
+| `rail` | rides along `rail`, an entity whose children are the points of a line in their order, stays beside the target and turns to it |
+
+It films the point `about` from the target's place (0, 1.5, 0), in world directions, and catches up with it in about `settle` seconds (0.15). `side` moves an orbiting or trailing camera over a shoulder: right, up and back.
+
+With `walls` on, an orbiting or trailing camera never goes through a collider of its `layers`. It comes nearer at once, down to `nearest` (0.4), and moves out again slowly. `size` is how wide it is while it looks for walls (0.2); keep it larger than the lens's `near`. The target's own collider does not count, but the colliders of its children do: put those on a layer that the camera leaves out. `room` is how far away the camera is now, so a game can hide the player when it is very near.
+
+A `second` target is kept in view with the first, as for an enemy you are locked on to: the camera films the middle between them and moves back as they part, with `edge` for the room around them (1.3).
+
+Turn an orbiting camera with `look`, here from an action [bound to the mouse](input.md#looking-around). It keeps `tilt` between `lowest` and `highest`. `ahead` is the way forward over the ground for a player who sees through it:
+
+```
+[[lathe::system ( tick )]]
+void look_around ( const lathe::input& given, lathe::query < lathe::camera_rig > rigs ) {
+
+	for ( auto [ rig ] : rigs )
+		rig.look ( given.look.x, given.look.y );
+
+}
+```
+
+Give several cameras a rig and a [`shot`](#several-cameras) each to blend from one to the next. A `shake` and a `kick` work with a rig too. To cut to the target at once, as after a door, set the rig's `held` to false.
+
+### A player's own hands
+
+In a first-person game the hands and what they hold are close to the eye, so they reach into walls, and a wide lens stretches them. Give each such model a `hands_3d` and make it a child of the camera, or of something under the camera:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `field_y` | 50 | the height of its own lens in degrees, whatever the camera's is, so the hands keep their shape when a player widens the view |
+| `close` | 0.35 | how much nearer to the eye it is drawn, at the same size in the picture. At 0.35 a gun that reaches 80 cm ahead stays clear of walls 28 cm away |
+| `sway` | 0.5 | how much it lags behind when the view turns; 0 not at all |
+| `bob` | 0.012 | how far it swings with each step, in meters; 0 not at all |
+| `stride` | 1.6 | how many meters one step is |
+| `casts` | off | whether it casts a shadow |
+
+Only the camera above it draws it, so on a split screen nobody sees another player's hands floating in the air. Give the others a whole body to see, on a [layer](#what-each-camera-draws) that this camera leaves out. The scene view shows the hands where they stand, without a lens of their own.
+
+Parts nearer to the eye than the camera's `near` are cut off, and `close` brings them nearer: with a `near` of 0.1 and a `close` of 0.35, everything within 29 cm of the eye is lost. Set `near` to about 0.03 for a game with hands. A camera without perspective draws them as any other model. Each part of a model made of several entities needs a `hands_3d` of its own; particles, trails and lights under the hands stay where they are.
+
 ### Split screen
 
 `view` on a `camera_2d` or a `camera_3d` is the part of the window the camera fills: left, top, width and height, each from 0 to 1. It is 0 0 1 1, the whole window, by default; two 2D cameras with 0 0 0.5 1 and 0.5 0 0.5 1 split it down the middle, and one with 0.7 0.05 0.25 0.25 is a small picture near the top right corner of what a whole camera shows. "Show camera on part of the screen" (`camera_part id=@... place=left`) sets it: `whole`, a half (`left`, `right`, `top`, `bottom`), a quarter (`top_left` and so on) or an `inset`.

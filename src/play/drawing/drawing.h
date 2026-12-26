@@ -42,6 +42,7 @@ namespace play {
 		float shift [ 2 ] = { };
 		float part [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
 		uint64_t camera = 0;
+		world::entity seer;
 		uint32_t sees = LATHE_LAYERS_ALL;
 
 	};
@@ -257,7 +258,7 @@ namespace play {
 
 	void drawing_focus_read ( const world::world& in, const lathe::focus_3d& from, const drawing_eye& eye, graphics::focus_settings& out );
 
-	void drawing_movers_gather ( world::world& in, const stock::vector3d& origin, double over, double step, stock::list < graphics::streak_mover >& out );
+	void drawing_movers_gather ( world::world& in, const drawing_eye& eye, double over, double step, stock::list < graphics::streak_mover >& out );
 
 	void drawing_mover_place ( const world::placed_transform& placed, const stock::vector3d& origin, float* out );
 

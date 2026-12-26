@@ -5,6 +5,61 @@
 namespace world {
 
 	template < >
+	inline constexpr const char* rows_words < lathe::camera_rig_way > [ ] = { "orbit", "trail", "watch", "rail" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::camera_rig > [ ] = {
+
+		ROWS_FIELD ( lathe::camera_rig, target, .tip = "What it films" ),
+		ROWS_FIELD ( lathe::camera_rig, second, .tip = "A second one to keep in view; the camera moves back as they part" ),
+		ROWS_FIELD ( lathe::camera_rig, rail, .tip = "For a rail: the entity whose children are its points, in order" ),
+		ROWS_FIELD ( lathe::camera_rig, way, .names = rows_names < lathe::camera_rig_way > ( ), .tip = "Circles the target, swings round behind it, stays and turns to it, or rides along a rail" ),
+		ROWS_FIELD ( lathe::camera_rig, swing, .tip = "How far it is turned around the target, in radians" ),
+		ROWS_FIELD ( lathe::camera_rig, tilt, .tip = "How far it looks up, in radians; below 0 it looks down" ),
+		ROWS_FIELD ( lathe::camera_rig, lowest, .least = -1.57, .most = 1.57, .tip = "The lowest tilt a player can look" ),
+		ROWS_FIELD ( lathe::camera_rig, highest, .least = -1.57, .most = 1.57, .tip = "The highest tilt a player can look" ),
+		ROWS_FIELD ( lathe::camera_rig, distance, .least = 0.0, .tip = "Meters from the target" ),
+		ROWS_FIELD ( lathe::camera_rig, nearest, .least = 0.0, .tip = "How near a wall may push it, in meters" ),
+		ROWS_FIELD ( lathe::camera_rig, edge, .least = 1.0, .most = 10.0, .tip = "For two targets: the room around them, 1 just fits them in" ),
+		ROWS_FIELD ( lathe::camera_rig, settle, .least = 0.0, .tip = "About how many seconds it takes to catch up; 0 is at once" ),
+		ROWS_FIELD ( lathe::camera_rig, turning, .least = 0.0, .tip = "About how many seconds a watching camera takes to turn; 0 is at once" ),
+		ROWS_FIELD ( lathe::camera_rig, trailing, .least = 0.0, .tip = "About how many seconds a trailing camera takes to swing behind the target" ),
+		ROWS_FIELD ( lathe::camera_rig, size, .least = 0.01, .most = 5.0, .tip = "How wide the camera is when it looks for walls, in meters" ),
+		ROWS_FIELD ( lathe::camera_rig, about, .tip = "The point it films, from the target's place, in meters" ),
+		ROWS_FIELD ( lathe::camera_rig, side, .tip = "Moves the camera over a shoulder: right, up and back, in meters" ),
+		ROWS_FIELD ( lathe::camera_rig, layers, .tip = "A mask of the collider layers that keep it out" ),
+		ROWS_FIELD ( lathe::camera_rig, walls, .tip = "On lets walls push it nearer" ),
+		ROWS_FIELD ( lathe::camera_rig, held ),
+		ROWS_FIELD ( lathe::camera_rig, spare, .spare = true ),
+		ROWS_FIELD ( lathe::camera_rig, room ),
+		ROWS_FIELD ( lathe::camera_rig, along ),
+		ROWS_FIELD ( lathe::camera_rig, focus )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::hands_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::hands_3d, field_y, .least = 1.0, .most = 170.0, .tip = "The height of its lens in degrees, whatever the camera's is" ),
+		ROWS_FIELD ( lathe::hands_3d, close, .least = 0.01, .most = 1.0, .tip = "How much nearer to the eye it is drawn, at the same size in the picture" ),
+		ROWS_FIELD ( lathe::hands_3d, sway, .least = 0.0, .most = 2.0, .tip = "How much it lags behind when the view turns; 0 not at all" ),
+		ROWS_FIELD ( lathe::hands_3d, bob, .least = 0.0, .most = 1.0, .tip = "How far it swings with each step, in meters; 0 not at all" ),
+		ROWS_FIELD ( lathe::hands_3d, stride, .least = 0.1, .tip = "How many meters one step is" ),
+		ROWS_FIELD ( lathe::hands_3d, casts, .tip = "On casts a shadow" ),
+		ROWS_FIELD ( lathe::hands_3d, held ),
+		ROWS_FIELD ( lathe::hands_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::hands_3d, drag ),
+		ROWS_FIELD ( lathe::hands_3d, drag_before ),
+		ROWS_FIELD ( lathe::hands_3d, walked ),
+		ROWS_FIELD ( lathe::hands_3d, walked_before ),
+		ROWS_FIELD ( lathe::hands_3d, going ),
+		ROWS_FIELD ( lathe::hands_3d, going_before ),
+		ROWS_FIELD ( lathe::hands_3d, was ),
+		ROWS_FIELD ( lathe::hands_3d, place )
+
+	};
+
+	template < >
 	inline constexpr const char* rows_words < lathe::effect_how > [ ] = { "mark", "add", "times", "flow" };
 
 	template < >

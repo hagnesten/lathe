@@ -1955,12 +1955,34 @@ importer_info inner
 shape_2d "A box or a circle of one color"
 shape_2d.kind "Its shape, one of `shape_2d_kind`"
 shape_2d.color "Its color"
+hands_3d.held inner
+hands_3d.drag inner
+hands_3d.drag_before inner
+hands_3d.walked inner
+hands_3d.walked_before inner
+hands_3d.going inner
+hands_3d.going_before inner
+hands_3d.was inner
+hands_3d.place inner
 camera_2d "A camera that shows the scene in 2D"
 follow_2d "Makes a 2D camera follow something"
 room_2d "A part of the level that holds the view while the camera's target is inside it"
 gather_2d "Makes a 2D camera keep a whole group in view"
 gathered_2d "Puts an entity into the group of a `gather_2d`"
 parallax_2d "Makes an entity and all under it pass the camera slower or faster than the scene, for backdrops"
+camera_rig_way "How a `camera_rig` moves its camera"
+camera_rig_way.CAMERA_RIG_ORBIT "Circles the target at a distance, turned by `swing` and `tilt`"
+camera_rig_way.CAMERA_RIG_TRAIL "The same, but swings round behind the target by itself, as for a car"
+camera_rig_way.CAMERA_RIG_WATCH "Stays where it is and turns to the target"
+camera_rig_way.CAMERA_RIG_RAIL "Rides along a row of points beside the target and turns to it"
+camera_rig "Moves a `camera_3d` after a target and keeps it out of walls"
+camera_rig.held inner
+camera_rig.room "How far from the target it is now"
+camera_rig.along "For a rail: how far along it is, in meters"
+camera_rig.focus "The point it films now, in world space"
+camera_rig.look "Turns it by a player's look, in radians to the right and up"
+camera_rig.ahead "Which way is forward over the ground for a player who sees through it"
+hands_3d "Draws a model as a player's own hands: with a lens of its own, and never into a wall"
 shot "Which of several cameras shows, and how it takes over"
 parting "Lets two cameras share the screen while two players are near and splits it when they part"
 shake "Lets a camera be shaken"

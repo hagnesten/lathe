@@ -7,6 +7,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [awards.h](#awardsh)
 - [bags.h](#bagsh)
 - [basics.h](#basicsh)
+- [cameras.h](#camerash)
 - [chance.h](#chanceh)
 - [checking.h](#checkingh)
 - [controls.h](#controlsh)
@@ -748,6 +749,66 @@ uint32_t event_key ( const char* name )
 ```
 
 The number an event's name has in an animation event, worked out while compiling
+
+## cameras.h
+
+### camera_rig_way
+
+How a `camera_rig` moves its camera
+
+| Value | What it does |
+| --- | --- |
+| `CAMERA_RIG_ORBIT` | Circles the target at a distance, turned by `swing` and `tilt` |
+| `CAMERA_RIG_TRAIL` | The same, but swings round behind the target by itself, as for a car |
+| `CAMERA_RIG_WATCH` | Stays where it is and turns to the target |
+| `CAMERA_RIG_RAIL` | Rides along a row of points beside the target and turns to it |
+
+### camera_rig
+
+Moves a `camera_3d` after a target and keeps it out of walls
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `target` | `entity` |  | What it films |
+| `second` | `entity` |  | A second one to keep in view; the camera moves back as they part |
+| `rail` | `entity` |  | For a rail: the entity whose children are its points, in order |
+| `way` | `uint32_t` | `CAMERA_RIG_ORBIT` | Circles the target, swings round behind it, stays and turns to it, or rides along a rail |
+| `swing` | `float` | `0.0f` | How far it is turned around the target, in radians |
+| `tilt` | `float` | `- 0.25f` | How far it looks up, in radians; below 0 it looks down |
+| `lowest` | `float` | `- 1.3f` | The lowest tilt a player can look (-1.57 to 1.57) |
+| `highest` | `float` | `1.0f` | The highest tilt a player can look (-1.57 to 1.57) |
+| `distance` | `float` | `4.0f` | Meters from the target |
+| `nearest` | `float` | `0.4f` | How near a wall may push it, in meters |
+| `edge` | `float` | `1.3f` | For two targets: the room around them, 1 just fits them in (1.0 to 10.0) |
+| `settle` | `float` | `0.15f` | About how many seconds it takes to catch up; 0 is at once |
+| `turning` | `float` | `0.1f` | About how many seconds a watching camera takes to turn; 0 is at once |
+| `trailing` | `float` | `0.8f` | About how many seconds a trailing camera takes to swing behind the target |
+| `size` | `float` | `0.2f` | How wide the camera is when it looks for walls, in meters (0.01 to 5.0) |
+| `about` | `vector3` | `{ 0.0f , 1.5f , 0.0f }` | The point it films, from the target's place, in meters |
+| `side` | `vector3` |  | Moves the camera over a shoulder: right, up and back, in meters |
+| `layers` | `uint32_t` | `0xFFFFFFFFu` | A mask of the collider layers that keep it out |
+| `walls` | `bool` | `true` | On lets walls push it nearer |
+| `room` | `float` | `0.0f` | How far from the target it is now |
+| `along` | `float` | `0.0f` | For a rail: how far along it is, in meters |
+| `focus` | `vector3d` |  | The point it films now, in world space |
+
+| Method | What it does |
+| --- | --- |
+| `void look ( float across, float up )` | Turns it by a player's look, in radians to the right and up |
+| `vector3 ahead ( )` | Which way is forward over the ground for a player who sees through it |
+
+### hands_3d
+
+Draws a model as a player's own hands: with a lens of its own, and never into a wall
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `field_y` | `float` | `50.0f` | The height of its lens in degrees, whatever the camera's is (1.0 to 170.0) |
+| `close` | `float` | `0.35f` | How much nearer to the eye it is drawn, at the same size in the picture (0.01 to 1.0) |
+| `sway` | `float` | `0.5f` | How much it lags behind when the view turns; 0 not at all (0.0 to 2.0) |
+| `bob` | `float` | `0.012f` | How far it swings with each step, in meters; 0 not at all (0.0 to 1.0) |
+| `stride` | `float` | `1.6f` | How many meters one step is |
+| `casts` | `bool` | `false` | On casts a shadow |
 
 ## chance.h
 

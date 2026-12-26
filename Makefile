@@ -1358,6 +1358,7 @@ SOURCES = \
 	src/play/camerawork/kicking/kicking.cpp \
 	src/play/camerawork/parting/parting.cpp \
 	src/play/camerawork/pursuing/pursuing.cpp \
+	src/play/camerawork/riding/riding.cpp \
 	src/play/camerawork/shaking/shaking.cpp \
 	src/play/camerawork/shots/shots.cpp \
 	src/play/captioning/captioning.cpp \
@@ -1408,6 +1409,7 @@ SOURCES = \
 	src/play/gripping/gripping.cpp \
 	src/play/ground_looks/ground_looks.cpp \
 	src/play/hair_looks/hair_looks.cpp \
+	src/play/handing/handing.cpp \
 	src/play/handling/handling.cpp \
 	src/play/hazing/hazing.cpp \
 	src/play/hearing/hearing.cpp \
@@ -2224,6 +2226,7 @@ HEADERS = \
 	sdk/lathe/awards.h \
 	sdk/lathe/bags.h \
 	sdk/lathe/basics.h \
+	sdk/lathe/cameras.h \
 	sdk/lathe/chance.h \
 	sdk/lathe/checking.h \
 	sdk/lathe/controls.h \
@@ -3576,6 +3579,7 @@ HEADERS = \
 	src/play/camerawork/kicking/kicking.h \
 	src/play/camerawork/parting/parting.h \
 	src/play/camerawork/pursuing/pursuing.h \
+	src/play/camerawork/riding/riding.h \
 	src/play/camerawork/shaking/shaking.h \
 	src/play/camerawork/shots/shots.h \
 	src/play/captioning/captioning.h \
@@ -3626,6 +3630,7 @@ HEADERS = \
 	src/play/gripping/gripping.h \
 	src/play/ground_looks/ground_looks.h \
 	src/play/hair_looks/hair_looks.h \
+	src/play/handing/handing.h \
 	src/play/handling/handling.h \
 	src/play/hazing/hazing.h \
 	src/play/hearing/hearing.h \

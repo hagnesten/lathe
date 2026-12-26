@@ -4336,6 +4336,9 @@
     <Filter Include="src\play\camerawork\pursuing">
       <UniqueIdentifier>{444AB36A-E982-123B-CB04-FDC164691D37}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\camerawork\riding">
+      <UniqueIdentifier>{4A4CA41B-B4C5-B98B-3A51-46344C936E59}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\camerawork\shaking">
       <UniqueIdentifier>{99CEEB61-C0A0-D829-FDA5-DD72CC4D64BA}</UniqueIdentifier>
     </Filter>
@@ -4491,6 +4494,9 @@
     </Filter>
     <Filter Include="src\play\hair_looks">
       <UniqueIdentifier>{5A2FE2F0-3B77-8C68-7C46-247A36253191}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\handing">
+      <UniqueIdentifier>{35FBB56E-B613-E136-ADE1-565DF3810A20}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\handling">
       <UniqueIdentifier>{00FA0FDD-1094-7E64-79BB-8D589972D218}</UniqueIdentifier>
@@ -10968,6 +10974,9 @@
     <ClCompile Include="src\play\camerawork\pursuing\pursuing.cpp">
       <Filter>src\play\camerawork\pursuing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\camerawork\riding\riding.cpp">
+      <Filter>src\play\camerawork\riding</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\camerawork\shaking\shaking.cpp">
       <Filter>src\play\camerawork\shaking</Filter>
     </ClCompile>
@@ -11117,6 +11126,9 @@
     </ClCompile>
     <ClCompile Include="src\play\hair_looks\hair_looks.cpp">
       <Filter>src\play\hair_looks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\handing\handing.cpp">
+      <Filter>src\play\handing</Filter>
     </ClCompile>
     <ClCompile Include="src\play\handling\handling.cpp">
       <Filter>src\play\handling</Filter>
@@ -13560,6 +13572,9 @@
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\basics.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\cameras.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\chance.h">
@@ -17576,6 +17591,9 @@
     <ClInclude Include="src\play\camerawork\pursuing\pursuing.h">
       <Filter>src\play\camerawork\pursuing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\camerawork\riding\riding.h">
+      <Filter>src\play\camerawork\riding</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\camerawork\shaking\shaking.h">
       <Filter>src\play\camerawork\shaking</Filter>
     </ClInclude>
@@ -17725,6 +17743,9 @@
     </ClInclude>
     <ClInclude Include="src\play\hair_looks\hair_looks.h">
       <Filter>src\play\hair_looks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\handing\handing.h">
+      <Filter>src\play\handing</Filter>
     </ClInclude>
     <ClInclude Include="src\play\handling\handling.h">
       <Filter>src\play\handling</Filter>

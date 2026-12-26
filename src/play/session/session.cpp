@@ -10,6 +10,7 @@
 #include "play/control/control.h"
 #include "play/hitting/hitting.h"
 #include "play/following/following.h"
+#include "play/handing/handing.h"
 #include "play/moving/moving.h"
 #include "play/probing/probing.h"
 #include "play/flattening/flatten/flatten.h"
@@ -18,6 +19,7 @@
 #include "play/camerawork/kicking/kicking.h"
 #include "play/camerawork/parting/parting.h"
 #include "play/camerawork/shaking/shaking.h"
+#include "play/camerawork/riding/riding.h"
 #include "play/camerawork/shots/shots.h"
 #include "play/graining/graining.h"
 #include "play/carving/carving.h"
@@ -71,6 +73,8 @@ void play::play_systems ( world::schedule& plan, code::module_output& output, co
 	laying_add ( plan, &types, &output );
 	pursuing_add ( plan, &types );
 	parting_add ( plan, &types );
+	riding_add ( plan );
+	handing_add ( plan );
 	shots_add ( plan, &types );
 	shaking_add ( plan, &types );
 	kicking_add ( plan, &types );
@@ -1060,6 +1064,8 @@ void play::play_systems_known ( const world::world& in, const world::schedule* a
 	bodies_add ( out, &in.types );
 	moving_add ( out, &in.types );
 	following_add ( out );
+	riding_add ( out );
+	handing_add ( out );
 	sensing_add ( out );
 	deciding_add ( out );
 	enacting_add ( out );

@@ -9,7 +9,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | Files | Hold |
 | --- | --- |
 | `basics.h`, `vectors.h`, `rotations.h`, `math.h` | Number types, limits, `entity`, vectors, quaternions and math functions |
-| `placement.h`, `graphics.h`, `sound.h`, `physics.h`, `animation.h`, `navigation.h`, `bags.h`, `powers.h`, `quests.h`, `talks.h`, `assets.h` | The components a scene is made of |
+| `placement.h`, `graphics.h`, `cameras.h`, `sound.h`, `physics.h`, `animation.h`, `navigation.h`, `bags.h`, `powers.h`, `quests.h`, `talks.h`, `assets.h` | The components a scene is made of |
 | `input.h`, `network.h`, `saves.h`, `devices.h`, `ui.h`, `report.h`, `sketch.h` | The plain data that passes between a game and the engine |
 | `world.h` | Queries, commands and events |
 | `drawing.h`, `sketching.h`, `controls.h`, `sounds.h`, `rays.h`, `chance.h`, `interface.h` | What systems ask for to draw, read input, play sounds, cast rays, roll numbers and lay out screens |
@@ -75,6 +75,7 @@ Movement and weapons ask `contender.alive` before they act. Online, the rules ru
 | `shape_2d`, `camera_2d` | A shape the engine draws for its entity (`kind` `SHAPE_2D_BOX` or `SHAPE_2D_CIRCLE`, `color`), and the 2D camera (`height` in units, `background`, `pixels` for pixel art, `coarse` to draw at its resolution, `view`, the part of the window it fills); see [play.md](play.md#shapes-and-cameras) |
 | `follow_2d`, `room_2d` | A 2D camera that follows (`target`, `offset`, `box`, `ahead`, `settle`, `leap`, and the engine's `passed`, `drift`, `seen`, `rooms`, `shares`, `held`), and a part of the level that holds its view (`size`, `ease`); see [play.md](play.md#following-and-rooms) |
 | `gather_2d`, `gathered_2d` | A 2D camera that keeps a group in view (`group`, `edge`, `least`, `most`, `settle`, and the engine's `span`, `before`, `held`), and an entity that belongs to one (`group`, `size`); see [play.md](play.md#groups) |
+| `camera_rig`, `hands_3d` | A 3D camera that circles, trails, watches or rides along a rail after its `target` and keeps out of walls, and a model drawn as a player's own hands; see [play.md](play.md#camera-rigs) |
 | `parallax_2d` | Lets an entity and all under it pass the camera slower or faster than the scene (`share`, `from`); see [play.md](play.md#backdrops) |
 | `kick` | How a camera moves when it is jolted, drawn as curves (`across`, `up`, `forward`, `tilt`, `swing`, `roll`, `reach`, `turn`, `lasts`, `strength`, and the engine's `age`, `moved`, `turned`); see [play.md](play.md#several-cameras) |
 | `shot`, `shake`, `jolt` | Which of several cameras shows and how it takes over (`rank`, `ease`, and the engine's `live`, `share`, `passed`), how a camera shakes (`reach`, `turn`, `speed`, `fade`, `amount`), and the event that shakes it (`at`, `strength`, `radius`); see [play.md](play.md#several-cameras) |

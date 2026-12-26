@@ -5076,6 +5076,10 @@
       <lathe_part>src/play/acting/acting.cpp</lathe_part>
       <lathe_quick_part>src/play/acting/acting.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\play\camerawork\riding\riding.cpp">
+      <lathe_part>src/play/acting/acting.cpp</lathe_part>
+      <lathe_quick_part>src/play/acting/acting.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\play\camerawork\shaking\shaking.cpp">
       <lathe_part>src/play/acting/acting.cpp</lathe_part>
       <lathe_quick_part>src/play/acting/acting.cpp</lathe_quick_part>
@@ -5273,6 +5277,10 @@
       <lathe_quick_part>src/play/filtering/filtering.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\hair_looks\hair_looks.cpp">
+      <lathe_part>src/play/forming/forming.cpp</lathe_part>
+      <lathe_quick_part>src/play/filtering/filtering.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\play\handing\handing.cpp">
       <lathe_part>src/play/forming/forming.cpp</lathe_part>
       <lathe_quick_part>src/play/filtering/filtering.cpp</lathe_quick_part>
     </ClCompile>
@@ -8519,6 +8527,7 @@
     <ClInclude Include="sdk\lathe\awards.h" />
     <ClInclude Include="sdk\lathe\bags.h" />
     <ClInclude Include="sdk\lathe\basics.h" />
+    <ClInclude Include="sdk\lathe\cameras.h" />
     <ClInclude Include="sdk\lathe\chance.h" />
     <ClInclude Include="sdk\lathe\checking.h" />
     <ClInclude Include="sdk\lathe\controls.h" />
@@ -9857,6 +9866,7 @@
     <ClInclude Include="src\play\camerawork\kicking\kicking.h" />
     <ClInclude Include="src\play\camerawork\parting\parting.h" />
     <ClInclude Include="src\play\camerawork\pursuing\pursuing.h" />
+    <ClInclude Include="src\play\camerawork\riding\riding.h" />
     <ClInclude Include="src\play\camerawork\shaking\shaking.h" />
     <ClInclude Include="src\play\camerawork\shots\shots.h" />
     <ClInclude Include="src\play\captioning\captioning.h" />
@@ -9907,6 +9917,7 @@
     <ClInclude Include="src\play\gripping\gripping.h" />
     <ClInclude Include="src\play\ground_looks\ground_looks.h" />
     <ClInclude Include="src\play\hair_looks\hair_looks.h" />
+    <ClInclude Include="src\play\handing\handing.h" />
     <ClInclude Include="src\play\handling\handling.h" />
     <ClInclude Include="src\play\hazing\hazing.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />

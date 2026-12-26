@@ -10,6 +10,7 @@
 #include "animation.h"
 #include "navigation.h"
 #include "bags.h"
+#include "cameras.h"
 #include "powers.h"
 #include "quests.h"
 #include "talks.h"

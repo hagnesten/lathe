@@ -134,6 +134,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::senses, senses ),
 	ROWS_TYPE ( lathe::noticed, noticed ),
 	ROWS_TYPE ( lathe::noise_made, noise_made, .role = type_role::EVENT, .waits = true ),
+	ROWS_TYPE ( lathe::camera_rig, camera_rig ),
+	ROWS_TYPE ( lathe::hands_3d, hands_3d ),
 	ROWS_TYPE ( lathe::bag_slot, bag_slot, .role = type_role::VALUE ),
 	ROWS_TYPE ( lathe::bag, bag ),
 	ROWS_TYPE ( lathe::pickup, pickup ),

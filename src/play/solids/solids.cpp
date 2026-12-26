@@ -2,6 +2,7 @@
 #include "play/framing/framing.h"
 #include "play/drawing/drawing.h"
 #include "play/singling/singling.h"
+#include "play/handing/handing.h"
 #include "play/staying/staying.h"
 #include "world/cells/cells.h"
 #include "world/links/smoothing/smoothing.h"
@@ -30,7 +31,7 @@ int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
 
 		const world::table& rows = in.tables [ chunk.table_index ];
 
-		if ( world::table_column_of ( rows, in.types.model_3d ) != TABLE_NO_COLUMN || singling_apart ( in, rows ) )
+		if ( world::table_column_of ( rows, in.types.model_3d ) != TABLE_NO_COLUMN || singling_apart ( in, rows ) || handing_apart ( in, rows ) )
 			continue;
 
 		const world::table_chunk& place = rows.chunks [ chunk.chunk ];
