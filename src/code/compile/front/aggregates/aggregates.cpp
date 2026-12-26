@@ -106,11 +106,9 @@ void code::aggregates_values ( translation& t, const init_place& at, int32_t typ
 			initialize_from ( t, at, type, types_is_record ( t.types, type ) ? initialize_as_class ( t, type, given [ 0 ], true, place ) : given [ 0 ], place );
 		else {
 
-			int32_t back = t.at;
+			braced_view inside ( t, given [ 0 ] );
 
-			t.at = static_cast < int32_t > ( given [ 0 ].number );
 			aggregates_braced ( t, at, type, place );
-			t.at = back;
 
 		}
 
@@ -187,16 +185,17 @@ bool code::aggregates_scalar ( translation& t, const init_place& at, int32_t typ
 
 bool code::aggregates_read ( translation& t, aggregate_source& from ) {
 
-	if ( from.next < from.values.count ( ) || read_mark ( t, "{" ) )
-		return true;
-
 	int32_t start = t.at;
-	int32_t end = read_element_end ( t, start, false );
+	int32_t end = from.next < from.values.count ( ) ? start : read_element_end ( t, start, false );
+	bool expands = end > start && piece_mark ( t.tokens [ end - 1 ], "..." );
+
+	if ( from.next < from.values.count ( ) || ( read_mark ( t, "{" ) && !expands ) )
+		return true;
 
 	from.values.clear ( );
 	from.next = 0;
 
-	if ( end > start && piece_mark ( t.tokens [ end - 1 ], "..." ) ) {
+	if ( expands ) {
 
 		if ( !expressions_expand ( t, start, end, from.values ) )
 			return false;
@@ -251,6 +250,14 @@ bool code::aggregates_element ( translation& t, const init_place& at, int32_t ty
 	if ( from.next >= from.values.count ( ) )
 		return aggregates_braced ( t, at, type, place );
 
+	if ( from.values [ from.next ].kind == operand_kind::BRACED ) {
+
+		braced_view inside ( t, from.values [ from.next++ ] );
+
+		return aggregates_braced ( t, at, type, place );
+
+	}
+
 	if ( aggregates_takes ( t, type, from.values [ from.next ] ) ) {
 
 		initialize_from ( t, at, type, narrowing_checked ( t, from.values [ from.next ], type, false, from.start ), place );
@@ -264,6 +271,56 @@ bool code::aggregates_element ( translation& t, const init_place& at, int32_t ty
 		return aggregates_array ( t, at, type, from, false, place );
 
 	return aggregates_record ( t, at, types_at ( t.types, types_unqualified ( t.types, type ) ).entity, from, false, place );
+
+}
+
+int64_t code::aggregates_length ( translation& t, int32_t element, int64_t alike ) {
+
+	int32_t start = t.at;
+	int32_t failures = t.quiet_failures;
+	bool discard = t.discard;
+	bool angle = t.in_angle;
+	aggregate_source from;
+	int64_t count = 0;
+
+	t.quiet++;
+	t.discard = true;
+	t.in_angle = false;
+	t.at++;
+
+	bool more = !read_mark ( t, "}" );
+
+	while ( more && aggregates_read ( t, from ) ) {
+
+		if ( from.next < from.values.count ( ) || read_mark ( t, "{" ) ) {
+
+			if ( alike > 0 && aggregates_takes ( t, element, from.values [ from.next ] ) ) {
+
+				count = alike;
+
+				break;
+
+			}
+
+			alike = -1;
+			count++;
+
+			if ( !aggregates_element ( t, init_place ( ), element, from, start ) )
+				break;
+
+		}
+
+		more = aggregates_more ( t, from, true, false );
+
+	}
+
+	t.quiet--;
+	t.quiet_failures = failures;
+	t.discard = discard;
+	t.in_angle = angle;
+	t.at = start;
+
+	return count;
 
 }
 

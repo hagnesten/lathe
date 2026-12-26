@@ -1,4 +1,5 @@
 #include "code/compile/front/overloads/overloads.h"
+#include "code/compile/front/broad_vectors/broad_vectors.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/attached/attached.h"
 #include "code/compile/front/captures/captures.h"
@@ -30,7 +31,7 @@ code::argument_fit code::overloads_standard_fit ( translation& t, const operand&
 	made.reached = types_unqualified ( t.types, parameter );
 	made.from_pointer = types_is_pointer ( t.types, given.type ) || types_kind ( t.types, given.type ) == type_kind::ARRAY;
 
-	if ( !types_is_record ( t.types, parameter ) || complex_part ( t, parameter ) != 0 )
+	if ( !types_is_record ( t.types, parameter ) || broad_vectors_as_value ( t, parameter ) )
 		made.rank = convert_standard_rank ( t, given, parameter );
 	else if ( convert_same_unqualified ( t, given.type, parameter ) )
 		made.rank = CONVERT_EXACT;
@@ -76,7 +77,7 @@ code::argument_fit code::overloads_reference_fit ( translation& t, const operand
 
 	}
 
-	if ( !takes_temporary || ( types_is_record ( t.types, reference.base ) && complex_part ( t, reference.base ) == 0 ) )
+	if ( !takes_temporary || ( types_is_record ( t.types, reference.base ) && !broad_vectors_as_value ( t, reference.base ) ) )
 		return made;
 
 	made.temporary = true;

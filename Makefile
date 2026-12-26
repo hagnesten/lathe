@@ -180,6 +180,7 @@ SOURCES = \
 	src/code/compile/front/attached/attached.cpp \
 	src/code/compile/front/bases/bases.cpp \
 	src/code/compile/front/bitfields/bitfields.cpp \
+	src/code/compile/front/broad_vectors/broad_vectors.cpp \
 	src/code/compile/front/builtin_types/builtin_types.cpp \
 	src/code/compile/front/calls/calls.cpp \
 	src/code/compile/front/captures/captures.cpp \
@@ -2255,6 +2256,7 @@ HEADERS = \
 	src/code/compile/front/attached/attached.h \
 	src/code/compile/front/bases/bases.h \
 	src/code/compile/front/bitfields/bitfields.h \
+	src/code/compile/front/broad_vectors/broad_vectors.h \
 	src/code/compile/front/builtin_types/builtin_types.h \
 	src/code/compile/front/calls/calls.h \
 	src/code/compile/front/captures/captures.h \

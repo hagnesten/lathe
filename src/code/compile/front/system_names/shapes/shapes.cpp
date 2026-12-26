@@ -1,4 +1,5 @@
 #include "code/compile/front/system_names/shapes/shapes.h"
+#include "code/compile/front/broad_vectors/broad_vectors.h"
 #include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/complex_values/complex_values.h"
@@ -38,7 +39,7 @@ int32_t code::shape_type ( translation& t, name_tree& tree, int32_t type ) {
 
 	int32_t part = complex_part ( t, type );
 
-	if ( qualifiers == 0 && one.kind == type_kind::RECORD && part == 0 )
+	if ( qualifiers == 0 && one.kind == type_kind::RECORD && !broad_vectors_as_value ( t, type ) )
 		return entity_record ( t, tree, one.entity );
 
 	int32_t node = name_add ( tree, true );
@@ -49,6 +50,17 @@ int32_t code::shape_type ( translation& t, name_tree& tree, int32_t type ) {
 
 		shape_qualifiers ( tree, node, qualifiers );
 		name_child ( tree, node, shape_type ( t, tree, types_unqualified ( t.types, type ) ) );
+
+		return node;
+
+	}
+
+	if ( broad_vectors_is ( t, type ) ) {
+
+		type_entry shape = broad_vectors_shape ( t, type );
+
+		name_letters ( tree, node, stock::writer ( ).add ( "Dv" ).number ( shape.length ).letter ( '_' ) );
+		name_child ( tree, node, shape_type ( t, tree, shape.base ) );
 
 		return node;
 
@@ -275,6 +287,9 @@ bool code::shape_expands ( const translation& t, int32_t type ) {
 			return shape_expands ( t, one.entity ) || shape_expands ( t, one.base );
 
 		case type_kind::TEMPLATE_ID:
+
+			if ( t.templates [ one.entity ].variadic )
+				return true;
 
 			for ( int32_t i = 0; i < one.count; i++ ) {
 

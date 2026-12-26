@@ -1,4 +1,5 @@
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/broad_vectors/broad_vectors.h"
 #include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/conversions/conversions.h"
@@ -274,7 +275,7 @@ bool code::initialize_braced_arguments ( translation& t, stock::list < operand >
 
 	while ( !read_end ( t ) && !read_mark ( t, "}" ) ) {
 
-		if ( read_mark ( t, "{" ) ) {
+		if ( read_mark ( t, "{" ) && !read_mark ( t, "...", read_close_of ( t, t.at ) + 1 - t.at ) ) {
 
 			out.push ( expressions_braced ( t ) );
 
@@ -1656,7 +1657,7 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 
 	if ( one.kind == type_kind::RECORD ) {
 
-		operand settled = complex_part ( t, type ) != 0 ? convert_to ( t, value, type, place, false ) : initialize_as_class ( t, type, value, false, place );
+		operand settled = broad_vectors_as_value ( t, type ) ? convert_to ( t, value, type, place, false ) : initialize_as_class ( t, type, value, false, place );
 
 		if ( expressions_is_bad ( settled ) )
 			return;
@@ -1929,25 +1930,16 @@ int64_t code::initialize_unsized_length ( translation& t, int32_t type ) {
 	if ( read_mark ( t, "=" ) && read_mark ( t, "{", 1 ) ) {
 
 		t.at++;
-		length = t.c_year > 0 ? c_fill_length ( t, type ) : initialize_count ( t );
+		length = t.c_year > 0 ? c_fill_length ( t, type ) : initialize_count ( t, types_at ( t.types, types_unqualified ( t.types, type ) ).base );
 		t.at--;
 
 	} else if ( read_mark ( t, "{" ) ) {
 
-		length = initialize_count ( t );
+		length = initialize_count ( t, types_at ( t.types, types_unqualified ( t.types, type ) ).base );
 
 	} else if ( read_mark ( t, "=" ) && read_peek ( t, 1 ).kind == token_kind::STRING ) {
 
-		literal_encoding encoding = literal_encoding::PLAIN;
-
-		for ( int32_t k = t.at + 1; k < t.token_count && t.tokens [ k ].kind == token_kind::STRING; k++ )
-			if ( encoding == literal_encoding::PLAIN )
-				encoding = literals_encoding_of ( t.tokens [ k ].letters, t.tokens [ k ].size );
-
-		length = 1;
-
-		for ( int32_t k = t.at + 1; k < t.token_count && t.tokens [ k ].kind == token_kind::STRING; k++ )
-			length += literals_units ( t.tokens [ k ].letters, t.tokens [ k ].size, encoding, t.types.wide_size );
+		length = initialize_text_length ( t, t.at + 1 );
 
 	}
 
@@ -1955,38 +1947,47 @@ int64_t code::initialize_unsized_length ( translation& t, int32_t type ) {
 
 }
 
-int64_t code::initialize_count ( translation& t ) {
+int64_t code::initialize_text_length ( const translation& t, int32_t start ) {
+
+	literal_encoding encoding = literal_encoding::PLAIN;
+	int64_t length = 1;
+
+	for ( int32_t k = start; k < t.token_count && t.tokens [ k ].kind == token_kind::STRING; k++ )
+		if ( encoding == literal_encoding::PLAIN )
+			encoding = literals_encoding_of ( t.tokens [ k ].letters, t.tokens [ k ].size );
+
+	for ( int32_t k = start; k < t.token_count && t.tokens [ k ].kind == token_kind::STRING; k++ )
+		length += literals_units ( t.tokens [ k ].letters, t.tokens [ k ].size, encoding, t.types.wide_size );
+
+	return length;
+
+}
+
+int64_t code::initialize_count ( translation& t, int32_t element ) {
 
 	int32_t close = read_close_of ( t, t.at );
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, element ) );
+	bool holds = one.kind == type_kind::ARRAY || ( one.kind == type_kind::RECORD && initialize_constructors ( t, element ) < 0 );
 	int64_t count = 0;
-	bool any = false;
+	bool open = false;
+	bool alike = t.tokens [ t.at + 1 ].kind == token_kind::NAME;
 
-	for ( int32_t at = t.at + 1; at < close; at++ ) {
+	if ( t.tokens [ t.at + 1 ].kind == token_kind::STRING && initialize_is_text ( t, types_array ( t.types, element, 1 ), 0 ) )
+		return initialize_text_length ( t, t.at + 1 );
 
-		const piece& one = t.tokens [ at ];
+	for ( int32_t at = t.at + 1; at < close; ) {
 
-		if ( piece_mark ( one, "(" ) || piece_mark ( one, "[" ) || piece_mark ( one, "{" ) ) {
+		int32_t end = read_element_end ( t, at, false );
+		bool expands = end > at + 1 && piece_mark ( t.tokens [ end - 1 ], "..." );
+		pack_expansion packs;
 
-			any = true;
-			at = read_close_of ( t, at );
-
-			continue;
-
-		}
-
-		if ( piece_mark ( one, "," ) ) {
-
-			count++;
-			any = false;
-
-			continue;
-
-		}
-
-		any = true;
+		open = open || !piece_mark ( t.tokens [ at ], "{" );
+		alike = alike && !expands && t.tokens [ at ].name == t.tokens [ t.at + 1 ].name;
+		count += expands && templates_expansion ( t, at, end - 1, end - 1, packs ) && !packs.placeholder ? packs.length : 1;
+		at = end + 1;
 
 	}
 
-	return count + ( any ? 1 : 0 );
+	return holds && open && !t.pattern ? aggregates_length ( t, element, alike ? count : -1 ) : count;
 
 }

@@ -365,7 +365,7 @@ bool code::expressions_expand ( translation& t, int32_t start, int32_t end, stoc
 		templates_element_begin ( t, packs, k );
 		t.at = start;
 
-		operand one = expressions_assignment ( t );
+		operand one = read_mark ( t, "{" ) ? expressions_braced ( t ) : expressions_assignment ( t );
 
 		templates_element_end ( t, packs );
 

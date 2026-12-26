@@ -376,6 +376,9 @@
     <Filter Include="src\code\compile\front\bitfields">
       <UniqueIdentifier>{EAD5A06E-0C2E-7058-F497-BBAF064D688C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\broad_vectors">
+      <UniqueIdentifier>{F22CA274-2220-73EE-67DF-99FF02C37925}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\builtin_types">
       <UniqueIdentifier>{5F59F2F2-B1A7-2560-058B-AB772E5A80D5}</UniqueIdentifier>
     </Filter>
@@ -7176,6 +7179,9 @@
     <ClCompile Include="src\code\compile\front\bitfields\bitfields.cpp">
       <Filter>src\code\compile\front\bitfields</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\broad_vectors\broad_vectors.cpp">
+      <Filter>src\code\compile\front\broad_vectors</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\builtin_types\builtin_types.cpp">
       <Filter>src\code\compile\front\builtin_types</Filter>
     </ClCompile>
@@ -13312,6 +13318,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\bitfields\bitfields.h">
       <Filter>src\code\compile\front\bitfields</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\broad_vectors\broad_vectors.h">
+      <Filter>src\code\compile\front\broad_vectors</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\builtin_types\builtin_types.h">
       <Filter>src\code\compile\front\builtin_types</Filter>

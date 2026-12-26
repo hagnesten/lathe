@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/conditional/conditional.h"
+#include "code/compile/front/broad_vectors/broad_vectors.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -29,6 +30,18 @@ code::operand code::expressions_conditional ( translation& t ) {
 	int32_t known = -1;
 
 	t.at++;
+
+	if ( broad_vectors_any ( t, condition.type ) ) {
+
+		operand first = expressions_middle ( t, condition );
+
+		read_expect ( t, ":" );
+
+		operand second = expressions_assignment ( t );
+
+		return expressions_is_bad ( first ) || expressions_is_bad ( second ) ? expressions_bad ( ) : broad_vectors_choose ( t, condition, first, second, place );
+
+	}
 
 	if ( !convert_condition ( t, condition, place, value, known ) )
 		return expressions_bad ( );

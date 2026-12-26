@@ -127,7 +127,9 @@ namespace code {
 
 	void initialize_assign ( translation& t, const operand& to, const operand& from, int32_t type, int32_t place );
 
-	int64_t initialize_count ( translation& t );
+	int64_t initialize_text_length ( const translation& t, int32_t start );
+
+	int64_t initialize_count ( translation& t, int32_t element );
 
 	int64_t initialize_unsized_length ( translation& t, int32_t type );
 

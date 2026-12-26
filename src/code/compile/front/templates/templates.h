@@ -13,7 +13,8 @@ namespace code {
 
 	bool templates_value_parameter ( translation& t, template_parameter& out );
 
-	int32_t templates_placeholder ( translation& t, int32_t parameter );
+	int32_t templates_placeholder ( translation& t, int32_t parameter, bool variadic );
+	void templates_bind_pack ( translation& t, int32_t symbol, const template_argument& given );
 
 	int32_t templates_value_type ( translation& t, int32_t primary, int32_t index, const stock::list < template_argument >& so_far, int32_t given );
 

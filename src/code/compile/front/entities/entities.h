@@ -369,6 +369,7 @@ namespace code {
 		int64_t nv_size = 0;
 		int32_t nv_align = 1;
 		int32_t complex_part = 0;
+		int32_t vector_part = 0;
 		int32_t required = 1;
 		int32_t pack = 0;
 		int32_t hiding = 0;
@@ -544,6 +545,7 @@ namespace code {
 		stock::list < int32_t > outsides;
 		stock::list < int32_t > records;
 		int32_t parameter = -1;
+		bool variadic = false;
 		int32_t pattern_first = -1;
 		int32_t pattern_end = -1;
 		stock::list < template_instance > instances;

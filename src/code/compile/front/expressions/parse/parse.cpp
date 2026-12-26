@@ -409,6 +409,22 @@ code::operand code::expressions_combine ( translation& t, uint32_t mark, const o
 
 }
 
+code::braced_view::braced_view ( translation& of, const operand& given ) : t ( of ), at ( of.at ), packs ( of.packs ) {
+
+	t.at = static_cast < int32_t > ( given.number );
+
+	if ( given.turn >= 0 )
+		t.packs = t.turns [ given.turn ];
+
+}
+
+code::braced_view::~braced_view ( ) {
+
+	t.at = at;
+	t.packs = stock::move ( packs );
+
+}
+
 code::operand code::expressions_braced ( translation& t ) {
 
 	operand made;
@@ -418,6 +434,13 @@ code::operand code::expressions_braced ( translation& t ) {
 	made.number = t.at;
 	made.place = t.at;
 	read_skip_balanced ( t );
+
+	if ( !t.packs.empty ( ) ) {
+
+		made.turn = t.turns.count ( );
+		t.turns.push ( t.packs );
+
+	}
 
 	return made;
 
@@ -441,7 +464,7 @@ bool code::expressions_arguments ( translation& t, stock::list < operand >& out 
 
 	for ( ;; ) {
 
-		if ( read_mark ( t, "{" ) ) {
+		if ( read_mark ( t, "{" ) && !read_mark ( t, "...", read_close_of ( t, t.at ) + 1 - t.at ) ) {
 
 			out.push ( expressions_braced ( t ) );
 

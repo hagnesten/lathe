@@ -476,6 +476,10 @@
       <lathe_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\broad_vectors\broad_vectors.cpp">
+      <lathe_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\builtin_types\builtin_types.cpp">
       <lathe_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/front/abbreviated/abbreviated.cpp</lathe_quick_part>
@@ -8220,6 +8224,7 @@
     <ClInclude Include="src\code\compile\front\attached\attached.h" />
     <ClInclude Include="src\code\compile\front\bases\bases.h" />
     <ClInclude Include="src\code\compile\front\bitfields\bitfields.h" />
+    <ClInclude Include="src\code\compile\front\broad_vectors\broad_vectors.h" />
     <ClInclude Include="src\code\compile\front\builtin_types\builtin_types.h" />
     <ClInclude Include="src\code\compile\front\calls\calls.h" />
     <ClInclude Include="src\code\compile\front\captures\captures.h" />

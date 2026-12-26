@@ -1,4 +1,5 @@
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/broad_vectors/broad_vectors.h"
 #include "code/compile/front/attached/attached.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/complex_values/complex_values.h"
@@ -597,6 +598,14 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 
 			const record& holder = t.records [ one.entity ];
 			int32_t scope = holder.scope;
+
+			if ( holder.vector_part != 0 ) {
+
+				mangle_vector ( t, state, broad_vectors_shape ( t, holder.type ), out );
+
+				return;
+
+			}
 
 			if ( holder.complex_part != 0 ) {
 
@@ -1205,7 +1214,7 @@ void code::mangle_descriptor_name ( translation& t, int32_t type, stock::writer&
 	int32_t plain = types_unqualified ( t.types, type );
 	const type_entry one = types_at ( t.types, plain );
 
-	if ( ( one.kind == type_kind::RECORD && t.records [ one.entity ].complex_part == 0 ) || one.kind == type_kind::ENUM )
+	if ( ( one.kind == type_kind::RECORD && !broad_vectors_as_value ( t, plain ) ) || one.kind == type_kind::ENUM )
 		out.add ( "?A" );
 
 	mangle_type ( t, state, plain, out );

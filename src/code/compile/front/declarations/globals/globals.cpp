@@ -210,7 +210,13 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	if ( kind == type_kind::ARRAY && types_at ( t.types, type ).length < 0 ) {
 
+		int32_t outer = t.current;
+
+		t.current = named.scope >= 0 ? declarations_inside ( t, named.scope ) : outer;
+
 		int64_t length = initialize_unsized_length ( t, type );
+
+		t.current = outer;
 
 		if ( length > 0 ) {
 

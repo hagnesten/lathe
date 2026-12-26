@@ -24,6 +24,7 @@
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/trail/trail.h"
 #include "code/compile/front/system_names/linked/linked.h"
+#include "code/compile/front/vectors/vectors.h"
 #include "stock/memory/bytes/bytes.h"
 
 bool code::instances_open_argument ( const translation& t, const template_argument& one ) {
@@ -267,10 +268,17 @@ int32_t code::instances_alias ( translation& t, int32_t template_index, const te
 
 	templates_save ( t, before );
 	t.current = templates_bind ( t, template_index, arguments, count );
-	t.at = t.templates [ template_index ].first;
+	t.at = t.templates [ template_index ].place + 1;
 	t.in_angle = false;
 
+	attribute_set marks = read_attributes ( t );
+
+	t.at = t.templates [ template_index ].first;
+
 	int32_t type = declarations_type_id ( t );
+
+	if ( type != 0 && marks.vector != 0 )
+		type = vectors_of ( t, type, marks.vector, place );
 
 	if ( type != 0 && t.at != t.templates [ template_index ].end ) {
 

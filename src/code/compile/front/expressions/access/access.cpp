@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/access/access.h"
+#include "code/compile/front/broad_vectors/broad_vectors.h"
 #include "code/compile/front/implied/implied.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
@@ -425,7 +426,7 @@ code::operand code::expressions_subscript ( translation& t, const operand& base,
 
 	operand object = declared ? base : expressions_converted ( t, base, place );
 
-	if ( declared || types_is_record ( t.types, object.type ) )
+	if ( declared || ( types_is_record ( t.types, object.type ) && !broad_vectors_is ( t, object.type ) ) )
 		return calls_object ( t, convert_address ( t, base ), "operator[]", values, place );
 
 	if ( values.count ( ) != 1 || values [ 0 ].kind == operand_kind::BRACED ) {
@@ -442,7 +443,7 @@ code::operand code::expressions_subscript ( translation& t, const operand& base,
 
 code::operand code::expressions_index ( translation& t, const operand& given, const operand& index, int32_t place ) {
 
-	if ( vectors_is ( t, given.type ) )
+	if ( broad_vectors_any ( t, given.type ) )
 		return vectors_index ( t, given, index, place );
 
 	operand base = convert_value ( t, given );

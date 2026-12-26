@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/unary/unary.h"
+#include "code/compile/front/broad_vectors/broad_vectors.h"
 #include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/cleanup/cleanup.h"
@@ -131,7 +132,7 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 
 	operand converted = convert_to ( t, result, types_unqualified ( t.types, left.type ), place, true );
 
-	if ( complex_part ( t, left.type ) != 0 ) {
+	if ( broad_vectors_as_value ( t, left.type ) ) {
 
 		expressions_store ( t, left.value, left.type, left.bits, converted, place );
 
@@ -213,9 +214,9 @@ code::operand code::expressions_assign_record ( translation& t, const operand& l
 
 code::operand code::expressions_increment ( translation& t, const operand& target, bool up, bool post, int32_t place ) {
 
-	if ( complex_part ( t, target.type ) != 0 ) {
+	if ( broad_vectors_as_value ( t, target.type ) ) {
 
-		operand old = complex_unary ( t, mark_of ( "+" ), target, place );
+		operand old = expressions_unary_operation ( t, mark_of ( "+" ), target, place );
 
 		expressions_assign ( t, up ? mark_of ( "+=" ) : mark_of ( "-=" ), target, convert_constant ( types_builtin ( type_kind::INT ), 1 ), place );
 
@@ -331,6 +332,9 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 
 	if ( found )
 		return called;
+
+	if ( broad_vectors_is ( t, given.type ) )
+		return broad_vectors_unary ( t, mark, given, place );
 
 	if ( types_is_record ( t.types, given.type ) ) {
 
@@ -525,6 +529,14 @@ code::operand code::expressions_unary ( translation& t ) {
 				t.at++;
 
 				return expressions_postfix ( t, c_compound ( t, type, storage, place ) );
+
+			}
+
+			if ( types_kind ( t.types, type ) == type_kind::ARRAY && read_mark ( t, ")" ) && read_mark ( t, "{", 1 ) ) {
+
+				t.at++;
+
+				return expressions_postfix ( t, expressions_functional_cast ( t, type, place ) );
 
 			}
 

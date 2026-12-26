@@ -54,6 +54,9 @@ code::operand code::expressions_sizeof ( translation& t ) {
 
 		if ( found < 0 || ( t.symbols [ found ].kind != symbol_kind::PACK && t.symbols [ found ].kind != symbol_kind::PARAMETER_PACK ) ) {
 
+			if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TEMPLATE && t.templates [ t.symbols [ found ].entity ].variadic )
+				return convert_constant ( types_size_type ( t.types ), 0 );
+
 			if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::PARAM )
 				return convert_constant ( types_size_type ( t.types ), 0 );
 

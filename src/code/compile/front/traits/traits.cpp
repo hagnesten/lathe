@@ -1,4 +1,5 @@
 #include "code/compile/front/traits/traits.h"
+#include "code/compile/front/broad_vectors/broad_vectors.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
@@ -228,7 +229,7 @@ bool code::traits_class ( translation& t, trait_kind kind, int32_t type, int32_t
 		return one.kind == type_kind::ENUM && t.enums [ one.entity ].scoped;
 
 	if ( kind == trait_kind::CLASS || kind == trait_kind::UNION )
-		return is_record && complex_part ( t, type ) == 0 && t.records [ one.entity ].is_union == ( kind == trait_kind::UNION );
+		return is_record && !broad_vectors_as_value ( t, type ) && t.records [ one.entity ].is_union == ( kind == trait_kind::UNION );
 
 	if ( is_record && !scopes_complete ( t, type, place ) )
 		return false;

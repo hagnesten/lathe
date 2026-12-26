@@ -498,6 +498,9 @@ void code::deduction_packs ( translation& t, int32_t type, stock::list < int32_t
 
 	} else if ( one.kind == type_kind::TEMPLATE_ID ) {
 
+		if ( t.templates [ one.entity ].variadic && !out.has ( t.templates [ one.entity ].parameter ) )
+			out.push ( t.templates [ one.entity ].parameter );
+
 		for ( int32_t i = 0; i < one.count; i++ )
 			deduction_packs_of ( t, t.types.arguments [ one.first + i ], out );
 
@@ -528,6 +531,13 @@ void code::deduction_packs_of ( translation& t, const template_argument& argumen
 
 		for ( int32_t i = 0; i < argument.count; i++ )
 			deduction_packs_of ( t, t.types.arguments [ argument.first + i ], out );
+
+	} else if ( argument.kind == argument_kind::TEMPLATE ) {
+
+		const template_entry& named = t.templates [ static_cast < int32_t > ( argument.value ) ];
+
+		if ( named.variadic && !out.has ( named.parameter ) )
+			out.push ( named.parameter );
 
 	} else if ( argument.pack && argument.kind == argument_kind::VALUE_PARAM && !out.has ( static_cast < int32_t > ( argument.value ) ) ) {
 

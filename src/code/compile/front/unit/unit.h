@@ -57,6 +57,7 @@ namespace code {
 		int32_t explicit_first = 0;
 		int32_t explicit_count = -1;
 		int32_t place = 0;
+		int32_t turn = -1;
 		bit_span bits;
 
 	};
@@ -476,6 +477,7 @@ namespace code {
 		stock::list < int32_t > queue;
 		stock::list < int32_t > waiting_images;
 		stock::list < pack_index > packs;
+		stock::list < stock::list < pack_index > > turns;
 		stock::list < int32_t > pack_variables;
 		stock::list < uint8_t > template_names;
 		stock::list < previewed_lambda > previewed;

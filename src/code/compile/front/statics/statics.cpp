@@ -332,11 +332,9 @@ void code::statics_refer ( translation& t, int32_t symbol, int32_t type, int32_t
 
 		if ( value.kind == operand_kind::BRACED ) {
 
-			int32_t end = t.at;
+			braced_view inside ( t, value );
 
-			t.at = static_cast < int32_t > ( value.number );
 			aggregates_braced ( t, at, referred, place );
-			t.at = end;
 
 		} else {
 

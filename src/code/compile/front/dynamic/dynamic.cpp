@@ -222,10 +222,15 @@ int32_t code::dynamic_new_type ( translation& t, operand& count, bool& counted )
 	t.at++;
 	counted = true;
 	t.in_angle = false;
-	count = expressions_parse ( t );
+
+	bool open = read_mark ( t, "]" );
+
+	if ( !open )
+		count = expressions_parse ( t );
+
 	t.in_angle = angle;
 
-	if ( expressions_is_bad ( count ) || !read_expect ( t, "]" ) )
+	if ( ( !open && expressions_is_bad ( count ) ) || !read_expect ( t, "]" ) )
 		return 0;
 
 	stock::list < int64_t > lengths;
@@ -254,6 +259,17 @@ int32_t code::dynamic_new_type ( translation& t, operand& count, bool& counted )
 
 	for ( int32_t i = lengths.count ( ) - 1; i >= 0; i-- )
 		type = types_array ( t.types, type, lengths [ i ] );
+
+	if ( open && !read_mark ( t, "{" ) && !read_mark ( t, "(" ) ) {
+
+		read_problem ( t, t.at, "new with [ ] and no length needs values to count" );
+
+		return 0;
+
+	}
+
+	if ( open )
+		count = convert_constant ( types_size_type ( t.types ), initialize_count ( t, type ) );
 
 	return type;
 
@@ -424,7 +440,7 @@ void code::dynamic_initialize_array ( translation& t, int32_t object, int32_t el
 
 	if ( !value && read_mark ( t, "{" ) ) {
 
-		listed = initialize_count ( t );
+		listed = initialize_count ( t, element );
 		value = true;
 
 		if ( listed > 0 )

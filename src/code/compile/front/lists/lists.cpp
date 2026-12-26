@@ -57,11 +57,10 @@ int32_t code::lists_taken ( translation& t, int32_t function_index ) {
 
 bool code::lists_values ( translation& t, const operand& given, stock::list < operand >& out ) {
 
-	int32_t back = t.at;
+	braced_view inside ( t, given );
 	int32_t failures = t.quiet_failures;
 	bool discard = t.discard;
 
-	t.at = static_cast < int32_t > ( given.number );
 	t.discard = true;
 	t.quiet++;
 
@@ -70,7 +69,6 @@ bool code::lists_values ( translation& t, const operand& given, stock::list < op
 	t.quiet--;
 	t.quiet_failures = failures;
 	t.discard = discard;
-	t.at = back;
 
 	return fine;
 

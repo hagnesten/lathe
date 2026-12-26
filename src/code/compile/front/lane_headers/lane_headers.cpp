@@ -635,12 +635,35 @@ constinit const char code::lane_headers_immintrin [ ] = R"lathe(#pragma once
 #include <x86gprintrin.h>
 #include <wmmintrin.h>
 #include <smmintrin.h>
-typedef struct __attribute__ ( ( aligned ( 32 ), may_alias ) ) __m256 { float __lanes [ 8 ]; } __m256;
-typedef struct __attribute__ ( ( aligned ( 32 ), may_alias ) ) __m256d { double __lanes [ 4 ]; } __m256d;
-typedef struct __attribute__ ( ( aligned ( 32 ), may_alias ) ) __m256i { long long __lanes [ 4 ]; } __m256i;
-typedef struct __attribute__ ( ( packed, may_alias ) ) __m256_u { float __lanes [ 8 ]; } __m256_u;
-typedef struct __attribute__ ( ( packed, may_alias ) ) __m256d_u { double __lanes [ 4 ]; } __m256d_u;
-typedef struct __attribute__ ( ( packed, may_alias ) ) __m256i_u { long long __lanes [ 4 ]; } __m256i_u;
+typedef float __m256 __attribute__ ( ( vector_size ( 32 ), may_alias ) );
+typedef double __m256d __attribute__ ( ( vector_size ( 32 ), may_alias ) );
+typedef long long __m256i __attribute__ ( ( vector_size ( 32 ), may_alias ) );
+typedef float __v8sf __attribute__ ( ( vector_size ( 32 ) ) );
+typedef double __v4df __attribute__ ( ( vector_size ( 32 ) ) );
+typedef long long __v4di __attribute__ ( ( vector_size ( 32 ) ) );
+typedef unsigned long long __v4du __attribute__ ( ( vector_size ( 32 ) ) );
+typedef int __v8si __attribute__ ( ( vector_size ( 32 ) ) );
+typedef unsigned int __v8su __attribute__ ( ( vector_size ( 32 ) ) );
+typedef short __v16hi __attribute__ ( ( vector_size ( 32 ) ) );
+typedef unsigned short __v16hu __attribute__ ( ( vector_size ( 32 ) ) );
+typedef char __v32qi __attribute__ ( ( vector_size ( 32 ) ) );
+typedef unsigned char __v32qu __attribute__ ( ( vector_size ( 32 ) ) );
+typedef float __v16sf __attribute__ ( ( vector_size ( 64 ) ) );
+typedef double __v8df __attribute__ ( ( vector_size ( 64 ) ) );
+typedef long long __v8di __attribute__ ( ( vector_size ( 64 ) ) );
+typedef unsigned long long __v8du __attribute__ ( ( vector_size ( 64 ) ) );
+typedef int __v16si __attribute__ ( ( vector_size ( 64 ) ) );
+typedef unsigned int __v16su __attribute__ ( ( vector_size ( 64 ) ) );
+typedef short __v32hi __attribute__ ( ( vector_size ( 64 ) ) );
+typedef unsigned short __v32hu __attribute__ ( ( vector_size ( 64 ) ) );
+typedef char __v64qi __attribute__ ( ( vector_size ( 64 ) ) );
+typedef unsigned char __v64qu __attribute__ ( ( vector_size ( 64 ) ) );
+typedef float __m512 __attribute__ ( ( vector_size ( 64 ), may_alias ) );
+typedef double __m512d __attribute__ ( ( vector_size ( 64 ), may_alias ) );
+typedef long long __m512i __attribute__ ( ( vector_size ( 64 ), may_alias ) );
+typedef float __m256_u __attribute__ ( ( vector_size ( 32 ), may_alias, aligned ( 1 ) ) );
+typedef double __m256d_u __attribute__ ( ( vector_size ( 32 ), may_alias, aligned ( 1 ) ) );
+typedef long long __m256i_u __attribute__ ( ( vector_size ( 32 ), may_alias, aligned ( 1 ) ) );
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -869,11 +892,17 @@ static __inline__ void _mm256_storeu2_m128i ( void* __q, void* __p, __m256i __a 
 static __inline__ __m256i _mm256_undefined_si256 ( void ) { return _mm256_setzero_si256 ( ); }
 static __inline__ float _cvtsh_ss ( unsigned short __a ) { return _mm_cvtss_f32 ( _mm_cvtph_ps ( _mm_cvtsi32_si128 ( __a ) ) ); }
 #define _cvtss_sh( __a, __n ) ( ( unsigned short ) _mm_cvtsi128_si32 ( _mm_cvtps_ph ( _mm_set_ss ( __a ), __n ) ) )
-static __inline__ double _mm256_cvtsd_f64 ( __m256d __a ) { return __a.__lanes [ 0 ]; }
-static __inline__ float _mm256_cvtss_f32 ( __m256 __a ) { return __a.__lanes [ 0 ]; }
-static __inline__ int _mm256_cvtsi256_si32 ( __m256i __a ) { return ( int ) __a.__lanes [ 0 ]; }
+static __inline__ double _mm256_cvtsd_f64 ( __m256d __a ) { return __a [ 0 ]; }
+static __inline__ float _mm256_cvtss_f32 ( __m256 __a ) { return __a [ 0 ]; }
+static __inline__ int _mm256_cvtsi256_si32 ( __m256i __a ) { return ( int ) __a [ 0 ]; }
 )lathe";
 
 constinit const char code::lane_headers_x86intrin [ ] = R"lathe(#pragma once
 #include <immintrin.h>
+static __inline__ __v4sf __builtin_ia32_andnps ( __v4sf __a, __v4sf __b ) { return ( __v4sf ) _mm_andnot_ps ( ( __m128 ) __a, ( __m128 ) __b ); }
+static __inline__ __v2df __builtin_ia32_andnpd ( __v2df __a, __v2df __b ) { return ( __v2df ) _mm_andnot_pd ( ( __m128d ) __a, ( __m128d ) __b ); }
+static __inline__ __v2di __builtin_ia32_pandn128 ( __v2di __a, __v2di __b ) { return ~__a & __b; }
+static __inline__ __v4sf __builtin_ia32_blendvps ( __v4sf __a, __v4sf __b, __v4sf __c ) { return ( __v4sf ) _mm_blendv_ps ( ( __m128 ) __a, ( __m128 ) __b, ( __m128 ) __c ); }
+static __inline__ __v2df __builtin_ia32_blendvpd ( __v2df __a, __v2df __b, __v2df __c ) { return ( __v2df ) _mm_blendv_pd ( ( __m128d ) __a, ( __m128d ) __b, ( __m128d ) __c ); }
+static __inline__ __v16qi __builtin_ia32_pblendvb128 ( __v16qi __a, __v16qi __b, __v16qi __c ) { return ( __v16qi ) _mm_blendv_epi8 ( ( __m128i ) __a, ( __m128i ) __b, ( __m128i ) __c ); }
 )lathe";

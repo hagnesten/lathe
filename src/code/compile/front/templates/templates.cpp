@@ -141,6 +141,9 @@ bool code::templates_expansion ( translation& t, int32_t start, int32_t end, int
 		if ( named.kind == symbol_kind::VALUE && named.first == TEMPLATES_PLACEHOLDER && named.count > 0 )
 			out.placeholder = true;
 
+		if ( named.kind == symbol_kind::TEMPLATE && t.templates [ named.entity ].variadic )
+			out.placeholder = true;
+
 		if ( ( named.kind != symbol_kind::PACK && named.kind != symbol_kind::PARAMETER_PACK ) || out.symbols.has ( found ) || templates_indexed ( t, i + 1 ) || templates_expanded_inside ( t, opens, i, end, dots ) )
 			continue;
 
@@ -370,7 +373,7 @@ bool code::templates_parameter_list ( translation& t, int32_t scope, stock::list
 
 			int32_t declared = scopes_declare ( t, scope, made.name, symbol_kind::TEMPLATE );
 
-			t.symbols [ declared ].entity = templates_placeholder ( t, out.count ( ) );
+			t.symbols [ declared ].entity = templates_placeholder ( t, out.count ( ), made.pack );
 
 		} else if ( made.name >= 0 ) {
 
@@ -399,17 +402,19 @@ bool code::templates_parameter_list ( translation& t, int32_t scope, stock::list
 
 }
 
-int32_t code::templates_placeholder ( translation& t, int32_t parameter ) {
+int32_t code::templates_placeholder ( translation& t, int32_t parameter, bool variadic ) {
 
-	while ( t.placeholder_templates.count ( ) <= parameter )
+	int32_t slot = parameter * 2 + ( variadic ? 1 : 0 );
+
+	while ( t.placeholder_templates.count ( ) <= slot )
 		t.placeholder_templates.push ( -1 );
 
-	if ( t.placeholder_templates [ parameter ] >= 0 )
-		return t.placeholder_templates [ parameter ];
+	if ( t.placeholder_templates [ slot ] >= 0 )
+		return t.placeholder_templates [ slot ];
 
 	int32_t name = names_intern ( t.names, "(template parameter)" );
 
-	t.placeholder_templates [ parameter ] = t.templates.count ( );
+	t.placeholder_templates [ slot ] = t.templates.count ( );
 
 	template_entry& made = t.templates.emplace ( );
 
@@ -419,8 +424,29 @@ int32_t code::templates_placeholder ( translation& t, int32_t parameter ) {
 	made.first = -1;
 	made.has_body = true;
 	made.parameter = parameter;
+	made.variadic = variadic;
 
-	return t.placeholder_templates [ parameter ];
+	return t.placeholder_templates [ slot ];
+
+}
+
+void code::templates_bind_pack ( translation& t, int32_t symbol, const template_argument& given ) {
+
+	t.symbols [ symbol ].first = given.first;
+	t.symbols [ symbol ].count = given.count;
+
+	if ( given.count == 0 || t.types.arguments [ given.first ].kind != argument_kind::TEMPLATE )
+		return;
+
+	t.symbols [ symbol ].entity = t.symbols.count ( );
+
+	for ( int32_t i = 0; i < given.count; i++ ) {
+
+		int32_t named = scopes_declare ( t, t.symbols [ symbol ].scope, -1, symbol_kind::TEMPLATE );
+
+		t.symbols [ named ].entity = static_cast < int32_t > ( t.types.arguments [ given.first + i ].value );
+
+	}
 
 }
 
@@ -1012,14 +1038,13 @@ int32_t code::templates_bind ( translation& t, int32_t template_index, const tem
 
 			int32_t named = scopes_declare ( t, made, parameter.name, symbol_kind::PACK );
 
-			t.symbols [ named ].first = given.first;
-			t.symbols [ named ].count = given.count;
+			templates_bind_pack ( t, named, given );
 
 		} else if ( given.kind == argument_kind::TEMPLATE || parameter.is_template ) {
 
 			int32_t named = scopes_declare ( t, made, parameter.name, symbol_kind::TEMPLATE );
 
-			t.symbols [ named ].entity = given.kind == argument_kind::TEMPLATE ? static_cast < int32_t > ( given.value ) : templates_placeholder ( t, i );
+			t.symbols [ named ].entity = given.kind == argument_kind::TEMPLATE ? static_cast < int32_t > ( given.value ) : templates_placeholder ( t, i, false );
 
 		} else if ( given.kind == argument_kind::TYPE ) {
 
@@ -1069,8 +1094,8 @@ int32_t code::templates_bind_placeholders ( translation& t, int32_t template_ind
 
 			t.symbols [ named ].type = given.type;
 			t.symbols [ named ].value = given.value;
-			t.symbols [ named ].first = given.first;
-			t.symbols [ named ].count = given.count;
+			if ( given.kind == argument_kind::PACK )
+				templates_bind_pack ( t, named, given );
 
 			if ( given.kind == argument_kind::TEMPLATE || given.kind == argument_kind::OBJECT )
 				t.symbols [ named ].entity = static_cast < int32_t > ( given.value );
@@ -1083,7 +1108,7 @@ int32_t code::templates_bind_placeholders ( translation& t, int32_t template_ind
 
 			int32_t named = scopes_declare ( t, made, parameter.name, symbol_kind::TEMPLATE );
 
-			t.symbols [ named ].entity = templates_placeholder ( t, i );
+			t.symbols [ named ].entity = templates_placeholder ( t, i, parameter.pack );
 
 		} else if ( parameter.is_type ) {
 

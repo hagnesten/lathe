@@ -62,6 +62,11 @@ bool code::qualify_symbol_value ( translation& t, int32_t index, resolved& out )
 		out.kind = symbol_kind::TYPE;
 		out.type = argument.type;
 
+	} else if ( argument.kind == argument_kind::TEMPLATE ) {
+
+		out.kind = symbol_kind::TEMPLATE;
+		out.symbol = one.entity + element;
+
 	} else {
 
 		out.kind = symbol_kind::VALUE;
@@ -430,7 +435,7 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 		if ( out.kind == symbol_kind::TEMPLATE && read_mark ( t, "<" ) ) {
 
-			int32_t index = injected >= 0 ? injected : t.symbols [ found ].entity;
+			int32_t index = injected >= 0 ? injected : t.symbols [ out.symbol ].entity;
 			stock::list < template_argument > arguments;
 
 			if ( !templates_arguments ( t, index, arguments ) ) {

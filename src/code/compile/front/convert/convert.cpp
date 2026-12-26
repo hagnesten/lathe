@@ -1,4 +1,5 @@
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/broad_vectors/broad_vectors.h"
 #include "code/compile/middle/optimize/optimize.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/complex_values/complex_values.h"
@@ -791,6 +792,18 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 	if ( to_kind != type_kind::VOID && ( complex_part ( t, source ) != 0 || complex_part ( t, target ) != 0 ) )
 		return complex_convert ( t, from, target, place, cast );
 
+	if ( broad_vectors_match ( t, source, target, cast ) ) {
+
+		operand made = convert_address ( t, from );
+
+		made.type = target;
+		made.lvalue = false;
+		made.named = -1;
+
+		return made;
+
+	}
+
 	if ( vectors_match ( t, source, target, cast ) ) {
 
 		operand made = from;
@@ -1237,6 +1250,9 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 
 	if ( complex_part ( t, source ) != 0 || complex_part ( t, target ) != 0 )
 		return complex_rank ( t, source, target );
+
+	if ( broad_vectors_match ( t, source, target, false ) )
+		return broad_vectors_element ( t, source ) == broad_vectors_element ( t, target ) ? CONVERT_EXACT : CONVERT_STANDARD;
 
 	if ( vectors_match ( t, source, target, false ) )
 		return types_at ( t.types, source ).base == target_entry.base ? CONVERT_EXACT : CONVERT_STANDARD;

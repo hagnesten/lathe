@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
+#include "code/compile/front/broad_vectors/broad_vectors.h"
 #include "code/compile/front/long_doubles/long_doubles.h"
 #include "code/compile/front/sized_integers/sized_integers.h"
 #include "code/compile/front/complex_values/complex_values.h"
@@ -172,6 +173,9 @@ double code::expressions_fold_real ( ir_op op, double a, double b, bool single )
 }
 
 code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, const operand& given_left, const operand& given_right, int32_t place ) {
+
+	if ( broad_vectors_is ( t, given_left.type ) || broad_vectors_is ( t, given_right.type ) )
+		return broad_vectors_binary ( t, mark, given_left, given_right, false, place );
 
 	if ( vectors_is ( t, given_left.type ) || vectors_is ( t, given_right.type ) )
 		return vectors_binary ( t, mark, given_left, given_right, false, place );
@@ -388,6 +392,9 @@ void code::expressions_same_record ( translation& t, operand& left, operand& rig
 }
 
 code::operand code::expressions_compare ( translation& t, uint32_t mark, const operand& given_left, const operand& given_right, int32_t place ) {
+
+	if ( broad_vectors_is ( t, given_left.type ) || broad_vectors_is ( t, given_right.type ) )
+		return broad_vectors_binary ( t, mark, given_left, given_right, true, place );
 
 	if ( vectors_is ( t, given_left.type ) || vectors_is ( t, given_right.type ) )
 		return vectors_binary ( t, mark, given_left, given_right, true, place );

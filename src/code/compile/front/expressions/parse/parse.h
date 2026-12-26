@@ -26,6 +26,18 @@ namespace code {
 
 	int32_t expressions_precedence ( const translation& t, uint32_t& mark );
 
+	struct braced_view {
+
+		translation& t;
+		int32_t at;
+		stock::list < pack_index > packs;
+
+		braced_view ( translation& of, const operand& given );
+
+		~braced_view ( );
+
+	};
+
 	operand expressions_braced ( translation& t );
 
 	bool expressions_arguments ( translation& t, stock::list < operand >& out );

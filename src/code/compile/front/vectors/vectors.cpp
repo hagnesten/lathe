@@ -1,4 +1,5 @@
 #include "code/compile/front/vectors/vectors.h"
+#include "code/compile/front/broad_vectors/broad_vectors.h"
 #include "code/compile/front/arm_vectors/arm_vectors.h"
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
 #include "code/compile/front/expressions/casts/casts.h"
@@ -10,6 +11,7 @@
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
 
 int32_t code::vectors_of ( translation& t, int32_t element, int32_t bytes, int32_t place ) {
@@ -30,11 +32,14 @@ int32_t code::vectors_of ( translation& t, int32_t element, int32_t bytes, int32
 
 	}
 
+	if ( bytes == BROAD_VECTORS_LEAST || bytes == BROAD_VECTORS_MOST )
+		return types_qualified ( t.types, broad_vectors_of ( t, plain, bytes ), types_qualifiers ( t.types, element ) );
+
 	if ( bytes != VECTORS_BYTES && bytes != VECTORS_HALF ) {
 
 		stock::writer message;
 
-		message.add ( "vectors have " ).number ( VECTORS_HALF ).add ( " or " ).number ( VECTORS_BYTES ).add ( " bytes, and this one asks for " ).number ( bytes );
+		message.add ( "vectors have 8, 16, 32 or 64 bytes, and this one asks for " ).number ( bytes );
 		read_problem ( t, place, message );
 
 		return element;
@@ -385,7 +390,7 @@ code::operand code::vectors_unary ( translation& t, uint32_t mark, const operand
 
 code::operand code::vectors_index ( translation& t, const operand& vector, const operand& index, int32_t place ) {
 
-	const type_entry shape = types_at ( t.types, vector.type );
+	type_entry shape = types_at ( t.types, vector.type );
 	operand at = convert_value ( t, index );
 
 	if ( !types_is_integer ( t.types, at.type ) ) {
@@ -393,6 +398,13 @@ code::operand code::vectors_index ( translation& t, const operand& vector, const
 		read_problem ( t, place, "a lane of a vector is chosen by an integer" );
 
 		return expressions_bad ( );
+
+	}
+
+	if ( broad_vectors_is ( t, vector.type ) ) {
+
+		shape = broad_vectors_shape ( t, vector.type );
+		shape.qualifiers = types_qualifiers ( t.types, vector.type );
 
 	}
 
@@ -444,15 +456,18 @@ code::operand code::vectors_supplied ( translation& t, supplied_kind kind, int32
 	if ( converts )
 		type = types_unqualified ( t.types, declarations_type_id ( t ) );
 
-	bool fits = vectors_is ( t, value.type ) && vectors_is ( t, type ) && types_at ( t.types, type ).length == types_at ( t.types, value.type ).length;
+	bool fits = broad_vectors_any ( t, value.type ) && broad_vectors_any ( t, type ) && broad_vectors_count ( t, type ) == broad_vectors_count ( t, value.type );
 
-	if ( !fits || ( !converts && !types_is_floating ( t.types, types_at ( t.types, type ).base ) ) ) {
+	if ( !fits || ( !converts && !types_is_floating ( t.types, broad_vectors_element ( t, type ) ) ) ) {
 
 		read_problem ( t, place, converts ? "__builtin_convertvector needs a vector and a type of vectors with as many lanes" : "__builtin_elementwise_sqrt needs a vector of floating numbers" );
 
 		return expressions_bad ( );
 
 	}
+
+	if ( broad_vectors_is ( t, value.type ) || broad_vectors_is ( t, type ) )
+		return broad_vectors_lanes ( t, kind, value, type, place );
 
 	if ( converts )
 		return vectors_convert ( t, value, vectors_plain ( t, type ) );
@@ -474,38 +489,60 @@ code::operand code::vectors_shuffle ( translation& t, int32_t place ) {
 		return expressions_bad ( );
 
 	operand b = convert_value ( t, expressions_assignment ( t ) );
-	int64_t lanes [ VECTORS_MOST_LANES ];
+	int64_t lanes [ BROAD_VECTORS_LANES ];
 	int32_t count = 0;
 
 	while ( read_take_mark ( t, "," ) ) {
 
-		operand lane;
+		int32_t start = t.at;
+		int32_t end = read_element_end ( t, start, false );
+		pack_expansion packs;
+		bool expands = piece_mark ( t.tokens [ end - 1 ], "..." ) && templates_expansion ( t, start, end - 1, end - 1, packs ) && !packs.placeholder;
 
-		if ( !expressions_constant ( t, lane ) )
-			return expressions_bad ( );
+		for ( int32_t k = 0; k < ( expands ? packs.length : 1 ); k++ ) {
 
-		if ( count < VECTORS_MOST_LANES )
-			lanes [ count ] = lane.number;
+			operand lane;
 
-		count++;
+			templates_element_begin ( t, packs, k );
+			t.at = start;
+
+			bool fine = expressions_constant ( t, lane );
+
+			templates_element_end ( t, packs );
+
+			if ( !fine )
+				return expressions_bad ( );
+
+			if ( count < BROAD_VECTORS_LANES )
+				lanes [ count ] = lane.number;
+
+			count++;
+
+		}
+
+		t.at = expands ? end : t.at;
 
 	}
 
 	if ( expressions_is_bad ( b ) )
 		return b;
 
-	bool fits = vectors_is ( t, a.type ) && a.type == b.type && count == types_at ( t.types, a.type ).length;
+	bool fits = broad_vectors_any ( t, a.type ) && types_unqualified ( t.types, a.type ) == types_unqualified ( t.types, b.type ) && count <= BROAD_VECTORS_LANES;
+	int32_t given = fits ? broad_vectors_count ( t, a.type ) : 0;
 
 	for ( int32_t i = 0; fits && i < count; i++ )
-		fits = lanes [ i ] >= -1 && lanes [ i ] < count * 2;
+		fits = lanes [ i ] >= -1 && lanes [ i ] < given * 2;
 
 	if ( !fits ) {
 
-		read_problem ( t, place, "__builtin_shufflevector needs two vectors of one type and, for each of its lanes, the number of a lane of the two" );
+		read_problem ( t, place, "__builtin_shufflevector needs two vectors of one type and the numbers of lanes of the two" );
 
 		return expressions_bad ( );
 
 	}
+
+	if ( broad_vectors_is ( t, a.type ) || count != given )
+		return broad_vectors_shuffle ( t, a, b, lanes, count, place );
 
 	return vectors_made ( a.type, vectors_shuffled ( t, a, b, lanes ) );
 

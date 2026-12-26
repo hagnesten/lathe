@@ -178,6 +178,10 @@ int32_t code::captures_reach ( translation& t, int32_t emission_index, int32_t v
 			return one.local;
 
 	int32_t record_index = here.closure_record;
+	const variable& seen = t.variables [ variable_index ];
+
+	if ( record_index < 0 && here.trial && !seen.reference && types_is_record ( t.types, seen.type ) && scopes_empty ( t, types_at ( t.types, types_unqualified ( t.types, seen.type ) ).entity ) )
+		return variable_index;
 
 	if ( record_index < 0 || here.capture_default == 0 ) {
 

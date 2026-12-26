@@ -1,4 +1,5 @@
 #include "code/compile/front/calls/calls.h"
+#include "code/compile/front/broad_vectors/broad_vectors.h"
 #include "code/compile/front/deduction/deduction.h"
 #include "code/compile/front/plain_c/extras/extras.h"
 #include "code/compile/front/hidden_offsets/hidden_offsets.h"
@@ -164,14 +165,19 @@ code::operand code::calls_braced ( translation& t, const operand& value, int32_t
 		return expressions_bad ( );
 
 	int64_t size = scopes_size ( t, plain );
-	int32_t back = t.at;
 	init_place at;
 	operand made;
 
 	at.address = lower_slot ( t, size > 0 ? size : 1, scopes_align ( t, plain ) );
-	t.at = static_cast < int32_t > ( value.number );
-	aggregates_braced ( t, at, plain, place );
-	t.at = back;
+
+	{
+
+		braced_view inside ( t, value );
+
+		aggregates_braced ( t, at, plain, place );
+
+	}
+
 	cleanup_temporary ( t, at.address, plain );
 	made.kind = operand_kind::ADDRESS;
 	made.type = shape.kind == type_kind::ARRAY ? types_unqualified ( t.types, type ) : plain;
@@ -263,7 +269,7 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 
 	}
 
-	if ( complex_part ( t, wanted ) != 0 && !convert_same_unqualified ( t, value.type, wanted ) )
+	if ( broad_vectors_as_value ( t, wanted ) && !convert_same_unqualified ( t, value.type, wanted ) )
 		value = convert_to ( t, value, wanted, place, false );
 	else if ( types_is_record ( t.types, type ) && initialize_constructors ( t, wanted ) < 0 )
 		value = initialize_as_class ( t, wanted, value, false, place );

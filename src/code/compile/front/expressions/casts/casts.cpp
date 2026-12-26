@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/casts/casts.h"
+#include "code/compile/front/broad_vectors/broad_vectors.h"
 #include "code/compile/front/complex_values/complex_values.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -120,7 +121,7 @@ code::operand code::expressions_cast ( translation& t, int32_t type, const opera
 
 	}
 
-	if ( complex_part ( t, type ) != 0 )
+	if ( complex_part ( t, type ) != 0 || broad_vectors_match ( t, value.type, type, true ) )
 		return convert_to ( t, value, type, place, true );
 
 	if ( target.kind == type_kind::RECORD ) {
@@ -375,6 +376,11 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t given,
 			return expressions_is_bad ( value ) ? value : convert_to ( t, value, type, place, false );
 
 		}
+
+		const type_entry shape = types_at ( t.types, types_unqualified ( t.types, type ) );
+
+		if ( shape.kind == type_kind::ARRAY && shape.length < 0 )
+			type = types_array ( t.types, shape.base, initialize_count ( t, shape.base ) );
 
 		operand made = expressions_temporary ( t, type, place );
 
