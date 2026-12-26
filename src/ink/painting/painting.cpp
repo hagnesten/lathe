@@ -1,20 +1,27 @@
 #include "ink/painting/painting.h"
+#include "ink/mixing/mixing.h"
 #include "jobs/loops/loops.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/scalar/scalar.h"
 
-bool ink::painting_run ( const drawing& of, int32_t width, int32_t height, uint8_t* rgba, jobs::pool* on ) {
+bool ink::painting_run ( const drawing& of, int32_t width, int32_t height, uint8_t* rgba, jobs::pool* on, const drawing* whole ) {
 
 	if ( width <= 0 || height <= 0 || width > PAINTING_SIDE_MOST || height > PAINTING_SIDE_MOST || !( of.width > 0.0f ) || !( of.height > 0.0f ) )
 		return false;
 
 	paint_job job;
-	int32_t bands = ( height + PAINTING_BAND - 1 ) / PAINTING_BAND;
 
 	job.of = &of;
+	job.whole = whole ? whole : &of;
 	job.width = width;
 	job.height = height;
 	job.rgba = rgba;
+	job.reach_x = static_cast < int32_t > ( stock::min ( stock::ceil ( of.reach * static_cast < float > ( width ) / of.width ), PAINTING_REACH_MOST ) );
+	job.reach_y = static_cast < int32_t > ( stock::min ( stock::ceil ( of.reach * static_cast < float > ( height ) / of.height ), PAINTING_REACH_MOST ) );
+	job.band = stock::max ( PAINTING_BAND, job.reach_y );
+	painting_tiles ( job );
+
+	int32_t bands = ( height + job.band - 1 ) / job.band;
 
 	if ( on )
 		jobs::parallel_for ( *on, bands, 1, [ & ] ( const jobs::piece& part ) { painting_bands ( job, static_cast < int32_t > ( part.begin ), static_cast < int32_t > ( part.end ) ); } );
@@ -24,6 +31,27 @@ bool ink::painting_run ( const drawing& of, int32_t width, int32_t height, uint8
 	painting_edges ( width, height, rgba );
 
 	return true;
+
+}
+
+void ink::painting_tiles ( paint_job& job ) {
+
+	int32_t most = job.of->tiles.count ( ) > PAINTING_TILES_MANY ? PAINTING_TILE_LESS : PAINTING_TILE_MOST;
+	float scale = stock::max ( static_cast < float > ( job.width ) / job.of->width, static_cast < float > ( job.height ) / job.of->height );
+
+	for ( const drawing& one : job.of->tiles ) {
+
+		sheet made;
+		sheet_level level;
+
+		level.width = stock::clamp ( static_cast < int32_t > ( stock::ceil ( stock::min ( one.width * one.density * scale, 1.0f * most ) ) ), 1, most );
+		level.height = stock::clamp ( static_cast < int32_t > ( stock::ceil ( stock::min ( one.height * one.density * scale, 1.0f * most ) ) ), 1, most );
+		level.rgba.fill ( level.width * level.height * 4, 0 );
+		painting_run ( one, level.width, level.height, level.rgba.data ( ), nullptr, job.whole );
+		made.levels.push ( stock::move ( level ) );
+		job.tiles.push ( stock::move ( made ) );
+
+	}
 
 }
 
@@ -73,9 +101,13 @@ void ink::painting_bands ( const paint_job& job, int32_t first, int32_t last ) {
 
 		sweep_box band;
 
-		band.top = i * PAINTING_BAND;
+		band.top = i * job.band;
 		band.width = job.width;
-		band.height = stock::min ( job.height - band.top, PAINTING_BAND );
+		band.height = stock::min ( job.height - band.top, job.band );
+		band.left = -job.reach_x;
+		band.top -= job.reach_y;
+		band.width += job.reach_x * 2;
+		band.height += job.reach_y * 2;
 		painting_band ( job, band, work );
 
 	}
@@ -113,7 +145,7 @@ void ink::painting_band ( const paint_job& job, const sweep_box& band, paint_wor
 
 		if ( one.kind == item_kind::SHAPE ) {
 
-			painting_shape ( one, scale, band, work, work.layers [ at ] );
+			painting_shape ( job, one, scale, band, work, work.layers [ at ] );
 
 			continue;
 
@@ -121,35 +153,58 @@ void ink::painting_band ( const paint_job& job, const sweep_box& band, paint_wor
 
 		if ( depth > 0 && depth <= PAINTING_LAYERS_MOST ) {
 
-			if ( one.cut >= 0 )
+			const stock::list < float >* mask = one.cut >= 0 ? &work.mask : nullptr;
+
+			if ( mask )
 				painting_mask ( job.of->cuts [ one.cut ], scale, band, work );
 
-			painting_lay ( work.layers [ depth ], one.opacity, one.cut >= 0 ? &work.mask : nullptr, work.layers [ depth - 1 ] );
+			if ( one.kind == item_kind::FILTER && one.effect >= 0 ) {
+
+				effects_run ( job.of->effects [ one.effect ], scale.xx, scale.yy, band.width, band.height, work.layers [ depth ], work.effects );
+
+				for ( int32_t i = 0; mask && i < values; i++ )
+					work.layers [ depth ].pixels [ i ] *= work.mask [ i / 4 ];
+
+			} else if ( one.kind == item_kind::MASK ) {
+
+				painting_hide ( work.layers [ depth ], one.alpha, mask, work.layers [ depth - 1 ] );
+
+			} else if ( one.kind == item_kind::CLOSE ) {
+
+				painting_lay ( work.layers [ depth ], one.opacity, mask, one.mix, work.layers [ depth - 1 ] );
+
+			}
 
 		}
+
+		if ( one.kind == item_kind::FILTER )
+			continue;
 
 		depth = stock::max ( depth - 1, 0 );
 
 	}
 
-	const float* from = work.layers [ 0 ].pixels.data ( );
-	uint8_t* to = job.rgba + static_cast < int64_t > ( band.top ) * job.width * 4;
+	int32_t first = band.top + job.reach_y;
+	int32_t rows = band.height - job.reach_y * 2;
 
-	for ( int32_t i = 0; i < values; i += 4 ) {
+	for ( int32_t place = 0; place < rows * job.width; place++ ) {
 
-		float alpha = from [ i + 3 ];
+		const float* from = work.layers [ 0 ].pixels.data ( ) + ( static_cast < int64_t > ( place / job.width + job.reach_y ) * band.width + place % job.width + job.reach_x ) * 4;
+		uint8_t* to = job.rgba + ( static_cast < int64_t > ( first ) * job.width + place ) * 4;
+
+		float alpha = from [ 3 ];
 		float up = alpha > 0.0f ? 255.0f / alpha : 0.0f;
 
 		for ( int32_t k = 0; k < 3; k++ )
-			to [ i + k ] = static_cast < uint8_t > ( stock::min ( from [ i + k ] * up, 255.0f ) + 0.5f );
+			to [ k ] = static_cast < uint8_t > ( stock::min ( from [ k ] * up, 255.0f ) + 0.5f );
 
-		to [ i + 3 ] = static_cast < uint8_t > ( stock::min ( alpha, 1.0f ) * 255.0f + 0.5f );
+		to [ 3 ] = static_cast < uint8_t > ( stock::min ( alpha, 1.0f ) * 255.0f + 0.5f );
 
 	}
 
 }
 
-void ink::painting_shape ( const item& one, const fonts::placement& scale, const sweep_box& band, paint_work& work, paint_layer& into ) {
+void ink::painting_shape ( const paint_job& job, const item& one, const fonts::placement& scale, const sweep_box& band, paint_work& work, paint_layer& into ) {
 
 	fonts::placement where = placement_joined ( scale, one.where );
 	fonts::placement back;
@@ -165,7 +220,7 @@ void ink::painting_shape ( const item& one, const fonts::placement& scale, const
 		if ( sweeps_bounds ( work.line, band, box ) ) {
 
 			sweeps_cover ( work.line, box, one.odd, work.cells, work.cover );
-			painting_fill ( one.fill, back, box, band, work.cover, into );
+			painting_fill ( job, one.fill, back, box, band, work.cover, into );
 
 		}
 
@@ -190,19 +245,26 @@ void ink::painting_shape ( const item& one, const fonts::placement& scale, const
 		return;
 
 	sweeps_cover ( work.swept, box, false, work.cells, work.cover );
-	painting_fill ( one.stroke, back, box, band, work.cover, into );
+	painting_fill ( job, one.stroke, back, box, band, work.cover, into );
 
 }
 
-void ink::painting_fill ( const paint& with, const fonts::placement& back, const sweep_box& box, const sweep_box& band, const stock::list < float >& cover, paint_layer& into ) {
+void ink::painting_fill ( const paint_job& job, const paint& with, const fonts::placement& back, const sweep_box& box, const sweep_box& band, const stock::list < float >& cover, paint_layer& into ) {
 
 	fonts::placement inward = placement_joined ( with.back, back );
 	float color [ 4 ] = { with.color [ 0 ], with.color [ 1 ], with.color [ 2 ], with.color [ 3 ] };
+	bool pictured = with.kind == paint_kind::PICTURE || with.kind == paint_kind::TILE;
+	const stock::list < sheet >& sheets = with.kind == paint_kind::TILE ? job.tiles : job.whole->sheets;
+	const sheet* shown = pictured && with.sheet >= 0 && with.sheet < sheets.count ( ) ? &sheets [ with.sheet ] : nullptr;
+	float far = shown ? stock::max ( stock::sqrt ( inward.xx * inward.xx + inward.yx * inward.yx ) / with.to.x * static_cast < float > ( shown->levels [ 0 ].width ), stock::sqrt ( inward.xy * inward.xy + inward.yy * inward.yy ) / with.to.y * static_cast < float > ( shown->levels [ 0 ].height ) ) : 0.0f;
+
+	if ( pictured && !shown )
+		return;
 
 	for ( int32_t y = 0; y < box.height; y++ ) {
 
 		const float* covered = cover.data ( ) + static_cast < int64_t > ( y ) * box.width;
-		float* to = into.pixels.data ( ) + ( static_cast < int64_t > ( box.top - band.top + y ) * band.width + box.left ) * 4;
+		float* to = into.pixels.data ( ) + ( static_cast < int64_t > ( box.top - band.top + y ) * band.width + box.left - band.left ) * 4;
 
 		for ( int32_t x = 0; x < box.width; x++, to += 4 ) {
 
@@ -213,7 +275,10 @@ void ink::painting_fill ( const paint& with, const fonts::placement& back, const
 
 				fonts::point at = fonts::placement_apply ( inward, static_cast < float > ( box.left + x ) + 0.5f, static_cast < float > ( box.top + y ) + 0.5f );
 
-				painting_color ( with, at.x, at.y, color );
+				if ( shown )
+					painting_sheet ( *shown, with, at.x, at.y, far, color );
+				else
+					painting_color ( with, at.x, at.y, color );
 
 			}
 
@@ -228,6 +293,66 @@ void ink::painting_fill ( const paint& with, const fonts::placement& back, const
 		}
 
 	}
+
+}
+
+const uint8_t* ink::painting_texel ( const sheet_level& of, int32_t x, int32_t y, bool again ) {
+
+	x = again ? ( x % of.width + of.width ) % of.width : stock::clamp ( x, 0, of.width - 1 );
+	y = again ? ( y % of.height + of.height ) % of.height : stock::clamp ( y, 0, of.height - 1 );
+
+	return of.rgba.data ( ) + ( static_cast < int64_t > ( y ) * of.width + x ) * 4;
+
+}
+
+void ink::painting_sheet ( const sheet& of, const paint& with, float x, float y, float far, float* out ) {
+
+	int32_t level = 0;
+	bool again = with.spread == paint_spread::REPEAT;
+
+	for ( ; far > PAINTING_FINER && level + 1 < of.levels.count ( ); far *= 0.5f )
+		level++;
+
+	const sheet_level& from = of.levels [ level ];
+	float across = x / with.to.x;
+	float down = y / with.to.y;
+
+	across = ( again ? across - stock::floor ( across ) : stock::clamp ( across, 0.0f, 1.0f ) ) * static_cast < float > ( from.width );
+	down = ( again ? down - stock::floor ( down ) : stock::clamp ( down, 0.0f, 1.0f ) ) * static_cast < float > ( from.height );
+
+	if ( of.sharp && far < 1.0f ) {
+
+		const uint8_t* texel = painting_texel ( from, static_cast < int32_t > ( across ), static_cast < int32_t > ( down ), again );
+
+		for ( int32_t k = 0; k < 4; k++ )
+			out [ k ] = static_cast < float > ( texel [ k ] ) / 255.0f;
+
+		return;
+
+	}
+
+	float left = stock::floor ( across - 0.5f );
+	float top = stock::floor ( down - 0.5f );
+	float part_x = across - 0.5f - left;
+	float part_y = down - 0.5f - top;
+	float made [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+	for ( int32_t corner = 0; corner < 4; corner++ ) {
+
+		const uint8_t* texel = painting_texel ( from, static_cast < int32_t > ( left ) + ( corner & 1 ), static_cast < int32_t > ( top ) + ( corner >> 1 ), again );
+		float share = ( corner & 1 ? part_x : 1.0f - part_x ) * ( corner >> 1 ? part_y : 1.0f - part_y ) * static_cast < float > ( texel [ 3 ] ) / 255.0f;
+
+		for ( int32_t k = 0; k < 3; k++ )
+			made [ k ] += static_cast < float > ( texel [ k ] ) * share / 255.0f;
+
+		made [ 3 ] += share;
+
+	}
+
+	for ( int32_t k = 0; k < 3; k++ )
+		out [ k ] = made [ 3 ] > 0.0f ? made [ k ] / made [ 3 ] : 0.0f;
+
+	out [ 3 ] = made [ 3 ];
 
 }
 
@@ -311,7 +436,7 @@ void ink::painting_mask ( const cutout& cut, const fonts::placement& scale, cons
 		for ( int32_t y = 0; y < box.height; y++ ) {
 
 			const float* covered = work.cover.data ( ) + static_cast < int64_t > ( y ) * box.width;
-			float* to = work.mask.data ( ) + static_cast < int64_t > ( box.top - band.top + y ) * band.width + box.left;
+			float* to = work.mask.data ( ) + static_cast < int64_t > ( box.top - band.top + y ) * band.width + box.left - band.left;
 
 			for ( int32_t x = 0; x < box.width; x++ )
 				to [ x ] += covered [ x ] * ( 1.0f - to [ x ] );
@@ -322,7 +447,7 @@ void ink::painting_mask ( const cutout& cut, const fonts::placement& scale, cons
 
 }
 
-void ink::painting_lay ( const paint_layer& from, float opacity, const stock::list < float >* mask, paint_layer& into ) {
+void ink::painting_lay ( const paint_layer& from, float opacity, const stock::list < float >* mask, mix_kind how, paint_layer& into ) {
 
 	const float* above = from.pixels.data ( );
 	float* to = into.pixels.data ( );
@@ -335,10 +460,26 @@ void ink::painting_lay ( const paint_layer& from, float opacity, const stock::li
 		if ( share <= 0.0f || above [ 3 ] <= 0.0f )
 			continue;
 
-		float under = 1.0f - above [ 3 ] * share;
+		mixing_lay ( how, above, share, to );
+
+	}
+
+}
+
+void ink::painting_hide ( const paint_layer& by, bool alpha, const stock::list < float >* mask, paint_layer& into ) {
+
+	const float* above = by.pixels.data ( );
+	float* to = into.pixels.data ( );
+	int32_t pixels = into.pixels.count ( ) / 4;
+
+	for ( int32_t i = 0; i < pixels; i++, above += 4, to += 4 ) {
+
+		float share = alpha ? above [ 3 ] : above [ 0 ] * PAINTING_RED + above [ 1 ] * PAINTING_GREEN + above [ 2 ] * PAINTING_BLUE;
+
+		share *= mask ? ( *mask ) [ i ] : 1.0f;
 
 		for ( int32_t k = 0; k < 4; k++ )
-			to [ k ] = above [ k ] * share + to [ k ] * under;
+			to [ k ] *= share;
 
 	}
 

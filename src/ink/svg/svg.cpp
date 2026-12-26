@@ -1,5 +1,8 @@
 #include "ink/svg/svg.h"
+#include "ink/mixing/mixing.h"
 #include "ink/painting/painting.h"
+#include "ink/svg_effects/svg_effects.h"
+#include "ink/svg_parts/svg_parts.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -59,6 +62,7 @@ bool ink::svg_read ( const uint8_t* bytes, int64_t size, drawing& out, stock::te
 	const char* high = svg_attribute ( reader, 0, "height" );
 
 	reader.into = &out;
+	reader.whole = &out;
 	out.width = svg_length ( reader, 0, "width", viewed ? view [ 2 ] : SVG_PLAIN_SIDE, 0.0f );
 	out.height = svg_length ( reader, 0, "height", viewed ? view [ 3 ] : SVG_PLAIN_SIDE, 0.0f );
 
@@ -97,6 +101,7 @@ bool ink::svg_read ( const uint8_t* bytes, int64_t size, drawing& out, stock::te
 	svg_look_read ( reader, 0, look );
 	svg_view ( reader, 0, out.width, out.height, where );
 	svg_children ( reader, 0, where, look, 0 );
+	out.reach = reader.reach;
 
 	return true;
 
@@ -421,8 +426,8 @@ void ink::svg_leave_out ( svg_reader& reader, const char* what ) {
 
 	stock::text named ( what );
 
-	if ( !reader.into->left_out.has ( named ) )
-		reader.into->left_out.push ( named );
+	if ( !reader.whole->left_out.has ( named ) )
+		reader.whole->left_out.push ( named );
 
 }
 
@@ -483,6 +488,24 @@ void ink::svg_look_read ( svg_reader& reader, int32_t node, svg_look& look ) {
 
 	if ( svg_value ( reader, node, "stroke", value ) && !( value == "inherit" ) )
 		look.stroke = value;
+
+	if ( look.fill == "context-fill" || look.fill == "context-stroke" )
+		look.fill = stock::text ( look.context [ look.fill == "context-stroke" ? 1 : 0 ] );
+
+	if ( look.stroke == "context-fill" || look.stroke == "context-stroke" )
+		look.stroke = stock::text ( look.context [ look.stroke == "context-stroke" ? 1 : 0 ] );
+
+	const char* places [ 3 ] = { "marker-start", "marker-mid", "marker-end" };
+	bool all = svg_value ( reader, node, "marker", value );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		stock::text own;
+
+		if ( svg_value ( reader, node, places [ i ], own ) || all )
+			look.markers [ i ] = own.empty ( ) ? value : own;
+
+	}
 
 	if ( svg_value ( reader, node, "fill-opacity", value ) )
 		look.fill_strength = words_share ( value.get ( ), look.fill_strength );
@@ -607,11 +630,11 @@ void ink::svg_children ( svg_reader& reader, int32_t node, const fonts::placemen
 
 void ink::svg_walk ( svg_reader& reader, int32_t node, const fonts::placement& where, const svg_look& look, int32_t depth ) {
 
-	const char* skipped [ 13 ] = { "defs", "symbol", "clipPath", "linearGradient", "radialGradient", "style", "title", "desc", "metadata", "sodipodi:namedview", "script", "marker", "filter" };
-	const char* missing [ 5 ] [ 2 ] = { { "text", "text" }, { "image", "pictures inside it" }, { "mask", "masks" }, { "pattern", "patterns" }, { "foreignObject", "foreign objects" } };
+	const char* skipped [ 15 ] = { "defs", "symbol", "clipPath", "linearGradient", "radialGradient", "style", "title", "desc", "metadata", "sodipodi:namedview", "script", "marker", "filter", "mask", "pattern" };
+	const char* missing [ 2 ] [ 2 ] = { { "text", "text" }, { "foreignObject", "foreign objects" } };
 	const char* name = svg_name ( reader, node );
 
-	if ( depth > SVG_DEPTH_MOST || reader.into->items.count ( ) >= SVG_ITEMS_MOST || reader.copies > SVG_ITEMS_MOST ) {
+	if ( depth > SVG_DEPTH_MOST || reader.into->items.count ( ) >= SVG_ITEMS_MOST || reader.copies > SVG_ITEMS_MOST || ++reader.walked > SVG_WALKS_MOST ) {
 
 		svg_leave_out ( reader, "parts nested or repeated too often" );
 
@@ -655,23 +678,31 @@ void ink::svg_walk ( svg_reader& reader, int32_t node, const fonts::placement& w
 
 	}
 
-	if ( svg_value ( reader, node, "mask", value ) && !( value == "none" ) )
-		svg_leave_out ( reader, "masks" );
+	int32_t mask = svg_part ( reader, node, "mask", "mask" );
+	int32_t filter = svg_part ( reader, node, "filter", "filter" );
+	int32_t began = reader.into->items.count ( );
+	mix_kind mix = mix_kind::NORMAL;
+	bool picture = stock::equal ( name, "image" );
 
-	if ( svg_value ( reader, node, "filter", value ) && !( value == "none" ) )
-		svg_leave_out ( reader, "filters" );
+	if ( svg_value ( reader, node, "mix-blend-mode", value ) )
+		mixing_named ( value.get ( ), mix );
 
 	path line;
+	fonts::placement seen = placed;
 	bool shape = svg_shape ( reader, node, line );
 	bool group = stock::equal ( name, "g" ) || stock::equal ( name, "a" ) || stock::equal ( name, "switch" ) || stock::equal ( name, "svg" ) || stock::equal ( name, "use" );
 	float opacity = svg_value ( reader, node, "opacity", value ) ? words_share ( value.get ( ), 1.0f ) : 1.0f;
 	int32_t cut = svg_value ( reader, node, "clip-path", value ) && !( value == "none" ) ? svg_cut ( reader, value, shape ? &line : nullptr, placed ) : -1;
 
-	if ( ( !shape && !group ) || opacity <= 0.0f )
+	if ( ( !shape && !group && !picture ) || opacity <= 0.0f )
 		return;
 
 	bool both = shape && !( own.fill == "none" ) && !( own.stroke == "none" );
-	bool layered = cut >= 0 || ( opacity < 1.0f && ( group || both ) );
+	bool marked = !own.markers [ 0 ].empty ( ) || !own.markers [ 1 ].empty ( ) || !own.markers [ 2 ].empty ( );
+	bool layered = cut >= 0 || mask != XML_NO_NODE || filter != XML_NO_NODE || mix != mix_kind::NORMAL || ( opacity < 1.0f && ( group || both || ( shape && marked ) ) );
+	float reach = reader.reach;
+
+	reader.reach = 0.0f;
 
 	if ( layered ) {
 
@@ -686,6 +717,14 @@ void ink::svg_walk ( svg_reader& reader, int32_t node, const fonts::placement& w
 
 		if ( !own.hidden )
 			svg_draw ( reader, line, placed, own, layered ? 1.0f : opacity );
+
+		if ( !own.hidden && marked && !stock::equal ( name, "rect" ) && !stock::equal ( name, "circle" ) && !stock::equal ( name, "ellipse" ) )
+			svg_parts_markers ( reader, line, placed, own, depth );
+
+	} else if ( picture ) {
+
+		if ( !own.hidden )
+			svg_parts_picture ( reader, node, placed, layered ? 1.0f : opacity );
 
 	} else if ( stock::equal ( name, "use" ) ) {
 
@@ -733,13 +772,43 @@ void ink::svg_walk ( svg_reader& reader, int32_t node, const fonts::placement& w
 	if ( layered ) {
 
 		item closed;
+		fonts::extent box;
 
+		if ( filter != XML_NO_NODE || mask != XML_NO_NODE )
+			box = svg_parts_extent ( reader, began, seen );
+
+		if ( filter != XML_NO_NODE ) {
+
+			item changed;
+
+			changed.kind = item_kind::FILTER;
+			changed.effect = svg_effects_read ( reader, filter, seen );
+			changed.cut = svg_parts_region ( reader, filter, "filterUnits", box, seen );
+			reader.into->items.push ( stock::move ( changed ) );
+
+		}
+
+		if ( mask != XML_NO_NODE )
+			svg_parts_mask ( reader, mask, box, seen, depth );
+
+		closed.mix = mix;
 		closed.kind = item_kind::CLOSE;
 		closed.opacity = opacity;
 		closed.cut = cut;
 		reader.into->items.push ( stock::move ( closed ) );
 
 	}
+
+	reader.reach = stock::max ( reader.reach, reach );
+
+}
+
+int32_t ink::svg_part ( const svg_reader& reader, int32_t node, const char* name, const char* kind ) {
+
+	stock::text value;
+	int32_t found = svg_value ( reader, node, name, value ) && value.starts ( "url" ) ? svg_target ( reader, value.get ( ) ) : XML_NO_NODE;
+
+	return found != XML_NO_NODE && stock::equal ( svg_name ( reader, found ), kind ) ? found : XML_NO_NODE;
 
 }
 
@@ -842,6 +911,9 @@ void ink::svg_paint ( svg_reader& reader, const stock::text& words, const svg_lo
 
 		int32_t target = svg_target ( reader, words.get ( ) );
 
+		if ( target != XML_NO_NODE && stock::equal ( svg_name ( reader, target ), "pattern" ) && svg_parts_pattern ( reader, target, line, where, out ) )
+			return;
+
 		if ( target != XML_NO_NODE && svg_gradient ( reader, target, line, where, out ) )
 			return;
 
@@ -892,7 +964,7 @@ bool ink::svg_gradient ( svg_reader& reader, int32_t node, const path& line, con
 
 	if ( !round && !stock::equal ( svg_name ( reader, node ), "linearGradient" ) ) {
 
-		svg_leave_out ( reader, stock::equal ( svg_name ( reader, node ), "pattern" ) ? "patterns" : "a paint that is not a gradient" );
+		svg_leave_out ( reader, "a paint that is not a gradient or a pattern" );
 
 		return false;
 

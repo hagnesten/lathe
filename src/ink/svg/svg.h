@@ -11,6 +11,7 @@
 
 #define SVG_DEPTH_MOST 64
 #define SVG_ITEMS_MOST 65536
+#define SVG_WALKS_MOST 524288
 #define SVG_HEAD_MOST 4096
 #define SVG_SIDE_MOST 16384.0f
 #define SVG_PLAIN_SIDE 300.0f
@@ -46,6 +47,8 @@ namespace ink {
 		bool odd = false;
 		bool cut_odd = false;
 		bool hidden = false;
+		stock::text markers [ 3 ];
+		stock::text context [ 2 ];
 
 	};
 
@@ -59,6 +62,12 @@ namespace ink {
 		float wide = 0.0f;
 		float high = 0.0f;
 		int32_t copies = 0;
+		int32_t walked = 0;
+		int32_t deep = 0;
+		float reach = 0.0f;
+		int64_t sheet_bytes = 0;
+		drawing* whole = nullptr;
+		stock::table < int32_t, int32_t > shown;
 
 	};
 
@@ -103,6 +112,8 @@ namespace ink {
 	bool svg_shape ( const svg_reader& reader, int32_t node, path& out );
 
 	void svg_draw ( svg_reader& reader, const path& line, const fonts::placement& where, const svg_look& look, float opacity );
+
+	int32_t svg_part ( const svg_reader& reader, int32_t node, const char* name, const char* kind );
 
 	void svg_paint ( svg_reader& reader, const stock::text& words, const svg_look& look, const path& line, const fonts::placement& where, paint& out );
 

@@ -2749,14 +2749,26 @@
     <Filter Include="src\ink\drawing">
       <UniqueIdentifier>{0742F299-9A56-DA71-A8D9-B301023198E3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ink\effects">
+      <UniqueIdentifier>{BCEA0A7E-E39E-5373-B068-0CA75DF9DAA3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ink\letters">
       <UniqueIdentifier>{4B1E57C5-EE9E-5510-A523-6E3EBEA71847}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ink\mixing">
+      <UniqueIdentifier>{3DCE2A29-3ADC-5CCB-A7F5-E385693515A8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ink\painting">
       <UniqueIdentifier>{70ACAEC3-0F8B-2928-56DE-9C7A6703A587}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ink\svg">
       <UniqueIdentifier>{8924D8AA-1E03-2A54-F5ED-A767A723903E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ink\svg_effects">
+      <UniqueIdentifier>{C31A6B0F-8C9A-542C-9DFF-6D19A2A6D4E4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ink\svg_parts">
+      <UniqueIdentifier>{19E442DB-608F-542B-9115-C6F6B953BDA2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ink\sweeps">
       <UniqueIdentifier>{8F0F54BC-505F-B145-FA17-3481A6C50469}</UniqueIdentifier>
@@ -9327,14 +9339,26 @@
     <ClCompile Include="src\ink\drawing\drawing.cpp">
       <Filter>src\ink\drawing</Filter>
     </ClCompile>
+    <ClCompile Include="src\ink\effects\effects.cpp">
+      <Filter>src\ink\effects</Filter>
+    </ClCompile>
     <ClCompile Include="src\ink\letters\letters.cpp">
       <Filter>src\ink\letters</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ink\mixing\mixing.cpp">
+      <Filter>src\ink\mixing</Filter>
     </ClCompile>
     <ClCompile Include="src\ink\painting\painting.cpp">
       <Filter>src\ink\painting</Filter>
     </ClCompile>
     <ClCompile Include="src\ink\svg\svg.cpp">
       <Filter>src\ink\svg</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ink\svg_effects\svg_effects.cpp">
+      <Filter>src\ink\svg_effects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ink\svg_parts\svg_parts.cpp">
+      <Filter>src\ink\svg_parts</Filter>
     </ClCompile>
     <ClCompile Include="src\ink\sweeps\sweeps.cpp">
       <Filter>src\ink\sweeps</Filter>
@@ -15557,14 +15581,26 @@
     <ClInclude Include="src\ink\drawing\drawing.h">
       <Filter>src\ink\drawing</Filter>
     </ClInclude>
+    <ClInclude Include="src\ink\effects\effects.h">
+      <Filter>src\ink\effects</Filter>
+    </ClInclude>
     <ClInclude Include="src\ink\letters\letters.h">
       <Filter>src\ink\letters</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ink\mixing\mixing.h">
+      <Filter>src\ink\mixing</Filter>
     </ClInclude>
     <ClInclude Include="src\ink\painting\painting.h">
       <Filter>src\ink\painting</Filter>
     </ClInclude>
     <ClInclude Include="src\ink\svg\svg.h">
       <Filter>src\ink\svg</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ink\svg_effects\svg_effects.h">
+      <Filter>src\ink\svg_effects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ink\svg_parts\svg_parts.h">
+      <Filter>src\ink\svg_parts</Filter>
     </ClInclude>
     <ClInclude Include="src\ink\sweeps\sweeps.h">
       <Filter>src\ink\sweeps</Filter>

@@ -250,12 +250,16 @@ An `.svg` drawing works wherever a picture does. A sprite, a skin or a ribbon th
 | Part | Read |
 | --- | --- |
 | Shapes | `path` with every command, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `g`, `use`, `symbol`, nested `svg` |
-| Paint | colors by name, `#`, `rgb` and `hsl`; linear and radial gradients with their transforms, spreads and inherited stops; opacity of fills, lines, shapes and groups; both fill rules |
+| Paint | colors by name, `#`, `rgb` and `hsl`; linear and radial gradients with their transforms, spreads and inherited stops; patterns; opacity of fills, lines, shapes and groups; both fill rules |
 | Lines | width, joins, caps, miter limit and dashes |
-| Clips | `clipPath` with any of the shapes |
+| Clips and masks | `clipPath` with any of the shapes; `mask` by brightness or by alpha |
+| Pictures | `image` with a PNG, JPEG or any other picture kept inside the file, and `image-rendering: pixelated` |
+| Arrows | `marker` at the start, the corners and the end of a line, turned along it |
+| Filters | Blur, drop shadow, offset, flood, color matrix, component transfer, blend, composite, merge and morphology, in screen colors or linear light |
+| Mixing | `mix-blend-mode` with all 16 modes |
 | Styles | attributes, `style`, and `<style>` rules for a kind, a class or an id |
 
-Text, pictures inside the file, masks, patterns, filters and markers are left out, and the rest is drawn; turn text into paths before saving.
+Text is left out, because its font would differ from computer to computer; turn text into paths before saving. Left out too are pictures that lie beside the file, other filter steps such as turbulence and lighting, and styles for nested names. The rest of the drawing is drawn. Large blurs take time: a drawing of 4000 by 3200 pixels with a soft shadow over all of it takes several seconds in the background, during which its smaller size shows (`src/ink`).
 
 ## HDR and OpenEXR
 

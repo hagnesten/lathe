@@ -5,6 +5,10 @@
 #include "stock/strings/text/text.h"
 #include "fonts/outline/path/path.h"
 
+#define EFFECT_SOURCE -1
+#define EFFECT_SHADOW -2
+#define EFFECT_NOTHING -3
+
 namespace ink {
 
 	enum class paint_kind : uint8_t {
@@ -13,7 +17,9 @@ namespace ink {
 		FLAT,
 		LINE,
 		ROUND,
-		TURN
+		TURN,
+		PICTURE,
+		TILE
 
 	};
 
@@ -45,7 +51,51 @@ namespace ink {
 
 		SHAPE,
 		OPEN,
-		CLOSE
+		CLOSE,
+		MASK,
+		FILTER
+
+	};
+
+	enum class mix_kind : uint8_t {
+
+		NORMAL,
+		MULTIPLY,
+		SCREEN,
+		OVERLAY,
+		DARKEN,
+		LIGHTEN,
+		DODGE,
+		BURN,
+		HARD_LIGHT,
+		SOFT_LIGHT,
+		DIFFERENCE,
+		EXCLUSION,
+		HUE,
+		SATURATION,
+		COLOR,
+		LUMINOSITY
+
+	};
+
+	enum class effect_kind : uint8_t {
+
+		KEEP,
+		BLUR,
+		MOVE,
+		FLOOD,
+		COLORS,
+		CURVES,
+		MIX,
+		OVER,
+		INSIDE,
+		OUTSIDE,
+		ATOP,
+		EITHER,
+		SUM,
+		MERGE,
+		THIN,
+		THICK
 
 	};
 
@@ -66,6 +116,7 @@ namespace ink {
 		fonts::point from;
 		fonts::point to;
 		float radius = 0.0f;
+		int32_t sheet = -1;
 		stock::list < paint_stop > stops;
 
 	};
@@ -102,6 +153,40 @@ namespace ink {
 
 	};
 
+	struct effect_step {
+
+		effect_kind kind = effect_kind::KEEP;
+		mix_kind mix = mix_kind::NORMAL;
+		bool light = false;
+		int32_t from = EFFECT_SOURCE;
+		int32_t under = EFFECT_SOURCE;
+		float values [ 20 ] = { };
+		stock::list < int32_t > more;
+		stock::list < float > curves;
+
+	};
+
+	struct effect {
+
+		stock::list < effect_step > steps;
+
+	};
+
+	struct sheet_level {
+
+		int32_t width = 0;
+		int32_t height = 0;
+		stock::list < uint8_t > rgba;
+
+	};
+
+	struct sheet {
+
+		stock::list < sheet_level > levels;
+		bool sharp = false;
+
+	};
+
 	struct item {
 
 		item_kind kind = item_kind::SHAPE;
@@ -113,6 +198,9 @@ namespace ink {
 		bool odd = false;
 		float opacity = 1.0f;
 		int32_t cut = -1;
+		int32_t effect = -1;
+		mix_kind mix = mix_kind::NORMAL;
+		bool alpha = false;
 
 	};
 
@@ -122,6 +210,11 @@ namespace ink {
 		float height = 0.0f;
 		stock::list < item > items;
 		stock::list < cutout > cuts;
+		stock::list < effect > effects;
+		stock::list < sheet > sheets;
+		stock::list < drawing > tiles;
+		float density = 1.0f;
+		float reach = 0.0f;
 		stock::list < stock::text > left_out;
 
 	};

@@ -883,9 +883,13 @@ SOURCES = \
 	src/image/webp/tables/tables.cpp \
 	src/image/webp/transforms/transforms.cpp \
 	src/ink/drawing/drawing.cpp \
+	src/ink/effects/effects.cpp \
 	src/ink/letters/letters.cpp \
+	src/ink/mixing/mixing.cpp \
 	src/ink/painting/painting.cpp \
 	src/ink/svg/svg.cpp \
+	src/ink/svg_effects/svg_effects.cpp \
+	src/ink/svg_parts/svg_parts.cpp \
 	src/ink/sweeps/sweeps.cpp \
 	src/ink/words/words.cpp \
 	src/input/actions/actions.cpp \
@@ -2989,9 +2993,13 @@ HEADERS = \
 	src/image/webp/tables/tables.h \
 	src/image/webp/transforms/transforms.h \
 	src/ink/drawing/drawing.h \
+	src/ink/effects/effects.h \
 	src/ink/letters/letters.h \
+	src/ink/mixing/mixing.h \
 	src/ink/painting/painting.h \
 	src/ink/svg/svg.h \
+	src/ink/svg_effects/svg_effects.h \
+	src/ink/svg_parts/svg_parts.h \
 	src/ink/sweeps/sweeps.h \
 	src/ink/words/words.h \
 	src/input/actions/actions.h \

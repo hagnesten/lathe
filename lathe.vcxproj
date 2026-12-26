@@ -3288,7 +3288,15 @@
       <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
       <lathe_quick_part>src/ink/drawing/drawing.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\ink\effects\effects.cpp">
+      <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
+      <lathe_quick_part>src/ink/drawing/drawing.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\ink\letters\letters.cpp">
+      <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
+      <lathe_quick_part>src/ink/drawing/drawing.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\ink\mixing\mixing.cpp">
       <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
       <lathe_quick_part>src/ink/drawing/drawing.cpp</lathe_quick_part>
     </ClCompile>
@@ -3297,6 +3305,14 @@
       <lathe_quick_part>src/ink/drawing/drawing.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ink\svg\svg.cpp">
+      <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
+      <lathe_quick_part>src/ink/drawing/drawing.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\ink\svg_effects\svg_effects.cpp">
+      <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
+      <lathe_quick_part>src/ink/drawing/drawing.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\ink\svg_parts\svg_parts.cpp">
       <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
       <lathe_quick_part>src/ink/drawing/drawing.cpp</lathe_quick_part>
     </ClCompile>
@@ -8993,9 +9009,13 @@
     <ClInclude Include="src\image\webp\tables\tables.h" />
     <ClInclude Include="src\image\webp\transforms\transforms.h" />
     <ClInclude Include="src\ink\drawing\drawing.h" />
+    <ClInclude Include="src\ink\effects\effects.h" />
     <ClInclude Include="src\ink\letters\letters.h" />
+    <ClInclude Include="src\ink\mixing\mixing.h" />
     <ClInclude Include="src\ink\painting\painting.h" />
     <ClInclude Include="src\ink\svg\svg.h" />
+    <ClInclude Include="src\ink\svg_effects\svg_effects.h" />
+    <ClInclude Include="src\ink\svg_parts\svg_parts.h" />
     <ClInclude Include="src\ink\sweeps\sweeps.h" />
     <ClInclude Include="src\ink\words\words.h" />
     <ClInclude Include="src\input\actions\actions.h" />
