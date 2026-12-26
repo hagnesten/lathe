@@ -391,7 +391,7 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 	if ( looking_takes ( path ) )
 		return action_line ( "content_look" ).text ( "path", path ).take ( );
 
-	const char* editors [ ] [ 2 ] = { { ".machine", "machine_edit" }, { ".rig", "rig_edit" }, { ".rove", "rove_edit" }, { ".turned", "turned_open" }, { ".cels", "cels_show" } };
+	const char* editors [ ] [ 2 ] = { { ".machine", "machine_edit" }, { ".rig", "rig_edit" }, { ".rove", "rove_edit" }, { ".turned", "turned_open" }, { ".cels", "cels_show" }, { ".mind", "mind_edit" } };
 
 	for ( const char* const* one : editors )
 		if ( path.ends ( one [ 0 ] ) )

@@ -23,6 +23,8 @@ namespace play {
 		stock::text full;
 		stock::list < stock::text > sources;
 		mind_tree made;
+		mind_tree plain;
+		stock::list < int32_t > places;
 		stock::text problem;
 		bool told = false;
 

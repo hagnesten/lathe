@@ -64,7 +64,18 @@ bool play::deciding_load ( const stock::text& path, int32_t inside, decided_file
 	if ( !content::mounting_fetch ( full, "a mind file", MINDS_FILE_MOST, bytes, why ) )
 		return false;
 
-	if ( minds_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out, why ) && deciding_inside ( inside, into, out, why ) )
+	bool read = minds_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out, why );
+
+	if ( read && inside == 0 ) {
+
+		into.plain = out;
+
+		for ( int32_t i = 0; i < out.nodes.count ( ); i++ )
+			into.places.push ( i );
+
+	}
+
+	if ( read && deciding_inside ( inside, into, out, why ) )
 		return true;
 
 	if ( inside == 0 )
@@ -117,6 +128,10 @@ bool play::deciding_inside ( int32_t inside, decided_file& into, mind_tree& out,
 		holder.kind = mind_kind::EACH;
 		minds_put ( out, i + 1, other, 0, holder.depth + 1 );
 		out.stamp = stock::hash_fold ( out.stamp, other.stamp );
+
+		for ( int32_t& place : into.places )
+			place += inside == 0 && place > i ? other.nodes.count ( ) : 0;
+
 		i += other.nodes.count ( );
 
 	}

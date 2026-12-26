@@ -6031,6 +6031,9 @@
     <Filter Include="src\workshop\cutting">
       <UniqueIdentifier>{98CCE916-504B-BD7D-48CF-113E454E9C0F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\deciding">
+      <UniqueIdentifier>{500186F2-774E-DCD3-5EC3-D86437590977}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\declaring">
       <UniqueIdentifier>{6C03E2A1-1EA2-F604-DD78-79C5D40CA56A}</UniqueIdentifier>
     </Filter>
@@ -6639,6 +6642,9 @@
     </Filter>
     <Filter Include="src\workshop\views\curving">
       <UniqueIdentifier>{F8CDFCB8-C672-97F4-AFCA-5DECEDA3260A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\deciding">
+      <UniqueIdentifier>{1AA2F573-3282-048C-66BE-13AAAEED684E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\devices">
       <UniqueIdentifier>{B5AA2F10-18F2-0590-68B3-52AA1A7E702F}</UniqueIdentifier>
@@ -12384,6 +12390,9 @@
     <ClCompile Include="src\workshop\cutting\cutting.cpp">
       <Filter>src\workshop\cutting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\deciding\deciding.cpp">
+      <Filter>src\workshop\deciding</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\declaring\declaring.cpp">
       <Filter>src\workshop\declaring</Filter>
     </ClCompile>
@@ -12983,6 +12992,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\curving\curving.cpp">
       <Filter>src\workshop\views\curving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\deciding\deciding.cpp">
+      <Filter>src\workshop\views\deciding</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\devices\devices.cpp">
       <Filter>src\workshop\views\devices</Filter>
@@ -18953,6 +18965,9 @@
     <ClInclude Include="src\workshop\cutting\cutting.h">
       <Filter>src\workshop\cutting</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\deciding\deciding.h">
+      <Filter>src\workshop\deciding</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\declaring\declaring.h">
       <Filter>src\workshop\declaring</Filter>
     </ClInclude>
@@ -19555,6 +19570,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\curving\curving.h">
       <Filter>src\workshop\views\curving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\deciding\deciding.h">
+      <Filter>src\workshop\views\deciding</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\devices\devices.h">
       <Filter>src\workshop\views\devices</Filter>

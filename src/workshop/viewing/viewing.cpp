@@ -31,6 +31,7 @@
 #include "workshop/views/profiler/profiler.h"
 #include "workshop/views/references/references.h"
 #include "workshop/views/roving/roving.h"
+#include "workshop/views/deciding/deciding.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/settings/settings.h"
 #include "workshop/views/sharing/sharing.h"
@@ -98,7 +99,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::LANGUAGES, "languages", "Languages", "Project", gui::glyph::GLOBE, view_home::MIDDLE, views_languages },
 	{ dock_view::NOTES, "notes", "Notes", "Project", gui::glyph::FLAG, view_home::BELOW, views_notes },
 	{ dock_view::TESTS, "tests", "Tests", "Code", gui::glyph::CHECK, view_home::BELOW, views_trials },
-	{ dock_view::SKETCHES, "sketches", "Sketches", "Debug", gui::glyph::OUTLINE, view_home::BELOW, views_sketches }
+	{ dock_view::SKETCHES, "sketches", "Sketches", "Debug", gui::glyph::OUTLINE, view_home::BELOW, views_sketches },
+	{ dock_view::MIND, "mind", "Mind", "Project", gui::glyph::BRANCH, view_home::BELOW, views_deciding }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

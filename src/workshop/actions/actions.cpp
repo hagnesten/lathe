@@ -126,6 +126,7 @@
 #include "workshop/composing/composing.h"
 #include "workshop/wiring/wiring.h"
 #include "workshop/roving/roving.h"
+#include "workshop/deciding/deciding.h"
 #include "workshop/items/items.h"
 #include "workshop/rehearsing/rehearsing.h"
 #include "workshop/stances/stances.h"
@@ -1119,6 +1120,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	composing_register ( registry );
 	wiring_register ( registry );
 	roving_register ( registry );
+	deciding_register ( registry );
 	rehearsing_register ( registry );
 	items_register ( registry );
 	stances_register ( registry );
