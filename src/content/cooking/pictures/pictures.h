@@ -18,6 +18,10 @@ namespace content {
 
 	bool pictures_fill_clear ( image::picture& changed );
 
+	bool pictures_from_heights ( image::picture& changed, float tall );
+
+	float pictures_height ( const image::picture& from, int32_t x, int32_t y, float instead );
+
 	void pictures_turn_green ( image::picture& changed );
 
 }

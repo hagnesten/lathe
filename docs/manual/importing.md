@@ -16,6 +16,7 @@ A picture, sound, model or font picked in the Content view shows its import sett
 | --- | --- | --- | --- |
 | Picture | `largest` | `full`, `32` to `4096` | Brings the longest side down to this many pixels, averaging in linear light. Smaller pictures stay as they are |
 | Picture | `edges` | `no`, `yes` | Gives fully clear pixels the color of the nearest visible one, so no dark rim shows when the picture is drawn scaled |
+| Picture | `heights` | `no`, `1` to `64` | Makes a normal map of a gray picture of heights, for the `normals` of a sprite or the `bumps` of a material. The number is how many pixels white stands above black. 16-bit and floating-point heights keep their fine steps, and clear pixels are no cliff |
 | Picture | `green` | `no`, `yes` | Turns the green channel over, for normal maps made for the other direction |
 | Sound | `channels` | `all`, `one` | Mixes the channels into one |
 | Sound | `rate` | `full`, `8000` to `48000` | Lowers the sample rate |

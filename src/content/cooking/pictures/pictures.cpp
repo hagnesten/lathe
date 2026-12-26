@@ -6,6 +6,7 @@
 #include "image/resize/resize.h"
 #include "image/webp/reading/reading.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/numbers/parsing/parsing.h"
 
 bool content::pictures_fit ( const uint8_t* bytes, int64_t size ) {
@@ -29,11 +30,15 @@ bool content::pictures_cook ( const uint8_t* bytes, int64_t size, const stock::l
 
 		stock::text name ( one.rule->name );
 		int32_t largest = 0;
+		int32_t tall = 0;
 
 		if ( name == "largest" && stock::scan_number ( one.value.get ( ), one.value.size ( ), largest ).fine && !pictures_shrink ( made, largest ) )
 			return false;
 
 		if ( name == "edges" && one.value == "yes" && !pictures_fill_clear ( made ) )
+			return false;
+
+		if ( name == "heights" && stock::scan_number ( one.value.get ( ), one.value.size ( ), tall ).fine && !pictures_from_heights ( made, static_cast < float > ( tall ) ) )
 			return false;
 
 		if ( name == "green" && one.value == "yes" )
@@ -115,6 +120,59 @@ bool content::pictures_fill_clear ( image::picture& changed ) {
 	}
 
 	return true;
+
+}
+
+bool content::pictures_from_heights ( image::picture& changed, float tall ) {
+
+	image::picture made;
+
+	if ( ( changed.premultiplied && !image::unpremultiply ( changed ) ) || !made.create ( changed.width, changed.height, image::layout::RGBA8 ) )
+		return false;
+
+	made.srgb = false;
+
+	for ( int32_t y = 0; y < changed.height; y++ ) {
+
+		for ( int32_t x = 0; x < changed.width; x++ ) {
+
+			float around [ 9 ];
+			float color [ 4 ];
+			float middle = pictures_height ( changed, x, y, 0.0f );
+
+			changed.read ( x, y, color );
+
+			for ( int32_t i = 0; i < 9; i++ )
+				around [ i ] = pictures_height ( changed, x + i % 3 - 1, y + i / 3 - 1, middle );
+
+			float right = ( around [ 2 ] + 2.0f * around [ 5 ] + around [ 8 ] - around [ 0 ] - 2.0f * around [ 3 ] - around [ 6 ] ) * tall / 8.0f;
+			float up = ( around [ 0 ] + 2.0f * around [ 1 ] + around [ 2 ] - around [ 6 ] - 2.0f * around [ 7 ] - around [ 8 ] ) * tall / 8.0f;
+			float length = stock::sqrt ( right * right + up * up + 1.0f );
+
+			color [ 0 ] = 0.5f - 0.5f * right / length;
+			color [ 1 ] = 0.5f - 0.5f * up / length;
+			color [ 2 ] = 0.5f + 0.5f / length;
+			made.write ( x, y, color );
+
+		}
+
+	}
+
+	changed = stock::move ( made );
+
+	return true;
+
+}
+
+float content::pictures_height ( const image::picture& from, int32_t x, int32_t y, float instead ) {
+
+	float color [ 4 ];
+
+	from.read ( stock::clamp ( x, 0, from.width - 1 ), stock::clamp ( y, 0, from.height - 1 ), color );
+
+	float height = color [ 0 ] * 0.2126f + color [ 1 ] * 0.7152f + color [ 2 ] * 0.0722f;
+
+	return color [ 3 ] < 0.5f || !stock::is_finite ( height ) ? instead : stock::clamp ( height, -65536.0f, 65536.0f );
 
 }
 

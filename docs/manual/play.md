@@ -402,6 +402,10 @@ float3 shadow ( float3 light, float open, light_place at ) {
 
 A sprite whose `normals` names a normal picture is lit by the way each of its pixels faces. The normal picture is laid out like the sprite's picture, cell for cell on a sheet, and holds a direction per pixel: red from left (0) to right (255), green from down (0) to up (255), blue from flat on the screen (0) to facing out of it (255), the usual layout of normal maps in tools that draw with y up. Its alpha marks where the sprite is: pixels less than half opaque are left to whatever is behind.
 
+`normals` can also name a height map, a gray picture where white stands above black. Give that picture the import setting [Bumps from heights](importing.md#import-settings), and the game loads it as a normal map. On a sheet, leave a clear pixel between cells whose edges differ in height.
+
+![A flat picture of a brick wall lit from two sides, its carved sun raised by a gray height map in the sprite's Normals](../media/sprite-heights.png)
+
 When any sprite drawn under a light layer has normals, the layer first draws the normals of every sprite on the screen, in the order the sprites are drawn, into a picture of its own; sprites without normals mark their pixels as flat. Each light then multiplies its falloff by how much a pixel faces it: the direction from the pixel to the light, the light `height` above the picture, against the pixel's normal, never below zero. A pixel marked flat gets the falloff alone, as before, so shapes, tiles and plain sprites look the same with or without normal sprites beside them. The normals turn and mirror with the sprite: a sprite turned half round or flipped left to right is lit on the side that now faces the light. Global lights are not turned.
 
 A low `height` lights mostly the faces turned toward the light across the screen, for hard rim light; a high one lights faces turned out of the screen too, for softer, rounder light.
