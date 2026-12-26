@@ -1709,6 +1709,13 @@ nav_area_3d "A box of the ground that is slower to cross, or closed"
 nav_area_3d.size "Its size, in meters"
 nav_area_3d.cost "How many times as much its ground costs to cross"
 nav_area_3d.blocked "Takes its ground out of the mesh"
+nav_area_3d.kind "What kind of ground it is, 0 to 15, so that agents with a `nav_costs_3d` can weigh it for themselves"
+nav_costs_3d "What each kind of ground costs one agent, on top of what it costs everyone"
+nav_costs_3d.costs "How many times as much each kind costs it; 0 closes that kind to it"
+nav_costs_3d.set "Sets what a kind costs it"
+nav_costs_3d.close "Closes a kind of ground to it"
+nav_agent_3d.priced inner
+nav_agent_3d.unused inner
 nav_link_3d "Joins two places the mesh does not, for a jump or a drop"
 nav_link_3d.end "The other end, from its entity"
 nav_link_3d.cost "How many times its length it costs to cross"

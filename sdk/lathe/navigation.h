@@ -3,6 +3,8 @@
 #include "basics.h"
 #include "assets.h"
 
+#define LATHE_NAV_KINDS 16
+
 namespace lathe {
 
 	enum nav_mesh_3d_from : uint32_t {
@@ -56,6 +58,8 @@ namespace lathe {
 		vector3 velocity;
 		vector3 planned;
 		entity mesh;
+		uint32_t priced = 0;
+		uint32_t unused = 0;
 		buffer < vector3 > path;
 
 	};
@@ -108,6 +112,26 @@ namespace lathe {
 		float cost = 2.0f;
 		bool blocked = false;
 		bool spare [ 3 ] = { };
+		uint32_t kind = 0;
+
+	};
+
+	struct nav_costs_3d {
+
+		float costs [ LATHE_NAV_KINDS ] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+
+		void set ( int32_t kind, float cost ) {
+
+			if ( kind >= 0 && kind < LATHE_NAV_KINDS )
+				costs [ kind ] = cost;
+
+		}
+
+		void close ( int32_t kind ) {
+
+			set ( kind, 0.0f );
+
+		}
 
 	};
 

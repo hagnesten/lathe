@@ -49,6 +49,8 @@ namespace world {
 		ROWS_FIELD ( lathe::nav_agent_3d, velocity ),
 		ROWS_FIELD ( lathe::nav_agent_3d, planned ),
 		ROWS_FIELD ( lathe::nav_agent_3d, mesh, .tip = "The navigation mesh to walk; none walks the first one" ),
+		ROWS_FIELD ( lathe::nav_agent_3d, priced ),
+		ROWS_FIELD ( lathe::nav_agent_3d, unused ),
 		ROWS_FIELD ( lathe::nav_agent_3d, path )
 
 	};
@@ -103,7 +105,15 @@ namespace world {
 		ROWS_FIELD ( lathe::nav_area_3d, size ),
 		ROWS_FIELD ( lathe::nav_area_3d, cost ),
 		ROWS_FIELD ( lathe::nav_area_3d, blocked ),
-		ROWS_FIELD ( lathe::nav_area_3d, spare, .spare = true )
+		ROWS_FIELD ( lathe::nav_area_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::nav_area_3d, kind, .least = 0.0, .most = 15.0, .tip = "What kind of ground it is, so agents with a nav_costs_3d can weigh it for themselves" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::nav_costs_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::nav_costs_3d, costs, .least = 0.0, .tip = "How many times as much each kind of ground costs it; 0 closes that kind to it" )
 
 	};
 

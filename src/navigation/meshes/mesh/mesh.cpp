@@ -408,6 +408,7 @@ navigation::mesh_view navigation::mesh_view_of ( const mesh& of ) {
 
 	view.settings = of.settings;
 	view.costs = of.costs;
+	view.kinds = of.kinds;
 	view.points = of.points.data ( );
 	view.corners = of.corners.data ( );
 	view.polygons = of.polygons.data ( );
@@ -449,6 +450,8 @@ void navigation::mesh_pack ( const mesh& of, stock::list < uint8_t >& out ) {
 
 	for ( int32_t i = 0; i < SOURCES_AREAS; i++ )
 		head.costs [ i ] = of.costs [ i ];
+
+	stock::bytes_copy ( head.kinds, of.kinds, SOURCES_AREAS );
 
 	head.tiles = of.tiles.count ( );
 	head.jumps = of.jumps.count ( );
@@ -567,6 +570,7 @@ bool navigation::mesh_view_bytes ( const uint8_t* bytes, int32_t size, mesh_view
 
 	out.settings = head.settings;
 	out.costs = reinterpret_cast < const float* > ( bytes + __builtin_offsetof ( mesh_head, costs ) );
+	out.kinds = bytes + __builtin_offsetof ( mesh_head, kinds );
 	out.points = reinterpret_cast < const stock::vector3* > ( bytes + points_at );
 	out.corners = reinterpret_cast < const int32_t* > ( bytes + corners_at );
 	out.polygons = reinterpret_cast < const mesh_polygon* > ( bytes + polygons_at );
@@ -600,6 +604,8 @@ bool navigation::mesh_unpack ( const uint8_t* bytes, int32_t size, mesh& out ) {
 
 	for ( int32_t i = 0; i < SOURCES_AREAS; i++ )
 		out.costs [ i ] = head.costs [ i ];
+
+	stock::bytes_copy ( out.kinds, head.kinds, SOURCES_AREAS );
 
 	int64_t at = ( sizeof ( mesh_head ) + 7 ) & ~static_cast < int64_t > ( 7 );
 	int64_t tiles_end = at + head.tile_bytes;

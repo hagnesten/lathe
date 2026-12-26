@@ -117,6 +117,28 @@ It slows down for corners, slides along what it touches, and flyers push each ot
 
 A `nav_area_3d` marks part of the mesh: the box of `size` meters about its entity, turned and scaled with it. The mesh is split along the box's outline, and the ground inside costs `cost` times as much to cross (2 by default), so paths go around mud or water when the way around is short enough; with `blocked` on the ground inside is taken out of the mesh altogether.
 
+### Ground for some and not for others
+
+`kind` on a `nav_area_3d` says what kind of ground it is, a number from 0 to 15 that the game gives a meaning: 1 for water, 2 for a road, 3 for the guards' rooms. Ground outside every area is kind 0. An agent with a `nav_costs_3d` weighs the kinds for itself. Each of its 16 `costs` multiplies what the ground of that kind costs everyone, and 0 closes it to this agent:
+
+```cpp
+enum : int32_t {
+
+	WATER = 1,
+	ROAD = 2
+
+};
+
+lathe::nav_costs_3d duck;
+
+duck.set ( WATER, 0.5f );
+duck.close ( ROAD );
+```
+
+So one mesh serves ducks that swim and people that walk around. An agent plans again when its costs change, and one that stands on ground that is closed to it may still leave it. [Minds](minds.md) leave out places their character's costs close off.
+
+### Links
+
 A `nav_link_3d` joins two places the mesh does not: its entity's position and `end`, an offset in the entity's own frame (2 meters ahead by default). Each end is fastened to the nearest point of the mesh. Agents cross a link in a straight line, as a jump or a drop, at `cost` times its length; with `both_ways` off they cross it only from the entity's end.
 
 ## In the editor

@@ -119,7 +119,10 @@ void play::seeking_begin ( world::world& in, world::entity one, seeking_ground& 
 	if ( !navigation::queries_closest ( out.view, self, { NAVIGATING_REACH, out.view.settings.agent_height, NAVIGATING_REACH }, nullptr, from ) )
 		return;
 
-	navigation::reaches_fill ( out.view, from.polygon, nullptr, out.reached );
+	float costs [ SOURCES_AREAS ];
+	bool priced = navigating_costs ( in, one, out.view, costs );
+
+	navigation::reaches_fill ( out.view, from.polygon, priced ? costs : nullptr, out.reached );
 	out.kind = seeking_kind::MESH;
 
 }

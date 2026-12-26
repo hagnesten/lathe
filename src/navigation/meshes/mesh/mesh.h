@@ -8,7 +8,7 @@
 
 #define MESH_NONE -1
 #define MESH_MAGIC 0x4D56414Eu
-#define MESH_FORMAT 1u
+#define MESH_FORMAT 2u
 #define MESH_POLYGON_GROUND 0
 #define MESH_POLYGON_JUMP 1
 #define MESH_LINK_EDGE 0
@@ -89,6 +89,7 @@ namespace navigation {
 		uint32_t format = MESH_FORMAT;
 		mesh_settings settings;
 		float costs [ SOURCES_AREAS ] = { };
+		uint8_t kinds [ SOURCES_AREAS ] = { };
 		int32_t tiles = 0;
 		int32_t jumps = 0;
 		int32_t points = 0;
@@ -128,6 +129,7 @@ namespace navigation {
 
 		mesh_settings settings;
 		float costs [ SOURCES_AREAS ] = { };
+		uint8_t kinds [ SOURCES_AREAS ] = { };
 		stock::list < mesh_tile > tiles;
 		stock::list < jump > jumps;
 		stock::list < stock::vector3 > points;
@@ -143,6 +145,7 @@ namespace navigation {
 
 		mesh_settings settings;
 		const float* costs = nullptr;
+		const uint8_t* kinds = nullptr;
 		const stock::vector3* points = nullptr;
 		const int32_t* corners = nullptr;
 		const mesh_polygon* polygons = nullptr;

@@ -4200,7 +4200,10 @@
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
       <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
     </ClCompile>
-    <ClCompile Include="src\navigation\finding\reaches\reaches.cpp" />
+    <ClCompile Include="src\navigation\finding\reaches\reaches.cpp">
+      <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\navigation\meshes\mesh\mesh.cpp">
       <lathe_part>src/navigation/building/heights/heights.cpp</lathe_part>
       <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>

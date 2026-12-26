@@ -39,6 +39,13 @@ namespace play {
 
 	};
 
+	struct navigating_area {
+
+		float cost = 1.0f;
+		uint8_t kind = 0;
+
+	};
+
 	struct navigating_mesh {
 
 		world::entity one;
@@ -56,6 +63,8 @@ namespace play {
 		stock::vector3 began;
 		int32_t mesh = -1;
 		int32_t polygon = -1;
+		float costs [ SOURCES_AREAS ] = { };
+		bool priced = false;
 		const uint8_t* stored = nullptr;
 		int32_t stored_count = 0;
 		stock::list < stock::vector3 > path;
@@ -91,9 +100,13 @@ namespace play {
 
 	uint64_t navigating_gather ( world::world& in, world::entity mesh, const lathe::nav_mesh_3d& desc, navigating_inputs& out );
 
-	uint8_t navigating_area_of ( const stock::list < float >& costs, float cost, bool blocked );
+	uint8_t navigating_area_of ( const stock::list < navigating_area >& areas, float cost, bool blocked, uint8_t kind );
 
-	void navigating_sources ( const world::world& in, const navigating_inputs& inputs, navigation::source_set& out, float* costs );
+	bool navigating_costs ( const world::world& in, world::entity one, const navigation::mesh_view& view, float* out );
+
+	const float* navigating_table ( const navigating_walker& walker );
+
+	void navigating_sources ( const world::world& in, const navigating_inputs& inputs, navigation::source_set& out, float* costs, uint8_t* kinds );
 
 	bool navigating_build ( world::world& in, world::entity mesh, bool fresh );
 

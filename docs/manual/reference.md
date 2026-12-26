@@ -3519,6 +3519,20 @@ A box of the ground that is slower to cross, or closed
 | `size` | `vector3` | `{ 1.0f , 1.0f , 1.0f }` | Its size, in meters |
 | `cost` | `float` | `2.0f` | How many times as much its ground costs to cross |
 | `blocked` | `bool` | `false` | Takes its ground out of the mesh |
+| `kind` | `uint32_t` | `0` | What kind of ground it is, so agents with a nav_costs_3d can weigh it for themselves (0.0 to 15.0) |
+
+### nav_costs_3d
+
+What each kind of ground costs one agent, on top of what it costs everyone
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `costs` | `float [ LATHE_NAV_KINDS ]` | `{ 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f , 1.0f }` | How many times as much each kind of ground costs it; 0 closes that kind to it |
+
+| Method | What it does |
+| --- | --- |
+| `void set ( int32_t kind, float cost )` | Sets what a kind costs it |
+| `void close ( int32_t kind )` | Closes a kind of ground to it |
 
 ### nav_link_3d
 
