@@ -248,8 +248,12 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 
 	int32_t wanted = types_is_reference ( t.types, type ) ? types_at ( t.types, type ).base : type;
 	int64_t slice = 0;
+	int32_t plain = types_unqualified ( t.types, wanted );
+	int32_t constructors = types_is_record ( t.types, type ) && value.kind == operand_kind::ADDRESS && types_is_record ( t.types, value.type ) ? initialize_constructors ( t, wanted ) : -1;
+	bool same = constructors >= 0 && convert_same_unqualified ( t, value.type, wanted );
+	bool built = same ? initialize_greedy ( t, constructors, plain, value, false, place ) : constructors >= 0 && convert_base_offset ( t, value.type, wanted, false, slice ) && initialize_nearer ( t, constructors, plain, value, false, place );
 
-	if ( !types_is_reference ( t.types, type ) && types_is_record ( t.types, wanted ) && value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, wanted, false, slice ) ) {
+	if ( !built && !types_is_reference ( t.types, type ) && types_is_record ( t.types, wanted ) && value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, wanted, false, slice ) ) {
 
 		value.value = convert_base_address ( t, value.value, value.type, wanted );
 		value.type = types_qualified ( t.types, types_unqualified ( t.types, wanted ), types_at ( t.types, value.type ).qualifiers );
@@ -262,7 +266,7 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 	else if ( types_is_record ( t.types, type ) && initialize_constructors ( t, wanted ) < 0 )
 		value = initialize_as_class ( t, wanted, value, false, place );
 
-	if ( types_is_record ( t.types, wanted ) && !convert_same_unqualified ( t, value.type, wanted ) && !convert_base_offset ( t, value.type, wanted, false, slice ) && initialize_constructors ( t, wanted ) >= 0 ) {
+	if ( built || ( types_is_record ( t.types, wanted ) && !convert_same_unqualified ( t, value.type, wanted ) && !convert_base_offset ( t, value.type, wanted, false, slice ) && initialize_constructors ( t, wanted ) >= 0 ) ) {
 
 		operand made = expressions_temporary ( t, types_unqualified ( t.types, wanted ), place );
 		stock::list < operand > arguments;

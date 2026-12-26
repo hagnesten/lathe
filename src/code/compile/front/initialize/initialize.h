@@ -95,6 +95,10 @@ namespace code {
 
 	bool initialize_copies ( translation& t, int32_t constructor );
 
+	bool initialize_nearer ( translation& t, int32_t constructors, int32_t plain, const operand& value, bool allow_explicit, int32_t place );
+
+	bool initialize_greedy ( translation& t, int32_t constructors, int32_t plain, const operand& value, bool allow_explicit, int32_t place );
+
 	operand initialize_as_class ( translation& t, int32_t type, const operand& value, bool allow_explicit, int32_t place );
 
 	bool initialize_one_value ( translation& t, operand& out );

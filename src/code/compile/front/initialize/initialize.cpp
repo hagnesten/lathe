@@ -827,6 +827,64 @@ bool code::initialize_copies ( translation& t, int32_t constructor ) {
 
 }
 
+bool code::initialize_nearer ( translation& t, int32_t constructors, int32_t plain, const operand& value, bool allow_explicit, int32_t place ) {
+
+	if ( constructors < 0 )
+		return false;
+
+	bool converting = t.converting;
+	int64_t offset = 0;
+
+	t.converting = !allow_explicit;
+
+	int32_t chosen = possible_resolved ( t, constructors, possible_value ( t, plain ), &value, 1, place );
+
+	t.converting = converting;
+
+	if ( chosen < 0 || t.functions [ chosen ].record != types_at ( t.types, plain ).entity )
+		return false;
+
+	const type_entry shape = types_at ( t.types, t.functions [ chosen ].type );
+	int32_t taken = shape.count > 0 ? types_unqualified ( t.types, types_referred ( t.types, t.types.lists [ shape.first ] ) ) : 0;
+
+	if ( taken == 0 || !types_is_record ( t.types, taken ) || convert_same_unqualified ( t, taken, plain ) )
+		return false;
+
+	return convert_same_unqualified ( t, taken, value.type ) || ( convert_base_offset ( t, value.type, taken, false, offset ) && convert_base_offset ( t, taken, plain, false, offset ) );
+
+}
+
+bool code::initialize_greedy ( translation& t, int32_t constructors, int32_t plain, const operand& value, bool allow_explicit, int32_t place ) {
+
+	bool open = false;
+
+	if ( !value.lvalue || value.fresh || ( types_qualifiers ( t.types, value.type ) & TYPES_CONST ) != 0 || constructors < 0 || t.records [ types_at ( t.types, plain ).entity ].user_copy )
+		return false;
+
+	for ( int32_t walk = constructors; walk >= 0 && !open; walk = t.symbols [ walk ].next )
+		open = t.symbols [ walk ].kind == symbol_kind::TEMPLATE;
+
+	if ( !open )
+		return false;
+
+	bool converting = t.converting;
+
+	t.converting = !allow_explicit;
+
+	int32_t chosen = possible_resolved ( t, constructors, possible_value ( t, plain ), &value, 1, place );
+
+	t.converting = converting;
+
+	if ( chosen < 0 || t.functions [ chosen ].template_index < 0 )
+		return false;
+
+	const type_entry shape = types_at ( t.types, t.functions [ chosen ].type );
+	int32_t taken = shape.count > 0 ? t.types.lists [ shape.first ] : 0;
+
+	return types_kind ( t.types, taken ) == type_kind::REFERENCE && ( types_qualifiers ( t.types, types_referred ( t.types, taken ) ) & TYPES_CONST ) == 0 && convert_same_unqualified ( t, types_referred ( t.types, taken ), plain );
+
+}
+
 code::operand code::initialize_as_class ( translation& t, int32_t type, const operand& value, bool allow_explicit, int32_t place ) {
 
 	const type_entry given = types_at ( t.types, types_unqualified ( t.types, value.type ) );
@@ -839,7 +897,7 @@ code::operand code::initialize_as_class ( translation& t, int32_t type, const op
 
 	if ( value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, plain, false, slice ) ) {
 
-		if ( t.records [ types_at ( t.types, plain ).entity ].user_copy )
+		if ( t.records [ types_at ( t.types, plain ).entity ].user_copy || initialize_nearer ( t, constructors, plain, value, allow_explicit, place ) )
 			return value;
 
 		operand part = value;
@@ -930,7 +988,7 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 	if ( arguments.count ( ) == 1 )
 		arguments [ 0 ] = initialize_as_class ( t, plain, arguments [ 0 ], !copying, place );
 
-	if ( arguments.count ( ) == 1 && arguments [ 0 ].kind != operand_kind::BRACED && convert_same_unqualified ( t, arguments [ 0 ].type, plain ) ) {
+	if ( arguments.count ( ) == 1 && arguments [ 0 ].kind != operand_kind::BRACED && convert_same_unqualified ( t, arguments [ 0 ].type, plain ) && !initialize_greedy ( t, found, plain, arguments [ 0 ], !copying, place ) ) {
 
 		initialize_copy_as ( t, address, arguments [ 0 ], plain, part, place );
 
