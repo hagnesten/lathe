@@ -23,6 +23,8 @@ namespace code {
 
 	operand dynamic_value ( int32_t type, int32_t value );
 
+	int32_t dynamic_record ( translation& t, int32_t type );
+
 	bool dynamic_counts_array ( translation& t, int32_t type );
 
 	int64_t dynamic_cookie ( translation& t, int32_t type );

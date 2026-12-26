@@ -129,17 +129,25 @@ code::operand code::dynamic_value ( int32_t type, int32_t value ) {
 
 }
 
-bool code::dynamic_counts_array ( translation& t, int32_t type ) {
+int32_t code::dynamic_record ( translation& t, int32_t type ) {
 
 	int32_t plain = types_unqualified ( t.types, type );
 
 	while ( types_kind ( t.types, plain ) == type_kind::ARRAY )
 		plain = types_unqualified ( t.types, types_at ( t.types, plain ).base );
 
-	if ( types_kind ( t.types, plain ) != type_kind::RECORD )
+	return types_kind ( t.types, plain ) == type_kind::RECORD ? types_at ( t.types, plain ).entity : -1;
+
+}
+
+bool code::dynamic_counts_array ( translation& t, int32_t type ) {
+
+	int32_t record_index = dynamic_record ( t, type );
+
+	if ( record_index < 0 )
 		return false;
 
-	int32_t found = scopes_find_here ( t, t.records [ types_at ( t.types, plain ).entity ].members, dynamic_name ( t, false, true ) );
+	int32_t found = scopes_find_here ( t, t.records [ record_index ].members, dynamic_name ( t, false, true ) );
 
 	return found >= 0 && dynamic_usual ( t, found, false, 0 ) < 0 && dynamic_usual ( t, found, true, 0 ) >= 0;
 
@@ -468,8 +476,7 @@ void code::dynamic_hold_memory ( translation& t, int32_t allocator, const memory
 	memory_release made = given;
 	const type_entry taken = types_at ( t.types, t.functions [ allocator ].type );
 	int32_t name = dynamic_name ( t, false, given.array );
-	int32_t record = t.functions [ allocator ].record;
-	int32_t found = record >= 0 ? scopes_find_here ( t, t.records [ record ].members, name ) : dynamic_lookup ( t, -1, name, true );
+	int32_t found = dynamic_lookup ( t, given.record, name, given.global );
 
 	if ( dynamic_reserved_placement ( t, allocator ) )
 		return;
@@ -660,7 +667,7 @@ code::operand code::dynamic_new ( translation& t, bool global, int32_t place ) {
 	if ( types_is_record ( t.types, type ) && !scopes_complete ( t, type, type_place ) )
 		return expressions_bad ( );
 
-	int32_t record_index = types_is_record ( t.types, type ) ? types_at ( t.types, types_unqualified ( t.types, type ) ).entity : -1;
+	int32_t record_index = dynamic_record ( t, type );
 
 	if ( record_index >= 0 && dynamic_abstract ( t, record_index ) ) {
 
@@ -1062,7 +1069,7 @@ code::operand code::dynamic_delete ( translation& t, bool global, int32_t place 
 	}
 
 	int32_t address = convert_materialize ( t, pointer );
-	int32_t record_index = kind == type_kind::RECORD ? types_at ( t.types, pointee ).entity : -1;
+	int32_t record_index = kind == type_kind::RECORD || array ? dynamic_record ( t, pointee ) : -1;
 	int64_t size = scopes_size ( t, pointee );
 	int32_t align = scopes_align ( t, pointee );
 	int32_t mark = cleanup_depth ( t );
