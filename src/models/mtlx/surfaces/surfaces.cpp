@@ -1,4 +1,5 @@
 #include "models/mtlx/surfaces/surfaces.h"
+#include "image/transfer/transfer.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -375,6 +376,17 @@ void models::mtlx_field ( material& into, const char* name, const mtlx_value& va
 
 }
 
+models::mtlx_value models::mtlx_shown ( const mtlx_value& light ) {
+
+	float shown [ 3 ] = { };
+
+	for ( int32_t i = 0; i < 3; i++ )
+		shown [ i ] = static_cast < float > ( image::linear_to_srgb ( static_cast < double > ( stock::clamp ( mtlx_at ( light, i ), 0.0f, 1.0f ) ) ) );
+
+	return mtlx_numbers ( shown [ 0 ], shown [ 1 ], shown [ 2 ] );
+
+}
+
 void models::mtlx_picture_field ( material& into, const char* name, const stock::text& path ) {
 
 	int32_t index = material_field_find ( name );
@@ -408,7 +420,7 @@ void models::mtlx_settle_glow ( mtlx_finish& finish, material& into ) {
 	float most = stock::max ( stock::max ( mtlx_at ( finish.glow, 0 ), mtlx_at ( finish.glow, 1 ) ), mtlx_at ( finish.glow, 2 ) );
 	float by = most > 1.0f ? most : 1.0f;
 
-	mtlx_field ( into, "glow", mtlx_numbers ( mtlx_at ( finish.glow, 0 ) / by, mtlx_at ( finish.glow, 1 ) / by, mtlx_at ( finish.glow, 2 ) / by ) );
+	mtlx_field ( into, "glow", mtlx_shown ( mtlx_numbers ( mtlx_at ( finish.glow, 0 ) / by, mtlx_at ( finish.glow, 1 ) / by, mtlx_at ( finish.glow, 2 ) / by ) ) );
 	mtlx_field ( into, "glow_strength", mtlx_number ( by ) );
 
 }
@@ -471,7 +483,7 @@ void models::mtlx_finish_write ( mtlx_weave& weave, mtlx_finish& finish, mtlx_lo
 	for ( const mtlx_finish_row& row : rows ) {
 
 		if ( row.value->fixed && !row.value->placed )
-			mtlx_field ( made, row.name, *row.value );
+			mtlx_field ( made, row.name, row.count == 3 ? mtlx_shown ( *row.value ) : *row.value );
 		else if ( row.wired )
 			mtlx_give ( weave, surface, row.name, mtlx_sized ( weave, *row.value, row.count ) );
 		else

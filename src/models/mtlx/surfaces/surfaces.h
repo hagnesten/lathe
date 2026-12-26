@@ -100,6 +100,8 @@ namespace models {
 
 	void mtlx_field ( material& into, const char* name, const mtlx_value& value );
 
+	mtlx_value mtlx_shown ( const mtlx_value& light );
+
 	void mtlx_picture_field ( material& into, const char* name, const stock::text& path );
 
 	bool mtlx_direct ( const mtlx_weave& weave, const mtlx_value& of, const char* kind, stock::text& picture, float& strength );
