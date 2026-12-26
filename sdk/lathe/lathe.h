@@ -2,6 +2,7 @@
 
 #include "basics.h"
 #include "placement.h"
+#include "building.h"
 #include "input.h"
 #include "assets.h"
 #include "graphics.h"

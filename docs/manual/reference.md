@@ -9,6 +9,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [awards.h](#awardsh)
 - [bags.h](#bagsh)
 - [basics.h](#basicsh)
+- [building.h](#buildingh)
 - [cameras.h](#camerash)
 - [chance.h](#chanceh)
 - [checking.h](#checkingh)
@@ -827,6 +828,66 @@ uint32_t event_key ( const char* name )
 ```
 
 The number an event's name has in an animation event, worked out while compiling
+
+## building.h
+
+### path_kind
+
+What is built along a `path_3d`
+
+| Value | What it does |
+| --- | --- |
+| `PATH_LINE` | Nothing: a way for code to read |
+| `PATH_ROAD` | A flat strip with sides |
+| `PATH_RIVER` | The surface of water |
+| `PATH_PIECES` | Models or patterns side by side |
+| `PATH_BENT` | One model repeated and bent along it |
+
+### path_3d
+
+A line through points with a road, a river, a fence or a bent model along it
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `points` | `vector3 [ LATHE_PATH_POINTS ]` | `{ { - 5.0f , 0.0f , 0.0f } , { 5.0f , 0.0f , 0.0f } }` | The points it runs through, in the entity's frame |
+| `count` | `uint32_t` | `2` | How many of the points are used (2.0 to 64.0) |
+| `kind` | `uint32_t` | `PATH_ROAD` | What is built along it: nothing, a road, the water of a river, pieces side by side such as a fence, or a model bent along it |
+| `width` | `float` | `4.0f` | How wide a road or river is |
+| `thick` | `float` | `0.2f` | How deep a road's sides go, and how tall the plain boards of pieces without a file are |
+| `spacing` | `float` | `2.0f` | How far apart pieces stand and how long each stretch of a road is; it gives a little so that they fit |
+| `lift` | `float` | `0.05f` | How far above the path or the ground it lies |
+| `file` | `text` |  | The model of a piece or of what is bent, long along x. Pieces can also be a .pattern |
+| `post` | `text` |  | A model or .pattern that stands between the pieces and at both ends |
+| `material` | `text` |  | The material of what is built; empty keeps the model's own |
+| `closed` | `bool` | `false` | Joins the last point to the first |
+| `smooth` | `bool` | `true` | Bends through the points instead of turning at each |
+| `ground` | `bool` | `true` | Lies on the terrain below or above it |
+| `solid` | `bool` | `true` | Things stand on it and run into it; water never is |
+| `upright` | `bool` | `true` | Pieces stand straight up on slopes |
+
+### path_parts
+
+```cpp
+int32_t path_parts ( const path_3d& path )
+```
+
+How many stretches between points a path has
+
+### path_point
+
+```cpp
+vector3 path_point ( const path_3d& path, int32_t index )
+```
+
+One of its points; past the ends of a closed path it goes around
+
+### path_spot
+
+```cpp
+vector3 path_spot ( const path_3d& path, int32_t part, float share )
+```
+
+The place on one stretch, with `share` from 0 to 1, in the entity's frame
 
 ## cameras.h
 

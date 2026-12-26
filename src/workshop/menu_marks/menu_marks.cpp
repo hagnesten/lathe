@@ -12,6 +12,8 @@ constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 	{ "Deeds", gui::glyph::BRANCH },
 	{ "Interface page", gui::glyph::LAYERS },
 	{ "Terrain", gui::glyph::BRUSH },
+	{ "Path", gui::glyph::CURVE },
+	{ "Shape ground to path", gui::glyph::PLANE },
 	{ "Terrain brush", gui::glyph::BRUSH },
 	{ "Tools", gui::glyph::HAMMER },
 	{ "Brushes", gui::glyph::BRUSH },

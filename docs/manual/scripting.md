@@ -9,7 +9,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | Files | Hold |
 | --- | --- |
 | `basics.h`, `vectors.h`, `rotations.h`, `math.h` | Number types, limits, `entity`, vectors, quaternions and math functions |
-| `placement.h`, `graphics.h`, `cameras.h`, `sound.h`, `physics.h`, `animation.h`, `navigation.h`, `bags.h`, `powers.h`, `quests.h`, `talks.h`, `assets.h` | The components a scene is made of |
+| `placement.h`, `building.h`, `graphics.h`, `cameras.h`, `sound.h`, `physics.h`, `animation.h`, `navigation.h`, `bags.h`, `powers.h`, `quests.h`, `talks.h`, `assets.h` | The components a scene is made of |
 | `input.h`, `network.h`, `saves.h`, `devices.h`, `ui.h`, `report.h`, `sketch.h` | The plain data that passes between a game and the engine |
 | `world.h` | Queries, commands and events |
 | `drawing.h`, `sketching.h`, `controls.h`, `sounds.h`, `rays.h`, `ways.h`, `attacks.h`, `chance.h`, `interface.h` | What systems ask for to draw, read input, play sounds, cast rays, roll numbers and lay out screens |

@@ -32,6 +32,7 @@
 #include "workshop/views/chopping/chopping.h"
 #include "workshop/views/hollowing/hollowing.h"
 #include "workshop/views/landscaping/landscaping.h"
+#include "workshop/views/paving/paving.h"
 #include "workshop/views/stepping/stepping.h"
 #include "workshop/views/physics/physics.h"
 #include "workshop/views/aiming/aiming.h"
@@ -1035,6 +1036,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 			views_hollowing_draw ( made, *in, eye, accent, view.over_lines );
 			views_landscaping_draw ( made, *in, eye, accent, view.over_lines );
+			views_paving_lines ( made, *in, eye, accent, view.over_lines );
 
 			if ( !made.play.playing && !fitting && !views_hollowing_scene ( made, *in ) && !views_landscaping_scene ( made, *in ) ) {
 
@@ -1047,6 +1049,8 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 					view.over_light.ambient [ i ] = 1.0f;
 
 				}
+
+				views_paving_grips ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), view.over_items );
 
 				if ( made.scene.cornering || ( made.scene.handling.id && made.scene.handling.latched ) ) {
 
@@ -1207,6 +1211,15 @@ void workshop::views_space ( shell& made, float x, float y, float width, float h
 
 		made.scene.hot = handle_part::NONE;
 		made.scene.cornering = false;
+
+	}
+
+	if ( !brushing && views_paving_input ( made, views_space_view ( made.scene.orbit, x, y, width, height ), over ) ) {
+
+		made.scene.hot = handle_part::NONE;
+		made.scene.cornering = false;
+
+		return;
 
 	}
 

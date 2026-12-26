@@ -29,6 +29,7 @@
 #include "workshop/views/cels/cels.h"
 #include "workshop/views/lamps/lamps.h"
 #include "workshop/views/contour/contour.h"
+#include "workshop/views/paving/paving.h"
 #include "workshop/views/masks/masks.h"
 #include "workshop/whitening/whitening.h"
 #include "workshop/ramping/ramping.h"
@@ -461,6 +462,15 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 			ui.nodes [ line ].inset = PAINT_ARROW + made.look.space_small;
 
 		}
+
+	}
+
+	if ( type == in.types.path_3d && ( field.name == "points" || field.name == "count" ) ) {
+
+		if ( field.name == "count" )
+			views_paving_rows ( made, in, one, pending );
+
+		return;
 
 	}
 

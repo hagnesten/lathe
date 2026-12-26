@@ -1926,6 +1926,7 @@ SOURCES = \
 	src/workshop/graphing/graphing.cpp \
 	src/workshop/gridding/gridding.cpp \
 	src/workshop/grips/grips.cpp \
+	src/workshop/grounding/grounding.cpp \
 	src/workshop/guessing/guessing.cpp \
 	src/workshop/hairs/hairs.cpp \
 	src/workshop/handling/handling.cpp \
@@ -1987,6 +1988,7 @@ SOURCES = \
 	src/workshop/parcels/parcels.cpp \
 	src/workshop/parting/parting.cpp \
 	src/workshop/patterning/patterning.cpp \
+	src/workshop/paving/paving.cpp \
 	src/workshop/phrasing/phrasing.cpp \
 	src/workshop/picking/picking.cpp \
 	src/workshop/pinning/pinning.cpp \
@@ -2068,6 +2070,7 @@ SOURCES = \
 	src/workshop/toning/toning.cpp \
 	src/workshop/toolbar/toolbar.cpp \
 	src/workshop/tooling/tooling.cpp \
+	src/workshop/tracks/tracks.cpp \
 	src/workshop/trailing/trailing.cpp \
 	src/workshop/translating/translating.cpp \
 	src/workshop/trying/trying.cpp \
@@ -2156,6 +2159,7 @@ SOURCES = \
 	src/workshop/views/palette/palette.cpp \
 	src/workshop/views/panes/panes.cpp \
 	src/workshop/views/parameters/parameters.cpp \
+	src/workshop/views/paving/paving.cpp \
 	src/workshop/views/physics/physics.cpp \
 	src/workshop/views/picker/picker.cpp \
 	src/workshop/views/picking/picking.cpp \
@@ -2253,6 +2257,7 @@ HEADERS = \
 	sdk/lathe/awards.h \
 	sdk/lathe/bags.h \
 	sdk/lathe/basics.h \
+	sdk/lathe/building.h \
 	sdk/lathe/cameras.h \
 	sdk/lathe/chance.h \
 	sdk/lathe/checking.h \
@@ -4193,6 +4198,7 @@ HEADERS = \
 	src/workshop/graphing/graphing.h \
 	src/workshop/gridding/gridding.h \
 	src/workshop/grips/grips.h \
+	src/workshop/grounding/grounding.h \
 	src/workshop/guessing/guessing.h \
 	src/workshop/hairs/hairs.h \
 	src/workshop/handling/handling.h \
@@ -4255,6 +4261,7 @@ HEADERS = \
 	src/workshop/parcels/parcels.h \
 	src/workshop/parting/parting.h \
 	src/workshop/patterning/patterning.h \
+	src/workshop/paving/paving.h \
 	src/workshop/phrasing/phrasing.h \
 	src/workshop/picking/picking.h \
 	src/workshop/pinning/pinning.h \
@@ -4336,6 +4343,7 @@ HEADERS = \
 	src/workshop/toning/toning.h \
 	src/workshop/toolbar/toolbar.h \
 	src/workshop/tooling/tooling.h \
+	src/workshop/tracks/tracks.h \
 	src/workshop/trailing/trailing.h \
 	src/workshop/translating/translating.h \
 	src/workshop/trying/trying.h \
@@ -4424,6 +4432,7 @@ HEADERS = \
 	src/workshop/views/palette/palette.h \
 	src/workshop/views/panes/panes.h \
 	src/workshop/views/parameters/parameters.h \
+	src/workshop/views/paving/paving.h \
 	src/workshop/views/physics/physics.h \
 	src/workshop/views/picker/picker.h \
 	src/workshop/views/picking/picking.h \
@@ -4485,6 +4494,7 @@ HEADERS = \
 	src/world/events/events.h \
 	src/world/keyed/keyed.h \
 	src/world/layouts/animation_2d/animation_2d.h \
+	src/world/layouts/building/building.h \
 	src/world/layouts/camerawork/camerawork.h \
 	src/world/layouts/drawing/drawing.h \
 	src/world/layouts/drawing_2d/drawing_2d.h \

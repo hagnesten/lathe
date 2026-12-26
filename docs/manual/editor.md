@@ -723,6 +723,36 @@ The two numbers are the reach in meters and how fast the brush works. Each drag 
 
 Any `heights_3d` whose picture is a `.png` can be shaped, and a picture made elsewhere is written again with 16 bits a dot. Only ground whose material names a `.png` in `layers` can be painted. The drawn ground takes no part in light baking.
 
+### Paths
+
+**Entity > World > Path** makes a line through points with something along it: a road, a river, a fence or a bent model. `path_make kind=road` does the same. It is an entity with a `path_3d`, and what is built stands below it:
+
+| `kind` | Builds |
+| --- | --- |
+| `line` | nothing. Code reads the points and walks along them with `lathe::path_spot` |
+| `road` | a strip `width` wide with sides `thick` deep |
+| `river` | the surface of water. Give it a [water material](materials.md); it is never solid |
+| `pieces` | copies of `file` side by side, each `spacing` long, with `post` between them and at both ends. Without a file it is plain boards, `thick` tall |
+| `bent` | the model in `file` repeated and bent along the path, for pipes, rails, curbs and walls |
+
+A piece and a bent model lie along their own x axis. `file` and `post` take models, and for pieces also a `.pattern`. At most 1000 pieces are placed, or 200 when they are patterns.
+
+With one path selected, its points show in the 3D scene view:
+
+| To | Do |
+| --- | --- |
+| Move a point over the ground | drag its square; hold Ctrl for half meters |
+| Move it up and down | drag with Shift |
+| Add a point | drag the small square between two points |
+| Remove one | Alt and click it |
+| Type a place | the rows in the Inspector, or `path_point id=@... index=2 x=4 y=0 z=1` |
+
+With `ground` on, everything lies on the [terrain](#terrain), whatever height the points have. It is built when the path or its place changes. After shaping the terrain by hand, or after a change to a parent, **Entity > Built objects** builds it again.
+
+**Entity > World > Shape ground to path** (`path_press id=@...`) works the other way and brings the terrain to the path. A road then lies level across, and under a river a bed is dug, `depth` deep. `edge` says how far beside it the ground slopes back. The points take the ground's height first and `ground` is turned off, since the water would else sink into its own bed. It never happens by itself while a path is dragged: every place the path had passed would keep its cut.
+
+Roads, rivers and bent models are written as models into the `built` folder of the game, one for each path. So they draw, collide, take baked light, count for navigation and ship as any model does, and nothing is computed when the game starts. Commit the folder with the rest. Undo brings back the model too. A file whose path was deleted stays, and can be removed in the Content view.
+
 ### Patterns
 
 ![Four copies of a crate's pattern, their icons blue in the hierarchy, one of them recolored with the mark beside its color that puts the pattern's back](../media/patterns.png)

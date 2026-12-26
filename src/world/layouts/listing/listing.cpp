@@ -1,6 +1,7 @@
 #include "world/layouts/listing/listing.h"
 #include "world/layouts/values/values.h"
 #include "world/layouts/placing/placing.h"
+#include "world/layouts/building/building.h"
 #include "world/layouts/timing/timing.h"
 #include "world/layouts/drawing/drawing.h"
 #include "world/layouts/drawing_2d/drawing_2d.h"
@@ -263,6 +264,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::resting, resting, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::stays, stays, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::still, still ),
+	ROWS_TYPE ( lathe::path_3d, path_3d ),
 	ROWS_TYPE ( lathe::scene_region, scene_region ),
 	ROWS_TYPE ( lathe::scene_visitor, scene_visitor, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::built, built ),
