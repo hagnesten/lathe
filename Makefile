@@ -1913,6 +1913,7 @@ SOURCES = \
 	src/workshop/remarks/remarks.cpp \
 	src/workshop/resting/resting.cpp \
 	src/workshop/retaining/retaining.cpp \
+	src/workshop/retaking/retaking.cpp \
 	src/workshop/retracing/retracing.cpp \
 	src/workshop/revealing/revealing.cpp \
 	src/workshop/revising/revising.cpp \
@@ -4052,6 +4053,7 @@ HEADERS = \
 	src/workshop/remarks/remarks.h \
 	src/workshop/resting/resting.h \
 	src/workshop/retaining/retaining.h \
+	src/workshop/retaking/retaking.h \
 	src/workshop/retracing/retracing.h \
 	src/workshop/revealing/revealing.h \
 	src/workshop/revising/revising.h \

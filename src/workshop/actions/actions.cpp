@@ -34,6 +34,7 @@
 #include "workshop/imports/imports.h"
 #include "workshop/introducing/introducing.h"
 #include "workshop/retaining/retaining.h"
+#include "workshop/retaking/retaking.h"
 #include "workshop/parting/parting.h"
 #include "workshop/raising/raising.h"
 #include "workshop/ruling/ruling.h"
@@ -1081,6 +1082,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	sheets_register ( registry );
 	layers_register ( registry );
 	levels_register ( registry );
+	retaking_register ( registry );
 	wayfinding_register ( registry );
 	echoing_register ( registry );
 	charts_register ( registry );

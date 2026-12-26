@@ -6199,6 +6199,9 @@
     <Filter Include="src\workshop\retaining">
       <UniqueIdentifier>{3548E287-A8D7-38C2-3A24-EA755EC65030}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\retaking">
+      <UniqueIdentifier>{96E64E7F-22D5-5274-B081-6021BC48B8F0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\retracing">
       <UniqueIdentifier>{55436D4C-67D5-105A-CE03-31E13F313D79}</UniqueIdentifier>
     </Filter>
@@ -12359,6 +12362,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\retaining\retaining.cpp">
       <Filter>src\workshop\retaining</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\retaking\retaking.cpp">
+      <Filter>src\workshop\retaking</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\retracing\retracing.cpp">
       <Filter>src\workshop\retracing</Filter>
@@ -18730,6 +18736,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\retaining\retaining.h">
       <Filter>src\workshop\retaining</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\retaking\retaking.h">
+      <Filter>src\workshop\retaking</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\retracing\retracing.h">
       <Filter>src\workshop\retracing</Filter>

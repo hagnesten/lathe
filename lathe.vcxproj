@@ -7296,6 +7296,10 @@
       <lathe_part>src/workshop/presetting/presetting.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mcp/mcp.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\retaking\retaking.cpp">
+      <lathe_part>src/workshop/previewing/previewing.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/mcp/mcp.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\retracing\retracing.cpp">
       <lathe_part>src/workshop/presetting/presetting.cpp</lathe_part>
       <lathe_quick_part>src/workshop/mcp/mcp.cpp</lathe_quick_part>
@@ -10069,6 +10073,7 @@
     <ClInclude Include="src\workshop\remarks\remarks.h" />
     <ClInclude Include="src\workshop\resting\resting.h" />
     <ClInclude Include="src\workshop\retaining\retaining.h" />
+    <ClInclude Include="src\workshop\retaking\retaking.h" />
     <ClInclude Include="src\workshop\retracing\retracing.h" />
     <ClInclude Include="src\workshop\revealing\revealing.h" />
     <ClInclude Include="src\workshop\revising\revising.h" />

@@ -1,4 +1,5 @@
 #include "workshop/layers/layers.h"
+#include "workshop/retaking/retaking.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/making/making.h"
 #include "workshop/sheets/sheets.h"
@@ -15,7 +16,7 @@ void workshop::layers_register ( action_registry& registry ) {
 		.description = "Makes a 2D entity named after a Photoshop file with one sprite for each visible layer under it, each showing its layer where it sits on the canvas and drawn in the file's order, and one entity for each group holding its layers. It is selected and is one step.",
 		.keywords = "photoshop psd psb layers character rig parts sprites import place add",
 		.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
-		.run = layers_create,
+		.run = retaking_layers,
 		.arguments = {
 			{ .name = "path", .tip = "A Photoshop file (.psd or .psb) in the game's folder, relative to it", .required = true },
 			{ .name = "pixels", .kind = argument_kind::NUMBER, .tip = "How many of the file's pixels make one unit", .fallback = "100" },

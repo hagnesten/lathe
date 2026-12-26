@@ -1,8 +1,10 @@
 #include "workshop/levels/levels.h"
 #include "sdk/lathe/lathe.h"
+#include "content/joining/joining.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/gridding/gridding.h"
 #include "workshop/making/making.h"
+#include "workshop/retaking/retaking.h"
 #include "workshop/sheets/sheets.h"
 #include "workshop/tileprops/tileprops.h"
 #include "workshop/tilerules/tilerules.h"
@@ -29,7 +31,7 @@ void workshop::levels_register ( action_registry& registry ) {
 		.description = "Makes a 2D entity named after a Tiled map or an LDtk project with a tile map for each tile layer and tileset, an int grid for each LDtk int grid, a sprite for each image layer and an entity for each object, placed as the map places them, the map's top left at the entity's place. It is selected and is one step.",
 		.keywords = "tiled tmx tmj ldtk level map tilemap tiles import objects place add",
 		.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
-		.run = levels_create,
+		.run = retaking_map,
 		.arguments = {
 			{ .name = "path", .tip = "A Tiled map (.tmx or .tmj) or an LDtk project (.ldtk) in the game's folder, relative to it", .required = true },
 			{ .name = "pixels", .kind = argument_kind::NUMBER, .tip = "How many of the map's pixels make one unit; one tile a unit when left out" },
@@ -108,7 +110,16 @@ bool workshop::levels_rules ( levels_run& run, const maps::map_tileset& set, con
 
 	stock::text made ( lines.out.get ( ), lines.out.size ( ) );
 
-	if ( os::file_exists ( full ) && os::file_load ( full, before ) == os::file_error::NONE && !( stock::text ( reinterpret_cast < const char* > ( before.data ( ) ), before.count ( ) ) == made ) ) {
+	content::import_site site = { run.root };
+	content::joined_outcome joined;
+	stock::list < uint8_t > letters;
+
+	letters.add ( reinterpret_cast < const uint8_t* > ( made.get ( ) ), made.size ( ) );
+
+	if ( os::file_exists ( full ) && os::file_load ( full, before ) == os::file_error::NONE && content::joining_judge ( site, full, before, letters, joined ) == content::parcel_state::NEWER )
+		before.clear ( );
+
+	if ( !before.empty ( ) && !( stock::text ( reinterpret_cast < const char* > ( before.data ( ) ), before.count ( ) ) == made ) ) {
 
 		levels_note ( run, stock::writer ( ).add ( out ).add ( " was there already and is used as it is" ).take ( ) );
 
@@ -123,6 +134,8 @@ bool workshop::levels_rules ( levels_run& run, const maps::map_tileset& set, con
 		return false;
 
 	}
+
+	content::joining_keep ( site, full, letters );
 
 	if ( rough )
 		levels_note ( run, stock::writer ( ).add ( "some tiles of " ).add ( set.name ).add ( " collide as one simple outline around their shapes" ).take ( ) );

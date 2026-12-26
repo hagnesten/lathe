@@ -498,6 +498,19 @@ Tiled maps (`.tmx` in XML, `.tmj` in JSON), Tiled tilesets (`.tsx`, `.tsj`) and 
 
 Double click a `.tmx`, `.tmj` or `.ldtk` file in the Content view to run it.
 
+### Maps and layered art that changed
+
+When the map or the Photoshop file has changed, copy the new one over the old one in the game's folder, pick the entity it made or any under it and use Entity > Import again, or run `entity_import_again [id=@entity] [clash=keep]`. What changed in the file comes in and what you changed in the scene stays:
+
+| What | How it is joined |
+| --- | --- |
+| Tiles | Cell by cell: a tile you painted stays, the map's new tiles come in around it, also where a square map grew or shrank |
+| Places, names, colors, components | Value by value: an object the map moved moves and keeps the name and color you gave it. The top entity stays where you put it |
+| Added and removed objects and layers | They come and go, unless you changed the one that went; what you deleted stays deleted, and what you added stays |
+| One value or tile changed on both sides | Yours stays and the message counts it; `clash=take` takes the file's |
+
+It is one step to undo. An object is recognized by its name with its values, then its properties, then its place, then its name and order, so one that was renamed and moved at once counts as a new one. What the entities were made from is remembered in `.lathe/brought/scenes` on your PC when they are made; entities made before Lathe remembered, or on another PC, are refused with a message.
+
 ### Tiled
 
 | Part | Read |
