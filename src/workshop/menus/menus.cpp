@@ -474,9 +474,9 @@ void workshop::shell_context_menu ( shell& made ) {
 	}
 
 	bool off = world::world_has ( *in, one, in->types.switched_off );
-	const char* words [ 5 ] = { "Create child", "Rename", "Move to top", off ? "Turn on" : "Turn off", "Destroy" };
-	const char* keys [ 5 ] = { "", "", "", "Alt+Shift+A", "Delete" };
-	bool ready [ 5 ] = { true, true, world::hierarchy_parent ( *in, one ).valid ( ), true, true };
+	const char* words [ 6 ] = { "Create child", "Rename", "Move to top", off ? "Turn on" : "Turn off", "Destroy", "Copy link" };
+	const char* keys [ 6 ] = { "", "", "", "Alt+Shift+A", "Delete", "" };
+	bool ready [ 6 ] = { true, true, world::hierarchy_parent ( *in, one ).valid ( ), true, true, made.at && made.at->game };
 	int32_t picked = -1;
 	int32_t drop = gui::overlay ( ui, "context", made.context.x, made.context.y, 0.0f, 0.0f, gui::tone::RAISED );
 
@@ -485,7 +485,7 @@ void workshop::shell_context_menu ( shell& made ) {
 	gui::size ( ui, gui::column ( ui, "least" ), MENU_LEAST_WIDTH, 0.0f );
 	gui::end ( ui );
 
-	for ( int32_t i = 0; i < 5; i++ )
+	for ( int32_t i = 0; i < 6; i++ )
 		if ( gui::menu_item ( ui, words [ i ], words [ i ], keys [ i ], ready [ i ], i ) )
 			picked = i;
 
@@ -513,6 +513,8 @@ void workshop::shell_context_menu ( shell& made ) {
 		shell_act ( made, action_line ( "entity_move" ).entity ( "id", id ) );
 	else if ( picked == 3 )
 		shell_act ( made, action_line ( "entity_turn" ).entity ( "ids", id ) );
+	else if ( picked == 5 )
+		shell_act ( made, action_line ( "link_copy" ).entity ( "id", id ) );
 	else
 		shell_act ( made, action_line ( "entity_destroy" ).entity ( "id", id ) );
 

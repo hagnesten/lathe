@@ -23,6 +23,7 @@
 #include "world/assets/assets.h"
 #include "workshop/views/code/code.h"
 #include "workshop/views/start/start.h"
+#include "workshop/views/beckoning/beckoning.h"
 #include "workshop/views/leaving/leaving.h"
 #include "workshop/views/new_scene/new_scene.h"
 #include "workshop/choosing/choosing.h"
@@ -79,6 +80,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.zoom = &made.zoom;
 	at.handles = &made.handles;
 	at.recall = &made.recall;
+	at.leads = &made.leads;
 	at.pins = &made.pins;
 	at.bar = &made.bar;
 
@@ -430,6 +432,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	views_filing_menu ( made );
 	views_scening_menu ( made );
 	views_new_scene ( made );
+	views_beckoning ( made );
 	views_leaving ( made );
 	shell_drop_marks ( made );
 	shell_row_marks ( made );

@@ -103,4 +103,8 @@ namespace program {
 
 	int32_t hailing_run ( const stock::list < stock::text >& arguments );
 
+	int32_t hailing_hand ( const stock::text& line, const char* project );
+
+	int32_t hailing_link ( const stock::list < stock::text >& arguments );
+
 }

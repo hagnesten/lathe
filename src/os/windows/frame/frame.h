@@ -5,6 +5,7 @@
 #if defined ( _WIN32 )
 
 #define WIN32_HKEY_CURRENT_USER 0x80000001u
+#define WIN32_REG_SZ 1
 #define WIN32_RRF_RT_REG_DWORD 0x00000010u
 #define WIN32_WM_NCCALCSIZE 0x0083u
 #define WIN32_WM_NCHITTEST 0x0084u
@@ -59,6 +60,8 @@ namespace os {
 extern "C" {
 
 	__declspec ( dllimport ) int32_t __stdcall RegGetValueW ( uintptr_t key, const wchar_t* folder, const wchar_t* value, uint32_t flags, uint32_t* kind, void* data, uint32_t* size );
+
+	__declspec ( dllimport ) int32_t __stdcall RegSetKeyValueW ( uintptr_t key, const wchar_t* folder, const wchar_t* value, uint32_t kind, const void* data, uint32_t size );
 
 	__declspec ( dllimport ) int32_t __stdcall DwmSetWindowAttribute ( void* window, uint32_t attribute, const void* value, uint32_t size );
 

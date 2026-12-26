@@ -1,4 +1,7 @@
 #include "program/hailing/hailing.h"
+#include "os/process/schemes/schemes.h"
+#include "workshop/calling/calling.h"
+#include "workshop/beckoning/beckoning.h"
 #include "code/build/driver/driver.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -432,13 +435,7 @@ bool program::hailing_pick ( const stock::list < hail_editor >& open, const stoc
 
 int32_t program::hailing_run ( const stock::list < stock::text >& arguments ) {
 
-	const char* project = option_value ( arguments, "--project" );
 	stock::text line = doing_line ( arguments, 3 );
-	stock::list < hail_editor > open;
-	workshop::action_result done;
-	hail_editor picked;
-	stock::text folder;
-	stock::text why;
 	stock::writer out;
 
 	if ( line.empty ( ) ) {
@@ -449,6 +446,37 @@ int32_t program::hailing_run ( const stock::list < stock::text >& arguments ) {
 		return 2;
 
 	}
+
+	return hailing_hand ( line, option_value ( arguments, "--project" ) );
+
+}
+
+int32_t program::hailing_link ( const stock::list < stock::text >& arguments ) {
+
+	workshop::lead read;
+	stock::text why;
+	stock::writer out;
+	bool registers = arguments.count ( ) == 3 && arguments [ 2 ] == "--register";
+	bool fine = arguments.count ( ) == 3 && ( registers ? os::schemes_register ( "lathe", "link", why ) : workshop::beckoning_read ( arguments [ 2 ], read, why ) );
+
+	if ( fine && !registers )
+		return hailing_hand ( workshop::action_line ( "link_open" ).text ( "link", arguments [ 2 ] ).take ( ), nullptr );
+
+	out.add ( fine ? "lathe: links now open with this Lathe" : why.empty ( ) ? "usage: lathe link <lathe:link>\n       lathe link --register" : why.get ( ) ).letter ( '\n' );
+	os::console_write ( out.get ( ), out.size ( ) );
+
+	return fine ? 0 : 1;
+
+}
+
+int32_t program::hailing_hand ( const stock::text& line, const char* project ) {
+
+	stock::list < hail_editor > open;
+	workshop::action_result done;
+	hail_editor picked;
+	stock::text folder;
+	stock::text why;
+	stock::writer out;
 
 	if ( hailing_folder ( folder ) )
 		hailing_find ( folder, open );

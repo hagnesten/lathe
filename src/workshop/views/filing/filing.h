@@ -24,7 +24,8 @@ namespace workshop {
 		AGAIN,
 		REMOVE,
 		RESTORE,
-		SHOW
+		SHOW,
+		LINK
 
 	};
 

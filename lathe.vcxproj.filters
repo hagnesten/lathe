@@ -3898,6 +3898,9 @@
     <Filter Include="src\os\process\machine_lock">
       <UniqueIdentifier>{0EC99FE2-AA62-A193-7945-6A7C8B74EE38}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\process\schemes">
+      <UniqueIdentifier>{99A98C7C-E8A8-E42E-8EFF-C603FB1D93DA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\process\spawn">
       <UniqueIdentifier>{88EE8B05-A9D6-71D3-EF12-F1C4A795E37B}</UniqueIdentifier>
     </Filter>
@@ -6025,6 +6028,9 @@
     <Filter Include="src\workshop\assisting">
       <UniqueIdentifier>{8F3BA647-5A8E-F15F-3B48-1B80FA61C435}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\beckoning">
+      <UniqueIdentifier>{5BB03C12-AB98-542B-8B7B-405F2A8F603A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\bending">
       <UniqueIdentifier>{61027041-E789-4D78-C3B3-D860BAE18657}</UniqueIdentifier>
     </Filter>
@@ -6398,7 +6404,7 @@
       <UniqueIdentifier>{03ED7414-4FB0-8230-FF5C-DC916EC5A435}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\pinning">
-      <UniqueIdentifier>{186C71B3-3B8D-A28D-6083-FEDDFCB6C456}</UniqueIdentifier>
+      <UniqueIdentifier>{C28F7B69-1AE4-93DC-D105-05DF6134A603}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\placeholding">
       <UniqueIdentifier>{8D4FC81C-1B94-C2B0-C0C0-869BE59DF6FF}</UniqueIdentifier>
@@ -6437,7 +6443,7 @@
       <UniqueIdentifier>{444D3AF8-C1C2-8406-33F6-4BBCC4752348}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\recalling">
-      <UniqueIdentifier>{935BD82B-7F91-15BF-F013-960CF75D250D}</UniqueIdentifier>
+      <UniqueIdentifier>{517E3BD8-4A21-F08F-48FC-BBB3587AB26C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\recovering">
       <UniqueIdentifier>{2B073FB1-AC65-E622-B823-A18417C6DE5D}</UniqueIdentifier>
@@ -6635,7 +6641,7 @@
       <UniqueIdentifier>{EEA65B63-3747-0588-EAFE-5AC4523243DB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\tooling">
-      <UniqueIdentifier>{B42DEDCD-313A-C44F-C711-8ADD213C52DC}</UniqueIdentifier>
+      <UniqueIdentifier>{C317CF40-776B-D30D-BF89-D9BA85A73E78}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\trailing">
       <UniqueIdentifier>{331D5D10-4529-B057-7FD6-92C84D721227}</UniqueIdentifier>
@@ -6681,6 +6687,9 @@
     </Filter>
     <Filter Include="src\workshop\views\assistant">
       <UniqueIdentifier>{ADE4175B-BD4E-6759-18B5-CD9F93962487}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\beckoning">
+      <UniqueIdentifier>{3492C765-ABA6-B0AB-66AA-0668AAD6BD10}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\body">
       <UniqueIdentifier>{2DA19C15-AE1A-2179-3633-E1FFADA2BC2E}</UniqueIdentifier>
@@ -6902,7 +6911,7 @@
       <UniqueIdentifier>{7456D363-A520-8E3D-E7AF-FE2E8E6ACA28}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\pins">
-      <UniqueIdentifier>{8B30923B-BAA9-5D64-2F39-103C51231205}</UniqueIdentifier>
+      <UniqueIdentifier>{091E3F34-CC71-20FC-CF9B-C760E9E48769}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\pouring">
       <UniqueIdentifier>{B4AEF99A-7265-F0F9-58A9-CCFB62F22635}</UniqueIdentifier>
@@ -10671,6 +10680,9 @@
     <ClCompile Include="src\os\process\machine_lock\machine_lock.cpp">
       <Filter>src\os\process\machine_lock</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\process\schemes\schemes.cpp">
+      <Filter>src\os\process\schemes</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\process\spawn\spawn.cpp">
       <Filter>src\os\process\spawn</Filter>
     </ClCompile>
@@ -12492,6 +12504,9 @@
     <ClCompile Include="src\workshop\assisting\assisting.cpp">
       <Filter>src\workshop\assisting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\beckoning\beckoning.cpp">
+      <Filter>src\workshop\beckoning</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\bending\bending.cpp">
       <Filter>src\workshop\bending</Filter>
     </ClCompile>
@@ -13136,6 +13151,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\assistant\assistant.cpp">
       <Filter>src\workshop\views\assistant</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\beckoning\beckoning.cpp">
+      <Filter>src\workshop\views\beckoning</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\body\body.cpp">
       <Filter>src\workshop\views\body</Filter>
@@ -17264,6 +17282,9 @@
     <ClInclude Include="src\os\process\machine_lock\machine_lock.h">
       <Filter>src\os\process\machine_lock</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\process\schemes\schemes.h">
+      <Filter>src\os\process\schemes</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\process\spawn\spawn.h">
       <Filter>src\os\process\spawn</Filter>
     </ClInclude>
@@ -19190,6 +19211,9 @@
     <ClInclude Include="src\workshop\assisting\assisting.h">
       <Filter>src\workshop\assisting</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\beckoning\beckoning.h">
+      <Filter>src\workshop\beckoning</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\bending\bending.h">
       <Filter>src\workshop\bending</Filter>
     </ClInclude>
@@ -19840,6 +19864,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\assistant\assistant.h">
       <Filter>src\workshop\views\assistant</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\beckoning\beckoning.h">
+      <Filter>src\workshop\views\beckoning</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\body\body.h">
       <Filter>src\workshop\views\body</Filter>

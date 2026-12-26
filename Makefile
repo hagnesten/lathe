@@ -1253,6 +1253,7 @@ SOURCES = \
 	src/os/process/library/library.cpp \
 	src/os/process/machine/machine.cpp \
 	src/os/process/machine_lock/machine_lock.cpp \
+	src/os/process/schemes/schemes.cpp \
 	src/os/process/spawn/spawn.cpp \
 	src/os/process/stopping/stopping.cpp \
 	src/os/process/subsystem/subsystem.cpp \
@@ -1855,6 +1856,7 @@ SOURCES = \
 	src/workshop/arranging/arranging.cpp \
 	src/workshop/arriving/arriving.cpp \
 	src/workshop/assisting/assisting.cpp \
+	src/workshop/beckoning/beckoning.cpp \
 	src/workshop/bending/bending.cpp \
 	src/workshop/bindings/bindings.cpp \
 	src/workshop/blanks/blanks.cpp \
@@ -2070,6 +2072,7 @@ SOURCES = \
 	src/workshop/views/ahead/ahead.cpp \
 	src/workshop/views/animation/animation.cpp \
 	src/workshop/views/assistant/assistant.cpp \
+	src/workshop/views/beckoning/beckoning.cpp \
 	src/workshop/views/body/body.cpp \
 	src/workshop/views/bones/bones.cpp \
 	src/workshop/views/cels/cels.cpp \
@@ -3484,6 +3487,7 @@ HEADERS = \
 	src/os/process/library/library.h \
 	src/os/process/machine/machine.h \
 	src/os/process/machine_lock/machine_lock.h \
+	src/os/process/schemes/schemes.h \
 	src/os/process/spawn/spawn.h \
 	src/os/process/stopping/stopping.h \
 	src/os/process/subsystem/subsystem.h \
@@ -4103,6 +4107,7 @@ HEADERS = \
 	src/workshop/arranging/arranging.h \
 	src/workshop/arriving/arriving.h \
 	src/workshop/assisting/assisting.h \
+	src/workshop/beckoning/beckoning.h \
 	src/workshop/bending/bending.h \
 	src/workshop/bindings/bindings.h \
 	src/workshop/blanks/blanks.h \
@@ -4320,6 +4325,7 @@ HEADERS = \
 	src/workshop/views/ahead/ahead.h \
 	src/workshop/views/animation/animation.h \
 	src/workshop/views/assistant/assistant.h \
+	src/workshop/views/beckoning/beckoning.h \
 	src/workshop/views/body/body.h \
 	src/workshop/views/bones/bones.h \
 	src/workshop/views/cels/cels.h \

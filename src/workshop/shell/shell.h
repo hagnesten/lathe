@@ -6,6 +6,7 @@
 #include "gui/languages/phrases/phrases.h"
 #include "workshop/actions/actions.h"
 #include "workshop/recalling/recalling.h"
+#include "workshop/beckoning/beckoning.h"
 #include "workshop/pinning/pinning.h"
 #include "workshop/tooling/tooling.h"
 #include "workshop/ahead/ahead.h"
@@ -823,6 +824,7 @@ namespace workshop {
 		rehearsal rehearsals [ REHEARSALS ];
 		handle_choice handles;
 		recall_state recall;
+		lead_state leads;
 		pin_state pins;
 		tool_bar bar;
 		tool_menu bar_menu;

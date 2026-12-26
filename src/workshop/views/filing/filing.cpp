@@ -55,7 +55,8 @@ void workshop::views_filing_menu ( shell& made ) {
 		{ filing_act::AGAIN, "Import again", "", gui::glyph::BLANK },
 		{ filing_act::REMOVE, "Delete", "Delete", gui::glyph::BLANK },
 		{ filing_act::RESTORE, "Restore deleted file", "", gui::glyph::BLANK },
-		{ filing_act::SHOW, "Show its folder", "", gui::glyph::BLANK, true }
+		{ filing_act::SHOW, "Show its folder", "", gui::glyph::BLANK, true },
+		{ filing_act::LINK, "Copy link", "", gui::glyph::LINK }
 	};
 	gui::context& ui = made.ui;
 	file_menu& menu = made.content.files;
@@ -141,7 +142,7 @@ bool workshop::views_filing_ready ( const shell& made, filing_act act ) {
 	if ( act == filing_act::OPEN )
 		return menu.folder || !views_content_opener ( made, menu.path ).empty ( );
 
-	if ( act == filing_act::DUPLICATE || act == filing_act::AGAIN )
+	if ( act == filing_act::DUPLICATE || act == filing_act::AGAIN || act == filing_act::LINK )
 		return !menu.folder;
 
 	return !made.play.playing && ( act == filing_act::RESTORE || !root );
@@ -187,6 +188,8 @@ void workshop::views_filing_run ( shell& made, filing_act act ) {
 		shell_act ( made, action_line ( "entity_place" ).text ( "path", path ) );
 	else if ( act == filing_act::OPEN || act == filing_act::SHOW )
 		shell_act ( made, action_line ( "content_show" ).text ( "folder", act == filing_act::OPEN ? path : into ) );
+	else if ( act == filing_act::LINK )
+		shell_act ( made, action_line ( "link_copy" ).text ( "path", path ) );
 	else if ( act == filing_act::DUPLICATE )
 		shell_act ( made, action_line ( "content_duplicate" ).text ( "path", path ) );
 	else if ( act == filing_act::AGAIN )

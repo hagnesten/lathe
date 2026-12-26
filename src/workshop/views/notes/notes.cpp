@@ -170,13 +170,17 @@ void workshop::views_notes_row ( shell& made, const world::world& in, const scen
 
 	}
 
+	stock::text link = beckoning_within ( note.words );
+	bool follows = !link.empty ( ) && shell_icon_tool ( made, "Open link", "link_open", gui::glyph::LINK, gui::tone::NONE );
 	int32_t name = gui::label_name ( ui, title.get ( ), gui::tone::TEXT_DIM );
 
 	gui::size ( ui, name, NOTES_NAME_WIDTH, 0.0f );
 	ui.nodes [ name ].cut_end = true;
 	gui::end ( ui );
 
-	if ( ticked )
+	if ( follows )
+		wanted = action_line ( "link_open" ).text ( "link", link ).take ( );
+	else if ( ticked )
 		wanted = action_line ( "note_close" ).entity ( "id", note.id ).text ( "done", note.done ? "off" : "on" ).take ( );
 	else if ( clicked )
 		wanted = action_line ( "note_go" ).entity ( "id", note.id ).take ( );

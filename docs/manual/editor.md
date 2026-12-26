@@ -1565,6 +1565,20 @@ With several editors open, `--project` says which one is meant; without it the c
 
 Each editor listens on a port of its own that only this computer can reach, and writes the port and a new key to a file in your Lathe settings folder, which only your account can read. A program without the key is disconnected before its command is read. The file goes away with the editor.
 
+### Links into the editor
+
+A `lathe:` link leads into the project that is open, from a note, a document or a chat:
+
+| Link | Does |
+| --- | --- |
+| `lathe:file/scenes/yard.scene` | Shows and picks the file in the Content view |
+| `lathe:entity/42/scenes/yard.scene` | Selects the entity and looks at it; asks first when that scene is not the open one |
+| `lathe:do/entity_create%20name%3DRock` | Shows the whole action and runs it only when you press Run |
+
+Copy link in the menu of an entity or of a file copies one, and `link_copy line="entity_create name=Rock"` makes one for an action. Letters other than plain ones, digits and `/ . - _` are written as `%` and two hex digits. A note that holds a link has a button for it in the Notes view, and `link_open link=...` follows any. A link never reaches a file outside the game's folder, and nothing it asks to run starts by itself, nor with Enter.
+
+`lathe link <link>` hands one to the editor that is open. `lathe link --register` makes this computer open `lathe:` links with that Lathe, for your account only: on Windows in the registry under `HKEY_CURRENT_USER\Software\Classes\lathe`, on Linux as `lathe-links.desktop` among your programs. Lathe never does this unless you run it.
+
 ### Scripts of actions
 
 A script is a text file, named with the ending `.steps`, with one action on each line. `script_run path=tools/crates.steps` runs it, from the console, `lathe do`, MCP, a shortcut or another script; Game, Run script picks the file. A path is taken from the project's folder when a project is open.
