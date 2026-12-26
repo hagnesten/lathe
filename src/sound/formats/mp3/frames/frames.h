@@ -8,6 +8,7 @@
 #define MP3_JOINT 1
 #define MP3_MONO 3
 #define MP3_BLOCK_SHORT 2
+#define MP3_FREE_MOST 5762
 
 namespace sound {
 
@@ -20,6 +21,7 @@ namespace sound {
 		int32_t head_bytes = 0;
 		int32_t side_bytes = 0;
 		int32_t granules = 0;
+		int32_t free_bytes = 0;
 		bool halved = false;
 		bool middle = false;
 		bool intensity = false;
@@ -51,7 +53,9 @@ namespace sound {
 
 	};
 
-	bool mp3_frame_read ( const uint8_t* bytes, int64_t size, mp3_frame& out );
+	bool mp3_frame_read ( const uint8_t* bytes, int64_t size, mp3_frame& out, int32_t free_bytes = 0 );
+
+	int32_t mp3_free_bytes ( const uint8_t* bytes, int64_t size, int32_t from );
 
 	bool mp3_side_read ( const uint8_t* bytes, const mp3_frame& frame, mp3_side& out );
 

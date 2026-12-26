@@ -25,7 +25,30 @@ constexpr int16_t mp3_short_edges [ 7 ] [ 14 ] = {
 
 };
 
-bool sound::mp3_frame_read ( const uint8_t* bytes, int64_t size, mp3_frame& out ) {
+int32_t sound::mp3_free_bytes ( const uint8_t* bytes, int64_t size, int32_t from ) {
+
+	int64_t last = stock::min ( size - 4, static_cast < int64_t > ( MP3_FREE_MOST ) );
+
+	for ( int64_t at = from; at <= last; at++ ) {
+
+		const uint8_t* next = bytes + at;
+
+		if ( next [ 0 ] != 0xff || next [ 1 ] != bytes [ 1 ] || ( ( next [ 2 ] ^ bytes [ 2 ] ) & 0xfc ) != 0 || ( next [ 3 ] >> 6 == MP3_MONO ) != ( bytes [ 3 ] >> 6 == MP3_MONO ) )
+			continue;
+
+		int32_t made = static_cast < int32_t > ( at ) - ( bytes [ 2 ] >> 1 & 1 );
+		int64_t after = at + made + ( next [ 2 ] >> 1 & 1 );
+
+		if ( after + 4 > size || ( bytes [ after ] == 0xff && bytes [ after + 1 ] == bytes [ 1 ] && ( ( bytes [ after + 2 ] ^ bytes [ 2 ] ) & 0xfc ) == 0 ) )
+			return made;
+
+	}
+
+	return 0;
+
+}
+
+bool sound::mp3_frame_read ( const uint8_t* bytes, int64_t size, mp3_frame& out, int32_t free_bytes ) {
 
 	constexpr int32_t rates [ 3 ] = { 44100, 48000, 32000 };
 	constexpr int32_t speeds [ 2 ] [ 15 ] = { { 0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320 }, { 0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160 } };
@@ -38,7 +61,7 @@ bool sound::mp3_frame_read ( const uint8_t* bytes, int64_t size, mp3_frame& out 
 	int32_t rate = bytes [ 2 ] >> 2 & 3;
 	int32_t mode = bytes [ 3 ] >> 6;
 
-	if ( version == 1 || speed == 0 || speed == 15 || rate == 3 )
+	if ( version == 1 || speed == 15 || rate == 3 )
 		return false;
 
 	int32_t lowered = version == 3 ? 0 : version == 2 ? 1 : 2;
@@ -51,6 +74,8 @@ bool sound::mp3_frame_read ( const uint8_t* bytes, int64_t size, mp3_frame& out 
 	out.head_bytes = bytes [ 1 ] & 1 ? 4 : 6;
 	out.side_bytes = out.halved ? ( mode == MP3_MONO ? 9 : 17 ) : ( mode == MP3_MONO ? 17 : 32 );
 	out.bytes = ( out.halved ? 72000 : 144000 ) * speeds [ out.halved ] [ speed ] / out.sample_rate + ( bytes [ 2 ] >> 1 & 1 );
+	out.free_bytes = speed == 0 ? free_bytes > 0 ? free_bytes : mp3_free_bytes ( bytes, size, out.head_bytes + out.side_bytes ) : 0;
+	out.bytes += out.free_bytes;
 	out.middle = mode == MP3_JOINT && ( bytes [ 3 ] & 0x20 ) != 0;
 	out.intensity = mode == MP3_JOINT && ( bytes [ 3 ] & 0x10 ) != 0;
 

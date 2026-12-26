@@ -744,7 +744,7 @@ A field is made for the speakers the game plays through, those above included, a
 | `.wav` | 8, 16, 24 and 32-bit samples, 32 and 64-bit floats, A-law, mu-law, the 4-bit IMA and Microsoft adaptive kinds, and MP3; the loop of a `smpl` chunk. Samples of 12 or 20 bits are read from the whole bytes they are kept in. Files a program was still writing, which do not tell their size, and the RF64 and BW64 kinds for long recordings are read too |
 | `.aif`, `.aiff`, `.aifc` | 8 to 32-bit samples in either byte order, 32 and 64-bit floats, A-law, mu-law and Apple's 4-bit IMA; the loop between the marks its instrument names |
 | `.flac`, `.oga` | 4 to 32 bits and up to 8 channels, on their own or in Ogg pages. Every frame's checksum is checked, and a file with a damaged frame or a missing end is refused |
-| `.mp3` | Layer III of MPEG-1, 2 and 2.5 at 8 to 48 kHz, mono and stereo, any bit rate but free format. The silence an encoder adds at both ends is left out when the file says how long it is; a damaged frame plays as silence |
+| `.mp3` | Layer III of MPEG-1, 2 and 2.5 at 8 to 48 kHz, mono and stereo, any bit rate, free format too. The silence an encoder adds at both ends is left out when the file says how long it is; a damaged frame plays as silence |
 | `.ogg` | Vorbis, as told below |
 | `.opus` | Opus in Ogg pages, as told below |
 | `.mid`, `.midi` | Notes, played by the instruments of an `.sf2` file beside them ([sound.md](sound.md#songs-in-midi-files)) |

@@ -34,10 +34,10 @@ int64_t sound::mp3_frame_find ( const uint8_t* bytes, int64_t size, int64_t from
 
 		mp3_frame next;
 
-		if ( !mp3_frame_read ( bytes + at, size - at, out ) || at + out.bytes > size )
+		if ( !mp3_frame_read ( bytes + at, size - at, out, like.free_bytes ) || at + out.bytes > size )
 			continue;
 
-		if ( like.channels > 0 && ( like.rate_index != out.rate_index || like.channels != out.channels ) )
+		if ( like.channels > 0 && ( ( like.free_bytes > 0 ) != ( out.free_bytes > 0 ) || like.rate_index != out.rate_index || like.channels != out.channels ) )
 			continue;
 
 		if ( like.channels > 0 && at == from )
@@ -45,7 +45,7 @@ int64_t sound::mp3_frame_find ( const uint8_t* bytes, int64_t size, int64_t from
 
 		int64_t after = at + out.bytes;
 
-		if ( size - after < 4 || stock::bytes_equal ( bytes + after, "TAG", 3 ) || ( mp3_frame_read ( bytes + after, size - after, next ) && next.rate_index == out.rate_index ) )
+		if ( size - after < 4 || stock::bytes_equal ( bytes + after, "TAG", 3 ) || ( mp3_frame_read ( bytes + after, size - after, next, out.free_bytes ) && next.rate_index == out.rate_index ) )
 			return at;
 
 	}
