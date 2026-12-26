@@ -414,7 +414,7 @@ const graphics::solid_picks& graphics::standing_pick ( standing_state& state, st
 
 	uint64_t key = stock::hash_bytes ( matrix, 64, stock::hash_bytes ( view.origin, 24, stock::hash_bytes ( view.eye, 12, view.batch->change + stock::float_bits ( view.pixels_high ) + ( static_cast < uint64_t > ( stock::float_bits ( view.reach ) ) << 32 ) ) ) );
 
-	key = stock::hash_bytes ( &view.sees, 4, key );
+	key = stock::hash_bytes ( &view.sees, 4, key ) + ( view.only ? 1 : 0 );
 
 	if ( view.hides )
 		key = stock::hash_bytes ( &view.hides->key, 8, key );
@@ -429,6 +429,7 @@ const graphics::solid_picks& graphics::standing_pick ( standing_state& state, st
 	cut.reach = view.reach;
 	cut.sees = view.sees;
 	cut.hides = view.hides;
+	cut.only = view.only;
 	batches_pick ( *view.batch, view.origin, cut, into );
 	state.picked++;
 
@@ -476,6 +477,24 @@ bool graphics::standing_draw_shared ( standing_state& state, gpu::commands list,
 
 }
 
+void graphics::standing_constants ( const standing_view& view, const float* constants, float* out ) {
+
+	stock::bytes_copy ( out, constants, view.shadow ? STANDING_SHADOW_DRAW_DATA : STANDING_MESH_DRAW_DATA );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		float origin = static_cast < float > ( view.origin [ i ] );
+		float left = static_cast < float > ( static_cast < double > ( origin ) - view.origin [ i ] );
+
+		out [ view.shadow ? 20 + i : 19 + i * 4 ] = origin;
+
+		for ( int32_t r = 0; r < 4; r++ )
+			out [ 12 + r ] += constants [ i * 4 + r ] * left;
+
+	}
+
+}
+
 bool graphics::standing_draw ( standing_state& state, gpu::commands list, const standing_view& view, const float* constants ) {
 
 	standing_store* store = standing_store_find ( state, *view.batch );
@@ -489,7 +508,6 @@ bool graphics::standing_draw ( standing_state& state, gpu::commands list, const 
 		return true;
 
 	float data [ STANDING_MESH_DRAW_DATA / 4 ] = { };
-	float origin [ 3 ] = { };
 	int32_t size = view.shadow ? STANDING_SHADOW_DRAW_DATA : STANDING_MESH_DRAW_DATA;
 	int64_t offset = 0;
 	uint8_t* into = instances_take ( state.on, state.indices, static_cast < int64_t > ( picks.total ) * 4, offset );
@@ -497,19 +515,7 @@ bool graphics::standing_draw ( standing_state& state, gpu::commands list, const 
 	if ( !into )
 		return false;
 
-	stock::bytes_copy ( data, constants, size );
-
-	for ( int32_t i = 0; i < 3; i++ ) {
-
-		origin [ i ] = static_cast < float > ( view.origin [ i ] );
-		data [ view.shadow ? 20 + i : 19 + i * 4 ] = origin [ i ];
-
-		float left = static_cast < float > ( static_cast < double > ( origin [ i ] ) - view.origin [ i ] );
-
-		for ( int32_t r = 0; r < 4; r++ )
-			data [ 12 + r ] += constants [ i * 4 + r ] * left;
-
-	}
+	standing_constants ( view, constants, data );
 
 	gpu::pipeline using_now = view.shared.value ? view.shared_pipeline : ( *view.pipelines ) [ 0 ];
 	bool fine = gpu::pipeline_set ( list, using_now ) && gpu::draw_data ( list, data, size ) && ( view.shadow || gpu::bind_set_use ( list, 1, view.lamps ) ) && gpu::bind_set_use ( list, 3, store->set );

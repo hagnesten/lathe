@@ -1620,7 +1620,7 @@ int32_t graphics::canvas_scene_probed ( canvas& paint ) {
 
 bool graphics::canvas_scene_light ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* seen ) {
 
-	bool fine = silvers_draw ( paint, list, view, seen, target );
+	bool fine = silvers_draw ( paint, list, view, seen, target ) && canvas_scene_sift ( paint, list, view, target, seen );
 
 	if ( canvas_scene_nearby ( view ) )
 		fine = fine && canvas_scene_surfaces ( paint, list, view, target, seen );
@@ -1647,6 +1647,7 @@ bool graphics::canvas_scene_light ( canvas& paint, gpu::commands list, const sce
 	}
 
 	fine = fine && canvas_scene_held ( paint, list, view, target ) && canvas_scene_veil ( paint, list, view, seen, target ) && canvas_scene_haze ( paint, list, view, seen, target ) && canvas_scene_soften ( paint, list, view, seen, target );
+	paint.meshes.eclipsed = nullptr;
 
 	return fine;
 
@@ -1679,6 +1680,11 @@ bool graphics::canvas_scene_lensed ( canvas& paint, gpu::commands list, scene_vi
 bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	int32_t probed = canvas_scene_probed ( paint );
+
+	paint.meshes.eclipse.triangles = 0;
+
+	for ( int64_t& left : paint.meshes.eclipse.left )
+		left = 0;
 
 	if ( paint.scene_count == 0 )
 		return true;
@@ -2196,6 +2202,26 @@ bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 
 }
 
+bool graphics::canvas_scene_sift ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* seen ) {
+
+	eclipse_order order;
+
+	order.matrix = seen;
+	order.eye = view.eye;
+	order.light = &view.light;
+	order.standing = view.standing;
+	order.depth = target.depth;
+	order.pixels_high = static_cast < float > ( target.lit_height );
+	order.width = target.width;
+	order.height = target.height;
+	order.samples = target.samples;
+	order.nearby = canvas_scene_nearby ( view ) || spreading_wanted ( paint.meshes, view );
+	paint.meshes.eclipsed = &target.sifted;
+
+	return eclipses_draw ( paint.meshes, list, order, target.sifted );
+
+}
+
 bool graphics::canvas_scene_surfaces ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection ) {
 
 	tools::mark_scope marked ( "surfaces", tools::mark_group::PASS );
@@ -2297,6 +2323,13 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	pass.color_count = 1;
 	pass.depth.target = gpu::texture_view ( paint.on, target.depth );
 	pass.depth.clear.depth = 0.0f;
+
+	if ( !over && target.sifted.laid )
+		pass.depth.load = gpu::load_choice::LOAD;
+
+	if ( !over )
+		target.sifted.laid = false;
+
 	pass.width = target.width;
 	pass.height = target.height;
 	pass.name = over ? "scene handles" : "scene";
@@ -3036,6 +3069,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	streaks_drop ( paint.on, target.motion );
 	mirrors_drop ( paint.behind, target.mirror );
 	silvers_drop ( paint.on, target.silvers );
+	sifting_drop ( paint.on, target.sifted );
 	exposure_around_drop ( paint.post, target.around );
 	grading_rows_drop ( paint.post, target.grading );
 

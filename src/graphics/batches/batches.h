@@ -73,6 +73,7 @@ namespace graphics {
 		float flatness [ SOLIDS_LEVELS ] = { };
 		uint32_t sees = BATCH_LAYERS_ALL;
 		const shroud* hides = nullptr;
+		const stock::list < bool >* only = nullptr;
 
 	};
 

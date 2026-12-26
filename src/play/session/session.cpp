@@ -228,6 +228,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.lineup.stencils_most = state.time.stencils;
 	state.lineup.picture_pages = state.time.picture_pages;
 	state.lineup.tight_sprites = state.time.tight_sprites;
+	state.lineup.culling = state.time.culling;
 	state.lineup.told.clear ( );
 	state.playing = true;
 	state.paused = false;
@@ -925,6 +926,7 @@ void play::play_show ( world::world& in, world::schedule& plan, code::module_hos
 
 		graphics::pictures_sharing ( paint->pictures, shelf->picture_pages );
 		graphics::pictures_cutting ( paint->pictures, shelf->tight_sprites );
+		paint->meshes.rules = shelf->culling;
 
 	}
 

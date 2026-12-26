@@ -1,0 +1,36 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+
+namespace graphics {
+
+	enum class cull_rule : int32_t {
+
+		CARD,
+		COUNT
+
+	};
+
+	struct cull_rules {
+
+		bool off [ static_cast < int32_t > ( cull_rule::COUNT ) ] = { };
+
+		bool wants ( cull_rule which ) const;
+
+	};
+
+	struct cull_row {
+
+		const char* name = "";
+		const char* title = "";
+		const char* tip = "";
+
+	};
+
+	extern const cull_row cull_rows [ static_cast < int32_t > ( cull_rule::COUNT ) ];
+
+	bool rules_same ( const cull_rules& a, const cull_rules& b );
+
+	int32_t rules_find ( const char* name );
+
+}

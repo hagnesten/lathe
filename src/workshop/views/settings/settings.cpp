@@ -837,6 +837,20 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 		wanted = stock::text ( game.time.tight_sprites ? "project_set field=tight_sprites value=off" : "project_set field=tight_sprites value=on" );
 
 	gui::end ( ui );
+
+	for ( int32_t i = 0; i < static_cast < int32_t > ( graphics::cull_rule::COUNT ); i++ ) {
+
+		const graphics::cull_row& one = graphics::cull_rows [ i ];
+
+		views_settings_row ( made, one.name, one.title, one.tip );
+
+		if ( gui::check ( ui, one.title, !game.time.culling.off [ i ] ) )
+			wanted = action_line ( "project_set" ).text ( "field", one.name ).text ( "value", game.time.culling.off [ i ] ? "on" : "off" ).take ( );
+
+		gui::end ( ui );
+
+	}
+
 	views_settings_text ( made, "keep row", "Keep assets", "Seconds a dropped asset stays loaded", stock::text ( keep.get ( ) ), "keep", false, wanted );
 	views_settings_intros ( made, game, wanted );
 	views_settings_head ( made, "Shared files" );

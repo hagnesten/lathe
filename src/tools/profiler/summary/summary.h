@@ -47,6 +47,7 @@ namespace tools {
 		bool gpu_seen = false;
 		double draws = 0.0;
 		double triangles = 0.0;
+		double left [ static_cast < int32_t > ( profile_left::COUNT ) ] = { };
 		int32_t entities = 0;
 		int64_t memory = 0;
 		stock::list < summary_row > systems;

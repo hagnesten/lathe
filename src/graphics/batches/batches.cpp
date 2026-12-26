@@ -123,6 +123,7 @@ void graphics::batches_cut ( const float* matrix, const float* eye, float pixels
 		out.flatness [ level ] = solids_flatness ( level );
 
 	out.hides = nullptr;
+	out.only = nullptr;
 
 }
 
@@ -209,7 +210,7 @@ void graphics::batches_pick ( const solid_batch& from, const double* origin, con
 
 			const solid_spot& spot = spots [ r ];
 
-			if ( ( ( cut.sees >> spot.layer ) & 1u ) == 0 )
+			if ( ( ( cut.sees >> spot.layer ) & 1u ) == 0 || ( cut.only && !( *cut.only ) [ spot.material ] ) )
 				continue;
 
 			float x = static_cast < float > ( spot.place [ 0 ] - origin [ 0 ] );

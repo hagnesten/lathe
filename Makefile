@@ -647,6 +647,11 @@ SOURCES = \
 	src/graphics/decals/decals.cpp \
 	src/graphics/details/details.cpp \
 	src/graphics/dioramas/dioramas.cpp \
+	src/graphics/eclipsing/eclipses/eclipses.cpp \
+	src/graphics/eclipsing/pyramids/pyramids.cpp \
+	src/graphics/eclipsing/rules/rules.cpp \
+	src/graphics/eclipsing/sifting/sifting.cpp \
+	src/graphics/eclipsing/steps/steps.cpp \
 	src/graphics/encoding/encoding.cpp \
 	src/graphics/enlarging/enlarging.cpp \
 	src/graphics/exposure/exposure.cpp \
@@ -2798,6 +2803,11 @@ HEADERS = \
 	src/graphics/decals/decals.h \
 	src/graphics/details/details.h \
 	src/graphics/dioramas/dioramas.h \
+	src/graphics/eclipsing/eclipses/eclipses.h \
+	src/graphics/eclipsing/pyramids/pyramids.h \
+	src/graphics/eclipsing/rules/rules.h \
+	src/graphics/eclipsing/sifting/sifting.h \
+	src/graphics/eclipsing/steps/steps.h \
 	src/graphics/encoding/encoding.h \
 	src/graphics/enlarging/enlarging.h \
 	src/graphics/exposure/exposure.h \

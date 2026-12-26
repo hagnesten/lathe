@@ -244,6 +244,9 @@ void tools::saving_write_frame ( const profile_frame& one, int32_t tags, stock::
 	for ( int32_t stage : one.counts.press )
 		saving_u32 ( out, static_cast < uint32_t > ( stage ) );
 
+	for ( int64_t left : one.counts.left )
+		saving_u64 ( out, static_cast < uint64_t > ( left ) );
+
 	saving_u32 ( out, one.gpu_done ? 1u : 0u );
 	saving_u32 ( out, 0 );
 	saving_u64 ( out, static_cast < uint64_t > ( one.gpu_length ) );
@@ -527,6 +530,13 @@ bool tools::saving_read_counts ( saving_reader& in, profile_frame& frame, int32_
 
 		stage = static_cast < int32_t > ( in.u32 ( ) );
 		pressed = pressed && stage >= 0;
+
+	}
+
+	for ( int64_t& left : frame.counts.left ) {
+
+		left = in.i64 ( );
+		pressed = pressed && left >= 0;
 
 	}
 

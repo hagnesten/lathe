@@ -126,6 +126,9 @@ void tools::summary_recent ( const profile_capture& of, int32_t last, int32_t fr
 		draws += one.counts.draws;
 		triangles += one.counts.triangles;
 
+		for ( int32_t w = 0; w < static_cast < int32_t > ( profile_left::COUNT ); w++ )
+			out.left [ w ] += static_cast < double > ( one.counts.left [ w ] );
+
 		if ( one.gpu_done ) {
 
 			gpu += one.gpu_length;
@@ -152,6 +155,10 @@ void tools::summary_recent ( const profile_capture& of, int32_t last, int32_t fr
 	out.gpu_ms = gpu_frames > 0 ? static_cast < double > ( gpu ) / static_cast < double > ( gpu_frames ) / 1.0e6 : 0.0;
 	out.draws = static_cast < double > ( draws ) / count;
 	out.triangles = static_cast < double > ( triangles ) / count;
+
+	for ( double& left : out.left )
+		left /= count;
+
 	out.entities = newest.counts.entities;
 	out.memory = summary_memory ( of, newest );
 

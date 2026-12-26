@@ -6,6 +6,7 @@
 #include "stock/containers/list/list.h"
 #include "world/schedule/schedule.h"
 #include "input/moments/moments.h"
+#include "graphics/eclipsing/rules/rules.h"
 #include "play/stenciling/stenciling.h"
 
 #define TIMING_RATE 60
@@ -46,6 +47,7 @@ namespace play {
 		int32_t stencils = STENCILING_MOST;
 		bool picture_pages = true;
 		bool tight_sprites = true;
+		graphics::cull_rules culling;
 		input::moment_rules moments;
 		double keep = TIMING_KEEP;
 		stock::list < system_rule > rules;

@@ -6,7 +6,7 @@
 #include "tools/profiler/frames/frames.h"
 
 #define PROFILE_MAGIC "LPROFILE"
-#define PROFILE_VERSION 4u
+#define PROFILE_VERSION 5u
 #define SAVING_HEADER 32
 #define SAVING_NAME_MOST 1024
 #define SAVING_NAMES_MOST 65536

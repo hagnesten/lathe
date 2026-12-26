@@ -11,6 +11,7 @@
 #include "play/drawing/drawing.h"
 #include "play/sliding/sliding.h"
 #include "play/stenciling/stenciling.h"
+#include "graphics/eclipsing/rules/rules.h"
 
 #define LINEUP_KINDS 5
 #define LINEUP_ALSO 6
@@ -154,6 +155,7 @@ namespace play {
 		int32_t stencils_most = STENCILING_MOST;
 		bool picture_pages = true;
 		bool tight_sprites = true;
+		graphics::cull_rules culling;
 		stock::list < world::entity > told;
 
 	};

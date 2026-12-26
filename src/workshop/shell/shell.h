@@ -960,7 +960,7 @@ namespace workshop {
 
 	void shell_presses ( shell& made, int64_t until, int64_t began );
 
-	bool shell_profile_frame ( shell& made, int64_t draws, int64_t triangles, uint64_t gpu_frame );
+	bool shell_profile_frame ( shell& made, int64_t draws, int64_t triangles, uint64_t gpu_frame, const int64_t* left );
 
 	void shell_capture ( shell& made, bool on );
 

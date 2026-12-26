@@ -745,6 +745,16 @@ void workshop::profiling_bytes ( stock::writer& out, int64_t bytes ) {
 
 }
 
+void workshop::profiling_left ( const tools::profile_counts& counts, stock::writer& out ) {
+
+	const int64_t* left = counts.left;
+	int64_t weighed = left [ static_cast < int32_t > ( tools::profile_left::WEIGHED ) ];
+
+	if ( weighed > 0 )
+		out.add ( "left out of " ).number ( weighed ).add ( " things: " ).number ( left [ static_cast < int32_t > ( tools::profile_left::VIEW ) ] ).add ( " out of view, " ).number ( left [ static_cast < int32_t > ( tools::profile_left::SMALL ) ] ).add ( " too small, " ).number ( left [ static_cast < int32_t > ( tools::profile_left::BEHIND ) ] ).add ( " behind others, sparing " ).number ( left [ static_cast < int32_t > ( tools::profile_left::SPARED ) ] ).add ( " triangles\n" );
+
+}
+
 void workshop::profiling_describe ( const profiling_state& state, const tools::profile_frame& frame, stock::writer& out ) {
 
 	const tools::profile_capture& capture = state.capture;
@@ -753,6 +763,7 @@ void workshop::profiling_describe ( const profiling_state& state, const tools::p
 	out.add ( "frame " ).natural ( frame.number ).add ( ": " );
 	profiling_time ( out, frame.length );
 	out.add ( ", " ).number ( frame.counts.ticks ).add ( frame.counts.ticks == 1 ? " tick, " : " ticks, " ).number ( frame.counts.draws ).add ( " draws, " ).number ( frame.counts.triangles ).add ( " triangles, " ).number ( frame.counts.entities ).add ( " entities\n" );
+	profiling_left ( frame.counts, out );
 
 	if ( frame.gpu_done ) {
 

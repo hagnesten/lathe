@@ -47,6 +47,21 @@ namespace tools {
 
 	};
 
+	enum class profile_left : int32_t {
+
+		WEIGHED,
+		VIEW,
+		SMALL,
+		BEHIND,
+		SPARED,
+		CASTERS,
+		CASTERS_LEFT,
+		LAMPS,
+		LAMPS_LEFT,
+		COUNT
+
+	};
+
 	struct profile_counts {
 
 		int64_t draws = 0;
@@ -65,6 +80,7 @@ namespace tools {
 		int32_t silent_voices = 0;
 		stock::list < profile_level > levels;
 		int32_t press [ FRAMES_PRESS_STAGES ] = { };
+		int64_t left [ static_cast < int32_t > ( profile_left::COUNT ) ] = { };
 
 	};
 

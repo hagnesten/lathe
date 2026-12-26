@@ -14,7 +14,30 @@ void workshop::overlaying_count ( stock::writer& out, double value ) {
 
 }
 
-void workshop::overlaying_lines ( const shell& made, float share, stock::list < stock::text >& out ) {
+void workshop::overlaying_left ( const tools::summary_frames& seen, stock::list < stock::text >& out ) {
+
+	const char* const whys [ 3 ] = { " out of view, ", " too small, ", " behind" };
+	stock::writer line;
+
+	if ( seen.left [ static_cast < int32_t > ( tools::profile_left::WEIGHED ) ] <= 0.0 )
+		return;
+
+	line.add ( "left out " );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		overlaying_count ( line, seen.left [ static_cast < int32_t > ( tools::profile_left::VIEW ) + i ] );
+		line.add ( whys [ i ] );
+
+	}
+
+	line.add ( " of " );
+	overlaying_count ( line, seen.left [ static_cast < int32_t > ( tools::profile_left::WEIGHED ) ] );
+	out.push ( line.take ( ) );
+
+}
+
+int32_t workshop::overlaying_lines ( const shell& made, float share, stock::list < stock::text >& out ) {
 
 	const profiling_state& state = made.profiling;
 	const tools::profile_capture& capture = state.capture;
@@ -32,7 +55,7 @@ void workshop::overlaying_lines ( const shell& made, float share, stock::list < 
 
 		out.push ( stock::text ( capture.recording ? "measuring frames" : state.paused ? "the profiler is paused" : "the profiler is off" ) );
 
-		return;
+		return 1;
 
 	}
 
@@ -80,7 +103,10 @@ void workshop::overlaying_lines ( const shell& made, float share, stock::list < 
 	out.push ( times.take ( ) );
 	out.push ( ticking.take ( ) );
 	out.push ( drawing.take ( ) );
+	overlaying_left ( seen, out );
 	out.push ( holding.take ( ) );
+
+	int32_t common = out.count ( );
 
 	for ( int32_t i = 0; i < seen.systems.count ( ) && i < OVERLAYING_SYSTEMS; i++ ) {
 
@@ -91,6 +117,8 @@ void workshop::overlaying_lines ( const shell& made, float share, stock::list < 
 		out.push ( system.take ( ) );
 
 	}
+
+	return common;
 
 }
 
@@ -111,7 +139,8 @@ void workshop::overlaying_draw ( const shell& made, graphics::canvas& paint, flo
 	const float system [ 4 ] = { 0.62f, 0.8f, 1.0f, 1.0f };
 
 	style.size = made.look.text;
-	overlaying_lines ( made, paint.smallest, lines );
+
+	int32_t common = overlaying_lines ( made, paint.smallest, lines );
 
 	for ( const stock::text& one : lines ) {
 
@@ -133,6 +162,6 @@ void workshop::overlaying_draw ( const shell& made, graphics::canvas& paint, flo
 	graphics::canvas_frame ( paint, x, y, box_w, box_h, made.look.radius, 1.0f, edge );
 
 	for ( int32_t i = 0; i < laid.count ( ); i++ )
-		graphics::canvas_text ( paint, *made.font, made.ui.face, made.look.text, laid [ i ], x + pad, y + pad + line * static_cast < float > ( i ), i == 0 ? bright : i >= 5 ? system : soft );
+		graphics::canvas_text ( paint, *made.font, made.ui.face, made.look.text, laid [ i ], x + pad, y + pad + line * static_cast < float > ( i ), i == 0 ? bright : i >= common ? system : soft );
 
 }

@@ -1184,7 +1184,7 @@ void workshop::shell_presses ( shell& made, int64_t until, int64_t began ) {
 
 }
 
-bool workshop::shell_profile_frame ( shell& made, int64_t draws, int64_t triangles, uint64_t gpu_frame ) {
+bool workshop::shell_profile_frame ( shell& made, int64_t draws, int64_t triangles, uint64_t gpu_frame, const int64_t* left ) {
 
 	bool was = made.profiling.capture.recording;
 
@@ -1199,6 +1199,7 @@ bool workshop::shell_profile_frame ( shell& made, int64_t draws, int64_t triangl
 	counts.draws = draws;
 	counts.triangles = triangles;
 	counts.gpu_frame = gpu_frame;
+	stock::bytes_copy ( counts.left, left, sizeof ( counts.left ) );
 	counts.entities = in ? world::world_count ( *in ) : 0;
 	networking_counts ( made.network, counts );
 	mixing_counts ( made.mixing, made.profiling.capture, counts );

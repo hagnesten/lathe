@@ -3123,6 +3123,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	switching_end ( drawer );
 	showing_end ( drawer );
 	palettes_end ( drawer );
+	eclipses_end ( drawer );
 	standing_end ( drawer.standing );
 	priming_end ( drawer );
 	liquids_end ( drawer );
@@ -3498,7 +3499,21 @@ bool graphics::meshes_standing_draw ( mesh_drawer& drawer, gpu::commands list, c
 	kept.hides = drawer.repeats.cut.hides;
 	kept.pixels_high = pixels_high * stock::sqrt ( static_cast < float > ( drawer.samples ) );
 
-	return standing_draw ( drawer.standing, list, kept, constants );
+	sift_part part = sift_part::ALL;
+
+	if ( !eclipses_fits ( drawer, kept, pixels_high, constants, part ) )
+		return standing_draw ( drawer.standing, list, kept, constants );
+
+	standing_store& store = *standing_store_find ( drawer.standing, standing );
+
+	if ( drawer.eclipse.glassy ) {
+
+		kept.only = &drawer.eclipse.glass;
+		standing_pick ( drawer.standing, store, kept, constants );
+
+	}
+
+	return sifting_draw ( drawer.on, list, *drawer.eclipsed, kept, store, constants, part );
 
 }
 

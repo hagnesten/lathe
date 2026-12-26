@@ -188,6 +188,7 @@ namespace graphics {
 		streak_picture motion;
 		mirror_picture mirror;
 		silver_picture silvers;
+		sift_view sifted;
 		held_marks held;
 		gpu::bind_set drawn_set;
 		int32_t samples = 1;
@@ -531,6 +532,8 @@ namespace graphics {
 	bool canvas_scene_marks ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
 
 	bool canvas_scene_spread ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
+
+	bool canvas_scene_sift ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* seen );
 
 	bool canvas_scene_surfaces ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
 

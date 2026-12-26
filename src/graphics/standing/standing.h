@@ -92,6 +92,7 @@ namespace graphics {
 		float reach = 0.0f;
 		uint32_t sees = BATCH_LAYERS_ALL;
 		const shroud* hides = nullptr;
+		const stock::list < bool >* only = nullptr;
 		bool shadow = false;
 
 	};
@@ -113,6 +114,8 @@ namespace graphics {
 	bool standing_send ( standing_state& state, gpu::commands list, const solid_batch& of );
 
 	const solid_picks& standing_pick ( standing_state& state, standing_store& store, const standing_view& view, const float* matrix );
+
+	void standing_constants ( const standing_view& view, const float* constants, float* out );
 
 	bool standing_draw_shared ( standing_state& state, gpu::commands list, const standing_view& view, const solid_picks& picks, gpu::bind_set rows, uint8_t* into, int32_t& first );
 

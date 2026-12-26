@@ -17,6 +17,7 @@
 #include "graphics/decals/decals.h"
 #include "graphics/clouds/clouds.h"
 #include "graphics/details/details.h"
+#include "graphics/eclipsing/eclipses/eclipses.h"
 #include "graphics/mirrors/mirrors.h"
 #include "graphics/traced/sources/sources.h"
 #include "graphics/mixing/mixing.h"
@@ -630,6 +631,9 @@ namespace graphics {
 		float finer = 0.0f;
 		detail_view details;
 		repeat_state repeats;
+		cull_rules rules;
+		eclipse_state eclipse;
+		sift_view* eclipsed = nullptr;
 		shroud hides;
 		stock::list < bool > walls;
 		stock::list < int32_t > wall_items;

@@ -1138,6 +1138,9 @@ void program::editing_paint ( workshop::shell& made, graphics::canvas& paint ) {
 	if ( made.at && made.at->game && !made.at->game->file.empty ( ) && paint.content_root.empty ( ) )
 		paint.content_root = workshop::browsing_root ( *made.at->game );
 
+	if ( made.at && made.at->game )
+		paint.meshes.rules = made.at->game->time.culling;
+
 	animation::shelf_root ( paint.content_root );
 	play::keeping_frame ( );
 	editing_scans ( made, paint );
@@ -1290,7 +1293,7 @@ void program::editing_profile_frames ( workshop::shell& made, int32_t width, int
 		int64_t began = os::clock_now ( );
 
 		gpu::frame_counts ( on, ended, draws, triangles );
-		workshop::shell_profile_frame ( made, draws, triangles, ended );
+		workshop::shell_profile_frame ( made, draws, triangles + paint.meshes.eclipse.triangles, ended, paint.meshes.eclipse.left );
 
 		if ( made.play.playing )
 			workshop::shell_play_ticks ( made, 1 );
@@ -1718,7 +1721,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		int64_t counted_triangles = 0;
 
 		gpu::frame_counts ( on, counted_frame, counted_draws, counted_triangles );
-		workshop::shell_profile_frame ( made, counted_draws, counted_triangles, counted_frame );
+		workshop::shell_profile_frame ( made, counted_draws, counted_triangles + paint.meshes.eclipse.triangles, counted_frame, paint.meshes.eclipse.left );
 
 		for ( const feed_step& step : feed )
 			if ( step.frame == drawn && step.kind == FEEDING_WINDOW )

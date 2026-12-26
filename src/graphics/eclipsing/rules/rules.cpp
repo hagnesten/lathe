@@ -1,0 +1,32 @@
+#include "graphics/eclipsing/rules/rules.h"
+#include "stock/strings/text/text.h"
+
+constinit const graphics::cull_row graphics::cull_rows [ static_cast < int32_t > ( cull_rule::COUNT ) ] = {
+	{ "card_culling", "Cull on the card", "Let the graphics card leave out what is out of view, too small or behind" }
+};
+
+bool graphics::cull_rules::wants ( cull_rule which ) const {
+
+	return !off [ static_cast < int32_t > ( which ) ];
+
+}
+
+bool graphics::rules_same ( const cull_rules& a, const cull_rules& b ) {
+
+	for ( int32_t i = 0; i < static_cast < int32_t > ( cull_rule::COUNT ); i++ )
+		if ( a.off [ i ] != b.off [ i ] )
+			return false;
+
+	return true;
+
+}
+
+int32_t graphics::rules_find ( const char* name ) {
+
+	for ( int32_t i = 0; i < static_cast < int32_t > ( cull_rule::COUNT ); i++ )
+		if ( stock::equal ( name, cull_rows [ i ].name ) )
+			return i;
+
+	return -1;
+
+}
