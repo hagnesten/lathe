@@ -428,6 +428,7 @@ SOURCES = \
 	src/content/guests/sparking/sparking.cpp \
 	src/content/guests/stamping/stamping.cpp \
 	src/content/guests/turning/turning.cpp \
+	src/content/guests/unsealing/unsealing.cpp \
 	src/content/holding/holding.cpp \
 	src/content/ids/ids.cpp \
 	src/content/importing/importing.cpp \
@@ -2537,6 +2538,7 @@ HEADERS = \
 	src/content/guests/sparking/sparking.h \
 	src/content/guests/stamping/stamping.h \
 	src/content/guests/turning/turning.h \
+	src/content/guests/unsealing/unsealing.h \
 	src/content/holding/holding.h \
 	src/content/ids/ids.h \
 	src/content/importing/importing.h \

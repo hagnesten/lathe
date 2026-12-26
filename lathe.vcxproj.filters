@@ -1201,6 +1201,9 @@
     <Filter Include="src\content\guests\turning">
       <UniqueIdentifier>{237C523C-7E15-C39A-C3C3-C0C2ECE53C29}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\guests\unsealing">
+      <UniqueIdentifier>{6D9309BD-A85C-5953-9A20-400A20611089}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\holding">
       <UniqueIdentifier>{2F7AF721-BB60-28A2-5442-EF9C45FC30A8}</UniqueIdentifier>
     </Filter>
@@ -8019,6 +8022,9 @@
     <ClCompile Include="src\content\guests\turning\turning.cpp">
       <Filter>src\content\guests\turning</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\guests\unsealing\unsealing.cpp">
+      <Filter>src\content\guests\unsealing</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\holding\holding.cpp">
       <Filter>src\content\holding</Filter>
     </ClCompile>
@@ -14257,6 +14263,9 @@
     </ClInclude>
     <ClInclude Include="src\content\guests\turning\turning.h">
       <Filter>src\content\guests\turning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\guests\unsealing\unsealing.h">
+      <Filter>src\content\guests\unsealing</Filter>
     </ClInclude>
     <ClInclude Include="src\content\holding\holding.h">
       <Filter>src\content\holding</Filter>

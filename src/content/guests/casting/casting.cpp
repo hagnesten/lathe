@@ -1,4 +1,5 @@
 #include "content/guests/casting/casting.h"
+#include "content/guests/unsealing/unsealing.h"
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -76,9 +77,11 @@ bool content::casting_sheet ( guest_company& company, const guest_file& file, sh
 
 	}
 
-	if ( held.count ( ) < 5 || !stock::bytes_equal ( held.data ( ), "%YAML", 5 ) ) {
+	bool sealed = unsealing_is ( held.data ( ), held.count ( ) );
 
-		why = stock::text ( "it is not kept as text; in Unity set Edit, Project Settings, Editor, Asset Serialization to Force Text, and save the project" );
+	if ( !sealed && ( held.count ( ) < 5 || !stock::bytes_equal ( held.data ( ), "%YAML", 5 ) ) ) {
+
+		why = stock::text ( "it is neither text nor a file as Unity's editor saves them" );
 		return false;
 
 	}
@@ -86,7 +89,7 @@ bool content::casting_sheet ( guest_company& company, const guest_file& file, sh
 	out = stock::create < sheet > ( stock::memory_tag::ASSETS );
 	company.sheets.push ( out );
 
-	if ( !sheets_read ( reinterpret_cast < const char* > ( held.data ( ) ), held.count ( ), *out, why ) )
+	if ( sealed ? !unsealing_read ( held.data ( ), held.count ( ), *out, why ) : !sheets_read ( reinterpret_cast < const char* > ( held.data ( ) ), held.count ( ), *out, why ) )
 		return false;
 
 	company.sheet_at.set ( file.relative, company.sheets.count ( ) - 1 );

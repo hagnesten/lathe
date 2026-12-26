@@ -709,7 +709,7 @@ Unity keeps metal and smoothness in one picture and shade in another. Lathe read
 
 Unity's z points into the screen and Lathe's points out of it, so z changes its sign on the way. What stood on the left still stands on the left.
 
-The project has to keep its files as text. If Unity saved them in its binary form, the import says so for each scene; set Edit, Project Settings, Editor, Asset Serialization to Force Text in Unity and save the project.
+The project may keep its files as text or in Unity's binary form, whatever Edit, Project Settings, Editor, Asset Serialization says; both give the same scenes. Binary files are read from Unity 5.5 on, by the list of fields each one carries. Files out of a built game carry no such list and are refused. The binary form is tested with files our own tests write, which a second, independent reader understands the same way.
 
 `porting.txt` in the new folder lists what a person has to do: every script with the names of its values and the objects it sits on, and how many things of each kind were left out of the scenes and the materials. Left out are Unity's interface, terrain, what the section on animators names, bursts of particles, triggers beside the solid colliders of a moving body, and the height, detail and specular pictures of materials.
 
