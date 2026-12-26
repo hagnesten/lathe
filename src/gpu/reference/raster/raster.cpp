@@ -199,6 +199,7 @@ void gpu::reference_filter_of ( const sampler_desc& desc, shade::processor_filte
 	into.lod_bias = desc.lod_bias;
 	into.lod_least = desc.lod_least;
 	into.lod_most = desc.lod_most;
+	into.slant_most = stock::min ( desc.anisotropy, REFERENCE_SLANT_MOST );
 
 }
 

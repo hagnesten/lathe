@@ -22,6 +22,7 @@ lathe::quality_3d play::quality_of ( const lathe::quality_3d& from ) {
 			made.rays = 0.0f;
 			made.focus = false;
 			made.motion = false;
+			made.slanted = 2;
 
 			break;
 
@@ -33,6 +34,7 @@ lathe::quality_3d play::quality_of ( const lathe::quality_3d& from ) {
 			made.materials = lathe::QUALITY_3D_MATERIALS_MEDIUM;
 			made.mirrors = false;
 			made.rays = 0.0f;
+			made.slanted = 4;
 
 			break;
 
@@ -117,6 +119,7 @@ void play::quality_light ( const lathe::quality_3d& limits, graphics::mesh_light
 	int32_t size = static_cast < int32_t > ( static_cast < float > ( light.ring_size ) * stock::clamp ( limits.shadows, 0.0f, 1.0f ) );
 
 	light.quality = static_cast < float > ( stock::min < uint32_t > ( limits.materials, lathe::QUALITY_3D_MATERIALS_HIGH ) );
+	light.slanted = stock::clamp ( limits.slanted, 1, DRAWING_SLANTED );
 	light.sun_shadows = light.sun_shadows && size > 0;
 	light.sun_traced = light.sun_traced && limits.rays > 0.0f;
 

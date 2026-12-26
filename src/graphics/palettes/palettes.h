@@ -40,6 +40,7 @@ namespace graphics {
 		gpu::bind_set set;
 		int32_t room = 0;
 		int32_t count = 0;
+		uint32_t filter = 0;
 		stock::list < uint32_t > pictures;
 
 	};

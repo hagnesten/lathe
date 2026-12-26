@@ -63,7 +63,7 @@ void* gpu::reference_open ( const device_options& options, adapter& chosen, limi
 	limit.compute_shared_bytes_most = 32768;
 	limit.viewport_most [ 0 ] = 16384;
 	limit.viewport_most [ 1 ] = 16384;
-	limit.anisotropy_most = 1.0f;
+	limit.anisotropy_most = REFERENCE_SLANT_MOST;
 	limit.color_sample_counts = 15;
 	limit.depth_sample_counts = 15;
 	limit.uniform_offset_alignment = 16;
@@ -72,6 +72,7 @@ void* gpu::reference_open ( const device_options& options, adapter& chosen, limi
 	limit.copy_row_alignment = 1;
 	limit.timestamp_nanoseconds = 1.0;
 	feature = features ( );
+	feature.anisotropy = true;
 	feature.cube_arrays = true;
 	feature.compression_bc = true;
 	feature.independent_blend = true;

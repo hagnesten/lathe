@@ -484,6 +484,7 @@ namespace lathe {
 		bool focus = true;
 		bool motion = true;
 		float rays = 1.0f;
+		int32_t slanted = 16;
 
 	};
 

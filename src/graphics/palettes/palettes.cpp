@@ -328,7 +328,7 @@ gpu::bind_set graphics::palettes_set ( mesh_drawer& drawer, const solid_batch& o
 	if ( !store || store->count != of.materials.count ( ) || palettes_merge ( drawer, of ) < 2 )
 		return gpu::bind_set ( );
 
-	bool same = store->set.value && store->pictures.count ( ) == store->count * MESH_MATERIAL_PICTURES;
+	bool same = store->set.value && store->filter == drawer.picture_filter.value && store->pictures.count ( ) == store->count * MESH_MATERIAL_PICTURES;
 
 	state.views.clear ( );
 
@@ -362,6 +362,7 @@ gpu::bind_set graphics::palettes_set ( mesh_drawer& drawer, const solid_batch& o
 	gpu::bind_set_destroy ( drawer.on, store->set );
 	store->set = gpu::bind_set_make ( drawer.on, state.layout, items, 2 );
 	store->pictures.clear ( );
+	store->filter = drawer.picture_filter.value;
 	state.sets_made++;
 
 	bool fine = store->set.value != 0;

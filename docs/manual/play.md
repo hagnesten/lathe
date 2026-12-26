@@ -1298,16 +1298,20 @@ Every number moves from the camera's value to the zone's by the share of the zon
 
 One entity with a `quality_3d` sets how much every camera of the scene spends, so a player with a slower machine can turn a game down without the scene being changed. `level` picks what is drawn, and code may change it at any time, such as from an options menu:
 
-| `level` | 3D size | Most samples | Sun shadows | Far models | Materials | Left out |
-| --- | --- | --- | --- | --- | --- | --- |
-| `low` | 0.7 | 2 | half size | 4 times coarser | `low` | creases, mirrors, focus and motion blur |
-| `medium` | 0.85 | 4 | whole | 2 times coarser | `medium` | mirrors |
-| `high` | 1 | as asked | whole | as asked | `high` | nothing |
-| `own` | `scale` | `samples` | `shadows` | `detail` | `materials` | what is off among `creases`, `mirrors`, `focus` and `motion`; `rays` is the finest that mirrors and bounced light send them |
+| `level` | 3D size | Most samples | Sun shadows | Far models | Materials | Slanted pictures | Left out |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `low` | 0.7 | 2 | half size | 4 times coarser | `low` | 2 | creases, mirrors, focus and motion blur |
+| `medium` | 0.85 | 4 | whole | 2 times coarser | `medium` | 4 | mirrors |
+| `high` | 1 | as asked | whole | as asked | `high` | 16 | nothing |
+| `own` | `scale` | `samples` | `shadows` | `detail` | `materials` | `slanted` | what is off among `creases`, `mirrors`, `focus` and `motion`; `rays` is the finest that mirrors and bounced light send them |
 
 A level only takes away: each camera keeps its own settings, and the size multiplies the `scale` of its [`resolution_3d`](#resolution). `temporal` stays as it is at every level, for it costs a single sample. What every level needs is compiled before the first frame, so changing it in play does not hold the game up beyond making pictures of the new sizes. The Scene view shows everything at any level.
 
 `Materials` is what a graph's [`quality` node](materials.md#material-graphs) and `at.quality` in [code](materials.md#painted-by-code) choose by, so a material can leave out its dearest pictures and patterns on a slower machine.
+
+`Slanted pictures` is how many times a material's picture may be read along its length where the camera sees it at a slant, such as a road that runs into the distance. Read once, it blurs a few steps ahead, for the only smaller copy that does not flicker is too coarse; with 16 reads its lines stay clear to the end. It is 1, 2, 4, 8 or 16, and only surfaces that lean away take more than one.
+
+![A courtyard between columns whose tiled floor stays clear all the way to the door, with a quality level of its own in the Inspector](../media/slanted-pictures.png)
 
 ### Lamps
 

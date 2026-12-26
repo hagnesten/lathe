@@ -6,6 +6,7 @@
 #include "gpu/reference/objects/objects.h"
 
 #define REFERENCE_ROWS_AT_ONCE 4
+#define REFERENCE_SLANT_MOST 16.0f
 
 namespace gpu {
 

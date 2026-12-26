@@ -1476,7 +1476,7 @@ gpu::bind_set graphics::meshes_item_set ( mesh_drawer& drawer, const mesh_item& 
 
 	const gpu::texture pictures [ MESH_MATERIAL_PICTURES ] = { picture, drawer.flat, drawer.white, drawer.white, drawer.white };
 
-	return casters_only ? shadows_material ( drawer, picture, drawer.plain_values, drawer.picture_filter ) : meshes_material_set ( drawer, pictures, drawer.plain_values, drawer.picture_filter );
+	return casters_only ? shadows_material ( drawer, picture, drawer.plain_values, drawer.slant_filters [ 0 ] ) : meshes_material_set ( drawer, pictures, drawer.plain_values, drawer.picture_filter );
 
 }
 
@@ -1849,7 +1849,7 @@ bool graphics::meshes_part_look ( mesh_drawer& drawer, const mesh_model_slot& fi
 
 	if ( casters_only ) {
 
-		out.set = shadows_material ( drawer, part.cutout > 0.0f ? meshes_file_picture ( file, part.image, drawer.white ) : drawer.white, drawer.plain_values, drawer.picture_filter );
+		out.set = shadows_material ( drawer, part.cutout > 0.0f ? meshes_file_picture ( file, part.image, drawer.white ) : drawer.white, drawer.plain_values, drawer.slant_filters [ 0 ] );
 
 		return out.set.value != 0;
 
@@ -2295,7 +2295,7 @@ gpu::bind_set graphics::meshes_plain_set ( mesh_drawer& drawer, bool casters_onl
 
 	const gpu::texture pictures [ MESH_MATERIAL_PICTURES ] = { drawer.white, drawer.flat, drawer.white, drawer.white, drawer.white };
 
-	return casters_only ? shadows_material ( drawer, drawer.white, drawer.plain_values, drawer.picture_filter ) : meshes_material_set ( drawer, pictures, drawer.plain_values, drawer.picture_filter );
+	return casters_only ? shadows_material ( drawer, drawer.white, drawer.plain_values, drawer.slant_filters [ 0 ] ) : meshes_material_set ( drawer, pictures, drawer.plain_values, drawer.picture_filter );
 
 }
 
@@ -2785,6 +2785,18 @@ void graphics::meshes_looks_begin ( mesh_drawer& drawer, gpu::format color, gpu:
 
 }
 
+void graphics::meshes_slant ( mesh_drawer& drawer, int32_t most ) {
+
+	int32_t at = 0;
+
+	while ( at + 1 < MESH_SLANTS && ( 2 << at ) <= most && drawer.slant_filters [ at + 1 ].value )
+		at++;
+
+	drawer.picture_filter = drawer.slant_filters [ at ];
+	drawer.picture_clamp = drawer.slant_clamps [ at ];
+
+}
+
 bool graphics::meshes_pictures_begin ( mesh_drawer& drawer ) {
 
 	gpu::texture_desc blank;
@@ -2795,8 +2807,6 @@ bool graphics::meshes_pictures_begin ( mesh_drawer& drawer ) {
 	blank.pixels = gpu::format::RGBA8_UNORM;
 	blank.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
 	blank.name = "mesh white";
-	smooth.u = gpu::address::REPEAT;
-	smooth.v = gpu::address::REPEAT;
 	smooth.name = "mesh pictures";
 	drawer.white = gpu::texture_make ( drawer.on, blank );
 	blank.kind = gpu::texture_kind::FLAT_ARRAY;
@@ -2816,12 +2826,26 @@ bool graphics::meshes_pictures_begin ( mesh_drawer& drawer ) {
 	blank.pixels = gpu::format::RGBA16_FLOAT;
 	blank.name = "reflection strengths";
 	drawer.response = gpu::texture_make ( drawer.on, blank );
-	drawer.picture_filter = gpu::sampler_make ( drawer.on, smooth );
-	smooth.u = gpu::address::CLAMP;
-	smooth.v = gpu::address::CLAMP;
-	drawer.picture_clamp = gpu::sampler_make ( drawer.on, smooth );
+	bool filters = true;
+	int32_t levels = gpu::device_features ( drawer.on ).anisotropy ? MESH_SLANTS : 1;
 
-	if ( !drawer.white.value || !drawer.lampshade_pictures.value || !drawer.no_surrounds.value || !drawer.flat.value || !drawer.dot.value || !drawer.response.value || !drawer.picture_filter.value || !drawer.picture_clamp.value ) {
+	for ( int32_t s = 0; s < levels; s++ ) {
+
+		smooth.anisotropy = static_cast < float > ( 1 << s );
+		smooth.u = gpu::address::REPEAT;
+		smooth.v = gpu::address::REPEAT;
+		drawer.slant_filters [ s ] = gpu::sampler_make ( drawer.on, smooth );
+		smooth.u = gpu::address::CLAMP;
+		smooth.v = gpu::address::CLAMP;
+		drawer.slant_clamps [ s ] = gpu::sampler_make ( drawer.on, smooth );
+		filters = filters && drawer.slant_filters [ s ].value && drawer.slant_clamps [ s ].value;
+
+	}
+
+	drawer.picture_filter = drawer.slant_filters [ 0 ];
+	drawer.picture_clamp = drawer.slant_clamps [ 0 ];
+
+	if ( !filters || !drawer.white.value || !drawer.lampshade_pictures.value || !drawer.no_surrounds.value || !drawer.flat.value || !drawer.dot.value || !drawer.response.value ) {
 
 		drawer.problem = stock::text ( "the mesh white picture or filter could not be made" );
 
@@ -3022,8 +3046,13 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::texture_destroy ( drawer.on, drawer.white );
 	gpu::texture_destroy ( drawer.on, drawer.flat );
 	gpu::texture_destroy ( drawer.on, drawer.dot );
-	gpu::sampler_destroy ( drawer.on, drawer.picture_filter );
-	gpu::sampler_destroy ( drawer.on, drawer.picture_clamp );
+
+	for ( int32_t s = 0; s < MESH_SLANTS; s++ ) {
+
+		gpu::sampler_destroy ( drawer.on, drawer.slant_filters [ s ] );
+		gpu::sampler_destroy ( drawer.on, drawer.slant_clamps [ s ] );
+
+	}
 
 	gpu::buffer_destroy ( drawer.on, drawer.points );
 	gpu::buffer_destroy ( drawer.on, drawer.indices );

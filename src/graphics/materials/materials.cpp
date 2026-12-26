@@ -665,7 +665,10 @@ gpu::bind_set graphics::materials_set ( mesh_drawer& drawer, stock::name path, b
 	if ( !casters_only && materials_paint ( drawer, path ) >= 0 )
 		return paints_set ( drawer, from, pictures, filter );
 
-	return casters_only ? shadows_material ( drawer, pictures [ 0 ], from.values, filter ) : meshes_material_set ( drawer, pictures, from.values, filter );
+	if ( casters_only )
+		return shadows_material ( drawer, pictures [ 0 ], from.values, from.look.edges == models::material_edges::CLAMP ? drawer.slant_clamps [ 0 ] : drawer.slant_filters [ 0 ] );
+
+	return meshes_material_set ( drawer, pictures, from.values, filter );
 
 }
 

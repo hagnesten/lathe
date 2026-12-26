@@ -575,7 +575,8 @@ namespace world {
 		ROWS_FIELD ( lathe::quality_3d, mirrors, .tip = "Own: whether surfaces mirror what the camera sees" ),
 		ROWS_FIELD ( lathe::quality_3d, focus, .tip = "Own: whether what is out of focus blurs" ),
 		ROWS_FIELD ( lathe::quality_3d, motion, .tip = "Own: whether what moves blurs" ),
-		ROWS_FIELD ( lathe::quality_3d, rays, .least = 0.0, .most = 1.0, .tip = "Own: the finest that mirrors and spilled light send rays; 0 sends none" )
+		ROWS_FIELD ( lathe::quality_3d, rays, .least = 0.0, .most = 1.0, .tip = "Own: the finest that mirrors and spilled light send rays; 0 sends none" ),
+		ROWS_FIELD ( lathe::quality_3d, slanted, .least = 1.0, .most = 16.0, .tip = "Own: how many times a picture is read along a surface seen at a slant, in powers of two; 1 lets floors blur in the distance" )
 
 	};
 

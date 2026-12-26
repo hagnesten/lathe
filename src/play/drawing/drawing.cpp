@@ -1417,6 +1417,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	drawing_shared_gather ( in, out.shared );
 	drawing_wind_read ( in, out.wind );
 	out.light.time = static_cast < float > ( drawing_seconds ( in, 0.0 ) );
+	out.light.slanted = DRAWING_SLANTED;
 	out.standing = &kept.standing;
 	drawing_files_gather ( in, eye.place, eye.sees, kept.models, out.items );
 	sloshing_gather ( in, eye.place, eye.sees, out.items );

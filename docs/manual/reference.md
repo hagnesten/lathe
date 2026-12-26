@@ -1411,6 +1411,7 @@ The quality level of the whole scene
 | `focus` | `bool` | `true` | Own: whether what is out of focus blurs |
 | `motion` | `bool` | `true` | Own: whether what moves blurs |
 | `rays` | `float` | `1.0f` | Own: the finest that mirrors and spilled light send rays; 0 sends none (0.0 to 1.0) |
+| `slanted` | `int32_t` | `16` | Own: how many times a picture is read along a surface seen at a slant, in powers of two; 1 lets floors blur in the distance (1.0 to 16.0) |
 
 ### zone_3d_shape
 

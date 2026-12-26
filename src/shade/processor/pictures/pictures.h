@@ -27,6 +27,13 @@ namespace shade {
 
 	};
 
+	struct processor_slant {
+
+		int32_t count = 1;
+		float way [ 2 ] = { };
+
+	};
+
 	int32_t processor_wrap ( int32_t coordinate, int32_t size, int32_t mode, bool& border );
 
 	void processor_texel ( const processor_picture& picture, int32_t x, int32_t y, int32_t z, int32_t layer, int32_t mip, uint32_t* out );
@@ -37,7 +44,9 @@ namespace shade {
 
 	void processor_cube_beside ( int32_t size, int32_t& face, int32_t& x, int32_t& y );
 
-	float processor_level_of ( const processor_sample_request& asked );
+	double processor_slant_of ( const double* x, const double* y, float most, processor_slant& out );
+
+	float processor_level_of ( const processor_sample_request& asked, processor_slant& slant );
 
 	void processor_filtered ( const processor_sample_request& asked, int32_t level, const float* place, int32_t face, bool linear, float* out );
 

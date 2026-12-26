@@ -145,7 +145,32 @@ void shade::processor_cube_beside ( int32_t size, int32_t& face, int32_t& x, int
 
 }
 
-float shade::processor_level_of ( const processor_sample_request& asked ) {
+double shade::processor_slant_of ( const double* x, const double* y, float most, processor_slant& out ) {
+
+	double across = x [ 0 ] * x [ 0 ] + y [ 0 ] * y [ 0 ];
+	double down = x [ 1 ] * x [ 1 ] + y [ 1 ] * y [ 1 ];
+	double both = x [ 0 ] * x [ 1 ] + y [ 0 ] * y [ 1 ];
+	double half = ( across - down ) * 0.5;
+	double apart = stock::sqrt ( half * half + both * both );
+	double longest = ( across + down ) * 0.5 + apart;
+	double shortest = stock::max ( ( across + down ) * 0.5 - apart, 0.0 );
+	double length = stock::sqrt ( longest );
+	double narrow = stock::max ( stock::sqrt ( shortest ), length / static_cast < double > ( most ) );
+	double way [ 2 ] = { half >= 0.0 ? longest - down : both, half >= 0.0 ? both : longest - across };
+	double size = stock::sqrt ( way [ 0 ] * way [ 0 ] + way [ 1 ] * way [ 1 ] );
+
+	if ( length <= 1.0 || size <= 0.0 )
+		return length;
+
+	out.count = stock::max ( static_cast < int32_t > ( stock::ceil ( length / narrow - 0.001 ) ), 1 );
+	out.way [ 0 ] = static_cast < float > ( way [ 0 ] / size * length );
+	out.way [ 1 ] = static_cast < float > ( way [ 1 ] / size * length );
+
+	return narrow;
+
+}
+
+float shade::processor_level_of ( const processor_sample_request& asked, processor_slant& slant ) {
 
 	const processor_picture& picture = *asked.picture;
 	const processor_filter& filter = *asked.filter;
@@ -201,6 +226,9 @@ float shade::processor_level_of ( const processor_sample_request& asked ) {
 		double along_x = stock::sqrt ( gx [ 0 ] * gx [ 0 ] + gx [ 1 ] * gx [ 1 ] + gx [ 2 ] * gx [ 2 ] );
 		double along_y = stock::sqrt ( gy [ 0 ] * gy [ 0 ] + gy [ 1 ] * gy [ 1 ] + gy [ 2 ] * gy [ 2 ] );
 		double rho = stock::max ( along_x, along_y );
+
+		if ( filter.slant_most > 1.0f && asked.dimension == 1 && !asked.compare )
+			rho = processor_slant_of ( gx, gy, filter.slant_most, slant );
 
 		lod = rho > 0.0 ? static_cast < float > ( stock::log2 ( rho ) ) : -1000.0f;
 
@@ -381,7 +409,8 @@ void shade::processor_sample ( const processor_sample_request& asked, uint32_t* 
 
 	}
 
-	float lod = processor_level_of ( asked );
+	processor_slant slant;
+	float lod = processor_level_of ( asked, slant );
 	bool larger = lod <= 0.0f;
 	bool linear = !asked.whole && ( larger ? filter.linear_larger : filter.linear_smaller );
 	int32_t last = stock::max ( picture.mips - 1, 0 );
@@ -424,13 +453,32 @@ void shade::processor_sample ( const processor_sample_request& asked, uint32_t* 
 
 	}
 
-	processor_filtered ( asked, levels [ 0 ], place, face, linear, first );
+	float sum [ 4 ] = { };
 
-	if ( blend > 0.0f )
-		processor_filtered ( asked, levels [ 1 ], place, face, linear, second );
+	for ( int32_t n = 0; n < slant.count; n++ ) {
+
+		float along = ( static_cast < float > ( n ) + 0.5f ) / static_cast < float > ( slant.count ) - 0.5f;
+		float spot [ 3 ] = { place [ 0 ], place [ 1 ], place [ 2 ] };
+
+		if ( slant.count > 1 ) {
+
+			spot [ 0 ] += slant.way [ 0 ] * along / static_cast < float > ( picture.width );
+			spot [ 1 ] += slant.way [ 1 ] * along / static_cast < float > ( picture.height );
+
+		}
+
+		processor_filtered ( asked, levels [ 0 ], spot, face, linear, first );
+
+		if ( blend > 0.0f )
+			processor_filtered ( asked, levels [ 1 ], spot, face, linear, second );
+
+		for ( int32_t c = 0; c < 4; c++ )
+			sum [ c ] += blend > 0.0f ? first [ c ] * ( 1.0f - blend ) + second [ c ] * blend : first [ c ];
+
+	}
 
 	for ( int32_t c = 0; c < 4; c++ )
-		out [ c ] = processor_bits ( blend > 0.0f ? first [ c ] * ( 1.0f - blend ) + second [ c ] * blend : first [ c ] );
+		out [ c ] = processor_bits ( slant.count > 1 ? sum [ c ] / static_cast < float > ( slant.count ) : sum [ c ] );
 
 }
 

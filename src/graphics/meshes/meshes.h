@@ -64,6 +64,7 @@
 #define MESH_STAGE_MIXED 1
 #define MESH_STAGE_ADDED 2
 #define MESH_STAGES 3
+#define MESH_SLANTS 5
 #define MESH_LAMPS_MOST 4096
 #define MESH_LAMP_BYTES 96
 #define MESH_LIGHT_HEAD_BYTES 768
@@ -338,6 +339,7 @@ namespace graphics {
 		float ring_blend = MESH_RING_BLEND;
 		int32_t ring_size = MESH_RING_SIZE;
 		float quality = 2.0f;
+		int32_t slanted = 1;
 		double origin [ 3 ] = { 0.0, 0.0, 0.0 };
 		float time = 0.0f;
 		float shadow_matrices [ MESH_RINGS ] [ 16 ] = { };
@@ -572,6 +574,8 @@ namespace graphics {
 		gpu::texture dot;
 		gpu::sampler picture_filter;
 		gpu::sampler picture_clamp;
+		gpu::sampler slant_filters [ MESH_SLANTS ];
+		gpu::sampler slant_clamps [ MESH_SLANTS ];
 		bool white_filled = false;
 		stock::list < mesh_material_set > materials;
 		stock::list < material_slot > looks;
@@ -622,6 +626,8 @@ namespace graphics {
 	bool meshes_program_begin ( mesh_drawer& drawer );
 
 	void meshes_looks_begin ( mesh_drawer& drawer, gpu::format color, gpu::format depth );
+
+	void meshes_slant ( mesh_drawer& drawer, int32_t most );
 
 	bool meshes_pictures_begin ( mesh_drawer& drawer );
 

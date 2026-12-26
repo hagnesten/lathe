@@ -1694,6 +1694,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		mesh_light& light = request.view.light;
 
 		paint.still = request.still;
+		meshes_slant ( paint.meshes, light.slanted );
 		stock::bytes_copy ( paint.meshes.origin, light.origin, sizeof ( light.origin ) );
 		paint.meshes.shared = request.view.shared;
 		paint.meshes.wind = request.view.wind;

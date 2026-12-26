@@ -48,6 +48,7 @@ namespace shade {
 		float lod_bias = 0.0f;
 		float lod_least = 0.0f;
 		float lod_most = 1000.0f;
+		float slant_most = 1.0f;
 		float border [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
 	};
