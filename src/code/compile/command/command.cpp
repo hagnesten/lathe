@@ -20,7 +20,8 @@
 
 const char* code::command_usage ( ) {
 
-	return "usage: lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target " COMMAND_TARGET "|" COMMAND_TARGET_LINUX "]\n"
+	return "usage: lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target " COMMAND_TARGET "|" COMMAND_TARGET_LINUX "\n"
+		"                |" COMMAND_TARGET_ARM "|" COMMAND_TARGET_ARM_LINUX "]\n"
 		"                [-I folder] [-D name[=value]] [-U name] [-E] [-MD] [-w] [--dll] [--export name] [--entry name] [--windows]\n"
 		"                [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23|-std=c17] [-x c|c++]\n"
 		"                [-fmodule-file=name=file] [@file]\n"
@@ -29,14 +30,18 @@ const char* code::command_usage ( ) {
 
 }
 
-bool code::command_target ( const stock::text& name, os::system_kind& out ) {
+bool code::command_target ( const stock::text& name, os::system_kind& system, os::processor_kind& processor ) {
 
-	bool windows = name == COMMAND_TARGET || name == "x86_64-windows" || name == "x86_64-windows-msvc" || name == "x86_64-pc-windows";
-	bool linux = name == COMMAND_TARGET_LINUX || name == "x86_64-linux" || name == "x86_64-pc-linux-gnu" || name == "x86_64-unknown-linux-gnu";
+	bool arm = name.starts ( "aarch64-" ) || name.starts ( "arm64-" );
+	int32_t cut = name.find ( "-" ) + 1;
+	stock::text rest = name.part ( cut, name.size ( ) - cut );
+	bool windows = rest == "pc-windows-msvc" || rest == "windows" || rest == "windows-msvc" || rest == "pc-windows";
+	bool linux = rest == "linux-gnu" || rest == "linux" || rest == "pc-linux-gnu" || rest == "unknown-linux-gnu";
 
-	out = linux ? os::system_kind::LINUX : os::system_kind::WINDOWS;
+	system = linux ? os::system_kind::LINUX : os::system_kind::WINDOWS;
+	processor = arm ? os::processor_kind::ARM64 : os::processor_kind::X64;
 
-	return windows || linux;
+	return ( arm || name.starts ( "x86_64-" ) ) && ( windows || linux );
 
 }
 
@@ -478,7 +483,7 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 	}
 
-	if ( !target.empty ( ) && !command_target ( target, out.system ) ) {
+	if ( !target.empty ( ) && !command_target ( target, out.system, out.processor ) ) {
 
 		why.add ( "the target " ).add ( target ).add ( " is not one Lathe's compiler writes yet; it writes " COMMAND_TARGET " and " COMMAND_TARGET_LINUX );
 
@@ -597,6 +602,7 @@ void code::command_compile ( const command_options& options, const stock::text& 
 	translation* t = stock::create < translation > ( stock::memory_tag::CODE );
 
 	settings.system = options.system;
+	settings.processor = options.processor;
 	settings.folders = options.folders;
 
 	bool in_c = command_written_in_c ( options, source );
@@ -605,7 +611,7 @@ void code::command_compile ( const command_options& options, const stock::text& 
 	if ( options.system == os::system_kind::WINDOWS )
 		system_include_folders ( settings.folders );
 	else if ( os::system_now ( ) == os::system_kind::LINUX )
-		system_linux_include_folders ( in_c, settings.folders );
+		system_linux_include_folders ( options.processor, in_c, settings.folders );
 
 	settings.defines = options.defines;
 	settings.undefines = options.undefines;
@@ -725,6 +731,7 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 	stock::writer map;
 
 	linking.system = options.system;
+	linking.processor = options.processor;
 	linking.kind = options.dll ? link_kind::DLL : link_kind::EXECUTABLE;
 	linking.output = command_output_name ( options );
 	linking.subsystem = options.windows ? LINK_SUBSYSTEM_WINDOWS : LINK_SUBSYSTEM_CONSOLE;
@@ -737,7 +744,7 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 	linking.map = options.map.empty ( ) ? nullptr : &map;
 
 	if ( options.system == os::system_kind::WINDOWS )
-		system_library_folders ( linking.library_folders );
+		system_library_folders ( options.processor, linking.library_folders );
 
 	if ( options.system == os::system_kind::WINDOWS && options.debug ) {
 

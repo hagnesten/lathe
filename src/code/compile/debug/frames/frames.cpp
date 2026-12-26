@@ -2,6 +2,7 @@
 #include "code/compile/debug/dwarf/dwarf.h"
 #include "code/compile/link/objects/objects.h"
 #include "code/compile/link/reaches/reaches.h"
+#include "code/compile/back/arm64/arm_rules/arm_rules.h"
 #include "code/compile/back/x64/x64_rules/x64_rules.h"
 
 constinit const code::frames_facts code::frames_known [ 2 ] = {
@@ -17,7 +18,7 @@ const code::frames_facts& code::frames_facts_of ( uint16_t machine ) {
 
 int32_t code::frames_register ( uint16_t machine, int32_t reg ) {
 
-	return x64_rules_note_register ( reg );
+	return machine == COFF_MACHINE_ARM64 ? arm_rules_note_register ( reg ) : x64_rules_note_register ( reg );
 
 }
 
@@ -36,7 +37,7 @@ int32_t code::frames_code ( const frames_writing& w, int32_t symbol ) {
 void code::frames_distance ( const coff_object& out, coff_section& into, int32_t symbol ) {
 
 	dwarf_moved ( into.relocations, into.bytes.count ( ), symbol, reaches_kinds_of ( out.machine ).distance );
-	coff_push32 ( into.bytes, out.machine == COFF_MACHINE_ARM64 ? 0 : 4 );
+	coff_push32 ( into.bytes, 4 );
 
 }
 
@@ -89,6 +90,14 @@ void code::frames_moves ( uint16_t machine, const stock::list < encoded_move >& 
 
 		}
 
+		if ( move.move == frame_move::SAVED || move.move == frame_move::RESTORED ) {
+
+			frames_kept ( frames_register ( machine, move.reg ), move.move == frame_move::SAVED ? move.depth : 0, out );
+
+			continue;
+
+		}
+
 		if ( based && leaving ) {
 
 			leaving = false;
@@ -114,6 +123,26 @@ void code::frames_moves ( uint16_t machine, const stock::list < encoded_move >& 
 			out.push ( static_cast < uint8_t > ( FRAMES_RESTORED | frames_register ( machine, move.reg ) ) );
 
 	}
+
+}
+
+void code::frames_kept ( int32_t reg, int64_t depth, stock::list < uint8_t >& out ) {
+
+	uint8_t known = depth > 0 ? FRAMES_SAVED : FRAMES_RESTORED;
+
+	if ( reg < 64 ) {
+
+		out.push ( static_cast < uint8_t > ( known | reg ) );
+
+	} else {
+
+		out.push ( depth > 0 ? FRAMES_SAVED_FAR : FRAMES_RESTORED_FAR );
+		coff_push_natural ( out, static_cast < uint64_t > ( reg ) );
+
+	}
+
+	if ( depth > 0 )
+		coff_push_natural ( out, static_cast < uint64_t > ( depth / 8 ) );
 
 }
 

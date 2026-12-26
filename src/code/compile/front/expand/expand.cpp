@@ -17,6 +17,7 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 	into.made.tag = stock::memory_tag::CODE;
 	into.digests = settings.digests;
 	into.system = settings.system;
+	into.processor = settings.processor;
 	into.c_year = predefined_c_year ( settings.language );
 
 	if ( names.entries.empty ( ) )
@@ -61,7 +62,7 @@ void code::expand_fresh ( expander& into ) {
 
 		stock::writer text;
 
-		predefined_write ( settings.language, settings.system, settings.hosted, settings.strict, text );
+		predefined_write ( settings.language, settings.system, settings.processor, settings.hosted, settings.strict, text );
 		expand_run_text ( into, EXPAND_BUILT_IN, text.get ( ), text.size ( ), false );
 
 	}

@@ -2,6 +2,18 @@
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/memory/bytes/bytes.h"
 
+int32_t code::ir_returned_count ( uint16_t flags ) {
+
+	return ( flags & IR_PIECES ) == 0 ? 2 : ( ( flags & IR_PIECES ) >> IR_PIECES_AT ) + 1;
+
+}
+
+int32_t code::ir_returned_size ( uint16_t flags ) {
+
+	return ( flags & IR_PIECES ) == 0 ? 8 : 4 << ( flags >> IR_PIECE_AT & 3 );
+
+}
+
 bool code::ir_is_float ( ir_type type ) {
 
 	return type == ir_type::F32 || type == ir_type::F64;

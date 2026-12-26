@@ -17,6 +17,11 @@
 #define IR_HIGH_FLOAT 0x80
 #define IR_COUNTED 0x100
 #define IR_STACK_ONLY 0x200
+#define IR_PLACED 0x400
+#define IR_ORDERED 0x400
+#define IR_PIECES 0x1800
+#define IR_PIECES_AT 11
+#define IR_PIECE_AT 13
 #define IR_MOST_VALUES 16777216
 #define IR_RELOCATION_ADDRESS 0
 #define IR_RELOCATION_IMAGE 1
@@ -36,6 +41,8 @@
 #define IR_LANES_GROUP 0x4000
 #define IR_LANES_GROUP_AT 16
 #define IR_LANES_BYTE_AT 32
+#define IR_LANES_KEPT ( 1ll << 61 )
+#define IR_LANES_DIRECT ( 1ll << 62 )
 
 namespace code {
 
@@ -334,6 +341,10 @@ namespace code {
 	};
 
 	bool ir_is_float ( ir_type type );
+
+	int32_t ir_returned_count ( uint16_t flags );
+
+	int32_t ir_returned_size ( uint16_t flags );
 
 	int32_t ir_size ( ir_type type );
 

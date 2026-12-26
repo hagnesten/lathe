@@ -11,6 +11,8 @@
 
 #define COMMAND_TARGET "x86_64-pc-windows-msvc"
 #define COMMAND_TARGET_LINUX "x86_64-linux-gnu"
+#define COMMAND_TARGET_ARM "aarch64-pc-windows-msvc"
+#define COMMAND_TARGET_ARM_LINUX "aarch64-linux-gnu"
 #define COMMAND_STACK 1048576
 #define COMMAND_MOST_JOBS 64
 
@@ -35,6 +37,7 @@ namespace code {
 	struct command_options {
 
 		os::system_kind system = os::system_now ( );
+		os::processor_kind processor = os::processor_now ( );
 		stock::list < stock::text > sources;
 		stock::list < stock::text > objects;
 		stock::list < stock::text > libraries;
@@ -110,7 +113,7 @@ namespace code {
 
 	int32_t command_run ( const command_options& options, stock::writer& out );
 
-	bool command_target ( const stock::text& name, os::system_kind& out );
+	bool command_target ( const stock::text& name, os::system_kind& system, os::processor_kind& processor );
 
 	bool command_is_source ( const stock::text& path );
 

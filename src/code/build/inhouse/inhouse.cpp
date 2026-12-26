@@ -20,7 +20,7 @@ void code::inhouse_settings ( const build_request& asked, unit_settings& out ) {
 	if ( asked.libraries && os::system_now ( ) == os::system_kind::WINDOWS )
 		system_include_folders ( out.folders );
 	else if ( asked.libraries )
-		system_linux_include_folders ( false, out.folders );
+		system_linux_include_folders ( os::processor_now ( ), false, out.folders );
 
 	out.defines.push ( stock::text ( "LATHE_MODULE=1" ) );
 
@@ -28,6 +28,7 @@ void code::inhouse_settings ( const build_request& asked, unit_settings& out ) {
 		out.defines.push ( outside_define_words ( one ) );
 
 	out.system = os::system_now ( );
+	out.processor = os::processor_now ( );
 	out.optimize = asked.optimize;
 	out.debug = asked.debug_info;
 	os::folder_current ( out.folder );
@@ -139,6 +140,7 @@ bool code::inhouse_link ( const build_request& asked, const build_result& made, 
 
 	options.kind = link_kind::DLL;
 	options.system = os::system_now ( );
+	options.processor = os::processor_now ( );
 	options.output = made.library;
 	options.default_libraries = false;
 	options.debug = asked.debug_info;

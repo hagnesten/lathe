@@ -160,10 +160,27 @@ void code::system_include_folders ( stock::list < stock::text >& out ) {
 
 }
 
-void code::system_linux_include_folders ( bool in_c, stock::list < stock::text >& out ) {
+stock::text code::system_triple ( os::processor_kind processor ) {
 
-	const stock::text shared ( "/usr/include/c++" );
-	const stock::text places [ 2 ] = { stock::text ( "/usr/lib/gcc/x86_64-linux-gnu" ), stock::text ( "/usr/lib/clang" ) };
+	return stock::text ( processor == os::processor_kind::ARM64 ? "aarch64-linux-gnu" : "x86_64-linux-gnu" );
+
+}
+
+stock::text code::system_linux_cross ( os::processor_kind processor ) {
+
+	stock::text crossed = stock::path_join ( stock::text ( "/usr" ), system_triple ( processor ) );
+
+	return processor != os::processor_now ( ) && os::file_is_folder ( stock::path_join ( crossed, "include" ) ) ? crossed : stock::text ( );
+
+}
+
+void code::system_linux_include_folders ( os::processor_kind processor, bool in_c, stock::list < stock::text >& out ) {
+
+	const stock::text triple = system_triple ( processor );
+	const stock::text crossed = system_linux_cross ( processor );
+	const stock::text headers = crossed.empty ( ) ? stock::text ( "/usr/include" ) : stock::path_join ( crossed, "include" );
+	const stock::text shared = stock::path_join ( headers, "c++" );
+	const stock::text places [ 2 ] = { stock::path_join ( stock::text ( crossed.empty ( ) ? "/usr/lib/gcc" : "/usr/lib/gcc-cross" ), triple ), stock::text ( "/usr/lib/clang" ) };
 	stock::text version;
 	bool own = false;
 
@@ -172,7 +189,7 @@ void code::system_linux_include_folders ( bool in_c, stock::list < stock::text >
 		stock::text whole = stock::path_join ( shared, version );
 
 		system_add_folder ( whole, out );
-		system_add_folder ( stock::path_join ( stock::text ( "/usr/include/x86_64-linux-gnu/c++" ), version ), out );
+		system_add_folder ( crossed.empty ( ) ? stock::path_join ( stock::path_join ( stock::path_join ( headers, triple ), "c++" ), version ) : stock::path_join ( whole, triple ), out );
 		system_add_folder ( stock::path_join ( whole, "backward" ), out );
 
 	}
@@ -188,21 +205,27 @@ void code::system_linux_include_folders ( bool in_c, stock::list < stock::text >
 
 	}
 
-	system_add_folder ( stock::text ( "/usr/local/include" ), out );
-	system_add_folder ( stock::text ( "/usr/include/x86_64-linux-gnu" ), out );
-	system_add_folder ( stock::text ( "/usr/include" ), out );
+	if ( crossed.empty ( ) ) {
+
+		system_add_folder ( stock::text ( "/usr/local/include" ), out );
+		system_add_folder ( stock::path_join ( headers, triple ), out );
+
+	}
+
+	system_add_folder ( headers, out );
 
 }
 
-void code::system_library_folders ( stock::list < stock::text >& out ) {
+void code::system_library_folders ( os::processor_kind processor, stock::list < stock::text >& out ) {
 
+	const char* folder = processor == os::processor_kind::ARM64 ? "arm64" : "x64";
 	stock::text root;
 	stock::text version;
 
 	if ( system_windows_tools ( root ) ) {
 
-		system_add_folder ( stock::path_join ( root, "lib/x64" ), out );
-		system_add_folder ( stock::path_join ( root, "atlmfc/lib/x64" ), out );
+		system_add_folder ( stock::path_join ( stock::path_join ( root, "lib" ), folder ), out );
+		system_add_folder ( stock::path_join ( stock::path_join ( root, "atlmfc/lib" ), folder ), out );
 
 	}
 
@@ -211,7 +234,7 @@ void code::system_library_folders ( stock::list < stock::text >& out ) {
 
 	stock::text libraries = stock::path_join ( stock::path_join ( root, "Lib" ), version );
 
-	system_add_folder ( stock::path_join ( libraries, "um/x64" ), out );
-	system_add_folder ( stock::path_join ( libraries, "ucrt/x64" ), out );
+	system_add_folder ( stock::path_join ( stock::path_join ( libraries, "um" ), folder ), out );
+	system_add_folder ( stock::path_join ( stock::path_join ( libraries, "ucrt" ), folder ), out );
 
 }

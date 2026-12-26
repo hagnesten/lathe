@@ -1,0 +1,51 @@
+#pragma once
+
+#include "code/compile/back/assemble/assemble.h"
+#include "code/compile/back/arm64/arm_encode/arm_encode.h"
+
+#define ARM_ASSEMBLE_PAGE 4096
+#define ARM_ASSEMBLE_SINGLE_PROBES 3
+#define ARM_ASSEMBLE_MOST_KEPT 20
+#define ARM_ASSEMBLE_PAIR_PUSH 0xA9800000u
+#define ARM_ASSEMBLE_PAIR_POP 0xA8C00000u
+#define ARM_ASSEMBLE_PAIR_STORE 0xA9000000u
+#define ARM_ASSEMBLE_PAIR_LOAD 0xA9400000u
+#define ARM_ASSEMBLE_LANE_PAIR 0xC4000000u
+
+namespace code {
+
+	struct arm_assemble_frame {
+
+		int32_t kept [ ARM_ASSEMBLE_MOST_KEPT ];
+		int32_t kept_count = 0;
+		int64_t kept_size = 0;
+		int64_t size = 0;
+		int64_t outgoing = 0;
+		int32_t base = ARM_SP;
+		bool takes_stack = false;
+
+	};
+
+	bool arm_assemble_function ( machine_function& from, assembled_function& out, stock::writer& why );
+
+	void arm_assemble_layout ( machine_function& from, arm_assemble_frame& frame );
+
+	bool arm_assemble_resolve ( machine_operand& operand, const machine_function& from, const arm_assemble_frame& frame );
+
+	void arm_assemble_pair ( encode_output& out, uint32_t word, int32_t first, int32_t second, int64_t offset );
+
+	void arm_assemble_probe ( encode_output& out, int64_t size );
+
+	void arm_assemble_prologue ( encode_output& out, const arm_assemble_frame& frame );
+
+	void arm_assemble_epilogue ( encode_output& out, const arm_assemble_frame& frame );
+
+	bool arm_assemble_body ( machine_function& from, const arm_assemble_frame& frame, const stock::list < uint8_t >& short_jumps, encode_output& out, stock::list < int32_t >& block_offsets, stock::list < int32_t >& jump_fixups, stock::list < int32_t >& landing, stock::writer& why );
+
+	bool arm_assemble_aims ( uint8_t kind, int64_t distance );
+
+	void arm_assemble_aim ( encode_output& out, const encode_fixup& fixup, int64_t distance );
+
+	void arm_assemble_relocate ( const encode_output& encoded, assembled_function& out );
+
+}

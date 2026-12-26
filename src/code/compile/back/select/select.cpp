@@ -1,4 +1,5 @@
 #include "code/compile/back/select/select.h"
+#include "code/compile/back/arm64/arm_select/arm_select.h"
 #include "code/compile/back/x64/x64_select/x64_select.h"
 #include "code/compile/middle/ssa/ssa.h"
 #include "stock/strings/writer/writer.h"
@@ -124,6 +125,7 @@ bool code::select_is_compare_folded ( select_state& s, int32_t branch_value ) {
 void code::select_phis ( select_state& s ) {
 
 	const ir_function& from = *s.from;
+	bool arm = s.module->processor == os::processor_kind::ARM64;
 
 	for ( int32_t b = 0; b < from.blocks.count ( ); b++ ) {
 
@@ -197,7 +199,7 @@ void code::select_phis ( select_state& s ) {
 					continue;
 
 				bool is_float = select_float ( one.type );
-				int32_t source = x64_select_register ( s, value );
+				int32_t source = arm ? arm_select_register ( s, value ) : x64_select_register ( s, value );
 
 				select_emit ( s, machine_op::COPY, is_float ? 16 : 8, machine_register ( s.phi_temp [ phi ], is_float ? 16 : 8 ), machine_register ( source, is_float ? 16 : 8 ) );
 
@@ -275,7 +277,12 @@ void code::select_landings ( select_state& s ) {
 
 		s.current = s.into->blocks.count ( );
 		s.into->blocks.emplace ( );
-		x64_select_landing ( s );
+
+		if ( s.module->processor == os::processor_kind::ARM64 )
+			arm_select_landing ( s );
+		else
+			x64_select_landing ( s );
+
 		select_emit ( s, machine_op::JMP, 8, machine_operand ( ), machine_operand ( ) ).target = target;
 
 	}
@@ -286,6 +293,7 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 
 	select_state s;
 	const ir_function& from = module.functions [ function_index ];
+	bool arm = module.processor == os::processor_kind::ARM64;
 
 	s.module = &module;
 	s.from = &from;
@@ -355,7 +363,7 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 
 			const ir_instruction& one = from.values [ at ];
 
-			bool chooses = one.op == ir_op::SELECT && module.optimize && !select_float ( one.type ) && from.values [ one.a ].op != ir_op::FEQ && from.values [ one.a ].op != ir_op::FNE;
+			bool chooses = one.op == ir_op::SELECT && module.optimize && ( arm ? one.type != ir_type::V128 : !select_float ( one.type ) && from.values [ one.a ].op != ir_op::FEQ && from.values [ one.a ].op != ir_op::FNE );
 
 			if ( ( chooses || one.op == ir_op::BRANCH ) && select_is_compare_folded ( s, at ) )
 				s.folded [ one.a ] = 1;
@@ -364,7 +372,13 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 
 	}
 
-	if ( module.optimize ) {
+	if ( module.optimize && arm ) {
+
+		arm_select_addresses ( s );
+		arm_select_combine ( s );
+		arm_select_loads ( s );
+
+	} else if ( module.optimize ) {
 
 		x64_select_addresses ( s );
 		x64_select_loads ( s );
@@ -373,7 +387,10 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 
 	s.current = s.first_block [ from.entry ];
 
-	x64_select_arguments ( s );
+	if ( arm )
+		arm_select_arguments ( s );
+	else
+		x64_select_arguments ( s );
 
 	for ( int32_t b : order ) {
 
@@ -382,7 +399,11 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 		for ( int32_t at : from.blocks [ b ].code ) {
 
 			out.place = from.values [ at ].place;
-			x64_select_instruction ( s, at );
+
+			if ( arm )
+				arm_select_instruction ( s, at );
+			else
+				x64_select_instruction ( s, at );
 
 		}
 

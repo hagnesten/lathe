@@ -9,10 +9,10 @@ int32_t code::predefined_c_year ( const char* language ) {
 
 }
 
-void code::predefined_write ( const char* language, os::system_kind system, bool hosted, bool strict, stock::writer& out ) {
+void code::predefined_write ( const char* language, os::system_kind system, os::processor_kind processor, bool hosted, bool strict, stock::writer& out ) {
 
 	out.add ( "#define __STDC_HOSTED__ " ).add ( hosted ? "1\n" : "0\n" );
-	out.add ( predefined_everywhere ( ) ).add ( predefined_on ( system ) );
+	out.add ( predefined_everywhere ( ) ).add ( predefined_for ( system, processor ) ).add ( predefined_on ( system ) ).add ( predefined_letters ( system, processor ) );
 
 	if ( predefined_c_year ( language ) > 0 )
 		predefined_write_c ( language, system, strict, out );
@@ -144,12 +144,6 @@ const char* code::predefined_everywhere ( ) {
 		"#define __USER_LABEL_PREFIX__\n"
 		"#define __extension__\n"
 		"#define __LATHE_CC__ 1\n"
-		"#define __x86_64__ 1\n"
-		"#define __x86_64 1\n"
-		"#define __amd64__ 1\n"
-		"#define __amd64 1\n"
-		"#define __SSE__ 1\n"
-		"#define __SSE2__ 1\n"
 		"#define __CHAR_BIT__ 8\n"
 		"#define __SIZEOF_SHORT__ 2\n"
 		"#define __SIZEOF_INT__ 4\n"
@@ -233,8 +227,6 @@ const char* code::predefined_everywhere ( ) {
 		"#define __GCC_HAVE_SYNC_COMPARE_AND_SWAP_4 1\n"
 		"#define __GCC_HAVE_SYNC_COMPARE_AND_SWAP_8 1\n"
 		"#define __REGISTER_PREFIX__\n"
-		"#define __SSE_MATH__ 1\n"
-		"#define __SSE2_MATH__ 1\n"
 		"#define __SCHAR_MAX__ 127\n"
 		"#define __SHRT_MAX__ 32767\n"
 		"#define __INT_MAX__ 2147483647\n"
@@ -317,6 +309,62 @@ const char* code::predefined_everywhere ( ) {
 
 }
 
+const char* code::predefined_for ( os::system_kind system, os::processor_kind processor ) {
+
+	if ( processor == os::processor_kind::ARM64 )
+		return system == os::system_kind::WINDOWS ? "#define _M_ARM64 1\n" "#define __aarch64__ 1\n" "#define __ARM_NEON 1\n" "#define _ARM64_ 1\n" :
+			"#define __aarch64__ 1\n"
+			"#define __AARCH64EL__ 1\n"
+			"#define __AARCH64_CMODEL_SMALL__ 1\n"
+			"#define __ARM_64BIT_STATE 1\n"
+			"#define __ARM_ACLE 200\n"
+			"#define __ARM_ALIGN_MAX_STACK_PWR 4\n"
+			"#define __ARM_ARCH 8\n"
+			"#define __ARM_ARCH_8A 1\n"
+			"#define __ARM_ARCH_ISA_A64 1\n"
+			"#define __ARM_ARCH_PROFILE 'A'\n"
+			"#define __ARM_FEATURE_CLZ 1\n"
+			"#define __ARM_FEATURE_DIV 1\n"
+			"#define __ARM_FEATURE_IDIV 1\n"
+			"#define __ARM_FEATURE_UNALIGNED 1\n"
+			"#define __ARM_FP 0xE\n"
+			"#define __ARM_NEON 1\n"
+			"#define __ARM_NEON_FP 0xE\n"
+			"#define __ARM_PCS_AAPCS64 1\n"
+			"#define __ARM_SIZEOF_MINIMAL_ENUM 4\n"
+			"#define __ARM_SIZEOF_WCHAR_T 4\n"
+			"#define __CHAR_UNSIGNED__ 1\n";
+
+	return
+		"#define __x86_64__ 1\n"
+		"#define __x86_64 1\n"
+		"#define __amd64__ 1\n"
+		"#define __amd64 1\n"
+		"#define __SSE__ 1\n"
+		"#define __SSE2__ 1\n"
+		"#define __SSE_MATH__ 1\n"
+		"#define __SSE2_MATH__ 1\n";
+
+}
+
+const char* code::predefined_letters ( os::system_kind system, os::processor_kind processor ) {
+
+	bool arm = processor == os::processor_kind::ARM64;
+
+	if ( system == os::system_kind::WINDOWS )
+		return arm ? "" : "#define _M_X64 100\n" "#define _M_AMD64 100\n";
+
+	return arm ?
+		"#define __WCHAR_TYPE__ unsigned int\n"
+		"#define __WCHAR_UNSIGNED__ 1\n"
+		"#define __WCHAR_MAX__ 4294967295U\n"
+		"#define __WCHAR_MIN__ 0U\n" :
+		"#define __WCHAR_TYPE__ int\n"
+		"#define __WCHAR_MAX__ 2147483647\n"
+		"#define __WCHAR_MIN__ ( -__WCHAR_MAX__ - 1 )\n";
+
+}
+
 const char* code::predefined_on ( os::system_kind system ) {
 
 	if ( system == os::system_kind::LINUX )
@@ -341,7 +389,6 @@ const char* code::predefined_on ( os::system_kind system ) {
 			"#define __PTRDIFF_TYPE__ long\n"
 			"#define __INTPTR_TYPE__ long\n"
 			"#define __UINTPTR_TYPE__ unsigned long\n"
-			"#define __WCHAR_TYPE__ int\n"
 			"#define __INT64_MAX__ 9223372036854775807L\n"
 			"#define __UINT64_MAX__ 18446744073709551615UL\n"
 			"#define __INT_LEAST64_MAX__ 9223372036854775807L\n"
@@ -364,8 +411,6 @@ const char* code::predefined_on ( os::system_kind system ) {
 			"#define __LONG_WIDTH__ 64\n"
 			"#define __LONG_LONG_WIDTH__ 64\n"
 			"#define __WCHAR_WIDTH__ 32\n"
-			"#define __WCHAR_MAX__ 2147483647\n"
-			"#define __WCHAR_MIN__ ( -__WCHAR_MAX__ - 1 )\n"
 			"#define __SIG_ATOMIC_MIN__ ( -__SIG_ATOMIC_MAX__ - 1 )\n"
 			"#define __FLT_EVAL_METHOD_TS_18661_3__ 0\n"
 			"#define __FLT_IS_IEC_60559__ 1\n"
@@ -381,8 +426,6 @@ const char* code::predefined_on ( os::system_kind system ) {
 	return
 		"#define _WIN32 1\n"
 		"#define _WIN64 1\n"
-		"#define _M_X64 100\n"
-		"#define _M_AMD64 100\n"
 		"#define _MSC_VER 1944\n"
 		"#define _MSC_FULL_VER 194435207\n"
 		"#define _MSC_BUILD 0\n"

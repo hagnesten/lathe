@@ -373,6 +373,7 @@ void code::starting_swap ( translation& t, const starting_plan& plan ) {
 	here.ir = t.module.functions.count ( );
 	here.passed = passing_state ( );
 	here.passed.system = t.module.system;
+	here.passed.processor = t.module.processor;
 	here.shapes.clear ( );
 	here.arrived.clear ( );
 	here.sites.clear ( );

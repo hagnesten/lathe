@@ -1,4 +1,5 @@
 #include "code/compile/back/machine/machine.h"
+#include "code/compile/back/arm64/arm_rules/arm_rules.h"
 #include "code/compile/back/x64/x64_rules/x64_rules.h"
 
 constinit const code::machine_trait code::machine_traits [ MACHINE_OP_COUNT ] = {
@@ -81,13 +82,28 @@ constinit const code::machine_trait code::machine_traits [ MACHINE_OP_COUNT ] = 
 	{ "bsf", MACHINE_TAKES_B | MACHINE_GIVES_A },
 	{ "bswap", MACHINE_TAKES_A | MACHINE_GIVES_A },
 	{ "movups", MACHINE_TAKES_B | MACHINE_GIVES_A },
-	{ "lanes", MACHINE_TAKES_B | MACHINE_GIVES_A }
+	{ "lanes", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "arm_number", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "arm_real", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "arm_address", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "arm_load", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "arm_load_signed", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "arm_load_first", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "arm_store", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "arm_store_last", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "arm_form", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "arm_form_keep", MACHINE_TAKES_B | MACHINE_TAKES_A | MACHINE_GIVES_A },
+	{ "arm_form_takes", MACHINE_TAKES_B | MACHINE_TAKES_A },
+	{ "arm_atomic", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "arm_thread", MACHINE_TAKES_B | MACHINE_GIVES_A },
+	{ "arm_copy_loop", 0 },
+	{ "arm_zero_loop", 0 }
 
 };
 
-code::machine_rules code::machine_rules_of ( os::system_kind system, os::processor_kind ) {
+code::machine_rules code::machine_rules_of ( os::system_kind system, os::processor_kind processor ) {
 
-	return x64_rules_of ( system );
+	return processor == os::processor_kind::ARM64 ? arm_rules_of ( system ) : x64_rules_of ( system );
 
 }
 

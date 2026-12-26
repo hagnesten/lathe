@@ -403,6 +403,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	calls_check_vector ( t, function_type, member, place );
 
 	call.state.system = t.module.system;
+	call.state.processor = t.module.processor;
 
 	if ( memory )
 		sret = lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) );
@@ -529,6 +530,7 @@ int32_t code::calls_forward ( translation& t, int32_t callee, int32_t symbol, in
 	passing_call call;
 
 	call.state.system = t.module.system;
+	call.state.processor = t.module.processor;
 
 	if ( sret >= 0 && linux )
 		passing_give ( t, call, passed_shape ( ), sret );

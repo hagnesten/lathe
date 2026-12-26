@@ -243,6 +243,7 @@ namespace code {
 	struct passing_state {
 
 		os::system_kind system = os::system_kind::WINDOWS;
+		os::processor_kind processor = os::processor_kind::X64;
 		int32_t parameters = 0;
 		int32_t integers = 0;
 		int32_t floats = 0;
@@ -365,6 +366,7 @@ namespace code {
 		stock::text folder;
 		const char* language = LANGUAGE_CPP_20;
 		os::system_kind system = os::system_kind::WINDOWS;
+		os::processor_kind processor = os::processor_kind::X64;
 		bool optimize = true;
 		bool debug = false;
 		bool starts_globals = false;

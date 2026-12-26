@@ -1,9 +1,10 @@
 #include "code/compile/front/types/types.h"
 
-void code::types_start ( type_table& table, int32_t long_size, int32_t wide_size ) {
+void code::types_start ( type_table& table, int32_t long_size, int32_t wide_size, bool unsigned_letters ) {
 
 	table.long_size = long_size;
 	table.wide_size = wide_size;
+	table.unsigned_letters = unsigned_letters;
 	table.types.clear ( );
 	table.lists.clear ( );
 	table.arguments.clear ( );
@@ -508,7 +509,7 @@ bool code::types_is_signed ( const type_table& table, int32_t type ) {
 
 	type_kind kind = types_kind ( table, type );
 
-	return kind == type_kind::CHAR || kind == type_kind::SCHAR || kind == type_kind::SHORT || kind == type_kind::INT || kind == type_kind::LONG || kind == type_kind::LLONG || kind == type_kind::INT128 || kind == type_kind::FLOAT || kind == type_kind::DOUBLE || kind == type_kind::LDOUBLE || ( kind == type_kind::WCHAR && table.wide_size == 4 ) || ( kind == type_kind::SIZED && types_at ( table, type ).count == 0 );
+	return ( kind == type_kind::CHAR && !table.unsigned_letters ) || kind == type_kind::SCHAR || kind == type_kind::SHORT || kind == type_kind::INT || kind == type_kind::LONG || kind == type_kind::LLONG || kind == type_kind::INT128 || kind == type_kind::FLOAT || kind == type_kind::DOUBLE || kind == type_kind::LDOUBLE || ( kind == type_kind::WCHAR && table.wide_size == 4 && !table.unsigned_letters ) || ( kind == type_kind::SIZED && types_at ( table, type ).count == 0 );
 
 }
 

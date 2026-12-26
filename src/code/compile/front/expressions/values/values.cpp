@@ -219,7 +219,7 @@ code::type_kind code::expressions_letter_kind ( const translation& t, literal_en
 
 	switch ( encoding ) {
 
-		case literal_encoding::WIDE: return !in_c ? type_kind::WCHAR : t.types.wide_size == 4 ? type_kind::INT : type_kind::USHORT;
+		case literal_encoding::WIDE: return !in_c ? type_kind::WCHAR : t.types.wide_size != 4 ? type_kind::USHORT : t.types.unsigned_letters ? type_kind::UINT : type_kind::INT;
 		case literal_encoding::UTF16: return in_c ? type_kind::USHORT : type_kind::CHAR16;
 		case literal_encoding::UTF32: return in_c ? type_kind::UINT : type_kind::CHAR32;
 		case literal_encoding::UTF8: return !in_c ? type_kind::CHAR8 : t.c_year >= 2023 ? type_kind::UCHAR : type_kind::CHAR;

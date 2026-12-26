@@ -141,6 +141,7 @@ bool code::runtime_make ( link_options& options, coff_object& out, problems& rep
 		return true;
 
 	settings.system = options.system;
+	settings.processor = options.processor;
 	options.runtime = &out;
 
 	return units_compile_text ( "<runtime>", runtime_linux, stock::length ( runtime_linux ), settings, out, report );

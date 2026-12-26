@@ -115,10 +115,11 @@ namespace code {
 		stock::list < int32_t > slots;
 		int32_t long_size = 4;
 		int32_t wide_size = 2;
+		bool unsigned_letters = false;
 
 	};
 
-	void types_start ( type_table& table, int32_t long_size, int32_t wide_size );
+	void types_start ( type_table& table, int32_t long_size, int32_t wide_size, bool unsigned_letters );
 
 	int32_t types_builtin ( type_kind kind );
 

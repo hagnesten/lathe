@@ -22,6 +22,7 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 	t.exceptions = settings.exceptions;
 	t.unit_c_year = predefined_c_year ( settings.language );
 	t.module.system = settings.system;
+	t.module.processor = settings.processor;
 	t.module.debug = settings.debug;
 	t.module.in_memory = settings.debug && !settings.optimize;
 	t.module.optimize = settings.optimize;
@@ -33,6 +34,7 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 	out.modules = settings.modules;
 	out.language = settings.language;
 	out.system = settings.system;
+	out.processor = settings.processor;
 	out.hosted = settings.hosted;
 	out.strict = settings.strict;
 	out.predefined = true;
@@ -144,7 +146,7 @@ bool code::translate_run ( translation& t ) {
 	t.token_count = t.source.out.count ( );
 	t.at = 0;
 	t.module.symbols.reserve ( 256 );
-	types_start ( t.types, linux ? 8 : 4, linux ? 4 : 2 );
+	types_start ( t.types, linux ? 8 : 4, linux ? 4 : 2, linux && t.module.processor == os::processor_kind::ARM64 );
 	scopes_start ( t );
 	t.current = ENTITIES_GLOBAL_SCOPE;
 	starting_begin ( t );

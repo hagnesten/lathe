@@ -141,6 +141,7 @@ bool code::start_make ( link_options& options, coff_object& out, problems& repor
 
 	}
 	settings.system = options.system;
+	settings.processor = options.processor;
 	options.start_name = stock::text ( START_SYMBOL );
 	options.start = &out;
 	letters.add ( linux ? start_linux : start_windows ).add ( start_shared );

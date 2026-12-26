@@ -14,6 +14,8 @@
 #define FRAMES_SAVED 0x80
 #define FRAMES_RESTORED 0xC0
 #define FRAMES_ADVANCE_FAR 0x04
+#define FRAMES_SAVED_FAR 0x05
+#define FRAMES_RESTORED_FAR 0x06
 #define FRAMES_REMEMBER 0x0A
 #define FRAMES_RECALL 0x0B
 #define FRAMES_MEASURE 0x0C
@@ -60,6 +62,8 @@ namespace code {
 	void frames_function ( frames_writing& w, const generated_function& one, int32_t landings );
 
 	void frames_moves ( uint16_t machine, const stock::list < encoded_move >& moves, stock::list < uint8_t >& out );
+
+	void frames_kept ( int32_t reg, int64_t depth, stock::list < uint8_t >& out );
 
 	int32_t frames_code ( const frames_writing& w, int32_t symbol );
 

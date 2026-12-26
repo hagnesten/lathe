@@ -14,6 +14,7 @@ namespace code {
 		int32_t offset = 0;
 		int32_t symbol = -1;
 		uint8_t kind = ENCODE_RELATIVE;
+		int64_t addend = 0;
 
 	};
 

@@ -129,6 +129,14 @@ SOURCES = \
 	src/code/build/projects/projects.cpp \
 	src/code/build/tools/tools.cpp \
 	src/code/build/workspaces/workspaces.cpp \
+	src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp \
+	src/code/compile/back/arm64/arm_dividing/arm_dividing.cpp \
+	src/code/compile/back/arm64/arm_encode/arm_encode.cpp \
+	src/code/compile/back/arm64/arm_lanes/arm_lanes.cpp \
+	src/code/compile/back/arm64/arm_listing/arm_listing.cpp \
+	src/code/compile/back/arm64/arm_pieces/arm_pieces.cpp \
+	src/code/compile/back/arm64/arm_rules/arm_rules.cpp \
+	src/code/compile/back/arm64/arm_select/arm_select.cpp \
 	src/code/compile/back/arranging/arranging.cpp \
 	src/code/compile/back/assemble/assemble.cpp \
 	src/code/compile/back/encode/encode.cpp \
@@ -298,6 +306,7 @@ SOURCES = \
 	src/code/compile/front/wide/wide_calls/wide_calls.cpp \
 	src/code/compile/front/wide/wide_table/wide_table.cpp \
 	src/code/compile/link/archives/archives.cpp \
+	src/code/compile/link/arm64/arm_reaches/arm_reaches.cpp \
 	src/code/compile/link/coff/coff.cpp \
 	src/code/compile/link/elf_image/elf_image.cpp \
 	src/code/compile/link/elf_object/elf_object.cpp \
@@ -2132,6 +2141,14 @@ HEADERS = \
 	src/code/build/projects/projects.h \
 	src/code/build/tools/tools.h \
 	src/code/build/workspaces/workspaces.h \
+	src/code/compile/back/arm64/arm_assemble/arm_assemble.h \
+	src/code/compile/back/arm64/arm_dividing/arm_dividing.h \
+	src/code/compile/back/arm64/arm_encode/arm_encode.h \
+	src/code/compile/back/arm64/arm_lanes/arm_lanes.h \
+	src/code/compile/back/arm64/arm_listing/arm_listing.h \
+	src/code/compile/back/arm64/arm_pieces/arm_pieces.h \
+	src/code/compile/back/arm64/arm_rules/arm_rules.h \
+	src/code/compile/back/arm64/arm_select/arm_select.h \
 	src/code/compile/back/arranging/arranging.h \
 	src/code/compile/back/assemble/assemble.h \
 	src/code/compile/back/encode/encode.h \
@@ -2303,6 +2320,7 @@ HEADERS = \
 	src/code/compile/front/wide/wide_calls/wide_calls.h \
 	src/code/compile/front/wide/wide_table/wide_table.h \
 	src/code/compile/link/archives/archives.h \
+	src/code/compile/link/arm64/arm_reaches/arm_reaches.h \
 	src/code/compile/link/coff/coff.h \
 	src/code/compile/link/elf_image/elf_image.h \
 	src/code/compile/link/elf_object/elf_object.h \

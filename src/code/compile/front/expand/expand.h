@@ -154,6 +154,7 @@ namespace code {
 		const char* language = LANGUAGE_CPP_20;
 		stock::list < const char* > openings;
 		os::system_kind system = os::system_kind::WINDOWS;
+		os::processor_kind processor = os::processor_kind::X64;
 		bool predefined = true;
 		bool hosted = true;
 		bool strict = false;
@@ -196,6 +197,7 @@ namespace code {
 		int32_t c_year = 0;
 
 		os::system_kind system = os::system_kind::WINDOWS;
+		os::processor_kind processor = os::processor_kind::X64;
 
 		bool stopped = false;
 		bool digests = false;

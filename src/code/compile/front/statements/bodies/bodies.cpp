@@ -85,6 +85,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	here.memory_result = memory;
 	here.deduce_result = deduce;
 	here.passed.system = t.module.system;
+	here.passed.processor = t.module.processor;
 	here.contains = contains;
 	here.has_guards = guards;
 	t.emit = index;

@@ -14,7 +14,7 @@ namespace code {
 
 	int32_t predefined_c_year ( const char* language );
 
-	void predefined_write ( const char* language, os::system_kind system, bool hosted, bool strict, stock::writer& out );
+	void predefined_write ( const char* language, os::system_kind system, os::processor_kind processor, bool hosted, bool strict, stock::writer& out );
 
 	void predefined_write_c ( const char* language, os::system_kind system, bool strict, stock::writer& out );
 
@@ -27,6 +27,10 @@ namespace code {
 	const char* predefined_by_26 ( );
 
 	const char* predefined_everywhere ( );
+
+	const char* predefined_for ( os::system_kind system, os::processor_kind processor );
+
+	const char* predefined_letters ( os::system_kind system, os::processor_kind processor );
 
 	const char* predefined_on ( os::system_kind system );
 

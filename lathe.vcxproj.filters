@@ -208,6 +208,33 @@
     <Filter Include="src\code\compile\back">
       <UniqueIdentifier>{A018E28B-A681-518B-1FF8-395C6DA30AE7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\back\arm64">
+      <UniqueIdentifier>{4C5234E9-3A35-5245-9B2E-657F8E5A0CC8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\arm64\arm_assemble">
+      <UniqueIdentifier>{423AA1B0-14C5-5351-BE46-CF03835474E4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\arm64\arm_dividing">
+      <UniqueIdentifier>{347F4353-9C49-5233-9575-3394893FD736}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\arm64\arm_encode">
+      <UniqueIdentifier>{89EF3B78-875C-5FCF-93B5-A46A20DC8832}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\arm64\arm_lanes">
+      <UniqueIdentifier>{9024C4E3-03C6-5DE7-AF23-3A64B7A2D42F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\arm64\arm_listing">
+      <UniqueIdentifier>{AC8B5730-05F9-5D83-9CE9-F0171985BF04}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\arm64\arm_pieces">
+      <UniqueIdentifier>{32563284-5CDE-5FFD-885E-B3A073F9812E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\arm64\arm_rules">
+      <UniqueIdentifier>{94F1B734-0920-5EBE-AF1C-CF034C04C408}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\arm64\arm_select">
+      <UniqueIdentifier>{3373526A-63A6-55D9-B817-591BA7A197E7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\back\arranging">
       <UniqueIdentifier>{928B75A5-4A61-E4F6-78A1-1818DFF957EF}</UniqueIdentifier>
     </Filter>
@@ -765,6 +792,12 @@
     </Filter>
     <Filter Include="src\code\compile\link\archives">
       <UniqueIdentifier>{FE67E756-5A76-D192-B7BC-CC7D6DB3B394}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\link\arm64">
+      <UniqueIdentifier>{4D994874-ADB5-56BF-917B-110FF38298D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\link\arm64\arm_reaches">
+      <UniqueIdentifier>{DC0A7D68-2930-5A62-BE0E-D0B304F54DD7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\link\coff">
       <UniqueIdentifier>{D6AB88D3-AC61-CDF1-8918-AFED3DE4C0FF}</UniqueIdentifier>
@@ -6789,6 +6822,30 @@
     <ClCompile Include="src\code\build\workspaces\workspaces.cpp">
       <Filter>src\code\build\workspaces</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_assemble\arm_assemble.cpp">
+      <Filter>src\code\compile\back\arm64\arm_assemble</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_dividing\arm_dividing.cpp">
+      <Filter>src\code\compile\back\arm64\arm_dividing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_encode\arm_encode.cpp">
+      <Filter>src\code\compile\back\arm64\arm_encode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_lanes\arm_lanes.cpp">
+      <Filter>src\code\compile\back\arm64\arm_lanes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_listing\arm_listing.cpp">
+      <Filter>src\code\compile\back\arm64\arm_listing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_pieces\arm_pieces.cpp">
+      <Filter>src\code\compile\back\arm64\arm_pieces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_rules\arm_rules.cpp">
+      <Filter>src\code\compile\back\arm64\arm_rules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_select\arm_select.cpp">
+      <Filter>src\code\compile\back\arm64\arm_select</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\back\arranging\arranging.cpp">
       <Filter>src\code\compile\back\arranging</Filter>
     </ClCompile>
@@ -7295,6 +7352,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\link\archives\archives.cpp">
       <Filter>src\code\compile\link\archives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\link\arm64\arm_reaches\arm_reaches.cpp">
+      <Filter>src\code\compile\link\arm64\arm_reaches</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\link\coff\coff.cpp">
       <Filter>src\code\compile\link\coff</Filter>
@@ -12710,6 +12770,30 @@
     <ClInclude Include="src\code\build\workspaces\workspaces.h">
       <Filter>src\code\build\workspaces</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\back\arm64\arm_assemble\arm_assemble.h">
+      <Filter>src\code\compile\back\arm64\arm_assemble</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\arm64\arm_dividing\arm_dividing.h">
+      <Filter>src\code\compile\back\arm64\arm_dividing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\arm64\arm_encode\arm_encode.h">
+      <Filter>src\code\compile\back\arm64\arm_encode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\arm64\arm_lanes\arm_lanes.h">
+      <Filter>src\code\compile\back\arm64\arm_lanes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\arm64\arm_listing\arm_listing.h">
+      <Filter>src\code\compile\back\arm64\arm_listing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\arm64\arm_pieces\arm_pieces.h">
+      <Filter>src\code\compile\back\arm64\arm_pieces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\arm64\arm_rules\arm_rules.h">
+      <Filter>src\code\compile\back\arm64\arm_rules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\arm64\arm_select\arm_select.h">
+      <Filter>src\code\compile\back\arm64\arm_select</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\back\arranging\arranging.h">
       <Filter>src\code\compile\back\arranging</Filter>
     </ClInclude>
@@ -13222,6 +13306,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\link\archives\archives.h">
       <Filter>src\code\compile\link\archives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\link\arm64\arm_reaches\arm_reaches.h">
+      <Filter>src\code\compile\link\arm64\arm_reaches</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\link\coff\coff.h">
       <Filter>src\code\compile\link\coff</Filter>

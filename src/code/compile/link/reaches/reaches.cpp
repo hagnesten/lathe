@@ -1,4 +1,5 @@
 #include "code/compile/link/reaches/reaches.h"
+#include "code/compile/link/arm64/arm_reaches/arm_reaches.h"
 #include "code/compile/link/elf_image/elf_image.h"
 #include "code/compile/link/x64/x64_reaches/x64_reaches.h"
 
@@ -45,7 +46,11 @@ code::coff_relocation code::reaches_from_code ( uint16_t machine, const assemble
 
 	made.offset = static_cast < uint32_t > ( moved.offset );
 	made.symbol = symbol;
-	x64_reaches_from_code ( moved, made );
+
+	if ( machine == COFF_MACHINE_ARM64 )
+		arm_reaches_from_code ( moved, made );
+	else
+		x64_reaches_from_code ( moved, made );
 
 	return made;
 
@@ -53,31 +58,37 @@ code::coff_relocation code::reaches_from_code ( uint16_t machine, const assemble
 
 bool code::reaches_read ( elf_reading& r, int32_t section, int64_t offset, uint32_t symbol, uint32_t kind, int64_t addend ) {
 
+	if ( r.out->machine == COFF_MACHINE_ARM64 )
+		return arm_reaches_read ( r, section, offset, symbol, kind, addend );
+
 	return x64_reaches_read ( r, section, offset, symbol, kind, addend );
 
 }
 
 code::elf_object_reach code::reaches_write ( const coff_object& from, const coff_section& section, const coff_relocation& moved, uint8_t* at ) {
 
-	return x64_reaches_write ( from, section, moved, at );
+	return from.machine == COFF_MACHINE_ARM64 ? arm_reaches_write ( from, section, moved, at ) : x64_reaches_write ( from, section, moved, at );
 
 }
 
 int64_t code::reaches_thunk_size ( const link_state& s ) {
 
-	return X64_REACHES_THUNK;
+	return s.options.processor == os::processor_kind::ARM64 ? ARM_REACHES_THUNK : X64_REACHES_THUNK;
 
 }
 
 void code::reaches_thunk ( const link_state& s, uint8_t* at, int64_t place, int64_t slot ) {
 
-	x64_reaches_thunk ( at, place, slot );
+	if ( s.options.processor == os::processor_kind::ARM64 )
+		arm_reaches_thunk ( at, place, slot );
+	else
+		x64_reaches_thunk ( at, place, slot );
 
 }
 
 code::layout_reach code::reaches_apply ( link_state& s, const coff_relocation& moved, uint8_t* at, int64_t place, int64_t target, bool absolute ) {
 
-	const reaches_kinds& kinds = reaches_known [ 0 ];
+	const reaches_kinds& kinds = reaches_kinds_of ( reaches_machine_of ( s.options.processor ) );
 
 	if ( moved.kind == kinds.address ) {
 
@@ -128,6 +139,9 @@ code::layout_reach code::reaches_apply ( link_state& s, const coff_relocation& m
 		return value < 0 || value > 0xFFFFFFFFll ? layout_reach::TOO_FAR : layout_reach::DONE;
 
 	}
+
+	if ( s.options.processor == os::processor_kind::ARM64 )
+		return arm_reaches_apply ( s, moved, at, place, target, absolute );
 
 	return x64_reaches_apply ( moved, at, place, target );
 

@@ -272,6 +272,38 @@
       <lathe_part>src/code/build/analyzing/analyzing.cpp</lathe_part>
       <lathe_quick_part>src/code/build/analyzing/analyzing.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_assemble\arm_assemble.cpp">
+      <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_dividing\arm_dividing.cpp">
+      <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_encode\arm_encode.cpp">
+      <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_lanes\arm_lanes.cpp">
+      <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_listing\arm_listing.cpp">
+      <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_pieces\arm_pieces.cpp">
+      <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_rules\arm_rules.cpp">
+      <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\arm64\arm_select\arm_select.cpp">
+      <lathe_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/back/arm64/arm_assemble/arm_assemble.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\code\compile\back\arranging\arranging.cpp">
       <lathe_part>src/code/compile/back/arranging/arranging.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/back/arranging/arranging.cpp</lathe_quick_part>
@@ -945,6 +977,10 @@
       <lathe_quick_part>src/code/compile/front/supplied/supplied.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\code\compile\link\archives\archives.cpp">
+      <lathe_part>src/code/compile/link/archives/archives.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/link/archives/archives.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\link\arm64\arm_reaches\arm_reaches.cpp">
       <lathe_part>src/code/compile/link/archives/archives.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/link/archives/archives.cpp</lathe_quick_part>
     </ClCompile>
@@ -7881,6 +7917,14 @@
     <ClInclude Include="src\code\build\projects\projects.h" />
     <ClInclude Include="src\code\build\tools\tools.h" />
     <ClInclude Include="src\code\build\workspaces\workspaces.h" />
+    <ClInclude Include="src\code\compile\back\arm64\arm_assemble\arm_assemble.h" />
+    <ClInclude Include="src\code\compile\back\arm64\arm_dividing\arm_dividing.h" />
+    <ClInclude Include="src\code\compile\back\arm64\arm_encode\arm_encode.h" />
+    <ClInclude Include="src\code\compile\back\arm64\arm_lanes\arm_lanes.h" />
+    <ClInclude Include="src\code\compile\back\arm64\arm_listing\arm_listing.h" />
+    <ClInclude Include="src\code\compile\back\arm64\arm_pieces\arm_pieces.h" />
+    <ClInclude Include="src\code\compile\back\arm64\arm_rules\arm_rules.h" />
+    <ClInclude Include="src\code\compile\back\arm64\arm_select\arm_select.h" />
     <ClInclude Include="src\code\compile\back\arranging\arranging.h" />
     <ClInclude Include="src\code\compile\back\assemble\assemble.h" />
     <ClInclude Include="src\code\compile\back\encode\encode.h" />
@@ -8052,6 +8096,7 @@
     <ClInclude Include="src\code\compile\front\wide\wide_calls\wide_calls.h" />
     <ClInclude Include="src\code\compile\front\wide\wide_table\wide_table.h" />
     <ClInclude Include="src\code\compile\link\archives\archives.h" />
+    <ClInclude Include="src\code\compile\link\arm64\arm_reaches\arm_reaches.h" />
     <ClInclude Include="src\code\compile\link\coff\coff.h" />
     <ClInclude Include="src\code\compile\link\elf_image\elf_image.h" />
     <ClInclude Include="src\code\compile\link\elf_object\elf_object.h" />

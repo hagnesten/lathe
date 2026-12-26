@@ -1,4 +1,5 @@
 #include "code/compile/back/assemble/assemble.h"
+#include "code/compile/back/arm64/arm_assemble/arm_assemble.h"
 #include "code/compile/back/x64/x64_assemble/x64_assemble.h"
 
 void code::assemble_guarded ( encode_output& out, int32_t start, int32_t guard ) {
@@ -85,13 +86,16 @@ void code::assemble_handler ( const ir_function& from, assembled_function& out )
 
 bool code::assemble_function ( machine_function& from, int32_t cookie_symbol, assembled_function& out, stock::writer& why ) {
 
-	return x64_assemble_function ( from, cookie_symbol, out, why );
+	return from.rules.processor == os::processor_kind::ARM64 ? arm_assemble_function ( from, out, why ) : x64_assemble_function ( from, cookie_symbol, out, why );
 
 }
 
-void code::assemble_relocate ( const machine_rules&, const encode_output& encoded, assembled_function& out ) {
+void code::assemble_relocate ( const machine_rules& rules, const encode_output& encoded, assembled_function& out ) {
 
-	x64_assemble_relocate ( encoded, out );
+	if ( rules.processor == os::processor_kind::ARM64 )
+		arm_assemble_relocate ( encoded, out );
+	else
+		x64_assemble_relocate ( encoded, out );
 
 }
 

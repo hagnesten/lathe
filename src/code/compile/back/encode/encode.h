@@ -33,7 +33,9 @@ namespace code {
 		LEAVING,
 		SHRUNK,
 		POPPED,
-		LEFT
+		LEFT,
+		SAVED,
+		RESTORED
 
 	};
 

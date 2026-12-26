@@ -468,7 +468,9 @@ void code::passing_insert ( translation& t, int32_t at ) {
 	int32_t returned = -1;
 
 	old_state.system = here.passed.system;
+	old_state.processor = here.passed.processor;
 	new_state.system = here.passed.system;
+	new_state.processor = here.passed.processor;
 	here.shapes.insert ( at, passed_shape ( ) );
 	into.parameters.clear ( );
 

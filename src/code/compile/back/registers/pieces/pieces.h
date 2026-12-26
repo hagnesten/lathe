@@ -94,4 +94,16 @@ namespace code {
 
 	void pieces_leave ( register_state& s, const register_split& p, const register_plan& plan );
 
+	bool pieces_moves ( machine_op op );
+
+	bool pieces_can_remake ( const machine_instruction& one );
+
+	bool pieces_is_arm ( const register_state& s );
+
+	bool pieces_fold ( const register_state& s, const register_plan& plan, machine_instruction& one, bool reads, bool writes );
+
+	machine_instruction pieces_load ( const register_state& s, const register_plan& plan, int32_t to, int32_t place );
+
+	machine_instruction pieces_store ( const register_state& s, const register_plan& plan, int32_t from, int32_t place );
+
 }
