@@ -5224,169 +5224,181 @@
       <lathe_part>src/play/wiring/wiring.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\program\asking\asking.cpp">
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\program\brightening\brightening.cpp">
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\program\building\building.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\caching\caching.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\capture\capture.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\commands\commands.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\compiling\compiling.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\creating\creating.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\dedicated\dedicated.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\describing\describing.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\doing\doing.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\editing\editing.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\entry\entry.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\feeding\feeding.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\filming\filming.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\hailing\hailing.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\program\handling\handling.cpp">
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\measure\measure.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\outposts\outposts.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\page\page.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\paging\paging.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\preferring\preferring.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\recording\recording.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\recounting\recounting.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\reflecting\reflecting.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\relaying\relaying.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\reopening\reopening.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\reusing\reusing.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/net/replication/catalog/catalog.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\revising\revising.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\running\running.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\serving\serving.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\shading\shading.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\shadowing\shadowing.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/net/replication/catalog/catalog.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\shipping\shipping.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\tailing\tailing.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\triangle\triangle.cpp">
-      <lathe_part>src/program/building/building.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\calls\calls.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\checker\checker.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\decimal\decimal.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\expressions\expressions.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\layout\layout.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\lexer\lexer.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\parser\parser.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\problems\problems.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\processor\memory\memory.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
@@ -5422,75 +5434,75 @@
     </ClCompile>
     <ClCompile Include="src\shade\program\program.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\spirv\code\code.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\spirv\emit\emit.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\spirv\words\words.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\store\store.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\syntax\syntax.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\types\types.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ship\bundle\bundle.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ship\controls\controls.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ship\engine\engine.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ship\fetching\fetching.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ship\filling\filling.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ship\history\history.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ship\inlaying\inlaying.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ship\manifest\manifest.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ship\meter\meter.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ship\player\player.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ship\prompting\prompting.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
-      <lathe_quick_part>src/program/building/building.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ship\stamping\stamping.cpp">
       <lathe_part>src/ship/bundle/bundle.cpp</lathe_part>
@@ -5538,15 +5550,15 @@
     </ClCompile>
     <ClCompile Include="src\sound\analysis\loudness\loudness.cpp">
       <lathe_part>src/sound/analysis/loudness/loudness.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\analysis\onsets\onsets.cpp">
       <lathe_part>src/sound/analysis/loudness/loudness.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\analysis\tap\tap.cpp">
       <lathe_part>src/sound/analysis/loudness/loudness.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\blocks\block\block.cpp">
       <lathe_part>src/sound/analysis/loudness/loudness.cpp</lathe_part>
@@ -5554,7 +5566,7 @@
     </ClCompile>
     <ClCompile Include="src\sound\control\osc\osc.cpp">
       <lathe_part>src/sound/analysis/loudness/loudness.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\effects\bands\bands.cpp">
       <lathe_part>src/sound/analysis/loudness/loudness.cpp</lathe_part>
@@ -5610,103 +5622,103 @@
     </ClCompile>
     <ClCompile Include="src\sound\formats\aiff\aiff.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\bits\bits.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\flac\frames\frames.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\flac\reading\reading.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\mp3\codes\codes.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\mp3\frames\frames.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\mp3\reading\reading.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\mp3\spectrum\spectrum.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\mp3\synthesis\synthesis.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\ogg\ogg.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\packed\packed.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\packing\packing.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\pressed\pressed.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\reading\reading.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\bits\bits.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\books\books.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\decoding\decoding.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\encoding\encoding.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\floors\floors.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\masking\masking.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\residues\residues.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\setup\setup.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\sink\sink.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\transform\transform.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\formats\wav\wav.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\mixing\altering\altering.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
@@ -5758,43 +5770,43 @@
     </ClCompile>
     <ClCompile Include="src\sound\outputs\outlet\outlet.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\outputs\speakers\speakers.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\saying\mouth\mouth.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\saying\phones\phones.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\saying\pronouncing\pronouncing.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\saying\sentence\sentence.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\saying\spellings\spellings.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\songs\bank\bank.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\songs\notes\notes.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\songs\synth\synth.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\sources\captions\captions.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
@@ -5846,27 +5858,27 @@
     </ClCompile>
     <ClCompile Include="src\sound\spectrum\fourier\fourier.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\speech\bands\bands.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\speech\line\line.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\speech\listening\listening.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\speech\microphone\microphone.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\speech\talking\talking.cpp">
       <lathe_part>src/sound/mixing/altering/altering.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tones\mending\mending.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
@@ -5882,35 +5894,35 @@
     </ClCompile>
     <ClCompile Include="src\sound\tracked\it_file\it_file.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\letters\letters.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\mod_file\mod_file.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\module\module.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\player\player.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\s3m_file\s3m_file.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\voices\voices.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\sound\tracked\xm_file\xm_file.cpp">
       <lathe_part>src/sound/tones/mending/mending.cpp</lathe_part>
-      <lathe_quick_part>src/sound/analysis/loudness/loudness.cpp</lathe_quick_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <lathe_part>src/stock/calendar/dates/dates.cpp</lathe_part>
@@ -9089,6 +9101,8 @@
     <ClInclude Include="src\play\zone_lines\zone_lines.h" />
     <ClInclude Include="src\play\zones\zones.h" />
     <ClInclude Include="src\play\zoning\zoning.h" />
+    <ClInclude Include="src\program\asking\asking.h" />
+    <ClInclude Include="src\program\brightening\brightening.h" />
     <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\caching\caching.h" />
     <ClInclude Include="src\program\capture\capture.h" />
@@ -9104,6 +9118,7 @@
     <ClInclude Include="src\program\filming\filming.h" />
     <ClInclude Include="src\program\gathered\gathered.h" />
     <ClInclude Include="src\program\hailing\hailing.h" />
+    <ClInclude Include="src\program\handling\handling.h" />
     <ClInclude Include="src\program\measure\measure.h" />
     <ClInclude Include="src\program\outposts\outposts.h" />
     <ClInclude Include="src\program\page\page.h" />

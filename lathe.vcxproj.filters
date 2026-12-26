@@ -4432,6 +4432,12 @@
     <Filter Include="src\program">
       <UniqueIdentifier>{B704932F-6154-421B-8CAE-7F719B4EC424}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\asking">
+      <UniqueIdentifier>{6A4E83F3-58F7-C87A-CAF6-92C9A2A1427E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\brightening">
+      <UniqueIdentifier>{E7B6650E-9BD3-3F41-48A8-3C99B7C32518}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\building">
       <UniqueIdentifier>{FDD79C6C-7BBD-884E-A445-A697D01213CC}</UniqueIdentifier>
     </Filter>
@@ -4476,6 +4482,9 @@
     </Filter>
     <Filter Include="src\program\hailing">
       <UniqueIdentifier>{2BEE7349-E159-8CB8-509D-E5EF5DBF01CD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\handling">
+      <UniqueIdentifier>{7DEC5BA7-312B-6E40-986F-945DFD56A409}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\measure">
       <UniqueIdentifier>{D49AE8E1-31EC-3725-A03F-FE2D03B5836F}</UniqueIdentifier>
@@ -10446,6 +10455,12 @@
     <ClCompile Include="src\play\zoning\zoning.cpp">
       <Filter>src\play\zoning</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\asking\asking.cpp">
+      <Filter>src\program\asking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\brightening\brightening.cpp">
+      <Filter>src\program\brightening</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\building\building.cpp">
       <Filter>src\program\building</Filter>
     </ClCompile>
@@ -10487,6 +10502,9 @@
     </ClCompile>
     <ClCompile Include="src\program\hailing\hailing.cpp">
       <Filter>src\program\hailing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\handling\handling.cpp">
+      <Filter>src\program\handling</Filter>
     </ClCompile>
     <ClCompile Include="src\program\measure\measure.cpp">
       <Filter>src\program\measure</Filter>
@@ -16430,6 +16448,12 @@
     <ClInclude Include="src\play\zoning\zoning.h">
       <Filter>src\play\zoning</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\asking\asking.h">
+      <Filter>src\program\asking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\brightening\brightening.h">
+      <Filter>src\program\brightening</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\building\building.h">
       <Filter>src\program\building</Filter>
     </ClInclude>
@@ -16474,6 +16498,9 @@
     </ClInclude>
     <ClInclude Include="src\program\hailing\hailing.h">
       <Filter>src\program\hailing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\handling\handling.h">
+      <Filter>src\program\handling</Filter>
     </ClInclude>
     <ClInclude Include="src\program\measure\measure.h">
       <Filter>src\program\measure</Filter>

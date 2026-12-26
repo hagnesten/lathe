@@ -124,14 +124,6 @@ namespace program {
 
 	workshop::action_result editing_hailed ( void* given, const stock::text& line );
 
-	bool editing_handled ( workshop::shell& made, const os::event& got );
-
-	bool editing_event ( workshop::shell& made, const os::window* shown, const os::event& got, editing_hands& hands, editing_hdr& hdr );
-
-	void editing_key ( workshop::shell& made, const os::window* shown, const os::event& got );
-
-	bool editing_held ( const os::window* shown, os::key left, os::key right );
-
 	void editing_advance ( workshop::shell& made, int64_t now, int64_t elapsed, bool whole, int64_t& waiting );
 
 	bool editing_grab ( workshop::shell& made, gpu::device on, int32_t width, int32_t height, const stock::text& path );
@@ -148,14 +140,6 @@ namespace program {
 
 	void editing_theme ( workshop::shell& made, const stock::list < stock::text >& arguments, bool shot );
 
-	void editing_hdr_facts ( workshop::shell& made, const os::window* shown );
-
-	bool editing_hdr_surface ( gpu::device on, gpu::surface& screen, gpu::surface_desc wanted, workshop::shell& made, const os::window* shown, editing_hdr& kept, graphics::canvas& paint );
-
-	bool editing_hdr_frame ( gpu::device on, editing_hdr& kept, gpu::format into, int32_t width, int32_t height );
-
-	void editing_hdr_stop ( gpu::device on, editing_hdr& kept );
-
 	bool editing_keep_scene ( doing_state& state, workshop::shell& made );
 
 	bool editing_open_choice ( doing_state& state, workshop::shell& made );
@@ -166,37 +150,7 @@ namespace program {
 
 	void editing_recovery ( doing_state& state, workshop::shell& made );
 
-	void editing_maker_browse ( workshop::shell& made, os::window* shown, const stock::text& kind );
-
-	void editing_keys_browse ( workshop::shell& made, os::window* shown, bool import );
-
-	void editing_texts_browse ( workshop::shell& made, os::window* shown, const stock::text& wanted );
-
-	void editing_settings_browse ( doing_state& state, workshop::shell& made, os::window* shown );
-
 	bool editing_pick_inside ( const doing_state& state, workshop::shell& made, os::window* shown, const char* title, const char* kinds, const char* pattern, stock::text& out );
-
-	void editing_export_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
-
-	void editing_ship_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
-
-	void editing_body_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
-
-	void editing_outfit_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
-
-	void editing_mixer_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
-
-	void editing_rule_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
-
-	void editing_turned_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
-
-	void editing_material_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
-
-	void editing_tree_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
-
-	void editing_graph_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
-
-	void editing_profile_browse ( doing_state& state, workshop::shell& made, os::window* shown );
 
 	stock::text editing_recent_file ( const stock::list < stock::text >& arguments, bool window );
 

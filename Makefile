@@ -1395,6 +1395,8 @@ SOURCES = \
 	src/play/zone_lines/zone_lines.cpp \
 	src/play/zones/zones.cpp \
 	src/play/zoning/zoning.cpp \
+	src/program/asking/asking.cpp \
+	src/program/brightening/brightening.cpp \
 	src/program/building/building.cpp \
 	src/program/caching/caching.cpp \
 	src/program/capture/capture.cpp \
@@ -1409,6 +1411,7 @@ SOURCES = \
 	src/program/feeding/feeding.cpp \
 	src/program/filming/filming.cpp \
 	src/program/hailing/hailing.cpp \
+	src/program/handling/handling.cpp \
 	src/program/measure/measure.cpp \
 	src/program/outposts/outposts.cpp \
 	src/program/page/page.cpp \
@@ -3404,6 +3407,8 @@ HEADERS = \
 	src/play/zone_lines/zone_lines.h \
 	src/play/zones/zones.h \
 	src/play/zoning/zoning.h \
+	src/program/asking/asking.h \
+	src/program/brightening/brightening.h \
 	src/program/building/building.h \
 	src/program/caching/caching.h \
 	src/program/capture/capture.h \
@@ -3419,6 +3424,7 @@ HEADERS = \
 	src/program/filming/filming.h \
 	src/program/gathered/gathered.h \
 	src/program/hailing/hailing.h \
+	src/program/handling/handling.h \
 	src/program/measure/measure.h \
 	src/program/outposts/outposts.h \
 	src/program/page/page.h \
