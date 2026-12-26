@@ -202,6 +202,7 @@ namespace code {
 
 		stock::text name;
 		stock::table < stock::text, link_shared_kind > names;
+		stock::table < stock::text, bool > asked;
 
 	};
 
@@ -325,6 +326,8 @@ namespace code {
 	bool link_find_library ( link_state& s, const stock::text& name, stock::text& found );
 
 	void link_directives ( link_state& s, const stock::text& text );
+
+	void link_export_asked ( link_state& s );
 
 	void link_export_spec ( link_state& s, const stock::text& spec );
 

@@ -147,8 +147,16 @@ bool code::elf_shared_read ( const uint8_t* bytes, int64_t size, const stock::te
 		int32_t kind = one [ 4 ] & 15;
 		stock::text name;
 
-		if ( coff_get16 ( one + 6 ) == 0 || ( one [ 4 ] >> 4 ) == ELF_SHARED_LOCAL || !elf_shared_word ( r, coff_get32 ( one ), name ) || name.empty ( ) )
+		if ( ( one [ 4 ] >> 4 ) == ELF_SHARED_LOCAL || !elf_shared_word ( r, coff_get32 ( one ), name ) || name.empty ( ) )
 			continue;
+
+		if ( coff_get16 ( one + 6 ) == 0 ) {
+
+			out.asked.set ( name, true );
+
+			continue;
+
+		}
 
 		out.names.set ( name, kind == ELF_SHARED_FUNCTION || kind == ELF_SHARED_CHOSEN_AT_START ? link_shared_kind::CODE : kind == ELF_SHARED_THREAD ? link_shared_kind::THREAD : link_shared_kind::DATA );
 

@@ -533,6 +533,42 @@ void code::link_directives ( link_state& s, const stock::text& text ) {
 
 }
 
+void code::link_export_asked ( link_state& s ) {
+
+	for ( int32_t g = 0; g < s.globals.count ( ); g++ ) {
+
+		const link_global one = s.globals [ g ];
+
+		if ( one.input < 0 || one.symbol < 0 || one.import >= 0 || one.absolute )
+			continue;
+
+		const coff_object& object = s.inputs [ one.input ]->object;
+		int32_t section = object.symbols [ one.symbol ].section - 1;
+		bool asked = false;
+
+		if ( section < 0 || section >= object.sections.count ( ) || object.sections [ section ].name.starts ( ".tls" ) )
+			continue;
+
+		for ( const link_shared* library : s.shared )
+			asked = asked || library->names.has ( one.name ) || library->asked.has ( one.name );
+
+		for ( const link_export& made : s.exports )
+			asked = asked && made.name != one.name;
+
+		if ( !asked )
+			continue;
+
+		link_export& made = s.exports.emplace ( );
+
+		made.name = one.name;
+		made.target = one.name;
+		made.data = ( object.sections [ section ].flags & ( COFF_CODE | COFF_EXECUTE ) ) == 0;
+		s.globals [ g ].wanted = true;
+
+	}
+
+}
+
 void code::link_export_spec ( link_state& s, const stock::text& spec ) {
 
 	link_export made;
@@ -1208,6 +1244,9 @@ void code::link_finish_symbols ( link_state& s ) {
 	for ( int32_t g = 0; g < s.globals.count ( ) && !s.shared.empty ( ); g++ )
 		if ( link_missing ( s, s.globals [ g ] ) || ( s.globals [ g ].weak_input >= 0 && !link_defined ( s.globals [ g ] ) ) )
 			link_take_shared ( s, g );
+
+	if ( !s.shared.empty ( ) && s.options.kind != link_kind::DLL )
+		link_export_asked ( s );
 
 	for ( int32_t g = 0; g < s.globals.count ( ); g++ ) {
 
