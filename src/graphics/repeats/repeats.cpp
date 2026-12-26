@@ -2,6 +2,7 @@
 #include "graphics/liquids/liquids.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/modeling/modeling.h"
 #include "graphics/wind/wind.h"
 #include "gpu/drawing/drawing.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -113,7 +114,7 @@ bool graphics::repeats_gather ( mesh_drawer& drawer, const mesh_item* items, int
 	made.slot = slot;
 	made.paint = casters_only ? -1 : materials_paint ( drawer, item.material );
 	made.shifted = shifting_key ( drawer, item );
-	meshes_file_pose ( file, item, state.deltas );
+	modeling_pose ( file, item, state.deltas );
 
 	if ( !meshes_item_points ( drawer, slot, item, false, made.points, made.points_at ) ) {
 

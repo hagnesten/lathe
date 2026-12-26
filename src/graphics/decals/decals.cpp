@@ -1,6 +1,7 @@
 #include "graphics/decals/decals.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/paints/paints.h"
+#include "graphics/picturing/picturing.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
 #include "stock/containers/sorting/sorting.h"
@@ -45,7 +46,7 @@ gpu::bind_set graphics::decals_pictures ( mesh_drawer& drawer, const decal_item&
 	if ( materials_find ( drawer, of.material ) )
 		return materials_set ( drawer, of.material, false );
 
-	gpu::texture picture = of.picture.empty ( ) ? drawer.white : meshes_picture_found ( drawer, of.picture );
+	gpu::texture picture = of.picture.empty ( ) ? drawer.white : picturing_found ( drawer, of.picture );
 	const gpu::texture pictures [ MESH_MATERIAL_PICTURES ] = { picture, drawer.flat, drawer.white, drawer.white, drawer.white };
 
 	return picture.value ? meshes_material_set ( drawer, pictures, drawer.plain_values, drawer.picture_clamp ) : gpu::bind_set ( );

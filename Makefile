@@ -700,6 +700,7 @@ SOURCES = \
 	src/graphics/meshes/meshes.cpp \
 	src/graphics/mirrors/mirrors.cpp \
 	src/graphics/mixing/mixing.cpp \
+	src/graphics/modeling/modeling.cpp \
 	src/graphics/nights/nights.cpp \
 	src/graphics/notes/notes.cpp \
 	src/graphics/offscreen/offscreen.cpp \
@@ -712,6 +713,7 @@ SOURCES = \
 	src/graphics/palettes/palettes.cpp \
 	src/graphics/panels/panels.cpp \
 	src/graphics/pictures/pictures.cpp \
+	src/graphics/picturing/picturing.cpp \
 	src/graphics/pieces/pieces.cpp \
 	src/graphics/post/post.cpp \
 	src/graphics/priming/priming.cpp \
@@ -728,6 +730,7 @@ SOURCES = \
 	src/graphics/sampling/sampling.cpp \
 	src/graphics/scaling/scaling.cpp \
 	src/graphics/shaders/shaders.cpp \
+	src/graphics/shading/shading.cpp \
 	src/graphics/shadows/shadows.cpp \
 	src/graphics/shaped/shaped.cpp \
 	src/graphics/shapes/shapes.cpp \
@@ -755,6 +758,7 @@ SOURCES = \
 	src/graphics/splats/veils/veils.cpp \
 	src/graphics/spreading/spreading.cpp \
 	src/graphics/sprites/sprites.cpp \
+	src/graphics/staging/staging.cpp \
 	src/graphics/standing/standing.cpp \
 	src/graphics/stays/stays.cpp \
 	src/graphics/steadying/steadying.cpp \
@@ -2969,6 +2973,7 @@ HEADERS = \
 	src/graphics/meshes/meshes.h \
 	src/graphics/mirrors/mirrors.h \
 	src/graphics/mixing/mixing.h \
+	src/graphics/modeling/modeling.h \
 	src/graphics/nights/nights.h \
 	src/graphics/notes/notes.h \
 	src/graphics/offscreen/offscreen.h \
@@ -2981,6 +2986,7 @@ HEADERS = \
 	src/graphics/palettes/palettes.h \
 	src/graphics/panels/panels.h \
 	src/graphics/pictures/pictures.h \
+	src/graphics/picturing/picturing.h \
 	src/graphics/pieces/pieces.h \
 	src/graphics/post/post.h \
 	src/graphics/priming/priming.h \
@@ -2997,6 +3003,7 @@ HEADERS = \
 	src/graphics/sampling/sampling.h \
 	src/graphics/scaling/scaling.h \
 	src/graphics/shaders/shaders.h \
+	src/graphics/shading/shading.h \
 	src/graphics/shadows/shadows.h \
 	src/graphics/shaped/shaped.h \
 	src/graphics/shapes/shapes.h \
@@ -3024,6 +3031,7 @@ HEADERS = \
 	src/graphics/splats/veils/veils.h \
 	src/graphics/spreading/spreading.h \
 	src/graphics/sprites/sprites.h \
+	src/graphics/staging/staging.h \
 	src/graphics/standing/standing.h \
 	src/graphics/stays/stays.h \
 	src/graphics/steadying/steadying.h \

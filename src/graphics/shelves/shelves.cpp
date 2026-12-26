@@ -1,6 +1,7 @@
 #include "graphics/shelves/shelves.h"
 #include "graphics/holes/holes.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/modeling/modeling.h"
 #include "graphics/shadows/shadows.h"
 #include "graphics/traced/crowding/crowding.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -256,7 +257,7 @@ float graphics::shelves_reach ( const mesh_drawer& drawer, const mesh_item& item
 	if ( item.sheet.get ( ) )
 		return repeats_reach ( item.sheet.get ( )->low, item.sheet.get ( )->high, item.model, middle );
 
-	int32_t slot = item.file.empty ( ) ? -1 : meshes_file_find ( drawer, item.file );
+	int32_t slot = item.file.empty ( ) ? -1 : modeling_find ( drawer, item.file );
 
 	if ( slot < 0 )
 		return repeats_reach ( low, high, item.model, middle );

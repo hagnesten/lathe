@@ -1,5 +1,6 @@
 #include "graphics/streaks/streaks.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/modeling/modeling.h"
 #include "graphics/shaders/shaders.h"
 #include "graphics/steadying/steadying.h"
 #include "stock/math/matrices/matrices.h"
@@ -441,7 +442,7 @@ bool graphics::streaks_boxes ( streak_drawer& drawer, const mesh_drawer& meshes,
 
 		const float low [ 3 ] = { -0.5f, -0.5f, -0.5f };
 		const float high [ 3 ] = { 0.5f, 0.5f, 0.5f };
-		int32_t slot = movers [ i ].file.empty ( ) ? -1 : meshes_file_find ( meshes, movers [ i ].file );
+		int32_t slot = movers [ i ].file.empty ( ) ? -1 : modeling_find ( meshes, movers [ i ].file );
 		streak_row row;
 
 		if ( ( slot < 0 && !movers [ i ].file.empty ( ) ) || !streaks_row ( movers [ i ], slot < 0 ? low : meshes.files [ slot ].low, slot < 0 ? high : meshes.files [ slot ].high, row ) )

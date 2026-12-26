@@ -1,5 +1,6 @@
 #include "graphics/shaped/shaped.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/modeling/modeling.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -121,7 +122,7 @@ void graphics::shaped_take ( mesh_drawer& drawer, const shaped_mesh& from ) {
 	if ( known )
 		return;
 
-	meshes_file_drop ( drawer, slot );
+	modeling_drop ( drawer, slot );
 
 	mesh_model_slot fresh;
 
@@ -135,7 +136,7 @@ void graphics::shaped_take ( mesh_drawer& drawer, const shaped_mesh& from ) {
 	if ( slot.failed )
 		notes_say ( drawer.said, slot.problem );
 	else
-		meshes_file_make ( drawer, slot );
+		modeling_make ( drawer, slot );
 
 }
 
@@ -148,7 +149,7 @@ void graphics::shaped_let_go ( mesh_drawer& drawer ) {
 		if ( !slot.shaped || slot.asked + SHAPED_KEPT_FRAMES > now )
 			continue;
 
-		meshes_file_drop ( drawer, slot );
+		modeling_drop ( drawer, slot );
 		slot = mesh_model_slot ( );
 		slot.failed = true;
 

@@ -2,6 +2,7 @@
 #include "gpu/drawing/drawing.h"
 #include "gpu/frames/frames.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/modeling/modeling.h"
 #include "models/tangents/tangents.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
@@ -108,7 +109,7 @@ const graphics::sheet_place* graphics::sheets_put ( mesh_drawer& drawer, const m
 
 const models::model_part* graphics::sheets_part ( const mesh_drawer& drawer, const mesh_item& item, int32_t& slot ) {
 
-	slot = item.file.empty ( ) ? -1 : meshes_file_find ( drawer, item.file );
+	slot = item.file.empty ( ) ? -1 : modeling_find ( drawer, item.file );
 
 	return slot >= 0 && item.part < drawer.files [ slot ].parts.count ( ) ? &drawer.files [ slot ].parts [ item.part ] : nullptr;
 

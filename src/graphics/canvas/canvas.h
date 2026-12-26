@@ -396,32 +396,6 @@ namespace graphics {
 
 	void canvas_scene_clear ( scene_view& view );
 
-	bool canvas_scene_held ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target );
-
-	bool canvas_scene_alone ( const scene_view& view );
-
-	bool canvas_scene_shadows ( canvas& paint, gpu::commands list, scene_view& view, const scene_target& target );
-
-	bool canvas_scene_traced ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, gpu::texture& light );
-
-	bool canvas_scene_soften ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
-
-	bool canvas_clouds_start ( canvas& paint );
-
-	bool canvas_scene_overcast ( canvas& paint, gpu::commands list, scene_view& view );
-
-	bool canvas_scene_clouds ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
-
-	bool canvas_scene_veil ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
-
-	bool canvas_scene_haze ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
-
-	bool canvas_scene_flares ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, gpu::texture& light, scene_target& target );
-
-	bool canvas_scene_filter ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, bool light, gpu::texture from, scene_target& target, gpu::texture& out );
-
-	bool canvas_scene_finish ( canvas& paint, gpu::commands list, const scene_view& view, gpu::texture light, scene_target& target, gpu::texture into );
-
 	steady_eye* canvas_steady ( canvas& paint, uint64_t camera, int32_t width, int32_t height );
 
 	exposure_eye* canvas_eye ( canvas& paint, uint64_t camera );
@@ -494,8 +468,6 @@ namespace graphics {
 
 	bool canvas_scenes_start ( canvas& paint, int32_t samples );
 
-	int32_t canvas_scene_probed ( canvas& paint );
-
 	bool canvas_ready ( canvas& paint, const ready_wish& wish );
 
 	bool canvas_game_mesh ( canvas& paint, const stock::text& path, const float* points, const float* corners, int32_t count, const float* tint, bool crisp );
@@ -533,52 +505,6 @@ namespace graphics {
 	void canvas_target_end ( canvas& paint, scene_target& target );
 
 	float canvas_sized ( canvas& paint, const scene_view& view );
-
-	bool canvas_scene_movers ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
-
-	bool canvas_scene_moved ( canvas& paint, gpu::commands list, const scene_view& view, gpu::texture& light, scene_target& target );
-
-	bool canvas_traced_start ( canvas& paint );
-
-	void canvas_traced_end ( canvas& paint );
-
-	bool canvas_rays_given ( const canvas& paint );
-
-	bool canvas_lamps_fit ( canvas& paint, bool wanted, scene_target& target );
-
-	bool canvas_creased_fit ( canvas& paint, bool wanted, scene_target& target );
-
-	bool canvas_scene_gloss ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection, bool wanted );
-
-	bool canvas_crowd_rays ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, meeting_view& from );
-
-	bool canvas_shade_rays ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, meeting_view& from, bool sunned, bool lamped );
-
-	bool canvas_rays_fit ( canvas& paint, const scene_target& target, float rays, meeting_picture& met, settling_picture& settled );
-
-	bool canvas_relit_fit ( canvas& paint, bool wanted, const meeting_picture& met, relighting_picture& relit );
-
-	bool canvas_scene_rays ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
-
-	bool canvas_scene_creases ( const scene_view& view );
-
-	bool canvas_scene_nearby ( const scene_view& view );
-
-	bool canvas_scene_marks ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
-
-	bool canvas_scene_spread ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
-
-	bool canvas_scene_sift ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* seen );
-
-	bool canvas_scene_surfaces ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
-
-	bool canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection, const mesh_light& light, bool over );
-
-	bool canvas_scene_light ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* seen );
-
-	bool canvas_scene_lensed ( canvas& paint, gpu::commands list, scene_view& view, scene_target& target );
-
-	bool canvas_scenes_render ( canvas& paint, gpu::commands list );
 
 	bool canvas_lights ( canvas& paint, const flat_lighting& lighting, float x, float y, float width, float height );
 

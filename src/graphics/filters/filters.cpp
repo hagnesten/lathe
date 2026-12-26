@@ -1,6 +1,7 @@
 #include "graphics/filters/filters.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/notes/notes.h"
+#include "graphics/picturing/picturing.h"
 #include "graphics/shaders/shaders.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -218,7 +219,7 @@ bool graphics::filters_ready ( mesh_drawer& meshes, post_drawer& post, stock::li
 
 		deep = deep || slot.deep;
 		marks = marks || slot.marks;
-		meshes_picture_file ( meshes, items [ i ].picture, false );
+		picturing_file ( meshes, items [ i ].picture, false );
 		i++;
 
 	}
@@ -270,7 +271,7 @@ bool graphics::filters_draw ( const mesh_drawer& meshes, post_drawer& post, cons
 
 		const filter_slot& slot = slots [ filters_find ( slots, one.file ) ];
 		gpu::texture into = --left == 0 && last.value ? last : filters_between ( post.on, run.width, run.height, light, kept [ out.value == kept [ 0 ].value ? 1 : 0 ] );
-		const gpu::texture pictures [ POST_PICTURES ] = { out, run.surfaces ? run.surfaces->deep : gpu::texture ( ), run.marks ? run.marks->numbers : gpu::texture ( ), run.marks ? run.marks->deep : gpu::texture ( ), { }, { }, meshes_picture_found ( meshes, one.picture, false ) };
+		const gpu::texture pictures [ POST_PICTURES ] = { out, run.surfaces ? run.surfaces->deep : gpu::texture ( ), run.marks ? run.marks->numbers : gpu::texture ( ), run.marks ? run.marks->deep : gpu::texture ( ), { }, { }, picturing_found ( meshes, one.picture, false ) };
 
 		knobs [ 3 ] = one.share;
 

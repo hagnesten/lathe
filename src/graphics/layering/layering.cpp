@@ -1,5 +1,6 @@
 #include "graphics/layering/layering.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/picturing/picturing.h"
 #include "stock/math/scalar/scalar.h"
 
 constinit const char* const graphics::layering_plain_source =
@@ -106,7 +107,7 @@ void graphics::layering_gather ( mesh_drawer& drawer, const models::material& lo
 
 	for ( const models::material& layer : look.over )
 		for ( int32_t p = 0; p < MESH_MATERIAL_PICTURES; p++ )
-			meshes_picture_file ( drawer, stock::name ( layer.pictures [ p ] ), materials_shows ( p ), layer.packing );
+			picturing_file ( drawer, stock::name ( layer.pictures [ p ] ), materials_shows ( p ), layer.packing );
 
 }
 
@@ -117,7 +118,7 @@ void graphics::layering_pictures ( const mesh_drawer& drawer, const models::mate
 		int32_t layer = i / MESH_MATERIAL_PICTURES;
 		int32_t picture = i % MESH_MATERIAL_PICTURES;
 		bool mask = i == LAYERING_PICTURES - 1;
-		gpu::texture found = mask ? meshes_picture_found ( drawer, stock::name ( look.pictures [ MATERIAL_MASK ] ), false ) : layer < look.over.count ( ) ? meshes_picture_found ( drawer, stock::name ( look.over [ layer ].pictures [ picture ] ), materials_shows ( picture ) ) : gpu::texture ( );
+		gpu::texture found = mask ? picturing_found ( drawer, stock::name ( look.pictures [ MATERIAL_MASK ] ), false ) : layer < look.over.count ( ) ? picturing_found ( drawer, stock::name ( look.over [ layer ].pictures [ picture ] ), materials_shows ( picture ) ) : gpu::texture ( );
 
 		out [ i ] = found.value ? found.value : !mask && picture == 1 ? drawer.flat.value : drawer.white.value;
 

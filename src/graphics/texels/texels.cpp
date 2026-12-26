@@ -5,6 +5,7 @@
 #include "image/palette/palette.h"
 #include "image/decoding/decoding.h"
 #include "content/packs/mounting/mounting.h"
+#include "graphics/modeling/modeling.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/scalar/scalar.h"
@@ -346,7 +347,7 @@ graphics::texel_view graphics::texels_view ( const float* view_projection ) {
 bool graphics::texels_reach ( const mesh_drawer& drawer, const texel_view& seen, const mesh_item& item, texel_reach& out ) {
 
 	const stock::vector3 axes [ 3 ] = { seen.right, seen.up, seen.forward };
-	int32_t slot = item.file.empty ( ) ? -1 : meshes_file_find ( drawer, item.file );
+	int32_t slot = item.file.empty ( ) ? -1 : modeling_find ( drawer, item.file );
 	stock::list < models::model_box > solid_boxes;
 	stock::list < stock::matrix4 > poses;
 	stock::matrix4 model;
@@ -362,7 +363,7 @@ bool graphics::texels_reach ( const mesh_drawer& drawer, const texel_view& seen,
 		const mesh_model_slot& file = drawer.files [ slot ];
 		stock::list < stock::matrix4 > deltas;
 
-		meshes_file_pose ( file, item, deltas );
+		modeling_pose ( file, item, deltas );
 		models::boxes_pose ( file.boxes, file.nodes, file.skins, deltas, poses );
 
 	} else {

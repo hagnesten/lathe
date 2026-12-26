@@ -1,6 +1,7 @@
 #include "graphics/eclipsing/outfits/outfits.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/picturing/picturing.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/frames/frames.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -89,7 +90,7 @@ bool graphics::outfits_plain ( const mesh_drawer& drawer, const mesh_item* items
 
 	const material_slot* look = materials_find ( drawer, item.material );
 
-	return !look || meshes_filter ( drawer, look->pictures [ 0 ], look->look.edges == models::material_edges::CLAMP, false ).value == drawer.picture_filter.value;
+	return !look || picturing_filter ( drawer, look->pictures [ 0 ], look->look.edges == models::material_edges::CLAMP, false ).value == drawer.picture_filter.value;
 
 }
 

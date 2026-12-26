@@ -1,6 +1,7 @@
 #include "graphics/eclipsing/bodies/bodies.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/modeling/modeling.h"
 #include "graphics/reliefs/reliefs.h"
 #include "graphics/shaders/shaders.h"
 #include "graphics/shifting/shifting.h"
@@ -203,7 +204,7 @@ bool graphics::bodies_groups ( mesh_drawer& drawer, const mesh_item* items, int3
 	int32_t solids = drawer.repeats.draws.count ( );
 
 	for ( int32_t i = 0; fine && i < count; i++ )
-		fine = !meshes_file_here ( drawer, items [ i ], false, MESH_BLEND_OPAQUE, slot ) || repeats_gather ( drawer, items, i, slot, false );
+		fine = !modeling_here ( drawer, items [ i ], false, MESH_BLEND_OPAQUE, slot ) || repeats_gather ( drawer, items, i, slot, false );
 
 	drawer.repeats.all = false;
 	flakes_close ( drawer );
@@ -275,7 +276,7 @@ bool graphics::bodies_groups ( mesh_drawer& drawer, const mesh_item* items, int3
 
 			if ( !file->skinning.morphs.empty ( ) ) {
 
-				meshes_file_weights ( *file, item, weights );
+				modeling_weights ( *file, item, weights );
 
 				for ( int32_t a = 0; a < 3; a++ )
 					wide += stock::sqrt ( model [ a * 4 ] * model [ a * 4 ] + model [ a * 4 + 1 ] * model [ a * 4 + 1 ] + model [ a * 4 + 2 ] * model [ a * 4 + 2 ] );
@@ -387,7 +388,7 @@ void graphics::bodies_skinned ( mesh_drawer& drawer, const mesh_item* items, int
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
-		if ( !meshes_file_here ( drawer, items [ i ], false, MESH_BLEND_OPAQUE, slot ) || !drawer.files [ slot ].skinning.skinned )
+		if ( !modeling_here ( drawer, items [ i ], false, MESH_BLEND_OPAQUE, slot ) || !drawer.files [ slot ].skinning.skinned )
 			continue;
 
 		const mesh_model_slot& file = drawer.files [ slot ];
@@ -396,13 +397,13 @@ void graphics::bodies_skinned ( mesh_drawer& drawer, const mesh_item* items, int
 		float radius = 0.0f;
 		body_row row;
 
-		meshes_file_pose ( file, items [ i ], deltas );
+		modeling_pose ( file, items [ i ], deltas );
 		skinning_joints ( file.skins, file.nodes, deltas, joints );
 		reaches = file.skinning.reaches;
 
 		if ( !file.skinning.morphs.empty ( ) ) {
 
-			meshes_file_weights ( file, items [ i ], weights );
+			modeling_weights ( file, items [ i ], weights );
 
 			float stretch = skinning_stretch ( file.skinning, weights, file.weight_firsts );
 

@@ -1,5 +1,6 @@
 #include "graphics/finishes/finishes.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/picturing/picturing.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/formats/formats.h"
 #include "gpu/frames/frames.h"
@@ -337,13 +338,13 @@ void graphics::finishes_gather ( mesh_drawer& drawer, const material_slot& one )
 
 	const models::material& paint = one.finish.paint;
 
-	meshes_picture_file ( drawer, stock::name ( paint.pictures [ 0 ] ), true, paint.packing );
-	meshes_picture_file ( drawer, stock::name ( paint.pictures [ 2 ] ), false, paint.packing );
-	meshes_picture_file ( drawer, stock::name ( paint.pictures [ MATERIAL_COVER ] ), false, paint.packing );
-	meshes_picture_file ( drawer, stock::name ( paint.pictures [ MATERIAL_WORN ] ), false, paint.packing );
+	picturing_file ( drawer, stock::name ( paint.pictures [ 0 ] ), true, paint.packing );
+	picturing_file ( drawer, stock::name ( paint.pictures [ 2 ] ), false, paint.packing );
+	picturing_file ( drawer, stock::name ( paint.pictures [ MATERIAL_COVER ] ), false, paint.packing );
+	picturing_file ( drawer, stock::name ( paint.pictures [ MATERIAL_WORN ] ), false, paint.packing );
 
 	for ( const models::finishing_sticker& sticker : one.finish.asked.stickers )
-		meshes_picture_file ( drawer, sticker.picture, true, paint.packing );
+		picturing_file ( drawer, sticker.picture, true, paint.packing );
 
 }
 
@@ -537,9 +538,9 @@ bool graphics::finishes_paint ( mesh_drawer& drawer, gpu::commands list, materia
 	const models::finishing& asked = one.finish.asked;
 	const stock::text* paints = one.finish.paint.pictures;
 	gpu::texture pictures [ FINISHES_PICTURES ] = {
-		meshes_picture_found ( drawer, one.pictures [ 0 ], true ), meshes_picture_found ( drawer, one.pictures [ 2 ], false ),
-		meshes_picture_found ( drawer, stock::name ( paints [ 0 ] ), true ), meshes_picture_found ( drawer, stock::name ( paints [ 2 ] ), false ),
-		meshes_picture_found ( drawer, stock::name ( paints [ MATERIAL_COVER ] ), false ), meshes_picture_found ( drawer, stock::name ( paints [ MATERIAL_WORN ] ), false )
+		picturing_found ( drawer, one.pictures [ 0 ], true ), picturing_found ( drawer, one.pictures [ 2 ], false ),
+		picturing_found ( drawer, stock::name ( paints [ 0 ] ), true ), picturing_found ( drawer, stock::name ( paints [ 2 ] ), false ),
+		picturing_found ( drawer, stock::name ( paints [ MATERIAL_COVER ] ), false ), picturing_found ( drawer, stock::name ( paints [ MATERIAL_WORN ] ), false )
 	};
 	gpu::view views [ FINISHES_PICTURES ];
 	finish_values values;
@@ -552,7 +553,7 @@ bool graphics::finishes_paint ( mesh_drawer& drawer, gpu::commands list, materia
 
 	for ( int32_t s = 0; s < FINISHING_STICKERS; s++ ) {
 
-		pictures [ 6 + s ] = meshes_picture_found ( drawer, asked.stickers [ s ].picture, true );
+		pictures [ 6 + s ] = picturing_found ( drawer, asked.stickers [ s ].picture, true );
 		values.stuck [ s ] = pictures [ 6 + s ].value ? 1.0f : 0.0f;
 
 	}

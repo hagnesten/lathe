@@ -2,6 +2,8 @@
 #include "gpu/formats/formats.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
+#include "graphics/modeling/modeling.h"
+#include "graphics/picturing/picturing.h"
 #include "models/loading/loading.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/matrices/matrices.h"
@@ -322,18 +324,18 @@ bool graphics::turning_pass ( mesh_drawer& drawer, const turning_request& asked,
 		drawer.patient = true;
 		fine = meshes_fill ( drawer, list );
 
-		int32_t slot = meshes_file ( drawer, asked.model );
+		int32_t slot = modeling_file ( drawer, asked.model );
 
 		if ( slot < 0 ) {
 
-			int32_t failed = meshes_file_find ( drawer, asked.model );
+			int32_t failed = modeling_find ( drawer, asked.model );
 
 			why = failed >= 0 && !drawer.files [ failed ].problem.empty ( ) ? drawer.files [ failed ].problem : stock::text ( "the model could not be read" );
 			fine = false;
 
 		}
 
-		fine = fine && meshes_files_upload ( drawer, list ) && meshes_pictures_upload ( drawer, list );
+		fine = fine && modeling_upload ( drawer, list ) && picturing_upload ( drawer, list );
 		pass.colors [ 0 ].target = gpu::texture_view ( on, color );
 		pass.color_count = 1;
 		pass.depth.target = gpu::texture_view ( on, depth );

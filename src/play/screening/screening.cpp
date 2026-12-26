@@ -2,6 +2,7 @@
 #include "play/drawing/drawing.h"
 #include "content/cooking/noting/noting.h"
 #include "content/fetching/distant/distant.h"
+#include "graphics/picturing/picturing.h"
 #include "os/time/clock/clock.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -365,7 +366,7 @@ void play::screening_show_one ( screening_state& state, const stock::text& path,
 	if ( frame->which != screen->shown )
 		screen->version = screening_version ( *screen, paint );
 
-	bool solid = paint.meshes_tried && graphics::meshes_live_wanted ( paint.meshes, stock::name ( screen->own.get ( ) ), screen->version );
+	bool solid = paint.meshes_tried && graphics::picturing_live_wanted ( paint.meshes, stock::name ( screen->own.get ( ) ), screen->version );
 
 	if ( frame->which == screen->shown && screen->sent && !solid && paint.pictures.places.has ( key ) )
 		return;
@@ -419,7 +420,7 @@ void play::screening_show_part ( screening_state& state, screening_screen& scree
 	bool sharp = films::rolling_fill ( *screen.roll, frame, filled );
 	int32_t levels = sharp ? frame.levels.count ( ) : 1;
 
-	if ( frame.made == screen.made && filled.empty ( ) && screen.sent && paint.pictures.places.has ( key ) && !( paint.meshes_tried && graphics::meshes_live_wanted ( paint.meshes, stock::name ( screen.own.get ( ) ), screen.version ) ) )
+	if ( frame.made == screen.made && filled.empty ( ) && screen.sent && paint.pictures.places.has ( key ) && !( paint.meshes_tried && graphics::picturing_live_wanted ( paint.meshes, stock::name ( screen.own.get ( ) ), screen.version ) ) )
 		return;
 
 	if ( sharp ) {
@@ -458,7 +459,7 @@ bool play::screening_watched ( screening_screen& screen, graphics::canvas& paint
 
 	const int32_t* at = paint.pictures.places.find ( key );
 	bool flat = at && paint.pictures.slots [ *at ].used != screen.touched;
-	bool solid = paint.meshes_tried && graphics::meshes_picture_used ( paint.meshes, stock::name ( screen.own.get ( ) ) );
+	bool solid = paint.meshes_tried && graphics::picturing_used ( paint.meshes, stock::name ( screen.own.get ( ) ) );
 
 	screen.unwatched = flat || solid || !at || !screen.sent ? 0 : screen.unwatched + 1;
 

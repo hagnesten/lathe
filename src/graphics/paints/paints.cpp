@@ -12,7 +12,9 @@
 #include "graphics/facings/facings.h"
 #include "graphics/glazes/glazes.h"
 #include "graphics/mixing/mixing.h"
+#include "graphics/picturing/picturing.h"
 #include "graphics/shaders/shaders.h"
+#include "graphics/shading/shading.h"
 #include "gpu/drawing/drawing.h"
 #include "gpu/formats/formats.h"
 #include "content/packs/mounting/mounting.h"
@@ -684,7 +686,7 @@ gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, c
 
 		}
 
-		gpu::texture found = meshes_picture_found ( drawer, stock::name ( paints_picture ( look.look, one ) ), one.shown );
+		gpu::texture found = picturing_found ( drawer, stock::name ( paints_picture ( look.look, one ) ), one.shown );
 
 		key [ MESH_MATERIAL_PICTURES + p ] = found.value ? found.value : drawer.white.value;
 

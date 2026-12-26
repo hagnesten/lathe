@@ -2,6 +2,7 @@
 #include "graphics/layering/layering.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/pictures/pictures.h"
+#include "graphics/picturing/picturing.h"
 #include "graphics/shadows/shadows.h"
 #include "graphics/shifting/shifting.h"
 #include "gpu/frames/frames.h"
@@ -283,7 +284,7 @@ void graphics::materials_gather ( mesh_drawer& drawer ) {
 		one.gathered = true;
 
 		for ( int32_t p = 0; p < MATERIAL_COVER; p++ )
-			meshes_picture_file ( drawer, one.pictures [ p ], materials_shows ( p ), one.look.packing, false );
+			picturing_file ( drawer, one.pictures [ p ], materials_shows ( p ), one.look.packing, false );
 
 		if ( one.finish.wanted )
 			finishes_gather ( drawer, one );
@@ -296,7 +297,7 @@ void graphics::materials_gather ( mesh_drawer& drawer ) {
 		layering_gather ( drawer, one.look );
 
 		for ( const paint_picture& picture : drawer.paints [ one.paint ].program.pictures )
-			meshes_picture_file ( drawer, stock::name ( paints_picture ( one.look, picture ) ), picture.shown, one.look.packing );
+			picturing_file ( drawer, stock::name ( paints_picture ( one.look, picture ) ), picture.shown, one.look.packing );
 
 	}
 
@@ -644,7 +645,7 @@ void graphics::materials_pictures ( const mesh_drawer& drawer, const material_sl
 
 	for ( int32_t p = 0; p < MESH_MATERIAL_PICTURES; p++ ) {
 
-		out [ p ] = from ? meshes_picture_found ( drawer, from->pictures [ p ], materials_shows ( p ) ) : gpu::texture ( );
+		out [ p ] = from ? picturing_found ( drawer, from->pictures [ p ], materials_shows ( p ) ) : gpu::texture ( );
 
 		if ( !out [ p ].value )
 			out [ p ] = plain [ p ];
@@ -667,7 +668,7 @@ gpu::bind_set graphics::materials_set ( mesh_drawer& drawer, stock::name path, b
 
 	materials_pictures ( drawer, &from, pictures );
 
-	gpu::sampler filter = meshes_filter ( drawer, from.pictures [ 0 ], from.look.edges == models::material_edges::CLAMP, casters_only );
+	gpu::sampler filter = picturing_filter ( drawer, from.pictures [ 0 ], from.look.edges == models::material_edges::CLAMP, casters_only );
 
 	if ( casters_only && holes_paint ( drawer, path ) >= 0 )
 		return materials_set ( drawer, path, false );

@@ -2,6 +2,7 @@
 #include "graphics/liquids/liquids.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/modeling/modeling.h"
 #include "graphics/wind/wind.h"
 #include "models/materials/materials.h"
 #include "stock/containers/sorting/sorting.h"
@@ -78,7 +79,7 @@ bool graphics::around_gather ( mesh_drawer& drawer, around_state& state, gpu::co
 
 		if ( !one.file.empty ( ) ) {
 
-			if ( meshes_file_here ( drawer, one, false, materials_blend ( drawer, one ), slot ) && around_near ( drawer.files [ slot ].low, drawer.files [ slot ].high, one.model, eye, reach ) && ( !repeats_gather ( drawer, items, i, slot, false ) || !around_bent ( drawer, state, list, one, slot, eye ) ) )
+			if ( modeling_here ( drawer, one, false, materials_blend ( drawer, one ), slot ) && around_near ( drawer.files [ slot ].low, drawer.files [ slot ].high, one.model, eye, reach ) && ( !repeats_gather ( drawer, items, i, slot, false ) || !around_bent ( drawer, state, list, one, slot, eye ) ) )
 				return false;
 
 			continue;
@@ -221,8 +222,8 @@ bool graphics::around_bent ( mesh_drawer& drawer, around_state& state, gpu::comm
 	if ( !file.skinning.skinned )
 		return true;
 
-	meshes_file_pose ( file, item, deltas );
-	meshes_file_weights ( file, item, weights );
+	modeling_pose ( file, item, deltas );
+	modeling_weights ( file, item, weights );
 	from.slot = slot;
 	from.key = skinning_hash ( skinning_hash ( 14695981039346656037ull, deltas.data ( ), static_cast < int64_t > ( deltas.count ( ) ) * 64 ), weights.data ( ), static_cast < int64_t > ( weights.count ( ) ) * 4 );
 	from.key += shifting_key ( drawer, item );
@@ -307,7 +308,7 @@ bool graphics::around_shaped ( mesh_drawer& drawer, around_state& state, gpu::co
 
 		const mesh_model_slot& file = drawer.files [ of.slot ];
 
-		meshes_file_weights ( file, *item, weights );
+		modeling_weights ( file, *item, weights );
 		from.key = skinning_hash ( from.key, weights.data ( ), static_cast < int64_t > ( weights.count ( ) ) * 4 );
 		from.count = gpu::buffer_about ( drawer.on, file.points )->size / POOLS_POINT_BYTES;
 		indices = file.indices;
@@ -453,7 +454,7 @@ bool graphics::around_cuts ( mesh_drawer& drawer, const mesh_item& item ) {
 	if ( part )
 		return part->cutout > 0.0f;
 
-	if ( !item.file.empty ( ) && meshes_file_here ( drawer, item, false, MESH_BLEND_OPAQUE, slot ) )
+	if ( !item.file.empty ( ) && modeling_here ( drawer, item, false, MESH_BLEND_OPAQUE, slot ) )
 		for ( const models::model_part& one : drawer.files [ slot ].parts )
 			if ( one.cutout > 0.0f )
 				return true;

@@ -1,6 +1,7 @@
 #include "graphics/eclipsing/flakes/flakes.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/modeling/modeling.h"
 #include "gpu/frames/frames.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -639,7 +640,7 @@ bool graphics::flakes_shadow ( mesh_drawer& drawer, gpu::commands list, const fl
 	int32_t hidden = drawer.repeats.hidden;
 
 	for ( int32_t i = 0, slot = -1; fine && i < count; i++ )
-		if ( meshes_file_here ( drawer, items [ i ], true, MESH_BLEND_OPAQUE, slot ) && drawer.files [ slot ].flaked.span >= 0 )
+		if ( modeling_here ( drawer, items [ i ], true, MESH_BLEND_OPAQUE, slot ) && drawer.files [ slot ].flaked.span >= 0 )
 			fine = repeats_gather ( drawer, items, i, slot, true );
 
 	drawer.repeats.hidden = hidden;

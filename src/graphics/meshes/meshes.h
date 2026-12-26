@@ -168,10 +168,6 @@
 
 namespace graphics {
 
-	extern const char* const mesh_shader_source;
-
-	extern const char* const mesh_line_source;
-
 	struct mesh_line {
 
 		float from [ 3 ] = { 0.0f, 0.0f, 0.0f };
@@ -687,14 +683,6 @@ namespace graphics {
 
 	void meshes_looks_begin ( mesh_drawer& drawer, gpu::format color, gpu::format depth );
 
-	void meshes_slant ( mesh_drawer& drawer, int32_t most );
-
-	gpu::sampler meshes_filter ( const mesh_drawer& drawer, stock::name picture, bool clamps, bool casters_only );
-
-	void meshes_fewer ( mesh_drawer& drawer, const int32_t* fewer );
-
-	int32_t meshes_fewer_levels ( int32_t width, int32_t height, int32_t levels, int32_t fewer );
-
 	bool meshes_pictures_begin ( mesh_drawer& drawer );
 
 	bool meshes_solids_begin ( mesh_drawer& drawer );
@@ -735,24 +723,6 @@ namespace graphics {
 
 	int32_t meshes_instances_write ( mesh_drawer& drawer, const mesh_item* items, int32_t count, bool casters_only, int32_t* firsts, int32_t* counts, int64_t& offset );
 
-	int32_t meshes_file ( mesh_drawer& drawer, stock::name path, bool passing = false );
-
-	void meshes_follow ( mesh_drawer& drawer );
-
-	void meshes_file_make ( mesh_drawer& drawer, mesh_model_slot& made );
-
-	void meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made );
-
-	void meshes_file_drop ( mesh_drawer& drawer, mesh_model_slot& one );
-
-	int32_t meshes_file_spare ( const mesh_drawer& drawer );
-
-	int32_t meshes_reload ( mesh_drawer& drawer, const stock::text& path );
-
-	int32_t meshes_file_find ( const mesh_drawer& drawer, stock::name path );
-
-	bool meshes_files_upload ( mesh_drawer& drawer, gpu::commands list );
-
 	float meshes_cut ( const mesh_item& of, float cutout );
 
 	mesh_instance meshes_instance ( const mesh_item& from );
@@ -762,8 +732,6 @@ namespace graphics {
 	bool meshes_carded ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only );
 
 	bool meshes_paint ( mesh_drawer& drawer, gpu::commands list, const mesh_item& item );
-
-	bool meshes_file_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only, int32_t blend, int32_t& slot );
 
 	bool meshes_part_look ( mesh_drawer& drawer, const mesh_model_slot& file, const models::model_part& part, const mesh_item& item, bool casters_only, mesh_part_look& out );
 
@@ -785,16 +753,6 @@ namespace graphics {
 
 	void meshes_part_pictures ( const mesh_drawer& drawer, const mesh_model_slot& file, const models::model_part& part, gpu::texture* out );
 
-	gpu::texture meshes_file_picture ( const mesh_model_slot& file, int32_t index, gpu::texture fallback );
-
-	void meshes_file_flesh ( mesh_drawer& drawer, mesh_model_slot& made );
-
-	void meshes_file_pose ( const mesh_model_slot& file, const mesh_item& item, stock::list < stock::matrix4 >& deltas );
-
-	const models::model_clip* meshes_file_clip ( const mesh_model_slot& file, const mesh_item& item, float& time );
-
-	void meshes_file_weights ( const mesh_model_slot& file, const mesh_item& item, stock::list < float >& out );
-
 	uint64_t meshes_pose_key ( const mesh_item& item );
 
 	bool meshes_part_drawn ( const mesh_item& item, const models::model_part& part );
@@ -809,25 +767,7 @@ namespace graphics {
 
 	void meshes_point_write ( const models::model_vertex& vertex, float* out );
 
-	int32_t meshes_picture_file ( mesh_drawer& drawer, stock::name path, bool shown = true, models::material_packing how = models::material_packing::PLAIN, bool fixed = true );
-
-	bool meshes_picture_used ( const mesh_drawer& drawer, stock::name path );
-
-	bool meshes_live_wanted ( const mesh_drawer& drawer, stock::name path, uint64_t version );
-
-	void meshes_live ( mesh_drawer& drawer, stock::name path, int32_t width, int32_t height, const stock::list < stock::list < uint8_t > >& levels, uint64_t version );
-
-	void meshes_live_pieces ( mesh_drawer& drawer, stock::name path, int32_t width, int32_t height, int32_t levels, const stock::list < live_piece >& pieces, uint64_t version );
-
-	bool meshes_live_texture ( mesh_drawer& drawer, mesh_picture_slot& one );
-
-	bool meshes_live_upload ( mesh_drawer& drawer, gpu::commands list, mesh_picture_slot& one );
-
-	gpu::texture meshes_picture_found ( const mesh_drawer& drawer, stock::name path, bool shown = true );
-
 	stock::text meshes_path ( const mesh_drawer& drawer, const stock::text& given );
-
-	bool meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list );
 
 	bool meshes_picture_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only );
 
@@ -852,20 +792,6 @@ namespace graphics {
 	bool meshes_parts_show ( const stock::list < models::model_part >& parts, int32_t image );
 
 	float meshes_parts_cut ( const stock::list < models::model_part >& parts, int32_t image );
-
-	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing, int32_t fewer, image::picture* ready = nullptr, float cut = 0.0f );
-
-	gpu::texture meshes_picture_send ( mesh_drawer& drawer, gpu::commands list, gpu::format pixels, int32_t width, int32_t height, const stock::list < const uint8_t* >& levels, int32_t fewer );
-
-	gpu::texture meshes_picture_packed ( mesh_drawer& drawer, gpu::commands list, const packed_picture& packed, int32_t fewer );
-
-	void meshes_picture_drop ( mesh_drawer& drawer, gpu::texture& which );
-
-	void meshes_picture_take ( mesh_drawer& drawer, gpu::commands list, stock::text& packing, gpu::texture& texture, int32_t fewer );
-
-	void meshes_packs_take ( mesh_drawer& drawer, gpu::commands list );
-
-	gpu::texture meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain, int32_t fewer = 0, float cut = 0.0f );
 
 	float meshes_layers ( uint32_t mask );
 

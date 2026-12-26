@@ -2146,6 +2146,9 @@
     <Filter Include="src\graphics\mixing">
       <UniqueIdentifier>{4323C5D2-0914-4734-A8C2-98B4D075F941}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\modeling">
+      <UniqueIdentifier>{67F3EBEE-F574-42A3-9C49-280D9D85CFA6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\nights">
       <UniqueIdentifier>{E43A00B2-B69E-64F0-4AF2-094EACA445BC}</UniqueIdentifier>
     </Filter>
@@ -2181,6 +2184,9 @@
     </Filter>
     <Filter Include="src\graphics\pictures">
       <UniqueIdentifier>{B3BDFCB2-67BA-55FD-DA0B-C9287B24B5BF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\picturing">
+      <UniqueIdentifier>{B94008D5-D879-2F6E-344C-D2F096AB230E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\pieces">
       <UniqueIdentifier>{8C3AC55B-D335-C409-5803-EE1A8737B7CC}</UniqueIdentifier>
@@ -2229,6 +2235,9 @@
     </Filter>
     <Filter Include="src\graphics\shaders">
       <UniqueIdentifier>{79256836-F8C7-6FCD-D628-9C9DDAC869A9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\shading">
+      <UniqueIdentifier>{29EA6EDA-885F-7E40-BF7A-ADE6C6000344}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\shadows">
       <UniqueIdentifier>{02C72215-9CC3-3EB6-03A0-7B6402751BB0}</UniqueIdentifier>
@@ -2313,6 +2322,9 @@
     </Filter>
     <Filter Include="src\graphics\sprites">
       <UniqueIdentifier>{4EE5F5E9-D294-03E6-88DA-E4F32BAD5EF2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\staging">
+      <UniqueIdentifier>{68B6331C-E838-3260-3531-19F4DCC62102}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\standing">
       <UniqueIdentifier>{C4E1DDD7-5FEF-D5BD-454C-A8B837EF65FB}</UniqueIdentifier>
@@ -9234,6 +9246,9 @@
     <ClCompile Include="src\graphics\mixing\mixing.cpp">
       <Filter>src\graphics\mixing</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\modeling\modeling.cpp">
+      <Filter>src\graphics\modeling</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\nights\nights.cpp">
       <Filter>src\graphics\nights</Filter>
     </ClCompile>
@@ -9269,6 +9284,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\pictures\pictures.cpp">
       <Filter>src\graphics\pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\picturing\picturing.cpp">
+      <Filter>src\graphics\picturing</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\pieces\pieces.cpp">
       <Filter>src\graphics\pieces</Filter>
@@ -9317,6 +9335,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\shaders\shaders.cpp">
       <Filter>src\graphics\shaders</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\shading\shading.cpp">
+      <Filter>src\graphics\shading</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\shadows\shadows.cpp">
       <Filter>src\graphics\shadows</Filter>
@@ -9398,6 +9419,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\sprites\sprites.cpp">
       <Filter>src\graphics\sprites</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\staging\staging.cpp">
+      <Filter>src\graphics\staging</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\standing\standing.cpp">
       <Filter>src\graphics\standing</Filter>
@@ -15953,6 +15977,9 @@
     <ClInclude Include="src\graphics\mixing\mixing.h">
       <Filter>src\graphics\mixing</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\modeling\modeling.h">
+      <Filter>src\graphics\modeling</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\nights\nights.h">
       <Filter>src\graphics\nights</Filter>
     </ClInclude>
@@ -15988,6 +16015,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\pictures\pictures.h">
       <Filter>src\graphics\pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\picturing\picturing.h">
+      <Filter>src\graphics\picturing</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\pieces\pieces.h">
       <Filter>src\graphics\pieces</Filter>
@@ -16036,6 +16066,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\shaders\shaders.h">
       <Filter>src\graphics\shaders</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\shading\shading.h">
+      <Filter>src\graphics\shading</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\shadows\shadows.h">
       <Filter>src\graphics\shadows</Filter>
@@ -16117,6 +16150,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\sprites\sprites.h">
       <Filter>src\graphics\sprites</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\staging\staging.h">
+      <Filter>src\graphics\staging</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\standing\standing.h">
       <Filter>src\graphics\standing</Filter>

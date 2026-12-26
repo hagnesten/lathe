@@ -2,7 +2,9 @@
 #include "graphics/herding/herding.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/materials/materials.h"
+#include "graphics/modeling/modeling.h"
 #include "graphics/notes/notes.h"
+#include "graphics/picturing/picturing.h"
 #include "graphics/shaders/shaders.h"
 #include "graphics/skinning/skinning.h"
 #include "gpu/frames/frames.h"
@@ -259,7 +261,7 @@ void graphics::shifting_gather ( mesh_drawer& drawer, const material_slot& look 
 		return;
 
 	for ( const paint_picture& one : drawer.shifting.slots [ look.shift ].program.pictures )
-		meshes_picture_file ( drawer, stock::name ( paints_picture ( look.look, one ) ), one.shown, look.look.packing );
+		picturing_file ( drawer, stock::name ( paints_picture ( look.look, one ) ), one.shown, look.look.packing );
 
 }
 
@@ -306,7 +308,7 @@ int64_t graphics::shifting_wanted ( mesh_drawer& drawer, const mesh_item* items,
 	for ( int32_t i = 0; i < count; i++ ) {
 
 		int32_t look = items [ i ].file.empty ( ) ? -1 : materials_slot ( drawer, items [ i ].material );
-		int32_t slot = look >= 0 && drawer.looks [ look ].shift >= 0 ? meshes_file_find ( drawer, items [ i ].file ) : -1;
+		int32_t slot = look >= 0 && drawer.looks [ look ].shift >= 0 ? modeling_find ( drawer, items [ i ].file ) : -1;
 
 		if ( slot < 0 )
 			continue;
@@ -431,7 +433,7 @@ gpu::bind_set graphics::shifting_look_set ( mesh_drawer& drawer, gpu::commands l
 
 		}
 
-		gpu::texture found = meshes_picture_found ( drawer, stock::name ( paints_picture ( from.look, one ) ), one.shown );
+		gpu::texture found = picturing_found ( drawer, stock::name ( paints_picture ( from.look, one ) ), one.shown );
 
 		items [ count ].slot = one.binding;
 		items [ count++ ].picture = gpu::texture_view ( drawer.on, found.value ? found : drawer.white );
@@ -530,7 +532,7 @@ bool graphics::shifting_run ( mesh_drawer& drawer, gpu::commands list, const mes
 	for ( int32_t i = 0; i < count; i++ ) {
 
 		const material_slot* look = shifting_key ( drawer, items [ i ] ) ? shifting_moves ( drawer, items [ i ].material ) : nullptr;
-		int32_t file = look ? meshes_file_find ( drawer, items [ i ].file ) : -1;
+		int32_t file = look ? modeling_find ( drawer, items [ i ].file ) : -1;
 
 		if ( file < 0 )
 			continue;

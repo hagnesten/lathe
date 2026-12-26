@@ -1,12 +1,13 @@
 #include "graphics/overlaps/overlaps.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/behind/behind.h"
+#include "graphics/modeling/modeling.h"
 #include "stock/math/scalar/scalar.h"
 
 void graphics::overlaps_box ( const mesh_drawer& drawer, const mesh_item& item, const float* matrix, overlap_box& out ) {
 
 	const mesh_sheet* sheet = item.sheet.get ( );
-	int32_t slot = meshes_file_find ( drawer, item.file );
+	int32_t slot = modeling_find ( drawer, item.file );
 
 	for ( int32_t i = 0; i < 8; i++ ) {
 

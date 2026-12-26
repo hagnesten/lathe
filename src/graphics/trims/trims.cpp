@@ -1,6 +1,7 @@
 #include "graphics/trims/trims.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/modeling/modeling.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -53,7 +54,7 @@ void graphics::trims_again ( mesh_drawer& drawer ) {
 			continue;
 
 		one.trim.late = false;
-		meshes_reload ( drawer, meshes_path ( drawer, stock::text ( one.path.get ( ) ) ) );
+		modeling_reload ( drawer, meshes_path ( drawer, stock::text ( one.path.get ( ) ) ) );
 
 		return;
 
@@ -128,7 +129,7 @@ void graphics::trims_view ( mesh_drawer& drawer, const detail_view& view, const 
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
-		int32_t slot = items [ i ].file.empty ( ) ? -1 : meshes_file_find ( drawer, items [ i ].file );
+		int32_t slot = items [ i ].file.empty ( ) ? -1 : modeling_find ( drawer, items [ i ].file );
 
 		if ( slot < 0 || !drawer.files [ slot ].trim.kept )
 			continue;

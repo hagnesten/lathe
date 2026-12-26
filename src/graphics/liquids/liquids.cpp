@@ -1,5 +1,6 @@
 #include "graphics/liquids/liquids.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/modeling/modeling.h"
 #include "graphics/paints/paints.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
@@ -92,7 +93,7 @@ float graphics::liquids_reach ( const mesh_drawer& drawer, const mesh_item& of )
 	if ( !of.liquid )
 		return 0.0f;
 
-	int32_t slot = meshes_file_find ( drawer, of.file );
+	int32_t slot = modeling_find ( drawer, of.file );
 	float most = 0.0f;
 
 	for ( int32_t c = 0; c < 3; c++ ) {

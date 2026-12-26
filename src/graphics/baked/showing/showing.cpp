@@ -4,6 +4,7 @@
 #include "graphics/baked/fitting/fitting.h"
 #include "graphics/baked/keeping/keeping.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/modeling/modeling.h"
 #include "graphics/shaped/shaped.h"
 #include "models/coarsening/coarsening.h"
 #include "models/loading/loading.h"
@@ -182,7 +183,7 @@ bool graphics::showing_model ( mesh_drawer& drawer, shown_bake& one, int32_t sha
 	if ( known )
 		return !slot.failed;
 
-	meshes_file_drop ( drawer, slot );
+	modeling_drop ( drawer, slot );
 
 	const baked_shape& from = one.light.shapes [ shape ];
 	mesh_model_slot fresh;
@@ -217,7 +218,7 @@ bool graphics::showing_model ( mesh_drawer& drawer, shown_bake& one, int32_t sha
 	}
 
 	models::coarsening_levels ( slot.data );
-	meshes_file_make ( drawer, slot );
+	modeling_make ( drawer, slot );
 
 	return !slot.failed;
 

@@ -1,6 +1,7 @@
 #include "graphics/living/living.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/notes/notes.h"
+#include "graphics/picturing/picturing.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
 #include "stock/math/scalar/scalar.h"
@@ -275,7 +276,7 @@ void graphics::living_drop ( mesh_drawer& drawer, living_slot& which ) {
 	}
 
 	for ( gpu::texture& one : which.pictures )
-		meshes_picture_drop ( drawer, one );
+		picturing_drop ( drawer, one );
 
 	which.steps = 0;
 	which.shown_from = 0;

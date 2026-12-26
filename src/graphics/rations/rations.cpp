@@ -2,6 +2,7 @@
 #include "graphics/meshes/meshes.h"
 #include "graphics/batches/batches.h"
 #include "graphics/materials/materials.h"
+#include "graphics/modeling/modeling.h"
 #include "gpu/resources/resources.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/exponential/exponential.h"
@@ -304,7 +305,7 @@ float graphics::rations_item ( const mesh_drawer& drawer, const ration_eye& eye,
 	if ( item.file.empty ( ) )
 		return rations_across ( eye, item.model, low, high, drawer.rations.spreads [ static_cast < int32_t > ( item.shape ) ] );
 
-	int32_t slot = meshes_file_find ( drawer, item.file );
+	int32_t slot = modeling_find ( drawer, item.file );
 
 	return slot < 0 ? RATIONS_WHOLE : rations_across ( eye, item.model, drawer.files [ slot ].low, drawer.files [ slot ].high, drawer.files [ slot ].spread );
 
