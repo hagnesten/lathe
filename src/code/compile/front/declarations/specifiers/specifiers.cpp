@@ -11,6 +11,7 @@
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/templates/templates.h"
+#include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
 #include "code/compile/front/vectors/vectors.h"
 
@@ -276,7 +277,9 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 		}
 
-		if ( any )
+		bool part = is_complex && !named && base == KEYWORD_COUNT && shorts == 0 && longs == 0 && !is_signed && !is_unsigned && !saw_int && scopes_real_named ( t, word );
+
+		if ( any && !part )
 			break;
 
 		int32_t constrained = word >= KEYWORD_FINAL ? abbreviated_constrained ( t ) : -1;

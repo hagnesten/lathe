@@ -10,6 +10,14 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/bases/bases.h"
 
+bool code::scopes_real_named ( const translation& t, int32_t name ) {
+
+	stock::text spelled = names_letters ( t.names, name );
+
+	return name >= KEYWORD_FINAL && ( spelled.starts ( "_Float" ) || spelled.starts ( "__float" ) );
+
+}
+
 void code::scopes_start ( translation& t ) {
 
 	t.scopes.clear ( );

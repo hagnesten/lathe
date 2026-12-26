@@ -336,6 +336,7 @@ static __inline__ unsigned int __clz ( uint32_t __a ) { return __a ? __builtin_c
 static __inline__ unsigned int __clzll ( uint64_t __a ) { return __a ? __builtin_clzll ( __a ) : 64; }
 )", own_place::BEFORE_ARM, 0 },
 
+	{ OWN_HEADERS_FOLDER "/bits/math-vector.h", "#pragma once\n#include <bits/libm-simd-decl-stubs.h>\n", own_place::BEFORE_ARM, 0 },
 	{ OWN_HEADERS_FOLDER "/mmintrin.h", lane_headers_mmintrin, own_place::BEFORE_X64_LINUX, 0 },
 	{ OWN_HEADERS_FOLDER "/xmmintrin.h", lane_headers_xmmintrin, own_place::BEFORE_X64_LINUX, 0 },
 	{ OWN_HEADERS_FOLDER "/emmintrin.h", lane_headers_emmintrin, own_place::BEFORE_X64_LINUX, 0 },

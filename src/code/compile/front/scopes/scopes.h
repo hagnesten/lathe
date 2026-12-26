@@ -15,6 +15,8 @@ namespace code {
 
 	};
 
+	bool scopes_real_named ( const translation& t, int32_t name );
+
 	void scopes_start ( translation& t );
 
 	int32_t scopes_rest_list ( translation& t );
