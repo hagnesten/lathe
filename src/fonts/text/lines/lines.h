@@ -6,6 +6,8 @@
 #include "fonts/file/face/face.h"
 #include "fonts/text/layout/layout.h"
 
+#define LINES_JOINER 0x200D
+
 namespace fonts {
 
 	struct line_piece {

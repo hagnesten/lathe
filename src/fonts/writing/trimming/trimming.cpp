@@ -1,5 +1,6 @@
 #include "fonts/writing/trimming/trimming.h"
 #include "fonts/writing/styling/styling.h"
+#include "fonts/file/tints/tints.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/memory/bytes/bytes.h"
@@ -68,6 +69,17 @@ void fonts::trimming_parts ( trimming& made ) {
 
 		made.fresh.cut ( made.fresh.count ( ) - 1 );
 
+		if ( !made.from.colr.empty ( ) ) {
+
+			stock::list < uint32_t > parts;
+
+			tints_parts ( made.from, glyph, parts );
+
+			for ( uint32_t part : parts )
+				trimming_keep ( made, part );
+
+		}
+
 		if ( made.from.has_cff || !glyf_range ( made.from.glyphs, glyph, data ) || data.i16 ( 0 ) >= 0 )
 			continue;
 
@@ -78,6 +90,102 @@ void fonts::trimming_parts ( trimming& made ) {
 			at += 4 + ( flags & GLYF_ARGS_WORDS ? 4 : 2 ) + ( flags & GLYF_HAS_SCALE ? 2 : flags & GLYF_HAS_XY_SCALE ? 4 : flags & GLYF_HAS_MATRIX ? 8 : 0 );
 
 		}
+
+	}
+
+}
+
+void fonts::trimming_apple ( const trimming& made, stock::list < uint8_t >& out ) {
+
+	const view& table = made.from.sbix;
+	int32_t strikes = tints_strikes ( made.from );
+
+	out.add ( table.bytes, 4 );
+	builder_u32 ( out, static_cast < uint32_t > ( strikes ) );
+
+	for ( int32_t i = 0; i < strikes; i++ )
+		builder_u32 ( out, 0 );
+
+	for ( int32_t i = 0; i < strikes; i++ ) {
+
+		view strike = table.rest ( table.u32 ( 8 + static_cast < int64_t > ( i ) * 4 ) );
+		int32_t start = out.count ( );
+		int32_t places = start + 4;
+
+		builder_set_u32 ( out, 8 + i * 4, static_cast < uint32_t > ( start ) );
+		builder_u32 ( out, strike.u32 ( 0 ) );
+
+		for ( int32_t glyph = 0; glyph <= made.kept.count ( ); glyph++ )
+			builder_u32 ( out, 0 );
+
+		for ( int32_t glyph = 0; glyph < made.kept.count ( ); glyph++ ) {
+
+			tint_picture one;
+
+			builder_set_u32 ( out, places + glyph * 4, static_cast < uint32_t > ( out.count ( ) - start ) );
+
+			if ( !made.kept [ glyph ] || !tints_apple_picture ( strike, made.kept.count ( ), static_cast < uint32_t > ( glyph ), one ) || one.bytes.size > TRIMMING_PICTURE_MOST )
+				continue;
+
+			out.add ( one.bytes.bytes - 8, static_cast < int32_t > ( one.bytes.size ) + 8 );
+
+		}
+
+		builder_set_u32 ( out, places + made.kept.count ( ) * 4, static_cast < uint32_t > ( out.count ( ) - start ) );
+		builder_pad ( out, 4 );
+
+	}
+
+}
+
+void fonts::trimming_google ( const trimming& made, stock::list < uint8_t >& places, stock::list < uint8_t >& pictures ) {
+
+	const view& table = made.from.cblc;
+	int32_t strikes = tints_strikes ( made.from );
+	int32_t last = made.kept.count ( ) - 1;
+
+	places.add ( table.bytes, 4 );
+	builder_u32 ( places, static_cast < uint32_t > ( strikes ) );
+	places.add ( table.bytes + 8, strikes * TINTS_STRIKE_BYTES );
+	builder_u32 ( pictures, 0x00030000u );
+
+	for ( int32_t i = 0; i < strikes; i++ ) {
+
+		int32_t head = 8 + i * TINTS_STRIKE_BYTES;
+		int32_t start = places.count ( );
+		int32_t base = pictures.count ( );
+
+		builder_u16 ( places, 0 );
+		builder_u16 ( places, static_cast < uint32_t > ( last ) );
+		builder_u32 ( places, 8 );
+		builder_u16 ( places, 1 );
+		builder_u16 ( places, 17 );
+		builder_u32 ( places, static_cast < uint32_t > ( base ) );
+
+		for ( int32_t glyph = 0; glyph <= last; glyph++ ) {
+
+			tint_picture one;
+
+			builder_u32 ( places, static_cast < uint32_t > ( pictures.count ( ) - base ) );
+
+			if ( !made.kept [ glyph ] || !tints_google_picture ( made.from, i, static_cast < uint32_t > ( glyph ), one ) || one.bytes.size > TRIMMING_PICTURE_MOST )
+				continue;
+
+			builder_u16 ( pictures, 0 );
+			builder_u8 ( pictures, static_cast < uint32_t > ( one.left ) );
+			builder_u8 ( pictures, static_cast < uint32_t > ( one.up ) );
+			builder_u8 ( pictures, static_cast < uint32_t > ( one.advance ) );
+			builder_u32 ( pictures, static_cast < uint32_t > ( one.bytes.size ) );
+			pictures.add ( one.bytes.bytes, static_cast < int32_t > ( one.bytes.size ) );
+
+		}
+
+		builder_u32 ( places, static_cast < uint32_t > ( pictures.count ( ) - base ) );
+		builder_set_u32 ( places, head, static_cast < uint32_t > ( start ) );
+		builder_set_u32 ( places, head + 4, static_cast < uint32_t > ( places.count ( ) - start ) );
+		builder_set_u32 ( places, head + 8, 1 );
+		builder_set_u16 ( places, head + 40, 0 );
+		builder_set_u16 ( places, head + 42, static_cast < uint32_t > ( last ) );
 
 	}
 
@@ -365,7 +473,7 @@ bool fonts::trimming_write ( const view& file, const stock::list < trimming_span
 
 	out.clear ( );
 
-	if ( !face_open ( file, 0, made.from ) || ( !made.from.has_cff && made.from.glyphs.glyph_count == 0 ) )
+	if ( !face_open ( file, 0, made.from ) || ( !made.from.has_cff && made.from.glyphs.glyph_count == 0 && !tints_any ( made.from ) ) )
 		return false;
 
 	if ( made.from.has_cff && made.from.charstrings.newer ) {
@@ -384,6 +492,12 @@ bool fonts::trimming_write ( const view& file, const stock::list < trimming_span
 
 	if ( !trimming_swaps ( made ) )
 		return false;
+
+	stock::list < uint8_t > places;
+	stock::list < uint8_t > pictures;
+
+	if ( !made.from.cbdt.empty ( ) && made.from.cblc.holds ( 8, static_cast < int64_t > ( tints_strikes ( made.from ) ) * TINTS_STRIKE_BYTES ) )
+		trimming_google ( made, places, pictures );
 
 	int64_t directory = file.u32 ( 0 ) == tag ( "ttcf" ) ? file.u32 ( 12 ) : 0;
 	int32_t count = file.u16 ( directory + 4 );
@@ -405,6 +519,12 @@ bool fonts::trimming_write ( const view& file, const stock::list < trimming_span
 
 		if ( name == tag ( "cmap" ) )
 			trimming_cmap ( made, one.bytes );
+		else if ( name == tag ( "CBLC" ) )
+			one.bytes = stock::move ( places );
+		else if ( name == tag ( "CBDT" ) )
+			one.bytes = stock::move ( pictures );
+		else if ( name == tag ( "sbix" ) && given.size >= 8 )
+			trimming_apple ( made, one.bytes );
 		else if ( name == tag ( "glyf" ) && !made.from.has_cff )
 			trimming_glyf ( made, one.bytes, loca );
 		else if ( name == tag ( "CFF" ) && made.from.has_cff && !trimming_cff ( made, one.bytes ) )

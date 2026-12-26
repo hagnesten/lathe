@@ -1,5 +1,6 @@
 #include "ink/painting/painting.h"
 #include "jobs/loops/loops.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/scalar/scalar.h"
 
 bool ink::painting_run ( const drawing& of, int32_t width, int32_t height, uint8_t* rgba, jobs::pool* on ) {
@@ -241,6 +242,14 @@ void ink::painting_color ( const paint& with, float x, float y, float* out ) {
 		float far = dx * dx + dy * dy;
 
 		along = far > 0.0f ? ( ( x - with.from.x ) * dx + ( y - with.from.y ) * dy ) / far : 1.0f;
+
+	} else if ( with.kind == paint_kind::TURN ) {
+
+		float turn = stock::atan2 ( y - with.from.y, x - with.from.x ) * PAINTING_TURNS;
+		float span = with.to.y - with.to.x;
+
+		turn += turn < 0.0f ? 1.0f : 0.0f;
+		along = span != 0.0f ? ( turn - with.to.x ) / span : turn < with.to.x ? 0.0f : 1.0f;
 
 	} else {
 

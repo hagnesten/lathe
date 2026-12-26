@@ -1,4 +1,5 @@
 #include "fonts/text/spares/spares.h"
+#include "fonts/file/tints/tints.h"
 #include "fonts/system/system.h"
 #include "os/files/font_folders/font_folders.h"
 #include "stock/strings/paths/paths.h"
@@ -6,7 +7,7 @@
 constinit const char* const fonts::spares_names [ SPARES_NAMES ] = {
 
 	"segoeui.ttf", "Nirmala.ttc", "Nirmala.ttf", "LeelawUI.ttf", "ebrima.ttf", "gadugi.ttf", "mmrtext.ttf", "msyh.ttc", "malgun.ttf", "YuGothM.ttc", "seguisym.ttf", "seguiemj.ttf",
-	"NotoSans-Regular.ttf", "NotoSansArabic-Regular.ttf", "NotoSansHebrew-Regular.ttf", "NotoSansDevanagari-Regular.ttf", "NotoSansThai-Regular.ttf", "NotoSansCJK-Regular.ttc", "NotoSansSymbols-Regular.ttf", "NotoSansSymbols2-Regular.ttf", "NotoEmoji-Regular.ttf", "DejaVuSans.ttf", "LiberationSans-Regular.ttf", "FreeSans.ttf"
+	"NotoSans-Regular.ttf", "NotoSansArabic-Regular.ttf", "NotoSansHebrew-Regular.ttf", "NotoSansDevanagari-Regular.ttf", "NotoSansThai-Regular.ttf", "NotoSansCJK-Regular.ttc", "NotoSansSymbols-Regular.ttf", "NotoSansSymbols2-Regular.ttf", "NotoColorEmoji.ttf", "NotoEmoji-Regular.ttf", "DejaVuSans.ttf", "LiberationSans-Regular.ttf", "FreeSans.ttf"
 
 };
 
@@ -116,7 +117,7 @@ bool fonts::spares_open ( spare_font& one ) {
 
 int32_t fonts::spares_find ( const face& font, uint32_t code ) {
 
-	if ( !font.spares || code <= ' ' )
+	if ( !font.spares || code < ' ' )
 		return 0;
 
 	spare_fonts& spares = *font.spares;
@@ -140,6 +141,24 @@ int32_t fonts::spares_find ( const face& font, uint32_t code ) {
 	stock::lookup_set ( spares.found, code, found );
 
 	return found;
+
+}
+
+int32_t fonts::spares_colored ( const face& font, uint32_t code ) {
+
+	if ( !font.spares || tints_kind ( font, face_glyph ( font, code ) ) != tint_kind::NONE )
+		return 0;
+
+	spare_fonts& spares = *font.spares;
+
+	if ( !spares.listed )
+		spares_list ( spares );
+
+	for ( int32_t i = 0; i < spares.fonts.count ( ); i++ )
+		if ( spares_open ( spares.fonts [ i ] ) && tints_kind ( spares.fonts [ i ].font, face_glyph ( spares.fonts [ i ].font, code ) ) != tint_kind::NONE )
+			return i + 1;
+
+	return 0;
 
 }
 

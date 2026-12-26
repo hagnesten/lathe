@@ -7,7 +7,9 @@
 #include "os/files/mapping/mapping.h"
 #include "fonts/file/face/face.h"
 
-#define SPARES_NAMES 24
+#define SPARES_NAMES 25
+#define SPARES_BLANK 0xFFFF
+#define SPARES_COLORED 0xFE0F
 #define SPARES_LEANINGS 3
 #define SPARES_MOST 8192
 #define SPARES_FACE_FIRST 0x4000u
@@ -58,6 +60,8 @@ namespace fonts {
 	bool spares_open ( spare_font& one );
 
 	int32_t spares_find ( const face& font, uint32_t code );
+
+	int32_t spares_colored ( const face& font, uint32_t code );
 
 	const face& spares_face ( const face& font, int32_t spare );
 

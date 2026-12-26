@@ -2024,6 +2024,10 @@
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
       <lathe_quick_part>src/fonts/file/cff/cff.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\fonts\file\tints\tints.cpp">
+      <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
+      <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\fonts\outline\path\path.cpp">
       <lathe_part>src/fonts/builtin/icons/icons.cpp</lathe_part>
       <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
@@ -3269,6 +3273,10 @@
       <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\ink\drawing\drawing.cpp">
+      <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
+      <lathe_quick_part>src/ink/drawing/drawing.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\ink\letters\letters.cpp">
       <lathe_part>src/ink/drawing/drawing.cpp</lathe_part>
       <lathe_quick_part>src/ink/drawing/drawing.cpp</lathe_quick_part>
     </ClCompile>
@@ -8649,6 +8657,7 @@
     <ClInclude Include="src\fonts\file\face\face.h" />
     <ClInclude Include="src\fonts\file\glyf\glyf.h" />
     <ClInclude Include="src\fonts\file\kern\kern.h" />
+    <ClInclude Include="src\fonts\file\tints\tints.h" />
     <ClInclude Include="src\fonts\file\view\view.h" />
     <ClInclude Include="src\fonts\outline\path\path.h" />
     <ClInclude Include="src\fonts\raster\atlas\atlas.h" />
@@ -8969,6 +8978,7 @@
     <ClInclude Include="src\image\webp\tables\tables.h" />
     <ClInclude Include="src\image\webp\transforms\transforms.h" />
     <ClInclude Include="src\ink\drawing\drawing.h" />
+    <ClInclude Include="src\ink\letters\letters.h" />
     <ClInclude Include="src\ink\painting\painting.h" />
     <ClInclude Include="src\ink\svg\svg.h" />
     <ClInclude Include="src\ink\sweeps\sweeps.h" />

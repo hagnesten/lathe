@@ -9,6 +9,7 @@
 #define PAINTING_BAND 128
 #define PAINTING_LAYERS_MOST 32
 #define PAINTING_SIDE_MOST 8192
+#define PAINTING_TURNS 0.15915494f
 
 namespace ink {
 

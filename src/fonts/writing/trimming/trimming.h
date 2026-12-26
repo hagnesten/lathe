@@ -9,6 +9,7 @@
 #define TRIMMING_CODES_MOST 0x110000
 #define TRIMMING_STEPS_MOST 67108864
 #define TRIMMING_CFF_END 14
+#define TRIMMING_PICTURE_MOST 16777216
 
 namespace fonts {
 
@@ -38,6 +39,10 @@ namespace fonts {
 	void trimming_codes ( trimming& made, const stock::list < trimming_span >& wanted );
 
 	void trimming_parts ( trimming& made );
+
+	void trimming_apple ( const trimming& made, stock::list < uint8_t >& out );
+
+	void trimming_google ( const trimming& made, stock::list < uint8_t >& places, stock::list < uint8_t >& pictures );
 
 	bool trimming_covered ( trimming& made, const view& table, int64_t at, stock::list < uint32_t >& out );
 

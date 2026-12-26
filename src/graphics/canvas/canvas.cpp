@@ -1,4 +1,6 @@
 #include "graphics/canvas/canvas.h"
+#include "fonts/file/tints/tints.h"
+#include "fonts/text/spares/spares.h"
 #include "graphics/lensing/lensing.h"
 #include "gpu/frames/frames.h"
 #include "gpu/timing/timing.h"
@@ -1171,7 +1173,74 @@ bool graphics::canvas_picture_made ( canvas& paint, const stock::text& key, pict
 
 }
 
+bool graphics::canvas_letters ( canvas& paint, const fonts::face& font, uint32_t face_id, float size, const fonts::text_layout& layout, float x, float y, const float* color, fonts::text_layout& plain ) {
+
+	bool any = false;
+
+	for ( int32_t i = 0; i < layout.glyphs.count ( ); i++ ) {
+
+		const fonts::placed_glyph& placed = layout.glyphs [ i ];
+		const fonts::face& from = fonts::spares_face ( font, placed.spare );
+		bool colored = fonts::tints_any ( from ) && fonts::tints_kind ( from, placed.glyph ) != fonts::tint_kind::NONE;
+
+		if ( !colored ) {
+
+			if ( any )
+				plain.glyphs.push ( placed );
+
+			continue;
+
+		}
+
+		for ( int32_t k = 0; !any && k < i; k++ )
+			plain.glyphs.push ( layout.glyphs [ k ] );
+
+		any = true;
+
+		float dots = size * canvas_scale ( paint );
+		const ink::letter_picture* made = ink::letters_find ( paint.letters, from, fonts::spares_face_id ( font, face_id, placed.spare ), placed.glyph, dots, color );
+		int32_t at = made->width > 0 ? pictures_live ( paint.pictures, paint.on, made->name, made->width, made->height, made->rgba.data ( ), 1 ) : -1;
+
+		if ( at < 0 )
+			continue;
+
+		sprite one;
+
+		one.page = paint.pictures.slots [ at ].texture;
+		one.source [ 2 ] = static_cast < float > ( made->width );
+		one.source [ 3 ] = static_cast < float > ( made->height );
+		canvas_place ( paint, x + placed.x, y + placed.y, one.position [ 0 ], one.position [ 1 ] );
+		one.position [ 0 ] = stock::round ( one.position [ 0 ] ) + static_cast < float > ( made->left );
+		one.position [ 1 ] = stock::round ( one.position [ 1 ] ) + static_cast < float > ( made->top );
+		one.size [ 0 ] = one.source [ 2 ];
+		one.size [ 1 ] = one.source [ 3 ];
+		one.pivot [ 0 ] = 0.0f;
+		one.pivot [ 1 ] = 0.0f;
+		one.tint [ 3 ] = color [ 3 ];
+
+		int32_t first = paint.crisp.requests.count ( );
+
+		sprites_add ( paint.crisp, one );
+		canvas_note ( paint, canvas_kind::CRISP, first, 1 );
+
+	}
+
+	return any;
+
+}
+
 void graphics::canvas_text ( canvas& paint, const fonts::face& font, uint32_t face_id, float size, const fonts::text_layout& layout, float x, float y, const float* color ) {
+
+	fonts::text_layout plain;
+
+	if ( canvas_letters ( paint, font, face_id, size, layout, x, y, color, plain ) ) {
+
+		if ( !plain.glyphs.empty ( ) )
+			canvas_text ( paint, font, face_id, size, plain, x, y, color );
+
+		return;
+
+	}
 
 	float place_x = 0.0f;
 	float place_y = 0.0f;

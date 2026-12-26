@@ -52,6 +52,11 @@ namespace fonts {
 		view gsub;
 		view gpos;
 		view gdef;
+		view colr;
+		view cpal;
+		view sbix;
+		view cbdt;
+		view cblc;
 		cmap_table map;
 		cff_font charstrings;
 		glyf_source glyphs;

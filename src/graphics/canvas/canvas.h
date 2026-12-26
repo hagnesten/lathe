@@ -9,6 +9,7 @@
 #include "graphics/sheaves/sheaves.h"
 #include "graphics/shapes/shapes.h"
 #include "graphics/glyphs/glyphs.h"
+#include "ink/letters/letters.h"
 #include "graphics/pictures/pictures.h"
 #include "graphics/shaped/shaped.h"
 #include "graphics/cords/cords.h"
@@ -284,6 +285,7 @@ namespace graphics {
 		sprite_drawer sprites;
 		sprite_drawer crisp;
 		glyph_drawer text;
+		ink::letter_shelf letters;
 		picture_cache pictures;
 		mesh_drawer meshes;
 		texel_state texels;
@@ -551,6 +553,8 @@ namespace graphics {
 	bool canvas_lights_render ( canvas& paint, gpu::commands list );
 
 	void canvas_targets_settle ( canvas& paint, bool everything );
+
+	bool canvas_letters ( canvas& paint, const fonts::face& font, uint32_t face_id, float size, const fonts::text_layout& layout, float x, float y, const float* color, fonts::text_layout& plain );
 
 	void canvas_text ( canvas& paint, const fonts::face& font, uint32_t face_id, float size, const fonts::text_layout& layout, float x, float y, const float* color );
 

@@ -12,7 +12,8 @@ namespace ink {
 		NONE,
 		FLAT,
 		LINE,
-		ROUND
+		ROUND,
+		TURN
 
 	};
 

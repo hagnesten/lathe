@@ -51,12 +51,14 @@ void fonts::lines_pick_fonts ( text_lines& of ) {
 
 		uint32_t code = of.codes [ i ];
 		stock::character_kind kind = stock::character_kind_of ( code );
-		bool mark = kind == stock::character_kind::MARK || kind == stock::character_kind::ENCLOSING_MARK;
+		bool mark = kind == stock::character_kind::MARK || kind == stock::character_kind::ENCLOSING_MARK || ( i > 0 && of.codes [ i - 1 ] == LINES_JOINER );
 		int32_t before = i > 0 ? of.spares [ i - 1 ] : 0;
 		bool follows = i > 0 && ( kind == stock::character_kind::FORMAT || ( mark && face_glyph ( spares_face ( *of.font, before ), code ) != 0 ) );
 
-		if ( follows )
-			of.spares.push ( before );
+		int32_t colored = !follows && i + 1 < of.codes.count ( ) && of.codes [ i + 1 ] == SPARES_COLORED ? spares_colored ( *of.font, code ) : 0;
+
+		if ( follows || colored > 0 )
+			of.spares.push ( follows ? before : colored );
 		else
 			of.spares.push ( face_glyph ( *of.font, code ) == 0 ? spares_find ( *of.font, code ) : 0 );
 
@@ -130,7 +132,7 @@ void fonts::lines_shape ( text_lines& of, int32_t from, int32_t to, uint32_t scr
 
 		line_piece made;
 
-		made.glyph = one.glyph;
+		made.glyph = one.glyph == 0 && one.code == ' ' ? SPARES_BLANK : one.glyph;
 		made.code = from + one.start;
 		made.held_by = place.held_by >= 0 ? made_at [ place.held_by ] : -1;
 		made.spare = of.spares [ from ];

@@ -182,7 +182,7 @@ void fonts::layout_text ( const face& font, const char* letters, int32_t amount,
 
 		placed_glyph made;
 
-		made.glyph = glyph;
+		made.glyph = glyph == 0 && code == ' ' ? SPARES_BLANK : glyph;
 		made.x = pen + kern;
 		made.y = baseline;
 		made.advance = advance;

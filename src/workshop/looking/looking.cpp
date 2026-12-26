@@ -5,6 +5,7 @@
 #include "workshop/querying/querying.h"
 #include "workshop/rigging/rigging.h"
 #include "content/kinds/kinds.h"
+#include "fonts/file/tints/tints.h"
 #include "fonts/web/opening/opening.h"
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
@@ -116,6 +117,11 @@ void workshop::looking_look ( looking_sheet& sheet, const project* game ) {
 		sheet.problem = stock::text ( "This is not a font Lathe reads" );
 	else
 		sheet.font.open = true;
+
+	bool worded = !sheet.font.open || !fonts::tints_any ( sheet.font.face ) || fonts::face_glyph ( sheet.font.face, 'e' ) != 0;
+
+	if ( sheet.sample == ( worded ? LOOKING_SAMPLE_COLORED : LOOKING_SAMPLE ) )
+		sheet.sample = stock::text ( worded ? LOOKING_SAMPLE : LOOKING_SAMPLE_COLORED );
 
 	sheet.font.id = LOOKING_FACES + sheet.faces++;
 

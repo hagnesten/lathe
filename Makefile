@@ -567,6 +567,7 @@ SOURCES = \
 	src/fonts/file/face/face.cpp \
 	src/fonts/file/glyf/glyf.cpp \
 	src/fonts/file/kern/kern.cpp \
+	src/fonts/file/tints/tints.cpp \
 	src/fonts/outline/path/path.cpp \
 	src/fonts/raster/atlas/atlas.cpp \
 	src/fonts/raster/coverage/coverage.cpp \
@@ -879,6 +880,7 @@ SOURCES = \
 	src/image/webp/tables/tables.cpp \
 	src/image/webp/transforms/transforms.cpp \
 	src/ink/drawing/drawing.cpp \
+	src/ink/letters/letters.cpp \
 	src/ink/painting/painting.cpp \
 	src/ink/svg/svg.cpp \
 	src/ink/sweeps/sweeps.cpp \
@@ -2660,6 +2662,7 @@ HEADERS = \
 	src/fonts/file/face/face.h \
 	src/fonts/file/glyf/glyf.h \
 	src/fonts/file/kern/kern.h \
+	src/fonts/file/tints/tints.h \
 	src/fonts/file/view/view.h \
 	src/fonts/outline/path/path.h \
 	src/fonts/raster/atlas/atlas.h \
@@ -2980,6 +2983,7 @@ HEADERS = \
 	src/image/webp/tables/tables.h \
 	src/image/webp/transforms/transforms.h \
 	src/ink/drawing/drawing.h \
+	src/ink/letters/letters.h \
 	src/ink/painting/painting.h \
 	src/ink/svg/svg.h \
 	src/ink/sweeps/sweeps.h \

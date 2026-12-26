@@ -2,12 +2,14 @@
 #include "content/cooking/serving/serving.h"
 #include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
+#include "fonts/file/tints/tints.h"
 #include "graphics/dioramas/dioramas.h"
 #include "graphics/glazes/glazes.h"
 #include "graphics/packs/packs.h"
 #include "graphics/splats/sketching/sketching.h"
 #include "image/resize/resize.h"
 #include "image/transfer/transfer.h"
+#include "ink/letters/letters.h"
 #include "models/loading/loading.h"
 #include "models/materials/materials.h"
 #include "models/splats/opening/opening.h"
@@ -299,7 +301,13 @@ bool graphics::glimpses_font ( const stock::list < uint8_t >& bytes, int32_t sid
 	stock::list < uint32_t > letters;
 	float along = 0.0f;
 
-	if ( side <= 0 || !fonts::face_open ( fonts::view { bytes.data ( ), bytes.count ( ) }, 0, font ) || font.units_per_em <= 0 || !glimpses_letters ( font, letters ) )
+	if ( side <= 0 || !fonts::face_open ( fonts::view { bytes.data ( ), bytes.count ( ) }, 0, font ) || font.units_per_em <= 0 )
+		return false;
+
+	if ( glimpses_colored ( font, side, out ) )
+		return true;
+
+	if ( !glimpses_letters ( font, letters ) )
 		return false;
 
 	for ( uint32_t glyph : letters ) {
@@ -385,6 +393,47 @@ bool graphics::glimpses_sound ( const sound::clip& from, int32_t side, image::pi
 				out.pixels [ ( y * side + first + b * step + x ) * 4 + 3 ] = 255;
 
 	}
+
+	return true;
+
+}
+
+bool graphics::glimpses_colored ( const fonts::face& font, int32_t side, image::picture& out ) {
+
+	const float ink [ 3 ] = { GLIMPSES_FONT_SHADE / 255.0f, GLIMPSES_FONT_SHADE / 255.0f, GLIMPSES_FONT_SHADE / 255.0f };
+	const uint32_t wanted [ 2 ] = { 0x1F600, 'A' };
+	uint32_t glyph = 0;
+	ink::letter_picture drawn;
+
+	if ( !fonts::tints_any ( font ) )
+		return false;
+
+	for ( uint32_t letter : wanted )
+		if ( glyph == 0 && fonts::tints_kind ( font, fonts::face_glyph ( font, letter ) ) != fonts::tint_kind::NONE )
+			glyph = fonts::face_glyph ( font, letter );
+
+	for ( int32_t i = 1; glyph == 0 && i < font.glyph_count; i++ )
+		if ( fonts::tints_kind ( font, static_cast < uint32_t > ( i ) ) != fonts::tint_kind::NONE )
+			glyph = static_cast < uint32_t > ( i );
+
+	float size = static_cast < float > ( side ) * GLIMPSES_FONT_EDGE;
+
+	if ( glyph == 0 || !ink::letters_paint ( font, glyph, size, ink, drawn ) || drawn.width <= 0 || drawn.height <= 0 )
+		return false;
+
+	int32_t most = stock::max ( drawn.width, drawn.height );
+
+	if ( most > static_cast < int32_t > ( size ) && ( !ink::letters_paint ( font, glyph, size * stock::floor ( size ) / static_cast < float > ( most + 1 ), ink, drawn ) || drawn.width > side || drawn.height > side ) )
+		return false;
+
+	if ( !out.create ( side, side, image::layout::RGBA8 ) )
+		return false;
+
+	for ( int32_t i = 0; i < side * side * 4; i++ )
+		out.pixels [ i ] = 0;
+
+	for ( int32_t y = 0; y < drawn.height; y++ )
+		stock::bytes_copy ( out.pixels + ( static_cast < int64_t > ( ( side - drawn.height ) / 2 + y ) * side + ( side - drawn.width ) / 2 ) * 4, drawn.rgba.data ( ) + static_cast < int64_t > ( y ) * drawn.width * 4, drawn.width * 4 );
 
 	return true;
 

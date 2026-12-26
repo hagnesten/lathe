@@ -58,7 +58,17 @@ A variable font holds many weights, widths or slants in one file, and a collecti
 
 Two weights of one file in one game are two copies of the file, each with its own `style`. A style the font does not have is named under Damaged files in the [file checks](#checks), with the ones it does have, and the font's standard style is used.
 
-TrueType outlines and PostScript ones (CFF2) both vary. A font whose letters are pictures (most emoji fonts) and a Type 1 font are not read, and Lathe says which it is. The places of loose accents and changes of letter forms at heavy weights are those of the standard style.
+TrueType outlines and PostScript ones (CFF2) both vary. A Type 1 font is not read, and Lathe says so. The places of loose accents and changes of letter forms at heavy weights are those of the standard style.
+
+Fonts with letters in color draw in color, emoji fonts included:
+
+| Kind | Read |
+| --- | --- |
+| `COLR` version 0 | Letters made of flat layers (Twemoji, Bungee Color, Segoe UI Emoji) |
+| `COLR` version 1 | Linear, radial and sweep gradients, transforms and letters inside letters (newer Noto Color Emoji) |
+| `CBDT`, `sbix` | Letters that are PNG pictures (Noto Color Emoji, Apple Color Emoji); the next larger size in the font is scaled down |
+
+A color that a font leaves to the text takes the text's color; the text's alpha fades every letter. The first palette of a font is used. Mixing modes that change colors, such as multiply, draw one layer over the other. Drawings kept as SVG inside a font are not read; such fonts show their plain outlines. A shipped game's `letters` cut color fonts like others, with the layers and pictures of the letters that stay. A symbol followed by the emoji sign (U+FE0F) takes its color form from the computer's emoji font when the game's own font has none (`src/fonts/file/tints`, `src/ink/letters`).
 
 Web fonts (`.woff`, `.woff2`) are used like the fonts they were packed from, `style` and `letters` included: Lathe unpacks them as they load (`src/fonts/web`, `src/stock/codecs/brotli`), and a shipped game holds the unpacked font.
 

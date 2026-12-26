@@ -70,6 +70,8 @@ namespace graphics {
 
 	bool glimpses_sound ( const sound::clip& from, int32_t side, image::picture& out );
 
+	bool glimpses_colored ( const fonts::face& font, int32_t side, image::picture& out );
+
 	bool glimpses_letters ( const fonts::face& font, stock::list < uint32_t >& out );
 
 	void glimpses_open ( const models::model& of, stock::list < image::picture >& out );

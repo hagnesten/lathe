@@ -1,5 +1,6 @@
 #include "fonts/file/face/face.h"
 #include "fonts/file/kern/kern.h"
+#include "fonts/file/tints/tints.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/strings/writer/writer.h"
 
@@ -97,6 +98,11 @@ bool fonts::face_open ( const view& file, int32_t index, face& out ) {
 	out.gsub = face_table ( file, directory, tag ( "GSUB" ) );
 	out.gpos = face_table ( file, directory, tag ( "GPOS" ) );
 	out.gdef = face_table ( file, directory, tag ( "GDEF" ) );
+	out.colr = face_table ( file, directory, tag ( "COLR" ) );
+	out.cpal = face_table ( file, directory, tag ( "CPAL" ) );
+	out.sbix = face_table ( file, directory, tag ( "sbix" ) );
+	out.cbdt = face_table ( file, directory, tag ( "CBDT" ) );
+	out.cblc = face_table ( file, directory, tag ( "CBLC" ) );
 
 	if ( !out.head.holds ( 0, 54 ) || !out.maxp.holds ( 0, 6 ) || !out.hhea.holds ( 0, 36 ) )
 		return false;
@@ -197,13 +203,8 @@ const char* fonts::face_problem ( const view& file ) {
 	if ( !face_open ( file, 0, opened ) )
 		return "the font is damaged or cut short";
 
-	if ( opened.has_cff || opened.glyphs.glyph_count > 0 )
+	if ( opened.has_cff || opened.glyphs.glyph_count > 0 || tints_any ( opened ) )
 		return nullptr;
-
-	int64_t directory = file.u32 ( 0 ) == tag ( "ttcf" ) ? file.u32 ( 12 ) : 0;
-
-	if ( !face_table ( file, directory, tag ( "CBDT" ) ).empty ( ) || !face_table ( file, directory, tag ( "sbix" ) ).empty ( ) )
-		return "its letters are pictures, which Lathe does not draw; it needs a font with outlines";
 
 	return "the font has no outlines Lathe can read";
 

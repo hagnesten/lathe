@@ -1693,6 +1693,9 @@
     <Filter Include="src\fonts\file\kern">
       <UniqueIdentifier>{750CB0C6-0B72-9631-F30B-EADFDB2AA2E0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fonts\file\tints">
+      <UniqueIdentifier>{D1151154-7993-5872-97DB-B7287931D6A0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fonts\file\view">
       <UniqueIdentifier>{33E6C218-05EA-0B12-D729-301221FB9239}</UniqueIdentifier>
     </Filter>
@@ -2736,6 +2739,9 @@
     </Filter>
     <Filter Include="src\ink\drawing">
       <UniqueIdentifier>{0742F299-9A56-DA71-A8D9-B301023198E3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ink\letters">
+      <UniqueIdentifier>{4B1E57C5-EE9E-5510-A523-6E3EBEA71847}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ink\painting">
       <UniqueIdentifier>{70ACAEC3-0F8B-2928-56DE-9C7A6703A587}</UniqueIdentifier>
@@ -8364,6 +8370,9 @@
     <ClCompile Include="src\fonts\file\kern\kern.cpp">
       <Filter>src\fonts\file\kern</Filter>
     </ClCompile>
+    <ClCompile Include="src\fonts\file\tints\tints.cpp">
+      <Filter>src\fonts\file\tints</Filter>
+    </ClCompile>
     <ClCompile Include="src\fonts\outline\path\path.cpp">
       <Filter>src\fonts\outline\path</Filter>
     </ClCompile>
@@ -9299,6 +9308,9 @@
     </ClCompile>
     <ClCompile Include="src\ink\drawing\drawing.cpp">
       <Filter>src\ink\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ink\letters\letters.cpp">
+      <Filter>src\ink\letters</Filter>
     </ClCompile>
     <ClCompile Include="src\ink\painting\painting.cpp">
       <Filter>src\ink\painting</Filter>
@@ -14555,6 +14567,9 @@
     <ClInclude Include="src\fonts\file\kern\kern.h">
       <Filter>src\fonts\file\kern</Filter>
     </ClInclude>
+    <ClInclude Include="src\fonts\file\tints\tints.h">
+      <Filter>src\fonts\file\tints</Filter>
+    </ClInclude>
     <ClInclude Include="src\fonts\file\view\view.h">
       <Filter>src\fonts\file\view</Filter>
     </ClInclude>
@@ -15514,6 +15529,9 @@
     </ClInclude>
     <ClInclude Include="src\ink\drawing\drawing.h">
       <Filter>src\ink\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ink\letters\letters.h">
+      <Filter>src\ink\letters</Filter>
     </ClInclude>
     <ClInclude Include="src\ink\painting\painting.h">
       <Filter>src\ink\painting</Filter>
