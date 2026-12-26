@@ -1,6 +1,7 @@
 #include "graphics/meshes/meshes.h"
 #include "models/coarsening/coarsening.h"
 #include "models/cores/cores.h"
+#include "graphics/baked/dotting/dotting.h"
 #include "graphics/baked/showing/showing.h"
 #include "graphics/shadows/shadows.h"
 #include "graphics/skies/skies.h"
@@ -253,6 +254,62 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tk += 6u;\n"
 	"\t}\n"
 	"\treturn left > 0.0 ? sum + mesh_sky_lit ( n ) * left : sum;\n"
+	"}\n"
+	"\n"
+	"float3 mesh_dot_color ( uint from ) {\n"
+	"\treturn float3 ( float ( from & 511u ), float ( ( from >> 9u ) & 511u ), float ( ( from >> 18u ) & 511u ) ) * exp2 ( float ( from >> 27u ) - 24.0 );\n"
+	"}\n"
+	"\n"
+	"float mesh_dot_open ( uint walls, uint axis, float way ) {\n"
+	"\tfloat wall = float ( ( walls >> ( ( axis * 2u + ( way < 0.0 ? 1u : 0u ) ) * 5u ) ) & 31u ) / 31.0;\n"
+	"\treturn wall >= 1.0 ? 1.0 : saturate ( ( wall - abs ( way ) ) * 8.0 + 0.5 );\n"
+	"}\n"
+	"\n"
+	"float4 mesh_dots_lit ( float3 world, float3 smooth, float3 n ) {\n"
+	"\tfloat setup = mesh_lamps [ 53u ].w;\n"
+	"\tfloat3 sum = float3 ( 0.0 );\n"
+	"\tfloat left = 1.0;\n"
+	"\tuint k = uint ( setup );\n"
+	"\tuint grids = uint ( fract ( setup ) * 32.0 + 0.5 );\n"
+	"\tfor ( uint i = 0u; i < grids && left > 0.0; i++ ) {\n"
+	"\t\tfloat4 counts = mesh_lamps [ k + 3u ];\n"
+	"\t\tfloat4 apart = mesh_lamps [ k + 4u ];\n"
+	"\t\tfloat3 from = world + smooth * ( min ( apart.x, min ( apart.y, apart.z ) ) * 0.2 );\n"
+	"\t\tfloat3 cell = float3 ( dot ( mesh_lamps [ k ], float4 ( from, 1 ) ), dot ( mesh_lamps [ k + 1u ], float4 ( from, 1 ) ), dot ( mesh_lamps [ k + 2u ], float4 ( from, 1 ) ) );\n"
+	"\t\tfloat3 edges = min ( cell + 0.5, counts.xyz - 0.5 - cell );\n"
+	"\t\tfloat share = left * saturate ( 1.0 + min ( edges.x, min ( edges.y, edges.z ) ) * 2.0 );\n"
+	"\t\tif ( share > 0.0 ) {\n"
+	"\t\t\tfloat3 at = clamp ( cell, float3 ( 0.0 ), counts.xyz - 1.0 );\n"
+	"\t\t\tfloat3 low = min ( floor ( at ), max ( counts.xyz - 2.0, float3 ( 0.0 ) ) );\n"
+	"\t\t\tfloat3 part = at - low;\n"
+	"\t\t\tfloat3 facing = float3 ( dot ( mesh_lamps [ k ].xyz, n ), dot ( mesh_lamps [ k + 1u ].xyz, n ), dot ( mesh_lamps [ k + 2u ].xyz, n ) ) * apart.xyz;\n"
+	"\t\t\tuint3 side = uint3 ( facing.x < 0.0 ? 1u : 0u, facing.y < 0.0 ? 3u : 2u, facing.z < 0.0 ? 5u : 4u );\n"
+	"\t\t\tfloat3 given = float3 ( 0.0 );\n"
+	"\t\t\tfloat total = 0.0;\n"
+	"\t\t\tfor ( uint c = 0u; c < 8u; c++ ) {\n"
+	"\t\t\t\tfloat3 step = float3 ( float ( c & 1u ), float ( ( c >> 1u ) & 1u ), float ( c >> 2u ) );\n"
+	"\t\t\t\tfloat3 near = lerp ( 1.0 - part, part, step );\n"
+	"\t\t\t\tfloat weight = near.x * near.y * near.z;\n"
+	"\t\t\t\tif ( weight <= 0.0 )\n"
+	"\t\t\t\t\tcontinue;\n"
+	"\t\t\t\tfloat3 spot = low + step;\n"
+	"\t\t\t\tuint first = uint ( counts.w ) + ( uint ( spot.x ) + uint ( counts.x ) * ( uint ( spot.y ) + uint ( counts.y ) * uint ( spot.z ) ) ) * 7u;\n"
+	"\t\t\t\tuint walls = mesh_baked_corners [ first + 6u ];\n"
+	"\t\t\t\tif ( ( walls & 1073741824u ) != 0u )\n"
+	"\t\t\t\t\tcontinue;\n"
+	"\t\t\t\tfloat3 way = part - step;\n"
+	"\t\t\t\tweight *= max ( mesh_dot_open ( walls, 0u, way.x ) * mesh_dot_open ( walls, 1u, way.y ) * mesh_dot_open ( walls, 2u, way.z ), 0.0001 );\n"
+	"\t\t\t\tgiven += ( mesh_dot_color ( mesh_baked_corners [ first + side.x ] ) * ( facing.x * facing.x ) + mesh_dot_color ( mesh_baked_corners [ first + side.y ] ) * ( facing.y * facing.y ) + mesh_dot_color ( mesh_baked_corners [ first + side.z ] ) * ( facing.z * facing.z ) ) * weight;\n"
+	"\t\t\t\ttotal += weight;\n"
+	"\t\t\t}\n"
+	"\t\t\tif ( total > 0.0 ) {\n"
+	"\t\t\t\tsum += given * ( share * apart.w / total );\n"
+	"\t\t\t\tleft -= share;\n"
+	"\t\t\t}\n"
+	"\t\t}\n"
+	"\t\tk += 5u;\n"
+	"\t}\n"
+	"\treturn float4 ( sum, 1.0 - left );\n"
 	"}\n"
 	"\n"
 	"float3 mesh_around_seen ( float3 world, float3 facing, float3 toward, float rough ) {\n"
@@ -802,6 +859,13 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tsky_lit = given;\n"
 	"\t\tsky_seen *= lerp ( 1.0, min ( share, 1.0 ), smoothstep ( 0.2, 0.6, rough ) );\n"
 	"\t\tthrown = float3 ( 0.0 );\n"
+	"\t} else if ( mesh_lamps [ 53u ].w > 0.0 ) {\n"
+	"\t\tfloat4 given = mesh_dots_lit ( from.world, smooth, n );\n"
+	"\t\tfloat3 now = sky_lit * ( 1.0 - given.a ) + given.rgb;\n"
+	"\t\tfloat share = dot ( now, float3 ( 1.0 ) ) / max ( dot ( sky_lit, float3 ( 1.0 ) ), 0.0001 );\n"
+	"\t\tsky_lit = now;\n"
+	"\t\tsky_seen *= lerp ( 1.0, min ( share, 1.0 ), smoothstep ( 0.2, 0.6, rough ) );\n"
+	"\t\tthrown *= 1.0 - given.a;\n"
 	"\t}\n"
 	"\tfloat4 met = traced.a < 1.0 ? mirrors_seen ( lifted, bounce, rough, pixel_deep ) : float4 ( 0.0 );\n"
 	"\tfloat4 silver = mesh_silver_seen ( from.world, smooth, bounce, rough );\n"
@@ -3262,7 +3326,8 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	int64_t tile_bytes = static_cast < int64_t > ( light.lamp_tiles.count ( ) ) * static_cast < int64_t > ( sizeof ( lamp_tile ) );
 	int64_t rooms_at = tiles_at + tile_bytes;
 	int64_t silvers_at = rooms_at + surrounds_bytes ( light );
-	int64_t bytes = silvers_at + silvers_bytes ( drawer.silvers );
+	int64_t dots_at = silvers_at + silvers_bytes ( drawer.silvers );
+	int64_t bytes = dots_at + dotting_bytes ( drawer.baked.grids );
 
 	drawer.lamp_size = MESH_LIGHT_BYTES_LEAST;
 
@@ -3336,7 +3401,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	const float quality [ 4 ] = { light.quality, drawer.traced.value ? drawer.mirror.settings.rays_rough : 0.0f, drawer.meeting == meeting_kind::NONE ? drawer.mirror.settings.strength : static_cast < float > ( static_cast < int32_t > ( drawer.meeting ) - static_cast < int32_t > ( meeting_kind::MIRROR ) ), static_cast < float > ( drawer.extra_at / 16 ) };
 	const float spill [ 4 ] = { drawer.spilled.value ? drawer.spill : 0.0f, drawer.sunned.value ? ( drawer.sun_lacking ? 2.0f : 1.0f ) : 0.0f, static_cast < float > ( drawer.met_turn ), drawer.meeting == meeting_kind::NONE ? 0.0f : drawer.met_spill };
 
-	const float sampled [ 4 ] = { static_cast < float > ( drawer.samples ), drawer.silvers ? static_cast < float > ( drawer.silvers->looks.count ( ) ) : 0.0f, static_cast < float > ( silvers_at / 16 ) };
+	const float sampled [ 4 ] = { static_cast < float > ( drawer.samples ), drawer.silvers ? static_cast < float > ( drawer.silvers->looks.count ( ) ) : 0.0f, static_cast < float > ( silvers_at / 16 ), drawer.baked.grids.empty ( ) || drawer.baked.strength <= 0.0f ? 0.0f : static_cast < float > ( dots_at / 16 ) + static_cast < float > ( drawer.baked.grids.count ( ) ) / 32.0f };
 
 	stock::bytes_copy ( into + MESH_LIGHT_MORE * 16, more, sizeof ( more ) );
 	stock::bytes_copy ( into + MESH_LIGHT_CLOUDS * 16, clouds, sizeof ( clouds ) );
@@ -3373,6 +3438,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	stock::bytes_copy ( into + tiles_at, light.lamp_tiles.data ( ), tile_bytes );
 	surrounds_write ( drawer, light, reinterpret_cast < float* > ( into + rooms_at ) );
 	silvers_write ( drawer.silvers, reinterpret_cast < float* > ( into + silvers_at ) );
+	dotting_write ( drawer.baked.grids, drawer.baked.corners, light.origin, drawer.baked.strength, reinterpret_cast < float* > ( into + dots_at ) );
 
 	drawer.extra = reinterpret_cast < float* > ( into + drawer.extra_at );
 

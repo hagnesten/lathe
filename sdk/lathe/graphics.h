@@ -1393,6 +1393,13 @@ namespace lathe {
 
 	};
 
+	struct light_grid_3d {
+
+		vector3 size = { 10.0f, 4.0f, 10.0f };
+		float apart = 1.0f;
+
+	};
+
 	struct finish_3d {
 
 		text paint;

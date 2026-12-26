@@ -42,6 +42,8 @@ namespace graphics {
 		stock::list < uint32_t > corners;
 		stock::list < uint8_t > leaves;
 		stock::list < uint64_t > lamps;
+		stock::list < baked_grid > grids;
+		stock::list < uint32_t > dots;
 		stock::list < stock::vector3 > texels;
 
 	};
@@ -66,6 +68,7 @@ namespace graphics {
 		bool smooth = true;
 		mesh_light light;
 		stock::list < bake_source > sources;
+		stock::list < baked_grid > grids;
 		stock::atomic < int32_t > stopping;
 		stock::atomic < int64_t > done;
 		stock::atomic < int64_t > total;

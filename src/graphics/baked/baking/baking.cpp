@@ -1,4 +1,5 @@
 #include "graphics/baked/baking/baking.h"
+#include "graphics/baked/dotting/dotting.h"
 #include "jobs/loops/loops.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/math/scalar/scalar.h"
@@ -40,9 +41,17 @@ bool graphics::baking_make ( bake_order& order, jobs::pool& on, baked_light& out
 	}
 
 	stock::rays_build ( work.scene.points, work.scene.triangles, work.scene.tree );
-	order.total.store ( out.height );
+	dotting_lay ( work );
+
+	int64_t total = out.height;
+
+	for ( const baked_grid& one : out.grids )
+		total += one.count [ 1 ] * static_cast < int64_t > ( one.count [ 2 ] );
+
+	order.total.store ( total );
 	rows.work = &work;
 	jobs::parallel_for ( on, out.height, 1, rows );
+	dotting_make ( work, on );
 
 	if ( order.stopping.load ( ) != 0 ) {
 

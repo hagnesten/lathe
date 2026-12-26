@@ -1,5 +1,6 @@
 #include "graphics/baked/keeping/keeping.h"
 #include "gpu/formats/formats.h"
+#include "graphics/baked/dotting/dotting.h"
 #include "stock/codecs/deflate/deflate.h"
 #include "stock/codecs/inflate/inflate.h"
 #include "stock/memory/bytes/bytes.h"
@@ -94,7 +95,85 @@ void graphics::keeping_body ( const baked_light& from, stock::pack_writer& out )
 
 	out.u32 ( static_cast < uint32_t > ( from.pages ) );
 	out.raw ( from.leaves.data ( ), from.leaves.count ( ) );
+
+	if ( !from.grids.empty ( ) )
+		keeping_dots ( from, out );
+
 	out.finish ( );
+
+}
+
+void graphics::keeping_dots ( const baked_light& from, stock::pack_writer& out ) {
+
+	out.u32 ( static_cast < uint32_t > ( from.grids.count ( ) ) );
+
+	for ( const baked_grid& one : from.grids ) {
+
+		out.f64 ( one.place.x );
+		out.f64 ( one.place.y );
+		out.f64 ( one.place.z );
+		out.f32 ( one.turned.x );
+		out.f32 ( one.turned.y );
+		out.f32 ( one.turned.z );
+		out.f32 ( one.turned.w );
+		out.f32 ( one.size.x );
+		out.f32 ( one.size.y );
+		out.f32 ( one.size.z );
+
+		for ( int32_t count : one.count )
+			out.u32 ( static_cast < uint32_t > ( count ) );
+
+	}
+
+	for ( uint32_t one : from.dots )
+		out.u32 ( one );
+
+}
+
+bool graphics::keeping_grids ( stock::pack_reader& from, kept_light& out ) {
+
+	uint32_t grids = from.u32 ( );
+	int64_t words = 0;
+
+	if ( from.failed || grids > DOTTING_GRIDS_MOST )
+		return false;
+
+	for ( uint32_t i = 0; i < grids; i++ ) {
+
+		baked_grid one;
+
+		one.place.x = from.f64 ( );
+		one.place.y = from.f64 ( );
+		one.place.z = from.f64 ( );
+		one.turned.x = from.f32 ( );
+		one.turned.y = from.f32 ( );
+		one.turned.z = from.f32 ( );
+		one.turned.w = from.f32 ( );
+		one.size.x = from.f32 ( );
+		one.size.y = from.f32 ( );
+		one.size.z = from.f32 ( );
+
+		for ( int32_t& count : one.count ) {
+
+			uint32_t read = from.u32 ( );
+
+			if ( from.failed || read < 1 || read > DOTTING_POINTS_MOST )
+				return false;
+
+			count = static_cast < int32_t > ( read );
+
+		}
+
+		if ( !( one.size.x > 0.0f && one.size.y > 0.0f && one.size.z > 0.0f ) || static_cast < int64_t > ( one.count [ 0 ] ) * one.count [ 1 ] > DOTTING_POINTS_MOST || dotting_points ( one ) > DOTTING_POINTS_MOST )
+			return false;
+
+		one.first = static_cast < int32_t > ( words );
+		words += dotting_points ( one ) * DOTTING_WORDS;
+		out.grids.push ( one );
+
+	}
+
+	return keeping_numbers ( from, words, out.dots );
 
 }
 
@@ -207,7 +286,7 @@ bool graphics::keeping_parts ( stock::pack_reader& from, kept_light& out ) {
 	out.pages = static_cast < int32_t > ( pages );
 	from.raw ( out.leaves.data ( ), out.leaves.count ( ) );
 
-	return !from.failed;
+	return !from.failed && ( from.left_bytes ( ) == 0 || keeping_grids ( from, out ) );
 
 }
 

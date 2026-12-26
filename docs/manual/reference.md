@@ -2386,6 +2386,15 @@ Something that never moves and holds baked light, or a lamp whose own light is b
 | `finer` | `float` | `1.0f` | Texels it gets beside the rest, 2 for twice as many a meter (0.0625 to 16.0) |
 | `slot` | `int32_t` | `- 1` | Its place in the baked file, set by Bake light; -1 before (-1.0 to 0.0) |
 
+### light_grid_3d
+
+A box of points that keep baked light for what moves through it
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `size` | `vector3` | `{ 10.0f , 4.0f , 10.0f }` | Width, height and depth in meters of the box whose baked light is kept for what moves; make it fit the room |
+| `apart` | `float` | `1.0f` | Meters from one point to the next; half as many take eight times the time and memory (0.1 to 100.0) |
+
 ### finish_3d
 
 The paint, wear and stickers of one item

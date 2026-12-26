@@ -25,6 +25,7 @@ namespace graphics {
 		kept_light light;
 		stock::list < stock::name > shapes;
 		stock::list < bool > refused;
+		int64_t corners = 0;
 		gpu::buffer points;
 		gpu::texture picture;
 		bool failed = false;
@@ -41,6 +42,8 @@ namespace graphics {
 		gpu::buffer points;
 		gpu::texture picture;
 		stock::list < uint64_t > lamps;
+		stock::list < baked_grid > grids;
+		int64_t corners = 0;
 		float strength = 0.0f;
 		int32_t points_binding = -1;
 		int32_t picture_binding = -1;

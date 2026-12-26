@@ -18,6 +18,8 @@
 #define SPACE_GRID_MAJOR 10
 #define SPACE_GRID_LIFT 0.0008
 #define SPACE_GIZMO 0.3f
+#define SPACE_DOTS_MOST 4096
+#define SPACE_DOT 0.08f
 #define SPACE_FRUSTUM 1.0f
 #define SPACE_FRUSTUM_WIDE ( 16.0f / 9.0f )
 #define SPACE_SUN_ARROW 1.5f
@@ -79,6 +81,8 @@ namespace workshop {
 	void views_space_panel ( const world::placed_transform& placed, const lathe::vector2& size, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
 
 	void views_space_tube ( const world::placed_transform& placed, const lathe::vector2& size, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
+
+	void views_space_dots ( const world::placed_transform& placed, const lathe::light_grid_3d& grid, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
 
 	void views_space_box ( const world::placed_transform& placed, float size, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
 

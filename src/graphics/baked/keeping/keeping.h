@@ -24,6 +24,10 @@ namespace graphics {
 
 	bool keeping_parts ( stock::pack_reader& from, kept_light& out );
 
+	void keeping_dots ( const baked_light& from, stock::pack_writer& out );
+
+	bool keeping_grids ( stock::pack_reader& from, kept_light& out );
+
 	bool keeping_shape ( stock::pack_reader& from, baked_shape& out );
 
 	bool keeping_sound ( const kept_light& made );

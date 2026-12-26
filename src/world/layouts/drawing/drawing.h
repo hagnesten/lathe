@@ -437,6 +437,14 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::light_grid_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::light_grid_3d, size, .least = 0.0, .tip = "Width, height and depth in meters of the box whose baked light is kept for what moves; make it fit the room" ),
+		ROWS_FIELD ( lathe::light_grid_3d, apart, .least = 0.1, .most = 100.0, .tip = "Meters from one point to the next; half as many take eight times the time and memory" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::surround_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::surround_3d, size, .least = 0.0, .tip = "Width, height and depth in meters of the room it mirrors and lights; make it fit the walls" ),

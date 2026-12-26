@@ -206,6 +206,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::beam_3d, beam_3d ),
 	ROWS_TYPE ( lathe::mist_3d, mist_3d ),
 	ROWS_TYPE ( lathe::surround_3d, surround_3d ),
+	ROWS_TYPE ( lathe::light_grid_3d, light_grid_3d ),
 	ROWS_TYPE ( lathe::flat_mirror_3d, flat_mirror_3d ),
 	ROWS_TYPE ( lathe::decal_3d, decal_3d ),
 	ROWS_TYPE ( lathe::splats_3d, splats_3d ),

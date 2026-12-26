@@ -1,6 +1,7 @@
 #include "workshop/views/space/space.h"
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
+#include "graphics/baked/dotting/dotting.h"
 #include "match/hosted/hosted.h"
 #include "match/joined/joined.h"
 #include "play/doll_lines/doll_lines.h"
@@ -90,7 +91,7 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) ) || ( in.types.voxels_3d >= 0 && world::world_has ( in, one, in.types.voxels_3d ) );
 
-	const int32_t kinds [ 21 ] = { in.types.line_3d, in.types.splats_3d, in.types.flat_mirror_3d, in.types.camera_3d, in.types.light_3d, in.types.wind_3d, in.types.fog_3d, in.types.mist_3d, in.types.surround_3d, in.types.cloud_3d, in.types.decal_3d, in.types.zone_3d, in.types.collider_3d, in.types.joint_3d, in.types.rope_3d, in.types.soft_pin_3d, in.types.drops_3d, in.types.liquid_spout_3d, in.types.liquid_meter_3d, in.types.vehicle_wheel, in.types.force_zone_3d };
+	const int32_t kinds [ 22 ] = { in.types.light_grid_3d, in.types.line_3d, in.types.splats_3d, in.types.flat_mirror_3d, in.types.camera_3d, in.types.light_3d, in.types.wind_3d, in.types.fog_3d, in.types.mist_3d, in.types.surround_3d, in.types.cloud_3d, in.types.decal_3d, in.types.zone_3d, in.types.collider_3d, in.types.joint_3d, in.types.rope_3d, in.types.soft_pin_3d, in.types.drops_3d, in.types.liquid_spout_3d, in.types.liquid_meter_3d, in.types.vehicle_wheel, in.types.force_zone_3d };
 
 	for ( int32_t kind : kinds )
 		if ( world::world_has ( in, one, kind ) )
@@ -536,6 +537,41 @@ void workshop::views_space_panel ( const world::placed_transform& placed, const 
 
 }
 
+void workshop::views_space_dots ( const world::placed_transform& placed, const lathe::light_grid_3d& grid, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
+
+	const double none [ 3 ] = { };
+	world::placed_transform box = placed;
+	graphics::baked_grid made;
+
+	made.place = placed.position;
+	made.turned = placed.rotation;
+	made.size = { stock::abs ( placed.scale.x * grid.size.x ), stock::abs ( placed.scale.y * grid.size.y ), stock::abs ( placed.scale.z * grid.size.z ) };
+	box.scale = made.size;
+	views_space_box ( box, 0.0f, eye, color, out );
+	graphics::dotting_count ( made.size, grid.apart, made.count );
+
+	int64_t points = graphics::dotting_points ( made );
+
+	for ( int64_t i = 0; points <= SPACE_DOTS_MOST && i < points; i++ ) {
+
+		made.place = stock::vector3d ( );
+
+		stock::vector3 off = graphics::dotting_place ( made, none, i );
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			stock::vector3 way = graphics::dotting_way ( made, k ) * ( graphics::dotting_apart ( made, k ) * SPACE_DOT );
+			const double from [ 3 ] = { placed.position.x + off.x - way.x, placed.position.y + off.y - way.y, placed.position.z + off.z - way.z };
+			const double to [ 3 ] = { placed.position.x + off.x + way.x, placed.position.y + off.y + way.y, placed.position.z + off.z + way.z };
+
+			views_space_line ( out, eye, from, to, color );
+
+		}
+
+	}
+
+}
+
 void workshop::views_space_box ( const world::placed_transform& placed, float size, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
 
 	double corners [ 8 ] [ 3 ] = { };
@@ -720,6 +756,17 @@ void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, worl
 				views_space_box ( box, 0.0f, eye, color, out );
 
 			}
+
+		}
+
+		lathe::light_grid_3d grid;
+
+		if ( world::cells_read ( in, one, in.types.light_grid_3d, grid ) ) {
+
+			views_space_box ( placed, SPACE_GIZMO, eye, color, out );
+
+			if ( chosen.valid ( ) && chosen == one )
+				views_space_dots ( placed, grid, eye, color, out );
 
 		}
 

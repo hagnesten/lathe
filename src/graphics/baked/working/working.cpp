@@ -6,6 +6,7 @@ void graphics::working_clear ( bake_job& job ) {
 
 	working_drop ( job );
 	job.order.sources.clear ( );
+	job.order.grids.clear ( );
 	job.order.light = mesh_light ( );
 	job.order.stopping.store ( 0 );
 	job.order.done.store ( 0 );

@@ -1445,6 +1445,28 @@ People, doors and everything else without baked light are lit by the lamp as bef
 - The sun, and lamps with a light profile, a picture or code of their own, stay live.
 - A lamp that is moved, turned or made another kind after the bake is live again, on top of the light it left in the file. Another color, strength or range shows on baked things only after the next bake.
 
+#### Baked light for things that move
+
+![White figures along a covered walk: warm and bright beside the sunny yard, dim and brown at the dark end, each lit by the grid where it stands](../media/light-grid.png)
+
+People, doors and thrown things hold no baked light. A light grid gives them the light of the place they are in: it is a box of points, and the bake works out for each what comes from six sides. A thing in the box is lit by the points around it, so someone who walks from a bright hall into a dark cellar gets dark on the way.
+
+1. Entity > Light > Light grid (`light_bake_grid`) makes an entity with a `light_grid_3d`.
+2. Make its `size` fit the room or the street where things move. The Scene view shows its points while it is selected.
+3. Bake the light. The points are kept in the same file.
+
+| Field of `light_grid_3d` | Default | What it is |
+| --- | --- | --- |
+| `size` | 10 4 10 | width, height and depth of the box in meters, times the entity's scale; it turns with the entity |
+| `apart` | 1 | meters from one point to the next. Half as many take eight times the time and memory. A grid has at most 65,536 points; a larger one gets them farther apart |
+
+- Each point knows how far the walls around it are, so light does not come through a wall between two points. Points inside walls are left out.
+- A scene can have up to 16 grids. Where two overlap, the smaller one counts, so a large rough grid can hold a fine one for a room that needs it.
+- The grid holds the light of the sky, of glowing things and what surfaces throw. The sun and the lamps light moving things live, with their shadows, those with a `baked_3d` too.
+- In its box a grid lights things in place of the sky and of a `surround_3d`; what they mirror still comes from those.
+- Where a camera has `spill_3d`, its light is taken in place of the grid's on cards that trace rays.
+- A grid that is moved or changed shows only after the next bake.
+
 The Scene view shows the baked light by itself, and how fine it is as squares of one point each ([editor.md](editor.md#in-3d)).
 
 ### Reflections of the scene

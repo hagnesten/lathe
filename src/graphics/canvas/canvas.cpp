@@ -1633,6 +1633,8 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		for ( const cord_mesh& one : paint.scenes [ s ].view.cords )
 			cords_take ( paint.meshes, one );
 
+		showing_find ( paint.meshes, paint.scenes [ s ].view.baked );
+
 		for ( mesh_item& item : paint.scenes [ s ].view.items ) {
 
 			showing_take ( paint.meshes, paint.scenes [ s ].view.baked, item );

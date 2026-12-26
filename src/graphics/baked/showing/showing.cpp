@@ -106,7 +106,7 @@ void graphics::showing_read ( mesh_drawer& drawer, stock::name file, shown_bake&
 
 	}
 
-	if ( !out.failed && out.light.corners.count ( ) > SHOWING_CORNERS_MOST ) {
+	if ( !out.failed && ( out.light.corners.count ( ) > SHOWING_CORNERS_MOST || ( !out.light.grids.empty ( ) && out.light.corners.count ( ) * 2ll + out.light.dots.count ( ) > SHOWING_CORNERS_MOST ) ) ) {
 
 		out.failed = true;
 		why = "it has too many corners";
@@ -235,7 +235,8 @@ bool graphics::showing_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 		stock::list < uint32_t > placed;
 
-		placed.reserve ( one.light.corners.count ( ) * 2 );
+		one.corners = one.light.corners.count ( );
+		placed.reserve ( one.light.corners.count ( ) * 2 + one.light.dots.count ( ) );
 
 		for ( int32_t i = 0; i < one.light.corners.count ( ); i++ ) {
 
@@ -243,6 +244,8 @@ bool graphics::showing_upload ( mesh_drawer& drawer, gpu::commands list ) {
 			placed.push ( one.light.leaves [ i ] );
 
 		}
+
+		placed.add ( one.light.dots.data ( ), one.light.dots.count ( ) );
 
 		points.size = stock::max < int64_t > ( static_cast < int64_t > ( placed.count ( ) ) * 4, 16 );
 		points.uses = GPU_BUFFER_STORAGE | GPU_BUFFER_COPY_TARGET;
@@ -275,6 +278,7 @@ bool graphics::showing_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		one.light.texels = stock::list < uint8_t > ( );
 		one.light.corners = stock::list < uint32_t > ( );
 		one.light.leaves = stock::list < uint8_t > ( );
+		one.light.dots = stock::list < uint32_t > ( );
 
 	}
 
@@ -305,6 +309,8 @@ void graphics::showing_pick ( mesh_drawer& drawer, stock::name file, float stren
 	state.points = state.no_points;
 	state.picture = gpu::texture ( );
 	state.lamps.clear ( );
+	state.grids.clear ( );
+	state.corners = 0;
 	state.strength = 0.0f;
 
 	for ( const shown_bake& one : state.files ) {
@@ -315,6 +321,8 @@ void graphics::showing_pick ( mesh_drawer& drawer, stock::name file, float stren
 		state.points = one.points;
 		state.picture = one.picture;
 		state.lamps = one.light.lamps;
+		state.grids = one.light.grids;
+		state.corners = one.corners;
 		state.strength = strength;
 
 	}
@@ -363,6 +371,7 @@ int32_t graphics::showing_reload ( mesh_drawer& drawer, const stock::text& full 
 
 		drawer.baked.points = drawer.baked.no_points;
 		drawer.baked.picture = gpu::texture ( );
+		drawer.baked.grids.clear ( );
 		drawer.baked.strength = 0.0f;
 
 	}

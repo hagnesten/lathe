@@ -1,4 +1,5 @@
 #include "workshop/charts/charts.h"
+#include "graphics/baked/dotting/dotting.h"
 #include "graphics/baked/keeping/keeping.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -37,6 +38,15 @@ void workshop::charts_register ( action_registry& registry ) {
 			.keywords = "bake lightmap static mark baked light hold",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_SELECTION,
 			.run = charts_mark
+		},
+		{
+			.name = "light_bake_grid",
+			.title = "Create light grid",
+			.description = "Makes an entity named Light grid with a light_grid_3d, a box of points at which the next bake keeps the light that comes from all sides. People, doors and other things that move through the box are then lit by it.",
+			.menu = "Entity/Light/Light grid",
+			.keywords = "bake light probes probe volume grid moving characters indirect bounce add new",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = charts_grid
 		},
 		{
 			.name = "light_bake",
@@ -132,6 +142,55 @@ bool workshop::charts_mark ( action_context& at, const action_values&, action_re
 	out.message = stock::writer ( ).number ( marked ).add ( marked == 1 ? " thing holds" : " things hold" ).add ( " baked light once it is baked" ).take ( );
 
 	return true;
+
+}
+
+bool workshop::charts_grid ( action_context& at, const action_values&, action_result& out ) {
+
+	uint64_t id = journal_create ( *at.doc );
+
+	if ( !journal_set ( *at.doc, id, "name.value", "\"Light grid\"" ) || !journal_set ( *at.doc, id, "position.value", "0 2 0" ) || !journal_add ( *at.doc, id, "light_grid_3d" ) )
+		return false;
+
+	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
+	out.message = stock::text ( "made a light grid; make it fit where things move, then bake" );
+
+	return true;
+
+}
+
+void workshop::charts_grids ( world::world& in, uint32_t scene, stock::list < graphics::baked_grid >& out ) {
+
+	stock::list < world::entity > known;
+
+	echoing_points ( in, scene, in.types.light_grid_3d, known );
+
+	for ( world::entity one : known ) {
+
+		lathe::light_grid_3d grid;
+		graphics::baked_grid made;
+		world::placed_transform placed = play::drawing_place ( in, one );
+
+		world::cells_read ( in, one, in.types.light_grid_3d, grid );
+		made.place = placed.position;
+		made.turned = placed.rotation;
+		made.size = { stock::abs ( grid.size.x * placed.scale.x ), stock::abs ( grid.size.y * placed.scale.y ), stock::abs ( grid.size.z * placed.scale.z ) };
+
+		if ( !( made.size.x > 0.0f && made.size.y > 0.0f && made.size.z > 0.0f ) || !world::world_shown ( in, one ) )
+			continue;
+
+		graphics::dotting_count ( made.size, grid.apart, made.count );
+
+		int32_t at = out.count ( );
+
+		out.push ( made );
+
+		for ( ; at > 0 && out [ at - 1 ].size.x * out [ at - 1 ].size.y * out [ at - 1 ].size.z > made.size.x * made.size.y * made.size.z; at-- )
+			out [ at ] = out [ at - 1 ];
+
+		out [ at ] = made;
+
+	}
 
 }
 
@@ -330,6 +389,7 @@ bool workshop::charts_bake ( action_context& at, const action_values&, action_re
 
 	graphics::working_clear ( run.job );
 	charts_order ( in, marked, bake, run.job.order );
+	charts_grids ( in, at.doc->scene, run.job.order.grids );
 	run.job.order.root = browsing_root ( *at.game );
 	run.scene = at.doc->scene;
 	run.name = at.doc->name;
@@ -438,6 +498,9 @@ bool workshop::charts_keep ( document& doc, charts_run& run, action_result& out 
 		said.number ( made.pages ).add ( " pictures of " );
 
 	said.number ( made.width ).add ( " by " ).number ( made.height / made.pages ).add ( " texels, " ).fixed ( static_cast < double > ( made.fine ), 1 ).add ( " a meter" );
+
+	if ( !made.grids.empty ( ) )
+		said.add ( "; " ).number ( made.dots.count ( ) / DOTTING_WORDS ).add ( " points for what moves" );
 
 	if ( held < marked.count ( ) )
 		said.add ( "; " ).number ( marked.count ( ) - held ).add ( " could not hold any" );

@@ -209,6 +209,7 @@ constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 	{ "Light", gui::glyph::LIGHT },
 	{ "Baked light", gui::glyph::STAMP },
 	{ "Hold baked light", gui::glyph::PIN },
+	{ "Light grid", gui::glyph::POINTS },
 	{ "Bake light", gui::glyph::FLAME },
 	{ "Stop baking light", gui::glyph::STOP },
 	{ "Room", gui::glyph::ROOM },

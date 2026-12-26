@@ -44,6 +44,10 @@ namespace workshop {
 
 	void charts_order ( world::world& in, const stock::list < world::entity >& marked, const lathe::bake_3d& bake, graphics::bake_order& out );
 
+	bool charts_grid ( action_context& at, const action_values& given, action_result& out );
+
+	void charts_grids ( world::world& in, uint32_t scene, stock::list < graphics::baked_grid >& out );
+
 	stock::text charts_file ( const stock::text& root, const document& doc );
 
 	bool charts_can_hold ( const world::world& in, world::entity one );

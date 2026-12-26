@@ -1846,6 +1846,9 @@
     <Filter Include="src\graphics\baked\baking">
       <UniqueIdentifier>{8AF1DA4C-CA9B-B24E-4436-079E119D9014}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\baked\dotting">
+      <UniqueIdentifier>{4F33E386-3904-5128-3E62-AFAB2F6EDB08}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\baked\fitting">
       <UniqueIdentifier>{397699EA-0F10-05ED-88C5-7CF9E2F402ED}</UniqueIdentifier>
     </Filter>
@@ -8403,6 +8406,9 @@
     <ClCompile Include="src\graphics\baked\baking\baking.cpp">
       <Filter>src\graphics\baked\baking</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\baked\dotting\dotting.cpp">
+      <Filter>src\graphics\baked\dotting</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\baked\fitting\fitting.cpp">
       <Filter>src\graphics\baked\fitting</Filter>
     </ClCompile>
@@ -14545,6 +14551,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\baked\baking\baking.h">
       <Filter>src\graphics\baked\baking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\baked\dotting\dotting.h">
+      <Filter>src\graphics\baked\dotting</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\baked\fitting\fitting.h">
       <Filter>src\graphics\baked\fitting</Filter>

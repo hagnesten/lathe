@@ -602,6 +602,7 @@ SOURCES = \
 	src/graphics/air/painting/painting.cpp \
 	src/graphics/air/scattering/scattering.cpp \
 	src/graphics/baked/baking/baking.cpp \
+	src/graphics/baked/dotting/dotting.cpp \
 	src/graphics/baked/fitting/fitting.cpp \
 	src/graphics/baked/keeping/keeping.cpp \
 	src/graphics/baked/showing/showing.cpp \
@@ -2679,6 +2680,7 @@ HEADERS = \
 	src/graphics/air/painting/painting.h \
 	src/graphics/air/scattering/scattering.h \
 	src/graphics/baked/baking/baking.h \
+	src/graphics/baked/dotting/dotting.h \
 	src/graphics/baked/fitting/fitting.h \
 	src/graphics/baked/keeping/keeping.h \
 	src/graphics/baked/shapes/shapes.h \
