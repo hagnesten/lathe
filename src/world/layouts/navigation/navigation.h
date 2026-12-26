@@ -131,6 +131,17 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::sensed > [ ] = {
+
+		ROWS_FIELD ( lathe::sensed, who ),
+		ROWS_FIELD ( lathe::sensed, place ),
+		ROWS_FIELD ( lathe::sensed, how, .names = rows_names < lathe::sense_how > ( ) ),
+		ROWS_FIELD ( lathe::sensed, since ),
+		ROWS_FIELD ( lathe::sensed, seconds )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::senses > [ ] = {
 
 		ROWS_FIELD ( lathe::senses, on, .tip = "On sees and hears" ),

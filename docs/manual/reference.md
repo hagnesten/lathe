@@ -5,6 +5,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [animation.h](#animationh)
 - [assets.h](#assetsh)
 - [awards.h](#awardsh)
+- [bags.h](#bagsh)
 - [basics.h](#basicsh)
 - [chance.h](#chanceh)
 - [checking.h](#checkingh)
@@ -26,6 +27,8 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [online.h](#onlineh)
 - [physics.h](#physicsh)
 - [placement.h](#placementh)
+- [powers.h](#powersh)
+- [quests.h](#questsh)
 - [rays.h](#raysh)
 - [report.h](#reporth)
 - [rotations.h](#rotationsh)
@@ -35,6 +38,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [sounds.h](#soundsh)
 - [storage.h](#storageh)
 - [testing.h](#testingh)
+- [talks.h](#talksh)
 - [ui.h](#uih)
 - [vectors.h](#vectorsh)
 - [water.h](#waterh)
@@ -604,6 +608,79 @@ A list of the best results on this computer, made from `lathe::choices` in a fra
 | `int32_t place_of ( double value )` | The place a result would get, or -1 when it is not good enough |
 | `int32_t add ( double value, const char* who )` | Keeps a result and gives its place, or -1 when it is not good enough |
 | `void forget ( )` | Empties the list |
+
+## bags.h
+
+### name_key
+
+The number a name is known by, made from its letters; words in quotes turn into it by themselves
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `key` | `uint32_t` | `0` | `event_key` of the name, or 0 for an empty one |
+
+### find_kind
+
+```cpp
+auto find_kind ( const list& rows, name_key what )
+```
+
+The row of a data table whose key has this number, or none
+
+### bag_slot
+
+One place in a `bag`
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `what` | `uint32_t` | `0` | What is in it, as `event_key` of the item's name; 0 when empty |
+| `count` | `int32_t` | `0` | How many |
+| `worn` | `float` | `0.0f` | How worn it is; a worn item does not stack with others |
+| `mark` | `uint32_t` | `0` | A number for the game, such as whether it is put on |
+
+| Method | What it does |
+| --- | --- |
+| `bool empty ( )` | Whether nothing is in it |
+
+### bag
+
+What an entity carries, in up to 40 slots
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `size` | `int32_t` | `24` | How many slots it has, up to 40 (0.0 to 40.0) |
+| `held` | `int32_t` | `0` | The slot that is in hand, for the game to use |
+| `slots` | `bag_slot [ LATHE_BAG_SLOTS ]` | `{ }` | The slots, in the order they are shown |
+
+| Method | What it does |
+| --- | --- |
+| `int32_t most ( )` | How many slots can be used, from 0 to 40 |
+| `int32_t find ( name_key what )` | The first slot with an item, or -1 |
+| `int32_t count ( name_key what )` | How many of an item it holds in all slots |
+| `bool has ( name_key what, int32_t amount )` | Whether it holds that many of an item |
+| `int32_t room ( name_key what, int32_t stack )` | How many more of an item fit |
+| `int32_t add ( name_key what, int32_t amount, int32_t stack, float worn )` | Puts items in, onto the same ones first, and gives how many did not fit |
+| `bool take ( name_key what, int32_t amount )` | Takes that many of an item out; false and nothing taken when there are fewer |
+| `bag_slot drop ( int32_t slot, int32_t amount )` | Empties a slot, or takes some out of it, and gives what was in it |
+| `bool move ( int32_t from, int32_t to, int32_t stack, int32_t amount )` | Moves a slot or a part of it to another: joins the same items and swaps different ones |
+| `float weight ( const list& rows )` | The weight of everything, by the `weight` of the rows of a table |
+
+### pickup
+
+Something that lies in the scene and goes into the `bag` of whoever touches it
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `item` | `text` |  | The name of the item, as the game's table of items has it |
+| `count` | `int32_t` | `1` | How many there are |
+| `stack` | `int32_t` | `99` | How many of it fit in one slot of a bag |
+| `again` | `float` | `0.0f` | Seconds until it is there again; 0 removes the entity when it was picked up |
+| `left` | `float` | `0.0f` | Seconds left until it is there again |
+| `touch` | `bool` | `true` | On goes into the bag of whoever touches it; off waits for the game |
+
+| Method | What it does |
+| --- | --- |
+| `bool there ( )` | Whether it can be picked up now |
 
 ## basics.h
 
@@ -5124,6 +5201,228 @@ What a `shape_2d` draws
 | `SHAPE_2D_BOX` | A box |
 | `SHAPE_2D_CIRCLE` | A circle |
 
+## powers.h
+
+### stat
+
+One number of a character that goes up and down, such as health
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `what` | `uint32_t` | `0` | Its name, as `event_key` |
+| `now` | `float` | `0.0f` | What it is now |
+| `most` | `float` | `0.0f` | What it is at most |
+| `gain` | `float` | `0.0f` | How much comes back in a second, below 0 for how much is lost |
+| `rest` | `float` | `0.0f` | Seconds after a loss until it starts to come back |
+| `wait` | `float` | `0.0f` | Seconds left until it comes back |
+
+### stats
+
+Up to 8 numbers of a character, such as health, mana and stamina
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `list` | `stat [ LATHE_STATS ]` | `{ }` | The numbers |
+
+| Method | What it does |
+| --- | --- |
+| `stat* find ( name_key what )`<br>`const stat* find ( name_key what )` | The number with a name, or none |
+| `bool has ( name_key what )` | Whether there is a number with that name |
+| `bool set ( name_key what, float most, float gain, float rest )` | Makes a number, full at first, or changes how much it is at most and how it comes back |
+| `float get ( name_key what, float fallback )` | What a number is now |
+| `float share ( name_key what )` | What a number is now as a share of the most, from 0 to 1 |
+| `float change ( name_key what, float amount )` | Adds to a number between 0 and the most, and gives how much it really changed |
+| `bool spend ( name_key what, float amount )` | Takes an amount off; false and nothing taken when there is less |
+
+### effect_how
+
+What an `effect` does
+
+| Value | What it does |
+| --- | --- |
+| `EFFECT_MARK` | Nothing by itself; the game asks whether it is there, as for stunned |
+| `EFFECT_ADD` | Adds to what `changed` gives |
+| `EFFECT_TIMES` | Multiplies what `changed` gives |
+| `EFFECT_FLOW` | Changes a number of `stats` as time goes on, such as poison |
+
+### effect_rule
+
+Describes an effect to give
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `name` | `uint32_t` | `0` | The effect's name, as `event_key` |
+| `what` | `uint32_t` | `0` | What it changes, as `event_key` |
+| `how` | `uint32_t` | `EFFECT_MARK` | What it does, one of `effect_how` |
+| `amount` | `float` | `0.0f` | How much: added, multiplied by, or in a second or each `every` for a flow |
+| `seconds` | `float` | `0.0f` | How long it stays; 0 until it is dropped |
+| `every` | `float` | `0.0f` | For a flow: seconds between two changes; 0 changes all the time |
+| `most` | `int32_t` | `1` | How many times it adds up when given again |
+
+### effect
+
+An effect that is on an entity now
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `name` | `uint32_t` | `0` | The effect's name, as `event_key` |
+| `what` | `uint32_t` | `0` | What it changes, as `event_key` |
+| `how` | `uint32_t` | `EFFECT_MARK` | What it does, one of `effect_how` |
+| `amount` | `float` | `0.0f` | How much each count of it does |
+| `left` | `float` | `0.0f` | Seconds left, or below 0 until it is dropped |
+| `every` | `float` | `0.0f` | For a flow: seconds between two changes |
+| `next` | `float` | `0.0f` | For a flow: seconds until the next change |
+| `count` | `int32_t` | `0` | How many times it was given; 0 when this place is free |
+
+### effects
+
+Up to 16 effects on an entity, such as burning, slowed or blessed
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `list` | `effect [ LATHE_EFFECTS ]` | `{ }` | The effects |
+
+| Method | What it does |
+| --- | --- |
+| `int32_t find ( name_key name )` | The place of an effect, or -1 |
+| `bool has ( name_key name )` | Whether an effect is on it |
+| `bool give ( const effect_rule& rule )` | Gives an effect, or starts its time again and counts it once more |
+| `void drop ( name_key name )` | Takes an effect off |
+| `float changed ( name_key what, float value )` | A value with everything on it that adds and multiplies |
+
+### ability_state
+
+Where an ability is
+
+| Value | What it does |
+| --- | --- |
+| `ABILITY_READY` | It is not being used |
+| `ABILITY_BEGINS` | It was used since the last tick |
+| `ABILITY_CASTS` | It winds up |
+| `ABILITY_STRIKES` | It strikes, for one tick |
+| `ABILITY_LASTS` | It goes on after the strike |
+
+### ability_rule
+
+Describes an ability
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `cast` | `float` | `0.0f` | Seconds it winds up before it strikes |
+| `lasts` | `float` | `0.0f` | Seconds it goes on after the strike |
+| `rest` | `float` | `0.0f` | Seconds until a use comes back |
+| `charges` | `int32_t` | `1` | How many uses there are before it has to rest |
+| `cost_of` | `uint32_t` | `0` | The number of `stats` it costs, as `event_key` |
+| `cost` | `float` | `0.0f` | How much of it |
+| `blocked` | `uint32_t` | `0` | The effect that keeps it from being used, as `event_key` |
+
+### ability
+
+An ability an entity knows
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `what` | `uint32_t` | `0` | Its name, as `event_key` |
+| `state` | `uint32_t` | `ABILITY_READY` | Where it is, one of `ability_state` |
+| `time` | `float` | `0.0f` | Seconds in this state |
+| `cast` | `float` | `0.0f` | Seconds it winds up |
+| `lasts` | `float` | `0.0f` | Seconds it goes on |
+| `rest` | `float` | `0.0f` | Seconds until a use comes back |
+| `left` | `float` | `0.0f` | Seconds until the next use comes back |
+| `used` | `int32_t` | `0` | How many uses are resting |
+
+### abilities
+
+Up to 8 abilities of an entity, with their times
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `list` | `ability [ LATHE_ABILITIES ]` | `{ }` | The abilities |
+
+| Method | What it does |
+| --- | --- |
+| `ability* find ( name_key what )`<br>`const ability* find ( name_key what )` | The ability with a name, or none |
+| `bool knows ( name_key what )` | Whether it knows an ability |
+| `bool learn ( name_key what )` | Teaches it an ability; false when all 8 are taken |
+| `void forget ( name_key what )` | Takes an ability away |
+| `bool busy ( )` | Whether any ability is being used |
+| `bool ready ( name_key what, const ability_rule& rule, const stats* from, const effects* on )` | Whether an ability can be used now |
+| `bool use ( name_key what, const ability_rule& rule, stats* from, const effects* on )` | Uses an ability and pays for it; false when it cannot be used now |
+| `void stop ( name_key what )` | Breaks an ability off; it still has to rest |
+| `bool casts ( name_key what )` | Whether an ability winds up |
+| `bool strikes ( name_key what )` | Whether an ability strikes on this tick |
+| `bool lasts ( name_key what )` | Whether an ability strikes or goes on |
+| `float share ( name_key what )` | How much of its rest is left, from 1 to 0 |
+
+## quests.h
+
+### facts
+
+Up to 32 numbers a story remembers, such as whether two characters met
+
+| Method | What it does |
+| --- | --- |
+| `float get ( name_key what, float fallback )` | What a fact is, or `fallback` when it was never set |
+| `bool on ( name_key what )` | Whether a fact is not zero |
+| `bool set ( name_key what, float value )` | Sets a fact; false when all 32 are taken |
+| `bool add ( name_key what, float amount )` | Adds to a fact |
+| `void forget ( name_key what )` | Forgets a fact |
+| `bool holds ( const char* words )` | Whether everything in a line of words is true, such as `met, !angry, coins >= 5` |
+| `void learn ( const char* words )` | Does what a line of words says, such as `met, angry = 0, coins += 5` |
+
+### quest_state
+
+Where a quest is
+
+| Value | What it does |
+| --- | --- |
+| `QUEST_NONE` | It was never taken |
+| `QUEST_OPEN` | It goes on |
+| `QUEST_READY` | Its goals are met and it waits to be handed in |
+| `QUEST_DONE` | It is done |
+| `QUEST_FAILED` | It failed |
+
+### quest
+
+A quest an entity has taken
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `what` | `uint32_t` | `0` | Its name, as `event_key` |
+| `state` | `uint32_t` | `QUEST_NONE` | Where it is, one of `quest_state` |
+| `left` | `float` | `0.0f` | Seconds left to do it, or 0 without a limit |
+| `hands_in` | `bool` | `false` | Whether it waits to be handed in |
+| `words` | `uint32_t [ LATHE_QUEST_GOALS ]` | `{ }` | The words its goals count, as `event_key` |
+| `goals` | `int32_t [ LATHE_QUEST_GOALS ]` | `{ }` | How many of each word it takes |
+| `counts` | `int32_t [ LATHE_QUEST_GOALS ]` | `{ }` | How many there were |
+
+| Method | What it does |
+| --- | --- |
+| `void aim ( const char* at )` | Reads goals such as `wolf 3, herb 5` |
+| `bool met ( )` | Whether all goals are met |
+
+### quests
+
+Up to 16 quests of an entity. They count the words that deeds, pickups and game code send
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `own` | `bool` | `false` | On counts only the words this entity sent itself; off counts everybody's |
+| `shown` | `uint32_t` | `0` | The quest to show, as `event_key`; the first open one unless the game picks another |
+| `list` | `quest [ LATHE_QUESTS ]` | `{ }` | The quests |
+
+| Method | What it does |
+| --- | --- |
+| `quest* find ( name_key what )`<br>`const quest* find ( name_key what )` | The quest with a name, or none |
+| `uint32_t state ( name_key what )` | Where a quest is, one of `quest_state` |
+| `bool open ( name_key what )` | Whether a quest was taken and is not over |
+| `bool done ( name_key what )` | Whether a quest is done |
+| `bool take ( name_key what, const row& from )` | Takes a quest as a row of a table describes it; false when it was taken before |
+| `void count ( name_key word, int32_t amount )` | Counts a word for every open quest |
+| `bool hand_in ( name_key what )` | Hands in a quest whose goals are met; it is done on the next tick |
+| `void fail ( name_key what )` | Ends a quest that is not over as failed |
+| `void forget ( name_key what )` | Forgets a quest, so that it can be taken again |
+
 ## rays.h
 
 ### rays
@@ -5565,6 +5864,35 @@ A parameter of a frame system: what this player chose, such as volume or mouse s
 | `bool turn ( const char* name, bool value )` | Keeps a switch under a name, on or off |
 | `bool set_words ( const char* name, const char* value )` | Keeps a text under a name |
 | `bool drop ( const char* name )` | Forgets what is kept under a name |
+
+## talks.h
+
+### talk
+
+Leads through the lines of a conversation
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `line` | `int32_t` | `- 1` | The number of the line that is said, or -1 |
+| `word` | `uint32_t` | `0` | The word the line sends on the next tick |
+| `time` | `float` | `0.0f` | Seconds since the line began |
+| `other` | `entity` |  | Who it talks to; the talk ends when that entity is gone |
+
+| Method | What it does |
+| --- | --- |
+| `bool going ( )` | Whether a conversation goes on |
+| `void end ( )` | Ends it |
+| `auto row ( const list& lines )` | The row of the line that is said, or none |
+| `bool go ( const list& lines, const char* key, facts& known )` | Goes to a line, or to the one it names in `otherwise` when what it needs is not true |
+| `bool begin ( const list& lines, const char* key, facts& known, entity with )` | Begins a conversation at a line |
+| `const char* answer_of ( const row_of& from, int32_t which )` | The words of an answer of a row, from 0 to 3 |
+| `const char* goes_of ( const row_of& from, int32_t which )` | Where an answer of a row leads |
+| `const char* asks_of ( const row_of& from, int32_t which )` | What has to be true for an answer of a row |
+| `bool offers ( const list& lines, int32_t answer, const facts& known )` | Whether an answer can be given now |
+| `bool asks ( const list& lines, const facts& known )` | Whether the line waits for an answer |
+| `bool next ( const list& lines, facts& known )` | Goes to the line after this one; false when it waits for an answer or was the last |
+| `bool answer ( const list& lines, int32_t which, facts& known )` | Gives an answer; false when it is not offered |
+| `int32_t letters ( const char* says, float speed )` | How many bytes of the words to show by now, for words that appear letter by letter |
 
 ## testing.h
 

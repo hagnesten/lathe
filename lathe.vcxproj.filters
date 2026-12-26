@@ -4618,6 +4618,9 @@
     <Filter Include="src\play\pouring">
       <UniqueIdentifier>{640203B3-C27B-C76B-DE86-B0BF522FEE4C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\powering">
+      <UniqueIdentifier>{9E2048C1-0488-C8D3-B4E5-2E797480C67A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\prelude">
       <UniqueIdentifier>{334EDBB6-65A5-8FC4-CD0D-1857B7FF383A}</UniqueIdentifier>
     </Filter>
@@ -4629,6 +4632,9 @@
     </Filter>
     <Filter Include="src\play\quality">
       <UniqueIdentifier>{BCA02253-DD3F-1579-A310-373561BA00A8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\questing">
+      <UniqueIdentifier>{6B7D5437-7646-6051-C9CF-4CF36A27AEB9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\ragdolling">
       <UniqueIdentifier>{9BB9A5CC-285B-1484-D3E3-13A2EBDBAB5E}</UniqueIdentifier>
@@ -7071,6 +7077,9 @@
     </Filter>
     <Filter Include="src\world\layouts\own">
       <UniqueIdentifier>{B3962033-A840-20BB-7758-59AA6D24814F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\layouts\parts">
+      <UniqueIdentifier>{CC589CA1-745C-FC37-F699-7EDF31C57C7F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\layouts\physics">
       <UniqueIdentifier>{79052D55-2CCE-C1F9-92A6-42E6738F31F9}</UniqueIdentifier>
@@ -11235,6 +11244,9 @@
     <ClCompile Include="src\play\pouring\pouring.cpp">
       <Filter>src\play\pouring</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\powering\powering.cpp">
+      <Filter>src\play\powering</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\prelude\prelude.cpp">
       <Filter>src\play\prelude</Filter>
     </ClCompile>
@@ -11246,6 +11258,9 @@
     </ClCompile>
     <ClCompile Include="src\play\quality\quality.cpp">
       <Filter>src\play\quality</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\questing\questing.cpp">
+      <Filter>src\play\questing</Filter>
     </ClCompile>
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp">
       <Filter>src\play\ragdolling</Filter>
@@ -13541,6 +13556,9 @@
     <ClInclude Include="sdk\lathe\awards.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
+    <ClInclude Include="sdk\lathe\bags.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
     <ClInclude Include="sdk\lathe\basics.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
@@ -13610,6 +13628,12 @@
     <ClInclude Include="sdk\lathe\placement.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
+    <ClInclude Include="sdk\lathe\powers.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\quests.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
     <ClInclude Include="sdk\lathe\rays.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
@@ -13638,6 +13662,9 @@
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\storage.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\talks.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\testing.h">
@@ -17825,6 +17852,9 @@
     <ClInclude Include="src\play\pouring\pouring.h">
       <Filter>src\play\pouring</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\powering\powering.h">
+      <Filter>src\play\powering</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\prelude\prelude.h">
       <Filter>src\play\prelude</Filter>
     </ClInclude>
@@ -17836,6 +17866,9 @@
     </ClInclude>
     <ClInclude Include="src\play\quality\quality.h">
       <Filter>src\play\quality</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\questing\questing.h">
+      <Filter>src\play\questing</Filter>
     </ClInclude>
     <ClInclude Include="src\play\ragdolling\ragdolling.h">
       <Filter>src\play\ragdolling</Filter>
@@ -20122,6 +20155,9 @@
     </ClInclude>
     <ClInclude Include="src\world\layouts\own\own.h">
       <Filter>src\world\layouts\own</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\parts\parts.h">
+      <Filter>src\world\layouts\parts</Filter>
     </ClInclude>
     <ClInclude Include="src\world\layouts\physics\physics.h">
       <Filter>src\world\layouts\physics</Filter>

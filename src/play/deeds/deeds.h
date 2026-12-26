@@ -41,6 +41,8 @@ namespace play {
 		WAIT,
 		SCENE,
 		SAY,
+		GIVE,
+		TAKE,
 		COUNT
 
 	};

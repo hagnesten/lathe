@@ -1,4 +1,6 @@
 #include "play/session/session.h"
+#include "play/powering/powering.h"
+#include "play/questing/questing.h"
 #include "play/sensing/sensing.h"
 #include "play/altering/altering.h"
 #include "play/deciding/deciding.h"
@@ -75,6 +77,8 @@ void play::play_systems ( world::schedule& plan, code::module_output& output, co
 	sensing_add ( plan );
 	deciding_add ( plan );
 	enacting_add ( plan );
+	powering_add ( plan );
+	questing_add ( plan );
 	navigating_add ( plan, &types );
 	winging_add ( plan, &types );
 	tilewalking_add ( plan, &types );
@@ -1059,6 +1063,8 @@ void play::play_systems_known ( const world::world& in, const world::schedule* a
 	sensing_add ( out );
 	deciding_add ( out );
 	enacting_add ( out );
+	powering_add ( out );
+	questing_add ( out );
 	navigating_add ( out, &in.types );
 	winging_add ( out, &in.types );
 	tilewalking_add ( out, &in.types );

@@ -158,6 +158,24 @@ namespace world {
 	template < >
 	inline constexpr row_shape rows_shape < lathe::input_mark > = { field_kind::RECORD, &type_registry::input_mark };
 
+	template < >
+	inline constexpr row_shape rows_shape < lathe::sensed > = { field_kind::RECORD, &type_registry::sensed };
+
+	template < >
+	inline constexpr row_shape rows_shape < lathe::bag_slot > = { field_kind::RECORD, &type_registry::bag_slot };
+
+	template < >
+	inline constexpr row_shape rows_shape < lathe::stat > = { field_kind::RECORD, &type_registry::stat };
+
+	template < >
+	inline constexpr row_shape rows_shape < lathe::effect > = { field_kind::RECORD, &type_registry::effect };
+
+	template < >
+	inline constexpr row_shape rows_shape < lathe::ability > = { field_kind::RECORD, &type_registry::ability };
+
+	template < >
+	inline constexpr row_shape rows_shape < lathe::quest > = { field_kind::RECORD, &type_registry::quest };
+
 	template < typename type >
 	inline constexpr row_shape rows_shape < lathe::buffer < type > > = { field_kind::BUFFER, nullptr, 1, rows_shape < type >.record || rows_shape < type >.kind != field_kind::RECORD ? rows_shape < type >.kind : field_kind::BUFFER, rows_shape < type >.record };
 

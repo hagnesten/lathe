@@ -8,6 +8,7 @@
 #include "world/layouts/filming/filming.h"
 #include "world/layouts/physics/physics.h"
 #include "world/layouts/navigation/navigation.h"
+#include "world/layouts/parts/parts.h"
 #include "world/layouts/animation_2d/animation_2d.h"
 #include "world/layouts/network/network.h"
 #include "world/layouts/skeletal/skeletal.h"
@@ -129,9 +130,23 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::nav_agent_2d, nav_agent_2d ),
 	ROWS_TYPE ( lathe::nav_flyer_3d, nav_flyer_3d ),
 	ROWS_TYPE ( lathe::nav_spot, nav_spot ),
+	ROWS_TYPE ( lathe::sensed, sensed, .role = type_role::VALUE ),
 	ROWS_TYPE ( lathe::senses, senses ),
 	ROWS_TYPE ( lathe::noticed, noticed ),
 	ROWS_TYPE ( lathe::noise_made, noise_made, .role = type_role::EVENT, .waits = true ),
+	ROWS_TYPE ( lathe::bag_slot, bag_slot, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::bag, bag ),
+	ROWS_TYPE ( lathe::pickup, pickup ),
+	ROWS_TYPE ( lathe::stat, stat, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::stats, stats ),
+	ROWS_TYPE ( lathe::effect, effect, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::effects, effects ),
+	ROWS_TYPE ( lathe::ability, ability, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::abilities, abilities ),
+	ROWS_TYPE ( lathe::facts, facts ),
+	ROWS_TYPE ( lathe::quest, quest, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::quests, quests ),
+	ROWS_TYPE ( lathe::talk, talk ),
 	ROWS_TYPE ( lathe::nav_area_3d, nav_area_3d ),
 	ROWS_TYPE ( lathe::nav_link_3d, nav_link_3d ),
 	ROWS_TYPE ( lathe::bone_2d, bone_2d ),

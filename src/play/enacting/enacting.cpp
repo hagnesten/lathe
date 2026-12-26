@@ -618,6 +618,23 @@ void play::enacting_do ( enacting_run& run, const deed& of, const deed_step& ste
 
 		}
 
+		case deed_act::GIVE:
+		case deed_act::TAKE: {
+
+			lathe::bag* bag = world::cells_edit < lathe::bag > ( in, who, in.types.bag );
+			int32_t amount = static_cast < int32_t > ( stock::clamp ( step.amount, 0.0f, 1000000.0f ) );
+
+			if ( !bag )
+				wrong ( "who gives or takes has no bag: ", step.word );
+			else if ( step.act == deed_act::GIVE )
+				bag->add ( step.word.get ( ), amount );
+			else if ( !bag->take ( step.word.get ( ), amount ) )
+				bag->take ( step.word.get ( ), bag->count ( step.word.get ( ) ) );
+
+			break;
+
+		}
+
 		case deed_act::SAY:
 
 			enacting_say ( step.value );

@@ -25,7 +25,7 @@ void workshop::enacting_register ( action_registry& registry ) {
 	const argument_row name = { .name = "name", .tip = "What the deed is called in the Deeds view" };
 	const argument_row word = { .name = "word", .tip = "The input action for press, the word for hear, the name or tag of the other entity for touch and leave" };
 	const argument_row seconds = { .name = "seconds", .kind = argument_kind::NUMBER, .tip = "How often every starts" };
-	const argument_row act = { .name = "act", .tip = "What the step does: set, add, field, grow, make, remove, on, off, send, wait, scene or say" };
+	const argument_row act = { .name = "act", .tip = "What the step does: set, add, field, grow, make, remove, on, off, send, wait, scene, say, give or take" };
 	const argument_row who = { .name = "who", .tip = "The entity it does it to: self, other, parent or a name; empty is self" };
 	const argument_row about = { .name = "word", .tip = "The value, the field as component.field, the pattern, the word to send or the scene" };
 	const argument_row value = { .name = "value", .tip = "What field writes, such as 1 0 0, true, =score for a value, or the words of say" };
@@ -302,7 +302,7 @@ bool workshop::enacting_fill_step ( const action_values& given, const play::deed
 
 	if ( machining_given ( given, "act" ) && !play::deeds_act_find ( given.get ( "act" ), into.act ) ) {
 
-		out.message = stock::writer ( ).add ( "no step does " ).add ( given.get ( "act" ) ).add ( "; a step does set, add, field, grow, make, remove, on, off, send, wait, scene or say" ).take ( );
+		out.message = stock::writer ( ).add ( "no step does " ).add ( given.get ( "act" ) ).add ( "; a step does set, add, field, grow, make, remove, on, off, send, wait, scene, say, give or take" ).take ( );
 
 		return false;
 
@@ -339,6 +339,13 @@ bool workshop::enacting_fill_step ( const action_values& given, const play::deed
 
 	if ( into.act == play::deed_act::SEND )
 		into.word = stock::text ( "word" );
+
+	if ( into.act == play::deed_act::GIVE || into.act == play::deed_act::TAKE ) {
+
+		into.word = into.word.empty ( ) ? stock::text ( "item" ) : into.word;
+		into.amount = into.amount == 0.0f ? 1.0f : into.amount;
+
+	}
 
 	if ( into.act == play::deed_act::SCENE )
 		into.word = stock::text ( "main" );

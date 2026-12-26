@@ -59,6 +59,7 @@ Steps run one after another on the same tick, and `wait` holds those after it. A
 | `send` | sends `word` with the number `amount` to every deed that hears it, on the next tick |
 | `wait` | waits `amount` seconds |
 | `scene` | opens the scene in `word` |
+| `give`, `take` | puts `amount` of the item in `word` into the [bag](parts.md#bags) of `who`, or takes up to that many out |
 | `say` | writes `value` to the Console |
 
 `who` picks the entity: `self`, which is the default, `other` for the one that touched, left or sent, `parent`, or a name. With several entities of one name it takes one of them, so give the one you mean a name of its own.

@@ -149,6 +149,8 @@ gui::glyph workshop::views_enacting_glyph ( play::deed_act act ) {
 
 		case play::deed_act::MAKE: return gui::glyph::ADD;
 		case play::deed_act::REMOVE: return gui::glyph::REMOVE;
+		case play::deed_act::GIVE: return gui::glyph::BRING;
+		case play::deed_act::TAKE: return gui::glyph::SEND;
 		case play::deed_act::SEND: return gui::glyph::ROUTE;
 		case play::deed_act::WAIT: return gui::glyph::MOON;
 		case play::deed_act::SET:
@@ -325,7 +327,7 @@ void workshop::views_enacting_deed ( shell& made, const play::deed_book& of, sto
 void workshop::views_enacting_step ( shell& made, const play::deed_book& of, stock::text& wanted ) {
 
 	const play::deed_step& one = of.deeds [ made.enacting.deed ].steps [ made.enacting.step ];
-	const char* words [ static_cast < int32_t > ( play::deed_act::COUNT ) ] = { "Value", "Value", "Field", "Field", "Pattern", "", "", "", "Word", "", "Scene", "" };
+	const char* words [ static_cast < int32_t > ( play::deed_act::COUNT ) ] = { "Value", "Value", "Field", "Field", "Pattern", "", "", "", "Word", "", "Scene", "", "Item", "Item" };
 	bool counts = one.act == play::deed_act::SET || one.act == play::deed_act::ADD;
 	stock::writer line = views_enacting_line ( made, "deed_step_set", true );
 	stock::list < stock::text > acts;

@@ -9,7 +9,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | Files | Hold |
 | --- | --- |
 | `basics.h`, `vectors.h`, `rotations.h`, `math.h` | Number types, limits, `entity`, vectors, quaternions and math functions |
-| `placement.h`, `graphics.h`, `sound.h`, `physics.h`, `animation.h`, `navigation.h`, `assets.h` | The components a scene is made of |
+| `placement.h`, `graphics.h`, `sound.h`, `physics.h`, `animation.h`, `navigation.h`, `bags.h`, `powers.h`, `quests.h`, `talks.h`, `assets.h` | The components a scene is made of |
 | `input.h`, `network.h`, `saves.h`, `devices.h`, `ui.h`, `report.h`, `sketch.h` | The plain data that passes between a game and the engine |
 | `world.h` | Queries, commands and events |
 | `drawing.h`, `sketching.h`, `controls.h`, `sounds.h`, `rays.h`, `chance.h`, `interface.h` | What systems ask for to draw, read input, play sounds, cast rays, roll numbers and lay out screens |
@@ -170,6 +170,7 @@ Movement and weapons ask `contender.alive` before they act. Online, the rules ru
 | `pixel_3d` | Draws a mesh or model in the 3D scene as pixel art: `palette` (a picture of the colors to hold to), `pixels` a meter and `outline`; see [mixing.md](mixing.md#pixel-meshes) |
 | `plane_3d`, `handover_2d` | A 3D body held to a plane (`across`, `up`, `spin`), and a 2D body that can leave its plane and come back (`leave`, `reach`, `back`, and the engine's `free`, `away`, `flattened`, `side`, `normal`, `depth`); see [mixing.md](mixing.md#plane-physics) |
 | `nav_mesh_3d`, `nav_agent_3d`, `nav_flyer_3d`, `nav_area_3d`, `nav_link_3d` | An agent that flies (`nav_flyer_3d`); a navigation mesh the engine bakes from the scene (`agent_radius`, `agent_height`, `climb`, `slope`, `cell_size`, `tile_cells`, `from`, `layers`, and `baked`, a `buffer < uint8_t >`), an agent it walks there (`target`, `going`, `speed`, `acceleration`, `stopping`, `lift`, `state` `NAV_AGENT_IDLE`, `MOVING`, `ARRIVED` or `BLOCKED`, and `path`, a `buffer < vector3 >`), and the areas and links that change its routes; see [navigation.md](navigation.md) |
+| `bag`, `pickup`, `stats`, `effects`, `abilities`, `quests`, `facts`, `talk` | What a character carries, its health and mana, what is on it, what it can do, its quests and its conversations; see [parts.md](parts.md) |
 | `senses`, `noticed`, `nav_spot` | Sees and hears what carries `noticed` and remembers it (`sight`, `angle`, `hearing`, `memory`, `who`, `place`, `how`), and a place that one character at a time can take (`kind`, `rest`, `holder`, `take`, `leave`); a `noise_made` event is heard. See [minds.md](minds.md#senses) |
 | `mind` | Decides what an entity does by the steps of a `.mind` file (`file`, `thinking`, `every`, `goal`, `about`), and hands the acts it picks to game code with `doing`, `began`, `seconds`, `done`, `failed`, `set` and `get`; see [minds.md](minds.md) |
 | `deeds` | Runs the rules of a `.deeds` file without code (`file`, `running`), with `get` and `set` for its values; see [deeds.md](deeds.md) |

@@ -14,7 +14,7 @@ const char* play::deeds_start_name ( deed_start start ) {
 
 const char* play::deeds_act_name ( deed_act act ) {
 
-	const char* names [ static_cast < int32_t > ( deed_act::COUNT ) ] = { "set", "add", "field", "grow", "make", "remove", "on", "off", "send", "wait", "scene", "say" };
+	const char* names [ static_cast < int32_t > ( deed_act::COUNT ) ] = { "set", "add", "field", "grow", "make", "remove", "on", "off", "send", "wait", "scene", "say", "give", "take" };
 
 	return names [ static_cast < int32_t > ( act ) ];
 
@@ -62,13 +62,13 @@ bool play::deeds_start_worded ( deed_start start ) {
 
 bool play::deeds_act_who ( deed_act act ) {
 
-	return act == deed_act::FIELD || act == deed_act::GROW || act == deed_act::MAKE || act == deed_act::REMOVE || act == deed_act::ON || act == deed_act::OFF;
+	return act == deed_act::FIELD || act == deed_act::GROW || act == deed_act::MAKE || act == deed_act::REMOVE || act == deed_act::ON || act == deed_act::OFF || act == deed_act::GIVE || act == deed_act::TAKE;
 
 }
 
 bool play::deeds_act_word ( deed_act act ) {
 
-	return act == deed_act::SET || act == deed_act::ADD || act == deed_act::FIELD || act == deed_act::GROW || act == deed_act::MAKE || act == deed_act::SEND || act == deed_act::SCENE;
+	return act == deed_act::SET || act == deed_act::ADD || act == deed_act::FIELD || act == deed_act::GROW || act == deed_act::MAKE || act == deed_act::SEND || act == deed_act::SCENE || act == deed_act::GIVE || act == deed_act::TAKE;
 
 }
 
@@ -80,7 +80,7 @@ bool play::deeds_act_value ( deed_act act ) {
 
 bool play::deeds_act_amount ( deed_act act ) {
 
-	return act == deed_act::SET || act == deed_act::ADD || act == deed_act::GROW || act == deed_act::WAIT || act == deed_act::SEND;
+	return act == deed_act::SET || act == deed_act::ADD || act == deed_act::GROW || act == deed_act::WAIT || act == deed_act::SEND || act == deed_act::GIVE || act == deed_act::TAKE;
 
 }
 

@@ -1450,10 +1450,12 @@ SOURCES = \
 	src/play/posture/posture.cpp \
 	src/play/pour_looks/pour_looks.cpp \
 	src/play/pouring/pouring.cpp \
+	src/play/powering/powering.cpp \
 	src/play/prelude/prelude.cpp \
 	src/play/probing/probing.cpp \
 	src/play/proving/proving.cpp \
 	src/play/quality/quality.cpp \
+	src/play/questing/questing.cpp \
 	src/play/ragdolling/ragdolling.cpp \
 	src/play/reach_lines/reach_lines.cpp \
 	src/play/readout/readout.cpp \
@@ -2220,6 +2222,7 @@ HEADERS = \
 	sdk/lathe/animation.h \
 	sdk/lathe/assets.h \
 	sdk/lathe/awards.h \
+	sdk/lathe/bags.h \
 	sdk/lathe/basics.h \
 	sdk/lathe/chance.h \
 	sdk/lathe/checking.h \
@@ -2243,6 +2246,8 @@ HEADERS = \
 	sdk/lathe/online.h \
 	sdk/lathe/physics.h \
 	sdk/lathe/placement.h \
+	sdk/lathe/powers.h \
+	sdk/lathe/quests.h \
 	sdk/lathe/rays.h \
 	sdk/lathe/registry.h \
 	sdk/lathe/report.h \
@@ -2253,6 +2258,7 @@ HEADERS = \
 	sdk/lathe/sound.h \
 	sdk/lathe/sounds.h \
 	sdk/lathe/storage.h \
+	sdk/lathe/talks.h \
 	sdk/lathe/testing.h \
 	sdk/lathe/ui.h \
 	sdk/lathe/vectors.h \
@@ -3662,10 +3668,12 @@ HEADERS = \
 	src/play/posture/posture.h \
 	src/play/pour_looks/pour_looks.h \
 	src/play/pouring/pouring.h \
+	src/play/powering/powering.h \
 	src/play/prelude/prelude.h \
 	src/play/probing/probing.h \
 	src/play/proving/proving.h \
 	src/play/quality/quality.h \
+	src/play/questing/questing.h \
 	src/play/ragdolling/ragdolling.h \
 	src/play/reach_lines/reach_lines.h \
 	src/play/readout/readout.h \
@@ -4428,6 +4436,7 @@ HEADERS = \
 	src/world/layouts/navigation/navigation.h \
 	src/world/layouts/network/network.h \
 	src/world/layouts/own/own.h \
+	src/world/layouts/parts/parts.h \
 	src/world/layouts/physics/physics.h \
 	src/world/layouts/placing/placing.h \
 	src/world/layouts/rows/rows.h \
