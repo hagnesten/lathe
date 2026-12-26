@@ -260,6 +260,12 @@ namespace lathe {
 
 	};
 
+	struct nested_scene {
+
+		text file;
+
+	};
+
 	struct post_3d {
 
 		float exposure = 0.0f;

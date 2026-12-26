@@ -8,6 +8,7 @@
 #include "workshop/measuring/measuring.h"
 #include "play/drawing/drawing.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/nesting/nesting.h"
 #include "content/kinds/kinds.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/math/scalar/scalar.h"
@@ -20,12 +21,12 @@ void workshop::placing_register ( action_registry& registry ) {
 	actions_row ( registry, {
 		.name = "entity_place",
 		.title = "Place file in the scene",
-		.description = "Makes an entity from a file of the game where asked, named after the file: a picture becomes a sprite, flat in 2D or an upright card in 3D, a model a model entity, a sound a sound in the world, a film a screen that plays it and a pattern a copy of it. It is selected and is one step.",
-		.keywords = "place drop drag add picture sprite model sound film video file asset instantiate",
+		.description = "Makes an entity from a file of the game where asked, named after the file: a picture becomes a sprite, flat in 2D or an upright card in 3D, a model a model entity, a sound a sound in the world, a film a screen that plays it, and a pattern or another scene a copy of it. It is selected and is one step.",
+		.keywords = "place drop drag add picture sprite model sound film video file asset instantiate nested scene level instance",
 		.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 		.run = placing_place,
 		.arguments = {
-			{ .name = "path", .tip = "A picture, model, sound, film or pattern in the game's folder, relative to it or whole", .required = true },
+			{ .name = "path", .tip = "A picture, model, sound, film, pattern or scene in the game's folder, relative to it or whole", .required = true },
 			{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
 			{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "0" },
 			{ .name = "z", .kind = argument_kind::NUMBER, .tip = "Where toward the eye, in units", .fallback = "0" },
@@ -135,7 +136,7 @@ bool workshop::placing_make ( action_context& at, const action_values& given, ac
 	if ( kind == content::asset_kind::SPLATS )
 		kind = content::asset_kind::MODEL;
 
-	if ( path.ends ( PATTERNS_EXTENSION ) )
+	if ( path.ends ( PATTERNS_EXTENSION ) || path.ends ( NESTING_EXTENSION ) )
 		return patterning_place ( at, given, out );
 
 	if ( !making_relative ( root, path, relative ) ) {
@@ -165,7 +166,7 @@ bool workshop::placing_make ( action_context& at, const action_values& given, ac
 
 	if ( kind != content::asset_kind::PICTURE && kind != content::asset_kind::SOUND ) {
 
-		out.message = stock::writer ( ).add ( "only pictures, models, sounds, films and patterns can be placed; " ).add ( stock::path_name ( relative ) ).add ( " is " ).add ( kind == content::asset_kind::NONE ? "not one of them" : content::kinds_name ( kind ) ).take ( );
+		out.message = stock::writer ( ).add ( "only pictures, models, sounds, films, patterns and scenes can be placed;" ).add ( stock::path_name ( relative ) ).add ( " is " ).add ( kind == content::asset_kind::NONE ? "not one of them" : content::kinds_name ( kind ) ).take ( );
 
 		return false;
 

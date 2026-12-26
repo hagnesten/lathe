@@ -48,7 +48,15 @@ namespace workshop {
 
 	bool patterning_changed ( const pattern_shown& shown, const char* path );
 
-	bool patterning_open ( action_context& at, pattern_shelf& out, stock::text& why );
+	bool patterning_open ( action_context& at, pattern_shelf& out, stock::text& why, const stock::text& scene = stock::text ( ) );
+
+	bool patterning_take ( const stock::text& root, pattern_shelf& out, const stock::text& path, stock::text& why );
+
+	bool patterning_scenes ( action_context& at, pattern_shelf& out, const stock::text& scene, stock::text& why );
+
+	bool patterning_fits ( action_context& at, const pattern_shelf& shelf, const stock::text& path, uint32_t into, stock::text& why );
+
+	void patterning_cameras ( const world::world& in, stock::list < uint64_t >& out );
 
 	stock::text patterning_text ( const pattern_shelf& shelf, const char* name );
 

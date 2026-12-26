@@ -2062,6 +2062,7 @@ SOURCES = \
 	src/world/links/hierarchy/hierarchy.cpp \
 	src/world/links/smoothing/smoothing.cpp \
 	src/world/links/transforms/transforms.cpp \
+	src/world/nesting/nesting.cpp \
 	src/world/older/older.cpp \
 	src/world/ordering/ordering.cpp \
 	src/world/passage/passage.cpp \
@@ -4172,6 +4173,7 @@ HEADERS = \
 	src/world/links/hierarchy/hierarchy.h \
 	src/world/links/smoothing/smoothing.h \
 	src/world/links/transforms/transforms.h \
+	src/world/nesting/nesting.h \
 	src/world/older/older.h \
 	src/world/ordering/ordering.h \
 	src/world/passage/passage.h \

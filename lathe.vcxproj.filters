@@ -6709,6 +6709,9 @@
     <Filter Include="src\world\links\transforms">
       <UniqueIdentifier>{A7743B26-6781-6EB0-473E-86818CBD9BCB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\nesting">
+      <UniqueIdentifier>{9B1C8606-DEBB-86E7-24F4-E0FBF49AFB62}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\older">
       <UniqueIdentifier>{CDCA050B-9C06-CD32-2819-3AFE827CB9E7}</UniqueIdentifier>
     </Filter>
@@ -12665,6 +12668,9 @@
     </ClCompile>
     <ClCompile Include="src\world\links\transforms\transforms.cpp">
       <Filter>src\world\links\transforms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\nesting\nesting.cpp">
+      <Filter>src\world\nesting</Filter>
     </ClCompile>
     <ClCompile Include="src\world\older\older.cpp">
       <Filter>src\world\older</Filter>
@@ -18949,6 +18955,9 @@
     </ClInclude>
     <ClInclude Include="src\world\links\transforms\transforms.h">
       <Filter>src\world\links\transforms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\nesting\nesting.h">
+      <Filter>src\world\nesting</Filter>
     </ClInclude>
     <ClInclude Include="src\world\older\older.h">
       <Filter>src\world\older</Filter>

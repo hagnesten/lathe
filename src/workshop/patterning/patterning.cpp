@@ -6,6 +6,7 @@
 #include "workshop/placing/placing.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/nesting/nesting.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -36,7 +37,7 @@ void workshop::patterning_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = patterning_place,
 			.arguments = {
-				{ .name = "path", .tip = "A .pattern file in the game's folder", .required = true },
+				{ .name = "path", .tip = "A .pattern or .scene file in the game's folder", .required = true },
 				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
 				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "0" },
 				{ .name = "z", .kind = argument_kind::NUMBER, .tip = "Where toward the eye, in units", .fallback = "0" },
@@ -189,7 +190,7 @@ bool workshop::patterning_changed ( const pattern_shown& shown, const char* path
 
 }
 
-bool workshop::patterning_open ( action_context& at, pattern_shelf& out, stock::text& why ) {
+bool workshop::patterning_open ( action_context& at, pattern_shelf& out, stock::text& why, const stock::text& scene ) {
 
 	stock::text root = browsing_root ( *at.game );
 	stock::list < os::folder_entry > entries;
@@ -199,40 +200,106 @@ bool workshop::patterning_open ( action_context& at, pattern_shelf& out, stock::
 
 	for ( const os::folder_entry& entry : entries ) {
 
-		stock::list < uint8_t > bytes;
-		pattern_source source;
+		stock::text path;
 
-		if ( entry.folder || !entry.name.ends ( PATTERNS_EXTENSION ) || !making_relative ( root, entry.name, source.path ) || os::file_load ( stock::path_join ( root, source.path ), bytes ) != os::file_error::NONE )
+		if ( entry.folder || !entry.name.ends ( PATTERNS_EXTENSION ) || !making_relative ( root, entry.name, path ) || !os::file_exists ( stock::path_join ( root, path ) ) )
 			continue;
 
-		source.file = stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
-
-		if ( !world::patterns_add ( out.library, source.path.get ( ), source.file.get ( ), source.file.size ( ), why ) ) {
-
-			why = stock::writer ( ).add ( source.path ).add ( ": " ).add ( why ).take ( );
-
+		if ( !patterning_take ( root, out, path, why ) )
 			return false;
-
-		}
-
-		uint64_t key = world::scene_key ( *out.library.store, world::patterns_root ( out.library, out.library.entries.back ( ) ) );
-		const world::pattern_entry* twin = world::patterns_entry_key ( out.library, key );
-
-		if ( twin ) {
-
-			why = stock::writer ( ).add ( source.path ).add ( " is a plain copy of " ).add ( twin->name ).add ( "; make it a variant instead" ).take ( );
-
-			return false;
-
-		}
-
-		out.library.entries.back ( ).key = key;
-		source.loaded = patterning_text ( out, source.path.get ( ) );
-		out.sources.push ( stock::move ( source ) );
 
 	}
 
+	if ( !patterning_scenes ( at, out, scene, why ) )
+		return false;
+
 	patterning_settle ( out );
+
+	return true;
+
+}
+
+bool workshop::patterning_take ( const stock::text& root, pattern_shelf& out, const stock::text& path, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+	pattern_source source;
+
+	if ( os::file_load ( stock::path_join ( root, path ), bytes ) != os::file_error::NONE ) {
+
+		why = stock::writer ( ).add ( path ).add ( " could not be read" ).take ( );
+
+		return false;
+
+	}
+
+	source.path = path;
+	source.file = stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+	if ( !world::patterns_add ( out.library, path.get ( ), source.file.get ( ), source.file.size ( ), why ) ) {
+
+		why = stock::writer ( ).add ( path ).add ( ": " ).add ( why ).take ( );
+
+		return false;
+
+	}
+
+	world::nesting_crown ( *out.library.store, out.library.entries.back ( ).scene, path );
+
+	uint64_t key = world::scene_key ( *out.library.store, world::patterns_root ( out.library, out.library.entries.back ( ) ) );
+	const world::pattern_entry* twin = world::patterns_entry_key ( out.library, key );
+
+	if ( twin ) {
+
+		why = stock::writer ( ).add ( path ).add ( " is a plain copy of " ).add ( twin->name ).add ( "; make it a variant instead" ).take ( );
+
+		return false;
+
+	}
+
+	out.library.entries.back ( ).key = key;
+	source.loaded = patterning_text ( out, path.get ( ) );
+	out.sources.push ( stock::move ( source ) );
+
+	return true;
+
+}
+
+bool workshop::patterning_scenes ( action_context& at, pattern_shelf& out, const stock::text& scene, stock::text& why ) {
+
+	stock::text root = browsing_root ( *at.game );
+	stock::list < stock::text > wanted;
+
+	if ( !scene.empty ( ) )
+		wanted.push ( scene );
+
+	world::nesting_files ( *at.doc->in, SCENE_EVERY, wanted );
+	world::nesting_files ( *out.library.store, SCENE_EVERY, wanted );
+
+	for ( int32_t i = 0; i < wanted.count ( ); i++ ) {
+
+		stock::text path = wanted [ i ];
+		stock::text problem;
+
+		if ( world::patterns_entry ( out.library, path.get ( ) ) )
+			continue;
+
+		if ( patterning_take ( root, out, path, problem ) ) {
+
+			world::nesting_files ( *out.library.store, SCENE_EVERY, wanted );
+
+			continue;
+
+		}
+
+		if ( path == scene ) {
+
+			why = problem;
+
+			return false;
+
+		}
+
+	}
 
 	return true;
 
@@ -633,19 +700,38 @@ bool workshop::patterning_place ( action_context& at, const action_values& given
 	pattern_shelf shelf;
 	pattern_snapshot before;
 
-	if ( !patterning_named ( at, given.get ( "path" ), path, out.message ) || !patterning_open ( at, shelf, out.message ) )
+	bool nested = stock::text ( given.get ( "path" ) ).ends ( NESTING_EXTENSION );
+
+	if ( nested && !making_relative ( browsing_root ( *at.game ), stock::text ( given.get ( "path" ) ), path ) ) {
+
+		out.message = stock::text ( "the scene must be inside the game's folder" );
+
+		return false;
+
+	}
+
+	if ( ( !nested && !patterning_named ( at, given.get ( "path" ), path, out.message ) ) || !patterning_open ( at, shelf, out.message, nested ? path : stock::text ( ) ) )
 		return false;
 
 	uint64_t under = actions_id ( given.get ( "parent" ) );
+	uint32_t into = under ? journal_home ( doc, under ) : journal_into ( doc );
+	stock::list < uint64_t > cameras;
+
+	if ( nested && !patterning_fits ( at, shelf, path, into, out.message ) )
+		return false;
 
 	patterning_look ( doc, before );
+	patterning_cameras ( *doc.in, cameras );
 
-	world::entity root = world::patterns_place ( *doc.in, *doc.set, under ? journal_home ( doc, under ) : journal_into ( doc ), shelf.library, path.get ( ), out.message );
+	world::entity root = world::patterns_place ( *doc.in, *doc.set, into, shelf.library, path.get ( ), out.message );
 
 	if ( !root.valid ( ) )
 		return false;
 
 	uint64_t id = world::scene_key ( *doc.in, root );
+
+	if ( nested )
+		world::nesting_quiet ( *doc.in, id, cameras );
 
 	patterning_hold ( *doc.in, root );
 	journal_place_last ( doc, id );
@@ -658,6 +744,37 @@ bool workshop::patterning_place ( action_context& at, const action_values& given
 	out.message = stock::writer ( ).add ( "placed " ).add ( stock::path_stem ( path ) ).take ( );
 
 	return true;
+
+}
+
+bool workshop::patterning_fits ( action_context& at, const pattern_shelf& shelf, const stock::text& path, uint32_t into, stock::text& why ) {
+
+	stock::text home = at.doc->name;
+	stock::text relative;
+
+	for ( const scene_beside& one : at.doc->beside )
+		if ( one.scene == into )
+			home = one.path;
+
+	if ( !making_relative ( browsing_root ( *at.game ), home, relative ) || !world::nesting_reaches ( shelf.library, path, relative ) )
+		return true;
+
+	why = path == relative ? stock::text ( "a scene cannot hold itself" ) : stock::writer ( ).add ( path ).add ( " already holds " ).add ( relative ).add ( ", so it cannot go inside it" ).take ( );
+
+	return false;
+
+}
+
+void workshop::patterning_cameras ( const world::world& in, stock::list < uint64_t >& out ) {
+
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+
+		if ( one.valid ( ) && world::nesting_films ( in, one ) )
+			out.push ( world::scene_key ( in, one ) );
+
+	}
 
 }
 
@@ -693,10 +810,63 @@ bool workshop::patterning_apply ( action_context& at, const action_values& given
 		if ( patterning_placement ( to, type ) && world::world_has ( to, source, type ) )
 			world::scene_write_component ( to, source, type, stood );
 
+	stock::list < uint64_t > filming;
+	stock::list < world::entity > members;
+
+	for ( const scene_beside& each : doc.beside ) {
+
+		stock::text beside;
+
+		if ( making_relative ( browsing_root ( *at.game ), each.path, beside ) && beside == name ) {
+
+			out.message = stock::writer ( ).add ( name ).add ( " is open beside this scene; change it there, or close it first" ).take ( );
+
+			return false;
+
+		}
+
+	}
+
 	patterning_look ( doc, before );
+	world::patterns_members ( in, tag.pattern, tag.instance, members );
+
+	if ( name.ends ( NESTING_EXTENSION ) ) {
+
+		for ( world::entity member : members ) {
+
+			world::pattern_tag own;
+
+			world::patterns_tag ( in, member, own );
+
+			world::entity from = world::scenes_find ( to, own.source );
+
+			if ( from.valid ( ) && world::nesting_films ( to, from ) && !world::world_has ( to, from, to.types.switched_off ) && world::world_has ( in, member, in.types.switched_off ) )
+				filming.push ( world::scene_key ( in, member ) );
+
+		}
+
+	}
 
 	if ( !world::patterns_apply ( in, *doc.set, shelf.library, one, out.message ) )
 		return false;
+
+	for ( uint64_t each : filming ) {
+
+		world::entity member = journal_entity ( doc, each );
+		world::pattern_tag own;
+
+		if ( !world::patterns_tag ( in, member, own ) )
+			continue;
+
+		world::entity from = world::scenes_find ( to, own.source );
+
+		if ( from.valid ( ) && world::world_has ( to, from, to.types.switched_off ) )
+			world::world_remove ( to, from, to.types.switched_off );
+
+		world::patterns_mark ( own, in.types.types [ in.types.switched_off ].name.get ( ) );
+		world::patterns_tag_set ( in, member, own );
+
+	}
 
 	source = world::scenes_find ( to, source_id );
 
@@ -866,10 +1036,25 @@ bool workshop::patterning_refresh ( action_context& at, const action_values&, ac
 	if ( !patterning_open ( at, shelf, out.message ) )
 		return false;
 
-	patterning_look ( doc, before );
+	stock::list < uint64_t > cameras;
 
-	for ( const world::pattern_entry& entry : shelf.library.entries )
+	patterning_look ( doc, before );
+	patterning_cameras ( *doc.in, cameras );
+	world::nesting_follow ( *doc.in );
+
+	for ( const world::pattern_entry& entry : shelf.library.entries ) {
+
+		stock::list < uint64_t > placed;
+
 		world::patterns_sync ( *doc.in, *doc.set, shelf.library, entry.key );
+
+		if ( entry.name.ends ( NESTING_EXTENSION ) )
+			world::patterns_instances ( *doc.in, entry.key, placed );
+
+		for ( uint64_t one : placed )
+			world::nesting_quiet ( *doc.in, one, cameras );
+
+	}
 
 	patterning_record ( doc, before );
 	out.message = stock::text ( doc.pending.ops.empty ( ) ? "every copy already follows its pattern" : "brought the copies up to their patterns" );

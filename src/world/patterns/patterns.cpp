@@ -4,6 +4,7 @@
 #include "world/assets/assets.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/nesting/nesting.h"
 #include "world/keyed/keyed.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
@@ -70,7 +71,12 @@ bool world::patterns_save ( const pattern_library& library, const char* name, st
 	if ( !entry )
 		return false;
 
+	bool crowned = nesting_uncrown ( *library.store, entry->name );
+
 	scenes_save ( *library.store, entry->scene, out );
+
+	if ( crowned )
+		nesting_crown ( *library.store, entry->scene, entry->name );
 
 	return true;
 
@@ -927,6 +933,7 @@ bool world::patterns_apply ( world& in, scene_set& set, pattern_library& library
 
 	uint64_t key = entry->key;
 	uint32_t scene = entry->scene;
+	stock::text name = entry->name;
 	stock::list < uint64_t > chain;
 
 	chain.push ( key );
@@ -985,7 +992,7 @@ bool world::patterns_apply ( world& in, scene_set& set, pattern_library& library
 
 		entity source = scenes_find ( to, own.source );
 
-		if ( !source.valid ( ) )
+		if ( !source.valid ( ) || nesting_crowned ( to, source, name ) )
 			continue;
 
 		changed.push ( source );

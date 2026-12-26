@@ -94,6 +94,13 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::nested_scene > [ ] = {
+
+		ROWS_FIELD ( lathe::nested_scene, file, .asset = TYPES_ASSET_SCENE, .tip = "The scene whose entities stand below this one; they follow the changes made in its file" )
+
+	};
+
+	template < >
 	inline constexpr const char* rows_words < lathe::follow_turn > [ ] = { "keep", "copy", "face" };
 
 	template < >

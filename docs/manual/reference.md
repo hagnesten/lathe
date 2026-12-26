@@ -1149,6 +1149,14 @@ A shape for `draw.shape`
 
 Words kept in a component, which `texts` reads and writes
 
+### nested_scene
+
+On the entity that holds another scene placed in this one: which scene it is
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `file` | `text` |  | The scene whose entities stand below this one; they follow the changes made in its file |
+
 ### post_3d
 
 How a 3D camera's picture is finished: smooth edges, bloom and tone

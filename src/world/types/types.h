@@ -34,7 +34,8 @@
 #define TYPES_ASSET_SHADE 24
 #define TYPES_ASSET_SHINE 25
 #define TYPES_ASSET_BAKED 26
-#define TYPES_ASSET_LAST 26
+#define TYPES_ASSET_SCENE 27
+#define TYPES_ASSET_LAST 27
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
 #define TYPES_VERSION_MOST 1000000000
@@ -462,6 +463,7 @@ namespace world {
 		int32_t resting = TYPES_NONE;
 		int32_t stays = TYPES_NONE;
 		int32_t built = TYPES_NONE;
+		int32_t nested_scene = TYPES_NONE;
 		int32_t cursor = TYPES_NONE;
 		int32_t follow_2d = TYPES_NONE;
 		int32_t room_2d = TYPES_NONE;
