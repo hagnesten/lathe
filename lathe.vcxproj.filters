@@ -13595,6 +13595,9 @@
     <ClInclude Include="sdk\lathe\assets.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
+    <ClInclude Include="sdk\lathe\attacks.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
     <ClInclude Include="sdk\lathe\awards.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>

@@ -89,6 +89,81 @@ if ( abilities.strikes ( "fireball" ) )
 
 `use` checks that it is known, rested, paid for and not blocked. It then winds up for `cast` seconds, strikes for exactly one tick, and goes on for `lasts` seconds. `strikes` is true on that one tick, at the earliest on the one after `use`. The rest begins when it is used, and each use comes back after its own `rest`. `share` goes from 1 to 0 for the mark over its button. `stop` breaks it off without giving anything back; ask `busy` when a character should do one thing at a time.
 
+## Who an attack hits
+
+A swing, a shot and an explosion differ in what they reach, whom they count and whom they take first. An `attack_rule` says so, and `attack_targets` finds them. It can be a field of a row, so a designer tunes it in the Table view:
+
+```cpp
+struct [[lathe::row ( "data/attacks.csv" )]] attack {
+
+	lathe::attack_rule rule;
+	float damage = 10.0f;
+
+};
+
+[[lathe::system ( tick )]]
+void strike ( lathe::query < lathe::entity, const fighter&, const lathe::position&, const lathe::rotation&, lathe::abilities& > strikers, lathe::query < const fighter&, lathe::stats& > fighters, lathe::rows < attack > attacks, lathe::rays sight ) {
+
+	const attack* swing = attacks.find ( "swing" );
+
+	for ( auto [ who, self, place, turn, abilities ] : strikers ) {
+
+		lathe::attack_target hit [ 8 ];
+
+		if ( !swing || !abilities.strikes ( "swing" ) )
+			continue;
+
+		uint32_t own = self.side;
+
+		auto foe = [ & ] ( lathe::entity one ) {
+
+			auto found = fighters.find ( one );
+
+			if ( !found )
+				return false;
+
+			auto [ other, theirs ] = *found;
+
+			return other.side != own;
+
+		};
+
+		lathe::vector3 eyes = place.value.single ( ) + lathe::vector3 { 0.0f, 1.0f, 0.0f };
+		int32_t count = lathe::attack_targets ( sight, swing->rule, eyes, turn.value, who, hit, 8, foe );
+
+		for ( int32_t i = 0; i < count; i++ ) {
+
+			auto [ other, theirs ] = *fighters.find ( hit [ i ].who );
+
+			theirs.change ( "health", -swing->damage );
+
+		}
+
+	}
+
+}
+```
+
+```
+name,rule.shape,rule.reach,rule.wide,rule.order,rule.most,damage
+swing,arc,2.5,120,nearest,3,20
+blast,ball,6,,nearest,30,50
+rifle,line,200,,nearest,1,34
+```
+
+| Field | Meaning |
+| --- | --- |
+| `shape` | `line` straight ahead, `ball` around the place, `arc` a slice in front that stands upright, `box` a box in front |
+| `reach` | how far it goes, or the radius of a ball or slice |
+| `wide`, `tall` | degrees of a slice or width of a box, and the height of both |
+| `ahead` | moves the shape forward |
+| `lift` | a target is aimed at this far above its place, such as at the chest of a character whose place is at its feet (1) |
+| `order`, `most` | whom it takes first, and how many at most: `nearest`, `farthest`, `front` for the closest to the middle of the aim, `least` and `most` by a number the game gives |
+| `layers` | the collider layers it hits |
+| `hides` | the collider layers one can hide behind, the first one unless told otherwise; 0 goes through walls |
+
+The filter is a function that gets an entity and says whether it counts, so sides, tags and the dead are up to the game. A second one after it gives the number for `least` and `most`: `fighters.find` and the health in it make a healing beam pick the weakest friend. A line with `most` at 3 goes through three who count, and never through a wall. `attack_targets_2d` does the same in 2D with the angle it faces. Up to 128 things within reach are looked at.
+
 ## Quests
 
 ```cpp

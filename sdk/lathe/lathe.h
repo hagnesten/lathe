@@ -41,6 +41,7 @@
 #include "links.h"
 #include "rays.h"
 #include "water.h"
+#include "attacks.h"
 #include "ways.h"
 #include "chance.h"
 #include "interface.h"

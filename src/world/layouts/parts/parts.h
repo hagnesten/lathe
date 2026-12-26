@@ -120,6 +120,28 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr const char* rows_words < lathe::attack_shape > [ ] = { "line", "ball", "arc", "box" };
+
+	template < >
+	inline constexpr const char* rows_words < lathe::attack_order > [ ] = { "nearest", "farthest", "front", "least", "most" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::attack_rule > [ ] = {
+
+		ROWS_FIELD ( lathe::attack_rule, shape, .names = rows_names < lathe::attack_shape > ( ), .tip = "What it reaches: a line, a ball around it, a slice in front of it or a box in front of it" ),
+		ROWS_FIELD ( lathe::attack_rule, reach, .least = 0.0, .tip = "How far it reaches; the radius of a ball or a slice" ),
+		ROWS_FIELD ( lathe::attack_rule, wide, .least = 0.0, .tip = "Degrees of a slice, or the width of a box" ),
+		ROWS_FIELD ( lathe::attack_rule, tall, .least = 0.0, .tip = "The height of a slice or a box in 3D" ),
+		ROWS_FIELD ( lathe::attack_rule, ahead, .tip = "How far in front the shape starts" ),
+		ROWS_FIELD ( lathe::attack_rule, lift, .tip = "How far above its place a target is aimed at, in 3D" ),
+		ROWS_FIELD ( lathe::attack_rule, order, .names = rows_names < lathe::attack_order > ( ), .tip = "Whom it takes first when there are more than most" ),
+		ROWS_FIELD ( lathe::attack_rule, most, .least = 0.0, .tip = "How many it hits at most" ),
+		ROWS_FIELD ( lathe::attack_rule, layers, .tip = "A mask of the collider layers it hits" ),
+		ROWS_FIELD ( lathe::attack_rule, hides, .tip = "A mask of the collider layers one can hide behind; 0 goes through walls" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::effect > [ ] = {
 
 		ROWS_FIELD ( lathe::effect, name ),

@@ -8544,6 +8544,7 @@
   <ItemGroup>
     <ClInclude Include="sdk\lathe\animation.h" />
     <ClInclude Include="sdk\lathe\assets.h" />
+    <ClInclude Include="sdk\lathe\attacks.h" />
     <ClInclude Include="sdk\lathe\awards.h" />
     <ClInclude Include="sdk\lathe\bags.h" />
     <ClInclude Include="sdk\lathe\basics.h" />

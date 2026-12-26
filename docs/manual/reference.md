@@ -4,6 +4,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 
 - [animation.h](#animationh)
 - [assets.h](#assetsh)
+- [attacks.h](#attacksh)
 - [awards.h](#awardsh)
 - [bags.h](#bagsh)
 - [basics.h](#basicsh)
@@ -559,6 +560,37 @@ What one field of a row holds
 | `number` | `double` | `0.0` | Its number |
 | `words` | `const char*` | `""` | Its words, or the name of its choice |
 | `file` | `asset` |  | Its file |
+
+## attacks.h
+
+### attack_target
+
+Something an attack hits
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `who` | `entity` |  | The entity |
+| `point` | `vector3` |  | Where it is hit |
+| `normal` | `vector3` |  | The way back to the attacker, or out of the surface for a line |
+| `distance` | `float` | `0.0f` | How far away it is |
+| `score` | `float` | `0.0f` | What `score` gave for it |
+| `surface` | `uint32_t` | `0` | What it is made of there |
+
+### attack_targets
+
+```cpp
+int32_t attack_targets ( const rays& sight, const attack_rule& rule, vector3 from, quaternion turn, entity by, attack_target* out, int32_t most, const keeper& keep, const scorer& score )
+```
+
+Picks what an attack hits in 3D, in order; gives how many. `keep` says for an entity whether it counts, and `score` gives its number for the order
+
+### attack_targets_2d
+
+```cpp
+int32_t attack_targets_2d ( const rays& sight, const attack_rule& rule, vector2 from, float angle, entity by, attack_target* out, int32_t most, const keeper& keep, const scorer& score )
+```
+
+The same in 2D, with the angle it faces
 
 ## awards.h
 
@@ -5460,6 +5492,46 @@ Where an ability is
 | `ABILITY_CASTS` | It winds up |
 | `ABILITY_STRIKES` | It strikes, for one tick |
 | `ABILITY_LASTS` | It goes on after the strike |
+
+### attack_shape
+
+What an attack reaches
+
+| Value | What it does |
+| --- | --- |
+| `ATTACK_LINE` | Everything along a line, as a shot |
+| `ATTACK_BALL` | Everything around it, as an explosion |
+| `ATTACK_ARC` | A slice in front, as a swing |
+| `ATTACK_BOX` | A box in front, as a thrust |
+
+### attack_order
+
+Whom an attack takes first
+
+| Value | What it does |
+| --- | --- |
+| `ATTACK_NEAREST` | The nearest |
+| `ATTACK_FARTHEST` | The farthest |
+| `ATTACK_FRONT` | The one closest to the middle of its aim |
+| `ATTACK_LEAST` | The one with the lowest score |
+| `ATTACK_MOST` | The one with the highest score |
+
+### attack_rule
+
+Describes how an attack picks what it hits
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `shape` | `uint32_t` | `ATTACK_ARC` | What it reaches: a line, a ball around it, a slice in front of it or a box in front of it |
+| `reach` | `float` | `2.0f` | How far it reaches; the radius of a ball or a slice |
+| `wide` | `float` | `90.0f` | Degrees of a slice, or the width of a box |
+| `tall` | `float` | `2.0f` | The height of a slice or a box in 3D |
+| `ahead` | `float` | `0.0f` | How far in front the shape starts |
+| `lift` | `float` | `1.0f` | How far above its place a target is aimed at, in 3D |
+| `order` | `uint32_t` | `ATTACK_NEAREST` | Whom it takes first when there are more than most |
+| `most` | `int32_t` | `8` | How many it hits at most |
+| `layers` | `uint32_t` | `0xFFFFFFFFu` | A mask of the collider layers it hits |
+| `hides` | `uint32_t` | `1` | A mask of the collider layers one can hide behind; 0 goes through walls |
 
 ### ability_rule
 

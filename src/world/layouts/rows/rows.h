@@ -159,6 +159,9 @@ namespace world {
 	inline constexpr row_shape rows_shape < lathe::input_mark > = { field_kind::RECORD, &type_registry::input_mark };
 
 	template < >
+	inline constexpr row_shape rows_shape < lathe::attack_rule > = { field_kind::RECORD, &type_registry::attack_rule };
+
+	template < >
 	inline constexpr row_shape rows_shape < lathe::nav_leap > = { field_kind::RECORD, &type_registry::nav_leap };
 
 	template < >

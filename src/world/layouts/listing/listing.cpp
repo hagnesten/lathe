@@ -139,6 +139,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::bag_slot, bag_slot, .role = type_role::VALUE ),
 	ROWS_TYPE ( lathe::bag, bag, .replicated = true ),
 	ROWS_TYPE ( lathe::pickup, pickup, .replicated = true ),
+	ROWS_TYPE ( lathe::attack_rule, attack_rule, .role = type_role::VALUE ),
 	ROWS_TYPE ( lathe::stat, stat, .role = type_role::VALUE ),
 	ROWS_TYPE ( lathe::stats, stats, .replicated = true ),
 	ROWS_TYPE ( lathe::effect, effect, .role = type_role::VALUE ),

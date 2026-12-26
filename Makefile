@@ -2228,6 +2228,7 @@ SOURCES = \
 HEADERS = \
 	sdk/lathe/animation.h \
 	sdk/lathe/assets.h \
+	sdk/lathe/attacks.h \
 	sdk/lathe/awards.h \
 	sdk/lathe/bags.h \
 	sdk/lathe/basics.h \

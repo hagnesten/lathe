@@ -246,6 +246,40 @@ namespace lathe {
 
 	};
 
+	enum attack_shape : uint32_t {
+
+		ATTACK_LINE = 0,
+		ATTACK_BALL = 1,
+		ATTACK_ARC = 2,
+		ATTACK_BOX = 3
+
+	};
+
+	enum attack_order : uint32_t {
+
+		ATTACK_NEAREST = 0,
+		ATTACK_FARTHEST = 1,
+		ATTACK_FRONT = 2,
+		ATTACK_LEAST = 3,
+		ATTACK_MOST = 4
+
+	};
+
+	struct attack_rule {
+
+		uint32_t shape = ATTACK_ARC;
+		float reach = 2.0f;
+		float wide = 90.0f;
+		float tall = 2.0f;
+		float ahead = 0.0f;
+		float lift = 1.0f;
+		uint32_t order = ATTACK_NEAREST;
+		int32_t most = 8;
+		uint32_t layers = 0xFFFFFFFFu;
+		uint32_t hides = 1;
+
+	};
+
 	struct ability_rule {
 
 		float cast = 0.0f;

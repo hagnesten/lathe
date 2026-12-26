@@ -1588,6 +1588,35 @@ ability_state.ABILITY_BEGINS "It was used since the last tick"
 ability_state.ABILITY_CASTS "It winds up"
 ability_state.ABILITY_STRIKES "It strikes, for one tick"
 ability_state.ABILITY_LASTS "It goes on after the strike"
+attack_shape "What an attack reaches"
+attack_shape.ATTACK_LINE "Everything along a line, as a shot"
+attack_shape.ATTACK_BALL "Everything around it, as an explosion"
+attack_shape.ATTACK_ARC "A slice in front, as a swing"
+attack_shape.ATTACK_BOX "A box in front, as a thrust"
+attack_order "Whom an attack takes first"
+attack_order.ATTACK_NEAREST "The nearest"
+attack_order.ATTACK_FARTHEST "The farthest"
+attack_order.ATTACK_FRONT "The one closest to the middle of its aim"
+attack_order.ATTACK_LEAST "The one with the lowest score"
+attack_order.ATTACK_MOST "The one with the highest score"
+attack_rule "Describes how an attack picks what it hits"
+attack_targets "Picks what an attack hits in 3D, in order; gives how many. `keep` says for an entity whether it counts, and `score` gives its number for the order"
+attack_targets_2d "The same in 2D, with the angle it faces"
+attack_target "Something an attack hits"
+attack_target.who "The entity"
+attack_target.point "Where it is hit"
+attack_target.normal "The way back to the attacker, or out of the surface for a line"
+attack_target.distance "How far away it is"
+attack_target.score "What `score` gave for it"
+attack_target.surface "What it is made of there"
+attack_everyone inner
+attack_unscored inner
+attack_place inner
+attack_before inner
+attack_touched inner
+attack_cast inner
+attack_front inner
+attack_pick inner
 ability_rule "Describes an ability"
 ability_rule.cast "Seconds it winds up before it strikes"
 ability_rule.lasts "Seconds it goes on after the strike"
