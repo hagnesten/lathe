@@ -700,6 +700,26 @@ report.warning "Writes a warning"
 report.fault "Writes a fault"
 report.check "Says whether something holds, and writes a fault with its file and line when it does not"
 report_spot inner
+sketch_kind inner
+sketch_point inner
+sketch_shape inner
+sketch "A parameter of a system on the tick or in the frame: draws in the world to show what the system does. Left out of shipped games unless the project asks for it"
+sketch.at inner
+sketch.pen inner
+sketch.named "The same with a name, to turn it on and off by; without one it is the system's"
+sketch.of "The same about an entity, to filter by"
+sketch.lasting "The same shown for so many seconds; without it until the next tick, or the next frame"
+sketch.colored "The same in a color; without one each name has its own"
+sketch.over "The same shown in full through what stands in front of it"
+sketch.on "Whether its name is on, to skip work only a sketch needs"
+sketch.line "Draws a line"
+sketch.arrow "Draws a line with a head at its end"
+sketch.box "Draws a box around a middle, or a rectangle with a size of two numbers"
+sketch.sphere "Draws a sphere, or a circle at a 2D place"
+sketch.text "Draws words above a place. `{}` in them is filled with the values that follow"
+sketch.graph "Draws a curve through numbers in a small frame above a place"
+sketch.between inner
+sketch.add inner
 save_act inner
 save_facts "One saved game, from `saves.look`"
 save_facts.slot "The name it was saved under"

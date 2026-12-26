@@ -5,6 +5,7 @@
 #include "stock/formats/lines/lines.h"
 #include "content/intros/intros.h"
 #include "content/parts/parts.h"
+#include "play/sketches/sketches.h"
 #include "play/timing/timing.h"
 #include "net/sessions/rules/rules.h"
 #include "play/meeting/meeting.h"
@@ -43,6 +44,7 @@ namespace ship {
 		int32_t height = 720;
 		bool windowed = false;
 		stock::text console;
+		play::sketch_shipped sketches = play::sketch_shipped::OUT;
 		play::timing time;
 		net::session_rules rules;
 		bool server = false;

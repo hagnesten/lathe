@@ -1439,6 +1439,8 @@ SOURCES = \
 	src/play/shelf/shelf.cpp \
 	src/play/silvering/silvering.cpp \
 	src/play/singling/singling.cpp \
+	src/play/sketch_looks/sketch_looks.cpp \
+	src/play/sketches/sketches.cpp \
 	src/play/sliding/sliding.cpp \
 	src/play/sloshing/sloshing.cpp \
 	src/play/slots/slots.cpp \
@@ -1957,6 +1959,7 @@ SOURCES = \
 	src/workshop/shooting/shooting.cpp \
 	src/workshop/singles/singles.cpp \
 	src/workshop/skeletons/skeletons.cpp \
+	src/workshop/sketchbook/sketchbook.cpp \
 	src/workshop/sketching/sketching.cpp \
 	src/workshop/spanning/spanning.cpp \
 	src/workshop/splitting/splitting.cpp \
@@ -2085,6 +2088,7 @@ SOURCES = \
 	src/workshop/views/ship/ship.cpp \
 	src/workshop/views/shortcuts/shortcuts.cpp \
 	src/workshop/views/singles/singles.cpp \
+	src/workshop/views/sketches/sketches.cpp \
 	src/workshop/views/space/space.cpp \
 	src/workshop/views/spread/spread.cpp \
 	src/workshop/views/stances/stances.cpp \
@@ -2183,6 +2187,8 @@ HEADERS = \
 	sdk/lathe/report.h \
 	sdk/lathe/rotations.h \
 	sdk/lathe/saves.h \
+	sdk/lathe/sketch.h \
+	sdk/lathe/sketching.h \
 	sdk/lathe/sound.h \
 	sdk/lathe/sounds.h \
 	sdk/lathe/storage.h \
@@ -3583,6 +3589,8 @@ HEADERS = \
 	src/play/shelf/shelf.h \
 	src/play/silvering/silvering.h \
 	src/play/singling/singling.h \
+	src/play/sketch_looks/sketch_looks.h \
+	src/play/sketches/sketches.h \
 	src/play/sliding/sliding.h \
 	src/play/sloshing/sloshing.h \
 	src/play/slots/slots.h \
@@ -4119,6 +4127,7 @@ HEADERS = \
 	src/workshop/shooting/shooting.h \
 	src/workshop/singles/singles.h \
 	src/workshop/skeletons/skeletons.h \
+	src/workshop/sketchbook/sketchbook.h \
 	src/workshop/sketching/sketching.h \
 	src/workshop/spanning/spanning.h \
 	src/workshop/splitting/splitting.h \
@@ -4247,6 +4256,7 @@ HEADERS = \
 	src/workshop/views/ship/ship.h \
 	src/workshop/views/shortcuts/shortcuts.h \
 	src/workshop/views/singles/singles.h \
+	src/workshop/views/sketches/sketches.h \
 	src/workshop/views/space/space.h \
 	src/workshop/views/spread/spread.h \
 	src/workshop/views/stances/stances.h \

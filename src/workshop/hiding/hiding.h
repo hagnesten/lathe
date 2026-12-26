@@ -22,6 +22,8 @@ namespace workshop {
 		stock::list < stock::text > hidden_layers;
 		stock::list < stock::text > locked_layers;
 		view_grid grid;
+		bool sketches_hidden = false;
+		stock::list < stock::text > sketches_off;
 
 	};
 

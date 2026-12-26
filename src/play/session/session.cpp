@@ -27,6 +27,7 @@
 #include "play/tilework/tilework.h"
 #include "play/watching/watching.h"
 #include "play/interface/interface.h"
+#include "play/sketch_looks/sketch_looks.h"
 #include "graphics/showing/showing.h"
 #include "os/time/clock/clock.h"
 #include "code/live/session/session.h"
@@ -167,6 +168,11 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.mark = recording_mark;
 	state.host.output.teller = &state.telling;
 	state.host.output.report = telling_hear;
+	state.host.output.sketcher = &state.sketches;
+	state.host.output.sketch_on = sketches_wanted;
+	state.host.output.sketch = sketches_hear;
+	state.sketches.hushed = &state.hearing.hushed;
+	state.sketches.remembering = state.remembering;
 	play_systems ( state.plan, state.host.output, state.in->types );
 	timing_apply ( state.time, state.plan );
 	content::holding_grace ( static_cast < int64_t > ( state.time.keep * 1.0e9 ) );
@@ -229,6 +235,8 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	telling_clear ( state.telling );
 	staying_clear ( state.staying );
 	state.telling.told = state.ticks;
+	sketches_clear ( state.sketches );
+	state.sketches.now = state.ticks;
 	state.lost_changes = 0;
 	state.problem = stock::text ( );
 	state.past = play_past ( );
@@ -463,6 +471,7 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 
 	play_speak ( state );
 	hearing_begin ( state.hearing, state.ticks + 1, hearing_moment::TICK );
+	sketches_again ( state.sketches, state.ticks + 1 );
 
 	bool ran = world::schedule_run_phase ( state.plan, *state.in, world::phase::INPUT, state.crew ) && world::schedule_tick ( state.plan, *state.in, state.crew );
 
@@ -495,6 +504,7 @@ void play::play_told ( play_state& state ) {
 	}
 
 	telling_ran ( state.telling, *state.in );
+	sketches_ran ( state.sketches, *state.in );
 
 }
 
@@ -541,6 +551,7 @@ void play::play_remember ( play_state& state, const lathe::input& used ) {
 	past.shared = stock::move ( shared );
 	past.first += static_cast < int64_t > ( dropped ) * PLAY_MARK_EVERY;
 	altering_forget ( past, past.first, past.last );
+	sketches_forget_before ( state.sketches, past.first );
 
 }
 
@@ -562,6 +573,7 @@ void play::play_forget_after ( play_state& state, int64_t tick ) {
 	past.last = tick;
 	altering_forget ( past, past.first, tick );
 	telling_forget_after ( state.telling, tick );
+	sketches_forget_after ( state.sketches, tick );
 	staying_forget_after ( state.staying, tick );
 
 }
@@ -600,6 +612,7 @@ bool play::play_rewind ( play_state& state, int64_t tick, stock::text& why ) {
 	}
 
 	state.ticks = past.first + mark * PLAY_MARK_EVERY;
+	state.sketches.now = state.ticks;
 	state.holds.clear ( );
 	recording_cut ( state, tick );
 
@@ -769,6 +782,8 @@ bool play::play_resume ( play_state& state, const stock::list < uint8_t >& saved
 	state.smooth = world::smoothing ( );
 	state.ticks = step.number;
 	state.telling.told = state.ticks;
+	sketches_clear ( state.sketches );
+	state.sketches.now = state.ticks;
 	state.past = play_past ( );
 	state.past.first = state.ticks;
 	state.past.last = state.ticks;
@@ -910,7 +925,16 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 	graphics::canvas_transform_push ( paint, shift );
 	world::schedule_run_phase ( plan, in, world::phase::FRAME, nullptr );
+
+	sketches_state* sketched = static_cast < sketches_state* > ( host.output.sketcher );
+
+	if ( sketched )
+		sketches_framed ( *sketched, in );
+
 	world::schedule_run_phase ( plan, in, world::phase::DRAW, nullptr );
+
+	if ( sketched )
+		sketch_looks_show ( *sketched, in, screen.font, screen.face, width, height, paint );
 
 	if ( host.output.control_read == gripping_read )
 		gripping_shown ( *static_cast < play_state* > ( host.output.desk ) );
@@ -1054,6 +1078,7 @@ void play::play_stop ( play_state& state ) {
 	state.paused = false;
 	state.holds.clear ( );
 	state.past = play_past ( );
+	sketches_clear ( state.sketches );
 	state.tape = world::world_replay ( );
 	state.recording = false;
 	state.watch = play_watch ( );

@@ -53,6 +53,7 @@ namespace ship {
 		int32_t height = 720;
 		bool windowed = false;
 		stock::text console;
+		play::sketch_shipped sketches = play::sketch_shipped::OUT;
 		play::timing time;
 		net::session_rules rules;
 		content::check_levels checks;

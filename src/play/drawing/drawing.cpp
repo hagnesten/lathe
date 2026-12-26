@@ -10,6 +10,7 @@
 #include "play/quality/quality.h"
 #include "play/zones/zones.h"
 #include "play/decals/decals.h"
+#include "play/sketch_looks/sketch_looks.h"
 #include "play/splats/splats.h"
 #include "play/filtering/filtering.h"
 #include "play/livening/livening.h"
@@ -944,6 +945,7 @@ void play::drawing_meshes ( world::system_context& context ) {
 	float height = static_cast < float > ( facts.height );
 	int32_t count = drawing_seats ( in, in.types.camera_3d, seats );
 	lathe::quality_3d quality = quality_find ( in );
+	sketch_part sketched = output->sketcher ? sketch_looks_part ( in, false ) : sketch_part::EVERY;
 
 	if ( count > 0 ) {
 
@@ -979,6 +981,10 @@ void play::drawing_meshes ( world::system_context& context ) {
 		drawing_view_fill ( in, eye, box.width / box.height, kept, view );
 		quality_light ( quality, view.light );
 		view.time = facts.time;
+
+		if ( output->sketcher )
+			sketch_looks_solid ( *static_cast < const sketches_state* > ( output->sketcher ), sketched, eye.place, view );
+
 		output->scene ( output->given, view, box.left, box.top, box.width, box.height );
 
 	}

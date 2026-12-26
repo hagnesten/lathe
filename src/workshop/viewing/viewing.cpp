@@ -35,6 +35,7 @@
 #include "workshop/views/settings/settings.h"
 #include "workshop/views/sharing/sharing.h"
 #include "workshop/views/ship/ship.h"
+#include "workshop/views/sketches/sketches.h"
 #include "workshop/views/shortcuts/shortcuts.h"
 #include "workshop/views/states/states.h"
 #include "workshop/views/input/input.h"
@@ -96,7 +97,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::TREE, "tree", "Tree", "Art", gui::glyph::TREE, view_home::MIDDLE, views_tree },
 	{ dock_view::LANGUAGES, "languages", "Languages", "Project", gui::glyph::GLOBE, view_home::MIDDLE, views_languages },
 	{ dock_view::NOTES, "notes", "Notes", "Project", gui::glyph::FLAG, view_home::BELOW, views_notes },
-	{ dock_view::TESTS, "tests", "Tests", "Code", gui::glyph::CHECK, view_home::BELOW, views_trials }
+	{ dock_view::TESTS, "tests", "Tests", "Code", gui::glyph::CHECK, view_home::BELOW, views_trials },
+	{ dock_view::SKETCHES, "sketches", "Sketches", "Debug", gui::glyph::OUTLINE, view_home::BELOW, views_sketches }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

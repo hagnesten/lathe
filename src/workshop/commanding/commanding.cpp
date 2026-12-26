@@ -59,7 +59,7 @@ bool workshop::commanding_list ( action_context& at, const action_values& given,
 	stock::list < play::typing_entry > found;
 	stock::writer lines;
 
-	play::typing_offers ( *at.play->in, stock::text ( given.get ( "search" ) ), found );
+	play::typing_offers ( *at.play, stock::text ( given.get ( "search" ) ), found );
 
 	for ( const play::typing_entry& one : found ) {
 

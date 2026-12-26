@@ -88,6 +88,7 @@ namespace code {
 		PHOTOS,
 		REPLAY,
 		REPORT,
+		SKETCH,
 		ASSETS,
 		ROWS,
 		RAYS,

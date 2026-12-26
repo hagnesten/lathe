@@ -108,7 +108,9 @@ void workshop::hiding_read ( const stock::text& folder, hiding_state& out ) {
 
 		bool hidden = stock::lines_word_is ( document, line, 0, "hidden" );
 		bool locked = stock::lines_word_is ( document, line, 0, "locked" );
-		stock::list < stock::text >* names = stock::lines_word_is ( document, line, 0, "pick" ) ? &out.pick_only : stock::lines_word_is ( document, line, 0, "hidden_layers" ) ? &out.hidden_layers : stock::lines_word_is ( document, line, 0, "locked_layers" ) ? &out.locked_layers : nullptr;
+		stock::list < stock::text >* names = stock::lines_word_is ( document, line, 0, "pick" ) ? &out.pick_only : stock::lines_word_is ( document, line, 0, "hidden_layers" ) ? &out.hidden_layers : stock::lines_word_is ( document, line, 0, "locked_layers" ) ? &out.locked_layers : stock::lines_word_is ( document, line, 0, "sketches_off" ) ? &out.sketches_off : nullptr;
+
+		out.sketches_hidden = out.sketches_hidden || stock::lines_word_is ( document, line, 0, "sketches_hidden" );
 
 		for ( int32_t i = 1; i < stock::lines_tokens ( document, line ); i++ ) {
 
@@ -190,6 +192,14 @@ bool workshop::hiding_write ( const stock::text& folder, const hiding_state& sta
 	hiding_names ( out, "pick", state.pick_only );
 	hiding_names ( out, "hidden_layers", state.hidden_layers );
 	hiding_names ( out, "locked_layers", state.locked_layers );
+	hiding_names ( out, "sketches_off", state.sketches_off );
+
+	if ( state.sketches_hidden ) {
+
+		stock::lines_word ( out, "sketches_hidden" );
+		stock::lines_end ( out );
+
+	}
 
 	const double grid [ HIDING_GRID ] = { state.grid.at [ 0 ], state.grid.at [ 1 ], state.grid.at [ 2 ], state.grid.turn.x, state.grid.turn.y, state.grid.turn.z, state.grid.turn.w };
 	bool placed = false;

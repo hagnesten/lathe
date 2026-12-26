@@ -144,6 +144,8 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	prompting_start ( state.prompt, state.game.console );
 	state.screen.font = &state.font;
 	state.play.remembering = false;
+	state.play.sketches.on = state.game.sketches != play::sketch_shipped::OUT;
+	state.play.sketches.choice.off = state.game.sketches == play::sketch_shipped::HIDDEN;
 	state.online.given = &state;
 	state.online.dress = player_dress;
 	state.online.load = player_scene;

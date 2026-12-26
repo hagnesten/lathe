@@ -358,6 +358,9 @@ void play::typing_run ( play_state& state, const stock::text& line, typing_answe
 
 	out = typing_answer ( );
 
+	if ( typing_sketches ( state, line, out ) )
+		return;
+
 	if ( !altering_open ( state, out.words ) )
 		return;
 
@@ -416,12 +419,78 @@ void play::typing_entries ( const world::world& in, stock::list < typing_entry >
 
 }
 
-void play::typing_offers ( const world::world& in, const stock::text& begun, stock::list < typing_entry >& out ) {
+bool play::typing_sketches ( play_state& state, const stock::text& line, typing_answer& out ) {
+
+	const char* prefix = SKETCHES_WORD ".";
+	stock::list < typing_word > words;
+	stock::text why;
+
+	if ( !state.sketches.on || !line.starts ( SKETCHES_WORD ) || !typing_split ( line, words, why ) || words.empty ( ) || !words [ 0 ].name.empty ( ) )
+		return false;
+
+	const stock::text& first = words [ 0 ].value;
+	bool every = first == SKETCHES_WORD;
+
+	if ( !every && !first.starts ( prefix ) )
+		return false;
+
+	stock::text name = every ? stock::text ( ) : first.part ( stock::length ( prefix ), first.size ( ) - stock::length ( prefix ) );
+	bool known = every || sketches_off ( state.sketches.choice, name );
+
+	for ( const sketch_name& one : state.sketches.names )
+		known = known || one.name == name;
+
+	if ( !known ) {
+
+		out.words = stock::writer ( ).add ( "nothing has drawn under the name " ).add ( name ).take ( );
+
+		return true;
+
+	}
+
+	if ( words.count ( ) > 2 || ( words.count ( ) == 2 && !( words [ 1 ].value == "on" ) && !( words [ 1 ].value == "off" ) ) ) {
+
+		out.words = stock::writer ( ).add ( first ).add ( " is on or off" ).take ( );
+
+		return true;
+
+	}
+
+	if ( words.count ( ) == 2 ) {
+
+		sketch_choice choice = state.sketches.choice;
+
+		sketches_turn ( choice, name, words [ 1 ].value == "on" );
+		sketches_choose ( state.sketches, choice );
+
+	}
+
+	bool off = every ? state.sketches.choice.off : sketches_off ( state.sketches.choice, name );
+
+	out.fine = true;
+	out.words = stock::writer ( ).add ( first ).add ( off ? " is off" : " is on" ).take ( );
+
+	return true;
+
+}
+
+void play::typing_offers ( const play_state& state, const stock::text& begun, stock::list < typing_entry >& out ) {
 
 	stock::list < typing_entry > every;
 
 	out.clear ( );
-	typing_entries ( in, every );
+	typing_entries ( *state.in, every );
+
+	if ( state.sketches.on ) {
+
+		const sketch_choice& choice = state.sketches.choice;
+
+		every.push ( { stock::text ( SKETCHES_WORD ), stock::text ( "Shows or hides everything systems sketch in the world" ), stock::text ( choice.off ? "off" : "on" ) } );
+
+		for ( const sketch_name& one : state.sketches.names )
+			every.push ( { stock::writer ( ).add ( SKETCHES_WORD "." ).add ( one.name ).take ( ), stock::text ( "Shows or hides the sketches of this name" ), stock::text ( one.on ? "on" : "off" ) } );
+
+	}
 
 	for ( int32_t inside = 0; inside < 2; inside++ )
 		for ( typing_entry& one : every )

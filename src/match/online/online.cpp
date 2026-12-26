@@ -434,6 +434,7 @@ bool match::online_connect ( online& of, int64_t now ) {
 	own.aloud = of.alone->aloud;
 	own.minding.owner = &play::minding_of ( *of.alone );
 	play::play_controls_share ( *of.alone, own );
+	play::sketches_share ( of.alone->sketches, own.sketches );
 
 	if ( of.dress )
 		of.dress ( of.given, own );

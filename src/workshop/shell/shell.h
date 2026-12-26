@@ -686,6 +686,8 @@ namespace workshop {
 		stock::text notes_search;
 		errors_view errors;
 		log_view logbook;
+		bool sketches_names_folded = false;
+		bool sketches_drawn_folded = false;
 		stock::list < stock::text > output_build;
 		stock::list < stock::text > output_checks;
 		stock::list < stock::text > output_flawed;

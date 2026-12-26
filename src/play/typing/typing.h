@@ -59,7 +59,9 @@ namespace play {
 
 	void typing_entries ( const world::world& in, stock::list < typing_entry >& out );
 
-	void typing_offers ( const world::world& in, const stock::text& begun, stock::list < typing_entry >& out );
+	bool typing_sketches ( play_state& state, const stock::text& line, typing_answer& out );
+
+	void typing_offers ( const play_state& state, const stock::text& begun, stock::list < typing_entry >& out );
 
 	bool typing_before ( const typing_entry& a, const typing_entry& b );
 

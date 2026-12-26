@@ -1,3 +1,4 @@
+#include "workshop/views/sketches/sketches.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/notes/notes.h"
 #include "workshop/views/physics/physics.h"
@@ -516,6 +517,9 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 	}
 
 	views_physics_draw_flat ( made, *in, paint, x, y, width, height );
+
+	if ( made.play.playing )
+		views_sketches_flat ( made, paint, x, y, width, height );
 
 	if ( made.scene.band.active ) {
 

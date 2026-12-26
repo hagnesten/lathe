@@ -6,7 +6,7 @@
 #include "stock/formats/lines/lines.h"
 
 #define DOCK_NONE -1
-#define DOCK_VIEWS 48
+#define DOCK_VIEWS 49
 #define DOCK_WORKSPACES 6
 #define DOCK_NEW_SIZE 320.0f
 #define DOCK_LEAST 120.0f
@@ -68,7 +68,8 @@ namespace workshop {
 		TREE,
 		LANGUAGES,
 		NOTES,
-		TESTS
+		TESTS,
+		SKETCHES
 
 	};
 

@@ -81,6 +81,7 @@ bool play::watching_show ( play_state& state, int32_t index, stock::text& why ) 
 
 	state.watch.index = index;
 	state.ticks = world::reel_tick ( shown, index );
+	state.sketches.now = state.ticks;
 
 	return true;
 

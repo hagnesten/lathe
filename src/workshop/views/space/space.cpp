@@ -1,9 +1,11 @@
+#include "workshop/views/sketches/sketches.h"
 #include "workshop/views/space/space.h"
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
 #include "graphics/baked/dotting/dotting.h"
 #include "match/hosted/hosted.h"
 #include "match/joined/joined.h"
+#include "play/sketch_looks/sketch_looks.h"
 #include "play/doll_lines/doll_lines.h"
 #include "play/joint_lines/joint_lines.h"
 #include "play/break_looks/break_looks.h"
@@ -1015,6 +1017,9 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 		views_physics_draw_solid ( made, open, eye, view.over_lines );
 
+		if ( made.play.playing )
+			play::sketch_looks_solid ( made.play.sketches, play::sketch_part::EVERY, origin, view );
+
 		if ( !chopping && chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) ) {
 
 			world::placed_transform placed = play::drawing_place ( *in, chosen );
@@ -1069,6 +1074,9 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 	if ( made.scene.handling.id && made.scene.handling.moved )
 		views_scene_tag ( made, paint, views_space_amount ( made.scene.handling ).get ( ), made.ui.pointer.x + SPACE_TAG_GAP, made.ui.pointer.y - SPACE_TAG_GAP, x + width );
+
+	if ( made.play.playing )
+		views_sketches_solid ( made, eye, view.view_projection, paint, x, y, width, height );
 
 	if ( in )
 		views_notes_draw ( made, *in, paint, x, y, width, height );

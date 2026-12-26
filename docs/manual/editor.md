@@ -556,7 +556,7 @@ Each hierarchy row has an eye and a lock at its right end, shown while the point
 | `view_show_all` | Shows every hidden entity and [layer](#layers) again; locks stay. Edit > Show all, Shift+H |
 | `pick_filter components="mesh_3d shape_2d"` | Lets only entities with one of those components be picked in the scene views; none lets everything be picked again. A name that is not a component is refused |
 
-What is hidden, locked and filtered is kept per project in `view.lines` in the project's folder, beside the project file, so it is the same when the project opens again and is never part of a scene. The file holds a `lathe view 1` line, then a `hidden` line and a `locked` line of entity ids and a `pick` line of component names in quotes. The ids the editor makes are random 64-bit numbers, so one file serves every scene of the project.
+What is hidden, locked and filtered is kept per project in `view.lines` in the project's folder, beside the project file, so it is the same when the project opens again and is never part of a scene. The file holds a `lathe view 1` line, then a `hidden` line and a `locked` line of entity ids, a `pick` line of component names in quotes, and a `sketches_off` line of the names of [sketches](#sketches) that are off, or a `sketches_hidden` line when all are. The ids the editor makes are random 64-bit numbers, so one file serves every scene of the project.
 
 ### Layers
 
@@ -1059,6 +1059,7 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Code | Back to Lathe's colors and size | `code_colors_reset` |
 | Project | Name, scene, code folder, controls (action file), mixer, shared cache ([importing.md](importing.md#the-cache)), window width and height, full screen or a window to start in, players, compiler | `project_set field=width value=1920`, `project_set field=screen value=window` |
 | Project | Pictures: how carefully they are [packed](materials.md#packed-pictures) | `project_set field=pictures value=best` |
+| Project | Sketches in the shipped game: [left out, hidden or shown](ship.md#sketches-in-a-shipped-game) | `project_set field=sketches value=hidden` |
 | Project | File checks ([importing.md](importing.md#checks)) | `project_set field=check_missing value=stop` |
 | Project | Memory budgets for each kind of memory ([profiler.md](profiler.md#memory-budgets)) | `project_set field=memory.sound value=64` |
 | Project | Vault for large files ([importing.md](importing.md#large-files-outside-version-control)) | `project_set field=vault value=../vault` |
@@ -1226,6 +1227,22 @@ Pause on errors, on the right of the bar, pauses the game after a tick that wrot
 | `play_log_pause on=on` | Pauses the game after a tick with an error; `on=off` lets it go on, and without a value it switches over |
 | `play_log level=warning search=door last=20` | Returns the newest lines of the log, oldest first; `side="player 1"` reads a player's in a networked game |
 | `play_log_clear` | Empties the log |
+
+### Sketches
+
+![The Sketches view under the Game view: the names a system draws under, each with a switch, and what is drawn at this tick](../media/sketches.png)
+
+What the game's systems [sketch in the world](simulation.md#sketching-in-the-world) shows in the Game view and in the Scene view, in 2D and 3D. The Sketches view (`src/workshop/views/sketches`) lists it. Names has a switch for each name, its color and how many it draws now. Drawn at this tick has every sketch with its kind, name, system, entity, place or words, and the ticks it still shows, newest first; a click on one selects its entity. Draw turns all of them on or off. The list of systems and Selected only show one system's sketches, those about one entity, or both together; what they leave out is still kept. In a networked game the view and the pictures can show what the server draws in place of what each player's game draws.
+
+On the [timeline](#rewind) the view and the pictures show what was drawn at the tick it stands on. Systems of the `frame` phase run for the Game view, so theirs show when it does. The names that are off are remembered for the project, only for you.
+
+| Action | Does |
+| --- | --- |
+| `play_sketches name=sight last=20` | Returns what is drawn at the tick the game is on, oldest first |
+| `play_sketch name=sight on=off` | Turns one name off or on, or all without a name; without `on` it switches over |
+| `play_sketch_filter system=aim entity=@5 side=server` | Shows only that system's, that entity's or the server's; without arguments all of them |
+| `play_sketch_clear` | Forgets every sketch that is kept |
+| `play_sketches_show` | Opens the Sketches view |
 
 ### Find All References
 

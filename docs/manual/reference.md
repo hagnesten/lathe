@@ -29,6 +29,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [report.h](#reporth)
 - [rotations.h](#rotationsh)
 - [saves.h](#savesh)
+- [sketching.h](#sketchingh)
 - [sound.h](#soundh)
 - [sounds.h](#soundsh)
 - [storage.h](#storageh)
@@ -4946,6 +4947,27 @@ One saved game, from `saves.look`
 | `tick` | `int64_t` | `0` | The tick it was saved in |
 | `written` | `int64_t` | `0` | When it was saved |
 | `size` | `int64_t` | `0` | Its size, in bytes |
+
+## sketching.h
+
+### sketch
+
+A parameter of a system on the tick or in the frame: draws in the world to show what the system does. Left out of shipped games unless the project asks for it
+
+| Method | What it does |
+| --- | --- |
+| `sketch named ( const char* name )` | The same with a name, to turn it on and off by; without one it is the system's |
+| `sketch of ( entity who )` | The same about an entity, to filter by |
+| `sketch lasting ( float seconds )` | The same shown for so many seconds; without it until the next tick, or the next frame |
+| `sketch colored ( const vector4& color )` | The same in a color; without one each name has its own |
+| `sketch over ( )` | The same shown in full through what stands in front of it |
+| `bool on ( )` | Whether its name is on, to skip work only a sketch needs |
+| `void line ( const sketch_point& from, const sketch_point& to )` | Draws a line |
+| `void arrow ( const sketch_point& from, const sketch_point& to )` | Draws a line with a head at its end |
+| `void box ( const sketch_point& middle, const vector3& size, const quaternion& turn )`<br>`void box ( const sketch_point& middle, const vector2& size, float angle )` | Draws a box around a middle, or a rectangle with a size of two numbers |
+| `void sphere ( const sketch_point& middle, float radius )` | Draws a sphere, or a circle at a 2D place |
+| `void text ( const sketch_point& where, const char* words, const kinds&  )` | Draws words above a place. `{}` in them is filled with the values that follow |
+| `void graph ( const sketch_point& where, const float* values, int32_t count, float least, float most )` | Draws a curve through numbers in a small frame above a place |
 
 ### photo_facts
 

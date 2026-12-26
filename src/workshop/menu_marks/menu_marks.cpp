@@ -27,6 +27,7 @@ constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 	{ "Turned sprites", gui::glyph::ORBIT },
 	{ "Inspect", gui::glyph::INSPECTOR },
 	{ "Log", gui::glyph::SPEECH },
+	{ "Sketches", gui::glyph::OUTLINE },
 	{ "Network", gui::glyph::NETWORK },
 	{ "Preview", gui::glyph::PHONE },
 	{ "Recordings", gui::glyph::REPLAY },

@@ -18,7 +18,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 	for ( const project_text& one : project_texts )
 		fields.add ( one.field ).letter ( ' ' );
 
-	fields.add ( "width height screen players compiler guard pictures tick_rate catch_up speed smooth sub_tick by_sound changes seed posed_joints stencils picture_pages tight_sprites keep feed relay" );
+	fields.add ( "width height screen players compiler guard pictures sketches tick_rate catch_up speed smooth sub_tick by_sound changes seed posed_joints stencils picture_pages tight_sprites keep feed relay" );
 
 	for ( const net::rule_setting& one : net::rules_settings )
 		fields.letter ( ' ' ).add ( one.field );
@@ -66,13 +66,13 @@ void workshop::configuring_register ( action_registry& registry ) {
 			.name = "project_set",
 			.title = "Change project setting",
 			.description = "Changes one of the open project's settings and writes its .lathe file; a setting that would make the project unreadable is refused.",
-			.keywords = "project settings name scene module actions mixer window compiler pictures textures compression tick rate hz simulation speed catch up random seed",
+			.keywords = "project settings name scene module actions mixer window compiler pictures textures compression sketches debug drawing tick rate hz simulation speed catch up random seed",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = configuring_project,
 			.arguments = {
 				{ .name = "field", .kind = argument_kind::CHOICE, .tip = "The project setting to change", .required = true, .choices = fields.get ( ) },
-				{ .name = "value", .tip = "Its new value: a name, a path from the project's folder (for cache a folder anywhere, such as a shared one, or lathe:// and the address of a cache server, for vault a folder or web address that large files are kept in, for host the web address of the folder players get parts from), a whole number of pixels, 1 to 4 for players, clang or lathe, plain, quick, good or best for pictures, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, on or off for smooth, sub_tick, by_sound, picture_pages and tight_sprites, a whole number or new for seed, the most joints posed a tick or 0 for posed_joints, the most stencils a 2D view draws for stencils, seconds for keep, component names with commas between them for feed, off, say or stop for a check, the megabytes a kind of memory may use or 0 for no budget, an address for relay, or a number for the network settings", .required = true }
+				{ .name = "value", .tip = "Its new value: a name, a path from the project's folder (for cache a folder anywhere, such as a shared one, or lathe:// and the address of a cache server, for vault a folder or web address that large files are kept in, for host the web address of the folder players get parts from), a whole number of pixels, 1 to 4 for players, clang or lathe, plain, quick, good or best for pictures, out, hidden or shown for sketches, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, on or off for smooth, sub_tick, by_sound, picture_pages and tight_sprites, a whole number or new for seed, the most joints posed a tick or 0 for posed_joints, the most stencils a 2D view draws for stencils, seconds for keep, component names with commas between them for feed, off, say or stop for a check, the megabytes a kind of memory may use or 0 for no budget, an address for relay, or a number for the network settings", .required = true }
 			}
 		},
 		{
@@ -340,6 +340,17 @@ bool workshop::configuring_change ( project& changed, const stock::text& field, 
 			return true;
 
 		why = stock::text ( "pictures are packed quick, good or best, or kept plain" );
+
+		return false;
+
+	}
+
+	if ( field == SKETCHES_WORD ) {
+
+		if ( play::sketches_way ( value, changed.sketches ) )
+			return true;
+
+		why = stock::text ( "sketches are left out of a shipped game, or in it hidden or shown" );
 
 		return false;
 

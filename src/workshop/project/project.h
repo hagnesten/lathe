@@ -8,6 +8,7 @@
 #include "content/checking/checking.h"
 #include "content/intros/intros.h"
 #include "content/parts/parts.h"
+#include "play/sketches/sketches.h"
 #include "play/timing/timing.h"
 #include "play/meeting/meeting.h"
 #include "net/sessions/rules/rules.h"
@@ -51,6 +52,7 @@ namespace workshop {
 		stock::list < content::intro_film > intros;
 		stock::list < stock::text > tags;
 		tools::memory_budgets budgets;
+		play::sketch_shipped sketches = play::sketch_shipped::OUT;
 
 	};
 

@@ -101,6 +101,8 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.replay_mark = module_replay_mark;
 	host.calls.report_say = module_report_say;
 	host.calls.report_check = module_report_check;
+	host.calls.sketch_on = module_sketch_on;
+	host.calls.sketch_add = module_sketch_add;
 	host.calls.asset_find = module_asset_find;
 	host.calls.asset_path = module_asset_path;
 	host.calls.microphone_ask = module_microphone_ask;
@@ -1555,6 +1557,34 @@ void code::module_report_give ( lathe::context* at, module_report& one ) {
 	one.from = bridge->system;
 	one.block = stock::max ( bridge->block, 0 );
 	out->report ( out->teller, one );
+
+}
+
+bool code::module_sketch_on ( lathe::context* at, const char* name ) {
+
+	module_output* out = module_output_of ( at );
+
+	return out && out->sketch_on && out->sketch_on ( out->sketcher, name, module_bridge_of ( at )->owner->name.get ( ) );
+
+}
+
+void code::module_sketch_add ( lathe::context* at, const lathe::sketch_shape* one, const lathe::report_value* given, int32_t count ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( !out || !out->sketch || !one )
+		return;
+
+	const module_bridge* bridge = module_bridge_of ( at );
+	module_sketch made;
+
+	made.shape = one;
+	made.given = given;
+	made.count = count;
+	made.system = bridge->owner->name.get ( );
+	made.from = bridge->system;
+	made.block = stock::max ( bridge->block, 0 );
+	out->sketch ( out->sketcher, made );
 
 }
 

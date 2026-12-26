@@ -113,7 +113,7 @@ void ship::prompting_press ( prompting_state& state, play::play_state& game, boo
 
 		stock::list < play::typing_entry > found;
 
-		play::typing_offers ( *game.in, prompting_word ( state ), found );
+		play::typing_offers ( game, prompting_word ( state ), found );
 
 		if ( !found.empty ( ) && state.line.find ( " " ) < 0 )
 			prompting_write ( state, stock::writer ( ).add ( found [ 0 ].name ).letter ( ' ' ).take ( ) );
@@ -165,6 +165,12 @@ void ship::prompting_enter ( prompting_state& state, play::play_state& game, boo
 		state.past.remove ( 0 );
 
 	prompting_say ( state, line, true, false );
+
+	if ( play::typing_sketches ( game, line, answer ) )
+		prompting_say ( state, answer.words, false, !answer.fine );
+
+	if ( !answer.words.empty ( ) )
+		return;
 
 	if ( shared )
 		answer.words = stock::text ( "with several players the server keeps the game, so nothing can be typed into it here" );
@@ -248,7 +254,7 @@ void ship::prompting_draw ( const prompting_state& state, const play::play_state
 		return;
 
 	if ( game.in && !state.line.empty ( ) )
-		play::typing_offers ( *game.in, prompting_word ( state ), found );
+		play::typing_offers ( game, prompting_word ( state ), found );
 
 	float scale = stock::max ( 1.0f, stock::floor ( height / PROMPTING_SCREEN_HEIGHT ) );
 	float size = PROMPTING_TEXT * scale;

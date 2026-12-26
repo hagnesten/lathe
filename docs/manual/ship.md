@@ -155,6 +155,18 @@ It takes the [commands and settings the game's code offers](scripting.md#command
 
 `--say` types a line at the start instead, without a key being set. A line that is not taken stops the start and says why. A server takes it too, but not together with `--record`, whose recording starts from the scene. `--console "wea"` starts the game with its console open and those letters typed, which is also how a `--shot` shows it.
 
+## Sketches in a shipped game
+
+What systems [sketch in the world](simulation.md#sketching-in-the-world) is left out of a shipped game: the calls do nothing. Sketches in the shipped game on the Project page of the Settings view, `project_set field=sketches value=hidden`, or `sketches hidden` in the project's file changes that. `hidden` ships them turned off and `shown` turned on, and both add these lines to the game's console, which also work for a player on a server:
+
+| Line | Does |
+| --- | --- |
+| `sketches on`, `sketches off` | Turns all of them on or off |
+| `sketches.sight on`, `sketches.sight off` | Turns one name on or off |
+| `sketches` | Says whether they are on |
+
+They need a console key, or `--say "sketches on"` at the start. A server on its own never draws them.
+
 ## Changing files while a shipped game runs
 
 `--follow` names the project a shipped game was made from. Files in the game's folder then stand in for the packed ones, with their import settings, and a file saved while the game runs is read again on the next frame: pictures, models, sounds, state machines, the style sheet and its fonts, the mixer and the string tables. A changed `.mtl`, `.bin` or picture brings along the models that use it. The game's own scene is taken in value by value, at the start and whenever it is saved: what the file changed since the last time is set in the running game, entities and components it gained or lost come and go, and everything else keeps what the game made of it. That needs the game to be played alone. A changed pattern counts for the copies made from then on, and changed controls at once. The console names each file. A folder shared by another PC works too, so a game on a test machine can follow the PC the art is made on. New files are found, a removed file is read from the pack again the next time it is loaded, and a file caught half written keeps what was there.

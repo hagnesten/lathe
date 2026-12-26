@@ -168,6 +168,9 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 
 	if ( at.game )
 		hiding_read ( at.game->folder, made.hiding );
+
+	made.play.sketches.choice.off = made.hiding.sketches_hidden;
+	made.play.sketches.choice.names_off = made.hiding.sketches_off;
 	made.scene_seen = doc ? doc->name : stock::text ( );
 	dock_workspace_2d ( made.layout );
 

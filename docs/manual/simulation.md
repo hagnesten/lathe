@@ -231,6 +231,57 @@ The [Log view](editor.md#the-log) shows them. `lathe serve` prints notes, warnin
 {"tick":499,"level":"error","system":"game::doors","words":"no key for door 3"}
 ```
 
+## Sketching in the world
+
+A system that takes a `lathe::sketch` can draw lines, arrows, boxes, spheres, text and small graphs where things are in the world, to show what it is doing. It works in the `input`, `before_tick`, `tick`, `after_tick` and `frame` phases and does not keep the system from running beside others:
+
+```cpp
+[[lathe::system ( tick )]]
+void aim ( lathe::query < lathe::entity, const lathe::position&, const guard& > guards, lathe::sketch draw );
+
+void game::aim ( lathe::query < lathe::entity, const lathe::position&, const guard& > guards, lathe::sketch draw ) {
+
+	for ( auto [ who, position, guard ] : guards ) {
+
+		lathe::sketch pen = draw.of ( who );
+
+		pen.named ( "sight" ).arrow ( position, guard.target );
+		pen.named ( "hearing" ).sphere ( position, guard.hearing );
+		pen.named ( "mood" ).text ( position, "{} for {} s", guard.mood, guard.waited );
+
+	}
+
+}
+```
+
+| Call | Draws |
+| --- | --- |
+| `line ( from, to )`, `arrow ( from, to )` | A line, or one with a head at its end |
+| `box ( middle, size, turn )` | A box; with a `vector2` size a rectangle, turned by an angle in radians |
+| `sphere ( middle, radius )` | A sphere, or a circle at a 2D place |
+| `text ( where, words, values... )` | Words above a place, with `{}` filled as in the [log](#writing-to-the-log); up to 500 letters |
+| `graph ( where, values, count, least, most )` | A curve through up to 1,024 numbers, between their own least and most when the last two are left out |
+
+A place is a `position`, `vector3`, `vector3d`, `position_2d`, `vector2` or `vector2d`. In a game with both a 2D and a 3D camera, what is drawn at a 2D place shows in the 2D one and the rest in the 3D one.
+
+These return a changed `lathe::sketch`, so they can be chained or kept:
+
+| Call | Sets |
+| --- | --- |
+| `named ( name )` | The name it is switched on and off by; without one it is the system's name |
+| `of ( entity )` | The entity it is about, to filter by |
+| `lasting ( seconds )` | How long it shows. Without it, a tick's sketches show until the next tick, and a frame's until the next frame |
+| `colored ( color )` | Its color; without one every name has a color of its own |
+| `over ( )` | Shows it in full where something stands in front, which otherwise leaves it faint |
+
+`on ( )` says whether the name is on, to skip work that only a sketch needs. A name that is off is neither drawn nor kept, and a call then costs next to nothing.
+
+Time counts in seconds of the game, so a sketch lasts as long at 30 ticks a second as at 144. Sketches are kept outside the world: they are not in its hash, in scenes, in saved games or on the network, and a game runs the same with them on, off or left out.
+
+The editor keeps what was sketched in every tick, with its name, system and entity. Going back on the [timeline](editor.md#rewind) shows what was there at that tick, and playing on from it lets go of what came after. A name that was off has nothing at the ticks it was off; once it is on, going back runs those ticks again and it is drawn. A frame's sketches are kept with the tick the frame showed. Up to 64 MB are kept, then the oldest quarter goes; one tick holds 100,000. A [recording](editor.md#play-tools) holds no sketches of the tick's systems, so only those of `frame` systems show while one is watched.
+
+The [Sketches view](editor.md#sketches) lists them and has the switches. A shipped game [leaves them out](ship.md#sketches-in-a-shipped-game) unless its project says otherwise.
+
 ## Drawing between ticks
 
 Frames rarely line up with ticks: at 20 ticks a second on a 144 Hz screen, seven frames show each tick. With `smooth` on, which is the default, the engine keeps where every entity with a `position` was at the start of the newest tick, and each frame draws it part of the way from there to where it is now, by how far the clock has got toward the next tick. Motion looks as smooth as the screen allows at any tick rate, at the cost of showing the world up to one tick late.

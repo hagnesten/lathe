@@ -4582,6 +4582,12 @@
     <Filter Include="src\play\singling">
       <UniqueIdentifier>{3DDE8F65-19EB-D704-F5E9-10288F166256}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\sketch_looks">
+      <UniqueIdentifier>{6E19350B-4CBB-F71A-1C9B-8290505BC794}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\sketches">
+      <UniqueIdentifier>{31574365-7507-57E7-00C4-0E53A76CE8DF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\sliding">
       <UniqueIdentifier>{CBF2A87E-680E-450B-2198-26E1B0C40A39}</UniqueIdentifier>
     </Filter>
@@ -6337,6 +6343,9 @@
     <Filter Include="src\workshop\skeletons">
       <UniqueIdentifier>{DCF1F023-1BC3-6C3D-4178-0D2D1A84C81A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\sketchbook">
+      <UniqueIdentifier>{32EC2740-C26B-5760-7E38-C5DCA4BF0973}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\sketching">
       <UniqueIdentifier>{17E6EC68-EBAD-495A-2BCD-63649D29AB55}</UniqueIdentifier>
     </Filter>
@@ -6723,6 +6732,9 @@
     </Filter>
     <Filter Include="src\workshop\views\singles">
       <UniqueIdentifier>{F10028AF-D551-9F65-418A-39797C122FF8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\sketches">
+      <UniqueIdentifier>{E066BA75-49B1-AACA-04B7-98F74C52FB31}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\space">
       <UniqueIdentifier>{BCF86EEA-65FB-66D7-400F-CD28ACC70DB8}</UniqueIdentifier>
@@ -11007,6 +11019,12 @@
     <ClCompile Include="src\play\singling\singling.cpp">
       <Filter>src\play\singling</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\sketch_looks\sketch_looks.cpp">
+      <Filter>src\play\sketch_looks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\sketches\sketches.cpp">
+      <Filter>src\play\sketches</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\sliding\sliding.cpp">
       <Filter>src\play\sliding</Filter>
     </ClCompile>
@@ -12561,6 +12579,9 @@
     <ClCompile Include="src\workshop\skeletons\skeletons.cpp">
       <Filter>src\workshop\skeletons</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\sketchbook\sketchbook.cpp">
+      <Filter>src\workshop\sketchbook</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\sketching\sketching.cpp">
       <Filter>src\workshop\sketching</Filter>
     </ClCompile>
@@ -12945,6 +12966,9 @@
     <ClCompile Include="src\workshop\views\singles\singles.cpp">
       <Filter>src\workshop\views\singles</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\sketches\sketches.cpp">
+      <Filter>src\workshop\views\sketches</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\space\space.cpp">
       <Filter>src\workshop\views\space</Filter>
     </ClCompile>
@@ -13233,6 +13257,12 @@
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\saves.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\sketch.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\sketching.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\sound.h">
@@ -17393,6 +17423,12 @@
     <ClInclude Include="src\play\singling\singling.h">
       <Filter>src\play\singling</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\sketch_looks\sketch_looks.h">
+      <Filter>src\play\sketch_looks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\sketches\sketches.h">
+      <Filter>src\play\sketches</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\sliding\sliding.h">
       <Filter>src\play\sliding</Filter>
     </ClInclude>
@@ -19001,6 +19037,9 @@
     <ClInclude Include="src\workshop\skeletons\skeletons.h">
       <Filter>src\workshop\skeletons</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\sketchbook\sketchbook.h">
+      <Filter>src\workshop\sketchbook</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\sketching\sketching.h">
       <Filter>src\workshop\sketching</Filter>
     </ClInclude>
@@ -19384,6 +19423,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\singles\singles.h">
       <Filter>src\workshop\views\singles</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\sketches\sketches.h">
+      <Filter>src\workshop\views\sketches</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\space\space.h">
       <Filter>src\workshop\views\space</Filter>

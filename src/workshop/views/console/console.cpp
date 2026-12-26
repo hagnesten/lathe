@@ -155,7 +155,7 @@ void workshop::views_console_matches ( shell& made ) {
 	stock::list < play::typing_entry > offered;
 
 	if ( views_console_plays ( made ) )
-		play::typing_offers ( *made.at->play->in, word, offered );
+		play::typing_offers ( *made.at->play, word, offered );
 
 	actions_search ( *made.registry, *made.at, word.get ( ), false, found );
 

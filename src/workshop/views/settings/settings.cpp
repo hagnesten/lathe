@@ -748,6 +748,21 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	gui::grow ( ui, at, 1.0f );
 	gui::end ( ui );
 
+	int32_t way = -1;
+
+	views_settings_row ( made, "sketches row", "Sketches in the shipped game", "What systems draw with lathe::sketch: left out, in it but hidden until the console shows them, or shown" );
+	options.clear ( );
+	options.push ( stock::text ( "Left out" ) );
+	options.push ( stock::text ( "Hidden" ) );
+	options.push ( stock::text ( "Shown" ) );
+	at = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "sketches", options [ static_cast < int32_t > ( game.sketches ) ].get ( ), options, way ) && way >= 0 && way < SKETCHES_SHIPPED )
+		wanted = action_line ( "project_set" ).text ( "field", SKETCHES_WORD ).text ( "value", play::sketches_ways [ way ] ).take ( );
+
+	gui::grow ( ui, at, 1.0f );
+	gui::end ( ui );
+
 	int32_t care = -1;
 
 	views_settings_row ( made, "pictures row", "Pictures", "How carefully they are packed for the graphics card" );

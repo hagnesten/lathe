@@ -561,6 +561,7 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 	if ( !bindings_play ( at.game, *at.play, out.message ) )
 		return false;
 
+	at.play->sketches.on = true;
 	at.play->minding.path = at.game ? stock::path_join ( browsing_root ( *at.game ), MINDING_TRIED ) : stock::text ( );
 	at.play->photos.folder = at.game ? stock::path_join ( browsing_root ( *at.game ), PHOTOS_TRIED ) : stock::text ( );
 

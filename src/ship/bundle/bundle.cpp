@@ -121,6 +121,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	game.height = asked.height;
 	game.windowed = asked.windowed;
 	game.console = asked.console;
+	game.sketches = asked.server ? play::sketch_shipped::OUT : asked.sketches;
 	game.time = asked.time;
 	game.rules = asked.rules;
 	game.server = asked.server;

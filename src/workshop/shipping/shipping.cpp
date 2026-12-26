@@ -94,6 +94,7 @@ bool workshop::shipping_request ( const project& game, const document& doc, cons
 	asked.height = game.height;
 	asked.windowed = game.windowed;
 	asked.console = game.console;
+	asked.sketches = game.sketches;
 	asked.compiler = game.compiler;
 	asked.pictures = game.pictures;
 	asked.time = game.time;

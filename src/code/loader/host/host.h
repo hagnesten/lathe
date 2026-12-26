@@ -88,6 +88,17 @@ namespace code {
 
 	};
 
+	struct module_sketch {
+
+		const lathe::sketch_shape* shape = nullptr;
+		const lathe::report_value* given = nullptr;
+		int32_t count = 0;
+		const char* system = nullptr;
+		const world::system_context* from = nullptr;
+		int32_t block = 0;
+
+	};
+
 	struct module_output {
 
 		void* given = nullptr;
@@ -165,6 +176,9 @@ namespace code {
 		void ( *mark ) ( void* recorder, const char* name, float before, float after ) = nullptr;
 		void* teller = nullptr;
 		void ( *report ) ( void* teller, const module_report& one ) = nullptr;
+		void* sketcher = nullptr;
+		bool ( *sketch_on ) ( void* sketcher, const char* name, const char* system ) = nullptr;
+		void ( *sketch ) ( void* sketcher, const module_sketch& one ) = nullptr;
 		int32_t ( *microphone_ask ) ( void* listener, const lathe::microphone_request& one, lathe::microphone_facts* facts ) = nullptr;
 		int32_t ( *osc_ask ) ( void* listener, const lathe::osc_request& one ) = nullptr;
 		void ( *sound_look ) ( void* listener, lathe::sound_facts& facts ) = nullptr;
@@ -413,6 +427,10 @@ namespace code {
 	void module_report_check ( lathe::context* at, const lathe::report_spot* where, const lathe::report_value* given, int32_t count );
 
 	void module_report_give ( lathe::context* at, module_report& one );
+
+	bool module_sketch_on ( lathe::context* at, const char* name );
+
+	void module_sketch_add ( lathe::context* at, const lathe::sketch_shape* one, const lathe::report_value* given, int32_t count );
 
 	int32_t module_microphone_ask ( lathe::context* at, const lathe::microphone_request* request, lathe::microphone_facts* facts );
 

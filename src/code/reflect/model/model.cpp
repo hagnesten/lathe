@@ -872,6 +872,13 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					given.kind = parameter_kind::REPORT;
 
+				} else if ( kind.name == "lathe::sketch" ) {
+
+					given.kind = parameter_kind::SKETCH;
+
+					if ( !model_tick_phase ( made.when ) && made.when != model_phase::INPUT && made.when != model_phase::FRAME )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " sketches in the world, so it runs on the tick or in the frame phase", nullptr );
+
 				} else if ( kind.name == "lathe::assets" || kind.name == "lathe::parts" ) {
 
 					given.kind = parameter_kind::ASSETS;

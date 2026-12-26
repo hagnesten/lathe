@@ -86,6 +86,14 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 
 	}
 
+	if ( game.sketches != play::sketch_shipped::OUT ) {
+
+		stock::lines_word ( out, SKETCHES_WORD );
+		stock::lines_word ( out, play::sketches_ways [ static_cast < int32_t > ( game.sketches ) ] );
+		stock::lines_end ( out );
+
+	}
+
 	content::parts_write ( game.parts, out );
 	content::intros_write ( game.intros, out );
 	world::tags_write ( game.tags, out );
@@ -203,6 +211,12 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 		} else if ( stock::lines_word_is ( document, line, 0, "console" ) ) {
 
 			fine = manifest_text ( document, line, out.console ) && prompting_key ( out.console );
+
+		} else if ( stock::lines_word_is ( document, line, 0, SKETCHES_WORD ) ) {
+
+			const stock::lines_token* said = stock::lines_token_at ( document, line, 1 );
+
+			fine = said && play::sketches_way ( stock::text ( stock::lines_letters ( document, said ), said->text_size ), out.sketches );
 
 		} else if ( stock::lines_word_is ( document, line, 0, "mixer" ) ) {
 

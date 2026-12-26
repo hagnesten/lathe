@@ -123,6 +123,9 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 	of.counted_received = 0;
 	of.picked = net::shot ( );
 
+	if ( setup.first )
+		play::sketches_share ( setup.first->sketches, of.served->play.sketches );
+
 	if ( !match::hosted_open ( *of.served, game, setup.conditions, nullptr, of.hub, why ) ) {
 
 		networking_end ( of );
@@ -154,10 +157,16 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 			guest->own.remembering = false;
 
-			if ( setup.first )
+			if ( setup.first ) {
+
 				play::play_controls_share ( *setup.first, guest->own );
+				play::sketches_share ( setup.first->sketches, guest->own.sketches );
+
+			}
 
 		}
+
+		guest->play->sketches.server = &of.served->play.sketches;
 
 		if ( !drawn || !match::joined_open ( *guest, game, conditions, wish, of.hub, of.now, why ) ) {
 
@@ -338,6 +347,7 @@ void workshop::networking_end ( network_play& of ) {
 
 	for ( match::joined* guest : of.guests ) {
 
+		guest->play->sketches.server = nullptr;
 		match::joined_close ( *guest, of.now );
 		stock::destroy ( guest );
 

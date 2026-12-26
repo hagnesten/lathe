@@ -103,6 +103,14 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 
 	}
 
+	if ( made.sketches != play::sketch_shipped::OUT ) {
+
+		stock::lines_word ( out, SKETCHES_WORD );
+		stock::lines_word ( out, play::sketches_ways [ static_cast < int32_t > ( made.sketches ) ] );
+		stock::lines_end ( out );
+
+	}
+
 	for ( int32_t i = 0; i < CHECKING_RULES; i++ ) {
 
 		if ( made.checks.of [ i ] == content::check_levels ( ).of [ i ] )
@@ -251,6 +259,12 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 
 		fine = said && stock::lines_tokens ( document, line ) == 2 && graphics::packs_care_read ( stock::text ( stock::lines_letters ( document, said ), said->text_size ), out.pictures );
 
+	} else if ( stock::lines_word_is ( document, line, 0, SKETCHES_WORD ) ) {
+
+		const stock::lines_token* said = stock::lines_token_at ( document, line, 1 );
+
+		fine = said && stock::lines_tokens ( document, line ) == 2 && play::sketches_way ( stock::text ( stock::lines_letters ( document, said ), said->text_size ), out.sketches );
+
 	} else if ( stock::lines_word_is ( document, line, 0, "window" ) ) {
 
 		fine = project_read_whole ( document, line, 1, MANIFEST_SMALLEST, MANIFEST_LARGEST, out.width ) && project_read_whole ( document, line, 2, MANIFEST_SMALLEST, MANIFEST_LARGEST, out.height ) && ship::manifest_windowed ( document, line, out.windowed );
@@ -265,7 +279,7 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 		fine = project_check_read ( document, line, out.checks );
 
 	if ( !fine )
-		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer, cache or vault with a path, host with a web address, language with a code, console with a key such as F1, window with a width and height and windowed for a game that starts in a window, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, guard on or off, pictures plain, quick, good or best, a physics layer, check with missing, unreadable, letters, copies or parts and off, say or stop, part with a name and a folder, intro with a film, tag with a name, memory with a kind and megabytes, or simulation or network settings" ).take ( );
+		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer, cache or vault with a path, host with a web address, language with a code, console with a key such as F1, window with a width and height and windowed for a game that starts in a window, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, guard on or off, pictures plain, quick, good or best, sketches out, hidden or shown, a physics layer, check with missing, unreadable, letters, copies or parts and off, say or stop, part with a name and a folder, intro with a film, tag with a name, memory with a kind and megabytes, or simulation or network settings" ).take ( );
 
 	return fine;
 
