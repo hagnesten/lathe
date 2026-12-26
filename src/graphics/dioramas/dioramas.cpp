@@ -3,6 +3,7 @@
 #include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
 #include "films/files/reading/reading.h"
+#include "graphics/glazes/glazes.h"
 #include "graphics/glimpses/glimpses.h"
 #include "image/png/png.h"
 #include "models/loading/loading.h"
@@ -514,6 +515,9 @@ const graphics::diorama_dress* graphics::dioramas_dress ( diorama_work& work, co
 
 	made.path = relative;
 	made.read = dioramas_within ( work.root, relative, path ) && glimpses_dress ( work.root, relative, out, made.look, made.placing, why, uses );
+
+	if ( made.read )
+		glazes_dress ( work.root, relative, out, made.look, made.placing );
 
 	for ( int32_t i = first; i < out.images.count ( ); i++ )
 		work.bytes += out.images [ i ].bytes.count ( );

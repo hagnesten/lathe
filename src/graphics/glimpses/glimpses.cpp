@@ -3,6 +3,7 @@
 #include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
 #include "graphics/dioramas/dioramas.h"
+#include "graphics/glazes/glazes.h"
 #include "graphics/packs/packs.h"
 #include "image/resize/resize.h"
 #include "image/transfer/transfer.h"
@@ -57,6 +58,10 @@ bool graphics::glimpses_make ( const stock::text& path, int32_t side, image::pic
 
 		if ( dioramas_read ( path, made, view, why ) && glimpses_model ( made, side, out, view ) )
 			return true;
+
+	} else if ( models::material_is ( path ) && glazes_draw ( path, side, out, uses ) ) {
+
+		return true;
 
 	} else if ( models::material_is ( path ) ? glimpses_material ( path, made, why, uses ) : models::model_load ( path, made, why ) ) {
 
@@ -145,19 +150,23 @@ bool graphics::glimpses_model ( const models::model& of, int32_t side, image::pi
 
 }
 
+void graphics::glimpses_rooted ( const stock::text& path, stock::text& root, stock::text& relative ) {
+
+	if ( content::serving_root ( stock::path_normalize ( path ), root ) && stock::path_relative_to ( stock::path_normalize ( path ), root, relative ) )
+		return;
+
+	root = stock::path_parent ( path );
+	relative = stock::path_name ( path );
+
+}
+
 bool graphics::glimpses_material ( const stock::text& path, models::model& out, stock::text& why, stock::list < stock::text >& uses ) {
 
 	stock::text root;
 	stock::text relative;
 	float placing [ 4 ];
 
-	if ( !content::serving_root ( stock::path_normalize ( path ), root ) || !stock::path_relative_to ( stock::path_normalize ( path ), root, relative ) ) {
-
-		root = stock::path_parent ( path );
-		relative = stock::path_name ( path );
-
-	}
-
+	glimpses_rooted ( path, root, relative );
 	glimpses_ball ( out );
 
 	if ( !glimpses_dress ( root, relative, out, out.parts [ 0 ], placing, why, uses ) )
@@ -194,6 +203,7 @@ bool graphics::glimpses_dress ( const stock::text& root, const stock::text& rela
 	}
 
 	part.metal = look.metal;
+	part.rough = look.rough;
 	part.cutout = look.cutout;
 
 	for ( int32_t k = 0; k < 2; k++ ) {

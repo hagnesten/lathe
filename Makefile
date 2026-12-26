@@ -596,6 +596,7 @@ SOURCES = \
 	src/graphics/focusing/focusing.cpp \
 	src/graphics/fogs/fogs.cpp \
 	src/graphics/givens/givens.cpp \
+	src/graphics/glazes/glazes.cpp \
 	src/graphics/glimpses/glimpses.cpp \
 	src/graphics/glows/glows.cpp \
 	src/graphics/glyphs/glyphs.cpp \
@@ -2564,6 +2565,7 @@ HEADERS = \
 	src/graphics/focusing/focusing.h \
 	src/graphics/fogs/fogs.h \
 	src/graphics/givens/givens.h \
+	src/graphics/glazes/glazes.h \
 	src/graphics/glimpses/glimpses.h \
 	src/graphics/glows/glows.h \
 	src/graphics/glyphs/glyphs.h \

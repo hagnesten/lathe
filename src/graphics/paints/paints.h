@@ -51,7 +51,8 @@ namespace graphics {
 
 		MESH,
 		LIQUID,
-		DECAL
+		DECAL,
+		GLAZE
 
 	};
 

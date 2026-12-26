@@ -1813,6 +1813,9 @@
     <Filter Include="src\graphics\givens">
       <UniqueIdentifier>{4C7AB7D1-CE3A-ECE1-F1C1-E948DC030B32}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\glazes">
+      <UniqueIdentifier>{51EF206C-02DB-BCA6-7059-5643B0B91FB9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\glimpses">
       <UniqueIdentifier>{88D3F4DB-F435-C76D-117B-E297967CA237}</UniqueIdentifier>
     </Filter>
@@ -8028,6 +8031,9 @@
     <ClCompile Include="src\graphics\givens\givens.cpp">
       <Filter>src\graphics\givens</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\glazes\glazes.cpp">
+      <Filter>src\graphics\glazes</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\glimpses\glimpses.cpp">
       <Filter>src\graphics\glimpses</Filter>
     </ClCompile>
@@ -13846,6 +13852,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\givens\givens.h">
       <Filter>src\graphics\givens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\glazes\glazes.h">
+      <Filter>src\graphics\glazes</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\glimpses\glimpses.h">
       <Filter>src\graphics\glimpses</Filter>

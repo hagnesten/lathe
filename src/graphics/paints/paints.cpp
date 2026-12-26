@@ -8,6 +8,7 @@
 #include "graphics/lobes/lobes.h"
 #include "graphics/priming/priming.h"
 #include "graphics/facings/facings.h"
+#include "graphics/glazes/glazes.h"
 #include "graphics/mixing/mixing.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
@@ -282,6 +283,8 @@ stock::text graphics::paints_source ( const paint_ask& ask, paint_use as, const 
 
 	if ( as == paint_use::DECAL )
 		source.add ( decals_source );
+	else if ( as == paint_use::GLAZE )
+		source.add ( glazes_source );
 
 	return source.take ( );
 
@@ -297,7 +300,7 @@ bool graphics::paints_compile ( const stock::text& root, const paint_ask& ask, p
 	out.asked = ask;
 	asked.file = "built-in.shade";
 	asked.source = source.get ( );
-	asked.entry = as == paint_use::DECAL ? "decal_pixel" : "mesh_pixel";
+	asked.entry = as == paint_use::DECAL ? "decal_pixel" : as == paint_use::GLAZE ? "glaze_pixel" : "mesh_pixel";
 	asked.reader = paints_read;
 	asked.reader_context = &out;
 
