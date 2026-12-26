@@ -367,6 +367,16 @@ namespace gui {
 		bool ruled = false;
 		int32_t flag = 0;
 		float slide = 0.0f;
+		bool flows = false;
+		bool worded = false;
+		bool leftward = false;
+		bool glued = false;
+		bool styled = false;
+		bool underlined = false;
+		float under = 0.0f;
+		int32_t spaces = 0;
+		int32_t breaks = 0;
+		int32_t link = -1;
 
 	};
 

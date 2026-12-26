@@ -3,6 +3,7 @@
 #include "gui/game/floats/floats.h"
 #include "gui/game/lugging/lugging.h"
 #include "gui/game/prompting/prompting.h"
+#include "gui/game/wording/wording.h"
 #include "gui/game/controls/controls.h"
 #include "gui/game/subtitles/subtitles.h"
 #include "gui/game/touches/touches.h"
@@ -272,6 +273,17 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 	if ( on.traced )
 		stage_note ( on, item, key, at );
 
+	for ( int32_t i = 0; on.traced && item.kind == lathe::ui_kind::RICH && i < on.links.count ( ); i++ ) {
+
+		lathe::ui_item link;
+
+		link.kind = lathe::ui_kind::BUTTON;
+		link.words = on.links [ i ].words.get ( );
+		link.index = i;
+		stage_note ( on, link, on.links [ i ].name.get ( ), on.links [ i ].node );
+
+	}
+
 	return true;
 
 }
@@ -357,6 +369,20 @@ int32_t gui::stage_make ( stage& on, const lathe::ui_item& item, const char* key
 
 		at = prompting_make ( on, item, key );
 
+	} else if ( item.kind == lathe::ui_kind::RICH ) {
+
+		at = wording_make ( on, item, key, clicked, out );
+
+	} else if ( item.kind == lathe::ui_kind::FLOW ) {
+
+		at = row ( ui, key, look.space, 0.0f, item.index );
+		ui.nodes [ at ].flows = true;
+		ui.nodes [ at ].align = node_align::CENTER;
+
+		const node* before = nodes_before ( ui, ui.nodes [ at ].id );
+
+		ui.nodes [ at ].last_width = before ? before->width : 0.0f;
+
 	} else if ( item.kind == lathe::ui_kind::SPACE ) {
 
 		at = space ( ui, key, item.value > 0.0f ? item.value : 1.0f, item.index );
@@ -421,7 +447,13 @@ void gui::stage_dress_item ( stage& on, lathe::ui_kind kind, int32_t at ) {
 
 	if ( kind != lathe::ui_kind::CHECK ) {
 
-		stage_dress ( on, at, skin_find ( on.styled.skins, stage_kind_class ( kind ) ) );
+		int32_t which = skin_find ( on.styled.skins, stage_kind_class ( kind ) );
+
+		stage_dress ( on, at, which );
+
+		if ( kind == lathe::ui_kind::RICH )
+			wording_dress ( on, at, which );
+
 
 		return;
 
@@ -459,7 +491,7 @@ void gui::stage_note ( stage& on, const lathe::ui_item& item, const char* key, i
 	made.depth = on.trace_open.count ( );
 	made.kind = item.kind;
 	made.key = stock::text ( key );
-	made.words = stock::text ( item.words ? item.words : "" );
+	made.words = item.kind == lathe::ui_kind::RICH ? on.plain_words : stock::text ( item.words ? item.words : "" );
 	made.path = path.take ( );
 
 	if ( on.ui.open.back ( ) == at || made.kind == lathe::ui_kind::LIST )
@@ -471,10 +503,10 @@ void gui::stage_note ( stage& on, const lathe::ui_item& item, const char* key, i
 
 const char* gui::stage_kind_class ( lathe::ui_kind kind ) {
 
-	const char* names [ 26 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress", "screen", "button", nullptr, "thumb_stick", "thumb_button", "scroller", "tip", nullptr, nullptr, "dragged", "marker", nullptr };
+	const char* names [ 28 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress", "screen", "button", nullptr, "thumb_stick", "thumb_button", "scroller", "tip", nullptr, nullptr, "dragged", "marker", nullptr, "rich", "flow" };
 	int32_t at = static_cast < int32_t > ( kind );
 
-	return at >= 0 && at < 26 ? names [ at ] : nullptr;
+	return at >= 0 && at < 28 ? names [ at ] : nullptr;
 
 }
 
@@ -523,6 +555,9 @@ bool gui::stage_style ( stage& on, const char* name ) {
 		return false;
 
 	stage_dress ( on, on.last, which );
+
+	if ( on.ui.nodes [ on.last ].worded )
+		wording_dress ( on, on.last, which );
 
 	return true;
 

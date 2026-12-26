@@ -726,6 +726,8 @@ ui.dragged "Opens a holder at the pointer while something of that group is dragg
 ui.find "Where a place or an entity is on the screen"
 ui.marker "Opens a holder that stays above an entity or a place in the world; close it with `end` when this says true"
 ui.prompt "Shows the key or button of an action, for the device in use"
+ui.rich "Shows text with styles, pictures, keys and links inside it; the name of the link that was clicked, or nothing"
+ui.flow "Opens a holder that puts its children side by side and goes on in a new line when one does not fit. `end` closes it"
 ui.prompt_words "The name of the key or button of an action, for the device in use"
 ui.device "The device the player used last"
 ui_device "What the player used last"

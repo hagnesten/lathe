@@ -429,6 +429,15 @@ void gui::paint_words_in ( const context& ui, const node& one, const stock::text
 	graphics::canvas_text ( paint, *font, face, one.text_size, made, x + lead - one.slide, y, ink );
 	graphics::canvas_clip_pop ( paint );
 
+	if ( one.underlined ) {
+
+		float thick = stock::max ( 1.0f, stock::round ( one.text_size / 16.0f ) );
+		bool leftward = one.parent != NODES_NONE && ui.nodes [ one.parent ].leftward;
+
+		graphics::canvas_rectangle ( paint, leftward ? one.x : one.x - one.under, stock::round ( y + made.ascent + one.text_size * 0.1f ), one.width + one.under, thick, ink );
+
+	}
+
 }
 
 bool gui::paint_flag ( const node& one, float x, graphics::canvas& paint ) {

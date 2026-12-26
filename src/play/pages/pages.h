@@ -36,6 +36,8 @@ namespace play {
 		PROMPT,
 		SPACE,
 		PART,
+		RICH,
+		FLOW,
 		COUNT
 
 	};

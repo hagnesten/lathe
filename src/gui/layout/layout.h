@@ -5,10 +5,17 @@
 
 #define LAYOUT_SCROLL_ROOM 6.0f
 #define LAYOUT_NARROW 56.0f
+#define LAYOUT_CAP 0.7f
 
 namespace gui {
 
 	void layout_measure ( context& ui, int32_t at );
+
+	float layout_space ( const context& ui, const node& one );
+
+	float layout_base ( const context& ui, const node& one, const node& holder );
+
+	void layout_flow ( context& ui, int32_t at, float x, float y, float room, bool place, float& wide, float& tall );
 
 	void layout_arrange ( context& ui, int32_t at, float x, float y, float width, float height );
 

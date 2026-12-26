@@ -159,6 +159,8 @@ gui::glyph workshop::views_paging_glyph ( play::page_kind kind ) {
 		case play::page_kind::PROMPT: return gui::glyph::KEYS;
 		case play::page_kind::SPACE: return gui::glyph::BLANK;
 		case play::page_kind::PART: return gui::glyph::COPIES;
+		case play::page_kind::RICH: return gui::glyph::LETTERS;
+		case play::page_kind::FLOW: return gui::glyph::TILES;
 		default: return gui::glyph::LAYERS;
 
 	}
@@ -674,7 +676,7 @@ void workshop::views_paging_target ( paging_sheet& sheet, const play::page_sheet
 			continue;
 
 		sheet.into = one.node;
-		across = of.nodes [ one.node ].kind == play::page_kind::ROW;
+		across = of.nodes [ one.node ].kind == play::page_kind::ROW || of.nodes [ one.node ].kind == play::page_kind::FLOW;
 		cells = of.nodes [ one.node ].kind == play::page_kind::GRID || of.nodes [ one.node ].kind == play::page_kind::LIST;
 
 	}

@@ -67,7 +67,7 @@ void workshop::paging_register ( action_registry& registry ) {
 			.run = paging_add,
 			.arguments = {
 				path,
-				{ .name = "kind", .tip = "column, row, panel, grid, scroller, list, screen, marker, tip, label, button, check, slider, picture, progress, prompt, space or part", .required = true },
+				{ .name = "kind", .tip = "column, row, panel, grid, scroller, list, screen, marker, tip, label, button, check, slider, picture, progress, prompt, space, part, rich or flow", .required = true },
 				into,
 				place,
 				{ .name = "words", .tip = "What a label, a button or a check says, or the action of a prompt" },
@@ -416,8 +416,8 @@ bool workshop::paging_add ( action_context& at, const action_values& given, acti
 	made.words = stock::text ( given.has ( "words" ) ? given.get ( "words" ) : "" );
 	made.file = stock::text ( given.has ( "file" ) ? given.get ( "file" ) : "" );
 
-	if ( made.words.empty ( ) && ( made.kind == play::page_kind::LABEL || made.kind == play::page_kind::BUTTON || made.kind == play::page_kind::CHECK ) )
-		made.words = stock::text ( made.kind == play::page_kind::LABEL ? "Words" : made.kind == play::page_kind::BUTTON ? "Button" : "Check" );
+	if ( made.words.empty ( ) && ( made.kind == play::page_kind::LABEL || made.kind == play::page_kind::RICH || made.kind == play::page_kind::BUTTON || made.kind == play::page_kind::CHECK ) )
+		made.words = stock::text ( made.kind == play::page_kind::RICH ? "Words with [accent]style[/]" : made.kind == play::page_kind::LABEL ? "Words" : made.kind == play::page_kind::BUTTON ? "Button" : "Check" );
 
 	if ( made.words.empty ( ) && made.kind == play::page_kind::PROMPT )
 		made.words = stock::text ( "jump" );

@@ -303,6 +303,31 @@ namespace lathe {
 
 		}
 
+		const char* rich ( const char* words, int32_t index = 0, const char* key = nullptr ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::RICH;
+			made.key = key;
+			made.words = words;
+			made.index = index;
+
+			return add ( made, &got ) && got.clicked ? got.link : nullptr;
+
+		}
+
+		void flow ( const char* key, int32_t index = 0 ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::FLOW;
+			made.key = key;
+			made.index = index;
+			add ( made );
+
+		}
+
 		bool button ( const char* words, int32_t index = 0, const char* key = nullptr ) const {
 
 			ui_item made;

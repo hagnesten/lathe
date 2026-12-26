@@ -332,7 +332,7 @@ void play::presenting_one ( page_run& run, int32_t node, int32_t index ) {
 
 bool play::presenting_item ( page_run& run, int32_t node, int32_t index, lathe::ui_result& got ) {
 
-	const lathe::ui_kind kinds [ static_cast < int32_t > ( page_kind::COUNT ) ] = { lathe::ui_kind::COLUMN, lathe::ui_kind::ROW, lathe::ui_kind::PANEL, lathe::ui_kind::GRID, lathe::ui_kind::SCROLLER, lathe::ui_kind::LIST, lathe::ui_kind::SCREEN, lathe::ui_kind::MARKER, lathe::ui_kind::TIP, lathe::ui_kind::LABEL, lathe::ui_kind::BUTTON, lathe::ui_kind::CHECK, lathe::ui_kind::SLIDER, lathe::ui_kind::PICTURE, lathe::ui_kind::PROGRESS, lathe::ui_kind::PROMPT, lathe::ui_kind::SPACE, lathe::ui_kind::SPACE };
+	const lathe::ui_kind kinds [ static_cast < int32_t > ( page_kind::COUNT ) ] = { lathe::ui_kind::COLUMN, lathe::ui_kind::ROW, lathe::ui_kind::PANEL, lathe::ui_kind::GRID, lathe::ui_kind::SCROLLER, lathe::ui_kind::LIST, lathe::ui_kind::SCREEN, lathe::ui_kind::MARKER, lathe::ui_kind::TIP, lathe::ui_kind::LABEL, lathe::ui_kind::BUTTON, lathe::ui_kind::CHECK, lathe::ui_kind::SLIDER, lathe::ui_kind::PICTURE, lathe::ui_kind::PROGRESS, lathe::ui_kind::PROMPT, lathe::ui_kind::SPACE, lathe::ui_kind::SPACE, lathe::ui_kind::RICH, lathe::ui_kind::FLOW };
 	const page_node& of = run.sheet->nodes [ node ];
 	stock::text key = of.name.empty ( ) ? stock::writer ( ).add ( pages_kind_name ( of.kind ) ).letter ( ' ' ).number ( node ).take ( ) : of.name;
 	stock::text words;
@@ -349,6 +349,14 @@ bool play::presenting_item ( page_run& run, int32_t node, int32_t index, lathe::
 		words = presenting_fill ( run, of.file );
 	else if ( of.kind == page_kind::LABEL || of.kind == page_kind::BUTTON || of.kind == page_kind::CHECK )
 		words = presenting_fill ( run, of.words );
+
+	if ( of.kind == page_kind::RICH ) {
+
+		run.marked = true;
+		words = presenting_fill ( run, of.words );
+		run.marked = false;
+
+	}
 
 	made.words = words.get ( );
 	made.width = of.width;
@@ -516,6 +524,17 @@ void play::presenting_after ( page_run& run, const page_node& of, int32_t index,
 	if ( !of.press.empty ( ) )
 		gui::stage_press ( stage, of.press.get ( ) );
 
+	if ( of.kind == page_kind::RICH && got.clicked && got.link ) {
+
+		stock::text link ( got.link );
+
+		if ( link.starts ( "screen " ) )
+			gui::stage_stack ( stage, lathe::ui_verb::PUSH, link.get ( ) + 7 );
+		else if ( of.press.empty ( ) )
+			gui::stage_press ( stage, link.get ( ) );
+
+	}
+
 	if ( of.kind == page_kind::BUTTON && of.closes )
 		gui::stage_stack ( stage, lathe::ui_verb::POP, "" );
 
@@ -617,6 +636,14 @@ stock::text play::presenting_fill ( page_run& run, const stock::text& from ) {
 
 		if ( inside.starts ( "@" ) ) {
 
+			if ( run.marked ) {
+
+				out.add ( "[prompt " ).add ( inside.get ( ) + 1 ).letter ( ']' );
+
+				continue;
+
+			}
+
 			stock::text prompt ( gui::prompting_words ( *run.stage, inside.get ( ) + 1 ) );
 
 			if ( prompt.empty ( ) && run.drafts )
@@ -632,6 +659,27 @@ stock::text play::presenting_fill ( page_run& run, const stock::text& from ) {
 			digits = inside [ mark + 1 ] - '0';
 
 		page_value found = presenting_value ( run, mark >= 0 ? inside.part ( 0, mark ) : inside );
+
+		if ( found.found && run.marked ) {
+
+			stock::writer said;
+
+			presenting_say ( found, digits, said );
+
+			stock::text safe = said.take ( );
+
+			for ( int32_t k = 0; k < safe.size ( ); k++ ) {
+
+				if ( safe [ k ] == '[' )
+					out.letter ( '[' );
+
+				out.letter ( safe [ k ] );
+
+			}
+
+			continue;
+
+		}
 
 		if ( found.found )
 			presenting_say ( found, digits, out );

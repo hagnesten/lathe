@@ -47,6 +47,8 @@ The generator refuses `lathe::ui` in a tick phase. The interface reads the world
 | `end ( )` | Closes the last container | |
 | `space ( weight )` | Empty room that takes a share of what is left | |
 | `label ( words )` | Text | |
+| `rich ( words )` | Text with styles, pictures, keys and links ([Rich text](#rich-text)) | The name of the link that was clicked, or `nullptr` |
+| `flow ( key )` | A holder that puts its children side by side and starts a new line when one does not fit, for tags, small buttons and pictures | |
 | `button ( words )` | A button | `true` on the frame it is clicked |
 | `check ( words, value )` | A box and its words; either one ticks it | `true` when `value` changed |
 | `slider ( key, value, least, most )` | A slider | `true` when `value` changed |
@@ -61,6 +63,26 @@ The generator refuses `lathe::ui` in a tick phase. The interface reads the world
 `label`, `button` and `check` take an optional `index` and `key` after their words. A node's id is its key (its words when no key is given), its index and its parent's id, so two buttons with the same words in one row need different indexes, and a label whose words change every frame (a score) keeps no state anyway.
 
 `add ( item, &result )` is the call all of these make: a `ui_item` (kind, key, index, words, value, least, most, width, height, and the text buffer for a field) in, a `ui_result` (`clicked`, `changed`, `hovered`, `pressed`, `focused`, `value`) out.
+
+### Rich text
+
+`rich` shows text with marks in square brackets. It breaks into lines at the width it has, with words of every size on one baseline:
+
+```
+screen.rich ( "Take [accent]three[/] [icon icons/herb.png] herbs to [link map_healer]the healer[/]. Hold [prompt use] to talk." );
+```
+
+| Mark | Does |
+| --- | --- |
+| `[name]words[/]` | Dresses the words with a class of the style sheet, or with a tone such as `accent` or `danger`. A class can bring its own font, size and color. Marks may sit inside each other, and `[/]` closes the last one |
+| `[icon path]` | A picture from the game's folder, a little taller than the text |
+| `[prompt action]` | The key or button of an action, as [`prompt`](#prompts) shows it |
+| `[link name]words[/]` | Words the player can click or reach with the keys or a pad; `rich` returns the name on the frame of the click |
+| `[[` | A plain `[` |
+
+A mark that means nothing stays in the text, so a mistake is easy to see. Double every `[` in text that came from a player, or their name could hold a link. Class `rich` dresses the plain words, `link` the links with their hover and focus; without `link` a link is underlined in the accent tone. `align` with center or end places the lines across the width. A text whose first letter is Hebrew or Arabic runs from the right; a run of several words of the other direction inside it keeps the order of the main text, so put such a run in a line of its own. The lines follow the width of the frame before, as cells in a grid do.
+
+In a [page](#pages) the kinds are `rich` and `flow`. Values put into rich text with `{ }` are always plain text, `{@use}` shows the key itself, and a link presses the input action it is named after; `[link screen help]` opens the screen `help`.
 
 ### Long lists
 
@@ -201,7 +223,7 @@ A page is a `.page` file with a list of widgets. Each has a `kind`, and those th
 }
 ```
 
-The kinds are `column`, `row`, `panel`, `grid`, `scroller`, `list`, `screen`, `marker` and `tip`, which hold others, and `label`, `button`, `check`, `slider`, `picture`, `progress`, `prompt`, `space` and `part`. A page never writes to the world: a click presses an input action, so it works the same in a replay and in an online game.
+The kinds are `column`, `row`, `panel`, `grid`, `scroller`, `list`, `screen`, `marker` and `tip`, which hold others, and `label`, `button`, `check`, `slider`, `picture`, `progress`, `prompt`, `space`, `part` and `rich`; `flow` holds others too. A page never writes to the world: a click presses an input action, so it works the same in a replay and in an online game.
 
 ### The Page view
 
@@ -422,7 +444,7 @@ A color is a tone's name or three or four numbers from 0 to 1 (red, green, blue 
 | `radius`, `padding`, `text`, `width`, `height`, `gap` | Sizes, in reference units like everything else |
 | `font name` | A font declared above |
 
-A class named after a widget dresses every widget of that kind: `panel`, `row`, `column`, `grid`, `scroller`, `label`, `button`, `check` (the box), `slider`, `field`, `picture`, `progress`, `thumb_stick` with its `knob`, `thumb_button`, `tip`, `dragged`, `marker` and `prompt`. `style ( "title" )` dresses the item just added with any class. A widget no class dresses keeps the default look.
+A class named after a widget dresses every widget of that kind: `panel`, `row`, `column`, `grid`, `scroller`, `label`, `button`, `check` (the box), `slider`, `field`, `picture`, `progress`, `thumb_stick` with its `knob`, `thumb_button`, `tip`, `dragged`, `marker`, `prompt`, `rich` and `flow`. `style ( "title" )` dresses the item just added with any class. A widget no class dresses keeps the default look.
 
 Hover and press blend in over a few hundredths of a second, as in the editor; focused and disabled replace the colors outright. `enabled ( false )` disables every item added after it until `enabled ( true )`: they draw in their disabled look and take no clicks, and the frame ends with everything enabled again.
 

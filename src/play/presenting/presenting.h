@@ -55,6 +55,7 @@ namespace play {
 		int32_t index = 0;
 		int32_t depth = 0;
 		bool drafts = false;
+		bool marked = false;
 		int32_t open = -1;
 		stock::list < page_given > given;
 		stock::list < page_place >* places = nullptr;

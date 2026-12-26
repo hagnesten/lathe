@@ -31,7 +31,9 @@ namespace lathe {
 		DROP,
 		DRAGGED,
 		MARKER,
-		PROMPT
+		PROMPT,
+		RICH,
+		FLOW
 
 	};
 
@@ -229,6 +231,7 @@ namespace lathe {
 		float value = 0.0f;
 		int32_t first = 0;
 		int32_t last = 0;
+		const char* link = nullptr;
 
 	};
 

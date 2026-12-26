@@ -3341,6 +3341,8 @@ A parameter of a system that draws: menus and other interface. Call it each fram
 | `void end ( )` | Closes the container opened last |
 | `void space ( float weight, int32_t index )` | Empty room that takes a share of what is left |
 | `void label ( const char* words, int32_t index, const char* key )` | Text |
+| `const char* rich ( const char* words, int32_t index, const char* key )` | Shows text with styles, pictures, keys and links inside it; the name of the link that was clicked, or nothing |
+| `void flow ( const char* key, int32_t index )` | Opens a holder that puts its children side by side and goes on in a new line when one does not fit. `end` closes it |
 | `bool button ( const char* words, int32_t index, const char* key )` | A button; yes on the frame it is clicked |
 | `bool check ( const char* words, bool& value, int32_t index, const char* key )` | A box to tick, with its words; yes when `value` changed |
 | `bool slider ( const char* key, float& value, float least, float most, int32_t index )` | A slider; yes when `value` changed |

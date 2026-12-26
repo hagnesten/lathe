@@ -2952,6 +2952,10 @@
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
       <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\gui\game\wording\wording.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\gui\input\input.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
       <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
@@ -9462,6 +9466,7 @@
     <ClInclude Include="src\gui\game\stage\stage.h" />
     <ClInclude Include="src\gui\game\subtitles\subtitles.h" />
     <ClInclude Include="src\gui\game\touches\touches.h" />
+    <ClInclude Include="src\gui\game\wording\wording.h" />
     <ClInclude Include="src\gui\input\input.h" />
     <ClInclude Include="src\gui\languages\customs\table\table.h" />
     <ClInclude Include="src\gui\languages\customs\writing\writing.h" />

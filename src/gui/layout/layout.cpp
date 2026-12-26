@@ -38,6 +38,16 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 	float content_width = one.axis == node_axis::ROW ? main : cross;
 	float content_height = one.axis == node_axis::ROW ? cross : main;
 
+	if ( one.flows ) {
+
+		float known = one.want_width > 0.0f ? one.want_width : one.last_width > 0.0f ? one.last_width : ui.width;
+		float wide = 0.0f;
+
+		layout_flow ( ui, at, 0.0f, 0.0f, NODES_FAR, false, content_width, wide );
+		layout_flow ( ui, at, 0.0f, 0.0f, known - ( one.padding + one.inset ) * 2.0f, false, wide, content_height );
+
+	}
+
 	if ( one.wraps ) {
 
 		float known = one.last_width > 0.0f ? one.last_width : ui.width;
@@ -110,6 +120,152 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 
 }
 
+float gui::layout_space ( const context& ui, const node& one ) {
+
+	const fonts::face* font = one.font ? one.font : ui.font;
+
+	if ( !font || font->units_per_em <= 0 )
+		return one.text_size * 0.25f;
+
+	return static_cast < float > ( fonts::face_glyph_metrics ( *font, fonts::face_glyph ( *font, ' ' ) ).advance ) * one.text_size / static_cast < float > ( font->units_per_em );
+
+}
+
+float gui::layout_base ( const context& ui, const node& one, const node& holder ) {
+
+	const node& from = one.kind == node_kind::TEXT ? one : holder;
+	const fonts::face* font = from.font ? from.font : ui.font;
+	float cap = font && font->cap_height > 0 && font->units_per_em > 0 ? static_cast < float > ( font->cap_height ) / static_cast < float > ( font->units_per_em ) : LAYOUT_CAP;
+
+	return stock::round ( ( one.measured_height + from.text_size * cap ) * 0.5f );
+
+}
+
+void gui::layout_flow ( context& ui, int32_t at, float x, float y, float room, bool place, float& wide, float& tall ) {
+
+	stock::list < int32_t > line;
+	stock::list < float > lefts;
+	float pen = 0.0f;
+	float top = 0.0f;
+	int32_t lines = 0;
+	int32_t before = NODES_NONE;
+	const node& holder = ui.nodes [ at ];
+	float blank = holder.text_size * 1.25f;
+
+	wide = 0.0f;
+
+	auto finish = [ & ] ( ) {
+
+		float above = 0.0f;
+		float below = 0.0f;
+
+		for ( int32_t child : line ) {
+
+			const node& inner = ui.nodes [ child ];
+			float base = holder.worded ? layout_base ( ui, inner, holder ) : inner.measured_height;
+
+			above = stock::max ( above, base );
+			below = stock::max ( below, inner.measured_height - base );
+
+		}
+
+		float high = line.empty ( ) ? blank : above + below;
+		float shift = 0.0f;
+
+		if ( holder.worded && holder.align == node_align::CENTER )
+			shift = stock::max ( 0.0f, ( room - pen ) * 0.5f );
+		else if ( holder.worded && holder.align == node_align::END )
+			shift = stock::max ( 0.0f, room - pen );
+
+		top += lines > 0 ? holder.gap : 0.0f;
+
+		for ( int32_t i = 0; place && i < line.count ( ); i++ ) {
+
+			const node& inner = ui.nodes [ line [ i ] ];
+			float left = holder.leftward ? room - shift - lefts [ i ] - inner.measured_width : shift + lefts [ i ];
+			float down = high - inner.measured_height;
+			float height = inner.measured_height;
+
+			if ( holder.worded )
+				down = above - layout_base ( ui, inner, holder );
+			else if ( holder.align == node_align::START )
+				down = 0.0f;
+			else if ( holder.align == node_align::CENTER )
+				down *= 0.5f;
+
+			if ( !holder.worded && holder.align == node_align::STRETCH && inner.want_height <= 0.0f ) {
+
+				down = 0.0f;
+				height = high;
+
+			}
+
+			layout_arrange ( ui, line [ i ], x + left, y + top + down, inner.measured_width, height );
+
+		}
+
+		wide = stock::max ( wide, pen );
+		top += high;
+		lines++;
+		pen = 0.0f;
+		line.clear ( );
+		lefts.clear ( );
+
+	};
+
+	auto lead = [ & ] ( const node& one ) {
+
+		return holder.worded ? static_cast < float > ( one.spaces ) * layout_space ( ui, one ) : holder.gap;
+
+	};
+
+	for ( int32_t child = holder.first; child != NODES_NONE; child = ui.nodes [ child ].next ) {
+
+		node& inner = ui.nodes [ child ];
+
+		if ( layout_apart ( inner ) )
+			continue;
+
+		for ( int32_t i = 0; i < inner.breaks; i++ )
+			finish ( );
+
+		bool first = line.empty ( );
+		float ahead = first && ( inner.breaks == 0 || !holder.worded ) ? 0.0f : lead ( inner );
+
+		if ( !first && !inner.glued ) {
+
+			float whole = pen + ahead + inner.measured_width;
+
+			for ( int32_t next = inner.next; next != NODES_NONE && ui.nodes [ next ].glued; next = ui.nodes [ next ].next )
+				whole += lead ( ui.nodes [ next ] ) + ui.nodes [ next ].measured_width;
+
+			if ( whole > room + 0.5f ) {
+
+				finish ( );
+				first = true;
+				ahead = 0.0f;
+
+			}
+
+		}
+
+		if ( place && inner.underlined )
+			inner.under = !first && before != NODES_NONE && ui.nodes [ before ].link == inner.link ? ahead : 0.0f;
+
+		line.push ( child );
+		lefts.push ( pen + ahead );
+		pen += ahead + inner.measured_width;
+		before = child;
+
+	}
+
+	if ( !line.empty ( ) )
+		finish ( );
+
+	tall = top;
+
+}
+
 void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float width, float height ) {
 
 	node& one = ui.nodes [ at ];
@@ -175,6 +331,33 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 		clip_y = stock::max ( clip_y, one.y );
 		clip_right = stock::min ( clip_right, one.x + one.width );
 		clip_bottom = stock::min ( clip_bottom, one.y + one.height );
+
+	}
+
+	if ( one.flows ) {
+
+		float wide = 0.0f;
+		float tall = 0.0f;
+
+		for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next ) {
+
+			node& inner = ui.nodes [ child ];
+
+			inner.clip_x = clip_x;
+			inner.clip_y = clip_y;
+			inner.clip_right = clip_right;
+			inner.clip_bottom = clip_bottom;
+
+			if ( inner.anchored )
+				layout_anchor ( ui, child, inner_x, inner_y, inner_width, inner_height );
+			else if ( inner.placed )
+				layout_arrange ( ui, child, inner.place_x, inner.place_y, inner.measured_width, inner.measured_height );
+
+		}
+
+		layout_flow ( ui, at, inner_x, inner_y, inner_width, true, wide, tall );
+
+		return;
 
 	}
 

@@ -2458,6 +2458,9 @@
     <Filter Include="src\gui\game\touches">
       <UniqueIdentifier>{FA935AE5-6630-3CA4-71D8-57D3859C66FF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\game\wording">
+      <UniqueIdentifier>{EC2452F9-B1D6-B1EA-AB91-866B748055AD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\input">
       <UniqueIdentifier>{134ADDE3-FEB4-5D9C-019C-D40F6C4721BC}</UniqueIdentifier>
     </Filter>
@@ -9492,6 +9495,9 @@
     <ClCompile Include="src\gui\game\touches\touches.cpp">
       <Filter>src\gui\game\touches</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\game\wording\wording.cpp">
+      <Filter>src\gui\game\wording</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\input\input.cpp">
       <Filter>src\gui\input</Filter>
     </ClCompile>
@@ -16165,6 +16171,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\game\touches\touches.h">
       <Filter>src\gui\game\touches</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\game\wording\wording.h">
+      <Filter>src\gui\game\wording</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\input\input.h">
       <Filter>src\gui\input</Filter>

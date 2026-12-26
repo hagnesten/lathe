@@ -11,6 +11,7 @@ bool gui::narrating_role ( lathe::ui_kind kind, narrated_role& out ) {
 			return true;
 
 		case lathe::ui_kind::LABEL:
+		case lathe::ui_kind::RICH:
 			out = narrated_role::WORDS;
 			return true;
 

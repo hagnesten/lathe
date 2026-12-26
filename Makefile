@@ -799,6 +799,7 @@ SOURCES = \
 	src/gui/game/stage/stage.cpp \
 	src/gui/game/subtitles/subtitles.cpp \
 	src/gui/game/touches/touches.cpp \
+	src/gui/game/wording/wording.cpp \
 	src/gui/input/input.cpp \
 	src/gui/languages/customs/table/table.cpp \
 	src/gui/languages/customs/writing/writing.cpp \
@@ -3053,6 +3054,7 @@ HEADERS = \
 	src/gui/game/stage/stage.h \
 	src/gui/game/subtitles/subtitles.h \
 	src/gui/game/touches/touches.h \
+	src/gui/game/wording/wording.h \
 	src/gui/input/input.h \
 	src/gui/languages/customs/table/table.h \
 	src/gui/languages/customs/writing/writing.h \

@@ -128,6 +128,14 @@ namespace gui {
 
 	};
 
+	struct stage_link {
+
+		int32_t node = NODES_NONE;
+		stock::text name;
+		stock::text words;
+
+	};
+
 	struct stage {
 		context ui;
 		theme look = style_game ( );
@@ -200,6 +208,9 @@ namespace gui {
 		uint64_t tip_id = 0;
 		double tip_since = 0.0;
 		bool tip_seen = false;
+		stock::text link;
+		stock::text plain_words;
+		stock::list < stage_link > links;
 
 	};
 
