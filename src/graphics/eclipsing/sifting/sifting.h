@@ -18,6 +18,7 @@
 #define SIFT_SAMPLES_MOST 10
 #define SIFT_COUNTS 16
 #define SIFT_WALL 0x80000000u
+#define SIFT_SHOWN_AT 8
 
 namespace graphics {
 
@@ -43,6 +44,8 @@ namespace graphics {
 
 	extern const char* const sift_write_source;
 
+	extern const char* const sift_copy_source;
+
 	enum class sift_part : int32_t {
 
 		FIRST,
@@ -63,6 +66,7 @@ namespace graphics {
 		SHARE,
 		PLACE,
 		WRITE,
+		COPY,
 		COUNT
 
 	};
@@ -97,7 +101,7 @@ namespace graphics {
 		uint32_t start = 0;
 		uint32_t end = 0;
 		uint32_t round = 0;
-		uint32_t spare = 0;
+		uint32_t single = 0;
 		uint32_t first_index [ 4 ] = { };
 		uint32_t index_count [ 4 ] = { };
 		uint32_t place [ 4 ] = { };
@@ -167,10 +171,15 @@ namespace graphics {
 		int32_t rooms = 0;
 		int32_t rows = 0;
 		int32_t draws = 0;
+		int32_t packed = 0;
 		stock::list < uint64_t > sent;
 		stock::list < uint32_t > kinds;
 		stock::list < sift_family > families;
 		stock::list < sift_run > runs;
+		eclipse_bound rows_from;
+		eclipse_bound spots_from;
+		eclipse_bound order_from;
+		eclipse_bound about_from;
 		gpu::buffer spots;
 		gpu::buffer order;
 		gpu::buffer about;
@@ -183,13 +192,9 @@ namespace graphics {
 	struct sift_view {
 
 		uint64_t batch = 0;
-		uint64_t key = 0;
 		int32_t rows = 0;
 		int32_t draws = 0;
 		int32_t samples = 0;
-		bool ready = false;
-		bool deep = false;
-		bool laid = false;
 		bool nearby = false;
 		bool fresh = true;
 		const sift_table* table = nullptr;
@@ -210,7 +215,7 @@ namespace graphics {
 		uint64_t asked = 0;
 		bool waiting = false;
 		uint32_t told [ SIFT_COUNTS ] = { };
-		pyramid_picture pyramid;
+		const pyramid_picture* pyramid = nullptr;
 
 	};
 
@@ -225,7 +230,6 @@ namespace graphics {
 		int32_t width = 0;
 		int32_t height = 0;
 		int32_t samples = 1;
-		bool hides = true;
 
 	};
 
@@ -257,19 +261,19 @@ namespace graphics {
 
 	bool sifting_order ( sift_state& state, gpu::commands list, sift_table& table, const solid_batch& of, const solid_set& solids, const stock::list < bool >& kept, const stock::list < bool >& merged, const stock::list < bool >& walls );
 
-	uint64_t sifting_key ( const solid_batch& of, const sift_look& look );
-
 	int32_t sifting_points ( int32_t samples, float out [ SIFT_SAMPLES_MOST ] [ 2 ] );
 
-	bool sifting_ready ( sift_state& state, sift_view& into, const sift_table& table, const solid_batch& of, const sift_look& look );
+	bool sifting_ready ( sift_state& state, sift_view& into, const sift_table& table, uint64_t serial, int32_t rooms, const sift_look& look, const pyramid_picture* pyramid );
 
-	bool sifting_run ( sift_state& state, gpu::commands list, sift_view& into, const standing_store& store, sift_step step, sift_part part, int32_t groups );
+	bool sifting_run ( sift_state& state, gpu::commands list, sift_view& into, sift_step step, sift_part part, int32_t groups );
 
-	bool sifting_gather ( sift_state& state, gpu::commands list, sift_view& into, const standing_store& store, sift_part part );
+	bool sifting_gather ( sift_state& state, gpu::commands list, sift_view& into, sift_part part );
 
-	bool sifting_first ( sift_state& state, gpu::commands list, sift_view& into, const standing_store& store );
+	bool sifting_copy ( sift_state& state, gpu::commands list, sift_view& into, sift_part part, const eclipse_bound& made, gpu::buffer placed );
 
-	bool sifting_second ( sift_state& state, gpu::commands list, sift_view& into, const standing_store& store, bool nearby );
+	bool sifting_first ( sift_state& state, gpu::commands list, sift_view& into );
+
+	bool sifting_second ( sift_state& state, gpu::commands list, sift_view& into, bool nearby );
 
 	void sifting_told ( gpu::device on, gpu::commands list, sift_view& into );
 

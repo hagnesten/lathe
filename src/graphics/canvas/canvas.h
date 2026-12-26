@@ -188,7 +188,7 @@ namespace graphics {
 		streak_picture motion;
 		mirror_picture mirror;
 		silver_picture silvers;
-		sift_view sifted;
+		eclipse_view sifted;
 		held_marks held;
 		gpu::bind_set drawn_set;
 		int32_t samples = 1;

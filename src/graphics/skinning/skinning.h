@@ -46,6 +46,7 @@ namespace graphics {
 		stock::list < int32_t > firsts;
 		int32_t joint_count = 0;
 		stock::list < models::model_morph > morphs;
+		stock::list < float > stretches;
 		stock::list < float > rest;
 		stock::list < float > bind;
 		bool skinned = false;
@@ -129,6 +130,8 @@ namespace graphics {
 	gpu::bind_set skinning_set ( skin_state& state );
 
 	bool skinning_weighted ( const skin_file& file, const stock::list < float >& weights, const stock::list < int32_t >& firsts );
+
+	float skinning_stretch ( const skin_file& file, const stock::list < float >& weights, const stock::list < int32_t >& firsts );
 
 	bool skinning_points ( skin_state& state, int32_t slot, uint64_t key, const skin_file& file, const stock::list < float >& weights, const stock::list < int32_t >& firsts, bool bound, gpu::buffer& buffer, int64_t& offset );
 

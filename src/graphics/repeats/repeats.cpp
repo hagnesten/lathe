@@ -101,7 +101,7 @@ bool graphics::repeats_gather ( mesh_drawer& drawer, const mesh_item* items, int
 	repeat_state& state = drawer.repeats;
 	repeat_draw made;
 
-	if ( repeats_out_of_view ( drawer, file, item ) ) {
+	if ( !state.all && repeats_out_of_view ( drawer, file, item ) ) {
 
 		state.hidden++;
 

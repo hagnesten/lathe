@@ -647,6 +647,7 @@ SOURCES = \
 	src/graphics/decals/decals.cpp \
 	src/graphics/details/details.cpp \
 	src/graphics/dioramas/dioramas.cpp \
+	src/graphics/eclipsing/bodies/bodies.cpp \
 	src/graphics/eclipsing/eclipses/eclipses.cpp \
 	src/graphics/eclipsing/pyramids/pyramids.cpp \
 	src/graphics/eclipsing/rules/rules.cpp \
@@ -2803,6 +2804,7 @@ HEADERS = \
 	src/graphics/decals/decals.h \
 	src/graphics/details/details.h \
 	src/graphics/dioramas/dioramas.h \
+	src/graphics/eclipsing/bodies/bodies.h \
 	src/graphics/eclipsing/eclipses/eclipses.h \
 	src/graphics/eclipsing/pyramids/pyramids.h \
 	src/graphics/eclipsing/rules/rules.h \

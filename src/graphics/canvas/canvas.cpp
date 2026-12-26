@@ -2210,6 +2210,9 @@ bool graphics::canvas_scene_sift ( canvas& paint, gpu::commands list, const scen
 	order.eye = view.eye;
 	order.light = &view.light;
 	order.standing = view.standing;
+	order.items = view.items.data ( );
+	order.count = view.items.count ( );
+	order.carding = !view.looks.empty ( );
 	order.depth = target.depth;
 	order.pixels_high = static_cast < float > ( target.lit_height );
 	order.width = target.width;
@@ -3069,7 +3072,7 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	streaks_drop ( paint.on, target.motion );
 	mirrors_drop ( paint.behind, target.mirror );
 	silvers_drop ( paint.on, target.silvers );
-	sifting_drop ( paint.on, target.sifted );
+	eclipses_drop ( paint.on, target.sifted );
 	exposure_around_drop ( paint.post, target.around );
 	grading_rows_drop ( paint.post, target.grading );
 

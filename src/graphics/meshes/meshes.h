@@ -633,7 +633,7 @@ namespace graphics {
 		repeat_state repeats;
 		cull_rules rules;
 		eclipse_state eclipse;
-		sift_view* eclipsed = nullptr;
+		eclipse_view* eclipsed = nullptr;
 		shroud hides;
 		stock::list < bool > walls;
 		stock::list < int32_t > wall_items;
@@ -693,6 +693,8 @@ namespace graphics {
 	bool meshes_lines_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth );
 
 	bool meshes_draw_lines ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const mesh_line* lines, int32_t count );
+
+	bool meshes_solid_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only );
 
 	int32_t meshes_instances_write ( mesh_drawer& drawer, const mesh_item* items, int32_t count, bool casters_only, int32_t* firsts, int32_t* counts, int64_t& offset );
 
@@ -762,6 +764,8 @@ namespace graphics {
 
 	bool meshes_body_unseen ( const mesh_drawer& drawer, const mesh_model_slot& file, const mesh_item& item, const stock::list < stock::matrix4 >& deltas );
 
+	float meshes_skinned_allowed ( const mesh_drawer& drawer, const mesh_model_slot& file, const mesh_item& item );
+
 	bool meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, const float* constants, int32_t constants_size, gpu::bind_set lamps, const mesh_item* items, int32_t count, bool casters_only, int32_t blend );
 
 	void meshes_point_write ( const models::model_vertex& vertex, float* out );
@@ -785,6 +789,8 @@ namespace graphics {
 	stock::text meshes_path ( const mesh_drawer& drawer, const stock::text& given );
 
 	bool meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list );
+
+	bool meshes_picture_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only );
 
 	bool meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only );
 

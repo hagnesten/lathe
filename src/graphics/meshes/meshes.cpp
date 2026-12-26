@@ -1095,6 +1095,12 @@ void graphics::meshes_light_head ( const mesh_light& light, float* out ) {
 
 }
 
+bool graphics::meshes_solid_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only ) {
+
+	return ( !casters_only || item.casts ) && item.file.empty ( ) && !item.sheet.get ( ) && !meshes_apart ( item ) && !meshes_carded ( drawer, item, casters_only ) && item.blend == MESH_BLEND_OPAQUE;
+
+}
+
 int32_t graphics::meshes_instances_write ( mesh_drawer& drawer, const mesh_item* items, int32_t count, bool casters_only, int32_t* firsts, int32_t* counts, int64_t& offset ) {
 
 	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( count ) * MESH_INSTANCE_BYTES, offset );
@@ -1109,7 +1115,7 @@ int32_t graphics::meshes_instances_write ( mesh_drawer& drawer, const mesh_item*
 
 		for ( int32_t i = 0; i < count; i++ ) {
 
-			if ( static_cast < int32_t > ( items [ i ].shape ) != shape || ( casters_only && !items [ i ].casts ) || !items [ i ].file.empty ( ) || items [ i ].sheet.get ( ) || meshes_apart ( items [ i ] ) || meshes_carded ( drawer, items [ i ], casters_only ) || items [ i ].blend != MESH_BLEND_OPAQUE )
+			if ( static_cast < int32_t > ( items [ i ].shape ) != shape || !meshes_solid_here ( drawer, items [ i ], casters_only ) )
 				continue;
 
 			mesh_instance made = meshes_instance ( items [ i ] );
@@ -1136,6 +1142,9 @@ bool graphics::meshes_draw_solids ( mesh_drawer& drawer, gpu::commands list, con
 
 	if ( count <= 0 )
 		return true;
+
+	if ( !casters_only && drawer.eclipse.moving )
+		return bodies_draw ( drawer, list, items, true );
 
 	bool fine = meshes_instances_write ( drawer, items, count, casters_only, firsts, counts, offset ) >= 0 && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset );
 
@@ -1523,6 +1532,12 @@ bool graphics::meshes_paint ( mesh_drawer& drawer, gpu::commands list, const mes
 
 }
 
+bool graphics::meshes_picture_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only ) {
+
+	return item.file.empty ( ) && !item.sheet.get ( ) && meshes_apart ( item ) && !meshes_carded ( drawer, item, casters_only ) && materials_blend ( drawer, item ) == MESH_BLEND_OPAQUE && ( casters_only ? item.casts && !reliefs_deep ( drawer, item ) : !reliefs_item ( item ) );
+
+}
+
 bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only ) {
 
 	int32_t wanted = 0;
@@ -1543,7 +1558,7 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 
 		const mesh_item& one = items [ i ];
 
-		if ( !one.file.empty ( ) || one.sheet.get ( ) || !meshes_apart ( one ) || meshes_carded ( drawer, one, casters_only ) || materials_blend ( drawer, one ) != MESH_BLEND_OPAQUE || ( casters_only ? !one.casts || reliefs_deep ( drawer, one ) : reliefs_item ( one ) ) )
+		if ( !meshes_picture_here ( drawer, one, casters_only ) )
 			continue;
 
 		gpu::bind_set look = meshes_item_set ( drawer, one, casters_only );
@@ -1556,9 +1571,8 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 
 		wind_place ( drawer, one, -0.5f, one.shape == solid::PLANE ? -0.5f : 0.5f, made );
 		stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
-		fine = ( casters_only ? holes_use ( drawer, list, one.material, hole_kind::MESH ) : meshes_paint ( drawer, list, one ) ) && gpu::bind_set_use ( list, 2, look ) && gpu::draw_indexed ( list, range.index_count, 1, range.first_index, 0, written );
+		fine = ( casters_only ? holes_use ( drawer, list, one.material, hole_kind::MESH ) : meshes_paint ( drawer, list, one ) ) && gpu::bind_set_use ( list, 2, look ) && bodies_draw_one ( drawer, list, casters_only ? -1 : i, 0, range.index_count, range.first_index, 1, drawer.instances.buffer, offset, MESH_INSTANCE_BYTES, written );
 		written++;
-		drawer.draws++;
 
 	}
 
@@ -2010,6 +2024,9 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 
 	int32_t slot = -1;
 
+	if ( !casters_only && blend == MESH_BLEND_OPAQUE && drawer.eclipse.moving )
+		return bodies_draw ( drawer, list, items, false );
+
 	drawer.repeats.draws.clear ( );
 
 	for ( int32_t i = 0; i < count; i++ )
@@ -2280,6 +2297,15 @@ bool graphics::meshes_body_unseen ( const mesh_drawer& drawer, const mesh_model_
 
 }
 
+float graphics::meshes_skinned_allowed ( const mesh_drawer& drawer, const mesh_model_slot& file, const mesh_item& item ) {
+
+	const material_slot* look = materials_find ( drawer, item.material );
+	bool blows = look && look->sway + look->flutter > 0.0f && file.high [ 1 ] > file.low [ 1 ];
+
+	return blows || shifting_key ( drawer, item ) != 0 ? 0.0f : details_allowed ( drawer.details, item.model, file.low, file.high );
+
+}
+
 bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, const float* constants, int32_t constants_size, gpu::bind_set lamps, const mesh_item* items, int32_t count, bool casters_only, int32_t blend ) {
 
 	int32_t wanted = 0;
@@ -2322,9 +2348,11 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 		gpu::buffer points;
 		int64_t points_at = 0;
 
+		int32_t shown_as = 0;
+
 		meshes_file_pose ( file, items [ i ], deltas );
 
-		if ( !casters_only && meshes_body_unseen ( drawer, file, items [ i ], deltas ) ) {
+		if ( !casters_only && !drawer.eclipse.moving && meshes_body_unseen ( drawer, file, items [ i ], deltas ) ) {
 
 			drawer.repeats.hidden++;
 
@@ -2367,13 +2395,10 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 			fine = meshes_part_look ( drawer, file, part, items [ i ], casters_only, look );
 			mesh_instance placed = meshes_instance ( items [ i ] );
 
-			float allowed = details_allowed ( drawer.details, placed.model, file.low, file.high );
-
-			if ( wind_place ( drawer, items [ i ], file.low [ 1 ], file.high [ 1 ], placed ) || shifting_key ( drawer, items [ i ] ) != 0 )
-				allowed = 0.0f;
+			wind_place ( drawer, items [ i ], file.low [ 1 ], file.high [ 1 ], placed );
 
 			detail_pick picks [ 2 ];
-			int32_t picked = details_pick ( part, allowed, drawer.details.fade, picks );
+			int32_t picked = details_pick ( part, meshes_skinned_allowed ( drawer, file, items [ i ] ), drawer.details.fade, picks );
 			int32_t shaded = look.thin >= 0 ? look.thin : paint;
 
 			if ( !casters_only && shaded != drawer.painting )
@@ -2386,10 +2411,8 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 				const float lit [ 2 ] = { meshes_lit ( items [ i ] ), static_cast < float > ( picks [ d ].level * 4 ) + picks [ d ].share };
 
 				skinning_instance ( placed.model, look.color, look.surface, look.glow, items [ i ].own, lit, first, into + static_cast < int64_t > ( written ) * SKINNING_INSTANCE_BYTES );
-				fine = gpu::draw_indexed ( list, picks [ d ].index_count, 1, picks [ d ].first_index, 0, written );
-				drawer.triangles += picks [ d ].index_count / 3;
+				fine = bodies_draw_one ( drawer, list, casters_only || blend != MESH_BLEND_OPAQUE ? -1 : i, shown_as++, picks [ d ].index_count, picks [ d ].first_index, 2, instances, offset, SKINNING_INSTANCE_BYTES, written );
 				written++;
-				drawer.draws++;
 
 			}
 
@@ -3499,9 +3522,7 @@ bool graphics::meshes_standing_draw ( mesh_drawer& drawer, gpu::commands list, c
 	kept.hides = drawer.repeats.cut.hides;
 	kept.pixels_high = pixels_high * stock::sqrt ( static_cast < float > ( drawer.samples ) );
 
-	sift_part part = sift_part::ALL;
-
-	if ( !eclipses_fits ( drawer, kept, pixels_high, constants, part ) )
+	if ( !eclipses_still ( drawer, kept ) )
 		return standing_draw ( drawer.standing, list, kept, constants );
 
 	standing_store& store = *standing_store_find ( drawer.standing, standing );
@@ -3513,7 +3534,7 @@ bool graphics::meshes_standing_draw ( mesh_drawer& drawer, gpu::commands list, c
 
 	}
 
-	return sifting_draw ( drawer.on, list, *drawer.eclipsed, kept, store, constants, part );
+	return sifting_draw ( drawer.on, list, drawer.eclipsed->still, kept, store, constants, drawer.samples == drawer.eclipsed->samples ? sift_part::ALL : sift_part::NEARBY );
 
 }
 
@@ -3626,7 +3647,11 @@ bool graphics::meshes_bodies_draw ( mesh_drawer& drawer, gpu::commands list, con
 
 	details_view ( view_projection, pixels_high, drawer.detail.error, drawer.detail.fade, drawer.details );
 	batches_cut ( view_projection, eye, pixels_high, drawer.repeats.cut );
-	meshes_shroud ( drawer, view_projection, eye, light, standing, items, count );
+	drawer.repeats.cut.sees = light.sees;
+	eclipses_fits ( drawer, view_projection, eye, pixels_high, light, standing, items, count );
+
+	if ( !drawer.eclipse.fits )
+		meshes_shroud ( drawer, view_projection, eye, light, standing, items, count );
 
 	float constants [ MESH_DRAW_DATA / 4 ];
 	int64_t lamp_offset = 0;

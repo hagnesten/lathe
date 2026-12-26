@@ -518,8 +518,20 @@ void graphics::skinning_file_fill ( skin_state& state, skin_file& made, const mo
 
 	made.skinned = !data.binds.empty ( ) && !data.skins.empty ( );
 	made.morphs = data.morphs;
+	made.stretches.clear ( );
 	made.firsts.clear ( );
 	made.joint_count = 0;
+
+	for ( const models::model_morph& morph : made.morphs ) {
+
+		float most = 0.0f;
+
+		for ( int32_t v = 0; v + 2 < morph.positions.count ( ); v += 3 )
+			most = stock::max ( most, morph.positions [ v ] * morph.positions [ v ] + morph.positions [ v + 1 ] * morph.positions [ v + 1 ] + morph.positions [ v + 2 ] * morph.positions [ v + 2 ] );
+
+		made.stretches.push ( stock::sqrt ( most ) );
+
+	}
 
 	if ( !made.skinned )
 		return;
@@ -760,6 +772,24 @@ bool graphics::skinning_weighted ( const skin_file& file, const stock::list < fl
 	}
 
 	return false;
+
+}
+
+float graphics::skinning_stretch ( const skin_file& file, const stock::list < float >& weights, const stock::list < int32_t >& firsts ) {
+
+	float reach = 0.0f;
+
+	for ( int32_t m = 0; m < file.morphs.count ( ); m++ ) {
+
+		const models::model_morph& morph = file.morphs [ m ];
+		int32_t at = morph.node < 0 || morph.node >= firsts.count ( ) || firsts [ morph.node ] < 0 ? -1 : firsts [ morph.node ] + morph.target;
+
+		if ( at >= 0 && at < weights.count ( ) )
+			reach += stock::abs ( weights [ at ] ) * file.stretches [ m ];
+
+	}
+
+	return reach;
 
 }
 

@@ -137,18 +137,18 @@ bool graphics::sheets_look ( mesh_drawer& drawer, const mesh_item& item, bool ca
 
 }
 
+bool graphics::sheets_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only ) {
+
+	return item.sheet.get ( ) && !item.sheet.get ( )->corners.empty ( ) && !meshes_carded ( drawer, item, casters_only ) && materials_blend ( drawer, item ) == MESH_BLEND_OPAQUE && ( !casters_only || item.casts );
+
+}
+
 bool graphics::sheets_draw ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only ) {
 
 	int32_t wanted = 0;
 
-	auto drawn = [ & ] ( const mesh_item& one ) {
-
-		return one.sheet.get ( ) && !one.sheet.get ( )->corners.empty ( ) && !meshes_carded ( drawer, one, casters_only ) && materials_blend ( drawer, one ) == MESH_BLEND_OPAQUE && ( !casters_only || one.casts );
-
-	};
-
 	for ( int32_t i = 0; i < count; i++ )
-		wanted += drawn ( items [ i ] ) ? 1 : 0;
+		wanted += sheets_here ( drawer, items [ i ], casters_only ) ? 1 : 0;
 
 	if ( wanted == 0 )
 		return true;
@@ -162,7 +162,7 @@ bool graphics::sheets_draw ( mesh_drawer& drawer, gpu::commands list, const mesh
 
 		const mesh_item& one = items [ i ];
 
-		if ( !drawn ( one ) )
+		if ( !sheets_here ( drawer, one, casters_only ) )
 			continue;
 
 		mesh_instance made;
@@ -179,9 +179,8 @@ bool graphics::sheets_draw ( mesh_drawer& drawer, gpu::commands list, const mesh
 		int32_t corners = one.sheet_count > 0 ? one.sheet_count : one.sheet.get ( )->corners.count ( );
 
 		stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
-		fine = ( casters_only ? holes_use ( drawer, list, one.material, hole_kind::MESH ) : meshes_part_paint ( drawer, list, one, look.thin ) ) && gpu::bind_set_use ( list, 2, look.set ) && gpu::vertices_set ( list, 0, place->buffer, place->points ) && gpu::indices_set ( list, place->buffer, place->corners, true ) && gpu::draw_indexed ( list, corners, 1, one.sheet_first, 0, written );
+		fine = ( casters_only ? holes_use ( drawer, list, one.material, hole_kind::MESH ) : meshes_part_paint ( drawer, list, one, look.thin ) ) && gpu::bind_set_use ( list, 2, look.set ) && gpu::vertices_set ( list, 0, place->buffer, place->points ) && gpu::indices_set ( list, place->buffer, place->corners, true ) && bodies_draw_one ( drawer, list, casters_only ? -1 : i, 0, corners, one.sheet_first, 1, drawer.instances.buffer, offset, MESH_INSTANCE_BYTES, written );
 		written++;
-		drawer.draws++;
 
 	}
 

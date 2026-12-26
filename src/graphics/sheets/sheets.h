@@ -58,6 +58,8 @@ namespace graphics {
 
 	bool sheets_look ( mesh_drawer& drawer, const mesh_item& item, bool casters_only, mesh_instance& made, mesh_part_look& look );
 
+	bool sheets_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only );
+
 	bool sheets_draw ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only );
 
 	void sheets_end ( mesh_drawer& drawer );

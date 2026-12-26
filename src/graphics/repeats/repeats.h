@@ -55,6 +55,7 @@ namespace graphics {
 		stock::list < stock::matrix4 > deltas;
 		solid_cut cut;
 		int32_t hidden = 0;
+		bool all = false;
 
 	};
 
