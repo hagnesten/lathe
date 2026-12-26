@@ -54,6 +54,21 @@ void workshop::paning_list ( stock::list < stock::text >& names, stock::list < s
 
 }
 
+const code::errand* workshop::paning_inspector ( const stock::text& type ) {
+
+	for ( int32_t i = code::errands_count ( ) - 1; i >= 0; i-- ) {
+
+		const code::errand* one = code::errands_at ( i );
+
+		if ( one->show && one->parts.count ( ) == 1 && one->parts [ 0 ] == type )
+			return one;
+
+	}
+
+	return nullptr;
+
+}
+
 double* workshop::paning_keep ( pane_state& state, const stock::text& pane, const char* key, double fallback ) {
 
 	for ( pane_number* one : state.numbers )

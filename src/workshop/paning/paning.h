@@ -57,6 +57,8 @@ namespace workshop {
 
 	void paning_list ( stock::list < stock::text >& names, stock::list < stock::text >& titles );
 
+	const code::errand* paning_inspector ( const stock::text& type );
+
 	double* paning_keep ( pane_state& state, const stock::text& pane, const char* key, double fallback );
 
 	pane_words* paning_words ( stock::list < pane_words* >& list, const stock::text& pane, const char* key, const char* fallback );

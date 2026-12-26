@@ -4066,7 +4066,7 @@ A parameter of any system: hosts, joins, finds and leaves network games
 
 ### pane
 
-What a window of your own is drawn with: words, buttons and values, one under the other, asked for again in every frame
+What a window or an inspector of your own is drawn with: words, buttons and values, one under the other, asked for again in every frame
 
 | Method | What it does |
 | --- | --- |
@@ -4092,6 +4092,10 @@ What a window of your own is drawn with: words, buttons and values, one under th
 | `uint64_t found ( int32_t index )` | The id of an entity of the last `find`, by its place |
 | `const char* name ( uint64_t id )` | The name of an entity as the hierarchy shows it |
 | `const char* read ( uint64_t id, const char* field )` | What a field of an entity holds, as `component.field`, written as in a scene file; empty when it has none |
+| `uint64_t owner ( )` | For an inspector: the id of the entity it shows; 0 in a window |
+| `void fields ( )` | For an inspector: draws all the rows the component would have without it |
+| `void field ( const char* name )` | For an inspector: draws the usual row of one field |
+| `void set ( const char* field, const kind& value )` | For an inspector: changes a field of the component, as one undo step |
 | `bool playing ( )` | Whether the game runs, so that entities and values are those of the running game |
 
 ## physics.h

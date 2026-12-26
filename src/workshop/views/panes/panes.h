@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "workshop/shell/shell.h"
 #include "code/errands/errands.h"
+#include "workshop/views/inspector/inspector.h"
 
 #define PANES_NAME_WIDTH 136.0f
 #define PANES_ROWS_MOST 2048
@@ -19,6 +20,10 @@ namespace workshop {
 		stock::text pane;
 		stock::list < stock::text* > said;
 		stock::list < uint64_t > found;
+		world::entity owner;
+		int32_t type = -1;
+		inspector_keying* keying = nullptr;
+		stock::text* pending = nullptr;
 		int32_t index = 0;
 		int32_t rows = 0;
 
@@ -34,7 +39,9 @@ namespace workshop {
 
 	void views_panes ( shell& made );
 
-	void views_panes_draw ( shell& made, const world::world& in, const code::errand& one, const void* const* parts );
+	void views_panes_draw ( pane_visit& visit, const code::errand& one, const void* const* parts );
+
+	bool views_panes_inspect ( shell& made, const world::world& in, world::entity one, int32_t type, inspector_keying& keying, stock::text& pending );
 
 	void views_panes_settle ( shell& made );
 
@@ -79,5 +86,11 @@ namespace workshop {
 	const char* views_panes_read ( void* self, uint64_t id, const char* field );
 
 	bool views_panes_playing ( void* self );
+
+	uint64_t views_panes_owner ( void* self );
+
+	void views_panes_field ( void* self, const char* name );
+
+	void views_panes_set ( void* self, const char* field, const lathe::report_value* value );
 
 }

@@ -39,7 +39,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 	int32_t errors = report.errors;
 	const char* struct_words [ 10 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row", "was", "version", "typed" };
 	const char* field_words [ 10 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was", "object", "translated", "typed" };
-	const char* function_words [ 8 ] = { "system", "importer", "check", "upgrade", "action", "builder", "test", "window" };
+	const char* function_words [ 9 ] = { "system", "importer", "check", "upgrade", "action", "builder", "test", "window", "inspector" };
 	const char* system_words [ 14 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap", "before", "after", "parallel", "ahead", "always", "scene" };
 	stock::list < stock::text > enums;
 	stock::list < model_kind > enum_kinds;
@@ -642,10 +642,10 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					model_read_builder ( one, attribute, *source.unit, out, report );
 				else if ( attribute.name == "test" )
 					model_read_trial ( one, attribute, *source.unit, out, report );
-				else if ( attribute.name == "window" )
+				else if ( attribute.name == "window" || attribute.name == "inspector" )
 					model_read_pane ( one, attribute, *source.unit, out, report );
 				else
-					unknown ( one, attribute, function_words, 7 );
+					unknown ( one, attribute, function_words, 9 );
 
 			}
 
@@ -1344,6 +1344,8 @@ void code::model_read_pane ( const declaration& one, const declared_attribute& m
 	made.function = full.add ( one.name ).take ( );
 	made.shows = true;
 
+	bool inspects = marked.name == "inspector";
+
 	for ( const declared_argument& argument : marked.arguments ) {
 
 		if ( argument.values.empty ( ) && made.title.empty ( ) && argument.name != "tip" )
@@ -1351,14 +1353,17 @@ void code::model_read_pane ( const declaration& one, const declared_attribute& m
 		else if ( argument.name == "tip" && argument.values.count ( ) == 1 && !argument.values [ 0 ].empty ( ) )
 			made.tip = argument.values [ 0 ];
 		else
-			fail ( argument.name, " is not a part of a window; it takes its title and tip ( \"...\" )" );
+			fail ( argument.name, " is not a part of it; it takes its title and tip ( \"...\" )" );
 
 	}
+
+	if ( made.title.empty ( ) && inspects )
+		made.title = one.name;
 
 	if ( made.title.empty ( ) )
 		fail ( made.name, " needs the title people see, as in lathe::window ( \"Level check\" )" );
 
-	bool handed = one.parameters.count ( ) == 1;
+	bool handed = one.parameters.count ( ) == ( inspects ? 2 : 1 );
 
 	if ( handed ) {
 
@@ -1369,11 +1374,23 @@ void code::model_read_pane ( const declaration& one, const declared_attribute& m
 	}
 
 	if ( !handed )
-		fail ( made.name, " is a window, so it takes one parameter, lathe::pane& at" );
+		fail ( made.name, inspects ? " is an inspector, so it takes lathe::pane& at and the component it shows, such as const fence& what" : " is a window, so it takes one parameter, lathe::pane& at" );
+
+	if ( handed && inspects ) {
+
+		const type_ref& kind = unit.types [ one.parameters [ 1 ].type ];
+		int32_t type = kind.is_reference && kind.is_const ? model_find_type ( out, kind.name, one.space ) : MODEL_NONE;
+
+		if ( type == MODEL_NONE || out.types [ type ].role != model_role::COMPONENT )
+			fail ( made.name, " needs a component to show, as a const reference such as const fence& what" );
+		else
+			made.parts.push ( type );
+
+	}
 
 	for ( const model_errand& other : out.errands )
 		if ( other.function == made.function )
-			fail ( made.name, " is an action, a builder or a window twice; two of them cannot share a name" );
+			fail ( made.name, " is an action, a builder, a window or an inspector twice; two of them cannot share a name" );
 
 	out.errands.push ( stock::move ( made ) );
 

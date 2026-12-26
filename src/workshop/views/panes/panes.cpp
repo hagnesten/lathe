@@ -11,11 +11,13 @@
 #include "play/telling/telling.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/allocator/allocator.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 #include "workshop/errands/errands.h"
 #include "workshop/naming/naming.h"
 #include "workshop/pinning/pinning.h"
 #include "workshop/views/inspector/inspector.h"
+#include "workshop/views/pins/pins.h"
 #include "world/lines/lines.h"
 
 workshop::pane_visit::~pane_visit ( ) {
@@ -69,28 +71,59 @@ void workshop::views_panes ( shell& made ) {
 	if ( !one->tip.empty ( ) )
 		gui::paragraph ( ui, one->tip.get ( ), gui::tone::TEXT_DIM );
 
-	views_panes_draw ( made, *in, *one, nullptr );
+	pane_visit visit;
+
+	visit.made = &made;
+	visit.in = in;
+	views_panes_draw ( visit, *one, nullptr );
 	gui::end ( ui );
 	gui::end ( ui );
 
 }
 
-void workshop::views_panes_draw ( shell& made, const world::world& in, const code::errand& one, const void* const* parts ) {
+bool workshop::views_panes_inspect ( shell& made, const world::world& in, world::entity one, int32_t type, inspector_keying& keying, stock::text& pending ) {
 
+	const code::errand* own = made.chosen.count ( ) <= 1 ? paning_inspector ( in.types.types [ type ].name ) : nullptr;
+	const uint8_t* cell = own ? world::world_read ( in, one, type ) : nullptr;
+	int32_t size = in.types.types [ type ].size;
+	stock::list < uint64_t > copy;
 	pane_visit visit;
+
+	if ( !cell )
+		return false;
+
+	copy.resize ( size / 8 + 1 );
+	stock::bytes_copy ( copy.data ( ), cell, size );
+
+	const void* parts [ 1 ] = { copy.data ( ) };
+
+	visit.made = &made;
+	visit.in = &in;
+	visit.owner = one;
+	visit.type = type;
+	visit.keying = &keying;
+	visit.pending = &pending;
+	gui::column ( made.ui, own->name.get ( ), INSPECTOR_ROW_GAP );
+	views_panes_draw ( visit, *own, parts );
+	gui::end ( made.ui );
+
+	return true;
+
+}
+
+void workshop::views_panes_draw ( pane_visit& visit, const code::errand& one, const void* const* parts ) {
+
 	lathe::pane_calls calls;
 	lathe::pane pane;
 
 	views_panes_calls ( calls );
-	visit.made = &made;
-	visit.in = &in;
 	visit.pane = one.name;
 	pane.calls = &calls;
 	pane.self = &visit;
 	one.show ( pane, parts );
 
 	for ( ; visit.rows > 0; visit.rows-- )
-		gui::end ( made.ui );
+		gui::end ( visit.made->ui );
 
 }
 
@@ -132,6 +165,9 @@ void workshop::views_panes_calls ( lathe::pane_calls& out ) {
 	out.name = views_panes_name;
 	out.read = views_panes_read;
 	out.playing = views_panes_playing;
+	out.owner = views_panes_owner;
+	out.field = views_panes_field;
+	out.set = views_panes_set;
 
 }
 
@@ -465,5 +501,43 @@ const char* workshop::views_panes_read ( void* self, uint64_t id, const char* fi
 bool workshop::views_panes_playing ( void* self ) {
 
 	return static_cast < pane_visit* > ( self )->made->play.playing;
+
+}
+
+uint64_t workshop::views_panes_owner ( void* self ) {
+
+	const pane_visit& visit = *static_cast < pane_visit* > ( self );
+
+	return visit.owner.valid ( ) ? world::scene_key ( *visit.in, visit.owner ) : 0;
+
+}
+
+void workshop::views_panes_field ( void* self, const char* name ) {
+
+	pane_visit& visit = *static_cast < pane_visit* > ( self );
+	const world::world& in = *visit.in;
+
+	if ( !visit.keying || !visit.pending || views_panes_full ( visit ) )
+		return;
+
+	const world::type_record& record = in.types.types [ visit.type ];
+	const uint8_t* cell = world::world_read ( in, visit.owner, visit.type );
+
+	for ( int32_t i = 0; cell && i < record.fields.count ( ); i++ )
+		if ( ( !name || !name [ 0 ] || record.fields [ i ].name == name ) && !views_pins_holds ( *visit.made, record, record.fields [ i ] ) )
+			views_inspector_field ( *visit.made, in, visit.owner, visit.type, record.fields [ i ], cell, *visit.keying, *visit.pending );
+
+}
+
+void workshop::views_panes_set ( void* self, const char* field, const lathe::report_value* value ) {
+
+	pane_visit& visit = *static_cast < pane_visit* > ( self );
+
+	if ( !visit.pending || !field || !value )
+		return;
+
+	stock::text key = pinning_key ( visit.in->types.types [ visit.type ].name, stock::text ( field ) );
+
+	*visit.pending = views_field_line ( *visit.made, key.get ( ), errands_value ( *visit.in, *value ) );
 
 }

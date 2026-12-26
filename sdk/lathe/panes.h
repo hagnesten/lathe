@@ -34,6 +34,9 @@ namespace lathe {
 		const char* ( *name ) ( void* self, uint64_t id ) = nullptr;
 		const char* ( *read ) ( void* self, uint64_t id, const char* field ) = nullptr;
 		bool ( *playing ) ( void* self ) = nullptr;
+		uint64_t ( *owner ) ( void* self ) = nullptr;
+		void ( *field ) ( void* self, const char* name ) = nullptr;
+		void ( *set ) ( void* self, const char* field, const report_value* value ) = nullptr;
 
 	};
 
@@ -194,6 +197,33 @@ namespace lathe {
 		const char* read ( uint64_t id, const char* field ) {
 
 			return calls->read ( self, id, field );
+
+		}
+
+		uint64_t owner ( ) const {
+
+			return calls->owner ( self );
+
+		}
+
+		void fields ( ) {
+
+			calls->field ( self, "" );
+
+		}
+
+		void field ( const char* name ) {
+
+			calls->field ( self, name );
+
+		}
+
+		template < typename kind >
+		void set ( const char* field, const kind& value ) {
+
+			const report_value given ( value );
+
+			calls->set ( self, field, &given );
 
 		}
 

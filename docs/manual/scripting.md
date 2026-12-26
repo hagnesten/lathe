@@ -982,6 +982,35 @@ The function runs again for every picture the editor draws while its window is o
 
 While the game plays, `find`, `name` and `read` look at the running game. A shipped game never runs windows.
 
+## An inspector of your own for a component
+
+A function with the `inspector` attribute decides how one component of the game looks in the inspector. It takes the [pane](#windows-of-your-own-in-the-editor) and the component:
+
+```cpp
+[[lathe::inspector]]
+void fence_inspector ( lathe::pane& at, const fence& what ) {
+
+	at.field ( "posts" );
+	at.field ( "gap" );
+	at.quiet ( "{} m long", what.gap * ( what.posts - 1 ) );
+	at.begin_row ( );
+
+	if ( at.button ( "Tight" ) )
+		at.set ( "gap", 0.5f );
+
+	if ( at.button ( "Wide" ) )
+		at.set ( "gap", 3.0f );
+
+	at.end_row ( );
+
+	if ( what.posts > 200 )
+		at.warning ( "A fence has at most 200 posts" );
+
+}
+```
+
+`field` draws the usual row of a field, with its tip, its range and its undo, and `fields` draws all of them; a field that is left out is not shown. `set` changes a field, once for each picture drawn. `owner` is the entity's id. Everything else works as in a window. With several entities selected, the usual rows show. Fields that people [pinned](editor.md#pinning-fields) stay at the top.
+
 ## Placing patterns while the game runs
 
 `commands::place` puts a copy of a [pattern](editor.md#patterns) into the running world, with everything under it, and gives back its top entity:

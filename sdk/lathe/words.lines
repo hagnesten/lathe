@@ -71,7 +71,7 @@ errand_input inner
 errand_info inner
 pane_look inner
 pane_calls inner
-pane "What a window of your own is drawn with: words, buttons and values, one under the other, asked for again in every frame"
+pane "What a window or an inspector of your own is drawn with: words, buttons and values, one under the other, asked for again in every frame"
 pane.calls inner
 pane.self inner
 pane.words "Writes a line, with a value for each `{}`"
@@ -97,6 +97,10 @@ pane.find "Finds the entities that have a component, by its name, and says how m
 pane.found "The id of an entity of the last `find`, by its place"
 pane.name "The name of an entity as the hierarchy shows it"
 pane.read "What a field of an entity holds, as `component.field`, written as in a scene file; empty when it has none"
+pane.owner "For an inspector: the id of the entity it shows; 0 in a window"
+pane.fields "For an inspector: draws all the rows the component would have without it"
+pane.field "For an inspector: draws the usual row of one field"
+pane.set "For an inspector: changes a field of the component, as one undo step"
 pane.playing "Whether the game runs, so that entities and values are those of the running game"
 desk_calls inner
 desk "The first parameter of an action of your own: runs the editor's commands and answers whoever asked"

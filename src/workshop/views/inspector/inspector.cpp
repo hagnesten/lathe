@@ -1,5 +1,6 @@
 #include "workshop/staying/staying.h"
 #include "workshop/views/inspector/inspector.h"
+#include "workshop/views/panes/panes.h"
 #include "workshop/views/pins/pins.h"
 #include "workshop/toolbar/toolbar.h"
 #include "workshop/views/items/items.h"
@@ -257,7 +258,9 @@ void workshop::views_inspector_section ( shell& made, const world::world& in, wo
 
 		ui.nodes [ body ].inset = made.look.space - INSPECTOR_BODY_PADDING;
 
-		for ( int32_t i = 0; cell && i < record.fields.count ( ); i++ )
+		bool own = cell && views_panes_inspect ( made, in, one, type, keying, pending );
+
+		for ( int32_t i = 0; cell && !own && i < record.fields.count ( ); i++ )
 			if ( !views_pins_holds ( made, record, record.fields [ i ] ) )
 				views_inspector_field ( made, in, one, type, record.fields [ i ], cell, keying, pending );
 
