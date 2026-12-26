@@ -182,6 +182,8 @@ namespace play {
 
 	bool play_run_tick ( play_state& state, const lathe::input* given );
 
+	void play_told ( play_state& state );
+
 	void play_remember ( play_state& state, const lathe::input& used );
 
 	void play_forget_after ( play_state& state, int64_t tick );

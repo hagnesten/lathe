@@ -78,7 +78,7 @@ void match::joined_update ( joined& of, int64_t now, const input::device_frame* 
 
 	net::client_side_update ( of.session, now, { &hand, joined_sample } );
 	of.play->hearing.moment = play::hearing_moment::FRAME;
-	play::telling_ran ( of.play->telling, *of.play->in );
+	play::play_told ( *of.play );
 
 	if ( of.play->ticks > before )
 		play::hearing_tick ( of.play->hearing, *of.play->in, static_cast < double > ( of.play->ticks - before ) * of.session.step );

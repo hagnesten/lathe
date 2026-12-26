@@ -75,7 +75,8 @@ bool match::hosted_tick ( hosted& of, int64_t now ) {
 
 	bool fine = net::server_side_tick ( of.server, now );
 
-	play::telling_ran ( of.play.telling, *of.play.in );
+	play::staying_check ( of.play.staying, of.play.telling, *of.play.in, of.server.tick );
+	play::play_told ( of.play );
 
 	if ( !fine )
 		of.play.problem = of.server.problem;

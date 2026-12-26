@@ -477,6 +477,15 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 
 	state.ticks++;
 
+	staying_check ( state.staying, state.telling, *state.in, state.ticks );
+	play_told ( state );
+
+	return true;
+
+}
+
+void play::play_told ( play_state& state ) {
+
 	if ( !state.in->scene_problem.empty ( ) ) {
 
 		telling_wrong ( state.telling, *state.in, state.in->scene_problem );
@@ -484,10 +493,7 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 
 	}
 
-	staying_check ( state.staying, state.telling, *state.in, state.ticks );
 	telling_ran ( state.telling, *state.in );
-
-	return true;
 
 }
 
