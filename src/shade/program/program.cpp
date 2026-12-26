@@ -3,7 +3,10 @@
 #include "shade/checker/checker.h"
 #include "shade/layout/layout.h"
 #include "shade/spirv/emit/emit.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/strings/text/text.h"
+
+constinit const shade::compile_keeper* shade::keeper_now = nullptr;
 
 shade::node* shade::compile_imports ( const request& from, store& memory, stock::list < source >& files, problems& report, node* tree, int32_t depth ) {
 
@@ -76,6 +79,74 @@ shade::node* shade::compile_imports ( const request& from, store& memory, stock:
 
 }
 
+void shade::compile_key_add ( compile_key& into, const void* bytes, int64_t size ) {
+
+	into.first = stock::hash_bytes ( bytes, size, into.first + 1 );
+	into.second = stock::hash_bytes ( bytes, size, into.second ^ HASH_SECOND );
+
+}
+
+void shade::compile_key_number ( compile_key& into, int64_t value ) {
+
+	compile_key_add ( into, &value, sizeof ( value ) );
+
+}
+
+shade::compile_key shade::compile_key_of ( const request& from, const stock::list < source >& files ) {
+
+	compile_key key;
+
+	compile_key_number ( key, static_cast < int64_t > ( from.to ) );
+	compile_key_number ( key, from.guarded ? 1 : 0 );
+	compile_key_add ( key, from.entry, stock::length ( from.entry ) );
+
+	for ( const source& each : files ) {
+
+		compile_key_number ( key, each.size );
+		compile_key_add ( key, each.path.letters, each.path.size );
+		compile_key_add ( key, each.letters, each.size );
+
+	}
+
+	for ( const option& each : from.options ) {
+
+		compile_key_add ( key, each.name.get ( ), each.name.size ( ) );
+		compile_key_number ( key, static_cast < int64_t > ( each.type ) );
+		compile_key_number ( key, each.value );
+
+	}
+
+	compile_key_number ( key, from.previous ? from.previous->count ( ) : -1 );
+
+	for ( int32_t i = 0; from.previous && i < from.previous->count ( ); i++ ) {
+
+		const stage_value& each = ( *from.previous ) [ i ];
+
+		compile_key_add ( key, each.name.get ( ), each.name.size ( ) );
+		compile_key_number ( key, static_cast < int64_t > ( each.type.of ) );
+		compile_key_number ( key, each.type.rows );
+		compile_key_number ( key, each.type.columns );
+		compile_key_number ( key, each.location );
+		compile_key_number ( key, static_cast < int64_t > ( each.built ) );
+
+	}
+
+	return key;
+
+}
+
+bool shade::compile_kept ( const compile_keeper& keeper, const compile_key& key, result& into ) {
+
+	if ( keeper.find ( key, into ) )
+		return true;
+
+	into.words.clear ( );
+	into.reflect = reflection ( );
+
+	return false;
+
+}
+
 bool shade::compile ( const request& from, result& into ) {
 
 	store memory;
@@ -93,9 +164,32 @@ bool shade::compile ( const request& from, result& into ) {
 	main.size = from.source_size > 0 ? from.source_size : stock::length ( main.letters );
 	files.push ( main );
 
+	const compile_keeper* keeper = keeper_now;
+	bool keeps = keeper && from.to == target::SPIRV && from.entry && from.entry [ 0 ];
+	bool alone = keeps && stock::text ( main.letters, main.size ).find ( "import" ) < 0;
+	compile_key key;
+
+	if ( alone ) {
+
+		key = compile_key_of ( from, files );
+
+		if ( compile_kept ( *keeper, key, into ) )
+			return true;
+
+	}
+
 	node* tree = parse ( main.letters, main.size, 0, memory, report );
 
 	tree = compile_imports ( from, memory, files, report, tree, 0 );
+
+	if ( keeps && !alone && into.errors.empty ( ) ) {
+
+		key = compile_key_of ( from, files );
+
+		if ( compile_kept ( *keeper, key, into ) )
+			return true;
+
+	}
 
 	checker state;
 
@@ -126,6 +220,8 @@ bool shade::compile ( const request& from, result& into ) {
 
 	if ( !into.errors.empty ( ) )
 		into.words.clear ( );
+	else if ( keeps && !into.words.empty ( ) )
+		keeper->add ( key, into );
 
 	return into.errors.empty ( );
 

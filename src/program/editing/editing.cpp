@@ -76,6 +76,7 @@
 #include "workshop/views/content/content.h"
 #include "workshop/views/inspector/inspector.h"
 #include "fonts/text/spares/spares.h"
+#include "graphics/compiled/compiled.h"
 #include "os/window/appearance/appearance.h"
 #include "gui/audit/audit.h"
 #include "os/window/cursors/cursors.h"
@@ -1579,6 +1580,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 	}
 
+	if ( !kept_path.empty ( ) )
+		graphics::compiled_open ( stock::path_parent ( kept_path ) );
+
 	os::window_options shape;
 
 	shape.title = "Lathe";
@@ -2179,6 +2183,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 	if ( !kept_path.empty ( ) && gpu::pipelines_made ( on ) > gpu::pipelines_found ( on ) )
 		gpu::keeping_write ( on, kept_path );
+
+	graphics::compiled_close ( );
 
 	gpu::device_close ( on );
 	content::holding_stop ( );

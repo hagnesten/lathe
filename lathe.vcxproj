@@ -2324,6 +2324,10 @@
       <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\compiled\compiled.cpp">
+      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\cords\cords.cpp">
       <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
@@ -6080,6 +6084,10 @@
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\shade\packed\packed.cpp">
+      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\shade\parser\parser.cpp">
       <lathe_part>src/shade/calls/calls.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
@@ -9375,6 +9383,7 @@
     <ClInclude Include="src\graphics\clouds\clouds.h" />
     <ClInclude Include="src\graphics\coarse\coarse.h" />
     <ClInclude Include="src\graphics\coats\coats.h" />
+    <ClInclude Include="src\graphics\compiled\compiled.h" />
     <ClInclude Include="src\graphics\cords\cords.h" />
     <ClInclude Include="src\graphics\creases\creases.h" />
     <ClInclude Include="src\graphics\decals\decals.h" />
@@ -10338,6 +10347,7 @@
     <ClInclude Include="src\shade\expressions\expressions.h" />
     <ClInclude Include="src\shade\layout\layout.h" />
     <ClInclude Include="src\shade\lexer\lexer.h" />
+    <ClInclude Include="src\shade\packed\packed.h" />
     <ClInclude Include="src\shade\parser\parser.h" />
     <ClInclude Include="src\shade\problems\problems.h" />
     <ClInclude Include="src\shade\processor\memory\memory.h" />

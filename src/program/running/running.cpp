@@ -23,6 +23,7 @@
 #include "gpu/surfaces/surfaces.h"
 #include "gpu/keeping/keeping.h"
 #include "gpu/pipelines/pipelines.h"
+#include "graphics/compiled/compiled.h"
 #include "input/devices/devices.h"
 #include "play/interface/interface.h"
 #include "play/handling/handling.h"
@@ -628,6 +629,9 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 
 	}
 
+	if ( !kept_path.empty ( ) )
+		graphics::compiled_open ( stock::path_parent ( kept_path ) );
+
 	os::window_options shape;
 
 	shape.title = state.game.name.empty ( ) ? "Lathe" : state.game.name.get ( );
@@ -829,6 +833,8 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, con
 
 	if ( !kept_path.empty ( ) && gpu::pipelines_made ( on ) > gpu::pipelines_found ( on ) )
 		gpu::keeping_write ( on, kept_path );
+
+	graphics::compiled_close ( );
 
 	gpu::device_close ( on );
 

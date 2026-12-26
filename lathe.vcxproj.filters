@@ -1969,6 +1969,9 @@
     <Filter Include="src\graphics\coats">
       <UniqueIdentifier>{774840FA-DA33-565B-6DE5-8D386C387AB4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\compiled">
+      <UniqueIdentifier>{E5105DAA-35DB-7554-097C-54969BA08667}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\cords">
       <UniqueIdentifier>{9FA5B11A-AEDA-DA00-06FE-35BE0EB585D3}</UniqueIdentifier>
     </Filter>
@@ -5109,6 +5112,9 @@
     </Filter>
     <Filter Include="src\shade\lexer">
       <UniqueIdentifier>{CA602DBB-90F1-8FAA-ADBF-7B2EF158CD62}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\packed">
+      <UniqueIdentifier>{AAA1C802-B0E8-E79F-BD21-0D61E4D5F0D9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\shade\parser">
       <UniqueIdentifier>{2904CD10-02A3-039E-B2C2-6DE564A48B4B}</UniqueIdentifier>
@@ -9072,6 +9078,9 @@
     <ClCompile Include="src\graphics\coats\coats.cpp">
       <Filter>src\graphics\coats</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\compiled\compiled.cpp">
+      <Filter>src\graphics\compiled</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\cords\cords.cpp">
       <Filter>src\graphics\cords</Filter>
     </ClCompile>
@@ -11888,6 +11897,9 @@
     </ClCompile>
     <ClCompile Include="src\shade\lexer\lexer.cpp">
       <Filter>src\shade\lexer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\packed\packed.cpp">
+      <Filter>src\shade\packed</Filter>
     </ClCompile>
     <ClCompile Include="src\shade\parser\parser.cpp">
       <Filter>src\shade\parser</Filter>
@@ -15803,6 +15815,9 @@
     <ClInclude Include="src\graphics\coats\coats.h">
       <Filter>src\graphics\coats</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\compiled\compiled.h">
+      <Filter>src\graphics\compiled</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\cords\cords.h">
       <Filter>src\graphics\cords</Filter>
     </ClInclude>
@@ -18691,6 +18706,9 @@
     </ClInclude>
     <ClInclude Include="src\shade\lexer\lexer.h">
       <Filter>src\shade\lexer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\packed\packed.h">
+      <Filter>src\shade\packed</Filter>
     </ClInclude>
     <ClInclude Include="src\shade\parser\parser.h">
       <Filter>src\shade\parser</Filter>

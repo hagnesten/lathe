@@ -642,6 +642,7 @@ SOURCES = \
 	src/graphics/clouds/clouds.cpp \
 	src/graphics/coarse/coarse.cpp \
 	src/graphics/coats/coats.cpp \
+	src/graphics/compiled/compiled.cpp \
 	src/graphics/cords/cords.cpp \
 	src/graphics/creases/creases.cpp \
 	src/graphics/decals/decals.cpp \
@@ -1609,6 +1610,7 @@ SOURCES = \
 	src/shade/expressions/expressions.cpp \
 	src/shade/layout/layout.cpp \
 	src/shade/lexer/lexer.cpp \
+	src/shade/packed/packed.cpp \
 	src/shade/parser/parser.cpp \
 	src/shade/problems/problems.cpp \
 	src/shade/processor/memory/memory.cpp \
@@ -2915,6 +2917,7 @@ HEADERS = \
 	src/graphics/clouds/clouds.h \
 	src/graphics/coarse/coarse.h \
 	src/graphics/coats/coats.h \
+	src/graphics/compiled/compiled.h \
 	src/graphics/cords/cords.h \
 	src/graphics/creases/creases.h \
 	src/graphics/decals/decals.h \
@@ -3892,6 +3895,7 @@ HEADERS = \
 	src/shade/expressions/expressions.h \
 	src/shade/layout/layout.h \
 	src/shade/lexer/lexer.h \
+	src/shade/packed/packed.h \
 	src/shade/parser/parser.h \
 	src/shade/problems/problems.h \
 	src/shade/processor/memory/memory.h \

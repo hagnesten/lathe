@@ -233,6 +233,22 @@ namespace shade {
 
 	};
 
+	struct compile_key {
+
+		uint64_t first = 0;
+		uint64_t second = 0;
+
+	};
+
+	struct compile_keeper {
+
+		bool ( *find ) ( const compile_key& key, result& into ) = nullptr;
+		void ( *add ) ( const compile_key& key, const result& from ) = nullptr;
+
+	};
+
+	extern const compile_keeper* keeper_now;
+
 	struct node;
 
 	struct store;
@@ -240,6 +256,14 @@ namespace shade {
 	struct problems;
 
 	struct source;
+
+	void compile_key_add ( compile_key& into, const void* bytes, int64_t size );
+
+	void compile_key_number ( compile_key& into, int64_t value );
+
+	compile_key compile_key_of ( const request& from, const stock::list < source >& files );
+
+	bool compile_kept ( const compile_keeper& keeper, const compile_key& key, result& into );
 
 	bool compile ( const request& from, result& into );
 

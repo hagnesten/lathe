@@ -1,6 +1,7 @@
 #include "workshop/profiling/profiling.h"
 #include "tools/profiler/saving/saving.h"
 #include "gpu/timing/timing.h"
+#include "graphics/compiled/compiled.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/math/scalar/scalar.h"
@@ -788,6 +789,14 @@ void workshop::profiling_describe ( const profiling_state& state, const tools::p
 	profiling_time ( out, frame.length );
 	out.add ( ", " ).number ( frame.counts.ticks ).add ( frame.counts.ticks == 1 ? " tick, " : " ticks, " ).number ( frame.counts.draws ).add ( " draws, " ).number ( frame.counts.triangles ).add ( " triangles, " ).number ( frame.counts.entities ).add ( " entities\n" );
 	profiling_left ( frame.counts, out );
+
+	int32_t found = 0;
+	int32_t made = 0;
+
+	graphics::compiled_told ( found, made );
+
+	if ( found + made > 0 )
+		out.add ( "shaders since the start: " ).number ( made ).add ( " compiled, " ).number ( found ).add ( " kept from before\n" );
 
 	if ( frame.gpu_done ) {
 
