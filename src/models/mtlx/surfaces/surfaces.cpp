@@ -342,6 +342,7 @@ void models::mtlx_preview ( const mtlx_call& at, mtlx_finish& out ) {
 void models::mtlx_unlit ( const mtlx_call& at, mtlx_finish& out ) {
 
 	out.color = mtlx_numbers ( 0.0f, 0.0f, 0.0f );
+	out.metal = mtlx_number ( 1.0f );
 	out.rough = mtlx_number ( 1.0f );
 	out.glow = mtlx_do ( at.weave, mtlx_math::TIMES, mtlx_in ( at, "emission_color", mtlx_numbers ( 1.0f, 1.0f, 1.0f ) ), mtlx_in ( at, "emission", 1.0f ) );
 	out.opacity = mtlx_in ( at, "opacity", 1.0f );

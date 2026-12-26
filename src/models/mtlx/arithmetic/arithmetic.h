@@ -6,6 +6,10 @@ namespace models {
 
 	mtlx_value mtlx_twos ( const mtlx_call& at );
 
+	mtlx_value mtlx_signed_power ( mtlx_weave& weave, const mtlx_value& of, const mtlx_value& by );
+
+	mtlx_value mtlx_sign ( mtlx_weave& weave, const mtlx_value& of );
+
 	mtlx_value mtlx_ones ( const mtlx_call& at );
 
 	mtlx_value mtlx_waves ( const mtlx_call& at );

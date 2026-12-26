@@ -157,7 +157,7 @@ A `.blend` or `.kiln` file in the game's folder is a model like any other, with 
 
 ![A kettle and three jars from a .blend file and a ring from a .kiln file in the Game view, with the .blend file's import settings in the inspector](../media/blend-model.png)
 
-- **Which program:** the one picked as Edit models in on the Editor page if it is the right one, else one on the system's `PATH`. On Windows, Blender is also found in its usual folder.
+- **Which program:** the one picked as Edit models in on the Editor page if it is the right one, else one on the system's `PATH`. On Windows, Blender is also found in its usual folder. On Linux only `PATH` is looked at, so a program kept anywhere else has to be picked or added to it.
 - **How often:** once for each version of a file. The program runs again only when the file changes, so textures and linked files outside a `.blend` are taken in again when the `.blend` itself is saved.
 - **Who needs it:** only a computer that meets a new version of the file. With a [shared cache](#the-cache) one computer does it for the whole team, and shipped games hold the finished model.
 
@@ -475,6 +475,14 @@ Surfaces of these kinds are read: `standard_surface`, `open_pbr_surface`, `gltf_
 | `emission_luminance` in nits | `glow`, with 1,000 nits as 1 |
 | `opacity` | `see_through` when it is one number, `cutout` when a picture says it; `gltf_pbr` and `UsdPreviewSurface` say themselves which |
 | Noise | Lathe's own noise in the same size and strength, so its spots lie elsewhere |
+
+The nodes give the numbers MaterialX's own library gives, except where that library departs from the written standard. There Lathe follows the standard:
+
+| Node | In Lathe, as the standard says | In MaterialX's library |
+| --- | --- | --- |
+| `ramptb`, `splittb`, `ramp4` | the top values lie at V = 1, the upper edge of a picture | they lie at V = 0 |
+| `trianglewave` | runs from 0 to 1 | runs from 0 to 0.5 |
+| `UsdTransform2d` | multiplies by `scale`, turns counterclockwise and adds `translation`, as OpenUSD defines it | works as `place2d`, which divides by `scale` and subtracts |
 
 `notes.txt` in the new folder lists what could not be kept, material by material: nodes a graph has no match for, pictures that are missing, a second set of picture places, and points in the space of the object, which are read in the scene's. Layered surfaces keep the lowest one, of pictures cut into tiles (`<UDIM>`) only the first is used, and a surface put together from single light-scattering parts is left out. Shapes, looks and assignments are not read. A document can only bring pictures along, never other files.
 

@@ -15,7 +15,23 @@ models::mtlx_value models::mtlx_twos ( const mtlx_call& at ) {
 	mtlx_value a = mtlx_in ( at, "in1" );
 	mtlx_value b = mtlx_in ( at, "in2", what == mtlx_math::TIMES || what == mtlx_math::OVER || what == mtlx_math::POWER ? 1.0f : 0.0f );
 
-	return mtlx_do ( at.weave, what, a, b );
+	return mtlx_kind_is ( at, "safepower" ) ? mtlx_signed_power ( at.weave, a, b ) : mtlx_do ( at.weave, what, a, b );
+
+}
+
+models::mtlx_value models::mtlx_signed_power ( mtlx_weave& weave, const mtlx_value& of, const mtlx_value& by ) {
+
+	mtlx_value size = mtlx_do ( weave, mtlx_math::POWER, mtlx_do ( weave, mtlx_math::SIZE, of ), by );
+
+	return mtlx_do ( weave, mtlx_math::TIMES, size, mtlx_sign ( weave, of ) );
+
+}
+
+models::mtlx_value models::mtlx_sign ( mtlx_weave& weave, const mtlx_value& of ) {
+
+	mtlx_value back = mtlx_do ( weave, mtlx_math::TIMES, of, mtlx_number ( -1.0f ) );
+
+	return mtlx_do ( weave, mtlx_math::TAKE, mtlx_do ( weave, mtlx_math::ABOVE, of, mtlx_number ( 0.0f ) ), mtlx_do ( weave, mtlx_math::ABOVE, back, mtlx_number ( 0.0f ) ) );
 
 }
 
@@ -58,12 +74,10 @@ models::mtlx_value models::mtlx_rounding ( const mtlx_call& at ) {
 	if ( mtlx_kind_is ( at, "round" ) )
 		return mtlx_do ( weave, mtlx_math::WHOLE, mtlx_do ( weave, mtlx_math::ADD, of, mtlx_number ( 0.5f ) ) );
 
-	mtlx_value back = mtlx_do ( weave, mtlx_math::TIMES, of, mtlx_number ( -1.0f ) );
-
 	if ( mtlx_kind_is ( at, "ceil" ) )
-		return mtlx_do ( weave, mtlx_math::TIMES, mtlx_do ( weave, mtlx_math::WHOLE, back ), mtlx_number ( -1.0f ) );
+		return mtlx_do ( weave, mtlx_math::TIMES, mtlx_do ( weave, mtlx_math::WHOLE, mtlx_do ( weave, mtlx_math::TIMES, of, mtlx_number ( -1.0f ) ) ), mtlx_number ( -1.0f ) );
 
-	return mtlx_do ( weave, mtlx_math::TAKE, mtlx_do ( weave, mtlx_math::ABOVE, of, mtlx_number ( 0.0f ) ), mtlx_do ( weave, mtlx_math::ABOVE, back, mtlx_number ( 0.0f ) ) );
+	return mtlx_sign ( weave, of );
 
 }
 
@@ -128,6 +142,23 @@ models::mtlx_value models::mtlx_crossing ( const mtlx_call& at ) {
 	mtlx_value a = mtlx_in ( at, "in1" );
 	mtlx_value b = mtlx_in ( at, "in2" );
 	wire_node node;
+
+	if ( a.fixed && b.fixed && !a.placed && !b.placed ) {
+
+		mtlx_value parts [ 3 ];
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			int32_t next = ( i + 1 ) % 3;
+			int32_t last = ( i + 2 ) % 3;
+
+			parts [ i ] = mtlx_do ( at.weave, mtlx_math::TAKE, mtlx_do ( at.weave, mtlx_math::TIMES, mtlx_part ( at.weave, a, next ), mtlx_part ( at.weave, b, last ) ), mtlx_do ( at.weave, mtlx_math::TIMES, mtlx_part ( at.weave, a, last ), mtlx_part ( at.weave, b, next ) ) );
+
+		}
+
+		return mtlx_join ( at.weave, parts, 3 );
+
+	}
 
 	node.kind = stock::text ( "cross" );
 	mtlx_give ( at.weave, node, "a", a );
@@ -198,7 +229,7 @@ models::mtlx_value models::mtlx_remapping ( const mtlx_call& at ) {
 		mtlx_value gamma = mtlx_in ( at, "gamma", 1.0f );
 
 		if ( !mtlx_is_number ( gamma, 1.0f ) )
-			share = mtlx_do ( weave, mtlx_math::POWER, share, mtlx_do ( weave, mtlx_math::OVER, mtlx_number ( 1.0f ), gamma ) );
+			share = mtlx_signed_power ( weave, share, mtlx_do ( weave, mtlx_math::OVER, mtlx_number ( 1.0f ), gamma ) );
 
 	}
 
