@@ -218,6 +218,7 @@ A `rope_3d` ties a rope, cable or chain from its entity to another. It bends, sa
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `to` | none | what its far end is tied to; none leaves that end free |
+| `along` | none | an entity with a [path](editor.md#paths) it is laid along when it first appears |
 | `start`, `end` | 0 0 0 | where it is tied, in the frame of its own entity and of the other |
 | `color` | tan | how it looks |
 | `length` | -1 | its full length in meters; -1 for the distance it starts with, or 2 meters with a free end |
@@ -241,6 +242,8 @@ void game::winch ( lathe::query < lathe::rope_3d& > ropes, const lathe::tick& no
 
 }
 ```
+
+To lay a rope over the ground, around a post or through a yard, give `along` an entity with a `path_3d`. The rope then begins at its `start`, follows every point of the path, and ends at `to`, or at the path's last point when it is tied to nothing. `rope_add along=@...` puts one on the path itself with enough pieces for its bends. With a `length` of -1 it is as long as the path. From there physics takes over: only its ends are held, so what has nothing under it falls. The path is read once, when the rope is laid, and moving it later does not move the rope. A path of the kind `line` builds nothing of its own.
 
 A rope that snaps sends a `joint_break` event with its entity in `joint` and the pull in `force`. Rays, sweeps and collision events name the rope's entity. More pieces bend more smoothly and cost more; a piece much shorter than the rope is thick gains nothing.
 

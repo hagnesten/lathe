@@ -466,6 +466,7 @@ namespace world {
 	inline constexpr field_row rows_fields < lathe::rope_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::rope_3d, to, .tip = "What its far end is tied to; none leaves that end free" ),
+		ROWS_FIELD ( lathe::rope_3d, along, .tip = "An entity with a path_3d it is laid along when it first appears, from its start over every point; none lets it hang" ),
 		ROWS_FIELD ( lathe::rope_3d, start, .tip = "Where it is tied, in the frame of its own entity" ),
 		ROWS_FIELD ( lathe::rope_3d, end, .tip = "Where its far end is tied, in the frame of the other entity" ),
 		ROWS_FIELD ( lathe::rope_3d, color, .color = true ),

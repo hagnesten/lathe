@@ -4580,6 +4580,7 @@ A rope, chain or cable in 3D
 | Field | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `to` | `entity` |  | What its far end is tied to; none leaves that end free |
+| `along` | `entity` |  | An entity with a path_3d it is laid along when it first appears, from its start over every point; none lets it hang |
 | `start` | `vector3` |  | Where it is tied, in the frame of its own entity |
 | `end` | `vector3` |  | Where its far end is tied, in the frame of the other entity |
 | `color` | `vector4` | `{ 0.62f , 0.5f , 0.36f , 1.0f }` | Its color |

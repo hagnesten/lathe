@@ -265,6 +265,7 @@ namespace lathe {
 	struct rope_3d {
 
 		entity to;
+		entity along;
 		vector3 start;
 		vector3 end;
 		vector4 color = { 0.62f, 0.5f, 0.36f, 1.0f };

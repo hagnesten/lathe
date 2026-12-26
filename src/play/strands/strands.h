@@ -13,6 +13,7 @@
 #define STRANDS_ASLEEP 2u
 #define STRANDS_FREE_LENGTH 2.0f
 #define STRANDS_HALVINGS 40
+#define STRANDS_PATH_FINE 16
 #define STRANDS_BEND_SETTLES 0.02f
 #define STRANDS_HEAD_BYTES 216
 #define STRANDS_PIECE_BYTES 216
@@ -22,6 +23,7 @@ namespace play {
 	struct strand_settings {
 
 		world::entity to;
+		world::entity along;
 		stock::vector3 from_at;
 		stock::vector3 to_at;
 		float length = -1.0f;
@@ -88,6 +90,12 @@ namespace play {
 	stock::vector3 strands_end ( const world::world& in, world::entity within, world::entity one, bool flat, stock::vector3 block, stock::vector3 at );
 
 	void strands_lay ( stock::vector3 from, stock::vector3 to, float length, int32_t count, strand& out );
+
+	bool strands_path ( const world::world& in, world::entity within, world::entity along, stock::vector3 block, stock::list < stock::vector3 >& out );
+
+	bool strands_walk ( const stock::list < stock::vector3 >& line, float piece, int32_t count, strand* out );
+
+	void strands_follow ( const stock::list < stock::vector3 >& line, float length, int32_t count, strand& out );
 
 	void strands_start ( const world::world& in, world::entity one, bool flat, const strand_settings& how, strand& out );
 

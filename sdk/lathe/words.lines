@@ -1981,6 +1981,7 @@ rigid_body_2d.asleep "Whether it lies still and costs nothing until something to
 collider_2d.shape "Its shape, one of `collider_2d_shape`"
 ribbon_2d.color "The color it is tinted with"
 ribbon_2d.smooth "Whether its pictures are blended when enlarged"
+rope_3d.along "The `path_3d` it is laid along when it first appears"
 rope_3d.color "Its color"
 rope_2d.color "Its color"
 vehicle.shifting inner

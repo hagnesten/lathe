@@ -7,6 +7,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
+#include "world/cells/cells.h"
 
 void play::strands_settings ( const world::world& in, world::entity one, bool flat, strand_settings& out ) {
 
@@ -46,6 +47,7 @@ void play::strands_settings ( const world::world& in, world::entity one, bool fl
 	take ( what );
 	out.from_at = { what.start.x, what.start.y, what.start.z };
 	out.to_at = { what.end.x, what.end.y, what.end.z };
+	out.along = world::cells_link ( in, what.along );
 
 }
 
@@ -121,6 +123,130 @@ void play::strands_lay ( stock::vector3 from, stock::vector3 to, float length, i
 
 }
 
+bool play::strands_path ( const world::world& in, world::entity within, world::entity along, stock::vector3 block, stock::list < stock::vector3 >& out ) {
+
+	lathe::path_3d path;
+
+	if ( !world::entities_alive ( in.entities, along ) || !world::cells_read ( in, along, in.types.path_3d, path ) || lathe::path_parts ( path ) < 1 )
+		return false;
+
+	int32_t steps = path.smooth ? STRANDS_PATH_FINE : 1;
+
+	for ( int32_t part = 0; part < lathe::path_parts ( path ); part++ ) {
+
+		for ( int32_t i = part == 0 ? 0 : 1; i <= steps; i++ ) {
+
+			lathe::vector3 spot = lathe::path_spot ( path, part, static_cast < float > ( i ) / static_cast < float > ( steps ) );
+
+			out.push ( strands_end ( in, within, along, false, block, { spot.x, spot.y, spot.z } ) );
+
+		}
+
+	}
+
+	return true;
+
+}
+
+bool play::strands_walk ( const stock::list < stock::vector3 >& line, float piece, int32_t count, strand* out ) {
+
+	stock::vector3 at = line [ 0 ];
+	stock::vector3 way = { 1.0f, 0.0f, 0.0f };
+	int32_t next = 1;
+	bool inside = true;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		while ( next < line.count ( ) && stock::length ( line [ next ] - at ) < piece )
+			next++;
+
+		stock::vector3 to = at + way * piece;
+
+		if ( next < line.count ( ) ) {
+
+			stock::vector3 from = line [ next - 1 ];
+			stock::vector3 side = line [ next ] - from;
+			stock::vector3 apart = from - at;
+			float a = stock::dot ( side, side );
+			float b = stock::dot ( apart, side );
+			float c = stock::dot ( apart, apart ) - piece * piece;
+			float share = ( stock::sqrt ( stock::max ( b * b - a * c, 0.0f ) ) - b ) / stock::max ( a, 0.0000001f );
+
+			to = from + side * stock::saturate ( share );
+
+		} else {
+
+			stock::vector3 left = line.back ( ) - at;
+
+			if ( inside && stock::length ( left ) > BODIES_SMALLEST )
+				to = at + stock::normalize ( left ) * piece;
+
+			inside = false;
+
+		}
+
+		if ( stock::length ( to - at ) > BODIES_SMALLEST )
+			way = stock::normalize ( to - at );
+
+		if ( out ) {
+
+			strand_piece& made = out->pieces.emplace ( );
+
+			made.position = at + way * ( piece * 0.5f );
+			made.rotation = stock::rotation_between ( { 0.0f, 1.0f, 0.0f }, way );
+			made.before = made.position;
+			made.turned_before = made.rotation;
+
+		} else if ( !inside ) {
+
+			return false;
+
+		}
+
+		at = at + way * piece;
+
+	}
+
+	return inside;
+
+}
+
+void play::strands_follow ( const stock::list < stock::vector3 >& line, float length, int32_t count, strand& out ) {
+
+	float piece = length / static_cast < float > ( count );
+
+	if ( !( length > 0.0f ) ) {
+
+		float low = 0.0f;
+		float high = 0.0f;
+
+		for ( int32_t i = 1; i < line.count ( ); i++ )
+			high += stock::length ( line [ i ] - line [ i - 1 ] );
+
+		high = high / static_cast < float > ( count ) * 1.001f;
+
+		for ( int32_t i = 0; i < STRANDS_HALVINGS; i++ ) {
+
+			float middle = ( low + high ) * 0.5f;
+
+			if ( strands_walk ( line, middle, count, nullptr ) )
+				low = middle;
+			else
+				high = middle;
+
+		}
+
+		piece = stock::max ( low, BODIES_SMALLEST );
+
+	}
+
+	out.pieces.clear ( );
+	out.head.count = count;
+	out.head.length = piece * static_cast < float > ( count );
+	strands_walk ( line, piece, count, &out );
+
+}
+
 void play::strands_start ( const world::world& in, world::entity one, bool flat, const strand_settings& how, strand& out ) {
 
 	bool held = world::entities_alive ( in.entities, how.to );
@@ -134,10 +260,28 @@ void play::strands_start ( const world::world& in, world::entity one, bool flat,
 
 	stock::vector3 to = held ? strands_end ( in, within, how.to, flat, block, how.to_at ) : from - stock::vector3 { 0.0f, length, 0.0f };
 
-	if ( !( length > 0.0f ) )
-		length = stock::max ( stock::length ( to - from ), BODIES_SMALLEST );
+	stock::list < stock::vector3 > line;
 
-	strands_lay ( from, to, length, how.pieces, out );
+	line.push ( from );
+
+	if ( !flat && strands_path ( in, within, how.along, block, line ) ) {
+
+		if ( held )
+			line.push ( to );
+		else
+			to = line.back ( );
+
+		strands_follow ( line, how.length, how.pieces, out );
+
+	} else {
+
+		if ( !( length > 0.0f ) )
+			length = stock::max ( stock::length ( to - from ), BODIES_SMALLEST );
+
+		strands_lay ( from, to, length, how.pieces, out );
+
+	}
+
 	out.head.key = bodies_key ( one );
 	out.head.block = block;
 	out.head.ends [ 0 ] = from;

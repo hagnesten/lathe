@@ -29,6 +29,7 @@
 #define EQUIPPING_ARM_MOST 12
 #define EQUIPPING_ARM_BAR 0.6
 #define EQUIPPING_ARM_FOOT 0.3
+#define EQUIPPING_ROPE_PIECE 0.2f
 
 namespace workshop {
 

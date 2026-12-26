@@ -136,6 +136,7 @@ void workshop::equipping_register ( action_registry& registry ) {
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity it starts at, as @id; none to make one", .fallback = "none" },
 				{ .name = "to", .kind = argument_kind::ENTITY, .tip = "The entity its far end is tied to, as @id; none to let it hang", .fallback = "none" },
 				{ .name = "slack", .kind = argument_kind::NUMBER, .tip = "How much longer than the distance between the two it is, in percent", .fallback = "10" },
+				{ .name = "along", .kind = argument_kind::ENTITY, .tip = "An entity with a path_3d to lay it along, as @id; with no id the rope goes on the path itself", .fallback = "none" },
 				{ .name = "flat", .kind = argument_kind::TRUTH, .tip = "With no entity, make it for the 2D world", .fallback = "false" }
 			}
 		},
@@ -732,6 +733,12 @@ bool workshop::equipping_rope ( action_context& at, const action_values& given, 
 	const world::world& in = *at.doc->in;
 	uint64_t id = actions_id ( given.get ( "id" ) );
 	uint64_t to = actions_id ( given.get ( "to" ) );
+	uint64_t along = actions_id ( given.get ( "along" ) );
+	world::entity line = journal_entity ( *at.doc, along );
+
+	if ( !id && along )
+		id = along;
+
 	world::entity one = journal_entity ( *at.doc, id );
 	world::entity other = journal_entity ( *at.doc, to );
 	bool flat = id ? world::world_has ( in, one, in.types.position_2d ) : stock::equal ( given.get ( "flat" ), "true" );
@@ -757,6 +764,9 @@ bool workshop::equipping_rope ( action_context& at, const action_values& given, 
 	if ( id && world::world_has ( in, one, flat ? in.types.rope_2d : in.types.rope_3d ) )
 		return refuse ( "the entity already carries a rope" );
 
+	if ( along && ( flat || !line.valid ( ) || !world::world_has ( in, line, in.types.path_3d ) ) )
+		return refuse ( "along needs a 3D rope and an entity with a path_3d" );
+
 	stock::scan_real ( extra, stock::length ( extra ), slack );
 
 	if ( slack < 0.0 )
@@ -778,6 +788,32 @@ bool workshop::equipping_rope ( action_context& at, const action_values& given, 
 	if ( to )
 		length = stock::length ( stock::relative ( play::drawing_place ( in, other ).position, from ) ) * ( 1.0f + static_cast < float > ( slack ) * 0.01f );
 
+	stock::text start;
+	int32_t pieces = 0;
+
+	if ( along ) {
+
+		stock::list < stock::vector3 > points;
+		world::placed_transform own = play::drawing_place ( in, one );
+		stock::vector3 block = stock::rough ( own.position );
+		stock::vector3 scale = own.scale;
+
+		length = 0.0f;
+
+		if ( !play::strands_path ( in, world::entity ( ), line, block, points ) || scale.x * scale.y * scale.z == 0.0f )
+			return refuse ( "the path needs two points" );
+
+		for ( int32_t i = 1; i < points.count ( ); i++ )
+			length += stock::length ( points [ i ] - points [ i - 1 ] );
+
+		stock::vector3 first = stock::rotate ( stock::conjugate ( own.rotation ), points [ 0 ] - stock::relative ( own.position, stock::precise ( block ) ) );
+
+		start = stock::writer ( ).real ( first.x / scale.x ).letter ( ' ' ).real ( first.y / scale.y ).letter ( ' ' ).real ( first.z / scale.z ).take ( );
+		pieces = static_cast < int32_t > ( stock::clamp ( length / EQUIPPING_ROPE_PIECE, 16.0f, static_cast < float > ( STRANDS_PIECES_MOST ) ) );
+		length = -1.0f;
+
+	}
+
 	auto set = [ & ] ( const char* field, const stock::text& value ) {
 
 		return journal_set ( *at.doc, id, stock::writer ( ).add ( flat ? "rope_2d." : "rope_3d." ).add ( field ).get ( ), value.get ( ) );
@@ -787,8 +823,11 @@ bool workshop::equipping_rope ( action_context& at, const action_values& given, 
 	if ( !set ( "length", stock::text ( stock::writer ( ).fixed ( static_cast < double > ( length ), 3 ).get ( ) ) ) || ( to && !set ( "to", stock::text ( stock::writer ( ).letter ( '@' ).natural ( to ).get ( ) ) ) ) )
 		return false;
 
+	if ( along && ( !set ( "along", stock::writer ( ).letter ( '@' ).natural ( along ).take ( ) ) || !set ( "start", start ) || !set ( "pieces", stock::writer ( ).number ( pieces ).take ( ) ) ) )
+		return false;
+
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
-	out.message = stock::text ( to ? "tied the two with a rope" : "tied a rope that hangs free" );
+	out.message = stock::text ( along ? "laid a rope along the path, held at its start" : to ? "tied the two with a rope" : "tied a rope that hangs free" );
 
 	return true;
 
