@@ -1085,10 +1085,13 @@ Add a `detail_3d` to a camera to change how it chooses:
 | --- | --- | --- |
 | `error` | 1 | pixels a surface may be off before a finer level is drawn. 2 to 4 saves more in a crowded scene; 0 always draws every triangle |
 | `fade` | 0.25 | how long one level fades into the next, as a share of the distance where they change; meanwhile each is drawn in some of the pixels. The levels of shadows fade the same way. 0 switches at once |
+| `hide` | true | whether what stands wholly behind solid boxes is left out |
 
 Parts of 32 triangles or fewer have no levels, nor do parts whose triangles all have hard edges, and a model that sways in the wind is always drawn whole.
 
 Copies of one model that have the same material and level go to the graphics card in one draw, each with its own place, color and numbers, and a still model outside the picture is left out. A model that plays a clip, or is bent by bones, morphs or the wind, is never left out, since it may reach into the picture from outside its box.
+
+What walls hide is left out too, with nothing to bake or mark. In each picture the 64 boxes that fill most of it count as walls, wherever they stand and however they move, and shapes and still models wholly behind them are not drawn. A solid `mesh_3d` cube is such a box, and a model brings up to four that fit inside it, found when it loads. That needs a closed model: every edge shared by two triangles, no holes on the side nobody sees, and at most 20,000 triangles. For any other model, put a plain cube inside it. What is see-through, has holes, sways, is bent, or is painted by code or a graph hides nothing. Mirrors and shadows still show what the camera cannot see.
 
 Built-in shapes that stand still share draws even when their materials differ: all cubes of one level in the picture are one draw, whatever they wear. A material keeps a draw of its own when it is see-through, is painted by code or a graph, has layers, sets `coat`, `cloth`, `through`, `soft`, `stretch` or `glass`, or uses `edges clamp`. A graphics card without tables of pictures draws each material on its own, and the picture is the same.
 

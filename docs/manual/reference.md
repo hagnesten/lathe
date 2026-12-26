@@ -1354,6 +1354,7 @@ How far off a model may be from its full shape when it is far away
 | --- | --- | --- | --- |
 | `error` | `float` | `1.0f` | Pixels the surface of a far model may be off before a finer level of it is drawn; 0 always draws every triangle (0.0 to 64.0) |
 | `fade` | `float` | `0.25f` | How long one level fades into the next, as a share of the distance; 0 switches at once (0.0 to 1.0) |
+| `hide` | `bool` | `true` | Leaves out what stands wholly behind solid boxes, which looks the same and takes less work |
 
 ### quality_3d_level
 

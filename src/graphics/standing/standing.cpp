@@ -401,6 +401,9 @@ const graphics::solid_picks& graphics::standing_pick ( standing_state& state, st
 
 	key = stock::hash_bytes ( &view.sees, 4, key );
 
+	if ( view.hides )
+		key = stock::hash_bytes ( &view.hides->key, 8, key );
+
 	if ( !view.shadow && key == store.seen_key )
 		return store.seen;
 
@@ -410,6 +413,7 @@ const graphics::solid_picks& graphics::standing_pick ( standing_state& state, st
 	batches_cut ( matrix, view.eye, view.pixels_high, cut );
 	cut.reach = view.reach;
 	cut.sees = view.sees;
+	cut.hides = view.hides;
 	batches_pick ( *view.batch, view.origin, cut, into );
 	state.picked++;
 

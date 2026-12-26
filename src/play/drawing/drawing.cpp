@@ -1248,6 +1248,7 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 
 		out.detail.error = stock::clamp ( detail.error, 0.0f, 64.0f );
 		out.detail.fade = stock::clamp ( detail.fade, 0.0f, 1.0f );
+		out.detail.hide = detail.hide;
 
 	}
 

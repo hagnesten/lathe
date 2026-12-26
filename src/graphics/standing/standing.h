@@ -90,6 +90,7 @@ namespace graphics {
 		float pixels_high = 0.0f;
 		float reach = 0.0f;
 		uint32_t sees = BATCH_LAYERS_ALL;
+		const shroud* hides = nullptr;
 		bool shadow = false;
 
 	};

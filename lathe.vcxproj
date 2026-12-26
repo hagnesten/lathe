@@ -2520,6 +2520,10 @@
       <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
       <lathe_quick_part>src/graphics/liquids/liquids.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\shrouding\shrouding.cpp">
+      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/liquids/liquids.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\sights\sights.cpp">
       <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
       <lathe_quick_part>src/graphics/liquids/liquids.cpp</lathe_quick_part>
@@ -3373,6 +3377,10 @@
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\collada\shapes\shapes.cpp">
+      <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
+      <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\models\cores\cores.cpp">
       <lathe_part>src/models/alembic/archive/archive.cpp</lathe_part>
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
@@ -8643,6 +8651,7 @@
     <ClInclude Include="src\graphics\shelves\shelves.h" />
     <ClInclude Include="src\graphics\shines\shines.h" />
     <ClInclude Include="src\graphics\showing\showing.h" />
+    <ClInclude Include="src\graphics\shrouding\shrouding.h" />
     <ClInclude Include="src\graphics\sights\sights.h" />
     <ClInclude Include="src\graphics\silvers\silvers.h" />
     <ClInclude Include="src\graphics\skies\skies.h" />
@@ -8859,6 +8868,7 @@
     <ClInclude Include="src\models\collada\reading\reading.h" />
     <ClInclude Include="src\models\collada\scene\scene.h" />
     <ClInclude Include="src\models\collada\shapes\shapes.h" />
+    <ClInclude Include="src\models\cores\cores.h" />
     <ClInclude Include="src\models\draco\faces\faces.h" />
     <ClInclude Include="src\models\draco\order\order.h" />
     <ClInclude Include="src\models\draco\reading\reading.h" />

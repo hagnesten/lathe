@@ -119,7 +119,7 @@ Movement and weapons ask `contender.alive` before they act. Online, the rules ru
 | `spill_3d` | The light that lit things and the open sky throw on surfaces, for a 3D camera: `strength`, `rays`, `reach`; see [play.md](play.md#bounced-light) |
 | `focus_3d` | What a 3D camera is focused on: `target`, `distance`, `blur`, `most`, `blades`; see [play.md](play.md#focus) |
 | `motion_3d` | How a 3D camera blurs what moves: `blur`, `camera`, `most`, `steps`; see [play.md](play.md#motion-blur) |
-| `detail_3d` | How far off a far model may be drawn for a 3D camera: `error`, `fade`; see [play.md](play.md#detail-of-far-models) |
+| `detail_3d` | How far off a far model may be drawn for a 3D camera, and whether what walls hide is left out: `error`, `fade`, `hide`; see [play.md](play.md#detail-of-far-models) |
 | `zone_3d` | A part of the world that changes how 3D cameras inside it look: `shape`, `size`, `soft`, `share`, `order`; see [play.md](play.md#zones) |
 | `quality_3d` | How much every 3D camera spends: `level`, and with `own` the rest; see [play.md](play.md#quality-levels) |
 | `resolution_3d` | How large a 3D camera's picture is drawn: `scale`, `least`, `rate`, `sharp`; see [play.md](play.md#resolution) |

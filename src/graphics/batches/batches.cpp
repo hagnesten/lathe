@@ -122,6 +122,8 @@ void graphics::batches_cut ( const float* matrix, const float* eye, float pixels
 	for ( int32_t level = 0; level < SOLIDS_LEVELS; level++ )
 		out.flatness [ level ] = solids_flatness ( level );
 
+	out.hides = nullptr;
+
 }
 
 bool graphics::batches_seen ( const solid_cut& cut, const float* middle, float radius ) {
@@ -130,7 +132,40 @@ bool graphics::batches_seen ( const solid_cut& cut, const float* middle, float r
 		if ( plane [ 0 ] * middle [ 0 ] + plane [ 1 ] * middle [ 1 ] + plane [ 2 ] * middle [ 2 ] + plane [ 3 ] < -radius )
 			return false;
 
-	return true;
+	return !cut.hides || !shrouding_hides ( *cut.hides, middle, radius );
+
+}
+
+void graphics::batches_shroud ( const solid_batch& from, const double* origin, const solid_cut& cut, const stock::list < bool >& walls, shroud& out ) {
+
+	for ( int32_t b = 0; b < from.used; b++ ) {
+
+		const solid_block& block = from.blocks [ b ];
+
+		for ( int32_t r = 0; r < block.spots.count ( ); r++ ) {
+
+			const solid_spot& spot = block.spots [ r ];
+
+			if ( spot.shape != solid::CUBE || ( ( cut.sees >> spot.layer ) & 1u ) == 0 || !walls [ spot.material ] )
+				continue;
+
+			shroud_box box;
+
+			box.middle = { static_cast < float > ( spot.place [ 0 ] - origin [ 0 ] ), static_cast < float > ( spot.place [ 1 ] - origin [ 1 ] ), static_cast < float > ( spot.place [ 2 ] - origin [ 2 ] ) };
+
+			if ( !batches_seen ( cut, &box.middle.x, spot.radius ) )
+				continue;
+
+			const float* turn = block.looks [ r ].turn;
+
+			for ( int32_t c = 0; c < 3; c++ )
+				box.sides [ c ] = { turn [ c * 3 ], turn [ c * 3 + 1 ], turn [ c * 3 + 2 ] };
+
+			shrouding_offer ( out, box );
+
+		}
+
+	}
 
 }
 

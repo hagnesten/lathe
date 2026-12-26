@@ -143,6 +143,10 @@ namespace graphics {
 
 	int32_t materials_blend ( const mesh_drawer& drawer, const mesh_item& item );
 
+	bool materials_wall ( const mesh_drawer& drawer, stock::name path );
+
+	uint64_t materials_walls ( const mesh_drawer& drawer, const solid_batch& standing, stock::list < bool >& out );
+
 	bool materials_mirrored ( const mesh_item& item );
 
 	int32_t materials_sides ( const mesh_drawer& drawer, const mesh_item& item );

@@ -13,6 +13,7 @@ namespace graphics {
 
 		float error = 1.0f;
 		float fade = 0.25f;
+		bool hide = true;
 
 	};
 

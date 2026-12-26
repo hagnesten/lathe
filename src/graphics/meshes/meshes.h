@@ -53,6 +53,7 @@
 #include "graphics/sheets/sheets.h"
 #include "stock/containers/shared/shared.h"
 #include "models/boxes/boxes.h"
+#include "models/cores/cores.h"
 #include "models/model/model.h"
 #include "models/flesh/flesh.h"
 #include "image/picture/picture.h"
@@ -231,6 +232,7 @@ namespace graphics {
 		stock::list < models::model_clip > clips;
 		stock::list < models::model_skin > skins;
 		stock::list < models::model_box > boxes;
+		stock::list < models::model_core > cores;
 		stock::list < int32_t > weight_firsts;
 		models::flesh flesh;
 		stock::list < int32_t > flesh_joints;
@@ -605,6 +607,9 @@ namespace graphics {
 		float finer = 0.0f;
 		detail_view details;
 		repeat_state repeats;
+		shroud hides;
+		stock::list < bool > walls;
+		stock::list < int32_t > wall_items;
 		notes said;
 		stock::text problem;
 
@@ -641,6 +646,10 @@ namespace graphics {
 	bool meshes_backdrop_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light );
 
 	bool meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
+
+	const mesh_model_slot* meshes_wall ( const mesh_drawer& drawer, const mesh_item& item );
+
+	void meshes_shroud ( mesh_drawer& drawer, const float* view_projection, const float* eye, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
 
 	bool meshes_bodies_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
 

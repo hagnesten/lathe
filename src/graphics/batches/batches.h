@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/names/names.h"
 #include "stock/threading/atomic/atomic.h"
+#include "graphics/shrouding/shrouding.h"
 #include "graphics/solids/solids.h"
 
 #define BATCH_PLANES 6
@@ -71,6 +72,7 @@ namespace graphics {
 		float reach = 0.0f;
 		float flatness [ SOLIDS_LEVELS ] = { };
 		uint32_t sees = BATCH_LAYERS_ALL;
+		const shroud* hides = nullptr;
 
 	};
 
@@ -105,5 +107,7 @@ namespace graphics {
 	int32_t batches_level ( const solid_cut& cut, solid shape, float radius, float away );
 
 	void batches_pick ( const solid_batch& from, const double* origin, const solid_cut& cut, solid_picks& out );
+
+	void batches_shroud ( const solid_batch& from, const double* origin, const solid_cut& cut, const stock::list < bool >& walls, shroud& out );
 
 }

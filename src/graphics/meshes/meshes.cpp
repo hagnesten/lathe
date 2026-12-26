@@ -1,5 +1,6 @@
 #include "graphics/meshes/meshes.h"
 #include "models/coarsening/coarsening.h"
+#include "models/cores/cores.h"
 #include "graphics/baked/showing/showing.h"
 #include "graphics/shadows/shadows.h"
 #include "graphics/skies/skies.h"
@@ -1619,6 +1620,7 @@ void graphics::meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made ) {
 	if ( made.failed )
 		return;
 
+	models::cores_find ( made.data, made.cores );
 	models::coarsening_levels ( made.data );
 	meshes_file_make ( drawer, made );
 
@@ -3260,6 +3262,7 @@ bool graphics::meshes_standing_draw ( mesh_drawer& drawer, gpu::commands list, c
 	kept.eye = eye;
 	kept.sees = light.sees;
 	kept.reach = wind_reach_most ( drawer, standing );
+	kept.hides = drawer.repeats.cut.hides;
 	kept.pixels_high = pixels_high * stock::sqrt ( static_cast < float > ( drawer.samples ) );
 
 	return standing_draw ( drawer.standing, list, kept, constants );
@@ -3291,6 +3294,76 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 }
 
+const graphics::mesh_model_slot* graphics::meshes_wall ( const mesh_drawer& drawer, const mesh_item& item ) {
+
+	if ( item.file.empty ( ) || item.sheet.get ( ) || item.animated || item.liquid || !item.pose.empty ( ) || !item.weights.empty ( ) || !item.materials.empty ( ) || item.cutout > 0.0f || item.blend != MESH_BLEND_OPAQUE )
+		return nullptr;
+
+	int32_t slot = meshes_file_find ( drawer, item.file );
+
+	if ( slot < 0 || drawer.files [ slot ].cores.empty ( ) || meshes_carded ( drawer, item, false ) || !materials_wall ( drawer, item.material ) )
+		return nullptr;
+
+	const mesh_model_slot& file = drawer.files [ slot ];
+	float allowed = details_allowed ( drawer.details, item.model, file.low, file.high );
+
+	for ( const models::model_part& part : file.parts )
+		for ( int32_t i = 0; i < part.level_count; i++ )
+			for ( const models::model_core& core : file.cores )
+				if ( part.levels [ i ].error <= allowed && part.levels [ i ].error >= core.margin )
+					return nullptr;
+
+	return &file;
+
+}
+
+void graphics::meshes_shroud ( mesh_drawer& drawer, const float* view_projection, const float* eye, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
+
+	if ( !standing || !drawer.detail.hide || drawer.way != sampling_way::PLAIN )
+		return;
+
+	drawer.repeats.cut.sees = light.sees;
+
+	uint64_t key = stock::hash_bytes ( view_projection, 64, stock::hash_bytes ( light.origin, 24, stock::hash_bytes ( eye, 12, standing->change + materials_walls ( drawer, *standing, drawer.walls ) ) ) );
+
+	key = stock::hash_bytes ( &light.sees, 4, stock::hash_bytes ( &standing->serial, 8, key ) );
+
+	drawer.wall_items.clear ( );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const mesh_model_slot* file = ( items [ i ].layers & light.sees ) != 0 ? meshes_wall ( drawer, items [ i ] ) : nullptr;
+
+		if ( !file )
+			continue;
+
+		drawer.wall_items.push ( i );
+		key = stock::hash_bytes ( items [ i ].model, 64, stock::hash_bytes ( file->cores.data ( ), static_cast < int64_t > ( file->cores.count ( ) ) * static_cast < int64_t > ( sizeof ( models::model_core ) ), key ) );
+
+	}
+
+	if ( key != drawer.hides.key ) {
+
+		if ( shrouding_begin ( drawer.hides, view_projection, eye ) ) {
+
+			batches_shroud ( *standing, light.origin, drawer.repeats.cut, drawer.walls, drawer.hides );
+
+			for ( int32_t i : drawer.wall_items )
+				for ( const models::model_core& core : drawer.files [ meshes_file_find ( drawer, items [ i ].file ) ].cores )
+					shrouding_offer_core ( drawer.hides, items [ i ].model, core.low, core.high );
+
+			shrouding_fill ( drawer.hides );
+
+		}
+
+		drawer.hides.key = key;
+
+	}
+
+	drawer.repeats.cut.hides = drawer.hides.on ? &drawer.hides : nullptr;
+
+}
+
 bool graphics::meshes_bodies_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
 	bool solids = drawer.surfacing || drawer.spreading || drawer.marking;
@@ -3305,6 +3378,7 @@ bool graphics::meshes_bodies_draw ( mesh_drawer& drawer, gpu::commands list, con
 
 	details_view ( view_projection, pixels_high, drawer.detail.error, drawer.detail.fade, drawer.details );
 	batches_cut ( view_projection, eye, pixels_high, drawer.repeats.cut );
+	meshes_shroud ( drawer, view_projection, eye, light, standing, items, count );
 
 	float constants [ MESH_DRAW_DATA / 4 ];
 	int64_t lamp_offset = 0;

@@ -2116,6 +2116,9 @@
     <Filter Include="src\graphics\showing">
       <UniqueIdentifier>{D837B726-8C67-3B7D-BE90-D129B55E66A7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\shrouding">
+      <UniqueIdentifier>{574FDBF1-D559-BB55-7F5F-925E3F384304}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\sights">
       <UniqueIdentifier>{C80996DF-457B-63EE-B3C4-0B2C97B01804}</UniqueIdentifier>
     </Filter>
@@ -2838,6 +2841,9 @@
     </Filter>
     <Filter Include="src\models\collada\shapes">
       <UniqueIdentifier>{0F6C8F21-626D-A156-A5DA-A46DE3846300}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\cores">
+      <UniqueIdentifier>{8D91782D-B595-E1F3-0042-AAD80922153B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\draco">
       <UniqueIdentifier>{FC668115-6F6E-C04C-24CB-D0F488B99630}</UniqueIdentifier>
@@ -8631,6 +8637,9 @@
     <ClCompile Include="src\graphics\showing\showing.cpp">
       <Filter>src\graphics\showing</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\shrouding\shrouding.cpp">
+      <Filter>src\graphics\shrouding</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\sights\sights.cpp">
       <Filter>src\graphics\sights</Filter>
     </ClCompile>
@@ -9272,6 +9281,9 @@
     </ClCompile>
     <ClCompile Include="src\models\collada\shapes\shapes.cpp">
       <Filter>src\models\collada\shapes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\cores\cores.cpp">
+      <Filter>src\models\cores</Filter>
     </ClCompile>
     <ClCompile Include="src\models\draco\faces\faces.cpp">
       <Filter>src\models\draco\faces</Filter>
@@ -14738,6 +14750,9 @@
     <ClInclude Include="src\graphics\showing\showing.h">
       <Filter>src\graphics\showing</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\shrouding\shrouding.h">
+      <Filter>src\graphics\shrouding</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\sights\sights.h">
       <Filter>src\graphics\sights</Filter>
     </ClInclude>
@@ -15385,6 +15400,9 @@
     </ClInclude>
     <ClInclude Include="src\models\collada\shapes\shapes.h">
       <Filter>src\models\collada\shapes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\cores\cores.h">
+      <Filter>src\models\cores</Filter>
     </ClInclude>
     <ClInclude Include="src\models\draco\faces\faces.h">
       <Filter>src\models\draco\faces</Filter>

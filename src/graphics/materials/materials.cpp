@@ -584,6 +584,34 @@ int32_t graphics::materials_blend ( const mesh_drawer& drawer, const mesh_item& 
 
 }
 
+bool graphics::materials_wall ( const mesh_drawer& drawer, stock::name path ) {
+
+	const material_slot* look = materials_find ( drawer, path );
+
+	return path.empty ( ) || ( look && look->paint < 0 && models::material_solid ( look->look ) && look->look.cutout <= 0.0f && look->sway + look->flutter <= 0.0f );
+
+}
+
+uint64_t graphics::materials_walls ( const mesh_drawer& drawer, const solid_batch& standing, stock::list < bool >& out ) {
+
+	uint64_t key = 1;
+
+	out.clear ( );
+	out.push ( true );
+
+	for ( int32_t m = 1; m < standing.materials.count ( ); m++ ) {
+
+		bool wall = materials_wall ( drawer, standing.materials [ m ] );
+
+		out.push ( wall );
+		key = key * 31 + ( wall ? 2 : 1 );
+
+	}
+
+	return key;
+
+}
+
 bool graphics::materials_mirrored ( const mesh_item& item ) {
 
 	stock::vector3 across = { item.model [ 0 ], item.model [ 1 ], item.model [ 2 ] };

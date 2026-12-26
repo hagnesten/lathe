@@ -691,6 +691,7 @@ SOURCES = \
 	src/graphics/shelves/shelves.cpp \
 	src/graphics/shines/shines.cpp \
 	src/graphics/showing/showing.cpp \
+	src/graphics/shrouding/shrouding.cpp \
 	src/graphics/sights/sights.cpp \
 	src/graphics/silvers/silvers.cpp \
 	src/graphics/skies/skies.cpp \
@@ -905,6 +906,7 @@ SOURCES = \
 	src/models/collada/reading/reading.cpp \
 	src/models/collada/scene/scene.cpp \
 	src/models/collada/shapes/shapes.cpp \
+	src/models/cores/cores.cpp \
 	src/models/draco/faces/faces.cpp \
 	src/models/draco/order/order.cpp \
 	src/models/draco/reading/reading.cpp \
@@ -2756,6 +2758,7 @@ HEADERS = \
 	src/graphics/shelves/shelves.h \
 	src/graphics/shines/shines.h \
 	src/graphics/showing/showing.h \
+	src/graphics/shrouding/shrouding.h \
 	src/graphics/sights/sights.h \
 	src/graphics/silvers/silvers.h \
 	src/graphics/skies/skies.h \
@@ -2972,6 +2975,7 @@ HEADERS = \
 	src/models/collada/reading/reading.h \
 	src/models/collada/scene/scene.h \
 	src/models/collada/shapes/shapes.h \
+	src/models/cores/cores.h \
 	src/models/draco/faces/faces.h \
 	src/models/draco/order/order.h \
 	src/models/draco/reading/reading.h \
