@@ -104,7 +104,7 @@ A few fields change how light meets the surface. Each works with the sun, every 
 
 With `soft`, a sun or lamp that casts shadows also reaches into the body: what is left at a point falls with the thickness between it and the light, as the shadow map saw it.
 
-`soft_spread` softens the edges of light and shadow on the body and the light in its small bumps, while its picture stays sharp: about 0.003 for skin, 0.01 for marble or wax. The strongest color of `soft` spreads whole and the others by their share of it, so the edge of a shadow on skin turns red. Light spreads between the parts of soft things that the camera sees and that are near each other in the scene, never to what lies behind. A view with such a material draws its solid things once more; see-through materials and ones with their own `shading` do not spread light, and code may set `soft_spread` only when the file's own is above 0.
+`soft_spread` softens the edges of light and shadow on the body and the light in its small bumps, while its picture stays sharp: about 0.003 for skin, 0.01 for marble or wax. The strongest color of `soft` spreads whole and the others by their share of it, so the edge of a shadow on skin turns red. Half of the light stays within a third of that way and the rest goes a little past it, as in real skin, so pores and wrinkles stay clear while large shadows get a wide, soft edge. Light spreads between the parts of soft things that the camera sees and that are near each other in the scene, never to what lies behind. A view with such a material draws its solid things once more; see-through materials and ones with their own `shading` do not spread light, and code may set `soft_spread` only when the file's own is above 0.
 
 ## Hair
 
