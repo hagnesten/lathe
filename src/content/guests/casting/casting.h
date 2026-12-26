@@ -3,6 +3,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/containers/table/table.h"
 #include "stock/math/transforms/transforms.h"
+#include "stock/math/vectors/vectors.h"
 #include "stock/strings/text/text.h"
 #include "content/guests/census/census.h"
 #include "content/guests/sheets/sheets.h"
@@ -83,6 +84,7 @@ namespace content {
 		int32_t size [ 2 ] = { };
 		double pivot [ 2 ] = { 0.5, 0.5 };
 		double border [ 4 ] = { };
+		stock::list < stock::vector2 > shape;
 
 	};
 

@@ -4,6 +4,7 @@
 #include "content/guests/coupling/coupling.h"
 #include "content/guests/fitting/fitting.h"
 #include "content/guests/leveling/leveling.h"
+#include "content/guests/paving/paving.h"
 #include "content/guests/sparking/sparking.h"
 #include "content/guests/stamping/stamping.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -338,6 +339,7 @@ void content::turning_stand ( guest_turn& turn, int32_t stand, uint64_t above, i
 	turning_solids ( turn, one, key, name, body, moved );
 	leveling_solids ( turn, one, key, moved );
 	coupling_put ( turn, one, key );
+	paving_put ( turn, one, key );
 
 	if ( turn.depth >= TURNING_DEEPEST ) {
 
@@ -439,7 +441,7 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 			stamping_put ( turn, part, key );
 		else if ( part.type == 114 )
 			turning_script ( turn, part, name );
-		else if ( fitting_put ( turn, part, key, name ) || coupling_kind ( part ) != guest_joint::NONE )
+		else if ( fitting_put ( turn, part, key, name ) || coupling_kind ( part ) != guest_joint::NONE || paving_known ( part ) )
 			continue;
 		else if ( part.type == SPARKING_KIND )
 			sparking_put ( turn, stand, part, key, name );

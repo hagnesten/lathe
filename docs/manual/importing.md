@@ -637,6 +637,7 @@ A `.unitypackage`, as Unity exports one, comes over the same way, into a folder 
 | Clips cut out of a model, and clips drawn in Unity, `.anim` | Clips in the `.motions` file beside the character's model |
 | Lights, sound sources, sprites in a 3D scene | `light_3d`, `sound_3d`, `sprite_3d` |
 | Sprites, sorting layers and orders, sorting groups in a 2D scene | `sprite_2d`, `stretch_2d` for sliced and tiled ones, `order_2d` |
+| Tile maps on square, isometric and hexagonal grids | `tile_map_2d`, with turned and tinted tiles, moving tiles and their collisions, [below](#tile-maps-of-unity) |
 | 2D bodies, 2D colliders and one-way platforms | `rigid_body_2d`, `collider_2d`, `outline_2d`, `one_way_2d` |
 | Objects that are switched off | The same, turned off with everything under them |
 | Cameras | `camera_3d`. One without perspective keeps the height it shows |
@@ -658,6 +659,16 @@ A scene or prefab that holds more 2D parts than 3D ones and no camera with persp
 - Objects mirrored by a negative scale or by half a turn around Y are mirrored with everything under them.
 - Sorting layers come first and orders second, as in Unity: a sprite one sorting layer up gets a `layer` higher by 65,536.
 - An outline holds 32 points; one with more loses those that change it least. Holes in an outline are filled, a capsule that lies on its side becomes a box, and an edge collider holds on one side only: above, or inside when it is closed. `porting.txt` counts them.
+
+### Tile maps of Unity
+
+A Unity tile map takes each of its tiles from any picture, a Lathe map all of them from one sheet. So a tile map comes in as its entity with one `tile_map_2d` under it for each sheet and tint it uses, up to 32.
+
+- Tiles whose sprites lie evenly in their sheet become cells of it, also with a margin and gaps between them. A tile that does not, or that is turned by an odd angle or made larger, becomes a `sprite_2d` in its place, up to 4,096 in a map.
+- Where tiles of different sheets overlap, Lathe draws one map after the other instead of cell by cell.
+- With a tilemap collider the map is `solid`. Tiles without a collider stay open, and one with a custom physics shape of 3 to 8 corners that bends one way keeps it; other tiles collide as their whole cell. When one map cannot hold both, the collisions stand in a map of their own, `Walls`, without a picture.
+- Shapes and moving tiles are written to a [tile rules](play.md#tile-rules) file beside the scene, such as `Harbor-tiles1.tiles`.
+- Only the upper of two tiles in one cell comes over, and rule tiles and brushes come as the tiles they laid.
 
 ### Joints
 

@@ -51,6 +51,7 @@ void content::stamping_marks ( const sheet& from, guest_plate& out ) {
 	out.smooth = sheets_whole ( from, sheets_under ( from, top, "textureSettings", "filterMode" ), 1 ) != 0;
 	stamping_pivot ( from, top, "spritePivot", out.whole );
 	stamping_border ( from, sheets_child ( from, top, "spriteBorder" ), out.whole );
+	stamping_shape ( from, sheets_under ( from, top, "spriteSheet", "physicsShape" ), out.whole );
 
 	if ( sheets_whole ( from, sheets_child ( from, top, "spriteMode" ), 1 ) != 2 )
 		return;
@@ -87,6 +88,7 @@ void content::stamping_cut ( const sheet& from, int32_t node, guest_stamp& out )
 	out.size [ 1 ] = static_cast < int32_t > ( values [ 3 ] );
 	stamping_pivot ( from, node, "pivot", out );
 	stamping_border ( from, sheets_child ( from, node, "border" ), out );
+	stamping_shape ( from, sheets_child ( from, node, "physicsShape" ), out );
 
 }
 
@@ -116,6 +118,24 @@ void content::stamping_border ( const sheet& from, int32_t node, guest_stamp& ou
 
 	for ( int32_t i = 0; i < 4; i++ )
 		out.border [ i ] = stock::max ( sheets_real ( from, sheets_child ( from, node, names [ i ] ), 0.0 ), 0.0 );
+
+}
+
+void content::stamping_shape ( const sheet& from, int32_t node, guest_stamp& out ) {
+
+	int32_t line = node < 0 ? SHEETS_NONE : from.nodes [ node ].first;
+
+	if ( line < 0 || from.nodes [ line ].next >= 0 )
+		return;
+
+	for ( int32_t at = from.nodes [ line ].first; at >= 0 && out.shape.count ( ) < STAMPING_CORNERS; at = from.nodes [ at ].next )
+		out.shape.push ( { static_cast < float > ( sheets_real ( from, sheets_child ( from, at, "x" ), 0.0 ) ), static_cast < float > ( sheets_real ( from, sheets_child ( from, at, "y" ), 0.0 ) ) } );
+
+}
+
+bool content::stamping_fits ( const guest_plate& plate, const guest_stamp* stamp ) {
+
+	return plate.fine && stamp && stamp->size [ 0 ] >= 1 && stamp->size [ 1 ] >= 1 && stamp->from [ 0 ] + stamp->size [ 0 ] <= plate.width && stamp->from [ 1 ] + stamp->size [ 1 ] <= plate.height;
 
 }
 
@@ -154,7 +174,7 @@ void content::stamping_put ( guest_turn& turn, const guest_part& part, uint64_t 
 	const guest_plate& plate = stamping_plate ( turn.company, *file );
 	const guest_stamp* stamp = stamping_find ( plate, link.file );
 
-	if ( !plate.fine || !stamp || stamp->size [ 0 ] < 1 || stamp->size [ 1 ] < 1 || stamp->from [ 0 ] + stamp->size [ 0 ] > plate.width || stamp->from [ 1 ] + stamp->size [ 1 ] > plate.height ) {
+	if ( !stamping_fits ( plate, stamp ) ) {
 
 		turning_left ( turn.tally, stock::text ( plate.fine ? "sprites that are not in their sheet any more" : "sprites with a picture Lathe cannot read" ) );
 		return;

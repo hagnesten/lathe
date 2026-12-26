@@ -1444,6 +1444,10 @@
       <lathe_part>src/content/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\content\guests\paving\paving.cpp">
+      <lathe_part>src/content/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\content\guests\sheets\sheets.cpp">
       <lathe_part>src/content/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
@@ -8576,6 +8580,7 @@
     <ClInclude Include="src\content\guests\fitting\fitting.h" />
     <ClInclude Include="src\content\guests\leveling\leveling.h" />
     <ClInclude Include="src\content\guests\miming\miming.h" />
+    <ClInclude Include="src\content\guests\paving\paving.h" />
     <ClInclude Include="src\content\guests\sheets\sheets.h" />
     <ClInclude Include="src\content\guests\sparking\sparking.h" />
     <ClInclude Include="src\content\guests\stamping\stamping.h" />

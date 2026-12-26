@@ -34,12 +34,21 @@ namespace content {
 
 	};
 
+	struct guest_side {
+
+		stock::text from;
+		stock::text to;
+		stock::text letters;
+
+	};
+
 	struct guest_tally {
 
 		stock::table < stock::text, int32_t > left;
 		stock::table < stock::text, int32_t > plainer;
 		stock::table < int32_t, int32_t > script_at;
 		stock::list < guest_script > scripts;
+		stock::list < guest_side > sides;
 		int32_t entities = 0;
 
 	};

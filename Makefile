@@ -422,6 +422,7 @@ SOURCES = \
 	src/content/guests/fitting/fitting.cpp \
 	src/content/guests/leveling/leveling.cpp \
 	src/content/guests/miming/miming.cpp \
+	src/content/guests/paving/paving.cpp \
 	src/content/guests/sheets/sheets.cpp \
 	src/content/guests/sparking/sparking.cpp \
 	src/content/guests/stamping/stamping.cpp \
@@ -2527,6 +2528,7 @@ HEADERS = \
 	src/content/guests/fitting/fitting.h \
 	src/content/guests/leveling/leveling.h \
 	src/content/guests/miming/miming.h \
+	src/content/guests/paving/paving.h \
 	src/content/guests/sheets/sheets.h \
 	src/content/guests/sparking/sparking.h \
 	src/content/guests/stamping/stamping.h \

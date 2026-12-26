@@ -128,6 +128,7 @@ void content::bringing_plan ( guest_company& company, const stock::text& into, c
 			continue;
 
 		bringing_keep ( letters.out.get ( ), letters.out.size ( ), made.made );
+		bringing_sides ( i, into, from.kind == guest_kind::SCENE ? tally : own, out );
 		scenes++;
 
 	}
@@ -152,6 +153,23 @@ void content::bringing_plan ( guest_company& company, const stock::text& into, c
 
 	list.to = stock::path_join ( into, BRINGING_LIST );
 	bringing_list ( company, tally, scenes, list.made );
+
+}
+
+void content::bringing_sides ( int32_t file, const stock::text& into, guest_tally& tally, stock::list < guest_step >& out ) {
+
+	for ( const guest_side& one : tally.sides ) {
+
+		guest_step& made = out.emplace ( );
+
+		made.file = file;
+		made.to = stock::path_join ( into, one.to );
+		made.kind = kinds_of ( one.to );
+		bringing_keep ( one.letters.get ( ), one.letters.size ( ), made.made );
+
+	}
+
+	tally.sides.clear ( );
 
 }
 
