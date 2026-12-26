@@ -680,9 +680,6 @@ bool play::enacting_called ( const world::world& in, world::entity one, const st
 world::entity play::enacting_who ( const enacting_run& run, const stock::text& who, world::entity other ) {
 
 	world::world& in = *run.in;
-	world::query_walk walk;
-	world::query_chunk chunk;
-	world::entity found;
 
 	if ( who.empty ( ) || who == "self" )
 		return run.one;
@@ -693,13 +690,23 @@ world::entity play::enacting_who ( const enacting_run& run, const stock::text& w
 	if ( who == "parent" )
 		return world::hierarchy_parent ( in, run.one );
 
+	return enacting_named ( in, who );
+
+}
+
+world::entity play::enacting_named ( world::world& in, const stock::text& name ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+	world::entity found;
+
 	while ( in.types.name >= 0 && world::query_each ( in, in.types.name, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
-			lathe::text name;
+			lathe::text written;
 
-			if ( found.valid ( ) || !world::cells_read ( in, chunk.ids [ r ], in.types.name, name ) || !( who == world::cells_text ( in, name ) ) )
+			if ( found.valid ( ) || !world::cells_read ( in, chunk.ids [ r ], in.types.name, written ) || !( name == world::cells_text ( in, written ) ) )
 				continue;
 
 			found = chunk.ids [ r ];
@@ -731,31 +738,29 @@ void play::enacting_leaves ( const world::type_registry& types, const world::fie
 
 }
 
-bool play::enacting_field ( enacting_run& run, world::entity one, const deed_step& step, world::entity other, stock::text& why ) {
+bool play::enacting_reach ( const world::world& in, world::entity one, const stock::text& word, int32_t& type, stock::list < enacting_leaf >& out, stock::text& why ) {
 
-	world::world& in = *run.in;
-	int32_t dot = step.word.find ( "." );
-	int32_t next = step.word.find ( ".", dot + 1 );
-	stock::text component = step.word.part ( 0, dot );
-	stock::text name = step.word.part ( dot + 1, ( next < 0 ? step.word.size ( ) : next ) - dot - 1 );
-	stock::text part = next < 0 ? stock::text ( ) : step.word.part ( next + 1, step.word.size ( ) - next - 1 );
-	int32_t type = world::types_find ( in.types, component.get ( ) );
-	const world::type_record* record = world::types_at ( in.types, type );
+	int32_t dot = word.find ( "." );
+	int32_t next = dot < 0 ? -1 : word.find ( ".", dot + 1 );
+	stock::text component = word.part ( 0, dot < 0 ? word.size ( ) : dot );
+	stock::text name = dot < 0 ? stock::text ( ) : word.part ( dot + 1, ( next < 0 ? word.size ( ) : next ) - dot - 1 );
+	stock::text part = next < 0 ? stock::text ( ) : word.part ( next + 1, word.size ( ) - next - 1 );
+	const world::type_record* record = nullptr;
+
+	type = world::types_find ( in.types, component.get ( ) );
+	record = world::types_at ( in.types, type );
+
 	const world::field_record* field = record ? world::types_field ( *record, name.get ( ) ) : nullptr;
-	stock::list < enacting_leaf > leaves;
-	stock::list < stock::text > words;
 
 	if ( !field ) {
 
-		why = stock::writer ( ).add ( "there is no field " ).add ( step.word ).take ( );
+		why = stock::writer ( ).add ( "there is no field " ).add ( word ).take ( );
 
 		return false;
 
 	}
 
-	uint8_t* cell = world::world_has ( in, one, type ) ? world::world_write ( in, one, type ) : nullptr;
-
-	if ( !cell ) {
+	if ( !world::world_has ( in, one, type ) ) {
 
 		why = stock::writer ( ).add ( "the entity has no " ).add ( component ).take ( );
 
@@ -763,19 +768,35 @@ bool play::enacting_field ( enacting_run& run, world::entity one, const deed_ste
 
 	}
 
-	enacting_leaves ( in.types, *field, 0, leaves );
+	enacting_leaves ( in.types, *field, 0, out );
 
-	for ( int32_t i = leaves.count ( ) - 1; !part.empty ( ) && i >= 0; i-- )
-		if ( !( leaves [ i ].field->name == part ) && !( stock::text ( stock::writer ( ).number ( i ).get ( ) ) == part ) )
-			leaves.remove ( i );
+	for ( int32_t i = out.count ( ) - 1; !part.empty ( ) && i >= 0; i-- )
+		if ( !( out [ i ].field->name == part ) && !( stock::writer ( ).number ( i ).take ( ) == part ) )
+			out.remove ( i );
 
-	if ( leaves.empty ( ) ) {
+	if ( !out.empty ( ) )
+		return true;
 
-		why = stock::writer ( ).add ( step.word ).add ( " has no such part" ).take ( );
+	why = stock::writer ( ).add ( word ).add ( " has no such part" ).take ( );
 
+	return false;
+
+}
+
+bool play::enacting_field ( enacting_run& run, world::entity one, const deed_step& step, world::entity other, stock::text& why ) {
+
+	world::world& in = *run.in;
+	stock::list < enacting_leaf > leaves;
+	stock::list < stock::text > words;
+	int32_t type = TYPES_NONE;
+
+	if ( !enacting_reach ( in, one, step.word, type, leaves, why ) )
 		return false;
 
-	}
+	uint8_t* cell = world::world_write ( in, one, type );
+
+	if ( !cell )
+		return false;
 
 	if ( step.act == deed_act::GROW ) {
 

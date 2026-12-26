@@ -4618,6 +4618,9 @@
     <Filter Include="src\play\probing">
       <UniqueIdentifier>{A21064EB-6BA2-F093-6C5A-3C3B13359351}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\proving">
+      <UniqueIdentifier>{0360E6C6-0641-3791-5387-63C0067E639D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\quality">
       <UniqueIdentifier>{BCA02253-DD3F-1579-A310-373561BA00A8}</UniqueIdentifier>
     </Filter>
@@ -4825,6 +4828,9 @@
     <Filter Include="src\play\trailing">
       <UniqueIdentifier>{921C2EB3-9AE1-15EB-01D7-5B8277E98978}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\trials">
+      <UniqueIdentifier>{877F68E7-B91C-D8A3-E54E-001F7E2C804D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\trimming">
       <UniqueIdentifier>{B6E2CF5D-3421-600E-2743-B644D55A177C}</UniqueIdentifier>
     </Filter>
@@ -4935,6 +4941,9 @@
     </Filter>
     <Filter Include="src\program\preferring">
       <UniqueIdentifier>{0A161518-79D4-55F1-1B0E-B1D960744FC4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\proving">
+      <UniqueIdentifier>{45FC6015-60D2-23CB-9C0C-7C691C7A228F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\recording">
       <UniqueIdentifier>{0433B0F4-9651-51AF-A6DB-63BAD5EEDEF0}</UniqueIdentifier>
@@ -6361,6 +6370,9 @@
     <Filter Include="src\workshop\project">
       <UniqueIdentifier>{38158A9B-1A32-C31C-34DF-8BA03CEF2CF4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\proving">
+      <UniqueIdentifier>{6F5BA65E-8523-FA0E-AB4C-D6E92C78ED63}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\querying">
       <UniqueIdentifier>{703446D5-91BE-CE88-D4B5-6A0A8C38E246}</UniqueIdentifier>
     </Filter>
@@ -6837,6 +6849,9 @@
     </Filter>
     <Filter Include="src\workshop\views\profiler">
       <UniqueIdentifier>{1FF262B3-C413-76CD-65A2-EF863D461B7E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\proving">
+      <UniqueIdentifier>{295B7B2B-702C-83C2-785E-B3DEC29DA27F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\reaches">
       <UniqueIdentifier>{D9E7E6C5-D155-0F4D-B0DF-2BE7CB9C871A}</UniqueIdentifier>
@@ -11196,6 +11211,9 @@
     <ClCompile Include="src\play\probing\probing.cpp">
       <Filter>src\play\probing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\proving\proving.cpp">
+      <Filter>src\play\proving</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\quality\quality.cpp">
       <Filter>src\play\quality</Filter>
     </ClCompile>
@@ -11400,6 +11418,9 @@
     <ClCompile Include="src\play\trailing\trailing.cpp">
       <Filter>src\play\trailing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\trials\trials.cpp">
+      <Filter>src\play\trials</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\trimming\trimming.cpp">
       <Filter>src\play\trimming</Filter>
     </ClCompile>
@@ -11504,6 +11525,9 @@
     </ClCompile>
     <ClCompile Include="src\program\preferring\preferring.cpp">
       <Filter>src\program\preferring</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\proving\proving.cpp">
+      <Filter>src\program\proving</Filter>
     </ClCompile>
     <ClCompile Include="src\program\recording\recording.cpp">
       <Filter>src\program\recording</Filter>
@@ -12741,6 +12765,9 @@
     <ClCompile Include="src\workshop\project\project.cpp">
       <Filter>src\workshop\project</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\proving\proving.cpp">
+      <Filter>src\workshop\proving</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\querying\querying.cpp">
       <Filter>src\workshop\querying</Filter>
     </ClCompile>
@@ -13211,6 +13238,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\profiler\profiler.cpp">
       <Filter>src\workshop\views\profiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\proving\proving.cpp">
+      <Filter>src\workshop\views\proving</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\reaches\reaches.cpp">
       <Filter>src\workshop\views\reaches</Filter>
@@ -17744,6 +17774,9 @@
     <ClInclude Include="src\play\probing\probing.h">
       <Filter>src\play\probing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\proving\proving.h">
+      <Filter>src\play\proving</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\quality\quality.h">
       <Filter>src\play\quality</Filter>
     </ClInclude>
@@ -17948,6 +17981,9 @@
     <ClInclude Include="src\play\trailing\trailing.h">
       <Filter>src\play\trailing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\trials\trials.h">
+      <Filter>src\play\trials</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\trimming\trimming.h">
       <Filter>src\play\trimming</Filter>
     </ClInclude>
@@ -18055,6 +18091,9 @@
     </ClInclude>
     <ClInclude Include="src\program\preferring\preferring.h">
       <Filter>src\program\preferring</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\proving\proving.h">
+      <Filter>src\program\proving</Filter>
     </ClInclude>
     <ClInclude Include="src\program\recording\recording.h">
       <Filter>src\program\recording</Filter>
@@ -19343,6 +19382,9 @@
     <ClInclude Include="src\workshop\project\project.h">
       <Filter>src\workshop\project</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\proving\proving.h">
+      <Filter>src\workshop\proving</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\querying\querying.h">
       <Filter>src\workshop\querying</Filter>
     </ClInclude>
@@ -19813,6 +19855,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\profiler\profiler.h">
       <Filter>src\workshop\views\profiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\proving\proving.h">
+      <Filter>src\workshop\views\proving</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\reaches\reaches.h">
       <Filter>src\workshop\views\reaches</Filter>

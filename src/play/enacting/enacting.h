@@ -143,6 +143,10 @@ namespace play {
 
 	world::entity enacting_who ( const enacting_run& run, const stock::text& who, world::entity other );
 
+	world::entity enacting_named ( world::world& in, const stock::text& name );
+
+	bool enacting_reach ( const world::world& in, world::entity one, const stock::text& word, int32_t& type, stock::list < enacting_leaf >& out, stock::text& why );
+
 	void enacting_leaves ( const world::type_registry& types, const world::field_record& field, int32_t offset, stock::list < enacting_leaf >& out );
 
 	bool enacting_field ( enacting_run& run, world::entity one, const deed_step& step, world::entity other, stock::text& why );

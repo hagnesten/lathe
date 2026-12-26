@@ -98,6 +98,8 @@ namespace play {
 
 	bool deeds_read_step ( const stock::json_document& json, int32_t node, deed& into, stock::text& why );
 
+	stock::text deeds_worded ( const stock::json_document& json, int32_t node );
+
 	void deeds_settle ( deed_book& of );
 
 	bool deeds_known ( const deed_book& of, const stock::text& value );

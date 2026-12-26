@@ -160,7 +160,6 @@ bool play::deeds_read_step ( const stock::json_document& json, int32_t node, dee
 	const char* act = stock::json_text_of ( json, stock::json_member ( json, node, "act" ) );
 	const char* who = stock::json_text_of ( json, stock::json_member ( json, node, "who" ) );
 	const char* word = stock::json_text_of ( json, stock::json_member ( json, node, "word" ) );
-	const char* value = stock::json_text_of ( json, stock::json_member ( json, node, "value" ) );
 	deed_step made;
 
 	if ( !deeds_act_find ( act, made.act ) ) {
@@ -173,11 +172,30 @@ bool play::deeds_read_step ( const stock::json_document& json, int32_t node, dee
 
 	made.who = stock::text ( who ? who : "" );
 	made.word = stock::text ( word ? word : "" );
-	made.value = stock::text ( value ? value : "" );
+	made.value = deeds_worded ( json, stock::json_member ( json, node, "value" ) );
 	made.amount = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "amount" ), 0.0 ) );
 	into.steps.push ( stock::move ( made ) );
 
 	return true;
+
+}
+
+stock::text play::deeds_worded ( const stock::json_document& json, int32_t node ) {
+
+	const stock::json_node* found = node >= 0 ? stock::json_at ( json, node ) : nullptr;
+
+	if ( !found )
+		return stock::text ( );
+
+	if ( found->kind == stock::json_kind::NUMBER )
+		return found->whole ? stock::writer ( ).number ( found->integer ).take ( ) : stock::writer ( ).real ( found->number ).take ( );
+
+	if ( found->kind == stock::json_kind::TRUTH )
+		return stock::text ( found->truth ? "true" : "false" );
+
+	const char* words = stock::json_text_of ( json, node );
+
+	return stock::text ( words ? words : "" );
 
 }
 

@@ -1450,6 +1450,7 @@ SOURCES = \
 	src/play/pouring/pouring.cpp \
 	src/play/prelude/prelude.cpp \
 	src/play/probing/probing.cpp \
+	src/play/proving/proving.cpp \
 	src/play/quality/quality.cpp \
 	src/play/ragdolling/ragdolling.cpp \
 	src/play/reach_lines/reach_lines.cpp \
@@ -1518,6 +1519,7 @@ SOURCES = \
 	src/play/timing/timing.cpp \
 	src/play/tones/tones.cpp \
 	src/play/trailing/trailing.cpp \
+	src/play/trials/trials.cpp \
 	src/play/trimming/trimming.cpp \
 	src/play/tying/tying.cpp \
 	src/play/typing/typing.cpp \
@@ -1553,6 +1555,7 @@ SOURCES = \
 	src/program/page/page.cpp \
 	src/program/paging/paging.cpp \
 	src/program/preferring/preferring.cpp \
+	src/program/proving/proving.cpp \
 	src/program/recording/recording.cpp \
 	src/program/recounting/recounting.cpp \
 	src/program/reflecting/reflecting.cpp \
@@ -1965,6 +1968,7 @@ SOURCES = \
 	src/workshop/previewing/previewing.cpp \
 	src/workshop/profiling/profiling.cpp \
 	src/workshop/project/project.cpp \
+	src/workshop/proving/proving.cpp \
 	src/workshop/querying/querying.cpp \
 	src/workshop/raising/raising.cpp \
 	src/workshop/ramping/ramping.cpp \
@@ -2122,6 +2126,7 @@ SOURCES = \
 	src/workshop/views/pouring/pouring.cpp \
 	src/workshop/views/presets/presets.cpp \
 	src/workshop/views/profiler/profiler.cpp \
+	src/workshop/views/proving/proving.cpp \
 	src/workshop/views/reaches/reaches.cpp \
 	src/workshop/views/references/references.cpp \
 	src/workshop/views/rehearsal/rehearsal.cpp \
@@ -3648,6 +3653,7 @@ HEADERS = \
 	src/play/pouring/pouring.h \
 	src/play/prelude/prelude.h \
 	src/play/probing/probing.h \
+	src/play/proving/proving.h \
 	src/play/quality/quality.h \
 	src/play/ragdolling/ragdolling.h \
 	src/play/reach_lines/reach_lines.h \
@@ -3716,6 +3722,7 @@ HEADERS = \
 	src/play/timing/timing.h \
 	src/play/tones/tones.h \
 	src/play/trailing/trailing.h \
+	src/play/trials/trials.h \
 	src/play/trimming/trimming.h \
 	src/play/tying/tying.h \
 	src/play/typing/typing.h \
@@ -3752,6 +3759,7 @@ HEADERS = \
 	src/program/page/page.h \
 	src/program/paging/paging.h \
 	src/program/preferring/preferring.h \
+	src/program/proving/proving.h \
 	src/program/recording/recording.h \
 	src/program/recounting/recounting.h \
 	src/program/reflecting/reflecting.h \
@@ -4181,6 +4189,7 @@ HEADERS = \
 	src/workshop/previewing/previewing.h \
 	src/workshop/profiling/profiling.h \
 	src/workshop/project/project.h \
+	src/workshop/proving/proving.h \
 	src/workshop/querying/querying.h \
 	src/workshop/raising/raising.h \
 	src/workshop/ramping/ramping.h \
@@ -4338,6 +4347,7 @@ HEADERS = \
 	src/workshop/views/pouring/pouring.h \
 	src/workshop/views/presets/presets.h \
 	src/workshop/views/profiler/profiler.h \
+	src/workshop/views/proving/proving.h \
 	src/workshop/views/reaches/reaches.h \
 	src/workshop/views/references/references.h \
 	src/workshop/views/rehearsal/rehearsal.h \
