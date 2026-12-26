@@ -89,4 +89,23 @@ namespace world {
 
 	};
 
+	template < >
+	inline constexpr field_row rows_fields < lathe::mind > [ ] = {
+
+		ROWS_FIELD ( lathe::mind, file, .asset = TYPES_ASSET_MIND, .tip = "The mind file in the game's folder, such as guard.mind" ),
+		ROWS_FIELD ( lathe::mind, thinking, .tip = "On thinks; off stops at the act it is on" ),
+		ROWS_FIELD ( lathe::mind, spare, .spare = true ),
+		ROWS_FIELD ( lathe::mind, every, .least = 0.0, .most = 60.0, .tip = "Seconds between thoughts; 0 thinks on every tick. An answer from game code is thought about at once" ),
+		ROWS_FIELD ( lathe::mind, waited ),
+		ROWS_FIELD ( lathe::mind, acts, .tip = "What it is doing now, as event_key of the names" ),
+		ROWS_FIELD ( lathe::mind, answers ),
+		ROWS_FIELD ( lathe::mind, times ),
+		ROWS_FIELD ( lathe::mind, goal, .tip = "Where go steps lead, in world space, when about is empty" ),
+		ROWS_FIELD ( lathe::mind, about, .tip = "The entity it thinks about: go steps lead to it and distance is measured to it" ),
+		ROWS_FIELD ( lathe::mind, keys ),
+		ROWS_FIELD ( lathe::mind, values ),
+		ROWS_FIELD ( lathe::mind, state )
+
+	};
+
 }

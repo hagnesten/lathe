@@ -9,6 +9,7 @@
 #include "content/settings/known/known.h"
 #include "content/sidecars/sidecars.h"
 #include "image/atlas/atlas.h"
+#include "play/deciding/deciding.h"
 #include "play/enrolling/enrolling.h"
 #include "play/hearing/hearing.h"
 #include "os/process/console/console.h"
@@ -176,6 +177,8 @@ bool program::tailing_one ( const stock::text& folder, const stock::text& relati
 	bool shelved = animation::shelf_refresh ( full.get ( ) );
 	bool read = play::perusing_forget ( played.play.keeping.files, full );
 	bool sheet = image::atlas_ending ( full );
+
+	play::deciding_forget ( full );
 
 	if ( content::kinds_of ( full ) == content::asset_kind::NONE && !sheet && !stock::equal_folded ( stock::path_extension ( full ).get ( ), "baked" ) )
 		return shelved || read;

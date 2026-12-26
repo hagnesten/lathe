@@ -96,4 +96,119 @@ namespace lathe {
 
 	};
 
+	enum mind_answer : uint32_t {
+
+		MIND_RUNNING = 0,
+		MIND_DONE = 1,
+		MIND_FAILED = 2
+
+	};
+
+	struct mind {
+
+		text file;
+		bool thinking = true;
+		bool spare [ 3 ] = { };
+		float every = 0.1f;
+		float waited = 0.0f;
+		uint32_t acts [ 4 ] = { };
+		uint32_t answers [ 4 ] = { };
+		float times [ 4 ] = { };
+		vector3 goal;
+		entity about;
+		uint32_t keys [ 16 ] = { };
+		float values [ 16 ] = { };
+		buffer < uint8_t > state;
+
+		int32_t act ( const char* name ) const {
+
+			uint32_t key = event_key ( name );
+
+			for ( int32_t i = 0; key != 0 && i < 4; i++ )
+				if ( acts [ i ] == key )
+					return i;
+
+			return -1;
+
+		}
+
+		bool doing ( const char* name ) const {
+
+			int32_t at = act ( name );
+
+			return at >= 0 && answers [ at ] == MIND_RUNNING;
+
+		}
+
+		bool began ( const char* name ) const {
+
+			int32_t at = act ( name );
+
+			return at >= 0 && times [ at ] == 0.0f;
+
+		}
+
+		float seconds ( const char* name ) const {
+
+			int32_t at = act ( name );
+
+			return at >= 0 ? times [ at ] : 0.0f;
+
+		}
+
+		void done ( const char* name ) {
+
+			int32_t at = act ( name );
+
+			if ( at >= 0 )
+				answers [ at ] = MIND_DONE;
+
+		}
+
+		void failed ( const char* name ) {
+
+			int32_t at = act ( name );
+
+			if ( at >= 0 )
+				answers [ at ] = MIND_FAILED;
+
+		}
+
+		bool set ( const char* fact, float value ) {
+
+			uint32_t key = event_key ( fact );
+			int32_t at = -1;
+
+			for ( int32_t i = 0; i < 16 && at < 0; i++ )
+				if ( keys [ i ] == key )
+					at = i;
+
+			for ( int32_t i = 0; i < 16 && at < 0; i++ )
+				if ( keys [ i ] == 0 )
+					at = i;
+
+			if ( key == 0 || at < 0 )
+				return false;
+
+			keys [ at ] = key;
+			values [ at ] = value;
+
+			return true;
+
+		}
+
+		float get ( const char* fact, float fallback = 0.0f ) const {
+
+			uint32_t key = event_key ( fact );
+
+			for ( int32_t i = 0; key != 0 && i < 16; i++ )
+				if ( keys [ i ] == key )
+					return values [ i ];
+
+			return fallback;
+
+		}
+
+	};
+
 }

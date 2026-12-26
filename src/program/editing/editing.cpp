@@ -38,6 +38,7 @@
 #include "tools/profiler/marks/marks.h"
 #include "os/devices/pads/pad_reader/pad_reader.h"
 #include "input/devices/devices.h"
+#include "play/deciding/deciding.h"
 #include "play/enrolling/enrolling.h"
 #include "play/keeping/keeping.h"
 #include "world/assets/assets.h"
@@ -932,6 +933,7 @@ void program::editing_assets ( doing_state& state, workshop::shell& made, graphi
 		play::tilework_forget ( one );
 		play::casting_forget ( one );
 		play::cel_forget ( one );
+		play::deciding_forget ( one );
 
 		if ( made.doc && !made.play.playing )
 			workshop::tilesheets_follow ( *made.doc, root, one );

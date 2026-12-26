@@ -1376,6 +1376,7 @@ SOURCES = \
 	src/play/cording/cording.cpp \
 	src/play/crossing/crossing.cpp \
 	src/play/decals/decals.cpp \
+	src/play/deciding/deciding.cpp \
 	src/play/delays/delays.cpp \
 	src/play/depths/depths.cpp \
 	src/play/doll_lines/doll_lines.cpp \
@@ -1423,6 +1424,7 @@ SOURCES = \
 	src/play/meeting/meeting.cpp \
 	src/play/microphone/microphone.cpp \
 	src/play/minding/minding.cpp \
+	src/play/minds/minds.cpp \
 	src/play/mixing/mixing.cpp \
 	src/play/morphs/morphs.cpp \
 	src/play/moving/moving.cpp \
@@ -3562,6 +3564,7 @@ HEADERS = \
 	src/play/cording/cording.h \
 	src/play/crossing/crossing.h \
 	src/play/decals/decals.h \
+	src/play/deciding/deciding.h \
 	src/play/delays/delays.h \
 	src/play/depths/depths.h \
 	src/play/doll_lines/doll_lines.h \
@@ -3609,6 +3612,7 @@ HEADERS = \
 	src/play/meeting/meeting.h \
 	src/play/microphone/microphone.h \
 	src/play/minding/minding.h \
+	src/play/minds/minds.h \
 	src/play/mixing/mixing.h \
 	src/play/morphs/morphs.h \
 	src/play/moving/moving.h \

@@ -107,7 +107,7 @@ bool content::links_scan ( asset_links& links, const stock::text& root ) {
 content::link_role content::links_own ( const stock::text& ending ) {
 
 	const char* parts [ ] = { "mtl", "bin", "body", "motions", "flesh", "shade", "wires", "baked" };
-	const char* data [ ] = { "scene", "lathe", "game", "pattern", "mixer", "turned", "score", "strings", "style", "actions", "steps", "lines", "json", "xml", "plist", "atlas", "tpsheet", "paper2dsprites" };
+	const char* data [ ] = { "scene", "lathe", "game", "pattern", "mind", "mixer", "turned", "score", "strings", "style", "actions", "steps", "lines", "json", "xml", "plist", "atlas", "tpsheet", "paper2dsprites" };
 	const char* code [ ] = { "cpp", "h", "hpp", "c" };
 
 	for ( const char* one : parts )
@@ -158,7 +158,7 @@ bool content::links_names ( const link_file& one ) {
 
 bool content::links_ending ( const stock::text& ending ) {
 
-	const char* more [ ] = { "mtl", "bin", "scene", "pattern", "mixer", "turned", "score", "strings", "shade", "wires", "baked", "json", "xml", "plist", "atlas", "tpsheet", "paper2dsprites" };
+	const char* more [ ] = { "mtl", "bin", "scene", "pattern", "mind", "mixer", "turned", "score", "strings", "shade", "wires", "baked", "json", "xml", "plist", "atlas", "tpsheet", "paper2dsprites" };
 
 	if ( kinds_built ( ending ) != asset_kind::NONE || teaching_kind ( ending ) != asset_kind::NONE )
 		return true;

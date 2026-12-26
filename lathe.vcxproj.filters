@@ -4393,6 +4393,9 @@
     <Filter Include="src\play\decals">
       <UniqueIdentifier>{B45D4624-6100-344C-5A72-59AC0EF3B85D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\deciding">
+      <UniqueIdentifier>{6C1E2746-8834-A08E-17A1-11D9618F28AE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\delays">
       <UniqueIdentifier>{841A0994-3D63-5B3E-FDC4-E1E05A7CBE93}</UniqueIdentifier>
     </Filter>
@@ -4536,6 +4539,9 @@
     </Filter>
     <Filter Include="src\play\minding">
       <UniqueIdentifier>{17E2B4D8-0C1C-52DC-B7B7-D451589F0090}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\minds">
+      <UniqueIdentifier>{9EB90757-AEAA-7694-7F5A-D44A3BCD827C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\mixing">
       <UniqueIdentifier>{AA1A5970-C223-899F-72BD-4A3A4644A161}</UniqueIdentifier>
@@ -10938,6 +10944,9 @@
     <ClCompile Include="src\play\decals\decals.cpp">
       <Filter>src\play\decals</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\deciding\deciding.cpp">
+      <Filter>src\play\deciding</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\delays\delays.cpp">
       <Filter>src\play\delays</Filter>
     </ClCompile>
@@ -11078,6 +11087,9 @@
     </ClCompile>
     <ClCompile Include="src\play\minding\minding.cpp">
       <Filter>src\play\minding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\minds\minds.cpp">
+      <Filter>src\play\minds</Filter>
     </ClCompile>
     <ClCompile Include="src\play\mixing\mixing.cpp">
       <Filter>src\play\mixing</Filter>
@@ -17450,6 +17462,9 @@
     <ClInclude Include="src\play\decals\decals.h">
       <Filter>src\play\decals</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\deciding\deciding.h">
+      <Filter>src\play\deciding</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\delays\delays.h">
       <Filter>src\play\delays</Filter>
     </ClInclude>
@@ -17590,6 +17605,9 @@
     </ClInclude>
     <ClInclude Include="src\play\minding\minding.h">
       <Filter>src\play\minding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\minds\minds.h">
+      <Filter>src\play\minds</Filter>
     </ClInclude>
     <ClInclude Include="src\play\mixing\mixing.h">
       <Filter>src\play\mixing</Filter>

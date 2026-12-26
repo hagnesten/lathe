@@ -3303,6 +3303,43 @@ Joins two places the mesh does not, for a jump or a drop
 | `cost` | `float` | `1.0f` | How many times its length it costs to cross |
 | `both_ways` | `bool` | `true` | Whether it can be crossed from both ends |
 
+### mind_answer
+
+How an act went
+
+| Value | What it does |
+| --- | --- |
+| `MIND_RUNNING` | It still goes on |
+| `MIND_DONE` | It went well |
+| `MIND_FAILED` | It did not work out |
+
+### mind
+
+Lets an entity decide what to do by the steps of a mind file, and hands the acts it picks to the game's code
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `file` | `text` |  | The mind file in the game's folder, such as guard.mind |
+| `thinking` | `bool` | `true` | On thinks; off stops at the act it is on |
+| `every` | `float` | `0.1f` | Seconds between thoughts; 0 thinks on every tick. An answer from game code is thought about at once (0.0 to 60.0) |
+| `waited` | `float` | `0.0f` | The seconds since the last thought |
+| `acts` | `uint32_t [ 4 ]` | `{ }` | What it is doing now, as event_key of the names |
+| `answers` | `uint32_t [ 4 ]` | `{ }` | How each act went, as a `mind_answer` |
+| `times` | `float [ 4 ]` | `{ }` | How many seconds each act has gone on |
+| `goal` | `vector3` |  | Where go steps lead, in world space, when about is empty |
+| `about` | `entity` |  | The entity it thinks about: go steps lead to it and distance is measured to it |
+
+| Method | What it does |
+| --- | --- |
+| `int32_t act ( const char* name )` | The place of an act among the four, or -1 when it is not being done |
+| `bool doing ( const char* name )` | Whether an act is being done and has no answer yet |
+| `bool began ( const char* name )` | Whether an act began on this tick |
+| `float seconds ( const char* name )` | How many seconds an act has gone on |
+| `void done ( const char* name )` | Says that an act went well; the mind thinks again on the next tick |
+| `void failed ( const char* name )` | Says that an act did not work out; the mind thinks again on the next tick |
+| `bool set ( const char* fact, float value )` | Sets a fact; false when all 16 are taken |
+| `float get ( const char* fact, float fallback )` | Reads a fact, or `fallback` when it was never set |
+
 ## network.h
 
 ### net_entity

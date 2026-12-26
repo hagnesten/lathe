@@ -1,5 +1,6 @@
 #include "play/session/session.h"
 #include "play/altering/altering.h"
+#include "play/deciding/deciding.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
 #include "play/control/control.h"
@@ -67,6 +68,7 @@ void play::play_systems ( world::schedule& plan, code::module_output& output, co
 	shots_add ( plan, &types );
 	shaking_add ( plan, &types );
 	kicking_add ( plan, &types );
+	deciding_add ( plan );
 	navigating_add ( plan, &types );
 	tilewalking_add ( plan, &types );
 	output.parts = hitting_parts;
@@ -489,6 +491,7 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 	state.ticks++;
 
 	staying_check ( state.staying, state.telling, *state.in, state.ticks );
+	deciding_check ( state.telling, *state.in );
 	play_told ( state );
 
 	return true;
@@ -1043,6 +1046,7 @@ void play::play_systems_known ( const world::world& in, const world::schedule* a
 	bodies_add ( out, &in.types );
 	moving_add ( out, &in.types );
 	following_add ( out );
+	deciding_add ( out );
 	navigating_add ( out, &in.types );
 	tilewalking_add ( out, &in.types );
 
@@ -1090,6 +1094,7 @@ void play::play_stop ( play_state& state ) {
 	tilework_close ( );
 	casting_close ( );
 	cel_close ( );
+	deciding_close ( );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );
 	jobs::crew_release ( state.crew );
