@@ -12,6 +12,7 @@
 
 #define VAULTING_STATES 5
 #define VAULTING_CHUNK 1048576
+#define VAULTING_FRESH 2000000000ll
 #define VAULTING_RECORD ".lathe/vault.lines"
 #define VAULTING_REPLACED ".lathe/replaced"
 #define VAULTING_IGNORE ".gitignore"
@@ -105,6 +106,7 @@ namespace content {
 
 	bool vaulting_asked ( const vault_run& run, const stock::text& path );
 
+	int64_t vaulting_settled ( int64_t modified );
 	const vault_mark* vaulting_mark ( vault_run& run, const asset_found& side, const stock::text& path );
 
 	void vaulting_judge ( vault_run& run, vault_file& one );

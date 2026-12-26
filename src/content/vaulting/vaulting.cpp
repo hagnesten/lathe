@@ -3,6 +3,7 @@
 #include "content/importing/importing.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "os/time/clock/clock.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/memory/bytes/bytes.h"
@@ -158,6 +159,12 @@ bool content::vaulting_asked ( const vault_run& run, const stock::text& path ) {
 
 }
 
+int64_t content::vaulting_settled ( int64_t modified ) {
+
+	return os::calendar_now ( ) - modified < VAULTING_FRESH ? 0 : modified;
+
+}
+
 const content::vault_mark* content::vaulting_mark ( vault_run& run, const asset_found& side, const stock::text& path ) {
 
 	const vault_mark* old = run.marks.find ( path );
@@ -170,7 +177,7 @@ const content::vault_mark* content::vaulting_mark ( vault_run& run, const asset_
 
 	sidecars_load ( path, read, why );
 	made.size = side.size;
-	made.modified = side.modified;
+	made.modified = vaulting_settled ( side.modified );
 	made.sum = read.apart;
 	made.held = read.apart_size;
 	run.marks.set ( path, made );
@@ -290,7 +297,7 @@ bool content::vaulting_sync ( vault_run& run, const vault_file& one ) {
 	if ( os::file_look ( one.path, facts ) != os::file_error::NONE )
 		return false;
 
-	run.syncs.set ( one.path, vault_sync { facts.size, facts.modified, one.sum } );
+	run.syncs.set ( one.path, vault_sync { facts.size, vaulting_settled ( facts.modified ), one.sum } );
 	run.synced = true;
 
 	return true;
