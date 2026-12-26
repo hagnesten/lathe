@@ -38,24 +38,19 @@ namespace __lathe_complex {
 
 	inline void __times_double ( double __a, double __b, double __c, double __d, double* __answer ) { __times ( __a, __b, __c, __d, __answer ); }
 
-	inline void __over_double ( double __a, double __b, double __c, double __d, double* __answer ) {
-		double __high = __builtin_fabs ( __c );
-		double __other = __builtin_fabs ( __d );
-		double __scale = 1.0;
-		double __back = 1.0;
-		double __top = __builtin_fabs ( __a ) > __builtin_fabs ( __b ) ? __builtin_fabs ( __a ) : __builtin_fabs ( __b );
-		if ( __top < 0x1p-900 ) { __a *= 0x1p120; __b *= 0x1p120; __back = 0x1p-120; }
-		if ( __top > 0x1p1020 ) { __a *= 0x1p-4; __b *= 0x1p-4; __back = 0x1p4; }
-		if ( __builtin_isnan ( __high ) || __other > __high ) __high = __other;
-		if ( __builtin_isfinite ( __high ) && __high != 0.0 ) {
-			unsigned long long __power = __builtin_bit_cast ( unsigned long long, __high ) >> 52;
-			__scale = __power == 0 ? 0x1p1000 : __power == 2046 ? 0x1p-1022 : __builtin_bit_cast ( double, ( 2046 - __power ) << 52 );
-			__c *= __scale;
-			__d *= __scale;
-		}
-		double __size = __c * __c + __d * __d;
-		__answer [ 0 ] = ( __a * __c + __b * __d ) / __size * __scale * __back;
-		__answer [ 1 ] = ( __b * __c - __a * __d ) / __size * __scale * __back;
+	inline double __fitting ( double __a, double __b, double __most ) {
+		double __c = __builtin_fabs ( __a );
+		double __d = __builtin_fabs ( __b );
+		if ( __most >= 0x1p1022 ) return 0.5;
+		if ( __most < 0x1p-52 ) return 0x1p52;
+		return __most < 0x1p970 && ( ( __c < 0x1p-1022 && __d < 0x1p970 ) || ( __d < 0x1p-1022 && __c < 0x1p970 ) ) ? 0x1p52 : 1.0;
+	}
+
+	inline double __quotient ( double __a, double __b, double __c, double __d, double __ratio, double __size ) {
+		return ( __builtin_fabs ( __ratio ) > 0x1p-1022 ? __b * __ratio + __a : __d * ( __b / __c ) + __a ) / __size;
+	}
+
+	inline void __settle ( double __a, double __b, double __c, double __d, double __size, double* __answer ) {
 		if ( !__builtin_isnan ( __answer [ 0 ] ) || !__builtin_isnan ( __answer [ 1 ] ) ) return;
 		double __most = __builtin_inf ( );
 		if ( __size == 0.0 && ( !__builtin_isnan ( __a ) || !__builtin_isnan ( __b ) ) ) {
@@ -64,15 +59,37 @@ namespace __lathe_complex {
 		} else if ( ( __builtin_isinf ( __a ) || __builtin_isinf ( __b ) ) && __builtin_isfinite ( __c ) && __builtin_isfinite ( __d ) ) {
 			__answer [ 0 ] = __most * ( __unit ( __a ) * __c + __unit ( __b ) * __d );
 			__answer [ 1 ] = __most * ( __unit ( __b ) * __c - __unit ( __a ) * __d );
-		} else if ( __builtin_isinf ( __high ) && __builtin_isfinite ( __a ) && __builtin_isfinite ( __b ) ) {
+		} else if ( ( __builtin_isinf ( __c ) || __builtin_isinf ( __d ) ) && __builtin_isfinite ( __a ) && __builtin_isfinite ( __b ) ) {
 			__answer [ 0 ] = 0.0 * ( __a * __unit ( __c ) + __b * __unit ( __d ) );
 			__answer [ 1 ] = 0.0 * ( __b * __unit ( __c ) - __a * __unit ( __d ) );
 		}
 	}
 
+	inline void __over_double ( double __a, double __b, double __c, double __d, double* __answer ) {
+		double __first = __a;
+		double __second = __b;
+		double __third = __c;
+		double __fourth = __d;
+		bool __turns = __builtin_fabs ( __c ) < __builtin_fabs ( __d );
+		double __scale = __fitting ( __a, __b, __builtin_fabs ( __turns ? __d : __c ) );
+		__a *= __scale; __b *= __scale;
+		double __more = ( __turns ? __d : __c ) * __scale;
+		double __less = ( __turns ? __c : __d ) * __scale;
+		double __ratio = __less / __more;
+		double __size = __less * __ratio + __more;
+		__answer [ 0 ] = __turns ? __quotient ( __b, __a, __more, __less, __ratio, __size ) : __quotient ( __a, __b, __more, __less, __ratio, __size );
+		__answer [ 1 ] = __turns ? __quotient ( -__a, __b, __more, __less, __ratio, __size ) : __quotient ( __b, -__a, __more, __less, __ratio, __size );
+		__settle ( __first, __second, __third, __fourth, __more, __answer );
+	}
+
 	inline void __over_float ( float __a, float __b, float __c, float __d, float* __answer ) {
-		double __wide [ 2 ];
-		__over_double ( __a, __b, __c, __d, __wide );
+		double __first = __a;
+		double __second = __b;
+		double __third = __c;
+		double __fourth = __d;
+		double __size = __third * __third + __fourth * __fourth;
+		double __wide [ 2 ] = { ( __first * __third + __second * __fourth ) / __size, ( __second * __third - __first * __fourth ) / __size };
+		__settle ( __first, __second, __third, __fourth, __size, __wide );
 		__answer [ 0 ] = static_cast < float > ( __wide [ 0 ] );
 		__answer [ 1 ] = static_cast < float > ( __wide [ 1 ] );
 	}
