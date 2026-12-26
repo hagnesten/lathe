@@ -543,12 +543,14 @@ The sun casts shadows while its `shadows` is on and its intensity is above zero.
 | Field | Meaning |
 | --- | --- |
 | `shadow_reach` | How far from the camera the outermost ring reaches to each side, 270 meters by default, from 1 to 10,000. Nothing beyond it is in the sun's shadow |
-| `rings` | How many rings there are, 1 to 4 (4). Every casting solid and model is drawn once for each ring, so fewer cost less |
+| `rings` | How many rings there are, 1 to 12 (4). Every casting solid and model is drawn once for each ring, so fewer cost less |
 | `ring_step` | How many times farther each ring reaches than the one inside it, 1.1 to 16 (3) |
 | `ring_blend` | The share of a ring, in from its edge, over which it fades into the next, 0 to 1 (0.15). The last ring fades to full light the same way; 0 changes over at a line |
-| `ring_size` | The width and height of each ring's picture in texels, 256 to 4096 (1024). Twice the size makes shadows twice as sharp for four times the memory: 32 MB for all four rings at 1024, 128 MB at 2048 |
+| `ring_size` | The width and height of each ring's picture in texels, 256 to 4096 (1024). Twice the size makes shadows twice as sharp for four times the memory: 32 MB for up to four rings at 1024, 64 MB for up to eight and 96 MB for more; 128, 256 and 384 MB at 2048 |
 
 The defaults reach 10, 30, 90 and 270 meters, with 2 cm to a texel in the innermost ring and 53 cm in the outermost. For a small room, a shorter `shadow_reach` makes every shadow sharper.
+
+For a large world, use more rings and a smaller step. With `shadow_reach` 1280, `rings` 8, `ring_step` 2 and `ring_size` 2048, the rings reach 10, 20, 40 and so on up to 1280 meters. Beyond the first ring a texel is then one to two pixels wide on a 1080 screen, so shadows look about as sharp far away as close by. With four rings and a step of 3, the innermost would have to reach 47 meters, and shadows close by would be nearly five times as coarse. Things less than half a texel in radius cast no shadow in the fifth ring and beyond, where it would only flicker. The far rings rarely have to be drawn again, since [still things are kept](#shadows-that-stand-still).
 
 A ring is drawn again only when something that casts [changes inside it](#shadows-that-stand-still) or the camera has gone 32 of the ring's texels from where it was drawn, 65 cm in the innermost ring and 17 meters in the outermost, so still scenery costs its shadows once.
 

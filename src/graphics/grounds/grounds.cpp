@@ -199,17 +199,17 @@ float graphics::grounds_reach ( const ground_state& state, int32_t material ) {
 
 }
 
-bool graphics::grounds_moves ( const ground_part& part, int32_t block, int32_t row ) {
+bool graphics::grounds_here ( const ground_part& part, int32_t block, int32_t row ) {
 
 	const ground_row& one = part.of->blocks [ block ].rows [ row ];
 
-	return !one.settled || grounds_reach ( *part.of, one.material ) > part.texel;
+	return one.radius >= part.least && ( part.whole || ( !one.settled || grounds_reach ( *part.of, one.material ) > part.texel ) == part.moving );
 
 }
 
 bool graphics::grounds_block_here ( const ground_part& part, int32_t block ) {
 
-	return !part.moving || part.of->blocks [ block ].movers + part.of->blocks [ block ].swayers > 0;
+	return !part.moving || part.whole || part.of->blocks [ block ].movers + part.of->blocks [ block ].swayers > 0;
 
 }
 
@@ -242,7 +242,7 @@ uint64_t graphics::grounds_touched ( const ground_state& state, const solid_cut&
 
 }
 
-void graphics::grounds_moving ( const ground_state& state, const solid_cut& cut, const double* origin, uint32_t casters, float texel, uint64_t blowing, stay_sum& sum ) {
+void graphics::grounds_moving ( const ground_state& state, const solid_cut& cut, const double* origin, uint32_t casters, float texel, float least, uint64_t blowing, stay_sum& sum ) {
 
 	const stock::list < ground_spot >* const lists [ 2 ] = { &state.movers, &state.swayers };
 
@@ -254,7 +254,7 @@ void graphics::grounds_moving ( const ground_state& state, const solid_cut& cut,
 			float reach = grounds_reach ( state, one.material );
 			bool blows = reach > texel;
 
-			if ( ( one.settled && !blows ) || ( one.layers & casters ) == 0 )
+			if ( ( one.settled && !blows ) || ( one.layers & casters ) == 0 || one.radius < least )
 				continue;
 
 			const float middle [ 3 ] = { static_cast < float > ( one.place [ 0 ] - origin [ 0 ] ), static_cast < float > ( one.place [ 1 ] - origin [ 1 ] ), static_cast < float > ( one.place [ 2 ] - origin [ 2 ] ) };

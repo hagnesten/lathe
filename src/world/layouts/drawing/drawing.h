@@ -90,7 +90,7 @@ namespace world {
 		ROWS_FIELD ( lathe::light_3d, traced, .tip = "Whether rays find what stands between a surface and the light, for shadows sharp where they start and soft far away. Needs a graphics card that traces rays; others draw shadow pictures, and so do all but the three nearest traced lamps in view" ),
 		ROWS_FIELD ( lathe::light_3d, spare, .spare = true ),
 		ROWS_FIELD ( lathe::light_3d, shadow_reach, .least = 1.0, .most = 10000.0, .tip = "How far from the camera the sun casts shadows, in meters", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
-		ROWS_FIELD ( lathe::light_3d, rings, .least = 1.0, .most = 4.0, .tip = "How many shadow pictures lie around the camera, each reaching farther", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
+		ROWS_FIELD ( lathe::light_3d, rings, .least = 1.0, .most = 12.0, .tip = "How many shadow pictures lie around the camera, each reaching farther", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
 		ROWS_FIELD ( lathe::light_3d, ring_step, .least = 1.1, .most = 16.0, .tip = "How many times farther each ring reaches than the one inside it", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
 		ROWS_FIELD ( lathe::light_3d, ring_blend, .least = 0.0, .most = 1.0, .tip = "The share of a ring over which it fades into the next", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
 		ROWS_FIELD ( lathe::light_3d, ring_size, .least = 256.0, .most = 4096.0, .tip = "How many texels each shadow picture is across; twice as many are twice as sharp and take four times the memory", .shown_for = 1u << lathe::LIGHT_3D_SUN ),

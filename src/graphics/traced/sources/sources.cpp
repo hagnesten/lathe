@@ -71,7 +71,7 @@ constinit const char* const graphics::meeting_source =
 	"}\n"
 	"\n"
 	"uint2 met_cell ( float3 world ) {\n"
-	"\treturn uint2 ( 0u, min ( ( uint ( mesh_lamps [ 37u ].y ) - 54u ) / 6u, 16u ) );\n"
+	"\treturn uint2 ( 0u, min ( ( uint ( mesh_lamps [ 37u ].y ) - 95u ) / 6u, 16u ) );\n"
 	"}\n"
 	"\n"
 	"uint met_lamp ( uint at ) {\n"

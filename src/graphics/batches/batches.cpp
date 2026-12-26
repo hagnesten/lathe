@@ -234,7 +234,7 @@ void graphics::batches_pick ( const solid_batch& from, const double* origin, con
 
 			const solid_spot& spot = spots [ r ];
 
-			if ( ( ( cut.sees >> spot.layer ) & 1u ) == 0 || ( cut.only && !( *cut.only ) [ spot.material ] ) || ( cut.part && grounds_moves ( *cut.part, b, r ) != cut.part->moving ) )
+			if ( ( ( cut.sees >> spot.layer ) & 1u ) == 0 || ( cut.only && !( *cut.only ) [ spot.material ] ) || ( cut.part && !grounds_here ( *cut.part, b, r ) ) )
 				continue;
 
 			float x = static_cast < float > ( spot.place [ 0 ] - origin [ 0 ] );

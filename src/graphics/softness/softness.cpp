@@ -21,7 +21,7 @@ constinit const char* const graphics::softness_source =
 	"\tfloat open = 0.0;\n"
 	"\tfor ( int i = 0; i < 4; i++ ) {\n"
 	"\t\tfloat2 texel = floor ( at ) + float2 ( float ( i & 1 ), float ( i >> 1 ) );\n"
-	"\t\tfloat nearest = sample_level ( mesh_shadow, mesh_shadow_filter, corner + ( min ( texel, float2 ( 1.0 / knobs.w - 1.0 ) ) + float2 ( 0.5 ) ) * knobs.w * 0.5, 0 ).r;\n"
+	"\t\tfloat nearest = sample_level ( mesh_shadow, mesh_shadow_filter, corner + ( min ( texel, float2 ( 1.0 / knobs.w - 1.0 ) ) + float2 ( 0.5 ) ) * knobs.w * mesh_ring_share ( ), 0 ).r;\n"
 	"\t\tfloat behind = ( ( nearest - depth - dot ( texel - place, lean ) ) / knobs.y - MESH_SHADOW_BIAS ) * knobs.x;\n"
 	"\t\tfloat share = ( ( i & 1 ) == 0 ? 1.0 - part.x : part.x ) * ( ( i >> 1 ) == 0 ? 1.0 - part.y : part.y );\n"
 	"\t\topen += lobes_open ( made, behind, knobs.x, facing ) * share;\n"

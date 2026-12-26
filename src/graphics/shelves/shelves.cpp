@@ -324,7 +324,7 @@ bool graphics::shelves_draw ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 	tile.depth = shelf.depth;
 	tile.clear = MESH_LAMP_FAR_CLEAR;
 	tile.name = "lamp shadows";
-	tile.layer = stays_ready ( drawer, drawer.stays.lamps, shelf.size ) ? &drawer.stays.lamps : nullptr;
+	tile.layer = stays_ready ( drawer, drawer.stays.lamps, shelf.size, shelf.size ) ? &drawer.stays.lamps : nullptr;
 
 	for ( const mesh_lamp& lamp : light.lamps ) {
 
@@ -344,12 +344,12 @@ bool graphics::shelves_draw ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 
 			batches_cut ( matrix, lamp.position, 1.0f, cut );
 
-			stay_sum sum = stays_sort ( drawer, cut, lamp.casters, 0.0f );
+			stay_sum sum = stays_sort ( drawer, cut, lamp.casters, 0.0f, 0.0f );
 			uint64_t shaped = stock::hash_bytes ( &light.sees, 4, stock::hash_bytes ( &lamp.casters, 4, shadows_lamp_key ( light, lamp, t ) ) );
 			const uint64_t parts [ 3 ] = { shaped, from, ground ? grounds_touched ( *ground, cut, light.origin, spot.drawn ) ^ ground->looks : 0 };
 
 			if ( ground )
-				grounds_moving ( *ground, cut, light.origin, lamp.casters, 0.0f, blowing, sum );
+				grounds_moving ( *ground, cut, light.origin, lamp.casters, 0.0f, 0.0f, blowing, sum );
 
 			uint64_t whole = sum.still + sum.moving;
 

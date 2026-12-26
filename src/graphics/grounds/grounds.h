@@ -69,7 +69,9 @@ namespace graphics {
 
 		const ground_state* of = nullptr;
 		bool moving = false;
+		bool whole = false;
 		float texel = 0.0f;
+		float least = 0.0f;
 
 	};
 
@@ -85,12 +87,12 @@ namespace graphics {
 
 	float grounds_reach ( const ground_state& state, int32_t material );
 
-	bool grounds_moves ( const ground_part& part, int32_t block, int32_t row );
+	bool grounds_here ( const ground_part& part, int32_t block, int32_t row );
 
 	bool grounds_block_here ( const ground_part& part, int32_t block );
 
 	uint64_t grounds_touched ( const ground_state& state, const solid_cut& cut, const double* origin, shadow_kept& held );
 
-	void grounds_moving ( const ground_state& state, const solid_cut& cut, const double* origin, uint32_t casters, float texel, uint64_t blowing, stay_sum& sum );
+	void grounds_moving ( const ground_state& state, const solid_cut& cut, const double* origin, uint32_t casters, float texel, float least, uint64_t blowing, stay_sum& sum );
 
 }

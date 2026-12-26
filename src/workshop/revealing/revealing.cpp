@@ -124,6 +124,9 @@ stock::text workshop::revealing_step_words ( int32_t output, int32_t step ) {
 	if ( step == 0 )
 		return words.take ( );
 
+	if ( output == graphics::REVEAL_RINGS )
+		return words.number ( step ).add ( ", " ).number ( step + REVEAL_STEPS - 1 ).take ( );
+
 	if ( output == graphics::REVEAL_LAYERS )
 		return words.number ( 1 << ( step - 1 ) ).add ( step == REVEAL_STEPS - 1 ? "+" : "" ).take ( );
 
@@ -157,7 +160,7 @@ void workshop::revealing_key ( shell& made, float x, float y ) {
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	gui::blocking ( ui, bar );
 
-	for ( int32_t i = 0; i < ( output == graphics::REVEAL_RINGS ? MESH_RINGS + 1 : REVEAL_STEPS ); i++ ) {
+	for ( int32_t i = 0; i < ( REVEAL_STEPS ); i++ ) {
 
 		float color [ 4 ];
 

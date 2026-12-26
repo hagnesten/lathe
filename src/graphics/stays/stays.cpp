@@ -179,7 +179,7 @@ void graphics::stays_casters ( mesh_drawer& drawer, const mesh_light& light, mes
 
 }
 
-graphics::stay_sum graphics::stays_sort ( mesh_drawer& drawer, const solid_cut& cut, uint32_t casters, float texel ) {
+graphics::stay_sum graphics::stays_sort ( mesh_drawer& drawer, const solid_cut& cut, uint32_t casters, float texel, float least ) {
 
 	stay_sum sum;
 	uint64_t blowing = wind_key ( drawer.wind );
@@ -189,8 +189,9 @@ graphics::stay_sum graphics::stays_sort ( mesh_drawer& drawer, const solid_cut& 
 		bool blows = one.sway > texel;
 
 		one.moves = !one.settled || blows;
+		one.small = one.radius < least;
 
-		if ( ( one.layers & casters ) == 0 || !batches_seen ( cut, one.middle, one.radius ) )
+		if ( one.small || ( one.layers & casters ) == 0 || !batches_seen ( cut, one.middle, one.radius ) )
 			continue;
 
 		if ( one.moves ) {
@@ -214,35 +215,38 @@ bool graphics::stays_casts ( const mesh_drawer& drawer, const mesh_item& item ) 
 
 	const stay_state& state = drawer.stays;
 
-	if ( !item.casts || state.part == stay_part::WHOLE )
-		return item.casts;
+	if ( !item.casts || item.caster < 0 || item.caster >= state.casters.count ( ) )
+		return item.casts && state.part == stay_part::WHOLE;
 
-	return item.caster >= 0 && item.caster < state.casters.count ( ) && state.casters [ item.caster ].moves == ( state.part == stay_part::MOVING );
+	const stay_caster& one = state.casters [ item.caster ];
+
+	return !one.small && ( state.part == stay_part::WHOLE || one.moves == ( state.part == stay_part::MOVING ) );
 
 }
 
-bool graphics::stays_ready ( mesh_drawer& drawer, stay_layer& layer, int32_t side ) {
+bool graphics::stays_ready ( mesh_drawer& drawer, stay_layer& layer, int32_t side, int32_t high ) {
 
 	if ( !drawer.rules.wants ( cull_rule::STAYS ) )
 		return false;
 
-	if ( layer.side == side )
+	if ( layer.side == side && layer.high == high )
 		return true;
 
-	if ( !drawer.stays.mixed || layer.refused == side )
+	if ( !drawer.stays.mixed || layer.refused == side * high )
 		return false;
 
 	gpu::buffer_desc desc;
 
 	gpu::buffer_destroy ( drawer.on, layer.data );
-	desc.size = static_cast < int64_t > ( side ) * ( side * 2 + 1 ) * 4;
+	desc.size = static_cast < int64_t > ( side ) * ( high * 2 + 1 ) * 4;
 	desc.uses = GPU_BUFFER_COPY_SOURCE | GPU_BUFFER_COPY_TARGET;
 	desc.name = "still shadows";
 	layer.data = gpu::buffer_make ( drawer.on, desc );
 	layer.side = layer.data.value ? side : 0;
-	layer.refused = layer.data.value ? 0 : side;
+	layer.high = high;
+	layer.refused = layer.data.value ? 0 : side * high;
 
-	return layer.side == side;
+	return layer.side != 0;
 
 }
 
@@ -259,7 +263,7 @@ bool graphics::stays_copy ( gpu::commands list, const shadow_tile& tile, bool ba
 
 	bool fine = back ? gpu::copy_to_texture ( list, tile.layer->data, tile.color, region ) : gpu::copy_to_buffer ( list, tile.color, tile.layer->data, region );
 
-	region.buffer_offset += static_cast < int64_t > ( tile.layer->side ) * tile.layer->side * 4;
+	region.buffer_offset += static_cast < int64_t > ( tile.layer->side ) * tile.layer->high * 4;
 	region.part = gpu::texture_part::DEPTH;
 
 	return fine && ( back ? gpu::copy_to_texture ( list, tile.layer->data, tile.depth, region ) : gpu::copy_to_buffer ( list, tile.depth, tile.layer->data, region ) );

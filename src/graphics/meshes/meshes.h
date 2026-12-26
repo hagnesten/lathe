@@ -107,7 +107,9 @@
 #define MESH_SH_TERMS 9
 #define MESH_LAMP_SETS_MOST 32
 #define MESH_PASS_ITEMS 25
-#define MESH_RINGS 4
+#define MESH_RINGS 12
+#define MESH_RINGS_NEAR 4
+#define MESH_RINGS_ACROSS 4
 #define MESH_RING_SIZE 1024
 #define MESH_RING_SIZE_LEAST 256u
 #define MESH_RING_SIZE_MOST 4096u
@@ -124,7 +126,10 @@
 #define MESH_LIGHT_QUALITY 51
 #define MESH_LIGHT_SPILL 52
 #define MESH_LIGHT_SAMPLES 53
-#define MESH_LAMPS_AT 54
+#define MESH_LIGHT_RINGS_FAR 54
+#define MESH_LIGHT_RINGS_SHEET 94
+#define MESH_LIGHT_RINGS_FLOATS 164
+#define MESH_LAMPS_AT 95
 #define MESH_LAMP_TILE_ROWS 5
 #define MESH_LAYERS_ALL 0xffffu
 #define MESH_LAMP_REAL 65536.0f
@@ -563,6 +568,8 @@ namespace graphics {
 		gpu::bind_set panorama_set;
 		uint32_t panorama_texture = 0;
 		int32_t ring_size = 0;
+		int32_t rings_across = 0;
+		int32_t rings_down = 0;
 		shadow_kept ring_keys [ MESH_RINGS ];
 		reach_state reaching;
 		stay_state stays;
@@ -851,6 +858,10 @@ namespace graphics {
 	float meshes_lamp_tiles ( const mesh_lamp& lamp );
 
 	void meshes_lamp_write ( const mesh_lamp& lamp, float* out );
+
+	void meshes_ring_write ( const mesh_light& light, int32_t ring, float* matrix, float* knobs );
+
+	void meshes_rings_head ( const mesh_light& light, float* out );
 
 	void meshes_light_head ( const mesh_light& light, float* out );
 

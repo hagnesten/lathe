@@ -49,6 +49,7 @@ namespace graphics {
 		uint64_t key = 0;
 		bool settled = false;
 		bool moves = false;
+		bool small = false;
 
 	};
 
@@ -56,6 +57,7 @@ namespace graphics {
 
 		gpu::buffer data;
 		int32_t side = 0;
+		int32_t high = 0;
 		int32_t refused = 0;
 
 	};
@@ -94,11 +96,11 @@ namespace graphics {
 
 	void stays_casters ( mesh_drawer& drawer, const mesh_light& light, mesh_item* items, int32_t count, const solid_batch* standing );
 
-	stay_sum stays_sort ( mesh_drawer& drawer, const solid_cut& cut, uint32_t casters, float texel );
+	stay_sum stays_sort ( mesh_drawer& drawer, const solid_cut& cut, uint32_t casters, float texel, float least );
 
 	bool stays_casts ( const mesh_drawer& drawer, const mesh_item& item );
 
-	bool stays_ready ( mesh_drawer& drawer, stay_layer& layer, int32_t side );
+	bool stays_ready ( mesh_drawer& drawer, stay_layer& layer, int32_t side, int32_t high );
 
 	bool stays_copy ( gpu::commands list, const shadow_tile& tile, bool back );
 

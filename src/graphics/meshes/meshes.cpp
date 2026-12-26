@@ -85,6 +85,25 @@ constinit const char* const graphics::mesh_shader_source =
 	"const float MESH_SHADOW_BIAS = 2;\n"
 	"const float MESH_CARD_GONE = 0.35;\n"
 	"[pass] texture2d mesh_shadow;\n"
+	"\n"
+	"float4x4 mesh_ring ( uint c ) {\n"
+	"\tuint k = c < 4u ? c * 4u : 54u + ( c - 4u ) * 5u;\n"
+	"\treturn float4x4 ( mesh_lamps [ k ], mesh_lamps [ k + 1u ], mesh_lamps [ k + 2u ], mesh_lamps [ k + 3u ] );\n"
+	"}\n"
+	"\n"
+	"float4 mesh_ring_knobs ( uint c ) {\n"
+	"\treturn mesh_lamps [ c < 4u ? 17u + c : 58u + ( c - 4u ) * 5u ];\n"
+	"}\n"
+	"\n"
+	"float2 mesh_ring_share ( ) {\n"
+	"\treturn mesh_lamps [ 94u ].xy;\n"
+	"}\n"
+	"\n"
+	"float2 mesh_ring_corner ( uint c ) {\n"
+	"\tuint across = uint ( mesh_lamps [ 94u ].z );\n"
+	"\treturn float2 ( float ( c % across ), float ( c / across ) ) * mesh_ring_share ( );\n"
+	"}\n"
+	"\n"
 	"[pass] sampler mesh_shadow_filter;\n"
 	"[pass] texture2d mesh_lamp_shadow;\n"
 	"[pass] texture2d mesh_sky;\n"
@@ -785,13 +804,13 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tfloat left = 1.0;\n"
 	"\t\tunshaded = 0.0;\n"
 	"\t\tfor ( uint c = 0u; c < rings; c++ ) {\n"
-	"\t\t\tfloat4 knobs = mesh_lamps [ 17u + c ];\n"
-	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ c * 4u ], mesh_lamps [ c * 4u + 1u ], mesh_lamps [ c * 4u + 2u ], mesh_lamps [ c * 4u + 3u ] );\n"
+	"\t\t\tfloat4 knobs = mesh_ring_knobs ( c );\n"
+	"\t\t\tfloat4x4 caster = mesh_ring ( c );\n"
 	"\t\t\tfloat4 by_sun = caster * float4 ( from.world + smooth * ( ( facing < 0 ? -knobs.x : knobs.x ) * MESH_SHADOW_NUDGE ), 1 );\n"
-	"\t\t\tfloat2 off = abs ( by_sun.xy - mesh_lamps [ c * 4u + 3u ].xy ) * knobs.z;\n"
+	"\t\t\tfloat2 off = abs ( by_sun.xy - caster [ 3 ].xy ) * knobs.z;\n"
 	"\t\t\tif ( off.x < 1.0 && off.y < 1.0 && by_sun.z > 0 && by_sun.z < 1 ) {\n"
 	"\t\t\t\tfloat2 tile_uv = float2 ( by_sun.x * 0.5 + 0.5, 0.5 - by_sun.y * 0.5 );\n"
-	"\t\t\t\tfloat2 corner = float2 ( float ( c & 1u ), float ( c >> 1u ) ) * 0.5;\n"
+	"\t\t\t\tfloat2 corner = mesh_ring_corner ( c );\n"
 	"\t\t\t\tfloat2 place = tile_uv / knobs.w - float2 ( 0.5 );\n"
 	"\t\t\t\tfloat2 part = place - floor ( place );\n"
 	"\t\t\t\tfloat2 lean = ( caster * float4 ( smooth, 0 ) ).xy * float2 ( -0.5, 0.5 ) * ( knobs.x / knobs.w * knobs.y / slant );\n"
@@ -799,7 +818,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\t\tfor ( int dy = -1; dy <= 2 && wide_sun == 0.0; dy++ ) {\n"
 	"\t\t\t\t\tfor ( int dx = -1; dx <= 2; dx++ ) {\n"
 	"\t\t\t\t\t\tfloat2 away = float2 ( float ( dx ), float ( dy ) ) - part;\n"
-	"\t\t\t\t\t\tfloat nearest = sample_level ( mesh_shadow, mesh_shadow_filter, corner + ( place + away + float2 ( 0.5 ) ) * knobs.w * 0.5, 0 ).r;\n"
+	"\t\t\t\t\t\tfloat nearest = sample_level ( mesh_shadow, mesh_shadow_filter, corner + ( place + away + float2 ( 0.5 ) ) * knobs.w * mesh_ring_share ( ), 0 ).r;\n"
 	"\t\t\t\t\t\tfloat behind = ( ( nearest - by_sun.z - dot ( away, lean ) ) / knobs.y - MESH_SHADOW_BIAS ) * knobs.x;\n"
 	"\t\t\t\t\t\topen += lobes_open ( made, behind, knobs.x, facing ) * mesh_filter_share ( dx, part.x ) * mesh_filter_share ( dy, part.y );\n"
 	"\t\t\t\t\t}\n"
@@ -886,7 +905,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tuint2 cell = met_cell ( from.world );\n"
 	"\tfloat4 lamped = float4 ( -1.0 );\n"
 	"\tfor ( uint i = 0u; i < cell.y; i++ ) {\n"
-	"\t\tuint k = 54u + met_lamp ( cell.x + i ) * 6u;\n"
+	"\t\tuint k = 95u + met_lamp ( cell.x + i ) * 6u;\n"
 	"\t\tfloat4 place = mesh_lamps [ k ];\n"
 	"\t\tfloat4 tint = mesh_lamps [ k + 1u ];\n"
 	"\t\tfloat4 aim = mesh_lamps [ k + 2u ];\n"
@@ -1040,6 +1059,37 @@ constinit const char* const graphics::mesh_line_source =
 	"\treturn from.color;\n"
 	"}";
 
+void graphics::meshes_ring_write ( const mesh_light& light, int32_t ring, float* matrix, float* knobs ) {
+
+	float texel = shadows_ring_span ( light, ring ) * 2.0f / static_cast < float > ( light.ring_size );
+
+	stock::bytes_copy ( matrix, light.shadow_matrices [ ring ], 64 );
+	knobs [ 0 ] = texel;
+	knobs [ 1 ] = texel / shadows_ring_depth ( light, ring );
+	knobs [ 2 ] = shadows_ring_span ( light, ring ) / shadows_ring_reach ( light, ring );
+	knobs [ 3 ] = 1.0f / static_cast < float > ( light.ring_size );
+
+}
+
+void graphics::meshes_rings_head ( const mesh_light& light, float* out ) {
+
+	float* sheet = out + ( MESH_LIGHT_RINGS_SHEET - MESH_LIGHT_RINGS_FAR ) * 4;
+
+	for ( int32_t i = 0; i < MESH_LIGHT_RINGS_FLOATS; i++ )
+		out [ i ] = 0.0f;
+
+	if ( !light.sun_shadows || !light.shadow_ready )
+		return;
+
+	for ( int32_t c = MESH_RINGS_NEAR; c < light.rings; c++ )
+		meshes_ring_write ( light, c, out + ( c - MESH_RINGS_NEAR ) * 20, out + ( c - MESH_RINGS_NEAR ) * 20 + 16 );
+
+	sheet [ 0 ] = 1.0f / static_cast < float > ( shadows_across ( light.rings ) );
+	sheet [ 1 ] = 1.0f / static_cast < float > ( shadows_down ( light.rings ) );
+	sheet [ 2 ] = static_cast < float > ( shadows_across ( light.rings ) );
+
+}
+
 void graphics::meshes_light_head ( const mesh_light& light, float* out ) {
 
 	for ( int32_t i = 0; i < MESH_LIGHT_HEAD_BYTES / 4; i++ )
@@ -1075,20 +1125,8 @@ void graphics::meshes_light_head ( const mesh_light& light, float* out ) {
 	if ( !light.sun_shadows || !light.shadow_ready )
 		return;
 
-	for ( int32_t c = 0; c < light.rings; c++ ) {
-
-		float texel = shadows_ring_span ( light, c ) * 2.0f / static_cast < float > ( light.ring_size );
-		float* knobs = out + ( MESH_LIGHT_RING_KNOBS + c ) * 4;
-
-		for ( int32_t i = 0; i < 16; i++ )
-			out [ c * 16 + i ] = light.shadow_matrices [ c ] [ i ];
-
-		knobs [ 0 ] = texel;
-		knobs [ 1 ] = texel / shadows_ring_depth ( light, c );
-		knobs [ 2 ] = shadows_ring_span ( light, c ) / shadows_ring_reach ( light, c );
-		knobs [ 3 ] = 1.0f / static_cast < float > ( light.ring_size );
-
-	}
+	for ( int32_t c = 0; c < stock::min ( light.rings, MESH_RINGS_NEAR ); c++ )
+		meshes_ring_write ( light, c, out + c * 16, out + ( MESH_LIGHT_RING_KNOBS + c ) * 4 );
 
 	out [ MESH_LIGHT_SETUP * 4 + 1 ] = static_cast < float > ( light.rings );
 	out [ MESH_LIGHT_SETUP * 4 + 2 ] = 1.0f / stock::max ( light.ring_blend, 0.0001f );
@@ -3474,6 +3512,10 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 
 	fogs_head ( light, head + MESH_LIGHT_FOG * 4 );
 	stock::bytes_copy ( into, head, MESH_LIGHT_HEAD_BYTES );
+	float rings [ MESH_LIGHT_RINGS_FLOATS ];
+
+	meshes_rings_head ( light, rings );
+	stock::bytes_copy ( into + MESH_LIGHT_RINGS_FAR * 16, rings, sizeof ( rings ) );
 
 	const float more [ 4 ] = { light.sun_wide, static_cast < float > ( light.rooms.count ( ) ), static_cast < float > ( rooms_at / 16 ), drawer.spread.value ? 1.0f : 0.0f };
 	const cloud_shadow& cloud = drawer.shading;

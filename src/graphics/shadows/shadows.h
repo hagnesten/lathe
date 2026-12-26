@@ -2,6 +2,8 @@
 
 #include "graphics/meshes/meshes.h"
 
+#define SHADOWS_LEAST 0.5f
+
 namespace graphics {
 
 	extern const char* const shadows_source;
@@ -21,13 +23,18 @@ namespace graphics {
 		const stay_layer* layer = nullptr;
 		const ground_state* ground = nullptr;
 		float texel = 0.0f;
+		float least = 0.0f;
 		const char* name = "";
 
 	};
 
 	bool shadows_begin ( mesh_drawer& drawer, gpu::device on );
 
-	bool shadows_resize ( mesh_drawer& drawer, int32_t ring_size );
+	bool shadows_resize ( mesh_drawer& drawer, int32_t ring_size, int32_t rings );
+
+	int32_t shadows_across ( int32_t rings );
+
+	int32_t shadows_down ( int32_t rings );
 
 	float shadows_ring_reach ( const mesh_light& light, int32_t ring );
 

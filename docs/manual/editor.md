@@ -790,7 +790,7 @@ The list beside the tools (`scene_show`) shows one part of how the scene is draw
 | Light alone | the light on every surface as if all were the same gray |
 | Color, Glow, Metal, Roughness, Shade picture | that value of each material, after its pictures, layers and code |
 | Normals, Facets | the direction each pixel is lit by, and the one its triangle faces; red is right, green up, blue toward +Z |
-| Shadow rings | which ring of the sun's shadows a pixel takes its shadow from |
+| Shadow rings | which ring of the sun's shadows a pixel takes its shadow from; the colors start over at the seventh ring |
 | Lamps | how many lamps a pixel works through, whether they are bright there or not. A picture that is orange or red is slow to draw: shorten the `range` of its lamps |
 | Detail levels | how coarse each model is drawn; see [play.md](play.md#detail-of-far-models) |
 | Triangle edges | the edges of every triangle that is drawn, the ones behind others too |
