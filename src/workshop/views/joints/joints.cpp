@@ -11,6 +11,7 @@
 #include "gui/paint/paint.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/button/button.h"
+#include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/number/number.h"
