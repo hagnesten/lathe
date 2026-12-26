@@ -841,7 +841,7 @@ Move a part near another in the 3D scene view and it jumps onto the nearest poin
 
 The same rules on the same ground always give the same result, on every machine. It is built when a rule or the entity's place changes, and **Entity > Built objects** builds it again after the terrain or a path changed. What it places are ordinary entities that never move, up to 2000, or 200 when a file is a pattern.
 
-To move or delete a single one, release the scatter first with **Entity > Built objects**: from then on they are yours, and no rule places them again.
+Move, turn, size, swap or delete a single one as you like: the change stays when the scatter is built again, also with another number at most, as long as the rules still place something at that spot. **Entity > Built objects > Undo changes by hand** takes such changes back. With **Keep built objects** all of them are yours, and no rule places them again. The same goes for the pieces along a [path](#paths).
 
 ### Patterns
 

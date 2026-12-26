@@ -17,6 +17,8 @@ namespace workshop {
 		stock::text refusal;
 		bool refused = false;
 		uint64_t owner = 0;
+		stock::list < uint64_t > keyed;
+		stock::list < uint32_t > keys;
 
 		errand_visit ( ) = default;
 

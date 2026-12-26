@@ -58,6 +58,13 @@ namespace workshop {
 
 	};
 
+	struct journal_lost {
+
+		uint64_t owner = 0;
+		uint32_t key = 0;
+
+	};
+
 	struct document {
 
 		stock::text name;
@@ -79,6 +86,8 @@ namespace workshop {
 		void* raise_for = nullptr;
 		stock::list < uint64_t > raised;
 		stock::list < uint64_t > reuse;
+		stock::list < journal_lost > lost;
+		bool raising = false;
 		stock::text trouble;
 
 	};

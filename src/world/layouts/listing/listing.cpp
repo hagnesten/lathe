@@ -281,6 +281,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::scene_region, scene_region ),
 	ROWS_TYPE ( lathe::scene_visitor, scene_visitor, .role = type_role::TAG ),
 	ROWS_TYPE ( lathe::built, built ),
+	ROWS_TYPE ( lathe::built_gone, built_gone ),
 	ROWS_TYPE ( lathe::nested_scene, nested_scene ),
 	ROWS_TYPE ( lathe::scene_note, scene_note ),
 	ROWS_TYPE ( lathe::cursor, cursor, .role = type_role::RESOURCE, .clock = type_clock::FRAME ),

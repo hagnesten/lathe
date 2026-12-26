@@ -286,6 +286,7 @@ bool workshop::scattering_spots ( const lathe::scatter_3d& rule, const float* sh
 
 		made.turn = ( scattering_chance ( rule.seed, which, 3 ) - 0.5f ) * rule.turn * stock::radians_per_degree_float;
 		made.size = stock::lerp ( rule.size.x, rule.size.y, scattering_chance ( rule.seed, which, 4 ) );
+		made.which = which;
 		taken [ row * columns + column ] = out.count ( );
 		flat.push ( spot );
 		out.push ( made );
@@ -356,6 +357,9 @@ void workshop::scattering_build ( lathe::desk& at, const void* const* parts ) {
 			return;
 
 		}
+
+		static_cast < errand_visit* > ( at.self )->keyed.push ( made );
+		static_cast < errand_visit* > ( at.self )->keys.push ( spot.which * SCATTERING_KEYS + 1u );
 
 	}
 

@@ -10,6 +10,21 @@
 
 namespace lathe {
 
+	struct built_gone {
+
+		text keys;
+
+	};
+
+	struct built {
+
+		entity by;
+		text touched;
+		uint32_t key = 0;
+		bool spare [ 4 ] = { };
+
+	};
+
 	enum path_kind : uint32_t {
 
 		PATH_LINE,

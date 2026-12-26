@@ -38,6 +38,7 @@ void workshop::journal_begin ( document& doc, const char* title, const char* act
 	doc.pending.title = stock::text ( title ? title : "" );
 	doc.pending.actor = stock::text ( actor ? actor : "" );
 	doc.raised.clear ( );
+	doc.lost.clear ( );
 	doc.follows = false;
 	doc.open = true;
 
@@ -222,6 +223,7 @@ bool workshop::journal_destroy ( document& doc, uint64_t id ) {
 
 	journal_op op;
 	bool own = !doc.open;
+	lathe::built mark;
 
 	op.id = id;
 	op.scene = journal_home ( doc, id );
@@ -229,6 +231,15 @@ bool workshop::journal_destroy ( document& doc, uint64_t id ) {
 
 	if ( own )
 		journal_begin ( doc, "Destroy entity", "" );
+
+	if ( !doc.raising && world::cells_read ( *doc.in, one, doc.in->types.built, mark ) && mark.key ) {
+
+		world::entity by = world::cells_link ( *doc.in, mark.by );
+
+		if ( by.valid ( ) )
+			doc.lost.push ( { world::scene_key ( *doc.in, by ), mark.key } );
+
+	}
 
 	journal_unlink ( doc, one, doc.pending.ops );
 

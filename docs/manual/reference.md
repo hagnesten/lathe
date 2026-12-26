@@ -833,6 +833,24 @@ The number an event's name has in an animation event, worked out while compiling
 
 ## building.h
 
+### built_gone
+
+On an entity that builders build for: which of the objects were deleted by hand
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `keys` | `text` |  | The built objects deleted by hand, which are not made again; the editor keeps it |
+
+### built
+
+On an entity that a builder made: which entity it was built for
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `by` | `entity` |  | The entity whose components this was built from; it is made anew when they change |
+| `touched` | `text` |  | The components changed by hand, which stay as they are when it is made anew; the editor keeps it |
+| `key` | `uint32_t` | `0` | Which of the built objects it is; the editor keeps it |
+
 ### path_kind
 
 What is built along a `path_3d`
@@ -5796,14 +5814,6 @@ Says that an entity never moves; baked light, drawing and navigation go by it, a
 | --- | --- | --- | --- |
 | `light` | `bool` | `true` | Bake light gives its mesh or model baked light |
 | `paths` | `bool` | `true` | Navigation meshes count it |
-
-### built
-
-On an entity that a builder made: which entity it was built for
-
-| Field | Type | Default | What it does |
-| --- | --- | --- | --- |
-| `by` | `entity` |  | The entity whose components this was built from; it is made anew when they change |
 
 ### placed
 

@@ -13,6 +13,7 @@
 #define SCATTERING_MOST 2000
 #define SCATTERING_PATTERNS_MOST 200
 #define SCATTERING_TRIES 40
+#define SCATTERING_KEYS 64
 #define SCATTERING_CELLS_MOST 4194304
 #define SCATTERING_LEAST 0.05f
 
@@ -49,6 +50,7 @@ namespace workshop {
 		float turn = 0.0f;
 		float size = 1.0f;
 		int32_t file = 0;
+		uint32_t which = 0;
 
 	};
 

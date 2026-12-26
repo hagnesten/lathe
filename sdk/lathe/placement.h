@@ -79,12 +79,6 @@ namespace lathe {
 
 	};
 
-	struct built {
-
-		entity by;
-
-	};
-
 	struct placed {
 
 		vector3d position;

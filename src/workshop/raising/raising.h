@@ -11,6 +11,16 @@
 
 namespace workshop {
 
+	struct touched_part {
+
+		uint32_t key = 0;
+		uint64_t id = 0;
+		stock::text names;
+		stock::list < stock::text > parts;
+		stock::list < stock::text > texts;
+
+	};
+
 	void raising_register ( action_registry& registry );
 
 	void raising_attach ( action_context& at, document& doc );
@@ -35,7 +45,23 @@ namespace workshop {
 
 	bool raising_clear ( document& doc, uint64_t owner );
 
-	bool raising_run ( action_context& at, document& doc, uint64_t owner, const code::errand& by, stock::text& why );
+	void raising_names ( const char* names, stock::list < stock::text >& out );
+
+	void raising_touch ( document& doc );
+
+	void raising_gone ( const world::world& in, world::entity owner, stock::list < uint32_t >& out );
+
+	uint32_t raising_key ( const stock::text& builder, uint32_t number );
+
+	void raising_save ( const document& doc, uint64_t owner, stock::list < touched_part >& out );
+
+	stock::text raising_renamed ( const stock::text& lines, uint64_t from, uint64_t to );
+
+	bool raising_restore ( document& doc, uint64_t id, const touched_part& kept, stock::text& why );
+
+	bool raising_fresh ( action_context& at, const action_values& given, action_result& out );
+
+	bool raising_run ( action_context& at, document& doc, uint64_t owner, const code::errand& by, const stock::list < touched_part >& kept, stock::text& why );
 
 	bool raising_one ( action_context& at, document& doc, uint64_t owner, stock::text& why );
 

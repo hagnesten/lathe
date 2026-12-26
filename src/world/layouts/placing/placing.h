@@ -89,7 +89,17 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::built > [ ] = {
 
-		ROWS_FIELD ( lathe::built, by, .tip = "The entity whose components this was built from; it is made anew when they change" )
+		ROWS_FIELD ( lathe::built, by, .tip = "The entity whose components this was built from; it is made anew when they change" ),
+		ROWS_FIELD ( lathe::built, touched, .tip = "The components changed by hand, which stay as they are when it is made anew; the editor keeps it" ),
+		ROWS_FIELD ( lathe::built, key, .tip = "Which of the built objects it is; the editor keeps it" ),
+		ROWS_FIELD ( lathe::built, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::built_gone > [ ] = {
+
+		ROWS_FIELD ( lathe::built_gone, keys, .tip = "The built objects deleted by hand, which are not made again; the editor keeps it" )
 
 	};
 
