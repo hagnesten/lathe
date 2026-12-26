@@ -264,8 +264,7 @@ __lathe_bits ( ull, unsigned long long )
 #define creal( __x ) __lathe_side ( __x, creal )
 )", own_place::BEFORE_LINUX, 1999 },
 
-	{ OWN_HEADERS_FOLDER "/arm_neon.h", R"(#pragma once
-#include <stdint.h>
+	{ OWN_HEADERS_FOLDER "/arm_neon.h", "#pragma once\n#include <stdint.h>\n" R"(
 typedef enum { __lathe_neon_on } __lathe_neon;
 typedef float float32_t;
 typedef double float64_t;
@@ -298,8 +297,7 @@ __lathe_neon_types ( uint64_t, poly64, 1, 2 )
 #undef __lathe_neon_types
 )", own_place::BEFORE_ARM, 0 },
 
-	{ OWN_HEADERS_FOLDER "/arm_acle.h", R"(#pragma once
-#include <stdint.h>
+	{ OWN_HEADERS_FOLDER "/arm_acle.h", "#pragma once\n#include <stdint.h>\n" R"(
 static __inline__ uint32_t __crc32b ( uint32_t __a, uint8_t __b ) { uint32_t __r; __asm__ ( "crc32b %w0, %w1, %w2" : "=r" ( __r ) : "r" ( __a ), "r" ( __b ) ); return __r; }
 static __inline__ uint32_t __crc32cb ( uint32_t __a, uint8_t __b ) { uint32_t __r; __asm__ ( "crc32cb %w0, %w1, %w2" : "=r" ( __r ) : "r" ( __a ), "r" ( __b ) ); return __r; }
 static __inline__ uint32_t __crc32h ( uint32_t __a, uint16_t __b ) { uint32_t __r; __asm__ ( "crc32h %w0, %w1, %w2" : "=r" ( __r ) : "r" ( __a ), "r" ( __b ) ); return __r; }
