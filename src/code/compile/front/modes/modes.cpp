@@ -14,6 +14,9 @@ int32_t code::modes_of ( translation& t, int32_t type, int32_t mode, int32_t pla
 
 	stock::text asked ( names_letters ( t.names, mode ) );
 	int32_t plain = types_unqualified ( t.types, type );
+	if ( types_kind ( t.types, plain ) == type_kind::ENUM )
+		plain = t.enums [ types_at ( t.types, plain ).entity ].underlying;
+
 	bool integer = types_is_integer ( t.types, plain ) && types_kind ( t.types, plain ) != type_kind::BOOL;
 	bool is_signed = integer && types_is_signed ( t.types, plain );
 	bool long_is_wide = t.types.long_size == 8;

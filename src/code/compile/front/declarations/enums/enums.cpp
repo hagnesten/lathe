@@ -255,7 +255,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 	for ( int32_t member : listed ) {
 
-		bool plain = t.c_year > 0 && !fixed && ( t.c_year < 2023 || t.enums [ index ].promoted == types_builtin ( type_kind::INT ) ) && static_cast < int32_t > ( t.symbols [ member ].value ) == t.symbols [ member ].value;
+		bool plain = t.c_year > 0 && !fixed && ( t.c_year < 2023 || ( static_cast < int32_t > ( lowest ) == lowest && highest <= 0x7FFFFFFF ) ) && static_cast < int32_t > ( t.symbols [ member ].value ) == t.symbols [ member ].value;
 
 		t.symbols [ member ].type = plain ? types_builtin ( type_kind::INT ) : t.enums [ index ].type;
 
@@ -309,6 +309,6 @@ void code::declarations_enum_range ( translation& t, int32_t index, int64_t lowe
 		kind = type_kind::UINT;
 
 	t.enums [ index ].underlying = types_builtin ( kind );
-	t.enums [ index ].promoted = types_builtin ( narrow ? type_kind::INT : kind );
+	t.enums [ index ].promoted = types_builtin ( narrow && t.c_year == 0 ? type_kind::INT : kind );
 
 }

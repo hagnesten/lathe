@@ -115,7 +115,7 @@ code::operand code::bitfields_promoted ( translation& t, const operand& from ) {
 	operand value = convert_value ( t, from );
 	bool whole = from.bits.count == 32 && !types_is_signed ( t.types, from.type );
 
-	if ( from.bits.count == 0 || from.bits.count > 32 || types_kind ( t.types, from.type ) == type_kind::ENUM || sized_is ( t, from.type ) )
+	if ( from.bits.count == 0 || from.bits.count > 32 || ( t.c_year == 0 && types_kind ( t.types, from.type ) == type_kind::ENUM ) || sized_is ( t, from.type ) )
 		return value;
 
 	return convert_arithmetic ( t, value, types_builtin ( whole ? type_kind::UINT : type_kind::INT ) );

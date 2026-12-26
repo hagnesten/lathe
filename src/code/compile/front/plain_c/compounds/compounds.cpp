@@ -6,6 +6,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/primary/primary.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/plain_c/rules/rules.h"
 #include "code/compile/front/plain_c/filling/filling.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -104,10 +105,12 @@ code::operand code::c_generic ( translation& t ) {
 		if ( ( !otherwise && given == 0 ) || !read_expect ( t, ":" ) )
 			return expressions_bad ( );
 
-		if ( given == type || ( otherwise && !exact ) )
+		bool same = !otherwise && c_types_agree ( t, given, type );
+
+		if ( same || ( otherwise && !exact ) )
 			chosen = t.at;
 
-		exact = exact || given == type;
+		exact = exact || same;
 		t.at = read_element_end ( t, t.at, false );
 
 	}
@@ -151,7 +154,7 @@ code::operand code::c_same_types ( translation& t ) {
 	if ( one == 0 || other == 0 || !read_expect ( t, ")" ) )
 		return expressions_bad ( );
 
-	return convert_constant ( types_builtin ( type_kind::INT ), types_unqualified ( t.types, one ) == types_unqualified ( t.types, other ) );
+	return convert_constant ( types_builtin ( type_kind::INT ), c_types_agree ( t, types_unqualified ( t.types, one ), types_unqualified ( t.types, other ) ) );
 
 }
 

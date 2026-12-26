@@ -112,6 +112,49 @@ bool code::c_pointers_mix ( translation& t, int32_t from, int32_t to, int32_t pl
 
 }
 
+bool code::c_types_agree ( translation& t, int32_t one, int32_t other ) {
+
+	if ( one == other )
+		return true;
+
+	const type_entry a = types_at ( t.types, types_unqualified ( t.types, one ) );
+	const type_entry b = types_at ( t.types, types_unqualified ( t.types, other ) );
+
+	if ( types_qualifiers ( t.types, one ) != types_qualifiers ( t.types, other ) )
+		return false;
+
+	if ( ( a.kind == type_kind::ENUM ) != ( b.kind == type_kind::ENUM ) )
+		return a.kind == type_kind::ENUM ? t.enums [ a.entity ].underlying == types_unqualified ( t.types, other ) : t.enums [ b.entity ].underlying == types_unqualified ( t.types, one );
+
+	if ( a.kind != b.kind )
+		return false;
+
+	if ( a.kind == type_kind::POINTER )
+		return a.length == b.length && c_types_agree ( t, a.base, b.base );
+
+	if ( a.kind == type_kind::ARRAY )
+		return ( a.length < 0 || b.length < 0 || a.length == b.length ) && c_types_agree ( t, a.base, b.base );
+
+	if ( a.kind != type_kind::FUNCTION )
+		return types_unqualified ( t.types, one ) == types_unqualified ( t.types, other );
+
+	if ( !c_types_agree ( t, a.base, b.base ) )
+		return false;
+
+	if ( c_open_parameters ( t, one ) || c_open_parameters ( t, other ) )
+		return true;
+
+	if ( a.count != b.count || a.variadic != b.variadic )
+		return false;
+
+	for ( int32_t i = 0; i < a.count; i++ )
+		if ( !c_types_agree ( t, t.types.lists [ a.first + i ], t.types.lists [ b.first + i ] ) )
+			return false;
+
+	return true;
+
+}
+
 bool code::c_functions_agree ( translation& t, int32_t one, int32_t other ) {
 
 	const type_entry a = types_at ( t.types, one );
@@ -220,8 +263,9 @@ int32_t code::c_called ( translation& t, const operand& callee, int32_t given, i
 bool code::c_named_parameters ( translation& t, declarator& out, stock::list < int32_t >& types ) {
 
 	const piece& first = read_peek ( t );
+	int32_t known = first.kind == token_kind::NAME ? scopes_find ( t, t.current, first.name ) : -1;
 
-	if ( t.c_year == 0 || t.c_year >= 2023 || first.kind != token_kind::NAME || first.name < KEYWORD_FINAL || !( read_mark ( t, ",", 1 ) || read_mark ( t, ")", 1 ) ) || scopes_find ( t, t.current, first.name ) >= 0 )
+	if ( t.c_year == 0 || t.c_year >= 2023 || first.kind != token_kind::NAME || first.name < KEYWORD_FINAL || !( read_mark ( t, ",", 1 ) || read_mark ( t, ")", 1 ) ) || ( known >= 0 && t.symbols [ known ].kind == symbol_kind::TYPE ) )
 		return false;
 
 	do {

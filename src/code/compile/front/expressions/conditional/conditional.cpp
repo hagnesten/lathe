@@ -164,7 +164,7 @@ int32_t code::expressions_shared_type ( translation& t, const operand& yes, cons
 	if ( yes.thrown != no.thrown )
 		return yes.thrown ? no.type : yes.type;
 
-	if ( convert_same_unqualified ( t, yes.type, no.type ) && yes.kind != operand_kind::OVERLOADS && no.kind != operand_kind::OVERLOADS && ( types_kind ( t.types, yes.type ) != type_kind::ARRAY || ( yes.lvalue && no.lvalue ) ) )
+	if ( convert_same_unqualified ( t, yes.type, no.type ) && yes.kind != operand_kind::OVERLOADS && no.kind != operand_kind::OVERLOADS && ( types_kind ( t.types, yes.type ) != type_kind::ARRAY || ( yes.lvalue && no.lvalue && t.unit_c_year == 0 ) ) )
 		return types_qualified ( t.types, types_unqualified ( t.types, yes.type ), types_qualifiers ( t.types, yes.type ) | types_qualifiers ( t.types, no.type ) );
 
 	if ( complex_part ( t, yes.type ) != 0 || complex_part ( t, no.type ) != 0 ) {
@@ -199,6 +199,9 @@ int32_t code::expressions_shared_type ( translation& t, const operand& yes, cons
 
 	if ( shared != 0 )
 		return shared;
+
+	if ( t.unit_c_year > 0 && ( types_kind ( t.types, yes.type ) == type_kind::VOID || types_kind ( t.types, no.type ) == type_kind::VOID ) )
+		return types_builtin ( type_kind::VOID );
 
 	stock::writer message;
 

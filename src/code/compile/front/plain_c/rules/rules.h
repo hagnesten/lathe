@@ -19,6 +19,8 @@ namespace code {
 
 	bool c_pointers_mix ( translation& t, int32_t from, int32_t to, int32_t place );
 
+	bool c_types_agree ( translation& t, int32_t one, int32_t other );
+
 	bool c_functions_agree ( translation& t, int32_t one, int32_t other );
 
 	int32_t c_find_function ( const translation& t, int32_t scope, int32_t name );
