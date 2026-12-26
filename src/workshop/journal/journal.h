@@ -26,6 +26,8 @@ namespace workshop {
 		stock::text file;
 		journal_writer write = nullptr;
 		uint32_t scene = 0;
+		int32_t head = 0;
+		int32_t tail = 0;
 
 	};
 

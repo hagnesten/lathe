@@ -6022,6 +6022,9 @@
     <Filter Include="src\workshop\templating">
       <UniqueIdentifier>{0C7C0EE8-4F8C-68CC-B587-7A989C53BDD1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\thinning">
+      <UniqueIdentifier>{AC9C4CD5-01DD-0269-9B73-F4CEBB9C0743}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\tileplaces">
       <UniqueIdentifier>{1398A98A-A1AF-68E6-EED6-FEF28EBA5234}</UniqueIdentifier>
     </Filter>
@@ -11870,6 +11873,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\templating\templating.cpp">
       <Filter>src\workshop\templating</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\thinning\thinning.cpp">
+      <Filter>src\workshop\thinning</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\tileplaces\tileplaces.cpp">
       <Filter>src\workshop\tileplaces</Filter>
@@ -17932,6 +17938,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\templating\templating.h">
       <Filter>src\workshop\templating</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\thinning\thinning.h">
+      <Filter>src\workshop\thinning</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\tileplaces\tileplaces.h">
       <Filter>src\workshop\tileplaces</Filter>

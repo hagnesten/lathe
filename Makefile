@@ -1862,6 +1862,7 @@ SOURCES = \
 	src/workshop/takes/takes.cpp \
 	src/workshop/targeting/targeting.cpp \
 	src/workshop/templating/templating.cpp \
+	src/workshop/thinning/thinning.cpp \
 	src/workshop/tileplaces/tileplaces.cpp \
 	src/workshop/tiles/tiles.cpp \
 	src/workshop/tilesheets/tilesheets.cpp \
@@ -3897,6 +3898,7 @@ HEADERS = \
 	src/workshop/takes/takes.h \
 	src/workshop/targeting/targeting.h \
 	src/workshop/templating/templating.h \
+	src/workshop/thinning/thinning.h \
 	src/workshop/tileplaces/tileplaces.h \
 	src/workshop/tiles/tiles.h \
 	src/workshop/tilesheets/tilesheets.h \

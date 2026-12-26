@@ -1,5 +1,6 @@
 #include "workshop/journal/journal.h"
 #include "workshop/merging/merging.h"
+#include "workshop/thinning/thinning.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "os/files/files/files.h"
 #include "world/records/records.h"
@@ -69,6 +70,9 @@ bool workshop::journal_end ( document& doc ) {
 
 	if ( doc.shared )
 		doc.sent.push ( doc.pending );
+	else
+		for ( journal_op& op : doc.pending.ops )
+			thinning_op ( op );
 
 	if ( doc.saved > doc.at )
 		doc.saved = JOURNAL_LOST;
@@ -504,10 +508,14 @@ bool workshop::journal_apply ( document& doc, const journal_op& op, bool forward
 	}
 
 	world::world& in = *doc.in;
-	const stock::text& text = forward ? op.after : op.before;
+	stock::text joined;
+	const stock::text& text = thinning_thin ( op ) ? joined : forward ? op.after : op.before;
 	world::entity one = journal_entity ( doc, op.id );
 	int32_t type = op.type.empty ( ) ? TYPES_NONE : journal_type ( doc, op.type.get ( ) );
 	stock::text why;
+
+	if ( thinning_thin ( op ) && !thinning_text ( doc, op, forward, joined ) )
+		return journal_fail ( doc, "this changed since outside the steps, so the step cannot be taken back" );
 
 	if ( one.valid ( ) && ( text.empty ( ) || type == TYPES_NONE ) )
 		world::leftovers_drop ( in, one, op.type.empty ( ) ? nullptr : op.type.get ( ) );

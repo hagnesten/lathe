@@ -1,4 +1,5 @@
 #include "workshop/sharing/session/session.h"
+#include "workshop/thinning/thinning.h"
 #include "net/relay/notes/notes.h"
 #include "net/sessions/levels/levels.h"
 #include "stock/ciphers/sealing/sealing.h"
@@ -37,6 +38,14 @@ bool workshop::sharing_begin ( share_session& of, document& doc, const share_ope
 
 	while ( doc.steps.count ( ) > doc.at )
 		doc.steps.pop ( );
+
+	if ( !thinning_fill ( doc ) ) {
+
+		doc.steps.clear ( );
+		doc.saved = doc.saved == doc.at ? 0 : JOURNAL_LOST;
+		doc.at = 0;
+
+	}
 
 	if ( doc.saved > doc.at )
 		doc.saved = JOURNAL_LOST;
