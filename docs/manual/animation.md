@@ -476,6 +476,14 @@ A `.motions` file beside the model, such as `art/hero.motions` for `art/hero.glb
 
 A clip with the name of one the model has takes that clip's place for the joints and channels it names, and its length; everything else in the clip stays as the model has it. A clip with a new name starts from the rest pose. A track is one joint's `move`, `turn` or `size`, its values a place, a rotation as `x y z w` or a size. A joint the model does not have is passed over.
 
+A clip can also be a stretch of one the model has, for files that hold every move in one long take:
+
+```json
+{ "clips": [ { "name": "Jump", "of": "Take 001", "start": 2.5, "length": 0.8 } ] }
+```
+
+`of` names the model's clip, `start` is where the stretch begins in seconds and `length` how long it is. It is cut from that clip as the model has it, without what this file keys in it. Tracks given beside `of` take the place of the cut ones, with their times counted from the stretch's own start.
+
 | Curve | From a key to the next |
 | --- | --- |
 | `linear` | a straight line, rotations along the sphere; the one used when none is named |
@@ -494,8 +502,9 @@ Eased and smooth stretches are sampled 60 times a second when the file is read a
 | `motion_curve_set id=@N clip= joint= channel= times= curve= handles=` | Sets how those keys go on to the next |
 | `motion_keys_thin id=@N clip= joint= channel= within=` | Drops the keys a straight line between the others gives back, within half a degree or 0.002 units unless `within` says otherwise. Eased and held keys stay |
 | `motion_track_reset id=@N clip= joint= channel=` | Gives a joint the model's own keys back |
-| `motion_clip_create id=@N name= length= from=` | Makes a clip, empty or a copy of another |
-| `motion_clip_length id=@N clip= length=` | Makes a clip longer or shorter |
+| `motion_clip_create id=@N name= length= from= start=` | Makes a clip, empty or a copy of another. With `start` it is a stretch of `from` that begins there, `length` seconds long or up to its end |
+| `motion_clip_length id=@N clip= length= start=` | Makes a clip longer or shorter, or moves where a stretch begins |
+| `motion_clip_rename id=@N clip= name=` | Gives a clip made here another name |
 | `motion_clip_delete id=@N clip=` | Deletes a clip made here, or drops every change to one of the model's own |
 
 Each is one step to undo. `clip` left out is the clip the Animation view shows; `joint` takes several names separated by commas, and it and `channel` left out mean every joint and all three channels that have keys. The first change to a joint copies the model's keys for that channel into the file, as they are; cubic spline keys come as linear ones close enough to follow the curve within 0.0005. Morph weights are not keyed here.
@@ -504,7 +513,9 @@ Each is one step to undo. `clip` left out is the clip the Animation view shows; 
 
 ![A wave keyed over a standing clip: the right forearm's Turn row open in the Animation view, its values in the bar and the pose in the scene](../media/joint-keys.png)
 
-With a clip of the character shown, each row is a joint and each mark a key; the arrow in front of a joint opens its Move, Turn and Size. Rows keyed in the `.motions` file have bright marks, rows as the model has them dim ones, and a mark's shape tells its curve as in 2D. New clip, at the end of the clip choice, makes an empty clip. All joints lists the joints the clip does not move too, as an empty clip does from the start. Clicking a row's name chooses it and clicking it again lets it go; with no row chosen the bar has the clip's length and what is done to all of it.
+With a clip of the character shown, each row is a joint and each mark a key; the arrow in front of a joint opens its Move, Turn and Size. Rows keyed in the `.motions` file have bright marks, rows as the model has them dim ones, and a mark's shape tells its curve as in 2D. New clip, at the end of the clip choice, makes an empty clip. All joints lists the joints the clip does not move too, as an empty clip does from the start. Clicking a row's name chooses it and clicking it again lets it go; with no row chosen the bar has the clip's name and length and what is done to all of it. Cut here makes a new clip out of the one shown, from the playhead to its end; its Start and length in the bar then say which stretch it is.
+
+![A wave cut out of one long take: the character waving in the scene, and the clip's name, start and length above its keys in the Animation view](../media/clip-cut.png)
 
 | To | Do this |
 | --- | --- |
@@ -739,13 +750,15 @@ A state machine is a JSON file in the game's folder, such as `hero.machine`, nam
 | Parameter | a `name`, a `kind` (`number`, the default, or `trigger`) and a starting `value`; 16 at most |
 | `root` | the joint whose travel is root motion; without it, the model's topmost skinned joint, or the joint below it when it is the only one and the clips never move the joint above |
 | Layer | a `name`, a `start` state, `states` and `transitions`; layers after the first also take a `mask`, `additive`, `weight` and `weight_parameter` (below); 8 at most |
-| State | a `name` and a `clip`, or `points` of a spread with its parameters `x` and `y`; `speed` (1), `speed_parameter` that multiplies it, `loop` (on) and `place`, where its box sits in the graph as `[ across, down ]` (rows of four without it); 64 a layer |
+| State | a `name` and a `clip`, or `points` of a spread with its parameters `x` and `y`, or `empty` set to `true` to play nothing (below); `speed` (1), `speed_parameter` that multiplies it, `loop` (on) and `place`, where its box sits in the graph as `[ across, down ]` (rows of four without it); 64 a layer |
 | Transition | `from` a state or `any`, `to` a state, conditions in `when`, an `exit` time, a `blend` in seconds (0.2) and `sync` |
 | Condition | a `parameter`, a `test` (`above`, `below`, `at_least`, `at_most`, `equal`, `not_equal`, `set` for not zero, `unset` for zero) and a `value`; 8 a transition |
 | Event | a `clip`, a `time` in seconds and a `name`, sent to game systems ([below](#animation-events)); 1024 a machine |
 | Mark | a `clip`, a `time` in seconds and a `name`, where clips meet ([below](#marks)); 16 a clip |
 
 Each state keeps a phase from 0 to 1 through its clips: on every tick it moves on by the step times the animator's `speed`, the state's `speed` and its speed parameter, over the state's length, and wraps or holds at 1. At the start of a tick each layer looks through its transitions in order and takes the first that leaves its state (a transition from `any` never goes to the state it is in) whose conditions all hold and, when it has an `exit`, whose state has reached that phase. A transition with neither conditions nor an exit is never taken. Taking it uses up the triggers its conditions name, setting them back to 0, and starts a fade of `blend` seconds from the old state, which keeps playing, to the new one, which starts at phase 0, or at the old state's phase with `sync` (between the same [marks](#marks) when both have them). A transition taken during a fade fades from the state it interrupts.
+
+A state with `"empty": true` plays nothing. In a layer over others it lets them show while it is in it, and the layer comes and goes with the blend of the transitions to and from it, so an arm layer can wait in an empty state until there is something to aim. In the first layer the model stands at rest in it. For `exit` such a state counts as one second long.
 
 A machine that cannot be read, such as one naming a state, parameter or test it does not have, or with a blend below zero or a number that is not one, is refused with the reason, for example `a transition in layer Base goes from Idle to Gone, and the layer has no such state`, and its characters keep their last pose. A changed machine file starts its characters over in their start states.
 
@@ -1498,7 +1511,7 @@ A clip of a character with a state machine has two rows more at the top, Events 
 
 ## The State Machine view
 
-The State Machine view (`view_show view=machine`, or `machine_edit path= layer=`) shows a machine one layer at a time, the selected character's own when it has one. Each state is a box naming its clips, the one the layer starts in marked with a bar on its left; From anywhere, on the left, stands for every state, and each transition is an arrow. Dragging a box moves it on a 10 pixel grid; Shift+dragging from a box, or dragging from the From anywhere box, to another box adds a transition; clicking an arrow selects it; dragging the empty graph moves it. The side lists the parameters, whose starting values can be typed, and the selected state (its name, clips and speed, Start here, Preview on the selected character, Remove) or transition (its conditions, blend and exit, Keep in step, Remove). The bar picks the layer and adds states, parameters and layers.
+The State Machine view (`view_show view=machine`, or `machine_edit path= layer=`) shows a machine one layer at a time, the selected character's own when it has one. Each state is a box naming its clips, the one the layer starts in marked with a bar on its left; From anywhere, on the left, stands for every state, and each transition is an arrow. Dragging a box moves it on a 10 pixel grid; Shift+dragging from a box, or dragging from the From anywhere box, to another box adds a transition; clicking an arrow selects it; dragging the empty graph moves it. The side lists the parameters, whose starting values can be typed, and the selected state (its name, clips and speed, Start here, Preview on the selected character, Remove, and in the upper layers Play nothing) or transition (its conditions, blend and exit, Keep in step, Remove). The bar picks the layer and adds states, parameters and layers.
 
 Spread clips on a selected state (`machine_edit path= state= spread=true`) shows where its clips sit instead. Over one parameter the plot draws each clip's share from 0 to 100% along it; over two it is a plane, with a line from the value being tried to each clip that plays there, thicker for a larger share. Dragging a clip moves it, snapped to a tenth of a grid line, and a clip dragged past its neighbor changes places with it. Dragging anywhere else tries a value: the shares follow it, and the selected character is posed there, or keeps playing when Play is on. Where the plot is too narrow to name every clip beside its dot, the list on the side still does. The side picks the parameters and lists the clips with their shares; the selected clip's place, speed and clip can be typed or picked, the clip mirrored or removed.
 
@@ -1539,8 +1552,8 @@ Every change runs an action that rewrites the machine file and is one undo step.
 
 | Action | What it changes |
 | --- | --- |
-| `machine_state_add path= layer= name= clip= x= y=` | Adds a state playing one clip |
-| `machine_state_set path= layer= state= name= clip= x= y= speed= speed_parameter= loop= blend_x= blend_y=` | Renames, moves or retimes a state, gives it one clip, or sets the parameters its spread reads; what is left out stays |
+| `machine_state_add path= layer= name= clip= empty= x= y=` | Adds a state playing one clip, or nothing with `empty=true` |
+| `machine_state_set path= layer= state= name= clip= empty= x= y= speed= speed_parameter= loop= blend_x= blend_y=` | Renames, moves or retimes a state, gives it one clip or none, or sets the parameters its spread reads; what is left out stays |
 | `machine_state_remove path= layer= state=` | Removes a state and the transitions to and from it; a layer keeps one |
 | `machine_start path= layer= state=` | Makes the layer start in a state |
 | `machine_point_add path= layer= state= clip= x= y= speed= mirror=` | Adds a clip at a point of the state's spread |

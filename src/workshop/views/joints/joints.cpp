@@ -740,7 +740,7 @@ void workshop::views_joints_bar ( shell& made, world::entity one, const animatio
 	if ( jointed )
 		views_joints_bar_joint ( made, one, model, clip, narrow, wanted );
 	else
-		views_joints_bar_clip ( made, model, clip, wanted );
+		views_joints_bar_clip ( made, model, clip, narrow, wanted );
 
 	if ( jointed && narrow ) {
 
@@ -777,12 +777,50 @@ bool workshop::views_joints_bar_thin ( shell& made ) {
 
 }
 
-void workshop::views_joints_bar_clip ( shell& made, const animation::shelf_model& model, int32_t clip, stock::text& wanted ) {
+void workshop::views_joints_bar_clip ( shell& made, const animation::shelf_model& model, int32_t clip, bool narrow, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	const stock::text& name = model.clips [ clip ].name;
 	double length = static_cast < double > ( model.clips [ clip ].length );
 	double changed = length;
+	int32_t record = animation::motions_clip_find ( model.motions, name.get ( ) );
+	bool own = clip < model.clips_own;
+	bool cut_from = record >= 0 && !model.motions.clips [ record ].of.empty ( );
+	int32_t source = cut_from ? animation::shelf_clip_find ( model, model.motions.clips [ record ].of.get ( ) ) : -1;
+
+	if ( record >= 0 && !own ) {
+
+		stock::text typed;
+		int32_t named = ui.nodes.count ( );
+
+		if ( gui::field_kept ( gui::text_field ( ui, "clip name", name.get ( ), typed ) ) && !typed.empty ( ) && !( typed == name ) )
+			wanted = stock::writer ( ).add ( views_joints_line ( made, "motion_clip_rename", name ) ).add ( " name=" ).add ( actions_quoted ( typed ) ).take ( );
+
+		gui::size ( ui, named, JOINTS_NAME, made.look.control_height );
+		gui::tip ( ui, named, shell_tip ( made, "motion_clip_rename" ).get ( ) );
+
+	}
+
+	if ( cut_from && ( source < 0 || source >= model.clips_own ) ) {
+
+		gui::label ( ui, stock::writer ( ).add ( "Cut from " ).add ( model.motions.clips [ record ].of ).add ( ", which the model does not have" ).get ( ), gui::tone::DANGER );
+
+	} else if ( cut_from ) {
+
+		double start = static_cast < double > ( model.motions.clips [ record ].start );
+		double moved = start;
+
+		gui::label ( ui, "Start", gui::tone::TEXT_DIM );
+
+		int32_t place = ui.nodes.count ( );
+
+		if ( gui::number ( ui, "clip start", stock::writer ( ).fixed ( start, 2 ).get ( ), start, static_cast < double > ( JOINTS_GRID ), moved ) == NUMBER_DONE && moved >= 0.0 )
+			wanted = stock::writer ( ).add ( views_joints_line ( made, "motion_clip_length", name ) ).add ( " start=" ).real ( moved ).take ( );
+
+		gui::size ( ui, place, JOINTS_FIELD, 0.0f );
+		gui::tip ( ui, place, stock::writer ( ).add ( "Where in " ).add ( model.motions.clips [ record ].of ).add ( " it starts" ).get ( ) );
+
+	}
 
 	gui::label ( ui, "Length", gui::tone::TEXT_DIM );
 
@@ -797,12 +835,25 @@ void workshop::views_joints_bar_clip ( shell& made, const animation::shelf_model
 	if ( views_joints_bar_thin ( made ) )
 		wanted = views_joints_line ( made, "motion_keys_thin", name );
 
-	if ( animation::motions_clip_find ( model.motions, name.get ( ) ) < 0 )
-		return;
+	if ( narrow && record >= 0 && !own ) {
 
-	bool own = clip < model.clips_own;
+		gui::end ( ui );
+		gui::align ( ui, gui::row ( ui, "joint clip bar", made.look.space_small ), gui::node_align::CENTER );
 
-	if ( views_space_tool_button ( made, own ? "Drop changes" : "Delete clip", "motion_clip_delete", own ? gui::glyph::UNDO : gui::glyph::REMOVE, false ) )
+	}
+
+	if ( own || cut_from ) {
+
+		int32_t cut = ui.nodes.count ( );
+
+		if ( gui::button ( ui, "Cut here" ) )
+			made.animation.joints.cutting = true;
+
+		gui::tip ( ui, cut, "Makes a clip of its own from the playhead to the end" );
+
+	}
+
+	if ( record >= 0 && views_space_tool_button ( made, own ? "Drop changes" : "Delete clip", "motion_clip_delete", own ? gui::glyph::UNDO : gui::glyph::REMOVE, false ) )
 		wanted = views_joints_line ( made, "motion_clip_delete", name );
 
 }
@@ -940,20 +991,30 @@ void workshop::views_joints_asked ( shell& made ) {
 	int32_t bending = sheet.bending;
 	bool removing = sheet.removing;
 	bool making = sheet.making;
+	bool cutting = sheet.cutting;
 
 	sheet.bending = -1;
 	sheet.removing = false;
 	sheet.making = false;
+	sheet.cutting = false;
 
 	if ( !model || model->failed )
 		return;
 
-	if ( making ) {
+	if ( making || cutting ) {
 
 		stock::text name = actions_quoted ( views_motion_fresh ( *model ) );
 		stock::text who = stock::writer ( ).add ( " id=@" ).natural ( sheet.id ).take ( );
+		stock::writer line;
 
-		shell_act ( made, stock::writer ( ).add ( "motion_clip_create" ).add ( who ).add ( " name=" ).add ( name ).get ( ) );
+		line.add ( "motion_clip_create" ).add ( who ).add ( " name=" ).add ( name );
+
+		if ( cutting )
+			line.add ( " from=" ).add ( actions_quoted ( sheet.clip ) ).add ( " start=" ).real ( made.animation.figure.time );
+
+		if ( !shell_act ( made, line.get ( ) ).fine )
+			return;
+
 		shell_act ( made, stock::writer ( ).add ( "animation_edit_3d" ).add ( who ).add ( " time=0 clip=" ).add ( name ).get ( ) );
 
 		return;

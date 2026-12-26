@@ -79,7 +79,11 @@ namespace workshop {
 
 	bool motioning_clip_create ( action_context& at, const action_values& given, action_result& out );
 
+	bool motioning_clip_cut ( const motion_edit& edit, const char* from, int32_t source, const action_values& given, animation::motion_clip& made, action_result& out );
+
 	bool motioning_clip_length ( action_context& at, const action_values& given, action_result& out );
+
+	bool motioning_clip_rename ( action_context& at, const action_values& given, action_result& out );
 
 	bool motioning_clip_delete ( action_context& at, const action_values& given, action_result& out );
 

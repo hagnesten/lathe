@@ -116,25 +116,40 @@ void workshop::motioning_register ( action_registry& registry ) {
 		{
 			.name = "motion_clip_create",
 			.title = "Create joint clip",
-			.description = "Gives a character a new clip to key, empty or as a copy of another. It is one step.",
-			.keywords = "animation clip new 3d joint bone duplicate",
+			.description = "Gives a character a new clip to key, empty, as a copy of another, or, with start, as a stretch cut out of one of the model's clips, which follows the model when it is exported again. It is one step.",
+			.keywords = "animation clip new 3d joint bone duplicate cut split stretch take",
 			.needs = editing,
 			.run = motioning_clip_create,
 			.arguments = {
 				id,
 				{ .name = "name", .tip = "The clip's name", .required = true },
 				{ .name = "length", .kind = argument_kind::NUMBER, .tip = "Its length in seconds; as long as what it copies, or 1, when left out", .least = 0.001, .most = MOTIONS_LENGTH_MOST },
-				{ .name = "from", .tip = "A clip to copy; the rest pose when left out" }
+				{ .name = "from", .tip = "A clip to copy; the rest pose when left out" },
+				{ .name = "start", .kind = argument_kind::NUMBER, .tip = "Where in from the new clip starts, in seconds; it is then a cut of it and not a copy", .least = 0.0, .most = MOTIONS_LENGTH_MOST }
 			}
 		},
 		{
 			.name = "motion_clip_length",
 			.title = "Set joint clip length",
-			.description = "Makes a character's clip longer or shorter. A clip is not cut shorter than its last key set here. It is one step.",
-			.keywords = "animation clip length duration 3d joint",
+			.description = "Makes a character's clip longer or shorter, or moves where a clip cut from another starts in it. A clip is not cut shorter than its last key set here. It is one step.",
+			.keywords = "animation clip length duration 3d joint start cut trim",
 			.needs = editing,
 			.run = motioning_clip_length,
-			.arguments = { id, clip, { .name = "length", .kind = argument_kind::NUMBER, .tip = "Its length in seconds", .required = true, .least = 0.001, .most = MOTIONS_LENGTH_MOST } }
+			.arguments = {
+				id,
+				clip,
+				{ .name = "length", .kind = argument_kind::NUMBER, .tip = "Its length in seconds; kept when left out", .least = 0.001, .most = MOTIONS_LENGTH_MOST },
+				{ .name = "start", .kind = argument_kind::NUMBER, .tip = "Where in the clip it is cut from it starts, in seconds; kept when left out", .least = 0.0, .most = MOTIONS_LENGTH_MOST }
+			}
+		},
+		{
+			.name = "motion_clip_rename",
+			.title = "Rename joint clip",
+			.description = "Gives a clip made here another name. State machines that play it under the old name are not changed. It is one step.",
+			.keywords = "animation clip name 3d joint cut",
+			.needs = editing,
+			.run = motioning_clip_rename,
+			.arguments = { id, clip, { .name = "name", .tip = "Its new name", .required = true } }
 		},
 		{
 			.name = "motion_clip_delete",
@@ -302,7 +317,7 @@ void workshop::motioning_tidy ( motion_edit& edit ) {
 			if ( clip.tracks [ t ].keys.empty ( ) )
 				clip.tracks.remove ( t );
 
-		if ( clip.tracks.empty ( ) && own >= 0 && own < edit.model->clips_own && clip.length == edit.model->clip_lengths [ own ] )
+		if ( clip.of.empty ( ) && clip.tracks.empty ( ) && own >= 0 && own < edit.model->clips_own && clip.length == edit.model->clip_lengths [ own ] )
 			edit.set.clips.remove ( c );
 
 	}
@@ -886,7 +901,13 @@ bool workshop::motioning_clip_create ( action_context& at, const action_values& 
 	made.name = stock::text ( name );
 	made.length = static_cast < float > ( rigging_number ( given, "length", source >= 0 ? static_cast < double > ( edit.model->clips [ source ].length ) : 1.0 ) );
 
-	for ( int32_t c = 0; source >= 0 && c < edit.model->clips [ source ].channels.count ( ); c++ ) {
+	const char* start = given.get ( "start" );
+	bool cuts = start && start [ 0 ];
+
+	if ( cuts && !motioning_clip_cut ( edit, from, source, given, made, out ) )
+		return false;
+
+	for ( int32_t c = 0; !cuts && source >= 0 && c < edit.model->clips [ source ].channels.count ( ); c++ ) {
 
 		const models::model_clip& copied = edit.model->clips [ source ];
 		const models::model_channel& channel = copied.channels [ c ];
@@ -924,6 +945,39 @@ bool workshop::motioning_clip_create ( action_context& at, const action_values& 
 
 }
 
+bool workshop::motioning_clip_cut ( const motion_edit& edit, const char* from, int32_t source, const action_values& given, animation::motion_clip& made, action_result& out ) {
+
+	int32_t record = animation::motions_clip_find ( edit.set, from );
+	bool again = record >= 0 && !edit.set.clips [ record ].of.empty ( );
+	float start = static_cast < float > ( rigging_number ( given, "start", 0.0 ) );
+
+	if ( source < 0 || ( source >= edit.model->clips_own && !again ) ) {
+
+		out.message = stock::text ( source < 0 ? "a cut needs from, the clip it is cut out of" : "only a clip that comes with the model can be cut" );
+
+		return false;
+
+	}
+
+	float left = edit.model->clips [ source ].length - start;
+	const char* length = given.get ( "length" );
+
+	if ( !( left > 0.001f ) ) {
+
+		out.message = stock::writer ( ).add ( from ).add ( " is over at " ).fixed ( edit.model->clips [ source ].length, 2 ).add ( " s" ).take ( );
+
+		return false;
+
+	}
+
+	made.of = again ? edit.set.clips [ record ].of : stock::text ( from );
+	made.start = again ? edit.set.clips [ record ].start + start : start;
+	made.length = length && length [ 0 ] ? made.length : left;
+
+	return true;
+
+}
+
 bool workshop::motioning_clip_length ( action_context& at, const action_values& given, action_result& out ) {
 
 	motion_edit edit;
@@ -932,7 +986,17 @@ bool workshop::motioning_clip_length ( action_context& at, const action_values& 
 		return false;
 
 	animation::motion_clip& clip = motioning_record ( edit );
+	const char* start = given.get ( "start" );
 
+	if ( start && start [ 0 ] && clip.of.empty ( ) ) {
+
+		out.message = stock::writer ( ).add ( edit.name ).add ( " is not cut from another clip, so it has no start to move" ).take ( );
+
+		return false;
+
+	}
+
+	clip.start = static_cast < float > ( rigging_number ( given, "start", static_cast < double > ( clip.start ) ) );
 	clip.length = static_cast < float > ( rigging_number ( given, "length", static_cast < double > ( clip.length ) ) );
 
 	for ( const animation::motion_track& track : clip.tracks ) {
@@ -946,12 +1010,55 @@ bool workshop::motioning_clip_length ( action_context& at, const action_values& 
 
 	}
 
+	out.message = stock::writer ( ).add ( edit.name ).add ( " is " ).real ( static_cast < double > ( clip.length ) ).add ( " s long" ).take ( );
+
+	stock::text said = out.message;
+
 	motioning_tidy ( edit );
 
 	if ( !motioning_store ( at, edit, "Set joint clip length", out ) )
 		return false;
 
-	out.message = stock::writer ( ).add ( edit.name ).add ( " is " ).real ( rigging_number ( given, "length", 0.0 ) ).add ( " s long" ).take ( );
+	out.message = said;
+
+	return true;
+
+}
+
+bool workshop::motioning_clip_rename ( action_context& at, const action_values& given, action_result& out ) {
+
+	motion_edit edit;
+	const char* name = given.get ( "name" );
+
+	if ( !motioning_clip ( at, given, edit, out ) )
+		return false;
+
+	int32_t found = animation::motions_clip_find ( edit.set, edit.name.get ( ) );
+	int32_t other = animation::shelf_clip_find ( *edit.model, name );
+
+	if ( found < 0 || edit.source < edit.model->clips_own || !name [ 0 ] || ( other >= 0 && other != edit.source ) ) {
+
+		out.message = other >= 0 && other != edit.source ? stock::writer ( ).add ( "the model already has a clip named " ).add ( name ).take ( ) : !name [ 0 ] ? stock::text ( "a clip needs a name" ) : stock::writer ( ).add ( edit.name ).add ( " comes with the model and keeps its name" ).take ( );
+
+		return false;
+
+	}
+
+	bool shown = at.animation && at.animation->figure.id == edit.id && at.animation->figure.clip == edit.name;
+
+	edit.set.clips [ found ].name = stock::text ( name );
+
+	if ( !motioning_store ( at, edit, "Rename joint clip", out ) )
+		return false;
+
+	if ( shown ) {
+
+		at.animation->figure.clip = stock::text ( name );
+		motioning_show ( at, edit );
+
+	}
+
+	out.message = stock::writer ( ).add ( edit.name ).add ( " is now " ).add ( name ).take ( );
 
 	return true;
 

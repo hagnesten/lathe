@@ -44,6 +44,8 @@ namespace animation {
 	struct motion_clip {
 
 		stock::text name;
+		stock::text of;
+		float start = 0.0f;
 		float length = 1.0f;
 		stock::list < motion_track > tracks;
 
@@ -102,6 +104,10 @@ namespace animation {
 	void motions_channel ( const motion_track& from, int32_t joint, models::model_channel& out );
 
 	void motions_lay ( const motion_clip& from, const skeleton& bones, models::model_clip& into );
+
+	void motions_cut ( const models::model_clip& from, float start, float length, models::model_clip& out );
+
+	void motions_cut_channel ( const models::model_channel& from, float start, float length, models::model_channel& out );
 
 	void motions_apply ( const motion_set& from, const skeleton& bones, stock::list < models::model_clip >& into );
 

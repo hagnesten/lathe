@@ -37,9 +37,12 @@ bool animation::motions_read ( const char* letters, int32_t size, motion_set& ou
 bool animation::motions_read_clip ( const stock::json_document& json, int32_t node, motion_clip& out, stock::text& why ) {
 
 	const char* name = stock::json_text_of ( json, stock::json_member ( json, node, "name" ) );
+	const char* of = stock::json_text_of ( json, stock::json_member ( json, node, "of" ) );
 	int32_t tracks = stock::json_member ( json, node, "tracks" );
 
 	out.name = stock::text ( name ? name : "" );
+	out.of = stock::text ( of ? of : "" );
+	out.start = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "start" ), 0.0 ) );
 	out.length = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "length" ), 1.0 ) );
 
 	for ( int32_t t = 0; stock::json_item ( json, tracks, t ) >= 0; t++ ) {
@@ -142,6 +145,14 @@ bool animation::motions_check ( const motion_set& made, stock::text& why ) {
 
 		}
 
+		if ( !( clip.start >= 0.0f ) || clip.start > MOTIONS_LENGTH_MOST ) {
+
+			why = stock::writer ( ).add ( "clip " ).add ( clip.name ).add ( " starts before 0 or past 3600 seconds of the clip it is cut from" ).take ( );
+
+			return false;
+
+		}
+
 		for ( int32_t t = 0; t < clip.tracks.count ( ); t++ ) {
 
 			const motion_track& track = clip.tracks [ t ];
@@ -203,6 +214,16 @@ void animation::motions_write ( const motion_set& from, stock::text& out ) {
 		stock::json_begin_object ( to );
 		stock::json_key ( to, "name" );
 		stock::json_write_text ( to, clip.name.get ( ) );
+
+		if ( !clip.of.empty ( ) ) {
+
+			stock::json_key ( to, "of" );
+			stock::json_write_text ( to, clip.of.get ( ) );
+			stock::json_key ( to, "start" );
+			stock::json_write_number ( to, clip.start );
+
+		}
+
 		stock::json_key ( to, "length" );
 		stock::json_write_number ( to, clip.length );
 		stock::json_key ( to, "tracks" );
@@ -594,10 +615,95 @@ void animation::motions_lay ( const motion_clip& from, const skeleton& bones, mo
 
 }
 
+void animation::motions_cut ( const models::model_clip& from, float start, float length, models::model_clip& out ) {
+
+	out.length = length;
+	out.channels.clear ( );
+
+	for ( const models::model_channel& one : from.channels ) {
+
+		models::model_channel made;
+
+		motions_cut_channel ( one, start, length, made );
+
+		if ( !made.times.empty ( ) )
+			out.channels.push ( stock::move ( made ) );
+
+	}
+
+}
+
+void animation::motions_cut_channel ( const models::model_channel& from, float start, float length, models::model_channel& out ) {
+
+	models::model_channel whole;
+	int32_t parts = models::model_channel_parts ( from );
+	float value [ MODEL_MORPHS_MOST ] = { };
+
+	whole.node = from.node;
+	whole.path = from.path;
+	whole.parts = from.parts;
+	whole.blend = from.blend == MODEL_CUBIC ? MODEL_LINEAR : from.blend;
+
+	if ( parts <= 0 || parts > MODEL_MORPHS_MOST )
+		return;
+
+	if ( from.blend == MODEL_CUBIC ) {
+
+		packing_dense ( from, MOTIONS_SAME, whole.times, whole.values );
+
+	} else {
+
+		whole.times = from.times;
+		whole.values = from.values;
+
+	}
+
+	if ( whole.times.empty ( ) || whole.values.count ( ) < whole.times.count ( ) * parts )
+		return;
+
+	out.node = whole.node;
+	out.path = whole.path;
+	out.parts = whole.parts;
+	out.blend = whole.blend;
+	models::model_sample ( whole, start, value );
+	out.times.push ( 0.0f );
+	out.values.add ( value, parts );
+
+	for ( int32_t k = 0; k < whole.times.count ( ); k++ ) {
+
+		float time = whole.times [ k ] - start;
+
+		if ( time < MOTIONS_SAME || time > length - MOTIONS_SAME )
+			continue;
+
+		out.times.push ( time );
+		out.values.add ( whole.values.data ( ) + k * parts, parts );
+
+	}
+
+	models::model_sample ( whole, start + length, value );
+	out.times.push ( length );
+	out.values.add ( value, parts );
+
+}
+
 void animation::motions_apply ( const motion_set& from, const skeleton& bones, stock::list < models::model_clip >& into ) {
+
+	stock::list < models::model_clip > cuts;
 
 	for ( const motion_clip& clip : from.clips ) {
 
+		models::model_clip& cut = cuts.emplace ( );
+
+		for ( int32_t i = 0; !clip.of.empty ( ) && i < into.count ( ); i++ )
+			if ( into [ i ].name == clip.of )
+				motions_cut ( into [ i ], clip.start, clip.length, cut );
+
+	}
+
+	for ( int32_t c = 0; c < from.clips.count ( ); c++ ) {
+
+		const motion_clip& clip = from.clips [ c ];
 		int32_t found = -1;
 
 		for ( int32_t i = 0; found < 0 && i < into.count ( ); i++ )
@@ -610,6 +716,9 @@ void animation::motions_apply ( const motion_set& from, const skeleton& bones, s
 			into.push ( models::model_clip ( ) );
 
 		}
+
+		if ( !clip.of.empty ( ) )
+			into [ found ].channels = stock::move ( cuts [ c ].channels );
 
 		motions_lay ( clip, bones, into [ found ] );
 

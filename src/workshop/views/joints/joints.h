@@ -83,7 +83,7 @@ namespace workshop {
 
 	bool views_joints_bar_thin ( shell& made );
 
-	void views_joints_bar_clip ( shell& made, const animation::shelf_model& model, int32_t clip, stock::text& wanted );
+	void views_joints_bar_clip ( shell& made, const animation::shelf_model& model, int32_t clip, bool narrow, stock::text& wanted );
 
 	void views_joints_bar_joint ( shell& made, world::entity one, const animation::shelf_model& model, int32_t clip, bool narrow, stock::text& wanted );
 

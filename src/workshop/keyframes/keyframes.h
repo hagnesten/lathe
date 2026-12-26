@@ -125,6 +125,7 @@ namespace workshop {
 		float bent [ 4 ] = { };
 		bool revealing = false;
 		bool making = false;
+		bool cutting = false;
 		bool removing = false;
 		int32_t bending = -1;
 
