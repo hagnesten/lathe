@@ -1261,7 +1261,7 @@ void ship::ship_stock ( const ship_request& asked, stock::list < stock::text >& 
 		stock::list < stock::text > named;
 		stock::text from = stock::path_join ( asked.content, one.name );
 
-		if ( one.folder || !play::stocking_takes ( one.name ) || stock::path_normalize ( from ).starts ( shipped.get ( ) ) || os::file_load ( from, bytes ) != os::file_error::NONE )
+		if ( one.folder || one.name.starts ( "." ) || one.name.find ( "/." ) >= 0 || !play::stocking_takes ( one.name ) || stock::path_normalize ( from ).starts ( shipped.get ( ) ) || os::file_load ( from, bytes ) != os::file_error::NONE )
 			continue;
 
 		stock::text letters ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
