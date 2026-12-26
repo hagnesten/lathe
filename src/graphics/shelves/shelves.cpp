@@ -1,4 +1,5 @@
 #include "graphics/shelves/shelves.h"
+#include "graphics/holes/holes.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/shadows/shadows.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -317,7 +318,7 @@ void graphics::shelves_casters ( mesh_drawer& drawer, const mesh_light& light, c
 
 		made.layers = item.layers;
 		made.radius = shelves_reach ( drawer, item, made.middle ) + sway + shifting_reach ( drawer, item.material );
-		made.key = stock::hash_bytes ( place, sizeof ( place ), stock::hash_bytes ( item.model, 48, shadows_look_key ( item ) + shifting_key ( drawer, item ) + ( sway > 0.0f ? blowing : 0 ) ) );
+		made.key = stock::hash_bytes ( place, sizeof ( place ), stock::hash_bytes ( item.model, 48, shadows_look_key ( item ) + shifting_key ( drawer, item ) + holes_item_key ( drawer, item ) + ( sway > 0.0f ? blowing : 0 ) ) );
 		drawer.shelf.casters.push ( made );
 
 	}
@@ -331,6 +332,10 @@ void graphics::shelves_standing ( const mesh_drawer& drawer, const mesh_light& l
 	float sway = wind_reach_most ( drawer, standing );
 	uint64_t blowing = sway > 0.0f ? wind_key ( drawer.wind ) : 0;
 	double from [ 3 ];
+	stock::list < uint64_t > holes;
+
+	for ( const stock::name& material : standing.materials )
+		holes.push ( holes_key ( drawer, material ) );
 
 	for ( int32_t t = 0; t < lamp.shadow_tiles; t++ ) {
 
@@ -366,7 +371,7 @@ void graphics::shelves_standing ( const mesh_drawer& drawer, const mesh_light& l
 				continue;
 
 			const uint64_t kinds [ 2 ] = { static_cast < uint64_t > ( spot.shape ), static_cast < uint64_t > ( spot.material ) };
-			uint64_t key = stock::hash_bytes ( spot.place, 24, stock::hash_bytes ( block.looks [ r ].turn, 36, stock::hash_bytes ( kinds, sizeof ( kinds ), blowing ) ) );
+			uint64_t key = stock::hash_bytes ( spot.place, 24, stock::hash_bytes ( block.looks [ r ].turn, 36, stock::hash_bytes ( kinds, sizeof ( kinds ), blowing + ( spot.material < holes.count ( ) ? holes [ spot.material ] : 0 ) ) ) );
 
 			for ( int32_t t = 0; t < lamp.shadow_tiles; t++ )
 				keys [ t ] += batches_seen ( cuts [ t ], middle, spot.radius + sway ) ? key : 0;
@@ -392,9 +397,10 @@ bool graphics::shelves_draw ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 	if ( !shelves_ready ( drawer ) )
 		return false;
 
+	holes_begin ( drawer, light );
 	shelves_casters ( drawer, light, items, count );
 
-	uint64_t standing_from = standing ? stock::hash_bytes ( &standing->change, 8, drawer.loads + ( wind_reach_most ( drawer, *standing ) > 0.0f ? wind_key ( drawer.wind ) : 0 ) ) : 0;
+	uint64_t standing_from = standing ? stock::hash_bytes ( &standing->change, 8, drawer.loads + holes_batch_key ( drawer, *standing ) + ( wind_reach_most ( drawer, *standing ) > 0.0f ? wind_key ( drawer.wind ) : 0 ) ) : 0;
 	shadow_tile tile;
 
 	tile.color = shelf.color;

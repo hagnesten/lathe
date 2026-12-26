@@ -206,12 +206,13 @@ bool graphics::repeats_draw ( mesh_drawer& drawer, gpu::commands list, const mes
 
 		const repeat_draw& first = state.draws [ group.first ];
 
-		fine = fine && ( casters_only || meshes_part_paint ( drawer, list, items [ first.item ], first.thin ) ) && gpu::vertices_set ( list, 0, first.points, first.points_at ) && gpu::indices_set ( list, drawer.files [ first.slot ].indices, 0, true );
+		fine = fine && ( casters_only ? holes_use ( drawer, list, items [ first.item ].material, hole_kind::MESH ) : meshes_part_paint ( drawer, list, items [ first.item ], first.thin ) ) && gpu::vertices_set ( list, 0, first.points, first.points_at ) && gpu::indices_set ( list, drawer.files [ first.slot ].indices, 0, true );
 		fine = fine && gpu::bind_set_use ( list, 2, first.look ) && gpu::draw_indexed ( list, first.index_count, group.count, first.first_index, 0, group.start );
 		drawer.triangles += static_cast < int64_t > ( first.index_count / 3 ) * group.count;
 		drawer.draws++;
 
 	}
+
 	return fine;
 
 }

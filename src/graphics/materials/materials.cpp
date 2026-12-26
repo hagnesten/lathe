@@ -667,6 +667,9 @@ gpu::bind_set graphics::materials_set ( mesh_drawer& drawer, stock::name path, b
 
 	gpu::sampler filter = meshes_filter ( drawer, from.pictures [ 0 ], from.look.edges == models::material_edges::CLAMP, casters_only );
 
+	if ( casters_only && holes_paint ( drawer, path ) >= 0 )
+		return materials_set ( drawer, path, false );
+
 	if ( !casters_only && materials_paint ( drawer, path ) >= 0 )
 		return paints_set ( drawer, from, pictures, filter );
 
@@ -698,7 +701,7 @@ bool graphics::materials_sets ( mesh_drawer& drawer, const solid_batch& of, bool
 		}
 
 		out.push ( look ? materials_set ( drawer, look->path, casters_only ) : meshes_plain_set ( drawer, casters_only ) );
-		drawer.kept_pipelines.push ( casters_only ? drawer.standing.shadow : paints_take ( drawer, look ? materials_paint ( drawer, look->path ) : -1, drawer.standing.mesh ) );
+		drawer.kept_pipelines.push ( casters_only ? holes_take ( drawer, look ? holes_paint ( drawer, look->path ) : -1, hole_kind::STANDING ) : paints_take ( drawer, look ? materials_paint ( drawer, look->path ) : -1, drawer.standing.mesh ) );
 
 		if ( !out.back ( ).value )
 			return false;

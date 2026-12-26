@@ -145,6 +145,10 @@ constinit const char* const graphics::skinning_shadow_source =
 	"\tfloat alpha;\n"
 	"\tfloat over;\n"
 	"\tfloat level;\n"
+	"\tfloat3 normal;\n"
+	"\tfloat4 color;\n"
+	"\tfloat4 tint;\n"
+	"\tfloat4 own;\n"
 	"}\n"
 	"\n"
 	"struct skinned_tint {\n"
@@ -180,6 +184,10 @@ constinit const char* const graphics::skinning_shadow_source =
 	"\tout.alpha = from.color.a * tint.share.a;\n"
 	"\tout.over = 0;\n"
 	"\tout.level = from.skin.z;\n"
+	"\tout.normal = turned;\n"
+	"\tout.color = from.color;\n"
+	"\tout.tint = tint.share;\n"
+	"\tout.own = from.own;\n"
 	"\tif ( ( uint ( from.skin.y + 0.5 ) & uint ( shadow_camera.origin.w ) ) == 0u )\n"
 	"\t\tout.position = float4 ( 0, 0, -1, 1 );\n"
 	"\treturn out;\n"
@@ -304,6 +312,7 @@ bool graphics::skinning_shadows_begin ( skin_state& state, gpu::shader pixel, co
 	desc.depth_write = true;
 	desc.depth_compare = gpu::compare::GREATER_EQUAL;
 	desc.name = "skinned shadows";
+	state.shadow_desc = desc;
 	state.shadow = gpu::pipeline_make ( state.on, desc );
 
 	if ( !state.shadow.value ) {

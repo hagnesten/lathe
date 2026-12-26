@@ -15,7 +15,7 @@
 #define STANDING_SEND_ROWS 16384
 #define STANDING_STORES_MOST 4
 #define STANDING_MESH_DRAW_DATA 128
-#define STANDING_SHADOW_DRAW_DATA 96
+#define STANDING_SHADOW_DRAW_DATA 128
 
 namespace graphics {
 
@@ -60,6 +60,7 @@ namespace graphics {
 		gpu::shader shadow_vertex;
 		gpu::bind_layout layout;
 		sampled_pipeline mesh;
+		gpu::pipeline_desc shadow_desc;
 		gpu::pipeline shadow;
 		int32_t binding = 0;
 		instance_memory indices;

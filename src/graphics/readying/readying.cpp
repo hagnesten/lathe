@@ -122,6 +122,9 @@ void graphics::readying_pipelines ( mesh_drawer& drawer, const models::material&
 
 	}
 
+	for ( int32_t kind = 0; kind < HOLES_KINDS && paint >= 0 && drawer.paints [ paint ].hole.value; kind++ )
+		holes_take ( drawer, paint, static_cast < hole_kind > ( kind ) );
+
 	if ( wish.decals )
 		sampling_take ( drawer.on, decals_look ( drawer, paint ).own, drawer.samples );
 

@@ -111,9 +111,17 @@ constinit const char* const graphics::standing_shadow_source =
 	"\tfloat alpha;\n"
 	"\tfloat over;\n"
 	"\tfloat level;\n"
+	"\tfloat3 normal;\n"
+	"\tfloat4 color;\n"
+	"\tfloat4 tint;\n"
+	"\tfloat4 own;\n"
 	"}\n"
 	"\n"
-	"vertex shadow_to_pixel standing_shadow_vertex ( standing_point point, standing_pick pick ) {\n"
+	"struct standing_tint {\n"
+	"\tfloat4 share;\n"
+	"}\n"
+	"\n"
+	"vertex shadow_to_pixel standing_shadow_vertex ( standing_point point, standing_pick pick, standing_tint tint ) {\n"
 	"\tshadow_to_pixel out;\n"
 	"\tuint at = pick.row * 7u;\n"
 	"\tfloat3 place = ( standing_rows [ at + 3u ].xyz - shadow_camera.origin.xyz ) + standing_rows [ at + 4u ].xyz;\n"
@@ -131,6 +139,12 @@ constinit const char* const graphics::standing_shadow_source =
 	"\tout.alpha = 1;\n"
 	"\tout.over = 0;\n"
 	"\tout.level = 0;\n"
+	"\tfloat3 side = cross ( up, forward );\n"
+	"\tfloat3 turned = side * point.normal.x + cross ( forward, across ) * point.normal.y + cross ( across, up ) * point.normal.z;\n"
+	"\tout.normal = dot ( side, across ) < 0 ? -turned : turned;\n"
+	"\tout.color = standing_rows [ at + 5u ];\n"
+	"\tout.tint = tint.share;\n"
+	"\tout.own = standing_rows [ at + 6u ];\n"
 	"\tif ( ( uint ( standing_rows [ at + 3u ].w + 0.5 ) & uint ( shadow_camera.origin.w ) ) == 0u )\n"
 	"\t\tout.position = float4 ( 0, 0, -1, 1 );\n"
 	"\treturn out;\n"
@@ -215,6 +229,7 @@ bool graphics::standing_shadows_begin ( standing_state& state, gpu::shader pixel
 	desc.colors [ 0 ] = gpu::format::R32_FLOAT;
 	desc.depth = gpu::format::D32_FLOAT;
 	desc.name = "kept shadows";
+	state.shadow_desc = desc;
 	state.shadow = gpu::pipeline_make ( state.on, desc );
 
 	if ( !state.shadow.value )

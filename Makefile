@@ -640,6 +640,7 @@ SOURCES = \
 	src/graphics/graph/graph.cpp \
 	src/graphics/hazes/hazes.cpp \
 	src/graphics/holding/holding.cpp \
+	src/graphics/holes/holes.cpp \
 	src/graphics/hulls/hulls.cpp \
 	src/graphics/inking/inking.cpp \
 	src/graphics/instances/instances.cpp \
@@ -2714,6 +2715,7 @@ HEADERS = \
 	src/graphics/graph/graph.h \
 	src/graphics/hazes/hazes.h \
 	src/graphics/holding/holding.h \
+	src/graphics/holes/holes.h \
 	src/graphics/hulls/hulls.h \
 	src/graphics/inking/inking.h \
 	src/graphics/instances/instances.h \

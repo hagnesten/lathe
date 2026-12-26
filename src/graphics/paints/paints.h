@@ -17,6 +17,7 @@
 #define PAINTS_VALUE_BYTES_MOST 1024
 #define PAINTS_CODE_BYTES_MOST 262144
 #define PAINTS_SURFACE "built-in surface.shade"
+#define HOLES_KINDS 3
 
 namespace graphics {
 
@@ -56,11 +57,20 @@ namespace graphics {
 
 	};
 
+	enum class hole_kind : uint8_t {
+
+		MESH,
+		STANDING,
+		SKINNED
+
+	};
+
 	struct paint_ask {
 
 		stock::text code;
 		stock::text shading;
 		bool layered = false;
+		bool holed = false;
 		bool traced = false;
 
 	};
@@ -80,6 +90,8 @@ namespace graphics {
 		uint64_t woven_at = 0;
 		shade::result made;
 		shade::result met;
+		shade::result hole;
+		bool timed = false;
 		stock::text problem;
 
 	};
@@ -96,6 +108,8 @@ namespace graphics {
 		paint_program program;
 		gpu::shader pixel;
 		gpu::shader met;
+		gpu::shader hole;
+		gpu::pipeline holes [ HOLES_KINDS ];
 		gpu::bind_layout layout;
 		stock::list < paint_pipeline > pipelines;
 		uint64_t version = 0;

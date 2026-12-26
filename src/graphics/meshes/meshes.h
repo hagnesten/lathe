@@ -23,6 +23,7 @@
 #include "graphics/instances/instances.h"
 #include "graphics/lamps/lamps.h"
 #include "graphics/lampshades/lampshades.h"
+#include "graphics/holes/holes.h"
 #include "graphics/living/living.h"
 #include "graphics/shifting/shifting.h"
 #include "graphics/slides/slides.h"
@@ -110,7 +111,7 @@
 #define MESH_RING_MARGIN_TEXELS 3.0f
 #define MESH_RING_SLIDE_TEXELS 32.0f
 #define MESH_LAMP_PLACE_STEPS 1024.0
-#define MESH_SHADOW_DRAW_DATA 96
+#define MESH_SHADOW_DRAW_DATA 128
 #define MESH_LIGHT_MORE 48
 #define MESH_LIGHT_CLOUDS 49
 #define MESH_LIGHT_QUALITY 51
@@ -496,7 +497,9 @@ namespace graphics {
 		gpu::shader shadow_vertex;
 		gpu::shader shadow_pixel;
 		gpu::bind_layout shadow_layouts [ 4 ];
+		gpu::pipeline_desc shadow_desc;
 		gpu::pipeline shadow_pipeline;
+		hole_state holes;
 		gpu::texture shadow_color;
 		gpu::texture shadow_depth;
 		gpu::sampler shadow_filter;

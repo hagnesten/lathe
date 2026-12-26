@@ -1,4 +1,5 @@
 #include "graphics/shadows/shadows.h"
+#include "graphics/holes/holes.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
 #include "tools/profiler/marks/marks.h"
@@ -29,6 +30,10 @@ constinit const char* const graphics::shadows_source =
 	"\tfloat4 lit;\n"
 	"}\n"
 	"\n"
+	"struct shadow_own {\n"
+	"\tfloat4 numbers;\n"
+	"}\n"
+	"\n"
 	"struct shadow_tint {\n"
 	"\tfloat4 share;\n"
 	"}\n"
@@ -51,9 +56,13 @@ constinit const char* const graphics::shadows_source =
 	"\tfloat alpha;\n"
 	"\tfloat over;\n"
 	"\tfloat level;\n"
+	"\tfloat3 normal;\n"
+	"\tfloat4 color;\n"
+	"\tfloat4 tint;\n"
+	"\tfloat4 own;\n"
 	"}\n"
 	"\n"
-	"vertex shadow_to_pixel shadow_vertex ( shadow_point point, shadow_instance from, shadow_tint tint ) {\n"
+	"vertex shadow_to_pixel shadow_vertex ( shadow_point point, shadow_instance from, shadow_tint tint, shadow_own own ) {\n"
 	"\tshadow_to_pixel out;\n"
 	"\tfloat3 still = from.across.xyz * point.position.x + from.up.xyz * point.position.y + from.forward.xyz * point.position.z + from.place.xyz;\n"
 	"\tfloat3 facing = from.across.xyz * point.normal.x + from.up.xyz * point.normal.y + from.forward.xyz * point.normal.z;\n"
@@ -66,6 +75,12 @@ constinit const char* const graphics::shadows_source =
 	"\tout.alpha = from.color.a * tint.share.a;\n"
 	"\tout.over = dot ( from.fill.xyz, world ) - from.fill.w;\n"
 	"\tout.level = from.lit.y;\n"
+	"\tfloat3 side = cross ( from.up.xyz, from.forward.xyz );\n"
+	"\tfloat3 turned = side * point.normal.x + cross ( from.forward.xyz, from.across.xyz ) * point.normal.y + cross ( from.across.xyz, from.up.xyz ) * point.normal.z;\n"
+	"\tout.normal = dot ( side, from.across.xyz ) < 0 ? -turned : turned;\n"
+	"\tout.color = from.color;\n"
+	"\tout.tint = tint.share;\n"
+	"\tout.own = own.numbers;\n"
 	"\tif ( ( uint ( from.lit.x + 0.5 ) & uint ( shadow_camera.origin.w ) ) == 0u )\n"
 	"\t\tout.position = float4 ( 0, 0, -1, 1 );\n"
 	"\treturn out;\n"
@@ -136,7 +151,8 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 	desc.attributes [ 10 ] = gpu::vertex_attribute { 10, 1, gpu::vertex_format::FLOAT4, 128 };
 	desc.attributes [ 11 ] = gpu::vertex_attribute { 11, 1, gpu::vertex_format::FLOAT4, 160 };
 	desc.attributes [ 12 ] = gpu::vertex_attribute { 12, 0, gpu::vertex_format::HALF4, SOLIDS_POINT_TINT };
-	desc.attribute_count = 13;
+	desc.attributes [ 13 ] = gpu::vertex_attribute { 13, 1, gpu::vertex_format::FLOAT4, 112 };
+	desc.attribute_count = 14;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = gpu::format::R32_FLOAT;
@@ -146,6 +162,7 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 	desc.depth_write = true;
 	desc.depth_compare = gpu::compare::GREATER_EQUAL;
 	desc.name = "shadows";
+	drawer.shadow_desc = desc;
 	drawer.shadow_pipeline = gpu::pipeline_make ( on, desc );
 	filter.larger = gpu::filter::NEAREST;
 	filter.smaller = gpu::filter::NEAREST;
@@ -283,7 +300,7 @@ uint64_t graphics::shadows_look_key ( const mesh_item& item ) {
 
 uint64_t graphics::shadows_key ( const mesh_drawer& drawer, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
-	uint64_t key = stock::hash_of ( standing ? standing->change + ( standing->materials.count ( ) > 1 ? drawer.loads : 0 ) + ~light.sees : 0 );
+	uint64_t key = stock::hash_of ( standing ? standing->change + ( standing->materials.count ( ) > 1 ? drawer.loads : 0 ) + holes_batch_key ( drawer, *standing ) + ~light.sees : 0 );
 	bool any = false;
 
 	for ( int32_t i = 0; i < count; i++ ) {
@@ -293,7 +310,7 @@ uint64_t graphics::shadows_key ( const mesh_drawer& drawer, const mesh_light& li
 		if ( !item.casts || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE )
 			continue;
 
-		key = stock::hash_bytes ( item.model, 64, shadows_look_key ( item ) + shifting_key ( drawer, item ) + key );
+		key = stock::hash_bytes ( item.model, 64, shadows_look_key ( item ) + shifting_key ( drawer, item ) + holes_item_key ( drawer, item ) + key );
 		any = true;
 
 	}
@@ -312,6 +329,7 @@ bool graphics::shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 		return true;
 
 	light.ring_size = stock::min ( light.ring_size, gpu::device_limits ( drawer.on ).texture_2d_most / 2 );
+	holes_begin ( drawer, light );
 
 	if ( !shadows_resize ( drawer, light.ring_size ) )
 		return false;
@@ -389,6 +407,13 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 
 	if ( eye )
 		stock::bytes_copy ( data + 16, eye, 16 );
+
+	for ( int32_t c = 0; c < 3; c++ )
+		data [ 24 + c ] = static_cast < float > ( origin [ c ] );
+
+	data [ 27 ] = drawer.holes.time;
+	data [ 28 ] = drawer.holes.quality;
+	drawer.painting = -1;
 
 	batches_cut ( matrix, data + 16, pixels_high, drawer.repeats.cut );
 

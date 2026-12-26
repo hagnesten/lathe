@@ -1462,7 +1462,7 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 
 		wind_place ( drawer, one, -0.5f, one.shape == solid::PLANE ? -0.5f : 0.5f, made );
 		stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
-		fine = ( casters_only || meshes_paint ( drawer, list, one ) ) && gpu::bind_set_use ( list, 2, look ) && gpu::draw_indexed ( list, range.index_count, 1, range.first_index, 0, written );
+		fine = ( casters_only ? holes_use ( drawer, list, one.material, hole_kind::MESH ) : meshes_paint ( drawer, list, one ) ) && gpu::bind_set_use ( list, 2, look ) && gpu::draw_indexed ( list, range.index_count, 1, range.first_index, 0, written );
 		written++;
 		drawer.draws++;
 
@@ -2216,7 +2216,7 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 	bool fine = into != nullptr && gpu::pipeline_set ( list, pipeline ) && gpu::draw_data ( list, constants, constants_size ) && ( casters_only || gpu::bind_set_use ( list, 1, lamps ) );
 	uint32_t joint_set = 0;
 
-	drawer.painting = casters_only ? drawer.painting : -1;
+	drawer.painting = -1;
 
 	for ( int32_t i = 0; fine && i < count; i++ ) {
 
@@ -2244,11 +2244,11 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 		if ( first < 0 || !joints.value || !meshes_item_points ( drawer, slot, items [ i ], true, points, points_at ) )
 			continue;
 
-		int32_t paint = casters_only ? -1 : materials_paint ( drawer, items [ i ].material );
+		int32_t paint = casters_only ? holes_paint ( drawer, items [ i ].material ) : materials_paint ( drawer, items [ i ].material );
 
-		if ( !casters_only && paint != drawer.painting ) {
+		if ( paint != drawer.painting ) {
 
-			fine = paints_use ( drawer, list, paint, shown );
+			fine = casters_only ? holes_use ( drawer, list, items [ i ].material, hole_kind::SKINNED ) : paints_use ( drawer, list, paint, shown );
 			joint_set = 0;
 
 		}

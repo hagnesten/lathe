@@ -19,7 +19,7 @@
 #define SKINNING_POINT_BYTES 56
 #define SKINNING_SETS_MOST 16
 #define SKINNING_MESH_DRAW_DATA 128
-#define SKINNING_SHADOW_DRAW_DATA 96
+#define SKINNING_SHADOW_DRAW_DATA 128
 #define SKINNING_FLAT 0.000001f
 #define SKINNING_WHOLE 0.005f
 
@@ -81,6 +81,7 @@ namespace graphics {
 		sampled_pipeline glass [ 2 ];
 		sampled_pipeline shine [ 2 ];
 		sampled_pipeline mixed [ 2 ];
+		gpu::pipeline_desc shadow_desc;
 		gpu::pipeline shadow;
 		int32_t binding = 0;
 		instance_memory rows;

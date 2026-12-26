@@ -1963,6 +1963,9 @@
     <Filter Include="src\graphics\holding">
       <UniqueIdentifier>{FA15F119-84C5-ACC3-6DC6-893B1DA69469}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\holes">
+      <UniqueIdentifier>{65342044-C10B-070D-25DC-77CB7D91C30C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\hulls">
       <UniqueIdentifier>{34645E6E-0D46-115C-485A-7209ACDCD164}</UniqueIdentifier>
     </Filter>
@@ -8505,6 +8508,9 @@
     <ClCompile Include="src\graphics\holding\holding.cpp">
       <Filter>src\graphics\holding</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\holes\holes.cpp">
+      <Filter>src\graphics\holes</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\hulls\hulls.cpp">
       <Filter>src\graphics\hulls</Filter>
     </ClCompile>
@@ -14638,6 +14644,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\holding\holding.h">
       <Filter>src\graphics\holding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\holes\holes.h">
+      <Filter>src\graphics\holes</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\hulls\hulls.h">
       <Filter>src\graphics\hulls</Filter>

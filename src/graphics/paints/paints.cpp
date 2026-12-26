@@ -1,4 +1,5 @@
 #include "graphics/paints/paints.h"
+#include "graphics/holes/holes.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/palettes/palettes.h"
@@ -86,10 +87,12 @@ bool graphics::paints_read ( void* context, const char* name, const char* from, 
 
 	}
 
-	if ( !paints_file_read ( into, path, source ) )
+	if ( !paints_file_read ( into, path, source ) || ( models::wires_is ( path ) && !paints_weave ( into, models::wire_use::MATERIAL, source ) ) )
 		return false;
 
-	return !models::wires_is ( path ) || paints_weave ( into, models::wire_use::MATERIAL, source );
+	into.timed = into.timed || source.find ( "time" ) >= 0;
+
+	return true;
 
 }
 
@@ -243,6 +246,7 @@ graphics::paint_ask graphics::paints_ask ( const models::material& look ) {
 	out.code = look.code;
 	out.shading = look.shading;
 	out.layered = models::material_layered ( look );
+	out.holed = !look.code.empty ( ) && look.cutout > 0.0f && models::material_solid ( look );
 
 	return out;
 
@@ -250,7 +254,7 @@ graphics::paint_ask graphics::paints_ask ( const models::material& look ) {
 
 bool graphics::paints_same ( const paint_ask& one, const paint_ask& other ) {
 
-	return one.code == other.code && one.shading == other.shading && one.layered == other.layered;
+	return one.code == other.code && one.shading == other.shading && one.layered == other.layered && one.holed == other.holed;
 
 }
 
@@ -315,6 +319,18 @@ bool graphics::paints_compile ( const stock::text& root, const paint_ask& ask, p
 
 		if ( !fine )
 			out.made.errors = out.met.errors;
+
+	}
+
+	if ( fine && ask.holed && as == paint_use::MESH ) {
+
+		source = stock::writer ( ).add ( paints_source ( ask, as, meeting_plain_source ) ).add ( holes_source ).take ( );
+		asked.source = source.get ( );
+		asked.entry = "hole_pixel";
+		fine = shade::compile ( asked, out.hole );
+
+		if ( !fine )
+			out.made.errors = out.hole.errors;
 
 	}
 
@@ -451,6 +467,7 @@ void graphics::paints_fill ( mesh_drawer& drawer, paint_slot& made, paint_progra
 	made.program = stock::move ( read );
 	made.pixel = pixel;
 	made.met = made.program.asked.traced ? shaders_make ( drawer.on, made.program.met ) : gpu::shader ( );
+	made.hole = made.program.asked.holed ? shaders_make ( drawer.on, made.program.hole ) : gpu::shader ( );
 	made.layout = layouts [ 2 ];
 	made.version = ++drawer.paint_versions;
 
@@ -467,7 +484,15 @@ void graphics::paints_drop ( mesh_drawer& drawer, paint_slot& from ) {
 	from.pipelines.clear ( );
 	gpu::shader_destroy ( drawer.on, from.pixel );
 	gpu::shader_destroy ( drawer.on, from.met );
+	gpu::shader_destroy ( drawer.on, from.hole );
 	gpu::bind_layout_destroy ( drawer.on, from.layout );
+
+	for ( gpu::pipeline& one : from.holes ) {
+
+		gpu::pipeline_destroy ( drawer.on, one );
+		one = gpu::pipeline ( );
+
+	}
 
 }
 
