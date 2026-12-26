@@ -1,4 +1,5 @@
 #include "code/compile/link/elf_object/elf_object.h"
+#include "code/compile/link/reaches/reaches.h"
 #include "stock/memory/bytes/bytes.h"
 
 constinit const code::elf_object_called code::elf_object_names [ ELF_OBJECT_NAMED ] = {
@@ -332,80 +333,9 @@ int32_t code::elf_object_slot ( elf_reading& r, int32_t symbol ) {
 	one.size = 8;
 	one.bytes.fill ( 8, 0 );
 	moved.symbol = symbol;
-	moved.kind = COFF_AMD64_ADDR64;
+	moved.kind = reaches_kinds_of ( r.out->machine ).address;
 	r.slot_of [ symbol ] = coff_add_symbol ( *r.out, stock::text ( "address" ), section, 0, COFF_STORAGE_STATIC );
 	return r.slot_of [ symbol ];
-
-}
-
-bool code::elf_object_thread_load ( stock::list < uint8_t >& bytes, int64_t offset ) {
-
-	if ( offset < 3 )
-		return false;
-
-	uint8_t* at = bytes.data ( ) + offset - 3;
-	uint8_t reg = at [ 2 ] >> 3 & 7;
-
-	if ( ( at [ 0 ] & 0xFB ) != 0x48 || ( at [ 1 ] != 0x8B && at [ 1 ] != 0x03 ) || ( at [ 2 ] & 0xC7 ) != 5 )
-		return false;
-
-	at [ 0 ] = at [ 0 ] & 4 ? 0x49 : 0x48;
-	at [ 1 ] = at [ 1 ] == 0x8B ? 0xC7 : 0x81;
-	at [ 2 ] = static_cast < uint8_t > ( 0xC0 | reg );
-	return true;
-
-}
-
-bool code::elf_object_relocate ( elf_reading& r, int32_t section, int64_t offset, uint32_t symbol, uint32_t kind, int64_t addend ) {
-
-	stock::list < uint8_t >& bytes = r.out->sections [ section - 1 ].bytes;
-	bool code = ( r.out->sections [ section - 1 ].flags & COFF_EXECUTE ) != 0;
-	bool note = coff_is_note ( r.out->sections [ section - 1 ] );
-	bool wide = kind == ELF_OBJECT_ADDRESS;
-	bool distance = kind == ELF_OBJECT_DISTANCE || kind == ELF_OBJECT_CALL;
-	bool slot = kind == ELF_OBJECT_SLOT || kind == ELF_OBJECT_SLOT_SHORT || kind == ELF_OBJECT_SLOT_LONG;
-	bool thread = kind == ELF_OBJECT_THREAD_OFFSET || kind == ELF_OBJECT_THREAD_SLOT;
-	int64_t held = distance || slot || kind == ELF_OBJECT_THREAD_SLOT ? addend + 4 : addend;
-
-	if ( kind == 0 )
-		return true;
-
-	if ( note && ( ( !wide && kind != ELF_OBJECT_ADDRESS32 ) || symbol >= static_cast < uint32_t > ( r.symbols.count ( ) ) || r.symbol_of [ static_cast < int32_t > ( symbol ) ] < 0 ) )
-		return true;
-
-	if ( !wide && !distance && !slot && !thread && ( kind != ELF_OBJECT_ADDRESS32 || code ) ) {
-
-		r.why->add ( "relocation kind " ).number ( static_cast < int64_t > ( kind ) ).add ( " is not one this linker applies; build the object with -fPIE" );
-		return false;
-
-	}
-
-	if ( symbol >= static_cast < uint32_t > ( r.symbols.count ( ) ) || r.symbol_of [ static_cast < int32_t > ( symbol ) ] < 0 || offset < 0 || offset > bytes.count ( ) - ( wide ? 8 : 4 ) || ( !wide && held != static_cast < int32_t > ( held ) ) )
-		return false;
-
-	if ( kind == ELF_OBJECT_THREAD_SLOT && !elf_object_thread_load ( bytes, offset ) ) {
-
-		r.why->add ( "a thread variable is reached by an instruction this linker does not know" );
-		return false;
-
-	}
-
-	coff_relocation moved;
-
-	moved.offset = static_cast < uint32_t > ( offset );
-	moved.symbol = r.symbol_of [ static_cast < int32_t > ( symbol ) ];
-	moved.kind = wide ? COFF_AMD64_ADDR64 : distance || slot ? COFF_AMD64_REL32 : thread || note ? COFF_AMD64_SECREL : COFF_AMD64_ADDR32NB;
-
-	if ( wide )
-		coff_put64 ( bytes.data ( ) + offset, static_cast < uint64_t > ( held ) );
-	else
-		coff_put32 ( bytes.data ( ) + offset, static_cast < uint32_t > ( held ) );
-
-	if ( slot )
-		moved.symbol = elf_object_slot ( r, moved.symbol );
-
-	r.out->sections [ section - 1 ].relocations.push ( moved );
-	return true;
 
 }
 
@@ -430,7 +360,7 @@ bool code::elf_object_add_relocations ( elf_reading& r ) {
 
 			const uint8_t* from = r.bytes + one.file_at + at;
 
-			if ( !elf_object_relocate ( r, section, static_cast < int64_t > ( coff_get64 ( from ) ), coff_get32 ( from + 12 ), coff_get32 ( from + 8 ), static_cast < int64_t > ( coff_get64 ( from + 16 ) ) ) )
+			if ( !reaches_read ( r, section, static_cast < int64_t > ( coff_get64 ( from ) ), coff_get32 ( from + 12 ), coff_get32 ( from + 8 ), static_cast < int64_t > ( coff_get64 ( from + 16 ) ) ) )
 				return false;
 
 		}
@@ -448,14 +378,15 @@ bool code::elf_object_read ( const uint8_t* bytes, int64_t size, const char* pat
 	out = coff_object ( );
 	out.path = stock::text ( path );
 	out.system = os::system_kind::LINUX;
+	out.machine = size >= ELF_OBJECT_HEADER ? reaches_coff_machine ( coff_get16 ( bytes + 18 ) ) : COFF_MACHINE_UNKNOWN;
 	r.bytes = bytes;
 	r.size = size;
 	r.out = &out;
 	r.why = &why;
 
-	if ( !elf_object_is ( bytes, size ) || size > COFF_MOST_BYTES || bytes [ 4 ] != 2 || bytes [ 5 ] != 1 || coff_get16 ( bytes + 16 ) != ELF_OBJECT_MOVABLE_PARTS || coff_get16 ( bytes + 18 ) != ELF_OBJECT_AMD64 ) {
+	if ( !elf_object_is ( bytes, size ) || size > COFF_MOST_BYTES || bytes [ 4 ] != 2 || bytes [ 5 ] != 1 || coff_get16 ( bytes + 16 ) != ELF_OBJECT_MOVABLE_PARTS || reaches_coff_machine ( coff_get16 ( bytes + 18 ) ) == COFF_MACHINE_UNKNOWN ) {
 
-		why.add ( "this is not an x86-64 object for Linux" );
+		why.add ( "this is not an x86-64 or ARM64 object for Linux" );
 		return false;
 
 	}
@@ -486,7 +417,7 @@ int32_t code::elf_object_leader ( const coff_object& from, int32_t section ) {
 
 }
 
-code::elf_header code::elf_object_header_of ( const coff_section& one ) {
+code::elf_header code::elf_object_header_of ( const coff_section& one, uint16_t machine ) {
 
 	elf_header made;
 	bool code = ( one.flags & COFF_EXECUTE ) != 0;
@@ -495,9 +426,10 @@ code::elf_header code::elf_object_header_of ( const coff_section& one ) {
 	bool threads = one.name.starts ( ".tls" );
 	bool starters = one.name.starts ( ".CRT$XC" );
 	bool moved = false;
+	uint16_t address = reaches_kinds_of ( machine ).address;
 
 	for ( const coff_relocation& reach : one.relocations )
-		moved = moved || ( !code && !written && reach.kind == COFF_AMD64_ADDR64 );
+		moved = moved || ( !code && !written && reach.kind == address );
 
 	made.kind = zeroed ? ELF_OBJECT_ZEROED : starters ? ELF_OBJECT_STARTERS : ELF_OBJECT_BYTES;
 	made.flags = ELF_OBJECT_LOADED | ( code ? ELF_OBJECT_EXECUTE : 0u ) | ( written || moved ? ELF_OBJECT_WRITE : 0u ) | ( threads ? ELF_OBJECT_THREADS : 0u ) | ( one.flags & COFF_LINK_COMDAT ? ELF_OBJECT_GROUPED : 0u );
@@ -645,7 +577,7 @@ void code::elf_object_write_sections ( elf_writing& w ) {
 		if ( w.number_of [ k ] == 0 )
 			continue;
 
-		elf_header made = elf_object_header_of ( one );
+		elf_header made = elf_object_header_of ( one, w.from->machine );
 		elf_header moves;
 
 		elf_object_begin ( w, made );
@@ -658,26 +590,10 @@ void code::elf_object_write_sections ( elf_writing& w ) {
 		moves.align = 8;
 		moves.step = ELF_OBJECT_RELOCATION;
 
-		stock::list < int64_t > addends;
+		stock::list < elf_object_reach > reaches;
 
-		for ( const coff_relocation& moved : one.relocations ) {
-
-			uint8_t* at = w.out->data ( ) + made.file_at + moved.offset;
-
-			if ( moved.kind == COFF_AMD64_ADDR64 ) {
-
-				addends.push ( static_cast < int64_t > ( coff_get64 ( at ) ) );
-				coff_put64 ( at, 0 );
-				continue;
-
-			}
-
-			int64_t held = static_cast < int32_t > ( coff_get32 ( at ) );
-
-			addends.push ( moved.kind >= COFF_AMD64_REL32 && moved.kind <= COFF_AMD64_REL32_5 ? held - 4 - ( moved.kind - COFF_AMD64_REL32 ) : held );
-			coff_put32 ( at, 0 );
-
-		}
+		for ( const coff_relocation& moved : one.relocations )
+			reaches.push ( reaches_write ( *w.from, one, moved, w.out->data ( ) + made.file_at + moved.offset ) );
 
 		elf_object_end ( w, made );
 
@@ -689,13 +605,11 @@ void code::elf_object_write_sections ( elf_writing& w ) {
 		for ( int32_t i = 0; i < one.relocations.count ( ); i++ ) {
 
 			const coff_relocation& moved = one.relocations [ i ];
-			bool function = w.from->symbols [ moved.symbol ].type == COFF_TYPE_FUNCTION;
-			uint32_t kind = moved.kind == COFF_AMD64_ADDR64 ? ELF_OBJECT_ADDRESS : moved.kind == COFF_AMD64_SECREL && !coff_is_note ( one ) ? ELF_OBJECT_THREAD_OFFSET : moved.kind == COFF_AMD64_ADDR32NB || moved.kind == COFF_AMD64_SECREL ? ELF_OBJECT_ADDRESS32 : function ? ELF_OBJECT_CALL : ELF_OBJECT_DISTANCE;
 
 			coff_push64 ( *w.out, moved.offset );
-			coff_push32 ( *w.out, kind );
+			coff_push32 ( *w.out, reaches [ i ].kind );
 			coff_push32 ( *w.out, static_cast < uint32_t > ( w.symbol_of [ moved.symbol ] ) );
-			coff_push64 ( *w.out, static_cast < uint64_t > ( addends [ i ] ) );
+			coff_push64 ( *w.out, static_cast < uint64_t > ( reaches [ i ].addend ) );
 
 		}
 
@@ -852,7 +766,7 @@ void code::elf_object_write ( const coff_object& from, stock::list < uint8_t >& 
 
 	stock::bytes_copy ( at, start, 7 );
 	coff_put16 ( at + 16, ELF_OBJECT_MOVABLE_PARTS );
-	coff_put16 ( at + 18, ELF_OBJECT_AMD64 );
+	coff_put16 ( at + 18, reaches_elf_machine ( from.machine ) );
 	coff_put32 ( at + 20, 1 );
 	coff_put64 ( at + 40, static_cast < uint64_t > ( table ) );
 	coff_put16 ( at + 52, ELF_OBJECT_HEADER );

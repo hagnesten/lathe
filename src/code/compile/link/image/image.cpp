@@ -1,4 +1,5 @@
 #include "code/compile/link/image/image.h"
+#include "code/compile/link/reaches/reaches.h"
 #include "code/compile/link/layout/layout.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -128,7 +129,7 @@ void code::image_write ( const link_state& s, stock::list < uint8_t >& out ) {
 
 	image_dos_header ( out );
 	coff_push32 ( out, 0x00004550 );
-	coff_push16 ( out, COFF_MACHINE_AMD64 );
+	coff_push16 ( out, reaches_machine_of ( s.options.processor ) );
 	coff_push16 ( out, static_cast < uint16_t > ( present.count ( ) ) );
 	coff_push32 ( out, 0 );
 	coff_push32 ( out, 0 );

@@ -1,4 +1,5 @@
 #include "code/compile/link/elf_image/elf_image.h"
+#include "code/compile/link/reaches/reaches.h"
 #include "code/compile/link/elf_sections/elf_sections.h"
 #include "code/compile/link/layout/layout.h"
 
@@ -296,7 +297,7 @@ void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 	out.clear ( );
 	out.add ( start, 16 );
 	coff_push16 ( out, ELF_IMAGE_MOVABLE );
-	coff_push16 ( out, ELF_IMAGE_AMD64 );
+	coff_push16 ( out, reaches_elf_machine ( reaches_machine_of ( s.options.processor ) ) );
 	coff_push32 ( out, 1 );
 	coff_push64 ( out, static_cast < uint64_t > ( library ? 0 : s.entry ) );
 	coff_push64 ( out, ELF_IMAGE_HEADER );

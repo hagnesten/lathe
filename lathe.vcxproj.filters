@@ -823,8 +823,17 @@
     <Filter Include="src\code\compile\link\pdb\types">
       <UniqueIdentifier>{CDDF1465-65EB-201C-4CF1-E3602BC18340}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\link\reaches">
+      <UniqueIdentifier>{F5C6D52B-5AE7-52A1-91A1-C6B77CCD4A45}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\link\system">
       <UniqueIdentifier>{F2273444-3232-465D-9DDC-5E7F8E16763E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\link\x64">
+      <UniqueIdentifier>{729600DB-60CB-5FD7-9E39-E17284EA7F5A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\link\x64\x64_reaches">
+      <UniqueIdentifier>{D6CB2F5C-36DF-56DF-BE36-542A3ED8BAF6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\listing">
       <UniqueIdentifier>{6EB53873-1663-01CB-6C15-980EB367172A}</UniqueIdentifier>
@@ -7341,8 +7350,14 @@
     <ClCompile Include="src\code\compile\link\pdb\types\types.cpp">
       <Filter>src\code\compile\link\pdb\types</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\link\reaches\reaches.cpp">
+      <Filter>src\code\compile\link\reaches</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\link\system\system.cpp">
       <Filter>src\code\compile\link\system</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\link\x64\x64_reaches\x64_reaches.cpp">
+      <Filter>src\code\compile\link\x64\x64_reaches</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\listing\depends\depends.cpp">
       <Filter>src\code\compile\listing\depends</Filter>
@@ -13262,8 +13277,14 @@
     <ClInclude Include="src\code\compile\link\pdb\types\types.h">
       <Filter>src\code\compile\link\pdb\types</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\link\reaches\reaches.h">
+      <Filter>src\code\compile\link\reaches</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\link\system\system.h">
       <Filter>src\code\compile\link\system</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\link\x64\x64_reaches\x64_reaches.h">
+      <Filter>src\code\compile\link\x64\x64_reaches</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\listing\depends\depends.h">
       <Filter>src\code\compile\listing\depends</Filter>

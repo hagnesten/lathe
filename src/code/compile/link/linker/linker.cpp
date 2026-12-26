@@ -1,4 +1,5 @@
 #include "code/compile/link/linker/linker.h"
+#include "code/compile/link/reaches/reaches.h"
 #include "code/compile/link/layout/layout.h"
 #include "code/compile/link/elf_image/elf_image.h"
 #include "code/compile/link/elf_shared/elf_shared.h"
@@ -272,9 +273,9 @@ bool code::link_find_library ( link_state& s, const stock::text& name, stock::te
 
 bool code::link_add_object ( link_state& s, coff_object&& object, const stock::text& from ) {
 
-	if ( object.machine != COFF_MACHINE_AMD64 && object.machine != COFF_MACHINE_UNKNOWN ) {
+	if ( object.machine != reaches_machine_of ( s.options.processor ) && object.machine != COFF_MACHINE_UNKNOWN ) {
 
-		link_problem ( s, stock::writer ( ).add ( from ).add ( " is not an x86-64 object" ) );
+		link_problem ( s, stock::writer ( ).add ( from ).add ( s.options.processor == os::processor_kind::ARM64 ? " is not an ARM64 object" : " is not an x86-64 object" ) );
 
 		return false;
 

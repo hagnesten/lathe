@@ -1,4 +1,5 @@
 #include "code/compile/debug/dwarf/dwarf.h"
+#include "code/compile/link/reaches/reaches.h"
 #include "code/compile/debug/frames/frames.h"
 #include "code/compile/link/objects/objects.h"
 
@@ -24,9 +25,9 @@ void code::dwarf_moved ( stock::list < coff_relocation >& into, int32_t offset, 
 
 }
 
-void code::dwarf_address ( coff_section& into, int32_t symbol ) {
+void code::dwarf_address ( coff_section& into, uint16_t machine, int32_t symbol ) {
 
-	dwarf_moved ( into.relocations, into.bytes.count ( ), symbol, COFF_AMD64_ADDR64 );
+	dwarf_moved ( into.relocations, into.bytes.count ( ), symbol, reaches_kinds_of ( machine ).address );
 	coff_push64 ( into.bytes, 0 );
 
 }
@@ -129,7 +130,7 @@ void code::dwarf_typed ( dwarf_writing& w, int32_t type ) {
 void code::dwarf_within ( dwarf_writing& w, uint8_t attribute, int32_t section ) {
 
 	dwarf_part ( w, attribute, DWARF_FORM_IN_SECTION );
-	dwarf_moved ( w.moved, w.values.count ( ), section, COFF_AMD64_SECREL );
+	dwarf_moved ( w.moved, w.values.count ( ), section, reaches_kinds_of ( w.out->machine ).section_relative );
 	coff_push32 ( w.values, 0 );
 
 }
@@ -137,7 +138,7 @@ void code::dwarf_within ( dwarf_writing& w, uint8_t attribute, int32_t section )
 void code::dwarf_span ( dwarf_writing& w, int32_t symbol, int32_t first, int32_t end ) {
 
 	dwarf_part ( w, DWARF_START, DWARF_FORM_ADDRESS );
-	dwarf_moved ( w.moved, w.values.count ( ), symbol, COFF_AMD64_ADDR64 );
+	dwarf_moved ( w.moved, w.values.count ( ), symbol, reaches_kinds_of ( w.out->machine ).address );
 	coff_push64 ( w.values, static_cast < uint64_t > ( first ) );
 	dwarf_part ( w, DWARF_LENGTH, DWARF_FORM_WORD );
 	coff_push32 ( w.values, static_cast < uint32_t > ( end - first ) );
@@ -457,7 +458,7 @@ void code::dwarf_global ( dwarf_writing& w, int32_t index ) {
 		dwarf_part ( w, DWARF_LOCATION, DWARF_FORM_STEPS );
 		coff_push_natural ( w.values, 9 );
 		w.values.push ( DWARF_AT_ADDRESS );
-		dwarf_moved ( w.moved, w.values.count ( ), ( *w.placed ) [ one.symbol ], COFF_AMD64_ADDR64 );
+		dwarf_moved ( w.moved, w.values.count ( ), ( *w.placed ) [ one.symbol ], reaches_kinds_of ( w.out->machine ).address );
 		coff_push64 ( w.values, 0 );
 
 	}
@@ -523,7 +524,7 @@ void code::dwarf_unit ( dwarf_writing& w ) {
 	coff_push16 ( info.bytes, DWARF_VERSION );
 	info.bytes.push ( DWARF_COMPILE_UNIT );
 	info.bytes.push ( 8 );
-	dwarf_moved ( info.relocations, info.bytes.count ( ), shapes, COFF_AMD64_SECREL );
+	dwarf_moved ( info.relocations, info.bytes.count ( ), shapes, reaches_kinds_of ( w.out->machine ).section_relative );
 	coff_push32 ( info.bytes, 0 );
 
 	dwarf_open ( w, DWARF_TAG_UNIT, true );
@@ -572,7 +573,7 @@ void code::dwarf_line_steps ( dwarf_writing& w, const fact_function& one, coff_s
 	out.bytes.push ( 0 );
 	out.bytes.push ( 9 );
 	out.bytes.push ( DWARF_LINE_ADDRESS );
-	dwarf_address ( out, ( *w.placed ) [ one.symbol ] );
+	dwarf_address ( out, w.out->machine, ( *w.placed ) [ one.symbol ] );
 
 	for ( const fact_line& at : one.lines ) {
 
@@ -688,7 +689,7 @@ void code::dwarf_ranges ( dwarf_writing& w ) {
 	for ( const generated_function& one : w.code->functions ) {
 
 		out.bytes.push ( DWARF_RANGE_OF );
-		dwarf_address ( out, ( *w.placed ) [ one.symbol ] );
+		dwarf_address ( out, w.out->machine, ( *w.placed ) [ one.symbol ] );
 		coff_push_natural ( out.bytes, static_cast < uint64_t > ( one.code.bytes.count ( ) ) );
 
 	}

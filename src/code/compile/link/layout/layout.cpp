@@ -1,6 +1,6 @@
 #include "code/compile/link/layout/layout.h"
-#include "code/compile/link/elf_image/elf_image.h"
 #include "code/compile/link/pdb/database/database.h"
+#include "code/compile/link/reaches/reaches.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
@@ -289,7 +289,7 @@ void code::layout_import_sizes ( link_state& s ) {
 			continue;
 
 		one.thunk = thunks;
-		thunks += 8;
+		thunks += reaches_thunk_size ( s );
 
 	}
 
@@ -657,7 +657,7 @@ bool code::layout_relocate ( link_state& s ) {
 
 		for ( const coff_relocation& moved : one.relocations ) {
 
-			if ( moved.kind == COFF_AMD64_ABSOLUTE )
+			if ( moved.kind == COFF_NOTHING )
 				continue;
 
 			int64_t target = 0;
@@ -674,94 +674,12 @@ bool code::layout_relocate ( link_state& s ) {
 
 			}
 
-			auto too_far = [ & ] ( ) {
+			layout_reach reach = reaches_apply ( s, moved, at, place, target, absolute );
 
+			if ( reach == layout_reach::TOO_FAR )
 				link_problem ( s, stock::writer ( ).add ( in.from ).add ( ": the reference to " ).add ( named.name ).add ( " in " ).add ( one.name ).add ( " does not fit its relocation" ) );
-
-			};
-
-			switch ( moved.kind ) {
-
-				case COFF_AMD64_ADDR64: {
-
-					uint64_t value = coff_get64 ( at ) + static_cast < uint64_t > ( target ) + ( absolute ? 0 : s.base );
-
-					coff_put64 ( at, value );
-
-					if ( !absolute )
-						s.fixups.push ( place );
-
-					break;
-
-				}
-
-				case COFF_AMD64_ADDR32: {
-
-					int64_t value = static_cast < int32_t > ( coff_get32 ( at ) ) + target + ( absolute ? 0 : static_cast < int64_t > ( s.base ) );
-
-					if ( value < 0 || value > 0xFFFFFFFFll )
-						too_far ( );
-
-					coff_put32 ( at, static_cast < uint32_t > ( value ) );
-
-					break;
-
-				}
-
-				case COFF_AMD64_ADDR32NB: {
-
-					int64_t value = static_cast < int32_t > ( coff_get32 ( at ) ) + target;
-
-					coff_put32 ( at, static_cast < uint32_t > ( value ) );
-
-					break;
-
-				}
-
-				case COFF_AMD64_SECTION: {
-
-					int32_t output = absolute ? -1 : layout_output_at ( s, target );
-
-					coff_put16 ( at, static_cast < uint16_t > ( output >= 0 ? s.outputs [ output ].number : 0 ) );
-
-					break;
-
-				}
-
-				case COFF_AMD64_SECREL: {
-
-					int32_t output = absolute ? -1 : layout_output_at ( s, target );
-					int64_t offset = s.options.system == os::system_kind::LINUX ? elf_image_thread_offset ( s, target ) : target - ( output >= 0 ? s.outputs [ output ].rva : 0 );
-					int64_t value = static_cast < int32_t > ( coff_get32 ( at ) ) + offset;
-
-					coff_put32 ( at, static_cast < uint32_t > ( value ) );
-
-					break;
-
-				}
-
-				default: {
-
-					if ( moved.kind < COFF_AMD64_REL32 || moved.kind > COFF_AMD64_REL32_5 ) {
-
-						link_problem ( s, stock::writer ( ).add ( in.from ).add ( ": section " ).add ( one.name ).add ( " uses relocation kind " ).number ( moved.kind ).add ( ", which this linker does not apply" ) );
-
-						break;
-
-					}
-
-					int64_t distance = static_cast < int32_t > ( coff_get32 ( at ) ) + target - ( place + 4 + ( moved.kind - COFF_AMD64_REL32 ) );
-
-					if ( distance < -2147483648ll || distance > 2147483647ll )
-						too_far ( );
-
-					coff_put32 ( at, static_cast < uint32_t > ( distance ) );
-
-					break;
-
-				}
-
-			}
+			else if ( reach == layout_reach::UNKNOWN )
+				link_problem ( s, stock::writer ( ).add ( in.from ).add ( ": section " ).add ( one.name ).add ( " uses relocation kind " ).number ( moved.kind ).add ( ", which this linker does not apply" ) );
 
 		}
 
@@ -825,22 +743,19 @@ void code::layout_write_imports ( link_state& s ) {
 	if ( s.made [ LINK_MADE_THUNKS ] >= 0 ) {
 
 		int64_t thunks = s.pieces [ s.made [ LINK_MADE_THUNKS ] ].rva;
+		int64_t size = reaches_thunk_size ( s );
 
 		for ( const link_import& one : s.imports ) {
 
 			if ( one.thunk < 0 )
 				continue;
 
-			uint8_t* at = layout_bytes_at ( s, thunks + one.thunk, 8 );
+			uint8_t* at = layout_bytes_at ( s, thunks + one.thunk, size );
 
 			if ( !at )
 				continue;
 
-			at [ 0 ] = 0xFF;
-			at [ 1 ] = 0x25;
-			coff_put32 ( at + 2, static_cast < uint32_t > ( addresses + one.slot - ( thunks + one.thunk + LINK_THUNK_SIZE ) ) );
-			at [ 6 ] = 0xCC;
-			at [ 7 ] = 0xCC;
+			reaches_thunk ( s, at, thunks + one.thunk, addresses + one.slot );
 
 		}
 

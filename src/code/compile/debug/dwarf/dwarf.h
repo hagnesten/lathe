@@ -153,7 +153,7 @@ namespace code {
 
 	void dwarf_moved ( stock::list < coff_relocation >& into, int32_t offset, int32_t symbol, uint16_t kind );
 
-	void dwarf_address ( coff_section& into, int32_t symbol );
+	void dwarf_address ( coff_section& into, uint16_t machine, int32_t symbol );
 
 	void dwarf_size ( coff_section& into, int32_t start );
 

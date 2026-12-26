@@ -1,9 +1,11 @@
 #include "code/compile/link/pdb/modules/modules.h"
 #include "code/compile/link/layout/layout.h"
+#include "code/compile/link/reaches/reaches.h"
 
 void code::modules_relocate ( const link_state& s, int32_t input, int32_t section, stock::list < uint8_t >& bytes ) {
 
 	const link_input& in = *s.inputs [ input ];
+	const reaches_kinds& kinds = reaches_kinds_of ( in.object.machine );
 
 	for ( const coff_relocation& moved : in.object.sections [ section ].relocations ) {
 
@@ -19,9 +21,9 @@ void code::modules_relocate ( const link_state& s, int32_t input, int32_t sectio
 		if ( output < 0 )
 			continue;
 
-		if ( moved.kind == COFF_AMD64_SECREL )
+		if ( moved.kind == kinds.section_relative )
 			coff_put32 ( at, coff_get32 ( at ) + static_cast < uint32_t > ( rva - s.outputs [ output ].rva ) );
-		else if ( moved.kind == COFF_AMD64_SECTION )
+		else if ( moved.kind == kinds.section )
 			coff_put16 ( at, static_cast < uint16_t > ( s.outputs [ output ].number ) );
 
 	}

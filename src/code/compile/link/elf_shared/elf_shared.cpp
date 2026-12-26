@@ -1,9 +1,10 @@
 #include "code/compile/link/elf_shared/elf_shared.h"
+#include "code/compile/link/reaches/reaches.h"
 #include "stock/strings/paths/paths.h"
 
 bool code::elf_shared_is ( const uint8_t* bytes, int64_t size ) {
 
-	return size >= ELF_SHARED_HEADER && bytes [ 0 ] == 0x7F && bytes [ 1 ] == 'E' && bytes [ 2 ] == 'L' && bytes [ 3 ] == 'F' && bytes [ 4 ] == 2 && bytes [ 5 ] == 1 && coff_get16 ( bytes + 16 ) == ELF_SHARED_KIND && coff_get16 ( bytes + 18 ) == ELF_SHARED_AMD64;
+	return size >= ELF_SHARED_HEADER && bytes [ 0 ] == 0x7F && bytes [ 1 ] == 'E' && bytes [ 2 ] == 'L' && bytes [ 3 ] == 'F' && bytes [ 4 ] == 2 && bytes [ 5 ] == 1 && coff_get16 ( bytes + 16 ) == ELF_SHARED_KIND && reaches_coff_machine ( coff_get16 ( bytes + 18 ) ) != COFF_MACHINE_UNKNOWN;
 
 }
 

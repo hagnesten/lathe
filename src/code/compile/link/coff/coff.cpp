@@ -1,4 +1,5 @@
 #include "code/compile/link/coff/coff.h"
+#include "code/compile/link/reaches/reaches.h"
 #include "stock/memory/bytes/bytes.h"
 
 constinit const uint8_t code::coff_big_class [ 16 ] = { 0xC7, 0xA1, 0xBA, 0xD1, 0xEE, 0xBA, 0xA9, 0x4B, 0xAF, 0x20, 0xFA, 0xF6, 0x6A, 0xA4, 0xDC, 0xB8 };
@@ -386,10 +387,7 @@ bool code::coff_read ( const uint8_t* bytes, int64_t size, const char* path, cof
 
 			uint32_t raw = raw_targets [ s ] [ r ];
 			coff_relocation& moved = one.relocations [ r ];
-			int64_t width = moved.kind == COFF_AMD64_ADDR64 ? 8 : moved.kind == COFF_AMD64_SECTION ? 2 : moved.kind == COFF_AMD64_ABSOLUTE ? 0 : 4;
-
-			if ( out.machine != COFF_MACHINE_AMD64 )
-				width = 4;
+			int64_t width = reaches_width ( out.machine, moved.kind );
 
 			if ( raw >= static_cast < uint32_t > ( raw_to_mine.count ( ) ) || raw_to_mine [ static_cast < int32_t > ( raw ) ] < 0 ) {
 

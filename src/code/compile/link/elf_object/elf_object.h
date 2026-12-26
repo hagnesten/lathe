@@ -7,7 +7,6 @@
 #define ELF_OBJECT_SYMBOL 24
 #define ELF_OBJECT_RELOCATION 24
 #define ELF_OBJECT_MOVABLE_PARTS 1
-#define ELF_OBJECT_AMD64 62
 #define ELF_OBJECT_MOST_ALIGN 8192
 
 #define ELF_OBJECT_BYTES 1u
@@ -42,16 +41,6 @@
 #define ELF_OBJECT_FILE 4
 #define ELF_OBJECT_THREAD 6
 #define ELF_OBJECT_CHOSEN_AT_START 10
-
-#define ELF_OBJECT_ADDRESS 1u
-#define ELF_OBJECT_DISTANCE 2u
-#define ELF_OBJECT_CALL 4u
-#define ELF_OBJECT_SLOT 9u
-#define ELF_OBJECT_ADDRESS32 10u
-#define ELF_OBJECT_THREAD_SLOT 22u
-#define ELF_OBJECT_THREAD_OFFSET 23u
-#define ELF_OBJECT_SLOT_SHORT 41u
-#define ELF_OBJECT_SLOT_LONG 42u
 
 #define ELF_OBJECT_NAMED 6
 #define ELF_OBJECT_DIRECTIVES ".lathe.directives"
@@ -90,6 +79,13 @@ namespace code {
 		int32_t section = 0;
 		uint64_t value = 0;
 		uint64_t size = 0;
+
+	};
+
+	struct elf_object_reach {
+
+		uint32_t kind = 0;
+		int64_t addend = 0;
 
 	};
 
@@ -134,14 +130,12 @@ namespace code {
 	bool elf_object_add_symbols ( elf_reading& r );
 	int32_t elf_object_zero ( elf_reading& r );
 	int32_t elf_object_slot ( elf_reading& r, int32_t symbol );
-	bool elf_object_thread_load ( stock::list < uint8_t >& bytes, int64_t offset );
 	bool elf_object_add_relocations ( elf_reading& r );
-	bool elf_object_relocate ( elf_reading& r, int32_t section, int64_t offset, uint32_t symbol, uint32_t kind, int64_t addend );
 
 	void elf_object_write ( const coff_object& from, stock::list < uint8_t >& out );
 	bool elf_object_left_out ( const coff_section& one );
 	int32_t elf_object_leader ( const coff_object& from, int32_t section );
-	elf_header elf_object_header_of ( const coff_section& one );
+	elf_header elf_object_header_of ( const coff_section& one, uint16_t machine );
 	uint32_t elf_object_name ( stock::list < uint8_t >& names, const stock::text& name );
 	void elf_object_number ( elf_writing& w );
 	void elf_object_begin ( elf_writing& w, elf_header& one );

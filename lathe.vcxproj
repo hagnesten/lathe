@@ -1020,7 +1020,15 @@
       <lathe_part>src/code/compile/link/archives/archives.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/link/archives/archives.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\code\compile\link\reaches\reaches.cpp">
+      <lathe_part>src/code/compile/link/archives/archives.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/link/archives/archives.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\code\compile\link\system\system.cpp">
+      <lathe_part>src/code/compile/link/archives/archives.cpp</lathe_part>
+      <lathe_quick_part>src/code/compile/link/archives/archives.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\link\x64\x64_reaches\x64_reaches.cpp">
       <lathe_part>src/code/compile/link/archives/archives.cpp</lathe_part>
       <lathe_quick_part>src/code/compile/link/archives/archives.cpp</lathe_quick_part>
     </ClCompile>
@@ -8062,7 +8070,9 @@
     <ClInclude Include="src\code\compile\link\pdb\hashes\hashes.h" />
     <ClInclude Include="src\code\compile\link\pdb\modules\modules.h" />
     <ClInclude Include="src\code\compile\link\pdb\types\types.h" />
+    <ClInclude Include="src\code\compile\link\reaches\reaches.h" />
     <ClInclude Include="src\code\compile\link\system\system.h" />
+    <ClInclude Include="src\code\compile\link\x64\x64_reaches\x64_reaches.h" />
     <ClInclude Include="src\code\compile\listing\depends\depends.h" />
     <ClInclude Include="src\code\compile\listing\preprocessed\preprocessed.h" />
     <ClInclude Include="src\code\compile\middle\deciding\deciding.h" />

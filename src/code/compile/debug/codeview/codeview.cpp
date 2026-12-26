@@ -1,4 +1,5 @@
 #include "code/compile/debug/codeview/codeview.h"
+#include "code/compile/link/reaches/reaches.h"
 #include "code/compile/link/objects/objects.h"
 #include "stock/strings/paths/paths.h"
 
@@ -654,9 +655,9 @@ void code::codeview_close ( stock::list < uint8_t >& out, int32_t start ) {
 
 }
 
-void code::codeview_address ( coff_section& into, int32_t symbol, uint32_t offset ) {
+void code::codeview_address ( coff_section& into, uint16_t machine, int32_t symbol, uint32_t offset ) {
 
-	const uint16_t kinds [ 2 ] = { COFF_AMD64_SECREL, COFF_AMD64_SECTION };
+	const uint16_t kinds [ 2 ] = { reaches_kinds_of ( machine ).section_relative, reaches_kinds_of ( machine ).section };
 
 	for ( uint16_t kind : kinds ) {
 
@@ -666,7 +667,7 @@ void code::codeview_address ( coff_section& into, int32_t symbol, uint32_t offse
 		made.symbol = symbol;
 		made.kind = kind;
 
-		if ( kind == COFF_AMD64_SECREL )
+		if ( kind == kinds [ 0 ] )
 			coff_push32 ( into.bytes, offset );
 		else
 			coff_push16 ( into.bytes, 0 );
@@ -723,7 +724,7 @@ void code::codeview_blocks ( codeview_writing& w, const fact_function& from, int
 
 		coff_push64 ( out.bytes, 0 );
 		coff_push32 ( out.bytes, static_cast < uint32_t > ( last - first ) );
-		codeview_address ( out, ( *w.placed ) [ from.symbol ], static_cast < uint32_t > ( first ) );
+		codeview_address ( out, w.out->machine, ( *w.placed ) [ from.symbol ], static_cast < uint32_t > ( first ) );
 		out.bytes.push ( 0 );
 		codeview_end ( out.bytes, start );
 
@@ -742,7 +743,7 @@ void code::codeview_lines ( codeview_writing& w, const fact_function& one, coff_
 	int32_t start = codeview_open ( out.bytes, CODEVIEW_LINES );
 	int32_t at = 0;
 
-	codeview_address ( out, ( *w.placed ) [ one.symbol ], 0 );
+	codeview_address ( out, w.out->machine, ( *w.placed ) [ one.symbol ], 0 );
 	coff_push16 ( out.bytes, 0 );
 	coff_push32 ( out.bytes, static_cast < uint32_t > ( w.code->functions [ one.generated ].code.bytes.count ( ) ) );
 
@@ -808,7 +809,7 @@ void code::codeview_function ( codeview_writing& w, const fact_function& one ) {
 	coff_push32 ( out.bytes, static_cast < uint32_t > ( body ) );
 	coff_push32 ( out.bytes, static_cast < uint32_t > ( size ) );
 	coff_push32 ( out.bytes, number );
-	codeview_address ( out, symbol, 0 );
+	codeview_address ( out, w.out->machine, symbol, 0 );
 	out.bytes.push ( 0 );
 	codeview_text ( out.bytes, codeview_named ( w, one.space, name ).get ( ) );
 	codeview_end ( out.bytes, start );
@@ -845,7 +846,7 @@ void code::codeview_global ( codeview_writing& w, const fact_global& one, coff_s
 	int32_t start = codeview_begin ( out.bytes, thread ? named.local ? CODEVIEW_LOCAL_THREAD : CODEVIEW_GLOBAL_THREAD : named.local ? CODEVIEW_LOCAL_DATA : CODEVIEW_GLOBAL_DATA );
 
 	coff_push32 ( out.bytes, type );
-	codeview_address ( out, ( *w.placed ) [ one.symbol ], 0 );
+	codeview_address ( out, w.out->machine, ( *w.placed ) [ one.symbol ], 0 );
 	codeview_text ( out.bytes, codeview_named ( w, one.space, name ).get ( ) );
 	codeview_end ( out.bytes, start );
 

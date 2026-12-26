@@ -19,10 +19,16 @@
 #define FRAMES_MEASURE 0x0C
 #define FRAMES_MEASURE_FROM 0x0D
 #define FRAMES_DEPTH 0x0E
-#define FRAMES_STACK_REGISTER 7
-#define FRAMES_RETURN_REGISTER 16
 
 namespace code {
+
+	struct frames_facts {
+
+		uint8_t stack = 0;
+		uint8_t returned = 0;
+		uint8_t depth = 0;
+
+	};
 
 	struct frames_writing {
 
@@ -34,6 +40,12 @@ namespace code {
 		bool loaded = false;
 
 	};
+
+	extern const frames_facts frames_known [ 2 ];
+
+	const frames_facts& frames_facts_of ( uint16_t machine );
+
+	int32_t frames_register ( uint16_t machine, int32_t reg );
 
 	void frames_note ( const generated_unit& code, const stock::list < int32_t >& placed, coff_object& out );
 
@@ -47,11 +59,11 @@ namespace code {
 
 	void frames_function ( frames_writing& w, const generated_function& one, int32_t landings );
 
-	void frames_moves ( const stock::list < encoded_move >& moves, stock::list < uint8_t >& out );
+	void frames_moves ( uint16_t machine, const stock::list < encoded_move >& moves, stock::list < uint8_t >& out );
 
 	int32_t frames_code ( const frames_writing& w, int32_t symbol );
 
-	void frames_distance ( coff_section& into, int32_t symbol );
+	void frames_distance ( const coff_object& out, coff_section& into, int32_t symbol );
 
 	void frames_end ( coff_section& into, int32_t start );
 

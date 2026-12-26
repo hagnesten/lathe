@@ -189,7 +189,7 @@ namespace code {
 
 	void codeview_close ( stock::list < uint8_t >& out, int32_t start );
 
-	void codeview_address ( coff_section& into, int32_t symbol, uint32_t offset );
+	void codeview_address ( coff_section& into, uint16_t machine, int32_t symbol, uint32_t offset );
 
 	void codeview_function ( codeview_writing& w, const fact_function& one );
 

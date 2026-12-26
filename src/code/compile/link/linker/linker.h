@@ -23,7 +23,6 @@
 #define LINK_CONFIG_COOKIE 0x58
 #define LINK_TLS_SIZE 0x28
 #define LINK_TLS_ALIGN 0x24
-#define LINK_THUNK_SIZE 6
 #define LINK_MOST_IMAGE 0x7FFF0000ll
 #define LINK_STARTERS ".CRT$XC"
 #define LINK_START_LIBRARY "_DllMainCRTStartup"
@@ -84,6 +83,7 @@ namespace code {
 
 		link_kind kind = link_kind::DLL;
 		os::system_kind system = os::system_kind::WINDOWS;
+		os::processor_kind processor = os::processor_kind::X64;
 		stock::text output;
 		uint64_t base = 0;
 		stock::text entry;

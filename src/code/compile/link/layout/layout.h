@@ -4,6 +4,14 @@
 
 namespace code {
 
+	enum class layout_reach : uint8_t {
+
+		DONE,
+		TOO_FAR,
+		UNKNOWN
+
+	};
+
 	bool layout_run ( link_state& s );
 	bool layout_find_start ( link_state& s, const stock::text& name, int64_t& rva );
 

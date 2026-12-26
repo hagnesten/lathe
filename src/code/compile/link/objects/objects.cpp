@@ -1,5 +1,6 @@
 #include "code/compile/link/objects/objects.h"
 #include "code/compile/link/elf_object/elf_object.h"
+#include "code/compile/link/reaches/reaches.h"
 #include "stock/memory/bytes/bytes.h"
 
 int32_t code::objects_section_symbol ( coff_object& out, int32_t section ) {
@@ -80,19 +81,20 @@ void code::objects_unwind_sections ( coff_object& out, int32_t function_section,
 
 	}
 
+	uint16_t image = reaches_kinds_of ( out.machine ).image;
 	coff_relocation begin;
 	coff_relocation end;
 	coff_relocation info;
 
 	begin.offset = 0;
 	begin.symbol = function_symbol;
-	begin.kind = COFF_AMD64_ADDR32NB;
+	begin.kind = image;
 	end.offset = 4;
 	end.symbol = function_symbol;
-	end.kind = COFF_AMD64_ADDR32NB;
+	end.kind = image;
 	info.offset = 8;
 	info.symbol = xdata_symbol;
-	info.kind = COFF_AMD64_ADDR32NB;
+	info.kind = image;
 	entry.relocations.push ( begin );
 	entry.relocations.push ( end );
 	entry.relocations.push ( info );
@@ -105,11 +107,12 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 	stock::list < int32_t > code_of;
 	stock::list < int32_t > section_of;
 	stock::writer directives;
+	const reaches_kinds& kinds = reaches_kinds_of ( reaches_machine_of ( module.processor ) );
 
 	out = coff_object ( );
 	out.path = stock::text ( source ? source : "" );
 	out.system = module.system;
-	out.machine = COFF_MACHINE_AMD64;
+	out.machine = reaches_machine_of ( module.processor );
 	mine.fill ( module.symbols.count ( ), -1 );
 	code_of.fill ( module.symbols.count ( ), -1 );
 	section_of.fill ( module.symbols.count ( ), -1 );
@@ -238,12 +241,9 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 			for ( const assembled_relocation& moved : generated.code.relocations ) {
 
-				coff_relocation made;
+				int32_t symbol = symbol_of ( moved.symbol );
 
-				made.offset = static_cast < uint32_t > ( moved.offset );
-				made.symbol = symbol_of ( moved.symbol );
-				made.kind = moved.kind == ENCODE_SECTION_RELATIVE ? COFF_AMD64_SECREL : COFF_AMD64_REL32;
-				out.sections [ section_of [ s ] - 1 ].relocations.push ( made );
+				out.sections [ section_of [ s ] - 1 ].relocations.push ( reaches_from_code ( out.machine, moved, symbol ) );
 
 			}
 
@@ -267,7 +267,7 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 			made.offset = static_cast < uint32_t > ( moved.offset );
 			made.symbol = symbol_of ( moved.symbol );
-			made.kind = image ? COFF_AMD64_ADDR32NB : COFF_AMD64_ADDR64;
+			made.kind = image ? kinds.image : kinds.address;
 			owner.relocations.push ( made );
 
 		}
@@ -289,7 +289,7 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 			made.offset = static_cast < uint32_t > ( moved.offset );
 			made.symbol = symbol_of ( moved.symbol );
-			made.kind = COFF_AMD64_ADDR32NB;
+			made.kind = kinds.image;
 
 		}
 

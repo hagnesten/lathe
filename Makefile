@@ -316,7 +316,9 @@ SOURCES = \
 	src/code/compile/link/pdb/hashes/hashes.cpp \
 	src/code/compile/link/pdb/modules/modules.cpp \
 	src/code/compile/link/pdb/types/types.cpp \
+	src/code/compile/link/reaches/reaches.cpp \
 	src/code/compile/link/system/system.cpp \
+	src/code/compile/link/x64/x64_reaches/x64_reaches.cpp \
 	src/code/compile/listing/depends/depends.cpp \
 	src/code/compile/listing/preprocessed/preprocessed.cpp \
 	src/code/compile/middle/deciding/deciding.cpp \
@@ -2319,7 +2321,9 @@ HEADERS = \
 	src/code/compile/link/pdb/hashes/hashes.h \
 	src/code/compile/link/pdb/modules/modules.h \
 	src/code/compile/link/pdb/types/types.h \
+	src/code/compile/link/reaches/reaches.h \
 	src/code/compile/link/system/system.h \
+	src/code/compile/link/x64/x64_reaches/x64_reaches.h \
 	src/code/compile/listing/depends/depends.h \
 	src/code/compile/listing/preprocessed/preprocessed.h \
 	src/code/compile/middle/deciding/deciding.h \

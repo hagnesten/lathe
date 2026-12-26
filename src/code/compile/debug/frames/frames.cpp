@@ -1,7 +1,25 @@
 #include "code/compile/debug/frames/frames.h"
 #include "code/compile/debug/dwarf/dwarf.h"
 #include "code/compile/link/objects/objects.h"
+#include "code/compile/link/reaches/reaches.h"
 #include "code/compile/back/x64/x64_rules/x64_rules.h"
+
+constinit const code::frames_facts code::frames_known [ 2 ] = {
+	{ 7, 16, 8 },
+	{ 31, 30, 0 }
+};
+
+const code::frames_facts& code::frames_facts_of ( uint16_t machine ) {
+
+	return frames_known [ machine == COFF_MACHINE_ARM64 ? 1 : 0 ];
+
+}
+
+int32_t code::frames_register ( uint16_t machine, int32_t reg ) {
+
+	return x64_rules_note_register ( reg );
+
+}
 
 int32_t code::frames_code ( const frames_writing& w, int32_t symbol ) {
 
@@ -15,10 +33,10 @@ int32_t code::frames_code ( const frames_writing& w, int32_t symbol ) {
 
 }
 
-void code::frames_distance ( coff_section& into, int32_t symbol ) {
+void code::frames_distance ( const coff_object& out, coff_section& into, int32_t symbol ) {
 
-	dwarf_moved ( into.relocations, into.bytes.count ( ), symbol, COFF_AMD64_REL32 );
-	coff_push32 ( into.bytes, 4 );
+	dwarf_moved ( into.relocations, into.bytes.count ( ), symbol, reaches_kinds_of ( out.machine ).distance );
+	coff_push32 ( into.bytes, out.machine == COFF_MACHINE_ARM64 ? 0 : 4 );
 
 }
 
@@ -29,7 +47,7 @@ void code::frames_end ( coff_section& into, int32_t start ) {
 
 }
 
-void code::frames_moves ( const stock::list < encoded_move >& moves, stock::list < uint8_t >& out ) {
+void code::frames_moves ( uint16_t machine, const stock::list < encoded_move >& moves, stock::list < uint8_t >& out ) {
 
 	int32_t reached = 0;
 	bool based = false;
@@ -65,7 +83,7 @@ void code::frames_moves ( const stock::list < encoded_move >& moves, stock::list
 
 			based = true;
 			out.push ( FRAMES_MEASURE_FROM );
-			out.push ( static_cast < uint8_t > ( x64_rules_note_register ( move.reg ) ) );
+			out.push ( static_cast < uint8_t > ( frames_register ( machine, move.reg ) ) );
 
 			continue;
 
@@ -75,7 +93,7 @@ void code::frames_moves ( const stock::list < encoded_move >& moves, stock::list
 
 			leaving = false;
 			out.push ( FRAMES_MEASURE );
-			out.push ( FRAMES_STACK_REGISTER );
+			out.push ( frames_facts_of ( machine ).stack );
 
 		} else {
 
@@ -87,13 +105,13 @@ void code::frames_moves ( const stock::list < encoded_move >& moves, stock::list
 
 		if ( move.move == frame_move::PUSHED ) {
 
-			out.push ( static_cast < uint8_t > ( FRAMES_SAVED | x64_rules_note_register ( move.reg ) ) );
+			out.push ( static_cast < uint8_t > ( FRAMES_SAVED | frames_register ( machine, move.reg ) ) );
 			coff_push_natural ( out, static_cast < uint64_t > ( move.depth / 8 ) );
 
 		}
 
 		if ( move.move == frame_move::POPPED )
-			out.push ( static_cast < uint8_t > ( FRAMES_RESTORED | x64_rules_note_register ( move.reg ) ) );
+			out.push ( static_cast < uint8_t > ( FRAMES_RESTORED | frames_register ( machine, move.reg ) ) );
 
 	}
 
@@ -101,6 +119,7 @@ void code::frames_moves ( const stock::list < encoded_move >& moves, stock::list
 
 void code::frames_start ( frames_writing& w ) {
 
+	const frames_facts& facts = frames_facts_of ( w.out->machine );
 	coff_section& out = w.out->sections [ w.section - 1 ];
 
 	coff_push32 ( out.bytes, 0 );
@@ -117,13 +136,13 @@ void code::frames_start ( frames_writing& w ) {
 
 	out.bytes.push ( 1 );
 	coff_push_signed ( out.bytes, -8 );
-	out.bytes.push ( FRAMES_RETURN_REGISTER );
+	out.bytes.push ( facts.returned );
 
 	if ( w.handler >= 0 ) {
 
 		out.bytes.push ( 7 );
 		out.bytes.push ( FRAMES_DISTANCE_HELD );
-		frames_distance ( out, w.handler );
+		frames_distance ( *w.out, out, w.handler );
 		out.bytes.push ( FRAMES_DISTANCE );
 		out.bytes.push ( FRAMES_DISTANCE );
 
@@ -135,10 +154,16 @@ void code::frames_start ( frames_writing& w ) {
 	}
 
 	out.bytes.push ( FRAMES_MEASURE );
-	out.bytes.push ( FRAMES_STACK_REGISTER );
-	out.bytes.push ( 8 );
-	out.bytes.push ( FRAMES_SAVED | FRAMES_RETURN_REGISTER );
-	out.bytes.push ( 1 );
+	out.bytes.push ( facts.stack );
+	out.bytes.push ( facts.depth );
+
+	if ( facts.depth > 0 ) {
+
+		out.bytes.push ( static_cast < uint8_t > ( FRAMES_SAVED | facts.returned ) );
+		out.bytes.push ( 1 );
+
+	}
+
 	frames_end ( out, 0 );
 
 }
@@ -153,25 +178,25 @@ void code::frames_function ( frames_writing& w, const generated_function& one, i
 	if ( w.loaded ) {
 
 		coff_push32 ( out.bytes, static_cast < uint32_t > ( out.bytes.count ( ) ) );
-		frames_distance ( out, frames_code ( w, one.symbol ) );
+		frames_distance ( *w.out, out, frames_code ( w, one.symbol ) );
 		coff_push32 ( out.bytes, static_cast < uint32_t > ( one.code.bytes.count ( ) ) );
 		out.bytes.push ( w.handler >= 0 ? 4 : 0 );
 
 		if ( landings >= 0 )
-			frames_distance ( out, landings );
+			frames_distance ( *w.out, out, landings );
 		else if ( w.handler >= 0 )
 			coff_push32 ( out.bytes, 0 );
 
 	} else {
 
-		dwarf_moved ( out.relocations, out.bytes.count ( ), w.symbol, COFF_AMD64_SECREL );
+		dwarf_moved ( out.relocations, out.bytes.count ( ), w.symbol, reaches_kinds_of ( w.out->machine ).section_relative );
 		coff_push32 ( out.bytes, 0 );
-		dwarf_address ( out, ( *w.placed ) [ one.symbol ] );
+		dwarf_address ( out, w.out->machine, ( *w.placed ) [ one.symbol ] );
 		coff_push64 ( out.bytes, static_cast < uint64_t > ( one.code.bytes.count ( ) ) );
 
 	}
 
-	frames_moves ( one.code.moves, out.bytes );
+	frames_moves ( w.out->machine, one.code.moves, out.bytes );
 	frames_end ( out, start );
 
 }
@@ -215,7 +240,7 @@ int32_t code::frames_landings ( const generated_function& one, const stock::list
 	}
 
 	for ( const assembled_relocation& moved : one.code.unwind_relocations )
-		dwarf_moved ( made.relocations, moved.offset, placed [ moved.symbol ], COFF_AMD64_REL32 );
+		dwarf_moved ( made.relocations, moved.offset, placed [ moved.symbol ], reaches_kinds_of ( out.machine ).distance );
 
 	return objects_section_symbol ( out, section );
 
