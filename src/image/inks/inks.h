@@ -59,6 +59,10 @@ namespace image {
 
 	void inks_linear ( const inks_profile& profile, const float* inks, float* linear );
 
+	void inks_lab ( float bright, float across, float along, float* linear );
+
+	void inks_light ( const float* light, float* linear );
+
 	bool inks_gather ( const uint8_t* segment, int32_t size, stock::list < uint8_t >& out, int32_t& parts );
 
 }

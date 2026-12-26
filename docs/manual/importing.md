@@ -379,20 +379,20 @@ Frames of different sizes share a cell as large as the largest, each in its midd
 
 | Part | Read |
 | --- | --- |
-| Header | PSD (version 1) and PSB (version 2, the large document format, with its eight-byte lengths), RGB and grayscale at 8 and 16 bits a channel, and indexed color at 8 bits with its palette and transparent index; 16-bit values are narrowed to 8 bits by rounding |
-| Image resources | Whether the merged image is real (the version info resource) and the transparent index of an indexed file; the rest are passed over |
-| Layer and mask information | Layer records with their rectangles, channels, blend modes, opacity, clipping and visibility; Pascal names and the Unicode names (`luni`) that replace them; groups from their section dividers (`lsct`, `lsdk`); layer ids; and the layer information that 16-bit files keep in an `Lr16` block |
+| Header | PSD (version 1) and PSB (version 2, the large document format, with its eight-byte lengths), RGB and grayscale at 8, 16 and 32 bits a channel, CMYK, Lab and duotone (as its gray picture) at 8 and 16, indexed color at 8 bits with its palette and transparent index, and bitmap; 16-bit values are narrowed to 8 bits by rounding, and the merged image of a 32-bit file keeps its full range of light, as an EXR file does |
+| Image resources | Whether the merged image is real (the version info resource), the transparent index of an indexed file, the ICC profile that turns CMYK into colors, and which extra channels are spot inks; the rest are passed over |
+| Layer and mask information | Layer records with their rectangles, channels, blend modes, opacity, fill, clipping and visibility; the masks of layers and groups with their density, unless they are switched off; Pascal names and the Unicode names (`luni`) that replace them; groups from their section dividers (`lsct`, `lsdk`); layer ids; and the layer information that 16 and 32-bit files keep in an `Lr16` or `Lr32` block |
 | Channel image data | Raw, run-length (PackBits), zip and zip with prediction, each channel at its layer's size |
-| Merged image | Raw or run-length, with the transparency channel when the file has one |
+| Merged image | Raw or run-length, with the transparency channel when the file has one. Photoshop mixes the half-clear pixels of this image with white, which is taken out again so no light rim shows. A file without transparency but with an alpha channel of its own, such as `Alpha 1`, takes that as its alpha |
 
-When a file says its merged image is not real, or it was saved without one, Lathe draws the layers together itself: from the bottom up, each visible layer blended in its blend mode at its opacity times its groups' opacities, clipped layers cut to the layer they clip to. Photoshop's 27 layer blend modes are all known; dissolve is drawn as normal. CMYK, Lab, multichannel, duotone, bitmap and 32-bit files are refused with a reason, as are files whose parts run past their ends. Lathe reads canvases up to 67,108,864 pixels.
+When a file says its merged image is not real, or it was saved without one, Lathe draws the layers together itself, from the bottom up: each visible layer cut by its mask and blended in its blend mode at its opacity and fill; clipped layers blended onto the layer they clip to first; and each group drawn as a picture of its own, or straight onto what lies below when it is set to pass through. Photoshop's 27 layer blend modes are all known; dissolve is drawn as normal. Adjustment layers and layer effects are not worked out, and the blur of a feathered mask is left off. Multichannel files are refused with a reason, as are files whose parts run past their ends. Lathe reads canvases up to 67,108,864 pixels.
 
 ### Parts
 
 | Path | Gives |
 | --- | --- |
 | `hero.psd` | The merged image |
-| `hero.psd#layer=Cape` | The layer named Cape, the size of its own rectangle, hidden or not |
+| `hero.psd#layer=Cape` | The layer named Cape, the size of its own rectangle, hidden or not, cut by its mask, the masks of its groups and the layer it clips to |
 | `hero.psd#layer=Body` | A group: its visible layers drawn together and cut to where they lie |
 | `hero.psd#layer=@12` | The layer whose record is twelfth from the bottom, counting from 0, for names that repeat or hold a `#` |
 | `ground.psd#tiles=32,32` | Every layer cut into tiles of 32 by 32, as one [tile sheet](#tile-sheets-from-layered-art) |
@@ -403,7 +403,7 @@ Double click a Photoshop file in the Content view, or run `entity_create_layers`
 
 | Action | Does |
 | --- | --- |
-| `entity_create_layers path=file [pixels=100] [x=0] [y=0] [parent=@id]` | Makes a 2D entity named after the file and, under it, one entity for each visible group and one sprite for each visible layer with pixels, top layer first as Photoshop lists them. Each sprite shows its layer by name (`#layer=`), is as large as the layer's pixels at `pixels` a unit, sits where the layer lies on the canvas measured from the canvas's middle, carries the layer's opacity in its color's alpha, and draws smoothly. Deeper layers sit a thousandth of a unit further back in `position` z, so the file's order holds. One step |
+| `entity_create_layers path=file [pixels=100] [x=0] [y=0] [parent=@id]` | Makes a 2D entity named after the file and, under it, one entity for each visible group and one sprite for each visible layer with pixels, top layer first as Photoshop lists them. Each sprite shows its layer by name (`#layer=`), is as large as the layer's pixels at `pixels` a unit, sits where the layer lies on the canvas measured from the canvas's middle, carries the layer's opacity and fill, times those of its groups, in its color's alpha, and draws smoothly. Deeper layers sit a thousandth of a unit further back in `position` z, so the file's order holds. One step |
 
 A sprite draws its layer blended normally; the message counts the layers whose blend modes it cannot show. `rig_create` then gives the character a bone chain with each layer bound to its bone, ready to animate ([animation.md](animation.md#characters-from-layered-art)). Painting a layer in Photoshop and saving reloads its sprite's picture in the editor; a layer that moved or changed size keeps its sprite's old place and size until the action is run again.
 

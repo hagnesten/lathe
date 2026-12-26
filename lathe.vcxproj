@@ -3084,6 +3084,10 @@
       <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\image\psd\stacking\stacking.cpp">
+      <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
+      <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\image\quick_codes\quick_codes.cpp">
       <lathe_part>src/image/pressed/pressed.cpp</lathe_part>
       <lathe_quick_part>src/image/pict_words/pict_words.cpp</lathe_quick_part>
@@ -8694,6 +8698,7 @@
     <ClInclude Include="src\image\pressed\pressed.h" />
     <ClInclude Include="src\image\psd\pixels\pixels.h" />
     <ClInclude Include="src\image\psd\reading\reading.h" />
+    <ClInclude Include="src\image\psd\stacking\stacking.h" />
     <ClInclude Include="src\image\quick_codes\quick_codes.h" />
     <ClInclude Include="src\image\resize\resize.h" />
     <ClInclude Include="src\image\runs\runs.h" />

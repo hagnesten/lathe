@@ -334,14 +334,32 @@ void image::inks_linear ( const inks_profile& profile, const float* inks, float*
 		float bright = turned [ 0 ] * ( old ? 6553500.0f / 65280.0f : 100.0f );
 		float across = turned [ 1 ] * ( old ? 65535.0f / 256.0f : 255.0f ) - 128.0f;
 		float along = turned [ 2 ] * ( old ? 65535.0f / 256.0f : 255.0f ) - 128.0f;
-		float middle = ( bright + 16.0f ) / 116.0f;
-		const float bent [ 3 ] = { middle + across / 500.0f, middle, middle - along / 200.0f };
-		const float white [ 3 ] = { 0.9642f, 1.0f, 0.8249f };
 
-		for ( int32_t k = 0; k < 3; k++ )
-			light [ k ] = white [ k ] * ( bent [ k ] > 6.0f / 29.0f ? bent [ k ] * bent [ k ] * bent [ k ] : ( bent [ k ] - 4.0f / 29.0f ) * ( 108.0f / 841.0f ) );
+		inks_lab ( bright, across, along, linear );
+
+		return;
 
 	}
+
+	inks_light ( light, linear );
+
+}
+
+void image::inks_lab ( float bright, float across, float along, float* linear ) {
+
+	float middle = ( bright + 16.0f ) / 116.0f;
+	const float bent [ 3 ] = { middle + across / 500.0f, middle, middle - along / 200.0f };
+	const float white [ 3 ] = { 0.9642f, 1.0f, 0.8249f };
+	float light [ 3 ];
+
+	for ( int32_t k = 0; k < 3; k++ )
+		light [ k ] = white [ k ] * ( bent [ k ] > 6.0f / 29.0f ? bent [ k ] * bent [ k ] * bent [ k ] : ( bent [ k ] - 4.0f / 29.0f ) * ( 108.0f / 841.0f ) );
+
+	inks_light ( light, linear );
+
+}
+
+void image::inks_light ( const float* light, float* linear ) {
 
 	linear [ 0 ] = 3.1338561f * light [ 0 ] - 1.6168667f * light [ 1 ] - 0.4906146f * light [ 2 ];
 	linear [ 1 ] = -0.9787684f * light [ 0 ] + 1.9161415f * light [ 1 ] + 0.0334540f * light [ 2 ];

@@ -174,23 +174,26 @@ bool image::psd_read ( const uint8_t* bytes, int64_t size, psd_file& out, stock:
 
 	}
 
-	if ( out.mode != PSD_MODE_RGB && out.mode != PSD_MODE_GRAY && out.mode != PSD_MODE_INDEXED ) {
+	if ( psd_colors ( out ) == 0 ) {
 
-		why = stock::writer ( ).add ( "the file is in " ).add ( out.mode >= 0 && out.mode < 10 ? modes [ out.mode ] : "an unknown" ).add ( " color; Lathe reads RGB, grayscale and indexed Photoshop files" ).take ( );
-
-		return false;
-
-	}
-
-	if ( out.depth != 8 && ( out.depth != 16 || out.mode == PSD_MODE_INDEXED ) ) {
-
-		why = stock::writer ( ).add ( "the file has " ).number ( out.depth ).add ( "-bit channels; Lathe reads 8 and 16-bit Photoshop files, indexed ones at 8" ).take ( );
+		why = stock::writer ( ).add ( "the file is in " ).add ( out.mode >= 0 && out.mode < 10 ? modes [ out.mode ] : "an unknown" ).add ( " color; Lathe reads RGB, CMYK, Lab, grayscale, duotone, indexed and bitmap Photoshop files" ).take ( );
 
 		return false;
 
 	}
 
-	if ( out.channels < 1 || out.channels > PSD_CHANNELS_MOST || ( out.mode == PSD_MODE_RGB && out.channels < 3 ) ) {
+	bool light = out.depth == 32 && ( out.mode == PSD_MODE_RGB || out.mode == PSD_MODE_GRAY );
+	bool deep = out.depth == 16 && out.mode != PSD_MODE_INDEXED;
+
+	if ( out.mode == PSD_MODE_BITMAP ? out.depth != 1 : out.depth != 8 && !deep && !light ) {
+
+		why = stock::writer ( ).add ( "the file has " ).number ( out.depth ).add ( "-bit channels, which Photoshop does not use for its color" ).take ( );
+
+		return false;
+
+	}
+
+	if ( out.channels < 1 || out.channels > PSD_CHANNELS_MOST || out.channels < psd_colors ( out ) ) {
 
 		why = stock::writer ( ).add ( "the file has " ).number ( out.channels ).add ( " channels, which its color mode cannot use" ).take ( );
 
@@ -206,7 +209,7 @@ bool image::psd_read ( const uint8_t* bytes, int64_t size, psd_file& out, stock:
 
 	}
 
-	if ( static_cast < int64_t > ( out.width ) * out.height > size * 256 ) {
+	if ( static_cast < int64_t > ( out.width ) * out.height > size * ( out.depth == 1 ? 1024 : 256 ) ) {
 
 		why = stock::writer ( ).add ( "the file is too small to hold a " ).number ( out.width ).letter ( 'x' ).number ( out.height ).add ( " picture" ).take ( );
 
@@ -322,6 +325,14 @@ bool image::psd_resources ( psd_reader& in, int64_t end, psd_file& out, stock::t
 		if ( id == PSD_RESOURCE_TRANSPARENT && size >= 2 )
 			out.transparent = stock::read_be16 ( in.bytes + in.at );
 
+		if ( id == PSD_RESOURCE_PROFILE && out.mode == PSD_MODE_CMYK )
+			inks_open ( in.bytes + in.at, size, out.inks );
+
+		if ( id == PSD_RESOURCE_CHANNELS && size >= 4 )
+			psd_spots ( in.bytes + in.at + 4, size - 4, 13, out );
+		else if ( id == PSD_RESOURCE_CHANNELS_OLD )
+			psd_spots ( in.bytes + in.at, size, 14, out );
+
 		in.at += size + ( size & 1 );
 
 		if ( in.at > end )
@@ -330,6 +341,14 @@ bool image::psd_resources ( psd_reader& in, int64_t end, psd_file& out, stock::t
 	}
 
 	return true;
+
+}
+
+void image::psd_spots ( const uint8_t* at, int64_t size, int32_t row, psd_file& out ) {
+
+	for ( int64_t i = 0; i < PSD_CHANNELS_MOST && ( i + 1 ) * row <= size; i++ )
+		if ( at [ i * row + 12 ] == PSD_CHANNEL_SPOT )
+			out.spots |= 1ull << i;
 
 }
 
@@ -462,7 +481,13 @@ bool image::psd_layer_record ( psd_reader& in, psd_file& out, psd_layer& made, s
 	psd_reader inside = in;
 
 	inside.end = extra_end;
-	inside.skip ( inside.dword ( ) );
+
+	int64_t masked = inside.dword ( );
+
+	if ( inside.has ( masked ) )
+		psd_layer_mask ( inside, masked, made.mask );
+
+	inside.skip ( masked );
 	inside.skip ( inside.dword ( ) );
 
 	int32_t named = inside.byte ( );
@@ -486,6 +511,46 @@ bool image::psd_layer_record ( psd_reader& in, psd_file& out, psd_layer& made, s
 	in.at = extra_end;
 
 	return true;
+
+}
+
+void image::psd_layer_mask ( psd_reader& in, int64_t size, psd_mask& out ) {
+
+	psd_reader inner = in;
+
+	inner.end = in.at + size;
+
+	if ( size < 18 )
+		return;
+
+	out.top = static_cast < int32_t > ( inner.dword ( ) );
+	out.left = static_cast < int32_t > ( inner.dword ( ) );
+	out.bottom = static_cast < int32_t > ( inner.dword ( ) );
+	out.right = static_cast < int32_t > ( inner.dword ( ) );
+	out.outside = inner.byte ( );
+
+	uint32_t flags = inner.byte ( );
+	bool drawn = ( flags & PSD_MASK_DRAWN ) != 0;
+
+	out.off = ( flags & PSD_MASK_OFF ) != 0;
+	out.given = out.bottom >= out.top && out.right >= out.left && static_cast < int64_t > ( out.bottom ) - out.top <= PSB_SIDE_MOST && static_cast < int64_t > ( out.right ) - out.left <= PSB_SIDE_MOST;
+
+	if ( size >= 36 )
+		inner.skip ( 18 );
+
+	if ( ( flags & PSD_MASK_TUNED ) == 0 )
+		return;
+
+	uint32_t held = inner.byte ( );
+	uint8_t painted = ( held & 1u ) != 0 ? inner.byte ( ) : 255;
+
+	if ( ( held & 2u ) != 0 )
+		inner.skip ( 8 );
+
+	uint8_t outlined = ( held & 4u ) != 0 ? inner.byte ( ) : 255;
+
+	if ( !inner.short_read )
+		out.density = drawn ? outlined : painted;
 
 }
 
@@ -573,7 +638,11 @@ bool image::psd_blocks ( psd_reader& in, int64_t end, bool top, psd_file& out, p
 
 			layer->id = static_cast < int32_t > ( stock::read_be32 ( in.bytes + body ) );
 
-		} else if ( top && ( stock::bytes_equal ( key, "Lr16", 4 ) || stock::bytes_equal ( key, "Layr", 4 ) ) && length >= 2 ) {
+		} else if ( layer && stock::bytes_equal ( key, "iOpa", 4 ) && length >= 1 ) {
+
+			layer->fill = in.bytes [ body ];
+
+		} else if ( top && ( stock::bytes_equal ( key, "Lr16", 4 ) || stock::bytes_equal ( key, "Lr32", 4 ) || stock::bytes_equal ( key, "Layr", 4 ) ) && length >= 2 ) {
 
 			psd_reader inner = in;
 
@@ -624,6 +693,60 @@ void image::psd_unicode_name ( psd_reader& in, int64_t end, stock::text& out ) {
 	}
 
 	out = stock::text ( made.get ( ), made.size ( ) );
+
+}
+
+int32_t image::psd_colors ( const psd_file& file ) {
+
+	switch ( file.mode ) {
+
+		case PSD_MODE_RGB: case PSD_MODE_LAB: return 3;
+		case PSD_MODE_CMYK: return 4;
+		case PSD_MODE_BITMAP: case PSD_MODE_GRAY: case PSD_MODE_INDEXED: case PSD_MODE_DUOTONE: return 1;
+		default: return 0;
+
+	}
+
+}
+
+bool image::psd_empty ( const psd_layer& layer ) {
+
+	return layer.right <= layer.left || layer.bottom <= layer.top;
+
+}
+
+bool image::psd_folder ( const psd_layer& layer ) {
+
+	return layer.section == PSD_SECTION_OPEN || layer.section == PSD_SECTION_CLOSED;
+
+}
+
+int32_t image::psd_base ( const psd_file& file, int32_t layer ) {
+
+	if ( file.layers [ layer ].clipping == 0 )
+		return -1;
+
+	for ( int32_t i = layer - 1; i >= 0; i-- )
+		if ( file.layers [ i ].parent == file.layers [ layer ].parent && file.layers [ i ].section != PSD_SECTION_END && file.layers [ i ].clipping == 0 )
+			return i;
+
+	return -1;
+
+}
+
+float image::psd_strength ( const psd_file& file, int32_t layer ) {
+
+	int32_t base = psd_base ( file, layer );
+	float made = base >= 0 ? static_cast < float > ( file.layers [ base ].opacity ) * static_cast < float > ( file.layers [ base ].fill ) / 65025.0f : 1.0f;
+
+	for ( int32_t hops = 0; layer >= 0 && layer < file.layers.count ( ) && hops < PSD_LAYERS_MOST; hops++ ) {
+
+		made *= static_cast < float > ( file.layers [ layer ].opacity ) * static_cast < float > ( file.layers [ layer ].fill ) / 65025.0f;
+		layer = file.layers [ layer ].parent;
+
+	}
+
+	return made;
 
 }
 

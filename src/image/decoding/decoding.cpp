@@ -12,7 +12,7 @@
 #include "image/pcx/pcx.h"
 #include "image/pict/pict.h"
 #include "image/pressed/pressed.h"
-#include "image/psd/pixels/pixels.h"
+#include "image/psd/stacking/stacking.h"
 #include "image/png/png.h"
 #include "image/jpeg/jpeg.h"
 #include "image/tga/tga.h"

@@ -832,6 +832,7 @@ SOURCES = \
 	src/image/pressed/pressed.cpp \
 	src/image/psd/pixels/pixels.cpp \
 	src/image/psd/reading/reading.cpp \
+	src/image/psd/stacking/stacking.cpp \
 	src/image/quick_codes/quick_codes.cpp \
 	src/image/resize/resize.cpp \
 	src/image/runs/runs.cpp \
@@ -2876,6 +2877,7 @@ HEADERS = \
 	src/image/pressed/pressed.h \
 	src/image/psd/pixels/pixels.h \
 	src/image/psd/reading/reading.h \
+	src/image/psd/stacking/stacking.h \
 	src/image/quick_codes/quick_codes.h \
 	src/image/resize/resize.h \
 	src/image/runs/runs.h \

@@ -2587,6 +2587,9 @@
     <Filter Include="src\image\psd\reading">
       <UniqueIdentifier>{BEED3B27-DDA8-3313-4424-13A49B78DAE6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\psd\stacking">
+      <UniqueIdentifier>{0A54A7BD-FBF8-50C7-906F-10AFEAD054F7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\quick_codes">
       <UniqueIdentifier>{1757CE79-8EEE-6DB0-1E1F-70DFB87E4637}</UniqueIdentifier>
     </Filter>
@@ -8976,6 +8979,9 @@
     <ClCompile Include="src\image\psd\reading\reading.cpp">
       <Filter>src\image\psd\reading</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\psd\stacking\stacking.cpp">
+      <Filter>src\image\psd\stacking</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\quick_codes\quick_codes.cpp">
       <Filter>src\image\quick_codes</Filter>
     </ClCompile>
@@ -15019,6 +15025,9 @@
     </ClInclude>
     <ClInclude Include="src\image\psd\reading\reading.h">
       <Filter>src\image\psd\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\psd\stacking\stacking.h">
+      <Filter>src\image\psd\stacking</Filter>
     </ClInclude>
     <ClInclude Include="src\image\quick_codes\quick_codes.h">
       <Filter>src\image\quick_codes</Filter>

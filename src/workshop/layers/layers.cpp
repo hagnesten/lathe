@@ -175,7 +175,7 @@ void workshop::layers_sprite ( entity_filler& filled, layers_work& work, int32_t
 	double y = static_cast < double > ( file.height ) * 0.5 - static_cast < double > ( one.top ) - height * 0.5;
 	stock::writer tint;
 
-	tint.add ( "1 1 1 " ).real ( static_cast < double > ( one.opacity ) / 255.0 );
+	tint.add ( "1 1 1 " ).real ( static_cast < double > ( image::psd_strength ( file, layer ) ) );
 	filled.place ( "position.value", x / work.pixels, y / work.pixels, static_cast < double > ( layer ) * LAYERS_DEPTH_STEP );
 	filled.text ( "sprite_2d.picture", stock::writer ( ).add ( work.relative ).add ( layers_part ( file, layer ) ).take ( ) );
 	filled.set ( "sprite_2d.color", tint.get ( ) ).pair ( "sprite_2d.size", width / work.pixels, height / work.pixels ).truth ( "sprite_2d.smooth", true );
