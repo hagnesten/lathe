@@ -30,6 +30,7 @@
 #include "workshop/singles/singles.h"
 #include "workshop/selecting/selecting.h"
 #include "workshop/recalling/recalling.h"
+#include "workshop/tooling/tooling.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/filing/filing.h"
@@ -1018,6 +1019,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	singles_register ( registry );
 	selecting_register ( registry );
 	recalling_register ( registry );
+	tooling_register ( registry );
 	shipping_register ( registry );
 	weighing_register ( registry );
 	arranging_register ( registry );

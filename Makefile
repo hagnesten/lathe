@@ -2054,6 +2054,7 @@ SOURCES = \
 	src/workshop/tilesheets/tilesheets.cpp \
 	src/workshop/toning/toning.cpp \
 	src/workshop/toolbar/toolbar.cpp \
+	src/workshop/tooling/tooling.cpp \
 	src/workshop/trailing/trailing.cpp \
 	src/workshop/translating/translating.cpp \
 	src/workshop/trying/trying.cpp \
@@ -4301,6 +4302,7 @@ HEADERS = \
 	src/workshop/tilesheets/tilesheets.h \
 	src/workshop/toning/toning.h \
 	src/workshop/toolbar/toolbar.h \
+	src/workshop/tooling/tooling.h \
 	src/workshop/trailing/trailing.h \
 	src/workshop/translating/translating.h \
 	src/workshop/trying/trying.h \

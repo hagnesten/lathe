@@ -6,6 +6,7 @@
 #include "gui/languages/phrases/phrases.h"
 #include "workshop/actions/actions.h"
 #include "workshop/recalling/recalling.h"
+#include "workshop/tooling/tooling.h"
 #include "workshop/ahead/ahead.h"
 #include "workshop/latching/latching.h"
 #include "workshop/calling/calling.h"
@@ -95,6 +96,9 @@
 #define SHELL_TOOLS_HEIGHT 36.0f
 #define SHELL_TOOL_GAP 2.0f
 #define SHELL_TOOL_SIDE 28.0f
+#define SHELL_TOOL_ROOM 190.0f
+#define SHELL_TOOL_WORDS 44.0f
+#define SHELL_TOOL_LETTER 8.0f
 #define SHELL_STATUS_HEIGHT 24.0f
 #define SHELL_STATUS_PADDING 0.0f
 #define SHELL_STATUS_RULE 14.0f
@@ -237,6 +241,23 @@ namespace workshop {
 		float x = 0.0f;
 		float y = 0.0f;
 		uint64_t id = 0;
+
+	};
+
+	struct tool_menu {
+
+		bool open = false;
+		float x = 0.0f;
+		float y = 0.0f;
+		stock::text line;
+		stock::list < stock::text > names;
+
+	};
+
+	struct tool_place {
+
+		uint64_t node = 0;
+		stock::text line;
 
 	};
 
@@ -801,6 +822,9 @@ namespace workshop {
 		rehearsal rehearsals [ REHEARSALS ];
 		handle_choice handles;
 		recall_state recall;
+		tool_bar bar;
+		tool_menu bar_menu;
+		stock::list < tool_place > bar_places;
 		latch_shelf latches;
 		stock::list < scan_seen > scans;
 		dock_layout layout;

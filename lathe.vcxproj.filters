@@ -6631,6 +6631,9 @@
     <Filter Include="src\workshop\toolbar">
       <UniqueIdentifier>{EEA65B63-3747-0588-EAFE-5AC4523243DB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\tooling">
+      <UniqueIdentifier>{B42DEDCD-313A-C44F-C711-8ADD213C52DC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\trailing">
       <UniqueIdentifier>{331D5D10-4529-B057-7FD6-92C84D721227}</UniqueIdentifier>
     </Filter>
@@ -13079,6 +13082,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\toolbar\toolbar.cpp">
       <Filter>src\workshop\toolbar</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\tooling\tooling.cpp">
+      <Filter>src\workshop\tooling</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\trailing\trailing.cpp">
       <Filter>src\workshop\trailing</Filter>
@@ -19774,6 +19780,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\toolbar\toolbar.h">
       <Filter>src\workshop\toolbar</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\tooling\tooling.h">
+      <Filter>src\workshop\tooling</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\trailing\trailing.h">
       <Filter>src\workshop\trailing</Filter>

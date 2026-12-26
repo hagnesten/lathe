@@ -419,6 +419,24 @@ Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the 
 | `workspace_save name=Mine` | Saves the arrangement as `Mine.workspace` in the `workspaces` folder of Lathe's settings |
 | `component_show type=arrive_3d` | Opens one component of the selected entity in the inspector and folds its others away |
 
+### The tool bar
+
+The buttons left and right of the play buttons are yours to choose. Right click the tool bar:
+
+| Entry | Does |
+| --- | --- |
+| Move left, Move right | Moves the button under the pointer, past the play buttons too |
+| Show its name | Puts its name beside its picture |
+| Take off tool bar | Removes it |
+| Choose buttons... | Opens the Shortcuts view. Pick any action there and press Add to tool bar |
+| A saved tool bar | Shows its buttons |
+| Save tool bar... | Keeps the buttons under a name |
+| Reset tool bar | Puts Create, Undo, Redo, Build and Ship back |
+
+A button does what the action's shortcut would do: it works on what is selected. It is hidden while its action cannot run at all, such as Ship while the game plays, and the last ones are left out when the window is too narrow. An action that has to be given something is added with it from the console: `toolbar_add line="object_make kind=cube" side=right words=on`. The other actions are `toolbar_move`, `toolbar_remove`, `toolbar_use`, `toolbar_save` and `toolbar_reset`.
+
+The tool bar and the saved ones are in the `toolbars` folder of Lathe's settings, for every project on this computer.
+
 A workspace file names the arrangement and writes the tree from the top, a split before its two sides:
 
 ```

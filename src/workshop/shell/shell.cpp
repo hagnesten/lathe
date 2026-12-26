@@ -78,6 +78,11 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.zoom = &made.zoom;
 	at.handles = &made.handles;
 	at.recall = &made.recall;
+	at.bar = &made.bar;
+
+	if ( made.bar.buttons.empty ( ) && made.bar.name.empty ( ) )
+		tooling_standard ( made.bar );
+
 	at.brush = &made.scene.brush;
 	at.weights = &made.scene.weights;
 	at.molds = &made.scene.molds;
@@ -372,6 +377,9 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	if ( made.context.open && ( ui.keys.escape || ( ( started || ( ui.pointer.right && !ui.was_right ) ) && !gui::nodes_over_block ( ui ) ) ) )
 		made.context.open = false;
 
+	if ( made.bar_menu.open && ( ui.keys.escape || ( ( started || ( ui.pointer.right && !ui.was_right ) ) && !gui::nodes_over_block ( ui ) ) ) )
+		made.bar_menu.open = false;
+
 	if ( made.finder.open && made.finder.shown && ( ui.keys.escape || ( started && !gui::nodes_over_block ( ui ) ) ) ) {
 
 		made.finder.open = false;
@@ -408,6 +416,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_windows ( made );
 	shell_menu_drop ( made );
 	shell_context_menu ( made );
+	shell_tools_menu ( made );
 	shell_finder ( made );
 	views_adding ( made );
 	views_tabbing ( made );

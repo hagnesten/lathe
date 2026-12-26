@@ -73,6 +73,19 @@ void workshop::views_shortcuts ( shell& made ) {
 	if ( picked && !( picked->shortcut == picked->standard ) && shell_button ( made, "Reset", "shortcut_reset" ) )
 		pending = action_line ( "shortcut_reset" ).text ( "action", picked->name ).take ( );
 
+	stock::text why;
+
+	if ( picked && tooling_find ( made.bar, picked->name.get ( ) ) >= 0 ) {
+
+		if ( shell_button ( made, "Take off tool bar", "toolbar_remove" ) )
+			pending = action_line ( "toolbar_remove" ).text ( "line", picked->name ).take ( );
+
+	} else if ( picked && tooling_runs ( *picked, picked->name, why ) && shell_button ( made, "Add to tool bar", "toolbar_add" ) ) {
+
+		pending = action_line ( "toolbar_add" ).text ( "line", picked->name ).take ( );
+
+	}
+
 	if ( changed && shell_button ( made, "Reset all", "shortcut_reset" ) )
 		pending = stock::text ( "shortcut_reset" );
 

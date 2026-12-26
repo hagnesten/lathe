@@ -6,6 +6,7 @@
 #include "gui/widgets/floating/floating.h"
 #include "os/files/folders/folders.h"
 #include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/menu/menu.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/slider/slider.h"
@@ -52,6 +53,7 @@ void workshop::shell_bar ( shell& made ) {
 	gui::context& ui = made.ui;
 
 	shell_caption ( made );
+	made.bar_places.clear ( );
 
 	int32_t tools = gui::row ( ui, "tools" );
 
@@ -62,6 +64,26 @@ void workshop::shell_bar ( shell& made ) {
 	shell_tools_play ( made );
 	shell_tools_game ( made );
 	gui::end ( ui );
+
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ tools ].id );
+
+	if ( made.hub || !ui.pointer.right || ui.was_right || !before || !gui::nodes_hit ( ui.pointer, *before ) || gui::nodes_over_block ( ui ) )
+		return;
+
+	made.bar_menu.open = true;
+	made.bar_menu.x = ui.pointer.x;
+	made.bar_menu.y = ui.pointer.y;
+	made.bar_menu.line = stock::text ( );
+	tooling_names ( made.at ? made.at->bars : stock::text ( ), made.bar_menu.names );
+
+	for ( const tool_place& one : made.bar_places ) {
+
+		const gui::node* place = gui::nodes_before ( ui, one.node );
+
+		if ( place && gui::nodes_hit ( ui.pointer, *place ) )
+			made.bar_menu.line = one.line;
+
+	}
 
 }
 
@@ -150,28 +172,181 @@ void workshop::shell_tools_edit ( shell& made ) {
 
 		}
 
-	} else {
+	}
 
-		if ( shell_tool ( made, "Create", "entity_create", gui::glyph::ADD, gui::tone::NONE ) ) {
+	shell_tools_own ( made, left, false );
+	gui::end ( ui );
 
-			action_line line ( "entity_create" );
+}
 
-			if ( made.selected )
-				line.entity ( "parent", made.selected );
+const char* workshop::shell_tools_words ( const shell& made, const action_definition& one ) {
 
-			shell_act ( made, line );
+	if ( one.name == "entity_create" )
+		return "Create";
 
-		}
+	if ( one.name == "game_build" )
+		return made.code.building ? "Building" : "Build";
 
-		if ( shell_icon_tool ( made, "Undo", "edit_undo", gui::glyph::UNDO, gui::tone::NONE ) )
-			shell_act ( made, "edit_undo" );
+	return one.name == "game_ship" ? "Ship" : one.title.get ( );
 
-		if ( shell_icon_tool ( made, "Redo", "edit_redo", gui::glyph::REDO, gui::tone::NONE ) )
-			shell_act ( made, "edit_redo" );
+}
+
+void workshop::shell_tools_own ( shell& made, int32_t row, bool right ) {
+
+	gui::context& ui = made.ui;
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ row ].id );
+	float room = before && before->width > 0.0f ? before->width - ( right ? SHELL_TOOL_ROOM : 0.0f ) : SHELL_TOOL_ROOM * 4.0f;
+	stock::list < tool_button > shown = made.bar.buttons;
+
+	for ( const tool_button& button : shown ) {
+
+		stock::text name = tooling_action ( button.line );
+		const action_definition* one = made.registry && button.right == right ? actions_find ( *made.registry, name.get ( ) ) : nullptr;
+
+		if ( !one || !made.at )
+			continue;
+
+		bool builds = one->name == "game_build";
+		bool hidden = ( ( one->needs & ACTION_NEEDS_PROJECT ) && !made.at->game ) || ( builds && ( !made.at->game || !made.at->build ) ) || ( one->name == "game_ship" && !made.at->game );
+
+		hidden = hidden || ( made.play.playing && !builds && ( one->needs & ( ACTION_NEEDS_STOPPED | ACTION_NEEDS_DOCUMENT ) ) ) || ( made.play.playing && one->name == "game_ship" );
+
+		if ( hidden )
+			continue;
+
+		gui::glyph shape = shell_action_glyph ( *one, tooling_choice ( button.line ) );
+		const char* words = shell_tools_words ( made, *one );
+		bool wide = button.words || shape == gui::glyph::BLANK;
+
+		room -= wide ? SHELL_TOOL_WORDS + SHELL_TOOL_LETTER * static_cast < float > ( stock::text ( words ).size ( ) ) : SHELL_TOOL_SIDE + SHELL_TOOL_GAP;
+
+		if ( room < 0.0f )
+			break;
+
+		int32_t at = ui.nodes.count ( );
+		bool clicked = false;
+
+		gui::column ( ui, button.line.get ( ) );
+		ui.nodes [ at ].want_height = SHELL_TOOL_SIDE;
+
+		if ( wide && shape == gui::glyph::BLANK )
+			clicked = shell_button ( made, words, one->name.get ( ) );
+		else if ( wide )
+			clicked = shell_tool ( made, words, one->name.get ( ), shape, gui::tone::NONE );
+		else
+			clicked = shell_icon_tool ( made, words, one->name.get ( ), shape, gui::tone::NONE );
+
+		gui::end ( ui );
+		made.bar_places.push ( { ui.nodes [ at ].id, button.line } );
+
+		if ( clicked )
+			shell_tools_run ( made, button, *one );
 
 	}
 
+}
+
+void workshop::shell_tools_run ( shell& made, const tool_button& button, const action_definition& one ) {
+
+	if ( one.name == "game_ship" )
+		shell_show ( made, dock_view::SHIP );
+
+	if ( button.line.find ( "=" ) >= 0 ) {
+
+		shell_act ( made, button.line.get ( ) );
+
+		return;
+
+	}
+
+	if ( made.chosen.count ( ) > 1 && !one.many.empty ( ) ) {
+
+		shell_act ( made, one.many.get ( ) );
+
+		return;
+
+	}
+
+	action_line line ( one.name.get ( ) );
+
+	if ( one.name == "entity_create" && made.selected )
+		line.entity ( "parent", made.selected );
+
+	for ( const action_argument& argument : one.arguments )
+		if ( argument.required && argument.kind == argument_kind::ENTITY && argument.name == "id" && made.selected )
+			line.entity ( "id", made.selected );
+
+	shell_act ( made, line );
+
+}
+
+void workshop::shell_tools_menu ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	tool_menu& menu = made.bar_menu;
+
+	if ( !menu.open )
+		return;
+
+	int32_t found = tooling_find ( made.bar, menu.line.get ( ) );
+	stock::text picked;
+	bool choosing = false;
+	bool saving = false;
+	int32_t drop = gui::overlay ( ui, "tool bar menu", menu.x, menu.y, 0.0f, 0.0f, gui::tone::RAISED );
+
+	ui.nodes [ drop ].padding = made.look.space_small;
+	gui::blocking ( ui, drop );
+	gui::size ( ui, gui::column ( ui, "least" ), MENU_LEAST_WIDTH, 0.0f );
 	gui::end ( ui );
+
+	if ( found >= 0 ) {
+
+		const tool_button& one = made.bar.buttons [ found ];
+
+		if ( gui::menu_item ( ui, "left", "Move left", "", true ) )
+			picked = action_line ( "toolbar_move" ).text ( "line", one.line ).text ( "way", "left" ).take ( );
+
+		if ( gui::menu_item ( ui, "right", "Move right", "", true ) )
+			picked = action_line ( "toolbar_move" ).text ( "line", one.line ).text ( "way", "right" ).take ( );
+
+		if ( gui::menu_item ( ui, "words", one.words ? "Hide its name" : "Show its name", "", true ) )
+			picked = action_line ( "toolbar_add" ).text ( "line", one.line ).text ( "side", one.right ? "right" : "left" ).text ( "words", one.words ? "off" : "on" ).take ( );
+
+		if ( gui::menu_item ( ui, "remove", "Take off tool bar", "", true ) )
+			picked = action_line ( "toolbar_remove" ).text ( "line", one.line ).take ( );
+
+	}
+
+	choosing = gui::menu_item ( ui, "choose", "Choose buttons...", "", true );
+
+	for ( int32_t i = 0; i < menu.names.count ( ); i++ )
+		if ( gui::menu_item ( ui, "saved", menu.names [ i ].get ( ), "", !( menu.names [ i ] == made.bar.name ), i ) )
+			picked = action_line ( "toolbar_use" ).text ( "name", menu.names [ i ] ).take ( );
+
+	saving = gui::menu_item ( ui, "save", "Save tool bar...", "", true );
+
+	if ( gui::menu_item ( ui, "reset", "Reset tool bar", "", true ) )
+		picked = stock::text ( "toolbar_reset" );
+
+	gui::end ( ui );
+
+	if ( picked.empty ( ) && !choosing && !saving )
+		return;
+
+	menu.open = false;
+
+	if ( choosing )
+		shell_show ( made, dock_view::SHORTCUTS );
+
+	if ( saving ) {
+
+		made.console_wants = stock::text ( "toolbar_save name=" );
+		shell_show ( made, dock_view::CONSOLE );
+
+	}
+
+	if ( !picked.empty ( ) )
+		shell_act ( made, picked.get ( ) );
 
 }
 
@@ -222,15 +397,7 @@ void workshop::shell_tools_game ( shell& made ) {
 	gui::grow ( ui, gui::column ( ui, "space" ), 1.0f );
 	gui::end ( ui );
 
-	if ( made.at && made.at->game && made.at->build && shell_tool ( made, made.code.building ? "Building" : "Build", "game_build", gui::glyph::CODE, gui::tone::NONE ) )
-		shell_act ( made, "game_build" );
-
-	if ( !made.play.playing && made.at && made.at->game && shell_tool ( made, "Ship", "game_ship", gui::glyph::SHIP, gui::tone::NONE ) ) {
-
-		shell_show ( made, dock_view::SHIP );
-		shell_act ( made, "game_ship" );
-
-	}
+	shell_tools_own ( made, right, true );
 
 	if ( !made.hub )
 		shell_workspaces ( made );
