@@ -855,9 +855,14 @@ bool shade::emit_spirv ( checker& state, function* entry, reflection& reflect, s
 
 	}
 
+	if ( out.ray_query )
+		start.op ( SPIRV_OP_CAPABILITY, SPIRV_CAPABILITY_RAY_QUERY );
+
+	if ( out.demotes )
+		start.op ( SPIRV_OP_CAPABILITY, SPIRV_CAPABILITY_DEMOTE );
+
 	if ( out.ray_query ) {
 
-		start.op ( SPIRV_OP_CAPABILITY, SPIRV_CAPABILITY_RAY_QUERY );
 		start.begin ( SPIRV_OP_EXTENSION );
 		start.put_text ( "SPV_KHR_ray_query" );
 		start.end ( );
@@ -866,7 +871,6 @@ bool shade::emit_spirv ( checker& state, function* entry, reflection& reflect, s
 
 	if ( out.demotes ) {
 
-		start.op ( SPIRV_OP_CAPABILITY, SPIRV_CAPABILITY_DEMOTE );
 		start.begin ( SPIRV_OP_EXTENSION );
 		start.put_text ( "SPV_EXT_demote_to_helper_invocation" );
 		start.end ( );
