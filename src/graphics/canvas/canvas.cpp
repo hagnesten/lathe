@@ -1683,6 +1683,23 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 			if ( !skies_load ( paint.meshes, list, paint.scenes [ s ].view.light.sky_picture ) )
 				notes_say ( paint.meshes.said, paint.meshes.sky_problem );
 
+	if ( paint.scene_count > 0 ) {
+
+		int32_t fewer [ MESH_PICTURE_GROUPS ];
+
+		for ( int32_t g = 0; g < MESH_PICTURE_GROUPS; g++ ) {
+
+			fewer [ g ] = paint.scenes [ 0 ].view.light.fewer [ g ];
+
+			for ( int32_t s = 1; s < paint.scene_count; s++ )
+				fewer [ g ] = stock::min ( fewer [ g ], paint.scenes [ s ].view.light.fewer [ g ] );
+
+		}
+
+		meshes_fewer ( paint.meshes, fewer );
+
+	}
+
 	fine = fine && lampshades_load ( paint.meshes, list ) && stowing_upload ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && showing_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
 
 	still_order* still = paint.still;

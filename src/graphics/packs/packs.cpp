@@ -54,6 +54,8 @@ bool graphics::packs_open ( const stock::list < uint8_t >& source, bool shown, i
 		return false;
 
 	out.mips = read.mips;
+	out.whole = read.whole;
+	out.group = read.group;
 
 	if ( shown )
 		return image::recode ( out, true );

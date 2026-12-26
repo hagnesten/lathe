@@ -585,7 +585,11 @@ namespace world {
 		ROWS_FIELD ( lathe::quality_3d, focus, .tip = "Own: whether what is out of focus blurs" ),
 		ROWS_FIELD ( lathe::quality_3d, motion, .tip = "Own: whether what moves blurs" ),
 		ROWS_FIELD ( lathe::quality_3d, rays, .least = 0.0, .most = 1.0, .tip = "Own: the finest that mirrors and spilled light send rays; 0 sends none" ),
-		ROWS_FIELD ( lathe::quality_3d, slanted, .least = 1.0, .most = 16.0, .tip = "Own: how many times a picture is read along a surface seen at a slant, in powers of two; 1 lets floors blur in the distance" )
+		ROWS_FIELD ( lathe::quality_3d, slanted, .least = 1.0, .most = 16.0, .tip = "Own: how many times a picture is read along a surface seen at a slant, in powers of two; 1 lets floors blur in the distance" ),
+		ROWS_FIELD ( lathe::quality_3d, halve_world, .least = 0.0, .most = 4.0, .tip = "Own: how many times the pictures of the world, and those inside model files, are halved in size" ),
+		ROWS_FIELD ( lathe::quality_3d, halve_character, .least = 0.0, .most = 4.0, .tip = "Own: how many times the pictures of characters are halved in size" ),
+		ROWS_FIELD ( lathe::quality_3d, halve_weapon, .least = 0.0, .most = 4.0, .tip = "Own: how many times the pictures of weapons are halved in size" ),
+		ROWS_FIELD ( lathe::quality_3d, halve_effect, .least = 0.0, .most = 4.0, .tip = "Own: how many times the pictures of effects are halved in size" )
 
 	};
 

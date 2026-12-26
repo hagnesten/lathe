@@ -5,6 +5,7 @@
 #include "play/drawing/drawing.h"
 
 #define QUALITY_RING_LEAST 256
+#define QUALITY_FEWER_MOST 4
 
 namespace play {
 

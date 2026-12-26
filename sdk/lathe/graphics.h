@@ -486,6 +486,10 @@ namespace lathe {
 		bool motion = true;
 		float rays = 1.0f;
 		int32_t slanted = 16;
+		int32_t halve_world = 0;
+		int32_t halve_character = 0;
+		int32_t halve_weapon = 0;
+		int32_t halve_effect = 0;
 
 	};
 

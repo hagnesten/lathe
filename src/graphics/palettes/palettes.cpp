@@ -308,8 +308,8 @@ int32_t graphics::palettes_merge ( mesh_drawer& drawer, const solid_batch& of ) 
 	for ( int32_t m = 0; m < drawer.kept_looks.count ( ); m++ ) {
 
 		const material_slot* look = m > 0 ? materials_find ( drawer, of.materials [ m ] ) : nullptr;
-		bool repeats = !look || look->look.edges != models::material_edges::CLAMP;
-		bool merges = repeats && drawer.kept_looks [ m ].value && drawer.kept_pipelines [ m ].value == plain.value;
+		bool plainly = !look || meshes_filter ( drawer, look->pictures [ 0 ], look->look.edges == models::material_edges::CLAMP, false ).value == drawer.picture_filter.value;
+		bool merges = plainly && drawer.kept_looks [ m ].value && drawer.kept_pipelines [ m ].value == plain.value;
 
 		state.merged.push ( merges );
 

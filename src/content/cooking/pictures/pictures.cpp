@@ -34,9 +34,17 @@ bool content::pictures_cook ( const uint8_t* bytes, int64_t size, const stock::l
 		if ( name == "mips" )
 			made.mips = one.value == "sharp" ? image::mip_way::SHARP : one.value == "none" ? image::mip_way::NONE : image::mip_way::EVEN;
 
+		if ( name == "filter" )
+			made.whole = one.value == "pixels";
+
+		if ( name == "group" )
+			made.group = one.value == "character" ? image::picture_group::CHARACTER : one.value == "weapon" ? image::picture_group::WEAPON : one.value == "effect" ? image::picture_group::EFFECT : image::picture_group::WORLD;
+
 	}
 
 	image::mip_way mips = made.mips;
+	image::picture_group group = made.group;
+	bool whole = made.whole;
 
 	why = stock::text ( "the picture is too large for its settings" );
 
@@ -64,6 +72,8 @@ bool content::pictures_cook ( const uint8_t* bytes, int64_t size, const stock::l
 		return false;
 
 	made.mips = mips;
+	made.group = group;
+	made.whole = whole;
 	why = stock::text ( );
 	image::pressed_write ( made, out );
 

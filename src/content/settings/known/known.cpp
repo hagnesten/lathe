@@ -9,6 +9,8 @@ const content::known_setting content::known_settings [ KNOWN_SETTINGS ] = {
 	{ asset_kind::PICTURE, "green", "Turn green over", "For a normal map made with up the other way", { "no", "yes" } },
 	{ asset_kind::PICTURE, "color", "Colors are", "What the numbers in the file mean: sRGB, as in nearly every picture, or light itself, as some tools write", { "file", "srgb", "linear" } },
 	{ asset_kind::PICTURE, "mips", "Smaller copies", "What a material shows from farther away: averages, averages made sharper, or none, for pixels that must stay whole", { "even", "sharp", "none" } },
+	{ asset_kind::PICTURE, "filter", "Seen up close", "What a material shows where a pixel of the picture covers many of the screen: colors that run into each other, or pixels with hard edges", { "smooth", "pixels" } },
+	{ asset_kind::PICTURE, "group", "Belongs to", "What the picture is for in a scene; a quality level can make the pictures of one kind smaller", { "world", "character", "weapon", "effect" } },
 	{ asset_kind::SOUND, "channels", "Channels", "One mixes every channel into one", { "all", "one" } },
 	{ asset_kind::SOUND, "rate", "Highest rate", "Samples a second; a faster sound is resampled to it", { "full", "8000", "11025", "16000", "22050", "32000", "44100" } },
 	{ asset_kind::SOUND, "level", "Raise to full level", "Makes the loudest sample 1 dB below the top", { "no", "yes" } },

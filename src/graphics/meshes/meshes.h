@@ -65,6 +65,8 @@
 #define MESH_STAGE_ADDED 2
 #define MESH_STAGES 3
 #define MESH_SLANTS 5
+#define MESH_PICTURE_GROUPS 4
+#define MESH_FEWER_SIDE 64
 #define MESH_LAMPS_MOST 4096
 #define MESH_LAMP_BYTES 96
 #define MESH_LIGHT_HEAD_BYTES 768
@@ -275,6 +277,9 @@ namespace graphics {
 		stock::list < live_piece > pieces;
 		int32_t live_levels = 0;
 		int32_t kept_levels = 0;
+		bool whole = false;
+		image::picture_group group = image::picture_group::WORLD;
+		int32_t fewer = 0;
 		picture_sight sight;
 
 	};
@@ -340,6 +345,7 @@ namespace graphics {
 		int32_t ring_size = MESH_RING_SIZE;
 		float quality = 2.0f;
 		int32_t slanted = 1;
+		int32_t fewer [ MESH_PICTURE_GROUPS ] = { };
 		double origin [ 3 ] = { 0.0, 0.0, 0.0 };
 		float time = 0.0f;
 		float shadow_matrices [ MESH_RINGS ] [ 16 ] = { };
@@ -576,6 +582,10 @@ namespace graphics {
 		gpu::sampler picture_clamp;
 		gpu::sampler slant_filters [ MESH_SLANTS ];
 		gpu::sampler slant_clamps [ MESH_SLANTS ];
+		gpu::sampler whole_filters [ MESH_SLANTS ];
+		gpu::sampler whole_clamps [ MESH_SLANTS ];
+		int32_t slant = 0;
+		int32_t fewer [ MESH_PICTURE_GROUPS ] = { };
 		bool white_filled = false;
 		stock::list < mesh_material_set > materials;
 		stock::list < material_slot > looks;
@@ -628,6 +638,12 @@ namespace graphics {
 	void meshes_looks_begin ( mesh_drawer& drawer, gpu::format color, gpu::format depth );
 
 	void meshes_slant ( mesh_drawer& drawer, int32_t most );
+
+	gpu::sampler meshes_filter ( const mesh_drawer& drawer, stock::name picture, bool clamps, bool casters_only );
+
+	void meshes_fewer ( mesh_drawer& drawer, const int32_t* fewer );
+
+	int32_t meshes_fewer_levels ( int32_t width, int32_t height, int32_t levels, int32_t fewer );
 
 	bool meshes_pictures_begin ( mesh_drawer& drawer );
 
@@ -779,19 +795,19 @@ namespace graphics {
 
 	float meshes_parts_cut ( const stock::list < models::model_part >& parts, int32_t image );
 
-	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing, image::picture* ready = nullptr, float cut = 0.0f );
+	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing, int32_t fewer, image::picture* ready = nullptr, float cut = 0.0f );
 
-	gpu::texture meshes_picture_send ( mesh_drawer& drawer, gpu::commands list, gpu::format pixels, int32_t width, int32_t height, const stock::list < const uint8_t* >& levels );
+	gpu::texture meshes_picture_send ( mesh_drawer& drawer, gpu::commands list, gpu::format pixels, int32_t width, int32_t height, const stock::list < const uint8_t* >& levels, int32_t fewer );
 
-	gpu::texture meshes_picture_packed ( mesh_drawer& drawer, gpu::commands list, const packed_picture& packed );
+	gpu::texture meshes_picture_packed ( mesh_drawer& drawer, gpu::commands list, const packed_picture& packed, int32_t fewer );
 
 	void meshes_picture_drop ( mesh_drawer& drawer, gpu::texture& which );
 
-	void meshes_picture_take ( mesh_drawer& drawer, gpu::commands list, stock::text& packing, gpu::texture& texture );
+	void meshes_picture_take ( mesh_drawer& drawer, gpu::commands list, stock::text& packing, gpu::texture& texture, int32_t fewer );
 
 	void meshes_packs_take ( mesh_drawer& drawer, gpu::commands list );
 
-	gpu::texture meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain, float cut = 0.0f );
+	gpu::texture meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain, int32_t fewer = 0, float cut = 0.0f );
 
 	float meshes_layers ( uint32_t mask );
 

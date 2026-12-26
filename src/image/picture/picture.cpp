@@ -69,7 +69,7 @@ image::picture::picture ( const picture& other ) {
 
 }
 
-image::picture::picture ( picture&& other ) : pixels ( other.pixels ), width ( other.width ), height ( other.height ), form ( other.form ), srgb ( other.srgb ), premultiplied ( other.premultiplied ), mips ( other.mips ) {
+image::picture::picture ( picture&& other ) : pixels ( other.pixels ), width ( other.width ), height ( other.height ), form ( other.form ), srgb ( other.srgb ), premultiplied ( other.premultiplied ), mips ( other.mips ), whole ( other.whole ), group ( other.group ) {
 
 	other.pixels = nullptr;
 	other.width = 0;
@@ -99,9 +99,7 @@ image::picture& image::picture::operator = ( const picture& other ) {
 
 	}
 
-	srgb = other.srgb;
-	premultiplied = other.premultiplied;
-	mips = other.mips;
+	flags_from ( other );
 
 	return *this;
 
@@ -117,9 +115,7 @@ image::picture& image::picture::operator = ( picture&& other ) {
 	width = other.width;
 	height = other.height;
 	form = other.form;
-	srgb = other.srgb;
-	premultiplied = other.premultiplied;
-	mips = other.mips;
+	flags_from ( other );
 	other.pixels = nullptr;
 	other.width = 0;
 	other.height = 0;
@@ -210,6 +206,8 @@ void image::picture::flags_from ( const picture& other ) {
 	srgb = other.srgb;
 	premultiplied = other.premultiplied;
 	mips = other.mips;
+	whole = other.whole;
+	group = other.group;
 
 }
 

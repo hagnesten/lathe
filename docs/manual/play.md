@@ -1307,13 +1307,15 @@ One entity with a `quality_3d` sets how much every camera of the scene spends, s
 | `own` | `scale` | `samples` | `shadows` | `detail` | `materials` | `slanted` | what is off among `creases`, `mirrors`, `focus` and `motion`; `rays` is the finest that mirrors and bounced light send them |
 | `device` | | | | | | | what the graphics card is too slow for, see [below](#levels-for-each-computer) |
 
-A level only takes away: each camera keeps its own settings, and the size multiplies the `scale` of its [`resolution_3d`](#resolution). `temporal` stays as it is at every level, for it costs a single sample. What every level needs is compiled before the first frame, so changing it in play does not hold the game up beyond making pictures of the new sizes. The Scene view shows everything at any level.
+A level only takes away: each camera keeps its own settings, and the size multiplies the `scale` of its [`resolution_3d`](#resolution). `temporal` stays as it is at every level, for it costs a single sample. What every level needs is compiled before the first frame, so changing it in play does not hold the game up beyond making pictures of the new sizes, and loading the scene's own pictures again where the levels keep them at other sizes. The Scene view shows everything at any level.
 
 `Materials` is what a graph's [`quality` node](materials.md#material-graphs) and `at.quality` in [code](materials.md#painted-by-code) choose by, so a material can leave out its dearest pictures and patterns on a slower machine.
 
 `Slanted pictures` is how many times a material's picture may be read along its length where the camera sees it at a slant, such as a road that runs into the distance. Read once, it blurs a few steps ahead, for the only smaller copy that does not flicker is too coarse; with 16 reads its lines stay clear to the end. It is 1, 2, 4, 8 or 16, and only surfaces that lean away take more than one.
 
 ![A courtyard between columns whose tiled floor stays clear all the way to the door, with a quality level of its own in the Inspector](../media/slanted-pictures.png)
+
+A level can also keep a scene's pictures smaller, so they fit in the memory of a small graphics card: each time a picture is halved it takes a quarter of the room. The `group` in a picture's [import settings](importing.md) says what it is for, and `halve_world`, `halve_character`, `halve_weapon` and `halve_effect` of `own` say how many times the pictures of each group are halved, up to 4. `low` halves all but those of weapons once, for a weapon is seen up close; the other levels keep them whole. Pictures inside model files count as `world`. No picture goes below 64 pixels on its longer side, and one without smaller copies stays as it is. While views of several levels are open, pictures are as large as the finest of them asks.
 
 #### Levels for each computer
 

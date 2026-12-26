@@ -109,6 +109,16 @@ namespace image {
 
 	};
 
+	enum class picture_group : int32_t {
+
+		WORLD,
+		CHARACTER,
+		WEAPON,
+		EFFECT,
+		COUNT
+
+	};
+
 	struct picture {
 
 		uint8_t* pixels = nullptr;
@@ -118,6 +128,8 @@ namespace image {
 		bool srgb = true;
 		bool premultiplied = false;
 		mip_way mips = mip_way::EVEN;
+		bool whole = false;
+		picture_group group = picture_group::WORLD;
 
 		picture ( ) = default;
 

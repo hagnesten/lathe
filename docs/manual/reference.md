@@ -1413,6 +1413,10 @@ The quality level of the whole scene
 | `motion` | `bool` | `true` | Own: whether what moves blurs |
 | `rays` | `float` | `1.0f` | Own: the finest that mirrors and spilled light send rays; 0 sends none (0.0 to 1.0) |
 | `slanted` | `int32_t` | `16` | Own: how many times a picture is read along a surface seen at a slant, in powers of two; 1 lets floors blur in the distance (1.0 to 16.0) |
+| `halve_world` | `int32_t` | `0` | Own: how many times the pictures of the world, and those inside model files, are halved in size (0.0 to 4.0) |
+| `halve_character` | `int32_t` | `0` | Own: how many times the pictures of characters are halved in size (0.0 to 4.0) |
+| `halve_weapon` | `int32_t` | `0` | Own: how many times the pictures of weapons are halved in size (0.0 to 4.0) |
+| `halve_effect` | `int32_t` | `0` | Own: how many times the pictures of effects are halved in size (0.0 to 4.0) |
 
 ### quality_for_card
 

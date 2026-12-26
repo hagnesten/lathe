@@ -37,6 +37,7 @@
 #include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
 #include "image/decoding/decoding.h"
+#include "image/pressed/pressed.h"
 #include "graphics/pictures/pictures.h"
 #include "graphics/palettes/palettes.h"
 #include "stock/strings/writer/writer.h"
@@ -1260,7 +1261,7 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 		}
 
-		if ( one.failed || ( one.uploaded && ( one.live_version != 0 || one.made == one.how ) ) )
+		if ( one.failed || ( one.uploaded && ( one.live_version != 0 || ( one.made == one.how && one.fewer == drawer.fewer [ static_cast < int32_t > ( one.group ) ] ) ) ) )
 			continue;
 
 		tools::mark_scope loading ( one.path.get ( ), tools::mark_group::LOAD );
@@ -1272,6 +1273,7 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 			drawer.loads++;
 			one.made = one.how;
+			one.fewer = drawer.fewer [ static_cast < int32_t > ( one.group ) ];
 			meshes_picture_drop ( drawer, one.texture );
 
 			if ( slices_make ( drawer.content_root, sliced, cut, one.problem ) ) {
@@ -1302,6 +1304,7 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 		drawer.loads++;
 		one.made = one.how;
+		one.fewer = drawer.fewer [ static_cast < int32_t > ( one.group ) ];
 		one.held = held == content::held_state::READY;
 		meshes_picture_drop ( drawer, one.texture );
 
@@ -1355,7 +1358,14 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 		}
 
-		one.texture = meshes_picture ( drawer, list, read, one.shown, one.how, one.packing, ready ? &plain : nullptr );
+		image::picture facts;
+
+		image::pressed_facts ( read.bytes.data ( ), read.bytes.count ( ), facts );
+		plain.mips = facts.mips;
+		one.whole = facts.whole;
+		one.group = facts.group;
+		one.fewer = drawer.fewer [ static_cast < int32_t > ( one.group ) ];
+		one.texture = meshes_picture ( drawer, list, read, one.shown, one.how, one.packing, one.fewer, ready ? &plain : nullptr );
 		one.uploaded = one.texture.value != 0;
 		one.failed = !one.uploaded;
 
@@ -1476,7 +1486,9 @@ gpu::bind_set graphics::meshes_item_set ( mesh_drawer& drawer, const mesh_item& 
 
 	const gpu::texture pictures [ MESH_MATERIAL_PICTURES ] = { picture, drawer.flat, drawer.white, drawer.white, drawer.white };
 
-	return casters_only ? shadows_material ( drawer, picture, drawer.plain_values, drawer.slant_filters [ 0 ] ) : meshes_material_set ( drawer, pictures, drawer.plain_values, drawer.picture_filter );
+	gpu::sampler filter = meshes_filter ( drawer, item.picture, false, casters_only );
+
+	return casters_only ? shadows_material ( drawer, picture, drawer.plain_values, filter ) : meshes_material_set ( drawer, pictures, drawer.plain_values, filter );
 
 }
 
@@ -1790,7 +1802,7 @@ bool graphics::meshes_files_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 			stock::text packing;
 
-			one.pictures.push ( meshes_picture ( drawer, list, one.data.images [ p ], meshes_parts_show ( one.parts, p ), models::material_packing::FINE, packing, nullptr, meshes_parts_cut ( one.parts, p ) ) );
+			one.pictures.push ( meshes_picture ( drawer, list, one.data.images [ p ], meshes_parts_show ( one.parts, p ), models::material_packing::FINE, packing, drawer.fewer [ 0 ], nullptr, meshes_parts_cut ( one.parts, p ) ) );
 			one.packing.push ( stock::move ( packing ) );
 
 		}
@@ -2362,7 +2374,7 @@ float graphics::meshes_parts_cut ( const stock::list < models::model_part >& par
 
 }
 
-gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing, image::picture* ready, float cut ) {
+gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing, int32_t fewer, image::picture* ready, float cut ) {
 
 	image::picture read;
 	packed_picture packed;
@@ -2378,12 +2390,12 @@ gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list,
 		key = packs_key ( image.bytes, shown, how, blocks, cut );
 
 	if ( !key.empty ( ) && packs_find ( *drawer.packs, key, packed ) )
-		return meshes_picture_packed ( drawer, list, packed );
+		return meshes_picture_packed ( drawer, list, packed, fewer );
 
 	if ( !ready && !packs_open ( image.bytes, shown, read ) )
 		return gpu::texture ( );
 
-	gpu::texture made = meshes_picture_plain ( drawer, list, ready ? *ready : read, cut );
+	gpu::texture made = meshes_picture_plain ( drawer, list, ready ? *ready : read, fewer, cut );
 
 	if ( made.value && !key.empty ( ) && drawer.packs->count > 0 ) {
 
@@ -2397,7 +2409,7 @@ gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list,
 
 }
 
-gpu::texture graphics::meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain, float cut ) {
+gpu::texture graphics::meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain, int32_t fewer, float cut ) {
 
 	stock::list < image::picture > levels;
 	stock::list < const uint8_t* > from;
@@ -2408,11 +2420,11 @@ gpu::texture graphics::meshes_picture_plain ( mesh_drawer& drawer, gpu::commands
 	for ( const image::picture& level : levels )
 		from.push ( level.pixels );
 
-	return meshes_picture_send ( drawer, list, plain.srgb ? gpu::format::RGBA8_SRGB : gpu::format::RGBA8_UNORM, plain.width, plain.height, from );
+	return meshes_picture_send ( drawer, list, plain.srgb ? gpu::format::RGBA8_SRGB : gpu::format::RGBA8_UNORM, plain.width, plain.height, from, fewer );
 
 }
 
-gpu::texture graphics::meshes_picture_packed ( mesh_drawer& drawer, gpu::commands list, const packed_picture& packed ) {
+gpu::texture graphics::meshes_picture_packed ( mesh_drawer& drawer, gpu::commands list, const packed_picture& packed, int32_t fewer ) {
 
 	const pack_head& head = packed.head;
 	image::block_kind kind = static_cast < image::block_kind > ( head.kind );
@@ -2426,17 +2438,18 @@ gpu::texture graphics::meshes_picture_packed ( mesh_drawer& drawer, gpu::command
 
 	}
 
-	return meshes_picture_send ( drawer, list, gpu::blocks_format ( kind, head.srgb != 0 ), head.width, head.height, from );
+	return meshes_picture_send ( drawer, list, gpu::blocks_format ( kind, head.srgb != 0 ), head.width, head.height, from, fewer );
 
 }
 
-gpu::texture graphics::meshes_picture_send ( mesh_drawer& drawer, gpu::commands list, gpu::format pixels, int32_t width, int32_t height, const stock::list < const uint8_t* >& levels ) {
+gpu::texture graphics::meshes_picture_send ( mesh_drawer& drawer, gpu::commands list, gpu::format pixels, int32_t width, int32_t height, const stock::list < const uint8_t* >& levels, int32_t fewer ) {
 
 	gpu::texture_desc desc;
+	int32_t first = meshes_fewer_levels ( width, height, levels.count ( ), fewer );
 
-	desc.width = width;
-	desc.height = height;
-	desc.mips = levels.count ( );
+	desc.width = gpu::texture_mip_size ( width, first );
+	desc.height = gpu::texture_mip_size ( height, first );
+	desc.mips = levels.count ( ) - first;
 	desc.pixels = pixels;
 	desc.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
 	desc.name = "model picture";
@@ -2444,8 +2457,8 @@ gpu::texture graphics::meshes_picture_send ( mesh_drawer& drawer, gpu::commands 
 	gpu::texture made = gpu::texture_make ( drawer.on, desc );
 	bool sent = made.value != 0;
 
-	for ( int32_t level = 0; sent && level < levels.count ( ); level++ )
-		sent = gpu::upload_to_texture ( list, made, level, 0, levels [ level ], 0 );
+	for ( int32_t level = first; sent && level < levels.count ( ); level++ )
+		sent = gpu::upload_to_texture ( list, made, level - first, 0, levels [ level ], 0 );
 
 	if ( sent )
 		return made;
@@ -2468,14 +2481,14 @@ void graphics::meshes_picture_drop ( mesh_drawer& drawer, gpu::texture& which ) 
 
 }
 
-void graphics::meshes_picture_take ( mesh_drawer& drawer, gpu::commands list, stock::text& packing, gpu::texture& texture ) {
+void graphics::meshes_picture_take ( mesh_drawer& drawer, gpu::commands list, stock::text& packing, gpu::texture& texture, int32_t fewer ) {
 
 	packed_picture packed;
 
 	if ( packing.empty ( ) || packs_step ( *drawer.packs, packing ) < pack_step::DONE )
 		return;
 
-	gpu::texture made = packs_find ( *drawer.packs, packing, packed ) ? meshes_picture_packed ( drawer, list, packed ) : gpu::texture ( );
+	gpu::texture made = packs_find ( *drawer.packs, packing, packed ) ? meshes_picture_packed ( drawer, list, packed, fewer ) : gpu::texture ( );
 
 	packing = stock::text ( );
 
@@ -2495,11 +2508,11 @@ void graphics::meshes_packs_take ( mesh_drawer& drawer, gpu::commands list ) {
 	drawer.packs_seen = drawer.packs->finished.load ( );
 
 	for ( mesh_picture_slot& one : drawer.picture_files )
-		meshes_picture_take ( drawer, list, one.packing, one.texture );
+		meshes_picture_take ( drawer, list, one.packing, one.texture, one.fewer );
 
 	for ( mesh_model_slot& one : drawer.files )
 		for ( int32_t p = 0; p < one.packing.count ( ); p++ )
-			meshes_picture_take ( drawer, list, one.packing [ p ], one.pictures [ p ] );
+			meshes_picture_take ( drawer, list, one.packing [ p ], one.pictures [ p ], drawer.fewer [ 0 ] );
 
 }
 void graphics::meshes_lamp_sets_drop ( mesh_drawer& drawer ) {
@@ -2792,8 +2805,52 @@ void graphics::meshes_slant ( mesh_drawer& drawer, int32_t most ) {
 	while ( at + 1 < MESH_SLANTS && ( 2 << at ) <= most && drawer.slant_filters [ at + 1 ].value )
 		at++;
 
+	drawer.slant = at;
 	drawer.picture_filter = drawer.slant_filters [ at ];
 	drawer.picture_clamp = drawer.slant_clamps [ at ];
+
+}
+
+gpu::sampler graphics::meshes_filter ( const mesh_drawer& drawer, stock::name picture, bool clamps, bool casters_only ) {
+
+	int32_t slant = casters_only ? 0 : drawer.slant;
+	bool whole = false;
+
+	for ( int32_t i = 0; !picture.empty ( ) && i < drawer.picture_files.count ( ); i++ )
+		whole = whole || ( drawer.picture_files [ i ].path == picture && drawer.picture_files [ i ].whole );
+
+	if ( whole )
+		return clamps ? drawer.whole_clamps [ slant ] : drawer.whole_filters [ slant ];
+
+	return clamps ? drawer.slant_clamps [ slant ] : drawer.slant_filters [ slant ];
+
+}
+
+void graphics::meshes_fewer ( mesh_drawer& drawer, const int32_t* fewer ) {
+
+	stock::list < stock::text > again;
+	bool world = drawer.fewer [ 0 ] != fewer [ 0 ];
+
+	for ( int32_t g = 0; g < MESH_PICTURE_GROUPS; g++ )
+		drawer.fewer [ g ] = fewer [ g ];
+
+	for ( const mesh_model_slot& one : drawer.files )
+		if ( world && one.uploaded && !one.pictures.empty ( ) )
+			again.push ( meshes_path ( drawer, stock::text ( one.path.get ( ) ) ) );
+
+	for ( const stock::text& path : again )
+		meshes_reload ( drawer, path );
+
+}
+
+int32_t graphics::meshes_fewer_levels ( int32_t width, int32_t height, int32_t levels, int32_t fewer ) {
+
+	int32_t first = 0;
+
+	while ( first < fewer && first + 1 < levels && stock::max ( gpu::texture_mip_size ( width, first + 1 ), gpu::texture_mip_size ( height, first + 1 ) ) >= MESH_FEWER_SIDE )
+		first++;
+
+	return first;
 
 }
 
@@ -2838,7 +2895,13 @@ bool graphics::meshes_pictures_begin ( mesh_drawer& drawer ) {
 		smooth.u = gpu::address::CLAMP;
 		smooth.v = gpu::address::CLAMP;
 		drawer.slant_clamps [ s ] = gpu::sampler_make ( drawer.on, smooth );
-		filters = filters && drawer.slant_filters [ s ].value && drawer.slant_clamps [ s ].value;
+		smooth.larger = gpu::filter::NEAREST;
+		drawer.whole_clamps [ s ] = gpu::sampler_make ( drawer.on, smooth );
+		smooth.u = gpu::address::REPEAT;
+		smooth.v = gpu::address::REPEAT;
+		drawer.whole_filters [ s ] = gpu::sampler_make ( drawer.on, smooth );
+		smooth.larger = gpu::filter::LINEAR;
+		filters = filters && drawer.slant_filters [ s ].value && drawer.slant_clamps [ s ].value && drawer.whole_filters [ s ].value && drawer.whole_clamps [ s ].value;
 
 	}
 
@@ -3051,6 +3114,8 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 		gpu::sampler_destroy ( drawer.on, drawer.slant_filters [ s ] );
 		gpu::sampler_destroy ( drawer.on, drawer.slant_clamps [ s ] );
+		gpu::sampler_destroy ( drawer.on, drawer.whole_filters [ s ] );
+		gpu::sampler_destroy ( drawer.on, drawer.whole_clamps [ s ] );
 
 	}
 

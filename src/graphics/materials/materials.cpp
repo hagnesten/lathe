@@ -660,13 +660,13 @@ gpu::bind_set graphics::materials_set ( mesh_drawer& drawer, stock::name path, b
 
 	materials_pictures ( drawer, &from, pictures );
 
-	gpu::sampler filter = from.look.edges == models::material_edges::CLAMP ? drawer.picture_clamp : drawer.picture_filter;
+	gpu::sampler filter = meshes_filter ( drawer, from.pictures [ 0 ], from.look.edges == models::material_edges::CLAMP, casters_only );
 
 	if ( !casters_only && materials_paint ( drawer, path ) >= 0 )
 		return paints_set ( drawer, from, pictures, filter );
 
 	if ( casters_only )
-		return shadows_material ( drawer, pictures [ 0 ], from.values, from.look.edges == models::material_edges::CLAMP ? drawer.slant_clamps [ 0 ] : drawer.slant_filters [ 0 ] );
+		return shadows_material ( drawer, pictures [ 0 ], from.values, filter );
 
 	return meshes_material_set ( drawer, pictures, from.values, filter );
 

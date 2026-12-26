@@ -39,6 +39,8 @@ int32_t graphics::looks_picture ( still_scene& scene, stock::name path, const ui
 	else
 		fine = fine && image::convert ( read, image::layout::RGBA32F, made.plain ) && image::recode ( made.plain, false );
 
+	made.plain.whole = read.whole;
+
 	if ( !fine )
 		looks_say ( scene, stock::writer ( ).add ( path.get ( ) ).add ( " is not a picture Lathe reads" ).take ( ) );
 
@@ -149,6 +151,11 @@ stock::vector4 graphics::looks_sample ( const still_scene& scene, const still_su
 		return which == STILL_PICTURE_BUMPS ? stock::vector4 { 0.5f, 0.5f, 1.0f, 1.0f } : stock::vector4 { 1.0f, 1.0f, 1.0f, 1.0f };
 
 	const image::picture& from = scene.pictures [ picture ].plain;
+	int32_t first = surface.pictures [ STILL_PICTURE_COLOR ];
+
+	if ( first >= 0 && scene.pictures [ first ].plain.whole )
+		return looks_texel ( from, static_cast < int32_t > ( stock::floor ( uv.x * static_cast < float > ( from.width ) ) ), static_cast < int32_t > ( stock::floor ( uv.y * static_cast < float > ( from.height ) ) ), surface.clamps, light );
+
 	float x = uv.x * static_cast < float > ( from.width ) - 0.5f;
 	float y = uv.y * static_cast < float > ( from.height ) - 0.5f;
 	int32_t left = static_cast < int32_t > ( stock::floor ( x ) );

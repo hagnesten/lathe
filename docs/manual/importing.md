@@ -20,6 +20,8 @@ A picture, sound, model or font picked in the Content view shows its import sett
 | Picture | `green` | `no`, `yes` | Turns the green channel over, for normal maps made for the other direction |
 | Picture | `color` | `file`, `srgb`, `linear` | What the numbers in the file mean where they are shown as colors: sRGB, as in nearly every picture, or light itself, as some renderers write. `file` goes by what the file says. Bumps, finishes and other pictures of numbers are read as they are either way |
 | Picture | `mips` | `even`, `sharp`, `none` | How the smaller copies are made that materials and models show from farther away: averages, averages with their contrast raised again, for bricks, cloth and lettering that would blur, or no copies, for pixel art and pictures of codes |
+| Picture | `filter` | `smooth`, `pixels` | What a solid or a material shows up close, where one pixel of the picture covers many of the screen: colors that run into each other, or pixels with hard edges, for pixel art. A material goes by its color picture |
+| Picture | `group` | `world`, `character`, `weapon`, `effect` | What the picture is for in a 3D scene, so that a [quality level](play.md#quality-levels) can make the pictures of one kind smaller |
 | Sound | `channels` | `all`, `one` | Mixes the channels into one |
 | Sound | `rate` | `full`, `8000` to `48000` | Lowers the sample rate |
 | Sound | `level` | `no`, `yes` | Raises or lowers the sound so its loudest sample is 1 dB below the top |
@@ -39,6 +41,8 @@ A picture, sound, model or font picked in the Content view shows its import sett
 | Font | `letters` | `all`, `game`, `english`, `western`, `latin`, `european`, `typed` | Which characters the game loads. `game` is English and [what the game's languages use](#fonts-for-the-games-languages); `english` is the letters, digits and signs of English with its dashes and quotes; `western` adds the accents, signs and currencies of western Europe, `latin` every other Latin letter, Vietnamese included, and `european` Greek and Cyrillic; `typed` is only the ones below |
 | Font | `also` | Any text | Characters to keep besides those, typed one after another |
 | Font | `style` | Any text | Which [style](#styles-of-variable-fonts-and-collections) of a variable font or a collection the game loads, by name or as values such as `wght=650` |
+
+![A vault of blocks painted with pictures of 16 by 16 pixels, every pixel with hard edges, beside the import settings of the chest's picture](../media/pixel-pictures.png)
 
 `exact` suits short sounds. `packed` takes a quarter of the space and very little work to play, with a faint hiss that follows loud sounds. `vorbis` is the smallest and suits music and speech. Music streams from the file in all three, and a loop stays on its exact samples. A file with no setting is used as it is, so an Ogg Vorbis, Opus, MP3 or FLAC file needs none of this; packing an Ogg Vorbis, Opus or MP3 file again loses a little more.
 

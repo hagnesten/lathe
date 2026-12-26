@@ -23,6 +23,9 @@ lathe::quality_3d play::quality_of ( const lathe::quality_3d& from ) {
 			made.focus = false;
 			made.motion = false;
 			made.slanted = 2;
+			made.halve_world = 1;
+			made.halve_character = 1;
+			made.halve_effect = 1;
 
 			break;
 
@@ -143,6 +146,11 @@ void play::quality_light ( const lathe::quality_3d& limits, graphics::mesh_light
 
 	light.quality = static_cast < float > ( stock::min < uint32_t > ( limits.materials, lathe::QUALITY_3D_MATERIALS_HIGH ) );
 	light.slanted = stock::clamp ( limits.slanted, 1, DRAWING_SLANTED );
+
+	const int32_t fewer [ MESH_PICTURE_GROUPS ] = { limits.halve_world, limits.halve_character, limits.halve_weapon, limits.halve_effect };
+
+	for ( int32_t g = 0; g < MESH_PICTURE_GROUPS; g++ )
+		light.fewer [ g ] = stock::clamp ( fewer [ g ], 0, QUALITY_FEWER_MOST );
 	light.sun_shadows = light.sun_shadows && size > 0;
 	light.sun_traced = light.sun_traced && limits.rays > 0.0f;
 
