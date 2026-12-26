@@ -1,4 +1,5 @@
 #include "workshop/placing/placing.h"
+#include "workshop/plugging/plugging.h"
 #include "workshop/filling/filling.h"
 #include "workshop/filming/filming.h"
 #include "workshop/making/making.h"
@@ -56,7 +57,13 @@ bool workshop::placing_at ( action_context& at, uint64_t id, const char* x, cons
 
 bool workshop::placing_place ( action_context& at, const action_values& given, action_result& out ) {
 
-	return placing_make ( at, given, out ) && placing_rest ( at, given, out );
+	if ( !placing_make ( at, given, out ) || !placing_rest ( at, given, out ) )
+		return false;
+
+	if ( stock::equal ( given.get ( "space" ), "3d" ) )
+		plugging_join ( *at.doc, actions_id ( out.value.get ( ) ) );
+
+	return true;
 
 }
 

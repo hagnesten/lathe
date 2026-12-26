@@ -39,6 +39,16 @@ namespace lathe {
 
 	};
 
+	struct snap_3d {
+
+		text kind;
+		text fits;
+		float reach = 1.0f;
+		bool turn = true;
+		bool spare [ 3 ] = { };
+
+	};
+
 	enum block_shape : uint32_t {
 
 		BLOCK_BOX,

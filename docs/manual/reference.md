@@ -865,6 +865,17 @@ A line through points with a road, a river, a fence or a bent model along it
 | `solid` | `bool` | `true` | Things stand on it and run into it; water never is |
 | `upright` | `bool` | `true` | Pieces stand straight up on slopes |
 
+### snap_3d
+
+A place where the editor joins one part of a level to another, such as the end of a wall. Its front, -z, points out of the part
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `kind` | `text` |  | What it is, such as wall or pipe |
+| `fits` | `text` |  | The kinds it joins, with a space between them; empty joins its own kind |
+| `reach` | `float` | `1.0f` | How near another one must come to be joined, in meters |
+| `turn` | `bool` | `true` | Turns what is joined so that both fronts face each other; off moves it only |
+
 ### block_shape
 
 The shape of a `block_3d`

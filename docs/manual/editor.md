@@ -771,6 +771,21 @@ What stands in the scene is one solid model for each material, with only the out
 
 A texture lies on the faces in meters, and does not stretch when a block is sized. To replace a blockout with art, put the art beside it and delete it, or release it with **Entity > Built objects** to keep the plain model.
 
+### Snap points
+
+Walls, floors, pipes and corridors made as [patterns](#patterns) join at the right place by themselves when they carry snap points. Give the pattern an entity where it should join others, turn its front (-z, the blue arrow points away from it) out of the part, and add a `snap_3d`:
+
+| Field | Says |
+| --- | --- |
+| `kind` | what the point is, such as `wall` or `pipe_small` |
+| `fits` | the kinds it joins, with a space between them. Empty joins its own kind. Both points must accept each other |
+| `reach` | how near another point must come, in meters |
+| `turn` | whether the part is also turned, so that both fronts face each other |
+
+Move a part near another in the 3D scene view and it jumps onto the nearest point that fits, turned as needed. Pull it away and it lets go and has its old turn again. Hold Ctrl, or turn Snap on, to move on the grid past them. A part dropped from the Content view joins in the same way. Points where two parts already meet are left alone.
+
+**Entity > World > Join at snap points** (`snap_join id=@...`) does it for any distance, and for scripts that build levels. Small arrows mark the points while an entity is selected.
+
 ### Patterns
 
 ![Four copies of a crate's pattern, their icons blue in the hierarchy, one of them recolored with the mark beside its color that puts the pattern's back](../media/patterns.png)

@@ -1998,6 +1998,7 @@ SOURCES = \
 	src/workshop/placing/placing.cpp \
 	src/workshop/planting/planting.cpp \
 	src/workshop/playing/playing.cpp \
+	src/workshop/plugging/plugging.cpp \
 	src/workshop/presetting/presetting.cpp \
 	src/workshop/previewing/previewing.cpp \
 	src/workshop/profiling/profiling.cpp \
@@ -2167,6 +2168,7 @@ SOURCES = \
 	src/workshop/views/picker/picker.cpp \
 	src/workshop/views/picking/picking.cpp \
 	src/workshop/views/pins/pins.cpp \
+	src/workshop/views/plugging/plugging.cpp \
 	src/workshop/views/pouring/pouring.cpp \
 	src/workshop/views/presets/presets.cpp \
 	src/workshop/views/profiler/profiler.cpp \
@@ -4274,6 +4276,7 @@ HEADERS = \
 	src/workshop/placing/placing.h \
 	src/workshop/planting/planting.h \
 	src/workshop/playing/playing.h \
+	src/workshop/plugging/plugging.h \
 	src/workshop/presetting/presetting.h \
 	src/workshop/previewing/previewing.h \
 	src/workshop/profiling/profiling.h \
@@ -4443,6 +4446,7 @@ HEADERS = \
 	src/workshop/views/picker/picker.h \
 	src/workshop/views/picking/picking.h \
 	src/workshop/views/pins/pins.h \
+	src/workshop/views/plugging/plugging.h \
 	src/workshop/views/pouring/pouring.h \
 	src/workshop/views/presets/presets.h \
 	src/workshop/views/profiler/profiler.h \

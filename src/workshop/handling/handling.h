@@ -116,6 +116,7 @@ namespace workshop {
 		stock::vector3 corner;
 		bool cornered = false;
 		bool latched = false;
+		bool joined = false;
 		double latch [ 3 ] = { 0.0, 0.0, 0.0 };
 		float amount [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		handle_box box;

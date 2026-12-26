@@ -6460,6 +6460,9 @@
     <Filter Include="src\workshop\playing">
       <UniqueIdentifier>{34774A42-7770-E35A-2C22-651A4A6B32FC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\plugging">
+      <UniqueIdentifier>{C03551DD-5361-895F-1DD3-B77026AE2A5E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\presetting">
       <UniqueIdentifier>{56A107F8-BFA9-A548-70D7-B86FABDD1EBB}</UniqueIdentifier>
     </Filter>
@@ -6972,6 +6975,9 @@
     </Filter>
     <Filter Include="src\workshop\views\pins">
       <UniqueIdentifier>{091E3F34-CC71-20FC-CF9B-C760E9E48769}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\plugging">
+      <UniqueIdentifier>{586082AD-03E2-F713-E96A-ED575D482D58}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\pouring">
       <UniqueIdentifier>{B4AEF99A-7265-F0F9-58A9-CCFB62F22635}</UniqueIdentifier>
@@ -12993,6 +12999,9 @@
     <ClCompile Include="src\workshop\playing\playing.cpp">
       <Filter>src\workshop\playing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\plugging\plugging.cpp">
+      <Filter>src\workshop\plugging</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\presetting\presetting.cpp">
       <Filter>src\workshop\presetting</Filter>
     </ClCompile>
@@ -13499,6 +13508,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\pins\pins.cpp">
       <Filter>src\workshop\views\pins</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\plugging\plugging.cpp">
+      <Filter>src\workshop\views\plugging</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\pouring\pouring.cpp">
       <Filter>src\workshop\views\pouring</Filter>
@@ -19775,6 +19787,9 @@
     <ClInclude Include="src\workshop\playing\playing.h">
       <Filter>src\workshop\playing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\plugging\plugging.h">
+      <Filter>src\workshop\plugging</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\presetting\presetting.h">
       <Filter>src\workshop\presetting</Filter>
     </ClInclude>
@@ -20281,6 +20296,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\pins\pins.h">
       <Filter>src\workshop\views\pins</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\plugging\plugging.h">
+      <Filter>src\workshop\views\plugging</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\pouring\pouring.h">
       <Filter>src\workshop\views\pouring</Filter>

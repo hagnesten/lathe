@@ -30,6 +30,17 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::snap_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::snap_3d, kind, .tip = "What it is, such as wall or pipe" ),
+		ROWS_FIELD ( lathe::snap_3d, fits, .tip = "The kinds it joins, with a space between them; empty joins its own kind" ),
+		ROWS_FIELD ( lathe::snap_3d, reach, .least = 0.0, .tip = "How near another one must come to be joined, in meters" ),
+		ROWS_FIELD ( lathe::snap_3d, turn, .tip = "Turns what is joined so that both fronts face each other; off moves it only" ),
+		ROWS_FIELD ( lathe::snap_3d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr const char* rows_words < lathe::block_shape > [ ] = { "box", "ramp", "cylinder", "cone", "stairs" };
 
 	template < >
