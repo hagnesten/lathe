@@ -181,6 +181,8 @@ bool graphics::baking_lay ( baking& work ) {
 	baked_light& out = *work.out;
 	stock::list < models::pack_page > pages;
 	float fine = work.order->fine;
+	int64_t most = work.order->most;
+	int32_t allowed = static_cast < int32_t > ( stock::clamp < int64_t > ( stock::min < int64_t > ( work.order->pages, BAKING_TEXELS_MOST / stock::max < int64_t > ( most * most, 1 ) ), 1, BAKING_PAGES_MOST ) );
 
 	for ( int32_t i = 0; i < BAKING_TRIES; i++, fine *= BAKING_SHRINK ) {
 
@@ -205,11 +207,25 @@ bool graphics::baking_lay ( baking& work ) {
 
 		}
 
-		if ( !models::packing_lay ( work.rects, BAKING_GAP, work.order->most, pages ) || pages.count ( ) != 1 )
+		if ( !models::packing_lay ( work.rects, BAKING_GAP, work.order->most, pages ) || pages.empty ( ) || pages.count ( ) > allowed )
 			continue;
 
-		out.width = pages [ 0 ].width;
-		out.height = pages [ 0 ].height;
+		int32_t high = 0;
+
+		out.width = 0;
+
+		for ( const models::pack_page& page : pages ) {
+
+			out.width = stock::max ( out.width, page.width );
+			high = stock::max ( high, page.height );
+
+		}
+
+		for ( models::pack_rect& rect : work.rects )
+			rect.y += rect.page * high;
+
+		out.pages = pages.count ( );
+		out.height = high * out.pages;
 		out.fine = fine;
 		work.texels.resize ( out.width * out.height );
 
@@ -236,9 +252,16 @@ void graphics::baking_place ( baking& work, const bake_placed& one ) {
 	made.first = out.corners.count ( );
 	out.items.push ( made );
 	out.corners.resize ( made.first + shape.vertices + shape.added.count ( ) );
+	out.leaves.resize ( out.corners.count ( ) );
 
-	for ( int32_t i = made.first; i < out.corners.count ( ); i++ )
+	for ( int32_t i = made.first; i < out.corners.count ( ); i++ ) {
+
 		out.corners [ i ] = 0;
+		out.leaves [ i ] = 0;
+
+	}
+
+	int32_t high = out.height / out.pages;
 
 	for ( int32_t i = 0; i < layout.parts.piece_of.count ( ); i++ ) {
 
@@ -256,9 +279,12 @@ void graphics::baking_place ( baking& work, const bake_placed& one ) {
 			corners [ k ] = models::unfolding_corner ( piece, work.rects [ one.rects + number ], fine, layout.corners [ i * 3 + k ] );
 
 			uint32_t x = static_cast < uint32_t > ( corners [ k ].x / out.width * BAKING_WHOLE + 0.5f );
-			uint32_t y = static_cast < uint32_t > ( corners [ k ].y / out.height * BAKING_WHOLE + 0.5f );
+			int32_t page = work.rects [ one.rects + number ].page;
+			uint32_t y = static_cast < uint32_t > ( ( corners [ k ].y - static_cast < float > ( page * high ) ) / high * BAKING_WHOLE + 0.5f );
+			int32_t point = made.first + static_cast < int32_t > ( shape.indices [ i * 3 + k ] );
 
-			out.corners [ made.first + static_cast < int32_t > ( shape.indices [ i * 3 + k ] ) ] = x | y << 16;
+			out.corners [ point ] = x | y << 16;
+			out.leaves [ point ] = static_cast < uint8_t > ( page );
 
 		}
 

@@ -50,7 +50,7 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tfloat4 top;\n"
 	"\tfloat2 lit;\n"
 	"\tfloat4 tint;\n"
-	"\tfloat3 baked;\n"
+	"\tfloat4 baked;\n"
 	"}\n"
 	"\n"
 	"vertex mesh_to_pixel standing_vertex ( standing_point point, standing_pick pick, standing_tint tint ) {\n"
@@ -78,7 +78,7 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tout.top = float4 ( 0, 0, 0, 0 );\n"
 	"\tout.lit = float2 ( standing_rows [ at + 3u ].w, 0.0 );\n"
 	"\tout.tint = tint.share;\n"
-	"\tout.baked = float3 ( 0.0 );\n"
+	"\tout.baked = float4 ( 0.0 );\n"
 	"\treturn out;\n"
 	"}";
 

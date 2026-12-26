@@ -200,6 +200,7 @@ void workshop::charts_order ( world::world& in, const stock::list < world::entit
 	out.samples = static_cast < int32_t > ( stock::clamp ( static_cast < double > ( bake.samples ), 1.0, 16384.0 ) );
 	out.bounces = static_cast < int32_t > ( stock::clamp ( static_cast < double > ( bake.bounces ), 1.0, 32.0 ) );
 	out.most = static_cast < int32_t > ( stock::clamp ( static_cast < double > ( bake.widest ), 64.0, static_cast < double > ( KEEPING_WIDEST ) ) );
+	out.pages = static_cast < int32_t > ( stock::clamp ( static_cast < double > ( bake.pages ), 1.0, static_cast < double > ( BAKING_PAGES_MOST ) ) );
 
 	for ( world::entity one : marked ) {
 
@@ -431,7 +432,12 @@ bool workshop::charts_keep ( document& doc, charts_run& run, action_result& out 
 	int32_t held = charts_slots ( doc, marked, made );
 	stock::writer said;
 
-	said.add ( "baked light for " ).number ( held ).add ( held == 1 ? " thing" : " things" ).add ( ", " ).number ( made.width ).add ( " by " ).number ( made.height ).add ( " texels, " ).fixed ( static_cast < double > ( made.fine ), 1 ).add ( " a meter" );
+	said.add ( "baked light for " ).number ( held ).add ( held == 1 ? " thing" : " things" ).add ( ", " );
+
+	if ( made.pages > 1 )
+		said.number ( made.pages ).add ( " pictures of " );
+
+	said.number ( made.width ).add ( " by " ).number ( made.height / made.pages ).add ( " texels, " ).fixed ( static_cast < double > ( made.fine ), 1 ).add ( " a meter" );
 
 	if ( held < marked.count ( ) )
 		said.add ( "; " ).number ( marked.count ( ) - held ).add ( " could not hold any" );

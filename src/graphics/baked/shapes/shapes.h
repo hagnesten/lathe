@@ -30,10 +30,12 @@ namespace graphics {
 
 		int32_t width = 0;
 		int32_t height = 0;
+		int32_t pages = 1;
 		float fine = 0.0f;
 		stock::list < baked_shape > shapes;
 		stock::list < baked_item > items;
 		stock::list < uint32_t > corners;
+		stock::list < uint8_t > leaves;
 		stock::list < uint64_t > lamps;
 		stock::list < uint8_t > texels;
 

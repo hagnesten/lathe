@@ -22,7 +22,7 @@ constinit const char* const graphics::ribbons_source =
 	"\tout.top = from.top;\n"
 	"\tout.lit = from.lit.xy;\n"
 	"\tout.tint = float4 ( 1, 1, 1, 1 );\n"
-	"\tout.baked = float3 ( 0.0 );\n"
+	"\tout.baked = float4 ( 0.0 );\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"

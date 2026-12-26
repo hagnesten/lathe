@@ -1382,7 +1382,7 @@ namespace lathe {
 		uint32_t bounces = 6;
 		uint32_t widest = 4096;
 		float strength = 1.0f;
-		uint32_t spare = 0;
+		uint32_t pages = 4;
 
 	};
 

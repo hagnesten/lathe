@@ -1416,7 +1416,8 @@ Light that is thrown from thing to thing can also be worked out once, in the edi
 | `texels` | 8 | points a meter of surface gets. Twice as many show finer shadows and take four times the time and memory |
 | `samples` | 256 | rays each point looks along; more leave less grain |
 | `bounces` | 6 | how often light goes on from thing to thing |
-| `widest` | 4096 | the most points the picture may be across. A scene that does not fit gets fewer a meter, and the message after the bake says how many |
+| `widest` | 4096 | the most points a picture of the light may be across |
+| `pages` | 4 | the most pictures the light may take, 1 to 16. A second one is only made when the first is full. A scene that needs more than this gets fewer points a meter, and the message after the bake says how many. One of 4096 by 4096 takes 64 MB on the graphics card, and there can be eight that large, or two of 8192 by 8192 |
 | `strength` | 1 | how bright it is shown |
 
 | Field of `baked_3d` | Default | What it is |

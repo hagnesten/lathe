@@ -99,7 +99,7 @@ void graphics::showing_read ( mesh_drawer& drawer, stock::name file, shown_bake&
 
 	int32_t side = gpu::device_limits ( drawer.on ).texture_2d_most;
 
-	if ( !out.failed && ( out.light.width > side || out.light.height > side ) ) {
+	if ( !out.failed && ( out.light.width > side || out.light.height / out.light.pages > side ) ) {
 
 		out.failed = true;
 		why = "it is larger than the pictures this graphics card takes";
@@ -233,17 +233,34 @@ bool graphics::showing_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		gpu::buffer_desc points;
 		gpu::texture_desc picture;
 
-		points.size = stock::max < int64_t > ( static_cast < int64_t > ( one.light.corners.count ( ) ) * 4, 16 );
+		stock::list < uint32_t > placed;
+
+		placed.reserve ( one.light.corners.count ( ) * 2 );
+
+		for ( int32_t i = 0; i < one.light.corners.count ( ); i++ ) {
+
+			placed.push ( one.light.corners [ i ] );
+			placed.push ( one.light.leaves [ i ] );
+
+		}
+
+		points.size = stock::max < int64_t > ( static_cast < int64_t > ( placed.count ( ) ) * 4, 16 );
 		points.uses = GPU_BUFFER_STORAGE | GPU_BUFFER_COPY_TARGET;
 		points.name = "baked corners";
+		picture.kind = gpu::texture_kind::FLAT_ARRAY;
 		picture.width = one.light.width;
-		picture.height = one.light.height;
+		picture.height = one.light.height / one.light.pages;
+		picture.layers = one.light.pages;
 		picture.pixels = gpu::format::RGB9E5_FLOAT;
 		picture.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
 		picture.name = "baked light";
 		one.points = gpu::buffer_make ( drawer.on, points );
 		one.picture = gpu::texture_make ( drawer.on, picture );
-		one.uploaded = one.points.value && one.picture.value && gpu::upload_to_buffer ( list, one.points, 0, one.light.corners.data ( ), static_cast < int64_t > ( one.light.corners.count ( ) ) * 4 ) && gpu::upload_to_texture ( list, one.picture, 0, 0, one.light.texels.data ( ), static_cast < int64_t > ( one.light.width ) * 4 );
+		one.uploaded = one.points.value && one.picture.value && gpu::upload_to_buffer ( list, one.points, 0, placed.data ( ), static_cast < int64_t > ( placed.count ( ) ) * 4 );
+
+		for ( int32_t i = 0; i < one.light.pages; i++ )
+			one.uploaded = one.uploaded && gpu::upload_to_texture ( list, one.picture, 0, i, one.light.texels.data ( ) + static_cast < int64_t > ( picture.width ) * picture.height * 4 * i, static_cast < int64_t > ( picture.width ) * 4 );
+
 		one.failed = !one.uploaded;
 
 		if ( one.failed ) {
@@ -257,6 +274,7 @@ bool graphics::showing_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 		one.light.texels = stock::list < uint8_t > ( );
 		one.light.corners = stock::list < uint32_t > ( );
+		one.light.leaves = stock::list < uint8_t > ( );
 
 	}
 

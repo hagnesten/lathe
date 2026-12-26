@@ -103,7 +103,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] texture2d mesh_sunned;\n"
 	"[pass] texture2d mesh_lamped;\n"
 	"[pass] buffer < uint > mesh_baked_corners;\n"
-	"[pass] texture2d mesh_baked;\n"
+	"[pass] texture2d_array mesh_baked;\n"
 	"[pass] texture2d_array mesh_silvers;\n"
 	"\n"
 	"struct mesh_to_pixel {\n"
@@ -120,7 +120,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 top;\n"
 	"\tfloat2 lit;\n"
 	"\tfloat4 tint;\n"
-	"\tfloat3 baked;\n"
+	"\tfloat4 baked;\n"
 	"}\n"
 	"\n"
 	"float3 mesh_ray ( float3 world, out float reach ) {\n"
@@ -298,15 +298,16 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tout.top = from.top;\n"
 	"\tout.lit = from.lit.xy;\n"
 	"\tout.tint = float4 ( 1, 1, 1, 1 );\n"
-	"\tout.baked = float3 ( 0.0 );\n"
+	"\tout.baked = float4 ( 0.0 );\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
-	"float3 mesh_baked_at ( float4 lit, uint point ) {\n"
+	"float4 mesh_baked_at ( float4 lit, uint point ) {\n"
 	"\tif ( lit.z < 0.5 || lit.w <= 0.0 )\n"
-	"\t\treturn float3 ( 0.0 );\n"
-	"\tuint corner = mesh_baked_corners [ uint ( lit.z - 0.5 ) + point ];\n"
-	"\treturn float3 ( float ( corner & 65535u ) / 65535.0, float ( corner >> 16u ) / 65535.0, lit.w );\n"
+	"\t\treturn float4 ( 0.0 );\n"
+	"\tuint place = ( uint ( lit.z - 0.5 ) + point ) * 2u;\n"
+	"\tuint corner = mesh_baked_corners [ place ];\n"
+	"\treturn float4 ( float ( corner & 65535u ) / 65535.0, float ( corner >> 16u ) / 65535.0, lit.w, float ( mesh_baked_corners [ place + 1u ] ) );\n"
 	"}\n"
 	"\n"
 	"vertex mesh_to_pixel mesh_vertex ( mesh_point point, mesh_instance from, mesh_tint tint, uint at : vertex_index ) {\n"
@@ -788,7 +789,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat3 sky_seen = mesh_around_seen ( from.world, smooth, bounce, rough );\n"
 	"\tfloat4 spilled = mesh_lamps [ 52u ].x <= 0.0 ? float4 ( 0.0 ) : mesh_gathered ( true, from.position );\n"
 	"\tif ( from.baked.z > 0.0 ) {\n"
-	"\t\tfloat3 kept = sample_level ( mesh_baked, mesh_sky_filter, from.baked.xy, 0 ).rgb * from.baked.z;\n"
+	"\t\tfloat3 kept = sample_level ( mesh_baked, mesh_sky_filter, float3 ( from.baked.xy, floor ( from.baked.w + 0.5 ) ), 0 ).rgb * from.baked.z;\n"
 	"\t\tfloat3 even = mesh_around_lit ( from.world, smooth );\n"
 	"\t\tfloat leaning = dot ( even, float3 ( 1.0 ) ) > 0.0001 ? clamp ( dot ( sky_lit, float3 ( 1.0 ) ) / dot ( even, float3 ( 1.0 ) ), 0.5, 2.0 ) : 1.0;\n"
 	"\t\tfloat share = dot ( kept, float3 ( 1.0 ) ) / max ( dot ( even, float3 ( 1.0 ) ), 0.0001 );\n"
@@ -2580,7 +2581,7 @@ void graphics::meshes_pass_items ( mesh_drawer& drawer, int64_t offset, gpu::tex
 	items [ 22 ].slot = drawer.baked.points_binding;
 	items [ 22 ].data = drawer.baked.points;
 	items [ 23 ].slot = drawer.baked.picture_binding;
-	items [ 23 ].picture = gpu::texture_view ( drawer.on, drawer.baked.picture.value ? drawer.baked.picture : drawer.white );
+	items [ 23 ].picture = gpu::texture_view ( drawer.on, drawer.baked.picture.value ? drawer.baked.picture : drawer.no_surrounds );
 	items [ 24 ].slot = drawer.silvers_binding;
 	items [ 24 ].picture = gpu::texture_view ( drawer.on, drawer.silvers && !drawer.silvers->looks.empty ( ) ? drawer.silvers->picture : drawer.no_surrounds );
 

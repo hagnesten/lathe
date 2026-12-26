@@ -92,6 +92,8 @@ void graphics::keeping_body ( const baked_light& from, stock::pack_writer& out )
 	for ( uint64_t one : from.lamps )
 		out.u64 ( one );
 
+	out.u32 ( static_cast < uint32_t > ( from.pages ) );
+	out.raw ( from.leaves.data ( ), from.leaves.count ( ) );
 	out.finish ( );
 
 }
@@ -147,7 +149,7 @@ bool graphics::keeping_parts ( stock::pack_reader& from, kept_light& out ) {
 	uint32_t items = from.u32 ( );
 	uint32_t corners = from.u32 ( );
 
-	if ( from.failed || out.width < 1 || out.height < 1 || out.width > KEEPING_WIDEST || out.height > KEEPING_WIDEST || shapes > KEEPING_COUNT_MOST || items > KEEPING_COUNT_MOST )
+	if ( from.failed || out.width < 1 || out.height < 1 || out.width > KEEPING_WIDEST || out.height > KEEPING_WIDEST * BAKING_PAGES_MOST || shapes > KEEPING_COUNT_MOST || items > KEEPING_COUNT_MOST )
 		return false;
 
 	for ( uint32_t i = 0; i < shapes; i++ ) {
@@ -185,6 +187,25 @@ bool graphics::keeping_parts ( stock::pack_reader& from, kept_light& out ) {
 
 	for ( uint32_t i = 0; i < lamps; i++ )
 		out.lamps.push ( from.u64 ( ) );
+
+	out.leaves.resize ( out.corners.count ( ) );
+
+	if ( from.left_bytes ( ) == 0 ) {
+
+		for ( uint8_t& one : out.leaves )
+			one = 0;
+
+		return !from.failed && out.height <= KEEPING_WIDEST;
+
+	}
+
+	uint32_t pages = from.u32 ( );
+
+	if ( from.failed || pages < 1 || pages > BAKING_PAGES_MOST || out.height % pages != 0 || out.height / pages > KEEPING_WIDEST || out.leaves.count ( ) > from.left_bytes ( ) )
+		return false;
+
+	out.pages = static_cast < int32_t > ( pages );
+	from.raw ( out.leaves.data ( ), out.leaves.count ( ) );
 
 	return !from.failed;
 
@@ -239,6 +260,10 @@ bool graphics::keeping_numbers ( stock::pack_reader& from, int64_t count, stock:
 }
 
 bool graphics::keeping_sound ( const kept_light& made ) {
+
+	for ( uint8_t one : made.leaves )
+		if ( one >= made.pages )
+			return false;
 
 	for ( const baked_shape& one : made.shapes ) {
 

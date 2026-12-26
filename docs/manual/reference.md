@@ -2373,8 +2373,9 @@ Light of a scene worked out ahead and kept in a file
 | `texels` | `float` | `8.0f` | Texels a meter of wall gets; twice as many take four times the memory and the time (0.25 to 128.0) |
 | `samples` | `uint32_t` | `256` | Rays each texel looks along; more leave less grain (1.0 to 16384.0) |
 | `bounces` | `uint32_t` | `6` | How often light goes on from thing to thing (1.0 to 32.0) |
-| `widest` | `uint32_t` | `4096` | The most texels the light may be across; a larger scene gets fewer a meter (64.0 to 8192.0) |
+| `widest` | `uint32_t` | `4096` | The most texels a picture of the light may be across (64.0 to 8192.0) |
 | `strength` | `float` | `1.0f` | How bright the baked light is shown, 1 as it was worked out (0.0 to 8.0) |
+| `pages` | `uint32_t` | `4` | The most pictures the light may take; a scene that needs more gets fewer texels a meter (1.0 to 16.0) |
 
 ### baked_3d
 

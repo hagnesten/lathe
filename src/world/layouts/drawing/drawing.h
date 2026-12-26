@@ -483,9 +483,9 @@ namespace world {
 		ROWS_FIELD ( lathe::bake_3d, texels, .least = 0.25, .most = 128.0, .tip = "Texels a meter of wall gets; twice as many take four times the memory and the time" ),
 		ROWS_FIELD ( lathe::bake_3d, samples, .least = 1.0, .most = 16384.0, .tip = "Rays each texel looks along; more leave less grain" ),
 		ROWS_FIELD ( lathe::bake_3d, bounces, .least = 1.0, .most = 32.0, .tip = "How often light goes on from thing to thing" ),
-		ROWS_FIELD ( lathe::bake_3d, widest, .least = 64.0, .most = 8192.0, .tip = "The most texels the light may be across; a larger scene gets fewer a meter" ),
+		ROWS_FIELD ( lathe::bake_3d, widest, .least = 64.0, .most = 8192.0, .tip = "The most texels a picture of the light may be across" ),
 		ROWS_FIELD ( lathe::bake_3d, strength, .least = 0.0, .most = 8.0, .tip = "How bright the baked light is shown, 1 as it was worked out" ),
-		ROWS_FIELD ( lathe::bake_3d, spare, .spare = true )
+		ROWS_FIELD ( lathe::bake_3d, pages, .least = 1.0, .most = 16.0, .tip = "The most pictures the light may take; a scene that needs more gets fewer texels a meter" )
 
 	};
 

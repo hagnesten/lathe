@@ -26,6 +26,8 @@
 #define BAKING_FILLS 8
 #define BAKING_WHOLE 65535.0f
 #define BAKING_LAMP_RAYS 64
+#define BAKING_PAGES_MOST 16
+#define BAKING_TEXELS_MOST 134217728ll
 
 namespace graphics {
 
@@ -33,10 +35,12 @@ namespace graphics {
 
 		int32_t width = 0;
 		int32_t height = 0;
+		int32_t pages = 1;
 		float fine = 0.0f;
 		stock::list < baked_shape > shapes;
 		stock::list < baked_item > items;
 		stock::list < uint32_t > corners;
+		stock::list < uint8_t > leaves;
 		stock::list < uint64_t > lamps;
 		stock::list < stock::vector3 > texels;
 
@@ -57,6 +61,7 @@ namespace graphics {
 		int32_t samples = 256;
 		int32_t bounces = 6;
 		int32_t most = 4096;
+		int32_t pages = 1;
 		uint64_t seed = 1;
 		bool smooth = true;
 		mesh_light light;
