@@ -101,6 +101,8 @@ namespace models {
 
 	float coarsening_apart ( const coarse_mesh& made, int32_t from, int32_t to );
 
+	float coarsening_lost ( const coarse_mesh& made, int32_t from, int32_t to );
+
 	stock::vector3 coarsening_nearest ( stock::vector3 at, stock::vector3 a, stock::vector3 b, stock::vector3 c );
 
 	bool coarsening_pass ( coarse_mesh& made, int32_t wanted, float most );

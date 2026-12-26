@@ -554,6 +554,7 @@ float models::coarsening_posed ( const coarse_mesh& made, int32_t vertex, const 
 float models::coarsening_apart ( const coarse_mesh& made, int32_t from, int32_t to ) {
 
 	const coarse_place& spot = made.spots [ from ];
+	bool covered = false;
 	float far = 0.0f;
 
 	for ( int32_t c = made.firsts [ from ]; c < made.firsts [ from + 1 ]; c++ ) {
@@ -629,11 +630,45 @@ float models::coarsening_apart ( const coarse_mesh& made, int32_t from, int32_t 
 
 		}
 
+		covered = covered || nearest >= 0.0f;
 		far = stock::max ( far, stock::max ( nearest, slid ) );
 
 	}
 
-	return far;
+	return covered ? far : stock::max ( far, coarsening_lost ( made, from, to ) );
+
+}
+
+float models::coarsening_lost ( const coarse_mesh& made, int32_t from, int32_t to ) {
+
+	float nearest = -1.0f;
+	float wide = 0.0f;
+
+	for ( int32_t t = made.firsts [ to ]; t < made.firsts [ to + 1 ]; t++ ) {
+
+		int32_t triangle = made.around [ t ];
+		stock::vector3 at [ 3 ];
+
+		for ( int32_t k = 0; k < 3; k++ )
+			at [ k ] = made.spots [ made.places [ made.indices [ triangle * 3 + k ] ] ].at;
+
+		if ( coarsening_side ( made, triangle, from ) >= 0 ) {
+
+			for ( int32_t k = 0; k < 3; k++ )
+				wide = stock::max ( wide, stock::length ( at [ ( k + 1 ) % 3 ] - at [ k ] ) );
+
+			continue;
+
+		}
+
+		stock::vector3 shares = coarsening_nearest ( made.spots [ from ].at, at [ 0 ], at [ 1 ], at [ 2 ] );
+		float away = stock::length ( at [ 0 ] * shares.x + at [ 1 ] * shares.y + at [ 2 ] * shares.z - made.spots [ from ].at );
+
+		nearest = nearest < 0.0f ? away : stock::min ( nearest, away );
+
+	}
+
+	return nearest < 0.0f ? wide : nearest;
 
 }
 
