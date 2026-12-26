@@ -569,7 +569,8 @@ constinit const code::supplied_function code::supplied_functions [ SUPPLIED_COUN
 	{ "__builtin_COLUMN", supplied_kind::CALL_COLUMN },
 	{ "__builtin_FILE", supplied_kind::CALL_FILE },
 	{ "__builtin_FUNCTION", supplied_kind::CALL_FUNCTION },
-	{ "__builtin_FUNCSIG", supplied_kind::CALL_SIGNATURE }
+	{ "__builtin_FUNCSIG", supplied_kind::CALL_SIGNATURE },
+	{ "__builtin_source_location", supplied_kind::CALL_PLACE }
 
 };
 

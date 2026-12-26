@@ -3,7 +3,7 @@
 #include "code/compile/front/types/types.h"
 #include "code/compile/middle/ir/ir.h"
 
-#define SUPPLIED_COUNT 567
+#define SUPPLIED_COUNT 568
 #define SUPPLIED_STRICT_ORDER 5
 
 namespace code {
@@ -55,6 +55,7 @@ namespace code {
 		CALL_FILE,
 		CALL_FUNCTION,
 		CALL_SIGNATURE,
+		CALL_PLACE,
 		ATOMIC_OBJECT,
 		ATOMIC_FLAG,
 		ATOMIC_FREE,

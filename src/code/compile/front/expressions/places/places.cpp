@@ -2,6 +2,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/values/values.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/lower/lower.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/signatures/signatures.h"
 #include "code/compile/front/types/types.h"
@@ -31,6 +32,55 @@ code::operand code::places ( translation& t, supplied_kind kind, int32_t place )
 	}
 
 	return convert_value ( t, expressions_text ( t, text.get ( ), text.size ( ) + 1, type_kind::CHAR, place ) );
+
+}
+
+code::operand code::places_whole ( translation& t, int32_t place ) {
+
+	const piece& at = t.tokens [ t.called_at >= 0 ? t.called_at : place ];
+	const int32_t numbers [ PLACES_WHOLE_SIZE / 4 ] = { 0, 0, 0, 0, at.line, at.column };
+	int32_t emission = signatures_emission ( t );
+	stock::writer file;
+	stock::writer inside;
+	stock::writer name;
+	operand made;
+
+	file.add ( expand_file_path ( t.source, at.file ) );
+
+	if ( emission >= 0 )
+		signatures_whole ( t, emission, false, inside );
+
+	int32_t texts [ ] = { expressions_string_symbol ( t, file.get ( ), file.size ( ) + 1, 1 ), expressions_string_symbol ( t, inside.get ( ), inside.size ( ) + 1, 1 ) };
+
+	name.add ( "@place_" ).number ( t.strings++ );
+
+	int32_t symbol = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::READ_ONLY );
+	ir_symbol& data = t.module.symbols [ symbol ];
+
+	data.local = true;
+	data.defined = true;
+	data.align = 8;
+	data.bytes.add ( reinterpret_cast < const uint8_t* > ( numbers ), PLACES_WHOLE_SIZE );
+	data.size = PLACES_WHOLE_SIZE;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		ir_relocation moved;
+
+		moved.offset = i * 8;
+		moved.symbol = texts [ i ];
+		data.relocations.push ( moved );
+
+	}
+
+	made.kind = operand_kind::ADDRESS;
+	made.lvalue = true;
+	made.type = types_array ( t.types, types_qualified ( t.types, types_builtin ( type_kind::CHAR ), TYPES_CONST ), PLACES_WHOLE_SIZE );
+	made.global = symbol;
+	made.value = lower_symbol ( t, symbol );
+	made.place = place;
+
+	return convert_to ( t, made, types_pointer ( t.types, types_qualified ( t.types, types_builtin ( type_kind::VOID ), TYPES_CONST ) ), place, false );
 
 }
 

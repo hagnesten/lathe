@@ -293,6 +293,8 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 		case supplied_kind::CALL_SIGNATURE:
 			return places ( t, called.kind, place );
 
+		case supplied_kind::CALL_PLACE: return places_whole ( t, place );
+
 		case supplied_kind::ATOMIC_OBJECT: return atomic_objects ( t, called, place );
 		case supplied_kind::ATOMIC_FLAG: return atomic_objects_flag ( t, called, place );
 		case supplied_kind::ATOMIC_FREE: return atomic_objects_free ( t, called, place );
