@@ -949,6 +949,15 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::scene_physics > [ ] = {
+
+		ROWS_FIELD ( lathe::scene_physics, gravity, .tip = "The pull on 3D bodies while this scene is open, in meters a second squared" ),
+		ROWS_FIELD ( lathe::scene_physics, gravity_2d, .tip = "The pull on 2D bodies and falling grains while this scene is open" ),
+		ROWS_FIELD ( lathe::scene_physics, substeps, .least = 0.0, .most = 16.0, .tip = "How many steps each tick is solved in; 0 keeps the game's own number" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < own_physics_state > [ ] = {
 
 		ROWS_FIELD ( own_physics_state, contacts_3d ),

@@ -1036,6 +1036,20 @@ With a `seer`, a server answers for the world as that player saw it, like `cast_
 
 The `physics_settings` resource holds `gravity` (0, -9.81, 0), `gravity_2d` (0, -9.81), `substeps` (4, at most 16), `debris` (1000, the most loose pieces of [broken things](#breaking-things) at once; 0 for no limit) and `layers`, 32 masks: two colliders touch only when bit `b` of `layers [ a ]` and bit `a` of `layers [ b ]` are both set, for `a` and `b` their layers. All bits are set at first, so everything touches everything.
 
+A scene can have gravity of its own, for a level on the moon or a puzzle that pulls sideways. Choose Entity, 3D object, Gravity, or add a `scene_physics` to any entity of the scene:
+
+| Field | At first | Meaning |
+| --- | --- | --- |
+| `gravity` | 0 -9.81 0 | the pull on 3D bodies, in meters a second squared |
+| `gravity_2d` | 0 -9.81 | the pull on 2D bodies and falling grains |
+| `substeps` | 0 | how many steps each tick is solved in, at most 16; 0 keeps the number in `physics_settings` |
+
+It is saved in the scene's file and counts from the moment the scene opens until it closes. While it is there it takes the place of `physics_settings`, so code that changes gravity in such a scene changes the component. An [enclosure](#enclosures) with gravity of its own still has the last word inside it. With several in the world, one that code made comes first, then the one of the scene opened first.
+
+![The tumble sample with moon gravity, paused at tick 40: the cone and the drum are still falling, and the inspector shows the scene's gravity of 1.62 down](../media/scene-gravity.png)
+
+Other settings of a scene work the same way: the sky, the fog, the wind and the look of the cameras are components in it, and so are a game's own. Give a level's rules a `[[lathe::component]]`, put it on one entity of each scene, and a system that asks for it has the values of the scene that is open.
+
 A project keeps its layers in its `.lathe` file, and a game starts with them. The **Physics** page of Settings names layers and has a box for every two of them, checked where they touch. A change is used at once while playing, and a body that slept on what it now passes through falls. The inspector shows a collider's `layer` and the `layers` of walkers, throws and zones by those names.
 
 ![The Physics page of the Settings view with four named physics layers: ghosts pass through crates and through each other, and bullets pass through bullets](../media/physics-layers.png)

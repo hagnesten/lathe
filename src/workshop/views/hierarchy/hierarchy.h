@@ -22,6 +22,13 @@ namespace workshop {
 
 	};
 
+	struct hierarchy_mark {
+
+		int32_t world::type_registry::* type = nullptr;
+		gui::glyph shape = gui::glyph::ENTITY;
+
+	};
+
 	void views_hierarchy ( shell& made );
 
 	void views_hierarchy_columns ( shell& made );

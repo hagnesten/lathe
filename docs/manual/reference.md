@@ -4507,6 +4507,16 @@ The project's physics, which a system may change
 | `debris` | `int32_t` | `1000` | The most loose pieces of broken things at once; the oldest go first. 0 for no limit |
 | `layers` | `uint32_t [ 32 ]` | `{ 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu , 0xFFFFFFFFu }` | For each layer, the layers it touches, one bit each |
 
+### scene_physics
+
+Gravity and substeps of one scene, used in place of the game's while the scene is open
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `gravity` | `vector3` | `{ 0.0f , - 9.81f , 0.0f }` | The pull on 3D bodies while this scene is open, in meters a second squared |
+| `gravity_2d` | `vector2` | `{ 0.0f , - 9.81f }` | The pull on 2D bodies and falling grains while this scene is open |
+| `substeps` | `int32_t` | `0` | How many steps each tick is solved in; 0 keeps the game's own number (0.0 to 16.0) |
+
 ### hit
 
 What a ray or a shape met

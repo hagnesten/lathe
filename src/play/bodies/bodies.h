@@ -48,6 +48,8 @@ namespace play {
 
 	void bodies_settings ( const world::world& in, bool flat, physics::space_settings& out );
 
+	bool bodies_scene_physics ( const world::world& in, lathe::scene_physics& out );
+
 	uint64_t bodies_key ( world::entity one );
 
 	void bodies_gather ( world::world& in, int32_t body_type, int32_t collider_type, stock::list < world::entity >& out );

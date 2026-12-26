@@ -344,6 +344,7 @@ namespace world {
 		int32_t collision_3d = TYPES_NONE;
 		int32_t collision_2d = TYPES_NONE;
 		int32_t physics_settings = TYPES_NONE;
+		int32_t scene_physics = TYPES_NONE;
 		int32_t physics_state = TYPES_NONE;
 		int32_t joint_3d = TYPES_NONE;
 		int32_t joint_2d = TYPES_NONE;

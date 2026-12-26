@@ -243,8 +243,22 @@ gui::glyph workshop::views_hierarchy_glyph ( const world::world& in, world::enti
 	if ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) )
 		return gui::glyph::ENTITY;
 
-	if ( world::world_has ( in, one, in.types.splats_3d ) )
-		return gui::glyph::POINTS;
+	const hierarchy_mark marks [ ] = {
+		{ &world::type_registry::splats_3d, gui::glyph::POINTS },
+		{ &world::type_registry::scene_physics, gui::glyph::FALL },
+		{ &world::type_registry::sky_3d, gui::glyph::SKY },
+		{ &world::type_registry::wind_3d, gui::glyph::WIND },
+		{ &world::type_registry::fog_3d, gui::glyph::FOG },
+		{ &world::type_registry::mist_3d, gui::glyph::MIST },
+		{ &world::type_registry::cloud_3d, gui::glyph::CLOUD },
+		{ &world::type_registry::surround_3d, gui::glyph::SURROUND },
+		{ &world::type_registry::decal_3d, gui::glyph::DECAL },
+		{ &world::type_registry::zone_3d, gui::glyph::ZONE }
+	};
+
+	for ( const hierarchy_mark& mark : marks )
+		if ( world::world_has ( in, one, in.types.*mark.type ) )
+			return mark.shape;
 
 	const uint8_t* solid = in.types.mesh_3d >= 0 ? world::world_read ( in, one, in.types.mesh_3d ) : nullptr;
 	const uint8_t* look = in.types.shape_2d >= 0 ? world::world_read ( in, one, in.types.shape_2d ) : nullptr;

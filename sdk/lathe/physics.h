@@ -1075,6 +1075,14 @@ namespace lathe {
 
 	};
 
+	struct scene_physics {
+
+		vector3 gravity = { 0.0f, -9.81f, 0.0f };
+		vector2 gravity_2d = { 0.0f, -9.81f };
+		int32_t substeps = 0;
+
+	};
+
 	struct hit {
 
 		entity what;

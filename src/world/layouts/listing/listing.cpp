@@ -71,6 +71,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::collision_3d, collision_3d, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::collision_2d, collision_2d, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::physics_settings, physics_settings, .role = type_role::RESOURCE ),
+	ROWS_TYPE ( lathe::scene_physics, scene_physics ),
 	ROWS_TYPE ( own_physics_state, physics_state, .role = type_role::RESOURCE, .inner = true ),
 	ROWS_TYPE ( lathe::joint_3d, joint_3d ),
 	ROWS_TYPE ( lathe::joint_2d, joint_2d ),

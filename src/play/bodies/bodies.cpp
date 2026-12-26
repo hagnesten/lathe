@@ -24,6 +24,8 @@
 #include "play/tiling/tiling.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
+#include "world/cells/cells.h"
+#include "world/lines/lines.h"
 #include "world/queries/queries.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
@@ -113,6 +115,45 @@ void play::bodies_settings ( const world::world& in, bool flat, physics::space_s
 	stock::bytes_copy ( out.layers, given.layers, sizeof ( out.layers ) );
 	out.gravity = flat ? stock::vector3 { given.gravity_2d.x, given.gravity_2d.y, 0.0f } : stock::vector3 { given.gravity.x, given.gravity.y, given.gravity.z };
 	out.substeps = stock::clamp ( given.substeps, 1, 16 );
+
+	lathe::scene_physics own;
+
+	if ( !bodies_scene_physics ( in, own ) )
+		return;
+
+	out.gravity = flat ? stock::vector3 { own.gravity_2d.x, own.gravity_2d.y, 0.0f } : stock::vector3 { own.gravity.x, own.gravity.y, own.gravity.z };
+
+	if ( own.substeps > 0 )
+		out.substeps = stock::min ( own.substeps, 16 );
+
+}
+
+bool play::bodies_scene_physics ( const world::world& in, lathe::scene_physics& out ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+	world::entity first;
+
+	if ( in.types.scene_physics < 0 )
+		return false;
+
+	while ( world::query_each ( const_cast < world::world& > ( in ), in.types.scene_physics, walk, chunk ) ) {
+
+		for ( int32_t i = 0; i < chunk.count; i++ ) {
+
+			world::entity one = chunk.ids [ i ];
+			uint32_t scene = world::scene_of ( in, one );
+			uint32_t best = first.valid ( ) ? world::scene_of ( in, first ) : 0;
+
+			if ( !first.valid ( ) || scene < best || ( scene == best && world::scene_key ( in, one ) < world::scene_key ( in, first ) ) )
+				first = one;
+
+		}
+
+	}
+
+	return first.valid ( ) && world::cells_read ( in, first, in.types.scene_physics, out );
+
 }
 
 uint64_t play::bodies_key ( world::entity one ) {

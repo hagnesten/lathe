@@ -98,10 +98,10 @@ void play::sharing_types ( const world::type_registry& types, bool flat, int32_t
 
 void play::sharing_reads ( const world::type_registry& types, stock::list < int32_t >& reads ) {
 
-	int32_t all [ SHARING_TYPES * 2 + 3 ] = { types.tick, types.physics_settings, types.children };
+	int32_t all [ SHARING_TYPES * 2 + 4 ] = { types.tick, types.physics_settings, types.children, types.scene_physics };
 
-	sharing_types ( types, false, all + 3 );
-	sharing_types ( types, true, all + 3 + SHARING_TYPES );
+	sharing_types ( types, false, all + 4 );
+	sharing_types ( types, true, all + 4 + SHARING_TYPES );
 
 	for ( int32_t type : all )
 		if ( type >= 0 && !reads.has ( type ) )
