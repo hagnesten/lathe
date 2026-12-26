@@ -1647,6 +1647,7 @@ void graphics::meshes_file_make ( mesh_drawer& drawer, mesh_model_slot& made ) {
 	made.nodes = made.data.nodes;
 	made.clips = made.data.clips;
 	made.skins = made.data.skins;
+	models::boxes_fill ( made.data, made.boxes );
 	meshes_file_flesh ( drawer, made );
 	stock::bytes_copy ( made.low, made.data.low, 12 );
 	stock::bytes_copy ( made.high, made.data.high, 12 );
