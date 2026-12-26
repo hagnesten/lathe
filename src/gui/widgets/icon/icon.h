@@ -26,6 +26,8 @@ namespace gui {
 
 	void with_icon ( context& ui, int32_t at, glyph shape, tone ink = tone::NONE );
 
+	void with_flag ( context& ui, int32_t at, const char* code );
+
 	void flat ( context& ui, int32_t at );
 
 	void icon_only ( context& ui, int32_t at );

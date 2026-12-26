@@ -2188,6 +2188,9 @@
     <Filter Include="src\gui\languages\disguising">
       <UniqueIdentifier>{5A1A2DFF-7D7B-D5BA-FE1D-E5A3F453993C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\languages\flags">
+      <UniqueIdentifier>{E6CEEEB2-875F-E185-578F-F4CD755DC38A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\languages\phrases">
       <UniqueIdentifier>{726660C7-B329-BAE8-5DC9-8136246D03D7}</UniqueIdentifier>
     </Filter>
@@ -8469,6 +8472,9 @@
     <ClCompile Include="src\gui\languages\disguising\disguising.cpp">
       <Filter>src\gui\languages\disguising</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\languages\flags\flags.cpp">
+      <Filter>src\gui\languages\flags</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\languages\phrases\phrases.cpp">
       <Filter>src\gui\languages\phrases</Filter>
     </ClCompile>
@@ -14368,6 +14374,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\languages\disguising\disguising.h">
       <Filter>src\gui\languages\disguising</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\languages\flags\flags.h">
+      <Filter>src\gui\languages\flags</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\languages\phrases\phrases.h">
       <Filter>src\gui\languages\phrases</Filter>

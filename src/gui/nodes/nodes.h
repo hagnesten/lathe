@@ -365,6 +365,7 @@ namespace gui {
 		bool navigated = false;
 		bool leads = false;
 		bool ruled = false;
+		int32_t flag = 0;
 		float slide = 0.0f;
 
 	};
@@ -431,6 +432,7 @@ namespace gui {
 		uint64_t popup_id = 0;
 		float popup_box [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		stock::list < stock::text > popup_options;
+		stock::list < stock::text > popup_flags;
 		uint64_t popup_done = 0;
 		int32_t popup_pick = -1;
 		stock::list < node_glow > glows;

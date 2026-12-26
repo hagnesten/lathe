@@ -156,7 +156,9 @@ void workshop::views_settings_language ( shell& made, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	stock::list < stock::text > options;
+	stock::list < stock::text > codes;
 	const stock::text& name = made.phrases.table.name;
+	const stock::text& code = made.phrases.table.code;
 	int32_t picked = -1;
 
 	if ( !made.editor_languages_seen ) {
@@ -171,17 +173,23 @@ void workshop::views_settings_language ( shell& made, stock::text& wanted ) {
 	}
 
 	options.push ( stock::text ( "English" ) );
+	codes.push ( stock::text ( PHRASING_ENGLISH ) );
 
-	for ( const gui::language_table& one : made.editor_languages )
+	for ( const gui::language_table& one : made.editor_languages ) {
+
 		options.push ( one.name );
+		codes.push ( one.code );
+
+	}
 
 	views_settings_row ( made, "language row", "Language", "From phrase files in the languages folder" );
 
 	int32_t at = ui.nodes.count ( );
 
 	if ( gui::choice ( ui, "language", name.empty ( ) ? "English" : name.get ( ), options, picked ) && picked >= 0 && picked < options.count ( ) )
-		wanted = action_line ( "editor_language" ).text ( "language", picked == 0 ? PHRASING_ENGLISH : made.editor_languages [ picked - 1 ].code.get ( ) ).take ( );
+		wanted = action_line ( "editor_language" ).text ( "language", codes [ picked ].get ( ) ).take ( );
 
+	gui::choice_flags ( ui, at, code.empty ( ) ? PHRASING_ENGLISH : code.get ( ), codes );
 	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
 

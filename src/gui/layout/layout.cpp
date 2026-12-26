@@ -4,6 +4,7 @@
 #include "gui/widgets/menu/menu.h"
 #include "gui/widgets/floating/floating.h"
 #include "gui/widgets/icon/icon.h"
+#include "gui/languages/flags/flags.h"
 #include "stock/containers/sorting/sorting.h"
 
 void gui::layout_measure ( context& ui, int32_t at ) {
@@ -86,7 +87,9 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 
 	if ( one.iconic ) {
 
-		content_width = one.icon_only ? ICON_SIZE : content_width + ICON_SIZE + ( one.words.empty ( ) && one.hint.empty ( ) ? 0.0f : ICON_GAP );
+		float icon_width = one.flag != FLAGS_NONE ? FLAGS_WIDTH : ICON_SIZE;
+
+		content_width = one.icon_only ? icon_width : content_width + icon_width + ( one.words.empty ( ) && one.hint.empty ( ) ? 0.0f : ICON_GAP );
 		content_height = stock::max ( content_height, ICON_SIZE );
 
 	}

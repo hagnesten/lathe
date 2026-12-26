@@ -1,4 +1,5 @@
 #include "gui/widgets/icon/icon.h"
+#include "gui/languages/flags/flags.h"
 
 constinit const gui::icon_row gui::icon_rows [ ICON_ROWS ] = {
 
@@ -88,6 +89,18 @@ void gui::with_icon ( context& ui, int32_t at, glyph shape, tone ink ) {
 	ui.nodes [ at ].iconic = true;
 	ui.nodes [ at ].shape = shape;
 	ui.nodes [ at ].icon_ink = ink;
+
+}
+
+void gui::with_flag ( context& ui, int32_t at, const char* code ) {
+
+	if ( at < 0 || at >= ui.nodes.count ( ) )
+		return;
+
+	int32_t found = flags_find ( code );
+
+	with_icon ( ui, at, glyph::GLOBE );
+	ui.nodes [ at ].flag = found == FLAGS_NONE ? FLAGS_OTHER : found;
 
 }
 

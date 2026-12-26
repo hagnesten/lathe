@@ -714,6 +714,7 @@ SOURCES = \
 	src/gui/languages/customs/table/table.cpp \
 	src/gui/languages/customs/writing/writing.cpp \
 	src/gui/languages/disguising/disguising.cpp \
+	src/gui/languages/flags/flags.cpp \
 	src/gui/languages/phrases/phrases.cpp \
 	src/gui/languages/plurals/plurals.cpp \
 	src/gui/languages/strings/strings.cpp \
@@ -2709,6 +2710,7 @@ HEADERS = \
 	src/gui/languages/customs/table/table.h \
 	src/gui/languages/customs/writing/writing.h \
 	src/gui/languages/disguising/disguising.h \
+	src/gui/languages/flags/flags.h \
 	src/gui/languages/phrases/phrases.h \
 	src/gui/languages/plurals/plurals.h \
 	src/gui/languages/strings/strings.h \

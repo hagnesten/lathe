@@ -60,6 +60,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "os/time/clock/clock.h"
+#include "fonts/text/spares/spares.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/paths/paths.h"
 
@@ -316,6 +317,9 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 		shell_patterns ( made );
 
 	}
+
+	if ( made.font && made.font->spares )
+		fonts::spares_lean ( *made.font->spares, made.phrases.table.code.get ( ) );
 
 	gui::nodes_begin ( ui, made.look, made.font, width, height, pointer );
 

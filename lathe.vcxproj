@@ -2612,6 +2612,10 @@
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
       <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\gui\languages\flags\flags.cpp">
+      <lathe_part>src/gui/audit/audit.cpp</lathe_part>
+      <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\gui\languages\phrases\phrases.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
       <lathe_quick_part>src/gui/audit/audit.cpp</lathe_quick_part>
@@ -8390,6 +8394,7 @@
     <ClInclude Include="src\gui\languages\customs\table\table.h" />
     <ClInclude Include="src\gui\languages\customs\writing\writing.h" />
     <ClInclude Include="src\gui\languages\disguising\disguising.h" />
+    <ClInclude Include="src\gui\languages\flags\flags.h" />
     <ClInclude Include="src\gui\languages\phrases\phrases.h" />
     <ClInclude Include="src\gui\languages\plurals\plurals.h" />
     <ClInclude Include="src\gui\languages\strings\strings.h" />

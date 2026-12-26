@@ -9,6 +9,7 @@
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
+#include "gui/languages/flags/flags.h"
 #include "gui/logos/logos.h"
 #include "gui/strokes/strokes.h"
 #include "stock/math/scalar/scalar.h"
@@ -393,7 +394,8 @@ void gui::paint_words_in ( const context& ui, const node& one, const stock::text
 	bool iconic = one.iconic && ( &words == &one.words || &words == &one.hint );
 	bool bare = iconic && one.icon_only;
 	float icon_size = one.icon_size > 0.0f ? one.icon_size : ICON_SIZE;
-	float lead = iconic ? icon_size + ( words.empty ( ) || bare ? 0.0f : ICON_GAP ) : 0.0f;
+	float icon_width = one.flag != FLAGS_NONE ? FLAGS_WIDTH : icon_size;
+	float lead = iconic ? icon_width + ( words.empty ( ) || bare ? 0.0f : ICON_GAP ) : 0.0f;
 
 	if ( !font || ( words.empty ( ) && !iconic ) )
 		return;
@@ -415,8 +417,8 @@ void gui::paint_words_in ( const context& ui, const node& one, const stock::text
 	if ( centered )
 		x = one.x + stock::round ( ( one.width - lead - stock::ceil ( made.width ) ) * 0.5f );
 
-	if ( iconic )
-		paint_icon ( ui, one.shape, x, one.y + stock::round ( ( one.height - icon_size ) * 0.5f ), icon_size, one.tinted ? one.color : one.icon_ink != tone::NONE ? style_color ( *ui.look, one.icon_ink ) : ink, paint );
+	if ( iconic && !paint_flag ( one, x, paint ) )
+		paint_icon ( ui, one.shape, x + stock::round ( ( icon_width - icon_size ) * 0.5f ), one.y + stock::round ( ( one.height - icon_size ) * 0.5f ), icon_size, one.tinted ? one.color : one.icon_ink != tone::NONE ? style_color ( *ui.look, one.icon_ink ) : ink, paint );
 
 	if ( shown.empty ( ) )
 		return;
@@ -426,6 +428,17 @@ void gui::paint_words_in ( const context& ui, const node& one, const stock::text
 	graphics::canvas_clip_push ( paint, one.x + cut, one.y, one.width - cut, one.height );
 	graphics::canvas_text ( paint, *font, face, one.text_size, made, x + lead - one.slide, y, ink );
 	graphics::canvas_clip_pop ( paint );
+
+}
+
+bool gui::paint_flag ( const node& one, float x, graphics::canvas& paint ) {
+
+	if ( one.flag <= FLAGS_NONE || one.flag > FLAGS_COUNT )
+		return false;
+
+	const flag_row& row = flags_rows [ one.flag - 1 ];
+
+	return graphics::canvas_picture_made ( paint, stock::text ( row.key ), row.maker, x, one.y + stock::round ( ( one.height - FLAGS_WIDTH ) * 0.5f ), FLAGS_WIDTH, FLAGS_WIDTH );
 
 }
 

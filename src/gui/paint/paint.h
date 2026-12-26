@@ -35,6 +35,8 @@ namespace gui {
 
 	void paint_words_in ( const context& ui, const node& one, const stock::text& words, const float* ink, graphics::canvas& paint, bool centered );
 
+	bool paint_flag ( const node& one, float x, graphics::canvas& paint );
+
 	bool paint_skinned ( const context& ui, const node& one, graphics::canvas& paint );
 
 	bool paint_focus_skinned ( const context& ui, const node& one );

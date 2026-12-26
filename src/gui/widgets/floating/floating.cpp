@@ -1,6 +1,7 @@
 #include "gui/widgets/floating/floating.h"
 #include "gui/languages/phrases/phrases.h"
 #include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/icon/icon.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/menu/menu.h"
 #include "gui/layout/layout.h"
@@ -64,12 +65,25 @@ bool gui::choice ( context& ui, const char* key, const char* shown, const stock:
 			ui.popup_box [ 2 ] = before->width;
 			ui.popup_box [ 3 ] = before->height;
 			ui.popup_options = options;
+			ui.popup_flags.clear ( );
 
 		}
 
 	}
 
 	return result;
+
+}
+
+void gui::choice_flags ( context& ui, int32_t at, const char* shown, const stock::list < stock::text >& codes ) {
+
+	if ( at < 0 || at >= ui.nodes.count ( ) )
+		return;
+
+	with_flag ( ui, at, shown );
+
+	if ( ui.popup_id == ui.nodes [ at ].id )
+		ui.popup_flags = codes;
 
 }
 
@@ -114,7 +128,13 @@ void gui::floating_popup ( context& ui ) {
 
 	for ( int32_t i = 0; i < ui.popup_options.count ( ); i++ ) {
 
-		if ( !menu_item ( ui, ui.popup_options [ i ].get ( ), ui.popup_options [ i ].get ( ), "", true, i ) )
+		int32_t row = ui.nodes.count ( );
+		bool pressed = menu_item ( ui, ui.popup_options [ i ].get ( ), ui.popup_options [ i ].get ( ), "", true, i );
+
+		if ( i < ui.popup_flags.count ( ) )
+			with_flag ( ui, row, ui.popup_flags [ i ].get ( ) );
+
+		if ( !pressed )
 			continue;
 
 		ui.popup_done = owner;

@@ -19,6 +19,8 @@ namespace gui {
 
 	bool choice ( context& ui, const char* key, const char* shown, const stock::list < stock::text >& options, int32_t& picked, int32_t index = 0 );
 
+	void choice_flags ( context& ui, int32_t at, const char* shown, const stock::list < stock::text >& codes );
+
 	void floating ( context& ui );
 
 	void floating_popup ( context& ui );
