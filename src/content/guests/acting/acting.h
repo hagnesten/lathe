@@ -109,6 +109,8 @@ namespace content {
 
 	void acting_plan ( guest_company& company, const stock::text& prefix, guest_tally& tally, stock::list < guest_play >& out );
 
+	bool acting_wanted ( const guest_company& company, int32_t file );
+
 	stock::text acting_place ( const guest_company& company, int32_t file );
 
 	stock::text acting_beside ( const stock::text& path, const char* ending );

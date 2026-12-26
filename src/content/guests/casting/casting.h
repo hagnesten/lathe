@@ -113,6 +113,7 @@ namespace content {
 
 		guest_census census;
 		stock::list < guest_act > acts;
+		stock::group < int32_t > puppets;
 		stock::table < int32_t, int32_t > cast_at;
 		stock::table < stock::text, int32_t > sheet_at;
 		stock::table < int32_t, guest_model > models;

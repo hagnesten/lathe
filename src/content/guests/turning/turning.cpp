@@ -5,6 +5,7 @@
 #include "content/guests/fitting/fitting.h"
 #include "content/guests/leveling/leveling.h"
 #include "content/guests/paving/paving.h"
+#include "content/guests/puppeting/puppeting.h"
 #include "content/guests/sparking/sparking.h"
 #include "content/guests/stamping/stamping.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -133,7 +134,7 @@ void content::turning_leads ( guest_turn& turn ) {
 		guest_link machine = lead ? casting_points ( turn.cast, *lead, CASTING_MACHINE ) : guest_link ( );
 
 		if ( machine.file != 0 && !turning_lend ( turn, i, machine, 0 ) && !used [ i ] )
-			turning_left ( turn.tally, stock::text ( "animators of something other than a model" ) );
+			turn.stands [ i ].puppet = machine;
 		else if ( machine.file != 0 && casting_whole ( *lead, "m_ApplyRootMotion", nullptr, 0 ) != 0 )
 			turning_left ( turn.tally, stock::text ( "animators that move their object by the clip's own steps" ) );
 
@@ -359,6 +360,7 @@ void content::turning_stand ( guest_turn& turn, int32_t stand, uint64_t above, i
 		turning_stand ( turn, one.kids [ i ], key, i, moved || body );
 
 	turn.depth--;
+	puppeting_put ( turn, stand, key );
 	turn.mirrored = mirrored;
 	turn.order = ordered;
 
@@ -445,7 +447,7 @@ void content::turning_shown ( guest_turn& turn, const guest_stand& stand, uint64
 			continue;
 		else if ( part.type == SPARKING_KIND )
 			sparking_put ( turn, stand, part, key, name );
-		else if ( part.type != 54 && part.type != 81 && part.type != SPARKING_DRAWN && part.type != TURNING_LEAD && part.type != TURNING_SKIN && part.type != STAMPING_KIND && part.type != LEVELING_GROUP && !leveling_known ( part ) && !turning_is_collider ( part ) && part.from )
+		else if ( part.type != 54 && part.type != 81 && part.type != SPARKING_DRAWN && part.type != TURNING_LEAD && part.type != PUPPETING_OLD && part.type != TURNING_SKIN && part.type != STAMPING_KIND && part.type != LEVELING_GROUP && !leveling_known ( part ) && !turning_is_collider ( part ) && part.from )
 			turning_left ( turn.tally, sheets_key ( *part.from, part.node ) );
 
 	}

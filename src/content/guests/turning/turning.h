@@ -60,6 +60,7 @@ namespace content {
 		int32_t above = CENSUS_NONE;
 		int32_t skin = CENSUS_NONE;
 		guest_link machine;
+		guest_link puppet;
 		int64_t order = 0;
 		stock::list < int32_t > others;
 		stock::list < int32_t > kids;

@@ -635,6 +635,7 @@ A `.unitypackage`, as Unity exports one, comes over the same way, into a folder 
 | Animator controllers, `.controller` | `.machine` files with the same parameters, layers, states, blend trees and transitions |
 | Override controllers, `.overrideController` | `.machine` files that name the machine they start from and the clips they swap |
 | Clips cut out of a model, and clips drawn in Unity, `.anim` | Clips in the `.motions` file beside the character's model |
+| Animators and clips on anything that is not a model: sprites, doors, lamps | `animator_2d` with a `clip_2d` for each clip under the object, [below](#animators) |
 | Lights, sound sources, sprites in a 3D scene | `light_3d`, `sound_3d`, `sprite_3d` |
 | Sprites, sorting layers and orders, sorting groups in a 2D scene | `sprite_2d`, `stretch_2d` for sliced and tiled ones, `order_2d` |
 | Tile maps on square, isometric and hexagonal grids | `tile_map_2d`, with turned and tinted tiles, moving tiles and their collisions, [below](#tile-maps-of-unity) |
@@ -686,9 +687,15 @@ A controller becomes a state machine that opens in the State Machine view.
 - Masks become the joints they start from. A human mask is turned into the joints of the first character that plays the controller.
 - Events keep their name and their time, and `porting.txt` lists the scripts that listened for them.
 
+An animator on something that is not a model, a sprite character or a door, becomes an `animator_2d`, in 2D and 3D. Every clip of its controller stands under the object as a [`clip_2d`](animation.md#clips), and the one of the first state plays; the same goes for Unity's older `Animation` component.
+
+- Moves, turns, sizes, sprite pictures with their size and pivot, sprite colors and flips, a light's brightness, color, range and cone, a camera's angle and height, a sound's volume and events come over, with the shape of their curves. Switching an object on and off shows or hides its sprite.
+- An `animator_2d` has no states. Where a controller changes between clips, game code does it by setting `next` ([Animators](animation.md#animators)).
+- Mirroring by a scale below zero inside a clip, pictures of sprites in a 3D scene and values of scripts are left out and counted.
+
 Clips keep the name they have in Unity. Where two models use the same name, the model's name goes in front. A clip of another model reaches a character in one of two ways: between two models set up as humans it is lent through both bodies, which writes a `.body` file for each, and between other models it is copied joint by joint, by name.
 
-Lathe's limits are 16 parameters and 8 layers for each controller, and 64 states and 256 transitions for each layer. What goes past them is left out and counted in `porting.txt`. So are clips made of Unity's muscles, curves for faces and other values, scripts on states, blend trees that give each clip its own weight or hold another tree, which play their first clip, animators that move something other than a model, and moving an object by the steps in its clip.
+Lathe's limits are 16 parameters and 8 layers for each controller, and 64 states and 256 transitions for each layer. What goes past them is left out and counted in `porting.txt`. So are clips made of Unity's muscles, curves for faces and other values, scripts on states, blend trees that give each clip its own weight or hold another tree, which play their first clip, and moving an object by the steps in its clip.
 
 ![The arms layer of an animator controller as a state machine: a state that plays nothing and one that waves](../media/unity-machine.png)
 

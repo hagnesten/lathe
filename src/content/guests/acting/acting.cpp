@@ -25,13 +25,13 @@ void content::acting_plan ( guest_company& company, const stock::text& prefix, g
 		acting_player ( troupe, one.model );
 
 	for ( int32_t i = 0; i < company.census.files.count ( ); i++ )
-		if ( company.census.files [ i ].kind == guest_kind::MACHINE )
+		if ( acting_wanted ( company, i ) )
 			directing_gather ( troupe, i );
 
 	acting_name ( troupe );
 
 	for ( int32_t i = 0; i < company.census.files.count ( ); i++ )
-		if ( company.census.files [ i ].kind == guest_kind::MACHINE )
+		if ( acting_wanted ( company, i ) )
 			directing_machine ( troupe, i, out.emplace ( ) );
 
 	for ( const guest_act& one : company.acts ) {
@@ -46,6 +46,19 @@ void content::acting_plan ( guest_company& company, const stock::text& prefix, g
 	}
 
 	acting_write ( troupe, out );
+
+}
+
+bool content::acting_wanted ( const guest_company& company, int32_t file ) {
+
+	if ( company.census.files [ file ].kind != guest_kind::MACHINE )
+		return false;
+
+	for ( const guest_act& one : company.acts )
+		if ( one.machine == file )
+			return true;
+
+	return !company.puppets.has ( file );
 
 }
 
