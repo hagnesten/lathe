@@ -3192,6 +3192,10 @@
       <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
       <lathe_quick_part>src/image/pict/pict.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\image\plists\plists.cpp">
+      <lathe_part>src/image/bmp/bmp.cpp</lathe_part>
+      <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\image\png\png.cpp">
       <lathe_part>src/image/pict_words/pict_words.cpp</lathe_part>
       <lathe_quick_part>src/image/png/png.cpp</lathe_quick_part>
@@ -8965,6 +8969,7 @@
     <ClInclude Include="src\image\pict_shapes\pict_shapes.h" />
     <ClInclude Include="src\image\pict_words\pict_words.h" />
     <ClInclude Include="src\image\picture\picture.h" />
+    <ClInclude Include="src\image\plists\plists.h" />
     <ClInclude Include="src\image\png\png.h" />
     <ClInclude Include="src\image\pressed\pressed.h" />
     <ClInclude Include="src\image\psd\pixels\pixels.h" />

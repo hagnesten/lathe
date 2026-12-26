@@ -2668,6 +2668,9 @@
     <Filter Include="src\image\picture">
       <UniqueIdentifier>{F5ED1B1A-130D-D145-2E15-82933300D90D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\plists">
+      <UniqueIdentifier>{50410741-B02A-5119-BF8C-EB7B46FB8A17}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\png">
       <UniqueIdentifier>{FBA54847-1554-A8E5-FD3E-D5C32DD60729}</UniqueIdentifier>
     </Filter>
@@ -9252,6 +9255,9 @@
     <ClCompile Include="src\image\picture\picture.cpp">
       <Filter>src\image\picture</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\plists\plists.cpp">
+      <Filter>src\image\plists</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\png\png.cpp">
       <Filter>src\image\png</Filter>
     </ClCompile>
@@ -15478,6 +15484,9 @@
     </ClInclude>
     <ClInclude Include="src\image\picture\picture.h">
       <Filter>src\image\picture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\plists\plists.h">
+      <Filter>src\image\plists</Filter>
     </ClInclude>
     <ClInclude Include="src\image\png\png.h">
       <Filter>src\image\png</Filter>

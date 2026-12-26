@@ -1,4 +1,5 @@
 #include "image/packed/packed.h"
+#include "image/plists/plists.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
@@ -58,7 +59,12 @@ bool image::packed_read ( const char* letters, int32_t size, packed_kind kind, a
 
 	if ( kind == packed_kind::BINARY ) {
 
-		why = stock::text ( "this is a property list in its binary form; save the sprite sheet again as an XML property list" );
+		stock::text plain;
+
+		if ( plists_write ( reinterpret_cast < const uint8_t* > ( letters ), size, plain ) )
+			return packed_xml ( plain.get ( ), plain.size ( ), out, why );
+
+		why = stock::text ( "this property list in Apple's binary form is damaged or cut off" );
 
 		return false;
 

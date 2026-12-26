@@ -429,7 +429,7 @@ A packed picture with a file beside it that tells where each frame lies becomes 
 | File | Written by |
 | --- | --- |
 | `.json` | Aseprite, TexturePacker and Free Texture Packer, as a hash or a list, for Phaser and PixiJS too |
-| `.plist` | TexturePacker, Zwoptex and others for Cocos2d, formats 0 to 3, as an XML property list. One in Apple's binary form is refused with a message that says so |
+| `.plist` | TexturePacker, Zwoptex and others for Cocos2d, formats 0 to 3, as an XML property list or in Apple's binary form |
 | `.xml` | Adobe Animate and TexturePacker for Starling and Sparrow (`SubTexture`), and TexturePacker's generic XML (`sprite`), the latter without frames packed on their side |
 | `.atlas` | libGDX's packer and Spine, in the older and the newer way of writing, frames turned by 90, 180 or 270 degrees too |
 | `.tpsheet` | TexturePacker, both the one for Unity and the one for Godot |

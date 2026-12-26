@@ -859,6 +859,7 @@ SOURCES = \
 	src/image/pict_shapes/pict_shapes.cpp \
 	src/image/pict_words/pict_words.cpp \
 	src/image/picture/picture.cpp \
+	src/image/plists/plists.cpp \
 	src/image/png/png.cpp \
 	src/image/pressed/pressed.cpp \
 	src/image/psd/pixels/pixels.cpp \
@@ -2964,6 +2965,7 @@ HEADERS = \
 	src/image/pict_shapes/pict_shapes.h \
 	src/image/pict_words/pict_words.h \
 	src/image/picture/picture.h \
+	src/image/plists/plists.h \
 	src/image/png/png.h \
 	src/image/pressed/pressed.h \
 	src/image/psd/pixels/pixels.h \
