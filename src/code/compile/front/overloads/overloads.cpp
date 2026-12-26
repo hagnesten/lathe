@@ -304,6 +304,30 @@ code::argument_fit code::overloads_fit ( translation& t, const operand& given, i
 
 }
 
+int32_t code::overloads_holder ( const translation& t, int32_t record_index, int32_t function_index ) {
+
+	const function& one = t.functions [ function_index ];
+
+	if ( record_index == one.record )
+		return record_index;
+
+	for ( int32_t walk = scopes_head ( t, t.records [ record_index ].members, one.name ); walk >= 0; walk = t.symbols [ walk ].next )
+		if ( t.symbols [ walk ].entity == ( t.symbols [ walk ].kind == symbol_kind::TEMPLATE ? one.template_index : function_index ) && ( t.symbols [ walk ].kind == symbol_kind::FUNCTION || t.symbols [ walk ].kind == symbol_kind::TEMPLATE ) )
+			return record_index;
+
+	for ( int32_t base : t.records [ record_index ].bases ) {
+
+		int32_t found = overloads_holder ( t, base, function_index );
+
+		if ( found >= 0 )
+			return found;
+
+	}
+
+	return -1;
+
+}
+
 code::argument_fit code::overloads_object_fit ( translation& t, const operand& object, int32_t function_index ) {
 
 	const function& one = t.functions [ function_index ];
@@ -314,7 +338,10 @@ code::argument_fit code::overloads_object_fit ( translation& t, const operand& o
 	uint8_t taken = scopes_object_qualifiers ( one.flags ) & ( TYPES_CONST | TYPES_VOLATILE );
 	argument_fit made;
 
-	made.reached = types_qualified ( t.types, t.records [ one.record ].type, taken );
+	int32_t held = types_is_record ( t.types, object.type ) ? types_at ( t.types, object.type ).entity : -1;
+	int32_t holder = held >= 0 && held != one.record ? overloads_holder ( t, held, function_index ) : -1;
+
+	made.reached = types_qualified ( t.types, t.records [ holder >= 0 ? holder : one.record ].type, taken );
 	made.reference = ( one.flags & FUNCTION_ON_TEMPORARY ) ? type_kind::RVALUE : type_kind::REFERENCE;
 	made.temporary = !object.lvalue;
 
@@ -397,13 +424,26 @@ int32_t code::overloads_compare_fits ( translation& t, const argument_fit& a, co
 	if ( convert_base_offset ( t, y, x, false, offset ) )
 		return -1;
 
-	uint8_t a_held = types_qualifiers ( t.types, x );
-	uint8_t b_held = types_qualifiers ( t.types, y );
+	bool less = true;
+	bool more = true;
 
-	if ( a_held == b_held || !convert_same_unqualified ( t, x, y ) )
-		return 0;
+	for ( ;; ) {
 
-	return ( a_held & b_held ) == a_held ? 1 : ( a_held & b_held ) == b_held ? -1 : 0;
+		uint8_t a_held = types_qualifiers ( t.types, x );
+		uint8_t b_held = types_qualifiers ( t.types, y );
+
+		less = less && ( a_held & ~b_held ) == 0;
+		more = more && ( b_held & ~a_held ) == 0;
+
+		if ( !types_is_pointer ( t.types, x ) || !types_is_pointer ( t.types, y ) )
+			break;
+
+		x = types_at ( t.types, x ).base;
+		y = types_at ( t.types, y ).base;
+
+	}
+
+	return less == more || !convert_same_unqualified ( t, x, y ) ? 0 : less ? 1 : -1;
 
 }
 

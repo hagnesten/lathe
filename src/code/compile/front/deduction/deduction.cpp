@@ -49,7 +49,7 @@ bool code::deduction_type ( translation& t, int32_t pattern, int32_t actual, sto
 
 				uint8_t held = types_qualifiers ( t.types, actual );
 
-				if ( ( held & p.qualifiers ) != p.qualifiers && a.kind != type_kind::PARAM )
+				if ( ( held & p.qualifiers ) != p.qualifiers && ( t.ordering || a.kind != type_kind::PARAM ) )
 					return false;
 
 				target = types_qualified ( t.types, types_unqualified ( t.types, actual ), static_cast < uint8_t > ( held & ~p.qualifiers ) );

@@ -201,6 +201,14 @@ void code::cleanup_destroy_as ( translation& t, int32_t address, int32_t type, b
 
 	} else {
 
+		bool held = false;
+
+		for ( int32_t i = 0; part && i < t.records [ one.entity ].fields.count ( ); i++ )
+			held = held || cleanup_needed ( t, t.fields [ t.records [ one.entity ].fields [ i ] ].type );
+
+		if ( held )
+			calls_store_vfptr ( t, address, plain );
+
 		cleanup_fields ( t, address, one.entity, place );
 
 	}

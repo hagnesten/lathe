@@ -259,7 +259,7 @@ The same sections become an ELF file that the system's loader (`/lib64/ld-linux-
 | Absolute addresses | One relative relocation each, applied by the loader, which then makes the read-only data read-only |
 | Thread variables | A thread segment with the largest alignment asked for; code reaches them from the thread pointer |
 | Start | The program's own `_start`, or code Lathe adds: it runs the initializers of globals, calls `main` with the arguments and the environment, runs what `atexit` registered in reverse and ends the process |
-| Libraries | `--dll` makes a shared library: `__declspec ( dllexport )` functions and data are listed with a hash table to find them by. Globals start when it is loaded and end when it is let go. Export `extern "C"` functions to be found from code built by another compiler |
+| Libraries | `--dll` makes a shared library: `__declspec ( dllexport )` functions and data are listed with a hash table to find them by. Globals start when it is loaded and end when it is let go. Export `extern "C"` functions to be found from code built by another compiler. The library has no section table of the kind other linkers read: programs load it, `lathe cc` links against it, `ld` and `lld` do not |
 
 Objects for Linux are ELF files that Lathe's linker, `ld` and `lld` all read. Objects with C++ in them can be linked by `gcc` or `clang` with `-lstdc++`. When Lathe links, it adds its own `__dynamic_cast`, type information classes and guard functions if no archive on the command line has them. A program linked from objects has the same bytes as one made from its sources in one command.
 

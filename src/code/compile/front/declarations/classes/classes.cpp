@@ -100,6 +100,10 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 	int32_t index = -1;
 	int32_t before = -1;
 	int32_t holder = given.is_friend ? scopes_enclosing_namespace ( t, t.current ) : c_tag_home ( t );
+
+	while ( t.c_year == 0 && !defining && !given.is_friend && !read_mark ( t, ";" ) && ( t.scopes [ holder ].kind == scope_kind::RECORD || t.scopes [ holder ].kind == scope_kind::PARAMETERS || t.scopes [ holder ].kind == scope_kind::BINDINGS ) )
+		holder = t.scopes [ holder ].parent;
+
 	int32_t tag = c_tag ( t, name );
 
 	if ( name >= 0 ) {

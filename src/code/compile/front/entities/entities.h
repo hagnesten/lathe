@@ -204,6 +204,7 @@ namespace code {
 		int32_t vbase = -1;
 		int64_t inner = 0;
 		int32_t pointer = -1;
+		bool twin = false;
 
 	};
 

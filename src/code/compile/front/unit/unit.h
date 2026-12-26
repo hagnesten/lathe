@@ -482,6 +482,7 @@ namespace code {
 		stock::list < switch_state > switches;
 		int32_t errors = 0;
 		int32_t quiet = 0;
+		bool ordering = false;
 		stock::list < trail_step > trail;
 		int32_t told_function = -1;
 		int32_t told_steps = 0;

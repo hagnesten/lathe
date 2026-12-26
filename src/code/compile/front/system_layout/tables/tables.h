@@ -73,7 +73,7 @@ namespace code {
 
 	bool tables_leads ( const translation& t, const table_group& group, const inside_part& at, const inside_part& part );
 
-	void tables_numbers ( translation& t, const whole_layout& whole, int32_t top, const inside_part& part, bool is_virtual, stock::list < table_number >& out );
+	void tables_numbers ( translation& t, const whole_layout& whole, int32_t top, const inside_part& part, int64_t from, bool is_virtual, stock::list < table_number >& out );
 
 	void tables_vbases ( const translation& t, const whole_layout& whole, int32_t record_index, int64_t from, stock::list < table_number >& out );
 

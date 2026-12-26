@@ -146,7 +146,7 @@ void code::initialize_vfptr ( translation& t, const init_place& at, int32_t type
 		const stock::list < table_place > tables = t.records [ record_index ].tables;
 
 		for ( const table_place& place : tables )
-			if ( complete || place.vbase < 0 )
+			if ( !place.twin && ( complete || place.vbase < 0 ) )
 				initialize_relocate ( t, at.symbol, at.offset + place.offset, images_table ( t, record_index ), place.point );
 
 		return;
@@ -726,6 +726,11 @@ void code::initialize_assign_members ( translation& t, const operand& target, co
 	bool gaps = vbases.empty ( );
 
 	for ( int32_t i = 0; i < vbases.count ( ) && lower_live ( t ); i++ ) {
+
+		int32_t direct = t.records [ record_index ].bases.find ( vbases [ i ] );
+
+		if ( t.module.system == os::system_kind::LINUX && ( direct < 0 || !t.records [ record_index ].base_virtual [ direct ] ) )
+			continue;
 
 		operand left = target;
 		operand right = source;

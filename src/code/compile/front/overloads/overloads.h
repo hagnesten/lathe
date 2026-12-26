@@ -55,6 +55,8 @@ namespace code {
 
 	argument_fit overloads_fit ( translation& t, const operand& given, int32_t parameter );
 
+	int32_t overloads_holder ( const translation& t, int32_t record_index, int32_t function_index );
+
 	argument_fit overloads_object_fit ( translation& t, const operand& object, int32_t function_index );
 
 	int32_t overloads_compare_fits ( translation& t, const argument_fit& a, const argument_fit& b );

@@ -47,8 +47,8 @@ bool code::ordering_takes ( translation& t, int32_t template_index, const functi
 
 		if ( types_is_reference ( t.types, pattern ) && types_is_reference ( t.types, actual ) ) {
 
-			uint8_t asked = types_at ( t.types, types_referred ( t.types, pattern ) ).qualifiers;
-			uint8_t held = types_at ( t.types, types_referred ( t.types, actual ) ).qualifiers;
+			uint8_t asked = types_qualifiers ( t.types, types_referred ( t.types, pattern ) );
+			uint8_t held = types_qualifiers ( t.types, types_referred ( t.types, actual ) );
 
 			if ( ( asked & ~held ) != 0 || ( types_kind ( t.types, pattern ) == type_kind::REFERENCE && types_kind ( t.types, actual ) == type_kind::RVALUE ) )
 				return false;
@@ -61,7 +61,15 @@ bool code::ordering_takes ( translation& t, int32_t template_index, const functi
 		pattern = types_unqualified ( t.types, types_referred ( t.types, pattern ) );
 		actual = types_unqualified ( t.types, types_referred ( t.types, actual ) );
 
-		if ( !deduction_type ( t, pattern, actual, bound, known ) )
+		bool before = t.ordering;
+
+		t.ordering = true;
+
+		bool taken = deduction_type ( t, pattern, actual, bound, known );
+
+		t.ordering = before;
+
+		if ( !taken )
 			return false;
 
 	}

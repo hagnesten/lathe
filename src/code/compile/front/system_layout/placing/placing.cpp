@@ -129,6 +129,28 @@ void code::placing_tables ( translation& t, int32_t record_index ) {
 
 	}
 
+	for ( const table_point& one : group.points ) {
+
+		int32_t pointer = one.part.record != record_index && made.vbases.has ( one.part.record ) ? tables_pointer_at ( pointers, one.part, record_index, false ) : -1;
+		bool known = pointer < 0;
+
+		for ( const table_place& before : made.tables )
+			known = known || before.pointer == pointer;
+
+		if ( known )
+			continue;
+
+		table_place& place = made.tables.emplace ( );
+
+		place.offset = one.part.offset;
+		place.point = one.offset;
+		place.pointer = pointer;
+		place.vbase = pointers [ pointer ].vbase;
+		place.inner = pointers [ pointer ].inner;
+		place.twin = true;
+
+	}
+
 	for ( const table_item& item : group.items )
 		made.abstract = made.abstract || ( item.kind == table_item_kind::CALL && ( t.functions [ item.chosen.function ].flags & FUNCTION_PURE ) != 0 );
 

@@ -27,7 +27,7 @@ void code::tables_one ( translation& t, table_group& out, const inside_part& par
 	stock::list < table_number > numbers;
 	stock::list < overrider > calls;
 
-	tables_numbers ( t, out.whole, out.record, part, is_virtual, numbers );
+	tables_numbers ( t, out.whole, out.record, part, part.offset, is_virtual, numbers );
 	tables_calls ( t, out.whole, part, calls );
 
 	for ( int32_t i = numbers.count ( ) - 1; i >= 0; i-- ) {
@@ -45,7 +45,7 @@ void code::tables_one ( translation& t, table_group& out, const inside_part& par
 
 	out.tables.push ( { part, point } );
 
-	for ( inside_part walk = part; walk.record >= 0; walk = tables_lead ( t, out.whole, walk ) )
+	for ( inside_part walk = part; walk.record >= 0 && walk.offset == part.offset; walk = tables_lead ( t, out.whole, walk ) )
 		out.points.push ( { walk, point } );
 
 	for ( const overrider& slot : calls ) {
@@ -138,17 +138,17 @@ bool code::tables_leads ( const translation& t, const table_group& group, const 
 
 }
 
-void code::tables_numbers ( translation& t, const whole_layout& whole, int32_t top, const inside_part& part, bool is_virtual, stock::list < table_number >& out ) {
+void code::tables_numbers ( translation& t, const whole_layout& whole, int32_t top, const inside_part& part, int64_t from, bool is_virtual, stock::list < table_number >& out ) {
 
 	const record& one = t.records [ part.record ];
 
 	if ( one.lead >= 0 )
-		tables_numbers ( t, whole, top, tables_lead ( t, whole, part ), one.lead_virtual, out );
+		tables_numbers ( t, whole, top, tables_lead ( t, whole, part ), from, one.lead_virtual, out );
 
-	tables_vbases ( t, whole, part.record, part.offset, out );
+	tables_vbases ( t, whole, part.record, from, out );
 
 	if ( is_virtual )
-		tables_vcalls ( t, whole, top, part, part.offset, out );
+		tables_vcalls ( t, whole, top, part, from, out );
 
 }
 
@@ -293,7 +293,7 @@ int64_t code::tables_vbase_position ( translation& t, int32_t record_index, int3
 	stock::list < table_number > numbers;
 	int32_t at = 0;
 
-	tables_numbers ( t, { record_index, 0 }, record_index, { record_index, 0 }, false, numbers );
+	tables_numbers ( t, { record_index, 0 }, record_index, { record_index, 0 }, 0, false, numbers );
 
 	while ( numbers [ at ].vbase != vbase )
 		at++;
@@ -307,7 +307,7 @@ int64_t code::tables_vcall_position ( translation& t, int32_t vbase, int32_t fun
 	stock::list < table_number > numbers;
 	int32_t at = 0;
 
-	tables_numbers ( t, { vbase, 0 }, vbase, { vbase, 0 }, true, numbers );
+	tables_numbers ( t, { vbase, 0 }, vbase, { vbase, 0 }, 0, true, numbers );
 
 	while ( numbers [ at ].function < 0 || !overriding_same ( t, numbers [ at ].function, function_index ) )
 		at++;

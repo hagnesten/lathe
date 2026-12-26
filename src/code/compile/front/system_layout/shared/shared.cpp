@@ -90,6 +90,9 @@ void code::shared_store ( translation& t, int32_t address, int32_t record_index 
 
 	for ( const table_place& one : tables ) {
 
+		if ( one.twin && value < 0 )
+			continue;
+
 		int32_t at = value >= 0 && one.vbase >= 0 ? lower_offset ( t, bases_vbase_address ( t, address, record_index, one.vbase ), one.inner ) : lower_offset ( t, address, one.offset );
 		int32_t point = -1;
 
