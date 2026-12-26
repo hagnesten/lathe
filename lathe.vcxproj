@@ -1518,83 +1518,83 @@
     </ClCompile>
     <ClCompile Include="src\content\naming\naming.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\origins\origins.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\packs\listing\listing.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\packs\mounting\mounting.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\packs\ranging\ranging.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\packs\reading\reading.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\packs\writing\writing.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/asking/asking.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\parcels\parcels.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/parcels/parcels.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\parts\parts.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/parcels/parcels.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\replacing\replacing.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/parcels/parcels.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\settings\cuts\cuts.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/parcels/parcels.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\settings\defaults\defaults.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/parcels/parcels.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\settings\known\known.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/parcels/parcels.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\settings\ruling\ruling.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/parcels/parcels.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\sheens\sheens.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/parcels/parcels.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\sidecars\sidecars.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/parcels/parcels.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\speaking\speaking.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/parcels/parcels.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\teaching\teaching.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/parcels/parcels.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\turned\turned.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/parcels/parcels.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\content\vaulting\vaulting.cpp">
       <lathe_part>src/content/holding/holding.cpp</lathe_part>
-      <lathe_quick_part>src/content/parcels/parcels.cpp</lathe_quick_part>
+      <lathe_quick_part>src/content/naming/naming.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\films\av1\bits\bits.cpp">
       <lathe_part>src/films/av1/bits/bits.cpp</lathe_part>
