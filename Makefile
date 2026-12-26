@@ -992,6 +992,10 @@ SOURCES = \
 	src/models/ifc/ifc.cpp \
 	src/models/iges/iges.cpp \
 	src/models/joining/joining.cpp \
+	src/models/lands/measures/measures.cpp \
+	src/models/lands/plans/plans.cpp \
+	src/models/lands/shaping/shaping.cpp \
+	src/models/lands/surveys/surveys.cpp \
 	src/models/loading/loading.cpp \
 	src/models/materials/materials.cpp \
 	src/models/model/model.cpp \
@@ -3118,6 +3122,10 @@ HEADERS = \
 	src/models/ifc/ifc.h \
 	src/models/iges/iges.h \
 	src/models/joining/joining.h \
+	src/models/lands/measures/measures.h \
+	src/models/lands/plans/plans.h \
+	src/models/lands/shaping/shaping.h \
+	src/models/lands/surveys/surveys.h \
 	src/models/loading/loading.h \
 	src/models/materials/materials.h \
 	src/models/model/model.h \

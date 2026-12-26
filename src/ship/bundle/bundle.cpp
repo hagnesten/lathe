@@ -6,6 +6,7 @@
 #include "ship/player/player.h"
 #include "match/levels/levels.h"
 #include "code/build/driver/driver.h"
+#include "models/lands/plans/plans.h"
 #include "models/loading/loading.h"
 #include "models/outfits/wearing/wearing.h"
 #include "models/splats/opening/opening.h"
@@ -1077,7 +1078,7 @@ bool ship::ship_named_file ( const ship_request& asked, const stock::text& relat
 
 	}
 
-	if ( content::kinds_of ( relative ) == content::asset_kind::MODEL && ship_model ( asked, relative, result ) )
+	if ( content::kinds_of ( relative ) == content::asset_kind::MODEL && !models::lands_is ( relative ) && ship_model ( asked, relative, result ) )
 		return true;
 
 	ship_pack_file ( asked, relative, result );

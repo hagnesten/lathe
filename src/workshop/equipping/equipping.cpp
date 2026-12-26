@@ -1,4 +1,5 @@
 #include "workshop/equipping/equipping.h"
+#include "animation/skeletal/shelf/shelf.h"
 #include "play/breaking/breaking.h"
 #include "play/drawing/drawing.h"
 #include "play/forming/forming.h"
@@ -11,11 +12,16 @@
 #include "world/lines/lines.h"
 #include "world/links/transforms/transforms.h"
 #include "world/store/store.h"
+#include "workshop/browsing/browsing.h"
 #include "workshop/journal/journal.h"
 #include "workshop/measuring/measuring.h"
 #include "workshop/playing/playing.h"
 #include "workshop/rigging/rigging.h"
 #include "graphics/solids/solids.h"
+#include "models/lands/measures/measures.h"
+#include "models/lands/plans/plans.h"
+#include "models/lands/surveys/surveys.h"
+#include "os/files/files/files.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/quaternions/quaternions.h"
@@ -200,16 +206,30 @@ void workshop::equipping_register ( action_registry& registry ) {
 		{
 			.name = "heights_add",
 			.title = "Add ground from heights",
-			.description = "Makes ground that things stand and roll on from a gray picture: black is low, white is high, and clear parts are holes. It is as deep as the picture's shape asks for. It is solid and is not drawn. It is one step.",
+			.description = "Makes ground that things stand and roll on from a gray picture: black is low, white is high, and clear parts are holes. It also takes height files: .r16, .raw, .r8, .r32, .hgt and .asc. It is as deep as the shape of the picture asks for. With shown it also writes a .land file beside the picture and shows the ground from it. It is one step.",
 			.menu = "Entity/Physics/Ground from heights",
-			.keywords = "physics terrain landscape heightmap height field hills ground collider",
+			.keywords = "physics terrain landscape heightmap height field hills ground collider raw r16 hgt asc elevation",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = equipping_heights,
 			.arguments = {
 				{ .name = "picture", .tip = "The picture's file in the game; none to pick one later in the inspector", .fallback = "none" },
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to give it to, as @id; none to make one", .fallback = "none" },
-				{ .name = "width", .kind = argument_kind::NUMBER, .tip = "How wide it is, in meters", .fallback = "100", .least = 0.01, .most = 100000.0 },
-				{ .name = "height", .kind = argument_kind::NUMBER, .tip = "How high white stands above black, in meters", .fallback = "10", .least = 0.0, .most = 100000.0 }
+				{ .name = "width", .kind = argument_kind::NUMBER, .tip = "How wide it is, in meters; 0 takes what the file says, or 100", .fallback = "0", .least = 0.0, .most = 100000.0 },
+				{ .name = "height", .kind = argument_kind::NUMBER, .tip = "How high white stands above black, in meters; 0 takes what the file says, or 10", .fallback = "0", .least = 0.0, .most = 100000.0 },
+				{ .name = "shown", .kind = argument_kind::TRUTH, .tip = "Show the ground too, in tiles that lose triangles far away", .fallback = "false" }
+			}
+		},
+		{
+			.name = "heights_write",
+			.title = "Write heights to a file",
+			.description = "Writes a picture or file of heights again in another form for other programs: a 16-bit .png, .r16 or .raw with the low byte first, or .r32.",
+			.keywords = "terrain landscape heightmap export save raw r16 r32 png elevation",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = equipping_heights_write,
+			.arguments = {
+				{ .name = "picture", .tip = "The heights to read, in the game's folder", .required = true },
+				{ .name = "path", .tip = "Where they go in the game's folder, ending .png, .r16, .raw or .r32", .required = true }
 			}
 		},
 		{
@@ -938,10 +958,13 @@ bool workshop::equipping_heights ( action_context& at, const action_values& give
 	uint64_t id = actions_id ( given.get ( "id" ) );
 	world::entity one = journal_entity ( *at.doc, id );
 	const char* picture = stock::equal ( given.get ( "picture" ), "none" ) ? "" : given.get ( "picture" );
-	double width = rigging_number ( given, "width", 100.0 );
-	double height = rigging_number ( given, "height", 10.0 );
-	double depth = width;
+	double width = rigging_number ( given, "width", 0.0 );
+	double height = rigging_number ( given, "height", 0.0 );
+	double depth = 0.0;
+	bool shown = stock::equal ( given.get ( "shown" ), "true" );
 	bool fine = true;
+	stock::text land;
+	models::land_plan plan;
 
 	auto refuse = [ & ] ( const char* why ) {
 
@@ -965,14 +988,45 @@ bool workshop::equipping_heights ( action_context& at, const action_values& give
 
 	if ( picture [ 0 ] ) {
 
-		play::forming_form form;
+		stock::shared < models::land_survey > read;
+		stock::text why;
 
-		if ( !play::forming_find_heights ( picture, { 1.0f, 1.0f, 1.0f }, form ) )
-			return refuse ( form.problem.get ( ) );
+		if ( !models::surveys_find ( animation::shelf_path ( picture ), read, why ) )
+			return refuse ( why.get ( ) );
 
-		depth = width * form.ground.get ( )->field.rows / form.ground.get ( )->field.columns;
+		const models::land_survey& ground = *read.get ( );
+
+		bool measured = ground.cell [ 0 ] >= EQUIPPING_CELL_LEAST && ground.cell [ 1 ] >= EQUIPPING_CELL_LEAST;
+
+		if ( width <= 0.0 )
+			width = measured ? static_cast < double > ( ground.cell [ 0 ] ) * ground.columns : 100.0;
+
+		if ( height <= 0.0 )
+			height = ground.high > ground.low ? static_cast < double > ( ground.high - ground.low ) : 10.0;
+
+		depth = width * ground.rows / ground.columns * ( measured ? ground.cell [ 1 ] / ground.cell [ 0 ] : 1.0f );
+		plan.heights = stock::path_name ( stock::text ( picture ) );
+		plan.detail = static_cast < float > ( stock::max ( height, 1.0 ) * EQUIPPING_LAND_DETAIL );
+		plan.size [ 0 ] = static_cast < float > ( width );
+		plan.size [ 1 ] = static_cast < float > ( height );
+		plan.size [ 2 ] = static_cast < float > ( depth );
+		plan.tiles [ 0 ] = stock::clamp ( ( ground.columns + EQUIPPING_LAND_CELLS - 1 ) / EQUIPPING_LAND_CELLS, 1, LAND_TILES_MOST );
+		plan.tiles [ 1 ] = stock::clamp ( ( ground.rows + EQUIPPING_LAND_CELLS - 1 ) / EQUIPPING_LAND_CELLS, 1, LAND_TILES_MOST );
+
+	} else if ( shown ) {
+
+		return refuse ( "pick the picture first; ground without one has nothing to show" );
+
+	} else {
+
+		width = width > 0.0 ? width : 100.0;
+		height = height > 0.0 ? height : 10.0;
+		depth = width;
 
 	}
+
+	if ( shown && !equipping_land ( stock::text ( picture ), plan, land ) )
+		return refuse ( "the .land file cannot be written beside the picture" );
 
 	if ( !id ) {
 
@@ -985,10 +1039,98 @@ bool workshop::equipping_heights ( action_context& at, const action_values& give
 	set ( "heights_3d.picture", actions_quoted ( picture ).get ( ) );
 	set ( "heights_3d.size", stock::writer ( ).real ( width ).letter ( ' ' ).real ( height ).letter ( ' ' ).real ( depth ).get ( ) );
 	set ( "collider_3d.shape", "8" );
-	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
-	out.message = stock::text ( picture [ 0 ] ? "it is outlined while it is selected" : "pick its picture in the inspector" );
+
+	uint64_t ground = id;
+
+	for ( int32_t i = 0; shown && i < plan.tiles [ 0 ] * plan.tiles [ 1 ]; i++ ) {
+
+		int32_t column = i % plan.tiles [ 0 ];
+		int32_t row = i / plan.tiles [ 0 ];
+
+		if ( plan.tiles [ 0 ] * plan.tiles [ 1 ] == 1 ) {
+
+			set ( "model_3d.path", actions_quoted ( land ).get ( ) );
+
+			break;
+
+		}
+
+		id = journal_create ( *at.doc );
+		set ( "name.value", actions_quoted ( stock::writer ( ).add ( "Tile " ).number ( column ).letter ( ' ' ).number ( row ).take ( ) ).get ( ) );
+		set ( "parent.entity", stock::writer ( ).letter ( '@' ).natural ( ground ).get ( ) );
+		set ( "parent.order", stock::writer ( ).number ( i ).get ( ) );
+		set ( "model_3d.path", actions_quoted ( models::lands_tile ( land, column, row ) ).get ( ) );
+
+	}
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( ground ).get ( ) );
+	out.message = shown ? stock::writer ( ).add ( "it is shown from " ).add ( land ).take ( ) : stock::text ( picture [ 0 ] ? "it is outlined while it is selected" : "pick its picture in the inspector" );
 
 	return fine;
+
+}
+
+bool workshop::equipping_land ( const stock::text& picture, const models::land_plan& plan, stock::text& land ) {
+
+	stock::text text = models::lands_write ( plan );
+	stock::text stem = stock::path_join ( stock::path_parent ( picture ), stock::path_stem ( picture ) );
+
+	for ( int32_t i = 1; i < EQUIPPING_LANDS_MOST; i++ ) {
+
+		stock::writer named;
+
+		named.add ( stem );
+
+		if ( i > 1 )
+			named.letter ( '_' ).number ( i );
+
+		land = named.add ( LAND_ENDING ).take ( );
+
+		stock::list < uint8_t > held;
+		stock::text full = animation::shelf_path ( land.get ( ) );
+
+		if ( !os::file_exists ( full ) )
+			return os::file_replace ( full, text.get ( ), text.size ( ) ) == os::file_error::NONE;
+
+		if ( os::file_load ( full, held ) == os::file_error::NONE && text == stock::text ( reinterpret_cast < const char* > ( held.data ( ) ), held.count ( ) ) )
+			return true;
+
+	}
+
+	return false;
+
+}
+
+bool workshop::equipping_heights_write ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text path = browsing_within ( *at.game, given.get ( "path" ) );
+	stock::text from = browsing_within ( *at.game, given.get ( "picture" ) );
+	stock::shared < models::land_survey > read;
+	stock::list < uint8_t > bytes;
+
+	if ( stock::path_is_absolute ( path ) || path.starts ( ".." ) || path == from ) {
+
+		out.message = stock::text ( "the file goes inside the game's folder, under another name than the one it is read from" );
+
+		return false;
+
+	}
+
+	if ( !models::surveys_find ( browsing_place ( *at.game, from ), read, out.message ) || !models::measures_write ( *read.get ( ), path, bytes, out.message ) )
+		return false;
+
+	if ( os::file_replace ( browsing_place ( *at.game, path ), bytes ) != os::file_error::NONE ) {
+
+		out.message = stock::writer ( ).add ( "cannot write " ).add ( path ).take ( );
+
+		return false;
+
+	}
+
+	out.value = path;
+	out.message = stock::writer ( ).add ( "wrote " ).number ( read.get ( )->columns + 1 ).add ( " by " ).number ( read.get ( )->rows + 1 ).add ( " heights to " ).add ( path ).take ( );
+
+	return true;
 
 }
 

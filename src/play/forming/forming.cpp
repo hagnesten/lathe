@@ -3,6 +3,7 @@
 #include "physics/liquid/skinning/skinning.h"
 #include "physics/soft/squeezing/squeezing.h"
 #include "animation/skeletal/shelf/shelf.h"
+#include "models/lands/surveys/surveys.h"
 #include "models/loading/loading.h"
 #include "content/packs/mounting/mounting.h"
 #include "image/decoding/decoding.h"
@@ -112,59 +113,21 @@ const play::forming_relief& play::forming_relief_of ( const char* path ) {
 
 void play::forming_relief_read ( forming_relief& made ) {
 
-	stock::list < uint8_t > bytes;
-	image::picture read;
+	stock::shared < models::land_survey > read;
+	stock::text why;
 
-	if ( content::mounting_load ( made.full, bytes ) != os::file_error::NONE ) {
+	if ( !models::surveys_find ( made.full, read, why ) ) {
 
-		made.problem = "the picture cannot be read";
-
-		return;
-
-	}
-
-	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, read, made.problem ) )
-		return;
-
-	if ( read.width < 2 || read.height < 2 || read.width > FIELDS_CELLS_MOST + 1 || read.height > FIELDS_CELLS_MOST + 1 ) {
-
-		made.problem = "a picture of heights is 2 to 16385 pixels each way";
+		made.problem = why;
 
 		return;
 
 	}
 
-	stock::list < uint8_t > clear;
-	bool holed = false;
-
-	made.columns = read.width - 1;
-	made.rows = read.height - 1;
-	made.heights.reserve ( read.width * read.height );
-	clear.reserve ( read.width * read.height );
-
-	for ( int32_t y = 0; y < read.height; y++ ) {
-
-		for ( int32_t x = 0; x < read.width; x++ ) {
-
-			float seen [ 4 ];
-
-			read.read ( x, y, seen );
-			made.heights.push ( stock::is_finite ( seen [ 0 ] ) ? seen [ 0 ] : 0.0f );
-			clear.push ( seen [ 3 ] < 0.5f ? 1 : 0 );
-			holed = holed || seen [ 3 ] < 0.5f;
-
-		}
-
-	}
-
-	for ( int32_t cell = 0; holed && cell < made.columns * made.rows; cell++ ) {
-
-		int32_t at = cell / made.columns * read.width + cell % made.columns;
-
-		made.holes.push ( clear [ at ] | clear [ at + 1 ] | clear [ at + read.width ] | clear [ at + read.width + 1 ] );
-
-	}
-
+	made.columns = read.get ( )->columns;
+	made.rows = read.get ( )->rows;
+	made.heights = read.get ( )->heights;
+	made.holes = read.get ( )->holes;
 	made.hash = stock::hash_bytes ( &made.columns, 4 );
 	made.hash = stock::hash_bytes ( made.heights.data ( ), static_cast < int64_t > ( made.heights.count ( ) ) * 4, made.hash );
 	made.hash = stock::hash_bytes ( made.holes.data ( ), made.holes.count ( ), made.hash );

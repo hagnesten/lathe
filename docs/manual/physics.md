@@ -70,16 +70,16 @@ A triangle is solid from one side only: a body behind it passes through, so an o
 
 ![The scene view 150 ticks into a run: balls and crates have rolled down hills made from a gray picture and gathered in the hollows, and the ground is outlined in green as a grid that follows it, open at a hole](../media/heights.png)
 
-`shape = heights` takes ground from a gray picture named by a `heights_3d` on the same entity. **Entity > Physics > Ground from heights** (`heights_add picture=land.png width=100 height=10`) adds both.
+`shape = heights` takes ground from a gray picture named by a `heights_3d` on the same entity. **Entity > Physics > Ground from heights** (`heights_add picture=land.png width=100 height=10`) adds both. With `shown=true` it also shows the ground, from a [`.land` file](importing.md#ground-from-heights) it writes beside the picture.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `picture` | none | black is the lowest ground and white the highest; the top of the picture is toward -z, and where it is clear there is a hole |
+| `picture` | none | a picture or a [height file](importing.md#ground-from-heights); black is the lowest ground and white the highest; the top of the picture is toward -z, and where it is clear there is a hole |
 | `size` | 100 10 100 | how wide the ground is, how high white stands above black, and how deep it is, in meters |
 
 Each pixel is a corner of the ground, so a picture 257 pixels wide makes 256 squares, and one 16384 squares wide is the largest. Use a picture with 16 bits a dot, such as a PNG: with 8 bits there are only 256 heights, which shows as steps on high ground. Black lies at the entity's height, and the middle of the picture at its middle. One pixel that is at least half clear opens the squares around it.
 
-The ground is solid from above and is for static and kinematic bodies. It takes less memory than a `model` of the same shape, and things slide over its squares as over one surface. [Navigation](navigation.md) walks on it, and saving the picture again changes it at the next tick. It is not drawn: show it with a model.
+The ground is solid from above and is for static and kinematic bodies. It takes less memory than a `model` of the same shape, and things slide over its squares as over one surface. [Navigation](navigation.md) walks on it, and saving the picture again changes it at the next tick. It is not drawn by itself: show it with a `.land` file of the same picture and size, or with a model.
 
 ## How it steps
 

@@ -162,6 +162,7 @@ bool content::unsealing_fields ( seal_reader& reader, seal_type& into ) {
 		if ( ( i == 0 ) != ( made.level == 0 ) || made.level >= SHEETS_DEEPEST || ( i > 0 && made.level > reader.fields.back ( ).level + 1 ) || !unsealing_word ( reader, type, words, size, made.type, made.type_size ) || !unsealing_word ( reader, name, words, size, made.name, made.name_size ) )
 			return unsealing_fail ( reader, "it is damaged" );
 
+		made.many = made.many || unsealing_called ( reader, made.type, made.type_size, "TypelessData" );
 		reader.fields.push ( made );
 
 	}

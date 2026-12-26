@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "physics/geometry/frames/frames.h"
+#include "models/lands/plans/plans.h"
 #include "workshop/actions/actions.h"
 
 #define EQUIPPING_BODY_KINDS 4
@@ -20,6 +21,10 @@
 #define EQUIPPING_SOFT_PARTS 4
 #define EQUIPPING_LIQUID_KINDS 3
 #define EQUIPPING_TRACK_WHEELS 5
+#define EQUIPPING_CELL_LEAST 0.01f
+#define EQUIPPING_LAND_DETAIL 0.001
+#define EQUIPPING_LAND_CELLS 128
+#define EQUIPPING_LANDS_MOST 1000
 #define EQUIPPING_ARM_LEAST 2
 #define EQUIPPING_ARM_MOST 12
 #define EQUIPPING_ARM_BAR 0.6
@@ -66,6 +71,10 @@ namespace workshop {
 	bool equipping_alike ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_heights ( action_context& at, const action_values& given, action_result& out );
+
+	bool equipping_land ( const stock::text& picture, const models::land_plan& plan, stock::text& land );
+
+	bool equipping_heights_write ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_breakable ( action_context& at, const action_values& given, action_result& out );
 

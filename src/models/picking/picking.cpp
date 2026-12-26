@@ -1,4 +1,5 @@
 #include "models/picking/picking.h"
+#include "models/lands/plans/plans.h"
 #include "models/loading/loading.h"
 #include "models/outfits/joining/joining.h"
 #include "models/trees/recipes/recipes.h"
@@ -7,7 +8,7 @@
 
 bool models::picking_is ( const stock::text& path ) {
 
-	return path.find ( "?" ) > 0 && !outfits_is ( path ) && !trees_is ( path );
+	return path.find ( "?" ) > 0 && !outfits_is ( path ) && !trees_is ( path ) && !lands_is ( path );
 
 }
 

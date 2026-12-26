@@ -3112,6 +3112,21 @@
     <Filter Include="src\models\joining">
       <UniqueIdentifier>{4ABB177E-F8D5-8817-9289-CD53BE2090DB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\lands">
+      <UniqueIdentifier>{4F3F04B3-A7AC-B388-6A6F-E515FA3565E3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\lands\measures">
+      <UniqueIdentifier>{133498F3-4859-F621-18BD-7FF445765A63}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\lands\plans">
+      <UniqueIdentifier>{F6F10C91-B83E-2176-AD34-0C8770F48213}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\lands\shaping">
+      <UniqueIdentifier>{9454799F-A273-69D4-C931-4F9F6349E1E5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\lands\surveys">
+      <UniqueIdentifier>{9D8DE477-677C-3AAB-193E-80BB023544EF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\loading">
       <UniqueIdentifier>{823A34B4-5084-BC80-07B6-C567D2F5567A}</UniqueIdentifier>
     </Filter>
@@ -9714,6 +9729,18 @@
     <ClCompile Include="src\models\joining\joining.cpp">
       <Filter>src\models\joining</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\lands\measures\measures.cpp">
+      <Filter>src\models\lands\measures</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\lands\plans\plans.cpp">
+      <Filter>src\models\lands\plans</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\lands\shaping\shaping.cpp">
+      <Filter>src\models\lands\shaping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\lands\surveys\surveys.cpp">
+      <Filter>src\models\lands\surveys</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\loading\loading.cpp">
       <Filter>src\models\loading</Filter>
     </ClCompile>
@@ -16003,6 +16030,18 @@
     </ClInclude>
     <ClInclude Include="src\models\joining\joining.h">
       <Filter>src\models\joining</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\lands\measures\measures.h">
+      <Filter>src\models\lands\measures</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\lands\plans\plans.h">
+      <Filter>src\models\lands\plans</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\lands\shaping\shaping.h">
+      <Filter>src\models\lands\shaping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\lands\surveys\surveys.h">
+      <Filter>src\models\lands\surveys</Filter>
     </ClInclude>
     <ClInclude Include="src\models\loading\loading.h">
       <Filter>src\models\loading</Filter>

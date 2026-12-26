@@ -31,6 +31,7 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/strings/paths/paths.h"
 #include "films/files/reading/reading.h"
+#include "models/lands/shaping/shaping.h"
 #include "models/loading/loading.h"
 #include "models/outfits/joining/joining.h"
 #include "models/picking/picking.h"
@@ -1797,7 +1798,7 @@ int32_t graphics::meshes_file_spare ( const mesh_drawer& drawer ) {
 	int32_t found = -1;
 
 	for ( int32_t i = 0; i < drawer.files.count ( ); i++ )
-		if ( drawer.files [ i ].used < drawer.turn && ( models::outfits_is ( stock::text ( drawer.files [ i ].path.get ( ) ) ) || models::trees_is ( stock::text ( drawer.files [ i ].path.get ( ) ) ) ) && ( found < 0 || drawer.files [ i ].used < drawer.files [ found ].used ) )
+		if ( drawer.files [ i ].used < drawer.turn && ( models::outfits_is ( stock::text ( drawer.files [ i ].path.get ( ) ) ) || models::trees_is ( stock::text ( drawer.files [ i ].path.get ( ) ) ) || models::lands_is ( stock::text ( drawer.files [ i ].path.get ( ) ) ) ) && ( found < 0 || drawer.files [ i ].used < drawer.files [ found ].used ) )
 			found = i;
 
 	return found;
@@ -1814,7 +1815,7 @@ int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path )
 		mesh_model_slot& one = drawer.files [ i ];
 		stock::text full = stock::path_normalize ( meshes_path ( drawer, stock::text ( one.path.get ( ) ) ) );
 
-		if ( !( full == wanted ) && !( models::flesh_path ( full ) == wanted ) && !models::outfits_rests_on ( full, wanted ) && !models::picking_rests_on ( full, wanted ) && !models::trees_rests_on ( full, wanted ) )
+		if ( !( full == wanted ) && !( models::flesh_path ( full ) == wanted ) && !models::outfits_rests_on ( full, wanted ) && !models::picking_rests_on ( full, wanted ) && !models::trees_rests_on ( full, wanted ) && !models::lands_rests_on ( full, wanted ) )
 			continue;
 
 		meshes_file_drop ( drawer, one );

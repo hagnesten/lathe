@@ -107,7 +107,7 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::heights_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::heights_3d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "Black is the lowest ground, white the highest; the top of the picture is toward -z, and where it is clear there is a hole" ),
+		ROWS_FIELD ( lathe::heights_3d, picture, .asset = TYPES_ASSET_GROUND, .tip = "A picture, or a height file such as .r16, .hgt or .asc. Black is the lowest ground, white the highest; the top of the picture is toward -z, and where it is clear there is a hole" ),
 		ROWS_FIELD ( lathe::heights_3d, size, .tip = "How wide it is, how high white stands above black, and how deep it is, in meters" ),
 		ROWS_FIELD ( lathe::heights_3d, spare, .spare = true )
 

@@ -425,6 +425,43 @@ What Lathe reads of each kind of model is in [play.md](play.md#models-from-files
 
 Separate pictures of roughness, metal and opacity are [joined](play.md#pictures-that-are-joined) as Lathe draws them. When a material looks wrong, give the part one of [your own](materials.md).
 
+## Ground from heights
+
+A `.land` file is a model made from a picture of heights:
+
+```
+lathe land 1
+heights "hills.png"
+size 1000 120 1000
+tiles 8 8
+detail 0.1
+```
+
+| Line | Meaning |
+| --- | --- |
+| `heights` | The picture or height file, named from the folder of the `.land` file |
+| `size` | How wide the ground is, how high white stands above black, and how deep it is, in meters |
+| `tiles` | How many tiles it is cut into, across and down, 1 to 64 each. A tile is at most 1,024 squares wide |
+| `detail` | How far the drawn ground may lie from a height of the picture, in meters. Flat ground takes few triangles and steep ground many; 0 keeps every height |
+
+`hills.land` is the whole ground and `hills.land?tile=2,0` its third tile in the first row. Give each tile an entity of its own at the same place: a tile far from the camera then loses triangles while a near one keeps them. The edges between tiles hang down a little, so no gap shows where two of them differ. The shape is placed as a [`heights_3d`](physics.md#ground-from-a-picture-of-heights) places it, with the same picture and size, and holes are where the picture is clear. A [material](materials.md#layers) goes over the whole ground once, whatever the tiles, so its `tiling` counts repeats over the ground and its `layers` picture lies over all of it.
+
+**Entity > Physics > Ground from heights** with `shown=true` writes the file and makes the tiles, the collider and the heights in one step. With `width` and `height` at 0 it takes what the file says.
+
+Besides pictures these files hold heights:
+
+| File | What is read |
+| --- | --- |
+| `.r16`, `.raw` | 16-bit heights without a head. The byte order is found from the heights themselves. A square is found from the size of the file; write any other size into the name, as in `coast_2049x1025.r16`. A `.raw` can also hold 8-bit or 32-bit heights |
+| `.r8` | 8-bit heights, the same way |
+| `.r32` | 32-bit numbers. Where any lies outside 0 to 1 they are taken as meters, and the lowest becomes black |
+| `.hgt` | Heights of the Earth in meters, one degree a file, with the width taken from the latitude in its name, as in `N46E008.hgt`. Missing heights are holes |
+| `.asc` | A text grid with `ncols`, `nrows`, `cellsize` and `NODATA_value`. A cell size in meters gives the width; one in degrees does not |
+
+The first row of each lies toward -z, as in a picture. Ground a program wrote with its first row nearest comes out mirrored: turn that option around where it is written.
+
+`heights_write picture=hills.png path=out/hills.r16` writes heights for another program as `.png` with 16 bits, `.r16`, `.raw` or `.r32`. These readers were tried with files made for the purpose, not with files of other programs.
+
 ## Sound files
 
 [play.md](play.md#sound-files) lists every kind of sound file and what is read of it. A `.wav` is found by what it holds, so these work without a conversion: recordings cut off while they were written, whose header has no size; RF64 and BW64 files from field recorders and film programs; 12 and 20-bit samples; and MP3 in a WAV file.

@@ -3,8 +3,8 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 
-#define KINDS_COUNT 23
-#define KINDS_ENDINGS 111
+#define KINDS_COUNT 24
+#define KINDS_ENDINGS 118
 
 namespace content {
 
@@ -32,7 +32,8 @@ namespace content {
 		CELS,
 		FILM,
 		CELLS,
-		SPLATS
+		SPLATS,
+		HEIGHTS
 
 	};
 
