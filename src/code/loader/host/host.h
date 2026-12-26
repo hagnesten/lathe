@@ -192,6 +192,18 @@ namespace code {
 
 	};
 
+	struct module_trial {
+
+		stock::text name;
+		stock::text title;
+		stock::text scene;
+		stock::text file;
+		int32_t line = 0;
+		double most = 0.0;
+		void ( *run ) ( lathe::trial& at ) = nullptr;
+
+	};
+
 	struct module_host {
 
 		world::world* in = nullptr;
@@ -200,6 +212,7 @@ namespace code {
 		stock::list < module_block > blocks;
 		stock::list < stock::text > importers;
 		int32_t checks = 0;
+		stock::list < module_trial > trials;
 		const void* owner = nullptr;
 		lathe::engine calls;
 		module_output output;
@@ -246,6 +259,8 @@ namespace code {
 	int32_t module_check_add ( lathe::registry* into, const lathe::check_info* info );
 
 	int32_t module_errand_add ( lathe::registry* into, const lathe::errand_info* info );
+
+	int32_t module_trial_add ( lathe::registry* into, const lathe::trial_info* info );
 
 	void module_system_run ( world::system_context& context );
 

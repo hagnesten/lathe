@@ -39,7 +39,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 	int32_t errors = report.errors;
 	const char* struct_words [ 10 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row", "was", "version", "typed" };
 	const char* field_words [ 10 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was", "object", "translated", "typed" };
-	const char* function_words [ 6 ] = { "system", "importer", "check", "upgrade", "action", "builder" };
+	const char* function_words [ 7 ] = { "system", "importer", "check", "upgrade", "action", "builder", "test" };
 	const char* system_words [ 14 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before_swap", "after_swap", "before", "after", "parallel", "ahead", "always", "scene" };
 	stock::list < stock::text > enums;
 	stock::list < model_kind > enum_kinds;
@@ -640,8 +640,10 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					model_read_errand ( one, attribute, *source.unit, out, report );
 				else if ( attribute.name == "builder" )
 					model_read_builder ( one, attribute, *source.unit, out, report );
+				else if ( attribute.name == "test" )
+					model_read_trial ( one, attribute, *source.unit, out, report );
 				else
-					unknown ( one, attribute, function_words, 6 );
+					unknown ( one, attribute, function_words, 7 );
 
 			}
 
@@ -1361,6 +1363,67 @@ void code::model_read_builder ( const declaration& one, const declared_attribute
 			fail ( made.name, " is an action or a builder twice; two of them cannot share a name" );
 
 	out.errands.push ( stock::move ( made ) );
+
+}
+
+void code::model_read_trial ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report ) {
+
+	model_trial made;
+	stock::writer full;
+
+	auto fail = [ & ] ( const stock::text& first, const char* what ) {
+
+		report.add ( problem_level::ERROR, one.file.get ( ), marked.line, marked.column, stock::writer ( ).add ( first ).add ( what ) );
+
+	};
+
+	full.add ( "::" );
+
+	if ( !one.space.empty ( ) )
+		full.add ( one.space ).add ( "::" );
+
+	made.name = one.name;
+	made.space = one.space;
+	made.function = full.add ( one.name ).take ( );
+	made.file = one.file;
+	made.line = marked.line;
+
+	for ( const declared_argument& argument : marked.arguments ) {
+
+		bool worded = argument.values.count ( ) == 1;
+
+		if ( argument.values.empty ( ) && made.title.empty ( ) && argument.name != "scene" && argument.name != "most" )
+			made.title = argument.name;
+		else if ( argument.name == "scene" && worded && argument.values [ 0 ].ends ( ".scene" ) )
+			made.scene = argument.values [ 0 ];
+		else if ( argument.name == "most" && worded && model_number ( argument.values [ 0 ], made.most ) && made.most > 0.0 )
+			continue;
+		else
+			fail ( argument.name, " is not a part of a test; it takes its title, the scene it starts in, as in scene ( \"scenes/shop.scene\" ), and the seconds of game time it may take, as in most ( 120 )" );
+
+	}
+
+	if ( made.title.empty ( ) )
+		fail ( made.name, " needs the title people see, as in lathe::test ( \"A dropped crate lands\" )" );
+
+	bool handed = one.parameters.count ( ) == 1;
+
+	if ( handed ) {
+
+		const type_ref& first = unit.types [ one.parameters [ 0 ].type ];
+
+		handed = first.name == "lathe::trial" && first.is_reference && !first.is_const;
+
+	}
+
+	if ( !handed )
+		fail ( made.name, " is a test, so it takes lathe::trial& at and nothing else" );
+
+	for ( const model_trial& other : out.trials )
+		if ( other.function == made.function )
+			fail ( made.name, " is a test twice; two tests cannot share a name" );
+
+	out.trials.push ( stock::move ( made ) );
 
 }
 

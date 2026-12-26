@@ -20,6 +20,8 @@ namespace workshop {
 
 	void shell_analyzed ( shell& made );
 
+	bool shell_tested ( shell& made );
+
 	void shell_vault_start ( shell& made );
 
 	void shell_vault ( shell& made );

@@ -107,7 +107,7 @@ namespace world {
 
 	void commands_fill_apply ( world& in, entity target, const command& one, const uint8_t* bytes );
 
-	void commands_apply ( world& in, command_list* const* lists, int32_t count );
+	void commands_apply ( world& in, command_list* const* lists, int32_t count, stock::list < entity >* made = nullptr );
 
 	void commands_join ( command_list& into, command_list& from );
 

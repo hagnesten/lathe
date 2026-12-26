@@ -1995,3 +1995,29 @@ voxels_3d "A volume of small cells that can be cut, filled and shot to pieces"
 take_3d "Plays recorded physics"
 walker "Moves a character: walking, jumping, crouching, steps, slopes, swimming and ladders"
 thrown "A thing that flies as thrown, such as a grenade or a ball"
+trial_calls inner
+writes_to inner
+trial_info inner
+trial "A test's world and what a test can do with it: let time pass, give input, change things and check them"
+trial.calls inner
+trial.self inner
+trial.at inner
+trial.add_term inner
+trial.step "Runs this many ticks; false once the test has used up its time"
+trial.tick "How many ticks the test has run"
+trial.ticks_in "How many ticks a time takes, rounded up"
+trial.pass "Runs for this many seconds of game time"
+trial.until "Runs until the function answers true, for at most this many seconds; false when it never did"
+trial.hold "Holds an action of the action file for this many seconds, while the test lets time pass"
+trial.press "Presses an action for one tick"
+trial.check "Says whether something holds, and fails the test with its file and line when it does not. `{}` in the words is filled with the values that follow"
+trial.change "Commands, as a system gets them; they are carried out before the next tick, query or look"
+trial.create "Makes an entity with these components at once"
+trial.place "Places a pattern at once"
+trial.say "Writes to the log, as a system does"
+trial.all "Every entity with these components, for a `for` loop; `type&` may be written to, `const type` only read"
+trial.heard "The events of one type sent in the last tick"
+trial.resource "A resource of the game, to read or change"
+trial.named "The entity with this name, or none"
+trial.look "Reads a component of an entity; null when it has none"
+trial.faults "How many faults the game has logged. Asking says they were expected, so they no longer fail the test"

@@ -204,7 +204,7 @@ void world::commands_fill_apply ( world& in, entity target, const command& one, 
 
 }
 
-void world::commands_apply ( world& in, command_list* const* lists, int32_t count ) {
+void world::commands_apply ( world& in, command_list* const* lists, int32_t count, stock::list < entity >* made ) {
 
 	int32_t waiting = 0;
 
@@ -226,10 +226,10 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 
 	for ( int32_t l = 0; l < count; l++ ) {
 
-		stock::list < entity > made;
+		stock::list < entity > fresh;
 
-		made.fill ( static_cast < int32_t > ( lists [ l ]->fresh ), entity ( ) );
-		created.push ( stock::move ( made ) );
+		fresh.fill ( static_cast < int32_t > ( lists [ l ]->fresh ), entity ( ) );
+		created.push ( stock::move ( fresh ) );
 
 		for ( int32_t c = 0; c < lists [ l ]->commands.count ( ); c++ )
 			order.push ( command_order { l, c } );
@@ -389,6 +389,9 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 
 	for ( int32_t l = 0; l < count; l++ )
 		commands_clear ( *lists [ l ] );
+
+	if ( made )
+		*made = stock::move ( created [ 0 ] );
 
 }
 

@@ -224,6 +224,19 @@ namespace code {
 
 	};
 
+	struct model_trial {
+
+		stock::text name;
+		stock::text space;
+		stock::text function;
+		stock::text title;
+		stock::text scene;
+		stock::text file;
+		int32_t line = 0;
+		double most = 0.0;
+
+	};
+
 	struct model_input {
 
 		stock::text name;
@@ -256,6 +269,7 @@ namespace code {
 		stock::list < model_importer > importers;
 		stock::list < model_check > checks;
 		stock::list < model_errand > errands;
+		stock::list < model_trial > trials;
 		stock::list < model_type > types;
 		stock::list < model_system > systems;
 		stock::list < stock::text > headers;
@@ -287,6 +301,8 @@ namespace code {
 	void model_read_errand ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
 
 	void model_read_builder ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
+
+	void model_read_trial ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
 
 	void model_read_upgrade ( const declaration& one, const declared_attribute& marked, const declared_unit& unit, model& out, problems& report );
 

@@ -5568,6 +5568,10 @@
       <lathe_part>src/play/storing/storing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\play\trials\trials.cpp">
+      <lathe_part>src/play/storing/storing.cpp</lathe_part>
+      <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\play\trimming\trimming.cpp">
       <lathe_part>src/play/storing/storing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
@@ -5581,39 +5585,39 @@
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\valuing\valuing.cpp">
-      <lathe_part>src/play/storing/storing.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\vehicle_lines\vehicle_lines.cpp">
-      <lathe_part>src/play/storing/storing.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\vehicles\vehicles.cpp">
-      <lathe_part>src/play/storing/storing.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\watching\watching.cpp">
-      <lathe_part>src/play/storing/storing.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\wearing\wearing.cpp">
-      <lathe_part>src/play/storing/storing.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\wiring\wiring.cpp">
-      <lathe_part>src/play/wiring/wiring.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\zone_lines\zone_lines.cpp">
-      <lathe_part>src/play/wiring/wiring.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\zones\zones.cpp">
-      <lathe_part>src/play/wiring/wiring.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\zoning\zoning.cpp">
-      <lathe_part>src/play/wiring/wiring.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\asking\asking.cpp">
@@ -5757,6 +5761,10 @@
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\triangle\triangle.cpp">
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\program\trying\trying.cpp">
       <lathe_part>src/program/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
@@ -7544,6 +7552,10 @@
       <lathe_part>src/workshop/stowing/stowing.cpp</lathe_part>
       <lathe_quick_part>src/workshop/roaming/roaming.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\testing\testing.cpp">
+      <lathe_part>src/workshop/stowing/stowing.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/roaming/roaming.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\thinning\thinning.cpp">
       <lathe_part>src/workshop/stowing/stowing.cpp</lathe_part>
       <lathe_quick_part>src/workshop/roaming/roaming.cpp</lathe_quick_part>
@@ -8016,40 +8028,44 @@
       <lathe_part>src/workshop/views/profiler/profiler.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\trials\trials.cpp">
+      <lathe_part>src/workshop/views/trials/trials.cpp</lathe_part>
+      <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\turned\turned.cpp">
-      <lathe_part>src/workshop/views/profiler/profiler.cpp</lathe_part>
+      <lathe_part>src/workshop/views/trials/trials.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\tutorial\tutorial.cpp">
-      <lathe_part>src/workshop/views/profiler/profiler.cpp</lathe_part>
+      <lathe_part>src/workshop/views/trials/trials.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\viewer\viewer.cpp">
-      <lathe_part>src/workshop/views/viewer/viewer.cpp</lathe_part>
+      <lathe_part>src/workshop/views/trials/trials.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\wave\wave.cpp">
-      <lathe_part>src/workshop/views/viewer/viewer.cpp</lathe_part>
+      <lathe_part>src/workshop/views/trials/trials.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\webbing\webbing.cpp">
-      <lathe_part>src/workshop/views/viewer/viewer.cpp</lathe_part>
+      <lathe_part>src/workshop/views/trials/trials.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\weighing\weighing.cpp">
-      <lathe_part>src/workshop/views/viewer/viewer.cpp</lathe_part>
+      <lathe_part>src/workshop/views/trials/trials.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\weights\weights.cpp">
-      <lathe_part>src/workshop/views/viewer/viewer.cpp</lathe_part>
+      <lathe_part>src/workshop/views/trials/trials.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\wheels\wheels.cpp">
-      <lathe_part>src/workshop/views/viewer/viewer.cpp</lathe_part>
+      <lathe_part>src/workshop/views/trials/trials.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\views\wiring\wiring.cpp">
-      <lathe_part>src/workshop/views/viewer/viewer.cpp</lathe_part>
+      <lathe_part>src/workshop/views/trials/trials.cpp</lathe_part>
       <lathe_quick_part>src/workshop/views/tone/tone.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp">
@@ -8267,6 +8283,7 @@
     <ClInclude Include="sdk\lathe\sound.h" />
     <ClInclude Include="sdk\lathe\sounds.h" />
     <ClInclude Include="sdk\lathe\storage.h" />
+    <ClInclude Include="sdk\lathe\testing.h" />
     <ClInclude Include="sdk\lathe\ui.h" />
     <ClInclude Include="sdk\lathe\vectors.h" />
     <ClInclude Include="sdk\lathe\world.h" />
@@ -9691,6 +9708,7 @@
     <ClInclude Include="src\play\timing\timing.h" />
     <ClInclude Include="src\play\tones\tones.h" />
     <ClInclude Include="src\play\trailing\trailing.h" />
+    <ClInclude Include="src\play\trials\trials.h" />
     <ClInclude Include="src\play\trimming\trimming.h" />
     <ClInclude Include="src\play\tying\tying.h" />
     <ClInclude Include="src\play\typing\typing.h" />
@@ -9740,6 +9758,7 @@
     <ClInclude Include="src\program\shipping\shipping.h" />
     <ClInclude Include="src\program\tailing\tailing.h" />
     <ClInclude Include="src\program\triangle\triangle.h" />
+    <ClInclude Include="src\program\trying\trying.h" />
     <ClInclude Include="src\program\version\version.h" />
     <ClInclude Include="src\shade\calls\calls.h" />
     <ClInclude Include="src\shade\checker\checker.h" />
@@ -10203,6 +10222,7 @@
     <ClInclude Include="src\workshop\takes\takes.h" />
     <ClInclude Include="src\workshop\targeting\targeting.h" />
     <ClInclude Include="src\workshop\templating\templating.h" />
+    <ClInclude Include="src\workshop\testing\testing.h" />
     <ClInclude Include="src\workshop\thinning\thinning.h" />
     <ClInclude Include="src\workshop\tileplaces\tileplaces.h" />
     <ClInclude Include="src\workshop\tileprops\tileprops.h" />
@@ -10321,6 +10341,7 @@
     <ClInclude Include="src\workshop\views\tilesheets\tilesheets.h" />
     <ClInclude Include="src\workshop\views\tone\tone.h" />
     <ClInclude Include="src\workshop\views\tree\tree.h" />
+    <ClInclude Include="src\workshop\views\trials\trials.h" />
     <ClInclude Include="src\workshop\views\turned\turned.h" />
     <ClInclude Include="src\workshop\views\tutorial\tutorial.h" />
     <ClInclude Include="src\workshop\views\viewer\viewer.h" />

@@ -38,6 +38,7 @@ namespace code {
 		bool debug_info = true;
 		bool fresh = false;
 		bool guarded = false;
+		bool tests = true;
 		bool libraries = false;
 		build_compiler compiler = build_compiler::CLANG;
 

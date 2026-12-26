@@ -41,6 +41,7 @@
 #include "workshop/views/table/table.h"
 #include "workshop/views/tone/tone.h"
 #include "workshop/views/tree/tree.h"
+#include "workshop/views/trials/trials.h"
 #include "workshop/views/turned/turned.h"
 #include "workshop/views/tutorial/tutorial.h"
 #include "workshop/views/viewer/viewer.h"
@@ -94,7 +95,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::AHEAD, "ahead", "Loaded Ahead", "Debug", gui::glyph::CONTENT, view_home::BELOW, views_ahead },
 	{ dock_view::TREE, "tree", "Tree", "Art", gui::glyph::TREE, view_home::MIDDLE, views_tree },
 	{ dock_view::LANGUAGES, "languages", "Languages", "Project", gui::glyph::GLOBE, view_home::MIDDLE, views_languages },
-	{ dock_view::NOTES, "notes", "Notes", "Project", gui::glyph::FLAG, view_home::BELOW, views_notes }
+	{ dock_view::NOTES, "notes", "Notes", "Project", gui::glyph::FLAG, view_home::BELOW, views_notes },
+	{ dock_view::TESTS, "tests", "Tests", "Code", gui::glyph::CHECK, view_home::BELOW, views_trials }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

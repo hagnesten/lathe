@@ -83,6 +83,18 @@ void code::emit_module ( const model& of, stock::writer& out, bool guarded ) {
 	for ( int32_t i = 0; i < of.errands.count ( ); i++ )
 		emit_errand_call ( of, i, out );
 
+	for ( const model_trial& one : of.trials ) {
+
+		if ( !one.space.empty ( ) )
+			out.add ( "namespace " ).add ( one.space ).add ( " {\n\n" );
+
+		out.add ( "void " ).add ( one.name ).add ( " ( lathe::trial& at );\n\n" );
+
+		if ( !one.space.empty ( ) )
+			out.add ( "}\n\n" );
+
+	}
+
 	for ( int32_t i = 0; i < of.types.count ( ); i++ ) {
 
 		const model_type& one = of.types [ i ];
@@ -143,6 +155,9 @@ void code::emit_module ( const model& of, stock::writer& out, bool guarded ) {
 
 	for ( int32_t i = 0; i < of.errands.count ( ); i++ )
 		emit_errand ( of, i, out );
+
+	for ( const model_trial& one : of.trials )
+		emit_trial ( one, out );
 
 	out.add ( "\treturn fine ? 0 : 1;\n\n}\n" );
 	emit_runtime ( out );
@@ -572,6 +587,28 @@ void code::emit_check ( const model& of, int32_t index, stock::writer& out ) {
 		out.add ( "\t\tfine = fine && calls->check_add ( into, &info ) >= 0;\n\n\t}\n\n" );
 
 	}
+
+}
+
+void code::emit_trial ( const model_trial& one, stock::writer& out ) {
+
+	stock::writer name;
+
+	if ( !one.space.empty ( ) )
+		name.add ( one.space ).add ( "::" );
+
+	out.add ( "\t{\n\n\t\tlathe::trial_info info;\n\n" );
+	emit_words ( "\t\tinfo.name = ", emit_called ( name.add ( one.name ).take ( ) ), out );
+	emit_words ( "\t\tinfo.title = ", one.title, out );
+	emit_words ( "\t\tinfo.scene = ", one.scene, out );
+	emit_words ( "\t\tinfo.file = ", one.file, out );
+	out.add ( "\t\tinfo.line = " ).number ( one.line ).add ( ";\n" );
+
+	if ( one.most > 0.0 )
+		out.add ( "\t\tinfo.most = " ).real ( one.most ).add ( ";\n" );
+
+	out.add ( "\t\tinfo.run = " ).add ( one.function ).add ( ";\n" );
+	out.add ( "\t\tfine = fine && calls->trial_add ( into, &info ) >= 0;\n\n\t}\n\n" );
 
 }
 

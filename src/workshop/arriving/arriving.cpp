@@ -321,6 +321,25 @@ void workshop::shell_analyzed ( shell& made ) {
 
 }
 
+bool workshop::shell_tested ( shell& made ) {
+
+	if ( !made.at || !made.at->game || !made.doc || !made.doc->in || made.play.playing )
+		return false;
+
+	testing_follow ( made.testing, made.modules );
+
+	if ( !testing_next ( *made.at, made.testing ) )
+		return false;
+
+	testing_sum sum = testing_count ( made.testing );
+
+	if ( sum.waiting == 0 )
+		shell_say ( made, stock::writer ( ).add ( "Tests: " ).add ( testing_said ( sum ) ).get ( ) );
+
+	return true;
+
+}
+
 void workshop::shell_vault_start ( shell& made ) {
 
 	if ( !made.at || !made.at->game || made.at->game->vault.empty ( ) || made.vault.busy )

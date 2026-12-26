@@ -118,6 +118,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.importer_add = module_importer_add;
 	host.calls.check_add = module_check_add;
 	host.calls.errand_add = module_errand_add;
+	host.calls.trial_add = module_trial_add;
 	host.calls.control_context = module_control_context;
 	host.calls.control_read = module_control_read;
 	host.calls.control_shake = module_control_shake;
@@ -146,6 +147,7 @@ void code::module_host_stop ( module_host& host ) {
 	host.blocks.clear ( );
 	host.importers.clear ( );
 	host.checks = 0;
+	host.trials.clear ( );
 	host.in = nullptr;
 	host.plan = nullptr;
 
@@ -562,6 +564,27 @@ int32_t code::module_errand_add ( lathe::registry* into, const lathe::errand_inf
 	module_host* host = module_host_of ( into );
 
 	return host && info && errands_add ( *info, host->owner ) ? 0 : -1;
+
+}
+
+int32_t code::module_trial_add ( lathe::registry* into, const lathe::trial_info* info ) {
+
+	module_host* host = module_host_of ( into );
+
+	if ( !host || !info || !info->name || !info->title || !info->run )
+		return -1;
+
+	module_trial& made = host->trials.emplace ( );
+
+	made.name = stock::text ( info->name );
+	made.title = stock::text ( info->title );
+	made.scene = stock::text ( info->scene ? info->scene : "" );
+	made.file = stock::text ( info->file ? info->file : "" );
+	made.line = info->line;
+	made.most = info->most;
+	made.run = info->run;
+
+	return host->trials.count ( ) - 1;
 
 }
 

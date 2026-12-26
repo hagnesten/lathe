@@ -1481,6 +1481,7 @@ SOURCES = \
 	src/play/timing/timing.cpp \
 	src/play/tones/tones.cpp \
 	src/play/trailing/trailing.cpp \
+	src/play/trials/trials.cpp \
 	src/play/trimming/trimming.cpp \
 	src/play/tying/tying.cpp \
 	src/play/typing/typing.cpp \
@@ -1529,6 +1530,7 @@ SOURCES = \
 	src/program/shipping/shipping.cpp \
 	src/program/tailing/tailing.cpp \
 	src/program/triangle/triangle.cpp \
+	src/program/trying/trying.cpp \
 	src/shade/calls/calls.cpp \
 	src/shade/checker/checker.cpp \
 	src/shade/decimal/decimal.cpp \
@@ -1975,6 +1977,7 @@ SOURCES = \
 	src/workshop/takes/takes.cpp \
 	src/workshop/targeting/targeting.cpp \
 	src/workshop/templating/templating.cpp \
+	src/workshop/testing/testing.cpp \
 	src/workshop/thinning/thinning.cpp \
 	src/workshop/tileplaces/tileplaces.cpp \
 	src/workshop/tileprops/tileprops.cpp \
@@ -2093,6 +2096,7 @@ SOURCES = \
 	src/workshop/views/tilesheets/tilesheets.cpp \
 	src/workshop/views/tone/tone.cpp \
 	src/workshop/views/tree/tree.cpp \
+	src/workshop/views/trials/trials.cpp \
 	src/workshop/views/turned/turned.cpp \
 	src/workshop/views/tutorial/tutorial.cpp \
 	src/workshop/views/viewer/viewer.cpp \
@@ -2182,6 +2186,7 @@ HEADERS = \
 	sdk/lathe/sound.h \
 	sdk/lathe/sounds.h \
 	sdk/lathe/storage.h \
+	sdk/lathe/testing.h \
 	sdk/lathe/ui.h \
 	sdk/lathe/vectors.h \
 	sdk/lathe/world.h \
@@ -3620,6 +3625,7 @@ HEADERS = \
 	src/play/timing/timing.h \
 	src/play/tones/tones.h \
 	src/play/trailing/trailing.h \
+	src/play/trials/trials.h \
 	src/play/trimming/trimming.h \
 	src/play/tying/tying.h \
 	src/play/typing/typing.h \
@@ -3669,6 +3675,7 @@ HEADERS = \
 	src/program/shipping/shipping.h \
 	src/program/tailing/tailing.h \
 	src/program/triangle/triangle.h \
+	src/program/trying/trying.h \
 	src/program/version/version.h \
 	src/shade/calls/calls.h \
 	src/shade/checker/checker.h \
@@ -4132,6 +4139,7 @@ HEADERS = \
 	src/workshop/takes/takes.h \
 	src/workshop/targeting/targeting.h \
 	src/workshop/templating/templating.h \
+	src/workshop/testing/testing.h \
 	src/workshop/thinning/thinning.h \
 	src/workshop/tileplaces/tileplaces.h \
 	src/workshop/tileprops/tileprops.h \
@@ -4250,6 +4258,7 @@ HEADERS = \
 	src/workshop/views/tilesheets/tilesheets.h \
 	src/workshop/views/tone/tone.h \
 	src/workshop/views/tree/tree.h \
+	src/workshop/views/trials/trials.h \
 	src/workshop/views/turned/turned.h \
 	src/workshop/views/tutorial/tutorial.h \
 	src/workshop/views/viewer/viewer.h \

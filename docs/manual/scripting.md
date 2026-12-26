@@ -653,6 +653,51 @@ void costs ( const lathe::import_source& from, lathe::check_notes& notes ) {
 
 What they say stands with the rest in the Output view under Checks and in `content_check`. Game's checks in the project's settings turns them off or lets them stop a ship. A file is looked at again when it changes or when the module's code does; with a version, `check ( "csv", version ( 2 ) )`, only when that number changes. Checks run on several threads at once, so a check works from its file alone.
 
+## Tests that play the game
+
+A function with the `test` attribute plays the game for a moment and says whether it did what it should:
+
+```cpp
+[[lathe::test ( "The player walks right", scene ( "project/Kite.scene" ) )]]
+void walks_right ( lathe::trial& at ) {
+
+	lathe::entity who = at.named ( "Player" );
+	float before = at.look < lathe::position_2d > ( who )->value.x;
+
+	at.hold ( "move", 0.5, 1.0f, 0.0f );
+	at.pass ( 1.0 );
+
+	float after = at.look < lathe::position_2d > ( who )->value.x;
+
+	at.check ( after > before + 1.0f, "the player went from {} to {}", before, after );
+
+}
+```
+
+Every test gets a world of its own, with all the game's systems, that nothing else sees. It starts with the scene the test names, by its path from the game's folder, or empty without `scene`. Time stands still until the test lets it pass, and as fast as the computer can, so a minute of play takes a moment:
+
+| Call | What it does |
+| --- | --- |
+| `at.step ( )`, `at.step ( 10 )`, `at.pass ( 1.5 )` | Runs one tick, ten ticks, or a second and a half of game time |
+| `at.until ( 5.0, [ & ] ( ) { return ...; } )` | Runs until something is so, for at most five seconds, and says whether it was |
+| `at.hold ( "move", 0.5, 1.0f, 0.0f )`, `at.press ( "jump" )` | Gives input through the project's action file. The input counts while time passes; a last number picks the player |
+| `at.create < a, b > ( )`, `at.place ( "crate" )` | Makes an entity at once and returns it |
+| `at.change ( )` | The commands a system has: `set`, `add`, `destroy` and the rest |
+| `at.all < a&, const b > ( )` | A query, for a `for` loop |
+| `at.named ( "Player" )`, `at.look < a > ( who )` | Finds an entity by name, and reads a component of it |
+| `at.resource < a > ( )`, `at.heard < a > ( )` | A resource, and the events of the last tick |
+| `at.check ( held, "words {}", value )` | Fails the test when `held` is false, and says so with the file, line and tick. The test goes on; it returns `held` |
+
+A fault the game logs during a test fails it too, unless the test asks for `at.faults ( )`, which says they were expected. A test that takes more than 60 seconds of game time fails and is cut short; `most ( 300 )` in the attribute gives it more. Two runs of a test do the same, because the world is deterministic.
+
+The [Tests view](editor.md#the-tests-view) runs them, and so do `test_run` and, on a build server:
+
+```
+lathe test --project game/project/game.lathe [--only walks] [--report results.xml]
+```
+
+It builds the module, runs the tests, prints each with what failed, and ends with 1 when any did. `--only` takes a part of a name or title. `--report` writes the results as JUnit XML. Shipping leaves tests out of the game's list, and a shipped game never runs them.
+
 ## Actions of your own
 
 Work that is done over and over in the editor can become an action of the game. A function with the `action` attribute is added to the editor's menus, the finder, the shortcuts, `lathe do` and the MCP tools as soon as the code is built:

@@ -334,6 +334,9 @@ bool code::build_generate ( const build_request& asked, build_result& out, stock
 	if ( !gather_module ( asked.name.get ( ), asked.sources, out.reflected, out.report, &asked.defines ) )
 		return false;
 
+	if ( !asked.tests )
+		out.reflected.trials.clear ( );
+
 	stock::writer text;
 
 	emit_module ( out.reflected, text, asked.guarded && asked.compiler == build_compiler::CLANG );

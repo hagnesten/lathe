@@ -154,6 +154,8 @@ namespace workshop {
 
 	};
 
+	struct testing_state;
+
 	struct action_context {
 
 		document* doc = nullptr;
@@ -230,6 +232,7 @@ namespace workshop {
 		content::intake* intake = nullptr;
 		content::check_run* checks = nullptr;
 		code::analysis_run* analysis = nullptr;
+		testing_state* testing = nullptr;
 		content::vault_run* vault = nullptr;
 		films::making_job* films = nullptr;
 		charts_run* charts = nullptr;

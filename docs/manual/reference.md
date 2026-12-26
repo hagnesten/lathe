@@ -32,6 +32,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [sound.h](#soundh)
 - [sounds.h](#soundsh)
 - [storage.h](#storageh)
+- [testing.h](#testingh)
 - [ui.h](#uih)
 - [vectors.h](#vectorsh)
 - [world.h](#worldh)
@@ -5255,6 +5256,33 @@ A parameter of a frame system: what this player chose, such as volume or mouse s
 | `bool turn ( const char* name, bool value )` | Keeps a switch under a name, on or off |
 | `bool set_words ( const char* name, const char* value )` | Keeps a text under a name |
 | `bool drop ( const char* name )` | Forgets what is kept under a name |
+
+## testing.h
+
+### trial
+
+A test's world and what a test can do with it: let time pass, give input, change things and check them
+
+| Method | What it does |
+| --- | --- |
+| `bool step ( int64_t ticks )` | Runs this many ticks; false once the test has used up its time |
+| `int64_t tick ( )` | How many ticks the test has run |
+| `int64_t ticks_in ( double seconds )` | How many ticks a time takes, rounded up |
+| `bool pass ( double seconds )` | Runs for this many seconds of game time |
+| `bool until ( double seconds, const condition& held )` | Runs until the function answers true, for at most this many seconds; false when it never did |
+| `bool hold ( const char* action, double seconds, float x, float y, int32_t player )` | Holds an action of the action file for this many seconds, while the test lets time pass |
+| `bool press ( const char* action, int32_t player )` | Presses an action for one tick |
+| `bool check ( bool held, const report_spot& words, const kinds&  )` | Says whether something holds, and fails the test with its file and line when it does not. `{}` in the words is filled with the values that follow |
+| `commands change ( )` | Commands, as a system gets them; they are carried out before the next tick, query or look |
+| `entity create ( )` | Makes an entity with these components at once |
+| `entity place ( const char* pattern, const places&  )` | Places a pattern at once |
+| `report say ( )` | Writes to the log, as a system does |
+| `query < parts > all ( )` | Every entity with these components, for a `for` loop; `type&` may be written to, `const type` only read |
+| `events < type > heard ( )` | The events of one type sent in the last tick |
+| `type& resource ( )` | A resource of the game, to read or change |
+| `entity named ( const char* name )` | The entity with this name, or none |
+| `const type* look ( entity which )` | Reads a component of an entity; null when it has none |
+| `int32_t faults ( )` | How many faults the game has logged. Asking says they were expected, so they no longer fail the test |
 
 ## ui.h
 

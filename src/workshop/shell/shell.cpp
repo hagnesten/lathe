@@ -132,6 +132,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.intake = &made.intake;
 	at.checks = &made.checks;
 	at.analysis = &made.analysis;
+	at.testing = &made.testing;
 	at.vault = &made.vault;
 	at.films = &made.films;
 	at.charts = &made.charts;
@@ -282,6 +283,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_intake ( made );
 	shell_checked ( made );
 	shell_analyzed ( made );
+	shell_tested ( made );
 	shell_vault ( made );
 	shell_films ( made );
 	shell_charts ( made );

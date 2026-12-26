@@ -28,6 +28,7 @@
 #include "sounds.h"
 #include "online.h"
 #include "logging.h"
+#include "testing.h"
 #include "storage.h"
 #include "links.h"
 #include "rays.h"

@@ -1389,6 +1389,9 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 
 	}
 
+	while ( workshop::shell_tested ( made ) && os::clock_now ( ) < until )
+		continue;
+
 	made.tuning.read_for = stock::text ( );
 	editing_settle_frames ( made, width, height );
 

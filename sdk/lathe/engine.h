@@ -19,6 +19,8 @@
 
 namespace lathe {
 
+	struct trial_info;
+
 	struct engine {
 
 		uint32_t version = LATHE_SDK_VERSION;
@@ -84,6 +86,7 @@ namespace lathe {
 		int32_t ( *importer_add ) ( registry* into, const importer_info* info ) = nullptr;
 		int32_t ( *check_add ) ( registry* into, const check_info* info ) = nullptr;
 		int32_t ( *errand_add ) ( registry* into, const errand_info* info ) = nullptr;
+		int32_t ( *trial_add ) ( registry* into, const trial_info* info ) = nullptr;
 
 		int64_t ( *part_ask ) ( context* at, const char* name, part_verb verb ) = nullptr;
 		entity ( *place ) ( context* at, const char* pattern, const pattern_spot* where ) = nullptr;

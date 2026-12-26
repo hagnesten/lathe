@@ -4711,6 +4711,9 @@
     <Filter Include="src\play\trailing">
       <UniqueIdentifier>{921C2EB3-9AE1-15EB-01D7-5B8277E98978}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\trials">
+      <UniqueIdentifier>{877F68E7-B91C-D8A3-E54E-001F7E2C804D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\trimming">
       <UniqueIdentifier>{B6E2CF5D-3421-600E-2743-B644D55A177C}</UniqueIdentifier>
     </Filter>
@@ -4860,6 +4863,9 @@
     </Filter>
     <Filter Include="src\program\triangle">
       <UniqueIdentifier>{C9DBE514-EBA6-6133-2BC8-F57274D536D0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\trying">
+      <UniqueIdentifier>{105D624A-016E-70C6-F802-EE969CDBEB73}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\version">
       <UniqueIdentifier>{0C6CCE09-3B24-90BF-B4B3-B173EDD85F23}</UniqueIdentifier>
@@ -6391,6 +6397,9 @@
     <Filter Include="src\workshop\templating">
       <UniqueIdentifier>{0C7C0EE8-4F8C-68CC-B587-7A989C53BDD1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\testing">
+      <UniqueIdentifier>{D4558D22-A173-8DF1-278B-2334592901D0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\thinning">
       <UniqueIdentifier>{AC9C4CD5-01DD-0269-9B73-F4CEBB9C0743}</UniqueIdentifier>
     </Filter>
@@ -6747,6 +6756,9 @@
     </Filter>
     <Filter Include="src\workshop\views\tree">
       <UniqueIdentifier>{09CC69E6-DE79-8247-FD09-C6E3B782A3FD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\trials">
+      <UniqueIdentifier>{7C7A8CB1-2BBC-A83C-35F2-FA1812BD6C4E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\turned">
       <UniqueIdentifier>{9BA0396B-7F38-2407-5535-63B55325EE75}</UniqueIdentifier>
@@ -11121,6 +11133,9 @@
     <ClCompile Include="src\play\trailing\trailing.cpp">
       <Filter>src\play\trailing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\trials\trials.cpp">
+      <Filter>src\play\trials</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\trimming\trimming.cpp">
       <Filter>src\play\trimming</Filter>
     </ClCompile>
@@ -11264,6 +11279,9 @@
     </ClCompile>
     <ClCompile Include="src\program\triangle\triangle.cpp">
       <Filter>src\program\triangle</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\trying\trying.cpp">
+      <Filter>src\program\trying</Filter>
     </ClCompile>
     <ClCompile Include="src\shade\calls\calls.cpp">
       <Filter>src\shade\calls</Filter>
@@ -12603,6 +12621,9 @@
     <ClCompile Include="src\workshop\templating\templating.cpp">
       <Filter>src\workshop\templating</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\testing\testing.cpp">
+      <Filter>src\workshop\testing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\thinning\thinning.cpp">
       <Filter>src\workshop\thinning</Filter>
     </ClCompile>
@@ -12957,6 +12978,9 @@
     <ClCompile Include="src\workshop\views\tree\tree.cpp">
       <Filter>src\workshop\views\tree</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\trials\trials.cpp">
+      <Filter>src\workshop\views\trials</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\turned\turned.cpp">
       <Filter>src\workshop\views\turned</Filter>
     </ClCompile>
@@ -13218,6 +13242,9 @@
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\storage.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\testing.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\ui.h">
@@ -17492,6 +17519,9 @@
     <ClInclude Include="src\play\trailing\trailing.h">
       <Filter>src\play\trailing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\trials\trials.h">
+      <Filter>src\play\trials</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\trimming\trimming.h">
       <Filter>src\play\trimming</Filter>
     </ClInclude>
@@ -17638,6 +17668,9 @@
     </ClInclude>
     <ClInclude Include="src\program\triangle\triangle.h">
       <Filter>src\program\triangle</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\trying\trying.h">
+      <Filter>src\program\trying</Filter>
     </ClInclude>
     <ClInclude Include="src\program\version\version.h">
       <Filter>src\program\version</Filter>
@@ -19028,6 +19061,9 @@
     <ClInclude Include="src\workshop\templating\templating.h">
       <Filter>src\workshop\templating</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\testing\testing.h">
+      <Filter>src\workshop\testing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\thinning\thinning.h">
       <Filter>src\workshop\thinning</Filter>
     </ClInclude>
@@ -19381,6 +19417,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\tree\tree.h">
       <Filter>src\workshop\views\tree</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\trials\trials.h">
+      <Filter>src\workshop\views\trials</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\turned\turned.h">
       <Filter>src\workshop\views\turned</Filter>

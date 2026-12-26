@@ -31,6 +31,8 @@ namespace code {
 
 	void emit_errand ( const model& of, int32_t index, stock::writer& out );
 
+	void emit_trial ( const model_trial& one, stock::writer& out );
+
 	void emit_words ( const char* before, const stock::text& words, stock::writer& out );
 
 	stock::text emit_called ( const stock::text& name );

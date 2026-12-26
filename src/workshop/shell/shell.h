@@ -25,6 +25,7 @@
 #include "play/session/session.h"
 #include "workshop/networking/networking.h"
 #include "workshop/gauging/gauging.h"
+#include "workshop/testing/testing.h"
 #include "workshop/chopping/chopping.h"
 #include "workshop/stepping/stepping.h"
 #include "workshop/sharing/session/session.h"
@@ -882,6 +883,7 @@ namespace workshop {
 		content::intake intake;
 		content::check_run checks;
 		code::analysis_run analysis;
+		testing_state testing;
 		content::vault_run vault;
 
 	};
