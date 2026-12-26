@@ -244,7 +244,8 @@ namespace lathe {
 		float again = 0.0f;
 		float left = 0.0f;
 		bool touch = true;
-		bool spare [ 7 ] = { };
+		bool spare [ 3 ] = { };
+		int32_t whole = 0;
 
 		bool there ( ) const {
 

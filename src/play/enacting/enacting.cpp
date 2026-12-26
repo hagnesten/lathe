@@ -409,10 +409,6 @@ void play::enacting_one ( enacting_run& run, const enacting_news& news, float st
 			if ( memory.wait <= 0.0f )
 				enacting_go ( run, i );
 
-			enacting_starts ( run, i, news, fresh, step );
-
-			continue;
-
 		}
 
 		if ( !enacting_starts ( run, i, news, fresh, step ) )

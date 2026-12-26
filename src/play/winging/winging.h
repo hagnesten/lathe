@@ -63,6 +63,8 @@ namespace play {
 
 	bool winging_clear ( world::world& in, const winging_flyer& of, stock::vector3 from, stock::vector3 to, lathe::hit* met = nullptr );
 
+	bool winging_reach ( world::world& in, const winging_flyer& of, stock::vector3 from, stock::vector3& to );
+
 	uint64_t winging_key ( int32_t x, int32_t y, int32_t z );
 
 	bool winging_find ( world::world& in, const winging_flyer& of, stock::vector3 from, stock::vector3 to, stock::list < stock::vector3 >& out );

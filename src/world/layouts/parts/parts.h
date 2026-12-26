@@ -96,7 +96,8 @@ namespace world {
 		ROWS_FIELD ( lathe::pickup, again, .least = 0.0, .tip = "Seconds until it is there again; 0 removes the entity when it was picked up" ),
 		ROWS_FIELD ( lathe::pickup, left, .step = 0.1f ),
 		ROWS_FIELD ( lathe::pickup, touch, .tip = "On goes into the bag of whoever touches it; off waits for the game" ),
-		ROWS_FIELD ( lathe::pickup, spare, .spare = true )
+		ROWS_FIELD ( lathe::pickup, spare, .spare = true ),
+		ROWS_FIELD ( lathe::pickup, whole, .tip = "How many it holds when it comes back; 0 until some of it was taken" )
 
 	};
 

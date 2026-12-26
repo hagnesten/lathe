@@ -45,7 +45,7 @@ A deed can have up to 8 tests in `if`, which look at the values as in [Minds](mi
 
 ## Do
 
-Steps run one after another on the same tick, and `wait` holds those after it. A deed has up to 32.
+Steps run one after another on the same tick, and `wait` holds those after it. A deed has up to 32. A deed starts at most once in a tick: two things touched or two words heard on the same tick start it once.
 
 | `act` | What it does |
 | --- | --- |

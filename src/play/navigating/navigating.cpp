@@ -668,26 +668,31 @@ bool play::navigating_around ( world::world& in, world::entity mesh, const lathe
 			int32_t x = static_cast < int32_t > ( x_of ( one ) );
 			int32_t z = static_cast < int32_t > ( z_of ( one ) );
 
-			if ( ( now && navigation::mesh_find_range ( *now, x, z ) != MESH_NONE ) || away ( x, z ) != ring )
+			if ( kept.count ( ) >= TILES_MOST || away ( x, z ) != ring )
 				continue;
 
-			missing = true;
+			if ( !now || navigation::mesh_find_range ( *now, x, z ) == MESH_NONE ) {
 
-			if ( now && ring > 0 && made >= most )
-				continue;
+				missing = true;
+
+				if ( now && ring > 0 && made >= most )
+					continue;
+
+				made++;
+
+			}
 
 			kept.push ( one );
-			made++;
 
 		}
 
 	}
 
-	for ( int32_t i = 0; now && i < now->range_count; i++ ) {
+	for ( int32_t i = 0; now && i < now->range_count && kept.count ( ) < TILES_MOST; i++ ) {
 
 		const navigation::mesh_range& one = now->ranges [ i ];
 
-		if ( centers.empty ( ) || away ( one.x, one.z ) <= rings + 1 )
+		if ( centers.empty ( ) || away ( one.x, one.z ) == rings + 1 )
 			kept.push ( key ( one.x, one.z ) );
 
 	}
@@ -695,8 +700,7 @@ bool play::navigating_around ( world::world& in, world::entity mesh, const lathe
 	once ( kept );
 
 	for ( uint64_t one : kept )
-		if ( out.count ( ) < TILES_MOST )
-			out.push ( { static_cast < int32_t > ( x_of ( one ) ), static_cast < int32_t > ( z_of ( one ) ) } );
+		out.push ( { static_cast < int32_t > ( x_of ( one ) ), static_cast < int32_t > ( z_of ( one ) ) } );
 
 	return missing;
 
@@ -712,7 +716,7 @@ bool play::navigating_toward ( const navigation::mesh_view& view, navigation::ro
 	const stock::vector3 reach = { width * 0.5f, NAVIGATING_TOWARD_REACH, width * 0.5f };
 	bool more = false;
 
-	if ( !( far > 0.0f ) || navigation::mesh_find_range ( view, stock::floor_to_int32 ( target.x / width ), stock::floor_to_int32 ( target.z / width ) ) != MESH_NONE )
+	if ( !( far > 0.0f ) )
 		return false;
 
 	for ( int32_t i = NAVIGATING_TOWARD_TRIES; i > 0; i-- ) {
@@ -1063,6 +1067,7 @@ void play::navigating_walk ( const navigation::mesh_view& view, navigating_walke
 
 	float budget = stock::min ( now * step, left );
 	stock::vector3 from = walker.at;
+	bool leaps = false;
 
 	while ( budget > 0.0f && agent.corner < count ) {
 
@@ -1079,6 +1084,7 @@ void play::navigating_walk ( const navigation::mesh_view& view, navigating_walke
 			if ( way != lathe::NAV_WAY_WALK ) {
 
 				agent.leap = way;
+				leaps = true;
 				reached = navigating_leap ( way, navigating_corner ( walker, agent.corner - 1 ), aim, step, walker.at, budget );
 				apart = 0.0f;
 
@@ -1123,6 +1129,10 @@ void play::navigating_walk ( const navigation::mesh_view& view, navigating_walke
 	}
 
 	stock::vector3 moved = ( walker.at - from ) / step;
+	float ran = stock::length ( moved );
+
+	if ( leaps && ran > 0.0f )
+		moved = moved * ( now / ran );
 
 	agent.velocity = { moved.x, moved.y, moved.z };
 

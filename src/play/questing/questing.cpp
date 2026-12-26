@@ -140,6 +140,13 @@ void play::questing_one ( world::command_list& to, const world::world& in, world
 
 	}
 
+	bool shows = false;
+
+	for ( const lathe::quest& each : of.list )
+		shows = shows || ( each.what == of.shown && ( each.state == lathe::QUEST_OPEN || each.state == lathe::QUEST_READY ) );
+
+	of.shown = shows ? of.shown : 0;
+
 	for ( int32_t i = 0; i < LATHE_QUESTS && of.shown == 0; i++ )
 		if ( of.list [ i ].state == lathe::QUEST_OPEN || of.list [ i ].state == lathe::QUEST_READY )
 			of.shown = of.list [ i ].what;
@@ -287,10 +294,20 @@ void play::questing_give ( world::world& in, world::command_list& to, world::ent
 	world::cells_write ( in, bag, in.types.bag, into );
 	questing_send ( to, in, what, static_cast < float > ( taken ), bag );
 
-	if ( left == 0 && now.again > 0.0f )
+	if ( now.whole == 0 )
+		now.whole = now.count;
+
+	if ( left == 0 && now.again > 0.0f ) {
+
 		now.left = now.again;
-	else
+		now.count = now.whole;
+		now.whole = 0;
+
+	} else {
+
 		now.count = left;
+
+	}
 
 	world::cells_write ( in, from, in.types.pickup, now );
 

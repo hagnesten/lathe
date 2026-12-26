@@ -64,6 +64,8 @@ void play::winging_fly ( world::world& in, float step ) {
 	stock::list < world::entity > found;
 	stock::list < winging_flyer > all;
 	int32_t plans = 0;
+	int32_t turn = 0;
+	lathe::tick clock;
 
 	navigating_sorted ( in, in.types.nav_flyer_3d, found );
 
@@ -72,8 +74,12 @@ void play::winging_fly ( world::world& in, float step ) {
 
 	all.resize ( found.count ( ) );
 
-	for ( int32_t i = 0; i < found.count ( ); i++ ) {
+	if ( world::cells_resource ( in, in.types.tick, clock ) )
+		turn = static_cast < int32_t > ( static_cast < uint64_t > ( clock.number ) * WINGING_PLANS % static_cast < uint64_t > ( found.count ( ) ) );
 
+	for ( int32_t k = 0; k < found.count ( ); k++ ) {
+
+		int32_t i = ( k + turn ) % found.count ( );
 		winging_flyer& of = all [ i ];
 
 		of.one = found [ i ];
@@ -149,6 +155,40 @@ bool play::winging_clear ( world::world& in, const winging_flyer& of, stock::vec
 
 }
 
+bool play::winging_reach ( world::world& in, const winging_flyer& of, stock::vector3 from, stock::vector3& to ) {
+
+	lathe::hit met;
+	lathe::hit there;
+	lathe::probe what;
+
+	if ( winging_clear ( in, of, from, to, &met ) )
+		return true;
+
+	stock::vector3 gap = to - from;
+	float far = stock::length ( gap );
+	float left = far - met.distance;
+	float radius = stock::max ( of.made.radius, WINGING_RADIUS_LEAST );
+
+	if ( !( left <= radius + stock::max ( of.made.stopping, 0.0f ) ) ) {
+
+		what.kind = lathe::PROBE_TOUCHING;
+		what.layers = of.made.layers;
+		what.from = { to.x, to.y, to.z };
+		what.shape.shape = lathe::COLLIDER_SPHERE;
+		what.shape.radius = WINGING_RADIUS_LEAST;
+		stock::bytes_copy ( &what.ignore, &of.one, 8 );
+
+		if ( !( left <= radius * 2.0f + stock::max ( of.made.cell, WINGING_CELL_LEAST ) ) || probing_run ( in, what, &there, nullptr, 1 ) <= 0 || !( world::cells_link ( in, there.what ) == world::cells_link ( in, met.what ) ) )
+			return false;
+
+	}
+
+	to = from + gap * ( stock::max ( met.distance - WINGING_SKIN * 2.0f, 0.0f ) / far );
+
+	return true;
+
+}
+
 uint64_t play::winging_key ( int32_t x, int32_t y, int32_t z ) {
 
 	return ( static_cast < uint64_t > ( x + WINGING_FAR ) << 42 ) | ( static_cast < uint64_t > ( y + WINGING_FAR ) << 21 ) | static_cast < uint64_t > ( z + WINGING_FAR );
@@ -170,6 +210,7 @@ bool play::winging_find ( world::world& in, const winging_flyer& of, stock::vect
 	int32_t order = 0;
 	int32_t tried = 0;
 	int32_t last = -1;
+	stock::vector3 end = to;
 	winging_step first;
 
 	out.clear ( );
@@ -208,9 +249,10 @@ bool play::winging_find ( world::world& in, const winging_flyer& of, stock::vect
 
 		if ( stock::length ( to - at ) <= cell * 1.8f ) {
 
+			end = to;
 			tried++;
 
-			if ( winging_clear ( in, of, at, to ) )
+			if ( winging_reach ( in, of, at, end ) )
 				last = index;
 
 		}
@@ -246,7 +288,7 @@ bool play::winging_find ( world::world& in, const winging_flyer& of, stock::vect
 
 	stock::list < stock::vector3 > back;
 
-	back.push ( to );
+	back.push ( end );
 
 	for ( int32_t i = last; i >= 0; i = closed [ i ].from )
 		back.push ( from + stock::vector3 { static_cast < float > ( closed [ i ].x ), static_cast < float > ( closed [ i ].y ), static_cast < float > ( closed [ i ].z ) } * cell );
@@ -298,6 +340,7 @@ void play::winging_plan ( world::world& in, winging_flyer& of ) {
 
 	lathe::nav_flyer_3d& made = of.made;
 	stock::vector3 to = { made.target.x, made.target.y, made.target.z };
+	stock::vector3 end = to;
 	stock::list < stock::vector3 > rough;
 
 	made.planned = made.target;
@@ -312,10 +355,10 @@ void play::winging_plan ( world::world& in, winging_flyer& of ) {
 		made.state = lathe::NAV_AGENT_BLOCKED;
 		made.wait = WINGING_PAUSE;
 
-	} else if ( winging_clear ( in, of, of.at, to ) ) {
+	} else if ( winging_reach ( in, of, of.at, end ) ) {
 
 		of.path.push ( of.at );
-		of.path.push ( to );
+		of.path.push ( end );
 
 	} else if ( winging_find ( in, of, of.at, to, rough ) ) {
 

@@ -755,6 +755,7 @@ Something that lies in the scene and goes into the `bag` of whoever touches it
 | `again` | `float` | `0.0f` | Seconds until it is there again; 0 removes the entity when it was picked up |
 | `left` | `float` | `0.0f` | Seconds left until it is there again |
 | `touch` | `bool` | `true` | On goes into the bag of whoever touches it; off waits for the game |
+| `whole` | `int32_t` | `0` | How many it holds when it comes back; 0 until some of it was taken |
 
 | Method | What it does |
 | --- | --- |

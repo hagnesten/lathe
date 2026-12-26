@@ -111,7 +111,7 @@ void play::sensing_one ( sensing_run& run, const stock::list < sensing_mark >& m
 	const lathe::senses before = run.now;
 
 	run.at = stock::rough ( placed.position );
-	run.at.y += run.now.height;
+	run.at.y += run.now.flat ? 0.0f : run.now.height;
 	run.ahead = stock::rotate ( placed.rotation, along );
 	sensing_known ( in, run.one, run.known );
 	sensing_forget ( run, step );
@@ -133,18 +133,31 @@ void play::sensing_one ( sensing_run& run, const stock::list < sensing_mark >& m
 
 	if ( run.now.waited >= run.now.every ) {
 
+		stock::list < world::entity > sighted;
+
 		run.now.waited = 0.0f;
 
 		for ( const sensing_mark& mark : marks ) {
 
 			bool sees = !( mark.one == run.one ) && ( mark.made.groups & run.now.groups ) && sensing_sees ( run, mark );
 
-			if ( sees )
-				sensing_note ( run, mark.one, mark.at, lathe::SENSE_SEEN );
+			if ( !sees )
+				continue;
 
-			for ( int32_t i = 0; !sees && i < run.known.count ( ); i++ )
-				if ( world::cells_link ( in, run.known [ i ].who ) == mark.one && run.known [ i ].how == lathe::SENSE_SEEN )
-					run.known [ i ].how = lathe::SENSE_REMEMBERED;
+			sensing_note ( run, mark.one, mark.at, lathe::SENSE_SEEN );
+			sighted.push ( mark.one );
+
+		}
+
+		for ( lathe::sensed& known : run.known ) {
+
+			bool still = false;
+
+			for ( world::entity one : sighted )
+				still = still || one == world::cells_link ( in, known.who );
+
+			if ( known.how == lathe::SENSE_SEEN && !still )
+				known.how = lathe::SENSE_REMEMBERED;
 
 		}
 
@@ -178,7 +191,7 @@ bool play::sensing_sees ( sensing_run& run, const sensing_mark& mark ) {
 
 	stock::vector3 aim = mark.at;
 
-	aim.y += mark.made.height;
+	aim.y += run.now.flat ? 0.0f : mark.made.height;
 
 	stock::vector3 gap = aim - run.at;
 	stock::vector3 feet = mark.at - sensing_place ( *run.in, run.one );
