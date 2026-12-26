@@ -194,6 +194,25 @@ void code::qualify_skip_dependent ( translation& t ) {
 
 }
 
+bool code::qualify_called_with ( const translation& t ) {
+
+	if ( t.c_year > 0 || !read_mark ( t, "<" ) )
+		return false;
+
+	int32_t close = read_angle_close ( t, t.at );
+
+	return close > t.at && close + 1 < t.token_count && piece_mark ( t.tokens [ close ], ">" ) && piece_mark ( t.tokens [ close + 1 ], "(" );
+
+}
+
+bool code::qualify_with_arguments ( translation& t, resolved& out ) {
+
+	out.has_arguments = templates_argument_list ( t, out.arguments );
+
+	return out.has_arguments;
+
+}
+
 bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 	int32_t start = t.at;
@@ -343,7 +362,7 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 			}
 
-			return true;
+			return !qualify_called_with ( t ) || qualify_with_arguments ( t, out );
 
 		}
 
@@ -363,6 +382,9 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 			injected = templates_function_from ( t, found );
 			out.kind = injected >= 0 ? symbol_kind::TEMPLATE : out.kind;
+
+			if ( injected < 0 && qualify_called_with ( t ) )
+				return qualify_with_arguments ( t, out );
 
 		}
 

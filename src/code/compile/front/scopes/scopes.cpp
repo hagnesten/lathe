@@ -445,6 +445,8 @@ void code::scopes_write_type ( const translation& t, int32_t type, stock::writer
 
 			if ( one.length <= TYPES_LENGTH_COUNTED )
 				out.add ( "[*]" );
+			else if ( one.length < 0 )
+				out.add ( "[]" );
 			else
 				out.letter ( '[' ).number ( one.length ).letter ( ']' );
 

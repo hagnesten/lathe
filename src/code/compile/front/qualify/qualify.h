@@ -27,6 +27,10 @@ namespace code {
 
 	void qualify_skip_dependent ( translation& t );
 
+	bool qualify_called_with ( const translation& t );
+
+	bool qualify_with_arguments ( translation& t, resolved& out );
+
 	bool qualify_parse ( translation& t, resolved& out, bool quiet );
 
 	int32_t qualify_injected ( const translation& t, int32_t found );

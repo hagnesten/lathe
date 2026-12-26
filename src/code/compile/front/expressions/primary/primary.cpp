@@ -282,6 +282,13 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 				made.name = found.name;
 				made.type = types_builtin ( type_kind::VOID );
 
+				if ( found.has_arguments ) {
+
+					made.explicit_first = types_store_arguments ( t.types, found.arguments.data ( ), found.arguments.count ( ) );
+					made.explicit_count = found.arguments.count ( );
+
+				}
+
 				return made;
 
 			}

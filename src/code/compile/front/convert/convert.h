@@ -43,6 +43,8 @@ namespace code {
 
 	bool convert_as_c_does ( translation& t, int32_t from, int32_t to );
 
+	bool convert_opens_array ( translation& t, int32_t from, int32_t to );
+
 	bool convert_only_qualifies ( translation& t, int32_t from, int32_t to );
 
 	int32_t convert_standard_rank ( translation& t, const operand& from, int32_t to );

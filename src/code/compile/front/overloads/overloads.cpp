@@ -61,7 +61,7 @@ code::argument_fit code::overloads_reference_fit ( translation& t, const operand
 
 	}
 
-	bool same = convert_same_unqualified ( t, given.type, reference.base );
+	bool same = convert_same_unqualified ( t, given.type, reference.base ) || convert_opens_array ( t, given.type, reference.base );
 
 	if ( same || convert_base_offset ( t, given.type, reference.base, false, offset ) ) {
 

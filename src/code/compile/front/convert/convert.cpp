@@ -1124,6 +1124,18 @@ bool code::convert_as_c_does ( translation& t, int32_t from, int32_t to ) {
 
 }
 
+bool code::convert_opens_array ( translation& t, int32_t from, int32_t to ) {
+
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, from ) );
+	const type_entry other = types_at ( t.types, types_unqualified ( t.types, to ) );
+
+	if ( t.c_year > 0 || one.kind != type_kind::ARRAY || other.kind != type_kind::ARRAY || one.length < 0 || other.length >= 0 )
+		return false;
+
+	return types_unqualified ( t.types, one.base ) == types_unqualified ( t.types, other.base ) && ( types_qualifiers ( t.types, from ) & ~types_qualifiers ( t.types, to ) ) == 0;
+
+}
+
 bool code::convert_only_qualifies ( translation& t, int32_t from, int32_t to ) {
 
 	bool all_const = true;
@@ -1136,7 +1148,7 @@ bool code::convert_only_qualifies ( translation& t, int32_t from, int32_t to ) {
 		if ( ( held & ~wanted ) != 0 || ( held != wanted && !all_const ) )
 			return false;
 
-		if ( types_unqualified ( t.types, from ) == types_unqualified ( t.types, to ) )
+		if ( types_unqualified ( t.types, from ) == types_unqualified ( t.types, to ) || convert_opens_array ( t, from, to ) )
 			return true;
 
 		if ( !types_is_pointer ( t.types, from ) || !types_is_pointer ( t.types, to ) )

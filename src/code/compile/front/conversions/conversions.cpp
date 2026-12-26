@@ -214,6 +214,16 @@ code::operand code::conversions_refer ( translation& t, const operand& given, in
 	int32_t referred = types_referred ( t.types, reference );
 	int64_t offset = 0;
 
+	if ( given.kind == operand_kind::ADDRESS && types_is_reference ( t.types, reference ) && convert_opens_array ( t, given.type, referred ) ) {
+
+		operand opened = given;
+
+		opened.type = types_qualified ( t.types, referred, types_qualifiers ( t.types, given.type ) );
+
+		return opened;
+
+	}
+
 	if ( given.kind != operand_kind::ADDRESS || !types_is_reference ( t.types, reference ) || convert_same_unqualified ( t, given.type, referred ) || convert_base_offset ( t, given.type, referred, false, offset ) )
 		return given;
 
