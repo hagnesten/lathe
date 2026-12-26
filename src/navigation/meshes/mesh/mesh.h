@@ -8,7 +8,7 @@
 
 #define MESH_NONE -1
 #define MESH_MAGIC 0x4D56414Eu
-#define MESH_FORMAT 3u
+#define MESH_FORMAT 4u
 #define MESH_POLYGON_GROUND 0
 #define MESH_POLYGON_JUMP 1
 #define MESH_LINK_EDGE 0
@@ -56,6 +56,7 @@ namespace navigation {
 		float plane [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		int32_t detail_first = 0;
 		int32_t detail_count = 0;
+		int32_t room = MESH_NONE;
 		uint8_t area = 0;
 		uint8_t kind = MESH_POLYGON_GROUND;
 		uint8_t leap = 0;
@@ -72,6 +73,22 @@ namespace navigation {
 		stock::vector3 right;
 		uint8_t kind = MESH_LINK_EDGE;
 		uint8_t spare [ 3 ] = { };
+
+	};
+
+	struct mesh_room {
+
+		int32_t first = 0;
+		int32_t count = 0;
+		int32_t polygon = MESH_NONE;
+
+	};
+
+	struct mesh_door {
+
+		int32_t to = MESH_NONE;
+		int32_t polygon = MESH_NONE;
+		stock::vector3 at;
 
 	};
 
@@ -100,6 +117,8 @@ namespace navigation {
 		int32_t links = 0;
 		int32_t ranges = 0;
 		int32_t details = 0;
+		int32_t rooms = 0;
+		int32_t doors = 0;
 		int32_t tile_bytes = 0;
 
 	};
@@ -143,6 +162,8 @@ namespace navigation {
 		stock::list < mesh_link > links;
 		stock::list < mesh_range > ranges;
 		stock::list < polygon_sample > details;
+		stock::list < mesh_room > rooms;
+		stock::list < mesh_door > doors;
 
 	};
 
@@ -157,12 +178,16 @@ namespace navigation {
 		const mesh_link* links = nullptr;
 		const mesh_range* ranges = nullptr;
 		const polygon_sample* details = nullptr;
+		const mesh_room* rooms = nullptr;
+		const mesh_door* doors = nullptr;
 		int32_t point_count = 0;
 		int32_t corner_count = 0;
 		int32_t polygon_count = 0;
 		int32_t link_count = 0;
 		int32_t range_count = 0;
 		int32_t detail_count = 0;
+		int32_t room_count = 0;
+		int32_t door_count = 0;
 
 	};
 

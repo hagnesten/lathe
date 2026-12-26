@@ -1113,8 +1113,10 @@ SOURCES = \
 	src/navigation/finding/grids/grids.cpp \
 	src/navigation/finding/paths/paths.cpp \
 	src/navigation/finding/reaches/reaches.cpp \
+	src/navigation/finding/routes/routes.cpp \
 	src/navigation/meshes/mesh/mesh.cpp \
 	src/navigation/meshes/queries/queries.cpp \
+	src/navigation/meshes/rooms/rooms.cpp \
 	src/net/peers/following/following.cpp \
 	src/net/peers/frames/frames.cpp \
 	src/net/peers/ordering/ordering.cpp \
@@ -3330,8 +3332,10 @@ HEADERS = \
 	src/navigation/finding/grids/grids.h \
 	src/navigation/finding/paths/paths.h \
 	src/navigation/finding/reaches/reaches.h \
+	src/navigation/finding/routes/routes.h \
 	src/navigation/meshes/mesh/mesh.h \
 	src/navigation/meshes/queries/queries.h \
+	src/navigation/meshes/rooms/rooms.h \
 	src/net/peers/following/following.h \
 	src/net/peers/frames/frames.h \
 	src/net/peers/ordering/ordering.h \

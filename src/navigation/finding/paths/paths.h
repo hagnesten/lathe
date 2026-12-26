@@ -55,7 +55,7 @@ namespace navigation {
 
 	float paths_least_cost ( const mesh_view& in, const float* costs );
 
-	bool paths_corridor ( const mesh_view& in, path_search& search, int32_t start, stock::vector3 from, int32_t end, stock::vector3 to, const float* costs, stock::list < int32_t >& out, float& cost );
+	bool paths_corridor ( const mesh_view& in, path_search& search, int32_t start, stock::vector3 from, int32_t end, stock::vector3 to, const float* costs, stock::list < int32_t >& out, float& cost, const uint8_t* rooms = nullptr );
 
 	bool paths_portal ( const mesh_view& in, int32_t from, int32_t to, stock::vector3& left, stock::vector3& right );
 

@@ -1716,6 +1716,7 @@ nav_costs_3d.costs "How many times as much each kind costs it; 0 closes that kin
 nav_costs_3d.set "Sets what a kind costs it"
 nav_costs_3d.close "Closes a kind of ground to it"
 nav_agent_3d.priced inner
+nav_agent_3d.more "Whether `path` ends on the way to a far target, with the rest still to be planned"
 nav_agent_3d.leap "How it crosses a link right now, one of `nav_way`; `NAV_WAY_WALK` while it is on the ground"
 nav_link_3d "Joins two places the mesh does not, for a jump or a drop"
 nav_link_3d.end "The other end, from its entity"

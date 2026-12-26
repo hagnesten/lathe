@@ -27,7 +27,7 @@ float navigation::paths_least_cost ( const mesh_view& in, const float* costs ) {
 
 }
 
-bool navigation::paths_corridor ( const mesh_view& in, path_search& search, int32_t start, stock::vector3 from, int32_t end, stock::vector3 to, const float* costs, stock::list < int32_t >& out, float& cost ) {
+bool navigation::paths_corridor ( const mesh_view& in, path_search& search, int32_t start, stock::vector3 from, int32_t end, stock::vector3 to, const float* costs, stock::list < int32_t >& out, float& cost, const uint8_t* rooms ) {
 
 	out.clear ( );
 	cost = 0.0f;
@@ -109,7 +109,7 @@ bool navigation::paths_corridor ( const mesh_view& in, path_search& search, int3
 			const mesh_link& link = in.links [ one.links_first + l ];
 			int32_t next = link.to;
 
-			if ( next < 0 || next >= in.polygon_count )
+			if ( next < 0 || next >= in.polygon_count || ( rooms && in.polygons [ next ].room >= 0 && !rooms [ in.polygons [ next ].room ] ) )
 				continue;
 
 			float next_cost = paths_cost_of ( in, costs, next );

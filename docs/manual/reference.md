@@ -3484,6 +3484,7 @@ Walks to a target over a `nav_mesh_3d`, around what is in the way
 | `target` | `vector3` |  | Where to go, in world space |
 | `going` | `bool` | `false` | On walks to the target, off slows to a stop |
 | `face` | `bool` | `true` | Turns the entity the way it walks |
+| `more` | `bool` | `false` | Whether `path` ends on the way to a far target, with the rest still to be planned |
 | `speed` | `float` | `3.5f` | Meters a second at most |
 | `acceleration` | `float` | `8.0f` | Meters a second per second; 0 walks at full speed at once |
 | `radius` | `float` | `0.4f` | The agent's radius, for keeping agents apart |

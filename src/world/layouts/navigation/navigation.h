@@ -57,6 +57,7 @@ namespace world {
 		ROWS_FIELD ( lathe::nav_agent_3d, target, .tip = "Where to go, in world space" ),
 		ROWS_FIELD ( lathe::nav_agent_3d, going, .tip = "On walks to the target, off slows to a stop" ),
 		ROWS_FIELD ( lathe::nav_agent_3d, face, .tip = "Turns the entity the way it walks" ),
+		ROWS_FIELD ( lathe::nav_agent_3d, more ),
 		ROWS_FIELD ( lathe::nav_agent_3d, spare, .spare = true ),
 		ROWS_FIELD ( lathe::nav_agent_3d, speed, .tip = "Meters a second at most" ),
 		ROWS_FIELD ( lathe::nav_agent_3d, acceleration, .tip = "Meters a second per second; 0 walks at full speed at once" ),

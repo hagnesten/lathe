@@ -71,7 +71,8 @@ namespace lathe {
 		vector3 target;
 		bool going = false;
 		bool face = true;
-		bool spare [ 2 ] = { };
+		bool more = false;
+		bool spare [ 1 ] = { };
 		float speed = 3.5f;
 		float acceleration = 8.0f;
 		float radius = 0.4f;

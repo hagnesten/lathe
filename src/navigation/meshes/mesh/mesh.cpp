@@ -1,5 +1,6 @@
 #include "navigation/meshes/mesh/mesh.h"
 #include "navigation/meshes/queries/queries.h"
+#include "navigation/meshes/rooms/rooms.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -23,6 +24,8 @@ void navigation::mesh_clear ( mesh& of ) {
 	of.links.clear ( );
 	of.ranges.clear ( );
 	of.details.clear ( );
+	of.rooms.clear ( );
+	of.doors.clear ( );
 
 }
 
@@ -325,6 +328,8 @@ void navigation::mesh_assemble ( mesh& of ) {
 	of.links.clear ( );
 	of.ranges.clear ( );
 	of.details.clear ( );
+	of.rooms.clear ( );
+	of.doors.clear ( );
 
 	for ( int32_t t = 0; t < of.tiles.count ( ); t++ ) {
 
@@ -405,6 +410,7 @@ void navigation::mesh_assemble ( mesh& of ) {
 	}
 
 	mesh_connect_jumps ( of );
+	rooms_build ( of );
 
 }
 
@@ -421,12 +427,16 @@ navigation::mesh_view navigation::mesh_view_of ( const mesh& of ) {
 	view.links = of.links.data ( );
 	view.ranges = of.ranges.data ( );
 	view.details = of.details.data ( );
+	view.rooms = of.rooms.data ( );
+	view.doors = of.doors.data ( );
 	view.point_count = of.points.count ( );
 	view.corner_count = of.corners.count ( );
 	view.polygon_count = of.polygons.count ( );
 	view.link_count = of.links.count ( );
 	view.range_count = of.ranges.count ( );
 	view.detail_count = of.details.count ( );
+	view.room_count = of.rooms.count ( );
+	view.door_count = of.doors.count ( );
 
 	return view;
 
@@ -468,6 +478,8 @@ void navigation::mesh_pack ( const mesh& of, stock::list < uint8_t >& out ) {
 	head.links = of.links.count ( );
 	head.ranges = of.ranges.count ( );
 	head.details = of.details.count ( );
+	head.rooms = of.rooms.count ( );
+	head.doors = of.doors.count ( );
 	out.clear ( );
 	mesh_put ( out, &head, sizeof ( head ) );
 
@@ -523,6 +535,10 @@ void navigation::mesh_pack ( const mesh& of, stock::list < uint8_t >& out ) {
 	mesh_align ( out );
 	mesh_put ( out, of.details.data ( ), static_cast < int64_t > ( of.details.count ( ) ) * sizeof ( polygon_sample ) );
 	mesh_align ( out );
+	mesh_put ( out, of.rooms.data ( ), static_cast < int64_t > ( of.rooms.count ( ) ) * sizeof ( mesh_room ) );
+	mesh_align ( out );
+	mesh_put ( out, of.doors.data ( ), static_cast < int64_t > ( of.doors.count ( ) ) * sizeof ( mesh_door ) );
+	mesh_align ( out );
 
 }
 
@@ -537,7 +553,7 @@ bool navigation::mesh_view_bytes ( const uint8_t* bytes, int32_t size, mesh_view
 
 	stock::bytes_copy ( &head, bytes, sizeof ( head ) );
 
-	if ( head.magic != MESH_MAGIC || head.format != MESH_FORMAT || head.tile_bytes < 0 || head.points < 0 || head.corners < 0 || head.polygons < 0 || head.links < 0 || head.ranges < 0 || head.jumps < 0 || head.details < 0 )
+	if ( head.magic != MESH_MAGIC || head.format != MESH_FORMAT || head.tile_bytes < 0 || head.points < 0 || head.corners < 0 || head.polygons < 0 || head.links < 0 || head.ranges < 0 || head.jumps < 0 || head.details < 0 || head.rooms < 0 || head.doors < 0 )
 		return false;
 
 	auto rounded = [ ] ( int64_t at ) {
@@ -574,6 +590,14 @@ bool navigation::mesh_view_bytes ( const uint8_t* bytes, int32_t size, mesh_view
 
 	at = rounded ( at + static_cast < int64_t > ( head.details ) * sizeof ( polygon_sample ) );
 
+	int64_t rooms_at = at;
+
+	at = rounded ( at + static_cast < int64_t > ( head.rooms ) * sizeof ( mesh_room ) );
+
+	int64_t doors_at = at;
+
+	at = rounded ( at + static_cast < int64_t > ( head.doors ) * sizeof ( mesh_door ) );
+
 	if ( at > size )
 		return false;
 
@@ -586,12 +610,16 @@ bool navigation::mesh_view_bytes ( const uint8_t* bytes, int32_t size, mesh_view
 	out.links = reinterpret_cast < const mesh_link* > ( bytes + links_at );
 	out.ranges = reinterpret_cast < const mesh_range* > ( bytes + ranges_at );
 	out.details = reinterpret_cast < const polygon_sample* > ( bytes + details_at );
+	out.rooms = reinterpret_cast < const mesh_room* > ( bytes + rooms_at );
+	out.doors = reinterpret_cast < const mesh_door* > ( bytes + doors_at );
 	out.point_count = head.points;
 	out.corner_count = head.corners;
 	out.polygon_count = head.polygons;
 	out.link_count = head.links;
 	out.range_count = head.ranges;
 	out.detail_count = head.details;
+	out.room_count = head.rooms;
+	out.door_count = head.doors;
 
 	return true;
 
@@ -681,6 +709,8 @@ bool navigation::mesh_unpack ( const uint8_t* bytes, int32_t size, mesh& out ) {
 	out.links.add ( view.links, view.link_count );
 	out.ranges.add ( view.ranges, view.range_count );
 	out.details.add ( view.details, view.detail_count );
+	out.rooms.add ( view.rooms, view.room_count );
+	out.doors.add ( view.doors, view.door_count );
 
 	return true;
 

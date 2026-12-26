@@ -10,6 +10,7 @@
 #include "navigation/building/sources/sources.h"
 #include "navigation/meshes/mesh/mesh.h"
 #include "navigation/finding/paths/paths.h"
+#include "navigation/finding/routes/routes.h"
 #include "sdk/lathe/lathe.h"
 
 #define NAVIGATING_SYSTEM "lathe_navigation"
@@ -132,7 +133,9 @@ namespace play {
 
 	bool navigating_place_on ( const navigation::mesh_view& view, navigating_walker& walker );
 
-	void navigating_plan ( const navigation::mesh_view& view, navigation::path_search& search, navigating_walker& walker );
+	void navigating_plan ( const navigation::mesh_view& view, navigation::route_search& search, navigating_walker& walker );
+
+	bool navigating_onward ( const navigation::mesh_view& view, const navigating_walker& walker );
 
 	int32_t navigating_jump ( const navigation::mesh_view& view, stock::vector3 from, stock::vector3 to );
 

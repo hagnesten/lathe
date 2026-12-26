@@ -664,7 +664,21 @@ bool play::navigating_place_on ( const navigation::mesh_view& view, navigating_w
 
 }
 
-void play::navigating_plan ( const navigation::mesh_view& view, navigation::path_search& search, navigating_walker& walker ) {
+bool play::navigating_onward ( const navigation::mesh_view& view, const navigating_walker& walker ) {
+
+	const lathe::nav_agent_3d& agent = walker.agent;
+
+	if ( !agent.more || agent.state != lathe::NAV_AGENT_MOVING )
+		return false;
+
+	float speed = stock::is_finite ( agent.speed ) ? stock::max ( agent.speed, 0.0f ) : 0.0f;
+	float brakes = stock::is_finite ( agent.acceleration ) && agent.acceleration > 0.0f ? speed * speed / agent.acceleration : 0.0f;
+
+	return navigating_left ( walker ) < stock::max ( navigation::mesh_tile_width ( view.settings ), brakes );
+
+}
+
+void play::navigating_plan ( const navigation::mesh_view& view, navigation::route_search& search, navigating_walker& walker ) {
 
 	navigation::path_result found;
 	const stock::vector3 reach = { NAVIGATING_REACH, view.settings.agent_height, NAVIGATING_REACH };
@@ -675,7 +689,12 @@ void play::navigating_plan ( const navigation::mesh_view& view, navigation::path
 	walker.path.clear ( );
 	walker.path_changed = true;
 
-	if ( !navigation::paths_find ( view, search, walker.at, target, reach, navigating_table ( walker ), found ) || found.corners.empty ( ) ) {
+	bool more = false;
+	bool way = navigation::routes_find ( view, search, walker.at, target, reach, navigating_table ( walker ), found, more );
+
+	walker.agent.more = way && more;
+
+	if ( !way || found.corners.empty ( ) ) {
 
 		walker.agent.state = lathe::NAV_AGENT_BLOCKED;
 		walker.agent.velocity = lathe::vector3 ( );
@@ -1208,7 +1227,7 @@ void play::navigating_settle ( const navigation::mesh_view& view, navigating_wal
 	lathe::nav_agent_3d& agent = walker.agent;
 	int32_t count = navigating_corners ( walker );
 
-	if ( agent.state != lathe::NAV_AGENT_MOVING || walker.crowd <= 0.0f || count == 0 || view.polygon_count == 0 )
+	if ( agent.more || agent.state != lathe::NAV_AGENT_MOVING || walker.crowd <= 0.0f || count == 0 || view.polygon_count == 0 )
 		return;
 
 	stock::vector3 last = navigating_corner ( walker, count - 1 );
@@ -1228,7 +1247,7 @@ void play::navigating_agents ( world::world& in, float step, const stock::list <
 
 	stock::list < world::entity > found;
 	stock::list < navigating_walker > walkers;
-	navigation::path_search search;
+	navigation::route_search search;
 
 	navigating_sorted ( in, in.types.nav_agent_3d, found );
 
@@ -1306,7 +1325,7 @@ void play::navigating_agents ( world::world& in, float step, const stock::list <
 		agent.priced = priced;
 		bool lost = agent.state == lathe::NAV_AGENT_MOVING && navigating_corners ( walker ) == 0;
 
-		if ( meshes [ walker.mesh ].rebuilt || agent.state == lathe::NAV_AGENT_IDLE || stale || lost )
+		if ( meshes [ walker.mesh ].rebuilt || agent.state == lathe::NAV_AGENT_IDLE || stale || lost || navigating_onward ( view, walker ) )
 			navigating_plan ( view, search, walker );
 
 		if ( agent.state == lathe::NAV_AGENT_MOVING )

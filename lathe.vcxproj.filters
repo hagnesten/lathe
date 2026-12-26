@@ -3517,6 +3517,9 @@
     <Filter Include="src\navigation\finding\reaches">
       <UniqueIdentifier>{814D24AF-3782-7A90-A34B-47DC35D05765}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\navigation\finding\routes">
+      <UniqueIdentifier>{DCAB9730-15BC-13BF-AEFC-49195D9425E9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\navigation\meshes">
       <UniqueIdentifier>{43CC84AB-630D-CE39-4FB2-D139E1E6B51D}</UniqueIdentifier>
     </Filter>
@@ -3525,6 +3528,9 @@
     </Filter>
     <Filter Include="src\navigation\meshes\queries">
       <UniqueIdentifier>{2ACD4485-ED06-4D21-0FA1-70EC92154607}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\meshes\rooms">
+      <UniqueIdentifier>{179ED991-0C67-FF0B-6102-0312F31E132E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\net">
       <UniqueIdentifier>{8045C12D-7340-CF8F-7C96-0EED5FF0523F}</UniqueIdentifier>
@@ -10329,11 +10335,17 @@
     <ClCompile Include="src\navigation\finding\reaches\reaches.cpp">
       <Filter>src\navigation\finding\reaches</Filter>
     </ClCompile>
+    <ClCompile Include="src\navigation\finding\routes\routes.cpp">
+      <Filter>src\navigation\finding\routes</Filter>
+    </ClCompile>
     <ClCompile Include="src\navigation\meshes\mesh\mesh.cpp">
       <Filter>src\navigation\meshes\mesh</Filter>
     </ClCompile>
     <ClCompile Include="src\navigation\meshes\queries\queries.cpp">
       <Filter>src\navigation\meshes\queries</Filter>
+    </ClCompile>
+    <ClCompile Include="src\navigation\meshes\rooms\rooms.cpp">
+      <Filter>src\navigation\meshes\rooms</Filter>
     </ClCompile>
     <ClCompile Include="src\net\peers\following\following.cpp">
       <Filter>src\net\peers\following</Filter>
@@ -16892,11 +16904,17 @@
     <ClInclude Include="src\navigation\finding\reaches\reaches.h">
       <Filter>src\navigation\finding\reaches</Filter>
     </ClInclude>
+    <ClInclude Include="src\navigation\finding\routes\routes.h">
+      <Filter>src\navigation\finding\routes</Filter>
+    </ClInclude>
     <ClInclude Include="src\navigation\meshes\mesh\mesh.h">
       <Filter>src\navigation\meshes\mesh</Filter>
     </ClInclude>
     <ClInclude Include="src\navigation\meshes\queries\queries.h">
       <Filter>src\navigation\meshes\queries</Filter>
+    </ClInclude>
+    <ClInclude Include="src\navigation\meshes\rooms\rooms.h">
+      <Filter>src\navigation\meshes\rooms</Filter>
     </ClInclude>
     <ClInclude Include="src\net\peers\following\following.h">
       <Filter>src\net\peers\following</Filter>
