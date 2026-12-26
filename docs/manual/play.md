@@ -1304,6 +1304,7 @@ One entity with a `quality_3d` sets how much every camera of the scene spends, s
 | `medium` | 0.85 | 4 | whole | 2 times coarser | `medium` | 4 | mirrors |
 | `high` | 1 | as asked | whole | as asked | `high` | 16 | nothing |
 | `own` | `scale` | `samples` | `shadows` | `detail` | `materials` | `slanted` | what is off among `creases`, `mirrors`, `focus` and `motion`; `rays` is the finest that mirrors and bounced light send them |
+| `device` | | | | | | | what the graphics card is too slow for, see [below](#levels-for-each-computer) |
 
 A level only takes away: each camera keeps its own settings, and the size multiplies the `scale` of its [`resolution_3d`](#resolution). `temporal` stays as it is at every level, for it costs a single sample. What every level needs is compiled before the first frame, so changing it in play does not hold the game up beyond making pictures of the new sizes. The Scene view shows everything at any level.
 
@@ -1312,6 +1313,22 @@ A level only takes away: each camera keeps its own settings, and the size multip
 `Slanted pictures` is how many times a material's picture may be read along its length where the camera sees it at a slant, such as a road that runs into the distance. Read once, it blurs a few steps ahead, for the only smaller copy that does not flicker is too coarse; with 16 reads its lines stay clear to the end. It is 1, 2, 4, 8 or 16, and only surfaces that lean away take more than one.
 
 ![A courtyard between columns whose tiled floor stays clear all the way to the door, with a quality level of its own in the Inspector](../media/slanted-pictures.png)
+
+#### Levels for each computer
+
+The level `device` picks one by the graphics card the game runs on: `high` for a card with 6 gigabytes of memory of its own or more, `medium` for one with less, and `low` for one that is part of the processor and shares its memory.
+
+To choose for yourself, make an entity with a `quality_3d` for each kind of computer and give it a `quality_for`, which says whom it is for. A game takes the first in the scene that fits the computer, and otherwise the `quality_3d` that has no `quality_for`.
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `card` | `any` | `shared` for cards that are part of the processor, `own` for cards with memory of their own |
+| `system` | `every` | `windows`, `linux` or `mac` |
+| `name` | | part of the card's name, in any case, such as `RTX 40`; empty fits every card |
+| `memory_least` | 0 | the least memory the card has, in gigabytes; 0 asks for none |
+| `memory_most` | 0 | the most memory the card has, in gigabytes; 0 sets no limit |
+
+Memory counts to half a gigabyte, for a card sold with 8 often says a little less. In the Game view, a device picked from its list sets the level instead, so you can see your game as a slower machine shows it.
 
 ### Lamps
 

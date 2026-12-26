@@ -459,7 +459,8 @@ namespace lathe {
 		QUALITY_3D_LOW = 0,
 		QUALITY_3D_MEDIUM = 1,
 		QUALITY_3D_HIGH = 2,
-		QUALITY_3D_OWN = 3
+		QUALITY_3D_OWN = 3,
+		QUALITY_3D_DEVICE = 4
 
 	};
 
@@ -485,6 +486,33 @@ namespace lathe {
 		bool motion = true;
 		float rays = 1.0f;
 		int32_t slanted = 16;
+
+	};
+
+	enum quality_for_card : uint32_t {
+
+		QUALITY_FOR_ANY = 0,
+		QUALITY_FOR_SHARED = 1,
+		QUALITY_FOR_OWN = 2
+
+	};
+
+	enum quality_for_system : uint32_t {
+
+		QUALITY_FOR_EVERY = 0,
+		QUALITY_FOR_WINDOWS = 1,
+		QUALITY_FOR_LINUX = 2,
+		QUALITY_FOR_MAC = 3
+
+	};
+
+	struct quality_for {
+
+		uint32_t card = QUALITY_FOR_ANY;
+		uint32_t system = QUALITY_FOR_EVERY;
+		text name;
+		float memory_least = 0.0f;
+		float memory_most = 0.0f;
 
 	};
 

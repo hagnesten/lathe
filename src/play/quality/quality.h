@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "play/computers/computers.h"
 #include "play/drawing/drawing.h"
 
 #define QUALITY_RING_LEAST 256
@@ -10,6 +11,8 @@ namespace play {
 	lathe::quality_3d quality_of ( const lathe::quality_3d& from );
 
 	lathe::quality_3d quality_find ( world::world& in );
+
+	lathe::quality_3d quality_find ( world::world& in, const computer& at );
 
 	int32_t quality_samples ( const lathe::quality_3d& limits, int32_t anti_aliasing );
 

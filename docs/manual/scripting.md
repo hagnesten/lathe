@@ -122,6 +122,7 @@ Movement and weapons ask `contender.alive` before they act. Online, the rules ru
 | `detail_3d` | How far off a far model may be drawn for a 3D camera, and whether what walls hide is left out: `error`, `fade`, `hide`; see [play.md](play.md#detail-of-far-models) |
 | `zone_3d` | A part of the world that changes how 3D cameras inside it look: `shape`, `size`, `soft`, `share`, `order`; see [play.md](play.md#zones) |
 | `quality_3d` | How much every 3D camera spends: `level`, and with `own` the rest; see [play.md](play.md#quality-levels) |
+| `quality_for` | Which computers the `quality_3d` beside it is for: `card`, `system`, `name`, `memory_least` and `memory_most`; see [play.md](play.md#levels-for-each-computer) |
 | `resolution_3d` | How large a 3D camera's picture is drawn: `scale`, `least`, `rate`, `sharp`; see [play.md](play.md#resolution) |
 | `lens_3d` | The lens of a 3D camera: `bend`, `wide`, `fringe`; see [play.md](play.md#lens) |
 | `shared_value` | A number or color materials follow by its `name`: `value`; see [materials.md](materials.md#values-shared-by-the-whole-scene) |

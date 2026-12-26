@@ -1383,6 +1383,7 @@ How much every 3D camera spends
 | `QUALITY_3D_MEDIUM` | Some |
 | `QUALITY_3D_HIGH` | Everything the cameras ask for |
 | `QUALITY_3D_OWN` | What the fields below say |
+| `QUALITY_3D_DEVICE` | What suits the graphics card the game runs on |
 
 ### quality_3d_materials
 
@@ -1400,7 +1401,7 @@ The quality level of the whole scene
 
 | Field | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `level` | `uint32_t` | `QUALITY_3D_HIGH` | How much every camera spends; high draws all that is asked for, and own follows the fields below |
+| `level` | `uint32_t` | `QUALITY_3D_HIGH` | How much every camera spends; high draws all that is asked for, own follows the fields below, and device picks low, medium or high by the graphics card |
 | `scale` | `float` | `1.0f` | Own: multiplies the size each camera draws 3D at (0.25 to 1.0) |
 | `samples` | `uint32_t` | `POST_3D_SUPERSAMPLE` | Own: the most samples a pixel takes; temporal is left as it is |
 | `shadows` | `float` | `1.0f` | Own: share of the size of the sun's shadow pictures; 0 draws none (0.0 to 1.0) |
@@ -1412,6 +1413,39 @@ The quality level of the whole scene
 | `motion` | `bool` | `true` | Own: whether what moves blurs |
 | `rays` | `float` | `1.0f` | Own: the finest that mirrors and spilled light send rays; 0 sends none (0.0 to 1.0) |
 | `slanted` | `int32_t` | `16` | Own: how many times a picture is read along a surface seen at a slant, in powers of two; 1 lets floors blur in the distance (1.0 to 16.0) |
+
+### quality_for_card
+
+Which kind of graphics card a `quality_for` asks for
+
+| Value | What it does |
+| --- | --- |
+| `QUALITY_FOR_ANY` | Any card |
+| `QUALITY_FOR_SHARED` | One that is part of the processor and shares its memory |
+| `QUALITY_FOR_OWN` | One with memory of its own |
+
+### quality_for_system
+
+Which system a `quality_for` asks for
+
+| Value | What it does |
+| --- | --- |
+| `QUALITY_FOR_EVERY` | Every system |
+| `QUALITY_FOR_WINDOWS` | Windows |
+| `QUALITY_FOR_LINUX` | Linux |
+| `QUALITY_FOR_MAC` | macOS |
+
+### quality_for
+
+Which computers the `quality_3d` beside it is for
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `card` | `uint32_t` | `QUALITY_FOR_ANY` | The kind of graphics card the quality level beside this is for: shared is part of the processor, own has its own memory |
+| `system` | `uint32_t` | `QUALITY_FOR_EVERY` | The system it is for |
+| `name` | `text` |  | Part of the name of the graphics cards it is for, in any case; empty is for all |
+| `memory_least` | `float` | `0.0f` | The least memory the graphics card has, in gigabytes; 0 asks for none (0.0 to 1024.0) |
+| `memory_most` | `float` | `0.0f` | The most memory the graphics card has, in gigabytes; 0 sets no limit (0.0 to 1024.0) |
 
 ### zone_3d_shape
 

@@ -52,22 +52,42 @@ lathe::quality_3d play::quality_of ( const lathe::quality_3d& from ) {
 
 lathe::quality_3d play::quality_find ( world::world& in ) {
 
+	return quality_find ( in, computers_now ( ) );
+
+}
+
+lathe::quality_3d play::quality_find ( world::world& in, const computer& at ) {
+
 	world::query_walk walk;
 	world::query_chunk chunk;
 	lathe::quality_3d found;
 	uint64_t best = ~0ull;
+	bool meant = false;
 
 	while ( world::query_each ( in, in.types.quality_3d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
 			uint64_t key = world::scene_key ( in, chunk.ids [ r ] );
+			bool asks = world::world_has ( in, chunk.ids [ r ], in.types.quality_for );
 
-			if ( key >= best )
+			if ( asks ) {
+
+				lathe::quality_for rule;
+
+				world::cells_read ( in, chunk.ids [ r ], in.types.quality_for, rule );
+
+				if ( !computers_fit ( at, rule, world::cells_text ( in, rule.name ) ) )
+					continue;
+
+			}
+
+			if ( asks == meant ? key >= best : meant )
 				continue;
 
 			world::cells_read ( in, chunk.ids [ r ], in.types.quality_3d, found );
 			best = key;
+			meant = asks;
 
 		}
 
@@ -75,6 +95,9 @@ lathe::quality_3d play::quality_find ( world::world& in ) {
 
 	if ( in.quality_shown >= 0 )
 		found.level = static_cast < uint32_t > ( in.quality_shown );
+
+	if ( found.level == lathe::QUALITY_3D_DEVICE )
+		found.level = computers_level ( at );
 
 	return quality_of ( found );
 

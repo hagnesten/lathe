@@ -4126,6 +4126,9 @@
     <Filter Include="src\play\clouding">
       <UniqueIdentifier>{56A1B262-A2E1-D34B-31B8-ED629E79895B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\computers">
+      <UniqueIdentifier>{7CFD04BB-C1EF-591A-3622-9D1B615E84F3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\conductor">
       <UniqueIdentifier>{58866A93-84BD-1DB0-BAB9-82B2B55F9C04}</UniqueIdentifier>
     </Filter>
@@ -10365,6 +10368,9 @@
     <ClCompile Include="src\play\clouding\clouding.cpp">
       <Filter>src\play\clouding</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\computers\computers.cpp">
+      <Filter>src\play\computers</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\conductor\conductor.cpp">
       <Filter>src\play\conductor</Filter>
     </ClCompile>
@@ -16558,6 +16564,9 @@
     </ClInclude>
     <ClInclude Include="src\play\clouding\clouding.h">
       <Filter>src\play\clouding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\computers\computers.h">
+      <Filter>src\play\computers</Filter>
     </ClInclude>
     <ClInclude Include="src\play\conductor\conductor.h">
       <Filter>src\play\conductor</Filter>

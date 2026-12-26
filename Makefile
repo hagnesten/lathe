@@ -1290,6 +1290,7 @@ SOURCES = \
 	src/play/characters/characters.cpp \
 	src/play/charting/charting.cpp \
 	src/play/clouding/clouding.cpp \
+	src/play/computers/computers.cpp \
 	src/play/conductor/conductor.cpp \
 	src/play/control/control.cpp \
 	src/play/cording/cording.cpp \
@@ -3370,6 +3371,7 @@ HEADERS = \
 	src/play/characters/characters.h \
 	src/play/charting/charting.h \
 	src/play/clouding/clouding.h \
+	src/play/computers/computers.h \
 	src/play/conductor/conductor.h \
 	src/play/control/control.h \
 	src/play/cording/cording.h \

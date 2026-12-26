@@ -29,7 +29,13 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::post_3d_anti_aliasing > [ ] = { "aliased", "samples_2", "samples_4", "samples_8", "supersample", "temporal" };
 
 	template < >
-	inline constexpr const char* rows_words < lathe::quality_3d_level > [ ] = { "low", "medium", "high", "own" };
+	inline constexpr const char* rows_words < lathe::quality_3d_level > [ ] = { "low", "medium", "high", "own", "device" };
+
+	template < >
+	inline constexpr const char* rows_words < lathe::quality_for_card > [ ] = { "any", "shared", "own" };
+
+	template < >
+	inline constexpr const char* rows_words < lathe::quality_for_system > [ ] = { "every", "windows", "linux", "mac" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::quality_3d_materials > [ ] = { "low", "medium", "high" };
@@ -565,7 +571,7 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::quality_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::quality_3d, level, .names = rows_names < lathe::quality_3d_level > ( ), .tip = "How much every camera spends; high draws all that is asked for, and own follows the fields below" ),
+		ROWS_FIELD ( lathe::quality_3d, level, .names = rows_names < lathe::quality_3d_level > ( ), .tip = "How much every camera spends; high draws all that is asked for, own follows the fields below, and device picks low, medium or high by the graphics card" ),
 		ROWS_FIELD ( lathe::quality_3d, scale, .least = 0.25, .most = 1.0, .tip = "Own: multiplies the size each camera draws 3D at" ),
 		ROWS_FIELD ( lathe::quality_3d, samples, .names = rows_names < lathe::post_3d_anti_aliasing > ( ), .tip = "Own: the most samples a pixel takes; temporal is left as it is" ),
 		ROWS_FIELD ( lathe::quality_3d, shadows, .least = 0.0, .most = 1.0, .tip = "Own: share of the size of the sun's shadow pictures; 0 draws none" ),
@@ -577,6 +583,17 @@ namespace world {
 		ROWS_FIELD ( lathe::quality_3d, motion, .tip = "Own: whether what moves blurs" ),
 		ROWS_FIELD ( lathe::quality_3d, rays, .least = 0.0, .most = 1.0, .tip = "Own: the finest that mirrors and spilled light send rays; 0 sends none" ),
 		ROWS_FIELD ( lathe::quality_3d, slanted, .least = 1.0, .most = 16.0, .tip = "Own: how many times a picture is read along a surface seen at a slant, in powers of two; 1 lets floors blur in the distance" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::quality_for > [ ] = {
+
+		ROWS_FIELD ( lathe::quality_for, card, .names = rows_names < lathe::quality_for_card > ( ), .tip = "The kind of graphics card the quality level beside this is for: shared is part of the processor, own has its own memory" ),
+		ROWS_FIELD ( lathe::quality_for, system, .names = rows_names < lathe::quality_for_system > ( ), .tip = "The system it is for" ),
+		ROWS_FIELD ( lathe::quality_for, name, .tip = "Part of the name of the graphics cards it is for, in any case; empty is for all" ),
+		ROWS_FIELD ( lathe::quality_for, memory_least, .least = 0.0, .most = 1024.0, .tip = "The least memory the graphics card has, in gigabytes; 0 asks for none" ),
+		ROWS_FIELD ( lathe::quality_for, memory_most, .least = 0.0, .most = 1024.0, .tip = "The most memory the graphics card has, in gigabytes; 0 sets no limit" )
 
 	};
 

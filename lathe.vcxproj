@@ -4804,6 +4804,10 @@
       <lathe_part>src/play/airing/airing.cpp</lathe_part>
       <lathe_quick_part>src/play/airing/airing.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\play\computers\computers.cpp">
+      <lathe_part>src/play/airing/airing.cpp</lathe_part>
+      <lathe_quick_part>src/play/airing/airing.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\play\conductor\conductor.cpp">
       <lathe_part>src/play/airing/airing.cpp</lathe_part>
       <lathe_quick_part>src/play/airing/airing.cpp</lathe_quick_part>
@@ -9264,6 +9268,7 @@
     <ClInclude Include="src\play\characters\characters.h" />
     <ClInclude Include="src\play\charting\charting.h" />
     <ClInclude Include="src\play\clouding\clouding.h" />
+    <ClInclude Include="src\play\computers\computers.h" />
     <ClInclude Include="src\play\conductor\conductor.h" />
     <ClInclude Include="src\play\control\control.h" />
     <ClInclude Include="src\play\cording\cording.h" />
