@@ -300,7 +300,9 @@ namespace world {
 
 		ROWS_FIELD ( lathe::wind_3d, strength, .least = 0.0, .most = 10.0, .tip = "Multiplies how far materials with sway lean; it blows where the entity faces" ),
 		ROWS_FIELD ( lathe::wind_3d, gusts, .least = 0.0, .most = 1.0, .tip = "How much the wind rises and falls as gusts pass over" ),
-		ROWS_FIELD ( lathe::wind_3d, pace, .least = 0.0, .most = 10.0, .tip = "How many gusts pass in a second" )
+		ROWS_FIELD ( lathe::wind_3d, pace, .least = 0.0, .most = 10.0, .tip = "How many gusts pass in a second" ),
+		ROWS_FIELD ( lathe::wind_3d, reach, .least = 0.0, .most = 100000.0, .tip = "How far from its entity it blows, in meters, strongest in the middle; 0 blows everywhere" ),
+		ROWS_FIELD ( lathe::wind_3d, outward, .least = 0.0, .most = 1.0, .tip = "With a reach: 1 blows away from the entity on every side, as under a helicopter, and 0 where it faces" )
 
 	};
 

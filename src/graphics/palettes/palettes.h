@@ -29,7 +29,7 @@ namespace graphics {
 
 	static_assert ( PALETTES_PICTURES_MOST == 5120, "the shaders declare this many pictures" );
 
-	static_assert ( MATERIALS_BUFFER_BYTES == 192, "a look is read as twelve float4 by the shaders" );
+	static_assert ( MATERIALS_BUFFER_BYTES == 320, "a look is read as twenty float4 by the shaders" );
 
 	struct palette_store {
 

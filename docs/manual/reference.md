@@ -2193,6 +2193,8 @@ The wind that moves materials that sway
 | `strength` | `float` | `1.0f` | Multiplies how far materials with sway lean; it blows where the entity faces (0.0 to 10.0) |
 | `gusts` | `float` | `0.5f` | How much the wind rises and falls as gusts pass over (0.0 to 1.0) |
 | `pace` | `float` | `0.3f` | How many gusts pass in a second (0.0 to 10.0) |
+| `reach` | `float` | `0.0f` | How far from its entity it blows, in meters, strongest in the middle; 0 blows everywhere (0.0 to 100000.0) |
+| `outward` | `float` | `0.0f` | With a reach: 1 blows away from the entity on every side, as under a helicopter, and 0 where it faces (0.0 to 1.0) |
 
 ### decal_3d
 

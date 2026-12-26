@@ -19,6 +19,10 @@ constinit const char* const graphics::blowing_source =
 	"}\n"
 	"\n"
 	"[pass] rw_buffer < uint2 > blow_points;\n"
+	"\n"
+	"float2 wind_added ( float3 foot ) {\n"
+	"\treturn mesh_material.place.zw;\n"
+	"}\n"
 	"\n";
 
 bool graphics::blowing_begin ( blowing_state& state, gpu::device on, stock::text& problem ) {
@@ -79,7 +83,7 @@ void graphics::blowing_end ( blowing_state& state ) {
 
 }
 
-bool graphics::blowing_fill ( const wind_state& wind, float sway, float flutter, const mesh_instance& made, blowing_knobs& out ) {
+bool graphics::blowing_fill ( const wind_state& wind, float sway, float flutter, const mesh_instance& made, double height, blowing_knobs& out ) {
 
 	const float* model = made.model;
 	stock::vector3 across = { model [ 0 ], model [ 1 ], model [ 2 ] };
@@ -109,6 +113,10 @@ bool graphics::blowing_fill ( const wind_state& wind, float sway, float flutter,
 	out.back [ 11 ] = stock::length ( up );
 	out.place [ 0 ] = model [ 11 ];
 	out.place [ 1 ] = model [ 15 ];
+
+	const double foot [ 3 ] = { static_cast < double > ( model [ 11 ] ), height + static_cast < double > ( model [ 13 ] + model [ 5 ] * model [ 3 ] ), static_cast < double > ( model [ 15 ] ) };
+
+	wind_near_at ( wind, foot, out.place + 2 );
 
 	return true;
 

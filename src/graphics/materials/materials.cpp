@@ -438,7 +438,7 @@ stock::name graphics::materials_owned ( mesh_drawer& drawer, stock::name path, c
 bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 	bool fine = true;
-	uint64_t blowing = wind_key ( drawer.wind );
+	uint64_t blowing = wind_key ( drawer.wind, drawer.origin [ 1 ] );
 	uint64_t key = stock::hash_bytes ( drawer.shared.data ( ), static_cast < int64_t > ( drawer.shared.count ( ) ) * static_cast < int64_t > ( sizeof ( models::material_shared ) ) );
 
 	for ( material_slot& one : drawer.looks ) {
@@ -455,7 +455,7 @@ bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 		if ( same ) {
 
-			wind_values_of ( drawer.wind, one.sway, one.flutter, values.wind );
+			wind_values_of ( drawer.wind, one.sway, one.flutter, values.wind, drawer.origin [ 1 ] );
 			one.told.wind = values.wind;
 			fine =gpu::upload_to_buffer ( list, one.values, MATERIALS_VALUE_BYTES, &values.wind, WIND_VALUE_BYTES ) && fine;
 
@@ -471,7 +471,7 @@ bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		one.sway = look.sway;
 		one.flutter = look.flutter;
 		materials_values ( look, values.look );
-		wind_values_of ( drawer.wind, one.sway, one.flutter, values.wind );
+		wind_values_of ( drawer.wind, one.sway, one.flutter, values.wind, drawer.origin [ 1 ] );
 		one.told = values;
 		one.sent = materials_send ( drawer, list, &values, MATERIALS_BUFFER_BYTES, one.values );
 

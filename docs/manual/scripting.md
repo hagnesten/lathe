@@ -126,7 +126,7 @@ Movement and weapons ask `contender.alive` before they act. Online, the rules ru
 | `resolution_3d` | How large a 3D camera's picture is drawn: `scale`, `least`, `rate`, `sharp`; see [play.md](play.md#resolution) |
 | `lens_3d` | The lens of a 3D camera: `bend`, `wide`, `fringe`; see [play.md](play.md#lens) |
 | `shared_value` | A number or color materials follow by its `name`: `value`; see [materials.md](materials.md#values-shared-by-the-whole-scene) |
-| `wind_3d` | The wind that moves materials with `sway` or `flutter`, blowing where its entity faces: `strength`, `gusts`, `pace`; see [materials.md](materials.md#wind) |
+| `wind_3d` | The wind that moves materials with `sway` or `flutter`, blowing where its entity faces: `strength`, `gusts`, `pace`, or around it with a `reach`, `outward`; see [materials.md](materials.md#wind) |
 | `decal_3d` | A picture or material laid over the surfaces inside a box: `picture`, `color`, `size`, `metal`, `rough`, `turn`, `soft`, `order`; see [play.md](play.md#decals) |
 | `splats_3d` | A scan drawn as Gaussian splats or as points: `file`, `color`, `size`, `dot`, `brightness`, `bands`; see [play.md](play.md#splats-and-point-clouds) |
 | `fog_3d` | Fog over a 3D scene: `color`, `density`, `halves`, `start`, `most`, `sun`, `focus`, `haze`, `haze_spread`; see [play.md](play.md#fog) |

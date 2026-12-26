@@ -43,7 +43,7 @@ namespace graphics {
 
 	void blowing_end ( blowing_state& state );
 
-	bool blowing_fill ( const wind_state& wind, float sway, float flutter, const mesh_instance& made, blowing_knobs& out );
+	bool blowing_fill ( const wind_state& wind, float sway, float flutter, const mesh_instance& made, double height, blowing_knobs& out );
 
 	bool blowing_run ( blowing_state& state, gpu::commands list, gpu::buffer points, int64_t first_pair, int64_t count, blowing_knobs knobs );
 

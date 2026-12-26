@@ -231,7 +231,7 @@ bool graphics::around_bent ( mesh_drawer& drawer, around_state& state, gpu::comm
 	mesh_instance placed = meshes_instance ( item );
 	float away = 0.0f;
 
-	if ( wind_place ( drawer, item, file.low [ 1 ], file.high [ 1 ], placed ) && around_sways ( drawer, worn, placed, eye, away ) && blowing_fill ( drawer.wind, worn->sway, worn->flutter, placed, from.blown ) ) {
+	if ( wind_place ( drawer, item, file.low [ 1 ], file.high [ 1 ], placed ) && around_sways ( drawer, worn, placed, eye, away ) && blowing_fill ( drawer.wind, worn->sway, worn->flutter, placed, drawer.origin [ 1 ], from.blown ) ) {
 
 		from.blows = true;
 		from.key = skinning_hash ( from.key, &from.blown, BLOWING_BYTES );
@@ -323,7 +323,7 @@ bool graphics::around_shaped ( mesh_drawer& drawer, around_state& state, gpu::co
 
 	}
 
-	if ( of.blows && blowing_fill ( drawer.wind, worn->sway, worn->flutter, of.made, from.blown ) ) {
+	if ( of.blows && blowing_fill ( drawer.wind, worn->sway, worn->flutter, of.made, drawer.origin [ 1 ], from.blown ) ) {
 
 		from.blows = true;
 		from.key = skinning_hash ( from.key, &from.blown, BLOWING_BYTES );

@@ -64,6 +64,7 @@ constinit const char* const graphics::palettes_table_source =
 	"\tfloat4 strand;\n"
 	"\tfloat4 wind_bend;\n"
 	"\tfloat4 wind_phase;\n"
+	WIND_NEAR_FIELDS
 	"}\n"
 	"\n"
 	"[material] buffer < palette_look > palette_looks;\n"
@@ -106,7 +107,8 @@ constinit const char* const graphics::palettes_table_source =
 	"float4 look_shade ( float2 uv, float finer ) {\n"
 	"\treturn sample_bias ( palette_pictures [ palette_first + 4u ], palette_filter, uv, finer );\n"
 	"}\n"
-	"\n";
+	"\n"
+	WIND_NEAR_CODE;
 
 constinit const char* const graphics::palettes_pixel_source =
 	"\n"

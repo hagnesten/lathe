@@ -157,8 +157,14 @@ sway 0.35
 | `strength` | 1 | multiplies both, 0 for still air, up to 10; a script can raise it for a storm |
 | `gusts` | 0.5 | how much the wind rises and falls as gusts travel over the scene, 0 to 1 |
 | `pace` | 0.3 | how many gusts pass in a second |
+| `reach` | 0 | how many meters from its entity it blows, easing off toward the edge; 0 blows over the whole scene |
+| `outward` | 0 | with a reach, how much of it blows away from the entity on every side instead of where it faces: 1 for the air under a helicopter, 0 for a fan |
 
-With several, the one with the smallest stable id is used. The time is the game's own, so the wind stands still while the game does; the Material view always shows a light wind.
+Of several winds without a `reach`, the one with the smallest stable id is used. Winds with one add to it, each around its own entity, so a fan, a vent or a landing helicopter moves only what is near it. The four nearest to each camera count. Gusts and their pace come from the wind over the whole scene, or without one from the first of the others.
+
+![A drone hovering over a round landing pad in a field of tall grass, which its air presses away on every side](../media/wind-near.png)
+
+The time is the game's own, so the wind stands still while the game does; the Material view always shows a light wind.
 
 For grass and leaves use a `mesh_3d` of shape 7, a card, with a cut-out picture. Thousands of them are drawn in a few calls. A mesh bends only where it has points: a card or a cube slants, a blade with a few rows of points curves. A shadow ring is drawn again for the wind only when the material can move further than one of its texels, so distant shadows cost nothing extra.
 

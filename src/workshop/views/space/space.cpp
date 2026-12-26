@@ -672,10 +672,17 @@ void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, worl
 
 		}
 
-		if ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) {
+		lathe::wind_3d wind;
+
+		if ( world::cells_read ( in, one, in.types.wind_3d, wind ) ) {
 
 			views_space_box ( placed, SPACE_GIZMO, eye, color, out );
-			views_space_way ( placed, eye, color, out );
+
+			if ( wind.reach <= 0.0f || wind.outward < 1.0f )
+				views_space_way ( placed, eye, color, out );
+
+			if ( chosen.valid ( ) && chosen == one && wind.reach > 0.0f )
+				views_space_rings ( placed.position, wind.reach, eye, color, out );
 
 		}
 
@@ -897,7 +904,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::drawing_find_eye ( open, seat );
 		play::drawing_light ( open, origin, seat.photo, view.light );
 		play::drawing_shared_gather ( open, view.shared );
-		play::drawing_wind_read ( open, view.wind );
+		play::drawing_wind_read ( open, origin, view.wind );
 		play::charting_view ( open, view );
 		view.light.time = static_cast < float > ( play::drawing_seconds ( open, 0.0 ) );
 		play::solids_gather ( open, made.space_kept.standing );

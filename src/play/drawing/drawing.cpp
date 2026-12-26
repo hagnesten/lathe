@@ -1415,7 +1415,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	drawing_light ( in, eye.place, eye.photo, out.light );
 	out.light.sees = eye.sees;
 	drawing_shared_gather ( in, out.shared );
-	drawing_wind_read ( in, out.wind );
+	drawing_wind_read ( in, eye.place, out.wind );
 	out.light.time = static_cast < float > ( drawing_seconds ( in, 0.0 ) );
 	out.light.slanted = DRAWING_SLANTED;
 	out.standing = &kept.standing;
@@ -2008,11 +2008,13 @@ void play::drawing_shared_gather ( world::world& in, stock::list < models::mater
 
 }
 
-void play::drawing_wind_read ( world::world& in, graphics::wind_state& out ) {
+void play::drawing_wind_read ( world::world& in, stock::vector3d eye, graphics::wind_state& out ) {
 
+	const double from [ 3 ] = { eye.x, eye.y, eye.z };
 	world::query_walk walk;
 	world::query_chunk chunk;
 	uint64_t best = ~0ull;
+	bool everywhere = false;
 
 	while ( in.types.wind_3d >= 0 && world::query_each ( in, in.types.wind_3d, walk, chunk ) ) {
 
@@ -2022,17 +2024,44 @@ void play::drawing_wind_read ( world::world& in, graphics::wind_state& out ) {
 			uint64_t key = world::scene_key ( in, one );
 			lathe::wind_3d wind;
 
-			if ( key >= best )
-				continue;
-
 			world::cells_read ( in, one, in.types.wind_3d, wind );
 
-			stock::vector3 toward = stock::rotate ( drawing_place ( in, one ).rotation, { 0.0f, 0.0f, -1.0f } );
-			float level = stock::sqrt ( toward.x * toward.x + toward.z * toward.z );
+			bool local = wind.reach > 0.0f;
+			bool leads = local ? !everywhere && key < best : !everywhere || key < best;
 
-			out.toward [ 0 ] = level > 0.0001f ? toward.x / level : 0.0f;
-			out.toward [ 1 ] = level > 0.0001f ? toward.z / level : 0.0f;
-			out.strength = stock::clamp ( wind.strength, 0.0f, 10.0f );
+			if ( !local && !leads )
+				continue;
+
+			world::placed_transform placed = drawing_place ( in, one );
+			stock::vector3 toward = stock::rotate ( placed.rotation, { 0.0f, 0.0f, -1.0f } );
+			float level = stock::sqrt ( toward.x * toward.x + toward.z * toward.z );
+			float ways [ 2 ] = { level > 0.0001f ? toward.x / level : 0.0f, level > 0.0001f ? toward.z / level : 0.0f };
+			float strength = stock::clamp ( wind.strength, 0.0f, 10.0f );
+
+			if ( local ) {
+
+				graphics::wind_blower near;
+
+				near.place [ 0 ] = placed.position.x;
+				near.place [ 1 ] = placed.position.y;
+				near.place [ 2 ] = placed.position.z;
+				near.reach = wind.reach;
+				near.outward = stock::clamp ( wind.outward, 0.0f, 1.0f );
+				near.strength = strength;
+				stock::bytes_copy ( near.toward, ways, sizeof ( ways ) );
+				graphics::wind_near_add ( out, near, from );
+
+			} else {
+
+				stock::bytes_copy ( out.toward, ways, sizeof ( ways ) );
+				out.strength = strength;
+				everywhere = true;
+
+			}
+
+			if ( !leads )
+				continue;
+
 			out.gusts = stock::clamp ( wind.gusts, 0.0f, 1.0f );
 			out.turns = drawing_seconds ( in, 0.0 ) * static_cast < double > ( stock::clamp ( wind.pace, 0.0f, 10.0f ) );
 			best = key;

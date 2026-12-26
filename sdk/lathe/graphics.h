@@ -1220,6 +1220,8 @@ namespace lathe {
 		float strength = 1.0f;
 		float gusts = 0.5f;
 		float pace = 0.3f;
+		float reach = 0.0f;
+		float outward = 0.0f;
 
 	};
 
