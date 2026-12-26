@@ -221,7 +221,7 @@ void code::command_define ( command_options& out, const stock::text& name, bool 
 
 bool code::command_written_in_c ( const command_options& options, const stock::text& path ) {
 
-	return options.written == source_language::BY_NAME ? link_lower ( stock::path_extension ( path ) ) == "c" : options.written == source_language::C;
+	return options.written == source_language::BY_NAME ? stock::path_extension ( path ) == "c" : options.written == source_language::C;
 
 }
 
