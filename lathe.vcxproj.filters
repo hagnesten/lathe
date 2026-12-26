@@ -6547,6 +6547,9 @@
     <Filter Include="src\workshop\ruling">
       <UniqueIdentifier>{15A1B49C-B4E8-C2A7-788D-1FE967B97411}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\scattering">
+      <UniqueIdentifier>{771EEDAE-7301-79F7-711D-6F43F9A80B01}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\scening">
       <UniqueIdentifier>{E6FE335A-25FE-30D9-0B66-18AF55839A8F}</UniqueIdentifier>
     </Filter>
@@ -13085,6 +13088,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\ruling\ruling.cpp">
       <Filter>src\workshop\ruling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\scattering\scattering.cpp">
+      <Filter>src\workshop\scattering</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\scening\scening.cpp">
       <Filter>src\workshop\scening</Filter>
@@ -19873,6 +19879,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\ruling\ruling.h">
       <Filter>src\workshop\ruling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\scattering\scattering.h">
+      <Filter>src\workshop\scattering</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\scening\scening.h">
       <Filter>src\workshop\scening</Filter>

@@ -41,6 +41,33 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr const char* rows_words < lathe::scatter_layer > [ ] = { "anywhere", "lowest", "layer_1", "layer_2", "layer_3" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::scatter_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::scatter_3d, files, .asset = TYPES_ASSET_MODEL, .tip = "What is placed: up to four models, or .pattern files" ),
+		ROWS_FIELD ( lathe::scatter_3d, shares, .least = 0.0, .tip = "How often each file is taken beside the others" ),
+		ROWS_FIELD ( lathe::scatter_3d, area, .least = 0.0, .tip = "How wide and deep the ground it covers is, around the entity" ),
+		ROWS_FIELD ( lathe::scatter_3d, apart, .least = 0.05, .tip = "The least distance between two of them" ),
+		ROWS_FIELD ( lathe::scatter_3d, most, .least = 0.0, .most = 2000.0, .tip = "How many are placed at most; fewer when they do not fit" ),
+		ROWS_FIELD ( lathe::scatter_3d, seed, .tip = "Another number places them another way" ),
+		ROWS_FIELD ( lathe::scatter_3d, layer, .names = rows_names < lathe::scatter_layer > ( ), .tip = "Only where this layer of the terrain is painted most" ),
+		ROWS_FIELD ( lathe::scatter_3d, slope, .least = 0.0, .most = 90.0, .tip = "The flattest and the steepest ground they stand on, in degrees" ),
+		ROWS_FIELD ( lathe::scatter_3d, heights, .tip = "The lowest and the highest place they stand at, in the world" ),
+		ROWS_FIELD ( lathe::scatter_3d, size, .least = 0.001, .tip = "The smallest and the largest they are made, as a share of the file's size" ),
+		ROWS_FIELD ( lathe::scatter_3d, turn, .least = 0.0, .most = 360.0, .tip = "How far each is turned about its height at most, in degrees" ),
+		ROWS_FIELD ( lathe::scatter_3d, lean, .least = 0.0, .most = 1.0, .tip = "0 stands straight up, 1 stands square on the slope" ),
+		ROWS_FIELD ( lathe::scatter_3d, sink, .tip = "How deep they stand in the ground" ),
+		ROWS_FIELD ( lathe::scatter_3d, clear, .least = 0.0, .tip = "How far they stay from the edge of every path" ),
+		ROWS_FIELD ( lathe::scatter_3d, round, .tip = "Covers a round area instead of a square one" ),
+		ROWS_FIELD ( lathe::scatter_3d, ground, .tip = "Stands on the terrain only; off also places them level with the entity where there is none" ),
+		ROWS_FIELD ( lathe::scatter_3d, solid, .tip = "Models are solid" ),
+		ROWS_FIELD ( lathe::scatter_3d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr const char* rows_words < lathe::block_shape > [ ] = { "box", "ramp", "cylinder", "cone", "stairs" };
 
 	template < >

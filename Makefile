@@ -2027,6 +2027,7 @@ SOURCES = \
 	src/workshop/roving/roving.cpp \
 	src/workshop/rows/rows.cpp \
 	src/workshop/ruling/ruling.cpp \
+	src/workshop/scattering/scattering.cpp \
 	src/workshop/scening/scening.cpp \
 	src/workshop/scripting/scripting.cpp \
 	src/workshop/selecting/selecting.cpp \
@@ -4305,6 +4306,7 @@ HEADERS = \
 	src/workshop/roving/roving.h \
 	src/workshop/rows/rows.h \
 	src/workshop/ruling/ruling.h \
+	src/workshop/scattering/scattering.h \
 	src/workshop/scening/scening.h \
 	src/workshop/scripting/scripting.h \
 	src/workshop/selecting/selecting.h \

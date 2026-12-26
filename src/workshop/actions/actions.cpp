@@ -12,6 +12,7 @@
 #include "workshop/landscaping/landscaping.h"
 #include "workshop/paving/paving.h"
 #include "workshop/plugging/plugging.h"
+#include "workshop/scattering/scattering.h"
 #include "workshop/blocking/blocking.h"
 #include "workshop/stepping/stepping.h"
 #include "workshop/stilling/stilling.h"
@@ -1128,6 +1129,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	paving_register ( registry );
 	blocking_register ( registry );
 	plugging_register ( registry );
+	scattering_register ( registry );
 	stepping_register ( registry );
 	figures_register ( registry );
 	bodies_register ( registry );

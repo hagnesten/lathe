@@ -5,6 +5,7 @@
 #include "graphics.h"
 
 #define LATHE_PATH_POINTS 64
+#define LATHE_SCATTER_FILES 4
 
 namespace lathe {
 
@@ -46,6 +47,39 @@ namespace lathe {
 		float reach = 1.0f;
 		bool turn = true;
 		bool spare [ 3 ] = { };
+
+	};
+
+	enum scatter_layer : uint32_t {
+
+		SCATTER_ANYWHERE,
+		SCATTER_LOWEST,
+		SCATTER_LAYER_1,
+		SCATTER_LAYER_2,
+		SCATTER_LAYER_3
+
+	};
+
+	struct scatter_3d {
+
+		text files [ LATHE_SCATTER_FILES ];
+		float shares [ LATHE_SCATTER_FILES ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		vector2 area = { 40.0f, 40.0f };
+		float apart = 3.0f;
+		uint32_t most = 200;
+		uint32_t seed = 1;
+		uint32_t layer = SCATTER_ANYWHERE;
+		vector2 slope = { 0.0f, 35.0f };
+		vector2 heights = { -10000.0f, 10000.0f };
+		vector2 size = { 0.8f, 1.2f };
+		float turn = 360.0f;
+		float lean = 0.0f;
+		float sink = 0.0f;
+		float clear = 1.0f;
+		bool round = false;
+		bool ground = true;
+		bool solid = true;
+		bool spare [ 5 ] = { };
 
 	};
 

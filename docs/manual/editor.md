@@ -731,7 +731,7 @@ Any `heights_3d` whose picture is a `.png` can be shaped, and a picture made els
 | --- | --- |
 | `line` | nothing. Code reads the points and walks along them with `lathe::path_spot` |
 | `road` | a strip `width` wide with sides `thick` deep |
-| `river` | the surface of water. Give it a [water material](materials.md); it is never solid |
+| `river` | the surface of water. Give it a [material](materials.md) of its own; it is never solid |
 | `pieces` | copies of `file` side by side, each `spacing` long, with `post` between them and at both ends. Without a file it is plain boards, `thick` tall |
 | `bent` | the model in `file` repeated and bent along the path, for pipes, rails, curbs and walls |
 
@@ -785,6 +785,26 @@ Walls, floors, pipes and corridors made as [patterns](#patterns) join at the rig
 Move a part near another in the 3D scene view and it jumps onto the nearest point that fits, turned as needed. Pull it away and it lets go and has its old turn again. Hold Ctrl, or turn Snap on, to move on the grid past them. A part dropped from the Content view joins in the same way. Points where two parts already meet are left alone.
 
 **Entity > World > Join at snap points** (`snap_join id=@...`) does it for any distance, and for scripts that build levels. Small arrows mark the points while an entity is selected.
+
+### Scatter
+
+**Entity > World > Scatter** (`scatter_make file=trees/oak.glb`) covers an area with models or patterns by rules, for forests, rocks and debris. It is an entity with a `scatter_3d` in the middle of the area:
+
+| Field | Says |
+| --- | --- |
+| `files`, `shares` | up to four models or `.pattern` files, and how often each is taken |
+| `area`, `round` | how wide and deep the area is, and whether it is round |
+| `apart`, `most` | the least distance between two, and how many there are at most |
+| `slope`, `heights` | the flattest and steepest ground in degrees, and the lowest and highest place |
+| `layer` | only where this layer of the [terrain](#terrain) is painted most |
+| `clear` | how far they stay from the edge of every [path](#paths), so no tree stands on a road |
+| `size`, `turn`, `lean`, `sink` | how each one differs, and how it stands on the ground |
+| `seed` | another number places them another way |
+| `ground` | on the terrain only; off also covers level ground without terrain, at the height of the entity |
+
+The same rules on the same ground always give the same result, on every machine. It is built when a rule or the entity's place changes, and **Entity > Built objects** builds it again after the terrain or a path changed. What it places are ordinary entities that never move, up to 2000, or 200 when a file is a pattern.
+
+To move or delete a single one, release the scatter first with **Entity > Built objects**: from then on they are yours, and no rule places them again.
 
 ### Patterns
 

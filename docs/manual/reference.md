@@ -876,6 +876,42 @@ A place where the editor joins one part of a level to another, such as the end o
 | `reach` | `float` | `1.0f` | How near another one must come to be joined, in meters |
 | `turn` | `bool` | `true` | Turns what is joined so that both fronts face each other; off moves it only |
 
+### scatter_layer
+
+Which layer of the terrain a `scatter_3d` stands on
+
+| Value | What it does |
+| --- | --- |
+| `SCATTER_ANYWHERE` | Any |
+| `SCATTER_LOWEST` | The material under the layers |
+| `SCATTER_LAYER_1` | The first layer |
+| `SCATTER_LAYER_2` | The second layer |
+| `SCATTER_LAYER_3` | The third layer |
+
+### scatter_3d
+
+Places models or patterns over the ground by rules, such as trees, rocks and houses
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `files` | `text [ LATHE_SCATTER_FILES ]` |  | What is placed: up to four models, or .pattern files |
+| `shares` | `float [ LATHE_SCATTER_FILES ]` | `{ 1.0f , 1.0f , 1.0f , 1.0f }` | How often each file is taken beside the others |
+| `area` | `vector2` | `{ 40.0f , 40.0f }` | How wide and deep the ground it covers is, around the entity |
+| `apart` | `float` | `3.0f` | The least distance between two of them |
+| `most` | `uint32_t` | `200` | How many are placed at most; fewer when they do not fit (0.0 to 2000.0) |
+| `seed` | `uint32_t` | `1` | Another number places them another way |
+| `layer` | `uint32_t` | `SCATTER_ANYWHERE` | Only where this layer of the terrain is painted most |
+| `slope` | `vector2` | `{ 0.0f , 35.0f }` | The flattest and the steepest ground they stand on, in degrees (0.0 to 90.0) |
+| `heights` | `vector2` | `{ - 10000.0f , 10000.0f }` | The lowest and the highest place they stand at, in the world |
+| `size` | `vector2` | `{ 0.8f , 1.2f }` | The smallest and the largest they are made, as a share of the file's size |
+| `turn` | `float` | `360.0f` | How far each is turned about its height at most, in degrees (0.0 to 360.0) |
+| `lean` | `float` | `0.0f` | 0 stands straight up, 1 stands square on the slope (0.0 to 1.0) |
+| `sink` | `float` | `0.0f` | How deep they stand in the ground |
+| `clear` | `float` | `1.0f` | How far they stay from the edge of every path |
+| `round` | `bool` | `false` | Covers a round area instead of a square one |
+| `ground` | `bool` | `true` | Stands on the terrain only; off also places them level with the entity where there is none |
+| `solid` | `bool` | `true` | Models are solid |
+
 ### block_shape
 
 The shape of a `block_3d`
