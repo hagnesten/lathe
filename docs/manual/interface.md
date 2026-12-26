@@ -38,6 +38,8 @@ The generator refuses `lathe::ui` in a tick phase. The interface reads the world
 | `grid ( key, cell_width, cell_height )` | Cells of one size that wrap to the width | |
 | `columns ( key, count, cell_height )` | A grid of `count` columns sharing its width; cells are square when `cell_height` is 0 | |
 | `scroller ( key )` | A column that scrolls with the wheel and clips its children | |
+| `list ( key, count, row_height, first, last )` | A list of any length ([Long lists](#long-lists)) | `true`, with the rows to add in `first` and `last` |
+| `tiles ( key, count, across, cell_height, first, last )` | The same with cells side by side | |
 | `end ( )` | Closes the last container | |
 | `space ( weight )` | Empty room that takes a share of what is left | |
 | `label ( words )` | Text | |
@@ -55,6 +57,30 @@ The generator refuses `lathe::ui` in a tick phase. The interface reads the world
 `label`, `button` and `check` take an optional `index` and `key` after their words. A node's id is its key (its words when no key is given), its index and its parent's id, so two buttons with the same words in one row need different indexes, and a label whose words change every frame (a score) keeps no state anyway.
 
 `add ( item, &result )` is the call all of these make: a `ui_item` (kind, key, index, words, value, least, most, width, height, and the text buffer for a field) in, a `ui_result` (`clicked`, `changed`, `hovered`, `pressed`, `focused`, `value`) out.
+
+### Long lists
+
+A `scroller` adds and lays out everything in it, which is right for a few dozen things. `list` holds as many rows as an `int32_t` can count and asks only for those in sight:
+
+```
+int32_t first = 0;
+int32_t last = 0;
+
+screen.list ( "scores", scores.count, 28.0f, first, last );
+
+for ( int32_t i = first; i < last; i++ ) {
+
+	screen.row ( "score", i );
+	screen.label ( scores.names [ i ], 0, "name" );
+	screen.end ( );
+	screen.size ( 0.0f, 28.0f );
+
+}
+
+screen.end ( );
+```
+
+Give each row its number as its index, so it keeps its state while it scrolls, and make it exactly as high as the list was told. `tiles` does the same with cells side by side, for a bag of hundreds of things; they share the width. Both take the look of a `scroller` and scroll with the wheel, and with keys and the pad: moving to a widget that is out of sight scrolls it into sight, in every kind of scroller.
 
 ## Layout
 

@@ -2431,6 +2431,9 @@
     <Filter Include="src\gui\game\focus">
       <UniqueIdentifier>{1615DE9A-7407-4070-9B80-F7A571C682E1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\game\lengthy">
+      <UniqueIdentifier>{0A28AB22-281C-5E28-5FD6-18E9D9E59063}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\game\narrating">
       <UniqueIdentifier>{3FDB9FF4-24AD-7E77-DD27-187C9C2FFBA6}</UniqueIdentifier>
     </Filter>
@@ -9402,6 +9405,9 @@
     <ClCompile Include="src\gui\game\focus\focus.cpp">
       <Filter>src\gui\game\focus</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\game\lengthy\lengthy.cpp">
+      <Filter>src\gui\game\lengthy</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\game\narrating\narrating.cpp">
       <Filter>src\gui\game\narrating</Filter>
     </ClCompile>
@@ -16012,6 +16018,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\game\focus\focus.h">
       <Filter>src\gui\game\focus</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\game\lengthy\lengthy.h">
+      <Filter>src\gui\game\lengthy</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\game\narrating\narrating.h">
       <Filter>src\gui\game\narrating</Filter>

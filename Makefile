@@ -790,6 +790,7 @@ SOURCES = \
 	src/gui/audit/audit.cpp \
 	src/gui/game/controls/controls.cpp \
 	src/gui/game/focus/focus.cpp \
+	src/gui/game/lengthy/lengthy.cpp \
 	src/gui/game/narrating/narrating.cpp \
 	src/gui/game/sheet/sheet.cpp \
 	src/gui/game/stage/stage.cpp \
@@ -3023,6 +3024,7 @@ HEADERS = \
 	src/gui/audit/audit.h \
 	src/gui/game/controls/controls.h \
 	src/gui/game/focus/focus.h \
+	src/gui/game/lengthy/lengthy.h \
 	src/gui/game/narrating/narrating.h \
 	src/gui/game/sheet/sheet.h \
 	src/gui/game/stage/stage.h \

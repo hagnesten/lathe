@@ -89,6 +89,16 @@ namespace gui {
 
 	};
 
+	struct stage_long {
+
+		int32_t list = NODES_NONE;
+		int32_t inner = NODES_NONE;
+		int32_t rows = 0;
+		int32_t last = 0;
+		float height = 1.0f;
+
+	};
+
 	struct stage {
 		context ui;
 		theme look = style_game ( );
@@ -154,6 +164,7 @@ namespace gui {
 		lathe::ui_captions captions = lathe::ui_captions::SPEECH;
 		stock::list < stock::text > captioned;
 		stage_wish wish;
+		stock::list < stage_long > lengthy;
 
 	};
 

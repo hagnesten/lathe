@@ -1,4 +1,5 @@
 #include "gui/game/stage/stage.h"
+#include "gui/game/lengthy/lengthy.h"
 #include "gui/game/controls/controls.h"
 #include "gui/game/subtitles/subtitles.h"
 #include "gui/game/touches/touches.h"
@@ -125,6 +126,7 @@ void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float
 	on.traces.clear ( );
 	on.trace_open.clear ( );
 	on.touchables.clear ( );
+	on.lengthy.clear ( );
 	on.scale = stage_scale ( on.fit, width, height );
 	on.words = on.words_next;
 	on.scaled = stage_scaled ( on.look, on.scale, on.words );
@@ -266,6 +268,7 @@ bool gui::stage_close ( stage& on ) {
 	if ( on.ui.open.count ( ) <= STAGE_OPEN_LEAST )
 		return false;
 
+	lengthy_close ( on );
 	on.last = on.ui.open.back ( );
 	nodes_pop ( on.ui );
 
@@ -319,6 +322,10 @@ int32_t gui::stage_make ( stage& on, const lathe::ui_item& item, const char* key
 	} else if ( item.kind == lathe::ui_kind::SCROLLER ) {
 
 		at = scroller ( ui, key, look.space, 0.0f, item.index );
+
+	} else if ( item.kind == lathe::ui_kind::LIST ) {
+
+		at = lengthy_begin ( on, item, key, out );
 
 	} else if ( item.kind == lathe::ui_kind::SPACE ) {
 
@@ -425,7 +432,7 @@ void gui::stage_note ( stage& on, const lathe::ui_item& item, const char* key, i
 	made.words = stock::text ( item.words ? item.words : "" );
 	made.path = path.take ( );
 
-	if ( on.ui.open.back ( ) == at )
+	if ( on.ui.open.back ( ) == at || made.kind == lathe::ui_kind::LIST )
 		on.trace_open.push ( on.traces.count ( ) );
 
 	on.traces.push ( stock::move ( made ) );
@@ -434,10 +441,10 @@ void gui::stage_note ( stage& on, const lathe::ui_item& item, const char* key, i
 
 const char* gui::stage_kind_class ( lathe::ui_kind kind ) {
 
-	const char* names [ 19 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress", "screen", "button", nullptr, "thumb_stick", "thumb_button" };
+	const char* names [ 20 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress", "screen", "button", nullptr, "thumb_stick", "thumb_button", "scroller" };
 	int32_t at = static_cast < int32_t > ( kind );
 
-	return at >= 0 && at < 19 ? names [ at ] : nullptr;
+	return at >= 0 && at < 20 ? names [ at ] : nullptr;
 
 }
 
@@ -789,6 +796,7 @@ void gui::stage_navigate ( stage& on ) {
 	if ( current >= 0 )
 		on.steered = spots [ current ].id;
 
+	lengthy_reveal ( on.ui, on.steered );
 	steer.dx = sliding ? steer.dx : 0;
 	steer.dy = 0;
 	steer.order = 0;

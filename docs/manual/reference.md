@@ -3183,6 +3183,8 @@ A parameter of a system that draws: menus and other interface. Call it each fram
 | `void column ( const char* key, int32_t index )` | Opens a column. `end` closes it |
 | `void grid ( const char* key, float cell_width, float cell_height, int32_t index )` | Opens a grid of cells of one size that wrap to the width |
 | `void scroller ( const char* key, int32_t index )` | Opens a column that scrolls and cuts off what does not fit |
+| `bool list ( const char* key, int32_t count, float row_height, int32_t& first, int32_t& last, int32_t index )` | Opens a list that may hold very many rows of one height, and says which of them to add: `first` up to, not including, `last`. Close it with `end` |
+| `bool tiles ( const char* key, int32_t count, int32_t across, float cell_height, int32_t& first, int32_t& last, int32_t index )` | The same with `across` cells side by side |
 | `void end ( )` | Closes the container opened last |
 | `void space ( float weight, int32_t index )` | Empty room that takes a share of what is left |
 | `void label ( const char* words, int32_t index, const char* key )` | Text |

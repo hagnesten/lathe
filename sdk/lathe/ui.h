@@ -24,7 +24,8 @@ namespace lathe {
 		CONTROL,
 		CONTROLS,
 		THUMB_STICK,
-		THUMB_BUTTON
+		THUMB_BUTTON,
+		LIST
 
 	};
 
@@ -154,6 +155,8 @@ namespace lathe {
 		bool pressed = false;
 		bool focused = false;
 		float value = 0.0f;
+		int32_t first = 0;
+		int32_t last = 0;
 
 	};
 

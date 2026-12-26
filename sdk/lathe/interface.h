@@ -67,6 +67,33 @@ namespace lathe {
 
 		}
 
+		bool list ( const char* key, int32_t count, float row_height, int32_t& first, int32_t& last, int32_t index = 0 ) const {
+
+			return tiles ( key, count, 0, row_height, first, last, index );
+
+		}
+
+		bool tiles ( const char* key, int32_t count, int32_t across, float cell_height, int32_t& first, int32_t& last, int32_t index = 0 ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::LIST;
+			made.key = key;
+			made.index = index;
+			made.value = static_cast < float > ( across );
+			made.height = cell_height;
+			made.edit_size = count;
+
+			bool added = add ( made, &got );
+
+			first = got.first;
+			last = got.last;
+
+			return added;
+
+		}
+
 		void end ( ) const {
 
 			open ( ui_kind::END, nullptr );
