@@ -4,6 +4,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 
 - [animation.h](#animationh)
 - [assets.h](#assetsh)
+- [awards.h](#awardsh)
 - [basics.h](#basicsh)
 - [chance.h](#chanceh)
 - [checking.h](#checkingh)
@@ -542,6 +543,67 @@ bool map_before ( const asset& a, const asset& b )
 ```
 
 Whether one key comes before another in a `map`. Write one for your own type to use it as a key
+
+## awards.h
+
+### award
+
+One award of a game: what earns it and what players see
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `name` | `const char*` | `""` | Its name in small letters, digits, `-` and `_`, up to 48 letters; never changed once players have it |
+| `title` | `const char*` | `""` | The title players see |
+| `about` | `const char*` | `""` | What it is for |
+| `goal` | `float` | `1.0f` | How much has to be reached for it |
+| `secret` | `bool` | `false` | Whether the game should hide it until it is won |
+
+### board_row
+
+One result of a `board`
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `double` | `0.0` | The number |
+| `who` | `const char*` | `""` | Whose it is; good until the next change |
+
+### awards
+
+What this player has won, made from `lathe::choices` in a frame system
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `kept` | `choices` |  | The choices it is kept in |
+
+| Method | What it does |
+| --- | --- |
+| `float reached ( const award& one )` | How far the player has come with an award |
+| `float share ( const award& one )` | The same from 0 to 1 |
+| `bool has ( const award& one )` | Whether the player has won an award |
+| `bool reach ( const award& one, float value )` | Keeps a number if it is the most so far; true the moment that wins the award |
+| `bool add ( const award& one, float amount )` | Adds to how far the player has come; true the moment that wins the award |
+| `bool give ( const award& one )` | Wins an award at once; true if the player did not have it |
+| `void forget ( const award& one )` | Takes an award and how far it had come away |
+| `int32_t won ( const award  )` | How many of a list the player has won |
+
+### board
+
+A list of the best results on this computer, made from `lathe::choices` in a frame system
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `kept` | `choices` |  | The choices it is kept in |
+| `name` | `const char*` | `""` | Its name in small letters, digits, `-` and `_`, up to 48 letters |
+| `lowest` | `bool` | `false` | On when the lowest number is the best, as with times |
+| `rows` | `int32_t` | `10` | How many results it keeps, up to 50 |
+
+| Method | What it does |
+| --- | --- |
+| `int32_t count ( )` | How many results it holds |
+| `board_row row ( int32_t place )` | The result at a place, counted from 0 |
+| `int32_t place_of ( double value )` | The place a result would get, or -1 when it is not good enough |
+| `int32_t add ( double value, const char* who )` | Keeps a result and gives its place, or -1 when it is not good enough |
+| `void forget ( )` | Empties the list |
 
 ## basics.h
 

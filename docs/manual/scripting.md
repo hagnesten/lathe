@@ -13,7 +13,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `input.h`, `network.h`, `saves.h`, `devices.h`, `ui.h`, `report.h`, `sketch.h` | The plain data that passes between a game and the engine |
 | `world.h` | Queries, commands and events |
 | `drawing.h`, `sketching.h`, `controls.h`, `sounds.h`, `rays.h`, `chance.h`, `interface.h` | What systems ask for to draw, read input, play sounds, cast rays, roll numbers and lay out screens |
-| `keeping.h`, `loading.h`, `storage.h`, `online.h`, `links.h`, `logging.h` | Tags and kept values, assets, saved games, matches, web requests and the console |
+| `keeping.h`, `loading.h`, `storage.h`, `awards.h`, `online.h`, `links.h`, `logging.h` | Tags and kept values, assets, saved games, matches, web requests and the console |
 | `registry.h`, `importing.h`, `engine.h` | How a module and the engine find each other |
 
 ## New code
@@ -1170,6 +1170,54 @@ void options ( lathe::choices kept, options_page& page ) {
 - Playing in the editor with several players, the first one's choices are kept and the others' last until play stops.
 
 A shipped game writes them to `choices.lines` in the user's own settings folder under the game's name, or in the folder given with `--saves`; it is a text file that can be read and edited. Playing in the editor uses `.lathe/choices.lines` in the game's folder.
+
+## Awards and best results
+
+`lathe::awards` and `lathe::board` keep what a player has won and the best results on this computer. Both are made from the `lathe::choices` of a frame system and are kept in the same file, apart from saved games.
+
+```cpp
+constexpr lathe::award game_awards [ ] = {
+
+	{ .name = "first-win", .title = "First win", .about = "Win a race" },
+	{ .name = "rich", .title = "Rich", .about = "Hold 10,000 coins", .goal = 10000.0f },
+	{ .name = "night-owl", .title = "Night owl", .about = "Race after midnight", .secret = true }
+
+};
+
+[[lathe::system ( frame )]]
+void award_players ( lathe::choices kept, const race& now, award_page& page ) {
+
+	lathe::awards awards = { kept };
+
+	if ( now.finished && awards.give ( game_awards [ 0 ] ) )
+		page.show = 0;
+
+	if ( awards.reach ( game_awards [ 1 ], now.coins ) )
+		page.show = 1;
+
+	if ( now.finished && !page.kept ) {
+
+		page.place = lathe::board { .kept = kept, .name = "harbor", .lowest = true }.add ( now.seconds, "Robin" );
+		page.kept = true;
+
+	}
+
+}
+```
+
+| Call | What it does |
+| --- | --- |
+| `reach ( award, value )` | Keeps the value if it is the most so far. True once, the moment it gets to the award's `goal` |
+| `add ( award, amount )` | Adds to it, such as one more crate broken |
+| `give ( award )` | Wins it at once |
+| `has`, `reached`, `share`, `won ( list )` | What the player has, how far it is, the same from 0 to 1, and how many of a list are won |
+| `board.add ( value, who )` | Puts a result in its place and gives the place from 0, or -1 when it is not among the best |
+| `board.count ( )`, `row ( place )` | The results, each with `value` and `who` |
+
+- `reach` with a number the game keeps anyway is the safest. In an online game a tick can run twice, and an `add` for something a tick did would then count twice.
+- The names of awards and boards are part of what is kept: change titles freely, names never. They have up to 48 letters.
+- The file belongs to the player and can be edited, so nothing here proves a result to anybody else.
+- A store's own awards, such as Steam's, need the store's library, which Lathe does not hold. Keep the list here and, each time the game starts and each time a call returns true, hand every award that `has` says is won to the store; giving one twice does no harm there. For a list of results shared by everybody, send them to a server of your own with [`lathe::web`](networking.md#asking-a-web-server).
 
 ## Taking photos
 

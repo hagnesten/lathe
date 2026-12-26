@@ -6,6 +6,7 @@
 #include "play/recording/recording.h"
 #include "net/transport/handshake/handshake.h"
 #include "os/files/files/files.h"
+#include "os/process/crashing/crashing.h"
 #include "os/process/console/console.h"
 #include "os/process/stopping/stopping.h"
 #include "os/random/entropy/entropy.h"
@@ -380,6 +381,7 @@ int32_t program::dedicated_loop ( match::hosted& of, match::match_feed& feed, pl
 		fine = match::hosted_timed_tick ( of, os::clock_now ( ) );
 		match::feeding_update ( feed, *of.play.in, os::clock_now ( ) );
 		dedicated_note ( tape, of );
+		os::crashing_tick ( of.play.ticks );
 		dedicated_tell ( of.play.telling, log, told );
 		dedicated_code ( server.link.wire.through, shared );
 		done++;
@@ -432,6 +434,11 @@ void program::dedicated_tell ( play::telling_state& from, play::log_file& log, i
 	stock::writer said;
 
 	play::logging_since ( from, told, lathe::report_level::NOTE, false, said );
+
+	for ( const play::telling_line& one : from.lines )
+		if ( one.serial > told )
+			os::crashing_say ( one.words );
+
 	told = from.serial;
 	os::console_write ( said.get ( ), said.size ( ) );
 	play::logging_put ( log, from );

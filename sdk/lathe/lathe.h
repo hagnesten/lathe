@@ -32,6 +32,7 @@
 #include "testing.h"
 #include "sketching.h"
 #include "storage.h"
+#include "awards.h"
 #include "links.h"
 #include "rays.h"
 #include "water.h"
