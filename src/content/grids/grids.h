@@ -62,6 +62,8 @@ namespace content {
 		bool keyed = false;
 		bool returns = false;
 		bool marked = false;
+		bool told = false;
+		char separator = ',';
 
 	};
 
@@ -77,6 +79,8 @@ namespace content {
 	grid_format grids_format ( const stock::text& path );
 
 	bool grids_read ( const stock::text& path, const uint8_t* bytes, int32_t size, grid& out, stock::text& why );
+
+	void grids_letters ( grid_format format, const char*& letters, int32_t& size, stock::list < char >& held );
 
 	bool grids_read_lines ( const char* letters, int32_t size, char separator, grid_filler& filler );
 

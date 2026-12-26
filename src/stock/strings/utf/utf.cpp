@@ -119,6 +119,67 @@ bool stock::utf8_valid ( const char* letters, int32_t amount ) {
 
 }
 
+bool stock::utf8_from_wide ( const char* letters, int32_t amount, list < char >& out ) {
+
+	uint8_t first = amount >= 2 ? static_cast < uint8_t > ( letters [ 0 ] ) : 0;
+	uint8_t second = amount >= 2 ? static_cast < uint8_t > ( letters [ 1 ] ) : 0;
+	bool little = first == 0xFF && second == 0xFE;
+
+	out.clear ( );
+
+	if ( !little && !( first == 0xFE && second == 0xFF ) )
+		return false;
+
+	uint32_t high = 0;
+
+	for ( int32_t at = 2; at + 1 < amount; at += 2 ) {
+
+		uint32_t code = static_cast < uint32_t > ( static_cast < uint8_t > ( letters [ little ? at + 1 : at ] ) ) << 8 | static_cast < uint8_t > ( letters [ little ? at : at + 1 ] );
+		char bytes [ 4 ];
+
+		if ( code >= 0xD800 && code <= 0xDBFF ) {
+
+			high = code;
+
+			continue;
+
+		}
+
+		if ( high && code >= 0xDC00 && code <= 0xDFFF )
+			code = 0x10000 + ( ( high - 0xD800 ) << 10 ) + ( code - 0xDC00 );
+
+		high = 0;
+		out.add ( bytes, utf8_write ( code, bytes ) );
+
+	}
+
+	return true;
+
+}
+
+uint32_t stock::utf8_western ( uint8_t letter ) {
+
+	const uint16_t signs [ 32 ] = { 0x20AC, 0x81, 0x201A, 0x192, 0x201E, 0x2026, 0x2020, 0x2021, 0x2C6, 0x2030, 0x160, 0x2039, 0x152, 0x8D, 0x17D, 0x8F, 0x90, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x2DC, 0x2122, 0x161, 0x203A, 0x153, 0x9D, 0x17E, 0x178 };
+
+	return letter >= 0x80 && letter < 0xA0 ? signs [ letter - 0x80 ] : letter;
+
+}
+
+void stock::utf8_from_western ( const char* letters, int32_t amount, list < char >& out ) {
+
+	out.clear ( );
+	out.reserve ( amount );
+
+	for ( int32_t at = 0; at < amount; at++ ) {
+
+		char bytes [ 4 ];
+
+		out.add ( bytes, utf8_write ( utf8_western ( static_cast < uint8_t > ( letters [ at ] ) ), bytes ) );
+
+	}
+
+}
+
 stock::text stock::utf8_mended ( const char* letters, int32_t amount ) {
 
 	list < char > made;

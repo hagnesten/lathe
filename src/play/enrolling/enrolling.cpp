@@ -246,7 +246,10 @@ world::roster* play::enrolling_make ( world::world& into, int32_t type, const co
 			if ( one.words.empty ( ) )
 				continue;
 
-			if ( enrolling_cell ( into, column, one, cell, why ) )
+			content::grid_cell plain;
+			bool pointed = given.separator != ',' && enrolling_decimals ( column, one, plain );
+
+			if ( enrolling_cell ( into, column, pointed ? plain : one, cell, why ) )
 				continue;
 
 			fine = false;
@@ -365,6 +368,31 @@ void play::enrolling_parts ( const world::type_registry& types, const world::fie
 			enrolling_parts ( types, inner, offset + i * step + inner.offset, out );
 
 	}
+
+}
+
+bool play::enrolling_decimals ( const enroll_column& column, const content::grid_cell& cell, content::grid_cell& out ) {
+
+	stock::writer words;
+	bool found = false;
+
+	for ( const enroll_part& part : column.parts )
+		if ( part.field.kind != world::field_kind::FLOAT32 && part.field.kind != world::field_kind::FLOAT64 )
+			return false;
+
+	for ( int32_t i = 0; i < cell.words.size ( ); i++ ) {
+
+		bool comma = cell.words [ i ] == ',' && i + 1 < cell.words.size ( ) && stock::scan_digit ( cell.words [ i + 1 ] );
+
+		found = found || comma;
+		words.letter ( comma ? '.' : cell.words [ i ] );
+
+	}
+
+	out.kind = cell.kind;
+	out.words = words.take ( );
+
+	return found;
 
 }
 

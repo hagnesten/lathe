@@ -67,6 +67,8 @@ namespace play {
 
 	void enrolling_parts ( const world::type_registry& types, const world::field_record& field, int32_t offset, enroll_column& out );
 
+	bool enrolling_decimals ( const enroll_column& column, const content::grid_cell& cell, content::grid_cell& out );
+
 	bool enrolling_cell ( world::world& into, const enroll_column& column, const content::grid_cell& cell, uint8_t* row, stock::text& why );
 
 	bool enrolling_color ( const stock::text& words, float* out );

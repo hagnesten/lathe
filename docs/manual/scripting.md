@@ -490,7 +490,7 @@ long bow,,7,fire,0.5,art/bow.png
 
 | File | Rows |
 | --- | --- |
-| `.csv`, `.tsv` | A line each; the first line names the columns, and the first column is the key |
+| `.csv`, `.tsv` | A line each; the first line names the columns, and the first column is the key. [Files from Excel](importing.md#tables) are read as they are |
 | `.json` | A list of objects, whose first value is the key, or an object that holds one object for each key. Comments and trailing commas are fine |
 | `.xml` | The elements inside the outermost one; attributes and elements with only text in them are values |
 

@@ -63,6 +63,53 @@ bool stock::csv_read ( const char* letters, int32_t size, csv_table& out, const 
 
 }
 
+bool stock::csv_told ( const char* letters, int32_t size, char& separator, int32_t& used ) {
+
+	const char* head = "sep=";
+
+	if ( size < 5 )
+		return false;
+
+	for ( int32_t i = 0; i < 4; i++ )
+		if ( lower ( letters [ i ] ) != head [ i ] )
+			return false;
+
+	int32_t end = size > 5 && letters [ 5 ] == '\r' ? 6 : 5;
+
+	if ( ( letters [ 4 ] != ',' && letters [ 4 ] != ';' && letters [ 4 ] != '\t' && letters [ 4 ] != '|' ) || ( end < size && letters [ end ] != '\n' ) )
+		return false;
+
+	separator = letters [ 4 ];
+	used = min ( size, end + 1 );
+
+	return true;
+
+}
+
+char stock::csv_separator ( const char* letters, int32_t size ) {
+
+	const char* ways = ",;\t|";
+	int32_t counts [ 4 ] = { 0, 0, 0, 0 };
+	int32_t best = 0;
+	bool quoted = false;
+
+	for ( int32_t i = 0; i < size && ( quoted || letters [ i ] != '\n' ); i++ ) {
+
+		quoted = quoted != ( letters [ i ] == '"' );
+
+		for ( int32_t w = 0; w < 4 && !quoted; w++ )
+			counts [ w ] += letters [ i ] == ways [ w ] ? 1 : 0;
+
+	}
+
+	for ( int32_t w = 1; w < 4; w++ )
+		if ( counts [ w ] > counts [ best ] )
+			best = w;
+
+	return ways [ best ];
+
+}
+
 bool stock::csv_fail ( csv_reader& reader, const char* why ) {
 
 	csv_table& into = *reader.into;

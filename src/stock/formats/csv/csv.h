@@ -40,6 +40,10 @@ namespace stock {
 
 	bool csv_read ( const char* letters, int32_t size, csv_table& out, const csv_options& options = csv_options ( ) );
 
+	bool csv_told ( const char* letters, int32_t size, char& separator, int32_t& used );
+
+	char csv_separator ( const char* letters, int32_t size );
+
 	bool csv_fail ( csv_reader& reader, const char* why );
 
 	bool csv_field_read ( csv_reader& reader );

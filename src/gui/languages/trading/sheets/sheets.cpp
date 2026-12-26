@@ -1,5 +1,6 @@
 #include "gui/languages/trading/sheets/sheets.h"
 #include "gui/languages/trading/formulas/formulas.h"
+#include "stock/strings/utf/utf.h"
 
 void gui::sheets_write ( const stock::list < const language_table* >& tables, const stock::list < stock::text >& keys, stock::writer& out ) {
 
@@ -61,8 +62,20 @@ bool gui::sheets_read ( const char* letters, int32_t size, stock::list < trade_f
 
 	stock::csv_table table;
 	stock::csv_options options;
-	int32_t commas = 0;
-	int32_t others = 0;
+	stock::list < char > held;
+	int32_t used = 0;
+	int32_t before = 0;
+	bool wide = stock::utf8_from_wide ( letters, size, held );
+
+	if ( !wide && !stock::utf8_valid ( letters, size ) )
+		stock::utf8_from_western ( letters, size, held );
+
+	if ( !held.empty ( ) ) {
+
+		letters = held.data ( );
+		size = held.count ( );
+
+	}
 
 	if ( size >= 3 && letters [ 0 ] == '\xEF' && letters [ 1 ] == '\xBB' && letters [ 2 ] == '\xBF' ) {
 
@@ -71,18 +84,19 @@ bool gui::sheets_read ( const char* letters, int32_t size, stock::list < trade_f
 
 	}
 
-	for ( int32_t i = 0; i < size && letters [ i ] != '\n'; i++ ) {
+	options.separator = stock::csv_separator ( letters, size );
 
-		commas += letters [ i ] == ',' ? 1 : 0;
-		others += letters [ i ] == ';' ? 1 : 0;
+	if ( stock::csv_told ( letters, size, options.separator, used ) ) {
+
+		letters += used;
+		size -= used;
+		before = 1;
 
 	}
 
-	options.separator = others > commas ? ';' : ',';
-
 	if ( !stock::csv_read ( letters, size, table, options ) ) {
 
-		why = stock::writer ( ).add ( "line " ).number ( table.line ).add ( ": " ).add ( table.problem ).take ( );
+		why = stock::writer ( ).add ( "line " ).number ( table.line + before ).add ( ": " ).add ( table.problem ).take ( );
 
 		return false;
 
@@ -120,7 +134,7 @@ bool gui::sheets_read ( const char* letters, int32_t size, stock::list < trade_f
 
 			if ( formed && form < 0 ) {
 
-				why = stock::writer ( ).add ( "row " ).number ( r + 1 ).add ( ": the forms are zero, one, two, few, many and other" ).take ( );
+				why = stock::writer ( ).add ( "row " ).number ( r + 1 + before ).add ( ": the forms are zero, one, two, few, many and other" ).take ( );
 
 				return false;
 

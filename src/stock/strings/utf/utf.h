@@ -17,6 +17,12 @@ namespace stock {
 
 	bool utf8_valid ( const char* letters, int32_t amount );
 
+	bool utf8_from_wide ( const char* letters, int32_t amount, list < char >& out );
+
+	uint32_t utf8_western ( uint8_t letter );
+
+	void utf8_from_western ( const char* letters, int32_t amount, list < char >& out );
+
 	text utf8_mended ( const char* letters, int32_t amount );
 
 	void widen ( const char* letters, int32_t amount, list < wchar_t >& out );

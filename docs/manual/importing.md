@@ -359,6 +359,16 @@ Double click an Aseprite, GIF, moving WebP, moving KTX2 or sprite sheet file in 
 
 [play.md](play.md#sound-files) lists every kind of sound file and what is read of it. A `.wav` is found by what it holds, so these work without a conversion: recordings cut off while they were written, whose header has no size; RF64 and BW64 files from field recorders and film programs; 12 and 20-bit samples; and MP3 in a WAV file.
 
+## Tables
+
+[Data tables](scripting.md#data-tables) and the sheets that [languages are traded in](editor.md#languages) are read as spreadsheet programs save them in any country, and a change in the Table view keeps the way the file was written:
+
+| In the file | Read |
+| --- | --- |
+| What stands between the values of a `.csv` | Commas, semicolons, tabs or bars, whichever the first line has most of outside quotes. Excel's own first line `sep=;` settles it |
+| Decimal commas | `3,5` is 3.5 in a field that takes a number with decimals, in a file that does not have commas between its values |
+| Letters | UTF-8 with or without its mark, UTF-16 in either byte order, which Excel calls Unicode Text, and the letters of western Windows that its plain CSV has. The last two are written back as UTF-8 with its mark, which Excel knows |
+
 ## Sprite sheets
 
 A packed picture with a file beside it that tells where each frame lies becomes an animated sprite the same way: double click that file, or run `entity_create_sheet path=art/hero.json`. The file may be anywhere in the folder of its picture or below it. These kinds are read:

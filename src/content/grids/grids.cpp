@@ -3,6 +3,7 @@
 #include "stock/formats/csv/csv.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/paths/paths.h"
+#include "stock/strings/utf/utf.h"
 
 content::grid_format content::grids_format ( const stock::text& path ) {
 
@@ -24,12 +25,14 @@ content::grid_format content::grids_format ( const stock::text& path ) {
 bool content::grids_read ( const stock::text& path, const uint8_t* bytes, int32_t size, grid& out, stock::text& why ) {
 
 	const char* letters = reinterpret_cast < const char* > ( bytes );
+	stock::list < char > held;
 	grid_filler filler;
 	bool fine = false;
 
 	out = grid ( );
 	out.format = grids_format ( path );
 	filler.into = &out;
+	grids_letters ( out.format, letters, size, held );
 
 	switch ( out.format ) {
 
@@ -40,6 +43,8 @@ bool content::grids_read ( const stock::text& path, const uint8_t* bytes, int32_
 		default: filler.problem = stock::text ( "a table is a .csv, .tsv, .json or .xml file" );
 
 	}
+
+	out.marked = out.marked || !held.empty ( );
 
 	if ( fine ) {
 
@@ -61,26 +66,67 @@ bool content::grids_read ( const stock::text& path, const uint8_t* bytes, int32_
 
 }
 
+void content::grids_letters ( grid_format format, const char*& letters, int32_t& size, stock::list < char >& held ) {
+
+	bool taken = letters && stock::utf8_from_wide ( letters, size, held );
+
+	if ( !taken && letters && ( format == grid_format::COMMAS || format == grid_format::TABS || format == grid_format::XML ) && !stock::utf8_valid ( letters, size ) ) {
+
+		stock::utf8_from_western ( letters, size, held );
+		taken = true;
+
+	}
+
+	if ( !taken )
+		return;
+
+	letters = held.data ( );
+	size = held.count ( );
+
+}
+
 bool content::grids_read_lines ( const char* letters, int32_t size, char separator, grid_filler& filler ) {
 
 	stock::csv_table read;
 	stock::csv_options options;
 	int32_t line = 1;
 
+	grid& into = *filler.into;
+	int32_t used = 0;
+
+	into.marked = size >= 3 && static_cast < uint8_t > ( letters [ 0 ] ) == 0xEF;
+
+	if ( into.marked ) {
+
+		letters += 3;
+		size -= 3;
+
+	}
+
+	if ( separator == ',' && stock::csv_told ( letters, size, separator, used ) ) {
+
+		into.told = true;
+		letters += used;
+		size -= used;
+		line = 2;
+
+	} else if ( separator == ',' ) {
+
+		separator = stock::csv_separator ( letters, size );
+
+	}
+
+	into.separator = separator;
 	options.separator = separator;
 	options.strict_quotes = false;
 
 	if ( !stock::csv_read ( letters, size, read, options ) ) {
 
-		filler.problem = stock::writer ( ).add ( "line " ).number ( read.line ).add ( ": " ).add ( read.problem ).take ( );
+		filler.problem = stock::writer ( ).add ( "line " ).number ( read.line + line - 1 ).add ( ": " ).add ( read.problem ).take ( );
 
 		return false;
 
 	}
-
-	grid& into = *filler.into;
-
-	into.marked = size >= 3 && static_cast < uint8_t > ( letters [ 0 ] ) == 0xEF;
 
 	for ( int32_t i = 1; i < size && !into.returns && letters [ i - 1 ] != '\n'; i++ )
 		into.returns = letters [ i ] == '\n' && letters [ i - 1 ] == '\r';
@@ -665,7 +711,7 @@ void content::grids_write ( const grid& of, stock::writer& out ) {
 
 	switch ( of.format ) {
 
-		case grid_format::COMMAS: grids_write_lines ( of, ',', out ); break;
+		case grid_format::COMMAS: grids_write_lines ( of, of.separator, out ); break;
 		case grid_format::TABS: grids_write_lines ( of, '\t', out ); break;
 		case grid_format::JSON: grids_write_json ( of, out ); break;
 		case grid_format::XML: grids_write_xml ( of, out ); break;
@@ -678,14 +724,20 @@ void content::grids_write ( const grid& of, stock::writer& out ) {
 void content::grids_write_lines ( const grid& of, char separator, stock::writer& out ) {
 
 	const char* end = of.returns ? "\r\n" : "\n";
+	stock::writer first;
+
+	for ( int32_t i = 0; i < of.columns.count ( ); i++ )
+		stock::csv_write_field ( first, of.columns [ i ].get ( ), of.columns [ i ].size ( ), separator, i == 0 );
+
+	first.add ( end );
 
 	if ( of.marked )
 		out.add ( "\xEF\xBB\xBF" );
 
-	for ( int32_t i = 0; i < of.columns.count ( ); i++ )
-		stock::csv_write_field ( out, of.columns [ i ].get ( ), of.columns [ i ].size ( ), separator, i == 0 );
+	if ( of.told || ( of.format == grid_format::COMMAS && of.columns.count ( ) > 1 && stock::csv_separator ( first.get ( ), first.size ( ) ) != separator ) )
+		out.add ( "sep=" ).letter ( separator ).add ( end );
 
-	out.add ( end );
+	out.add ( first.get ( ), first.size ( ) );
 
 	for ( const grid_row& row : of.rows ) {
 
