@@ -362,7 +362,7 @@ namespace graphics {
 		float sun_across [ 3 ] = { 1.0f, 0.0f, 0.0f };
 		float sun_tile [ 2 ] = { 1.0f, 1.0f };
 		double sun_place [ 3 ] = { 0.0, 0.0, 0.0 };
-		int32_t rings = MESH_RINGS;
+		int32_t rings = MESH_RINGS_NEAR;
 		float shadow_reach = MESH_SHADOW_REACH;
 		float ring_step = MESH_RING_STEP;
 		float ring_blend = MESH_RING_BLEND;

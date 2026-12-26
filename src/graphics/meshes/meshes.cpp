@@ -3161,6 +3161,7 @@ bool graphics::meshes_solids_begin ( mesh_drawer& drawer ) {
 bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth, int32_t samples ) {
 
 	stock::list < mesh_picture_slot > waiting = stock::move ( drawer.picture_files );
+	cull_rules rules = drawer.rules;
 
 	for ( int32_t i = waiting.count ( ) - 1; i >= 0; i-- )
 		if ( waiting [ i ].texture.value )
@@ -3168,6 +3169,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 	drawer = mesh_drawer ( );
 	drawer.picture_files = stock::move ( waiting );
+	drawer.rules = rules;
 	drawer.on = on;
 	drawer.reliefs.color = color;
 	drawer.reliefs.depth = depth;
