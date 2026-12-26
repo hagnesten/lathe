@@ -2569,8 +2569,8 @@
       <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\overcast\overcast.cpp">
-      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\overlaps\overlaps.cpp">
       <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>

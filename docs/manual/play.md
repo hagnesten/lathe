@@ -1205,6 +1205,8 @@ So anything solid hides what is behind it, not only boxes: models with holes and
 
 The picture is the same either way. `card_culling 0` in the [project settings](simulation.md) goes back to the 64 boxes, and `hide` off in `detail_3d` still leaves out what is out of view. The [profiler](profiler.md) counts what was weighed and what was left out for each reason, and "Hidden things" in the list over the 3D [Scene view](editor.md) draws a box around everything left out: red for what is behind something, blue for what is too small to cover a point.
 
+Things below other entities are laid out for the graphics card again whenever anything in the scene moves, as the engine cannot know which ones that touches. Those marked as [still](editor.md#still-and-moving-entities) are kept apart and laid out again only when they or what they are under move, so mark the walls and props of a large level.
+
 Built-in shapes that stand still share draws even when their materials differ: all cubes of one level in the picture are one draw, whatever they wear. A material keeps a draw of its own when it is see-through, is painted by code or a graph, has layers, sets `coat`, `cloth`, `through`, `soft`, `stretch` or `glass`, or uses `edges clamp`. A graphics card without tables of pictures draws each material on its own, and the picture is the same.
 
 ![A valley of 420 boulders of 32,000 triangles each, drawn whole up close and coarser with distance](../media/detail.png)
