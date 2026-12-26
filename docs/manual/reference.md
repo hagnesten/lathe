@@ -5040,6 +5040,14 @@ The turn that points -z along `forward` with the top toward `up`
 
 ## saves.h
 
+### last_crash
+
+The report of the crash that ended the game the last time, a resource
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `report` | `text` |  | The report as text; empty when the last run ended well |
+
 ### save_facts
 
 One saved game, from `saves.look`

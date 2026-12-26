@@ -59,6 +59,8 @@ namespace program {
 
 	void running_saves ( ship::player_state& state, const stock::list < stock::text >& arguments );
 
+	void running_mishaps ( ship::player_state& state, const stock::list < stock::text >& arguments );
+
 	bool running_say ( play::play_state& game, const stock::list < stock::text >& arguments, stock::writer& out );
 
 	void running_prompt ( ship::player_state& state, const stock::list < stock::text >& arguments );

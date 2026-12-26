@@ -1,4 +1,5 @@
 #include "program/editing/editing.h"
+#include "program/version/version.h"
 #include "program/handling/handling.h"
 #include "program/brightening/brightening.h"
 #include "program/asking/asking.h"
@@ -38,6 +39,7 @@
 #include "tools/profiler/marks/marks.h"
 #include "os/devices/pads/pad_reader/pad_reader.h"
 #include "input/devices/devices.h"
+#include "play/mishaps/mishaps.h"
 #include "play/deciding/deciding.h"
 #include "play/enacting/enacting.h"
 #include "play/enrolling/enrolling.h"
@@ -1634,6 +1636,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	editing_hands hands;
 	gui::pointer_state& pointer = hands.pointer;
 	editing_hdr hdr;
+	play::mishap_state mishaps;
 	stock::text settings;
 
 	paint.pictures.background = frames <= 0;
@@ -1645,6 +1648,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		made.assistant.file = stock::path_join ( settings, ASSISTING_FILE );
 		workshop::assisting_read ( made.assistant );
+
+		if ( play::mishaps_begin ( mishaps, settings, stock::text ( "Lathe" ), stock::text ( LATHE_VERSION ) ) && !mishaps.found.empty ( ) )
+			workshop::shell_say ( made, stock::writer ( ).add ( "Lathe crashed the last time; the report is " ).add ( mishaps.found ).get ( ) );
 
 	}
 
@@ -1719,6 +1725,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	}
 
 	while ( !quit ) {
+
+		play::mishaps_hear ( mishaps, made.play.telling, made.play.ticks );
 
 		uint64_t counted_frame = 0;
 		int64_t counted_draws = 0;
@@ -2158,6 +2166,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		gpu::surface_destroy ( on, screen );
 
 	os::window_close ( shown );
+	play::mishaps_end ( mishaps );
 
 	if ( !kept_path.empty ( ) && gpu::pipelines_made ( on ) > gpu::pipelines_found ( on ) )
 		gpu::keeping_write ( on, kept_path );

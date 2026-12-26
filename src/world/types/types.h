@@ -453,6 +453,7 @@ namespace world {
 		int32_t legs_3d = TYPES_NONE;
 		int32_t pace_3d = TYPES_NONE;
 		int32_t pace_budget = TYPES_NONE;
+		int32_t last_crash = TYPES_NONE;
 		int32_t rig_3d = TYPES_NONE;
 		int32_t stances_3d = TYPES_NONE;
 		int32_t wear_3d = TYPES_NONE;

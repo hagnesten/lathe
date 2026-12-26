@@ -172,3 +172,30 @@ They need a console key, or `--say "sketches on"` at the start. A server on its 
 `--follow` names the project a shipped game was made from. Files in the game's folder then stand in for the packed ones, with their import settings, and a file saved while the game runs is read again on the next frame: pictures, models, sounds, state machines, the style sheet and its fonts, the mixer and the string tables. A changed `.mtl`, `.bin` or picture brings along the models that use it. The game's own scene is taken in value by value, at the start and whenever it is saved: what the file changed since the last time is set in the running game, entities and components it gained or lost come and go, and everything else keeps what the game made of it. That needs the game to be played alone. A changed pattern counts for the copies made from then on, and changed controls at once. The console names each file. A folder shared by another PC works too, so a game on a test machine can follow the PC the art is made on. New files are found, a removed file is read from the pack again the next time it is loaded, and a file caught half written keeps what was there.
 
 The module is the shipped one. A change to its code needs a new ship, or the editor, where code swaps while the game plays ([live.md](live.md)).
+
+## When a game crashes
+
+A game that uses memory it does not have, calls itself too deeply or fails a check of its own ends at once. Before it does, it writes a report into the `crashes` folder in the player's settings folder, `%APPDATA%\Kite\crashes` on Windows and `~/.config/Kite/crashes` on Linux. A server and the editor do the same; the editor's are in `Lathe\crashes`. The report is plain text:
+
+- the game, the version of Lathe, when it was started, the system, and how many cores and how much memory the PC has;
+- what went wrong and where in the program;
+- the tick the game was on;
+- the calls that led there, each as a place in the program such as `program+0x1a2b30`. On Linux some of them can be left over from earlier calls;
+- the newest 64 lines of the game's log.
+
+It names no player and nothing is sent anywhere. The next time the game starts it says in its log where the report is, and puts the text into the resource `lathe::last_crash`. A game can show it and ask whether to send it:
+
+```
+void game::ask_about_crash ( const lathe::last_crash& crash, lathe::kept kept ) {
+
+	const char* report = kept.words ( crash.report );
+
+	if ( report [ 0 ] )
+		show_crash_window ( report );
+
+}
+```
+
+The resource is empty when the game ended well. The newest 20 reports are kept. A game run with `--check` or `--frames` writes none.
+
+Lathe does not turn a place into a line of code itself. Two reports with the same places have the same cause, and a debugger that has the shipped program open goes to a place by its address.

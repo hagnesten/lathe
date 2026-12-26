@@ -130,4 +130,11 @@ namespace world {
 
 	};
 
+	template < >
+	inline constexpr field_row rows_fields < lathe::last_crash > [ ] = {
+
+		ROWS_FIELD ( lathe::last_crash, report )
+
+	};
+
 }

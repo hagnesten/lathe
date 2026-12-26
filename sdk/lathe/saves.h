@@ -17,6 +17,12 @@ namespace lathe {
 
 	};
 
+	struct last_crash {
+
+		text report;
+
+	};
+
 	struct save_facts {
 
 		const char* slot = "";

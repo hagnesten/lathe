@@ -6,6 +6,7 @@
 #include "program/dedicated/dedicated.h"
 #include "program/paging/paging.h"
 #include "program/recounting/recounting.h"
+#include "program/version/version.h"
 #include "graphics/offscreen/offscreen.h"
 #include "graphics/showing/showing.h"
 #include "os/window/window/window.h"
@@ -115,16 +116,24 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 		net::level_pack level;
 		const char* named = option_value ( arguments, "--level" );
 
-		if ( ( named && !match::level_make ( state->folder, stock::text ( named ), level, why ) ) || !match::online_level ( state->online, level ) )
+		if ( ( named && !match::level_make ( state->folder, stock::text ( named ), level, why ) ) || !match::online_level ( state->online, level ) ) {
+
 			dedicated_fail ( "the level cannot be served", why.empty ( ) ? state->online.problem : why );
-		else
+
+		} else {
+
+			running_mishaps ( *state, arguments );
 			result = dedicated_serve ( arguments, state->game.name, state->online.going );
+
+		}
 
 	} else if ( running_online ( *state, arguments, why ) ) {
 
 		tailing_dress ( tail, *state );
 		running_saves ( *state, arguments );
 		running_prompt ( *state, arguments );
+
+		running_mishaps ( *state, arguments );
 
 		stock::text self;
 		stock::text choice;
@@ -140,6 +149,7 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 	}
 
+	play::mishaps_end ( state->mishaps );
 	os::console_write ( out.get ( ), out.size ( ) );
 	stock::destroy ( state );
 
@@ -173,6 +183,18 @@ void program::running_saves ( ship::player_state& state, const stock::list < sto
 			state.play.photos.folder = stock::path_join ( settings, PHOTOS_FOLDER );
 
 	}
+
+}
+
+void program::running_mishaps ( ship::player_state& state, const stock::list < stock::text >& arguments ) {
+
+	stock::text settings;
+
+	if ( option_number ( arguments, "--frames", 0 ) != 0 || os::folder_settings ( state.game.name.get ( ), settings ) != os::file_error::NONE || !play::mishaps_begin ( state.mishaps, settings, state.game.name, stock::text ( LATHE_VERSION ) ) || state.mishaps.report.empty ( ) || !state.play.in )
+		return;
+
+	play::mishaps_give ( state.mishaps, *state.play.in );
+	play::telling_warn ( state.play.telling, *state.play.in, stock::writer ( ).add ( "the game crashed the last time; the report is " ).add ( state.mishaps.found ).take ( ) );
 
 }
 
@@ -455,6 +477,7 @@ bool program::running_step ( running_turn& of, int64_t now ) {
 	int32_t steps = 0;
 
 	ship::prompting_hear ( state.prompt, steered.telling );
+	play::mishaps_hear ( state.mishaps, steered.telling, steered.ticks );
 	ship::prompting_hold ( state.prompt, of.held );
 	play::delays_read ( presses, of.held.changes, now );
 

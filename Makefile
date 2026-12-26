@@ -1242,6 +1242,7 @@ SOURCES = \
 	src/os/process/arguments/arguments.cpp \
 	src/os/process/console/console.cpp \
 	src/os/process/control/control.cpp \
+	src/os/process/crashing/crashing.cpp \
 	src/os/process/environment/environment.cpp \
 	src/os/process/inside/inside.cpp \
 	src/os/process/launch/launch.cpp \
@@ -1428,6 +1429,7 @@ SOURCES = \
 	src/play/microphone/microphone.cpp \
 	src/play/minding/minding.cpp \
 	src/play/minds/minds.cpp \
+	src/play/mishaps/mishaps.cpp \
 	src/play/mixing/mixing.cpp \
 	src/play/morphs/morphs.cpp \
 	src/play/moving/moving.cpp \
@@ -3444,6 +3446,7 @@ HEADERS = \
 	src/os/process/arguments/arguments.h \
 	src/os/process/console/console.h \
 	src/os/process/control/control.h \
+	src/os/process/crashing/crashing.h \
 	src/os/process/environment/environment.h \
 	src/os/process/inside/inside.h \
 	src/os/process/launch/launch.h \
@@ -3631,6 +3634,7 @@ HEADERS = \
 	src/play/microphone/microphone.h \
 	src/play/minding/minding.h \
 	src/play/minds/minds.h \
+	src/play/mishaps/mishaps.h \
 	src/play/mixing/mixing.h \
 	src/play/morphs/morphs.h \
 	src/play/moving/moving.h \

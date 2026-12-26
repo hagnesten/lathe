@@ -4592,6 +4592,10 @@
       <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
       <lathe_quick_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\os\process\crashing\crashing.cpp">
+      <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
+      <lathe_quick_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\os\process\environment\environment.cpp">
       <lathe_part>src/os/process/arguments/arguments.cpp</lathe_part>
       <lathe_quick_part>src/os/devices/hid/report_descriptor/report_descriptor.cpp</lathe_quick_part>
@@ -5353,6 +5357,10 @@
       <lathe_quick_part>src/play/filtering/filtering.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\minds\minds.cpp">
+      <lathe_part>src/play/minds/minds.cpp</lathe_part>
+      <lathe_quick_part>src/play/filtering/filtering.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\play\mishaps\mishaps.cpp">
       <lathe_part>src/play/minds/minds.cpp</lathe_part>
       <lathe_quick_part>src/play/filtering/filtering.cpp</lathe_quick_part>
     </ClCompile>
@@ -9672,6 +9680,7 @@
     <ClInclude Include="src\os\process\arguments\arguments.h" />
     <ClInclude Include="src\os\process\console\console.h" />
     <ClInclude Include="src\os\process\control\control.h" />
+    <ClInclude Include="src\os\process\crashing\crashing.h" />
     <ClInclude Include="src\os\process\environment\environment.h" />
     <ClInclude Include="src\os\process\inside\inside.h" />
     <ClInclude Include="src\os\process\launch\launch.h" />
@@ -9882,6 +9891,7 @@
     <ClInclude Include="src\play\microphone\microphone.h" />
     <ClInclude Include="src\play\minding\minding.h" />
     <ClInclude Include="src\play\minds\minds.h" />
+    <ClInclude Include="src\play\mishaps\mishaps.h" />
     <ClInclude Include="src\play\mixing\mixing.h" />
     <ClInclude Include="src\play\morphs\morphs.h" />
     <ClInclude Include="src\play\moving\moving.h" />

@@ -3865,6 +3865,9 @@
     <Filter Include="src\os\process\control">
       <UniqueIdentifier>{FAD40472-BE95-31BD-B451-87E94E24922F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\process\crashing">
+      <UniqueIdentifier>{A0543A9A-E352-EDDC-1D99-AD2F90011510}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\process\environment">
       <UniqueIdentifier>{6F3D069B-50A9-9E10-FD39-80DB5EE7DA47}</UniqueIdentifier>
     </Filter>
@@ -4551,6 +4554,9 @@
     </Filter>
     <Filter Include="src\play\minds">
       <UniqueIdentifier>{9EB90757-AEAA-7694-7F5A-D44A3BCD827C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\mishaps">
+      <UniqueIdentifier>{7EA7593E-B286-FC7C-6B90-8653AEB7A1C9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\mixing">
       <UniqueIdentifier>{AA1A5970-C223-899F-72BD-4A3A4644A161}</UniqueIdentifier>
@@ -10572,6 +10578,9 @@
     <ClCompile Include="src\os\process\control\control.cpp">
       <Filter>src\os\process\control</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\process\crashing\crashing.cpp">
+      <Filter>src\os\process\crashing</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\process\environment\environment.cpp">
       <Filter>src\os\process\environment</Filter>
     </ClCompile>
@@ -11144,6 +11153,9 @@
     </ClCompile>
     <ClCompile Include="src\play\minds\minds.cpp">
       <Filter>src\play\minds</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\mishaps\mishaps.cpp">
+      <Filter>src\play\mishaps</Filter>
     </ClCompile>
     <ClCompile Include="src\play\mixing\mixing.cpp">
       <Filter>src\play\mixing</Filter>
@@ -17078,6 +17090,9 @@
     <ClInclude Include="src\os\process\control\control.h">
       <Filter>src\os\process\control</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\process\crashing\crashing.h">
+      <Filter>src\os\process\crashing</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\process\environment\environment.h">
       <Filter>src\os\process\environment</Filter>
     </ClInclude>
@@ -17707,6 +17722,9 @@
     </ClInclude>
     <ClInclude Include="src\play\minds\minds.h">
       <Filter>src\play\minds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\mishaps\mishaps.h">
+      <Filter>src\play\mishaps</Filter>
     </ClInclude>
     <ClInclude Include="src\play\mixing\mixing.h">
       <Filter>src\play\mixing</Filter>

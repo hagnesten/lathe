@@ -12,6 +12,7 @@
 #include "fonts/file/face/face.h"
 #include "play/session/session.h"
 #include "play/logging/logging.h"
+#include "play/mishaps/mishaps.h"
 #include "match/online/online.h"
 #include "match/feeding/feeding.h"
 #include "play/delays/delays.h"
@@ -59,6 +60,7 @@ namespace ship {
 		match::match_feed feed;
 		play::log_file log;
 		prompting_state prompt;
+		play::mishap_state mishaps;
 
 		player_state ( ) = default;
 
