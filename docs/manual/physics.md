@@ -691,7 +691,7 @@ A `force_zone_3d` acts on every dynamic body inside the collider of its own enti
 
 `push` blows bodies one way, as a fan or a lift does. `draw` pulls them to its middle, as a planet or a magnet does.
 
-`water` lifts a body by the weight of the water it displaces, at the middle of the part that is under, so light things float at their true depth, tall ones tip over and a raft leans under a load. The surface is flat, at the top of the collider along the entity's own up. Its drag counts by the water displaced: a body as heavy as the water it displaces takes on the flow at the rate `drag` says, a heavier one more slowly. Without drag a floating body bobs for a long time.
+`water` lifts a body by the weight of the water it displaces, at the middle of the part that is under, so light things float at their true depth, tall ones tip over and a raft leans under a load. The surface is flat, at the top of the collider along the entity's own up; with a [`water_3d`](play.md#open-water) on the same entity it has that water's waves. Its drag counts by the water displaced: a body as heavy as the water it displaces takes on the flow at the rate `drag` says, a heavier one more slowly. Without drag a floating body bobs for a long time.
 
 `climb` leaves bodies alone and is a [ladder](#ladders) for walkers.
 

@@ -969,6 +969,40 @@ A color in a component, a picture or the color picker is an sRGB color, the way 
 
 Pictures that hold colors are read the same way: sprites, a model's color and glow, and a PNG, JPEG, TGA or BMP sky. Normal maps, metal and roughness, and occlusion are plain numbers, and an `.hdr` sky is already linear light. The colors a model file gives its parts are taken as linear light, as glTF defines them. 2D drawing and 2D lights work on the stored colors, so pixel art keeps its exact values.
 
+### Open water
+
+Add a `water_3d` to any entity, or choose Entity, 3D object, Sky and weather, Water, and there is water at the entity's height: a sea to the horizon, or with a `size` a lake or a pond. Its turn and scale do not count.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `color` | dark teal | what deep water looks like where light falls on it |
+| `clear` | 6 | how many meters down it can be seen into |
+| `size` | 0 0 | meters across along X and Z about the entity; 0 0 goes on to the horizon |
+| `height` | 0.6 | meters from the bottom to the top of its larger waves; 0 is a still surface |
+| `length` | 24 | meters from one large wave to the next |
+| `direction` | 0 | where the waves go, in degrees: 0 along +X, 90 along +Z |
+| `spread` | 0.5 | how far waves stray from that direction: 0 all go one way, 1 every way |
+| `steep` | 0.6 | how sharp the tops of waves are |
+| `ripples` | 0.5 | how strong the small ripples are that only turn the light |
+| `foam` | 0.5 | how much foam steep waves leave |
+| `shore` | 0.6 | up to what depth foam lies where water meets something, in meters; 0 lays none |
+| `speed` | 1 | how fast waves go; 1 is as fast as real ones |
+| `seed` | 0 | another number gives other waves of the same kind |
+
+Twenty-four waves of different lengths run through each other, long ones faster than short ones as in the sea. The surface is a grid around the camera with cells of half a meter near it and wider ones farther out. Waves too short for a cell are left out of its shape but still turn the light, and those smaller than a pixel make the surface rougher instead, so the sun lies on far water as a broad shine and does not flicker.
+
+What lies under water shows through it, bent, and takes on the color of the water the longer the way to it is. Water casts no shadow and takes those of other things. A camera under the surface sees through colored haze up to the sky in a round window above, and the surface around that window is dark. The haze takes the place of the scene's `fog_3d` as long as the camera is under water.
+
+To let things float, add a `force_zone_3d` of the kind `water` to the same entity, without a collider ([force zones](physics.md#force-zones)). Bodies then ride the very waves that are drawn, inside its `size` where it has one. Give it a `drag` of 1 or 2, or they bob for long. A body is lifted by one flat piece of the surface fitted to where it is, so build a ship longer than a wave from several bodies.
+
+The waves depend only on the fields and the tick, so they are the same on every computer. A script asks for them:
+
+```cpp
+float above = lathe::water_height ( sea, place.x, place.z, now.number * now.step );
+```
+
+It gives the meters above or below the entity's height. `water_make` once and `water_at` many times is faster for many places. A script that changes `height`, `length`, `direction` or `speed` while the game runs changes the waves at once, and `speed` moves them to another place in their course, so change these where nobody looks.
+
 ### Post effects
 
 ![The room sample through a camera with post_3d: a filmic curve, bloom around the brightest surfaces and a soft vignette, with the camera's Post 3D fields in the Inspector](../media/post-3d.png)

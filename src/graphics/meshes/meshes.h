@@ -60,6 +60,7 @@
 #include "graphics/splats/stowing/stowing.h"
 #include "stock/containers/lookup/lookup.h"
 #include "graphics/sheets/sheets.h"
+#include "graphics/waters/waters.h"
 #include "stock/containers/shared/shared.h"
 #include "models/boxes/boxes.h"
 #include "models/cores/cores.h"
@@ -583,6 +584,7 @@ namespace graphics {
 		living_state living;
 		herd_state herding;
 		shift_state shifting;
+		stock::list < water_item > waters;
 		gpu::buffer points;
 		gpu::buffer indices;
 		gpu::buffer solid_corners;

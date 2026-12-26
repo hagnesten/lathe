@@ -308,6 +308,7 @@ namespace world {
 		int32_t fog_3d = TYPES_NONE;
 		int32_t light_layers = TYPES_NONE;
 		int32_t cloud_3d = TYPES_NONE;
+		int32_t water_3d = TYPES_NONE;
 		int32_t beam_3d = TYPES_NONE;
 		int32_t mist_3d = TYPES_NONE;
 		int32_t surround_3d = TYPES_NONE;

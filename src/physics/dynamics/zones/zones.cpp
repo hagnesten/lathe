@@ -104,6 +104,41 @@ void physics::zones_wake_box ( space& in, int32_t frame, const bounds& box ) {
 
 }
 
+bool physics::zones_swelled ( const body& one, const zone& of, float step, water_line& line, stock::vector3& flow ) {
+
+	stock::vector3 middle = bodies_center ( one, of.block );
+	stock::vector3 half = ( one.box.most - one.box.least ) * 0.25f;
+	double x = static_cast < double > ( of.block.x ) + static_cast < double > ( middle.x );
+	double z = static_cast < double > ( of.block.z ) + static_cast < double > ( middle.z );
+	float wide = stock::max ( half.x, 0.05f );
+	float deep = stock::max ( half.z, 0.05f );
+	float now = 0.0f;
+	float before = 0.0f;
+	float sides [ 4 ] = { };
+
+	if ( !of.swell.height ( of.swell.of, x, z, 0.0f, now ) || !of.swell.height ( of.swell.of, x, z, step, before ) )
+		return false;
+
+	for ( float& side : sides )
+		side = now;
+
+	of.swell.height ( of.swell.of, x - static_cast < double > ( wide ), z, 0.0f, sides [ 0 ] );
+	of.swell.height ( of.swell.of, x + static_cast < double > ( wide ), z, 0.0f, sides [ 1 ] );
+	of.swell.height ( of.swell.of, x, z - static_cast < double > ( deep ), 0.0f, sides [ 2 ] );
+	of.swell.height ( of.swell.of, x, z + static_cast < double > ( deep ), 0.0f, sides [ 3 ] );
+
+	stock::vector3 top = { middle.x, of.place.position.y + ( sides [ 0 ] + sides [ 1 ] + sides [ 2 ] + sides [ 3 ] ) * 0.25f, middle.z };
+
+	line.up = stock::normalize ( stock::vector3 { ( sides [ 0 ] - sides [ 1 ] ) / ( wide * 2.0f ), 1.0f, ( sides [ 2 ] - sides [ 3 ] ) / ( deep * 2.0f ) } );
+	line.height = stock::dot ( line.up, top );
+
+	if ( step > 0.0f )
+		flow = flow + pose_vector ( pose { { }, stock::conjugate ( of.place.rotation ) }, { 0.0f, ( now - before ) / step, 0.0f } );
+
+	return true;
+
+}
+
 void physics::zones_run ( space& in, const zone& of, float step ) {
 
 	stock::list < int32_t > inside;
@@ -112,8 +147,17 @@ void physics::zones_run ( space& in, const zone& of, float step ) {
 	zones_inside ( in, of, inside );
 
 	for ( int32_t i : inside )
-		if ( in.bodies [ i ].kind == body_kind::DYNAMIC && !in.bodies [ i ].sleeping )
-			zones_push ( in, in.bodies [ i ], of, line, step );
+		if ( in.bodies [ i ].kind == body_kind::DYNAMIC && !in.bodies [ i ].sleeping ) {
+
+			zone moved = of;
+			water_line here = line;
+
+			if ( !of.swell.height )
+				zones_push ( in, in.bodies [ i ], of, line, step );
+			else if ( zones_swelled ( in.bodies [ i ], of, step, here, moved.flow ) )
+				zones_push ( in, in.bodies [ i ], moved, here, step );
+
+		}
 
 }
 

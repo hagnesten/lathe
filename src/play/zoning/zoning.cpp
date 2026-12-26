@@ -20,6 +20,10 @@ void play::zoning_run ( world::world& in, shared_space& of, float step ) {
 
 	zones.clear ( );
 	of.zone_marks.clear ( );
+	of.swells.clear ( );
+
+	lathe::tick clock;
+	double seconds = world::cells_resource ( in, in.types.tick, clock ) ? static_cast < double > ( clock.number ) * clock.step : 0.0;
 
 	moving_gather ( in, of.flat ? in.types.force_zone_2d : in.types.force_zone_3d, found );
 	before.resize ( size / static_cast < int32_t > ( sizeof ( zoning_record ) ) );
@@ -37,11 +41,25 @@ void play::zoning_run ( world::world& in, shared_space& of, float step ) {
 		record.within = bodies_key ( enclosing_of ( in, one ) );
 		record.hash = zoning_hash ( in, of, one, made );
 		record.box = physics::zones_box ( of.space, made );
+
+		swell waves;
+
+		if ( !of.flat && made.kind == physics::zone_kind::WATER && swelling_read ( in, one, seconds, waves ) ) {
+
+			waves.zone = zones.count ( );
+			record.hash = stock::hash_bytes ( &seconds, sizeof ( seconds ), record.hash );
+			of.swells.push ( waves );
+
+		}
+
 		zones.push ( made );
 		now.push ( record );
 		of.zone_marks.push ( record.hash );
 
 	}
+
+	for ( const swell& one : of.swells )
+		zones [ one.zone ].swell = { &one, swelling_height };
 
 	zoning_wake ( of, before, now, zones );
 

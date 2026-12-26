@@ -34,6 +34,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.flares.clear ( );
 	view.living.clear ( );
 	view.herds.clear ( );
+	view.waters.clear ( );
 	view.into = stock::name ( );
 	view.flare = flare_screen ( );
 	view.moved_over = 0.0;
@@ -1700,6 +1701,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 			cords_take ( paint.meshes, one );
 
 		showing_find ( paint.meshes, paint.scenes [ s ].view.baked );
+		waters_show ( paint.meshes, paint.scenes [ s ].view.waters );
 
 		for ( mesh_item& item : paint.scenes [ s ].view.items ) {
 
@@ -2029,7 +2031,13 @@ bool graphics::canvas_traced_start ( canvas& paint ) {
 	if ( gpu::device_valid ( paint.meeting.on ) && paint.meshes.walks == own )
 		return paint.meshes.met != nullptr;
 
-	canvas_traced_end ( paint );
+	if ( gpu::device_valid ( paint.meeting.on ) ) {
+
+		paints_unmet ( paint.meshes );
+		canvas_traced_end ( paint );
+
+	}
+
 	paint.meshes.walks = own;
 
 	if ( !meeting_begin ( paint.meeting, paint.meshes ) || !settling_begin ( paint.settling, paint.on ) || !relighting_begin ( paint.relighting, paint.on ) || !lamping_begin ( paint.lamping, paint.on, own ) || !creasing_begin ( paint.creasing, paint.on, own ) ) {
@@ -2269,7 +2277,7 @@ bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f || view.light.lamps [ i ].traced;
 
-	return ( wanted && view.light.output == MESH_OUTPUT_LIT ) || !view.decals.empty ( ) || view.deep_filters || !view.flares.empty ( ) || hazes_wanted ( view ) || ( view.clouds.over && clouds_wanted ( view ) ) || fogs_soften ( view.light, view.view_projection );
+	return ( wanted && view.light.output == MESH_OUTPUT_LIT ) || !view.decals.empty ( ) || !view.waters.empty ( ) || view.deep_filters || !view.flares.empty ( ) || hazes_wanted ( view ) || ( view.clouds.over && clouds_wanted ( view ) ) || fogs_soften ( view.light, view.view_projection );
 
 }
 

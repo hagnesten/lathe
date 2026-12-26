@@ -7,6 +7,7 @@
 #include "play/plotting/plotting.h"
 #include "play/cording/cording.h"
 #include "play/valuing/valuing.h"
+#include "play/watering/watering.h"
 #include "play/quality/quality.h"
 #include "play/zones/zones.h"
 #include "play/decals/decals.h"
@@ -1441,6 +1442,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	break_looks_gather ( in, eye.place, eye.sees, out.items );
 	carve_looks_gather ( in, eye.place, eye.sees, out.items );
 	singling_gather ( in, eye.place, eye.sees, out.items );
+	watering_gather ( in, eye.place, eye.sees, game, out );
 	decals_gather ( in, eye.place, eye.sees, out.decals );
 	splats_gather ( in, eye.place, eye.sees, out.splats );
 	filtering_gather ( in, eye, out.filters );

@@ -784,6 +784,7 @@ SOURCES = \
 	src/graphics/turning/turning.cpp \
 	src/graphics/vision/vision.cpp \
 	src/graphics/vistas/vistas.cpp \
+	src/graphics/waters/waters.cpp \
 	src/graphics/wind/wind.cpp \
 	src/gui/audit/audit.cpp \
 	src/gui/game/controls/controls.cpp \
@@ -1497,6 +1498,7 @@ SOURCES = \
 	src/play/surfacing/surfacing.cpp \
 	src/play/surrounding/surrounding.cpp \
 	src/play/swaying/swaying.cpp \
+	src/play/swelling/swelling.cpp \
 	src/play/take_lines/take_lines.cpp \
 	src/play/taking/taking.cpp \
 	src/play/taping/taping.cpp \
@@ -1515,6 +1517,7 @@ SOURCES = \
 	src/play/vehicle_lines/vehicle_lines.cpp \
 	src/play/vehicles/vehicles.cpp \
 	src/play/watching/watching.cpp \
+	src/play/watering/watering.cpp \
 	src/play/wearing/wearing.cpp \
 	src/play/wiring/wiring.cpp \
 	src/play/zone_lines/zone_lines.cpp \
@@ -2223,6 +2226,7 @@ HEADERS = \
 	sdk/lathe/testing.h \
 	sdk/lathe/ui.h \
 	sdk/lathe/vectors.h \
+	sdk/lathe/water.h \
 	sdk/lathe/world.h \
 	src/animation/affine/affine.h \
 	src/animation/bones/bones.h \
@@ -2954,6 +2958,7 @@ HEADERS = \
 	src/graphics/turning/turning.h \
 	src/graphics/vision/vision.h \
 	src/graphics/vistas/vistas.h \
+	src/graphics/waters/waters.h \
 	src/graphics/wind/wind.h \
 	src/gui/audit/audit.h \
 	src/gui/game/controls/controls.h \
@@ -3675,6 +3680,7 @@ HEADERS = \
 	src/play/surfacing/surfacing.h \
 	src/play/surrounding/surrounding.h \
 	src/play/swaying/swaying.h \
+	src/play/swelling/swelling.h \
 	src/play/take_lines/take_lines.h \
 	src/play/taking/taking.h \
 	src/play/taping/taping.h \
@@ -3693,6 +3699,7 @@ HEADERS = \
 	src/play/vehicle_lines/vehicle_lines.h \
 	src/play/vehicles/vehicles.h \
 	src/play/watching/watching.h \
+	src/play/watering/watering.h \
 	src/play/wearing/wearing.h \
 	src/play/wiring/wiring.h \
 	src/play/zone_lines/zone_lines.h \

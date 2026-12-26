@@ -89,6 +89,9 @@ bool graphics::paints_read ( void* context, const char* name, const char* from, 
 
 	}
 
+	if ( waters_code ( path, source ) )
+		return true;
+
 	if ( !paints_file_read ( into, path, source ) || ( models::wires_is ( path ) && !paints_weave ( into, models::wire_use::MATERIAL, source ) ) )
 		return false;
 
@@ -224,7 +227,7 @@ bool graphics::paints_learn ( paint_program& into ) {
 
 		for ( const shade::member& each : one.members ) {
 
-			if ( each.type.of != shade::scalar::FLOAT || each.type.columns != 1 || each.count > 1 || !each.members.empty ( ) ) {
+			if ( each.type.of != shade::scalar::FLOAT || each.type.columns != 1 || ( each.count > 1 && each.type.rows != 4 ) || !each.members.empty ( ) ) {
 
 				into.problem = stock::writer ( ).add ( paints_named ( into.asked ) ).add ( ": " ).add ( each.name ).add ( " must be a float, float2, float3 or float4" ).take ( );
 
@@ -232,7 +235,8 @@ bool graphics::paints_learn ( paint_program& into ) {
 
 			}
 
-			into.knobs.push ( paint_knob { each.name, each.offset, each.type.rows, each.type.rows >= 3 && each.name.ends ( "color" ) } );
+			for ( int32_t i = 0; i < stock::max ( each.count, 1 ); i++ )
+				into.knobs.push ( paint_knob { each.count > 1 ? stock::writer ( ).add ( each.name ).add ( "_" ).number ( i ).take ( ) : each.name, each.offset + i * 16, each.type.rows, each.type.rows >= 3 && each.name.ends ( "color" ) } );
 
 		}
 
@@ -547,6 +551,40 @@ int32_t graphics::paints_reload ( mesh_drawer& drawer, const stock::text& path )
 	}
 
 	return done;
+
+}
+
+void graphics::paints_unmet ( mesh_drawer& drawer ) {
+
+	switching_halt ( drawer );
+
+	for ( paint_slot& one : drawer.paints ) {
+
+		for ( int32_t i = one.pipelines.count ( ) - 1; i >= 0; i-- ) {
+
+			if ( !one.pipelines [ i ].plain->traced )
+				continue;
+
+			sampling_drop ( drawer.on, one.pipelines [ i ].own );
+			one.pipelines.remove ( i );
+
+		}
+
+		gpu::shader_destroy ( drawer.on, one.met );
+		one.met = gpu::shader ( );
+
+	}
+
+	for ( liquid_look& one : drawer.liquids ) {
+
+		if ( !one.traced )
+			continue;
+
+		liquids_drop ( drawer, one );
+		one.version = ~0ull;
+		one.traced = false;
+
+	}
 
 }
 

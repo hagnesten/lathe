@@ -159,6 +159,8 @@ namespace graphics {
 
 	int32_t paints_reload ( mesh_drawer& drawer, const stock::text& path );
 
+	void paints_unmet ( mesh_drawer& drawer );
+
 	void paints_end ( mesh_drawer& drawer );
 
 	void paints_values ( const paint_program& of, const models::material& look, stock::list < uint8_t >& out );

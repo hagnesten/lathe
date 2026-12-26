@@ -36,6 +36,7 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [testing.h](#testingh)
 - [ui.h](#uih)
 - [vectors.h](#vectorsh)
+- [water.h](#waterh)
 - [world.h](#worldh)
 
 ## animation.h
@@ -2335,6 +2336,26 @@ Clouds in the sky
 | `shadow` | `float` | `1.0f` | How far they keep the sun from what is below them (0.0 to 1.0) |
 | `steps` | `uint32_t` | `64` | In how many steps each line of sight is looked through; more is smoother and slower (8.0 to 256.0) |
 | `over` | `bool` | `true` | Clouds also hide solid things inside and behind them, for mountains and flying; off is faster |
+
+### water_3d
+
+Open water with waves: a pond, a lake or a sea to the horizon
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `color` | `vector4` | `{ 0.02f , 0.2f , 0.24f , 1.0f }` | What deep water looks like where light falls on it |
+| `clear` | `float` | `6.0f` | How many meters down it can be seen into (0.05 to 1000.0) |
+| `size` | `vector2` |  | Meters across along X and Z about the entity; 0 0 goes on to the horizon |
+| `height` | `float` | `0.6f` | Meters from the bottom to the top of its larger waves; 0 is a still surface (0.0 to 60.0) |
+| `length` | `float` | `24.0f` | Meters from one large wave to the next (0.5 to 600.0) |
+| `direction` | `float` | `0.0f` | Where the waves go, in degrees: 0 along +X, 90 along +Z |
+| `spread` | `float` | `0.5f` | How far waves stray from that direction: 0 all go one way, 1 every way (0.0 to 1.0) |
+| `steep` | `float` | `0.6f` | How sharp the tops of waves are (0.0 to 1.0) |
+| `ripples` | `float` | `0.5f` | How strong the small ripples are that only turn the light (0.0 to 1.0) |
+| `foam` | `float` | `0.5f` | How much foam steep waves leave (0.0 to 1.0) |
+| `shore` | `float` | `0.6f` | Up to what depth foam lies where water meets something, in meters; 0 lays none (0.0 to 20.0) |
+| `speed` | `float` | `1.0f` | How fast waves go; 1 is as fast as real ones (0.0 to 4.0) |
+| `seed` | `uint32_t` | `0` | Another number gives other waves of the same kind |
 
 ### beam_3d
 
@@ -5574,6 +5595,101 @@ A turn in 3D. `turn * vector` turns a vector, and `second * first` does one turn
 | `float angle ( quaternion other )` | The angle to another turn, in radians |
 | `quaternion slerp ( quaternion to, float amount )` | A turn part of the way to another, from 0 to 1, at an even pace |
 | `quaternion toward ( quaternion to, float step )` | Turns toward another by at most `step` radians |
+
+## water.h
+
+### water_wave
+
+One of the waves a `water_3d` is made of
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `across` | `float` | `0.0f` | How often it fits into the tile along X |
+| `along` | `float` | `0.0f` | How often it fits into the tile along Z |
+| `rises` | `float` | `0.0f` | How far it lifts the surface, in meters |
+| `turns` | `float` | `0.0f` | How often it passes while the tile of time lasts |
+
+### water_waves
+
+All waves of a `water_3d`, worked out once by `water_make`
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `rows` | `water_wave [ LATHE_WATER_WAVES ]` |  | The waves, longest first |
+| `sharp` | `float` | `0.0f` | How far they draw the surface together at their tops |
+
+### water_spot
+
+What the waves do to one place
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `moved` | `vector3` |  | How far the surface is moved from where it rests, in meters |
+| `facing` | `vector3` | `{ 0.0f , 1.0f , 0.0f }` | Which way the surface faces |
+
+### water_wrap
+
+```cpp
+double water_wrap ( double turns )
+```
+
+What is left of a number of turns without the whole ones
+
+### water_sine
+
+```cpp
+float water_sine ( double turns )
+```
+
+The sine of a number of turns, the same bits on every computer
+
+### water_chance
+
+```cpp
+float water_chance ( uint32_t seed, uint32_t step )
+```
+
+A number from 0 to 1 that depends on the seed and the step
+
+### water_whole
+
+```cpp
+float water_whole ( float value )
+```
+
+The nearest whole number
+
+### water_make
+
+```cpp
+water_waves water_make ( const water_3d& from )
+```
+
+Works out the waves of a `water_3d`
+
+### water_shift
+
+```cpp
+water_spot water_shift ( const water_waves& of, double x, double z, double seconds )
+```
+
+Where the waves take the point of the surface that rests at a place
+
+### water_at
+
+```cpp
+water_spot water_at ( const water_waves& of, double x, double z, double seconds )
+```
+
+What the surface is like straight above a place
+
+### water_height
+
+```cpp
+float water_height ( const water_3d& of, double x, double z, double seconds )
+```
+
+How far the surface is above or below its rest at a place and a time, in meters
 
 ## world.h
 

@@ -144,6 +144,8 @@ void graphics::materials_fill ( mesh_drawer& drawer, material_slot& made ) {
 
 	if ( made.finished )
 		finishes_fill ( drawer, made );
+	else if ( waters_look_is ( made.path ) )
+		waters_look ( water_item ( ), made.look );
 	else
 		made.failed = !models::material_load ( drawer.content_root, stock::text ( made.path.get ( ) ), made.look, made.files, made.problem );
 

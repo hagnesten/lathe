@@ -1991,13 +1991,13 @@
       <UniqueIdentifier>{47F2B588-945B-B652-892D-90C1F3E7F5E8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\chipping">
-      <UniqueIdentifier>{362FB000-A50F-3D76-B41E-FCC1334F66EB}</UniqueIdentifier>
+      <UniqueIdentifier>{C77E40BF-8199-67E5-098D-480C4E1DA0AD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\eclipses">
       <UniqueIdentifier>{8EDC08F4-F9F8-D2C1-7F46-88B7FC65737D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\flakes">
-      <UniqueIdentifier>{C9914002-979E-F5BC-EFB0-7AFA5FB942EE}</UniqueIdentifier>
+      <UniqueIdentifier>{DA987E43-41F3-3271-A182-048CB2F0C718}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\ledgers">
       <UniqueIdentifier>{DFA0D5D3-2F72-D6C8-F776-26F61D886798}</UniqueIdentifier>
@@ -2081,7 +2081,7 @@
       <UniqueIdentifier>{DC5F9D49-85B8-53BD-5205-4DAC6FCB6182}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\grounds">
-      <UniqueIdentifier>{49CA9AB9-F03C-160B-E262-2C453D4A83C8}</UniqueIdentifier>
+      <UniqueIdentifier>{A33804EC-8FCE-AC8C-8D46-05C92A8492C4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\hazes">
       <UniqueIdentifier>{047DCB7F-939D-E2F3-BA2F-D5D7F6A7F45C}</UniqueIdentifier>
@@ -2315,7 +2315,7 @@
       <UniqueIdentifier>{C4E1DDD7-5FEF-D5BD-454C-A8B837EF65FB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\stays">
-      <UniqueIdentifier>{2F15571C-A057-20D5-876E-A4DF10704181}</UniqueIdentifier>
+      <UniqueIdentifier>{07220CAB-751D-BC0C-4EC1-9B61D7B0AF83}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\steadying">
       <UniqueIdentifier>{CD9E9CB6-111C-0AC0-B3B6-601D19FABC5B}</UniqueIdentifier>
@@ -2390,10 +2390,10 @@
       <UniqueIdentifier>{522AFFD6-6F42-2C28-D1E4-00758028A7C9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\traced\sprouting">
-      <UniqueIdentifier>{7A1DB07E-179A-4619-DEB8-7EB8860D9E66}</UniqueIdentifier>
+      <UniqueIdentifier>{155286AE-7EE8-A9A0-61C8-615BC15A8442}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\traced\walking">
-      <UniqueIdentifier>{205B3CA5-FDAF-6214-7BD0-8C2F44A544B9}</UniqueIdentifier>
+      <UniqueIdentifier>{60BF2338-AA49-7816-DCDA-01AFC432EF49}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\trims">
       <UniqueIdentifier>{B4A5E3F8-F84F-7053-5A11-4BA0078DDCEE}</UniqueIdentifier>
@@ -2406,6 +2406,9 @@
     </Filter>
     <Filter Include="src\graphics\vistas">
       <UniqueIdentifier>{77D43FD1-A0A8-FBFC-BAFA-37354079EC58}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\waters">
+      <UniqueIdentifier>{F6AC24A2-7553-5019-2448-8D01160871CF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\wind">
       <UniqueIdentifier>{E6A7ACA4-8190-9767-1F2F-9EAC060A7F12}</UniqueIdentifier>
@@ -3146,7 +3149,7 @@
       <UniqueIdentifier>{858179A1-DFA3-F20A-B4B3-8DD1C86969F0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\flaking">
-      <UniqueIdentifier>{8F2CFC8C-F83E-A6A4-E088-B613CEDA0623}</UniqueIdentifier>
+      <UniqueIdentifier>{A9DC4F4D-48FE-8D2F-4BDD-1E2EAECF855F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\flesh">
       <UniqueIdentifier>{8B119DB4-EE01-3677-00DC-37DA5F1AA511}</UniqueIdentifier>
@@ -4762,6 +4765,9 @@
     <Filter Include="src\play\swaying">
       <UniqueIdentifier>{F84C9756-34CB-2D15-F010-176A3485C005}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\swelling">
+      <UniqueIdentifier>{0B732585-6ECF-3ABF-4322-1126A28D426B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\take_lines">
       <UniqueIdentifier>{E76A0221-FB6E-39EC-4037-B6F54074A745}</UniqueIdentifier>
     </Filter>
@@ -4815,6 +4821,9 @@
     </Filter>
     <Filter Include="src\play\watching">
       <UniqueIdentifier>{D6C06E55-141B-33FE-1B44-B4AB9384E3F8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\watering">
+      <UniqueIdentifier>{88A37798-2C90-BEFA-DB2D-9FBD4C29D05E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\wearing">
       <UniqueIdentifier>{A80807AF-43C4-97BB-80F9-2D09C55158F9}</UniqueIdentifier>
@@ -9225,6 +9234,9 @@
     <ClCompile Include="src\graphics\vistas\vistas.cpp">
       <Filter>src\graphics\vistas</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\waters\waters.cpp">
+      <Filter>src\graphics\waters</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\wind\wind.cpp">
       <Filter>src\graphics\wind</Filter>
     </ClCompile>
@@ -11280,6 +11292,9 @@
     <ClCompile Include="src\play\swaying\swaying.cpp">
       <Filter>src\play\swaying</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\swelling\swelling.cpp">
+      <Filter>src\play\swelling</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\take_lines\take_lines.cpp">
       <Filter>src\play\take_lines</Filter>
     </ClCompile>
@@ -11333,6 +11348,9 @@
     </ClCompile>
     <ClCompile Include="src\play\watching\watching.cpp">
       <Filter>src\play\watching</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\watering\watering.cpp">
+      <Filter>src\play\watering</Filter>
     </ClCompile>
     <ClCompile Include="src\play\wearing\wearing.cpp">
       <Filter>src\play\wearing</Filter>
@@ -13452,6 +13470,9 @@
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\vectors.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\lathe\water.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
     <ClInclude Include="sdk\lathe\world.h">
@@ -15647,6 +15668,9 @@
     <ClInclude Include="src\graphics\vistas\vistas.h">
       <Filter>src\graphics\vistas</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\waters\waters.h">
+      <Filter>src\graphics\waters</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\wind\wind.h">
       <Filter>src\graphics\wind</Filter>
     </ClInclude>
@@ -17768,6 +17792,9 @@
     <ClInclude Include="src\play\swaying\swaying.h">
       <Filter>src\play\swaying</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\swelling\swelling.h">
+      <Filter>src\play\swelling</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\take_lines\take_lines.h">
       <Filter>src\play\take_lines</Filter>
     </ClInclude>
@@ -17821,6 +17848,9 @@
     </ClInclude>
     <ClInclude Include="src\play\watching\watching.h">
       <Filter>src\play\watching</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\watering\watering.h">
+      <Filter>src\play\watering</Filter>
     </ClInclude>
     <ClInclude Include="src\play\wearing\wearing.h">
       <Filter>src\play\wearing</Filter>

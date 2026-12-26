@@ -34,6 +34,7 @@
 #include "storage.h"
 #include "links.h"
 #include "rays.h"
+#include "water.h"
 #include "chance.h"
 #include "interface.h"
 #include "rotations.h"

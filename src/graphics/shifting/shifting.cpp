@@ -84,6 +84,9 @@ bool graphics::shifting_read ( void* context, const char* name, const char* from
 
 	path = stock::text ( name );
 
+	if ( waters_code ( path, source ) )
+		return true;
+
 	if ( !( path == SHIFTING_BUILT_IN ) )
 		return paints_file_read ( *static_cast < paint_program* > ( context ), path, source );
 
@@ -485,7 +488,7 @@ bool graphics::shifting_one ( mesh_drawer& drawer, gpu::commands list, const mes
 	knobs.from = static_cast < uint32_t > ( points_at / 8 );
 	knobs.count = static_cast < uint32_t > ( size / SHIFTING_POINT_BYTES );
 	knobs.into = static_cast < uint32_t > ( made.offset / 8 );
-	knobs.step = stock::max ( across, 0.0001f ) * SHIFTING_STEP;
+	knobs.step = waters_grid_is ( item.file ) ? WATERS_CELL * 0.5f : stock::max ( across, 0.0001f ) * SHIFTING_STEP;
 	knobs.time = state.time;
 	stock::bytes_copy ( knobs.own, item.own, sizeof ( knobs.own ) );
 

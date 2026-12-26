@@ -18,6 +18,13 @@ namespace physics {
 
 	};
 
+	struct zone_swell {
+
+		const void* of = nullptr;
+		bool ( *height ) ( const void* of, double x, double z, float ago, float& out ) = nullptr;
+
+	};
+
 	struct zone {
 
 		zone_kind kind = zone_kind::PUSH;
@@ -39,6 +46,7 @@ namespace physics {
 		float turn_drag = 0.0f;
 		float reach = 0.0f;
 		float outward = 0.0f;
+		zone_swell swell;
 
 	};
 
@@ -51,6 +59,8 @@ namespace physics {
 	void zones_wake ( space& in, const zone& of );
 
 	void zones_wake_box ( space& in, int32_t frame, const bounds& box );
+
+	bool zones_swelled ( const body& one, const zone& of, float step, water_line& line, stock::vector3& flow );
 
 	void zones_run ( space& in, const zone& of, float step );
 

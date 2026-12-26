@@ -2349,16 +2349,16 @@
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\chipping\chipping.cpp">
-      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\eclipses\eclipses.cpp">
       <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\flakes\flakes.cpp">
-      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\ledgers\ledgers.cpp">
       <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
@@ -2458,443 +2458,447 @@
     </ClCompile>
     <ClCompile Include="src\graphics\grading\grading.cpp">
       <lathe_part>src/graphics/encoding/encoding.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\graining\graining.cpp">
       <lathe_part>src/graphics/encoding/encoding.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\graph\graph.cpp">
       <lathe_part>src/graphics/encoding/encoding.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\grounds\grounds.cpp">
-      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/encoding/encoding.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\hazes\hazes.cpp">
       <lathe_part>src/graphics/encoding/encoding.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\herding\herding.cpp">
       <lathe_part>src/graphics/encoding/encoding.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\holding\holding.cpp">
       <lathe_part>src/graphics/encoding/encoding.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\holes\holes.cpp">
       <lathe_part>src/graphics/encoding/encoding.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\hulls\hulls.cpp">
-      <lathe_part>src/graphics/encoding/encoding.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\inking\inking.cpp">
-      <lathe_part>src/graphics/encoding/encoding.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\instances\instances.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\lamps\lamps.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\lampshades\lampshades.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\layering\layering.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\lens\lens.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\lensing\lensing.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\lighting\lighting.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\liquids\liquids.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\living\living.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\lobes\lobes.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\marking\marking.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\materials\materials.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\meshes\meshes.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\mirrors\mirrors.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\mixing\mixing.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\nights\nights.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\notes\notes.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\overlaps\overlaps.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\packing\packing.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\packs\packs.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\pages\pages.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\paints\paints.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\palettes\palettes.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\panels\panels.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\pictures\pictures.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\pieces\pieces.cpp">
-      <lathe_part>src/graphics/instances/instances.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\post\post.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\priming\priming.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\probing\probing.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\puffs\puffs.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\rations\rations.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\readying\readying.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\reflections\reflections.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\repeats\repeats.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\resolving\resolving.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\reveals\reveals.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\ribbons\ribbons.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\sampling\sampling.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\scaling\scaling.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\shaders\shaders.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\shadows\shadows.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\shaped\shaped.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/herding/herding.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\shapes\shapes.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\sheaves\sheaves.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\sheets\sheets.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\shelves\shelves.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\shifting\shifting.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\shines\shines.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\showing\showing.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\shrouding\shrouding.cpp">
-      <lathe_part>src/graphics/post/post.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\sights\sights.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\silvers\silvers.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\skies\skies.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\skinning\skinning.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\slices\slices.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\slides\slides.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\snapping\snapping.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\softening\softening.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\softness\softness.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\solids\solids.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\splats\laying\laying.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\splats\ordering\ordering.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\splats\sketching\sketching.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\splats\stowing\stowing.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\splats\veils\veils.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\spreading\spreading.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\sprites\sprites.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\standing\standing.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\stays\stays.cpp">
-      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\steadying\steadying.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\stencils\stencils.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/shifting/shifting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\stills\developing\developing.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\stills\gathering\gathering.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\stills\looks\looks.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\stills\paths\paths.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\stills\scenes\scenes.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\streaks\streaks.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\surrounds\surrounds.cpp">
-      <lathe_part>src/graphics/sights/sights.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\switching\switching.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\texels\texels.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\around\around.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\bending\bending.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\blowing\blowing.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\creasing\creasing.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\lamping\lamping.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\meeting\meeting.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\pools\pools.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\relighting\relighting.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\settling\settling.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\sheeting\sheeting.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\sources\sources.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\sprouting\sprouting.cpp">
-      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\traced\walking\walking.cpp">
-      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/sampling/sampling.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\trims\trims.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/trims/trims.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\turning\turning.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/trims/trims.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\vision\vision.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/trims/trims.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\vistas\vistas.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/shapes/shapes.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/stills/developing/developing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/trims/trims.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\graphics\waters\waters.cpp">
+      <lathe_part>src/graphics/waters/waters.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/trims/trims.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\wind\wind.cpp">
-      <lathe_part>src/graphics/switching/switching.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/wind/wind.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/waters/waters.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/trims/trims.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\gui\audit\audit.cpp">
       <lathe_part>src/gui/audit/audit.cpp</lathe_part>
@@ -3769,8 +3773,8 @@
       <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\flaking\flaking.cpp">
-      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+      <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
+      <lathe_quick_part>src/models/alembic/archive/archive.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\models\flesh\flesh.cpp">
       <lathe_part>src/models/fbx/ascii/ascii.cpp</lathe_part>
@@ -5632,6 +5636,10 @@
       <lathe_part>src/play/storing/storing.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\play\swelling\swelling.cpp">
+      <lathe_part>src/play/storing/storing.cpp</lathe_part>
+      <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\play\take_lines\take_lines.cpp">
       <lathe_part>src/play/storing/storing.cpp</lathe_part>
       <lathe_quick_part>src/play/probing/probing.cpp</lathe_quick_part>
@@ -5689,39 +5697,43 @@
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\valuing\valuing.cpp">
-      <lathe_part>src/play/storing/storing.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\vehicle_lines\vehicle_lines.cpp">
-      <lathe_part>src/play/storing/storing.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\vehicles\vehicles.cpp">
-      <lathe_part>src/play/storing/storing.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\watching\watching.cpp">
-      <lathe_part>src/play/storing/storing.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
+      <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\play\watering\watering.cpp">
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\wearing\wearing.cpp">
-      <lathe_part>src/play/storing/storing.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\wiring\wiring.cpp">
-      <lathe_part>src/play/wiring/wiring.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\zone_lines\zone_lines.cpp">
-      <lathe_part>src/play/wiring/wiring.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\zones\zones.cpp">
-      <lathe_part>src/play/wiring/wiring.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\play\zoning\zoning.cpp">
-      <lathe_part>src/play/wiring/wiring.cpp</lathe_part>
+      <lathe_part>src/play/valuing/valuing.cpp</lathe_part>
       <lathe_quick_part>src/play/taking/taking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\asking\asking.cpp">
@@ -8416,6 +8428,7 @@
     <ClInclude Include="sdk\lathe\testing.h" />
     <ClInclude Include="sdk\lathe\ui.h" />
     <ClInclude Include="sdk\lathe\vectors.h" />
+    <ClInclude Include="sdk\lathe\water.h" />
     <ClInclude Include="sdk\lathe\world.h" />
     <ClInclude Include="src\animation\affine\affine.h" />
     <ClInclude Include="src\animation\bones\bones.h" />
@@ -9147,6 +9160,7 @@
     <ClInclude Include="src\graphics\turning\turning.h" />
     <ClInclude Include="src\graphics\vision\vision.h" />
     <ClInclude Include="src\graphics\vistas\vistas.h" />
+    <ClInclude Include="src\graphics\waters\waters.h" />
     <ClInclude Include="src\graphics\wind\wind.h" />
     <ClInclude Include="src\gui\audit\audit.h" />
     <ClInclude Include="src\gui\game\controls\controls.h" />
@@ -9854,6 +9868,7 @@
     <ClInclude Include="src\play\surfacing\surfacing.h" />
     <ClInclude Include="src\play\surrounding\surrounding.h" />
     <ClInclude Include="src\play\swaying\swaying.h" />
+    <ClInclude Include="src\play\swelling\swelling.h" />
     <ClInclude Include="src\play\take_lines\take_lines.h" />
     <ClInclude Include="src\play\taking\taking.h" />
     <ClInclude Include="src\play\taping\taping.h" />
@@ -9872,6 +9887,7 @@
     <ClInclude Include="src\play\vehicle_lines\vehicle_lines.h" />
     <ClInclude Include="src\play\vehicles\vehicles.h" />
     <ClInclude Include="src\play\watching\watching.h" />
+    <ClInclude Include="src\play\watering\watering.h" />
     <ClInclude Include="src\play\wearing\wearing.h" />
     <ClInclude Include="src\play\wiring\wiring.h" />
     <ClInclude Include="src\play\zone_lines\zone_lines.h" />

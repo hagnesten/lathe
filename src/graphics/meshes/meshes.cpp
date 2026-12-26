@@ -1781,6 +1781,11 @@ void graphics::meshes_follow ( mesh_drawer& drawer ) {
 
 void graphics::meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made ) {
 
+	bool water = waters_grid_is ( made.path );
+
+	if ( water )
+		waters_grid ( made.data );
+
 	made.failed = made.data.vertices.empty ( ) && !models::model_load ( meshes_path ( drawer, stock::text ( made.path.get ( ) ) ), made.data, made.problem );
 
 	if ( made.failed )
@@ -1789,8 +1794,13 @@ void graphics::meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made ) {
 	if ( made.failed )
 		return;
 
-	models::cores_find ( made.data, made.cores );
-	models::coarsening_levels ( made.data );
+	if ( !water ) {
+
+		models::cores_find ( made.data, made.cores );
+		models::coarsening_levels ( made.data );
+
+	}
+
 	meshes_file_make ( drawer, made );
 
 }

@@ -23,13 +23,13 @@ void workshop::making_register ( action_registry& registry ) {
 		{
 			.name = "entity_create_3d",
 			.title = "Create 3D object",
-			.description = "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a sun that follows a date and an hour with the moon and stars after it, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, a sky of real air that follows the sun, an upright sprite card, a light wind for materials that sway, fog, mist in one place, clouds in the sky, a room that is mirrored in and lights what is inside it, an upright mirror, a cable that hangs between two points under it, a decal lying on the ground, a scan of splats or points, a zone that changes how cameras inside it look, gravity of the scene's own, or a note that only the editor shows. It is selected and is one step.",
+			.description = "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a sun that follows a date and an hour with the moon and stars after it, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, a sky of real air that follows the sun, an upright sprite card, a light wind for materials that sway, fog, mist in one place, clouds in the sky, open water with waves, a room that is mirrored in and lights what is inside it, an upright mirror, a cable that hangs between two points under it, a decal lying on the ground, a scan of splats or points, or a zone that changes how cameras inside it look. It is selected and is one step.",
 			.menu = "Entity/3D object",
-			.keywords = "cube sphere plane cylinder cone capsule pill torus ring donut card leaf grass camera light sun point spot area lamp bulb torch panel softbox window sky skybox air atmosphere sunset dusk day night moon stars time hour date sprite card billboard wind breeze fog mist cloud clouds overcast weather surround mirror reflection probe room bounce interior cable line wire pipe hose tube decal mark stain poster scan splat gaussian point cloud lidar zone volume post look gravity physics settings note comment remark mesh solid primitive add new",
+			.keywords = "cube sphere plane cylinder cone capsule pill torus ring donut card leaf grass camera light sun point spot area lamp bulb torch panel softbox window sky skybox air atmosphere sunset dusk day night moon stars time hour date sprite card billboard wind breeze fog mist cloud clouds overcast weather water sea ocean lake pond river waves surround mirror reflection probe room bounce interior cable line wire pipe hose tube decal mark stain poster scan splat gaussian point cloud lidar zone volume post look mesh solid primitive add new",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = making_object,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a solid, a 3D camera, a sun (light), a sun with a date and an hour (day), a point light, a spot light, an area light, a sky, a sky of real air (open_air), a sprite card, the wind, fog, mist in one place, clouds, a room that lights and mirrors (surround), a flat mirror, a cable, a decal, a scan (Gaussian splats or points, from a file picked afterwards), a zone of its own look, the scene's own gravity or a note for the people who make the game", .required = true, .choices = "cube sphere plane cylinder cone capsule torus card camera light day point_light spot_light area_light sky open_air sprite wind fog mist clouds surround mirror cable decal scan zone gravity note" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a solid, a 3D camera, a sun (light), a sun with a date and an hour (day), a point light, a spot light, an area light, a sky, a sky of real air (open_air), a sprite card, the wind, fog, mist in one place, clouds, open water with waves (water), a room that lights and mirrors (surround), a flat mirror, a cable, a decal, a scan (Gaussian splats or points, from a file picked afterwards) or a zone of its own look", .required = true, .choices = "cube sphere plane cylinder cone capsule torus card camera light day point_light spot_light area_light sky open_air sprite wind fog mist clouds water surround mirror cable decal scan zone" },
 				parent
 			}
 		},
@@ -147,6 +147,7 @@ workshop::making_starter workshop::making_solid_starter ( const char* kind ) {
 		{ "fog", "\"Fog\"", { { "position.value", "0 0 0" }, { "fog_3d.density", "0.02" } } },
 		{ "mist", "\"Mist\"", { { "position.value", "0 1 0" }, { "mist_3d.density", "0.3" } } },
 		{ "clouds", "\"Clouds\"", { { "position.value", "0 0 0" }, { "cloud_3d.cover", "0.5" } } },
+		{ "water", "\"Water\"", { { "position.value", "0 0 0" }, { "water_3d.height", "0.6" } } },
 		{ "surround", "\"Surround\"", { { "position.value", "0 2 0" }, { "surround_3d.size", "10 4 10" } } },
 		{
 			"mirror",
@@ -192,7 +193,7 @@ bool workshop::making_fields ( action_context& at, const making_starter& from, u
 
 bool workshop::making_airy ( const char* kind ) {
 
-	const char* airy [ ] = { "day", "sky", "open_air", "wind", "fog", "mist", "clouds" };
+	const char* airy [ ] = { "day", "sky", "open_air", "wind", "fog", "mist", "clouds", "water" };
 
 	for ( const char* one : airy )
 		if ( stock::equal ( kind, one ) )

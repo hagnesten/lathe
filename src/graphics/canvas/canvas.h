@@ -78,6 +78,7 @@ namespace graphics {
 		stock::list < living_item > living;
 		stock::list < splat_item > splats;
 		stock::list < herd_item > herds;
+		stock::list < water_item > waters;
 		bool deep_filters = false;
 		bool mark_filters = false;
 		bool outlined = false;

@@ -9,6 +9,7 @@
 #include "physics/dynamics/space/space.h"
 #include "physics/dynamics/zones/zones.h"
 #include "play/strands/strands.h"
+#include "play/swelling/swelling.h"
 
 #define SHARING_TYPES 19
 
@@ -117,6 +118,7 @@ namespace play {
 		stock::list < shared_rope > ropes;
 		stock::list < uint8_t > roped;
 		stock::list < physics::zone > zones;
+		stock::list < swell > swells;
 		stock::list < uint64_t > zone_marks;
 		stock::list < shared_frame > frames;
 		stock::list < int32_t > grounds;

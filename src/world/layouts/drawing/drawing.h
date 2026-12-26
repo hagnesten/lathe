@@ -447,6 +447,26 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::water_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::water_3d, color, .color = true, .tip = "What deep water looks like where light falls on it" ),
+		ROWS_FIELD ( lathe::water_3d, clear, .least = 0.05, .most = 1000.0, .tip = "How many meters down it can be seen into" ),
+		ROWS_FIELD ( lathe::water_3d, size, .tip = "Meters across along X and Z about the entity; 0 0 goes on to the horizon" ),
+		ROWS_FIELD ( lathe::water_3d, height, .least = 0.0, .most = 60.0, .tip = "Meters from the bottom to the top of its larger waves; 0 is a still surface" ),
+		ROWS_FIELD ( lathe::water_3d, length, .least = 0.5, .most = 600.0, .tip = "Meters from one large wave to the next" ),
+		ROWS_FIELD ( lathe::water_3d, direction, .tip = "Where the waves go, in degrees: 0 along +X, 90 along +Z" ),
+		ROWS_FIELD ( lathe::water_3d, spread, .least = 0.0, .most = 1.0, .tip = "How far waves stray from that direction: 0 all go one way, 1 every way" ),
+		ROWS_FIELD ( lathe::water_3d, steep, .least = 0.0, .most = 1.0, .tip = "How sharp the tops of waves are" ),
+		ROWS_FIELD ( lathe::water_3d, ripples, .least = 0.0, .most = 1.0, .tip = "How strong the small ripples are that only turn the light" ),
+		ROWS_FIELD ( lathe::water_3d, foam, .least = 0.0, .most = 1.0, .tip = "How much foam steep waves leave" ),
+		ROWS_FIELD ( lathe::water_3d, shore, .least = 0.0, .most = 20.0, .tip = "Up to what depth foam lies where water meets something, in meters; 0 lays none" ),
+		ROWS_FIELD ( lathe::water_3d, speed, .least = 0.0, .most = 4.0, .tip = "How fast waves go; 1 is as fast as real ones" ),
+		ROWS_FIELD ( lathe::water_3d, seed, .tip = "Another number gives other waves of the same kind" ),
+		ROWS_FIELD ( lathe::water_3d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::beam_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::beam_3d, sun, .least = 0.0, .most = 10.0, .tip = "How brightly the sun shows in the fog" ),

@@ -196,6 +196,7 @@ constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 	{ "Fog", gui::glyph::FOG },
 	{ "Mist", gui::glyph::MIST },
 	{ "Clouds", gui::glyph::CLOUD },
+	{ "Water", gui::glyph::WATER },
 	{ "Surround", gui::glyph::SURROUND },
 	{ "Decal", gui::glyph::DECAL },
 	{ "Scan", gui::glyph::POINTS },

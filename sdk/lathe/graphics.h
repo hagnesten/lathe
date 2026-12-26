@@ -1347,6 +1347,25 @@ namespace lathe {
 
 	};
 
+	struct water_3d {
+
+		vector4 color = { 0.02f, 0.2f, 0.24f, 1.0f };
+		float clear = 6.0f;
+		vector2 size;
+		float height = 0.6f;
+		float length = 24.0f;
+		float direction = 0.0f;
+		float spread = 0.5f;
+		float steep = 0.6f;
+		float ripples = 0.5f;
+		float foam = 0.5f;
+		float shore = 0.6f;
+		float speed = 1.0f;
+		uint32_t seed = 0;
+		bool spare [ 4 ] = { };
+
+	};
+
 	struct beam_3d {
 
 		float sun = 1.0f;
