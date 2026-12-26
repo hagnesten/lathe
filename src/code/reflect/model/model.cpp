@@ -873,7 +873,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 						"lathe::position", "lathe::rotation", "lathe::scale", "lathe::position_2d", "lathe::rotation_2d", "lathe::scale_2d", "lathe::parent", "lathe::children", "lathe::enclosure", "lathe::handover_2d",
 						"lathe::rigid_body_3d", "lathe::rigid_body_2d", "lathe::collider_3d", "lathe::collider_2d", "lathe::plane_3d", "lathe::tile_map_2d", "lathe::flatten_3d", "lathe::outline_2d", "lathe::heights_3d", "lathe::broken_3d", "lathe::voxels_3d",
-						"lathe::conveyor_3d", "lathe::conveyor_2d", "lathe::one_way_3d", "lathe::one_way_2d", "lathe::force_zone_3d", "lathe::force_zone_2d", "lathe::mesh_3d", "lathe::model_3d", "lathe::physics_settings", "lathe::tick",
+						"lathe::conveyor_3d", "lathe::conveyor_2d", "lathe::one_way_3d", "lathe::one_way_2d", "lathe::force_zone_3d", "lathe::force_zone_2d", "lathe::mesh_3d", "lathe::model_3d", "lathe::physics_settings", "lathe::scene_physics", "lathe::tick",
 						"lathe::skeleton_3d", "lathe::animator_3d", "lathe::pace_3d", "lathe::rig_3d", "lathe::stances_3d", "lathe::legs_3d", "lathe::feet_3d", "lathe::ik_3d", "lathe::tie_3d", "lathe::net_entity", "lathe::net_lent", "lathe::net_ahead"
 
 					};
