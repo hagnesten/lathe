@@ -255,7 +255,7 @@ int32_t code::statements_tuple_size ( translation& t, int32_t type, int32_t plac
 	whole.type = type;
 
 	int32_t made = statements_std_class ( t, "tuple_size", &whole, 1, place );
-	int32_t found = made < 0 ? -1 : scopes_find ( t, t.records [ made ].members, names_intern ( t.names, "value" ) );
+	int32_t found = made < 0 ? -1 : scopes_find_here ( t, t.records [ made ].members, names_intern ( t.names, "value" ) );
 
 	if ( found < 0 )
 		return -1;

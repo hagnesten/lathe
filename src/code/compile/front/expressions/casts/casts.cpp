@@ -339,6 +339,19 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t given,
 	if ( types_kind ( t.types, given ) == type_kind::AUTO && guides_class ( t, given ) < 0 )
 		return expressions_decay_copy ( t, given, place );
 
+	if ( types_kind ( t.types, given ) == type_kind::VOID && ( ( read_mark ( t, "(" ) && read_mark ( t, ")", 1 ) ) || ( read_mark ( t, "{" ) && read_mark ( t, "}", 1 ) ) ) ) {
+
+		operand made;
+
+		t.at += 2;
+		made.kind = operand_kind::VALUE;
+		made.type = types_builtin ( type_kind::VOID );
+		made.place = place;
+
+		return made;
+
+	}
+
 	if ( read_mark ( t, "{" ) ) {
 
 		type = guides_ahead ( t, given, place );
