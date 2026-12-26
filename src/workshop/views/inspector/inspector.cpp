@@ -193,7 +193,7 @@ void workshop::views_inspector_pattern ( shell& made, stock::text& pending ) {
 	gui::align ( ui, row, gui::node_align::CENTER );
 	gui::size ( ui, row, 0.0f, INSPECTOR_HEADER );
 
-	int32_t name = gui::label ( ui, "Pattern", gui::tone::TEXT_DIM );
+	int32_t name = gui::label ( ui, shown.scene ? "Scene" : "Pattern", gui::tone::TEXT_DIM );
 
 	gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
 	gui::keep_start ( ui, name );
@@ -209,13 +209,13 @@ void workshop::views_inspector_pattern ( shell& made, stock::text& pending ) {
 
 	gui::align ( ui, tools, gui::node_align::CENTER );
 
-	if ( shell_icon_tool ( made, "Revert this entity to the pattern", "pattern_revert", gui::glyph::UNDO, gui::tone::NONE, !shown.changed.empty ( ) && !shown.path.empty ( ) ) )
+	if ( shell_icon_tool ( made, shown.scene ? "Revert this entity to its scene" : "Revert this entity to the pattern", "pattern_revert", gui::glyph::UNDO, gui::tone::NONE, !shown.changed.empty ( ) && !shown.path.empty ( ) ) )
 		pending = action_line ( "pattern_revert" ).entity ( "id", made.selected ).take ( );
 
-	if ( shell_icon_tool ( made, "Apply the copy's changes to the pattern", "pattern_apply", gui::glyph::SAVE, gui::tone::NONE, shown.copy_changed && !shown.path.empty ( ) ) )
+	if ( shell_icon_tool ( made, shown.scene ? "Apply the copy's changes to its scene" : "Apply the copy's changes to the pattern", "pattern_apply", gui::glyph::SAVE, gui::tone::NONE, shown.copy_changed && !shown.path.empty ( ) ) )
 		pending = action_line ( "pattern_apply" ).entity ( "id", made.selected ).take ( );
 
-	if ( shell_icon_tool ( made, "Unpack: stop following the pattern", "pattern_unpack", gui::glyph::LINK, gui::tone::NONE ) )
+	if ( shell_icon_tool ( made, shown.scene ? "Unpack: stop following the scene" : "Unpack: stop following the pattern", "pattern_unpack", gui::glyph::LINK, gui::tone::NONE ) )
 		pending = action_line ( "pattern_unpack" ).entity ( "id", made.selected ).take ( );
 
 	gui::end ( ui );
@@ -228,7 +228,7 @@ bool workshop::views_inspector_revert ( shell& made, const char* path, stock::te
 	if ( made.pattern.entity == 0 || made.pattern.path.empty ( ) || !patterning_changed ( made.pattern, path ) )
 		return false;
 
-	if ( shell_icon_tool ( made, "Changed from the pattern; revert", "pattern_revert", gui::glyph::UNDO, gui::tone::MARK ) )
+	if ( shell_icon_tool ( made, made.pattern.scene ? "Changed from its scene; revert" : "Changed from the pattern; revert", "pattern_revert", gui::glyph::UNDO, gui::tone::MARK ) )
 		pending = action_line ( "pattern_revert" ).entity ( "id", made.selected ).text ( "path", path ).take ( );
 
 	return true;

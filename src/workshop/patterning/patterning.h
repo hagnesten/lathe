@@ -6,6 +6,7 @@
 #include "world/patterns/patterns.h"
 #include "workshop/actions/actions.h"
 
+#define PATTERNING_COPIED "pattern_member.pattern"
 #define PATTERNING_FOLLOWED "every copy already follows its file"
 
 namespace workshop {
@@ -58,6 +59,8 @@ namespace workshop {
 
 	bool patterning_take ( const stock::text& root, pattern_shelf& out, const stock::text& path, stock::text& why );
 
+	bool patterning_read ( pattern_shelf& out, const stock::text& path, const stock::text& letters, stock::text& why );
+
 	bool patterning_scenes ( action_context& at, pattern_shelf& out, const stock::text& scene, stock::text& why );
 
 	bool patterning_fits ( action_context& at, const pattern_shelf& shelf, const stock::text& path, uint32_t into, stock::text& why );
@@ -109,5 +112,7 @@ namespace workshop {
 	bool patterning_used ( const document& doc );
 
 	void patterning_settle ( pattern_shelf& shelf );
+
+	void patterning_fresh ( document& doc, project& game, stock::list < world::pattern_file >& out );
 
 }

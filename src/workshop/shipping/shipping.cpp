@@ -1,5 +1,6 @@
 #include "workshop/shipping/shipping.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/patterning/patterning.h"
 #include "workshop/querying/querying.h"
 #include "world/scenes/scenes.h"
 #include "code/build/driver/driver.h"
@@ -137,6 +138,14 @@ bool workshop::shipping_game ( action_context& at, const action_values& given, a
 		return false;
 
 	}
+
+	const stock::text home = patterning_home ( at, at.doc->scene );
+
+	patterning_fresh ( *at.doc, *at.game, asked.fresh );
+
+	for ( const world::pattern_file& file : asked.fresh )
+		if ( file.name == home )
+			asked.scene_text = file.letters;
 
 	ship::ship_result made;
 	int64_t began = os::clock_now ( );

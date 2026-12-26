@@ -26,6 +26,7 @@
 #include "play/flattening/handover/handover.h"
 #include "world/cells/cells.h"
 #include "world/lines/lines.h"
+#include "world/nesting/nesting.h"
 #include "world/queries/queries.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
@@ -142,6 +143,10 @@ bool play::bodies_scene_physics ( const world::world& in, lathe::scene_physics& 
 		for ( int32_t i = 0; i < chunk.count; i++ ) {
 
 			world::entity one = chunk.ids [ i ];
+
+			if ( world::nesting_under ( in, one ) )
+				continue;
+
 			uint32_t scene = world::scene_of ( in, one );
 			uint32_t best = first.valid ( ) ? world::scene_of ( in, first ) : 0;
 

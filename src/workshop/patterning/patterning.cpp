@@ -230,7 +230,6 @@ bool workshop::patterning_open ( action_context& at, pattern_shelf& out, stock::
 bool workshop::patterning_take ( const stock::text& root, pattern_shelf& out, const stock::text& path, stock::text& why ) {
 
 	stock::list < uint8_t > bytes;
-	pattern_source source;
 
 	if ( os::file_load ( stock::path_join ( root, path ), bytes ) != os::file_error::NONE ) {
 
@@ -240,8 +239,16 @@ bool workshop::patterning_take ( const stock::text& root, pattern_shelf& out, co
 
 	}
 
+	return patterning_read ( out, path, stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ), why );
+
+}
+
+bool workshop::patterning_read ( pattern_shelf& out, const stock::text& path, const stock::text& letters, stock::text& why ) {
+
+	pattern_source source;
+
 	source.path = path;
-	source.file = stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+	source.file = letters;
 
 	if ( !world::patterns_add ( out.library, path.get ( ), source.file.get ( ), source.file.size ( ), why ) ) {
 
@@ -1084,5 +1091,62 @@ bool workshop::patterning_refresh ( action_context& at, const action_values&, ac
 	out.message = said.take ( );
 
 	return true;
+
+}
+
+void workshop::patterning_fresh ( document& doc, project& game, stock::list < world::pattern_file >& out ) {
+
+	action_context at;
+	pattern_shelf shelf;
+	stock::text root = browsing_root ( game );
+	stock::text why;
+	stock::list < os::folder_entry > entries;
+
+	at.doc = &doc;
+	at.game = &game;
+	out.clear ( );
+	world::patterns_start ( shelf.library, *doc.in, world::scenes_new_id ( *doc.in, *doc.set ) );
+	os::folder_walk ( root, entries );
+
+	const stock::text home = patterning_home ( at, doc.scene );
+
+	for ( const os::folder_entry& entry : entries ) {
+
+		stock::list < uint8_t > bytes;
+		stock::lines_writer now;
+		stock::text path;
+		stock::text letters;
+		bool pattern = entry.name.ends ( PATTERNS_EXTENSION );
+
+		if ( entry.folder || ( !pattern && !entry.name.ends ( NESTING_EXTENSION ) ) || !making_relative ( root, entry.name, path ) )
+			continue;
+
+		if ( path == home ) {
+
+			world::scenes_save ( *doc.in, doc.scene, now );
+			letters = stock::text ( now.out.get ( ), now.out.size ( ) );
+
+		} else if ( os::file_load ( stock::path_join ( root, path ), bytes ) == os::file_error::NONE )
+			letters = stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+		if ( ( pattern || letters.find ( PATTERNING_COPIED ) >= 0 ) && !patterning_read ( shelf, path, letters, why ) && shelf.library.entries.count ( ) > shelf.sources.count ( ) )
+			return;
+
+	}
+
+	if ( !patterning_scenes ( at, shelf, stock::text ( ), why ) )
+		return;
+
+	world::nesting_follow ( *shelf.library.store );
+	patterning_settle ( shelf );
+
+	for ( const pattern_source& source : shelf.sources ) {
+
+		stock::text now = patterning_text ( shelf, source.path.get ( ) );
+
+		if ( !( now == source.loaded ) )
+			world::patterns_file ( out, source.path, now );
+
+	}
 
 }

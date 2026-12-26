@@ -8,6 +8,7 @@
 #include "workshop/logbook/logbook.h"
 #include "workshop/making/making.h"
 #include "workshop/networking/networking.h"
+#include "workshop/patterning/patterning.h"
 #include "workshop/project/project.h"
 #include "workshop/selecting/selecting.h"
 #include "world/lines/lines.h"
@@ -536,6 +537,18 @@ void workshop::playing_stock ( document& doc, const stock::text& root ) {
 
 }
 
+void workshop::playing_freshen ( document& doc, project& game ) {
+
+	stock::list < world::pattern_file > fresh;
+
+	playing_stock ( doc, browsing_root ( game ) );
+	patterning_fresh ( doc, game, fresh );
+
+	for ( const world::pattern_file& file : fresh )
+		play::stocking_offer ( *doc.in, file.name, file.letters );
+
+}
+
 bool workshop::playing_begin ( action_context& at, const network_setup* online, action_result& out ) {
 
 	bool started = false;
@@ -543,7 +556,7 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 	playing_sounds ( at );
 
 	if ( at.game )
-		playing_stock ( *at.doc, browsing_root ( *at.game ) );
+		playing_freshen ( *at.doc, *at.game );
 
 	if ( !bindings_play ( at.game, *at.play, out.message ) )
 		return false;

@@ -15,11 +15,13 @@
 #include "content/parts/parts.h"
 #include "ship/history/history.h"
 #include "ship/manifest/manifest.h"
+#include "world/world/world.h"
 
 #define BUNDLE_MODULE "game"
 #define BUNDLE_CHECK_TICKS 60
 #define BUNDLE_MODEL_FIELD "model_3d.path"
 #define BUNDLE_MODELS "models"
+#define BUNDLE_FRESH "fresh"
 #define BUNDLE_STRINGS "strings"
 #define BUNDLE_SERVER "-server"
 #define BUNDLE_LEVELS "levels"
@@ -56,6 +58,7 @@ namespace ship {
 		stock::list < content::game_part > parts;
 		stock::list < content::intro_film > intros;
 		stock::list < stock::text > tags;
+		stock::list < world::pattern_file > fresh;
 		stock::text host;
 		bool server = false;
 		play::meeting_rules layers;
@@ -156,6 +159,8 @@ namespace ship {
 	bool ship_pack_sums ( const ship_request& asked, game_manifest& game, ship_result& result );
 
 	bool ship_pack_part ( const ship_request& asked, const stock::text& part, stock::list < content::billet_source >& files, const content::billet*& below, stock::list < content::billet* >& opened, ship_result& result );
+
+	stock::text ship_fresh ( const ship_request& asked, const stock::text& name, stock::text& letters );
 
 	void ship_stock ( const ship_request& asked, stock::list < stock::text >& out, ship_result& result );
 

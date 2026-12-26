@@ -156,7 +156,7 @@ bool workshop::reels_run ( const action_context& at, uint64_t id, double seconds
 	run.remembering = false;
 
 	if ( at.game )
-		playing_stock ( *at.doc, browsing_root ( *at.game ) );
+		playing_freshen ( *at.doc, *at.game );
 
 	if ( !play::play_start ( run, *at.doc->in, at.modules ? *at.modules : none ) ) {
 

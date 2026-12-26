@@ -80,7 +80,7 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 	doing_controls ( state, *controls );
 	game.presses = input::actions_rules ( controls->controls );
 	stock::destroy ( controls );
-	workshop::playing_stock ( state.doc, root );
+	workshop::playing_freshen ( state.doc, state.opened );
 	world::binary_write ( *state.game, game.world );
 	game.authored = state.game;
 	code::live_entries ( *state.live, LIVE_NONE, nullptr, game.modules );

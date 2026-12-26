@@ -1263,14 +1263,36 @@ void ship::ship_stock ( const ship_request& asked, stock::list < stock::text >& 
 		if ( one.folder || !play::stocking_takes ( one.name ) || stock::path_normalize ( from ).starts ( shipped.get ( ) ) || os::file_load ( from, bytes ) != os::file_error::NONE )
 			continue;
 
-		ship_pack_file ( asked, one.name, result );
-		ship_scene_files ( stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ), named );
+		stock::text letters ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+		ship_pack_file ( asked, one.name, result, ship_fresh ( asked, stock::path_normalize ( one.name ), letters ) );
+		ship_scene_files ( letters, named );
 
 		for ( const stock::text& file : named )
 			if ( out.find ( file ) < 0 )
 				out.push ( file );
 
 	}
+
+}
+
+stock::text ship::ship_fresh ( const ship_request& asked, const stock::text& name, stock::text& letters ) {
+
+	stock::text folder = stock::path_join ( asked.build, BUNDLE_FRESH );
+	stock::text made = stock::path_join ( folder, stock::writer ( ).hex ( stock::hash_of ( name ), 16 ).add ( stock::path_name ( name ) ).take ( ) );
+
+	for ( const world::pattern_file& file : asked.fresh ) {
+
+		if ( !( file.name == name ) )
+			continue;
+
+		letters = file.letters;
+
+		return os::folder_ready ( folder ) && os::file_replace ( made, letters.get ( ), letters.size ( ) ) == os::file_error::NONE ? made : stock::text ( );
+
+	}
+
+	return stock::text ( );
 
 }
 

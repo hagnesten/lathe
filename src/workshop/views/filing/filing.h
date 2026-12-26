@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "workshop/shell/shell.h"
 
-#define FILING_ROWS 11
+#define FILING_ROWS 12
 #define FILING_WIDTH 220.0f
 #define FILING_KIND_WIDTH 130.0f
 #define FILING_BAR 36.0f
@@ -14,6 +14,7 @@ namespace workshop {
 
 		OPEN,
 		BESIDE,
+		PLACE,
 		NEW_CODE,
 		NEW_OBJECT,
 		NEW_FILE,

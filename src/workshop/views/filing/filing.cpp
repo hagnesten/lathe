@@ -45,6 +45,7 @@ void workshop::views_filing_menu ( shell& made ) {
 	const filing_row rows [ FILING_ROWS ] = {
 		{ filing_act::OPEN, "Open", "", gui::glyph::BLANK },
 		{ filing_act::BESIDE, "Open beside this scene", "", gui::glyph::SCENE },
+		{ filing_act::PLACE, "Place inside this scene", "", gui::glyph::BRING },
 		{ filing_act::NEW_CODE, "New code", "", gui::glyph::CODE, true },
 		{ filing_act::NEW_OBJECT, "New data object", "", gui::glyph::INSPECTOR },
 		{ filing_act::NEW_FILE, "New file", "", gui::glyph::FILE },
@@ -127,6 +128,9 @@ bool workshop::views_filing_ready ( const shell& made, filing_act act ) {
 	if ( act == filing_act::BESIDE )
 		return !menu.folder && menu.path.ends ( ".scene" ) && made.doc && !made.play.playing && scening_find ( *made.doc, stock::path_normalize ( menu.path ) ) == SCENE_NONE;
 
+	if ( act == filing_act::PLACE )
+		return !menu.folder && menu.path.ends ( ".scene" ) && made.doc && !made.play.playing && scening_find ( *made.doc, stock::path_normalize ( menu.path ) ) != made.doc->active;
+
 	if ( act == filing_act::NEW_CODE )
 		return !made.at->game->module.empty ( );
 
@@ -178,6 +182,8 @@ void workshop::views_filing_run ( shell& made, filing_act act ) {
 		shell_act ( made, views_content_opening ( made, path ).get ( ) );
 	else if ( act == filing_act::BESIDE )
 		shell_act ( made, action_line ( "scene_beside_open" ).text ( "path", path ) );
+	else if ( act == filing_act::PLACE )
+		shell_act ( made, action_line ( "entity_place" ).text ( "path", path ) );
 	else if ( act == filing_act::OPEN || act == filing_act::SHOW )
 		shell_act ( made, action_line ( "content_show" ).text ( "folder", act == filing_act::OPEN ? path : into ) );
 	else if ( act == filing_act::DUPLICATE )

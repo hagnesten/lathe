@@ -244,6 +244,7 @@ gui::glyph workshop::views_hierarchy_glyph ( const world::world& in, world::enti
 		return gui::glyph::ENTITY;
 
 	const hierarchy_mark marks [ ] = {
+		{ &world::type_registry::nested_scene, gui::glyph::SCENE },
 		{ &world::type_registry::splats_3d, gui::glyph::POINTS },
 		{ &world::type_registry::scene_physics, gui::glyph::FALL },
 		{ &world::type_registry::sky_3d, gui::glyph::SKY },
