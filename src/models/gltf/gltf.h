@@ -113,6 +113,8 @@ namespace models {
 
 	stock::matrix4 gltf_node_matrix ( const gltf_file& file, int32_t node );
 
+	bool gltf_hidden ( const gltf_file& file, int32_t node, const model& made );
+
 	bool gltf_node ( const gltf_file& file, int32_t node, const stock::matrix4& parent, int32_t depth, model& out, stock::text& why );
 
 	bool gltf_mesh ( const gltf_file& file, int32_t mesh, int32_t node, int32_t skin, const stock::matrix4& world, model& out, stock::text& why );

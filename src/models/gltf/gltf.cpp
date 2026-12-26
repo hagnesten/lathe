@@ -575,7 +575,7 @@ int32_t models::gltf_packing ( const gltf_file& file, int32_t object ) {
 
 bool models::gltf_needs_met ( const gltf_file& file, stock::text& why ) {
 
-	const char* const met [ ] = { "KHR_lights_punctual", "KHR_mesh_quantization", "KHR_texture_transform", "EXT_meshopt_compression", "KHR_meshopt_compression", "KHR_draco_mesh_compression", "EXT_texture_webp", "MSFT_texture_dds", "KHR_texture_basisu", "EXT_mesh_gpu_instancing" };
+	const char* const met [ ] = { "KHR_lights_punctual", "KHR_mesh_quantization", "KHR_texture_transform", "EXT_meshopt_compression", "KHR_meshopt_compression", "KHR_draco_mesh_compression", "EXT_texture_webp", "MSFT_texture_dds", "KHR_texture_basisu", "EXT_mesh_gpu_instancing", "KHR_node_visibility" };
 	int32_t needs = stock::json_member ( file.json, 0, "extensionsRequired" );
 
 	for ( int32_t one = stock::json_item ( file.json, needs, 0 ); one >= 0; one = file.json.nodes [ one ].next ) {
@@ -1048,6 +1048,26 @@ stock::matrix4 models::gltf_node_matrix ( const gltf_file& file, int32_t node ) 
 
 }
 
+bool models::gltf_hidden ( const gltf_file& file, int32_t node, const model& made ) {
+
+	const stock::json_document& json = file.json;
+	int32_t nodes = stock::json_member ( json, 0, "nodes" );
+
+	for ( int32_t depth = 0; node >= 0 && node < made.nodes.count ( ) && depth < GLTF_DEPTH_MOST; depth++ ) {
+
+		int32_t extensions = stock::json_member ( json, stock::json_item ( json, nodes, node ), "extensions" );
+
+		if ( !stock::json_truth_of ( json, stock::json_member ( json, stock::json_member ( json, extensions, "KHR_node_visibility" ), "visible" ), true ) )
+			return true;
+
+		node = made.nodes [ node ].parent;
+
+	}
+
+	return false;
+
+}
+
 bool models::gltf_node ( const gltf_file& file, int32_t node, const stock::matrix4& parent, int32_t depth, model& out, stock::text& why ) {
 
 	const stock::json_document& json = file.json;
@@ -1075,9 +1095,12 @@ bool models::gltf_node ( const gltf_file& file, int32_t node, const stock::matri
 
 	}
 
-	gltf_fixtures ( file, node, out );
+	bool hidden = gltf_hidden ( file, node, out );
 
-	if ( mesh >= 0 && !gltf_mesh ( file, mesh, node, skin, world, out, why ) )
+	if ( !hidden )
+		gltf_fixtures ( file, node, out );
+
+	if ( mesh >= 0 && !hidden && !gltf_mesh ( file, mesh, node, skin, world, out, why ) )
 		return false;
 
 	for ( int32_t i = 0; children >= 0 && stock::json_item ( json, children, i ) >= 0; i++ )
@@ -2000,7 +2023,7 @@ bool models::gltf_animations ( const gltf_file& file, model& out, stock::text& w
 			gltf_view times;
 			gltf_view values;
 
-			if ( !path )
+			if ( !path || stock::json_member ( json, target, "node" ) < 0 )
 				continue;
 
 			stock::text named = stock::text ( path );
