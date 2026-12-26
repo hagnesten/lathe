@@ -227,6 +227,17 @@ void code::qualify_uncover ( const translation& t, resolved& named ) {
 
 }
 
+bool code::qualify_later ( const translation& t, int32_t found, int32_t place ) {
+
+	if ( found < 0 || t.c_year > 0 || t.source.modules.count ( ) > 1 )
+		return false;
+
+	const symbol& one = t.symbols [ found ];
+
+	return one.kind == symbol_kind::VARIABLE && one.next < 0 && one.declared > place && one.scope >= 0 && t.scopes [ one.scope ].kind == scope_kind::NAMESPACE;
+
+}
+
 bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 	int32_t start = t.at;
@@ -349,6 +360,9 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 		if ( !out.declares )
 			found = implied_assign ( t, inside >= 0 ? t.records [ inside ].members : scope, name, found );
+
+		if ( scope < 0 && qualify_later ( t, found, place ) )
+			found = -1;
 
 		out.name = name;
 		out.place = place;
