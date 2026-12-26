@@ -88,6 +88,8 @@ namespace sound {
 
 	bool setup_comments ( const uint8_t* bytes, int64_t size, vorbis_setup& out, stock::text& why );
 
+	void setup_loops ( const uint8_t* bytes, int64_t size, int64_t at, vorbis_setup& out );
+
 	bool setup_comment ( const uint8_t* bytes, int32_t size, const char* name, int64_t& out );
 
 	bool setup_read ( const uint8_t* bytes, int64_t size, vorbis_setup& out, stock::text& why );

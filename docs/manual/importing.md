@@ -38,7 +38,7 @@ A picture, sound, model or font picked in the Content view shows its import sett
 | Font | `also` | Any text | Characters to keep besides those, typed one after another |
 | Font | `style` | Any text | Which [style](#styles-of-variable-fonts-and-collections) of a variable font or a collection the game loads, by name or as values such as `wght=650` |
 
-`exact` suits short sounds. `packed` takes a quarter of the space and very little work to play, with a faint hiss that follows loud sounds. `vorbis` is the smallest and suits music and speech. Music streams from the file in all three, and a loop stays on its exact samples. A file with no setting is used as it is, so an Ogg Vorbis, MP3 or FLAC file needs none of this; packing an Ogg Vorbis or MP3 file again loses a little more.
+`exact` suits short sounds. `packed` takes a quarter of the space and very little work to play, with a faint hiss that follows loud sounds. `vorbis` is the smallest and suits music and speech. Music streams from the file in all three, and a loop stays on its exact samples. A file with no setting is used as it is, so an Ogg Vorbis, Opus, MP3 or FLAC file needs none of this; packing an Ogg Vorbis, Opus or MP3 file again loses a little more.
 
 Aseprite, GIF, Photoshop, and moving WebP and KTX2 files are used as they are.
 
@@ -381,6 +381,8 @@ Separate pictures of roughness, metal and opacity are [joined](play.md#pictures-
 ## Sound files
 
 [play.md](play.md#sound-files) lists every kind of sound file and what is read of it. A `.wav` is found by what it holds, so these work without a conversion: recordings cut off while they were written, whose header has no size; RF64 and BW64 files from field recorders and film programs; 12 and 20-bit samples; and MP3 in a WAV file.
+
+[Opus](play.md#opus) sounds, the kind most voice recorders and web players save now, are read as they are from `.opus` files. Set `keep` to `vorbis` for a long one, so that it streams from the file instead of being unpacked whole.
 
 ## Tables
 

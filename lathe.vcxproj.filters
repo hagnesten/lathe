@@ -4933,6 +4933,42 @@
     <Filter Include="src\sound\formats\ogg">
       <UniqueIdentifier>{51F6F2EE-8D4F-FE5A-D29B-88BC35675975}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\formats\opus">
+      <UniqueIdentifier>{A020D58D-8D80-5BE6-A448-1E5BE8570279}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\opus\bands">
+      <UniqueIdentifier>{10DD4249-31CA-5973-B984-E5DC65E2CE06}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\opus\music">
+      <UniqueIdentifier>{C4AA654B-C13A-5A71-A924-FFB35880F86A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\opus\packets">
+      <UniqueIdentifier>{CC61B1FD-DD0A-5D64-AD54-536FE3C3EE29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\opus\ranging">
+      <UniqueIdentifier>{832503B3-4DDD-5852-B4C7-81310D5895EB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\opus\reading">
+      <UniqueIdentifier>{04E4C64B-9F61-57F6-9FA8-0EE127F877C0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\opus\scaling">
+      <UniqueIdentifier>{400AB333-F588-5D15-BC7E-74594044F3C0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\opus\shaping">
+      <UniqueIdentifier>{C0CE2977-C500-53B1-AE8F-A33A9B8F3A43}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\opus\shares">
+      <UniqueIdentifier>{5722FD52-240E-5176-8917-866C2694C3E0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\opus\speech">
+      <UniqueIdentifier>{1FB77FD9-0018-5259-8E27-3CDE8255D126}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\opus\turning">
+      <UniqueIdentifier>{CDCFEBFE-55FB-5A84-A83C-EAE8DAF09637}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\opus\upsampling">
+      <UniqueIdentifier>{33F05BFA-DC86-5C0A-B8A8-0875238E513E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\formats\packed">
       <UniqueIdentifier>{1C07F363-373D-00AA-4EF0-83448B351C6E}</UniqueIdentifier>
     </Filter>
@@ -11030,6 +11066,39 @@
     </ClCompile>
     <ClCompile Include="src\sound\formats\ogg\ogg.cpp">
       <Filter>src\sound\formats\ogg</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\bands\bands.cpp">
+      <Filter>src\sound\formats\opus\bands</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\music\music.cpp">
+      <Filter>src\sound\formats\opus\music</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\packets\packets.cpp">
+      <Filter>src\sound\formats\opus\packets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\ranging\ranging.cpp">
+      <Filter>src\sound\formats\opus\ranging</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\reading\reading.cpp">
+      <Filter>src\sound\formats\opus\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\scaling\scaling.cpp">
+      <Filter>src\sound\formats\opus\scaling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\shaping\shaping.cpp">
+      <Filter>src\sound\formats\opus\shaping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\shares\shares.cpp">
+      <Filter>src\sound\formats\opus\shares</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\speech\speech.cpp">
+      <Filter>src\sound\formats\opus\speech</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\turning\turning.cpp">
+      <Filter>src\sound\formats\opus\turning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\upsampling\upsampling.cpp">
+      <Filter>src\sound\formats\opus\upsampling</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\formats\packed\packed.cpp">
       <Filter>src\sound\formats\packed</Filter>
@@ -17161,6 +17230,39 @@
     </ClInclude>
     <ClInclude Include="src\sound\formats\ogg\ogg.h">
       <Filter>src\sound\formats\ogg</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\bands\bands.h">
+      <Filter>src\sound\formats\opus\bands</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\music\music.h">
+      <Filter>src\sound\formats\opus\music</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\packets\packets.h">
+      <Filter>src\sound\formats\opus\packets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\ranging\ranging.h">
+      <Filter>src\sound\formats\opus\ranging</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\reading\reading.h">
+      <Filter>src\sound\formats\opus\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\scaling\scaling.h">
+      <Filter>src\sound\formats\opus\scaling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\shaping\shaping.h">
+      <Filter>src\sound\formats\opus\shaping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\shares\shares.h">
+      <Filter>src\sound\formats\opus\shares</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\speech\speech.h">
+      <Filter>src\sound\formats\opus\speech</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\turning\turning.h">
+      <Filter>src\sound\formats\opus\turning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\opus\upsampling\upsampling.h">
+      <Filter>src\sound\formats\opus\upsampling</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\formats\packed\packed.h">
       <Filter>src\sound\formats\packed</Filter>

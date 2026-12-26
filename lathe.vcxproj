@@ -5800,6 +5800,50 @@
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
       <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\bands\bands.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\music\music.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\packets\packets.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\ranging\ranging.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\reading\reading.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\scaling\scaling.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\shaping\shaping.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\shares\shares.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\speech\speech.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\turning\turning.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\opus\upsampling\upsampling.cpp">
+      <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
+      <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\sound\formats\packed\packed.cpp">
       <lathe_part>src/sound/formats/aiff/aiff.cpp</lathe_part>
       <lathe_quick_part>src/ship/bundle/bundle.cpp</lathe_quick_part>
@@ -9420,6 +9464,17 @@
     <ClInclude Include="src\sound\formats\mp3\spectrum\spectrum.h" />
     <ClInclude Include="src\sound\formats\mp3\synthesis\synthesis.h" />
     <ClInclude Include="src\sound\formats\ogg\ogg.h" />
+    <ClInclude Include="src\sound\formats\opus\bands\bands.h" />
+    <ClInclude Include="src\sound\formats\opus\music\music.h" />
+    <ClInclude Include="src\sound\formats\opus\packets\packets.h" />
+    <ClInclude Include="src\sound\formats\opus\ranging\ranging.h" />
+    <ClInclude Include="src\sound\formats\opus\reading\reading.h" />
+    <ClInclude Include="src\sound\formats\opus\scaling\scaling.h" />
+    <ClInclude Include="src\sound\formats\opus\shaping\shaping.h" />
+    <ClInclude Include="src\sound\formats\opus\shares\shares.h" />
+    <ClInclude Include="src\sound\formats\opus\speech\speech.h" />
+    <ClInclude Include="src\sound\formats\opus\turning\turning.h" />
+    <ClInclude Include="src\sound\formats\opus\upsampling\upsampling.h" />
     <ClInclude Include="src\sound\formats\packed\packed.h" />
     <ClInclude Include="src\sound\formats\packing\packing.h" />
     <ClInclude Include="src\sound\formats\pressed\pressed.h" />

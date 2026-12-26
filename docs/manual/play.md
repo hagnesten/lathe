@@ -629,7 +629,7 @@ Things are sorted whole, by their middles, so two panes that cross cannot both b
 
 ### Sound in 3D
 
-A `sound_3d` plays a WAV, AIFF, FLAC, MP3 or Ogg Vorbis file from where its entity stands, heard by every active `listener_3d`, or, when there is none, from the 3D camera with the smallest stable id (from the origin facing -Z when there is no camera either).
+A `sound_3d` plays a WAV, AIFF, FLAC, MP3, Ogg Vorbis or Opus file from where its entity stands, heard by every active `listener_3d`, or, when there is none, from the 3D camera with the smallest stable id (from the origin facing -Z when there is no camera either).
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -745,6 +745,7 @@ A field is made for the speakers the game plays through, those above included, a
 | `.flac`, `.oga` | 4 to 32 bits and up to 8 channels, on their own or in Ogg pages. Every frame's checksum is checked, and a file with a damaged frame or a missing end is refused |
 | `.mp3` | Layer III of MPEG-1, 2 and 2.5 at 8 to 48 kHz, mono and stereo, any bit rate but free format. The silence an encoder adds at both ends is left out when the file says how long it is; a damaged frame plays as silence |
 | `.ogg` | Vorbis, as told below |
+| `.opus` | Opus in Ogg pages, as told below |
 | `.mid`, `.midi` | Notes, played by the instruments of an `.sf2` file beside them ([sound.md](sound.md#songs-in-midi-files)) |
 | `.mod`, `.s3m`, `.xm`, `.it` | Tracker modules: notes with their own samples ([sound.md](sound.md#songs-from-trackers)) |
 
@@ -753,6 +754,10 @@ A file is read by what it holds, so one with the wrong ending still plays.
 ### Ogg Vorbis
 
 Lathe reads Ogg Vorbis itself (`src/sound/formats/ogg`, `src/sound/formats/vorbis`), as the Vorbis I specification lays it out: the Ogg pages, each checked by its CRC and left out when it is damaged; the three headers; codebooks with their Huffman trees and lookup tables; floor 0 and floor 1 curves; residues of types 0, 1 and 2; channel coupling; and the inverse MDCT, done as a quarter-size complex FFT, with the window slopes and overlap between long and short blocks. A file decodes whole when it loads, to the last frame its final page counts, so the mixer plays it like a WAV. Anything that takes a sound file takes an `.ogg`: a `sound_3d`'s `clip`, `sounds.play`, importing and the Content view. A file that is cut short plays what is there; a damaged header is refused with a reason.
+
+### Opus
+
+Lathe reads Opus itself (`src/sound/formats/opus`), as RFC 6716 lays it out with the corrections of RFC 8251, in the Ogg pages of RFC 7845: speech, music and the two together, every band from narrow to full, packets of 2.5 to 120 ms, padding, and the changes between all of these inside one file. It always plays at 48 kHz, whatever the recording had. One and two channels, surround up to 7.1 and up to 64 channels without places of their own are read; ambisonic files are refused. The loudness the file asks for is applied, the silence an encoder adds at both ends is left out, and `LOOPSTART` with `LOOPEND` or `LOOPLENGTH` loop as they do in Ogg Vorbis, counted at 48 kHz. A lost or damaged packet is filled with a fading guess from the sound before it. The file is unpacked whole when it loads, so long music is lighter on memory as Ogg Vorbis.
 
 On Windows the sound device is the preferred output in the sound settings. On Linux Lathe talks to PulseAudio or PipeWire (through PipeWire's PulseAudio socket) itself: the server named in `PULSE_SERVER` if that is set, otherwise the one in `$XDG_RUNTIME_DIR/pulse/native`, and the output follows the server's default sink when it changes. On both, [a change of output](sound.md#speakers-and-devices) while the game plays moves the sound without a break. With no sound server running, it plays straight to the first ALSA device in `/dev/snd`.
 

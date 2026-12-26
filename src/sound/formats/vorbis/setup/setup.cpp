@@ -61,11 +61,18 @@ bool sound::setup_comments ( const uint8_t* bytes, int64_t size, vorbis_setup& o
 
 	}
 
-	int64_t at = 7;
+	setup_loops ( bytes, size, 7, out );
+
+	return true;
+
+}
+
+void sound::setup_loops ( const uint8_t* bytes, int64_t size, int64_t at, vorbis_setup& out ) {
+
 	int64_t length = 0;
 
 	if ( at + 4 > size )
-		return true;
+		return;
 
 	at += 4 + static_cast < int64_t > ( stock::read_le32 ( bytes + at ) ) + 4;
 
@@ -85,8 +92,6 @@ bool sound::setup_comments ( const uint8_t* bytes, int64_t size, vorbis_setup& o
 
 	if ( length > 0 )
 		out.loop_end = out.loop_start + length;
-
-	return true;
 
 }
 

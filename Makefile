@@ -1539,6 +1539,17 @@ SOURCES = \
 	src/sound/formats/mp3/spectrum/spectrum.cpp \
 	src/sound/formats/mp3/synthesis/synthesis.cpp \
 	src/sound/formats/ogg/ogg.cpp \
+	src/sound/formats/opus/bands/bands.cpp \
+	src/sound/formats/opus/music/music.cpp \
+	src/sound/formats/opus/packets/packets.cpp \
+	src/sound/formats/opus/ranging/ranging.cpp \
+	src/sound/formats/opus/reading/reading.cpp \
+	src/sound/formats/opus/scaling/scaling.cpp \
+	src/sound/formats/opus/shaping/shaping.cpp \
+	src/sound/formats/opus/shares/shares.cpp \
+	src/sound/formats/opus/speech/speech.cpp \
+	src/sound/formats/opus/turning/turning.cpp \
+	src/sound/formats/opus/upsampling/upsampling.cpp \
 	src/sound/formats/packed/packed.cpp \
 	src/sound/formats/packing/packing.cpp \
 	src/sound/formats/pressed/pressed.cpp \
@@ -3598,6 +3609,17 @@ HEADERS = \
 	src/sound/formats/mp3/spectrum/spectrum.h \
 	src/sound/formats/mp3/synthesis/synthesis.h \
 	src/sound/formats/ogg/ogg.h \
+	src/sound/formats/opus/bands/bands.h \
+	src/sound/formats/opus/music/music.h \
+	src/sound/formats/opus/packets/packets.h \
+	src/sound/formats/opus/ranging/ranging.h \
+	src/sound/formats/opus/reading/reading.h \
+	src/sound/formats/opus/scaling/scaling.h \
+	src/sound/formats/opus/shaping/shaping.h \
+	src/sound/formats/opus/shares/shares.h \
+	src/sound/formats/opus/speech/speech.h \
+	src/sound/formats/opus/turning/turning.h \
+	src/sound/formats/opus/upsampling/upsampling.h \
 	src/sound/formats/packed/packed.h \
 	src/sound/formats/packing/packing.h \
 	src/sound/formats/pressed/pressed.h \
