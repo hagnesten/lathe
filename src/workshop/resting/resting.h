@@ -19,6 +19,8 @@ namespace workshop {
 
 	bool resting_settle ( action_context& at );
 
+	void resting_keep ( action_context& at, world::entity animator, const animation::clip_data& data );
+
 	void resting_take ( action_context& at, world::entity animator, const animation::clip_data& data );
 
 	void resting_posed ( action_context& at );

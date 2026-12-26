@@ -1,4 +1,5 @@
 #include "workshop/keyframes/keyframes.h"
+#include "workshop/directing/directing.h"
 #include "workshop/resting/resting.h"
 #include "workshop/rigging/rigging.h"
 #include "workshop/journal/journal.h"
@@ -535,6 +536,14 @@ bool workshop::keyframes_target ( action_context& at, const action_values& given
 
 void workshop::keyframes_pose ( action_context& at ) {
 
+	if ( at.directing && at.directing->posing ) {
+
+		directing_pose ( at );
+
+		return;
+
+	}
+
 	if ( !at.animation || !at.doc || !at.doc->in || at.playing || !at.animation->clip )
 		return;
 
@@ -553,6 +562,16 @@ void workshop::keyframes_pose ( action_context& at ) {
 	animation::reaching_solve_all ( in );
 	resting_posed ( at );
 	at.animation->posed = true;
+
+}
+
+void workshop::keyframes_lead ( action_context& at ) {
+
+	if ( !at.directing )
+		return;
+
+	at.directing->posing = false;
+	at.directing->playing = false;
 
 }
 
@@ -800,6 +819,8 @@ void workshop::keyframes_open ( action_context& at, uint64_t clip ) {
 	if ( !at.animation )
 		return;
 
+	keyframes_lead ( at );
+
 	at.animation->clip = clip;
 	at.animation->near = sheet_zoom ( );
 	at.animation->time = 0.0f;
@@ -855,6 +876,7 @@ bool workshop::keyframes_time ( action_context& at, const action_values& given, 
 	float time = animation::clips_snap ( stock::clamp ( static_cast < float > ( rigging_number ( given, "time", 0.0 ) ), 0.0f, data.length ), data.rate );
 
 	at.animation->time = time;
+	keyframes_lead ( at );
 	keyframes_pose ( at );
 	out.message = stock::text ( stock::writer ( ).add ( "at " ).fixed ( time, 2 ).add ( " s, frame " ).number ( static_cast < int64_t > ( stock::round ( time * data.rate ) ) ).get ( ) );
 
@@ -901,6 +923,8 @@ bool workshop::keyframes_play ( action_context& at, const action_values& given, 
 	}
 
 	at.animation->playing = wanted && wanted [ 0 ] ? stock::equal ( wanted, "true" ) : !at.animation->playing;
+
+	keyframes_lead ( at );
 
 	if ( at.animation->playing )
 		at.animation->recording = false;

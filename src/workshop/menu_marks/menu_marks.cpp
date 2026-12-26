@@ -12,6 +12,8 @@ constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 	{ "Deeds", gui::glyph::BRANCH },
 	{ "Interface page", gui::glyph::LAYERS },
 	{ "Terrain", gui::glyph::BRUSH },
+	{ "New cutscene", gui::glyph::FILM },
+	{ "Cutscene", gui::glyph::FILM },
 	{ "Rows of copies", gui::glyph::TILES },
 	{ "Push on rows", gui::glyph::WIND },
 	{ "Turn rows into entities", gui::glyph::UNPACK },

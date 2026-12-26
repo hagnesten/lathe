@@ -200,6 +200,8 @@ namespace workshop {
 
 	bool keyframes_target ( action_context& at, const action_values& given, world::entity animator, animation::clip_data& data, uint32_t& target, action_result& out );
 
+	void keyframes_lead ( action_context& at );
+
 	void keyframes_pose ( action_context& at );
 
 	uint64_t keyframes_clip_make ( document& doc, uint64_t root, const char* name, double length, double rate, bool loop );

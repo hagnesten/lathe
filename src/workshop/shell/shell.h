@@ -65,6 +65,7 @@
 #include "workshop/paging/paging.h"
 #include "workshop/proving/proving.h"
 #include "workshop/auditing/auditing.h"
+#include "workshop/directing/directing.h"
 #include "workshop/orbits/orbits.h"
 #include "workshop/rehearsing/rehearsing.h"
 #include "workshop/rejoining/rejoining.h"
@@ -664,6 +665,7 @@ namespace workshop {
 		paging_sheet paging;
 		proving_sheet proving;
 		audit_sheet auditing;
+		directing_sheet directing;
 		stock::list < uint64_t > shaped;
 		stock::text stance;
 		surfacing_sheet surfacing;

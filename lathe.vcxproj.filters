@@ -6157,6 +6157,9 @@
     <Filter Include="src\workshop\dicing">
       <UniqueIdentifier>{2B7D001F-133B-92AA-6D7B-C3DDE4163C5E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\directing">
+      <UniqueIdentifier>{2403F22E-E49F-2823-6849-36EBB7F9E0C6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\display">
       <UniqueIdentifier>{C38D3143-DA2D-D4DA-49A5-1123AA246A8E}</UniqueIdentifier>
     </Filter>
@@ -6837,6 +6840,9 @@
     </Filter>
     <Filter Include="src\workshop\views\dicing">
       <UniqueIdentifier>{16EFE11D-1E59-F473-C9A8-46651952969E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\directing">
+      <UniqueIdentifier>{4B1BE97C-A5C0-CAF4-14B4-D9B2C033A43E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\doll">
       <UniqueIdentifier>{ABD80CF8-873F-1DC3-C339-FF76618D4769}</UniqueIdentifier>
@@ -12732,6 +12738,9 @@
     <ClCompile Include="src\workshop\dicing\dicing.cpp">
       <Filter>src\workshop\dicing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\directing\directing.cpp">
+      <Filter>src\workshop\directing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\display\display.cpp">
       <Filter>src\workshop\display</Filter>
     </ClCompile>
@@ -13403,6 +13412,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\dicing\dicing.cpp">
       <Filter>src\workshop\views\dicing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\directing\directing.cpp">
+      <Filter>src\workshop\views\directing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\doll\doll.cpp">
       <Filter>src\workshop\views\doll</Filter>
@@ -19553,6 +19565,9 @@
     <ClInclude Include="src\workshop\dicing\dicing.h">
       <Filter>src\workshop\dicing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\directing\directing.h">
+      <Filter>src\workshop\directing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\display\display.h">
       <Filter>src\workshop\display</Filter>
     </ClInclude>
@@ -20227,6 +20242,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\dicing\dicing.h">
       <Filter>src\workshop\views\dicing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\directing\directing.h">
+      <Filter>src\workshop\views\directing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\doll\doll.h">
       <Filter>src\workshop\views\doll</Filter>

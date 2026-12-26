@@ -33,10 +33,15 @@ bool workshop::resting_settle ( action_context& at ) {
 
 void workshop::resting_take ( action_context& at, world::entity animator, const animation::clip_data& data ) {
 
-	world::world& in = *at.doc->in;
-
 	at.animation->kept.clear ( );
 	at.animation->settled = false;
+	resting_keep ( at, animator, data );
+
+}
+
+void workshop::resting_keep ( action_context& at, world::entity animator, const animation::clip_data& data ) {
+
+	world::world& in = *at.doc->in;
 
 	for ( const animation::clip_track& track : data.tracks ) {
 

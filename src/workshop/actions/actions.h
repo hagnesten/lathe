@@ -60,6 +60,8 @@ namespace workshop {
 
 	struct audit_sheet;
 
+	struct directing_sheet;
+
 	struct rehearsal;
 
 	struct mixing_sheet;
@@ -213,6 +215,7 @@ namespace workshop {
 		paging_sheet* paging = nullptr;
 		proving_sheet* proving = nullptr;
 		audit_sheet* auditing = nullptr;
+		directing_sheet* directing = nullptr;
 		rehearsal* rehearsals = nullptr;
 		mixing_sheet* mixing = nullptr;
 		toning_sheet* toning = nullptr;

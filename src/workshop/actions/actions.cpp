@@ -17,6 +17,7 @@
 #include "workshop/lettering/lettering.h"
 #include "workshop/ranking/ranking.h"
 #include "workshop/auditing/auditing.h"
+#include "workshop/directing/directing.h"
 #include "workshop/overseeing/overseeing.h"
 #include "workshop/stepping/stepping.h"
 #include "workshop/stilling/stilling.h"
@@ -1135,6 +1136,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	lettering_register ( registry );
 	ranking_register ( registry );
 	auditing_register ( registry );
+	directing_register ( registry );
 	overseeing_register ( registry );
 	plugging_register ( registry );
 	scattering_register ( registry );

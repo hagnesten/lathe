@@ -922,6 +922,9 @@ void workshop::views_animation_input ( shell& made, float x, float y, float widt
 	if ( started )
 		state.active = over;
 
+	if ( started && over && made.at )
+		keyframes_lead ( *made.at );
+
 	views_picking_zoom ( ui, state.near, box.time_left, box.scale, data.length, over, py < box.rows_top && px >= box.time_left - made.look.space * 0.5f );
 	box = views_animation_box ( made, x, y, width, height, data );
 

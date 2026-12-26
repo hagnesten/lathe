@@ -113,6 +113,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.paging = &made.paging;
 	at.proving = &made.proving;
 	at.auditing = &made.auditing;
+	at.directing = &made.directing;
 	at.rehearsals = made.rehearsals;
 	at.mixing = &made.mixing;
 	at.toning = &made.toning;

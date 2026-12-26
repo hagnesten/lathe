@@ -1898,6 +1898,7 @@ SOURCES = \
 	src/workshop/deciding/deciding.cpp \
 	src/workshop/declaring/declaring.cpp \
 	src/workshop/dicing/dicing.cpp \
+	src/workshop/directing/directing.cpp \
 	src/workshop/display/display.cpp \
 	src/workshop/docking/docking.cpp \
 	src/workshop/dolls/dolls.cpp \
@@ -2122,6 +2123,7 @@ SOURCES = \
 	src/workshop/views/deciding/deciding.cpp \
 	src/workshop/views/devices/devices.cpp \
 	src/workshop/views/dicing/dicing.cpp \
+	src/workshop/views/directing/directing.cpp \
 	src/workshop/views/doll/doll.cpp \
 	src/workshop/views/driving/driving.cpp \
 	src/workshop/views/enacting/enacting.cpp \
@@ -4187,6 +4189,7 @@ HEADERS = \
 	src/workshop/deciding/deciding.h \
 	src/workshop/declaring/declaring.h \
 	src/workshop/dicing/dicing.h \
+	src/workshop/directing/directing.h \
 	src/workshop/display/display.h \
 	src/workshop/docking/docking.h \
 	src/workshop/dolls/dolls.h \
@@ -4412,6 +4415,7 @@ HEADERS = \
 	src/workshop/views/deciding/deciding.h \
 	src/workshop/views/devices/devices.h \
 	src/workshop/views/dicing/dicing.h \
+	src/workshop/views/directing/directing.h \
 	src/workshop/views/doll/doll.h \
 	src/workshop/views/driving/driving.h \
 	src/workshop/views/enacting/enacting.h \

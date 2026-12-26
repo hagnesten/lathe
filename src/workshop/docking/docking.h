@@ -6,7 +6,7 @@
 #include "stock/formats/lines/lines.h"
 
 #define DOCK_NONE -1
-#define DOCK_VIEWS 55
+#define DOCK_VIEWS 56
 #define DOCK_WORKSPACES 6
 #define DOCK_NEW_SIZE 320.0f
 #define DOCK_LEAST 120.0f
@@ -75,7 +75,8 @@ namespace workshop {
 		TRIALS,
 		WINDOWS,
 		PAGE,
-		CHECKUP
+		CHECKUP,
+		CUTSCENE
 
 	};
 
