@@ -652,6 +652,8 @@ The copies take as much memory on the graphics card as the shadow pictures thems
 
 A thing with another material normally needs a draw command of its own. On graphics cards that can pick pictures by number, Lathe puts the materials of a view into one table. All copies of a model file with all of its materials then take one command, and so do built-in shapes that stand still. Materials painted by code or a graph, cut-out leaves that let light through, liquids and pictures with unusual edges keep a command of their own. `shared_materials 0` turns the table off. The picture is the same either way, and the number of draws in the statistics shows the difference.
 
+The list of models, what each wears and where it stands stays on the graphics card as well. Each frame Lathe sends only the parts of the list that changed: nothing at all while everything rests. When the camera moves, models change their level of detail and more is sent. The [profiler](profiler.md) shows how many bytes were sent, and for how many rows.
+
 ### Pictures within a budget
 
 A picture of 2048 by 2048 on a crate far away covers a few pixels, and its finest levels are never read. With `picture_budget` in the [project settings](simulation.md) set to a number of MB, Lathe works out in every frame how large each picture of a material can appear, from the distance, the size and the texture coordinates of everything that wears it. When the pictures do not fit into the budget, levels that nothing can show are left out first. When a camera comes closer, they are read again from the file, two pictures a frame. While all pictures fit, all of them stay whole.

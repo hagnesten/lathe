@@ -2388,6 +2388,10 @@
       <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\eclipsing\sending\sending.cpp">
+      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\sifting\sifting.cpp">
       <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
@@ -9407,6 +9411,7 @@
     <ClInclude Include="src\graphics\eclipsing\pyramids\pyramids.h" />
     <ClInclude Include="src\graphics\eclipsing\reaching\reaching.h" />
     <ClInclude Include="src\graphics\eclipsing\rules\rules.h" />
+    <ClInclude Include="src\graphics\eclipsing\sending\sending.h" />
     <ClInclude Include="src\graphics\eclipsing\sifting\sifting.h" />
     <ClInclude Include="src\graphics\eclipsing\steps\steps.h" />
     <ClInclude Include="src\graphics\encoding\encoding.h" />

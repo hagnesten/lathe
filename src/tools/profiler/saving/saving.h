@@ -18,7 +18,7 @@
 #define SAVING_PASS_BYTES 24
 #define SAVING_LEVELS_MOST 64
 #define SAVING_LEVEL_BYTES 8
-#define SAVING_FRAME_BYTES 288
+#define SAVING_FRAME_BYTES ( 144 + static_cast < int32_t > ( tools::profile_left::COUNT ) * 8 )
 #define PROFILE_EXTENSION ".profile"
 #define SAVING_FILE_MOST 1073741824ll
 

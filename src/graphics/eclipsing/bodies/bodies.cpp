@@ -29,9 +29,6 @@ bool graphics::bodies_begin ( mesh_drawer& drawer, stock::text& problem ) {
 	source.add ( bodies_deep_source );
 	state.on = drawer.on;
 	state.begun = true;
-	state.memory.name = "culled things";
-	state.memory.uses = GPU_BUFFER_STORAGE;
-	state.memory.alignment = stock::max < int64_t > ( gpu::device_limits ( drawer.on ).storage_offset_alignment, 16 );
 
 	if ( !shaders_compile ( source.get ( ), "mesh_deep_vertex", code, problem ) )
 		return false;
@@ -74,7 +71,6 @@ void graphics::bodies_end ( body_state& state ) {
 		sampling_drop ( state.on, state.deep );
 		gpu::shader_destroy ( state.on, state.vertex );
 		gpu::buffer_destroy ( state.on, state.placed );
-		instances_drop ( state.on, state.memory );
 
 	}
 
@@ -445,24 +441,16 @@ void graphics::bodies_skinned ( mesh_drawer& drawer, const mesh_item* items, int
 
 }
 
-bool graphics::bodies_send ( body_state& state, const void* data, int64_t bytes, eclipse_bound& into ) {
+void graphics::bodies_drop ( gpu::device on, body_sent& of ) {
 
-	int64_t offset = 0;
-	uint8_t* room = instances_take ( state.on, state.memory, bytes, offset );
+	sent_rows* const all [ ] = { &of.rows, &of.spots, &of.order, &of.about, &of.made };
 
-	if ( !room )
-		return false;
-
-	stock::bytes_copy ( room, data, bytes );
-	into.data = state.memory.buffer;
-	into.offset = offset;
-	into.size = bytes;
-
-	return true;
+	for ( sent_rows* one : all )
+		sending_drop ( on, *one );
 
 }
 
-bool graphics::bodies_gather ( mesh_drawer& drawer, const mesh_item* items, int32_t count ) {
+bool graphics::bodies_gather ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, body_sent& into ) {
 
 	body_state& state = drawer.eclipse.bodies;
 	sift_table& table = state.table;
@@ -487,9 +475,17 @@ bool graphics::bodies_gather ( mesh_drawer& drawer, const mesh_item* items, int3
 		return true;
 
 	int64_t rows = table.rows;
-	bool fine = bodies_send ( state, state.rows.data ( ), rows * static_cast < int64_t > ( sizeof ( body_row ) ), table.rows_from ) && bodies_send ( state, state.spots.data ( ), rows * static_cast < int64_t > ( sizeof ( sift_spot ) ), table.spots_from ) && bodies_send ( state, state.order.data ( ), rows * static_cast < int64_t > ( sizeof ( sift_entry ) ), table.order_from ) && bodies_send ( state, table.families.data ( ), static_cast < int64_t > ( table.draws ) * static_cast < int64_t > ( sizeof ( sift_family ) ), table.about_from );
+	int64_t about = static_cast < int64_t > ( table.draws ) * static_cast < int64_t > ( sizeof ( sift_family ) );
+	int64_t made = static_cast < int64_t > ( state.made.count ( ) ) * MESH_INSTANCE_BYTES;
+	int64_t sent = 0;
+	bool fine = sending_rows ( state.on, list, into.rows, state.rows.data ( ), rows * static_cast < int64_t > ( sizeof ( body_row ) ), "model rows", table.rows_from, sent ) && sending_rows ( state.on, list, into.spots, state.spots.data ( ), rows * static_cast < int64_t > ( sizeof ( sift_spot ) ), "model spots", table.spots_from, sent );
 
-	return fine && ( state.made.empty ( ) || bodies_send ( state, state.made.data ( ), static_cast < int64_t > ( state.made.count ( ) ) * MESH_INSTANCE_BYTES, state.made_from ) );
+	fine = fine && sending_rows ( state.on, list, into.order, state.order.data ( ), rows * static_cast < int64_t > ( sizeof ( sift_entry ) ), "model order", table.order_from, sent ) && sending_rows ( state.on, list, into.about, table.families.data ( ), about, "model families", table.about_from, sent );
+	fine = fine && ( made == 0 || sending_rows ( state.on, list, into.made, state.made.data ( ), made, "model copies", state.made_from, sent ) );
+	drawer.eclipse.left [ static_cast < int32_t > ( tools::profile_left::ROWS ) ] += table.rows;
+	drawer.eclipse.left [ static_cast < int32_t > ( tools::profile_left::ROWS_SENT ) ] += sent;
+
+	return fine;
 
 }
 

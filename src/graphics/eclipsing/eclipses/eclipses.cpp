@@ -57,6 +57,7 @@ void graphics::eclipses_drop ( gpu::device on, eclipse_view& of ) {
 	flakes_view_drop ( on, of.flaked );
 	pyramids_drop ( on, of.pyramid );
 	ledgers_drop ( on, of.ledger );
+	bodies_drop ( on, of.sent );
 	of = eclipse_view ( );
 
 }
@@ -242,7 +243,7 @@ bool graphics::eclipses_draw ( mesh_drawer& drawer, gpu::commands list, const ec
 	details_picture ( order.eye, drawer.details );
 	meshes_constants ( order.matrix, order.eye, *order.light, constants );
 
-	bool fine = meshes_samples ( drawer, order.samples ) && eclipses_stand ( drawer, list, order, into, kept ) && bodies_gather ( drawer, order.items, order.count ) && outfits_send ( drawer, list );
+	bool fine = meshes_samples ( drawer, order.samples ) && eclipses_stand ( drawer, list, order, into, kept ) && bodies_gather ( drawer, list, order.items, order.count, into.sent ) && outfits_send ( drawer, list );
 
 	drawer.carding = false;
 	into.moving.rows = state.bodies.table.rows;

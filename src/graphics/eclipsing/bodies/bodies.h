@@ -10,6 +10,7 @@
 #include "graphics/repeats/repeats.h"
 #include "graphics/sampling/sampling.h"
 #include "graphics/solids/solids.h"
+#include "graphics/eclipsing/sending/sending.h"
 #include "graphics/eclipsing/sifting/sifting.h"
 
 #define BODIES_ROW_FLOATS 28
@@ -41,12 +42,21 @@ namespace graphics {
 
 	static_assert ( sizeof ( body_row ) == BODIES_ROW_FLOATS * 4, "the culling steps read rows of this size" );
 
+	struct body_sent {
+
+		sent_rows rows;
+		sent_rows spots;
+		sent_rows order;
+		sent_rows about;
+		sent_rows made;
+
+	};
+
 	struct body_state {
 
 		gpu::device on;
 		gpu::shader vertex;
 		sampled_pipeline deep;
-		instance_memory memory;
 		repeat_state groups;
 		sift_table table;
 		stock::list < body_row > rows;
@@ -89,9 +99,9 @@ namespace graphics {
 
 	void bodies_skinned ( mesh_drawer& drawer, const mesh_item* items, int32_t count );
 
-	bool bodies_send ( body_state& state, const void* data, int64_t bytes, eclipse_bound& into );
+	bool bodies_gather ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, body_sent& into );
 
-	bool bodies_gather ( mesh_drawer& drawer, const mesh_item* items, int32_t count );
+	void bodies_drop ( gpu::device on, body_sent& of );
 
 	bool bodies_place ( mesh_drawer& drawer, gpu::commands list, sift_view& into, sift_part part );
 

@@ -658,6 +658,7 @@ SOURCES = \
 	src/graphics/eclipsing/pyramids/pyramids.cpp \
 	src/graphics/eclipsing/reaching/reaching.cpp \
 	src/graphics/eclipsing/rules/rules.cpp \
+	src/graphics/eclipsing/sending/sending.cpp \
 	src/graphics/eclipsing/sifting/sifting.cpp \
 	src/graphics/eclipsing/steps/steps.cpp \
 	src/graphics/encoding/encoding.cpp \
@@ -2935,6 +2936,7 @@ HEADERS = \
 	src/graphics/eclipsing/pyramids/pyramids.h \
 	src/graphics/eclipsing/reaching/reaching.h \
 	src/graphics/eclipsing/rules/rules.h \
+	src/graphics/eclipsing/sending/sending.h \
 	src/graphics/eclipsing/sifting/sifting.h \
 	src/graphics/eclipsing/steps/steps.h \
 	src/graphics/encoding/encoding.h \

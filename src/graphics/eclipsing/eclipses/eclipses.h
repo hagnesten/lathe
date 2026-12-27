@@ -60,6 +60,7 @@ namespace graphics {
 		flake_view flaked;
 		pyramid_picture pyramid;
 		ledger_view ledger;
+		body_sent sent;
 		uint64_t key = 0;
 		int32_t samples = 0;
 		bool ready = false;

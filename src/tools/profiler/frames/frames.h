@@ -70,6 +70,8 @@ namespace tools {
 		CROWDED,
 		FAR,
 		FAR_SPARED,
+		ROWS,
+		ROWS_SENT,
 		COUNT
 
 	};
