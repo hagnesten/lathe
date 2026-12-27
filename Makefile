@@ -685,6 +685,7 @@ SOURCES = \
 	src/graphics/holding/holding.cpp \
 	src/graphics/holes/holes.cpp \
 	src/graphics/hulls/hulls.cpp \
+	src/graphics/impostors/impostors.cpp \
 	src/graphics/inking/inking.cpp \
 	src/graphics/instances/instances.cpp \
 	src/graphics/lamps/lamps.cpp \
@@ -2961,6 +2962,7 @@ HEADERS = \
 	src/graphics/holding/holding.h \
 	src/graphics/holes/holes.h \
 	src/graphics/hulls/hulls.h \
+	src/graphics/impostors/impostors.h \
 	src/graphics/inking/inking.h \
 	src/graphics/instances/instances.h \
 	src/graphics/lamps/lamps.h \

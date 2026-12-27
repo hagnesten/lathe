@@ -71,6 +71,17 @@ void workshop::overlaying_left ( const tools::summary_frames& seen, stock::list 
 
 	}
 
+	if ( seen.left [ static_cast < int32_t > ( tools::profile_left::FAR ) ] > 0.0 ) {
+
+		overlaying_count ( line, seen.left [ static_cast < int32_t > ( tools::profile_left::FAR ) ] );
+		line.add ( " far pictures for " );
+		overlaying_count ( line, seen.left [ static_cast < int32_t > ( tools::profile_left::FAR_SPARED ) ] );
+		line.add ( " triangles" );
+		out.push ( line.take ( ) );
+		line.clear ( );
+
+	}
+
 	if ( seen.left [ static_cast < int32_t > ( tools::profile_left::TILES ) ] > 0.0 ) {
 
 		line.add ( "lit by triangle in " );

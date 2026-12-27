@@ -248,6 +248,7 @@ void graphics::modeling_drop ( mesh_drawer& drawer, mesh_model_slot& one ) {
 
 	skinning_file_drop ( drawer.skinned, one.skinning );
 	flakes_drop ( drawer, one );
+	impostors_drop ( drawer, one.far );
 
 	for ( gpu::texture& picture : one.pictures )
 		picturing_drop ( drawer, picture );
@@ -367,6 +368,7 @@ bool graphics::modeling_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		one.spread = one.data.vertices.empty ( ) ? RATIONS_WHOLE : rations_spread ( one.data.vertices [ 0 ].position, one.data.vertices [ 0 ].uv, sizeof ( one.data.vertices [ 0 ] ), one.data.indices.data ( ), one.data.indices.count ( ) );
 		trims_keep ( drawer, one, points );
 		flakes_put ( drawer, list, one );
+		impostors_keep ( drawer, one );
 		one.data = models::model ( );
 		drawer.loads++;
 		fine = fine && one.uploaded;

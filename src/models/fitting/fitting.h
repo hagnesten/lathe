@@ -6,6 +6,8 @@
 #include "models/model/model.h"
 
 #define FITTING_FAN_MOST 512
+#define FITTING_FAR_SMALL 64
+#define FITTING_FAR_LARGE 128
 
 namespace models {
 
@@ -30,6 +32,7 @@ namespace models {
 		int32_t round = 0;
 		bool faces = false;
 		bool flakes = false;
+		int32_t far = 0;
 
 	};
 

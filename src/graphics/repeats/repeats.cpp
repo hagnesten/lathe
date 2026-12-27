@@ -1,4 +1,5 @@
 #include "graphics/repeats/repeats.h"
+#include "graphics/impostors/impostors.h"
 #include "graphics/liquids/liquids.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
@@ -123,6 +124,15 @@ bool graphics::repeats_gather ( mesh_drawer& drawer, const mesh_item* items, int
 
 	}
 
+	repeat_draw pictured = made;
+	float far = casters_only ? 0.0f : impostors_take ( drawer, item, slot, pictured );
+
+	if ( far > 0.0f )
+		state.draws.push ( pictured );
+
+	if ( far >= 1.0f )
+		return true;
+
 	for ( const models::model_part& part : file.parts ) {
 
 		mesh_part_look look;
@@ -167,7 +177,10 @@ bool graphics::repeats_gather ( mesh_drawer& drawer, const mesh_item* items, int
 		if ( flakes_take ( drawer, item, file, made, blows, skipped ) || skipped )
 			continue;
 
-		int32_t picked = details_pick ( part, allowed, drawer.details.fade, picks );
+		int32_t picked = details_pick ( part, allowed, far > 0.0f ? 0.0f : drawer.details.fade, picks );
+
+		if ( far > 0.0f )
+			picks [ 0 ].share = -far;
 
 		if ( part.level_count > 0 )
 			trims_note ( drawer, slot, picks [ picked - 1 ].level );
@@ -217,7 +230,7 @@ bool graphics::repeats_draw ( mesh_drawer& drawer, gpu::commands list, const mes
 
 		const repeat_draw& first = state.draws [ group.first ];
 
-		fine = fine && ( casters_only ? holes_use ( drawer, list, items [ first.item ].material, hole_kind::MESH ) : meshes_part_paint ( drawer, list, items [ first.item ], first.thin ) ) && gpu::vertices_set ( list, 0, first.points, first.points_at ) && gpu::indices_set ( list, drawer.files [ first.slot ].indices, 0, true );
+		fine = fine && ( casters_only ? holes_use ( drawer, list, items [ first.item ].material, hole_kind::MESH ) : meshes_part_paint ( drawer, list, items [ first.item ], first.thin ) ) && gpu::vertices_set ( list, 0, first.points, first.points_at ) && gpu::indices_set ( list, first.slot < 0 ? drawer.indices : drawer.files [ first.slot ].indices, 0, true );
 		fine = fine && gpu::bind_set_use ( list, 2, first.look ) && gpu::draw_indexed ( list, first.index_count, group.count, first.first_index, 0, group.start );
 		drawer.triangles += static_cast < int64_t > ( first.index_count / 3 ) * group.count;
 		drawer.draws++;

@@ -14,7 +14,8 @@ constinit const graphics::cull_row graphics::cull_rows [ static_cast < int32_t >
 	{ "own_rays", "Trace without hardware", "Let bounced light trace its rays in plain shaders on graphics cards that have nothing for it" },
 	{ "own_rays_all", "Trace all without hardware", "Let mirrors, creases and traced shadows do so too, which takes longer" },
 	{ "card_rays", "Use ray hardware", "Trace with what the graphics card has for it; off traces as if it had nothing, to compare" },
-	{ "lamp_crowds", "Trace many lamps", "Let every traced lamp send rays, however many there are, with three rays from each pixel" }
+	{ "lamp_crowds", "Trace many lamps", "Let every traced lamp send rays, however many there are, with three rays from each pixel" },
+	{ "far_pictures", "Draw far pictures", "Draw far models that ask for it as pictures of themselves, taken from 144 sides when they load" }
 };
 
 bool graphics::cull_rules::wants ( cull_rule which ) const {

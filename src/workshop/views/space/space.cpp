@@ -1129,7 +1129,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 	views_chopping_blade ( made, paint );
 
 	if ( made.profiling.overlay_scene )
-		overlaying_draw ( made, paint, x + width - OVERLAYING_MARGIN, y + made.look.control_height + made.look.space * 2.0f );
+		overlaying_draw ( made, paint, x + width - OVERLAYING_MARGIN, y + ( made.look.control_height + made.look.space * 2.0f ) * ( revealing_keyed ( made ) ? 2.0f : 1.0f ) );
 
 }
 

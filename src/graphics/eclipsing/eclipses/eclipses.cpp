@@ -239,6 +239,7 @@ bool graphics::eclipses_draw ( mesh_drawer& drawer, gpu::commands list, const ec
 	drawer.way = sampling_way::PLAIN;
 	drawer.carding = order.carding;
 	details_view ( order.matrix, order.pixels_high, drawer.detail.error, drawer.detail.fade, drawer.details );
+	details_picture ( order.eye, drawer.details );
 	meshes_constants ( order.matrix, order.eye, *order.light, constants );
 
 	bool fine = meshes_samples ( drawer, order.samples ) && eclipses_stand ( drawer, list, order, into, kept ) && bodies_gather ( drawer, order.items, order.count ) && outfits_send ( drawer, list );

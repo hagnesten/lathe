@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "content/kinds/kinds.h"
 
-#define KNOWN_SETTINGS 28
+#define KNOWN_SETTINGS 29
 #define KNOWN_OPTIONS_MOST 10
 #define KNOWN_TYPED_MOST 4096
 

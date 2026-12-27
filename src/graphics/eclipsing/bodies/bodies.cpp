@@ -574,7 +574,7 @@ bool graphics::bodies_draw ( mesh_drawer& drawer, gpu::commands list, const mesh
 			fine = meshes_part_paint ( drawer, list, items [ first.item ], first.thin ) && gpu::bind_set_use ( list, 2, first.look );
 
 		if ( !solids )
-			fine = fine && gpu::vertices_set ( list, 0, first.points, first.points_at ) && gpu::indices_set ( list, drawer.files [ first.slot ].indices, 0, true );
+			fine = fine && gpu::vertices_set ( list, 0, first.points, first.points_at ) && gpu::indices_set ( list, first.slot < 0 ? drawer.indices : drawer.files [ first.slot ].indices, 0, true );
 
 		fine = fine && bodies_run ( drawer, list, from, sift_part::ALL, g, count );
 		drawer.draws++;

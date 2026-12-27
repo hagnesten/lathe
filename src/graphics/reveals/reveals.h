@@ -24,7 +24,9 @@ namespace graphics {
 		REVEAL_LAYERS,
 		REVEAL_BAKED,
 		REVEAL_TEXELS,
-		REVEAL_HIDDEN
+		REVEAL_HIDDEN,
+		REVEAL_WORN = 30,
+		REVEAL_THROUGH
 
 	};
 
@@ -34,6 +36,6 @@ namespace graphics {
 
 	extern const char* const reveals_source;
 
-	extern const float reveals_colors [ REVEAL_STEPS ] [ 4 ];
+	extern const float reveals_colors [ REVEAL_STEPS + 1 ] [ 4 ];
 
 }

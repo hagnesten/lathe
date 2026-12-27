@@ -100,6 +100,9 @@ stock::text workshop::revealing_step_words ( int32_t output, int32_t step ) {
 
 	stock::writer words;
 
+	if ( step == REVEAL_STEPS )
+		return stock::text ( "Picture" );
+
 	if ( output == graphics::REVEAL_TEXELS ) {
 
 		if ( step == 0 )
@@ -144,12 +147,20 @@ stock::text workshop::revealing_step_words ( int32_t output, int32_t step ) {
 
 }
 
+bool workshop::revealing_keyed ( const shell& made ) {
+
+	int32_t output = revealing_rows [ made.scene_part ].output;
+
+	return output >= graphics::REVEAL_RINGS && output != graphics::REVEAL_EDGES && output != graphics::REVEAL_BAKED && output != graphics::REVEAL_HIDDEN;
+
+}
+
 void workshop::revealing_key ( shell& made, float x, float y ) {
 
 	gui::context& ui = made.ui;
 	int32_t output = revealing_rows [ made.scene_part ].output;
 
-	if ( output < graphics::REVEAL_RINGS || output == graphics::REVEAL_EDGES || output == graphics::REVEAL_BAKED || output == graphics::REVEAL_HIDDEN )
+	if ( !revealing_keyed ( made ) )
 		return;
 
 	int32_t bar = gui::overlay ( ui, "part key", x, y, 0.0f, 0.0f, gui::tone::RAISED );
@@ -160,7 +171,7 @@ void workshop::revealing_key ( shell& made, float x, float y ) {
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	gui::blocking ( ui, bar );
 
-	for ( int32_t i = 0; i < ( REVEAL_STEPS ); i++ ) {
+	for ( int32_t i = 0; i < REVEAL_STEPS + ( output == graphics::REVEAL_LEVELS ? 1 : 0 ); i++ ) {
 
 		float color [ 4 ];
 

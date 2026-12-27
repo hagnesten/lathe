@@ -224,6 +224,7 @@ namespace models {
 		stock::list < int32_t > pieces;
 		stock::list < model_flake > flakes;
 		stock::list < uint32_t > flake_indices;
+		int32_t far = 0;
 		float low [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float high [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float unit = 1.0f;

@@ -30,6 +30,14 @@ void graphics::details_view ( const float* view_projection, float pixels_high, f
 	out.deeper = stock::sqrt ( out.deeper );
 	out.allowed = error * 2.0f / stock::max ( stock::sqrt ( up ) * pixels_high, 0.000001f );
 	out.fade = fade;
+	out.pictured = false;
+
+}
+
+void graphics::details_picture ( const float* eye, detail_view& out ) {
+
+	stock::bytes_copy ( out.eye, eye, 12 );
+	out.pictured = true;
 
 }
 

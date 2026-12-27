@@ -31,6 +31,8 @@ namespace workshop {
 
 	stock::text revealing_step_words ( int32_t output, int32_t step );
 
+	bool revealing_keyed ( const shell& made );
+
 	void revealing_key ( shell& made, float x, float y );
 
 }

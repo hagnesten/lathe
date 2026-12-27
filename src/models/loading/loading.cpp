@@ -71,6 +71,8 @@ bool models::model_load ( const stock::text& path, model& out, stock::text& why 
 
 		fitting_apply ( out, wanted );
 
+		out.far = wanted.far;
+
 		if ( wanted.flakes )
 			flaking_ready ( out, path );
 

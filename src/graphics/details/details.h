@@ -23,6 +23,8 @@ namespace graphics {
 		float deeper = 0.0f;
 		float allowed = 0.0f;
 		float fade = 0.0f;
+		float eye [ 3 ] = { };
+		bool pictured = false;
 
 	};
 
@@ -36,6 +38,8 @@ namespace graphics {
 	};
 
 	void details_view ( const float* view_projection, float pixels_high, float error, float fade, detail_view& out );
+
+	void details_picture ( const float* eye, detail_view& out );
 
 	float details_allowed ( const detail_view& view, const float* model, const float* low, const float* high );
 

@@ -48,6 +48,8 @@ models::fitting models::fitting_of ( const stock::list < content::settled_settin
 			made.faces = true;
 		else if ( name == "flakes" )
 			made.flakes = true;
+		else if ( name == "far" )
+			made.far = option == 1 ? FITTING_FAR_SMALL : FITTING_FAR_LARGE;
 
 	}
 

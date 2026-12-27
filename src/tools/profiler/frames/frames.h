@@ -68,6 +68,8 @@ namespace tools {
 		FLAKES,
 		FLAKES_LEFT,
 		CROWDED,
+		FAR,
+		FAR_SPARED,
 		COUNT
 
 	};

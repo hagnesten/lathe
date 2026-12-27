@@ -27,6 +27,7 @@
 #include "graphics/lamps/lamps.h"
 #include "graphics/lampshades/lampshades.h"
 #include "graphics/holes/holes.h"
+#include "graphics/impostors/impostors.h"
 #include "graphics/herding/herding.h"
 #include "graphics/living/living.h"
 #include "graphics/shifting/shifting.h"
@@ -261,6 +262,7 @@ namespace graphics {
 		stock::list < int32_t > flesh_joints;
 		skin_file skinning;
 		flake_file flaked;
+		impostor_file far;
 		models::model data;
 		bool failed = false;
 		bool uploaded = false;
@@ -666,6 +668,7 @@ namespace graphics {
 		float finer = 0.0f;
 		detail_view details;
 		repeat_state repeats;
+		impostor_state impostors;
 		cull_rules rules;
 		eclipse_state eclipse;
 		eclipse_view* eclipsed = nullptr;

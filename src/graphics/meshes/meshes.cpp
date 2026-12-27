@@ -1337,6 +1337,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 	}
 
+	impostors_end ( drawer );
 	skinning_end ( drawer.skinned );
 	reliefs_end ( drawer );
 	slides_end ( drawer );
@@ -1786,6 +1787,7 @@ bool graphics::meshes_bodies_draw ( mesh_drawer& drawer, gpu::commands list, con
 		return true;
 
 	details_view ( view_projection, pixels_high, drawer.detail.error, drawer.detail.fade, drawer.details );
+	details_picture ( eye, drawer.details );
 	batches_cut ( view_projection, eye, pixels_high, drawer.repeats.cut );
 	drawer.repeats.cut.sees = light.sees;
 	eclipses_fits ( drawer, view_projection, eye, pixels_high, light, standing, items, count );

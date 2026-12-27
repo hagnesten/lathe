@@ -16,6 +16,8 @@ constinit const char* const graphics::reveals_source =
 	"\t\treturn float3 ( 0.95, 0.8, 0.25 );\n"
 	"\tif ( step == 5u )\n"
 	"\t\treturn float3 ( 0.95, 0.5, 0.2 );\n"
+	"\tif ( step == 7u )\n"
+	"\t\treturn float3 ( 0.7, 0.35, 0.9 );\n"
 	"\treturn float3 ( 0.9, 0.25, 0.25 );\n"
 	"}\n"
 	"\n"
@@ -62,6 +64,10 @@ constinit const char* const graphics::reveals_source =
 	"}\n"
 	"\n"
 	"float3 reveal ( float kind, surface made, float3 n, float3 seen, float3 world, float level, float4 baked ) {\n"
+	"\tif ( kind > 30.5 )\n"
+	"\t\treturn float3 ( dot ( made.through, float3 ( 0.2126, 0.7152, 0.0722 ) ) );\n"
+	"\tif ( kind > 29.5 )\n"
+	"\t\treturn float3 ( saturate ( made.rough ), saturate ( made.metal ), saturate ( made.shade ) );\n"
 	"\tif ( kind > 17.5 )\n"
 	"\t\treturn reveal_baked ( kind, baked, seen, world );\n"
 	"\tif ( kind > 16.5 )\n"
@@ -84,7 +90,7 @@ constinit const char* const graphics::reveals_source =
 	"\tflat = flat * ( ( dot ( flat, seen ) < 0.0 ? -1.0 : 1.0 ) / max ( length ( flat ), 0.000000000001 ) );\n"
 	"\tif ( kind < 12.5 )\n"
 	"\t\treturn reveal_light ( flat * 0.5 + float3 ( 0.5 ) );\n"
-	"\tuint step = kind < 13.5 ? reveal_ring ( world ) : ( kind < 14.5 ? reveal_lamps ( mesh_lamp_cell ( world ).y ) : min ( uint ( level + 0.5 ), 6u ) );\n"
+	"\tuint step = kind < 13.5 ? reveal_ring ( world ) : ( kind < 14.5 ? reveal_lamps ( mesh_lamp_cell ( world ).y ) : min ( uint ( level + 0.5 ), 7u ) );\n"
 	"\treturn reveal_light ( reveal_step ( step ) * ( 0.4 + 0.6 * abs ( dot ( flat, seen ) ) ) );\n"
 	"}\n"
 	"\n";
@@ -109,12 +115,13 @@ void graphics::reveals_step_color ( int32_t output, int32_t step, float* out ) {
 
 }
 
-constinit const float graphics::reveals_colors [ REVEAL_STEPS ] [ 4 ] = {
+constinit const float graphics::reveals_colors [ REVEAL_STEPS + 1 ] [ 4 ] = {
 	{ 0.6f, 0.6f, 0.6f, 1.0f },
 	{ 0.25f, 0.5f, 0.95f, 1.0f },
 	{ 0.2f, 0.75f, 0.75f, 1.0f },
 	{ 0.35f, 0.75f, 0.3f, 1.0f },
 	{ 0.95f, 0.8f, 0.25f, 1.0f },
 	{ 0.95f, 0.5f, 0.2f, 1.0f },
-	{ 0.9f, 0.25f, 0.25f, 1.0f }
+	{ 0.9f, 0.25f, 0.25f, 1.0f },
+	{ 0.7f, 0.35f, 0.9f, 1.0f }
 };

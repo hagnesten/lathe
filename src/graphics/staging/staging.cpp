@@ -222,7 +222,7 @@ bool graphics::staging_render ( canvas& paint, gpu::commands list ) {
 
 	rations_end ( paint.meshes );
 
-	fine = fine && lampshades_load ( paint.meshes, list ) && stowing_upload ( paint.meshes, list ) && modeling_upload ( paint.meshes, list ) && trims_run ( paint.meshes, list ) && showing_upload ( paint.meshes, list ) && picturing_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && herding_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list );
+	fine = fine && lampshades_load ( paint.meshes, list ) && stowing_upload ( paint.meshes, list ) && modeling_upload ( paint.meshes, list ) && trims_run ( paint.meshes, list ) && showing_upload ( paint.meshes, list ) && picturing_upload ( paint.meshes, list ) && living_run ( paint.meshes, list ) && herding_run ( paint.meshes, list ) && slides_run ( paint.meshes, list ) && finishes_bake ( paint.meshes, list ) && impostors_bake ( paint.meshes, list );
 
 	int64_t shifting = 0;
 

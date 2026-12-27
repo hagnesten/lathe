@@ -1269,6 +1269,23 @@ Built-in shapes that stand still share draws even when their materials differ: a
 
 ![A valley of 420 boulders of 32,000 triangles each, drawn whole up close and coarser with distance](../media/detail.png)
 
+### Pictures of far models
+
+A forest, a crowd of houses or a field of rocks is mostly far away, where a model of thousands of triangles covers a few dozen pixels. For such models set "Picture when far away" to `small` or `large` in the [import settings](importing.md#import-settings), or `import_set files=art/oak.glb name=far value=large`.
+
+The first time such a model is seen from far enough, the graphics card takes its picture from 144 sides all around, with its color, shape, roughness, metal, glow and how far each point lies from the camera. From then on, one flat card with the picture of the nearest side stands in for all triangles. Each pixel of the card looks up which point of the model it would see, so the picture turns with the camera, takes the light of sun and lamps and receives shadows like the model itself. The shadow it casts still comes from the triangles.
+
+| Value | Used while the model is at most | Room on the graphics card |
+| --- | --- | --- |
+| `small` | 64 pixels across | 9 MB, 15 MB when it glows |
+| `large` | 128 pixels across | 36 MB, 60 MB when it glows |
+
+The change follows the `error` and `fade` of the camera's `detail_3d`: with `error` 2 the picture takes over at twice the size, with 0 never. All copies of a model far away are one draw, each with its own color.
+
+Models with bones, morph targets or wind of their own, models that play a clip or wear a `material_3d`, and those that are down to 64 triangles at that distance keep their triangles. The card has no thickness, so a thing that stands inside the model's outline can show in front of it or vanish behind it; that is too small to see at this size. Leaves that are cut out of a picture look a little smoother than their triangles, which flicker at that size.
+
+`far_pictures 0` in the [project settings](simulation.md) draws the triangles instead. The statistics of the 3D views and the [profiler](profiler.md) count the pictures and the triangles they stand for, and "Detail levels" in the list over the 3D [Scene view](editor.md) paints them violet.
+
 ### Very dense models
 
 A detail level holds for a whole model, so a cliff or a scanned statue that starts at your feet and ends far away is drawn as finely as its nearest point needs. For models like that, set "Split into flakes" to `yes` in the [import settings](importing.md#import-settings), or `import_set files=art/cliff.glb name=flakes value=yes`. It is off for every model until you do.

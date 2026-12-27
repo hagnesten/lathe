@@ -2101,6 +2101,9 @@
     <Filter Include="src\graphics\hulls">
       <UniqueIdentifier>{34645E6E-0D46-115C-485A-7209ACDCD164}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\impostors">
+      <UniqueIdentifier>{D477BA88-0FF8-2115-D3F2-943A115D6B61}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\inking">
       <UniqueIdentifier>{F4D22381-D000-8A2C-BA9D-70C9944C25B0}</UniqueIdentifier>
     </Filter>
@@ -9210,6 +9213,9 @@
     <ClCompile Include="src\graphics\hulls\hulls.cpp">
       <Filter>src\graphics\hulls</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\impostors\impostors.cpp">
+      <Filter>src\graphics\impostors</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\inking\inking.cpp">
       <Filter>src\graphics\inking</Filter>
     </ClCompile>
@@ -15949,6 +15955,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\hulls\hulls.h">
       <Filter>src\graphics\hulls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\impostors\impostors.h">
+      <Filter>src\graphics\impostors</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\inking\inking.h">
       <Filter>src\graphics\inking</Filter>

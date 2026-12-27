@@ -1,6 +1,7 @@
 #include "graphics/paints/paints.h"
 #include "graphics/herding/herding.h"
 #include "graphics/holes/holes.h"
+#include "graphics/impostors/impostors.h"
 #include "graphics/materials/materials.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/palettes/palettes.h"
@@ -45,6 +46,7 @@ constinit const char* const graphics::paints_surface_source =
 	"\tfloat hair;\n"
 	"\tfloat hair_lift;\n"
 	"\tfloat3 strand;\n"
+	"\tfloat nearer;\n"
 	"\tfloat glass;\n"
 	"\tfloat bend;\n"
 	"\tfloat thick;\n"
@@ -91,7 +93,7 @@ bool graphics::paints_read ( void* context, const char* name, const char* from, 
 
 	}
 
-	if ( waters_code ( path, source ) )
+	if ( waters_code ( path, source ) || impostors_code ( path, source ) )
 		return true;
 
 	if ( !paints_file_read ( into, path, source ) || ( models::wires_is ( path ) && !paints_weave ( into, models::wire_use::MATERIAL, source ) ) )

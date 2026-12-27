@@ -769,6 +769,9 @@ void workshop::profiling_left ( const tools::profile_counts& counts, stock::writ
 	if ( left [ static_cast < int32_t > ( tools::profile_left::FLAKES ) ] > 0 )
 		out.add ( "left out " ).number ( left [ static_cast < int32_t > ( tools::profile_left::FLAKES_LEFT ) ] ).add ( " of " ).number ( left [ static_cast < int32_t > ( tools::profile_left::FLAKES ) ] ).add ( " flakes\n" );
 
+	if ( left [ static_cast < int32_t > ( tools::profile_left::FAR ) ] > 0 )
+		out.add ( "drew " ).number ( left [ static_cast < int32_t > ( tools::profile_left::FAR ) ] ).add ( " far pictures in place of " ).number ( left [ static_cast < int32_t > ( tools::profile_left::FAR_SPARED ) ] ).add ( " triangles\n" );
+
 	if ( left [ static_cast < int32_t > ( tools::profile_left::TILES ) ] > 0 )
 		out.add ( "lit by triangle in " ).number ( left [ static_cast < int32_t > ( tools::profile_left::TILES ) ] ).add ( " tiles\n" );
 
