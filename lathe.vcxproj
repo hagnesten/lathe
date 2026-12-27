@@ -2584,6 +2584,10 @@
       <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
       <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\noticing\noticing.cpp">
+      <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp">
       <lathe_part>src/graphics/hulls/hulls.cpp</lathe_part>
       <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
@@ -5936,6 +5940,10 @@
       <lathe_part>src/program/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\program\calming\calming.cpp">
+      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\program\capture\capture.cpp">
       <lathe_part>src/program/asking/asking.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
@@ -6029,55 +6037,55 @@
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\reflecting\reflecting.cpp">
-      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_part>src/program/reflecting/reflecting.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\relaying\relaying.cpp">
-      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_part>src/program/reflecting/reflecting.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\reopening\reopening.cpp">
-      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_part>src/program/reflecting/reflecting.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\reusing\reusing.cpp">
-      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_part>src/program/reflecting/reflecting.cpp</lathe_part>
       <lathe_quick_part>src/net/replication/catalog/catalog.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\revising\revising.cpp">
-      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_part>src/program/reflecting/reflecting.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\running\running.cpp">
-      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_part>src/program/reflecting/reflecting.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\serving\serving.cpp">
-      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_part>src/program/reflecting/reflecting.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\shading\shading.cpp">
-      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_part>src/program/reflecting/reflecting.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\shadowing\shadowing.cpp">
-      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_part>src/program/reflecting/reflecting.cpp</lathe_part>
       <lathe_quick_part>src/net/replication/catalog/catalog.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\shipping\shipping.cpp">
-      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_part>src/program/reflecting/reflecting.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\tailing\tailing.cpp">
-      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_part>src/program/reflecting/reflecting.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\triangle\triangle.cpp">
-      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_part>src/program/reflecting/reflecting.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\program\trying\trying.cpp">
-      <lathe_part>src/program/asking/asking.cpp</lathe_part>
+      <lathe_part>src/program/reflecting/reflecting.cpp</lathe_part>
       <lathe_quick_part>src/program/asking/asking.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\shade\calls\calls.cpp">
@@ -9468,6 +9476,7 @@
     <ClInclude Include="src\graphics\modeling\modeling.h" />
     <ClInclude Include="src\graphics\nights\nights.h" />
     <ClInclude Include="src\graphics\notes\notes.h" />
+    <ClInclude Include="src\graphics\noticing\noticing.h" />
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
     <ClInclude Include="src\graphics\overcast\overcast.h" />
     <ClInclude Include="src\graphics\overlaps\overlaps.h" />
@@ -10328,6 +10337,7 @@
     <ClInclude Include="src\program\brightening\brightening.h" />
     <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\caching\caching.h" />
+    <ClInclude Include="src\program\calming\calming.h" />
     <ClInclude Include="src\program\capture\capture.h" />
     <ClInclude Include="src\program\commands\commands.h" />
     <ClInclude Include="src\program\compiling\compiling.h" />

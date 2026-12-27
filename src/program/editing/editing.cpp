@@ -2,6 +2,7 @@
 #include "program/version/version.h"
 #include "program/handling/handling.h"
 #include "program/brightening/brightening.h"
+#include "program/calming/calming.h"
 #include "program/asking/asking.h"
 #include "workshop/arriving/arriving.h"
 #include "workshop/menus/menus.h"
@@ -1748,6 +1749,7 @@ int32_t program::editing_opened ( doing_state& state, workshop::shell& made, int
 
 	made.dpi = shown ? shown->scale : 1.0f;
 
+	calm_state calm;
 	outposts posts;
 	uint32_t feed_key = 0;
 
@@ -1797,6 +1799,7 @@ int32_t program::editing_opened ( doing_state& state, workshop::shell& made, int
 			if ( outposts_event ( posts, made, shown, pointer.down || pointer.panning, got ) )
 				continue;
 
+			calming_wake ( calm, os::clock_now ( ) );
 			quit = editing_event ( made, outposts_focused ( posts, shown ), got, hands, hdr ) || quit;
 
 		}
@@ -1996,7 +1999,13 @@ int32_t program::editing_opened ( doing_state& state, workshop::shell& made, int
 		editing_advance ( made, now, feeding_elapsed ( !feed.empty ( ), play::timing_interval ( made.play.time ), now, previous ), frames > 0, waiting );
 		previous = now;
 
-		if ( hdr.range != made.hdr_range && !editing_hdr_surface ( on, screen, surface_wanted, made, shown, hdr, paint ) )
+		float refresh = calming_refresh ( calm, shown, now );
+		gpu::present_mode mode = posts.open.empty ( ) && calming_synced ( made.frame_cap, refresh ) ? gpu::present_mode::SYNC : gpu::present_mode::MAILBOX;
+		bool repaced = mode != surface_wanted.mode;
+
+		surface_wanted.mode = mode;
+
+		if ( ( repaced || hdr.range != made.hdr_range ) && !editing_hdr_surface ( on, screen, surface_wanted, made, shown, hdr, paint ) )
 			break;
 
 		outposts_follow ( posts, made, on, frames > 0 );
@@ -2097,6 +2106,9 @@ int32_t program::editing_opened ( doing_state& state, workshop::shell& made, int
 			for ( outpost* one : posts.open )
 				editing_tell ( made, one->paint );
 
+			if ( calming_due ( calm, now ) )
+				calming_see ( calm, outposts_mark ( posts, paint ), now );
+
 			gpu::commands_submit ( on, list );
 
 		}
@@ -2120,14 +2132,36 @@ int32_t program::editing_opened ( doing_state& state, workshop::shell& made, int
 		play::photos_settle ( made.play, false );
 		play::delays_picture ( made.presses, drawing_from, os::clock_now ( ) );
 
-		if ( made.frame_cap > 0 && feed.empty ( ) ) {
+		int64_t ended = os::clock_now ( );
+		bool live = frames <= 0 && feed.empty ( );
+		int32_t rate = calming_rate ( made.frame_cap, refresh );
+
+		if ( editing_busy ( made, paint, pointer ) || gpu::pipelines_waiting ( on ) > 0 || !door.clients.empty ( ) )
+			calming_wake ( calm, ended );
+
+		int64_t rest = live ? calming_rest ( calm, ended, near && near->focused, shown && shown->minimized && posts.open.empty ( ) ) : 0;
+
+		if ( rest > 0 ) {
+
+			bool resting = tools::marks_on ( );
+
+			if ( resting )
+				tools::marks_begin ( "wait for a change", tools::mark_group::WAIT );
+
+			os::window_wait ( ended + rest );
+			paced = os::clock_now ( );
+
+			if ( resting )
+				tools::marks_end ( );
+
+		} else if ( rate > 0 && live ) {
 
 			bool resting = tools::marks_on ( );
 
 			if ( resting )
 				tools::marks_begin ( "wait for the frame cap", tools::mark_group::WAIT );
 
-			paced = workshop::pacing_next ( paced, os::clock_now ( ), made.frame_cap );
+			paced = workshop::pacing_next ( paced, os::clock_now ( ), rate );
 			os::clock_rest_until ( paced );
 
 			if ( resting )
@@ -2236,6 +2270,15 @@ int32_t program::editing_opened ( doing_state& state, workshop::shell& made, int
 	content::holding_stop ( );
 
 	return blind ? 1 : 0;
+
+}
+
+bool program::editing_busy ( const workshop::shell& made, const graphics::canvas& paint, const gui::pointer_state& pointer ) {
+
+	if ( pointer.down || pointer.panning || made.captured || paint.preparing )
+		return true;
+
+	return ( made.play.playing && !made.play.paused ) || made.network.running || made.still.on || made.intake.busy;
 
 }
 

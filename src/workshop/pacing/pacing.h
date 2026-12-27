@@ -5,7 +5,9 @@
 #include "stock/strings/text/text.h"
 #include "workshop/actions/actions.h"
 
-#define PACING_RATES 6
+#define PACING_RATES 7
+#define PACING_SCREEN ( -1 )
+#define PACING_USUAL 60.0f
 #define PACING_SHAPES 8
 
 namespace workshop {
@@ -23,6 +25,8 @@ namespace workshop {
 	stock::text pacing_rate_name ( int32_t fps );
 
 	stock::text pacing_rate_label ( int32_t fps );
+
+	int32_t pacing_rate_drawn ( int32_t fps, float refresh );
 
 	int64_t pacing_next ( int64_t paced, int64_t now, int32_t fps );
 

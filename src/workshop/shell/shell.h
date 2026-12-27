@@ -928,7 +928,7 @@ namespace workshop {
 		bool window_closing = false;
 		bool graphics_again = false;
 		bool stats_shown = false;
-		int32_t frame_cap = 0;
+		int32_t frame_cap = PACING_SCREEN;
 		int32_t game_shape = 0;
 		handset_state handset;
 		still_session still;

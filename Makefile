@@ -707,6 +707,7 @@ SOURCES = \
 	src/graphics/modeling/modeling.cpp \
 	src/graphics/nights/nights.cpp \
 	src/graphics/notes/notes.cpp \
+	src/graphics/noticing/noticing.cpp \
 	src/graphics/offscreen/offscreen.cpp \
 	src/graphics/overcast/overcast.cpp \
 	src/graphics/overlaps/overlaps.cpp \
@@ -1573,6 +1574,7 @@ SOURCES = \
 	src/program/brightening/brightening.cpp \
 	src/program/building/building.cpp \
 	src/program/caching/caching.cpp \
+	src/program/calming/calming.cpp \
 	src/program/capture/capture.cpp \
 	src/program/commands/commands.cpp \
 	src/program/compiling/compiling.cpp \
@@ -2987,6 +2989,7 @@ HEADERS = \
 	src/graphics/modeling/modeling.h \
 	src/graphics/nights/nights.h \
 	src/graphics/notes/notes.h \
+	src/graphics/noticing/noticing.h \
 	src/graphics/offscreen/offscreen.h \
 	src/graphics/overcast/overcast.h \
 	src/graphics/overlaps/overlaps.h \
@@ -3861,6 +3864,7 @@ HEADERS = \
 	src/program/brightening/brightening.h \
 	src/program/building/building.h \
 	src/program/caching/caching.h \
+	src/program/calming/calming.h \
 	src/program/capture/capture.h \
 	src/program/commands/commands.h \
 	src/program/compiling/compiling.h \

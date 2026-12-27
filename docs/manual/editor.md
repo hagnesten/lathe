@@ -1496,7 +1496,9 @@ The bar over the Game view shows the game's size, and its settings for while it 
 | Aspect | The shape the game is drawn in: Project window (the project's width and height, the default), Free (the whole view), or 16:9, 16:10, 4:3, 21:9, 9:16 phone and 1:1, centered with dark bars around, so a game can be checked on screens it may run on. Not kept between runs |
 | Color vision | Shows the game as a player with weak red, green or blue sees it, or with the filter that helps such a player ([interface.md](interface.md#color-vision)). In a view under 860 pixels wide it is only in Play > Preview > Color vision. Not kept between runs |
 | Stats | Shows the profiler's frames a second, frame and tick times, draw calls, triangles, entities, memory and costliest systems in the game's top right corner, starting the profiler when it is not recording ([profiler.md](profiler.md#statistics-overlays)); the Scene view's Stats button does the same over the scene |
-| Frame rate | Unlimited, 30, 60, 120, 144 or 240 frames a second. A cap spares the processor and the graphics card; the editor waits for each frame's turn on a high resolution timer, so the frames come evenly. The game's own ticks stay at the project's tick rate either way |
+| Frame rate | Screen rate, unlimited, 30, 60, 120, 144 or 240 frames a second. The screen's rate is the default and follows the window from screen to screen; the editor waits for each frame's turn on a high resolution timer, so the frames come evenly. While nothing on the screen changes the editor draws only about 15 times a second, 5 when another program is in front, and is back at the full rate the moment the mouse moves, a key goes down or something moves by itself. The game's own ticks stay at the project's tick rate either way |
+
+The window never waits for the graphics driver. The first time a driver sees Lathe, or after an update of either, it has to compile what draws the scene; that runs on other threads, and the Scene and Game views say so and fill in when it is done, while the rest of the editor stays in use.
 
 Stats and the frame rate are kept with the theme in `%APPDATA%\Lathe\appearance.lines` and come back the next time.
 
@@ -1523,7 +1525,7 @@ With Touch on, the left mouse button is a finger on the screen: it presses on-sc
 | Action | Does |
 | --- | --- |
 | `game_stats [shown=on\|off]` | Shows or hides the stats; switches them over without `shown` |
-| `game_frame_rate fps=unlimited\|30\|60\|120\|144\|240` | Caps the frames a second |
+| `game_frame_rate fps=screen\|unlimited\|30\|60\|120\|144\|240` | Caps the frames a second |
 | `game_color_vision kind=full\|red\|green\|blue [show=filter\|seen] [strength=1]` | Shows the game with a color vision filter, or as seen without one |
 | `game_captions shown=off\|speech\|all [text=guard.halt] [speaker=names.guard]` | Picks which [captions](sound.md#captions) the game shows, and shows one text now |
 | `play_flashes [ticks=600] [every=1] [draw=card\|processor]` | Plays the game on and lists [flashes and stripes](interface.md#flashes-and-stripes) that can harm players. Play > Preview > Check for flashes |

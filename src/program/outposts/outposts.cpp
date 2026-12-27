@@ -345,6 +345,23 @@ void program::outposts_point ( const outposts& kept, const workshop::shell& made
 
 }
 
+graphics::canvas_mark program::outposts_mark ( const outposts& kept, const graphics::canvas& paint ) {
+
+	graphics::canvas_mark made = graphics::noticing_canvas ( paint );
+
+	for ( const outpost* one : kept.open ) {
+
+		graphics::canvas_mark own = graphics::noticing_canvas ( one->paint );
+
+		made.flat = stock::hash_fold ( made.flat + 1, own.flat + 1 );
+		made.scenes = stock::hash_fold ( made.scenes + 1, own.scenes + 1 );
+
+	}
+
+	return made;
+
+}
+
 void program::outposts_draw ( outposts& kept, workshop::shell& made, gpu::device on, gpu::commands list ) {
 
 	const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );

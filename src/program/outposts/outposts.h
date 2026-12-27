@@ -6,6 +6,7 @@
 #include "gpu/device/device.h"
 #include "gpu/surfaces/surfaces.h"
 #include "graphics/canvas/canvas.h"
+#include "graphics/noticing/noticing.h"
 #include "os/window/monitors/monitors.h"
 #include "os/window/window/window.h"
 #include "workshop/docking/docking.h"
@@ -65,6 +66,8 @@ namespace program {
 	bool outposts_event ( outposts& kept, workshop::shell& made, const os::window* main, bool held, os::event& got );
 
 	void outposts_point ( const outposts& kept, const workshop::shell& made, const os::window* main, bool held, os::event& got );
+
+	graphics::canvas_mark outposts_mark ( const outposts& kept, const graphics::canvas& paint );
 
 	void outposts_draw ( outposts& kept, workshop::shell& made, gpu::device on, gpu::commands list );
 

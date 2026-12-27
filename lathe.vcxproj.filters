@@ -2167,6 +2167,9 @@
     <Filter Include="src\graphics\notes">
       <UniqueIdentifier>{B374148B-37E7-D7EE-7F4C-044F4F0DA19B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\noticing">
+      <UniqueIdentifier>{3471E01A-3258-541E-C430-1D7DB901C72A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\offscreen">
       <UniqueIdentifier>{A5C037E6-AC55-875B-604E-4E336881AD60}</UniqueIdentifier>
     </Filter>
@@ -4992,6 +4995,9 @@
     </Filter>
     <Filter Include="src\program\caching">
       <UniqueIdentifier>{2F09BA8C-5107-7AEE-2239-E0C9C141E220}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\calming">
+      <UniqueIdentifier>{8E7E6DE0-2B8F-B295-5848-8A3189EC9C19}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\capture">
       <UniqueIdentifier>{43FFE053-BB36-27CC-4F2F-6294DB2F9C6F}</UniqueIdentifier>
@@ -9288,6 +9294,9 @@
     <ClCompile Include="src\graphics\notes\notes.cpp">
       <Filter>src\graphics\notes</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\noticing\noticing.cpp">
+      <Filter>src\graphics\noticing</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp">
       <Filter>src\graphics\offscreen</Filter>
     </ClCompile>
@@ -11801,6 +11810,9 @@
     </ClCompile>
     <ClCompile Include="src\program\caching\caching.cpp">
       <Filter>src\program\caching</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\calming\calming.cpp">
+      <Filter>src\program\calming</Filter>
     </ClCompile>
     <ClCompile Include="src\program\capture\capture.cpp">
       <Filter>src\program\capture</Filter>
@@ -16040,6 +16052,9 @@
     <ClInclude Include="src\graphics\notes\notes.h">
       <Filter>src\graphics\notes</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\noticing\noticing.h">
+      <Filter>src\graphics\noticing</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\offscreen\offscreen.h">
       <Filter>src\graphics\offscreen</Filter>
     </ClInclude>
@@ -18619,6 +18634,9 @@
     </ClInclude>
     <ClInclude Include="src\program\caching\caching.h">
       <Filter>src\program\caching</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\calming\calming.h">
+      <Filter>src\program\calming</Filter>
     </ClInclude>
     <ClInclude Include="src\program\capture\capture.h">
       <Filter>src\program\capture</Filter>

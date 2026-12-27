@@ -14,7 +14,7 @@ namespace program {
 
 		int32_t theme = ARRANGING_THEME_SYSTEM;
 		bool stats = false;
-		int32_t frame_cap = 0;
+		int32_t frame_cap = PACING_SCREEN;
 		bool check_off = false;
 		int32_t hdr = 0;
 		int32_t code_editor = 0;

@@ -23,13 +23,13 @@ void workshop::pacing_register ( action_registry& registry ) {
 			.name = "game_frame_rate",
 			.title = "Frame rate",
 			.shape = gui::glyph::SETTINGS,
-			.description = "Caps how many frames a second the editor draws, which also spares the processor and the graphics card; the game's own ticks stay at the project's tick rate.",
+			.description = "Sets how many frames a second the editor draws at most. It draws less often by itself while nothing on the screen changes, and the game's own ticks stay at the project's tick rate.",
 			.menu = "Play/Preview/Frame rate",
 			.keywords = "fps cap limit frame rate vsync smooth power",
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,
 			.run = pacing_rate,
-			.arguments = { { .name = "fps", .kind = argument_kind::CHOICE, .tip = "unlimited draws as fast as the screen takes frames", .required = true, .choices = rates.get ( ) } }
+			.arguments = { { .name = "fps", .kind = argument_kind::CHOICE, .tip = "screen keeps to the screen's own rate; unlimited draws as fast as the graphics card can", .required = true, .choices = rates.get ( ) } }
 		},
 		{
 			.name = "game_aspect",
@@ -116,7 +116,12 @@ bool workshop::pacing_rate ( action_context& at, const action_values& given, act
 			found = i;
 
 	*at.frame_cap = pacing_rate_value ( found );
-	out.message = stock::writer ( ).add ( "drawing at " ).add ( pacing_rate_name ( *at.frame_cap ) ).add ( *at.frame_cap > 0 ? " frames a second at most" : " frames a second" ).take ( );
+	out.message = stock::text ( "drawing as fast as the graphics card can" );
+
+	if ( *at.frame_cap == PACING_SCREEN )
+		out.message = stock::text ( "drawing at the screen's rate" );
+	else if ( *at.frame_cap > 0 )
+		out.message = stock::writer ( ).add ( "drawing at " ).add ( pacing_rate_name ( *at.frame_cap ) ).add ( " frames a second at most" ).take ( );
 
 	return true;
 
@@ -124,9 +129,9 @@ bool workshop::pacing_rate ( action_context& at, const action_values& given, act
 
 int32_t workshop::pacing_rate_value ( int32_t index ) {
 
-	const int32_t rates [ PACING_RATES ] = { 0, 30, 60, 120, 144, 240 };
+	const int32_t rates [ PACING_RATES ] = { PACING_SCREEN, 0, 30, 60, 120, 144, 240 };
 
-	return index >= 0 && index < PACING_RATES ? rates [ index ] : 0;
+	return index >= 0 && index < PACING_RATES ? rates [ index ] : PACING_SCREEN;
 
 }
 
@@ -142,16 +147,28 @@ int32_t workshop::pacing_rate_index ( int32_t fps ) {
 
 stock::text workshop::pacing_rate_label ( int32_t fps ) {
 
+	if ( fps == PACING_SCREEN )
+		return stock::text ( "Screen rate" );
+
 	return fps <= 0 ? stock::text ( "Unlimited" ) : stock::writer ( ).number ( fps ).add ( " fps" ).take ( );
 
 }
 
 stock::text workshop::pacing_rate_name ( int32_t fps ) {
 
+	if ( fps == PACING_SCREEN )
+		return stock::text ( "screen" );
+
 	if ( fps <= 0 )
 		return stock::text ( "unlimited" );
 
 	return stock::writer ( ).number ( fps ).take ( );
+
+}
+
+int32_t workshop::pacing_rate_drawn ( int32_t fps, float refresh ) {
+
+	return fps == PACING_SCREEN ? static_cast < int32_t > ( stock::round ( refresh ) ) : fps;
 
 }
 

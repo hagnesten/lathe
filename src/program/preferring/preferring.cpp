@@ -48,7 +48,10 @@ void program::preferring_read ( const stock::text& path, preference_values& out 
 			continue;
 
 		if ( stock::lines_word_is ( read, line, 0, "frames" ) && value->kind == stock::lines_kind::NUMBER && value->whole )
-			out.frame_cap = workshop::pacing_rate_value ( workshop::pacing_rate_index ( static_cast < int32_t > ( value->integer ) ) );
+			out.frame_cap = value->integer > 0 ? workshop::pacing_rate_value ( workshop::pacing_rate_index ( static_cast < int32_t > ( value->integer ) ) ) : PACING_SCREEN;
+
+		if ( stock::lines_word_is ( read, line, 0, "frames" ) && value->kind == stock::lines_kind::TEXT )
+			out.frame_cap = stock::text ( stock::lines_letters ( read, value ) ).starts ( "unlimited" ) ? 0 : PACING_SCREEN;
 
 		if ( stock::lines_word_is ( read, line, 0, "code_size" ) && value->kind == stock::lines_kind::NUMBER && value->whole )
 			out.code_paint.text = workshop::inking_size ( static_cast < float > ( value->integer ) );
@@ -122,7 +125,11 @@ bool program::preferring_keep ( const stock::text& path, const preference_values
 	stock::lines_text ( lines, values.stats ? "on" : "off" );
 	stock::lines_end ( lines );
 	stock::lines_word ( lines, "frames" );
-	stock::lines_integer ( lines, values.frame_cap );
+	if ( values.frame_cap > 0 )
+		stock::lines_integer ( lines, values.frame_cap );
+	else
+		stock::lines_text ( lines, workshop::pacing_rate_name ( values.frame_cap ).get ( ) );
+
 	stock::lines_end ( lines );
 	stock::lines_word ( lines, "checking" );
 	stock::lines_text ( lines, values.check_off ? "off" : "on" );
