@@ -4,7 +4,6 @@
 constinit const workshop::menu_mark workshop::menu_marks [ MENU_MARKS ] = {
 
 	{ "World", gui::glyph::GLOBE },
-	{ "Camera", gui::glyph::CAMERA },
 	{ "Trials", gui::glyph::PLAY },
 	{ "Logic", gui::glyph::BRANCH },
 	{ "Create trial", gui::glyph::ADD },
