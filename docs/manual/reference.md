@@ -48,8 +48,8 @@ Every name in `lathe::`, by the header it is in. `#include "lathe/lathe.h"` brin
 - [testing.h](#testingh)
 - [ui.h](#uih)
 - [vectors.h](#vectorsh)
-- [ways.h](#waysh)
 - [water.h](#waterh)
+- [ways.h](#waysh)
 - [world.h](#worldh)
 
 ## aims.h
@@ -6934,20 +6934,6 @@ A turn in 3D. `turn * vector` turns a vector, and `second * first` does one turn
 | `quaternion slerp ( quaternion to, float amount )` | A turn part of the way to another, from 0 to 1, at an even pace |
 | `quaternion toward ( quaternion to, float step )` | Turns toward another by at most `step` radians |
 
-## ways.h
-
-### ways
-
-A parameter of any system: asks about the ground of navigation meshes. `who` is an entity with a `nav_agent_3d` whose size, mesh and costs count; without one, a mesh for a person is used
-
-| Method | What it does |
-| --- | --- |
-| `bool nearest ( vector3 point, vector3& out, entity who )` | The nearest place on the ground |
-| `float length ( vector3 from, vector3 to, entity who )` | How long the way between two places is, in meters; below 0 when there is none |
-| `int32_t find ( vector3 from, vector3 to, vector3* corners, int32_t most, entity who )` | The corners of the way between two places, both ends included; gives how many it wrote |
-| `bool clear ( vector3 from, vector3 to, vector3& stopped, entity who )` | Whether one can walk straight from one place to another; `stopped` is where it ends |
-| `void many ( const way_ask* list, int32_t count, way_found* out )` | Answers a list of questions at once on several threads, faster than one by one |
-
 ## water.h
 
 ### water_wave
@@ -7042,6 +7028,20 @@ float water_height ( const water_3d& of, double x, double z, double seconds )
 ```
 
 How far the surface is above or below its rest at a place and a time, in meters
+
+## ways.h
+
+### ways
+
+A parameter of any system: asks about the ground of navigation meshes. `who` is an entity with a `nav_agent_3d` whose size, mesh and costs count; without one, a mesh for a person is used
+
+| Method | What it does |
+| --- | --- |
+| `bool nearest ( vector3 point, vector3& out, entity who )` | The nearest place on the ground |
+| `float length ( vector3 from, vector3 to, entity who )` | How long the way between two places is, in meters; below 0 when there is none |
+| `int32_t find ( vector3 from, vector3 to, vector3* corners, int32_t most, entity who )` | The corners of the way between two places, both ends included; gives how many it wrote |
+| `bool clear ( vector3 from, vector3 to, vector3& stopped, entity who )` | Whether one can walk straight from one place to another; `stopped` is where it ends |
+| `void many ( const way_ask* list, int32_t count, way_found* out )` | Answers a list of questions at once on several threads, faster than one by one |
 
 ## world.h
 
