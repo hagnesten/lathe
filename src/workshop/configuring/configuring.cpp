@@ -18,7 +18,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 	for ( const project_text& one : project_texts )
 		fields.add ( one.field ).letter ( ' ' );
 
-	fields.add ( "width height screen players compiler guard pictures sketches tick_rate catch_up speed smooth sub_tick by_sound changes seed posed_joints picture_budget model_budget stencils picture_pages tight_sprites keep feed relay" );
+	fields.add ( "width height screen players compiler guard pictures sketches tick_rate catch_up frames speed smooth sub_tick by_sound changes seed posed_joints picture_budget model_budget stencils picture_pages tight_sprites keep feed relay" );
 
 	for ( const graphics::cull_row& one : graphics::cull_rows )
 		fields.letter ( ' ' ).add ( one.name );

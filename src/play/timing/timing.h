@@ -13,6 +13,8 @@
 #define TIMING_RATE_LEAST 1
 #define TIMING_RATE_MOST 1000
 #define TIMING_CATCH_UP 5
+#define TIMING_FRAMES_SCREEN ( -1 )
+#define TIMING_FRAMES_MOST 1000
 #define TIMING_CATCH_UP_MOST 120
 #define TIMING_SPEED_LEAST 0.01
 #define TIMING_KEEP 10.0
@@ -39,6 +41,7 @@ namespace play {
 
 		int32_t rate = TIMING_RATE;
 		int32_t catch_up = TIMING_CATCH_UP;
+		int32_t frames = TIMING_FRAMES_SCREEN;
 		double speed = 1.0;
 		bool smooth = true;
 		bool by_sound = false;

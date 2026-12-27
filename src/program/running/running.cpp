@@ -20,6 +20,8 @@
 #include "os/files/folders/folders.h"
 #include "os/process/console/console.h"
 #include "gpu/frames/frames.h"
+#include "program/calming/calming.h"
+#include "workshop/pacing/pacing.h"
 #include "gpu/drawing/drawing.h"
 #include "gpu/surfaces/surfaces.h"
 #include "gpu/keeping/keeping.h"
@@ -694,6 +696,8 @@ int32_t program::running_opened ( ship::player_state& state, int32_t frames, con
 	os::pad_readings read;
 	running_turn turn ( state, frames > 0 );
 	int64_t drawn = 0;
+	int64_t paced = os::clock_now ( );
+	calm_state calm;
 	stock::text controls;
 
 	turn.grasped = frames <= 0 && !script;
@@ -839,6 +843,12 @@ int32_t program::running_opened ( ship::player_state& state, int32_t frames, con
 
 		play::photos_settle ( steered, true );
 		play::delays_picture ( state.presses, drawing_from, os::clock_now ( ) );
+
+		int64_t ended = os::clock_now ( );
+		int32_t rate = workshop::pacing_rate_drawn ( state.play.time.frames, calming_refresh ( calm, shown, ended ) );
+
+		paced = workshop::pacing_next ( paced, ended, frames > 0 ? 0 : rate );
+		os::clock_rest_until ( paced );
 		drawn++;
 
 		if ( frames > 0 && drawn >= frames )

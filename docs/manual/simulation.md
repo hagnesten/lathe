@@ -12,6 +12,7 @@ The tick rate is how many ticks run each second, from 1 to 1000; 60 by default. 
 | --- | --- | --- |
 | `tick_rate` | 60 | Ticks a second. Each tick's step is 1 / rate seconds |
 | `catch_up` | 5 | The most ticks one frame runs when frames come late, from 1 to 120. Past that the game slows down instead of freezing to catch up |
+| `frames` | screen | Frames a second the shipped game draws at most: `screen` keeps to the rate of the screen the window is on, `unlimited` draws as fast as the graphics card can, or a whole number up to 1000. Ticks are not touched by it |
 | `speed` | 1 | How fast play runs against the clock, from 0.01 to 100. 0.5 is half speed. The step stays the same, so slow motion plays the same game, tick for tick |
 | `smooth` | on | Draw between the last two ticks ([below](#drawing-between-ticks)) |
 | `sub_tick` | on | Keep the moment inside the tick at which input changed ([below](#sub-tick-input)) |

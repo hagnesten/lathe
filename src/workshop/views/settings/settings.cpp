@@ -806,6 +806,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	keep.fixed ( game.time.keep, 1 );
 	views_settings_text ( made, "tick rate row", "Tick rate", "Ticks a second, in the editor and shipped", stock::text ( rate.get ( ) ), "tick_rate", false, wanted );
 	views_settings_text ( made, "catch up row", "Catch-up", "Most ticks one late frame runs", stock::text ( catch_up.get ( ) ), "catch_up", false, wanted );
+	views_settings_text ( made, "frames row", "Frames a second", "screen, unlimited or a number, in the shipped game", pacing_rate_name ( game.time.frames ), "frames", false, wanted );
 	views_settings_text ( made, "speed row", "Speed", "Against the clock; 0.5 is slow motion", stock::text ( speed.get ( ) ), "speed", false, wanted );
 	views_settings_row ( made, "smooth row", "Smooth drawing", "Draw between the last two ticks" );
 

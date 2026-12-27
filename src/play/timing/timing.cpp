@@ -60,7 +60,7 @@ bool play::timing_default ( const timing& with ) {
 
 	timing plain;
 
-	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.by_sound == plain.by_sound && with.seed == plain.seed && with.posed_joints == plain.posed_joints && with.stencils == plain.stencils && with.picture_pages == plain.picture_pages && with.tight_sprites == plain.tight_sprites && graphics::rules_same ( with.culling, plain.culling ) && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most && with.keep == plain.keep;
+	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.frames == plain.frames && with.speed == plain.speed && with.smooth == plain.smooth && with.by_sound == plain.by_sound && with.seed == plain.seed && with.posed_joints == plain.posed_joints && with.stencils == plain.stencils && with.picture_pages == plain.picture_pages && with.tight_sprites == plain.tight_sprites && graphics::rules_same ( with.culling, plain.culling ) && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most && with.keep == plain.keep;
 
 }
 
@@ -77,6 +77,14 @@ bool play::timing_check ( const timing& with, stock::text& why ) {
 	if ( with.catch_up < 1 || with.catch_up > TIMING_CATCH_UP_MOST ) {
 
 		why = stock::text ( stock::writer ( ).add ( "catching up runs from 1 to " ).number ( TIMING_CATCH_UP_MOST ).add ( " ticks a frame" ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( with.frames < TIMING_FRAMES_SCREEN || with.frames > TIMING_FRAMES_MOST ) {
+
+		why = stock::text ( stock::writer ( ).add ( "the frames a second are screen, unlimited or a whole number up to " ).number ( TIMING_FRAMES_MOST ).get ( ) );
 
 		return false;
 
@@ -167,6 +175,13 @@ void play::timing_write ( const timing& with, stock::lines_writer& out ) {
 		stock::lines_integer ( out, with.moments.on ? 1 : 0 );
 		stock::lines_word ( out, "changes" );
 		stock::lines_integer ( out, with.moments.most );
+
+		if ( with.frames != TIMING_FRAMES_SCREEN ) {
+
+			stock::lines_word ( out, "frames" );
+			stock::lines_integer ( out, with.frames );
+
+		}
 
 		if ( with.by_sound ) {
 
@@ -446,6 +461,10 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 			out.catch_up = static_cast < int32_t > ( value->integer );
 
+		} else if ( stock::lines_word_is ( document, line, at, "frames" ) && whole ) {
+
+			out.frames = static_cast < int32_t > ( value->integer );
+
 		} else if ( stock::lines_word_is ( document, line, at, "speed" ) ) {
 
 			out.speed = whole ? static_cast < double > ( value->integer ) : value->number;
@@ -504,7 +523,7 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 		} else {
 
-			why = stock::text ( "simulation knows rate, catch_up, changes, seed, posed_joints, picture_budget, model_budget and stencils as whole numbers, speed, smooth, sub_tick, by_sound, picture_pages, tight_sprites and the culling settings as 0 or 1, and keep in seconds" );
+			why = stock::text ( "simulation knows rate, catch_up, frames, changes, seed, posed_joints, picture_budget, model_budget and stencils as whole numbers, speed, smooth, sub_tick, by_sound, picture_pages, tight_sprites and the culling settings as 0 or 1, and keep in seconds" );
 
 			return false;
 
@@ -518,7 +537,7 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 bool play::timing_field ( const stock::text& field ) {
 
-	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes" || field == "seed" || field == "posed_joints" || field == "picture_budget" || field == "model_budget" || field == "stencils" || field == "picture_pages" || field == "tight_sprites" || field == "keep" || graphics::rules_find ( field.get ( ) ) >= 0;
+	return field == "tick_rate" || field == "catch_up" || field == "frames" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes" || field == "seed" || field == "posed_joints" || field == "picture_budget" || field == "model_budget" || field == "stencils" || field == "picture_pages" || field == "tight_sprites" || field == "keep" || graphics::rules_find ( field.get ( ) ) >= 0;
 
 }
 
@@ -579,6 +598,18 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 		changed.seed = counted ? whole : TIMING_SEED_NEW;
 
+	} else if ( field == "frames" && !counted ) {
+
+		if ( !( value == "screen" ) && !( value == "unlimited" ) ) {
+
+			why = stock::text ( "the frames a second are screen, unlimited or a whole number" );
+
+			return false;
+
+		}
+
+		changed.frames = value == "screen" ? TIMING_FRAMES_SCREEN : 0;
+
 	} else if ( !counted ) {
 
 		why = stock::text ( stock::writer ( ).add ( "the " ).add ( field ).add ( " is a whole number" ).get ( ) );
@@ -592,6 +623,10 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 	} else if ( field == "catch_up" ) {
 
 		changed.catch_up = static_cast < int32_t > ( whole );
+
+	} else if ( field == "frames" ) {
+
+		changed.frames = static_cast < int32_t > ( stock::clamp ( whole, static_cast < int64_t > ( 0 ), static_cast < int64_t > ( TIMING_FRAMES_MOST + 1 ) ) );
 
 	} else if ( field == "changes" ) {
 
@@ -615,7 +650,7 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 	} else {
 
-		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound, changes, seed, posed_joints, picture_budget, model_budget, stencils, picture_pages, tight_sprites, keep and the culling settings" );
+		why = stock::text ( "the simulation settings are tick_rate, catch_up, frames, speed, smooth, sub_tick, by_sound, changes, seed, posed_joints, picture_budget, model_budget, stencils, picture_pages, tight_sprites, keep and the culling settings" );
 
 		return false;
 
