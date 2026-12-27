@@ -161,6 +161,18 @@ namespace gpu {
 
 	};
 
+	struct commands_kept {
+
+		bind_set sets [ GPU_BIND_SETS_MOST ];
+		buffer streams [ GPU_VERTEX_STREAMS_MOST ];
+		int64_t stream_offsets [ GPU_VERTEX_STREAMS_MOST ] = { };
+		buffer indices;
+		int64_t indices_offset = 0;
+		bool wide = false;
+		bool piped = false;
+
+	};
+
 	struct commands_record {
 
 		void* native = nullptr;
@@ -168,6 +180,7 @@ namespace gpu {
 		bool open = false;
 		bool in_pass = false;
 		pipeline bound;
+		commands_kept kept;
 		int32_t timing_open [ GPU_TIMING_DEPTH ] = { };
 		int32_t timing_depth = 0;
 		bool pass_timed = false;

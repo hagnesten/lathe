@@ -79,6 +79,7 @@ bool gpu::pass_begin ( commands list, const pass_desc& desc ) {
 
 	record->calls->pass_begin ( record->native, found->native, native );
 	found->in_pass = true;
+	found->kept = commands_kept ( );
 
 	return true;
 
@@ -113,8 +114,15 @@ bool gpu::pipeline_set ( commands list, pipeline which ) {
 	if ( !found || !chosen || chosen->compute == found->in_pass )
 		return false;
 
+	if ( found->in_pass && found->kept.piped && found->bound.value == which.value )
+		return true;
+
 	record->calls->pipeline_set ( record->native, found->native, chosen->native );
 	found->bound = which;
+	found->kept.piped = true;
+
+	for ( bind_set& one : found->kept.sets )
+		one = bind_set ( );
 
 	return true;
 
@@ -134,6 +142,10 @@ bool gpu::bind_set_use ( commands list, int32_t index, bind_set which ) {
 		if ( buffer_record* data = record->buffers.find ( one.value ) )
 			data->read_frame = record->frame;
 
+	if ( found->in_pass && found->kept.sets [ index ].value == which.value )
+		return true;
+
+	found->kept.sets [ index ] = which;
 	record->calls->set_use ( record->native, found->native, bound->native, index, set->native );
 
 	return true;
@@ -165,6 +177,12 @@ bool gpu::vertices_set ( commands list, int32_t stream, buffer from, int64_t off
 		return false;
 
 	data->read_frame = record->frame;
+
+	if ( found->in_pass && found->kept.streams [ stream ].value == from.value && found->kept.stream_offsets [ stream ] == offset )
+		return true;
+
+	found->kept.streams [ stream ] = from;
+	found->kept.stream_offsets [ stream ] = offset;
 	record->calls->vertices_set ( record->native, found->native, stream, data->native, offset );
 
 	return true;
@@ -181,6 +199,13 @@ bool gpu::indices_set ( commands list, buffer from, int64_t offset, bool wide ) 
 		return false;
 
 	data->read_frame = record->frame;
+
+	if ( found->in_pass && found->kept.indices.value == from.value && found->kept.indices_offset == offset && found->kept.wide == wide )
+		return true;
+
+	found->kept.indices = from;
+	found->kept.indices_offset = offset;
+	found->kept.wide = wide;
 	record->calls->indices_set ( record->native, found->native, data->native, offset, wide );
 
 	return true;
