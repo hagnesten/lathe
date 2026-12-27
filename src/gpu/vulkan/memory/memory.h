@@ -11,6 +11,8 @@ namespace gpu {
 
 	void vulkan_block_return ( vulkan_block& block, uint64_t offset, uint64_t size );
 
+	uint64_t vulkan_block_fit ( const vulkan_device_state& state, uint32_t type, uint64_t size, memory_kind kind, bool images );
+
 	vulkan_block* vulkan_block_open ( vulkan_device_state& state, uint32_t type, uint64_t size, memory_kind kind, bool images, bool dedicated );
 
 	bool vulkan_memory_elsewhere ( const vulkan_device_state& state, const vulkan_block& block );

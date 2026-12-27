@@ -8,6 +8,7 @@
 #include "gpu/backend/backend.h"
 
 #define VULKAN_BLOCK_SIZE 67108864ull
+#define VULKAN_BLOCK_LEAST 8388608ull
 #define VULKAN_POOL_SETS 256
 #define VULKAN_DEDICATED_FROM 33554432ull
 #define VULKAN_NO_TYPE 0xFFFFFFFFu

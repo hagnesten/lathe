@@ -121,6 +121,21 @@ void gpu::vulkan_block_return ( vulkan_block& block, uint64_t offset, uint64_t s
 
 }
 
+uint64_t gpu::vulkan_block_fit ( const vulkan_device_state& state, uint32_t type, uint64_t size, memory_kind kind, bool images ) {
+
+	uint64_t made = VULKAN_BLOCK_LEAST;
+
+	for ( const vulkan_block* block : state.blocks )
+		if ( !block->dedicated && block->type == type && block->kind == kind && block->images == images && made < VULKAN_BLOCK_SIZE )
+			made *= 2;
+
+	while ( made < size * 2 && made < VULKAN_BLOCK_SIZE )
+		made *= 2;
+
+	return made;
+
+}
+
 gpu::vulkan_block* gpu::vulkan_block_open ( vulkan_device_state& state, uint32_t type, uint64_t size, memory_kind kind, bool images, bool dedicated ) {
 
 	vulkan_calls& calls = state.opened->calls;
@@ -196,7 +211,7 @@ bool gpu::vulkan_memory_from ( vulkan_device_state& state, uint32_t type, const 
 
 	if ( !from && needs.size < VULKAN_DEDICATED_FROM ) {
 
-		from = vulkan_block_open ( state, type, VULKAN_BLOCK_SIZE, kind, images, false );
+		from = vulkan_block_open ( state, type, vulkan_block_fit ( state, type, needs.size, kind, images ), kind, images, false );
 
 		if ( from && !vulkan_block_carve ( *from, needs.size, needs.alignment, out.offset ) )
 			return false;
