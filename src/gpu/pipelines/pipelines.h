@@ -245,12 +245,17 @@ namespace gpu {
 
 	};
 
+	struct pipeline_work;
+
+	typedef void ( *wait_step ) ( );
+
 	struct pipeline_record {
 
 		pipeline_desc desc;
 		stock::text name;
 		bool compute = false;
 		void* native = nullptr;
+		pipeline_work* later = nullptr;
 
 	};
 
@@ -263,6 +268,7 @@ namespace gpu {
 		void* native = nullptr;
 		void* shaders [ 3 ] = { };
 		void* layouts [ 4 ] = { };
+		bool built = false;
 
 	};
 
@@ -289,6 +295,10 @@ namespace gpu {
 	void pipeline_build ( pipeline_work& work );
 
 	pipeline pipeline_finish ( device on, pipeline_work& work );
+
+	bool pipelines_apart ( device on, bool apart, wait_step resting = nullptr );
+
+	int32_t pipelines_waiting ( device on );
 
 	bool pipelines_copy ( device on, stock::list < uint8_t >& out );
 

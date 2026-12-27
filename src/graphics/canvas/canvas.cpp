@@ -208,6 +208,7 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	glyphs_clear ( paint.text );
 	paint.items.clear ( );
 	paint.scene_count = 0;
+	paint.preparing = false;
 	paint.smallest = 1.0f;
 	paint.layers.clear ( );
 	paint.visions.clear ( );
@@ -1507,7 +1508,7 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 
 	paint.smallest = stock::min ( paint.smallest, share );
 
-	if ( !canvas_scenes_start ( paint, samples ) )
+	if ( !canvas_scenes_start ( paint, samples ) || ( paint.apart && !canvas_scene_ahead ( paint, view, samples ) ) )
 		return false;
 
 	int32_t target = canvas_target ( paint, size, samples );
@@ -1539,6 +1540,43 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 
 	canvas_place ( paint, x, y, request.place [ 0 ], request.place [ 1 ] );
 	canvas_sprite ( paint, size.shown_width > 0 ? paint.targets [ target ].shown : paint.targets [ target ].color, nullptr, x, y, width, height, nullptr );
+
+	return true;
+
+}
+
+bool graphics::canvas_scene_ahead ( canvas& paint, const scene_view& view, int32_t samples ) {
+
+	uint32_t mark = 1u << sampling_slot ( samples );
+
+	if ( paint.ahead_ready & mark )
+		return true;
+
+	if ( ( paint.ahead_asked & mark ) == 0 ) {
+
+		ready_wish wish;
+
+		paint.ahead_asked |= mark;
+		wish.samples.push ( samples );
+		wish.mixed = view.post.see_through == POST_MIXED;
+		wish.decals = !view.decals.empty ( );
+
+		for ( const mesh_item& item : view.items )
+			wish.liquids = wish.liquids || item.liquid;
+
+		canvas_ready ( paint, wish );
+
+	}
+
+	if ( gpu::pipelines_waiting ( paint.on ) > 0 ) {
+
+		paint.preparing = true;
+
+		return false;
+
+	}
+
+	paint.ahead_ready |= mark;
 
 	return true;
 

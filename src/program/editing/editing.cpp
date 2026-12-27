@@ -1704,6 +1704,7 @@ int32_t program::editing_opened ( doing_state& state, workshop::shell& made, int
 	graphics::pack_crew packs;
 	graphics::prime_crew priming;
 	bool primes = frames <= 0 && graphics::priming_start ( priming );
+	bool builds_apart = frames <= 0 && gpu::pipelines_apart ( on, true, os::window_breathe );
 
 	made.surfacing.bench.apart = primes;
 	made.graphing.bench.apart = primes;
@@ -2079,6 +2080,7 @@ int32_t program::editing_opened ( doing_state& state, workshop::shell& made, int
 
 				paint.packs = &packs;
 				paint.priming = primes ? &priming : nullptr;
+				paint.apart = builds_apart;
 				editing_draw ( made, paint, on, list, encoded ? hdr.picture : image, width, height );
 				editing_tell ( made, paint );
 
@@ -2086,6 +2088,9 @@ int32_t program::editing_opened ( doing_state& state, workshop::shell& made, int
 					graphics::encoding_draw ( hdr.encoder, list, hdr.picture, image, width, height, range, made.hdr_facts.white );
 
 			}
+
+			for ( outpost* one : posts.open )
+				one->paint.apart = builds_apart;
 
 			outposts_draw ( posts, made, on, list );
 

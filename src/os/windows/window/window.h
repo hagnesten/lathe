@@ -96,6 +96,8 @@
 #define WIN32_GWLP_USERDATA ( -21 )
 #define WIN32_PM_NOREMOVE 0u
 #define WIN32_PM_REMOVE 1u
+#define WIN32_QS_ALLINPUT 0x04FFu
+#define WIN32_MWMO_INPUTAVAILABLE 0x0004u
 #define WIN32_SIZE_RESTORED 0u
 #define WIN32_SIZE_MINIMIZED 1u
 #define WIN32_SIZE_MAXIMIZED 2u
@@ -552,6 +554,7 @@ extern "C" {
 
 	__declspec ( dllimport ) int32_t __stdcall GetMessageW ( os::win32_message* got, void* window, uint32_t first, uint32_t last );
 
+	__declspec ( dllimport ) uint32_t __stdcall MsgWaitForMultipleObjectsEx ( uint32_t count, void* const* handles, uint32_t milliseconds, uint32_t wake, uint32_t flags );
 	__declspec ( dllimport ) int32_t __stdcall PeekMessageW ( os::win32_message* got, void* window, uint32_t first, uint32_t last, uint32_t remove );
 
 	__declspec ( dllimport ) int32_t __stdcall TranslateMessage ( const os::win32_message* got );

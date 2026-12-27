@@ -683,6 +683,8 @@ int32_t program::running_opened ( ship::player_state& state, int32_t frames, con
 	graphics::canvas paint;
 	bool quit = screen.value == 0 || !graphics::canvas_start ( paint, on, gpu::surface_format ( on, screen ) );
 
+	gpu::pipelines_apart ( on, true, os::window_breathe );
+
 	packs.folder = stock::path_join ( state.folder, PACKS_SHIPPED );
 	packs.care = graphics::pack_care::BEST;
 	paint.packs = &packs;

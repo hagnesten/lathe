@@ -18,6 +18,7 @@
 #include "os/window/keys/keys.h"
 #include "os/window/keysyms/keysyms.h"
 #include "os/window/compose_file/compose_file.h"
+#include "os/threading/threads/threads.h"
 #include "os/time/clock/clock.h"
 #include "os/process/console/console.h"
 #include "stock/math/scalar/scalar.h"
@@ -146,6 +147,7 @@ bool os::window_system_begin ( ) {
 	window_system* system = stock::construct < window_system > ( stock::allocate ( sizeof ( window_system ), stock::memory_tag::WINDOW ) );
 
 	system->pump_fiber = CreateFiberEx ( 65536, WINDOW_FIBER_STACK, WIN32_FIBER_FLOAT_SWITCH, window_pump_loop, system );
+	system->thread = thread_id ( );
 	windows_now.system = system;
 	events_begin ( );
 
@@ -227,6 +229,17 @@ void os::window_pump ( ) {
 	for ( window* each : system->open )
 		window_input_frame ( each );
 
+	window_breathe ( );
+
+}
+
+void os::window_breathe ( ) {
+
+	window_system* system = windows_now.system;
+
+	if ( !system || system->on_pump || system->thread != thread_id ( ) )
+		return;
+
 	void* caller = system->pump_fiber ? window_current_fiber ( ) : nullptr;
 	int64_t began = clock_now ( );
 
@@ -252,6 +265,15 @@ void os::window_pump ( ) {
 	SwitchToFiber ( system->pump_fiber );
 	system->on_pump = false;
 	window_take_heard ( *system, began );
+
+}
+
+void os::window_wait ( int64_t until ) {
+
+	int64_t left = until - clock_now ( );
+
+	if ( left > 0 )
+		MsgWaitForMultipleObjectsEx ( 0, nullptr, static_cast < uint32_t > ( ( left + 999999 ) / 1000000 ), WIN32_QS_ALLINPUT, WIN32_MWMO_INPUTAVAILABLE );
 
 }
 
@@ -1286,6 +1308,7 @@ bool os::window_system_begin ( ) {
 			linux_windows_now.wayland = wayland;
 			linux_windows_now.dpi = 96;
 			windows_now.system = stock::construct < window_system > ( stock::allocate ( sizeof ( window_system ), stock::memory_tag::WINDOW ) );
+			windows_now.system->thread = thread_id ( );
 			windows_now.module = wayland;
 			events_begin ( );
 
@@ -1319,6 +1342,7 @@ bool os::window_system_begin ( ) {
 	linux_windows_now.dpi = static_cast < uint32_t > ( x11_dpi ( *link ) );
 	linux_windows_now.monitors_known = false;
 	linux_windows_now.monitors_changed = false;
+	system->thread = thread_id ( );
 	windows_now.system = system;
 	windows_now.module = link;
 	link->net_workarea = x11_atom ( *link, "_NET_WORKAREA" );
@@ -1423,8 +1447,7 @@ void os::window_pump ( ) {
 		for ( window* each : system->open )
 			window_input_frame ( each );
 
-		wayland_pump ( *linux_windows_now.wayland );
-		linux_monitors_settle ( );
+		window_breathe ( );
 
 		return;
 
@@ -1433,13 +1456,36 @@ void os::window_pump ( ) {
 	if ( !system || !linux_windows_now.link )
 		return;
 
-	x11_link& link = *linux_windows_now.link;
-	uint8_t event [ X11_EVENT_SIZE ];
-
 	events_settle ( );
 
 	for ( window* each : system->open )
 		window_input_frame ( each );
+
+	window_breathe ( );
+
+}
+
+void os::window_breathe ( ) {
+
+	window_system* system = windows_now.system;
+
+	if ( !system || system->thread != thread_id ( ) )
+		return;
+
+	if ( linux_windows_now.wayland ) {
+
+		wayland_pump ( *linux_windows_now.wayland );
+		linux_monitors_settle ( );
+
+		return;
+
+	}
+
+	if ( !linux_windows_now.link )
+		return;
+
+	x11_link& link = *linux_windows_now.link;
+	uint8_t event [ X11_EVENT_SIZE ];
 
 	x11_flush ( link );
 	x11_read ( link, 0 );
@@ -1466,6 +1512,31 @@ void os::window_pump ( ) {
 			window_note_move ( each, each->held_x, each->held_y );
 
 		}
+
+	}
+
+}
+
+void os::window_wait ( int64_t until ) {
+
+	int64_t left = until - clock_now ( );
+
+	if ( left <= 0 )
+		return;
+
+	if ( linux_windows_now.wayland ) {
+
+		wayland_flush ( *linux_windows_now.wayland );
+		wayland_read ( *linux_windows_now.wayland, left );
+
+	} else if ( linux_windows_now.link ) {
+
+		x11_flush ( *linux_windows_now.link );
+		x11_read ( *linux_windows_now.link, left );
+
+	} else {
+
+		clock_rest ( left );
 
 	}
 

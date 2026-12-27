@@ -1,5 +1,7 @@
 #include "gpu/pipelines/pipelines.h"
+#include "gpu/building/building.h"
 #include "gpu/device/device.h"
+#include "stock/memory/allocator/allocator.h"
 
 gpu::shader gpu::shader_make ( device on, const shader_desc& desc ) {
 
@@ -256,9 +258,50 @@ gpu::pipeline gpu::pipeline_make ( device on, const pipeline_desc& desc ) {
 	if ( !pipeline_prepare ( on, desc, work ) )
 		return pipeline ( );
 
-	pipeline_build ( work );
+	device_record* record = device_find ( on );
 
-	return pipeline_finish ( on, work );
+	if ( !record->building ) {
+
+		pipeline_build ( work );
+
+		return pipeline_finish ( on, work );
+
+	}
+
+	pipeline_record kept = work.kept;
+	pipeline made;
+
+	kept.later = stock::create < pipeline_work > ( stock::memory_tag::GPU );
+	*kept.later = stock::move ( work );
+	building_add ( *record->building, kept.later );
+	made.value = record->pipelines.add ( kept );
+	record->pipelines_made++;
+
+	return made;
+
+}
+
+bool gpu::pipelines_apart ( device on, bool apart, wait_step resting ) {
+
+	device_record* record = device_find ( on );
+
+	if ( !record )
+		return false;
+
+	if ( apart )
+		return building_start ( *record, resting );
+
+	building_stop ( *record );
+
+	return true;
+
+}
+
+int32_t gpu::pipelines_waiting ( device on ) {
+
+	device_record* record = device_find ( on );
+
+	return record ? building_waiting ( record->building ) : 0;
 
 }
 
@@ -367,6 +410,7 @@ void gpu::pipeline_destroy ( device on, pipeline which ) {
 	if ( !found )
 		return;
 
+	building_take ( *record, *found );
 	record->graves.push ( grave { grave_kind::PIPELINE, found->native, record->frame } );
 	record->pipelines.remove ( which.value );
 

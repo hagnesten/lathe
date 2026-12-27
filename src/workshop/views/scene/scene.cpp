@@ -1524,6 +1524,13 @@ double workshop::views_scene_snap ( double value, double step ) {
 
 }
 
+void workshop::views_scene_preparing ( const shell& made, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	if ( paint.preparing )
+		views_scene_tag ( made, paint, gui::phrases_say ( made.ui.phrases, "Preparing graphics" ), x + width * 0.5f - SCENE_PREPARING, y + height * 0.5f, x + width );
+
+}
+
 void workshop::views_scene_tag ( const shell& made, graphics::canvas& paint, const char* words, float left, float middle, float edge ) {
 
 	if ( !made.font )

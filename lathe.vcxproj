@@ -2148,6 +2148,10 @@
       <lathe_part>src/gpu/blocks/blocks.cpp</lathe_part>
       <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\gpu\building\building.cpp">
+      <lathe_part>src/gpu/blocks/blocks.cpp</lathe_part>
+      <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\gpu\device\device.cpp">
       <lathe_part>src/gpu/blocks/blocks.cpp</lathe_part>
       <lathe_quick_part>src/fonts/builtin/icons/icons.cpp</lathe_quick_part>
@@ -9351,6 +9355,7 @@
     <ClInclude Include="src\fonts\writing\trimming\trimming.h" />
     <ClInclude Include="src\gpu\backend\backend.h" />
     <ClInclude Include="src\gpu\blocks\blocks.h" />
+    <ClInclude Include="src\gpu\building\building.h" />
     <ClInclude Include="src\gpu\device\device.h" />
     <ClInclude Include="src\gpu\drawing\drawing.h" />
     <ClInclude Include="src\gpu\formats\formats.h" />

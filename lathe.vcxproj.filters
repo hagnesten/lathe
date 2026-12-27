@@ -1810,6 +1810,9 @@
     <Filter Include="src\gpu\blocks">
       <UniqueIdentifier>{F0CC7B26-9EC1-133F-9BEC-99D19AB1E5FB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gpu\building">
+      <UniqueIdentifier>{F3560124-3C26-79A4-89CE-7D196A7CD26C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gpu\device">
       <UniqueIdentifier>{E056AF23-4B63-3356-5375-D512FC2D988E}</UniqueIdentifier>
     </Filter>
@@ -8958,6 +8961,9 @@
     <ClCompile Include="src\gpu\blocks\blocks.cpp">
       <Filter>src\gpu\blocks</Filter>
     </ClCompile>
+    <ClCompile Include="src\gpu\building\building.cpp">
+      <Filter>src\gpu\building</Filter>
+    </ClCompile>
     <ClCompile Include="src\gpu\device\device.cpp">
       <Filter>src\gpu\device</Filter>
     </ClCompile>
@@ -15694,6 +15700,9 @@
     </ClInclude>
     <ClInclude Include="src\gpu\blocks\blocks.h">
       <Filter>src\gpu\blocks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\building\building.h">
+      <Filter>src\gpu\building</Filter>
     </ClInclude>
     <ClInclude Include="src\gpu\device\device.h">
       <Filter>src\gpu\device</Filter>

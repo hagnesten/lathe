@@ -113,6 +113,7 @@ namespace os {
 		bool yielded_inside = false;
 		stock::list < window* > open;
 		listener heard;
+		uint32_t thread = 0;
 
 	};
 
@@ -133,6 +134,10 @@ namespace os {
 	int32_t window_count ( );
 
 	void window_pump ( );
+
+	void window_breathe ( );
+
+	void window_wait ( int64_t until );
 
 	void window_take_heard ( window_system& system, int64_t began );
 

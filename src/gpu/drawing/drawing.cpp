@@ -117,6 +117,11 @@ bool gpu::pipeline_set ( commands list, pipeline which ) {
 	if ( found->in_pass && found->kept.piped && found->bound.value == which.value )
 		return true;
 
+	building_take ( *record, *chosen );
+
+	if ( !chosen->native )
+		return false;
+
 	record->calls->pipeline_set ( record->native, found->native, chosen->native );
 	found->bound = which;
 	found->kept.piped = true;

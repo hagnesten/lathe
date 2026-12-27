@@ -187,6 +187,8 @@ namespace gpu {
 
 	};
 
+	struct build_crew;
+
 	struct device_record {
 
 		backend_kind backend = backend_kind::VULKAN;
@@ -207,6 +209,7 @@ namespace gpu {
 		slots < ray_mesh_record > ray_meshes;
 		slots < ray_scene_record > ray_scenes;
 		int32_t pipelines_made = 0;
+		build_crew* building = nullptr;
 		slots < surface_record > surfaces;
 		stock::list < grave > graves;
 		stock::list < upload_chunk > uploads [ GPU_FRAMES_IN_FLIGHT ];

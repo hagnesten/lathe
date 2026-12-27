@@ -33,6 +33,7 @@
 #define SCENE_SIZE_LEAST 0.05
 #define SCENE_BAND_LEAST 3.0f
 #define SCENE_TAG_RADIUS 4.0f
+#define SCENE_PREPARING 64.0f
 #define SCENE_BAND_FILL 0.12f
 #define SCENE_HALF_TURN 3.14159265358979323846
 #define SCENE_QUARTER ( SCENE_HALF_TURN * 0.5 )
@@ -95,6 +96,8 @@ namespace workshop {
 	void views_scene_to_world ( const scene_camera& camera, float x, float y, float width, float height, float sx, float sy, double& wx, double& wy );
 
 	uint64_t views_scene_pick ( const shell& made, const world::world& in, float x, float y, float width, float height, float px, float py );
+
+	void views_scene_preparing ( const shell& made, graphics::canvas& paint, float x, float y, float width, float height );
 
 	void views_scene_tag ( const shell& made, graphics::canvas& paint, const char* words, float left, float middle, float edge );
 

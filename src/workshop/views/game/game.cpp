@@ -1,4 +1,5 @@
 #include "workshop/views/game/game.h"
+#include "workshop/views/scene/scene.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/button/button.h"
@@ -507,6 +508,7 @@ void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, 
 	bool shown = views_game_show ( tile, stage, made.screen, paint, fit, across, down, true, steered );
 
 	handsets_hole ( device, paint, fit );
+	views_scene_preparing ( made, paint, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ] );
 
 	if ( shown && measured )
 		overlaying_draw ( made, paint, fit [ 0 ] + fit [ 2 ] - OVERLAYING_MARGIN, fit [ 1 ] + OVERLAYING_MARGIN );

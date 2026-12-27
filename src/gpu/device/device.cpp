@@ -1,4 +1,5 @@
 #include "gpu/device/device.h"
+#include "gpu/building/building.h"
 #include "gpu/vulkan/opening/opening.h"
 #include "gpu/vulkan/table/table.h"
 #include "gpu/reference/table/table.h"
@@ -80,6 +81,7 @@ void gpu::device_close ( device which ) {
 
 	const backend_calls* calls = record->calls;
 
+	building_stop ( *record );
 	calls->wait_idle ( record->native );
 	graves_settle ( *record, true );
 	record->pipelines.each ( [ & ] ( uint32_t, pipeline_record& each ) { calls->pipeline_drop ( record->native, each.native ); } );
@@ -244,11 +246,16 @@ void gpu::graves_settle ( device_record& record, bool everything ) {
 	uint64_t done = everything ? ~0ull : frame_completed ( record );
 	int32_t kept = 0;
 
+	if ( everything && record.building )
+		building_settle ( *record.building, nullptr );
+
+	bool used = building_waiting ( record.building ) > 0;
+
 	for ( int32_t i = 0; i < record.graves.count ( ); i++ ) {
 
 		grave& each = record.graves [ i ];
 
-		if ( each.frame > done ) {
+		if ( each.frame > done || ( used && ( each.kind == grave_kind::SHADER || each.kind == grave_kind::LAYOUT ) ) ) {
 
 			record.graves [ kept++ ] = each;
 

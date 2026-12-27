@@ -598,6 +598,7 @@ SOURCES = \
 	src/fonts/writing/styling/styling.cpp \
 	src/fonts/writing/trimming/trimming.cpp \
 	src/gpu/blocks/blocks.cpp \
+	src/gpu/building/building.cpp \
 	src/gpu/device/device.cpp \
 	src/gpu/drawing/drawing.cpp \
 	src/gpu/formats/formats.cpp \
@@ -2873,6 +2874,7 @@ HEADERS = \
 	src/fonts/writing/trimming/trimming.h \
 	src/gpu/backend/backend.h \
 	src/gpu/blocks/blocks.h \
+	src/gpu/building/building.h \
 	src/gpu/device/device.h \
 	src/gpu/drawing/drawing.h \
 	src/gpu/formats/formats.h \

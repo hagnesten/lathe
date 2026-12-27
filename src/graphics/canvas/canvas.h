@@ -396,12 +396,18 @@ namespace graphics {
 		pack_crew* packs = nullptr;
 		prime_crew* priming = nullptr;
 		still_order* still = nullptr;
+		bool apart = false;
+		bool preparing = false;
+		uint32_t ahead_asked = 0;
+		uint32_t ahead_ready = 0;
 		vision_drawer vision;
 		stock::list < vision_box > visions;
 
 	};
 
 	void canvas_scene_clear ( scene_view& view );
+
+	bool canvas_scene_ahead ( canvas& paint, const scene_view& view, int32_t samples );
 
 	steady_eye* canvas_steady ( canvas& paint, uint64_t camera, int32_t width, int32_t height );
 
